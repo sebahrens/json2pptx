@@ -318,12 +318,13 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 // nextStepsGrowScale is the step above the ladder: 18pt actions under a 28pt
 // numeral. A list takes it (go-slide-creator-byh7s) when the rows then fit the
 // area and the deck's type scale allows growth (compact keeps the ladder);
-// presentation also sets the owner and date column at 18pt.
+// the owner and date column take the action's 18pt step as well.
 func nextStepsGrowScale(ctx ExpandContext) [3]float64 {
-	if ctx.typeScaleMode() == typeScalePresentation {
-		return [3]float64{scaleDisplayPt, scaleLeadPt, scaleLeadPt}
-	}
-	return [3]float64{scaleDisplayPt, scaleLeadPt, scaleSubheadPt}
+	// The owner and date take the action's step: they are set at the action's
+	// size on the ladder below, so a growing scale grows them with it, and one
+	// column of 14pt beside 18pt actions read as a different role
+	// (go-slide-creator-jbugk).
+	return [3]float64{scaleDisplayPt, scaleLeadPt, scaleLeadPt}
 }
 
 // nextStepsLayout is the measured geometry at one type scale.
@@ -360,6 +361,22 @@ func (l nextStepsLayout) natural() float64 {
 	return h + float64(rows-1)*l.rowGapPt
 }
 
+// nextStepsMetaHoldsLine reports whether every owner and date sets on one line
+// in its column at the layout's meta size: the grown step is not taken for a
+// label that would wrap in a column sized for the ladder's smaller type.
+func nextStepsMetaHoldsLine(ctx ExpandContext, vals *NextStepsValues, lay nextStepsLayout) bool {
+	areaW, _ := sizingAreaPt(ctx)
+	for _, a := range vals.Actions {
+		if lay.hasOwner && !labelHoldsLine(ctx.themeFonts(), nextStepsOwnerCell(a.Owner, lay.metaSize, 0).Shape.Text, areaW*lay.cols[lay.ownerCol]/100) {
+			return false
+		}
+		if lay.hasDate && !labelHoldsLine(ctx.themeFonts(), nextStepsDateCell(a.Date, lay.metaSize, 0).Shape.Text, areaW*lay.cols[lay.dateCol]/100) {
+			return false
+		}
+	}
+	return true
+}
+
 func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) nextStepsLayout {
 	_, areaH := sizingAreaPt(ctx)
 	scales := nextStepsScales
@@ -367,8 +384,24 @@ func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOve
 		scales = [][3]float64{{scales[0][0], ovr.ActionSize, math.Max(scaleBodyPt, ovr.ActionSize-2)}}
 	} else if ctx.growsType() {
 		gs := nextStepsGrowScale(ctx)
-		if grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], 0, ovr.barBand()); grown.natural() <= areaH {
+		if grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], 0, ovr.barBand()); grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
 			return grown
+		}
+		// The air gives way before the type does: the grown step is retried
+		// with the space above the decisions band closed up and then with the
+		// tightened row margins, as the ladder below does
+		// (go-slide-creator-jbugk).
+		for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
+			grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], padPt, ovr.barBand())
+			if grown.bandPt > 0 {
+				grown.bandGapPt = ctx.Gap(nextStepsMinBandGapPt)
+			}
+			if grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
+				if padPt > 0 {
+					spreadRowSlack(grown.rowPt, grown.natural(), areaH)
+				}
+				return grown
+			}
 		}
 	}
 	fit := func(sc [3]float64, padPt float64) (nextStepsLayout, bool) {

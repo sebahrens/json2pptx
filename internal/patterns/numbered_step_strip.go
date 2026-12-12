@@ -843,11 +843,44 @@ func buildChevronLabelText(number, label string, numberSize, size float64, numbe
 // ---------------------------------------------------------------------------
 
 func (n *numberedStepStrip) expandStackedBox(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides, cellOverrides map[int]any) *jsonschema.ShapeGridInput {
+	if lay, spec, ok := n.stackedBoxGrown(ctx, vals, ovr, cellOverrides); ok {
+		return lay.grid(spec)
+	}
 	spec := numberedStepDetailSpec(ctx, vals, ovr, stackedBoxRowSpec(ctx, vals, ovr).withGutter(ctx), sizeLabelPt)
 	lay := layoutNumberedStepRows(ctx, spec, sizeLabelPt, func(labelPt float64) []jsonschema.GridRowInput {
 		return n.stackedBoxRows(ctx, vals, ovr, cellOverrides, labelPt, spec.detailBeside)
 	})
 	return lay.grid(spec)
+}
+
+// stackedBoxGrown is the 18/14 step of the ladder for a sparse strip under a
+// growing type scale: a template that sets body text at 18pt is not left with
+// 12-14pt rows because the grid's own growth cannot step pinned rows up
+// (go-slide-creator-jbugk). It is taken only when every label sets on one line
+// (a wrapped bold label can leave a one-word last line, TITLE_ORPHAN) and the
+// rows fit the area at the full or the clamped margin; otherwise the written
+// 13/10pt rows below size as before.
+func (n *numberedStepStrip) stackedBoxGrown(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides, cellOverrides map[int]any) (numberedStepRowLayout, numberedStepRowSpec, bool) {
+	if !ctx.growsType() || ovr.HeaderSize > 0 || ovr.BodySize > 0 || len(vals.Steps) == 0 {
+		return numberedStepRowLayout{}, numberedStepRowSpec{}, false
+	}
+	spec := numberedStepDetailSpecAt(ctx, vals, ovr, stackedBoxRowSpec(ctx, vals, ovr).withGutter(ctx), scaleLeadPt, scaleSubheadPt, 1)
+	areaW, _ := contentAreaPt(ctx)
+	labelW := spec.colWidthsPt(areaW)
+	labelW0 := labelW[len(labelW)-1]
+	if spec.detailBeside {
+		labelW0 = labelW[len(labelW)-2]
+	}
+	labelW0 -= 2 * float64(pptx.ShapeTextInsetEMU) / types.EMUPerPoint
+	for _, step := range vals.Steps {
+		if measuredLines(pptx.ConvertMarkdownEmphasis(step.Label), ctx.Theme.BodyFont, true, scaleLeadPt, labelW0) > 1 {
+			return numberedStepRowLayout{}, spec, false
+		}
+	}
+	lay := layoutNumberedStepAttempts(ctx, spec, []numberedStepAttempt{{scaleLeadPt, false}, {scaleLeadPt, true}}, func(labelPt float64) []jsonschema.GridRowInput {
+		return n.stackedBoxRows(ctx, vals, ovr, cellOverrides, labelPt, spec.detailBeside)
+	})
+	return lay, spec, lay.fits
 }
 
 // stackedBoxRowSpec is the stacked-box column geometry: number lane, optional
@@ -912,7 +945,11 @@ func numberedStepNumberWeight(ctx ExpandContext, vals *NumberedStepStripValues, 
 func (n *numberedStepStrip) stackedBoxRows(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides, cellOverrides map[int]any, labelSize float64, detailBeside bool) []jsonschema.GridRowInput {
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	numberSize := ResolveSize(ovr.HeaderSize, scaleLeadPt)
-	bodySize := ResolveSize(ovr.BodySize, scaleCaptionPt)
+	bodyDefault := scaleCaptionPt
+	if labelSize >= scaleLeadPt {
+		bodyDefault = scaleSubheadPt // the 18/14 ladder
+	}
+	bodySize := ResolveSize(ovr.BodySize, bodyDefault)
 	cellAccentMode := ovr.CellAccentMode
 	solid := ovr.laneStyle() == numberedStepStyleSolid
 	badge := ovr.laneStyle() == numberedStepStyleBadge
@@ -1038,6 +1075,13 @@ const numberedStepDetailGrowth = 1.2
 // for the placement policy's type step) and no step carries the recommended
 // tile; otherwise spec is returned unchanged.
 func numberedStepDetailSpec(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides, spec numberedStepRowSpec, labelPt float64) numberedStepRowSpec {
+	return numberedStepDetailSpecAt(ctx, vals, ovr, spec, labelPt, scaleCaptionPt, numberedStepDetailGrowth)
+}
+
+// numberedStepDetailSpecAt is numberedStepDetailSpec for a label at labelPt,
+// a body at bodyDefaultPt (unless overrides.body_size sets it) and a placement
+// policy that may step the text up by growth.
+func numberedStepDetailSpecAt(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides, spec numberedStepRowSpec, labelPt, bodyDefaultPt, growth float64) numberedStepRowSpec {
 	bodies := 0
 	for _, step := range vals.Steps {
 		if step.Recommended {
@@ -1057,10 +1101,10 @@ func numberedStepDetailSpec(ctx ExpandContext, vals *NumberedStepStripValues, ov
 		return spec
 	}
 	inset := 2 * float64(pptx.ShapeTextInsetEMU) / types.EMUPerPoint
-	bodyPt := ResolveSize(ovr.BodySize, scaleCaptionPt)
+	bodyPt := ResolveSize(ovr.BodySize, bodyDefaultPt)
 	font := ctx.Theme.BodyFont
 	lineWidthPt := func(text string, sizePt float64, bold bool) float64 {
-		w, err := textfit.MeasureStyledLineWidth(text, font, sizePt*numberedStepDetailGrowth, bold)
+		w, err := textfit.MeasureStyledLineWidth(text, font, sizePt*growth, bold)
 		if err != nil {
 			return math.Inf(1)
 		}
@@ -1186,16 +1230,22 @@ func (l numberedStepRowLayout) grid(spec numberedStepRowSpec) *jsonschema.ShapeG
 // then type (the label / title steps to 12pt). What still does not fit keeps
 // the larger step and is reported by PostExpandWarnings as BODY_TOO_LONG.
 func layoutNumberedStepRows(ctx ExpandContext, spec numberedStepRowSpec, fullLabelPt float64, build func(labelPt float64) []jsonschema.GridRowInput) numberedStepRowLayout {
+	attempts := []numberedStepAttempt{{fullLabelPt, false}, {fullLabelPt, true}}
+	if fullLabelPt > scaleBodyPt {
+		attempts = append(attempts, numberedStepAttempt{scaleBodyPt, false}, numberedStepAttempt{scaleBodyPt, true})
+	}
+	return layoutNumberedStepAttempts(ctx, spec, attempts, build)
+}
+
+// numberedStepAttempt is one label size tried at the full or the clamped margin.
+type numberedStepAttempt struct {
+	labelPt float64
+	tight   bool
+}
+
+func layoutNumberedStepAttempts(ctx ExpandContext, spec numberedStepRowSpec, attempts []numberedStepAttempt, build func(labelPt float64) []jsonschema.GridRowInput) numberedStepRowLayout {
 	areaW, areaH := contentAreaPt(ctx)
 	widths := spec.colWidthsPt(areaW)
-	type attempt struct {
-		labelPt float64
-		tight   bool
-	}
-	attempts := []attempt{{fullLabelPt, false}, {fullLabelPt, true}}
-	if fullLabelPt > scaleBodyPt {
-		attempts = append(attempts, attempt{scaleBodyPt, false}, attempt{scaleBodyPt, true})
-	}
 	var first numberedStepRowLayout
 	for i, a := range attempts {
 		lay := measureNumberedStepRows(ctx.themeFonts(), build(a.labelPt), widths, a.tight)

@@ -65,8 +65,10 @@ func TestNextStepsSixActionsFitAShortArea(t *testing.T) {
 		}
 	}
 
-	// Three actions fit at the uniform margin and write no inset.
-	grid := mustExpand(t, p, ExpandContext{}, p.ExemplarValues(), nil)
+	// Three actions fit at the uniform margin and write no inset. The grown
+	// type step also takes tightened rows when the margin does not fit it
+	// (go-slide-creator-jbugk), so the area is one the step fits at the margin.
+	grid := mustExpand(t, p, ExpandContext{LayoutBounds: LayoutBounds{Width: 10515600, Height: 5500000}}, p.ExemplarValues(), nil)
 	if _, _, ok := rowPadInsetOf(t, grid.Rows[2].Cells[1].Shape.Text); ok {
 		t.Error("a list that fits at the uniform margin wrote a text inset")
 	}
