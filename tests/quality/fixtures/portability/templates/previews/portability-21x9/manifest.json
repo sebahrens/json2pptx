@@ -2,18 +2,18 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "9d2e13627d3d3b460b1e4a4f54d05f340bfd49296f694250cbe45e55e426fa8e",
-  "rendering_source_sha256": "66ba4a0c66c3dce4838561e600680b50c556a611b08cff46ce7af5ee70cec470",
+  "rendering_source_sha256": "bc172c662050db80b30415f897e5df1adbd453d94f03e9ac43702217621875c8",
   "render_cache_identity": "3cfd9d83eedc7603511579c369717bbbe2937f41abc3f550edb535c0347d2175",
   "width": 320,
   "dpi": 60,
   "png_sha256": {
     "slideLayout1": "4ed122ffe920e56305ea8c42d9fe97e0f0f430dd42434b5d10e4d608754c9d6a",
-    "slideLayout2": "624029b88ec42663c1a62c69a4b0442ab6e47a93ee046fabb0605e9e87fefcac",
-    "slideLayout3": "a1a0e23b4f0be9fc956abbde63dcd1e34240c6def6a3fabc04c06a27c437ff20",
-    "slideLayout4": "aa99a5cbc50524604689a823244dab14739268b593cc467a2d3f3784a61ceea9",
+    "slideLayout2": "9650cc950ae39154a15a0e78013796d3f2ee8d1f20803aacfe62d2e3c0c1c038",
+    "slideLayout3": "74c8b1fbb519918f6ecfbe8d8f7ecf574fd174388992825dcb211cd696ce30db",
+    "slideLayout4": "37ab63cd1d8ea126a7c508df56e72bc928077eaed1856c9dbdf56665747ff322",
     "slideLayout5": "eb99715a085dfe870b13b3e757a241e07477d8ef2d1b113f88d5a85b118397f2",
     "slideLayout6": "e92fb408da15cad37ffb133dad0087d5fd5850fc51abe8b0cb73df06af0732d1",
-    "slideLayout7": "b72b055926413427eebfb4fdcc55275f918129c52f03c10f9379e26e3e1edab1"
+    "slideLayout7": "2894660e8f37f95bceb8f605758e1ba14a5fe97d60bcb919804bd48f0ea63640"
   },
   "source_content": {
     "slideLayout1": [
@@ -23,6 +23,8 @@
         "Type": "text",
         "Value": "Title Slide",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -33,6 +35,8 @@
         "Type": "text",
         "Value": "Subtitle placeholder",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -45,6 +49,8 @@
         "Type": "text",
         "Value": "One Content",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -59,6 +65,8 @@
           "Third bullet point"
         ],
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -71,6 +79,8 @@
         "Type": "text",
         "Value": "Two Content",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -85,6 +95,8 @@
           "Third bullet point"
         ],
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -99,6 +111,8 @@
           "Third bullet point"
         ],
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -111,6 +125,8 @@
         "Type": "text",
         "Value": "Section",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -121,6 +137,8 @@
         "Type": "text",
         "Value": "01",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -133,6 +151,8 @@
         "Type": "text",
         "Value": "Closing",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -143,6 +163,8 @@
         "Type": "text",
         "Value": "Subtitle placeholder",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -156,6 +178,8 @@
         "Type": "text",
         "Value": "Blank + Title",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false

@@ -2,20 +2,20 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "e05bbe5f98cd15ba9f3d49725e8113d9e9e1ed3585fa6806d850d9e1677242ae",
-  "rendering_source_sha256": "66ba4a0c66c3dce4838561e600680b50c556a611b08cff46ce7af5ee70cec470",
+  "rendering_source_sha256": "bc172c662050db80b30415f897e5df1adbd453d94f03e9ac43702217621875c8",
   "render_cache_identity": "e32c559408f639cfc992da32b9bf09a3c13e4ec3382416c00c430b4a5dffc532",
   "width": 320,
   "dpi": 60,
   "png_sha256": {
     "slideLayout1": "5e996ae3f049c723da66cdbe2fa17828defd843a5ea8b3c32c89cd77730798a2",
     "slideLayout2": "4fb1c97232c56564918e5bb8e0637c01cd9944937c835a214d24a872985eb8f0",
-    "slideLayout3": "f7908c174a2a544667ad3a9af87813b19f31b37241f659af0069739bcd834fd2",
+    "slideLayout3": "b53b7e33b83994192fc6c348e8c74c042db2b47586110baa0d4f4420b5ea0dfc",
     "slideLayout4": "de367efd0f090e5f628993a42a14632946529e309844e3dc1389acdf3b55788b",
-    "slideLayout5": "8a2fab9b7883d579697961f64afa3d962e90731a01b17caeab57676fc5687f77",
+    "slideLayout5": "356c5267dddccbc2322c3d4a3ada72fcbcc6239dc5c06d6ad047deabe3d224ac",
     "slideLayout6": "52f24e86137d51dbe7e4b985ae4a60f5c4599ee6b97cd92f7edd067455f74547",
-    "slideLayout7": "5c79c1f9f8ceb74d50cca71a9ced1567aa87403258afdcffb09a8aff2de8b525",
+    "slideLayout7": "2abcae87f8bf8afa10d9e064546180c8ceb31c0f48f85f476dc8a67f0bce22db",
     "slideLayout8": "39da2706e5eba5abaef2ef3c59abad774e93ffac679a19f51112c6ddac4e273b",
-    "slideLayout9": "73e8cd17136acf7dd0e5a04a9d056e2175d03a05a255d5d35f4e3432b8f6356d"
+    "slideLayout9": "fe42df1d1ad3b90fd8a6979b00b2221201a547b3fb87167febe2c360702460d3"
   },
   "source_content": {
     "slideLayout1": [
@@ -25,6 +25,8 @@
         "Type": "text",
         "Value": "Title Only",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -37,6 +39,8 @@
         "Type": "text",
         "Value": "Title + subtitle + picture",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -47,6 +51,8 @@
         "Type": "text",
         "Value": "Subtitle placeholder",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -59,6 +65,8 @@
         "Type": "text",
         "Value": "One Content",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -73,6 +81,8 @@
           "Third bullet point"
         ],
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -85,6 +95,8 @@
         "Type": "text",
         "Value": "Title Slide",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -95,6 +107,8 @@
         "Type": "text",
         "Value": "Subtitle placeholder",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -107,6 +121,8 @@
         "Type": "text",
         "Value": "Section",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -117,6 +133,8 @@
         "Type": "text",
         "Value": "01",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -129,6 +147,8 @@
         "Type": "text",
         "Value": "Closing",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -139,6 +159,8 @@
         "Type": "text",
         "Value": "Subtitle placeholder",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -151,6 +173,8 @@
         "Type": "text",
         "Value": "Two Content",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -165,6 +189,8 @@
           "Third bullet point"
         ],
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -179,6 +205,8 @@
           "Third bullet point"
         ],
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
@@ -192,6 +220,8 @@
         "Type": "text",
         "Value": "Blank + Title",
         "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
         "ColumnHeader": false
