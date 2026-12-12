@@ -59,10 +59,10 @@ numbers and section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before any ellipsis: `CHROME_TRUNCATED`
 (`dropped`, `max_chars`).
-`meta.viewing_mode` and `meta.accent_strategy` choose reading scale and
-accent rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.chart_output: native` = editable bar/line/pie. Every kind can
-carry `notes` and `source` (one 9pt source line, even with
-a pattern's own attribution; `meta.source` is the deck default,
+`meta.viewing_mode` and `meta.accent_strategy` set reading scale and
+accent rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
+carry `notes` and `source` (9pt source line, beside
+a pattern's own attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact`, `comfortable` (default) or `presentation`, body
 bullets too (`TEXT_SIZE_OFF_TARGET` if unmet); `pattern` is a string.

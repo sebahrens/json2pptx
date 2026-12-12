@@ -48,6 +48,31 @@ type KindLayout struct {
 	// placeholder's own and 80% of it makes the layout a miss, so small type
 	// is refused by measurement, not by a halved character estimate.
 	Boxes map[string]SlotBox
+	// NativeChart marks an implicit layout that takes a chart in a body
+	// placeholder: a deck that asks for chart_output "native" binds a chart
+	// there, where it is an editable chart; a picture in a body frame reads
+	// worse than the drawn pattern, so no other deck uses it.
+	NativeChart bool
+}
+
+// NativeChartTypes are the chart types the generator writes as editable
+// chart parts (generator.nativeChartTypes).
+var NativeChartTypes = []string{"bar_chart", "grouped_bar_chart", "line_chart", "pie_chart"}
+
+// NativeChartSlide reports whether the slide's chart is one a deck that
+// asks for native chart output writes as an editable chart.
+func NativeChartSlide(body map[string]any) bool {
+	spec := chartSpec(body)
+	return spec != nil && slices.Contains(NativeChartTypes, spec.Type)
+}
+
+// WithoutNativeChart returns the catalog's layouts of a kind less those only
+// a native chart uses.
+func WithoutNativeChart(layouts []KindLayout) []KindLayout {
+	if !slices.ContainsFunc(layouts, func(l KindLayout) bool { return l.NativeChart }) {
+		return layouts
+	}
+	return slices.DeleteFunc(slices.Clone(layouts), func(l KindLayout) bool { return l.NativeChart })
 }
 
 // placeholder is the placeholder id the compiled slide names for a slot.
@@ -511,6 +536,7 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	var fit BindOutcome
 	for _, l := range candidates {
 		fields, folded := foldMissingSlots(l, kind, mergeTextSlots(l, authored))
+		fields, folded = foldChartInsight(l, kind, in, fields, folded)
 		missing, other := layoutMisfit(l, fields, binder, count)
 		if other == "" && len(missing) == 0 {
 			other = pictureSlotMisfit(l, binder, fields)
@@ -598,7 +624,13 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 	slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage || binder.optionalPictures || l.Implicit}
 	var links []SourceLink
 	for _, f := range fields {
+		before := len(slide.Content)
 		links = append(links, appendSlotField(slide, in, l, f)...)
+		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
+			if pt := box.RaisedBodyPt(fieldParagraphs(f)); pt > 0 {
+				slide.Content[len(slide.Content)-1].FontSize = &pt
+			}
+		}
 	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links
@@ -629,8 +661,26 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 		f.foldTitle()
 	case "image_case":
 		f.foldImageCase()
+	case "executive_summary":
+		f.foldPoints()
 	}
 	return f.fields, f.folded
+}
+
+// foldChartInsight drops a chart slide's lone insight on a chart layout with
+// no text placeholder when the slide's takeaway band already says it (the
+// planner takes `insight` as the takeaway when none is given): the sentence
+// is on the slide once, in the engine's own band, so no content is lost.
+func foldChartInsight(l KindLayout, kind string, in Input, fields []slotField, folded []string) ([]slotField, []string) {
+	if kind != "chart_insight" || !l.Implicit || l.hasSlot("body") || in.Takeaway == "" {
+		return fields, folded
+	}
+	i := slices.IndexFunc(fields, func(f slotField) bool { return f.Slot == "body" })
+	if i < 0 || fields[i].Text != "" || len(fields[i].Bullets) != 1 ||
+		strings.TrimSpace(fields[i].Bullets[0]) != strings.TrimSpace(in.Takeaway) {
+		return fields, folded
+	}
+	return slices.Delete(slices.Clone(fields), i, i+1), append(folded, "insight")
 }
 
 // slotFolder is foldMissingSlots' working state: the fields as folded so far
@@ -689,6 +739,43 @@ func (f *slotFolder) foldQuote() {
 		f.appendTo(r, f.at("quote"))
 		f.folded = append(f.folded, "role")
 	}
+}
+
+// foldPoints sets an executive summary's points as one list in a layout with a
+// single body placeholder (go-slide-creator-x6csu): each point's lead is a
+// paragraph, so the page is the template's own Title + Content slide and
+// nothing is dropped. Points with a support line stay on their column layout or
+// the drawn rows.
+func (f *slotFolder) foldPoints() {
+	if !f.l.Implicit || !f.l.hasSlot("body") || f.l.hasSlot("body_2") {
+		return
+	}
+	var points, rest []slotField
+	for _, x := range f.fields {
+		if x.Slot == "body" || strings.HasPrefix(x.Slot, "body_") {
+			points = append(points, x)
+		} else {
+			rest = append(rest, x)
+		}
+	}
+	if len(points) < 2 {
+		return
+	}
+	// A point with a support line is a lead over evidence: the drawn rows
+	// carry that hierarchy, a plain list flattens it into a wall of text.
+	if slices.ContainsFunc(points, func(p slotField) bool { return len(p.Bullets) > 0 }) {
+		return
+	}
+	list := slotField{Slot: "body", Sem: points[0].Sem}
+	for i, p := range points {
+		if i > 0 {
+			list.ExtraSem = append(list.ExtraSem, p.Sem)
+		}
+		list.ExtraSem = append(list.ExtraSem, p.ExtraSem...)
+		list.Bullets = append(list.Bullets, p.Text)
+	}
+	f.fields = append(rest, list)
+	f.folded = append(f.folded, "points")
 }
 
 func (f *slotFolder) foldKPI() {
@@ -819,14 +906,19 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 		}
 		return ""
 	}
+	if fits, _ := box.Fits(fieldParagraphs(f)); !fits {
+		return fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
+	}
+	return ""
+}
+
+// fieldParagraphs are the paragraphs a text field puts in its slot.
+func fieldParagraphs(f slotField) []string {
 	paras := append([]string{f.Text}, f.Bullets...)
 	for _, g := range f.Groups {
 		paras = append(append(paras, g.Header), g.Bullets...)
 	}
-	if fits, _ := box.Fits(paras); !fits {
-		return fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
-	}
-	return ""
+	return paras
 }
 
 // entryCountMisfit says why the layout holds more entries or columns than the

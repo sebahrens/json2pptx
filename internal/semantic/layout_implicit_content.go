@@ -21,7 +21,7 @@ const minorBodyShare = 0.25
 
 // listMinFill is the share of its frame a list must reach to render in the
 // body placeholder: below it the page reads emptier than the drawn rows.
-const listMinFill = 0.8
+const listMinFill = 0.5
 
 // purposeLayoutNames mark layouts for another purpose than a body slide.
 var purposeLayoutNames = []string{"appendix", "annex", "thank", "contact", "disclaimer"}
@@ -143,10 +143,30 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		}
 		return l
 	}
+	// A chart in a body placeholder (go-slide-creator-lbbhn): with
+	// chart_output native it is an editable chart on the template's own
+	// Title + Content (alone) or Two Content (beside its insights) layout.
+	chart := func(l slides.KindLayout, ph types.PlaceholderInfo) slides.KindLayout {
+		l.NativeChart, l.Slots["chart"], l.Actual["chart"] = true, 0, ph.ID
+		return l
+	}
+	if lm, bodies := pick("content", 1, false); lm != nil {
+		add("chart_insight", chart(entry(lm), bodies[0]))
+	}
+	if lm, bodies := pick("two-column", 2, false); lm != nil {
+		l := chart(entry(lm), bodies[0])
+		l = text(l, "body", bodies[1])
+		if box, ok := l.Boxes["body"]; ok {
+			box.MinFill = 0
+			l.Boxes["body"] = box
+		}
+		add("chart_insight", l)
+	}
 	if lm, bodies := pick("content", 1, false); lm != nil {
 		l := text(entry(lm), "body", bodies[0])
 		add("next_steps", l)
 		add("checklist", l)
+		add("executive_summary", l)
 		if al, abodies := pick("agenda", 1, true); al != nil {
 			add("agenda", text(entry(al), "body", abodies[0]))
 		} else {
