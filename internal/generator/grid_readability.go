@@ -3,10 +3,12 @@ package generator
 import (
 	"encoding/xml"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 )
@@ -140,4 +142,38 @@ func (ctx *singlePassContext) attributeSharedGridReadability(f *patterns.FitFind
 	}
 	f.Source = src.SharedAutofitSources[0]
 	f.Message += fmt.Sprintf("; shared autofit from %s affects %s", strings.Join(src.SharedAutofitSources, ", "), affected)
+}
+
+// slideFrameScale is the frame scale of the deck's slides (the template's body
+// size only raises it, so it is the lower bound): engine-drawn chrome — the
+// source line — is written at its size times this on a poster or an oversize
+// canvas, and at its own size on a slide within the reference size's tolerance
+// (go-slide-creator-8gvch).
+func (ctx *singlePassContext) slideFrameScale() float64 {
+	return shapegrid.FrameScaleFor(ctx.slideWidth, ctx.slideHeight, 0)
+}
+
+// framedHPt is hundredths of a point scaled by frame scale k, unchanged at 1.
+func framedHPt(hpt int, k float64) int {
+	if k <= 0 || k == 1 {
+		return hpt
+	}
+	return int(math.Round(float64(hpt) * k))
+}
+
+// frameDiv is v mapped back to the reference frame (v / k), and framedEMU is a
+// reference length mapped to the slide's frame (v * k); both leave v alone at
+// k = 1.
+func frameDiv(v int64, k float64) int64 {
+	if k <= 0 || k == 1 {
+		return v
+	}
+	return int64(math.Round(float64(v) / k))
+}
+
+func framedEMU(v int64, k float64) int64 {
+	if k <= 0 || k == 1 {
+		return v
+	}
+	return int64(math.Round(float64(v) * k))
 }

@@ -883,6 +883,14 @@ func (ctx *singlePassContext) finalizePanelGroupXML() {
 			}
 		}
 
+		// A group laid out in the reference frame is multiplied by the frame
+		// scale once it is measured (go-slide-creator-8gvch).
+		for i := range inserts {
+			if f := inserts[i].frame; f > 0 && f != 1 {
+				inserts[i].groupXML = string(pptx.ScaleXMLLengths([]byte(inserts[i].groupXML), f))
+			}
+		}
+
 		// Write back the modified slice
 		ctx.panelShapeInserts[slideNum] = inserts
 	}
@@ -891,7 +899,7 @@ func (ctx *singlePassContext) finalizePanelGroupXML() {
 // registerPanelIconInserts appends a native SVG insert for each panel that has a
 // resolved icon, positioned within that card's icon zone. The geometry mirrors
 // the card generators so the overlay aligns with the reserved icon band.
-func (ctx *singlePassContext) registerPanelIconInserts(slideNum int, layoutMode string, bounds types.BoundingBox, panels []nativePanelData) {
+func (ctx *singlePassContext) registerPanelIconInserts(slideNum int, layoutMode string, bounds types.BoundingBox, panels []nativePanelData, frame float64) {
 	if !panelsHaveIcons(panels) {
 		return
 	}
@@ -919,10 +927,10 @@ func (ctx *singlePassContext) registerPanelIconInserts(slideNum int, layoutMode 
 			svgMediaFile:   svgMediaFile,
 			pngMediaFile:   pngMediaFile,
 			description:    alt,
-			offsetX:        rect.X,
-			offsetY:        rect.Y,
-			extentCX:       rect.CX,
-			extentCY:       rect.CY,
+			offsetX:        framedEMU(rect.X, frame),
+			offsetY:        framedEMU(rect.Y, frame),
+			extentCX:       framedEMU(rect.CX, frame),
+			extentCY:       framedEMU(rect.CY, frame),
 			placeholderIdx: -1, // overlay; no placeholder to remove
 		})
 	}

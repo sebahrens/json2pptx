@@ -630,7 +630,7 @@ func GridCanvasScale(input *jsonschema.ShapeGridInput, slideWidth, slideHeight i
 	if f := GridFrameScale(input, slideWidth, slideHeight); f != 1 {
 		return f
 	}
-	if !engineSourced(input) {
+	if !engineSourced(input) || input.Source == jsonschema.CompilerCellSource {
 		return 1
 	}
 	return shapegrid.CanvasScaleFor(slideWidth, slideHeight)

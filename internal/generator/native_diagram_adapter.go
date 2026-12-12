@@ -592,6 +592,12 @@ func (ctx *singlePassContext) processNativeDiagramShapes(slideNum, contentIdx in
 	slide := ctx.templateSlideData[slideNum]
 	shape := &slide.CommonSlideData.ShapeTree.Shapes[shapeIdx]
 	bounds := getPlaceholderBounds(shape, nil)
+	// A poster or an oversize canvas lays the diagram out in the reference
+	// frame and scales the group it writes (go-slide-creator-8gvch).
+	frame := ctx.slideFrameScale()
+	if frame != 1 {
+		bounds = types.BoundingBox{X: frameDiv(bounds.X, frame), Y: frameDiv(bounds.Y, frame), Width: frameDiv(bounds.Width, frame), Height: frameDiv(bounds.Height, frame)}
+	}
 
 	layout, err := layoutNativeDiagram(spec, bounds, ctx.nativeDiagramEnv(slideNum), nativeDiagramSite{
 		slideIndex: slideNum - 1,
@@ -611,6 +617,7 @@ func (ctx *singlePassContext) processNativeDiagramShapes(slideNum, contentIdx in
 	slog.Info("native diagram shapes: registered", append([]any{"slide", slideNum}, layout.logAttrs()...)...)
 
 	ins := layout.insert
+	ins.frame = frame
 	ins.altText = diagramAltText(item)
 	ins.placeholderIdx = shapeIdx
 	ctx.panelShapeInserts[slideNum] = append(ctx.panelShapeInserts[slideNum], ins)
@@ -619,7 +626,7 @@ func (ctx *singlePassContext) processNativeDiagramShapes(slideNum, contentIdx in
 	// card. Registered here (not in the deferred group-XML pass) because the
 	// card geometry is derived from the bounds, which are known now.
 	if layout.panelLayout != "" {
-		ctx.registerPanelIconInserts(slideNum, layout.panelLayout, ins.bounds, ins.panels)
+		ctx.registerPanelIconInserts(slideNum, layout.panelLayout, ins.bounds, ins.panels, frame)
 	}
 }
 

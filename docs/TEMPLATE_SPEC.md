@@ -220,6 +220,16 @@ Patterns and semantic kinds are designed in points on the 13.33 × 7.5in referen
 - `k` is exactly 1 (output byte-identical) for bases in [0.7, 1.3) (this includes the 10in 16:9 and 4:3 sizes): all shipped templates. The older canvas scale (`shapegrid/canvas.go`, up to 1.3x) still handles a slide just above the reference, such as business-template.
 - Not scaled yet: the slide title / body placeholders (template sizes), the source line and takeaway band, footers, placeholder tables and diagrams.
 
+A pattern the reference frame refuses (a floor, a cell overrun, a label that
+would wrap mid-word in a narrow portrait frame) or that generation then refuses
+is expanded again one ladder step lower (`shapegrid.FrameStepScale`: 75%, 50%,
+25%, then 0% of the distance from k to 1), and the largest k that fits wins; the
+last step is the unscaled behaviour, so a canvas never loses a slide because of
+its framing. The engine-drawn source line, section tracker and slide takeaway
+band, native diagrams, tables, and the single-cell grid the semantic compiler
+hosts them in scale with k too; template-owned placeholder text stays as the
+template sets it.
+
 ## Metadata (Optional)
 
 Templates may include an embedded metadata file at `ppt/go-slide-creator-metadata.json`:

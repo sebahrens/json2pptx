@@ -1092,7 +1092,7 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		// layout's own background, as a pattern's default accent does: navy on
 		// a navy layout is a band that vanishes (go-slide-creator-olhno).
 		canvas, _ := ctx.layoutCanvasHex(layoutID)
-		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForLayout(layoutID), Accent: patterns.PrimaryFillOnCanvas(st.colors, canvas)}
+		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForLayout(layoutID), Accent: patterns.PrimaryFillOnCanvas(st.colors, canvas), Frame: ctx.slideFrameScale()}
 		if frame.TakeawayBeside {
 			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
 		} else {
@@ -1107,7 +1107,7 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		if spec, ok := ctx.slideContentMap[slideNum]; ok && spec.SourceLink != nil {
 			slideJump = spec.SourceLink.Slide > 0
 		}
-		slideData, err = insertLinkedSourceNote(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump)
+		slideData, err = insertLinkedSourceNoteAt(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump, framedHPt(sourceNoteFontSize, ctx.slideFrameScale()))
 		if err != nil {
 			return nil, fmt.Errorf("failed to insert source note for slide %d: %w", slideNum, err)
 		}

@@ -160,6 +160,14 @@ func (g *ShapeGridInput) WithBodyPt(pt float64) *ShapeGridInput {
 // ("pattern:<name>") or an author wrote (no source).
 const CompilerSourcePrefix = "compiler:"
 
+// CompilerCellSource stamps the one-cell grid the semantic compiler hosts a
+// native table or diagram in (blankTitleCellSlide). Like a pattern grid it is
+// engine-built, so its table and diagram take the slide's frame scale on a
+// poster or an oversize canvas; unlike one it never takes the legacy canvas
+// scale, so a slide near the reference size is written as before
+// (go-slide-creator-8gvch).
+const CompilerCellSource = CompilerSourcePrefix + "cell"
+
 // CompilerRegionsStackSource stamps the stack of a regions slide's main_left /
 // main_right arrangement: the two regions beside the main one. The engine
 // measures the stack's text region in its column when it expands the stack

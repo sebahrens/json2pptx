@@ -20,6 +20,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -89,6 +90,7 @@ func blankTitleCellSlide(cell *deckinput.GridCellInput) *deckinput.SlideInput {
 		LayoutID:  "blank-title",
 		ShapeGrid: &deckinput.ShapeGridInput{
 			Columns: json.RawMessage("1"),
+			Source:  jsonschema.CompilerCellSource,
 			Rows:    []deckinput.GridRowInput{{Cells: []*deckinput.GridCellInput{cell}}},
 		},
 	}

@@ -14,7 +14,7 @@ func TestGridReadabilityAttributesSharedShrinkToCause(t *testing.T) {
 	cause := "/slides/0/shape_grid/rows/0/cells/1/shape/text"
 	ctx.reportGridReadability([][]byte{[]byte(slideWithAutofit("90000", "1200"))},
 		[]RawShapeSource{{Path: affected, SharedAutofitSources: []string{cause}, SharedAutofitOriginalSizes: []int{1200}}},
-		map[uint32][]tokens.TextRole{1: {tokens.TextRoleCardTitle}}, 0)
+		map[uint32][]tokens.TextRole{1: {tokens.TextRoleCardTitle}}, 0, 1)
 	if len(ctx.fitFindings) != 1 {
 		t.Fatalf("expected one title refusal: %+v", ctx.fitFindings)
 	}
@@ -28,7 +28,7 @@ func TestGridReadabilityBakedKPIAndAlreadySmallSource(t *testing.T) {
 	for _, original := range []int{2400, 1600} {
 		ctx := &singlePassContext{}
 		ctx.viewingMode = tokens.ViewingModeReport
-		ctx.reportGridReadability([][]byte{[]byte(slideWithAutofit("100000", "1700"))}, []RawShapeSource{{Path: "affected", SharedAutofitSources: []string{"cause"}, SharedAutofitOriginalSizes: []int{original}}}, map[uint32][]tokens.TextRole{1: {tokens.TextRoleKPIValue}}, 0)
+		ctx.reportGridReadability([][]byte{[]byte(slideWithAutofit("100000", "1700"))}, []RawShapeSource{{Path: "affected", SharedAutofitSources: []string{"cause"}, SharedAutofitOriginalSizes: []int{original}}}, map[uint32][]tokens.TextRole{1: {tokens.TextRoleKPIValue}}, 0, 1)
 		if len(ctx.fitFindings) != 1 {
 			t.Fatalf("%d: %+v", original, ctx.fitFindings)
 		}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -107,8 +108,27 @@ const takeawayWrapSlack = 0.96
 // take with the band's text insets: 23pt for one line, 40pt for two. It is
 // what the generator draws inside the reserved band.
 func TakeawayTextHeightEMU(lines int) int64 {
+	return TakeawayTextHeightEMUAt(lines, 1)
+}
+
+// TakeawayTextHeightEMUAt is TakeawayTextHeightEMU for a slide whose frame
+// scale (shapegrid.FrameScaleFor) is k: the takeaway text is set k times as
+// large on a poster or an oversize canvas (go-slide-creator-8gvch).
+func TakeawayTextHeightEMUAt(lines int, k float64) int64 {
 	const safetyPt = 2.0
-	return int64(math.Ceil(float64(max(lines, 1))*patterns.TakeawaySizePt*1.2+2*patterns.TakeawayPadPt+safetyPt)) * types.EMUPerPoint
+	if k <= 0 || k == 1 {
+		return int64(math.Ceil(float64(max(lines, 1))*patterns.TakeawaySizePt*1.2+2*patterns.TakeawayPadPt+safetyPt)) * types.EMUPerPoint
+	}
+	return int64(math.Ceil((float64(max(lines, 1))*patterns.TakeawaySizePt*1.2+2*patterns.TakeawayPadPt+safetyPt)*k)) * types.EMUPerPoint
+}
+
+// takeawayFrameScale is the frame scale of a slide of the given size: 1 within
+// the reference size's tolerance.
+func takeawayFrameScale(slideWidth, slideHeight int64) float64 {
+	if slideWidth <= 0 || slideHeight <= 0 {
+		return 1
+	}
+	return shapegrid.FrameScaleFor(slideWidth, slideHeight, 0)
 }
 
 // takeawayLineEMU is the height one more line of takeaway text takes: 14pt
@@ -121,6 +141,12 @@ var takeawayLineEMU = int64(math.Ceil(patterns.TakeawaySizePt*1.2)) * types.EMUP
 // 7.5in slide, the band every takeaway had before go-slide-creator-me53q; one
 // line takes one line less, 23.5pt.
 func TakeawayBandHeightEMU(lines int, slideHeight int64) int64 {
+	return takeawayBandHeightEMUAt(lines, slideHeight, 1)
+}
+
+// takeawayBandHeightEMUAt is TakeawayBandHeightEMU with the line the one-line
+// band gives up set at frame scale k.
+func takeawayBandHeightEMUAt(lines int, slideHeight int64, k float64) int64 {
 	if slideHeight <= 0 {
 		slideHeight = chromeDefaultSlideHeight
 	}
@@ -128,19 +154,40 @@ func TakeawayBandHeightEMU(lines int, slideHeight int64) int64 {
 	if lines >= patterns.TakeawayMaxLines {
 		return two
 	}
+	if k > 0 && k != 1 {
+		return two - int64(math.Ceil(patterns.TakeawaySizePt*1.2*k))*types.EMUPerPoint
+	}
 	return two - takeawayLineEMU
 }
 
 // TakeawayTextWidthEMU is the width the takeaway text wraps at in a band
 // bandWidth wide: the band minus the accent bar and the bar-to-text inset.
 func TakeawayTextWidthEMU(bandWidth int64) int64 {
-	return bandWidth - int64((patterns.TakeawayBarPt+patterns.TakeawayTextInsetPt)*types.EMUPerPoint)
+	return TakeawayTextWidthEMUAt(bandWidth, 1)
+}
+
+// TakeawayTextWidthEMUAt is TakeawayTextWidthEMU with the accent bar and its
+// inset at frame scale k.
+func TakeawayTextWidthEMUAt(bandWidth int64, k float64) int64 {
+	if k <= 0 {
+		k = 1
+	}
+	return bandWidth - int64((patterns.TakeawayBarPt+patterns.TakeawayTextInsetPt)*k*types.EMUPerPoint)
 }
 
 // TakeawayLines returns how many lines text needs as a 14pt bold takeaway in
 // a band bandWidth wide, measured in font (the template's body font; Arial
 // when empty). slack scales the text width: 1 measures the band as drawn.
 func TakeawayLines(text, font string, bandWidth int64, slack float64) int {
+	return TakeawayLinesAt(text, font, bandWidth, slack, 1)
+}
+
+// TakeawayLinesAt is TakeawayLines for text set k times as large (the frame
+// scale of a poster or an oversize canvas).
+func TakeawayLinesAt(text, font string, bandWidth int64, slack, k float64) int {
+	if k <= 0 {
+		k = 1
+	}
 	font = strings.TrimSpace(font)
 	if font == "" {
 		font = "Arial"
@@ -148,8 +195,8 @@ func TakeawayLines(text, font string, bandWidth int64, slack float64) int {
 	m, err := textfit.MeasureStyledRuns(textfit.StyledMeasureParams{
 		Runs:     []textfit.StyledRun{{Text: text, Bold: true}},
 		FontName: font,
-		FontPt:   patterns.TakeawaySizePt,
-		WidthEMU: int64(float64(TakeawayTextWidthEMU(bandWidth)) * slack),
+		FontPt:   patterns.TakeawaySizePt * k,
+		WidthEMU: int64(float64(TakeawayTextWidthEMUAt(bandWidth, k)) * slack),
 	})
 	if err != nil || m.Lines < 1 {
 		return 1
@@ -185,7 +232,7 @@ func ResolveChromeFrameForTakeaway(layout, reference *types.LayoutMetadata, slid
 		return ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, 0, hasSource)
 	}
 	frame := ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, 1, hasSource)
-	if TakeawayLines(takeaway, FrameBodyFont(layout, reference), frame.Takeaway.CX, takeawayWrapSlack) > 1 {
+	if TakeawayLinesAt(takeaway, FrameBodyFont(layout, reference), frame.Takeaway.CX, takeawayWrapSlack, takeawayFrameScale(slideWidth, slideHeight)) > 1 {
 		return ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, patterns.TakeawayMaxLines, hasSource)
 	}
 	return frame
@@ -210,8 +257,9 @@ func ResolveChromeFrameForPlacedTakeaway(layout, reference *types.LayoutMetadata
 	panel := frame.Content.CX - exhibit - gap
 	fits := frame.Fits && frame.Content.CY > 0 && panel >= int64(patterns.TakeawayBesideMinPanelPt*types.EMUPerPoint)
 	if fits {
-		lines := TakeawayLines(takeaway, FrameBodyFont(layout, reference), panel, takeawayWrapSlack)
-		fits = lines <= patterns.TakeawayBesideMaxLines && TakeawayTextHeightEMU(lines) <= frame.Content.CY
+		k := takeawayFrameScale(slideWidth, slideHeight)
+		lines := TakeawayLinesAt(takeaway, FrameBodyFont(layout, reference), panel, takeawayWrapSlack, k)
+		fits = lines <= patterns.TakeawayBesideMaxLines && TakeawayTextHeightEMUAt(lines, k) <= frame.Content.CY
 	}
 	if !fits {
 		return ResolveChromeFrameForTakeaway(layout, reference, slideWidth, slideHeight, takeaway, hasSource)
@@ -287,7 +335,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	edgeMargin := h * 290 / 10000
 	gap := h * 70 / 10000
 	sourceH := max(h*292/10000, 160000)
-	takeawayH := TakeawayBandHeightEMU(takeawayLines, h)
+	takeawayH := takeawayBandHeightEMUAt(takeawayLines, h, takeawayFrameScale(w, h))
 
 	frame := ChromeFrame{Canvas: ChromeRect{CX: w, CY: h}, Basis: ChromeBasisSlideFallback}
 

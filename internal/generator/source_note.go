@@ -17,6 +17,13 @@ import (
 const sourceNoteFontSize = int(patterns.SourceNoteSizePt * 100)
 
 func generateLinkedSourceNoteShapeInBounds(sourceText string, shapeID uint32, bounds pptx.RectEmu, relID string, slideJump bool) string {
+	return generateLinkedSourceNoteShapeAt(sourceText, shapeID, bounds, relID, slideJump, sourceNoteFontSize)
+}
+
+// generateLinkedSourceNoteShapeAt is the source note set in fontHPt hundredths
+// of a point: the engine's 9pt scaled by the slide's frame scale on a poster or
+// an oversize canvas (go-slide-creator-8gvch).
+func generateLinkedSourceNoteShapeAt(sourceText string, shapeID uint32, bounds pptx.RectEmu, relID string, slideJump bool, fontHPt int) string {
 	action := ""
 	if slideJump {
 		action = "ppaction://hlinksldjump"
@@ -39,7 +46,7 @@ func generateLinkedSourceNoteShapeInBounds(sourceText string, shapeID uint32, bo
 				Runs: []pptx.Run{{
 					Text:            sourceNoteText(sourceText),
 					Lang:            "en-US",
-					FontSize:        sourceNoteFontSize,
+					FontSize:        fontHPt,
 					Italic:          true,
 					Dirty:           true,
 					Color:           pptx.SchemeFill(patterns.SourceNoteScheme, pptx.LumMod(patterns.SourceNoteLumMod), pptx.LumOff(patterns.SourceNoteLumOff)),
@@ -64,8 +71,12 @@ func sourceNoteText(sourceText string) string {
 }
 
 func insertLinkedSourceNote(slideData []byte, sourceText string, bounds pptx.RectEmu, relID string, slideJump bool) ([]byte, error) {
+	return insertLinkedSourceNoteAt(slideData, sourceText, bounds, relID, slideJump, sourceNoteFontSize)
+}
+
+func insertLinkedSourceNoteAt(slideData []byte, sourceText string, bounds pptx.RectEmu, relID string, slideJump bool, fontHPt int) ([]byte, error) {
 	// Allocate a slide-unique ID above any existing shape (including shapes
 	// injected earlier on this slide, which are already present in slideData).
-	shapeXML := generateLinkedSourceNoteShapeInBounds(sourceText, findMaxShapeID(slideData)+1, bounds, relID, slideJump)
+	shapeXML := generateLinkedSourceNoteShapeAt(sourceText, findMaxShapeID(slideData)+1, bounds, relID, slideJump, fontHPt)
 	return pptx.InsertIntoSpTree(slideData, []byte(shapeXML), pptx.InsertAtEnd)
 }
