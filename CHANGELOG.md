@@ -16,6 +16,7 @@ How to cut a release (tag, archives, container image) is described in
 
 ## [Unreleased]
 
+- Require Go 1.26.12 and update `golang.org/x/net` (v0.64.0) and `github.com/andybalholm/brotli` (v1.2.7) for the net/http, mime/multipart and brotli fixes reported by govulncheck (GO-2026-7052, GO-2026-7051, GO-2026-7049, GO-2026-7039, GO-2026-7037, GO-2026-6888, GO-2026-6859).
 - Require Go 1.26.10 for builds and container images to include the crypto/x509 certificate-trust fix ([GO-2026-6809](https://pkg.go.dev/vuln/GO-2026-6809)).
 
 - Schema 5.2.0: `list_assets` MCP tool and `list-assets` CLI list installed image packs and a pack's images (`pack:name` refs, tag filter). `patterns show --json` now carries `data_visual` like `show_pattern`.

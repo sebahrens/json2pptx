@@ -18,6 +18,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/stencil/stenciltest"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil/bigtemplate"
+	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -186,7 +187,9 @@ func TestBigTemplateDetectorsUseTheSlidesLayoutTheme(t *testing.T) {
 			}
 			return got[0].Message
 		}
-		if first, second := ellipsized(0), ellipsized(1); !strings.HasPrefix(first, "2 of 6") || !strings.HasPrefix(second, "6 of 6") {
+		if first, second := ellipsized(0), ellipsized(1); !hostMeasuresCalibriAndVerdanaApart() {
+			t.Logf("host has no distinct Calibri / Verdana metrics; label counts not compared: first %q, second %q", first, second)
+		} else if !strings.HasPrefix(first, "2 of 6") || !strings.HasPrefix(second, "6 of 6") {
 			t.Errorf("labels are not measured in each layout's body font (Calibri then the wider Verdana): first %q, second %q", first, second)
 		}
 		// The colours the chart is drawn with are the layout theme's.
@@ -241,7 +244,9 @@ func TestBigTemplateDetectorsUseTheSlidesLayoutTheme(t *testing.T) {
 			}
 			diverged = !a && b
 		}
-		if !diverged {
+		if !diverged && !hostMeasuresCalibriAndVerdanaApart() {
+			t.Log("host has no distinct Calibri / Verdana metrics; slot widths not compared")
+		} else if !diverged {
 			t.Error("no slot text length overflows only on the second master: its body font is not the one measured")
 		}
 	})
@@ -271,6 +276,18 @@ func TestBigTemplateDetectorsUseTheSlidesLayoutTheme(t *testing.T) {
 			t.Error("no footer line length truncates only on the second master: its body font is not the one measured")
 		}
 	})
+}
+
+// hostMeasuresCalibriAndVerdanaApart reports whether this host wraps the same
+// text differently in the two body fonts of the big fixture. Where neither is
+// installed (the Linux CI image) both fall back to one font, and an assertion
+// that the wider Verdana overflows first has nothing to observe.
+func hostMeasuresCalibriAndVerdanaApart() bool {
+	text := strings.Repeat("Wide measured text ", 12)
+	width := int64(300 * types.EMUPerPoint)
+	a, errA := textfit.MeasureRun(text, "Calibri", 12, width, 0)
+	b, errB := textfit.MeasureRun(text, "Verdana", 12, width, 0)
+	return errA == nil && errB == nil && a.Lines != b.Lines
 }
 
 func collectChromeLineFindingsForTest(input *PresentationInput, analysis *types.TemplateAnalysis) []patterns.FitFinding {
