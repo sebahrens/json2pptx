@@ -535,6 +535,24 @@ func ProcessCompositionProblem(body map[string]any, pattern string) string {
 	return ""
 }
 
+// processChevronBodyMax is the longest description, in characters, a three- or
+// four-step process sets under its chevron.
+const processChevronBodyMax = 90
+
+// processChevronBodiesShort reports whether every description of a three- or
+// four-step process is a short sentence.
+func processChevronBodiesShort(steps []processStepDetail) bool {
+	if len(steps) < 3 {
+		return false
+	}
+	for _, st := range steps {
+		if runeLen(st.Description) > processChevronBodyMax {
+			return false
+		}
+	}
+	return true
+}
+
 // compileProcessStrip emits the numbered rows, each a bold label over its own
 // detail line. The label and the description stay separate: concatenated into one
 // centred process-flow box they would set at ~9pt reversed out of solid accent
@@ -546,8 +564,11 @@ func compileProcessStrip(in Input, steps []processStepDetail) (*deckinput.SlideI
 	}
 	// Steps are a sequence, and chevrons with the descriptions under them fill
 	// the body where stacked boxes filled a third of it (go-slide-creator-yuw4b).
+	// Descriptions past a short sentence are too long for a column under a
+	// chevron and stay in stacked rows, as five or more steps always took the
+	// chevron run.
 	style := "stacked-box"
-	if len(strip) >= 3 {
+	if len(strip) >= 5 || processChevronBodiesShort(steps) {
 		style = "chevron"
 	}
 	encoded, err := json.Marshal(numberedStepStripValues{Style: style, Steps: strip})

@@ -455,9 +455,10 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 	count := len(vals.Steps)
 
 	geo := chevronStripGeometry(ctx, count)
+	grown := false
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && withBody {
 		if g, lp, dp, ok := n.growChevronStrip(ctx, vals, count); ok {
-			geo, labelSize, descSize = g, lp, dp
+			geo, labelSize, descSize, grown = g, lp, dp, true
 		}
 	}
 	fit := fitChevronLabels(ctx, vals, geo, labelSize)
@@ -507,7 +508,11 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill}
 		if body != "" {
 			descShape.Text = simpleText(pptx.ConvertMarkdownEmphasis(body), descSize, false, "dk1", "ctr", "t")
-			if lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt); lines > maxDescLines {
+			lines := estimateWrappedLines(body, descSize, geo.stepWPt-2*chevronDescInsetPt)
+			if grown {
+				lines = chevronDescLines(ctx, body, descSize, geo.stepWPt-2*chevronDescInsetPt)
+			}
+			if lines > maxDescLines {
 				maxDescLines = lines
 			}
 		}
@@ -624,10 +629,14 @@ func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedSt
 		if fit := fitChevronLabels(ctx, vals, geo, st.lead); fit.labelPt < st.lead || len(fit.unfit) > 0 {
 			continue
 		}
+		// The chevron holds the ordinal over the label.
+		if geo.chevHPt < (2*st.lead-2)*chevronLineHeight+2*defaultShapeInsetTBPt {
+			continue
+		}
 		lines := 0
 		for _, step := range vals.Steps {
 			if body := strings.TrimSpace(step.Body); body != "" {
-				lines = max(lines, estimateWrappedLines(body, st.body, geo.stepWPt-2*chevronDescInsetPt))
+				lines = max(lines, chevronDescLines(ctx, body, st.body, geo.stepWPt-2*chevronDescInsetPt))
 			}
 		}
 		descH := float64(lines)*st.body*chevronLineHeight + 2*chevronDescInsetPt
@@ -636,6 +645,12 @@ func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedSt
 		}
 	}
 	return geo, 0, 0, false
+}
+
+// chevronDescLines is the lines a description wraps to at sizePt in widthPt:
+// the larger of the character estimate and the measure in the theme face.
+func chevronDescLines(ctx ExpandContext, text string, sizePt, widthPt float64) int {
+	return max(estimateWrappedLines(text, sizePt, widthPt), measuredLines(text, ctx.Theme.BodyFont, false, sizePt, widthPt))
 }
 
 // chevronStripGeometry estimates chevron sizes from the content area so the

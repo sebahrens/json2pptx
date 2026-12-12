@@ -31,3 +31,26 @@ func TestCompileProcess_DescribedStepsDrawChevrons(t *testing.T) {
 		}
 	}
 }
+
+// Descriptions past a short sentence stay in stacked rows (three or four steps).
+func TestCompileProcess_LongDescriptionsStayStacked(t *testing.T) {
+	long := "Finance creates one case record, links the invoice, the contract and the delivery note, and assigns a reason code from the shared list."
+	steps := []any{
+		map[string]any{"label": "Intake", "description": long},
+		map[string]any{"label": "Assign", "description": long},
+		map[string]any{"label": "Resolve", "description": long},
+	}
+	slide, _, err := CompileProcess(Input{Title: "Process", Body: map[string]any{"steps": steps}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vals struct {
+		Style string `json:"style"`
+	}
+	if err := json.Unmarshal(slide.Pattern.Values, &vals); err != nil {
+		t.Fatal(err)
+	}
+	if vals.Style != "stacked-box" {
+		t.Errorf("long descriptions: style %q, want stacked-box", vals.Style)
+	}
+}
