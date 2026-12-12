@@ -124,48 +124,17 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 	}
 	c.Categories = cats
 
-	if typ == pptx.NativeChartPie {
-		vals, okVals := floatList(spec.Data["values"])
-		if !okVals {
-			return nil, "data.values is missing or not a list of numbers", true
-		}
-		c.Series = []pptx.NativeChartSeries{{Name: "Values", Values: vals}}
-	} else {
-		rawSeries := seriesList(spec.Data["series"])
-		if len(rawSeries) == 0 {
-			return nil, "data.series is missing", true
-		}
-		for _, rs := range rawSeries {
-			m, isMap := rs.(map[string]any)
-			if !isMap {
-				return nil, "data.series entry is not an object", true
-			}
-			for k := range m {
-				if k != "name" && k != "values" {
-					return nil, "data.series." + k + " cannot be drawn as a native chart", true
-				}
-			}
-			name, _ := m["name"].(string)
-			vals, okVals := floatList(m["values"])
-			if !okVals {
-				return nil, "data.series values are not a list of numbers", true
-			}
-			c.Series = append(c.Series, pptx.NativeChartSeries{Name: name, Values: vals})
-		}
+	series, reason := nativeChartSeries(spec, typ)
+	if reason != "" {
+		return nil, reason, true
 	}
+	c.Series = series
 
-	switch dl := spec.Data["data_labels"].(type) {
-	case nil:
-	case bool:
-		c.ShowValues = dl
-	case map[string]any:
-		if len(dl) > 0 {
-			return nil, "data.data_labels options (format) cannot be drawn as a native chart", true
-		}
-		c.ShowValues = true
-	default:
-		return nil, "data.data_labels has an unsupported shape", true
+	showValues, reason := nativeChartDataLabels(spec.Data["data_labels"])
+	if reason != "" {
+		return nil, reason, true
 	}
+	c.ShowValues = showValues
 	if raw, set := spec.Data["highlight"]; set && raw != nil {
 		if len(c.Series) != 1 {
 			return nil, "data.highlight on several series cannot be drawn as a native chart", true
@@ -176,6 +145,68 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 		}
 		c.Highlight, c.HighlightSet = idx, true
 	}
+	if reason := nativeChartAxisBounds(spec, c); reason != "" {
+		return nil, reason, true
+	}
+	if err := c.Validate(); err != nil {
+		return nil, err.Error(), true
+	}
+	return c, "", true
+}
+
+// nativeChartSeries reads the series of a native chart: the single value list
+// of a pie, or the named value lists of the others. reason is non-empty when
+// the data cannot be drawn natively.
+func nativeChartSeries(spec *types.DiagramSpec, typ pptx.NativeChartType) (series []pptx.NativeChartSeries, reason string) {
+	if typ == pptx.NativeChartPie {
+		vals, okVals := floatList(spec.Data["values"])
+		if !okVals {
+			return nil, "data.values is missing or not a list of numbers"
+		}
+		return []pptx.NativeChartSeries{{Name: "Values", Values: vals}}, ""
+	}
+	rawSeries := seriesList(spec.Data["series"])
+	if len(rawSeries) == 0 {
+		return nil, "data.series is missing"
+	}
+	for _, rs := range rawSeries {
+		m, isMap := rs.(map[string]any)
+		if !isMap {
+			return nil, "data.series entry is not an object"
+		}
+		for k := range m {
+			if k != "name" && k != "values" {
+				return nil, "data.series." + k + " cannot be drawn as a native chart"
+			}
+		}
+		name, _ := m["name"].(string)
+		vals, okVals := floatList(m["values"])
+		if !okVals {
+			return nil, "data.series values are not a list of numbers"
+		}
+		series = append(series, pptx.NativeChartSeries{Name: name, Values: vals})
+	}
+	return series, ""
+}
+
+// nativeChartDataLabels reads data.data_labels: a bool, or an empty object.
+func nativeChartDataLabels(raw any) (show bool, reason string) {
+	switch dl := raw.(type) {
+	case nil:
+		return false, ""
+	case bool:
+		return dl, ""
+	case map[string]any:
+		if len(dl) > 0 {
+			return false, "data.data_labels options (format) cannot be drawn as a native chart"
+		}
+		return true, ""
+	}
+	return false, "data.data_labels has an unsupported shape"
+}
+
+// nativeChartAxisBounds sets the chart's y_min and y_max from the data.
+func nativeChartAxisBounds(spec *types.DiagramSpec, c *pptx.NativeChart) string {
 	for _, b := range []struct {
 		key string
 		dst **float64
@@ -183,15 +214,12 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 		if raw, set := spec.Data[b.key]; set && raw != nil {
 			v, okV := toFloat(raw)
 			if !okV {
-				return nil, "data." + b.key + " is not a number", true
+				return "data." + b.key + " is not a number"
 			}
 			*b.dst = &v
 		}
 	}
-	if err := c.Validate(); err != nil {
-		return nil, err.Error(), true
-	}
-	return c, "", true
+	return ""
 }
 
 // seriesList accepts the series list in either decoded form: the JSON path

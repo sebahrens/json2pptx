@@ -872,14 +872,7 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 	}
 
 	// The first pillars slot carries the brief's named themes.
-	if pillarNote := pillarCountGuidance(brief); pillarNote != "" {
-		for i := range d.slots {
-			if d.slots[i].Kind == "pillars" {
-				d.slots[i].Guidance += pillarNote
-				break
-			}
-		}
-	}
+	addPillarGuidance(d.slots, brief)
 
 	topic := sentenceCase(deckTopic(topicBrief))
 	// The title is the deck name the brief gives, else the topic when it fits,
@@ -887,30 +880,10 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 	title := deckTitle(topicBrief)
 	// The cover carries the topic — and the source the brief names — so every
 	// date and name in them is in a slot's facts.
-	for i := range d.slots {
-		if d.slots[i].Slot == "cover" {
-			d.slots[i].Facts = append([]string{topic}, d.sources...)
-			if memo != nil {
-				d.slots[i].Facts = append(d.slots[i].Facts, memo.coverFacts(topic)...)
-			}
-		}
-	}
+	addCoverFacts(d.slots, topic, d.sources, memo)
 	meta := draftMeta(title, p.TemplateName, audience, d.sources, len(d.secs) > 0)
 
-	slideFor := func(s deckSpecSlotDef) map[string]any {
-		if s.slot == "regions" && req.draftable() && len(s.fields) == 0 {
-			return req.draftBody()
-		}
-		slide := map[string]any{"kind": s.kind, "title": patterns.FillPlaceholder}
-		for k, v := range s.fields {
-			slide[k] = v
-		}
-		if s.slot == "cover" {
-			slide["title"] = title
-			slide["subtitle"] = patterns.FillPlaceholder
-		}
-		return slide
-	}
+	slideFor := draftSlideFunc(req, title)
 
 	rendered := len(d.ordered)
 	if len(d.secs) > 0 {
@@ -954,6 +927,52 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 		plan.UnsupportedRegions = req.unsupported
 	}
 	return plan
+}
+
+// addPillarGuidance appends the brief's named themes to the first pillars slot.
+func addPillarGuidance(slots []DeckSpecSlot, brief string) {
+	pillarNote := pillarCountGuidance(brief)
+	if pillarNote == "" {
+		return
+	}
+	for i := range slots {
+		if slots[i].Kind == "pillars" {
+			slots[i].Guidance += pillarNote
+			return
+		}
+	}
+}
+
+// addCoverFacts gives the cover slot the topic and the source the brief names,
+// so every date and name in them is in a slot's facts.
+func addCoverFacts(slots []DeckSpecSlot, topic string, sources []string, memo *memoDoc) {
+	for i := range slots {
+		if slots[i].Slot == "cover" {
+			slots[i].Facts = append([]string{topic}, sources...)
+			if memo != nil {
+				slots[i].Facts = append(slots[i].Facts, memo.coverFacts(topic)...)
+			}
+		}
+	}
+}
+
+// draftSlideFunc returns the function that drafts one slide of the DeckSpec
+// from its slot definition.
+func draftSlideFunc(req *regionRequest, title string) func(deckSpecSlotDef) map[string]any {
+	return func(s deckSpecSlotDef) map[string]any {
+		if s.slot == "regions" && req.draftable() && len(s.fields) == 0 {
+			return req.draftBody()
+		}
+		slide := map[string]any{"kind": s.kind, "title": patterns.FillPlaceholder}
+		for k, v := range s.fields {
+			slide[k] = v
+		}
+		if s.slot == "cover" {
+			slide["title"] = title
+			slide["subtitle"] = patterns.FillPlaceholder
+		}
+		return slide
+	}
 }
 
 // draftMeta is the draft's meta block: title, date placeholder, template,

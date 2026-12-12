@@ -191,87 +191,7 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 			},
 		})
 	} else if layoutFound {
-		// Check placeholder_id reference against layout
-		lookupID := item.PlaceholderID
-		if slotID, ok := lm.SlotPlaceholderID(lookupID); ok {
-			lookupID = slotID // metadata slot name (layout_hints slots)
-		}
-		phInfo, phFound := placeholderByID(lm.Placeholders, lookupID)
-		if !phFound && lookupID == "title" {
-			// A divider with no title slot hands the title to its body slot
-			// (go-slide-creator-kg3mp); the conversion maps it the same way.
-			if mapped := autoMapPlaceholders([]ContentInput{item}, lm)[0].PlaceholderID; mapped != lookupID {
-				phInfo, phFound = placeholderByID(lm.Placeholders, mapped)
-			}
-		}
-		if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) {
-			// A layout with a title or body but no subtitle slot takes the subtitle as
-			// a second title line; the generator reports the fold.
-			return ph, ds
-		}
-		if !phFound && item.Type == "image" && slideInput.OptionalPictureSlots {
-			// An optional cover picture on a layout with no picture slot is
-			// dropped with a CONTENT_DROPPED review at render, not refused.
-			return ph, ds
-		}
-		if !phFound {
-			available := availablePlaceholderIDs(lm.Placeholders, item.PlaceholderID)
-			path := slidepath.ContentField(i, j, "placeholder_id")
-			msg := fmt.Sprintf("slide %d: %s", i+1, generator.PlaceholderNotFoundError(item.PlaceholderID, slideInput.LayoutID, available))
-			fix := &patterns.FixSuggestion{
-				Kind:   "use_one_of",
-				Params: map[string]any{"available": generator.FormatAvailableIDs(available)},
-			}
-			if match, _ := textdist.Within(item.PlaceholderID, available, 3); match != "" && item.PlaceholderID != "subtitle" {
-				fix.Params["did_you_mean"] = match
-			}
-			ve := &patterns.ValidationError{
-				Path:    path,
-				Code:    patterns.ErrCodePlaceholderNotFound,
-				Message: msg,
-				Fix:     fix,
-			}
-			ds = append(ds, diagnostics.FromValidationError(ve))
-		} else if !verdictOnly {
-			effectivePhInfo := authoredTitlePlaceholder(&phInfo, &item)
-			ph.MaxChars = generator.ReportedMaxChars(effectivePhInfo)
-
-			// Titles: measured fit against the resolved title box and
-			// inherited title style replaces the character estimate
-			// (go-slide-creator-vjwn). The capacity reported for the
-			// placeholder is measured too: estimateMaxChars claimed 29
-			// chars for a Blank+Title box that renders 96 comfortably,
-			// so agents shortened titles to a number the renderer never
-			// used (go-slide-creator-jcph).
-			titleMeasured, _, d := measureTitleItem(item, &phInfo, slideInput, analysis.Layouts, i, j)
-			if d != nil {
-				ds = append(ds, *d)
-			}
-
-			// Check character limits for text content
-			if !titleMeasured && item.Type == "text" && phInfo.MaxChars > 0 { //nolint:nestif // mirrors the measured-title branch above
-				resolved, _ := item.ResolveValue()
-				if text, ok := resolved.(string); ok && len(text) > phInfo.MaxChars {
-					ph.Truncated = true
-					ph.TruncateAt = phInfo.MaxChars
-					msg := fmt.Sprintf("slide %d, content %d: text (%d chars) exceeds placeholder %q limit (%d chars)",
-						i+1, j+1, len(text), item.PlaceholderID, phInfo.MaxChars)
-					ds = append(ds, diagnostics.Diagnostic{
-						Code:     patterns.ErrCodeMaxLength,
-						Path:     contentValuePath(&item, i, j),
-						Message:  msg,
-						Severity: diagnostics.SeverityWarning,
-						Fix: &diagnostics.Fix{
-							Kind: "shrink_text",
-							Params: map[string]any{
-								"max_chars":     phInfo.MaxChars,
-								"current_chars": len(text),
-							},
-						},
-					})
-				}
-			}
-		}
+		ds = append(ds, validateLayoutPlaceholder(item, slideInput, i, j, lm, verdictOnly, analysis, &ph)...)
 	}
 
 	// Only title measurement uses a predicted layout: other placeholders are
@@ -288,6 +208,112 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 		}
 	}
 	return ph, ds
+}
+
+// validateLayoutPlaceholder checks one content item's placeholder_id against
+// the resolved layout and, when it resolves, measures the title and the text
+// limit. It fills ph in place.
+func validateLayoutPlaceholder(item ContentInput, slideInput SlideInput, i, j int, lm types.LayoutMetadata, verdictOnly bool, analysis *types.TemplateAnalysis, ph *dryRunPlaceholder) []diagnostics.Diagnostic {
+	var ds []diagnostics.Diagnostic
+	// Check placeholder_id reference against layout
+	lookupID := item.PlaceholderID
+	if slotID, ok := lm.SlotPlaceholderID(lookupID); ok {
+		lookupID = slotID // metadata slot name (layout_hints slots)
+	}
+	phInfo, phFound := placeholderByID(lm.Placeholders, lookupID)
+	if !phFound && lookupID == "title" {
+		// A divider with no title slot hands the title to its body slot
+		// (go-slide-creator-kg3mp); the conversion maps it the same way.
+		if mapped := autoMapPlaceholders([]ContentInput{item}, lm)[0].PlaceholderID; mapped != lookupID {
+			phInfo, phFound = placeholderByID(lm.Placeholders, mapped)
+		}
+	}
+	if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) {
+		// A layout with a title or body but no subtitle slot takes the subtitle as
+		// a second title line; the generator reports the fold.
+		return ds
+	}
+	if !phFound && item.Type == "image" && slideInput.OptionalPictureSlots {
+		// An optional cover picture on a layout with no picture slot is
+		// dropped with a CONTENT_DROPPED review at render, not refused.
+		return ds
+	}
+	if !phFound {
+		return append(ds, placeholderNotFoundDiagnostic(item, slideInput, i, j, lm))
+	}
+	if verdictOnly {
+		return ds
+	}
+	effectivePhInfo := authoredTitlePlaceholder(&phInfo, &item)
+	ph.MaxChars = generator.ReportedMaxChars(effectivePhInfo)
+
+	// Titles: measured fit against the resolved title box and
+	// inherited title style replaces the character estimate
+	// (go-slide-creator-vjwn). The capacity reported for the
+	// placeholder is measured too: estimateMaxChars claimed 29
+	// chars for a Blank+Title box that renders 96 comfortably,
+	// so agents shortened titles to a number the renderer never
+	// used (go-slide-creator-jcph).
+	titleMeasured, _, d := measureTitleItem(item, &phInfo, slideInput, analysis.Layouts, i, j)
+	if d != nil {
+		ds = append(ds, *d)
+	}
+
+	// Check character limits for text content
+	if !titleMeasured && item.Type == "text" && phInfo.MaxChars > 0 {
+		if d := textLimitDiagnostic(item, i, j, phInfo.MaxChars, ph); d != nil {
+			ds = append(ds, *d)
+		}
+	}
+	return ds
+}
+
+// placeholderNotFoundDiagnostic reports a placeholder_id the layout does not have.
+func placeholderNotFoundDiagnostic(item ContentInput, slideInput SlideInput, i, j int, lm types.LayoutMetadata) diagnostics.Diagnostic {
+	available := availablePlaceholderIDs(lm.Placeholders, item.PlaceholderID)
+	path := slidepath.ContentField(i, j, "placeholder_id")
+	msg := fmt.Sprintf("slide %d: %s", i+1, generator.PlaceholderNotFoundError(item.PlaceholderID, slideInput.LayoutID, available))
+	fix := &patterns.FixSuggestion{
+		Kind:   "use_one_of",
+		Params: map[string]any{"available": generator.FormatAvailableIDs(available)},
+	}
+	if match, _ := textdist.Within(item.PlaceholderID, available, 3); match != "" && item.PlaceholderID != "subtitle" {
+		fix.Params["did_you_mean"] = match
+	}
+	ve := &patterns.ValidationError{
+		Path:    path,
+		Code:    patterns.ErrCodePlaceholderNotFound,
+		Message: msg,
+		Fix:     fix,
+	}
+	return diagnostics.FromValidationError(ve)
+}
+
+// textLimitDiagnostic warns when a text item exceeds the placeholder's
+// character limit and marks ph truncated.
+func textLimitDiagnostic(item ContentInput, i, j, maxChars int, ph *dryRunPlaceholder) *diagnostics.Diagnostic {
+	resolved, _ := item.ResolveValue()
+	text, ok := resolved.(string)
+	if !ok || len(text) <= maxChars {
+		return nil
+	}
+	ph.Truncated = true
+	ph.TruncateAt = maxChars
+	msg := fmt.Sprintf("slide %d, content %d: text (%d chars) exceeds placeholder %q limit (%d chars)",
+		i+1, j+1, len(text), item.PlaceholderID, maxChars)
+	return &diagnostics.Diagnostic{
+		Code:     patterns.ErrCodeMaxLength,
+		Path:     contentValuePath(&item, i, j),
+		Message:  msg,
+		Severity: diagnostics.SeverityWarning,
+		Fix: &diagnostics.Fix{
+			Kind: "shrink_text",
+			Params: map[string]any{
+				"max_chars":     maxChars,
+				"current_chars": len(text),
+			},
+		},
+	}
 }
 
 func validateContentType(item ContentInput, i, j int) []diagnostics.Diagnostic {

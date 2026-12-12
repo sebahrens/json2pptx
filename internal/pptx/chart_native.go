@@ -137,13 +137,8 @@ const neutralFill = `<a:schemeClr val="bg1"><a:lumMod val="75000"/></a:schemeClr
 
 const textClr = `<a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr>`
 
-func txPr(sizeHundredths int, bold bool) string {
-	b := "0"
-	if bold {
-		b = "1"
-	}
-	return `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="` + strconv.Itoa(sizeHundredths) +
-		`" b="` + b + `"><a:solidFill>` + textClr + `</a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:pPr>` +
+func txPr() string {
+	return `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200" b="0"><a:solidFill>` + textClr + `</a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:pPr>` +
 		`<a:endParaRPr lang="en-US"/></a:p></c:txPr>`
 }
 
@@ -170,10 +165,10 @@ func (c *NativeChart) numRef(f string, vals []float64) string {
 func (c *NativeChart) dLbls() string {
 	if c.Type == NativeChartPie {
 		if c.ShowValues {
-			return `<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>` + txPr(1200, false) +
+			return `<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>` + txPr() +
 				`<c:dLblPos val="outEnd"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/><c:showLeaderLines val="1"/></c:dLbls>`
 		}
-		return `<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>` + txPr(1200, false) +
+		return `<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>` + txPr() +
 			`<c:dLblPos val="outEnd"/><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/><c:showLeaderLines val="1"/></c:dLbls>`
 	}
 	if !c.ShowValues {
@@ -183,7 +178,7 @@ func (c *NativeChart) dLbls() string {
 	if c.Type == NativeChartLine {
 		pos = "t"
 	}
-	return `<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>` + txPr(1200, false) +
+	return `<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>` + txPr() +
 		`<c:dLblPos val="` + pos + `"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>`
 }
 
@@ -276,12 +271,12 @@ func (c *NativeChart) axes() string {
 	scaling += `</c:scaling>`
 	return `<c:catAx><c:axId val="` + catAxID + `"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>` +
 		`<c:numFmt formatCode="` + generalFmt + `" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>` +
-		axLine + txPr(1200, false) +
+		axLine + txPr() +
 		`<c:crossAx val="` + valAxID + `"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>` +
 		`<c:valAx><c:axId val="` + valAxID + `"/>` + scaling + `<c:delete val="0"/><c:axPos val="l"/>` +
 		`<c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill></a:ln></c:spPr></c:majorGridlines>` +
 		`<c:numFmt formatCode="` + generalFmt + `" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>` +
-		`<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>` + txPr(1200, false) +
+		`<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>` + txPr() +
 		`<c:crossAx val="` + catAxID + `"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>`
 }
 
@@ -315,9 +310,9 @@ func (c *NativeChart) PartXML() ([]byte, error) {
 
 	legend := ""
 	if len(c.Series) > 1 {
-		legend = `<c:legend><c:legendPos val="b"/><c:overlay val="0"/>` + txPr(1200, false) + `</c:legend>`
+		legend = `<c:legend><c:legendPos val="b"/><c:overlay val="0"/>` + txPr() + `</c:legend>`
 	} else if c.Type == NativeChartPie {
-		legend = `<c:legend><c:legendPos val="r"/><c:overlay val="0"/>` + txPr(1200, false) + `</c:legend>`
+		legend = `<c:legend><c:legendPos val="r"/><c:overlay val="0"/>` + txPr() + `</c:legend>`
 	}
 
 	var b strings.Builder
@@ -326,7 +321,7 @@ func (c *NativeChart) PartXML() ([]byte, error) {
 	b.WriteString(`<c:date1904 val="0"/><c:roundedCorners val="0"/>`)
 	b.WriteString(`<c:chart>` + c.titleXML() + plot.String() + legend + `<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>`)
 	b.WriteString(`<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>`)
-	b.WriteString(txPr(1200, false))
+	b.WriteString(txPr())
 	b.WriteString(`<c:externalData r:id="rId1"><c:autoUpdate val="0"/></c:externalData>`)
 	b.WriteString(`</c:chartSpace>`)
 	return []byte(b.String()), nil

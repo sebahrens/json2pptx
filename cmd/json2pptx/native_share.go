@@ -97,10 +97,7 @@ func slideTextShare(data []byte) (inPlaceholder, drawn, freePictures int) {
 			}
 			if top != "" && name == "ph" && !isPh {
 				isPh = true
-				switch attr(t, "type") {
-				case "title", "ctrTitle", "subTitle", "ftr", "dt", "sldNum", "hdr":
-					isSkipPh = true
-				}
+				isSkipPh = isChromePlaceholderType(attr(t, "type"))
 			}
 			inText = name == "t"
 		case xml.EndElement:
@@ -126,6 +123,16 @@ func slideTextShare(data []byte) (inPlaceholder, drawn, freePictures int) {
 		}
 	}
 	return inPlaceholder, drawn, freePictures
+}
+
+// isChromePlaceholderType reports the placeholder types every layout carries,
+// which the text share does not count.
+func isChromePlaceholderType(typ string) bool {
+	switch typ {
+	case "title", "ctrTitle", "subTitle", "ftr", "dt", "sldNum", "hdr":
+		return true
+	}
+	return false
 }
 
 func attr(t xml.StartElement, name string) string {

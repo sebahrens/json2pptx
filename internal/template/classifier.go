@@ -175,6 +175,36 @@ func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
 	return counts
 }
 
+// hasSectionNumberPlaceholder reports whether any placeholder of the layout
+// is a section number.
+func hasSectionNumberPlaceholder(layout *types.LayoutMetadata) bool {
+	for _, ph := range layout.Placeholders {
+		if role, _ := ClassifyPlaceholderRole(ph, layout); role == types.PlaceholderRoleSectionNumber {
+			return true
+		}
+	}
+	return false
+}
+
+// classifyImageTags returns the picture tags of a layout (image-grid,
+// images-N, image-left, image-right) and whether one picture sits beside text.
+func classifyImageTags(layout *types.LayoutMetadata, counts placeholderCounts) (tags []string, besideText bool) {
+	imageOnLeft, besideText := imageBesideText(layout.Placeholders)
+	if counts.image >= minImageGridCount {
+		// A picture grid is not one picture beside text.
+		besideText = false
+		tags = append(tags, "image-grid", fmt.Sprintf("images-%d", counts.image))
+	}
+	if besideText {
+		if imageOnLeft {
+			tags = append(tags, "image-left")
+		} else {
+			tags = append(tags, "image-right")
+		}
+	}
+	return tags, besideText
+}
+
 // ClassifyLayout assigns classification tags to a layout based on its placeholders.
 func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat tag decision per placeholder pattern
 	if layout == nil {
@@ -184,13 +214,7 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	counts := countPlaceholders(layout.Placeholders)
 	var tags []string
 	semanticTags := classifyByName(layout.Name, counts)
-	sectionNumber := false
-	for _, ph := range layout.Placeholders {
-		if role, _ := ClassifyPlaceholderRole(ph, layout); role == types.PlaceholderRoleSectionNumber {
-			sectionNumber = true
-			break
-		}
-	}
+	sectionNumber := hasSectionNumberPlaceholder(layout)
 
 	// Title slide: Single visible title + optional subtitle, no body
 	// Uses visibleTitle to ensure the title is actually displayed. A native
@@ -245,19 +269,8 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// title. Some real image/text layouts have no body placeholder (modern's
 	// title + subtitle + picture); require horizontal separation so a
 	// full-bleed picture with text overlaid on it is not misclassified.
-	imageOnLeft, imageBesideText := imageBesideText(layout.Placeholders)
-	if counts.image >= minImageGridCount {
-		// A picture grid is not one picture beside text.
-		imageBesideText = false
-		tags = append(tags, "image-grid", fmt.Sprintf("images-%d", counts.image))
-	}
-	if imageBesideText {
-		if imageOnLeft {
-			tags = append(tags, "image-left")
-		} else {
-			tags = append(tags, "image-right")
-		}
-	}
+	imageTags, imageBesideText := classifyImageTags(layout, counts)
+	tags = append(tags, imageTags...)
 
 	// Full-image: Large image placeholder, minimal text
 	if counts.image > 0 && counts.body == 0 && !imageBesideText && hasLargeImage(layout.Placeholders) {

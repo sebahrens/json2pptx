@@ -186,99 +186,115 @@ func (ctx *singlePassContext) prepareImages() error {
 		if !hasSpec {
 			continue
 		}
-
-		resolver := newPlaceholderResolver(slide.CommonSlideData.ShapeTree.Shapes)
-		ctx.warnings = append(ctx.warnings, resolver.warnings...)
-
-		// Track which shapes have already received a visual content block. A
-		// placeholder can host at most one visual (chart/table/image/diagram);
-		// a second visual resolving to the same shape would render on top of the
-		// first at identical bounds, silently burying it. Detect that collision
-		// and emit a CONTENT_DROPPED finding rather than overlapping the content.
-		claimedVisualShapes := make(map[int]int) // shapeIdx -> content index of the visual that claimed it
-		shapes := slide.CommonSlideData.ShapeTree.Shapes
-		textClaims := textClaimedShapes(shapes, slideSpec.Content, slideSpec.LayoutID)
-
-		for contentIdx, item := range slideSpec.Content {
-			// Check for visual content types
-			switch item.Type {
-			case ContentImage, ContentDiagram, ContentTable:
-				// Continue processing
-			default:
-				continue
-			}
-
-			shapeIdx, tier, found := ctx.resolveVisualShape(resolver, shapes, slideSpec, slideNum, contentIdx, textClaims, claimedVisualShapes)
-			if !found && item.Type == ContentImage && slideSpec.OptionalPictureSlots {
-				// An optional cover picture on a layout with no picture
-				// slot: the slide keeps its text and says the picture is
-				// not shown (advisory, never a refusal).
-				ctx.emitFitFinding(patterns.ContentDropped(
-					slidepath.ContentIndex(slideNum-1, contentIdx),
-					fmt.Sprintf("content block %d (image)", contentIdx+1),
-					fmt.Sprintf("layout %q has no picture placeholder, so the picture is not shown; choose a layout with one, or remove the picture", slideSpec.LayoutID)))
-				continue
-			}
-			if !found {
-				available := resolver.Keys()
-				layoutID := slideSpec.LayoutID
-				ctx.warnings = append(ctx.warnings, PlaceholderNotFoundError(item.PlaceholderID, layoutID, available))
-				// The visual is silently gone from the rendered slide. Emit a
-				// machine-actionable CONTENT_DROPPED so callers do not report
-				// success with a blank slide (go-slide-creator-lhq6).
-				ctx.emitFitFinding(patterns.ContentDroppedNoPlaceholder(
-					slidepath.ContentIndex(slideNum-1, contentIdx),
-					fmt.Sprintf("content block %d (%s)", contentIdx+1, item.Type),
-					item.PlaceholderID, layoutID, available))
-				continue
-			}
-
-			// A visual already occupies this placeholder. Rendering this one too
-			// would overlap it, so drop it and surface a machine-actionable
-			// CONTENT_DROPPED finding suggesting the author split the slide or use
-			// `compose` to give each visual its own region.
-			if firstIdx, claimed := claimedVisualShapes[shapeIdx]; claimed {
-				locator := fmt.Sprintf("content block %d (%s)", contentIdx+1, item.Type)
-				f := patterns.ContentDroppedPlaceholderOccupied(slidepath.ContentIndex(slideNum-1, contentIdx), locator,
-					item.PlaceholderID, slideSpec.LayoutID, firstIdx, "chart/table/image (use compose to give each visual its own region)")
-				ctx.emitFitFinding(f)
-				ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: %s dropped — %s", slideNum, locator, f.Fix.Params["reason"]))
-				continue
-			}
-			claimedVisualShapes[shapeIdx] = contentIdx
-
-			// Log non-exact resolutions for observability (matches populateTextInSlide behavior).
-			if tier != TierExact {
-				resolvedName := slide.CommonSlideData.ShapeTree.Shapes[shapeIdx].NonVisualProperties.ConnectionNonVisual.Name
-				logFallbackResolution(item.PlaceholderID, resolvedName, tier, slideSpec.LayoutID)
-			}
-
-			shape := &slide.CommonSlideData.ShapeTree.Shapes[shapeIdx]
-			if item.Type != ContentImage {
-				topAlignVisualPlaceholder(shape)
-			}
-
-			switch item.Type {
-			case ContentDiagram:
-				item = withTitleSeriesHighlightItem(item, slideSpec)
-				item = withoutDuplicateChartTitleItem(item, slideSpec)
-				ctx.processDiagramContent(slideNum, contentIdx, item, shape, shapeIdx, resolver)
-			case ContentImage:
-				ctx.processImageContent(slideNum, contentIdx, item, shape, shapeIdx)
-			case ContentTable:
-				var tableStyleResolver TableStyleResolver
-				if tableSpec, ok := item.Value.(*types.TableSpec); ok && tableSpec != nil {
-					var err error
-					tableStyleResolver, err = ctx.templateTableStyleResolver()
-					if err != nil {
-						return fmt.Errorf("slide %d table style resolution: %w", slideNum, err)
-					}
-				}
-				ctx.processTableContent(slideNum, contentIdx, item, shape, shapeIdx, tableStyleResolver)
-			}
+		if err := ctx.prepareSlideImages(slideNum, slide, slideSpec); err != nil {
+			return err
 		}
 	}
 
+	return nil
+}
+
+// prepareSlideImages places the image, diagram and table items of one slide.
+func (ctx *singlePassContext) prepareSlideImages(slideNum int, slide *slideXML, slideSpec SlideSpec) error {
+	resolver := newPlaceholderResolver(slide.CommonSlideData.ShapeTree.Shapes)
+	ctx.warnings = append(ctx.warnings, resolver.warnings...)
+
+	// Track which shapes have already received a visual content block. A
+	// placeholder can host at most one visual (chart/table/image/diagram);
+	// a second visual resolving to the same shape would render on top of the
+	// first at identical bounds, silently burying it. Detect that collision
+	// and emit a CONTENT_DROPPED finding rather than overlapping the content.
+	claimedVisualShapes := make(map[int]int) // shapeIdx -> content index of the visual that claimed it
+	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	textClaims := textClaimedShapes(shapes, slideSpec.Content, slideSpec.LayoutID)
+
+	for contentIdx, item := range slideSpec.Content {
+		// Check for visual content types
+		switch item.Type {
+		case ContentImage, ContentDiagram, ContentTable:
+			// Continue processing
+		default:
+			continue
+		}
+		if err := ctx.prepareVisualItem(slideNum, slide, slideSpec, resolver, contentIdx, item, textClaims, claimedVisualShapes); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// prepareVisualItem resolves the placeholder of one visual item and hands it
+// to its content processor, or drops it with a finding when it has none.
+func (ctx *singlePassContext) prepareVisualItem(slideNum int, slide *slideXML, slideSpec SlideSpec, resolver *placeholderResolver, contentIdx int, item ContentItem, textClaims map[int]int, claimedVisualShapes map[int]int) error {
+	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	shapeIdx, tier, found := ctx.resolveVisualShape(resolver, shapes, slideSpec, slideNum, contentIdx, textClaims, claimedVisualShapes)
+	if !found && item.Type == ContentImage && slideSpec.OptionalPictureSlots {
+		// An optional cover picture on a layout with no picture
+		// slot: the slide keeps its text and says the picture is
+		// not shown (advisory, never a refusal).
+		ctx.emitFitFinding(patterns.ContentDropped(
+			slidepath.ContentIndex(slideNum-1, contentIdx),
+			fmt.Sprintf("content block %d (image)", contentIdx+1),
+			fmt.Sprintf("layout %q has no picture placeholder, so the picture is not shown; choose a layout with one, or remove the picture", slideSpec.LayoutID)))
+		return nil
+	}
+	if !found {
+		available := resolver.Keys()
+		layoutID := slideSpec.LayoutID
+		ctx.warnings = append(ctx.warnings, PlaceholderNotFoundError(item.PlaceholderID, layoutID, available))
+		// The visual is silently gone from the rendered slide. Emit a
+		// machine-actionable CONTENT_DROPPED so callers do not report
+		// success with a blank slide (go-slide-creator-lhq6).
+		ctx.emitFitFinding(patterns.ContentDroppedNoPlaceholder(
+			slidepath.ContentIndex(slideNum-1, contentIdx),
+			fmt.Sprintf("content block %d (%s)", contentIdx+1, item.Type),
+			item.PlaceholderID, layoutID, available))
+		return nil
+	}
+
+	// A visual already occupies this placeholder. Rendering this one too
+	// would overlap it, so drop it and surface a machine-actionable
+	// CONTENT_DROPPED finding suggesting the author split the slide or use
+	// `compose` to give each visual its own region.
+	if firstIdx, claimed := claimedVisualShapes[shapeIdx]; claimed {
+		locator := fmt.Sprintf("content block %d (%s)", contentIdx+1, item.Type)
+		f := patterns.ContentDroppedPlaceholderOccupied(slidepath.ContentIndex(slideNum-1, contentIdx), locator,
+			item.PlaceholderID, slideSpec.LayoutID, firstIdx, "chart/table/image (use compose to give each visual its own region)")
+		ctx.emitFitFinding(f)
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: %s dropped — %s", slideNum, locator, f.Fix.Params["reason"]))
+		return nil
+	}
+	claimedVisualShapes[shapeIdx] = contentIdx
+
+	// Log non-exact resolutions for observability (matches populateTextInSlide behavior).
+	if tier != TierExact {
+		resolvedName := slide.CommonSlideData.ShapeTree.Shapes[shapeIdx].NonVisualProperties.ConnectionNonVisual.Name
+		logFallbackResolution(item.PlaceholderID, resolvedName, tier, slideSpec.LayoutID)
+	}
+
+	shape := &slide.CommonSlideData.ShapeTree.Shapes[shapeIdx]
+	if item.Type != ContentImage {
+		topAlignVisualPlaceholder(shape)
+	}
+
+	switch item.Type {
+	case ContentDiagram:
+		item = withTitleSeriesHighlightItem(item, slideSpec)
+		item = withoutDuplicateChartTitleItem(item, slideSpec)
+		ctx.processDiagramContent(slideNum, contentIdx, item, shape, shapeIdx, resolver)
+	case ContentImage:
+		ctx.processImageContent(slideNum, contentIdx, item, shape, shapeIdx)
+	case ContentTable:
+		var tableStyleResolver TableStyleResolver
+		if tableSpec, ok := item.Value.(*types.TableSpec); ok && tableSpec != nil {
+			var err error
+			tableStyleResolver, err = ctx.templateTableStyleResolver()
+			if err != nil {
+				return fmt.Errorf("slide %d table style resolution: %w", slideNum, err)
+			}
+		}
+		ctx.processTableContent(slideNum, contentIdx, item, shape, shapeIdx, tableStyleResolver)
+	}
 	return nil
 }
 

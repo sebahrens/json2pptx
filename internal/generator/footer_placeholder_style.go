@@ -105,12 +105,8 @@ func artworkDrawsPageNumber(xmlData []byte) bool {
 					stack[n-1].placeholder = true
 				}
 			case "fld":
-				for _, a := range t.Attr {
-					if a.Name.Local == "type" && a.Value == "slidenum" {
-						if n := len(stack); n > 0 {
-							stack[n-1].field = true
-						}
-					}
+				if n := len(stack); n > 0 && isSlidenumField(t) {
+					stack[n-1].field = true
 				}
 			}
 		case xml.EndElement:
@@ -123,6 +119,16 @@ func artworkDrawsPageNumber(xmlData []byte) bool {
 			}
 		}
 	}
+}
+
+// isSlidenumField reports whether a fld element is a slide number field.
+func isSlidenumField(t xml.StartElement) bool {
+	for _, a := range t.Attr {
+		if a.Name.Local == "type" && a.Value == "slidenum" {
+			return true
+		}
+	}
+	return false
 }
 
 // footerSize is the size footer text starts at in this slot: the template's

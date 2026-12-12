@@ -43,7 +43,7 @@ func runReview() error {
 	if *slidesFile == "-" {
 		raw, err = io.ReadAll(os.Stdin)
 	} else {
-		raw, err = os.ReadFile(*slidesFile) //nolint:gosec // the path the caller named
+		raw, err = os.ReadFile(*slidesFile)
 	}
 	if err != nil {
 		return fmt.Errorf("review: read slides: %w", err)

@@ -149,7 +149,6 @@ func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFr
 		found = true
 	}
 	if !found {
-		exTop, exBottom = top, bottom
 		h = min(h, bottom-top)
 		y := (top+bottom)/2 - h/2
 		return pptx.RectEmu{X: panel.X, Y: max(top, min(y, bottom-h)), CX: panel.CX, CY: h}
