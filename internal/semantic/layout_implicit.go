@@ -109,7 +109,9 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	}
 	var cat slides.KindLayouts
 	add := func(kind string, l slides.KindLayout) {
-		if !implicitKinds[kind] {
+		// A comparison binds only to a layout built for one: a heading over
+		// each text placeholder.
+		if _, headed := l.Slots["head"]; !implicitKinds[kind] && !(kind == "comparison" && headed) {
 			return
 		}
 		if cat == nil {
@@ -191,6 +193,29 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		l.Actual = map[string]string{"body": s.bodies[0].ID}
 		l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
 		return []string{"image_case"}, l
+	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil:
+		// A heading placeholder over a text placeholder per column (a comparison
+		// layout): the column's lead goes in the heading, the rest in the text.
+		l := with()
+		for c, pair := range headerPairs(s.bodies) {
+			head, text := "head", "body"
+			if c > 0 {
+				head, text = "head_"+strconv.Itoa(c+1), "body_"+strconv.Itoa(c+1)
+			}
+			l = actualSlot(l, head, pair[0].ID)
+			l.Slots[head] = 0
+			l = actualSlot(l, text, pair[1].ID)
+			l.Slots[text] = pair[1].MaxChars
+			if box, ok := slides.NewSlotBox(pair[1], false); ok {
+				box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
+				if l.Boxes == nil {
+					l.Boxes = map[string]slides.SlotBox{}
+				}
+				l.Boxes[text] = box
+				l.Slots[text] = 0
+			}
+		}
+		return []string{"comparison", "executive_summary", "prose_2col"}, l
 	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2:
 		l := with()
 		for c, ph := range s.bodies {
@@ -532,4 +557,34 @@ func titleBounds(lm *types.LayoutMetadata) (types.BoundingBox, bool) {
 func sameTheme(a, b types.ThemeInfo) bool {
 	return a.TitleFont == b.TitleFont && a.BodyFont == b.BodyFont && slices.Equal(a.Colors, b.Colors) &&
 		(len(a.ColorMap) == 0 && len(b.ColorMap) == 0 || maps.Equal(a.ColorMap, b.ColorMap))
+}
+
+// headerPairs reads a layout's bodies as columns of a heading placeholder over a
+// text placeholder: every column (bodies sharing a left edge, within 4pt) has
+// exactly two bodies, the upper one at most 40% as tall as the lower. It
+// returns the (heading, text) pair of each column from the left, or nil.
+func headerPairs(bodies []types.PlaceholderInfo) [][2]types.PlaceholderInfo {
+	if len(bodies) < 4 || len(bodies)%2 != 0 {
+		return nil
+	}
+	sorted := slices.Clone(bodies)
+	sort.SliceStable(sorted, func(a, b int) bool {
+		if d := sorted[a].Bounds.X - sorted[b].Bounds.X; absEMU(d) > titleBoxToleranceEMU {
+			return d < 0
+		}
+		return sorted[a].Bounds.Y < sorted[b].Bounds.Y
+	})
+	var pairs [][2]types.PlaceholderInfo
+	for i := 0; i < len(sorted); i += 2 {
+		head, text := sorted[i], sorted[i+1]
+		if absEMU(head.Bounds.X-text.Bounds.X) > titleBoxToleranceEMU || head.Bounds.Y >= text.Bounds.Y ||
+			float64(head.Bounds.Height) > 0.4*float64(text.Bounds.Height) || text.Bounds.Height <= 0 {
+			return nil
+		}
+		if i > 0 && absEMU(head.Bounds.X-pairs[len(pairs)-1][0].Bounds.X) <= titleBoxToleranceEMU {
+			return nil // three bodies in one column: not a pair
+		}
+		pairs = append(pairs, [2]types.PlaceholderInfo{head, text})
+	}
+	return pairs
 }

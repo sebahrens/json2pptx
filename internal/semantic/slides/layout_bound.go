@@ -689,7 +689,10 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 	case "image_case":
 		f.foldImageCase()
 	case "executive_summary":
+		f.foldColumnHeaders()
 		f.foldPoints()
+	case "comparison", "prose_2col":
+		f.foldColumnHeaders()
 	}
 	return f.fields, f.folded
 }
@@ -766,6 +769,35 @@ func (f *slotFolder) foldQuote() {
 		f.appendTo(r, f.at("quote"))
 		f.folded = append(f.folded, "role")
 	}
+}
+
+// foldColumnHeaders moves a column's lead into its own heading placeholder
+// ("head", "head_2" ...) on a layout that has one over each text placeholder: the
+// header of a comparison column, the heading of a prose column, the lead of a
+// summary point. The rest of the column stays in the text placeholder.
+func (f *slotFolder) foldColumnHeaders() {
+	var out []slotField
+	for _, x := range f.fields {
+		head := strings.Replace(x.Slot, "body", "head", 1)
+		if !(x.Slot == "body" || strings.HasPrefix(x.Slot, "body_")) || !f.l.hasSlot(head) {
+			out = append(out, x)
+			continue
+		}
+		switch {
+		case x.Text != "" && len(x.Groups) == 0:
+			out = append(out, slotField{Slot: head, Sem: x.Sem, Text: x.Text}, slotField{Slot: x.Slot, Sem: x.Sem, Bullets: x.Bullets, ExtraSem: x.ExtraSem})
+		case len(x.Groups) == 1 && x.Groups[0].Header != "" && x.Text == "":
+			g := x.Groups[0]
+			out = append(out, slotField{Slot: head, Sem: x.Sem, Text: g.Header}, slotField{Slot: x.Slot, Sem: x.Sem, ExtraSem: x.ExtraSem,
+				Groups: []deckinput.BulletGroupInput{{Body: g.Body, Bullets: g.Bullets}}})
+		default:
+			out = append(out, x)
+			continue
+		}
+		f.folded = append(f.folded, "headings")
+	}
+	f.fields = out
+	f.folded = slices.Compact(f.folded)
 }
 
 // foldPoints sets an executive summary's points as one list in a layout with a
