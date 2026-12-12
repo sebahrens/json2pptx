@@ -83,8 +83,8 @@ func TestWaterfallBridgeTextCeilingFollowsTypeScale(t *testing.T) {
 	if got := labelSize("compact", v); got != sizeDenseCaptionPt {
 		t.Errorf("compact label = %vpt, want the measured %vpt", got, sizeDenseCaptionPt)
 	}
-	if got := labelSize("comfortable", v); got != scaleSubheadPt {
-		t.Errorf("comfortable label = %vpt, want %vpt", got, scaleSubheadPt)
+	if got := labelSize("comfortable", v); got != scaleLeadPt {
+		t.Errorf("comfortable label = %vpt, want %vpt (a wide slide takes the lead step)", got, scaleLeadPt)
 	}
 	if got := labelSize("presentation", v); got != scaleLeadPt {
 		t.Errorf("presentation label = %vpt, want %vpt", got, scaleLeadPt)
@@ -111,8 +111,8 @@ func TestArchStackComponentSizesFollowTypeScale(t *testing.T) {
 	if h, b := at("compact"); h != scaleSubheadPt || b != scaleDenseBodyPt {
 		t.Errorf("compact = %v / %v, want the standard %v / %v", h, b, scaleSubheadPt, scaleDenseBodyPt)
 	}
-	if h, b := at("comfortable"); h != scaleLeadPt || b != scaleSubheadPt {
-		t.Errorf("comfortable = %v / %v, want 18 / 14", h, b)
+	if h, b := at("comfortable"); h != scaleLeadPt || b != scaleLeadPt {
+		t.Errorf("comfortable = %v / %v, want 18 / 18 on a wide slide", h, b)
 	}
 	if h, b := at("presentation"); h != scaleLeadPt || b < scaleSubheadPt {
 		t.Errorf("presentation = %v / %v, want 18 / at least 14", h, b)

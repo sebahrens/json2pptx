@@ -196,6 +196,23 @@ func (c *consultingCanvas) textAnchored(x, y, w, h float64, anchor, align string
 	}
 	return c.shape(x, y, w, h, "rect", "none", raw)
 }
+
+// heatmapTextInsetPt is the top and bottom margin of a heatmap label or value:
+// a cell's text is one or two lines in a row 30-45pt high, so the 14pt default
+// inset (0.2in each side) would refuse a row by a point where the text itself
+// needs 15-29pt (go-slide-creator-1ubis).
+const heatmapTextInsetPt = 3.6
+
+// textTight is text with heatmapTextInsetPt top and bottom margins, measured
+// and written with them.
+func (c *consultingCanvas) textTight(x, y, w, h float64, lines []textPara) error {
+	raw := withTextInsetSides(textOf("l", "ctr", lines...), heatmapTextInsetPt, "inset_top", "inset_bottom")
+	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*heatmapTextInsetPt
+	if need > h+.1 {
+		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
+	}
+	return c.shape(x, y, w, h, "rect", "none", raw)
+}
 func (c *consultingCanvas) rule(x, y, w, h float64, fill string) error {
 	return c.shape(x, y, math.Max(.5, w), math.Max(.5, h), "rect", fill, nil)
 }

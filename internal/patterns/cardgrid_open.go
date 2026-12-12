@@ -92,6 +92,9 @@ var cardGridOpenScales = [][2]float64{{scaleLeadPt, scaleSubheadPt}, {sizeHeader
 // cardGridOpenScales its content area holds; authored sizes stand.
 func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *CardGridOverrides, cellOverrides map[int]any, columns, gridRows, span int, centred bool, baseAccent string, headerSize, bodySize float64) *jsonschema.ShapeGridInput {
 	scales := cardGridOpenScales
+	if ctx.growsType() && ctx.wide() {
+		scales = append([][2]float64{{scaleLeadPt, scaleLeadPt}}, scales...)
+	}
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		scales = [][2]float64{{headerSize, bodySize}}
 	}
