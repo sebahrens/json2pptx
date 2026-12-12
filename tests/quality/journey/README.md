@@ -28,7 +28,13 @@ A first-time agent's path through json2pptx (first contact, plan, author, valida
 | `personas/j-ops-operating-rhythm.md` | An operations review built around a loop: plan_deck drafts the `cycle` slide, recommend_visual and the style previews pick `intake`, three deliberate breaks test the findings; `TestOpsLeadOperatingRhythmJourney` holds the plan-to-render half on every `go test` |
 | `personas/k-operating-model.md` | A target operating model from a memo with no figures: layers, governance tree, decision rights, roadmap without dates; measures whether the agent draws the model or writes it down |
 | `personas/l-risk-framework.md` | A risk management framework from a memo with no figures: framework elements, three lines of defence, forums, appetite scale, risk cycle, escalation, who does what |
-| `fixtures/numberless-*.md` | The two memos personas k and l work from |
+| `personas/m-strategy-on-a-page.md` | A five-year strategy with no figures: the SWOT, the three pillars on their enablers, the option decision, the segment matrix on two axes, the three horizons, the value chain |
+| `personas/n-change-and-stakeholders.md` | A change and stakeholder plan with no figures: the stakeholder map on influence and support, the five-step adoption path, the ward readiness checklist, the voices as quotes, the rollout sequence, the risks placed by likelihood and impact |
+| `personas/o-root-cause.md` | A root-cause review with no figures: the complaint path with its two loops, the issue tree with confirmed and rejected branches, the cause categories as a fishbone, the three options with the recommendation, the routing decision tree, the quick wins on effort against impact |
+| `personas/p-target-architecture.md` | A target architecture and its principles with no figures: the layered target with its cross-cutting concerns, today against target, the change-of-address flow as input, process and output, the build-buy-reuse choices, the decision rights, the transition roadmap with its two running tracks |
+| `personas/q-process-handbook.md` | An end-to-end process description with no figures: the six stages as one flow, the swimlanes by role, the responsibility matrix, the decision points as a tree, the first-day checklist, today against the standard |
+| `personas/r-purpose-and-values.md` | A purpose, values and behaviours deck with no figures: the purpose as one large statement, the voices as quotes, purpose, values and behaviours as tiers on their foundation, the four values as one figure, looks-like against does-not-look-like, the from-to shifts, the say-do-recognise-learn loop, the sequence of next steps |
+| `fixtures/numberless-*.md` | The memos personas k to r work from, one each; none holds a figure |
 | `fixtures/coldstart-board-update.json` | The deck the cold-start run of 2026-10-04 finished with; the tests send it as a first draft |
 | `results.jsonl` | The trend: one JSON row per recorded run |
 
