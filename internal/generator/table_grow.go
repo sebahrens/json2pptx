@@ -63,7 +63,7 @@ func planTableGrowth(table *types.TableSpec, config TableRenderConfig, colWidths
 	}
 	best := tableGrowth{fontSize: config.DefaultSize, colWidth: colWidths, plan: base}
 	for _, size := range tableGrowSteps {
-		if size <= config.DefaultSize || size > config.GrowMaxFont {
+		if size <= config.DefaultSize || size > config.GrowMaxFont || (table.MaxFontSize > 0 && size > table.MaxFontSize) {
 			continue
 		}
 		trial := config

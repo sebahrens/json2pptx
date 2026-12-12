@@ -10,6 +10,7 @@ import (
 	validator "github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -273,12 +274,80 @@ func (c *consultingCanvas) growsTableType() bool {
 	return (c.name == "raci-matrix" || c.name == "status-board") && c.ctx.growsType()
 }
 
+// raciHeaderStep is the header size the generator sets for a table at body
+// size bodyPt: 11/12 of it, never below the 12pt floor.
+func raciHeaderStep(bodyPt float64) float64 { return math.Max(bodyPt*11/12, 12) }
+
+// fitRACIHeaders sizes the role columns to their longest header word and caps
+// the table's growth at the largest body step whose header still holds every
+// word whole beside an activity column of at least 1.5 weights: a header never
+// breaks inside a word (go-slide-creator-9wd7b). It returns that step, and a
+// refusal naming the role and the length that fits when no step holds the
+// words even at 12pt.
+func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
+	n := len(c.table.Headers) - 1
+	if n < 1 || len(c.table.ColumnWidths) == 0 {
+		return 0, nil
+	}
+	steps := []float64{scaleBodyPt}
+	if c.ctx.growsType() {
+		ceiling := math.Max(float64(tokens.TableGrowCeilingHPt(c.ctx.typeScaleMode(), c.ctx.TemplateBodyPt()))/100, scaleBodyPt)
+		steps = nil
+		if ceiling > scaleLeadPt {
+			steps = append(steps, ceiling)
+		}
+		for _, f := range []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt} {
+			if f <= ceiling {
+				steps = append(steps, f)
+			}
+		}
+	}
+	total := c.w * types.EMUPerPoint
+	need := func(bodyPt float64) (float64, string, int) {
+		widest, word, role := 0.0, "", 0
+		for i, h := range c.table.Headers[1:] {
+			for _, w := range strings.Fields(h) {
+				if m, err := textfit.MeasureStyledLineWidth(w, c.ctx.Theme.BodyFont, raciHeaderStep(bodyPt), true); err == nil {
+					if x := float64(m)*1.08 + 2*91440; x > widest {
+						widest, word, role = x, w, i
+					}
+				}
+			}
+		}
+		return widest, word, role
+	}
+	const minActivity = 1.5
+	for _, f := range steps {
+		w, _, _ := need(f)
+		room := total/math.Max(w, 1) - float64(n)
+		if room >= minActivity {
+			c.table.ColumnWidths[0] = math.Min(c.table.ColumnWidths[0], room)
+			c.table.MaxFontSize = int(f * 100)
+			return f, nil
+		}
+	}
+	w, word, role := need(scaleBodyPt)
+	fits := total/(minActivity+float64(n)) - 2*91440
+	maxChars := max(int(float64(runeLen(word))*fits/math.Max(w-2*91440, 1)), 3)
+	err := c.refuseError(fmt.Sprintf("role header word %q does not fit its column at 12pt with %d roles", word, n))
+	err.Path = fmt.Sprintf("values.roles[%d]", role)
+	err.Fix = ReduceTextFix(err.Path, maxChars)
+	return 0, err
+}
+
 // tableRowRoundingSlackPt is the headroom a table row keeps above its measured
 // height so EMU truncation never costs the last row.
 const tableRowRoundingSlackPt = 0.5
 
 func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	c.table.MinimumFontSize = 1200
+	growCap := 0.0
+	if c.name == "raci-matrix" {
+		var err error
+		if growCap, err = c.fitRACIHeaders(); err != nil {
+			return nil, err
+		}
+	}
 	widths := types.ResolveTableColumnWidths(c.table.ColumnWidths, len(c.table.Headers), int64(c.w*types.EMUPerPoint))
 	if widths == nil {
 		return nil, c.refuse("matrix column weights are invalid")
@@ -328,6 +397,9 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		for _, step := range []float64{scaleLeadPt, scaleSubheadPt} {
 			if step <= pt {
 				break
+			}
+			if growCap > 0 && step > growCap {
+				continue
 			}
 			if bigger, err := measure(step); err == nil && bigger+44+c.ctx.Gap(8) <= tableGrowFill*c.h {
 				pt, need = step, bigger
