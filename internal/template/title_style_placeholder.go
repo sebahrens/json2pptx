@@ -6,7 +6,13 @@ import "github.com/sebahrens/json2pptx/internal/types"
 // placeholder (all-caps, line spacing, and the size when the font resolver
 // found none) from the master titleStyle, overridden by the layout
 // placeholder's own lstStyle level 1.
-func applyInheritedTitleText(info *types.PlaceholderInfo, shape *shapeXML, masterFonts *MasterFontStyles) {
+//
+// stripsBold says the generator rewrites the shape's lstStyle defRPr to b="0"
+// (every title but a cover's ctrTitle: setTextParagraph calls
+// stripLstStyleBold), so a layout level 1 that declares a defRPr renders
+// regular whatever the master titleStyle or its own b says; the measured fit
+// must use that weight, not the master's bold (go-slide-creator-7iznd).
+func applyInheritedTitleText(info *types.PlaceholderInfo, shape *shapeXML, masterFonts *MasterFontStyles, stripsBold bool) {
 	var st InheritedTextStyle
 	if masterFonts != nil {
 		st = masterFonts.TitleText
@@ -25,6 +31,9 @@ func applyInheritedTitleText(info *types.PlaceholderInfo, shape *shapeXML, maste
 			}
 			if lvl.DefRPr.Bold != "" {
 				st.Bold = xmlBoolAttr(lvl.DefRPr.Bold)
+			}
+			if stripsBold {
+				st.Bold = false
 			}
 			if lvl.DefRPr.Spc != "" {
 				st.SpcHPt = xmlIntAttr(lvl.DefRPr.Spc)
