@@ -2,11 +2,14 @@ package generator
 
 import (
 	"bytes"
+	"encoding/xml"
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
@@ -244,3 +247,50 @@ func (ctx *singlePassContext) installTableStylesOverride() {
 }
 
 var rawTableStyleIDRE = regexp.MustCompile(`<a:tableStyleId>\s*([^<]+)\s*</a:tableStyleId>`)
+
+// contentTypeTableStyles is the content type of ppt/tableStyles.xml.
+const contentTypeTableStyles = "application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"
+
+// addTableStylesContentType adds the tableStyles Override when the template
+// had no such part (its own override is kept otherwise). A synthesized
+// ppt/tableStyles.xml without it fails OPC validation
+// (OPC_MISSING_CONTENT_TYPE_OVERRIDE).
+func addTableStylesContentType(ctData []byte) ([]byte, error) {
+	var contentTypes pptx.ContentTypesXML
+	if err := xml.Unmarshal(ctData, &contentTypes); err != nil {
+		return nil, fmt.Errorf("failed to parse [Content_Types].xml for table styles: %w", err)
+	}
+	for _, ovr := range contentTypes.Overrides {
+		if ovr.PartName == "/"+PathTableStyles {
+			return ctData, nil
+		}
+	}
+	contentTypes.Overrides = append(contentTypes.Overrides, pptx.ContentTypeOverride{
+		PartName:    "/" + PathTableStyles,
+		ContentType: contentTypeTableStyles,
+	})
+	out, err := xml.Marshal(contentTypes)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal [Content_Types].xml with table styles: %w", err)
+	}
+	return append([]byte(xml.Header), out...), nil
+}
+
+// addTableStylesRelationship points presentation.xml at the synthesized
+// ppt/tableStyles.xml when the template carried no tableStyles relationship.
+func addTableStylesRelationship(rels *pptx.RelationshipsXML) {
+	maxID := 0
+	for _, rel := range rels.Relationships {
+		if pptx.NormalizeRelType(rel.Type) == pptx.RelTypeTableStyles {
+			return
+		}
+		if n, err := strconv.Atoi(strings.TrimPrefix(rel.ID, "rId")); err == nil && n > maxID {
+			maxID = n
+		}
+	}
+	rels.Relationships = append(rels.Relationships, pptx.RelationshipXML{
+		ID:     fmt.Sprintf("rId%d", maxID+1),
+		Type:   pptx.RelTypeTableStyles,
+		Target: "tableStyles.xml",
+	})
+}
