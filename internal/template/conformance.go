@@ -909,7 +909,7 @@ func checkThemeSource(reader *Reader) ([]ConformanceCheck, bool) {
 			continue
 		}
 		for _, rel := range rels.Relationships {
-			if rel.Type != pptx.RelTypeTheme {
+			if pptx.NormalizeRelType(rel.Type) != pptx.RelTypeTheme {
 				continue
 			}
 			target := ResolveRelativePath(filepath.Dir(master), rel.Target)

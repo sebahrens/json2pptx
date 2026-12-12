@@ -728,7 +728,7 @@ func (ctx *singlePassContext) writePresentationRelationships() error {
 		filteredRels := make([]pptx.RelationshipXML, 0, len(existingRels.Relationships))
 		for _, rel := range existingRels.Relationships {
 			// Keep non-slide relationships (masters, layouts, themes, etc.)
-			if ctx.excludeTemplateSlides && rel.Type == pptx.RelTypeSlide {
+			if ctx.excludeTemplateSlides && pptx.NormalizeRelType(rel.Type) == pptx.RelTypeSlide {
 				continue
 			}
 			if t := resolvePartTarget(PathPresentationXML, rel); t != "" && ctx.dropParts[t] {
