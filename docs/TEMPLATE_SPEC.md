@@ -26,7 +26,7 @@ aspect ratio.
 
 This document defines what a json2pptx-compatible PPTX template must contain. Templates that conform to this spec work out of the box with the generator, the layout selector, and the MCP agent. Templates that violate mandatory rules will fail `json2pptx template-check`.
 
-A template may be a `.pptx`, `.potx` or `.potm` package; the generated deck is always written as a presentation (`presentation.main+xml`), and a `.potm` macro project is not carried into it.
+A template may be a `.pptx`, `.potx` or `.potm` package; the generated deck is always written as a presentation (`presentation.main+xml`), and a `.potm` macro project is not carried into it. A template NAME (`--template NAME`) resolves any of the three in `--templates-dir` (`.pptx` wins over `.potx` over `.potm` of the same name), exactly the set `--template-path` accepts. Slide shows (`.ppsx`), macro-enabled decks (`.pptm`) and legacy binary files are refused by name and by path with one message ("unsupported extension ...; save the file as .pptx or .potx first"). A master without `p:txStyles` (typical of LibreOffice-converted and POI files) is read with theme fonts and defaults rather than refused, and an ISO 29500 Strict package (`purl.oclc.org` relationship types) is handled like a Transitional one.
 
 > **Canonical doc — template *authoring & validation*.** This is the
 > authoritative reference for *building or validating* a template (mandatory

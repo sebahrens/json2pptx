@@ -132,7 +132,7 @@ func (ctx *singlePassContext) planTemplateParts() {
 func (ctx *singlePassContext) cutTemplateEdges() (map[string]bool, []pptx.RelationshipXML) {
 	cut := make(map[string]bool)
 	for _, rel := range ctx.readTemplateRels(PathPresentationXML) {
-		switch rel.Type {
+		switch pptx.NormalizeRelType(rel.Type) {
 		case pptx.RelTypeSlide, relTypeCommentAuthors, relTypeModernAuthors:
 			if t := resolvePartTarget(PathPresentationXML, rel); t != "" {
 				cut[t] = true
@@ -141,7 +141,7 @@ func (ctx *singlePassContext) cutTemplateEdges() (map[string]bool, []pptx.Relati
 	}
 	rootRels := ctx.readTemplateRels("")
 	for _, rel := range rootRels {
-		if rel.Type == relTypeThumbnail {
+		if pptx.NormalizeRelType(rel.Type) == relTypeThumbnail {
 			if t := resolvePartTarget("", rel); t != "" {
 				cut[t] = true
 			}
@@ -220,7 +220,7 @@ func (ctx *singlePassContext) macroTemplateParts() map[string]bool {
 	var walk func(owner string)
 	walk = func(owner string) {
 		for _, rel := range ctx.readTemplateRels(owner) {
-			if owner == PathPresentationXML && rel.Type != relTypeVBAProject {
+			if owner == PathPresentationXML && pptx.NormalizeRelType(rel.Type) != relTypeVBAProject {
 				continue
 			}
 			target := resolvePartTarget(owner, rel)

@@ -352,7 +352,7 @@ func masterThemePath(src partSource, master string) string {
 		return ""
 	}
 	for _, rel := range rels.Relationships {
-		if rel.Type != pptx.RelTypeTheme {
+		if pptx.NormalizeRelType(rel.Type) != pptx.RelTypeTheme {
 			continue
 		}
 		target := ResolveRelativePath(path.Dir(master), rel.Target)
@@ -379,7 +379,7 @@ func primaryMasterPath(src partSource) string {
 				var rels pptx.RelationshipsXML
 				if xml.Unmarshal(relData, &rels) == nil {
 					for _, rel := range rels.Relationships {
-						if rel.ID == pres.Masters[0].RID && rel.Type == pptx.RelTypeSlideMaster {
+						if rel.ID == pres.Masters[0].RID && pptx.NormalizeRelType(rel.Type) == pptx.RelTypeSlideMaster {
 							if target := ResolveRelativePath("ppt", rel.Target); src.has(target) {
 								return target
 							}

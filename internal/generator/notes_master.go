@@ -60,7 +60,7 @@ func (ctx *singlePassContext) prepareNotesMaster() error {
 		return err
 	}
 	for _, rel := range presRels.Relationships {
-		if rel.Type == pptx.RelTypeNotesMaster {
+		if pptx.NormalizeRelType(rel.Type) == pptx.RelTypeNotesMaster {
 			part := resolvePresentationRelTarget(rel.Target)
 			if _, err := utils.ReadFileFromZipIndex(ctx.templateIndex, part); err == nil {
 				ctx.notesMaster = &notesMasterState{part: part}
@@ -99,7 +99,7 @@ func (ctx *singlePassContext) synthesizeNotesMaster(presRels *pptx.Relationships
 	var sourceTheme string
 	maxTheme := 0
 	for _, rel := range presRels.Relationships {
-		if rel.Type == relTypeTheme && sourceTheme == "" {
+		if pptx.NormalizeRelType(rel.Type) == relTypeTheme && sourceTheme == "" {
 			sourceTheme = resolvePresentationRelTarget(rel.Target)
 		}
 	}

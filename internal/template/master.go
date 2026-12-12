@@ -60,7 +60,7 @@ func MasterTargetForLayout(read func(string) ([]byte, error), layoutID string) (
 		return "", fmt.Errorf("layout rels %s: %w", relsPath, err)
 	}
 	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeSlideMaster {
+		if pptx.NormalizeRelType(rel.Type) == pptx.RelTypeSlideMaster {
 			return rel.Target, nil
 		}
 	}

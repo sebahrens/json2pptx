@@ -301,12 +301,16 @@ const gridGroupSwapSource = "shape_grid_group"
 // covering both the sRGB and the scheme spelling. The scheme form is replaced by
 // an explicit sRGB value: the point is to pin one colour across cells, and a
 // scheme name would resolve per shape again.
+//
+// The whole colour element is rewritten, children included: the element kind
+// is chosen once, so a colour carrying <a:alpha/> keeps it and the close tag
+// always names the element that was opened.
 func replaceTextColor(txBody, fromHex, toHex string, themeColors []types.ThemeColor) string {
 	bare := strings.TrimPrefix(strings.ToUpper(toHex), "#")
 	want := strings.ToUpper(fromHex)
-	return textColorRunRegexp.ReplaceAllStringFunc(txBody, func(match string) string {
-		m := textColorRunRegexp.FindStringSubmatch(match)
-		if len(m) < 3 {
+	return textColorElemRegexp.ReplaceAllStringFunc(txBody, func(match string) string {
+		m := textColorElemRegexp.FindStringSubmatch(match)
+		if len(m) < 5 {
 			return match
 		}
 		current := "#" + strings.ToUpper(m[2])
@@ -319,9 +323,16 @@ func replaceTextColor(txBody, fromHex, toHex string, themeColors []types.ThemeCo
 		if current != want {
 			return match
 		}
-		return `<a:solidFill><a:srgbClr val="` + bare + `"`
+		if m[4] == "" {
+			return `<a:solidFill><a:srgbClr val="` + bare + `"/>`
+		}
+		return `<a:solidFill><a:srgbClr val="` + bare + `">` + m[4] + `</a:srgbClr>`
 	})
 }
+
+// textColorElemRegexp matches a text solidFill's whole colour element (srgbClr
+// or schemeClr), self-closed or with colour-modifier children (group 4).
+var textColorElemRegexp = regexp.MustCompile(`(?s)<a:solidFill>\s*<a:(srgbClr|schemeClr)\s+val="([^"]+)"\s*(/>|>(.*?)</a:(?:srgbClr|schemeClr)>)`)
 
 // enforceGridGroupContrast harmonises sibling shape-grid cells before the
 // per-shape pass runs. It returns the shapes with group decisions applied, the

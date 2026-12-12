@@ -99,8 +99,10 @@ func TestTableLandsOnTheTableLayoutAndComparisonOnColumns(t *testing.T) {
 			t.Errorf("slide lacks %q", want)
 		}
 	}
-	if routeFindingOf(cr) == "" {
-		t.Error("no SEMANTIC_LAYOUT_ROUTE finding")
+	// A clean bind raises no route finding (f9a477e4); the layout used and
+	// the filled columns above prove it.
+	if m := routeFindingOf(cr); m != "" {
+		t.Errorf("a clean bind raised a route finding: %s", m)
 	}
 
 	// The slide's layout override names the dark variant: that one is used.
@@ -111,6 +113,23 @@ func TestTableLandsOnTheTableLayoutAndComparisonOnColumns(t *testing.T) {
 	}})
 	if rels := lastSlideRels(pkg); !strings.Contains(rels, layoutRel(fx, "columns-3-dark")) {
 		t.Errorf("layout: 3 Columns Dark should be honoured: %s", rels)
+	}
+}
+
+// A table the kind binds to a native layout cites meta.source like the drawn
+// table it stands in for: the bound slide replaces the one applyDefaults
+// filled, so the deck default is applied again to it.
+func TestNativeBoundTableCitesTheDeckSource(t *testing.T) {
+	mc := newTestMC(t, withDeckHandles())
+	spec := map[string]any{"meta": map[string]any{"title": "T", "source": "Billing exports 2026"}, "slides": []any{
+		map[string]any{"kind": "title", "title": "T"},
+		map[string]any{"kind": "table", "title": "Sites trail the network", "headers": []any{"DC", "Cost"}, "rows": []any{[]any{"Lyon", "1.08"}, []any{"MK", "1.21"}}},
+	}}
+	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "midnight-blue"}))
+	for _, f := range env.Findings {
+		if strings.HasSuffix(f.Code, "DATA_WITHOUT_SOURCE") {
+			t.Errorf("meta.source did not reach the native table: %s %v", f.Code, pathsOf(f))
+		}
 	}
 }
 
