@@ -17,9 +17,10 @@ Nothing in this brief names a layout. Whether you draw the model or write it dow
 
 ## Measure
 
-- The kind of every slide, and for each slide that is a table, a list, `executive_summary`, `comparison` or `pillars`: what a consultant would have drawn there (the six framework elements as one figure, the three lines of defence, the forums as a tree, the appetite scale, the risk cycle, the escalation path, who does what as a responsibility matrix), whether you looked for a kind that draws it, what you searched and which tool answered.
+- The kind of every slide, and for each slide that is a table, a list, `executive_summary` or `comparison`, or a diagram kind used for something it does not depict: what a consultant would have drawn there (the six framework elements as one figure, the three lines of defence, the forums as a tree, the appetite scale, the risk cycle, the escalation path, who does what as a responsibility matrix), whether you looked for a kind that draws it, what you searched and which tool answered.
 - Every place the product pushed you towards a number, a chart or a metric the memo does not hold (a planner suggestion, a required field such as a date or an owner, a finding that asks for a figure).
 - Every count the memo holds that a kind refused (for example four asks where a kind takes three), and what you did instead.
 - Slides whose content sits in the top third over an empty band, with the image path and the type size you read.
+- `exhibits_drawn` of `exhibits_expected` (seven: the framework elements, the three lines, the forums tree, the appetite scale, the risk cycle, the escalation path, the who-does-what matrix) and `kinds_used`, for the results row; the baseline run of this persona is on the smallest model (README, "The baseline agent is the smallest model").
 - Validate and render calls to the first `deterministic_ready: true`.
 - On a 1 to 10 scale, how close the deck is to what a skilled consultant would produce in PowerPoint with the same template, and why.

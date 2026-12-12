@@ -68,6 +68,15 @@ From each persona, its `findings.json` (format in `BRIEF.md`): the `mcpd.py summ
 
 A new delight belongs in the `journeyDelights` table of `agent_journey_delights_test.go`, with a check or the reason it has none; the test reads the delights of the 2026-10-03 report and fails for one the table does not know.
 
+### The baseline agent is the smallest model
+
+Run every persona on the smallest current model (Haiku) first, and record that run as the persona's baseline row. A larger model's run is a comparison, never the bar: a capability only a top model finds is a capability the product does not offer yet. Two numbers carry this, and both belong in the row:
+
+- `kinds_used`: the distinct slide kinds in the final spec.
+- `exhibits_drawn` / `exhibits_expected`: of the exhibits the persona's Measure section lists as what a consultant would draw, how many the final deck draws as a diagram kind (a table, a list, `executive_summary` or `comparison` standing in for one does not count, nor does a diagram kind used for something it does not depict, such as `pillars` for a scale).
+
+A change that claims to help agents reach a capability (a kind description, planner routing, a relaxed field) is accepted when the Haiku row moves, with `model` set in the row.
+
 ### Adding a results row for an agent run
 
 Append one line to `results.jsonl`:
