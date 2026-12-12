@@ -229,34 +229,30 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
 		Variant: variantName(lm.Name), Implicit: true,
 	}
-	// A text slot is measured against its placeholder's frame and type size
-	// (slides.SlotBox); a stat value must also stay on one line.
-	layoutOf := func(pairs ...[2]any) slides.KindLayout {
-		l := base
-		l.Slots = map[string]int{"title": 0}
-		l.Actual = map[string]string{}
-		for _, p := range pairs {
-			slot, _ := p[0].(string)
-			ph, _ := p[1].(types.PlaceholderInfo)
-			l.Slots[slot] = 0
-			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
-				single := strings.HasSuffix(slot, "value")
-				if box, ok := slides.NewSlotBox(ph, single); ok {
-					if l.Boxes == nil {
-						l.Boxes = map[string]slides.SlotBox{}
-					}
-					l.Boxes[slot] = box
-				} else {
-					// Frame or type size unknown: half the estimate.
-					l.Slots[slot] = ph.MaxChars / 2
-				}
-			}
-			if ph.ID != slot {
-				l.Actual[slot] = ph.ID
-			}
+	layoutOf := func(pairs ...[2]any) slides.KindLayout { return taggedKindLayout(base, pairs) }
+	images := imagePlaceholders(lm)
+	var out []kindBinding
+	switch {
+	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(s.bodies) && !hasTag(lm, "icon-grid"):
+		team, grid := teamAndGridPairs(images, s.bodies)
+		out = append(out, kindBinding{"team", layoutOf(team...)})
+		if !hasTag(lm, "team") {
+			out = append(out, kindBinding{"photo_grid", layoutOf(grid...)})
 		}
-		return l
+	case s.image+s.chart+s.table == 0 && hasTag(lm, "quote") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
+		out = append(out, kindBinding{"quote", layoutOf(leadAndFollow("quote", "attribution", s.bodies)...)})
+	case s.image+s.chart+s.table == 0 && hasTag(lm, "statement") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
+		out = append(out, kindBinding{"big_statement", layoutOf(leadAndFollow("statement", "context", s.bodies)...)})
+	case s.chart+s.table == 0 && hasTag(lm, "big-number") && (len(s.bodies) == 2 || len(s.bodies) == 3):
+		out = append(out, kindBinding{"stat", layoutOf(statPairs(s.bodies)...)})
+	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4 && len(s.bodies)%2 == 0:
+		out = append(out, kindBinding{"kpi_snapshot", layoutOf(kpiPairs(s.bodies)...)})
 	}
+	return out
+}
+
+// imagePlaceholders are the layout's picture placeholders in index order.
+func imagePlaceholders(lm *types.LayoutMetadata) []types.PlaceholderInfo {
 	var images []types.PlaceholderInfo
 	for _, ph := range lm.Placeholders {
 		if ph.Type == types.PlaceholderImage || ph.Role == types.PlaceholderRoleImage {
@@ -264,46 +260,76 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 		}
 	}
 	sort.SliceStable(images, func(a, b int) bool { return images[a].Index < images[b].Index })
-	var out []kindBinding
-	switch {
-	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(s.bodies) && !hasTag(lm, "icon-grid"):
-		var team, grid [][2]any
-		for i := range images {
-			n := strconv.Itoa(i + 1)
-			team = append(team, [2]any{"member_" + n + ".photo", images[i]}, [2]any{"member_" + n + ".text", s.bodies[i]})
-			grid = append(grid, [2]any{"item_" + n + ".image", images[i]}, [2]any{"item_" + n + ".text", s.bodies[i]})
-		}
-		out = append(out, kindBinding{"team", layoutOf(team...)})
-		if !hasTag(lm, "team") {
-			out = append(out, kindBinding{"photo_grid", layoutOf(grid...)})
-		}
-	case s.image+s.chart+s.table == 0 && hasTag(lm, "quote") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
-		pairs := [][2]any{{"quote", s.bodies[0]}}
-		if len(s.bodies) == 2 {
-			pairs = append(pairs, [2]any{"attribution", s.bodies[1]})
-		}
-		out = append(out, kindBinding{"quote", layoutOf(pairs...)})
-	case s.image+s.chart+s.table == 0 && hasTag(lm, "statement") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
-		pairs := [][2]any{{"statement", s.bodies[0]}}
-		if len(s.bodies) == 2 {
-			pairs = append(pairs, [2]any{"context", s.bodies[1]})
-		}
-		out = append(out, kindBinding{"big_statement", layoutOf(pairs...)})
-	case s.chart+s.table == 0 && hasTag(lm, "big-number") && (len(s.bodies) == 2 || len(s.bodies) == 3):
-		pairs := [][2]any{{"value", s.bodies[0]}, {"label", s.bodies[1]}}
-		if len(s.bodies) == 3 {
-			pairs = append(pairs, [2]any{"context", s.bodies[2]})
-		}
-		out = append(out, kindBinding{"stat", layoutOf(pairs...)})
-	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4 && len(s.bodies)%2 == 0:
-		var pairs [][2]any
-		for i := 0; i < len(s.bodies)/2; i++ {
-			n := strconv.Itoa(i + 1)
-			pairs = append(pairs, [2]any{"kpi_" + n + ".value", s.bodies[2*i]}, [2]any{"kpi_" + n + ".label", s.bodies[2*i+1]})
-		}
-		out = append(out, kindBinding{"kpi_snapshot", layoutOf(pairs...)})
+	return images
+}
+
+// teamAndGridPairs pairs each picture with its body as a team member and as a
+// picture-grid item.
+func teamAndGridPairs(images, bodies []types.PlaceholderInfo) (team, grid [][2]any) {
+	for i := range images {
+		n := strconv.Itoa(i + 1)
+		team = append(team, [2]any{"member_" + n + ".photo", images[i]}, [2]any{"member_" + n + ".text", bodies[i]})
+		grid = append(grid, [2]any{"item_" + n + ".image", images[i]}, [2]any{"item_" + n + ".text", bodies[i]})
 	}
-	return out
+	return team, grid
+}
+
+// statPairs maps two or three bodies onto a stat's value, label and context.
+func statPairs(bodies []types.PlaceholderInfo) [][2]any {
+	pairs := [][2]any{{"value", bodies[0]}, {"label", bodies[1]}}
+	if len(bodies) == 3 {
+		pairs = append(pairs, [2]any{"context", bodies[2]})
+	}
+	return pairs
+}
+
+// kpiPairs maps an even count of bodies onto a value and label per KPI.
+func kpiPairs(bodies []types.PlaceholderInfo) [][2]any {
+	var pairs [][2]any
+	for i := 0; i < len(bodies)/2; i++ {
+		n := strconv.Itoa(i + 1)
+		pairs = append(pairs, [2]any{"kpi_" + n + ".value", bodies[2*i]}, [2]any{"kpi_" + n + ".label", bodies[2*i+1]})
+	}
+	return pairs
+}
+
+// leadAndFollow pairs the first body with lead and an optional second with follow.
+func leadAndFollow(lead, follow string, bodies []types.PlaceholderInfo) [][2]any {
+	pairs := [][2]any{{lead, bodies[0]}}
+	if len(bodies) == 2 {
+		pairs = append(pairs, [2]any{follow, bodies[1]})
+	}
+	return pairs
+}
+
+// taggedKindLayout builds the layout entry for slot/placeholder pairs. A text
+// slot is measured against its placeholder's frame and type size
+// (slides.SlotBox); a stat value must also stay on one line.
+func taggedKindLayout(base slides.KindLayout, pairs [][2]any) slides.KindLayout {
+	l := base
+	l.Slots = map[string]int{"title": 0}
+	l.Actual = map[string]string{}
+	for _, p := range pairs {
+		slot, _ := p[0].(string)
+		ph, _ := p[1].(types.PlaceholderInfo)
+		l.Slots[slot] = 0
+		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
+			single := strings.HasSuffix(slot, "value")
+			if box, ok := slides.NewSlotBox(ph, single); ok {
+				if l.Boxes == nil {
+					l.Boxes = map[string]slides.SlotBox{}
+				}
+				l.Boxes[slot] = box
+			} else {
+				// Frame or type size unknown: half the estimate.
+				l.Slots[slot] = ph.MaxChars / 2
+			}
+		}
+		if ph.ID != slot {
+			l.Actual[slot] = ph.ID
+		}
+	}
+	return l
 }
 
 func actualSlot(l slides.KindLayout, slot, id string) slides.KindLayout {

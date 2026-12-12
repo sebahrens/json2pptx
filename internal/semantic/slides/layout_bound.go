@@ -512,19 +512,8 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	for _, l := range candidates {
 		fields, folded := foldMissingSlots(l, kind, mergeTextSlots(l, authored))
 		missing, other := layoutMisfit(l, fields, binder, count)
-		if other == "" && len(missing) == 0 && binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
-			other = `the layout has a picture slot ("image") the slide has no picture for`
-		}
-		if other == "" && len(missing) == 0 && l.Implicit && binder.optionalPictures {
-			// A layout derived from the placeholders is a photo layout: a
-			// frame the slide has no picture for would be dropped and leave
-			// the text stranded under a hole, which the drawn cards avoid.
-			for name := range l.Slots {
-				if strings.HasSuffix(name, ".photo") && !slices.ContainsFunc(fields, func(f slotField) bool { return l.placeholder(f.Slot) == l.placeholder(name) }) {
-					other = fmt.Sprintf("the layout has a picture slot (%q) the slide has no photo for", name)
-					break
-				}
-			}
+		if other == "" && len(missing) == 0 {
+			other = pictureSlotMisfit(l, binder, fields)
 		}
 		if other != "" || len(missing) > 0 {
 			bestMisses = recordNearestRefusal(&out, bestMisses, l, missing, other)
@@ -545,6 +534,25 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 		return fit
 	}
 	return out
+}
+
+// pictureSlotMisfit says why a layout that otherwise fits still cannot take the
+// slide: a picture slot the slide has no picture for.
+func pictureSlotMisfit(l KindLayout, binder kindBinder, fields []slotField) string {
+	if binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
+		return `the layout has a picture slot ("image") the slide has no picture for`
+	}
+	if l.Implicit && binder.optionalPictures {
+		// A layout derived from the placeholders is a photo layout: a
+		// frame the slide has no picture for would be dropped and leave
+		// the text stranded under a hole, which the drawn cards avoid.
+		for name := range l.Slots {
+			if strings.HasSuffix(name, ".photo") && !slices.ContainsFunc(fields, func(f slotField) bool { return l.placeholder(f.Slot) == l.placeholder(name) }) {
+				return fmt.Sprintf("the layout has a picture slot (%q) the slide has no photo for", name)
+			}
+		}
+	}
+	return ""
 }
 
 // recordNearestRefusal notes why layout l was refused when it is the nearest
@@ -607,117 +615,143 @@ func missingSlotReason(missing []slotField) string {
 // its caption after the body text. A field with nowhere to go stays as it is
 // (layoutMisfit then refuses the layout). It names each folded field.
 func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotField, []string) {
-	fields = slices.Clone(fields)
-	var folded []string
-	at := func(slot string) int {
-		return slices.IndexFunc(fields, func(f slotField) bool { return f.Slot == slot })
-	}
-	// into merges field src into field dst (both present) and removes src.
-	into := func(src, dst int) {
-		fields[dst].ExtraSem = append(fields[dst].ExtraSem, fields[src].Sem)
-		fields = slices.Delete(fields, src, src+1)
-	}
-	// appendTo adds field src's text as a new line of field dst (both present)
-	// and removes src: the content survives in the slot the layout has.
-	appendTo := func(src, dst int) {
-		fields[dst].Text = strings.TrimSpace(fields[dst].Text + "\n" + fields[src].Text)
-		into(src, dst)
-	}
+	f := &slotFolder{l: l, fields: slices.Clone(fields)}
 	switch kind {
 	case "quote":
-		if !l.Implicit {
-			break // an author's hinted layout keeps the near-miss warning
-		}
-		// A layout with no attribution line carries it under the quote.
-		if r := at("role"); r >= 0 && !l.hasSlot("role") && at("attribution") >= 0 {
-			a := at("attribution")
-			fields[a].Text += ", " + fields[r].Text
-			into(r, a)
-			folded = append(folded, "role")
-		}
-		if a := at("attribution"); a >= 0 && !l.hasSlot("attribution") && at("quote") >= 0 {
-			fields[a].Text = "\u2014 " + fields[a].Text
-			appendTo(a, at("quote"))
-			folded = append(folded, "attribution")
-		}
-		if r := at("role"); r >= 0 && !l.hasSlot("role") && at("quote") >= 0 {
-			appendTo(r, at("quote"))
-			folded = append(folded, "role")
-		}
+		f.foldQuote()
 	case "stat":
-		if !l.Implicit {
-			break // an author's hinted layout keeps the near-miss warning
-		}
-		if c := at("context"); c >= 0 && !l.hasSlot("context") && at("label") >= 0 {
-			appendTo(c, at("label"))
-			folded = append(folded, "context")
-		}
+		f.foldIntoLead("context", "label")
 	case "big_statement":
-		if !l.Implicit {
-			break // an author's hinted layout keeps the near-miss warning
-		}
-		if c := at("context"); c >= 0 && !l.hasSlot("context") && at("statement") >= 0 {
-			appendTo(c, at("statement"))
-			folded = append(folded, "context")
-		}
+		f.foldIntoLead("context", "statement")
 	case "kpi_snapshot":
-		if !l.Implicit {
-			break // an author's hinted layout keeps the near-miss warning
-		}
-		// A change line or comparator with no slot of its own rides under the label.
-		for i := 1; i <= 12; i++ {
-			p := "kpi_" + strconv.Itoa(i)
-			for _, part := range []string{".delta", ".comparator"} {
-				if c := at(p + part); c >= 0 && !l.hasSlot(p+part) && at(p+".label") >= 0 {
-					appendTo(c, at(p+".label"))
-					folded = append(folded, p+part)
-				}
-			}
-		}
+		f.foldKPI()
 	case "title":
-		if i := at("eyebrow"); i >= 0 && !l.hasSlot("eyebrow") {
-			fields[i].Slot = slideEyebrow
-		}
-		if i := at("subtitle"); i >= 0 && !l.hasSlot("subtitle") {
-			switch {
-			case l.hasSlot("eyebrow") && at("eyebrow") < 0:
-				fields[i].Slot = "eyebrow"
-				folded = append(folded, "subtitle")
-			case at(slideEyebrow) < 0 && at("eyebrow") < 0:
-				fields[i].Slot = slideEyebrow
-				folded = append(folded, "subtitle")
-			}
-		}
+		f.foldTitle()
 	case "image_case":
-		if m := at("metrics"); m >= 0 && !l.hasSlot("metrics") && (l.hasSlot("bullets") || l.hasSlot("body")) {
-			if b := at("bullets"); b >= 0 {
-				fields[b].Bullets = append(slices.Clone(fields[b].Bullets), fields[m].Bullets...)
-				into(m, b)
-			} else {
-				fields[m].Slot = "bullets"
+		f.foldImageCase()
+	}
+	return f.fields, f.folded
+}
+
+// slotFolder is foldMissingSlots' working state: the fields as folded so far
+// and the names of those folded.
+type slotFolder struct {
+	l      KindLayout
+	fields []slotField
+	folded []string
+}
+
+func (f *slotFolder) at(slot string) int {
+	return slices.IndexFunc(f.fields, func(x slotField) bool { return x.Slot == slot })
+}
+
+// into merges field src into field dst (both present) and removes src.
+func (f *slotFolder) into(src, dst int) {
+	f.fields[dst].ExtraSem = append(f.fields[dst].ExtraSem, f.fields[src].Sem)
+	f.fields = slices.Delete(f.fields, src, src+1)
+}
+
+// appendTo adds field src's text as a new line of field dst (both present)
+// and removes src: the content survives in the slot the layout has.
+func (f *slotFolder) appendTo(src, dst int) {
+	f.fields[dst].Text = strings.TrimSpace(f.fields[dst].Text + "\n" + f.fields[src].Text)
+	f.into(src, dst)
+}
+
+// foldIntoLead folds an implicit layout's missing src slot under dst's text.
+func (f *slotFolder) foldIntoLead(src, dst string) {
+	if !f.l.Implicit {
+		return // an author's hinted layout keeps the near-miss warning
+	}
+	if c := f.at(src); c >= 0 && !f.l.hasSlot(src) && f.at(dst) >= 0 {
+		f.appendTo(c, f.at(dst))
+		f.folded = append(f.folded, src)
+	}
+}
+
+func (f *slotFolder) foldQuote() {
+	if !f.l.Implicit {
+		return // an author's hinted layout keeps the near-miss warning
+	}
+	// A layout with no attribution line carries it under the quote.
+	if r := f.at("role"); r >= 0 && !f.l.hasSlot("role") && f.at("attribution") >= 0 {
+		a := f.at("attribution")
+		f.fields[a].Text += ", " + f.fields[r].Text
+		f.into(r, a)
+		f.folded = append(f.folded, "role")
+	}
+	if a := f.at("attribution"); a >= 0 && !f.l.hasSlot("attribution") && f.at("quote") >= 0 {
+		f.fields[a].Text = "\u2014 " + f.fields[a].Text
+		f.appendTo(a, f.at("quote"))
+		f.folded = append(f.folded, "attribution")
+	}
+	if r := f.at("role"); r >= 0 && !f.l.hasSlot("role") && f.at("quote") >= 0 {
+		f.appendTo(r, f.at("quote"))
+		f.folded = append(f.folded, "role")
+	}
+}
+
+func (f *slotFolder) foldKPI() {
+	if !f.l.Implicit {
+		return // an author's hinted layout keeps the near-miss warning
+	}
+	// A change line or comparator with no slot of its own rides under the label.
+	for i := 1; i <= 12; i++ {
+		p := "kpi_" + strconv.Itoa(i)
+		for _, part := range []string{".delta", ".comparator"} {
+			if c := f.at(p + part); c >= 0 && !f.l.hasSlot(p+part) && f.at(p+".label") >= 0 {
+				f.appendTo(c, f.at(p+".label"))
+				f.folded = append(f.folded, p+part)
 			}
-			folded = append(folded, "metrics")
-		}
-		if b := at("bullets"); b >= 0 && !l.hasSlot("bullets") && l.hasSlot("body") {
-			if d := at("body"); d >= 0 {
-				fields[d].Bullets = fields[b].Bullets
-				into(b, d)
-			} else {
-				fields[b].Slot = "body"
-			}
-			folded = append(folded, "bullets")
-		}
-		if c := at("caption"); c >= 0 && !l.hasSlot("caption") && l.hasSlot("body") {
-			if d := at("body"); d >= 0 {
-				fields[d].Text = strings.TrimSpace(fields[d].Text + "\n" + fields[c].Text)
-				into(c, d)
-			} else {
-				fields[c].Slot = "body"
-			}
-			folded = append(folded, "caption")
 		}
 	}
-	return fields, folded
+}
+
+func (f *slotFolder) foldTitle() {
+	if i := f.at("eyebrow"); i >= 0 && !f.l.hasSlot("eyebrow") {
+		f.fields[i].Slot = slideEyebrow
+	}
+	if i := f.at("subtitle"); i >= 0 && !f.l.hasSlot("subtitle") {
+		switch {
+		case f.l.hasSlot("eyebrow") && f.at("eyebrow") < 0:
+			f.fields[i].Slot = "eyebrow"
+			f.folded = append(f.folded, "subtitle")
+		case f.at(slideEyebrow) < 0 && f.at("eyebrow") < 0:
+			f.fields[i].Slot = slideEyebrow
+			f.folded = append(f.folded, "subtitle")
+		}
+	}
+}
+
+func (f *slotFolder) foldImageCase() {
+	l := f.l
+	if m := f.at("metrics"); m >= 0 && !l.hasSlot("metrics") && (l.hasSlot("bullets") || l.hasSlot("body")) {
+		if b := f.at("bullets"); b >= 0 {
+			f.fields[b].Bullets = append(slices.Clone(f.fields[b].Bullets), f.fields[m].Bullets...)
+			f.into(m, b)
+		} else {
+			f.fields[m].Slot = "bullets"
+		}
+		f.folded = append(f.folded, "metrics")
+	}
+	if b := f.at("bullets"); b >= 0 && !l.hasSlot("bullets") && l.hasSlot("body") {
+		if d := f.at("body"); d >= 0 {
+			f.fields[d].Bullets = f.fields[b].Bullets
+			f.into(b, d)
+		} else {
+			f.fields[b].Slot = "body"
+		}
+		f.folded = append(f.folded, "bullets")
+	}
+	if c := f.at("caption"); c >= 0 && !l.hasSlot("caption") && l.hasSlot("body") {
+		if d := f.at("body"); d >= 0 {
+			f.fields[d].Text = strings.TrimSpace(f.fields[d].Text + "\n" + f.fields[c].Text)
+			f.into(c, d)
+		} else {
+			f.fields[c].Slot = "body"
+		}
+		f.folded = append(f.folded, "caption")
+	}
 }
 
 // slotLen is the number of characters a field puts in its slot.
@@ -739,7 +773,6 @@ func slotLen(f slotField) int {
 // slot for, and the first other obstacle (a text over a slot's max_chars, more
 // entries on the layout than on the slide). Both are empty when it fits.
 func layoutMisfit(l KindLayout, fields []slotField, binder kindBinder, count int) (missing []slotField, other string) {
-	indexed := binder.indexed
 	for _, f := range fields {
 		if pseudoSlot(f.Slot) {
 			continue
@@ -749,50 +782,70 @@ func layoutMisfit(l KindLayout, fields []slotField, binder kindBinder, count int
 			missing = append(missing, f)
 			continue
 		}
-		// A title is fitted at render (it wraps and shrinks to its frame);
-		// a layout's character estimate for it refuses every action title.
-		if n := slotLen(f); maxChars > 0 && n > maxChars && other == "" && f.Slot != "title" {
-			other = fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, n)
-		}
-		if box, ok := l.Boxes[f.Slot]; ok && other == "" && f.Table != nil {
-			cells := [][]string{f.Table.Headers}
-			for _, r := range f.Table.Rows {
-				row := make([]string, len(r))
-				for i, c := range r {
-					row[i] = c.Content
-				}
-				cells = append(cells, row)
-			}
-			if !box.FitsTable(cells) {
-				other = fmt.Sprintf("slot %q is too small for the slide's table at a readable size", f.Slot)
-			}
-		} else if ok && other == "" {
-			paras := append([]string{f.Text}, f.Bullets...)
-			for _, g := range f.Groups {
-				paras = append(append(paras, g.Header), g.Bullets...)
-			}
-			if fits, _ := box.Fits(paras); !fits {
-				other = fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
-			}
+		if other == "" {
+			other = slotOverflow(l, f, maxChars)
 		}
 	}
-	if indexed != "" && other == "" {
+	if other == "" {
+		other = entryCountMisfit(l, binder, count)
+	}
+	return missing, other
+}
+
+// slotOverflow says why field f does not fit its slot: more characters than
+// the slot's max_chars, or text or a table too big for its frame at a readable
+// size. It is empty when f fits.
+func slotOverflow(l KindLayout, f slotField, maxChars int) string {
+	// A title is fitted at render (it wraps and shrinks to its frame);
+	// a layout's character estimate for it refuses every action title.
+	if n := slotLen(f); maxChars > 0 && n > maxChars && f.Slot != "title" {
+		return fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, n)
+	}
+	box, ok := l.Boxes[f.Slot]
+	if !ok {
+		return ""
+	}
+	if f.Table != nil {
+		cells := [][]string{f.Table.Headers}
+		for _, r := range f.Table.Rows {
+			row := make([]string, len(r))
+			for i, c := range r {
+				row[i] = c.Content
+			}
+			cells = append(cells, row)
+		}
+		if !box.FitsTable(cells) {
+			return fmt.Sprintf("slot %q is too small for the slide's table at a readable size", f.Slot)
+		}
+		return ""
+	}
+	paras := append([]string{f.Text}, f.Bullets...)
+	for _, g := range f.Groups {
+		paras = append(append(paras, g.Header), g.Bullets...)
+	}
+	if fits, _ := box.Fits(paras); !fits {
+		return fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
+	}
+	return ""
+}
+
+// entryCountMisfit says why the layout holds more entries or columns than the
+// slide has; empty when it does not.
+func entryCountMisfit(l KindLayout, binder kindBinder, count int) string {
+	if indexed := binder.indexed; indexed != "" {
 		prefix := indexed + "_" + strconv.Itoa(count+1) + "."
 		for name := range l.Slots {
 			if strings.HasPrefix(name, prefix) {
-				other = fmt.Sprintf("the layout holds more than the slide's %d %s entries", count, indexed)
-				break
+				return fmt.Sprintf("the layout holds more than the slide's %d %s entries", count, indexed)
 			}
 		}
 	}
-	if binder.columns && other == "" {
-		// A column layout holds its columns in body, body_2 … : one more
-		// column slot than the slide has entries would stay empty.
-		if l.hasSlot(columnSlot(count)) {
-			other = fmt.Sprintf("the layout holds more than the slide's %d columns", count)
-		}
+	// A column layout holds its columns in body, body_2 … : one more
+	// column slot than the slide has entries would stay empty.
+	if binder.columns && l.hasSlot(columnSlot(count)) {
+		return fmt.Sprintf("the layout holds more than the slide's %d columns", count)
 	}
-	return missing, other
+	return ""
 }
 
 // columnSlot names the placeholder of column i (0-based): body, body_2, …
