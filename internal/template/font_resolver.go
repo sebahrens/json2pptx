@@ -123,8 +123,8 @@ func (r *MasterFontResolver) parseMasterFontStyles(masterData []byte) *MasterFon
 	}
 
 	// Parse title style (level 1 only)
-	if master.TxStyles.TitleStyle.Lvl1pPr.DefRPr != nil {
-		styles.TitleStyle = r.parseDefaultRunProps(master.TxStyles.TitleStyle.Lvl1pPr.DefRPr)
+	if t := master.TxStyles.TitleStyle.Lvl1pPr; t != nil && t.DefRPr != nil {
+		styles.TitleStyle = r.parseDefaultRunProps(t.DefRPr)
 	}
 
 	// Parse body style (all levels)

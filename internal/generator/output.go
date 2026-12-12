@@ -728,7 +728,7 @@ func (ctx *singlePassContext) writePresentationRelationships() error {
 		filteredRels := make([]pptx.RelationshipXML, 0, len(existingRels.Relationships))
 		for _, rel := range existingRels.Relationships {
 			// Keep non-slide relationships (masters, layouts, themes, etc.)
-			if ctx.excludeTemplateSlides && rel.Type == pptx.RelTypeSlide {
+			if ctx.excludeTemplateSlides && pptx.NormalizeRelType(rel.Type) == pptx.RelTypeSlide {
 				continue
 			}
 			if t := resolvePartTarget(PathPresentationXML, rel); t != "" && ctx.dropParts[t] {
@@ -763,6 +763,10 @@ func (ctx *singlePassContext) writePresentationRelationships() error {
 			Type:   pptx.RelTypeNotesMaster,
 			Target: strings.TrimPrefix(nm.part, "ppt/"),
 		})
+	}
+
+	if _, ok := ctx.syntheticFiles[PathTableStyles]; ok {
+		addTableStylesRelationship(&existingRels)
 	}
 
 	// Marshal and write
@@ -1479,6 +1483,15 @@ func (ctx *singlePassContext) writeContentTypes() error {
 	ctData, err = addSlideContentTypeOverrides(ctData, ctx.slideContentMap, ctx.existingSlides, ctx.excludeTemplateSlides)
 	if err != nil {
 		return fmt.Errorf("failed to add slide content types: %w", err)
+	}
+
+	// A tableStyles part written for a template that had none needs its own
+	// content type, or the package is not valid.
+	if _, ok := ctx.syntheticFiles[PathTableStyles]; ok {
+		ctData, err = addTableStylesContentType(ctData)
+		if err != nil {
+			return fmt.Errorf("failed to add table styles content type: %w", err)
+		}
 	}
 
 	// Add content type overrides for synthetic layout files

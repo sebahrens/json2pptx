@@ -217,7 +217,7 @@ func resolveLayoutRelationships(reader *Reader, layoutID string) (string, string
 		return master, "", err
 	}
 	for _, rel := range rels.Relationships {
-		if rel.Type == pptx.RelTypeTheme {
+		if pptx.NormalizeRelType(rel.Type) == pptx.RelTypeTheme {
 			themePath := ResolveRelativePath(filepath.Dir(master), rel.Target)
 			if !reader.hasFile(themePath) {
 				// A dangling theme rel makes every generated deck invalid

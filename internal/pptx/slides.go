@@ -112,7 +112,7 @@ func NewSlideEnumerator(pkg *Package) (*SlideEnumerator, error) {
 		}
 
 		// Verify it's a slide relationship
-		if rel.Type != RelTypeSlide {
+		if NormalizeRelType(rel.Type) != RelTypeSlide {
 			return nil, fmt.Errorf("slide index %d: relationship %s has wrong type: %s", i, sldID.RID, rel.Type)
 		}
 

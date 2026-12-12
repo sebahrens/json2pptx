@@ -256,7 +256,7 @@ func LoadPack(data []byte) (*Pack, error) {
 	presRels := p.readRels("ppt/presentation.xml")
 	slideTarget := map[string]string{}
 	for _, r := range presRels {
-		if r.Type == pptx.RelTypeSlide {
+		if pptx.NormalizeRelType(r.Type) == pptx.RelTypeSlide {
 			slideTarget[r.ID] = resolveTarget("ppt/presentation.xml", r)
 		}
 	}

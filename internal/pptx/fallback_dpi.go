@@ -106,7 +106,7 @@ func (ov *OutputValidator) svgFallbackDPI(slidePath string, rels *Relationships,
 		return "", 0, false
 	}
 	rel := rels.Get(pic.BlipFill.Blip.Embed)
-	if rel == nil || rel.Type != RelTypeImage || rel.TargetMode == "External" {
+	if rel == nil || NormalizeRelType(rel.Type) != RelTypeImage || rel.TargetMode == "External" {
 		return "", 0, false
 	}
 	mediaPath := path.Clean(path.Join(path.Dir(slidePath), rel.Target))

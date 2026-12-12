@@ -62,7 +62,7 @@ func resolveGuardedTemplatePath(argPath, rawPath, baseDir string) (string, *diag
 	// Extension allow-list: a template is a .pptx, .potx or .potm package.
 	if ext := strings.ToLower(filepath.Ext(rawPath)); !isTemplatePackageExt(ext) {
 		return invalid(diagnostics.CodeInvalidParameter,
-			fmt.Sprintf("%s %q: unsupported extension %q (want .pptx, .potx or .potm)", argPath, rawPath, ext), false)
+			fmt.Sprintf("%s %q: %s", argPath, rawPath, unsupportedTemplateExtMessage(ext)), false)
 	}
 
 	// Pre-clean traversal check on the raw input so "../x.pptx" is rejected
@@ -273,7 +273,7 @@ func looksLikeTemplatePath(name string) bool {
 	if name == "" {
 		return false
 	}
-	if isTemplatePackageExt(filepath.Ext(strings.ToLower(name))) {
+	if ext := filepath.Ext(strings.ToLower(name)); isTemplatePackageExt(ext) || isRefusedTemplateExt(ext) {
 		return true
 	}
 	if strings.ContainsAny(name, `/\`) {
@@ -309,6 +309,29 @@ func isTemplatePackageExt(ext string) bool {
 	return ext == ".pptx" || ext == ".potx" || ext == ".potm"
 }
 
+// isRefusedTemplateExt reports whether ext names an Office presentation
+// package that is deliberately not a template: a slide show (.ppsx / .ppsm /
+// .pps), a macro-enabled deck (.pptm) or a legacy binary file. A name or path
+// that carries one is refused with unsupportedTemplateExtMessage, in every
+// template argument, instead of failing as an unknown name.
+func isRefusedTemplateExt(ext string) bool {
+	switch ext {
+	case ".ppsx", ".ppsm", ".pptm", ".ppt", ".pps", ".pot":
+		return true
+	}
+	return false
+}
+
+// unsupportedTemplateExtMessage is the one refusal for a template argument
+// with an extension that is not a template package.
+func unsupportedTemplateExtMessage(ext string) string {
+	msg := fmt.Sprintf("unsupported extension %q (want .pptx, .potx or .potm)", ext)
+	if isRefusedTemplateExt(ext) {
+		msg += "; slide shows, macro-enabled and legacy binary files are not accepted as templates: save the file as .pptx or .potx first"
+	}
+	return msg
+}
+
 // resolveDeckTemplatePath resolves a deck's template_path for the CLI. Relative
 // values resolve against the deck file's own directory — the same frame the CLI
 // already uses for relative asset paths — so a deck and the template it names
@@ -329,7 +352,7 @@ func resolveDeckTemplatePath(rawPath, jsonPath string) (string, error) {
 		return "", &cliCodedError{code: code, path: "/template_path", err: fmt.Errorf(format, args...)}
 	}
 	if ext := strings.ToLower(filepath.Ext(rawPath)); !isTemplatePackageExt(ext) {
-		return refuse(diagnostics.CodeInvalidParameter, "template_path %q: unsupported extension %q (want .pptx, .potx or .potm)", rawPath, ext)
+		return refuse(diagnostics.CodeInvalidParameter, "template_path %q: %s", rawPath, unsupportedTemplateExtMessage(ext))
 	}
 	expanded, unsetVar := expandAssetPath(rawPath)
 	if unsetVar != "" {

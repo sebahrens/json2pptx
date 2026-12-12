@@ -116,6 +116,23 @@ func resolveTemplatesDir(flagValue string) (string, bool) {
 	return "", true
 }
 
+// templateNameExts are the package extensions a template NAME resolves to in a
+// templates dir, in priority order: the same set --template-path accepts.
+// Slide shows (.ppsx) and macro-enabled decks (.pptm) are refused in both
+// places (go-slide-creator-2rn55).
+var templateNameExts = []string{".pptx", ".potx", ".potm"}
+
+// trimTemplateExt drops one trailing template package extension from a name.
+func trimTemplateExt(name string) string {
+	lower := strings.ToLower(name)
+	for _, ext := range templateNameExts {
+		if strings.HasSuffix(lower, ext) {
+			return name[:len(name)-len(ext)]
+		}
+	}
+	return name
+}
+
 // resolveTemplatePath finds a specific template file across all search locations.
 // It searches directories in priority order and falls back to embedded templates.
 // Returns the full path to the .pptx file and a cleanup function. The cleanup
@@ -125,9 +142,12 @@ func resolveTemplatesDir(flagValue string) (string, bool) {
 //
 // The flagTemplatesDir is the value from --templates-dir (may be empty or default).
 func resolveTemplatePath(templateName, flagTemplatesDir string) (string, func(), error) {
-	// Strip .pptx extension if user included it (e.g., "my-template.pptx" -> "my-template")
-	templateName = strings.TrimSuffix(templateName, ".pptx")
+	// Strip a template extension if user included it (e.g., "my-template.pptx" -> "my-template")
+	templateName = trimTemplateExt(templateName)
 	noop := func() {}
+	if ext := strings.ToLower(filepath.Ext(templateName)); isRefusedTemplateExt(ext) {
+		return "", noop, fmt.Errorf("template %q: %s", templateName, unsupportedTemplateExtMessage(ext))
+	}
 
 	// A template NAME is a bare file stem; it must never act as a path. Without
 	// this check "../elsewhere/x" escaped every templates dir via filepath.Join,
@@ -143,15 +163,17 @@ func resolveTemplatePath(templateName, flagTemplatesDir string) (string, func(),
 
 	candidates := templateDiskSearchDirs(flagTemplatesDir)
 
-	// Search each candidate
+	// Search each candidate; .pptx wins over .potx / .potm of the same name.
 	for _, dir := range candidates {
-		path := filepath.Join(dir, filename)
-		if fileExists(path) {
-			abs, err := filepath.Abs(path)
-			if err != nil {
-				return path, noop, nil
+		for _, ext := range templateNameExts {
+			path := filepath.Join(dir, templateName+ext)
+			if fileExists(path) {
+				abs, err := filepath.Abs(path)
+				if err != nil {
+					return path, noop, nil
+				}
+				return abs, noop, nil
 			}
-			return abs, noop, nil
 		}
 	}
 
@@ -204,8 +226,8 @@ func listAvailableTemplates(flagTemplatesDir string) []string {
 			return
 		}
 		for _, e := range entries {
-			if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".pptx") && !strings.HasSuffix(strings.ToLower(e.Name()), stencil.PackSuffix) {
-				name := strings.TrimSuffix(e.Name(), ".pptx")
+			if !e.IsDir() && isTemplatePackageExt(strings.ToLower(filepath.Ext(e.Name()))) && !strings.HasSuffix(strings.ToLower(e.Name()), stencil.PackSuffix) {
+				name := trimTemplateExt(e.Name())
 				if !seen[name] {
 					seen[name] = true
 					names = append(names, name)
