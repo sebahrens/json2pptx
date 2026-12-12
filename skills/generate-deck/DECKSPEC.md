@@ -170,10 +170,10 @@ instead of `spec` (never both), with an optional ordered
 one; CLI `semantic render` assigns the same ids, lists them in `slides[]`
 and records them in `<deck>.pptx.authoring.json` (`slide_ids`), so
 `render-slide --slide-id s3` and `render-thumbnails --slides s4,0` work
-unless `--no-manifest` was set). `changed_slides` lists the 0-based slides that LOOK different — on
-render, since the last render — so re-render those; `slide_changes[]`
+unless `--no-manifest` was set). `changed_slides` lists the 0-based slides that LOOK different (on render, since
+the last), so re-render those; `slide_changes[]`
 classifies every affected slide (`edited | inserted | restyled | moved |
-renumbered | notes_only | removed`); `stored: false` means the patch was not
+renumbered | notes_only | same_look | removed`); `stored: false` means the patch was not
 kept (a refused render, or `dry_run: true`). `validate_deck_spec` also reads
 the store (`read: "spec" | "history" | "diff:A..B" | <slide id>`; `diff:A`
 compares A with the current one; each side is read on the template

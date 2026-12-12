@@ -593,6 +593,7 @@ slide as `{id, index, slide_number, change, was_index?}`:
 | `moved` | Same content, reordered relative to its neighbours. | no |
 | `renumbered` | Same content and order; index shifted by an insert or removal. | no |
 | `notes_only` | Only speaker notes differ. | no |
+| `same_look` | The slide's spec differs (a replaced kind, a field the render ignores) but the rendered slide is identical: the swap landed, no thumbnail to pull. | no |
 | `removed` | Gone since the baseline (no `index`). | no |
 
 On a render the list follows the rendered slides (`go-slide-creator-o477e`).
