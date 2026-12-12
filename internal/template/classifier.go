@@ -235,7 +235,9 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// for slides that need to display a title.
 	// Uses usableBody to ensure placeholders are large enough for actual content;
 	// tiny placeholders (e.g., section number "#") don't make a layout suitable for content.
-	if counts.visibleTitle > 0 && counts.usableBody > 0 && !(slices.Contains(semanticTags, "section-header") && sectionNumber) {
+	// A vertical-text layout lays its body out rotated and is no content
+	// layout for horizontal text (go-slide-creator-ltp2r).
+	if counts.visibleTitle > 0 && counts.usableBody > 0 && !(slices.Contains(semanticTags, "section-header") && sectionNumber) && !IsVerticalTextLayout(layout) {
 		tags = append(tags, "content")
 	}
 
@@ -817,4 +819,10 @@ func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCou
 	}
 
 	return sb.String()
+}
+
+// IsVerticalTextLayout reports whether layout is a "Title and Vertical Text" or
+// "Vertical Title and Text" layout, whose text runs rotated.
+func IsVerticalTextLayout(layout *types.LayoutMetadata) bool {
+	return layout != nil && (layout.SlideLayoutType == "vertTx" || layout.SlideLayoutType == "vertTitleAndTx")
 }

@@ -37,6 +37,12 @@ import (
 // single source of truth; the role string and types.CanonicalLayoutType share
 // the same stable wire IDs.
 func ClassifyLayoutCanonical(layout *types.LayoutMetadata) (types.CanonicalLayoutType, float64) {
+	// "Title and Vertical Text" and "Vertical Title and Text" lay their text
+	// out rotated: no horizontal text kind may bind to them
+	// (go-slide-creator-ltp2r: poi-themes drew an executive summary rotated).
+	if IsVerticalTextLayout(layout) {
+		return types.CanonicalLayoutUnknown, 0
+	}
 	role, _, confidence := ClassifyCanonicalRole(layout)
 	if role == "" {
 		return types.CanonicalLayoutUnknown, confidence

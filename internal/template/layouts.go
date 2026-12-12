@@ -164,6 +164,10 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 			masterDecor, decorErr := parseDecorRegions(masterData, "master")
 			if decorErr == nil {
 				layoutMeta.DecorRegions = append(layoutMeta.DecorRegions, masterDecor...)
+				w, h := ParseSlideDimensions(reader)
+				if art, ok := reader.backgroundArtRegion(filename, data, masterPath, masterData, w, h); ok {
+					layoutMeta.DecorRegions = append(layoutMeta.DecorRegions, art)
+				}
 			} else {
 				slog.Debug("decorative master unavailable", slog.String("master", masterPath), slog.String("error", decorErr.Error()))
 			}

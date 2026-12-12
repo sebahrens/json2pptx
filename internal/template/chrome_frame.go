@@ -563,7 +563,10 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 	// tab) is footer chrome as much as the placeholders on it: drawn content
 	// stops above it (go-slide-creator-jw11a).
 	for _, d := range layout.DecorRegions {
-		if d.Width <= 0 || d.Height < slideHeight/50 || d.Y < slideHeight*8/10 || d.Y+d.Height > slideHeight+slideHeight/50 {
+		if d.Width <= 0 || d.Height < slideHeight/50 || d.Y+d.Height > slideHeight+slideHeight/50 {
+			continue
+		}
+		if d.Y < slideHeight*8/10 && !footerBlockArt(layout, d, slideHeight) {
 			continue
 		}
 		if !found || d.Y < top {
@@ -571,6 +574,37 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		}
 	}
 	return top, found
+}
+
+// footerBlockArt reports whether d, which starts above the bottom fifth, is a
+// footer block: it starts in the lower 40% of the slide, runs to the bottom
+// edge and no title, body, content, picture, chart or table placeholder sits a
+// half or more on it (a block the layout draws its content on is a panel,
+// not footer chrome). A picture background's baked-in footer art is one
+// (go-slide-creator-ltp2r).
+func footerBlockArt(layout *types.LayoutMetadata, d types.DecorRegion, slideHeight int64) bool {
+	if d.Y < slideHeight*6/10 || d.Y+d.Height < slideHeight*98/100 {
+		return false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		switch ph.Type {
+		case types.PlaceholderTitle, types.PlaceholderSubtitle, types.PlaceholderBody, types.PlaceholderContent,
+			types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		if b.Width <= 0 || b.Height <= 0 {
+			continue
+		}
+		ox := min(b.X+b.Width, d.X+d.Width) - max(b.X, d.X)
+		oy := min(b.Y+b.Height, d.Y+d.Height) - max(b.Y, d.Y)
+		if ox > 0 && oy > 0 && ox*oy*2 >= b.Width*b.Height {
+			return false
+		}
+	}
+	return true
 }
 
 // contentSpan returns the horizontal extent (left, right) of the layout's
