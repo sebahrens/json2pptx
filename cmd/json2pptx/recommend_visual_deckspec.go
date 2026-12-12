@@ -127,6 +127,18 @@ func kindSlideForPattern(pattern string) map[string]any {
 			},
 			"takeaway": "Discovery is where most deals stall.",
 		}
+	case "swimlane":
+		// A lane on every step draws the process as lanes, one per actor.
+		ex = map[string]any{
+			"kind": "process", "title": "How an incident is resolved",
+			"steps": []any{
+				map[string]any{"label": "Report incident", "lane": "Customer"},
+				map[string]any{"label": "Classify and assign", "lane": "Service desk"},
+				map[string]any{"label": "Diagnose the cause", "lane": "Engineering"},
+				map[string]any{"label": "Confirm restored", "lane": "Customer"},
+			},
+			"takeaway": "The hand-off to engineering sets the resolution time.",
+		}
 	case "process-flow":
 		// Four short labels would take the compact band; name the full flow.
 		ex["pattern"] = "process-flow"
