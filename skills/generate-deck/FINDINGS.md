@@ -25,7 +25,7 @@ message is that number, "slide index N" is 0-based).
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
   `recommended_edit`) — and `next_tool_call` the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
-  the finding is gone, nothing new blocks; send it unchanged. A patch
+  the finding is gone; send it unchanged. A patch
   without the flag holds an `<instruction>` value: write your own words. An over-full slide's message ends `— verified fix:
   removing /slides/7/options/0/detail … clears this`; a label the layout writes ("RECOMMENDED") is
   never yours to shorten — cut what the slide holds. `describe_finding` is offered only on a blocker with no remedy.
@@ -35,9 +35,9 @@ message is that number, "slide index N" is 0-based).
   `SEMANTIC_UNKNOWN_FIELD` carry `did_you_mean` (with `hosted_type`, the name
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
-  removes it. A finding with `evidence.caused_by` follows from the dropped
-  key there: fix the key first.
+  removes it. `evidence.caused_by` names the dropped key: fix it first.
 - `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list shaped like raci, risk_heatmap, org, spectrum or issue_tree; `fix.params.value` is the slide.
+- `SEMANTIC_TITLE_COUNT` (info): a title's count differs from its list's length.
 - `QUALITY_GATE` (error at `slides`) has no fix of its own:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
@@ -46,10 +46,9 @@ message is that number, "slide index N" is 0-based).
   `max_problem_slides_pct`; none blocks alone, a deck of them fails the
   gate. `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md →
   Placement.
-  `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id` leaves a tiny content
-  area): `swap_layout` to `blank-title`.
-  `TEXT_WRAPS_NARROW`: a paragraph wraps to 5+ lines of ≤3 words — cut each
-  box to `max_words`, or keep at most `max_boxes` per row; `paths` lists them.
+  `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny content area): `swap_layout` to `blank-title`.
+  `TEXT_WRAPS_NARROW`: wraps to 5+ lines of ≤3 words — cut each
+  box to `max_words`, or keep at most `max_boxes` per row.
   `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
   `rendered_pt` a renderer's) — shorten the longest or use fewer columns.
 

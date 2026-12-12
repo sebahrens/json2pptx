@@ -3874,6 +3874,14 @@ The deck's takeaways read as one repeated device.
 - **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
 - **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
 
+### `SEMANTIC_TITLE_COUNT`
+
+A count word in the title differs from the number of items in the list it names.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds a count word or numeral in a slide title ("Three decisions", "5 risks") followed by the name of one of the slide's own lists whose length differs. Skips "top three", "three of", ordinals like "Phase 2" and names matching no list. Info only: never blocks, not promoted by strict validation.
+- **Action:** Change the count in the title to the number of items shown, or add or remove items so the slide matches the title. If the title counts a subset on purpose ("the three that matter"), ignore the finding.
+
 ### `SEMANTIC_UNKNOWN_ARCHETYPE`
 
 meta.archetype is not one of the registered deck archetypes.

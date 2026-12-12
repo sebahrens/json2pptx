@@ -620,6 +620,7 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 
 	validateKindRules(path, slide, s)
 	suggestExhibit(path, slide, s)
+	checkTitleCount(path, slide, s)
 	validateTakeawayPlacement(path, slide, s)
 
 	scanWeakBody(path, slide.Body, s)

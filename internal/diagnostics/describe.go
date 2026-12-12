@@ -1284,6 +1284,17 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes: []string{CodeSemanticPatternDegraded},
 	},
 	{
+		Code:        CodeSemanticTitleCount,
+		Summary:     "A count word in the title differs from the number of items in the list it names.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "semantic validation finds a count word or numeral in a slide title (\"Three decisions\", \"5 risks\") followed by the name of one of the slide's own lists whose length differs. Skips \"top three\", \"three of\", ordinals like \"Phase 2\" and names matching no list. Info only: never blocks, not promoted by strict validation.",
+		RemediationSteps: []string{
+			"Change the count in the title to the number of items shown, or add or remove items so the slide matches the title.",
+			"If the title counts a subset on purpose (\"the three that matter\"), ignore the finding.",
+		},
+		RelatedCodes: []string{CodeSemanticWeakContent},
+	},
+	{
 		Code:        CodeSemanticFieldType,
 		Summary:     "A payload field is present but has the wrong JSON type for its slide kind.",
 		Severity:    describeSeverityReview,
