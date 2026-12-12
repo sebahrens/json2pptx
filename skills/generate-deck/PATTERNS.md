@@ -90,12 +90,12 @@ a slide they report `SLIDE_UNDERUSED` (fix: `swap_pattern`).
 with no `set_vertical_align` fix costs 5) fire when 40% or more of the area
 stays empty below / beside a block (or between it and its conclusion band):
 apply `set_vertical_align`, add a zone (`compose`) or pick a pattern that
-fills the area. A table grows into its cell; a third still empty reports:
-add rows or a region. A remaining `SLIDE_UNDERUSED` means thin content: add
-real detail, a second zone, or merge slides. Not raised for a
+fills the area. A table, raw grid or regions slide grows to the type ceiling;
+under 55% of the height reports `SLIDE_UNDERUSED`: add rows, a region or
+merge slides. Not raised for a
 `stat-hero` or `pull-quote` at its designed size, nor for a normal
 `next-steps` / `numbered-step-strip` list. Any block over an empty lower
-third reports it too (`empty_band_pct`): add detail or a second zone.
+third reports it too (`empty_band_pct`; fix `set_vertical_align`, which centres).
 
 ---
 
