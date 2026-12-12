@@ -233,11 +233,11 @@ func visualObject(props map[string]*Schema, required ...string) *Schema {
 func visualString(max int) *Schema                   { s := StringSchema(max); s.raw.MinLength = intPtr(1); return s }
 func visualArray(item *Schema, min, max int) *Schema { return ArraySchema(item, min, max) }
 
-// legendHeight is the row the legend takes under a table: 44pt, or for the
-// responsibility matrix one 10pt line when
-// the text fits the frame width, two otherwise.
-func (c *consultingCanvas) legendHeight() float64 {
-	if c.name != "raci-matrix" {
+// legendHeight is the row the legend takes under a table: 44pt, or, for the
+// responsibility matrix when 44pt would not leave the table its rows, one 10pt
+// line (28pt) if the text fits the frame width.
+func (c *consultingCanvas) legendHeight(need float64) float64 {
+	if c.name != "raci-matrix" || need+44+c.ctx.Gap(8) <= c.h {
 		return 44
 	}
 	if m, err := textfit.MeasureRun(c.tableLegend, c.ctx.Theme.BodyFont, 10, int64(c.w*types.EMUPerPoint)-91440, 0); err == nil && m.Lines <= 1 {
@@ -285,12 +285,12 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		return nil, err
 	}
 	if c.tablePreferPt > pt {
-		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+c.legendHeight()+c.ctx.Gap(8) <= c.h {
+		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+44+c.ctx.Gap(8) <= c.h {
 			pt, need = c.tablePreferPt, bigger
 			c.table.MinimumFontSize = int(pt * 100)
 		}
 	}
-	legendH := c.legendHeight()
+	legendH := c.legendHeight(need)
 	gap := c.ctx.Gap(8)
 	if need+legendH+gap > c.h {
 		return nil, c.refuse(fmt.Sprintf("matrix needs %.0fpt at 12pt but the frame holds %.0fpt", need+legendH+gap, c.h))

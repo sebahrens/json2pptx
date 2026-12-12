@@ -27,6 +27,7 @@ func orgChartPattern() *consultingPattern {
 		rationale:    "Named bodies or people in a reporting tree, one box per node, drawn at full size",
 		description:  "A top-down reporting tree of up to 16 named nodes over up to five levels; one or more roots, any number of reports (a wide tier shrinks the boxes, never the type), a single chain steps down the slide width",
 		valuesSchema: visualObject(map[string]*Schema{"nodes": visualArray(node, 1, orgMaxPatternNodes)}, "nodes"),
+		exemplar:     orgChartExemplar,
 		example: map[string]any{"nodes": []any{
 			map[string]any{"id": "steer", "name": "Steering group", "title": "Decision owner"},
 			map[string]any{"id": "platform", "name": "Platform lead", "title": "Architecture", "parent": "steer"},
@@ -161,7 +162,7 @@ func drawOrgTiers(c *consultingCanvas, ns []treeNode, pt float64) error {
 	if need > room {
 		return c.refusePath(fmt.Sprintf(".nodes[%d]", worst), fmt.Sprintf("node %q needs %.0fpt at %.0fpt type in a %.0fpt-wide box but each of the %d levels holds %.0fpt; shorten it or draw fewer reports per tier", ns[worst].label, need, pt, boxW, D, room))
 	}
-	boxH := math.Min(room, math.Max(need+16, 72))
+	boxH := math.Min(room, math.Max(need+16, 0.7*room))
 	link := 0.0
 	if D > 1 {
 		link = math.Min((c.h-float64(D)*boxH)/float64(D-1), 56)
@@ -282,4 +283,24 @@ func drawOrgChain(c *consultingCanvas, ns []treeNode, pt float64) error {
 		}
 	}
 	return nil
+}
+
+func orgChartExemplar() map[string]any {
+	node := func(id, name, title, parent string) any {
+		n := map[string]any{"id": id, "name": name, "title": title}
+		if parent != "" {
+			n["parent"] = parent
+		}
+		return n
+	}
+	return map[string]any{"nodes": []any{
+		node("steer", "Steering group", "Decision owner", ""),
+		node("platform", "Platform lead", "Architecture", "steer"),
+		node("data", "Data lead", "Migration", "steer"),
+		node("risk", "Risk lead", "Controls", "steer"),
+		node("change", "Change lead", "Adoption", "steer"),
+		node("cloud", "Cloud team", "Environments", "platform"),
+		node("integration", "Integration team", "Interfaces", "platform"),
+		node("quality", "Data quality team", "Reconciliation", "data"),
+	}}
 }

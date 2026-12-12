@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 8c88c0f6fd7826dc
-exemplar+empty-overrides	validate=ok expand=grid 8c88c0f6fd7826dc
+exemplar	validate=ok expand=grid 12260eaf3817e8a5
+exemplar+empty-overrides	validate=ok expand=grid 12260eaf3817e8a5
 zero-values	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values': missing property 'nodes'"} src="" authored=false
 values-nil/validate	ERR org-chart: values must be an object
 values-nil/expand	expand-err ERR org-chart: values must be an object
@@ -41,11 +41,11 @@ values.nodes/bool	validate=VE {"pattern":"org-chart","path":"values","code":"inv
 values.nodes/empty-array	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': minItems: got 0, want 1"} src="" authored=false
 values.nodes/empty-object	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': got object, want array"} src="" authored=false
 values.nodes/bogus-enum	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': got string, want array"} src="" authored=false
-values.nodes/repeat-1	validate=ok expand=grid 140fa87fee8bc37a
-values.nodes/repeat-2	validate=ok expand=grid dc6f0032652f7958
-values.nodes/repeat-3	validate=ok expand=grid 8c88c0f6fd7826dc
-values.nodes/repeat-5	validate=ERR duplicate tree node id "steer"
-values.nodes/repeat-7	validate=ERR duplicate tree node id "steer"
+values.nodes/repeat-1	validate=ok expand=grid fcdacb7884718050
+values.nodes/repeat-2	validate=ok expand=grid 8a212b1291e0a6f2
+values.nodes/repeat-3	validate=ok expand=grid b6bc80b08d0b26bb
+values.nodes/repeat-5	validate=ok expand=grid f85d561e1bc2c26a
+values.nodes/repeat-7	validate=ok expand=grid bb76cc2684ba3803
 values.nodes/repeat-9	validate=ERR duplicate tree node id "steer"
 values.nodes/repeat-13	validate=ERR duplicate tree node id "steer"
 values.nodes/repeat-25	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': maxItems: got 25, want 16"} src="" authored=false
@@ -105,7 +105,7 @@ values.nodes[0].title/bool	validate=VE {"pattern":"org-chart","path":"values","c
 values.nodes[0].title/empty-array	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/0/title': got array, want string"} src="" authored=false
 values.nodes[0].title/empty-object	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/0/title': got object, want string"} src="" authored=false
 values.nodes[0].title/bogus-enum	validate=ok
-values.nodes[1]/delete	validate=ok expand=grid 2e6a373265731e4d
+values.nodes[1]/delete	validate=ERR node "cloud" must reference an existing parent
 values.nodes[1]/null	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1': got null, want object"} src="" authored=false
 values.nodes[1]/empty-string	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1': got string, want object"} src="" authored=false
 values.nodes[1]/blank-string	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1': got string, want object"} src="" authored=false
@@ -122,7 +122,7 @@ values.nodes[1]/bogus-enum	validate=VE {"pattern":"org-chart","path":"values","c
 values.nodes[1].id/delete	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1': missing property 'id'"} src="" authored=false
 values.nodes[1].id/null	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': got null, want string"} src="" authored=false
 values.nodes[1].id/empty-string	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': minLength: got 0, want 1"} src="" authored=false
-values.nodes[1].id/blank-string	validate=ok
+values.nodes[1].id/blank-string	validate=ERR node "cloud" must reference an existing parent
 values.nodes[1].id/long-string	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': maxLength: got 300, want 24"} src="" authored=false
 values.nodes[1].id/huge-string	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': maxLength: got 2,000, want 24"} src="" authored=false
 values.nodes[1].id/num-neg	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': got number, want string"} src="" authored=false
@@ -132,7 +132,7 @@ values.nodes[1].id/num-frac	validate=VE {"pattern":"org-chart","path":"values","
 values.nodes[1].id/bool	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': got boolean, want string"} src="" authored=false
 values.nodes[1].id/empty-array	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': got array, want string"} src="" authored=false
 values.nodes[1].id/empty-object	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/id': got object, want string"} src="" authored=false
-values.nodes[1].id/bogus-enum	validate=ok
+values.nodes[1].id/bogus-enum	validate=ERR node "cloud" must reference an existing parent
 values.nodes[1].name/delete	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1': missing property 'name'"} src="" authored=false
 values.nodes[1].name/null	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/name': got null, want string"} src="" authored=false
 values.nodes[1].name/empty-string	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes/1/name': minLength: got 0, want 1"} src="" authored=false

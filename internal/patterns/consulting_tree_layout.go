@@ -56,7 +56,7 @@ func (n *treeNode) root() bool { return n.parent < 0 }
 // treeText is the text of one node at the given body size: the label first,
 // then the optional sub line (an org title), status word and outcome value.
 func treeText(n *treeNode, pt float64, ink string, boldLabel bool) json.RawMessage {
-	subPt := scaleBodyPt
+	subPt := orgSubPt(pt)
 	paras := []textPara{{Content: n.label, Size: pt, Bold: boldLabel, Color: ink}}
 	if n.sub != "" {
 		paras = append(paras, textPara{Content: n.sub, Size: subPt, Color: ink})
@@ -173,7 +173,7 @@ func drawConsultingTree(c *consultingCanvas, v map[string]any) error {
 		return err
 	}
 	var last error
-	for _, pt := range []float64{scaleSubheadPt, scaleBodyPt} {
+	for _, pt := range []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt} {
 		if last = drawTreeLTR(c, ns, pt); last == nil {
 			return nil
 		}
@@ -266,7 +266,7 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 	if worst >= 0 && leafNeed+treeBoxGapPt > pitch {
 		return c.refusePath(fmt.Sprintf(".nodes[%d]", worst), fmt.Sprintf("node %q needs %.0fpt at %.0fpt type but each of the %d rows holds %.0fpt; shorten it or draw fewer leaves", ns[worst].label, leafNeed, pt, L, pitch-treeBoxGapPt))
 	}
-	pitch = math.Min(pitch, math.Max(leafNeed+treeBoxGapPt, 84))
+	pitch = math.Min(pitch, math.Max(leafNeed+treeBoxGapPt, 112))
 	H := pitch - treeBoxGapPt
 	y0 := (c.h - (float64(L)*pitch - treeBoxGapPt)) / 2
 	for i := range ns {
