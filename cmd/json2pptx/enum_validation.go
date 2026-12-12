@@ -45,6 +45,7 @@ func checkDeckEnumValues(input *PresentationInput) []*patterns.ValidationError {
 		{"accent_strategy", input.AccentStrategy, canonicalAccentStrategies, accentStrategyAliases},
 		{"viewing_mode", input.ViewingMode, canonicalViewingModes, viewingModeAliases},
 		{"type_scale", input.TypeScale, canonicalTypeScales, nil},
+		{"chart_output", input.ChartOutput, canonicalChartOutputs, nil},
 	}
 	for _, e := range deckEnums {
 		if e.value == "" {

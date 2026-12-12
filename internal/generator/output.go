@@ -1259,6 +1259,11 @@ func (ctx *singlePassContext) insertMediaPicsPhase(slideNum int, slideData []byt
 			continue
 		}
 
+		if mr.chartPart > 0 {
+			picsToInsert = append(picsToInsert, string(chartFrameXML(mr)))
+			continue
+		}
+
 		// Generate p:pic XML using the pptx package
 		// relID is assigned during writeNewSlideRelationships (rId2, rId3, etc.)
 		picXML, err := pptx.GeneratePic(pptx.PicOptions{
@@ -1358,11 +1363,15 @@ func (ctx *singlePassContext) writeNewSlideRelationships(slideNum int, layoutID 
 		for i := range mediaRels {
 			relID := fmt.Sprintf("rId%d", nextRelID)
 			mediaRels[i].relID = relID // Store relID for p:pic generation
-			rels.Relationships = append(rels.Relationships, pptx.RelationshipXML{
+			rel := pptx.RelationshipXML{
 				ID:     relID,
 				Type:   "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image",
 				Target: "../media/" + mediaRels[i].mediaFileName,
-			})
+			}
+			if n := mediaRels[i].chartPart; n > 0 {
+				rel.Type, rel.Target = pptx.RelTypeChart, "../"+strings.TrimPrefix(ctx.nativeChart.chartPath(n), "ppt/")
+			}
+			rels.Relationships = append(rels.Relationships, rel)
 			nextRelID++
 		}
 		// Update the slice back since we modified it
@@ -1449,6 +1458,11 @@ func (ctx *singlePassContext) writeContentTypes() error {
 	ctData, err = removeContentTypeOverrides(ctData, ctx.dropParts)
 	if err != nil {
 		return fmt.Errorf("failed to prune [Content_Types].xml: %w", err)
+	}
+
+	ctData, err = addNativeChartContentTypes(ctData, &ctx.nativeChart)
+	if err != nil {
+		return err
 	}
 
 	// Add content type overrides for new slides (required by OOXML spec)
@@ -1607,6 +1621,9 @@ func (ctx *singlePassContext) writeMediaFiles() error {
 
 	// Write native SVG media files (both SVG and PNG for each insert)
 	ctx.writeNativeSVGMedia()
+
+	// Native chart parts (chart_output "native").
+	ctx.writeNativeChartParts()
 
 	return nil
 }

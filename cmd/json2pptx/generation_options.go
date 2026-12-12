@@ -5,6 +5,8 @@ package main
 type generationOptions struct {
 	FitReport, VerboseFit      bool
 	PlaceholderPolicy, BaseDir string
+	// ChartOutput overrides the deck's chart_output ("picture" or "native").
+	ChartOutput string
 }
 
 func effectiveGenerationOptions(options []generationOptions) generationOptions {

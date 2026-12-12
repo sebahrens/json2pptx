@@ -120,6 +120,7 @@ type GenerationRequest struct {
 	StrictFit             string               // Text-fit checking mode for charts: "off", "warn", "strict" (default: "warn")
 	DataPalette           []string             // Ordered hex colors for chart series (resolved from TemplateMetadata.DataPalette)
 	ValidateOutput        bool                 // When true, run OOXML content validation on generated file
+	ChartOutput           string               // Deck chart_output: "native" writes simple charts as editable chart parts; "" / "picture" keeps pictures
 	ViewingMode           string               // Deck viewing_mode: "present" (default) or "read"; selects the readability policy
 	// NoWrite runs the whole generation without creating a file: every phase
 	// runs as it does for a render and the archive is written to a discarding

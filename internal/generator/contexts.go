@@ -188,6 +188,9 @@ type ChartContext struct {
 	// that a positional accent has a universal meaning.
 	semanticAccents map[string]string
 
+	// nativeChart tracks the native chart parts of a chart_output "native" run.
+	nativeChart nativeChartState
+
 	// themeOverride contains per-deck color/font overrides from frontmatter.
 	// Applied after template theme is parsed, before chart rendering.
 	themeOverride *types.ThemeOverride
@@ -317,6 +320,7 @@ type mediaRel struct {
 	behindRawShapes bool
 	imagePath       string // File path (used when data is nil)
 	mediaFileName   string
+	chartPart       int    // >0: a native chart part number (no picture; see native_chart.go)
 	data            []byte // Direct byte data (used for charts, eliminates temp files)
 
 	// Alt text for accessibility (cNvPr/@descr)

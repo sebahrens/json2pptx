@@ -277,6 +277,9 @@ func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint
 	if outputFilenameOverride != "" {
 		input.OutputFilename = outputFilenameOverride
 	}
+	if opts.ChartOutput != "" {
+		input.ChartOutput = opts.ChartOutput
+	}
 	// inputWarnings consumed below via result.Warnings merge.
 
 	// Apply deck-level defaults before any validation or conversion.

@@ -1154,6 +1154,24 @@ The chart received flat key-value data but expects a structured format (e.g. `se
 }
 ```
 
+### `chart_native_fallback`
+
+**Action:** `info`
+**Pattern:** chart type (`bar_chart`, `grouped_bar_chart`, `line_chart`, `pie_chart`)
+**Fix kind:** `review`
+
+The deck sets `chart_output: "native"` (or `--chart-output native`) and this chart is one of the types the native writer covers, but it carries an option a native chart cannot express: `data.annotations`, `data.footnote`, `data.orientation: "horizontal"`, a `data_labels.format`, a `highlight` over several series, `style.colors`, or any other `data` key outside the supported set. The chart is drawn as the usual picture; nothing is lost, it is just not editable in PowerPoint. `fix.params.reason` names the option. Chart types native output does not cover (stacked, area, donut, waterfall, ...) stay pictures without a finding.
+
+```json
+{
+  "path": "/slides/3/content/1",
+  "code": "chart_native_fallback",
+  "message": "chart_output native: this bar_chart stays a picture: data.footnote cannot be drawn as a native chart",
+  "fix": { "kind": "review", "params": { "chart_type": "bar_chart", "reason": "data.footnote cannot be drawn as a native chart" } },
+  "action": "info"
+}
+```
+
 ### `chart_data_empty`
 
 **Action:** `refuse`

@@ -86,6 +86,11 @@ var accentStrategyAliases = map[string]string{}
 // or "read" (on-screen / print). Selects the readability policy floors.
 var canonicalViewingModes = []string{"present", "read"}
 
+// canonicalChartOutputs is the published vocabulary for the deck-level
+// chart_output field: "picture" (default) or "native" (editable chart parts
+// for bar, line and pie charts; go-slide-creator-x6csu).
+var canonicalChartOutputs = []string{"picture", "native"}
+
 var canonicalTypeScales = []string{"compact", "comfortable", "presentation"}
 
 var viewingModeAliases = map[string]string{}
