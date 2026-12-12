@@ -45,6 +45,9 @@ func TestExecSummaryRowsShareAFirstBaseline(t *testing.T) {
 				{Lead: "Margins held", Support: "Gross margin was 71% against a 69% plan."},
 				{Lead: "Three options were tested on returns, risk and fit", Support: "Option B wins on all three."},
 				{Lead: "The programme is behind plan", Support: "Two of six workstreams are amber."},
+				// Four points keep the lead and support in two columns; up to
+				// three stack the support under its lead (go-slide-creator-ola3n).
+				{Lead: "Cost is flat", Support: "Unit cost held for four quarters."},
 			}}
 			ovr := &ExecSummaryOverrides{}
 			if !numbered {

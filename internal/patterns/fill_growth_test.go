@@ -106,3 +106,54 @@ func TestTimelineVerticalShortStopsGrowTheirType(t *testing.T) {
 		t.Fatal("stop text missing")
 	}
 }
+
+// go-slide-creator-ola3n / byh7s: three typical points, each a full sentence
+// with its evidence, stack the support under the lead and take the lead step;
+// the deck's type scale sets the ceiling.
+func tomSummary() *ExecSummaryValues {
+	return &ExecSummaryValues{Points: []ExecSummaryPoint{
+		{Lead: "The same work is done four ways.", Support: "Each unit keeps its own chart of accounts, close calendar and way of working with the business."},
+		{Lead: "Ownership between group and units is unclear.", Support: "Nobody has authority over an end-to-end process across all four units."},
+		{Lead: "Controllers produce numbers instead of advising on them.", Support: "Business partnering and transaction processing sit in the same roles."},
+	}, BottomLine: "Endorse the principles, the three-layer model and the decision rights so detailed design can start."}
+}
+
+func TestExecSummaryThreePointsPairLeadWithSupport(t *testing.T) {
+	p, _ := Default().Get("exec-summary")
+	grid := mustExpand(t, p, fillCtx(4300000), tomSummary(), &ExecSummaryOverrides{})
+	row := grid.Rows[0]
+	if len(row.Cells) != 2 {
+		t.Fatalf("a stacked point row is number + text, got %d cells", len(row.Cells))
+	}
+	box := cellText(t, row.Cells[1].Shape.Text)
+	if len(box.Paragraphs) != 2 || box.Paragraphs[0].Size != scaleLeadPt || box.Paragraphs[1].Size != scaleSubheadPt {
+		t.Fatalf("lead and support share one cell at 18/14pt, got %+v", box.Paragraphs)
+	}
+	// Four points keep the two columns.
+	four := tomSummary()
+	four.Points = append(four.Points, ExecSummaryPoint{Lead: "Cost is flat", Support: "Unit cost held."})
+	grid = mustExpand(t, p, fillCtx(4300000), four, &ExecSummaryOverrides{})
+	if got := len(grid.Rows[0].Cells); got != 3 {
+		t.Errorf("four points keep number, lead and support columns, got %d cells", got)
+	}
+}
+
+func TestExecSummaryGrowthFollowsTypeScale(t *testing.T) {
+	p, _ := Default().Get("exec-summary")
+	size := func(mode string) (lead, support float64) {
+		ctx := fillCtx(4700000)
+		ctx.TypeScale = mode
+		grid := mustExpand(t, p, ctx, tomSummary(), &ExecSummaryOverrides{})
+		box := cellText(t, grid.Rows[0].Cells[1].Shape.Text)
+		return box.Paragraphs[0].Size, box.Paragraphs[1].Size
+	}
+	if l, s := size("compact"); l > scaleSubheadPt || s > scaleSubheadPt {
+		t.Errorf("compact must not grow: %v/%v", l, s)
+	}
+	if l, s := size("comfortable"); l != scaleLeadPt || s != scaleSubheadPt {
+		t.Errorf("comfortable = %v/%v, want 18/14", l, s)
+	}
+	if l, s := size("presentation"); l != scaleLeadPt || s != scaleLeadPt {
+		t.Errorf("presentation = %v/%v, want 18/18", l, s)
+	}
+}

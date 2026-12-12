@@ -231,7 +231,7 @@ func TestExecSummary_DenseContentStepsDownTypeScale(t *testing.T) {
 
 func TestExecSummary_OverridesAndAccentModes(t *testing.T) {
 	p := execSummaryPattern(t)
-	vals := &ExecSummaryValues{Points: execPoints(3)}
+	vals := &ExecSummaryValues{Points: execPoints(4)}
 	no := false
 	grid := mustExpand(t, p, themeCtx(), vals, &ExecSummaryOverrides{Numbered: &no})
 	if got := len(grid.Rows[0].Cells); got != 2 {
