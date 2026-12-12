@@ -346,8 +346,18 @@ func setTitleSlideTitle(shape *shapeXML, placeholderID string, value interface{}
 	}
 
 	// Preserve the template's paragraph properties (alignment, spacing, etc.)
-	// without suppressing bullets or forcing left alignment.
-	// ctrTitle placeholders don't have bullets, so buNone is unnecessary.
+	// without forcing left alignment. ctrTitle placeholders don't have bullets,
+	// so buNone is unnecessary there; a subtitle placeholder that declares no
+	// bullet choice of its own inherits the master's body bullet, which a
+	// cover line must not show (go-slide-creator-t9e8b).
+	if !isTitlePlaceholder(placeholderID) && !declaresBulletChoice(templatePProps, shape.TextBody.ListStyle) {
+		algn := ""
+		if templatePProps != nil {
+			algn = templatePProps.Algn
+		}
+		templatePProps = suppressBulletInParagraphProps(templatePProps)
+		templatePProps.Algn = algn
+	}
 	var paras []paragraphXML
 	for _, seg := range strings.Split(text, "\n") {
 		if seg == "" {
@@ -1087,4 +1097,28 @@ func prependEyebrowParagraph(shape *shapeXML, eyebrow string, fontSizeHPt int) {
 
 	// Prepend eyebrow before existing paragraphs
 	shape.TextBody.Paragraphs = append([]paragraphXML{eyebrowPara}, shape.TextBody.Paragraphs...)
+}
+
+// declaresBulletChoice reports whether a paragraph's own properties or its
+// shape's list style (level 1) set a bullet marker, bullet or none.
+func declaresBulletChoice(pProps *paragraphPropertiesXML, list *listStyleXML) bool {
+	has := func(inner string) bool {
+		return strings.Contains(inner, "<a:buNone") || strings.Contains(inner, "<a:buChar") || strings.Contains(inner, "<a:buAutoNum")
+	}
+	if pProps != nil && has(pProps.Inner) {
+		return true
+	}
+	if list != nil {
+		if i := strings.Index(list.Inner, "<a:lvl1pPr"); i >= 0 {
+			rest := list.Inner[i:]
+			if k := strings.Index(rest, ">"); k > 0 && rest[k-1] == '/' {
+				return false // an empty level declares nothing
+			}
+			if j := strings.Index(rest, "</a:lvl1pPr>"); j >= 0 {
+				rest = rest[:j]
+			}
+			return has(rest)
+		}
+	}
+	return false
 }

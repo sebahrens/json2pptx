@@ -83,7 +83,35 @@ func titleFitParams(in TitleFitInput) textfit.Params {
 	}
 	applyInheritedStyleToParams(&p, in.Style)
 	applyWrappedTitleLeading(&p, in.Style.CapsAll)
+	floorTitleHeightToOneLine(&p)
 	return p
+}
+
+// floorTitleHeightToOneLine raises the measured box to one line of the
+// starting size. A template whose title box is a hair shorter than a line of
+// its own title size (sc-case009-56: 24pt in a 0.46in box, anchored centre)
+// means one line at that size, not a box that shrinks every title to the
+// 60% floor: "Team" rendered at 14.4pt and every title was an error
+// (go-slide-creator-z4t3s). A title that wraps still overflows the box and
+// shrinks, as before.
+func floorTitleHeightToOneLine(p *textfit.Params) {
+	if p.HeightEMU <= 0 || p.WidthEMU <= 0 || p.FontSizeHPt <= 0 || len(p.Paragraphs) != 1 {
+		return
+	}
+	one := *p
+	one.Paragraphs = []string{"X"}
+	h, err := textfit.MeasureHeight(one)
+	if err != nil || h <= 0 {
+		return
+	}
+	// Only a title that sets on one line at the starting size is lifted; one
+	// that wraps keeps the box's real height and shrinks to fit it.
+	if full, err := textfit.MeasureHeight(*p); err != nil || full > h+h/50 {
+		return
+	}
+	if need := h + 2*91440; p.HeightEMU < need {
+		p.HeightEMU = need
+	}
 }
 
 // minWrappedTitleLineSpacingPct is the tightest leading a mixed-case title

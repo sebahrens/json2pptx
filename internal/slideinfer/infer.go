@@ -585,6 +585,13 @@ func InjectSectionNumber(content []deckinput.ContentInput, layout *types.LayoutM
 	if layout != nil && LayoutHasSectionNumberPlaceholder(*layout) {
 		target = "section_number"
 	}
+	if target == "section_number" && layout != nil && sectionNumberSharesTitleSlot(*layout) {
+		// The only slot the number could take is the body that also carries
+		// the divider's title (no title placeholder): address it as "body" so
+		// the converter merges the two, instead of leaving a virtual ID the
+		// layout cannot resolve (go-slide-creator-kg3mp).
+		target = "body"
+	}
 	if layout != nil && !sectionNumberHasSlot(*layout, content) {
 		// No spare slot for the number (no body, or the only body is already
 		// the divider's title): skip it rather than drop it with CONTENT_DROPPED,
@@ -621,6 +628,23 @@ func sectionNumberHasSlot(l types.LayoutMetadata, _ []deckinput.ContentInput) bo
 		}
 	}
 	return false
+}
+
+// sectionNumberSharesTitleSlot reports a divider layout with no title
+// placeholder and a single text body, which therefore takes both the title
+// and the section number.
+func sectionNumberSharesTitleSlot(l types.LayoutMetadata) bool {
+	bodies := 0
+	for _, ph := range l.Placeholders {
+		switch {
+		case types.IsDisclosurePlaceholder(ph):
+		case ph.Type == types.PlaceholderTitle:
+			return false
+		case ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent:
+			bodies++
+		}
+	}
+	return bodies == 1
 }
 
 // IsSectionNumberContentTarget distinguishes the decorative number from a

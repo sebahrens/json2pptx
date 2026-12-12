@@ -78,3 +78,18 @@ func TestAutoMapPutsTitleInTheProminentCoverSlot(t *testing.T) {
 		t.Errorf("a conventional cover must keep title -> title, subtitle -> subtitle; got %q, %q", got[0].PlaceholderID, got[1].PlaceholderID)
 	}
 }
+
+// A body-only divider whose single body is classified as the section-number
+// frame (glasgow-39's divider) must address the number at that body, so the
+// converter merges it with the title; a virtual "section_number" ID the layout
+// cannot resolve refused the whole deck with CONTENT_DROPPED
+// (go-slide-creator-kg3mp).
+func TestInjectSectionNumberSharesTheBodyOfASectionNumberRoleDivider(t *testing.T) {
+	body := ph("body", types.PlaceholderBody, 4000)
+	body.Role = types.PlaceholderRoleSectionNumber
+	layout := types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{body}}
+	got := InjectSectionNumber(titleContent(), &layout, "02")
+	if len(got) != 2 || got[1].PlaceholderID != "body" {
+		t.Fatalf("content = %+v, want the number addressed at the body it shares with the title", got)
+	}
+}
