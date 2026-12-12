@@ -432,6 +432,9 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 	valueSize := ResolveSize(ovr.ValueSize, ResolveSize(ovr.BodySize, scaleCaptionPt))
 
 	resolved := resolveColumns(vals.Columns)
+	if grown := waterfallGrownSize(ctx, ovr, vals, resolved); grown > 0 {
+		labelSize, valueSize = grown, grown
+	}
 	// A bridge that only steps down has nothing to tell its decreases apart
 	// from: they are the whole story and take the accent itself.
 	if decreaseAccent == "" && !waterfallHasIncrease(resolved) {
@@ -594,6 +597,59 @@ func waterfallColumnWidthPt(ctx ExpandContext, n int) float64 {
 		return 0
 	}
 	return float64(w) / types.EMUPerPoint / float64(n)
+}
+
+// waterfallGrownSize is the size the labels and values take when the deck's
+// type scale lets the bridge grow (go-slide-creator-byh7s): the largest step,
+// at most the scale's body ceiling, at which every column label fits its band
+// in two lines and every value stays on one line inside its bar. It returns 0
+// when the scale is compact, a size is authored, or no step above the default
+// fits. The bridge's text is pinned compact so the engine does not grow it
+// cell by cell; this is the one size every label and value shares.
+func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *WaterfallBridgeValues, resolved []resolvedColumn) float64 {
+	if !ctx.growsType() || ovr.LabelSize > 0 || ovr.HeaderSize > 0 || ovr.ValueSize > 0 || ovr.BodySize > 0 {
+		return 0
+	}
+	n := len(resolved)
+	colW := waterfallColumnWidthPt(ctx, n)
+	_, contentH := expandContentSize(ctx)
+	if colW <= 0 || contentH <= 0 || n == 0 {
+		return 0
+	}
+	bandPt := float64(contentH) / types.EMUPerPoint * wbLabelRowPct / 100
+	barW := colW * (100 - 2*wbGutterPct) / 100
+	values := make([]float64, n)
+	for i, col := range resolved {
+		values[i] = col.value
+	}
+	decimals := LabelDecimals(values)
+	for pt := ctx.bodyCeilingPt(); pt > scaleBodyPt; pt = nextLowerScaleStep(pt) {
+		oneLine := sizedBlockHeightPt(ctx, []sizedPara{{text: "0", sizePt: pt}}, barW)
+		fits := true
+		for _, col := range resolved {
+			text := FormatMagnitudeLabelDecimals(col.value, vals.Unit, col.typ == wbTypeDelta, decimals)
+			if sizedBlockHeightPt(ctx, []sizedPara{{text: text, sizePt: pt, bold: true}}, barW) > oneLine+0.5 ||
+				sizedBlockHeightPt(ctx, []sizedPara{{text: pptx.ConvertMarkdownEmphasis(col.label), sizePt: pt}}, colW) > math.Min(bandPt, 2*oneLine) {
+				fits = false
+				break
+			}
+		}
+		if fits {
+			return pt
+		}
+	}
+	return 0
+}
+
+// nextLowerScaleStep is the type-scale step below pt (18 -> 14 -> 12).
+func nextLowerScaleStep(pt float64) float64 {
+	switch {
+	case pt > scaleLeadPt:
+		return scaleLeadPt
+	case pt > scaleSubheadPt:
+		return scaleSubheadPt
+	}
+	return scaleBodyPt
 }
 
 // wbLabelBandPt is the height one line of value text needs at size.

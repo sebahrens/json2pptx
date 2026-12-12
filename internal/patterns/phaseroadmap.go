@@ -568,7 +568,7 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 	colW := b.colWPt()
 	textW := colW - 2*defaultShapeInsetLRPt
 	margin := 2*defaultShapeInsetTBPt - rowPadTrimPt(fit.rowPad)
-	dateSize := phaseRoadmapDatePt
+	dateSize := math.Max(phaseRoadmapDatePt, descSize)
 	if b.bodyAuthored {
 		dateSize = b.bodySize
 	}
@@ -1036,8 +1036,13 @@ func (t phaseRoadmapLaid) fits() bool { return t.needPt <= t.areaPt }
 func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
 	steps := phaseRoadmapFitSteps(b.headerSize, b.headerAuthored)
 	if !b.bodyAuthored && b.hasPanels && len(b.vals.Phases) <= phaseRoadmapLeadMaxCount {
-		if t := b.layoutAt(steps[0], phaseRoadmapLeadPt); t.fits() && t.panelPt*phaseRoadmapLeadHeadroom <= t.areaPt-(t.needPt-t.panelPt) {
-			return t
+		// The descriptions try the sizes the deck's type scale allows above
+		// the body size, largest first: 18pt under presentation, 14pt under
+		// comfortable, none under compact (go-slide-creator-byh7s).
+		for _, lead := range phaseRoadmapLeadSizes(b.ctx) {
+			if t := b.layoutAt(steps[0], lead); t.fits() && t.panelPt*phaseRoadmapLeadHeadroom <= t.areaPt-(t.needPt-t.panelPt) {
+				return t
+			}
 		}
 	}
 	var t phaseRoadmapLaid
@@ -1047,6 +1052,18 @@ func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
 		}
 	}
 	return t
+}
+
+// phaseRoadmapLeadSizes are the description sizes above the body size a
+// roadmap may try, largest first, under the deck's type scale.
+func phaseRoadmapLeadSizes(ctx ExpandContext) []float64 {
+	switch ctx.typeScaleMode() {
+	case typeScalePresentation:
+		return []float64{scaleLeadPt, phaseRoadmapLeadPt}
+	case typeScaleCompact:
+		return nil
+	}
+	return []float64{phaseRoadmapLeadPt}
 }
 
 // layoutAt pins every row of the roadmap in points at one fit step: the
@@ -1139,7 +1156,7 @@ func phaseRoadmapFitWarnings(b phaseRoadmapBuild) []string {
 	dateH := 0.0
 	for _, p := range vals.Phases {
 		if p.DateLabel != "" {
-			dateH = math.Max(dateH, phaseRoadmapDateGapPt+sizedTextHeightPt(b.ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: phaseRoadmapDatePt, bold: true}))
+			dateH = math.Max(dateH, phaseRoadmapDateGapPt+sizedTextHeightPt(b.ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: math.Max(phaseRoadmapDatePt, t.descPt), bold: true}))
 		}
 	}
 	lines := int(math.Floor((t.areaPt - (t.needPt - t.panelPt) - margin - dateH) / lineH))

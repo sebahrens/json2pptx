@@ -896,6 +896,9 @@ func (l *thLayout) optionHeight(o TableHighlightOption, bodySize, detailSize flo
 // Rows stay content-height: a short table is never padded to fill.
 func (l *thLayout) fit() {
 	headerSize, bodySize := ResolveSize(l.ovr.HeaderSize, scaleDenseBodyPt), ResolveSize(l.ovr.BodySize, scaleBodyPt)
+	if l.growStep() {
+		return
+	}
 	l.measure(headerSize, bodySize, 12)
 	if l.total() > l.areaH {
 		// Taller than this template's content area (a short layout, or a
@@ -941,6 +944,36 @@ func (l *thLayout) fit() {
 			l.reserveLegend(headerSize, bodySize)
 		}
 	}
+}
+
+// thGrowSteps are the table type steps above the consulting default, header /
+// body / detail, largest first, per the deck's type scale: a short matrix is
+// set in 14pt rows under a 12pt header (18 / 14 under presentation) instead of
+// a strip of 12pt rows (go-slide-creator-byh7s). Compact has none.
+func thGrowSteps(ctx ExpandContext) [][3]float64 {
+	switch ctx.typeScaleMode() {
+	case typeScalePresentation:
+		return [][3]float64{{scaleSubheadPt, scaleLeadPt, scaleSubheadPt}, {scaleBodyPt, scaleSubheadPt, scaleBodyPt}}
+	case typeScaleCompact:
+		return nil
+	}
+	return [][3]float64{{scaleBodyPt, scaleSubheadPt, scaleBodyPt}}
+}
+
+// growStep sets the largest type step above the default at which the table
+// fits its area at the uniform margin and with the full legend, and reports
+// whether one did. Authored header_size / body_size pin the scale.
+func (l *thLayout) growStep() bool {
+	if l.ovr.HeaderSize > 0 || l.ovr.BodySize > 0 {
+		return false
+	}
+	for _, st := range thGrowSteps(l.ctx) {
+		l.measure(st[0], st[1], st[2])
+		if l.total() <= l.areaH {
+			return true
+		}
+	}
+	return false
 }
 
 // trimHeader drops the padding above the header labels (thHeaderTrimTopPt).

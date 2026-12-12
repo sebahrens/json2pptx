@@ -126,8 +126,12 @@ func TestTableHighlight_Validate(t *testing.T) {
 
 func TestTableHighlight_ExpandStructure(t *testing.T) {
 	p := tableHighlightPattern(t)
+	// The consulting default (1iiej) is the compact scale; a growing deck sets
+	// a larger step (TestTableHighlightGrowsToTheTypeScale).
+	ctx := themeCtx()
+	ctx.TypeScale = "compact"
 	v := p.(Exemplar).ExemplarValues().(*TableHighlightValues)
-	grid := mustExpand(t, p, themeCtx(), v, nil)
+	grid := mustExpand(t, p, ctx, v, nil)
 	// header + header rule + 3 options + 2 hairlines + legend.
 	if len(grid.Rows) != 8 {
 		t.Fatalf("rows = %d, want 8", len(grid.Rows))
@@ -138,7 +142,7 @@ func TestTableHighlight_ExpandStructure(t *testing.T) {
 	if got := len(grid.Rows[0].Cells); got != 5 {
 		t.Errorf("header cells = %d, want 5", got)
 	}
-	_, areaH := sizingAreaPt(themeCtx())
+	_, areaH := sizingAreaPt(ctx)
 	sum := 0.0
 	for i, r := range grid.Rows {
 		if r.MaxHeight <= 0 || r.MinHeight != r.MaxHeight {
