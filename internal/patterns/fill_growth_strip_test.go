@@ -26,8 +26,8 @@ func TestChevronStripWithDescriptionsGrowsUnlessCompact(t *testing.T) {
 	if cl >= scaleLeadPt || cd != chevronDescDefaultSize {
 		t.Errorf("compact label/description = %v/%vpt, want the defaults", cl, cd)
 	}
-	if gl != scaleLeadPt || gd != scaleSubheadPt {
-		t.Errorf("comfortable label/description = %v/%vpt, want %v/%v", gl, gd, scaleLeadPt, scaleSubheadPt)
+	if gl != scaleLeadPt || gd != scaleLeadPt {
+		t.Errorf("comfortable label/description = %v/%vpt, want %v/%v on a wide slide", gl, gd, scaleLeadPt, scaleLeadPt)
 	}
 	if gH <= cH {
 		t.Errorf("grown chevron row %.0fpt is not taller than the compact %.0fpt", gH, cH)

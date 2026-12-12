@@ -495,14 +495,44 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.fits = r.totalPt <= areaH
 		return r
 	}
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && ctx.wide() {
+		steps = append([]step{{scaleLeadPt, scaleLeadPt}}, steps...)
+		// A short set of panels takes the display step for its headings:
+		// three short statements over an empty slide are the exhibit
+		// (go-slide-creator-ivzyl). It is taken only when the panels then
+		// need at most stylishPanelsDisplayMaxFill of the area and every
+		// heading holds two lines.
+		if len(items) <= 4 && stylishPanelsOpen(ovr) {
+			steps = append([]step{{scaleDisplayPt, scaleLeadPt}}, steps...)
+		}
+	}
 	for _, st := range steps {
-		if r := measure(st); r.fits {
+		r := measure(st)
+		if st.header == scaleDisplayPt && (r.totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt)) {
+			continue
+		}
+		if r.fits {
 			return r
 		}
 	}
 	// Nothing fits: keep the first (default or authored) sizes, so an
 	// overflowing payload is not also set smaller before it is shrunk.
 	return measure(steps[0])
+}
+
+// stylishPanelsDisplayMaxFill is the share of the content area a set of panels
+// may need at the display heading step.
+const stylishPanelsDisplayMaxFill = 0.55
+
+// stylishTitlesHold reports whether every title sets in two lines or fewer at
+// size in textW.
+func stylishTitlesHold(ctx ExpandContext, titles []string, size, textW float64) bool {
+	for _, t := range titles {
+		if measuredLines(t, ctx.Theme.BodyFont, true, size, textW) > 2 {
+			return false
+		}
+	}
+	return true
 }
 
 // buildStylishBodyText creates bullet-list text on a light background.

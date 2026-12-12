@@ -21,7 +21,7 @@ const minGrowScale = 1.02
 // word breaks. It returns 1 and no paragraphs when the text does not grow.
 // The scale is the shape's OWN answer; peers share the smallest of theirs
 // (sharePeerGrowth).
-func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode string) (float64, []scaleParagraph) {
+func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode string, wide bool) (float64, []scaleParagraph) {
 	if spec == nil || len(spec.Text) == 0 {
 		return 1, nil
 	}
@@ -37,7 +37,7 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 	if width <= 0 || height <= 0 {
 		return 1, nil
 	}
-	target, caps := typeScalePolicy(mode)
+	target, caps := typeScalePolicy(mode, wide)
 	if target == 0 {
 		return 1, nil
 	}
@@ -211,12 +211,25 @@ func inferScaleRole(text string, fontPt float64, bold bool, paragraphCount int, 
 	return "body"
 }
 
-func typeScalePolicy(mode string) (float64, map[string]float64) {
+// wideGridEMU is the grid width from which the ceilings take the wide step:
+// 10.5in. A 10in slide keeps a content area under it, a 13.33in slide's is
+// about 11.5-12in, so the ceiling follows the template's own slide size rather
+// than a constant (go-slide-creator-jbugk): a title at 40pt over body copy that
+// stops at 14pt reads small on a wide slide.
+const wideGridEMU = 9601200
+
+// typeScalePolicy is the fill target and the per-role size caps of a scale
+// mode. On a wide grid the comfortable caps take the next scale step (body
+// 18pt, caption 14pt), the step presentation already allows on a narrow one.
+func typeScalePolicy(mode string, wide bool) (float64, map[string]float64) {
 	switch mode {
 	// Caps sit on the type scale (tokens.TypeScale*): grown text settles onto
 	// a step through snapShapeTextToScale, so a cap between steps only adds
 	// growth that the snap would take back.
 	case "comfortable":
+		if wide {
+			return 0.70, map[string]float64{"body": 18, "caption": 14, "kpi-value": 40}
+		}
 		return 0.70, map[string]float64{"body": 14, "caption": 12, "kpi-value": 40}
 	case "presentation":
 		return 0.80, map[string]float64{"body": 18, "caption": 14, "kpi-value": 48}

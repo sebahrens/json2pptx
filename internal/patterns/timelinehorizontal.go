@@ -685,7 +685,7 @@ const (
 	timelineStopMaxHeightFrac = 0.4
 	// timelineSparseMaxFrac is the share of the content height a dots
 	// timeline may need at its promoted sizes and still count as sparse.
-	timelineSparseMaxFrac = 0.6
+	timelineSparseMaxFrac = 0.75
 	// timelineChevronMaxHeightFrac caps the chevron row in chevron style.
 	timelineChevronMaxHeightFrac = 0.25
 )

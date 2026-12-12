@@ -115,7 +115,7 @@
       ]
     },
     {
-      "max_height": 34,
+      "max_height": 39,
       "cells": [
         {
           "shape": {
@@ -129,7 +129,7 @@
               "paragraphs": [
                 {
                   "content": "Description 1",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -150,7 +150,7 @@
               "paragraphs": [
                 {
                   "content": "Description 2",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -171,7 +171,7 @@
               "paragraphs": [
                 {
                   "content": "Description 3",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -303,7 +303,7 @@
       ]
     },
     {
-      "max_height": 34,
+      "max_height": 39,
       "cells": [
         {
           "shape": {
@@ -317,7 +317,7 @@
               "paragraphs": [
                 {
                   "content": "Description 4",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -338,7 +338,7 @@
               "paragraphs": [
                 {
                   "content": "Description 5",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -359,7 +359,7 @@
               "paragraphs": [
                 {
                   "content": "Description 6",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }

@@ -36,7 +36,18 @@ func (c ExpandContext) growSteps() []growStep {
 	case typeScaleCompact:
 		return nil
 	}
+	if c.wide() {
+		return []growStep{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}
+	}
 	return []growStep{{scaleLeadPt, scaleSubheadPt}}
+}
+
+// wide reports a content area from which growth takes the wide ceiling: on a
+// 13.33in slide the 14pt body step the narrow ceiling stops at sits under a
+// 40pt title (go-slide-creator-jbugk).
+func (c ExpandContext) wide() bool {
+	w, _ := sizingAreaPt(c)
+	return w >= wideAreaPt
 }
 
 // bodyCeilingPt is the largest body size a growing pattern may set: the cap
@@ -49,5 +60,13 @@ func (c ExpandContext) bodyCeilingPt() float64 {
 	case typeScaleCompact:
 		return scaleBodyPt
 	}
+	if c.wide() {
+		return scaleLeadPt
+	}
 	return scaleSubheadPt
 }
+
+// wideAreaPt is the content width from which a growing pattern takes the wide
+// ceiling (shapegrid.wideGridEMU: 10.5in): the ceiling follows the template's
+// slide size, not a constant (go-slide-creator-jbugk).
+const wideAreaPt = 756.0

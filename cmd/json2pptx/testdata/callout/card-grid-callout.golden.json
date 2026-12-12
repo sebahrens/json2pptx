@@ -82,7 +82,7 @@
       ]
     },
     {
-      "max_height": 34,
+      "max_height": 39,
       "cells": [
         {
           "shape": {
@@ -96,7 +96,7 @@
               "paragraphs": [
                 {
                   "content": "Sub-second response times",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -117,7 +117,7 @@
               "paragraphs": [
                 {
                   "content": "99.99% uptime SLA",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }

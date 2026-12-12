@@ -148,8 +148,8 @@ func TestExecSummaryGrowthFollowsTypeScale(t *testing.T) {
 	if l, s := size("compact"); l > scaleSubheadPt || s > scaleSubheadPt {
 		t.Errorf("compact must not grow: %v/%v", l, s)
 	}
-	if l, s := size("comfortable"); l != scaleLeadPt || s != scaleSubheadPt {
-		t.Errorf("comfortable = %v/%v, want 18/14", l, s)
+	if l, s := size("comfortable"); l != scaleLeadPt || s != scaleLeadPt {
+		t.Errorf("comfortable = %v/%v, want 18/18 on a wide slide", l, s)
 	}
 	if l, s := size("presentation"); l != scaleLeadPt || s != scaleLeadPt {
 		t.Errorf("presentation = %v/%v, want 18/18", l, s)

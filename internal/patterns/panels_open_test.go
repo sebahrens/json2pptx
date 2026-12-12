@@ -25,6 +25,10 @@ func blockHeightPt(g *jsonschema.ShapeGridInput) float64 {
 func TestStylishPanelsOpenDefault(t *testing.T) {
 	p := &stylishPanels{}
 	ctx := testThemeCtx()
+	// The open style alone takes the display heading step of a growing scale
+	// (go-slide-creator-ivzyl); compact keeps both styles on one type step, so
+	// the block heights below compare like for like.
+	ctx.TypeScale = typeScaleCompact
 	for _, n := range []int{3, 4, 5} {
 		items := make(StylishPanelsValues, n)
 		for i := range items {

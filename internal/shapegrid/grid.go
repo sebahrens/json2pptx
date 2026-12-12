@@ -458,7 +458,7 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 				cell.ShapeSpec = stepped
 			}
 			if mode != "" && mode != "compact" {
-				growth[i].scale, growth[i].paras = shapeGrowScale(cell.ShapeSpec, cell.Bounds, cell.TextInsets, mode)
+				growth[i].scale, growth[i].paras = shapeGrowScale(cell.ShapeSpec, cell.Bounds, cell.TextInsets, mode, grid.Bounds.CX >= wideGridEMU)
 			}
 		}
 	}
