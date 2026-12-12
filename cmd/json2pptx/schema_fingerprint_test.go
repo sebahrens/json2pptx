@@ -150,7 +150,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// takeaway change, so one version covers both).
 	// 5.5.0 adds the raw slide field `takeaway_placement` and its enum
 	// (go-slide-creator-7m8fu).
-	const wantFingerprint = "63535346e4dc7440"
+	// 5.6.0 adds raw chart_output, slide no_source, table cell bold / emphasis,
+	// table style highlight_rows and the grid grow fields.
+	const wantFingerprint = "9ad7b1b5362eb729"
 
 	got := schemaFingerprint()
 
