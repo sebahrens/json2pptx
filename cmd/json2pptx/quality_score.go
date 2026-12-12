@@ -30,6 +30,9 @@ type QualityScore struct {
 	// than the structural verdict.
 	StructuralScore int                        `json:"structural_score,omitempty"`
 	QualityGate     *deterministic.QualityGate `json:"quality_gate,omitempty"`
+	// Native is the share of the generated deck that sits in template
+	// placeholders versus drawn shapes (render paths only).
+	Native *NativeShare `json:"native,omitempty"`
 }
 
 // SlideQuality provides quality metrics for a single slide.

@@ -40,6 +40,9 @@ type KindLayout struct {
 	// Variant marks a layout the author keeps for explicit use (a dark or
 	// alternate variant of another layout); it is tried after the base ones.
 	Variant bool
+	// Implicit marks a layout derived from the template's placeholders, not
+	// bound by a layout_hints entry.
+	Implicit bool
 }
 
 // placeholder is the placeholder id the compiled slide names for a slot.
