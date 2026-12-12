@@ -348,7 +348,7 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 		tableSpec = &themed
 	}
 
-	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, styleResolver,
+	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, ColorMap: ctx.colorMapForLayout(layoutID), SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, styleResolver,
 		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx), placeholderTableGrowCeiling(ctx.placeholderTextSizeHPt(shape, layoutID), ctx.typeScale))
 	if err != nil {
 		reason := fmt.Sprintf("failed to generate table XML: %v", err)

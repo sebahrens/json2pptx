@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"encoding/json"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -46,6 +47,9 @@ const paleSurfaceLightness = 0.78
 // that maps bg1 to a dark slot is a dark template and its dk1 stands for the
 // page.
 func (c ExpandContext) darkCanvas() (svggen.Color, bool) {
+	if !DarkPageRulesEnabled() {
+		return svggen.Color{}, false
+	}
 	if tone, ok := c.canvasTone(); ok {
 		if col, ok := resolveThemeColor(c, tone.Color); ok {
 			return col, col.Luminance() < canvasDarkLuminance
@@ -55,6 +59,12 @@ func (c ExpandContext) darkCanvas() (svggen.Color, bool) {
 	slot := c.Theme.ColorMap["bg1"]
 	if slot != "dk1" && slot != "dk2" {
 		return svggen.Color{}, false
+	}
+	y0, y1 := c.contentSpan()
+	if col, ok := bandsPage(c.CanvasBands, y0, y1); ok {
+		// Measured tones of the gradient / picture: the page is the lightest
+		// tone under the content, the hardest one for light ink.
+		return col, true
 	}
 	col, ok := resolveThemeColor(c, slot)
 	if !ok {
@@ -78,6 +88,15 @@ func ApplyCanvasColours(ctx ExpandContext, grid *jsonschema.ShapeGridInput) {
 
 func walkCanvasGrid(ctx ExpandContext, page svggen.Color, grid *jsonschema.ShapeGridInput) {
 	for ri := range grid.Rows {
+		if band := grid.Rows[ri].Band; len(band) > 0 {
+			if tone, ok := opaqueFillTone(band); ok {
+				if eff, eok := effectiveFillColor(ctx, tone); eok {
+					if repl, replaced := darkReplacement(ctx, page, tone, eff); replaced {
+						grid.Rows[ri].Band = repl.fillJSON()
+					}
+				}
+			}
+		}
 		for ci := range grid.Rows[ri].Cells {
 			cell := grid.Rows[ri].Cells[ci]
 			if cell == nil {
@@ -246,11 +265,26 @@ func recolourText(ctx ExpandContext, node any, surface svggen.Color, minContrast
 	changed := false
 	switch v := node.(type) {
 	case map[string]any:
-		if c, ok := v["color"].(string); ok {
+		// A run with no colour of its own is written in the grid's default ink
+		// (dk1), which the page can swallow as well as any named one.
+		_, hasContent := v["content"].(string)
+		if c, ok := v["color"].(string); ok || (hasContent && v["color"] == nil) {
+			if !ok {
+				c = "dk1"
+			}
 			if ink, iok := resolveThemeColor(ctx, c); iok && ink.ContrastWith(surface) < minContrast {
 				if repl := inkOnSurface(ctx, c, surface, minContrast); repl != c {
 					v["color"] = repl
 					changed = true
+				}
+			}
+		} else if m, ok := v["color"].(map[string]any); ok {
+			if c, ok := m["color"].(string); ok {
+				if ink, iok := resolveThemeColor(ctx, c); iok && ink.ContrastWith(surface) < minContrast {
+					if repl := inkOnSurface(ctx, c, surface, minContrast); repl != c {
+						m["color"] = repl
+						changed = true
+					}
 				}
 			}
 		}
@@ -298,4 +332,33 @@ func inkOnSurface(ctx ExpandContext, c string, surface svggen.Color, minContrast
 		}
 	}
 	return best
+}
+
+// contentSpan is the vertical extent of the slide's content frame as fractions
+// of the slide height, 0..1 when unknown.
+func (c ExpandContext) contentSpan() (float64, float64) {
+	z := c.ContentZone
+	if z == nil || c.SlideHeight <= 0 || z.FooterTop <= z.ContentTop {
+		return 0, 1
+	}
+	return float64(z.ContentTop) / float64(c.SlideHeight), float64(z.FooterTop) / float64(c.SlideHeight)
+}
+
+// bandsPage is the lightest tone of the bands that overlap [y0, y1].
+func bandsPage(bands []types.BackgroundBand, y0, y1 float64) (svggen.Color, bool) {
+	var page svggen.Color
+	found := false
+	for _, b := range bands {
+		if b.Y1 <= y0 || b.Y0 >= y1 {
+			continue
+		}
+		col, err := svggen.ParseColor(b.Light)
+		if err != nil {
+			continue
+		}
+		if !found || col.Luminance() > page.Luminance() {
+			page, found = col, true
+		}
+	}
+	return page, found
 }

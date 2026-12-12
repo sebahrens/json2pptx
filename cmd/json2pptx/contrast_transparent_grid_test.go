@@ -69,6 +69,9 @@ func TestTransparentGridContrastPreflightUsesEffectiveBackground(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			// The dark-page rules re-ink this grid before the pass runs, so the
+			// pass has nothing left to predict; this test is about the pass.
+			t.Setenv("JSON2PPTX_DARK_PAGE", "off")
 			layouts := []types.LayoutMetadata{{ID: "slideLayout1", BackgroundHex: tc.layoutBackground}}
 			tc.slide.LayoutID = "slideLayout1"
 			in := &PresentationInput{Slides: []SlideInput{tc.slide}}

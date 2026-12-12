@@ -32,6 +32,7 @@ func SlideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata
 	}
 	if zone != nil {
 		ctx.CanvasHex = zone.CanvasHex
+		ctx.CanvasBands = zone.CanvasBands
 	}
 	if theme != nil {
 		ctx.Theme = *theme

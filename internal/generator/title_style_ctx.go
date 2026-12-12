@@ -4,6 +4,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
@@ -20,6 +21,8 @@ type TitleFitContext struct {
 	masterXMLCache map[string][]byte
 	// darkCanvasCache memoises darkCanvasForLayout per layout.
 	darkCanvasCache map[string]*patterns.DarkCanvas
+	// bgBandsCache memoises backgroundBandsForLayout per layout.
+	bgBandsCache map[string][]types.BackgroundBand
 }
 
 // masterPathForLayout returns the ZIP path of the slide master a layout

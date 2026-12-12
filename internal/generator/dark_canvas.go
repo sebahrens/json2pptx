@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // Native diagrams, tables and charts on a dark page (go-slide-creator-0q0io).
@@ -33,7 +34,7 @@ func (ctx *singlePassContext) darkCanvasForLayout(layoutID string) *patterns.Dar
 		colors := ctx.themeForLayout(layoutID).colors
 		master := ctx.masterXMLForLayout(layoutID)
 		hex, _ := inheritedTemplateBackground(layoutData, master, colors, ctx.slideWidth, ctx.slideHeight)
-		if d, ok := patterns.NewDarkCanvas(colors, template.EffectiveColorMap(layoutData, master), hex); ok {
+		if d, ok := patterns.NewDarkCanvas(colors, template.EffectiveColorMap(layoutData, master), hex, ctx.backgroundBandsForLayout(layoutID)...); ok {
 			dark = d
 		}
 	}
@@ -56,7 +57,7 @@ func (ctx *singlePassContext) colorMapForLayout(layoutID string) map[string]stri
 // light map returns colors itself.
 func DarkDiagramTheme(colors []types.ThemeColor, colorMap map[string]string) []types.ThemeColor {
 	slot := colorMap["bg1"]
-	if slot != "dk1" && slot != "dk2" {
+	if (slot != "dk1" && slot != "dk2") || !patterns.DarkPageRulesEnabled() {
 		return colors
 	}
 	swap := map[string]string{"dk1": "lt1", "lt1": "dk1", "dk2": "lt2", "lt2": "dk2"}
@@ -190,4 +191,22 @@ func nativeToneFillXML(t patterns.SurfaceTone) string {
 		b.WriteString(`>` + mods + `</a:schemeClr></a:solidFill>`)
 	}
 	return b.String()
+}
+
+// backgroundBandsForLayout measures the tones of a gradient or picture
+// background (go-slide-creator-0q0io): nil for a solid or unreadable one.
+func (ctx *singlePassContext) backgroundBandsForLayout(layoutID string) []types.BackgroundBand {
+	if bands, ok := ctx.bgBandsCache[layoutID]; ok {
+		return bands
+	}
+	if ctx.bgBandsCache == nil {
+		ctx.bgBandsCache = map[string][]types.BackgroundBand{}
+	}
+	var bands []types.BackgroundBand
+	if layoutData, err := ctx.readLayoutFile(layoutID); err == nil {
+		read := func(p string) ([]byte, error) { return utils.ReadFileFromZipIndex(ctx.templateIndex, p) }
+		bands = template.SampleBackgroundBands(layoutData, ctx.masterXMLForLayout(layoutID), ctx.masterPathForLayout(layoutID), read, ctx.themeForLayout(layoutID).colors)
+	}
+	ctx.bgBandsCache[layoutID] = bands
+	return bands
 }

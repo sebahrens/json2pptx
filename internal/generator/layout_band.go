@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -46,10 +47,14 @@ func parseBandRect(re *regexp.Regexp, s string) (bandRect, bool) {
 	return bandRect{v[0], v[1], v[2], v[3]}, true
 }
 
+// bandPicture stands for a band that is a picture or gradient: not a colour, so
+// the contrast pass leaves the placeholder's own text colour alone.
+const bandPicture = "picture"
+
 // bandUnderPlaceholder is the fill of the topmost layout or master shape that
 // is drawn behind the placeholder's centre, "" when there is none.
 func bandUnderPlaceholder(styles *template.InheritedTextStyles, ph *placeholderXML, themeColors []types.ThemeColor, slideBackground string, override map[string]string) string {
-	if styles == nil || ph == nil {
+	if styles == nil || ph == nil || !patterns.DarkPageRulesEnabled() {
 		return ""
 	}
 	layoutXML, masterXML := styles.Parts()
@@ -106,8 +111,18 @@ func bandFill(sp string, r bandRect, px, py int64, themeColors []types.ThemeColo
 	if strings.Contains(sp, "<p:ph") || !r.contains(px, py) {
 		return ""
 	}
-	// A shape that fills the slide is the canvas, which the caller already
-	// judges (and a slide's own background takes over); it is not a band.
+	head := sp
+	if end := strings.Index(head, "<p:txBody>"); end >= 0 {
+		head = head[:end]
+	}
+	// A picture or gradient under the text has no single colour: the text is
+	// the template's own and is not judged against the slide background that
+	// the picture hides (go-slide-creator-dkqrg).
+	if strings.Contains(head, "<a:blipFill") || strings.Contains(head, "<a:gradFill") {
+		return bandPicture
+	}
+	// A solid shape that fills the slide is the canvas (or a mask over a
+	// picture), which the caller already judges; it is not a band.
 	if r.cx >= 11000000 && r.cy >= 6000000 {
 		return ""
 	}

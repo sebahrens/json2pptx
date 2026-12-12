@@ -123,7 +123,9 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	// The slide master's clrMap is the base scheme-slot mapping a layout's
 	// clrMapOvr overrides (go-slide-creator-xuqbu).
 	var masterData []byte
+	var masterPartPath string
 	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" {
+		masterPartPath = masterPath
 		if md, readErr := reader.ReadFile(masterPath); readErr == nil {
 			masterData = md
 		}
@@ -178,6 +180,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	case BackgroundUnknown:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
 		layoutMeta.BackgroundUnknown = true
+		layoutMeta.BackgroundBands = SampleBackgroundBands(data, masterData, masterPartPath, reader.ReadFile, themeColors)
 	case BackgroundSolid:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = canvas.Ref, canvas.Mods
 	}

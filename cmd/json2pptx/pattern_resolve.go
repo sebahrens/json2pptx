@@ -93,6 +93,8 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 	// Post-expand callout decorator (D18): append full-width callout row
 	if p.Callout != nil {
 		grid = appendCalloutRow(grid, p.Callout, expandCtx)
+		// The callout row was added after the dark-page pass ran.
+		patterns.ApplyCanvasColours(expandCtx, grid)
 	}
 	stampPatternTypeScale(grid, mode)
 	grid.StampBodyPt(expandCtx.TemplateBodyPt())

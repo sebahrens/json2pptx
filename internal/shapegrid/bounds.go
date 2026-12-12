@@ -60,6 +60,9 @@ type ContentZone struct {
 	// judged against it, so a dark layout does not take navy on navy
 	// (go-slide-creator-3ga7n).
 	CanvasHex string
+	// CanvasBands are the darkest and lightest tones of a gradient / picture
+	// layout background, top to bottom (nil when solid or not measurable).
+	CanvasBands []types.BackgroundBand
 }
 
 // DefaultBoundsFromZone derives grid bounds from a ContentZone, applying a gap (in points)

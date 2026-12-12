@@ -1,0 +1,882 @@
+meta:
+  title: E2E sweep probe
+  template: midnight-blue
+slides:
+  - kind: title
+    title: FY26 Growth Plan
+    subtitle: Board update, March 2026
+  - kind: agenda
+    title: What we will cover
+    current: 2
+    sections:
+      - subtitle: Q3 against the plan, and what moved
+        title: Where we are
+      - subtitle: Three findings from the operating review
+        title: What we found
+      - subtitle: The decision we are asking for today
+        title: What we recommend
+      - subtitle: The first ninety days
+        title: What happens next
+  - kind: architecture
+    title: Four tiers, two concerns that cut across them
+    takeaway: Every tier ships independently; the rails are owned centrally.
+    rails:
+      - Security & compliance
+      - Cost governance
+    tiers:
+      - items:
+          - Web console
+          - Mobile approvals
+          - Partner portal
+        label: Experience
+      - items:
+          - Orders
+          - Pricing
+          - Fulfilment
+          - Identity
+        label: Services
+      - description: Event stream, warehouse, feature store
+        label: Data
+      - description: Kubernetes, observability, secrets
+        label: Platform
+  - kind: big_statement
+    title: What we believe
+    context: Our operating principle since day one
+    statement: Great delivery is a habit, not a heroic effort.
+  - kind: bridge
+    title: Revenue growth flowed through to EBITDA
+    caption: FY26, USD millions
+    columns:
+      - label: Revenue
+        type: total
+        value: 120
+      - label: COGS
+        type: delta
+        value: -45
+      - label: Gross profit
+        type: subtotal
+      - label: OpEx
+        type: delta
+        value: -30
+      - label: EBITDA
+        type: total
+        value: 45
+    source: FY26 management accounts
+    unit: $m
+  - kind: bullet_chart
+    title: Three KPIs remain below target
+    rows:
+      - actual: 72
+        label: Recurring customer revenue secured under signed service agreements
+        target: 90
+        unit: M
+      - actual: 48
+        label: Active customers migrated onto the supported service platform
+        target: 60
+        unit: k
+      - actual: 21
+        label: Service contribution margin after committed delivery investment
+        target: 25
+        unit: '%'
+      - actual: 81
+        label: Priority service controls supported by reviewed assurance evidence
+        target: 95
+        unit: '%'
+      - actual: 180
+        label: Delivery colleagues accredited for the new managed service model
+        target: 240
+        unit: ""
+      - actual: 88
+        label: Customer service issues resolved within the agreed response target
+        target: 95
+        unit: '%'
+  - kind: chart_insight
+    title: Revenue accelerated through the year
+    takeaway: Momentum supports the H2 targets.
+    chart:
+      data:
+        annotations:
+          - kind: reference_line
+            label: 'Plan: $42M'
+            value: 42
+        categories:
+          - Q1
+          - Q2
+          - Q3
+          - Q4
+        data_labels: true
+        highlight:
+          - Q4
+        series:
+          - name: Revenue
+            values:
+              - 34
+              - 40
+              - 44
+              - 48
+        sort: none
+      title: Quarterly revenue ($M)
+      type: bar
+    insights:
+      - Revenue grew 41% across the year.
+      - The Q4 step-up reflects the EMEA launch.
+    source: Company filings, FY26
+  - kind: checklist
+    title: Approval remains the final blocker
+    items:
+      - detail: The sponsor and delivery leads signed the scope baseline, with clear owners for changes and a weekly route for resolving decisions.
+        label: Scope and decision rights agreed
+        state: done
+      - detail: Service teams rehearsed the handover, confirmed support coverage and tested the recovery steps against the agreed service targets.
+        label: Operational readiness demonstrated
+        state: done
+      - detail: Risk and controls teams are reviewing the remaining evidence; each observation has an owner, a due date and a documented response.
+        label: Independent assurance completed
+        state: open
+      - detail: The steering group will approve launch once assurance findings are closed and the accountable business owner accepts the residual risk.
+        label: Release approval secured
+        state: blocked
+  - kind: comparison
+    title: Build versus buy
+    columns:
+      - header: Build
+        items:
+          - Full control of roadmap
+          - 12-month time to market
+      - header: Buy
+        items:
+          - Vendor roadmap dependency
+          - 3-month time to market
+    highlight_column: Buy
+  - kind: cycle
+    title: Every release feeds the next plan
+    takeaway: Measurement is the phase that is skipped under deadline.
+    center: Product loop
+    highlight: Measure
+    phases:
+      - description: Set the quarter's bets
+        label: Plan
+      - description: Ship in two-week sprints
+        label: Build
+      - description: Read adoption and cost
+        label: Measure
+      - description: Decide what to stop
+        label: Learn
+  - kind: decision
+    title: Fund an SMB success pod
+    options:
+      - detail: No new cost, and SMB churn keeps climbing through the year.
+        label: Hold current coverage
+      - detail: Four people from Q3; protects net retention in the segment.
+        label: Fund an SMB success pod
+        recommended: true
+      - detail: Cheapest per seat, but the escalation path gets longer.
+        label: Outsource SMB support
+    recommendation: Stand up a dedicated SMB customer-success pod in Q3.
+  - kind: decision_tree
+    title: Two branches define the next decision
+    nodes:
+      - id: root
+        label: What drives the gap?
+      - edge: Market
+        id: demand
+        label: Demand
+        parent: root
+        status: open
+      - edge: Execution
+        id: delivery
+        label: Delivery
+        parent: root
+        status: confirmed
+  - kind: executive_summary
+    title: Growth is on plan; retention needs a fix
+    bottom_line: Fund an SMB retention pod in Q3 and hold the enterprise motion as is.
+    points:
+      - lead: Growth is ahead of plan.
+        support: Revenue grew 41% year over year to $48M, against a 30% plan.
+      - lead: Enterprise is carrying the mix.
+        support: It now drives 55% of new bookings, up from 38% last year.
+      - lead: SMB retention is the one real risk.
+        support: Monthly churn rose to 3.1%, concentrated in the sub-50-seat tier.
+  - kind: fishbone
+    title: Two causes drive delivery delays
+    categories:
+      - causes:
+          - Capacity
+        name: People
+      - causes:
+          - Handoffs
+        name: Process
+    effect: Delivery delays
+  - kind: framework
+    title: Where we stand
+    framework: swot
+    sections:
+      opportunities:
+        - T+1 mandate forces the market to move
+        - Adjacent custody business
+      strengths:
+        - Two of three clearers already migrated
+        - Regulatory relationship is good
+      threats:
+        - A competitor is already live
+        - The May 2027 deadline does not move
+      weaknesses:
+        - Reconciliation is still manual
+        - One platform team, no bench
+  - kind: heatmap
+    title: The south leads in both quarters
+    col_labels:
+      - Q1
+      - Q2
+    row_labels:
+      - North
+      - South
+    values:
+      - - 2
+        - 4
+      - - 3
+        - 5
+  - kind: image_case
+    title: How Northbank made the deadline
+    takeaway: The rehearsal is what made the weekend boring.
+    body: Northbank ran the cutover on the rehearsed plan, with the reconciliation model checking every wave before it went live.
+    bullets:
+      - Nine months from mandate to first wave
+      - No settlement breaks in the first month
+    caption: The cutover room, March 2026
+    eyebrow: Case study
+    heading: Two clearers migrated in one weekend
+    image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+    metrics:
+      - label: clearers migrated
+        value: "2"
+      - label: settlement breaks
+        value: "0"
+  - kind: image_hero
+    title: A platform supports the next stage
+    band: bottom
+    eyebrow: Strategy 2027
+    headline: A platform for the next stage
+    image:
+      alt: Project site
+      path: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+  - kind: ipo_flow
+    title: Three stages turn evidence into action
+    boxes:
+      - bullets:
+          - Requests
+          - Evidence
+        heading: Input
+      - bullets:
+          - Assess
+          - Decide
+        heading: Process
+      - bullets:
+          - Owner
+          - Next action
+        heading: Output
+  - kind: issue_tree
+    title: Two hypotheses explain delivery gaps
+    nodes:
+      - id: root
+        label: What drives the gap?
+      - edge: Market
+        id: demand
+        label: Demand
+        parent: root
+        status: open
+      - edge: Execution
+        id: delivery
+        label: Delivery
+        parent: root
+        status: confirmed
+  - kind: kpi_snapshot
+    title: Q4 at a glance
+    kpis:
+      - delta: +41%
+        label: Annual revenue
+        value: $48M
+      - label: Net retention
+        value: 118%
+      - delta: -6d
+        label: Sales cycle
+        value: 41d
+    source: Q4 board pack
+  - kind: matrix_2x2
+    title: Where to spend the next two quarters
+    takeaway: Two quarters of capacity buys the top half; the bottom half waits.
+    quadrants:
+      - body: Reconciliation alerts, cut-off automation.
+        header: Do first
+      - body: Platform migration, wave 2 and 3.
+        header: Plan properly
+      - body: Reporting refresh, vendor consolidation.
+        header: Defer
+      - body: Runbook tidy-up, dashboard polish.
+        header: Fill the gaps
+    x_axis: Delivery effort
+    x_high: High effort
+    x_low: Low effort
+    y_axis: Impact on settlement risk
+    y_high: High impact
+    y_low: Low impact
+  - kind: maturity
+    title: Two capabilities must reach level four by year end
+    levels:
+      - Initial
+      - Repeatable
+      - Defined
+      - Managed
+      - Optimised
+    rows:
+      - current: 3
+        label: Access management
+        target: 4
+      - current: 2
+        label: Incident response
+        target: 4
+      - current: 4
+        label: Change management
+        target: 4
+  - kind: next_steps
+    title: Three actions start the SMB pilot in October
+    actions:
+      - action: Confirm pilot scope and success metrics
+        date: 15 Oct
+        owner: COO
+      - action: Hire the four-person SMB success pod
+        date: 31 Oct
+        owner: VP Customer
+      - action: Report first retention read-out to the board
+        date: Jan board
+        owner: CFO
+    decisions:
+      - Approve the €1.2M pod budget for FY27
+  - kind: nine_box_talent
+    title: Two teams have high growth potential
+    employees:
+      - name: Team A
+        performance: high
+        potential: high
+      - name: Team B
+        performance: medium
+        potential: high
+  - kind: option_matrix
+    title: Hub consolidation scores best on payback and risk
+    criteria:
+      - Capex
+      - Payback
+      - Execution risk
+      - Customer impact
+    decisive_criterion: Payback
+    highlight_label: Recommended
+    options:
+      - detail: Automate the three largest hubs
+        name: Parcel automation
+        scores:
+          - 1
+          - 1
+          - 3
+          - 2
+      - detail: Close two hubs, expand one
+        name: Hub consolidation
+        scores:
+          - 2
+          - 4
+          - 3
+          - 3
+      - detail: Outsource last mile in tier-2 cities
+        name: Partner network
+        scores:
+          - 4
+          - 4
+          - 1
+          - 1
+    recommended: Hub consolidation
+    scale: harvey
+  - kind: org
+    title: Programme governance
+    nodes:
+      - id: steer
+        name: Steering group
+        title: Decision owner
+      - id: platform
+        name: Platform lead
+        parent: steer
+        title: Architecture
+      - id: data
+        name: Data lead
+        parent: steer
+        title: Migration
+      - id: risk
+        name: Risk lead
+        parent: steer
+        title: Controls
+  - kind: pestel
+    title: Six forces shape the market outlook
+    economic:
+      - Assess implications
+    environmental:
+      - Assess implications
+    legal:
+      - Assess implications
+    political:
+      - Assess implications
+    social:
+      - Assess implications
+    technological:
+      - Assess implications
+  - kind: photo_grid
+    title: Where we work
+    items:
+      - image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+        body: Treasury and payments hub
+        heading: Zurich
+      - image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+        body: Asia-Pacific delivery centre
+        heading: Singapore
+      - image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+        body: Product engineering
+        heading: Austin
+  - kind: pillars
+    title: Four pillars carry the FY27 plan on one shared platform
+    foundation:
+      - One operating model across every market
+      - - People
+        - Data
+        - Controls
+    objective: Become the trusted settlement platform
+    pillars:
+      - body:
+          - Transparent pricing
+          - Operational resilience
+        title: Customer trust
+      - body:
+          - Weekly releases
+          - Shared platform
+        title: Product velocity
+      - body:
+          - Enterprise focus
+        title: Disciplined growth
+      - body:
+          - Bank alliances in six markets
+          - Open settlement API
+        title: Partner reach
+  - kind: process
+    title: How a deal closes
+    takeaway: Discovery is where most deals stall.
+    steps:
+      - Qualify
+      - Discover
+      - Propose
+      - Close
+  - kind: prose_2col
+    title: Capacity must grow before market entry
+    columns:
+      - heading: Demand is changing the delivery model
+        paragraphs:
+          - Customers increasingly buy managed outcomes rather than individual products. They expect one accountable team to coordinate service quality, resolve incidents and explain performance across the full relationship. Our current operating model splits these responsibilities across several functions, creating avoidable handovers and slowing decisions.
+          - The pilot confirmed that a dedicated service lead can reduce these handovers while preserving specialist expertise. Teams resolved recurring issues earlier, shared customer evidence more consistently and made ownership visible. Scaling the approach now requires common routines, reliable management information and explicit capacity commitments from every contributing function.
+      - heading: Scale capability before entering new markets
+        paragraphs:
+          - The next phase should establish the foundations for repeatable delivery. Appoint accountable service leads, agree the critical measures and reserve specialist capacity before adding customers. A common readiness review should test the evidence for each launch and make unresolved dependencies visible to the steering group.
+          - Investment should follow demonstrated demand and operating readiness. Expand first in the segments where the pilot evidence is strongest, review performance monthly and use the learning to refine the model. This staged approach protects the customer experience while giving leaders a clear basis for deciding when broader expansion is justified.
+  - kind: pyramid
+    title: Three levels connect strategy to delivery
+    tiers:
+      - Strategy
+      - Tactics
+      - Operations
+      - Execution
+      - Measurement
+  - kind: quote
+    title: What customers told us
+    attribution: J. Lin
+    quote: The new platform cut our cycle time in half.
+    role: Head of Operations
+  - kind: raci
+    title: Every activity has one accountable owner
+    activities:
+      - activity: Agree programme scope
+        scores:
+          - R
+          - A
+          - C
+          - I
+      - activity: Approve investment case
+        scores:
+          - R
+          - A
+          - C
+          - I
+      - activity: Design service controls
+        scores:
+          - R
+          - A
+          - C
+          - I
+      - activity: Deliver the pilot
+        scores:
+          - R
+          - A
+          - C
+          - I
+      - activity: Accept operational handover
+        scores:
+          - R
+          - A
+          - C
+          - I
+      - activity: Authorize market launch
+        scores:
+          - R
+          - A
+          - C
+          - I
+    roles:
+      - Delivery lead
+      - Sponsor
+      - Risk owner
+      - Service team
+  - kind: regions
+    title: Revenue growth funds the launch at a 32% gross margin
+    takeaway: Revenue nearly doubled in a year; the margin pays for the rollout.
+    arrangement: main_left
+    regions:
+      - chart:
+          data:
+            categories:
+              - Q1
+              - Q2
+              - Q3
+              - Q4
+            series:
+              - name: Revenue
+                values:
+                  - 12
+                  - 14
+                  - 17
+                  - 21
+          type: line
+        heading: Quarterly revenue
+        kind: chart
+        size_pct: 65
+        unit: €m
+      - kind: stat
+        label: Gross margin, Q4
+        size_pct: 50
+        value: 32%
+      - heading: Launch plan, Oct–Dec
+        kind: timeline
+        milestones:
+          - label: Design
+          - label: Pilot
+          - label: Rollout
+        size_pct: 50
+    source: Finance ledger, FY26
+  - kind: risk_heatmap
+    title: Cyber is the only high-likelihood, high-impact risk
+    takeaway: Three of the four top risks are medium likelihood; only cyber is high on both.
+    items:
+      - impact: high
+        likelihood: high
+        name: Cyber attack
+      - impact: high
+        likelihood: medium
+        name: Third-party outage
+      - impact: medium
+        likelihood: medium
+        name: Conduct
+      - impact: low
+        likelihood: medium
+        name: Payment fraud
+  - kind: roadmap
+    title: Rollout plan
+    parallel_tracks:
+      - Data and reporting platform
+      - Training for 1,200 control owners
+    phases:
+      - date_label: Q1
+        description: Two lighthouse customers
+        name: Pilot
+      - date_label: Q2
+        description: All EMEA accounts
+        name: Expand
+      - date_label: Q3
+        description: Global availability
+        name: Scale
+  - kind: section
+    title: Where we stand
+  - kind: sources
+    title: Four sources support the decision
+    entries:
+      - text: Management interviews with business sponsors and service owners; programme evidence pack, September 2027.
+      - text: Finance planning baseline and approved investment assumptions; programme evidence pack, September 2027.
+      - text: Customer research on service quality and unresolved handovers; programme evidence pack, September 2027.
+      - text: Operations incident review and recovery exercise observations; programme evidence pack, September 2027.
+      - text: Risk and controls assessment of the proposed delivery model; programme evidence pack, September 2027.
+      - text: Workforce capacity forecast for specialist delivery teams; programme evidence pack, September 2027.
+      - text: Pilot performance dashboard and agreed service target definitions; programme evidence pack, September 2027.
+      - text: Market demand assessment for the priority customer segments; programme evidence pack, September 2027.
+      - text: Independent assurance review of launch readiness evidence; programme evidence pack, September 2027.
+      - text: Steering group decisions and accountable owner sign-offs; programme evidence pack, September 2027.
+      - text: Technology dependency map and platform release calendar; programme evidence pack, September 2027.
+      - text: Benefits tracking methodology and quarterly reporting baseline; programme evidence pack, September 2027.
+  - kind: spectrum
+    title: The target shifts decision rights outward
+    highlight: Target
+    left_label: Centralised
+    markers:
+      - label: Today
+        position: 0.25
+      - label: Target
+        position: 0.75
+    right_label: Distributed
+  - kind: stakeholder_map
+    title: Three stakeholders need distinct actions
+    points:
+      - label: Sponsor
+        size: 20
+        status: supporter
+        x: 80
+        "y": 85
+      - label: Operations
+        size: 12
+        status: neutral
+        x: 35
+        "y": 60
+      - label: Controls
+        size: 16
+        status: blocker
+        x: 70
+        "y": 25
+    x_axis_label: Interest
+    y_axis_label: Influence
+  - kind: stat
+    title: The prize
+    takeaway: The market is large enough to fund the build twice over.
+    context: Up from $1.6B in FY24 on the T+1 mandate.
+    label: Addressable clearing-services market by FY27
+    source: Oliver Wyman market model, 2026
+    unit: TAM
+    value: $2.4B
+  - kind: status_board
+    title: Controls need a recovery owner
+    columns:
+      - Scope
+      - Delivery
+      - Controls
+    rows:
+      - comment: Integration tests on plan
+        statuses:
+          - green
+          - amber
+          - green
+        trend: up
+        workstream: Platform delivery
+      - comment: Pilot feedback incorporated
+        statuses:
+          - green
+          - amber
+          - green
+        trend: up
+        workstream: Customer migration
+      - comment: Support rehearsal complete
+        statuses:
+          - green
+          - amber
+          - green
+        trend: up
+        workstream: Operational readiness
+      - comment: Evidence owner appointed
+        statuses:
+          - green
+          - amber
+          - green
+        trend: up
+        workstream: Service controls
+      - comment: Final sessions scheduled
+        statuses:
+          - green
+          - amber
+          - green
+        trend: up
+        workstream: Colleague training
+      - comment: Decision pack in review
+        statuses:
+          - green
+          - amber
+          - green
+        trend: up
+        workstream: Launch assurance
+  - kind: table
+    title: Enterprise carried the year; SMB did not
+    takeaway: Enterprise added $12.8M; SMB gave back $0.7M.
+    column_alignments:
+      - left
+      - right
+      - right
+      - right
+    headers:
+      - Segment
+      - FY25 revenue
+      - FY26 revenue
+      - Change
+    highlight_column: FY26 revenue
+    highlight_rows:
+      - SMB
+    rows:
+      - - Enterprise
+        - $28.4M
+        - $41.2M
+        - +45%
+      - - Mid-market
+        - $12.1M
+        - $14.8M
+        - +22%
+      - - Public sector
+        - $6.3M
+        - $8.1M
+        - +29%
+      - - Channel partners
+        - $4.9M
+        - $5.6M
+        - +14%
+      - - Self-serve
+        - $2.2M
+        - $2.4M
+        - +9%
+      - - SMB
+        - $9.6M
+        - $8.9M
+        - -7%
+      - - Total
+        - $63.5M
+        - $81.0M
+        - +28%
+    source: Finance segment reporting, FY25-FY26
+    takeaway_placement: beside
+    totals_row: true
+  - kind: team
+    title: Who you will be working with
+    members:
+      - bio: Led the 2024 settlement migration for two of the three largest clearers.
+        name: Amara Okafor
+        role: Engagement partner
+      - bio: Ten years in payments platform delivery; runs the cutover rehearsals.
+        name: Jonas Weber
+        role: Delivery lead
+      - bio: Owns the reconciliation model and the migration waves.
+        name: Priya Raman
+        role: Data lead
+  - kind: three_horizons
+    title: Growth requires three investment horizons
+    horizons:
+      - items:
+          - Protect the core
+        timeframe: Now
+        title: Horizon 1
+      - items:
+          - Scale adjacencies
+        timeframe: Next
+        title: Horizon 2
+      - items:
+          - Create new engines
+        timeframe: Future
+        title: Horizon 3
+  - kind: timeline
+    title: How we got here
+    takeaway: Three years of runway, two of them already spent.
+    milestones:
+      - body: The regulator sets the T+1 date.
+        date: Mar 2024
+        label: Mandate published
+      - body: Board funds the first two waves.
+        date: Sep 2024
+        label: Programme approved
+      - body: Two of the three clearers migrated.
+        date: Jun 2025
+        label: Wave 1 live
+      - body: All settlement on the new platform.
+        date: May 2027
+        label: Deadline
+  - kind: timeline_vertical
+    title: Three milestones lead to scale
+    stops:
+      - date: January
+        detail: Confirm the sponsor, measurable outcomes and decision rights; baseline the current service and agree the evidence required for the first investment gate.
+        title: Agree the mandate
+      - date: April
+        detail: Run a controlled pilot with representative customers, rehearse support handovers and review the results with delivery, operations and risk owners.
+        title: Test the operating model
+      - date: July
+        detail: Close the critical assurance findings, train the service teams and confirm the capacity needed to support a dependable launch across the priority markets.
+        title: Resolve readiness gaps
+      - date: October
+        detail: Release investment in stages, monitor the agreed service measures and use customer feedback to adjust the rollout before extending the model further.
+        title: Scale with evidence
+  - kind: value_chain
+    title: Five activities build customer value
+    steps:
+      - description: Mining raw materials and managing EPC contracts.
+        label: Extraction
+      - description: Refining ore into intermediate inputs.
+        label: Processing
+      - description: Converting inputs into finished goods.
+        highlight: true
+        label: Manufacturing
+      - description: Moving product through wholesale channels.
+        label: Distribution
+      - description: Reaching end customers via partner stores.
+        label: Retail
+  - kind: venn
+    title: Customer needs overlap our strengths
+    circles:
+      - items:
+          - Speed
+        label: Customer needs
+      - items:
+          - Expertise
+        label: Our strengths
+  - kind: chart_insight
+    title: Customer growth came from the enterprise segment
+    takeaway: Enterprise now carries most of the new logos.
+    chart:
+      type: line
+      title: New logos per quarter
+      data:
+        categories: [Q1, Q2, Q3, Q4]
+        series:
+          - name: Enterprise
+            values: [12, 16, 21, 27]
+          - name: SMB
+            values: [20, 19, 18, 17]
+    insights:
+      - Enterprise logos more than doubled.
+      - SMB wins are flat to slightly down.
+  - kind: chart_insight
+    title: Three products make up the revenue mix
+    takeaway: The core platform is still the largest line.
+    chart:
+      type: pie
+      title: Revenue mix
+      data:
+        categories: [Platform, Services, Support]
+        series:
+          - name: Share
+            values: [58, 27, 15]
+    insights:
+      - The platform carries well over half of revenue.
+      - Services lead the growth in the mix.
+  - kind: process
+    title: Onboarding hands work across three teams
+    lanes: [Sales, Delivery, Finance]
+    steps:
+      - { label: Sign contract, lane: Sales }
+      - { label: Scope the rollout, lane: Delivery }
+      - { label: Raise first invoice, lane: Finance }
+      - { label: Go live, lane: Delivery }
+  - kind: closing
+    title: Questions and discussion
+    subtitle: Contacts on the next page

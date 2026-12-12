@@ -31,8 +31,8 @@ type DarkCanvas struct {
 // colour map and solid background ("" when the background is a gradient or a
 // picture). ok is false when the page is not dark, so a caller leaves every
 // light template untouched.
-func NewDarkCanvas(colors []types.ThemeColor, colorMap map[string]string, canvasHex string) (*DarkCanvas, bool) {
-	ctx := ExpandContext{Theme: types.ThemeInfo{Colors: colors, ColorMap: colorMap}, CanvasHex: canvasHex}
+func NewDarkCanvas(colors []types.ThemeColor, colorMap map[string]string, canvasHex string, bands ...types.BackgroundBand) (*DarkCanvas, bool) {
+	ctx := ExpandContext{Theme: types.ThemeInfo{Colors: colors, ColorMap: colorMap}, CanvasHex: canvasHex, CanvasBands: bands}
 	if len(colors) == 0 {
 		return nil, false
 	}
@@ -84,3 +84,13 @@ func (d *DarkCanvas) InkOn(c string, surface svggen.Color, pt float64, bold bool
 
 // ResolveInk returns the colour a viewer sees for a scheme name or hex.
 func (d *DarkCanvas) ResolveInk(c string) (svggen.Color, bool) { return resolveThemeColor(d.ctx, c) }
+
+// DarkCanvasApplies reports whether ctx describes a dark page, so a caller can
+// skip copying a grid the rules would leave alone.
+func DarkCanvasApplies(ctx ExpandContext) bool {
+	if len(ctx.Theme.Colors) == 0 {
+		return false
+	}
+	_, dark := ctx.darkCanvas()
+	return dark
+}

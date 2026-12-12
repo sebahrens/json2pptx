@@ -134,3 +134,25 @@ func TestShippedTemplatesAreNeverDarkOnContentLayouts(t *testing.T) {
 		}
 	}
 }
+
+const paleTableCell = `<a:tc><a:txBody><a:bodyPr/><a:p><a:r><a:rPr lang="en-US" sz="1200" b="0"/><a:t>Cell</a:t></a:r></a:p></a:txBody><a:tcPr anchor="ctr"><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill></a:tcPr></a:tc>`
+
+// A striped band (a 15% accent tint) on a dark page becomes a deep tint and its
+// ink, which inherits the table style's dark text, is made light; a light page
+// is untouched.
+func TestDarkenTableXML(t *testing.T) {
+	d, ok := patterns.NewDarkCanvas(darkTheme(), darkMap, "")
+	if !ok {
+		t.Fatal("dark map is a dark page")
+	}
+	got := darkenTableXML(paleTableCell, d)
+	if strings.Contains(got, `lumOff val="85000"`) {
+		t.Errorf("band is still pale:\n%s", got)
+	}
+	if !strings.Contains(got, `<a:rPr lang="en-US" sz="1200" b="0"><a:solidFill><a:schemeClr val="lt1"/>`) {
+		t.Errorf("run was not re-inked light:\n%s", got)
+	}
+	if darkenTableXML(paleTableCell, nil) != paleTableCell {
+		t.Error("a light page must not change the table")
+	}
+}

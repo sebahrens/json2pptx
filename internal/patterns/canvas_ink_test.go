@@ -105,3 +105,40 @@ func TestApplyCanvasColoursMeasuredSolidAndLightPages(t *testing.T) {
 		}
 	}
 }
+
+// A picture (or gradient) canvas carries measured tones instead of one colour.
+// The page is the lightest tone under the content, so text is proven against
+// the worst case; on a dark map with a dark picture the pale card steps to the
+// page and bare dk1 text turns light.
+func TestApplyCanvasColoursOnAPictureCanvasUsesTheLightestTone(t *testing.T) {
+	ctx := darkMapContext("")
+	ctx.CanvasBands = []types.BackgroundBand{
+		{Y0: 0, Y1: 0.5, Light: "#2D5175", Dark: "#294F73"},
+		{Y0: 0.5, Y1: 1, Light: "#1A486D", Dark: "#124369"},
+	}
+	page, dark := ctx.darkCanvas()
+	if !dark || page.Hex() != "#2D5175" {
+		t.Fatalf("page = %s dark=%v, want the lightest tone #2D5175", page.Hex(), dark)
+	}
+	g := canvasSampleGrid()
+	ApplyCanvasColours(ctx, g)
+	if !strings.Contains(string(g.Rows[0].Cells[1].Shape.Text), `"color":"lt1"`) {
+		t.Errorf("bare text over the picture: %s", g.Rows[0].Cells[1].Shape.Text)
+	}
+}
+
+// A row band (a fill drawn behind a row) is a surface like any cell's.
+func TestApplyCanvasColoursReplacesARowBand(t *testing.T) {
+	ctx := darkMapContext("")
+	g := canvasSampleGrid()
+	g.Rows[0].Band = json.RawMessage(`{"color":"dk1","lumMod":4000,"lumOff":96000}`)
+	ApplyCanvasColours(ctx, g)
+	tone, ok := parseFillTone(g.Rows[0].Band)
+	if !ok {
+		t.Fatalf("band lost: %s", g.Rows[0].Band)
+	}
+	eff, _ := effectiveFillColor(ctx, tone)
+	if eff.Luminance() >= 0.2 {
+		t.Errorf("row band still pale on a dark page: %s -> %s", g.Rows[0].Band, eff.Hex())
+	}
+}

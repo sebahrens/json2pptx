@@ -1486,6 +1486,12 @@ func reserveCanvas(g GridGeometry, slide deckinput.SlideInput, layouts []types.L
 		id = slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts)
 	}
 	layout := slideinfer.FindLayoutByID(layouts, id)
+	if layout != nil && layout.BackgroundUnknown && len(layout.BackgroundBands) > 0 {
+		zone := *g.Zone
+		zone.CanvasBands = layout.BackgroundBands
+		g.Zone = &zone
+		return g
+	}
 	if layout == nil || layout.BackgroundUnknown || layout.BackgroundHex == "" {
 		return g
 	}

@@ -272,6 +272,10 @@ type LayoutMetadata struct {
 	// gradient, photo or other non-solid fill: no single canvas colour exists,
 	// so contrast is neither swapped nor assumed against a fallback.
 	BackgroundUnknown bool `json:"-"`
+	// BackgroundBands are the darkest and lightest tones of a non-solid
+	// (gradient or picture) background, top to bottom, nil when it cannot be
+	// measured. Text on such a page is judged against the worst tone under it.
+	BackgroundBands []BackgroundBand `json:"-"`
 	// BackgroundMods records OOXML color transforms on the inherited solid
 	// background so theme overrides can re-resolve its visible color.
 	BackgroundMods BackgroundColorModifiers `json:"-"`
@@ -333,6 +337,13 @@ type DecorRegion struct {
 type BackgroundColorModifiers struct {
 	LumMod, LumOff, Tint, Shade, Alpha int
 	HasLumMod, HasAlpha                bool
+}
+
+// BackgroundBand is one horizontal slice of a non-solid background: the
+// fractions of the slide height it spans and its lightest and darkest tone.
+type BackgroundBand struct {
+	Y0, Y1      float64
+	Light, Dark string
 }
 
 // ChromeRegion is one resolved chrome rectangle of a layout (e.g. the "ftr"
