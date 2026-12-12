@@ -83,10 +83,19 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 	// A zoomed axis (authored y_min above zero) keeps its value axis so the
 	// truncated bars do not read as true lengths (go-slide-creator-929jm).
 	labelled := bc.config.ShowValues && !data.Axis.zoomed()
+	// Value labels stay with a zoomed axis: the axis shows the truncation,
+	// the labels still say what each bar is worth (go-slide-creator-vq1tz).
+	valueLabels := bc.config.ShowValues
 
 	lo, hi := bc.calculateDomain(data)
+	refs := bc.horizontalReferenceLines(data)
+	for _, r := range refs {
+		if data.Axis.Max == nil && r.Value > hi {
+			hi = r.Value
+		}
+	}
 	bc.reportAxisNotZero(data)
-	lay := bc.horizontalLayout(data, labelled)
+	lay := bc.horizontalLayout(data, labelled, valueLabels, refLabelBand(b, refs))
 	plot := lay.plot
 
 	vScale := NewLinearScale(lo, hi)
@@ -100,17 +109,27 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 	cScale.PaddingInner(pad)
 	cScale.PaddingOuter(pad / 2)
 
-	zeroX := plot.X + vScale.Scale(clampF(0, lo, hi))
+	// Bars grow from zero, or from the axis start when the axis is zoomed
+	// above zero: drawing from the true zero ran them across the category
+	// names (go-slide-creator-vq1tz).
+	dLo, dHi := vScale.DomainBounds()
+	baseV := clampF(0, dLo, dHi)
+	zeroX := plot.X + vScale.Scale(baseV)
 	if !labelled {
 		bc.drawHorizontalValueAxis(plot, vScale)
 	}
 
+	bc.hbarRuleXs = bc.hbarRuleXs[:0]
+	for _, r := range refs {
+		bc.hbarRuleXs = append(bc.hbarRuleXs, plot.X+vScale.Scale(r.Value))
+	}
 	bc.drawHorizontalCategoryNames(data, cScale, lay, zeroX)
 	if bc.config.Stacked {
-		bc.drawHorizontalStacks(data, plot, cScale, vScale, colors, labelled, lay.valueFont)
+		bc.drawHorizontalStacks(data, plot, cScale, vScale, baseV, colors, valueLabels, lay.valueFont)
 	} else {
-		bc.drawHorizontalBars(data, plot, cScale, vScale, colors, labelled, lay.valueFont)
+		bc.drawHorizontalBars(data, plot, cScale, vScale, baseV, colors, valueLabels, lay.valueFont)
 	}
+	bc.drawHorizontalAnnotations(refs, plot, vScale)
 
 	// Zero baseline over the bars' roots.
 	b.Push()
@@ -134,11 +153,11 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 
 // horizontalLayout measures the category-name column, the value-label
 // reserve and the header / legend / footer bands, and returns the plot rect.
-func (bc *BarChart) horizontalLayout(data ChartData, labelled bool) hbarLayout {
+func (bc *BarChart) horizontalLayout(data ChartData, labelled, valueLabels bool, refBand float64) hbarLayout {
 	b := bc.builder
 	style := b.StyleGuide()
 	lay := hbarLayout{labelFont: style.Typography.SizeSmall, valueFont: style.Typography.SizeSmall}
-	if labelled {
+	if valueLabels {
 		lay.valueFont = labelledValueFont(style)
 	}
 	lay.header = chartHeaderHeight(style, bc.config.ShowTitle, data.Title, data.Subtitle)
@@ -173,7 +192,7 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled bool) hbarLayout {
 	// side. Only a non-stacked negative bar labels leftward; a stack's total
 	// always sits past its positive end.
 	rightReserve, leftReserve := 0.0, 0.0
-	if labelled {
+	if valueLabels {
 		b.SetFontSize(lay.valueFont).SetFontWeight(style.Typography.WeightBold)
 		for _, v := range hbarLabelValues(data, bc.config.Stacked) {
 			w, _ := b.MeasureText(TrueMinus(bc.config.ValueFmt.FormatOr(v, bc.config.ValueFormat)))
@@ -212,7 +231,7 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled bool) hbarLayout {
 	lay.negValueColumn = leftReserve
 	left := bc.config.MarginLeft + lay.labelColumn + hbarLabelGapPt + leftReserve
 	right := bc.config.MarginRight + rightReserve
-	top := bc.config.MarginTop + lay.header
+	top := bc.config.MarginTop + lay.header + refBand
 	bottom := bc.config.MarginBottom + lay.footer + lay.axisH
 	if lay.legend > 0 {
 		bottom += lay.legend + style.Spacing.SM
@@ -316,7 +335,7 @@ func (bc *BarChart) drawHorizontalValueAxis(plot Rect, vScale *LinearScale) {
 
 // drawHorizontalBars draws side-by-side (grouped) bars, one band per series
 // inside each category slot, with the value label past each bar's end.
-func (bc *BarChart) drawHorizontalBars(data ChartData, plot Rect, cScale *CategoricalScale, vScale *LinearScale, colors []Color, labelled bool, valueFont float64) {
+func (bc *BarChart) drawHorizontalBars(data ChartData, plot Rect, cScale *CategoricalScale, vScale *LinearScale, baseV float64, colors []Color, labelled bool, valueFont float64) {
 	b := bc.builder
 	style := b.StyleGuide()
 	pointColors, pointBold := bc.highlightFills(data, colors)
@@ -337,7 +356,7 @@ func (bc *BarChart) drawHorizontalBars(data ChartData, plot Rect, cScale *Catego
 				barFill = pointColors[i]
 			}
 			y := cScale.ScaleStart(c) + band*float64(si)
-			x0, x1 := plot.X+vScale.Scale(0), plot.X+vScale.Scale(v)
+			x0, x1 := plot.X+vScale.Scale(baseV), plot.X+vScale.Scale(v)
 			b.Push()
 			b.SetFillColor(barFill).SetStrokeWidth(0)
 			b.FillRect(Rect{X: math.Min(x0, x1), Y: y, W: math.Abs(x1 - x0), H: band * 0.92})
@@ -357,7 +376,7 @@ func (bc *BarChart) drawHorizontalBars(data ChartData, plot Rect, cScale *Catego
 
 // drawHorizontalStacks draws one bar per category of stacked segments
 // (positives rightward, negatives leftward) with the stack total past its end.
-func (bc *BarChart) drawHorizontalStacks(data ChartData, plot Rect, cScale *CategoricalScale, vScale *LinearScale, colors []Color, labelled bool, valueFont float64) {
+func (bc *BarChart) drawHorizontalStacks(data ChartData, plot Rect, cScale *CategoricalScale, vScale *LinearScale, baseV float64, colors []Color, labelled bool, valueFont float64) {
 	b := bc.builder
 	style := b.StyleGuide()
 	band := cScale.Bandwidth()
@@ -380,7 +399,7 @@ func (bc *BarChart) drawHorizontalStacks(data ChartData, plot Rect, cScale *Cate
 			if s.Color != nil {
 				fill = *s.Color
 			}
-			x0, x1 := plot.X+vScale.Scale(start), plot.X+vScale.Scale(start+v)
+			x0, x1 := plot.X+vScale.Scale(math.Max(start, baseV)), plot.X+vScale.Scale(math.Max(start+v, baseV))
 			seg := Rect{X: math.Min(x0, x1), Y: y, W: math.Abs(x1 - x0), H: band}
 			b.Push()
 			b.SetFillColor(fill).SetStrokeWidth(0)
@@ -411,7 +430,14 @@ func (bc *BarChart) drawHorizontalValueLabel(v, endX, cy float64, bold, leftward
 	if leftward {
 		b.DrawText(label, endX-labelledValueGapPt, cy, TextAlignRight, TextBaselineMiddle)
 	} else {
-		b.DrawText(label, endX+labelledValueGapPt, cy, TextAlignLeft, TextBaselineMiddle)
+		x := endX + labelledValueGapPt
+		w, _ := b.MeasureText(label)
+		for _, rx := range bc.hbarRuleXs {
+			if x-3 < rx && x+w+3 > rx {
+				x = rx + 5
+			}
+		}
+		b.DrawText(label, x, cy, TextAlignLeft, TextBaselineMiddle)
 	}
 	b.Pop()
 }

@@ -159,10 +159,16 @@ func (c *consultingCanvas) refusePath(path, message string) error {
 	return err
 }
 func (c *consultingCanvas) shape(x, y, w, h float64, geometry, fill string, text json.RawMessage) error {
+	return c.shapeFill(x, y, w, h, geometry, visualRaw(fill), text)
+}
+
+// shapeFill is shape with a fill already in its JSON form (a scheme colour
+// with modifiers is an object, not a string).
+func (c *consultingCanvas) shapeFill(x, y, w, h float64, geometry string, fill, text json.RawMessage) error {
 	if w <= 0 || h <= 0 || x < -0.01 || y < -0.01 || x+w > c.w+.01 || y+h > c.h+.01 {
 		return c.refuse("native geometry does not fit the content frame")
 	}
-	c.layers = append(c.layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-%d", c.name, len(c.layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / c.h, W: w / c.w, H: h / c.h}, Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: visualRaw(fill), Text: text}})
+	c.layers = append(c.layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-%d", c.name, len(c.layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / c.h, W: w / c.w, H: h / c.h}, Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: fill, Text: text}})
 	return nil
 }
 func (c *consultingCanvas) text(x, y, w, h float64, lines []textPara) error {

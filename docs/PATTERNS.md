@@ -20,7 +20,7 @@ geometry and readable-size constraints remain enforced by their builders.
 | `image-hero` | `image`, `headline` | Cover-cropped image with a black 85% scrim band and measured white headline; top, bottom or left placement |
 | `ipo-flow` | `boxes` | Input → process → output: exactly three headed boxes, each with 2–5 bullets and native arrow connectors |
 | `issue-tree` | `nodes` | A left-rooted 2–4 level issue tree with explicit parent IDs and leaf hypothesis status |
-| `numeric-heatmap` | `row_labels`, `col_labels`, `values` | Labeled rectangular numeric heatmap with at most 8 rows and columns |
+| `numeric-heatmap` | `row_labels`, `col_labels`, `values`, `direction`, `column_directions`, `scale`, `highlight_rows` | Labeled rectangular numeric heatmap with at most 8 rows and columns |
 | `pestel-framework` | `political`, `economic`, `social`, `technological`, `environmental`, `legal` | All six PESTEL dimensions with 1–5 explicit implications each |
 | `progress-list` | `rows` | 3–8 KPI rows with actual bars, explicit target ticks and units; 12pt labels with measured refusal |
 | `prose-2col` | `columns` | Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor |
