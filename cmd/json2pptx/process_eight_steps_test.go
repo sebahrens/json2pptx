@@ -68,8 +68,10 @@ func TestEightStepProcessValidatesCleanOnOneSlide(t *testing.T) {
 				for _, p := range pathsOf(f) {
 					// Deck-level advice (four process slides in a row, no summary)
 					// and the cover are about this test's deck, not about a
-					// process slide's layout.
-					if !strings.HasPrefix(p, "/slides/") || strings.HasPrefix(p, "/slides/0/") || strings.Contains(f.Code, "MONOTONY") || strings.Contains(f.Code, "QUALITY_GATE") || strings.Contains(f.Code, "NO_EXECUTIVE_SUMMARY") {
+					// process slide's layout. SEMANTIC_LAYOUT_ROUTE is the info
+					// naming the shape the steps draw (go-slide-creator-b0nc2),
+					// not a layout problem.
+					if !strings.HasPrefix(p, "/slides/") || strings.HasPrefix(p, "/slides/0/") || strings.Contains(f.Code, "MONOTONY") || strings.Contains(f.Code, "QUALITY_GATE") || strings.Contains(f.Code, "NO_EXECUTIVE_SUMMARY") || strings.Contains(f.Code, "LAYOUT_ROUTE") {
 						continue
 					}
 					t.Errorf("%s at %s: %s", f.Code, p, f.Message)

@@ -3796,7 +3796,7 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.
 
 - **Severity:** review
-- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. Templates that bind no kind never emit it.
+- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. A process slide always gets one, with details.shape (arrow steps, numbered rows, flow diagram, swimlane or bullets): the shape its steps draw. Templates that bind no kind emit it for process only.
 - **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.
 
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`
@@ -4366,14 +4366,6 @@ A pattern field has an unsupported enum value.
 - **Severity:** refuse
 - **When emitted:** Pattern validation finds an unknown style, border, accent mode, or chart type.
 - **Action:** Use one of the allowed values named in the finding's message.
-
-### `layout_synthesized`
-
-A missing template layout was synthesized.
-
-- **Severity:** review
-- **When emitted:** Template analysis creates a fallback layout from a base layout.
-- **Action:** Review the generated slide for brand fidelity or add the missing native layout to the template.
 
 ### `legacy_authoring_form`
 
