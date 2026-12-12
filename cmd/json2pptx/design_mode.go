@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -168,6 +169,11 @@ func checkShapeGridAt(grid *ShapeGridInput, slideNum int, gridPath string, cellS
 // pattern. An unrecognised source waives nothing: the stamp is the engine's,
 // and a value it would not have written is treated as absent.
 func gridFromPatternExpander(source string) bool {
+	// The semantic compiler hand-builds some grids (a regions slide's process
+	// region) with explicit sizes; they are the engine's values too.
+	if strings.HasPrefix(source, jsonschema.CompilerSourcePrefix) {
+		return true
+	}
 	name := strings.TrimPrefix(source, patternSourcePrefix)
 	if name == source || name == "" {
 		return false
