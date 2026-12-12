@@ -27,6 +27,47 @@ type PatternInput = deckinput.PatternInput
 // typed Values/Overrides/CellOverrides, validates, and expands to a
 // ShapeGridInput. Returns the expanded grid, any warnings, and an error.
 func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Registry) (*jsonschema.ShapeGridInput, []string, error) {
+	if p != nil && p.FrameStep > ctx.FrameStep {
+		ctx.FrameStep = p.FrameStep
+	}
+	grid, warnings, err := expandPatternAt(p, ctx, reg)
+	if ctx.FrameFixed || ctx.FrameScale() == 1 || !patternExpansionRefused(err, warnings) {
+		return grid, warnings, err
+	}
+	// A pattern the reference frame refuses (a floor, a cell overrun, a label
+	// that wraps in a narrow portrait frame) is retried at a lower frame
+	// scale, stepping toward 1 (the pre-frame behaviour); the largest scale
+	// that fits wins and a pattern never fails because of the framing alone
+	// (go-slide-creator-8gvch).
+	for step := ctx.FrameStep + 1; step <= shapegrid.FrameSteps; step++ {
+		retry := ctx
+		retry.FrameStep = step
+		g, w, e := expandPatternAt(p, retry, reg)
+		grid, warnings, err = g, w, e
+		if !patternExpansionRefused(e, w) {
+			break
+		}
+	}
+	return grid, warnings, err
+}
+
+// patternExpansionRefused reports whether an expansion failed or carries a
+// finding that blocks it at a readable size.
+func patternExpansionRefused(err error, warnings []string) bool {
+	if err != nil {
+		return true
+	}
+	for _, w := range warnings {
+		for _, code := range []string{patterns.ErrCodeBodyTooLong, patterns.ErrCodeNodeLabelTooLong, patterns.ErrCodeFitOverflow, patterns.ErrCodeTextExceedsShape, patterns.ErrCodeHeadlineTooLong} {
+			if strings.HasPrefix(w, code) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func expandPatternAt(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Registry) (*jsonschema.ShapeGridInput, []string, error) {
 	// The block is read by the one decoder every surface uses — the pattern
 	// lookup, the inspection of the raw payload against the pattern's own
 	// decoder, the typed unmarshal, the pattern's Validate and the callout
@@ -52,6 +93,14 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 		expandCtx.LayoutBounds = patternExpansionBounds(ctx, b, relative)
 	}
 	expandCtx.TypeScale = mode
+
+	// A slide outside the standard size's tolerance expands against the
+	// reference frame (the content frame mapped back to 13.33 x 7.5in); the
+	// grid resolves there and is scaled into the slide's frame
+	// (shapegrid.Grid.FrameScale, go-slide-creator-8gvch). The body size the
+	// grid is stamped with stays the template's own.
+	templateBodyPt := expandCtx.TemplateBodyPt()
+	expandCtx, _ = expandCtx.AtFrame()
 
 	// Expand
 	grid, err := pat.Expand(reserveCalloutBand(expandCtx, p.Callout), values, overrides, cellOverrides)
@@ -97,7 +146,8 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 		patterns.ApplyCanvasColours(expandCtx, grid)
 	}
 	stampPatternTypeScale(grid, mode)
-	grid.StampBodyPt(expandCtx.TemplateBodyPt())
+	grid.StampBodyPt(templateBodyPt)
+	grid.StampFrameStep(ctx.FrameStep)
 	stampPatternMeasureFonts(grid, jsonschema.MeasureFonts{Major: expandCtx.Theme.TitleFont, Minor: expandCtx.Theme.BodyFont})
 
 	// Optional PostExpandWarner interface: patterns can surface structured
@@ -409,6 +459,9 @@ func expandNestedCellPatternsInBounds(grid *jsonschema.ShapeGridInput, ctx patte
 	if !hasNestedCellPattern(grid) && !hasRegionsStack(grid) {
 		return nil
 	}
+	if grid.FrameStep > ctx.FrameStep {
+		ctx.FrameStep = grid.FrameStep
+	}
 	rebalanceRegionsStack(grid, ctx, parentBounds)
 	rebalanceRegionsColumns(grid, ctx, parentBounds)
 	cellBounds, err := nestedPatternCellBounds(grid, ctx, parentBounds, slideBlock)
@@ -492,12 +545,13 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 	if !ok {
 		return nil, cliCoded(diagnostics.CodeInvalidGrid, "shape_grid: invalid vertical_align %q", grid.VerticalAlign)
 	}
-	resolved, err := shapegrid.Resolve(&shapegrid.Grid{
+	scaled := &shapegrid.Grid{
 		ColRule: grid.ColRule, BodyPt: max(grid.BodyPt, ctx.TemplateBodyPt()),
 		Bounds: bounds, TypeScale: grid.TypeScale, Columns: cols, Rows: rows, ColGap: colGap, RowGap: rowGap, VAlign: align, GrowFill: grid.GrowFill,
 		Compose: slideBlock && composesSlideBlock(grid), ComposeGrow: slideBlock && growsLoneRow(grid), ComposeBand: slideBlock && scalesToBand(grid), ComposeBandSquare: slideBlock && scalesToBand(grid) && bandScalesToSquare(grid), ComposeZoom: slideBlock && zoomsSlideBlock(grid), KeepTextSizes: grid.KeepTextSizes,
-		CanvasScale: gridCanvasScale(grid, ctx.SlideWidth, ctx.SlideHeight),
-	}, pptx.NewShapeIDAllocator(nil))
+	}
+	setGridScale(scaled, grid, ctx.SlideWidth, ctx.SlideHeight)
+	resolved, err := shapegrid.Resolve(scaled, pptx.NewShapeIDAllocator(nil))
 	if err != nil {
 		return nil, err
 	}

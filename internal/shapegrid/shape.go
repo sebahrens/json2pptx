@@ -45,13 +45,41 @@ const MinTextSizePt = float64(minTextSizeHPt) / 100 // 12.0pt
 // substitute their own default — the renderer applies defaultTextSizeHPt for
 // that case, but capacity estimators may use a different documented default.
 func EffectiveTextSizePt(authoredPt float64) float64 {
+	return EffectiveTextSizePtAt(authoredPt, 1)
+}
+
+// EffectiveTextSizePtAt is EffectiveTextSizePt for text written in a framed
+// grid (Grid.FrameScale, TextObjectInput.Frame): the readability floor is as
+// large on the slide as it is on the reference slide, so it is MinTextSizePt
+// times the frame scale. A scale of 0 or 1 is the standard floor.
+func EffectiveTextSizePtAt(authoredPt, frame float64) float64 {
 	if authoredPt <= 0 {
 		return authoredPt
 	}
-	if authoredPt < MinTextSizePt {
-		return MinTextSizePt
+	if floor := MinTextSizePt * frameOrOne(frame); authoredPt < floor {
+		return floor
 	}
 	return authoredPt
+}
+
+// frameOrOne reads a frame scale, where 0 (unset) means the standard frame.
+func frameOrOne(frame float64) float64 {
+	if frame > 0 {
+		return frame
+	}
+	return 1
+}
+
+// TextFrameScale is the frame scale a shape's text was written at (the "frame"
+// key of its text object): 1 for text of the standard frame.
+func TextFrameScale(raw json.RawMessage) float64 {
+	var probe struct {
+		Frame float64 `json:"frame"`
+	}
+	if len(raw) == 0 || raw[0] != '{' || json.Unmarshal(raw, &probe) != nil {
+		return 1
+	}
+	return frameOrOne(probe.Frame)
 }
 
 // Bullet list constants — aliases for the shared pptx values, kept for
@@ -195,10 +223,15 @@ type TextObjectInput struct {
 	Vert          string           `json:"vert,omitempty"`
 	Color         string           `json:"color,omitempty"`
 	Font          string           `json:"font,omitempty"`
-	InsetLeft     *float64         `json:"inset_left,omitempty"`
-	InsetRight    *float64         `json:"inset_right,omitempty"`
-	InsetTop      *float64         `json:"inset_top,omitempty"`
-	InsetBottom   *float64         `json:"inset_bottom,omitempty"`
+	// Frame is the frame scale the text was written at (Grid.FrameScale):
+	// sizes, insets and spacing are already in slide points, and the
+	// readability floor, default size, default margins and bullet hang follow
+	// it. Absent or 1 is the standard frame.
+	Frame       float64  `json:"frame,omitempty"`
+	InsetLeft   *float64 `json:"inset_left,omitempty"`
+	InsetRight  *float64 `json:"inset_right,omitempty"`
+	InsetTop    *float64 `json:"inset_top,omitempty"`
+	InsetBottom *float64 `json:"inset_bottom,omitempty"`
 }
 
 // ParagraphInput is one entry of a text object's paragraphs array.
@@ -383,7 +416,12 @@ type paragraphDef struct {
 // (pptx.BulletMarginLeft) used by placeholder bullets, so small grid text does
 // not lose a disproportionate share of a narrow cell.
 func BulletHangPt(sizePt float64) float64 {
-	maxPt := float64(pptx.BulletMarginLeft) / types.EMUPerPoint
+	return bulletHangPtAt(sizePt, 1)
+}
+
+// bulletHangPtAt is BulletHangPt in a frame: the cap grows with it.
+func bulletHangPtAt(sizePt, frame float64) float64 {
+	maxPt := float64(pptx.BulletMarginLeft) / types.EMUPerPoint * frameOrOne(frame)
 	return math.Min(0.65*sizePt, maxPt)
 }
 
@@ -434,7 +472,7 @@ func ResolveTextInput(raw json.RawMessage) (*pptx.TextBody, error) {
 	// Try string first
 	var s string
 	if err := json.Unmarshal(raw, &s); err == nil {
-		return buildTextBody(s, 0, false, false, "", "ctr", "", "", pptx.ShapeTextInsets()), nil
+		return buildTextBody(s, 0, false, false, "", "ctr", "", "", pptx.ShapeTextInsets(), 1), nil
 	}
 
 	// Object form — try to detect paragraphs array variant
@@ -447,10 +485,10 @@ func ResolveTextInput(raw json.RawMessage) (*pptx.TextBody, error) {
 	// Paragraphs array form: individually styled paragraphs
 	if len(obj.Paragraphs) > 0 {
 		tb = buildParagraphsTextBody(obj.Paragraphs, obj.Align, obj.VerticalAlign, obj.Font,
-			shapeTextInsets(obj.InsetLeft, obj.InsetTop, obj.InsetRight, obj.InsetBottom))
+			shapeTextInsets(obj.Frame, obj.InsetLeft, obj.InsetTop, obj.InsetRight, obj.InsetBottom), obj.Frame)
 	} else {
 		tb = buildTextBody(obj.Content, obj.Size, obj.Bold, obj.Italic, obj.Align, obj.VerticalAlign, obj.Color, obj.Font,
-			shapeTextInsets(obj.InsetLeft, obj.InsetTop, obj.InsetRight, obj.InsetBottom))
+			shapeTextInsets(obj.Frame, obj.InsetLeft, obj.InsetTop, obj.InsetRight, obj.InsetBottom), obj.Frame)
 	}
 
 	// Optional OOXML text-direction (e.g. "vert270") rotates only the text
@@ -469,8 +507,13 @@ func ResolveTextInput(raw json.RawMessage) (*pptx.TextBody, error) {
 // that side only. Named patterns write inset_* only to align baselines and to
 // tighten the rows of a list that would not otherwise fit (docs/PATTERNS.md),
 // so the margin is uniform on every other pattern shape.
-func shapeTextInsets(l, t, r, b *float64) [4]int64 {
+func shapeTextInsets(frame float64, l, t, r, b *float64) [4]int64 {
 	insets := pptx.ShapeTextInsets()
+	if frame > 0 && frame != 1 {
+		for i := range insets {
+			insets[i] = int64(math.Round(float64(insets[i]) * frame))
+		}
+	}
 	for i, v := range [4]*float64{l, t, r, b} {
 		if v != nil && *v >= 0 {
 			insets[i] = int64(*v * types.EMUPerPoint)
@@ -499,7 +542,7 @@ func normalizeVerticalAlign(v string) string {
 
 // buildTextBody creates a TextBody with wrapping text.
 func buildTextBody(content string, sizePt float64, bold, italic bool, align, vAlign, color, font string,
-	insets [4]int64) *pptx.TextBody {
+	insets [4]int64, frame float64) *pptx.TextBody {
 	explicitAlign := align != ""
 	if align == "" {
 		align = "ctr"
@@ -516,9 +559,9 @@ func buildTextBody(content string, sizePt float64, bold, italic bool, align, vAl
 		font = "+mn-lt"
 	}
 
-	fontSize := defaultTextSizeHPt
+	fontSize := framedHPt(defaultTextSizeHPt, frame)
 	if sizePt > 0 {
-		fontSize = int(EffectiveTextSizePt(sizePt) * 100) // points to hundredths of a point
+		fontSize = int(EffectiveTextSizePtAt(sizePt, frame) * 100) // points to hundredths of a point
 	}
 
 	var colorFill pptx.Fill
@@ -549,12 +592,21 @@ func buildTextBody(content string, sizePt float64, bold, italic bool, align, vAl
 		Insets:     insets,
 		AutoFit:    "normAutofit",
 		Paragraphs: paragraphs,
+		FrameScale: frame,
 	}
+}
+
+// framedHPt is a size in hundredths of a point in a frame.
+func framedHPt(hpt int, frame float64) int {
+	if frame > 0 && frame != 1 {
+		return int(math.Round(float64(hpt) * frame))
+	}
+	return hpt
 }
 
 // buildParagraphsTextBody creates a TextBody from individually styled paragraphs.
 func buildParagraphsTextBody(defs []paragraphDef, defaultAlign, vAlign, defaultFont string,
-	insets [4]int64) *pptx.TextBody {
+	insets [4]int64, frame float64) *pptx.TextBody {
 	explicitDefaultAlign := defaultAlign != ""
 	if defaultAlign == "" {
 		defaultAlign = "ctr"
@@ -569,9 +621,9 @@ func buildParagraphsTextBody(defs []paragraphDef, defaultAlign, vAlign, defaultF
 
 	paragraphs := make([]pptx.Paragraph, len(defs))
 	for i, d := range defs {
-		fontSize := defaultTextSizeHPt
+		fontSize := framedHPt(defaultTextSizeHPt, frame)
 		if d.Size > 0 {
-			fontSize = int(EffectiveTextSizePt(d.Size) * 100)
+			fontSize = int(EffectiveTextSizePtAt(d.Size, frame) * 100)
 		}
 
 		colorFill := paragraphColorFill(d.Color, d.Alpha)
@@ -605,7 +657,7 @@ func buildParagraphsTextBody(defs []paragraphDef, defaultAlign, vAlign, defaultF
 			suffix := baseRun
 			suffix.Text = d.Suffix
 			if d.SuffixSize > 0 {
-				suffix.FontSize = int(EffectiveTextSizePt(d.SuffixSize) * 100)
+				suffix.FontSize = int(EffectiveTextSizePtAt(d.SuffixSize, frame) * 100)
 			}
 			runs = append(runs, suffix)
 		}
@@ -618,7 +670,7 @@ func buildParagraphsTextBody(defs []paragraphDef, defaultAlign, vAlign, defaultF
 			paragraphs[i].SpaceAfter = int(d.SpaceAfter * 100)
 		}
 		if d.Bullet != "" {
-			hang := int64(BulletHangPt(float64(fontSize)/100) * types.EMUPerPoint)
+			hang := int64(bulletHangPtAt(float64(fontSize)/100, frame) * types.EMUPerPoint)
 			paragraphs[i].Bullet = &pptx.BulletDef{Char: string(d.Bullet), Font: pptx.DefaultBulletFont}
 			paragraphs[i].MarginL = hang
 			paragraphs[i].Indent = -hang
@@ -632,6 +684,7 @@ func buildParagraphsTextBody(defs []paragraphDef, defaultAlign, vAlign, defaultF
 		Insets:     insets,
 		AutoFit:    "normAutofit",
 		Paragraphs: paragraphs,
+		FrameScale: frame,
 	}
 }
 
@@ -723,9 +776,9 @@ func GenerateImageTextXML(spec *ImageText, id uint32, bounds pptx.RectEmu) ([]by
 
 	// An image caption is a label laid over a picture, not a shape: it keeps
 	// its tight 4pt inset.
-	const captionInsetEMU = 4 * types.EMUPerPoint
+	captionInsetEMU := int64(math.Round(4 * types.EMUPerPoint * frameOrOne(spec.Frame)))
 	tb := buildTextBody(content, size, spec.Bold, false, align, vAlign, color, font,
-		[4]int64{captionInsetEMU, captionInsetEMU, captionInsetEMU, captionInsetEMU})
+		[4]int64{captionInsetEMU, captionInsetEMU, captionInsetEMU, captionInsetEMU}, spec.Frame)
 
 	opts := pptx.ShapeOptions{
 		ID:       id,

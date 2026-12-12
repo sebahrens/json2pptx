@@ -8,8 +8,10 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
 // Locating a generation refusal (go-slide-creator-ygaln).
@@ -105,14 +107,20 @@ func locateRefusal(input *PresentationInput, specs []generator.SlideSpec, layout
 // is never dropped, since an empty deck is not a partial one. A refusal that
 // still fails the deck names the authored slide, layout, pattern / diagram and
 // path (go-slide-creator-ygaln).
-func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput, genReq *generator.GenerationRequest, layouts []types.LayoutMetadata, conversionFindings []patterns.FitFinding, partial bool, res *RenderResult) (*generator.GenerationResult, error) {
+func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput, genReq *generator.GenerationRequest, layouts []types.LayoutMetadata, conversionFindings []patterns.FitFinding, partial bool, res *RenderResult, ladder *frameStepLadder) (*generator.GenerationResult, error) {
 	specToInput := authoredSlideMap(len(input.Slides), conversionFindings)
 	genResult, genErr := generator.Generate(ctx, *genReq)
-	for genErr != nil && partial && len(genReq.Slides) > 1 {
+	for genErr != nil {
 		loss := generationRefusal(genErr)
 		specIdx := -1
 		if loss != nil {
 			specIdx = slidepath.SlideIndex(loss.Path)
+		}
+		if ladder.lower(genReq.Slides, specToInput, specIdx) {
+			return nil, errFrameRetry
+		}
+		if !partial || len(genReq.Slides) <= 1 {
+			break
 		}
 		if specIdx < 0 || specIdx >= len(genReq.Slides) || specIdx >= len(specToInput) {
 			break
@@ -173,4 +181,94 @@ func refusedSlideSkipped(inputIdx int, location string, loss *patterns.Validatio
 		f.Pattern = loss.Pattern
 	}
 	return f
+}
+
+// errFrameRetry tells RunPresentation a refused slide was moved one step down
+// the frame ladder and the deck is to be converted and generated again.
+var errFrameRetry = errors.New("frame ladder: retry")
+
+// frameStepLadder records the frame ladder step each authored slide is
+// converted at. A slide generation refuses at a frame scale above 1 is
+// converted again one step lower (shapegrid.FrameStepScale), down to the
+// pre-frame behaviour, so a canvas never loses a slide because of its framing
+// (go-slide-creator-8gvch).
+type frameStepLadder struct {
+	steps map[int]int
+}
+
+// apply sets each recorded step on its slide's pattern, compose envelope or
+// shape_grid.
+func (l *frameStepLadder) apply(slides []SlideInput) {
+	if l == nil {
+		return
+	}
+	for i, step := range l.steps {
+		if i < 0 || i >= len(slides) {
+			continue
+		}
+		s := &slides[i]
+		if s.Pattern != nil {
+			s.Pattern.FrameStep = step
+		}
+		if s.Compose != nil {
+			s.Compose.FrameStep = step
+		}
+		s.ShapeGrid.StampFrameStep(step)
+	}
+}
+
+// lower moves the slide at specIdx one step down and reports whether it did:
+// only a slide written at a frame scale above the unscaled one has a step to
+// give.
+func (l *frameStepLadder) lower(specs []generator.SlideSpec, specToInput []int, specIdx int) bool {
+	if l == nil || specIdx < 0 || specIdx >= len(specs) || specIdx >= len(specToInput) {
+		return false
+	}
+	spec := specs[specIdx]
+	if spec.GridFrameScale <= 0 || spec.GridFrameScale == 1 || spec.GridFrameStep >= shapegrid.FrameSteps {
+		return false
+	}
+	if l.steps == nil {
+		l.steps = map[int]int{}
+	}
+	l.steps[specToInput[specIdx]] = spec.GridFrameStep + 1
+	return true
+}
+
+// lowerBlocked moves every slide written at a frame scale above 1 that a
+// finding blocks one step down the ladder, and reports whether any moved. The
+// findings are collected only when a slide is framed, so a deck within the
+// reference size's tolerance pays nothing.
+func (l *frameStepLadder) lowerBlocked(specs []generator.SlideSpec, specToInput []int, collect func() []patterns.FitFinding) bool {
+	if l == nil {
+		return false
+	}
+	byInput := map[int]int{}
+	for specIdx, spec := range specs {
+		if specIdx < len(specToInput) && spec.GridFrameScale > 0 && spec.GridFrameScale != 1 && spec.GridFrameStep < shapegrid.FrameSteps {
+			byInput[specToInput[specIdx]] = specIdx
+		}
+	}
+	if len(byInput) == 0 {
+		return false
+	}
+	lowered := false
+	criteria := deterministic.DefaultQualityGateCriteria()
+	for _, f := range collect() {
+		if !deterministic.BlocksGate(f, criteria) {
+			continue
+		}
+		inputIdx := slidepath.SlideIndex(f.Path)
+		specIdx, ok := byInput[inputIdx]
+		if !ok {
+			continue
+		}
+		if l.steps == nil {
+			l.steps = map[int]int{}
+		}
+		l.steps[inputIdx] = specs[specIdx].GridFrameStep + 1
+		delete(byInput, inputIdx)
+		lowered = true
+	}
+	return lowered
 }

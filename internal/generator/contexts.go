@@ -82,7 +82,12 @@ type tableInsert struct {
 
 // panelShapeInsert tracks a native panel shape group that replaces a placeholder shape.
 type panelShapeInsert struct {
-	fallbackLabel  string
+	fallbackLabel string
+	// frame is the frame scale the group is written at: it is laid out and
+	// rendered in the reference frame (bounds are reference bounds) and its XML
+	// multiplied by this when finalised; 0 or 1 is the unscaled frame
+	// (go-slide-creator-8gvch).
+	frame          float64
 	placeholderIdx int               // Shape index to remove
 	bounds         types.BoundingBox // Placeholder EMU bounds
 	panels         []nativePanelData // Parsed panel data

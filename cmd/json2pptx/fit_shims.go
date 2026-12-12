@@ -167,6 +167,7 @@ var (
 	convertGridCell          = gridgeom.ConvertGridCell
 	convertGridRows          = gridgeom.ConvertGridRows
 	gridCanvasScale          = gridgeom.GridCanvasScale
+	setGridScale             = gridgeom.SetGridScale
 	growsLoneRow             = gridgeom.GrowsLoneRow
 	isLayerOf                = gridgeom.IsLayerOf
 	resolveColumnsDTO        = gridgeom.ResolveColumnsDTO

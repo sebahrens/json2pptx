@@ -102,6 +102,35 @@ type SegmentInput = deckinput.SegmentInput
 // MaxHeightPct cannot be honored because the merged grid governs segment
 // placement via direction + size_pct).
 func expandCompose(c *ComposeInput, ctx patterns.ExpandContext, reg *patterns.Registry) (*jsonschema.ShapeGridInput, []string, error) {
+	if c != nil && c.FrameStep > ctx.FrameStep {
+		ctx.FrameStep = c.FrameStep
+	}
+	if ctx.FrameFixed || ctx.FrameScale() == 1 {
+		grid, warnings, err := expandComposeAt(c, ctx, reg)
+		grid.StampFrameStep(ctx.FrameStep)
+		return grid, warnings, err
+	}
+	// The envelope owns the frame ladder: every segment expands at one step,
+	// so the merged grid resolves at the scale each was designed for
+	// (go-slide-creator-8gvch).
+	var (
+		grid     *jsonschema.ShapeGridInput
+		warnings []string
+		err      error
+	)
+	for step := ctx.FrameStep; step <= shapegrid.FrameSteps; step++ {
+		at := ctx
+		at.FrameStep, at.FrameFixed = step, true
+		grid, warnings, err = expandComposeAt(c, at, reg)
+		if !patternExpansionRefused(err, warnings) {
+			grid.StampFrameStep(step)
+			return grid, warnings, err
+		}
+	}
+	return grid, warnings, err
+}
+
+func expandComposeAt(c *ComposeInput, ctx patterns.ExpandContext, reg *patterns.Registry) (*jsonschema.ShapeGridInput, []string, error) {
 	if err := validateCompose(c); err != nil {
 		return nil, nil, err
 	}
