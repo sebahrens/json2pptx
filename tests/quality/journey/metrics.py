@@ -32,7 +32,11 @@ DATE_KEYS = {"date", "due", "when", "deadline"}
 
 def load_json(path):
     with open(path) as f:
-        return json.load(f)
+        doc = json.load(f)
+    # Agents often save the whole tool argument ({"template": ..., "spec": {...}}) rather than the spec.
+    if isinstance(doc, dict) and "slides" not in doc and isinstance(doc.get("spec"), dict):
+        doc = doc["spec"]
+    return doc
 
 
 def slide_texts(node):
