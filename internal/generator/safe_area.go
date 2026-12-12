@@ -20,7 +20,7 @@ func (ctx *singlePassContext) loadTemplateProfile(templatePath string) {
 		return
 	}
 	defer func() { _ = reader.Close() }()
-	profile, err := template.BuildProfile(reader)
+	profile, err := template.BuildProfile(reader.WithOverlay(ctx.syntheticFiles))
 	if err != nil {
 		slog.Debug("template profile build failed; chrome uses slide fallback", slog.String("error", err.Error()))
 		return
@@ -112,7 +112,10 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 		case "title":
 			alignTitleWithInsetContent(xfrm, frame)
 			continue
-		case "ctrTitle", "subTitle", "dt", "ftr", "sldNum", "hdr":
+		case "ctrTitle", "subTitle":
+			clipCenteredTextAboveFooterArt(xfrm, frame)
+			continue
+		case "dt", "ftr", "sldNum", "hdr":
 			continue
 		}
 		xfrm.Offset.X, xfrm.Extent.CX = clampHorizontalToFrame(xfrm.Offset.X, xfrm.Extent.CX, frame.Content)
@@ -124,6 +127,25 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 		}
 		xfrm.Extent.CY = limit - xfrm.Offset.Y
 	}
+}
+
+// clipCenteredTextAboveFooterArt ends a cover/closing title or subtitle box at
+// the top of the artwork baked into the layout's background picture (a logo
+// block along the bottom edge) it would otherwise run over: the text these boxes centre vertically
+// then centres in the art-free region instead of on the art
+// (go-slide-creator-angf5). A box that starts above the art keeps at least
+// half its height; a box that starts on it, or would lose more, is left as the
+// template drew it.
+func clipCenteredTextAboveFooterArt(xfrm *transformXML, frame template.ChromeFrame) {
+	limit := frame.BackgroundArtTop
+	if limit <= 0 {
+		return
+	}
+	y, cy := xfrm.Offset.Y, xfrm.Extent.CY
+	if cy <= 0 || y >= limit || y+cy <= limit || (limit-y)*2 < cy {
+		return
+	}
+	xfrm.Extent.CY = limit - y
 }
 
 // alignTitleWithInsetContent moves a title that starts left of a content

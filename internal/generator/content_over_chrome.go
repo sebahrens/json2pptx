@@ -2,6 +2,7 @@ package generator
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -53,6 +54,26 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	idx := slideNum - ctx.calculateStartingSlideNum()
 	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
 		float64(worst.overlap)/types.EMUPerInch, pct))
+}
+
+// reportBusyBackground reports, once per deck, a content slide on a layout
+// whose artwork is spread over the page (go-slide-creator-vp9ll): no content
+// frame keeps clear of it, so the slide's text and exhibits sit on art. The
+// finding is CONTENT_OVER_CHROME at the deck path, naming the layout; a plain
+// layout of the same template (fewer pictures, a flat background) is the fix.
+func (ctx *singlePassContext) reportBusyBackground(slideNum int) {
+	spec, ok := ctx.slideContentMap[slideNum]
+	if !ok || ctx.profile == nil || ctx.busyBackgroundReported {
+		return
+	}
+	layout := ctx.profile.Layout(spec.LayoutID)
+	if layout == nil || !layout.BusyBackground || !slices.Contains(layout.Tags, "content") ||
+		slices.Contains(layout.Tags, "title-slide") || slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") {
+		return
+	}
+	ctx.busyBackgroundReported = true
+	idx := slideNum - ctx.calculateStartingSlideNum()
+	ctx.emitFitFinding(patterns.ContentOverBusyBackground("/slides", idx+1, layout.Name))
 }
 
 // hasFullBleedPicture reports a drawn picture covering over half the slide.

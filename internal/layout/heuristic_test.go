@@ -1931,6 +1931,25 @@ func TestSelectLayoutVisualSlidesRequireTitlePlaceholder(t *testing.T) {
 
 // TestIsLayoutSuitable_TitleHidden verifies the isLayoutSuitable function
 // correctly rejects title-hidden layouts when slide has a title.
+// A cover or closing slide with a title never lands on a title-less layout: the
+// variety-scored pick fell on Blank and the title was dropped
+// (go-slide-creator-angf5).
+func TestIsLayoutSuitable_TitleSlideNeedsTitleSlot(t *testing.T) {
+	blank := types.LayoutMetadata{ID: "slideLayout1", Name: "Blank", Tags: []string{"blank"}}
+	titled := types.LayoutMetadata{ID: "slideLayout2", Name: "Title Slide", Tags: []string{"title-slide"},
+		Placeholders: []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle}}}
+	slide := types.SlideDefinition{Type: types.SlideTypeTitle, Title: "Thank you"}
+	if isLayoutSuitable(blank, slide) {
+		t.Error("a title slide must not choose a layout with no title placeholder")
+	}
+	if !isLayoutSuitable(titled, slide) {
+		t.Error("a title slide must accept a layout with a title placeholder")
+	}
+	if !isLayoutSuitable(blank, types.SlideDefinition{Type: types.SlideTypeTitle}) {
+		t.Error("a title slide with no title text may use any layout")
+	}
+}
+
 func TestIsLayoutSuitable_TitleHidden(t *testing.T) {
 	titleHiddenLayout := types.LayoutMetadata{
 		ID:   "layout-statement",

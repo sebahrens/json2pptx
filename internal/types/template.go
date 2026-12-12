@@ -181,6 +181,10 @@ type SynthesisManifest struct {
 	// XML in SyntheticFiles. It preserves synthesis advice when analysis is cached.
 	LayoutIDs    []string
 	BaseLayoutID string
+	// FromBase marks synthesis that had no content layout to clone: the
+	// title, section, closing, content and blank-title layouts were drawn on
+	// BaseLayoutID's background and chrome (go-slide-creator-sa1q0).
+	FromBase bool
 }
 
 // TemplateWarning retains metadata advisories alongside a cached analysis.
@@ -295,6 +299,10 @@ type LayoutMetadata struct {
 	// DecorRegions are filled, non-placeholder shapes inherited from the layout
 	// and its master. They are potential exclusions from authored content.
 	DecorRegions []DecorRegion
+	// BusyBackground is true when the layout's artwork is spread over the
+	// page (picture cut-outs in every corner, a busy background picture), so
+	// no content frame keeps clear of it.
+	BusyBackground bool
 
 	// TemplateGrid is the template's sanitized metadata grid (shared by every
 	// layout of the template; nil when it declares none). ParseLayouts sets it

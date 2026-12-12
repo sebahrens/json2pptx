@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"reflect"
+	"strings"
 	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -122,6 +123,9 @@ func synthesisFindings(analysis *types.TemplateAnalysis) []patterns.FitFinding {
 	if analysis.Synthesis == nil {
 		return nil
 	}
+	if analysis.Synthesis.FromBase {
+		return []patterns.FitFinding{baseSynthesisFinding(analysis)}
+	}
 	var findings []patterns.FitFinding
 	for _, id := range analysis.Synthesis.LayoutIDs {
 		name := id
@@ -143,6 +147,32 @@ func synthesisFindings(analysis *types.TemplateAnalysis) []patterns.FitFinding {
 		})
 	}
 	return findings
+}
+
+// baseSynthesisFinding is the one deck-level layout_synthesized finding for a
+// template with no content layout to clone: the layouts drawn on the base
+// layout's background and chrome are named together (go-slide-creator-sa1q0).
+func baseSynthesisFinding(analysis *types.TemplateAnalysis) patterns.FitFinding {
+	var names, ids []string
+	for _, id := range analysis.Synthesis.LayoutIDs {
+		for _, layout := range analysis.Layouts {
+			if layout.ID == id {
+				names = append(names, layout.Name)
+				ids = append(ids, id)
+				break
+			}
+		}
+	}
+	return patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Code: "layout_synthesized", Path: "template.layouts",
+			Message: fmt.Sprintf("the template has no title, section, closing or content layout to start from: synthesized %s on base layout %q, keeping its background and chrome — visual identity may differ from template brand", strings.Join(names, ", "), analysis.Synthesis.BaseLayoutID),
+			Fix: &patterns.FixSuggestion{Kind: "review_layout", Params: map[string]any{
+				"layout_ids": ids, "capability": strings.Join(names, ", "), "base_layout_id": analysis.Synthesis.BaseLayoutID,
+			}},
+		},
+		Action: "review",
+	}
 }
 
 // PlaceholderShapeNames returns the authored shape name (cNvPr name) of every

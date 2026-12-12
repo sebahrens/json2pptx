@@ -258,6 +258,10 @@ type OutputContext struct {
 //   - ChartContext: Chart rendering
 //   - OutputContext: Output files and warnings
 type singlePassContext struct {
+	// busyBackgroundReported is set once the deck's busy-background finding
+	// (CONTENT_OVER_CHROME at /slides) has been emitted.
+	busyBackgroundReported bool
+
 	inheritedStyleCache map[string]*template.InheritedTextStyles
 	ctx                 context.Context // propagated from Generate() for cancellation and timeouts
 	ZipContext

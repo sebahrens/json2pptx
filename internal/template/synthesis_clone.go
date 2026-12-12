@@ -18,23 +18,34 @@ import (
 // It reports false when the XML cannot be scanned; the caller then falls back
 // to the generated bare layout.
 func cloneBlankTitleLayout(base []byte) ([]byte, bool) {
-	cuts, ok := contentPlaceholderSpans(base)
-	if !ok {
+	out := stripPlaceholders(base, keptPlaceholderType)
+	if out == nil {
 		return nil, false
+	}
+	return renameLayoutCSld(out, "Blank + Title"), true
+}
+
+// stripPlaceholders returns raw without the placeholder shapes whose type keep
+// rejects, or nil when the XML cannot be scanned.
+func stripPlaceholders(raw []byte, keep func(phType string) bool) []byte {
+	cuts, ok := contentPlaceholderSpans(raw, keep)
+	if !ok {
+		return nil
 	}
 	var out bytes.Buffer
 	pos := 0
 	for _, c := range cuts {
-		out.Write(base[pos:c[0]])
+		out.Write(raw[pos:c[0]])
 		pos = c[1]
 	}
-	out.Write(base[pos:])
-	return renameLayoutCSld(out.Bytes(), "Blank + Title"), true
+	out.Write(raw[pos:])
+	return out.Bytes()
 }
 
 // contentPlaceholderSpans returns the byte ranges of the spTree children that
-// are placeholders other than title / footer / slide number / date.
-func contentPlaceholderSpans(raw []byte) ([][2]int, bool) {
+// are placeholders keep rejects (blank-title keeps title / footer / slide
+// number / date).
+func contentPlaceholderSpans(raw []byte, keep func(phType string) bool) ([][2]int, bool) {
 	dec := xml.NewDecoder(bytes.NewReader(raw))
 	dec.Strict = false
 	var (
@@ -81,7 +92,7 @@ func contentPlaceholderSpans(raw []byte) ([][2]int, bool) {
 		case xml.EndElement:
 			if inChild && len(stack) == spDepth+1 {
 				inChild = false
-				if isPh && !keptPlaceholderType(phType) {
+				if isPh && !keep(phType) {
 					cuts = append(cuts, [2]int{childAt, int(dec.InputOffset())})
 				}
 			}
