@@ -386,6 +386,7 @@ runs the same command: `json2pptx skill install [--dest DIR]` writes the copy
 that matches the binary (default `~/.claude/skills`, or `$JSON2PPTX_SKILL_DIR`)
 and ends every Markdown file in a version stamp
 (`<!-- json2pptx-skill schema_version: X.Y.Z -->`). `json2pptx skill status`
+(`--dest DIR` for a copy installed elsewhere; `skill install` prints the matching command)
 checks each installed file: missing, unstamped, stamped by an older binary, or
 (examples, images) different from the shipped bytes. `get-started`,
 `capabilities`, `semantic` and `generate` print one line on stderr when the

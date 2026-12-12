@@ -109,6 +109,7 @@ func cliConventions() map[string]cliConvention {
 			Input: "slide",
 		},
 		"render-thumbnails":          {Input: "pptx", Out: "out-dir"},
+		"review":                     {Input: "pptx"},
 		"purge-render-cache":         {},
 		"template-settings list":     {Input: "template"},
 		"template-settings register": {},
@@ -185,8 +186,16 @@ func cliApplyConvention(fs *flag.FlagSet) cliConvention {
 
 	if conv.Out != "" && fs.Lookup("out") == nil {
 		if legacy := fs.Lookup(conv.Out); legacy != nil {
-			fs.Var(legacy.Value, "out", "Output path: "+legacy.Usage)
-			legacy.Usage += " [deprecated alias of --out]"
+			if strings.HasSuffix(conv.Out, "dir") {
+				// A directory output keeps --<name>-dir as its canonical
+				// spelling, so --out never reads as a file there
+				// (go-slide-creator-siwzg).
+				fs.Var(legacy.Value, "out", "Output directory, the same as --"+conv.Out+": "+legacy.Usage)
+				legacy.Usage += " [a directory; --out is the same flag]"
+			} else {
+				fs.Var(legacy.Value, "out", "Output path: "+legacy.Usage)
+				legacy.Usage += " [deprecated alias of --out]"
+			}
 		}
 	}
 	if conv.Input != "" {

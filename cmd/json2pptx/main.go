@@ -156,6 +156,8 @@ func dispatch() error { //nolint:gocyclo // one case per subcommand
 		return runRenderSlideFromJSON()
 	case "render-thumbnails":
 		return runRenderThumbnails()
+	case "review":
+		return runReview()
 	case "purge-render-cache":
 		return runPurgeRenderCache()
 	case "template-settings":
@@ -228,6 +230,7 @@ Commands:
   render-slide        Render a single slide from a PPTX to PNG
   render-slide-from-json  Render one slide directly from JSON (no full deck render)
   render-thumbnails   Render all slides as PNG thumbnails
+  review              Record the visual review of a rendered deck (submit_visual_review)
   purge-render-cache  Reclaim the on-disk render cache
   template-settings   Manage named styles (list/register/delete)
   data-format-hints   Show data format hints for chart/diagram types
@@ -260,9 +263,6 @@ MCP-only tools (no direct CLI subcommand — use 'json2pptx mcp'):
                       'json2pptx repair'.
   repair_slides_batch [MCP-only] Apply fixes to multiple slides in one call. CLI
                       workaround: loop 'json2pptx repair' for each slide.
-  submit_visual_review [MCP-only] Record a host/manual all-slide visual review
-                      verdict as quality evidence bound to the current PPTX
-                      revision. CLI workaround: 'json2pptx inspect'.
   show_stencil        [MCP-only] List a template's stencil pack or describe one
                       stencil (slots, example values). CLI workaround:
                       'json2pptx validate-stencils --json'.
@@ -284,7 +284,7 @@ CLI quick path (DeckSpec, the recommended authoring path):
 Conventions (every command):
   <input>             The primary input is the first argument (older --json / --spec /
                       --pptx <file> spellings still work).
-  --out <path>        Output file or directory (older --output / --output-dir still work).
+  --out <path>        Output path (a file, or a directory where the command says so; --out-dir spells a directory).
   --format json|text  Output shape, where a command has both (older --json still works).
   --verbose           INFO logs on stderr. Default: warnings and errors only.
   -h, --help          Help on stdout, exit 0. Flags may come before or after arguments.

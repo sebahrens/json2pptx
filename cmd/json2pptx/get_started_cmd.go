@@ -87,8 +87,10 @@ func runGetStarted() error {
 	if err := json.Unmarshal([]byte(text), &raw); err != nil {
 		return printMCPResultJSON(result)
 	}
-	if skill.Installed && !skill.Current && raw.SkillWarning == "" {
-		raw.SkillWarning = skill.Message
+	if skill.Installed && !skill.Current {
+		// Name the directory that was checked and how to point at another one:
+		// a skill installed with --dest is invisible to the default lookup.
+		raw.SkillWarning = skill.Message + " " + skillDestHint(skill.Dir)
 	}
 	pretty, err := json.MarshalIndent(raw, "", "  ")
 	if err != nil {
@@ -195,7 +197,7 @@ var cliStepCommands = map[string]string{
 	"render_deck_spec":          "json2pptx semantic render <deck.yaml> --out <deck.pptx>",
 	"render_deck_thumbnails":    "json2pptx render-thumbnails <deck.pptx> --out-dir <slides-dir>",
 	"render_slide_image":        "json2pptx render-slide <deck.pptx> --slide-index <n> --out <slide.png>",
-	"submit_visual_review":      "(MCP-only — on the CLI, look at every PNG render-thumbnails wrote; json2pptx inspect <slides-dir> runs the automated checks)",
+	"submit_visual_review":      "json2pptx review <deck.pptx> --pptx-revision <content_hash> --slides <slides.json>",
 	"inspect_slide_images":      "json2pptx inspect <slides-dir>",
 	"validate_input":            "json2pptx validate <deck.json> --fit-report --format json",
 	"preview_presentation_plan": "json2pptx preview <deck.json>",
@@ -220,6 +222,7 @@ var cliStepCommands = map[string]string{
 // so the cli-map table prints each command in its own code span
 // (go-slide-creator-kkixz).
 var cliStepFollowUps = map[string]string{
+	"list_templates":   "json2pptx skill-info",
 	"list_slide_kinds": "json2pptx semantic kinds <kind>",
 }
 
