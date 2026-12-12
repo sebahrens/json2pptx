@@ -334,14 +334,18 @@ func (pr *phaseRoadmap) Expand(ctx ExpandContext, values, overrides any, cellOve
 	}
 
 	b := newPhaseRoadmapBuild(ctx, vals, ovr, cellOverrides)
+	laid := b.layout()
 	grid := &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(fmt.Sprintf(`%d`, len(vals.Phases))),
 		// The column gap is the slanted hairline between two interlocking
 		// phase shapes, and so the gutter between the panels under them.
 		Gap:           phaseRoadmapColGapPt,
 		RowGap:        ctx.Gap(phaseRoadmapRowGapPt),
-		Rows:          b.layout().rows,
+		Rows:          laid.rows,
 		VerticalAlign: GridVerticalAlignDefault,
+	}
+	if laid.elastic {
+		grid.GrowFill = phaseRoadmapFillFrac
 	}
 
 	return grid, nil
@@ -1018,6 +1022,7 @@ func phaseRoadmapFitSteps(headerSize float64, headerAuthored bool) []phaseRoadma
 // points.
 type phaseRoadmapLaid struct {
 	rows    []jsonschema.GridRowInput
+	elastic bool // the panel row grows toward phaseRoadmapFillFrac (grid GrowFill)
 	fit     phaseRoadmapFit
 	needPt  float64 // smallest height the rows hold their text in at this step
 	areaPt  float64 // height the grid may use
@@ -1106,10 +1111,13 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	for _, r := range rows {
 		t.needPt += r.MinHeight
 	}
-	if slack := t.areaPt - t.needPt; panelIdx >= 0 && b.hasDescriptions && slack > 0 {
-		want := areaH*phaseRoadmapFillFrac - (t.needPt - t.panelPt)
-		h := math.Floor(math.Min(clampPt(want, t.panelPt, t.panelPt*phaseRoadmapPanelStretch), t.panelPt+slack))
-		rows[panelIdx].MinHeight, rows[panelIdx].MaxHeight = h, h
+	if panelIdx >= 0 && b.hasDescriptions {
+		// The panels are the one elastic row: the grid grows them toward
+		// phaseRoadmapFillFrac of its bounds (GrowFill), at most
+		// phaseRoadmapPanelStretch x their text need.
+		rows[panelIdx].Grow = 1
+		rows[panelIdx].GrowMax = math.Floor(t.panelPt * phaseRoadmapPanelStretch)
+		t.elastic = true
 	}
 	t.rows = rows
 	return t

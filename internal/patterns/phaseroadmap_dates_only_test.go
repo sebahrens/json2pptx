@@ -1,6 +1,7 @@
 package patterns
 
 import (
+	"math"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -47,12 +48,43 @@ func TestPhaseRoadmap_DatesOnlyPanelsAreContentSized(t *testing.T) {
 		}
 	}
 
-	// With descriptions the panels still grow into the content area.
-	full := panelRow(withDescriptions)
-	if full.MinHeight < 2*dates.MinHeight {
-		t.Errorf("panels with descriptions are %.0fpt, want them grown well past the %.0fpt date line", full.MinHeight, dates.MinHeight)
+	// With descriptions the panels are elastic: the grid grows them into the
+	// content area, up to GrowMax. Dates-only panels are not elastic.
+	if dates.Grow != 0 {
+		t.Errorf("dates-only panels must not grow, got grow=%v", dates.Grow)
 	}
-	if one := panelRow(oneDescription); one.MinHeight <= dates.MinHeight {
-		t.Errorf("a roadmap with one description keeps grown panels, got %.0fpt vs %.0fpt dates-only", one.MinHeight, dates.MinHeight)
+	full := panelRow(withDescriptions)
+	if full.Grow <= 0 || full.GrowMax < 2*dates.MinHeight {
+		t.Errorf("panels with descriptions: grow=%v grow_max=%.0fpt, want elastic well past the %.0fpt date line", full.Grow, full.GrowMax, dates.MinHeight)
+	}
+	if one := panelRow(oneDescription); one.Grow <= 0 || one.GrowMax <= dates.MinHeight {
+		t.Errorf("a roadmap with one description keeps elastic panels, got grow=%v grow_max=%.0fpt vs %.0fpt dates-only", one.Grow, one.GrowMax, dates.MinHeight)
+	}
+}
+
+// go-slide-creator-n4lzp: a roadmap with descriptions declares its panel row
+// elastic (grow_max 2.6x the text need) and the grid grows it toward
+// phaseRoadmapFillFrac of its bounds; the other rows stay pinned.
+func TestPhaseRoadmap_PanelRowIsElastic(t *testing.T) {
+	p, _ := Default().Get("phase-roadmap")
+	grid := mustExpand(t, p, ExpandContext{}, validPhaseRoadmapValues(), nil)
+	if grid.GrowFill != phaseRoadmapFillFrac {
+		t.Fatalf("grow_fill = %v, want %v", grid.GrowFill, phaseRoadmapFillFrac)
+	}
+	n := 0
+	for i, r := range grid.Rows {
+		if r.Grow <= 0 {
+			if r.MinHeight != r.MaxHeight {
+				t.Errorf("row %d should be pinned: %+v", i, r)
+			}
+			continue
+		}
+		n++
+		if want := math.Floor(r.MinHeight * phaseRoadmapPanelStretch); r.GrowMax != want {
+			t.Errorf("panel grow_max = %v, want %v", r.GrowMax, want)
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d elastic rows, want only the panel row", n)
 	}
 }

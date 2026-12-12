@@ -137,8 +137,10 @@
       ]
     },
     {
-      "min_height": 211,
-      "max_height": 211,
+      "min_height": 83,
+      "max_height": 83,
+      "grow": 1,
+      "grow_max": 215,
       "cells": [
         {
           "shape": {
@@ -271,5 +273,6 @@
       ]
     }
   ],
-  "vertical_align": "auto"
+  "vertical_align": "auto",
+  "grow_fill": 0.8
 }

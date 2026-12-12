@@ -368,31 +368,45 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		RowGap:        lay.rowGapPt,
 		Rows:          rows,
 	}
-	fillCappedRows(ctx, grid.Rows, grid.RowGap, execSummaryMinFillPct/100, func(i int) bool {
+	elasticCappedRows(grid, execSummaryMinFillPct/100, func(i int) bool {
 		return i < 2*n-1 && i%2 == 0
 	})
-	grid.RowGap = execSummaryOpenGap(ctx, grid.Rows, grid.RowGap)
+	grid.RowGap = execSummaryOpenGap(ctx, grid)
 	return grid, nil
 }
 
 // execSummaryOpenGap widens the air between the rows, at most to
-// execSummaryMaxGapScale x the gap, when the rows at their stretch cap
-// (fillCappedRows) still leave the summary short of execSummaryMinFillPct:
-// short one-line points then spread on both sides of each rule instead of
-// sitting as a strip over an empty lower third.
-func execSummaryOpenGap(ctx ExpandContext, rows []jsonschema.GridRowInput, gapPt float64) float64 {
+// execSummaryMaxGapScale x the gap, when the elastic rows at their grow cap
+// still leave the summary short of execSummaryMinFillPct: short one-line
+// points then spread on both sides of each rule instead of sitting as a strip
+// over an empty lower third. This is a row-gap rule, not row slack: the grid
+// shares slack among rows only. When the gap opens the rows are pinned at
+// their cap, so the gap takes exactly what the rows could not.
+func execSummaryOpenGap(ctx ExpandContext, grid *jsonschema.ShapeGridInput) float64 {
+	rows, gapPt := grid.Rows, grid.RowGap
 	_, areaH := sizingAreaPt(ctx)
 	if areaH <= 0 || len(rows) < 2 || gapPt <= 0 {
 		return gapPt
 	}
 	used := gapPt * float64(len(rows)-1)
 	for _, r := range rows {
-		used += r.MaxHeight
+		if r.Grow > 0 && r.GrowMax > r.MaxHeight {
+			used += r.GrowMax
+		} else {
+			used += r.MaxHeight
+		}
 	}
 	short := areaH*execSummaryMinFillPct/100 - used
 	if short <= 0 {
 		return gapPt
 	}
+	for i := range grid.Rows {
+		if r := &grid.Rows[i]; r.Grow > 0 {
+			r.MinHeight, r.MaxHeight = r.GrowMax, r.GrowMax
+			r.Grow, r.GrowMax = 0, 0
+		}
+	}
+	grid.GrowFill = 0
 	open := math.Min(gapPt+short/float64(len(rows)-1), gapPt*execSummaryMaxGapScale)
 	return math.Round(open*10) / 10
 }

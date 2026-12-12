@@ -720,19 +720,18 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		itemRow = append(itemRow, false)
 	}
 
-	_, areaH := sizingAreaPt(ctx)
-	if lay.natural() <= areaH {
-		fillCappedRows(ctx, rows, ctx.Gap(nextStepsRowGapPt), nextStepsMinFillFrac, func(i int) bool { return itemRow[i] })
-	}
-
 	colsJSON, _ := json.Marshal(lay.cols)
-	return &jsonschema.ShapeGridInput{
+	grid := &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(colsJSON),
 		ColGap:        0.1,
 		RowGap:        ctx.Gap(nextStepsRowGapPt),
 		Rows:          rows,
 		VerticalAlign: GridVerticalAlignDefault,
-	}, nil
+	}
+	if _, areaH := sizingAreaPt(ctx); lay.natural() <= areaH {
+		elasticCappedRows(grid, nextStepsMinFillFrac, func(i int) bool { return itemRow[i] })
+	}
+	return grid, nil
 }
 
 // PostExpandWarnings reports a slide the rows cannot fit even at the smaller
