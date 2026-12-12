@@ -48,6 +48,13 @@ type ContentZone struct {
 	// default column / row gap for grids that set none; 0 = the built-in 8pt
 	// (go-slide-creator-5ms8c).
 	GutterPt float64
+	// BodyPt is the size, in points, of the template's own body text: the
+	// body / content placeholder of the slide's layout (else of the template's
+	// reference one-content layout), 0 when unknown. It is the size the
+	// growth ceilings are derived from, so a sparse slide's type grows towards
+	// what the template itself sets body text at rather than a constant
+	// (go-slide-creator-jbugk).
+	BodyPt float64
 }
 
 // DefaultBoundsFromZone derives grid bounds from a ContentZone, applying a gap (in points)

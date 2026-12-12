@@ -5,6 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
+	"sort"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -12,6 +15,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -88,6 +92,7 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 		grid = appendCalloutRow(grid, p.Callout, expandCtx)
 	}
 	stampPatternTypeScale(grid, mode)
+	grid.StampBodyPt(expandCtx.TemplateBodyPt())
 	stampPatternMeasureFonts(grid, jsonschema.MeasureFonts{Major: expandCtx.Theme.TitleFont, Minor: expandCtx.Theme.BodyFont})
 
 	// Optional PostExpandWarner interface: patterns can surface structured
@@ -232,7 +237,44 @@ func collectExpansionWarnings(pat patterns.Pattern, ctx patterns.ExpandContext, 
 			warnings = append(warnings, warning)
 		}
 	}
-	return warnings
+	return append(warnings, snappedSizeWarnings(overrides)...)
+}
+
+// snappedSizeWarnings names every explicit text size an author set in a
+// pattern's overrides (header_size, body_size, label_size ...) that the engine
+// settles onto the type scale: 20pt is written as 18pt, 16pt as 14pt. The
+// size is not honoured as written and used to say nothing about it
+// (go-slide-creator-jbugk). Sizes from the 28pt display step up are measured to
+// fit and stay as authored.
+func snappedSizeWarnings(overrides any) []string {
+	if overrides == nil {
+		return nil
+	}
+	raw, err := json.Marshal(overrides)
+	if err != nil {
+		return nil
+	}
+	var m map[string]any
+	if json.Unmarshal(raw, &m) != nil {
+		return nil
+	}
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var out []string
+	for _, k := range keys {
+		pt, ok := m[k].(float64)
+		if !ok || !strings.HasSuffix(k, "_size") || pt <= 0 {
+			continue
+		}
+		hpt := int(math.Round(pt * 100))
+		if snapped := tokens.SnapTextHPt(hpt); snapped != hpt && !tokens.OnTypeScaleHPt(hpt) {
+			out = append(out, fmt.Sprintf("%s: overrides.%s %gpt is not a step of the type scale (10, 11, 12, 14, 18pt) and is written at %gpt; set a step size, or leave it unset to let the block grow to the template's own ceiling", patterns.ErrCodeTextSizeOffTarget, k, pt, float64(snapped)/100))
+		}
+	}
+	return out
 }
 
 func patternExpansionBounds(ctx patterns.ExpandContext, pct *GridBoundsInput, relativeToContent bool) patterns.LayoutBounds {
@@ -441,8 +483,8 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 		return nil, cliCoded(diagnostics.CodeInvalidGrid, "shape_grid: invalid vertical_align %q", grid.VerticalAlign)
 	}
 	resolved, err := shapegrid.Resolve(&shapegrid.Grid{
-		ColRule: grid.ColRule,
-		Bounds:  bounds, TypeScale: grid.TypeScale, Columns: cols, Rows: rows, ColGap: colGap, RowGap: rowGap, VAlign: align, GrowFill: grid.GrowFill,
+		ColRule: grid.ColRule, BodyPt: max(grid.BodyPt, ctx.TemplateBodyPt()),
+		Bounds: bounds, TypeScale: grid.TypeScale, Columns: cols, Rows: rows, ColGap: colGap, RowGap: rowGap, VAlign: align, GrowFill: grid.GrowFill,
 		Compose: slideBlock && composesSlideBlock(grid), ComposeGrow: slideBlock && growsLoneRow(grid), ComposeBand: slideBlock && scalesToBand(grid), ComposeBandSquare: slideBlock && scalesToBand(grid) && bandScalesToSquare(grid), ComposeZoom: slideBlock && zoomsSlideBlock(grid), KeepTextSizes: grid.KeepTextSizes,
 		CanvasScale: gridCanvasScale(grid, ctx.SlideWidth, ctx.SlideHeight),
 	}, pptx.NewShapeIDAllocator(nil))

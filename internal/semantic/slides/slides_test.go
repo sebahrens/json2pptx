@@ -320,8 +320,12 @@ func TestCompileKPISnapshotComfortableTypeScale(t *testing.T) {
 	if err := json.Unmarshal(slide.Pattern.Overrides, &defaults); err != nil {
 		t.Fatalf("decode KPI defaults: %v", err)
 	}
-	if defaults.BigSize < 40 || defaults.SmallSize < 16 {
-		t.Errorf("compiled KPI sizes = %.0f/%.0fpt, want >=40/16pt", defaults.BigSize, defaults.SmallSize)
+	// The label size is a step of the type scale (14pt): the engine settles an
+	// off-scale size such as 16pt onto it and reports TEXT_SIZE_OFF_TARGET for
+	// an authored one, and the comfortable scale then grows the label to its
+	// ceiling (go-slide-creator-jbugk).
+	if defaults.BigSize < 40 || defaults.SmallSize < 14 {
+		t.Errorf("compiled KPI sizes = %.0f/%.0fpt, want >=40/14pt", defaults.BigSize, defaults.SmallSize)
 	}
 }
 

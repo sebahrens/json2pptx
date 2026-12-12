@@ -1082,6 +1082,7 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 	g = applyTemplateGrid(g, layouts, slideWidth)
 	g = ReserveMeasuredTitle(g, slide, layouts)
 	g = reserveBodyAnchor(g, slide, layouts)
+	g = reserveBodySize(g, slide, layouts)
 	g = ReserveTakeawayBand(g, slide, layouts)
 	g = reserveCanvasHeadline(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveGridSideDecor(g, slide, layouts, slideWidth, slideHeight)
@@ -1469,6 +1470,46 @@ func reserveBodyAnchor(g GridGeometry, slide deckinput.SlideInput, layouts []typ
 	}
 	g.Zone = &zone
 	return g
+}
+
+// reserveBodySize records the size the template sets body text at
+// (ContentZone.BodyPt): the first body / content placeholder of the slide's
+// layout that declares one, else the template's reference one-content layout's
+// (title-only and blank-title pattern layouts carry no body placeholder). The
+// growth ceilings read it (go-slide-creator-jbugk).
+func reserveBodySize(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata) GridGeometry {
+	if g.Zone == nil {
+		return g
+	}
+	id := g.LayoutID
+	if id == "" {
+		id = slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts)
+	}
+	pt := LayoutBodyPt(slideinfer.FindLayoutByID(layouts, id))
+	if pt == 0 {
+		pt = LayoutBodyPt(template.ChromeReferenceLayout(layouts))
+	}
+	if pt == 0 {
+		return g
+	}
+	zone := *g.Zone
+	zone.BodyPt = pt
+	g.Zone = &zone
+	return g
+}
+
+// LayoutBodyPt is the declared size, in points, of the first body or content
+// placeholder of layout, or 0 when the layout has none or sets no size.
+func LayoutBodyPt(layout *types.LayoutMetadata) float64 {
+	if layout == nil {
+		return 0
+	}
+	for _, ph := range layout.Placeholders {
+		if !types.IsDisclosurePlaceholder(ph) && (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent) && ph.FontSize > 0 {
+			return float64(ph.FontSize) / 100
+		}
+	}
+	return 0
 }
 
 // ReserveMeasuredTitle pulls the content zone's TitleBottom up from the title

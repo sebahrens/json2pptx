@@ -122,10 +122,14 @@ type Grid struct {
 	// "compact" preserve authored sizes; "comfortable" and "presentation"
 	// use progressively larger fill targets and role-specific caps.
 	TypeScale string
-	Columns   []float64 // Column width percentages (sum to 100)
-	Rows      []Row     // Row definitions
-	ColGap    float64   // Column gap in points (1pt = 12700 EMU)
-	RowGap    float64   // Row gap in points (1pt = 12700 EMU)
+	// BodyPt is the template's own body size in points (ContentZone.BodyPt);
+	// 0 when unknown. The growth ceilings of TypeScale are derived from it
+	// (typeScalePolicy).
+	BodyPt  float64
+	Columns []float64 // Column width percentages (sum to 100)
+	Rows    []Row     // Row definitions
+	ColGap  float64   // Column gap in points (1pt = 12700 EMU)
+	RowGap  float64   // Row gap in points (1pt = 12700 EMU)
 	// VAlign controls placement when the resolved rows (fixed heights, auto
 	// heights, and flex rows capped by MaxHeight) sum to less than the
 	// bounds. VAlignStretch (default) re-scales rows to fill; the other
@@ -499,7 +503,10 @@ type ResolvedCell struct {
 	TableSpec           *types.TableSpec // Set when Kind == CellKindTable
 	// TypeScale is the grid's type-scale mode, recorded on a table cell so
 	// the table grows by the same policy as shape text (Kind == CellKindTable).
-	TypeScale   string
+	TypeScale string
+	// BodyPt is the template's own body size (Grid.BodyPt), recorded with
+	// TypeScale on a table cell: the table's grow ceiling follows it.
+	BodyPt      float64
 	IconSpec    *IconSpec          // Set when Kind == CellKindIcon
 	ImageSpec   *ImageSpec         // Set when Kind == CellKindImage
 	DiagramSpec *types.DiagramSpec // Set when Kind == CellKindDiagram

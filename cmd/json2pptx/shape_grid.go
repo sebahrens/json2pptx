@@ -284,10 +284,13 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 		RowGap:    rowGap,
 		VAlign:    vAlign,
 		GrowFill:  input.GrowFill,
+		BodyPt:    input.BodyPt,
 	}
 	if zone != nil {
 		grid.AnchorY = zone.BodyTop
 		grid.TextLeft = zone.TextLeft
+		input.StampBodyPt(zone.BodyPt)
+		grid.BodyPt = input.BodyPt
 		grid.DefaultGapPt = zone.GutterPt
 	}
 	grid.Compose = slideBlock && composesSlideBlock(input)
@@ -469,7 +472,7 @@ func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []
 		},
 		Style:            cell.TableSpec.Style,
 		ColumnAlignments: cell.TableSpec.ColumnAlignments,
-		GrowMaxFont:      generator.TableGrowCeiling(cell.TypeScale),
+		GrowMaxFont:      generator.TableGrowCeilingFor(cell.TypeScale, cell.BodyPt),
 	}
 	if len(resolvers) > 0 {
 		cfg.StyleResolver = resolvers[0]

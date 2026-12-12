@@ -61,6 +61,32 @@ type ShapeGridInput struct {
 	// font sizes are rendered as written instead of settling onto the type
 	// scale. Never read from JSON; set by applyDefaults.
 	KeepTextSizes bool `json:"-"`
+
+	// BodyPt is the template's own body size in points (ContentZone.BodyPt),
+	// the growth ceiling's source (tokens.GrowBodyCeilingPt). The slide's grid
+	// takes it from its content zone and a pattern's grid from its expansion
+	// context; StampBodyPt hands it to every nested grid, so a half-width
+	// pane grows to the template's ceiling and not to a pane-width one
+	// (go-slide-creator-jbugk). Never read from JSON.
+	BodyPt float64 `json:"-"`
+}
+
+// StampBodyPt sets the template body size on g and on every grid nested in its
+// cells that has none of its own. pt <= 0 changes nothing.
+func (g *ShapeGridInput) StampBodyPt(pt float64) {
+	if g == nil || pt <= 0 {
+		return
+	}
+	if g.BodyPt <= 0 {
+		g.BodyPt = pt
+	}
+	for i := range g.Rows {
+		for _, cell := range g.Rows[i].Cells {
+			if cell != nil {
+				cell.Grid.StampBodyPt(g.BodyPt)
+			}
+		}
+	}
 }
 
 // CompilerSourcePrefix marks a shape_grid the semantic compiler built by hand
