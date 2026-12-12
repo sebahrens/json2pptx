@@ -12,6 +12,30 @@ import (
 // as margin around the middle-anchored block instead.
 const contentStretchMax = 1.6
 
+// elasticCappedRows is fillCappedRows expressed as grid elasticity: the
+// eligible rows of a fully point-capped list get grow weight 1 and a grow_max
+// of contentStretchMax x their natural height, and the grid shares the zone's
+// slack among them up to minFraction of its bounds (grow_fill). The resolver
+// measures the real bounds, so the expander no longer precomputes heights.
+// Lists with an uncapped row stay as authored, as under fillCappedRows.
+func elasticCappedRows(grid *jsonschema.ShapeGridInput, minFraction float64, eligible func(int) bool) {
+	if len(grid.Rows) == 0 {
+		return
+	}
+	for _, row := range grid.Rows {
+		if row.MaxHeight <= 0 || row.AutoHeight || row.Height > 0 {
+			return
+		}
+	}
+	grid.GrowFill = minFraction
+	for i := range grid.Rows {
+		if eligible(i) {
+			grid.Rows[i].Grow = 1
+			grid.Rows[i].GrowMax = math.Round(grid.Rows[i].MaxHeight*contentStretchMax*10) / 10
+		}
+	}
+}
+
 // fillCappedRows gives a content-sized list of UNFILLED rows (statement /
 // metric / label rows separated by rules) enough vertical rhythm to read as
 // the slide's main content. Only selected, point-capped rows receive the

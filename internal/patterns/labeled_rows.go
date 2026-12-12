@@ -470,15 +470,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		RowGap:  ctx.Gap(labeledRowsRowGapPt),
 		Rows:    rows,
 	}
-	// The item rows (the even ones) are elastic: they share the zone's slack up
-	// to a 60% fill, each at most contentStretchMax x its natural height.
-	grid.GrowFill = labeledRowsMinFillFrac
-	for i := range grid.Rows {
-		if i%2 == 0 {
-			grid.Rows[i].Grow = 1
-			grid.Rows[i].GrowMax = math.Round(grid.Rows[i].MaxHeight*contentStretchMax*10) / 10
-		}
-	}
+	elasticCappedRows(grid, labeledRowsMinFillFrac, func(i int) bool { return i%2 == 0 })
 	if style == labeledRowsStyleTab {
 		labeledRowsPointTabs(grid.Rows, lay.labelColW)
 	}
