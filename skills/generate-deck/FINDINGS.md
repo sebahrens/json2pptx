@@ -26,8 +26,7 @@ message is that number, "slide index N" is 0-based).
   `patch_verified: true`: the server applied that patch and re-validated:
   the finding is gone; send it unchanged. A patch
   without the flag holds an `<instruction>` value: write your own words. An over-full slide's message ends `— verified fix:
-  removing /slides/7/options/0/detail … clears this`; a label the layout writes ("RECOMMENDED") is
-  never yours to shorten — cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
+  removing /slides/7/options/0/detail … clears this`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
   fallback does not fit either. `SEMANTIC_UNKNOWN_KIND` /
@@ -35,7 +34,7 @@ message is that number, "slide index N" is 0-based).
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. `evidence.caused_by` names the dropped key; fix it first.
-- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list shaped like raci, risk_heatmap, org, spectrum or issue_tree; `fix.params.value` is the slide.
+- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list shaped like raci, risk_heatmap, org, spectrum, issue_tree; `fix.params.value` is the slide.
 - `SEMANTIC_TITLE_COUNT` (info): a title's count differs from its list's length.
 - `QUALITY_GATE` (error at `slides`) has no fix of its own:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
@@ -44,12 +43,13 @@ message is that number, "slide index N" is 0-based).
 - Composition faults cost 25 points on their slide and count toward
   `max_problem_slides_pct`; none blocks alone, many fail the gate.
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
-  `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny content area): `swap_layout` to `blank-title`.
-  `CONTENT_OVER_CHROME`: drawn content crosses footer/logo art; `set_max_height_pct`.
-  `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words — cut each box to
-  `max_words`, or keep at most `max_boxes` per row.
+  `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny area): `swap_layout` `blank-title`.
+  `CONTENT_OVER_CHROME`: content crosses footer/logo art; `set_max_height_pct`.
+  `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words: cut boxes to
+  `max_words` or keep ≤`max_boxes` per row.
   `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
-  `rendered_pt` a renderer's): shorten the longest or use fewer columns.
+  `rendered_pt` a renderer's): shorten the longest or use fewer.
+  `EXHIBIT_FLOATING` / `EXHIBIT_TEXT_SMALL`: exhibit between empty bands / text far under its room: fill the frame or merge.
 
 ## Raw-deck findings
 

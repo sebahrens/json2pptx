@@ -2295,7 +2295,7 @@ Typical hits: a slide on a layout whose body placeholder sits off the reference 
 **Fix kind:** `set_vertical_align` (executable, `params.align: "center"`) on a pattern slide whose block is not already `center` / `stretch`; otherwise `add_detail_or_resize` (advisory)
 **Emitted at:** preflight, deterministic geometry
 
-**Body placeholder variant (go-slide-creator-yuw4b).** A bullet list in a body placeholder that fills 25-50% of the placeholder's height now reports `VERTICAL_IMBALANCE` (action `review`) with the executable fix `set_vertical_align` (`params.align: "center"`, `params.content` index, `params.placeholder_id`); `repair_slide` writes `content[].vertical_align: "center"` and the finding clears (`TestPlaceholderImbalanceFixClearsTheFinding`). An item that already carries `vertical_align` is skipped. Below 25% the advisory `SPARSE_PLACEHOLDER` is unchanged.
+**Body placeholder variant (go-slide-creator-yuw4b).** A bullet list in a body placeholder that fills 25-50% of the placeholder's height now reports `VERTICAL_IMBALANCE` (action `review`) with the executable fix `set_vertical_align` (`params.align: "center"`, `params.content` index, `params.placeholder_id`); `repair_slide` writes `content[].vertical_align: "center"` and the finding clears (`TestPlaceholderImbalanceFixClearsTheFinding`). An item that already carries `vertical_align` is skipped. DeckSpec slides (every kind but `raw_json2pptx`) do not raise it: the author has no `vertical_align` field there. Below 25% the advisory `SPARSE_PLACEHOLDER` is unchanged.
 
 The slide's grid content hugs one edge of the safe content area: the empty band above or below the ink is at least 1.25in and at least 30% of the zone height larger than the band on the other side — an empty band above a roadmap, or a row of cards pinned to the top (go-slide-creator-u9xfy). Centred content with equal margins is balanced and is not reported; slides with body placeholder content are skipped.
 
@@ -2343,9 +2343,27 @@ Cells that are peers in one grid row — authored with the same paragraph sizes 
 
 `written_pt` is the size the slide XML carries for the cell — its run size times the autofit scale stored on the shape — and `rendered_pt` the size a renderer is expected to draw (`min_pt` / `max_pt` are the row's smallest and largest `rendered_pt`). They differ only for the re-fit case above: such a cell is written at its full size with no stored scale, and the message says so — "…is written at 18.0pt on one line of a box that holds one line, within 12% of its width — a renderer whose font runs wider wraps it and shrinks it to about 16.2pt…" — where a shrink the file holds reads "…is shrunk to about 12.6pt to fit its box…". The re-fit `hint` adds the cure a raw grid has: make the row tall enough for two lines, so a wrap costs a line and not the size. The message used to state the expected re-fit as done (go-slide-creator-bhoo3: "is shrunk to about 16.2pt" on a cell the file and LibreOffice both set at 18pt); `TestSiblingSizeFindingReportsTheWrittenSize` holds `written_pt` to the generated XML. The patterns no longer leave a label in that state where they can avoid it — the sparse-block type step, `comparison-2col` and `next-steps` size the row or column for the wrap ([PATTERNS.md](PATTERNS.md), "A one-line label gets room for a renderer's wrap") — so on a pattern slide the finding means the rows had no height to give: shorten the label. `table-highlight` (the `option_matrix` kind) no longer draws it for its header row: the row is as tall as its labels need at the width a renderer may leave them, so a label that wraps there has its second line and every header keeps the one header size (go-slide-creator-4fz04).
 
+### `EXHIBIT_FLOATING`
+
+**Action:** `review`
+**Pattern:** the slide's pattern (empty for raw `shape_grid`)
+**Fix kind:** `add_detail_or_resize` (advisory: the remedy is another exhibit or a merge, never invented content)
+**Emitted at:** preflight, deterministic geometry
+
+The drawn exhibit floats: the bounding box of its ink (filled shapes, text blocks, images, charts) spans no more than 45% of the content frame's height and leaves at least 18% of that height empty above it and at least 18% below it (go-slide-creator-5q717, go-slide-creator-rvdsy: pillars, a short value chain and a three-label flow sat mid-slide between two blank bands and scored 100). A block hung from the top or sitting on the bottom is not floating; `VERTICAL_IMBALANCE` and the lower-third `SLIDE_UNDERUSED` name those. Skipped: slides with body placeholder content, compose slides, hero statements (`stat-hero`, `pull-quote`, a `big_statement`), supporting bands and slides without a known content frame. `fix.params`: `content_share_pct` (the box's area as a share of the frame), `content_height_pct`, `empty_above_in`, `empty_below_in`, `max_height_pct`, `hint`. Composition fault: 25 points, counts toward the problem-slide share. No shipped exemplar and no deck under `examples/`, `examples/semantic/` or the playbooks raises it (`TestExemplarsDoNotFloatOrReadSmall`; a 49%-tall value chain or process flow sits just inside the limit).
+
+### `EXHIBIT_TEXT_SMALL`
+
+**Action:** `review`
+**Pattern:** the slide's pattern (empty for raw `shape_grid`)
+**Fix kind:** `add_detail_or_resize` (advisory)
+**Emitted at:** preflight, deterministic geometry
+
+The exhibit's typical text (the median by characters, at the size the writer stores) is far smaller than its room would carry: the whole drawing could be scaled up by `min(frame width / ink width, frame height / ink height)`, and the text scaled that much, capped at the deck's type ceiling (`tokens.GrowBodyCeilingPt`: type scale and the template's own body size), would be at least a third larger than it is. A drawing that already fills the frame has no room and is not reported. Skipped as in `EXHIBIT_FLOATING`, and `sources-list`, whose small type is by design. `fix.params`: `text_pt`, `could_be_pt`, `content_share_pct`, `type_ceiling_pt`, `hint`. Composition fault: 15 points, counts toward the problem-slide share.
+
 ### Composition faults
 
-`VERTICAL_IMBALANCE`, `HORIZONTAL_IMBALANCE`, `TEXT_WRAPS_NARROW`, `SIBLING_SIZE_MISMATCH` and `footer_collision` (content on the footer band; fixed by another layout or fewer items, so it asks for no invented content) are the faults an expert sees at a glance and the score used to miss (go-slide-creator-wwmod: five agent journeys reached 100 on slides with content in the top half only, flow boxes of two-word lines and headers at two sizes). They share one scoring rule, `deterministic.CompositionFaultWeight`:
+`VERTICAL_IMBALANCE`, `HORIZONTAL_IMBALANCE`, `TEXT_WRAPS_NARROW`, `SIBLING_SIZE_MISMATCH`, `EXHIBIT_FLOATING` (25), `EXHIBIT_TEXT_SMALL` (15) and `footer_collision` (content on the footer band; fixed by another layout or fewer items, so it asks for no invented content) are the faults an expert sees at a glance and the score used to miss (go-slide-creator-wwmod: five agent journeys reached 100 on slides with content in the top half only, flow boxes of two-word lines and headers at two sizes). They share one scoring rule, `deterministic.CompositionFaultWeight`:
 
 - **25 points** on the slide instead of the review weight of 5, so a slide carrying one scores at most 75 — below `min_score` (80). A `VERTICAL_IMBALANCE` with no executable fix is the exception: review weight, outside the share.
 - All four **count toward the problem-slide share** (`max_problem_slides_pct`, and the breadth penalty on `overall_score`), so three such slides in a deck of six fail the gate through a `QUALITY_GATE` finding that names them. The two whitespace faults were held out of the share while content-sized blocks hung from the body line by default (the calibration corpus's best deck carried three and a human graded it good); the placement policy now composes those blocks (go-slide-creator-yhzxt, [PATTERNS.md](PATTERNS.md)), that deck is clean, and a block that still reports is a fault like the others (`TestCalibrationRanking`, `TestWhitespaceImbalanceCountsTowardProblemShare`).
@@ -2864,6 +2882,8 @@ mutations. Their params include measured cell/slide paths and a hint.
 caption is no smaller than body. Native placeholder roles are explicit;
 raw grids compare only clear display headings with prose, excluding KPI
 figures and 14pt card subheads. Restore the intended hierarchy.
+
+DeckSpec slides (every kind but `raw_json2pptx`) do not raise the grid-heading variant: a kind's compiler owns the heading size (chart_insight's "Key Insights" label is bold at the bullets' own size), so the author has no lever; the pattern owner fixes the sizes.
 
 ### `PANE_FILL_IMBALANCE`
 
@@ -3823,7 +3843,7 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.
 
 - **Severity:** review
-- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. A process slide always gets one, with details.shape (arrow steps, numbered rows, flow diagram, swimlane or bullets): the shape its steps draw. Templates that bind no kind emit it for process only.
+- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. A process slide gets one only when its steps fall back to bullets (details.shape "bullets"); a slide that draws arrow steps, numbered rows, a flow diagram or a swimlane raises nothing, since the author cannot act on a note that it drew as expected. Templates that bind no kind emit it for process only.
 - **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.
 
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`

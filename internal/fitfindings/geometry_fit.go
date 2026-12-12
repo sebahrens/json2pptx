@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -144,6 +145,17 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		imbalance := ctx.imbalanceFinding(measured, slide, si, geom, patternName, safe)
 		if imbalance != nil {
 			findings = append(findings, *imbalance)
+		}
+		// The exhibit's scale against the content frame: a panel floating
+		// between two empty bands, text far smaller than the room carries.
+		// Without a content zone there is no frame to measure against.
+		if geom.Zone != nil && imbalance == nil {
+			if f := exhibitFloatingFinding(measured.Ink, safe, &slide, si, patternName); f != nil {
+				findings = append(findings, *f)
+			}
+			if f := exhibitTextSmallFinding(measured, safe, &slide, si, patternName, input.TypeScale, geom.Zone.BodyPt); f != nil {
+				findings = append(findings, *f)
+			}
 		}
 		// A block over an empty lower third that neither check above names:
 		// its cells clear the coverage threshold and it sits centred.
@@ -287,7 +299,10 @@ type GeomAccumulator struct {
 	ruledCell bool
 	// tables counts the table cells walked: an imbalance finding on a slide
 	// that holds one names the table's own remedies.
-	tables        int
+	tables int
+	// textSizes is every text run's written size and length, scaled by the
+	// stored autofit, for the typical-size measure (exhibitTextPt).
+	textSizes     []textSize
 	ReviewText    []LayoutReviewText
 	reviewVisuals []layoutReviewVisual
 	ReviewPanes   []LayoutReviewPane
@@ -521,6 +536,7 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		a.noteNarrowWrap(cellPath+"/shape/text", txt, availPt, cell)
 	}
 	blockW, blockH := a.M.TextBlockPt(txt, math.Max(availPt, 1))
+	a.noteTextSizes(cell, txt)
 	a.recordLayoutText(cell, cellPath, txt, in, availPt)
 	if txt.Rotated() {
 		// The block was measured along the text's own axis; on the slide it
@@ -1291,4 +1307,23 @@ func zoneBodyTop(zone *shapegrid.ContentZone) int64 {
 		return 0
 	}
 	return zone.BodyTop
+}
+
+// textSize is one paragraph's size in points and its length in characters.
+type textSize struct {
+	pt    float64
+	chars int
+}
+
+// noteTextSizes records the sizes a shape's paragraphs are drawn at.
+func (a *GeomAccumulator) noteTextSizes(cell shapegrid.ResolvedCell, txt geomText) {
+	scale := 1.0
+	if cell.AutofitScale > 0 && cell.AutofitScale < 1 {
+		scale = cell.AutofitScale
+	}
+	for _, p := range txt.Paragraphs {
+		if n := utf8.RuneCountInString(strings.TrimSpace(p.Text)); n > 0 && p.SizePt > 0 {
+			a.textSizes = append(a.textSizes, textSize{pt: p.SizePt * scale, chars: n})
+		}
+	}
 }

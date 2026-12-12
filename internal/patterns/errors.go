@@ -379,6 +379,8 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeHorizontalImbalance, "slide content leaves a wide empty band on one side"},
 	{ErrCodeTextWrapsNarrow, "text wraps into a tall column of very short lines"},
 	{ErrCodeSiblingSizeMismatch, "sibling cells render at different font sizes"},
+	{ErrCodeExhibitFloating, "exhibit floats between two empty bands in the content frame"},
+	{ErrCodeExhibitTextSmall, "exhibit text is far smaller than the content frame would carry"},
 	{ErrCodeTextExceedsShape, "text is wider than the shape's text area"},
 	{ErrCodeSparseFill, "large filled shape is mostly empty"},
 	{ErrCodeSlideUnderused, "slide content covers too little of the safe area"},
