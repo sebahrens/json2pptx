@@ -146,6 +146,9 @@ type consultingCanvas struct {
 	image       *jsonschema.GridImageInput
 	table       *jsonschema.TableInput
 	tableLegend string
+	// tablePreferPt asks tableGrid for a larger body size than the 12pt floor
+	// when the measured rows still fit the frame.
+	tablePreferPt float64
 }
 
 func (c *consultingCanvas) refuse(message string) error {
@@ -217,17 +220,31 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		}
 		rows = append(rows, texts)
 	}
-	need := 0.0
-	for _, row := range rows {
-		rowHeight := 12*1.2 + 7.2 // generator.compactRowHeight: 1.2 line height plus both cell margins
-		for i, text := range row {
-			m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, 12, widths[i]-91440, 0)
-			if err != nil {
-				return nil, err
+	measure := func(pt float64) (float64, error) {
+		need := 0.0
+		for _, row := range rows {
+			rowHeight := (pt*12 + 72) / 10 // generator.compactRowHeight: 1.2 line height plus both cell margins
+			for i, text := range row {
+				m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, pt, widths[i]-91440, 0)
+				if err != nil {
+					return 0, err
+				}
+				rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
 			}
-			rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
+			need += rowHeight
 		}
-		need += rowHeight
+		return need, nil
+	}
+	pt := 12.0
+	need, err := measure(pt)
+	if err != nil {
+		return nil, err
+	}
+	if c.tablePreferPt > pt {
+		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+44+c.ctx.Gap(8) <= c.h {
+			pt, need = c.tablePreferPt, bigger
+			c.table.MinimumFontSize = int(pt * 100)
+		}
 	}
 	legendH := 44.0
 	gap := c.ctx.Gap(8)

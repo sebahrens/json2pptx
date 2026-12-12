@@ -88,7 +88,7 @@ Additional kinds use measured fit refusals rather than degrading to bullets.
 | Kind | Content contract | Pattern | Fit behavior |
 |---|---|---|---|
 | `raci` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, exactly one A per row; printed legend. | `raci-matrix` | Measured fit refusal; preserve required content |
-| `status_board` | `columns` 2–5, `rows` 3–10 `{workstream, statuses, trend?, comment?}`; red/amber/green per column, trend up/flat/down. Used status inks require contrast; optional `rag_colors`. | `status-board` | Measured fit refusal; preserve required content |
+| `status_board` | `columns` 1–5, `rows` 3–10 `{workstream, statuses, value?, emphasis?, trend?, comment?}`; red/amber/green per column, trend up/flat/down; `status_labels` puts a word beside each dot, `value_header` adds a plain value column, `emphasis` tints a (breached) row. Used status inks require contrast; optional `rag_colors`. | `status-board` | Measured fit refusal; preserve required content |
 | `checklist` | `items` 3–10 `{label, state: done\|open\|blocked, detail?}`; states have text and symbols. | `checklist` | Measured fit refusal; preserve required content |
 | `prose_2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. | `prose-2col` | Measured fit refusal; preserve required content |
 | `ipo_flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. | `ipo-flow` | Measured fit refusal; preserve required content |
