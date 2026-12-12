@@ -21,7 +21,7 @@ func composeUsesMeasuredLayout(c *ComposeInput) bool {
 	if c.GapSet && c.Gap == 0 {
 		return true
 	}
-	if c.Gaps != nil || c.Divider || c.Banner != nil || c.Callout != nil || c.SmartCompose || composeElasticMix(c) {
+	if c.Gaps != nil || c.Divider || c.Banner != nil || c.Callout != nil || c.SmartCompose || composeElasticMix(c) || composeFiniteStack(c) {
 		return true
 	}
 	for _, s := range c.Segments {
@@ -39,6 +39,24 @@ func composeElasticPane(s SegmentInput) bool {
 	return s.HasDiagram() || s.Image != nil
 }
 
+// composeStackElastic is composeElasticPane for a vertical stack: a pull quote
+// beside a native text or table pane also draws to the height it is given (its
+// type follows the box), so it takes the slack the table does not.
+func composeStackElastic(c *ComposeInput, s SegmentInput) bool {
+	if composeElasticPane(s) {
+		return true
+	}
+	if s.Pattern.Name != "pull-quote" {
+		return false
+	}
+	for _, o := range c.Segments {
+		if composeFinitePane(o) {
+			return true
+		}
+	}
+	return false
+}
+
 // composeElasticMix reports a vertical stack of panes whose shares were not
 // authored and that holds both a chart / image and a pane with content to
 // measure: the content panes take their measured need and the chart / image
@@ -54,7 +72,7 @@ func composeElasticMix(c *ComposeInput) bool {
 		if s.SizePct > 0 || s.Size == "content" {
 			continue
 		}
-		if composeElasticPane(s) {
+		if composeStackElastic(c, s) {
 			elastic = true
 		} else {
 			measured = true
@@ -62,6 +80,30 @@ func composeElasticMix(c *ComposeInput) bool {
 	}
 	return elastic && measured
 }
+
+// composeFinitePane reports whether a segment is a native text or table: a
+// pane with a ceiling, drawn no larger than its largest type step or row
+// pitch whatever height it is given.
+func composeFinitePane(s SegmentInput) bool {
+	return composeNativeLeafCount(s) == 1 && (s.Table != nil || s.Text != nil)
+}
+
+// composeFiniteStack reports a vertical stack of panes whose shares were not
+// authored and that are all text or table panes: together they can hold less
+// than the area, and the slack is spread as even gaps with the block centred
+// (composeFiniteShares) instead of leaving a band under it.
+func composeFiniteStack(c *ComposeInput) bool {
+	if c.Direction != "vertical" || len(c.Segments) < 2 {
+		return false
+	}
+	for _, s := range c.Segments {
+		if s.SizePct > 0 || s.Size != "" || !composeFinitePane(s) {
+			return false
+		}
+	}
+	return true
+}
+
 func composeSeams(c *ComposeInput, ctx patterns.ExpandContext) []float64 {
 	out := make([]float64, len(c.Segments)-1)
 	for i := range out {
@@ -354,9 +396,12 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 		}
 		return sizes, nil
 	}
+	if fin, ok := composeFiniteShares(c, ctx, grids, bounds, needs, axis); ok {
+		return fin, nil
+	}
 	if wide, ok := composeHorizontalShares(c, ctx, grids, bounds, sizes, remaining, axis); ok {
 		sizes = wide
-	} else if elastic, ok := composeElasticShares(c, sizes, needs, remaining, axis); ok {
+	} else if elastic, ok := composeElasticShares(c, ctx, grids, bounds, sizes, needs, remaining, axis); ok {
 		sizes = elastic
 	} else {
 		for i := range sizes {
@@ -378,34 +423,69 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 // the weights.
 const composeElasticMinPct = 35.0
 
+// composeElasticKeepPct is the share of the stack the chart / image / quote
+// panes keep before a text or table pane grows its type or row pitch into the
+// rest: a chart a table has squeezed to its minimum reads as a decoration.
+const composeElasticKeepPct = 60.0
+
 // composeElasticShares splits the implicit share of a vertical elastic mix
 // (composeElasticMix): each content pane takes its measured need (plus its
 // frame) and the chart / image panes share what is left equally. It reports
 // false when the stack is not such a mix or the needs leave the elastic panes
 // under composeElasticMinPct.
-func composeElasticShares(c *ComposeInput, sizes, needs []float64, remaining, axis float64) ([]float64, bool) {
+func composeElasticShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, bounds []patterns.LayoutBounds, sizes, needs []float64, remaining, axis float64) ([]float64, bool) {
 	if !composeElasticMix(c) {
 		return nil, false
 	}
 	frame := 2 * float64(subGridInsetEMU) / types.EMUPerPoint
 	out := append([]float64(nil), sizes...)
-	left, elastic := remaining, 0
+	// A text or table pane takes its measured need; the room the elastic
+	// panes can spare over composeElasticKeepPct goes to its larger type step
+	// or row pitch (stackPane), so a table is not left at its compact rows
+	// beside a quote or chart that has room to give.
+	fill, ceilingPt := shapegrid.TextGrowPolicy(c.TypeScale, ctx.LayoutBounds.Width, 0)
+	leaves := composeLeafBounds(c, bounds, ctx)
+	panes := make([]stackPane, len(c.Segments))
+	idx := []int{}
 	for i, s := range c.Segments {
-		if s.SizePct > 0 || s.Size == "content" {
+		if s.SizePct > 0 || s.Size == "content" || composeStackElastic(c, s) {
 			continue
 		}
-		if composeElasticPane(s) {
-			elastic++
-			continue
+		panes[i] = stackPane{min: needs[i] + frame}
+		if p, ok := composeFinitePaneCeiling(c, ctx, i, grids[i], leaves[i], needs[i], axis, fill, ceilingPt); ok {
+			panes[i] = p
 		}
-		out[i] = math.Ceil((needs[i]+frame)/axis*1000) / 10
+		idx = append(idx, i)
+	}
+	sub := make([]stackPane, len(idx))
+	minSum := 0.0
+	for n, i := range idx {
+		sub[n] = panes[i]
+		minSum += panes[i].min
+	}
+	room := remaining/100*axis - minSum - composeElasticKeepPct/100*axis
+	h := make([]float64, len(idx))
+	for n := range idx {
+		h[n] = sub[n].min
+	}
+	if room > 0 {
+		h, _ = growStackPanes(sub, room)
+	}
+	left, elastic := remaining, 0
+	for n, i := range idx {
+		out[i] = math.Ceil(h[n]/axis*1000) / 10
 		left -= out[i]
+	}
+	for _, s := range c.Segments {
+		if s.SizePct <= 0 && s.Size != "content" && composeStackElastic(c, s) {
+			elastic++
+		}
 	}
 	if left < composeElasticMinPct {
 		return nil, false
 	}
 	for i, s := range c.Segments {
-		if s.SizePct <= 0 && s.Size != "content" && composeElasticPane(s) {
+		if s.SizePct <= 0 && s.Size != "content" && composeStackElastic(c, s) {
 			out[i] = math.Round(left/float64(elastic)*100) / 100
 		}
 	}
@@ -588,6 +668,14 @@ func mergeMeasuredPanes(c *ComposeInput, grids []*jsonschema.ShapeGridInput, siz
 		available -= g
 	}
 	grid := &jsonschema.ShapeGridInput{ColGap: composeZeroGapPt, RowGap: composeZeroGapPt, VerticalAlign: "top"}
+	// Panes that hold less than the area (composeFiniteShares) keep their
+	// size: the seams take the rest as even gaps and the block is centred, so
+	// the gap above the first pane and below the last equals them.
+	balanced := c.Direction == "vertical" && composeFiniteStack(c) && composeSlackShare(sizes) > 0.5
+	if balanced {
+		seams = composeBalancedSeams(seams, axis, available*composeSharesSum(sizes)/100)
+		grid.VerticalAlign = "center"
+	}
 	var widths []float64
 	var cells []*jsonschema.GridCellInput
 	var rules []int
@@ -595,10 +683,15 @@ func mergeMeasuredPanes(c *ComposeInput, grids []*jsonschema.ShapeGridInput, siz
 		pane := &jsonschema.GridCellInput{Grid: g}
 		length := available * sizes[i] / 100
 		if c.Direction == "horizontal" {
+			composeCentreShortPane(g)
 			widths = append(widths, length)
 			cells = append(cells, pane)
 		} else {
-			grid.Rows = append(grid.Rows, jsonschema.GridRowInput{Height: length / axis * 100, Cells: []*jsonschema.GridCellInput{pane}})
+			row := jsonschema.GridRowInput{Height: length / axis * 100, Cells: []*jsonschema.GridCellInput{pane}}
+			if balanced {
+				row.MaxHeight = math.Ceil(length) + 1
+			}
+			grid.Rows = append(grid.Rows, row)
 		}
 		if i == len(grids)-1 {
 			continue
@@ -845,4 +938,45 @@ func composeHorizontalShares(c *ComposeInput, ctx patterns.ExpandContext, grids 
 func composeWidthGrow(c *ComposeInput, axisPt float64) float64 {
 	_, ceiling := shapegrid.TextGrowPolicy(c.TypeScale, int64(axisPt*types.EMUPerPoint), 0)
 	return math.Min(math.Max(ceiling/12, 1), 1.6)
+}
+
+func composeSharesSum(sizes []float64) float64 {
+	sum := 0.0
+	for _, v := range sizes {
+		sum += v
+	}
+	return sum
+}
+
+// composeSlackShare is the share of the axis the panes leave unclaimed.
+func composeSlackShare(sizes []float64) float64 { return 100 - composeSharesSum(sizes) }
+
+// composeBalancedSeams widens each seam so the gaps between panes and the
+// margin above the first and below the last are equal: blockPt is the height
+// of the panes, axis the height of the stack.
+func composeBalancedSeams(seams []float64, axis, blockPt float64) []float64 {
+	out := append([]float64(nil), seams...)
+	if len(out) == 0 {
+		return out
+	}
+	gap := (axis - blockPt) / float64(len(out)+2)
+	for i := range out {
+		out[i] = math.Max(out[i], gap)
+	}
+	return out
+}
+
+// composeCentreShortPane centres a side-by-side pane whose rows are all
+// content-sized (a KPI row, a stat): beside a taller pane it hangs from the top
+// over an empty band otherwise (go-slide-creator-2kee4).
+func composeCentreShortPane(g *jsonschema.ShapeGridInput) {
+	if g == nil || len(g.Rows) == 0 || g.VerticalAlign != "" && g.VerticalAlign != "top" && g.VerticalAlign != "auto" {
+		return
+	}
+	for _, row := range g.Rows {
+		if row.MaxHeight <= 0 && row.Height <= 0 {
+			return
+		}
+	}
+	g.VerticalAlign = "center"
 }

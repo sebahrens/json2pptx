@@ -182,6 +182,15 @@ func RegionSizePct(region map[string]any) float64 {
 // regionWeight is a region kind's claim on space a share was not authored
 // for: a stat needs less than the timeline or table stacked with it, and a
 // chart more than either (go-slide-creator-vae7f).
+//
+// It is a design constant, not a measurement: this package has no font
+// metrics. The engine measures what it can when it expands the grid (a text
+// row in a rows / main_* stack, a table's grown height, the width of a text or
+// table column: cmd/json2pptx regions_stack.go, stack_balance.go,
+// regions_columns.go) and these weights, regionColumnWeightOf and
+// regionMinHeightPct seed only the shares of regions that are not measured:
+// stacks with no text region, a chart's or a pattern's share, and any share an
+// author wrote (go-slide-creator-2kee4).
 var regionWeight = map[string]float64{RegionStat: 2, RegionChart: 4, RegionCycle: 4, RegionOptionMatrix: 4, RegionRiskHeatmap: 4, RegionBridge: 4}
 
 func regionWeightOf(r map[string]any) float64 {
@@ -577,9 +586,9 @@ func CompileRegions(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	}
 
 	rebalance := !cycleLeadsStack(arrangement, regions)
-	if arrangement == ArrangeRows {
-		// A rows slide keeps every authored size_pct as written.
-		rebalance = !anyRegionSizeAuthored(regions)
+	if arrangement == ArrangeRows || arrangement == ArrangeColumns {
+		// A rows or columns slide keeps every authored size_pct as written.
+		rebalance = rebalance && !anyRegionSizeAuthored(regions)
 	}
 	grid, cellPaths := regionGrid(arrangement, axis, stack, builds, rebalance)
 	if err := applyRegionSeams(grid, builds, in.Body); err != nil {
@@ -737,7 +746,13 @@ func regionGrid(arrangement string, axis, stack []float64, builds []regionBuild,
 			cells[i] = b.cell
 			paths[i] = cellAt(0, i)
 		}
-		return &deckinput.ShapeGridInput{Columns: shareColumns(axis), Rows: []deckinput.GridRowInput{{Cells: cells}}}, paths
+		g := &deckinput.ShapeGridInput{Columns: shareColumns(axis), Rows: []deckinput.GridRowInput{{Cells: cells}}}
+		// With no share authored, the engine measures the text and table
+		// columns and re-splits the width (go-slide-creator-2kee4).
+		if rebalanceStack {
+			g.Source = jsonschema.CompilerRegionsColumnsSource
+		}
+		return g, paths
 	}
 }
 

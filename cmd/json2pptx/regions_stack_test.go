@@ -203,10 +203,19 @@ func TestRegionsStackTableAboveTextTakesTheSlack(t *testing.T) {
 	grid := &jsonschema.ShapeGridInput{Source: jsonschema.CompilerRegionsStackSource, Columns: json.RawMessage("1"), TypeScale: "comfortable",
 		Rows: []jsonschema.GridRowInput{table, text}}
 	rebalanceRegionsStack(grid, ctx, bounds)
-	if r := grid.Rows[0]; r.Height != 0 || r.Flex <= 0 {
-		t.Errorf("the table row must be elastic: height=%v flex=%v", r.Height, r.Flex)
+	// Table and text both have a ceiling and the area holds more than that,
+	// so neither is stretched: the table takes its grown size, the text its
+	// step, and the rest is spread as even gaps (stack_balance.go).
+	if r := grid.Rows[0]; r.Height <= 0 || r.Flex != 0 || r.MaxHeight <= 0 {
+		t.Errorf("the table row must hold its grown size: height=%v flex=%v max=%v", r.Height, r.Flex, r.MaxHeight)
 	}
 	if got := grid.Rows[1].Height; got <= 0 || got >= 40 {
 		t.Errorf("a one-line text under a heading keeps %.1f%%, want its need at the body step (under the 50%% it had)", got)
+	}
+	if grid.VerticalAlign != "center" || grid.RowGap < regionsStackDefaultGapPt {
+		t.Errorf("the block is not centred with at least the default gap: vertical_align=%q row_gap=%v", grid.VerticalAlign, grid.RowGap)
+	}
+	if grid.Rows[0].Height <= grid.Rows[1].Height {
+		t.Errorf("the table holds %.1f%% beside a one-line text's %.1f%%, want it to take the room", grid.Rows[0].Height, grid.Rows[1].Height)
 	}
 }

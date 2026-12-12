@@ -34,7 +34,8 @@ import (
 // regionsStackVisualMinPct is the least share of the stack the measured text
 // leaves the pattern region stacked with it, by pattern: the shares these
 // regions read in on the shortest shipped content area
-// (slides.regionMinHeightPct). A region under a heading needs
+// (slides.regionMinHeightPct). They are design floors, not measurements (see
+// stackVisualMin) and stay a table. A region under a heading needs
 // regionsStackHeadingPct more.
 var regionsStackVisualMinPct = map[string]float64{"stat-hero": 35, "timeline-horizontal": 45}
 
@@ -111,26 +112,29 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 		}
 	}
 	changed, grows, ok := stackShareChange(grid, textRows, desired)
-	if !ok || !changed {
+	if !ok || !changed && !stackAllTables(grid, visualRows) {
 		return
 	}
 	textSum := 0.0
 	for _, d := range desired {
 		textSum += d
 	}
-	if grows && !stackGrowthFits(grid, ctx, bounds, stackGrowth{
+	if changed && grows && !stackGrowthFits(grid, ctx, bounds, stackGrowth{
 		textRows: textRows, visualRows: visualRows, texts: texts, desired: desired,
 		textSum: textSum, total: total, pctBase: pctBase, availPt: availPt, k: k,
 	}) {
 		return
 	}
-	for n, i := range textRows {
-		grid.Rows[i].Height = desired[n]
+	if changed {
+		for n, i := range textRows {
+			grid.Rows[i].Height = desired[n]
+		}
+		// The visual rows are elastic: they share what the text rows leave.
+		for _, j := range visualRows {
+			grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
+		}
 	}
-	// The visual rows are elastic: they share what the text rows leave.
-	for _, j := range visualRows {
-		grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
-	}
+	balanceStackSlack(grid, bounds, k, textRows, visualRows, texts)
 }
 
 // stackShareChange compares the wanted text shares with the rows' current
@@ -209,7 +213,11 @@ func regionsStackTextSteps(m regionTextMeasure, ceilingPt float64) []float64 {
 }
 
 // stackVisualMin is the smallest share the visual rows can be given and still
-// hold their content. ok is false when a region pattern is malformed.
+// hold their content. A table is measured (regionTableNeedPt); a pattern, chart
+// or image keeps a design floor (regionVisualMinPct): that a pattern expands
+// without an overflow finding at a sliver of the stack (regionPatternFits)
+// does not make it read as an exhibit, so the floor is a design constant, not
+// a measurement. ok is false when a region pattern is malformed.
 func stackVisualMin(grid *jsonschema.ShapeGridInput, visualRows []int, pctBase, availPt float64) (visualMin float64, ok bool) {
 	for _, j := range visualRows {
 		if table := regionTableOf(grid.Rows[j].Cells[0]); table != nil {
@@ -431,7 +439,7 @@ func hasRegionsStack(grid *jsonschema.ShapeGridInput) bool {
 	if grid == nil {
 		return false
 	}
-	if grid.Source == jsonschema.CompilerRegionsStackSource {
+	if grid.Source == jsonschema.CompilerRegionsStackSource || grid.Source == jsonschema.CompilerRegionsColumnsSource {
 		return true
 	}
 	for _, row := range grid.Rows {

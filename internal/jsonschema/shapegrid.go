@@ -144,6 +144,12 @@ const CompilerSourcePrefix = "compiler:"
 // and gives the region stacked with it the rest of the height.
 const CompilerRegionsStackSource = CompilerSourcePrefix + "regions-stack"
 
+// CompilerRegionsColumnsSource stamps the grid of a regions slide's columns
+// arrangement whose shares were not authored: the engine measures its text and
+// table regions in their columns when it expands the grid and re-splits the
+// width by what they need.
+const CompilerRegionsColumnsSource = CompilerSourcePrefix + "regions-columns"
+
 // GridBoundsInput defines the bounding rectangle as percentages of slide dimensions.
 type GridBoundsInput struct {
 	X      float64 `json:"x"`
