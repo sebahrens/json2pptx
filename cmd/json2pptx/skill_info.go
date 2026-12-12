@@ -408,6 +408,9 @@ func previewStatus(res *layoutpreview.Result, err error) *skillPreviewStatus {
 type skillCanonicalLayoutAvailability struct {
 	Available   []string `json:"available"`
 	Unavailable []string `json:"unavailable"`
+	// Note says, when the template has more layouts than the canonical set,
+	// that kinds bind to the others (go-slide-creator-fdjlj).
+	Note string `json:"note,omitempty"`
 }
 
 func canonicalLayoutAvailability(ids map[string]string) *skillCanonicalLayoutAvailability {
@@ -700,6 +703,9 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 	}
 	canonicalIDs := layout.ResolveAllCanonicalLayouts(analysis.Layouts)
 	info.CanonicalLayoutAvailability = canonicalLayoutAvailability(canonicalIDs)
+	if extra := len(analysis.Layouts) - len(canonicalIDs); extra > 0 {
+		info.CanonicalLayoutAvailability.Note = fmt.Sprintf("%d more layouts than the canonical set: table, chart_insight, executive_summary, image_case, quote, big_statement and kpi_snapshot slides bind to the one whose placeholders fit; a slide's layout may name a title-only one (layout_names)", extra)
+	}
 	info.CanonicalLayoutIDs = canonicalIDs
 
 	// Always include table_styles (empty array, never null).

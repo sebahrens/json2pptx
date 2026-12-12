@@ -37,8 +37,14 @@ var implicitKinds = map[string]bool{
 	// Layouts the template's own names and placeholders mark (a team layout
 	// with a photo and a text box per person, a quote, a statement, a
 	// big-number layout): implicitTaggedBindings.
-	"team":          true,
-	"photo_grid":    true,
+	//
+	// team and photo_grid stay drawn: one text box per person holds name,
+	// role and bio in one style, so the layout's render has no hierarchy (cern:
+	// text over a card, kent: three equal lines), where the drawn card has a
+	// bold name and a role line (go-slide-creator-fdjlj renders). A template
+	// that wants them on its layout binds them with a layout_hints entry.
+	"team":          false,
+	"photo_grid":    false,
 	"quote":         true,
 	"big_statement": true,
 	"stat":          true,
@@ -195,11 +201,6 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 	return nil, base
 }
 
-// statValueMaxChars is how many characters a stat layout's value box takes:
-// it is a big-figure frame, and its own estimate (one character at 55pt) is
-// the placeholder's, not the figure's.
-const statValueMaxChars = 8
-
 // kindBinding is one kind a layout serves and the layout entry that carries
 // its slot names.
 type kindBinding struct {
@@ -227,9 +228,8 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
 		Variant: variantName(lm.Name), Implicit: true,
 	}
-	// shrink halves each text slot's character estimate (see below); a stat
-	// layout's value box is sized for a short figure whatever its estimate says.
-	shrink := true
+	// A text slot is measured against its placeholder's frame and type size
+	// (slides.SlotBox); a stat value must also stay on one line.
 	layoutOf := func(pairs ...[2]any) slides.KindLayout {
 		l := base
 		l.Slots = map[string]int{"title": 0}
@@ -239,17 +239,15 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 			ph := p[1].(types.PlaceholderInfo)
 			l.Slots[slot] = 0
 			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
-				// Half the placeholder's character estimate: a designer's
-				// small text box that the estimate calls full renders under
-				// the readable minimum, and the render then refuses the
-				// deck, which the drawn pattern would not have.
-				if shrink {
-					l.Slots[slot] = ph.MaxChars / 2
-				} else {
-					l.Slots[slot] = ph.MaxChars
-					if strings.HasSuffix(slot, "value") || slot == "value" {
-						l.Slots[slot] = statValueMaxChars
+				single := strings.HasSuffix(slot, "value")
+				if box, ok := slides.NewSlotBox(ph, single); ok {
+					if l.Boxes == nil {
+						l.Boxes = map[string]slides.SlotBox{}
 					}
+					l.Boxes[slot] = box
+				} else {
+					// Frame or type size unknown: half the estimate.
+					l.Slots[slot] = ph.MaxChars / 2
 				}
 			}
 			if ph.ID != slot {
@@ -291,14 +289,12 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 		}
 		out = append(out, kindBinding{"big_statement", layoutOf(pairs...)})
 	case s.chart+s.table == 0 && hasTag(lm, "big-number") && (len(s.bodies) == 2 || len(s.bodies) == 3):
-		shrink = false
 		pairs := [][2]any{{"value", s.bodies[0]}, {"label", s.bodies[1]}}
 		if len(s.bodies) == 3 {
 			pairs = append(pairs, [2]any{"context", s.bodies[2]})
 		}
 		out = append(out, kindBinding{"stat", layoutOf(pairs...)})
 	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4 && len(s.bodies)%2 == 0:
-		shrink = false
 		var pairs [][2]any
 		for i := 0; i < len(s.bodies)/2; i++ {
 			n := strconv.Itoa(i + 1)
