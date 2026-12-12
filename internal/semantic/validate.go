@@ -1828,15 +1828,19 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 	if !s.requireUsableContent(path, slide.Kind, "options", slide.Body, options) {
 		return
 	}
+	to, becomes := degradeToBullets, "degrades to a scored bullet list"
+	if slides.OptionMatrixFallsBackToTable(slide.Body) {
+		to, becomes = degradeToTable, "renders as a native table with the recommended row marked"
+	}
 	if criteria < 2 || criteria > 6 {
 		s.degrade(path+"."+criteriaField,
-			fmt.Sprintf("table-highlight scores 2–6 criteria; found %d — group them or split the matrix across two slides (otherwise this slide degrades to a scored bullet list)", criteria),
-			"table-highlight", degradeToBullets, degradeCountOutOfRange)
+			fmt.Sprintf("table-highlight scores 2–6 criteria; found %d — group them or split the matrix across two slides (otherwise this slide %s)", criteria, becomes),
+			"table-highlight", to, degradeCountOutOfRange)
 	}
 	if options < 2 || options > 6 {
 		s.degrade(path+"."+optionsField,
-			fmt.Sprintf("table-highlight scores 2–6 options; found %d — shortlist them or split the matrix across two slides (otherwise this slide degrades to a scored bullet list)", options),
-			"table-highlight", degradeToBullets, degradeCountOutOfRange)
+			fmt.Sprintf("table-highlight scores 2–6 options; found %d — shortlist them or split the matrix across two slides (otherwise this slide %s)", options, becomes),
+			"table-highlight", to, degradeCountOutOfRange)
 	}
 
 	// One score per criterion is the matrix's own contract: a row with fewer
@@ -1883,15 +1887,32 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 	if criteria >= 2 && criteria <= 6 && options >= 2 && options <= 6 {
 		if i, field, actual, limit, exceeded := slides.OptionMatrixDetailBudgetIssue(slide.Body); exceeded {
 			s.degradeFix(fmt.Sprintf("%s.%s[%d].%s", path, optionsField, i, field),
-				fmt.Sprintf("option %d %s is %d characters, above the %d-character budget for this matrix; shorten the descriptor or split the matrix (otherwise it degrades to scored bullets)", i+1, field, actual, limit),
+				fmt.Sprintf("option %d %s is %d characters, above the %d-character budget for this matrix; shorten the descriptor or split the matrix (otherwise it %s)", i+1, field, actual, limit, becomes),
 				&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": actual, "max_chars": limit}},
-				"table-highlight", degradeToBullets, degradeBudgetExceeded)
+				"table-highlight", to, degradeBudgetExceeded)
 			return
 		}
-		if !slides.OptionMatrixPatternFeasible(slide.Body) {
+		// Every score that keeps the matrix from its visual is named at its own
+		// cell, with the length measured and the length that fits
+		// (go-slide-creator-et3e3).
+		issues := slides.OptionMatrixScoreIssues(slide.Body)
+		for _, it := range issues {
+			cell := fmt.Sprintf("%s.%s[%d].scores[%d]", path, optionsField, it.Option, it.Score)
+			if it.Limit > 0 {
+				s.degradeFix(cell,
+					fmt.Sprintf("option %q, criterion %q: the text score is %d characters; the matrix's cells hold at most %d on two lines with %d criteria — shorten it (otherwise the slide %s)", it.OptionName, it.Criterion, it.Length, it.Limit, criteria, becomes),
+					&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": it.Length, "max_chars": it.Limit}},
+					"table-highlight", to, degradeBudgetExceeded)
+				continue
+			}
+			s.degrade(cell,
+				fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a) — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+				"table-highlight", to, degradeScoreUnreadable)
+		}
+		if len(issues) == 0 && !slides.OptionMatrixPatternFeasible(slide.Body) {
 			s.degrade(path+"."+optionsField,
-				"a score is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: ≤24 chars; \"-\" for n/a) — this slide degrades to a scored bullet list",
-				"table-highlight", degradeToBullets, degradeScoreUnreadable)
+				"the matrix is outside table-highlight's text budgets — the slide "+becomes,
+				"table-highlight", to, degradeBudgetExceeded)
 		}
 	}
 }

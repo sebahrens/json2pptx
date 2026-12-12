@@ -237,12 +237,14 @@ func TestOptionMatrixPerColumnScale(t *testing.T) {
 
 func TestOptionMatrixDegradesOutsideThePatternBounds(t *testing.T) {
 	tests := []struct {
-		name string
-		body map[string]any
-		want []string
+		name  string
+		body  map[string]any
+		want  []string
+		table bool // a native table holds it (go-slide-creator-et3e3); else scored bullets
 	}{
 		{
-			name: "one criterion is a ranking, not a matrix",
+			name:  "one criterion is a ranking, not a matrix",
+			table: true,
 			body: map[string]any{
 				"criteria": []any{"Cost"},
 				"options": []any{
@@ -250,7 +252,7 @@ func TestOptionMatrixDegradesOutsideThePatternBounds(t *testing.T) {
 					map[string]any{"name": "B", "scores": []any{2}},
 				},
 			},
-			want: []string{"A (Cost: 1)", "B (Cost: 2)"},
+			want: []string{"A", "1", "B", "2"},
 		},
 		{
 			name: "a row with the wrong number of scores",
@@ -264,7 +266,8 @@ func TestOptionMatrixDegradesOutsideThePatternBounds(t *testing.T) {
 			want: []string{"A (Cost: 1; Speed: 2)", "B (Cost: 3)"},
 		},
 		{
-			name: "a score the scale cannot read",
+			name:  "a score the scale cannot read",
+			table: true,
 			body: map[string]any{
 				"criteria": []any{"Cost", "Speed"},
 				"options": []any{
@@ -273,7 +276,7 @@ func TestOptionMatrixDegradesOutsideThePatternBounds(t *testing.T) {
 				},
 				"scale": "harvey",
 			},
-			want: []string{"A (Cost: yes; Speed: no)", "B (Cost: 1; Speed: 2)"},
+			want: []string{"A", "yes", "no", "B"},
 		},
 	}
 	for _, tt := range tests {
@@ -284,6 +287,25 @@ func TestOptionMatrixDegradesOutsideThePatternBounds(t *testing.T) {
 			}
 			if slide.Pattern != nil {
 				t.Fatalf("expected the scored-bullet fallback, got pattern %q", slide.Pattern.Name)
+			}
+			if tt.table {
+				cells := slide.ShapeGrid.Rows[0].Cells
+				if len(cells) != 1 || cells[0].Table == nil {
+					t.Fatalf("expected the native-table fallback: %+v", slide)
+				}
+				var all []string
+				for _, row := range cells[0].Table.Rows {
+					for _, c := range row {
+						all = append(all, c.Content)
+					}
+				}
+				joined := strings.Join(all, "|")
+				for _, w := range tt.want {
+					if !strings.Contains(joined, w) {
+						t.Errorf("table %q lacks %q", joined, w)
+					}
+				}
+				return
 			}
 			if len(slide.Content) < 2 || slide.Content[1].BulletsValue == nil {
 				t.Fatalf("no bullets block: %+v", slide.Content)

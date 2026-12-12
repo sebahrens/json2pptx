@@ -96,7 +96,7 @@ func TestEveryFallbackAdvisoryIsPatternDegraded(t *testing.T) {
 				}
 			}
 			switch to := d.Fix.Params["to"]; to {
-			case degradeToBullets, degradeToContent, degradeToTwoColumn, degradeToInsightsOnly:
+			case degradeToBullets, degradeToTable, degradeToContent, degradeToTwoColumn, degradeToInsightsOnly:
 			default:
 				t.Errorf("fix.params.to = %v, not one of the documented targets", to)
 			}
@@ -133,7 +133,7 @@ func TestDegradeMessagesStillNameTheFallback(t *testing.T) {
 			ds := Validate(&DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{slide}}, StrictnessWarn)
 			for _, d := range findingsWithCode(ds, diagnostics.CodeSemanticPatternDegraded) {
 				msg := strings.ToLower(d.Message)
-				if !strings.Contains(msg, "degrade") && !strings.Contains(msg, "dropped") {
+				if !strings.Contains(msg, "degrade") && !strings.Contains(msg, "dropped") && !strings.Contains(msg, "renders as") {
 					t.Errorf("message does not say what is lost: %q", d.Message)
 				}
 			}

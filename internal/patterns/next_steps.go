@@ -50,7 +50,7 @@ const (
 	nextStepsActionMax     = 90
 	nextStepsOwnerMax      = 30
 	nextStepsDateMax       = 20
-	nextStepsDecisionMax   = 120
+	nextStepsDecisionMax   = 200
 	nextStepsLabelMax      = 40
 	nextStepsDefaultLabel  = "Decisions requested"
 	nextStepsRulePt        = 0.5
@@ -165,7 +165,7 @@ func (n *nextSteps) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"actions":         ArraySchema(actionSchema, nextStepsMinActions, nextStepsMaxActions).WithDescription("2-6 actions, in the order they happen"),
-			"decisions":       ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤120 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-3 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill)"),
+			"decisions":       ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤200 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-3 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill)"),
 			"decisions_label": StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\")"),
 		},
 		[]string{"actions"},

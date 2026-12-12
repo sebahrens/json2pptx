@@ -1217,7 +1217,7 @@ var codeMetas = []patterns.FindingMeta{
 		Severity:    describeSeverityReview,
 		WhenEmitted: "semantic validation finds a count or a text budget the planned pattern cannot take, and the compiler will silently fall back — e.g. kpi_snapshot kpis not in 2–6 or a KPI value past the card's character budget, executive_summary points not in 3–5 or a lead over 90 characters, agenda sections not in 2–10, process steps, roadmap phases, architecture tiers, timeline milestones, a 2x2 short of four headed quadrants, a team-bios roster past its budgets, a comparison that no comparison pattern can hold, a table-highlight matrix outside 2–6 x 2–6 or carrying a score its scale cannot read, a chart_insight with no chart data or more insights than the split renders. The slide still renders, which is why the fallback used to go unnoticed. Promoted to an error under strict validation.",
 		RemediationSteps: []string{
-			"Read fix.params: from is the pattern that was refused, to is what renders instead (content-bullets, content-slide, native-two-column), and reason is why (count_out_of_range, budget_exceeded, columns_unbalanced, scores_incomplete, score_unreadable, chart_data_missing).",
+			"Read fix.params: from is the pattern that was refused, to is what renders instead (content-bullets, content-slide, native-two-column, native-table), and reason is why (count_out_of_range, budget_exceeded, columns_unbalanced, scores_incomplete, score_unreadable, chart_data_missing).",
 			"For count_out_of_range, bring the list at path into the pattern's range — drop, merge or split items.",
 			"For budget_exceeded, shorten the over-budget text the message names rather than changing the count.",
 			"Or accept the fallback: the content is never lost, only the visual.",

@@ -46,7 +46,7 @@ values.columns/repeat-2	validate=VE {"pattern":"waterfall-bridge","path":"column
 values.columns/repeat-3	validate=ok expand=grid 2833afc82f995cee warnings=[]
 values.columns/repeat-5	validate=ok expand=grid 4498d8380282b377 warnings=[]
 values.columns/repeat-7	validate=ok expand=grid 7971d79fdc9612e7 warnings=[]
-values.columns/repeat-9	validate=ok expand=grid 0baaaffd4a8793aa warnings=["BODY_TOO_LONG: waterfall-bridge columns[2].label has 12 characters; 9 columns hold about 11 readable label characters — shorten the label or split the bridge" "BODY_TOO_LONG: waterfall-bridge columns[7].label has 12 characters; 9 columns hold about 11 readable label characters — shorten the label or split the bridge"]
+values.columns/repeat-9	validate=ok expand=grid 0baaaffd4a8793aa warnings=[]
 values.columns/repeat-13	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 13 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
 values.columns/repeat-25	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 25 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
 values.columns[0]/delete	validate=ok expand=grid ec33789a7606ad61 warnings=[]
