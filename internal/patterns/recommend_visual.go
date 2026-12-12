@@ -375,12 +375,7 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 	if hints == nil {
 		hints = &VisualHints{}
 	}
-	// Keep audience as structured scoring context, never as keyword text.
-	resolvedHints := *hints
-	if hints.Audience != "" {
-		resolvedHints.ContentHints.Audience = hints.Audience
-	}
-	hints = &resolvedHints
+	hints = withAudienceContext(hints)
 	var options *RecommendOptions
 	if len(opts) > 0 && opts[0] != nil {
 		options = opts[0]
@@ -406,12 +401,7 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 
 	all := scoreVisualUniverse(reg, intentLower, hints, recencyCount, applyVariety)
 	if numberFree {
-		// No figures to show: a chart or a figure-led pattern has nothing to draw.
-		for i := range all {
-			if all[i].Category == VisualCategoryChart || (all[i].Category == VisualCategoryPattern && isNumberLedPattern(all[i].Name)) {
-				all[i].Score = roundScore(max(0, all[i].Score-numberFreePenalty))
-			}
-		}
+		penaliseNumberLed(all)
 	}
 
 	// Explicit-candidates mode: rank only the supplied shortlist across all
@@ -433,36 +423,9 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 		return all[i].Name < all[j].Name
 	})
 
-	// Truncate and filter.
-	var filtered []VisualCandidate
-	for _, c := range all {
-		if c.Score < 0.5 {
-			continue
-		}
-		filtered = append(filtered, c)
-		if len(filtered) >= maxCandidates {
-			break
-		}
-	}
-
-	// If nothing scored above threshold, an intent that states a count of
-	// things (three forces, eight categories) gets the pattern fallback the
-	// pattern recommender gives it; only an intent with no stated structure
-	// reaches raw_shape_grid (go-slide-creator-izxmp).
+	filtered := truncateVisualCandidates(all, maxCandidates)
 	if len(filtered) == 0 {
-		if n := statedItemCount(intentLower, hints); n >= 2 && n <= 12 {
-			fb := fallbackCandidate(reg, &ContentHints{ItemCount: n}, nil, false)
-			filtered = append(filtered, VisualCandidate{Category: VisualCategoryPattern, Name: fb.PatternName, Score: fb.Score, Rationale: fb.Rationale, ConfidenceBand: confidenceLow})
-		}
-	}
-	if len(filtered) == 0 {
-		filtered = append(filtered, VisualCandidate{
-			Category:       VisualCategoryShapeGrid,
-			Name:           "raw_shape_grid",
-			Score:          0.30,
-			Rationale:      "No specific visual type matched this intent. Consider using shape_grid directly to build a custom layout, or try rephrasing with more specific keywords.",
-			ConfidenceBand: "low",
-		})
+		filtered = fallbackVisualCandidates(reg, intentLower, hints)
 	}
 
 	result := RecommendVisualResult{
@@ -474,6 +437,59 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 	AnnotateDiffersBy(reg, result.Candidates)
 
 	return result
+}
+
+// withAudienceContext keeps the audience as structured scoring context, never
+// as keyword text. The caller's hints are copied, not modified.
+func withAudienceContext(hints *VisualHints) *VisualHints {
+	resolved := *hints
+	if hints.Audience != "" {
+		resolved.ContentHints.Audience = hints.Audience
+	}
+	return &resolved
+}
+
+// penaliseNumberLed lowers the score of a chart or a figure-led pattern when
+// the intent has no figures to show: it has nothing to draw.
+func penaliseNumberLed(all []VisualCandidate) {
+	for i := range all {
+		if all[i].Category == VisualCategoryChart || (all[i].Category == VisualCategoryPattern && isNumberLedPattern(all[i].Name)) {
+			all[i].Score = roundScore(max(0, all[i].Score-numberFreePenalty))
+		}
+	}
+}
+
+// truncateVisualCandidates keeps the first limit candidates scoring 0.5 or more.
+func truncateVisualCandidates(all []VisualCandidate, limit int) []VisualCandidate {
+	var filtered []VisualCandidate
+	for _, c := range all {
+		if c.Score < 0.5 {
+			continue
+		}
+		filtered = append(filtered, c)
+		if len(filtered) >= limit {
+			break
+		}
+	}
+	return filtered
+}
+
+// fallbackVisualCandidates is the answer when nothing scored above threshold:
+// an intent that states a count of things (three forces, eight categories)
+// gets the pattern fallback the pattern recommender gives it; only an intent
+// with no stated structure reaches raw_shape_grid (go-slide-creator-izxmp).
+func fallbackVisualCandidates(reg *Registry, intentLower string, hints *VisualHints) []VisualCandidate {
+	if n := statedItemCount(intentLower, hints); n >= 2 && n <= 12 {
+		fb := fallbackCandidate(reg, &ContentHints{ItemCount: n}, nil, false)
+		return []VisualCandidate{{Category: VisualCategoryPattern, Name: fb.PatternName, Score: fb.Score, Rationale: fb.Rationale, ConfidenceBand: confidenceLow}}
+	}
+	return []VisualCandidate{{
+		Category:       VisualCategoryShapeGrid,
+		Name:           "raw_shape_grid",
+		Score:          0.30,
+		Rationale:      "No specific visual type matched this intent. Consider using shape_grid directly to build a custom layout, or try rephrasing with more specific keywords.",
+		ConfidenceBand: "low",
+	}}
 }
 
 // recommendVisualOnlyCandidates ranks an explicit list of candidate names

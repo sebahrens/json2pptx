@@ -68,24 +68,13 @@ func memoConceptualSlot(sec memoSection, note string) (deckSpecSlotDef, bool) {
 	if n < 3 || n > 12 || len(sec.table) > 0 {
 		return deckSpecSlotDef{}, false
 	}
-	type entry struct{ name, desc string }
-	var split []entry
+	b := &memoSlotBuilder{sec: sec, note: note, n: n, facts: memoFacts(sec.prose)}
 	for _, it := range sec.items {
 		if name, desc, ok := memoNameAndDescription(it); ok {
-			split = append(split, entry{name, desc})
+			b.split = append(b.split, memoEntry{name, desc})
 		}
 	}
-	allSplit := len(split) == n
-	facts := memoFacts(sec.prose)
-	// A seed field is cut to its kind's budget at a word; the memo's full
-	// entry then goes to the slot's facts, so no wording is lost.
-	fit := func(s string, max int) string {
-		short, cut := memoFit(s, max)
-		if cut {
-			facts = append(facts, s)
-		}
-		return short
-	}
+	allSplit := len(b.split) == n
 	steps := 0
 	for _, it := range sec.items {
 		if memoStepLead.MatchString(stripMarkdown(it)) {
@@ -94,67 +83,110 @@ func memoConceptualSlot(sec memoSection, note string) (deckSpecSlotDef, bool) {
 	}
 	switch {
 	case n <= 6 && (steps > 0 || sec.numbered) && (memoSequenceCue.MatchString(sec.heading) || steps*2 > n):
-		out := make([]any, 0, n)
-		for _, it := range sec.items {
-			text := memoStepLead.ReplaceAllString(stripMarkdown(it), "")
-			step := map[string]any{}
-			if m := memoNameDesc.FindStringSubmatch(text); m != nil {
-				step["label"], step["description"] = fit(strings.TrimSpace(m[1]), 60), fit(strings.TrimSpace(m[2]), 180)
-			} else {
-				step["label"] = memoShort(text, 60)
-				if rest := strings.TrimSpace(text); rest != step["label"] {
-					step["description"] = fit(rest, 180)
-				}
-			}
-			out = append(out, step)
-		}
-		return deckSpecSlotDef{slot: "steps", kind: "process", guidance: note + "the steps in the memo's order, each with what it produces; the title says what the sequence achieves.",
-			capacity: 3, fields: map[string]any{"steps": out}, facts: facts}, true
+		return b.stepsSlot(), true
 	case n <= 6 && allSplit && memoLayerCue.MatchString(sec.heading):
-		out := make([]any, 0, n)
-		for _, e := range split {
-			out = append(out, map[string]any{"label": fit(e.name, 60), "description": fit(e.desc, 110)})
-		}
-		return deckSpecSlotDef{slot: "layers", kind: "architecture", guidance: note + "the layers as the memo names them, top to bottom; the title says what the layers add up to.",
-			capacity: 3, fields: map[string]any{"tiers": out}, facts: facts}, true
+		return b.layersSlot(), true
 	case memoRoleCue.MatchString(sec.heading):
-		rows := make([]any, 0, n)
-		for _, it := range sec.items {
-			who, what, ok := memoRoleSplit(stripMarkdown(it))
-			if !ok {
-				rows = nil
-				break
-			}
-			rows = append(rows, []any{who, what})
-		}
-		if rows != nil {
-			return deckSpecSlotDef{slot: "roles", kind: "table", guidance: note + "who does what, as the memo words it: one row per role; the title states the principle behind the split.",
-				capacity: 2, fields: map[string]any{"headers": []any{"Who", "Decides or does"}, "rows": rows}, facts: facts}, true
+		if def, ok := b.rolesSlot(); ok {
+			return def, true
 		}
 	}
 	if allSplit {
-		out := make([]any, 0, n)
-		for _, e := range split {
-			out = append(out, map[string]any{"title": fit(e.name, 60), "body": []any{fit(e.desc, 120)}})
-		}
-		return deckSpecSlotDef{slot: "pillars", kind: "pillars", guidance: note + "the named things side by side, each with what the memo says of it; the title says what they add up to.",
-			capacity: 3, fields: map[string]any{"pillars": out}, facts: facts}, true
+		return b.pillarsSlot(), true
 	}
 	if n <= 6 {
-		points := make([]any, 0, n)
-		for _, it := range sec.items {
-			text := stripMarkdown(it)
-			lead, rest := memoLeadSupport(text, 52)
-			if rest == "" {
-				points = append(points, lead)
-				continue
-			}
-			points = append(points, map[string]any{"lead": lead, "support": fit(rest, 60)})
-		}
-		return deckSpecSlotDef{slot: "points", kind: "executive_summary", guidance: note + "the memo's statements as one list; the title is the claim they prove.",
-			capacity: 3, fields: map[string]any{"points": points}, facts: facts}, true
+		return b.pointsSlot(), true
 	}
 	return deckSpecSlotDef{}, false
+}
+
+// memoEntry is a list entry split into the thing named and what is said of it.
+type memoEntry struct{ name, desc string }
+
+// memoSlotBuilder carries what the conceptual routes share: the section, the
+// split entries and the slot's facts, which collect every field cut to budget.
+type memoSlotBuilder struct {
+	sec   memoSection
+	note  string
+	n     int
+	split []memoEntry
+	facts []string
+}
+
+// fit cuts s to its kind's budget at a word; the memo's full entry then goes
+// to the slot's facts, so no wording is lost.
+func (b *memoSlotBuilder) fit(s string, max int) string {
+	short, cut := memoFit(s, max)
+	if cut {
+		b.facts = append(b.facts, s)
+	}
+	return short
+}
+
+func (b *memoSlotBuilder) stepsSlot() deckSpecSlotDef {
+	out := make([]any, 0, b.n)
+	for _, it := range b.sec.items {
+		text := memoStepLead.ReplaceAllString(stripMarkdown(it), "")
+		step := map[string]any{}
+		if m := memoNameDesc.FindStringSubmatch(text); m != nil {
+			step["label"], step["description"] = b.fit(strings.TrimSpace(m[1]), 60), b.fit(strings.TrimSpace(m[2]), 180)
+		} else {
+			step["label"] = memoShort(text, 60)
+			if rest := strings.TrimSpace(text); rest != step["label"] {
+				step["description"] = b.fit(rest, 180)
+			}
+		}
+		out = append(out, step)
+	}
+	return deckSpecSlotDef{slot: "steps", kind: "process", guidance: b.note + "the steps in the memo's order, each with what it produces; the title says what the sequence achieves.",
+		capacity: 3, fields: map[string]any{"steps": out}, facts: b.facts}
+}
+
+func (b *memoSlotBuilder) layersSlot() deckSpecSlotDef {
+	out := make([]any, 0, b.n)
+	for _, e := range b.split {
+		out = append(out, map[string]any{"label": b.fit(e.name, 60), "description": b.fit(e.desc, 110)})
+	}
+	return deckSpecSlotDef{slot: "layers", kind: "architecture", guidance: b.note + "the layers as the memo names them, top to bottom; the title says what the layers add up to.",
+		capacity: 3, fields: map[string]any{"tiers": out}, facts: b.facts}
+}
+
+// rolesSlot reports false when any entry does not split into who and what.
+func (b *memoSlotBuilder) rolesSlot() (deckSpecSlotDef, bool) {
+	rows := make([]any, 0, b.n)
+	for _, it := range b.sec.items {
+		who, what, ok := memoRoleSplit(stripMarkdown(it))
+		if !ok {
+			return deckSpecSlotDef{}, false
+		}
+		rows = append(rows, []any{who, what})
+	}
+	return deckSpecSlotDef{slot: "roles", kind: "table", guidance: b.note + "who does what, as the memo words it: one row per role; the title states the principle behind the split.",
+		capacity: 2, fields: map[string]any{"headers": []any{"Who", "Decides or does"}, "rows": rows}, facts: b.facts}, true
+}
+
+func (b *memoSlotBuilder) pillarsSlot() deckSpecSlotDef {
+	out := make([]any, 0, b.n)
+	for _, e := range b.split {
+		out = append(out, map[string]any{"title": b.fit(e.name, 60), "body": []any{b.fit(e.desc, 120)}})
+	}
+	return deckSpecSlotDef{slot: "pillars", kind: "pillars", guidance: b.note + "the named things side by side, each with what the memo says of it; the title says what they add up to.",
+		capacity: 3, fields: map[string]any{"pillars": out}, facts: b.facts}
+}
+
+func (b *memoSlotBuilder) pointsSlot() deckSpecSlotDef {
+	points := make([]any, 0, b.n)
+	for _, it := range b.sec.items {
+		text := stripMarkdown(it)
+		lead, rest := memoLeadSupport(text, 52)
+		if rest == "" {
+			points = append(points, lead)
+			continue
+		}
+		points = append(points, map[string]any{"lead": lead, "support": b.fit(rest, 60)})
+	}
+	return deckSpecSlotDef{slot: "points", kind: "executive_summary", guidance: b.note + "the memo's statements as one list; the title is the claim they prove.",
+		capacity: 3, fields: map[string]any{"points": points}, facts: b.facts}
 }
 
 // memoFit cuts s to at most max runes at a word; cut says it was shortened.

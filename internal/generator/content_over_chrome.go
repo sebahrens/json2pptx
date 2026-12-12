@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -35,24 +36,47 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	}
 	// A slide built over a full-bleed picture (an image hero) places its text
 	// and scrims on the photo, chrome included.
-	if ctx.pictureCoversFooterBand(slideNum) {
+	if ctx.pictureCoversFooterBand(slideNum) || hasFullBleedPicture(drawn, ctx.slideWidth*ctx.slideHeight) {
 		return
-	}
-	for _, d := range drawn {
-		if d.kind == footerArtPictureKind && d.box.Extent.CX*d.box.Extent.CY*2 > ctx.slideWidth*ctx.slideHeight {
-			return
-		}
 	}
 	art := withoutFooterRules(ctx.footerObstaclesForLayout(spec.LayoutID))
 	frame := ctx.chromeFrameForSlide(slideNum)
 
-	type crossing struct {
-		shape, chrome string
-		overlap       int64
-		limit         int64 // top of the artwork a vertical cap must clear; 0 when none
+	worst := ctx.worstChromeCrossing(drawn, art, frame)
+	if worst == nil {
+		return
 	}
-	var worst *crossing
-	consider := func(c crossing) {
+	pct := 0
+	if worst.limit > 0 && frame.Content.Bottom() > worst.limit {
+		pct = heightCapPct(worst.limit, frame.Content.Y, frame.Content.CY)
+	}
+	idx := slideNum - ctx.calculateStartingSlideNum()
+	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
+		float64(worst.overlap)/types.EMUPerInch, pct))
+}
+
+// hasFullBleedPicture reports a drawn picture covering over half the slide.
+func hasFullBleedPicture(drawn []footerObstacle, slideArea int64) bool {
+	for _, d := range drawn {
+		if d.kind == footerArtPictureKind && d.box.Extent.CX*d.box.Extent.CY*2 > slideArea {
+			return true
+		}
+	}
+	return false
+}
+
+// chromeCrossing is one drawn shape crossing chrome.
+type chromeCrossing struct {
+	shape, chrome string
+	overlap       int64
+	limit         int64 // top of the artwork a vertical cap must clear; 0 when none
+}
+
+// worstChromeCrossing is the deepest crossing of drawn content over the
+// layout's artwork or the footer band, nil when none.
+func (ctx *singlePassContext) worstChromeCrossing(drawn, art []footerObstacle, frame template.ChromeFrame) *chromeCrossing {
+	var worst *chromeCrossing
+	consider := func(c chromeCrossing) {
 		if worst == nil || c.overlap > worst.overlap {
 			worst = &c
 		}
@@ -64,51 +88,49 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 		d.box = uprightBox(d.box)
 		label := drawnLabel(d)
 		for _, a := range art {
-			a.box = uprightBox(a.box)
-			if a.box.Offset.X >= ctx.slideWidth || a.box.Offset.Y >= ctx.slideHeight || a.box.Offset.X+a.box.Extent.CX <= 0 || a.box.Offset.Y+a.box.Extent.CY <= 0 {
-				continue // off the slide: not visible
+			if c, ok := ctx.artworkCrossing(d, a, label); ok {
+				consider(c)
 			}
-			// A panel or photo covering a third of the slide is the layout's
-			// background, which content is meant to sit on.
-			if a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
-				continue
-			}
-			ox := min(d.box.Offset.X+d.box.Extent.CX, a.box.Offset.X+a.box.Extent.CX) - max(d.box.Offset.X, a.box.Offset.X)
-			oy := min(d.box.Offset.Y+d.box.Extent.CY, a.box.Offset.Y+a.box.Extent.CY) - max(d.box.Offset.Y, a.box.Offset.Y)
-			if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
-				continue
-			}
-			// Content sitting wholly inside a panel the layout draws is
-			// placed on it on purpose.
-			if d.box.Offset.X >= a.box.Offset.X && d.box.Offset.Y >= a.box.Offset.Y &&
-				d.box.Offset.X+d.box.Extent.CX <= a.box.Offset.X+a.box.Extent.CX &&
-				d.box.Offset.Y+d.box.Extent.CY <= a.box.Offset.Y+a.box.Extent.CY {
-				continue
-			}
-			c := crossing{shape: label, chrome: fmt.Sprintf("artwork %q", a.name), overlap: max(ox, oy)}
-			// A vertical cap helps when the artwork lies below the content's top.
-			if a.box.Offset.Y > d.box.Offset.Y {
-				c.limit = a.box.Offset.Y
-			}
-			consider(c)
 		}
 		if frame.HasFooter && frame.FooterTop > 0 && d.kind != footerArtPictureKind {
 			bottom := d.box.Offset.Y + d.box.Extent.CY
 			if over := bottom - frame.FooterTop; over > chromeCrossTolerance && d.box.Offset.Y < frame.FooterTop {
-				consider(crossing{shape: label, chrome: "footer band", overlap: over, limit: frame.FooterTop})
+				consider(chromeCrossing{shape: label, chrome: "footer band", overlap: over, limit: frame.FooterTop})
 			}
 		}
 	}
-	if worst == nil {
-		return
+	return worst
+}
+
+// artworkCrossing measures drawn shape d against one piece of layout artwork.
+func (ctx *singlePassContext) artworkCrossing(d, a footerObstacle, label string) (chromeCrossing, bool) {
+	a.box = uprightBox(a.box)
+	if a.box.Offset.X >= ctx.slideWidth || a.box.Offset.Y >= ctx.slideHeight || a.box.Offset.X+a.box.Extent.CX <= 0 || a.box.Offset.Y+a.box.Extent.CY <= 0 {
+		return chromeCrossing{}, false // off the slide: not visible
 	}
-	pct := 0
-	if worst.limit > 0 && frame.Content.Bottom() > worst.limit {
-		pct = heightCapPct(worst.limit, frame.Content.Y, frame.Content.CY)
+	// A panel or photo covering a third of the slide is the layout's
+	// background, which content is meant to sit on.
+	if a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
+		return chromeCrossing{}, false
 	}
-	idx := slideNum - ctx.calculateStartingSlideNum()
-	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
-		float64(worst.overlap)/types.EMUPerInch, pct))
+	ox := min(d.box.Offset.X+d.box.Extent.CX, a.box.Offset.X+a.box.Extent.CX) - max(d.box.Offset.X, a.box.Offset.X)
+	oy := min(d.box.Offset.Y+d.box.Extent.CY, a.box.Offset.Y+a.box.Extent.CY) - max(d.box.Offset.Y, a.box.Offset.Y)
+	if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
+		return chromeCrossing{}, false
+	}
+	// Content sitting wholly inside a panel the layout draws is
+	// placed on it on purpose.
+	if d.box.Offset.X >= a.box.Offset.X && d.box.Offset.Y >= a.box.Offset.Y &&
+		d.box.Offset.X+d.box.Extent.CX <= a.box.Offset.X+a.box.Extent.CX &&
+		d.box.Offset.Y+d.box.Extent.CY <= a.box.Offset.Y+a.box.Extent.CY {
+		return chromeCrossing{}, false
+	}
+	c := chromeCrossing{shape: label, chrome: fmt.Sprintf("artwork %q", a.name), overlap: max(ox, oy)}
+	// A vertical cap helps when the artwork lies below the content's top.
+	if a.box.Offset.Y > d.box.Offset.Y {
+		c.limit = a.box.Offset.Y
+	}
+	return c, true
 }
 
 // heightCapPct is the max_height_pct (share of the content frame's height) that
