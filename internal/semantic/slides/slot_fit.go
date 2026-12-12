@@ -41,6 +41,8 @@ const (
 	// slotShrinkFloor is how far under the placeholder's size text may be
 	// fitted. Past it the layout's type hierarchy is lost.
 	slotShrinkFloor = 0.8
+	// figureShrinkFloor is the same for a single-line big-figure box.
+	figureShrinkFloor = 0.6
 	// slotMinPt is the smallest size the fit accepts for any slot.
 	slotMinPt = 12.0
 	// slotInsetXEMU / slotInsetYEMU are the default text insets (0.1in, 0.05in).
@@ -145,7 +147,13 @@ func (b SlotBox) plan(paragraphs []string) (ok bool, ptSize, spacePt float64) {
 			return finish(pt, h)
 		}
 	}
-	floor := max(start*slotShrinkFloor, slotMinPt)
+	shrink := slotShrinkFloor
+	if b.SingleLine {
+		// A big figure in a narrow column is set smaller by the render's own fit
+		// (go-slide-creator-fdjlj): it stays a headline figure down to this share.
+		shrink = figureShrinkFloor
+	}
+	floor := max(start*shrink, slotMinPt)
 	if floor > start {
 		floor = start
 	}

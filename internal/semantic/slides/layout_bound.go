@@ -625,10 +625,25 @@ func unusedSlots(l KindLayout, fields []slotField) int {
 func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*deckinput.SlideInput, []SourceLink) {
 	slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage || binder.optionalPictures || l.Implicit}
 	var links []SourceLink
+	// Big figures (a stat value, a KPI value) share one size: the smallest any
+	// of them needs to stay on one line in its frame, which the generator's own
+	// fit would not shrink to (it wraps "$48M" in a narrow column).
+	var figures []int
+	figurePt, figureFrom := 0.0, 0.0
 	for _, f := range fields {
 		before := len(slide.Content)
 		links = append(links, appendSlotField(slide, in, l, f)...)
 		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
+			if box.SingleLine {
+				if fits, pt := box.Fits(fieldParagraphs(f)); fits && pt > 0 {
+					figures = append(figures, len(slide.Content)-1)
+					figureFrom = box.Pt
+					if figurePt == 0 || pt < figurePt {
+						figurePt = pt
+					}
+				}
+				continue
+			}
 			raise, space := box.ListPlan(fieldParagraphs(f))
 			if raise > 0 {
 				slide.Content[len(slide.Content)-1].FontSize = &raise
@@ -636,6 +651,12 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 			if space > 0 {
 				slide.Content[len(slide.Content)-1].ParagraphSpace = &space
 			}
+		}
+	}
+	if figurePt > 0 && figurePt < figureFrom-0.01 {
+		for _, i := range figures {
+			pt := figurePt
+			slide.Content[i].FontSize = &pt
 		}
 	}
 	links = append(links, applyTakeaway(slide, in)...)
