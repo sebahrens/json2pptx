@@ -196,6 +196,17 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 				}
 				l.Actual[slot] = ph.ID
 			}
+			// A column is measured against its frame and must fill a share of
+			// it: two short points in two tall columns leave the page empty,
+			// which the drawn rows avoid.
+			if box, ok := slides.NewSlotBox(ph, false); ok {
+				box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
+				if l.Boxes == nil {
+					l.Boxes = map[string]slides.SlotBox{}
+				}
+				l.Boxes[slot] = box
+				l.Slots[slot] = 0
+			}
 		}
 		return []string{"comparison", "executive_summary"}, l
 	}

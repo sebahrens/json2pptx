@@ -67,6 +67,9 @@ type autofitConfig struct {
 	// authoredFontSizeHPt is applied to generated runs before measurement,
 	// so autofit uses the same size the output PPTX will actually render.
 	authoredFontSizeHPt int
+	// authoredSpaceHPt is the authored paragraph_space: the space before
+	// every paragraph after the first, applied before measurement.
+	authoredSpaceHPt int
 	// leadParagraphs is the number of leading body_and_lead lead paragraphs
 	// sized one scale step above the bullets (go-slide-creator-q4zjj).
 	leadParagraphs int
@@ -86,6 +89,10 @@ func withBodyTypography() autofitOption {
 
 func withAuthoredFontSize(sizeHPt int) autofitOption {
 	return func(c *autofitConfig) { c.authoredFontSizeHPt = sizeHPt }
+}
+
+func withAuthoredParagraphSpace(spaceHPt int) autofitOption {
+	return func(c *autofitConfig) { c.authoredSpaceHPt = spaceHPt }
 }
 
 // withInheritedTextStyle supplies the placeholder's inherited (master) text
@@ -156,6 +163,9 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	}
 	if cfg.authoredFontSizeHPt > 0 {
 		applyFontSizeOverride(shape, cfg.authoredFontSizeHPt)
+	}
+	if cfg.authoredSpaceHPt > 0 {
+		applyParagraphSpace(shape, cfg.authoredSpaceHPt)
 	}
 	normalizeBodyTypography(shape, &cfg)
 	applyLeadParagraphSizes(shape, &cfg)

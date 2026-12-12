@@ -627,8 +627,12 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 		before := len(slide.Content)
 		links = append(links, appendSlotField(slide, in, l, f)...)
 		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
-			if pt := box.RaisedBodyPt(fieldParagraphs(f)); pt > 0 {
-				slide.Content[len(slide.Content)-1].FontSize = &pt
+			raise, space := box.ListPlan(fieldParagraphs(f))
+			if raise > 0 {
+				slide.Content[len(slide.Content)-1].FontSize = &raise
+			}
+			if space > 0 {
+				slide.Content[len(slide.Content)-1].ParagraphSpace = &space
 			}
 		}
 	}
@@ -744,8 +748,8 @@ func (f *slotFolder) foldQuote() {
 // foldPoints sets an executive summary's points as one list in a layout with a
 // single body placeholder (go-slide-creator-x6csu): each point's lead is a
 // paragraph, so the page is the template's own Title + Content slide and
-// nothing is dropped. Points with a support line stay on their column layout or
-// the drawn rows.
+// nothing is dropped. Points with a support line become bullet groups: the
+// lead as the bold header, its support under it.
 func (f *slotFolder) foldPoints() {
 	if !f.l.Implicit || !f.l.hasSlot("body") || f.l.hasSlot("body_2") {
 		return
@@ -761,9 +765,20 @@ func (f *slotFolder) foldPoints() {
 	if len(points) < 2 {
 		return
 	}
-	// A point with a support line is a lead over evidence: the drawn rows
-	// carry that hierarchy, a plain list flattens it into a wall of text.
+	// A point with a support line is a lead over evidence: it keeps that
+	// hierarchy as a bold lead with its support under it (a bullet group);
+	// a plain list would flatten it into a wall of text.
 	if slices.ContainsFunc(points, func(p slotField) bool { return len(p.Bullets) > 0 }) {
+		list := slotField{Slot: "body", Sem: points[0].Sem}
+		for i, p := range points {
+			if i > 0 {
+				list.ExtraSem = append(list.ExtraSem, p.Sem)
+			}
+			list.ExtraSem = append(list.ExtraSem, p.ExtraSem...)
+			list.Groups = append(list.Groups, deckinput.BulletGroupInput{Header: p.Text, Bullets: p.Bullets})
+		}
+		f.fields = append(rest, list)
+		f.folded = append(f.folded, "points")
 		return
 	}
 	list := slotField{Slot: "body", Sem: points[0].Sem}

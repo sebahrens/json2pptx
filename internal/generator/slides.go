@@ -273,14 +273,15 @@ type ImageInsert struct {
 
 // ContentItem represents content to place in a placeholder.
 type ContentItem struct {
-	Heading       string
-	PlaceholderID string      // Target placeholder ID
-	Type          ContentType // Type of content
-	Value         any         // Type-specific value
-	FontSize      int         // Font size override in hundredths of a point (e.g., 7200 = 72pt). 0 means no override.
-	VerticalAlign string      // Optional bodyPr anchor for the item's text: "top", "center" or "bottom". Empty keeps the template's anchor.
-	TextColor     string      // Optional theme scheme color for generated text runs (e.g., "accent2").
-	Link          *LinkSpec   // Optional hyperlink on every text run in this item
+	Heading        string
+	PlaceholderID  string      // Target placeholder ID
+	Type           ContentType // Type of content
+	Value          any         // Type-specific value
+	FontSize       int         // Font size override in hundredths of a point (e.g., 7200 = 72pt). 0 means no override.
+	ParagraphSpace int         // Space before each paragraph after the first, in hundredths of a point. 0 keeps the template's spacing.
+	VerticalAlign  string      // Optional bodyPr anchor for the item's text: "top", "center" or "bottom". Empty keeps the template's anchor.
+	TextColor      string      // Optional theme scheme color for generated text runs (e.g., "accent2").
+	Link           *LinkSpec   // Optional hyperlink on every text run in this item
 	// ColumnHeader marks a body / body_2 bullet list on a slide_type
 	// "comparison" slide: its first line always renders as the column header
 	// (go-slide-creator-gndpw), not only when the header heuristic agrees.
