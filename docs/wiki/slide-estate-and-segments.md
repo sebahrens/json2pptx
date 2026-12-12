@@ -122,6 +122,23 @@ axis; a `kpis`, `stat`, `timeline` or `table` beside a cycle is centred on
 the same line. In `main_left` / `main_right` with a cycle as the main region
 the two stacked regions meet in the middle of their column.
 
+When every pane of a `rows` or `main_*` stack has a ceiling (only `text` and
+`table` regions: a text at its largest type step, a table at its grown type and
+row pitch) and the stack holds less than its area, the panes keep that size and
+the slack becomes even gaps, the same gap above the first pane and below the
+last: the block is centred, not hung from the top. A `chart` or `image` has no
+ceiling and takes the slack instead. In `columns` with no `size_pct` the width
+of a `text` or `table` region is measured when the grid is expanded (the
+compiler only estimates from character counts); a `kpis`, `stat` or other
+pattern column keeps the compiler's estimated share, and a KPI row or stat
+beside a taller region is centred on it. Still design constants, not
+measurements: the per-kind weights and minimum heights (`regionWeight`,
+`regionMinHeightPct`) that seed shares the engine cannot measure (no text, or
+shares authored), and the floors a stat, KPI row, chart or image keeps when a
+text takes its height (`regionsStackVisualMinPct`): a pattern that expands
+without an overflow finding in a sliver of the stack does not read as an
+exhibit there.
+
 ### Recipe: KPI strip over the exhibit — `main_top`
 
 The steering-committee opener: the three numbers across the top, the trend
@@ -271,7 +288,12 @@ layout: any text, table, image or shape_grid pane, heading or caption), unset
 shares follow the width each pane needs: a text or table pane the narrowest
 width that adds no wrapped line at the type it grows to, a chart / image pane
 nothing (it takes the rest, at least 35%); a horizontal `size: content` is
-that width, and `size_pct` still wins. Native text and table panes take the
+that width, and `size_pct` still wins. A vertical stack of native `text` /
+`table` panes with no authored share is a measured layout too: the panes keep
+the size they are drawn at and the slack becomes even seams with the block
+centred; beside a native pane a `pull-quote` is the elastic pane, and the table
+grows only into what the quote can spare (it keeps 60%). A side-by-side KPI row
+or stat is centred on the taller pane. Native text and table panes take the
 deck `type_scale` and grow into their pane like a pattern's text. All-fixed
 shares must fill the envelope. Bands reserve every seam before allocation. A segment is expanded inside its own rectangle (less a
 4pt inset) so width-sensitive patterns see their real width; a horizontal

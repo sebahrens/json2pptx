@@ -405,6 +405,7 @@ func expandNestedCellPatternsInBounds(grid *jsonschema.ShapeGridInput, ctx patte
 		return nil
 	}
 	rebalanceRegionsStack(grid, ctx, parentBounds)
+	rebalanceRegionsColumns(grid, ctx, parentBounds)
 	cellBounds, err := nestedPatternCellBounds(grid, ctx, parentBounds, slideBlock)
 	if err != nil {
 		return err
@@ -418,6 +419,10 @@ func expandNestedCellPatternsInBounds(grid *jsonschema.ShapeGridInput, ctx patte
 			if len(cell.Pattern) > 0 {
 				if err := expandPatternInCell(cell, ctx, cellBounds[[2]int{ri, ci}], ri, ci, grid.TypeScale, reg); err != nil {
 					return err
+				}
+				if grid.Source == jsonschema.CompilerRegionsColumnsSource {
+					// A KPI row or stat beside a taller region is centred on it.
+					composeCentreShortPane(cell.Grid)
 				}
 			}
 			if cell.Grid != nil {
