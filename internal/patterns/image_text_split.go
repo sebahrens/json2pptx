@@ -301,6 +301,7 @@ type itsLayout struct {
 	bodySize        float64
 	textPt          float64 // text block (eyebrow + heading + body + bullets)
 	metricsPt       float64 // metric row (0 = none)
+	compactMetrics  bool    // each metric on one line ("2 clearers migrated") so the text keeps its size
 	captionPt       float64 // caption row under the image (0 = none)
 	heightPt        float64 // whole grid
 }
@@ -350,7 +351,7 @@ func itsMeasure(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSplitO
 	for ovr.ImageWidthPct <= 0 && pct >= 45 && pct < 60 {
 		next, nextColumn := itsMeasureAt(ctx, v, ovr, areaW, areaH, pct+5)
 		// The text keeps its type step: no widening that costs it a size.
-		if next.headingSize != lay.headingSize || next.bodySize != lay.bodySize || nextColumn > areaH || nextColumn > itsImageColumnPt(ctx, next) || itsImageColumnPt(ctx, next) > areaH {
+		if next.headingSize != lay.headingSize || next.bodySize != lay.bodySize || next.compactMetrics != lay.compactMetrics || nextColumn > areaH || nextColumn > itsImageColumnPt(ctx, next) || itsImageColumnPt(ctx, next) > areaH {
 			break
 		}
 		pct, lay = pct+5, next
@@ -376,7 +377,7 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 	lay.imgW = (areaW - ctx.Gap(itsColGapPt)) * lay.imgPct / 100
 	lay.textW = (areaW - ctx.Gap(itsColGapPt)) * lay.textPct / 100
 	if len(v.Metrics) > 0 {
-		lay.metricsPt = itsMetricValuePt*contentLineHeight + 2*itsMetricLabelPt*contentLineHeight + 2*defaultShapeInsetTBPt + sizingSafetyPt
+		lay.metricsPt = itsMetricValuePt*contentLineHeight + itsMetricLabelLines(ctx, v.Metrics, lay.textW-2*itsSubGridInsetPt, false)*itsMetricLabelPt*contentLineHeight + 2*defaultShapeInsetTBPt + sizingSafetyPt
 	}
 	if strings.TrimSpace(v.Caption) != "" {
 		lay.captionPt = sizedBlockHeightPt(ctx, []sizedPara{{text: v.Caption, sizePt: scaleBodyPt}}, lay.imgW)
@@ -406,9 +407,35 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 			break
 		}
 	}
+	// Text that still does not fit at the smallest step would be stored
+	// shrunk below the readable floor and the slide refused: the metrics drop
+	// to one line each, value and label together, which frees the rows they
+	// reserved without cutting any source (go-slide-creator-ptnuz).
+	if column > areaH && lay.metricsPt > 0 {
+		lay.compactMetrics = true
+		lay.metricsPt = itsMetricLabelLines(ctx, v.Metrics, lay.textW-2*itsSubGridInsetPt, true)*itsMetricLabelPt*contentLineHeight + 2*defaultShapeInsetTBPt + sizingSafetyPt
+		column = lay.textPt + ctx.Gap(itsRowGapPt) + itsMetricRowPt(lay) + 2*itsSubGridInsetPt
+	}
 	imageColumn := itsImageColumnPt(ctx, lay)
 	lay.heightPt = math.Min(math.Max(math.Max(column, imageColumn), areaH*itsMinFillPct/100), areaH)
 	return lay, column
+}
+
+// itsMetricLabelLines is the line count the longest metric label wraps to in
+// its cell: a one-line label no longer reserves two, which cost the text
+// column the few points that made it autofit below the readable floor
+// (go-slide-creator-ptnuz).
+func itsMetricLabelLines(ctx ExpandContext, metrics []ImageTextSplitMetric, rowW float64, withValue bool) float64 {
+	cellW := (rowW - float64(len(metrics)-1)*ctx.Gap(12)) / float64(len(metrics))
+	lines := 1
+	for _, m := range metrics {
+		text := m.Label
+		if withValue {
+			text = m.Value + " " + m.Label
+		}
+		lines = max(lines, paragraphLines(ctx, sizedPara{text: text, sizePt: itsMetricLabelPt, bold: withValue}, cellW))
+	}
+	return float64(lines)
 }
 
 // itsTextParas returns the measured paragraphs of the text column.
@@ -524,11 +551,15 @@ func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, ac
 	valueInk := inkOnLight(ctx, accent, 3.0)
 	metricCells := make([]*jsonschema.GridCellInput, 0, len(v.Metrics))
 	for _, m := range v.Metrics {
+		paras := []textPara{
+			{Content: m.Value, Size: itsMetricValuePt, Bold: true, Color: valueInk, Align: "l"},
+			{Content: pptx.ConvertMarkdownEmphasis(m.Label), Size: itsMetricLabelPt, Color: "dk1", Align: "l"},
+		}
+		if lay.compactMetrics {
+			paras = []textPara{{Content: pptx.ConvertMarkdownEmphasis("**" + m.Value + "** " + m.Label), Size: itsMetricLabelPt, Color: "dk1", Align: "l"}}
+		}
 		mJSON := textBox{
-			Paragraphs: []textPara{
-				{Content: m.Value, Size: itsMetricValuePt, Bold: true, Color: valueInk, Align: "l"},
-				{Content: pptx.ConvertMarkdownEmphasis(m.Label), Size: itsMetricLabelPt, Color: "dk1", Align: "l"},
-			},
+			Paragraphs:    paras,
 			Align:         "l",
 			VerticalAlign: "t",
 		}.json()
