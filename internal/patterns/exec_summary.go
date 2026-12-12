@@ -404,6 +404,14 @@ func execSummaryOpenGap(ctx ExpandContext, rows []jsonschema.GridRowInput, gapPt
 // at the size it renders (go-slide-creator-vmdfm).
 var execSummarySteps = [][2]float64{{scaleSubheadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}, {scaleBodyPt, scaleBodyPt}}
 
+// execSummaryGrowStep is the step above the ladder: the lead at 18pt over a
+// 14pt support. A short summary takes it (go-slide-creator-byh7s) instead of
+// spreading three one-line points over rows of air; it is taken only when the
+// summary then needs no more than execSummaryGrowFrac of the area.
+var execSummaryGrowStep = [2]float64{scaleLeadPt, scaleSubheadPt}
+
+const execSummaryGrowFrac = 0.88
+
 // layoutExecSummary returns the column split and the largest type step whose
 // natural height fits the content area (never below the 12pt readability
 // floor). Explicit header_size / body_size overrides pin the scale.
@@ -418,9 +426,16 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		steps = [][2]float64{{ResolveSize(ovr.HeaderSize, steps[0][0]), ResolveSize(ovr.BodySize, steps[0][1])}}
 	}
+	var lay execSummaryLayout
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
+		st := execSummaryGrowStep
+		lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), ovr.TakeawayEmphasis, 0)
+		if lay.natural() <= areaH*execSummaryGrowFrac {
+			return cols, lay
+		}
+	}
 	// The air between rows gives way before any text does: every step is
 	// tried at the default row gap, then again at the minimum gap.
-	var lay execSummaryLayout
 	for _, gap := range []float64{ctx.Gap(execSummaryRowGapPt), ctx.Gap(execSummaryMinGapPt)} {
 		for _, st := range steps {
 			lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, ovr.TakeawayEmphasis, 0)
