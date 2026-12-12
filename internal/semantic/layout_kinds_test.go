@@ -93,9 +93,8 @@ func TestTeamRendersOnBoundLayout(t *testing.T) {
 	if _, has := got["member_4.text"]; has {
 		t.Errorf("a fourth member slot was filled: %v", got)
 	}
-	d := routeFinding(result)
-	if d == nil || d.Severity != diagnostics.SeverityInfo || d.Details["route"] != "layout" || d.Details["layout_id"] != slide.LayoutID {
-		t.Errorf("route finding = %+v", d)
+	if d := routeFinding(result); d != nil {
+		t.Errorf("a clean bind raises no route finding, got %+v", d)
 	}
 
 	// Four members take the other layout of the pair.

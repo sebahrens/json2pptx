@@ -68,14 +68,11 @@ func TestSemanticTeamOnBoundLayoutRenders(t *testing.T) {
 			t.Errorf("slide lacks %q", want)
 		}
 	}
-	routed := false
+	// The rels check above proves the route; a clean bind raises no finding.
 	for _, d := range cr.Diagnostics {
 		if d.Code == string(diagnostics.CodeSemanticLayoutRoute) && d.Details["route"] == "layout" {
-			routed = true
+			t.Errorf("a clean bind raised %s", d.Message)
 		}
-	}
-	if !routed {
-		t.Error("no SEMANTIC_LAYOUT_ROUTE layout finding")
 	}
 
 	if _, rels4, _ := renderTeamOnBig(t, fx, 4); !strings.Contains(rels4, "/"+team4.ID+".xml") {

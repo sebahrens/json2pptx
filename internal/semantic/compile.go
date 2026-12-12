@@ -200,6 +200,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 // universal per-slide fields. Compile and BindKindLayouts share it, so a slide
 // compiled either way reads the same.
 func finishCompiledSlide(ir *DeckIR, si *SlideIR, compiled *deckinput.SlideInput, links []slides.SourceLink, outputIndex int) {
+	compiled.SemanticKind = string(si.Kind)
 	if si.SourcePath != "" {
 		ir.SourceMap.SetSlidePath(outputIndex, si.SourcePath)
 	}

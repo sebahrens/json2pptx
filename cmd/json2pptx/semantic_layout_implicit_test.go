@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/testutil/bigtemplate"
 )
@@ -57,13 +58,16 @@ func TestExecutiveSummaryLandsInTheShippedTwoContentLayout(t *testing.T) {
 	for _, name := range []string{"midnight-blue", "forest-green", "modern-template", "warm-coral"} {
 		t.Run(name, func(t *testing.T) {
 			pkg, cr := renderOnShipped(t, name, twoPointSummary())
-			routed := false
+			// A clean bind on the layout raises no route finding (nothing for
+			// the author to act on); the placeholders prove the route.
 			for _, d := range cr.Diagnostics {
-				routed = routed || strings.Contains(d.Message, "rendered on template layout")
+				if d.Code == string(diagnostics.CodeSemanticLayoutRoute) {
+					t.Errorf("a clean bind raised %s: %s", d.Code, d.Message)
+				}
 			}
 			xml := lastSlideXML(pkg)
-			if !routed || strings.Count(xml, "<p:ph ") < 3 {
-				t.Errorf("two-point summary kept its drawn route (routed=%v, placeholders=%d)", routed, strings.Count(xml, "<p:ph "))
+			if strings.Count(xml, "<p:ph ") < 2 || !strings.Contains(xml, `<p:ph type="body"`) {
+				t.Errorf("two-point summary kept its drawn route (placeholders=%d)", strings.Count(xml, "<p:ph "))
 			}
 			for _, want := range []string{"Fix retention first.", "Hold the enterprise motion.", "Fund a retention pod in Q3."} {
 				if !strings.Contains(xml, want) {
