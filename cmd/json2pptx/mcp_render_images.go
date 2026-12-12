@@ -206,6 +206,7 @@ func slideImageMCPResult(ctx context.Context, request mcp.CallToolRequest, img *
 	}
 	one := []renderedSlideMeta{meta}
 	stampSlideIDs(request.GetString("pptx_path", ""), one)
+	recordShownImage(request.GetString("pptx_path", ""), img.Index, enc.Data)
 	res, err := api.MCPImageResult(ctx, renderedSlideImageResponse{renderedSlideMeta: one[0], Delivery: deliveryImageContent}, []api.MCPImage{enc})
 	if err != nil {
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err))
@@ -250,6 +251,7 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		Selected:   deck.Selected,
 	}
 	images := make([]api.MCPImage, 0, len(deck.Slides))
+	var shown []int // slide index of each image block, for recordShownImage
 	for _, s := range deck.Slides {
 		if err := ctx.Err(); err != nil {
 			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
@@ -287,9 +289,13 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		}
 		resp.Slides = append(resp.Slides, meta)
 		images = append(images, enc)
+		shown = append(shown, s.Index)
 	}
 	if pptxPath := request.GetString("pptx_path", ""); pptxPath != "" {
 		stampSlideIDs(pptxPath, resp.Slides)
+		for i, idx := range shown {
+			recordShownImage(pptxPath, idx, images[i].Data)
+		}
 		if artifact, aerr := describeArtifact(pptxPath, "pptx"); aerr == nil {
 			resp.NextToolCall = nextCallSubmitVisualReview(pptxPath, artifact.SHA256)
 		}

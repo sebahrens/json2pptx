@@ -13,13 +13,14 @@ import (
 // One large sentence and a short line of context or attribution, optionally
 // beside a picture: the "what we believe" page of a corporate deck. A template
 // that binds a layout to the kind (slots statement, context, image) renders on
-// it; otherwise the compiler sets the sentence as a pull-quote (context as its
-// attribution, image as its picture column), or in a one-cell shape grid when
-// there is no context for the quote's attribution.
+// it; otherwise the compiler sets the sentence in a one-cell shape grid with
+// the context as a plain line under it and the image as its picture column.
+// The context is never set as a quote attribution: a pull-quote draws quotation
+// marks and an em dash, which says a person said it (go-slide-creator-2ux8b).
 
 const (
 	bigStatementMax        = 220
-	bigStatementContextMax = 60
+	bigStatementContextMax = 140
 )
 
 // bigStatement is the resolved payload.
@@ -50,15 +51,9 @@ func BigStatementOverBudget(body map[string]any) string {
 	return ""
 }
 
-// BigStatementPattern is the pattern a payload compiles to: pull-quote when
-// the statement has a context line for its attribution and fits the budgets,
-// else "" (a plain block, or bullets).
-func BigStatementPattern(body map[string]any) string {
-	if v := bigStatementFrom(body); v.Statement != "" && v.Context != "" && BigStatementOverBudget(body) == "" {
-		return "pull-quote"
-	}
-	return ""
-}
+// BigStatementPattern is the pattern a payload compiles to: none. The
+// statement is a plain block (or bullets over budget), not a pull-quote.
+func BigStatementPattern(map[string]any) string { return "" }
 
 // CompileBigStatement compiles a big_statement payload without a bound layout
 // (CompileOnLayout takes the bound case first).
@@ -67,12 +62,13 @@ func CompileBigStatement(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	if v.Statement == "" || in.wantsContent() || BigStatementOverBudget(in.Body) != "" {
 		return bigStatementBullets(in, v)
 	}
+	paragraphs := []map[string]any{{"content": v.Statement, "bold": true}}
 	if v.Context != "" {
-		return bigStatementPullQuote(in, v)
+		paragraphs[0]["space_after"] = 12
+		paragraphs = append(paragraphs, map[string]any{"content": v.Context, "color": "dk1", "alpha": 75})
 	}
-
 	text, err := json.Marshal(map[string]any{
-		"paragraphs":     []map[string]any{{"content": v.Statement, "bold": true}},
+		"paragraphs":     paragraphs,
 		"align":          "l",
 		"vertical_align": "m",
 	})
@@ -99,30 +95,11 @@ func CompileBigStatement(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 		RawPath:      in.rawSlide() + ".shape_grid.rows[0].cells[0].shape.text",
 		SemanticPath: in.semSlide() + ".statement",
 	})
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links, nil
-}
-
-// bigStatementPullQuote sets the statement as a pull-quote: the context is its
-// attribution and the picture, when given, its picture column.
-func bigStatementPullQuote(in Input, v bigStatement) (*deckinput.SlideInput, []SourceLink, error) {
-	values := map[string]any{"quote": v.Statement, "attribution": v.Context}
-	if v.Image != nil {
-		values["image"] = &jsonschema.GridImageInput{
-			Path: v.Image.Path, URL: v.Image.URL, Alt: firstNonEmpty(v.Image.Alt, v.Statement), Fit: v.Image.Fit, FocalPoint: v.Image.FocalPoint,
-		}
-	}
-	encoded, err := json.Marshal(values)
-	if err != nil {
-		return nil, nil, fmt.Errorf("marshal pull-quote values: %w", err)
-	}
-	slide, links := patternSlide(in, "pull-quote", encoded)
-	links = append(links,
-		SourceLink{RawPath: in.rawSlide() + ".pattern.values.quote", SemanticPath: in.semSlide() + ".statement"},
-		SourceLink{RawPath: in.rawSlide() + ".pattern.values.attribution", SemanticPath: in.semSlide() + ".context"},
-	)
-	if v.Image != nil {
-		links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.image", SemanticPath: in.semSlide() + ".image"})
+	if v.Context != "" {
+		links = append(links, SourceLink{
+			RawPath:      in.rawSlide() + ".shape_grid.rows[0].cells[0].shape.text",
+			SemanticPath: in.semSlide() + ".context",
+		})
 	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil

@@ -206,7 +206,7 @@ func blockFill(grid *Grid) (fill float64, ok bool) {
 		return 0, false
 	}
 	var sum float64
-	for _, p := range resolveRowHeights(grid.Rows, availH) {
+	for _, p := range gridRowHeights(grid, availH) {
 		sum += p
 	}
 	if sum <= 0 || sum >= 100-1e-6 {

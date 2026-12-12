@@ -705,9 +705,13 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 	// The same precedence applies to the text size the placeholder declares
 	// and to the layout's <p:hf> flags (go-slide-creator-sx8m7).
 	sizes := footerPlaceholderSizes(masterData)
-	var hidePageNumber, hideLeftFooter bool
+	var hidePageNumber, hideLeftFooter, artworkNumber bool
 	layoutPath := fmt.Sprintf(PatternSlideLayoutXML, layoutID)
 	if layoutData, err := ctx.readFileWithSyntheticFallback(layoutPath); err == nil {
+		artworkNumber = artworkDrawsPageNumber(layoutData)
+		if !artworkNumber && !regexShowMasterSpOff.Match(layoutData) {
+			artworkNumber = artworkDrawsPageNumber(masterData)
+		}
 		for key, pos := range parseLayoutFooterPositions(layoutData) {
 			allPositions[key] = pos
 		}
@@ -728,6 +732,12 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 	if hidePageNumber {
 		delete(positions, "type:sldNum")
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("layout %s declares <p:hf sldNum=\"0\">: the page number is not drawn on its slides", layoutID))
+	}
+	if artworkNumber && !hidePageNumber {
+		// The template draws its own slide number as artwork: a second one
+		// at the placeholder slot reads as a duplicate (go-slide-creator-7hg4o).
+		delete(positions, "type:sldNum")
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("layout %s draws its own slide number: the page number is not drawn again on its slides", layoutID))
 	}
 	if hideLeftFooter {
 		delete(positions, "type:dt")

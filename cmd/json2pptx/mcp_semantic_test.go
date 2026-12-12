@@ -646,7 +646,7 @@ func testExplainDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*mcp
 func TestSemanticMCP_UnknownRegionKindListsRegionKinds(t *testing.T) {
 	ds := []diagnostics.Diagnostic{{
 		Code: diagnostics.CodeSemanticUnknownKind, Path: "slides[3].regions[0].kind", Severity: diagnostics.SeverityError,
-		Message: `unknown region kind "bridge" (a bridge beside text is a chart region with type: waterfall); expected one of "chart", "stat"`,
+		Message: `unknown region kind "kpi_snapshot" (KPIs beside text are a region kind "kpis"); expected one of "chart", "stat"`,
 	}}
 	enrichSemanticKindDiagnostics(ds)
 	available, _ := ds[0].Details["available"].([]string)
@@ -661,7 +661,7 @@ func TestSemanticMCP_UnknownRegionKindListsRegionKinds(t *testing.T) {
 	}
 
 	mc := newTestMC(t, withDeckHandles())
-	spec := "meta:\n  title: Deal\nslides:\n  - kind: regions\n    title: The walk beside the story\n    regions:\n      - kind: bridge\n        columns: [{label: Start, type: total, value: 10}]\n      - kind: text\n        body: Narrative\n"
+	spec := "meta:\n  title: Deal\nslides:\n  - kind: regions\n    title: The walk beside the story\n    regions:\n      - kind: kpi_snapshot\n        kpis: [{value: 10, label: Start}]\n      - kind: text\n        body: Narrative\n"
 	validated := mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec})
 	var response deckSpecEnvelopeResponse
 	structuredInto(t, validated.StructuredContent, &response)
@@ -675,8 +675,8 @@ func TestSemanticMCP_UnknownRegionKindListsRegionKinds(t *testing.T) {
 		if len(got) != len(slides.RegionKinds) || fmt.Sprint(got[0]) != "chart" {
 			t.Errorf("evidence.available = %v, want the region kinds: %+v", got, f)
 		}
-		if !strings.Contains(f.Message, "type: waterfall") {
-			t.Errorf("message lost the waterfall pointer: %q", f.Message)
+		if !strings.Contains(f.Message, `region kind "kpis"`) {
+			t.Errorf("message lost the kpis pointer: %q", f.Message)
 		}
 	}
 	if !found {

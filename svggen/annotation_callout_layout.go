@@ -38,7 +38,32 @@ func searchCalloutLabel(b *SVGBuilder, plot Rect, target Point, width, height fl
 			}
 		}
 	}
+	if clearOfMarks {
+		return searchCalloutLabelWide(b, area, target, width, height)
+	}
 	return Rect{}, false
+}
+
+// searchCalloutLabelWide sweeps the whole plot for the free position nearest
+// the target, when nothing near it is clear of the bars, lines and reference
+// rules: a callout set in the gap above a shorter bar beats text written
+// across the data (go-slide-creator-m97j8).
+func searchCalloutLabelWide(b *SVGBuilder, area Rect, target Point, width, height float64) (Rect, bool) {
+	const stepX, stepY = 8.0, 4.0
+	best, bestDist, found := Rect{}, math.Inf(1), false
+	for y := area.Y; y+height <= area.Y+area.H; y += stepY {
+		for x := area.X; x+width <= area.X+area.W; x += stepX {
+			box := Rect{X: x, Y: y, W: width, H: height}
+			if !calloutLabelFits(b, box, area, target) || coversMarks(b, box) {
+				continue
+			}
+			dx, dy := x+width/2-target.X, y+height/2-target.Y
+			if d := dx*dx + dy*dy; d < bestDist {
+				best, bestDist, found = box, d, true
+			}
+		}
+	}
+	return best, found
 }
 
 // calloutLabelClearance is the gap between a bar's value label and the end
@@ -67,6 +92,18 @@ func coversMarks(b *SVGBuilder, box Rect) bool {
 		}
 	}
 	for _, seg := range b.calloutSegments {
+		if calloutLeaderCrossesText(seg[0], seg[1], padded) {
+			return true
+		}
+	}
+	return coversRules(b, box)
+}
+
+// coversRules reports whether a callout box is struck through by an authored
+// reference line.
+func coversRules(b *SVGBuilder, box Rect) bool {
+	padded := box.Inset(-3, -3, -3, -3)
+	for _, seg := range b.calloutRules {
 		if calloutLeaderCrossesText(seg[0], seg[1], padded) {
 			return true
 		}

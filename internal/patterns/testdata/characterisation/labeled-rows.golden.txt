@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid f784837288759dd8 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid f784837288759dd8 warnings=[]
+exemplar	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
 zero-values	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values-nil/validate	ERR labeled-rows: values must be *LabeledRowsValues, got <nil>
 values-nil/expand	expand-err ERR labeled-rows: values must be *LabeledRowsValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ERR labeled-rows: overrides must be *LabeledRowsOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR labeled-rows: overrides must be *LabeledRowsOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR labeled-rows: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid f784837288759dd8 warnings=[]
+cell-overrides-string/expand	grid 05702ac202a4dc25 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"labeled-rows","path":"cell_overrides[0]","code":"unknown_key","message":"labeled-rows: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid f784837288759dd8 warnings=[]
+cell-overrides-struct/expand	grid 05702ac202a4dc25 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"labeled-rows","path":"cell_overrides[999]","code":"out_of_range","message":"labeled-rows: cell_overrides key 999 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid f784837288759dd8 warnings=[]
+cell-overrides-far-index/expand	grid 05702ac202a4dc25 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"labeled-rows","path":"cell_overrides[-1]","code":"out_of_range","message":"labeled-rows: cell_overrides key -1 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid f784837288759dd8 warnings=[]
+cell-overrides-neg-index/expand	grid 05702ac202a4dc25 warnings=[]
 values.rows/delete	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values.rows/null	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 0 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
@@ -42,14 +42,14 @@ values.rows/empty-array	validate=VE {"pattern":"labeled-rows","path":"rows","cod
 values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
 values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type []patterns.LabeledRow
 values.rows/repeat-1	validate=VE {"pattern":"labeled-rows","path":"rows","code":"min_items","message":"labeled-rows: rows must contain at least 2 items, got 1 (hint: use pull-quote or stat-hero for a single message)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
-values.rows/repeat-2	validate=ok expand=grid f3e971b63f9ac3c4 warnings=[]
-values.rows/repeat-3	validate=ok expand=grid f784837288759dd8 warnings=[]
-values.rows/repeat-5	validate=ok expand=grid 6eaf25058730a581 warnings=[]
+values.rows/repeat-2	validate=ok expand=grid 820d254a0f586b20 warnings=[]
+values.rows/repeat-3	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+values.rows/repeat-5	validate=ok expand=grid df9c2131b51c4a7f warnings=[]
 values.rows/repeat-7	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 7 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-9	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 9 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-13	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 13 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"labeled-rows","path":"rows","code":"max_items","message":"labeled-rows: rows must contain at most 6 items, got 25 (hint: merge rows or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
-values.rows[0]/delete	validate=ok expand=grid 3646f9a9649971f8 warnings=[]
+values.rows[0]/delete	validate=ok expand=grid f764a15a4bcd1612 warnings=[]
 values.rows[0]/null	validate=VE {"pattern":"labeled-rows","path":"rows[0].label","code":"required","message":"labeled-rows: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false || VE {"pattern":"labeled-rows","path":"rows[0].body","code":"required","message":"labeled-rows: rows[0].body is required","fix":{"kind":"provide_value","params":{"path":"rows[0].body"}}} src="" authored=false
 values.rows[0]/empty-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
 values.rows[0]/blank-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
@@ -105,7 +105,7 @@ values.rows[0].sublabel/bool	decode: json: cannot unmarshal bool into Go struct 
 values.rows[0].sublabel/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRow.rows.sublabel of type string
 values.rows[0].sublabel/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRow.rows.sublabel of type string
 values.rows[0].sublabel/bogus-enum	validate=ok
-values.rows[1]/delete	validate=ok expand=grid 028f32975a769933 warnings=[]
+values.rows[1]/delete	validate=ok expand=grid c783d24538e6a437 warnings=[]
 values.rows[1]/null	validate=VE {"pattern":"labeled-rows","path":"rows[1].label","code":"required","message":"labeled-rows: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false || VE {"pattern":"labeled-rows","path":"rows[1].body","code":"required","message":"labeled-rows: rows[1].body is required","fix":{"kind":"provide_value","params":{"path":"rows[1].body"}}} src="" authored=false
 values.rows[1]/empty-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
 values.rows[1]/blank-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsValues.rows of type patterns.LabeledRow
@@ -200,9 +200,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid f784837288759dd8 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 495dc0cafaec5cb7 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 88753a265bd33f68 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 16fd6f061076caa4 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid dfd2ec1c31a34473 warnings=[]
 overrides.label_size/bogus	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_size of type float64
 overrides.label_size/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_size of type float64
 overrides.label_size/num-neg	validate=VE {"pattern":"labeled-rows","path":"overrides.label_size","code":"out_of_range","message":"labeled-rows: overrides.label_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_size"}}} src="" authored=false
@@ -229,10 +229,10 @@ overrides.label_style/false	decode: json: cannot unmarshal bool into Go struct f
 overrides.label_style/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_style of type string
 overrides.label_style/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.label_style of type string
 overrides.label_style/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_style of type string
-overrides.label_style/enum-tab	validate=ok expand=grid f784837288759dd8 warnings=[]
-overrides.label_style/enum-tinted	validate=ok expand=grid b39811e884b83136 warnings=[]
-overrides.label_style/enum-filled	validate=ok expand=grid 66ed18c17e8b9e87 warnings=[]
-overrides.label_style/enum-text	validate=ok expand=grid 5570e777d99731f5 warnings=[]
+overrides.label_style/enum-tab	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+overrides.label_style/enum-tinted	validate=ok expand=grid 6dadfdef32fd43ff warnings=[]
+overrides.label_style/enum-filled	validate=ok expand=grid b7c30452b16f9bb6 warnings=[]
+overrides.label_style/enum-text	validate=ok expand=grid 2ed07724bdf7089c warnings=[]
 overrides.label_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_width_pct of type float64
 overrides.label_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_width_pct of type float64
 overrides.label_width_pct/num-neg	validate=VE {"pattern":"labeled-rows","path":"overrides.label_width_pct","code":"out_of_range","message":"labeled-rows: overrides.label_width_pct must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.label_width_pct"}}} src="" authored=false
@@ -259,12 +259,12 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid f784837288759dd8 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid f784837288759dd8 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid f784837288759dd8 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 2869a54bafd30088 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid aa5b186f88215976 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 13c5bd984a933dfe warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 05702ac202a4dc25 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid f7756a97ae6b1709 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 627fdf86b0030ad8 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid b27e6123da53c819 warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[3]","code":"out_of_range","message":"labeled-rows: cell_overrides key 3 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[4]","code":"out_of_range","message":"labeled-rows: cell_overrides key 4 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[5]","code":"out_of_range","message":"labeled-rows: cell_overrides key 5 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -276,9 +276,9 @@ cell-expand.all[10]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides
 cell-expand.all[11]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[11]","code":"out_of_range","message":"labeled-rows: cell_overrides key 11 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[12]","code":"out_of_range","message":"labeled-rows: cell_overrides key 12 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[13]","code":"out_of_range","message":"labeled-rows: cell_overrides key 13 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 90916e515323d7f3 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 7cbf300695dc4722 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 72645513e3def27f warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid fb62150d6e5a73b2 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 0692740c4a3f33b7 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 678e6c5e27cb4cba warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[3]","code":"out_of_range","message":"labeled-rows: cell_overrides key 3 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[4]","code":"out_of_range","message":"labeled-rows: cell_overrides key 4 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[5]","code":"out_of_range","message":"labeled-rows: cell_overrides key 5 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -290,9 +290,9 @@ cell-expand.bar[10]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides
 cell-expand.bar[11]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[11]","code":"out_of_range","message":"labeled-rows: cell_overrides key 11 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[12]","code":"out_of_range","message":"labeled-rows: cell_overrides key 12 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[13]","code":"out_of_range","message":"labeled-rows: cell_overrides key 13 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 339dca908b17b68e warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 8165093b4af20a72 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid a386116224d7aeed warnings=[]
+cell-expand.text[0]	validate=ok expand=grid a312ba60231706d8 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 55f7eb341633af08 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 51112e77222359a6 warnings=[]
 cell-expand.text[3]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[3]","code":"out_of_range","message":"labeled-rows: cell_overrides key 3 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.text[4]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[4]","code":"out_of_range","message":"labeled-rows: cell_overrides key 4 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[5]","code":"out_of_range","message":"labeled-rows: cell_overrides key 5 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

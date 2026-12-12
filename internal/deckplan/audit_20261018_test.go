@@ -101,3 +101,21 @@ func TestBriefRiskAndBridgeBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestKPIKeepsFractionsWhole(t *testing.T) {
+	for _, tc := range []struct{ input, value, label string }{
+		{"reviews held on time 4 of 9", "4 of 9", "reviews held on time"},
+		{"reviews held on time 4/9", "4/9", "reviews held on time"},
+		{"audits passed 7 out of 12", "7 out of 12", "audits passed"},
+		{"on-time delivery 92% of 100", "92% of 100", "on-time delivery"},
+		{"revenue 4 offices", "4", "revenue offices"}, // "of" must be a word, not a prefix
+		{"Employees 2026", "2026", "Employees"},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			got := parseKPI(tc.input)
+			if got["value"] != tc.value || got["label"] != tc.label {
+				t.Errorf("got %v; want %s / %s", got, tc.label, tc.value)
+			}
+		})
+	}
+}

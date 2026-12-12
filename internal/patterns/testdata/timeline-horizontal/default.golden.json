@@ -4,8 +4,8 @@
   "columns": 3,
   "rows": [
     {
-      "min_height": 49,
-      "max_height": 49,
+      "min_height": 54,
+      "max_height": 54,
       "cells": [
         {
           "shape": {
@@ -15,7 +15,7 @@
               "paragraphs": [
                 {
                   "content": "Q1 2025",
-                  "size": 14,
+                  "size": 18,
                   "bold": true,
                   "color": "accent1",
                   "align": "ctr"
@@ -34,7 +34,7 @@
               "paragraphs": [
                 {
                   "content": "Q2 2025",
-                  "size": 14,
+                  "size": 18,
                   "bold": true,
                   "color": "accent1",
                   "align": "ctr"
@@ -53,7 +53,7 @@
               "paragraphs": [
                 {
                   "content": "Q3 2025",
-                  "size": 14,
+                  "size": 18,
                   "bold": true,
                   "color": "accent1",
                   "align": "ctr"
@@ -105,7 +105,7 @@
       }
     },
     {
-      "max_height": 66,
+      "max_height": 76,
       "cells": [
         {
           "shape": {
@@ -115,14 +115,14 @@
               "paragraphs": [
                 {
                   "content": "Phase 1",
-                  "size": 14,
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
                   "align": "ctr"
                 },
                 {
                   "content": "Planning",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "ctr"
                 }
@@ -140,14 +140,14 @@
               "paragraphs": [
                 {
                   "content": "Phase 2",
-                  "size": 14,
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
                   "align": "ctr"
                 },
                 {
                   "content": "Development",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "ctr"
                 }
@@ -165,14 +165,14 @@
               "paragraphs": [
                 {
                   "content": "Phase 3",
-                  "size": 14,
+                  "size": 18,
                   "bold": true,
                   "color": "dk1",
                   "align": "ctr"
                 },
                 {
                   "content": "Launch",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "ctr"
                 }

@@ -1265,12 +1265,34 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticLayoutRoute,
 		Summary:     "Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing). details.route is \"layout\" (the slide's fields fill the layout's named slots; details.layout_id names it) or \"pattern\" (no bound layout fits; details.reason says why). Info only; templates that bind no kind never emit it.",
+		WhenEmitted: "the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is \"layout\" (the slide's fields fill the layout's named slots; details.layout_id names it) or \"pattern\" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. Templates that bind no kind never emit it.",
 		RemediationSteps: []string{
 			"To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars.",
 			"To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.",
 		},
 		RelatedCodes: []string{CodeSemanticPatternDegraded},
+	},
+	{
+		Code:        CodeSemanticExhibitAvailable,
+		Summary:     "A table or list has the structure of a kind that draws it; fix.params.value is that slide.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.",
+		RemediationSteps: []string{
+			"To draw it, replace the slide at the path with fix.params.value (edit the labels and title first).",
+			"To keep the table or list, ignore the finding.",
+		},
+		RelatedCodes: []string{CodeSemanticPatternDegraded},
+	},
+	{
+		Code:        CodeSemanticTitleCount,
+		Summary:     "A count word in the title differs from the number of items in the list it names.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "semantic validation finds a count word or numeral in a slide title (\"Three decisions\", \"5 risks\") followed by the name of one of the slide's own lists whose length differs. Skips \"top three\", \"three of\", ordinals like \"Phase 2\" and names matching no list. Info only: never blocks, not promoted by strict validation.",
+		RemediationSteps: []string{
+			"Change the count in the title to the number of items shown, or add or remove items so the slide matches the title.",
+			"If the title counts a subset on purpose (\"the three that matter\"), ignore the finding.",
+		},
+		RelatedCodes: []string{CodeSemanticWeakContent},
 	},
 	{
 		Code:        CodeSemanticFieldType,
@@ -1389,7 +1411,7 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticRhythmSectioning,
 		Summary:     "A long deck has no section dividers to break it into chapters.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide. Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.",
+		WhenEmitted: "deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide (a raw_json2pptx slide with slide_type section, or on a layout named for a section, counts). Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.",
 		RemediationSteps: []string{
 			"Add one or more `section` slides to group the deck into chapters.",
 			"Or set meta.chrome.tracker: false when the deck is meant to run without chapters.",

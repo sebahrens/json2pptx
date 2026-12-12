@@ -44,11 +44,13 @@ func init() {
 		"replace_color":      {apply: paramsApply(applyReplaceColor), help: "Replace one color in shape_grid fills or text. Params: from, to (colors), target (\"fill\" default or \"text\"), path (optional grid-cell JSON Pointer). Also accepts original_color/replacement_color from contrast findings."},
 		"use_semantic_color": {apply: paramsApply(applyUseSemanticColor), help: "Replace a hex fill with a scheme color. Params: path (JSON Pointer, e.g. /slides/0/shape_grid/rows/0/cells/0/shape/fill), value (scheme name, e.g. accent1)."},
 		// Pattern shape
-		"split_pattern":      {apply: paramsApply(applySplitPattern), help: "Split a pattern slide. Params: first (count on slide 1; default half), title_part_2 (suffix), path (optional values-array key)."},
-		"swap_pattern":       {apply: paramsApply(applySwapPattern), help: "Replace the slide's pattern. Params: to (required pattern name), values, overrides, cell_overrides (objects, optional)."},
-		"reshape_grid":       {apply: paramsApply(applyReshapeGrid), help: "Adjust rows/columns. Params: rows (int), columns (int or []int); at least one required."},
-		"set_pattern_style":  {apply: paramsApply(applySetPatternStyle), help: "Change the style variant in a pattern's overrides (e.g. timeline-horizontal dots to chevron). Params: style (string, required)."},
-		"set_max_height_pct": {apply: paramsApply(applySetMaxHeightPct), help: "Cap pattern height to avoid overtall lanes. Params: max_height_pct (0 < n <= 100; ~35 for a sparse row)."},
+		"split_pattern":       {apply: paramsApply(applySplitPattern), help: "Split a pattern slide. Params: first (count on slide 1; default half), title_part_2 (suffix), path (optional values-array key)."},
+		"swap_pattern":        {apply: paramsApply(applySwapPattern), help: "Replace the slide's pattern. Params: to (required pattern name), values, overrides, cell_overrides (objects, optional)."},
+		"reshape_grid":        {apply: paramsApply(applyReshapeGrid), help: "Adjust rows/columns. Params: rows (int), columns (int or []int); at least one required."},
+		"set_pattern_style":   {apply: paramsApply(applySetPatternStyle), help: "Change the style variant in a pattern's overrides (e.g. timeline-horizontal dots to chevron). Params: style (string, required)."},
+		"set_vertical_align":  {apply: paramsApply(applySetVerticalAlign), help: "Place a pattern block in its area. Params: align (center default, top, bottom, stretch)."},
+		"set_image_width_pct": {apply: paramsApply(applySetImageWidthPct), help: "Widen an image-text-split picture. Params: pct (30-60)."},
+		"set_max_height_pct":  {apply: paramsApply(applySetMaxHeightPct), help: "Cap pattern height to avoid overtall lanes. Params: max_height_pct (0 < n <= 100; ~35 for a sparse row)."},
 		// Pattern values (field-level edits to slide.pattern.values)
 		"rename_field":  {apply: paramsApply(applyRenameField), help: "Rename a top-level key in pattern values (or slide-level fields). Params: from, to (strings, required)."},
 		"reshape_value": {apply: paramsApply(applyReshapeValue), help: "Replace an existing pattern-values field with a restructured value (e.g. array to object). Params: path (key in pattern.values), value (any), both required."},

@@ -17,9 +17,9 @@ guidance and routed facts, `unplaced_facts` every clause no slot holds, and
 `constraints[]` the deck instructions ("8 slides", "with an agenda"). A
 sentence naming a kind (bridge, heat map, loop, team, options, roadmap, a series)
 becomes that kind, in brief order, facts in its fields. "Ask:" is the one closer; the cover title is the brief's deck name.
-A brief listing its slides gets one slide per item, in order; `budget_note`
+A `##` memo is read by section; a brief listing slides gets one per item; `budget_note`
 says how the budget was spent (no agenda or dividers under 12 slides unless
-asked). Facts are never truncated.
+asked).
 Send `spec` (a JSON object or a YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
 `structure: {cover, auto_agenda, sections:[{title, slides:[]}], closing}`,
 never both. Chapters add numbered dividers;
@@ -114,18 +114,18 @@ numbers do not say:
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` makes bars to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤60 (a pull quote); 2–4 `items` `{image, heading, body?}`. A `layout_hints` layout bound to the kind (also `title`, `closing`: optional `image` fills the picture slot) takes the slide it fits: `SEMANTIC_LAYOUT_ROUTE` (info) names the route. |
+| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140 (a line under); 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints` (also `title`, `closing`, `chart_insight`, `table`, `comparison`) takes what fits, or the one in `layout`: `SEMANTIC_LAYOUT_ROUTE` says which; a warning names the field to drop. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
-| `stat` | One value; `unit` renders at 40% of its size on the baseline. |
-| `agenda` | 2–10 sections; `current` bolds one section and dims the rest. |
+| `stat` | One value; `unit` at 40% size on the baseline. |
+| `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
 | `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns); missing names degrade to bullets. |
 | `bridge` | 3–10 columns; a total off the running sum by >0.5% is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
-| `pillars` | 3–5 pillars. A house needs `objective` and `foundation` (a string, or 1–3 levels, each a band or a row of 2–5 cells) and takes a `beam`; without them it is panels. |
-| `org` | One root, ≤7 nodes, 3 levels, ≤4 direct reports per node; larger trees degrade to attributed bullets. |
+| `pillars` | 3–5 pillars, 6–12 draw as cards. A house needs `objective` and `foundation` (a string, or 1–3 levels of a band or 2–5 cells) and takes a `beam`; else panels. |
+| `org` | One root, ≤7 nodes, 5 levels, ≤4 direct reports per node; larger trees degrade to attributed bullets. |
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters each) are drawn one block each, a `description` as one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned` (planned: dashed outline). |
-| `process` | 3–6 steps with descriptions are numbered rows (label ≤60, description ≤180); 7–8 steps (on two rows), or bare labels, are flow boxes (label and description together ≤80). |
-| `next_steps` | The closer: 2–6 `actions` `{action, owner, date}` and 0–3 `decisions`. Keep `closing` for a Q&A page; its title budget depends on the template. |
+| `process` | 3–6 steps with descriptions: numbered rows (label ≤60, description ≤180); 7–8 steps or bare labels: flow boxes (≤80 with description). `lane` (actor) on every step: swimlane. |
+| `next_steps` | The closer: 2–6 `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for a Q&A page; its title budget depends on the template. |
 
 Additional native kinds: `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
@@ -133,15 +133,14 @@ Additional native kinds: `raci`, `status_board`, `checklist`, `prose_2col`,
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
 `pyramid`. Query their closed schemas/examples before authoring. They refuse
 text that cannot fit at the readable floor; `sources` permits 10pt appendix
-copy. A status board retains labels alongside colour.
+copy. `heatmap` takes `direction`, `highlight_rows`.
 
 Prefer `list_slide_kinds` canonical field names over the `aliases` it lists.
 
 ## Several visuals on one slide
 
 Use `kind: regions` for 2–4 related chart / stat / kpis / table / timeline /
-image / text / cycle / process regions, with bounded `size_pct` shares.
-Process: 3–6 `{label, description?}` steps. Budgets: `list_slide_kinds`;
+image / text / cycle / process / option_matrix / risk_heatmap / bridge regions, with bounded `size_pct` shares. Budgets: `list_slide_kinds`;
 example: `examples/semantic/regions.yaml`. Errors name `slides[N].regions[k]`. A stacked region holds one visual's worth; leave its
 share unset (raised to what its kind reads in; text stacked with a stat /
 kpis / timeline takes what it needs). On a readability refusal

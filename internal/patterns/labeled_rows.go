@@ -470,7 +470,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		RowGap:  ctx.Gap(labeledRowsRowGapPt),
 		Rows:    rows,
 	}
-	fillCappedRows(ctx, grid.Rows, grid.RowGap, labeledRowsMinFillFrac, func(i int) bool { return i%2 == 0 })
+	elasticCappedRows(grid, labeledRowsMinFillFrac, func(i int) bool { return i%2 == 0 })
 	if style == labeledRowsStyleTab {
 		labeledRowsPointTabs(grid.Rows, lay.labelColW)
 	}

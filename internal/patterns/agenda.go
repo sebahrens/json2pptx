@@ -485,8 +485,6 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 				rows[i].MinHeight, rows[i].MaxHeight = 0, 0
 			}
 		}
-	} else {
-		fillCappedRows(ctx, rows, ctx.Gap(agendaListRowGapPt), agendaMinFillFrac, func(i int) bool { return itemRow[i] })
 	}
 
 	colsJSON, _ := json.Marshal([]float64{lay.numberPct, 100 - lay.numberPct})
@@ -501,6 +499,8 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		// 14pt items on a full slide.
 		VerticalAlign: GridVerticalAlignDefault,
 	}
-
+	if fits {
+		elasticCappedRows(grid, agendaMinFillFrac, func(i int) bool { return itemRow[i] })
+	}
 	return grid, nil
 }

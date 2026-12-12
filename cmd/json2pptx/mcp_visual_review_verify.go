@@ -21,9 +21,12 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/sebahrens/json2pptx/internal/render"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
@@ -40,7 +43,7 @@ const (
 
 // howToVerify is the one instruction that turns an unverifiable review into a
 // verifiable one.
-const howToVerify = "render this exact PPTX with render_deck_thumbnails (or render_slide_image per slide) and submit the returned slides[].path / content_hash — verification compares your pixel hashes against this server's own render of the artifact."
+const howToVerify = "render this exact PPTX with render_deck_thumbnails (or render_slide_image per slide) and submit each slide's own slides[].path (or image_sha256 = its content_hash). A file your client saved from the image block is accepted only byte for byte; verification compares against this server's own render of the artifact."
 
 // imageVerification reports whether the review's images are the artifact's
 // pixels. It is always present in the submit_visual_review response: an agent
@@ -63,6 +66,69 @@ func (v *imageVerification) verified() bool {
 // LibreOffice on PATH.
 var cachedSlideHashes = render.CachedSlideHashes
 
+// shownImages remembers, per artifact sha256, the hash of every image block a
+// thumbnail call actually delivered (the downscaled JPEG the agent looked at),
+// so an agent that saved the image it was shown can submit that file: a
+// client-saved copy never matches the PNG render's pixels
+// (go-slide-creator-e0qsy). Bounded; the oldest artifact is dropped first.
+var shownImages = struct {
+	mu      sync.Mutex
+	entries map[string]map[int][]string
+	order   []string
+}{entries: map[string]map[int][]string{}}
+
+const maxShownImageArtifacts = 64
+
+// recordShownImage notes that the image block data was delivered as slide idx
+// of the PPTX at pptxPath.
+func recordShownImage(pptxPath string, idx int, data []byte) {
+	if pptxPath == "" || len(data) == 0 {
+		return
+	}
+	artifact, err := describeArtifact(pptxPath, "pptx")
+	if err != nil {
+		return
+	}
+	sum := sha256.Sum256(data)
+	h := hex.EncodeToString(sum[:])
+	m := &shownImages
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	byIdx := m.entries[artifact.SHA256]
+	if byIdx == nil {
+		if len(m.order) >= maxShownImageArtifacts {
+			delete(m.entries, m.order[0])
+			m.order = m.order[1:]
+		}
+		byIdx = map[int][]string{}
+		m.entries[artifact.SHA256] = byIdx
+		m.order = append(m.order, artifact.SHA256)
+	}
+	if !containsHash(byIdx[idx], h) {
+		byIdx[idx] = append(byIdx[idx], h)
+	}
+}
+
+// knownSlideHashes is the render cache's pixel hashes of the artifact plus the
+// hashes of the images this server delivered for it.
+func knownSlideHashes(artifactHash string) map[int][]string {
+	known := cachedSlideHashes(artifactHash)
+	m := &shownImages
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if len(m.entries[artifactHash]) == 0 {
+		return known
+	}
+	merged := make(map[int][]string, len(known))
+	for idx, hs := range known {
+		merged[idx] = append([]string(nil), hs...)
+	}
+	for idx, hs := range m.entries[artifactHash] {
+		merged[idx] = append(merged[idx], hs...)
+	}
+	return merged
+}
+
 // verifyReviewImages compares each reviewed slide's pixel hash against the
 // cached renders of artifactHash.
 //
@@ -77,7 +143,7 @@ func verifyReviewImages(slides []visualqa.ReviewSlide, artifactHash string, tota
 		TotalSlides:    total,
 		VerifiedSlides: 0,
 	}
-	known := cachedSlideHashes(artifactHash)
+	known := knownSlideHashes(artifactHash)
 	if len(known) == 0 {
 		v.Status = imageVerificationUnverifiable
 		v.Reasons = append(v.Reasons, fmt.Sprintf("this server has no cached render of artifact %s, so the submitted images could not be compared against its pixels", shortHash(artifactHash)))

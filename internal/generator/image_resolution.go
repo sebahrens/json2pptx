@@ -113,6 +113,26 @@ func (ctx *singlePassContext) resolveVisualShape(resolver *placeholderResolver, 
 	if item.Type != ContentImage {
 		return resolver.ResolveWithFallback(item.PlaceholderID)
 	}
+	if spec.OptionalPictureSlots {
+		// A picture the kind never required (a cover or closing photo) goes
+		// to the layout's own picture slot or nowhere: parking it in the
+		// subtitle or body placeholder of a layout with no picture slot would
+		// paint over text the slide asked for.
+		idx, tier, found := resolver.ResolveWithFallback(item.PlaceholderID)
+		if found {
+			return idx, tier, true
+		}
+		for i := range shapes {
+			ph := shapes[i].NonVisualProperties.NvPr.Placeholder
+			_, taken := visualClaims[i]
+			if ph != nil && ph.Type == "pic" && !taken {
+				ctx.emitFitFinding(imageRemappedFinding(slideNum-1, contentIdx, item.PlaceholderID,
+					shapes[i].NonVisualProperties.ConnectionNonVisual.Name, resolver.Keys()))
+				return i, TierSemantic, true
+			}
+		}
+		return 0, 0, false
+	}
 	shapeIdx, tier, found, remapped := resolveImageShape(resolver, shapes, item.PlaceholderID, textClaims, visualClaims)
 	if !found {
 		return 0, 0, false

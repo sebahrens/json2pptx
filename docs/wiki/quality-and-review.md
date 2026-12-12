@@ -31,6 +31,12 @@ practice.
    "visually_reviewed_current_revision"`. Then the same on the second
    template.
 
+From a shell the same step is `json2pptx review <deck.pptx> --pptx-revision
+<content_hash> --slides slides.json` (one `{index, verdict, image_path, findings}`
+per slide, the PNGs `render-thumbnails --out-dir` wrote): it calls the
+`submit_visual_review` handler, so the checks and the status are the same, and
+it makes no model call.
+
 A deck that clears 1 and 2 with topic titles, a bridge whose opening bar is a
 stub, or a footer cut off with an ellipsis is not finished. All three were
 scored 100 in the journey runs (the footer is now reported: `CHROME_TRUNCATED`).

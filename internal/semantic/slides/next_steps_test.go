@@ -42,8 +42,7 @@ func TestCompileNextStepsPattern(t *testing.T) {
 // and decisions stay labelled in the bullet fallback.
 func TestCompileNextStepsFallback(t *testing.T) {
 	body := map[string]any{
-		"actions":   []any{map[string]any{"action": "Only one", "owner": "COO", "date": "Oct"}},
-		"decisions": []any{"Approve"},
+		"actions": []any{map[string]any{"action": "Only one", "owner": "COO", "date": "Oct"}},
 	}
 	if NextStepsPattern(body) != "" || NextStepsDegradeReason(body) == "" {
 		t.Fatal("a single action must degrade with a reason")
@@ -62,8 +61,56 @@ func TestCompileNextStepsFallback(t *testing.T) {
 		}
 	}
 	joined := strings.Join(all, "|")
-	if !strings.Contains(joined, "Only one — COO, Oct") || !strings.Contains(joined, "Decision requested: Approve") {
+	if !strings.Contains(joined, "Only one — COO, Oct") {
 		t.Errorf("fallback bullets = %q", joined)
+	}
+}
+
+// Four asks, no owners or dates: the decisions are the slide (the numbered
+// rows, each a title over a supporting line) and nothing is invented
+// (go-slide-creator-dlwn6, v1yc5).
+func TestCompileNextStepsDecisionLed(t *testing.T) {
+	body := map[string]any{
+		"decisions": []any{
+			"Approve the operating model — one accountable owner per service line",
+			map[string]any{"title": "Fund the Milton Keynes hub", "description": "Phase one, ahead of the January board"},
+			"Appoint the programme lead",
+			"Confirm the risk appetite statement",
+		},
+		"actions": []any{"Circulate the paper", "Book the board slot"},
+	}
+	if !NextStepsDecisionLed(body) || NextStepsPattern(body) != "next-steps" {
+		t.Fatalf("four decisions must lead: led=%v reason=%q", NextStepsDecisionLed(body), NextStepsDegradeReason(body))
+	}
+	slide, _, err := CompileNextSteps(Input{Title: "Four decisions", Body: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.Pattern == nil || !strings.Contains(string(slide.Pattern.Overrides), `"lead":"decisions"`) {
+		t.Fatalf("pattern = %+v, want lead decisions", slide.Pattern)
+	}
+	var v nextStepsValues
+	if err := json.Unmarshal(slide.Pattern.Values, &v); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Decisions) != 4 || v.Decisions[0] != "Approve the operating model" || v.DecisionDetails[0] != "one accountable owner per service line" ||
+		v.DecisionDetails[1] != "Phase one, ahead of the January board" || v.DecisionDetails[2] != "" {
+		t.Errorf("decisions = %q details = %q", v.Decisions, v.DecisionDetails)
+	}
+	for _, a := range v.Actions {
+		if a.Owner != "" || a.Date != "" {
+			t.Errorf("invented owner or date: %+v", a)
+		}
+	}
+	// Decisions alone, five of them, still make a slide; actions-led stays
+	// available on request.
+	five := map[string]any{"decisions": []any{"a", "b", "c", "d", "e"}}
+	if NextStepsPattern(five) != "next-steps" {
+		t.Errorf("five decisions alone: %q", NextStepsDegradeReason(five))
+	}
+	three := map[string]any{"lead": "actions", "decisions": []any{"a", "b"}, "actions": []any{"x", "y", "z"}}
+	if NextStepsDecisionLed(three) {
+		t.Error("lead: actions must keep the actions-led slide")
 	}
 }
 
@@ -78,5 +125,32 @@ func TestKPISnapshotCarriesComparator(t *testing.T) {
 	}
 	if slide.Pattern == nil || !strings.Contains(string(slide.Pattern.Values), `"comparator":"vs plan +4 pts"`) || !strings.Contains(string(slide.Pattern.Values), `"comparator":"vs PY -2%"`) {
 		t.Fatalf("pattern values = %s", slide.Pattern.Values)
+	}
+}
+
+// A big statement's context is a plain line under it: a pull-quote would draw
+// quotation marks and an em dash, as if a person said it
+// (go-slide-creator-2ux8b).
+func TestCompileBigStatementContextIsNotAnAttribution(t *testing.T) {
+	body := map[string]any{
+		"statement": "Every function keeps its own register, its own scale and its own forum.",
+		"context":   "The board cannot see risk on one page, and nobody owns the gap between the registers.",
+	}
+	if BigStatementPattern(body) != "" {
+		t.Fatalf("pattern = %q, want none", BigStatementPattern(body))
+	}
+	if over := BigStatementOverBudget(body); over != "" {
+		t.Fatalf("a context past the old 60-character cap must fit: %s", over)
+	}
+	slide, _, err := CompileBigStatement(Input{Body: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.Pattern != nil || slide.ShapeGrid == nil {
+		t.Fatalf("slide = %+v, want a one-cell block, not a pull-quote", slide)
+	}
+	text := string(slide.ShapeGrid.Rows[0].Cells[0].Shape.Text)
+	if !strings.Contains(text, "nobody owns the gap") || !strings.Contains(text, "Every function keeps") {
+		t.Errorf("text = %s, want statement and context", text)
 	}
 }

@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -483,6 +484,8 @@ func CompileProcess(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return compileProcessStrip(in, steps)
 	case "process-flow", processFlowSparsePattern:
 		return compileProcessFlow(in, steps, pattern)
+	case "swimlane":
+		return compileProcessSwimlane(in, steps)
 	default:
 		return compileStepBulletsFallback(in)
 	}
@@ -494,6 +497,11 @@ func CompileProcess(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 func ProcessCompositionProblem(body map[string]any, pattern string) string {
 	steps := ProcessStepDetails(body)
 	switch pattern {
+	case "swimlane":
+		if !processLaned(steps) {
+			return "no step names a lane; give every step a lane (the actor who performs it) to draw a swimlane"
+		}
+		return processSwimlaneProblem(steps)
 	case "numbered-step-strip":
 		if processBranches(steps) {
 			return "a step has a type (a decision or other branch shape) the numbered strip cannot draw"
@@ -619,14 +627,25 @@ type processStepDetail struct {
 	Label       string
 	Description string
 	Type        string
+	Lane        string // the actor who performs the step, when the process has lanes
 }
 
-// flowLabel renders the step for a pattern with nowhere to put a description.
-func (s processStepDetail) flowLabel() string {
+// stepText is the step's label with its description appended.
+func (s processStepDetail) stepText() string {
 	if s.Description == "" || s.Description == s.Label {
 		return s.Label
 	}
 	return s.Label + " — " + s.Description
+}
+
+// flowLabel renders the step for a pattern with nowhere to put a description.
+// A laned step keeps its actor in the text, so a process whose swimlane does not
+// fit still says who does what.
+func (s processStepDetail) flowLabel() string {
+	if s.Lane == "" {
+		return s.stepText()
+	}
+	return s.Lane + ": " + s.stepText()
 }
 
 const (
@@ -664,7 +683,7 @@ func ProcessStepDetails(body map[string]any) []processStepDetail {
 			if description == label {
 				description = ""
 			}
-			steps = append(steps, processStepDetail{Label: label, Description: description, Type: strField(t, "type")})
+			steps = append(steps, processStepDetail{Label: label, Description: description, Type: strField(t, "type"), Lane: strings.TrimSpace(firstNonEmpty(strField(t, "lane"), strField(t, "actor")))})
 		}
 	}
 	return steps
@@ -746,6 +765,8 @@ func flowSteps(steps []processStepDetail) []processFlowStep {
 // the bullet fallback ("").
 func processPatternFor(steps []processStepDetail) string {
 	switch {
+	case processSwimlaneProblem(steps) == "" && processLaned(steps):
+		return "swimlane"
 	case processBranches(steps) && processFlowFits(steps):
 		return "process-flow"
 	case processBranches(steps):
@@ -1191,4 +1212,104 @@ func contentFallback(in Input, sourceField string, bullets []string) (*deckinput
 
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// Swimlane bounds, mirrored from the pattern: 2-6 actor lanes and 2-8 step
+// columns, every step in its own column.
+const (
+	processSwimlaneMinLanes = 2
+	processSwimlaneMaxLanes = 6
+	processSwimlaneMinSteps = 2
+	processSwimlaneMaxSteps = 8
+)
+
+// processLaned reports whether any step names a lane.
+func processLaned(steps []processStepDetail) bool {
+	for _, st := range steps {
+		if st.Lane != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// processLanes lists the distinct lanes in the order they first appear.
+func processLanes(steps []processStepDetail) []string {
+	var lanes []string
+	for _, st := range steps {
+		if st.Lane != "" && !slices.Contains(lanes, st.Lane) {
+			lanes = append(lanes, st.Lane)
+		}
+	}
+	return lanes
+}
+
+// processSwimlaneProblem says why laned steps cannot draw the swimlane, or ""
+// when they can. Every step needs a lane; a decision step is a diamond the
+// swimlane has no shape for; the actor and each step must fit the pattern's
+// measured text budget for the lane and step counts.
+func processSwimlaneProblem(steps []processStepDetail) string {
+	lanes := processLanes(steps)
+	switch {
+	case len(steps) < processSwimlaneMinSteps || len(steps) > processSwimlaneMaxSteps:
+		return fmt.Sprintf("it has %d usable steps; a swimlane holds %d–%d", len(steps), processSwimlaneMinSteps, processSwimlaneMaxSteps)
+	case len(lanes) < processSwimlaneMinLanes || len(lanes) > processSwimlaneMaxLanes:
+		return fmt.Sprintf("it names %d lanes; a swimlane holds %d–%d", len(lanes), processSwimlaneMinLanes, processSwimlaneMaxLanes)
+	case processBranches(steps):
+		return "a step has a type (a decision or other branch shape) the swimlane cannot draw"
+	}
+	budget := patterns.SwimlaneStepBudget(len(steps), len(lanes))
+	actorBudget := patterns.SwimlaneActorBudget(len(lanes))
+	for i, st := range steps {
+		if st.Lane == "" {
+			return fmt.Sprintf("step %d has no lane; in a swimlane every step names the actor who performs it", i+1)
+		}
+		if n := runeLen(st.stepText()); n > budget {
+			return fmt.Sprintf("step %d reads %d characters with its description; %d steps across %d lanes hold about %d", i+1, n, len(steps), len(lanes), budget)
+		}
+		if actorBudget > 0 && runeLen(st.Lane) > actorBudget {
+			return fmt.Sprintf("lane %q is %d characters; %d lanes hold about %d", st.Lane, runeLen(st.Lane), len(lanes), actorBudget)
+		}
+	}
+	return ""
+}
+
+// swimlaneLane mirrors patterns.SwimlaneLane for emission.
+type swimlaneLane struct {
+	Actor string   `json:"actor"`
+	Steps []string `json:"steps"`
+}
+
+// compileProcessSwimlane draws a laned process as swimlane bands: one lane per
+// actor in the order they first act, each step in its own column so the arrows
+// follow the process left to right and drop between lanes.
+func compileProcessSwimlane(in Input, steps []processStepDetail) (*deckinput.SlideInput, []SourceLink, error) {
+	names := processLanes(steps)
+	lanes := make([]swimlaneLane, len(names))
+	for i, name := range names {
+		lanes[i] = swimlaneLane{Actor: name, Steps: make([]string, len(steps))}
+	}
+	for col, st := range steps {
+		lanes[slices.Index(names, st.Lane)].Steps[col] = st.stepText()
+	}
+	encoded, err := json.Marshal(struct {
+		Lanes []swimlaneLane `json:"lanes"`
+	}{lanes})
+	if err != nil {
+		return nil, nil, fmt.Errorf("marshal swimlane values: %w", err)
+	}
+	slide, links := patternSlide(in, "swimlane", encoded)
+	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.lanes", SemanticPath: in.semSlide() + ".steps"})
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links, nil
+}
+
+// ProcessLaneProblem says why a process whose steps name lanes cannot draw the
+// swimlane, or "" when it can or no step names a lane.
+func ProcessLaneProblem(body map[string]any) string {
+	steps := ProcessStepDetails(body)
+	if !processLaned(steps) {
+		return ""
+	}
+	return processSwimlaneProblem(steps)
 }

@@ -232,8 +232,8 @@ overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct 
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field ProcessFlowOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.style of type string
 overrides.style/enum-chevrons	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
-overrides.style/enum-tinted	validate=ok expand=grid a97c785168a0cfcd warnings=[]
-overrides.style/enum-solid	validate=ok expand=grid 4dd935c3ae0a58a7 warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid 6c44572ee332e5d2 warnings=[]
+overrides.style/enum-solid	validate=ok expand=grid 6a3421e0b4fd1b03 warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 8091e73d7baebefa warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 94d70bff7b2786c3 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid 7c7639381f8a1183 warnings=[]
@@ -294,7 +294,7 @@ overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array i
 overrides-expand.rows/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.rows of type int
 overrides-expand.rows/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.rows of type int
 overrides-expand.rows/num-one	validate=ok expand=grid 49fd05df7f4484cf warnings=[]
-overrides-expand.rows/num-two	validate=ok expand=grid b9f90591a30cc725 warnings=[]
+overrides-expand.rows/num-two	validate=ok expand=grid dde41118dc5900bf warnings=[]
 overrides-expand.rows/array-3	decode: json: cannot unmarshal array into Go struct field ProcessFlowOverrides.rows of type int
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field ProcessFlowOverrides.TextOverrides.semantic_accent of type string

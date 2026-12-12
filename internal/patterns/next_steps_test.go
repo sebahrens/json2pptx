@@ -14,16 +14,61 @@ func TestNextStepsValidate(t *testing.T) {
 		t.Fatalf("valid payload: %v", err)
 	}
 	for name, v := range map[string]*NextStepsValues{
-		"one action":     {Actions: []NextStepsAction{{Action: "A"}}},
-		"seven actions":  {Actions: make([]NextStepsAction, 7)},
-		"empty action":   {Actions: []NextStepsAction{{Action: "A"}, {Owner: "COO"}}},
-		"long owner":     {Actions: []NextStepsAction{{Action: "A"}, {Action: "B", Owner: strings.Repeat("x", 31)}}},
-		"four decisions": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{"a", "b", "c", "d"}},
-		"long decision":  {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{strings.Repeat("x", nextStepsDecisionMax+1)}},
+		"one action":    {Actions: []NextStepsAction{{Action: "A"}}},
+		"seven actions": {Actions: make([]NextStepsAction, 7)},
+		"empty action":  {Actions: []NextStepsAction{{Action: "A"}, {Owner: "COO"}}},
+		"long owner":    {Actions: []NextStepsAction{{Action: "A"}, {Action: "B", Owner: strings.Repeat("x", 31)}}},
+		"six decisions": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{"a", "b", "c", "d", "e", "f"}},
+		"long decision": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{strings.Repeat("x", nextStepsDecisionMax+1)}},
 	} {
 		if err := p.Validate(v, nil, nil); err == nil {
 			t.Errorf("%s: want a validation error", name)
 		}
+	}
+}
+
+// TestNextStepsDecisionLed pins the decision-led composition
+// (go-slide-creator-v1yc5): up to five decisions are the numbered rows, each a
+// bold title over a supporting line with no owner or date column, and the
+// actions are a band beneath; actions are optional.
+func TestNextStepsDecisionLed(t *testing.T) {
+	p := &nextSteps{}
+	ovr := &NextStepsOverrides{Lead: "decisions"}
+	vals := &NextStepsValues{
+		Decisions:       []string{"Approve the operating model", "Fund the hub", "Appoint the lead", "Confirm the appetite"},
+		DecisionDetails: []string{"One owner per service line", "Phase one only"},
+		Actions:         []NextStepsAction{{Action: "Circulate the paper"}},
+	}
+	if err := p.Validate(vals, ovr, nil); err != nil {
+		t.Fatalf("four decisions and one action: %v", err)
+	}
+	if err := p.Validate(&NextStepsValues{Decisions: []string{"a", "b", "c", "d", "e"}}, ovr, nil); err != nil {
+		t.Fatalf("five decisions alone: %v", err)
+	}
+	if err := p.Validate(&NextStepsValues{Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}}, ovr, nil); err == nil {
+		t.Error("lead decisions without decisions must fail")
+	}
+	if err := p.Validate(vals, nil, nil); err == nil {
+		t.Error("one action without lead decisions must fail (2-6 actions)")
+	}
+	grid, err := p.Expand(ExpandContext{}, vals, ovr, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// header, (rule, row) x4, spacer + band.
+	if len(grid.Rows) != 1+2*4+2 {
+		t.Fatalf("rows = %d", len(grid.Rows))
+	}
+	var cols []float64
+	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 3 {
+		t.Fatalf("columns = %s, want band rule/number/decision (no owner or date)", grid.Columns)
+	}
+	text := string(grid.Rows[2].Cells[1].Shape.Text)
+	if !strings.Contains(text, "Approve the operating model") || !strings.Contains(text, "One owner per service line") {
+		t.Errorf("first row = %s, want title and supporting line", text)
+	}
+	if band := string(grid.Rows[len(grid.Rows)-1].Cells[1].Shape.Text); !strings.Contains(band, "Next actions") || !strings.Contains(band, "Circulate the paper") {
+		t.Errorf("band = %s, want the actions", band)
 	}
 }
 

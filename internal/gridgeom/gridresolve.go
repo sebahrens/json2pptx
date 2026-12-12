@@ -166,6 +166,7 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		ColGap:    colGap,
 		RowGap:    rowGap,
 		VAlign:    vAlign,
+		GrowFill:  grid.GrowFill,
 	}
 	if zone != nil {
 		sgGrid.AnchorY = zone.BodyTop
@@ -561,6 +562,8 @@ func ConvertGridRows(inputRows []jsonschema.GridRowInput) []shapegrid.Row {
 			Flex:       r.Flex,
 			MinHeight:  r.MinHeight,
 			MaxHeight:  r.MaxHeight,
+			Grow:       r.Grow,
+			GrowMax:    r.GrowMax,
 			Cells:      cells,
 			Connector:  connSpec,
 			Rule:       r.Rule,

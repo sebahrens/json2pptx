@@ -225,7 +225,7 @@ func collectPlaceholderContentFindings(input *deckinput.PresentationInput) []pat
 	hits := map[int][]string{}
 	order := []int{}
 	textwalk.Strings(input, func(value, path string) {
-		if isStructuralPath(path) || !isPlaceholderCopy(value) {
+		if isStructuralPath(path) || !isPlaceholderCopy(value) || isEmptyCellValue(value, path) {
 			return
 		}
 		idx := slideIndexFromWalkPath(path)
@@ -262,6 +262,31 @@ func collectPlaceholderContentFindings(input *deckinput.PresentationInput) []pat
 		})
 	}
 	return out
+}
+
+// emptyCellValues are whole-value cell entries that say "no figure here" or
+// mark a cell: legitimate in a table or matrix, where n/a is an answer
+// (go-slide-creator-sr5rg). Elsewhere (a KPI value, a bullet) they stay
+// placeholders.
+var emptyCellValues = map[string]bool{
+	"n/a": true, "na": true, "none": true, "-": true, "\u2013": true, "\u2014": true, "x": true,
+}
+
+// cellPathMarkers identify a walked path as a table or matrix cell.
+var cellPathMarkers = []string{".table.rows[", ".table_value.rows[", ".scores[", ".pattern.values.rows["}
+
+// isEmptyCellValue reports whether value is an n/a-style entry in a table or
+// matrix cell.
+func isEmptyCellValue(value, path string) bool {
+	if !emptyCellValues[strings.ToLower(strings.TrimSpace(value))] {
+		return false
+	}
+	for _, m := range cellPathMarkers {
+		if strings.Contains(path, m) {
+			return true
+		}
+	}
+	return false
 }
 
 // isPlaceholderCopy reports whether a string is exemplar copy rather than

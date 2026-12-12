@@ -209,6 +209,7 @@ func init() {
 				return []CompositionCandidate{
 					visualCandidate("numbered-step-strip", "3-6 steps that each carry a description, as numbered rows"),
 					visualCandidate("process-flow", "3-8 bare or branching steps as a flow diagram"),
+					visualCandidate("swimlane", "2-8 steps that each name a lane (the actor), as swimlane bands"),
 					visualCandidate("process-flow-compact", "3-6 short labels (averaging under 40 characters) as a shallow flow band under the title"),
 					{Layout: "content", Reason: "native bullets preserve shorter or longer processes"},
 				}
@@ -290,7 +291,7 @@ func init() {
 			candidates: func(selected string) []CompositionCandidate {
 				candidates := []CompositionCandidate{}
 				if selected != "" {
-					candidates = append(candidates, visualCandidate(selected, "3–5 pillars within the selected visual's text budgets"))
+					candidates = append(candidates, visualCandidate(selected, "3–12 pillars within the selected visual's text budgets"))
 				}
 				return append(candidates, CompositionCandidate{Layout: "content", Reason: "bullets preserve an over-budget or partly framed strategy"})
 			},
@@ -299,7 +300,7 @@ func init() {
 			compile:  slides.CompileOrg,
 			validate: validateOrg,
 			candidates: func(_ string) []CompositionCandidate {
-				return []CompositionCandidate{{Layout: "blank-title", Reason: "up to seven named nodes across three reporting levels"}, {Layout: "content", Reason: "an indented list preserves a larger hierarchy"}}
+				return []CompositionCandidate{{Layout: "blank-title", Reason: "up to seven named nodes across up to five reporting levels"}, {Layout: "content", Reason: "an indented list preserves a larger hierarchy"}}
 			},
 		},
 		KindRegions: {

@@ -161,7 +161,7 @@ Every finding is a `FitFinding` (defined in `internal/patterns/fit_finding.go`) 
 
 Every `fix.kind` belongs to one of two vocabularies, both registered in `internal/patterns/fix_kinds.go` and advertised by `get_capabilities().vocabularies`:
 
-- **executable** (`repair_fix_kinds`) — `repair_slide` applies it mechanically from `fix.params`: `reduce_text`, `shorten_title`, `reduce_cell_text`, `split_at_row`, `split_pattern`, `swap_layout`, `swap_pattern`, `reshape_grid`, `set_pattern_style`, `set_max_height_pct`, `use_one_of`, `replace_color`, `use_semantic_color`, `rename_field`, `reshape_value`, `provide_value`, `replace_value`, `reduce_items`, `add_items`, `resize_list`, `remove_key`, `remove_field`, `autofix_visual`.
+- **executable** (`repair_fix_kinds`) — `repair_slide` applies it mechanically from `fix.params`: `reduce_text`, `shorten_title`, `reduce_cell_text`, `split_at_row`, `split_pattern`, `swap_layout`, `swap_pattern`, `reshape_grid`, `set_pattern_style`, `set_max_height_pct`, `set_vertical_align`, `set_image_width_pct`, `use_one_of`, `replace_color`, `use_semantic_color`, `rename_field`, `reshape_value`, `provide_value`, `replace_value`, `reduce_items`, `add_items`, `resize_list`, `remove_key`, `remove_field`, `autofix_visual`.
 - **advisory** (`advisory_fix_kinds`) — the remedy needs an authoring decision or a human eye, so no mechanical edit exists: `add_detail_or_resize`, `adopt_pattern`, `consolidate_accents`, `fix_structure`, `grow_pattern`, `increase_gap`, `increase_row_height`, `provide_data`, `provide_native_format`, `provide_numeric_value`, `reduce_columns`, `remap_placeholder`, `remove_emoji`, `remove_field_or_switch_pattern`, `replace_placeholder`, `reposition_shape`, `restore_visual`, `review`, `review_layout`, `rewrite_field`, `set_design_mode_free`, `shrink_text`, `truncation_summary`.
 
 The distinction is load-bearing for the repair loop. Sent to `repair_slide`, an advisory kind returns `{applied: false, code: "advisory_fix_kind", message: "<the decision to make>", alternatives: [executable kinds addressing the same defect]}` — not `kind_not_supported`, which reads as a caller mistake. `propose_repairs` routes them into `advisory[]` (with `guidance` and `alternatives`) and counts them in `summary.advisory_findings`, instead of burying them in `unmapped[]` as `fix_kind_not_repairable:<kind>`.
@@ -464,6 +464,8 @@ The finding is advisory because only the author knows whether the photo is unifo
 ```
 
 The same code (path `/slides/N/background`, fix `provide_value` of a solid `background.color`) is also emitted when the slide's **layout** paints a gradient, picture or other non-solid background (or a `<p:bgRef>` into a non-solid theme fill style) and the slide sets no background of its own. The layout then has no single canvas colour, so the contrast pass makes no swap against it and never falls back to the master's colour. Solid `<p:bgPr>` fills and `<p:bgRef idx="1001">` (the first, solid theme fill style) resolve normally, read through the slide master's `<p:clrMap>` and the layout's `<p:clrMapOvr>`.
+
+**Text over a native picture.** Populated text whose placeholder overlaps an authored picture frame (a title on a full-bleed picture layout) is no longer left to the template's own ink. Generation reads the pixels under the text frame (cover crop or contain, as placed) and judges the text against their mean colour like any author-chosen background: the contrast pass snaps to the template palette (`lt1` / `dk2` / `dk1`), recorded as a contrast swap, and no finding is left when one ink clears the large-text bar against both the darkest and the lightest tenth of those pixels. When no single ink does (a photo dark on one side and light on the other under the text) the finding is `shrink_or_split` (severity `warning`) and the text keeps its colour: move the text, pick a layout with a text panel, or crop the photo. A picture whose pixels cannot be read (SVG, unreadable file) keeps the `review` finding. Preflight (`validate`) cannot read pixels and still reports the overlap at `review`.
 
 With an overlay present, the scrim decides the text's background: at `alpha` ≥ 0.35 the contrast pass judges the text against the scrim colour rather than falling back to the layout's fill.
 
@@ -1994,7 +1996,7 @@ A deck of six or more slides has no executive summary (go-slide-creator-kuurd): 
 {
   "path": "/slides/1",
   "code": "NO_EXECUTIVE_SUMMARY",
-  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide",
+  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or waive the rule in meta.waivers with a reason when the brief calls for none",
   "fix": { "kind": "adopt_pattern", "params": { "pattern": "exec-summary", "kind": "executive_summary", "position": 1 } },
   "action": "review"
 }
@@ -2159,7 +2161,7 @@ A strategy house also reports `BODY_TOO_LONG` from the same hook when its levels
 
 **Action:** `review`
 **Pattern:** the slide's pattern (empty for raw `shape_grid`)
-**Fix kind:** `add_detail_or_resize`
+**Fix kind:** `add_detail_or_resize` (advisory by design: on a pattern slide the finding comes from structural canvases — `bmc-canvas`, `matrix-2x2`, `journey-maturity-model`, `pyramid` — where a `max_height_pct` cap that clears it flattens the figure to a 25–35% strip, so the remedy is content, go-slide-creator-rijnv)
 **Emitted at:** preflight, deterministic geometry
 
 A filled shape covering more than **10% of the slide area** holds text whose estimated wrapped block (word-wrapped at the shape's text width, 1.2 line height) covers less than **20% of the shape** — a large, mostly empty coloured box (e.g. `kpi-3up` cards with one number, tall process boxes with a two-word label). Fills of `none` / transparent, alpha below 20%, or the background colours `lt1` / `bg1` / white do not count as filled. One finding per slide; `fix.params.cells` lists the offending shapes and `max_text_area_pct` the densest of them. Fix by adding detail, capping the grid height (`bounds` / `max_height_pct`), or switching to a compact / unfilled variant.
@@ -2181,7 +2183,7 @@ A filled shape covering more than **10% of the slide area** holds text whose est
 
 **Action:** `review`
 **Pattern:** the slide's pattern (empty for raw `shape_grid`)
-**Fix kind:** `add_detail_or_resize`
+**Fix kind:** `add_detail_or_resize` (advisory); for `process-flow-compact` / `before-after-compact` alone on a slide, `swap_pattern` (`params.to` the full-slide twin `process-flow` / `before-after`, which take the same values; go-slide-creator-rijnv). `kpi-inline` alone also swaps, to `kpi-Nup` with N = its cell count (2-6; same cell values; `overrides.style` `tinted` becomes `tiles`, `solid` is dropped, params carry the translated `overrides`). `spectrum` stays advisory: its one-axis markers have no mechanical two-axis `matrix-2x2` form
 **Emitted at:** preflight, deterministic geometry
 
 The union of the slide's content "ink" covers too little of the safe content area (the layout's content zone below the title, as used for `bounds_relative_to_content_area`). This does not count white space between distant elements or count overlapping rectangles twice. Ink is every filled shape with content, every image / icon / diagram / composite cell, a table's planned rows (not its cell: a table is written at its row heights from the top of the cell), accent bars, and — for unfilled text shapes — the estimated text block placed by the text's `align` / `vertical_align`. For the open-by-default patterns (`icon-row`, `quote-cluster`, `comparison-2col`, `stylish-panels`, `before-after[-compact]`, `matrix-2x2`, `framework-grid`, `dual-org-ladder`) and the row lists (`agenda`, `swimlane`, `next-steps`, `numbered-step-strip`) and the open columns of `value-chain` (descriptions), `timeline-horizontal` (dates and descriptions), `driver-tree` (annotations), the circular family (`radial-hub`, `cycle-ring`, `cycle-nodes`, `cycle-intake`, `cycle-figure-eight`, `concentric-rings`: the label rows beside the figure) and `image-text-split` (the text column) an unfilled text cell or standalone icon counts as its content-sized grid slot — the rectangle the tile it replaced filled — including when the pattern is a compose segment. `hero-detail`'s default detail cards — open text beside an accent rule as tall as the card — count as their slot too (`ruledColumnPatterns`: the rule draws the column's edge the way the card fill did); the hero figure above them counts by its glyphs (go-slide-creator-0e0en). `swimlane` has no threshold of its own any more: its step tiles take a share of their lane's height, so a six-step, three-lane flow covers 32–34% on every shipped template and two lanes of bare steps (~26%) still report. An explicitly text-empty filled card is not counted as content and can also receive `SPARSE_FILL`; a fill-only shape with no text field can still be deliberate chrome. Slides that also put content into a non-title placeholder are skipped (the grid then shares the area); a near-empty placeholder slide is `SLIDE_NEARLY_EMPTY`'s business, not this one. Content-sized blocks (KPI rows, before-after panels, card grids) are middle-anchored with equal bands above and below by design and are judged only by their ink share, against a 20% threshold (`kpi-*`, `card-grid`, `before-after`, `before-after-compact`, `strategy-house`, `process-flow`, `arch-stack`, `comparison-2col`; content-sized time-line strips — `phase-roadmap`, `timeline-horizontal` — 22%, so a three-phase roadmap or four-stop timeline with one-line descriptions passes while bare phase names / labels still report (go-slide-creator-e17xy); other patterns 29%, author-capped bands 45%): boxes are never stretched to fill the zone, so the former "KPI row leaves a 0.75in empty band" clause (and its `largest_empty_band_in` param) is gone (go-slide-creator-wntyw). On DeckSpec renders, the finding maps to the semantic slide and recommends adding useful detail, choosing a denser kind, or merging slides.
@@ -2250,7 +2252,7 @@ Typical hits: a slide on a layout whose body placeholder sits off the reference 
 
 **Action:** `review`
 **Pattern:** the slide's pattern (empty for raw `shape_grid`)
-**Fix kind:** `add_detail_or_resize`
+**Fix kind:** `set_vertical_align` (executable, `params.align: "center"`) on a pattern slide whose block is not already `center` / `stretch`; otherwise `add_detail_or_resize` (advisory)
 **Emitted at:** preflight, deterministic geometry
 
 The slide's grid content hugs one edge of the safe content area: the empty band above or below the ink is at least 1.25in and at least 30% of the zone height larger than the band on the other side — an empty band above a roadmap, or a row of cards pinned to the top (go-slide-creator-u9xfy). Centred content with equal margins is balanced and is not reported; slides with body placeholder content are skipped.
@@ -2260,11 +2262,11 @@ The check reads the **measured ink position**, not the pattern (go-slide-creator
 - The content area ends above the slide's `takeaway` band, so empty space between the content and the takeaway counts.
 - A block whose top sits on the template's body line (`ContentZone.BodyTop`, within 6pt) hangs from the line native body text starts on (go-slide-creator-e17xy). The band below it is not reported while it is under **40%** of the content area; at 40% or more — content in the top half only — it is reported like any other lopsided slide. A block the layout centres or stretches is unaffected.
 - A block at the top and a conclusion band at the bottom with an empty band of 40% or more of the area **between** them is reported too (`empty_band_side` `between`).
-- **A table counts as its planned rows (go-slide-creator-i7yju).** A table cell used to count as the whole cell, so a `table` slide of four rows over an empty lower half read as a full slide and scored 100. The ink is now the height generation plans for the rows (`generator.GenerateTableXML`). A table has no other placement — its rows are not stretched and it is not composed at the optical centre — so a slide holding one is held to a **third** rather than 40%: it is reported when a third or more of the content area is empty beneath the last ink (four data rows leave 56–59% on the shipped templates). The `hint` then names the table's remedies — add the rows that complete the picture, set the table beside a text or chart region (the `regions` kind / `compose`), or move it onto a slide with other content — instead of `vertical_align`, which does not stretch a table.
+- **A table counts as its planned rows (go-slide-creator-i7yju).** A table cell used to count as the whole cell, so a `table` slide of four rows over an empty lower half read as a full slide and scored 100. The ink is now the height generation plans for the rows (`generator.GenerateTableXML`). A table under a type scale (`comfortable` / `presentation`; every DeckSpec `table` slide) that fills under 70% of its cell is grown first (go-slide-creator-ik7hh): body type 12 -> 14pt (16pt under `presentation`) while no cell gains a wrapped line, then row pitch up to 1.6x towards 78% of the cell, then placed at the optical centre (45% of the spare height above). A table in a template's table placeholder grows towards the placeholder's own text size (14-18pt) and stays on the body line (go-slide-creator-5del1). `compact` and raw grids without a scale keep the table at 12pt from the top, and the ink walker reads the grown plan, so what is reported is what is drawn. A table that is still short has no other placement, so a slide holding one is held to a **third** rather than 40%: it is reported when a third or more of the content area is empty beneath the last ink (four data rows leave 56–59% on the shipped templates). The `hint` then names the table's remedies — add the rows that complete the picture, set the table beside a text or chart region (the `regions` kind / `compose`), or move it onto a slide with other content — instead of `vertical_align`, which does not stretch a table.
 
 It is independent of `SLIDE_UNDERUSED`: a small centred figure is sparse and balanced, a row of cards over an empty lower half is lopsided whether or not it is sparse, and a slide can carry both. `fix.params`: `empty_band_in`, `empty_band_pct` (share of the content area), `empty_band_side` (`above` / `below` / `between`) and a `hint`.
 
-**Score:** a composition fault. It costs **25 points** on its slide (a slide carrying one scores below the gate's `min_score` 80); it does not block by itself, and it counts toward the problem-slide share. See [Composition faults](#composition-faults).
+**Score:** a composition fault when it carries an executable fix: it costs **25 points** on its slide (a slide carrying one scores below the gate's `min_score` 80); it does not block by itself, and it counts toward the problem-slide share. An imbalance whose fix is advisory names no edit the agent can apply, so it costs the review weight (5) and does not count toward the share (go-slide-creator-a527w). See [Composition faults](#composition-faults).
 
 ### `HORIZONTAL_IMBALANCE`
 
@@ -2303,7 +2305,7 @@ Cells that are peers in one grid row — authored with the same paragraph sizes 
 
 `VERTICAL_IMBALANCE`, `HORIZONTAL_IMBALANCE`, `TEXT_WRAPS_NARROW` and `SIBLING_SIZE_MISMATCH` are the faults an expert sees at a glance and the score used to miss (go-slide-creator-wwmod: five agent journeys reached 100 on slides with content in the top half only, flow boxes of two-word lines and headers at two sizes). They share one scoring rule, `deterministic.CompositionFaultWeight`:
 
-- **25 points** on the slide instead of the review weight of 5, so a slide carrying one scores at most 75 — below `min_score` (80).
+- **25 points** on the slide instead of the review weight of 5, so a slide carrying one scores at most 75 — below `min_score` (80). A `VERTICAL_IMBALANCE` with no executable fix is the exception: review weight, outside the share.
 - All four **count toward the problem-slide share** (`max_problem_slides_pct`, and the breadth penalty on `overall_score`), so three such slides in a deck of six fail the gate through a `QUALITY_GATE` finding that names them. The two whitespace faults were held out of the share while content-sized blocks hung from the body line by default (the calibration corpus's best deck carried three and a human graded it good); the placement policy now composes those blocks (go-slide-creator-yhzxt, [PATTERNS.md](PATTERNS.md)), that deck is clean, and a block that still reports is a fault like the others (`TestCalibrationRanking`, `TestWhitespaceImbalanceCountsTowardProblemShare`).
 - They **do not block by themselves**: on the DeckSpec surfaces each is an `info`, never an `error`. One weak slide in a sound deck is reported and costs points; it does not stop `deterministic_ready`.
 
@@ -2821,6 +2823,14 @@ Rebalance shares or move text; params identify both cells and ratios.
 area. Enlarge its share or use a dedicated slide. Area is the frame, not a
 claim that text inside an image is legible.
 
+**Fix kind:** `set_image_width_pct` (executable, `params.pct` 30-60) on an
+`image-text-split` slide, sized from the measured frame (the 4:3 picture's
+area grows with the square of the column width) and rounded up to 5. It
+sets `overrides.image_width_pct`, which also pins the column against the
+pattern's own text-driven narrowing. `review_layout` (advisory) stays for
+every other source (native placeholders, raw grids, charts, other patterns)
+and when no width up to 60 reaches the share (go-slide-creator-v3rqf).
+
 ### `GUTTER_INCONSISTENT`
 
 **Action:** `info`. Across at least three comparable content slides,
@@ -2841,6 +2851,11 @@ conflicting formats/slides and a `formatter_hint`.
 **Action:** `info`. Measured title/heading wrapping ends with one word or
 separates a number from its unit. Rewrite the heading or use a non-breaking
 space for the number/unit pair; revalidate against the actual template.
+A one-word last line is judged on the title as generation writes it: at the
+layout title's own width, size and font, and not reported when generation's
+line balancing (a right margin on the title) already repairs it. When the
+template's title font is not installed on the host, the measure is a
+substituted face and the coarser check applies.
 
 ### `DETACHED_LABEL`
 
@@ -3741,12 +3756,20 @@ A market-analysis deck has no data-bearing evidence visual.
 - **When emitted:** deck-rhythm analysis finds a market_analysis deck of at least five slides with no chart_insight, table, kpi_snapshot, bridge, or sourced stat. Promoted to an error under strict validation.
 - **Action:** Add a chart_insight, table, kpi_snapshot, bridge, or sourced stat that supports a claim in the narrative. Use source on the slide so readers can assess the evidence.
 
+### `SEMANTIC_EXHIBIT_AVAILABLE`
+
+A table or list has the structure of a kind that draws it; fix.params.value is that slide.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
+- **Action:** To draw it, replace the slide at the path with fix.params.value (edit the labels and title first). To keep the table or list, ignore the finding.
+
 ### `SEMANTIC_LAYOUT_ROUTE`
 
 Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.
 
 - **Severity:** review
-- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info only; templates that bind no kind never emit it.
+- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. Templates that bind no kind never emit it.
 - **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.
 
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`
@@ -3834,7 +3857,7 @@ Three or more consecutive slides share the same visual family.
 A long deck has no section dividers to break it into chapters.
 
 - **Severity:** review
-- **When emitted:** deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide. Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.
+- **When emitted:** deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide (a raw_json2pptx slide with slide_type section, or on a layout named for a section, counts). Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.
 - **Action:** Add one or more `section` slides to group the deck into chapters. Or set meta.chrome.tracker: false when the deck is meant to run without chapters.
 
 ### `SEMANTIC_RHYTHM_SYNTHESIS`
@@ -3860,6 +3883,14 @@ The deck's takeaways read as one repeated device.
 - **Severity:** review
 - **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
 - **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
+
+### `SEMANTIC_TITLE_COUNT`
+
+A count word in the title differs from the number of items in the list it names.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds a count word or numeral in a slide title ("Three decisions", "5 risks") followed by the name of one of the slide's own lists whose length differs. Skips "top three", "three of", ordinals like "Phase 2" and names matching no list. Info only: never blocks, not promoted by strict validation.
+- **Action:** Change the count in the title to the number of items shown, or add or remove items so the slide matches the title. If the title counts a subset on purpose ("the three that matter"), ignore the finding.
 
 ### `SEMANTIC_UNKNOWN_ARCHETYPE`
 
@@ -4154,7 +4185,7 @@ A vision inspection API call exceeded its deadline.
 A slide still carries exemplar copy instead of the deck's content.
 
 - **Severity:** refuse
-- **When emitted:** A slide's text matches known placeholder copy — lorem ipsum, "Click to add title", "Presentation Title", a masked number like "XX%" or "$X.XM", a whole value of "TBD" / "N/A", or a pattern's own exemplar label ("Card 1", "Description 2"). Structural strings (placeholder IDs, geometry names) are exempt. It is the raw-deck twin of the semantic compiler's SEMANTIC_WEAK_CONTENT, which only ever saw DeckSpec input.
+- **When emitted:** A slide's text matches known placeholder copy — lorem ipsum, "Click to add title", "Presentation Title", a masked number like "XX%" or "$X.XM", a whole value of "TBD" / "N/A" outside a table or matrix cell (where n/a, na, none, a dash and x are answers), or a pattern's own exemplar label ("Card 1", "Description 2"). Structural strings (placeholder IDs, geometry names) are exempt. It is the raw-deck twin of the semantic compiler's SEMANTIC_WEAK_CONTENT, which only ever saw DeckSpec input.
 - **Action:** Replace the named strings with the deck's real message — the finding lists up to three samples per slide. A make_deck skeleton is exemplar by design: fill it in with repair_slide before shipping (it reports content_status: exemplar_skeleton for the same reason).
 
 ### `ZERO_EXTENT`

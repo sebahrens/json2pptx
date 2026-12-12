@@ -80,6 +80,27 @@ func TestRepairSetMaxHeightPct(t *testing.T) {
 	}
 }
 
+// set_vertical_align is the executable half of VERTICAL_IMBALANCE
+// (go-slide-creator-rijnv).
+func TestRepairSetVerticalAlign(t *testing.T) {
+	input := patternSlideInput("card-grid", map[string]any{"columns": 2, "rows": 1})
+	input.Slides[0].ShapeGrid = &ShapeGridInput{}
+
+	result := applyRepairFix(&input, 0, repairFixInput{Kind: "set_vertical_align", Params: map[string]any{"align": "center"}})
+	if !result.Applied {
+		t.Fatalf("expected applied, got %q", result.Message)
+	}
+	if got := input.Slides[0].Pattern.VerticalAlign; got != "center" {
+		t.Errorf("vertical_align = %q, want center", got)
+	}
+	if input.Slides[0].ShapeGrid != nil {
+		t.Error("the pre-expanded grid must be cleared so the placement takes effect")
+	}
+	if bad := applyRepairFix(&input, 0, repairFixInput{Kind: "set_vertical_align", Params: map[string]any{"align": "middle"}}); bad.Applied {
+		t.Error("an unknown align must be refused")
+	}
+}
+
 func TestRepairSetMaxHeightPct_Rejections(t *testing.T) {
 	cases := map[string]map[string]any{
 		"missing": {},

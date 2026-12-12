@@ -509,14 +509,18 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 	// timelineSparseMaxFrac of the area, so a timeline that carries real copy,
 	// or sits in a short cell, keeps the sizes its budgets are measured at.
 	if ovr.LabelSize == 0 && ovr.BodySize == 0 && ovr.DateSize == 0 {
-		promoted := *ovr
-		promoted.BodySize, promoted.DateSize = scaleSubheadPt, scaleSubheadPt
-		fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, scaleSubheadPt, timelineTrimNone)
-		_, contentH := contentAreaPt(ctx)
-		block := fit.dateRowPt + timelineDotSizePt + math.Max(fit.stopNeedPt, fit.modelStopPt) + 2*ctx.Gap(timelineDotsRowGapPt)
-		if fit.fits() && block <= contentH*timelineSparseMaxFrac && timelineStopsHoldLeadStep(ctx, stops) {
-			fit.stopRowPt = math.Max(fit.modelStopPt, fit.stopNeedPt)
-			return fit
+		// The lead size is tried first: four short stops at 14pt are still a
+		// thin axis over an empty slide (go-slide-creator-yuw4b).
+		for _, size := range []float64{scaleLeadPt, scaleSubheadPt} {
+			promoted := *ovr
+			promoted.BodySize, promoted.DateSize = size, size
+			fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, size, timelineTrimNone)
+			_, contentH := contentAreaPt(ctx)
+			block := fit.dateRowPt + timelineDotSizePt + math.Max(fit.stopNeedPt, fit.modelStopPt) + 2*ctx.Gap(timelineDotsRowGapPt)
+			if fit.fits() && block <= contentH*timelineSparseMaxFrac && timelineStopsHoldLeadStep(ctx, stops) {
+				fit.stopRowPt = math.Max(fit.modelStopPt, fit.stopNeedPt)
+				return fit
+			}
 		}
 	}
 	var fit timelineDotsFit

@@ -7,10 +7,10 @@ import (
 )
 
 func init() {
-	point := visualObject(map[string]*Schema{"label": visualString(70), "x": NumberSchema(0, 100), "y": NumberSchema(0, 100), "size": NumberSchema(1, 40), "status": EnumSchema("supporter", "neutral", "blocker")}, "label", "x", "y", "status")
+	point := visualObject(map[string]*Schema{"label": visualString(70), "x": NumberSchema(0, 100), "y": NumberSchema(0, 100), "size": NumberSchema(1, 40), "status": EnumSchema("supporter", "neutral", "sceptical", "blocker")}, "label", "x", "y", "status")
 	point.raw.Properties["x"].raw.Minimum = float64Ptr(0)
 	point.raw.Properties["y"].raw.Minimum = float64Ptr(0)
-	Default().Register(&consultingPattern{name: "stakeholder-map", useWhen: "Prefer this for influence/interest positions with explicit stakeholder stance and size; use matrix-2x2 instead for a generic strategic portfolio.", category: "structural", keywords: []string{"stakeholder map", "influence interest", "stakeholder stance"}, rationale: "Position, size and explicit supporter/neutral/blocker stance", description: "Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/blocker stance", valuesSchema: visualObject(map[string]*Schema{"points": visualArray(point, 2, 12), "x_axis_label": visualString(60), "y_axis_label": visualString(60)}, "points", "x_axis_label", "y_axis_label"), example: map[string]any{"x_axis_label": "Interest", "y_axis_label": "Influence", "points": []any{map[string]any{"label": "Sponsor", "x": 80.0, "y": 85.0, "size": 20.0, "status": "supporter"}, map[string]any{"label": "Operations", "x": 35.0, "y": 60.0, "size": 12.0, "status": "neutral"}, map[string]any{"label": "Controls", "x": 70.0, "y": 25.0, "size": 16.0, "status": "blocker"}}}, draw: drawConsultingStakeholder})
+	Default().Register(&consultingPattern{name: "stakeholder-map", useWhen: "Prefer this for influence/interest positions with explicit stakeholder stance and size; use matrix-2x2 instead for a generic strategic portfolio.", category: "structural", keywords: []string{"stakeholder map", "influence interest", "stakeholder stance"}, rationale: "Position, size and explicit supporter/neutral/sceptical/blocker stance", description: "Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/sceptical/blocker stance", valuesSchema: visualObject(map[string]*Schema{"points": visualArray(point, 2, 12), "x_axis_label": visualString(60), "y_axis_label": visualString(60)}, "points", "x_axis_label", "y_axis_label"), example: map[string]any{"x_axis_label": "Interest", "y_axis_label": "Influence", "points": []any{map[string]any{"label": "Sponsor", "x": 80.0, "y": 85.0, "size": 20.0, "status": "supporter"}, map[string]any{"label": "Operations", "x": 35.0, "y": 60.0, "size": 12.0, "status": "neutral"}, map[string]any{"label": "Controls", "x": 70.0, "y": 25.0, "size": 16.0, "status": "blocker"}}}, draw: drawConsultingStakeholder})
 }
 
 type stakeholderBox struct{ x, y, w, h float64 }
@@ -77,12 +77,12 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 			}
 		}
 	}
-	colors := map[string]string{"supporter": statusPalette.Green, "neutral": statusPalette.Neutral, "blocker": statusPalette.Red}
+	colors := map[string]string{"supporter": statusPalette.Green, "neutral": statusPalette.Neutral, "sceptical": statusPalette.Amber, "blocker": statusPalette.Red}
 	placed := []stakeholderBox{}
 	for i, raw := range points {
 		p := visualObj(raw)
 		circle := circles[i]
-		if err := c.shape(circle.x, circle.y, circle.w, circle.h, "ellipse", colors[visualStr(p, "status")], nil); err != nil {
+		if err := c.shape(circle.x, circle.y, circle.w, circle.h, stakeholderMark(visualStr(p, "status")), colors[visualStr(p, "status")], nil); err != nil {
 			return err
 		}
 		label, err := placeStakeholderLabel(c, visualStr(p, "label"), circle, circles, placed)
@@ -95,14 +95,14 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 		}
 	}
 	index := 0
-	for _, status := range []string{"supporter", "neutral", "blocker"} {
+	for _, status := range []string{"supporter", "neutral", "sceptical", "blocker"} {
 		if !used[status] {
 			continue
 		}
 		w := c.w / float64(len(used))
 		x := float64(index) * w
 		index++
-		if err := c.shape(x, c.h-27, 10, 10, "ellipse", colors[status], nil); err != nil {
+		if err := c.shape(x, c.h-27, 10, 10, stakeholderMark(status), colors[status], nil); err != nil {
 			return err
 		}
 		if err := c.text(x+12, c.h-44, w-12, 44, []textPara{visualP(status, 12, false)}); err != nil {
@@ -110,6 +110,15 @@ func drawConsultingStakeholder(c *consultingCanvas, v map[string]any) error {
 		}
 	}
 	return nil
+}
+
+// stakeholderMark gives the sceptical stance its own shape as well as its own
+// colour, so it reads in greyscale and for colour-blind readers.
+func stakeholderMark(status string) string {
+	if status == "sceptical" {
+		return "diamond"
+	}
+	return "ellipse"
 }
 func placeStakeholderLabel(c *consultingCanvas, text string, circle stakeholderBox, circles, placed []stakeholderBox) (stakeholderBox, error) {
 	width := min(170.0, c.w/3)

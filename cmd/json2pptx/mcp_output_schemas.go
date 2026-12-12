@@ -1192,12 +1192,13 @@ var outputSchemaExamineTemplate = json.RawMessage(`{
             },
             "required": ["left_emu", "top_emu", "right_emu", "bottom_emu"]
           },
+          "content_example": {"type": "array", "items": {"type": "object"}, "description": "Ready content[] for a raw slide on this layout."},
           "placeholders": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "id":              {"type": "string"},
+                "id":              {"type": "string", "description": "The placeholder_id a slide uses."},
                 "type":            {"type": "string"},
                 "role":            {"type": "string"},
                 "role_confidence": {"type": "number"},

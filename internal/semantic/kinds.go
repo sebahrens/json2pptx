@@ -68,7 +68,8 @@ const (
 	// KindClosing is the closing slide.
 	KindClosing SlideKind = "closing"
 	// KindRegions is one slide split into 2–3 typed regions (chart, stat,
-	// kpis, table, timeline, image, text) under one title, in a bounded
+	// kpis, table, timeline, image, text, cycle, process, option_matrix,
+	// risk_heatmap, bridge) under one title, in a bounded
 	// arrangement with explicit proportions (go-slide-creator-fn2ka).
 	KindRegions SlideKind = "regions"
 	// KindRawJSON2pptx is an escape hatch carrying a raw json2pptx slide
@@ -194,13 +195,13 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindPillars: {
 		Kind:           KindPillars,
-		Summary:        "Three to five named pillars render as stylish-panels, or as strategy-house (gabled roof, pillars, foundation levels) when both objective and foundation are supplied. The pillar count and the foundation levels follow the content: one pillar per theme, one level per kind of enabler. Over-budget or incomplete framing degrades to complete bullets with a finding.",
+		Summary:        "Three to five named pillars render as stylish-panels (six to twelve as cards), or as strategy-house (gabled roof, pillars, foundation levels) when both objective and foundation are supplied. The pillar count and the foundation levels follow the content: one pillar per theme, one level per kind of enabler. Over-budget or incomplete framing degrades to complete bullets with a finding.",
 		RequiredFields: []string{"pillars"},
 		TypicalFields:  []string{"title", "objective", "foundation", "beam", "roof_badges", "takeaway"},
 	},
 	KindOrg: {
 		Kind:           KindOrg,
-		Summary:        "A reporting or governance tree. Up to seven people or bodies across three levels render as org_chart; larger trees degrade to an indented list so no named node is hidden.",
+		Summary:        "A reporting or governance tree. Up to seven people or bodies across up to five levels render as org_chart; larger trees degrade to an indented list so no named node is hidden.",
 		RequiredFields: []string{"nodes"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},
@@ -258,7 +259,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindProcess: {
 		Kind:           KindProcess,
-		Summary:        "Sequential process or flow with ordered steps. Steps that carry a description render as numbered rows (3–6), each a bold label over its own detail line; bare labels and branching steps (type: decision) render as the flow diagram (3–8).",
+		Summary:        "Sequential process or flow with ordered steps. Steps that carry a description render as numbered rows (3–6), each a bold label over its own detail line; bare labels and branching steps (type: decision) render as the flow diagram (3–8). A lane (actor) on every step draws a swimlane.",
 		RequiredFields: []string{"steps"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},
@@ -277,9 +278,9 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindNextSteps: {
 		Kind:            KindNextSteps,
-		Summary:         "The closer a consulting deck ends on: 2–6 actions, each with an owner and a date, and 0–3 decisions requested. Renders as the next-steps pattern — numbered action rows separated by rules over a 'Decisions requested' band; outside those bounds it degrades to bullets. Prefer it to a plain closing ('Thank you').",
+		Summary:         "The closer a consulting deck ends on: 2–6 actions (owner and date optional) and 0–5 decisions requested. Renders as the next-steps pattern: numbered action rows over a 'Decisions requested' band, or, when the decisions lead (up to five, each a title and a supporting line), numbered decision rows with the actions in a band beneath; outside those bounds it degrades to bullets. Prefer it to a plain closing ('Thank you').",
 		RequiredFields:  []string{"actions"},
-		RequiredAliases: map[string][]string{"actions": {"next_steps", "steps"}},
+		RequiredAliases: map[string][]string{"actions": {"next_steps", "steps", "decisions", "decisions_requested", "asks"}},
 		TypicalFields:   []string{"title", "decisions", "decisions_label"},
 	},
 	KindClosing: {
@@ -294,8 +295,9 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 			"columns or rows take 2–3; main_left / main_right / main_top / main_bottom take 3 (first main, two adjacent); " +
 			"quad takes 4; main_left_3 / main_top_3 take 4 (first main, three adjacent); tiles_over_panels takes 3 (first kpis, two below). " +
 			"Each region is {kind, size_pct?, heading?, source?, …}: chart (chart, unit), stat (value, label, unit, context), kpis (2–4 kpis), " +
-			"table (headers, rows, column_widths?; ≤4 columns × 5 rows), timeline (milestones, orientation?), image (image, caption), " +
-			"cycle (phases, style), process (3–6 ordered steps {label, description?}) or text (body, bullets). " +
+			"table (headers, rows, column_widths?; ≤4 columns × 5 rows; more when wide or tall), timeline (milestones, orientation?), image (image, caption), " +
+			"cycle (phases, style), process (3–6 ordered steps {label, description?}), text (body, bullets), " +
+			"or option_matrix / risk_heatmap / bridge (that kind's own fields). " +
 			"gap sets nonnegative point spacing; divider adds vertical column-seam rules. Region sources join the slide's source line.",
 		RequiredFields: []string{"regions"},
 		TypicalFields:  []string{"title", "arrangement", "gap", "divider", "takeaway", "source"},

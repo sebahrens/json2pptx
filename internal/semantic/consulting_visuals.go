@@ -120,6 +120,10 @@ func validateConsultingVisual(path string, slide SlideSpec, s *semDiags) bool {
 	}
 	if err := p.Validate(values, nil, nil); err != nil {
 		s.hard(path, diagnostics.CodeSemanticFieldType, fmt.Sprintf("%s: %v", name, err))
+		return true
+	}
+	if slide.Kind == KindRACI {
+		warnRACIUnaccountable(path, slide.Body, s)
 	}
 	return true
 }
@@ -161,4 +165,24 @@ func consultingVisualPlan(kind SlideKind) kindPlan {
 func consultingVisualTitle(kind SlideKind) string {
 	titles := map[SlideKind]string{KindRACI: "Every activity has one accountable owner", KindStatusBoard: "Controls need a recovery owner", KindProse2Col: "Capacity must grow before market entry", KindIPOFlow: "Three stages turn evidence into action", KindThreeHorizons: "Growth requires three investment horizons", KindSources: "Four sources support the decision", KindChecklist: "Approval remains the final blocker", KindTimelineVertical: "Three milestones lead to scale", KindSpectrum: "The target shifts decision rights outward", KindIssueTree: "Two hypotheses explain delivery gaps", KindDecisionTree: "Two branches define the next decision", KindImageHero: "A platform supports the next stage", KindBulletChart: "Three KPIs remain below target", KindVenn: "Customer needs overlap our strengths", KindFishbone: "Two causes drive delivery delays", KindPESTEL: "Six forces shape the market outlook", KindNineBoxTalent: "Two teams have high growth potential", KindHeatmap: "The south leads in both quarters", KindValueChain: "Five activities build customer value", KindPyramid: "Three levels connect strategy to delivery", KindStakeholderMap: "Three stakeholders need distinct actions"}
 	return titles[kind]
+}
+
+// warnRACIUnaccountable reports each activity with no accountable party. That is
+// a finding about the organisation, not a spec error, so it is a warning and the
+// row is drawn as given with no invented owner (go-slide-creator-dr0vw).
+func warnRACIUnaccountable(path string, body map[string]any, s *semDiags) {
+	rows, _ := body["activities"].([]any)
+	for i, raw := range rows {
+		row, _ := raw.(map[string]any)
+		cells, _ := row["scores"].([]any)
+		var scores []string
+		for _, c := range cells {
+			str, _ := c.(string)
+			scores = append(scores, str)
+		}
+		if len(scores) > 0 && patterns.RACIAccountableCount(scores) == 0 {
+			s.advisory(fmt.Sprintf("%s.activities[%d].scores", path, i), diagnostics.CodeSemanticDensity,
+				"no accountable party (A or R/A) for this activity; drawn as given. Name an owner or keep the gap as a finding.")
+		}
+	}
 }

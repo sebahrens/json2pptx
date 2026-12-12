@@ -104,7 +104,7 @@ var comparisonColumnKeys = keyGroups([]string{"header", "title", "label", "name"
 
 // processStepKeys are the keys processSteps reads from a step object.
 var processStepKeys = keyGroups(
-	[]string{"label", "title", "name", "step", "text"}, []string{"description", "detail", "summary"}, []string{"type"},
+	[]string{"label", "title", "name", "step", "text"}, []string{"description", "detail", "summary"}, []string{"type"}, []string{"lane", "actor"},
 )
 
 // timelineStopKeys are the keys a timeline milestone object may carry.
@@ -597,7 +597,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"steps": {
 			typ: "array",
 			desc: "Steps: strings or {label, description?, type?}. A step with a description renders as a numbered row (3–6 steps; label ≤60 chars, description ≤180); " +
-				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label).",
+				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label). " +
+				"lane (the actor) on EVERY step draws a swimlane instead: 2–6 lanes, 2–8 steps, one column each, no decisions.",
 			itemStrings: true,
 			itemKeys:    processStepKeys,
 		},
@@ -634,12 +635,13 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title": strField("Slide title, e.g. \"Three actions start the pilot in October\"."),
 		"actions": {
 			typ:         "array",
-			desc:        "2–6 actions in order: strings or {action (≤90 chars), owner? (≤30), date? (≤20)}. Owner and date columns drop when no action has one.",
+			desc:        "2–6 actions in order: strings or {action (≤90 chars), owner? (≤30), date? (≤20)}. Owner and date columns drop when no action has one; never invent them. Optional when decisions lead.",
 			itemStrings: true, itemKeys: nextStepsActionKeys,
 		},
 		"next_steps":          {typ: "array", desc: "Alias for actions.", itemStrings: true, itemKeys: nextStepsActionKeys},
 		"steps":               {typ: "array", desc: "Alias for actions.", itemStrings: true, itemKeys: nextStepsActionKeys},
-		"decisions":           textList("0–3 decisions requested (≤200 chars each), rendered in a band with a left accent rule under the actions."),
+		"decisions":           textList("0–5 decisions requested (≤200 chars each; \"Title — supporting line\" or {title, description} adds a line). Rendered as the numbered rows, with the actions in a band beneath, when decisions lead (see lead); else as a band under the actions."),
+		"lead":                {typ: "string", enum: []string{"actions", "decisions"}, desc: "decisions: the decisions are the main element (default when there are decisions and at most one action, as many decisions as actions, or over three); actions keeps the action table first."},
 		"decisions_requested": textList("Alias for decisions."),
 		"asks":                textList("Alias for decisions."),
 		"decisions_label":     strField("Band label (default \"Decisions requested\")."),
@@ -666,7 +668,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
 		"statement": strField("The sentence, set large. ≤220 chars."),
-		"context":   strField("Short line under it (attribution, source). ≤60 chars; without it the sentence is set in a plain block."),
+		"context":   strField("Plain line under the sentence (not a quote attribution; use the quote kind for a person). ≤140 chars."),
 		"image":     {typ: "object", desc: "Optional picture beside the statement: a path/url string or {path|url, alt}."},
 	}, universalFields()),
 	KindPhotoGrid: withFields(map[string]payloadField{

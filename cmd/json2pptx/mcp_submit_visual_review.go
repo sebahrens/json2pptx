@@ -238,6 +238,11 @@ func checkReviewFinding(slide, idx int, f visualqa.Finding) error {
 // visualReviewVerdicts are the values a slide's verdict takes. The input
 // schema, the handler and the next_tool_call template that leads here name
 // them from this one list (go-slide-creator-p8i1g).
+// visualReviewSlideShape is the one complete slides[] entry every rejection
+// and next_tool_call shows, so the shape is never learned by trial
+// (go-slide-creator-e0qsy). Indices are 0-based, as in render_deck_thumbnails.
+const visualReviewSlideShape = `{"index":0,"verdict":"approved","image_path":"<slides[0].path from render_deck_thumbnails>","findings":[{"severity":"P2","category":"contrast"}]}`
+
 var visualReviewVerdicts = []string{"approved", "changes_requested", "inconclusive"}
 
 func visualReviewVerdictEnum() []any {
@@ -557,17 +562,17 @@ func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, 
 func appendReviewSlides(record *visualqa.ReviewRecord, slides []visualReviewSlideInput, reviewer string) error {
 	for i, s := range slides {
 		if s.Index == nil {
-			return rejectReview(fmt.Sprintf("slides[%d].index", i), nil, "slides[%d].index is required (0-based)", i)
+			return rejectReview(fmt.Sprintf("slides[%d].index", i), nil, "slides[%d].index is required: the 0-based slide index (first slide = 0). One entry per slide, e.g. %s", i, visualReviewSlideShape)
 		}
 		if !slices.Contains(visualReviewVerdicts, s.Verdict) {
-			return rejectReview(fmt.Sprintf("slides[%d].verdict", i), nil, "slides[%d].verdict must be approved, changes_requested, or inconclusive; got %q", i, s.Verdict)
+			return rejectReview(fmt.Sprintf("slides[%d].verdict", i), nil, "slides[%d].verdict must be %s; got %q. One entry per slide, e.g. %s", i, strings.Join(visualReviewVerdicts, ", "), s.Verdict, visualReviewSlideShape)
 		}
 		if s.ImagePath == "" && s.ImageSHA256 == "" {
 			// The image is the evidence: a verdict with no pixels behind it
 			// cannot be verified against the artifact's own render, so it is
 			// rejected here rather than three checks later under a message
 			// that names a field the caller never had to supply.
-			return rejectReview(fmt.Sprintf("slides[%d].image_sha256", i), nil, "slides[%d]: one of image_path or image_sha256 is required — submit the rendered PNG you inspected (render_deck_thumbnails returns both for every slide)", i)
+			return rejectReview(fmt.Sprintf("slides[%d].image_sha256", i), nil, "slides[%d]: one of image_path or image_sha256 is required — submit the slides[i].path (or its content_hash as image_sha256) that render_deck_thumbnails returned for this slide, e.g. %s", i, visualReviewSlideShape)
 		}
 		pixelHash := strings.ToLower(s.ImageSHA256)
 		if s.ImagePath != "" {
@@ -620,7 +625,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	}
 	var slides []visualReviewSlideInput
 	if err := json.Unmarshal(encoded, &slides); err != nil {
-		return argInvalidJSON("slides", fmt.Sprintf("slides must be an array of {index, verdict, image_path|image_sha256, findings?}: %v", err), "array", nil, nil), nil
+		return argInvalidJSON("slides", fmt.Sprintf("slides must be an array with one entry per slide, e.g. [%s]: %v", visualReviewSlideShape, err), "array", nil, nil), nil
 	}
 
 	out, err := submitVisualReview(submitVisualReviewInput{

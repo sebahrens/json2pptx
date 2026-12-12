@@ -131,6 +131,9 @@ type Grid struct {
 	// bounds. VAlignStretch (default) re-scales rows to fill; the other
 	// values keep the content-sized block and place it top/center/bottom.
 	VAlign VerticalAlign
+	// GrowFill (0 = off) stops the rows' grow slack once the row block, row
+	// gaps included, fills this fraction of the bounds.
+	GrowFill float64
 	// AnchorY is the preferred absolute Y (EMU) of a top-anchored
 	// content-sized block — the template's body placeholder top
 	// (ContentZone.BodyTop). The block moves down to it only as far as its
@@ -226,13 +229,18 @@ type Link struct {
 //
 // MinHeight and MaxHeight (in points) constrain the resolved height.
 type Row struct {
-	Height     float64        // Percentage of grid height (0 = flex item)
-	AutoHeight bool           // When true, estimate height from text content
-	Flex       float64        // Flex-grow factor for remaining space distribution (default 1 when Height==0 && !AutoHeight)
-	MinHeight  float64        // Minimum row height in points (0 = no minimum)
-	MaxHeight  float64        // Maximum row height in points (0 = no maximum)
-	Cells      []Cell         // Cells in this row
-	Connector  *ConnectorSpec // Optional connector between adjacent cells in this row
+	Height     float64 // Percentage of grid height (0 = flex item)
+	AutoHeight bool    // When true, estimate height from text content
+	Flex       float64 // Flex-grow factor for remaining space distribution (default 1 when Height==0 && !AutoHeight)
+	MinHeight  float64 // Minimum row height in points (0 = no minimum)
+	MaxHeight  float64 // Maximum row height in points (0 = no maximum)
+	// Grow is the row's share of the height left over once every row has its
+	// natural size (0 = the row takes no slack). GrowMax caps the row's height
+	// after growing, in points (0 = no cap). See distributeGrow.
+	Grow      float64
+	GrowMax   float64
+	Cells     []Cell         // Cells in this row
+	Connector *ConnectorSpec // Optional connector between adjacent cells in this row
 	// Rule draws a full-width hairline (RowRulePt, dk1 at 30%) in the middle
 	// of the gap "above" or "below" the row, or "both". It takes no height:
 	// rows keep their place and their index.
@@ -484,14 +492,17 @@ type ResolvedCell struct {
 	autofitCauses       []AutofitCause
 	autofitOriginalText json.RawMessage
 	ID                  uint32
-	RowIdx              int                // Zero-based row index in the source grid
-	ColIdx              int                // Zero-based column index in the source grid
-	Group               bool               // Wrap cell content in a p:grpSp group shape
-	ShapeSpec           *ShapeSpec         // Set when Kind == CellKindShape
-	TableSpec           *types.TableSpec   // Set when Kind == CellKindTable
-	IconSpec            *IconSpec          // Set when Kind == CellKindIcon
-	ImageSpec           *ImageSpec         // Set when Kind == CellKindImage
-	DiagramSpec         *types.DiagramSpec // Set when Kind == CellKindDiagram
+	RowIdx              int              // Zero-based row index in the source grid
+	ColIdx              int              // Zero-based column index in the source grid
+	Group               bool             // Wrap cell content in a p:grpSp group shape
+	ShapeSpec           *ShapeSpec       // Set when Kind == CellKindShape
+	TableSpec           *types.TableSpec // Set when Kind == CellKindTable
+	// TypeScale is the grid's type-scale mode, recorded on a table cell so
+	// the table grows by the same policy as shape text (Kind == CellKindTable).
+	TypeScale   string
+	IconSpec    *IconSpec          // Set when Kind == CellKindIcon
+	ImageSpec   *ImageSpec         // Set when Kind == CellKindImage
+	DiagramSpec *types.DiagramSpec // Set when Kind == CellKindDiagram
 	// Layer marks a shape of the cell's Layers: a CellKindShape entry that
 	// follows its cell's own entry (when the cell has one) and shares its
 	// RowIdx / ColIdx. LayerIdx is its index in Cell.Layers and LayerName the

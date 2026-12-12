@@ -954,6 +954,18 @@ func firstMetric(s string) []int {
 	return nil
 }
 
+// kpiFractionTail is the denominator of a fraction: " of 9", " out of 9", "/9".
+var kpiFractionTail = regexp.MustCompile(`(?i)^(?:\s+(?:out\s+)?of\s+|\s?/\s?)[+\-−]?\d[\d,]*(?:\.\d+)?(?:\s?%)?`)
+
+// keepFraction widens a metric match over its denominator so "4 of 9" and
+// "4/9" stay one value.
+func keepFraction(s string, loc []int) []int {
+	if t := kpiFractionTail.FindString(s[loc[1]:]); t != "" {
+		return []int{loc[0], loc[1] + len(t)}
+	}
+	return loc
+}
+
 // trimLabel strips linking words and dashes from both ends of a label.
 func trimLabel(s string) string {
 	for {
@@ -987,6 +999,9 @@ func parseKPI(item string) map[string]any {
 		return kpi
 	}
 	loc := firstMetric(core)
+	if loc != nil {
+		loc = keepFraction(core, loc)
+	}
 	if loc == nil {
 		if loc = firstMetric(paren); loc == nil {
 			return map[string]any{"value": fill, "label": item}

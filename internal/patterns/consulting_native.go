@@ -146,20 +146,46 @@ type consultingCanvas struct {
 	image       *jsonschema.GridImageInput
 	table       *jsonschema.TableInput
 	tableLegend string
+	// tablePreferPt asks tableGrid for a larger body size than the 12pt floor
+	// when the measured rows still fit the frame.
+	tablePreferPt float64
 }
 
 func (c *consultingCanvas) refuse(message string) error {
 	return &ValidationError{Pattern: c.name, Path: "values", Code: ErrCodeBodyTooLong, Message: message + "; split the content or enlarge the frame; text is never clipped or reduced below its written readable size", Fix: &FixSuggestion{Kind: "shorten_or_restructure"}}
 }
+
+// refusePath is refuse naming the field that caused it.
+func (c *consultingCanvas) refusePath(path, message string) error {
+	err := c.refuse(message).(*ValidationError)
+	err.Path = "values" + path
+	return err
+}
 func (c *consultingCanvas) shape(x, y, w, h float64, geometry, fill string, text json.RawMessage) error {
+	return c.shapeFill(x, y, w, h, geometry, visualRaw(fill), text)
+}
+
+// shapeFill is shape with a fill already in its JSON form (a scheme colour
+// with modifiers is an object, not a string).
+func (c *consultingCanvas) shapeFill(x, y, w, h float64, geometry string, fill, text json.RawMessage) error {
 	if w <= 0 || h <= 0 || x < -0.01 || y < -0.01 || x+w > c.w+.01 || y+h > c.h+.01 {
 		return c.refuse("native geometry does not fit the content frame")
 	}
-	c.layers = append(c.layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-%d", c.name, len(c.layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / c.h, W: w / c.w, H: h / c.h}, Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: visualRaw(fill), Text: text}})
+	c.layers = append(c.layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-%d", c.name, len(c.layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / c.h, W: w / c.w, H: h / c.h}, Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: fill, Text: text}})
 	return nil
 }
 func (c *consultingCanvas) text(x, y, w, h float64, lines []textPara) error {
-	raw := textOf("l", "ctr", lines...)
+	return c.textAnchored(x, y, w, h, "ctr", "l", lines)
+}
+
+// textAligned is text with the given horizontal alignment.
+func (c *consultingCanvas) textAligned(x, y, w, h float64, align string, lines []textPara) error {
+	return c.textAnchored(x, y, w, h, "ctr", align, lines)
+}
+
+// textAnchored is text with an explicit vertical anchor and alignment.
+func (c *consultingCanvas) textAnchored(x, y, w, h float64, anchor, align string, lines []textPara) error {
+	raw := textOf(align, anchor, lines...)
 	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
@@ -217,17 +243,31 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		}
 		rows = append(rows, texts)
 	}
-	need := 0.0
-	for _, row := range rows {
-		rowHeight := 12*1.2 + 7.2 // generator.compactRowHeight: 1.2 line height plus both cell margins
-		for i, text := range row {
-			m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, 12, widths[i]-91440, 0)
-			if err != nil {
-				return nil, err
+	measure := func(pt float64) (float64, error) {
+		need := 0.0
+		for _, row := range rows {
+			rowHeight := (pt*12 + 72) / 10 // generator.compactRowHeight: 1.2 line height plus both cell margins
+			for i, text := range row {
+				m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, pt, widths[i]-91440, 0)
+				if err != nil {
+					return 0, err
+				}
+				rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
 			}
-			rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
+			need += rowHeight
 		}
-		need += rowHeight
+		return need, nil
+	}
+	pt := 12.0
+	need, err := measure(pt)
+	if err != nil {
+		return nil, err
+	}
+	if c.tablePreferPt > pt {
+		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+44+c.ctx.Gap(8) <= c.h {
+			pt, need = c.tablePreferPt, bigger
+			c.table.MinimumFontSize = int(pt * 100)
+		}
 	}
 	legendH := 44.0
 	gap := c.ctx.Gap(8)

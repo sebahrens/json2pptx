@@ -46,11 +46,14 @@ type nextSteps struct{}
 const (
 	nextStepsMinActions    = 2
 	nextStepsMaxActions    = 6
-	nextStepsMaxDecisions  = 3
+	nextStepsMaxDecisions  = 5
 	nextStepsActionMax     = 90
 	nextStepsOwnerMax      = 30
 	nextStepsDateMax       = 20
 	nextStepsDecisionMax   = 200
+	nextStepsDetailMax     = 160
+	nextStepsLeadDecisions = "decisions"
+	nextStepsActionsLabel  = "Next actions"
 	nextStepsLabelMax      = 40
 	nextStepsDefaultLabel  = "Decisions requested"
 	nextStepsRulePt        = 0.5
@@ -124,6 +127,11 @@ type NextStepsAction struct {
 	Action string `json:"action"`
 	Owner  string `json:"owner,omitempty"`
 	Date   string `json:"date,omitempty"`
+	// detail is the supporting line of a decision drawn as a row (lead
+	// "decisions"); it never comes from the values JSON.
+	detail string
+	// led marks a decision row: its title is set bold, supporting line or not.
+	led bool
 }
 
 // NextStepsValues holds the action rows and the decisions requested.
@@ -131,6 +139,12 @@ type NextStepsValues struct {
 	Actions        []NextStepsAction `json:"actions"`
 	Decisions      []string          `json:"decisions,omitempty"`
 	DecisionsLabel string            `json:"decisions_label,omitempty"`
+	// DecisionDetails is one supporting line per decision, by position; only
+	// the decision-led composition draws it.
+	DecisionDetails []string `json:"decision_details,omitempty"`
+	// decisionLed marks the values nextStepsRoles swapped: the decisions are
+	// the rows and the actions the band.
+	decisionLed bool
 }
 
 // NextStepsOverrides are the pattern-level knobs.
@@ -138,6 +152,10 @@ type NextStepsOverrides struct {
 	Accent         string  `json:"accent,omitempty"`
 	SemanticAccent string  `json:"semantic_accent,omitempty"`
 	ActionSize     float64 `json:"action_size,omitempty"`
+	// Lead "decisions" makes the decisions the numbered rows (a title and an
+	// optional supporting line each) and the actions, if any, a band beneath
+	// (go-slide-creator-v1yc5). Omit for the actions-led slide.
+	Lead string `json:"lead,omitempty"`
 	// TakeawayEmphasis "band" draws the decisions as a dark neutral band
 	// instead of the flush accent rule beside dk1 text ("bar", the default).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
@@ -146,6 +164,39 @@ type NextStepsOverrides struct {
 // barBand reports the bar look of the decisions band: the default.
 func (o *NextStepsOverrides) barBand() bool {
 	return o == nil || o.TakeawayEmphasis != TakeawayEmphasisBand
+}
+
+// decisionLed reports the decision-led composition.
+func (o *NextStepsOverrides) decisionLed() bool {
+	return o != nil && o.Lead == nextStepsLeadDecisions
+}
+
+// nextStepsRoles returns the values the layout draws. Actions-led values are
+// returned as they are. Decision-led values swap the roles: each decision
+// becomes a numbered row (title, optional supporting line, no owner or date),
+// and the actions become the band's bullets under "Next actions".
+func nextStepsRoles(vals *NextStepsValues, ovr *NextStepsOverrides) *NextStepsValues {
+	if !ovr.decisionLed() {
+		return vals
+	}
+	eff := &NextStepsValues{decisionLed: true, DecisionsLabel: nextStepsActionsLabel}
+	for i, d := range nonEmptyStrings(vals.Decisions) {
+		row := NextStepsAction{Action: d, led: true}
+		if i < len(vals.DecisionDetails) {
+			row.detail = strings.TrimSpace(vals.DecisionDetails[i])
+		}
+		eff.Actions = append(eff.Actions, row)
+	}
+	for _, a := range vals.Actions {
+		line := strings.TrimSpace(a.Action)
+		if meta := strings.Join(nonEmptyStrings([]string{a.Owner, a.Date}), ", "); meta != "" {
+			line += " — " + meta
+		}
+		if line != "" {
+			eff.Decisions = append(eff.Decisions, line)
+		}
+	}
+	return eff
 }
 
 func (n *nextSteps) NewValues() any       { return &NextStepsValues{} }
@@ -164,9 +215,10 @@ func (n *nextSteps) Schema() *Schema {
 
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
-			"actions":         ArraySchema(actionSchema, nextStepsMinActions, nextStepsMaxActions).WithDescription("2-6 actions, in the order they happen"),
-			"decisions":       ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤200 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-3 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill)"),
-			"decisions_label": StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\")"),
+			"actions":          ArraySchema(actionSchema, 0, nextStepsMaxActions).WithDescription("2-6 actions, in the order they happen (0-6 with overrides.lead decisions)"),
+			"decisions":        ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤200 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-5 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill); with overrides.lead decisions they are the numbered rows"),
+			"decision_details": ArraySchema(StringSchema(nextStepsDetailMax).WithDescription("Supporting line of the decision at the same index (≤160 chars)"), 0, nextStepsMaxDecisions).WithDescription("Only drawn with overrides.lead decisions"),
+			"decisions_label":  StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\")"),
 		},
 		[]string{"actions"},
 	).WithAdditionalProperties(false)
@@ -175,6 +227,7 @@ func (n *nextSteps) Schema() *Schema {
 		map[string]*Schema{
 			"accent":            StringSchema(0).WithDescription("Accent scheme color for the numerals and the band rule (default accent1)").WithDefault("accent1"),
 			"semantic_accent":   semanticAccentSchema(),
+			"lead":              EnumSchema("actions", nextStepsLeadDecisions).WithDescription("decisions: the requested decisions are the numbered rows (title and supporting line, no owner or date) and the actions a band beneath; omit for the actions-led slide"),
 			"action_size":       NumberSchema(12, 24).WithDescription("Action and decision text size in points, held instead of the default ladder (default 14, stepping to 12 only when the list does not fit even with tightened rows); with action_size set, owner and date are 2pt smaller, never under 12"),
 			"takeaway_emphasis": EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand).WithDescription("Decisions band style: omit for the default, which bar names (flush 3pt accent rule beside dk1 text, no fill); band is a dark neutral band"),
 		},
@@ -210,6 +263,12 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 			errs = append(errs, errWrongType[NextStepsOverrides]("next-steps", "overrides", overrides))
 		} else {
 			checkNonZeroRange(&errs, name, "overrides.action_size", ovr.ActionSize, 12, 24)
+			if l := ovr.Lead; l != "" && l != "actions" && l != nextStepsLeadDecisions {
+				errs = append(errs, &ValidationError{
+					Pattern: name, Path: "overrides.lead", Code: "invalid_enum",
+					Message: fmt.Sprintf("%s: overrides.lead must be actions or decisions (omit for actions); got %q", name, l),
+				})
+			}
 			if e := ovr.TakeawayEmphasis; e != TakeawayEmphasisNone && e != TakeawayEmphasisBar && e != TakeawayEmphasisBand {
 				errs = append(errs, &ValidationError{
 					Pattern: name, Path: "overrides.takeaway_emphasis", Code: "invalid_enum",
@@ -218,7 +277,21 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 			}
 		}
 	}
-	checkItemRange(&errs, name, "actions", len(vals.Actions), nextStepsMinActions, nextStepsMaxActions, "(hint: a single action belongs in the takeaway of the previous slide)", "(hint: keep the six that need an owner now; move the rest to an appendix roadmap)")
+	led := false
+	rowCount := len(vals.Actions)
+	if o, ok := overrides.(*NextStepsOverrides); ok {
+		led = o.decisionLed()
+	}
+	if led {
+		rowCount = len(nonEmptyStrings(vals.Decisions))
+	}
+	minActions := nextStepsMinActions
+	if led {
+		// Decision-led: the decisions are the rows, the actions are optional.
+		minActions = 0
+		checkMinItems(&errs, name, "decisions", 1, len(nonEmptyStrings(vals.Decisions)), "(hint: overrides.lead decisions draws the decisions as the rows)")
+	}
+	checkItemRange(&errs, name, "actions", len(vals.Actions), minActions, nextStepsMaxActions, "(hint: a single action belongs in the takeaway of the previous slide)", "(hint: keep the six that need an owner now; move the rest to an appendix roadmap)")
 	for i, a := range vals.Actions {
 		checkTextFields(&errs, name, "actions", i, []textField{
 			{"action", a.Action, nextStepsActionMax, true},
@@ -232,11 +305,22 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 		checkText(&errs, name, path, d, nextStepsDecisionMax, textRequiredTrimmed)
 	}
 	checkText(&errs, name, "decisions_label", vals.DecisionsLabel, nextStepsLabelMax, textOptional)
-	if coErr := validateCellOverrideKeys(name, cellOverrides, len(vals.Actions), "(index = action)"); coErr != nil {
+	checkMaxItems(&errs, name, "decision_details", nextStepsMaxDecisions, len(vals.DecisionDetails), "")
+	for i, d := range vals.DecisionDetails {
+		checkText(&errs, name, fmt.Sprintf("decision_details[%d]", i), d, nextStepsDetailMax, textOptional)
+	}
+	if coErr := validateCellOverrideKeys(name, cellOverrides, rowCount, "(index = action)"); coErr != nil {
 		errs = append(errs, coErr)
 	}
 	return errors.Join(errs...)
 }
+
+// nextStepsGrowScale is the step above the ladder: 18pt actions under a 28pt
+// numeral. A short list takes it (go-slide-creator-byh7s) when the rows then
+// need no more than nextStepsGrowFrac of the area; otherwise the ladder runs.
+var nextStepsGrowScale = [3]float64{scaleDisplayPt, scaleLeadPt, scaleSubheadPt}
+
+const nextStepsGrowFrac = 0.85
 
 // nextStepsLayout is the measured geometry at one type scale.
 type nextStepsLayout struct {
@@ -277,6 +361,8 @@ func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOve
 	scales := nextStepsScales
 	if ovr.ActionSize > 0 {
 		scales = [][3]float64{{scales[0][0], ovr.ActionSize, math.Max(scaleBodyPt, ovr.ActionSize-2)}}
+	} else if grown := measureNextSteps(ctx, vals, nextStepsGrowScale[0], nextStepsGrowScale[1], nextStepsGrowScale[2], 0, ovr.barBand()); grown.natural() <= areaH*nextStepsGrowFrac {
+		return grown
 	}
 	fit := func(sc [3]float64, padPt float64) (nextStepsLayout, bool) {
 		lay := measureNextSteps(ctx, vals, sc[0], sc[1], sc[2], padPt, ovr.barBand())
@@ -388,8 +474,8 @@ func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, numberSize, acti
 	numberRow := numberSize*contentLineHeight + 2*defaultShapeInsetTBPt - trim
 	for i, a := range vals.Actions {
 		h := math.Max(numberRow, writtenFitHeightPt(ctx.themeFonts(), nextStepsNumberCell(i, numberSize, "dk1", padPt).Shape.Text, areaW*numberPct/100, 0))
-		h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Action, sizePt: actionSize}}, areaW*actionPct/100)-trim)
-		h = math.Max(h, rowNeed(nextStepsActionCell(a.Action, actionSize, padPt), areaW*actionPct/100))
+		h = math.Max(h, sizedBlockHeightPt(ctx, nextStepsActionSized(a, actionSize, metaSize), areaW*actionPct/100)-trim)
+		h = math.Max(h, rowNeed(nextStepsActionCell(a, actionSize, metaSize, padPt), areaW*actionPct/100))
 		if lay.hasOwner {
 			h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Owner, sizePt: metaSize}}, areaW*ownerPct/100)-trim)
 			h = math.Max(h, rowNeed(nextStepsOwnerCell(a.Owner, metaSize, padPt), areaW*ownerPct/100))
@@ -461,8 +547,23 @@ func nextStepsNumberCell(i int, size float64, ink string, padPt float64) *jsonsc
 	return nextStepsTextCell("ctr", padPt, textPara{Content: fmt.Sprintf("%02d", i+1), Size: size, Color: ink, Font: nextStepsNumberFont})
 }
 
-func nextStepsActionCell(action string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, textPara{Content: pptx.ConvertMarkdownEmphasis(action), Size: size, Color: "dk1"})
+// nextStepsActionCell is the action text, or for a decision row its bold
+// title over the supporting line.
+func nextStepsActionCell(a NextStepsAction, size, detailSize, padPt float64) *jsonschema.GridCellInput {
+	if a.detail == "" {
+		return nextStepsTextCell("ctr", padPt, textPara{Content: pptx.ConvertMarkdownEmphasis(a.Action), Size: size, Bold: a.led, Color: "dk1"})
+	}
+	return nextStepsTextCell("ctr", padPt,
+		textPara{Content: pptx.ConvertMarkdownEmphasis(a.Action), Size: size, Bold: true, Color: "dk1", SpaceAfter: 2},
+		textPara{Content: pptx.ConvertMarkdownEmphasis(a.detail), Size: detailSize, Color: "dk1"})
+}
+
+// nextStepsActionSized is the action cell's paragraphs for the height model.
+func nextStepsActionSized(a NextStepsAction, size, detailSize float64) []sizedPara {
+	if a.detail == "" {
+		return []sizedPara{{text: a.Action, sizePt: size, bold: a.led}}
+	}
+	return []sizedPara{{text: a.Action, sizePt: size, bold: true, spaceAfterPt: 2}, {text: a.detail, sizePt: detailSize}}
 }
 
 func nextStepsOwnerCell(owner string, size, padPt float64) *jsonschema.GridCellInput {
@@ -522,6 +623,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if err != nil {
 		return nil, err
 	}
+	vals = nextStepsRoles(vals, ovr)
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := layoutNextSteps(ctx, vals, ovr)
 	nCols := len(lay.cols)
@@ -549,7 +651,11 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if lay.barPct > 0 {
 		lead = 2
 	}
-	headerCells := []*jsonschema.GridCellInput{{ColSpan: lead}, header("Action")}
+	headerLabel := "Action"
+	if vals.decisionLed {
+		headerLabel = "Decision"
+	}
+	headerCells := []*jsonschema.GridCellInput{{ColSpan: lead}, header(headerLabel)}
 	if lay.hasOwner {
 		headerCells = append(headerCells, header("Owner"))
 	}
@@ -564,7 +670,7 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		itemRow = append(itemRow, false)
 		cells := []*jsonschema.GridCellInput{
 			nextStepsNumberCell(i, lay.numberSize, numberInk, lay.padPt),
-			nextStepsActionCell(a.Action, lay.actionSize, lay.padPt),
+			nextStepsActionCell(a, lay.actionSize, lay.metaSize, lay.padPt),
 		}
 		cells[0].ColSpan = lead
 		applyCellOverride(cells[1], cellOverrides, i, accent, "left", 4)
@@ -626,10 +732,14 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 // type scale.
 func (n *nextSteps) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
 	v := asPtr[NextStepsValues](values)
-	if v == nil || len(v.Actions) == 0 {
+	if v == nil {
 		return nil
 	}
 	ovr := overridesOrZero[NextStepsOverrides](overrides)
+	v = nextStepsRoles(v, ovr)
+	if len(v.Actions) == 0 {
+		return nil
+	}
 	lay := layoutNextSteps(ctx, v, ovr)
 	_, areaH := sizingAreaPt(ctx)
 	if lay.natural() > areaH+1 {

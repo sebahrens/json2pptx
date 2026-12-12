@@ -86,7 +86,7 @@ func TestSkillCLIMapNamesRealCommands(t *testing.T) {
 	if !strings.Contains(table, "| `list_slide_kinds` | `json2pptx semantic kinds`, then `json2pptx semantic kinds <kind>` |") {
 		t.Errorf("list_slide_kinds must list its two commands, each in its own code span:\n%s", table)
 	}
-	if !strings.Contains(table, "`json2pptx semantic render <deck.yaml> --out <deck.pptx>`") || !strings.Contains(table, "| `submit_visual_review` | MCP-only.") {
+	if !strings.Contains(table, "`json2pptx semantic render <deck.yaml> --out <deck.pptx>`") || !strings.Contains(table, "| `submit_visual_review` | `json2pptx review <deck.pptx>") {
 		t.Errorf("skill cli-map table:\n%s", table)
 	}
 	raw, err := exec.Command(bin, "skill", "cli-map", "--tools", "all").Output() //nolint:gosec // the test binary with fixed arguments

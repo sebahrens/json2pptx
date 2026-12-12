@@ -102,11 +102,14 @@ func DrawAnnotations(b *SVGBuilder, annotations []Annotation, plotArea Rect,
 	for _, ann := range annotations {
 		switch ann.Kind {
 		case AnnotationReferenceLine:
-			drawReferenceLine(b, ann, plotArea, xScale, yScale)
+			if seg, ok := drawReferenceLine(b, ann, plotArea, xScale, yScale); ok {
+				b.calloutRules = append(b.calloutRules, seg)
+			}
 		case AnnotationTrendline:
 			drawTrendline(b, ann, plotArea, xScale, yScale, data, colors)
 		}
 	}
+	defer func() { b.calloutRules = nil }()
 	for _, ann := range annotations {
 		if ann.Kind == AnnotationCallout {
 			if err := drawCallout(b, ann, plotArea, xScale, yScale); err != nil {
@@ -119,7 +122,7 @@ func DrawAnnotations(b *SVGBuilder, annotations []Annotation, plotArea Rect,
 
 // drawReferenceLine draws a horizontal or vertical reference line across the plot area.
 func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
-	xScale Scale, yScale NumericScale) {
+	xScale Scale, yScale NumericScale) ([2]Point, bool) {
 	style := b.StyleGuide()
 
 	lineColor := style.Palette.TextSecondary
@@ -133,6 +136,7 @@ func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
 	applyLineStyle(b, ann.Style)
 	b.SetFillColor(Color{A: 0}) // no fill
 
+	var seg [2]Point
 	switch ann.Axis {
 	case "x":
 		// Vertical reference line at the given x value
@@ -145,15 +149,16 @@ func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
 				x = plotArea.X + xs.Scale(cats[catIdx])
 			} else {
 				b.Pop()
-				return
+				return [2]Point{}, false
 			}
 		case *LinearScale:
 			x = plotArea.X + xs.Scale(ann.Value)
 		default:
 			b.Pop()
-			return
+			return [2]Point{}, false
 		}
 		b.DrawLine(x, plotArea.Y, x, plotArea.Y+plotArea.H)
+		seg = [2]Point{{X: x, Y: plotArea.Y}, {X: x, Y: plotArea.Y + plotArea.H}}
 
 		// Draw label at top of the line
 		if ann.Label != "" {
@@ -164,6 +169,7 @@ func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
 	default: // "y" or unspecified defaults to horizontal
 		y := plotArea.Y + yScale.Scale(ann.Value)
 		b.DrawLine(plotArea.X, y, plotArea.X+plotArea.W, y)
+		seg = [2]Point{{X: plotArea.X, Y: y}, {X: plotArea.X + plotArea.W, Y: y}}
 
 		// Draw label at the right end of the line
 		if ann.Label != "" {
@@ -174,6 +180,7 @@ func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
 	}
 
 	b.Pop()
+	return seg, true
 }
 
 // drawTrendline draws a linear regression overlay on a specific series.
@@ -322,7 +329,7 @@ func drawCallout(b *SVGBuilder, ann Annotation, plotArea Rect,
 	}
 	height := lineHeight * float64(len(lines))
 	box, ok := Rect{}, false
-	if len(b.calloutObstacles) > 0 || len(b.calloutSegments) > 0 {
+	if len(b.calloutObstacles) > 0 || len(b.calloutSegments) > 0 || len(b.calloutRules) > 0 {
 		// The text keeps off the bars and lines, and the leader ends above
 		// the point's own value label instead of running through it.
 		aim := Point{X: targetX, Y: targetY}
@@ -338,6 +345,11 @@ func drawCallout(b *SVGBuilder, ann Annotation, plotArea Rect,
 	}
 	if !ok {
 		return calloutGeometryError(b, text, plotArea)
+	}
+	if coversRules(b, box) {
+		b.AddFinding(Finding{Field: "data.annotations", Code: FindingDiagramTextOverlap, Severity: "warn",
+			Message: fmt.Sprintf("callout %q is struck through by a reference line and no clear position exists; move the callout point, shorten the text or drop the reference line", text),
+			Fix:     &FixSuggestion{Kind: FixKindShortenLabels}})
 	}
 	// Start the leader at the nearest edge of the measured text box.
 	anchor := calloutLeaderStart(box, Point{X: targetX, Y: targetY})

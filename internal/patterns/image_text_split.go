@@ -342,7 +342,30 @@ func itsMeasure(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSplitO
 		pct -= 5
 		lay, column = itsMeasureAt(ctx, v, ovr, areaW, areaH, pct)
 	}
+	// The mirror: short text beside a default-width picture leaves a small
+	// exhibit, so the picture takes the room the text does not need, 5 points
+	// at a time up to 60%, while the text column stays no taller than the
+	// picture column and both stay inside the content area
+	// (go-slide-creator-bvo2w).
+	for ovr.ImageWidthPct <= 0 && pct >= 45 && pct < 60 {
+		next, nextColumn := itsMeasureAt(ctx, v, ovr, areaW, areaH, pct+5)
+		// The text keeps its type step: no widening that costs it a size.
+		if next.headingSize != lay.headingSize || next.bodySize != lay.bodySize || nextColumn > areaH || nextColumn > itsImageColumnPt(ctx, next) || itsImageColumnPt(ctx, next) > areaH {
+			break
+		}
+		pct, lay = pct+5, next
+	}
 	return lay
+}
+
+// itsImageColumnPt is the height the picture column asks for: the 4:3 frame
+// at the image width, plus the caption row.
+func itsImageColumnPt(ctx ExpandContext, lay itsLayout) float64 {
+	h := lay.imgW * itsImageAspect
+	if lay.captionPt > 0 {
+		h += ctx.Gap(itsRowGapPt) + lay.captionPt
+	}
+	return h
 }
 
 // itsMeasureAt measures the layout at one image width, returning it with the
@@ -383,10 +406,7 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 			break
 		}
 	}
-	imageColumn := lay.imgW * itsImageAspect
-	if lay.captionPt > 0 {
-		imageColumn += ctx.Gap(itsRowGapPt) + lay.captionPt
-	}
+	imageColumn := itsImageColumnPt(ctx, lay)
 	lay.heightPt = math.Min(math.Max(math.Max(column, imageColumn), areaH*itsMinFillPct/100), areaH)
 	return lay, column
 }

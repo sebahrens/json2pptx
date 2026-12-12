@@ -302,37 +302,58 @@ func (p *processFlow) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	gap := processFlowGapForPt(ctx, vals.Steps, lay.perRow, ovr)
 	rowGap := processFlowRowGapPt(ctx, gap, ovr)
 	cellW, rowCap := processFlowCellSize(ctx, lay.perRow, gap, pointedRow)
-	colsJSON, widths := processFlowGridColumns(ctx, vals.Steps, lay, bodySize, cellW)
-	look := processFlowLookFor(vals.Steps, ovr, lay, cellW, true)
-	cells := buildProcessFlowCells(ctx, vals.Steps, ovr, cellOverrides, bodySize, look)
-	// Steps are content-sized: the written fit of the tallest label, floored
-	// at a box proportion so a one-word step still reads as a box, and capped
-	// at processFlowMaxHeightFrac (go-slide-creator-xb06p). The cap gives way
-	// to the written fit of the tallest label (never past the content area)
-	// before the writer would shrink it below the readable floor
-	// (go-slide-creator-n1muf).
-	//
-	// Where the area has the room the row keeps one spare line
-	// (go-slide-creator-pfyeg): the labels are left to the renderer's
-	// autofit, and a face that runs a little wider than the measured one wraps
-	// one label a line further and shrinks that box alone — a row of steps at
-	// two sizes.
-	// A quarter over the line: a face whose own line height is above the
-	// measured 1.2 (Calibri's is 1.22) still has the four lines in the box.
-	spare := shapegrid.EffectiveTextSizePt(bodySize) * contentLineHeight * 1.25
-	if slices.ContainsFunc(vals.Steps, func(s ProcessFlowStep) bool { return s.Type == "arrow" }) {
-		// An arrow's shaft takes only its share of the height the row gains.
-		spare = spare * 100000 / processFlowArrowShaftAdj
+	// A row of four steps or fewer whose labels are long keeps its row height
+	// but tries the subhead size first: 12pt labels in a band over an empty
+	// slide (go-slide-creator-yuw4b). It is taken only when the labels then
+	// need no more than the row the cap allows.
+	sizes := []float64{bodySize}
+	if ovr.BodySize == 0 && lay.perRow <= 4 && bodySize < scaleSubheadPt {
+		sizes = []float64{scaleSubheadPt, bodySize}
 	}
-	room := processFlowRowRoomPt(ctx, lay, rowGap)
-	rowHeight := processFlowSettleRowPt(ctx.themeFonts(), cells, widths, look, func(need float64) float64 {
-		h := processFlowContentHeight(need, cellW, processFlowBoxAspect, rowCap)
-		h = math.Max(h, math.Min(need, room))
-		if need+spare <= room {
-			h = math.Max(h, math.Ceil(need+spare))
+	var (
+		colsJSON  json.RawMessage
+		widths    []float64
+		look      processFlowLook
+		cells     []*jsonschema.GridCellInput
+		rowHeight float64
+	)
+	for k, sz := range sizes {
+		bodySize = sz
+		colsJSON, widths = processFlowGridColumns(ctx, vals.Steps, lay, bodySize, cellW)
+		look = processFlowLookFor(vals.Steps, ovr, lay, cellW, true)
+		cells = buildProcessFlowCells(ctx, vals.Steps, ovr, cellOverrides, bodySize, look)
+		// Steps are content-sized: the written fit of the tallest label, floored
+		// at a box proportion so a one-word step still reads as a box, and capped
+		// at processFlowMaxHeightFrac (go-slide-creator-xb06p). The cap gives way
+		// to the written fit of the tallest label (never past the content area)
+		// before the writer would shrink it below the readable floor
+		// (go-slide-creator-n1muf).
+		//
+		// Where the area has the room the row keeps one spare line
+		// (go-slide-creator-pfyeg): the labels are left to the renderer's
+		// autofit, and a face that runs a little wider than the measured one wraps
+		// one label a line further and shrinks that box alone — a row of steps at
+		// two sizes.
+		// A quarter over the line: a face whose own line height is above the
+		// measured 1.2 (Calibri's is 1.22) still has the four lines in the box.
+		spare := shapegrid.EffectiveTextSizePt(bodySize) * contentLineHeight * 1.25
+		if slices.ContainsFunc(vals.Steps, func(s ProcessFlowStep) bool { return s.Type == "arrow" }) {
+			// An arrow's shaft takes only its share of the height the row gains.
+			spare = spare * 100000 / processFlowArrowShaftAdj
 		}
-		return h
-	})
+		room := processFlowRowRoomPt(ctx, lay, rowGap)
+		rowHeight = processFlowSettleRowPt(ctx.themeFonts(), cells, widths, look, func(need float64) float64 {
+			h := processFlowContentHeight(need, cellW, processFlowBoxAspect, rowCap)
+			h = math.Max(h, math.Min(need, room))
+			if need+spare <= room {
+				h = math.Max(h, math.Ceil(need+spare))
+			}
+			return h
+		})
+		if rowHeight <= rowCap || k == len(sizes)-1 {
+			break
+		}
+	}
 	// Chevrons point at the next step; an arrow drawn between them is a second
 	// statement of the same thing, and it was being drawn straight through the
 	// notch (go-slide-creator-czk4).

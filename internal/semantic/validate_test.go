@@ -30,7 +30,7 @@ func hasCode(ds []diagnostics.Diagnostic, code string) bool {
 	return false
 }
 
-func TestDecisionRequiresOneUsableRecommendedOption(t *testing.T) {
+func TestDecisionRecommendedOptionIsOptionalButMustBeUsable(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		field      string
@@ -38,7 +38,8 @@ func TestDecisionRequiresOneUsableRecommendedOption(t *testing.T) {
 		code, path string
 	}{
 		{"one selected", "options", []any{map[string]any{"label": "A", "recommended": true}, "B"}, "", ""},
-		{"none selected", "options", []any{map[string]any{"label": "A"}, "B"}, diagnostics.CodeSemanticRequired, "slides[0].options"},
+		// Recommending is optional (go-slide-creator-dlwn6).
+		{"none selected", "options", []any{map[string]any{"label": "A"}, "B"}, "", ""},
 		// Two recommended options are a combined recommendation, not an error
 		// (go-slide-creator-3hcw6).
 		{"two selected", "choices", []any{map[string]any{"label": "A", "recommended": true}, map[string]any{"label": "B", "recommended": true}}, "", ""},
@@ -85,8 +86,10 @@ func TestDecisionRecommendedList(t *testing.T) {
 	if _, ok := findAt(ds, diagnostics.CodeSemanticReferenceUnresolved, "slides[0].recommended[1]"); !ok {
 		t.Errorf("an unmatched list entry should be reported at its own path: %v", ds)
 	}
-	if ds := validate("Nothing"); !diagnostics.HasErrors(ds) {
-		t.Errorf("a recommended value that matches no option leaves the decision without a recommendation: %v", ds)
+	// Recommending is optional (go-slide-creator-dlwn6): an unmatched value
+	// is the advisory above, not an error.
+	if ds := validate("Nothing"); diagnostics.HasErrors(ds) || !hasCode(ds, diagnostics.CodeSemanticReferenceUnresolved) {
+		t.Errorf("a recommended value that matches no option is an advisory, not an error: %v", ds)
 	}
 }
 

@@ -107,6 +107,12 @@ func skillInstallDir() string {
 	return filepath.Join(home, ".claude", "skills")
 }
 
+// skillDestHint says where the default lookup looked and how to check or
+// refresh a skill that was installed with --dest somewhere else.
+func skillDestHint(dir string) string {
+	return fmt.Sprintf("(checked %s, the default location (%s or ~/.claude/skills); for a skill installed elsewhere run `json2pptx skill status --dest DIR` or set %s=DIR)", dir, skillDirEnv, skillDirEnv)
+}
+
 // skillFrontmatterVersion matches the schema_version line of a SKILL.md.
 var skillFrontmatterVersion = regexp.MustCompile(`(?m)^schema_version:\s*"?([0-9]+\.[0-9]+\.[0-9]+)"?\s*$`)
 
@@ -478,7 +484,7 @@ func runSkillInstall() error {
 	flags := flag.NewFlagSet("skill install", flag.ContinueOnError)
 	dest := flags.String("dest", skillInstallDir(), "Directory the skills are written into (one sub-directory per skill)")
 	flags.Usage = cliDefaultUsage(flags, "skill install [--dest DIR]",
-		"Write the agent skills this binary was built with into DIR, and under generate-deck/references/repository/ the docs and examples they link to, so every link resolves offline.\nEvery Markdown file ends in a version stamp; `json2pptx skill status` checks them. Files this binary does not ship are left alone.")
+		"Write the agent skills this binary was built with into DIR (default: $JSON2PPTX_SKILL_DIR, else the global ~/.claude/skills), and under generate-deck/references/repository/ the docs and examples they link to, so every link resolves offline.\nEvery Markdown file ends in a version stamp; `json2pptx skill status` checks them. Files this binary does not ship are left alone.")
 	if err := cliParse(flags, os.Args[1:]); err != nil {
 		return err
 	}
@@ -492,20 +498,25 @@ func runSkillInstall() error {
 			references++
 		}
 	}
-	return cliPrintJSON(map[string]any{
+	out := map[string]any{
 		"installed":            true,
 		"dir":                  *dest,
 		"schema_version":       manifest.SchemaVersion,
 		"file_count":           len(manifest.Files),
 		"reference_file_count": references,
-	})
+		"status_command":       "json2pptx skill status --dest " + *dest,
+	}
+	if filepath.Clean(*dest) != filepath.Clean(skillInstallDir()) {
+		out["note"] = fmt.Sprintf("not the default location (%s): get-started and the stale-skill line check the default, so set %s=%s to have them check this copy", skillInstallDir(), skillDirEnv, *dest)
+	}
+	return cliPrintJSON(out)
 }
 
 func runSkillStatus() error {
 	flags := flag.NewFlagSet("skill status", flag.ContinueOnError)
 	dest := flags.String("dest", skillInstallDir(), "Directory the skills are installed in")
 	flags.Usage = cliDefaultUsage(flags, "skill status [--dest DIR]",
-		"Report whether the skills installed in DIR match this binary: the generate-deck schema_version, and for every file the binary ships whether it is there, carries the current version stamp (Markdown) or has the shipped bytes (examples, images).")
+		"Report whether the skills installed in DIR (default: $JSON2PPTX_SKILL_DIR, else the global ~/.claude/skills; pass the --dest the skill was installed to) match this binary: the generate-deck schema_version, and for every file the binary ships whether it is there, carries the current version stamp (Markdown) or has the shipped bytes (examples, images).")
 	if err := cliParse(flags, os.Args[1:]); err != nil {
 		return err
 	}

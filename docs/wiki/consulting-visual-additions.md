@@ -26,8 +26,8 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 
 | Kind → pattern | Use and bounds |
 |---|---|
-| `raci` → `raci-matrix` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, exactly one A per row; printed legend. |
-| `status_board` → `status-board` | `columns` 2–5, `rows` 3–10 `{workstream, statuses, trend?, comment?}`; red/amber/green per column, trend up/flat/down. Used status inks require contrast; optional `rag_colors`. |
+| `raci` → `raci-matrix` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank, at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); printed legend. |
+| `status_board` → `status-board` | `columns` 1–5, `rows` 3–10 `{workstream, statuses, value?, emphasis?, trend?, comment?}`; red/amber/green per column, trend up/flat/down; `status_labels` puts a word beside each dot, `value_header` adds a plain value column, `emphasis` tints a (breached) row. Used status inks require contrast; optional `rag_colors`. |
 | `checklist` → `checklist` | `items` 3–10 `{label, state: done|open|blocked, detail?}`; states have text and symbols. |
 | `prose_2col` → `prose-2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. |
 | `ipo_flow` → `ipo-flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. |
@@ -37,7 +37,7 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 | `spectrum` → `spectrum` | `left_label`, `right_label`, 2–6 `markers` `{label, position}`; position 0–1, optional highlight. |
 | `issue_tree` → `issue-tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one root, parent before child, 2–4 levels; status confirmed/rejected/open. |
 | `decision_tree` → `decision-tree` | Same explicit node contract, 2–3 levels, labelled branches and optional outcome value. |
-| `stakeholder_map` → `stakeholder-map` | `points` 2–12 `{label, x, y, size?, status?}`, x/y 0–100, size 1–40; supporter/neutral/blocker status and used-status legend; `x_axis_label`, `y_axis_label`. |
+| `stakeholder_map` → `stakeholder-map` | `points` 2–12 `{label, x, y, size?, status?}`, x/y 0–100, size 1–40; supporter/neutral/sceptical/blocker status (sceptical is an amber diamond, the others circles) and used-status legend; `x_axis_label`, `y_axis_label`. |
 | `bullet_chart` → `progress-list` | `rows` 3–8 `{label, actual, target, unit?}`; finite nonnegative actual, positive target; actual bar and target tick on a shared row scale. |
 | `image_hero` → `image-hero` | `image` with exactly one path/url, `headline` ≤160, optional eyebrow; `band: top|bottom|left` (default bottom). Full-slide image with native dark scrim and readable white text. Optional `takeaway` / `source` (≤200 each) stay inside the band; photo-overlapping automatic footer chrome is suppressed. On the raw path, slide/deck source and takeaway route into the same band; use `values.takeaway` instead of an external pattern callout. Use sparingly for opening or transitions. |
 
@@ -53,7 +53,7 @@ Seven framework host kinds expose the existing diagram families directly:
 `pyramid`. Their closed data fields and examples come from the corresponding
 pattern; use live discovery rather than placing arbitrary diagram data in a
 kind. A quantitative heatmap differs from `risk_heatmap`'s likelihood × impact.
-Its row and column labels have a 12pt minimum. Numeric values use the dense-caption
+The ramp is a tint of the template's `accent1`, never a fixed colour, and the strongest tint marks the worse end: `direction` (`higher_is_better` / `higher_is_worse` / `neutral`, default neutral = darker is higher) sets it for the grid and `column_directions` per column, so cost and on-time rate can share one grid; `scale` is `grid` (one range) or `column` (each column alone, the default once a direction is set); `highlight_rows` (0-based) frames the rows a title names; a directed heatmap prints a "Darker = worse" key in the corner. Its row and column labels have a 12pt minimum. Numeric values use the dense-caption
 role (10pt minimum); the default native pipeline writes them at 12pt.
 Crowded or long labels are refused instead of shortened silently. Stakeholder
 labels also have a 12pt minimum. The vertical plotting domain reserves marker-radius

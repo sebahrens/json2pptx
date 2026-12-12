@@ -54,6 +54,7 @@ var patternReach = map[string]SlideKind{
 	"timeline-horizontal":  KindTimeline,
 	"waterfall-bridge":     KindBridge,
 	"strategy-house":       KindPillars,
+	"swimlane":             KindProcess,
 
 	// Not reachable: author these with raw_json2pptx.
 	"before-after":                 "",
@@ -75,7 +76,6 @@ var patternReach = map[string]SlideKind{
 	"roadmap-phased":               "",
 	"scqa-summary":                 "",
 	"state-shift-hub":              "",
-	"swimlane":                     "",
 	"text-sidebar":                 "",
 	"value-chain":                  "",
 }

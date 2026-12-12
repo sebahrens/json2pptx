@@ -1,6 +1,8 @@
 package generator
 
 import (
+	"bytes"
+	"encoding/xml"
 	"regexp"
 	"strconv"
 
@@ -38,6 +40,9 @@ var (
 	regexHFSldNumOff = regexp.MustCompile(`\bsldNum="(0|false)"`)
 	regexHFDtOff     = regexp.MustCompile(`\bdt="(0|false)"`)
 	regexHFFtrOff    = regexp.MustCompile(`\bftr="(0|false)"`)
+	// regexShowMasterSpOff matches the root attribute of a layout that hides
+	// the master's artwork.
+	regexShowMasterSpOff = regexp.MustCompile(`<p:sldLayout\b[^>]*\bshowMasterSp="(0|false)"`)
 )
 
 // footerPlaceholderSizes returns the text size, in hundredths of a point, that
@@ -74,6 +79,50 @@ func footerHiddenByLayout(layoutXML []byte) (pageNumber, leftFooter bool) {
 		return false, false
 	}
 	return regexHFSldNumOff.Match(m[1]), regexHFDtOff.Match(m[1]) && regexHFFtrOff.Match(m[1])
+}
+
+// artworkDrawsPageNumber reports whether a layout or master draws a slide
+// number as artwork: a shape that is not a placeholder and holds a slidenum
+// field (a designer's own number beside the logo). A placeholder never counts:
+// it is only drawn on a slide that carries it, which is what the footer does
+// (go-slide-creator-7hg4o).
+func artworkDrawsPageNumber(xmlData []byte) bool {
+	dec := xml.NewDecoder(bytes.NewReader(xmlData))
+	type spState struct{ placeholder, field bool }
+	var stack []*spState
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return false
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			switch t.Name.Local {
+			case "sp":
+				stack = append(stack, &spState{})
+			case "ph":
+				if n := len(stack); n > 0 {
+					stack[n-1].placeholder = true
+				}
+			case "fld":
+				for _, a := range t.Attr {
+					if a.Name.Local == "type" && a.Value == "slidenum" {
+						if n := len(stack); n > 0 {
+							stack[n-1].field = true
+						}
+					}
+				}
+			}
+		case xml.EndElement:
+			if t.Name.Local == "sp" && len(stack) > 0 {
+				top := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				if top.field && !top.placeholder {
+					return true
+				}
+			}
+		}
+	}
 }
 
 // footerSize is the size footer text starts at in this slot: the template's

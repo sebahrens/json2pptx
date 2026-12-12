@@ -27,7 +27,7 @@ cell-overrides-far-index/validate	VE {"pattern":"metric-list","path":"cell_overr
 cell-overrides-far-index/expand	grid 704edaf04ec98490 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"metric-list","path":"cell_overrides[-1]","code":"out_of_range","message":"metric-list: cell_overrides key -1 out of range [0,3] (index = item)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
 cell-overrides-neg-index/expand	grid 704edaf04ec98490 warnings=[]
-values.callout/delete	validate=ok expand=grid 3e3cc80e448e6aea warnings=[]
+values.callout/delete	validate=ok expand=grid 4ea6ea7761bdbbd6 warnings=[]
 values.callout/null	validate=ok
 values.callout/empty-string	validate=ok
 values.callout/blank-string	validate=ok
