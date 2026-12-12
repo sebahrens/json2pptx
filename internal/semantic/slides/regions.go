@@ -448,7 +448,7 @@ type regionBuild struct {
 // half-formed grid.
 func CompileRegions(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	arrangement := RegionArrangementOf(in.Body)
-	regions := RegionList(in.Body)
+	regions := alignSiblingCharts(RegionList(in.Body))
 	lo, hi := RegionCountBounds(arrangement)
 	if !slices.Contains(RegionArrangements, arrangement) {
 		return nil, nil, fmt.Errorf("unknown arrangement %q", arrangement)

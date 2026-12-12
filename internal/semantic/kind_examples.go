@@ -262,6 +262,12 @@ var kindExamples = map[SlideKind]map[string]any{
 			"data": map[string]any{
 				"categories": []any{"Q1", "Q2", "Q3", "Q4"},
 				"series":     []any{map[string]any{"name": "Revenue", "values": []any{34, 40, 44, 48}}},
+				// Emphasis options: the bar the slide is about, a benchmark line,
+				// the authored order and value labels.
+				"highlight":   []any{"Q4"},
+				"sort":        "none",
+				"data_labels": true,
+				"annotations": []any{map[string]any{"kind": "reference_line", "value": 42, "label": "Plan: $42M"}},
 			},
 		},
 		"insights": []any{
