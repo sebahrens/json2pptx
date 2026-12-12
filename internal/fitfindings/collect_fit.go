@@ -1653,6 +1653,7 @@ func CollectTextAutofitPreflightFindings(input *PresentationInput, layouts []typ
 				FontSizeHPt:   fontSizeHPt,
 				FontName:      ph.FontFamily,
 				NormalizeBody: contentUsesBodyTypography(&content, ph),
+				TypeScale:     input.TypeScale,
 				// The readability policy the render-time autofit tags this text
 				// with, so validate reports TEXT_BELOW_READABLE_MIN wherever
 				// generate would (go-slide-creator-nlrg).

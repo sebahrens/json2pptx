@@ -13,6 +13,7 @@ type TitleFitContext struct {
 	titleStyleCache map[string]template.InheritedTextStyle // masterPath -> inherited title style (lazy)
 	bodyStyleCache  map[string]template.InheritedTextStyle // masterPath -> inherited body style (lazy)
 	viewingMode     tokens.ViewingMode                     // readability policy mode (go-slide-creator-vbic)
+	typeScale       string                                 // deck type_scale: shifts the body target (go-slide-creator-a527w)
 	// masterXMLCache holds raw master XML per path, for the inherited-color
 	// resolution the contrast pass needs (go-slide-creator-ucmgr).
 	masterXMLCache map[string][]byte

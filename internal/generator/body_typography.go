@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/textfit"
 )
 
 // BodySizePolicy is the presentation-size range for one body-text density.
@@ -30,6 +31,70 @@ func BodySizeForDensity(templateHPt, density int) (int, BodySizePolicy) {
 		return templateHPt, policy
 	}
 	return policy.TargetHPt, policy
+}
+
+// The deck type scales (meta.type_scale) the body policy reads. An empty
+// scale is the raw default and leaves the density policy as it is.
+const (
+	bodyScaleCompact      = "compact"
+	bodyScalePresentation = "presentation"
+)
+
+// BodySizeForScale is BodySizeForDensity under the deck's type_scale: the
+// target moves inside the density policy's range (go-slide-creator-a527w).
+// "compact" sets the body at the range's low end, so more text holds;
+// "presentation" asks for its high end, which RaiseBodyForScale takes only as
+// far as the placeholder holds the text; "comfortable" and "" keep the
+// policy's own choice.
+func BodySizeForScale(templateHPt, density int, scale string) (int, BodySizePolicy) {
+	base, policy := BodySizeForDensity(templateHPt, density)
+	if scale == bodyScaleCompact && base > policy.MinHPt {
+		base = policy.MinHPt
+	}
+	return base, policy
+}
+
+// RaiseBodyForScale is the presentation scale's half of BodySizeForScale:
+// from the policy's top size down in 1pt steps, the largest size above base at
+// which params (a measured placeholder, FontSizeHPt aside) hold the text with
+// no shrink; base when none does or the scale is not "presentation".
+func RaiseBodyForScale(base int, policy BodySizePolicy, scale string, params textfit.Params) int {
+	if scale != bodyScalePresentation {
+		return base
+	}
+	for size := policy.MaxHPt; size > base; size -= 100 {
+		p := params
+		p.FontSizeHPt = size
+		if r, err := textfit.Calculate(p); err == nil && !r.Overflow && r.FontScale <= 0 && r.LnSpcReduction <= 0 {
+			return size
+		}
+	}
+	return base
+}
+
+// NewBodyScaleFinding reports a slide that cannot honour the deck's
+// type_scale: "presentation" asks for the policy's top body size and the
+// text renders at baseHPt after the measured fit's shrink (scale, thousandths).
+// It reuses TEXT_SIZE_OFF_TARGET (info): the remedy is less text or a split,
+// not a different scale. nil when honoured.
+func NewBodyScaleFinding(path, scale string, baseHPt int, policy BodySizePolicy, fontScale int) *patterns.FitFinding {
+	if scale != bodyScalePresentation || baseHPt <= 0 {
+		return nil
+	}
+	if fontScale <= 0 {
+		fontScale = 100000
+	}
+	effectiveHPt := baseHPt * fontScale / 100000
+	if effectiveHPt >= policy.MaxHPt {
+		return nil
+	}
+	return &patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Path: path, Code: patterns.ErrCodeTextSizeOffTarget,
+			Message: fmt.Sprintf("type_scale presentation asks for %.0fpt body text; this slide holds it at %.1fpt (shorten the text or split the slide)", float64(policy.MaxHPt)/100, float64(effectiveHPt)/100),
+		},
+		Action: "info",
+	}
 }
 
 // LeadStepHPt is the scale step between a body_and_lead lead paragraph and
@@ -124,9 +189,28 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 		cfg.bodyTypography = false
 		return
 	}
-	cfg.bodyBaseHPt, cfg.bodyPolicy = BodySizeForDensity(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs))
+	cfg.bodyBaseHPt, cfg.bodyPolicy = BodySizeForScale(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale)
 	if cfg.bodyBaseHPt != cfg.bodySourceHPt {
 		setBodyRunSizes(shape, cfg.bodyBaseHPt)
+	}
+	raiseBodyForScale(shape, cfg)
+}
+
+// raiseBodyForScale takes the presentation scale's larger body size when the
+// placeholder holds the text at it.
+func raiseBodyForScale(shape *shapeXML, cfg *autofitConfig) {
+	if cfg.typeScale != bodyScalePresentation || cfg.bodyBaseHPt >= cfg.bodyPolicy.MaxHPt {
+		return
+	}
+	widthEMU, heightEMU := getShapeDimensions(shape)
+	texts := collectParagraphTexts(shape.TextBody.Paragraphs)
+	if widthEMU <= 0 || heightEMU <= 0 || len(texts) == 0 {
+		return
+	}
+	params := buildTextfitParams(shape, widthEMU, heightEMU, texts, cfg)
+	if raised := RaiseBodyForScale(cfg.bodyBaseHPt, cfg.bodyPolicy, cfg.typeScale, params); raised != cfg.bodyBaseHPt {
+		cfg.bodyBaseHPt = raised
+		setBodyRunSizes(shape, raised)
 	}
 }
 
@@ -196,9 +280,23 @@ func emitBodySizeFinding(cfg *autofitConfig, scale int) {
 	if cfg.findings == nil || !cfg.bodyTypography || cfg.bodyBaseHPt == 0 {
 		return
 	}
-	if finding := NewBodySizeFinding(cfg.findingPath, cfg.bodySourceHPt, cfg.bodyBaseHPt, cfg.bodyPolicy, scale); finding != nil {
+	if finding := bodyFinding(cfg.findingPath, cfg.typeScale, cfg.bodySourceHPt, cfg.bodyBaseHPt, cfg.bodyPolicy, scale); finding != nil {
 		*cfg.findings = append(*cfg.findings, *finding)
 	}
+}
+
+// bodyFinding is the one body-size finding of a placeholder: the actionable
+// review of a size under the density range first, then the type_scale finding
+// of a scale the slide cannot honour, then the info of a template correction.
+func bodyFinding(path, typeScale string, sourceHPt, baseHPt int, policy BodySizePolicy, fontScale int) *patterns.FitFinding {
+	f := NewBodySizeFinding(path, sourceHPt, baseHPt, policy, fontScale)
+	if f != nil && f.Action == "review" {
+		return f
+	}
+	if g := NewBodyScaleFinding(path, typeScale, baseHPt, policy, fontScale); g != nil {
+		return g
+	}
+	return f
 }
 
 // NewBodySizeFinding is shared by render and preflight so a template-native

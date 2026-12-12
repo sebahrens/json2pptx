@@ -418,6 +418,7 @@ func (mc *mcpConfig) collectRenderFindings(
 		StrictFit:             "warn",
 		DataPalette:           dataPalette,
 		ViewingMode:           input.ViewingMode,
+		TypeScale:             input.TypeScale,
 		AllowedImagePaths:     imageAllowList(mc.cfg.Images.AllowedBasePaths, extraImageDirs...),
 	}
 

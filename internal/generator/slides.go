@@ -121,6 +121,7 @@ type GenerationRequest struct {
 	DataPalette           []string             // Ordered hex colors for chart series (resolved from TemplateMetadata.DataPalette)
 	ValidateOutput        bool                 // When true, run OOXML content validation on generated file
 	ViewingMode           string               // Deck viewing_mode: "present" (default) or "read"; selects the readability policy
+	TypeScale             string               // Deck type_scale: "compact", "comfortable", "presentation" or "" (body targets as the density policy sets them)
 	// NoWrite runs the whole generation without creating a file: every phase
 	// runs as it does for a render and the archive is written to a discarding
 	// writer. The result carries the findings, and the error is the refusal a
