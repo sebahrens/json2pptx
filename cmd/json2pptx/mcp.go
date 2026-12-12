@@ -104,7 +104,7 @@ Split slide (optional, replaces a slide entry): {"type":"split_slide","by":"tabl
 			mcp.Description("When true, unknown JSON keys are errors that block generation. When false (default), unknown keys are reported as warnings and generation proceeds."),
 		),
 		mcp.WithString("output_validation",
-			mcp.Description("Post-generation PPTX validation policy: off (skip), warn (run validation, include findings in response), or strict (default; fail generation with diagnostics envelope when blocking findings exist). On strict failure, the response carries next_tool_call=repair_slide so agents can chain a fix without re-deriving the protocol."),
+			mcp.Description("Post-generation PPTX validation: off, warn (findings in the response) or strict (default; blocking findings fail the call, and next_tool_call names repair_slide)."),
 			mcp.Enum("off", "warn", "strict"),
 			mcp.DefaultString("strict"),
 		),
