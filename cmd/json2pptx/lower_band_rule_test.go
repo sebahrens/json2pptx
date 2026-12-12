@@ -60,16 +60,19 @@ func TestAThinBlockOverAnEmptyLowerThirdIsReported(t *testing.T) {
 		name, pattern, values string
 		// wantHint is a phrase the remedy must carry.
 		wantHint string
+		// wantSwap is the full-slide twin a supporting band alone names as an
+		// executable swap_pattern (rijnv); empty keeps add_detail_or_resize.
+		wantSwap string
 	}{
 		{"before-after-compact of one item a side", "before-after-compact",
 			`{"before":{"header":"Current","items":["Manual"]},"after":{"header":"Future","items":["Automated"]}}`,
-			"before-after-compact is a supporting band"},
+			"before-after-compact is a supporting band", "before-after"},
 		{"card-grid of one row of short cards", "card-grid",
 			`{"columns":3,"cells":[{"header":"Price","body":"One corridor per segment"},{"header":"Cost","body":"300 strategic suppliers"},{"header":"Cash","body":"45 inventory days"}]}`,
-			"add what completes the exhibit"},
+			"add what completes the exhibit", ""},
 		{"kpi-inline alone", "kpi-inline",
 			`[{"big":"42%","small":"Share"},{"big":"8.1","small":"NPS"},{"big":"3x","small":"Growth"}]`,
-			"kpi-inline is a supporting band"},
+			"kpi-inline is a supporting band", "kpi-3up"},
 	}
 	for _, tpl := range lowerBandTemplates(t) {
 		for _, tc := range cases {
@@ -86,8 +89,15 @@ func TestAThinBlockOverAnEmptyLowerThirdIsReported(t *testing.T) {
 			if !ok {
 				continue // reported by coverage or as lopsided, which is the same fact
 			}
-			if f.Action != "review" || f.Fix.Kind != "add_detail_or_resize" {
-				t.Errorf("%s: %s: action %q / fix %q, want review / add_detail_or_resize", tpl, tc.name, f.Action, f.Fix.Kind)
+			wantFix := "add_detail_or_resize"
+			if tc.wantSwap != "" {
+				wantFix = "swap_pattern"
+				if f.Fix.Params["to"] != tc.wantSwap {
+					t.Errorf("%s: %s: swap target %v, want %s", tpl, tc.name, f.Fix.Params["to"], tc.wantSwap)
+				}
+			}
+			if f.Action != "review" || f.Fix.Kind != wantFix {
+				t.Errorf("%s: %s: action %q / fix %q, want review / %s", tpl, tc.name, f.Action, f.Fix.Kind, wantFix)
 			}
 			if pct, _ := f.Fix.Params["empty_band_pct"].(float64); pct < 33 {
 				t.Errorf("%s: %s: empty_band_pct = %v, want 33 or more", tpl, tc.name, f.Fix.Params["empty_band_pct"])
