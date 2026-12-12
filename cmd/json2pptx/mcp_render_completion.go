@@ -145,5 +145,13 @@ func slideNumberMessage(msg string, rawIdx, reportIdx int) string {
 	if n, err := strconv.Atoi(m[1]); err != nil || n != rawIdx+1 {
 		return msg
 	}
-	return fmt.Sprintf("slide %d%s", reportIdx+1, msg[len(m[0])-1:])
+	rest := msg[len(m[0])-1:]
+	// The message may also quote the raw path of the field ("/slides/7/tiers/1"):
+	// it moves with the lead-in, so message and path field name one slide
+	// (go-slide-creator-x3w0c).
+	if rawIdx != reportIdx {
+		rawPath := fmt.Sprintf("/slides/%d/", rawIdx)
+		rest = strings.ReplaceAll(rest, rawPath, fmt.Sprintf("/slides/%d/", reportIdx))
+	}
+	return fmt.Sprintf("slide %d%s", reportIdx+1, rest)
 }
