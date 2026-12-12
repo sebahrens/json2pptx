@@ -229,10 +229,12 @@ func validateLayoutPlaceholder(item ContentInput, slideInput SlideInput, i, j in
 			phInfo, phFound = placeholderByID(lm.Placeholders, mapped)
 		}
 	}
-	if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) && !isSectionDivider(lm, slideInput) {
+	if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) && (!isSectionDivider(lm, slideInput) || slideInput.SlideType == "title") {
 		// A layout with a title or body but no subtitle slot takes the subtitle as
-		// a second title line; the generator reports the fold. A section divider
-		// does not draw a subtitle at all, so it is refused here instead.
+		// a second title line; the generator reports the fold. A section slide
+		// does not draw a subtitle at all, so it is refused here instead; a title
+		// slide that landed on a divider layout still folds it
+		// (go-slide-creator-sa1q0).
 		return ds
 	}
 	if !phFound && item.Type == "image" && slideInput.OptionalPictureSlots {

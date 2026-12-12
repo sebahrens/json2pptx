@@ -37,11 +37,24 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 		slog.String("template", analysis.TemplatePath),
 	)
 
-	// Find the best content layout to use as synthesis base.
+	manifest := &types.SynthesisManifest{
+		SyntheticFiles: make(map[string][]byte),
+	}
+	var masterReader *Reader
+
+	// Find the best content layout to use as synthesis base. A template with
+	// none (blank layouts only, or no title beside the body) gets its title,
+	// section, closing, content and blank-title layouts drawn on the best
+	// blank layout's background and chrome first (go-slide-creator-sa1q0).
 	bestSliceIdx := findBestContentLayoutIndex(analysis.Layouts)
-	if bestSliceIdx < 0 {
-		slog.Warn("no suitable content layout found for synthesis")
-		return nil
+	if bestSliceIdx < 0 || !hasTitlePlaceholder(analysis.Layouts[bestSliceIdx]) {
+		bestSliceIdx = synthesizeFromBase(reader, analysis, manifest)
+		if bestSliceIdx < 0 {
+			slog.Warn("no suitable content layout found for synthesis")
+			return nil
+		}
+		missing = findMissingCapabilities(analysis.Layouts)
+		masterReader, reader = reader, nil // the synthesized base is not a part of the package
 	}
 
 	// Find the next available layout index for naming synthetic layouts
@@ -50,9 +63,8 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 	// Resolve the slide master that the base layout references so synthetic
 	// layouts inherit the correct master's theme, colors, and fonts.
 	masterTarget := resolveMasterTarget(reader, analysis.Layouts[bestSliceIdx].ID)
-
-	manifest := &types.SynthesisManifest{
-		SyntheticFiles: make(map[string][]byte),
+	if manifest.FromBase {
+		masterTarget = resolveMasterTarget(masterReader, manifest.BaseLayoutID)
 	}
 
 	// Find the title placeholder from the base layout so synthetic layouts
@@ -91,7 +103,9 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 		synthesizeTwoColumn(reader, analysis, manifest, nextLayoutNum, baseTitlePH, bestSliceIdx, masterTarget)
 	}
 	if len(manifest.SyntheticFiles) > 0 {
-		manifest.BaseLayoutID = baseLayoutID
+		if !manifest.FromBase {
+			manifest.BaseLayoutID = baseLayoutID
+		}
 		for path := range manifest.SyntheticFiles {
 			if strings.HasSuffix(path, ".xml") && !strings.Contains(path, "_rels") {
 				manifest.LayoutIDs = append(manifest.LayoutIDs, strings.TrimSuffix(strings.TrimPrefix(path, "ppt/slideLayouts/"), ".xml"))
@@ -101,6 +115,16 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 		analysis.Synthesis = manifest
 	}
 	return synthesisFindings(analysis)
+}
+
+// hasTitlePlaceholder reports a layout with a title placeholder.
+func hasTitlePlaceholder(l types.LayoutMetadata) bool {
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			return true
+		}
+	}
+	return false
 }
 
 // synthesizeBlankTitle generates a blank+title layout with only the title placeholder

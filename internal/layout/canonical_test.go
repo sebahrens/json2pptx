@@ -50,6 +50,24 @@ var midnightBlueLayouts = []types.LayoutMetadata{
 	{ID: "slideLayout7", Name: "Blank + Title", Tags: []string{"title-slide", "blank-title"}},
 }
 
+// With no layout named like a cover, the title role resolves to the layout
+// that carries a subtitle, not to a section divider that has fewer slots
+// (go-slide-creator-sa1q0).
+func TestResolveTitleRolePrefersCoverOverSectionDivider(t *testing.T) {
+	title := types.PlaceholderInfo{ID: "title", Type: types.PlaceholderTitle, Bounds: types.BoundingBox{Y: 100, Width: 10, Height: 10}}
+	layouts := []types.LayoutMetadata{
+		{ID: "slideLayout1", Name: "Title", Tags: []string{"title-slide"}, Placeholders: []types.PlaceholderInfo{title, {ID: "subtitle", Type: types.PlaceholderSubtitle}}},
+		{ID: "slideLayout5", Name: "Section Header", Tags: []string{"title-slide", "section-header"}, Placeholders: []types.PlaceholderInfo{title}},
+	}
+	if got, ok := ResolveCanonicalLayoutID("title", layouts); !ok || got != "slideLayout1" {
+		t.Errorf("title resolved to %q (%v), want slideLayout1", got, ok)
+	}
+	// The divider stays the title layout when it is all the template has.
+	if got, ok := ResolveCanonicalLayoutID("title", layouts[1:]); !ok || got != "slideLayout5" {
+		t.Errorf("title resolved to %q (%v), want slideLayout5", got, ok)
+	}
+}
+
 func TestResolveCanonicalLayoutID_Passthrough(t *testing.T) {
 	// slideLayoutN passes through unchanged
 	id, ok := ResolveCanonicalLayoutID("slideLayout3", consultingLayouts)

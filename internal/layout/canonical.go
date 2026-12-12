@@ -578,6 +578,7 @@ type rankKey struct {
 	noMeta  int // 0 when the layout's metadata names the role
 	variant int // 1 for a layout declared a variant of another
 	noHint  int // 0 when the name hint matches
+	divider int // 1 for a section divider ranked for the title role
 	slots   int // content slots beyond the title and chrome
 	number  int // slideLayoutN, or a large value for unnumbered IDs
 }
@@ -591,6 +592,9 @@ func (a rankKey) less(b rankKey) bool {
 	}
 	if a.noHint != b.noHint {
 		return a.noHint < b.noHint
+	}
+	if a.divider != b.divider {
+		return a.divider < b.divider
 	}
 	if a.slots != b.slots {
 		return a.slots < b.slots
@@ -615,6 +619,11 @@ func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
 	if canonical == "title" && IsCoverName(c.Name) {
 		// A layout that names itself the cover beats a title-only art layout.
 		key.noHint = 0
+	}
+	if canonical == "title" && slices.Contains(c.Tags, "section-header") {
+		// A divider has the fewest slots but no subtitle: a title layout
+		// that carries one is the cover (go-slide-creator-sa1q0).
+		key.divider = 1
 	}
 	if hint != "" {
 		if strings.Contains(strings.ToLower(c.Name), hint) ||

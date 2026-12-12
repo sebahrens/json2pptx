@@ -181,6 +181,10 @@ type SynthesisManifest struct {
 	// XML in SyntheticFiles. It preserves synthesis advice when analysis is cached.
 	LayoutIDs    []string
 	BaseLayoutID string
+	// FromBase marks synthesis that had no content layout to clone: the
+	// title, section, closing, content and blank-title layouts were drawn on
+	// BaseLayoutID's background and chrome (go-slide-creator-sa1q0).
+	FromBase bool
 }
 
 // TemplateWarning retains metadata advisories alongside a cached analysis.
