@@ -31,8 +31,8 @@ Nothing in this brief names a layout. Whether you draw the model or write it dow
 
 ```json
 [
+  {"id": "swimlanes", "kinds": ["process"], "keywords": ["lane"]},
   {"id": "stage_flow", "kinds": ["process"], "keywords": ["stage"]},
-  {"id": "swimlanes", "kinds": ["swimlane"]},
   {"id": "responsibility_matrix", "kinds": ["raci"]},
   {"id": "decision_points_tree", "kinds": ["decision_tree"]},
   {"id": "first_day_checklist", "kinds": ["checklist"]},
