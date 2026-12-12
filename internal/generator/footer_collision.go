@@ -129,9 +129,15 @@ type footerObstacle struct {
 	name string
 	box  transformXML
 	kind footerArtKind
+	// bottom is the slide's bottom edge, set on rules only.
+	bottom int64
 }
 
 const footerArtGap int64 = 91440 // 0.1in of breathing room around artwork
+
+// footerRuleMaxThickness is the tallest connector box (about 1.5pt) that is a
+// rule, not a panel.
+const footerRuleMaxThickness int64 = 19050
 
 type footerArtKind uint8
 
@@ -140,6 +146,9 @@ const (
 	footerArtFill
 	footerArtPictureKind
 	footerArtFrameKind
+	// footerArtRuleKind is a horizontal rule (a connector or line shape) the
+	// layout draws across the footer band; text must sit on one side of it.
+	footerArtRuleKind
 )
 
 type footerArtShape struct {
@@ -159,6 +168,16 @@ type footerArtShape struct {
 			} `xml:"fld"`
 		} `xml:"p"`
 	} `xml:"txBody"`
+}
+
+// footerArtConnector is a connector or a line-preset shape: geometry only.
+type footerArtConnector struct {
+	NV struct {
+		CNV connectionNonVisualXML `xml:"cNvPr"`
+	} `xml:"nvCxnSpPr"`
+	SP struct {
+		Xfrm *transformXML `xml:"xfrm"`
+	} `xml:"spPr"`
 }
 
 type footerArtPicture struct {
@@ -190,17 +209,19 @@ type footerArtGroup struct {
 	Properties struct {
 		Transform *footerGroupTransform `xml:"xfrm"`
 	} `xml:"grpSpPr"`
-	Shapes   []footerArtShape   `xml:"sp"`
-	Pictures []footerArtPicture `xml:"pic"`
-	Frames   []footerArtFrame   `xml:"graphicFrame"`
-	Groups   []footerArtGroup   `xml:"grpSp"`
+	Shapes   []footerArtShape     `xml:"sp"`
+	Pictures []footerArtPicture   `xml:"pic"`
+	Frames   []footerArtFrame     `xml:"graphicFrame"`
+	Groups   []footerArtGroup     `xml:"grpSp"`
+	Lines    []footerArtConnector `xml:"cxnSp"`
 }
 
 type footerArtTree struct {
-	Shapes   []footerArtShape   `xml:"sp"`
-	Pictures []footerArtPicture `xml:"pic"`
-	Frames   []footerArtFrame   `xml:"graphicFrame"`
-	Groups   []footerArtGroup   `xml:"grpSp"`
+	Lines    []footerArtConnector `xml:"cxnSp"`
+	Shapes   []footerArtShape     `xml:"sp"`
+	Pictures []footerArtPicture   `xml:"pic"`
+	Frames   []footerArtFrame     `xml:"graphicFrame"`
+	Groups   []footerArtGroup     `xml:"grpSp"`
 }
 
 // parseFooterObstacles reads the geometry of text, images, graphic frames and
@@ -247,9 +268,18 @@ func collectFooterArt(tree footerArtTree, parents []*footerGroupTransform, slide
 			appendFooterObstacle(obstacles, frame.NV.CNV.Name, frame.Xfrm, footerArtFrameKind, parents, slideWidth, slideHeight)
 		}
 	}
+	for _, line := range tree.Lines {
+		if box := line.SP.Xfrm; box != nil && box.Extent.CX >= slideWidth/4 && box.Extent.CY <= footerRuleMaxThickness && box.Offset.Y >= slideHeight*7/10 {
+			mapped := *box
+			for i := len(parents) - 1; i >= 0; i-- {
+				mapped = mapFooterGroupBox(mapped, parents[i])
+			}
+			*obstacles = append(*obstacles, footerObstacle{name: line.NV.CNV.Name, box: mapped, kind: footerArtRuleKind, bottom: slideHeight})
+		}
+	}
 	for _, group := range tree.Groups {
 		chain := append(append([]*footerGroupTransform(nil), parents...), group.Properties.Transform)
-		children := footerArtTree{Shapes: group.Shapes, Pictures: group.Pictures, Frames: group.Frames, Groups: group.Groups}
+		children := footerArtTree{Shapes: group.Shapes, Pictures: group.Pictures, Frames: group.Frames, Groups: group.Groups, Lines: group.Lines}
 		collectFooterArt(children, chain, slideWidth, slideHeight, obstacles)
 	}
 }
@@ -367,6 +397,7 @@ func clearPageNumberBox(box *transformXML, obstacles []footerObstacle, leftLimit
 	if box == nil {
 		return nil
 	}
+	obstacles = withoutFooterRules(obstacles)
 	if slideWidth <= 0 {
 		slideWidth = 12192000
 	}
@@ -419,6 +450,7 @@ func clearLeftFooterBox(box *transformXML, obstacles []footerObstacle) *transfor
 	if box == nil {
 		return nil
 	}
+	obstacles = withoutFooterRules(obstacles)
 	start, end := box.Offset.X, box.Offset.X+box.Extent.CX
 	type interval struct{ start, end int64 }
 	var blocked []interval
@@ -457,4 +489,50 @@ func clearLeftFooterBox(box *transformXML, obstacles []footerObstacle) *transfor
 	adjusted.Offset.X = best.start
 	adjusted.Extent.CX = best.end - best.start
 	return &adjusted
+}
+
+// withoutFooterRules drops the horizontal rules from an obstacle list: they
+// constrain a footer box vertically (clearFooterRules), not sideways.
+func withoutFooterRules(obstacles []footerObstacle) []footerObstacle {
+	out := make([]footerObstacle, 0, len(obstacles))
+	for _, o := range obstacles {
+		if o.kind != footerArtRuleKind {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// clearFooterRules moves a footer text box that a layout rule runs through
+// (purdue's footer rule struck through its footer line, go-slide-creator-kndc1)
+// to the side of the rule the band leaves room on: under it, with the box
+// shortened to the slide's bottom edge when it would run off. A box the rule
+// does not cross is returned as is.
+func clearFooterRules(box *transformXML, obstacles []footerObstacle) *transformXML {
+	if box == nil {
+		return nil
+	}
+	const gap = int64(18288) // 0.02in under the rule
+	out := *box
+	for _, o := range obstacles {
+		if o.kind != footerArtRuleKind {
+			continue
+		}
+		y := o.box.Offset.Y
+		if y <= out.Offset.Y || y >= out.Offset.Y+out.Extent.CY {
+			continue
+		}
+		top := y + o.box.Extent.CY + gap
+		bottom := out.Offset.Y + out.Extent.CY
+		if o.bottom > 0 && top+out.Extent.CY <= o.bottom {
+			bottom = top + out.Extent.CY
+		} else if o.bottom > 0 {
+			bottom = min(bottom, o.bottom)
+		}
+		if bottom-top < 91440 { // under 0.1in: no room under the rule
+			continue
+		}
+		out.Offset.Y, out.Extent.CY = top, bottom-top
+	}
+	return &out
 }

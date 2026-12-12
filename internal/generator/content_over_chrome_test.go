@@ -39,3 +39,18 @@ func TestContentOverChromeFinding(t *testing.T) {
 		})
 	}
 }
+
+// A layout rule that runs through a footer text box moves the box under the
+// rule (go-slide-creator-kndc1); a box the rule does not cross is unchanged.
+func TestClearFooterRules(t *testing.T) {
+	rule := footerObstacle{kind: footerArtRuleKind, bottom: 6858000, box: transformXML{Offset: offsetXML{X: 446468, Y: 6483231}, Extent: extentXML{CX: 10738263}}}
+	crossed := &transformXML{Offset: offsetXML{X: 457200, Y: 6300668}, Extent: extentXML{CX: 3200400, CY: 365125}}
+	got := clearFooterRules(crossed, []footerObstacle{rule})
+	if got.Offset.Y <= rule.box.Offset.Y || got.Offset.Y+got.Extent.CY > 6858000 {
+		t.Fatalf("box %+v not under the rule at %d or off the slide", got, rule.box.Offset.Y)
+	}
+	above := &transformXML{Offset: offsetXML{X: 457200, Y: 6000000}, Extent: extentXML{CX: 3200400, CY: 365125}}
+	if got := clearFooterRules(above, []footerObstacle{rule}); *got != *above {
+		t.Fatalf("box the rule does not cross moved: %+v", got)
+	}
+}

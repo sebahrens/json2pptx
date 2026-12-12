@@ -29,10 +29,11 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 		return
 	}
 	drawn, err := parseFooterObstacles(slideData, ctx.slideWidth, ctx.slideHeight)
+	drawn = withoutFooterRules(drawn)
 	if err != nil || len(drawn) == 0 {
 		return
 	}
-	art := ctx.footerObstaclesForLayout(spec.LayoutID)
+	art := withoutFooterRules(ctx.footerObstaclesForLayout(spec.LayoutID))
 	frame := ctx.chromeFrameForSlide(slideNum)
 
 	type crossing struct {
@@ -47,11 +48,21 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 		}
 	}
 	for _, d := range drawn {
-		if strings.HasPrefix(d.name, "Sticker") {
+		if strings.HasPrefix(d.name, "Sticker") || d.name == "Eyebrow" || d.name == "Tracker" {
 			continue
 		}
+		d.box = uprightBox(d.box)
 		label := drawnLabel(d)
 		for _, a := range art {
+			a.box = uprightBox(a.box)
+			if a.box.Offset.X >= ctx.slideWidth || a.box.Offset.Y >= ctx.slideHeight || a.box.Offset.X+a.box.Extent.CX <= 0 || a.box.Offset.Y+a.box.Extent.CY <= 0 {
+				continue // off the slide: not visible
+			}
+			// A panel or photo covering a third of the slide is the layout's
+			// background, which content is meant to sit on.
+			if a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
+				continue
+			}
 			ox := min(d.box.Offset.X+d.box.Extent.CX, a.box.Offset.X+a.box.Extent.CX) - max(d.box.Offset.X, a.box.Offset.X)
 			oy := min(d.box.Offset.Y+d.box.Extent.CY, a.box.Offset.Y+a.box.Extent.CY) - max(d.box.Offset.Y, a.box.Offset.Y)
 			if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
@@ -87,7 +98,7 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 		// A frame that already ends above the artwork cannot be tightened:
 		// the content was placed outside it (explicit bounds), and a cap
 		// would change nothing.
-		if p := int(keep * 100 / frame.Content.CY); p >= 20 && p < 100 && frame.Content.Bottom() > worst.limit-types.EMUPerPoint*7 {
+		if p := int(keep * 100 / frame.Content.CY); p >= 20 && p < 100 && frame.Content.Bottom() > worst.limit {
 			pct = p
 		}
 	}
@@ -108,4 +119,17 @@ func drawnLabel(d footerObstacle) string {
 		return fmt.Sprintf("%s %q", kind, d.name)
 	}
 	return kind
+}
+
+// uprightBox is the box a shape rotated a quarter turn covers on the slide:
+// its xfrm holds the unrotated frame, so a vertical strip (a rotated picture)
+// would otherwise be measured as a horizontal one.
+func uprightBox(b transformXML) transformXML {
+	if b.Rot/60000%180 != 90 {
+		return b
+	}
+	cx, cy := b.Offset.X+b.Extent.CX/2, b.Offset.Y+b.Extent.CY/2
+	b.Extent.CX, b.Extent.CY = b.Extent.CY, b.Extent.CX
+	b.Offset.X, b.Offset.Y = cx-b.Extent.CX/2, cy-b.Extent.CY/2
+	return b
 }

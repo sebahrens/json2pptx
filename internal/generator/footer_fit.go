@@ -333,7 +333,10 @@ func layoutFooterSlide(positions map[string]*transformXML, config *FooterConfig,
 	// Left footer (dt position, widened across ftr).
 	out.box = leftFooterBox(layout)
 	if len(obstacles) > 0 {
-		out.box = clearLeftFooterBox(out.box, obstacles)
+		out.box = clearFooterRules(clearLeftFooterBox(out.box, obstacles), obstacles)
+		if out.pageNum != nil {
+			out.pageNum.box = clearFooterRules(out.pageNum.box, obstacles)
+		}
 	}
 	return out
 }
