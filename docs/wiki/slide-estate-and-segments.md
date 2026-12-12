@@ -49,10 +49,10 @@ is checked as geometry.
 |---|---|---|---|
 | `columns` (default) | 2–3 | left to right | each region's width share |
 | `rows` | 2–3 | top to bottom | each region's height share |
-| `main_left` | exactly 3 | `regions[0]` fills the left column; `[1]` and `[2]` stack on the right | main: its width (default 60); the two others: their share of the right column's height |
-| `main_right` | exactly 3 | mirror of `main_left` | as above |
-| `main_top` | exactly 3 | `regions[0]` is a full-width band on top; `[1]` and `[2]` sit side by side under it | main: its height (default 60); the others: their width share |
-| `main_bottom` | exactly 3 | mirror of `main_top` | as above |
+| `main_left` | 2–3 | `regions[0]` fills the left column; `[1]` and `[2]` stack on the right (with two regions, `[1]` alone fills it) | main: its width (default 60); the others: their share of the right column's height, summing to 100 and not counting `regions[0]` |
+| `main_right` | 2–3 | mirror of `main_left` | as above |
+| `main_top` | 2–3 | `regions[0]` is a full-width band on top; `[1]` and `[2]` sit side by side under it | main: its height (default 60); the others: their width share |
+| `main_bottom` | 2–3 | mirror of `main_top` | as above |
 | `quad` | exactly 4 | equal 2×2 quadrants | row/column shares from the live schema |
 | `main_left_3` | exactly 4 | main exhibit left, three stacked panels right | main width, then right-side heights |
 | `main_top_3` | exactly 4 | main exhibit top, three panels beneath | main height, then bottom widths |
