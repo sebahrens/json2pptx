@@ -85,7 +85,7 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 	baseLayoutID := analysis.Layouts[bestSliceIdx].ID
 
 	if slices.Contains(missing, "blank-title") {
-		nextLayoutNum = synthesizeBlankTitle(analysis, manifest, nextLayoutNum, baseTitlePH, baseFooterPHs, masterTarget)
+		nextLayoutNum = synthesizeBlankTitle(reader, analysis, manifest, nextLayoutNum, baseTitlePH, baseFooterPHs, masterTarget, baseLayoutID)
 	}
 	if slices.Contains(missing, "two-column") {
 		synthesizeTwoColumn(reader, analysis, manifest, nextLayoutNum, baseTitlePH, bestSliceIdx, masterTarget)
@@ -106,12 +106,14 @@ func SynthesizeIfNeeded(reader *Reader, analysis *types.TemplateAnalysis) []patt
 // synthesizeBlankTitle generates a blank+title layout with only the title placeholder
 // and utility placeholders (footer, slide number). Returns the next layout number.
 func synthesizeBlankTitle(
+	reader *Reader,
 	analysis *types.TemplateAnalysis,
 	manifest *types.SynthesisManifest,
 	nextLayoutNum int,
 	baseTitlePH *types.PlaceholderInfo,
 	baseFooterPHs []types.PlaceholderInfo,
 	masterTarget string,
+	baseLayoutID string,
 ) int {
 	if baseTitlePH == nil {
 		slog.Warn("no title placeholder found for blank-title synthesis")
@@ -121,12 +123,16 @@ func synthesizeBlankTitle(
 	layoutNum := nextLayoutNum
 	nextLayoutNum++
 
-	// Generate layout XML with title + utility placeholders only.
-	xmlBytes := GenerateBlankTitleLayoutXMLBytes(baseTitlePH, baseFooterPHs, layoutNum)
+	// Prefer the base layout's own artwork (background, logo, accent shapes)
+	// with its content placeholders removed; fall back to a bare layout.
+	xmlBytes, relsBytes := brandedBlankTitle(reader, baseLayoutID, len(baseFooterPHs)+1)
+	if xmlBytes == nil {
+		xmlBytes = GenerateBlankTitleLayoutXMLBytes(baseTitlePH, baseFooterPHs, layoutNum)
+		relsBytes = GenerateLayoutRelsXMLBytes(masterTarget)
+	}
 	layoutPath := fmt.Sprintf("ppt/slideLayouts/slideLayout%d.xml", layoutNum)
 	manifest.SyntheticFiles[layoutPath] = xmlBytes
 
-	relsBytes := GenerateLayoutRelsXMLBytes(masterTarget)
 	relsPath := fmt.Sprintf("ppt/slideLayouts/_rels/slideLayout%d.xml.rels", layoutNum)
 	manifest.SyntheticFiles[relsPath] = relsBytes
 
