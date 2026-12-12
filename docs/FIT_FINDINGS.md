@@ -2226,6 +2226,8 @@ The union of the slide's content "ink" covers too little of the safe content are
 
 **A figure drawn from layers (go-slide-creator-2ym44).** The circular family draws a ring, hub, loop or nest of circles out of the layers of one cell. The figure is the unit — a ring of six nodes reads as one shape the size of its circle, not as six discs — so that cell counts as the bounding rectangle of its layers (`figureCellPatterns`), on a slide of its own, in a compose segment and in a grid cell alike. Counted disc by disc, a six-spoke hub covered 24–28% of a content area it visibly fills. The rectangle is as large as the figure is drawn: a ring capped to a strip, or a small hub beside one figure, still reports.
 
+**At the type ceiling (go-slide-creator-jbugk).** The ceiling a grown text may reach follows the template's own body placeholder size (`ContentZone.BodyPt`, plumbed once through `ExpandContext` and the grid): 18pt on a 20pt-body template, 14pt on a narrow one, 20pt for a table (`generator.TableGrowCeilingFor`). A raw grid, table or regions slide whose content spans under 55% of the content area's height with its type already at that ceiling reports `SLIDE_UNDERUSED` with `fix.params.type_ceiling_pt`; a named pattern or compose slide is placed by the composition policy and judged by the coverage rule below, and a compact deck or hero statement is exempt.
+
 **A pattern nested in a grid cell** (`rows[].cells[].pattern`) is measured as generation expands it, here and in `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`. Unexpanded, its cell read as empty and a slide half filled by a card-grid reported 5% coverage. A slide whose nested pattern cannot be expanded is not judged.
 
 **The threshold depends on whether the author imposed a restrictive size cap** (`fix.params.band_capped_by`):
@@ -2661,6 +2663,9 @@ The facades also surface a structured `render_evidence` block (`{complete:false,
 ```
 
 ### `TEXT_SIZE_OFF_TARGET`
+
+An explicit pattern size that is off the type scale (`header_size` 20, `body_size` 16) is written on a step (18, 14); the `info` finding names the requested and the written size, so the snap is never silent (go-slide-creator-jbugk).
+
 
 Generated placeholder body text uses a density-based nominal range: 16–20pt
 for up to six paragraphs, 14–18pt for seven to nine, and 12–16pt for ten or

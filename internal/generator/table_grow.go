@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -26,19 +27,20 @@ const (
 )
 
 // tableGrowSteps are the body sizes (hundredths of a point) a table may grow to.
-var tableGrowSteps = []int{1400, 1600, 1800}
+var tableGrowSteps = []int{1400, 1600, 1800, 2000}
 
 // TableGrowCeiling is the largest body size (hundredths of a point) a grid
 // table grows to under a grid type scale: 14pt for "comfortable", 16pt for
 // "presentation", 0 (no growth) for "compact" or no scale.
 func TableGrowCeiling(typeScale string) int {
-	switch typeScale {
-	case "comfortable":
-		return 1400
-	case "presentation":
-		return 1600
-	}
-	return 0
+	return tokens.TableGrowCeilingHPt(typeScale, 0)
+}
+
+// TableGrowCeilingFor is TableGrowCeiling raised to the template's own body
+// size (bodyPt points, 0 when unknown): a table in a template whose body text
+// is 20pt grows to 20pt, not 14pt (go-slide-creator-jbugk).
+func TableGrowCeilingFor(typeScale string, bodyPt float64) int {
+	return tokens.TableGrowCeilingHPt(typeScale, bodyPt)
 }
 
 // tableGrowth is the result of the grow plan: the font and row plan to draw

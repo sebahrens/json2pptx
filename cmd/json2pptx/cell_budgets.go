@@ -174,6 +174,7 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		ColRule:   grid.ColRule,
 		Bounds:    bounds,
 		TypeScale: grid.TypeScale,
+		BodyPt:    max(grid.BodyPt, ctx.TemplateBodyPt()),
 		Columns:   colWidths,
 		Rows:      rows,
 		ColGap:    colGap,

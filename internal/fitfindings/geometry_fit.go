@@ -14,6 +14,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -151,7 +152,7 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		// flow SPARSE_SINGLE_ROW_FLOW already names is not reported twice.
 		if geom.Zone != nil && underused == nil && (imbalance == nil || imbalance.Code != patterns.ErrCodeVerticalImbalance) &&
 			DetectSparseSingleRowFlow(input.Slides[si].Pattern, si) == nil {
-			if f := lowerBandFinding(measured.Ink, safe, &slide, si, patternName); f != nil {
+			if f := bandOrCeilingFinding(measured.Ink, safe, &slide, si, patternName, input.TypeScale, geom.Zone.BodyPt, imbalance != nil); f != nil {
 				findings = append(findings, *f)
 			}
 		}
@@ -438,7 +439,7 @@ func tableInk(cell shapegrid.ResolvedCell) pptx.RectEmu {
 		Bounds:           types.BoundingBox{X: cell.Bounds.X, Y: cell.Bounds.Y, Width: cell.Bounds.CX, Height: cell.Bounds.CY},
 		Style:            cell.TableSpec.Style,
 		ColumnAlignments: cell.TableSpec.ColumnAlignments,
-		GrowMaxFont:      generator.TableGrowCeiling(cell.TypeScale),
+		GrowMaxFont:      generator.TableGrowCeilingFor(cell.TypeScale, cell.BodyPt),
 	})
 	if err != nil || res == nil || res.Height <= 0 || res.Height >= cell.Bounds.CY {
 		return cell.Bounds
@@ -1082,6 +1083,77 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 		},
 		Action: "review",
 	}, slide, patternName)
+}
+
+// CeilingUnderfilledMaxFrac is the share of the content area's height a slide's
+// content may span once its type has grown to the ceiling: under it the slide
+// still reads as a band with air above and below (go-slide-creator-jbugk).
+const CeilingUnderfilledMaxFrac = 0.55
+
+// wideCeilingEMU is the content width from which growth takes the wide ceiling
+// (shapegrid wideGridEMU: 10.5in).
+const wideCeilingEMU = 9601200
+
+// bandOrCeilingFinding is the lower-third finding when the block leaves one,
+// else (with no imbalance finding already on the slide) the ceiling one.
+func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt float64, imbalanced bool) *patterns.FitFinding {
+	if f := lowerBandFinding(ink, safe, slide, si, patternName); f != nil {
+		return f
+	}
+	if imbalanced {
+		return nil
+	}
+	return ceilingUnderfilledFinding(ink, safe, slide, si, patternName, typeScale, bodyPt)
+}
+
+// ceilingUnderfilledFinding reports a slide whose content spans under
+// CeilingUnderfilledMaxFrac of the content area's height although its type has
+// been grown as far as the deck's type scale and the template's own body size
+// allow: growing further would make it a billboard, so the remedy is a
+// different exhibit, not larger type. It is SLIDE_UNDERUSED's quieter sibling
+// for the block that clears its coverage threshold and has no lopsided band
+// (a centred row of KPIs, a three-step flow): the fix swaps in the full-slide
+// twin where the pattern has one, else it is advisory. A compact deck asks for
+// no growth and a hero statement is sparse by design: neither is reported. A
+// slide that names a pattern is not judged here either: the composition policy
+// places and sizes those blocks (a KPI row at the optical centre spans half the
+// area by design, held by TestExemplarsClearTheUnderusedThreshold) and
+// SLIDE_UNDERUSED / VERTICAL_IMBALANCE judge them; the finding covers what the
+// policy does not place: tables, raw grids and regions slides. A compose slide is
+// placed by the composition policy as well.
+func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt float64) *patterns.FitFinding {
+	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] || typeScale == "compact" || (slide != nil && (slide.Pattern != nil || slide.Compose != nil)) {
+		return nil
+	}
+	first, band := lowerBand(ink, safe)
+	if band == 0 {
+		return nil
+	}
+	span := float64(safe.Y+safe.CY-band-first) / float64(safe.CY)
+	if span >= CeilingUnderfilledMaxFrac {
+		return nil
+	}
+	ceiling := tokens.GrowBodyCeilingPt(typeScale, safe.CX >= wideCeilingEMU, bodyPt)
+	f := &patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Pattern: patternName,
+			Path:    slidepath.Slide(si),
+			Code:    patterns.ErrCodeSlideUnderused,
+			Message: fmt.Sprintf("the content spans %.0f%% of the content area's height with its type already at the ceiling (%.0fpt body, from the template's own body size and the deck's type scale; limit %.0f%%) — the slide reads as a band with air above and below", 100*span, ceiling, 100*CeilingUnderfilledMaxFrac),
+			Fix: &patterns.FixSuggestion{
+				Kind: "add_detail_or_resize",
+				Params: map[string]any{
+					"content_height_pct": math.Round(100 * span),
+					"threshold_pct":      math.Round(100 * CeilingUnderfilledMaxFrac),
+					"type_ceiling_pt":    ceiling,
+					"band_capped_by":     BandCapSource(slide),
+					"hint":               "larger type would not fill it: give the exhibit a companion (a regions or compose slide with a second view), add the item that completes it, or merge the slide with a related one",
+				},
+			},
+		},
+		Action: "review",
+	}
+	return withFullSlideSwap(f, slide, patternName)
 }
 
 // InkCoverageFraction measures the union of *visible* rectangles inside the

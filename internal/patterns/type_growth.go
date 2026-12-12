@@ -50,6 +50,16 @@ func (c ExpandContext) wide() bool {
 	return w >= wideAreaPt
 }
 
+// TemplateBodyPt is the size the template sets its own body text at (the body
+// placeholder of the slide's layout), 0 when the context has none: the growth
+// ceilings are raised to it (tokens.GrowBodyCeilingPt, go-slide-creator-jbugk).
+func (c ExpandContext) TemplateBodyPt() float64 {
+	if c.ContentZone == nil {
+		return 0
+	}
+	return c.ContentZone.BodyPt
+}
+
 // bodyCeilingPt is the largest body size a growing pattern may set: the cap
 // the engine's own grow-to-fill applies to body text under the same scale
 // (shapegrid typeScalePolicy). Compact returns the 12pt body step.

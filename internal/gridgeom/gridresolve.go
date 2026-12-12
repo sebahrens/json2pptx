@@ -167,8 +167,11 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		RowGap:    rowGap,
 		VAlign:    vAlign,
 		GrowFill:  grid.GrowFill,
+		BodyPt:    grid.BodyPt,
 	}
 	if zone != nil {
+		grid.StampBodyPt(zone.BodyPt)
+		sgGrid.BodyPt = grid.BodyPt
 		sgGrid.AnchorY = zone.BodyTop
 		sgGrid.TextLeft = zone.TextLeft
 		sgGrid.DefaultGapPt = zone.GutterPt
@@ -737,8 +740,18 @@ func ZoomsSlideBlock(input *jsonschema.ShapeGridInput) bool {
 		return false
 	}
 	name := strings.TrimPrefix(input.Source, PatternSourcePrefix)
+	if zoomedBandPatterns[name] {
+		return true
+	}
 	return !IsKPINupPattern(name) && !bandScaledPatterns[name] && SupportingBandPatterns[name] == "" && !HeroStatementPatterns[name]
 }
+
+// zoomedBandPatterns are supporting bands that, alone on a slide, are scaled
+// as a whole like a full-slide exhibit: a flow of three or four bare labels is
+// the whole slide's content, so its band takes the rows and the type step a
+// full exhibit takes (go-slide-creator-yuw4b). The other bands (kpi-inline,
+// before-after-compact, spectrum) keep their own placement.
+var zoomedBandPatterns = map[string]bool{"process-flow-compact": true}
 
 const (
 	// SparseFlowMaxAvgChars is the average per-cell text length (label, plus

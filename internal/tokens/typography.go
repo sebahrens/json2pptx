@@ -1,6 +1,9 @@
 package tokens
 
-import "strings"
+import (
+	"math"
+	"strings"
+)
 
 type ViewingMode string
 type TextRole string
@@ -169,4 +172,65 @@ func SnapTextHPt(hpt int) int {
 		}
 	}
 	return snapped
+}
+
+// GrowBodyCeilingPt is the largest body size, in points, a sparse shape's text
+// grows to under a type-scale mode (go-slide-creator-jbugk). It starts from the
+// width of the content area (wide: a 13.33in slide's, under a 40pt title) and
+// is raised to the type-scale step at or below the template's own body size
+// (templateBodyPt, 0 when unknown): a template that sets body text at 20pt does
+// not cap growth at 14pt on a narrower slide. Compact returns the 12pt body
+// step: no growth.
+func GrowBodyCeilingPt(mode string, wide bool, templateBodyPt float64) float64 {
+	if mode == "compact" {
+		return TypeScaleBodyPt
+	}
+	ceiling := TypeScaleSubheadPt
+	if wide || mode == "presentation" {
+		ceiling = TypeScaleLeadPt
+	}
+	if templateBodyPt > 0 {
+		if snapped := float64(SnapTextHPt(int(math.Round(templateBodyPt*100)))) / 100; snapped <= TypeScaleLeadPt && snapped > ceiling {
+			ceiling = snapped
+		}
+	}
+	return ceiling
+}
+
+// GrowCaptionCeilingPt is the largest size a one-line caption grows to beside
+// body text that grows to bodyCeilingPt: the type-scale step under it.
+func GrowCaptionCeilingPt(bodyCeilingPt float64) float64 {
+	hpt := int(math.Round(bodyCeilingPt * 100))
+	below := TypeScaleCaptionHPt
+	for _, step := range typeScaleSteps {
+		if step < hpt && step != BodyTextMinHPt {
+			below = step
+		}
+	}
+	return float64(below) / 100
+}
+
+// TableGrowCeilingHPt is the largest body size (hundredths of a point) a table
+// grows to under a type-scale mode: 14pt for comfortable and 16pt for
+// presentation, raised to the template's own body size (templateBodyPt, 0 when
+// unknown) in even points up to 20pt (go-slide-creator-jbugk). Compact and an
+// empty mode return 0: no growth.
+func TableGrowCeilingHPt(mode string, templateBodyPt float64) int {
+	base := 0
+	switch mode {
+	case "comfortable":
+		base = 1400
+	case "presentation":
+		base = 1600
+	default:
+		return 0
+	}
+	if templateBodyPt <= 0 {
+		return base
+	}
+	even := int(math.Floor(templateBodyPt/2)) * 2
+	if mode == "presentation" {
+		even += 2
+	}
+	return max(base, min(even*100, 2000))
 }
