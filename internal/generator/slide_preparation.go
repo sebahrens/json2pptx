@@ -173,7 +173,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	// body text that have poor contrast on the layout's background fill.
 	// Skip when the slide opts out via contrast_check: false.
 	if input.slideSpec.ContrastCheck == nil || *input.slideSpec.ContrastCheck {
-		imageExclusions := ctx.nativeImageContrastExclusions(slide, input.slideSpec, input.slideIndex)
+		imageExclusions, imageJudged := ctx.nativeImageContrastExclusions(slide, input.slideSpec, input.slideIndex, layoutTheme.colors)
 		// A slide that sets its own background — a dark statement fill, or a
 		// scrim over a photo — decides what its text sits on; the layout's fill
 		// is underneath it and not what the audience sees
@@ -202,6 +202,9 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceInheritedTextContrastExcept(
 			slide, textStyles, contrastEnv{bgHex: bgHex, theme: layoutTheme.colors, override: override},
 			input.slideIndex, imageExclusions,
+		)...)
+		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceTextContrastOverPictures(
+			slide, imageJudged, layoutTheme.colors, input.slideIndex, override, textStyles,
 		)...)
 	}
 

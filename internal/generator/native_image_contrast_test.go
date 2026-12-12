@@ -122,7 +122,7 @@ func TestNativeImageContrastUsesResolvedFramesAndExplicitBounds(t *testing.T) {
 				{PlaceholderID: tc.textID, Type: ContentText, Value: "Visible"},
 				{PlaceholderID: "Picture", Type: ContentImage, Value: ImageContent{Path: "source.png", Bounds: tc.bounds}},
 			}}
-			exclusions := ctx.nativeImageContrastExclusions(slide, spec, 0)
+			exclusions, _ := ctx.nativeImageContrastExclusions(slide, spec, 0, nil)
 			if len(exclusions) != tc.want || len(ctx.fitFindings) != tc.want {
 				t.Fatalf("exclusions=%v findings=%v, want %d", exclusions, ctx.fitFindings, tc.want)
 			}

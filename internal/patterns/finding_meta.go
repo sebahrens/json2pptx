@@ -242,7 +242,7 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodeTextOverImageUnverified,
 		Summary:     "Text may overlap an image whose pixel contrast has not been verified.",
 		Severity:    "review",
-		WhenEmitted: "A slide sets background.image/url without an overlay, or populated text overlaps an authored native image frame without an opaque text fill. Frame overlap is conservative: contain may leave whitespace. Canvas color cannot establish contrast against image pixels.",
+		WhenEmitted: "A slide sets background.image/url without an overlay, or populated text overlaps an authored native image frame without an opaque text fill. Frame overlap is conservative: contain may leave whitespace. At generation, text over a readable raster picture is judged against the pixels under it (the ink is chosen from the template palette) and reported only, as a warning (shrink_or_split), when no single ink reads across them.",
 		RemediationSteps: []string{
 			"Inspect the current rendered slide at readable resolution; check actual pixels under every affected text region.",
 			"For required diagrams/screenshots, prefer separate text and image regions. Do not dim or cover required source labels with a scrim.",
