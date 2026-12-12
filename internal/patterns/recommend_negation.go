@@ -1,6 +1,9 @@
 package patterns
 
-import "regexp"
+import (
+	"regexp"
+	"strings"
+)
 
 // numberFreeRE matches an intent that says the slide carries no figures: "no
 // numbers", "without metrics", "number-free", "purely qualitative". The word
@@ -32,4 +35,30 @@ const numberFreePenalty = 0.6
 // isNumberLedPattern reports whether a pattern shows figures.
 func isNumberLedPattern(name string) bool {
 	return IsKPINupPattern(name) || numberLedPatterns[name]
+}
+
+// overlapNegatedRE matches the phrases that say things do NOT overlap: a
+// taxonomy that is "mutually exclusive, no overlap" is the opposite of a Venn.
+var overlapNegatedRE = regexp.MustCompile(`\b(?:(?:no|without|zero|not|non)[- ]?overlap(?:s|ping)?|mutually exclusive|non[- ]?overlapping)\b`)
+
+// vennIntentText is the intent a Venn rule reads: negated overlap removed, and
+// the weak keywords "shared" / "common ground" count only beside a real
+// overlap word. "One shared list of eight risk categories" is a list, not a
+// Venn (go-slide-creator-izxmp).
+func vennIntentText(intentLower string) string {
+	text := overlapNegatedRE.ReplaceAllString(intentLower, " ")
+	for _, strong := range []string{"venn", "overlap", "intersect"} {
+		if strings.Contains(text, strong) {
+			return text
+		}
+	}
+	return ""
+}
+
+var statedCountRE = regexp.MustCompile(`[a-z0-9]+`)
+
+// statedItemCount is the number of things the intent says it has ("three
+// forces", "8 categories"): the item-count hint, else the first count word.
+func statedItemCount(intentLower string, hints *VisualHints) int {
+	return intentPointCount(statedCountRE.FindAllString(intentLower, -1), hints)
 }

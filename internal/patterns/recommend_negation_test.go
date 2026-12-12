@@ -37,3 +37,33 @@ func TestRecommendVisual_AppetiteScaleIsASpectrum(t *testing.T) {
 		t.Fatalf("top candidate = %+v, want spectrum", r.Candidates)
 	}
 }
+
+// "One shared list of eight risk categories, names only" (the Haiku l2 run)
+// ranked venn first at 0.92 because "shared" is a Venn keyword; "no overlap"
+// ranked it too. A taxonomy is a list of cards, and "three forces ... no
+// numbers" gets a pattern, not raw_shape_grid (go-slide-creator-izxmp).
+func TestRecommendVisual_SharedListAndNoOverlapAreNotVenn(t *testing.T) {
+	for _, intent := range []string{
+		"one shared list of eight risk categories, names only",
+		"shared risk taxonomy of eight categories with no descriptions",
+		"eight categories with no overlap",
+	} {
+		for _, c := range RecommendVisual(Default(), intent, nil, 5).Candidates {
+			if c.Name == "venn" {
+				t.Errorf("%q ranked venn (%.2f)", intent, c.Score)
+			}
+		}
+	}
+	if r := RecommendVisual(Default(), "how the two circles overlap and share common ground", nil, 3); len(r.Candidates) == 0 || r.Candidates[0].Name != "venn" {
+		t.Errorf("an overlap intent lost venn: %+v", r.Candidates)
+	}
+	for _, intent := range []string{"three forces shaping the market, no numbers", "three forces shaping the market"} {
+		r := RecommendVisual(Default(), intent, nil, 5)
+		if len(r.Candidates) == 0 || r.Candidates[0].Category == VisualCategoryShapeGrid {
+			t.Errorf("%q returned %+v, want a real candidate", intent, r.Candidates)
+		}
+	}
+	if r := RecommendVisual(Default(), "zzz qqq", nil, 5); len(r.Candidates) == 0 || r.Candidates[0].Category != VisualCategoryShapeGrid {
+		t.Errorf("an intent with no structure must still fall back to raw_shape_grid: %+v", r.Candidates)
+	}
+}
