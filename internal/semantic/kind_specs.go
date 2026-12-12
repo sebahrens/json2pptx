@@ -290,7 +290,7 @@ func init() {
 			candidates: func(selected string) []CompositionCandidate {
 				candidates := []CompositionCandidate{}
 				if selected != "" {
-					candidates = append(candidates, visualCandidate(selected, "3–5 pillars within the selected visual's text budgets"))
+					candidates = append(candidates, visualCandidate(selected, "3–12 pillars within the selected visual's text budgets"))
 				}
 				return append(candidates, CompositionCandidate{Layout: "content", Reason: "bullets preserve an over-budget or partly framed strategy"})
 			},

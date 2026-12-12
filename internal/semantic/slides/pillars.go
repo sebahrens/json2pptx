@@ -46,6 +46,44 @@ const (
 	houseCellMaxChars = 40
 )
 
+// pillarsMaxPanels is the most pillars panels and the strategy house hold; six
+// to twelve draw as cards.
+const pillarsMaxPanels = 5
+
+// pillarsCarryHouseFrame reports whether the payload carries any part of the
+// strategy house's frame, which holds three to five pillars only.
+func pillarsCarryHouseFrame(body map[string]any) bool {
+	for _, key := range []string{"objective", "foundation", "beam", "roof_badges"} {
+		switch v := body[key].(type) {
+		case nil:
+		case string:
+			if strings.TrimSpace(v) != "" {
+				return true
+			}
+		case []any:
+			if len(v) > 0 {
+				return true
+			}
+		default:
+			return true
+		}
+	}
+	return false
+}
+
+// pillarCardBudget checks one pillar against card-grid's several-row budget:
+// the title is the header and the body items join into one short line.
+func pillarCardBudget(item pillarItem, i int) (string, string) {
+	base := fmt.Sprintf("pillars[%d]", i)
+	if utf8.RuneCountInString(item.Title) > comparisonHeaderMax {
+		return base + ".title", fmt.Sprintf("pillar title exceeds %d characters", comparisonHeaderMax)
+	}
+	if n := utf8.RuneCountInString(strings.Join(item.Body, comparisonCardItemJoin)); n > comparisonGridCardBodyMax {
+		return base + ".body", fmt.Sprintf("with more than five pillars each body line holds %d characters, this one has %d", comparisonGridCardBodyMax, n)
+	}
+	return "", ""
+}
+
 // parseFoundation reads foundation as a string or a list of levels, each a
 // string (a full-width band) or a list of short strings (a row of cells).
 func parseFoundation(v any) (pillarsResolution, pillarsResolution) {
@@ -167,8 +205,19 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		}
 		r.items = append(r.items, item)
 	}
-	if len(r.items) < 3 || len(r.items) > 5 {
-		return pillarsResolution{path: "pillars", problem: fmt.Sprintf("%d pillars exceed the 3–5 visual range", len(r.items))}
+	if len(r.items) > pillarsMaxPanels && len(r.items) <= comparisonMaxCards && !pillarsCarryHouseFrame(body) {
+		// Six to twelve named elements with a line each: card-grid arranges
+		// them from their count (go-slide-creator-5mnma).
+		for i, item := range r.items {
+			if field, problem := pillarCardBudget(item, i); problem != "" {
+				return pillarsResolution{path: field, problem: problem}
+			}
+		}
+		r.pattern = "card-grid"
+		return r
+	}
+	if len(r.items) < 3 || len(r.items) > pillarsMaxPanels {
+		return pillarsResolution{path: "pillars", problem: fmt.Sprintf("%d pillars exceed the 3–5 visual range (6–%d draw as cards without a house frame)", len(r.items), comparisonMaxCards)}
 	}
 	objective, objectivePresent := body["objective"].(string)
 	if _, present := body["objective"]; present && !objectivePresent {
@@ -329,6 +378,13 @@ func CompilePillars(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return compilePillarsFallback(in)
 	}
 	var values any = r.items
+	if r.pattern == "card-grid" {
+		cells := make([]cardGridCell, 0, len(r.items))
+		for _, item := range r.items {
+			cells = append(cells, cardGridCell{Header: item.Title, Body: strings.Join(item.Body, comparisonCardItemJoin)})
+		}
+		values = cardGridValues{Cells: cells}
+	}
 	if r.pattern == "strategy-house" {
 		values = strategyHouseValues{Objective: strField(in.Body, "objective"), Beam: r.beam, Pillars: r.items, Foundation: r.foundation, RoofBadges: r.badges}
 	}
@@ -340,6 +396,9 @@ func CompilePillars(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.pillars", SemanticPath: in.semSlide() + ".pillars"})
 	if r.pattern == "stylish-panels" {
 		links[len(links)-1].RawPath = in.rawSlide() + ".pattern.values"
+	}
+	if r.pattern == "card-grid" {
+		links[len(links)-1].RawPath = in.rawSlide() + ".pattern.values.cells"
 	}
 	for _, field := range []string{"objective", "beam", "foundation", "roof_badges"} {
 		links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values." + field, SemanticPath: in.semSlide() + "." + field})
