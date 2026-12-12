@@ -54,6 +54,10 @@ const (
 	regionsStackDefaultGapPt = 8.0
 )
 
+// regionsStackBoundsHook, when set by a test, receives the parent bounds each
+// rebalance runs in.
+var regionsStackBoundsHook func(bounds pptx.RectEmu)
+
 // rebalanceRegionsStack re-splits a regions stack (two rows of one cell each)
 // between its text region and its pattern region. It changes nothing for any
 // other grid, for a stack without exactly one text region and one pattern
@@ -61,6 +65,9 @@ const (
 func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, bounds pptx.RectEmu) {
 	if grid == nil || grid.Source != jsonschema.CompilerRegionsStackSource || len(grid.Rows) != 2 || bounds.CX <= 0 || bounds.CY <= 0 {
 		return
+	}
+	if regionsStackBoundsHook != nil {
+		regionsStackBoundsHook(bounds)
 	}
 	textRow, visualRow := -1, -1
 	for i, row := range grid.Rows {
