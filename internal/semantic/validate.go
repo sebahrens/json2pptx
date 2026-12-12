@@ -2185,7 +2185,7 @@ func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
 	}
 	if requestedLayout != "" && !slices.Contains(layouts, requestedLayout) {
 		s.advisoryFix(path+".layout", diagnostics.CodeSemanticPatternNotAvailable,
-			fmt.Sprintf("%q is not one of the layouts a %q slide compiles to, so the compiler keeps its own choice unless the template binds a layout of that name to the kind (layout_hints kind); available: %s",
+			fmt.Sprintf("%q is not one of the layouts a %q slide compiles to, so the compiler keeps its own choice unless the template binds a layout of that name to the kind (layout_hints kind) or the name is one of its title-only layouts; available: %s",
 				requestedLayout, slide.Kind, joinOrNone(layouts)),
 			&diagnostics.Fix{
 				Kind:   "use_one_of",
