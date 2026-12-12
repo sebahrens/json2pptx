@@ -32,6 +32,13 @@ type TableStyleDefinitionChecker interface {
 	HasTableStyleDefinition(id string) bool
 }
 
+// TableStyleHeaderProvider is an optional resolver capability: the header row
+// (fill and text scheme colours) a declared style draws, so the renderer can
+// tell a bare style from a filled one and check the header's text contrast.
+type TableStyleHeaderProvider interface {
+	TableStyleHeader(id string) (template.TableStyleHeader, bool)
+}
+
 // defaultTableStyleResolver is a no-op resolver that always returns the
 // engine-default GUID.  Used when no template-aware resolver is available.
 //
@@ -58,6 +65,7 @@ func resolveTableAppearance(config *TableRenderConfig) {
 		config.templateStyle = config.Style.UseTableStyle
 		return
 	}
+	authoredDefault := config.Style.StyleID == ""
 	config.Style.StyleID = resolver.ResolveTableStyleID(config.Style.StyleID)
 	definitionKnown := false
 	if checker, ok := resolver.(TableStyleDefinitionChecker); ok {
@@ -70,6 +78,20 @@ func resolveTableAppearance(config *TableRenderConfig) {
 	}
 	if config.templateStyle {
 		config.engineDefault = false
+		if hp, ok := resolver.(TableStyleHeaderProvider); ok {
+			if h, known := hp.TableStyleHeader(config.Style.StyleID); known {
+				if !h.HasFirstRow && authoredDefault && !config.Style.UseTableStyle {
+					// The template's default style draws no header at all (a bare
+					// "Table Grid"): the engine's ruled look, with a header, reads
+					// better than an unstyled black grid.
+					config.templateStyle = false
+					config.engineDefault = true
+				} else {
+					config.styleHeaderFill, config.styleHeaderText = h.Fill, h.Text
+					config.styleTotalFill, config.styleTotalText = h.TotalFill, h.TotalText
+				}
+			}
+		}
 	} else if definitionKnown || config.Style.UseTableStyle || config.Style.StyleID == resolver.ResolveTableStyleID("") {
 		config.Style.UseTableStyle = false
 		config.engineDefault = true

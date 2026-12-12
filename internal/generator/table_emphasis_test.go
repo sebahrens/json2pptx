@@ -43,7 +43,12 @@ func TestGenerateTableXML_RowHighlightBoldAndEmphasis(t *testing.T) {
 	if strings.Contains(runProps("plain3"), `b="1"`) {
 		t.Error("an unhighlighted cell rendered bold")
 	}
-	if got := strings.Count(res.XML, `<a:lumMod val="20000"/>`); got != 2 {
-		t.Errorf("tinted cells = %d, want 2 (the highlighted row)", got)
+	// The highlighted row's plain cell is an accent tint; the emphasised cell
+	// carries its own status tint (a resolved red-ish hex), not a theme tint.
+	if got := strings.Count(res.XML, `<a:lumMod val="20000"/>`); got != 1 {
+		t.Errorf("accent-tinted cells = %d, want 1 (the highlighted row's plain cell)", got)
+	}
+	if want := emphasisTintHex("bad", nil); !strings.Contains(res.XML, `<a:srgbClr val="`+strings.TrimPrefix(want, "#")+`"/>`) {
+		t.Errorf("emphasised cell lacks its status tint %s", want)
 	}
 }

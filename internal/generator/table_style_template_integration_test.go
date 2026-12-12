@@ -49,12 +49,12 @@ func TestGenerateTableUsesTemplateDefaultStyle(t *testing.T) {
 			if defined && (filled || bold) {
 				t.Errorf("explicit header styling overrides a real template table style: fill=%t bold=%t", filled, bold)
 			}
-			// A missing template style falls back to the engine's consulting
-			// default (go-slide-creator-1iiej): an unfilled bold header over a
-			// 1pt text-color rule, never a solid header bar.
+			// A missing (or header-less) template style falls back to the
+			// engine's default (go-slide-creator-1iiej, 9hpii): a bold accent
+			// header over a 1pt text-color rule.
 			ruled := bytes.Contains(frame, []byte(`<a:lnB w="12700" cap="flat" cmpd="sng"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:lnB>`))
-			if !defined && (filled || !bold || !ruled) {
-				t.Errorf("missing template style did not get the engine-default header: fill=%t bold=%t rule=%t", filled, bold, ruled)
+			if !defined && (!filled || !bold || !ruled) {
+				t.Errorf("missing template style did not get the engine-default accent header: fill=%t bold=%t rule=%t", filled, bold, ruled)
 			}
 		})
 	}
@@ -72,7 +72,8 @@ func TestGenerateTableUsesTemplateDefaultStyle(t *testing.T) {
 // two slides are the same picture and the comparison could only fail — on any
 // host, in the non-short mode CI does not run (go-slide-creator-ip7ll). It
 // now reads the render for what the default promises: the header rule is
-// drawn, and the slide differs from the same table with a solid accent header.
+// drawn, and the slide differs from the same table with an unfilled header (go-slide-creator-9hpii:
+// the default header carries the accent).
 func TestTemplateDefaultWithoutDefinitionRendersStyledHeader(t *testing.T) {
 	if testing.Short() {
 		t.Skip("pixel comparison requires LibreOffice")
@@ -85,7 +86,7 @@ func TestTemplateDefaultWithoutDefinitionRendersStyledHeader(t *testing.T) {
 			if defined {
 				t.Skip("template defines its default table style")
 			}
-			solid := tableTestSpec("accent1")
+			solid := tableTestSpec("none")
 			solid.Style.UseTableStyle = false
 			output := filepath.Join(t.TempDir(), "header-pair.pptx")
 			_, err := Generate(context.Background(), GenerationRequest{
@@ -123,7 +124,7 @@ func TestTemplateDefaultWithoutDefinitionRendersStyledHeader(t *testing.T) {
 				}
 			}
 			if changed < 2000 {
-				t.Errorf("only %d central pixels differ from the solid accent header control; the default header renders as a filled bar", changed)
+				t.Errorf("only %d central pixels differ from the unfilled header control; the default header carries no accent fill", changed)
 			}
 			t.Logf("%d central pixels differ from the solid control; longest rule %dpx of %dpx", changed, longestRuleRun(styled), bounds.Dx())
 			if run, want := longestRuleRun(styled), bounds.Dx()/3; run < want {
@@ -168,10 +169,10 @@ func longestRuleRun(img image.Image) int {
 
 func TestGenerateExplicitStylePreservesTemplateDefinition(t *testing.T) {
 	templatePath := filepath.Join(testutil.TemplatesDir(), "modern-template.pptx")
-	layoutID, guid, defined := tableTestLayoutAndDefaultStyle(t, templatePath)
-	if !defined {
-		t.Fatal("fixture has no style definition")
-	}
+	// modern-template's default is a bare grid; its Medium Style 2 is a real
+	// definition with a header row.
+	layoutID, _, _ := tableTestLayoutAndDefaultStyle(t, templatePath)
+	guid := "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"
 	spec := tableTestSpec("")
 	spec.Style.StyleID = guid
 	output := filepath.Join(t.TempDir(), "explicit-style.pptx")
@@ -232,7 +233,10 @@ func tableTestLayoutAndDefaultStyle(t *testing.T, templatePath string) (string, 
 	for _, layout := range layouts {
 		if role, _, _ := template.ClassifyCanonicalRole(&layout); role == template.CanonicalRoleOneContent {
 			guid := reader.ResolveTableStyleID(template.TemplateDefaultSentinel)
-			return layout.ID, guid, reader.HasTableStyleDefinition(guid)
+			// A template "defines" its default style when the style draws a header: a
+			// bare grid (no firstRow) falls back to the engine look (go-slide-creator-9hpii).
+			hdr, _ := reader.TableStyleHeader(guid)
+			return layout.ID, guid, reader.HasTableStyleDefinition(guid) && hdr.HasFirstRow
 		}
 	}
 	t.Fatal("template has no One Content layout")

@@ -44,6 +44,11 @@ type TableRenderConfig struct {
 	engineDefault bool
 	// templateStyle leaves unauthored appearance properties to a defined style.
 	templateStyle bool
+	// styleHeaderFill and styleHeaderText are the scheme colours the resolved
+	// template style gives its header row ("" when unknown); the header text
+	// is overridden when they do not contrast.
+	styleHeaderFill, styleHeaderText string
+	styleTotalFill, styleTotalText   string
 	// compactTypography keeps the default type scale independent of appearance.
 	compactTypography bool
 	minimumFontSize   int
@@ -1081,6 +1086,10 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 	conditional := cell.Conditional
 	if conditional == nil {
 		conditional = emphasisFill(cell.Emphasis, config)
+		if conditional != nil && cell.TextColor == "" {
+			// Ink that reads on the emphasis tint, whatever the template's text colour.
+			cell.TextColor = emphasisInk(conditional.Fill, config.Theme)
+		}
 	}
 	if cell.Emphasis != "" || tableRowHighlighted(config, rowIdx) {
 		cell.Bold = true
@@ -1188,6 +1197,10 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 	var fontColorXML string
 	if !config.Style.UseTableStyle && colIdx >= 0 && colIdx < len(config.Style.ColumnTypes) && config.Style.ColumnTypes[colIdx] == "delta" {
 		fontColorXML = deltaTextColor(cell.Content, config.Theme)
+	}
+
+	if isTotalsRow && fontColorXML == "" && cell.TextColor == "" && (config.templateStyle || config.Style.UseTableStyle) {
+		fontColorXML = templateTotalTextOverride(config)
 	}
 
 	if cell.TextColor != "" {
@@ -1455,24 +1468,6 @@ func tableRowHighlighted(config TableRenderConfig, rowIdx int) bool {
 	return false
 }
 
-// emphasisFill turns a cell's semantic emphasis (good / bad / neutral) into
-// the conditional tint the renderer already resolves: the template's
-// positive / negative semantic colours, or a grey tint for neutral.
-func emphasisFill(emphasis string, config TableRenderConfig) *types.ConditionalFormat {
-	var fill string
-	switch emphasis {
-	case "good":
-		fill = tableSemanticColor("positive", "accent6", config.Theme)
-	case "bad":
-		fill = tableSemanticColor("negative", "accent2", config.Theme)
-	case "neutral":
-		fill = "tx1" // a grey tint, distinct from the primary-fill row highlight
-	default:
-		return nil
-	}
-	return &types.ConditionalFormat{Rule: types.ConditionalRuleAlways, Fill: fill}
-}
-
 // generateCellProperties generates the <a:tcPr> element with borders and fill.
 // The overrides parameter controls border suppression for merged cells (nil = no overrides).
 // colIdx, isTotalsRow, conditional and cellContent are used for highlight
@@ -1504,7 +1499,7 @@ func generateCellProperties(config TableRenderConfig, isHeader bool, rowIdx int,
 		if fillXML != "" {
 			xml.WriteString(fillXML)
 		} else if isHeader {
-			hdrBg := config.Style.HeaderBackground
+			hdrBg := effectiveHeaderBackground(config)
 			if hdrBg != "none" && hdrBg != "" {
 				fill := pptx.ResolveColorString(hdrBg)
 				if !fill.IsZero() {

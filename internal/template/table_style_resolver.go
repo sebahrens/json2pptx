@@ -1,6 +1,65 @@
 package template
 
-import "github.com/sebahrens/json2pptx/internal/types"
+import (
+	"regexp"
+
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// TableStyleHeader describes the header row (firstRow) a table style draws.
+// Fill and Text are plain scheme colour names ("accent1", "lt1"); a value that
+// carries colour modifiers or is not a scheme colour is left empty, so a
+// caller only reasons about colours it can resolve exactly.
+type TableStyleHeader struct {
+	HasFirstRow bool   // the style defines a firstRow at all
+	Fill        string // solid scheme fill of the header, "" when none or modified
+	Text        string // scheme colour of the header text, "" when unset
+	// TotalFill and TotalText are the same for the style's lastRow (totals row).
+	TotalFill, TotalText string
+}
+
+var (
+	styleFirstRowRe = regexp.MustCompile(`(?s)<a:firstRow>(.*?)</a:firstRow>`)
+	styleLastRowRe  = regexp.MustCompile(`(?s)<a:lastRow>(.*?)</a:lastRow>`)
+	styleTextRe     = regexp.MustCompile(`(?s)<a:tcTxStyle[^>]*>.*?</a:fontRef>\s*<a:schemeClr val="([A-Za-z0-9]+)"\s*/>`)
+	styleFillRe     = regexp.MustCompile(`(?s)<a:fill>\s*<a:solidFill>\s*<a:schemeClr val="([A-Za-z0-9]+)"\s*/>\s*</a:solidFill>`)
+)
+
+func parseTableStyleHeader(inner string) TableStyleHeader {
+	var h TableStyleHeader
+	if lr := styleLastRowRe.FindStringSubmatch(inner); lr != nil {
+		h.TotalFill, h.TotalText = styleRowColors(lr[1])
+	}
+	m := styleFirstRowRe.FindStringSubmatch(inner)
+	if m == nil {
+		return h
+	}
+	h.HasFirstRow = true
+	h.Fill, h.Text = styleRowColors(m[1])
+	return h
+}
+
+// styleRowColors reads the plain scheme fill and text colour of one banded row.
+func styleRowColors(row string) (fill, text string) {
+	if t := styleTextRe.FindStringSubmatch(row); t != nil {
+		text = t[1]
+	}
+	if f := styleFillRe.FindStringSubmatch(row); f != nil {
+		fill = f[1]
+	}
+	return fill, text
+}
+
+// TableStyleHeader returns the header row a declared table style draws, and
+// false when the template does not declare the style.
+func (r *Reader) TableStyleHeader(id string) (TableStyleHeader, bool) {
+	if r.tblStyles == nil {
+		r.tblStyles = newTableStyleIndex(r)
+	}
+	id = r.tblStyles.canonicalID(id)
+	h, ok := r.tblStyles.headers[id]
+	return h, ok
+}
 
 // TemplateDefaultSentinel is the magic value that JSON authors write as
 // style_id to opt into the template's declared default table style.

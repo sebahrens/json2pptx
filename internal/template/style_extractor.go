@@ -246,7 +246,8 @@ type tableStyleIndex struct {
 	once         sync.Once
 	styles       map[string]string // styleId → styleName
 	definitions  map[string]bool   // styleId → has non-empty formatting rules
-	defaultStyle string            // def attribute from tblStyleLst (template's declared default)
+	headers      map[string]TableStyleHeader
+	defaultStyle string // def attribute from tblStyleLst (template's declared default)
 }
 
 // newTableStyleIndex creates an index bound to the given template reader.
@@ -313,6 +314,7 @@ func (idx *tableStyleIndex) declaredDefault() (string, bool) {
 func (idx *tableStyleIndex) parse() {
 	idx.styles = make(map[string]string)
 	idx.definitions = make(map[string]bool)
+	idx.headers = make(map[string]TableStyleHeader)
 
 	data, err := idx.reader.ReadFile("ppt/tableStyles.xml")
 	if err != nil {
@@ -334,6 +336,7 @@ func (idx *tableStyleIndex) parse() {
 		if s.StyleID != "" {
 			idx.styles[s.StyleID] = s.StyleName
 			idx.definitions[s.StyleID] = idx.definitions[s.StyleID] || strings.TrimSpace(s.InnerXML) != ""
+			idx.headers[s.StyleID] = parseTableStyleHeader(s.InnerXML)
 		}
 	}
 }

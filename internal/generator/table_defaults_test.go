@@ -52,8 +52,8 @@ func TestDefaultTableStyling_QBR(t *testing.T) {
 	}
 	header := tcRegexp.FindAllString(rows[0], -1)
 	for i, c := range header {
-		if !strings.Contains(c, `<a:noFill/></a:tcPr>`) {
-			t.Errorf("header cell %d should be unfilled: %s", i, c)
+		if !strings.Contains(c, `<a:schemeClr val="accent1"/></a:solidFill></a:tcPr>`) {
+			t.Errorf("header cell %d should carry the accent fill: %s", i, c)
 		}
 		if !strings.Contains(c, `sz="1100" b="1"`) {
 			t.Errorf("header cell %d not 11pt bold", i)

@@ -250,12 +250,15 @@ func headerTextColorXML(config TableRenderConfig) string {
 	const light = `<a:solidFill><a:schemeClr val="lt1"/></a:solidFill>`
 	const dark = `<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`
 	if config.Style.UseTableStyle {
-		return ""
+		return templateHeaderTextOverride(config)
 	}
-	bg := strings.ToLower(strings.TrimSpace(config.Style.HeaderBackground))
+	bg := strings.ToLower(effectiveHeaderBackground(config))
 	if bg == "" || bg == "none" {
 		if config.engineDefault {
 			return dark
+		}
+		if config.templateStyle {
+			return templateHeaderTextOverride(config)
 		}
 		return ""
 	}
@@ -281,6 +284,59 @@ func headerTextColorXML(config TableRenderConfig) string {
 		return dark
 	}
 	return ""
+}
+
+// effectiveHeaderBackground is the header fill a table draws: the authored
+// header_background, or the theme's accent1 for the engine-default look, so a
+// header is always set apart from the body (go-slide-creator-9hpii). An
+// explicit "none" keeps the header unfilled.
+func effectiveHeaderBackground(config TableRenderConfig) string {
+	bg := strings.TrimSpace(config.Style.HeaderBackground)
+	if bg == "" && config.engineDefault {
+		return "accent1"
+	}
+	return bg
+}
+
+// templateHeaderTextOverride returns an explicit header text colour when the
+// resolved template style's own header text (typically lt1) does not reach
+// 4.5:1 against the style's header fill -- white on tan is the case this
+// exists for. It returns "" (defer to the style) when the style's colours are
+// unknown, are not plain scheme colours, or already contrast.
+func templateHeaderTextOverride(config TableRenderConfig) string {
+	return styleTextOverride(config, config.styleHeaderFill, config.styleHeaderText)
+}
+
+// templateTotalTextOverride is templateHeaderTextOverride for the style's
+// totals row (lastRow), which draws the same light text on an accent fill.
+func templateTotalTextOverride(config TableRenderConfig) string {
+	return styleTextOverride(config, config.styleTotalFill, config.styleTotalText)
+}
+
+func styleTextOverride(config TableRenderConfig, fillRef, textRef string) string {
+	if config.Theme == nil || fillRef == "" || textRef == "" {
+		return ""
+	}
+	fill, ok := headerFillColor(fillRef, config.Theme)
+	if !ok {
+		return ""
+	}
+	text, ok := headerFillColor(textRef, config.Theme)
+	if !ok || fill.ContrastWith(text) >= 4.5 {
+		return ""
+	}
+	white := svggen.Color{R: 255, G: 255, B: 255, A: 1}
+	black := svggen.Color{A: 1}
+	if c, ok := headerFillColor("dk1", config.Theme); ok {
+		black = c
+	}
+	if c, ok := headerFillColor("lt1", config.Theme); ok {
+		white = c
+	}
+	if fill.ContrastWith(white) >= fill.ContrastWith(black) {
+		return `<a:solidFill><a:schemeClr val="lt1"/></a:solidFill>`
+	}
+	return `<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`
 }
 
 // headerFillColor resolves a header_background value (hex or scheme name)
