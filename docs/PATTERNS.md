@@ -1031,7 +1031,7 @@ Validation refuses, with the counts, more than 3 levels, more than 5 cells in a 
 
 ## One exhibit, one object (go-slide-creator-x6csu)
 
-The generator wraps the shapes a pattern or `shape_grid` draws in one `p:grpSp` named `Exhibit` (`internal/generator/exhibit_group.go`), so a person moves and resizes the exhibit as one object. The group's child space equals its slide space: no child moves and the render is identical. Patterns do nothing for it. A slide with three or fewer loose shapes, or one that also draws pictures, icons or overlay shapes beside the grid, keeps its shapes loose.
+The generator wraps the shapes a pattern or `shape_grid` draws in one `p:grpSp` named `Exhibit` (`internal/generator/exhibit_group.go`), so a person moves and resizes the exhibit as one object. The group's child space equals its slide space: no child moves and the render is identical. Patterns do nothing for it. A slide with fewer than three loose shapes, or one that also draws pictures, icons or overlay shapes beside the grid, keeps its shapes loose.
 
 ## Composition
 
