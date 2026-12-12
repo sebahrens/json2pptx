@@ -33,7 +33,10 @@ import (
 type NativeDiagramRegion struct {
 	Bounds      types.BoundingBox
 	ThemeColors []types.ThemeColor
-	FontName    string
+	// ColorMap is the slide master's <p:clrMap> (nil = identity); a master
+	// that maps bg1 to a dark slot draws the diagram on a dark page.
+	ColorMap map[string]string
+	FontName string
 	// SlideIndex (0-based) and Path (the authored diagram's JSON pointer)
 	// locate the findings the placement emits.
 	SlideIndex int
@@ -231,7 +234,11 @@ func nativeSubFloorShapes(spec *types.DiagramSpec, bounds types.BoundingBox, reg
 }
 
 func (r NativeDiagramRegion) env() nativeDiagramEnv {
-	return nativeDiagramEnv{fontName: r.FontName, themeColors: r.ThemeColors}
+	env := nativeDiagramEnv{fontName: r.FontName, themeColors: r.ThemeColors}
+	if d, ok := patterns.NewDarkCanvas(r.ThemeColors, r.ColorMap, ""); ok {
+		env.dark = d
+	}
+	return env
 }
 
 func (r NativeDiagramRegion) site() nativeDiagramSite {

@@ -1303,3 +1303,7 @@ smart allocation preserving fixed shares, three envelope levels and twelve
 leaves. Grid column rules are decorative seams: clip them around spans and
 exclude them from content density/ink. Compact sibling equalisation compares
 only matching body/caption roles and preserves figures and readable floors.
+
+## Dark pages
+
+`patterns.ApplyCanvasColours` runs after peer-fill softening on every expanded pattern. It is a no-op unless the page is dark: a measured canvas under luminance 0.18, or (for gradient and picture canvases, which cannot be measured) a master `clrMap` that maps `bg1` to `dk1`/`dk2`. On a dark page, bare text is re-inked to at least 4.5:1 against the canvas; paper-coloured neutral surfaces become tints of the page and their text is re-inked against the new surface; pale accent tints become deep shades of the accent; full-strength brand accents are kept while they read, else step to the next theme accent; `dk1`/`dk2` rules turn `lt1`. Native diagrams get the same treatment in XML (`darkenNativeXML`), and svggen diagrams render with `dk1`/`lt1` swapped. Light pages are byte-identical. Dark surface fills name the `dk1`/`dk2` slot, never `bg1`, because the generator resolves scheme names literally. A layout's own title band (a filled shape behind a placeholder) is the surface its text is judged against.

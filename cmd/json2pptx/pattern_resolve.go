@@ -71,6 +71,9 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 	// Peer cards on light accents become a tint + accent rule instead of a
 	// wall of solid colour; runs before the ink fix so the text darkens.
 	patterns.SoftenPeerFills(expandCtx, p.Name, grid)
+	// On a dark page: pale surfaces become a step of the page and the ink
+	// that would vanish on it steps to a readable theme ink.
+	patterns.ApplyCanvasColours(expandCtx, grid)
 	// Keep the template's accents: swap unreadable pattern lt1 text for a
 	// readable theme ink instead of recolouring fills black.
 	patterns.ApplyReadableInk(expandCtx, grid)

@@ -1267,9 +1267,28 @@ func contrastSwapsToFindingsFor(swaps []generator.ContrastSwap, input *Presentat
 			},
 			Action: "info",
 		})
+		// A swap that still leaves the text below the large-text bar means no
+		// theme ink reads on its surface: the text is unreadable, which is a
+		// composition fault and not a note about a repair that worked.
+		if s.RatioAfter > 0 && s.RatioAfter < unreadableTextRatio {
+			findings = append(findings, patterns.FitFinding{
+				ValidationError: patterns.ValidationError{
+					Path: findingPath,
+					Code: patterns.ErrCodeContrastUnresolved,
+					Message: fmt.Sprintf(
+						"text on %s still reads at %.1f:1 on %s after the auto-fix (WCAG AA needs 3:1 for large and 4.5:1 for normal text); no theme ink reads on this surface — change its fill or move the text onto a panel",
+						s.Source, s.RatioAfter, s.BackgroundColor),
+				},
+				Action: "review",
+			})
+		}
 	}
 	return findings
 }
+
+// unreadableTextRatio is the contrast under which text left after the engine's
+// own fix counts as unreadable: the large-text bar, the lowest WCAG AA allows.
+const unreadableTextRatio = 3.0
 
 // AuthoredContrastSwapCell returns the authored text path and colour a
 // replace_color fix can act on: the swap is attributed to one shape of a raw

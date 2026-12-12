@@ -814,9 +814,9 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 	// mirroring the placeholder-based diagram path in processDiagramContent.
 	var themeColors []types.ThemeColor
 	if diagCtx != nil {
-		themeColors = diagCtx.ThemeColors
+		themeColors = generator.DarkDiagramTheme(diagCtx.ThemeColors, diagCtx.ColorMap)
 		if len(diagramSpec.Style.Colors) == 0 && len(diagCtx.ThemeColors) > 0 {
-			diagramSpec.Style.ThemeColors = diagCtx.ThemeColors
+			diagramSpec.Style.ThemeColors = themeColors
 		}
 		if len(diagramSpec.Style.Colors) == 0 && len(diagCtx.DataPalette) > 0 {
 			diagramSpec.Style.DataPalette = diagCtx.DataPalette
@@ -937,6 +937,7 @@ func generateNativeDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDA
 	}
 	if diagCtx != nil {
 		region.ThemeColors = diagCtx.ThemeColors
+		region.ColorMap = diagCtx.ColorMap
 		region.FontName = diagCtx.FontFamily
 	}
 	d, err := generator.GenerateGridNativeDiagram(cell.DiagramSpec, region, generator.DiagramAltTextFor(cell.DiagramSpec), alloc.AllocN)

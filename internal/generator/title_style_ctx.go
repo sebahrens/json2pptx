@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/utils"
@@ -17,6 +18,8 @@ type TitleFitContext struct {
 	// masterXMLCache holds raw master XML per path, for the inherited-color
 	// resolution the contrast pass needs (go-slide-creator-ucmgr).
 	masterXMLCache map[string][]byte
+	// darkCanvasCache memoises darkCanvasForLayout per layout.
+	darkCanvasCache map[string]*patterns.DarkCanvas
 }
 
 // masterPathForLayout returns the ZIP path of the slide master a layout

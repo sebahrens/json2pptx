@@ -73,6 +73,11 @@ var CompositionFaultWeight = map[string]int{
 	// never invented content, so they count.
 	patterns.ErrCodeExhibitFloating:  25,
 	patterns.ErrCodeExhibitTextSmall: 15,
+	// Text still under the large-text bar after the engine's own contrast fix
+	// is unreadable on the slide: a deck of them must not score in the 90s
+	// (go-slide-creator-0q0io). The refuse-class variant (a gradient that
+	// cannot be verified) keeps its action's weight.
+	patterns.ErrCodeContrastUnresolved: 25,
 }
 
 // unfixableImbalance reports a VERTICAL_IMBALANCE that names no edit

@@ -1179,6 +1179,7 @@ func (ctx *singlePassContext) resolveDiagramWithMetadata(slideNum int, item Cont
 		diagramSpec.Style = &types.DiagramStyle{}
 	}
 	layoutTheme := ctx.themeForSlide(slideNum)
+	layoutTheme.colors = DarkDiagramTheme(layoutTheme.colors, ctx.colorMapForLayout(ctx.slideContentMap[slideNum].LayoutID))
 	if len(diagramSpec.Style.Colors) == 0 && len(layoutTheme.colors) > 0 {
 		diagramSpec.Style.ThemeColors = layoutTheme.colors
 	}
