@@ -48,6 +48,10 @@ type BarChart struct {
 	config   BarChartConfig
 	logScale *LogScale // non-nil only for an explicitly requested log axis
 
+	// hbarRuleXs are the x positions of a horizontal chart's reference
+	// rules; a value label that would sit on one moves past it.
+	hbarRuleXs []float64
+
 	// xDisplayLabels holds wrapped x-axis tick text from AdaptXLabels
 	// (nil when labels are drawn verbatim).
 	xDisplayLabels []string
