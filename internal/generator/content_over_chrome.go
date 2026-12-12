@@ -103,18 +103,29 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 		return
 	}
 	pct := 0
-	if worst.limit > 0 && frame.Content.CY > 0 {
-		keep := worst.limit - types.EMUPerPoint*7 - frame.Content.Y // ~0.1in clear of the artwork
-		// A frame that already ends above the artwork cannot be tightened:
-		// the content was placed outside it (explicit bounds), and a cap
-		// would change nothing.
-		if p := int(keep * 100 / frame.Content.CY); p >= 20 && p < 100 && frame.Content.Bottom() > worst.limit {
-			pct = p
-		}
+	if worst.limit > 0 && frame.Content.Bottom() > worst.limit {
+		pct = heightCapPct(worst.limit, frame.Content.Y, frame.Content.CY)
 	}
 	idx := slideNum - ctx.calculateStartingSlideNum()
 	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
 		float64(worst.overlap)/types.EMUPerInch, pct))
+}
+
+// heightCapPct is the max_height_pct (share of the content frame's height) that
+// ends a pattern about 0.1in above limit, the top of the artwork it crosses, or
+// 0 when no cap in 20-99 does: a frame that already ends above the artwork
+// cannot be tightened (the content was placed outside it by explicit bounds),
+// and under 20% would leave no exhibit. Applying the cap through repair_slide
+// (set_max_height_pct) re-expands the pattern in Y .. Y+CY*pct/100.
+func heightCapPct(limit, contentY, contentCY int64) int {
+	if limit <= 0 || contentCY <= 0 {
+		return 0
+	}
+	keep := limit - types.EMUPerPoint*7 - contentY // ~0.1in clear of the artwork
+	if p := int(keep * 100 / contentCY); p >= 20 && p < 100 {
+		return p
+	}
+	return 0
 }
 
 func drawnLabel(d footerObstacle) string {

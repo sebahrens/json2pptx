@@ -91,6 +91,8 @@ type slotField struct {
 	ExtraSem []string
 	Diagram  *types.DiagramSpec
 	Table    *deckinput.TableInput
+	// Groups are headed bullet groups: a bold header over its bullets.
+	Groups []deckinput.BulletGroupInput
 }
 
 // Pseudo slots: slide-level fields that need no placeholder. A title layout
@@ -141,6 +143,9 @@ var kindBinders = map[string]kindBinder{
 	"chart_insight": {extract: chartSlots},
 	"table":         {extract: tableSlots},
 	"comparison":    {columns: true, extract: comparisonSlots},
+	"next_steps":    {extract: nextStepsSlots},
+	"agenda":        {extract: agendaSlots},
+	"checklist":     {extract: checklistSlots},
 
 	"executive_summary": {columns: true, extract: execSummarySlots},
 }
@@ -212,6 +217,9 @@ var kindSlotVocabulary = map[string]string{
 	"chart_insight": "title, chart, body (the insights)",
 	"table":         "title, table",
 	"comparison":    "title, body, body_2, body_3 … (one per column: header, then items)",
+	"next_steps":    "title, body (the actions, then the decisions)",
+	"agenda":        "title, body (the sections)",
+	"checklist":     "title, body (the items)",
 
 	"executive_summary": "title, body, body_2, body_3 … (one per point: lead, then support)",
 }
@@ -487,6 +495,9 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	if !bindable || len(candidates) == 0 {
 		return out
 	}
+	if in.Title == "" && kind == "agenda" {
+		in.Title = AgendaDefaultTitle
+	}
 	fields, count, extracted := binder.extract(in)
 	if !extracted {
 		out.Reason = "the slide's content cannot be mapped onto slots"
@@ -715,6 +726,12 @@ func slotLen(f slotField) int {
 	for _, b := range f.Bullets {
 		n += runeLen(b)
 	}
+	for _, g := range f.Groups {
+		n += runeLen(g.Header)
+		for _, b := range g.Bullets {
+			n += runeLen(b)
+		}
+	}
 	return n
 }
 
@@ -737,8 +754,23 @@ func layoutMisfit(l KindLayout, fields []slotField, binder kindBinder, count int
 		if n := slotLen(f); maxChars > 0 && n > maxChars && other == "" && f.Slot != "title" {
 			other = fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, n)
 		}
-		if box, ok := l.Boxes[f.Slot]; ok && other == "" {
+		if box, ok := l.Boxes[f.Slot]; ok && other == "" && f.Table != nil {
+			cells := [][]string{f.Table.Headers}
+			for _, r := range f.Table.Rows {
+				row := make([]string, len(r))
+				for i, c := range r {
+					row[i] = c.Content
+				}
+				cells = append(cells, row)
+			}
+			if !box.FitsTable(cells) {
+				other = fmt.Sprintf("slot %q is too small for the slide's table at a readable size", f.Slot)
+			}
+		} else if ok && other == "" {
 			paras := append([]string{f.Text}, f.Bullets...)
+			for _, g := range f.Groups {
+				paras = append(append(paras, g.Header), g.Bullets...)
+			}
 			if fits, _ := box.Fits(paras); !fits {
 				other = fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
 			}
@@ -797,6 +829,8 @@ func appendSlotField(slide *deckinput.SlideInput, in Input, l KindLayout, f slot
 			Path: f.Image.Path, URL: f.Image.URL, Alt: firstNonEmpty(f.Image.Alt, f.Text), Fit: f.Image.Fit, FocalPoint: f.Image.FocalPoint,
 		}}
 		field = "image_value"
+	case len(f.Groups) > 0:
+		c, field = deckinput.ContentInput{PlaceholderID: id, Type: "bullet_groups", BulletGroupsValue: &deckinput.BulletGroupsInput{Groups: f.Groups}}, "bullet_groups_value"
 	case len(f.Bullets) > 0 && f.Text != "":
 		c, field = bodyAndBulletsContent(id, f.Text, f.Bullets), "body_and_bullets_value"
 	case len(f.Bullets) > 0:
