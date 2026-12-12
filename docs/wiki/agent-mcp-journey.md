@@ -101,8 +101,13 @@ read by section, in the memo's order: a table is a `table` seed, a series of
 three or more periods a `chart_insight`, enumerated options an `option_matrix`
 (the Recommendation section picks `recommended`), "label n; label n. Total n" a
 `bridge`, dated bullets a `roadmap`, risks rated in brackets a `risk_heatmap`,
-the decisions requested `next_steps`; markdown markers are stripped from the
-title and facts (`go-slide-creator-h4kyd`). A brief that lists its
+the decisions requested `next_steps`; a conceptual section of three or more
+entries and no figures is routed by its shape: steps in order a `process`,
+layers an `architecture`, who-decides-what a two-column `table`, named things
+with a description `pillars`, plain statements an `executive_summary` (entries
+cut to a kind's budget keep their full text in the slot's `facts[]`); no
+`kpi_snapshot` or `image_case` is drafted where the memo holds no figures;
+markdown markers are stripped from the title and facts (`go-slide-creator-h4kyd`). A brief that lists its
 slides ("Slides: …", "Outline: …", "Slide 1: …") gets one slot per item, and the
 facts of its other sentences are routed into those slots' `facts[]`; a list
 after a label about one slide ("A chart slide shows the market: 2021 EUR 8.1bn,
