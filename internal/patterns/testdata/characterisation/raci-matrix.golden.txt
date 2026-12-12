@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid c8bc537313e99a73
-exemplar+empty-overrides	validate=ok expand=grid c8bc537313e99a73
+exemplar	validate=ok expand=grid 11c95779d0a9ab99
+exemplar+empty-overrides	validate=ok expand=grid 11c95779d0a9ab99
 zero-values	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values': missing properties 'roles', 'activities'"} src="" authored=false
 values-nil/validate	ERR raci-matrix: values must be an object
 values-nil/expand	expand-err ERR raci-matrix: values must be an object
@@ -43,13 +43,13 @@ values.activities/empty-object	validate=VE {"pattern":"raci-matrix","path":"valu
 values.activities/bogus-enum	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities': got string, want array"} src="" authored=false
 values.activities/repeat-1	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities': minItems: got 1, want 3"} src="" authored=false
 values.activities/repeat-2	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities': minItems: got 2, want 3"} src="" authored=false
-values.activities/repeat-3	validate=ok expand=grid 65168c2525da868f
-values.activities/repeat-5	validate=ok expand=grid 3e18e5a192b12fae
-values.activities/repeat-7	validate=ok expand=grid f8aee939bad3c7e3
-values.activities/repeat-9	validate=ok expand=grid bbcf00285606336f
+values.activities/repeat-3	validate=ok expand=grid 131995ee9d5b96c2
+values.activities/repeat-5	validate=ok expand=grid d1c12c5920dd18fc
+values.activities/repeat-7	validate=ok expand=grid 988c34fdc0ad788a
+values.activities/repeat-9	validate=ok expand=grid 8725db52cf9e54bd
 values.activities/repeat-13	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities': maxItems: got 13, want 10"} src="" authored=false
 values.activities/repeat-25	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities': maxItems: got 25, want 10"} src="" authored=false
-values.activities[0]/delete	validate=ok expand=grid 124c98a014a945eb
+values.activities[0]/delete	validate=ok expand=grid 601debce8b46178a
 values.activities[0]/null	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/0': got null, want object"} src="" authored=false
 values.activities[0]/empty-string	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/0': got string, want object"} src="" authored=false
 values.activities[0]/blank-string	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/0': got string, want object"} src="" authored=false
@@ -127,7 +127,7 @@ values.activities[0].scores[1]/bool	validate=VE {"pattern":"raci-matrix","path":
 values.activities[0].scores[1]/empty-array	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/0/scores/1': got array, want string"} src="" authored=false
 values.activities[0].scores[1]/empty-object	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/0/scores/1': got object, want string"} src="" authored=false
 values.activities[0].scores[1]/bogus-enum	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/0/scores/1': value must be one of 'R', 'A', 'C', 'I', '-', 'R/A', 'A/R', ''"} src="" authored=false
-values.activities[1]/delete	validate=ok expand=grid a2329f1a3e5c5099
+values.activities[1]/delete	validate=ok expand=grid c0655e3cda13afe1
 values.activities[1]/null	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/1': got null, want object"} src="" authored=false
 values.activities[1]/empty-string	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/1': got string, want object"} src="" authored=false
 values.activities[1]/blank-string	validate=VE {"pattern":"raci-matrix","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/raci-matrix#'\n- at '/values/activities/1': got string, want object"} src="" authored=false

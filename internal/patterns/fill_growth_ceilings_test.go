@@ -118,3 +118,29 @@ func TestArchStackComponentSizesFollowTypeScale(t *testing.T) {
 		t.Errorf("presentation = %v / %v, want 18 / at least 14", h, b)
 	}
 }
+
+// go-slide-creator-yuw4b: the raci table's row may take the frame the legend
+// leaves, so the generator's table grow (generator.TableGrowCeiling) can spend
+// it on type and row pitch under the deck's type scale; compact keeps the
+// written height.
+func TestRaciTableRowTakesTheFrameUnlessCompact(t *testing.T) {
+	p, _ := Default().Get("raci-matrix")
+	rowFor := func(mode string) (lo, hi float64) {
+		ctx := fillCtx(4300000)
+		ctx.TypeScale = mode
+		values := p.(interface{ ExemplarValues() any }).ExemplarValues().(*map[string]any)
+		grid, err := p.Expand(ctx, values, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return grid.Rows[0].MinHeight, grid.Rows[0].MaxHeight
+	}
+	if lo, hi := rowFor("compact"); lo != hi {
+		t.Errorf("compact table row %v..%v, want the written height", lo, hi)
+	}
+	lo, hi := rowFor("comfortable")
+	_, areaH := sizingAreaPt(fillCtx(4300000))
+	if hi <= lo || hi > areaH {
+		t.Errorf("comfortable table row %v..%v, want room to grow inside the %vpt frame", lo, hi, areaH)
+	}
+}

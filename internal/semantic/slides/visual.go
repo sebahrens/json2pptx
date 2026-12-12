@@ -544,10 +544,10 @@ func compileProcessStrip(in Input, steps []processStepDetail) (*deckinput.SlideI
 	for _, st := range steps {
 		strip = append(strip, numberedStep{Label: st.Label, Body: st.Description})
 	}
-	// Four stacked boxes read as a list; five or six as a run, which is what the
-	// chevron style is for.
+	// Steps are a sequence, and chevrons with the descriptions under them fill
+	// the body where stacked boxes filled a third of it (go-slide-creator-yuw4b).
 	style := "stacked-box"
-	if len(strip) >= 5 {
+	if len(strip) >= 3 {
 		style = "chevron"
 	}
 	encoded, err := json.Marshal(numberedStepStripValues{Style: style, Steps: strip})
