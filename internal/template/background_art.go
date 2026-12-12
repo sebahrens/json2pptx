@@ -32,7 +32,23 @@ const (
 	bgArtDiff = 48
 )
 
-var bgBlipRe = regexp.MustCompile(`(?s)<p:bg>.*?<a:blip[^>]*?r:embed="([^"]+)"`)
+var (
+	bgSpanRe = regexp.MustCompile(`(?s)<p:bg>.*?</p:bg>`)
+	bgBlipRe = regexp.MustCompile(`<a:blip[^>]*?r:embed="([^"]+)"`)
+)
+
+// backgroundBlip returns the relationship id of the picture the part's
+// background (its <p:bg>, and only that) is filled with.
+func backgroundBlip(data []byte) []byte {
+	span := bgSpanRe.Find(data)
+	if span == nil {
+		return nil
+	}
+	if m := bgBlipRe.FindSubmatch(span); m != nil {
+		return m[1]
+	}
+	return nil
+}
 
 // backgroundArtRegion returns the bottom-edge artwork of the layout's (else the
 // master's) background picture, in slide EMU.
@@ -40,18 +56,7 @@ func (r *Reader) backgroundArtRegion(layoutPath string, layoutData []byte, maste
 	if slideW <= 0 || slideH <= 0 {
 		return types.DecorRegion{}, false
 	}
-	part, data := layoutPath, layoutData
-	if !bgBlipRe.Match(layoutData) {
-		if hasBackground(layoutData) {
-			return types.DecorRegion{}, false // a solid or gradient layout background hides the master's
-		}
-		part, data = masterPath, masterData
-	}
-	m := bgBlipRe.FindSubmatch(data)
-	if m == nil || part == "" {
-		return types.DecorRegion{}, false
-	}
-	media, ok := r.relationshipTarget(part, string(m[1]))
+	media, ok := r.backgroundMedia(layoutPath, layoutData, masterPath, masterData)
 	if !ok {
 		return types.DecorRegion{}, false
 	}
@@ -64,6 +69,23 @@ func (r *Reader) backgroundArtRegion(layoutPath string, layoutData []byte, maste
 		X: region.X * slideW / bgArtGrid, Y: region.Y * slideH / bgArtGrid,
 		Width: region.Width * slideW / bgArtGrid, Height: region.Height * slideH / bgArtGrid,
 	}, true
+}
+
+// backgroundMedia resolves the picture the layout's (else the master's)
+// background is filled with.
+func (r *Reader) backgroundMedia(layoutPath string, layoutData []byte, masterPath string, masterData []byte) (string, bool) {
+	part, data := layoutPath, layoutData
+	if backgroundBlip(layoutData) == nil {
+		if hasBackground(layoutData) {
+			return "", false // a solid or gradient layout background hides the master's
+		}
+		part, data = masterPath, masterData
+	}
+	id := backgroundBlip(data)
+	if id == nil || part == "" {
+		return "", false
+	}
+	return r.relationshipTarget(part, string(id))
 }
 
 func hasBackground(data []byte) bool { return bytes.Contains(data, []byte("<p:bg>")) }
@@ -184,4 +206,60 @@ func bottomArt(img image.Image) (types.DecorRegion, bool) {
 		return types.DecorRegion{}, false
 	}
 	return types.DecorRegion{X: int64(left), Y: int64(top), Width: int64(right - left + 1), Height: int64(g - top)}, true
+}
+
+// busyStats reduces img to the sample grid and measures the area content is
+// drawn on (the middle 80% by the rows 15% to 55%): the share of samples that differ from the
+// picture's most common colour (4 bits a channel) by more than bgArtDiff on any
+// channel, and the share whose right or lower neighbour differs by that much.
+// Art along the edges (a logo block, a footer band) is not counted.
+func busyStats(img image.Image) (nonDominant, edge float64) {
+	b := img.Bounds()
+	if b.Dx() < 8 || b.Dy() < 8 {
+		return 0, 0
+	}
+	const g = bgArtGrid
+	var px [g][g][3]int
+	for y := 0; y < g; y++ {
+		for x := 0; x < g; x++ {
+			r, gr, bl, _ := img.At(b.Min.X+x*b.Dx()/g, b.Min.Y+y*b.Dy()/g).RGBA()
+			px[y][x] = [3]int{int(r >> 8), int(gr >> 8), int(bl >> 8)}
+		}
+	}
+	x0, x1, y0, y1 := g/10, g*9/10, g*15/100, g*55/100
+	counts := map[[3]int]int{}
+	for y := y0; y < y1; y++ {
+		for x := x0; x < x1; x++ {
+			c := px[y][x]
+			counts[[3]int{c[0] >> 4, c[1] >> 4, c[2] >> 4}]++
+		}
+	}
+	var ref [3]int
+	best := 0
+	for k, n := range counts {
+		if n > best {
+			best, ref = n, [3]int{k[0]<<4 + 8, k[1]<<4 + 8, k[2]<<4 + 8}
+		}
+	}
+	differs := func(a, c [3]int) bool {
+		for i := range a {
+			if d := a[i] - c[i]; d < -bgArtDiff || d > bgArtDiff {
+				return true
+			}
+		}
+		return false
+	}
+	var far, edges int
+	for y := y0; y < y1; y++ {
+		for x := x0; x < x1; x++ {
+			if differs(px[y][x], ref) {
+				far++
+			}
+			if (x+1 < x1 && differs(px[y][x], px[y][x+1])) || (y+1 < y1 && differs(px[y][x], px[y+1][x])) {
+				edges++
+			}
+		}
+	}
+	n := float64((x1 - x0) * (y1 - y0))
+	return float64(far) / n, float64(edges) / n
 }

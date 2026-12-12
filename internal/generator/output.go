@@ -1000,6 +1000,7 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 	}
 
 	ctx.reportContentOverChrome(slideNum, slideData)
+	ctx.reportBusyBackground(slideNum)
 
 	slideData, err = ctx.insertTakeawayAndSource(slideNum, slideData, linkIDs)
 	if err != nil {

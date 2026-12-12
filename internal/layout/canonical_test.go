@@ -68,6 +68,22 @@ func TestResolveTitleRolePrefersCoverOverSectionDivider(t *testing.T) {
 	}
 }
 
+// A content role prefers a layout whose artwork is not spread over the page; a
+// busy layout stays the answer when it is all the template has
+// (go-slide-creator-vp9ll).
+func TestResolveContentRolePrefersPlainLayoutOverBusyOne(t *testing.T) {
+	title := types.PlaceholderInfo{ID: "title", Type: types.PlaceholderTitle, Bounds: types.BoundingBox{Y: 100, Width: 10, Height: 10}}
+	body := types.PlaceholderInfo{ID: "body", Type: types.PlaceholderBody}
+	busy := types.LayoutMetadata{ID: "slideLayout2", Name: "One Content", Tags: []string{"content"}, BusyBackground: true, Placeholders: []types.PlaceholderInfo{title, body}}
+	plain := types.LayoutMetadata{ID: "slideLayout3", Name: "Plain Content", Tags: []string{"content"}, Placeholders: []types.PlaceholderInfo{title, body}}
+	if got, ok := ResolveCanonicalLayoutID("content", []types.LayoutMetadata{busy, plain}); !ok || got != "slideLayout3" {
+		t.Errorf("content resolved to %q (%v), want the plain slideLayout3", got, ok)
+	}
+	if got, ok := ResolveCanonicalLayoutID("content", []types.LayoutMetadata{busy}); !ok || got != "slideLayout2" {
+		t.Errorf("content resolved to %q (%v), want slideLayout2 when it is the only one", got, ok)
+	}
+}
+
 func TestResolveCanonicalLayoutID_Passthrough(t *testing.T) {
 	// slideLayoutN passes through unchanged
 	id, ok := ResolveCanonicalLayoutID("slideLayout3", consultingLayouts)

@@ -16,7 +16,7 @@ func init() {
 		Code:        ErrCodeContentOverChrome,
 		Summary:     "Drawn content (shapes, a table, a picture) crosses the template's footer band, logo or other artwork.",
 		Severity:    "review",
-		WhenEmitted: "Generation measures the finished slide: every non-placeholder shape, table and picture against the artwork the slide's layout and master draw (a logo tab, an edge stripe, a header or footer band) and the top of the footer chrome. A crossing of more than 0.05in on both axes is reported once per slide, naming the shape, the artwork and the overlap; fix.params.overlap_in, fix.params.chrome and fix.params.max_height_pct (the height cap, in percent of the content area, that clears the artwork) say how far and by how much. A full-bleed picture is CHROME_OVER_IMAGE's business, not this one's. Costs 25 points on its slide; it counts toward the gate's problem-slide share.",
+		WhenEmitted: "Generation measures the finished slide: every non-placeholder shape, table and picture against the artwork the slide's layout and master draw (a logo tab, an edge stripe, a header or footer band) and the top of the footer chrome. A crossing of more than 0.05in on both axes is reported once per slide, naming the shape, the artwork and the overlap; fix.params.overlap_in, fix.params.chrome and fix.params.max_height_pct (the height cap, in percent of the content area, that clears the artwork) say how far and by how much. A full-bleed picture is CHROME_OVER_IMAGE's business, not this one's. A content slide on a layout whose artwork is spread over the page (picture cut-outs covering a quarter of the slide, a busy background picture) is reported once per deck at /slides, naming the layout, with fix.params.layout. Costs 25 points on its slide; it counts toward the gate's problem-slide share.",
 		RemediationSteps: []string{
 			"Cap the exhibit's height with set_max_height_pct (fix.params.max_height_pct) so its bottom edge clears the artwork.",
 			"Or move the content up, give the slide a layout whose artwork leaves the area free, or drop the element that reaches the chrome.",
@@ -24,6 +24,30 @@ func init() {
 		ExampleBefore: `{"kind":"pillars","title":"Three pillars rest on shared enablers"}  // the foundation row sits on the logo tab`,
 		ExampleAfter:  `Apply fix.kind set_max_height_pct with fix.params.max_height_pct (88): the foundation row ends above the logo tab.`,
 		RelatedCodes:  []string{ErrCodeFooterCollision, ErrCodeChromeCollision, ErrCodeChromeOverImage},
+	}
+}
+
+// ContentOverBusyBackground builds the deck-level CONTENT_OVER_CHROME review
+// finding for a content slide on a layout whose artwork is spread over the page
+// (go-slide-creator-vp9ll). It is emitted once per deck, at path, naming the
+// layout and the first slide on it.
+func ContentOverBusyBackground(path string, slideNum int, layoutName string) FitFinding {
+	hint := "use a plainer layout of the same template for content slides (a flat background, artwork at the edges only), or accept that text and exhibits sit on the artwork"
+	params := map[string]any{
+		"path":   path,
+		"layout": layoutName,
+		"chrome": "background artwork spread over the page",
+		"hint":   hint,
+	}
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path: path,
+			Code: ErrCodeContentOverChrome,
+			Message: fmt.Sprintf("slide %d: layout %q draws artwork over the whole page, so the content frame cannot keep text and exhibits clear of it; %s",
+				slideNum, layoutName, hint),
+			Fix: &FixSuggestion{Kind: "review", Params: params},
+		},
+		Action: "review",
 	}
 }
 

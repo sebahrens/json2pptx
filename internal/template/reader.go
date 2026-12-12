@@ -11,6 +11,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 
@@ -26,6 +27,10 @@ type Reader struct {
 	closed    bool
 	tblStyles *tableStyleIndex // lazy; created on first ResolveTableStyleID call
 
+	// overlay holds parts that replace or extend the ZIP's (a synthesized
+	// layout and its relationships); see WithOverlay.
+	overlay map[string][]byte
+
 	layoutMu  sync.Mutex
 	layoutXML map[string]*parsedLayout // slide layout parts parsed once, by path
 	bgArt     map[string]bgArtEntry    // picture-background art analysis, by media path
@@ -35,6 +40,35 @@ type Reader struct {
 // The caller retains ownership of z and must keep it open while using Reader.
 func BorrowOpenZIP(path string, z *zip.ReadCloser) *Reader {
 	return &Reader{path: path, zip: z, borrowed: true}
+}
+
+// WithOverlay returns a reader over the same template with parts replaced or
+// added: the synthesized layouts a generation run adds, so the profile reads
+// their footers, artwork and placeholders like any other layout. The hash
+// carries the overlay, so cached profiles never mix the two. The original
+// reader keeps ownership of the ZIP; closing the returned reader is a no-op.
+func (r *Reader) WithOverlay(parts map[string][]byte) *Reader {
+	if r == nil || len(parts) == 0 {
+		return r
+	}
+	names := make([]string, 0, len(parts))
+	for name := range parts {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	h := sha256.New()
+	h.Write([]byte(r.hash))
+	overlay := make(map[string][]byte, len(parts))
+	for _, name := range names {
+		clean, ok := safeZipName(name)
+		if !ok {
+			continue
+		}
+		overlay[clean] = parts[name]
+		h.Write([]byte(clean))
+		h.Write(parts[name])
+	}
+	return &Reader{path: r.path, hash: hex.EncodeToString(h.Sum(nil)), zip: r.zip, borrowed: true, overlay: overlay}
 }
 
 // notFoundError is OpenTemplate's error for a path with no file. It matches
@@ -126,6 +160,9 @@ func (r *Reader) hasFile(name string) bool {
 	if !ok {
 		return false
 	}
+	if _, ok := r.overlay[safe]; ok {
+		return true
+	}
 	for _, f := range r.zip.File {
 		entryName, entryOK := safeZipName(f.Name)
 		if !entryOK {
@@ -143,6 +180,9 @@ func (r *Reader) ReadFile(name string) ([]byte, error) {
 	safe, ok := safeZipName(name)
 	if !ok {
 		return nil, fmt.Errorf("unsafe file name: %q", name)
+	}
+	if data, ok := r.overlay[safe]; ok {
+		return data, nil
 	}
 	for _, f := range r.zip.File {
 		entryName, entryOK := safeZipName(f.Name)
@@ -181,6 +221,7 @@ func safeZipName(name string) (string, bool) {
 // Entries whose names contain path-traversal sequences are silently skipped.
 func (r *Reader) ListFiles(pattern string) ([]string, error) {
 	var matches []string
+	seen := make(map[string]bool)
 	for _, f := range r.zip.File {
 		name, ok := safeZipName(f.Name)
 		if !ok {
@@ -190,11 +231,19 @@ func (r *Reader) ListFiles(pattern string) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("invalid pattern %s: %w", pattern, err)
 		}
-		if matched {
+		if matched && !seen[name] {
+			seen[name] = true
 			matches = append(matches, name)
 		}
 	}
-	return matches, nil
+	var added []string
+	for name := range r.overlay {
+		if matched, err := filepath.Match(pattern, name); err == nil && matched && !seen[name] {
+			added = append(added, name)
+		}
+	}
+	sort.Strings(added)
+	return append(matches, added...), nil
 }
 
 // Path returns the template file path.

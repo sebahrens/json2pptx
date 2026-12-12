@@ -20,7 +20,7 @@ func (ctx *singlePassContext) loadTemplateProfile(templatePath string) {
 		return
 	}
 	defer func() { _ = reader.Close() }()
-	profile, err := template.BuildProfile(reader)
+	profile, err := template.BuildProfile(reader.WithOverlay(ctx.syntheticFiles))
 	if err != nil {
 		slog.Debug("template profile build failed; chrome uses slide fallback", slog.String("error", err.Error()))
 		return

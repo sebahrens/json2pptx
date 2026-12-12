@@ -613,6 +613,12 @@ func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
 	if c.IsVariant() {
 		key.variant = 1
 	}
+	if c.BusyBackground && canonical != "title" && canonical != "section" && canonical != "closing" {
+		// Artwork spread over the page leaves a content slide nowhere clear
+		// to sit: a plainer layout of the same role goes first
+		// (go-slide-creator-vp9ll).
+		key.variant = 1
+	}
 	if key.number < 0 {
 		key.number = 1 << 30
 	}

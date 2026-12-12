@@ -79,6 +79,7 @@ type decorShape struct {
 			Scheme *decorColor `xml:"schemeClr"`
 		} `xml:"solidFill"`
 		Gradient *struct{} `xml:"gradFill"`
+		Blip     *struct{} `xml:"blipFill"`
 	} `xml:"spPr"`
 }
 
@@ -94,13 +95,26 @@ func parseDecorRegions(data []byte, source string) ([]types.DecorRegion, error) 
 		return nil, fmt.Errorf("parse %s decorative shapes: %w", source, err)
 	}
 	regions := make([]types.DecorRegion, 0, len(doc.Shapes))
-	collectDecorRegions(decorTree(doc), nil, source, &regions)
+	collectDecorRegions(decorTree(doc), nil, source, false, &regions)
+	return regions, nil
+}
+
+// parseArtRegions returns the pictures and the shapes filled with a picture (a
+// cut-out figure, a brush stroke): the artwork a busy-background reading
+// counts. The content frame reserves only part of it (decor regions).
+func parseArtRegions(data []byte, source string) ([]types.DecorRegion, error) {
+	var doc decorDocument
+	if err := xml.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("parse %s artwork: %w", source, err)
+	}
+	var regions []types.DecorRegion
+	collectDecorRegions(decorTree(doc), nil, source, true, &regions)
 	return regions, nil
 }
 
 // collectDecorRegions walks a shape tree and its groups, mapping each child
 // through the group transforms above it (innermost first).
-func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source string, regions *[]types.DecorRegion) {
+func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source string, artOnly bool, regions *[]types.DecorRegion) {
 	add := func(name string, x, y, cx, cy int64) {
 		for i := len(parents) - 1; i >= 0; i-- {
 			x, y, cx, cy = mapDecorGroupBox(x, y, cx, cy, parents[i])
@@ -111,7 +125,7 @@ func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source strin
 	}
 	for _, shape := range tree.Shapes {
 		p := shape.Properties
-		if shape.NV.NVP.PH != nil || (p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
+		if shape.NV.NVP.PH != nil || (artOnly && p.Blip == nil) || (!artOnly && p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
 			continue
 		}
 		if p.Solid != nil {
@@ -133,7 +147,7 @@ func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source strin
 	}
 	for _, group := range tree.Groups {
 		chain := append(append([]*decorGroupXfrm(nil), parents...), group.Properties.Xfrm)
-		collectDecorRegions(group.decorTree, chain, source, regions)
+		collectDecorRegions(group.decorTree, chain, source, artOnly, regions)
 	}
 }
 
