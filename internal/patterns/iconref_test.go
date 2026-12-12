@@ -250,7 +250,7 @@ func TestCardGrid_ExpandPassesThroughRichIcon(t *testing.T) {
 		plainVals := &CardGridValues{Columns: 2, Rows: 1, Cells: []CardGridCell{
 			{Header: "Brand", Body: "Custom"}, {Header: "Other", Body: "Bundled"},
 		}}
-		plain, err := p.Expand(ExpandContext{}, plainVals, nil, nil)
+		plain, err := p.Expand(ExpandContext{}, plainVals, &CardGridOverrides{Style: cardGridStyleOpen}, nil)
 		if err != nil {
 			t.Fatalf("Expand (no icons): %v", err)
 		}

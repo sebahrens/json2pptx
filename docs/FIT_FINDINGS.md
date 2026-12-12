@@ -2228,6 +2228,8 @@ The union of the slide's content "ink" covers too little of the safe content are
 
 **At the type ceiling (go-slide-creator-jbugk).** The ceiling a grown text may reach follows the template's own body placeholder size (`ContentZone.BodyPt`, plumbed once through `ExpandContext` and the grid): 18pt on a 20pt-body template, 14pt on a narrow one, 20pt for a table (`generator.TableGrowCeilingFor`). A raw grid, table or regions slide whose content spans under 55% of the content area's height with its type already at that ceiling reports `SLIDE_UNDERUSED` with `fix.params.type_ceiling_pt`; a named pattern or compose slide is placed by the composition policy and judged by the coverage rule below, and a compact deck or hero statement is exempt.
 
+**Pattern slides at the ceiling (go-slide-creator-jbugk, W2-FILL-4).** A pattern slide whose block still spans 45-55% of the content area after the composition policy's growth is reported with this reason (`type_ceiling_pt` in the params). Under 45% the coverage and lower-band rules speak; a `compose` slide is placed on purpose and is not judged. The fix is executable (`swap_pattern` to the full-slide twin) only where a twin exists; otherwise it is advisory and the gate does not count it. Sparse single-row `card-grid` (2-4 cards with bodies) now draws neutral panels at 55-65% of the height, a lone `kpi-Nup` row grows its values to 54/60pt, and a sparse `timeline-horizontal` grows to date 28 / label 18 / body 14, so these report less often.
+
 **A pattern nested in a grid cell** (`rows[].cells[].pattern`) is measured as generation expands it, here and in `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`. Unexpanded, its cell read as empty and a slide half filled by a card-grid reported 5% coverage. A slide whose nested pattern cannot be expanded is not judged.
 
 **The threshold depends on whether the author imposed a restrictive size cap** (`fix.params.band_capped_by`):
@@ -2292,6 +2294,8 @@ Typical hits: a slide on a layout whose body placeholder sits off the reference 
 **Pattern:** the slide's pattern (empty for raw `shape_grid`)
 **Fix kind:** `set_vertical_align` (executable, `params.align: "center"`) on a pattern slide whose block is not already `center` / `stretch`; otherwise `add_detail_or_resize` (advisory)
 **Emitted at:** preflight, deterministic geometry
+
+**Body placeholder variant (go-slide-creator-yuw4b).** A bullet list in a body placeholder that fills 25-50% of the placeholder's height now reports `VERTICAL_IMBALANCE` (action `review`) with the executable fix `set_vertical_align` (`params.align: "center"`, `params.content` index, `params.placeholder_id`); `repair_slide` writes `content[].vertical_align: "center"` and the finding clears (`TestPlaceholderImbalanceFixClearsTheFinding`). An item that already carries `vertical_align` is skipped. Below 25% the advisory `SPARSE_PLACEHOLDER` is unchanged.
 
 The slide's grid content hugs one edge of the safe content area: the empty band above or below the ink is at least 1.25in and at least 30% of the zone height larger than the band on the other side — an empty band above a roadmap, or a row of cards pinned to the top (go-slide-creator-u9xfy). Centred content with equal margins is balanced and is not reported; slides with body placeholder content are skipped.
 

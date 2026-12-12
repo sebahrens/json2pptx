@@ -866,7 +866,13 @@ type SlideUsage struct {
 	// LowerBand is the share of the content area left empty beneath the
 	// slide's last ink (the lower-third rule, SlideLowerBandMaxFrac).
 	LowerBand float64
+	// Span is the share of the content area's height between the slide's
+	// first and last ink: the vertical extent the block reads at.
+	Span float64
 }
+
+// SlideIndex is the zero-based slide the usage was measured on.
+func (u SlideUsage) SlideIndex() int { return u.slide }
 
 // measureSlideUsage is the measurement behind SLIDE_UNDERUSED; ok is false
 // for a slide the finding does not judge.
@@ -877,8 +883,11 @@ func measureSlideUsage(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput,
 	// A restrictive author cap uses the stricter threshold. An uncapped raw
 	// grid needs different advice from a content-sized pattern.
 	u := SlideUsage{Pattern: patternName, Frac: InkCoverageFraction(ink, safe), source: BandCapSource(slide), Threshold: SlideUnderusedPatternMaxFrac}
-	_, band := lowerBand(ink, safe)
+	first, band := lowerBand(ink, safe)
 	u.LowerBand = float64(band) / float64(safe.CY)
+	if band > 0 {
+		u.Span = float64(safe.Y+safe.CY-band-first) / float64(safe.CY)
+	}
 	switch u.source {
 	case "author":
 		u.Threshold = SlideUnderusedMaxFrac
@@ -1110,6 +1119,11 @@ const lowerBandCentredSkewFrac = 0.10
 // still reads as a band with air above and below (go-slide-creator-jbugk).
 const CeilingUnderfilledMaxFrac = 0.55
 
+// ceilingPatternMinFrac is the least span a pattern slide's block may have to
+// be reported at the type ceiling: below it the coverage and lower-band
+// findings already name the slide.
+const ceilingPatternMinFrac = 0.45
+
 // wideCeilingEMU is the content width from which growth takes the wide ceiling
 // (shapegrid wideGridEMU: 10.5in).
 const wideCeilingEMU = 9601200
@@ -1135,14 +1149,14 @@ func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInp
 // (a centred row of KPIs, a three-step flow): the fix swaps in the full-slide
 // twin where the pattern has one, else it is advisory. A compact deck asks for
 // no growth and a hero statement is sparse by design: neither is reported. A
-// slide that names a pattern is not judged here either: the composition policy
-// places and sizes those blocks (a KPI row at the optical centre spans half the
-// area by design, held by TestExemplarsClearTheUnderusedThreshold) and
-// SLIDE_UNDERUSED / VERTICAL_IMBALANCE judge them; the finding covers what the
-// policy does not place: tables, raw grids and regions slides. A compose slide is
-// placed by the composition policy as well.
+// slide that names a pattern is reported only when its block still spans
+// ceilingPatternMinFrac..CeilingUnderfilledMaxFrac after the composition
+// policy's growth (under it the coverage and lower-band rules speak); a compose
+// slide is placed by the policy on purpose and is not judged here. The fix is
+// executable only where a full-slide twin exists (withFullSlideSwap), so the
+// quality gate counts it only then.
 func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt float64) *patterns.FitFinding {
-	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] || typeScale == "compact" || (slide != nil && (slide.Pattern != nil || slide.Compose != nil)) {
+	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] || typeScale == "compact" || (slide != nil && slide.Compose != nil) {
 		return nil
 	}
 	first, band := lowerBand(ink, safe)
@@ -1151,6 +1165,12 @@ func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Sli
 	}
 	span := float64(safe.Y+safe.CY-band-first) / float64(safe.CY)
 	if span >= CeilingUnderfilledMaxFrac {
+		return nil
+	}
+	// A pattern slide is placed and grown by the composition policy; only a
+	// block that still spans the 45-55% band after that growth is reported
+	// (under it SLIDE_UNDERUSED's coverage and lower-band rules speak).
+	if slide != nil && slide.Pattern != nil && span < ceilingPatternMinFrac {
 		return nil
 	}
 	ceiling := tokens.GrowBodyCeilingPt(typeScale, safe.CX >= wideCeilingEMU, bodyPt)

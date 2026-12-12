@@ -420,6 +420,7 @@ func (th *timelineHorizontal) expandDots(ctx ExpandContext, stops *TimelineHoriz
 	fit := measureTimelineDots(ctx, *stops, ovr, cellOverrides, accent)
 	n := len(*stops)
 
+	fit, dotPt, liftGap := timelineSparseLift(ctx, fit, ovr)
 	// A real timeline (go-slide-creator-7km8): an optional date row above a
 	// horizontal axis of accent dots joined by connector lines, with the stop
 	// label + body below each dot. Every row is content-sized and the block
@@ -431,7 +432,7 @@ func (th *timelineHorizontal) expandDots(ctx ExpandContext, stops *TimelineHoriz
 			// The dot keeps its size when a max_height_pct / bounds cap
 			// stretches the rows to fill the capped area: it grew with its
 			// row, 16pt dots drawn 55pt across (go-slide-creator-r684y).
-			MaxHeight: timelineDotSizePt,
+			MaxHeight: dotPt,
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "ellipse",
 				Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
@@ -446,8 +447,8 @@ func (th *timelineHorizontal) expandDots(ctx ExpandContext, stops *TimelineHoriz
 	}
 	rows = append(rows, jsonschema.GridRowInput{
 		Cells:     dotCells,
-		MinHeight: timelineDotSizePt,
-		MaxHeight: timelineDotSizePt,
+		MinHeight: dotPt,
+		MaxHeight: dotPt,
 		Connector: &jsonschema.ConnectorSpecInput{Style: "line", Color: accent, Width: timelineRulePt},
 	})
 	stopRow := jsonschema.GridRowInput{Cells: fit.stopCells, MaxHeight: fit.stopRowPt}
@@ -464,7 +465,7 @@ func (th *timelineHorizontal) expandDots(ctx ExpandContext, stops *TimelineHoriz
 	// gaps with its rows. Kept whole, the gaps took an area as short as they
 	// are and the rows were laid out in nothing — no text written, so nothing
 	// reported (go-slide-creator-wj8uz).
-	rowGap := ctx.Gap(timelineDotsRowGapPt)
+	rowGap := math.Max(ctx.Gap(timelineDotsRowGapPt), liftGap)
 	if !fit.fits() {
 		_, contentH := contentAreaPt(ctx)
 		gaps := rowGap * float64(len(rows)-1)
@@ -553,7 +554,7 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 	if ovr.LabelSize == 0 && ovr.BodySize == 0 && ovr.DateSize == 0 {
 		// The lead size is tried first: four short stops at 14pt are still a
 		// thin axis over an empty slide (go-slide-creator-yuw4b).
-		for _, size := range []float64{scaleLeadPt, scaleSubheadPt} {
+		for _, size := range []float64{scaleDisplayPt, scaleLeadPt, scaleSubheadPt} {
 			promoted := *ovr
 			// The body stays a step under the label and the date when they
 			// take the lead step: a bold 18pt label over an 18pt description
@@ -562,7 +563,16 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 			if size >= scaleLeadPt {
 				promoted.BodySize = scaleSubheadPt
 			}
-			fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, size, timelineTrimNone)
+			labelPt := size
+			if size >= scaleDisplayPt {
+				// The display step is the date's alone (a sparse timeline's
+				// date is its figure); the label keeps the lead step.
+				labelPt, promoted.BodySize = scaleLeadPt, scaleSubheadPt
+				if !timelineDatesHoldDisplay(ctx, stops) {
+					continue
+				}
+			}
+			fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, labelPt, timelineTrimNone)
 			_, contentH := contentAreaPt(ctx)
 			block := fit.dateRowPt + timelineDotSizePt + math.Max(fit.stopNeedPt, fit.modelStopPt) + 2*ctx.Gap(timelineDotsRowGapPt)
 			if fit.fits() && block <= contentH*timelineSparseMaxFrac && timelineStopsHoldLeadStep(ctx, stops) {
@@ -582,6 +592,26 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 		fit.stopRowPt = math.Max(fit.modelStopPt, math.Min(fit.stopNeedPt, fit.stopAvailPt))
 	}
 	return fit
+}
+
+// timelineDatesHoldDisplay reports whether every date of the stops is on one
+// line at the display step and at least one stop carries one: the date is the
+// figure of a sparse timeline, and a date that wraps is not.
+func timelineDatesHoldDisplay(ctx ExpandContext, stops TimelineHorizontalValues) bool {
+	contentW, _ := contentAreaPt(ctx)
+	textW := equalColumnWidthPt(contentW, len(stops), timelineDotsColGap(ctx, stops)) - 2*timelineInsetLR(len(stops))
+	font := ctx.Theme.BodyFont
+	dated := false
+	for _, stop := range stops {
+		if stop.Date == "" {
+			continue
+		}
+		dated = true
+		if measuredLines(stop.Date, font, true, scaleDisplayPt, textW*0.9) > 1 {
+			return false
+		}
+	}
+	return dated && timelineStopsHoldLeadStep(ctx, stops)
 }
 
 // timelineStopsHoldLeadStep reports whether every date stays on one line and
@@ -1083,4 +1113,46 @@ func buildChevronTextContent(stop TimelineStop, labelSize, bodySize float64, tex
 		paras = append(paras, textPara{Content: stop.Body, Size: bodySize, Color: textColor, Align: "ctr"})
 	}
 	return textOf("ctr", "ctr", paras...)
+}
+
+const (
+	// timelineSparseDotPt is the dot diameter of a sparse timeline: a few
+	// short stops set the axis as the slide's figure, not a hairline.
+	timelineSparseDotPt = 34.0
+	// timelineSparseFillFrac is the share of the content height a sparse
+	// timeline's block (dates, axis, stops, and the air between them) takes.
+	timelineSparseFillFrac = 0.55
+	// timelineSparseMaxGapPt caps the air between two rows of it: further
+	// apart, a date stops reading as the label of its dot.
+	timelineSparseMaxGapPt = 64.0
+)
+
+// timelineSparseLift is the dot size and row gap of a promoted sparse dots
+// timeline (measureTimelineDots took the lead step for it): the dot grows to
+// timelineSparseDotPt and the rows take the air that brings the block to
+// timelineSparseFillFrac of the content height, so a few short stops read as
+// an exhibit of the slide's own instead of a thin axis. Every other timeline
+// keeps timelineDotSizePt and the pattern's row gap.
+func timelineSparseLift(ctx ExpandContext, fit timelineDotsFit, ovr *TimelineHorizontalOverrides) (lifted timelineDotsFit, dotPt, gapPt float64) {
+	dotPt, gapPt = timelineDotSizePt, ctx.Gap(timelineDotsRowGapPt)
+	if !ctx.growsType() || ovr.LabelSize != 0 || ovr.BodySize != 0 || ovr.DateSize != 0 || fit.labelSize < scaleSubheadPt || !fit.fits() {
+		return fit, dotPt, gapPt
+	}
+	orig := fit
+	// The stop row hugs its text: the air goes between the rows, where it
+	// reads as the timeline's own spacing, not under the labels.
+	fit.stopRowPt = math.Ceil(fit.stopNeedPt) + 4
+	fit.modelStopPt = fit.stopRowPt
+	_, contentH := contentAreaPt(ctx)
+	rows := 2.0
+	if fit.dateRowPt > 0 {
+		rows = 3.0
+	}
+	block := fit.dateRowPt + timelineSparseDotPt + fit.stopRowPt
+	air := (timelineSparseFillFrac*contentH - block) / (rows - 1)
+	if air <= gapPt {
+		return orig, dotPt, gapPt
+	}
+	// Gaps follow the template's gutter like every pattern gap (Gap).
+	return fit, timelineSparseDotPt, math.Floor(math.Min(air, timelineSparseMaxGapPt) * ctx.GapScale())
 }

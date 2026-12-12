@@ -1,11 +1,11 @@
 {
   "col_gap": 16,
-  "row_gap": 6,
+  "row_gap": 21,
   "columns": 3,
   "rows": [
     {
-      "min_height": 54,
-      "max_height": 54,
+      "min_height": 66,
+      "max_height": 66,
       "cells": [
         {
           "shape": {
@@ -15,7 +15,7 @@
               "paragraphs": [
                 {
                   "content": "Q1 2025",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "accent1",
                   "align": "ctr"
@@ -34,7 +34,7 @@
               "paragraphs": [
                 {
                   "content": "Q2 2025",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "accent1",
                   "align": "ctr"
@@ -53,7 +53,7 @@
               "paragraphs": [
                 {
                   "content": "Q3 2025",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "accent1",
                   "align": "ctr"
@@ -67,11 +67,11 @@
       ]
     },
     {
-      "min_height": 18,
-      "max_height": 18,
+      "min_height": 34,
+      "max_height": 34,
       "cells": [
         {
-          "max_height": 18,
+          "max_height": 34,
           "fit": "contain",
           "shape": {
             "geometry": "ellipse",
@@ -80,7 +80,7 @@
           }
         },
         {
-          "max_height": 18,
+          "max_height": 34,
           "fit": "contain",
           "shape": {
             "geometry": "ellipse",
@@ -89,7 +89,7 @@
           }
         },
         {
-          "max_height": 18,
+          "max_height": 34,
           "fit": "contain",
           "shape": {
             "geometry": "ellipse",

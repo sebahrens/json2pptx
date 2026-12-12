@@ -43,7 +43,7 @@ values.cells/empty-object	decode: json: cannot unmarshal object into Go struct f
 values.cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
 values.cells/repeat-1	validate=ok expand=grid 5f8108117731bbb0 warnings=[]
 values.cells/repeat-2	validate=ok expand=grid 4d6cddd4aefc58a1 warnings=[]
-values.cells/repeat-3	validate=ok expand=grid 411b9db4c56a27e2 warnings=[]
+values.cells/repeat-3	validate=ok expand=grid 8ffdd8c51908a519 warnings=[]
 values.cells/repeat-5	validate=ok expand=grid 1d49af98e62ebe51 warnings=[]
 values.cells/repeat-7	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 7 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-9	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 9 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false

@@ -454,7 +454,7 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 				mode = grid.TypeScale
 			}
 			if plan != nil && len(plan.sizes) > 0 && mode != "compact" {
-				stepped := stepShapeText(cell.ShapeSpec, plan.sizes, grid.KeepTextSizes, plan.figureGrowth())
+				stepped := stepShapeText(cell.ShapeSpec, plan.sizes, grid.KeepTextSizes, plan.figureGrowth(), plan.figureCap())
 				stepFit(plan, cell.ShapeSpec, stepped, cell.Bounds, cell.TextInsets)
 				cell.ShapeSpec = stepped
 			}

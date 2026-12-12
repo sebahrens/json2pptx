@@ -631,6 +631,13 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 			item.FontSize = int(*ci.FontSize * 100)
 		}
 
+		switch ci.VerticalAlign {
+		case "", "top", "center", "bottom":
+			item.VerticalAlign = ci.VerticalAlign
+		default:
+			return nil, cliSlideErrorAt(slidepath.ContentField(slideNum-1, j, "vertical_align"), "slide %d, content %d: vertical_align must be top, center or bottom, got %q", slideNum, j+1, ci.VerticalAlign)
+		}
+
 		resolved, err := ci.ResolveValue()
 		if err != nil {
 			return nil, cliSlideErrorAt(slidepath.ContentIndex(slideNum-1, j), "slide %d, content %d: %w", slideNum, j+1, err)

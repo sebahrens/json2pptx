@@ -151,8 +151,10 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// 5.5.0 adds the raw slide field `takeaway_placement` and its enum
 	// (go-slide-creator-7m8fu).
 	// 5.6.0 adds raw chart_output, slide no_source, table cell bold / emphasis,
-	// table style highlight_rows and the grid grow fields.
-	const wantFingerprint = "9ad7b1b5362eb729"
+	// table style highlight_rows and the grid grow fields; the same wave adds the
+	// content item field `vertical_align` (go-slide-creator-yuw4b), which moved
+	// the hash to a4d122088cfd40d0.
+	const wantFingerprint = "a4d122088cfd40d0"
 
 	got := schemaFingerprint()
 

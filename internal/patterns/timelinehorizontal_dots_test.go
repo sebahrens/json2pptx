@@ -30,8 +30,8 @@ func TestTimelineDotsKeepTheirSizeInAStretchedRow(t *testing.T) {
 			continue
 		}
 		dots++
-		if got := float64(c.Bounds.CY) / types.EMUPerPoint; got > timelineDotSizePt+0.5 {
-			t.Errorf("dot is %.1fpt tall in a stretched row, want the %vpt it is designed at", got, float64(timelineDotSizePt))
+		if got := float64(c.Bounds.CY) / types.EMUPerPoint; got > timelineSparseDotPt+0.5 {
+			t.Errorf("dot is %.1fpt tall in a stretched row, want the %vpt it is designed at", got, float64(timelineSparseDotPt))
 		}
 	}
 	if dots != len(*vals) {

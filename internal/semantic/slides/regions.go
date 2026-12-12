@@ -191,6 +191,61 @@ func regionWeightOf(r map[string]any) float64 {
 	return 3
 }
 
+// Side-by-side columns (the columns arrangement) split the slide's WIDTH, and
+// a text region needs width in proportion to its longest line: three short
+// bullets beside a chart do not need the 43% the kind weights gave them, so
+// the chart takes the slack (go-slide-creator-2kee4). The need is the longest
+// line (bullet or body, capped where it wraps) at the body step the pane may
+// grow to, over the content width; a longer line keeps the default claim.
+const (
+	// regionTextCharPt is the width of one character of a pane's text at
+	// the 18pt growth ceiling, regionTextPadPt its bullet and inset, and
+	// regionColumnsWidthPt a 13.33in slide's content width.
+	regionTextCharPt     = 9.6
+	regionTextPadPt      = 48.0
+	regionColumnsWidthPt = 870.0
+	// regionTextWrapChars is the line length from which the text wraps and
+	// claims no more width.
+	regionTextWrapChars = 40
+	// regionTextMinShare is the least share of the width a text pane takes.
+	regionTextMinShare = 0.32
+)
+
+// regionColumnWeightOf is regionWeightOf for a region in a side-by-side split.
+func regionColumnWeightOf(r map[string]any) float64 {
+	def := regionWeightOf(r)
+	if strField(r, "kind") != RegionText {
+		return def
+	}
+	longest := regionTextLongestLine(r)
+	if longest <= 0 {
+		return def
+	}
+	share := (float64(min(longest, regionTextWrapChars))*regionTextCharPt + regionTextPadPt) / regionColumnsWidthPt
+	if share < regionTextMinShare {
+		share = regionTextMinShare
+	}
+	// The weight that gives the text that share beside a chart (weight 4).
+	w := regionWeight[RegionChart] * share / (1 - share)
+	if w >= def {
+		return def
+	}
+	return w
+}
+
+// regionTextLongestLine is the character count of the longest bullet or body
+// line of a text region.
+func regionTextLongestLine(r map[string]any) int {
+	longest := len([]rune(strField(r, "body")))
+	if bullets, ok := r["bullets"].([]any); ok {
+		for _, b := range bullets {
+			t, _ := scalarText(b)
+			longest = max(longest, len([]rune(t)))
+		}
+	}
+	return longest
+}
+
 // ResolveShares fills unset shares (0) with what the set ones leave, split in
 // proportion to weights (nil: equally), so the group sums to 100. It reports
 // an error when an unset share would fall under RegionMinSizePct or, with
@@ -400,6 +455,9 @@ func RegionGroupShares(body map[string]any) (axis, stack []float64, err error) {
 		for i, r := range regions {
 			shares[i] = RegionSizePct(r)
 			weights[i] = regionWeightOf(r)
+			if arrangement == ArrangeColumns {
+				weights[i] = regionColumnWeightOf(r)
+			}
 			unset[i] = shares[i] <= 0
 		}
 		axis, err = ResolveShares(shares, weights)

@@ -45,6 +45,10 @@ const (
 	// sparsePlaceholderMinBoxFrac: only placeholders that are a real share of
 	// the slide qualify; a short caption box is supposed to be short.
 	sparsePlaceholderMinBoxFrac = 0.35
+	// placeholderImbalanceMaxFrac: body text filling under half of its
+	// placeholder (and over the sparse share) is top-heavy, not sparse: it
+	// reports VERTICAL_IMBALANCE with an executable centring fix.
+	placeholderImbalanceMaxFrac = 0.50
 )
 
 // CheckVerticalImbalance reports a grid / pattern slide whose content sits
@@ -281,7 +285,14 @@ func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layout
 			continue
 		}
 		frac := float64(h) / float64(ph.Bounds.Height)
+		// An author's vertical_align is the placement decision.
+		if item.VerticalAlign != "" {
+			continue
+		}
 		if frac >= sparsePlaceholderMaxFrac {
+			if frac < placeholderImbalanceMaxFrac {
+				out = append(out, *placeholderImbalanceFinding(si, ci, item.PlaceholderID, ph.Bounds.Height, frac))
+			}
 			continue
 		}
 		out = append(out, patterns.FitFinding{
@@ -303,6 +314,36 @@ func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layout
 		})
 	}
 	return out
+}
+
+// placeholderImbalanceFinding is VERTICAL_IMBALANCE for a bullet / text body
+// that fills under placeholderImbalanceMaxFrac of its placeholder and sits at
+// the top (or wherever the template anchors it): the placeholder's own anchor
+// decides the placement, so the fix is the author's explicit vertical_align on
+// the item, which repair_slide applies (set_vertical_align).
+func placeholderImbalanceFinding(si, ci int, placeholderID string, boxEMU int64, frac float64) *patterns.FitFinding {
+	band := int64(float64(boxEMU) * (1 - frac))
+	return &patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Path: slidepath.Slide(si),
+			Code: patterns.ErrCodeVerticalImbalance,
+			Message: fmt.Sprintf("the %s text fills %.0f%% of its %.1fin-tall placeholder, leaving a %.1fin empty band — the slide reads top-heavy",
+				placeholderID, 100*frac, float64(boxEMU)/types.EMUPerInch, float64(band)/types.EMUPerInch),
+			Fix: &patterns.FixSuggestion{
+				Kind: "set_vertical_align",
+				Params: map[string]any{
+					"align":           "center",
+					"content":         ci,
+					"placeholder_id":  placeholderID,
+					"text_height_pct": math.Round(100 * frac),
+					"empty_band_in":   Round1(float64(band) / types.EMUPerInch),
+					"empty_band_side": "below",
+					"hint":            "centres the text in the placeholder; a template whose body anchor is already centred needs more content or a pattern instead",
+				},
+			},
+		},
+		Action: "review",
+	}
 }
 
 // soleBodyItem returns the slide's single text-bearing body item when every

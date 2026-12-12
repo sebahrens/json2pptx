@@ -45,7 +45,7 @@ func TestPreflightCore_CleanDeckExits0(t *testing.T) {
         "slide_type": "content",
         "content": [
           {"placeholder_id": "title", "type": "text", "text_value": "Renewals drove a record quarter"},
-          {"placeholder_id": "body", "type": "bullets", "bullets_value": [
+          {"placeholder_id": "body", "type": "bullets", "vertical_align": "center", "bullets_value": [
             "Revenue grew 12% on the back of enterprise renewals",
             "Churn held below 2% for the third consecutive quarter",
             "Net retention reached 118% as expansion outpaced contraction",
