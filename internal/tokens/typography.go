@@ -99,6 +99,9 @@ const (
 	TypeScaleCaptionHPt = 1000 // captions, legends, dense table cells
 	TypeScaleKPIMinHPt  = 4000 // KPI display figures, lower bound
 	TypeScaleKPIMaxHPt  = 4800 // KPI display figures, upper bound
+	// TypeScaleLoneKPIMaxHPt tops the display step of a KPI row that is the
+	// slide's only exhibit: its values take 54 or 60pt there.
+	TypeScaleLoneKPIMaxHPt = 6000
 
 	// BodyTextMinHPt is the body minimum; DenseBodyTextMinHPt is allowed only
 	// in tables and dense matrices. Neither loosens MinReadableHPt.
@@ -121,8 +124,10 @@ const (
 	TypeScaleCaptionPt = TypeScaleCaptionHPt / 100.0
 	TypeScaleKPIMinPt  = TypeScaleKPIMinHPt / 100.0
 	TypeScaleKPIMaxPt  = TypeScaleKPIMaxHPt / 100.0
-	BodyTextMinPt      = BodyTextMinHPt / 100.0
-	SourceLinePt       = SourceLineHPt / 100.0
+	// TypeScaleLoneKPIMaxPt is TypeScaleLoneKPIMaxHPt in points.
+	TypeScaleLoneKPIMaxPt = TypeScaleLoneKPIMaxHPt / 100.0
+	BodyTextMinPt         = BodyTextMinHPt / 100.0
+	SourceLinePt          = SourceLineHPt / 100.0
 )
 
 // LineHeight is the single-spaced line pitch, as a multiple of the font
@@ -135,7 +140,7 @@ const LineHeight = 1.2
 // text steps SnapTextHPt settles onto (10/11/12/14/18/28pt) or a size in the
 // 40-48pt KPI display step.
 func OnTypeScaleHPt(hpt int) bool {
-	if hpt >= TypeScaleKPIMinHPt && hpt <= TypeScaleKPIMaxHPt {
+	if hpt >= TypeScaleKPIMinHPt && hpt <= TypeScaleLoneKPIMaxHPt {
 		return true
 	}
 	for _, step := range typeScaleSteps {

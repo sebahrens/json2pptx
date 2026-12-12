@@ -408,6 +408,11 @@ type ContentInput struct {
 	// FontSize overrides the template's default font size for this content item.
 	// Value is in points (e.g., 72 for 72pt). Only applies to text-based content types.
 	FontSize *float64 `json:"font_size,omitempty"`
+
+	// VerticalAlign anchors a text-based item's text in its placeholder: "top",
+	// "center" or "bottom". Unset keeps the template's own anchor; it is the
+	// edit SPARSE_PLACEHOLDER offers for a short list in a tall body.
+	VerticalAlign string `json:"vertical_align,omitempty"`
 }
 
 // UsesLegacyValue reports whether this content item relies on the legacy

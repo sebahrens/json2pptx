@@ -111,6 +111,9 @@ func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *Card
 			break
 		}
 	}
+	if panels := c.expandOpenPanels(ctx, vals, ovr, cellOverrides, columns, gridRows, centred, baseAccent, at, need, areaH); panels != nil {
+		return panels
+	}
 	// A grid with height to spare takes air under each body and between its
 	// rows of cards, up to the padding a tile had: the block keeps the
 	// footprint of the tiles it replaces instead of shrinking to a strip.

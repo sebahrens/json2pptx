@@ -69,8 +69,8 @@ const (
 	// row's cells are unpainted, so its surplus is air between hairlines, and
 	// 1.8x is what a row of six one-line KPIs needs to leave under a third of
 	// a tall content area beneath it on every shipped template.
-	composeGrowFill = 0.5
-	composeGrowMax  = 1.8
+	composeGrowFill = 0.58
+	composeGrowMax  = 2.4
 	// composeBandTarget is the share of the area a band-scaled block
 	// (Grid.ComposeBand) is grown to leave under it: clear of the lower
 	// third a slide may not leave empty. composeBandMaxScale is how far its
@@ -109,6 +109,14 @@ const (
 	// to an orphaned last word.
 	composeZoomLabelWords = 8
 )
+
+// composeLoneFigureScales are the growths a lone KPI row's values try, from
+// the 40pt step: 60pt, then 54pt (composeLoneFigureMaxPt caps the first).
+var composeLoneFigureScales = []float64{1.5, 1.35}
+
+// composeLoneFigureMaxPt is the top of the display step a lone KPI row's
+// values may take.
+const composeLoneFigureMaxPt = tokens.TypeScaleLoneKPIMaxPt
 
 // composeRowScales are the row-height and row-gap growths tried with a type
 // step, smallest first: the first at which the stepped text fits its cells is
@@ -154,6 +162,9 @@ type composePlan struct {
 	// figureScale is the growth of display figures under the plan; zero means
 	// composeFigureScale, one type step's worth.
 	figureScale float64
+	// figureMax is the largest display figure the plan writes; zero means
+	// composeFigureMaxPt, the KPI step's top.
+	figureMax float64
 	// labelWords is the longest paragraph, in words, the step must keep on
 	// the one line it sat on; zero means ComposeLabelMaxWords.
 	labelWords int
@@ -181,6 +192,14 @@ func (p *composePlan) zoomHeadingPt() float64 {
 		}
 	}
 	return 0
+}
+
+// figureCap is the largest size a display figure takes under plan.
+func (p *composePlan) figureCap() float64 {
+	if p == nil || p.figureMax <= 0 {
+		return composeFigureMaxPt
+	}
+	return p.figureMax
 }
 
 // figureGrowth is the growth display figures take under plan.
@@ -254,7 +273,34 @@ func resolveComposed(grid *Grid, alloc *pptx.ShapeIDAllocator) (*ResolveResult, 
 	}
 	chosen, plan = bandScaled(grid, chosen, plan, fill)
 	chosen, plan = zoomScaled(grid, chosen, plan, fill)
+	chosen, plan = loneFigureScaled(grid, chosen, plan)
 	return resolveGrid(grownLoneRow(chosen, plan), alloc, plan)
+}
+
+// loneFigureScaled sets the figures of a lone KPI row (Grid.ComposeGrow) at
+// the largest display size they fit on one line: the row is the slide's only
+// exhibit, so its values are the display type of the slide, not a card
+// caption. The values take composeLoneFigureScales (60pt then 54pt from the
+// 40pt step) in the first row growth at which the stepped text fits its
+// cells without breaking a word; a row with no room for either keeps what the
+// type step settled on. The captions keep their word step.
+func loneFigureScaled(grid, chosen *Grid, plan *composePlan) (*Grid, *composePlan) {
+	if !grid.ComposeGrow || len(plan.sizes) == 0 {
+		return chosen, plan
+	}
+	for _, scale := range composeLoneFigureScales {
+		for _, k := range composeRowScales {
+			trial := &composePlan{place: true, sizes: plan.sizes, rowScale: k, figureScale: scale, figureMax: composeLoneFigureMaxPt}
+			_, err := resolveGrid(scaledGrid(grid, k), pptx.NewShapeIDAllocator(nil), trial)
+			if err != nil || trial.brokenToken {
+				break
+			}
+			if trial.worst <= composeFitMargin {
+				return scaledGrid(grid, k), &composePlan{place: true, sizes: plan.sizes, rowScale: k, figureScale: scale, figureMax: composeLoneFigureMaxPt}
+			}
+		}
+	}
+	return chosen, plan
 }
 
 // zoomScaled returns the grid and plan of a sparse full-slide exhibit
@@ -616,9 +662,9 @@ func nextWordStep(pt float64) float64 {
 }
 
 // steppedSize returns the size a paragraph rendered at pt takes under sizes.
-func steppedSize(pt float64, figure bool, sizes map[float64]float64, figureScale float64) float64 {
+func steppedSize(pt float64, figure bool, sizes map[float64]float64, figureScale, figureMax float64) float64 {
 	if figure {
-		return math.Max(pt, math.Min(math.Floor(pt*figureScale), composeFigureMaxPt))
+		return math.Max(pt, math.Min(math.Floor(pt*figureScale), figureMax))
 	}
 	if next, ok := sizes[pt]; ok {
 		return next
@@ -684,13 +730,13 @@ func textParagraphSizes(raw json.RawMessage, keepSizes bool) []paragraphSize {
 // stepShapeText returns a private copy of spec with every paragraph at its
 // stepped size; spec itself when nothing moves. Like writeGrownText, the copy
 // is what both OOXML generation and preflight read.
-func stepShapeText(spec *ShapeSpec, sizes map[float64]float64, keepSizes bool, figureScale float64) *ShapeSpec {
+func stepShapeText(spec *ShapeSpec, sizes map[float64]float64, keepSizes bool, figureScale, figureMax float64) *ShapeSpec {
 	step := func(size float64, content string, marked bool) (float64, bool) {
 		if strings.TrimSpace(content) == "" {
 			return size, false
 		}
 		r := renderedSizePt(size, content, keepSizes, marked)
-		next := steppedSize(r.pt, r.figure, sizes, figureScale)
+		next := steppedSize(r.pt, r.figure, sizes, figureScale, figureMax)
 		return next, next != r.pt
 	}
 	var s string

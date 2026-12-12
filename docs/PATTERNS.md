@@ -220,6 +220,17 @@ Three more patterns left the tile under an accent top rule (go-slide-creator-mot
 
 A last row that is not full keeps the card width of the rows above it and is centred (`overrides.last_row: "left"` aligns it left). Centring is done on a grid of twice the columns with every card spanning two, so an odd shortfall still centres; a full grid is emitted exactly as before. The short row is sized like any other: content-sized height, headers padded to one body baseline at the full row's card width. A count the grid cannot hold no longer carries a `wrong_pattern` swap hint — the fix is the grid, not another pattern; the KPI-shaped-headers hint is unchanged.
 
+## Composition policy: panes size to measured need (go-slide-creator-2kee4)
+
+A `regions` or `compose` slide gives each pane what its content needs and hands the slack to a neighbour, never to empty space:
+
+- Vertical stacks (`rows`, `main_left` / `main_right` side stacks, vertical `compose`): a text pane takes its measured height (written fit plus slack); chart, image and pattern panes are elastic rows sharing the rest in proportion to their shares; a table keeps its share. An authored `size_pct` is never overridden.
+- Side-by-side `columns`: a text pane's weight follows its longest line (`regionColumnWeightOf`: that line at the 18pt growth ceiling over the content width, capped where it wraps, at least 32% of the width); the chart or diagram beside it takes the rest. Long copy keeps the default weight.
+- No pane stores an autofit shrink: a pane that cannot hold its text at the written size keeps the author's split and the finding lands on the text.
+- Tests: chart + bullets columns, table above a quote, `kpi-inline` strip above a cycle diagram (`internal/semantic/slides/regions_composition_policy_test.go`).
+
+Single-pattern slides follow the same rule: a lone `kpi-Nup` row grows its values to 54/60pt in tiles of 45-60% of the content height (`loneFigureScaled`), a sparse one-row `card-grid` of 2-4 cards with bodies draws neutral panels at 58% of the height (`cardgrid_panels.go`; `style: "open"` opts out), and a 3-5 stop `timeline-horizontal` takes date 28 / label 18 / body 14 with a 36pt dot and a lifted row gap.
+
 ## card-grid styles + surface overrides
 
 `card-grid` (`cardgrid.go`) exposes two complementary knobs through pattern-level `overrides` (distinct from the per-cell `cell_overrides` whitelist above):

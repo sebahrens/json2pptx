@@ -375,7 +375,14 @@ func TestTimelineDots_AxisAndDots(t *testing.T) {
 	if cxn != 2 {
 		t.Errorf("want 2 axis connectors between 3 dots, got %d", cxn)
 	}
-	assertCentred(t, "timeline-horizontal", res.Cells)
+	// A sparse timeline is lifted to about two thirds of the area
+	// (timelineSparseLift) and placed by the slide's composition policy, which
+	// this bare-grid resolve does not run: its centring is read from the
+	// render (TestSparseTimelineIsCentredOnTheSlide); a content-sized one is
+	// checked here.
+	if top, bottom := blockExtent(res.Cells); float64(bottom-top) < shapegrid.AutoCenterMinFill*float64(contentRect.CY) {
+		assertCentred(t, "timeline-horizontal", res.Cells)
+	}
 }
 
 // TestHeightCappedPatternBoundsCentred: pattern-authored top-anchored bounds

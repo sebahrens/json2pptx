@@ -734,7 +734,14 @@ func applySetVerticalAlign(input *PresentationInput, slideIdx int, params map[st
 	}
 	slide := &input.Slides[slideIdx]
 	if slide.Pattern == nil {
-		return appliedFix{Kind: kind, Applied: false, Message: "slide has no pattern; set vertical_align on the raw shape_grid instead"}
+		// A text body in a placeholder: SPARSE_PLACEHOLDER / VERTICAL_IMBALANCE
+		// name the content item (params.content, or params.placeholder_id).
+		if item := repairContentItem(slide, params); item != nil && align != "stretch" {
+			prev := item.VerticalAlign
+			item.VerticalAlign = align
+			return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("content %q vertical_align %q -> %q", item.PlaceholderID, prev, align)}
+		}
+		return appliedFix{Kind: kind, Applied: false, Message: "slide has no pattern; set vertical_align on the raw shape_grid, or name a text content item (params.content or params.placeholder_id)"}
 	}
 	prev := slide.Pattern.VerticalAlign
 	slide.Pattern.VerticalAlign = align
@@ -769,4 +776,20 @@ func applySetMaxHeightPct(input *PresentationInput, slideIdx int, params map[str
 		return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("max_height_pct %g -> %g", prev, pct)}
 	}
 	return appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("capped pattern height at %g%% of the content area", pct)}
+}
+
+// repairContentItem is the text content item a fix names by params.content
+// (index) or params.placeholder_id; nil when it names none.
+func repairContentItem(slide *SlideInput, params map[string]any) *ContentInput {
+	if idx, ok := numericValue(params["content"]); ok && int(idx) >= 0 && int(idx) < len(slide.Content) {
+		return &slide.Content[int(idx)]
+	}
+	if id := stringParam(params, "placeholder_id", ""); id != "" {
+		for i := range slide.Content {
+			if slide.Content[i].PlaceholderID == id {
+				return &slide.Content[i]
+			}
+		}
+	}
+	return nil
 }

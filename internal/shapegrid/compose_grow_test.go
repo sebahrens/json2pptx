@@ -35,7 +35,7 @@ func loneRowGrid(rowPt float64) *Grid {
 }
 
 // A lone content-sized row marked ComposeGrow is grown into the free height:
-// to half the area, at most 1.8x the height its content needs. The shapes
+// to 58% of the area, at most 2.4x the height its content needs. The shapes
 // keep that content height inside the taller row, so no text is stretched and
 // the dividers span the band (go-slide-creator-i7yju).
 func TestComposeGrowsALoneRow(t *testing.T) {
@@ -45,8 +45,8 @@ func TestComposeGrowsALoneRow(t *testing.T) {
 		rowPt      float64
 		wantCellPt float64
 	}{
-		{"capped by 1.8x its content", 100, 180},
-		{"capped by half the area", 150, 200},
+		{"capped by 2.4x its content", 80, 192},
+		{"capped by 58% of the area", 150, 232},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			plain := loneRowGrid(tc.rowPt)

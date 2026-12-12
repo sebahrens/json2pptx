@@ -74,6 +74,7 @@ func populateShapeText(shape *shapeXML, item ContentItem, masterBulletLevel int,
 	if item.TextColor != "" {
 		applyTextSchemeColor(shape, item.TextColor)
 	}
+	applyAuthoredAnchor(shape, item.VerticalAlign)
 
 	if item.linkMarker != "" {
 		for i := range shape.TextBody.Paragraphs {
@@ -1121,4 +1122,24 @@ func declaresBulletChoice(pProps *paragraphPropertiesXML, list *listStyleXML) bo
 		}
 	}
 	return false
+}
+
+// applyAuthoredAnchor sets the body's text anchor from an authored vertical_align.
+func applyAuthoredAnchor(shape *shapeXML, align string) {
+	if anchor := authoredAnchor(align); anchor != "" {
+		shape.TextBody.BodyProperties.Anchor = anchor
+	}
+}
+
+// authoredAnchor is the bodyPr anchor value of an authored vertical_align.
+func authoredAnchor(align string) string {
+	switch align {
+	case "top":
+		return "t"
+	case "center":
+		return "ctr"
+	case "bottom":
+		return "b"
+	}
+	return ""
 }

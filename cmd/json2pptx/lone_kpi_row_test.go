@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"testing"
 )
 
@@ -125,6 +127,8 @@ func TestLoneRowGrowthIsForAnOpenComposedKPIRow(t *testing.T) {
 
 // The grown row keeps its figures and captions at the sizes the type step
 // gave them, on one baseline: only the row and its dividers are taller.
+var lonePointSize = regexp.MustCompile(`"figure":true,"size":[0-9.]+`)
+
 func TestGrownKPIRowKeepsItsType(t *testing.T) {
 	a := loadTemplateAnalysis(t, "midnight-blue")
 	slide := titledPatternSlide("kpi-3up", kpiValuesN(t, 3))
@@ -141,7 +145,9 @@ func TestGrownKPIRowKeepsItsType(t *testing.T) {
 	}
 	var top int64
 	for i, c := range grown.Cells {
-		if string(c.ShapeSpec.Text) != string(plain.Cells[i].ShapeSpec.Text) {
+		// The figure alone may take the lone row's larger display step
+		// (54 or 60pt); every other size and word is the type step's.
+		if lonePointSize.ReplaceAllString(string(c.ShapeSpec.Text), `"figure":true,"size":0`) != lonePointSize.ReplaceAllString(string(plain.Cells[i].ShapeSpec.Text), `"figure":true,"size":0`) {
 			t.Errorf("cell %d: text changed with the growth\n grown %s\n plain %s", i, c.ShapeSpec.Text, plain.Cells[i].ShapeSpec.Text)
 		}
 		if c.CellBounds.CY <= plain.Cells[i].CellBounds.CY {
@@ -152,5 +158,18 @@ func TestGrownKPIRowKeepsItsType(t *testing.T) {
 		} else if c.Bounds.Y != top {
 			t.Errorf("cell %d: figures no longer share a baseline (top %d vs %d)", i, c.Bounds.Y, top)
 		}
+	}
+}
+
+// A sparse three-stop timeline is lifted to about two thirds of the area and
+// the composition policy centres it: the bands above and below it match.
+func TestSparseTimelineIsCentredOnTheSlide(t *testing.T) {
+	slide := titledPatternSlide("timeline-horizontal", json.RawMessage(`[{"label":"Discover","date":"Q1","body":"Interviews"},{"label":"Build","date":"Q2","body":"First release"},{"label":"Launch","date":"Q3","body":"General availability"}]`))
+	span, below := slideBand(t, "midnight-blue", slide)
+	if span < 0.40 {
+		t.Errorf("a three-stop timeline spans %.0f%%, want at least 40%%", 100*span)
+	}
+	if skew := math.Abs(below - (1 - span - below)); skew > 0.12 {
+		t.Errorf("the timeline is not centred: %.0f%% below it, %.0f%% above", 100*below, 100*(1-span-below))
 	}
 }

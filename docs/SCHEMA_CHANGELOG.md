@@ -1,6 +1,7 @@
 # Schema Changelog
 
-- **2026-12-12 — Schema 5.7.0 · Designer templates, conceptual kinds, sparse-slide fill.** Input fingerprint unchanged: `9ad7b1b5362eb729`.
+- **2026-12-12 — Schema 5.7.0 · Designer templates, conceptual kinds, sparse-slide fill.** Input fingerprint: `a4d122088cfd40d0`.
+  - **Raw input:** a content item takes `vertical_align` (`top` | `center` | `bottom`), the body placeholder's anchor; `set_vertical_align` also applies to a content item (`params.content` index or `params.placeholder_id`) and `VERTICAL_IMBALANCE` has a body-placeholder variant (25-50% fill, advisory weight) with that fix.
   - **New finding:** `CONTENT_OVER_CHROME` (drawn content crosses template artwork or the footer band; `fix.kind` `set_max_height_pct` on a pattern slide where a cap clears it, otherwise review; composition-fault weight 25).
   - **Findings that changed:** lower-third `SLIDE_UNDERUSED` on a pattern slide carries `fix.kind` `set_vertical_align` (centre) and a centred block is not reported; `SLIDE_UNDERUSED` also fires for a table, raw grid or regions slide under 55% of the content height at the type ceiling; `TEXT_SIZE_OFF_TARGET` names an explicit pattern size that is off the type scale; a process slide emits a `SEMANTIC_LAYOUT_ROUTE` info with `details.shape` (arrow steps, numbered rows, flow diagram, swimlane, bullets); architecture budgets are reported per tier, description and rail at the item's own path; broken text budgets are reported together under the authored field names.
   - **Quality score:** airiness advisories without an executable fix and `layout_synthesized` no longer deduct; `footer_collision` costs the composition-fault weight (25, was 5).

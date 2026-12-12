@@ -91,7 +91,7 @@ func TestCardGridShortCardsStayContentSized(t *testing.T) {
 	vals := &CardGridValues{Columns: 2, Rows: 1, Cells: []CardGridCell{
 		{Header: "Growth", Body: "12%"}, {Header: "Margin", Body: "42%"},
 	}}
-	grid := mustExpand(t, pat, themeCtx(), vals, nil)
+	grid := mustExpand(t, pat, themeCtx(), vals, &CardGridOverrides{Style: cardGridStyleOpen})
 	_, zoneH := sizingAreaPt(themeCtx())
 	// An open card is a heading row, a rule row and a body row; the card is
 	// the three together.
@@ -574,7 +574,7 @@ func TestCardGrid(t *testing.T) {
 		}
 		// On the open default accent_bar is the card's rule: the accent, 1pt
 		// heavier (bled upwards), and no AccentBar on any cell.
-		open, err := p.Expand(ExpandContext{}, &vals, nil, cellOvr)
+		open, err := p.Expand(ExpandContext{}, &vals, &CardGridOverrides{Style: cardGridStyleOpen}, cellOvr)
 		if err != nil {
 			t.Fatalf("Expand (open default): %v", err)
 		}
@@ -1302,7 +1302,7 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 			{Header: "C | Exit freight", Body: "Releases capital immediately and removes the loss-making lane."},
 		},
 	}
-	grid := mustExpand(t, p, ctx, vals, nil)
+	grid := mustExpand(t, p, ctx, vals, &CardGridOverrides{Style: cardGridStyleOpen})
 	if len(grid.Rows) != 3 {
 		t.Fatalf("rows = %d, want heading, rule and body", len(grid.Rows))
 	}
@@ -1350,7 +1350,7 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 	short := &CardGridValues{Columns: 3, Rows: 1, Cells: []CardGridCell{
 		{Header: "A", Body: vals.Cells[0].Body}, {Header: "B", Body: vals.Cells[1].Body}, {Header: "C", Body: vals.Cells[2].Body},
 	}}
-	shortGrid, err := p.Expand(ctx, short, nil, nil)
+	shortGrid, err := p.Expand(ctx, short, &CardGridOverrides{Style: cardGridStyleOpen}, nil)
 	if err != nil {
 		t.Fatalf("Expand (one-line headings): %v", err)
 	}

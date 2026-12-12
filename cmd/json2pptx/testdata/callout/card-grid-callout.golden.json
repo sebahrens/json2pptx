@@ -1,99 +1,33 @@
 {
-  "col_gap": 24,
-  "row_gap": 2,
+  "gap": 24,
   "columns": 2,
   "rows": [
     {
-      "min_height": 28,
-      "max_height": 28,
+      "min_height": 193,
+      "max_height": 193,
       "cells": [
         {
           "shape": {
             "geometry": "rect",
-            "fill": "none",
+            "fill": {
+              "color": "dk1",
+              "lumMod": 4000,
+              "lumOff": 96000
+            },
             "line": "none",
             "text": {
               "align": "l",
-              "inset_bottom": 4,
-              "inset_top": 2,
+              "inset_bottom": 18,
+              "inset_left": 18,
+              "inset_top": 18,
               "paragraphs": [
                 {
                   "content": "Speed",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"
-                }
-              ],
-              "vertical_align": "b"
-            }
-          }
-        },
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": "none",
-            "line": "none",
-            "text": {
-              "align": "l",
-              "inset_bottom": 4,
-              "inset_top": 2,
-              "paragraphs": [
-                {
-                  "content": "Reliability",
-                  "size": 18,
-                  "bold": true,
-                  "color": "dk1",
-                  "align": "l"
-                }
-              ],
-              "vertical_align": "b"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "min_height": 1,
-      "max_height": 1,
-      "cells": [
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": {
-              "color": "dk1",
-              "lumMod": 60000,
-              "lumOff": 40000
-            },
-            "line": "none"
-          }
-        },
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": {
-              "color": "dk1",
-              "lumMod": 60000,
-              "lumOff": 40000
-            },
-            "line": "none"
-          }
-        }
-      ]
-    },
-    {
-      "max_height": 39,
-      "cells": [
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": "none",
-            "line": "none",
-            "text": {
-              "align": "l",
-              "inset_bottom": 2,
-              "inset_top": 5,
-              "paragraphs": [
+                },
                 {
                   "content": "Sub-second response times",
                   "size": 18,
@@ -103,18 +37,35 @@
               ],
               "vertical_align": "t"
             }
+          },
+          "accent_bar": {
+            "position": "left",
+            "color": "accent1",
+            "width": 4
           }
         },
         {
           "shape": {
             "geometry": "rect",
-            "fill": "none",
+            "fill": {
+              "color": "dk1",
+              "lumMod": 4000,
+              "lumOff": 96000
+            },
             "line": "none",
             "text": {
               "align": "l",
-              "inset_bottom": 2,
-              "inset_top": 5,
+              "inset_bottom": 18,
+              "inset_left": 18,
+              "inset_top": 18,
               "paragraphs": [
+                {
+                  "content": "Reliability",
+                  "size": 28,
+                  "bold": true,
+                  "color": "dk1",
+                  "align": "l"
+                },
                 {
                   "content": "99.99% uptime SLA",
                   "size": 18,
@@ -124,13 +75,18 @@
               ],
               "vertical_align": "t"
             }
+          },
+          "accent_bar": {
+            "position": "left",
+            "color": "accent1",
+            "width": 4
           }
         }
       ]
     },
     {
       "auto_height": true,
-      "min_height": 41,
+      "min_height": 31,
       "cells": [
         {
           "col_span": 2,
@@ -142,15 +98,6 @@
               99.64953271028037
             ],
             "rows": [
-              {
-                "min_height": 10,
-                "max_height": 10,
-                "cells": [
-                  {
-                    "col_span": 2
-                  }
-                ]
-              },
               {
                 "min_height": 23,
                 "max_height": 23,

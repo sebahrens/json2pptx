@@ -154,9 +154,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// table style highlight_rows and the grid grow fields.
 	// 5.7.0 adds DeckSpec vocabulary (kind maturity, process lanes, meta.chart_output,
 	// optional card bodies, spectrum positions and checklist states), the
-	// CONTENT_OVER_CHROME finding and response fields: no PresentationInput field,
-	// tool name or Fix.Kind change, so the hash is unchanged.
-	const wantFingerprint = "9ad7b1b5362eb729"
+	// CONTENT_OVER_CHROME finding, response fields, and the content item field
+	// `vertical_align`, which moved the hash from 9ad7b1b5362eb729.
+	const wantFingerprint = "a4d122088cfd40d0"
 
 	got := schemaFingerprint()
 

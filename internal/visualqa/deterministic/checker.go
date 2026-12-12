@@ -74,7 +74,18 @@ var CompositionFaultWeight = map[string]int{
 // about it but add content, so it does not count against the gate
 // (go-slide-creator-a527w). It still shows in the report at review weight.
 func unfixableImbalance(f patterns.FitFinding) bool {
-	return f.Code == patterns.ErrCodeVerticalImbalance && (f.Fix == nil || !patterns.FixKindIsExecutable(f.Fix.Kind))
+	if f.Code != patterns.ErrCodeVerticalImbalance {
+		return false
+	}
+	if f.Fix == nil || !patterns.FixKindIsExecutable(f.Fix.Kind) {
+		return true
+	}
+	// A top-anchored body list (the placeholder variant, go-slide-creator-yuw4b)
+	// is how a bullet slide reads by default: the centring fix is offered and
+	// executable, but it is polish at review weight, not a composition fault
+	// that sinks the gate (TestCalibrationRanking).
+	_, placeholder := f.Fix.Params["placeholder_id"]
+	return placeholder
 }
 
 // airinessCodes report empty space, not a defect. Their remedy is more content

@@ -86,11 +86,11 @@ patterns and `regions` cells hang from the native body-text line. The
 compact variants (`kpi-inline`, `before-after-compact`,
 `process-flow-compact`) are for a compose segment or region cell; alone on
 a slide they report `SLIDE_UNDERUSED` (fix: `swap_pattern`).
-`VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE` (25 points each; a vertical one
-with no `set_vertical_align` fix costs 5) fire when 40% or more of the area
-stays empty below / beside a block (or between it and its conclusion band):
-apply `set_vertical_align`, add a zone (`compose`) or pick a pattern that
-fills the area. A table, raw grid or regions slide grows to the type ceiling;
+`VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE` (25 points; 5 for a vertical one
+without a `set_vertical_align` fix) fire when 40%+ of the area
+stays empty below / beside a block (or before its band):
+apply `set_vertical_align` (a body list: `content[].vertical_align`), add a
+zone (`compose`) or pick a denser pattern. A table, raw grid or regions slide grows to the type ceiling;
 under 55% of the height reports `SLIDE_UNDERUSED`: add rows, a region or
 merge slides. Not raised for a
 `stat-hero` or `pull-quote` at its designed size, nor for a normal
