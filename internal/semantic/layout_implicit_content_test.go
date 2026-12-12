@@ -120,3 +120,71 @@ func TestImplicitListNeedsAPlainPage(t *testing.T) {
 		t.Errorf("lists bound to an overview or appendix layout: %+v", cat)
 	}
 }
+
+// A table in the body frame binds when that frame is as large as the zone the
+// drawn table takes, so the native table (grown to the drawn grid's type and
+// height) is not a smaller exhibit; a shorter frame keeps the drawn table
+// (go-slide-creator-k9xyl).
+func TestImplicitTableBindsToABodyFrameAsLargeAsTheDrawnZone(t *testing.T) {
+	spec := map[string]any{"title": "Sites", "headers": []any{"Site", "Cost"}, "rows": []any{[]any{"Lyon", "1.08"}, []any{"Zurich", "0.97"}}}
+	bodyH := func(h int64) *types.TemplateAnalysis {
+		a := contentFixture()
+		for i := range a.Layouts {
+			for j := range a.Layouts[i].Placeholders {
+				if ph := &a.Layouts[i].Placeholders[j]; ph.Type == types.PlaceholderBody {
+					ph.Bounds.Height = h * emu
+				}
+			}
+		}
+		return a
+	}
+	full := ImplicitKindCatalog(bodyH(430))
+	if ls := full["table"]; len(ls) != 1 || ls[0].LayoutID != "slideLayout3" || ls[0].Actual["table"] != "body" {
+		t.Fatalf("table layouts for a body spanning the zone = %+v", ls)
+	}
+	input, result := compileOne(t, KindTable, spec)
+	if BindKindLayouts(result, input, full) != 1 || input.Slides[0].LayoutID != "slideLayout3" {
+		t.Fatalf("table not bound to the body layout: %q %+v", input.Slides[0].LayoutID, routeFinding(result))
+	}
+	if short := ImplicitKindCatalog(bodyH(300)); len(short["table"]) != 0 {
+		t.Errorf("a body 300pt of a 430pt zone took a table: %+v", short["table"])
+	}
+}
+
+// A table whose takeaway sits beside it is a drawn composition: on the body
+// layout the takeaway would fall outside the template frame, so it stays drawn;
+// and a layout whose title is set at another size than the title-only layout's
+// would change the title treatment between slides, so it takes no table.
+func TestImplicitTableKeepsBesideTakeawayAndTitleTreatment(t *testing.T) {
+	a := contentFixture()
+	for i := range a.Layouts {
+		for j := range a.Layouts[i].Placeholders {
+			if ph := &a.Layouts[i].Placeholders[j]; ph.Type == types.PlaceholderBody {
+				ph.Bounds.Height = 430 * emu
+			}
+		}
+	}
+	cat := ImplicitKindCatalog(a)
+	input, result := compileOne(t, KindTable, map[string]any{"title": "Sites", "headers": []any{"Site", "Cost"}, "rows": []any{[]any{"Lyon", "1.08"}, []any{"Zurich", "0.97"}},
+		"takeaway": "Lyon costs most.", "takeaway_placement": "beside"})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Errorf("a table with a beside takeaway bound to %q", input.Slides[0].LayoutID)
+	}
+
+	titled := ImplicitKindCatalog(withTitleOnlyLayout(a, 4400))
+	if len(titled["table"]) != 0 {
+		t.Errorf("a 32pt title on the body layout beside a 44pt title-only layout took a table: %+v", titled["table"])
+	}
+}
+
+// withTitleOnlyLayout adds a title-only layout whose title is set at the size
+// (hundredths of a point), the layout a drawn table slide goes on.
+func withTitleOnlyLayout(a *types.TemplateAnalysis, size int) *types.TemplateAnalysis {
+	out := *a
+	out.Layouts = append(append([]types.LayoutMetadata{}, a.Layouts...), types.LayoutMetadata{
+		ID: "slideLayout9", Name: "Blank + Title", BackgroundHex: "#FFFFFF",
+		Placeholders: []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle, FontSize: size,
+			Bounds: types.BoundingBox{X: 40 * emu, Y: 30 * emu, Width: 880 * emu, Height: 60 * emu}}},
+	})
+	return &out
+}

@@ -6,8 +6,10 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -156,6 +158,15 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 	}
 	if lm, bodies := pick("content", 1, false); lm != nil {
 		add("chart_insight", chart(entry(lm), bodies[0]))
+		// A table in the body frame (go-slide-creator-k9xyl): the generator
+		// grows it to the type and height the drawn grid takes in the same
+		// zone, so it binds where the frame is that zone. A smaller frame
+		// would draw the table smaller than the drawn exhibit.
+		if bodyFillsDrawnZone(analysis, lm, bodies[0], onPrimary) {
+			l := entry(lm)
+			l.Slots["table"], l.Actual["table"] = 0, bodies[0].ID
+			add("table", l)
+		}
 	}
 	if lm, bodies := pick("two-column", 2, false); lm != nil {
 		l := chart(entry(lm), bodies[0])
@@ -178,6 +189,56 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		}
 	}
 	return cat
+}
+
+// tableZoneShare is the share of the drawn grid's zone a body frame must span
+// (each way) for a table in it to reach the drawn table's type and height: a
+// midnight-blue One Content body is 98% of the zone and the native table is
+// within 2% of the drawn one; a body 86-88% of it leaves the table 12-17% short.
+const tableZoneShare = 0.95
+
+// bodyFillsDrawnZone reports whether the body placeholder is as large as the
+// zone a drawn grid takes (title bottom to footer top, less the chrome gap):
+// the larger of this layout's own zone and that of a title-only layout on the
+// primary master, where a drawn table slide is placed. The layout's title must
+// also be set at the size that title-only layout sets it, or the table slide
+// would carry a different title treatment from the drawn slides around it
+// (abstract's One Content title is 28pt and letter-spaced, its title-only
+// layout's 44pt).
+func bodyFillsDrawnZone(analysis *types.TemplateAnalysis, lm *types.LayoutMetadata, body types.PlaceholderInfo, onPrimary func(types.LayoutMetadata) bool) bool {
+	var width, height int64
+	measure := func(zone *shapegrid.ContentZone) bool {
+		if zone == nil {
+			return false
+		}
+		b := shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt)
+		width, height = max(width, b.CX), max(height, b.CY)
+		return true
+	}
+	titleSize := func(l *types.LayoutMetadata) int {
+		for _, ph := range l.Placeholders {
+			if ph.Type == types.PlaceholderTitle || ph.Role == types.PlaceholderRoleTitle {
+				return ph.FontSize
+			}
+		}
+		return 0
+	}
+	measure(gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight))
+	drawnTitle, drawnHeight := -1, int64(0)
+	for i := range analysis.Layouts {
+		l := &analysis.Layouts[i]
+		if s := shapeOf(l); onPrimary(*l) && s.title == 1 && s.image+s.chart+s.table+len(s.bodies) == 0 {
+			zone := gridgeom.TitleOnlyContentZone(l, analysis.SlideWidth, analysis.SlideHeight)
+			if measure(zone) {
+				if h := shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt).CY; h > drawnHeight {
+					drawnTitle, drawnHeight = titleSize(l), h
+				}
+			}
+		}
+	}
+	return width > 0 && height > 0 && (drawnTitle < 0 || drawnTitle == titleSize(lm)) &&
+		float64(body.Bounds.Width) >= tableZoneShare*float64(width) &&
+		float64(body.Bounds.Height) >= tableZoneShare*float64(height)
 }
 
 // pageOfText reports whether a layout's main bodies fill a page under a wide

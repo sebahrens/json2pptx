@@ -293,7 +293,7 @@ func (ctx *singlePassContext) prepareVisualItem(slideNum int, slide *slideXML, s
 				return fmt.Errorf("slide %d table style resolution: %w", slideNum, err)
 			}
 		}
-		ctx.processTableContent(slideNum, contentIdx, item, shape, shapeIdx, tableStyleResolver)
+		ctx.processTableContent(slideNum, contentIdx, item, shape, shapeIdx, slideSpec.LayoutID, tableStyleResolver)
 	}
 	return nil
 }
@@ -311,7 +311,7 @@ func topAlignVisualPlaceholder(shape *shapeXML) {
 // processTableContent handles standalone table content items.
 // It generates the OOXML graphicFrame XML for the table and tracks it
 // for placeholder replacement during slide writing.
-func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item ContentItem, shape *shapeXML, shapeIdx int, styleResolver TableStyleResolver) {
+func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item ContentItem, shape *shapeXML, shapeIdx int, layoutID string, styleResolver TableStyleResolver) {
 	tableSpec, ok := item.Value.(*types.TableSpec)
 	if !ok {
 		reason := fmt.Sprintf("invalid table value for placeholder %s", item.PlaceholderID)
@@ -349,7 +349,7 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 	}
 
 	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, styleResolver,
-		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx), placeholderTableGrowCeiling(extractFontSizeFromShape(shape)))
+		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx), placeholderTableGrowCeiling(ctx.placeholderTextSizeHPt(shape, layoutID), ctx.typeScale))
 	if err != nil {
 		reason := fmt.Sprintf("failed to generate table XML: %v", err)
 		ctx.warnings = append(ctx.warnings, reason)

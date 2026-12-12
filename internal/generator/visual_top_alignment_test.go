@@ -83,7 +83,7 @@ func TestPopulatedSiblingBodyControlsTableTopAlignment(t *testing.T) {
 		Rows:    [][]types.TableCell{{{Content: "Alpha"}, {Content: "Ready"}}},
 		Style:   types.DefaultTableStyle,
 	}}
-	ctx.processTableContent(1, 1, tableItem, &slide.CommonSlideData.ShapeTree.Shapes[1], 1, nil)
+	ctx.processTableContent(1, 1, tableItem, &slide.CommonSlideData.ShapeTree.Shapes[1], 1, "", nil)
 	if len(ctx.tableInserts[1]) != 1 {
 		t.Fatalf("paired table inserts = %d, want 1", len(ctx.tableInserts[1]))
 	}
@@ -94,7 +94,7 @@ func TestPopulatedSiblingBodyControlsTableTopAlignment(t *testing.T) {
 	if ctx.hasPopulatedSiblingBody(1, 1) {
 		t.Error("lone table should have no populated sibling")
 	}
-	ctx.processTableContent(1, 0, tableItem, &slide.CommonSlideData.ShapeTree.Shapes[1], 1, nil)
+	ctx.processTableContent(1, 0, tableItem, &slide.CommonSlideData.ShapeTree.Shapes[1], 1, "", nil)
 	if len(ctx.tableInserts[1]) != 2 {
 		t.Fatalf("lone table inserts = %d, want 2", len(ctx.tableInserts[1]))
 	}
