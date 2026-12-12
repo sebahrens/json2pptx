@@ -1216,6 +1216,7 @@ func roadmapTracksField(body map[string]any) string {
 // list rather than {categories, series[]}.
 var valuesChartTypes = map[string]bool{
 	"pie_chart": true, "donut_chart": true, "pie": true, "donut": true, "funnel_chart": true, "funnel": true,
+	"waterfall_chart": true, "waterfall": true,
 }
 
 // chartDataShape returns the expected chart.data shape (as a readable string)
@@ -1985,6 +1986,10 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 			fmt.Sprintf("table has %d rows including the header; the renderer lays out at most %d — split it across two slides", logical, slides.TableMaxRows))
 	}
 
+	if slides.TableTotalsRowUnmatched(slide.Body) {
+		s.advisory(path+".totals_row", diagnostics.CodeSemanticReferenceUnresolved,
+			"totals_row is set but no row's first cell reads Total, Subtotal or Sum, so no row is styled; add that row or use highlight_rows")
+	}
 	for _, ref := range slides.TableUnresolvedHighlightRows(slide.Body) {
 		s.advisory(path+".highlight_rows", diagnostics.CodeSemanticReferenceUnresolved,
 			fmt.Sprintf("highlight_rows entry %q matches no row's cell text and is not an in-range 0-based row index, so that row is not highlighted", ref))

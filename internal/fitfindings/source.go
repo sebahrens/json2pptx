@@ -49,7 +49,7 @@ func CollectDataWithoutSourceFindings(input *deckinput.PresentationInput) []patt
 	var out []patterns.FitFinding
 	for si := range input.Slides {
 		slide := input.Slides[si]
-		if !SlideQualifiesForDuplicateTitleCheck(slide) || slideCitesSource(slide) {
+		if !SlideQualifiesForDuplicateTitleCheck(slide) || slideCitesSource(slide) || slide.NoSource {
 			continue
 		}
 		// A split_slide keeps its source on the first page only; the later
@@ -129,7 +129,7 @@ func ApplyDeckSourceDefault(input *deckinput.PresentationInput) {
 	}
 	for i := range input.Slides {
 		slide := &input.Slides[i]
-		if !SlideQualifiesForDuplicateTitleCheck(*slide) || slideCitesSource(*slide) || SlideDataKind(*slide) == "" {
+		if slide.NoSource || !SlideQualifiesForDuplicateTitleCheck(*slide) || slideCitesSource(*slide) || SlideDataKind(*slide) == "" {
 			continue
 		}
 		slide.Source = source

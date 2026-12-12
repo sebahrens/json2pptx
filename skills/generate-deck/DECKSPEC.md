@@ -64,9 +64,9 @@ the tracker are on by default. A footer line wider than its slot drops
 (`dropped`, `max_chars`).
 `meta.viewing_mode` and `meta.accent_strategy` choose reading scale and
 accent rhythm (schema enums; others are `SEMANTIC_REQUIRED`). Every kind can
-carry `notes` and `source` (rendered once in the 9pt source zone, even when
-the pattern has its own attribution field; `meta.source` is the deck
-default; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
+carry `notes` and `source` (rendered once in the 9pt source zone, even if
+the pattern has its own attribution; `meta.source` is the deck default,
+`source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact`, `comfortable` (default) or `presentation`; a
 slide's `pattern` is a string, never an object.
 

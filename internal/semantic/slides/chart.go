@@ -340,7 +340,7 @@ func chartSpec(body map[string]any) *types.DiagramSpec {
 	spec := &types.DiagramSpec{
 		Type:  ctype,
 		Title: strField(raw, "title"),
-		Data:  data,
+		Data:  chartDataForType(ctype, data),
 	}
 	if rawFormat, ok := raw["value_format"].(map[string]any); ok {
 		encoded, err := json.Marshal(rawFormat)
@@ -352,4 +352,44 @@ func chartSpec(body map[string]any) *types.DiagramSpec {
 		}
 	}
 	return spec
+}
+
+// chartDataForType accepts the obvious equivalent data shapes (go-slide-creator-dm1j1):
+// a pie, donut or funnel given one series reads it as its values, and a
+// waterfall reads categories as labels and one series as its values. The
+// authored map is not changed.
+func chartDataForType(ctype string, data map[string]any) map[string]any {
+	flat := false
+	switch strings.TrimSuffix(ctype, "_chart") {
+	case "pie", "donut", "funnel":
+		flat = true
+	case "waterfall":
+		flat = true
+		if _, has := data["labels"]; !has {
+			if cats, ok := data["categories"]; ok {
+				data = withoutKey(data, "categories")
+				data["labels"] = cats
+			}
+		}
+	default:
+		return data
+	}
+	series, _ := data["series"].([]any)
+	if _, has := data["values"]; flat && !has && len(series) == 1 {
+		if first, ok := series[0].(map[string]any); ok && first["values"] != nil {
+			data = withoutKey(data, "series")
+			data["values"] = first["values"]
+		}
+	}
+	return data
+}
+
+func withoutKey(data map[string]any, key string) map[string]any {
+	out := make(map[string]any, len(data))
+	for k, v := range data {
+		if k != key {
+			out[k] = v
+		}
+	}
+	return out
 }

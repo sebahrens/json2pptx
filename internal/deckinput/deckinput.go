@@ -316,6 +316,7 @@ type SlideInput struct {
 	Overlays           []*OverlayShapeInput `json:"overlays,omitempty"` // Free-floating shapes (arrows, lines, badges) rendered on top of the grid. See OverlayShapeInput for positioning.
 	SpeakerNotes       string               `json:"speaker_notes,omitempty"`
 	Source             string               `json:"source,omitempty"`
+	NoSource           bool                 `json:"no_source,omitempty"` // The slide opts out of the deck-level default source.
 	SourceLink         *LinkInput           `json:"source_link,omitempty"`
 	Takeaway           string               `json:"takeaway,omitempty"`           // Optional "so what" line the title does not already state; drawn as a band above the source note, or beside the exhibit (takeaway_placement).
 	TakeawayPlacement  string               `json:"takeaway_placement,omitempty"` // Where the takeaway is drawn: "band" (default) under the content, or "beside" — a callout next to the exhibit, which keeps about 72% of the content width. Falls back to the band when the side panel cannot hold the text.

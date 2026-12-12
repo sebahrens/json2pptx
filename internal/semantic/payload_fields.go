@@ -392,7 +392,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"column_alignments": textList("Per-column alignment: left / center / right (the engine's l / ctr / r are accepted too). Right-align numeric columns."),
 		"column_types":      textList("Per-column type hint for the renderer's number formatting, e.g. text / number / currency / percent."),
 		"highlight_column":  strField("The column to emphasise, named (matched against a header) or as a 0-based index."),
-		"totals_row":        {typ: "boolean", desc: "Set true when the last data row is a totals row, so the renderer emphasises it."},
+		"totals_row":        {typ: "boolean", desc: "Set true to style the row labelled Total/Sum; a plain last row is left alone."},
 		"highlight_rows":    {typ: "array", schema: tableHighlightRowsSchema, desc: "Rows the table argues from, tinted and bold: each a 0-based index or a cell's text (first column first)."},
 		"takeaway":          strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
