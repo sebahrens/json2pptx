@@ -529,6 +529,46 @@ func wrapXLabelsLines(b *SVGBuilder, cats []string, limit, fontSize float64, max
 // labels, in ems of the label font.
 const xLabelMinGutterEm = 0.6
 
+// wrapXLabelsHorizontal keeps category labels at 0 degrees by word-wrapping
+// them. Rotated labels are hard to read and were routinely ellipsized
+// ("IT hardware & s…"); a two-line wrap keeps the full category text
+// readable, and a third line still reads better than 90-degree text. The
+// largest font is tried first so wrapping is preferred over shrinking.
+func wrapXLabelsHorizontal(b *SVGBuilder, cats []string, bandwidth, baseFontSize, fontFloor float64) (XLabelLayout, bool) {
+	limit := bandwidth * 0.92 / 1.1 // 1.1x safety factor as in measureMaxLabel; 0.92 keeps a visible gutter between wrapped neighbours
+	for _, candidate := range []float64{baseFontSize, baseFontSize * 0.9, baseFontSize * 0.8, fontFloor} {
+		candidate = math.Max(fontFloor, candidate)
+		if candidate > baseFontSize {
+			continue
+		}
+		if wrapped, ok := wrapXLabelsTwoLines(b, cats, limit, candidate); ok {
+			return XLabelLayout{
+				FontSize:          candidate,
+				Rotation:          0,
+				LabelStep:         1,
+				Categories:        cats,
+				DisplayLabels:     wrapped,
+				MaxLines:          2,
+				ExtraBottomMargin: candidate * xLabelLineHeight,
+			}, true
+		}
+	}
+	for _, candidate := range []float64{baseFontSize, baseFontSize * 0.9, fontFloor} {
+		candidate = math.Max(fontFloor, math.Min(candidate, baseFontSize))
+		if wrapped, ok := wrapXLabelsLines(b, cats, limit, candidate, 3); ok {
+			return XLabelLayout{
+				FontSize:          candidate,
+				LabelStep:         1,
+				Categories:        cats,
+				DisplayLabels:     wrapped,
+				MaxLines:          3,
+				ExtraBottomMargin: 2 * candidate * xLabelLineHeight,
+			}, true
+		}
+	}
+	return XLabelLayout{}, false
+}
+
 // AdaptXLabels computes adaptive font size and rotation for nominal x-axis
 // categories. A category label identifies a bar or point, so it is never
 // thinned like a time-axis tick.
@@ -610,48 +650,10 @@ func AdaptXLabels(b *SVGBuilder, categories []string, plotWidth, baseFontSize fl
 		}
 	}
 
-	// ── Step 2: Wrap onto two horizontal lines before rotating ──
-	// Rotated labels are hard to read and were routinely ellipsized
-	// ("IT hardware & s…"); a two-line word wrap at 0° keeps the full
-	// category text readable. Try the largest font first so wrapping is
-	// preferred over shrinking to the floor.
+	// ── Step 2: Wrap onto two, then three, horizontal lines before rotating ──
 	if !fits(maxLabelWidth, fontSize) {
-		limit := bandwidth * 0.92 / 1.1 // 1.1x safety factor as in measureMaxLabel; 0.92 keeps a visible gutter between wrapped neighbours
-		for _, candidate := range []float64{baseFontSize, baseFontSize * 0.9, baseFontSize * 0.8, fontFloor} {
-			candidate = math.Max(fontFloor, candidate)
-			if candidate > baseFontSize {
-				continue
-			}
-			if wrapped, ok := wrapXLabelsTwoLines(b, cats, limit, candidate); ok {
-				return XLabelLayout{
-					FontSize:          candidate,
-					Rotation:          0,
-					LabelStep:         1,
-					Categories:        cats,
-					DisplayLabels:     wrapped,
-					MaxLines:          2,
-					ExtraBottomMargin: candidate * xLabelLineHeight,
-				}
-			}
-		}
-	}
-
-	// A third line keeps labels horizontal when two do not fit: three short
-	// lines read better than 90-degree text.
-	if !fits(maxLabelWidth, fontSize) {
-		limit := bandwidth * 0.92 / 1.1
-		for _, candidate := range []float64{baseFontSize, baseFontSize * 0.9, fontFloor} {
-			candidate = math.Max(fontFloor, math.Min(candidate, baseFontSize))
-			if wrapped, ok := wrapXLabelsLines(b, cats, limit, candidate, 3); ok {
-				return XLabelLayout{
-					FontSize:          candidate,
-					LabelStep:         1,
-					Categories:        cats,
-					DisplayLabels:     wrapped,
-					MaxLines:          3,
-					ExtraBottomMargin: 2 * candidate * xLabelLineHeight,
-				}
-			}
+		if wrapped, ok := wrapXLabelsHorizontal(b, cats, bandwidth, baseFontSize, fontFloor); ok {
+			return wrapped
 		}
 	}
 
