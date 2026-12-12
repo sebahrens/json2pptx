@@ -266,8 +266,14 @@ Exactly one of `pattern`, `compose`, `diagram`, `shape_grid`, `table`,
 space (or measured demand with `smart_compose`). In a vertical stack with no
 authored share, a `diagram` or `image` pane is elastic: each other pane takes
 its measured need and the chart / image panes share the rest (they keep at
-least 35%, else the shares stay equal). All-fixed shares must fill
-the envelope. Bands reserve every seam before allocation. A segment is expanded inside its own rectangle (less a
+least 35%, else the shares stay equal). Side by side (a measured
+layout: any text, table, image or shape_grid pane, heading or caption), unset
+shares follow the width each pane needs: a text or table pane the narrowest
+width that adds no wrapped line at the type it grows to, a chart / image pane
+nothing (it takes the rest, at least 35%); a horizontal `size: content` is
+that width, and `size_pct` still wins. Native text and table panes take the
+deck `type_scale` and grow into their pane like a pattern's text. All-fixed
+shares must fill the envelope. Bands reserve every seam before allocation. A segment is expanded inside its own rectangle (less a
 4pt inset) so width-sensitive patterns see their real width; a horizontal
 segment is exactly its share minus one gap per neighbour. Per-segment
 findings are addressed `segments[i].pattern.…`. `compose` never paginates. A

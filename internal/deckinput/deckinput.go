@@ -636,6 +636,9 @@ type ComposeInput struct {
 	Segments     []SegmentInput           `json:"segments"`
 	Banner       *patterns.BannerSpec     `json:"banner,omitempty"`  // Optional banner band rendered above the merged grid
 	Callout      *patterns.PatternCallout `json:"callout,omitempty"` // Optional callout band rendered below the merged grid
+	// TypeScale is the deck's type-scale policy, stamped on the native leaves
+	// (text, table, image) so they grow into their pane like a pattern's text.
+	TypeScale string `json:"-"`
 }
 
 // SegmentInput defines one child within a compose envelope. A segment hosts

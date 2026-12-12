@@ -79,6 +79,7 @@ func keepAuthoredTextSizes(grid *jsonschema.ShapeGridInput) {
 }
 
 func applyComposeTypeScale(compose *ComposeInput, mode string) {
+	compose.TypeScale = mode
 	for i := range compose.Segments {
 		segment := &compose.Segments[i]
 		segment.Pattern.DefaultTypeScale = mode

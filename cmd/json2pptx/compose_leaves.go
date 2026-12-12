@@ -139,3 +139,46 @@ func validateComposeSegmentOptions(s SegmentInput, direction string, i int) erro
 	}
 	return nil
 }
+
+// stampNativeLeafTypeScale gives a text or table pane the deck's type-scale
+// policy, which a pattern's grid carries from its own expansion: without it a
+// pane stays at its written 12pt in a pane taller than its content. An
+// authored shape_grid leaf keeps the policy it was written with.
+func stampNativeLeafTypeScale(g *jsonschema.ShapeGridInput, s SegmentInput, mode string) {
+	if g == nil || mode == "" || s.ShapeGrid != nil {
+		return
+	}
+	stampPatternTypeScale(g, mode)
+}
+
+// composeBesideElastic reports whether segment i of a side-by-side compose has
+// a chart or image neighbour: a text pane beside an exhibit that fills its
+// column is centred on it, where hung from the top it floats over an empty
+// band (go-slide-creator-2kee4).
+func composeBesideElastic(c *ComposeInput, i int) bool {
+	for j, s := range c.Segments {
+		if j != i && composeElasticPane(s) {
+			return true
+		}
+	}
+	return false
+}
+
+// centerNativeText centres the text of a native text pane in its pane.
+func centerNativeText(g *jsonschema.ShapeGridInput) {
+	for r := range g.Rows {
+		for _, cell := range g.Rows[r].Cells {
+			if cell == nil || cell.Shape == nil || len(cell.Shape.Text) == 0 {
+				continue
+			}
+			var text map[string]any
+			if json.Unmarshal(cell.Shape.Text, &text) != nil {
+				continue
+			}
+			text["vertical_align"] = "middle"
+			if raw, err := json.Marshal(text); err == nil {
+				cell.Shape.Text = raw
+			}
+		}
+	}
+}

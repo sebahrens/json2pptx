@@ -197,6 +197,10 @@ func expandComposeSegments(c *ComposeInput, ctx patterns.ExpandContext, bounds [
 			grids[i] = grid
 		case composeHasNativeLeaf(seg):
 			grids[i] = composeNativeLeaf(seg)
+			stampNativeLeafTypeScale(grids[i], seg, c.TypeScale)
+			if seg.Text != nil && c.Direction == "horizontal" && composeBesideElastic(c, i) {
+				centerNativeText(grids[i])
+			}
 		case seg.HasDiagram():
 			grids[i] = diagramSegmentGrid(seg.Diagram)
 		default:
