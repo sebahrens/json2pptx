@@ -34,6 +34,7 @@ var implicitKinds = map[string]bool{
 	"chart_insight":     true,
 	"table":             true,
 	"image_case":        true,
+	"prose_2col":        true,
 	// Layouts the template's own names and placeholders mark (a team layout
 	// with a photo and a text box per person, a quote, a statement, a
 	// big-number layout): implicitTaggedBindings.
@@ -208,7 +209,7 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 				l.Slots[slot] = 0
 			}
 		}
-		return []string{"comparison", "executive_summary"}, l
+		return []string{"comparison", "executive_summary", "prose_2col"}, l
 	}
 	return nil, base
 }

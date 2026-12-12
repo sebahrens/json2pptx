@@ -168,6 +168,7 @@ var kindBinders = map[string]kindBinder{
 	"chart_insight": {extract: chartSlots},
 	"table":         {extract: tableSlots},
 	"comparison":    {columns: true, extract: comparisonSlots},
+	"prose_2col":    {columns: true, extract: proseSlots},
 	"next_steps":    {extract: nextStepsSlots},
 	"agenda":        {extract: agendaSlots},
 	"checklist":     {extract: checklistSlots},
@@ -199,7 +200,7 @@ func HintKinds(hint string) []string {
 	case "image_text", "picture_text":
 		return []string{"image_case"}
 	case "columns", "text_columns":
-		return []string{"comparison", "executive_summary"}
+		return []string{"comparison", "executive_summary", "prose_2col"}
 	}
 	if kind := hintKind(k); kind != "" {
 		return []string{kind}
@@ -242,6 +243,7 @@ var kindSlotVocabulary = map[string]string{
 	"chart_insight": "title, chart, body (the insights)",
 	"table":         "title, table",
 	"comparison":    "title, body, body_2, body_3 … (one per column: header, then items)",
+	"prose_2col":    "title, body, body_2 (one per column: heading, then paragraphs)",
 	"next_steps":    "title, body (the actions, then the decisions)",
 	"agenda":        "title, body (the sections)",
 	"checklist":     "title, body (the items)",
@@ -863,7 +865,7 @@ func slotLen(f slotField) int {
 		n += runeLen(b)
 	}
 	for _, g := range f.Groups {
-		n += runeLen(g.Header)
+		n += runeLen(g.Header) + runeLen(g.Body)
 		for _, b := range g.Bullets {
 			n += runeLen(b)
 		}
@@ -931,7 +933,11 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 func fieldParagraphs(f slotField) []string {
 	paras := append([]string{f.Text}, f.Bullets...)
 	for _, g := range f.Groups {
-		paras = append(append(paras, g.Header), g.Bullets...)
+		paras = append(paras, g.Header)
+		if g.Body != "" {
+			paras = append(paras, strings.Split(g.Body, "\n")...)
+		}
+		paras = append(paras, g.Bullets...)
 	}
 	return paras
 }
@@ -1103,4 +1109,24 @@ func tableSlots(in Input) ([]slotField, int, bool) {
 	}
 	fs := []slotField{{Slot: "table", Sem: ".rows", Table: table, ExtraSem: []string{"." + tableHeadersField(in.Body)}}}
 	return fs, 0, true
+}
+
+// proseSlots maps a two-column prose slide onto a layout's two body
+// placeholders: each column's heading in bold over its running paragraphs,
+// which carry no bullet glyph.
+func proseSlots(in Input) ([]slotField, int, bool) {
+	cols := mapList(in.Body, "columns")
+	if len(cols) != 2 {
+		return nil, 0, false
+	}
+	var fs []slotField
+	for i, col := range cols {
+		paras, _ := stringList(col, "paragraphs")
+		heading := firstNonEmpty(strField(col, "heading"), columnHeader(col))
+		if len(paras) == 0 {
+			return nil, 0, false
+		}
+		fs = append(fs, slotField{Slot: columnSlot(i), Sem: fmt.Sprintf(".columns[%d]", i), Groups: []deckinput.BulletGroupInput{{Header: heading, Body: strings.Join(paras, "\n")}}})
+	}
+	return fs, len(cols), true
 }
