@@ -641,9 +641,29 @@ func comparisonLayout(ctx ExpandContext, vals *Comparison2colValues, ovr *Compar
 		}
 		steps = append(steps, st)
 	}
+	// Short rows read at the template's body step: the lead heading over 18pt
+	// rows, at the default and then the minimum row gap, ahead of the 14pt rows
+	// and taken only while the rows need at most comparisonGrowMaxFill of the
+	// area and no header sits within the renderer's face slack of its width
+	// (go-slide-creator-umknm).
+	grown := 0
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && ctx.wide() {
+		steps = append([]step{{scaleLeadPt, scaleLeadPt, ctx.Gap(comparisonGapPt)}, {scaleLeadPt, scaleLeadPt, ctx.Gap(comparisonMinRowGapPt)}}, steps...)
+		grown = 2
+	}
 	plans := make([]comparisonPlan, 0, len(steps))
-	for _, st := range steps {
+	for i, st := range steps {
 		plan := comparisonMeasure(ctx, vals, ovr, cellOverrides, st.header, st.body, st.gap)
+		if i < grown {
+			maxFill := comparisonGrowMaxFill
+			if i == grown-1 {
+				maxFill = comparisonGrowTightFill
+			}
+			if plan.fits && !plan.tightHeader && plan.total <= plan.avail*maxFill && comparisonHeadersHold(ctx, vals, plan, st.header) {
+				return plan
+			}
+			continue
+		}
 		if plan.fits {
 			// A header left on one line within a renderer's face slack of its
 			// width is wrapped and shrunk by that renderer alone, and the two
@@ -673,6 +693,26 @@ func comparisonLayout(ctx ExpandContext, vals *Comparison2colValues, ovr *Compar
 		}
 	}
 	return plans[0]
+}
+
+// comparisonGrowMaxFill is the share of the content area the rows may need at
+// a grown type step.
+const comparisonGrowMaxFill = 0.85
+
+// comparisonGrowTightFill is the share the rows may need at the lead step
+// with the row gap at its minimum, the last grown step before the 14pt rows.
+const comparisonGrowTightFill = 0.95
+
+// comparisonHeadersHold reports whether both column headers set on one line
+// at size, with the renderer's face slack to spare.
+func comparisonHeadersHold(ctx ExpandContext, vals *Comparison2colValues, plan comparisonPlan, size float64) bool {
+	w := plan.textW/shapegrid.RenderFaceSlack - 2*defaultShapeInsetLRPt
+	for _, h := range []string{vals.HeaderLeft, vals.HeaderRight} {
+		if h != "" && measuredLines(h, ctx.Theme.BodyFont, true, size, w) > 1 {
+			return false
+		}
+	}
+	return true
 }
 
 // Floors the comparison steps down to before it reports BODY_TOO_LONG.

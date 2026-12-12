@@ -67,6 +67,19 @@ func swimlaneBandRowGap(lanes int) float64 {
 	return 4
 }
 
+// swimlaneSizeSteps are the sizes a lane is tried in above its default, the
+// largest first: the lead step where the deck's type scale lets short content
+// grow, then the subhead step.
+func swimlaneSizeSteps(ctx ExpandContext) []swimlaneSizeStep {
+	if ctx.growsType() && ctx.wide() {
+		return []swimlaneSizeStep{{scaleLeadPt, scaleLeadPt}, {scaleSubheadPt, scaleLeadPt}, {scaleSubheadPt, scaleSubheadPt}}
+	}
+	return []swimlaneSizeStep{{scaleSubheadPt, scaleSubheadPt}}
+}
+
+// swimlaneSizeStep is an actor (header) and step (body) size in points.
+type swimlaneSizeStep struct{ header, body float64 }
+
 // swimlaneBandLayout is the geometry of the band style.
 type swimlaneBandLayout struct {
 	swimlaneSizing
@@ -152,16 +165,17 @@ func swimlaneBandSizing(ctx ExpandContext, vals *SwimlaneValues, actorSizePt flo
 	return l
 }
 
-// holdsAt reports whether every step fits its pentagon and every actor its
-// tab at sizePt, as the writer measures them.
-func (l swimlaneBandLayout) holdsAt(ctx ExpandContext, vals *SwimlaneValues, sizePt float64) bool {
+// holdsAtSizes reports whether every step fits its tile at bodyPt and every
+// actor its lane at headerPt, as the writer measures them: no shrink stored,
+// no word broken.
+func (l swimlaneBandLayout) holdsAtSizes(ctx ExpandContext, vals *SwimlaneValues, headerPt, bodyPt float64) bool {
 	if l.colW <= 0 || l.laneH <= 0 {
 		return false
 	}
 	fonts := ctx.themeFonts()
 	canvas := shapegrid.CanvasScaleFor(ctx.SlideWidth, ctx.SlideHeight)
 	for _, lane := range vals.Lanes {
-		actor := swimlaneTabText(lane.Actor, sizePt, "dk1")
+		actor := swimlaneTabText(lane.Actor, headerPt, "dk1")
 		if writtenFitHeightPt(fonts, actor, l.actorTextW(), 0) > l.laneH/canvas {
 			return false
 		}
@@ -169,7 +183,7 @@ func (l swimlaneBandLayout) holdsAt(ctx ExpandContext, vals *SwimlaneValues, siz
 			if step == "" {
 				continue
 			}
-			text := swimlanePointedText(pptx.ConvertMarkdownEmphasis(step), sizePt, false, "dk1", "ctr", l.pointPt)
+			text := swimlanePointedText(pptx.ConvertMarkdownEmphasis(step), bodyPt, false, "dk1", "ctr", l.pointPt)
 			if writtenFitHeightPt(fonts, text, l.stepTextW(), 0) > l.tileH {
 				return false
 			}
@@ -199,8 +213,15 @@ func (s *swimlane) expandBands(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 	bodySize := ResolveSize(ovr.BodySize, scaleDenseBodyPt)
 	lay := swimlaneBandSizing(ctx, vals, headerSize)
 	if ovr.BodySize == 0 && ovr.HeaderSize == 0 {
-		if big := swimlaneBandSizing(ctx, vals, scaleSubheadPt); big.holdsAt(ctx, vals, scaleSubheadPt) {
-			lay, headerSize, bodySize = big, scaleSubheadPt, scaleSubheadPt
+		// The template's body step first (the lead step, 18pt), where every
+		// step holds in its tile; the actors follow it, or stay at the
+		// subhead step when a long actor name would not hold in its lane
+		// (go-slide-creator-nealj).
+		for _, st := range swimlaneSizeSteps(ctx) {
+			if big := swimlaneBandSizing(ctx, vals, st.header); big.holdsAtSizes(ctx, vals, st.header, st.body) {
+				lay, headerSize, bodySize = big, st.header, st.body
+				break
+			}
 		}
 	}
 

@@ -25,7 +25,9 @@ const (
 // TableInput represents a table with headers, rows, and optional styling.
 type TableInput struct {
 	// MinimumFontSize is an internal readable floor set by measured native matrices.
-	MinimumFontSize  int                `json:"-"`
+	MinimumFontSize int `json:"-"`
+	// MaxFontSize caps the table's grow-to-fill step (hundredths of a point).
+	MaxFontSize      int                `json:"-"`
 	ColumnWidths     []float64          `json:"column_widths,omitempty"`
 	Headers          []string           `json:"headers"`
 	Rows             [][]TableCellInput `json:"rows"`
@@ -45,6 +47,7 @@ func (t *TableInput) ToTableSpec() *types.TableSpec {
 	spec := &types.TableSpec{
 		Headers:          t.Headers,
 		MinimumFontSize:  t.MinimumFontSize,
+		MaxFontSize:      t.MaxFontSize,
 		ColumnWidths:     t.ColumnWidths,
 		ColumnAlignments: t.ColumnAlignments,
 		Alt:              t.Alt,

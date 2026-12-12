@@ -644,9 +644,25 @@ func compileProcessStrip(in Input, steps []processStepDetail) (*deckinput.SlideI
 // the reason to be here at all.
 func compileProcessFlow(in Input, steps []processStepDetail, pattern string) (*deckinput.SlideInput, []SourceLink, error) {
 	flow := flowSteps(steps)
+	// Six bare labels alone on a slide are two rows of three chevrons, not one
+	// thin band: the band spans a fifth of the frame, the rows three quarters
+	// of it at the same type size (go-slide-creator-nealj).
+	sixChevrons := pattern == "process-flow" && in.Override.Pattern == "" && processFlowSixSparse(flow)
+	if sixChevrons {
+		for i := range flow {
+			flow[i].Type = "chevron"
+		}
+	}
 	encoded, err := json.Marshal(processFlowValues{Steps: flow})
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal process-flow values: %w", err)
+	}
+	if sixChevrons {
+		slide, links, err := processPatternSlide(in, pattern, encoded)
+		if err == nil {
+			slide.Pattern.Overrides = json.RawMessage(`{"rows":2}`)
+		}
+		return slide, links, err
 	}
 	// A short run of bare labels takes the compact flow: a shallow,
 	// content-sized band top-anchored under the title. Capping process-flow at
@@ -666,6 +682,20 @@ const (
 	processFlowSparseMaxAvgChars = 40
 	processFlowSparsePattern     = "process-flow-compact"
 )
+
+// processFlowSixSparse reports whether a flow is six untyped, short labels:
+// the one count that sets in two even rows of three.
+func processFlowSixSparse(flow []processFlowStep) bool {
+	if len(flow) != 6 || !processFlowSparse(flow) {
+		return false
+	}
+	for _, st := range flow {
+		if st.Type != "" {
+			return false
+		}
+	}
+	return true
+}
 
 // processFlowSparse reports whether a flow is a short run of short labels.
 func processFlowSparse(flow []processFlowStep) bool {
@@ -825,7 +855,7 @@ func processFlowFits(steps []processStepDetail) bool {
 func ProcessPattern(body map[string]any) string {
 	steps := ProcessStepDetails(body)
 	pattern := processPatternFor(steps, processDeclaredLanes(body))
-	if pattern == "process-flow" && processFlowSparse(flowSteps(steps)) {
+	if pattern == "process-flow" && processFlowSparse(flowSteps(steps)) && !processFlowSixSparse(flowSteps(steps)) {
 		// A short run of short labels takes the compact flow
 		// (go-slide-creator-xb06p).
 		return processFlowSparsePattern

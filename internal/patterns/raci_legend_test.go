@@ -104,3 +104,49 @@ func TestRACILegendDoesNotClaimOneAccountablePerRowWhenARowHasNone(t *testing.T)
 		t.Fatalf("a row has no A, legend must not claim one per row: %s", got)
 	}
 }
+
+// Role columns are sized to their longest header word at the size the table
+// grows to: nine roles with long words keep each word whole (the table's
+// growth is capped at the step that holds them), and a word no step holds is
+// refused naming the role with a reduce_text fix, never broken inside the
+// word (go-slide-creator-9wd7b).
+func TestRACIHeaderWordsNeverBreak(t *testing.T) {
+	p, _ := Default().Get("raci-matrix")
+	ctx := ExpandContext{Theme: types.ThemeInfo{BodyFont: "Arial"}}
+	build := func(roles ...string) map[string]any {
+		var names, scores []any
+		for _, r := range roles {
+			names = append(names, r)
+			scores = append(scores, "C")
+		}
+		scores[0] = "A"
+		var acts []any
+		for i := 0; i < 4; i++ {
+			acts = append(acts, map[string]any{"activity": fmt.Sprintf("Activity %d", i+1), "scores": scores})
+		}
+		return map[string]any{"roles": names, "activities": acts}
+	}
+	ok := build("Board", "CRO", "Execs", "Business", "Owner", "Division", "Control", "2nd line", "Audit")
+	grid, err := p.Expand(ctx, &ok, nil, nil)
+	if err != nil {
+		t.Fatalf("expand: %v", err)
+	}
+	table := grid.Rows[0].Cells[0].Table
+	if table.MaxFontSize == 0 || table.MaxFontSize > 2000 {
+		t.Errorf("table growth is not capped at a step that holds the header words: %d", table.MaxFontSize)
+	}
+	total := 0.0
+	for _, w := range table.ColumnWidths {
+		total += w
+	}
+	if table.ColumnWidths[0]/total > 0.5 {
+		t.Errorf("activity column keeps %.0f%% of the width, role columns need it", 100*table.ColumnWidths[0]/total)
+	}
+
+	long := build("Board", "CRO", "Execs", "Business", "Owner", "Division", "Control", "Compliance", "Internationalisation")
+	_, err = p.Expand(ctx, &long, nil, nil)
+	var ve *ValidationError
+	if !errors.As(err, &ve) || ve.Code != ErrCodeBodyTooLong || ve.Path != "values.roles[8]" || ve.Fix == nil || ve.Fix.Kind != "reduce_text" {
+		t.Fatalf("an unfittable header word must be refused at its role with a reduce_text fix, got %v", err)
+	}
+}

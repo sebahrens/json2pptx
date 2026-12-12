@@ -9,6 +9,7 @@ import (
 // TableSpec represents a parsed markdown table.
 type TableSpec struct {
 	MinimumFontSize  int           // Internal measured-pattern floor, in hundredths of a point.
+	MaxFontSize      int           // Internal measured-pattern ceiling for table growth, in hundredths of a point; 0 for none.
 	ColumnWidths     []float64     // Optional positive relative column weights, one per header.
 	Headers          []string      // Column headers (expanded: merged cells have empty strings)
 	HeaderCells      []TableCell   // Header cells with colspan/rowspan info (nil if no merges in header)
