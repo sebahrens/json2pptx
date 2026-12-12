@@ -25,15 +25,21 @@ type sparseExhibit struct {
 // stepped size came within a renderer's slack of its column and needed a
 // second line the grown row did not hold; quote-cluster, whose one-paragraph
 // cell held the type at 14pt; and agenda, which already sets itself at 18pt.
+//
+// The card copy stays within what the widest shipped face (abstract's
+// Tenorite) holds on one line at the stepped size: a body within a renderer's
+// slack of its column, or a bold heading that is more than 80% of a four-up
+// card's line, keeps the smaller step on purpose (the guard the zoom's fit
+// test exists for), and is not what this test is about.
 var sparseExhibits = []sparseExhibit{
 	{
 		name: "card-grid of two", pattern: "card-grid",
-		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams getting started"},{"header":"Professional","body":"For growing teams that need more power"}]}`,
+		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Professional","body":"For growing teams that need more power"}]}`,
 		headPt: 28, bodyPt: 18, minShare: 0.27,
 	},
 	{
 		name: "card-grid of four", pattern: "card-grid",
-		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams getting started"},{"header":"Professional","body":"For growing teams that need more power"},{"header":"Enterprise","body":"For large organizations with custom needs"},{"header":"API Access","body":"Programmatic access to all platform features"}]}`,
+		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Business","body":"For growing teams that need more power"},{"header":"Enterprise","body":"For large organizations with custom needs"},{"header":"API Access","body":"Programmatic access to the platform"}]}`,
 		headPt: 28, bodyPt: 18, minShare: 0.45,
 	},
 	{

@@ -165,7 +165,7 @@ func (v *ChartInsightsSplitValues) UnmarshalJSON(b []byte) error {
 type ChartInsightsSplitOverrides struct {
 	Accent         string  `json:"accent,omitempty"`
 	SemanticAccent string  `json:"semantic_accent,omitempty"`
-	TitleSize      float64 `json:"title_size,omitempty"`      // Font size for insights_title (default 12)
+	TitleSize      float64 `json:"title_size,omitempty"`      // Font size for insights_title (default 14, one step above the bullets)
 	BulletSize     float64 `json:"bullet_size,omitempty"`     // Font size for insight bullets (default 12)
 	SourceSize     float64 `json:"source_size,omitempty"`     // Font size for source line (default 9)
 	ChartWidthPct  float64 `json:"chart_width_pct,omitempty"` // Left-panel width as a percentage of the grid (default 65; clamped 40–80)
@@ -220,7 +220,7 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 		map[string]*Schema{
 			"accent":            accentSchema(),
 			"semantic_accent":   semanticAccentSchema(),
-			"title_size":        NumberSchema(6, 40).WithDescription("Font size for insights_title in points (default 12)"),
+			"title_size":        NumberSchema(6, 40).WithDescription("Font size for insights_title in points (default 14)"),
 			"bullet_size":       NumberSchema(6, 40).WithDescription("Font size for insight bullets in points (default 12)"),
 			"source_size":       NumberSchema(6, 24).WithDescription("Font size for source line in points (default 9)"),
 			"chart_width_pct":   NumberSchema(40, 80).WithDescription("Width of the chart panel as a percentage of the grid (default 65)").WithDefault(65),
@@ -361,7 +361,7 @@ func cisColumnAreaWarning(ctx ExpandContext, v *ChartInsightsSplitValues, overri
 	if title == "" {
 		title = "Key Insights"
 	}
-	panel := buildInsightsPanel(title, v.Insights, "accent1", ResolveSize(ovr.TitleSize, scaleBodyPt), ResolveSize(ovr.BulletSize, scaleBodyPt))
+	panel := buildInsightsPanel(title, v.Insights, "accent1", ResolveSize(ovr.TitleSize, scaleSubheadPt), ResolveSize(ovr.BulletSize, scaleBodyPt))
 	chartPct := clampPct(ovr.ChartWidthPct, sparseInsightsChartPct(v), 40.0, 80.0)
 	_, _, short := buildInsightsColumn(ctx, v, ovr, panel, "accent1", chartPct)
 	if short <= 0.5 {
@@ -424,7 +424,7 @@ func (cis *chartInsightsSplit) Expand(ctx ExpandContext, values, overrides any, 
 	}
 
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
-	titleSize := ResolveSize(ovr.TitleSize, scaleBodyPt)
+	titleSize := ResolveSize(ovr.TitleSize, scaleSubheadPt)
 	bulletSize := ResolveSize(ovr.BulletSize, scaleBodyPt)
 	sourceSize := ResolveSize(ovr.SourceSize, SourceNoteSizePt)
 

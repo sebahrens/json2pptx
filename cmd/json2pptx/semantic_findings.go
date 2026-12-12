@@ -525,6 +525,10 @@ func authorHasNoLever(ir *semantic.DeckIR, f patterns.FitFinding) bool {
 	}
 	switch f.Code {
 	case patterns.ErrCodeTypeHierarchyFlat:
+		// chart-insights-split now sizes its heading a step above its bullets
+		// (go-slide-creator-tqkos), so no pattern needs this. What still does
+		// is the photo_grid kind, an authored grid whose bold heading and
+		// plain body both take the grid's 18pt; its compiler has no size knob.
 		return true
 	case patterns.ErrCodeVerticalImbalance:
 		if f.Fix == nil || f.Fix.Kind != "set_vertical_align" {

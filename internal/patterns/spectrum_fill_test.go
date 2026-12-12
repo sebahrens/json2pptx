@@ -56,7 +56,7 @@ func TestSpectrumEndLabelsLongMarkersAndFill(t *testing.T) {
 	if left.Frame.X > 0.001 {
 		t.Fatalf("left label must start at the left edge: %+v", left.Frame)
 	}
-	if !strings.Contains(string(left.Shape.Text), `"size":18`) {
+	if !strings.Contains(string(left.Shape.Text), `"size":28`) {
 		t.Fatalf("short axis must grow its type: %s", left.Shape.Text)
 	}
 	top, bottom := 1.0, 0.0

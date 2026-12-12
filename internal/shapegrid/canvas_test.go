@@ -105,3 +105,29 @@ func TestCanvasScaleKeepsALevelThatWouldBreak(t *testing.T) {
 		t.Errorf("unscalable grid: sizes %s block %d..%d, want the design's %s %d..%d", sizesOf(got), top, bottom, sizesOf(want), wantTop, wantBottom)
 	}
 }
+
+// A one-line label that sat clear of its box by the renderer's face slack as
+// designed must not be scaled to within that slack in a box one line tall: the
+// renderer wraps and shrinks it while its peers stay put
+// (go-slide-creator-0djyn).
+func TestCanvasKeepsASlackMarginOnALoneLabel(t *testing.T) {
+	label := scaleParagraph{text: "B: FinOps programme", fontPt: 28, bold: true}
+	w0, ok := label.tokenWidth(label.text, 28)
+	if !ok {
+		t.Skip("no face to measure in")
+	}
+	lineB := w0 * 1.2 // as designed: 20% clear of the box, past the 12% slack
+	scaled := label
+	scaled.fontPt = 31
+	lineA := lineB // the box does not grow with the type
+	if !canvasLosesSlackMargin(scaled, 28, lineA, lineB, 40) {
+		t.Errorf("a label scaled to within the slack of a one-line box was not held back")
+	}
+	if canvasLosesSlackMargin(scaled, 28, lineA, lineB, 120) {
+		t.Errorf("a box with room for a second line needs no slack margin")
+	}
+	scaled.fontPt = 29
+	if canvasLosesSlackMargin(scaled, 28, lineA, lineB, 40) {
+		t.Errorf("a label still clear of the slack after scaling was held back")
+	}
+}
