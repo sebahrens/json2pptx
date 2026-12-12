@@ -386,13 +386,14 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"columns": textList("Alias for headers."),
 		"rows": {
 			typ:  "array",
-			desc: "Data rows (up to 9; 10 logical rows with the header). A row is a list of cell values, or an object keyed by header label. Short rows render blank cells.",
+			desc: "Data rows (up to 9; 10 logical rows with the header). A row is a list of cell values, or an object keyed by header label. A cell is text (**bold** renders bold) or {content, bold?, emphasis?: good|bad|neutral, text_color?, fill?}. Short rows render blank cells.",
 		},
 		"column_widths":     {typ: "array", schema: tableColumnWidthsSchema, desc: "Positive relative widths, one per header; e.g. [1,3] for term/meaning."},
 		"column_alignments": textList("Per-column alignment: left / center / right (the engine's l / ctr / r are accepted too). Right-align numeric columns."),
 		"column_types":      textList("Per-column type hint for the renderer's number formatting, e.g. text / number / currency / percent."),
 		"highlight_column":  strField("The column to emphasise, named (matched against a header) or as a 0-based index."),
 		"totals_row":        {typ: "boolean", desc: "Set true when the last data row is a totals row, so the renderer emphasises it."},
+		"highlight_rows":    {typ: "array", schema: tableHighlightRowsSchema, desc: "Rows the table argues from, tinted and bold: each a 0-based index or a cell's text (first column first)."},
 		"takeaway":          strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
 	KindArchitecture: withFields(withFields(map[string]payloadField{

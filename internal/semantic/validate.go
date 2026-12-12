@@ -116,7 +116,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 	},
 	KindTable: {
 		"title": shapeString, "headers": shapeArray, "columns": shapeArray, "rows": shapeArray,
-		"column_widths": shapeArray, "column_alignments": shapeArray, "column_types": shapeArray, "takeaway": shapeString, "totals_row": shapeBoolean,
+		"column_widths": shapeArray, "column_alignments": shapeArray, "column_types": shapeArray, "takeaway": shapeString, "totals_row": shapeBoolean, "highlight_column": shapeStringOrInteger,
 	},
 	KindArchitecture: {
 		"title": shapeString, "tiers": shapeArray, "layers": shapeArray,
@@ -1937,6 +1937,7 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 	if !hasNonEmpty(slide.Body, "headers") && hasNonEmpty(slide.Body, "columns") {
 		headersField = "columns"
 	}
+	validateTableCells(path, slide.Body, s)
 
 	if !s.requireUsableContent(path, slide.Kind, "headers", slide.Body, columns) {
 		return
@@ -1955,6 +1956,11 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 			fmt.Sprintf("table has %d rows including the header; the renderer lays out at most %d — split it across two slides", logical, slides.TableMaxRows))
 	}
 
+	for _, ref := range slides.TableUnresolvedHighlightRows(slide.Body) {
+		s.advisory(path+".highlight_rows", diagnostics.CodeSemanticReferenceUnresolved,
+			fmt.Sprintf("highlight_rows entry %q matches no row's cell text and is not an in-range 0-based row index, so that row is not highlighted", ref))
+	}
+
 	// A row shorter than the header row leaves blank cells; a longer one has
 	// values with no column to land in. Both are worth saying before the render.
 	rawRows, _ := slide.Body["rows"].([]any)
@@ -1966,6 +1972,49 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 		if len(list) != columns {
 			s.advisory(fmt.Sprintf("%s.rows[%d]", path, i), diagnostics.CodeSemanticDensity,
 				fmt.Sprintf("row %d has %d cells for %d columns; give every row one cell per header (short rows render blank cells)", i+1, len(list), columns))
+		}
+	}
+}
+
+// validateTableCells reports what a cell object carries that the compiler
+// drops: a key outside slides.TableCellKeys (SEMANTIC_UNKNOWN_FIELD at its
+// path) and an emphasis outside good / bad / neutral (go-slide-creator-lz9rz).
+func validateTableCells(path string, body map[string]any, s *semDiags) {
+	rows, _ := body["rows"].([]any)
+	check := func(cellPath string, cell any) {
+		m, ok := cell.(map[string]any)
+		if !ok {
+			return
+		}
+		for _, k := range slices.Sorted(maps.Keys(m)) {
+			if !slices.Contains(slides.TableCellKeys, k) {
+				s.unknownField(cellPath+"."+k, k, slides.TableCellKeys, "table cell")
+			}
+		}
+		if e, ok := m["emphasis"].(string); ok && !slices.Contains(slides.TableEmphases, strings.ToLower(e)) {
+			s.advisory(cellPath+".emphasis", diagnostics.CodeSemanticFieldType,
+				fmt.Sprintf("cell emphasis %q is not one of %s and is ignored", e, joinQuoted(slides.TableEmphases)))
+		}
+	}
+	for i, row := range rows {
+		switch r := row.(type) {
+		case []any:
+			for j, cell := range r {
+				check(fmt.Sprintf("%s.rows[%d][%d]", path, i, j), cell)
+			}
+		case map[string]any:
+			for _, k := range slices.Sorted(maps.Keys(r)) {
+				if k != "cells" && k != "values" {
+					check(fmt.Sprintf("%s.rows[%d].%s", path, i, k), r[k])
+				}
+			}
+			for _, k := range []string{"cells", "values"} {
+				if list, ok := r[k].([]any); ok {
+					for j, cell := range list {
+						check(fmt.Sprintf("%s.rows[%d].%s[%d]", path, i, k, j), cell)
+					}
+				}
+			}
 		}
 	}
 }

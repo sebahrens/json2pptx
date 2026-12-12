@@ -1060,10 +1060,18 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 		overrides.totalsTopBorder = true
 	}
 
+	conditional := cell.Conditional
+	if conditional == nil {
+		conditional = emphasisFill(cell.Emphasis, config)
+	}
+	if cell.Emphasis != "" || tableRowHighlighted(config, rowIdx) {
+		cell.Bold = true
+	}
+
 	return fmt.Sprintf(`<a:tc%s>%s%s</a:tc>`,
 		attrs,
 		generateDataCellContent(cell, isTotalsRow, config, colIdx),
-		generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, cell.Conditional, cell.Content),
+		generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, conditional, cell.Content),
 	)
 }
 
@@ -1142,7 +1150,7 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 	fontSize := config.DefaultSize
 	bold := "0"
 	// Totals rows are bold; so is the engine-default first (label) column.
-	if !config.Style.UseTableStyle && (isTotalsRow || (config.engineDefault && colIdx == 0)) {
+	if !config.Style.UseTableStyle && (isTotalsRow || cell.Bold || (config.engineDefault && colIdx == 0)) {
 		bold = "1"
 	}
 
@@ -1416,6 +1424,37 @@ func highlightColumnFillXML(config TableRenderConfig) string {
 	return `<a:solidFill><a:schemeClr val="` + slot + `"><a:lumMod val="20000"/><a:lumOff val="80000"/></a:schemeClr></a:solidFill>`
 }
 
+// tableRowHighlighted reports whether data row rowIdx (0-based) is one of the
+// authored highlight_rows (1-based): tinted like highlight_column and bold,
+// the table counterpart of option_matrix's recommended row
+// (go-slide-creator-lz9rz).
+func tableRowHighlighted(config TableRenderConfig, rowIdx int) bool {
+	for _, r := range config.Style.HighlightRows {
+		if r == rowIdx+1 {
+			return true
+		}
+	}
+	return false
+}
+
+// emphasisFill turns a cell's semantic emphasis (good / bad / neutral) into
+// the conditional tint the renderer already resolves: the template's
+// positive / negative semantic colours, or a grey tint for neutral.
+func emphasisFill(emphasis string, config TableRenderConfig) *types.ConditionalFormat {
+	var fill string
+	switch emphasis {
+	case "good":
+		fill = tableSemanticColor("positive", "accent6", config.Theme)
+	case "bad":
+		fill = tableSemanticColor("negative", "accent2", config.Theme)
+	case "neutral":
+		fill = "tx1" // a grey tint, distinct from the primary-fill row highlight
+	default:
+		return nil
+	}
+	return &types.ConditionalFormat{Rule: types.ConditionalRuleAlways, Fill: fill}
+}
+
 // generateCellProperties generates the <a:tcPr> element with borders and fill.
 // The overrides parameter controls border suppression for merged cells (nil = no overrides).
 // colIdx, isTotalsRow, conditional and cellContent are used for highlight
@@ -1438,6 +1477,9 @@ func generateCellProperties(config TableRenderConfig, isHeader bool, rowIdx int,
 			fillXML = resolveConditionalFill(conditional, cellContent, config.Theme)
 		}
 		if fillXML == "" && !isHeader && config.Style.HighlightColumn > 0 && colIdx == config.Style.HighlightColumn-1 {
+			fillXML = highlightColumnFillXML(config)
+		}
+		if fillXML == "" && !isHeader && tableRowHighlighted(config, rowIdx) {
 			fillXML = highlightColumnFillXML(config)
 		}
 

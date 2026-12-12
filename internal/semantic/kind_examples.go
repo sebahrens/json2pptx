@@ -236,6 +236,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 		"column_alignments": []any{"left", "right", "right", "right"},
 		"highlight_column":  "FY26 revenue",
+		"highlight_rows":    []any{"SMB"},
 		"totals_row":        true,
 		"source":            "Finance segment reporting, FY25-FY26",
 		"takeaway":          "Enterprise added $12.8M; SMB gave back $0.7M.",

@@ -1,7 +1,9 @@
 package slides
 
 import (
+	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -116,7 +118,7 @@ func tableRows(body map[string]any, columns int) [][]jsonschema.TableCellInput {
 		case []any:
 			cells := make([]jsonschema.TableCellInput, 0, len(t))
 			for _, cell := range t {
-				cells = append(cells, jsonschema.TableCellInput{Content: tableCellText(cell)})
+				cells = append(cells, tableCell(cell))
 			}
 			out = append(out, padTableRow(cells, columns))
 		case map[string]any:
@@ -132,7 +134,7 @@ func tableRows(body map[string]any, columns int) [][]jsonschema.TableCellInput {
 			}
 			cells := make([]jsonschema.TableCellInput, 0, len(headers))
 			for _, h := range headers {
-				cells = append(cells, jsonschema.TableCellInput{Content: tableCellText(t[h])})
+				cells = append(cells, tableCell(t[h]))
 			}
 			out = append(out, cells)
 		case string:
@@ -147,7 +149,7 @@ func tableRows(body map[string]any, columns int) [][]jsonschema.TableCellInput {
 func tableRowFromList(list []any, columns int) []jsonschema.TableCellInput {
 	cells := make([]jsonschema.TableCellInput, 0, len(list))
 	for _, cell := range list {
-		cells = append(cells, jsonschema.TableCellInput{Content: tableCellText(cell)})
+		cells = append(cells, tableCell(cell))
 	}
 	return padTableRow(cells, columns)
 }
@@ -158,6 +160,54 @@ func padTableRow(cells []jsonschema.TableCellInput, columns int) []jsonschema.Ta
 		cells = append(cells, jsonschema.TableCellInput{})
 	}
 	return cells
+}
+
+// TableCellKeys are the keys a cell object may carry: the text (content, with
+// text / value / label as aliases) and its emphasis. Anything else is dropped,
+// so validation reports it at its path (go-slide-creator-lz9rz).
+var TableCellKeys = []string{"content", "text", "value", "label", "bold", "emphasis", "text_color", "fill", "conditional"}
+
+// TableEmphases is the closed semantic emphasis vocabulary of a cell, resolved
+// through the template's semantic colours by the renderer.
+var TableEmphases = []string{"good", "bad", "neutral"}
+
+// tableCell builds one cell: its text, with inline **bold** rendered as bold
+// (the markers are not text), and the emphasis keys of a cell object.
+func tableCell(v any) jsonschema.TableCellInput {
+	cell := jsonschema.TableCellInput{}
+	cell.Content, cell.Bold = stripInlineBold(tableCellText(v))
+	m, ok := v.(map[string]any)
+	if !ok {
+		return cell
+	}
+	if b, ok := m["bold"].(bool); ok && b {
+		cell.Bold = true
+	}
+	if e := strings.ToLower(strField(m, "emphasis")); slices.Contains(TableEmphases, e) {
+		cell.Emphasis = e
+	}
+	cell.TextColor = strField(m, "text_color")
+	if c, ok := m["conditional"].(map[string]any); ok {
+		if raw, err := json.Marshal(c); err == nil {
+			var cond jsonschema.ConditionalFormatInput
+			if json.Unmarshal(raw, &cond) == nil {
+				cell.Conditional = &cond
+			}
+		}
+	} else if fill := strField(m, "fill"); fill != "" {
+		cell.Conditional = &jsonschema.ConditionalFormatInput{Rule: "always", Fill: fill}
+	}
+	return cell
+}
+
+// stripInlineBold removes markdown **bold** markers and reports whether the
+// cell carried a pair. The renderer sets one weight per cell, so a cell with a
+// bold span renders bold throughout.
+func stripInlineBold(s string) (string, bool) {
+	if strings.Count(s, "**") < 2 {
+		return s, false
+	}
+	return strings.TrimSpace(strings.ReplaceAll(s, "**", "")), true
 }
 
 // tableCellText renders one cell value. Numbers keep the author's own literal
@@ -232,10 +282,81 @@ func tableStyle(body map[string]any, headers []string) *jsonschema.TableStyleInp
 		style.ColumnTypes = types
 		set = true
 	}
+	if rows := tableHighlightRows(body, tableRows(body, len(headers))); len(rows) > 0 {
+		style.HighlightRows = rows
+		set = true
+	}
 	if !set {
 		return nil
 	}
 	return style
+}
+
+// tableHighlightRefs lists the authored row references: highlight_rows (a list
+// or one value) and highlight_row, each a 0-based index or a cell's text.
+func tableHighlightRefs(body map[string]any) []any {
+	var refs []any
+	for _, field := range []string{"highlight_rows", "highlight_row"} {
+		switch t := body[field].(type) {
+		case nil:
+		case []any:
+			refs = append(refs, t...)
+		default:
+			refs = append(refs, t)
+		}
+	}
+	return refs
+}
+
+// tableHighlightRows resolves highlight_rows to the renderer's 1-based data
+// rows: an index, or the text of a cell in the row (the first column wins).
+func tableHighlightRows(body map[string]any, rows [][]jsonschema.TableCellInput) []int {
+	var out []int
+	for _, ref := range tableHighlightRefs(body) {
+		if i, ok := tableRowRef(ref, rows); ok && !slices.Contains(out, i+1) {
+			out = append(out, i+1)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// TableUnresolvedHighlightRows names each authored row reference that matches
+// no row, so validation can say the highlight will not render.
+func TableUnresolvedHighlightRows(body map[string]any) []string {
+	rows := tableRows(body, len(tableHeaders(body)))
+	var out []string
+	for _, ref := range tableHighlightRefs(body) {
+		if _, ok := tableRowRef(ref, rows); !ok {
+			out = append(out, fmt.Sprint(ref))
+		}
+	}
+	return out
+}
+
+func tableRowRef(ref any, rows [][]jsonschema.TableCellInput) (int, bool) {
+	if i, ok := optionMatrixIndexValue(ref, len(rows)); ok {
+		return i, true
+	}
+	label, ok := ref.(string)
+	if !ok {
+		return 0, false
+	}
+	label = strings.TrimSpace(label)
+	for col := 0; ; col++ {
+		more := false
+		for i, row := range rows {
+			if col < len(row) {
+				more = true
+				if strings.EqualFold(row[col].Content, label) {
+					return i, true
+				}
+			}
+		}
+		if !more {
+			return 0, false
+		}
+	}
 }
 
 // tableHighlightColumn resolves the emphasised column by header label or index.

@@ -29,3 +29,9 @@ func validateTableColumnWidths(path string, body map[string]any, columns int, s 
 		}
 	}
 }
+
+// tableHighlightRowsSchema is highlight_rows: a row index or a cell's text, or
+// a list of them (go-slide-creator-lz9rz).
+func tableHighlightRowsSchema() map[string]any {
+	return map[string]any{"type": "array", "items": rowRefSchema()}
+}

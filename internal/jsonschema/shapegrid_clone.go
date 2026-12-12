@@ -114,6 +114,7 @@ func cloneGridTable(t *TableInput) *TableInput {
 		out.Style.HeaderBackground = clonePointer(t.Style.HeaderBackground)
 		out.Style.Striped = clonePointer(t.Style.Striped)
 		out.Style.ColumnTypes = slices.Clone(t.Style.ColumnTypes)
+		out.Style.HighlightRows = slices.Clone(t.Style.HighlightRows)
 	}
 	return out
 }
