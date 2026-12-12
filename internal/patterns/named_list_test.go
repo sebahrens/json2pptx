@@ -5,8 +5,6 @@ import (
 	"math"
 	"strings"
 	"testing"
-
-	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
 // A list of names with no body is a valid card-grid: the names are tiles that
@@ -97,7 +95,7 @@ func TestStatusBoardRenamedHeadersAndManyValueColumns(t *testing.T) {
 		t.Fatalf("Validate: %v", err)
 	}
 	grid := mustExpand(t, p, ExpandContext{}, values, nil)
-	var table *jsonschema.TableInput = grid.Rows[0].Cells[0].Table
+	table := grid.Rows[0].Cells[0].Table
 	if got := strings.Join(table.Headers, "|"); got != "Domain|Tested|Exceptions|Result|Note" {
 		t.Fatalf("headers = %s", got)
 	}

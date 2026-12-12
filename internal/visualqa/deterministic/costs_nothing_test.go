@@ -6,10 +6,10 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
-func fitFinding(code, action, fixKind string) patterns.FitFinding {
+func fitFinding(code, fixKind string) patterns.FitFinding {
 	return patterns.FitFinding{
 		ValidationError: patterns.ValidationError{Code: code, Fix: &patterns.FixSuggestion{Kind: fixKind}},
-		Action:          action,
+		Action:          "review",
 	}
 }
 
@@ -21,11 +21,11 @@ func TestFindingWeight_AirinessAdvisoryAndEngineChoiceCostNothing(t *testing.T) 
 		f    patterns.FitFinding
 		want int
 	}{
-		{fitFinding(patterns.ErrCodeSlideUnderused, "review", "add_detail_or_resize"), 0},
-		{fitFinding(patterns.ErrCodeSparseFill, "review", "add_detail_or_resize"), 0},
-		{fitFinding("layout_synthesized", "review", "review_layout"), 0},
-		{fitFinding(patterns.ErrCodeSlideUnderused, "review", "set_vertical_align"), SeverityWeight["review"]},
-		{fitFinding(patterns.ErrCodeBodyTooLong, "review", "reduce_text"), substantiveReviewWeight[patterns.ErrCodeBodyTooLong]},
+		{fitFinding(patterns.ErrCodeSlideUnderused, "add_detail_or_resize"), 0},
+		{fitFinding(patterns.ErrCodeSparseFill, "add_detail_or_resize"), 0},
+		{fitFinding("layout_synthesized", "review_layout"), 0},
+		{fitFinding(patterns.ErrCodeSlideUnderused, "set_vertical_align"), SeverityWeight["review"]},
+		{fitFinding(patterns.ErrCodeBodyTooLong, "reduce_text"), substantiveReviewWeight[patterns.ErrCodeBodyTooLong]},
 	}
 	for _, c := range cases {
 		if got := findingWeight(c.f); got != c.want {

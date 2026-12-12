@@ -218,30 +218,9 @@ func resolvePillars(body map[string]any) pillarsResolution {
 	if len(r.items) < 3 || len(r.items) > pillarsMaxPanels {
 		return pillarsResolution{path: "pillars", problem: fmt.Sprintf("%d pillars exceed the 3–5 visual range (6–%d draw as cards without a house frame)", len(r.items), comparisonMaxCards)}
 	}
-	objective, objectivePresent := body["objective"].(string)
-	if _, present := body["objective"]; present && !objectivePresent {
-		return pillarsResolution{path: "objective", problem: "objective must be a string", hard: true}
-	}
-	if issue := r.readHouseLevels(body); issue.problem != "" {
+	house, objective, issue := r.resolveHouse(body)
+	if issue.problem != "" {
 		return issue
-	}
-	objective = strings.TrimSpace(objective)
-	house := objective != "" && r.foundation != nil
-	if (objective != "") != (r.foundation != nil) {
-		return pillarsResolution{path: "objective", problem: "objective and foundation must be supplied together for a strategy house"}
-	}
-	if v, present := body["roof_badges"]; present {
-		badges, badgeIssue := parseRoofBadges(v)
-		if badgeIssue.problem != "" {
-			return badgeIssue
-		}
-		r.badges = badges
-	}
-	if !house && len(r.badges) > 0 {
-		return pillarsResolution{path: "roof_badges", problem: "roof badges need both objective and foundation"}
-	}
-	if !house && r.beam != "" {
-		return pillarsResolution{path: "beam", problem: "a beam needs both objective and foundation"}
 	}
 	if issue := r.panelBudgetIssue(house, objective); issue.problem != "" {
 		return issue
@@ -251,6 +230,38 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		r.pattern = "strategy-house"
 	}
 	return r
+}
+
+// resolveHouse reads the strategy-house fields of body into r and reports
+// whether the pillars sit under a house frame, with its objective, or the
+// first problem with those fields.
+func (r *pillarsResolution) resolveHouse(body map[string]any) (bool, string, pillarsResolution) {
+	objective, objectivePresent := body["objective"].(string)
+	if _, present := body["objective"]; present && !objectivePresent {
+		return false, "", pillarsResolution{path: "objective", problem: "objective must be a string", hard: true}
+	}
+	if issue := r.readHouseLevels(body); issue.problem != "" {
+		return false, "", issue
+	}
+	objective = strings.TrimSpace(objective)
+	house := objective != "" && r.foundation != nil
+	if (objective != "") != (r.foundation != nil) {
+		return false, "", pillarsResolution{path: "objective", problem: "objective and foundation must be supplied together for a strategy house"}
+	}
+	if v, present := body["roof_badges"]; present {
+		badges, badgeIssue := parseRoofBadges(v)
+		if badgeIssue.problem != "" {
+			return false, "", badgeIssue
+		}
+		r.badges = badges
+	}
+	if !house && len(r.badges) > 0 {
+		return false, "", pillarsResolution{path: "roof_badges", problem: "roof badges need both objective and foundation"}
+	}
+	if !house && r.beam != "" {
+		return false, "", pillarsResolution{path: "beam", problem: "a beam needs both objective and foundation"}
+	}
+	return house, objective, pillarsResolution{}
 }
 
 // anyBodiless reports whether any pillar is a bare name.

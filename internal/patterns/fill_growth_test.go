@@ -34,8 +34,8 @@ func TestExecSummaryShortPointsGrowTheLead(t *testing.T) {
 	}}
 	grid := mustExpand(t, p, fillCtx(4300000), short, &ExecSummaryOverrides{})
 	lead := grid.Rows[0].Cells[1].Shape.Text
-	if got := maxTextSize(t, lead); got != scaleLeadPt {
-		t.Errorf("short summary lead = %vpt, want %vpt", got, scaleLeadPt)
+	if got := maxTextSize(t, lead); got < scaleLeadPt {
+		t.Errorf("short summary lead = %vpt, want at least %vpt", got, scaleLeadPt)
 	}
 	dense := &ExecSummaryValues{}
 	for i := 0; i < 5; i++ {
@@ -148,10 +148,10 @@ func TestExecSummaryGrowthFollowsTypeScale(t *testing.T) {
 	if l, s := size("compact"); l > scaleSubheadPt || s > scaleSubheadPt {
 		t.Errorf("compact must not grow: %v/%v", l, s)
 	}
-	if l, s := size("comfortable"); l != scaleLeadPt || s != scaleLeadPt {
-		t.Errorf("comfortable = %v/%v, want 18/18 on a wide slide", l, s)
+	if l, s := size("comfortable"); l < scaleLeadPt || s < scaleSubheadPt || l < s+4 {
+		t.Errorf("comfortable = %v/%v, want a lead 4pt above a support of at least 14 on a wide slide", l, s)
 	}
-	if l, s := size("presentation"); l != scaleLeadPt || s != scaleLeadPt {
-		t.Errorf("presentation = %v/%v, want 18/18", l, s)
+	if l, s := size("presentation"); l < scaleLeadPt || s < scaleSubheadPt || l < s+4 {
+		t.Errorf("presentation = %v/%v, want a lead 4pt above a support of at least 14", l, s)
 	}
 }

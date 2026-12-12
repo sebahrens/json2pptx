@@ -114,8 +114,8 @@ func TestArchStack_ComponentScale(t *testing.T) {
 	ctx := themeCtx()
 	_, contentH := contentAreaPt(ctx)
 	lay := layoutArchStackComponents(ctx, pat.ExemplarValues().(*ArchStackValues), &ArchStackOverrides{})
-	if lay.headerSize != scaleLeadPt || lay.bodySize != scaleLeadPt {
-		t.Errorf("exemplar set at %.0f / %.0fpt, want the wide-slide step 18 / 18", lay.headerSize, lay.bodySize)
+	if lay.headerSize != scaleLeadPt || lay.bodySize != scaleSubheadPt {
+		t.Errorf("exemplar set at %.0f / %.0fpt, want the wide-slide step 18 / 14 (the heading stays a step above its body)", lay.headerSize, lay.bodySize)
 	}
 	sum := 0.0
 	for _, h := range lay.tierH {

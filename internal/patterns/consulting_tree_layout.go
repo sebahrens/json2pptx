@@ -165,7 +165,7 @@ func treeLeafRows(ns []treeNode) (rows []int, count int) {
 
 func drawConsultingTree(c *consultingCanvas, v map[string]any) error {
 	maxDepth := 4
-	if _, err := consultingTreeLevels(v, maxDepth); err != nil {
+	if err := consultingTreeLevels(v, maxDepth); err != nil {
 		return err
 	}
 	ns, err := treeParse(visualItems(v, "nodes"), "label")
