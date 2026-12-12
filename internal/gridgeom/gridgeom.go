@@ -633,12 +633,20 @@ func GridFooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool
 			return ft, true
 		}
 		for i := range layout.Placeholders {
-			if layout.Placeholders[i].Type == types.PlaceholderOther {
-				return layout.Placeholders[i].Bounds.Y, true
+			if b := layout.Placeholders[i].Bounds; layout.Placeholders[i].Type == types.PlaceholderOther && isFooterBand(b, sh) {
+				return b.Y, true
 			}
 		}
 	}
 	return sh - shapegrid.MinBottomMarginEMU, false
+}
+
+// isFooterBand reports whether a utility placeholder box can be a footer line
+// under the content: wider than tall, on the lower half of the slide. A slide
+// number parked top-left or a footer rotated into a side strip is not one
+// (go-slide-creator-ktwr9).
+func isFooterBand(b types.BoundingBox, slideHeight int64) bool {
+	return b.Height <= 2*b.Width && b.Y >= slideHeight/2
 }
 
 // gridRowCellColumns returns the resolved column of each authored cell in
@@ -747,7 +755,7 @@ func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 				titleRect = pptx.RectEmu{X: ph.Bounds.X, Y: ph.Bounds.Y, CX: ph.Bounds.Width, CY: ph.Bounds.Height}
 				hasTitle = true
 			}
-			if ph.Type == types.PlaceholderOther && !hasFooter {
+			if ph.Type == types.PlaceholderOther && !hasFooter && isFooterBand(ph.Bounds, slideHeight) {
 				// Use the first utility placeholder (footer/slide number) as bottom boundary
 				footerRect = pptx.RectEmu{X: ph.Bounds.X, Y: ph.Bounds.Y, CX: ph.Bounds.Width, CY: ph.Bounds.Height}
 				hasFooter = true

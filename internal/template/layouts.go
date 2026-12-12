@@ -212,6 +212,7 @@ func resolveFooterRegions(shapes []shapeXML, masterPositions map[string]*MasterT
 	var regions []types.ChromeRegion
 	for _, t := range footerChromeTypes {
 		var bounds types.BoundingBox
+		var rot int64
 		found := false
 		for i := range shapes {
 			ph := shapes[i].NonVisualProperties.Placeholder
@@ -219,20 +220,48 @@ func resolveFooterRegions(shapes []shapeXML, masterPositions map[string]*MasterT
 				continue
 			}
 			bounds = ResolvePlaceholderBounds(shapes[i].ShapeProperties.Transform, ph, masterPositions, layoutName, i)
+			rot = placeholderRot(shapes[i].ShapeProperties.Transform, ph, masterPositions)
 			found = true
 			break
 		}
 		if !found {
 			if mt, ok := masterPositions["type:"+t]; ok && mt != nil {
 				bounds = mt.ToBoundingBox()
+				rot = mt.Rot
 				found = true
 			}
 		}
+		bounds = quarterTurnBounds(bounds, rot)
 		if found && bounds.Width > 0 && bounds.Height > 0 {
 			regions = append(regions, types.ChromeRegion{Type: t, X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: bounds.Height})
 		}
 	}
 	return regions
+}
+
+// quarterTurnBounds returns the box a shape drawn rotated by rot (60000ths of
+// a degree) covers: a 90 or 270 degree turn swaps width and height about the
+// centre, so a footer rotated into a side strip reads as the tall narrow box
+// it is rather than as a wide one at the stored offset (go-slide-creator-ktwr9).
+func quarterTurnBounds(b types.BoundingBox, rot int64) types.BoundingBox {
+	deg := ((rot/60000)%360 + 360) % 360
+	if deg < 45 || deg >= 315 || (deg > 135 && deg < 225) {
+		return b
+	}
+	cx, cy := b.X+b.Width/2, b.Y+b.Height/2
+	return types.BoundingBox{X: cx - b.Height/2, Y: cy - b.Width/2, Width: b.Height, Height: b.Width}
+}
+
+// placeholderRot is the rotation (60000ths of a degree) a placeholder is drawn
+// with: its own xfrm's, else the slide master's placeholder of that type.
+func placeholderRot(tr *transformXML, ph *placeholderXML, masterPositions map[string]*MasterTransform) int64 {
+	if tr != nil {
+		return tr.Rot
+	}
+	if mt := LookupMasterPosition(masterPositions, ph); mt != nil {
+		return mt.Rot
+	}
+	return 0
 }
 
 // extractLayoutID extracts the layout ID from the filename.
@@ -282,6 +311,7 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 			layoutName,
 			i,
 		)
+		bounds = quarterTurnBounds(bounds, placeholderRot(shape.ShapeProperties.Transform, ph, masterPositions))
 
 		// Resolve font properties from shape → master hierarchy. Font size must
 		// be known before estimating capacity so estimateMaxChars can scale by it.

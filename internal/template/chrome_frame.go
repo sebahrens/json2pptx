@@ -414,6 +414,10 @@ func reserveDisclosureChromeBand(layout *types.LayoutMetadata, slideHeight, gap,
 	return top, bottom
 }
 
+// minSideFrameWidthPct is the narrowest content column, as a percentage of the
+// slide width, that side artwork may leave.
+const minSideFrameWidthPct = 35
+
 func excludeSideDecor(layout *types.LayoutMetadata, left, right, top, bottom, slideWidth, slideHeight int64) (int64, int64) {
 	if layout == nil || bottom <= top {
 		return left, right
@@ -432,9 +436,14 @@ func excludeSideDecor(layout *types.LayoutMetadata, left, right, top, bottom, sl
 			continue // a short title/footer accent is not a side exclusion
 		}
 		end := decor.X + decor.Width
-		if decor.X <= left && end > left && end+padding < right {
+		// Art that would leave the content column under minSideFrameWidthPct of
+		// the slide is a backdrop the layouts draw on, not a side to keep clear
+		// (a picture over most of the slide on a Title Only layout whose
+		// siblings put their body on it: go-slide-creator-ktwr9).
+		minWidth := slideWidth * minSideFrameWidthPct / 100
+		if decor.X <= left && end > left && end+padding < right && right-(end+padding) >= minWidth {
 			left = end + padding
-		} else if decor.X < right && end >= right && decor.X-padding > left {
+		} else if decor.X < right && end >= right && decor.X-padding > left && decor.X-padding-left >= minWidth {
 			right = decor.X - padding
 		}
 	}
@@ -540,6 +549,10 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 	found := false
 	for _, r := range layout.FooterRegions {
 		if r.Height <= 0 || r.Y < slideHeight/2 || r.Y+r.Height > slideHeight {
+			continue
+		}
+		// A footer rotated into a side strip is not a band under the content.
+		if r.Width > 0 && r.Height > 2*r.Width {
 			continue
 		}
 		if !found || r.Y < top {
