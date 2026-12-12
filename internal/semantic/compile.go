@@ -382,6 +382,14 @@ func applyUniversalSlideFields(compiled *deckinput.SlideInput, si *SlideIR, sm *
 	// chart-insights-split pattern's own values, under the chart. Setting the
 	// slide-level source as well printed it twice: once under the chart and once
 	// in the chrome source band (go-slide-creator-xg48).
+	// A slide that clears its source (source "" or null) opts out of the
+	// deck-level default (go-slide-creator-pju49); the default still goes only
+	// to slides that show figures, and a slide's own non-empty source wins.
+	if raw, set := si.Body["source"]; set && bodyString(si.Body, "source") == "" {
+		if s, isStr := raw.(string); raw == nil || isStr && strings.TrimSpace(s) == "" {
+			compiled.NoSource = true
+		}
+	}
 	if compiled.Source == "" && !patternRendersSource(compiled) {
 		if src := bodyString(si.Body, "source"); src != "" {
 			compiled.Source = src
