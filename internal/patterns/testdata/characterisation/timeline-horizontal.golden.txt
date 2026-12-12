@@ -207,6 +207,21 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid 04174a68bd5f89d5 warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid 04174a68bd5f89d5 warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 04174a68bd5f89d5 warnings=[]
+overrides.spacing/bogus	validate=ok
+overrides.spacing/long-string	validate=ok
+overrides.spacing/num-neg	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/num-zero	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/num-one	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/num-two	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/num-big	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/num-frac	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides.spacing/enum-even	validate=ok expand=grid 04174a68bd5f89d5 warnings=[]
+overrides.spacing/enum-time	validate=ok expand=grid 6929c7a14eefa363 warnings=[]
 overrides.style/bogus	validate=ok
 overrides.style/long-string	validate=ok
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.style of type string
@@ -290,6 +305,11 @@ overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into 
 overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
+overrides-expand.spacing/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides-expand.spacing/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides-expand.spacing/num-one	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides-expand.spacing/num-two	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
+overrides-expand.spacing/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.spacing of type string
 overrides-expand.style/true	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.style of type string
 overrides-expand.style/false	decode: json: cannot unmarshal bool into Go struct field TimelineHorizontalOverrides.style of type string
 overrides-expand.style/num-one	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.style of type string

@@ -77,6 +77,9 @@ type TimelineHorizontalOverrides struct {
 	DateSize       float64 `json:"date_size,omitempty"`
 	BodySize       float64 `json:"body_size,omitempty"`
 	Style          string  `json:"style,omitempty"` // "dots" (default), "chevron", or "gantt"
+	// Spacing places dots-style stops: "" lets uneven, readable dates decide,
+	// "time" always places by date, "even" keeps equal columns.
+	Spacing string `json:"spacing,omitempty"`
 }
 
 // ---------------------------------------------------------------------------
@@ -210,6 +213,9 @@ func (th *timelineHorizontal) PostExpandWarnings(ctx ExpandContext, values, over
 	// drawn to scale, and says so (go-slide-creator-o34er).
 	budgetWarned := len(warnings) > 0
 	warnings = append(warnings, timelineGanttDateWarnings(style, *v)...)
+	if style == "dots" {
+		warnings = append(warnings, timelineScaledWarnings(ctx, *v, ovr)...)
+	}
 	// The budgets assume a typical content area; with the template's own area
 	// the rows are also measured against it (go-slide-creator-n1muf).
 	if budgetWarned {
@@ -317,6 +323,7 @@ func (th *timelineHorizontal) Schema() *Schema {
 					"label_size":      NumberSchema(6, 120).WithDescription("Font size for stop labels in points"),
 					"date_size":       NumberSchema(6, 120).WithDescription("Font size for dates in points; chevron style uses the shape-grid 12pt rendering floor for row height and wrap warnings"),
 					"body_size":       NumberSchema(6, 120).WithDescription("Font size for body text in points; chevron style honors this override and applies the shape-grid 12pt readable floor"),
+					"spacing":         EnumSchema("even", "time").WithDescription("Dots style spacing: unset places stops by date when every date is readable (a year, quarter, half, month or day) and the gaps are uneven, else evenly; time always places by date; even keeps equal columns"),
 					"style":           EnumSchema("dots", "chevron", "gantt").WithDescription("Visual style: dots (default: horizontal axis with accent dots, dates above, label/body below), chevron (connected arrow shapes with gradient), gantt (one row per stop on a labelled time axis: bars positioned and sized by date / end_date, diamond markers for stops without end_date)").WithDefault("dots"),
 				},
 				nil,
@@ -411,6 +418,12 @@ func (th *timelineHorizontal) Expand(ctx ExpandContext, values, overrides any, c
 	case "gantt":
 		return th.expandGantt(ctx, stops, ovr, cellOverrides)
 	default:
+		// Stops whose dates are readable and uneven are placed by date.
+		if _, scaled := timelineDrawsToScale(*stops, ovr); scaled {
+			if grid, err := th.expandScaled(ctx, *stops, ovr, cellOverrides); err == nil {
+				return grid, nil
+			}
+		}
 		return th.expandDots(ctx, stops, ovr, cellOverrides)
 	}
 }
