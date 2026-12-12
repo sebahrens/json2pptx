@@ -3741,6 +3741,14 @@ A market-analysis deck has no data-bearing evidence visual.
 - **When emitted:** deck-rhythm analysis finds a market_analysis deck of at least five slides with no chart_insight, table, kpi_snapshot, bridge, or sourced stat. Promoted to an error under strict validation.
 - **Action:** Add a chart_insight, table, kpi_snapshot, bridge, or sourced stat that supports a claim in the narrative. Use source on the slide so readers can assess the evidence.
 
+### `SEMANTIC_EXHIBIT_AVAILABLE`
+
+A table or list has the structure of a kind that draws it; fix.params.value is that slide.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
+- **Action:** To draw it, replace the slide at the path with fix.params.value (edit the labels and title first). To keep the table or list, ignore the finding.
+
 ### `SEMANTIC_LAYOUT_ROUTE`
 
 Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.

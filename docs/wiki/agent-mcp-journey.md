@@ -96,7 +96,13 @@ likelihood × impact → `risk_heatmap`, a loop / lifecycle / flywheel / hub and
 spoke → `cycle` with its `style`, "chart on the left, number on the right"
 → `regions`, one closer), fills the kinds' structured fields from the brief's
 sentences, and never ellipsises a title — the four journey briefs went from
-13–28 unplaced facts to 0–4 (`go-slide-creator-xbwlt`). A brief that lists its
+13–28 unplaced facts to 0–4 (`go-slide-creator-xbwlt`). A brief written as a memo (a `#` title and at least two `##` sections) is
+read by section, in the memo's order: a table is a `table` seed, a series of
+three or more periods a `chart_insight`, enumerated options an `option_matrix`
+(the Recommendation section picks `recommended`), "label n; label n. Total n" a
+`bridge`, dated bullets a `roadmap`, risks rated in brackets a `risk_heatmap`,
+the decisions requested `next_steps`; markdown markers are stripped from the
+title and facts (`go-slide-creator-h4kyd`). A brief that lists its
 slides ("Slides: …", "Outline: …", "Slide 1: …") gets one slot per item, and the
 facts of its other sentences are routed into those slots' `facts[]`; a list
 after a label about one slide ("A chart slide shows the market: 2021 EUR 8.1bn,
@@ -147,6 +153,10 @@ reports all it can even when a slide does not compile. Three kinds of finding:
   rhythm runs). Clear them; a deck with warnings is rarely finished.
 - `info` — a note (`contrast_predicted`, `table_font_scaled`). Read it, act
   only if the render shows a problem.
+  Exception: `SEMANTIC_EXHIBIT_AVAILABLE` says a `table` (or a list of
+  questions) has the shape of `raci`, `risk_heatmap`, `org`, `spectrum` or
+  `issue_tree`; `fix.params.value` is the replacement slide. Take it when the
+  slide argues from that structure, ignore it when the grid is the evidence.
 
 A finding with `patch_verified: true` carries a `next_tool_call` whose patch the
 server already tried: send it as given. Keep the `deck_id` the first validate

@@ -17,9 +17,9 @@ guidance and routed facts, `unplaced_facts` every clause no slot holds, and
 `constraints[]` the deck instructions ("8 slides", "with an agenda"). A
 sentence naming a kind (bridge, heat map, loop, team, options, roadmap, a series)
 becomes that kind, in brief order, facts in its fields. "Ask:" is the one closer; the cover title is the brief's deck name.
-A brief listing its slides gets one slide per item, in order; `budget_note`
+A `##` memo is read by section; a brief listing slides gets one per item; `budget_note`
 says how the budget was spent (no agenda or dividers under 12 slides unless
-asked). Facts are never truncated.
+asked).
 Send `spec` (a JSON object or a YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
 `structure: {cover, auto_agenda, sections:[{title, slides:[]}], closing}`,
 never both. Chapters add numbered dividers;
