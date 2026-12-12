@@ -298,10 +298,15 @@ func effectiveHeaderBackground(config TableRenderConfig) string {
 	return bg
 }
 
+// styleInkFloor is the contrast below which a template style's header (or
+// totals) text is replaced: the 3:1 floor for bold text. A style that is only
+// short of 4.5:1 (white on a mid blue at 4.4:1) stays the template's own look;
+// white on tan (1.9:1) is the case this exists for.
+const styleInkFloor = 3.0
+
 // templateHeaderTextOverride returns an explicit header text colour when the
 // resolved template style's own header text (typically lt1) does not reach
-// 4.5:1 against the style's header fill -- white on tan is the case this
-// exists for. It returns "" (defer to the style) when the style's colours are
+// styleInkFloor against the style's header fill. It returns "" (defer to the style) when the style's colours are
 // unknown, are not plain scheme colours, or already contrast.
 func templateHeaderTextOverride(config TableRenderConfig) string {
 	return styleTextOverride(config, config.styleHeaderFill, config.styleHeaderText)
@@ -322,7 +327,7 @@ func styleTextOverride(config TableRenderConfig, fillRef, textRef string) string
 		return ""
 	}
 	text, ok := headerFillColor(textRef, config.Theme)
-	if !ok || fill.ContrastWith(text) >= 4.5 {
+	if !ok || fill.ContrastWith(text) >= styleInkFloor {
 		return ""
 	}
 	white := svggen.Color{R: 255, G: 255, B: 255, A: 1}

@@ -472,6 +472,11 @@ type LegendConfig struct {
 	// RowGap is the gap between rows in grid/wrapped layout.
 	RowGap float64
 
+	// TextWidthFactor overrides legendTextWidthFactor, the safety multiplier on
+	// measured label widths (0 keeps the default). FitLegendConfig sets a
+	// tighter one so a short key sits on one row.
+	TextWidthFactor float64
+
 	// MarkerShape is the shape of color markers.
 	MarkerShape LegendMarkerShape
 
@@ -507,6 +512,13 @@ type LegendConfig struct {
 // correctly in rendered output.
 const legendTextWidthFactor = 3.0
 
+func (c LegendConfig) textWidthFactor() float64 {
+	if c.TextWidthFactor > 0 {
+		return c.TextWidthFactor
+	}
+	return legendTextWidthFactor
+}
+
 // DefaultLegendConfig returns default legend configuration.
 func DefaultLegendConfig() LegendConfig {
 	return LegendConfig{
@@ -539,6 +551,32 @@ func PresentationLegendConfig(style *StyleGuide) LegendConfig {
 	config.MarkerSize = 16
 	config.MarkerLabelGap = 8
 	config.ItemGap = 24
+	return config
+}
+
+// FitLegendConfig returns the presentation legend configuration, stepped down
+// to the body size with tighter gaps when that keeps a series key on one row
+// that would otherwise wrap onto several: a three-series legend in the large
+// heading size took three rows and halved the plot height of a half-width
+// chart (go-slide-creator-zsmnw). A key that wraps either way keeps the
+// presentation sizes.
+func FitLegendConfig(b *SVGBuilder, style *StyleGuide, items []LegendItem, width float64) LegendConfig {
+	config := PresentationLegendConfig(style)
+	if len(items) < 2 {
+		return config
+	}
+	rows := func(c LegendConfig) float64 {
+		l := NewLegend(b, c)
+		l.SetItems(items)
+		return l.Height(width)
+	}
+	compact := config
+	compact.Style = &TextStyle{FontSize: math.Max(style.Typography.SizeBody, b.MinFontSize()), FontWeight: style.Typography.WeightNormal, Color: &style.Palette.TextPrimary}
+	compact.MarkerSize, compact.MarkerLabelGap, compact.ItemGap = 12, 6, 16
+	compact.TextWidthFactor = 1.3
+	if rows(config) > rows(compact) {
+		return compact
+	}
 	return config
 }
 
@@ -649,7 +687,7 @@ func (l *Legend) Draw(bounds Rect) *Legend {
 	// Calculate item dimensions with optional text width safety factor.
 	// The factor accounts for rendering engines (LibreOffice) that display
 	// SVG text wider than the canvas library's font metrics predict.
-	twf := legendTextWidthFactor
+	twf := l.config.textWidthFactor()
 	itemWidths := make([]float64, len(l.items))
 	for i, item := range l.items {
 		textWidth, _ := b.MeasureText(item.Label)
@@ -1012,7 +1050,7 @@ func (l *Legend) Height(maxWidth float64) float64 {
 
 	b.SetFontSize(fontSize)
 
-	twf := legendTextWidthFactor
+	twf := l.config.textWidthFactor()
 
 	rowHeight := math.Max(l.config.MarkerSize, fontSize)
 
@@ -1094,7 +1132,7 @@ func (l *Legend) Width() float64 {
 
 	b.SetFontSize(fontSize)
 
-	twf := legendTextWidthFactor
+	twf := l.config.textWidthFactor()
 
 	switch l.config.Layout {
 	case LegendLayoutVertical:

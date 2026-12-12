@@ -142,7 +142,7 @@ func TestWaterfallBridge_Expand_ThinBarLabelsAndBridgeLines(t *testing.T) {
 	if barText != "" {
 		t.Errorf("thin bar should not carry its label inside, got %s", barText)
 	}
-	if !strings.Contains(outsideText, "−$1m") || !strings.Contains(outsideText, `"dk1"`) {
+	if !strings.Contains(outsideText, "−1") || strings.Contains(outsideText, "$") || !strings.Contains(outsideText, `"dk1"`) {
 		t.Errorf("thin bar label should sit outside in dark text, got %q", outsideText)
 	}
 
@@ -476,11 +476,15 @@ func TestWaterfallBridge_Expand_DeltaValueSign(t *testing.T) {
 	upText := barText(1)
 	downText := barText(2)
 	startText := barText(0)
-	if !strings.Contains(upText, "+20M") {
-		t.Errorf("expected positive delta label to contain '+20M', got %q", upText)
+	// The unit sits on the first label only (go-slide-creator-zsmnw).
+	if !strings.Contains(upText, "+20") || strings.Contains(upText, "M") {
+		t.Errorf("expected positive delta label '+20' without the unit, got %q", upText)
 	}
-	if !strings.Contains(downText, "−10M") {
-		t.Errorf("expected negative delta label to contain '−10M', got %q", downText)
+	if !strings.Contains(downText, "−10") || strings.Contains(downText, "M") {
+		t.Errorf("expected negative delta label '−10' without the unit, got %q", downText)
+	}
+	if !strings.Contains(startText, "50M") {
+		t.Errorf("expected the first label to carry the unit, got %q", startText)
 	}
 	// Totals do not carry sign prefixes.
 	if strings.Contains(startText, "+50") || strings.Contains(startText, "−50") {

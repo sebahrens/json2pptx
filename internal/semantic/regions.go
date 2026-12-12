@@ -436,7 +436,7 @@ var regionContentRules = map[string]func(regionCheck){
 			return
 		}
 		data, _ := chart["data"].(map[string]any)
-		validateChartSeriesAlignment(c.path+".chart.data", data, c.s)
+		validateChartSeriesAlignment(c.path+".chart.data", data, strPayloadField(chart, "type"), c.s)
 		if msg := regionChartRepeatedLabel(c.r, chart); msg != "" {
 			c.s.advisory(c.path+".chart.title", diagnostics.CodeSemanticDuplicateCallout, msg)
 		}
