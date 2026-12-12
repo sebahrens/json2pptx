@@ -2295,7 +2295,7 @@ Typical hits: a slide on a layout whose body placeholder sits off the reference 
 **Fix kind:** `set_vertical_align` (executable, `params.align: "center"`) on a pattern slide whose block is not already `center` / `stretch`; otherwise `add_detail_or_resize` (advisory)
 **Emitted at:** preflight, deterministic geometry
 
-**Body placeholder variant (go-slide-creator-yuw4b).** A bullet list in a body placeholder that fills 25-50% of the placeholder's height now reports `VERTICAL_IMBALANCE` (action `review`) with the executable fix `set_vertical_align` (`params.align: "center"`, `params.content` index, `params.placeholder_id`); `repair_slide` writes `content[].vertical_align: "center"` and the finding clears (`TestPlaceholderImbalanceFixClearsTheFinding`). An item that already carries `vertical_align` is skipped. Below 25% the advisory `SPARSE_PLACEHOLDER` is unchanged.
+**Body placeholder variant (go-slide-creator-yuw4b).** A bullet list in a body placeholder that fills 25-50% of the placeholder's height now reports `VERTICAL_IMBALANCE` (action `review`) with the executable fix `set_vertical_align` (`params.align: "center"`, `params.content` index, `params.placeholder_id`); `repair_slide` writes `content[].vertical_align: "center"` and the finding clears (`TestPlaceholderImbalanceFixClearsTheFinding`). An item that already carries `vertical_align` is skipped. DeckSpec slides (every kind but `raw_json2pptx`) do not raise it: the author has no `vertical_align` field there. Below 25% the advisory `SPARSE_PLACEHOLDER` is unchanged.
 
 The slide's grid content hugs one edge of the safe content area: the empty band above or below the ink is at least 1.25in and at least 30% of the zone height larger than the band on the other side — an empty band above a roadmap, or a row of cards pinned to the top (go-slide-creator-u9xfy). Centred content with equal margins is balanced and is not reported; slides with body placeholder content are skipped.
 
@@ -2864,6 +2864,8 @@ mutations. Their params include measured cell/slide paths and a hint.
 caption is no smaller than body. Native placeholder roles are explicit;
 raw grids compare only clear display headings with prose, excluding KPI
 figures and 14pt card subheads. Restore the intended hierarchy.
+
+DeckSpec slides (every kind but `raw_json2pptx`) do not raise the grid-heading variant: a kind's compiler owns the heading size (chart_insight's "Key Insights" label is bold at the bullets' own size), so the author has no lever; the pattern owner fixes the sizes.
 
 ### `PANE_FILL_IMBALANCE`
 
@@ -3823,7 +3825,7 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.
 
 - **Severity:** review
-- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. A process slide always gets one, with details.shape (arrow steps, numbered rows, flow diagram, swimlane or bullets): the shape its steps draw. Templates that bind no kind emit it for process only.
+- **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is "layout" (the slide's fields fill the layout's named slots; details.layout_id names it) or "pattern" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. A process slide gets one only when its steps fall back to bullets (details.shape "bullets"); a slide that draws arrow steps, numbered rows, a flow diagram or a swimlane raises nothing, since the author cannot act on a note that it drew as expected. Templates that bind no kind emit it for process only.
 - **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.
 
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`

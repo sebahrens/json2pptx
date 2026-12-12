@@ -174,7 +174,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 		outputIndex := len(input.Slides)
 		finishCompiledSlide(ir, si, compiled, links, outputIndex)
 		input.Slides = append(input.Slides, *compiled)
-		if si.Kind == KindProcess {
+		if si.Kind == KindProcess && slides.ProcessShape(compiled) == "bullets" {
 			diags = append(diags, processShapeDiagnostic(si, compiled))
 			result.Diagnostics = diags
 		}
@@ -525,10 +525,11 @@ func applySectionTitle(slide *deckinput.SlideInput, title string) {
 	}
 }
 
-// processShapeDiagnostic is the info finding saying which shape a process
-// payload draws: the steps decide it (ProcessShapeRule), and an author who
-// meant another shape learns it from validate rather than from a render. An
-// info costs nothing in a score (go-slide-creator-b0nc2).
+// processShapeDiagnostic is the info finding saying a process payload falls
+// back to bullets: the steps decide the shape (ProcessShapeRule), and an author
+// who meant a drawn one learns it from validate rather than from a render.
+// A shape that draws as expected is no finding: an info the author cannot act
+// on keeps a repair journey from ending clean (go-slide-creator-b0nc2).
 func processShapeDiagnostic(si *SlideIR, compiled *deckinput.SlideInput) diagnostics.Diagnostic {
 	path := si.SourcePath
 	if path == "" {

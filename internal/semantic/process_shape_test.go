@@ -25,6 +25,7 @@ func TestProcessShapeIsReported(t *testing.T) {
 		{"three described", described(3), "arrow steps"},
 		{"six described", described(6), "numbered rows"},
 		{"bare labels", []any{"Identify", "Assess", "Respond", "Monitor"}, "flow diagram"},
+		{"two steps", described(2), "bullets"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{{Kind: KindProcess, Body: map[string]any{"title": "Risks move through one cycle", "steps": tc.steps}}}}
@@ -36,12 +37,17 @@ func TestProcessShapeIsReported(t *testing.T) {
 				if d.Code != string(diagnostics.CodeSemanticLayoutRoute) {
 					continue
 				}
+				if tc.want != "bullets" {
+					t.Fatalf("a process slide that draws %q raised %+v: a descriptive note the author cannot act on", tc.want, d)
+				}
 				if d.Severity != diagnostics.SeverityInfo || d.Details["shape"] != tc.want {
 					t.Fatalf("route finding = %+v, want an info with shape %q", d, tc.want)
 				}
 				return
 			}
-			t.Fatalf("no SEMANTIC_LAYOUT_ROUTE finding naming the shape %q: %+v", tc.want, result.Diagnostics)
+			if tc.want == "bullets" {
+				t.Fatalf("no SEMANTIC_LAYOUT_ROUTE finding for the bullet fallback: %+v", result.Diagnostics)
+			}
 		})
 	}
 }

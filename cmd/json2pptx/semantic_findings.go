@@ -492,6 +492,9 @@ func adoptSymptomRepair(root *semanticDiagnostic, symptom semanticDiagnostic) {
 func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []patterns.FitFinding) []semanticDiagnostic {
 	out := make([]semanticDiagnostic, 0, len(fit))
 	for _, f := range fit {
+		if authorHasNoLever(ir, f) {
+			continue
+		}
 		d := semanticDiagFromFitWithIR(sm, ir, f)
 		if f.Path == rotatedAccentDeckPath && d.SemanticPath == "" {
 			d.SemanticPath = "meta.accent_strategy"
@@ -507,6 +510,30 @@ func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []pat
 		out = append(out, d)
 	}
 	return out
+}
+
+// authorHasNoLever reports a finding the DeckSpec author cannot act on: it
+// names a knob that exists only in the compiled slide (a body placeholder's
+// vertical_align, the type size a generated pattern gives its heading), and a
+// kind's compiler owns both. A raw_json2pptx slide is the author's own payload
+// and keeps them. An info about a lever the author does not hold keeps a
+// repair journey from ending clean.
+func authorHasNoLever(ir *semantic.DeckIR, f patterns.FitFinding) bool {
+	idx := slidepath.SlideIndex(f.Path)
+	if ir == nil || idx < 0 || idx >= len(ir.Slides) || ir.Slides[idx].Kind == semantic.KindRawJSON2pptx {
+		return false
+	}
+	switch f.Code {
+	case patterns.ErrCodeTypeHierarchyFlat:
+		return true
+	case patterns.ErrCodeVerticalImbalance:
+		if f.Fix == nil || f.Fix.Kind != "set_vertical_align" {
+			return false
+		}
+		_, placeholder := f.Fix.Params["placeholder_id"]
+		return placeholder
+	}
+	return false
 }
 
 // blockingFindingReasons names every blocking finding: "CODE at path", or
