@@ -163,27 +163,9 @@ func CompileBridge(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if in.wantsContent() || BridgePattern(in.Body) == "" {
 		return compileBridgeFallback(in)
 	}
-	raw, ok := in.Body["columns"].([]any)
+	values, ok := bridgeValuesFrom(in.Body)
 	if !ok {
 		return compileBridgeFallback(in)
-	}
-	values := bridgeValues{Unit: strField(in.Body, "unit"), Caption: strField(in.Body, "caption")}
-	for _, entry := range raw {
-		obj, ok := entry.(map[string]any)
-		if !ok {
-			return compileBridgeFallback(in)
-		}
-		label, labelOK := obj["label"].(string)
-		typ, typeOK := obj["type"].(string)
-		if !labelOK || !typeOK {
-			return compileBridgeFallback(in)
-		}
-		col := bridgeColumn{Label: strings.TrimSpace(label), Type: typ}
-		if rawValue, ok := obj["value"]; ok {
-			n, _ := bridgeNumber(rawValue)
-			col.Value = &n
-		}
-		values.Columns = append(values.Columns, col)
 	}
 	encoded, err := json.Marshal(values)
 	if err != nil {
@@ -193,6 +175,34 @@ func CompileBridge(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.columns", SemanticPath: in.semSlide() + ".columns"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// bridgeValuesFrom resolves a bridge payload into the waterfall-bridge values;
+// false when a column is not an object with a label and a type.
+func bridgeValuesFrom(body map[string]any) (bridgeValues, bool) {
+	raw, ok := body["columns"].([]any)
+	if !ok {
+		return bridgeValues{}, false
+	}
+	values := bridgeValues{Unit: strField(body, "unit"), Caption: strField(body, "caption")}
+	for _, entry := range raw {
+		obj, ok := entry.(map[string]any)
+		if !ok {
+			return bridgeValues{}, false
+		}
+		label, labelOK := obj["label"].(string)
+		typ, typeOK := obj["type"].(string)
+		if !labelOK || !typeOK {
+			return bridgeValues{}, false
+		}
+		col := bridgeColumn{Label: strings.TrimSpace(label), Type: typ}
+		if rawValue, ok := obj["value"]; ok {
+			n, _ := bridgeNumber(rawValue)
+			col.Value = &n
+		}
+		values.Columns = append(values.Columns, col)
+	}
+	return values, true
 }
 
 func compileBridgeFallback(in Input) (*deckinput.SlideInput, []SourceLink, error) {

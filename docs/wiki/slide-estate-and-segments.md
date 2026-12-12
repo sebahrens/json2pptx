@@ -82,26 +82,32 @@ Set `gap` in points and `divider: true` for ruled seams; neither consumes a regi
   `timeline` is refused rather than shrunk. Leave stacked shares unset unless
   the render shows a reason.
 
-### The nine region kinds and their contracts
+### The twelve region kinds and their contracts
 
 | Region `kind` | Required | Also takes | Budget | Refused |
 |---|---|---|---|---|
 | `chart` | `chart {type, data}` | `heading` ≤60, `unit` ≤12, `alt`, `source` | a live chart type | a waterfall's totals off by >0.5% |
 | `stat` | `value` ≤20 | `label` ≤80, `unit` ≤10, `context` ≤120 | one number | — |
 | `kpis` | `kpis[]` 2–4 `{value, label, delta, comparator}` | `heading` | the `kpi-Nup` card fit of the column | one KPI ("one number is a stat region") |
-| `table` | `headers`, ≥1 row | `rows`, `column_alignments`, positive relative `column_widths` | ≤4 columns × 6 logical rows (5 data rows) | more rows: a `table` slide |
+| `table` | `headers`, ≥1 row | `rows`, `column_alignments`, positive relative `column_widths` | ≤4 columns × 6 lines (5 data rows); 6 columns in a full-width region (`rows`, the `main_top` / `main_bottom` band), 9 lines in a full-height one (`columns`, the `main_left` / `main_right` main column) | more: a `table` slide |
 | `timeline` | `milestones` 3–7 | `heading`, `orientation: vertical` | label ≤60, date ≤30, body ≤200; `end_date` → bars (horizontal only) | — |
 | `image` | `image {path \| url, alt, fit}` | `caption` ≤120 | cover (default) or contain | `callouts` → use `image_case` |
 | `text` | `body` or `bullets` | `heading` | body ≤400 runes, ≤6 bullets | a column too long for what its neighbour can give up |
 | `process` | `steps[] {label, description?}` | `heading`, `size_pct` | 3–6 steps; label ≤40, description ≤80 | text that does not fit the region |
 | `cycle` | `phases` | `style`, `center`, `highlight`, `intake`, `left_label`, `right_label`, `left_count`; per-phase `status: done` or `planned` in `ring` / `figure_eight` | the style's phase counts (ring 4–8, nodes 3–8, intake 3–8, figure_eight 4–8, radial 4–8, concentric 3–5) | `figure_eight` anywhere but a full-width region |
+| `option_matrix` | `options` 2–6, `criteria` 2–6 | `scale`, `recommended`, `decisive_criterion`, `highlight_label`, `corner_label` | the `table-highlight` pattern's score vocabulary and detail budget | what the pattern refuses (no bullet degrade in a region) |
+| `risk_heatmap` | `items` 1–20 `{name, likelihood, impact}` | `size` 3 or 5, `likelihood_label`, `impact_label`, `*_levels` | the `risk-heatmap` pattern; give it a region at least half a slide wide when it holds four or more risks | a level off the grid |
+| `bridge` | `columns` 3–10 `{label, type, value?}` | `unit`, `caption` | the `waterfall-bridge` pattern; totals must reconcile | what `bridge` refuses as a slide |
+
+An exhibit and its evidence share a slide: a `risk_heatmap` beside a
+mitigations `table` in `columns`, an `option_matrix` over a `bridge` of the
+cost it saves.
 
 A `process` region uses native numbered text: two columns, read row by row,
 in vertical arrangements; one row in horizontal bands. Step labels start on
 the same baseline within each row. Its fit is checked at the actual region size.
 
-Unknown region kinds are refused with the translation: `bridge` → a
-`chart` region of `type: waterfall`; `kpi_snapshot` → `kpis`;
+Unknown region kinds are refused with the translation: `kpi_snapshot` → `kpis`;
 `chart_insight` → `chart`; `image_case` → `image`. A region's own `source`
 joins the slide's source line.
 
@@ -186,6 +192,42 @@ slides:
           - Finance closes on stale data two days in three
           - The queue is the 2009 warehouse, not the network
     takeaway: The breach is structural; tuning has been tried twice.
+```
+
+### Recipe: the risk grid beside its mitigations — `columns` with a `risk_heatmap` region
+
+An exhibit and its evidence on one slide (go-slide-creator-qt3n6): the grid
+at about 55% of the width (a heat map needs the room), the table that answers
+it beside it.
+
+```yaml
+meta:
+  title: Programme risk review
+  template: midnight-blue
+  date: December 2026
+  source: Programme risk register, November 2026
+slides:
+  - kind: regions
+    title: Two risks are high on both axes and carry the mitigation budget
+    arrangement: columns
+    regions:
+      - kind: risk_heatmap
+        size_pct: 55
+        heading: Risk position
+        items:
+          - {name: Vendor lock-in, likelihood: high, impact: high}
+          - {name: Data migration, likelihood: medium, impact: high}
+          - {name: Key staff exit, likelihood: low, impact: high}
+      - kind: table
+        size_pct: 45
+        heading: Mitigations
+        headers: [Risk, Mitigation, Owner, Due]
+        rows:
+          - [Vendor lock-in, Dual-source contract, CPO, Q1]
+          - [Data migration, Phased cut-over, CTO, Q2]
+          - [Key staff exit, Retention plan, CHRO, Q1]
+          - [Budget overrun, Monthly gate, CFO, Q1]
+    takeaway: Fund the two high-high mitigations first.
 ```
 
 ## 3. Raw `compose` — whole patterns and diagrams in segments

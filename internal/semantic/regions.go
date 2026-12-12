@@ -34,7 +34,7 @@ func regionCommonFields() map[string]payloadField {
 var regionPayloadFields = map[string]map[string]payloadField{
 	slides.RegionChart: withFields(map[string]payloadField{
 		"chart": {typ: "object", objectKeys: chartObjectKeys,
-			desc: "Chart: {type, title?, data}. Bar/line/area data is {categories:[…], series:[{name, values:[…]}]}; pie/donut {categories:[…], values:[…]}; waterfall {points:[{label, value, type}]}. The value axis starts at zero unless a value is negative; data.y_min / data.y_max zoom it (the axis is then kept visible; a y_min that would cut a bar is rejected)."},
+			desc: "Chart {type, title?, data}: bar/line/area data {categories, series:[{name, values}]}; pie/donut {categories, values}; waterfall {points:[{label, value, type}]}. The axis starts at zero; data.y_min / y_max zoom it (a y_min that would cut a bar is rejected)."},
 		"unit": strField("Unit of the chart's values (e.g. \"€m\"), shown after the heading. ≤12 chars."),
 		"alt":  strField("Alt text for the chart; defaults to the heading or chart title."),
 	}, regionCommonFields()),
@@ -72,6 +72,67 @@ var regionPayloadFields = map[string]map[string]payloadField{
 	}, regionCommonFields()),
 }
 
+// regionItemKeys narrows the item keys of a pattern-backed region's lists to
+// the canonical ones; a nil list is a plain list of strings.
+var regionItemKeys = map[string][]string{
+	"criteria": {"label", "scale"}, "options": {"name", "detail", "scores"},
+	"likelihood_levels": nil, "impact_levels": nil,
+}
+
+// slideKindFields copies the named fields of a slide kind's contract, so a
+// pattern-backed region reads exactly the fields the like-named kind does. A
+// description in short replaces the kind's: the region schema rides in every
+// tools/list, which is within bytes of its budget.
+func slideKindFields(kind SlideKind, short map[string]string) map[string]payloadField {
+	out := make(map[string]payloadField, len(short))
+	for name, desc := range short {
+		f := kindPayloadFields[kind][name]
+		f.desc = desc
+		if name != "columns" {
+			f.itemKeySchemas = nil // a bridge keeps its typed value and type
+		}
+		if keys, narrow := regionItemKeys[name]; narrow {
+			// A region reads the canonical keys only: the aliases a slide
+			// kind accepts would be refused as unknown fields.
+			f.itemKeys = keys
+		}
+		out[name] = f
+	}
+	return out
+}
+
+func init() {
+	// The pattern-backed region kinds (go-slide-creator-qt3n6): the fields are
+	// the like-named slide kind's, minus its aliases and slide-level fields.
+	regionPayloadFields[slides.RegionOptionMatrix] = withFields(slideKindFields(KindOptionMatrix, map[string]string{
+		"criteria": "2–6 criteria: labels or {label, scale?}.", "options": "2–6 options {name, detail?, scores[]}.",
+		"scale": "harvey (default), rag or text.", "recommended": "Recommended option: name or row index.",
+		"decisive_criterion": "Deciding criterion: name or column index.", "highlight_label": "Badge on the recommended row.",
+		"corner_label": "Top-left corner label."}), regionCommonFields())
+	regionPayloadFields[slides.RegionRiskHeatmap] = withFields(slideKindFields(KindRiskHeatmap, map[string]string{
+		"items": "1–20 risks {name, likelihood, impact}.", "size": "Grid size: 3 or 5.", "likelihood_label": "Horizontal axis title.",
+		"impact_label": "Vertical axis title.", "likelihood_levels": "Level labels, lowest first.", "impact_levels": "Level labels, lowest first."}), regionCommonFields())
+	regionPayloadFields[slides.RegionBridge] = withFields(slideKindFields(KindBridge, map[string]string{
+		"columns": "3–10 bars {label, type: total|delta|subtotal, value?}.", "unit": "Value-label unit, ≤8 chars.", "caption": "Scale note, ≤60 chars."}), regionCommonFields())
+	regionRequired[slides.RegionOptionMatrix] = "options"
+	regionRequired[slides.RegionRiskHeatmap] = "items"
+	regionRequired[slides.RegionBridge] = "columns"
+	regionContentRules[slides.RegionOptionMatrix] = regionPatternRule("options")
+	regionContentRules[slides.RegionRiskHeatmap] = regionPatternRule("items")
+	regionContentRules[slides.RegionBridge] = regionPatternRule("columns")
+}
+
+// regionPatternRule is the content rule of a pattern-backed region: the
+// pattern must be able to draw the payload, because a region has no content
+// slide to degrade to.
+func regionPatternRule(field string) func(regionCheck) {
+	return func(c regionCheck) {
+		if issue := slides.RegionPatternIssue(c.r); issue != "" {
+			c.dense(field, fmt.Sprintf("%s region %s", strPayloadField(c.r, "kind"), issue))
+		}
+	}
+}
+
 // regionRequired lists each region kind's required content field.
 var regionRequired = map[string]string{
 	slides.RegionChart:    "chart",
@@ -84,11 +145,23 @@ var regionRequired = map[string]string{
 	slides.RegionCycle:    "phases",
 }
 
+// wireSchemaOmits are the pattern-backed regions' optional fields the wire
+// schema does not name.
+var wireSchemaOmits = map[string]bool{
+	"corner_label": true, "highlight_label": true, "likelihood_label": true, "impact_label": true,
+	"likelihood_levels": true, "impact_levels": true, "caption": true,
+}
+
 // regionsSchema is the regions field's schema: a list of 2–3 entries, each one
 // closed region variant selected by its kind.
 func regionsSchema() map[string]any {
 	variants := make([]any, 0, len(slides.RegionKinds))
+	exhibits := []any{}
 	for _, kind := range slides.RegionKinds {
+		if slides.IsPatternRegion(kind) {
+			exhibits = append(exhibits, kind)
+			continue
+		}
 		fields := regionPayloadFields[kind]
 		props := map[string]any{}
 		for name, f := range fields {
@@ -112,6 +185,35 @@ func regionsSchema() map[string]any {
 		}
 		variants = append(variants, v)
 	}
+	// The pattern-backed kinds read their slide kind's fields (list_slide_kinds
+	// names them) and are checked by the validator: one open variant keeps the
+	// schema, which rides in every tools/list, inside its byte budget.
+	exhibitProps := map[string]any{}
+	for _, kind := range slides.RegionKinds {
+		if !slides.IsPatternRegion(kind) {
+			continue
+		}
+		for name, f := range regionPayloadFields[kind] {
+			exhibitProps[name] = payloadFieldSchema(f, "")
+			if _, common := regionCommonFields()[name]; !common {
+				// Named, not typed: the validator checks the content. The
+				// rarely set fields (labels, levels, caption) are left out of
+				// the wire schema to keep it inside its byte budget; the
+				// validator still accepts them.
+				if wireSchemaOmits[name] {
+					delete(exhibitProps, name)
+					continue
+				}
+				exhibitProps[name] = map[string]any{}
+			}
+		}
+	}
+	exhibitProps["kind"] = map[string]any{"enum": exhibits}
+	exhibitProps["size_pct"] = map[string]any{"type": "number", "minimum": slides.RegionMinSizePct, "maximum": slides.RegionMaxSizePct}
+	variants = append(variants, map[string]any{
+		"type": "object", "title": "exhibit region",
+		"properties": exhibitProps, "required": []any{"kind"}, "additionalProperties": false,
+	})
 	return map[string]any{
 		"type": "array", "minItems": 2, "maxItems": 4,
 		"items": map[string]any{"oneOf": variants},
@@ -169,7 +271,7 @@ func validateRegions(path string, slide SlideSpec, s *semDiags) {
 			sharesOK = false
 			continue
 		}
-		if !validateRegion(rpath, region, s) {
+		if !validateRegion(rpath, region, arrangement, i, s) {
 			sharesOK = false
 		}
 	}
@@ -194,8 +296,6 @@ func validateRegions(path string, slide SlideSpec, s *semDiags) {
 // keeps it (go-slide-creator-ptazs).
 func regionKindHint(kind string) string {
 	switch SlideKind(strings.ToLower(strings.TrimSpace(kind))) {
-	case KindBridge:
-		return " (a bridge beside text is a chart region with type: waterfall)"
 	case KindKPISnapshot:
 		return " (KPIs beside text are a region kind \"kpis\")"
 	case KindChartInsight:
@@ -207,7 +307,7 @@ func regionKindHint(kind string) string {
 }
 
 // validateRegion checks one region and reports whether its size_pct is usable.
-func validateRegion(rpath string, r map[string]any, s *semDiags) bool {
+func validateRegion(rpath string, r map[string]any, arrangement string, index int, s *semDiags) bool {
 	kind, _ := r["kind"].(string)
 	fields, known := regionPayloadFields[kind]
 	if !known {
@@ -251,7 +351,7 @@ func validateRegion(rpath string, r map[string]any, s *semDiags) bool {
 			fmt.Sprintf("heading is %d characters; a region heading holds %d", n, slides.RegionHeadingMax))
 	}
 	if rule := regionContentRules[kind]; rule != nil {
-		rule(regionCheck{path: rpath, r: r, s: s})
+		rule(regionCheck{path: rpath, r: r, s: s, arrangement: arrangement, index: index})
 	}
 	return sizeOK
 }
@@ -306,9 +406,11 @@ func validateRegionField(rpath, where, key string, f payloadField, v any, s *sem
 
 // regionCheck is one region under validation.
 type regionCheck struct {
-	path string
-	r    map[string]any
-	s    *semDiags
+	path        string
+	r           map[string]any
+	s           *semDiags
+	arrangement string
+	index       int
 }
 
 func (c regionCheck) required(field, msg string) {
@@ -375,11 +477,12 @@ var regionContentRules = map[string]func(regionCheck){
 			c.required("rows", "table region requires at least one row")
 			return
 		}
-		if columns > slides.RegionTableMaxColumns {
-			c.dense("headers", fmt.Sprintf("table region has %d columns; a region holds %d — give the table its own slide", columns, slides.RegionTableMaxColumns))
+		maxColumns, maxLines := slides.RegionTableLimits(c.arrangement, c.index)
+		if columns > maxColumns {
+			c.dense("headers", fmt.Sprintf("table region has %d columns; a region this wide holds %d — give the table its own slide", columns, maxColumns))
 		}
-		if rows+1 > slides.RegionTableMaxRows {
-			c.dense("rows", fmt.Sprintf("table region has %d rows including the header; a region holds %d — give the table its own slide", rows+1, slides.RegionTableMaxRows))
+		if rows+1 > maxLines {
+			c.dense("rows", fmt.Sprintf("table region has %d rows including the header; a region this tall holds %d — give the table its own slide", rows+1, maxLines))
 		}
 	},
 	slides.RegionProcess: func(c regionCheck) {
@@ -501,7 +604,7 @@ func regionsFamily(body map[string]any) VisualFamily {
 		return FamilyTimeline
 	case slides.RegionCycle, slides.RegionProcess:
 		return FamilyProcess
-	case slides.RegionTable:
+	case slides.RegionTable, slides.RegionOptionMatrix:
 		return FamilyTable
 	case slides.RegionText, slides.RegionImage:
 		return FamilyText
@@ -515,7 +618,7 @@ func regionsFamily(body map[string]any) VisualFamily {
 func regionsCarryData(body map[string]any) bool {
 	for _, r := range slides.RegionList(body) {
 		switch strPayloadField(r, "kind") {
-		case slides.RegionChart, slides.RegionKPIs, slides.RegionStat, slides.RegionTable:
+		case slides.RegionChart, slides.RegionKPIs, slides.RegionStat, slides.RegionTable, slides.RegionBridge:
 			return true
 		}
 	}

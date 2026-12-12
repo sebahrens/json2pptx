@@ -46,7 +46,7 @@ const (
 )
 
 // RegionKinds lists the region kinds in a stable order.
-var RegionKinds = []string{RegionChart, RegionStat, RegionKPIs, RegionTable, RegionTimeline, RegionImage, RegionText, RegionCycle, RegionProcess}
+var RegionKinds = []string{RegionChart, RegionStat, RegionKPIs, RegionTable, RegionTimeline, RegionImage, RegionText, RegionCycle, RegionProcess, RegionOptionMatrix, RegionRiskHeatmap, RegionBridge}
 
 // Region arrangements.
 const (
@@ -155,7 +155,7 @@ func RegionSizePct(region map[string]any) float64 {
 // regionWeight is a region kind's claim on space a share was not authored
 // for: a stat needs less than the timeline or table stacked with it, and a
 // chart more than either (go-slide-creator-vae7f).
-var regionWeight = map[string]float64{RegionStat: 2, RegionChart: 4, RegionCycle: 4}
+var regionWeight = map[string]float64{RegionStat: 2, RegionChart: 4, RegionCycle: 4, RegionOptionMatrix: 4, RegionRiskHeatmap: 4, RegionBridge: 4}
 
 func regionWeightOf(r map[string]any) float64 {
 	if w, ok := regionWeight[strField(r, "kind")]; ok {
@@ -250,6 +250,8 @@ func regionMinHeightPct(r map[string]any, chartFloor bool) float64 {
 		pct = 25
 	case RegionCycle:
 		pct = cycleRegionMinHeightPct
+	case RegionOptionMatrix, RegionRiskHeatmap, RegionBridge:
+		pct = regionPatternMinHeightPct(r)
 	default:
 		pct = RegionMinSizePct
 	}
@@ -677,6 +679,12 @@ func compileRegion(in Input, idx int, r map[string]any, anchor string) (regionBu
 		content, err = regionText(r)
 	case RegionCycle:
 		content, err = regionCycle(r)
+	case RegionOptionMatrix:
+		content, err = regionOptionMatrix(r)
+	case RegionRiskHeatmap:
+		content, err = regionRiskHeatmap(r)
+	case RegionBridge:
+		content, err = regionBridge(r)
 	default:
 		return regionBuild{}, fmt.Errorf("unknown region kind %q", kind)
 	}
@@ -1100,6 +1108,8 @@ func RegionPatterns(body map[string]any) []string {
 			}
 		case RegionCycle:
 			out[i] = CyclePattern(r)
+		default:
+			out[i] = regionPatternName(strField(r, "kind"))
 		}
 	}
 	return out

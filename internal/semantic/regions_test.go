@@ -265,8 +265,17 @@ func TestRegionsContract(t *testing.T) {
 	props := item["properties"].(map[string]any)
 	regions := props["regions"].(map[string]any)
 	variants := regions["items"].(map[string]any)["oneOf"].([]any)
-	if len(variants) != len(slides.RegionKinds) || regions["maxItems"] != 4 {
-		t.Fatalf("want %d closed region variants and maxItems 4, got %d / %v", len(slides.RegionKinds), len(variants), regions["maxItems"])
+	// The pattern-backed kinds share one variant (an enum of kinds) to keep
+	// the schema inside the tools/list byte budget.
+	wantVariants := 0
+	for _, kind := range slides.RegionKinds {
+		if !slides.IsPatternRegion(kind) {
+			wantVariants++
+		}
+	}
+	wantVariants++
+	if len(variants) != wantVariants || regions["maxItems"] != 4 {
+		t.Fatalf("want %d closed region variants and maxItems 4, got %d / %v", wantVariants, len(variants), regions["maxItems"])
 	}
 	seen := make(map[string]bool, len(variants))
 	for _, v := range variants {
@@ -275,6 +284,12 @@ func TestRegionsContract(t *testing.T) {
 			t.Errorf("region variant %v is not closed", variant["title"])
 		}
 		fields := variant["properties"].(map[string]any)
+		if enum, shared := fields["kind"].(map[string]any)["enum"].([]any); shared {
+			for _, k := range enum {
+				seen[k.(string)] = true
+			}
+			continue
+		}
 		kind := fields["kind"].(map[string]any)["const"].(string)
 		if seen[kind] {
 			t.Errorf("duplicate region variant %q", kind)
@@ -372,12 +387,12 @@ func TestNormalizeRegionsFamily(t *testing.T) {
 	}
 }
 
-// A region kind that is a slide kind ("bridge") is told which region draws
-// it; the choices listed are the region kinds, not the slide kinds
+// A region kind that is a slide kind ("kpi_snapshot") is told which region
+// draws it; the choices listed are the region kinds, not the slide kinds
 // (go-slide-creator-ptazs).
 func TestRegionUnknownKindNamesTheRegionKinds(t *testing.T) {
 	body := chartStatTimeline()
-	region(body, 1)["kind"] = "bridge"
+	region(body, 1)["kind"] = "kpi_snapshot"
 	ds := Validate(regionsSpec(body), StrictnessWarn)
 	d := findingAt(ds, diagnostics.CodeSemanticUnknownKind, "slides[0].regions[1].kind")
 	if d == nil {
@@ -387,15 +402,15 @@ func TestRegionUnknownKindNamesTheRegionKinds(t *testing.T) {
 	if !ok {
 		t.Fatalf("message lists no choices: %q", d.Message)
 	}
-	if !strings.Contains(hint, "chart region with type: waterfall") {
-		t.Errorf("a bridge region is not pointed at the waterfall chart region: %q", d.Message)
+	if !strings.Contains(hint, `region kind "kpis"`) {
+		t.Errorf("a kpi_snapshot region is not pointed at the kpis region: %q", d.Message)
 	}
 	for _, kind := range slides.RegionKinds {
 		if !strings.Contains(choices, `"`+kind+`"`) {
 			t.Errorf("choices omit %q: %q", kind, choices)
 		}
 	}
-	if strings.Contains(choices, "bridge") || strings.Contains(choices, "kpi_snapshot") {
+	if strings.Contains(choices, "kpi_snapshot") || strings.Contains(choices, "chart_insight") {
 		t.Errorf("choices list slide kinds: %q", choices)
 	}
 	for kind, want := range map[string]string{"kpi_snapshot": `"kpis"`, "chart_insight": `"chart"`, "image_case": `"image"`, "stat": ""} {
