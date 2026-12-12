@@ -26,7 +26,7 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 
 | Kind → pattern | Use and bounds |
 |---|---|
-| `raci` → `raci-matrix` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, exactly one A per row; printed legend. |
+| `raci` → `raci-matrix` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank, at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); printed legend. |
 | `status_board` → `status-board` | `columns` 2–5, `rows` 3–10 `{workstream, statuses, trend?, comment?}`; red/amber/green per column, trend up/flat/down. Used status inks require contrast; optional `rag_colors`. |
 | `checklist` → `checklist` | `items` 3–10 `{label, state: done|open|blocked, detail?}`; states have text and symbols. |
 | `prose_2col` → `prose-2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. |
@@ -37,7 +37,7 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 | `spectrum` → `spectrum` | `left_label`, `right_label`, 2–6 `markers` `{label, position}`; position 0–1, optional highlight. |
 | `issue_tree` → `issue-tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one root, parent before child, 2–4 levels; status confirmed/rejected/open. |
 | `decision_tree` → `decision-tree` | Same explicit node contract, 2–3 levels, labelled branches and optional outcome value. |
-| `stakeholder_map` → `stakeholder-map` | `points` 2–12 `{label, x, y, size?, status?}`, x/y 0–100, size 1–40; supporter/neutral/blocker status and used-status legend; `x_axis_label`, `y_axis_label`. |
+| `stakeholder_map` → `stakeholder-map` | `points` 2–12 `{label, x, y, size?, status?}`, x/y 0–100, size 1–40; supporter/neutral/sceptical/blocker status (sceptical is an amber diamond, the others circles) and used-status legend; `x_axis_label`, `y_axis_label`. |
 | `bullet_chart` → `progress-list` | `rows` 3–8 `{label, actual, target, unit?}`; finite nonnegative actual, positive target; actual bar and target tick on a shared row scale. |
 | `image_hero` → `image-hero` | `image` with exactly one path/url, `headline` ≤160, optional eyebrow; `band: top|bottom|left` (default bottom). Full-slide image with native dark scrim and readable white text. Optional `takeaway` / `source` (≤200 each) stay inside the band; photo-overlapping automatic footer chrome is suppressed. On the raw path, slide/deck source and takeaway route into the same band; use `values.takeaway` instead of an external pattern callout. Use sparingly for opening or transitions. |
 
