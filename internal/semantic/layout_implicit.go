@@ -140,6 +140,18 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 			continue
 		}
 		s := shapeOf(lm)
+		if s.title == 0 && s.other == 0 {
+			// A quote or statement layout often has no title placeholder: it
+			// takes a slide with no title (a title would be dropped).
+			for _, tb := range implicitTaggedBindings(lm, s) {
+				if tb.kind == "quote" || tb.kind == "big_statement" {
+					delete(tb.layout.Slots, "title")
+					tb.layout.Variant = tb.layout.Variant || secondary
+					add(tb.kind, tb.layout)
+				}
+			}
+			continue
+		}
 		if s.title != 1 || s.other > 0 {
 			continue
 		}
@@ -186,14 +198,22 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		l = actualSlot(l, "chart", firstID(lm, types.PlaceholderChart))
 		return []string{"chart_insight"}, l
 	case s.table == 1 && s.chart == 0 && s.image == 0 && len(s.bodies) <= 1:
-		return []string{"table"}, actualSlot(with("table"), "table", firstID(lm, types.PlaceholderTable))
+		l := with("table")
+		if len(s.bodies) == 1 {
+			// A table has no text for the body placeholder: the layout that
+			// holds the table alone is the better fit, so this one counts the
+			// slot as empty (BindOnLayout prefers the fewest empty slots).
+			l.Slots["body"] = s.bodies[0].MaxChars
+			l.Actual = map[string]string{"body": s.bodies[0].ID}
+		}
+		return []string{"table"}, actualSlot(l, "table", firstID(lm, types.PlaceholderTable))
 	case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 1:
 		l := with("image", "body")
 		l.Slots["body"] = s.bodies[0].MaxChars
 		l.Actual = map[string]string{"body": s.bodies[0].ID}
 		l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
 		return []string{"image_case"}, l
-	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil:
+	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil && !hasTag(lm, "big-number"):
 		// A heading placeholder over a text placeholder per column (a comparison
 		// layout): the column's lead goes in the heading, the rest in the text.
 		l := with()
@@ -216,7 +236,7 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 			}
 		}
 		return []string{"comparison", "executive_summary", "prose_2col"}, l
-	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2:
+	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2 && !hasTag(lm, "big-number"):
 		l := with()
 		for c, ph := range s.bodies {
 			slot := "body"
@@ -290,8 +310,20 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 		out = append(out, kindBinding{"big_statement", layoutOf(leadAndFollow("statement", "context", s.bodies)...)})
 	case s.chart+s.table == 0 && hasTag(lm, "big-number") && (len(s.bodies) == 2 || len(s.bodies) == 3):
 		out = append(out, kindBinding{"stat", layoutOf(statPairs(s.bodies)...)})
-	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4 && len(s.bodies)%2 == 0:
-		out = append(out, kindBinding{"kpi_snapshot", layoutOf(kpiPairs(s.bodies)...)})
+	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4:
+		// The figures are read from geometry (a heading, value, label and
+		// description per column, plus a strip); a plain even count falls
+		// back to value and label pairs in placeholder order.
+		pairs := geometricKPIPairs(s.bodies)
+		if pairs == nil && len(s.bodies)%2 == 0 {
+			pairs = kpiPairs(s.bodies)
+		}
+		if pairs != nil {
+			l := layoutOf(pairs...)
+			// A column's description body left empty leaves it half empty.
+			l.Required = slotsWithSuffix(pairs, ".delta")
+			out = append(out, kindBinding{"kpi_snapshot", l})
+		}
 	}
 	return out
 }
