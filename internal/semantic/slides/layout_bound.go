@@ -43,6 +43,11 @@ type KindLayout struct {
 	// Implicit marks a layout derived from the template's placeholders, not
 	// bound by a layout_hints entry.
 	Implicit bool
+	// Boxes maps a slot to the placeholder frame its text is measured
+	// against (implicit layouts): a text that fits no size between the
+	// placeholder's own and 80% of it makes the layout a miss, so small type
+	// is refused by measurement, not by a halved character estimate.
+	Boxes map[string]SlotBox
 }
 
 // placeholder is the placeholder id the compiled slide names for a slot.
@@ -731,6 +736,12 @@ func layoutMisfit(l KindLayout, fields []slotField, binder kindBinder, count int
 		// a layout's character estimate for it refuses every action title.
 		if n := slotLen(f); maxChars > 0 && n > maxChars && other == "" && f.Slot != "title" {
 			other = fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, n)
+		}
+		if box, ok := l.Boxes[f.Slot]; ok && other == "" {
+			paras := append([]string{f.Text}, f.Bullets...)
+			if fits, _ := box.Fits(paras); !fits {
+				other = fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
+			}
 		}
 	}
 	if indexed != "" && other == "" {

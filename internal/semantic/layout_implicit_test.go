@@ -137,44 +137,20 @@ func taggedFixture() *types.TemplateAnalysis {
 	}}
 }
 
-func TestImplicitTeamNeedsEveryPhoto(t *testing.T) {
+// A person-per-box layout has no name / role / bio hierarchy, so team and
+// photo grid slides keep their drawn cards unless a hint binds them.
+func TestImplicitTeamStaysDrawn(t *testing.T) {
 	cat := ImplicitKindCatalog(taggedFixture())
-	if got := cat["team"]; len(got) != 1 || got[0].Actual["member_2.photo"] != "pic2" || got[0].Actual["member_3.text"] != "t3" {
-		t.Fatalf("team layouts = %+v", got)
+	if len(cat["team"]) != 0 || len(cat["photo_grid"]) != 0 {
+		t.Fatalf("team / photo_grid derived: %+v %+v", cat["team"], cat["photo_grid"])
 	}
-	members := func(photos bool) map[string]any {
-		var ms []any
-		for _, n := range []string{"Ann", "Bo", "Cy"} {
-			m := map[string]any{"name": n, "role": "Lead", "bio": "Runs it."}
-			if photos {
-				m["photo"] = n + ".png"
-			}
-			ms = append(ms, m)
-		}
-		return map[string]any{"title": "The leads", "members": ms}
+	var ms []any
+	for _, n := range []string{"Ann", "Bo", "Cy"} {
+		ms = append(ms, map[string]any{"name": n, "role": "Lead", "bio": "Runs it.", "photo": n + ".png"})
 	}
-	input, result := compileOne(t, KindTeam, members(false))
+	input, result := compileOne(t, KindTeam, map[string]any{"title": "The leads", "members": ms})
 	if BindKindLayouts(result, input, cat) != 0 {
-		t.Error("a team with no photos took a photo layout")
-	}
-	if d := routeFinding(result); d != nil {
-		t.Errorf("route finding = %+v, want none (derived layout)", d)
-	}
-	input, result = compileOne(t, KindTeam, members(true))
-	if BindKindLayouts(result, input, cat) != 1 || input.Slides[0].LayoutID != "slideLayout2" {
-		t.Fatalf("team with photos: layout %q %+v", input.Slides[0].LayoutID, routeFinding(result))
-	}
-	pics, texts := 0, 0
-	for _, c := range input.Slides[0].Content {
-		switch c.Type {
-		case "image":
-			pics++
-		case "text":
-			texts++
-		}
-	}
-	if pics != 3 || texts != 4 {
-		t.Errorf("content: %d pictures, %d texts, want 3 and 4 (title + three people)", pics, texts)
+		t.Error("a team with photos took a derived layout")
 	}
 }
 
