@@ -209,6 +209,11 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 			// a second title line; the generator reports the fold.
 			return ph, ds
 		}
+		if !phFound && item.Type == "image" && slideInput.OptionalPictureSlots {
+			// An optional cover picture on a layout with no picture slot is
+			// dropped with a CONTENT_DROPPED review at render, not refused.
+			return ph, ds
+		}
 		if !phFound {
 			available := availablePlaceholderIDs(lm.Placeholders, item.PlaceholderID)
 			path := slidepath.ContentField(i, j, "placeholder_id")

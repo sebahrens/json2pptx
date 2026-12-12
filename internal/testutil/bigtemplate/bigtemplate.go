@@ -61,6 +61,9 @@ type Options struct {
 	OrphanMedia  bool
 	// Hints writes layout_hints metadata (aliases, families, selection, slots).
 	Hints bool
+	// ExtraHints adds layout_hints keys to the layouts it names by logical
+	// key (kind, slots, ...), over the built-in ones; nil adds nothing.
+	ExtraHints map[string]map[string]any
 }
 
 // DefaultOptions returns every trait on with 66 layouts.
@@ -909,6 +912,18 @@ func buildMetadata(baseJSON []byte, opts Options, defs []layoutDef, specs []Layo
 				hints[s.Name] = map[string]any{"deprecated": true}
 			case "variant-02":
 				hints[s.Name] = map[string]any{"selection": "never"}
+			}
+		}
+		for _, s := range specs {
+			if extra := opts.ExtraHints[s.Key]; extra != nil && s.Master == 1 {
+				h, _ := hints[s.ID].(map[string]any)
+				if h == nil {
+					h = map[string]any{}
+				}
+				for k, v := range extra {
+					h[k] = v
+				}
+				hints[s.ID] = h
 			}
 		}
 		meta["layout_hints"] = hints
