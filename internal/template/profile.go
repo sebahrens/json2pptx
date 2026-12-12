@@ -84,6 +84,15 @@ func (p *TemplateProfile) ChromeFrameForTakeaway(layoutID, takeaway string, hasS
 	return ResolveChromeFrameForTakeaway(p.Layout(layoutID), p.ReferenceLayout(), p.SlideWidth, p.SlideHeight, takeaway, hasSource)
 }
 
+// ChromeFrameForPlacedTakeaway is ChromeFrameForTakeaway with the slide's
+// takeaway_placement (ResolveChromeFrameForPlacedTakeaway).
+func (p *TemplateProfile) ChromeFrameForPlacedTakeaway(layoutID, takeaway, placement string, hasSource bool) ChromeFrame {
+	if p == nil {
+		return ResolveChromeFrameForPlacedTakeaway(nil, nil, 0, 0, takeaway, placement, hasSource)
+	}
+	return ResolveChromeFrameForPlacedTakeaway(p.Layout(layoutID), p.ReferenceLayout(), p.SlideWidth, p.SlideHeight, takeaway, placement, hasSource)
+}
+
 // ChromeFrame resolves the chrome frame of a slide on layoutID. Unknown IDs
 // (e.g. synthesized layouts) resolve against the reference layout. A takeaway
 // reserves the one-line band; see ChromeFrameForTakeaway.

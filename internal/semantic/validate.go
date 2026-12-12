@@ -52,27 +52,6 @@ var weakSubstringMarkers = []string{"lorem ipsum", "__fill__", "placeholder"}
 // tripping while embedded occurrences do not.
 var weakTokenRE = regexp.MustCompile(`\b(tbd|todo|fixme)\b`)
 
-// kindNeedsTakeaway lists the content-bearing slide kinds expected to carry a
-// one-line takeaway (or, for chart_insight, an insight). Structural slides
-// (title, section, closing) and the raw escape hatch are exempt.
-var kindNeedsTakeaway = map[SlideKind]bool{
-	KindExecutiveSummary: true,
-	KindKPISnapshot:      true,
-	KindChartInsight:     true,
-	KindBridge:           true,
-	KindPillars:          true,
-	KindOrg:              true,
-	KindComparison:       true,
-	KindOptionMatrix:     true,
-	KindTable:            true,
-	KindArchitecture:     true,
-	KindCycle:            true,
-	KindProcess:          true,
-	KindRoadmap:          true,
-	KindDecision:         true,
-	KindRegions:          true,
-}
-
 // shapeKind names the JSON type a kind's compiler expects for a payload field.
 // A field present with a different type is silently dropped by the per-kind
 // compilers (strField/stringList/mapList all skip wrong-typed values), so
@@ -404,9 +383,11 @@ func Validate(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 		s.hard("slides", diagnostics.CodeSemanticRequired,
 			"deck must contain at least one slide; the required \"slides\" array is missing or empty")
 	}
-	for _, source := range expandedSlides(spec) {
+	sources := expandedSlides(spec)
+	for _, source := range sources {
 		validateSlideAt(source.SourcePath, source.Slide, s)
 	}
+	validateTakeawayRepetition(sources, s)
 	validateSlideIDs(spec, s)
 	return s.out
 }
@@ -638,24 +619,9 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 	validateUnknownFields(path, slide, s)
 
 	validateKindRules(path, slide, s)
-
-	// Content-bearing slides should carry a one-line takeaway (insight counts
-	// for chart_insight).
-	if TakeawayRequired(slide) && slide.String("takeaway") == "" {
-		s.advisory(path+".takeaway", diagnostics.CodeSemanticTakeawayRequired,
-			fmt.Sprintf("%s slide should carry a one-line takeaway", slide.Kind))
-	}
+	validateTakeawayPlacement(path, slide, s)
 
 	scanWeakBody(path, slide.Body, s)
-}
-
-// TakeawayRequired reports whether validation asks this slide for a takeaway
-// (SEMANTIC_TAKEAWAY_REQUIRED when it has none): its kind carries one and
-// nothing else on the slide is its conclusion. Advice about a slide that is
-// over-full asks the same question before it proposes dropping the takeaway
-// (go-slide-creator-u8orh).
-func TakeawayRequired(slide SlideSpec) bool {
-	return kindNeedsTakeaway[slide.Kind] && !kindConclusionPresent(slide) && slide.String("insight") == ""
 }
 
 // kindConclusionPresent reports whether the slide already carries its kind's

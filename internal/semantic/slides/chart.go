@@ -34,6 +34,11 @@ const ChartInsightMaxInsights = 6
 func ChartInsightInsightCount(body map[string]any) int {
 	insights, _ := chartInsights(body)
 	if len(insights) == 0 && strField(body, "takeaway") != "" && chartSpec(body) != nil {
+		if placement, _ := ChartTakeawayPlacement(body); placement == PlacementAnnotation {
+			// Drawn on the chart, the takeaway is not also the callout
+			// beside it: the chart takes the slide.
+			return 0
+		}
 		return 1
 	}
 	return len(insights)
@@ -56,6 +61,7 @@ func ChartInsightPatternFeasible(body map[string]any) bool {
 // to a native two-column (chart + insights) or content slide so the deck still
 // compiles without losing either.
 func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) {
+	placement := placeChartTakeaway(&in)
 	insights, insightsField := chartInsightItems(in)
 
 	// A lone insight that IS the takeaway would print the same sentence twice:
@@ -115,7 +121,12 @@ func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 			}
 		}
 	}
-	if chart := chartSpec(in.Body); chart != nil {
+	lead := false
+	if link, ok := leadChartTakeaway(&in, &vals, placement); ok {
+		lead = true
+		links = append(links, link)
+	}
+	if chart := in.chart(); chart != nil {
 		vals.Chart = chart
 		links = append(links, SourceLink{
 			RawPath:      in.rawSlide() + ".pattern.values.chart",
@@ -138,7 +149,7 @@ func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 		Name:   "chart-insights-split",
 		Values: encoded,
 	}
-	slide.Pattern.Overrides, err = json.Marshal(patterns.ChartInsightsSplitOverrides{TitleSize: 14, BulletSize: 14})
+	slide.Pattern.Overrides, err = json.Marshal(patterns.ChartInsightsSplitOverrides{TitleSize: 14, BulletSize: 14, SoWhatLead: lead})
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal chart-insight design defaults: %w", err)
 	}
@@ -151,6 +162,35 @@ func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// placeChartTakeaway resolves where a chart_insight's takeaway goes: on the
+// chart, at the head of the insights panel, or in the band
+// (go-slide-creator-7m8fu). An annotation is recorded on the input, whose
+// band takeaway it replaces.
+func placeChartTakeaway(in *Input) string {
+	placement, _ := ChartTakeawayPlacement(in.Body)
+	if in.Override.Layout == "two-column" && placement == PlacementBeside {
+		placement = PlacementBand
+	}
+	if placement == PlacementAnnotation {
+		in.annotation, _ = chartTakeawayAnnotation(in.Body)
+		in.Takeaway = ""
+	}
+	return placement
+}
+
+// leadChartTakeaway moves an authored takeaway to the head of the insights
+// panel when the slide places it beside the chart: the conclusion leads the
+// panel that argues it, and no band repeats the device under the slide.
+func leadChartTakeaway(in *Input, vals *chartInsightsValues, placement string) (SourceLink, bool) {
+	if placement != PlacementBeside || len(vals.Insights) == 0 || vals.SoWhat != "" ||
+		in.Takeaway == "" || in.Takeaway != strField(in.Body, "takeaway") {
+		return SourceLink{}, false
+	}
+	vals.SoWhat = in.Takeaway
+	in.Takeaway = ""
+	return SourceLink{RawPath: in.rawSlide() + ".pattern.values.so_what", SemanticPath: in.semSlide() + ".takeaway"}, true
 }
 
 // chartInsightItems returns the insight items a chart_insight compiles with
@@ -246,7 +286,7 @@ func compileChartFallback(in Input, insights []string, insightsField string) (*d
 	// A density fallback may change the composition, but it must not turn a
 	// chart-backed claim into unsupported prose. Preserve the complete diagram
 	// payload as native content and keep the insights alongside it.
-	if chart := chartSpec(in.Body); chart != nil {
+	if chart := in.chart(); chart != nil {
 		if chart.Alt == "" {
 			chart.Alt = visualAltText(in)
 		}
@@ -259,6 +299,16 @@ func compileChartFallback(in Input, insights []string, insightsField string) (*d
 
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// chart is the slide's chart, carrying the takeaway callout when the
+// takeaway is drawn on it.
+func (in Input) chart() *types.DiagramSpec {
+	chart := chartSpec(in.Body)
+	if chart != nil && in.annotation != nil {
+		return annotatedChart(chart, in.annotation)
+	}
+	return chart
 }
 
 // chartInsights collects the insight bullets from the payload, preferring the

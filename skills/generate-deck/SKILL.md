@@ -1,6 +1,6 @@
 ---
 name: generate-deck
-schema_version: 5.4.0
+schema_version: 5.5.0
 description: >-
   Create or revise PowerPoint decks with json2pptx. Apply template-aware
   authoring, validation, rendering and visual review.
@@ -10,7 +10,7 @@ description: >-
 
 **Visual standard:** Apply [native slide composition](RULES.md#native-slide-composition).
 
-Call `get_started(skill_version:"5.4.0")` first. On `skill_warning`,
+Call `get_started(skill_version:"5.5.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
 Without runtime render tooling, deliver as **UNREVIEWED**. Use live schemas:
 `get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
@@ -20,7 +20,7 @@ Own template: `get_started(task:"onboard-template")`; 20+ layouts: `json2pptx on
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
 titles first, full-sentence action titles (≤15 words, carrying the number),
-one message per slide, a `takeaway` and `source` on every evidence or
+one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
 message → visual table. `score_deck`'s gate enforces the storyline
 (`takeaway_missing`, `TITLE_NOT_ACTION`, `NO_EXECUTIVE_SUMMARY`,
@@ -30,9 +30,13 @@ is not finished. Back matter: `sections[].appendix: true` or raw
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**One conclusion band:** use `bottom_line` on `executive_summary`,
-`recommendation` on `decision`; omit duplicate `takeaway`
-(`SEMANTIC_DUPLICATE_CALLOUT`, retained in notes).
+**Takeaways are optional:** the action title carries the point; add
+`takeaway` only for a "so what" it lacks. `takeaway_placement`: `band`,
+`beside` the exhibit (`chart_insight` default), or `annotation` on a
+bar/line chart at `takeaway_anchor` (`SEMANTIC_TAKEAWAY_PLACEMENT`,
+`_FALLBACK`, `_REPETITIVE`). Use `bottom_line` on `executive_summary`,
+`recommendation` on `decision`, not a second `takeaway`
+(`SEMANTIC_DUPLICATE_CALLOUT`).
 
 ## Choose the authoring path
 

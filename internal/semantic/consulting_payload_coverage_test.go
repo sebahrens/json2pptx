@@ -21,6 +21,10 @@ func init() {
 				_ = json.Unmarshal(raw, &body)
 				delete(body, "kind")
 				if rendered {
+					if _, present := body[field]; !present && field == "takeaway" {
+						// The examples carry no takeaway: the title is the point.
+						body[field] = ""
+					}
 					body[field] = consultingSentinel(body[field], sentinel)
 				}
 				return body

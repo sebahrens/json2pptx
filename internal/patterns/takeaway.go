@@ -58,6 +58,28 @@ const (
 	takeawayMinBandWidth = 40.0 // below this the bar column cannot be expressed
 )
 
+// Slide takeaway placements (go-slide-creator-7m8fu). The band under the
+// content was the only device, so every slide ended in the same line; a slide
+// may now set its conclusion beside the exhibit instead. A DeckSpec slide's
+// third placement, "annotation", is compiled into the chart's own callout and
+// never reaches the raw slide.
+const (
+	TakeawayPlacementBand   = "band"
+	TakeawayPlacementBeside = "beside"
+
+	// TakeawayBesideExhibitPct is the share of the content width the exhibit
+	// keeps when the takeaway sits beside it.
+	TakeawayBesideExhibitPct = 72
+	// TakeawayBesideGapPt separates the exhibit from the side takeaway.
+	TakeawayBesideGapPt = 20.0
+	// TakeawayBesideMinPanelPt is the narrowest side panel a 14pt bold
+	// takeaway reads in; below it the slide keeps the band.
+	TakeawayBesideMinPanelPt = 130.0
+	// TakeawayBesideMaxLines is the longest side takeaway: past it the
+	// callout is a paragraph and the slide keeps the band.
+	TakeawayBesideMaxLines = 7
+)
+
 // Takeaway emphasis values. The empty string is the default: the bar, which
 // "bar" names explicitly.
 const (

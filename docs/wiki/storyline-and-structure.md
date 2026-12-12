@@ -101,14 +101,18 @@ an action title and a source, and the body slide that leans on one says so
 ("detail in A3") in its `source` or `takeaway`. They are never required
 reading.
 
-## 4. Every evidence slide carries three things
+## 4. Every evidence slide carries two things, sometimes three
 
-- **An action title** (above).
-- **A `takeaway`**: one line under the exhibit that says what the audience
-  should conclude — not a restatement of the title, not a second message.
+- **An action title** (above). It carries the point.
+- **A `takeaway`, only where the exhibit needs a "so what" the title does not
+  already say.** No kind requires one, and a deck where most slides end in
+  the same band draws `SEMANTIC_TAKEAWAY_REPETITIVE`. Place it where it reads
+  best with `takeaway_placement`: `band` under the exhibit, `beside` it (the
+  default on `chart_insight`, where it leads the insights), or `annotation`
+  on a bar / line chart, pointing at `takeaway_anchor`.
   Kinds with their own conclusion band use it instead: `executive_summary` →
-  `bottom_line`, `decision` → `recommendation`, `chart_insight` → `insights[]`
-  or `insight`; a duplicate `takeaway` there goes to the notes.
+  `bottom_line`, `decision` → `recommendation`; a duplicate `takeaway` there
+  goes to the notes.
 - **A `source`**: origin and base ("Regulator's 2025 review; management
   information 2023–2025"). `meta.source` sets the deck default; a data slide
   without any source is `DATA_WITHOUT_SOURCE`. A `comparison` counts as data

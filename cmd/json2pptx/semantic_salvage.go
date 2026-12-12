@@ -405,9 +405,8 @@ func (res *salvageResult) removedSlideStatesAsk() bool {
 // downstreamCodes are findings an unknown key that was left out can cause:
 // the content it carried is missing.
 var downstreamCodes = map[string]bool{
-	diagnostics.CodeSemanticRequired:         true,
-	diagnostics.CodeSemanticTakeawayRequired: true,
-	diagnostics.CodeSemanticPatternDegraded:  true,
+	diagnostics.CodeSemanticRequired:        true,
+	diagnostics.CodeSemanticPatternDegraded: true,
 }
 
 // causedBy returns the authored path of an unknown key that was left out and

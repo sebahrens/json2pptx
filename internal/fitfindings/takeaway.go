@@ -2,6 +2,7 @@ package fitfindings
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -42,6 +43,25 @@ func TakeawayBandBudget(slide deckinput.SlideInput, layouts []types.LayoutMetada
 	return band.CY, textWidth, budget
 }
 
+// takeawayBesideNoFit says a slide asked for its takeaway beside the exhibit
+// and got the band: the side panel is too narrow on this layout, or the text
+// runs past patterns.TakeawayBesideMaxLines in it (go-slide-creator-7m8fu).
+func takeawayBesideNoFit(i int) patterns.FitFinding {
+	path := slidepath.SlideField(i, "takeaway_placement")
+	return patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Path: path,
+			Code: patterns.ErrCodeTakeawayBesideNoFit,
+			Message: fmt.Sprintf("slide %d: the takeaway does not fit beside the exhibit on this layout (the side panel holds %d lines of 14pt), so it is drawn as the band under the content; shorten the takeaway to keep it beside, or set takeaway_placement to \"band\"",
+				i+1, patterns.TakeawayBesideMaxLines),
+			Fix: &patterns.FixSuggestion{Kind: "use_one_of", Params: map[string]any{
+				"path": path, "allowed": []string{patterns.TakeawayPlacementBand}, "requested": patterns.TakeawayPlacementBeside, "used": patterns.TakeawayPlacementBand,
+			}},
+		},
+		Action: "info",
+	}
+}
+
 // CollectTakeawayFitFindings measures the late-injected 14pt takeaway against
 // the same chrome frame generation uses. No other text-fit pass sees this shape.
 func CollectTakeawayFitFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
@@ -52,6 +72,17 @@ func CollectTakeawayFitFindings(input *deckinput.PresentationInput, layouts []ty
 	for i, slide := range input.Slides {
 		if slide.Takeaway == "" {
 			continue
+		}
+		if strings.EqualFold(slide.TakeawayPlacement, patterns.TakeawayPlacementBeside) {
+			// Beside the exhibit the frame has already measured the text
+			// into its side panel; a panel that cannot hold it gives way to
+			// the band, which the slide is then measured against below.
+			if slideChromeFrame(slide, "", layouts, slideWidth, slideHeight).TakeawayBeside {
+				continue
+			}
+			if len(layouts) > 0 {
+				findings = append(findings, takeawayBesideNoFit(i))
+			}
 		}
 		bandHeight, width, budget := TakeawayBandBudget(slide, layouts, slideWidth, slideHeight)
 		fontPt := float64(tokens.TypeScaleSubheadHPt) / 100

@@ -346,7 +346,10 @@ func (a *journeyAgent) apply(f diagnostics.Finding) {
 		}
 		a.set(*f.Path, values)
 
-	case "SEMANTIC_TAKEAWAY_REQUIRED":
+	case "takeaway_missing":
+		// A data slide whose draft title is a label: the agent states the
+		// "so what" (no kind requires one, go-slide-creator-7m8fu; a topic
+		// title on a data slide still does).
 		for _, p := range pathsOf(f) {
 			slide := a.slideOf(p)
 			text, ok := journeyCopy.takeaways[draftTitle(slide)]

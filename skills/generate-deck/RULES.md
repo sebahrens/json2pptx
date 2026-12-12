@@ -72,12 +72,7 @@ The table publishes the type-scale tokens in [`internal/tokens/typography.go`](.
 
 | # | Rule | Rationale |
 |---|---|---|
-| 10b | Chart and matrix slides MUST set `slide.takeaway` (one sentence — the headline answer). | Omission emits `takeaway_missing`. It renders as 14pt bold text beside a 3pt accent bar above the source/footer; content frames shrink above it. Budget two lines. Without room, the band is skipped and preflight emits `chrome_band_no_fit`. |
-
-```json
-{"layout_id": "blank-title", "takeaway": "Margin contraction is driven by the EU region — not company-wide.",
- "pattern": {"name": "matrix-2x2", "values": {...}}}
-```
+| 10b | A chart or matrix slide states its point in a sentence title; `slide.takeaway` is optional. | Topic title and no takeaway: `takeaway_missing`. 14pt bold, 3pt accent bar, above the source; `takeaway_placement: "beside"` sets it right of the exhibit (else `takeaway_beside_no_fit`). Two lines; no room: `chrome_band_no_fit`. |
 
 ## Content and Layout
 
@@ -162,7 +157,6 @@ shares and measures the rest. `gaps` overrides each seam, including zero;
 rules clip around spans and never count as content ink. Compact mode equalises
 same-role sibling body/caption sizes while preserving readable floors.
 
-Use takeaways for a distinct inference, not a title repeated in a box.
 Rhythm advises on overlap >0.6 and takeaways on >50% of content slides;
 three same-side or <35%-area visuals in a row; >6 visual families in ≤20
 content slides. Unknown geometry does not count as zero area.

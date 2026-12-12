@@ -77,8 +77,10 @@ func registerConsultingVisualKind(kind SlideKind, name string) {
 	plan.pattern = func(map[string]any) string { return name }
 	kindPlanRegistry[kind] = plan
 	patternReach[name] = kind
-	kindNeedsTakeaway[kind] = kind != KindSources && kind != KindImageHero && kind != KindChecklist
-	example := map[string]any{"kind": string(kind), "title": consultingVisualTitle(kind), "takeaway": consultingVisualTitle(kind) + "; owners can now act."}
+	// The action title is the slide's point; an example takeaway that only
+	// restated it taught agents to end every slide in the same line
+	// (go-slide-creator-7m8fu).
+	example := map[string]any{"kind": string(kind), "title": consultingVisualTitle(kind)}
 	exemplar, hasExemplar := p.(interface{ ExemplarValues() any })
 	if !hasExemplar {
 		panic("consulting pattern requires an exemplar: " + name)

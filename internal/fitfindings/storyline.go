@@ -23,9 +23,20 @@ import (
 // SlideMissesTakeaway reports a slide that argues from data, states no
 // takeaway, and whose title is not itself the takeaway. validate_input's
 // warning and the fit-report finding share it, so the two never disagree.
+//
+// An action title carries the point (go-slide-creator-7m8fu): a title
+// TITLE_NOT_ACTION accepts as a claim is not asked for a takeaway as well.
+// Before, the two checks read titles differently, and "Hub consolidation
+// scores best on payback and risk" passed one and was refused by the other.
 func SlideMissesTakeaway(s deckinput.SlideInput) bool {
 	return strings.TrimSpace(s.Takeaway) == "" && SlideRequiresTakeaway(s) &&
-		!SlideTitleStatesTakeaway(s) && !slideHasChartSoWhat(s)
+		!SlideTitleStatesTakeaway(s) && !slideTitleIsAction(s) && !slideHasChartSoWhat(s)
+}
+
+// slideTitleIsAction reports a title the action-title check reads as a claim.
+func slideTitleIsAction(s deckinput.SlideInput) bool {
+	_, title := slideinfer.ExtractTitleText(s)
+	return strings.TrimSpace(title) != "" && TitleNotActionReason(title, false) == ""
 }
 
 // TakeawayMissingError is the takeaway_missing diagnostic for slide i. One

@@ -44,8 +44,10 @@ surfaces report no `where` and no `evidence.path`; pointers into the compiled
 deck appear only under `debug`. The semantic family is `INPUT`-namespaced and declared in
 `internal/diagnostics/codes.go`: the per-spec gates `SEMANTIC_REQUIRED`,
 `SEMANTIC_UNKNOWN_KIND`, `SEMANTIC_UNKNOWN_FIELD`, `SEMANTIC_UNKNOWN_ARCHETYPE`,
-`SEMANTIC_TAKEAWAY_REQUIRED`, `SEMANTIC_DENSITY`, `SEMANTIC_WEAK_CONTENT`,
-`SEMANTIC_FIELD_TYPE`, plus
+`SEMANTIC_TAKEAWAY_PLACEMENT`, `SEMANTIC_DENSITY`, `SEMANTIC_WEAK_CONTENT`,
+`SEMANTIC_FIELD_TYPE`, the notes `SEMANTIC_TAKEAWAY_PLACEMENT_FALLBACK` and
+`SEMANTIC_TAKEAWAY_REPETITIVE` (no kind requires a takeaway;
+`SEMANTIC_TAKEAWAY_REQUIRED` was removed), plus
 the deck-rhythm advisories `SEMANTIC_RHYTHM_MONOTONY`, `SEMANTIC_RHYTHM_DENSITY`,
 `SEMANTIC_RHYTHM_SECTIONING`, `SEMANTIC_RHYTHM_SYNTHESIS`, and
 `SEMANTIC_RHYTHM_CONTINUATION_SPLIT` (a slide between the parts of a continued

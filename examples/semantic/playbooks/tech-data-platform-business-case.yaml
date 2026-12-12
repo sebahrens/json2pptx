@@ -140,7 +140,6 @@ slides:
     decisive_criterion: Migration risk
     highlight_label: Recommended
     source: Vendor RFI responses and reference calls, August-September 2026; scores 0-4, 4 is best
-    takeaway: Databricks carries the least migration risk with skills the team already has.
   - id: tco
     kind: regions
     title: "Run cost falls from EUR 3.6M to 1.5M a year: EUR 5.5M saved by 2031"
@@ -192,7 +191,6 @@ slides:
           - left
           - right
     source: Atlas Retail five-year TCO model, September 2026
-    takeaway: The year-1 spend of EUR 4.8M pays back by year 3; the saving is EUR 5.5M by 2031.
   - id: drivers
     kind: chart_insight
     title: Compute is 48% of run cost, so FinOps guardrails protect the saving
@@ -237,7 +235,6 @@ slides:
       - Data literacy for 300 analysts
       - "FinOps guardrails: budgets, policies, showback"
     source: Atlas Retail migration plan, September 2026
-    takeaway: The warehouse is switched off in Q4 2028; literacy and FinOps run through all three phases.
   - id: kpi_shift
     kind: comparison
     title: "Four KPIs move: the load window drops from 9.5 h to 1.5 h"

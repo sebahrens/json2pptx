@@ -12,15 +12,19 @@ meta:
   archetype: not_a_real_archetype
 
 slides:
-  # slides[0]: too few points for an executive summary, and no takeaway.
+  # slides[0]: too few points for an executive summary.
   - kind: executive_summary
     title: Sparse Summary
     points:
       - The only point on the slide.
 
-  # slides[1]: a KPI snapshot missing its required `kpis` field, and no takeaway.
+  # slides[1]: a KPI snapshot missing its required `kpis` field, and a takeaway
+  # asked for as a chart annotation on a slide with no chart
+  # -> SEMANTIC_TAKEAWAY_PLACEMENT @ slides[1].takeaway_placement.
   - kind: kpi_snapshot
     title: Numbers, But No Numbers
+    takeaway: The numbers are missing.
+    takeaway_placement: annotation
 
   # slides[2]: an unregistered slide kind.
   - kind: mystery_kind

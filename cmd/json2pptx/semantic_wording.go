@@ -69,10 +69,10 @@ var kindAdvice = []struct {
 }{
 	// option_matrix has no legend switch, and dropping highlight_label made the
 	// table taller (the label then moved into the option's cell). The remedies
-	// run from the one that keeps most: the kind requires its takeaway, so
-	// dropping it is not one (go-slide-creator-u8orh).
+	// run from the one that keeps most (go-slide-creator-u8orh); the takeaway
+	// is optional on every kind, so dropping it is one (go-slide-creator-7m8fu).
 	{regexp.MustCompile(`drop the option details or highlight_label, hide the legend \(show_legend: false\), drop the slide takeaway, or split the table`),
-		"shorten the option details, drop them, or use fewer options or criteria"},
+		"shorten the option details, drop them or the slide's takeaway, or use fewer options or criteria"},
 	{regexp.MustCompile(`shorten the option copy, hide the legend, or split the table`),
 		"shorten the option's name or detail, drop the detail, or use fewer options or criteria"},
 	// A timeline draws bars when a milestone has an end_date; the kind has no
@@ -109,12 +109,6 @@ var kindAdvice = []struct {
 	{regexp.MustCompile(`a column of fragments, not a label$`),
 		"a column of fragments, not a label: cut each box to a label, or use fewer boxes so each is wider"},
 }
-
-// dropTakeawayAdviceRE matches the last of a sentence's remedies when it is to
-// drop the slide's takeaway, with the remedy before it. On a slide whose kind
-// requires a takeaway that advice is answered by SEMANTIC_TAKEAWAY_REQUIRED on
-// the next validation (go-slide-creator-u8orh).
-var dropTakeawayAdviceRE = regexp.MustCompile(`, ([^,—]+), or drop the slide(?:'s)? takeaway`)
 
 // proseBudgetRE reads the character budget a pattern states in its sentence:
 // "a bar holds about 36 readable label characters". A height ("holds about
@@ -176,9 +170,6 @@ func deckSpecWording(diags []semanticDiagnostic, input *PresentationInput, ir *s
 		msg = w.patternSentence(d, msg, rawIdx)
 		for _, a := range kindAdvice {
 			msg = a.re.ReplaceAllString(msg, a.with)
-		}
-		if spec := ir.Slides[rawIdx]; semantic.TakeawayRequired(semantic.SlideSpec{Kind: spec.Kind, Body: spec.Body}) {
-			msg = dropTakeawayAdviceRE.ReplaceAllString(msg, ", or ${1}")
 		}
 		if msg == d.Message {
 			continue

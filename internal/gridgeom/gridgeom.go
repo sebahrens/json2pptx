@@ -928,11 +928,22 @@ func ReserveTakeawayBand(g GridGeometry, slide deckinput.SlideInput, layouts []t
 		return g
 	}
 	bandTop := frame.Content.Bottom()
-	if g.Zone.FooterTop <= bandTop {
+	// A takeaway beside the exhibit takes the right of the content column:
+	// the grid stops at the exhibit's edge (go-slide-creator-7m8fu).
+	besideEdge := int64(0)
+	if frame.TakeawayBeside {
+		if edge := frame.Content.X + frame.Content.CX; edge < g.Zone.RightEdge {
+			besideEdge = edge
+		}
+	}
+	if g.Zone.FooterTop <= bandTop && besideEdge == 0 {
 		return g
 	}
 	adjusted := *g.Zone
-	adjusted.FooterTop = bandTop
+	adjusted.FooterTop = min(adjusted.FooterTop, bandTop)
+	if besideEdge > 0 {
+		adjusted.RightEdge = besideEdge
+	}
 	g.Zone = &adjusted
 
 	if g.OverrideBounds != nil {
@@ -943,6 +954,10 @@ func ReserveTakeawayBand(g GridGeometry, slide deckinput.SlideInput, layouts []t
 			if b.CY < 0 {
 				b.CY = 0
 			}
+			g.OverrideBounds = &b
+		}
+		if besideEdge > 0 && b.X < besideEdge && b.X+b.CX > besideEdge {
+			b.CX = besideEdge - b.X
 			g.OverrideBounds = &b
 		}
 	}
@@ -1140,7 +1155,7 @@ func SlideChromeFrame(slide deckinput.SlideInput, layoutID string, layouts []typ
 	if layout == nil {
 		layout = slideinfer.FindLayoutByID(layouts, layoutID)
 	}
-	return template.ResolveChromeFrameForTakeaway(layout, template.ChromeReferenceLayout(layouts), slideWidth, slideHeight, slide.Takeaway, slide.Source != "")
+	return template.ResolveChromeFrameForPlacedTakeaway(layout, template.ChromeReferenceLayout(layouts), slideWidth, slideHeight, slide.Takeaway, slide.TakeawayPlacement, slide.Source != "")
 }
 
 // SubGridInsetEMU is the inset applied to nested sub-grid bounds so the

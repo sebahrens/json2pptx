@@ -3,6 +3,7 @@ package svggen
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -98,7 +99,9 @@ func TestCalloutPlacementRefusesImpossibleGeometry(t *testing.T) {
 			if occupied {
 				b.textBoxes = append(b.textBoxes, drawnTextBox{text: "Existing labels", rect: plot})
 			} else {
-				text = "A callout that is far too wide to fit inside this small plot without shrinking or dropping its words"
+				// A wide callout wraps; one that is too tall once wrapped
+				// still has nowhere to go.
+				text = strings.Repeat("A callout that is far too long to fit inside this small plot without shrinking or dropping its words. ", 5)
 			}
 			xs := NewLinearScale(0, 100)
 			xs.SetRangeLinear(0, plot.W)
@@ -142,5 +145,125 @@ func TestCalloutLeaderClearsExistingValueText(t *testing.T) {
 	}
 	if calloutLeaderCrossesText(calloutLeaderStart(callout, target), target, existing) {
 		t.Fatal("callout leader runs through the value")
+	}
+}
+
+// An emphasised callout is the chart's stated conclusion (DeckSpec
+// takeaway_placement "annotation", go-slide-creator-7m8fu): bold at the
+// subtitle size, wrapped inside the plot, and written above the bars and
+// their value labels instead of across them.
+func TestEmphasisCalloutWrapsAndClearsBars(t *testing.T) {
+	const text = "Renewals turned in Q3, a quarter before new logos did."
+	for _, anchor := range []float64{0, 2, 3} {
+		t.Run(fmt.Sprintf("anchor%d", int(anchor)), func(t *testing.T) {
+			values := []float64{12, 14, 17, 21}
+			req := &RequestEnvelope{Type: "bar_chart", Output: OutputSpec{Width: 520, Height: 360}, Data: map[string]any{
+				"categories":  []any{"Q1", "Q2", "Q3", "Q4"},
+				"series":      []any{map[string]any{"name": "Revenue", "values": []any{12.0, 14.0, 17.0, 21.0}}},
+				"annotations": []any{map[string]any{"kind": "callout", "x": anchor, "y": values[int(anchor)], "text": text, "emphasis": true}},
+			}}
+			b, _, err := (&BarChartDiagram{NewBaseDiagram("bar_chart")}).RenderWithBuilder(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var lines []Rect
+			var joined []string
+			labels := map[string]Rect{}
+			for _, box := range b.textBoxes {
+				switch {
+				case strings.Contains(text, box.text) && len(box.text) > 4:
+					lines = append(lines, box.rect)
+					joined = append(joined, box.text)
+				case box.text == "12" || box.text == "14" || box.text == "17" || box.text == "21":
+					labels[box.text] = box.rect
+				}
+			}
+			if strings.Join(joined, " ") != text {
+				t.Fatalf("callout lines %q do not make up the text", joined)
+			}
+			if len(lines) < 2 {
+				t.Errorf("a %d-character callout on a narrow plot was not wrapped", len(text))
+			}
+			if len(labels) != 4 {
+				t.Fatalf("value labels drawn: %v", labels)
+			}
+			for _, line := range lines {
+				if line.X < 0 || line.X+line.W > b.Width() {
+					t.Errorf("callout line %+v leaves the canvas", line)
+				}
+				for value, label := range labels {
+					// A value label sits on top of its bar: text over a bar's
+					// column must end above that bar's label.
+					if line.X < label.X+label.W+20 && line.X+line.W > label.X-20 && line.Y+line.H > label.Y {
+						t.Errorf("callout line %+v reaches into the %s bar (label %+v)", line, value, label)
+					}
+				}
+			}
+		})
+	}
+}
+
+// The same on a line chart: the text is not written across a series line.
+func TestEmphasisCalloutClearsSeriesLines(t *testing.T) {
+	const text = "Enterprise passed mid-market in Q3."
+	req := &RequestEnvelope{Type: "line_chart", Output: OutputSpec{Width: 520, Height: 360}, Data: map[string]any{
+		"categories": []any{"Q1", "Q2", "Q3", "Q4"},
+		"series": []any{
+			map[string]any{"name": "Enterprise", "values": []any{5.0, 7.0, 10.0, 13.0}},
+			map[string]any{"name": "Mid-market", "values": []any{7.0, 7.0, 7.0, 8.0}},
+		},
+		"annotations": []any{map[string]any{"kind": "callout", "x": 2.0, "y": 10.0, "text": text, "emphasis": true}},
+	}}
+	b, _, err := (&LineChartDiagram{NewBaseDiagram("line_chart")}).RenderWithBuilder(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn := false
+	for _, box := range b.textBoxes {
+		if len(box.text) > 4 && strings.Contains(text, box.text) {
+			drawn = true
+		}
+	}
+	if !drawn {
+		t.Fatal("callout not drawn")
+	}
+}
+
+func TestBarCalloutObstaclesCoverEachBar(t *testing.T) {
+	plot := Rect{X: 50, Y: 20, W: 400, H: 300}
+	x := NewCategoricalScale([]string{"A", "B"})
+	x.SetRangeCategorical(0, plot.W)
+	y := NewLinearScale(0, 10)
+	y.SetRangeLinear(plot.H, 0)
+	data := ChartData{Categories: []string{"A", "B"}, Series: []ChartSeries{{Values: []float64{5, 10}}, {Values: []float64{2, 0}}}}
+	rects := barCalloutObstacles(plot, x, y, data, false)
+	if len(rects) != 2 {
+		t.Fatalf("%d obstacles, want one per category", len(rects))
+	}
+	if rects[0].H >= rects[1].H || rects[1].Y != plot.Y || rects[0].Y+rects[0].H != plot.Y+plot.H {
+		t.Errorf("obstacles do not follow the bar heights: %+v", rects)
+	}
+	stacked := barCalloutObstacles(plot, x, y, data, true)
+	if stacked[0].H <= rects[0].H {
+		t.Errorf("a stacked category is as tall as its sum: %+v vs %+v", stacked[0], rects[0])
+	}
+}
+
+func TestCoversMarksSeesBarsAndLines(t *testing.T) {
+	b := &SVGBuilder{
+		calloutObstacles: []Rect{{X: 100, Y: 100, W: 40, H: 200}},
+		calloutSegments:  [][2]Point{{{X: 200, Y: 300}, {X: 300, Y: 100}}},
+	}
+	for name, tc := range map[string]struct {
+		box  Rect
+		want bool
+	}{
+		"on a bar":        {Rect{X: 90, Y: 150, W: 60, H: 20}, true},
+		"across the line": {Rect{X: 230, Y: 190, W: 40, H: 20}, true},
+		"clear of both":   {Rect{X: 150, Y: 40, W: 60, H: 20}, false},
+	} {
+		if got := coversMarks(b, tc.box); got != tc.want {
+			t.Errorf("%s: coversMarks = %v, want %v", name, got, tc.want)
+		}
 	}
 }

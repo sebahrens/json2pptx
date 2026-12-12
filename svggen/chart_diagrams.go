@@ -1026,6 +1026,9 @@ func extractAnnotations(data map[string]any) []Annotation {
 			ann.Y = y
 		}
 		opt(m, "text", &ann.Text)
+		if emphasis, ok := m["emphasis"].(bool); ok {
+			ann.Emphasis = emphasis
+		}
 
 		annotations = append(annotations, ann)
 	}

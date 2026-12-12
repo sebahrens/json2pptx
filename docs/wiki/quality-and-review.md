@@ -47,7 +47,7 @@ scored 100 in the journey runs (the footer is now reported: `CHROME_TRUNCATED`).
 | 6 | No orphans | a lone word on a line, a one-item list, an empty cell |
 | 7 | Balanced | content crammed in one corner, or a strip floating in white space |
 | 8 | Meaningful accents | colour that encodes nothing, or highlights the wrong item |
-| 9 | Evidence | chart without unit, data without `source`, no `takeaway` |
+| 9 | Evidence | chart without unit, data without `source`, a topic title with no `takeaway` |
 | 10 | Native composition | web-UI decoration (nested cards, pills, buttons) over the content |
 
 Record a failed check as `{severity, category, description, location}` on

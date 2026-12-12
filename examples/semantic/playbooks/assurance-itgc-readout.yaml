@@ -42,7 +42,6 @@ slides:
         description: Operating-effectiveness testing of 1,160 samples across the year; exceptions assessed for root cause and severity
       - label: Reporting
         description: Findings agreed with management; ratings by domain and overall opinion issued
-    takeaway: Five steps, 48 key controls, 1,160 samples, 9 applications.
   - id: board
     kind: option_matrix
     title: "Two of five domains are rated red: access management and third-party / cloud"
@@ -81,7 +80,6 @@ slides:
           - "2"
           - red
     decisive_criterion: Rating
-    takeaway: 48 controls tested, 7 exceptions; overall opinion partially effective.
   - id: trend
     kind: regions
     title: Exceptions fell for a third year, but the opinion stays partially effective
@@ -119,7 +117,6 @@ slides:
         bullets:
           - Privileged access not recertified for 3 of 9 applications
           - SOC 2 reports not reviewed for 2 of 4 cloud providers
-    takeaway: Fewer exceptions each year, but the two high findings keep the opinion at partially effective.
   - id: register_a
     kind: table
     title: "All seven findings have an owner and a date; the two high ones close by December"
@@ -256,7 +253,6 @@ slides:
         items:
           - Re-test all seven actions
           - Re-rate the two red domains
-    takeaway: All seven actions accepted by management; last due date 30 Jun 2027.
   - id: next
     kind: next_steps
     title: Four actions start in October; two decisions are requested today

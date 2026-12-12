@@ -231,7 +231,12 @@ func (lc *LineChart) Draw(data ChartData) error {
 
 	// Draw annotations (reference lines, trendlines, callouts)
 	if len(data.Annotations) > 0 {
-		if err := DrawAnnotations(b, data.Annotations, plotArea, xScale, yScale, data, colors); err != nil {
+		if cats, ok := xScale.(*CategoricalScale); ok {
+			b.calloutSegments = lineCalloutSegments(plotArea, cats, yScale, drawData)
+		}
+		err := DrawAnnotations(b, data.Annotations, plotArea, xScale, yScale, data, colors)
+		b.calloutSegments = nil
+		if err != nil {
 			return err
 		}
 	}

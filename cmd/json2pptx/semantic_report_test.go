@@ -236,9 +236,14 @@ type mcpHandler = func(context.Context, mcp.CallToolRequest) (*mcp.CallToolResul
 // inside the section, which two slides share.
 func TestStructuredSpecFindingAddress(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	spec := decodeSpecObject(t, structuredSpec)
-	parsed, diags := semantic.ParseJSON([]byte(structuredSpec))
-	if parsed == nil || diags.HasErrors() {
+	// The second section's slide asks for its takeaway on a chart it has not got.
+	source := strings.Replace(structuredSpec, `{"value":"€18M","label":"Pipeline"}],`, `{"value":"€18M","label":"Pipeline"}],"takeaway":"Coverage is the widest in two years.","takeaway_placement":"annotation",`, 1)
+	if source == structuredSpec {
+		t.Fatal("fixture no longer holds the slide this test edits")
+	}
+	spec := decodeSpecObject(t, source)
+	parsed, diags := semantic.ParseJSON([]byte(source))
+	if parsed == nil {
 		t.Fatalf("fixture does not parse: %+v", diags)
 	}
 	want := 0
@@ -253,19 +258,19 @@ func TestStructuredSpecFindingAddress(t *testing.T) {
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "midnight-blue"}))
 	found := false
 	for _, f := range env.Findings {
-		if !strings.HasSuffix(f.Code, diagnostics.CodeSemanticTakeawayRequired) {
+		if !strings.HasSuffix(f.Code, diagnostics.CodeSemanticTakeawayPlacement) {
 			continue
 		}
 		found = true
-		if f.Path == nil || *f.Path != "/structure/sections/1/slides/0" || f.MissingPath != "/structure/sections/1/slides/0/takeaway" {
-			t.Errorf("path %v, missing_path %q", f.Path, f.MissingPath)
+		if f.Path == nil || *f.Path != "/structure/sections/1/slides/0/takeaway_placement" {
+			t.Errorf("path %v", f.Path)
 		}
 		if f.SlideNumber == nil || *f.SlideNumber != want {
 			t.Errorf("slide_number = %v, want the deck position %d", f.SlideNumber, want)
 		}
 	}
 	if !found {
-		t.Fatalf("no takeaway finding on the second section's slide: %+v", env.Findings)
+		t.Fatalf("no takeaway placement finding on the second section's slide: %+v", env.Findings)
 	}
 }
 
@@ -291,11 +296,6 @@ func TestSameCauseFindingsAreOneEntry(t *testing.T) {
 	for _, f := range v.Validate.Findings {
 		if strings.HasSuffix(f.Code, diagnostics.CodeSemanticUnknownField) && f.Path != nil && strings.HasPrefix(*f.Path, "/slides/2/") {
 			unknown = append(unknown, f)
-		}
-		// go-slide-creator-t0c1m: with "takeway" read as "takeaway" the slide has
-		// its takeaway; reporting it missing as well named one cause twice.
-		if strings.HasSuffix(f.Code, diagnostics.CodeSemanticTakeawayRequired) {
-			t.Errorf("a missing takeaway is reported beside the misspelled one: %v %s", pathsOf(f), f.Message)
 		}
 	}
 	if len(unknown) != 1 {

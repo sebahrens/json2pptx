@@ -151,15 +151,13 @@ func checkSlide(s DeckSlide, p *template.TemplateProfile, logos map[string][]Rec
 
 	shapes := classifyShapes(s.Shapes)
 	frame := p.ChromeFrame(s.LayoutID, shapes.takeaway != nil, shapes.source != nil)
-	if shapes.takeaway != nil {
-		c.checkBand(shapes.takeaway, frame.Takeaway.X, shapes)
-	}
+	beside := c.checkTakeaway(shapes, frame)
 	if shapes.source != nil {
 		c.checkBand(shapes.source, frame.Source.X, shapes)
 	}
 
 	bandTop := int64(-1)
-	if shapes.takeaway != nil {
+	if shapes.takeaway != nil && !beside {
 		bandTop = shapes.takeaway.Bounds.Y
 	} else if shapes.source != nil {
 		bandTop = shapes.source.Bounds.Y
@@ -172,6 +170,31 @@ func checkSlide(s DeckSlide, p *template.TemplateProfile, logos map[string][]Rec
 		}
 	}
 	return c.fails
+}
+
+// checkTakeaway checks the slide's takeaway and reports whether it is set
+// beside the exhibit (takeaway_placement "beside"): a narrow callout right of
+// the body column's left edge, not a band under the content. Beside, it must
+// stay inside the column and clear of the content.
+func (c *slideChecker) checkTakeaway(shapes slideShapes, frame template.ChromeFrame) bool {
+	if shapes.takeaway == nil {
+		return false
+	}
+	b := shapes.takeaway.Bounds
+	if frame.Takeaway.CX <= 0 || b.X <= frame.Takeaway.X+1 || b.CX*2 >= frame.Takeaway.CX {
+		c.checkBand(shapes.takeaway, frame.Takeaway.X, shapes)
+		return false
+	}
+	c.checkBand(shapes.takeaway, b.X, shapes)
+	if b.X+b.CX > frame.Takeaway.X+frame.Takeaway.CX+1 {
+		c.fail("%s %s runs past the layout body column", shapes.takeaway.Name, b)
+	}
+	for _, ct := range shapes.content {
+		if ct.Bounds.CX > 0 && ct.Bounds.CY > 0 && b.overlaps(ct.Bounds) {
+			c.fail("content %q %s overlaps the side takeaway %s", ct.Name, ct.Bounds, b)
+		}
+	}
+	return true
 }
 
 // checkBand asserts a takeaway/source band sits on the frame's body column

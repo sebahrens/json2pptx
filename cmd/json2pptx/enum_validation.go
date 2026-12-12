@@ -143,6 +143,11 @@ func checkInputEnumValues(input *PresentationInput) []*patterns.ValidationError 
 				errs = append(errs, err)
 			}
 		}
+		if slide.TakeawayPlacement != "" {
+			if err := checkEnum(prefix+"/takeaway_placement", slide.TakeawayPlacement, canonicalTakeawayPlacements, nil); err != nil {
+				errs = append(errs, err)
+			}
+		}
 		if slide.Build != "" {
 			if err := checkEnum(prefix+"/build", slide.Build, canonicalBuilds, buildAliases); err != nil {
 				errs = append(errs, err)

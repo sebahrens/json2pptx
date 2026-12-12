@@ -59,6 +59,10 @@ type Annotation struct {
 
 	// Text is the callout text. If empty, Label is used.
 	Text string
+
+	// Emphasis sets a callout as the chart's stated conclusion: bold, at
+	// the subtitle size rather than the small label size.
+	Emphasis bool
 }
 
 // =============================================================================
@@ -289,15 +293,49 @@ func drawCallout(b *SVGBuilder, ann Annotation, plotArea Rect,
 
 	b.Push()
 	defer b.Pop()
-	b.SetFontSize(math.Max(style.Typography.SizeSmall, b.MinFontSize()))
+	size := style.Typography.SizeSmall
+	if ann.Emphasis {
+		size = style.Typography.SizeSubtitle
+		b.SetFontWeight(700)
+	}
+	b.SetFontSize(math.Max(size, b.MinFontSize()))
 	face, err := b.safeFace(colorToRGBA(lineColor))
 	if err != nil {
 		return err
 	}
 	width, _ := b.MeasureText(text)
 	metrics := face.Metrics()
-	height := (metrics.Ascent + metrics.Descent) * mmToPt
-	box, ok := placeCalloutLabel(b, plotArea, Point{X: targetX, Y: targetY}, width, height)
+	lineHeight := (metrics.Ascent + metrics.Descent) * mmToPt
+	// A callout wider than calloutMaxWidthShare of the plot wraps: a
+	// sentence set on one line ran the width of the chart, across the data
+	// it points at, or could not be placed at all.
+	lines := []string{text}
+	if limit := plotArea.W * calloutMaxWidthShare; width > limit {
+		block := b.WrapText(text, limit)
+		if len(block.Lines) > 1 {
+			lines, width = lines[:0], 0
+			for _, line := range block.Lines {
+				lines = append(lines, line.Text)
+				width = math.Max(width, line.Width)
+			}
+		}
+	}
+	height := lineHeight * float64(len(lines))
+	box, ok := Rect{}, false
+	if len(b.calloutObstacles) > 0 || len(b.calloutSegments) > 0 {
+		// The text keeps off the bars and lines, and the leader ends above
+		// the point's own value label instead of running through it.
+		aim := Point{X: targetX, Y: targetY}
+		if label, found := valueLabelAbove(b, aim); found {
+			aim.Y = label.Y - calloutLabelClearance
+		}
+		if box, ok = searchCalloutLabel(b, plotArea, aim, width, height, true); ok {
+			targetY = aim.Y
+		}
+	}
+	if !ok {
+		box, ok = searchCalloutLabel(b, plotArea, Point{X: targetX, Y: targetY}, width, height, false)
+	}
 	if !ok {
 		return calloutGeometryError(b, text, plotArea)
 	}
@@ -307,9 +345,91 @@ func drawCallout(b *SVGBuilder, ann Annotation, plotArea Rect,
 	b.DrawLine(anchor.X, anchor.Y, targetX, targetY)
 	b.SetFillColor(lineColor)
 	b.DrawCircle(targetX, targetY, 3)
-	b.DrawText(text, box.X, box.Y, TextAlignLeft, TextBaselineTop)
+	// Set on the alphabetic baseline: a top baseline is rendered half a line
+	// low by some SVG consumers, which put the leader through the text.
+	ascent := metrics.Ascent * mmToPt
+	for i, line := range lines {
+		b.DrawText(line, box.X, box.Y+ascent+float64(i)*lineHeight, TextAlignLeft, TextBaselineAlphabetic)
+	}
 	return nil
 }
+
+// barCalloutObstacles returns the column each category's bars stand in, from
+// the value axis baseline to the tallest bar (the stack, when stacked): the
+// area a callout's text should stay out of.
+func barCalloutObstacles(plotArea Rect, xScale *CategoricalScale, yScale NumericScale, data ChartData, stacked bool) []Rect {
+	var out []Rect
+	base := plotArea.Y + plotArea.H
+	if _, log := yScale.(*LogScale); !log {
+		if zero := plotArea.Y + yScale.Scale(0); zero < base && !math.IsNaN(zero) {
+			base = zero
+		}
+	}
+	for i, category := range data.Categories {
+		if xScale.indexOf(category) < 0 {
+			continue
+		}
+		top, found := 0.0, false
+		for _, series := range data.Series {
+			if i >= len(series.Values) || series.Values[i] <= 0 {
+				continue
+			}
+			if stacked {
+				top += series.Values[i]
+			} else {
+				top = math.Max(top, series.Values[i])
+			}
+			found = true
+		}
+		if !found {
+			continue
+		}
+		y := plotArea.Y + yScale.Scale(top)
+		x0, x1 := plotArea.X+xScale.ScaleStart(category), plotArea.X+xScale.ScaleEnd(category)
+		if base > y && x1 > x0 {
+			out = append(out, Rect{X: x0, Y: y, W: x1 - x0, H: base - y})
+		}
+	}
+	return out
+}
+
+// lineCalloutSegments returns the segments of each series' line on a category
+// axis: what a callout's text should not be written across.
+func lineCalloutSegments(plotArea Rect, xScale *CategoricalScale, yScale NumericScale, data ChartData) [][2]Point {
+	var out [][2]Point
+	for _, series := range data.Series {
+		var prev Point
+		for i, v := range series.Values {
+			if i >= len(data.Categories) || xScale.indexOf(data.Categories[i]) < 0 {
+				break
+			}
+			p := Point{X: plotArea.X + xScale.Scale(data.Categories[i]), Y: plotArea.Y + yScale.Scale(v)}
+			if i > 0 {
+				out = append(out, [2]Point{prev, p})
+			}
+			prev = p
+		}
+	}
+	return out
+}
+
+// hasEmphasisCallout reports a callout set as the chart's conclusion.
+func hasEmphasisCallout(annotations []Annotation) bool {
+	for _, ann := range annotations {
+		if ann.Kind == AnnotationCallout && ann.Emphasis {
+			return true
+		}
+	}
+	return false
+}
+
+// calloutHeadroomFactor grows a bar chart's value axis when it carries an
+// emphasised callout, so the sentence has clear space above the bars.
+const calloutHeadroomFactor = 1.25
+
+// calloutMaxWidthShare is the share of the plot width a callout's text may
+// take on one line before it wraps.
+const calloutMaxWidthShare = 0.45
 
 // A linear regression in data space is not a straight line on a log axis.
 // Refuse that unsupported treatment explicitly; never omit authored context.

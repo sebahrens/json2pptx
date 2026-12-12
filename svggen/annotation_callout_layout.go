@@ -5,10 +5,11 @@ import (
 	"math"
 )
 
-// placeCalloutLabel keeps a readable callout inside the plot and clear of
-// existing value, axis and annotation text. Nearby upper-right placement wins;
+// searchCalloutLabel keeps a readable callout inside the plot and clear of
+// existing value, axis and annotation text — and, with clearOfMarks, of the
+// chart's bars and series lines. Nearby upper-right placement wins;
 // successive rows search above and below the target before refusing the layout.
-func placeCalloutLabel(b *SVGBuilder, plot Rect, target Point, width, height float64) (Rect, bool) {
+func searchCalloutLabel(b *SVGBuilder, plot Rect, target Point, width, height float64, clearOfMarks bool) (Rect, bool) {
 	const gap = 4.0
 	area := plot.Inset(gap, gap, gap, gap)
 	if width <= 0 || height <= 0 || width > area.W || height > area.H {
@@ -21,7 +22,7 @@ func placeCalloutLabel(b *SVGBuilder, plot Rect, target Point, width, height flo
 		for _, y := range []float64{target.Y - distance - height, target.Y + distance} {
 			for _, x := range []float64{right, left} {
 				box := Rect{X: x, Y: y, W: width, H: height}
-				if calloutLabelFits(b, box, area, target) {
+				if calloutLabelFits(b, box, area, target) && !(clearOfMarks && coversMarks(b, box)) {
 					return box, true
 				}
 			}
@@ -32,12 +33,45 @@ func placeCalloutLabel(b *SVGBuilder, plot Rect, target Point, width, height flo
 	for _, y := range []float64{area.Y, area.Y + area.H - height} {
 		for _, x := range []float64{right, left} {
 			box := Rect{X: x, Y: y, W: width, H: height}
-			if calloutLabelFits(b, box, area, target) {
+			if calloutLabelFits(b, box, area, target) && !(clearOfMarks && coversMarks(b, box)) {
 				return box, true
 			}
 		}
 	}
 	return Rect{}, false
+}
+
+// calloutLabelClearance is the gap between a bar's value label and the end
+// of a callout leader aimed at that bar.
+const calloutLabelClearance = 7.0
+
+// valueLabelAbove finds the value label drawn directly above a data point:
+// text centred on the point's x whose bottom edge is within a line of it.
+func valueLabelAbove(b *SVGBuilder, point Point) (Rect, bool) {
+	for _, existing := range b.textBoxes {
+		r := existing.rect
+		if point.X >= r.X-2 && point.X <= r.X+r.W+2 && r.Y+r.H <= point.Y+2 && r.Y+r.H >= point.Y-16 {
+			return r, true
+		}
+	}
+	return Rect{}, false
+}
+
+// coversMarks reports whether a callout box would sit on a bar or across a
+// series line.
+func coversMarks(b *SVGBuilder, box Rect) bool {
+	padded := box.Inset(-3, -3, -3, -3)
+	for _, o := range b.calloutObstacles {
+		if padded.Intersects(o) {
+			return true
+		}
+	}
+	for _, seg := range b.calloutSegments {
+		if calloutLeaderCrossesText(seg[0], seg[1], padded) {
+			return true
+		}
+	}
+	return false
 }
 
 func calloutLabelFits(b *SVGBuilder, box, area Rect, target Point) bool {

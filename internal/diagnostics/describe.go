@@ -1126,7 +1126,7 @@ var codeMetas = []patterns.FindingMeta{
 		},
 		ExampleBefore: `{"meta": {}, "slides": [...]}`,
 		ExampleAfter:  `{"meta": {"title": "Q2 Board Update"}, "slides": [...]}`,
-		RelatedCodes:  []string{CodeSemanticUnknownKind, CodeSemanticTakeawayRequired},
+		RelatedCodes:  []string{CodeSemanticUnknownKind, CodeSemanticUnknownField},
 	},
 	{
 		Code:        CodeSemanticUnknownKind,
@@ -1166,15 +1166,39 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes: []string{CodeSemanticUnknownKind},
 	},
 	{
-		Code:        CodeSemanticTakeawayRequired,
-		Summary:     "A content slide carries no one-line takeaway.",
-		Severity:    describeSeverityReview,
-		WhenEmitted: "semantic validation finds a content-bearing slide (executive_summary, kpi_snapshot, chart_insight, comparison, process, roadmap, decision) with no takeaway (or insight) line. An executive_summary with a bottom_line (or recommendation) and a decision with a recommendation are exempt: that callout is their takeaway, and a distinct takeaway renders in its own band beneath it. Promoted to an error under strict validation.",
+		Code:        CodeSemanticTakeawayPlacement,
+		Summary:     "A slide's takeaway_placement or takeaway_anchor cannot be used as written.",
+		Severity:    describeSeverityRefuse,
+		WhenEmitted: "semantic validation finds a takeaway_placement that is not band, beside or annotation; annotation on a slide with no chart that takes one (only a chart_insight with a bar or line chart does); or a takeaway_anchor naming a category or series the chart does not have. fix.params.did_you_mean / allowed list what the slide accepts.",
 		RemediationSteps: []string{
-			"Add a takeaway at missing_path stating the slide's single message (paths lists every slide that needs one).",
-			"For a chart_insight slide an insight line satisfies the requirement.",
+			"Set takeaway_placement to one of fix.params.allowed: beside (a callout next to the exhibit) or band (the line under it) on a slide without a chart.",
+			"For takeaway_anchor, name one of the chart's categories (and, as {category, series}, one of its series), or drop it to point at the last category.",
 		},
-		RelatedCodes: []string{CodeSemanticWeakContent, CodeSemanticDensity},
+		ExampleBefore: `{"kind": "table", "title": "Unit costs fell in every region", "takeaway": "EMEA is now the cheapest region to serve.", "takeaway_placement": "annotation"}`,
+		ExampleAfter:  `{"kind": "table", "title": "Unit costs fell in every region", "takeaway": "EMEA is now the cheapest region to serve.", "takeaway_placement": "beside"}`,
+		RelatedCodes:  []string{CodeSemanticTakeawayPlacementFallback, CodeSemanticTakeawayRepetitive},
+	},
+	{
+		Code:        CodeSemanticTakeawayPlacementFallback,
+		Summary:     "An authored takeaway_placement would not fit, so the slide uses another placement.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "a slide asks for takeaway_placement beside or annotation and the conclusion would not fit there: the exhibit needs its full width (a wide table, a long bridge or roadmap), the takeaway is too long for a side callout or a chart callout, or the chart_insight panel already carries an insight callout. details.requested and details.used name the two placements, details.reason says why. Info only: the slide renders with the placement in details.used.",
+		RemediationSteps: []string{
+			"Shorten the takeaway (details.max_chars when given) or narrow the exhibit to keep the requested placement.",
+			"Or set takeaway_placement to details.used to accept it and clear the note.",
+		},
+		RelatedCodes: []string{CodeSemanticTakeawayPlacement, CodeSemanticTakeawayRepetitive},
+	},
+	{
+		Code:        CodeSemanticTakeawayRepetitive,
+		Summary:     "The deck's takeaways read as one repeated device.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.",
+		RemediationSteps: []string{
+			"Drop the takeaway where the title already says it; keep one only where the exhibit needs a \"so what\" the title does not state.",
+			"Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.",
+		},
+		RelatedCodes: []string{CodeSemanticTakeawayPlacement, CodeSemanticDuplicateCallout},
 	},
 	{
 		Code:        CodeSemanticDensity,
@@ -1185,7 +1209,7 @@ var codeMetas = []patterns.FindingMeta{
 			"Adjust the item count at path into the recommended range.",
 			"Split overflowing content across multiple slides, or merge sparse slides.",
 		},
-		RelatedCodes: []string{CodeSemanticPatternDegraded, CodeSemanticTakeawayRequired, CodeSemanticRequired},
+		RelatedCodes: []string{CodeSemanticPatternDegraded, CodeSemanticRequired},
 	},
 	{
 		Code:        CodeSemanticPatternDegraded,
@@ -1391,7 +1415,7 @@ var codeMetas = []patterns.FindingMeta{
 		RemediationSteps: []string{
 			"Add an `executive_summary` slide near the front or a `decision` slide near the end.",
 		},
-		RelatedCodes: []string{CodeSemanticTakeawayRequired},
+		RelatedCodes: []string{CodeSemanticRhythmSectioning},
 	},
 	{
 		Code:        CodeSemanticEvidenceVisualMissing,

@@ -51,17 +51,25 @@ func (ctx *singlePassContext) clampToTemplateGridMargin(slideNum int, bounds typ
 // takeaway is the slide's takeaway text ("" for none): the frame reserves the
 // band its line count needs, the same measurement preflight makes.
 func (ctx *singlePassContext) chromeFrameForLayout(layoutID, takeaway string, hasSource bool) template.ChromeFrame {
+	return ctx.chromeFrameForPlacedTakeaway(layoutID, takeaway, "", hasSource)
+}
+
+// chromeFrameForPlacedTakeaway is chromeFrameForLayout with the slide's
+// takeaway_placement: "beside" narrows the content column and puts the
+// takeaway in a side panel instead of the band.
+func (ctx *singlePassContext) chromeFrameForPlacedTakeaway(layoutID, takeaway, placement string, hasSource bool) template.ChromeFrame {
 	if ctx.profile == nil {
-		return template.ResolveChromeFrameForTakeaway(nil, nil, ctx.slideWidth, ctx.slideHeight, takeaway, hasSource)
+		return template.ResolveChromeFrameForPlacedTakeaway(nil, nil, ctx.slideWidth, ctx.slideHeight, takeaway, placement, hasSource)
 	}
-	return ctx.profile.ChromeFrameForTakeaway(layoutID, takeaway, hasSource)
+	return ctx.profile.ChromeFrameForPlacedTakeaway(layoutID, takeaway, placement, hasSource)
 }
 
 // chromeFrameForSlide resolves the chrome frame for an output slide number,
 // reserving the bands the slide actually carries.
 func (ctx *singlePassContext) chromeFrameForSlide(slideNum int) template.ChromeFrame {
 	_, hasSource := ctx.slideSources[slideNum]
-	return ctx.chromeFrameForLayout(ctx.slideContentMap[slideNum].LayoutID, ctx.slideTakeaways[slideNum], hasSource)
+	spec := ctx.slideContentMap[slideNum]
+	return ctx.chromeFrameForPlacedTakeaway(spec.LayoutID, ctx.slideTakeaways[slideNum], spec.TakeawayPlacement, hasSource)
 }
 
 // clampBoundsToChrome applies the same reservation as

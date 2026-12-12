@@ -186,16 +186,19 @@ type SlideSpec struct {
 	// Tracker is chrome.tracker's running section name, set above the title
 	// in 9pt letter-spaced accent caps (go-slide-creator-r3gsw). An authored
 	// Eyebrow wins: both occupy the same band above the title.
-	Tracker         string
-	Background      *BackgroundImage // Slide background image (nil = no background image)
-	SpeakerNotes    string           // Speaker notes text (written to notesSlide XML)
-	SourceNote      string           // Source attribution text (rendered as small text at slide bottom)
-	SourceLink      *LinkSpec        // Optional hyperlink on source attribution
-	Takeaway        string           // Headline answer / "so what" line (rendered as bold text above the source note)
-	Transition      string           // Slide transition type: "fade", "push", "wipe", "cover", "uncover", "cut", "dissolve"
-	TransitionSpeed string           // Transition speed: "slow", "med", "fast" (default: "med")
-	Build           string           // Build animation: "bullets" for one-by-one bullet reveal
-	ContrastCheck   *bool            // When non-nil and false, skip WCAG contrast enforcement for this slide
+	Tracker      string
+	Background   *BackgroundImage // Slide background image (nil = no background image)
+	SpeakerNotes string           // Speaker notes text (written to notesSlide XML)
+	SourceNote   string           // Source attribution text (rendered as small text at slide bottom)
+	SourceLink   *LinkSpec        // Optional hyperlink on source attribution
+	Takeaway     string           // Headline answer / "so what" line (rendered as bold text above the source note)
+	// TakeawayPlacement is where the takeaway is drawn: "" / "band" under the
+	// content, "beside" in a side panel next to a narrowed content column.
+	TakeawayPlacement string
+	Transition        string // Slide transition type: "fade", "push", "wipe", "cover", "uncover", "cut", "dissolve"
+	TransitionSpeed   string // Transition speed: "slow", "med", "fast" (default: "med")
+	Build             string // Build animation: "bullets" for one-by-one bullet reveal
+	ContrastCheck     *bool  // When non-nil and false, skip WCAG contrast enforcement for this slide
 	// OptionalPictureSlots drops an unfilled picture slot without the
 	// PLACEHOLDER_UNFILLED note (the kind never asked for a picture).
 	OptionalPictureSlots bool

@@ -14,8 +14,9 @@ import (
 // Two agent runs sent a five-row status board with a short detail under each
 // name. Validation predicted 5-6pt text for a table 5pt too tall, offered as
 // its verified fix the switch to a bullet list (the board was the point of the
-// slide), and listed "drop the slide takeaway" among the remedies — which
-// SEMANTIC_TAKEAWAY_REQUIRED answered on the next call.
+// slide), and listed "drop the slide takeaway" among the remedies — which a
+// takeaway advisory, since removed (go-slide-creator-7m8fu), answered on the
+// next call.
 
 func statusBoardSpec() map[string]any {
 	option := func(name, detail string, scores ...any) map[string]any {
@@ -69,7 +70,7 @@ func overfullStatusBoardSpec() map[string]any {
 	return spec
 }
 
-func TestOptionMatrixRemediesKeepTheVisualAndTheTakeaway(t *testing.T) {
+func TestOptionMatrixRemediesKeepTheVisual(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": overfullStatusBoardSpec(), "template": "blue-corporate"}))
 	if err != nil {
@@ -95,9 +96,6 @@ func TestOptionMatrixRemediesKeepTheVisualAndTheTakeaway(t *testing.T) {
 		if !strings.HasSuffix(f.Code, "BODY_TOO_LONG") {
 			continue
 		}
-		if strings.Contains(f.Message, "takeaway") {
-			t.Errorf("%s at %s proposes dropping a takeaway the kind requires: %s", f.Code, f.Path, f.Message)
-		}
 		if f.Path != "/slides/1" {
 			continue
 		}
@@ -111,7 +109,7 @@ func TestOptionMatrixRemediesKeepTheVisualAndTheTakeaway(t *testing.T) {
 				t.Errorf("verified patch op %v: want the removal of an option's detail line, which keeps the board and every option", op)
 			}
 		}
-		if !strings.Contains(f.Message, "shorten the option details, drop them, or use fewer options or criteria") {
+		if !strings.Contains(f.Message, "shorten the option details, drop them or the slide's takeaway, or use fewer options or criteria") {
 			t.Errorf("remedies are not in order of what they keep: %s", f.Message)
 		}
 		// The board is a few points too tall, not half its size.
@@ -206,7 +204,7 @@ func TestStatusBoardWithDetailsIsReadableOnEveryTemplate(t *testing.T) {
 	}
 }
 
-func TestCutCandidatesKeepARequiredTakeawayAndOrderByWhatIsKept(t *testing.T) {
+func TestCutCandidatesOfferTheTakeawayAndOrderByWhatIsKept(t *testing.T) {
 	slide := func(kind string) map[string]any {
 		return map[string]any{
 			"kind": kind, "takeaway": "Short.",
@@ -225,36 +223,31 @@ func TestCutCandidatesKeepARequiredTakeawayAndOrderByWhatIsKept(t *testing.T) {
 		return out
 	}
 
-	required := cutCandidates("/slides/3", slide("option_matrix"), "/slides/3", nil)
-	rank := map[string]int{}
-	for i, c := range required {
-		paths := removes(c)
-		switch {
-		case len(paths) > 1:
-			rank["list"] = i
-		case c.entry:
-			rank["entry"] = i
-		default:
-			rank["line"] = i
-		}
-		for _, p := range paths {
-			if p == "/slides/3/takeaway" {
-				t.Errorf("a cut removes the takeaway an option_matrix requires")
+	// No kind requires a takeaway (go-slide-creator-7m8fu): removing it is a
+	// candidate on every kind, and comes first because it keeps the exhibit whole.
+	for _, kind := range []string{"option_matrix", "image_case"} {
+		cuts := cutCandidates("/slides/3", slide(kind), "/slides/3", nil)
+		rank := map[string]int{}
+		takeaway := -1
+		for i, c := range cuts {
+			paths := removes(c)
+			switch {
+			case len(paths) == 1 && paths[0] == "/slides/3/takeaway":
+				takeaway = i
+			case len(paths) > 1:
+				rank["list"] = i
+			case c.entry:
+				rank["entry"] = i
+			default:
+				rank["line"] = i
 			}
 		}
-	}
-	if len(rank) != 3 || rank["line"] >= rank["list"] || rank["list"] >= rank["entry"] {
-		t.Errorf("cuts are not ordered line < every detail line < entry: %v", rank)
-	}
-
-	// image_case carries no required takeaway: its removal stays a candidate.
-	optional := cutCandidates("/slides/3", slide("image_case"), "/slides/3", nil)
-	kept := false
-	for _, c := range optional {
-		kept = kept || removes(c)[0] == "/slides/3/takeaway"
-	}
-	if !kept {
-		t.Errorf("an optional takeaway is no longer a cut candidate")
+		if takeaway < 0 {
+			t.Errorf("%s: the takeaway is not a cut candidate", kind)
+		}
+		if len(rank) != 3 || rank["line"] >= rank["list"] || rank["list"] >= rank["entry"] || takeaway >= rank["list"] {
+			t.Errorf("%s: cuts are not ordered line < every detail line < entry (takeaway at %d): %v", kind, takeaway, rank)
+		}
 	}
 
 	// The search has a fixed number of tries: a long list still gets its
@@ -278,17 +271,5 @@ func TestCutCandidatesKeepARequiredTakeawayAndOrderByWhatIsKept(t *testing.T) {
 	}
 	if lists != 1 || entries != 1 {
 		t.Errorf("capped candidates hold %d list cuts and %d entry cuts, want one of each", lists, entries)
-	}
-}
-
-func TestDropTakeawayAdviceIsRemovedFromASentence(t *testing.T) {
-	for in, want := range map[string]string{
-		"taller than this layout's content area holds — drop the headline, so_what or source, use fewer or shorter insights, or drop the slide takeaway": "taller than this layout's content area holds — drop the headline, so_what or source, or use fewer or shorter insights",
-		"so the pillar text is written smaller — shorten the pillars, drop a level, or drop the slide's takeaway":                                        "so the pillar text is written smaller — shorten the pillars, or drop a level",
-		"a takeaway or source band shortens it": "a takeaway or source band shortens it",
-	} {
-		if got := dropTakeawayAdviceRE.ReplaceAllString(in, ", or ${1}"); got != want {
-			t.Errorf("got  %q\nwant %q", got, want)
-		}
 	}
 }

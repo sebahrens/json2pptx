@@ -667,9 +667,7 @@ func (c *slideCuts) ordered(limit int) []cutCandidate {
 
 // cutCandidates lists the removals worth trying on a slide, the one that
 // keeps most first: one optional line of one list entry or the takeaway, then
-// the optional lines of a whole list, then the last entry of a list. A
-// takeaway the slide's kind requires is never one of them: validation asks for
-// it back (SEMANTIC_TAKEAWAY_REQUIRED). When the finding names a list inside
+// the optional lines of a whole list, then the last entry of a list. When the finding names a list inside
 // the slide (focus, with its pointer), the entries of that list come first.
 func cutCandidates(pointer string, slide map[string]any, focusPointer string, focus any) []cutCandidate {
 	var out []cutCandidate
@@ -688,19 +686,12 @@ func cutCandidates(pointer string, slide map[string]any, focusPointer string, fo
 		_, isObject := list[len(list)-1].(map[string]any)
 		cuts.addList(pointer+"/"+escapePointerSegment(key), key, list, isObject || !entries)
 	}
-	if text, ok := slide["takeaway"].(string); ok && text != "" && !takeawayRequired(slide) {
+	if text, ok := slide["takeaway"].(string); ok && text != "" {
 		c := lineRemoval(pointer+"/takeaway", text)
 		c.note = fmt.Sprintf("removing %s/takeaway clears this; the rest fits as written", pointer)
 		cuts.lines = append(cuts.lines, c)
 	}
 	return append(out, cuts.ordered(max(maxCutCandidates-len(out), 0))...)
-}
-
-// takeawayRequired reports whether an authored slide's kind requires the
-// takeaway it carries.
-func takeawayRequired(slide map[string]any) bool {
-	kind, _ := slide["kind"].(string)
-	return semantic.TakeawayRequired(semantic.SlideSpec{Kind: semantic.SlideKind(kind), Body: slide})
 }
 
 // hasObjectList reports whether a slide carries a list of entries.

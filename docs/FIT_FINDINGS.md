@@ -309,11 +309,11 @@ line of one entry, the optional line of every entry of a list (an
 `option_matrix` keeps its board and every option without its `detail` lines),
 the last entry of a list, and only then the switch to the kind's text layout,
 which gives up the visual; the message names that switch as the alternative
-when a cut was found. A takeaway the slide's kind requires is neither a
-candidate nor a remedy the message lists: `SEMANTIC_TAKEAWAY_REQUIRED` would
-ask for it back. A `table-highlight` (`option_matrix`) capacity finding now
-reads `… — shorten the option details, drop them, or use fewer options or
-criteria` (the `needs about Npt` it opens with is the table's least height:
+when a cut was found. No kind requires a takeaway (`SEMANTIC_TAKEAWAY_REQUIRED`
+was removed, go-slide-creator-7m8fu), so removing the slide's takeaway is a
+candidate on every kind and a remedy the message may list. A `table-highlight`
+(`option_matrix`) capacity finding now reads `… — shorten the option details,
+drop them or the slide's takeaway, or use fewer options or criteria` (the `needs about Npt` it opens with is the table's least height:
 rows at 4pt of padding, a slim legend, the tag beside its name and no
 unworded RAG legend, go-slide-creator-dwha2; a five-row board with one-line
 details no longer reaches it on any shipped template), its `evidence.measured.font_pt` is the size the over-full table
@@ -1572,7 +1572,8 @@ Triggers when **all** of the following hold:
 - `slide.takeaway` is empty (or whitespace-only)
 - The slide has at least one of: a `chart` content item, a `diagram` content item whose `diagram_value.type` is chart-shaped (bar, line, area, scatter, bubble, pie, donut, stacked_bar, grouped_bar, waterfall, funnel, radar, gauge, treemap), or a **pattern marked `data_visual` in its taxonomy**
 - The slide **title** is not itself the takeaway — a title of six words or more containing a finite verb ("Prioritise the four initiatives in the top-right quadrant"), or a sentence-case title of six words or more with a verb from the action-title lexicon after its first word, suppresses the finding, because asking for a second sentence saying the same thing is noise
-- A `chart-insights-split` with a `values.so_what` callout counts as the takeaway
+- The title is not an action title either: a title `TITLE_NOT_ACTION` accepts as a claim (a number, a verb from its lexicon, or a sentence-case sentence) is not asked for a takeaway as well (go-slide-creator-7m8fu; before, "Hub consolidation scores best on payback and risk" passed `TITLE_NOT_ACTION` and still drew `takeaway_missing`)
+- A `chart-insights-split` with a `values.so_what` callout counts as the takeaway, and so does an emphasised callout annotation on the chart (`data.annotations[] {kind: "callout", emphasis: true}`, what DeckSpec `takeaway_placement: "annotation"` compiles to)
 
 `data_visual` is the pattern's own declaration that its job is to argue from data, exposed on `PatternTaxonomy` and returned by `show_pattern` / `list_patterns`. It currently covers `chart-insights-split`, `waterfall-bridge`, `horizontal-bar-with-callouts`, `table-highlight` and `matrix-2x2`. It replaced a `matrix-` name-prefix test that fired on exactly one pattern and never on `chart-insights-split` — the pattern that embeds a chart — nor on the two charts drawn as shape grids (go-slide-creator-g2cy). It is deliberately narrower than `category: "data-display"`: a card grid and an icon row display content without making a quantitative claim, and a 2x2 makes one while being structural.
 
@@ -1588,6 +1589,27 @@ It never blocks generation, but it fails `score_deck`'s quality gate (reason `N 
   "message": "slide 4: this slide argues from data — set a takeaway headline (or make the title a full sentence) so the audience knows the 'so what'",
   "fix": { "kind": "provide_value", "params": { "field": "takeaway" } },
   "action": "review"
+}
+```
+
+### `takeaway_beside_no_fit`
+
+**Action:** `info`
+**Pattern:** *(none — slide-level)*
+**Fix kind:** `use_one_of`
+
+A slide asked for its takeaway beside the exhibit (`takeaway_placement: "beside"`) and got the band under the content instead (go-slide-creator-7m8fu). Beside, the exhibit keeps 72% of the content width and the takeaway takes the rest less a 20pt gap, set as the same accent bar and 14pt bold text as the band and vertically centred on the exhibit. The frame falls back to the band when that side panel would be narrower than 130pt on the slide's layout, when the text needs more than 7 lines in it, or when the layout has no content area to split. The slide renders either way; the finding only says which placement was drawn. Shorten the takeaway to keep it beside the exhibit, or set `takeaway_placement` to `"band"` to state the outcome. The frame reports the outcome as `takeaway_beside: true` when the side panel is used.
+
+A DeckSpec slide reports the fallbacks its kind can foresee earlier, as `SEMANTIC_TAKEAWAY_PLACEMENT_FALLBACK` (a table of more than five columns, a takeaway over 120 characters); this finding is the measured one, per template.
+
+```json
+{
+  "path": "/slides/3/takeaway_placement",
+  "code": "takeaway_beside_no_fit",
+  "severity": "info",
+  "message": "slide 4: the takeaway does not fit beside the exhibit on this layout (the side panel holds 7 lines of 14pt), so it is drawn as the band under the content; shorten the takeaway to keep it beside, or set takeaway_placement to \"band\"",
+  "fix": { "kind": "use_one_of", "params": { "path": "/slides/3/takeaway_placement", "allowed": ["band"], "requested": "beside", "used": "band" } },
+  "action": "info"
 }
 ```
 
@@ -3822,6 +3844,22 @@ An executive deck carries no synthesis or decision slide.
 - **Severity:** review
 - **When emitted:** deck-rhythm analysis finds an executive-archetype deck (e.g. board_update, qbr, strategy_proposal) with no executive_summary or decision slide to land the message. Promoted to an error under strict validation.
 - **Action:** Add an `executive_summary` slide near the front or a `decision` slide near the end.
+
+### `SEMANTIC_TAKEAWAY_PLACEMENT`
+
+A slide's takeaway_placement or takeaway_anchor cannot be used as written.
+
+- **Severity:** refuse
+- **When emitted:** semantic validation finds a takeaway_placement that is not band, beside or annotation; annotation on a slide with no chart that takes one (only a chart_insight with a bar or line chart does); or a takeaway_anchor naming a category or series the chart does not have. fix.params.did_you_mean / allowed list what the slide accepts.
+- **Action:** Set takeaway_placement to one of fix.params.allowed: beside (a callout next to the exhibit) or band (the line under it) on a slide without a chart. For takeaway_anchor, name one of the chart's categories (and, as {category, series}, one of its series), or drop it to point at the last category.
+
+### `SEMANTIC_TAKEAWAY_REPETITIVE`
+
+The deck's takeaways read as one repeated device.
+
+- **Severity:** review
+- **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
+- **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
 
 ### `SEMANTIC_UNKNOWN_ARCHETYPE`
 

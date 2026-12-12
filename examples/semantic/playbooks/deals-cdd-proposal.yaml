@@ -63,7 +63,6 @@ slides:
         kind: text
         size_pct: 60
     source: Market model desk research 2026; Nordbolt information memorandum
-    takeaway: Growth is in the market, not yet in Nordbolt's share.
     title: The market adds EUR 1.2bn by 2028, but Nordbolt holds only 2.3% of it
   - arrangement: columns
     id: bridge
@@ -198,7 +197,6 @@ slides:
       - [Week 4, Red-flag report, "6", "20"]
       - [Week 4, IC pack and Q&A support, "6", "20"]
       - [Total, "Eight work packages, 68 consultant days", "68", "320"]
-    takeaway: Interviews 140k in total, synthesis and IC pack 60k; expenses billed at cost.
     title: Eight deliverables over four weeks make up the EUR 320k fee
   - id: plan
     kind: timeline
@@ -233,7 +231,6 @@ slides:
       - bio: Runs interview scheduling, notes and the price-gap analysis.
         name: Consultant 2
         role: Consultant, interviews
-    takeaway: Anna and Marco are on the engagement full time for the four weeks.
     title: A team that has done three fastener diligences before
   - actions:
       - action: Confirm scope B and sign the engagement letter

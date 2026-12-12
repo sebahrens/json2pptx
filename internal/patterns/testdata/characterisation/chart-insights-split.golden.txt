@@ -397,6 +397,19 @@ overrides.show_divider/false	validate=ok
 overrides.show_divider/empty-array	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides.show_divider/empty-object	decode: json: cannot unmarshal object into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides.show_divider/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
+overrides.so_what_lead/bogus	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/long-string	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/num-neg	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/num-zero	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/num-big	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/num-frac	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/true	validate=ok
+overrides.so_what_lead/false	validate=ok
+overrides.so_what_lead/empty-array	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/empty-object	decode: json: cannot unmarshal object into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides.so_what_lead/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
 overrides.source_size/bogus	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.source_size of type float64
 overrides.source_size/long-string	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.source_size of type float64
 overrides.source_size/num-neg	validate=VE {"pattern":"chart-insights-split","path":"overrides.source_size","code":"out_of_range","message":"chart-insights-split: overrides.source_size must be 6–24, got -1","fix":{"kind":"replace_value","params":{"max":24,"min":6,"path":"overrides.source_size"}}} src="" authored=false
@@ -475,6 +488,11 @@ overrides-expand.show_divider/false	validate=ok expand=grid 8390cac3e9ce87a3 war
 overrides-expand.show_divider/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides-expand.show_divider/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides-expand.show_divider/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
+overrides-expand.so_what_lead/true	validate=ok expand=grid a200d4d55bc698b5 warnings=[]
+overrides-expand.so_what_lead/false	validate=ok expand=grid 8390cac3e9ce87a3 warnings=[]
+overrides-expand.so_what_lead/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides-expand.so_what_lead/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
+overrides-expand.so_what_lead/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
 overrides-expand.source_size/true	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.source_size of type float64
 overrides-expand.source_size/false	decode: json: cannot unmarshal bool into Go struct field ChartInsightsSplitOverrides.source_size of type float64
 overrides-expand.source_size/num-one	validate=VE {"pattern":"chart-insights-split","path":"overrides.source_size","code":"out_of_range","message":"chart-insights-split: overrides.source_size must be 6–24, got 1","fix":{"kind":"replace_value","params":{"max":24,"min":6,"path":"overrides.source_size"}}} src="" authored=false

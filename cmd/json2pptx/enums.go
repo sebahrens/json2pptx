@@ -4,6 +4,7 @@ import (
 	"sort"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
 // ---------------------------------------------------------------------------
@@ -51,6 +52,10 @@ var canonicalTransitionSpeeds = []string{"slow", "medium", "fast"}
 var transitionSpeedAliases = map[string]string{
 	"med": "medium",
 }
+
+// canonicalTakeawayPlacements is the published vocabulary for the slide-level
+// takeaway_placement field (go-slide-creator-7m8fu).
+var canonicalTakeawayPlacements = []string{patterns.TakeawayPlacementBand, patterns.TakeawayPlacementBeside}
 
 // canonicalBuilds is the published vocabulary for the slide-level "build"
 // (entrance animation) field. Currently a single value; extend as new build

@@ -271,13 +271,13 @@ func TestSemanticValidateHandler_InvalidStrict(t *testing.T) {
 }
 
 func TestSemanticValidateHandler_StrictPromotesAdvisories(t *testing.T) {
-	// A spec with no archetype and a single content-bearing slide missing a
-	// takeaway carries advisory findings. Under strict they become errors.
+	// A placeholder title is an advisory finding (SEMANTIC_WEAK_CONTENT).
+	// Under strict it becomes an error.
 	spec := `{
       "meta": {"title": "Advisory Deck"},
       "slides": [
         {"kind": "title", "title": "Advisory Deck"},
-        {"kind": "executive_summary", "title": "Summary", "points": ["a", "b", "c"]}
+        {"kind": "executive_summary", "title": "TODO write a real headline", "points": ["a", "b", "c"]}
       ]
     }`
 	warn := postSemantic(t, semanticValidateHandler(nil, nil),

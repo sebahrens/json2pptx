@@ -211,6 +211,7 @@ func finishCompiledSlide(ir *DeckIR, si *SlideIR, compiled *deckinput.SlideInput
 	// and before go-slide-creator-zmjs only chart_insight could carry a
 	// source — an option matrix or financial case could not cite anything.
 	applyUniversalSlideFields(compiled, si, ir.SourceMap)
+	applyTakeawayPlacement(compiled, si, ir.SourceMap, outputIndex)
 	// meta.source reaches every data slide through the raw pipeline's
 	// deck-source default, which reads shape-grid cells too, so a table,
 	// regions or option-matrix slide needs no per-kind copy here

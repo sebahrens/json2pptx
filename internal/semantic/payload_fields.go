@@ -214,7 +214,7 @@ func cycleRegionFields() map[string]payloadField {
 func cycleFields() map[string]payloadField {
 	return withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 	}, cycleShapeFields())
 }
 
@@ -326,17 +326,17 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 			desc: "Alias for points.",
 		},
 		"bottom_line": strField("Optional recommendation / ask rendered as a tinted bar under the points. ≤160 chars."),
-		"takeaway":    strField("One-line takeaway footer."),
+		"takeaway":    strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
 	KindKPISnapshot: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; delta ≤12 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤24 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
 		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys},
 	}, compositionFields()), universalFields()),
 	KindChartInsight: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"source":   strField("Data source note."),
 		"insight":  strField("Single implication rendered as a so-what callout; when insights bullets are present, keep it distinct from them."),
 		"insights": textList("1–6 insight bullets rendered beside the chart; the fit check measures their length against the column."),
@@ -345,7 +345,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindComparison: withFields(withFields(map[string]payloadField{
 		"title":            strField("Slide title."),
-		"takeaway":         strField("One-line takeaway footer."),
+		"takeaway":         strField("Optional so-what line."),
 		"columns":          {typ: "array", desc: "Exactly 2 balanced columns {header, items[]} (or {header, pros[], cons[]}) for the row-aligned comparison-2col; 3–5 columns are panels, 6–12 cards.", itemKeys: comparisonColumnKeys},
 		"markers":          {typ: "string", enum: []string{"tick-cross"}, desc: "Two-column comparison: ticks on the left and crosses on the right."},
 		"connectors":       {typ: "boolean", desc: "Per-row accent connector badge between the columns (today → target). Two columns only."},
@@ -378,7 +378,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"decisive_criterion": strField("The criterion that decides it, named (matched against criteria[].label) or as a column index — its column is highlighted."),
 		"highlight_label":    strField("Badge on the highlighted row (e.g. \"Recommended\"). ≤24 chars."),
 		"corner_label":       strField("Label for the table's empty top-left corner cell. ≤24 chars."),
-		"takeaway":           strField("One-line takeaway footer."),
+		"takeaway":           strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
 	KindTable: withFields(withFields(map[string]payloadField{
 		"title":   strField("Slide title."),
@@ -393,11 +393,11 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"column_types":      textList("Per-column type hint for the renderer's number formatting, e.g. text / number / currency / percent."),
 		"highlight_column":  strField("The column to emphasise, named (matched against a header) or as a 0-based index."),
 		"totals_row":        {typ: "boolean", desc: "Set true when the last data row is a totals row, so the renderer emphasises it."},
-		"takeaway":          strField("One-line takeaway footer."),
+		"takeaway":          strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
 	KindArchitecture: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"tiers": {
 			typ:         "array",
 			desc:        "3–6 tiers, top layer first: strings or {label, description?|items?}. items (1–12, each ≤40 chars) are drawn as one block each inside the tier band; description is one line of text (≤120 chars). Label ≤60 chars.",
@@ -411,7 +411,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindCycle: withFields(cycleFields(), universalFields()),
 	KindAgenda: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title (optional; defaults to \"Agenda\")."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"sections": {
 			typ:         "array",
 			desc:        "The deck's sections in order: strings, or {title, subtitle?}. Subtitles render as a muted line under each title in the numbered list (2–10 sections; title ≤100, subtitle ≤120); a longer subtitle (≤160, 3–6 sections, title ≤80) switches to the agenda-with-images rows.",
@@ -427,7 +427,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindQuote: withFields(withFields(map[string]payloadField{
 		"title":        strField("Slide title."),
-		"takeaway":     strField("One-line takeaway footer."),
+		"takeaway":     strField("Optional so-what line."),
 		"quotes":       {typ: "array", itemStrings: true, itemKeys: quoteItemKeys, desc: "2–8 attributed quotes for quote-cluster, or one for pull-quote. Each item is {text, name, role?}; un-attributed items use a content fallback."},
 		"testimonials": {typ: "array", itemStrings: true, itemKeys: quoteItemKeys, desc: "Alias for quotes."},
 		"voices":       {typ: "array", itemStrings: true, itemKeys: quoteItemKeys, desc: "Alias for quotes."},
@@ -441,7 +441,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindBridge: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"columns": {typ: "array", desc: "3–10 ordered {label, type, value?} bars (label ≤40 chars). type is total, delta, or subtotal; subtotal may omit value to use the running total.", itemKeys: bridgeColumnKeys, itemRequired: []string{"label", "type"}, itemKeySchemas: map[string]any{
 			"value": map[string]any{"type": "number", "minimum": -1e12, "maximum": 1e12},
 			"type":  map[string]any{"type": "string", "enum": []any{"total", "delta", "subtotal"}},
@@ -451,7 +451,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindPillars: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
-		"takeaway":  strField("One-line takeaway footer."),
+		"takeaway":  strField("Optional so-what line."),
 		"pillars":   {typ: "array", desc: "3–5 named pillars; each {title, body?}. Body is a list of short bullet strings. Take the count from the content: one pillar per independent theme — do not merge a fourth theme or pad to three — and give each pillar the bullets it has (0–5; they need not match).", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
 		"objective": strField("Strategy-house objective, drawn in the gabled roof; supply with foundation."),
 		"beam":      strField("Optional cross-cutting band between the roof and the pillars of a strategy house (something every pillar shares)."),
@@ -461,12 +461,12 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindOrg: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"nodes":    {typ: "array", desc: "One root plus reporting nodes, in any order. Each node has id, name, optional title, and parent id; exactly one node omits parent.", itemKeys: orgNodeKeys, itemRequired: []string{"id", "name"}},
 	}, compositionFields()), universalFields()),
 	KindTeam: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"members": {
 			typ:         "array",
 			desc:        "1–8 people: strings (a bare name) or {name, role, bio?, photo?, photo_label?}. Every card needs a role. Name ≤60 chars, role ≤80, bio ≤220 (~2 lines); photo is a headshot (a path/url string or {path|url, alt}); photo_label is the initials badge shown when there is no photo, ≤8 chars.",
@@ -478,7 +478,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindStat: withFields(withFields(withFields(map[string]payloadField{
 		"title":       strField("Slide title."),
-		"takeaway":    strField("One-line takeaway footer."),
+		"takeaway":    strField("Optional so-what line."),
 		"value":       strField("The number itself, formatted as it should read (e.g. \"$2.4B\", \"118%\"). ≤20 chars."),
 		"stat":        strField("Alias for value."),
 		"number":      strField("Alias for value."),
@@ -497,7 +497,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}),
 	KindTimeline: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"milestones": {
 			typ:         "array",
 			desc:        "3–7 milestones: strings (a bare label) or {label, date?, end_date?, body?}. Label ≤60 chars, date ≤30, body ≤200. A milestone with an end_date spans a period, which draws the whole line as range bars.",
@@ -512,7 +512,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	// schema rides in every tools/list, which is within bytes of its budget.
 	KindRiskHeatmap: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"items": {
 			typ:      "array",
 			desc:     "1–20 risks {name (≤40 chars), likelihood, impact}; a level is low / medium / high, 1–size, or one of the level labels.",
@@ -526,7 +526,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, universalFields()),
 	KindMatrix2x2: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"quadrants": {
 			typ:         "array",
 			desc:        "Exactly 4 quadrants, clockwise from the top left: strings (\"Header\" or \"Header: body\") or {header, body?}. Header ≤80 chars, body ≤200.",
@@ -550,7 +550,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindFramework: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
-		"takeaway":  strField("One-line takeaway footer."),
+		"takeaway":  strField("Optional so-what line."),
 		"framework": strField("Which framework: \"swot\", \"porters_five_forces\" or \"bmc\"."),
 		"type":      strField("Alias for framework."),
 		"model":     strField("Alias for framework."),
@@ -565,7 +565,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindImageCase: withFields(withFields(map[string]payloadField{
 		"title":       strField("Slide title."),
-		"takeaway":    strField("One-line takeaway footer."),
+		"takeaway":    strField("Optional so-what line."),
 		"image":       {typ: "object", desc: "The picture: a path or url string, or {path|url, alt, fit}. fit \"cover\" (default) crops to fill the frame; \"contain\" keeps a whole screenshot or exhibit. Omit it for a draft placeholder; SEMANTIC_IMAGE_MISSING blocks readiness until a picture is supplied.", schema: imageCasePictureSchema, objectKeys: imageCaseImageKeys},
 		"eyebrow":     strField("Small kicker above the heading (e.g. \"Case study\"). ≤30 chars."),
 		"heading":     strField("The story's headline. ≤80 chars."),
@@ -592,7 +592,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindProcess: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"steps": {
 			typ: "array",
 			desc: "Steps: strings or {label, description?, type?}. A step with a description renders as a numbered row (3–6 steps; label ≤60 chars, description ≤180); " +
@@ -603,7 +603,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindRoadmap: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"phases": {typ: "array", itemStrings: true, itemKeys: roadmapPhaseKeys,
 			desc: "3–6 phases on one timeline bar: strings or {name (≤40 chars), date_label? (≤30), description? (≤160 together with its items, which render as bullets under it), items?, active?, milestone? (≤60; drawn as a diamond marker under the phase's dates)}."},
 		"parallel_tracks": {typ: "array", itemStrings: true,
@@ -613,7 +613,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, compositionFields()), universalFields()),
 	KindDecision: withFields(withFields(map[string]payloadField{
 		"title":          strField("Slide title."),
-		"takeaway":       strField("One-line takeaway footer."),
+		"takeaway":       strField("Optional so-what line."),
 		"recommendation": strField("The ask, rendered in the callout band beneath the options (or as the lead-in paragraph on the content fallback)."),
 		"recommended": {typ: "string", schema: recommendedSchema,
 			desc: "The recommended option(s) by label or 0-based index, instead of options[].recommended: one value, or a list to recommend several together."},
@@ -642,7 +642,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"decisions_requested": textList("Alias for decisions."),
 		"asks":                textList("Alias for decisions."),
 		"decisions_label":     strField("Band label (default \"Decisions requested\")."),
-		"takeaway":            strField("One-line takeaway footer."),
+		"takeaway":            strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
 	KindClosing: withFields(map[string]payloadField{
 		"title":    strField("Closing headline."),
@@ -655,7 +655,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"gap":      {typ: "number", desc: "Nonnegative finite gap between regions, in points."},
 		"divider":  {typ: "boolean", desc: "Draw native vertical dividers at region column seams; row-only arrangements have no column seam."},
 		"title":    strField("Slide title: the one claim the regions argue together."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"arrangement": {typ: "string", enum: slides.RegionArrangements,
 			desc: "columns (default) or rows: 2–3 regions. main_left / main_right / main_top / main_bottom: 3, first main and two adjacent. quad: 4. main_left_3 / main_top_3: 4, first main and three adjacent. tiles_over_panels: 3, first kpis and two below. size_pct sets axis shares; main defaults to60%, tiles strip30%."},
 		"regions": {typ: "array", schema: regionsSchema,
@@ -663,14 +663,14 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, universalFields()),
 	KindBigStatement: withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
-		"takeaway":  strField("One-line takeaway footer."),
+		"takeaway":  strField("Optional so-what line."),
 		"statement": strField("The sentence, set large. ≤220 chars."),
 		"context":   strField("Short line under it (attribution, source). ≤60 chars; without it the sentence is set in a plain block."),
 		"image":     {typ: "object", desc: "Optional picture beside the statement: a path/url string or {path|url, alt}."},
 	}, universalFields()),
 	KindPhotoGrid: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"items": {
 			typ:      "array",
 			desc:     "2–4 entries {image, heading, body?}: image is a path/url string or {path|url, alt}; heading ≤60 chars, body ≤160.",
@@ -679,7 +679,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	}, universalFields()),
 	KindStencil: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
-		"takeaway": strField("One-line takeaway footer."),
+		"takeaway": strField("Optional so-what line."),
 		"stencil":  strField("Stencil id from the template's stencil pack; an unknown id is refused with the available ids."),
 		"values":   {typ: "object", desc: "Slot values by path: {steps:[{heading, body}]}; item counts follow the stencil's slot schema."},
 	}, universalFields()),

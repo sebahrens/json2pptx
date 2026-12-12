@@ -316,7 +316,8 @@ type SlideInput struct {
 	SpeakerNotes       string               `json:"speaker_notes,omitempty"`
 	Source             string               `json:"source,omitempty"`
 	SourceLink         *LinkInput           `json:"source_link,omitempty"`
-	Takeaway           string               `json:"takeaway,omitempty"` // Headline answer / "so what" line rendered above the source note. Strongly recommended on chart and matrix slides.
+	Takeaway           string               `json:"takeaway,omitempty"`           // Optional "so what" line the title does not already state; drawn as a band above the source note, or beside the exhibit (takeaway_placement).
+	TakeawayPlacement  string               `json:"takeaway_placement,omitempty"` // Where the takeaway is drawn: "band" (default) under the content, or "beside" — a callout next to the exhibit, which keeps about 72% of the content width. Falls back to the band when the side panel cannot hold the text.
 	Transition         string               `json:"transition,omitempty"`
 	TransitionSpeed    string               `json:"transition_speed,omitempty"`
 	Build              string               `json:"build,omitempty"`

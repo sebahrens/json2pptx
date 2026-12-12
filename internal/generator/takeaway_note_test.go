@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"github.com/sebahrens/json2pptx/internal/template"
 	"strings"
 	"testing"
 
@@ -71,5 +72,42 @@ func TestInsertTakeaway(t *testing.T) {
 	idxClose := strings.Index(got, "</p:spTree>")
 	if idxTakeaway < 0 || idxClose < 0 || idxTakeaway >= idxClose {
 		t.Errorf("takeaway shape not inside spTree: takeaway@%d, close@%d", idxTakeaway, idxClose)
+	}
+}
+
+// A takeaway beside the exhibit is centred on what the slide draws in the
+// exhibit column, not on the content area (go-slide-creator-7m8fu): a short
+// table leaves the area half empty and the callout must not hang below it.
+func TestBesideTakeawayBoundsCentreOnTheExhibit(t *testing.T) {
+	frame := template.ChromeFrame{
+		Content:        template.ChromeRect{X: 800000, Y: 1500000, CX: 7500000, CY: 4000000},
+		Takeaway:       template.ChromeRect{X: 8554000, Y: 1500000, CX: 2600000, CY: 4000000},
+		TakeawayBeside: true,
+	}
+	const text = "EMEA is now the cheapest region to serve."
+	slide := []byte(`<p:sp><p:spPr><a:xfrm><a:off x="800000" y="300000"/><a:ext cx="9000000" cy="900000"/></a:xfrm></p:spPr></p:sp>` + // title: above the content rows
+		`<p:graphicFrame><p:xfrm><a:off x="800000" y="1500000"/><a:ext cx="7500000" cy="1200000"/></p:xfrm></p:graphicFrame>`) // a three-row table
+	got := besideTakeawayBounds(slide, text, frame, takeawayStyle{})
+	if got.X != frame.Takeaway.X || got.CX != frame.Takeaway.CX {
+		t.Errorf("callout x/width = %d/%d, want the side panel %d/%d", got.X, got.CX, frame.Takeaway.X, frame.Takeaway.CX)
+	}
+	if got.CY >= frame.Takeaway.CY {
+		t.Errorf("callout height %d fills the panel; it should be the text's height", got.CY)
+	}
+	centre, want := got.Y+got.CY/2, int64(1500000+1200000/2)
+	if diff := centre - want; diff < -1 || diff > 1 {
+		t.Errorf("callout centre y = %d, want the table's centre %d", centre, want)
+	}
+
+	// Nothing measurable in the column: the content area's centre.
+	empty := besideTakeawayBounds(nil, text, frame, takeawayStyle{})
+	if centre, want := empty.Y+empty.CY/2, int64(1500000+4000000/2); centre < want-1 || centre > want+1 {
+		t.Errorf("with no exhibit shapes the callout centre is %d, want %d", centre, want)
+	}
+
+	// Never outside the content rows.
+	low := []byte(`<a:off x="800000" y="5400000"/><a:ext cx="7500000" cy="100000"/>`)
+	if b := besideTakeawayBounds(low, text, frame, takeawayStyle{}); b.Y+b.CY > frame.Content.Bottom() || b.Y < frame.Content.Y {
+		t.Errorf("callout %+v leaves the content rows %+v", b, frame.Content)
 	}
 }

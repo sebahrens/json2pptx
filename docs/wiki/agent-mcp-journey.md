@@ -143,7 +143,7 @@ reports all it can even when a slide does not compile. Three kinds of finding:
   content DROPPED, with `did_you_mean`), budgets a visual cannot hold
   (`SEMANTIC_PATTERN_DEGRADED` with `max_chars` / `max_items`), data loss
   (`table_rows_truncated` with `split_at_row`).
-- `warning` — renders, but something was assumed (`SEMANTIC_TAKEAWAY_REQUIRED`,
+- `warning` — renders, but something was assumed (`SEMANTIC_DUPLICATE_CALLOUT`,
   rhythm runs). Clear them; a deck with warnings is rarely finished.
 - `info` — a note (`contrast_predicted`, `table_font_scaled`). Read it, act
   only if the render shows a problem.

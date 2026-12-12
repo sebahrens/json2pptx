@@ -691,59 +691,24 @@ func TestValidateComparisonOverCap(t *testing.T) {
 	}
 }
 
-func TestValidateTakeawayRequiredAndStrictness(t *testing.T) {
-	newSpec := func() *DeckSpec {
-		return &DeckSpec{
-			Meta: DeckMeta{Title: "Deck"},
-			Slides: []SlideSpec{{Kind: KindProcess, Body: map[string]any{
-				"title": "How it works",
-				"steps": []any{"one", "two"},
-			}}},
-		}
+// No kind requires a takeaway (go-slide-creator-7m8fu): the action title
+// carries the point, and SEMANTIC_TAKEAWAY_REQUIRED is gone at every
+// strictness.
+func TestValidateNoKindRequiresATakeaway(t *testing.T) {
+	bodies := map[SlideKind]map[string]any{
+		KindProcess:          {"title": "Onboarding takes three steps", "steps": []any{"one", "two", "three"}},
+		KindExecutiveSummary: {"title": "Summary", "points": []any{"a rose", "b fell", "c held"}},
+		KindDecision:         {"title": "Ask", "options": []any{"Build | control", "Buy | speed"}},
+		KindTable:            {"title": "Costs fell", "columns": []any{"A", "B"}, "rows": []any{[]any{"1", "2"}}},
 	}
-
-	warnDS := Validate(newSpec(), StrictnessWarn)
-	d, ok := findAt(warnDS, diagnostics.CodeSemanticTakeawayRequired, "slides[0].takeaway")
-	if !ok {
-		t.Fatalf("expected SEMANTIC_TAKEAWAY_REQUIRED at slides[0].takeaway, got %v", warnDS)
-	}
-	if d.Severity != diagnostics.SeverityWarning {
-		t.Errorf("warn severity = %q, want warning", d.Severity)
-	}
-
-	strictDS := Validate(newSpec(), StrictnessStrict)
-	d, ok = findAt(strictDS, diagnostics.CodeSemanticTakeawayRequired, "slides[0].takeaway")
-	if !ok {
-		t.Fatalf("expected takeaway finding under strict, got %v", strictDS)
-	}
-	if d.Severity != diagnostics.SeverityError {
-		t.Errorf("strict severity = %q, want error", d.Severity)
-	}
-
-	offDS := Validate(newSpec(), StrictnessOff)
-	if hasCode(offDS, diagnostics.CodeSemanticTakeawayRequired) {
-		t.Errorf("advisory takeaway finding must be suppressed under off, got %v", offDS)
-	}
-}
-
-// An executive summary's bottom line and a decision's recommendation are the
-// slide's takeaway; asking for another one led agents to author a second
-// conclusion that ran on into the same callout (go-slide-creator-8w4rb).
-func TestValidateTakeawayExemptWhenKindCarriesConclusion(t *testing.T) {
-	cases := []struct {
-		kind SlideKind
-		body map[string]any
-		want bool
-	}{
-		{KindExecutiveSummary, map[string]any{"title": "Summary", "points": []any{"a rose", "b fell", "c held"}, "bottom_line": "Fund the pod."}, false},
-		{KindExecutiveSummary, map[string]any{"title": "Summary", "points": []any{"a rose", "b fell", "c held"}}, true},
-		{KindDecision, map[string]any{"title": "Ask", "recommendation": "Fund the pod.", "options": []any{"Build | control", "Buy | speed"}}, false},
-		{KindDecision, map[string]any{"title": "Ask", "options": []any{"Build | control", "Buy | speed"}}, true},
-	}
-	for _, c := range cases {
-		spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{{Kind: c.kind, Body: c.body}}}
-		if got := hasCode(Validate(spec, StrictnessWarn), diagnostics.CodeSemanticTakeawayRequired); got != c.want {
-			t.Errorf("%s %v: SEMANTIC_TAKEAWAY_REQUIRED = %v, want %v", c.kind, c.body, got, c.want)
+	for kind, body := range bodies {
+		for _, strict := range []Strictness{StrictnessWarn, StrictnessStrict} {
+			spec := &DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{{Kind: kind, Body: body}}}
+			for _, d := range Validate(spec, strict) {
+				if strings.Contains(d.Code, "TAKEAWAY") || strings.HasSuffix(d.Path, ".takeaway") {
+					t.Errorf("%s (%s): a slide without a takeaway must not be asked for one, got %s at %s: %s", kind, strict, d.Code, d.Path, d.Message)
+				}
+			}
 		}
 	}
 }

@@ -51,6 +51,9 @@ type Input struct {
 	// composition must emit it when the payload fits, rather than re-deriving
 	// its own choice from the body (go-slide-creator-vj549).
 	Override Composition
+	// annotation is the callout a chart_insight draws its takeaway as when
+	// takeaway_placement is "annotation"; nil otherwise.
+	annotation map[string]any
 }
 
 // Composition is a pattern / layout pair a slide can be asked to take.

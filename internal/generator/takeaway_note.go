@@ -1,6 +1,8 @@
 package generator
 
 import (
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -97,6 +99,47 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		return ""
 	}
 	return string(bar) + string(text)
+}
+
+// xfrmRE reads the offset and extent of a shape transform in slide XML.
+var xfrmRE = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"\s*/>\s*<a:ext cx="(\d+)" cy="(\d+)"\s*/>`)
+
+// besideTakeawayBounds is the rectangle of a takeaway set beside the exhibit:
+// the frame's side panel, at the height the text needs, centred on the
+// vertical extent of what the slide actually draws in the exhibit column
+// (a three-row table does not fill the content area, and a callout centred
+// on the area would hang below it). With nothing measurable in the column
+// it is centred on the content area.
+func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFrame, style takeawayStyle) pptx.RectEmu {
+	panel := frame.Takeaway.Rect()
+	h := takeawayBandHeight(text, panel, style)
+	top, bottom := frame.Content.Y, frame.Content.Bottom()
+	exTop, exBottom, found := int64(0), int64(0), false
+	left, right := frame.Content.X, frame.Content.X+frame.Content.CX
+	for _, m := range xfrmRE.FindAllSubmatch(slideData, -1) {
+		x, _ := strconv.ParseInt(string(m[1]), 10, 64)
+		y, _ := strconv.ParseInt(string(m[2]), 10, 64)
+		cx, _ := strconv.ParseInt(string(m[3]), 10, 64)
+		cy, _ := strconv.ParseInt(string(m[4]), 10, 64)
+		// Only shapes of the exhibit: inside the column and the content
+		// rows (the title, footers and source line sit outside them).
+		if cx <= 0 || cy <= 0 || x+cx <= left || x >= right || y+cy <= top || y >= bottom {
+			continue
+		}
+		if !found || y < exTop {
+			exTop = y
+		}
+		if !found || y+cy > exBottom {
+			exBottom = y + cy
+		}
+		found = true
+	}
+	if !found {
+		exTop, exBottom = top, bottom
+	}
+	y := (max(exTop, top)+min(exBottom, bottom))/2 - h/2
+	y = max(top, min(y, bottom-h))
+	return pptx.RectEmu{X: panel.X, Y: y, CX: panel.CX, CY: h}
 }
 
 func insertStyledTakeaway(slideData []byte, takeawayText string, bounds pptx.RectEmu, style takeawayStyle) ([]byte, error) {

@@ -196,7 +196,7 @@ var structuralKeys = map[string]bool{
 	"slide_type": true, "layout_id": true, "id": true, "ref": true,
 	"geometry": true, "fill": true, "color": true, "text_color": true,
 	"border_color": true, "accent": true, "style": true, "align": true,
-	"anchor": true, "transition": true, "transition_speed": true, "build": true,
+	"anchor": true, "takeaway_placement": true, "transition": true, "transition_speed": true, "build": true,
 	"font": true, "font_family": true, "template": true, "icon": true,
 	"path": true, "url": true, "image": true, "svg_data": true, "role": true,
 	"variant": true, "direction": true, "shape": true, "marker": true,

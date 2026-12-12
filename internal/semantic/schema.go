@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 )
 
 // schemaDialect is the JSON Schema dialect emitted by Schema.
@@ -688,6 +689,7 @@ func compactSchemaDefinitions(root map[string]any) {
 			delete(kindProperty, "enum")
 		}
 	}
+	hoistTakeawayPlacement(slide, defs)
 	for _, kind := range AllSlideKinds() {
 		variant, _ := defs[kindDefName(kind)].(map[string]any)
 		if variant == nil {
@@ -957,4 +959,34 @@ func kindDescriptions() string {
 		}
 	}
 	return strings.TrimRight(b.String(), "\n")
+}
+
+// hoistTakeawayPlacement states takeaway_placement once on the slide union
+// instead of once per kind: nearly every kind reads it, and fifty copies of
+// the enum cost the embedded schema about 3 KB. The shared property lists
+// every placement, so the embedded schema is looser than a variant's own
+// (annotation on a kind with no chart passes it); semantic validation still
+// reports that as SEMANTIC_TAKEAWAY_PLACEMENT with the placements the slide
+// takes, and the field on a kind that reads no takeaway as an unknown field.
+func hoistTakeawayPlacement(slide, defs map[string]any) {
+	properties, _ := slide["properties"].(map[string]any)
+	if properties == nil {
+		return
+	}
+	hoisted := false
+	for _, kind := range AllSlideKinds() {
+		variant, _ := defs[kindDefName(kind)].(map[string]any)
+		variantProps, _ := variant["properties"].(map[string]any)
+		if _, ok := variantProps["takeaway_placement"]; ok {
+			delete(variantProps, "takeaway_placement")
+			hoisted = true
+		}
+	}
+	if hoisted {
+		placements := make([]any, len(slides.TakeawayPlacements))
+		for i, p := range slides.TakeawayPlacements {
+			placements[i] = p
+		}
+		properties["takeaway_placement"] = map[string]any{"enum": placements}
+	}
 }

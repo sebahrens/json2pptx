@@ -39,7 +39,9 @@ but callable by name (`get_started(tool:"expand_pattern")` returns its schema).
 
 ## 2. DeckSpec kinds
 
-Every kind takes `title`, `takeaway`, `source`, `notes`, `id`, and — where a
+Every kind takes `title`, an optional `takeaway` (with `takeaway_placement:
+band | beside`, plus `annotation` and `takeaway_anchor` on a `chart_insight`
+bar or line chart), `source`, `notes`, `id`, and — where a
 row names alternatives — the composition overrides `pattern:` / `layout:`
 (one of `list_slide_kinds fields:["compositions"]`; anything else is
 `SEMANTIC_PATTERN_NOT_AVAILABLE`). "Degrades to" is what the compiler emits

@@ -131,13 +131,39 @@ type LocalFinding struct {
 // Its callout fulfills the same narrative role as the slide-level takeaway;
 // malformed pattern values are not evidence of a visible callout.
 func slideHasChartSoWhat(s deckinput.SlideInput) bool {
+	// A conclusion drawn on the chart itself (an emphasised callout
+	// annotation, DeckSpec takeaway_placement "annotation") is one too.
+	for _, item := range s.Content {
+		if item.DiagramValue != nil && hasEmphasisCallout(item.DiagramValue.Data) {
+			return true
+		}
+	}
 	if s.Pattern == nil || s.Pattern.Name != "chart-insights-split" {
 		return false
 	}
 	var values struct {
 		SoWhat string `json:"so_what"`
+		Chart  *struct {
+			Data map[string]any `json:"data"`
+		} `json:"chart"`
 	}
-	return json.Unmarshal(s.Pattern.Values, &values) == nil && strings.TrimSpace(values.SoWhat) != ""
+	if json.Unmarshal(s.Pattern.Values, &values) != nil {
+		return false
+	}
+	return strings.TrimSpace(values.SoWhat) != "" || (values.Chart != nil && hasEmphasisCallout(values.Chart.Data))
+}
+
+// hasEmphasisCallout reports a chart callout annotation set as the chart's
+// conclusion.
+func hasEmphasisCallout(data map[string]any) bool {
+	list, _ := data["annotations"].([]any)
+	for _, raw := range list {
+		ann, _ := raw.(map[string]any)
+		if emphasis, _ := ann["emphasis"].(bool); emphasis && ann["kind"] == "callout" {
+			return true
+		}
+	}
+	return false
 }
 
 // SlideRequiresTakeaway reports whether a slide argues from data, and so wants

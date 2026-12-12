@@ -206,6 +206,9 @@ func (bc *BarChart) planLayout(data ChartData) barPlan {
 	bc.config.ResolveValueFormatter(chartDataValues(data), true)
 
 	p.yMin, p.yMax = bc.calculateDomain(data)
+	if p.yMax > 0 && hasEmphasisCallout(data.Annotations) {
+		p.yMax *= calloutHeadroomFactor
+	}
 	bc.reportAxisNotZero(data)
 	if !bc.labelledMode {
 		EnsureYAxisFits(b, &bc.config.ChartConfig, p.yMin, p.yMax)
@@ -352,6 +355,8 @@ func (bc *BarChart) drawLogBody(data, displayData ChartData, p barPlan, xScale *
 	// Draw bars using log scale
 	bc.drawBars(displayData, plotArea, xScale, nil, p.colors)
 
+	b.calloutObstacles = barCalloutObstacles(plotArea, xScale, bc.logScale, data, bc.config.Stacked)
+	defer func() { b.calloutObstacles = nil }()
 	return DrawAnnotations(b, data.Annotations, plotArea, xScale, bc.logScale, data, p.colors)
 }
 
@@ -373,6 +378,8 @@ func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScal
 
 	// Draw annotations (reference lines, trendlines, callouts)
 	if len(data.Annotations) > 0 {
+		bc.builder.calloutObstacles = barCalloutObstacles(plotArea, xScale, yScale, data, bc.config.Stacked)
+		defer func() { bc.builder.calloutObstacles = nil }()
 		return DrawAnnotations(bc.builder, data.Annotations, plotArea, xScale, yScale, data, p.colors)
 	}
 	return nil

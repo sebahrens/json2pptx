@@ -38,7 +38,6 @@ var kindExamples = map[SlideKind]map[string]any{
 		"recommended":        "Hub consolidation",
 		"decisive_criterion": "Payback",
 		"highlight_label":    "Recommended",
-		"takeaway":           "Hub consolidation pays back in two years at acceptable risk.",
 	},
 	KindTeam: {
 		"kind":  "team",
@@ -135,7 +134,6 @@ var kindExamples = map[SlideKind]map[string]any{
 			"opportunities": []any{"T+1 mandate forces the market to move", "Adjacent custody business"},
 			"threats":       []any{"A competitor is already live", "The May 2027 deadline does not move"},
 		},
-		"takeaway": "The mandate is the opportunity and the threat; the constraint is the team.",
 	},
 	KindImageCase: {
 		"kind":    "image_case",
@@ -169,7 +167,6 @@ var kindExamples = map[SlideKind]map[string]any{
 		"kind": "quote", "title": "What customers told us",
 		"quote":       "The new platform cut our cycle time in half.",
 		"attribution": "J. Lin", "role": "Head of Operations",
-		"takeaway": "Cycle time is the clearest customer benefit.",
 	},
 	KindBridge: {
 		"kind": "bridge", "title": "Revenue growth flowed through to EBITDA",
@@ -181,8 +178,7 @@ var kindExamples = map[SlideKind]map[string]any{
 			map[string]any{"label": "OpEx", "type": "delta", "value": -30},
 			map[string]any{"label": "EBITDA", "type": "total", "value": 45},
 		},
-		"source":   "FY26 management accounts",
-		"takeaway": "EBITDA closes at $45m after cost deductions.",
+		"source": "FY26 management accounts",
 	},
 	KindPillars: {
 		// Four uneven pillars over a two-level foundation: the count and the
@@ -203,10 +199,9 @@ var kindExamples = map[SlideKind]map[string]any{
 			"One operating model across every market",
 			[]any{"People", "Data", "Controls"},
 		},
-		"takeaway": "The strategy rests on trust, speed, growth and reach, all on one operating model.",
 	},
 	KindOrg: {
-		"kind": "org", "title": "Programme governance", "takeaway": "One steering group owns the decision; three leads own delivery.",
+		"kind": "org", "title": "Programme governance",
 		"nodes": []any{
 			map[string]any{"id": "steer", "name": "Steering group", "title": "Decision owner"},
 			map[string]any{"id": "platform", "name": "Platform lead", "title": "Architecture", "parent": "steer"},
@@ -244,6 +239,8 @@ var kindExamples = map[SlideKind]map[string]any{
 		"totals_row":        true,
 		"source":            "Finance segment reporting, FY25-FY26",
 		"takeaway":          "Enterprise added $12.8M; SMB gave back $0.7M.",
+		// Beside the table: the conclusion next to the rows it reads off.
+		"takeaway_placement": "beside",
 	},
 	KindKPISnapshot: {
 		"kind":  "kpi_snapshot",
@@ -253,8 +250,7 @@ var kindExamples = map[SlideKind]map[string]any{
 			map[string]any{"value": "118%", "label": "Net retention"},
 			map[string]any{"value": "41d", "label": "Sales cycle", "delta": "-6d"},
 		},
-		"source":   "Q4 board pack",
-		"takeaway": "Growth and efficiency both improved.",
+		"source": "Q4 board pack",
 	},
 	KindChartInsight: {
 		"kind":  "chart_insight",
@@ -284,7 +280,6 @@ var kindExamples = map[SlideKind]map[string]any{
 		// The column the comparison argues for carries the accent; a today →
 		// target shift would set connectors: true instead.
 		"highlight_column": "Buy",
-		"takeaway":         "Buying wins on speed; building wins on control.",
 	},
 	KindCycle: {
 		"kind":  "cycle",
@@ -318,7 +313,6 @@ var kindExamples = map[SlideKind]map[string]any{
 		// tracks squeezes the phase row below readable on the shortest
 		// content area, modern-template; the example carries the tracks.)
 		"parallel_tracks": []any{"Data and reporting platform", "Training for 1,200 control owners"},
-		"takeaway":        "Global availability by Q3.",
 	},
 	KindDecision: {
 		"kind":  "decision",

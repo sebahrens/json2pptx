@@ -52,6 +52,9 @@ const (
 	ErrCodeCellUnderfilled     = "cell_underfilled"
 	ErrCodeTakeawayMissing     = "takeaway_missing"
 	ErrCodeChromeBandNoFit     = "chrome_band_no_fit"
+	// ErrCodeTakeawayBesideNoFit is the info finding for a slide whose
+	// takeaway_placement "beside" gave way to the band.
+	ErrCodeTakeawayBesideNoFit = "takeaway_beside_no_fit"
 	ErrCodeChromeCollision     = "CHROME_COLLISION"
 	ErrCodeAccentOverload      = "accent_overload"
 
@@ -319,6 +322,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeCellUnderfilled, "cell content is well below capacity"},
 	{ErrCodeTakeawayMissing, "slide is missing a takeaway / so-what headline"},
 	{ErrCodeChromeBandNoFit, "takeaway/source band does not fit the layout"},
+	{ErrCodeTakeawayBesideNoFit, "takeaway does not fit beside the exhibit; drawn as the band"},
 	{ErrCodeChromeCollision, "authored content intersects opaque template artwork"},
 	{ErrCodeAccentOverload, "slide uses more than two distinct accent hues"},
 	{ErrCodeFilledShapeOutlined, "filled shape also carries an outline"},

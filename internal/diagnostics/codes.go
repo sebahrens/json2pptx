@@ -124,19 +124,30 @@ const (
 //
 // These are emitted by internal/semantic.Validate when a semantic DeckSpec
 // violates an authoring rule (missing required field, unknown kind/archetype,
-// out-of-range density, missing takeaway, placeholder/weak content). They live
+// out-of-range density, placeholder/weak content). They live
 // in the INPUT namespace (see classifyMap in envelope.go).
 const (
 	CodeSemanticRequired         Code = "SEMANTIC_REQUIRED"
 	CodeSemanticUnknownKind      Code = "SEMANTIC_UNKNOWN_KIND"
 	CodeSemanticUnknownField     Code = "SEMANTIC_UNKNOWN_FIELD"
 	CodeSemanticUnknownArchetype Code = "SEMANTIC_UNKNOWN_ARCHETYPE"
-	CodeSemanticTakeawayRequired Code = "SEMANTIC_TAKEAWAY_REQUIRED"
 	CodeSemanticDensity          Code = "SEMANTIC_DENSITY"
 	CodeSemanticWeakContent      Code = "SEMANTIC_WEAK_CONTENT"
 	// CodeSemanticDuplicateCallout warns when the authored takeaway repeats the
 	// kind's own conclusion, which the compiler renders only once.
 	CodeSemanticDuplicateCallout Code = "SEMANTIC_DUPLICATE_CALLOUT"
+	// CodeSemanticTakeawayPlacement is the error for a takeaway_placement the
+	// slide cannot take: an unknown value, or "annotation" on a slide with no
+	// chart to draw it on (go-slide-creator-7m8fu).
+	CodeSemanticTakeawayPlacement Code = "SEMANTIC_TAKEAWAY_PLACEMENT"
+	// CodeSemanticTakeawayPlacementFallback is the info finding saying an
+	// authored takeaway_placement was not used because it would not fit, and
+	// which placement the slide took instead.
+	CodeSemanticTakeawayPlacementFallback Code = "SEMANTIC_TAKEAWAY_PLACEMENT_FALLBACK"
+	// CodeSemanticTakeawayRepetitive is the one-per-deck info finding for a
+	// deck whose takeaways read as one repeated device: more than half of the
+	// content slides carry a bottom band, or a takeaway restates its title.
+	CodeSemanticTakeawayRepetitive Code = "SEMANTIC_TAKEAWAY_REPETITIVE"
 	// CodeSemanticPatternDegraded flags a slide whose content will not fit the
 	// visual its kind promised, so the compiler renders it as bullets or a plain
 	// content slide instead. Split out of SEMANTIC_DENSITY, which was a misnomer
@@ -291,7 +302,9 @@ func AllCodes() []Code {
 		CodeSemanticUnknownKind,
 		CodeSemanticUnknownField,
 		CodeSemanticUnknownArchetype,
-		CodeSemanticTakeawayRequired,
+		CodeSemanticTakeawayPlacement,
+		CodeSemanticTakeawayPlacementFallback,
+		CodeSemanticTakeawayRepetitive,
 		CodeSemanticDensity,
 		CodeSemanticPatternDegraded,
 		CodeSemanticWeakContent,

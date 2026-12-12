@@ -85,7 +85,6 @@ slides:
     recommended:
       - Operational
       - Cyber
-    takeaway: Operational and cyber are breached; conduct is drifting towards its limit.
     title: Two of five risk appetite metrics are breached, one is amber
   - arrangement: main_left
     id: losses
@@ -142,7 +141,6 @@ slides:
         likelihood: medium
         name: Fraud
     kind: risk_heatmap
-    takeaway: Cyber is the one risk rated high on both axes; third-party outage and model risk are high impact.
     title: Cyber is the only high-likelihood, high-impact risk; two more are high impact
   - columns:
       - header: Today
@@ -221,7 +219,6 @@ slides:
     parallel_tracks:
       - Data and reporting platform (Sep 2026 - Jun 2027)
       - 1,200 control owners trained (Dec 2026 - Jun 2027)
-    takeaway: Every phase ends before the regulator's 30 June 2027 deadline; the two tracks start in Design and Build.
   - actions:
       - action: Approve option 2 and the EUR 2.1M budget
         date: 15 Oct 2026

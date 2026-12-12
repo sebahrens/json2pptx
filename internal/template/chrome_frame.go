@@ -62,14 +62,18 @@ func (r ChromeRect) IsZero() bool { return r == ChromeRect{} }
 // minChromeContentRatio of the slide height for content. Callers must then
 // skip the band and surface a finding instead of overlapping chrome.
 type ChromeFrame struct {
-	Canvas    ChromeRect `json:"canvas"`
-	Content   ChromeRect `json:"content"`
-	Takeaway  ChromeRect `json:"takeaway_band"`
-	Source    ChromeRect `json:"source_band"`
-	FooterTop int64      `json:"footer_top_emu"`
-	HasFooter bool       `json:"has_footer"`
-	Basis     string     `json:"basis"`
-	Fits      bool       `json:"fits"`
+	Canvas   ChromeRect `json:"canvas"`
+	Content  ChromeRect `json:"content"`
+	Takeaway ChromeRect `json:"takeaway_band"`
+	// TakeawayBeside is true when Takeaway is the side panel of a slide whose
+	// takeaway sits beside the exhibit (takeaway_placement "beside"): Content
+	// is then the exhibit's narrowed column and no band is reserved under it.
+	TakeawayBeside bool       `json:"takeaway_beside,omitempty"`
+	Source         ChromeRect `json:"source_band"`
+	FooterTop      int64      `json:"footer_top_emu"`
+	HasFooter      bool       `json:"has_footer"`
+	Basis          string     `json:"basis"`
+	Fits           bool       `json:"fits"`
 	// SideDecorInset is true when master/layout side artwork (an edge stripe,
 	// a tall panel) moved the content column in from the layout's own body
 	// span. The title placeholder then shifts with the content so the title
@@ -184,6 +188,37 @@ func ResolveChromeFrameForTakeaway(layout, reference *types.LayoutMetadata, slid
 	if TakeawayLines(takeaway, FrameBodyFont(layout, reference), frame.Takeaway.CX, takeawayWrapSlack) > 1 {
 		return ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, patterns.TakeawayMaxLines, hasSource)
 	}
+	return frame
+}
+
+// ResolveChromeFrameForPlacedTakeaway is ResolveChromeFrameForTakeaway with
+// the slide's takeaway_placement. "beside" keeps the exhibit on
+// patterns.TakeawayBesideExhibitPct of the content width and hands the rest,
+// less a gap, to the takeaway as a side panel the height of the content
+// (TakeawayBeside is set, and no band is reserved). The frame is the band's
+// when the placement is anything else, and also when the side panel cannot
+// hold the text: it would be narrower than patterns.TakeawayBesideMinPanelPt,
+// the text would run past patterns.TakeawayBesideMaxLines, or be taller than
+// the content area (go-slide-creator-7m8fu).
+func ResolveChromeFrameForPlacedTakeaway(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeaway, placement string, hasSource bool) ChromeFrame {
+	if takeaway == "" || !strings.EqualFold(placement, patterns.TakeawayPlacementBeside) {
+		return ResolveChromeFrameForTakeaway(layout, reference, slideWidth, slideHeight, takeaway, hasSource)
+	}
+	frame := ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, 0, hasSource)
+	gap := int64(patterns.TakeawayBesideGapPt * types.EMUPerPoint)
+	exhibit := frame.Content.CX * patterns.TakeawayBesideExhibitPct / 100
+	panel := frame.Content.CX - exhibit - gap
+	fits := frame.Fits && frame.Content.CY > 0 && panel >= int64(patterns.TakeawayBesideMinPanelPt*types.EMUPerPoint)
+	if fits {
+		lines := TakeawayLines(takeaway, FrameBodyFont(layout, reference), panel, takeawayWrapSlack)
+		fits = lines <= patterns.TakeawayBesideMaxLines && TakeawayTextHeightEMU(lines) <= frame.Content.CY
+	}
+	if !fits {
+		return ResolveChromeFrameForTakeaway(layout, reference, slideWidth, slideHeight, takeaway, hasSource)
+	}
+	frame.Takeaway = ChromeRect{X: frame.Content.X + exhibit + gap, Y: frame.Content.Y, CX: panel, CY: frame.Content.CY}
+	frame.Content.CX = exhibit
+	frame.TakeawayBeside = true
 	return frame
 }
 

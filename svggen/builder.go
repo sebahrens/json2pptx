@@ -160,6 +160,13 @@ type SVGBuilder struct {
 	missingGlyphs     map[rune]bool
 	missingGlyphTexts int
 
+	// calloutObstacles are the data marks (a bar chart's bars) a callout
+	// annotation's text is kept clear of when a clear position exists.
+	calloutObstacles []Rect
+	// calloutSegments are the drawn line segments (a line chart's series)
+	// a callout's text is kept off in the same way.
+	calloutSegments [][2]Point
+
 	// Drawn text geometry is inspected after rendering for visible collisions.
 	textBoxes     []drawnTextBox
 	textRotation  textRotation

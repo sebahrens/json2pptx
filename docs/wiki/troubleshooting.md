@@ -29,7 +29,8 @@ Back to the [hub](README.md).
 | `table_rows_truncated … split the table at row N` | Even the compact row pitch cannot hold the rows in this frame | Split at `split_at_row`; keep both halves' headers. |
 | `INVALID_PARAMETER … table row 6 spans 7 columns but headers define 6` | A YAML flow list with an unquoted comma inside a cell | Quote cells that contain commas: `"Market model v1: size, growth, segments"`. |
 | `CHART_SERIES_LENGTH_MISMATCH` | One value missing in a series | One number per category per series. |
-| `SEMANTIC_TAKEAWAY_REQUIRED` | An evidence slide without a one-line conclusion | Add `takeaway`; on `executive_summary` / `decision` / `chart_insight` write the kind's own band instead. |
+| `SEMANTIC_TAKEAWAY_PLACEMENT` | `takeaway_placement: annotation` on a slide with no bar/line chart, or an unknown value | Use `beside` or `band` (`fix.params.allowed`). |
+| `SEMANTIC_TAKEAWAY_REPETITIVE` (info) | Over half the content slides end in the takeaway band, or a takeaway repeats its title | Drop takeaways the title already states; vary the rest with `takeaway_placement`. No kind requires a takeaway. |
 | `SEMANTIC_RHYTHM_MONOTONY` | Three slides of one visual family in a row (a table, a team grid and next steps are three families, not text) | Change the middle slide's kind; a split table titled `(2/2)` counts once. |
 | `SEMANTIC_RHYTHM_DENSITY` | Three dense slides in a row | Put a section divider or a lighter slide before the slide `evidence.insert_before` names, or move a lighter slide there. |
 | `SEMANTIC_RHYTHM_SECTIONING` | 13+ body slides and no dividers | Use `structure.sections` with `auto_agenda`; `meta.chrome.tracker: false` says the deck runs without chapters. |

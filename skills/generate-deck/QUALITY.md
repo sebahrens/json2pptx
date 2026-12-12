@@ -31,9 +31,8 @@ may prove one title. Cut generic or repeated bullets; order by importance.
 
 ## 4. Evidence slides say "so what"
 
-Chart, table, matrix, bridge and KPI slides set `takeaway`: one sentence on
-what the evidence means or what to do about it — not a restatement of the
-title. Label the measure and unit on every chart (RULES.md 10a). Highlight
+The action title carries the point. Add a `takeaway` only where the exhibit
+needs a "so what" the title lacks; vary `takeaway_placement`. Label the measure and unit on every chart (RULES.md 10a). Highlight
 the one bar, row, cell, line or slice the title is about; leave the rest
 neutral (`data.highlight` — series names on line / area / grouped bar,
 slice names on pie / donut; RULES.md 10e–10f).
@@ -80,7 +79,7 @@ nothing. Rhythm tools come after the message is right.
 ## 7. Before you render: self-check
 
 - The ghost deck reads as one argument; no two titles make the same point.
-- Each body proves its title; evidence slides have a `takeaway` and a `source`.
+- Each body proves its title; evidence slides have a `source`.
 - The executive summary's points match the section titles that follow.
 - The closing states the decision or next step, with owner and date
   (`next_steps` kind / `next-steps` pattern, not "Thank you").

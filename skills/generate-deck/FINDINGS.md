@@ -29,8 +29,7 @@ message is that number, "slide index N" is 0-based). Ignore `debug`.
   the finding is gone, nothing new blocks; send it unchanged. A patch
   without the flag holds an `<instruction>` value: write your own words
   within budget. An over-full slide's message ends `— verified fix:
-  removing /slides/7/options/0/detail … clears this` (least loss first, never
-  a required takeaway); a label the layout writes ("RECOMMENDED") is
+  removing /slides/7/options/0/detail … clears this` (least loss first); a label the layout writes ("RECOMMENDED") is
   never yours to shorten — cut what the slide holds. `describe_finding` is offered only on a blocker with no remedy.
 - `SEMANTIC_PATTERN_DEGRADED` is reported per over-budget item
   (`params.max_chars`; `from` = the pattern whose budget was missed) and is

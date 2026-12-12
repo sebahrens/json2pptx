@@ -175,6 +175,10 @@ type ChartInsightsSplitOverrides struct {
 	// TakeawayEmphasis styles the so-what band: "" (the accent bar), "bar",
 	// "subtle" (5% neutral tint) or "strong" (solid accent).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
+	// SoWhatLead puts the so-what at the head of the insights column, at
+	// the takeaway size, instead of under the bullets: the conclusion first,
+	// then its evidence (go-slide-creator-7m8fu). No effect on a lone callout.
+	SoWhatLead bool `json:"so_what_lead,omitempty"`
 }
 
 // ---------------------------------------------------------------------------
@@ -224,6 +228,7 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 			"data_labels":       BooleanSchema().WithDescription("Value labels on the chart (default on for bar/column/line/area charts with ≤16 points)"),
 			"headline_size":     NumberSchema(18, 60).WithDescription("Headline value font size in points (default 32)"),
 			"takeaway_emphasis": TakeawayEmphasisSchema(),
+			"so_what_lead":      BooleanSchema().WithDescription("Put so_what at the head of the insights column at the 14pt takeaway size, above the bullets, instead of under them (default false)"),
 		},
 		nil,
 	).WithAdditionalProperties(false)
@@ -920,12 +925,30 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 		// floored at the band's measured height in points; the compact step
 		// sets it at 12pt beside a chart.
 		spec := cisTakeaway(v, accent, ovr.TakeawayEmphasis)
+		lead := ovr.SoWhatLead && insights != nil
+		if lead {
+			spec.SizePt = TakeawaySizePt
+		}
 		if compact && v.Chart != nil {
 			spec.SizePt = scaleBodyPt
 		}
 		// The column is a nested grid already, so the band rides in one row.
 		h := takeawayNestedHeightPt(ctx, spec, colW, ctx.Gap(cisColumnRowGapPt))
-		soWhatRows = []jsonschema.GridRowInput{TakeawayRow(ctx, spec, 1, colW, ctx.Gap(cisColumnRowGapPt))}
+		row := TakeawayRow(ctx, spec, 1, colW, ctx.Gap(cisColumnRowGapPt))
+		if lead {
+			// At the head of the column the band needs no air above it;
+			// the air goes below, between the conclusion and its evidence.
+			bandW := colW - 2*SubGridInsetPt
+			bandPt := TakeawayBandHeightPt(ctx, spec, bandW)
+			h = bandPt + 2*SubGridInsetPt + cisLeadGapPt
+			row = jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: []*jsonschema.GridCellInput{{
+				Grid: TakeawayGrid(ctx, spec, bandW, 0, bandPt),
+			}}}
+			row.Cells[0].Grid.VerticalAlign = "top"
+			rows = append(rows, row)
+		} else {
+			soWhatRows = []jsonschema.GridRowInput{row}
+		}
 		used += h
 	}
 	need := 0.0
@@ -957,6 +980,10 @@ func cisInsightsColumnPt(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 
 // cisColumnRowGapPt is the row gap of the stacked insights column.
 const cisColumnRowGapPt = 6.0
+
+// cisLeadGapPt is the extra air under a so-what set at the head of the
+// column (overrides.so_what_lead), before the insights it concludes.
+const cisLeadGapPt = 6.0
 
 // cisTakeaway is the so-what as a takeaway band spec. The band sits in the
 // narrow insights column, so it steps down with a dense column the way the
