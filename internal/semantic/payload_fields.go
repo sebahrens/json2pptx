@@ -453,7 +453,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindPillars: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
-		"pillars":   {typ: "array", desc: "3–5 named pillars; each {title, body?}. Body is a list of short bullet strings. Take the count from the content: one pillar per independent theme — do not merge a fourth theme or pad to three — and give each pillar the bullets it has (0–5; they need not match).", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
+		"pillars":   {typ: "array", desc: "3–12 named elements; each {title, body?}; a bare name is fine, no filler. Body: short bullet strings (0–5); one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
 		"objective": strField("Strategy-house objective, drawn in the gabled roof; supply with foundation."),
 		"beam":      strField("Optional cross-cutting band between the roof and the pillars of a strategy house (something every pillar shares)."),
 		"foundation": {typ: "string", schema: pillarsFoundationSchema,
@@ -530,7 +530,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"quadrants": {
 			typ:         "array",
-			desc:        "Exactly 4 quadrants, clockwise from the top left: strings (\"Header\" or \"Header: body\") or {header, body?}. Header ≤80 chars, body ≤200.",
+			desc:        "Exactly 4, CLOCKWISE: top-left, top-right, bottom-right, bottom-left (or use the corner fields): strings (\"Header\" or \"Header: body\") or {header, body?}. Header ≤80 chars, body ≤200.",
 			itemStrings: true,
 			itemKeys:    matrixQuadrantKeys,
 		},

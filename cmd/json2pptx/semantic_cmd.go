@@ -488,7 +488,11 @@ func runSemanticCompile() error {
 type semanticRenderResult struct {
 	OK         bool   `json:"ok"`
 	OutputPath string `json:"output_path,omitempty"`
-	Overwrote  bool   `json:"overwrote,omitempty"`
+	// Written is true when the .pptx is on disk, whatever ok says: ok is false
+	// while a blocking finding remains although the file was written
+	// (go-slide-creator-2ux8b).
+	Written   bool `json:"written,omitempty"`
+	Overwrote bool `json:"overwrote,omitempty"`
 	// A written deck can clear deterministic checks while still needing a
 	// current all-slide visual review before it is publishable.
 	DeterministicReady           *bool    `json:"deterministic_ready,omitempty"`
@@ -903,6 +907,7 @@ func removeOrphanAuthoringManifest(output string) {
 // with it. A clean render exits 0 while publishable remains false pending an
 // all-slide visual verdict.
 func emitSemanticRenderResult(res semanticRenderResult) error {
+	res.Written = res.OutputPath != ""
 	ready := res.DeterministicReady == nil || *res.DeterministicReady
 	if !ready {
 		// "ok" and the exit code say the same thing: the deck is written AND no

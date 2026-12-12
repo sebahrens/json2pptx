@@ -36,9 +36,15 @@ func TestCardGridCellUnmarshalJSON(t *testing.T) {
 			want:  CardGridCell{Header: "Title", Body: "Body with | pipes"},
 		},
 		{
-			name:    "string_no_pipe",
-			input:   `"NoPipeSeparator"`,
-			wantErr: `must be "Header | Body"`,
+			// A bare name is a header-only card (go-slide-creator-50d3e).
+			name:  "string_no_pipe",
+			input: `"NoPipeSeparator"`,
+			want:  CardGridCell{Header: "NoPipeSeparator"},
+		},
+		{
+			name:    "string_blank",
+			input:   `"   "`,
+			wantErr: `must be "Header | Body" or a bare "Header"`,
 		},
 		{
 			name:    "invalid_json",
@@ -109,7 +115,7 @@ func TestCardGridShortCardsStayContentSized(t *testing.T) {
 
 func TestCardGridCellUnmarshalReturnsValidationError(t *testing.T) {
 	tests := []invalidShapeCase{
-		{"string_no_pipe", `"NoPipe"`},
+		{"string_blank", `""`},
 		{"array_instead_of_object", `[1,2]`},
 	}
 	assertInvalidShapeErrors(t, tests, "Header | Body", func(raw string) error {
@@ -232,13 +238,15 @@ func TestCardGrid(t *testing.T) {
 			wantErr: "cells[0].header is required",
 		},
 		{
+			// A name-only card is a named list entry, not an error
+			// (go-slide-creator-g8i1d).
 			name: "missing_body",
 			values: CardGridValues{
 				Columns: 1,
 				Rows:    1,
 				Cells:   []CardGridCell{{Header: "title", Body: ""}},
 			},
-			wantErr: "cells[0].body is required",
+			wantNoErr: true,
 		},
 		{
 			name: "header_exceeds_maxlen",

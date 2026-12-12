@@ -195,7 +195,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindPillars: {
 		Kind:           KindPillars,
-		Summary:        "Three to five named pillars render as stylish-panels (six to twelve as cards), or as strategy-house (gabled roof, pillars, foundation levels) when both objective and foundation are supplied. The pillar count and the foundation levels follow the content: one pillar per theme, one level per kind of enabler. Over-budget or incomplete framing degrades to complete bullets with a finding.",
+		Summary:        "Three to five named pillars render as stylish-panels (six to twelve as cards; a list of bare names, 3–12, draws as tiles and needs no body), or as strategy-house (gabled roof, pillars, foundation levels) when both objective and foundation are supplied. The pillar count and the foundation levels follow the content: one pillar per theme, one level per kind of enabler. Over-budget or incomplete framing degrades to complete bullets with a finding.",
 		RequiredFields: []string{"pillars"},
 		TypicalFields:  []string{"title", "objective", "foundation", "beam", "roof_badges", "takeaway"},
 	},
@@ -228,7 +228,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindMatrix2x2: {
 		Kind:           KindMatrix2x2,
-		Summary:        "Two axes and four quadrants — impact against effort, reach against cost. For named risks by likelihood and impact use risk_heatmap. Needs both axis labels and all four quadrants, each with a header; short of that, or past a quadrant's text budgets, it degrades to a bullet list naming each quadrant's position.",
+		Summary:        "Two axes and four quadrants — impact against effort, reach against cost. For named risks by likelihood and impact use risk_heatmap. Needs both axis labels and all four quadrants, each with a header; quadrants[] runs clockwise from the top left (top-left, top-right, bottom-right, bottom-left), or use the named corner fields; short of that, or past a quadrant's text budgets, it degrades to a bullet list naming each quadrant's position.",
 		RequiredFields: []string{"quadrants", "x_axis", "y_axis"},
 		RequiredAliases: map[string][]string{
 			"quadrants": {"cells", "boxes", "top_left"},

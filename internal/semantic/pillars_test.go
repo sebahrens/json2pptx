@@ -377,3 +377,26 @@ func TestPillarsSixToTwelveDrawAsCards(t *testing.T) {
 		t.Fatalf("six pillars with a house frame must still degrade: %+v", result.Diagnostics)
 	}
 }
+
+// A named list (principles, categories) without bodies draws as tiles from
+// three to twelve names; no filler body is needed and nothing degrades
+// (go-slide-creator-g8i1d, go-slide-creator-5mnma).
+func TestPillarsTitleOnlyListDrawsAsCards(t *testing.T) {
+	for _, n := range []int{3, 5, 8, 12} {
+		items := make([]any, n)
+		for i := range items {
+			items[i] = map[string]any{"title": fmt.Sprintf("Category %d", i+1)}
+		}
+		spec := pillarsSpec(map[string]any{"title": "Named list", "pillars": items})
+		input, result, err := Compile(spec, CompileOptions{})
+		if err != nil {
+			t.Fatalf("%d names: %v; %+v", n, err, result.Diagnostics)
+		}
+		if p := input.Slides[0].Pattern; p == nil || p.Name != "card-grid" {
+			t.Fatalf("%d names compiled to %+v, want card-grid", n, p)
+		}
+		if hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
+			t.Fatalf("%d names degraded: %+v", n, result.Diagnostics)
+		}
+	}
+}
