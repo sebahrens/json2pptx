@@ -611,19 +611,16 @@ func InjectSectionNumber(content []deckinput.ContentInput, layout *types.LayoutM
 }
 
 // sectionNumberHasSlot reports whether a divider layout has a text slot for
-// the section number besides the one its title needs. A layout with no title
-// placeholder hands its first body slot to titled content.
-func sectionNumberHasSlot(l types.LayoutMetadata, content []deckinput.ContentInput) bool {
-	bodies := 0
+// the section number. A layout with no title placeholder hands its body slot to
+// the title; the number then shares that slot and the converter merges the two
+// text items into one (template_2 style dividers).
+func sectionNumberHasSlot(l types.LayoutMetadata, _ []deckinput.ContentInput) bool {
 	for _, ph := range l.Placeholders {
 		if (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent || ph.Role == types.PlaceholderRoleSectionNumber) && !types.IsDisclosurePlaceholder(ph) {
-			bodies++
+			return true
 		}
 	}
-	if findFirstPlaceholder(l, types.PlaceholderTitle) == nil && slices.ContainsFunc(content, func(ci deckinput.ContentInput) bool { return ci.PlaceholderID == "title" }) {
-		return bodies >= 2
-	}
-	return bodies >= 1
+	return false
 }
 
 // IsSectionNumberContentTarget distinguishes the decorative number from a
