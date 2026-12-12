@@ -83,6 +83,29 @@ Run every persona on the smallest current model (Haiku) first, and record that r
 
 A change that claims to help agents reach a capability (a kind description, planner routing, a relaxed field) is accepted when the Haiku row moves, with `model` set in the row.
 
+### Computing the numbers: `metrics.py`
+
+One person judging one run is not a measurement, so the row's numbers come from the run's artefacts (standard library only):
+
+```bash
+python3 tests/quality/journey/metrics.py --persona k-operating-model --spec $J/k/final-spec.json \
+  [--pptx final.pptx] [--memo fixtures/numberless-operating-model.md] [--log $J/k/log] [--json]
+```
+
+`--persona` is an id, a letter (`k`) or a path. The output is one JSON object:
+
+| Field | What |
+|---|---|
+| `kinds_used`, `kinds_count` | The distinct DeckSpec kinds in the spec. |
+| `exhibits_expected`, `exhibits_drawn` (+ `_ids`, `exhibits_missing_ids`) | The persona file's `## Exhibits (machine-readable)` block against the spec: an exhibit is drawn when one slide has a listed kind, one of its optional `fields` filled and one of its optional `keywords` in its text. A table, list, `executive_summary` or stand-in `comparison` does not match unless the exhibit is itself a comparison (today against target, from-to). Each slide draws at most one exhibit. |
+| `empty_body_share` | Share of content slides (all but title, section, closing) whose body leaves more than 35% of its height empty. From the pptx: title-placeholder bottom to the 88% line against the lowest body shape; text boxes without a fill use an estimated text height. An approximation from shape extents, not a render; null without `--pptx`. |
+| `min_body_pt` | The smallest explicit run size in body shapes (footer zone, source lines and page numbers excluded; inherited sizes are not resolved); null without `--pptx`. |
+| `fidelity.owners_dates_not_in_memo` | `owner`/`date`/`due`/`when`/`deadline` values on the slides that do not occur in the memo (substring, or every word of the value); null without `--memo`. `owners_dates_missing` lists them. |
+| `fidelity.asks_all_recommended` | `decision` / `next_steps` slides whose options are all tagged recommended. |
+| `fidelity.tables_rewritten_after_gate_failure` | Slides whose kind went from `table` to another kind between two consecutive `validate_deck_spec` calls in `--log` (the bridge's `calls.jsonl`), the earlier one answered `ok: false`; `tables_rewritten_any` counts every such change. Null without a bridge log (CLI runs have none). |
+
+Copy `kinds_used`, `exhibits_drawn` and `exhibits_expected` into the row; a self-score does not replace them. `python3 -m unittest tests/quality/journey/test_metrics.py` tests the script. On the eight 2026-12-12 Haiku runs it reproduces every recorded `exhibits_drawn` and `kinds_used`, so no row needed correcting.
+
 ### Adding a results row for an agent run
 
 Append one line to `results.jsonl`:

@@ -24,3 +24,19 @@ Nothing in this brief names a layout. Whether you draw the model or write it dow
 - `exhibits_drawn` of `exhibits_expected` (seven: the framework elements, the three lines, the forums tree, the appetite scale, the risk cycle, the escalation path, the who-does-what matrix) and `kinds_used`, for the results row; the baseline run of this persona is on the smallest model (README, "The baseline agent is the smallest model").
 - Validate and render calls to the first `deterministic_ready: true`.
 - On a 1 to 10 scale, how close the deck is to what a skilled consultant would produce in PowerPoint with the same template, and why.
+
+## Exhibits (machine-readable)
+
+`tests/quality/journey/metrics.py` reads this block. Each entry is one expected exhibit: `kinds` are the slide kinds that count as drawing it, `fields` (optional) needs one of them non-empty on the slide, `keywords` (optional) needs one of them in the slide text, so a diagram kind used for something else does not count. A table, list, `executive_summary` or a stand-in `comparison` never counts unless the exhibit is itself a comparison. One slide draws at most one exhibit.
+
+```json
+[
+  {"id": "framework_elements", "kinds": ["framework", "architecture"]},
+  {"id": "three_lines", "kinds": ["architecture", "pillars", "framework"], "keywords": ["defence", "defense"]},
+  {"id": "forums_tree", "kinds": ["org", "decision_tree", "issue_tree"]},
+  {"id": "appetite_scale", "kinds": ["spectrum"]},
+  {"id": "risk_cycle", "kinds": ["cycle"]},
+  {"id": "escalation_path", "kinds": ["process", "decision_tree"], "keywords": ["escalat"]},
+  {"id": "who_does_what", "kinds": ["raci"]}
+]
+```
