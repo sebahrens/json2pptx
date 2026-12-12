@@ -101,9 +101,9 @@ func TestImplicitChartAndTableTakeTheirPlaceholders(t *testing.T) {
 	}
 }
 
-func TestImplicitNearMissIsInfoNotWarning(t *testing.T) {
+func TestImplicitNearMissIsSilent(t *testing.T) {
 	// The chart layout has no text slot: insights would be dropped. With a
-	// hint that is the author's to fix; on a derived layout it is information.
+	// hint that is the author's to fix; on a derived layout the author cannot act on it, so there is no finding.
 	cat := ImplicitKindCatalog(implicitFixture())
 	input, result := compileOne(t, KindChartInsight, map[string]any{
 		"title":    "Revenue accelerated",
@@ -114,7 +114,7 @@ func TestImplicitNearMissIsInfoNotWarning(t *testing.T) {
 	if BindKindLayouts(result, input, cat) != 0 {
 		t.Fatal("insights bound to a chart layout with no text slot")
 	}
-	if d := routeFinding(result); d == nil || d.Severity != "info" {
-		t.Errorf("route finding = %+v", d)
+	if d := routeFinding(result); d != nil {
+		t.Errorf("route finding = %+v, want none", d)
 	}
 }

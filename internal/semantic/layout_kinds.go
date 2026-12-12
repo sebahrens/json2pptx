@@ -136,6 +136,11 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			path = fmt.Sprintf("slides[%d]", si.SourceIndex)
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityInfo}
+		if out.Slide == nil && named == "" && onlyImplicit(cat[kind]) {
+			// Only layouts derived without a hint were tried: the author did
+			// nothing wrong and cannot act on a miss, so the pattern stays silent.
+			continue
+		}
 		if out.Slide == nil {
 			d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
 			d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
@@ -166,6 +171,17 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		result.Diagnostics = append(result.Diagnostics, d)
 	}
 	return moved
+}
+
+// onlyImplicit reports whether every layout bound to the kind was derived
+// without a hint.
+func onlyImplicit(layouts []slides.KindLayout) bool {
+	for _, l := range layouts {
+		if !l.Implicit {
+			return false
+		}
+	}
+	return len(layouts) > 0
 }
 
 // implicitLayout reports whether the layout id names a layout derived without
