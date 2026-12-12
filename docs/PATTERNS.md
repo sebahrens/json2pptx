@@ -24,7 +24,7 @@ geometry and readable-size constraints remain enforced by their builders.
 | `pestel-framework` | `political`, `economic`, `social`, `technological`, `environmental`, `legal` | All six PESTEL dimensions with 1–5 explicit implications each |
 | `progress-list` | `rows` | 3–8 KPI rows with actual bars, explicit target ticks and units; 12pt labels with measured refusal |
 | `prose-2col` | `columns` | Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor |
-| `raci-matrix` | `roles`, `activities` | 3–10 activities × 2–6 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell and blank cells allowed), and a letter legend |
+| `raci-matrix` | `roles`, `activities` | 3–10 activities × 2–9 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell; a blank cell draws as the – no-role mark), and a letter legend that never covers the last row |
 | `sources-list` | `entries` | 4–16 numbered appendix sources with optional URLs, measured at 10pt |
 | `spectrum` | `left_label`, `right_label`, `markers` | A continuous axis with explicit endpoints and 2–6 positioned markers; colliding labels occupy separate measured lanes; type 18/14/12pt (largest that fits) and stems lengthen to the frame; an over-long label is refused at its own `markers[i].label` |
 | `stakeholder-map` | `points`, `x_axis_label`, `y_axis_label` | Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/sceptical/blocker stance |

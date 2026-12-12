@@ -122,7 +122,7 @@ func TestConsultingMatrixIncludesTemplateGutterInFit(t *testing.T) {
 		height    int64
 		gutter    float64
 		wantError bool
-	}{{"gap-overflow", 138, 8, true}, {"fits-with-gap", 139, 8, false}, {"larger-template-gap", 139, 16, true}} {
+	}{{"gap-overflow", 122, 8, true}, {"fits-with-gap", 123, 8, false}, {"larger-template-gap", 123, 16, true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 11000000, Height: tc.height * 12700}, Metadata: &types.TemplateMetadata{Grid: &types.TemplateGrid{GutterPt: tc.gutter}}}
 			values := p.(interface{ ExemplarValues() any }).ExemplarValues().(*map[string]any)

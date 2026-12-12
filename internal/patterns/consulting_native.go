@@ -233,6 +233,19 @@ func visualObject(props map[string]*Schema, required ...string) *Schema {
 func visualString(max int) *Schema                   { s := StringSchema(max); s.raw.MinLength = intPtr(1); return s }
 func visualArray(item *Schema, min, max int) *Schema { return ArraySchema(item, min, max) }
 
+// legendHeight is the row the legend takes under a table: 44pt, or for the
+// responsibility matrix one 10pt line when
+// the text fits the frame width, two otherwise.
+func (c *consultingCanvas) legendHeight() float64 {
+	if c.name != "raci-matrix" {
+		return 44
+	}
+	if m, err := textfit.MeasureRun(c.tableLegend, c.ctx.Theme.BodyFont, 10, int64(c.w*types.EMUPerPoint)-91440, 0); err == nil && m.Lines <= 1 {
+		return 28
+	}
+	return 44
+}
+
 func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	c.table.MinimumFontSize = 1200
 	widths := types.ResolveTableColumnWidths(c.table.ColumnWidths, len(c.table.Headers), int64(c.w*types.EMUPerPoint))
@@ -252,6 +265,10 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		for _, row := range rows {
 			rowHeight := (pt*12 + 72) / 10 // generator.compactRowHeight: 1.2 line height plus both cell margins
 			for i, text := range row {
+				if text == "" {
+					// An empty cell renders at the renderer's 18pt default, not at the table size.
+					rowHeight = max(rowHeight, (18*12+72)/10)
+				}
 				m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, pt, widths[i]-91440, 0)
 				if err != nil {
 					return 0, err
@@ -268,12 +285,12 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		return nil, err
 	}
 	if c.tablePreferPt > pt {
-		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+44+c.ctx.Gap(8) <= c.h {
+		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+c.legendHeight()+c.ctx.Gap(8) <= c.h {
 			pt, need = c.tablePreferPt, bigger
 			c.table.MinimumFontSize = int(pt * 100)
 		}
 	}
-	legendH := 44.0
+	legendH := c.legendHeight()
 	gap := c.ctx.Gap(8)
 	if need+legendH+gap > c.h {
 		return nil, c.refuse(fmt.Sprintf("matrix needs %.0fpt at 12pt but the frame holds %.0fpt", need+legendH+gap, c.h))
