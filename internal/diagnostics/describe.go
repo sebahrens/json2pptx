@@ -1265,7 +1265,7 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticLayoutRoute,
 		Summary:     "Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing). details.route is \"layout\" (the slide's fields fill the layout's named slots; details.layout_id names it) or \"pattern\" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. Templates that bind no kind never emit it.",
+		WhenEmitted: "the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). details.route is \"layout\" (the slide's fields fill the layout's named slots; details.layout_id names it) or \"pattern\" (no bound layout fits; details.reason says why). Info, or a warning when one field short (details.drop_fields: the fields to drop); details.folded_fields names fields placed in another slot. Templates that bind no kind never emit it.",
 		RemediationSteps: []string{
 			"To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars.",
 			"To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.",

@@ -49,7 +49,7 @@ func appendCoverImage(slide *deckinput.SlideInput, in Input) []SourceLink {
 	if img == nil {
 		return nil
 	}
-	return appendSlotField(slide, in, slotField{Slot: "image", Sem: ".image", Image: img, Text: in.Title})
+	return appendSlotField(slide, in, KindLayout{}, slotField{Slot: "image", Sem: ".image", Image: img, Text: in.Title})
 }
 
 // CompileSection compiles a section-divider slide. Shipped templates reserve

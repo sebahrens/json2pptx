@@ -29,21 +29,36 @@ func KindLayoutCatalog(md *types.TemplateMetadata) slides.KindLayouts {
 	}
 	var cat slides.KindLayouts
 	for key, hint := range md.LayoutHints {
-		kind := slides.HintKind(hint.Kind)
-		if kind == "" || hint.Deprecated || hint.Selection == types.LayoutSelectionNever {
+		kinds := slides.HintKinds(hint.Kind)
+		if len(kinds) == 0 || hint.Deprecated || hint.Selection == types.LayoutSelectionNever {
 			continue
 		}
-		l := slides.KindLayout{LayoutID: key, Slots: make(map[string]int, len(hint.Slots)), Names: append([]string{key}, hint.Aliases...)}
-		if len(hint.Aliases) > 0 {
-			l.LayoutID = hint.Aliases[0]
+		for _, kind := range kinds {
+			l := slides.KindLayout{
+				LayoutID: key, Slots: make(map[string]int, len(hint.Slots)), Names: append([]string{key}, hint.Aliases...),
+				Variant: hint.VariantOf != "" || hint.Selection == types.LayoutSelectionExplicitOnly,
+			}
+			if len(hint.Aliases) > 0 {
+				l.LayoutID = hint.Aliases[0]
+			}
+			for name, slot := range hint.Slots {
+				canonical := slides.CanonicalSlot(kind, name)
+				if canonical != name {
+					if _, declared := hint.Slots[canonical]; !declared {
+						if l.Actual == nil {
+							l.Actual = map[string]string{}
+						}
+						l.Actual[canonical] = name
+						name = canonical
+					}
+				}
+				l.Slots[name] = slot.MaxChars
+			}
+			if cat == nil {
+				cat = slides.KindLayouts{}
+			}
+			cat[kind] = append(cat[kind], l)
 		}
-		for name, slot := range hint.Slots {
-			l.Slots[name] = slot.MaxChars
-		}
-		if cat == nil {
-			cat = slides.KindLayouts{}
-		}
-		cat[kind] = append(cat[kind], l)
 	}
 	slides.SortedKindLayouts(cat)
 	return cat

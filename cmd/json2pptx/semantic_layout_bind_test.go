@@ -98,3 +98,13 @@ func TestCoverSubtitleFoldsOntoThePhotoLayout(t *testing.T) {
 		t.Errorf("the photo layout should carry the picture and the folded subtitle:\n%s", xml)
 	}
 }
+
+func lastSlideRels(pkg *bigPackage) string {
+	var rels string
+	for _, name := range pkg.names {
+		if strings.HasPrefix(name, "ppt/slides/slide") && strings.HasSuffix(name, ".xml") {
+			rels = string(pkg.files["ppt/slides/_rels/"+strings.TrimPrefix(name, "ppt/slides/")+".rels"])
+		}
+	}
+	return rels
+}

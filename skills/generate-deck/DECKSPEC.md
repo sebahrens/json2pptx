@@ -114,10 +114,10 @@ numbers do not say:
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` makes bars to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220+`context` ≤60; 2–4 `items` `{image, heading, body?}`. A `layout_hints` layout bound to the kind (also `title`, `closing`: `image` fills the picture slot) takes the slide it fits: `SEMANTIC_LAYOUT_ROUTE` names the route; warnings name the field to drop. |
+| `big_statement`, `photo_grid` | `statement` ≤220+`context` ≤60; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints` (also `title`, `closing`, `chart_insight`, `table`, `comparison`) takes what fits, or the one in `layout`: `SEMANTIC_LAYOUT_ROUTE` says which; a warning names the field to drop. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
-| `stat` | One value; `unit` renders at 40% of its size on the baseline. |
-| `agenda` | 2–10 sections; `current` bolds one section and dims the rest. |
+| `stat` | One value; `unit` at 40% size on the baseline. |
+| `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
 | `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns); missing names degrade to bullets. |
 | `bridge` | 3–10 columns; a total off the running sum by >0.5% is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
 | `pillars` | 3–5 pillars. A house needs `objective` and `foundation` (a string, or 1–3 levels, each a band or a row of 2–5 cells) and takes a `beam`; without them it is panels. |
