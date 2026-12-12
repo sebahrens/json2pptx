@@ -1331,7 +1331,7 @@ func thFill(tone fillTone) json.RawMessage {
 func thScoreCell(ctx ExpandContext, sc thNormalizedScore, tone fillTone, symbolInk string, ragColors map[string]string, bodySize, rowPt, padPt float64) *jsonschema.GridCellInput {
 	switch sc.kind {
 	case thScaleHarvey, thScaleRAG:
-		svg, alt := thSymbolSVG(ctx, sc, symbolInk, ragColors)
+		svg, alt := thSymbolSVG(ctx, sc, ctx.symbolInkOn(tone, symbolInk), ragColors)
 		scale := math.Max(0.3, math.Min(0.8, thSymbolPt/math.Max(rowPt, 1)))
 		return &jsonschema.GridCellInput{
 			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: thFill(tone)},
@@ -1371,6 +1371,10 @@ func thSymbolSVG(ctx ExpandContext, sc thNormalizedScore, symbolInk string, ragC
 	}
 	ink := thHex(ctx, symbolInk, "#1F2A44")
 	paper := thHex(ctx, "lt1", "#FFFFFF")
+	if c, ok := resolveThemeColor(ctx, symbolInk); ok && c.Luminance() > 0.5 {
+		// Light ink means a dark page: the unfilled part of the ball is the page.
+		paper = thHex(ctx, ctx.CanvasHex, "#000000")
+	}
 	var b strings.Builder
 	b.WriteString(head)
 	fmt.Fprintf(&b, `<circle cx="50" cy="50" r="45" fill="%s" stroke="%s" stroke-width="7"/>`, paper, ink)
@@ -1443,7 +1447,7 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 	var cells []*jsonschema.GridCellInput
 	var cols []float64
 	for i, sc := range samples {
-		svg, alt := thSymbolSVG(ctx, sc, symbolInk, ragColors)
+		svg, alt := thSymbolSVG(ctx, sc, ctx.symbolInkOn(fillTone{Color: "none"}, symbolInk), ragColors)
 		cells = append(cells, &jsonschema.GridCellInput{Fit: "contain", Icon: &jsonschema.IconInput{SVGData: svg, Alt: alt}})
 		textJSON := textBox{
 			Paragraphs:    []textPara{{Content: labels[i], Size: scaleBodyPt, Color: "dk1", Align: "l"}},

@@ -2,6 +2,9 @@ package patterns
 
 import (
 	"encoding/json"
+
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // Neutral surfaces and rules (go-slide-creator-pgdkp, go-slide-creator-8xsj3).
@@ -178,6 +181,41 @@ func tonalBandLine(tone fillTone) json.RawMessage {
 		LumOff int     `json:"lumOff,omitempty"`
 	}{tone.Color, 0.75, tone.LumMod, tone.LumOff})
 	return data
+}
+
+// neutraliseInkTints turns a dk1 neutral tint into a true grey when the
+// template's dk1 is a saturated dark (glasgow's navy #011451). An HSL
+// lumMod/lumOff tint keeps the hue and saturation, so "dk1 16%" on a navy ink
+// is a vivid periwinkle, not the quiet grey every other template gets
+// (go-slide-creator-saxwr). The tint then follows the first achromatic dark
+// of dk2 / tx2, so the grey stays the template's own; with none, it is the
+// grey of dk1's lightness at the same lumMod/lumOff. A template whose dk1 is
+// itself a near-neutral (black, charcoal) is left byte-identical.
+func neutraliseInkTints(ctx ExpandContext, shape *jsonschema.ShapeSpecInput) {
+	if shape == nil || len(shape.Fill) == 0 {
+		return
+	}
+	tone, ok := parseFillTone(shape.Fill)
+	if !ok || (tone.Color != "dk1" && tone.Color != "tx1") || tone.LumMod <= 0 || tone.LumMod+tone.LumOff != 100000 ||
+		tone.Alpha != 0 || tone.Tint != 0 || tone.Shade != 0 {
+		return
+	}
+	ink, ok := resolveThemeColor(ctx, "dk1")
+	if !ok || chroma(ink) <= nearBlackChroma {
+		return
+	}
+	for _, role := range []string{"dk2", "tx2"} {
+		if r, ok := resolveThemeColor(ctx, role); ok && chroma(r) <= nearBlackChroma && r.Luminance() < 0.1 {
+			tone.Color = role
+			shape.Fill = tone.fillJSON()
+			return
+		}
+	}
+	_, _, l := toHSL(ink)
+	g := uint8(l*255 + 0.5)
+	grey := applyLumModOff(svggen.Color{R: g, G: g, B: g, A: 1}, tone.LumMod, tone.LumOff)
+	data, _ := json.Marshal(grey.Hex())
+	shape.Fill = data
 }
 
 // neutralToneFor is neutralTone for a template whose dk1 is a chromatic dark
