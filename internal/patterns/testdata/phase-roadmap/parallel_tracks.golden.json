@@ -292,7 +292,11 @@
                     "row_span": 3,
                     "shape": {
                       "geometry": "rect",
-                      "fill": "none",
+                      "fill": {
+                        "color": "dk1",
+                        "lumMod": 4000,
+                        "lumOff": 96000
+                      },
                       "text": {
                         "align": "l",
                         "inset_bottom": 7,
