@@ -316,7 +316,12 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		frame.FooterTop, frame.HasFooter = ft, true
 		bottom = ft - gap
 	} else {
-		frame.FooterTop = h - edgeMargin
+		// No footer slot anywhere in the template: deck chrome (date,
+		// confidentiality, page number) is still drawn at the generator's
+		// default footer position, one text line above the edge margin. The
+		// bands stop above it, not on it (go-slide-creator-oxf9v).
+		frame.FooterTop = h - edgeMargin - defaultFooterTextClearEMU
+		bottom = frame.FooterTop
 	}
 
 	if hasTitle && titleEdge == TitleEdgeBottom {
@@ -541,6 +546,17 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 			top, found = r.Y, true
 		}
 	}
+	// Filled artwork in the bottom fifth of the slide (a footer band, a logo
+	// tab) is footer chrome as much as the placeholders on it: drawn content
+	// stops above it (go-slide-creator-jw11a).
+	for _, d := range layout.DecorRegions {
+		if d.Width <= 0 || d.Height < slideHeight/50 || d.Y < slideHeight*8/10 || d.Y+d.Height > slideHeight+slideHeight/50 {
+			continue
+		}
+		if !found || d.Y < top {
+			top, found = d.Y, true
+		}
+	}
 	return top, found
 }
 
@@ -597,6 +613,7 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 		}
 		left := max(ph.Bounds.X, 0)
 		right := TitleColumnRight(left, ph.Bounds.X+ph.Bounds.Width, slideWidth)
+		left, right = WidenTitleSpan(layout, left, right)
 		return left, right, right > left
 	}
 	return 0, 0, false
@@ -791,4 +808,59 @@ func frameTemplateGrid(layout, reference *types.LayoutMetadata) *types.TemplateG
 		return reference.TemplateGrid
 	}
 	return nil
+}
+
+// defaultFooterTextClearEMU is the height of one line of default-position
+// footer chrome (10.5pt text in its box) that the bands keep clear on a
+// template with no footer slot.
+const defaultFooterTextClearEMU int64 = 228600
+
+// AnnotateBodySpan records on every layout the horizontal extent of the
+// template's widest text-body column: the widest body or content placeholder
+// on a layout with a top title and no image, chart or table slot (a plain
+// text layout, not a photo variant or a divider). A layout without a body of
+// its own reads it through WidenTitleSpan (go-slide-creator-nlm6u).
+func AnnotateBodySpan(layouts []types.LayoutMetadata) {
+	var left, right int64
+	for i := range layouts {
+		l := &layouts[i]
+		var body, title *types.PlaceholderInfo
+		blocked := false
+		for j := range l.Placeholders {
+			ph := &l.Placeholders[j]
+			switch {
+			case ph.Type == types.PlaceholderTitle && title == nil:
+				title = ph
+			case ph.Type == types.PlaceholderImage || ph.Type == types.PlaceholderChart || ph.Type == types.PlaceholderTable:
+				blocked = true
+			case (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent) && !IsDisclosurePlaceholder(*ph) && ph.Role != types.PlaceholderRoleSectionNumber:
+				if body == nil || ph.Bounds.Width > body.Bounds.Width {
+					body = ph
+				}
+			}
+		}
+		if blocked || body == nil || title == nil || body.Bounds.Width <= 0 || EffectiveCanonicalType(l) != types.CanonicalLayoutOneContent {
+			continue
+		}
+		if w := body.Bounds.Width; w > right-left {
+			left, right = body.Bounds.X, body.Bounds.X+w
+		}
+	}
+	for i := range layouts {
+		layouts[i].BodySpanLeft, layouts[i].BodySpanRight = left, right
+	}
+}
+
+// WidenTitleSpan returns the content span of a layout without a body: the
+// title column [left, right], widened to the template's body column when the
+// title is indented past it by more than a quarter inch (a logo or artwork
+// beside the title) and the body column contains the title's right edge.
+// Templates whose title and body share their margins are unchanged.
+func WidenTitleSpan(layout *types.LayoutMetadata, left, right int64) (int64, int64) {
+	const indent = 228600 // 0.25in
+	bl, br := layout.BodySpanLeft, layout.BodySpanRight
+	if br <= bl || left < bl+indent || right > br {
+		return left, right
+	}
+	return bl, br
 }

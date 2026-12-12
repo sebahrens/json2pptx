@@ -309,6 +309,13 @@ type LayoutMetadata struct {
 	// file itself — master placeholders and footer artwork that the layout
 	// metadata does not carry (go-slide-creator-m2tlt).
 	TemplatePath string `json:"-"`
+
+	// BodySpanLeft/Right are the horizontal extent of the template's widest
+	// text-body column on a layout with no image slot (shared by every layout of
+	// the template; zero when none). A layout without a body of its own whose
+	// title is indented past that column (a logo beside the title) draws
+	// content across the column, not under the title (go-slide-creator-nlm6u).
+	BodySpanLeft, BodySpanRight int64 `json:"-"`
 }
 
 // DecorRegion is the bounding box of visible template artwork.

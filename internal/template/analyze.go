@@ -74,6 +74,7 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 	if analysis.Synthesis != nil {
 		NormalizeSyntheticLayouts(analysis.Layouts, analysis.Synthesis.SyntheticFiles)
 	}
+	AnnotateBodySpan(analysis.Layouts)
 	normalized, err := NormalizeLayoutFiles(reader, analysis.Layouts)
 	if err != nil {
 		return nil, fmt.Errorf("normalize template layouts: %w", err)

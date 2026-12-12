@@ -1206,6 +1206,9 @@ func TitleOnlyContentZone(layout *types.LayoutMetadata, slideWidth, slideHeight 
 	tBox := types.BoundingBox{X: title.X, Y: title.Y, Width: title.CX, Height: title.CY}
 	tEdge := template.ClassifyTitle(tBox, sw, sh)
 	leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
+	if tEdge == template.TitleEdgeTop {
+		leftEdge, rightEdge = template.WidenTitleSpan(layout, leftEdge, rightEdge)
+	}
 	titleBottom := title.Y + title.CY
 	if tEdge != template.TitleEdgeTop {
 		// A bottom or side title is not a band above the content.
