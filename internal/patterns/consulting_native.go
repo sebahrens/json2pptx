@@ -263,6 +263,16 @@ func (c *consultingCanvas) legendHeight(need float64) float64 {
 	return 44
 }
 
+// tableGrowFill is the share of the frame a grown responsibility or status
+// table (rows, legend and gap) may take at the next body step.
+const tableGrowFill = 0.8
+
+// growsTableType reports whether the table of this pattern may take a larger
+// body step than the 12pt floor when its rows leave room.
+func (c *consultingCanvas) growsTableType() bool {
+	return (c.name == "raci-matrix" || c.name == "status-board") && c.ctx.growsType()
+}
+
 // tableRowRoundingSlackPt is the headroom a table row keeps above its measured
 // height so EMU truncation never costs the last row.
 const tableRowRoundingSlackPt = 0.5
@@ -309,6 +319,21 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+44+c.ctx.Gap(8) <= c.h {
 			pt, need = c.tablePreferPt, bigger
 			c.table.MinimumFontSize = int(pt * 100)
+		}
+	}
+	// A responsibility or status table that is short for the frame takes the
+	// largest body step its rows still fill tableGrowFill of the frame at,
+	// rather than sitting at 12pt in the middle third (go-slide-creator-yuw4b).
+	if c.growsTableType() {
+		for _, step := range []float64{scaleLeadPt, scaleSubheadPt} {
+			if step <= pt {
+				break
+			}
+			if bigger, err := measure(step); err == nil && bigger+44+c.ctx.Gap(8) <= tableGrowFill*c.h {
+				pt, need = step, bigger
+				c.table.MinimumFontSize = int(pt * 100)
+				break
+			}
 		}
 	}
 	// The grid turns a row height into EMU through a percentage and truncates,

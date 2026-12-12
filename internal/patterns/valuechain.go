@@ -193,10 +193,10 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	var arrowFit valueChainArrowFit
 	var labelSize float64
 	if arrows {
-		arrowFit = fitValueChainArrows(ctx, vals.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt))
+		arrowFit = fitValueChainArrows(ctx, vals.Steps, ResolveSize(ovr.HeaderSize, scaleSubheadPt))
 		labelSize = arrowFit.labelPt
 	} else {
-		labelSize, _ = fitValueChainLabels(ctx, vals.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt))
+		labelSize, _ = fitValueChainLabels(ctx, vals.Steps, ResolveSize(ovr.HeaderSize, scaleSubheadPt))
 	}
 	descSize := ResolveSize(ovr.BodySize, sizeDenseCaptionPt)
 	cellAccentMode := ovr.CellAccentMode
@@ -742,7 +742,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	// (go-slide-creator-vo0j1, go-slide-creator-rxkt).
 	ovr := overridesOrZero[ValueChainOverrides](overrides)
 	if ovr.Style != valueChainStyleBoxes {
-		if fit := fitValueChainArrows(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt)); len(fit.unfit) > 0 {
+		if fit := fitValueChainArrows(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleSubheadPt)); len(fit.unfit) > 0 {
 			noun, verb, pronoun := "label", "has", "it"
 			if len(fit.unfit) > 1 {
 				noun, verb, pronoun = "labels", "have", "them"
@@ -751,7 +751,7 @@ func (vc *valueChain) PostExpandWarnings(ctx ExpandContext, values, overrides an
 				"%s: value-chain step %s %s %s a word wider than the step arrow at %d steps even at %.0fpt — the renderer breaks %s mid-word; shorten %s or use fewer steps",
 				ErrCodeTextExceedsShape, noun, listFirstN(fit.unfit), verb, len(v.Steps), fit.labelPt, pronoun, pronoun))
 		}
-	} else if size, unfit := fitValueChainLabels(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleBodyPt)); len(unfit) > 0 {
+	} else if size, unfit := fitValueChainLabels(ctx, v.Steps, ResolveSize(ovr.HeaderSize, scaleSubheadPt)); len(unfit) > 0 {
 		noun, verb, pronoun := "label", "does", "it"
 		if len(unfit) > 1 {
 			noun, verb, pronoun = "labels", "do", "them"

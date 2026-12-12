@@ -18,6 +18,10 @@ const (
 	treeBoxGapPt   = 8 // vertical gap between two boxes of one column
 	treeRuleWeight = 1.25
 	treeInsetPt    = 6 // text inset of a node box and a branch label
+	// treeSparsePitchFrac is how tall a leaf row of a sparse tree (two or three
+	// leaves) may stand, as a share of the frame: two leaves then take about
+	// two thirds of it instead of a band (go-slide-creator-yuw4b).
+	treeSparsePitchFrac = 0.37
 )
 
 // treeNode is one drawn node of a hierarchy; values are measured strings.
@@ -310,7 +314,7 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 	if worst >= 0 && leafNeed+treeBoxGapPt > pitch {
 		return c.refusePath(fmt.Sprintf(".nodes[%d]", worst), fmt.Sprintf("node %q needs %.0fpt at %.0fpt type but each of the %d rows holds %.0fpt; shorten it or draw fewer leaves", ns[worst].label, leafNeed, pt, L, pitch-treeBoxGapPt))
 	}
-	pitch = math.Min(pitch, math.Max(leafNeed+treeBoxGapPt, 112))
+	pitch = math.Min(pitch, math.Max(leafNeed+treeBoxGapPt, math.Max(112, treeSparsePitchFrac*c.h)))
 	H := pitch - treeBoxGapPt
 	y0 := (c.h - (float64(L)*pitch - treeBoxGapPt)) / 2
 	for i := range ns {

@@ -2,11 +2,11 @@
   "gap": 4,
   "row_gap": 8,
   "columns": [
-    16,
-    21,
-    21,
-    21,
-    21
+    19,
+    20.25,
+    20.25,
+    20.25,
+    20.25
   ],
   "rows": [
     {
@@ -109,8 +109,8 @@
       ]
     },
     {
-      "min_height": 96,
-      "max_height": 96,
+      "min_height": 74,
+      "max_height": 74,
       "cells": [
         {
           "shape": {
@@ -133,7 +133,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           },
           "accent_bar": {
@@ -168,7 +168,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -198,7 +198,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -228,7 +228,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -258,15 +258,15 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         }
       ]
     },
     {
-      "min_height": 96,
-      "max_height": 96,
+      "min_height": 74,
+      "max_height": 74,
       "cells": [
         {
           "shape": {
@@ -293,7 +293,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -323,7 +323,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -353,7 +353,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -383,7 +383,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         },
@@ -413,7 +413,7 @@
               "inset_right": 4
             },
             "adjustments": {
-              "adj": 22917
+              "adj": 29730
             }
           }
         }

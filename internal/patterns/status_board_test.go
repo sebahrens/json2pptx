@@ -45,7 +45,7 @@ func TestStatusBoardWordsValueColumnAndEmphasis(t *testing.T) {
 		t.Fatalf("worded board should set type above the 12pt floor, got %d", table.MinimumFontSize)
 	}
 	old := expand(`{"columns":["Scope","Delivery"],"rows":[{"workstream":"A","statuses":["green","amber"]},{"workstream":"B","statuses":["red","red"]},{"workstream":"C","statuses":["amber","green"]}]}`)
-	if old.Rows[0][1].Content != "●" || old.Rows[0][1].Conditional != nil || old.MinimumFontSize != 1200 {
-		t.Fatalf("existing spec must render as before: %+v", old.Rows[0][1])
+	if old.Rows[0][1].Content != "●" || old.Rows[0][1].Conditional != nil || old.MinimumFontSize < 1200 {
+		t.Fatalf("existing spec must keep its cells (and the 12pt floor or more: a short board takes the next body step, go-slide-creator-yuw4b): %+v", old.Rows[0][1])
 	}
 }

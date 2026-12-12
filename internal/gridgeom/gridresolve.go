@@ -700,32 +700,15 @@ func ResolveColumnsDTO(raw json.RawMessage, rows []jsonschema.GridRowInput) ([]f
 
 // ScalesToBand reports whether a slide's own grid is one of
 // bandScaledPatterns, placed by the composition policy. A process-flow of
-// short labels is not: a taller box around one word is a slab, and the flow
-// is reported as SPARSE_SINGLE_ROW_FLOW instead.
+// short labels is too: its text steps up the zoom ladder with the taller
+// boxes, so a box around one word is a card with display type, not a slab
+// (go-slide-creator-yuw4b); the flow is still reported as
+// SPARSE_SINGLE_ROW_FLOW, as the content is what is thin.
 func ScalesToBand(input *jsonschema.ShapeGridInput) bool {
 	if !ComposesSlideBlock(input) || !strings.HasPrefix(input.Source, PatternSourcePrefix) {
 		return false
 	}
-	name := strings.TrimPrefix(input.Source, PatternSourcePrefix)
-	if !bandScaledPatterns[name] {
-		return false
-	}
-	if name != "process-flow" {
-		return true
-	}
-	cells, chars := 0, 0
-	for _, row := range input.Rows {
-		for _, cell := range row.Cells {
-			if cell == nil || cell.Shape == nil {
-				continue
-			}
-			if parts := CellTextParts(cell.Shape.Text); len(parts) > 0 {
-				cells++
-				chars += len(parts[0])
-			}
-		}
-	}
-	return cells > 0 && float64(chars)/float64(cells) >= SparseFlowMaxAvgChars
+	return bandScaledPatterns[strings.TrimPrefix(input.Source, PatternSourcePrefix)]
 }
 
 // ZoomsSlideBlock reports whether a slide's own grid is a full-slide pattern
