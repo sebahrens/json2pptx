@@ -141,14 +141,28 @@ func firstOr(v []int, def int) int {
 	return def
 }
 
-// placeholderTableGrowCeiling is the size a table in a template's table
-// placeholder may grow to: the placeholder's own text size (hundredths of a
-// point; 14pt when the template sets none), held to the 14-18pt table steps, so
-// a table beside 20pt placeholder text is not left at 12pt
-// (go-slide-creator-5del1).
-func placeholderTableGrowCeiling(placeholderSize int) int {
-	if placeholderSize <= 0 {
-		return tableGrowSteps[0]
+// placeholderTableGrowCeiling is the size a table in a template's table or body
+// placeholder may grow to: the text size the placeholder sets or inherits
+// (hundredths of a point; layout, then the master's body style, level 1), the
+// same size the body-text policy starts from, held to the 14-20pt table steps.
+// An unknown size (0) is the 14pt floor. Under a deck type scale it is at least
+// the ceiling a drawn grid takes (TableGrowCeilingFor), so a table in a
+// placeholder reaches the type of the same table drawn
+// (go-slide-creator-5del1, go-slide-creator-k9xyl).
+func placeholderTableGrowCeiling(placeholderSize int, typeScale string) int {
+	size := min(max(placeholderSize, tableGrowSteps[0]), tableGrowSteps[len(tableGrowSteps)-1])
+	return max(size, TableGrowCeilingFor(typeScale, float64(placeholderSize)/100))
+}
+
+// placeholderTextSizeHPt is the text size of a content placeholder: its own
+// declared size, else the size its layout's master gives body text (0 when
+// neither declares one).
+func (ctx *singlePassContext) placeholderTextSizeHPt(shape *shapeXML, layoutID string) int {
+	if size := extractFontSizeFromShape(shape); size > 0 {
+		return size
 	}
-	return min(max(placeholderSize, tableGrowSteps[0]), tableGrowSteps[len(tableGrowSteps)-1])
+	if st, ok := ctx.inheritedBodyStyle(layoutID); ok {
+		return st.SizeHPt
+	}
+	return 0
 }
