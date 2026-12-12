@@ -772,7 +772,15 @@ func placeholderIDStr(ph types.PlaceholderInfo) string {
 // compose slide can always be placed on: the title canvas when the template has
 // one (so the slide keeps its heading), else the bare Blank layout.
 func CompositionFallbackLayoutID(layouts []types.LayoutMetadata) (string, bool) {
-	for _, canonical := range []string{"blank-title", "blank-canvas", "blank"} {
+	canvases := []string{"blank-title", "blank-canvas", "blank"}
+	// A layout the template tags as a canvas comes before the nearest usable
+	// stand-in for blank-title, which may be the cover.
+	for _, canonical := range canvases {
+		if id, ok := layout.ResolveCanonicalLayoutIDStrict(canonical, layouts); ok && id != canonical {
+			return id, true
+		}
+	}
+	for _, canonical := range canvases {
 		if id, ok := layout.ResolveCanonicalLayoutID(canonical, layouts); ok && id != canonical {
 			return id, true
 		}
