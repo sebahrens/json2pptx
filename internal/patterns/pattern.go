@@ -174,6 +174,13 @@ type ExpandContext struct {
 	// framed marks a context AtFrame has already mapped to the reference
 	// frame: its sizes are reference sizes and it is not mapped again.
 	framed bool
+	// FrameStep is the fallback ladder step the context expands at
+	// (shapegrid.FrameStepScale): 0 is the full frame scale, higher steps
+	// lower it toward 1 for a pattern that does not fit (go-slide-creator-8gvch).
+	FrameStep int
+	// FrameFixed says the caller owns the ladder (a compose envelope retries
+	// all its segments at one step), so a pattern expands at FrameStep alone.
+	FrameFixed bool
 }
 
 // themeFonts returns the theme typefaces the writer resolves a shape's text

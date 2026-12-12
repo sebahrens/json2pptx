@@ -21,7 +21,7 @@ func (c ExpandContext) FrameScale() float64 {
 	if c.framed {
 		return 1
 	}
-	return shapegrid.FrameScaleFor(c.SlideWidth, c.SlideHeight, c.TemplateBodyPt())
+	return shapegrid.FrameStepScale(shapegrid.FrameScaleFor(c.SlideWidth, c.SlideHeight, c.TemplateBodyPt()), c.FrameStep)
 }
 
 // AtFrame returns the context mapped to the reference frame, and the factor k

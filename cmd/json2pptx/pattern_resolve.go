@@ -27,6 +27,47 @@ type PatternInput = deckinput.PatternInput
 // typed Values/Overrides/CellOverrides, validates, and expands to a
 // ShapeGridInput. Returns the expanded grid, any warnings, and an error.
 func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Registry) (*jsonschema.ShapeGridInput, []string, error) {
+	if p != nil && p.FrameStep > ctx.FrameStep {
+		ctx.FrameStep = p.FrameStep
+	}
+	grid, warnings, err := expandPatternAt(p, ctx, reg)
+	if ctx.FrameFixed || ctx.FrameScale() == 1 || !patternExpansionRefused(err, warnings) {
+		return grid, warnings, err
+	}
+	// A pattern the reference frame refuses (a floor, a cell overrun, a label
+	// that wraps in a narrow portrait frame) is retried at a lower frame
+	// scale, stepping toward 1 (the pre-frame behaviour); the largest scale
+	// that fits wins and a pattern never fails because of the framing alone
+	// (go-slide-creator-8gvch).
+	for step := ctx.FrameStep + 1; step <= shapegrid.FrameSteps; step++ {
+		retry := ctx
+		retry.FrameStep = step
+		g, w, e := expandPatternAt(p, retry, reg)
+		grid, warnings, err = g, w, e
+		if !patternExpansionRefused(e, w) {
+			break
+		}
+	}
+	return grid, warnings, err
+}
+
+// patternExpansionRefused reports whether an expansion failed or carries a
+// finding that blocks it at a readable size.
+func patternExpansionRefused(err error, warnings []string) bool {
+	if err != nil {
+		return true
+	}
+	for _, w := range warnings {
+		for _, code := range []string{patterns.ErrCodeBodyTooLong, patterns.ErrCodeNodeLabelTooLong, patterns.ErrCodeFitOverflow, patterns.ErrCodeTextExceedsShape, patterns.ErrCodeHeadlineTooLong} {
+			if strings.HasPrefix(w, code) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func expandPatternAt(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Registry) (*jsonschema.ShapeGridInput, []string, error) {
 	// The block is read by the one decoder every surface uses — the pattern
 	// lookup, the inspection of the raw payload against the pattern's own
 	// decoder, the typed unmarshal, the pattern's Validate and the callout
@@ -101,6 +142,7 @@ func expandPattern(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.Re
 	}
 	stampPatternTypeScale(grid, mode)
 	grid.StampBodyPt(templateBodyPt)
+	grid.StampFrameStep(ctx.FrameStep)
 	stampPatternMeasureFonts(grid, jsonschema.MeasureFonts{Major: expandCtx.Theme.TitleFont, Minor: expandCtx.Theme.BodyFont})
 
 	// Optional PostExpandWarner interface: patterns can surface structured
@@ -411,6 +453,9 @@ func expandNestedCellPatterns(grid *jsonschema.ShapeGridInput, ctx patterns.Expa
 func expandNestedCellPatternsInBounds(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, parentBounds pptx.RectEmu, reg *patterns.Registry, slideBlock bool) error {
 	if !hasNestedCellPattern(grid) && !hasRegionsStack(grid) {
 		return nil
+	}
+	if grid.FrameStep > ctx.FrameStep {
+		ctx.FrameStep = grid.FrameStep
 	}
 	rebalanceRegionsStack(grid, ctx, parentBounds)
 	rebalanceRegionsColumns(grid, ctx, parentBounds)

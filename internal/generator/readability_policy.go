@@ -58,7 +58,9 @@ type ReadabilityFindingInput struct {
 func FramedMinReadableHPt(mode tokens.ViewingMode, role tokens.TextRole, frame float64) int {
 	min := tokens.MinReadableHPt(mode, role)
 	if frame > 0 && frame != 1 {
-		return int(math.Round(float64(min) * frame))
+		// One hundredth of a point of slack: a size scaled by k is written
+		// rounded to the hundredth, so 18pt at k=2 can land on 35.99.
+		return int(math.Round(float64(min)*frame)) - 1
 	}
 	return min
 }

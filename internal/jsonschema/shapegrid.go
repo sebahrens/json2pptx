@@ -69,6 +69,28 @@ type ShapeGridInput struct {
 	// pane grows to the template's ceiling and not to a pane-width one
 	// (go-slide-creator-jbugk). Never read from JSON.
 	BodyPt float64 `json:"-"`
+
+	// FrameStep is the fallback ladder step this grid resolves at
+	// (shapegrid.FrameStepScale): 0 is the full frame scale its slide size
+	// gives, higher steps lower it toward 1. StampFrameStep hands it to nested
+	// grids. Never read from JSON.
+	FrameStep int `json:"-"`
+}
+
+// StampFrameStep sets the frame ladder step on g and on every grid nested in
+// its cells. step <= 0 changes nothing.
+func (g *ShapeGridInput) StampFrameStep(step int) {
+	if g == nil || step <= 0 {
+		return
+	}
+	g.FrameStep = step
+	for i := range g.Rows {
+		for _, cell := range g.Rows[i].Cells {
+			if cell != nil {
+				cell.Grid.StampFrameStep(step)
+			}
+		}
+	}
 }
 
 // StampBodyPt sets the template body size on g and on every grid nested in its

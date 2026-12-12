@@ -276,3 +276,25 @@ func FrameRectEMU(r pptx.RectEmu, k float64) pptx.RectEmu { return frameRect(r, 
 
 // FramePointsEMU is one reference point in the real frame, in EMU.
 func FramePointsEMU(pt, k float64) int64 { return int64(math.Round(pt * k * types.EMUPerPoint)) }
+
+// FrameSteps is the number of lower frame scales the fallback ladder tries
+// after the full one; step FrameSteps is the pre-frame behaviour (k = 1).
+const FrameSteps = 4
+
+// frameStepShare is the share of the full scale's distance from 1 each ladder
+// step keeps: step 0 is the full frame scale, the last is the unscaled slide.
+var frameStepShare = [FrameSteps + 1]float64{1, 0.75, 0.5, 0.25, 0}
+
+// FrameStepScale is the frame scale at ladder step step for a slide whose full
+// frame scale is full: a pattern the reference frame refuses is retried at a
+// lower step, down to 1, the behaviour before frame scaling, and never fails
+// because of the framing alone (go-slide-creator-8gvch).
+func FrameStepScale(full float64, step int) float64 {
+	if full == 1 || step <= 0 {
+		return full
+	}
+	if step > FrameSteps {
+		step = FrameSteps
+	}
+	return math.Round((1+(full-1)*frameStepShare[step])*1000) / 1000
+}

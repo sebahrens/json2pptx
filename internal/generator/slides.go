@@ -217,6 +217,13 @@ type SlideSpec struct {
 	// Keys are the shape IDs in RawShapeXML; values retain emitted paragraph
 	// order, including empty paragraphs. Native template chrome is not included.
 	GridTextRoles map[uint32][]tokens.TextRole
+	// GridFrameScale is the frame scale (shapegrid.Grid.FrameScale) the grid's
+	// text was written at; its readability floors scale with it. 0 or 1 is the
+	// unscaled frame.
+	GridFrameScale float64
+	// GridFrameStep is the fallback ladder step the grid was converted at; the
+	// caller lowers it when generation refuses the slide.
+	GridFrameStep int
 	// OverlayShapeXML holds free-floating shapes (badges, arrows, lines) that
 	// must paint ON TOP of everything else on the slide. They are kept separate
 	// from RawShapeXML because raw grid shapes go in at the START of the spTree

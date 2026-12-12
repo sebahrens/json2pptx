@@ -647,7 +647,7 @@ func GridFrameScale(input *jsonschema.ShapeGridInput, slideWidth, slideHeight in
 	if !engineSourced(input) {
 		return 1
 	}
-	return shapegrid.FrameScaleFor(slideWidth, slideHeight, input.BodyPt)
+	return shapegrid.FrameStepScale(shapegrid.FrameScaleFor(slideWidth, slideHeight, input.BodyPt), input.FrameStep)
 }
 
 // gridFrameScaleFor is GridFrameScale for a grid whose body size is bodyPt
@@ -656,7 +656,7 @@ func gridFrameScaleFor(input *jsonschema.ShapeGridInput, slideWidth, slideHeight
 	if !engineSourced(input) {
 		return 1
 	}
-	return shapegrid.FrameScaleFor(slideWidth, slideHeight, math.Max(input.BodyPt, bodyPt))
+	return shapegrid.FrameStepScale(shapegrid.FrameScaleFor(slideWidth, slideHeight, math.Max(input.BodyPt, bodyPt)), input.FrameStep)
 }
 
 // SetGridScale sets the grid's frame scale or canvas scale from the slide size
