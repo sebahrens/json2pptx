@@ -6,9 +6,11 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// go-slide-creator-b7qqg.13: blue-corporate's title inherits b="1" from the
-// master titleStyle and spc="300" from the Blank + Title layout lstStyle. Both
-// widen every line, so the measured title band needs them.
+// go-slide-creator-b7qqg.13: blue-corporate's title inherits spc="300" from the
+// Blank + Title layout lstStyle, which widens every line, so the measured title
+// band needs it. The master titleStyle's b="1" does NOT reach the render: the
+// layout's level 1 declares a defRPr and the generator writes b="0" over it
+// (stripLstStyleBold), so the measured weight is regular (go-slide-creator-7iznd).
 func TestTitlePlaceholderInheritsBoldAndLetterSpacing(t *testing.T) {
 	reader, err := OpenTemplate("../../templates/blue-corporate.pptx")
 	if err != nil {
@@ -27,8 +29,8 @@ func TestTitlePlaceholderInheritsBoldAndLetterSpacing(t *testing.T) {
 			if ph.Type != types.PlaceholderTitle {
 				continue
 			}
-			if !ph.TextBold || ph.CharSpacingHPt != 300 || ph.TextCaps {
-				t.Fatalf("title style = bold %v spc %d caps %v, want bold, spc 300, caps not measured", ph.TextBold, ph.CharSpacingHPt, ph.TextCaps)
+			if ph.TextBold || ph.CharSpacingHPt != 300 || ph.TextCaps {
+				t.Fatalf("title style = bold %v spc %d caps %v, want regular, spc 300, caps not measured", ph.TextBold, ph.CharSpacingHPt, ph.TextCaps)
 			}
 			return
 		}

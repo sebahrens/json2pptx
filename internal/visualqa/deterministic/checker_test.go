@@ -68,9 +68,10 @@ func TestScoreFromFindings_WithFindings(t *testing.T) {
 
 	ds := ScoreFromFindings(findings, 3)
 
-	// Slide 0: shrink_or_split(-15) + review(-5) + info(0) = 80
-	if ds.PerSlide[0].Score != 80 {
-		t.Errorf("slide 0 score = %d, want 80", ds.PerSlide[0].Score)
+	// Slide 0: shrink_or_split(-15) + footer_collision(-25, a composition
+	// fault: go-slide-creator-rvdsy) + info(0) = 60
+	if ds.PerSlide[0].Score != 60 {
+		t.Errorf("slide 0 score = %d, want 60", ds.PerSlide[0].Score)
 	}
 	// Slide 1: review(-5) = 95
 	if ds.PerSlide[1].Score != 95 {
@@ -80,9 +81,9 @@ func TestScoreFromFindings_WithFindings(t *testing.T) {
 	if ds.PerSlide[2].Score != 100 {
 		t.Errorf("slide 2 score = %d, want 100", ds.PerSlide[2].Score)
 	}
-	// Overall: (80 + 95 + 100) / 3 = 91
-	if ds.OverallScore != 91 {
-		t.Errorf("overall = %d, want 91", ds.OverallScore)
+	// Overall: (60 + 95 + 100) / 3 = 85
+	if ds.OverallScore != 85 {
+		t.Errorf("overall = %d, want 85", ds.OverallScore)
 	}
 	// Slide 1's only finding is title_wraps, which is exempt from the
 	// problem-slide count: a 44pt headline running to two lines is ordinary

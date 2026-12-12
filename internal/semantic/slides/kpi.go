@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -94,7 +95,7 @@ func KPIDegradeReason(body map[string]any) string {
 // kpiPatternPlan is the single decision behind compile, explain and validate:
 // the pattern a payload compiles to, or the reason it cannot.
 func kpiPatternPlan(body map[string]any) (pattern, reason string) {
-	cells, _ := kpiCells(body)
+	cells, field := kpiCells(body)
 
 	// kpi-Nup is registered only for N in 2..6. Outside that range there is no
 	// matching pattern, so the slide degrades to a safe content slide. The count
@@ -116,19 +117,43 @@ func kpiPatternPlan(body map[string]any) (pattern, reason string) {
 	// raw preflight for the one kind that has a natural fallback (see
 	// internal/semantic/preflight.go).
 	if err := deckinput.ValidatePattern(&deckinput.PatternInput{Name: name, Values: values}, patterns.Default()); err != nil {
-		return "", kpiBudgetReason(name, err)
+		return "", kpiBudgetReasonFor(name, field, err)
 	}
 	return name, ""
 }
 
-// kpiBudgetReason turns a pattern validation failure into one readable clause,
-// naming the pattern that was lost and the first budget that broke.
+// kpiBudgetReason is kpiBudgetReasonFor for the kpis field.
 func kpiBudgetReason(pattern string, err error) string {
-	first := strings.TrimSpace(strings.SplitN(err.Error(), "\n", 2)[0])
-	if strings.TrimSpace(strings.TrimPrefix(first, pattern+":")) == "" {
+	return kpiBudgetReasonFor(pattern, "kpis", err)
+}
+
+// kpiAuthoredFields maps the kpi-Nup cell fields a pattern validation names to
+// the fields the DeckSpec author wrote.
+var kpiAuthoredFields = map[string]string{"big": "value", "small": "label", "sub": "delta", "comparator": "comparator"}
+
+var kpiCellPath = regexp.MustCompile(`values\[(\d+)\]\.(big|small|sub|comparator)`)
+
+// kpiBudgetReasonFor turns a pattern validation failure into one readable
+// clause: every budget that broke at once, not the first, each under the
+// authored field name (kpis[0].delta, not values[0].sub), so one validate
+// round fixes them all (go-slide-creator-zlrli).
+func kpiBudgetReasonFor(pattern, field string, err error) string {
+	var clauses []string
+	for _, line := range strings.Split(err.Error(), "\n") {
+		line = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), pattern+":"))
+		if line == "" {
+			continue
+		}
+		line = kpiCellPath.ReplaceAllStringFunc(line, func(m string) string {
+			sub := kpiCellPath.FindStringSubmatch(m)
+			return fmt.Sprintf("%s[%s].%s", field, sub[1], kpiAuthoredFields[sub[2]])
+		})
+		clauses = append(clauses, line)
+	}
+	if len(clauses) == 0 {
 		return fmt.Sprintf("the metrics do not fit %s", pattern)
 	}
-	return first
+	return pattern + ": " + strings.Join(clauses, "; ")
 }
 
 // compileKPIFallback renders the metrics as "Big — Small" bullets on a content

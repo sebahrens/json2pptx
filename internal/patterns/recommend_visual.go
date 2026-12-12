@@ -445,7 +445,16 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 		}
 	}
 
-	// If nothing scored above threshold, add raw_shape_grid as fallback.
+	// If nothing scored above threshold, an intent that states a count of
+	// things (three forces, eight categories) gets the pattern fallback the
+	// pattern recommender gives it; only an intent with no stated structure
+	// reaches raw_shape_grid (go-slide-creator-izxmp).
+	if len(filtered) == 0 {
+		if n := statedItemCount(intentLower, hints); n >= 2 && n <= 12 {
+			fb := fallbackCandidate(reg, &ContentHints{ItemCount: n}, nil, false)
+			filtered = append(filtered, VisualCandidate{Category: VisualCategoryPattern, Name: fb.PatternName, Score: fb.Score, Rationale: fb.Rationale, ConfidenceBand: confidenceLow})
+		}
+	}
 	if len(filtered) == 0 {
 		filtered = append(filtered, VisualCandidate{
 			Category:       VisualCategoryShapeGrid,
@@ -973,7 +982,11 @@ func scoreDiagrams(intentLower string) []VisualCandidate {
 		if !readyDiagrams[r.diagramType] {
 			continue
 		}
-		score := scoreKeywords(r.keywords, intentLower, r.baseScore)
+		text := intentLower
+		if r.diagramType == "venn" {
+			text = vennIntentText(intentLower)
+		}
+		score := scoreKeywords(r.keywords, text, r.baseScore)
 		if score < 0.3 {
 			continue
 		}

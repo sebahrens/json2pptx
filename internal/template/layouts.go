@@ -326,7 +326,7 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 		}
 		switch phType {
 		case types.PlaceholderTitle:
-			applyInheritedTitleText(&info, &shape, masterFonts)
+			applyInheritedTitleText(&info, &shape, masterFonts, ph.Type != "ctrTitle")
 		case types.PlaceholderBody, types.PlaceholderContent:
 			applyInheritedBodyText(&info, &shape, masterFonts)
 		}

@@ -44,6 +44,7 @@ const (
 	slideChangeMoved      = "moved"      // same content, reordered relative to its neighbours
 	slideChangeRenumbered = "renumbered" // same content and order, index shifted by an insert or removal
 	slideChangeNotesOnly  = "notes_only" // only speaker notes differ
+	slideChangeSameLook   = "same_look"  // content or kind differs, the rendered slide is identical
 	slideChangeRemoved    = "removed"    // gone since the baseline; carries no index
 )
 
@@ -423,6 +424,11 @@ func survivingSlideChange(before, after slideState, restyled, inOrder, shifted b
 	switch {
 	case before.Visual != after.Visual && !sameRender:
 		return slideChangeEdited
+	case before.Visual != after.Visual:
+		// A replaced slide (another kind, a field the render ignores) that
+		// draws the same pixels: listed so the swap is seen to have landed,
+		// without a thumbnail to pull (go-slide-creator-x3w0c).
+		return slideChangeSameLook
 	case restyled && !sameRender:
 		return slideChangeRestyled
 	case !inOrder:
@@ -902,7 +908,7 @@ func (d *deckRevisionDiff) summary() string {
 		counts[c.Change]++
 	}
 	var parts []string
-	for _, class := range []string{slideChangeEdited, slideChangeInserted, slideChangeRemoved, slideChangeRestyled, slideChangeMoved, slideChangeNotesOnly, slideChangeRenumbered} {
+	for _, class := range []string{slideChangeEdited, slideChangeInserted, slideChangeRemoved, slideChangeRestyled, slideChangeMoved, slideChangeNotesOnly, slideChangeSameLook, slideChangeRenumbered} {
 		if n := counts[class]; n > 0 {
 			parts = append(parts, fmt.Sprintf("%d %s", n, class))
 		}

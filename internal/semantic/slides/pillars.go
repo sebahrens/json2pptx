@@ -283,9 +283,9 @@ func (r pillarsResolution) panelBudgetIssue(house bool, objective string) pillar
 			return pillarsResolution{path: field, problem: problem}
 		}
 	}
-	titleMax, bodyMax, bulletMax := 80, 8, 200
+	titleMax, bodyMax, bulletMax := pillarPanelTitleMax, pillarPanelBodyMax, pillarPanelBulletMax
 	if house {
-		titleMax, bodyMax, bulletMax = 60, 5, 120
+		titleMax, bodyMax, bulletMax = pillarHouseTitleMax, pillarHouseBodyMax, 120
 	}
 	for i, item := range r.items {
 		if field, problem := pillarBudget(item, i, titleMax, bodyMax, bulletMax, !house); problem != "" {

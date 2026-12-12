@@ -331,7 +331,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindKPISnapshot: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; delta ≤12 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤24 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
+		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤40; delta ≤12 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤24 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
 		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys},
 	}, compositionFields()), universalFields()),
 	KindChartInsight: withFields(withFields(map[string]payloadField{
@@ -453,8 +453,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindPillars: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
-		"pillars":   {typ: "array", desc: "3–12 named elements; each {title, body?}; a bare name is fine, no filler. Body: short bullet strings (0–5); one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
-		"objective": strField("Strategy-house objective, drawn in the gabled roof; supply with foundation."),
+		"pillars":   {typ: "array", desc: "3–12 named elements; each {title ≤60 chars, body?: [string] — an array, never one string; ≤5 items of ≤120 chars}; a bare name is fine, no filler; one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
+		"objective": strField("Strategy-house objective (≤140 chars), drawn in the gabled roof; supply with foundation."),
 		"beam":      strField("Optional cross-cutting band between the roof and the pillars of a strategy house (something every pillar shares)."),
 		"foundation": {typ: "string", schema: pillarsFoundationSchema,
 			desc: "Strategy-house foundation; supply with objective. A string is one band. A list is 1–3 levels, top to bottom — one level per kind of enabler — where each level is a string (a full-width band) or a list of 2–5 short strings (a row of cells), e.g. [\"Shared platform\", [\"People\", \"Data\", \"Controls\"]]. Separate enablers belong in a split level, not joined into one string."},
@@ -463,7 +463,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindOrg: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"nodes":    {typ: "array", desc: "Up to 16 reporting nodes, in any order. Each has id, name, optional title and parent id; a node with no parent is a root (several allowed), 5 levels, 8 reports each.", itemKeys: orgNodeKeys, itemRequired: []string{"id", "name"}},
+		"nodes":    {typ: "array", desc: "Up to 16 reporting nodes, in any order. Each has id, name, optional title (name and title ≤80 chars) and parent id; a node with no parent is a root (several allowed), 5 levels, 8 reports each.", itemKeys: orgNodeKeys, itemRequired: []string{"id", "name"}},
 	}, compositionFields()), universalFields()),
 	KindTeam: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),

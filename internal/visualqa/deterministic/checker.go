@@ -63,6 +63,10 @@ var CompositionFaultWeight = map[string]int{
 	patterns.ErrCodeTextWrapsNarrow:     25,
 	patterns.ErrCodeSiblingSizeMismatch: 25,
 	patterns.ErrCodeContentOverChrome:   25,
+	// Content on the footer band is a visible fault the author can fix in the
+	// spec (another layout, fewer items); it scored 100 on four Fable-test
+	// decks (go-slide-creator-rvdsy).
+	patterns.ErrCodeFooterCollision: 25,
 }
 
 // unfixableImbalance reports a VERTICAL_IMBALANCE that names no edit
