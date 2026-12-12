@@ -112,7 +112,7 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 		}
 	}
 	for j, label := range cols {
-		if err := c.text(labelW+float64(j)*cellW, 0, cellW, headerH, []textPara{visualP(label, 12, true)}); err != nil {
+		if err := c.textTight(labelW+float64(j)*cellW, 0, cellW, headerH, []textPara{visualP(label, 12, true)}); err != nil {
 			return err
 		}
 	}
@@ -152,7 +152,7 @@ func heatmapRanges(values []any, ncols int, scale string) (los, his []float64) {
 func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directions []string, los, his []float64, labelW, headerH, cellW, cellH float64) error {
 	for i, label := range rows {
 		y := headerH + float64(i)*cellH
-		if err := c.text(0, y, labelW, cellH, []textPara{visualP(label, 12, true)}); err != nil {
+		if err := c.textTight(0, y, labelW, cellH, []textPara{visualP(label, 12, true)}); err != nil {
 			return err
 		}
 		nums, _ := values[i].([]any)
@@ -166,7 +166,7 @@ func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directio
 			}
 			value := visualP(fmt.Sprintf("%g", n), 10, false)
 			value.Color = heatmapInk(c.ctx, tone, intensity)
-			if err := c.text(x, y, cellW-1, cellH-1, []textPara{value}); err != nil {
+			if err := c.textTight(x, y, cellW-1, cellH-1, []textPara{value}); err != nil {
 				return err
 			}
 		}
