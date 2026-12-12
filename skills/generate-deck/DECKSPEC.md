@@ -81,11 +81,11 @@ product wrote (`__FILL__`, "Replace with …", an `<instruction>` value) is a
 blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included. Run
 `validate_deck_spec` before rendering and fix findings at their `path`.
 
-Visuals have content limits: an out-of-range visual degrades to readable
-bullets or another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
+Visuals have content limits: an out-of-range visual degrades to bullets
+or another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
 each over-budget item with the budget in `remediation.primary.params`
 (`max_chars`, or `min_items` / `max_items` for a count). `SEMANTIC_DENSITY`
-only advises; the visual stays. Shorten, split or change the count; never
+only advises. Shorten, split or change the count; never
 truncate facts. After render, `explanation_summary.pattern` confirms the
 visual landed (a degraded slide reports its compiled `layout` /
 `visual_family`).
@@ -97,7 +97,7 @@ max_lines, min_items, max_items, basis, note}`. `basis: "measured"` budgets
 tightest shipped template (`budget_basis.templates`); `basis: "fixed"`
 budgets hold everywhere; `note` states the tighter lengths at higher item
 counts, and a finding's `max_chars` is the length for the slide's own count.
-Call it with your template before writing titles and takeaways. What the
+Call it with your template before writing titles/takeaways. What the
 numbers do not say:
 
 | Kind | Authoring consequence |
@@ -114,7 +114,7 @@ numbers do not say:
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` makes bars to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints`, or found from its placeholders (`chart_insight`, `table`, `image_case`, 2-point `executive_summary`; also `title`, `closing`), takes what fits, or the one in `layout`: `SEMANTIC_LAYOUT_ROUTE` says which. `quality.native`: share in placeholders. |
+| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints`, or found from placeholders (`chart_insight`, `table`, `image_case`, 2-point `executive_summary`; also `title`, `closing`), takes what fits, or the one in `layout` (a title-only one also draws a pattern): `SEMANTIC_LAYOUT_ROUTE` says which. `quality.native`: share in placeholders. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
@@ -189,9 +189,9 @@ it was validated or rendered on, so a call's `template` change shows as
 (`fork: true`: new deck). Handles are process-local and expire after an hour; keep
 the source spec.
 The default filename carries a digest of the spec; an explicit
-`output_filename` may overwrite an earlier artifact (check `overwrote`).
+`output_filename` may overwrite an earlier file (check `overwrote`).
 
-`raw_json2pptx` is a deliberate escape hatch inside a DeckSpec. Its
+`raw_json2pptx` is an escape hatch inside a DeckSpec. Its
 `slide` must be a structurally valid raw slide with renderable content, its
 `pattern` values pass the pattern schema, and `meta.design_mode` constrains
 it like a raw deck (a raw hex fill or absolute font size is refused in
