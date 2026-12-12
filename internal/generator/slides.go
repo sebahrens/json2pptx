@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -536,6 +537,11 @@ func createSlideFromLayout(layoutData []byte, slideNum int, masterPositions map[
 			phOnly = append(phOnly, shape)
 		}
 	}
+	for i := range phOnly {
+		if tb := phOnly[i].TextBody; tb != nil && tb.ListStyle != nil {
+			tb.ListStyle.Inner = stripRelBlipFills(tb.ListStyle.Inner)
+		}
+	}
 	layout.CommonSlideData.ShapeTree.Shapes = phOnly
 	attachLayoutFrames(layout.CommonSlideData.ShapeTree.Shapes, layoutData)
 
@@ -552,6 +558,26 @@ func createSlideFromLayout(layoutData []byte, slideNum int, masterPositions map[
 	}
 
 	return slide, nil
+}
+
+// relBlipFillRE matches a picture fill (text blipFill) element.
+var relBlipFillRE = regexp.MustCompile(`(?s)<(?:\w+:)?blipFill\b[^>]*>.*?</(?:\w+:)?blipFill>`)
+
+// stripRelBlipFills removes picture fills from a copied lstStyle. The fill
+// points at a relationship of the LAYOUT part; the slide has no such
+// relationship, so the copy would dangle. The slide placeholder still inherits
+// the fill from the layout's own lstStyle, so the look is kept
+// (go-slide-creator-98j1d).
+func stripRelBlipFills(inner string) string {
+	if !strings.Contains(inner, "blipFill") {
+		return inner
+	}
+	return relBlipFillRE.ReplaceAllStringFunc(inner, func(m string) string {
+		if strings.Contains(m, "r:embed") || strings.Contains(m, "r:link") {
+			return ""
+		}
+		return m
+	})
 }
 
 // resolveEmptyTransforms fills in missing transforms from the slide master.
