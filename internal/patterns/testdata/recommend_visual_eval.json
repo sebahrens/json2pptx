@@ -11,7 +11,7 @@
     {"intent": "a strategy house with four pillars and two enabling layers underneath", "expect": ["strategy-house"]},
     {"intent": "five option cards (not six)", "expect": ["card-grid"]},
     {"intent": "a sales funnel with conversion rates", "expect": ["funnel"]},
-    {"intent": "an org chart of 7 people", "expect": ["org_chart"]},
+    {"intent": "an org chart of 7 people", "expect": ["org-chart"]},
     {"intent": "before / after of a process", "expect": ["before-after"]},
     {"intent": "a five-stage maturity model showing where we are", "expect": ["journey-maturity-model"]},
     {"intent": "eight customer quotes", "expect": ["quote-cluster"]},

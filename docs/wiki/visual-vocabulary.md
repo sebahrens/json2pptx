@@ -146,7 +146,7 @@ slides:
 | Migration plan | `roadmap` with `milestone`s and `parallel_tracks` | "Three phases decommission the warehouse by the end of 2028" |
 | KPI before / after | `comparison` with `connectors: true`, `highlight_column: right` | "Four KPIs move: the load window drops from 9.5 h to 1.5 h" |
 | Data flow / process | `process` (≤ 8 steps) or svggen `swimlane` (raw) | — |
-| Delivery governance | `org` (≤ 7 nodes) | — |
+| Delivery governance | `org` (≤ 16 nodes) | — |
 
 ## Risk assurance (internal audit, SOX, ITGC)
 

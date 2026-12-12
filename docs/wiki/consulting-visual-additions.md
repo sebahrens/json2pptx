@@ -26,17 +26,17 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 
 | Kind → pattern | Use and bounds |
 |---|---|
-| `raci` → `raci-matrix` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank, at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); printed legend. |
+| `raci` → `raci-matrix` | `roles` 2–9 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank (drawn as –), at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); printed legend. |
 | `status_board` → `status-board` | `columns` 1–5, `rows` 3–10 `{workstream, statuses, value?, values?, emphasis?, trend?, comment?}; `first_header`, `comment_header` rename those headers, `value_headers` + `values` give up to three value columns`; red/amber/green per column, trend up/flat/down; `status_labels` puts a word beside each dot, `value_header` adds a plain value column, `emphasis` tints a (breached) row. Used status inks require contrast; optional `rag_colors`. |
-| `checklist` → `checklist` | `items` 3–10 `{label, state: done|open|blocked, detail?}`; states have text and symbols. |
+| `checklist` → `checklist` | `items` 3–10 `{label, state?: done|open|blocked, detail?}`; a state has text and a symbol, no state draws a plain marker and no status text. |
 | `prose_2col` → `prose-2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. |
 | `ipo_flow` → `ipo-flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. |
 | `three_horizons` → `three-horizons` | Exactly three `horizons` `{title, timeframe, items}`; 1–4 initiatives per band. |
 | `sources` → `sources-list` | `entries` 4–16 `{text, url?}`; numbered appendix references, measured at 10pt. |
 | `timeline_vertical` → `timeline-vertical` | `stops` 3–8 `{date, title, detail?}`; optional `alternating`, `highlight`. A timeline region also accepts `orientation: vertical` with 3–7 dated milestones and no ranges. |
 | `spectrum` → `spectrum` | `left_label`, `right_label`, 2–6 `markers` `{label, position?}`; position 0–1 on every marker or on none (none spaces them evenly in the order written), optional highlight. |
-| `issue_tree` → `issue-tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one root, parent before child, 2–4 levels; status confirmed/rejected/open. |
-| `decision_tree` → `decision-tree` | Same explicit node contract, 2–3 levels, labelled branches and optional outcome value. |
+| `issue_tree` → `issue-tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one or more roots, parent before child, 2–4 levels; branch label on the connector; status confirmed/rejected/open is written as a word. |
+| `decision_tree` → `decision-tree` | Same explicit node contract, 2–4 levels, labelled branches and optional outcome value; a layout that does not fit names the node. |
 | `stakeholder_map` → `stakeholder-map` | `points` 2–12 `{label, x, y, size?, status?}`, x/y 0–100, size 1–40; supporter/neutral/sceptical/blocker status (sceptical is an amber diamond, the others circles) and used-status legend; `x_axis_label`, `y_axis_label`. |
 | `bullet_chart` → `progress-list` | `rows` 3–8 `{label, actual, target, unit?}`; finite nonnegative actual, positive target; actual bar and target tick on a shared row scale. |
 | `image_hero` → `image-hero` | `image` with exactly one path/url, `headline` ≤160, optional eyebrow; `band: top|bottom|left` (default bottom). Full-slide image with native dark scrim and readable white text. Optional `takeaway` / `source` (≤200 each) stay inside the band; photo-overlapping automatic footer chrome is suppressed. On the raw path, slide/deck source and takeaway route into the same band; use `values.takeaway` instead of an external pattern callout. Use sparingly for opening or transitions. |

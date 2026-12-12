@@ -33,6 +33,17 @@ func coherentConsultingMaximum(name string, value any) any {
 				node["parent"] = fmt.Sprintf("%024d", 0)
 			}
 		}
+	case "org-chart":
+		nodes := m["nodes"].([]any)
+		for i, raw := range nodes {
+			node := raw.(map[string]any)
+			node["id"] = fmt.Sprintf("%024d", i)
+			if i == 0 {
+				delete(node, "parent")
+			} else {
+				node["parent"] = fmt.Sprintf("%024d", (i-1)/2)
+			}
+		}
 	case "image-hero":
 		delete(m["image"].(map[string]any), "url")
 	case "raci-matrix":
@@ -50,7 +61,7 @@ func coherentConsultingMaximum(name string, value any) any {
 }
 
 func TestConsultingSchemaMaximaAreMeasured(t *testing.T) {
-	for _, name := range []string{"checklist", "decision-tree", "fishbone-framework", "image-hero", "ipo-flow", "issue-tree", "numeric-heatmap", "pestel-framework", "progress-list", "prose-2col", "raci-matrix", "sources-list", "spectrum", "stakeholder-map", "status-board", "talent-nine-box", "three-horizons", "timeline-vertical", "venn-framework"} {
+	for _, name := range []string{"checklist", "decision-tree", "fishbone-framework", "image-hero", "ipo-flow", "issue-tree", "numeric-heatmap", "org-chart", "pestel-framework", "progress-list", "prose-2col", "raci-matrix", "sources-list", "spectrum", "stakeholder-map", "status-board", "talent-nine-box", "three-horizons", "timeline-vertical", "venn-framework"} {
 		t.Run(name, func(t *testing.T) {
 			p, _ := patterns.Default().Get(name)
 			values, note := schemaMaximumValues(p)

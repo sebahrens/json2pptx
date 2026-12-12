@@ -515,6 +515,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"ipo-flow":           0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"issue-tree":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"numeric-heatmap":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
+	"org-chart":          0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"pestel-framework":   0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"progress-list":      0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"prose-2col":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
@@ -618,6 +619,7 @@ var pStyleSchemaMaximaShrinkPt = map[string]float64{
 	"ipo-flow":           0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"issue-tree":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"numeric-heatmap":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
+	"org-chart":          0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"pestel-framework":   0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"progress-list":      0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"prose-2col":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.

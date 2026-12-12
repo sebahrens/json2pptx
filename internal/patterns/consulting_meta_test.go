@@ -16,7 +16,7 @@ func TestConsultingPatternsCarryTheirMetadata(t *testing.T) {
 			t.Errorf("%s: useWhen/category/rationale/keywords must all be set", p.name)
 		}
 	}
-	if n != 19 {
-		t.Errorf("consulting patterns = %d, want 19", n)
+	if n != 20 {
+		t.Errorf("consulting patterns = %d, want 20", n)
 	}
 }

@@ -5,6 +5,8 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -14,12 +16,12 @@ func init() {
 	}
 }
 func consultingMatrixPatterns() []*consultingPattern {
-	raciRow := visualObject(map[string]*Schema{"activity": visualString(70), "scores": visualArray(EnumSchema("R", "A", "C", "I", "-", "R/A", "A/R", ""), 2, 6)}, "activity", "scores")
+	raciRow := visualObject(map[string]*Schema{"activity": visualString(70), "scores": visualArray(EnumSchema("R", "A", "C", "I", "-", "R/A", "A/R", ""), 2, raciMaxRoles)}, "activity", "scores")
 	statusRow := visualObject(map[string]*Schema{"workstream": visualString(70), "statuses": visualArray(EnumSchema("red", "amber", "green"), 1, 5), "value": StringSchema(40), "values": visualArray(StringSchema(0), 1, 3), "emphasis": BooleanSchema(), "trend": EnumSchema("up", "flat", "down"), "comment": StringSchema(120)}, "workstream", "statuses")
 	labels := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16)})
 	colors := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16)})
 	return []*consultingPattern{
-		{name: "raci-matrix", useWhen: "Prefer this for assigning R/A/C/I responsibilities with one accountable role per activity; use status-board instead to report delivery health.", category: "data-display", exemplar: raciMatrixExemplar, keywords: []string{"raci", "responsibility matrix", "responsibility assignment"}, rationale: "Activities × roles with validated R/A/C/I letters and at most one accountable role per activity", description: "3–10 activities × 2–6 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell and blank cells allowed), and a letter legend", valuesSchema: visualObject(map[string]*Schema{"roles": visualArray(visualString(28), 2, 6), "activities": visualArray(raciRow, 3, 10)}, "roles", "activities"), example: map[string]any{"roles": []any{"Lead", "Sponsor", "Team"}, "activities": []any{map[string]any{"activity": "Agree scope", "scores": []any{"R", "A", "C"}}, map[string]any{"activity": "Deliver", "scores": []any{"A", "I", "R"}}, map[string]any{"activity": "Approve", "scores": []any{"R", "A", "I"}}}}, check: checkRACI, draw: drawRACI},
+		{name: "raci-matrix", useWhen: "Prefer this for assigning R/A/C/I responsibilities with one accountable role per activity; use status-board instead to report delivery health.", category: "data-display", exemplar: raciMatrixExemplar, keywords: []string{"raci", "responsibility matrix", "responsibility assignment"}, rationale: "Activities × roles with validated R/A/C/I letters and at most one accountable role per activity", description: "3–10 activities × 2–9 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell; a blank cell draws as the – no-role mark), and a letter legend that never covers the last row", valuesSchema: visualObject(map[string]*Schema{"roles": visualArray(visualString(28), 2, raciMaxRoles), "activities": visualArray(raciRow, 3, 10)}, "roles", "activities"), example: map[string]any{"roles": []any{"Lead", "Sponsor", "Team"}, "activities": []any{map[string]any{"activity": "Agree scope", "scores": []any{"R", "A", "C"}}, map[string]any{"activity": "Deliver", "scores": []any{"A", "I", "R"}}, map[string]any{"activity": "Approve", "scores": []any{"R", "A", "I"}}}}, check: checkRACI, draw: drawRACI},
 		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns, optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "value_headers": visualArray(StringSchema(28), 1, 3), "first_header": StringSchema(28), "comment_header": StringSchema(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
 	}
 }
@@ -52,21 +54,48 @@ func checkRACI(v map[string]any) error {
 func drawRACI(c *consultingCanvas, v map[string]any) error {
 	roles := visualStrings(v, "roles")
 	headers := append([]string{"Activity"}, roles...)
-	table := &jsonschema.TableInput{Headers: headers, ColumnWidths: []float64{2.2}, ColumnAlignments: []string{"left"}}
+	// The activity column takes about a third of the width, so a sentence-length
+	// activity wraps once rather than three times as the roles grow in number.
+	activityWeight := max(2.2, .5625*float64(len(roles)))
+	// A role column is never narrower than its longest word, so a header does not
+	// break mid-word as the roles multiply.
+	widest := 0.0
+	for _, role := range roles {
+		for _, word := range strings.Fields(role) {
+			if w, err := textfit.MeasureStyledLineWidth(word, c.ctx.Theme.BodyFont, 12, true); err == nil {
+				widest = max(widest, float64(w)*1.15+100000)
+			}
+		}
+	}
+	if total := c.w * types.EMUPerPoint; widest > total/(activityWeight+float64(len(roles))) {
+		activityWeight = max(1.5, total/widest-float64(len(roles)))
+	}
+	table := &jsonschema.TableInput{Headers: headers, ColumnWidths: []float64{activityWeight}, ColumnAlignments: []string{"left"}}
 	for range roles {
 		table.ColumnWidths = append(table.ColumnWidths, 1)
 		table.ColumnAlignments = append(table.ColumnAlignments, "center")
 	}
+	oneEach := true
 	for _, raw := range visualItems(v, "activities") {
 		row := visualObj(raw)
 		cells := []jsonschema.TableCellInput{{Content: visualStr(row, "activity")}}
-		for _, score := range visualStrings(row, "scores") {
+		scores := visualStrings(row, "scores")
+		oneEach = oneEach && RACIAccountableCount(scores) == 1
+		for _, score := range scores {
+			// A blank cell is the no-role mark: an empty run renders at the
+			// renderer's 18pt default and stretches its row past the frame.
+			if score == "" || score == "-" {
+				score = "–"
+			}
 			cells = append(cells, jsonschema.TableCellInput{Content: score})
 		}
 		table.Rows = append(table.Rows, cells)
 	}
 	c.table = table
-	c.tableLegend = "R Responsible   A Accountable (at most one per row)   C Consulted   I Informed   – No role"
+	c.tableLegend = "R Responsible   A Accountable   C Consulted   I Informed   – No role"
+	if oneEach {
+		c.tableLegend = "R Responsible   A Accountable (one per row)   C Consulted   I Informed   – No role"
+	}
 	return nil
 }
 
@@ -81,6 +110,10 @@ func statusBoardValueHeaders(v map[string]any) []string {
 	}
 	return nil
 }
+
+// raciMaxRoles is the widest responsibility matrix drawn: a governance memo
+// names up to nine roles (go-slide-creator-9y66e).
+const raciMaxRoles = 9
 
 func checkStatusBoard(v map[string]any) error {
 	if n := len(visualStrings(v, "value_headers")); n > 0 {

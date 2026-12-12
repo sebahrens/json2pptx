@@ -14,17 +14,18 @@ geometry and readable-size constraints remain enforced by their builders.
 
 | Pattern | Required values | Purpose |
 |---|---|---|
-| `checklist` | `items` | 3–10 explicit done/open/blocked requirements with optional detail, at 12pt or refused when the frame is too short |
-| `decision-tree` | `nodes` | A 2–3 level decision tree with labeled branches and optional outcome values |
+| `checklist` | `items` | 3–10 requirements, each with an optional done/open/blocked state (no state: a plain marker and no status text) and optional detail, at 12pt or refused when the frame is too short |
+| `decision-tree` | `nodes` | A left-rooted 2–4 level decision tree with one or more roots, branch labels written on the connectors and optional outcome values |
 | `fishbone-framework` | `effect`, `categories` | Cause-and-effect analysis with 2–6 named cause categories |
 | `image-hero` | `image`, `headline` | Cover-cropped image with a black 85% scrim band and measured white headline; top, bottom or left placement |
 | `ipo-flow` | `boxes` | Input → process → output: exactly three headed boxes, each with 2–5 bullets and native arrow connectors |
-| `issue-tree` | `nodes` | A left-rooted 2–4 level issue tree with explicit parent IDs and leaf hypothesis status |
+| `issue-tree` | `nodes` | A left-rooted 2–4 level issue tree with explicit parent IDs, one or more roots and leaf hypothesis status |
+| `org-chart` | `nodes` | A top-down reporting tree of up to 16 named nodes over up to five levels; one or more roots, any number of reports (a wide tier shrinks the boxes, never the type), a single chain steps down the slide width |
 | `numeric-heatmap` | `row_labels`, `col_labels`, `values`, `direction`, `column_directions`, `scale`, `highlight_rows` | Labeled rectangular numeric heatmap with at most 8 rows and columns |
 | `pestel-framework` | `political`, `economic`, `social`, `technological`, `environmental`, `legal` | All six PESTEL dimensions with 1–5 explicit implications each |
 | `progress-list` | `rows` | 3–8 KPI rows with actual bars, explicit target ticks and units; 12pt labels with measured refusal |
 | `prose-2col` | `columns` | Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor |
-| `raci-matrix` | `roles`, `activities` | 3–10 activities × 2–6 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell and blank cells allowed), and a letter legend |
+| `raci-matrix` | `roles`, `activities` | 3–10 activities × 2–9 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell; a blank cell draws as the – no-role mark), and a letter legend that never covers the last row |
 | `sources-list` | `entries` | 4–16 numbered appendix sources with optional URLs, measured at 10pt |
 | `spectrum` | `left_label`, `right_label`, `markers` | A continuous axis with explicit endpoints and 2–6 markers (`position` 0–1 on every marker or none: none spaces them evenly in order); colliding labels occupy separate measured lanes; type 18/14/12pt (largest that fits) and stems lengthen to the frame; an over-long label is refused at its own `markers[i].label` |
 | `stakeholder-map` | `points`, `x_axis_label`, `y_axis_label` | Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/sceptical/blocker stance |

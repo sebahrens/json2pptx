@@ -1,11 +1,12 @@
 package semantic
 
 import (
+	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/svggen"
 )
 
 func orgSpec(body map[string]any) *DeckSpec {
@@ -21,10 +22,10 @@ func orgNodes() []any {
 	}
 }
 
-func TestOrgCompilesRegisteredDiagramWithoutPruning(t *testing.T) {
+func TestOrgCompilesNativeOrgChartPattern(t *testing.T) {
 	body := map[string]any{"title": "Programme governance", "takeaway": "One group owns decisions.", "nodes": orgNodes()}
 	plan := Normalize(orgSpec(body))
-	if plan.Slides[0].Visual.Layout != "blank-title" {
+	if plan.Slides[0].Visual.Layout != "blank-title" || plan.Slides[0].Visual.Pattern != "org-chart" {
 		t.Fatalf("plan = %+v", plan.Slides[0].Visual)
 	}
 	input, result, err := Compile(orgSpec(body), CompileOptions{})
@@ -32,44 +33,43 @@ func TestOrgCompilesRegisteredDiagramWithoutPruning(t *testing.T) {
 		t.Fatalf("compile: %v; %+v", err, result.Diagnostics)
 	}
 	slide := input.Slides[0]
-	// go-slide-creator-ngbnf: the org chart rides in a one-cell grid on
-	// blank-title so its title matches every other content kind.
-	if slide.SlideType != "content" || slide.LayoutID != "blank-title" {
-		t.Fatalf("slide type / layout = %q / %q", slide.SlideType, slide.LayoutID)
+	// The chart is drawn by the org-chart pattern in native shapes on
+	// blank-title, so its title matches every other content kind.
+	if slide.SlideType != "content" || slide.LayoutID != "blank-title" || slide.Pattern == nil || slide.Pattern.Name != "org-chart" {
+		t.Fatalf("slide = %+v", slide)
 	}
-	var data map[string]any
-	if slide.ShapeGrid != nil && len(slide.ShapeGrid.Rows) == 1 && len(slide.ShapeGrid.Rows[0].Cells) == 1 {
-		if d := slide.ShapeGrid.Rows[0].Cells[0].Diagram; d != nil {
-			if d.Type != "org_chart" {
-				t.Fatalf("diagram = %q", d.Type)
-			}
-			data = d.Data
-		}
+	var values struct {
+		Nodes []map[string]any `json:"nodes"`
 	}
-	if data == nil {
-		t.Fatal("no org diagram")
+	if err := json.Unmarshal(slide.Pattern.Values, &values); err != nil || len(values.Nodes) != 4 || values.Nodes[0]["name"] != "Steering group" {
+		t.Fatalf("values = %s (%v)", slide.Pattern.Values, err)
 	}
-	root := data["root"].(map[string]any)
-	if root["name"] != "Steering group" || len(root["children"].([]any)) != 3 {
-		t.Fatalf("root data = %+v", root)
+}
+
+// Several roots are a drawable org: a body with no stated reporting line stands
+// beside the tree rather than being invented a parent (go-slide-creator-2lris).
+func TestOrgAcceptsSeveralRootsAndSixReports(t *testing.T) {
+	nodes := orgNodes()
+	for _, id := range []string{"legal", "finance", "ops"} {
+		nodes = append(nodes, map[string]any{"id": id, "name": strings.ToUpper(id), "parent": "steer"})
 	}
-	findings, err := svggen.DryRender(&svggen.RequestEnvelope{Type: "org_chart", Data: data, Output: svggen.OutputSpec{Width: 1100, Height: 700}})
-	if err != nil {
-		t.Fatalf("org_chart not renderable: %v", err)
+	nodes = append(nodes, map[string]any{"id": "board", "name": "Service Board", "title": "Independent of the line"})
+	body := map[string]any{"title": "Two bodies govern the service", "nodes": nodes}
+	input, result, err := Compile(orgSpec(body), CompileOptions{})
+	if err != nil || hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
+		t.Fatalf("compile: %v; %+v", err, result.Diagnostics)
 	}
-	for _, f := range findings {
-		if f.Code == svggen.FindingOrgChartDepthPruned {
-			t.Fatalf("small org was pruned: %+v", f)
-		}
+	if input.Slides[0].Pattern == nil || input.Slides[0].Pattern.Name != "org-chart" {
+		t.Fatalf("not drawn: %+v", input.Slides[0])
 	}
 }
 
 func TestOrgOverBudgetFallsBackWithoutLosingNames(t *testing.T) {
 	nodes := orgNodes()
-	for _, id := range []string{"legal", "finance", "ops", "security"} {
-		nodes = append(nodes, map[string]any{"id": id, "name": strings.ToUpper(id), "parent": "steer"})
+	for i := 0; i < 13; i++ {
+		nodes = append(nodes, map[string]any{"id": fmt.Sprintf("n%d", i), "name": fmt.Sprintf("Body %d", i), "parent": "platform"})
 	}
-	body := map[string]any{"nodes": nodes, "takeaway": "Eight bodies share the governance."}
+	body := map[string]any{"nodes": nodes, "takeaway": "Seventeen bodies share the governance."}
 	plan := Normalize(orgSpec(body))
 	if plan.Slides[0].Visual.Layout != "content" {
 		t.Fatalf("fallback layout = %q", plan.Slides[0].Visual.Layout)
