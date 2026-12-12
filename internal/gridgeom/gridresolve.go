@@ -133,6 +133,9 @@ func ResolveGridForStructural(grid *jsonschema.ShapeGridInput, overrideBounds *p
 // StructuralGrid builds the shapegrid.Grid ResolveGridForStructural resolves,
 // or nil when the DTO does not make a valid grid.
 func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64) *shapegrid.Grid {
+	if zone != nil {
+		grid = grid.WithBodyPt(zone.BodyPt) // on a copy: the caller's grid stays as parsed
+	}
 	colWidths, err := ResolveColumnsDTO(grid.Columns, grid.Rows)
 	if err != nil {
 		return nil
@@ -170,7 +173,6 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		BodyPt:    grid.BodyPt,
 	}
 	if zone != nil {
-		grid.StampBodyPt(zone.BodyPt)
 		sgGrid.BodyPt = grid.BodyPt
 		sgGrid.AnchorY = zone.BodyTop
 		sgGrid.TextLeft = zone.TextLeft

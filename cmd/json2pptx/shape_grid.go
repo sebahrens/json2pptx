@@ -244,6 +244,11 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	if input == nil || len(input.Rows) == 0 {
 		return nil, nil
 	}
+	// The template body size reaches the nested grids on a copy: the caller's
+	// input stays as it was parsed.
+	if zone != nil {
+		input = input.WithBodyPt(zone.BodyPt)
+	}
 
 	// Convert JSON DTO columns to []float64
 	colWidths, err := resolveColumnsDTO(input.Columns, input.Rows)
@@ -289,7 +294,6 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	if zone != nil {
 		grid.AnchorY = zone.BodyTop
 		grid.TextLeft = zone.TextLeft
-		input.StampBodyPt(zone.BodyPt)
 		grid.BodyPt = input.BodyPt
 		grid.DefaultGapPt = zone.GutterPt
 	}
