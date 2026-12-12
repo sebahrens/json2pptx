@@ -358,7 +358,7 @@ func expandNestedCellPatterns(grid *jsonschema.ShapeGridInput, ctx patterns.Expa
 // are the ones it renders in (go-slide-creator-yhzxt). Grids nested in a cell
 // are not composed.
 func expandNestedCellPatternsInBounds(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, parentBounds pptx.RectEmu, reg *patterns.Registry, slideBlock bool) error {
-	if !hasNestedCellPattern(grid) {
+	if !hasNestedCellPattern(grid) && !hasRegionsStack(grid) {
 		return nil
 	}
 	rebalanceRegionsStack(grid, ctx, parentBounds)
