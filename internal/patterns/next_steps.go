@@ -238,6 +238,13 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 	return errors.Join(errs...)
 }
 
+// nextStepsGrowScale is the step above the ladder: 18pt actions under a 28pt
+// numeral. A short list takes it (go-slide-creator-byh7s) when the rows then
+// need no more than nextStepsGrowFrac of the area; otherwise the ladder runs.
+var nextStepsGrowScale = [3]float64{scaleDisplayPt, scaleLeadPt, scaleSubheadPt}
+
+const nextStepsGrowFrac = 0.85
+
 // nextStepsLayout is the measured geometry at one type scale.
 type nextStepsLayout struct {
 	cols                                    []float64
@@ -277,6 +284,8 @@ func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOve
 	scales := nextStepsScales
 	if ovr.ActionSize > 0 {
 		scales = [][3]float64{{scales[0][0], ovr.ActionSize, math.Max(scaleBodyPt, ovr.ActionSize-2)}}
+	} else if grown := measureNextSteps(ctx, vals, nextStepsGrowScale[0], nextStepsGrowScale[1], nextStepsGrowScale[2], 0, ovr.barBand()); grown.natural() <= areaH*nextStepsGrowFrac {
+		return grown
 	}
 	fit := func(sc [3]float64, padPt float64) (nextStepsLayout, bool) {
 		lay := measureNextSteps(ctx, vals, sc[0], sc[1], sc[2], padPt, ovr.barBand())

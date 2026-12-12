@@ -29,6 +29,7 @@ func drawConsultingTimeline(c *consultingCanvas, v map[string]any) error {
 	if err := c.rule(spine, 10, 2, c.h-20, "dk1"); err != nil {
 		return err
 	}
+	size := timelineVerticalSize(c, stops, spine, row, alternate)
 	for i, raw := range stops {
 		stop := visualObj(raw)
 		y := float64(i) * row
@@ -44,9 +45,9 @@ func drawConsultingTimeline(c *consultingCanvas, v map[string]any) error {
 			x = 0
 			w = spine - 12
 		}
-		lines := []textPara{visualP(visualStr(stop, "date")+" · "+visualStr(stop, "title"), 12, true)}
+		lines := []textPara{visualP(visualStr(stop, "date")+" · "+visualStr(stop, "title"), size, true)}
 		if detail := visualStr(stop, "detail"); detail != "" {
-			lines = append(lines, visualP(detail, 12, false))
+			lines = append(lines, visualP(detail, size, false))
 		}
 		if err := c.text(x, y, w, row, lines); err != nil {
 			return err
@@ -55,10 +56,39 @@ func drawConsultingTimeline(c *consultingCanvas, v map[string]any) error {
 	return nil
 }
 
+// timelineVerticalSize is the largest type step at which every stop's text
+// fits its row: a short timeline grows to the frame instead of setting 12pt
+// text in rows of air (go-slide-creator-yuw4b).
+func timelineVerticalSize(c *consultingCanvas, stops []any, spine, row float64, alternate bool) float64 {
+	for _, size := range spectrumSizes {
+		fits := true
+		for i, raw := range stops {
+			stop := visualObj(raw)
+			w := c.w - spine - 12
+			if alternate && i%2 == 0 {
+				w = spine - 12
+			}
+			lines := []textPara{visualP(visualStr(stop, "date")+" · "+visualStr(stop, "title"), size, true)}
+			if detail := visualStr(stop, "detail"); detail != "" {
+				lines = append(lines, visualP(detail, size, false))
+			}
+			need := shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "ctr", lines...), w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+			if need > row+.1 {
+				fits = false
+				break
+			}
+		}
+		if fits {
+			return size
+		}
+	}
+	return scaleBodyPt
+}
+
 // spectrumSizes is the type ladder of the spectrum: the largest size at which
 // every marker label and both end labels fit the frame wins, so a short axis
 // grows its type and a crowded one steps down to the 12pt floor.
-var spectrumSizes = []float64{18, 14, 12}
+var spectrumSizes = []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt}
 
 // spectrumLayout is the measured geometry of one spectrum at one type size.
 type spectrumLayout struct {
@@ -136,12 +166,14 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 	if !fit {
 		return c.refuse(fmt.Sprintf("spectrum marker labels need %d readable lanes", lay.lanes))
 	}
-	// The block grows to the frame: lanes stretch up to 4x their need, the
-	// slack left over sits 45/55 above and below the axis.
-	avail := c.h - lay.endNeed - 5 - 4 - 8
-	laneH := min(avail/float64(lay.lanes), lay.laneNeed*4)
-	slack := avail - laneH*float64(lay.lanes)
-	axisY := 8 + slack*.45 + laneH*float64(lay.lanes)
+	// The block grows to the frame: every stem lengthens by the same growth
+	// (capped), the slack left over sits 45/55 above and below the axis.
+	lanes := float64(lay.lanes)
+	base := 14 + (lanes-1)*(lay.laneNeed+6) + lay.laneNeed
+	avail := c.h - lay.endNeed - 9 - 5 - 4
+	growth := max(0, min((avail-base)/lanes, 3*lay.laneNeed))
+	pitch := lay.laneNeed + 6 + growth
+	axisY := 4 + (avail-base-growth*lanes)*.45 + base + growth*lanes
 	if err := c.rule(margin, axisY, axisW, 4, "dk1"); err != nil {
 		return err
 	}
@@ -153,19 +185,19 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 	}
 	for i, m := range ms {
 		x := margin + visualNum(m, "position")*axisW
-		y := axisY - float64(lay.laneOf[i]+1)*laneH
+		bottom := axisY - 14 - growth - float64(lay.laneOf[i])*pitch
 		color := "dk1"
 		bold := visualStr(v, "highlight") == visualStr(m, "label")
 		if bold {
 			color = c.ctx.DefaultAccent()
 		}
-		if err := c.rule(x, y+laneH, 1, axisY-y-laneH, color); err != nil {
+		if err := c.rule(x, bottom, 1, axisY-bottom, color); err != nil {
 			return err
 		}
 		if err := c.shape(x-6, axisY-4, 13, 13, "ellipse", color, nil); err != nil {
 			return err
 		}
-		if err := c.textAnchored(lay.lefts[i], y, lay.labelW, laneH, "b", "l", []textPara{visualP(visualStr(m, "label"), lay.size, true)}); err != nil {
+		if err := c.textAnchored(lay.lefts[i], bottom-lay.laneNeed, lay.labelW, lay.laneNeed, "b", "ctr", []textPara{visualP(visualStr(m, "label"), lay.size, true)}); err != nil {
 			return err
 		}
 	}

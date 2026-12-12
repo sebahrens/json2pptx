@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid c45d53f3a620972a
-exemplar+empty-overrides	validate=ok expand=grid c45d53f3a620972a
+exemplar	validate=ok expand=grid c062237c98dc9975
+exemplar+empty-overrides	validate=ok expand=grid c062237c98dc9975
 zero-values	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values': missing properties 'left_label', 'right_label', 'markers'"} src="" authored=false
 values-nil/validate	ERR spectrum: values must be an object
 values-nil/expand	expand-err ERR spectrum: values must be an object
@@ -27,7 +27,7 @@ cell-overrides-far-index/validate	ERR spectrum: cell_overrides are not supported
 cell-overrides-far-index/expand	expand-err ERR spectrum: cell_overrides are not supported
 cell-overrides-neg-index/validate	ERR spectrum: cell_overrides are not supported
 cell-overrides-neg-index/expand	expand-err ERR spectrum: cell_overrides are not supported
-values.highlight/delete	validate=ok expand=grid 908c0682be34fbe8
+values.highlight/delete	validate=ok expand=grid 055322492a227776
 values.highlight/null	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/highlight': got null, want string"} src="" authored=false
 values.highlight/empty-string	validate=ok
 values.highlight/blank-string	validate=ok
@@ -70,9 +70,9 @@ values.markers/empty-array	validate=VE {"pattern":"spectrum","path":"values","co
 values.markers/empty-object	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': got object, want array"} src="" authored=false
 values.markers/bogus-enum	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': got string, want array"} src="" authored=false
 values.markers/repeat-1	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': minItems: got 1, want 2"} src="" authored=false
-values.markers/repeat-2	validate=ok expand=grid c45d53f3a620972a
-values.markers/repeat-3	validate=ok expand=grid 542140c85c6f8748
-values.markers/repeat-5	validate=ok expand=grid 22248e8607407c3b
+values.markers/repeat-2	validate=ok expand=grid c062237c98dc9975
+values.markers/repeat-3	validate=ok expand=grid ee664b49ab7a5a56
+values.markers/repeat-5	validate=ok expand=grid 404cf9ca52dfed65
 values.markers/repeat-7	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': maxItems: got 7, want 6"} src="" authored=false
 values.markers/repeat-9	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': maxItems: got 9, want 6"} src="" authored=false
 values.markers/repeat-13	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': maxItems: got 13, want 6"} src="" authored=false

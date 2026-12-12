@@ -70,7 +70,7 @@ func TestSpectrumEndLabelsLongMarkersAndFill(t *testing.T) {
 }
 
 func TestSpectrumRefusalNamesTheMarker(t *testing.T) {
-	raw := `{"left_label":"A","right_label":"B","markers":[{"label":"Short","position":0.2},{"label":"` + strings.Repeat("an extremely long label ", 2)+"x" + `","position":0.8}]}`
+	raw := `{"left_label":"A","right_label":"B","markers":[{"label":"Short","position":0.2},{"label":"` + strings.Repeat("an extremely long label ", 2) + "x" + `","position":0.8}]}`
 	_, err := spectrumLayers(t, raw, 1300000)
 	var ve *ValidationError
 	if !errors.As(err, &ve) || ve.Path != "values/markers/1/label" {
