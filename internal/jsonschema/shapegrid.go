@@ -36,6 +36,9 @@ type ShapeGridInput struct {
 	// patterns default to "auto": a dense block hangs from the body line and
 	// a sparse one is composed at the optical centre (shapegrid/compose.go).
 	VerticalAlign string `json:"vertical_align,omitempty"`
+	// GrowFill (0 = off) stops the rows' grow slack once the row block, row
+	// gaps included, fills this fraction (0-1) of the bounds.
+	GrowFill float64 `json:"grow_fill,omitempty"`
 	// Source records that this grid came out of the engine's own pattern
 	// expander, as "pattern:<name>". expand_pattern stamps it so its output can
 	// be fed straight back into generate: the expanders emit explicit font
@@ -92,6 +95,8 @@ type GridRowInput struct {
 	Flex       float64             `json:"flex,omitempty"`        // Flex-grow factor (default 1 when height==0 && !auto_height)
 	MinHeight  float64             `json:"min_height,omitempty"`  // Minimum row height in points (0 = no minimum)
 	MaxHeight  float64             `json:"max_height,omitempty"`  // Maximum row height in points (0 = no maximum)
+	Grow       float64             `json:"grow,omitempty"`        // Share of the leftover height after natural sizing (0 = takes none)
+	GrowMax    float64             `json:"grow_max,omitempty"`    // Height cap in points after growing (0 = no cap)
 	Cells      []*GridCellInput    `json:"cells"`
 	Connector  *ConnectorSpecInput `json:"connector,omitempty"` // Optional connector lines between adjacent cells
 	Rule       string              `json:"rule,omitempty"`      // Full-width hairline in the gap "above" / "below" the row, or "both"; takes no height

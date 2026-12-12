@@ -568,7 +568,7 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 		RowGap:  ctx.Gap(metricListRowGapPt),
 		Rows:    rows,
 	}
-	fillCappedRows(ctx, grid.Rows, grid.RowGap, metricListMinFillFrac, func(i int) bool { return itemRow[i] })
+	elasticCappedRows(grid, metricListMinFillFrac, func(i int) bool { return itemRow[i] })
 	return grid, nil
 }
 

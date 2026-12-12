@@ -647,7 +647,7 @@ func validateShapeGrid(grid *ShapeGridInput, slideNum int, resolved ...*shapegri
 	// generation time (go-slide-creator-s1uvj.39).
 	weightGrid := &shapegrid.Grid{Columns: colWeights, Rows: make([]shapegrid.Row, len(grid.Rows))}
 	for i, row := range grid.Rows {
-		weightGrid.Rows[i] = shapegrid.Row{Height: row.Height, Flex: row.Flex, MinHeight: row.MinHeight, MaxHeight: row.MaxHeight}
+		weightGrid.Rows[i] = shapegrid.Row{Height: row.Height, Flex: row.Flex, MinHeight: row.MinHeight, MaxHeight: row.MaxHeight, Grow: row.Grow, GrowMax: row.GrowMax}
 	}
 	for _, err := range shapegrid.ValidateTrackWeights(weightGrid) {
 		errors = append(errors, fmt.Sprintf("slide %d: %v", slideNum, err))

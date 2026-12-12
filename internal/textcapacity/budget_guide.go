@@ -129,6 +129,7 @@ func computeConfigBudget(
 		ColGap:    colGap,
 		RowGap:    rowGap,
 		VAlign:    vAlign,
+		GrowFill:  grid.GrowFill,
 		// A budget guide describes the pattern alone on a slide: a sparse
 		// configuration is measured as the composition policy renders it
 		// (stepped type, grown rows), like generation (go-slide-creator-yhzxt).
@@ -244,6 +245,8 @@ func convertRows(inputRows []jsonschema.GridRowInput) []shapegrid.Row {
 			Flex:       r.Flex,
 			MinHeight:  r.MinHeight,
 			MaxHeight:  r.MaxHeight,
+			Grow:       r.Grow,
+			GrowMax:    r.GrowMax,
 		}
 	}
 	return rows

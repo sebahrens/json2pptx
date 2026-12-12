@@ -179,6 +179,7 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		ColGap:    colGap,
 		RowGap:    rowGap,
 		VAlign:    vAlign,
+		GrowFill:  grid.GrowFill,
 		// The budgets describe the pattern as a slide's own block, so a sparse
 		// block is measured as it renders: at the composition policy's stepped
 		// sizes and row heights (go-slide-creator-yhzxt).
