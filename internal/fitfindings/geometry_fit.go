@@ -434,11 +434,13 @@ func tableInk(cell shapegrid.ResolvedCell) pptx.RectEmu {
 		Bounds:           types.BoundingBox{X: cell.Bounds.X, Y: cell.Bounds.Y, Width: cell.Bounds.CX, Height: cell.Bounds.CY},
 		Style:            cell.TableSpec.Style,
 		ColumnAlignments: cell.TableSpec.ColumnAlignments,
+		GrowMaxFont:      generator.TableGrowCeiling(cell.TypeScale),
 	})
 	if err != nil || res == nil || res.Height <= 0 || res.Height >= cell.Bounds.CY {
 		return cell.Bounds
 	}
 	ink := cell.Bounds
+	ink.Y += res.OffsetY
 	ink.CY = res.Height
 	return ink
 }

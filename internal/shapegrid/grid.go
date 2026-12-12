@@ -444,6 +444,9 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 	for i := range cells {
 		cell := &cells[i]
 		growth[i].scale = 1
+		if cell.Kind == CellKindTable {
+			cell.TypeScale = grid.TypeScale
+		}
 		if cell.Kind == CellKindShape && cell.ShapeSpec != nil {
 			mode := cell.ShapeSpec.TypeScale
 			if mode == "" {
