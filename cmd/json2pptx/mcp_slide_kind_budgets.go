@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -155,6 +156,13 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 				m := measuredTextBudget{MaxChars: generator.ReportedMaxChars(ph), PerLine: perLine}
 				if perLine > 0 {
 					m.Lines = max(1, m.MaxChars/perLine)
+				}
+				if role == budgetRoleContent {
+					// A content headline is judged by the validator's own
+					// title checks: the shown budget is what they leave clean.
+					if n := fitfindings.TitleBudgetChars(ph); n > 0 {
+						m.MaxChars, m.Lines = n, 2
+					}
 				}
 				out.Title[role] = out.Title[role].tighter(m)
 			case types.PlaceholderSubtitle:
