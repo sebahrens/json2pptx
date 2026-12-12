@@ -294,6 +294,28 @@ func findMissingCapabilities(layouts []types.LayoutMetadata) []string {
 // master but not resolved), it falls back to the first content-tagged layout that has a
 // body or content placeholder.
 func findBestContentLayoutIndex(layouts []types.LayoutMetadata) int {
+	// A synthesized layout stands in for the deck's own, so it is cloned from
+	// the primary master's content layouts when there are any
+	// (go-slide-creator-ff73t); other masters only when the primary has none.
+	var primary []int
+	for i, l := range layouts {
+		if l.MasterPath == "" {
+			primary = append(primary, i)
+		}
+	}
+	if len(primary) > 0 && len(primary) < len(layouts) {
+		sub := make([]types.LayoutMetadata, len(primary))
+		for j, i := range primary {
+			sub[j] = layouts[i]
+		}
+		if j := bestContentLayoutIndex(sub); j >= 0 {
+			return primary[j]
+		}
+	}
+	return bestContentLayoutIndex(layouts)
+}
+
+func bestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 	bestIdx := -1
 	var bestArea int64
 	firstContentIdx := -1
