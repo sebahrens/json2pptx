@@ -34,8 +34,8 @@ func TestTitleBindsToCoverLayoutOnlyWithAPicture(t *testing.T) {
 	if slide.SlideType != "title" || slide.LayoutID != cat["title"][0].LayoutID || got["title"] != "FY27 plan" || got["image"] != "image:cover.png" {
 		t.Errorf("slide = layout %q type %q slots %v", slide.LayoutID, slide.SlideType, got)
 	}
-	if d := routeFinding(result); d == nil || d.Details["route"] != "layout" || d.Severity != diagnostics.SeverityInfo {
-		t.Errorf("route finding = %+v", d)
+	if d := routeFinding(result); d != nil {
+		t.Errorf("a clean bind raises no route finding, got %+v", d)
 	}
 
 	// No picture: the cover layout would leave an empty frame, so the slide
@@ -65,9 +65,8 @@ func TestTitleBindsToCoverLayoutOnlyWithAPicture(t *testing.T) {
 	if _, has := contentSlots(&slide)["subtitle"]; has || slide.Eyebrow != "Board update" || contentSlots(&slide)["image"] != "image:cover.png" {
 		t.Errorf("slide = eyebrow %q slots %v", slide.Eyebrow, contentSlots(&slide))
 	}
-	d := routeFinding(result)
-	if d == nil || d.Details["route"] != "layout" || d.Details["folded_fields"] == nil {
-		t.Errorf("route finding = %+v", d)
+	if d := routeFinding(result); d != nil {
+		t.Errorf("a clean bind raises no route finding, got %+v", d)
 	}
 
 	// A subtitle AND an eyebrow: the eyebrow line is taken, so the subtitle
@@ -78,7 +77,7 @@ func TestTitleBindsToCoverLayoutOnlyWithAPicture(t *testing.T) {
 	if BindKindLayouts(result, input, cat) != 0 {
 		t.Fatal("a subtitle with no home was dropped")
 	}
-	d = routeFinding(result)
+	d := routeFinding(result)
 	if d == nil || d.Severity != diagnostics.SeverityWarning || d.Details["layout_id"] == nil || !strings.Contains(d.Message, "drop subtitle") {
 		t.Errorf("route finding = %+v", d)
 	}
@@ -111,13 +110,8 @@ func TestImageCaseFoldsExtrasIntoTheBodySlot(t *testing.T) {
 	if got.Body != "Cost per line is the highest.\nMilton Keynes DC" || len(got.Bullets) != 2 || got.Bullets[0] != "Manual picking" || got.Bullets[1] != "EUR 1.21 cost per line" {
 		t.Errorf("body = %q bullets = %q", got.Body, got.Bullets)
 	}
-	d := routeFinding(result)
-	if d == nil || d.Details["route"] != "layout" {
-		t.Fatalf("route finding = %+v", d)
-	}
-	folded, _ := d.Details["folded_fields"].([]string)
-	if !slices.Equal(folded, []string{"metrics", "bullets", "caption"}) {
-		t.Errorf("folded = %v", folded)
+	if d := routeFinding(result); d != nil {
+		t.Fatalf("a clean bind raises no route finding, got %+v", d)
 	}
 	// The folded body element traces back to a field the author wrote.
 	bodyIdx := slices.IndexFunc(slide.Content, func(c deckinput.ContentInput) bool { return c.PlaceholderID == "body" })
@@ -160,8 +154,8 @@ func TestClosingPicksTheLayoutThatFitsItsPicture(t *testing.T) {
 	if withPic.LayoutID == plain.LayoutID || contentSlots(&withPic)["image"] != "image:team.png" {
 		t.Errorf("closing with picture = layout %q %v (plain layout %q)", withPic.LayoutID, contentSlots(&withPic), plain.LayoutID)
 	}
-	if d := routeFinding(result); d == nil || d.Details["route"] != "layout" || d.Details["layout_id"] != withPic.LayoutID {
-		t.Errorf("route finding = %+v", d)
+	if d := routeFinding(result); d != nil {
+		t.Errorf("a clean bind raises no route finding, got %+v", d)
 	}
 }
 

@@ -288,6 +288,9 @@ var execSummaryPatterns = map[string]bool{"exec-summary": true, "scqa-summary": 
 var execSummaryTitleMarkers = []string{"executive summary", "exec summary", "summary", "key takeaways", "at a glance", "bottom line", "tl;dr"}
 
 func slideIsExecSummary(slide deckinput.SlideInput) bool {
+	if slide.SemanticKind == "executive_summary" {
+		return true
+	}
 	if slide.Pattern != nil && execSummaryPatterns[slide.Pattern.Name] {
 		return true
 	}

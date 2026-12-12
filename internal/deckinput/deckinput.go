@@ -296,6 +296,10 @@ type SlideInput struct {
 	// nil when the slide's index is its address. Never serialized.
 	Origin *SlideOrigin `json:"-"`
 
+	// SemanticKind is the DeckSpec kind the slide was compiled from, however
+	// it is drawn (pattern or bound layout); empty on raw slides. Never serialized.
+	SemanticKind string `json:"-"`
+
 	LayoutID string `json:"layout_id,omitempty"`
 	// ColumnLeftPercent preserves the requested asymmetric two-column variant
 	// after layout_id is resolved to a concrete template layout. It is internal

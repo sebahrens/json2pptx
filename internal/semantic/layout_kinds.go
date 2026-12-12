@@ -173,13 +173,9 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		finishCompiledSlide(ir, si, out.Slide, out.Links, i)
 		input.Slides[i] = *out.Slide
 		moved++
-		d.Message = fmt.Sprintf("%s slide rendered on template layout %q", kind, out.LayoutID)
-		d.Details = map[string]any{"route": "layout", "layout_id": out.LayoutID}
-		if len(out.Folded) > 0 {
-			d.Message += fmt.Sprintf(" (%s folded into the slots it has)", strings.Join(out.Folded, ", "))
-			d.Details["folded_fields"] = out.Folded
-		}
-		result.Diagnostics = append(result.Diagnostics, d)
+		// A bind that loses nothing is no finding: an info the author cannot
+		// act on keeps a repair journey from ending clean. Content a layout
+		// would drop is reported on the miss path above.
 	}
 	return moved
 }
