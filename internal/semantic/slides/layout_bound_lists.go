@@ -113,3 +113,17 @@ func checklistSlots(in Input) ([]slotField, int, bool) {
 	}
 	return []slotField{{Slot: "body", Sem: ".items", Bullets: bullets}}, 0, true
 }
+
+// closingAsksSlots maps a closing slide's asks onto the body slot as one list,
+// the subtitle as the paragraph above them.
+func closingAsksSlots(in Input) ([]slotField, int, bool) {
+	bullets, field := closingBullets(in.Body)
+	if len(bullets) == 0 {
+		return nil, 0, false
+	}
+	f := slotField{Slot: "body", Sem: "." + field, Bullets: bullets}
+	if subtitle := strField(in.Body, "subtitle"); subtitle != "" {
+		f.Text, f.ExtraSem = subtitle, []string{".subtitle"}
+	}
+	return []slotField{f}, 0, true
+}

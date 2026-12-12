@@ -111,6 +111,12 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 	for i := range ir.Slides {
 		si := &ir.Slides[i]
 		kind := string(si.Kind)
+		if kind == string(KindClosing) && len(cat[kind]) == 0 && slides.ClosingHasBullets(si.Body) {
+			// A closing slide's asks on the template's content layout, or as
+			// the drawn numbered rows when that layout would leave the page
+			// empty (go-slide-creator-rb3e5).
+			kind = closingAsksKind
+		}
 		if len(cat[kind]) == 0 || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}
@@ -142,6 +148,14 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			}
 		}
 		out := slides.BindOnLayout(kind, in, slideCat, only)
+		if kind == closingAsksKind && out.Slide == nil {
+			if drawn, links, ok := slides.CompileClosingAsksDrawn(in); ok {
+				finishCompiledSlide(ir, si, drawn, links, i)
+				input.Slides[i] = *drawn
+				moved++
+			}
+			continue
+		}
 		path := si.SourcePath
 		if path == "" {
 			path = fmt.Sprintf("slides[%d]", si.SourceIndex)
@@ -179,6 +193,10 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 	}
 	return moved
 }
+
+// closingAsksKind is the catalog key of a closing slide's bullets on a content
+// layout.
+const closingAsksKind = "closing_asks"
 
 // onlyImplicit reports whether every layout bound to the kind was derived
 // without a hint.

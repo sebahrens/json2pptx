@@ -9,7 +9,9 @@ import (
 // spacing within 1.2x the type size, never on a list that already fills it.
 func TestImplicitListIsSpacedToFillATallPlaceholder(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture()) // body 24pt, 880x360pt frame
-	short := []any{"Freeze the vendor scope", "Clear the data backlog", "Run the dress rehearsal", "Brief the regulator", "Go live on the weekend"}
+	// Short in count, not in width: a few one-phrase lines in a wide frame read
+	// as an empty page and stay drawn (rb3e5).
+	short := []any{"Freeze the vendor scope before the first dress rehearsal starts", "Clear the data backlog the migration team inherited this quarter", "Run the full dress rehearsal with the regional operations leads", "Brief the regulator on the cutover plan and the rollback criteria", "Go live on the weekend with the support desk fully staffed"}
 	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": short})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("not bound: %+v", routeFinding(result))

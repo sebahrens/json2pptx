@@ -794,6 +794,13 @@ func setBulletGroupsParagraphs(shape *shapeXML, placeholderID string, value inte
 	// proximity whatever the master declares: see bulletGroupSpacingFor.
 	denseGroups := len(content.Groups) >= 3
 	spacing := bulletGroupSpacingFor(len(content.Groups))
+	// An authored paragraph_space widens the space before each group, so a
+	// short summary in a tall placeholder fills it (go-slide-creator-rb3e5).
+	var authored autofitConfig
+	for _, o := range autofitOpts {
+		o(&authored)
+	}
+	spacing.GroupBef = max(spacing.GroupBef, authored.authoredSpaceHPt)
 
 	// Add intro body paragraph(s) before groups.
 	// Body is always the text preceding the first section header/bullets in the
