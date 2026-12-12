@@ -178,16 +178,16 @@ func measuredComposeSegments(c *ComposeInput, ctx patterns.ExpandContext, reg *p
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	if c.SmartCompose || composeHasContentSize(c) || composeAllFixed(c) || composeElasticMix(c) {
-		sizes, err = measuredComposeShares(c, ctx, grids, bounds)
-		if err != nil {
-			return nil, nil, warnings, err
-		}
-		bounds = measuredPaneBounds(c, ctx, sizes)
-		grids, warnings, err = expandComposeSegments(c, ctx, composeLeafBounds(c, bounds, ctx), reg)
-		if err != nil {
-			return nil, nil, warnings, err
-		}
+	// Every measured compose splits its implicit panes by what they measure: a
+	// vertical stack by height, side by side by width (go-slide-creator-2kee4).
+	sizes, err = measuredComposeShares(c, ctx, grids, bounds)
+	if err != nil {
+		return nil, nil, warnings, err
+	}
+	bounds = measuredPaneBounds(c, ctx, sizes)
+	grids, warnings, err = expandComposeSegments(c, ctx, composeLeafBounds(c, bounds, ctx), reg)
+	if err != nil {
+		return nil, nil, warnings, err
 	}
 	if c.Direction == "horizontal" {
 		if e := validateHorizontalSegmentRows(grids); e != nil {
@@ -325,6 +325,10 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 			sizes[i] = s.SizePct
 			remaining -= sizes[i]
 		case s.Size == "content":
+			// Side by side the size is the width the content needs, not its height.
+			if c.Direction == "horizontal" {
+				need = composeWidthNeed(grids[i], axis, axis, ctx, composeWidthGrow(c, axis))
+			}
 			sizes[i] = (need + 2*float64(subGridInsetEMU)/types.EMUPerPoint) / axis * 100
 			remaining -= sizes[i]
 		default:
@@ -350,7 +354,9 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 		}
 		return sizes, nil
 	}
-	if elastic, ok := composeElasticShares(c, sizes, needs, remaining, axis); ok {
+	if wide, ok := composeHorizontalShares(c, ctx, grids, bounds, sizes, remaining, axis); ok {
+		sizes = wide
+	} else if elastic, ok := composeElasticShares(c, sizes, needs, remaining, axis); ok {
 		sizes = elastic
 	} else {
 		for i := range sizes {
@@ -552,7 +558,12 @@ func composeCellNeed(cell *jsonschema.GridCellInput, width float64, ctx patterns
 		return hi, nil
 	}
 	if cell.Table != nil {
-		return float64(generator.MeasureTableHeight(cell.Table.ToTableSpec(), int64(width*types.EMUPerPoint), 0)) / types.EMUPerPoint, nil
+		// A table in a grid cell is drawn at the engine's default row pitch, which
+		// the compact row plan MeasureTableHeight uses undercounts: a pane sized
+		// to that need left the table no room to grow.
+		measured := float64(generator.MeasureTableHeight(cell.Table.ToTableSpec(), int64(width*types.EMUPerPoint), 0)) / types.EMUPerPoint
+		pitch := float64(generator.DefaultTableRowHeight) / types.EMUPerPoint * float64(len(cell.Table.Rows)+1)
+		return math.Max(measured, pitch), nil
 	}
 	if cell.Image != nil || cell.Diagram != nil {
 		return 72, nil
@@ -682,4 +693,156 @@ func composeAllFixed(c *ComposeInput) bool {
 		}
 	}
 	return true
+}
+
+// Side by side, a pane's width follows what its content needs. The need is
+// the narrowest width at which the content stays within composeWidthReflow of
+// the height it takes at the full width, i.e. wraps no line it did not wrap
+// there (a short KPI column holds its figures
+// in a narrow pane, a table of short cells its columns), floored at
+// composeWidthColumnPt per lattice column. Chart and image panes need nothing
+// and take the width the others leave, down to composeElasticMinPct; without
+// one the slack is shared in proportion to need.
+const (
+	composeWidthReflow   = 1.1
+	composeWidthColumnPt = 64.0
+	composeWidthMinPct   = 18.0
+)
+
+// composeWidthNeed is the width (pt) a pane's grid holds its content in.
+func composeWidthNeed(g *jsonschema.ShapeGridInput, full, hi float64, ctx patterns.ExpandContext, grow float64) float64 {
+	w := composeWidthReflowNeed(g, full, hi, ctx, grow)
+	for _, row := range g.Rows {
+		for _, cell := range row.Cells {
+			if cell != nil && cell.Table != nil {
+				w = math.Max(w, composeTableWidthPt(cell.Table, 11*math.Max(grow, 1.2)))
+			}
+		}
+	}
+	return math.Min(w, hi)
+}
+
+// composeTableWidthPt is the width a table holds every cell on one line at
+// fontPt: its longest cell per column at an average glyph width plus the cell
+// margins. A table that is given less breaks a word across lines.
+func composeTableWidthPt(t *jsonschema.TableInput, fontPt float64) float64 {
+	cols := len(t.Headers)
+	longest := make([]int, cols)
+	for c, h := range t.Headers {
+		longest[c] = len([]rune(h))
+	}
+	for _, row := range t.Rows {
+		for c, cell := range row {
+			if c < cols {
+				longest[c] = max(longest[c], len([]rune(cell.Content)))
+			}
+		}
+	}
+	total := 0.0
+	for _, n := range longest {
+		total += float64(n)*0.56*fontPt + 16
+	}
+	return total
+}
+
+func composeWidthReflowNeed(g *jsonschema.ShapeGridInput, full, hi float64, ctx patterns.ExpandContext, grow float64) float64 {
+	cols := 1
+	if c, err := resolveColumnsDTO(g.Columns, g.Rows); err == nil {
+		cols = len(c)
+	}
+	lo := composeWidthColumnPt * float64(cols)
+	if lo >= hi {
+		return hi
+	}
+	ref, err := composeNaturalHeight(g, hi, ctx)
+	if err != nil {
+		return hi
+	}
+	limit := ref*composeWidthReflow + 2
+	// The text and table type grow into the pane (grow is the ratio of the
+	// scale's body size to the written one), so the width is measured for the
+	// grown line: a column that holds the written line wraps the grown one.
+	fits := func(w float64) bool {
+		h, e := composeNaturalHeight(g, w/grow, ctx)
+		return e == nil && h <= limit
+	}
+	if fits(lo) {
+		return lo
+	}
+	for hi-lo > 4 {
+		mid := math.Floor((lo + hi) / 2)
+		if fits(mid) {
+			hi = mid
+		} else {
+			lo = mid
+		}
+	}
+	return hi
+}
+
+// composeHorizontalShares splits the implicit width of a side-by-side
+// compose by measured need. It reports false for any other stack, for
+// smart_compose (its own density shares) and when a pane cannot be measured.
+func composeHorizontalShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, bounds []patterns.LayoutBounds, sizes []float64, remaining, axis float64) ([]float64, bool) {
+	if c.Direction != "horizontal" || c.SmartCompose {
+		return nil, false
+	}
+	frame := 2 * float64(subGridInsetEMU) / types.EMUPerPoint
+	need := make([]float64, len(grids))
+	elastic, content, sum := 0, 0, 0.0
+	for i, s := range c.Segments {
+		if s.SizePct > 0 || s.Size == "content" {
+			continue
+		}
+		if composeElasticPane(s) {
+			elastic++
+			continue
+		}
+		w := composeWidthNeed(grids[i], axis, axis*remaining/100-frame, ctx, composeWidthGrow(c, axis))
+		need[i] = math.Max(w+frame, axis*composeWidthMinPct/100)
+		sum += need[i]
+		content++
+	}
+	room := axis * remaining / 100
+	out := append([]float64(nil), sizes...)
+	switch {
+	case elastic > 0:
+		if content == 0 {
+			return nil, false
+		}
+		keep := room * composeElasticMinPct / 100
+		if sum > room-keep {
+			for i := range need {
+				need[i] *= (room - keep) / sum
+			}
+		}
+		left := room
+		for i, s := range c.Segments {
+			if need[i] > 0 {
+				out[i] = need[i] / axis * 100
+				left -= need[i]
+			} else if s.SizePct <= 0 && s.Size != "content" && composeElasticPane(s) {
+				out[i] = -1
+			}
+		}
+		for i := range out {
+			if out[i] == -1 {
+				out[i] = left / float64(elastic) / axis * 100
+			}
+		}
+	default:
+		for i := range need {
+			if need[i] > 0 {
+				out[i] = remaining * need[i] / sum
+			}
+		}
+	}
+	return out, true
+}
+
+// composeWidthGrow is the ratio of the deck's grown body size to the 12pt a
+// native pane is written at (1 without a type scale).
+func composeWidthGrow(c *ComposeInput, axisPt float64) float64 {
+	_, ceiling := shapegrid.TextGrowPolicy(c.TypeScale, int64(axisPt*types.EMUPerPoint), 0)
+	return math.Min(math.Max(ceiling/12, 1), 1.6)
 }

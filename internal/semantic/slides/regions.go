@@ -460,6 +460,11 @@ func RegionGroupShares(body map[string]any) (axis, stack []float64, err error) {
 			}
 			unset[i] = shares[i] <= 0
 		}
+		if arrangement == ArrangeColumns {
+			if measured := regionColumnShares(regions, shares); measured != nil {
+				shares = measured
+			}
+		}
 		axis, err = ResolveShares(shares, weights)
 		if err == nil && arrangement == ArrangeRows {
 			axis = raiseToFloorsThenMinimums(axis, unset, func(chartFloor bool) []float64 {

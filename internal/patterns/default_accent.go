@@ -119,6 +119,14 @@ func PrimaryFill(colors []types.ThemeColor) string {
 	return "accent1"
 }
 
+// PrimaryFillOnCanvas is PrimaryFill judged against the solid background of the
+// layout the slide is drawn on ("#RRGGBB", "" when unknown): the primary fill
+// when it reads there, else the first theme colour that does, as DefaultAccent
+// does for a pattern (go-slide-creator-olhno).
+func PrimaryFillOnCanvas(colors []types.ThemeColor, canvasHex string) string {
+	return ExpandContext{Theme: types.ThemeInfo{Colors: colors}, CanvasHex: canvasHex}.DefaultAccent()
+}
+
 // DefaultAccent is the accent a pattern uses when neither an explicit accent,
 // a semantic_accent nor a rotating / section-keyed strategy chooses one: the
 // template's primary fill (accent1 when the theme is unknown).

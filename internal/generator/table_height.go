@@ -24,3 +24,7 @@ func MeasureTableHeight(table *types.TableSpec, width int64, fontSize int, fontN
 	widths, _ := tableSpecColumnWidths(table, width, config.DefaultSize)
 	return planTableRowsAt(table, widths, config, config.compactTypography).TotalHeight
 }
+
+// DefaultTableRowHeight is the row pitch (EMU) a table in a grid cell is drawn
+// at; MeasureTableHeight's compact plan can come out below it.
+const DefaultTableRowHeight = defaultRowHeight

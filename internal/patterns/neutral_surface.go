@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -200,22 +201,50 @@ func neutraliseInkTints(ctx ExpandContext, shape *jsonschema.ShapeSpecInput) {
 		tone.Alpha != 0 || tone.Tint != 0 || tone.Shade != 0 {
 		return
 	}
-	ink, ok := resolveThemeColor(ctx, "dk1")
-	if !ok || chroma(ink) <= nearBlackChroma {
+	role, hex, ok := inkTintTarget(ctx, tone.LumMod, tone.LumOff)
+	if !ok {
 		return
 	}
-	for _, role := range []string{"dk2", "tx2"} {
-		if r, ok := resolveThemeColor(ctx, role); ok && chroma(r) <= nearBlackChroma && r.Luminance() < 0.1 {
-			tone.Color = role
-			shape.Fill = tone.fillJSON()
-			return
+	if role != "" {
+		tone.Color = role
+		shape.Fill = tone.fillJSON()
+		return
+	}
+	data, _ := json.Marshal(hex)
+	shape.Fill = data
+}
+
+// inkTintTarget is where a dk1 neutral tint at lumMod / lumOff goes on a
+// template whose dk1 is a saturated dark: the first achromatic dark role of
+// dk2 / tx2 (same modifiers), else the hex grey of dk1's lightness. ok is
+// false when dk1 is a near-neutral and the tint stays as written.
+func inkTintTarget(ctx ExpandContext, lumMod, lumOff int) (role, hex string, ok bool) {
+	if lumMod <= 0 || lumMod+lumOff != 100000 {
+		return "", "", false
+	}
+	ink, found := resolveThemeColor(ctx, "dk1")
+	if !found || chroma(ink) <= nearBlackChroma {
+		return "", "", false
+	}
+	for _, r := range []string{"dk2", "tx2"} {
+		if c, found := resolveThemeColor(ctx, r); found && chroma(c) <= nearBlackChroma && c.Luminance() < 0.1 {
+			return r, "", true
 		}
 	}
 	_, _, l := toHSL(ink)
 	g := uint8(l*255 + 0.5)
-	grey := applyLumModOff(svggen.Color{R: g, G: g, B: g, A: 1}, tone.LumMod, tone.LumOff)
-	data, _ := json.Marshal(grey.Hex())
-	shape.Fill = data
+	return "", applyLumModOff(svggen.Color{R: g, G: g, B: g, A: 1}, lumMod, lumOff).Hex(), true
+}
+
+// NeutralInkTint is the generator's door to the rule neutraliseInkTints applies
+// to a pattern: a native diagram draws its neutral surfaces as dk1 at
+// lumMod / lumOff too, and on a saturated dk1 (glasgow's navy) that tint is a
+// periwinkle. role names the scheme colour to use instead (same modifiers) or,
+// when empty, hex is the grey to draw; ok is false when the tint stays dk1
+// as written, which keeps every black-ink template byte-identical
+// (go-slide-creator-olhno).
+func NeutralInkTint(colors []types.ThemeColor, lumMod, lumOff int) (role, hex string, ok bool) {
+	return inkTintTarget(ExpandContext{Theme: types.ThemeInfo{Colors: colors}}, lumMod, lumOff)
 }
 
 // neutralToneFor is neutralTone for a template whose dk1 is a chromatic dark

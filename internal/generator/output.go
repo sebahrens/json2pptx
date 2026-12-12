@@ -1083,7 +1083,12 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 	var err error
 	if hasTakeaway {
 		st := ctx.themeForSlide(slideNum)
-		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID), Accent: patterns.PrimaryFill(st.colors)}
+		layoutID := ctx.slideContentMap[slideNum].LayoutID
+		// The band's accent steps to a theme colour that reads against the
+		// layout's own background, as a pattern's default accent does: navy on
+		// a navy layout is a band that vanishes (go-slide-creator-olhno).
+		canvas, _ := ctx.layoutCanvasHex(layoutID)
+		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForLayout(layoutID), Accent: patterns.PrimaryFillOnCanvas(st.colors, canvas)}
 		if frame.TakeawayBeside {
 			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
 		} else {
