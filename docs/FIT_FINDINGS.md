@@ -2851,6 +2851,11 @@ conflicting formats/slides and a `formatter_hint`.
 **Action:** `info`. Measured title/heading wrapping ends with one word or
 separates a number from its unit. Rewrite the heading or use a non-breaking
 space for the number/unit pair; revalidate against the actual template.
+A one-word last line is judged on the title as generation writes it: at the
+layout title's own width, size and font, and not reported when generation's
+line balancing (a right margin on the title) already repairs it. When the
+template's title font is not installed on the host, the measure is a
+substituted face and the coarser check applies.
 
 ### `DETACHED_LABEL`
 
@@ -3878,6 +3883,14 @@ The deck's takeaways read as one repeated device.
 - **Severity:** review
 - **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
 - **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
+
+### `SEMANTIC_TITLE_COUNT`
+
+A count word in the title differs from the number of items in the list it names.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds a count word or numeral in a slide title ("Three decisions", "5 risks") followed by the name of one of the slide's own lists whose length differs. Skips "top three", "three of", ordinals like "Phase 2" and names matching no list. Info only: never blocks, not promoted by strict validation.
+- **Action:** Change the count in the title to the number of items shown, or add or remove items so the slide matches the title. If the title counts a subset on purpose ("the three that matter"), ignore the finding.
 
 ### `SEMANTIC_UNKNOWN_ARCHETYPE`
 

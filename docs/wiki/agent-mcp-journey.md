@@ -157,6 +157,9 @@ reports all it can even when a slide does not compile. Three kinds of finding:
   questions) has the shape of `raci`, `risk_heatmap`, `org`, `spectrum` or
   `issue_tree`; `fix.params.value` is the replacement slide. Take it when the
   slide argues from that structure, ignore it when the grid is the evidence.
+  `SEMANTIC_TITLE_COUNT` says a count word in the title ("Three decisions")
+  differs from the length of the list it names (`decisions`, `risks`, `steps`);
+  fix the title or the items. Only counted lists are checked, never claims.
 
 A finding with `patch_verified: true` carries a `next_tool_call` whose patch the
 server already tried: send it as given. Keep the `deck_id` the first validate
