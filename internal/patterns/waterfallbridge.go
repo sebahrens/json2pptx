@@ -166,6 +166,17 @@ func wbLabelLines(ctx ExpandContext, label string, size, colPt float64) int {
 	return paragraphLinesIn(ctx.Theme.BodyFont, sizedPara{text: label, sizePt: shapegrid.EffectiveTextSizePt(size)}, colPt)
 }
 
+// wbLabelWordTooWide reports whether a word of the label needs more than one
+// line in the column, so it would break in the middle.
+func wbLabelWordTooWide(ctx ExpandContext, label string, size, colPt float64) bool {
+	for _, word := range strings.Fields(label) {
+		if wbLabelLines(ctx, word, size, colPt) > 1 {
+			return true
+		}
+	}
+	return false
+}
+
 // wbLabelFitChars is the longest prefix of label that still wraps to
 // wbLabelMaxLines: the length reported as what fits.
 func wbLabelFitChars(ctx ExpandContext, label string, size, colPt float64) int {
@@ -202,6 +213,12 @@ func (w *waterfallBridge) PostExpandWarnings(ctx ExpandContext, values, override
 	labelBudget := wbLabelBudget(len(v.Columns))
 	for i, column := range v.Columns {
 		if colPt > 0 {
+			// A single word wider than the column breaks mid-word, wrapped or
+			// not: that is reported with the column's character budget.
+			if wbLabelWordTooWide(ctx, column.Label, labelSize, colPt) {
+				warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge columns[%d].label has %d characters; %d columns hold about %d readable label characters (a word wider than the %.0fpt column breaks mid-word) — shorten the label or split the bridge", ErrCodeBodyTooLong, i, runeLen(column.Label), len(v.Columns), labelBudget, colPt))
+				continue
+			}
 			if lines := wbLabelLines(ctx, column.Label, labelSize, colPt); lines > wbLabelMaxLines {
 				// Past two lines the band cannot grow enough: report it.
 				warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge columns[%d].label has %d characters and wraps to %d lines in a %.0fpt-wide column (the label band holds %d); %d characters of it fit — shorten the label or split the bridge",

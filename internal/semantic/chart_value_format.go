@@ -69,17 +69,15 @@ func validateChartValueFormat(path string, chart map[string]any, s *semDiags) {
 	}
 }
 
-// chartDataSchema types the chart data object's emphasis options. The engine
-// reads more than the series: highlight, sort, orientation, annotations and
-// data_labels are what a consultant's chart is argued with, and an opaque
-// object hid them (go-slide-creator-ogkyc). The object stays open: every chart
-// type reads its own further keys (categories, series, values, points).
+// chartDataSchema types the chart data object's emphasis options: highlight,
+// sort and annotations (a reference line, a callout). An opaque object hid them
+// (go-slide-creator-ogkyc). orientation and data_labels are named in the chart
+// field's description rather than here: the embedded tool schema is at its byte
+// budget. The object stays open: every chart type reads its own further keys.
 func chartDataSchema() map[string]any {
 	return map[string]any{"type": "object", "properties": map[string]any{
-		"highlight":   map[string]any{"type": "array"},
+		"highlight":   map[string]any{},
 		"sort":        map[string]any{"enum": []string{"desc", "asc", "none"}},
-		"orientation": map[string]any{"enum": []string{"vertical", "horizontal"}},
-		"data_labels": map[string]any{},
-		"annotations": map[string]any{"type": "array"},
+		"annotations": map[string]any{},
 	}}
 }
