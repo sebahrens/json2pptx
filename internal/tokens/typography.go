@@ -185,7 +185,9 @@ func SnapTextHPt(hpt int) int {
 // is raised to the type-scale step at or below the template's own body size
 // (templateBodyPt, 0 when unknown): a template that sets body text at 20pt does
 // not cap growth at 14pt on a narrower slide. Compact returns the 12pt body
-// step: no growth.
+// step: no growth. A 20pt template body therefore ceilings at the 18pt step:
+// the ladder (28/18/14/12/10) has no 20pt step and SnapTextHPt would take a
+// 20pt size back to 18pt, so the ceiling follows the ladder, not the template.
 func GrowBodyCeilingPt(mode string, wide bool, templateBodyPt float64) float64 {
 	if mode == "compact" {
 		return TypeScaleBodyPt

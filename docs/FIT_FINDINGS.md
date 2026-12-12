@@ -2883,7 +2883,7 @@ caption is no smaller than body. Native placeholder roles are explicit;
 raw grids compare only clear display headings with prose, excluding KPI
 figures and 14pt card subheads. Restore the intended hierarchy.
 
-DeckSpec slides (every kind but `raw_json2pptx`) do not raise the grid-heading variant: a kind's compiler owns the heading size (chart_insight's "Key Insights" label is bold at the bullets' own size), so the author has no lever; the pattern owner fixes the sizes.
+DeckSpec slides (every kind but `raw_json2pptx`) do not raise the grid-heading variant: a kind's compiler owns the heading size (next_steps sets its bold "Decisions requested" lines at the 18pt of the plain action rows, apart by the accent rule; chart_insight and photo_grid size the heading a step above the body), so the author has no lever; the pattern owner fixes the sizes.
 
 ### `PANE_FILL_IMBALANCE`
 

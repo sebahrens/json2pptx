@@ -182,6 +182,14 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	cols := pyramidColumns(n)
 	colsJSON, _ := json.Marshal(cols)
 	adj := pyramidTrapezoidAdj(ctx, n, cols[0])
+	// Tiers are not peers to the grid's growth (each is a different width), so
+	// each grew on its own: a narrow top tier stayed at 14pt over tiers grown
+	// to 18pt. Under a growing scale the pattern picks ONE size for every tier
+	// and pins it (go-slide-creator-jbugk).
+	pinned := false
+	if ovr.BodySize == 0 && ctx.growsType() {
+		bodySize, pinned = pyramidTierSize(ctx, vals.Tiers, cols, bodySize)
+	}
 
 	rows := make([]jsonschema.GridRowInput, 0, n)
 	for i, tier := range vals.Tiers {
@@ -207,6 +215,9 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 			Geometry: "trapezoid",
 			Fill:     fill,
 			Text:     boldCtrText(tier, bodySize, textColor),
+		}
+		if pinned {
+			shape.TypeScale = peerTextTypeScale
 		}
 		if adj > 0 {
 			shape.Adjustments = map[string]int64{"adj": adj}
@@ -237,6 +248,37 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	}
 
 	return grid, nil
+}
+
+// pyramidTierSize is the largest body step at which every tier's label sets in
+// its own width within its share of the row height: the lead step under a
+// template that sets body text at 18pt, else the written size. pinned reports
+// that the size was measured and the tiers must not grow again one by one.
+func pyramidTierSize(ctx ExpandContext, tiers []string, cols []float64, written float64) (float64, bool) {
+	w, h := expandContentSize(ctx)
+	n := len(tiers)
+	if w <= 0 || h <= 0 || n <= 1 {
+		return written, false
+	}
+	areaW := float64(w) / types.EMUPerPoint
+	rowH := (float64(h)/types.EMUPerPoint - ctx.Gap(pyramidRowGapPt)*float64(n-1)) / float64(n)
+	for _, size := range []float64{scaleLeadPt} {
+		if size <= written {
+			continue
+		}
+		fits := true
+		for i, tier := range tiers {
+			span := pyramidTopWidthPct + 2*float64(i)*cols[0]
+			if sizedBlockHeightPt(ctx, []sizedPara{{text: tier, sizePt: size, bold: true}}, areaW*span/100) > rowH*0.9 {
+				fits = false
+				break
+			}
+		}
+		if fits {
+			return size, true
+		}
+	}
+	return written, true
 }
 
 const (

@@ -31,15 +31,22 @@ func consultingListPatterns() []*consultingPattern {
 func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
 	var err error
 	// The larger body size when every row holds its text, else the 12pt floor.
-	for _, pt := range []float64{scaleSubheadPt, scaleBodyPt} {
+	// Under a growing type scale the label takes the lead step over a body-step
+	// detail (the 18/14 ladder) before the written 14pt pair
+	// (go-slide-creator-jbugk).
+	pairs := [][2]float64{{scaleSubheadPt, scaleSubheadPt}, {scaleBodyPt, scaleBodyPt}}
+	if c.ctx.growsType() {
+		pairs = append([][2]float64{{scaleLeadPt, scaleSubheadPt}}, pairs...)
+	}
+	for _, pair := range pairs {
 		c.layers = nil
-		if err = drawChecklistAt(c, v, pt); err == nil {
+		if err = drawChecklistAt(c, v, pair[0], pair[1]); err == nil {
 			return nil
 		}
 	}
 	return err
 }
-func drawChecklistAt(c *consultingCanvas, v map[string]any, pt float64) error {
+func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt float64) error {
 	items := visualItems(v, "items")
 	columns := 1
 	if len(items) > 6 {
@@ -70,9 +77,9 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, pt float64) error {
 		if err := c.shapeFill(x+5, y+rowH/2-diam/2, diam, diam, marker, fill, nil); err != nil {
 			return err
 		}
-		lines := []textPara{visualP(label, pt, true)}
+		lines := []textPara{visualP(label, labelPt, true)}
 		if detail := visualStr(item, "detail"); detail != "" {
-			lines = append(lines, visualP(detail, pt, false))
+			lines = append(lines, visualP(detail, detailPt, false))
 		}
 		if err := c.text(x+20, y, width-20, rowH, lines); err != nil {
 			return err

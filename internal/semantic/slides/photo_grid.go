@@ -104,19 +104,37 @@ func CompilePhotoGrid(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 			// A missing picture is a pale block, so the draft still reads as a grid.
 			pics = append(pics, &deckinput.GridCellInput{Shape: &deckinput.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"lt2"`)}})
 		}
-		paras := []regionParagraph{{Content: it.Heading, Bold: true}}
-		if it.Body != "" {
-			paras = append(paras, regionParagraph{Content: it.Body})
-		}
-		words = append(words, textCell(paras, "t"))
+		words = append(words, photoGridCaption(it))
 		links = append(links, SourceLink{RawPath: fmt.Sprintf(raw, 1) + ".shape.text", SemanticPath: sem + ".heading"})
 	}
 	slide.ShapeGrid = &deckinput.ShapeGridInput{
 		Columns: json.RawMessage(fmt.Sprint(len(items))),
 		Rows:    []deckinput.GridRowInput{{Flex: 3, Cells: pics}, {Flex: 2, Cells: words}},
+		// The caption sizes are the compiler's own, not the author's.
+		Source: jsonschema.CompilerSourcePrefix + "photo_grid",
 	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// photoGridHeadingPt and photoGridBodyPt are a caption's written sizes: the
+// 14 / 12pt pair of the ladder. The grid's growth scales the pair together
+// while the caption fits, to the 18 / 14pt step, so the bold heading always
+// sits a step above its body; unsized, both took the grid's 18pt and read as
+// one weight (TYPE_HIERARCHY_FLAT, go-slide-creator-jbugk).
+const (
+	photoGridHeadingPt = 14.0
+	photoGridBodyPt    = 12.0
+)
+
+// photoGridCaption is one column's heading over its body line.
+func photoGridCaption(it photoGridItem) *deckinput.GridCellInput {
+	paras := []map[string]any{{"content": it.Heading, "bold": true, "size": photoGridHeadingPt}}
+	if it.Body != "" {
+		paras = append(paras, map[string]any{"content": it.Body, "size": photoGridBodyPt})
+	}
+	text, _ := json.Marshal(map[string]any{"paragraphs": paras, "align": "l", "vertical_align": "t"})
+	return &deckinput.GridCellInput{Shape: &deckinput.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: text}}
 }
 
 // photoGridBullets keeps the items as "heading: body" bullets when the grid

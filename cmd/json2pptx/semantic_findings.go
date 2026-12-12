@@ -525,10 +525,13 @@ func authorHasNoLever(ir *semantic.DeckIR, f patterns.FitFinding) bool {
 	}
 	switch f.Code {
 	case patterns.ErrCodeTypeHierarchyFlat:
-		// chart-insights-split now sizes its heading a step above its bullets
-		// (go-slide-creator-tqkos), so no pattern needs this. What still does
-		// is the photo_grid kind, an authored grid whose bold heading and
-		// plain body both take the grid's 18pt; its compiler has no size knob.
+		// chart-insights-split (go-slide-creator-tqkos) and photo_grid
+		// (go-slide-creator-jbugk) size their heading a step above its body,
+		// so neither needs this. What still does is next_steps: its bold
+		// "Decisions requested" lines sit at the 18pt of the plain action
+		// rows, set apart by the accent rule and the label, and the author
+		// has no size knob. Run over examples/semantic and the playbooks
+		// with this branch off, that is the only hit.
 		return true
 	case patterns.ErrCodeVerticalImbalance:
 		if f.Fix == nil || f.Fix.Kind != "set_vertical_align" {
