@@ -165,7 +165,7 @@ func treeLeafRows(ns []treeNode) (rows []int, count int) {
 
 func drawConsultingTree(c *consultingCanvas, v map[string]any) error {
 	maxDepth := 4
-	if _, err := consultingTreeLevels(v, maxDepth); err != nil {
+	if err := consultingTreeLevels(v, maxDepth); err != nil {
 		return err
 	}
 	ns, err := treeParse(visualItems(v, "nodes"), "label")
@@ -182,12 +182,10 @@ func drawConsultingTree(c *consultingCanvas, v map[string]any) error {
 	return last
 }
 
-// drawTreeLTR draws a left-rooted tree: one column per level, leaves stacked
-// in rows, each parent centred on its children, the branch label written on
-// the connector that leads to its node.
-func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
-	D := treeDepth(ns)
-	rows, L := treeLeafRows(ns)
+// treeColumns is the left edge and width of each level's column: a gap per
+// level wide enough for its branch labels, the leaf level taking the larger
+// share.
+func treeColumns(c *consultingCanvas, ns []treeNode, D int) (colX, colW []float64) {
 	gap := make([]float64, D)
 	edgeW := make([]float64, D)
 	for _, n := range ns {
@@ -217,8 +215,8 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 	for d := 0; d < D; d++ {
 		sum += weight(d)
 	}
-	colX := make([]float64, D)
-	colW := make([]float64, D)
+	colX = make([]float64, D)
+	colW = make([]float64, D)
 	x := 0.0
 	for d := 0; d < D; d++ {
 		colW[d] = avail * weight(d) / sum
@@ -228,15 +226,41 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 			x += gap[d+1]
 		}
 	}
+	return colX, colW
+}
+
+// drawTreeConnectors draws every parent's stub, bus and child rules, first,
+// so they never cover text.
+func drawTreeConnectors(c *consultingCanvas, ns []treeNode) error {
 	for i := range ns {
 		n := &ns[i]
-		n.x, n.w = colX[n.depth], colW[n.depth]
 		if len(n.kids) == 0 {
-			n.w = c.w - n.x // a shallow leaf runs on to the right edge
+			continue
+		}
+		cy := n.y + n.h/2
+		bus := n.x + n.w + 12
+		if err := treeRule(c, n.x+n.w, cy-treeRuleWeight/2, 12, treeRuleWeight); err != nil {
+			return err
+		}
+		top, bottom := cy, cy
+		for _, k := range n.kids {
+			ky := ns[k].y + ns[k].h/2
+			top, bottom = math.Min(top, ky), math.Max(bottom, ky)
+			if err := treeRule(c, bus, ky-treeRuleWeight/2, ns[k].x-bus, treeRuleWeight); err != nil {
+				return err
+			}
+		}
+		if bottom > top {
+			if err := treeRule(c, bus-treeRuleWeight/2, top-treeRuleWeight/2, treeRuleWeight, bottom-top+treeRuleWeight); err != nil {
+				return err
+			}
 		}
 	}
-	// Rows are sized by the leaves; a parent may stand taller than one row,
-	// within the rows its own leaves take.
+	return nil
+}
+
+// treeSpans is, for each node, the first and last leaf row its branch covers.
+func treeSpans(ns []treeNode, rows []int) [][2]int {
 	span := make([][2]int, len(ns))
 	var spanOf func(i int)
 	spanOf = func(i int) {
@@ -254,6 +278,26 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 			spanOf(i)
 		}
 	}
+	return span
+}
+
+// drawTreeLTR draws a left-rooted tree: one column per level, leaves stacked
+// in rows, each parent centred on its children, the branch label written on
+// the connector that leads to its node.
+func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
+	D := treeDepth(ns)
+	rows, L := treeLeafRows(ns)
+	colX, colW := treeColumns(c, ns, D)
+	for i := range ns {
+		n := &ns[i]
+		n.x, n.w = colX[n.depth], colW[n.depth]
+		if len(n.kids) == 0 {
+			n.w = c.w - n.x // a shallow leaf runs on to the right edge
+		}
+	}
+	// Rows are sized by the leaves; a parent may stand taller than one row,
+	// within the rows its own leaves take.
+	span := treeSpans(ns, rows)
 	pitch := c.h / float64(L)
 	need := make([]float64, len(ns))
 	leafNeed, worst := 0.0, -1
@@ -290,30 +334,8 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 		room := float64(span[i][1]-span[i][0]+1)*pitch - treeBoxGapPt
 		n.y = math.Min(math.Max(cy-n.h/2, top), top+room-n.h)
 	}
-	// Connectors first, so they never cover text.
-	for i := range ns {
-		n := &ns[i]
-		if len(n.kids) == 0 {
-			continue
-		}
-		cy := n.y + n.h/2
-		bus := n.x + n.w + 12
-		if err := treeRule(c, n.x+n.w, cy-treeRuleWeight/2, 12, treeRuleWeight); err != nil {
-			return err
-		}
-		top, bottom := cy, cy
-		for _, k := range n.kids {
-			ky := ns[k].y + ns[k].h/2
-			top, bottom = math.Min(top, ky), math.Max(bottom, ky)
-			if err := treeRule(c, bus, ky-treeRuleWeight/2, ns[k].x-bus, treeRuleWeight); err != nil {
-				return err
-			}
-		}
-		if bottom > top {
-			if err := treeRule(c, bus-treeRuleWeight/2, top-treeRuleWeight/2, treeRuleWeight, bottom-top+treeRuleWeight); err != nil {
-				return err
-			}
-		}
+	if err := drawTreeConnectors(c, ns); err != nil {
+		return err
 	}
 	for i := range ns {
 		n := &ns[i]

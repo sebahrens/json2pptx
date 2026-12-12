@@ -504,7 +504,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		return r
 	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && ctx.wide() {
-		steps = append([]step{{scaleLeadPt, scaleLeadPt}}, steps...)
+		steps = append([]step{{scaleLeadPt, scaleSubheadPt}}, steps...)
 		// A short set of panels takes the display step for its headings:
 		// three short statements over an empty slide are the exhibit
 		// (go-slide-creator-ivzyl). It is taken only when the panels then

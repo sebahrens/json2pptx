@@ -32,12 +32,12 @@ func (c ExpandContext) growsType() bool { return c.typeScaleMode() != typeScaleC
 func (c ExpandContext) growSteps() []growStep {
 	switch c.typeScaleMode() {
 	case typeScalePresentation:
-		return []growStep{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}
+		return []growStep{{scaleDisplayPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}
 	case typeScaleCompact:
 		return nil
 	}
 	if c.wide() {
-		return []growStep{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}
+		return []growStep{{scaleDisplayPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}
 	}
 	return []growStep{{scaleLeadPt, scaleSubheadPt}}
 }

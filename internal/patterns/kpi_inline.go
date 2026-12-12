@@ -307,6 +307,21 @@ func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		gridCells[i] = gc
 	}
 
+	// A pane (a compose segment, a region) too short for the value and caption
+	// between the default 0.2in margins takes smaller top and bottom margins
+	// before it takes a stored shrink: the strip is measured against the pane
+	// it is given, never against the slide.
+	if areaH > 0 && rowPt+kpiRowSlackPt > areaH {
+		rowPt = 0
+		for i, gc := range gridCells {
+			if gc == nil || gc.Shape == nil {
+				continue
+			}
+			gc.Shape.Text = withTextInsetSides(gc.Shape.Text, kpiInlineTightInsetPt, "inset_top", "inset_bottom")
+			rowPt = math.Max(rowPt, writtenFitHeightPt(ctx.themeFonts(), gc.Shape.Text, widthOf(i)+2*defaultShapeInsetLRPt, 0))
+		}
+	}
+
 	// The bar is one content-sized row, as tall as its tallest cell needs and
 	// otherwise capped at the band. On a short content area a quarter of the
 	// height does not hold a value, a caption and a delta: the row outgrows
@@ -327,3 +342,7 @@ func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 
 	return grid, nil
 }
+
+// kpiInlineTightInsetPt is the top and bottom text margin of a KPI strip in a
+// pane too short for the default margins.
+const kpiInlineTightInsetPt = 4.0

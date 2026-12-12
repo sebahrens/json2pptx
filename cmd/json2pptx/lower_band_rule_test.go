@@ -76,7 +76,13 @@ func TestAThinBlockOverAnEmptyLowerThirdIsReported(t *testing.T) {
 	}
 	for _, tpl := range lowerBandTemplates(t) {
 		for _, tc := range cases {
-			deck := PresentationInput{Slides: []SlideInput{titledPatternSlide(tc.pattern, json.RawMessage(tc.values))}}
+			// A compact deck asks for no type growth, so the block stays the
+			// thin strip the rule is about on every template: a card row whose
+			// type grows to the template's body size (go-slide-creator-jbugk)
+			// is no longer thin on a wide slide, and the growth case below
+			// asserts that it then spans more than the lower-third rule allows.
+			deck := PresentationInput{TypeScale: "compact", Slides: []SlideInput{titledPatternSlide(tc.pattern, json.RawMessage(tc.values))}}
+			applyTypeScaleDefaults(&deck)
 			got := codesAt(t, tpl, deck, "/slides/0")
 			if got[patterns.ErrCodeSlideUnderused]+got[patterns.ErrCodeVerticalImbalance] == 0 {
 				t.Errorf("%s: %s: no SLIDE_UNDERUSED or VERTICAL_IMBALANCE: the slide scores 100 over an empty lower third (findings %v)", tpl, tc.name, got)
@@ -89,7 +95,9 @@ func TestAThinBlockOverAnEmptyLowerThirdIsReported(t *testing.T) {
 			if !ok {
 				continue // reported by coverage or as lopsided, which is the same fact
 			}
-			wantFix := "add_detail_or_resize"
+			// With no twin to swap to, the fix is the executable centring edit
+			// (go-slide-creator-ivzyl), not the advisory to add detail.
+			wantFix := "set_vertical_align"
 			if tc.wantSwap != "" {
 				wantFix = "swap_pattern"
 				if f.Fix.Params["to"] != tc.wantSwap {
@@ -181,4 +189,34 @@ func TestBandScaledFlowsClearTheLowerThird(t *testing.T) {
 			t.Errorf("%s: a three-word process-flow is band-scaled", tpl)
 		}
 	}
+}
+
+// A thin block alone on a slide carries an executable fix other than "add
+// detail" (set_vertical_align), and applying it clears the lower-third finding:
+// a block centred with balanced margins is as large as its content allows
+// (go-slide-creator-ivzyl).
+func TestAThinBlockLowerThirdFindingCentresWhenApplied(t *testing.T) {
+	values := json.RawMessage(`{"columns":3,"cells":[{"header":"Price","body":"One corridor per segment"},{"header":"Cost","body":"300 strategic suppliers"},{"header":"Cash","body":"45 inventory days"}]}`)
+	seen := 0
+	for _, tpl := range lowerBandTemplates(t) {
+		deck := PresentationInput{TypeScale: "compact", Slides: []SlideInput{titledPatternSlide("card-grid", values)}}
+		applyTypeScaleDefaults(&deck)
+		f, ok := lowerBandFindings(t, tpl, deck)["/slides/0"]
+		if !ok {
+			continue // this template's block is lopsided or large enough to need no lower-third finding
+		}
+		seen++
+		if f.Fix.Kind != "set_vertical_align" || f.Fix.Params["align"] != "center" {
+			t.Errorf("%s: fix %q %v, want set_vertical_align center", tpl, f.Fix.Kind, f.Fix.Params)
+			continue
+		}
+		out := applySetVerticalAlign(&deck, 0, f.Fix.Params)
+		if !out.Applied {
+			t.Fatalf("%s: the fix did not apply: %s", tpl, out.Message)
+		}
+		if again, still := lowerBandFindings(t, tpl, deck)["/slides/0"]; still {
+			t.Errorf("%s: the lower-third finding survives its own fix: %s", tpl, again.Message)
+		}
+	}
+	t.Logf("lower-third findings seen: %d", seen)
 }

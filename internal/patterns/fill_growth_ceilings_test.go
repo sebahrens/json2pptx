@@ -111,11 +111,11 @@ func TestArchStackComponentSizesFollowTypeScale(t *testing.T) {
 	if h, b := at("compact"); h != scaleSubheadPt || b != scaleDenseBodyPt {
 		t.Errorf("compact = %v / %v, want the standard %v / %v", h, b, scaleSubheadPt, scaleDenseBodyPt)
 	}
-	if h, b := at("comfortable"); h != scaleLeadPt || b != scaleLeadPt {
-		t.Errorf("comfortable = %v / %v, want 18 / 18 on a wide slide", h, b)
+	if h, b := at("comfortable"); h != scaleLeadPt || b != scaleSubheadPt {
+		t.Errorf("comfortable = %v / %v, want 18 / 14 on a wide slide: the heading keeps a step above its body", h, b)
 	}
-	if h, b := at("presentation"); h != scaleLeadPt || b < scaleSubheadPt {
-		t.Errorf("presentation = %v / %v, want 18 / at least 14", h, b)
+	if h, b := at("presentation"); h < scaleLeadPt || b < scaleSubheadPt || h < b+4 {
+		t.Errorf("presentation = %v / %v, want a heading at least 4pt above a body of at least 14", h, b)
 	}
 }
 

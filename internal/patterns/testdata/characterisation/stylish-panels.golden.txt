@@ -58,8 +58,8 @@ values[0].body/bogus-enum	decode: StylishPanelsItem must be {title, body}: json:
 values[0].body/repeat-1	validate=ok expand=grid aaab8bf346eb2c0b warnings=[]
 values[0].body/repeat-2	validate=ok expand=grid e1add7211dfa3e13 warnings=[]
 values[0].body/repeat-3	validate=ok expand=grid e94035ab9f492837 warnings=[]
-values[0].body/repeat-5	validate=ok expand=grid 703c802d79fed397 warnings=[]
-values[0].body/repeat-7	validate=ok expand=grid f10178ba4056fa09 warnings=[]
+values[0].body/repeat-5	validate=ok expand=grid e751d7d7883d1e00 warnings=[]
+values[0].body/repeat-7	validate=ok expand=grid 03cc689ade0a7795 warnings=[]
 values[0].body/repeat-9	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"max_items","message":"stylish-panels: values[0].body must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[0].body"}}} src="" authored=false
 values[0].body/repeat-13	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"max_items","message":"stylish-panels: values[0].body must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[0].body"}}} src="" authored=false
 values[0].body/repeat-25	validate=VE {"pattern":"stylish-panels","path":"values[0].body","code":"max_items","message":"stylish-panels: values[0].body must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[0].body"}}} src="" authored=false
@@ -136,8 +136,8 @@ values[1].body/bogus-enum	decode: StylishPanelsItem must be {title, body}: json:
 values[1].body/repeat-1	validate=ok expand=grid ef0042fdd29daa96 warnings=[]
 values[1].body/repeat-2	validate=ok expand=grid 9505ac2f54d5a7d4 warnings=[]
 values[1].body/repeat-3	validate=ok expand=grid e94035ab9f492837 warnings=[]
-values[1].body/repeat-5	validate=ok expand=grid 0917e4abc9e5c42d warnings=[]
-values[1].body/repeat-7	validate=ok expand=grid 270d6e17e7374a9e warnings=[]
+values[1].body/repeat-5	validate=ok expand=grid f41aa0ef9167e7f8 warnings=[]
+values[1].body/repeat-7	validate=ok expand=grid cdc738ef98e303a0 warnings=[]
 values[1].body/repeat-9	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"max_items","message":"stylish-panels: values[1].body must contain at most 8 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[1].body"}}} src="" authored=false
 values[1].body/repeat-13	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"max_items","message":"stylish-panels: values[1].body must contain at most 8 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[1].body"}}} src="" authored=false
 values[1].body/repeat-25	validate=VE {"pattern":"stylish-panels","path":"values[1].body","code":"max_items","message":"stylish-panels: values[1].body must contain at most 8 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"values[1].body"}}} src="" authored=false
@@ -251,8 +251,8 @@ overrides.ribbon/false	decode: json: cannot unmarshal bool into Go struct field 
 overrides.ribbon/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.ribbon of type string
 overrides.ribbon/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.ribbon of type string
 overrides.ribbon/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.ribbon of type string
-overrides.ribbon/enum-dark	validate=ok expand=grid 8370d424be6fcad9 warnings=[]
-overrides.ribbon/enum-accent	validate=ok expand=grid 4bd9e529c046e0a7 warnings=[]
+overrides.ribbon/enum-dark	validate=ok expand=grid d2cd7ff18029408f warnings=[]
+overrides.ribbon/enum-accent	validate=ok expand=grid 1a20e1f91e794d39 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.semantic_accent of type string
@@ -283,7 +283,7 @@ overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct 
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid e94035ab9f492837 warnings=[]
-overrides.style/enum-ribbon	validate=ok expand=grid 8370d424be6fcad9 warnings=[]
+overrides.style/enum-ribbon	validate=ok expand=grid d2cd7ff18029408f warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 671f3cf02722e2ec warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 2812ea7742f6e011 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid 78818b2412543df4 warnings=[]

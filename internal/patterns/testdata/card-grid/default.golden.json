@@ -4,8 +4,8 @@
   "columns": 3,
   "rows": [
     {
-      "min_height": 28,
-      "max_height": 28,
+      "min_height": 40,
+      "max_height": 40,
       "cells": [
         {
           "shape": {
@@ -19,7 +19,7 @@
               "paragraphs": [
                 {
                   "content": "Card 1",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"
@@ -41,7 +41,7 @@
               "paragraphs": [
                 {
                   "content": "Card 2",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"
@@ -63,7 +63,7 @@
               "paragraphs": [
                 {
                   "content": "Card 3",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"
@@ -192,8 +192,8 @@
       ]
     },
     {
-      "min_height": 28,
-      "max_height": 28,
+      "min_height": 40,
+      "max_height": 40,
       "cells": [
         {
           "shape": {
@@ -207,7 +207,7 @@
               "paragraphs": [
                 {
                   "content": "Card 4",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"
@@ -229,7 +229,7 @@
               "paragraphs": [
                 {
                   "content": "Card 5",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"
@@ -251,7 +251,7 @@
               "paragraphs": [
                 {
                   "content": "Card 6",
-                  "size": 18,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "l"

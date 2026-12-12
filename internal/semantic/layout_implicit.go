@@ -235,8 +235,8 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 		l.Slots = map[string]int{"title": 0}
 		l.Actual = map[string]string{}
 		for _, p := range pairs {
-			slot := p[0].(string)
-			ph := p[1].(types.PlaceholderInfo)
+			slot, _ := p[0].(string)
+			ph, _ := p[1].(types.PlaceholderInfo)
 			l.Slots[slot] = 0
 			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
 				single := strings.HasSuffix(slot, "value")

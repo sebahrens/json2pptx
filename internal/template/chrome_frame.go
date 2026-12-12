@@ -311,7 +311,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 			footerLayout = reference
 		}
 	}
-	bottom := h - edgeMargin
+	var bottom int64
 	if ft, ok := FooterTop(footerLayout, h); ok {
 		frame.FooterTop, frame.HasFooter = ft, true
 		bottom = ft - gap
