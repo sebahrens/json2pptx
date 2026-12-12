@@ -127,3 +127,48 @@ func TestPreflightFollowsTheTypeScale(t *testing.T) {
 		}
 	}
 }
+
+// A short list in a tall placeholder grows to the template's body size and,
+// while it still fills under half of the placeholder, is centred in it
+// instead of hung from the top (go-slide-creator-a527w, jbugk). The raw
+// default scale and a dense list are left as they were.
+func TestSparseListGrowsAndCentres(t *testing.T) {
+	short := []string{"Revenue grew 18%", "Margin held at 32%", "Two partners signed"}
+	shape := scaleBodyShape(10515600, 3000000)
+	size, _ := scaleBodySize(t, shape, short, "comfortable")
+	if size != "2000" {
+		t.Errorf("a short list under comfortable is %s, want 2000", size)
+	}
+	if got := shape.TextBody.BodyProperties.Anchor; got != "ctr" {
+		t.Errorf("a short list filling under half its placeholder has anchor %q, want ctr", got)
+	}
+
+	raw := scaleBodyShape(10515600, 3000000)
+	rawSize, _ := scaleBodySize(t, raw, short, "")
+	if rawSize != "" || raw.TextBody.BodyProperties.Anchor != "" {
+		t.Errorf("the raw default scale changed: size %s anchor %q", rawSize, raw.TextBody.BodyProperties.Anchor)
+	}
+
+	dense := scaleBodyShape(10515600, 3000000)
+	many := []string{"One point", "Two points", "Three points", "Four points", "Five points", "Six points", "Seven points"}
+	scaleBodySize(t, dense, many, "comfortable")
+	if dense.TextBody.BodyProperties.Anchor != "" {
+		t.Errorf("a list of seven keeps the template anchor, got %q", dense.TextBody.BodyProperties.Anchor)
+	}
+}
+
+// A layout that declares the body size for level 1 only, with the bullets
+// written on the master's third level, left them at that level's small
+// inherited size while the density policy measured 20pt
+// (go-slide-creator-jbugk, p-style): the runs carry the size.
+func TestBulletsOnAnUndeclaredLevelCarryTheBodySize(t *testing.T) {
+	shape := scaleBodyShape(10515600, 3000000)
+	shape.TextBody.ListStyle = &listStyleXML{Inner: `<a:lvl1pPr><a:defRPr sz="2000"/></a:lvl1pPr>`}
+	if err := populateShapeText(shape, ContentItem{PlaceholderID: "body", Type: ContentBullets,
+		Value: []string{"One", "Two", "Three", "Four", "Five", "Six", "Seven"}}, 2, "Arial", withBodyTypeScale("comfortable")); err != nil {
+		t.Fatal(err)
+	}
+	if got := shape.TextBody.Paragraphs[0].Runs[0].RunProperties.FontSize; got == "" {
+		t.Error("bullets on an undeclared level carry no explicit size and render at the master level's size")
+	}
+}
