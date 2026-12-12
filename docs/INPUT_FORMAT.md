@@ -9,11 +9,9 @@ json2pptx semantic render --spec deck.yaml --out deck.pptx
 ```
 Raw `PresentationInput` remains the power-user escape hatch, the compiler output format, and the contract for low-level MCP tools such as `validate_input`, `preview_presentation_plan`, `generate_presentation`, and `repair_slide`.
 ## Canonical schema (single source of truth)
-- MCP: `get_input_schema` — returns the JSON Schema for `PresentationInput`, with `x-field-scope` (`deck` / `slide` / `content` / `shape` / `split`), inline `enum` arrays, and discriminator constraints. Digest-cacheable.
-- CLI: `json2pptx input-schema` — same payload, printed to stdout.
+- MCP: `get_input_schema` — returns the JSON Schema for `PresentationInput`, with `x-field-scope` (`deck` / `slide` / `content` / `shape` / `split`), inline `enum` arrays, and discriminator constraints. Digest-cacheable. CLI: `json2pptx input-schema` prints the same payload.
 Semantic specs have their own schema:
-- MCP: `list_deck_archetypes`, `list_slide_kinds`, and `validate_deck_spec` expose the supported semantic contract.
-- CLI: `json2pptx semantic schema` — prints the semantic JSON Schema.
+- MCP: `list_deck_archetypes`, `list_slide_kinds`, and `validate_deck_spec` expose the supported semantic contract. CLI: `json2pptx semantic schema` prints the semantic JSON Schema.
 The raw schema is generated from the Go input structs in `internal/deckinput` (aliased through `cmd/json2pptx/json_schema.go` for CLI compatibility). This tutorial only describes shapes and gives examples; the schema is authoritative on field names, types, and required-vs-optional.
 ## Minimum complete deck
 ```json

@@ -599,7 +599,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"text-sidebar":        5.0, // Written spacing exposes existing shrink; CLI must refuse it.
 	"timeline-horizontal": 5.5,
 	"value-chain":         8.2,
-	"waterfall-bridge":    5.8,
+	"waterfall-bridge":    0.0, // labels wrap to two lines (rc9ju)
 }
 
 // pStyleSchemaMaximaShrinkPt is pinned separately: the local ignored template
@@ -688,7 +688,7 @@ var pStyleSchemaMaximaShrinkPt = map[string]float64{
 	"text-sidebar":                 5.5,
 	"timeline-horizontal":          10.1, // stop rows grow to their written fit (n1muf); the column gap gives way to a word (k2tid)
 	"value-chain":                  9.1,
-	"waterfall-bridge":             6.7,
+	"waterfall-bridge":             0.0, // labels wrap to two lines (rc9ju)
 }
 
 // coherentMaximum applies the cross-field rules a pattern enforces but its
