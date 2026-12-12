@@ -1852,24 +1852,7 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 			"table-highlight", to, degradeCountOutOfRange)
 	}
 
-	// One score per criterion is the matrix's own contract: a row with fewer
-	// scores has columns the author never filled, and the pattern refuses it.
-	rows, _ := slide.Body[optionsField].([]any)
-	for i, raw := range rows {
-		o, isMap := raw.(map[string]any)
-		if !isMap {
-			continue
-		}
-		scores, ok := optionScoreCount(o)
-		if !ok {
-			continue
-		}
-		if scores != criteria {
-			s.degrade(fmt.Sprintf("%s.%s[%d].scores", path, optionsField, i),
-				fmt.Sprintf("option %d has %d scores for %d criteria; give every option exactly one score per criterion (otherwise this slide degrades to a scored bullet list)", i+1, scores, criteria),
-				"table-highlight", degradeToBullets, degradeScoresIncomplete)
-		}
-	}
+	validateOptionScoreCounts(path, slide, optionsField, criteria, s)
 
 	for _, field := range slides.OptionMatrixUnresolvedReferences(slide.Body) {
 		s.advisory(path+"."+field, diagnostics.CodeSemanticReferenceUnresolved,
@@ -1890,39 +1873,66 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 		}
 	}
 
-	// A matrix inside every bound can still fail on a score the scale does not
-	// read (a harvey column given "yes", a RAG column given 7). The compiler asks
-	// the pattern; so does this, so validate and compile agree.
 	if criteria >= 2 && criteria <= 6 && options >= 2 && options <= 6 {
-		if i, field, actual, limit, exceeded := slides.OptionMatrixDetailBudgetIssue(slide.Body); exceeded {
-			s.degradeFix(fmt.Sprintf("%s.%s[%d].%s", path, optionsField, i, field),
-				fmt.Sprintf("option %d %s is %d characters, above the %d-character budget for this matrix; shorten the descriptor or split the matrix (otherwise it %s)", i+1, field, actual, limit, becomes),
-				&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": actual, "max_chars": limit}},
+		validateOptionMatrixBudgets(path, slide, optionsField, criteria, to, becomes, s)
+	}
+}
+
+// validateOptionScoreCounts holds each option to one score per criterion: the
+// matrix's own contract, since a row with fewer scores has columns the author
+// never filled and the pattern refuses it.
+func validateOptionScoreCounts(path string, slide SlideSpec, optionsField string, criteria int, s *semDiags) {
+	rows, _ := slide.Body[optionsField].([]any)
+	for i, raw := range rows {
+		o, isMap := raw.(map[string]any)
+		if !isMap {
+			continue
+		}
+		scores, ok := optionScoreCount(o)
+		if !ok {
+			continue
+		}
+		if scores != criteria {
+			s.degrade(fmt.Sprintf("%s.%s[%d].scores", path, optionsField, i),
+				fmt.Sprintf("option %d has %d scores for %d criteria; give every option exactly one score per criterion (otherwise this slide degrades to a scored bullet list)", i+1, scores, criteria),
+				"table-highlight", degradeToBullets, degradeScoresIncomplete)
+		}
+	}
+}
+
+// validateOptionMatrixBudgets covers a matrix inside every bound that can
+// still fail on a score the scale does not read (a harvey column given "yes",
+// a RAG column given 7). The compiler asks the pattern; so does this, so
+// validate and compile agree.
+func validateOptionMatrixBudgets(path string, slide SlideSpec, optionsField string, criteria int, to, becomes string, s *semDiags) {
+	if i, field, actual, limit, exceeded := slides.OptionMatrixDetailBudgetIssue(slide.Body); exceeded {
+		s.degradeFix(fmt.Sprintf("%s.%s[%d].%s", path, optionsField, i, field),
+			fmt.Sprintf("option %d %s is %d characters, above the %d-character budget for this matrix; shorten the descriptor or split the matrix (otherwise it %s)", i+1, field, actual, limit, becomes),
+			&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": actual, "max_chars": limit}},
+			"table-highlight", to, degradeBudgetExceeded)
+		return
+	}
+	// Every score that keeps the matrix from its visual is named at its own
+	// cell, with the length measured and the length that fits
+	// (go-slide-creator-et3e3).
+	issues := slides.OptionMatrixScoreIssues(slide.Body)
+	for _, it := range issues {
+		cell := fmt.Sprintf("%s.%s[%d].scores[%d]", path, optionsField, it.Option, it.Score)
+		if it.Limit > 0 {
+			s.degradeFix(cell,
+				fmt.Sprintf("option %q, criterion %q: the text score is %d characters; the matrix's cells hold at most %d on two lines with %d criteria — shorten it (otherwise the slide %s)", it.OptionName, it.Criterion, it.Length, it.Limit, criteria, becomes),
+				&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": it.Length, "max_chars": it.Limit}},
 				"table-highlight", to, degradeBudgetExceeded)
-			return
+			continue
 		}
-		// Every score that keeps the matrix from its visual is named at its own
-		// cell, with the length measured and the length that fits
-		// (go-slide-creator-et3e3).
-		issues := slides.OptionMatrixScoreIssues(slide.Body)
-		for _, it := range issues {
-			cell := fmt.Sprintf("%s.%s[%d].scores[%d]", path, optionsField, it.Option, it.Score)
-			if it.Limit > 0 {
-				s.degradeFix(cell,
-					fmt.Sprintf("option %q, criterion %q: the text score is %d characters; the matrix's cells hold at most %d on two lines with %d criteria — shorten it (otherwise the slide %s)", it.OptionName, it.Criterion, it.Length, it.Limit, criteria, becomes),
-					&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": it.Length, "max_chars": it.Limit}},
-					"table-highlight", to, degradeBudgetExceeded)
-				continue
-			}
-			s.degrade(cell,
-				fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a) — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
-				"table-highlight", to, degradeScoreUnreadable)
-		}
-		if len(issues) == 0 && !slides.OptionMatrixPatternFeasible(slide.Body) {
-			s.degrade(path+"."+optionsField,
-				"the matrix is outside table-highlight's text budgets — the slide "+becomes,
-				"table-highlight", to, degradeBudgetExceeded)
-		}
+		s.degrade(cell,
+			fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a) — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+			"table-highlight", to, degradeScoreUnreadable)
+	}
+	if len(issues) == 0 && !slides.OptionMatrixPatternFeasible(slide.Body) {
+		s.degrade(path+"."+optionsField,
+			"the matrix is outside table-highlight's text budgets — the slide "+becomes,
+			"table-highlight", to, degradeBudgetExceeded)
 	}
 }
 
@@ -2015,41 +2025,50 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 // path) and an emphasis outside good / bad / neutral (go-slide-creator-lz9rz).
 func validateTableCells(path string, body map[string]any, s *semDiags) {
 	rows, _ := body["rows"].([]any)
-	check := func(cellPath string, cell any) {
-		m, ok := cell.(map[string]any)
-		if !ok {
-			return
+	for i, row := range rows {
+		validateTableRowCells(path, i, row, s)
+	}
+}
+
+// validateTableRowCells checks the cells of row i, a list of cells or an
+// object keyed by column.
+func validateTableRowCells(path string, i int, row any, s *semDiags) {
+	switch r := row.(type) {
+	case []any:
+		for j, cell := range r {
+			checkTableCell(fmt.Sprintf("%s.rows[%d][%d]", path, i, j), cell, s)
 		}
-		for _, k := range slices.Sorted(maps.Keys(m)) {
-			if !slices.Contains(slides.TableCellKeys, k) {
-				s.unknownField(cellPath+"."+k, k, slides.TableCellKeys, "table cell")
+	case map[string]any:
+		for _, k := range slices.Sorted(maps.Keys(r)) {
+			if k != "cells" && k != "values" {
+				checkTableCell(fmt.Sprintf("%s.rows[%d].%s", path, i, k), r[k], s)
 			}
 		}
-		if e, ok := m["emphasis"].(string); ok && !slices.Contains(slides.TableEmphases, strings.ToLower(e)) {
-			s.advisory(cellPath+".emphasis", diagnostics.CodeSemanticFieldType,
-				fmt.Sprintf("cell emphasis %q is not one of %s and is ignored", e, joinQuoted(slides.TableEmphases)))
+		for _, k := range []string{"cells", "values"} {
+			if list, ok := r[k].([]any); ok {
+				for j, cell := range list {
+					checkTableCell(fmt.Sprintf("%s.rows[%d].%s[%d]", path, i, k, j), cell, s)
+				}
+			}
 		}
 	}
-	for i, row := range rows {
-		switch r := row.(type) {
-		case []any:
-			for j, cell := range r {
-				check(fmt.Sprintf("%s.rows[%d][%d]", path, i, j), cell)
-			}
-		case map[string]any:
-			for _, k := range slices.Sorted(maps.Keys(r)) {
-				if k != "cells" && k != "values" {
-					check(fmt.Sprintf("%s.rows[%d].%s", path, i, k), r[k])
-				}
-			}
-			for _, k := range []string{"cells", "values"} {
-				if list, ok := r[k].([]any); ok {
-					for j, cell := range list {
-						check(fmt.Sprintf("%s.rows[%d].%s[%d]", path, i, k, j), cell)
-					}
-				}
-			}
+}
+
+// checkTableCell reports the unknown keys and the unreadable emphasis of one
+// cell object.
+func checkTableCell(cellPath string, cell any, s *semDiags) {
+	m, ok := cell.(map[string]any)
+	if !ok {
+		return
+	}
+	for _, k := range slices.Sorted(maps.Keys(m)) {
+		if !slices.Contains(slides.TableCellKeys, k) {
+			s.unknownField(cellPath+"."+k, k, slides.TableCellKeys, "table cell")
 		}
+	}
+	if e, ok := m["emphasis"].(string); ok && !slices.Contains(slides.TableEmphases, strings.ToLower(e)) {
+		s.advisory(cellPath+".emphasis", diagnostics.CodeSemanticFieldType,
+			fmt.Sprintf("cell emphasis %q is not one of %s and is ignored", e, joinQuoted(slides.TableEmphases)))
 	}
 }
 

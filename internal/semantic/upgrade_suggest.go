@@ -159,14 +159,6 @@ func (g exhibitGrid) headerIndex(words []string, skip ...int) int {
 	return -1
 }
 
-func (g exhibitGrid) column(i int) []string {
-	out := make([]string, len(g.rows))
-	for r, row := range g.rows {
-		out[r] = row[i]
-	}
-	return out
-}
-
 func containsInt(list []int, v int) bool {
 	for _, x := range list {
 		if x == v {

@@ -110,58 +110,68 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		if s.title != 1 || s.other > 0 {
 			continue
 		}
-		base := slides.KindLayout{
-			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
-			Variant: variantName(lm.Name), Implicit: true,
-		}
-		with := func(slots ...string) slides.KindLayout {
-			l := base
-			l.Slots = map[string]int{"title": 0}
-			for _, n := range slots {
-				l.Slots[n] = 0
-			}
-			return l
-		}
-		switch {
-		case s.chart == 1 && s.table == 0 && s.image == 0 && len(s.bodies) <= 1:
-			l := with("chart")
-			if len(s.bodies) == 1 {
-				l.Slots["body"] = s.bodies[0].MaxChars
-				l.Actual = map[string]string{"body": s.bodies[0].ID}
-			}
-			l = actualSlot(l, "chart", firstID(lm, types.PlaceholderChart))
-			add("chart_insight", l)
-		case s.table == 1 && s.chart == 0 && s.image == 0 && len(s.bodies) <= 1:
-			add("table", actualSlot(with("table"), "table", firstID(lm, types.PlaceholderTable)))
-		case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 1:
-			l := with("image", "body")
-			l.Slots["body"] = s.bodies[0].MaxChars
-			l.Actual = map[string]string{"body": s.bodies[0].ID}
-			l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
-			add("image_case", l)
-		case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2:
-			l := with()
-			for c, ph := range s.bodies {
-				slot := "body"
-				if c > 0 {
-					slot = "body_" + strconv.Itoa(c+1)
-				}
-				l.Slots[slot] = ph.MaxChars
-				if slot != ph.ID {
-					if l.Actual == nil {
-						l.Actual = map[string]string{}
-					}
-					l.Actual[slot] = ph.ID
-				}
-			}
-			add("comparison", l)
-			add("executive_summary", l)
+		kinds, l := implicitBinding(lm, s)
+		for _, kind := range kinds {
+			add(kind, l)
 		}
 	}
 	if cat != nil {
 		slides.SortedKindLayouts(cat)
 	}
 	return cat
+}
+
+// implicitBinding is the kind bindings one layout earns from its placeholder
+// shape: the kinds it serves and the layout entry they share. It returns no
+// kinds when the shape matches none.
+func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slides.KindLayout) {
+	base := slides.KindLayout{
+		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+		Variant: variantName(lm.Name), Implicit: true,
+	}
+	with := func(slots ...string) slides.KindLayout {
+		l := base
+		l.Slots = map[string]int{"title": 0}
+		for _, n := range slots {
+			l.Slots[n] = 0
+		}
+		return l
+	}
+	switch {
+	case s.chart == 1 && s.table == 0 && s.image == 0 && len(s.bodies) <= 1:
+		l := with("chart")
+		if len(s.bodies) == 1 {
+			l.Slots["body"] = s.bodies[0].MaxChars
+			l.Actual = map[string]string{"body": s.bodies[0].ID}
+		}
+		l = actualSlot(l, "chart", firstID(lm, types.PlaceholderChart))
+		return []string{"chart_insight"}, l
+	case s.table == 1 && s.chart == 0 && s.image == 0 && len(s.bodies) <= 1:
+		return []string{"table"}, actualSlot(with("table"), "table", firstID(lm, types.PlaceholderTable))
+	case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 1:
+		l := with("image", "body")
+		l.Slots["body"] = s.bodies[0].MaxChars
+		l.Actual = map[string]string{"body": s.bodies[0].ID}
+		l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
+		return []string{"image_case"}, l
+	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2:
+		l := with()
+		for c, ph := range s.bodies {
+			slot := "body"
+			if c > 0 {
+				slot = "body_" + strconv.Itoa(c+1)
+			}
+			l.Slots[slot] = ph.MaxChars
+			if slot != ph.ID {
+				if l.Actual == nil {
+					l.Actual = map[string]string{}
+				}
+				l.Actual[slot] = ph.ID
+			}
+		}
+		return []string{"comparison", "executive_summary"}, l
+	}
+	return nil, base
 }
 
 func actualSlot(l slides.KindLayout, slot, id string) slides.KindLayout {

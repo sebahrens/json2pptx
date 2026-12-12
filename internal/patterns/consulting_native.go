@@ -152,12 +152,16 @@ type consultingCanvas struct {
 }
 
 func (c *consultingCanvas) refuse(message string) error {
+	return c.refuseError(message)
+}
+
+func (c *consultingCanvas) refuseError(message string) *ValidationError {
 	return &ValidationError{Pattern: c.name, Path: "values", Code: ErrCodeBodyTooLong, Message: message + "; split the content or enlarge the frame; text is never clipped or reduced below its written readable size", Fix: &FixSuggestion{Kind: "shorten_or_restructure"}}
 }
 
 // refusePath is refuse naming the field that caused it.
 func (c *consultingCanvas) refusePath(path, message string) error {
-	err := c.refuse(message).(*ValidationError)
+	err := c.refuseError(message)
 	err.Path = "values" + path
 	return err
 }

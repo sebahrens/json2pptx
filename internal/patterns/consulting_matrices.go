@@ -115,41 +115,9 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	}
 	words, wordy := visualObj(v["status_labels"]), v["status_labels"] != nil
 	for _, raw := range visualItems(v, "rows") {
-		row := visualObj(raw)
-		cells := []jsonschema.TableCellInput{{Content: visualStr(row, "workstream")}}
-		if value {
-			cells = append(cells, jsonschema.TableCellInput{Content: visualStr(row, "value")})
-		}
-		worst := "green"
-		for _, status := range visualStrings(row, "statuses") {
-			ink, err := consultingStatusInk(c.ctx, status, visualObj(v["rag_colors"]))
-			if err != nil {
-				return err
-			}
-			mark := "●"
-			if wordy {
-				mark += " " + statusWord(words, status)
-			}
-			cells = append(cells, jsonschema.TableCellInput{Content: mark, TextColor: ink})
-			if status == "red" || (status == "amber" && worst == "green") {
-				worst = status
-			}
-		}
-		if trend {
-			symbol := map[string]string{"up": "↑", "flat": "→", "down": "↓"}[visualStr(row, "trend")]
-			cells = append(cells, jsonschema.TableCellInput{Content: symbol})
-		}
-		if comment {
-			cells = append(cells, jsonschema.TableCellInput{Content: visualStr(row, "comment")})
-		}
-		if emphasis, _ := row["emphasis"].(bool); emphasis {
-			tint, err := statusRowTint(c.ctx, worst, visualObj(v["rag_colors"]))
-			if err != nil {
-				return err
-			}
-			for i := range cells {
-				cells[i].Conditional = &jsonschema.ConditionalFormatInput{Rule: "always", Fill: tint}
-			}
+		cells, err := statusBoardRow(c, v, visualObj(raw), words, wordy, value, trend, comment)
+		if err != nil {
+			return err
 		}
 		table.Rows = append(table.Rows, cells)
 	}
@@ -166,6 +134,47 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 		c.tableLegend = "● Red: off track   ● Amber: at risk   ● Green: on track   ↑ Improving  → Stable  ↓ Deteriorating"
 	}
 	return nil
+}
+
+// statusBoardRow is one workstream's table row: its name, optional value,
+// one rating cell per status, then the optional trend and comment cells.
+func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy, value, trend, comment bool) ([]jsonschema.TableCellInput, error) {
+	cells := []jsonschema.TableCellInput{{Content: visualStr(row, "workstream")}}
+	if value {
+		cells = append(cells, jsonschema.TableCellInput{Content: visualStr(row, "value")})
+	}
+	worst := "green"
+	for _, status := range visualStrings(row, "statuses") {
+		ink, err := consultingStatusInk(c.ctx, status, visualObj(v["rag_colors"]))
+		if err != nil {
+			return nil, err
+		}
+		mark := "●"
+		if wordy {
+			mark += " " + statusWord(words, status)
+		}
+		cells = append(cells, jsonschema.TableCellInput{Content: mark, TextColor: ink})
+		if status == "red" || (status == "amber" && worst == "green") {
+			worst = status
+		}
+	}
+	if trend {
+		symbol := map[string]string{"up": "↑", "flat": "→", "down": "↓"}[visualStr(row, "trend")]
+		cells = append(cells, jsonschema.TableCellInput{Content: symbol})
+	}
+	if comment {
+		cells = append(cells, jsonschema.TableCellInput{Content: visualStr(row, "comment")})
+	}
+	if emphasis, _ := row["emphasis"].(bool); emphasis {
+		tint, err := statusRowTint(c.ctx, worst, visualObj(v["rag_colors"]))
+		if err != nil {
+			return nil, err
+		}
+		for i := range cells {
+			cells[i].Conditional = &jsonschema.ConditionalFormatInput{Rule: "always", Fill: tint}
+		}
+	}
+	return cells, nil
 }
 
 // statusWord is the word set beside a rating dot: the author's status_labels

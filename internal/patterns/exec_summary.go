@@ -556,13 +556,13 @@ func execSummaryTakeaway(bottomLine, accent, emphasis string) TakeawaySpec {
 	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis}
 }
 
-// execSummaryTextCell builds one unfilled row cell: paragraphs, a vertical
+// execSummaryTextCell builds one unfilled row cell: paragraphs, a top
 // anchor, and a baseline nudge in points that puts the first baseline where
 // the row wants it. The nudge is ADDED to the uniform top margin — a pattern
 // may push text further from an edge to align baselines, never closer. padPt,
 // when set, is the row's top / bottom text margin (rowPadStepsPt): a summary
 // too tall for its content area tightens every cell of every row together.
-func execSummaryTextCell(paras []textPara, vAlign string, nudge, padPt float64) *jsonschema.GridCellInput {
+func execSummaryTextCell(paras []textPara, nudge, padPt float64) *jsonschema.GridCellInput {
 	insetTop, insetBottom := 0.0, 0.0
 	if nudge > 0 {
 		insetTop = defaultShapeInsetTBPt + nudge
@@ -570,7 +570,7 @@ func execSummaryTextCell(paras []textPara, vAlign string, nudge, padPt float64) 
 	if top, bottom := rowPadInsets(padPt, nudge); top != nil {
 		insetTop, insetBottom = *top, *bottom
 	}
-	textJSON := textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign, InsetTop: optPt(insetTop), InsetBottom: optPt(insetBottom)}.json()
+	textJSON := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: optPt(insetTop), InsetBottom: optPt(insetBottom)}.json()
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
@@ -592,13 +592,13 @@ func execSummaryTextCell(paras []textPara, vAlign string, nudge, padPt float64) 
 func execSummaryNumberCell(i int, size float64, ink string, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
 		{Content: strconv.Itoa(i + 1), Size: size, Bold: true, Color: ink, Align: "l"},
-	}, "t", 0, padPt)
+	}, 0, padPt)
 }
 
 func execSummaryLeadCell(lead string, size, tallest float64, ink string, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(lead), Size: size, Bold: true, Color: ink, Align: "l"},
-	}, "t", baselineInsetPt(tallest, size), padPt)
+	}, baselineInsetPt(tallest, size), padPt)
 }
 
 // execSummaryLeadCellFor is the lead cell: the lead alone, or with its support
@@ -610,13 +610,13 @@ func execSummaryLeadCellFor(p ExecSummaryPoint, stacked bool, leadSize, supportS
 	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(p.Lead), Size: leadSize, Bold: true, Color: ink, Align: "l", SpaceAfter: execSummaryStackGapPt},
 		{Content: pptx.ConvertMarkdownEmphasis(p.Support), Size: supportSize, Color: "dk1", Align: "l"},
-	}, "t", baselineInsetPt(tallest, leadSize), padPt)
+	}, baselineInsetPt(tallest, leadSize), padPt)
 }
 
 func execSummarySupportCell(support string, size, tallest, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(support), Size: size, Color: "dk1", Align: "l"},
-	}, "t", baselineInsetPt(tallest, size), padPt)
+	}, baselineInsetPt(tallest, size), padPt)
 }
 
 // execSummaryAscentRatio approximates a font's ascent as a fraction of its

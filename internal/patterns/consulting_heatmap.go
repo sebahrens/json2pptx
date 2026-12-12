@@ -104,27 +104,7 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 	if cellW <= 0 || cellH <= 0 {
 		return c.refuse("heatmap cells have no usable area")
 	}
-	// Each column's range, or the grid's range in every column.
-	los, his := make([]float64, len(cols)), make([]float64, len(cols))
-	for j := range cols {
-		los[j], his[j] = math.Inf(1), math.Inf(-1)
-	}
-	gridLo, gridHi := math.Inf(1), math.Inf(-1)
-	for _, raw := range values {
-		nums, _ := raw.([]any)
-		for j, x := range nums {
-			n, _ := x.(float64)
-			gridLo, gridHi = min(gridLo, n), max(gridHi, n)
-			if j < len(cols) {
-				los[j], his[j] = min(los[j], n), max(his[j], n)
-			}
-		}
-	}
-	if scale == heatmapScaleGrid {
-		for j := range cols {
-			los[j], his[j] = gridLo, gridHi
-		}
-	}
+	los, his := heatmapRanges(values, len(cols), scale)
 	if directed {
 		// The key sits in the corner above the row labels, where no data is.
 		if err := c.text(0, 0, labelW, headerH, []textPara{visualP(heatmapLegend(directions), 10, false)}); err != nil {
@@ -136,12 +116,40 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 			return err
 		}
 	}
-	highlighted := map[int]bool{}
-	for _, raw := range visualItems(v, "highlight_rows") {
-		if n, ok := raw.(float64); ok {
-			highlighted[int(n)] = true
+	if err := drawHeatmapCells(c, rows, values, directions, los, his, labelW, headerH, cellW, cellH); err != nil {
+		return err
+	}
+	return drawHeatmapHighlights(c, v, len(rows), headerH, cellH)
+}
+
+// heatmapRanges is each column's value range, or the grid's range in every
+// column when the scale is the grid's.
+func heatmapRanges(values []any, ncols int, scale string) (los, his []float64) {
+	los, his = make([]float64, ncols), make([]float64, ncols)
+	for j := range los {
+		los[j], his[j] = math.Inf(1), math.Inf(-1)
+	}
+	gridLo, gridHi := math.Inf(1), math.Inf(-1)
+	for _, raw := range values {
+		nums, _ := raw.([]any)
+		for j, x := range nums {
+			n, _ := x.(float64)
+			gridLo, gridHi = min(gridLo, n), max(gridHi, n)
+			if j < ncols {
+				los[j], his[j] = min(los[j], n), max(his[j], n)
+			}
 		}
 	}
+	if scale == heatmapScaleGrid {
+		for j := range los {
+			los[j], his[j] = gridLo, gridHi
+		}
+	}
+	return los, his
+}
+
+// drawHeatmapCells draws each row's label and its tinted value cells.
+func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directions []string, los, his []float64, labelW, headerH, cellW, cellH float64) error {
 	for i, label := range rows {
 		y := headerH + float64(i)*cellH
 		if err := c.text(0, y, labelW, cellH, []textPara{visualP(label, 12, true)}); err != nil {
@@ -163,8 +171,19 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 			}
 		}
 	}
-	// A highlighted row (the sites the title names) is framed in dark ink.
-	for i := range rows {
+	return nil
+}
+
+// drawHeatmapHighlights frames the highlighted rows (the sites the title
+// names) in dark ink.
+func drawHeatmapHighlights(c *consultingCanvas, v map[string]any, nrows int, headerH, cellH float64) error {
+	highlighted := map[int]bool{}
+	for _, raw := range visualItems(v, "highlight_rows") {
+		if n, ok := raw.(float64); ok {
+			highlighted[int(n)] = true
+		}
+	}
+	for i := 0; i < nrows; i++ {
 		if !highlighted[i] {
 			continue
 		}
