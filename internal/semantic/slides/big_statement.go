@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -51,6 +52,42 @@ func BigStatementOverBudget(body map[string]any) string {
 	return ""
 }
 
+// Display type for the statement: the largest step that keeps the sentence in
+// about two thirds of the text area, so a short sentence is set large and a
+// long one still reads as a statement, not as body text
+// (go-slide-creator-ybbjd).
+const (
+	bigStatementAreaWidthPt  = 760.0 // text width of a wide slide without a picture
+	bigStatementAreaHeightPt = 300.0
+	bigStatementFillFrac     = 0.65
+	bigStatementCharWidth    = 0.56 // average bold glyph width as a fraction of the size
+	bigStatementLineHeight   = 1.2
+)
+
+var bigStatementSteps = []float64{40, 36, 32, 28}
+
+// bigStatementSizes picks the statement size and the context line's size.
+func bigStatementSizes(v bigStatement) (statementPt, contextPt float64) {
+	width := bigStatementAreaWidthPt
+	if v.Image != nil {
+		width *= 0.6
+	}
+	statementPt = bigStatementSteps[len(bigStatementSteps)-1]
+	for _, size := range bigStatementSteps {
+		perLine := math.Max(1, math.Floor(width/(size*bigStatementCharWidth)))
+		lines := math.Ceil(float64(runeLen(v.Statement)) / perLine)
+		if lines*size*bigStatementLineHeight <= bigStatementAreaHeightPt*bigStatementFillFrac {
+			statementPt = size
+			break
+		}
+	}
+	contextPt = 18
+	if statementPt >= 36 {
+		contextPt = 20
+	}
+	return statementPt, contextPt
+}
+
 // BigStatementPattern is the pattern a payload compiles to: none. The
 // statement is a plain block (or bullets over budget), not a pull-quote.
 func BigStatementPattern(map[string]any) string { return "" }
@@ -62,15 +99,16 @@ func CompileBigStatement(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	if v.Statement == "" || in.wantsContent() || BigStatementOverBudget(in.Body) != "" {
 		return bigStatementBullets(in, v)
 	}
-	paragraphs := []map[string]any{{"content": v.Statement, "bold": true}}
+	statementPt, contextPt := bigStatementSizes(v)
+	paragraphs := []map[string]any{{"content": v.Statement, "bold": true, "size": statementPt}}
 	if v.Context != "" {
-		paragraphs[0]["space_after"] = 12
-		paragraphs = append(paragraphs, map[string]any{"content": v.Context, "color": "dk1", "alpha": 75})
+		paragraphs[0]["space_after"] = 18
+		paragraphs = append(paragraphs, map[string]any{"content": v.Context, "size": contextPt, "color": "dk1", "alpha": 75})
 	}
 	text, err := json.Marshal(map[string]any{
 		"paragraphs":     paragraphs,
 		"align":          "l",
-		"vertical_align": "m",
+		"vertical_align": "ctr",
 	})
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal big statement text: %w", err)
@@ -80,7 +118,7 @@ func CompileBigStatement(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	}}
 	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
 	links := titleLink(slide, in)
-	grid := &deckinput.ShapeGridInput{Columns: json.RawMessage("1")}
+	grid := &deckinput.ShapeGridInput{Columns: json.RawMessage("1"), Source: jsonschema.CompilerSourcePrefix + "big_statement"}
 	cells := []*deckinput.GridCellInput{statement}
 	if v.Image != nil {
 		cells = append(cells, &deckinput.GridCellInput{Image: &jsonschema.GridImageInput{

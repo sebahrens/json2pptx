@@ -174,6 +174,10 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 		outputIndex := len(input.Slides)
 		finishCompiledSlide(ir, si, compiled, links, outputIndex)
 		input.Slides = append(input.Slides, *compiled)
+		if si.Kind == KindProcess {
+			diags = append(diags, processShapeDiagnostic(si, compiled))
+			result.Diagnostics = diags
+		}
 	}
 
 	// Post-compile raw preflight: validate the emitted patterns against the raw
@@ -518,5 +522,22 @@ func linkedContentIndex(compiled *deckinput.SlideInput, rawPath string) int {
 func applySectionTitle(slide *deckinput.SlideInput, title string) {
 	if title != "" {
 		slide.SectionTitle = title
+	}
+}
+
+// processShapeDiagnostic is the info finding saying which shape a process
+// payload draws: the steps decide it (ProcessShapeRule), and an author who
+// meant another shape learns it from validate rather than from a render. An
+// info costs nothing in a score (go-slide-creator-b0nc2).
+func processShapeDiagnostic(si *SlideIR, compiled *deckinput.SlideInput) diagnostics.Diagnostic {
+	path := si.SourcePath
+	if path == "" {
+		path = fmt.Sprintf("slides[%d]", si.SourceIndex)
+	}
+	shape := slides.ProcessShape(compiled)
+	return diagnostics.Diagnostic{
+		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityInfo,
+		Message: fmt.Sprintf("process slide draws %s (%s)", shape, slides.ProcessShapeRule),
+		Details: map[string]any{"route": "pattern", "shape": shape},
 	}
 }

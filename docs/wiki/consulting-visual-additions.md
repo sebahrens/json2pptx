@@ -34,6 +34,7 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 | `three_horizons` → `three-horizons` | Exactly three `horizons` `{title, timeframe, items}`; 1–4 initiatives per band. |
 | `sources` → `sources-list` | `entries` 4–16 `{text, url?}`; numbered appendix references, measured at 10pt. |
 | `timeline_vertical` → `timeline-vertical` | `stops` 3–8 `{date, title, detail?}`; optional `alternating`, `highlight`. A timeline region also accepts `orientation: vertical` with 3–7 dated milestones and no ranges. |
+| `maturity` → `maturity-ladder` | `rows` 3–8 `{label ≤60, current 1–5, target? 1–5}`, optional `levels` (five names ≤16): reached levels in grey, the current level dark, the target level outlined in the accent; a target at or below current keeps the grey under its outline. |
 | `spectrum` → `spectrum` | `left_label`, `right_label`, 2–6 `markers` `{label, position?}`; position 0–1 on every marker or on none (none spaces them evenly in the order written), optional highlight. |
 | `issue_tree` → `issue-tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one or more roots, parent before child, 2–4 levels; branch label on the connector; status confirmed/rejected/open is written as a word. |
 | `decision_tree` → `decision-tree` | Same explicit node contract, 2–4 levels, labelled branches and optional outcome value; a layout that does not fit names the node. |

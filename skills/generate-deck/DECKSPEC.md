@@ -109,7 +109,7 @@ numbers do not say:
 | `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No image: a draft renders, but `SEMANTIC_IMAGE_MISSING` blocks readiness. |
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
-| `timeline`, `roadmap` | 3–7 milestones; one with an `end_date` makes bars to scale. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); workstreams go in `parallel_tracks` (0–4, ≤90 each; `parallel_label` ≤24): bars under the phases. |
+| `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90 each): bars under the phases. |
 | `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints`, or found from placeholders (`chart_insight`, `table`, `image_case`, 2-point `executive_summary`; also `title`, `closing`), takes what fits, or the one in `layout` (a title-only one also draws a pattern): `SEMANTIC_LAYOUT_ROUTE` says which. `quality.native`: share in placeholders. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
@@ -120,12 +120,12 @@ numbers do not say:
 | `org` | ≤16 nodes, 5 levels, ≤8 reports each, several roots ok; larger trees degrade to attributed bullets. |
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters each) are drawn one block each, a `description` as one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned` (planned: dashed outline). |
-| `process` | Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. |
+| `process` | Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE` names the shape drawn. |
 | `next_steps` | The closer: 2–6 `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for a Q&A page; its title budget depends on the template. |
 
 Additional native kinds: `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
-`issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Framework hosts:
+`maturity`, `issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Framework hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
 `pyramid`. Query their closed schemas/examples before authoring. They refuse
 text that cannot fit at the readable floor; `sources` permits 10pt appendix

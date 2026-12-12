@@ -134,3 +134,35 @@ func TestComposeNativeTableRejectsMissingHeadersAndInvalidInk(t *testing.T) {
 		}
 	}
 }
+
+// A status board with a value column sets its table at 14pt; its frame must
+// hold every row, four through ten, on both templates
+// (go-slide-creator-qe595: four rows lost two to truncation).
+func TestStatusBoardValueColumnKeepsEveryRow(t *testing.T) {
+	for _, template := range []string{"midnight-blue", "p-style"} {
+		if template == "p-style" {
+			if _, err := os.Stat(filepath.Join(testutil.TemplatesDir(), "p-style.pptx")); err != nil || os.Getenv("JSON2PPTX_SKIP_LOCAL_TEMPLATES") == "1" {
+				continue
+			}
+		}
+		for n := 3; n <= 10; n++ {
+			t.Run(fmt.Sprintf("%s/%d rows", template, n), func(t *testing.T) {
+				var rows []any
+				for i := 0; i < n; i++ {
+					rows = append(rows, map[string]any{"workstream": fmt.Sprintf("Stream %d", i+1), "statuses": []any{[]string{"green", "amber", "red"}[i%3]}, "value": fmt.Sprintf("%d of 40", 10+i)})
+				}
+				item := map[string]any{"kind": "status_board", "title": "Controls testing is on track in most workstreams", "columns": []any{"Result"}, "value_header": "Tested", "rows": rows}
+				out := renderDeckSpecCall(t, newTestMC(t), map[string]any{"spec": map[string]any{"meta": map[string]any{"title": "Board", "template": template}, "slides": []any{item}}})
+				if !out.Success {
+					t.Fatalf("render failed: %s %+v", out.Error, out.Diagnostics)
+				}
+				table := regexp.MustCompile(`(?s)<a:tbl>.*?</a:tbl>`).FindString(string(pptxParts(t, out.PptxPath)["ppt/slides/slide1.xml"]))
+				for i := 1; i <= n; i++ {
+					if !strings.Contains(table, fmt.Sprintf(">Stream %d<", i)) {
+						t.Errorf("row lost: Stream %d", i)
+					}
+				}
+			})
+		}
+	}
+}

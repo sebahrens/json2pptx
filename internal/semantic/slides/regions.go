@@ -1210,6 +1210,9 @@ func RegionTimelineIssue(r map[string]any) string {
 	if issue := TimelineOverBudget(r); issue != "" {
 		return issue
 	}
+	if n := len(TimelineStops(r)); n > timelineWideStops {
+		return fmt.Sprintf("has %d milestones; a region holds at most %d", n, timelineWideStops)
+	}
 	if orientation == "vertical" {
 		for _, stop := range TimelineStops(r) {
 			if stop.Date == "" {

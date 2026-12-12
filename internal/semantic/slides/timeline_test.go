@@ -2,6 +2,7 @@ package slides
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -95,12 +96,21 @@ func TestTimelineDegradesWithAReason(t *testing.T) {
 			reason: "at least 3",
 		},
 		{
-			name: "eight stops overflow the line",
+			name: "eleven stops overflow the line",
 			body: timelineBody(
 				milestone("a", "", ""), milestone("b", "", ""), milestone("c", "", ""), milestone("d", "", ""),
 				milestone("e", "", ""), milestone("f", "", ""), milestone("g", "", ""), milestone("h", "", ""),
+				milestone("i", "", ""), milestone("j", "", ""), milestone("k", "", ""),
 			),
-			reason: "at most 7",
+			reason: "at most 10",
+		},
+		{
+			name: "eight stops with a body are no longer dots with detail",
+			body: timelineBody(
+				milestone("a", "", "detail"), milestone("b", "", ""), milestone("c", "", ""), milestone("d", "", ""),
+				milestone("e", "", ""), milestone("f", "", ""), milestone("g", "", ""), milestone("h", "", ""),
+			),
+			reason: "has a body",
 		},
 		{
 			name: "a label written as a sentence",
@@ -197,5 +207,22 @@ func TestTimelineStopAliases(t *testing.T) {
 	body := map[string]any{"milestones": []any{"Mandate", map[string]any{"date": "orphan"}, "Launch"}}
 	if n := len(TimelineStops(body)); n != 2 {
 		t.Errorf("resolved %d stops, want the 2 with labels", n)
+	}
+}
+
+// Eight to ten dated stops draw as label-and-date dots on the timeline pattern
+// (go-slide-creator-ijhzk).
+func TestTimelineTenStopsDrawAsDots(t *testing.T) {
+	var ms []any
+	for i := 0; i < 10; i++ {
+		ms = append(ms, milestone(fmt.Sprintf("Event %d", i+1), fmt.Sprintf("0%d:00", i), ""))
+	}
+	body := timelineBody(ms...)
+	if got := TimelinePattern(body); got != "timeline-horizontal" {
+		t.Fatalf("TimelinePattern = %q, over: %s", got, TimelineOverBudget(body))
+	}
+	slide, _, err := CompileTimeline(Input{Body: body})
+	if err != nil || slide.Pattern == nil || slide.Pattern.Name != "timeline-horizontal" {
+		t.Fatalf("slide = %+v, err = %v", slide, err)
 	}
 }

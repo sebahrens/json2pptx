@@ -97,7 +97,7 @@ var patternMotifs = map[string]patternMotif{
 	"pestel-framework": {base: MotifOpenColumns}, "talent-nine-box": {base: MotifTable},
 	"numeric-heatmap": {base: MotifChart}, "stakeholder-map": {base: MotifDiagram},
 	"progress-list": {base: MotifChart}, "ipo-flow": {base: MotifFlow},
-	"three-horizons": {base: MotifTiles}, "timeline-vertical": {base: MotifFlow}, "spectrum": {base: MotifDiagram},
+	"three-horizons": {base: MotifTiles}, "timeline-vertical": {base: MotifFlow}, "spectrum": {base: MotifDiagram}, "maturity-ladder": {base: MotifTable},
 	"agenda":             {base: MotifOpenList},
 	"agenda-with-images": {base: MotifOpenList},
 	"arch-stack":         {base: MotifDiagram},

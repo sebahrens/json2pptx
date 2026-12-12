@@ -162,7 +162,7 @@ func init() {
 			validate: budgetValidator(timelineBudget),
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
-					visualCandidate("timeline-horizontal", "3-7 dated milestones on one line"),
+					visualCandidate("timeline-horizontal", "3-10 dated milestones on one line"),
 					{Layout: "content", Reason: "a dated bullet list preserves more or fewer milestones"},
 				}
 			},

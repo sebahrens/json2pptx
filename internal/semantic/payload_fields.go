@@ -501,7 +501,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"milestones": {
 			typ:         "array",
-			desc:        "3–7 milestones: strings (a bare label) or {label, date?, end_date?, body?}. Label ≤60 chars, date ≤30, body ≤200. A milestone with an end_date spans a period, which draws the whole line as range bars.",
+			desc:        "3–10 milestones: strings (a bare label) or {label, date?, end_date?, body?}. Label ≤60 chars, date ≤30, body ≤200; 8–10 are label ≤40 and date ≤20 only, 3–7 take a body. A milestone with an end_date spans a period, which draws the whole line as range bars (3–7).",
 			itemStrings: true,
 			itemKeys:    timelineStopKeys,
 		},

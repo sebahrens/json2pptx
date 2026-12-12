@@ -563,6 +563,33 @@ func ProcessCompositionProblem(body map[string]any, pattern string) string {
 	return ""
 }
 
+// ProcessShape names what a compiled process slide draws: arrow steps, numbered
+// rows, the flow diagram, a swimlane, or bullets. validate reports it
+// (go-slide-creator-b0nc2).
+func ProcessShape(slide *deckinput.SlideInput) string {
+	if slide == nil || slide.Pattern == nil {
+		return "bullets"
+	}
+	switch slide.Pattern.Name {
+	case "numbered-step-strip":
+		var values struct {
+			Style string `json:"style"`
+		}
+		if json.Unmarshal(slide.Pattern.Values, &values) == nil && values.Style == "chevron" {
+			return "arrow steps"
+		}
+		return "numbered rows"
+	case "process-flow", processFlowSparsePattern:
+		return "flow diagram"
+	case "swimlane":
+		return "swimlane"
+	}
+	return "bullets"
+}
+
+// ProcessShapeRule is the one-sentence rule behind ProcessShape.
+const ProcessShapeRule = "arrow steps: 3–4 short described steps; numbered rows: 3–6 described; flow: bare labels or decisions"
+
 // processChevronMaxSteps is the most described steps that take chevrons: past it
 // a column under a chevron is under 100pt wide and wraps a description into
 // fragments (TEXT_WRAPS_NARROW), so the steps take rows that run the width.

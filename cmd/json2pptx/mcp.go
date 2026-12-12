@@ -109,7 +109,7 @@ Split slide (optional, replaces a slide entry): {"type":"split_slide","by":"tabl
 			mcp.DefaultString("strict"),
 		),
 		mcp.WithString("placeholder_policy",
-			mcp.Description("Unresolved skeleton-placeholder policy for the __FILL__ tokens plan_deck skeletons carry: off (skip the scan), warn (default; report each remaining __FILL__ token with its JSON path as a warning), or strict (refuse generation until every token is replaced — set this for publishable/gated output)."),
+			mcp.Description("Unresolved skeleton-placeholder policy for the __FILL__ tokens plan_deck skeletons carry: off (skip the scan), warn (default; report each remaining __FILL__ token with its path), or strict (refuse generation until every token is replaced)."),
 			mcp.Enum("off", "warn", "strict"),
 			mcp.DefaultString("warn"),
 		),
@@ -223,12 +223,12 @@ Example: {"template":"my-template","slides":[{"layout_id":"slideLayout1","conten
 			mcp.Description("When true, unknown JSON keys are errors that block validation. When false (default), unknown keys are reported as warnings."),
 		),
 		mcp.WithString("placeholder_policy",
-			mcp.Description("Unresolved skeleton-placeholder policy for the __FILL__ tokens plan_deck skeletons carry: off (skip the scan), warn (default; report each remaining __FILL__ token with its JSON path), or strict (treat unresolved tokens as validation errors — use to gate publishable output)."),
+			mcp.Description("Unresolved skeleton-placeholder policy for the __FILL__ tokens plan_deck skeletons carry: off (skip the scan), warn (default; report each remaining __FILL__ token with its path), or strict (unresolved tokens are errors)."),
 			mcp.Enum("off", "warn", "strict"),
 			mcp.DefaultString("warn"),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory used as the root for resolving relative local-asset paths during pre-flight (image_value.path, background.image, shape_grid image/icon paths). Same contract as generate_presentation: must be absolute and exist. Omit only if every asset reference is absolute or a URL."),
+			mcp.Description("Absolute, existing directory that relative asset paths (image_value.path, background.image, shape_grid image/icon paths) resolve against, as on generate_presentation. Omit if every path is absolute or a URL."),
 		),
 	)
 }

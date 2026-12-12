@@ -19,7 +19,13 @@ import (
 const (
 	// timelineMinStops / timelineMaxStops mirror the pattern's stop count.
 	timelineMinStops = 3
-	timelineMaxStops = 7
+	timelineMaxStops = 10
+	// timelineWideStops is the most stops that carry a body, a date range or
+	// a place in a region; eight to ten are label-and-date dots with tight
+	// side margins (go-slide-creator-ijhzk).
+	timelineWideStops    = 7
+	timelineWideLabelMax = 40
+	timelineWideDateMax  = 20
 	// timelineLabelMax / timelineDateMax / timelineBodyMax mirror its string
 	// budgets.
 	timelineLabelMax = 60
@@ -159,10 +165,13 @@ func timelineHasRanges(stops []timelineStop) bool {
 	return false
 }
 
-// timelineFits reports whether the milestones fit the pattern: 3–7 stops, each
+// timelineFits reports whether the milestones fit the pattern: 3–10 stops, each
 // inside its text budgets.
 func timelineFits(stops []timelineStop) bool {
 	if len(stops) < timelineMinStops || len(stops) > timelineMaxStops {
+		return false
+	}
+	if len(stops) > timelineWideStops && timelineWideIssue(stops) != "" {
 		return false
 	}
 	for _, st := range stops {
@@ -174,6 +183,25 @@ func timelineFits(stops []timelineStop) bool {
 		}
 	}
 	return true
+}
+
+// timelineWideIssue says why eight to ten stops cannot be drawn, or "". Past
+// seven the stop columns are under 90pt wide: a stop is a label and a date,
+// with no body and no range bar.
+func timelineWideIssue(stops []timelineStop) string {
+	for i, st := range stops {
+		switch {
+		case st.Body != "":
+			return fmt.Sprintf("milestone %d has a body; %d stops are label-and-date dots (a body needs %d or fewer)", i+1, len(stops), timelineWideStops)
+		case st.EndDate != "":
+			return fmt.Sprintf("milestone %d has an end date; range bars hold %d milestones at most", i+1, timelineWideStops)
+		case runeLen(st.Label) > timelineWideLabelMax:
+			return fmt.Sprintf("milestone %d's label is %d characters; with %d stops a label holds %d", i+1, runeLen(st.Label), len(stops), timelineWideLabelMax)
+		case runeLen(st.Date) > timelineWideDateMax:
+			return fmt.Sprintf("milestone %d's date is %d characters; with %d stops a date holds %d", i+1, runeLen(st.Date), len(stops), timelineWideDateMax)
+		}
+	}
+	return ""
 }
 
 // TimelinePattern returns the pattern a timeline payload compiles to, or ""
@@ -196,6 +224,11 @@ func TimelineOverBudget(body map[string]any) string {
 		return fmt.Sprintf("has %d milestones; a timeline needs at least %d (two dates are a comparison, not a line)", len(stops), timelineMinStops)
 	case len(stops) > timelineMaxStops:
 		return fmt.Sprintf("has %d milestones; the line holds at most %d", len(stops), timelineMaxStops)
+	}
+	if len(stops) > timelineWideStops {
+		if issue := timelineWideIssue(stops); issue != "" {
+			return issue
+		}
 	}
 	for i, st := range stops {
 		switch {
