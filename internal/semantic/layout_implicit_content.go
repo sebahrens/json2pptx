@@ -25,6 +25,11 @@ const minorBodyShare = 0.25
 // body placeholder: below it the page reads emptier than the drawn rows.
 const listMinFill = 0.5
 
+// listMinInk is the share of its frame the text's own box (widest line by
+// stacked height) must cover: a few short lines in a wide frame read as an
+// empty page, which the drawn rows avoid (go-slide-creator-rb3e5).
+const listMinInk = 0.3
+
 // columnMinFill is the share of its frame a column of a two- or three-column
 // layout must reach, as a list must (listMinFill).
 const columnMinFill = 0.5
@@ -143,6 +148,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		}
 		if box, ok := slides.NewSlotBox(ph, false); ok {
 			box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt, box.SpaceToFill = 0.4, bulletIndentEMU, listMinFill, true, true
+			box.MinInk = listMinInk
 			l.Boxes[slot] = box
 		} else {
 			l.Slots[slot] = ph.MaxChars / 2
@@ -172,7 +178,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		l := chart(entry(lm), bodies[0])
 		l = text(l, "body", bodies[1])
 		if box, ok := l.Boxes["body"]; ok {
-			box.MinFill = 0
+			box.MinFill, box.MinInk = 0, 0
 			l.Boxes["body"] = box
 		}
 		add("chart_insight", l)
@@ -181,6 +187,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		l := text(entry(lm), "body", bodies[0])
 		add("next_steps", l)
 		add("checklist", l)
+		add("closing_asks", l)
 		add("executive_summary", l)
 		if al, abodies := pick("agenda", 1, true); al != nil {
 			add("agenda", text(entry(al), "body", abodies[0]))

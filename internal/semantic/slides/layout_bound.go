@@ -176,6 +176,9 @@ var kindBinders = map[string]kindBinder{
 	"next_steps":    {extract: nextStepsSlots},
 	"agenda":        {extract: agendaSlots},
 	"checklist":     {extract: checklistSlots},
+	// closing_asks is a closing slide's bullets on the template's own content
+	// layout; the implicit catalog derives it, never a template hint.
+	"closing_asks": {extract: closingAsksSlots},
 
 	"executive_summary": {columns: true, extract: execSummarySlots},
 }
@@ -659,6 +662,9 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 				continue
 			}
 			raise, space := box.ListPlan(fieldParagraphs(f))
+			if len(f.Groups) > 0 && f.Text == "" && len(f.Bullets) == 0 {
+				raise, space = box.ListPlanGroups(f.Groups)
+			}
 			if raise > 0 {
 				slide.Content[len(slide.Content)-1].FontSize = &raise
 			}
@@ -1040,7 +1046,13 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 		}
 		return ""
 	}
-	if fits, _ := box.Fits(fieldParagraphs(f)); !fits {
+	fits := false
+	if len(f.Groups) > 0 && f.Text == "" && len(f.Bullets) == 0 {
+		fits, _ = box.FitsGroups(f.Groups)
+	} else {
+		fits, _ = box.Fits(fieldParagraphs(f))
+	}
+	if !fits {
 		return fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
 	}
 	return ""

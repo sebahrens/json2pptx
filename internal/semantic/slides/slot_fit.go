@@ -4,6 +4,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -29,6 +30,9 @@ type SlotBox struct {
 	// list in a large frame leaves the page empty, which the drawn rows
 	// avoid.
 	MinFill float64
+	// MinInk is the share of the frame the text's own box (widest line by
+	// stacked height) must cover; 0 leaves it unjudged.
+	MinInk float64
 	// DensityPt makes the start size follow the generator's body policy for
 	// the paragraph count (bodySizeForDensity) instead of Pt.
 	DensityPt bool
@@ -83,30 +87,15 @@ const (
 // short list up to listTargetFill of its frame (0 when the list fills it, or
 // the box is no list).
 func (b SlotBox) plan(paragraphs []string) (ok bool, ptSize, spacePt float64) {
-	width := int64(float64(b.WidthEMU-2*slotInsetXEMU-b.BulletIndentEMU) * slotWidthSlack)
-	height := float64(b.HeightEMU-2*slotInsetYEMU) / types.EMUPerPoint
-	if width <= 0 {
-		return false, 0, 0
-	}
-	start := b.Pt
-	raiseFrom := 0.0
+	width := b.measure()
 	n := 0
 	for _, p := range paragraphs {
 		if strings.TrimSpace(p) != "" {
 			n++
 		}
 	}
-	if b.DensityPt {
-		start = bodySizeForDensity(b.Pt, n)
-		// A template that sets body copy above the density range keeps its own
-		// size where the text fits at it; the bound slide then carries that size as
-		// the item font_size (ListPlan), because the generator's own body
-		// policy would set it back to the density range.
-		raiseFrom = b.Pt
-	}
-	// used is the height the paragraphs stack to at pt with the given gap
-	// between them, and whether the measurement could not run.
-	used := func(pt, gap float64) (h float64, unmeasured bool) {
+	height := b.heightPt()
+	used := func(pt, gap float64) (h, widest float64, unmeasured bool) {
 		lines := 0
 		for _, p := range paragraphs {
 			p = strings.TrimSpace(p)
@@ -115,36 +104,162 @@ func (b SlotBox) plan(paragraphs []string) (ok bool, ptSize, spacePt float64) {
 			}
 			m, err := textfit.MeasureRun(p, b.Font, pt, width, 0)
 			if err != nil {
-				return 0, true
+				return 0, 0, true
 			}
 			if b.SingleLine && m.Lines > 1 {
-				return height + 1, false
+				return height + 1, 0, false
 			}
 			lines += m.Lines
+			widest = max(widest, lineExtent(b, p, pt, m.Lines, width))
 		}
-		return float64(lines)*pt*slotLineHeight + float64(max(n-1, 0))*gap, false
+		return float64(lines)*pt*slotLineHeight + float64(max(n-1, 0))*gap, widest, false
+	}
+	return b.planStack(n, n-1, func(pt float64) float64 { return pt * b.ParaGap }, used)
+}
+
+// groupSupportRatio is the size of a group's support lines against its lead:
+// the template's own step from body to second-level text (20pt over 16pt).
+const groupSupportRatio = 0.8
+
+// planGroups is plan for a bullet_groups body (a bold lead over support
+// lines): the lead at the body size, the support one step below it, a group
+// gap that the generator draws as the space before each lead. The returned
+// space is that gap when it must grow to fill the frame.
+func (b SlotBox) planGroups(groups []deckinput.BulletGroupInput) (ok bool, ptSize, spacePt float64) {
+	width := b.measure()
+	n := groupParagraphs(groups)
+	used := func(pt, gap float64) (h, widest float64, unmeasured bool) {
+		sup := pt * groupSupportRatio
+		for i, g := range groups {
+			if i > 0 {
+				h += gap
+			}
+			if t := strings.TrimSpace(g.Header); t != "" {
+				m, err := textfit.MeasureRun(t, b.Font, pt, width, 0)
+				if err != nil {
+					return 0, 0, true
+				}
+				h += float64(m.Lines) * pt * slotLineHeight
+				widest = max(widest, lineExtent(b, t, pt, m.Lines, width))
+			}
+			for k, bl := range g.Bullets {
+				bl = strings.TrimSpace(bl)
+				if bl == "" {
+					continue
+				}
+				m, err := textfit.MeasureRun(bl, b.Font, sup, width, 0)
+				if err != nil {
+					return 0, 0, true
+				}
+				h += float64(m.Lines) * sup * slotLineHeight
+				if k == 0 {
+					h += 2
+				} else {
+					h += 4
+				}
+				widest = max(widest, lineExtent(b, bl, sup, m.Lines, width))
+			}
+		}
+		return h, widest, false
+	}
+	return b.planStack(n, len(groups)-1, groupGapFor(len(groups)), used)
+}
+
+// groupParagraphs counts the visible paragraphs of a bullet_groups body.
+func groupParagraphs(groups []deckinput.BulletGroupInput) int {
+	n := 0
+	for _, g := range groups {
+		if strings.TrimSpace(g.Header) != "" {
+			n++
+		}
+		n += len(g.Bullets)
+	}
+	return n
+}
+
+// groupGapFor mirrors the generator's space before a bullet group for n groups
+// (bulletGroupSpacingFor): the space a paragraph_space then raises.
+func groupGapFor(n int) func(float64) float64 {
+	gap := 18.0
+	switch {
+	case n >= 5:
+		gap = 6
+	case n >= 3:
+		gap = 12
+	}
+	return func(float64) float64 { return gap }
+}
+
+func (b SlotBox) measure() int64 {
+	return int64(float64(b.WidthEMU-2*slotInsetXEMU-b.BulletIndentEMU) * slotWidthSlack)
+}
+
+func (b SlotBox) heightPt() float64 {
+	return float64(b.HeightEMU-2*slotInsetYEMU) / types.EMUPerPoint
+}
+
+// lineExtent is the width in EMU the text takes: the measure when it wraps,
+// its own width when it stays on one line.
+func lineExtent(b SlotBox, text string, pt float64, lines int, width int64) float64 {
+	if lines > 1 {
+		return float64(width)
+	}
+	w, err := textfit.MeasureLineWidth(text, b.Font, pt)
+	if err != nil || w > width {
+		return float64(width)
+	}
+	return float64(w)
+}
+
+// planStack finds the size a stack of paragraphs is set in (see plan) given
+// used, the stack's height and widest line at a size and gap. gaps is the
+// number of spaces the paragraph spacing can widen; base the gap the text has
+// before any widening.
+func (b SlotBox) planStack(n, gaps int, base func(pt float64) float64, used func(pt, gap float64) (h, widest float64, unmeasured bool)) (ok bool, ptSize, spacePt float64) {
+	width := b.measure()
+	height := b.heightPt()
+	if width <= 0 {
+		return false, 0, 0
+	}
+	start := b.Pt
+	raiseFrom := 0.0
+	if b.DensityPt {
+		start = bodySizeForDensity(b.Pt, n)
+		// A template that sets body copy above the density range keeps its own
+		// size where the text fits at it; the bound slide then carries that size as
+		// the item font_size (ListPlan), because the generator's own body
+		// policy would set it back to the density range.
+		raiseFrom = b.Pt
 	}
 	// finish judges the fill at pt and, for a short list, finds the spacing
 	// that lifts it toward listTargetFill.
-	finish := func(pt, h float64) (bool, float64, float64) {
-		gap := pt * b.ParaGap
-		if b.SpaceToFill && b.MinFill > 0 && n > 1 && h < listTargetFill*height {
-			gap = min(gap+(listTargetFill*height-h)/float64(n-1), pt*listMaxSpace)
-			if gap > pt*b.ParaGap+0.5 {
+	finish := func(pt, h, widest float64) (bool, float64, float64) {
+		gap := base(pt)
+		reach := func(h float64) bool {
+			if h < b.MinFill*height {
+				return false
+			}
+			// The ink box (widest line by height) must cover a share of the
+			// frame: five short lines in a wide frame read as an empty page.
+			return b.MinInk <= 0 || widest/float64(width)*(h/height) >= b.MinInk
+		}
+		if b.SpaceToFill && b.MinFill > 0 && gaps > 0 && h < listTargetFill*height {
+			gap = min(gap+(listTargetFill*height-h)/float64(gaps), max(pt*listMaxSpace, base(pt)))
+			if gap > base(pt)+0.5 {
 				gap = math.Round(gap)
-				h2, _ := used(pt, gap)
-				return h2 >= b.MinFill*height, pt, gap
+				h2, _, _ := used(pt, gap)
+				return reach(h2), pt, gap
 			}
 		}
-		return h >= b.MinFill*height, pt, 0
+		return reach(h), pt, 0
 	}
 	for pt := raiseFrom; pt > start+0.01; pt-- {
-		h, unmeasured := used(pt, pt*b.ParaGap)
+		h, widest, unmeasured := used(pt, base(pt))
 		if unmeasured {
 			return true, pt, 0
 		}
 		if h <= height {
-			return finish(pt, h)
+			return finish(pt, h, widest)
 		}
 	}
 	shrink := slotShrinkFloor
@@ -158,12 +273,12 @@ func (b SlotBox) plan(paragraphs []string) (ok bool, ptSize, spacePt float64) {
 		floor = start
 	}
 	for pt := start; pt >= floor-0.01; pt-- {
-		h, unmeasured := used(pt, pt*b.ParaGap)
+		h, widest, unmeasured := used(pt, base(pt))
 		if unmeasured {
 			return true, pt, 0
 		}
 		if h <= height {
-			return finish(pt, h)
+			return finish(pt, h, widest)
 		}
 	}
 	return false, 0, 0
@@ -236,4 +351,25 @@ func (b SlotBox) ListPlan(paragraphs []string) (raisePt, spacePt float64) {
 		raisePt = pt
 	}
 	return raisePt, space
+}
+
+// ListPlanGroups is ListPlan for a bullet_groups body.
+func (b SlotBox) ListPlanGroups(groups []deckinput.BulletGroupInput) (raisePt, spacePt float64) {
+	if !b.DensityPt {
+		return 0, 0
+	}
+	fits, pt, space := b.planGroups(groups)
+	if !fits {
+		return 0, 0
+	}
+	if pt > bodySizeForDensity(b.Pt, groupParagraphs(groups))+0.01 {
+		raisePt = pt
+	}
+	return raisePt, space
+}
+
+// FitsGroups is Fits for a bullet_groups body.
+func (b SlotBox) FitsGroups(groups []deckinput.BulletGroupInput) (bool, float64) {
+	ok, pt, _ := b.planGroups(groups)
+	return ok, pt
 }

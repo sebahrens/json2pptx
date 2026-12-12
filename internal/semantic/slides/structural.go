@@ -2,6 +2,7 @@ package slides
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 )
@@ -117,6 +118,16 @@ func CompileClosing(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 				SemanticPath: in.semSlide() + ".title",
 			})
 		}
+		if subtitle := strField(in.Body, "subtitle"); subtitle != "" {
+			// The subtitle leads the asks as the paragraph above them: it was
+			// dropped here before (go-slide-creator-rb3e5).
+			idx := appendContent(slide, bodyAndBulletsContent("body", subtitle, bullets))
+			raw := fmt.Sprintf("%s.content[%d].body_and_bullets_value", in.rawSlide(), idx)
+			links = append(links,
+				SourceLink{RawPath: raw, SemanticPath: in.semSlide() + "." + sourceField},
+				SourceLink{RawPath: raw, SemanticPath: in.semSlide() + ".subtitle"})
+			return slide, links, nil
+		}
 		idx := appendContent(slide, bulletsContent("body", bullets))
 		links = append(links, SourceLink{
 			RawPath:      fmt.Sprintf("%s.content[%d].bullets_value", in.rawSlide(), idx),
@@ -161,4 +172,43 @@ func closingBullets(body map[string]any) ([]string, string) {
 		return b, "points"
 	}
 	return nil, ""
+}
+
+// CompileClosingAsksDrawn compiles a closing slide's bullets as the numbered
+// rows of the next-steps pattern: the drawn form a native list gives way to
+// where the template body would leave the page empty
+// (go-slide-creator-rb3e5). The subtitle, which the pattern has no line for,
+// becomes the takeaway band when the slide has none; ok is false when it
+// would be dropped, and the native list stays.
+func CompileClosingAsksDrawn(in Input) (*deckinput.SlideInput, []SourceLink, bool) {
+	bullets, field := closingBullets(in.Body)
+	if len(bullets) == 0 {
+		return nil, nil, false
+	}
+	subtitle := strField(in.Body, "subtitle")
+	if subtitle != "" && firstNonEmpty(in.Takeaway, strField(in.Body, "takeaway")) != "" {
+		return nil, nil, false
+	}
+	actions := make([]any, len(bullets))
+	for i, b := range bullets {
+		actions[i] = b
+	}
+	cin := in
+	cin.Body = map[string]any{"actions": actions}
+	if subtitle != "" {
+		cin.Takeaway = subtitle
+	}
+	slide, links, err := CompileNextSteps(cin)
+	if err != nil || slide == nil || slide.Pattern == nil {
+		return nil, nil, false
+	}
+	for i := range links {
+		switch {
+		case strings.HasSuffix(links[i].SemanticPath, ".actions"):
+			links[i].SemanticPath = in.semSlide() + "." + field
+		case strings.HasSuffix(links[i].SemanticPath, ".takeaway"):
+			links[i].SemanticPath = in.semSlide() + ".subtitle"
+		}
+	}
+	return slide, links, true
 }
