@@ -54,6 +54,10 @@ const (
 	regionsStackDefaultGapPt = 8.0
 )
 
+// regionsStackBoundsHook, when set by a test, receives the parent bounds each
+// rebalance runs in.
+var regionsStackBoundsHook func(bounds pptx.RectEmu)
+
 // rebalanceRegionsStack re-splits a regions stack (two rows of one cell each)
 // between its text region and its pattern region. It changes nothing for any
 // other grid, for a stack without exactly one text region and one pattern
@@ -62,13 +66,16 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 	if grid == nil || grid.Source != jsonschema.CompilerRegionsStackSource || len(grid.Rows) != 2 || bounds.CX <= 0 || bounds.CY <= 0 {
 		return
 	}
+	if regionsStackBoundsHook != nil {
+		regionsStackBoundsHook(bounds)
+	}
 	textRow, visualRow := -1, -1
 	for i, row := range grid.Rows {
 		if len(row.Cells) != 1 || row.Cells[0] == nil || row.Height <= 0 {
 			return
 		}
 		switch {
-		case regionCellHasPattern(row.Cells[0]):
+		case regionCellHasPattern(row.Cells[0]), regionCellIsChart(row.Cells[0]):
 			visualRow = i
 		case regionTextCell(row.Cells[0]) != nil:
 			textRow = i
@@ -123,7 +130,7 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 			return
 		}
 		rest := pptx.RectEmu{CX: bounds.CX, CY: int64((total - share) / total * availPt * k * types.EMUPerPoint)}
-		if !regionPatternFits(visual, ctx, rest) {
+		if regionCellHasPattern(visual) && !regionPatternFits(visual, ctx, rest) {
 			return
 		}
 	}
@@ -179,6 +186,13 @@ func regionPatternFits(cell *jsonschema.GridCellInput, ctx patterns.ExpandContex
 
 // regionVisualMinPct is the least share of the stack a pattern region reads in.
 func regionVisualMinPct(cell *jsonschema.GridCellInput) (float64, error) {
+	if regionCellIsChart(cell) {
+		heading := 0.0
+		if cell.Diagram == nil {
+			heading = regionsStackHeadingPct
+		}
+		return regionsStackOtherMinPct + heading, nil
+	}
 	raw, heading := cell.Pattern, 0.0
 	if len(raw) == 0 && cell.Grid != nil {
 		heading = regionsStackHeadingPct
@@ -210,6 +224,48 @@ func regionCellHasPattern(cell *jsonschema.GridCellInput) bool {
 		return true
 	}
 	return cell.Grid != nil && hasNestedCellPattern(cell.Grid)
+}
+
+// hasRegionsStack reports whether grid, or a grid nested in it, is a regions
+// stack the engine may re-split. A stack of a chart and a text region holds no
+// pattern, so hasNestedCellPattern alone would skip it.
+func hasRegionsStack(grid *jsonschema.ShapeGridInput) bool {
+	if grid == nil {
+		return false
+	}
+	if grid.Source == jsonschema.CompilerRegionsStackSource {
+		return true
+	}
+	for _, row := range grid.Rows {
+		for _, cell := range row.Cells {
+			if cell != nil && hasRegionsStack(cell.Grid) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// regionCellIsChart reports whether a region's cell is a chart (a diagram),
+// directly or under its heading row. A chart fills whatever height it is
+// given, so it is the region that takes the text's slack
+// (go-slide-creator-2kee4).
+func regionCellIsChart(cell *jsonschema.GridCellInput) bool {
+	if cell.Diagram != nil {
+		return len(cell.Pattern) == 0 && cell.Grid == nil
+	}
+	if cell.Grid == nil || len(cell.Pattern) > 0 {
+		return false
+	}
+	found := false
+	for _, row := range cell.Grid.Rows {
+		for _, c := range row.Cells {
+			if c != nil && c.Diagram != nil {
+				found = true
+			}
+		}
+	}
+	return found
 }
 
 // regionTextCell returns the text box of a text region's cell — the cell

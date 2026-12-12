@@ -246,12 +246,8 @@ func validateRegions(path string, slide SlideSpec, s *semDiags) {
 	}
 	lo, hi := slides.RegionCountBounds(arrangement)
 	if len(raw) < lo || len(raw) > hi {
-		want := fmt.Sprintf("%d–%d", lo, hi)
-		if lo == hi {
-			want = fmt.Sprintf("exactly %d", lo)
-		}
 		s.hard(path+".regions", diagnostics.CodeSemanticDensity,
-			fmt.Sprintf("arrangement %q takes %s regions; found %d. Use columns/rows for 2–3, quad/main_left_3/main_top_3 for four, tiles_over_panels for KPI tiles above two panels", arrangement, want, len(raw)))
+			fmt.Sprintf("arrangement %q takes %s regions; found %d. %s", arrangement, slides.RegionCountWords(lo, hi), len(raw), slides.RegionCountAdvice(arrangement, len(raw))))
 		return
 	}
 
@@ -491,6 +487,9 @@ var regionContentRules = map[string]func(regionCheck){
 		}
 	},
 	slides.RegionTimeline: func(c regionCheck) {
+		for _, d := range slides.TimelineDroppedContent(c.r) {
+			c.s.hard(c.path+"."+d.Field, diagnostics.CodeSemanticFieldType, d.Message)
+		}
 		if slides.UsableTimelineStopCount(c.r) == 0 {
 			c.required("milestones", "timeline region requires 3–7 milestones")
 			return

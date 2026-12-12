@@ -118,10 +118,37 @@ func RegionCountBounds(arrangement string) (lo, hi int) {
 	if arrangement == ArrangeQuad || arrangement == ArrangeMainLeft3 || arrangement == ArrangeMainTop3 {
 		return 4, 4
 	}
+	switch arrangement {
+	case ArrangeMainLeft, ArrangeMainRight, ArrangeMainTop, ArrangeMainBottom:
+		// Two regions are a main pane and one side pane at the full side share.
+		return 2, 3
+	}
 	if IsMainArrangement(arrangement) {
 		return 3, 3
 	}
 	return 2, 3
+}
+
+// RegionCountWords phrases a region count bound: "exactly 3", "2–3".
+func RegionCountWords(lo, hi int) string {
+	if lo == hi {
+		return fmt.Sprintf("exactly %d", lo)
+	}
+	return fmt.Sprintf("%d–%d", lo, hi)
+}
+
+// RegionCountAdvice names the arrangement an author who has the wrong number
+// of regions probably wants: a two-pane split is columns or rows with size_pct.
+func RegionCountAdvice(arrangement string, n int) string {
+	switch {
+	case n == 2 && (arrangement == ArrangeMainLeft3 || arrangement == ArrangeMainTop3 || arrangement == ArrangeQuad || arrangement == ArrangeTilesOverPanels):
+		return "For a two-pane split use arrangement columns (side by side) or rows (stacked) with size_pct on each region, e.g. 65 and 35"
+	case n == 4:
+		return "Four regions fit quad, main_left_3 or main_top_3"
+	case n == 3:
+		return "Three regions fit columns, rows, main_left, main_right, main_top, main_bottom or tiles_over_panels"
+	}
+	return "Use columns/rows for 2–3 regions, quad/main_left_3/main_top_3 for four, tiles_over_panels for KPI tiles above two panels"
 }
 
 // RegionList returns the payload's regions in order. A non-object entry is
@@ -387,9 +414,9 @@ func RegionGroupShares(body map[string]any) (axis, stack []float64, err error) {
 		}
 		return axis, nil, err
 	}
-	lo, _ := RegionCountBounds(arrangement)
-	if len(regions) != lo {
-		return nil, nil, fmt.Errorf("%s takes exactly %d regions", arrangement, lo)
+	lo, hi := RegionCountBounds(arrangement)
+	if len(regions) < lo || len(regions) > hi {
+		return nil, nil, fmt.Errorf("%s takes %s regions", arrangement, RegionCountWords(lo, hi))
 	}
 	main := RegionSizePct(regions[0])
 	mainUnset := main <= 0
@@ -408,7 +435,7 @@ func RegionGroupShares(body map[string]any) (axis, stack []float64, err error) {
 	}
 	stack, err = ResolveShares(stackShares, stackWeights)
 	if err != nil {
-		return axis, stack, err
+		return axis, stack, fmt.Errorf("regions[1..] (the side panes; regions[0]'s size_pct is the main pane's own share and is not counted): %w", err)
 	}
 	switch arrangement {
 	case ArrangeMainLeft, ArrangeMainRight, ArrangeMainLeft3:
@@ -456,7 +483,7 @@ func CompileRegions(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("unknown arrangement %q", arrangement)
 	}
 	if len(regions) < lo || len(regions) > hi {
-		return nil, nil, fmt.Errorf("%s takes %d–%d regions, got %d", arrangement, lo, hi, len(regions))
+		return nil, nil, fmt.Errorf("arrangement %q takes %s regions; found %d. %s", arrangement, RegionCountWords(lo, hi), len(regions), RegionCountAdvice(arrangement, len(regions)))
 	}
 	axis, stack, err := RegionGroupShares(in.Body)
 	if err != nil {

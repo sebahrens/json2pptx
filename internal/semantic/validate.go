@@ -1178,6 +1178,9 @@ func validateProcess(path string, slide SlideSpec, s *semDiags) {
 // them the slide degrades to bullets, and each over-long field is reported
 // at its own path (go-slide-creator-ptazs).
 func validateRoadmap(path string, slide SlideSpec, s *semDiags) {
+	for _, d := range slides.RoadmapDroppedContent(slide.Body) {
+		s.hard(path+"."+d.Field, diagnostics.CodeSemanticFieldType, d.Message)
+	}
 	n := slides.UsablePhaseCount(slide.Body)
 	if !s.requireUsableContent(path, slide.Kind, "phases", slide.Body, n) {
 		return

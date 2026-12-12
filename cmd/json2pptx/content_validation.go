@@ -549,6 +549,15 @@ func validateSlideVisuals(output *dryRunOutput, slideInput SlideInput, i int, an
 		SlideHeight: analysis.SlideHeight,
 		SlideIndex:  i,
 	}
+	if slideInput.Pattern != nil || slideInput.Compose != nil || slideInput.ShapeGrid != nil {
+		// Predict the patterns in the rectangle generation expands them in
+		// (the layout's content area under the rhythm grid), not the default
+		// area: a regions stack rebalanced in a taller area than it renders in
+		// is sized to text that then does not fit (go-slide-creator-q1te1).
+		geom, b := patternExpansionGeometry(slideInput, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight, rhythm)
+		patternCtx.ContentZone = geom.Zone
+		patternCtx.LayoutBounds = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
+	}
 	if pd := slidePatternDiagnostics(&slideInput, i, patternCtx, patterns.Default()); len(pd) > 0 {
 		output.Valid = false
 		output.Diagnostics = append(output.Diagnostics, pd...)

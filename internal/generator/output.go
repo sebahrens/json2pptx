@@ -1079,11 +1079,11 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 	var err error
 	if hasTakeaway {
 		style := takeawayStyle{FontName: ctx.themeForSlide(slideNum).bodyFont, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID)}
-		bounds := frame.Takeaway.Rect()
 		if frame.TakeawayBeside {
-			bounds = besideTakeawayBounds(slideData, takeawayText, frame, style)
+			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
+		} else {
+			slideData, err = insertStyledTakeaway(slideData, takeawayText, frame.Takeaway.Rect(), style)
 		}
-		slideData, err = insertStyledTakeaway(slideData, takeawayText, bounds, style)
 		if err != nil {
 			return nil, fmt.Errorf("failed to insert takeaway for slide %d: %w", slideNum, err)
 		}
