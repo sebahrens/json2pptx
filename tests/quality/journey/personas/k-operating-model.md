@@ -24,3 +24,16 @@ Nothing in this brief names a layout. Whether you draw the model or write it dow
 - `exhibits_drawn` of `exhibits_expected` (four: the layers, the governance tree, the decision-rights matrix, the roadmap) and `kinds_used`, for the results row; the baseline run of this persona is on the smallest model (README, "The baseline agent is the smallest model").
 - Validate and render calls to the first `deterministic_ready: true`.
 - On a 1 to 10 scale, how close the deck is to what a skilled consultant would produce in PowerPoint with the same template, and why.
+
+## Exhibits (machine-readable)
+
+`tests/quality/journey/metrics.py` reads this block. Each entry is one expected exhibit: `kinds` are the slide kinds that count as drawing it, `fields` (optional) needs one of them non-empty on the slide, `keywords` (optional) needs one of them in the slide text, so a diagram kind used for something else does not count. A table, list, `executive_summary` or a stand-in `comparison` never counts unless the exhibit is itself a comparison. One slide draws at most one exhibit.
+
+```json
+[
+  {"id": "layers", "kinds": ["pillars", "architecture", "framework"], "fields": ["foundation", "tiers"]},
+  {"id": "governance_tree", "kinds": ["org", "decision_tree", "issue_tree"]},
+  {"id": "decision_rights", "kinds": ["raci"]},
+  {"id": "roadmap", "kinds": ["roadmap", "timeline"]}
+]
+```

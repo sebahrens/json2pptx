@@ -24,3 +24,18 @@ Nothing in this brief names a layout. Whether you draw the model or write it dow
 - `exhibits_drawn` of `exhibits_expected` (six: the stakeholder map on influence and support, the five-step adoption path, the ward readiness checklist, the voices as quotes, the rollout sequence, the risks placed by likelihood and impact) and `kinds_used`, for the results row; the baseline run of this persona is on the smallest model (README, "The baseline agent is the smallest model").
 - Validate and render calls to the first `deterministic_ready: true`.
 - On a 1 to 10 scale, how close the deck is to what a skilled consultant would produce in PowerPoint with the same template, and why.
+
+## Exhibits (machine-readable)
+
+`tests/quality/journey/metrics.py` reads this block. Each entry is one expected exhibit: `kinds` are the slide kinds that count as drawing it, `fields` (optional) needs one of them non-empty on the slide, `keywords` (optional) needs one of them in the slide text, so a diagram kind used for something else does not count. A table, list, `executive_summary` or a stand-in `comparison` never counts unless the exhibit is itself a comparison. One slide draws at most one exhibit.
+
+```json
+[
+  {"id": "stakeholder_map", "kinds": ["stakeholder_map"]},
+  {"id": "adoption_path", "kinds": ["process", "roadmap", "timeline"], "keywords": ["step", "adopt", "awareness"]},
+  {"id": "readiness_checklist", "kinds": ["checklist"]},
+  {"id": "voices", "kinds": ["quote"]},
+  {"id": "rollout_sequence", "kinds": ["process", "roadmap", "timeline"], "keywords": ["roll", "pilot"]},
+  {"id": "risk_placement", "kinds": ["risk_heatmap", "matrix_2x2"]}
+]
+```
