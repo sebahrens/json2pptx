@@ -11,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -142,6 +143,7 @@ func runValidateTemplate() error {
 
 	// Run heuristic checks
 	sectionNumberDiags := checkSectionNumberNaming(layouts)
+	sectionNumberDiags = append(sectionNumberDiags, checkRenderableCoverDiags(layouts)...)
 
 	// Valid must not reflect only the optional metadata JSON, or templates with
 	// no content layout, no theme or dangling relationships report
@@ -154,7 +156,7 @@ func runValidateTemplate() error {
 	}
 	conformance.ApplyAllow(allow)
 	conformanceDiags := conformanceDiagnostics(conformance)
-	valid := validationResult.Valid && conformance.FailCount() == 0
+	valid := validationResult.Valid && conformance.FailCount() == 0 && len(checkRenderableCoverDiags(layouts)) == 0
 	if *strict && conformance.WarnCount() > 0 {
 		valid = false
 	}
@@ -531,6 +533,29 @@ func checkSectionNumberNaming(layouts []types.LayoutMetadata) []diagnostics.Diag
 		}
 	}
 	return diags
+}
+
+// checkRenderableCoverDiags reports a template on which no deck can be built:
+// neither the title role nor the title-canvas role resolves to any layout, so a
+// minimal probe deck (title slide, then a content slide with a heading) would
+// be refused at render time (go-slide-creator-8pc3c).
+func checkRenderableCoverDiags(layouts []types.LayoutMetadata) []diagnostics.Diagnostic {
+	var missing []string
+	for _, role := range []string{"title", "blank-title"} {
+		if _, ok := layout.ResolveCanonicalLayoutID(role, layouts); !ok {
+			missing = append(missing, role)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return []diagnostics.Diagnostic{{
+		Code:     diagnostics.CodeTemplateError,
+		Severity: diagnostics.SeverityError,
+		Message: fmt.Sprintf(
+			"no layout resolves to the %s role: the template has no layout with a title placeholder to host it, so no deck can be rendered. Add a layout with a title placeholder.",
+			strings.Join(missing, " or ")),
+	}}
 }
 
 // hasSectionHeaderTag returns true if the tags slice contains "section-header".

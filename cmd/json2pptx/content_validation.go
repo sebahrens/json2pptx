@@ -197,6 +197,18 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 			lookupID = slotID // metadata slot name (layout_hints slots)
 		}
 		phInfo, phFound := placeholderByID(lm.Placeholders, lookupID)
+		if !phFound && lookupID == "title" {
+			// A divider with no title slot hands the title to its body slot
+			// (go-slide-creator-kg3mp); the conversion maps it the same way.
+			if mapped := autoMapPlaceholders([]ContentInput{item}, lm)[0].PlaceholderID; mapped != lookupID {
+				phInfo, phFound = placeholderByID(lm.Placeholders, mapped)
+			}
+		}
+		if !phFound && lookupID == "subtitle" && layoutHasTitleOrBodySlot(lm) {
+			// A layout with a title or body but no subtitle slot takes the subtitle as
+			// a second title line; the generator reports the fold.
+			return ph, ds
+		}
 		if !phFound {
 			available := availablePlaceholderIDs(lm.Placeholders, item.PlaceholderID)
 			path := slidepath.ContentField(i, j, "placeholder_id")
@@ -564,4 +576,15 @@ func validateSlideVisuals(output *dryRunOutput, slideInput SlideInput, i int, an
 	}
 
 	return shapeCount
+}
+
+// layoutHasTitleOrBodySlot reports whether the layout has a title or body
+// placeholder that can take the title text (and a folded subtitle).
+func layoutHasTitleOrBodySlot(lm types.LayoutMetadata) bool {
+	for _, p := range lm.Placeholders {
+		if p.Type == types.PlaceholderTitle || p.Type == types.PlaceholderBody {
+			return true
+		}
+	}
+	return false
 }

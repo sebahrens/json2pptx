@@ -413,6 +413,12 @@ func newPlaceholderTargets(selectedLayout types.LayoutMetadata) placeholderTarge
 		bodyPH = &canonicalBodies[0]
 	}
 	subtitlePH := findVirtualPlaceholder(selectedLayout, "subtitle", types.PlaceholderSubtitle)
+	// A cover whose small line comes first (a small title slot above a large
+	// subtitle slot) takes the deck title in the prominent placeholder
+	// (go-slide-creator-71zol).
+	if titlePH != nil && subtitlePH != nil && subtitlePH.FontSize > titlePH.FontSize && titlePH.FontSize > 0 {
+		titlePH, subtitlePH = subtitlePH, titlePH
+	}
 	imagePH := findFirstPlaceholder(selectedLayout, types.PlaceholderImage)
 	chartPH := findFirstPlaceholder(selectedLayout, types.PlaceholderChart)
 	tablePH := findFirstPlaceholder(selectedLayout, types.PlaceholderTable)
@@ -579,8 +585,22 @@ func InjectSectionNumber(content []deckinput.ContentInput, layout *types.LayoutM
 	if layout != nil && LayoutHasSectionNumberPlaceholder(*layout) {
 		target = "section_number"
 	}
+	if layout != nil && !sectionNumberHasSlot(*layout, content) {
+		// No spare slot for the number (no body, or the only body is already
+		// the divider's title): skip it rather than drop it with CONTENT_DROPPED,
+		// which refuses the whole deck (go-slide-creator-kg3mp).
+		return content
+	}
 	if contentTargetsSectionSlot(content, target) {
 		return content
+	}
+	if target == "body" && layout != nil && findFirstPlaceholder(*layout, types.PlaceholderSubtitle) == nil {
+		// With no subtitle slot a subtitle already takes the body slot.
+		for _, ci := range content {
+			if ci.PlaceholderID == "subtitle" {
+				return content
+			}
+		}
 	}
 	n := num
 	return append(content, deckinput.ContentInput{
@@ -588,6 +608,22 @@ func InjectSectionNumber(content []deckinput.ContentInput, layout *types.LayoutM
 		Type:          "text",
 		TextValue:     &n,
 	})
+}
+
+// sectionNumberHasSlot reports whether a divider layout has a text slot for
+// the section number besides the one its title needs. A layout with no title
+// placeholder hands its first body slot to titled content.
+func sectionNumberHasSlot(l types.LayoutMetadata, content []deckinput.ContentInput) bool {
+	bodies := 0
+	for _, ph := range l.Placeholders {
+		if (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent || ph.Role == types.PlaceholderRoleSectionNumber) && !types.IsDisclosurePlaceholder(ph) {
+			bodies++
+		}
+	}
+	if findFirstPlaceholder(l, types.PlaceholderTitle) == nil && slices.ContainsFunc(content, func(ci deckinput.ContentInput) bool { return ci.PlaceholderID == "title" }) {
+		return bodies >= 2
+	}
+	return bodies >= 1
 }
 
 // IsSectionNumberContentTarget distinguishes the decorative number from a

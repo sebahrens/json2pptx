@@ -122,6 +122,10 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		input.slideSpec.Background, layoutData, ctx.masterXMLForLayout(input.slideSpec.LayoutID), layoutTheme.colors, ctx.slideWidth, ctx.slideHeight,
 	)
 
+	// A subtitle with no slot of its own joins the title before the collision
+	// check sees it competing for the title's placeholder.
+	input.slideSpec.Content = ctx.foldSubtitleIntoTitle(newPlaceholderResolver(slide.CommonSlideData.ShapeTree.Shapes, input.slideSpec.LayoutID), slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex)
+
 	// Two content items that fall back onto the same physical placeholder would
 	// silently bury one another (e.g. body_2 bullets resolving onto the body
 	// placeholder a chart then replaces). Fail loudly instead of dropping content.
@@ -590,6 +594,72 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 	alignSiblingBodyColumns(slide, content, layoutID)
 
 	return warnings
+}
+
+// foldSubtitleIntoTitle keeps a subtitle on a layout with no subtitle slot
+// (a title-only cover) as a second line of the title instead of dropping it,
+// and says so with an info finding (go-slide-creator-uwqwp).
+func (ctx *singlePassContext) foldSubtitleIntoTitle(resolver *placeholderResolver, slide *slideXML, content []ContentItem, layoutID string, slideIndex int) []ContentItem {
+	subIdx, titleIdx := -1, -1
+	for j, item := range content {
+		switch {
+		case item.PlaceholderID == "subtitle" && contentItemHasText(item):
+			subIdx = j
+		case isTitlePlaceholder(item.PlaceholderID) && (item.Type == ContentText || item.Type == ContentTitleSlideTitle):
+			titleIdx = j
+		}
+	}
+	if titleIdx < 0 && subIdx >= 0 && content[subIdx].Type == ContentTitleSlideTitle {
+		// A title already mapped onto a body slot (a layout with no title placeholder).
+		for j, item := range content {
+			if j != subIdx && (item.Type == ContentText || item.Type == ContentTitleSlideTitle) && contentItemHasText(item) {
+				titleIdx = j
+				break
+			}
+		}
+	}
+	if subIdx < 0 || titleIdx < 0 {
+		return content
+	}
+	// A divider's own subtitle is deliberately not drawn; a title-slide
+	// subtitle on a layout that is classed a divider still folds.
+	if content[subIdx].Type != ContentTitleSlideTitle && ctx.sectionWithoutSubtitle(layoutID, slide) {
+		return content
+	}
+	if subShape, _, found := resolver.ResolveWithFallback("subtitle"); found {
+		// The subtitle has a slot of its own unless it resolved onto the title's.
+		if titleShape, _, titleFound := resolver.ResolveWithFallback(content[titleIdx].PlaceholderID); !titleFound || titleShape != subShape {
+			return content
+		}
+	}
+	sub, ok1 := content[subIdx].Value.(string)
+	title, ok2 := content[titleIdx].Value.(string)
+	if !ok1 || !ok2 {
+		return content
+	}
+	out := make([]ContentItem, 0, len(content)-1)
+	for j, item := range content {
+		switch j {
+		case subIdx:
+			continue
+		case titleIdx:
+			item.Value = title + "\n" + sub
+		}
+		out = append(out, item)
+	}
+	ctx.emitFitFinding(patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Path:    slidepath.ContentField(slideIndex, subIdx, "placeholder_id"),
+			Code:    patterns.ErrCodePlaceholderRemapped,
+			Message: fmt.Sprintf("slide %d: layout %q has no subtitle slot; the subtitle was added as a second line of the title", slideIndex+1, layoutID),
+			Fix: &patterns.FixSuggestion{
+				Kind:   "remap_placeholder",
+				Params: map[string]any{"from": "subtitle", "to": "title"},
+			},
+		},
+		Action: "info",
+	})
+	return out
 }
 
 func (ctx *singlePassContext) sectionWithoutSubtitle(layoutID string, slide *slideXML) bool {

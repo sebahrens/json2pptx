@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -68,6 +69,21 @@ var canonicalNames = map[string]canonicalRule{
 	"agenda":                 {requireTags: []string{"agenda"}},
 }
 
+// coverNameMarkers are layout-name fragments that declare a cover slide.
+var coverNameMarkers = []string{"title slide", "title page", "titelfolie", "titelseite", "cover"}
+
+// IsCoverName reports a layout name that declares a cover slide ("Title Slide",
+// "Cover", "Titelfolie", ...).
+func IsCoverName(name string) bool {
+	lower := strings.ToLower(name)
+	for _, marker := range coverNameMarkers {
+		if strings.Contains(lower, marker) {
+			return true
+		}
+	}
+	return false
+}
+
 // IsCanonicalName reports whether a name is one of the canonical LAYOUT names
 // (case-insensitive) — the template-independent ids layout_id accepts, resolved
 // per template by tag. It exists so a field that is not layout_id can tell an
@@ -129,6 +145,18 @@ func CanonicalNames() []string {
 //
 // The second return value indicates whether the name was successfully resolved.
 func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (string, bool) {
+	return resolveCanonicalLayoutID(name, layouts, true)
+}
+
+// ResolveCanonicalLayoutIDStrict is ResolveCanonicalLayoutID without the
+// nearest-usable-layout fallback for title and blank-title: it resolves only a
+// layout the template tags for the role, which is what template conformance
+// holds a template to.
+func ResolveCanonicalLayoutIDStrict(name string, layouts []types.LayoutMetadata) (string, bool) {
+	return resolveCanonicalLayoutID(name, layouts, false)
+}
+
+func resolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata, fallback bool) (string, bool) {
 	// Passthrough: slideLayoutN IDs are already concrete
 	if strings.HasPrefix(name, "slideLayout") {
 		return name, true
@@ -155,6 +183,12 @@ func ResolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata) (stri
 	// Check canonical names first — prefer native template layouts over generated ones
 	if rule, ok := canonicalNames[normalized]; ok {
 		if id, found := findBestMatch(layouts, rule, normalized); found {
+			return id, true
+		}
+	}
+
+	if fallback {
+		if id, ok := fallbackRoleLayout(normalized, layouts); ok {
 			return id, true
 		}
 	}
@@ -278,9 +312,19 @@ func sortLayoutIDs(ids []string) {
 // given template layouts and returns a map of canonical name → concrete layout ID.
 // Only names that successfully resolve are included in the result.
 func ResolveAllCanonicalLayouts(layouts []types.LayoutMetadata) map[string]string {
+	return resolveAllCanonicalLayouts(layouts, true)
+}
+
+// ResolveAllCanonicalLayoutsStrict is ResolveAllCanonicalLayouts without the
+// title / blank-title fallback (see ResolveCanonicalLayoutIDStrict).
+func ResolveAllCanonicalLayoutsStrict(layouts []types.LayoutMetadata) map[string]string {
+	return resolveAllCanonicalLayouts(layouts, false)
+}
+
+func resolveAllCanonicalLayouts(layouts []types.LayoutMetadata, fallback bool) map[string]string {
 	result := make(map[string]string, len(canonicalNames))
 	for name := range canonicalNames {
-		if id, found := ResolveCanonicalLayoutID(name, layouts); found {
+		if id, found := resolveCanonicalLayoutID(name, layouts, fallback); found {
 			for _, candidate := range layouts {
 				if candidate.ID == id {
 					result[name] = id
@@ -345,9 +389,13 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		}
 	}
 
+	if needsTextSlot(canonical) {
+		candidates = textCapable(candidates)
+	}
 	if len(candidates) == 0 {
 		return "", false
 	}
+	candidates = preferPrimaryMaster(candidates, layouts)
 
 	// Rank deterministically, independent of archive (zip) order: a layout whose
 	// metadata names the role first, a base layout before a declared variant, a
@@ -364,6 +412,165 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		}
 	}
 	return best.ID, true
+}
+
+var slideMasterNumberRe = regexp.MustCompile(`slideMaster(\d+)\.xml$`)
+
+// masterNumber is N of a layout's slideMasterN.xml, or -1 when unknown.
+func masterNumber(l types.LayoutMetadata) int {
+	m := slideMasterNumberRe.FindStringSubmatch(l.MasterPath)
+	if m == nil {
+		return -1
+	}
+	n, err := strconv.Atoi(m[1])
+	if err != nil {
+		return -1
+	}
+	return n
+}
+
+// preferPrimaryMaster keeps a deck on one master: when the candidates span
+// several slide masters and the template's primary master hosts a candidate,
+// only that master's candidates remain, so title, section and content slides do
+// not alternate between differently styled masters (go-slide-creator-ff73t).
+// Template analysis leaves MasterPath empty on the primary master's layouts;
+// when every layout names its master, the lowest-numbered one is primary.
+func preferPrimaryMaster(candidates, all []types.LayoutMetadata) []types.LayoutMetadata {
+	onMaster := primaryMasterTest(all)
+	var onPrimary []types.LayoutMetadata
+	for _, c := range candidates {
+		if onMaster(c) {
+			onPrimary = append(onPrimary, c)
+		}
+	}
+	if len(onPrimary) == 0 {
+		return candidates
+	}
+	return onPrimary
+}
+
+// primaryMasterTest returns a predicate for layouts on the template's primary
+// master; it is always true when the layouts do not span several masters.
+func primaryMasterTest(all []types.LayoutMetadata) func(types.LayoutMetadata) bool {
+	primary := -1 // master number, or -1 for "MasterPath is empty"
+	anyEmpty, anyNamed := false, false
+	for _, l := range all {
+		if l.MasterPath == "" {
+			anyEmpty = true
+			continue
+		}
+		anyNamed = true
+		if n := masterNumber(l); n >= 0 && (primary < 0 || n < primary) {
+			primary = n
+		}
+	}
+	if !anyNamed {
+		return func(types.LayoutMetadata) bool { return true }
+	}
+	if anyEmpty {
+		primary = -1
+	}
+	return func(l types.LayoutMetadata) bool {
+		return (primary < 0 && l.MasterPath == "") || (primary >= 0 && masterNumber(l) == primary)
+	}
+}
+
+// needsTextSlot reports the roles that hold the author's heading, so a layout
+// with no title, body or subtitle slot (a logo-only closing art layout) cannot
+// serve them (go-slide-creator-uwqwp).
+func needsTextSlot(canonical string) bool {
+	switch canonical {
+	case "title", "section", "closing":
+		return true
+	}
+	return false
+}
+
+// fallbackRoleLayout is the nearest usable layout for the roles every deck
+// needs when the template has none tagged for them: the cover (or a section
+// divider, or any title-bearing layout) for "title", and a title-only or any
+// title-bearing layout for "blank-title". It never returns a layout without a
+// visible title placeholder, so a template whose layouts carry none (wmich)
+// still reports the role unavailable (go-slide-creator-8pc3c).
+func fallbackRoleLayout(canonical string, layouts []types.LayoutMetadata) (string, bool) {
+	var tierOf func(l types.LayoutMetadata) int
+	switch canonical {
+	case "title":
+		tierOf = func(l types.LayoutMetadata) int {
+			switch {
+			case IsCoverName(l.Name):
+				return 0
+			case slices.Contains(l.Tags, "section-header"):
+				return 1
+			case slices.Contains(l.Tags, "title-only") || slices.Contains(l.Tags, "blank-title"):
+				return 2
+			}
+			return 3
+		}
+	case "blank-title", "blank+title", "blank":
+		tierOf = func(l types.LayoutMetadata) int {
+			if slices.Contains(l.Tags, "title-only") {
+				return 0
+			}
+			return 1
+		}
+	default:
+		return "", false
+	}
+	bestTier, bestSlots, bestNum, best := 0, 0, 0, ""
+	for _, l := range layouts {
+		if !l.AutoSelectable() || !hasVisibleTitle(l) || slices.Contains(l.Tags, "closing") {
+			continue
+		}
+		tier, slots, num := tierOf(l), 0, layoutNumber(l.ID)
+		if num < 0 {
+			num = 1 << 30
+		}
+		for _, ph := range l.Placeholders {
+			switch ph.Type {
+			case types.PlaceholderTitle, types.PlaceholderOther:
+			default:
+				slots++
+			}
+		}
+		if best == "" || tier < bestTier || (tier == bestTier && (slots < bestSlots || (slots == bestSlots && num < bestNum))) {
+			best, bestTier, bestSlots, bestNum = l.ID, tier, slots, num
+		}
+	}
+	return best, best != ""
+}
+
+// hasVisibleTitle reports a layout with a title placeholder on the slide.
+func hasVisibleTitle(l types.LayoutMetadata) bool {
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Y >= 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// textCapable keeps the candidates with a title, body, content or subtitle slot.
+func textCapable(candidates []types.LayoutMetadata) []types.LayoutMetadata {
+	var out []types.LayoutMetadata
+	for _, c := range candidates {
+		if len(c.Placeholders) == 0 && !slices.Contains(c.Tags, "blank") {
+			out = append(out, c) // no placeholder data to judge by
+			continue
+		}
+		for _, ph := range c.Placeholders {
+			switch ph.Type {
+			case types.PlaceholderTitle, types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderSubtitle:
+				if !types.IsDisclosurePlaceholder(ph) {
+					out = append(out, c)
+				}
+			default:
+				continue
+			}
+			break
+		}
+	}
+	return out
 }
 
 // rankKey orders findBestMatch candidates; lower is better.
@@ -404,6 +611,10 @@ func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
 	}
 	if key.number < 0 {
 		key.number = 1 << 30
+	}
+	if canonical == "title" && IsCoverName(c.Name) {
+		// A layout that names itself the cover beats a title-only art layout.
+		key.noHint = 0
 	}
 	if hint != "" {
 		if strings.Contains(strings.ToLower(c.Name), hint) ||
