@@ -850,14 +850,21 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 		brief = req.remainder
 	}
 
-	var outline *briefOutline
+	var memo *memoDoc
 	if !req.draftable() {
+		memo = parseMemo(brief)
+	}
+	var outline *briefOutline
+	if !req.draftable() && memo == nil {
 		outline = parseOutline(brief, outlineStatedCount(p, constraints, budget))
 	}
 	var d specDraft
 	var outlineBackMatter []deckSpecSlotDef
 	topicBrief := cleaned
-	if outline != nil {
+	if memo != nil {
+		d.ordered, d.slots, d.unplaced = memoSlots(memo, budget, &account)
+		topicBrief = memo.topic()
+	} else if outline != nil {
 		d.ordered, d.slots, d.unplaced, d.sources, outlineBackMatter = outlineDeckSpecSlots(outline, budget, &account)
 		topicBrief = outline.rest
 	} else {
@@ -883,6 +890,9 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 	for i := range d.slots {
 		if d.slots[i].Slot == "cover" {
 			d.slots[i].Facts = append([]string{topic}, d.sources...)
+			if memo != nil {
+				d.slots[i].Facts = append(d.slots[i].Facts, memo.coverFacts(topic)...)
+			}
 		}
 	}
 	meta := draftMeta(title, p.TemplateName, audience, d.sources, len(d.secs) > 0)
@@ -909,7 +919,7 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 	// Back matter needs an appendix divider: it is drafted where chapters are
 	// allowed, or when the brief asks for backup material outright.
 	backMatter := outlineBackMatter
-	if outline == nil && (chapters || d.sig.backup) {
+	if outline == nil && memo == nil && (chapters || d.sig.backup) {
 		backMatter = appendixSlots(d.sig, len(d.unplaced), budget-rendered)
 	}
 	if len(backMatter) > 0 {

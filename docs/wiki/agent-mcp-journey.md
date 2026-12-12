@@ -96,7 +96,13 @@ likelihood × impact → `risk_heatmap`, a loop / lifecycle / flywheel / hub and
 spoke → `cycle` with its `style`, "chart on the left, number on the right"
 → `regions`, one closer), fills the kinds' structured fields from the brief's
 sentences, and never ellipsises a title — the four journey briefs went from
-13–28 unplaced facts to 0–4 (`go-slide-creator-xbwlt`). A brief that lists its
+13–28 unplaced facts to 0–4 (`go-slide-creator-xbwlt`). A brief written as a memo (a `#` title and at least two `##` sections) is
+read by section, in the memo's order: a table is a `table` seed, a series of
+three or more periods a `chart_insight`, enumerated options an `option_matrix`
+(the Recommendation section picks `recommended`), "label n; label n. Total n" a
+`bridge`, dated bullets a `roadmap`, risks rated in brackets a `risk_heatmap`,
+the decisions requested `next_steps`; markdown markers are stripped from the
+title and facts (`go-slide-creator-h4kyd`). A brief that lists its
 slides ("Slides: …", "Outline: …", "Slide 1: …") gets one slot per item, and the
 facts of its other sentences are routed into those slots' `facts[]`; a list
 after a label about one slide ("A chart slide shows the market: 2021 EUR 8.1bn,
