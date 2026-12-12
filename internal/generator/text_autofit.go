@@ -567,6 +567,9 @@ func buildTextfitParams(shape *shapeXML, widthEMU, heightEMU int64, texts []stri
 			applyWrappedTitleLeading(&params, style.CapsAll)
 		}
 	}
+	if cfg.isTitle {
+		floorTitleHeightToOneLine(&params)
+	}
 	return params
 }
 
