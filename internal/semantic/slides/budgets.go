@@ -152,7 +152,7 @@ var kindBudgets = map[string][]Budget{
 		{Field: "actions[].action", MaxChars: patterns.NextStepsActionMax},
 		{Field: "actions[].owner", MaxChars: patterns.NextStepsOwnerMax},
 		{Field: "actions[].date", MaxChars: patterns.NextStepsDateMax},
-		{Field: "decisions", MaxItems: 3},
+		{Field: "decisions", MaxItems: 5},
 		{Field: "decisions[]", MaxChars: patterns.NextStepsDecisionMax},
 	},
 }

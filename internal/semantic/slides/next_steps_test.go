@@ -42,8 +42,7 @@ func TestCompileNextStepsPattern(t *testing.T) {
 // and decisions stay labelled in the bullet fallback.
 func TestCompileNextStepsFallback(t *testing.T) {
 	body := map[string]any{
-		"actions":   []any{map[string]any{"action": "Only one", "owner": "COO", "date": "Oct"}},
-		"decisions": []any{"Approve"},
+		"actions": []any{map[string]any{"action": "Only one", "owner": "COO", "date": "Oct"}},
 	}
 	if NextStepsPattern(body) != "" || NextStepsDegradeReason(body) == "" {
 		t.Fatal("a single action must degrade with a reason")
@@ -62,8 +61,56 @@ func TestCompileNextStepsFallback(t *testing.T) {
 		}
 	}
 	joined := strings.Join(all, "|")
-	if !strings.Contains(joined, "Only one — COO, Oct") || !strings.Contains(joined, "Decision requested: Approve") {
+	if !strings.Contains(joined, "Only one — COO, Oct") {
 		t.Errorf("fallback bullets = %q", joined)
+	}
+}
+
+// Four asks, no owners or dates: the decisions are the slide (the numbered
+// rows, each a title over a supporting line) and nothing is invented
+// (go-slide-creator-dlwn6, v1yc5).
+func TestCompileNextStepsDecisionLed(t *testing.T) {
+	body := map[string]any{
+		"decisions": []any{
+			"Approve the operating model — one accountable owner per service line",
+			map[string]any{"title": "Fund the Milton Keynes hub", "description": "Phase one, ahead of the January board"},
+			"Appoint the programme lead",
+			"Confirm the risk appetite statement",
+		},
+		"actions": []any{"Circulate the paper", "Book the board slot"},
+	}
+	if !NextStepsDecisionLed(body) || NextStepsPattern(body) != "next-steps" {
+		t.Fatalf("four decisions must lead: led=%v reason=%q", NextStepsDecisionLed(body), NextStepsDegradeReason(body))
+	}
+	slide, _, err := CompileNextSteps(Input{Title: "Four decisions", Body: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.Pattern == nil || !strings.Contains(string(slide.Pattern.Overrides), `"lead":"decisions"`) {
+		t.Fatalf("pattern = %+v, want lead decisions", slide.Pattern)
+	}
+	var v nextStepsValues
+	if err := json.Unmarshal(slide.Pattern.Values, &v); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Decisions) != 4 || v.Decisions[0] != "Approve the operating model" || v.DecisionDetails[0] != "one accountable owner per service line" ||
+		v.DecisionDetails[1] != "Phase one, ahead of the January board" || v.DecisionDetails[2] != "" {
+		t.Errorf("decisions = %q details = %q", v.Decisions, v.DecisionDetails)
+	}
+	for _, a := range v.Actions {
+		if a.Owner != "" || a.Date != "" {
+			t.Errorf("invented owner or date: %+v", a)
+		}
+	}
+	// Decisions alone, five of them, still make a slide; actions-led stays
+	// available on request.
+	five := map[string]any{"decisions": []any{"a", "b", "c", "d", "e"}}
+	if NextStepsPattern(five) != "next-steps" {
+		t.Errorf("five decisions alone: %q", NextStepsDegradeReason(five))
+	}
+	three := map[string]any{"lead": "actions", "decisions": []any{"a", "b"}, "actions": []any{"x", "y", "z"}}
+	if NextStepsDecisionLed(three) {
+		t.Error("lead: actions must keep the actions-led slide")
 	}
 }
 

@@ -178,17 +178,17 @@ values.decisions/bogus-enum	decode: json: cannot unmarshal string into Go struct
 values.decisions/repeat-1	validate=ok expand=grid 22d715b353a0ede0 warnings=[]
 values.decisions/repeat-2	validate=ok expand=grid 9e6e28062b45d71a warnings=[]
 values.decisions/repeat-3	validate=ok expand=grid 183908eb055bd911 warnings=[]
-values.decisions/repeat-5	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 3 items, got 5 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"decisions"}}} src="" authored=false
-values.decisions/repeat-7	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 3 items, got 7 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"decisions"}}} src="" authored=false
-values.decisions/repeat-9	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 3 items, got 9 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"decisions"}}} src="" authored=false
-values.decisions/repeat-13	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 3 items, got 13 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"decisions"}}} src="" authored=false
-values.decisions/repeat-25	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 3 items, got 25 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"decisions"}}} src="" authored=false
+values.decisions/repeat-5	validate=ok expand=grid 25edbf0072f4feb1 warnings=[]
+values.decisions/repeat-7	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 7 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
+values.decisions/repeat-9	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 9 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
+values.decisions/repeat-13	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 13 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
+values.decisions/repeat-25	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 25 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
 values.decisions[0]/delete	validate=ok expand=grid b00e480110b8e91a warnings=[]
 values.decisions[0]/null	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"required","message":"next-steps: decisions[0] is required","fix":{"kind":"provide_value","params":{"path":"decisions[0]"}}} src="" authored=false
 values.decisions[0]/empty-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"required","message":"next-steps: decisions[0] is required","fix":{"kind":"provide_value","params":{"path":"decisions[0]"}}} src="" authored=false
 values.decisions[0]/blank-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"required","message":"next-steps: decisions[0] is required","fix":{"kind":"provide_value","params":{"path":"decisions[0]"}}} src="" authored=false
-values.decisions[0]/long-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"max_length","message":"next-steps: decisions[0] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"decisions[0]"}}} src="" authored=false
-values.decisions[0]/huge-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"max_length","message":"next-steps: decisions[0] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"decisions[0]"}}} src="" authored=false
+values.decisions[0]/long-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"max_length","message":"next-steps: decisions[0] exceeds maxLength 160 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"decisions[0]"}}} src="" authored=false
+values.decisions[0]/huge-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"max_length","message":"next-steps: decisions[0] exceeds maxLength 160 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"decisions[0]"}}} src="" authored=false
 values.decisions[0]/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsValues.decisions of type string
 values.decisions[0]/num-zero	decode: json: cannot unmarshal number into Go struct field NextStepsValues.decisions of type string
 values.decisions[0]/num-big	decode: json: cannot unmarshal number into Go struct field NextStepsValues.decisions of type string
@@ -201,8 +201,8 @@ values.decisions[1]/delete	validate=ok expand=grid 22d715b353a0ede0 warnings=[]
 values.decisions[1]/null	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"required","message":"next-steps: decisions[1] is required","fix":{"kind":"provide_value","params":{"path":"decisions[1]"}}} src="" authored=false
 values.decisions[1]/empty-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"required","message":"next-steps: decisions[1] is required","fix":{"kind":"provide_value","params":{"path":"decisions[1]"}}} src="" authored=false
 values.decisions[1]/blank-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"required","message":"next-steps: decisions[1] is required","fix":{"kind":"provide_value","params":{"path":"decisions[1]"}}} src="" authored=false
-values.decisions[1]/long-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"max_length","message":"next-steps: decisions[1] exceeds maxLength 120 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"decisions[1]"}}} src="" authored=false
-values.decisions[1]/huge-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"max_length","message":"next-steps: decisions[1] exceeds maxLength 120 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":120,"path":"decisions[1]"}}} src="" authored=false
+values.decisions[1]/long-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"max_length","message":"next-steps: decisions[1] exceeds maxLength 160 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"decisions[1]"}}} src="" authored=false
+values.decisions[1]/huge-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"max_length","message":"next-steps: decisions[1] exceeds maxLength 160 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":160,"path":"decisions[1]"}}} src="" authored=false
 values.decisions[1]/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsValues.decisions of type string
 values.decisions[1]/num-zero	decode: json: cannot unmarshal number into Go struct field NextStepsValues.decisions of type string
 values.decisions[1]/num-big	decode: json: cannot unmarshal number into Go struct field NextStepsValues.decisions of type string
@@ -237,6 +237,21 @@ overrides.action_size/false	decode: json: cannot unmarshal bool into Go struct f
 overrides.action_size/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.action_size of type float64
 overrides.action_size/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.action_size of type float64
 overrides.action_size/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.action_size of type float64
+overrides.lead/bogus	validate=VE {"pattern":"next-steps","path":"overrides.lead","code":"invalid_enum","message":"next-steps: overrides.lead must be actions or decisions (omit for actions); got \"bogus\""} src="" authored=false
+overrides.lead/long-string	validate=VE {"pattern":"next-steps","path":"overrides.lead","code":"invalid_enum","message":"next-steps: overrides.lead must be actions or decisions (omit for actions); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.lead/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/num-zero	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/num-one	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/num-two	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/num-big	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/num-frac	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/true	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/false	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.lead of type string
+overrides.lead/enum-actions	validate=ok expand=grid 9e6e28062b45d71a warnings=[]
+overrides.lead/enum-decisions	validate=ok expand=grid 27fa12feb08a4171 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.semantic_accent of type string
@@ -320,6 +335,11 @@ overrides-expand.action_size/false	decode: json: cannot unmarshal bool into Go s
 overrides-expand.action_size/num-one	validate=VE {"pattern":"next-steps","path":"overrides.action_size","code":"out_of_range","message":"next-steps: overrides.action_size must be 12–24, got 1","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.action_size"}}} src="" authored=false
 overrides-expand.action_size/num-two	validate=VE {"pattern":"next-steps","path":"overrides.action_size","code":"out_of_range","message":"next-steps: overrides.action_size must be 12–24, got 2","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.action_size"}}} src="" authored=false
 overrides-expand.action_size/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.action_size of type float64
+overrides-expand.lead/true	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.lead of type string
+overrides-expand.lead/false	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.lead of type string
+overrides-expand.lead/num-one	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides-expand.lead/num-two	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.lead of type string
+overrides-expand.lead/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.lead of type string
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.semantic_accent of type string
