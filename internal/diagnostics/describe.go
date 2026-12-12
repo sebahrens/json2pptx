@@ -1273,6 +1273,17 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes: []string{CodeSemanticPatternDegraded},
 	},
 	{
+		Code:        CodeSemanticExhibitAvailable,
+		Summary:     "A table or list has the structure of a kind that draws it; fix.params.value is that slide.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.",
+		RemediationSteps: []string{
+			"To draw it, replace the slide at the path with fix.params.value (edit the labels and title first).",
+			"To keep the table or list, ignore the finding.",
+		},
+		RelatedCodes: []string{CodeSemanticPatternDegraded},
+	},
+	{
 		Code:        CodeSemanticFieldType,
 		Summary:     "A payload field is present but has the wrong JSON type for its slide kind.",
 		Severity:    describeSeverityReview,

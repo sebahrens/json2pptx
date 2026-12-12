@@ -147,6 +147,10 @@ reports all it can even when a slide does not compile. Three kinds of finding:
   rhythm runs). Clear them; a deck with warnings is rarely finished.
 - `info` — a note (`contrast_predicted`, `table_font_scaled`). Read it, act
   only if the render shows a problem.
+  Exception: `SEMANTIC_EXHIBIT_AVAILABLE` says a `table` (or a list of
+  questions) has the shape of `raci`, `risk_heatmap`, `org`, `spectrum` or
+  `issue_tree`; `fix.params.value` is the replacement slide. Take it when the
+  slide argues from that structure, ignore it when the grid is the evidence.
 
 A finding with `patch_verified: true` carries a `next_tool_call` whose patch the
 server already tried: send it as given. Keep the `deck_id` the first validate

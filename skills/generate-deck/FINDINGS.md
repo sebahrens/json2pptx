@@ -1,15 +1,14 @@
 # Findings and repair decisions
 
-Do **not** load a
-catalog: call `describe_finding` for an unknown code. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
+Do **not** load a catalog: call `describe_finding` for an unknown code. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
 
 ## DeckSpec findings (`validate_deck_spec`, `render_deck_spec`)
 
 Each finding has `code`, `severity`, `blocking` (true exactly when severity
-is `error`), `path` — a JSON Pointer (0-based) into the spec you sent, the
+is `error`), `path` — a JSON Pointer (0-based) into your spec, the
 string a patch takes — `missing_path` when the field is absent
 (`path` is then the parent) and `slide_number` (1-based; "slide N" in any
-message is that number, "slide index N" is 0-based). Ignore `debug`.
+message is that number, "slide index N" is 0-based).
 
 - **One entry per cause.** `occurrences` + `paths` stand for several
   findings: fix every pointer; `evidence.measured` / `allowed` / `text` and a
@@ -27,9 +26,8 @@ message is that number, "slide index N" is 0-based). Ignore `debug`.
   `recommended_edit`) — and `next_tool_call` the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
   the finding is gone, nothing new blocks; send it unchanged. A patch
-  without the flag holds an `<instruction>` value: write your own words
-  within budget. An over-full slide's message ends `— verified fix:
-  removing /slides/7/options/0/detail … clears this` (least loss first); a label the layout writes ("RECOMMENDED") is
+  without the flag holds an `<instruction>` value: write your own words. An over-full slide's message ends `— verified fix:
+  removing /slides/7/options/0/detail … clears this`; a label the layout writes ("RECOMMENDED") is
   never yours to shorten — cut what the slide holds. `describe_finding` is offered only on a blocker with no remedy.
 - `SEMANTIC_PATTERN_DEGRADED` is reported per over-budget item
   (`params.max_chars`; `from` = the pattern whose budget was missed) and is
@@ -39,6 +37,7 @@ message is that number, "slide index N" is 0-based). Ignore `debug`.
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. A finding with `evidence.caused_by` follows from the dropped
   key there: fix the key first.
+- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list shaped like raci, risk_heatmap, org, spectrum or issue_tree; `fix.params.value` is the slide.
 - `QUALITY_GATE` (error at `slides`) has no fix of its own:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
@@ -48,11 +47,11 @@ message is that number, "slide index N" is 0-based). Ignore `debug`.
   gate. `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md →
   Placement.
   `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id` leaves a tiny content
-  area): `swap_layout` to `blank-title`. `LAYOUT_DEPRECATED` (info).
+  area): `swap_layout` to `blank-title`.
   `TEXT_WRAPS_NARROW`: a paragraph wraps to 5+ lines of ≤3 words — cut each
   box to `max_words`, or keep at most `max_boxes` per row; `paths` lists them.
-  `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's, `rendered_pt`
-  a renderer's) — shorten the longest or use fewer columns.
+  `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
+  `rendered_pt` a renderer's) — shorten the longest or use fewer columns.
 
 ## Raw-deck findings
 
@@ -63,8 +62,8 @@ deck you sent (`/template`, `/slides/1/content/1/table_value/rows/0/2/conditiona
 `/slides/1/base/…` in a `split_slide`, `/structure/sections/0/slides/2/…`); a
 field to add is named by its future pointer. `slide_number` is the
 rendered slide, 1-based; a tool's `slide_index` = `slide_number - 1`.
-The envelope: `ok` plus ordered `findings[]`. Work
-top-down: severity descending, then slide, then code; deck-level first.
+Work
+top-down: severity descending, then slide, then code.
 A pattern text-budget warning (`BODY_TOO_LONG`, `HEADLINE_TOO_LONG`,
 `TEXT_EXCEEDS_SHAPE`) that names one value has that value's pointer as
 `path` (`/slides/N/pattern/values/2/big`, `…/values/steps/3/label`) and,
