@@ -22,6 +22,7 @@ import (
 // Degrade targets — what the slide renders as once the visual is refused.
 const (
 	degradeToBullets      = "content-bullets"
+	degradeToTable        = "native-table"
 	degradeToContent      = "content-slide"
 	degradeToTwoColumn    = "native-two-column"
 	degradeToInsightsOnly = "insights-only"

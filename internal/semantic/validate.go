@@ -116,7 +116,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 	},
 	KindTable: {
 		"title": shapeString, "headers": shapeArray, "columns": shapeArray, "rows": shapeArray,
-		"column_widths": shapeArray, "column_alignments": shapeArray, "column_types": shapeArray, "takeaway": shapeString, "totals_row": shapeBoolean,
+		"column_widths": shapeArray, "column_alignments": shapeArray, "column_types": shapeArray, "takeaway": shapeString, "totals_row": shapeBoolean, "highlight_column": shapeStringOrInteger,
 	},
 	KindArchitecture: {
 		"title": shapeString, "tiers": shapeArray, "layers": shapeArray,
@@ -1836,15 +1836,19 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 	if !s.requireUsableContent(path, slide.Kind, "options", slide.Body, options) {
 		return
 	}
+	to, becomes := degradeToBullets, "degrades to a scored bullet list"
+	if slides.OptionMatrixFallsBackToTable(slide.Body) {
+		to, becomes = degradeToTable, "renders as a native table with the recommended row marked"
+	}
 	if criteria < 2 || criteria > 6 {
 		s.degrade(path+"."+criteriaField,
-			fmt.Sprintf("table-highlight scores 2–6 criteria; found %d — group them or split the matrix across two slides (otherwise this slide degrades to a scored bullet list)", criteria),
-			"table-highlight", degradeToBullets, degradeCountOutOfRange)
+			fmt.Sprintf("table-highlight scores 2–6 criteria; found %d — group them or split the matrix across two slides (otherwise this slide %s)", criteria, becomes),
+			"table-highlight", to, degradeCountOutOfRange)
 	}
 	if options < 2 || options > 6 {
 		s.degrade(path+"."+optionsField,
-			fmt.Sprintf("table-highlight scores 2–6 options; found %d — shortlist them or split the matrix across two slides (otherwise this slide degrades to a scored bullet list)", options),
-			"table-highlight", degradeToBullets, degradeCountOutOfRange)
+			fmt.Sprintf("table-highlight scores 2–6 options; found %d — shortlist them or split the matrix across two slides (otherwise this slide %s)", options, becomes),
+			"table-highlight", to, degradeCountOutOfRange)
 	}
 
 	// One score per criterion is the matrix's own contract: a row with fewer
@@ -1891,15 +1895,32 @@ func validateOptionMatrix(path string, slide SlideSpec, s *semDiags) {
 	if criteria >= 2 && criteria <= 6 && options >= 2 && options <= 6 {
 		if i, field, actual, limit, exceeded := slides.OptionMatrixDetailBudgetIssue(slide.Body); exceeded {
 			s.degradeFix(fmt.Sprintf("%s.%s[%d].%s", path, optionsField, i, field),
-				fmt.Sprintf("option %d %s is %d characters, above the %d-character budget for this matrix; shorten the descriptor or split the matrix (otherwise it degrades to scored bullets)", i+1, field, actual, limit),
+				fmt.Sprintf("option %d %s is %d characters, above the %d-character budget for this matrix; shorten the descriptor or split the matrix (otherwise it %s)", i+1, field, actual, limit, becomes),
 				&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": actual, "max_chars": limit}},
-				"table-highlight", degradeToBullets, degradeBudgetExceeded)
+				"table-highlight", to, degradeBudgetExceeded)
 			return
 		}
-		if !slides.OptionMatrixPatternFeasible(slide.Body) {
+		// Every score that keeps the matrix from its visual is named at its own
+		// cell, with the length measured and the length that fits
+		// (go-slide-creator-et3e3).
+		issues := slides.OptionMatrixScoreIssues(slide.Body)
+		for _, it := range issues {
+			cell := fmt.Sprintf("%s.%s[%d].scores[%d]", path, optionsField, it.Option, it.Score)
+			if it.Limit > 0 {
+				s.degradeFix(cell,
+					fmt.Sprintf("option %q, criterion %q: the text score is %d characters; the matrix's cells hold at most %d on two lines with %d criteria — shorten it (otherwise the slide %s)", it.OptionName, it.Criterion, it.Length, it.Limit, criteria, becomes),
+					&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"actual_chars": it.Length, "max_chars": it.Limit}},
+					"table-highlight", to, degradeBudgetExceeded)
+				continue
+			}
+			s.degrade(cell,
+				fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a) — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+				"table-highlight", to, degradeScoreUnreadable)
+		}
+		if len(issues) == 0 && !slides.OptionMatrixPatternFeasible(slide.Body) {
 			s.degrade(path+"."+optionsField,
-				"a score is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: ≤24 chars; \"-\" for n/a) — this slide degrades to a scored bullet list",
-				"table-highlight", degradeToBullets, degradeScoreUnreadable)
+				"the matrix is outside table-highlight's text budgets — the slide "+becomes,
+				"table-highlight", to, degradeBudgetExceeded)
 		}
 	}
 }
@@ -1945,6 +1966,7 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 	if !hasNonEmpty(slide.Body, "headers") && hasNonEmpty(slide.Body, "columns") {
 		headersField = "columns"
 	}
+	validateTableCells(path, slide.Body, s)
 
 	if !s.requireUsableContent(path, slide.Kind, "headers", slide.Body, columns) {
 		return
@@ -1963,6 +1985,11 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 			fmt.Sprintf("table has %d rows including the header; the renderer lays out at most %d — split it across two slides", logical, slides.TableMaxRows))
 	}
 
+	for _, ref := range slides.TableUnresolvedHighlightRows(slide.Body) {
+		s.advisory(path+".highlight_rows", diagnostics.CodeSemanticReferenceUnresolved,
+			fmt.Sprintf("highlight_rows entry %q matches no row's cell text and is not an in-range 0-based row index, so that row is not highlighted", ref))
+	}
+
 	// A row shorter than the header row leaves blank cells; a longer one has
 	// values with no column to land in. Both are worth saying before the render.
 	rawRows, _ := slide.Body["rows"].([]any)
@@ -1974,6 +2001,49 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 		if len(list) != columns {
 			s.advisory(fmt.Sprintf("%s.rows[%d]", path, i), diagnostics.CodeSemanticDensity,
 				fmt.Sprintf("row %d has %d cells for %d columns; give every row one cell per header (short rows render blank cells)", i+1, len(list), columns))
+		}
+	}
+}
+
+// validateTableCells reports what a cell object carries that the compiler
+// drops: a key outside slides.TableCellKeys (SEMANTIC_UNKNOWN_FIELD at its
+// path) and an emphasis outside good / bad / neutral (go-slide-creator-lz9rz).
+func validateTableCells(path string, body map[string]any, s *semDiags) {
+	rows, _ := body["rows"].([]any)
+	check := func(cellPath string, cell any) {
+		m, ok := cell.(map[string]any)
+		if !ok {
+			return
+		}
+		for _, k := range slices.Sorted(maps.Keys(m)) {
+			if !slices.Contains(slides.TableCellKeys, k) {
+				s.unknownField(cellPath+"."+k, k, slides.TableCellKeys, "table cell")
+			}
+		}
+		if e, ok := m["emphasis"].(string); ok && !slices.Contains(slides.TableEmphases, strings.ToLower(e)) {
+			s.advisory(cellPath+".emphasis", diagnostics.CodeSemanticFieldType,
+				fmt.Sprintf("cell emphasis %q is not one of %s and is ignored", e, joinQuoted(slides.TableEmphases)))
+		}
+	}
+	for i, row := range rows {
+		switch r := row.(type) {
+		case []any:
+			for j, cell := range r {
+				check(fmt.Sprintf("%s.rows[%d][%d]", path, i, j), cell)
+			}
+		case map[string]any:
+			for _, k := range slices.Sorted(maps.Keys(r)) {
+				if k != "cells" && k != "values" {
+					check(fmt.Sprintf("%s.rows[%d].%s", path, i, k), r[k])
+				}
+			}
+			for _, k := range []string{"cells", "values"} {
+				if list, ok := r[k].([]any); ok {
+					for j, cell := range list {
+						check(fmt.Sprintf("%s.rows[%d].%s[%d]", path, i, k, j), cell)
+					}
+				}
+			}
 		}
 	}
 }

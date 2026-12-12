@@ -63,6 +63,9 @@ func CompileOptionMatrix(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	if !ok || in.wantsContent() {
 		return compileOptionMatrixFallback(in)
 	}
+	if len(OptionMatrixScoreIssues(in.Body)) > 0 {
+		return compileOptionMatrixFallback(in)
+	}
 	encoded, err := json.Marshal(values)
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal table-highlight values: %w", err)
@@ -111,7 +114,7 @@ func OptionMatrixPatternFeasible(body map[string]any) bool {
 		return false
 	}
 	encoded, err := json.Marshal(values)
-	if err != nil {
+	if err != nil || len(OptionMatrixScoreIssues(body)) > 0 {
 		return false
 	}
 	return deckinput.ValidatePattern(&deckinput.PatternInput{Name: "table-highlight", Values: encoded}, patterns.Default()) == nil
@@ -548,12 +551,18 @@ func firstPopulatedList(body map[string]any, names ...string) string {
 	return ""
 }
 
-// compileOptionMatrixFallback renders the matrix as a content slide, one bullet
-// per option carrying its scores labelled by criterion, so a matrix outside the
-// pattern's bounds still says everything the author wrote.
+// compileOptionMatrixFallback renders a matrix the pattern cannot hold as a
+// native table with the recommended row marked (go-slide-creator-et3e3), or,
+// when even a table cannot take it (too many columns / rows, or the author
+// asked for content), as a content slide, one bullet per option carrying its
+// scores labelled by criterion, so the slide still says everything the author
+// wrote.
 func compileOptionMatrixFallback(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	criteria := optionMatrixCriteria(in.Body)
 	options := optionMatrixOptions(in.Body, len(criteria))
+	if slide, links, ok := compileOptionMatrixTable(in, criteria, options); ok {
+		return slide, links, nil
+	}
 
 	bullets := make([]string, 0, len(options))
 	for _, o := range options {
@@ -585,4 +594,142 @@ func optionMatrixScoreText(score json.RawMessage) string {
 		return s
 	}
 	return string(score)
+}
+
+// OptionMatrixScoreIssue is one score the matrix cannot draw as written.
+type OptionMatrixScoreIssue struct {
+	Option, Score int
+	OptionName    string
+	Criterion     string
+	Text          string
+	// Length and Limit are set when a text score is too long for its column
+	// (Limit is the longest that fits two lines); both are 0 when the score
+	// does not read on its scale at all.
+	Length, Limit int
+}
+
+// OptionMatrixScoreIssues names every score that keeps the matrix from its
+// table-highlight visual: a text score longer than the cell holds on two
+// lines, or a score its scale cannot read. The option and score indices are the
+// positions in the matrix, so validation can address the cell.
+func OptionMatrixScoreIssues(body map[string]any) []OptionMatrixScoreIssue {
+	criteria := optionMatrixCriteria(body)
+	options := optionMatrixOptions(body, len(criteria))
+	scale := strings.ToLower(strField(body, "scale"))
+	var out []OptionMatrixScoreIssue
+	for i, o := range options {
+		for j, raw := range o.Scores {
+			if j >= len(criteria) {
+				break
+			}
+			cs := firstNonEmpty(criteria[j].Scale, scale)
+			text := optionMatrixScoreText(raw)
+			issue := OptionMatrixScoreIssue{Option: i, Score: j, OptionName: o.Name, Criterion: criteria[j].Label, Text: text}
+			switch {
+			case cs == "text" && runeLen(text) > patterns.TableHighlightTextLimit(len(criteria)):
+				issue.Length, issue.Limit = runeLen(text), patterns.TableHighlightTextLimit(len(criteria))
+				out = append(out, issue)
+			case !patterns.TableHighlightScoreReadable(text, cs):
+				out = append(out, issue)
+			}
+		}
+	}
+	return out
+}
+
+// optionMatrixTableBody is the matrix as a table payload: options as rows,
+// criteria as columns, the recommended row(s) and decisive column marked.
+func optionMatrixTableBody(in Input, criteria []optionMatrixCriterion, options []optionMatrixOption) map[string]any {
+	corner := firstNonEmpty(strField(in.Body, "corner_label"), "Option")
+	headers := []any{corner}
+	for _, c := range criteria {
+		headers = append(headers, c.Label)
+	}
+	rows := make([]any, 0, len(options))
+	for _, o := range options {
+		name := o.Name
+		if o.Detail != "" {
+			name += "\n" + o.Detail
+		}
+		row := []any{name}
+		for _, score := range o.Scores {
+			row = append(row, optionMatrixScoreText(score))
+		}
+		rows = append(rows, row)
+	}
+	body := map[string]any{"headers": headers, "rows": rows}
+	alignments := []any{"left"}
+	for i := 0; i < len(criteria); i++ {
+		alignments = append(alignments, "center")
+	}
+	body["column_alignments"] = alignments
+	if idx := optionMatrixRowIndices(in.Body, options); len(idx) > 0 {
+		refs := make([]any, len(idx))
+		for i, r := range idx {
+			refs[i] = float64(r)
+		}
+		body["highlight_rows"] = refs
+	}
+	if col, ok := optionMatrixColIndex(in.Body, criteria); ok {
+		body["highlight_column"] = float64(col + 1)
+	}
+	return body
+}
+
+// compileOptionMatrixTable compiles the matrix to the table kind's native table
+// when one can hold it: every option scored once per criterion, no wider than
+// the table's column limit, and the author did not ask for content bullets.
+func compileOptionMatrixTable(in Input, criteria []optionMatrixCriterion, options []optionMatrixOption) (*deckinput.SlideInput, []SourceLink, bool) {
+	if in.wantsContent() || !optionMatrixTableHolds(criteria, options) {
+		return nil, nil, false
+	}
+	tin := in
+	tin.Body = optionMatrixTableBody(in, criteria, options)
+	slide, links, err := CompileTable(tin)
+	if err != nil || slide == nil || slide.ShapeGrid == nil {
+		return nil, nil, false
+	}
+	// The table's links address its own fields; the matrix's authored ones are
+	// its criteria and options.
+	kept := links[:0]
+	for _, l := range links {
+		switch l.SemanticPath {
+		case in.semSlide() + ".headers":
+			l.SemanticPath = in.semSlide() + "." + listFieldOr(in.Body, "criteria", "columns")
+		case in.semSlide() + ".rows":
+			l.SemanticPath = in.semSlide() + "." + listFieldOr(in.Body, "options", "rows")
+		}
+		kept = append(kept, l)
+	}
+	return slide, kept, true
+}
+
+func listFieldOr(body map[string]any, a, b string) string {
+	if f := firstPopulatedList(body, a, b); f != "" {
+		return f
+	}
+	return a
+}
+
+// optionMatrixTableHolds reports whether a native table can take the matrix: at
+// least one option, every option scored once per criterion, and no wider or
+// taller than the table's own limits (the option column counts as one).
+func optionMatrixTableHolds(criteria []optionMatrixCriterion, options []optionMatrixOption) bool {
+	if len(criteria) == 0 || len(options) == 0 || len(criteria)+1 > TableMaxColumns || len(options)+1 > TableMaxRows {
+		return false
+	}
+	for _, o := range options {
+		if len(o.Scores) != len(criteria) {
+			return false
+		}
+	}
+	return true
+}
+
+// OptionMatrixFallsBackToTable reports whether a matrix the pattern refuses
+// compiles to a native table (with the recommended row marked) rather than a
+// scored bullet list, so validation names the fallback the slide really gets.
+func OptionMatrixFallsBackToTable(body map[string]any) bool {
+	criteria := optionMatrixCriteria(body)
+	return optionMatrixTableHolds(criteria, optionMatrixOptions(body, len(criteria)))
 }

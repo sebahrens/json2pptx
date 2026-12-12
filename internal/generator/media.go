@@ -323,7 +323,7 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 	}
 
 	layoutTheme := ctx.themeForSlide(slideNum)
-	if tableSpec.Style.HighlightColumn > 0 && len(layoutTheme.colors) > 0 {
+	if (tableSpec.Style.HighlightColumn > 0 || len(tableSpec.Style.HighlightRows) > 0) && len(layoutTheme.colors) > 0 {
 		// The highlight column is a tint of the template's primary fill, not
 		// of a fixed accent slot (go-slide-creator-290o9). Set on a copy: the
 		// spec belongs to the caller.

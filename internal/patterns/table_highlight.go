@@ -62,7 +62,7 @@ const (
 	thDetailMax      = 80
 	thDenseDetailMax = 60
 	thCriterionMax   = 30
-	thTextCellMax    = 24
+	thTextCellMax    = 48
 	thLabelMax       = 24
 	thLegendMax      = 20
 
@@ -320,6 +320,35 @@ func thAreaWarning(ctx ExpandContext, v *TableHighlightValues, overrides any) st
 // tableHighlightNameOnlyBudget is the readable option name from four rows.
 const tableHighlightNameOnlyBudget = 30
 
+// TableHighlightTextLimit is the longest text score that keeps its cell to two
+// lines at the column width a matrix of this many criteria leaves: the option
+// column and the criteria share the slide, so more criteria means narrower
+// cells. A longer score is not a pattern error (the cap is thTextCellMax and
+// the cell wraps); callers that can fall back to a native table use this to
+// choose it before a cell crowds the row (go-slide-creator-et3e3).
+func TableHighlightTextLimit(criteria int) int {
+	switch {
+	case criteria <= 3:
+		return thTextCellMax
+	case criteria == 4:
+		return 40
+	case criteria == 5:
+		return 32
+	default:
+		return 26
+	}
+}
+
+// TableHighlightScoreReadable reports whether a raw score reads on a scale,
+// the question table-highlight's validator asks of every cell.
+func TableHighlightScoreReadable(raw, scale string) bool {
+	if !validScale(scale) {
+		return false
+	}
+	_, ok := parseTableHighlightScore(TableHighlightScore(raw), scale)
+	return ok
+}
+
 // TableHighlightDetailLimit permits a longer descriptor only when the matrix
 // has enough space to widen the option column without crowding score columns.
 func TableHighlightDetailLimit(options, criteria int) int {
@@ -380,7 +409,7 @@ func (p *tableHighlight) Schema() *Schema {
 	).WithDescription("Criterion column: label string or {label, scale}")
 
 	score := OneOfSchema(NumberSchema(0, 4), StringSchema(thTextCellMax)).
-		WithDescription("harvey: 0-4 (or none/quarter/half/three-quarter/full); rag: red/amber/green (r/a/g); text: ≤24 chars; any scale: \"-\" or \"n/a\" for not applicable").WithDefault(0)
+		WithDescription("harvey: 0-4 (or none/quarter/half/three-quarter/full); rag: red/amber/green (r/a/g); text: ≤48 chars, wrapped in the cell; any scale: \"-\" or \"n/a\" for not applicable").WithDefault(0)
 
 	option := ObjectSchema(map[string]*Schema{
 		"name":   StringSchema(thNameMax).WithDescription("Option name (≤40 chars); dense paired name/detail targets depend on matrix shape (about 36 each at 3 options; 30 for a name alone from 4 options)"),

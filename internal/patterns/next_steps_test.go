@@ -19,7 +19,7 @@ func TestNextStepsValidate(t *testing.T) {
 		"empty action":  {Actions: []NextStepsAction{{Action: "A"}, {Owner: "COO"}}},
 		"long owner":    {Actions: []NextStepsAction{{Action: "A"}, {Action: "B", Owner: strings.Repeat("x", 31)}}},
 		"six decisions": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{"a", "b", "c", "d", "e", "f"}},
-		"long decision": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{strings.Repeat("x", 161)}},
+		"long decision": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{strings.Repeat("x", nextStepsDecisionMax+1)}},
 	} {
 		if err := p.Validate(v, nil, nil); err == nil {
 			t.Errorf("%s: want a validation error", name)

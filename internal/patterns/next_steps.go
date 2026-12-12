@@ -50,7 +50,7 @@ const (
 	nextStepsActionMax     = 90
 	nextStepsOwnerMax      = 30
 	nextStepsDateMax       = 20
-	nextStepsDecisionMax   = 160
+	nextStepsDecisionMax   = 200
 	nextStepsDetailMax     = 160
 	nextStepsLeadDecisions = "decisions"
 	nextStepsActionsLabel  = "Next actions"
@@ -216,7 +216,7 @@ func (n *nextSteps) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"actions":          ArraySchema(actionSchema, 0, nextStepsMaxActions).WithDescription("2-6 actions, in the order they happen (0-6 with overrides.lead decisions)"),
-			"decisions":        ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤160 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-5 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill); with overrides.lead decisions they are the numbered rows"),
+			"decisions":        ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤200 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-5 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill); with overrides.lead decisions they are the numbered rows"),
 			"decision_details": ArraySchema(StringSchema(nextStepsDetailMax).WithDescription("Supporting line of the decision at the same index (≤160 chars)"), 0, nextStepsMaxDecisions).WithDescription("Only drawn with overrides.lead decisions"),
 			"decisions_label":  StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\")"),
 		},

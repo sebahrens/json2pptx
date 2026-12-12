@@ -77,6 +77,8 @@ type TableCell struct {
 	RowSpan      int                // Number of rows this cell spans (default 1)
 	IsMerged     bool               // True if this cell is part of a merge (not the origin)
 	Conditional  *ConditionalFormat // Optional conditional formatting rule
+	Bold         bool               // Render the cell's text bold
+	Emphasis     string             // "good", "bad" or "neutral": a tint from the template's semantic colours
 }
 
 // CellMerge represents a merge region in the table.
@@ -98,6 +100,7 @@ type TableStyle struct {
 	HighlightAccent  string   // Theme slot the highlight column tints; set by the renderer to the template's primary fill ("" = accent1). Not an input field.
 	TotalsRow        bool     // When true, last data row rendered bold with top border
 	ColumnTypes      []string // Per-column type: "text", "number", "currency", "percent", "delta"
+	HighlightRows    []int    // 1-indexed data rows tinted with HighlightAccent and set bold
 }
 
 // ConditionalFormat defines a rule-based cell fill for conditional formatting.

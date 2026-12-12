@@ -325,7 +325,8 @@ func objectKeySchemas(keys []string) map[string]any {
 		case "scores", "values":
 			p["items"] = map[string]any{"type": []any{"number", "string"}}
 		case "data":
-			p["description"] = "Chart data. Bar/line/area: {categories:[…], series:[{name, values:[…]}]}. Pie/donut: {categories:[…], values:[…]}."
+			p = chartDataSchema()
+			p["description"] = "Chart data. Bar/line/area: {categories:[…], series:[{name, values:[…]}]}. Pie/donut: {categories:[…], values:[…]}. Emphasis: highlight, sort, annotations (reference_line, callout), data_labels, orientation."
 		case "value_format":
 			p = chartValueFormatSchema()
 		case "focal_point":

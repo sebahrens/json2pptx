@@ -56,6 +56,8 @@ func (t *TableInput) ToTableSpec() *types.TableSpec {
 				SourceColumn: j + 1,
 				Content:      cell.Content,
 				TextColor:    cell.TextColor,
+				Bold:         cell.Bold,
+				Emphasis:     cell.Emphasis,
 				ColSpan:      cell.ColSpan,
 				RowSpan:      cell.RowSpan,
 			}
@@ -80,6 +82,7 @@ func (t *TableInput) ToTableSpec() *types.TableSpec {
 			HighlightColumn: t.Style.HighlightColumn,
 			TotalsRow:       t.Style.TotalsRow,
 			ColumnTypes:     t.Style.ColumnTypes,
+			HighlightRows:   t.Style.HighlightRows,
 		}
 		if t.Style.HeaderBackground != nil {
 			spec.Style.HeaderBackground = *t.Style.HeaderBackground
@@ -97,6 +100,10 @@ type TableCellInput struct {
 	ColSpan     int                     `json:"col_span,omitempty"`
 	RowSpan     int                     `json:"row_span,omitempty"`
 	Conditional *ConditionalFormatInput `json:"conditional,omitempty"`
+	// Bold renders the cell's text bold; Emphasis tints it good / bad / neutral
+	// from the template's semantic colours (go-slide-creator-lz9rz).
+	Bold     bool   `json:"bold,omitempty"`
+	Emphasis string `json:"emphasis,omitempty"`
 }
 
 // UnmarshalJSON supports string shorthand: "cell text" or {"content":"cell text","col_span":2}.
@@ -133,6 +140,9 @@ type TableStyleInput struct {
 	HighlightColumn  int      `json:"highlight_column,omitempty"`
 	TotalsRow        bool     `json:"totals_row,omitempty"`
 	ColumnTypes      []string `json:"column_types,omitempty"`
+	// HighlightRows are 1-based data rows tinted and bolded like the
+	// option_matrix recommended row (go-slide-creator-lz9rz).
+	HighlightRows []int `json:"highlight_rows,omitempty"`
 
 	// StyleIDFromDefaults and HeaderBackgroundFromDefaults record that the table
 	// wrote no value of its own and took the deck-level defaults.table_style

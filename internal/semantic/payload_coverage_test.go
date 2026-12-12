@@ -203,6 +203,9 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 		"highlight_column": {inject: func(string) map[string]any {
 			return covTable(map[string]any{"highlight_column": "FY26"})
 		}},
+		"highlight_rows": {inject: func(string) map[string]any {
+			return covTable(map[string]any{"highlight_rows": []any{"SMB"}})
+		}},
 		"totals_row": {inject: func(string) map[string]any { return covTable(map[string]any{"totals_row": true}) }},
 		"takeaway":   {inject: func(s string) map[string]any { return covTable(map[string]any{"takeaway": s}) }, rendered: true},
 	},

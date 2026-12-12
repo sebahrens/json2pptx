@@ -455,7 +455,7 @@ func collectDiagramCellFindings(cell shapegrid.ResolvedCell, slideIdx int, slide
 // tint of the template's primary fill, as in a placeholder table
 // (go-slide-creator-290o9).
 func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []types.ThemeColor, resolvers ...generator.TableStyleResolver) ([]byte, []patterns.FitFinding, error) {
-	if len(themeColors) > 0 && cell.TableSpec.Style.HighlightColumn > 0 {
+	if len(themeColors) > 0 && (cell.TableSpec.Style.HighlightColumn > 0 || len(cell.TableSpec.Style.HighlightRows) > 0) {
 		themed := *cell.TableSpec
 		themed.Style.HighlightAccent = patterns.PrimaryFill(themeColors)
 		cell.TableSpec = &themed

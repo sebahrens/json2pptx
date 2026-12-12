@@ -156,7 +156,40 @@ func wbLabelBudget(columns int) int {
 	}
 }
 
-func (w *waterfallBridge) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
+// wbLabelMaxLines is the lines a column label wraps to before it is reported:
+// the label band under the bars holds two lines of the label size on every
+// shipped template (go-slide-creator-rc9ju).
+const wbLabelMaxLines = 2
+
+// wbLabelLines measures a label wrapped in a column colPt wide.
+func wbLabelLines(ctx ExpandContext, label string, size, colPt float64) int {
+	return paragraphLinesIn(ctx.Theme.BodyFont, sizedPara{text: label, sizePt: shapegrid.EffectiveTextSizePt(size)}, colPt)
+}
+
+// wbLabelWordTooWide reports whether a word of the label needs more than one
+// line in the column, so it would break in the middle.
+func wbLabelWordTooWide(ctx ExpandContext, label string, size, colPt float64) bool {
+	for _, word := range strings.Fields(label) {
+		if wbLabelLines(ctx, word, size, colPt) > 1 {
+			return true
+		}
+	}
+	return false
+}
+
+// wbLabelFitChars is the longest prefix of label that still wraps to
+// wbLabelMaxLines: the length reported as what fits.
+func wbLabelFitChars(ctx ExpandContext, label string, size, colPt float64) int {
+	runes := []rune(label)
+	for k := len(runes); k > 0; k-- {
+		if wbLabelLines(ctx, string(runes[:k]), size, colPt) <= wbLabelMaxLines {
+			return k
+		}
+	}
+	return 0
+}
+
+func (w *waterfallBridge) PostExpandWarnings(ctx ExpandContext, values, overrides any) []string {
 	v := asPtr[WaterfallBridgeValues](values)
 	if v == nil {
 		return nil
@@ -169,8 +202,30 @@ func (w *waterfallBridge) PostExpandWarnings(_ ExpandContext, values, _ any) []s
 	if unitBudget := map[int]int{8: 6, 9: 4, 10: 3}[len(v.Columns)]; unitBudget > 0 && runeLen(v.Unit) > unitBudget {
 		warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge unit has %d characters; %d columns hold about %d readable unit characters beside the value — shorten the unit or use fewer columns", ErrCodeBodyTooLong, runeLen(v.Unit), len(v.Columns), unitBudget))
 	}
+	// A label wraps: it is reported only when it needs more lines than the
+	// band under the bars holds, measured at this column's width. Without a
+	// known width the character budget stands.
+	labelSize := sizeDenseCaptionPt
+	if ovr := asPtr[WaterfallBridgeOverrides](overrides); ovr != nil {
+		labelSize = ResolveSize(ovr.LabelSize, ResolveSize(ovr.HeaderSize, sizeDenseCaptionPt))
+	}
+	colPt := waterfallColumnWidthPt(ctx, len(v.Columns))
 	labelBudget := wbLabelBudget(len(v.Columns))
 	for i, column := range v.Columns {
+		if colPt > 0 {
+			// A single word wider than the column breaks mid-word, wrapped or
+			// not: that is reported with the column's character budget.
+			if wbLabelWordTooWide(ctx, column.Label, labelSize, colPt) {
+				warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge columns[%d].label has %d characters; %d columns hold about %d readable label characters (a word wider than the %.0fpt column breaks mid-word) — shorten the label or split the bridge", ErrCodeBodyTooLong, i, runeLen(column.Label), len(v.Columns), labelBudget, colPt))
+				continue
+			}
+			if lines := wbLabelLines(ctx, column.Label, labelSize, colPt); lines > wbLabelMaxLines {
+				// Past two lines the band cannot grow enough: report it.
+				warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge columns[%d].label has %d characters and wraps to %d lines in a %.0fpt-wide column (the label band holds %d); %d characters of it fit — shorten the label or split the bridge",
+					ErrCodeBodyTooLong, i, runeLen(column.Label), lines, colPt, wbLabelMaxLines, wbLabelFitChars(ctx, column.Label, labelSize, colPt)))
+			}
+			continue
+		}
 		if runeLen(column.Label) > labelBudget {
 			warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge columns[%d].label has %d characters; %d columns hold about %d readable label characters — shorten the label or split the bridge", ErrCodeBodyTooLong, i, runeLen(column.Label), len(v.Columns), labelBudget))
 		}
@@ -181,7 +236,7 @@ func (w *waterfallBridge) PostExpandWarnings(_ ExpandContext, values, _ any) []s
 func (w *waterfallBridge) Schema() *Schema {
 	columnSchema := ObjectSchema(
 		map[string]*Schema{
-			"label": StringSchema(wbLabelMax).WithDescription("Short column label (1-3 words); about 35/26/21/17/15/11/10 readable characters at 4/5/6/7/8/9/10 columns"),
+			"label": StringSchema(wbLabelMax).WithDescription("Short column label (1-3 words); wraps to two lines, reported (BODY_TOO_LONG) only past that at the measured column width"),
 			"value": NumberSchema(-wbMaxMagnitude, wbMaxMagnitude).WithDescription("Numeric value; sign determines direction for delta; omit for subtotal to auto-compute"),
 			"type":  EnumSchema(wbTypeTotal, wbTypeDelta, wbTypeSubtotal).WithDescription("\"total\" (anchored bar from 0), \"delta\" (floating bar of length value), or \"subtotal\" (running total to date)"),
 		},
@@ -447,7 +502,13 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 	}
 
 	n := len(resolved)
-	barAreaPt := waterfallBarAreaPt(ctx)
+	// Column labels wrap: the label band under the bars grows to the wrapped
+	// height of the longest one (up to wbLabelRowMaxPct) and the bars give it
+	// up, so a long label costs bar height, not an abbreviation
+	// (go-slide-creator-rc9ju).
+	labelPct := waterfallLabelRowPct(ctx, resolved, labelSize)
+	barRowPct := 100 - labelPct
+	barAreaPt := waterfallBarAreaPtAt(ctx, barRowPct)
 	// Headroom (go-slide-creator-h1smy): the tallest bar must not start flush
 	// under the title. Reserve a band above it that holds an outside value
 	// label and is never thinner than the 0.5 cm content inset.
@@ -508,8 +569,8 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 	colsJSON, _ := json.Marshal(n)
 
 	rows := []jsonschema.GridRowInput{
-		{Height: wbBarRowPct, Cells: barCells},
-		{Height: wbLabelRowPct, Cells: labelCells},
+		{Height: barRowPct, Cells: barCells},
+		{Height: labelPct, Cells: labelCells},
 	}
 	// The caption takes its band off the bars, so a deck without one expands
 	// exactly as before.
@@ -529,8 +590,8 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 					Text: labelText(pptx.ConvertMarkdownEmphasis(caption), labelSize, false, "dk2", "l"),
 				},
 			}}},
-			{Height: wbBarRowPct - wbCaptionRowPct, Cells: barCells},
-			{Height: wbLabelRowPct, Cells: labelCells},
+			{Height: barRowPct - wbCaptionRowPct, Cells: barCells},
+			{Height: labelPct, Cells: labelCells},
 		}
 	}
 
@@ -582,11 +643,39 @@ const (
 // waterfallBarAreaPt estimates the bar-area row height in points (85% of the
 // content height) for label-fit and line-thickness decisions.
 func waterfallBarAreaPt(ctx ExpandContext) float64 {
+	return waterfallBarAreaPtAt(ctx, wbBarRowPct)
+}
+
+// waterfallBarAreaPtAt is waterfallBarAreaPt for a bar band of barPct percent.
+func waterfallBarAreaPtAt(ctx ExpandContext, barPct float64) float64 {
 	_, h := expandContentSize(ctx)
 	if h <= 0 {
 		h = shapegrid.DefaultBounds(12192000, 6858000).CY
 	}
-	return float64(h) / types.EMUPerPoint * 0.85
+	return float64(h) / types.EMUPerPoint * barPct / 100
+}
+
+// wbLabelRowMaxPct caps the label band: past it the bars lose more than a
+// third of their height, and the label is reported instead.
+const wbLabelRowMaxPct = 30.0
+
+// waterfallLabelRowPct is the label band's share of the content height: the
+// default band, or what the longest wrapped label needs, up to
+// wbLabelRowMaxPct. It stays at the default when the column width or content
+// height is unknown.
+func waterfallLabelRowPct(ctx ExpandContext, cols []resolvedColumn, labelSize float64) float64 {
+	colPt := waterfallColumnWidthPt(ctx, len(cols))
+	_, h := expandContentSize(ctx)
+	if colPt <= 0 || h <= 0 {
+		return wbLabelRowPct
+	}
+	need := 0.0
+	size := shapegrid.EffectiveTextSizePt(labelSize)
+	for _, c := range cols {
+		need = math.Max(need, sizedBlockHeightPt(ctx, []sizedPara{{text: c.label, sizePt: size}}, colPt))
+	}
+	pct := need / (float64(h) / types.EMUPerPoint) * 100
+	return math.Min(math.Max(wbLabelRowPct, math.Ceil(pct)), wbLabelRowMaxPct)
 }
 
 // waterfallColumnWidthPt is one column's width in points, or 0 when the

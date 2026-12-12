@@ -68,3 +68,16 @@ func validateChartValueFormat(path string, chart map[string]any, s *semDiags) {
 		s.hard(path+".input_scale", diagnostics.CodeSemanticFieldType, "input_scale applies only to percent formatting")
 	}
 }
+
+// chartDataSchema types the chart data object's emphasis options: highlight,
+// sort and annotations (a reference line, a callout). An opaque object hid them
+// (go-slide-creator-ogkyc). orientation and data_labels are named in the chart
+// field's description rather than here: the embedded tool schema is at its byte
+// budget. The object stays open: every chart type reads its own further keys.
+func chartDataSchema() map[string]any {
+	return map[string]any{"type": "object", "properties": map[string]any{
+		"highlight":   map[string]any{},
+		"sort":        map[string]any{"enum": []string{"desc", "asc", "none"}},
+		"annotations": map[string]any{},
+	}}
+}
