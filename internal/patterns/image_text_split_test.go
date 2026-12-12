@@ -207,3 +207,34 @@ func TestImageTextSplit_ImageAssets(t *testing.T) {
 func TestImageTextSplit_Recommend(t *testing.T) {
 	assertTopRecommended(t, topCases("image-text-split", "customer case study with a photo"))
 }
+
+// go-slide-creator-bvo2w: short text beside the picture leaves the picture
+// column the room, so the image widens past the 45% default; dense text and a
+// pinned image_width_pct keep their widths.
+func TestImageTextSplit_ShortTextWidensImage(t *testing.T) {
+	p := imageTextSplitPattern(t)
+	imgPct := func(vals *ImageTextSplitValues, ovr *ImageTextSplitOverrides) float64 {
+		grid := mustExpand(t, p, themeCtx(), vals, ovr)
+		var cols []float64
+		if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2 {
+			t.Fatalf("columns = %s", grid.Columns)
+		}
+		return cols[0]
+	}
+	img := &jsonschema.GridImageInput{Path: "/tmp/photo.jpg"}
+	short := &ImageTextSplitValues{Image: img, Heading: "Heading", Body: "One short line."}
+	if got := imgPct(short, &ImageTextSplitOverrides{}); got <= 45 || got > 60 {
+		t.Errorf("short text: image share = %v, want above 45 and at most 60", got)
+	}
+	if got := imgPct(short, &ImageTextSplitOverrides{ImageWidthPct: 45}); got != 45 {
+		t.Errorf("pinned image_width_pct 45 = %v, want 45", got)
+	}
+	bullets := make([]string, itsMaxBullets)
+	for i := range bullets {
+		bullets[i] = strings.Repeat("Evidence words ", 9)[:130]
+	}
+	dense := &ImageTextSplitValues{Image: img, Heading: strings.Repeat("Heading words ", 6)[:78], Body: strings.Repeat("Body sentence words. ", 14)[:290], Bullets: bullets}
+	if got := imgPct(dense, &ImageTextSplitOverrides{}); got > 45 {
+		t.Errorf("dense text: image share = %v, want no wider than 45", got)
+	}
+}

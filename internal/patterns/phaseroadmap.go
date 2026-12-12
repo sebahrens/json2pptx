@@ -753,7 +753,7 @@ type phaseRoadmapTracks struct {
 // (go-slide-creator-x1124). It speaks the band's language: a pointed bar in
 // the tint of the phases that are not current, running the width of the
 // roadmap (go-slide-creator-dlfm6).
-func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent, labelInk string, bodySize, headerSize float64, fit phaseRoadmapFit) *phaseRoadmapTracks {
+func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent, labelInk string, labelTone fillTone, bodySize, headerSize float64, fit phaseRoadmapFit) *phaseRoadmapTracks {
 	k := len(vals.ParallelTracks)
 	contentW, _ := contentAreaPt(ctx)
 	tone := inactiveTintTone(accent)
@@ -777,8 +777,10 @@ func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent
 		RowSpan: k,
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     noFill,
-			Text:     buildPhaseRoadmapPlainText(pptx.ConvertMarkdownEmphasis(vals.parallelLabel()), labelSize, true, labelInk, "l"),
+			// The panels' surface: the label is the header cell of its row,
+			// not an invisible box beside filled bars (go-slide-creator-6czy0).
+			Fill: labelTone.fillJSON(),
+			Text: buildPhaseRoadmapPlainText(pptx.ConvertMarkdownEmphasis(vals.parallelLabel()), labelSize, true, labelInk, "l"),
 		},
 	}
 	// Centre the label on the stacked bars rather than pinning it to the top;
@@ -1070,7 +1072,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 		rows = append(rows, row)
 	}
 	if n := len(b.vals.Phases); len(b.vals.ParallelTracks) > 0 {
-		tracks := buildPhaseRoadmapTracks(ctx, b.vals, b.accent, b.lightInk(), b.bodySize, b.headerSize, fit)
+		tracks := buildPhaseRoadmapTracks(ctx, b.vals, b.accent, b.lightInk(), b.panelTone(), b.bodySize, b.headerSize, fit)
 		trackIdx0 := b.descIdx0 + n
 		applyCellOverride(tracks.label, b.cellOverrides, trackIdx0, b.accent, "top", 4)
 		for i, bar := range tracks.bars {

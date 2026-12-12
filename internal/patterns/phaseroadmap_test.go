@@ -517,6 +517,11 @@ func TestPhaseRoadmap_ParallelTracks_Expand(t *testing.T) {
 		if label.RowSpan != k || !strings.Contains(string(label.Shape.Text), phaseRoadmapDefaultLabel) {
 			t.Errorf("k=%d label cell = %+v, want default label spanning %d rows", k, label, k)
 		}
+		// The label is the header cell of its row: panel tone, not an
+		// invisible box beside filled bars (go-slide-creator-6czy0).
+		if string(label.Shape.Fill) == string(noFill) || string(label.Shape.Fill) != string(neutralTone(NeutralTint4).fillJSON()) {
+			t.Errorf("k=%d label fill = %s, want the panel tone %s", k, label.Shape.Fill, neutralTone(NeutralTint4).fillJSON())
+		}
 		if last.MinHeight <= 0 || last.MinHeight != last.MaxHeight {
 			t.Errorf("k=%d track block must have a fixed measured height, got min=%v max=%v", k, last.MinHeight, last.MaxHeight)
 		}
