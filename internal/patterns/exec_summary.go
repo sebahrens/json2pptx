@@ -42,13 +42,14 @@ const (
 	execSummarySupportMax    = 200
 	execSummaryBottomLineMax = 160
 
-	execSummaryNumColPct  = 5.0
-	execSummaryLeadColPct = 45.0
-	execSummaryColGapPt   = 12.0
-	execSummaryRowGapPt   = 7.0
-	execSummaryMinGapPt   = 2.0 // row gap when the default gaps would push text below the floor
-	execSummaryRulePt     = 0.75
-	execSummaryMinFillPct = 62.0
+	execSummaryNumColPct   = 5.0
+	execSummaryLeadColPct  = 45.0
+	execSummaryColGapPt    = 12.0
+	execSummaryRowGapPt    = 7.0
+	execSummaryMinGapPt    = 2.0 // row gap when the default gaps would push text below the floor
+	execSummaryRulePt      = 0.75
+	execSummaryMinFillPct  = 72.0 // SLIDE_UNDERUSED reports a lower third left empty
+	execSummaryMaxGapScale = 3.0  // the row gap opens at most this far to reach the fill
 )
 
 func (e *execSummary) Name() string { return "exec-summary" }
@@ -370,7 +371,30 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	fillCappedRows(ctx, grid.Rows, grid.RowGap, execSummaryMinFillPct/100, func(i int) bool {
 		return i < 2*n-1 && i%2 == 0
 	})
+	grid.RowGap = execSummaryOpenGap(ctx, grid.Rows, grid.RowGap)
 	return grid, nil
+}
+
+// execSummaryOpenGap widens the air between the rows, at most to
+// execSummaryMaxGapScale x the gap, when the rows at their stretch cap
+// (fillCappedRows) still leave the summary short of execSummaryMinFillPct:
+// short one-line points then spread on both sides of each rule instead of
+// sitting as a strip over an empty lower third.
+func execSummaryOpenGap(ctx ExpandContext, rows []jsonschema.GridRowInput, gapPt float64) float64 {
+	_, areaH := sizingAreaPt(ctx)
+	if areaH <= 0 || len(rows) < 2 || gapPt <= 0 {
+		return gapPt
+	}
+	used := gapPt * float64(len(rows)-1)
+	for _, r := range rows {
+		used += r.MaxHeight
+	}
+	short := areaH*execSummaryMinFillPct/100 - used
+	if short <= 0 {
+		return gapPt
+	}
+	open := math.Min(gapPt+short/float64(len(rows)-1), gapPt*execSummaryMaxGapScale)
+	return math.Round(open*10) / 10
 }
 
 // execSummarySteps is the type scale, lead / support, largest first. The last
