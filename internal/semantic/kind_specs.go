@@ -209,6 +209,7 @@ func init() {
 				return []CompositionCandidate{
 					visualCandidate("numbered-step-strip", "3-6 steps that each carry a description, as numbered rows"),
 					visualCandidate("process-flow", "3-8 bare or branching steps as a flow diagram"),
+					visualCandidate("swimlane", "2-8 steps that each name a lane (the actor), as swimlane bands"),
 					visualCandidate("process-flow-compact", "3-6 short labels (averaging under 40 characters) as a shallow flow band under the title"),
 					{Layout: "content", Reason: "native bullets preserve shorter or longer processes"},
 				}

@@ -1159,6 +1159,9 @@ func validateProcess(path string, slide SlideSpec, s *semDiags) {
 	if !s.requireUsableContent(path, slide.Kind, "steps", slide.Body, n) {
 		return
 	}
+	if problem := slides.ProcessLaneProblem(slide.Body); problem != "" {
+		s.degrade(path+".steps", "process lanes: "+problem+"; the steps draw without lanes, each keeping its actor in its text", "swimlane", "process-flow", degradeBudgetExceeded)
+	}
 	if items := slides.ProcessBudgetItems(slide.Body); len(items) > 0 {
 		s.degradeItems(path, items, "otherwise the slide degrades to a bullet list", "process-flow", degradeToBullets)
 	} else if over := slides.ProcessOverBudget(slide.Body); over != "" {
