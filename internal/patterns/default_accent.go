@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
@@ -50,6 +51,60 @@ func PrimaryFillCandidates(colors []types.ThemeColor) []string {
 	for _, name := range []string{"dk2", "dk1"} {
 		if r, ok := ratio(name); ok && r >= svggen.WCAGAALarge && !slices.Contains(candidates, name) {
 			candidates = append(candidates, name)
+		}
+	}
+	return promoteBrandAccent(colors, candidates)
+}
+
+// Brand salience (go-slide-creator-saxwr). A template whose first accent that
+// carries white text is a grey (iowa: gold accent1, grey accent2) would paint
+// every exhibit grey. When the head of the list is achromatic and an earlier
+// accent slot is clearly chromatic, that accent leads instead: the brand
+// colour carries the exhibit and the ink on it is chosen by contrast (the
+// contrast pass flips white text to dark on a light fill).
+const (
+	greyChroma  = 24 // channel spread at or under which a colour reads grey
+	brandChroma = 40 // channel spread from which an accent is a brand colour
+)
+
+func chroma(c svggen.Color) int {
+	hi := max(c.R, c.G, c.B)
+	lo := min(c.R, c.G, c.B)
+	return int(hi) - int(lo)
+}
+
+func promoteBrandAccent(colors []types.ThemeColor, candidates []string) []string {
+	if len(candidates) == 0 || !strings.HasPrefix(candidates[0], "accent") {
+		return candidates
+	}
+	spread := func(name string) (int, bool) {
+		for _, c := range colors {
+			if c.Name == name {
+				parsed, err := svggen.ParseColor(c.RGB)
+				if err != nil {
+					return 0, false
+				}
+				return chroma(parsed), true
+			}
+		}
+		return 0, false
+	}
+	if s, ok := spread(candidates[0]); !ok || s > greyChroma {
+		return candidates
+	}
+	for slot := 1; slot <= NumAccentSlots; slot++ {
+		name := accentSlotName(slot)
+		if name == candidates[0] {
+			break
+		}
+		if s, ok := spread(name); ok && s >= brandChroma {
+			out := []string{name}
+			for _, c := range candidates {
+				if c != name {
+					out = append(out, c)
+				}
+			}
+			return out
 		}
 	}
 	return candidates
