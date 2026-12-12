@@ -184,3 +184,41 @@ func TestResolveVerticalOffsetsAndRowRules(t *testing.T) {
 		t.Error(`rule "through" was accepted`)
 	}
 }
+
+// A cell's bleed_right extends its shape over the column gap into the cell
+// after it, so an arrow's shoulder sits on its own cell edge and its point
+// reaches into the next shape's notch, without moving any cell rectangle
+// (go-slide-creator-v0u5u).
+func TestResolveBleedRightExtendsTheShapeOnly(t *testing.T) {
+	build := func(bleed float64) *Grid {
+		return &Grid{
+			Bounds:  DefaultBounds(0, 0),
+			Columns: []float64{50, 50},
+			ColGap:  4,
+			Rows: []Row{{Cells: []Cell{
+				{Shape: &ShapeSpec{Geometry: "homePlate"}, BleedRight: bleed},
+				{Shape: &ShapeSpec{Geometry: "notchedRect"}},
+			}}},
+		}
+	}
+	plain, err := Resolve(build(0), newAlloc(100))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bled, err := Resolve(build(12), newAlloc(100))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := PtToEMU(12)
+	p, b := plain.Cells[0], bled.Cells[0]
+	if b.CellBounds != p.CellBounds || bled.Cells[1].Bounds != plain.Cells[1].Bounds {
+		t.Errorf("bleed_right moved a cell: %+v vs %+v", b.CellBounds, p.CellBounds)
+	}
+	if b.Bounds.X != p.Bounds.X || b.Bounds.CX != p.Bounds.CX+want || b.Bounds.Y != p.Bounds.Y || b.Bounds.CY != p.Bounds.CY {
+		t.Errorf("shape bounds = %+v, want %+v extended %d EMU to the right", b.Bounds, p.Bounds, want)
+	}
+	// The shoulder (the shape's width less its bleed) is the cell's right edge.
+	if got, edge := b.Bounds.X+b.Bounds.CX-want, p.CellBounds.X+p.CellBounds.CX; got != edge {
+		t.Errorf("shoulder at %d, want the cell's right edge %d", got, edge)
+	}
+}

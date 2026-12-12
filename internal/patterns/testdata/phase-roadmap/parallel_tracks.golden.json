@@ -8,6 +8,7 @@
       "max_height": 50,
       "cells": [
         {
+          "bleed_right": 16,
           "shape": {
             "geometry": "homePlate",
             "type_scale": "compact",
@@ -40,7 +41,7 @@
           }
         },
         {
-          "bleed_left": 16,
+          "bleed_right": 16,
           "shape": {
             "geometry": "chevron",
             "type_scale": "compact",
@@ -69,7 +70,7 @@
           }
         },
         {
-          "bleed_left": 16,
+          "bleed_right": 16,
           "shape": {
             "geometry": "chevron",
             "type_scale": "compact",
@@ -102,9 +103,8 @@
           }
         },
         {
-          "bleed_left": 16,
           "shape": {
-            "geometry": "chevron",
+            "geometry": "notchedRect",
             "type_scale": "compact",
             "fill": {
               "color": "accent1",

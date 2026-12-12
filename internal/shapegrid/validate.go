@@ -295,7 +295,7 @@ func ValidateTrackWeights(grid *Grid) []error {
 			for _, f := range []struct {
 				name string
 				v    float64
-			}{{"bleed_left", cell.BleedLeft}, {"bleed_top", cell.BleedTop}, {"inset_top", cell.InsetTop}, {"inset_bottom", cell.InsetBottom}} {
+			}{{"bleed_left", cell.BleedLeft}, {"bleed_right", cell.BleedRight}, {"bleed_top", cell.BleedTop}, {"inset_top", cell.InsetTop}, {"inset_bottom", cell.InsetBottom}} {
 				if bad(f.v) {
 					errs = append(errs, fmt.Errorf("shape_grid: rows[%d].cells[%d].%s is %g; %s must be finite and >= 0 points", r, c, f.name, f.v, f.name))
 				}

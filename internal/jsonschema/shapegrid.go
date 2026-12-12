@@ -133,6 +133,7 @@ type GridCellInput struct {
 	RowSpan     int                `json:"row_span,omitempty"`
 	MaxHeight   float64            `json:"max_height,omitempty"`   // Maximum rendered cell height in points (0 = row height)
 	BleedLeft   float64            `json:"bleed_left,omitempty"`   // Points the shape extends past the cell's left edge, over the gap (interlocking chevrons)
+	BleedRight  float64            `json:"bleed_right,omitempty"`  // Points the shape extends past the cell's right edge, over the gap (an arrow's point reaching into the next column)
 	BleedTop    float64            `json:"bleed_top,omitempty"`    // Points the shape extends above the cell's top edge, into the row above
 	InsetTop    float64            `json:"inset_top,omitempty"`    // Points the shape's top edge is pulled in from the cell's
 	InsetBottom float64            `json:"inset_bottom,omitempty"` // Points the shape's bottom edge is pulled in from the cell's

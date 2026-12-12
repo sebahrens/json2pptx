@@ -296,6 +296,8 @@ func PresetTextRectSize(geometry string, adj int64, bounds RectEmu) (int64, int6
 		}
 		v := math.Min(a(float64(def)), 100000*w/ss)
 		tw = w - 2*ss*v/100000
+	case "notchedRect":
+		tw = w - float64(NotchedRectNotchEMU(adj, bounds))
 	case "homePlate":
 		v := math.Min(a(50000), 100000*w/ss)
 		tw = w - ss*v/100000/2

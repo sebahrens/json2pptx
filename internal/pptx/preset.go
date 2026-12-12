@@ -27,6 +27,11 @@ const (
 	GeomUpArrow        PresetGeometry = "upArrow"
 	GeomDownArrow      PresetGeometry = "downArrow"
 	GeomDonut          PresetGeometry = "donut"
+	// GeomNotchedRect is not an OOXML preset: a rectangle whose left edge
+	// carries a chevron's notch ("adj", a share of the shorter side) and
+	// whose right edge is flat. It ends a row of interlocking arrows flush
+	// with the column under it. GenerateShape writes it as a:custGeom.
+	GeomNotchedRect PresetGeometry = "notchedRect"
 )
 
 // Phase 2 preset geometries: flowchart shapes and additional arrows.
@@ -253,6 +258,7 @@ var defaultAdjustHandles = map[PresetGeometry][]string{
 	GeomTrapezoid:      {"adj"},
 	GeomChevron:        {"adj"},
 	GeomHomePlate:      {"adj"},
+	GeomNotchedRect:    {"adj"},
 	GeomPlus:           {"adj"},
 	GeomRightArrow:     {"adj1", "adj2"},
 	GeomLeftArrow:      {"adj1", "adj2"},
@@ -401,7 +407,7 @@ var knownGeometries = []PresetGeometry{
 	GeomEllipse, GeomTriangle, GeomDiamond, GeomParallelogram,
 	GeomTrapezoid, GeomHexagon, GeomOctagon, GeomChevron,
 	GeomHomePlate, GeomPentagon, GeomPlus,
-	GeomRightArrow, GeomLeftArrow, GeomUpArrow, GeomDownArrow, GeomDonut,
+	GeomRightArrow, GeomLeftArrow, GeomUpArrow, GeomDownArrow, GeomDonut, GeomNotchedRect,
 	// Flowchart
 	GeomFlowChartProcess, GeomFlowChartDecision, GeomFlowChartTerminator,
 	GeomFlowChartDocument, GeomFlowChartMultidocument, GeomFlowChartInputOutput,

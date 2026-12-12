@@ -417,6 +417,7 @@ func ConvertGridCell(c *jsonschema.GridCellInput) shapegrid.Cell {
 		RowSpan:     c.RowSpan,
 		MaxHeight:   c.MaxHeight,
 		BleedLeft:   c.BleedLeft,
+		BleedRight:  c.BleedRight,
 		BleedTop:    c.BleedTop,
 		InsetTop:    c.InsetTop,
 		InsetBottom: c.InsetBottom,

@@ -517,6 +517,11 @@ func scaledGrid(grid *Grid, k float64) *Grid {
 				// with the row (chevronBleedEMU holds it to the notch drawn).
 				c.BleedLeft *= k
 			}
+			if c.Shape != nil && (c.Shape.Geometry == "chevron" || c.Shape.Geometry == "homePlate") {
+				// A point that overhangs the cell is as deep as the row is
+				// tall makes it.
+				c.BleedRight *= k
+			}
 			c.BleedTop *= k
 			c.InsetTop *= k
 			c.InsetBottom *= k

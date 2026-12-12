@@ -483,9 +483,9 @@ func (b phaseRoadmapBuild) bandRow(fit phaseRoadmapFit) jsonschema.GridRowInput 
 		}
 		ink := readableTextOn(ctx, tone, phaseRoadmapFallbackText(p.Active))
 		cells[i] = &jsonschema.GridCellInput{
-			BleedLeft: chev.bleedPt(i),
+			BleedRight: b.bandBleedPt(chev, i),
 			Shape: &jsonschema.ShapeSpecInput{
-				Geometry:  chev.geometry(i),
+				Geometry:  b.bandGeometry(chev, i),
 				TypeScale: peerTextTypeScale,
 				Fill:      tone.fillJSON(),
 				Line:      noLine,
@@ -496,9 +496,37 @@ func (b phaseRoadmapBuild) bandRow(fit phaseRoadmapFit) jsonschema.GridRowInput 
 	}
 	h := chev.rowHeightPt(ctx.themeFonts(), cells)
 	for i, c := range cells {
-		c.Shape.Adjustments = map[string]int64{"adj": chev.adj(i, h)}
+		short := math.Min(chev.colW(i)+b.bandBleedPt(chev, i), h)
+		if short <= 0 {
+			continue
+		}
+		c.Shape.Adjustments = map[string]int64{"adj": int64(math.Round(chev.notchPt / short * 100000))}
 	}
 	return jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: cells}
+}
+
+// The band sits on its panels (go-slide-creator-v0u5u): a shape's shoulder,
+// where its flat edge ends and its point begins, is the right edge of the
+// panel under it, so the point reaches over the gap into the next column and
+// the next shape's notch takes it. The last shape has no column to reach
+// into: it keeps its notch and ends flat on its panel's edge.
+
+// bandBleedPt is how far phase i's shape reaches right of its column: the
+// depth of its point, and nothing for the last phase.
+func (b phaseRoadmapBuild) bandBleedPt(chev valueChainArrowFit, i int) float64 {
+	if i == len(b.vals.Phases)-1 {
+		return 0
+	}
+	return chev.notchPt
+}
+
+// bandGeometry is phase i's shape: a pentagon, then chevrons, then a
+// rectangle with the chevron's notch. A lone phase stays a pentagon.
+func (b phaseRoadmapBuild) bandGeometry(chev valueChainArrowFit, i int) string {
+	if i > 0 && i == len(b.vals.Phases)-1 {
+		return string(pptx.GeomNotchedRect)
+	}
+	return chev.geometry(i)
 }
 
 // panelTone is the panel surface: the lightest neutral step, or the

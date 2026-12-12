@@ -135,24 +135,29 @@ func GenerateShape(opts ShapeOptions) ([]byte, error) {
 	buf.WriteByte('\n')
 
 	// prstGeom + avLst
-	fmt.Fprintf(&buf, `    <a:prstGeom prst="%s">`, string(opts.Geometry))
-	buf.WriteByte('\n')
-	if len(opts.Adjustments) > 0 {
-		buf.WriteString(`      <a:avLst>`)
-		buf.WriteByte('\n')
-		for _, adj := range opts.Adjustments {
-			fmt.Fprintf(&buf, `        <a:gd name="%s" fmla="val %d"/>`,
-				escapeXMLAttr(adj.Name), adj.Value)
-			buf.WriteByte('\n')
-		}
-		buf.WriteString(`      </a:avLst>`)
+	if opts.Geometry == GeomNotchedRect {
+		buf.WriteString(notchedRectGeomXML(opts.Bounds, opts.Adjustments))
 		buf.WriteByte('\n')
 	} else {
-		buf.WriteString(`      <a:avLst/>`)
+		fmt.Fprintf(&buf, `    <a:prstGeom prst="%s">`, string(opts.Geometry))
+		buf.WriteByte('\n')
+		if len(opts.Adjustments) > 0 {
+			buf.WriteString(`      <a:avLst>`)
+			buf.WriteByte('\n')
+			for _, adj := range opts.Adjustments {
+				fmt.Fprintf(&buf, `        <a:gd name="%s" fmla="val %d"/>`,
+					escapeXMLAttr(adj.Name), adj.Value)
+				buf.WriteByte('\n')
+			}
+			buf.WriteString(`      </a:avLst>`)
+			buf.WriteByte('\n')
+		} else {
+			buf.WriteString(`      <a:avLst/>`)
+			buf.WriteByte('\n')
+		}
+		buf.WriteString(`    </a:prstGeom>`)
 		buf.WriteByte('\n')
 	}
-	buf.WriteString(`    </a:prstGeom>`)
-	buf.WriteByte('\n')
 
 	// Fill
 	if !opts.Fill.IsZero() {
@@ -193,4 +198,33 @@ func GenerateShape(opts ShapeOptions) ([]byte, error) {
 	buf.WriteString(`</p:sp>`)
 
 	return buf.Bytes(), nil
+}
+
+// notchedRectDefaultAdj is the notch depth of a GeomNotchedRect with no
+// authored "adj": the chevron preset's default.
+const notchedRectDefaultAdj = 50000
+
+// NotchedRectNotchEMU is the depth of a GeomNotchedRect's notch: its "adj"
+// share (1/100000) of the shorter side, held to half the width.
+func NotchedRectNotchEMU(adj int64, bounds RectEmu) int64 {
+	if adj < 0 {
+		adj = notchedRectDefaultAdj
+	}
+	notch := adj * min(bounds.CX, bounds.CY) / 100000
+	return max(0, min(notch, bounds.CX/2))
+}
+
+// notchedRectGeomXML is the a:custGeom of a GeomNotchedRect in bounds: the
+// path is in the shape's own EMU, and the text rectangle starts at the notch.
+func notchedRectGeomXML(bounds RectEmu, adjustments []AdjustValue) string {
+	adj := int64(-1)
+	for _, a := range adjustments {
+		if a.Name == "adj" {
+			adj = a.Value
+		}
+	}
+	w, h := max(bounds.CX, 1), max(bounds.CY, 1)
+	n := NotchedRectNotchEMU(adj, bounds)
+	return fmt.Sprintf(`    <a:custGeom><a:avLst/><a:gdLst><a:gd name="notch" fmla="val %d"/></a:gdLst><a:ahLst/><a:cxnLst/><a:rect l="notch" t="t" r="r" b="b"/><a:pathLst><a:path w="%d" h="%d"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="%d" y="0"/></a:lnTo><a:lnTo><a:pt x="%d" y="%d"/></a:lnTo><a:lnTo><a:pt x="0" y="%d"/></a:lnTo><a:lnTo><a:pt x="%d" y="%d"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>`,
+		n, w, h, w, w, h, h, n, h/2)
 }

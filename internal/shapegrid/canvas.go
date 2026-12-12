@@ -178,6 +178,7 @@ func canvasGrid(grid *Grid, k float64) *Grid {
 			}
 			c.BleedTop *= k
 			c.BleedLeft *= k
+			c.BleedRight *= k
 			c.InsetTop *= k
 			c.InsetBottom *= k
 			cells[j] = c

@@ -335,6 +335,9 @@ func cellShapeRect(cell Cell, cellRect pptx.RectEmu, fitMode FitMode) pptx.RectE
 		shapeRect.X -= bleed
 		shapeRect.CX += bleed
 	}
+	if bleed := PtToEMU(cell.BleedRight); bleed > 0 {
+		shapeRect.CX += bleed
+	}
 	return shapeRect
 }
 

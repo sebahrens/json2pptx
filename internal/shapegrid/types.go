@@ -278,6 +278,11 @@ type Cell struct {
 	// so a chevron's tail tucks under the point before it. The cell rectangle
 	// (CellBounds) and every other cell keep their place.
 	BleedLeft float64
+	// BleedRight extends the rendered shape this many points past the cell's
+	// right edge, over the column gap and into the next cell's rectangle, so
+	// an arrow's shoulder sits on the cell edge and its point reaches into the
+	// notch of the shape after it. The cell rectangle keeps its place.
+	BleedRight float64
 	// BleedTop extends the rendered shape this many points above the cell's
 	// top edge, over the row gap and into the row above. InsetTop and
 	// InsetBottom pull the shape's top / bottom edge in from the cell's. A

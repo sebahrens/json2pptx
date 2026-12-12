@@ -146,9 +146,11 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// 5.4.0 adds the DeckSpec kinds `big_statement` and `photo_grid`, template
 	// layout_hints kind binding for rendering and the SEMANTIC_LAYOUT_ROUTE
 	// finding; none of it is in the hashed set, so the hash is unchanged.
+	// 5.5.0 also adds the grid cell field `bleed_right` (unreleased with the
+	// takeaway change, so one version covers both).
 	// 5.5.0 adds the raw slide field `takeaway_placement` and its enum
 	// (go-slide-creator-7m8fu).
-	const wantFingerprint = "75527500cd232d72"
+	const wantFingerprint = "63535346e4dc7440"
 
 	got := schemaFingerprint()
 

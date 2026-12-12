@@ -176,15 +176,21 @@ func TestPhaseRoadmap_Expand_DefaultLayout(t *testing.T) {
 	if got := len(band.Cells); got != 4 {
 		t.Fatalf("expected 4 phase cells, got %d", got)
 	}
-	// One continuous band: a pentagon, then chevrons that reach left over the
-	// gap so each notch takes the point before it; no outline, no connector.
+	// One continuous band that sits on its panels (go-slide-creator-v0u5u):
+	// a pentagon, then chevrons, each reaching right over the gap by its
+	// point so its shoulder is its panel's right edge; the last shape keeps
+	// the notch and ends flat on its panel. No outline, no connector.
+	last := len(band.Cells) - 1
 	for i, c := range band.Cells {
 		want := "chevron"
-		if i == 0 {
+		switch i {
+		case 0:
 			want = "homePlate"
+		case last:
+			want = "notchedRect"
 		}
-		if c.Shape.Geometry != want || string(c.Shape.Line) != `"none"` || (i > 0) != (c.BleedLeft > 0) {
-			t.Errorf("phase %d = %s line %s bleed %.0f, want an interlocking %s", i, c.Shape.Geometry, c.Shape.Line, c.BleedLeft, want)
+		if c.Shape.Geometry != want || string(c.Shape.Line) != `"none"` || c.BleedLeft != 0 || (i < last) != (c.BleedRight > 0) {
+			t.Errorf("phase %d = %s line %s bleed left %.0f right %.0f, want %s reaching right only before the last phase", i, c.Shape.Geometry, c.Shape.Line, c.BleedLeft, c.BleedRight, want)
 		}
 	}
 	if band.Connector != nil {
