@@ -168,6 +168,7 @@ var kindBinders = map[string]kindBinder{
 	"chart_insight": {extract: chartSlots},
 	"table":         {extract: tableSlots},
 	"comparison":    {columns: true, extract: comparisonSlots},
+	"prose_2col":    {columns: true, extract: proseSlots},
 	"next_steps":    {extract: nextStepsSlots},
 	"agenda":        {extract: agendaSlots},
 	"checklist":     {extract: checklistSlots},
@@ -199,7 +200,7 @@ func HintKinds(hint string) []string {
 	case "image_text", "picture_text":
 		return []string{"image_case"}
 	case "columns", "text_columns":
-		return []string{"comparison", "executive_summary"}
+		return []string{"comparison", "executive_summary", "prose_2col"}
 	}
 	if kind := hintKind(k); kind != "" {
 		return []string{kind}
@@ -242,6 +243,7 @@ var kindSlotVocabulary = map[string]string{
 	"chart_insight": "title, chart, body (the insights)",
 	"table":         "title, table",
 	"comparison":    "title, body, body_2, body_3 … (one per column: header, then items)",
+	"prose_2col":    "title, body, body_2 (one per column: heading, then paragraphs)",
 	"next_steps":    "title, body (the actions, then the decisions)",
 	"agenda":        "title, body (the sections)",
 	"checklist":     "title, body (the items)",
@@ -623,13 +625,43 @@ func unusedSlots(l KindLayout, fields []slotField) int {
 func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*deckinput.SlideInput, []SourceLink) {
 	slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage || binder.optionalPictures || l.Implicit}
 	var links []SourceLink
+	// Big figures (a stat value, a KPI value) share one size: the smallest any
+	// of them needs to stay on one line in its frame, which the generator's own
+	// fit would not shrink to (it wraps "$48M" in a narrow column).
+	var figures []int
+	figurePt, figureFrom := 0.0, 0.0
 	for _, f := range fields {
 		before := len(slide.Content)
 		links = append(links, appendSlotField(slide, in, l, f)...)
+		if binder.columns && len(slide.Content) > before && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
+			// Columns start on one line: the generator centres a short text in
+			// its placeholder, which would stagger columns of different length.
+			slide.Content[len(slide.Content)-1].VerticalAlign = "top"
+		}
 		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
-			if pt := box.RaisedBodyPt(fieldParagraphs(f)); pt > 0 {
-				slide.Content[len(slide.Content)-1].FontSize = &pt
+			if box.SingleLine {
+				if fits, pt := box.Fits(fieldParagraphs(f)); fits && pt > 0 {
+					figures = append(figures, len(slide.Content)-1)
+					figureFrom = box.Pt
+					if figurePt == 0 || pt < figurePt {
+						figurePt = pt
+					}
+				}
+				continue
 			}
+			raise, space := box.ListPlan(fieldParagraphs(f))
+			if raise > 0 {
+				slide.Content[len(slide.Content)-1].FontSize = &raise
+			}
+			if space > 0 {
+				slide.Content[len(slide.Content)-1].ParagraphSpace = &space
+			}
+		}
+	}
+	if figurePt > 0 && figurePt < figureFrom-0.01 {
+		for _, i := range figures {
+			pt := figurePt
+			slide.Content[i].FontSize = &pt
 		}
 	}
 	links = append(links, applyTakeaway(slide, in)...)
@@ -662,7 +694,10 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 	case "image_case":
 		f.foldImageCase()
 	case "executive_summary":
+		f.foldColumnHeaders()
 		f.foldPoints()
+	case "comparison", "prose_2col":
+		f.foldColumnHeaders()
 	}
 	return f.fields, f.folded
 }
@@ -741,11 +776,55 @@ func (f *slotFolder) foldQuote() {
 	}
 }
 
+// foldColumnHeaders moves a column's lead into its own heading placeholder
+// ("head", "head_2" ...) on a layout that has one over each text placeholder: the
+// header of a comparison column, the heading of a prose column, the lead of a
+// summary point. The rest of the column stays in the text placeholder.
+func (f *slotFolder) foldColumnHeaders() {
+	var out []slotField
+	for _, x := range f.fields {
+		head := strings.Replace(x.Slot, "body", "head", 1)
+		if !(x.Slot == "body" || strings.HasPrefix(x.Slot, "body_")) || !f.l.hasSlot(head) {
+			out = append(out, x)
+			continue
+		}
+		switch {
+		case x.Text != "" && len(x.Groups) == 0:
+			out = append(out, slotField{Slot: head, Sem: x.Sem, Text: x.Text}, slotField{Slot: x.Slot, Sem: x.Sem, Bullets: x.Bullets, ExtraSem: x.ExtraSem})
+		case len(x.Groups) == 1 && x.Groups[0].Header != "" && x.Text == "":
+			g := x.Groups[0]
+			out = append(out, slotField{Slot: head, Sem: x.Sem, Text: g.Header}, slotField{Slot: x.Slot, Sem: x.Sem, ExtraSem: x.ExtraSem,
+				Groups: []deckinput.BulletGroupInput{{Body: g.Body, Bullets: g.Bullets}}})
+		default:
+			out = append(out, x)
+			continue
+		}
+		f.folded = append(f.folded, "headings")
+	}
+	f.fields = out
+	f.folded = slices.Compact(f.folded)
+}
+
+// bodyWordBudget is the words a body placeholder may carry before the fit
+// report calls the slide a text wall (BODY_TOO_LONG, an error).
+const bodyWordBudget = 80
+
+func groupWords(gs []deckinput.BulletGroupInput) int {
+	n := 0
+	for _, g := range gs {
+		n += len(strings.Fields(g.Header)) + len(strings.Fields(g.Body))
+		for _, b := range g.Bullets {
+			n += len(strings.Fields(b))
+		}
+	}
+	return n
+}
+
 // foldPoints sets an executive summary's points as one list in a layout with a
 // single body placeholder (go-slide-creator-x6csu): each point's lead is a
 // paragraph, so the page is the template's own Title + Content slide and
-// nothing is dropped. Points with a support line stay on their column layout or
-// the drawn rows.
+// nothing is dropped. Points with a support line become bullet groups: the
+// lead as the bold header, its support under it.
 func (f *slotFolder) foldPoints() {
 	if !f.l.Implicit || !f.l.hasSlot("body") || f.l.hasSlot("body_2") {
 		return
@@ -761,9 +840,23 @@ func (f *slotFolder) foldPoints() {
 	if len(points) < 2 {
 		return
 	}
-	// A point with a support line is a lead over evidence: the drawn rows
-	// carry that hierarchy, a plain list flattens it into a wall of text.
+	// A point with a support line is a lead over evidence: it keeps that
+	// hierarchy as a bold lead with its support under it (a bullet group);
+	// a plain list would flatten it into a wall of text.
 	if slices.ContainsFunc(points, func(p slotField) bool { return len(p.Bullets) > 0 }) {
+		list := slotField{Slot: "body", Sem: points[0].Sem}
+		for i, p := range points {
+			if i > 0 {
+				list.ExtraSem = append(list.ExtraSem, p.Sem)
+			}
+			list.ExtraSem = append(list.ExtraSem, p.ExtraSem...)
+			list.Groups = append(list.Groups, deckinput.BulletGroupInput{Header: p.Text, Bullets: p.Bullets})
+		}
+		if groupWords(list.Groups) > bodyWordBudget {
+			return // a text wall in the body placeholder trips BODY_TOO_LONG; the drawn summary does not
+		}
+		f.fields = append(rest, list)
+		f.folded = append(f.folded, "points")
 		return
 	}
 	list := slotField{Slot: "body", Sem: points[0].Sem}
@@ -848,7 +941,7 @@ func slotLen(f slotField) int {
 		n += runeLen(b)
 	}
 	for _, g := range f.Groups {
-		n += runeLen(g.Header)
+		n += runeLen(g.Header) + runeLen(g.Body)
 		for _, b := range g.Bullets {
 			n += runeLen(b)
 		}
@@ -916,7 +1009,11 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 func fieldParagraphs(f slotField) []string {
 	paras := append([]string{f.Text}, f.Bullets...)
 	for _, g := range f.Groups {
-		paras = append(append(paras, g.Header), g.Bullets...)
+		paras = append(paras, g.Header)
+		if g.Body != "" {
+			paras = append(paras, strings.Split(g.Body, "\n")...)
+		}
+		paras = append(paras, g.Bullets...)
 	}
 	return paras
 }
@@ -1088,4 +1185,24 @@ func tableSlots(in Input) ([]slotField, int, bool) {
 	}
 	fs := []slotField{{Slot: "table", Sem: ".rows", Table: table, ExtraSem: []string{"." + tableHeadersField(in.Body)}}}
 	return fs, 0, true
+}
+
+// proseSlots maps a two-column prose slide onto a layout's two body
+// placeholders: each column's heading in bold over its running paragraphs,
+// which carry no bullet glyph.
+func proseSlots(in Input) ([]slotField, int, bool) {
+	cols := mapList(in.Body, "columns")
+	if len(cols) != 2 {
+		return nil, 0, false
+	}
+	var fs []slotField
+	for i, col := range cols {
+		paras, _ := stringList(col, "paragraphs")
+		heading := firstNonEmpty(strField(col, "heading"), columnHeader(col))
+		if len(paras) == 0 {
+			return nil, 0, false
+		}
+		fs = append(fs, slotField{Slot: columnSlot(i), Sem: fmt.Sprintf(".columns[%d]", i), Groups: []deckinput.BulletGroupInput{{Header: heading, Body: strings.Join(paras, "\n")}}})
+	}
+	return fs, len(cols), true
 }

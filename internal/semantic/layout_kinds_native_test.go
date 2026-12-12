@@ -17,7 +17,7 @@ func TestHintKindsForOnboardedFamilies(t *testing.T) {
 		"chart":      {"chart_insight"},
 		"Table":      {"table"},
 		"image-text": {"image_case"},
-		"columns":    {"comparison", "executive_summary"},
+		"columns":    {"comparison", "executive_summary", "prose_2col"},
 		"stat":       {"stat"},
 		"gallery":    nil,
 	} {

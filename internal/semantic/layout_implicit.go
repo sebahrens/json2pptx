@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -34,6 +35,7 @@ var implicitKinds = map[string]bool{
 	"chart_insight":     true,
 	"table":             true,
 	"image_case":        true,
+	"prose_2col":        true,
 	// Layouts the template's own names and placeholders mark (a team layout
 	// with a photo and a text box per person, a quote, a statement, a
 	// big-number layout): implicitTaggedBindings.
@@ -107,7 +109,9 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	}
 	var cat slides.KindLayouts
 	add := func(kind string, l slides.KindLayout) {
-		if !implicitKinds[kind] {
+		// A comparison binds only to a layout built for one: a heading over
+		// each text placeholder.
+		if _, headed := l.Slots["head"]; !implicitKinds[kind] && !(kind == "comparison" && headed) {
 			return
 		}
 		if cat == nil {
@@ -118,10 +122,15 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	// One master family per deck (go-slide-creator-ff73t): a layout on another
 	// master would alternate the deck between differently styled backgrounds.
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	sameFamily := secondaryFamilyTest(analysis, onPrimary)
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
+		secondary := false
 		if !onPrimary(*lm) {
-			continue
+			if !sameFamily(*lm) {
+				continue
+			}
+			secondary = true
 		}
 		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
 			continue
@@ -135,10 +144,12 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 			continue
 		}
 		kinds, l := implicitBinding(lm, s)
+		l.Variant = l.Variant || secondary
 		for _, kind := range kinds {
 			add(kind, l)
 		}
 		for _, tb := range implicitTaggedBindings(lm, s) {
+			tb.layout.Variant = tb.layout.Variant || secondary
 			add(tb.kind, tb.layout)
 		}
 	}
@@ -182,6 +193,29 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		l.Actual = map[string]string{"body": s.bodies[0].ID}
 		l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
 		return []string{"image_case"}, l
+	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil:
+		// A heading placeholder over a text placeholder per column (a comparison
+		// layout): the column's lead goes in the heading, the rest in the text.
+		l := with()
+		for c, pair := range headerPairs(s.bodies) {
+			head, text := "head", "body"
+			if c > 0 {
+				head, text = "head_"+strconv.Itoa(c+1), "body_"+strconv.Itoa(c+1)
+			}
+			l = actualSlot(l, head, pair[0].ID)
+			l.Slots[head] = 0
+			l = actualSlot(l, text, pair[1].ID)
+			l.Slots[text] = pair[1].MaxChars
+			if box, ok := slides.NewSlotBox(pair[1], false); ok {
+				box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
+				if l.Boxes == nil {
+					l.Boxes = map[string]slides.SlotBox{}
+				}
+				l.Boxes[text] = box
+				l.Slots[text] = 0
+			}
+		}
+		return []string{"comparison", "executive_summary", "prose_2col"}, l
 	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2:
 		l := with()
 		for c, ph := range s.bodies {
@@ -196,8 +230,19 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 				}
 				l.Actual[slot] = ph.ID
 			}
+			// A column is measured against its frame and must fill a share of
+			// it: two short points in two tall columns leave the page empty,
+			// which the drawn rows avoid.
+			if box, ok := slides.NewSlotBox(ph, false); ok {
+				box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
+				if l.Boxes == nil {
+					l.Boxes = map[string]slides.SlotBox{}
+				}
+				l.Boxes[slot] = box
+				l.Slots[slot] = 0
+			}
 		}
-		return []string{"comparison", "executive_summary"}, l
+		return []string{"comparison", "executive_summary", "prose_2col"}, l
 	}
 	return nil, base
 }
@@ -437,4 +482,109 @@ func templateLayoutNamed(analysis *types.TemplateAnalysis, name string) *types.L
 		}
 	}
 	return found
+}
+
+// secondaryFamilyTest admits the layouts of a secondary master that is the
+// primary's twin (go-slide-creator-ff73t, -fdjlj): one theme part per master is
+// common in designer files, and most chart, table and picture layouts sit on
+// such masters. A deck may use one when it would look like the primary's own
+// page: the same theme colours and fonts and colour map, and the same solid
+// background as the primary's body pages. Another background, an unresolvable
+// one or any difference in the theme makes it another family, which would
+// alternate the deck between styles. An admitted layout is a variant: it is
+// tried after the primary master's layouts.
+func secondaryFamilyTest(analysis *types.TemplateAnalysis, onPrimary func(types.LayoutMetadata) bool) func(types.LayoutMetadata) bool {
+	// The primary's body-page background: the commonest solid one among its
+	// layouts that carry a title and a body.
+	counts := map[string]int{}
+	var titles []types.BoundingBox
+	for _, lm := range analysis.Layouts {
+		if onPrimary(lm) && !lm.BackgroundUnknown && lm.BackgroundHex != "" {
+			if s := shapeOf(&lm); s.title == 1 && len(s.bodies) > 0 {
+				counts[strings.ToUpper(lm.BackgroundHex)]++
+				if b, ok := titleBounds(&lm); ok {
+					titles = append(titles, b)
+				}
+			}
+		}
+	}
+	primaryBG, best := "", 0
+	for hex, n := range counts {
+		if n > best || (n == best && hex < primaryBG) {
+			primaryBG, best = hex, n
+		}
+	}
+	return func(lm types.LayoutMetadata) bool {
+		if primaryBG == "" || lm.MasterPath == "" || lm.BackgroundUnknown ||
+			!strings.EqualFold(lm.BackgroundHex, primaryBG) || !sameTheme(lm.Theme, analysis.Theme) {
+			return false
+		}
+		// The title box is the proxy for the master's artwork, which the
+		// analysis does not carry: a twin master puts the title where the
+		// primary's body pages do (a different master draws a header band or
+		// a side panel the title is set on).
+		b, ok := titleBounds(&lm)
+		return ok && slices.ContainsFunc(titles, func(t types.BoundingBox) bool {
+			return absEMU(b.X-t.X) <= titleBoxToleranceEMU && absEMU(b.Y-t.Y) <= titleBoxToleranceEMU &&
+				absEMU(b.Width-t.Width) <= titleBoxToleranceEMU && absEMU(b.Height-t.Height) <= titleBoxToleranceEMU
+		})
+	}
+}
+
+// titleBoxToleranceEMU is how far a secondary master's title box may sit from
+// the primary's (4pt).
+const titleBoxToleranceEMU = 4 * 12700
+
+func absEMU(v int64) int64 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// titleBounds is the frame of a layout's title placeholder.
+func titleBounds(lm *types.LayoutMetadata) (types.BoundingBox, bool) {
+	for _, ph := range lm.Placeholders {
+		if ph.Type == types.PlaceholderTitle || ph.Role == types.PlaceholderRoleTitle {
+			return ph.Bounds, ph.Bounds.Width > 0 && ph.Bounds.Height > 0
+		}
+	}
+	return types.BoundingBox{}, false
+}
+
+// sameTheme reports whether two themes carry the same colours, fonts and
+// colour map.
+func sameTheme(a, b types.ThemeInfo) bool {
+	return a.TitleFont == b.TitleFont && a.BodyFont == b.BodyFont && slices.Equal(a.Colors, b.Colors) &&
+		(len(a.ColorMap) == 0 && len(b.ColorMap) == 0 || maps.Equal(a.ColorMap, b.ColorMap))
+}
+
+// headerPairs reads a layout's bodies as columns of a heading placeholder over a
+// text placeholder: every column (bodies sharing a left edge, within 4pt) has
+// exactly two bodies, the upper one at most 40% as tall as the lower. It
+// returns the (heading, text) pair of each column from the left, or nil.
+func headerPairs(bodies []types.PlaceholderInfo) [][2]types.PlaceholderInfo {
+	if len(bodies) < 4 || len(bodies)%2 != 0 {
+		return nil
+	}
+	sorted := slices.Clone(bodies)
+	sort.SliceStable(sorted, func(a, b int) bool {
+		if d := sorted[a].Bounds.X - sorted[b].Bounds.X; absEMU(d) > titleBoxToleranceEMU {
+			return d < 0
+		}
+		return sorted[a].Bounds.Y < sorted[b].Bounds.Y
+	})
+	var pairs [][2]types.PlaceholderInfo
+	for i := 0; i < len(sorted); i += 2 {
+		head, text := sorted[i], sorted[i+1]
+		if absEMU(head.Bounds.X-text.Bounds.X) > titleBoxToleranceEMU || head.Bounds.Y >= text.Bounds.Y ||
+			float64(head.Bounds.Height) > 0.4*float64(text.Bounds.Height) || text.Bounds.Height <= 0 {
+			return nil
+		}
+		if i > 0 && absEMU(head.Bounds.X-pairs[len(pairs)-1][0].Bounds.X) <= titleBoxToleranceEMU {
+			return nil // three bodies in one column: not a pair
+		}
+		pairs = append(pairs, [2]types.PlaceholderInfo{head, text})
+	}
+	return pairs
 }

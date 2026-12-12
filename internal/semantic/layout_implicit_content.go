@@ -23,6 +23,10 @@ const minorBodyShare = 0.25
 // body placeholder: below it the page reads emptier than the drawn rows.
 const listMinFill = 0.5
 
+// columnMinFill is the share of its frame a column of a two- or three-column
+// layout must reach, as a list must (listMinFill).
+const columnMinFill = 0.5
+
 // purposeLayoutNames mark layouts for another purpose than a body slide.
 var purposeLayoutNames = []string{"appendix", "annex", "thank", "contact", "disclaimer"}
 
@@ -136,7 +140,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 			l.Actual[slot] = ph.ID
 		}
 		if box, ok := slides.NewSlotBox(ph, false); ok {
-			box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, listMinFill, true
+			box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt, box.SpaceToFill = 0.4, bulletIndentEMU, listMinFill, true, true
 			l.Boxes[slot] = box
 		} else {
 			l.Slots[slot] = ph.MaxChars / 2

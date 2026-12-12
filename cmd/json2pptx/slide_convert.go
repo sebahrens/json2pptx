@@ -631,6 +631,13 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 			item.FontSize = int(*ci.FontSize * 100)
 		}
 
+		if ci.ParagraphSpace != nil {
+			if *ci.ParagraphSpace < 0 || *ci.ParagraphSpace > 36 {
+				return nil, cliSlideErrorAt(slidepath.ContentField(slideNum-1, j, "paragraph_space"), "slide %d, content %d: paragraph_space must be between 0 and 36 points, got %v", slideNum, j+1, *ci.ParagraphSpace)
+			}
+			item.ParagraphSpace = int(*ci.ParagraphSpace * 100)
+		}
+
 		switch ci.VerticalAlign {
 		case "", "top", "center", "bottom":
 			item.VerticalAlign = ci.VerticalAlign

@@ -409,6 +409,11 @@ type ContentInput struct {
 	// Value is in points (e.g., 72 for 72pt). Only applies to text-based content types.
 	FontSize *float64 `json:"font_size,omitempty"`
 
+	// ParagraphSpace is the space before each paragraph after the first, in
+	// points (0-36): a short list in a tall placeholder spaced to fill it.
+	// Unset keeps the template's own spacing.
+	ParagraphSpace *float64 `json:"paragraph_space,omitempty"`
+
 	// VerticalAlign anchors a text-based item's text in its placeholder: "top",
 	// "center" or "bottom". Unset keeps the template's own anchor; it is the
 	// edit SPARSE_PLACEHOLDER offers for a short list in a tall body.

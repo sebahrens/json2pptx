@@ -16,8 +16,13 @@ func TestSlotBoxRefusesWhatWrapsOrShrinksUnreadably(t *testing.T) {
 	if !ok {
 		t.Fatal("no box for a placeholder with a frame and a size")
 	}
-	if fits, _ := box.Fits([]string{"$48M"}); fits {
-		t.Error("$48M fits a 137pt box at 55pt on one line")
+	// "$48M" wraps at 55pt, so the bound slide names a smaller size for the
+	// figures (bindSlide); a figure too long for any size down to 60% is a miss.
+	if fits, pt := box.Fits([]string{"$48M"}); !fits || pt >= 55 || pt < 33 {
+		t.Errorf("$48M in a 137pt box at 55pt: fits %v at %vpt, want a fit between 33 and 55pt", fits, pt)
+	}
+	if fits, _ := box.Fits([]string{"$48.2M ARR"}); fits {
+		t.Error("a ten-character figure fits a 137pt box")
 	}
 	if fits, _ := box.Fits([]string{"9"}); !fits {
 		t.Error("a single digit does not fit the value box")

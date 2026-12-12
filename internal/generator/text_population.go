@@ -44,6 +44,9 @@ func populateShapeText(shape *shapeXML, item ContentItem, masterBulletLevel int,
 	if item.FontSize > 0 {
 		autofitOpts = append(autofitOpts, withAuthoredFontSize(item.FontSize))
 	}
+	if item.ParagraphSpace > 0 {
+		autofitOpts = append(autofitOpts, withAuthoredParagraphSpace(item.ParagraphSpace))
+	}
 	switch item.Type {
 	case ContentText:
 		if isTitleShape(shape) || isTitlePlaceholder(item.PlaceholderID) {
@@ -1122,6 +1125,36 @@ func declaresBulletChoice(pProps *paragraphPropertiesXML, list *listStyleXML) bo
 		}
 	}
 	return false
+}
+
+// spcBefRegexp matches a paragraph's space-before element.
+var spcBefRegexp = regexp.MustCompile(`<a:spcBef>.*?</a:spcBef>`)
+
+// applyParagraphSpace sets the space before every paragraph after the first
+// (spaceHPt in hundredths of a point) where the paragraph declares none: a
+// short list in a tall placeholder then fills it the way a designer would
+// space it, not with a larger type size. Paragraphs that carry their own
+// spacing (a bullet group's header) keep it.
+func applyParagraphSpace(shape *shapeXML, spaceHPt int) {
+	if shape.TextBody == nil {
+		return
+	}
+	spc := fmt.Sprintf(`<a:spcBef><a:spcPts val="%d"/></a:spcBef>`, spaceHPt)
+	for i := 1; i < len(shape.TextBody.Paragraphs); i++ {
+		para := &shape.TextBody.Paragraphs[i]
+		if para.Properties == nil {
+			para.Properties = &paragraphPropertiesXML{}
+		}
+		inner := para.Properties.Inner
+		switch {
+		case spcBefRegexp.MatchString(inner):
+			continue
+		case strings.Contains(inner, "</a:lnSpc>"):
+			para.Properties.Inner = strings.Replace(inner, "</a:lnSpc>", "</a:lnSpc>"+spc, 1)
+		default:
+			para.Properties.Inner = spc + inner
+		}
+	}
 }
 
 // applyAuthoredAnchor sets the body's text anchor from an authored vertical_align.
