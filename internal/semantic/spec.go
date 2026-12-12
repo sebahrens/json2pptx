@@ -80,6 +80,10 @@ type DeckMeta struct {
 	// opt-out the raw path has, or its slides are refused with no way to say
 	// they are deliberate (go-slide-creator-rs4h).
 	DesignMode string `json:"design_mode,omitempty" yaml:"design_mode,omitempty"`
+	// ChartOutput is "picture" (default) or "native": native writes bar,
+	// line and pie charts as editable PowerPoint chart parts. It is the
+	// compiled deck's top-level chart_output (go-slide-creator-lbbhn).
+	ChartOutput string `json:"chart_output,omitempty" yaml:"chart_output,omitempty"`
 	// RequiredLayouts constrains planning to cover these canonical template
 	// layout IDs without turning the list into a one-slide-per-layout outline.
 	RequiredLayouts []string `json:"required_layouts,omitempty" yaml:"required_layouts,omitempty"`

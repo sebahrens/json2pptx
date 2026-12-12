@@ -499,6 +499,9 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	if v := spec.Meta.DesignMode; v != "" && v != "constrained" && v != "free" {
 		s.hard("meta.design_mode", diagnostics.CodeSemanticRequired, "design_mode must be constrained or free")
 	}
+	if v := spec.Meta.ChartOutput; v != "" && v != "picture" && v != "native" {
+		s.hard("meta.chart_output", diagnostics.CodeSemanticRequired, "chart_output must be picture or native")
+	}
 	if strings.TrimSpace(spec.Meta.Title) == "" {
 		s.hard("meta.title", diagnostics.CodeSemanticRequired, "deck title (meta.title) is required")
 	} else {

@@ -408,6 +408,12 @@ it is validated field by field and patched by path.
   alternate | progressive`.
 - `meta.viewing_mode`: `present` (spoken over, larger type, less on a page) or
   `read` (a pre-read or leave-behind; denser, complete sentences).
+- `meta.chart_output`: `picture` (the default: charts are SVG pictures) or
+  `native` (bar, line and pie charts in a placeholder become editable
+  PowerPoint chart parts with an embedded workbook; anything the native
+  writer cannot draw stays a picture with `chart_native_fallback`). Real
+  PowerPoint behaviour (repair prompt, Edit Data) is unverified: only
+  LibreOffice and `validatepptx` have opened these decks.
 - `meta.chrome`: `confidentiality`, `client`, `project_code`, `date`, page
   numbers, `tracker: true` (section name above every content title),
   `section_crumb: true` (section in the footer). Page numbers, the date and
