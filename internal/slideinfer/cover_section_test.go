@@ -21,14 +21,19 @@ func titleContent() []deckinput.ContentInput {
 // (go-slide-creator-kg3mp).
 func TestInjectSectionNumberSkipsDividerWithoutSlot(t *testing.T) {
 	cases := map[string]types.LayoutMetadata{
-		"title only":           {Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 4000)}},
-		"body only (is title)": {Placeholders: []types.PlaceholderInfo{ph("body", types.PlaceholderBody, 4000)}},
+		"title only": {Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 4000)}},
 	}
 	for name, layout := range cases {
 		layout := layout
 		if got := InjectSectionNumber(titleContent(), &layout, "02"); len(got) != 1 {
 			t.Errorf("%s: %d content items, want the number skipped", name, len(got))
 		}
+	}
+	// A body-only divider shares its one slot between title and number; the
+	// converter merges the two text items (TestSectionSlideSharedPlaceholderMerge).
+	bodyOnly := types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{ph("body", types.PlaceholderBody, 4000)}}
+	if got := InjectSectionNumber(titleContent(), &bodyOnly, "02"); len(got) != 2 {
+		t.Errorf("body-only divider: %d content items, want the number to share the body slot", len(got))
 	}
 	withBody := types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 4000), ph("body", types.PlaceholderBody, 1800)}}
 	if got := InjectSectionNumber(titleContent(), &withBody, "02"); len(got) != 2 {
