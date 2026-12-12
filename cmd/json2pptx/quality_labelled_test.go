@@ -207,12 +207,22 @@ func TestHorizontalImbalanceMeasuresInkPosition(t *testing.T) {
 	}
 }
 
+// lopsidedFix is the executable fix a VERTICAL_IMBALANCE on a pattern slide
+// carries (set_vertical_align, rijnv). One that offers no applicable edit does
+// not cost the gate (a527w, TestUnfixableImbalanceDoesNotCountAgainstTheGate).
+func lopsidedFix(code string) *patterns.FixSuggestion {
+	if code == patterns.ErrCodeVerticalImbalance {
+		return &patterns.FixSuggestion{Kind: "set_vertical_align"}
+	}
+	return nil
+}
+
 // Composition faults cost a slide enough to put it below the gate, count as
 // problem slides, and do not block by themselves.
 func TestCompositionFaultsScoreBelowGateWithoutBlocking(t *testing.T) {
 	criteria := deterministic.DefaultQualityGateCriteria()
 	for _, code := range compositionFaultCodes {
-		f := patterns.FitFinding{ValidationError: patterns.ValidationError{Path: "/slides/0", Code: code}, Action: "review"}
+		f := patterns.FitFinding{ValidationError: patterns.ValidationError{Path: "/slides/0", Code: code, Fix: lopsidedFix(code)}, Action: "review"}
 		ds := deterministic.ScoreFromFindings([]patterns.FitFinding{f}, 4)
 		if ds.PerSlide[0].Score >= criteria.MinScore {
 			t.Errorf("%s: slide score %d is not below min_score %d", code, ds.PerSlide[0].Score, criteria.MinScore)
@@ -240,7 +250,7 @@ func TestCompositionFaultsScoreBelowGateWithoutBlocking(t *testing.T) {
 	// A deck where every slide is lopsided fails the score floor.
 	var lopsided []patterns.FitFinding
 	for i := 0; i < 4; i++ {
-		lopsided = append(lopsided, patterns.FitFinding{ValidationError: patterns.ValidationError{Path: "/slides/" + strconv.Itoa(i), Code: patterns.ErrCodeVerticalImbalance}, Action: "review"})
+		lopsided = append(lopsided, patterns.FitFinding{ValidationError: patterns.ValidationError{Path: "/slides/" + strconv.Itoa(i), Code: patterns.ErrCodeVerticalImbalance, Fix: lopsidedFix(patterns.ErrCodeVerticalImbalance)}, Action: "review"})
 	}
 	ds = deterministic.ScoreFromFindings(lopsided, 4)
 	if gate := deterministic.EvaluateQualityGate(ds, lopsided, criteria); gate.Passed {
