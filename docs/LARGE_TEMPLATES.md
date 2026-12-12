@@ -146,7 +146,10 @@ placeholders as `id:type:idx`), optionally narrowed with `layouts`, `tags` or
 `name_contains` and paged with `page_size` / `cursor` (`layout_page.next_cursor`);
 a second call with `layouts: [<id>]` returns the detail (placeholders with role,
 font size, `max_chars`, bounds, and `catalog` with `intended_use`, aliases, slots,
-`family`, `variant_of`, `selection`). `list_templates` takes the same
+`family`, `variant_of`, `selection`). A placeholder's `id` is the `placeholder_id`
+generation accepts (`title`, `body`, `body_2`, `image`, `chart`, `table`), not the
+shape's OOXML name, and `content_example` is a ready `content[]` for a raw slide
+on the layout. `list_templates` takes the same
 `fields: "index"` for one template. Layout preview PNGs come from the same
 renderer as the contact sheet and are cached under `~/.cache/json2pptx/layout-previews`;
 `read_only: true` on `list_templates` writes none.

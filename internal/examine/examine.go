@@ -164,6 +164,10 @@ type LayoutReport struct {
 	XMLPath             string              `json:"xml_path"`
 	ContentZone         ZoneReport          `json:"content_zone"`
 	Placeholders        []PlaceholderReport `json:"placeholders"`
+	// ContentExample is a ready content array for the layout: one item per
+	// content-bearing placeholder, each addressed by the id generation
+	// accepts, with a placeholder value to replace.
+	ContentExample []map[string]any `json:"content_example,omitempty"`
 	// ProfileGeometry is this layout's chrome geometry from the template
 	// profile: resolved footer regions and the chrome frame (content area,
 	// takeaway band, source band) the generator renders into.
@@ -274,6 +278,14 @@ func Examine(reader *template.Reader, opts Options) (*Report, error) {
 	theme := template.ParseTheme(reader)
 	vr := template.ValidateTemplateMetadata(reader, opts.Strict)
 	template.ApplyMetadataHints(layouts, vr.Metadata)
+	// Generation renames a layout's placeholders to their portable ids (title,
+	// body, body_2, image, chart, table) before it resolves placeholder_id, so
+	// the report names them the same way: an id the report lists is an id a
+	// slide may use (go-slide-creator-b8a68). The rewritten layout XML is not
+	// needed here, only the ids it updates in place.
+	if _, nerr := template.NormalizeLayoutFiles(reader, layouts); nerr != nil {
+		return nil, fmt.Errorf("normalize layouts: %w", nerr)
+	}
 
 	w, h := template.ParseSlideDimensions(reader)
 	if w == 0 || h == 0 {
@@ -471,8 +483,43 @@ func buildLayoutReport(l *types.LayoutMetadata, slideW, slideH int64) LayoutRepo
 		XMLPath:             "ppt/slideLayouts/" + l.ID + ".xml",
 		ContentZone:         zone,
 		Placeholders:        phs,
+		ContentExample:      layoutContentExample(l),
 		Catalog:             layoutCatalog(l),
 	}
+}
+
+// layoutContentExample builds the content array a raw slide on layout l starts
+// from: a content item for every placeholder a slide can fill (titles, bodies,
+// pictures, charts, tables; not date / footer / page number chrome, the
+// auto-filled section number or the legal disclosure), addressed by the
+// placeholder's portable id.
+func layoutContentExample(l *types.LayoutMetadata) []map[string]any {
+	var out []map[string]any
+	for i := range l.Placeholders {
+		ph := &l.Placeholders[i]
+		if ph.ID == "" || types.IsAutoFilledPlaceholder(ph.ID) || types.IsDisclosurePlaceholder(*ph) ||
+			ph.Role == types.PlaceholderRoleSectionNumber {
+			continue
+		}
+		item := map[string]any{"placeholder_id": ph.ID}
+		switch ph.Type {
+		case types.PlaceholderTitle, types.PlaceholderSubtitle:
+			item["type"], item["text_value"] = "text", "Replace with text"
+		case types.PlaceholderBody, types.PlaceholderContent:
+			item["type"], item["bullets_value"] = "bullets", []string{"Replace with a point"}
+		case types.PlaceholderImage:
+			item["type"], item["image_value"] = "image", map[string]any{"path": "image.png", "alt": "Describe the picture"}
+		case types.PlaceholderChart:
+			item["type"], item["chart_value"] = "chart", map[string]any{"type": "bar", "data": map[string]any{
+				"categories": []string{"A", "B"}, "series": []map[string]any{{"name": "Series", "values": []int{1, 2}}}}}
+		case types.PlaceholderTable:
+			item["type"], item["table_value"] = "table", map[string]any{"headers": []string{"Column"}, "rows": [][]string{{"Value"}}}
+		default:
+			continue
+		}
+		out = append(out, item)
+	}
+	return out
 }
 
 // ProjectLayoutPlaceholders is the shared physical-placeholder projection for
