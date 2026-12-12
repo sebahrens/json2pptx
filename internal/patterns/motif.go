@@ -92,7 +92,7 @@ var patternMotifs = map[string]patternMotif{
 	"checklist": {base: MotifOpenList}, "sources-list": {base: MotifOpenList},
 	"prose-2col": {base: MotifOpenColumns}, "image-hero": {base: MotifImage},
 	"raci-matrix": {base: MotifTable}, "status-board": {base: MotifTable},
-	"issue-tree": {base: MotifDiagram}, "decision-tree": {base: MotifDiagram},
+	"issue-tree": {base: MotifDiagram}, "org-chart": {base: MotifDiagram}, "decision-tree": {base: MotifDiagram},
 	"venn-framework": {base: MotifDiagram}, "fishbone-framework": {base: MotifDiagram},
 	"pestel-framework": {base: MotifOpenColumns}, "talent-nine-box": {base: MotifTable},
 	"numeric-heatmap": {base: MotifChart}, "stakeholder-map": {base: MotifDiagram},

@@ -10,15 +10,15 @@ import "testing"
 // TestRecommendCapsWhenADiagramIsTheRealAnswer is the bead's headline case.
 func TestRecommendCapsWhenADiagramIsTheRealAnswer(t *testing.T) {
 	reg := Default()
-	got := Recommend(reg, "org chart of the leadership team", nil, 3)
+	got := Recommend(reg, "SWOT analysis of the leadership team", nil, 3)
 	if len(got.Candidates) == 0 {
 		t.Fatal("no candidates")
 	}
 	if got.BeyondPatterns == nil {
-		t.Fatal("org_chart was not reported as the answer beyond the pattern universe")
+		t.Fatal("swot was not reported as the answer beyond the pattern universe")
 	}
-	if got.BeyondPatterns.Name != "org_chart" {
-		t.Errorf("beyond_patterns = %q, want org_chart", got.BeyondPatterns.Name)
+	if got.BeyondPatterns.Name != "swot" {
+		t.Errorf("beyond_patterns = %q, want swot", got.BeyondPatterns.Name)
 	}
 	if band := got.Candidates[0].ConfidenceBand; band == confidenceHigh {
 		t.Errorf("top candidate still reports %q; the tool cannot return the better answer", band)
@@ -26,7 +26,7 @@ func TestRecommendCapsWhenADiagramIsTheRealAnswer(t *testing.T) {
 	if got.NextToolCall == nil || got.NextToolCall.Tool != "recommend_visual" {
 		t.Errorf("next_tool_call = %+v, want recommend_visual", got.NextToolCall)
 	}
-	if got.NextToolCall.ArgsTemplate["intent"] != "org chart of the leadership team" {
+	if got.NextToolCall.ArgsTemplate["intent"] != "SWOT analysis of the leadership team" {
 		t.Errorf("next_tool_call should carry the intent, got %+v", got.NextToolCall.ArgsTemplate)
 	}
 }

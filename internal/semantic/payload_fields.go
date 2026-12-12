@@ -463,7 +463,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindOrg: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"nodes":    {typ: "array", desc: "One root plus reporting nodes, in any order. Each node has id, name, optional title, and parent id; exactly one node omits parent.", itemKeys: orgNodeKeys, itemRequired: []string{"id", "name"}},
+		"nodes":    {typ: "array", desc: "Up to 16 reporting nodes, in any order. Each has id, name, optional title and parent id; a node with no parent is a root (several allowed), 5 levels, 8 reports each.", itemKeys: orgNodeKeys, itemRequired: []string{"id", "name"}},
 	}, compositionFields()), universalFields()),
 	KindTeam: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),

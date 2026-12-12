@@ -31,9 +31,8 @@ func TestOrgDrawsGovernanceChainFiveLevelsDeep(t *testing.T) {
 	if hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
 		t.Fatalf("degraded: %+v", result.Diagnostics)
 	}
-	cell := input.Slides[0].ShapeGrid.Rows[0].Cells[0]
-	if cell.Diagram == nil || cell.Diagram.Type != "org_chart" {
-		t.Fatalf("no org_chart diagram: %+v", cell)
+	if p := input.Slides[0].Pattern; p == nil || p.Name != "org-chart" {
+		t.Fatalf("not drawn by org-chart: %+v", input.Slides[0])
 	}
 	// Six levels is beyond the drawn budget and still degrades with every name kept.
 	chain := []any{map[string]any{"id": "n0", "name": "Board"}}

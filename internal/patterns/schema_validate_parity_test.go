@@ -284,6 +284,7 @@ var parityKnownMismatches = map[string]string{
 	"decision-tree values.nodes.[].id maxLength=24":                              parityParentRef,
 	"decision-tree values.nodes.[].parent maxLength=24":                          parityParentRef,
 	"image-hero values.image.url maxLength=1000":                                 parityImageSource,
+	"org-chart values.nodes.[].parent maxLength=24":                              parityParentRef,
 	"image-text-split values.image.focal_point.x maximum=1":                      parityImageSource,
 	"image-text-split values.image.focal_point.x minimum=0":                      parityImageSource,
 	"issue-tree values.nodes.[].id maxLength=24":                                 parityParentRef,

@@ -1,12 +1,12 @@
 package slides
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
-	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 type orgEntry struct{ id, name, title, parent string }
@@ -18,13 +18,14 @@ type orgResolution struct {
 	hard          bool
 }
 
-// A small tree is the only tree this fast path draws. svggen can prune a
-// larger one even when it is under max_nodes, which would hide named people.
+// The org-chart pattern draws every node at full size or refuses with the
+// node it could not fit, so these are the budgets it is built for; a tree past
+// them keeps every named node as an indented list.
 const (
-	orgMaxNodes    = 7
+	orgMaxNodes    = 16
 	orgMaxDepth    = 5
-	orgMaxSiblings = 4
-	orgLabelMax    = 40
+	orgMaxSiblings = 8
+	orgLabelMax    = 80
 )
 
 func resolveOrg(body map[string]any) orgResolution {
@@ -48,12 +49,13 @@ func resolveOrg(body map[string]any) orgResolution {
 		byID[e.id] = i
 		r.entries = append(r.entries, e)
 	}
+	var roots []string
 	for i, e := range r.entries {
 		if e.parent == "" {
-			if r.root != "" {
-				return orgResolution{path: fmt.Sprintf("nodes[%d].parent", i), problem: "exactly one node may omit parent", hard: true}
+			roots = append(roots, e.id)
+			if r.root == "" {
+				r.root = e.id
 			}
-			r.root = e.id
 			continue
 		}
 		if _, exists := byID[e.parent]; !exists {
@@ -62,7 +64,7 @@ func resolveOrg(body map[string]any) orgResolution {
 		r.children[e.parent] = append(r.children[e.parent], e.id)
 	}
 	if r.root == "" {
-		return orgResolution{path: "nodes", problem: "exactly one root node must omit parent", hard: true}
+		return orgResolution{path: "nodes", problem: "at least one root node must omit parent", hard: true}
 	}
 	visited := map[string]bool{}
 	var walk func(string, int)
@@ -79,13 +81,15 @@ func resolveOrg(body map[string]any) orgResolution {
 			walk(child, depth+1)
 		}
 	}
-	walk(r.root, 1)
+	for _, root := range roots {
+		walk(root, 1)
+	}
 	if len(visited) != len(r.entries) {
 		return orgResolution{path: "nodes", problem: "nodes must form one connected reporting tree without cycles", hard: true}
 	}
 	if len(r.entries) > orgMaxNodes {
 		r.path = "nodes"
-		r.problem = fmt.Sprintf("%d nodes exceed the seven-node visual budget", len(r.entries))
+		r.problem = fmt.Sprintf("%d nodes exceed the %d-node visual budget", len(r.entries), orgMaxNodes)
 		return r
 	}
 	if maxDepth > orgMaxDepth {
@@ -96,17 +100,17 @@ func resolveOrg(body map[string]any) orgResolution {
 	for i, e := range r.entries {
 		if utf8.RuneCountInString(e.name) > orgLabelMax {
 			r.path = fmt.Sprintf("nodes[%d].name", i)
-			r.problem = "name exceeds 40 characters"
+			r.problem = fmt.Sprintf("name exceeds %d characters", orgLabelMax)
 			return r
 		}
 		if utf8.RuneCountInString(e.title) > orgLabelMax {
 			r.path = fmt.Sprintf("nodes[%d].title", i)
-			r.problem = "title exceeds 40 characters"
+			r.problem = fmt.Sprintf("title exceeds %d characters", orgLabelMax)
 			return r
 		}
 		if len(r.children[e.id]) > orgMaxSiblings {
 			r.path = fmt.Sprintf("nodes[%d]", i)
-			r.problem = "node has more than four direct reports"
+			r.problem = fmt.Sprintf("node has more than %d direct reports", orgMaxSiblings)
 			return r
 		}
 	}
@@ -156,31 +160,24 @@ func CompileOrg(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if r.problem != "" || in.Layout == "content" {
 		return compileOrgFallback(in)
 	}
-	byID := map[string]orgEntry{}
+	nodes := make([]map[string]any, 0, len(r.entries))
 	for _, e := range r.entries {
-		byID[e.id] = e
-	}
-	var build func(string) map[string]any
-	build = func(id string) map[string]any {
-		e := byID[id]
-		node := map[string]any{"name": e.name}
+		node := map[string]any{"id": e.id, "name": e.name}
 		if e.title != "" {
 			node["title"] = e.title
 		}
-		if children := r.children[id]; len(children) > 0 {
-			nested := make([]any, 0, len(children))
-			for _, child := range children {
-				nested = append(nested, build(child))
-			}
-			node["children"] = nested
+		if e.parent != "" {
+			node["parent"] = e.parent
 		}
-		return node
+		nodes = append(nodes, node)
 	}
-	// One-cell grid on blank-title, like every other content kind, so the
-	// title keeps one position across the deck (go-slide-creator-ngbnf).
-	slide := blankTitleCellSlide(&deckinput.GridCellInput{Diagram: &types.DiagramSpec{Type: "org_chart", Data: map[string]any{"root": build(r.root)}, Alt: visualAltText(in)}})
+	values, err := json.Marshal(map[string]any{"nodes": nodes})
+	if err != nil {
+		return nil, nil, fmt.Errorf("marshal org-chart values: %w", err)
+	}
+	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title", Pattern: &deckinput.PatternInput{Name: "org-chart", Values: values}}
 	links := titleLink(slide, in)
-	links = append(links, SourceLink{RawPath: in.rawSlide() + blankTitleCellPath + ".diagram.data.root", SemanticPath: in.semSlide() + ".nodes"})
+	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.nodes", SemanticPath: in.semSlide() + ".nodes"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
 }

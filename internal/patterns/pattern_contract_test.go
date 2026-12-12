@@ -115,6 +115,7 @@ var pinnedPatternVersions = map[string]int{
 	"image-text-split":             1,
 	"ipo-flow":                     1,
 	"issue-tree":                   1,
+	"org-chart":                    1,
 	"journey-maturity-model":       1,
 	"kpi-2up":                      2,
 	"kpi-3up":                      2,

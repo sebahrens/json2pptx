@@ -201,7 +201,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindOrg: {
 		Kind:           KindOrg,
-		Summary:        "A reporting or governance tree. Up to seven people or bodies across up to five levels render as org_chart; larger trees degrade to an indented list so no named node is hidden.",
+		Summary:        "A reporting or governance tree. Up to sixteen people or bodies across five levels, one or more roots, draw at full size; a tree past that degrades to an indented list so no named node is hidden.",
 		RequiredFields: []string{"nodes"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},

@@ -55,7 +55,6 @@ func TestConsultingTreesRejectCyclesAndDeepTrees(t *testing.T) {
 	p, _ := Default().Get("issue-tree")
 	for _, raw := range []string{
 		`{"nodes":[{"id":"a","parent":"b","label":"a"},{"id":"b","parent":"a","label":"b"},{"id":"c","label":"c"}]}`,
-		`{"nodes":[{"id":"a","label":"a"},{"id":"b","label":"b"},{"id":"c","parent":"a","label":"c"}]}`,
 		`{"nodes":[{"id":"a","label":"a"},{"id":"b","parent":"a","label":"b"},{"id":"c","parent":"b","label":"c"},{"id":"d","parent":"c","label":"d"},{"id":"e","parent":"d","label":"e"}]}`,
 	} {
 		v := p.NewValues()
@@ -63,6 +62,20 @@ func TestConsultingTreesRejectCyclesAndDeepTrees(t *testing.T) {
 		if err := p.Validate(v, nil, nil); err == nil {
 			t.Fatalf("accepted %s", raw)
 		}
+	}
+}
+
+// A decision or issue tree may open with more than one root: sequential
+// decisions need no invented parent (go-slide-creator-56kt4).
+func TestConsultingTreesAcceptSeveralRoots(t *testing.T) {
+	for _, name := range []string{"issue-tree", "decision-tree"} {
+		p, _ := Default().Get(name)
+		v := p.NewValues()
+		_ = json.Unmarshal([]byte(`{"nodes":[{"id":"a","label":"a"},{"id":"b","label":"b"},{"id":"c","parent":"a","label":"c"}]}`), v)
+		if err := p.Validate(v, nil, nil); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		mustExpand(t, p, ExpandContext{}, v, nil)
 	}
 }
 func TestConsultingSpectrumDenseMarkersRefuseWithoutDropping(t *testing.T) {

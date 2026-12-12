@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid e52c51e46b23a515
-exemplar+empty-overrides	validate=ok expand=grid e52c51e46b23a515
+exemplar	validate=ok expand=grid f07d700cd491e5d9
+exemplar+empty-overrides	validate=ok expand=grid f07d700cd491e5d9
 zero-values	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values': missing property 'nodes'"} src="" authored=false
 values-nil/validate	ERR issue-tree: values must be an object
 values-nil/expand	expand-err ERR issue-tree: values must be an object
@@ -43,7 +43,7 @@ values.nodes/empty-object	validate=VE {"pattern":"issue-tree","path":"values","c
 values.nodes/bogus-enum	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes': got string, want array"} src="" authored=false
 values.nodes/repeat-1	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes': minItems: got 1, want 3"} src="" authored=false
 values.nodes/repeat-2	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes': minItems: got 2, want 3"} src="" authored=false
-values.nodes/repeat-3	validate=ok expand=grid e52c51e46b23a515
+values.nodes/repeat-3	validate=ok expand=grid f07d700cd491e5d9
 values.nodes/repeat-5	validate=ERR duplicate tree node id "root"
 values.nodes/repeat-7	validate=ERR duplicate tree node id "root"
 values.nodes/repeat-9	validate=ERR duplicate tree node id "root"
@@ -147,10 +147,10 @@ values.nodes[1].label/bool	validate=VE {"pattern":"issue-tree","path":"values","
 values.nodes[1].label/empty-array	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes/1/label': got array, want string"} src="" authored=false
 values.nodes[1].label/empty-object	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes/1/label': got object, want string"} src="" authored=false
 values.nodes[1].label/bogus-enum	validate=ok
-values.nodes[1].parent/delete	validate=ERR tree requires one root and 2–4 levels
+values.nodes[1].parent/delete	validate=ok
 values.nodes[1].parent/null	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes/1/parent': got null, want string"} src="" authored=false
-values.nodes[1].parent/empty-string	validate=ERR tree requires one root and 2–4 levels
-values.nodes[1].parent/blank-string	validate=ERR tree requires one root and 2–4 levels
+values.nodes[1].parent/empty-string	validate=ok
+values.nodes[1].parent/blank-string	validate=ok
 values.nodes[1].parent/long-string	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes/1/parent': maxLength: got 300, want 24"} src="" authored=false
 values.nodes[1].parent/huge-string	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes/1/parent': maxLength: got 2,000, want 24"} src="" authored=false
 values.nodes[1].parent/num-neg	validate=VE {"pattern":"issue-tree","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/issue-tree#'\n- at '/values/nodes/1/parent': got number, want string"} src="" authored=false

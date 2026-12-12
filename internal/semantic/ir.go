@@ -285,7 +285,13 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		role: RoleAnalysis, family: FamilyComparison, density: DensityMedium, layout: "blank-title",
 		pattern: slides.PillarsPattern,
 	},
-	KindOrg: {role: RoleAnalysis, family: FamilyProcess, density: DensityMedium, layout: "blank-title"},
+	KindOrg: {role: RoleAnalysis, family: FamilyProcess, density: DensityMedium, layout: "blank-title",
+		pattern: func(body map[string]any) string {
+			if slides.OrgFits(body) {
+				return "org-chart"
+			}
+			return ""
+		}},
 	KindStat: {
 		// One number is the lightest slide in the deck and it is there to make a
 		// point, not to lay out evidence in parts. It shares the big-number

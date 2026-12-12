@@ -11,13 +11,13 @@ func init() {
 	}
 }
 func consultingListPatterns() []*consultingPattern {
-	item := visualObject(map[string]*Schema{"label": visualString(120), "state": EnumSchema("done", "open", "blocked"), "detail": StringSchema(180)}, "label", "state")
+	item := visualObject(map[string]*Schema{"label": visualString(120), "state": EnumSchema("done", "open", "blocked"), "detail": StringSchema(180)}, "label")
 	column := visualObject(map[string]*Schema{"heading": StringSchema(60), "paragraphs": visualArray(visualString(700), 1, 4)}, "paragraphs")
 	box := visualObject(map[string]*Schema{"heading": visualString(60), "bullets": visualArray(visualString(180), 2, 5)}, "heading", "bullets")
 	horizon := visualObject(map[string]*Schema{"title": visualString(60), "timeframe": visualString(40), "items": visualArray(visualString(140), 1, 4)}, "title", "timeframe", "items")
 	source := visualObject(map[string]*Schema{"text": visualString(220), "url": StringSchema(300)}, "text")
 	return []*consultingPattern{
-		{name: "checklist", useWhen: "Prefer this for done/open/blocked requirements; use status-board instead when each workstream needs several status dimensions.", category: "narrative", exemplar: checklistExemplar, keywords: []string{"checklist", "tick list", "requirements checklist"}, rationale: "Done/open/blocked requirements retain explicit state and supporting text", description: "3–10 explicit done/open/blocked requirements with optional detail, at 12pt or refused when the frame is too short", valuesSchema: visualObject(map[string]*Schema{"items": visualArray(item, 3, 10)}, "items"), example: map[string]any{"items": []any{map[string]any{"label": "Owners agreed", "state": "done"}, map[string]any{"label": "Test results", "state": "open"}, map[string]any{"label": "Approval", "state": "blocked"}}}, draw: drawConsultingChecklist},
+		{name: "checklist", useWhen: "Prefer this for a list of requirements, each optionally done/open/blocked; use status-board instead when each workstream needs several status dimensions.", category: "narrative", exemplar: checklistExemplar, keywords: []string{"checklist", "tick list", "requirements checklist"}, rationale: "Done/open/blocked requirements retain explicit state and supporting text", description: "3–10 requirements, each with an optional done/open/blocked state (no state: a plain marker and no status text) and optional detail, at 12pt or refused when the frame is too short", valuesSchema: visualObject(map[string]*Schema{"items": visualArray(item, 3, 10)}, "items"), example: map[string]any{"items": []any{map[string]any{"label": "Owners agreed", "state": "done"}, map[string]any{"label": "Test results", "state": "open"}, map[string]any{"label": "Approval", "state": "blocked"}}}, draw: drawConsultingChecklist},
 		{name: "prose-2col", useWhen: "Prefer this for running paragraphs in two columns; use comparison-2col instead for aligned pairs of comparable facts.", category: "narrative", exemplar: prose2colExemplar, keywords: []string{"running prose", "memo", "two column prose"}, rationale: "Two readable prose columns with optional headings", description: "Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(column, 2, 2)}, "columns"), example: map[string]any{"columns": []any{map[string]any{"heading": "What changed", "paragraphs": []any{"Demand has shifted toward managed services."}}, map[string]any{"heading": "What follows", "paragraphs": []any{"Build delivery capacity before adding new markets."}}}}, draw: drawConsultingProse},
 		{name: "ipo-flow", useWhen: "Prefer this for exactly three input, process and output boxes; use process-flow instead for a longer sequence of individual steps.", category: "structural", keywords: []string{"input process output", "ipo flow", "inputs and outputs"}, rationale: "Three headed boxes with supporting bullet lists and connecting arrows", description: "Input → process → output: exactly three headed boxes, each with 2–5 bullets and native arrow connectors", valuesSchema: visualObject(map[string]*Schema{"boxes": visualArray(box, 3, 3)}, "boxes"), example: map[string]any{"boxes": []any{map[string]any{"heading": "Input", "bullets": []any{"Requests", "Evidence"}}, map[string]any{"heading": "Process", "bullets": []any{"Assess", "Decide"}}, map[string]any{"heading": "Output", "bullets": []any{"Owner", "Next action"}}}}, draw: drawConsultingIPO},
 		{name: "three-horizons", useWhen: "Prefer this for core, adjacent and future growth initiatives across three horizons; use timeline-vertical instead for dated milestones.", category: "structural", keywords: []string{"three horizons", "growth horizons", "s curve"}, rationale: "Three ascending growth bands, each with a timeframe and initiatives", description: "Three ascending strategy bands, each with title, timeframe and 1–4 initiatives", valuesSchema: visualObject(map[string]*Schema{"horizons": visualArray(horizon, 3, 3)}, "horizons"), example: map[string]any{"horizons": []any{map[string]any{"title": "Horizon 1", "timeframe": "Now", "items": []any{"Protect the core"}}, map[string]any{"title": "Horizon 2", "timeframe": "Next", "items": []any{"Scale adjacencies"}}, map[string]any{"title": "Horizon 3", "timeframe": "Future", "items": []any{"Create new engines"}}}}, draw: drawConsultingHorizons},
@@ -25,6 +25,17 @@ func consultingListPatterns() []*consultingPattern {
 	}
 }
 func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
+	var err error
+	// The larger body size when every row holds its text, else the 12pt floor.
+	for _, pt := range []float64{scaleSubheadPt, scaleBodyPt} {
+		c.layers = nil
+		if err = drawChecklistAt(c, v, pt); err == nil {
+			return nil
+		}
+	}
+	return err
+}
+func drawChecklistAt(c *consultingCanvas, v map[string]any, pt float64) error {
 	items := visualItems(v, "items")
 	columns := 1
 	if len(items) > 6 {
@@ -44,12 +55,20 @@ func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
 		y := float64(row) * rowH
 		state := visualStr(item, "state")
 		diam := 10.0
-		if err := c.shape(x+5, y+rowH/2-diam/2, diam, diam, "ellipse", colors[state], nil); err != nil {
+		// A state draws a coloured dot and is named in words; no state, no
+		// status: a plain square marker and the label alone.
+		marker, label := "rect", visualStr(item, "label")
+		fill := treeFill("accent1", 50000, 50000)
+		if state != "" {
+			marker, label = "ellipse", label+" — "+state
+			fill = visualRaw(colors[state])
+		}
+		if err := c.shapeFill(x+5, y+rowH/2-diam/2, diam, diam, marker, fill, nil); err != nil {
 			return err
 		}
-		lines := []textPara{visualP(visualStr(item, "label")+" — "+state, 12, true)}
+		lines := []textPara{visualP(label, pt, true)}
 		if detail := visualStr(item, "detail"); detail != "" {
-			lines = append(lines, visualP(detail, 12, false))
+			lines = append(lines, visualP(detail, pt, false))
 		}
 		if err := c.text(x+20, y, width-20, rowH, lines); err != nil {
 			return err
