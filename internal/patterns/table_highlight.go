@@ -977,16 +977,18 @@ func (l *thLayout) fit() {
 
 // thGrowSteps are the table type steps above the consulting default, header /
 // body / detail, largest first, per the deck's type scale: a short matrix is
-// set in 14pt rows under a 12pt header (18 / 14 under presentation) instead of
-// a strip of 12pt rows (go-slide-creator-byh7s). Compact has none.
+// set in 14pt rows (18 under presentation) instead of a strip of 12pt rows
+// (go-slide-creator-byh7s). The header labels and the option names are bold
+// peers at the default step, so they grow together and share one size at every
+// step. Compact has none.
 func thGrowSteps(ctx ExpandContext) [][3]float64 {
 	switch ctx.typeScaleMode() {
 	case typeScalePresentation:
-		return [][3]float64{{scaleSubheadPt, scaleLeadPt, scaleSubheadPt}, {scaleBodyPt, scaleSubheadPt, scaleBodyPt}}
+		return [][3]float64{{scaleLeadPt, scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleSubheadPt, scaleBodyPt}}
 	case typeScaleCompact:
 		return nil
 	}
-	return [][3]float64{{scaleBodyPt, scaleSubheadPt, scaleBodyPt}}
+	return [][3]float64{{scaleSubheadPt, scaleSubheadPt, scaleBodyPt}}
 }
 
 // growStep sets the largest type step above the default at which the table

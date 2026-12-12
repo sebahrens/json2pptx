@@ -62,9 +62,12 @@ func TestTableTotalsContractAndRenderedCells(t *testing.T) {
 		name          string
 		value         any
 		include, bold bool
-	}{{"true", true, true, true}, {"false", false, true, false}, {"omitted", nil, false, false}, {"string", "true", true, false}} {
+		last          string
+	}{{"true", true, true, true, "Total"}, {"false", false, true, false, "Combined"}, {"omitted", nil, false, false, "Combined"}, {"string", "true", true, false, "Total"},
+		// An unlabelled last line is never restyled as a total (advisory finding only).
+		{"unlabelled", true, true, false, "Combined"}} {
 		t.Run(tc.name, func(t *testing.T) {
-			item := map[string]any{"kind": "table", "title": "Revenue by team", "headers": []any{"Team", "Revenue"}, "rows": []any{[]any{"North", "100"}, []any{"South", "200"}, []any{"Combined", "300"}}}
+			item := map[string]any{"kind": "table", "title": "Revenue by team", "headers": []any{"Team", "Revenue"}, "rows": []any{[]any{"North", "100"}, []any{"South", "200"}, []any{tc.last, "300"}}}
 			if tc.include {
 				item["totals_row"] = tc.value
 			}
@@ -107,7 +110,7 @@ func TestTableTotalsContractAndRenderedCells(t *testing.T) {
 				t.Fatalf("got %d table rows", len(rows))
 			}
 			cells := regexp.MustCompile(`(?s)<a:tc>.*?</a:tc>`).FindAllString(rows[3], -1)
-			if len(cells) != 2 || !strings.Contains(cells[0], "Combined") || !strings.Contains(cells[1], ">300<") {
+			if len(cells) != 2 || !strings.Contains(cells[0], tc.last) || !strings.Contains(cells[1], ">300<") {
 				t.Fatalf("wrong last row: %s", rows[3])
 			}
 			bold := strings.Contains(cells[1], `b="1"`)

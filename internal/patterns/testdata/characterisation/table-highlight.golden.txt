@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
+exemplar	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
 zero-values	validate=VE {"pattern":"table-highlight","path":"criteria","code":"min_items","message":"table-highlight: criteria must contain at least 2 items, got 0 (hint: one criterion is a ranking — use horizontal-bar-with-callouts)","fix":{"kind":"add_items","params":{"min_items":2,"path":"criteria"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options","code":"min_items","message":"table-highlight: options must contain at least 2 items, got 0 (hint: describe a single option with card-grid or stat-hero)","fix":{"kind":"add_items","params":{"min_items":2,"path":"options"}}} src="" authored=false
 values-nil/validate	ERR table-highlight: values must be *TableHighlightValues, got <nil>
 values-nil/expand	expand-err ERR table-highlight: values must be *TableHighlightValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ERR table-highlight: overrides must be *TableHighlightOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR table-highlight: overrides must be *TableHighlightOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR table-highlight: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 25694ed87ab37bc1 warnings=[]
+cell-overrides-string/expand	grid c8534ba0c71b4fcc warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"table-highlight","path":"cell_overrides[0]","code":"unknown_key","message":"table-highlight: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 25694ed87ab37bc1 warnings=[]
+cell-overrides-struct/expand	grid c8534ba0c71b4fcc warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"table-highlight","path":"cell_overrides[999]","code":"out_of_range","message":"table-highlight: cell_overrides key 999 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 25694ed87ab37bc1 warnings=[]
+cell-overrides-far-index/expand	grid c8534ba0c71b4fcc warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"table-highlight","path":"cell_overrides[-1]","code":"out_of_range","message":"table-highlight: cell_overrides key -1 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 25694ed87ab37bc1 warnings=[]
+cell-overrides-neg-index/expand	grid c8534ba0c71b4fcc warnings=[]
 values.criteria/delete	validate=VE {"pattern":"table-highlight","path":"criteria","code":"min_items","message":"table-highlight: criteria must contain at least 2 items, got 0 (hint: one criterion is a ranking — use horizontal-bar-with-callouts)","fix":{"kind":"add_items","params":{"min_items":2,"path":"criteria"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[0].scores","code":"count_mismatch","message":"table-highlight: options[0].scores must contain exactly 0 items, got 4 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":0,"path":"options[0].scores"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[1].scores","code":"count_mismatch","message":"table-highlight: options[1].scores must contain exactly 0 items, got 4 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":0,"path":"options[1].scores"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[2].scores","code":"count_mismatch","message":"table-highlight: options[2].scores must contain exactly 0 items, got 4 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":0,"path":"options[2].scores"}}} src="" authored=false
 values.criteria/null	validate=VE {"pattern":"table-highlight","path":"criteria","code":"min_items","message":"table-highlight: criteria must contain at least 2 items, got 0 (hint: one criterion is a ranking — use horizontal-bar-with-callouts)","fix":{"kind":"add_items","params":{"min_items":2,"path":"criteria"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[0].scores","code":"count_mismatch","message":"table-highlight: options[0].scores must contain exactly 0 items, got 4 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":0,"path":"options[0].scores"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[1].scores","code":"count_mismatch","message":"table-highlight: options[1].scores must contain exactly 0 items, got 4 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":0,"path":"options[1].scores"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[2].scores","code":"count_mismatch","message":"table-highlight: options[2].scores must contain exactly 0 items, got 4 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":0,"path":"options[2].scores"}}} src="" authored=false
 values.criteria/empty-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.criteria of type []patterns.TableHighlightCriterion
@@ -105,7 +105,7 @@ values.criteria[1].label/bool	decode: table-highlight: criteria entries must be 
 values.criteria[1].label/empty-array	decode: table-highlight: criteria entries must be a string or {label, scale}: json: cannot unmarshal array into Go struct field plain.label of type string
 values.criteria[1].label/empty-object	decode: table-highlight: criteria entries must be a string or {label, scale}: json: cannot unmarshal object into Go struct field plain.label of type string
 values.criteria[1].label/bogus-enum	validate=ok
-values.highlight_label/delete	validate=ok expand=grid d2f1e4c7e0c0d804 warnings=[]
+values.highlight_label/delete	validate=ok expand=grid 4fcbfcccdef9eccb warnings=[]
 values.highlight_label/null	validate=ok
 values.highlight_label/empty-string	validate=ok
 values.highlight_label/blank-string	validate=ok
@@ -119,7 +119,7 @@ values.highlight_label/bool	decode: json: cannot unmarshal bool into Go struct f
 values.highlight_label/empty-array	decode: json: cannot unmarshal array into Go struct field TableHighlightValues.highlight_label of type string
 values.highlight_label/empty-object	decode: json: cannot unmarshal object into Go struct field TableHighlightValues.highlight_label of type string
 values.highlight_label/bogus-enum	validate=ok
-values.highlight_row/delete	validate=ok expand=grid 1effd6da2b3bd957 warnings=[]
+values.highlight_row/delete	validate=ok expand=grid 62a5c643f5bbbcfa warnings=[]
 values.highlight_row/null	validate=ok
 values.highlight_row/empty-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.highlight_row of type int
 values.highlight_row/blank-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.highlight_row of type int
@@ -148,14 +148,14 @@ values.options/empty-array	validate=VE {"pattern":"table-highlight","path":"opti
 values.options/empty-object	decode: json: cannot unmarshal object into Go struct field TableHighlightValues.options of type []patterns.TableHighlightOption
 values.options/bogus-enum	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.options of type []patterns.TableHighlightOption
 values.options/repeat-1	validate=VE {"pattern":"table-highlight","path":"options","code":"min_items","message":"table-highlight: options must contain at least 2 items, got 1 (hint: describe a single option with card-grid or stat-hero)","fix":{"kind":"add_items","params":{"min_items":2,"path":"options"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"highlight_row","code":"out_of_range","message":"table-highlight: highlight_row must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"highlight_row"}}} src="" authored=false
-values.options/repeat-2	validate=ok expand=grid 393f0497f7d3e638 warnings=[]
-values.options/repeat-3	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
+values.options/repeat-2	validate=ok expand=grid d52b90151ce99510 warnings=[]
+values.options/repeat-3	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
 values.options/repeat-5	validate=ok expand=grid ca8d8acba0cac30a warnings=[]
 values.options/repeat-7	validate=VE {"pattern":"table-highlight","path":"options","code":"max_items","message":"table-highlight: options must contain at most 6 items, got 7 (hint: shortlist to 6 options or split across slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"options"}}} src="" authored=false
 values.options/repeat-9	validate=VE {"pattern":"table-highlight","path":"options","code":"max_items","message":"table-highlight: options must contain at most 6 items, got 9 (hint: shortlist to 6 options or split across slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"options"}}} src="" authored=false
 values.options/repeat-13	validate=VE {"pattern":"table-highlight","path":"options","code":"max_items","message":"table-highlight: options must contain at most 6 items, got 13 (hint: shortlist to 6 options or split across slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"options"}}} src="" authored=false
 values.options/repeat-25	validate=VE {"pattern":"table-highlight","path":"options","code":"max_items","message":"table-highlight: options must contain at most 6 items, got 25 (hint: shortlist to 6 options or split across slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"options"}}} src="" authored=false
-values.options[0]/delete	validate=ok expand=grid 6635882293c49a87 warnings=[]
+values.options[0]/delete	validate=ok expand=grid 298e66f8e775c4ff warnings=[]
 values.options[0]/null	validate=VE {"pattern":"table-highlight","path":"options[0].name","code":"required","message":"table-highlight: options[0].name is required","fix":{"kind":"provide_value","params":{"path":"options[0].name"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[0].scores","code":"count_mismatch","message":"table-highlight: options[0].scores must contain exactly 4 items, got 0 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":4,"path":"options[0].scores"}}} src="" authored=false
 values.options[0]/empty-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.options of type patterns.TableHighlightOption
 values.options[0]/blank-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.options of type patterns.TableHighlightOption
@@ -247,7 +247,7 @@ values.options[0].scores[1]/bool	decode: table-highlight: score must be a string
 values.options[0].scores[1]/empty-array	decode: table-highlight: score must be a string or number, got []
 values.options[0].scores[1]/empty-object	decode: table-highlight: score must be a string or number, got {}
 values.options[0].scores[1]/bogus-enum	validate=VE {"pattern":"table-highlight","path":"options[0].scores[1]","code":"out_of_range","message":"table-highlight: options[0].scores[1] = \"bogus\" is not a valid harvey score (integer 0-4, none / quarter / half / three-quarter / full, or \"-\")","fix":{"kind":"provide_value","params":{"path":"options[0].scores[1]"}}} src="" authored=false
-values.options[1]/delete	validate=ok expand=grid 3dd2aaa5c207ba49 warnings=[]
+values.options[1]/delete	validate=ok expand=grid 5be7f06b3086f78e warnings=[]
 values.options[1]/null	validate=VE {"pattern":"table-highlight","path":"options[1].name","code":"required","message":"table-highlight: options[1].name is required","fix":{"kind":"provide_value","params":{"path":"options[1].name"}}} src="" authored=false || VE {"pattern":"table-highlight","path":"options[1].scores","code":"count_mismatch","message":"table-highlight: options[1].scores must contain exactly 4 items, got 0 (one score per criterion)","fix":{"kind":"resize_list","params":{"count":4,"path":"options[1].scores"}}} src="" authored=false
 values.options[1]/empty-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.options of type patterns.TableHighlightOption
 values.options[1]/blank-string	decode: json: cannot unmarshal string into Go struct field TableHighlightValues.options of type patterns.TableHighlightOption
@@ -404,12 +404,12 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TableHighlightOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TableHighlightOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TableHighlightOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 93a16d9bac6c1147 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid d0c17451cc8ac1b7 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid b1da8f8ae8e184ec warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
+cell-expand.all[0]	validate=ok expand=grid be4e96ec18b6a05b warnings=[]
+cell-expand.all[1]	validate=ok expand=grid cf592a0dcd193be5 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 3edee58127137cc0 warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[3]","code":"out_of_range","message":"table-highlight: cell_overrides key 3 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[4]","code":"out_of_range","message":"table-highlight: cell_overrides key 4 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[5]","code":"out_of_range","message":"table-highlight: cell_overrides key 5 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -421,9 +421,9 @@ cell-expand.all[10]	validate=VE {"pattern":"table-highlight","path":"cell_overri
 cell-expand.all[11]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[11]","code":"out_of_range","message":"table-highlight: cell_overrides key 11 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[12]","code":"out_of_range","message":"table-highlight: cell_overrides key 12 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[13]","code":"out_of_range","message":"table-highlight: cell_overrides key 13 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 57062b7e5969ad01 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 25694ed87ab37bc1 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid b8c4fc916583c37d warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 80e43c383cd85397 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid c8534ba0c71b4fcc warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid b30ec78b8c26c969 warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[3]","code":"out_of_range","message":"table-highlight: cell_overrides key 3 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[4]","code":"out_of_range","message":"table-highlight: cell_overrides key 4 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[5]","code":"out_of_range","message":"table-highlight: cell_overrides key 5 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -435,9 +435,9 @@ cell-expand.bar[10]	validate=VE {"pattern":"table-highlight","path":"cell_overri
 cell-expand.bar[11]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[11]","code":"out_of_range","message":"table-highlight: cell_overrides key 11 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[12]","code":"out_of_range","message":"table-highlight: cell_overrides key 12 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[13]","code":"out_of_range","message":"table-highlight: cell_overrides key 13 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 12abb078c7bdfc00 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid df4f7dee933c3ec7 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 7d69ee8d7e429f60 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid aef44965ff6e7de0 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 23d0299f85b6b63a warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 92857d79b152273c warnings=[]
 cell-expand.text[3]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[3]","code":"out_of_range","message":"table-highlight: cell_overrides key 3 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.text[4]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[4]","code":"out_of_range","message":"table-highlight: cell_overrides key 4 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"table-highlight","path":"cell_overrides[5]","code":"out_of_range","message":"table-highlight: cell_overrides key 5 out of range [0,2] (index = option row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

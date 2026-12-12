@@ -572,10 +572,7 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 	colW := b.colWPt()
 	textW := colW - 2*defaultShapeInsetLRPt
 	margin := 2*defaultShapeInsetTBPt - rowPadTrimPt(fit.rowPad)
-	dateSize := math.Max(phaseRoadmapDatePt, descSize)
-	if b.bodyAuthored {
-		dateSize = b.bodySize
-	}
+	dateSize := b.dateSize(fit, descSize)
 	need := 0.0
 	cells := make([]*jsonschema.GridCellInput, len(b.vals.Phases))
 	for i, p := range b.vals.Phases {
@@ -622,6 +619,21 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 		need = math.Max(need, math.Max(math.Round(model+margin), math.Ceil(writtenNeedOrOverflowPt(ctx.Theme.BodyFont, text, colW))))
 	}
 	return jsonschema.GridRowInput{MinHeight: need, MaxHeight: need, Cells: cells}, need
+}
+
+// dateSize is the size of a panel's date range, the bold lead over its
+// description. The phase name in the band over it is its peer (one bold lead
+// per column), so the date never sets larger than the name does: a date at 18pt
+// under a 14pt name is one role at two sizes.
+func (b phaseRoadmapBuild) dateSize(fit phaseRoadmapFit, descSize float64) float64 {
+	if b.bodyAuthored {
+		return b.bodySize
+	}
+	size := math.Max(phaseRoadmapDatePt, descSize)
+	if !b.headerAuthored {
+		size = math.Min(size, b.chevrons(fit).labelPt)
+	}
+	return size
 }
 
 // overridden applies the cell override at idx to one part of a panel's text
@@ -1045,7 +1057,13 @@ func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
 		// the body size, largest first: 18pt under presentation, 14pt under
 		// comfortable, none under compact (go-slide-creator-byh7s).
 		for _, lead := range phaseRoadmapLeadSizes(b.ctx) {
-			if t := b.layoutAt(steps[0], lead); t.fits() && t.panelPt*phaseRoadmapLeadHeadroom <= t.areaPt-(t.needPt-t.panelPt) {
+			// The phase names grow with the date ranges over the panels: one
+			// bold lead per column, one size.
+			fit := steps[0]
+			if !b.headerAuthored && lead > b.headerSize {
+				fit.headerSize = lead
+			}
+			if t := b.layoutAt(fit, lead); t.fits() && t.panelPt*phaseRoadmapLeadHeadroom <= t.areaPt-(t.needPt-t.panelPt) {
 				return t
 			}
 		}
@@ -1164,7 +1182,7 @@ func phaseRoadmapFitWarnings(b phaseRoadmapBuild) []string {
 	dateH := 0.0
 	for _, p := range vals.Phases {
 		if p.DateLabel != "" {
-			dateH = math.Max(dateH, phaseRoadmapDateGapPt+sizedTextHeightPt(b.ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: math.Max(phaseRoadmapDatePt, t.descPt), bold: true}))
+			dateH = math.Max(dateH, phaseRoadmapDateGapPt+sizedTextHeightPt(b.ctx.Theme.BodyFont, textW, textParagraph{text: p.DateLabel, size: b.dateSize(t.fit, t.descPt), bold: true}))
 		}
 	}
 	lines := int(math.Floor((t.areaPt - (t.needPt - t.panelPt) - margin - dateH) / lineH))
