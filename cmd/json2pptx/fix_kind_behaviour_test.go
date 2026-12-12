@@ -187,3 +187,28 @@ func TestProposeRepairsBucketsAdvisoryFindings(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A CONTENT_OVER_CHROME finding that names a height cap is repairable as the
+// finding says (go-slide-creator-jw11a): its fix.kind and fix.params go to
+// repair_slide unchanged, the pattern slide takes the cap and re-expands. A
+// raw shape_grid has no height budget to cap, so the repair refuses it and
+// says where the bounds are, as the finding's `review` fix does.
+func TestRepairAppliesTheChromeFindingsCap(t *testing.T) {
+	f := patterns.ContentOverChrome("/slides/0", 1, `shape "Foundation row"`, `artwork "Logo tab"`, 0.7, 88)
+	if f.Fix == nil || f.Fix.Kind != "set_max_height_pct" {
+		t.Fatalf("fix = %+v, want set_max_height_pct", f.Fix)
+	}
+	input := patternSlideInput("card-grid", map[string]any{"columns": 2, "rows": 1})
+	input.Slides[0].ShapeGrid = &ShapeGridInput{}
+	result := applyRepairFix(&input, 0, repairFixInput{Kind: f.Fix.Kind, Params: f.Fix.Params})
+	if !result.Applied {
+		t.Fatalf("the finding's own fix did not apply: %q", result.Message)
+	}
+	if got := input.Slides[0].Pattern.MaxHeightPct; got != 88 || input.Slides[0].ShapeGrid != nil {
+		t.Errorf("max_height_pct = %v, grid cleared = %v; want 88 and a cleared grid", got, input.Slides[0].ShapeGrid == nil)
+	}
+	raw := PresentationInput{Template: "midnight-blue", Slides: []SlideInput{{LayoutID: "slideLayout2", ShapeGrid: &ShapeGridInput{}}}}
+	if r := applyRepairFix(&raw, 0, repairFixInput{Kind: f.Fix.Kind, Params: f.Fix.Params}); r.Applied || !strings.Contains(r.Message, "bounds") {
+		t.Errorf("raw shape_grid: applied=%v message=%q", r.Applied, r.Message)
+	}
+}

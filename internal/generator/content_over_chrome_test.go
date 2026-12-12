@@ -78,3 +78,25 @@ func TestWrapExhibitGroup(t *testing.T) {
 		t.Error("a slide with pictures keeps its shapes loose")
 	}
 }
+
+// The cap a CONTENT_OVER_CHROME finding recommends (go-slide-creator-jw11a)
+// must end the re-expanded pattern above the artwork: with the iowa-32 footer
+// (logo tab and black band from 6.27M EMU down) and a content frame the
+// profile misread as running 0.7M EMU into it, set_max_height_pct at the
+// reported value places the pattern's bottom edge clear of the artwork; a
+// frame that already ends above it gets no cap (the fix is then `review`).
+func TestHeightCapPctClearsTheArtwork(t *testing.T) {
+	const artTop, contentY = int64(6270000), int64(1686757)
+	for _, contentCY := range []int64{4900000, 4700000, 4600000} {
+		pct := heightCapPct(artTop, contentY, contentCY)
+		if pct < 20 || pct >= 100 {
+			t.Fatalf("CY %d: cap = %d, want a cap in [20,100)", contentCY, pct)
+		}
+		if bottom := contentY + contentCY*int64(pct)/100; bottom > artTop-6*12700 || bottom <= contentY {
+			t.Errorf("CY %d: capped bottom %d does not clear the artwork at %d", contentCY, bottom, artTop)
+		}
+	}
+	if pct := heightCapPct(artTop, contentY, 4256843); pct != 0 {
+		t.Errorf("a frame ending at %d, above the artwork, got cap %d", contentY+4256843, pct)
+	}
+}
