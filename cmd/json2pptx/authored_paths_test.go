@@ -169,10 +169,11 @@ func TestExpandedDeckFindingsAreAuthored(t *testing.T) {
 		}, never: []string{"/slides"}},
 		{name: "compose and pattern grids", deck: expandedGridsDeck, want: []string{
 			// The banner wraps the measured body; segment 2 follows two seam pairs.
-			// Only findings that measure no text are pinned: a font decides
+			// A vertical stack with a chart and a content pane is measured: a spacer row
+			// sits between panes, so segment 1 is row 3. Only findings that measure no text are pinned: a font decides
 			// the others.
 			"INPUT.MISSING_ALT_TEXT @ /slides/1/compose/segments/2/diagram #2 <- /slides/1/shape_grid/rows/1/cells/0/grid/rows/6/cells/0/grid/rows/0/cells/0/diagram",
-			"INPUT.MISSING_ALT_TEXT @ /slides/2/compose/segments/1/compose/segments/1/diagram #3 <- /slides/2/shape_grid/rows/0/cells/1/grid/rows/1/cells/0/grid/rows/0/cells/0/diagram",
+			"INPUT.MISSING_ALT_TEXT @ /slides/2/compose/segments/1/compose/segments/1/diagram #3 <- /slides/2/shape_grid/rows/0/cells/1/grid/rows/3/cells/0/grid/rows/0/cells/0/diagram",
 		}, never: []string{"/slides/1/shape_grid", "/slides/2/shape_grid", "/slides/1/rendered_shapes"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -355,7 +356,7 @@ func TestAuthoredPathsAddress(t *testing.T) {
 		{"structure slide", expandedStructureDeck, "/slides/5/pattern/values/2/big", "", "/structure/sections/1/slides/0/pattern/values/2/big", 6, true},
 		{"compose pattern cell", expandedGridsDeck, "/slides/1/shape_grid/rows/1/cells/0/grid/rows/0/cells/0/grid/rows/0/cells/1/shape/text", "", "/slides/1/compose/segments/0/pattern/values/1", 2, false},
 		{"compose pattern cell text", expandedGridsDeck, "/slides/1/shape_grid/rows/1/cells/0/grid/rows/0/cells/0/grid/rows/0/cells/1/shape/text/paragraphs/1", "", "/slides/1/compose/segments/0/pattern/values/1/small", 2, true},
-		{"compose nested diagram", expandedGridsDeck, "/slides/2/shape_grid/rows/0/cells/1/grid/rows/1/cells/0/grid/rows/0/cells/0/diagram/data", "", "/slides/2/compose/segments/1/compose/segments/1/diagram/data", 3, true},
+		{"compose nested diagram", expandedGridsDeck, "/slides/2/shape_grid/rows/0/cells/1/grid/rows/3/cells/0/grid/rows/0/cells/0/diagram/data", "", "/slides/2/compose/segments/1/compose/segments/1/diagram/data", 3, true},
 		{"compose banner", expandedGridsDeck, "/slides/1/shape_grid/rows/0/cells/0/shape/text", "", "/slides/1/compose/banner", 2, false},
 		{"compose segment", expandedGridsDeck, "/slides/1/shape_grid/rows/1/cells/0/grid/rows/3", "", "/slides/1/compose/segments/1", 2, true},
 		{"compose envelope", expandedGridsDeck, "/slides/1/shape_grid", "", "/slides/1/compose", 2, true},
