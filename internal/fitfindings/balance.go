@@ -104,7 +104,25 @@ func CheckVerticalImbalance(ink []pptx.RectEmu, safe pptx.RectEmu, slide *deckin
 	if side == "below" && bodyLine > 0 && first <= max(safe.Y, bodyLine)+BodyLineToleranceEMU && bandFrac < hungBlockMaxEmptyFrac {
 		return nil
 	}
-	return VerticalImbalanceFinding(si, PatternName, band, side+" it", min(top, bottom), safe)
+	return withVerticalAlignFix(VerticalImbalanceFinding(si, PatternName, band, side+" it", min(top, bottom), safe), slide)
+}
+
+// withVerticalAlignFix gives the imbalance of a pattern slide the edit that
+// removes it: centre the block (set_vertical_align). The advisory stays for a
+// slide the edit cannot move — no pattern, or a block already centred or
+// stretched — so a finding that carries an executable fix is one repair_slide
+// can apply (go-slide-creator-rijnv).
+func withVerticalAlignFix(f *patterns.FitFinding, slide *deckinput.SlideInput) *patterns.FitFinding {
+	if f == nil || f.Fix == nil || slide == nil || slide.Pattern == nil {
+		return f
+	}
+	switch slide.Pattern.VerticalAlign {
+	case "center", "stretch":
+		return f
+	}
+	f.Fix.Kind = "set_vertical_align"
+	f.Fix.Params["align"] = "center"
+	return f
 }
 
 // largestInkGap is the tallest horizontal band inside the content zone that

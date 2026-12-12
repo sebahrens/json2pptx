@@ -72,6 +72,7 @@ var fixKindRegistry = map[string]FixKindInfo{
 	"resize_list":        {Kind: "resize_list", Class: FixClassExecutable},
 	"set_max_height_pct": {Kind: "set_max_height_pct", Class: FixClassExecutable},
 	"set_pattern_style":  {Kind: "set_pattern_style", Class: FixClassExecutable},
+	"set_vertical_align": {Kind: "set_vertical_align", Class: FixClassExecutable},
 	"shorten_title":      {Kind: "shorten_title", Class: FixClassExecutable},
 	"split_at_row":       {Kind: "split_at_row", Class: FixClassExecutable},
 	"split_bullets":      {Kind: "split_bullets", Class: FixClassExecutable},
@@ -86,7 +87,7 @@ var fixKindRegistry = map[string]FixKindInfo{
 		Kind:         "add_detail_or_resize",
 		Class:        FixClassAdvisory,
 		Guidance:     "The shape is much larger than its text. Add the supporting detail the box was sized for, cap the grid height (pattern.max_height_pct or explicit bounds) so it shrinks to its content, or use a compact pattern variant. No mechanical edit can invent the missing content.",
-		Alternatives: []string{"set_max_height_pct", "reshape_grid", "swap_pattern"},
+		Alternatives: []string{"set_max_height_pct", "set_vertical_align", "reshape_grid", "swap_pattern"},
 	},
 	"adopt_pattern": {
 		Kind:         "adopt_pattern",

@@ -116,6 +116,11 @@ func TestLabelledSlidesScoreOnTheRightSideOfTheGate(t *testing.T) {
 					if got.Score >= float64(gate) {
 						t.Errorf("slide %d is labelled weak but scores %.0f (gate %d), issues %v — %s", idx, got.Score, gate, got.Issues, want.Evidence)
 					}
+				case "advisory":
+					// Reported and below 100, but not held against the gate.
+					if got.Score >= 100 {
+						t.Errorf("slide %d is labelled advisory but scores %.0f, issues %v", idx, got.Score, got.Issues)
+					}
 				case "good":
 					if got.Score < float64(gate) {
 						t.Errorf("slide %d is labelled good but scores %.0f (gate %d), issues %v", idx, got.Score, gate, got.Issues)

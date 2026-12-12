@@ -48,6 +48,7 @@ func init() {
 		"swap_pattern":       {apply: paramsApply(applySwapPattern), help: "Replace the slide's pattern. Params: to (required pattern name), values, overrides, cell_overrides (objects, optional)."},
 		"reshape_grid":       {apply: paramsApply(applyReshapeGrid), help: "Adjust rows/columns. Params: rows (int), columns (int or []int); at least one required."},
 		"set_pattern_style":  {apply: paramsApply(applySetPatternStyle), help: "Change the style variant in a pattern's overrides (e.g. timeline-horizontal dots to chevron). Params: style (string, required)."},
+		"set_vertical_align": {apply: paramsApply(applySetVerticalAlign), help: "Place a pattern block in its area. Params: align (center default, top, bottom, stretch)."},
 		"set_max_height_pct": {apply: paramsApply(applySetMaxHeightPct), help: "Cap pattern height to avoid overtall lanes. Params: max_height_pct (0 < n <= 100; ~35 for a sparse row)."},
 		// Pattern values (field-level edits to slide.pattern.values)
 		"rename_field":  {apply: paramsApply(applyRenameField), help: "Rename a top-level key in pattern values (or slide-level fields). Params: from, to (strings, required)."},
