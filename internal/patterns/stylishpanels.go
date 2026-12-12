@@ -498,6 +498,9 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
 		for _, item := range items {
 			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW))
+			if st.header == scaleLeadPt {
+				r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW/shapegrid.RenderFaceSlack))
+			}
 			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body), colW))
 		}
 		r.totalPt = r.headerPt + ctx.Gap(stylishPanelsGapPt) + r.bodyPt
@@ -505,7 +508,11 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		return r
 	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && ctx.wide() {
-		steps = append([]step{{scaleLeadPt, scaleSubheadPt}}, steps...)
+		// Short bullets read at the template's body step: the lead heading over
+		// 18pt bullets comes before the 14pt bullets, taken only when the
+		// panels then need at most stylishPanelsLeadBodyMaxFill of the area
+		// (go-slide-creator-umknm).
+		steps = append([]step{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}, steps...)
 		// A short set of panels takes the display step for its headings:
 		// three short statements over an empty slide are the exhibit
 		// (go-slide-creator-ivzyl). It is taken only when the panels then
@@ -517,6 +524,9 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 	}
 	for _, st := range steps {
 		r := measure(st)
+		if st.header == scaleLeadPt && st.body == scaleLeadPt && r.totalPt > areaH*stylishPanelsLeadBodyMaxFill {
+			continue
+		}
 		if st.header == scaleDisplayPt && (r.totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt)) {
 			continue
 		}
@@ -524,7 +534,11 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		// renderer's face slack of the column width would wrap, and shrink, in
 		// a wider-running font while its peers stay put. Such a step is
 		// skipped for the next smaller one, where every title is stable.
-		if st.header > scaleSubheadPt && !stylishTitlesStable(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt) {
+		// The lead step is the exception: its ribbon row is measured at the
+		// slacked width, so a title that wraps once more in a wider face still
+		// sits inside its row and no sibling shrinks alone
+		// (go-slide-creator-umknm).
+		if st.header > scaleSubheadPt && st.header != scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt) {
 			continue
 		}
 		if r.fits {
@@ -539,6 +553,10 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 // stylishPanelsDisplayMaxFill is the share of the content area a set of panels
 // may need at the display heading step.
 const stylishPanelsDisplayMaxFill = 0.55
+
+// stylishPanelsLeadBodyMaxFill is the share of the content area a set of
+// panels may need at the lead heading over the 18pt body step.
+const stylishPanelsLeadBodyMaxFill = 0.75
 
 // stylishTitlesStable reports whether no title changes its line count when
 // the renderer's face runs shapegrid.RenderFaceSlack wider than the measured

@@ -44,6 +44,28 @@ var typicalBodySteps = []typicalBodyStep{
 		name: "pillars", pattern: "stylish-panels", largestPt: 28, smallestPt: 18,
 		values: `[{"title":"People","body":["Hire a lead","Train the teams"]},{"title":"Process","body":["Standardise intake","Automate checks"]},{"title":"Data","body":["One golden source","Clear ownership"]},{"title":"Controls","body":["Test quarterly","Report to the board"]}]`,
 	},
+	{
+		// Five pillars with one short bullet each: the lead heading over 18pt
+		// bullets (go-slide-creator-umknm).
+		name: "pillars of five", pattern: "stylish-panels", largestPt: 18, smallestPt: 18,
+		values: `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
+	},
+	{
+		// Three rows: the 28pt column headers over 18pt rows were dropped for
+		// the lead heading, so the largest and smallest are both 18pt.
+		name: "comparison", pattern: "comparison-2col", largestPt: 18, smallestPt: 18,
+		values: `{"headers":["Today","Target model"],"rows":[{"left":"Unit accountants report up a unit line","right":"Most accountants move to global services"},{"left":"Controllers produce the numbers","right":"Controllers become business partners"},{"left":"Each unit runs its own way of working","right":"New roles: process owner, service lead, data steward"}]}`,
+	},
+	{
+		// Four tiers with a line each: the lead label over 14pt lines.
+		name: "architecture", pattern: "arch-stack", largestPt: 18, smallestPt: 14,
+		values: `{"tiers":[{"label":"Business partnering","description":"In the units: partners own performance dialogue and investment advice."},{"label":"Centres of expertise","description":"At group: tax, treasury, technical accounting and planning."},{"label":"Global finance services","description":"Shared: transaction processing, period-end close, master data."},{"label":"Common foundation","description":"One chart of accounts, one ERP template, one data model."}]}`,
+	},
+	{
+		// Five lanes: the steps read at the lead step, the actors at the subhead.
+		name: "swimlane", pattern: "swimlane", largestPt: 18, smallestPt: 14,
+		values: `{"lanes":[{"actor":"Hiring manager","steps":["Request","","","Select","","Onboard"]},{"actor":"Recruiter","steps":["","","Attract","","Offer",""]},{"actor":"HR business partner","steps":["","","","","",""]},{"actor":"Finance","steps":["","Approve","","","",""]},{"actor":"Candidate","steps":["","","","","",""]}]}`,
+	},
 }
 
 // The body of a typical (not dense) slide reaches the template's body step

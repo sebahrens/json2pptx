@@ -61,10 +61,6 @@ func (a *archStack) ExemplarValues() any {
 // Types
 // ---------------------------------------------------------------------------
 
-// archStackTierBarPt is the accent bar on each tier's left edge in the
-// description layout.
-const archStackTierBarPt = 3
-
 // ArchStackTier represents one horizontal layer in the architecture stack.
 type ArchStackTier struct {
 	Label       string `json:"label"`
@@ -96,16 +92,24 @@ func (a *archStack) NewCellOverride() any { return &CellOverride{} }
 // for every tier description, measured against the written size (no run
 // stored below its role floor) on every shipped template with all tiers
 // populated and every shape keeping the uniform 0.5 cm text margin
-// (go-slide-creator-n1muf). Six tiers hold a label and no description.
+// (go-slide-creator-n1muf). Six tiers hold a label and one line of description.
 func archStackDescriptionBudgets(tiers, _ int) (words, wide int) {
 	switch {
 	case tiers <= 4:
 		return 120, 120
 	case tiers == 5:
-		return 40, 40
+		return 100, 100
 	default:
-		return 0, 0
+		return 90, 90
 	}
+}
+
+// archStackPillarsHint points a crowded stack at the pillars kind.
+func archStackPillarsHint(tiers int) string {
+	if tiers < 5 {
+		return ""
+	}
+	return ", use fewer tiers, or draw the elements as kind pillars (6–12, a line each)"
 }
 
 // archStackRailWideBudget is the widest unbroken run a side rail holds.
@@ -138,7 +142,7 @@ func (a *archStack) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 		case longest > wide:
 			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description contains a %d-character unbroken word; %d tiers with %d rails hold about %d wide characters per description — add word breaks, shorten the copy, or drop a rail", ErrCodeBodyTooLong, i, longest, len(v.Tiers), len(v.SideRails), wide))
 		case runeLen(tier.Description) > words:
-			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; %d tiers with %d rails hold about %d readable characters per description — shorten the copy", ErrCodeBodyTooLong, i, runeLen(tier.Description), len(v.Tiers), len(v.SideRails), words))
+			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; %d tiers with %d rails hold about %d readable characters per description — shorten the copy%s", ErrCodeBodyTooLong, i, runeLen(tier.Description), len(v.Tiers), len(v.SideRails), words, archStackPillarsHint(len(v.Tiers))))
 		}
 	}
 	for i, rail := range v.SideRails {
@@ -157,7 +161,7 @@ func (a *archStack) Schema() *Schema {
 	tierSchema := ObjectSchema(
 		map[string]*Schema{
 			"label":       StringSchema(60).WithDescription("Tier/layer name"),
-			"description": StringSchema(120).WithDescription("Technologies or details for this tier as one line of text; about 120 readable characters with 3-4 tiers, 40 with 5 tiers; 6 tiers hold no readable description (label only). Use components instead when the tier is a set of named parts"),
+			"description": StringSchema(120).WithDescription("Technologies or details for this tier as one line of text; about 120 readable characters with 3-4 tiers, 100 with 5 tiers, 90 with 6 (one line). Use components instead when the tier is a set of named parts"),
 			"components":  ArraySchema(StringSchema(archStackComponentMaxLen), 1, archStackMaxComponents).WithDescription("The tier's parts, drawn as one block each beside the tier's label tab (1-12; 7 or more wrap to two rows of blocks). Not together with description. When any tier has components the whole stack takes the lane layout: labels on tabs at the left, a description-only tier shows its text in place of blocks"),
 		},
 		[]string{"label"},
@@ -254,12 +258,18 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	}
 
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
-	headerSize := ResolveSize(ovr.HeaderSize, scaleSubheadPt)
-	bodySize := ResolveSize(ovr.BodySize, scaleDenseBodyPt)
 	cellAccentMode := ovr.CellAccentMode
 
-	hasSideRails := len(vals.SideRails) > 0
+	// One cross-cutting concern over tiers with no components is the overseer
+	// of the stack: a bar across its top, not a rotated side label
+	// (go-slide-creator-umknm).
+	topBar := archStackTopBar(vals)
+	hasSideRails := len(vals.SideRails) > 0 && !topBar
 	numRails := len(vals.SideRails)
+	if topBar {
+		numRails = 0
+	}
+	headerSize, bodySize := archStackSizes(ctx, vals, ovr)
 
 	// Grid layout: tier column + side rail columns
 	// If side rails: [80%, rail1%, rail2%, ...]
@@ -297,7 +307,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		accent := ctx.ResolveCellAccent(baseAccent, i, cellAccentMode)
 
 		// Tiers are the content: the accent's content swatch (tonalContent)
-		// with dark text and a 3pt accent bar, separated by the 4pt white
+		// with dark text and no accent bar (it would mark nothing), separated by the 4pt white
 		// gutter — one tone for every tier, since an alpha ramp encodes nothing
 		// (go-slide-creator-8xsj3) and a 16% neutral is a stack of mid-grey
 		// boxes (go-slide-creator-x5m8f); ApplyReadableInk darkens the text.
@@ -308,7 +318,6 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 				Line:     noLine,
 				Text:     text,
 			},
-			AccentBar: &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: archStackTierBarPt},
 		}
 		applyCellOverride(cells[0], cellOverrides, cellIdx, accent, "left", 4)
 		cellIdx++
@@ -345,9 +354,21 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	}
 	if need > 0 && contentH > 0 {
 		tierH := math.Ceil(math.Max(need, math.Min(need+archStackTierPadPt, contentH*archStackTierMaxHeightFrac)))
+		// A short stack still uses the frame: the tiers share at least
+		// archStackMinFillFrac of it, each within the slab cap
+		// (go-slide-creator-umknm).
+		n := float64(len(rows))
+		share := math.Min((contentH*archStackMinFillFrac-(n-1)*ctx.Gap(4))/n, contentH*archStackTierMaxHeightFrac)
+		tierH = math.Ceil(math.Max(tierH, share))
 		for i := range rows {
 			rows[i].MaxHeight = tierH
 		}
+	}
+	if topBar {
+		bar := archStackRailBar(ctx, vals.SideRails[0], headerSize)
+		applyCellOverride(bar, cellOverrides, len(vals.Tiers), baseAccent, "left", 4)
+		barH := math.Ceil(writtenFitHeightPt(ctx.themeFonts(), bar.Shape.Text, contentW, 0))
+		rows = append([]jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{bar}, MaxHeight: barH}}, rows...)
 	}
 
 	grid := &jsonschema.ShapeGridInput{
@@ -360,6 +381,68 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 
 	return grid, nil
 }
+
+// archStackTopBar reports whether the stack draws its one rail as a bar across
+// the top: exactly one rail and no tier with components.
+func archStackTopBar(vals *ArchStackValues) bool {
+	return len(vals.SideRails) == 1 && !archStackHasComponents(vals)
+}
+
+// archStackRailBar is the overseer bar above the tiers: the rail's name
+// horizontally at the tier-label size, in the anchor tone.
+func archStackRailBar(ctx ExpandContext, label string, size float64) *jsonschema.GridCellInput {
+	tone, ink := tonalBadge(ctx)
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
+		Geometry: "rect",
+		Fill:     tone.fillJSON(),
+		Line:     noLine,
+		Text:     buildArchStackSimpleContent(label, size, ink),
+	}}
+}
+
+// archStackMinFillFrac is the least share of the content height a stack of
+// tiers takes.
+const archStackMinFillFrac = 0.6
+
+// archStackSizes is the type the tier labels and descriptions are written at:
+// the lead heading over a 14pt line where every tier then fits the content
+// height, else the 14pt label over 12pt, else the floor the stack always had
+// (14pt over the 12pt render floor). Authored sizes are kept
+// (go-slide-creator-umknm).
+func archStackSizes(ctx ExpandContext, vals *ArchStackValues, ovr *ArchStackOverrides) (header, body float64) {
+	header, body = ResolveSize(ovr.HeaderSize, scaleSubheadPt), ResolveSize(ovr.BodySize, scaleDenseBodyPt)
+	if ovr.HeaderSize != 0 || ovr.BodySize != 0 || !ctx.growsType() {
+		return header, body
+	}
+	contentW, contentH := contentAreaPt(ctx)
+	if contentW <= 0 || contentH <= 0 {
+		return header, body
+	}
+	railPct := float64(len(vals.SideRails)) * archStackRailWidthPct
+	if archStackTopBar(vals) {
+		railPct = 0
+	}
+	tierW := contentW * (100 - railPct) / 100
+	n := float64(len(vals.Tiers))
+	for _, st := range [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}} {
+		total := 0.0
+		for _, tier := range vals.Tiers {
+			text := buildArchStackSimpleContent(pptx.ConvertMarkdownEmphasis(tier.Label), st[0])
+			if tier.Description != "" {
+				text = buildArchStackTierContent(pptx.ConvertMarkdownEmphasis(tier.Label), st[0], pptx.ConvertMarkdownEmphasis(tier.Description), st[1])
+			}
+			total += writtenFitHeightPt(ctx.themeFonts(), text, tierW, 0) + archStackTierPadPt
+		}
+		if total+(n-1)*ctx.Gap(4) <= contentH*archStackGrowMaxFill {
+			return st[0], st[1]
+		}
+	}
+	return header, body
+}
+
+// archStackGrowMaxFill is the share of the content height the tiers may need
+// at a grown type step.
+const archStackGrowMaxFill = 0.92
 
 // archStackTierMaxHeightFrac caps a content-sized tier at this share of the
 // content height.
@@ -389,9 +472,9 @@ const archStackRailWidthPct = 4.0
 
 // archStackRailLabelSize is the rail label size of the description layout
 // (the component layout sets a rail's name at its blocks' size). It is the
-// smallest text on the slide by design: the rail names a concern, the tiers
+// body step (never below 12pt): the rail names a concern, the tiers
 // carry the content.
-const archStackRailLabelSize = scaleCaptionPt
+const archStackRailLabelSize = scaleBodyPt
 
 // buildArchStackRailContent renders a cross-cutting rail label rotated to read
 // bottom-to-top, so the band only needs to be as wide as one line of text.
@@ -408,10 +491,14 @@ func buildArchStackRailContent(label string, size float64, ink string) json.RawM
 	}.json()
 }
 
-func buildArchStackSimpleContent(content string, size float64) json.RawMessage {
+func buildArchStackSimpleContent(content string, size float64, ink ...string) json.RawMessage {
+	color := "dk1"
+	if len(ink) > 0 {
+		color = ink[0]
+	}
 	return textBox{
 		Paragraphs: []textPara{
-			{Content: content, Size: size, Bold: true, Color: "dk1", Align: "ctr"},
+			{Content: content, Size: size, Bold: true, Color: color, Align: "ctr"},
 		},
 		Align:         "ctr",
 		VerticalAlign: "ctr",

@@ -149,10 +149,10 @@ func TestArchStack_DescriptionOnlyUnchanged(t *testing.T) {
 		SideRails: []string{"Security"},
 	}
 	grid := mustExpand(t, p, themeCtx(), vals, nil)
-	if len(grid.Rows) != 3 || len(grid.Rows[0].Cells) != 2 || grid.Rows[0].Cells[0].AccentBar == nil {
+	if len(grid.Rows) != 4 || len(grid.Rows[0].Cells) != 1 || len(grid.Rows[1].Cells) != 1 || grid.Rows[1].Cells[0].AccentBar != nil {
 		t.Fatalf("description-only stack: %d rows, %d cells in row 0; want the one-cell-per-tier layout", len(grid.Rows), len(grid.Rows[0].Cells))
 	}
-	if text := string(grid.Rows[0].Cells[0].Shape.Text); !strings.Contains(text, "x, y") || !strings.Contains(text, `"align":"ctr"`) {
+	if text := string(grid.Rows[1].Cells[0].Shape.Text); !strings.Contains(text, "x, y") || !strings.Contains(text, `"align":"ctr"`) {
 		t.Errorf("tier text = %s, want label over description, centred", text)
 	}
 }
@@ -197,5 +197,30 @@ func TestArchStack_ComponentWarnings(t *testing.T) {
 	got := pat.PostExpandWarnings(ctx, vals, nil)
 	if len(got) == 0 || !strings.HasPrefix(got[0], ErrCodeBodyTooLong) || !strings.Contains(strings.Join(got, "\n"), "tiers[3].components[2]") {
 		t.Fatalf("warnings = %v, want BODY_TOO_LONG naming tiers[3].components[2]", got)
+	}
+}
+
+// One rail over a stack without components is a horizontal bar across its top
+// at the tier-label size, tiers carry no accent stripe, and several rails keep
+// side bars with a label of at least 12pt (go-slide-creator-umknm).
+func TestArchStack_OneRailIsATopBarAndNoTierStripe(t *testing.T) {
+	p, _ := Default().Get("arch-stack")
+	tiers := []ArchStackTier{{Label: "First line", Description: "Own the risks"}, {Label: "Second line", Description: "Challenge"}, {Label: "Third line"}}
+	one := mustExpand(t, p, themeCtx(), &ArchStackValues{Tiers: tiers, SideRails: []string{"Board oversees"}}, nil)
+	bar := one.Rows[0].Cells[0]
+	if len(one.Rows) != 4 || len(one.Rows[0].Cells) != 1 || bar.Shape == nil || !strings.Contains(string(bar.Shape.Text), "Board oversees") || strings.Contains(string(bar.Shape.Text), "vert270") {
+		t.Fatalf("one rail: want a horizontal bar row above 3 tiers, got %d rows", len(one.Rows))
+	}
+	for i := 1; i < len(one.Rows); i++ {
+		if one.Rows[i].Cells[0].AccentBar != nil {
+			t.Errorf("tier %d draws an accent stripe, which marks nothing without components", i)
+		}
+	}
+	two := mustExpand(t, p, themeCtx(), &ArchStackValues{Tiers: tiers, SideRails: []string{"Security", "Ops"}}, nil)
+	if len(two.Rows) != 3 || len(two.Rows[0].Cells) != 3 {
+		t.Fatalf("two rails: want side rails kept, got %d rows x %d cells", len(two.Rows), len(two.Rows[0].Cells))
+	}
+	if text := string(two.Rows[0].Cells[1].Shape.Text); !strings.Contains(text, `"size":12`) {
+		t.Errorf("side rail label = %s, want at least 12pt", text)
 	}
 }

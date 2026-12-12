@@ -20,6 +20,8 @@ import (
 // the middle of the slide (go-slide-creator-yuw4b, go-slide-creator-ivzyl).
 type sparseFillCase struct {
 	name, pattern, values string
+	// overrides is the pattern's overrides block, when the kind sets one.
+	overrides string
 	// minShare is the least share of the frame's area the ink's bounding box
 	// takes, minSpanY the least share of its height, maxAbove the most empty
 	// above it (as a share of the frame height).
@@ -60,6 +62,43 @@ var sparseFillCases = []sparseFillCase{
 	{name: "arch-stack of three tiers", pattern: "arch-stack",
 		values:   `{"tiers":[{"label":"Channels","components":["Web","Mobile app"]},{"label":"Services","components":["Orders","Pricing","Billing"]},{"label":"Data","components":["Operational DB","Lakehouse"]}]}`,
 		minShare: 0.55, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},
+
+	// The payloads a real agent wrote through the pillars, comparison,
+	// architecture, process and raci kinds (Haiku re-run w3, go-slide-creator-
+	// umknm, nealj, 9wd7b): short, typical, not dense.
+	{name: "pillars of five, one bullet each", pattern: "stylish-panels",
+		values:   `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
+		minShare: 0.4, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+	{name: "comparison of three rows", pattern: "comparison-2col",
+		values:   `{"headers":["Today","Target model"],"rows":[{"left":"Unit accountants report up a unit line","right":"Most accountants move to global services"},{"left":"Controllers produce the numbers","right":"Controllers become business partners"},{"left":"Each unit runs its own way of working","right":"New roles: process owner, service lead, data steward"}]}`,
+		minShare: 0.5, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+	{name: "comparison of four rows, connectors", pattern: "comparison-2col",
+		values:    `{"headers":["Today","New process"],"rows":[{"left":"Local variants in each country","right":"One process in every country"},{"left":"Nobody owns the candidate's experience","right":"The recruiter owns the candidate's experience"},{"left":"No cap on interview rounds","right":"A cap of three interview rounds"},{"left":"Onboarding starts after the recruiter has left","right":"Onboarding belongs to the process"}]}`,
+		overrides: `{"connectors":true}`,
+		minShare:  0.5, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+	{name: "architecture of four described tiers", pattern: "arch-stack",
+		values:   `{"tiers":[{"label":"Business partnering","description":"In the units: partners own performance dialogue, pricing and investment advice; they consume reporting."},{"label":"Centres of expertise","description":"At group: tax, treasury, technical accounting, planning methodology and controls; policy and complex cases."},{"label":"Global finance services","description":"Shared: transaction processing, period-end close, master data and standard reporting from two hubs."},{"label":"Common foundation","description":"One chart of accounts, one ERP template, one data model, one set of policies."}]}`,
+		minShare: 0.5, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},
+	// The frame-span of a full-height stack and of banded lanes is not read
+	// off their text shapes (the bands carry no text), so only the share and
+	// the type are held; the render is looked at for the rest. Six tiers hold
+	// 14pt in the frame; 18pt needs 50pt a tier.
+	{name: "architecture of six bare tiers", pattern: "arch-stack",
+		values:   `{"tiers":[{"label":"Risk governance"},{"label":"Risk appetite"},{"label":"Risk taxonomy"},{"label":"Risk identification and assessment"},{"label":"Controls and mitigation"},{"label":"Monitoring, reporting and escalation"}],"side_rails":["Culture and conduct"]}`,
+		minShare: 0.5, minSpanY: 0, maxAbove: 1, minTextPt: 14},
+	{name: "architecture of six tiers with a line each", pattern: "arch-stack",
+		values:   `{"tiers":[{"label":"Risk governance","description":"Who oversees, who decides, who challenges"},{"label":"Risk appetite","description":"What the board will and will not accept"},{"label":"Risk taxonomy","description":"One shared list of risk categories"},{"label":"Identification and assessment","description":"One method, one scale"},{"label":"Controls and mitigation","description":"Who owns a control, how it is tested"},{"label":"Monitoring and escalation","description":"What goes to which forum, and when"}]}`,
+		minShare: 0.5, minSpanY: 0, maxAbove: 1, minTextPt: 11}, // written 11pt, drawn at the 12pt floor
+	{name: "architecture of three described tiers", pattern: "arch-stack",
+		values:   `{"tiers":[{"label":"First line: business and functions","description":"Own the risks, operate the controls, report incidents. Accountable."},{"label":"Second line: risk and compliance","description":"Sets framework and policies, challenges the first line, monitors aggregate exposure. Runs no business controls."},{"label":"Third line: internal audit","description":"Independent assurance to the audit committee on the first and second lines."}],"side_rails":["Board and committees oversee"]}`,
+		minShare: 0.5, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},
+	{name: "six bare-label chevrons", pattern: "process-flow",
+		values:    `{"steps":[{"label":"Request","type":"chevron"},{"label":"Approve","type":"chevron"},{"label":"Attract","type":"chevron"},{"label":"Select","type":"chevron"},{"label":"Offer","type":"chevron"},{"label":"Onboard","type":"chevron"}]}`,
+		overrides: `{"rows":2}`,
+		minShare:  0.4, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+	{name: "swimlane of five lanes", pattern: "swimlane",
+		values:   `{"lanes":[{"actor":"Hiring manager","steps":["Request","","","Select","","Onboard"]},{"actor":"Recruiter","steps":["","","Attract","","Offer",""]},{"actor":"HR business partner","steps":["","","","","",""]},{"actor":"Finance","steps":["","Approve","","","",""]},{"actor":"Candidate","steps":["","","","","",""]}]}`,
+		minShare: 0.25, minSpanY: 0, maxAbove: 1, minTextPt: 14},
 }
 
 // sparseFillMeasure is where a sparse exhibit's ink sits in the content frame.
@@ -73,6 +112,9 @@ func measureSparseFill(t *testing.T, tpl string, c sparseFillCase) sparseFillMea
 	t.Helper()
 	a := loadTemplateAnalysis(t, tpl)
 	deck := PresentationInput{Slides: []SlideInput{titledPatternSlide(c.pattern, json.RawMessage(c.values))}}
+	if c.overrides != "" {
+		deck.Slides[0].Pattern.Overrides = json.RawMessage(c.overrides)
+	}
 	// The ink is what the engine's own findings measure: the visible
 	// rectangles (a text block, not the tall cell around it), so a hairline
 	// axis in a tall cell does not count as filled.

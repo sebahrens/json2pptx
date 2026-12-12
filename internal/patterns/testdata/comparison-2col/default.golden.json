@@ -70,8 +70,8 @@
       ]
     },
     {
-      "min_height": 54.87683333333333,
-      "max_height": 54.87683333333333,
+      "min_height": 55.333333333333336,
+      "max_height": 55.333333333333336,
       "cells": [
         {
           "shape": {
@@ -82,7 +82,7 @@
               "paragraphs": [
                 {
                   "content": "Fast",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -101,7 +101,7 @@
               "paragraphs": [
                 {
                   "content": "Expensive",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -140,8 +140,8 @@
       ]
     },
     {
-      "min_height": 54.87683333333333,
-      "max_height": 54.87683333333333,
+      "min_height": 55.333333333333336,
+      "max_height": 55.333333333333336,
       "cells": [
         {
           "shape": {
@@ -152,7 +152,7 @@
               "paragraphs": [
                 {
                   "content": "Reliable",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }
@@ -171,7 +171,7 @@
               "paragraphs": [
                 {
                   "content": "Complex",
-                  "size": 14,
+                  "size": 18,
                   "color": "dk1",
                   "align": "l"
                 }

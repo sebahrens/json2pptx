@@ -318,6 +318,7 @@ never ship a labelled placeholder frame.
 
 Tiers top to bottom, one block per component, and the concerns that run
 through every tier as vertical **rails** beside the stack, not as another tier.
+One rail over tiers that carry no components is drawn as a bar across the top.
 
 ```yaml
 meta:

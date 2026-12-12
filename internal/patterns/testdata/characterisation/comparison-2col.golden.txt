@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
+exemplar	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
 zero-values	validate=VE {"pattern":"comparison-2col","path":"rows","code":"min_items","message":"comparison-2col: rows must contain at least 1 row","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows"}}} src="" authored=false
 values-nil/validate	ERR comparison-2col: values must be *Comparison2colValues, got <nil>
 values-nil/expand	expand-err ERR comparison-2col: values must be *Comparison2colValues, got <nil>
@@ -20,14 +20,14 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR comparison-2col: overrides must be *Comparison2colOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR comparison-2col: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 31e358b42d3223e6 warnings=[]
+cell-overrides-string/expand	grid 277c5b2f07a6e60a warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"comparison-2col","path":"cell_overrides[0]","code":"unknown_key","message":"comparison-2col: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 31e358b42d3223e6 warnings=[]
+cell-overrides-struct/expand	grid 277c5b2f07a6e60a warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"comparison-2col","path":"cell_overrides[999]","code":"out_of_range","message":"comparison-2col: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 31e358b42d3223e6 warnings=[]
+cell-overrides-far-index/expand	grid 277c5b2f07a6e60a warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"comparison-2col","path":"cell_overrides[-1]","code":"out_of_range","message":"comparison-2col: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 31e358b42d3223e6 warnings=[]
-values.headers/delete	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
+cell-overrides-neg-index/expand	grid 277c5b2f07a6e60a warnings=[]
+values.headers/delete	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
 values.headers/null	validate=ok
 values.headers/empty-string	decode: json: cannot unmarshal string into Go struct field alias.headers of type [2]string
 values.headers/blank-string	decode: json: cannot unmarshal string into Go struct field alias.headers of type [2]string
@@ -42,7 +42,7 @@ values.headers/empty-array	decode: comparison-2col: headers must hold exactly 2 
 values.headers/empty-object	decode: json: cannot unmarshal object into Go struct field alias.headers of type [2]string
 values.headers/bogus-enum	decode: json: cannot unmarshal string into Go struct field alias.headers of type [2]string
 values.headers/repeat-1	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 1
-values.headers/repeat-2	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
+values.headers/repeat-2	validate=ok expand=grid d5d2f591c8d7ab8b warnings=[]
 values.headers/repeat-3	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 3
 values.headers/repeat-5	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 5
 values.headers/repeat-7	decode: comparison-2col: headers must hold exactly 2 entries [left, right], got 7
@@ -91,15 +91,15 @@ values.rows/bool	decode: json: cannot unmarshal bool into Go struct field alias.
 values.rows/empty-array	validate=VE {"pattern":"comparison-2col","path":"rows","code":"min_items","message":"comparison-2col: rows must contain at least 1 row","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows"}}} src="" authored=false
 values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field alias.rows of type []patterns.Comparison2colRow
 values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field alias.rows of type []patterns.Comparison2colRow
-values.rows/repeat-1	validate=ok expand=grid 1b1abba9b34399f4 warnings=[]
-values.rows/repeat-2	validate=ok expand=grid 3ec2268168efe2b3 warnings=[]
-values.rows/repeat-3	validate=ok expand=grid fece8fe3aba5a882 warnings=[]
-values.rows/repeat-5	validate=ok expand=grid cab4db7c9c4ec549 warnings=[]
+values.rows/repeat-1	validate=ok expand=grid 900d1c4bf9b7ad47 warnings=[]
+values.rows/repeat-2	validate=ok expand=grid d5d2f591c8d7ab8b warnings=[]
+values.rows/repeat-3	validate=ok expand=grid a8f501e6faebc65c warnings=[]
+values.rows/repeat-5	validate=ok expand=grid 3cf6a7ddd5f92fce warnings=[]
 values.rows/repeat-7	validate=ok expand=grid a817cf282b68fc95 warnings=[]
 values.rows/repeat-9	validate=ok expand=grid 9c75402290fa49ea warnings=[]
 values.rows/repeat-13	validate=VE {"pattern":"comparison-2col","path":"rows","code":"max_items","message":"comparison-2col: rows must contain at most 10 rows, got 13","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"rows"}}} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"comparison-2col","path":"rows","code":"max_items","message":"comparison-2col: rows must contain at most 10 rows, got 25","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"rows"}}} src="" authored=false
-values.rows[0]/delete	validate=ok expand=grid aa689fd939885f88 warnings=[]
+values.rows[0]/delete	validate=ok expand=grid 95c822301ed313a0 warnings=[]
 values.rows[0]/null	decode: Comparison2colRow string must be "Left | Right", got ""
 values.rows[0]/empty-string	decode: Comparison2colRow string must be "Left | Right", got ""
 values.rows[0]/blank-string	decode: Comparison2colRow string must be "Left | Right", got "   "
@@ -141,7 +141,7 @@ values.rows[0].right/bool	decode: Comparison2colRow must be string "Left | Right
 values.rows[0].right/empty-array	decode: Comparison2colRow must be string "Left | Right" or {left, right}: json: cannot unmarshal array into Go struct field alias.right of type string
 values.rows[0].right/empty-object	decode: Comparison2colRow must be string "Left | Right" or {left, right}: json: cannot unmarshal object into Go struct field alias.right of type string
 values.rows[0].right/bogus-enum	validate=ok
-values.rows[1]/delete	validate=ok expand=grid 1b1abba9b34399f4 warnings=[]
+values.rows[1]/delete	validate=ok expand=grid 900d1c4bf9b7ad47 warnings=[]
 values.rows[1]/null	decode: Comparison2colRow string must be "Left | Right", got ""
 values.rows[1]/empty-string	decode: Comparison2colRow string must be "Left | Right", got ""
 values.rows[1]/blank-string	decode: Comparison2colRow string must be "Left | Right", got "   "
@@ -222,9 +222,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
 overrides.connectors/bogus	decode: json: cannot unmarshal string into Go struct field Comparison2colOverrides.connectors of type bool
 overrides.connectors/long-string	decode: json: cannot unmarshal string into Go struct field Comparison2colOverrides.connectors of type bool
 overrides.connectors/num-neg	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.connectors of type bool
@@ -264,8 +264,8 @@ overrides.highlight_column/false	decode: json: cannot unmarshal bool into Go str
 overrides.highlight_column/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.highlight_column of type string
 overrides.highlight_column/empty-object	decode: json: cannot unmarshal object into Go struct field Comparison2colOverrides.highlight_column of type string
 overrides.highlight_column/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.highlight_column of type string
-overrides.highlight_column/enum-left	validate=ok expand=grid c2685089c28b66ef warnings=[]
-overrides.highlight_column/enum-right	validate=ok expand=grid 8609c1dd2d534bc2 warnings=[]
+overrides.highlight_column/enum-left	validate=ok expand=grid f9299938a57961da warnings=[]
+overrides.highlight_column/enum-right	validate=ok expand=grid bea271233adf474a warnings=[]
 overrides.markers/bogus	validate=VE {"pattern":"comparison-2col","path":"overrides.markers","code":"invalid_enum","message":"comparison-2col: overrides.markers must be one of tick-cross; got \"bogus\""} src="" authored=false
 overrides.markers/long-string	validate=VE {"pattern":"comparison-2col","path":"overrides.markers","code":"invalid_enum","message":"comparison-2col: overrides.markers must be one of tick-cross; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.markers/num-neg	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.markers of type string
@@ -279,7 +279,7 @@ overrides.markers/false	decode: json: cannot unmarshal bool into Go struct field
 overrides.markers/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.markers of type string
 overrides.markers/empty-object	decode: json: cannot unmarshal object into Go struct field Comparison2colOverrides.markers of type string
 overrides.markers/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.markers of type string
-overrides.markers/enum-tick-cross	validate=ok expand=grid e33afa9240535936 warnings=[]
+overrides.markers/enum-tick-cross	validate=ok expand=grid 7fd628e8854de8fc warnings=[]
 overrides.row_fill/bogus	validate=ok
 overrides.row_fill/long-string	validate=ok
 overrides.row_fill/num-neg	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.row_fill of type string
@@ -306,9 +306,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field Comparison2colOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"comparison-2col","path":"overrides.style","code":"invalid_enum","message":"comparison-2col: overrides.style must be one of open, tiles; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"comparison-2col","path":"overrides.style","code":"invalid_enum","message":"comparison-2col: overrides.style must be one of open, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.style of type string
@@ -322,12 +322,12 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field C
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field Comparison2colOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.style of type string
-overrides.style/enum-open	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
-overrides.style/enum-tiles	validate=ok expand=grid 4aba07142cf9c24a warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 7715f8de7d4ee88a warnings=[]
-cell-expand.all[1]	validate=ok expand=grid ca0d70d8230005da warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 5bfa4bbd54da1a7c warnings=[]
-cell-expand.all[3]	validate=ok expand=grid a66569f5bd3f2aa0 warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid b889e47dbe8bde13 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 57b9e19acd5039e4 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 4a788d28dda2f1d1 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid f50dfd39b0576d92 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid e12e93a0d729373d warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[4]","code":"out_of_range","message":"comparison-2col: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[5]","code":"out_of_range","message":"comparison-2col: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[6]","code":"out_of_range","message":"comparison-2col: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -338,10 +338,10 @@ cell-expand.all[10]	validate=VE {"pattern":"comparison-2col","path":"cell_overri
 cell-expand.all[11]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[11]","code":"out_of_range","message":"comparison-2col: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[12]","code":"out_of_range","message":"comparison-2col: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[13]","code":"out_of_range","message":"comparison-2col: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 8298cd6917ce47d9 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid fbe70a15983dc022 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 0197c698743ddde2 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 7fb82f4a206342b1 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 70c7156843867a4c warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid df64454baa1c8070 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid d2e5f5ed89b0f431 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 870478ad51f0f2cd warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[4]","code":"out_of_range","message":"comparison-2col: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[5]","code":"out_of_range","message":"comparison-2col: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[6]","code":"out_of_range","message":"comparison-2col: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -352,10 +352,10 @@ cell-expand.bar[10]	validate=VE {"pattern":"comparison-2col","path":"cell_overri
 cell-expand.bar[11]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[11]","code":"out_of_range","message":"comparison-2col: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[12]","code":"out_of_range","message":"comparison-2col: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[13]","code":"out_of_range","message":"comparison-2col: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid de2521f3d6eb079e warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 4dd138e6e4f563de warnings=[]
-cell-expand.text[2]	validate=ok expand=grid ad2fc9e7809e80ec warnings=[]
-cell-expand.text[3]	validate=ok expand=grid a17ce88b58610df8 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid d64cd4858cd520c9 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 65a54fb694af0058 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 1966650105837976 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 2b99849ea1831dae warnings=[]
 cell-expand.text[4]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[4]","code":"out_of_range","message":"comparison-2col: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[5]","code":"out_of_range","message":"comparison-2col: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[6]","code":"out_of_range","message":"comparison-2col: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -381,8 +381,8 @@ overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into
 overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.TextOverrides.cell_accent_mode of type string
-overrides-expand.connectors/true	validate=ok expand=grid 8ee8f27031e97c6c warnings=[]
-overrides-expand.connectors/false	validate=ok expand=grid 31e358b42d3223e6 warnings=[]
+overrides-expand.connectors/true	validate=ok expand=grid 06e4f909aeb536a6 warnings=[]
+overrides-expand.connectors/false	validate=ok expand=grid 277c5b2f07a6e60a warnings=[]
 overrides-expand.connectors/num-one	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.connectors of type bool
 overrides-expand.connectors/num-two	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.connectors of type bool
 overrides-expand.connectors/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.connectors of type bool

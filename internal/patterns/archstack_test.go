@@ -21,12 +21,13 @@ func TestArchStack_ExpandBasic(t *testing.T) {
 	}
 
 	grid := mustExpand(t, p, ExpandContext{}, vals, nil)
-	if len(grid.Rows) != 3 {
-		t.Errorf("expected 3 rows, got %d", len(grid.Rows))
+	// One rail over tiers without components is a bar across the top: three
+	// tiers plus the bar, one column.
+	if len(grid.Rows) != 4 {
+		t.Errorf("expected 4 rows (bar + 3 tiers), got %d", len(grid.Rows))
 	}
-	// 1 tier col + 1 side rail = 2 columns per row
-	if len(grid.Rows[0].Cells) != 2 {
-		t.Errorf("expected 2 cells in first row, got %d", len(grid.Rows[0].Cells))
+	if len(grid.Rows[0].Cells) != 1 {
+		t.Errorf("expected 1 cell in the bar row, got %d", len(grid.Rows[0].Cells))
 	}
 }
 

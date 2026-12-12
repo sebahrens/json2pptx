@@ -439,6 +439,8 @@ func TestPillarsSixDescribedFrameworkElements(t *testing.T) {
 			t.Fatalf("cell %d = %+v, want the authored name and line", i, c)
 		}
 	}
+	// A description past the six-tier line budget points to pillars.
+	tiers[1]["description"] = strings.Repeat("a long description ", 6)
 	raw, _ := json.Marshal(map[string]any{"tiers": tiers})
 	pat, _ := patterns.Default().Get("arch-stack")
 	archValues := pat.NewValues()
