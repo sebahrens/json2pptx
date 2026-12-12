@@ -171,6 +171,9 @@ type ExpandContext struct {
 	// when unknown. Default exhibit colours that would vanish into it step to
 	// a theme colour that reads (canvas_accent.go).
 	CanvasHex string
+	// CanvasBands are the tones of a gradient / picture background, top to
+	// bottom; the page is judged against the lightest one under the content.
+	CanvasBands []types.BackgroundBand
 }
 
 // themeFonts returns the theme typefaces the writer resolves a shape's text

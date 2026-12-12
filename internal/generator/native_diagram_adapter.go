@@ -31,6 +31,8 @@ type nativeDiagramEnv struct {
 	fontName        string
 	themeColors     []types.ThemeColor
 	semanticAccents map[string]string
+	// dark holds the dark-page rules of the slide's layout, nil on a light page.
+	dark *patterns.DarkCanvas
 }
 
 // nativeDiagramSite locates the authored diagram for the findings layout
@@ -545,7 +547,7 @@ func renderNativeInsert(ins *panelShapeInsert, base uint32, env nativeDiagramEnv
 		return nativeMediaPlaceholderXML(ins, base, env.fontName)
 	}
 	surface := nativeSurface{colors: env.themeColors, authored: ins.authoredTints}
-	return neutraliseNativeSurfaces(nativeBuilderFor(ins).render(ins, base, env, surface), env.themeColors)
+	return darkenNativeXML(neutraliseNativeSurfaces(nativeBuilderFor(ins).render(ins, base, env, surface), env.themeColors), env.dark)
 }
 
 // nativeInsertShapeIDs is how many consecutive shape IDs renderNativeInsert
@@ -629,6 +631,7 @@ func (ctx *singlePassContext) nativeDiagramEnv(slideNum int) nativeDiagramEnv {
 		fontName:        theme.bodyFont,
 		themeColors:     theme.colors,
 		semanticAccents: ctx.semanticAccents,
+		dark:            ctx.darkCanvasForLayout(ctx.slideContentMap[slideNum].LayoutID),
 	}
 }
 

@@ -94,15 +94,18 @@ type layoutPlaceholderStyle struct {
 // placeholders and of its slide master, and resolves a placeholder level from
 // them.
 type InheritedTextStyles struct {
-	placeholders []layoutPlaceholderStyle
-	master       [3][9]levelFragment
+	// layoutXML and masterXML are the parts the styles were read from, kept
+	// so a caller can ask what shape paints behind a placeholder.
+	layoutXML, masterXML []byte
+	placeholders         []layoutPlaceholderStyle
+	master               [3][9]levelFragment
 }
 
 // ParseInheritedTextStyles reads the text styling a layout and its slide
 // master declare. Either may be nil: a missing layout styles nothing and the
 // master answers alone; a missing master leaves only the layout's own styling.
 func ParseInheritedTextStyles(layoutXML, masterXML []byte) *InheritedTextStyles {
-	s := &InheritedTextStyles{}
+	s := &InheritedTextStyles{layoutXML: layoutXML, masterXML: masterXML}
 	for _, sp := range pptx.ShapeElementRE.FindAllString(string(layoutXML), -1) {
 		m := resPhAttrsRe.FindStringSubmatch(sp)
 		if m == nil {
@@ -306,6 +309,14 @@ func (s *InheritedTextStyles) PlaceholderShape(phType string, phIdx *int) string
 		return p.xml
 	}
 	return ""
+}
+
+// Parts returns the layout and master XML the styles were read from.
+func (s *InheritedTextStyles) Parts() (layoutXML, masterXML []byte) {
+	if s == nil {
+		return nil, nil
+	}
+	return s.layoutXML, s.masterXML
 }
 
 // Level resolves the text style a slide placeholder (its ph type and idx)

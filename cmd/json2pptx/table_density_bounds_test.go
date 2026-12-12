@@ -138,7 +138,7 @@ func TestTableDensityUsesFittedBoundsOnceWithLayers(t *testing.T) {
 			predictedHidden = finding.Fix.Params["hidden_rows"].(int)
 		}
 	}
-	_, rendered, err := generateTableCell(*tableCell, 0, nil)
+	_, rendered, err := generateTableCell(*tableCell, 0, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

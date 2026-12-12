@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // The slide takeaway is the shared takeaway component (patterns.Takeaway*,
@@ -262,6 +263,9 @@ func (ctx *singlePassContext) takeawayInkForLayout(layoutID string) string {
 	if !ok {
 		return ""
 	}
+	if bgHex == "" {
+		return ctx.takeawayInkOverBands(layoutID, themeColors)
+	}
 	inkHex := resolveSchemeColorToHex(patterns.TakeawayInk, themeColors)
 	return chromeColorVerdict(bgHex, inkHex, themeColors, 0).hex
 }
@@ -276,4 +280,63 @@ func (ctx *singlePassContext) layoutCanvasHex(layoutID string) (string, bool) {
 	}
 	themeColors := ctx.themeForLayout(layoutID).colors
 	return inheritedTemplateBackgroundHex(layoutData, ctx.masterXMLForLayout(layoutID), themeColors, ctx.slideWidth, ctx.slideHeight), true
+}
+
+// takeawayInkOverBands picks the takeaway ink for a gradient or picture
+// layout from the tones measured under the band (the bottom of the slide): the
+// theme ink that reads best against the worst of them, "" (keep dk1) when the
+// background cannot be measured or dk1 already reads on all of them.
+func (ctx *singlePassContext) takeawayInkOverBands(layoutID string, themeColors []types.ThemeColor) string {
+	if !patterns.DarkPageRulesEnabled() {
+		return ""
+	}
+	bands := ctx.backgroundBandsForLayout(layoutID)
+	if len(bands) == 0 {
+		// Unmeasurable (a picture the sampler cannot read): a master that
+		// maps bg1 to a dark slot draws light text.
+		if ctx.darkCanvasForLayout(layoutID) != nil {
+			return resolveSchemeColorToHex("lt1", themeColors)
+		}
+		return ""
+	}
+	var tones []svggen.Color
+	for _, b := range bands {
+		if b.Y1 <= 0.7 {
+			continue
+		}
+		for _, hex := range []string{b.Light, b.Dark} {
+			if c, err := svggen.ParseColor(hex); err == nil {
+				tones = append(tones, c)
+			}
+		}
+	}
+	if len(tones) == 0 {
+		return ""
+	}
+	worst := func(ink svggen.Color) float64 {
+		w := 21.0
+		for _, t := range tones {
+			w = min(w, ink.ContrastWith(t))
+		}
+		return w
+	}
+	bestHex, best, dk1 := "", 0.0, 0.0
+	for _, slot := range []string{"dk1", "lt1", "dk2", "lt2"} {
+		hex := resolveSchemeColorToHex(slot, themeColors)
+		c, err := svggen.ParseColor(hex)
+		if err != nil {
+			continue
+		}
+		r := worst(c)
+		if slot == "dk1" {
+			dk1 = r
+		}
+		if r > best {
+			bestHex, best = hex, r
+		}
+	}
+	if dk1 >= best || dk1 >= 4.5 {
+		return ""
+	}
+	return bestHex
 }
