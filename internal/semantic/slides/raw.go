@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 )
@@ -34,4 +35,20 @@ func CompileRaw(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		SemanticPath: in.semSlide() + ".slide",
 	}}
 	return &slide, links, nil
+}
+
+// RawSlideIsSection reports whether a raw_json2pptx payload is a section
+// divider: slide_type "section", or a layout_id that names one ("Section
+// Divider", "section-header"). The rhythm check reads it so a deck whose
+// dividers are raw slides still counts as sectioned (go-slide-creator-b0a9r).
+func RawSlideIsSection(body map[string]any) bool {
+	slide, _ := body["slide"].(map[string]any)
+	if slide == nil {
+		return false
+	}
+	if t, _ := slide["slide_type"].(string); strings.EqualFold(strings.TrimSpace(t), "section") {
+		return true
+	}
+	layout, _ := slide["layout_id"].(string)
+	return strings.Contains(strings.ToLower(layout), "section")
 }

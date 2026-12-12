@@ -3834,7 +3834,7 @@ Three or more consecutive slides share the same visual family.
 A long deck has no section dividers to break it into chapters.
 
 - **Severity:** review
-- **When emitted:** deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide. Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.
+- **When emitted:** deck-rhythm analysis finds a deck of more than 12 body slides (cover, agenda, closing and other structural slides not counted) with no section/transition slide (a raw_json2pptx slide with slide_type section, or on a layout named for a section, counts). Not emitted when meta.chrome sets tracker: false. Promoted to an error under strict validation.
 - **Action:** Add one or more `section` slides to group the deck into chapters. Or set meta.chrome.tracker: false when the deck is meant to run without chapters.
 
 ### `SEMANTIC_RHYTHM_SYNTHESIS`
