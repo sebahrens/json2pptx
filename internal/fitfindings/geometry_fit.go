@@ -2,11 +2,13 @@ package fitfindings
 
 import (
 	"cmp"
+	"encoding/json"
 	"fmt"
 	"math"
 	"slices"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -120,7 +122,9 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		if measured == nil {
 			continue
 		}
-		findings = append(findings, LayoutReviewFindingsAtAuthoredPaths(input, measured.layoutReviewFindings(safe))...)
+		review := measured.layoutReviewFindings(safe)
+		withImageWidthFix(review, &slide, safe, measured)
+		findings = append(findings, LayoutReviewFindingsAtAuthoredPaths(input, review)...)
 		// Sparse overall (SLIDE_UNDERUSED, an airiness advisory) and lopsided
 		// are different facts: a centred hero number is sparse and balanced,
 		// a row of cards over an empty bottom half is lopsided whether or not
@@ -942,24 +946,61 @@ func CheckSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 			},
 		},
 		Action: "review",
-	}, patternName)
+	}, slide, patternName)
 }
 
 // fullSlideTwin names, for a supporting band that takes the same values as
-// its full-slide sibling, that sibling. The others in
-// gridgeom.SupportingBandPatterns (kpi-inline -> kpi-Nup, spectrum ->
-// matrix-2x2) change the shape of the values, so no mechanical swap exists.
+// its full-slide sibling, that sibling. kpi-inline shares kpi-Nup's values
+// (the sibling is picked by the cell count, kpiNupTwin); spectrum -> matrix-2x2
+// changes the shape of the values (one axis, N markers -> two axes, four
+// quadrants), so no mechanical swap exists and the advisory stays.
 var fullSlideTwin = map[string]string{
 	"process-flow-compact": "process-flow",
 	"before-after-compact": "before-after",
 }
 
+// kpiNupTwin is the kpi-Nup pattern for a kpi-inline slide: same cells, one
+// per KPI, 2 to 6 of them. The inline-only bar styles map onto the Nup ones
+// (tinted is tiles; solid has no Nup name, so the style is dropped).
+func kpiNupTwin(p *deckinput.PatternInput) (to string, overrides map[string]any, ok bool) {
+	if p == nil || p.Name != "kpi-inline" {
+		return "", nil, false
+	}
+	var cells []json.RawMessage
+	if json.Unmarshal(p.Values, &cells) != nil || len(cells) < 2 || len(cells) > 6 {
+		return "", nil, false
+	}
+	to = fmt.Sprintf("kpi-%dup", len(cells))
+	if len(p.Overrides) == 0 {
+		return to, nil, true
+	}
+	if json.Unmarshal(p.Overrides, &overrides) != nil {
+		return "", nil, false
+	}
+	switch overrides["style"] {
+	case "tinted":
+		overrides["style"] = "tiles"
+	case "solid":
+		delete(overrides, "style")
+	}
+	return to, overrides, true
+}
+
 // withFullSlideSwap turns the advisory fix of a supporting band alone on its
 // slide into the swap that gives the content the whole slide
 // (go-slide-creator-rijnv).
-func withFullSlideSwap(f *patterns.FitFinding, patternName string) *patterns.FitFinding {
+func withFullSlideSwap(f *patterns.FitFinding, slide *SlideInput, patternName string) *patterns.FitFinding {
+	if f == nil || f.Fix == nil {
+		return f
+	}
 	to, ok := fullSlideTwin[patternName]
-	if !ok || f == nil || f.Fix == nil {
+	if !ok && slide != nil {
+		var overrides map[string]any
+		if to, overrides, ok = kpiNupTwin(slide.Pattern); ok && overrides != nil {
+			f.Fix.Params["overrides"] = overrides
+		}
+	}
+	if !ok {
 		return f
 	}
 	f.Fix.Kind = "swap_pattern"
@@ -1040,7 +1081,7 @@ func lowerBandFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, 
 			},
 		},
 		Action: "review",
-	}, patternName)
+	}, slide, patternName)
 }
 
 // InkCoverageFraction measures the union of *visible* rectangles inside the
