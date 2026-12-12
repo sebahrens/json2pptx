@@ -166,6 +166,10 @@ type SVGBuilder struct {
 	// calloutSegments are the drawn line segments (a line chart's series)
 	// a callout's text is kept off in the same way.
 	calloutSegments [][2]Point
+	// calloutRules are the authored reference lines of the chart being
+	// annotated; a callout's text is kept off them, and reported when it
+	// cannot be (go-slide-creator-m97j8).
+	calloutRules [][2]Point
 
 	// Drawn text geometry is inspected after rendering for visible collisions.
 	textBoxes     []drawnTextBox
