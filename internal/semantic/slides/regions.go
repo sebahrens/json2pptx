@@ -1092,8 +1092,28 @@ func regionAnchors(arrangement string, regions []map[string]any) []string {
 		}
 	case cycleLeadsStack(arrangement, regions):
 		out[1], out[2] = regionAnchorBottom, regionAnchorTop
+	case arrangement == ArrangeColumns && hasRegionKind(regions, RegionText):
+		// A text column beside an exhibit that fills its column is centred on
+		// it: hung from the top it floats over an empty band when it is the
+		// shorter pane (go-slide-creator-2kee4). Text beside text keeps its
+		// top line.
+		for i, r := range regions {
+			if strField(r, "kind") == RegionText && len(regions) > 1 && !allRegionsText(regions) {
+				out[i] = regionAnchorCenter
+			}
+		}
 	}
 	return out
+}
+
+// allRegionsText reports whether every region is a text region.
+func allRegionsText(regions []map[string]any) bool {
+	for _, r := range regions {
+		if strField(r, "kind") != RegionText {
+			return false
+		}
+	}
+	return true
 }
 
 // cycleLeadsStack reports whether the arrangement is a main region beside a

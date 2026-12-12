@@ -190,10 +190,137 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 		return
 	}
 	cfg.bodyBaseHPt, cfg.bodyPolicy = BodySizeForScale(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale)
-	if cfg.bodyBaseHPt != cfg.bodySourceHPt {
+	if cfg.bodyBaseHPt != cfg.bodySourceHPt || bodyLevelSizeDiffers(shape, cfg.bodyPolicy) {
 		setBodyRunSizes(shape, cfg.bodyBaseHPt)
 	}
 	raiseBodyForScale(shape, cfg)
+	raiseSparseBody(shape, cfg)
+}
+
+// bodyLevelSizeDiffers reports whether the paragraphs sit on a list level
+// whose own size is not the base size: a layout that declares 20pt for its
+// first level while the bullets are written on the master's third (the first
+// level that carries a bullet) renders them at that level's 14pt, not at the
+// size the density policy measured. A level the layout leaves undeclared, or
+// declares outside the density range, then needs the sizes written
+// (go-slide-creator-jbugk).
+func bodyLevelSizeDiffers(shape *shapeXML, policy BodySizePolicy) bool {
+	levelOf := func(p paragraphXML) int {
+		if p.Properties != nil && p.Properties.Level != nil {
+			return *p.Properties.Level
+		}
+		return 0
+	}
+	for _, p := range shape.TextBody.Paragraphs {
+		level := levelOf(p)
+		if level == 0 {
+			continue // the first level is what the policy measured
+		}
+		declared := 0
+		if shape.TextBody.ListStyle != nil {
+			declared = listStyleLevelSize(shape.TextBody.ListStyle.Inner, level)
+		}
+		// A size the layout declares for the level inside the density range is
+		// the template's own hierarchy and is kept.
+		if declared < policy.MinHPt || declared > policy.MaxHPt {
+			return true
+		}
+	}
+	return false
+}
+
+// A short list used to stop below the template's own body size and leave the
+// rest of its placeholder empty under a 40pt title. Under the comfortable and
+// presentation scales it takes larger steps while the text fills no more than
+// sparseBodyTargetFill of the placeholder, up to the template's own body size
+// (go-slide-creator-a527w, jbugk): type stays within the template's sizes.
+const (
+	sparseBodyMaxParagraphs = 6
+	sparseBodyTargetFill    = 0.62
+	sparseBodyStepHPt       = 200
+	sparseBodyHardCapHPt    = 2800
+)
+
+// SparseBodyCeilingHPt is the largest size a short list grows to: the top of
+// the body range or the template's own body size (up to 28pt), whichever is
+// larger. 0 means no growth (compact, or the raw default scale).
+func SparseBodyCeilingHPt(sourceHPt int, policy BodySizePolicy, scale string) int {
+	if scale != "comfortable" && scale != bodyScalePresentation {
+		return 0
+	}
+	return max(policy.MaxHPt, min(sourceHPt, sparseBodyHardCapHPt))
+}
+
+// SparseBodySizeHPt is the size a list of at most sparseBodyMaxParagraphs
+// paragraphs takes in the measured placeholder p: the largest step above base,
+// up to ceiling, at which the text holds with no shrink and fills at most
+// sparseBodyTargetFill of the placeholder; base when none does.
+func SparseBodySizeHPt(base, ceiling int, p textfit.Params) int {
+	if ceiling <= base || len(p.Paragraphs) == 0 || len(p.Paragraphs) > sparseBodyMaxParagraphs || p.HeightEMU <= 0 {
+		return base
+	}
+	for size := ceiling; size > base; size -= sparseBodyStepHPt {
+		q := p
+		q.FontSizeHPt = size
+		r, err := textfit.Calculate(q)
+		if err != nil || r.Overflow || r.FontScale > 0 || r.LnSpcReduction > 0 {
+			continue
+		}
+		if h, err := textfit.MeasureHeight(q); err == nil && float64(h) <= sparseBodyTargetFill*float64(p.HeightEMU) {
+			return size
+		}
+	}
+	return base
+}
+
+// The share of its placeholder a short list fills under which it is centred
+// instead of hung from the top: from SparseBodyCentreMinFill (a list that thin
+// is SPARSE_PLACEHOLDER's, not an imbalance) up to SparseBodyCentreMaxFill.
+const (
+	SparseBodyCentreMinFill = 0.25
+	SparseBodyCentreMaxFill = 0.50
+)
+
+// SparseBodyPlan is the size a short list takes in the measured placeholder p
+// (base is the body size it starts from) and whether it is then centred in the
+// placeholder: it still fills under half of it. fill is the measured share at
+// the planned size.
+func SparseBodyPlan(base, ceiling int, p textfit.Params) (sizeHPt int, fill float64, centred bool) {
+	if ceiling <= 0 || len(p.Paragraphs) > sparseBodyMaxParagraphs {
+		return base, 0, false
+	}
+	sizeHPt = SparseBodySizeHPt(base, ceiling, p)
+	p.FontSizeHPt = sizeHPt
+	h, err := textfit.MeasureHeight(p)
+	if err != nil || h <= 0 || p.HeightEMU <= 0 {
+		return sizeHPt, 0, false
+	}
+	fill = float64(h) / float64(p.HeightEMU)
+	return sizeHPt, fill, fill >= SparseBodyCentreMinFill && fill < SparseBodyCentreMaxFill
+}
+
+// raiseSparseBody applies SparseBodyPlan to a populated body placeholder: the
+// larger size, and a centred anchor where the list still fills under half of
+// it and the template hangs its body from the top.
+func raiseSparseBody(shape *shapeXML, cfg *autofitConfig) {
+	ceiling := SparseBodyCeilingHPt(cfg.bodySourceHPt, cfg.bodyPolicy, cfg.typeScale)
+	if ceiling <= 0 {
+		return
+	}
+	widthEMU, heightEMU := getShapeDimensions(shape)
+	texts := collectParagraphTexts(shape.TextBody.Paragraphs)
+	if widthEMU <= 0 || heightEMU <= 0 || len(texts) == 0 || len(texts) > sparseBodyMaxParagraphs {
+		return
+	}
+	params := buildTextfitParams(shape, widthEMU, heightEMU, texts, cfg)
+	size, _, centred := SparseBodyPlan(cfg.bodyBaseHPt, ceiling, params)
+	if size != cfg.bodyBaseHPt {
+		cfg.bodyBaseHPt = size
+		setBodyRunSizes(shape, size)
+	}
+	if bp := shape.TextBody.BodyProperties; centred && bp != nil && (bp.Anchor == "" || bp.Anchor == "t") {
+		bp.Anchor = "ctr"
+	}
 }
 
 // raiseBodyForScale takes the presentation scale's larger body size when the

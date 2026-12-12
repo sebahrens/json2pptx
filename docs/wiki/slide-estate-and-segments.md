@@ -113,9 +113,11 @@ joins the slide's source line.
 
 ### What a region does with its height
 
-A `chart` or an `image` fills its rectangle under a top heading. A `text`
-region takes the height its lines need and a `stat` grows into what is left,
-centred. Beside a `cycle` the text is set as one block centred on the ring's
+A `chart`, an `image` or a `table` fills its rectangle under a top heading
+(a table grows its type and row pitch to it). A `text` region takes the height
+its lines need at the larger body step it grows to, and a `stat` or table
+grows into what is left, centred. In `columns` a `text` region beside an
+exhibit is centred on it instead of hanging from the top. Beside a `cycle` the text is set as one block centred on the ring's
 axis; a `kpis`, `stat`, `timeline` or `table` beside a cycle is centred on
 the same line. In `main_left` / `main_right` with a cycle as the main region
 the two stacked regions meet in the middle of their column.

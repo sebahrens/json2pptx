@@ -50,6 +50,9 @@ const (
 	// fit, so a renderer that measures a glyph a little wider does not shrink
 	// it.
 	regionsStackTextSlackPt = 4.0
+	// regionsStackTextMaxShare is the largest share of the stack a text row
+	// takes to carry a larger type step.
+	regionsStackTextMaxShare = 0.40
 	// regionsStackMinChangePct is the smallest change of share worth making.
 	regionsStackMinChangePct = 1.0
 	// regionsStackDefaultGapPt is the shape grid's default row gap.
@@ -93,11 +96,11 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 	if availPt <= 0 || pctBase <= 0 {
 		return
 	}
-	texts, desired, desiredSum, ok := measureStackTexts(grid, textRows, widthPt, availPt, pctBase)
+	texts, desired, desiredSum, ok := measureStackTexts(grid, textRows, widthPt, availPt, pctBase, float64(bounds.CX))
 	if !ok {
 		return
 	}
-	visualMin, ok := stackVisualMin(grid, visualRows, pctBase)
+	visualMin, ok := stackVisualMin(grid, visualRows, pctBase, availPt)
 	if !ok {
 		return
 	}
@@ -159,25 +162,60 @@ func stackRowGap(grid *jsonschema.ShapeGridInput) float64 {
 // measureStackTexts measures each text row and returns the height share (in
 // the stack's percentage base) it wants, with their sum. ok is false when a
 // text cannot be measured.
-func measureStackTexts(grid *jsonschema.ShapeGridInput, textRows []int, widthPt, availPt, pctBase float64) (texts []regionTextMeasure, desired []float64, desiredSum float64, ok bool) {
+func measureStackTexts(grid *jsonschema.ShapeGridInput, textRows []int, widthPt, availPt, pctBase, gridWidthEMU float64) (texts []regionTextMeasure, desired []float64, desiredSum float64, ok bool) {
 	texts = make([]regionTextMeasure, len(textRows))
 	desired = make([]float64, len(textRows))
+	fill, ceilingPt := shapegrid.TextGrowPolicy(grid.TypeScale, int64(gridWidthEMU), grid.BodyPt)
 	for n, i := range textRows {
 		m, measured := measureRegionText(grid.Rows[i].Cells[0], widthPt)
 		if !measured {
 			return nil, nil, 0, false
 		}
+		need := m.needPt + regionsStackTextSlackPt
+		// The text grows into its row up to the body size of the scale, so the
+		// row is sized for the type it will carry: the largest step whose
+		// block fills the grow share of a row no taller than a share of the
+		// stack (go-slide-creator-2kee4, a527w).
+		if fill > 0 {
+			for _, size := range regionsStackTextSteps(m, ceilingPt) {
+				row, grown := shapegrid.GrownTextRowPt(m.text, m.widthEM, size, fill)
+				if !grown {
+					continue
+				}
+				if want := row + m.fixedPt + regionsStackTextSlackPt; want <= regionsStackTextMaxShare*availPt {
+					need = max(need, want)
+					break
+				}
+			}
+		}
 		texts[n] = m
-		desired[n] = math.Ceil((m.needPt+regionsStackTextSlackPt)/availPt*pctBase*10) / 10
+		desired[n] = math.Ceil(need/availPt*pctBase*10) / 10
 		desiredSum += desired[n]
 	}
 	return texts, desired, desiredSum, true
 }
 
+// regionsStackTextSteps lists the sizes a text is tried at, largest first: the
+// scale's body ceiling and the type-scale steps below it that are still above
+// the size the text is written at.
+func regionsStackTextSteps(m regionTextMeasure, ceilingPt float64) []float64 {
+	var out []float64
+	for _, step := range []float64{tokens.TypeScaleLeadPt, tokens.TypeScaleSubheadPt} {
+		if step <= ceilingPt && step > m.sizePt {
+			out = append(out, step)
+		}
+	}
+	return out
+}
+
 // stackVisualMin is the smallest share the visual rows can be given and still
 // hold their content. ok is false when a region pattern is malformed.
-func stackVisualMin(grid *jsonschema.ShapeGridInput, visualRows []int, pctBase float64) (visualMin float64, ok bool) {
+func stackVisualMin(grid *jsonschema.ShapeGridInput, visualRows []int, pctBase, availPt float64) (visualMin float64, ok bool) {
 	for _, j := range visualRows {
+		if table := regionTableOf(grid.Rows[j].Cells[0]); table != nil {
+			visualMin += math.Min(grid.Rows[j].Height, regionTableNeedPt(grid.Rows[j].Cells[0], table)/availPt*pctBase)
+			continue
+		}
 		minPct, err := regionVisualMinPct(grid.Rows[j].Cells[0])
 		if err != nil {
 			slog.Warn("cannot rebalance malformed region pattern", "error", err)
@@ -198,7 +236,7 @@ func classifyStackRows(grid *jsonschema.ShapeGridInput) (textRows, visualRows []
 		}
 		pctBase += row.Height
 		switch {
-		case regionCellHasPattern(row.Cells[0]), regionCellIsChart(row.Cells[0]), regionCellIsImage(row.Cells[0]):
+		case regionCellHasPattern(row.Cells[0]), regionCellIsChart(row.Cells[0]), regionCellIsImage(row.Cells[0]), regionTableOf(row.Cells[0]) != nil:
 			visualRows = append(visualRows, i)
 			total += row.Height
 		case regionTextCell(row.Cells[0]) != nil:
@@ -330,6 +368,53 @@ func regionVisualMinPct(cell *jsonschema.GridCellInput) (float64, error) {
 	return regionsStackOtherMinPct + heading, nil
 }
 
+// regionTableRowNeedPt is the height of one table line, the header included,
+// with the cell margins a table in a region cell loses.
+const regionTableRowNeedPt = 34.0
+
+// regionTableOf returns the table of a table region's cell, directly or under
+// its heading row, or nil when the region is not a table.
+func regionTableOf(cell *jsonschema.GridCellInput) *jsonschema.TableInput {
+	if cell.Table != nil {
+		return cell.Table
+	}
+	if cell.Grid == nil || len(cell.Pattern) > 0 {
+		return nil
+	}
+	var found *jsonschema.TableInput
+	for _, row := range cell.Grid.Rows {
+		for _, c := range row.Cells {
+			if c != nil && c.Table != nil {
+				found = c.Table
+			}
+		}
+	}
+	return found
+}
+
+// regionTableNeedPt is the least height a table region holds its rows in: one
+// line per row and the header, plus the heading row, the gaps and the inset a
+// nested grid is drawn with. A table takes what the text beside it in the
+// stack leaves, and grows its type and row pitch to fill it.
+func regionTableNeedPt(cell *jsonschema.GridCellInput, table *jsonschema.TableInput) float64 {
+	need := regionTableRowNeedPt * float64(len(table.Rows)+1)
+	if cell.Grid == nil {
+		return need
+	}
+	gap := cell.Grid.RowGap
+	if gap == 0 {
+		gap = cell.Grid.Gap
+	}
+	if gap == 0 {
+		gap = regionsStackDefaultGapPt
+	}
+	need += 2*float64(subGridInsetEMU)/types.EMUPerPoint + float64(len(cell.Grid.Rows)-1)*gap
+	for _, row := range cell.Grid.Rows {
+		need += row.MaxHeight
+	}
+	return need
+}
+
 // regionCellHasPattern reports whether a region's cell is a named pattern,
 // directly or under its heading row.
 func regionCellHasPattern(cell *jsonschema.GridCellInput) bool {
@@ -440,6 +525,10 @@ type regionTextMeasure struct {
 	fixedPt float64 // the part of needPt that is not the text box
 	body    *pptx.TextBody
 	widthEM int64
+	// sizePt is the largest size the text is written at.
+	sizePt float64
+	// text is the cell's text as authored.
+	text json.RawMessage
 }
 
 // readableIn reports whether the text is written at the readable floor or
@@ -488,6 +577,12 @@ func measureRegionText(cell *jsonschema.GridCellInput, widthPt float64) (regionT
 	if err != nil || tb == nil || widthPt <= 0 {
 		return regionTextMeasure{}, false
 	}
+	largest := 0.0
+	for _, p := range tb.Paragraphs {
+		for _, run := range p.Runs {
+			largest = math.Max(largest, float64(run.FontSize)/100)
+		}
+	}
 	w := int64(widthPt * types.EMUPerPoint)
 	fits := func(h float64) bool {
 		return pptx.AutofitFitsFor(tb, pptx.RectEmu{CX: w, CY: int64(h * types.EMUPerPoint)})
@@ -505,5 +600,5 @@ func measureRegionText(cell *jsonschema.GridCellInput, widthPt float64) (regionT
 			lo = mid
 		}
 	}
-	return regionTextMeasure{needPt: hi + fixed, fixedPt: fixed, body: tb, widthEM: w}, true
+	return regionTextMeasure{needPt: hi + fixed, fixedPt: fixed, body: tb, widthEM: w, sizePt: largest, text: body.Shape.Text}, true
 }
