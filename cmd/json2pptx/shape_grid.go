@@ -248,6 +248,7 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	// input stays as it was parsed.
 	if zone != nil {
 		input = input.WithBodyPt(zone.BodyPt)
+		input = darkPageGrid(input, zone, slideHeight, diagCtx)
 	}
 
 	// Convert JSON DTO columns to []float64
@@ -461,7 +462,7 @@ func collectDiagramCellFindings(cell shapegrid.ResolvedCell, slideIdx int, slide
 // themeColors are the template's theme colours: the highlight column is a
 // tint of the template's primary fill, as in a placeholder table
 // (go-slide-creator-290o9).
-func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []types.ThemeColor, resolvers ...generator.TableStyleResolver) ([]byte, []patterns.FitFinding, error) {
+func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []types.ThemeColor, colorMap map[string]string, resolvers ...generator.TableStyleResolver) ([]byte, []patterns.FitFinding, error) {
 	// A framed cell's table is written in the reference frame and scaled by
 	// the frame (frame_cells.go).
 	k := cellFrameScale(cell)
@@ -486,7 +487,7 @@ func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []
 		cfg.StyleResolver = resolvers[0]
 	}
 	if len(themeColors) > 0 {
-		cfg.Theme = &types.ThemeInfo{Colors: themeColors}
+		cfg.Theme = &types.ThemeInfo{Colors: themeColors, ColorMap: colorMap}
 	}
 	tblResult, err := generator.GenerateTableXML(cell.TableSpec, cfg)
 	if err != nil {
@@ -547,7 +548,7 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 		if diagCtx != nil {
 			resolver = diagCtx.TableStyleResolver
 		}
-		xml, findings, err := generateTableCell(cell, slideIdx, overlayThemeColors(diagCtx), resolver)
+		xml, findings, err := generateTableCell(cell, slideIdx, overlayThemeColors(diagCtx), overlayColorMap(diagCtx), resolver)
 		if err != nil {
 			return out, err
 		}
@@ -822,9 +823,9 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 	// mirroring the placeholder-based diagram path in processDiagramContent.
 	var themeColors []types.ThemeColor
 	if diagCtx != nil {
-		themeColors = diagCtx.ThemeColors
+		themeColors = generator.DarkDiagramTheme(diagCtx.ThemeColors, diagCtx.ColorMap)
 		if len(diagramSpec.Style.Colors) == 0 && len(diagCtx.ThemeColors) > 0 {
-			diagramSpec.Style.ThemeColors = diagCtx.ThemeColors
+			diagramSpec.Style.ThemeColors = themeColors
 		}
 		if len(diagramSpec.Style.Colors) == 0 && len(diagCtx.DataPalette) > 0 {
 			diagramSpec.Style.DataPalette = diagCtx.DataPalette
@@ -947,6 +948,7 @@ func generateNativeDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDA
 	}
 	if diagCtx != nil {
 		region.ThemeColors = diagCtx.ThemeColors
+		region.ColorMap = diagCtx.ColorMap
 		region.FontName = diagCtx.FontFamily
 	}
 	d, err := generator.GenerateGridNativeDiagram(cell.DiagramSpec, region, generator.DiagramAltTextFor(cell.DiagramSpec), alloc.AllocN)

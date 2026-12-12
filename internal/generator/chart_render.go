@@ -178,7 +178,9 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 	// org_chart draws translucent node fills and thin connectors like a chart,
 	// so an lt1 canvas paints an opaque slab over tinted slides
 	// (go-slide-creator-csclk.91).
-	if isSVGChartType(spec.Type) || spec.Type == "org_chart" {
+	if isSVGChartType(spec.Type) || spec.Type == "org_chart" || themeIsDarkInk(effectiveTheme) {
+		// A dark theme (lt1 darker than dk1: DarkDiagramTheme on a dark page)
+		// draws on the page instead of painting a slab over it.
 		style.Background = "transparent"
 	} else if bg != "" {
 		style.Background = bg
@@ -646,6 +648,23 @@ func visibleShade(c, background svggen.Color) svggen.Color {
 // lookupBackgroundAndSurface returns the hex values for the theme's lt1 (slide
 // background) and lt2 (alternate surface) colors. Either return value is "" if
 // the corresponding entry is missing from the input.
+// themeIsDarkInk reports a theme whose lt1 is darker than its dk1: the colours
+// of a dark page after DarkDiagramTheme.
+func themeIsDarkInk(colors []types.ThemeColor) bool {
+	var dk, lt string
+	for _, c := range colors {
+		switch c.Name {
+		case "dk1":
+			dk = c.RGB
+		case "lt1":
+			lt = c.RGB
+		}
+	}
+	d, derr := svggen.ParseColor(dk)
+	l, lerr := svggen.ParseColor(lt)
+	return derr == nil && lerr == nil && l.Luminance() < d.Luminance()
+}
+
 func lookupBackgroundAndSurface(colors []types.ThemeColor) (background, surface string) {
 	for _, c := range colors {
 		switch c.Name {

@@ -28,7 +28,7 @@ func TestGenerateTableCell_ReportsTruncation(t *testing.T) {
 		Bounds:    pptx.RectEmu{X: 0, Y: 0, CX: 4000000, CY: 900000},
 		TableSpec: &types.TableSpec{Headers: []string{"Segment", "Revenue"}, Rows: rows},
 	}
-	xml, findings, err := generateTableCell(cell, 2, nil)
+	xml, findings, err := generateTableCell(cell, 2, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestGenerateTableCell_ReportsTruncation(t *testing.T) {
 	}
 
 	cell.Bounds.CY = 9000000
-	if _, findings, _ := generateTableCell(cell, 2, nil); len(findings) != 0 {
+	if _, findings, _ := generateTableCell(cell, 2, nil, nil); len(findings) != 0 {
 		t.Errorf("a table that fits reports nothing, got %+v", findings)
 	}
 }
@@ -108,7 +108,7 @@ func TestGenerateTableCell_HighlightColumnUsesTemplatePrimaryFill(t *testing.T) 
 	}
 	// A pale accent1 cannot carry white text, so the primary fill is accent2.
 	theme := []types.ThemeColor{{Name: "accent1", RGB: "#FFD0C0"}, {Name: "accent2", RGB: "#8E2B1F"}, {Name: "accent3", RGB: "#1565C0"}}
-	xml, _, err := generateTableCell(cell, 0, theme)
+	xml, _, err := generateTableCell(cell, 0, theme, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

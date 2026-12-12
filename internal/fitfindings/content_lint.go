@@ -3,6 +3,7 @@ package fitfindings
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -451,17 +452,25 @@ func CollectBackgroundFindings(input *deckinput.PresentationInput) []patterns.Fi
 	return out
 }
 
-// CollectUnknownLayoutBackgroundFindings reports a slide whose layout (or the
-// master it inherits) paints a gradient, photo or other non-solid background and
-// that sets no background of its own (go-slide-creator-6td35). The contrast pass
-// has no single canvas colour to judge against, so it neither swaps text nor
-// assumes the master's white: it stays silent, and this says so.
+// CollectUnknownLayoutBackgroundFindings reports the layouts that paint a
+// gradient, photo or other non-solid background under slides that set no
+// background of their own (go-slide-creator-6td35). The contrast pass has no
+// single canvas colour to judge against, so it neither swaps text against it
+// nor assumes the master's white: it stays silent, and this says so.
+//
+// The background belongs to the template, not to the slide: it is judged once
+// per layout, at the first slide that uses it, as an info finding that names
+// the other slides. One finding per slide at full weight counted every slide of
+// a deck on a textured template as a problem slide (go-slide-creator-49v2s).
 func CollectUnknownLayoutBackgroundFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	predicted := PredictSlideLayouts(input, layouts)
 	var out []patterns.FitFinding
+	first := map[string]int{}    // layout ID -> index into out
+	slides := map[string][]int{} // layout ID -> slide numbers
+	names := map[string]string{}
 	for si := range input.Slides {
 		slide := input.Slides[si]
 		if si >= len(predicted) || predicted[si] == nil || !predicted[si].BackgroundUnknown {
@@ -476,12 +485,17 @@ func CollectUnknownLayoutBackgroundFindings(input *deckinput.PresentationInput, 
 		if !slideHasVisibleText(slide) {
 			continue
 		}
+		id := predicted[si].ID
+		slides[id] = append(slides[id], si+1)
+		if _, seen := first[id]; seen {
+			continue
+		}
+		first[id] = len(out)
+		names[id] = predicted[si].Name
 		out = append(out, patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
 				Path: slidepath.SlideField(si, "background"),
 				Code: patterns.ErrCodeTextOverImageUnverified,
-				Message: fmt.Sprintf("slide %d uses layout %q whose background is a gradient or picture, so it has no single colour and the text contrast cannot be checked against it",
-					si+1, predicted[si].Name),
 				Fix: &patterns.FixSuggestion{
 					Kind: "provide_value",
 					Params: map[string]any{
@@ -491,10 +505,31 @@ func CollectUnknownLayoutBackgroundFindings(input *deckinput.PresentationInput, 
 					},
 				},
 			},
-			Action: "review",
+			Action: "info",
 		})
 	}
+	for id, idx := range first {
+		f := &out[idx]
+		n := slides[id]
+		f.Message = fmt.Sprintf("layout %q has a gradient or picture background, so it has no single colour and text contrast cannot be checked against it; judged once for the template (slide %d%s)",
+			names[id], n[0], alsoSlides(n[1:]))
+		if len(n) > 1 {
+			f.Fix.Params["also_slides"] = n[1:]
+		}
+	}
 	return out
+}
+
+// alsoSlides is " and slides 3, 4" for the other slides on the layout, "" for none.
+func alsoSlides(others []int) string {
+	if len(others) == 0 {
+		return ""
+	}
+	parts := make([]string, len(others))
+	for i, n := range others {
+		parts[i] = strconv.Itoa(n)
+	}
+	return " and slides " + strings.Join(parts, ", ")
 }
 
 // slideHasVisibleText reports whether a slide puts any text on the slide, so a

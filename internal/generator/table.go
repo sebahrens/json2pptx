@@ -170,7 +170,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	xml.WriteString(`</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)
 
 	return &TableRenderResult{
-		XML:             xml.String(),
+		XML:             darkenTableXML(xml.String(), tableDarkCanvas(config.Theme)),
 		Width:           config.Bounds.Width,
 		Height:          totalHeight,
 		OffsetY:         offsetY,

@@ -43,6 +43,17 @@ const (
 // fill is painted above the slide background, so contrast against <p:bg>
 // alone can produce the opposite text color from the one the viewer needs.
 func layoutPlaceholderSolidFill(styles *template.InheritedTextStyles, ph *placeholderXML, themeColors []types.ThemeColor, slideBackground string, override map[string]string) string {
+	if own := layoutPlaceholderOwnFill(styles, ph, themeColors, slideBackground, override); own != "" {
+		return own
+	}
+	// No fill of its own: the text sits on whatever the layout or master draws
+	// behind the placeholder, a title band for one (go-slide-creator-dkqrg).
+	return bandUnderPlaceholder(styles, ph, themeColors, slideBackground, override)
+}
+
+// layoutPlaceholderOwnFill is the placeholder's own solid area fill, "" when it
+// has none.
+func layoutPlaceholderOwnFill(styles *template.InheritedTextStyles, ph *placeholderXML, themeColors []types.ThemeColor, slideBackground string, override map[string]string) string {
 	if ph == nil {
 		return ""
 	}
