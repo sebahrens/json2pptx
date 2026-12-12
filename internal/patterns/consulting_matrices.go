@@ -15,12 +15,12 @@ func init() {
 }
 func consultingMatrixPatterns() []*consultingPattern {
 	raciRow := visualObject(map[string]*Schema{"activity": visualString(70), "scores": visualArray(EnumSchema("R", "A", "C", "I", "-", "R/A", "A/R", ""), 2, 6)}, "activity", "scores")
-	statusRow := visualObject(map[string]*Schema{"workstream": visualString(70), "statuses": visualArray(EnumSchema("red", "amber", "green"), 1, 5), "value": StringSchema(40), "emphasis": BooleanSchema(), "trend": EnumSchema("up", "flat", "down"), "comment": StringSchema(120)}, "workstream", "statuses")
+	statusRow := visualObject(map[string]*Schema{"workstream": visualString(70), "statuses": visualArray(EnumSchema("red", "amber", "green"), 1, 5), "value": StringSchema(40), "values": visualArray(StringSchema(0), 1, 3), "emphasis": BooleanSchema(), "trend": EnumSchema("up", "flat", "down"), "comment": StringSchema(120)}, "workstream", "statuses")
 	labels := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16)})
 	colors := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16)})
 	return []*consultingPattern{
 		{name: "raci-matrix", useWhen: "Prefer this for assigning R/A/C/I responsibilities with one accountable role per activity; use status-board instead to report delivery health.", category: "data-display", exemplar: raciMatrixExemplar, keywords: []string{"raci", "responsibility matrix", "responsibility assignment"}, rationale: "Activities × roles with validated R/A/C/I letters and at most one accountable role per activity", description: "3–10 activities × 2–6 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell and blank cells allowed), and a letter legend", valuesSchema: visualObject(map[string]*Schema{"roles": visualArray(visualString(28), 2, 6), "activities": visualArray(raciRow, 3, 10)}, "roles", "activities"), example: map[string]any{"roles": []any{"Lead", "Sponsor", "Team"}, "activities": []any{map[string]any{"activity": "Agree scope", "scores": []any{"R", "A", "C"}}, map[string]any{"activity": "Deliver", "scores": []any{"A", "I", "R"}}, map[string]any{"activity": "Approve", "scores": []any{"R", "A", "I"}}}}, check: checkRACI, draw: drawRACI},
-		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns, optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
+		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns, optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "value_headers": visualArray(StringSchema(28), 1, 3), "first_header": StringSchema(28), "comment_header": StringSchema(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
 	}
 }
 
@@ -69,7 +69,27 @@ func drawRACI(c *consultingCanvas, v map[string]any) error {
 	c.tableLegend = "R Responsible   A Accountable (at most one per row)   C Consulted   I Informed   – No role"
 	return nil
 }
+
+// statusBoardValueHeaders are the value columns' headers: value_headers, or the
+// one value_header.
+func statusBoardValueHeaders(v map[string]any) []string {
+	if hs := visualStrings(v, "value_headers"); len(hs) > 0 {
+		return hs
+	}
+	if h := visualStr(v, "value_header"); h != "" {
+		return []string{h}
+	}
+	return nil
+}
+
 func checkStatusBoard(v map[string]any) error {
+	if n := len(visualStrings(v, "value_headers")); n > 0 {
+		for i, raw := range visualItems(v, "rows") {
+			if got := len(visualStrings(visualObj(raw), "values")); got != n {
+				return fmt.Errorf("status-board rows[%d].values requires one value per value_headers entry (%d), got %d", i, n, got)
+			}
+		}
+	}
 	for i, raw := range visualItems(v, "rows") {
 		if len(visualItems(visualObj(raw), "statuses")) != len(visualItems(v, "columns")) {
 			return fmt.Errorf("status-board rows[%d].statuses requires one status per column", i)
@@ -85,10 +105,15 @@ func checkStatusBoard(v map[string]any) error {
 }
 func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	columns := visualStrings(v, "columns")
-	table := &jsonschema.TableInput{Headers: []string{"Workstream"}, ColumnWidths: []float64{2}, ColumnAlignments: []string{"left"}}
-	value := visualStr(v, "value_header") != ""
-	if value {
-		table.Headers = append(table.Headers, visualStr(v, "value_header"))
+	first := "Workstream"
+	if h := visualStr(v, "first_header"); h != "" {
+		first = h
+	}
+	table := &jsonschema.TableInput{Headers: []string{first}, ColumnWidths: []float64{2}, ColumnAlignments: []string{"left"}}
+	valueHeaders := statusBoardValueHeaders(v)
+	value := len(valueHeaders) > 0
+	for _, h := range valueHeaders {
+		table.Headers = append(table.Headers, h)
 		table.ColumnWidths = append(table.ColumnWidths, 1.6)
 		table.ColumnAlignments = append(table.ColumnAlignments, "center")
 	}
@@ -110,12 +135,15 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	}
 	if comment {
 		table.Headers = append(table.Headers, "Comment")
+		if h := visualStr(v, "comment_header"); h != "" {
+			table.Headers[len(table.Headers)-1] = h
+		}
 		table.ColumnWidths = append(table.ColumnWidths, 2.5)
 		table.ColumnAlignments = append(table.ColumnAlignments, "left")
 	}
 	words, wordy := visualObj(v["status_labels"]), v["status_labels"] != nil
 	for _, raw := range visualItems(v, "rows") {
-		cells, err := statusBoardRow(c, v, visualObj(raw), words, wordy, value, trend, comment)
+		cells, err := statusBoardRow(c, v, visualObj(raw), words, wordy, len(valueHeaders), trend, comment)
 		if err != nil {
 			return err
 		}
@@ -138,10 +166,18 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 
 // statusBoardRow is one workstream's table row: its name, optional value,
 // one rating cell per status, then the optional trend and comment cells.
-func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy, value, trend, comment bool) ([]jsonschema.TableCellInput, error) {
+func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy bool, valueCols int, trend, comment bool) ([]jsonschema.TableCellInput, error) {
 	cells := []jsonschema.TableCellInput{{Content: visualStr(row, "workstream")}}
-	if value {
-		cells = append(cells, jsonschema.TableCellInput{Content: visualStr(row, "value")})
+	values := visualStrings(row, "values")
+	if len(values) == 0 {
+		values = []string{visualStr(row, "value")}
+	}
+	for i := 0; i < valueCols; i++ {
+		cell := ""
+		if i < len(values) {
+			cell = values[i]
+		}
+		cells = append(cells, jsonschema.TableCellInput{Content: cell})
 	}
 	worst := "green"
 	for _, status := range visualStrings(row, "statuses") {

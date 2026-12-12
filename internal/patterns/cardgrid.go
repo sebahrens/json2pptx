@@ -245,22 +245,25 @@ type CardGridCell struct {
 	Secondary   *SecondaryChart `json:"secondary,omitempty"`   // Optional embedded chart (one per cell)
 }
 
-// UnmarshalJSON supports string shorthand "Header | Body" or object {header, body}.
+// UnmarshalJSON supports string shorthand "Header | Body" (or a bare "Header") or object {header, body}.
 func (c *CardGridCell) UnmarshalJSON(data []byte) error {
 	var s string
 	if err := json.Unmarshal(data, &s); err == nil {
+		// "Header | Body", or a bare "Header": a named list entry without a body.
 		parts := strings.SplitN(s, " | ", 2)
-		if len(parts) != 2 {
+		if strings.TrimSpace(parts[0]) == "" {
 			return &ValidationError{
 				Pattern: "card-grid",
 				Path:    "cells[]",
 				Code:    ErrCodeInvalidShape,
-				Message: fmt.Sprintf("CardGridCell string must be \"Header | Body\", got %q", s),
+				Message: fmt.Sprintf("CardGridCell string must be \"Header | Body\" or a bare \"Header\", got %q", s),
 				Fix:     ReshapeValueFix("cells[]", `string "Header | Body" or {"header": "...", "body": "..."}`, "Header | Body"),
 			}
 		}
 		c.Header = parts[0]
-		c.Body = parts[1]
+		if len(parts) == 2 {
+			c.Body = parts[1]
+		}
 		return nil
 	}
 	type alias CardGridCell
@@ -403,18 +406,18 @@ func (c *cardGrid) NewCellOverride() any { return &CellOverride{} }
 
 func (c *cardGrid) Schema() *Schema {
 	cellSchema := OneOfSchema(
-		StringSchema(0).WithDescription("Shorthand: \"Header | Body\""),
+		StringSchema(0).WithDescription("\"Header | Body\" or \"Header\""),
 		ObjectSchema(
 			map[string]*Schema{
 				"header":      StringSchema(80).WithDescription("Card header/title"),
-				"body":        StringSchema(300).WithDescription("Card body content. 300 characters is a hard maximum, not a fit guarantee; a denser grid holds less. expand_pattern reports a template- and font-aware pre-authoring budget for each card and emits BODY_TOO_LONG above it."),
+				"body":        StringSchema(300).WithDescription("Optional. 300 characters is a hard maximum, not a fit guarantee; a denser grid holds less. expand_pattern reports a template- and font-aware pre-authoring budget for each card and emits BODY_TOO_LONG above it."),
 				"recommended": BooleanSchema().WithDescription("Highlight this card with accent fill and a Recommended badge (soft-card style)"),
 				"icon":        IconRefSchema("Optional icon: bundled name string (e.g. \"rocket\") or {name|path|url|svg_data, fill?, alt?, position?} object. Used with icon-card style; also rendered as overlay when set with other styles."),
 				"secondary":   SecondaryChartSchema(),
 			},
-			[]string{"header", "body"},
+			[]string{"header"},
 		).WithAdditionalProperties(false),
-	).WithDescription("Card cell: string \"Header | Body\" or {header, body, icon?, secondary?}")
+	).WithDescription("Card cell: \"Header | Body\", a bare \"Header\", or {header, body?, icon?, secondary?}; header-only cards are tiles")
 
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
@@ -503,7 +506,7 @@ func (c *cardGrid) validate(values, overrides any, cellOverrides map[int]any) er
 		path := fmt.Sprintf("cells[%d].header", i)
 		checkText(&errs, name, path, cell.Header, 80, textRequired)
 		bodyPath := fmt.Sprintf("cells[%d].body", i)
-		checkText(&errs, name, bodyPath, cell.Body, 300, textRequired)
+		checkText(&errs, name, bodyPath, cell.Body, 300, textOptional)
 		if cell.Secondary != nil {
 			errs = append(errs, validateSecondaryChart(name, fmt.Sprintf("cells[%d].secondary", i), cell.Secondary)...)
 		}
@@ -589,6 +592,15 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 		span = 2
 	}
 
+	nameOnly := cardGridNameOnly(vals)
+	if nameOnly && style == cardGridStyleOpen {
+		// A named list has no body to stand under a rule: the names are tiles
+		// that share the content area (go-slide-creator-g8i1d).
+		style = "accent-stripe"
+	}
+	if nameOnly && ovr.HeaderSize == 0 {
+		headerSize = scaleLeadPt
+	}
 	if style == cardGridStyleOpen {
 		return c.expandOpen(ctx, vals, ovr, cellOverrides, columns, gridRows, span, centred, baseAccent, headerSize, bodySize), nil
 	}
@@ -613,6 +625,9 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 		// Sized on the cards alone, at the full row's card width: the short
 		// row shares the body baseline rule and the content-sized height.
 		row := cardGridContentRow(ctx, gridCells, columns)
+		if nameOnly {
+			cardGridNameOnlyRow(ctx, &row, gridCells, gridRows)
+		}
 		row.Cells = cardGridPlaceRow(gridCells, columns, span, centred)
 		rows = append(rows, row)
 	}
@@ -628,6 +643,36 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 	// zone, so a sparse card never becomes a mostly empty panel.
 
 	return grid, nil
+}
+
+// cardGridNameOnlyMaxTilePt caps the height of a name-only tile: a name in a
+// tile taller than this reads as an empty box.
+const cardGridNameOnlyMaxTilePt = 120.0
+
+// cardGridNameOnly reports whether no card carries a body, an icon or a
+// chart: the grid is a list of names.
+func cardGridNameOnly(vals *CardGridValues) bool {
+	for _, cell := range vals.Cells {
+		if cell.Body != "" || cell.Icon != nil || cell.Secondary != nil {
+			return false
+		}
+	}
+	return len(vals.Cells) > 0
+}
+
+// cardGridNameOnlyRow gives a row of name-only tiles its share of the content
+// area, up to cardGridNameOnlyMaxTilePt, with every name centred in its tile.
+func cardGridNameOnlyRow(ctx ExpandContext, row *jsonschema.GridRowInput, cells []*jsonschema.GridCellInput, gridRows int) {
+	_, areaH := sizingAreaPt(ctx)
+	gap := ctx.Gap(10)
+	tile := (areaH - gap*float64(gridRows-1)) / float64(gridRows)
+	tile = math.Max(row.MaxHeight, math.Min(tile, cardGridNameOnlyMaxTilePt))
+	row.MinHeight, row.MaxHeight = tile, tile
+	for _, gc := range cells {
+		if gc != nil && gc.Shape != nil {
+			gc.Shape.Text = withVerticalAlign(gc.Shape.Text, "ctr")
+		}
+	}
 }
 
 // cardGridPlaceRow places one row's cards on the grid: each card spans span
@@ -859,10 +904,14 @@ func (c *cardGrid) expandSoftCard(ctx ExpandContext, cell CardGridCell, accent s
 	if cell.Recommended {
 		tone, ink := accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 		fillJSON = tone.fillJSON()
-		textContent = textOf("l", "t",
-			textPara{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
-			textPara{Content: cell.Header, Size: headerSize, Bold: true, Color: ink, Align: "l"},
-			textPara{Content: pptx.ConvertMarkdownEmphasis(cell.Body), Size: bodySize, Color: ink, Align: "l"})
+		paras := []textPara{
+			{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
+			{Content: cell.Header, Size: headerSize, Bold: true, Color: ink, Align: "l"},
+		}
+		if cell.Body != "" {
+			paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(cell.Body), Size: bodySize, Color: ink, Align: "l"})
+		}
+		textContent = textOf("l", "t", paras...)
 	}
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -1009,25 +1058,33 @@ func isCardGridColor(s string) bool {
 // buildCardGridTextContent creates a JSON text object with header + body paragraphs
 // using light text (for dark/accent backgrounds).
 func buildCardGridTextContent(header string, headerSize float64, body string, bodySize float64) json.RawMessage {
-	return textOf("l", "t",
-		textPara{Content: header, Size: headerSize, Bold: true, Color: "lt1", Align: "l"},
-		textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "lt1", Align: "l"})
+	paras := []textPara{{Content: header, Size: headerSize, Bold: true, Color: "lt1", Align: "l"}}
+	if body != "" {
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "lt1", Align: "l"})
+	}
+	return textOf("l", "t", paras...)
 }
 
 // buildCardGridDarkTextContent creates text for light backgrounds: accent-colored header, dk1 body.
 func buildCardGridDarkTextContent(header string, headerSize float64, body string, bodySize float64, accent string) json.RawMessage {
-	return textOf("l", "t",
-		textPara{Content: header, Size: headerSize, Bold: true, Color: accent, Align: "l"},
-		textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"})
+	paras := []textPara{{Content: header, Size: headerSize, Bold: true, Color: accent, Align: "l"}}
+	if body != "" {
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"})
+	}
+	return textOf("l", "t", paras...)
 }
 
 // buildNumberedBadgeTextContent renders a large number badge, header, and body.
 func buildNumberedBadgeTextContent(badge, header string, headerSize float64, body string, bodySize float64, accent string) json.RawMessage {
 	badgeSize := math.Min(headerSize*1.5, sizeBadgeNumeralMaxPt)
-	return textOf("l", "t",
-		textPara{Content: badge, Size: badgeSize, Bold: true, Color: accent, Align: "l"},
-		textPara{Content: header, Size: headerSize, Bold: true, Color: "dk1", Align: "l"},
-		textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"})
+	paras := []textPara{
+		{Content: badge, Size: badgeSize, Bold: true, Color: accent, Align: "l"},
+		{Content: header, Size: headerSize, Bold: true, Color: "dk1", Align: "l"},
+	}
+	if body != "" {
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(body), Size: bodySize, Color: "dk1", Align: "l"})
+	}
+	return textOf("l", "t", paras...)
 }
 
 // extractNumberPrefix extracts a leading "N. " or "N) " prefix from header text.

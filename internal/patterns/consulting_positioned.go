@@ -12,7 +12,7 @@ func init() {
 }
 func consultingPositionedPatterns() []*consultingPattern {
 	stop := visualObject(map[string]*Schema{"date": visualString(32), "title": visualString(80), "detail": StringSchema(180)}, "date", "title")
-	marker := visualObject(map[string]*Schema{"label": visualString(70), "position": consultingUnitInterval()}, "label", "position")
+	marker := visualObject(map[string]*Schema{"label": visualString(70), "position": consultingUnitInterval().WithDescription("0-1 on all markers or none (none: even spacing in order)")}, "label")
 	return []*consultingPattern{
 		{name: "timeline-vertical", useWhen: "Prefer this for dated stops in a narrow column; use timeline-horizontal instead for a wide roadmap or date ranges.", category: "structural", exemplar: timelineVerticalExemplar, keywords: []string{"vertical timeline", "dated stops"}, rationale: "Dated stops on a native vertical spine", description: "3–8 dated stops on a vertical spine; measured 12pt text, single-sided or alternating", valuesSchema: visualObject(map[string]*Schema{"stops": visualArray(stop, 3, 8), "alternating": BooleanSchema(), "highlight": StringSchema(80)}, "stops"), example: map[string]any{"stops": []any{map[string]any{"date": "Q1", "title": "Align"}, map[string]any{"date": "Q2", "title": "Pilot"}, map[string]any{"date": "Q3", "title": "Scale"}}}, draw: drawConsultingTimeline},
 		{name: "spectrum", useWhen: "Prefer this for positioned markers along one continuous axis; use matrix-2x2 instead when both dimensions carry meaning.", category: "structural", keywords: []string{"spectrum", "continuum", "positioning scale"}, rationale: "Explicitly positioned markers on a continuous axis", description: "A continuous axis with explicit endpoints and 2–6 positioned markers; colliding labels occupy separate measured lanes", valuesSchema: visualObject(map[string]*Schema{"left_label": visualString(60), "right_label": visualString(60), "markers": visualArray(marker, 2, 6), "highlight": StringSchema(70)}, "left_label", "right_label", "markers"), example: map[string]any{"left_label": "Centralised", "right_label": "Distributed", "markers": []any{map[string]any{"label": "Today", "position": .25}, map[string]any{"label": "Target", "position": .75}}, "highlight": "Target"}, draw: drawConsultingSpectrum},
@@ -136,8 +136,23 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 		i int
 	}
 	var order []indexed
-	for i, raw := range visualItems(v, "markers") {
-		order = append(order, indexed{visualObj(raw), i})
+	markers := visualItems(v, "markers")
+	positioned := 0
+	for _, raw := range markers {
+		if _, ok := visualObj(raw)["position"]; ok {
+			positioned++
+		}
+	}
+	if positioned != 0 && positioned != len(markers) {
+		return c.refusePath("/markers", "spectrum markers: give position on every marker or on none (none spaces them evenly in the order written)")
+	}
+	for i, raw := range markers {
+		m := visualObj(raw)
+		if positioned == 0 {
+			// An ordinal scale: even spacing, in the order written.
+			m = map[string]any{"label": m["label"], "position": (float64(i) + .5) / float64(len(markers))}
+		}
+		order = append(order, indexed{m, i})
 	}
 	sort.SliceStable(order, func(i, j int) bool {
 		return visualNum(order[i].m, "position") < visualNum(order[j].m, "position")

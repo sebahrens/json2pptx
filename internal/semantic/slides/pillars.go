@@ -205,9 +205,10 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		}
 		r.items = append(r.items, item)
 	}
-	if len(r.items) > pillarsMaxPanels && len(r.items) <= comparisonMaxCards && !pillarsCarryHouseFrame(body) {
-		// Six to twelve named elements with a line each: card-grid arranges
-		// them from their count (go-slide-creator-5mnma).
+	if (len(r.items) > pillarsMaxPanels || r.anyBodiless()) && len(r.items) >= 3 && len(r.items) <= comparisonMaxCards && !pillarsCarryHouseFrame(body) {
+		// Six to twelve named elements with a line each, or any named list
+		// without bodies: card-grid arranges them from their count and
+		// draws a bare name as a tile (go-slide-creator-5mnma, g8i1d).
 		if issue := r.cardBudgetIssue(); issue.problem != "" {
 			return issue
 		}
@@ -250,6 +251,16 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		r.pattern = "strategy-house"
 	}
 	return r
+}
+
+// anyBodiless reports whether any pillar is a bare name.
+func (r pillarsResolution) anyBodiless() bool {
+	for _, item := range r.items {
+		if len(item.Body) == 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // cardBudgetIssue is the first card that exceeds the card-grid budget.

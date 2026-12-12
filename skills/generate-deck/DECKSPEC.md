@@ -120,7 +120,7 @@ numbers do not say:
 | `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
 | `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns); missing names degrade to bullets. |
 | `bridge` | 3–10 columns; a total off the running sum by >0.5% is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
-| `pillars` | 3–5 pillars, 6–12 draw as cards. A house needs `objective` and `foundation` (a string, or 1–3 levels of a band or 2–5 cells) and takes a `beam`; else panels. |
+| `pillars` | 3–12 titles, `body` optional (6–12 draw as cards). A house needs `objective` and `foundation` (a string, or 1–3 levels of a band or 2–5 cells), takes a `beam`; else panels. |
 | `org` | One root, ≤7 nodes, 5 levels, ≤4 direct reports per node; larger trees degrade to attributed bullets. |
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters each) are drawn one block each, a `description` as one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned` (planned: dashed outline). |

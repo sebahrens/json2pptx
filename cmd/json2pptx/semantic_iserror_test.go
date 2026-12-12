@@ -3,6 +3,9 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"io"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -299,4 +302,39 @@ func TestSemanticRenderToMCPPreservesPublicationStatus(t *testing.T) {
 // failedGate builds a failing deterministic quality gate with the given reason.
 func failedGate(reason string) *deterministic.QualityGate {
 	return &deterministic.QualityGate{Passed: false, Reasons: []string{reason}}
+}
+
+// A render that wrote the deck but left a blocking finding says so in one
+// result: ok is false, written is true and the error names the file
+// (go-slide-creator-2ux8b).
+func TestSemanticRenderResultSaysTheDeckWasWritten(t *testing.T) {
+	notReady := false
+	res := semanticRenderResult{
+		OK: true, OutputPath: "blocked.pptx",
+		DeterministicReady:           &notReady,
+		DeterministicBlockingReasons: []string{"NO_EXECUTIVE_SUMMARY at /slides/1"},
+	}
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = w
+	emitErr := emitSemanticRenderResult(res)
+	_ = w.Close()
+	os.Stdout = old
+	out, _ := io.ReadAll(r)
+	if emitErr == nil {
+		t.Fatal("a blocked render should fail the CLI")
+	}
+	var got map[string]any
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatalf("result is not JSON: %v: %s", err, out)
+	}
+	if got["ok"] != false || got["written"] != true {
+		t.Fatalf("want ok=false written=true, got ok=%v written=%v", got["ok"], got["written"])
+	}
+	if msg, _ := got["error"].(string); !strings.Contains(msg, "deck written to blocked.pptx") {
+		t.Fatalf("error should say the deck was written: %q", msg)
+	}
 }
