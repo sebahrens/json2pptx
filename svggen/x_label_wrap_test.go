@@ -183,3 +183,22 @@ func TestEllipsizedCategoryLabelsEscalateWhenIdentityIsLost(t *testing.T) {
 		})
 	}
 }
+
+// go-slide-creator-rc9ju: five long multi-word labels that do not fit on two
+// lines wrap onto three at 0 degrees rather than standing vertical.
+func TestAdaptXLabels_ThirdLineBeatsVerticalText(t *testing.T) {
+	cats := []string{"Avoided temporary labour premium", "Lower error and returns handling", "Milton Keynes site consolidation", "Reduced agency spend", "Faster onboarding of staff"}
+	b := NewSVGBuilder(500, 300)
+	layout := AdaptXLabels(b, cats, 440, b.StyleGuide().Typography.SizeSmall, false)
+	if layout.Rotation != 0 || layout.MaxLines != 3 {
+		t.Fatalf("rotation %v, lines %d; want horizontal on three lines", layout.Rotation, layout.MaxLines)
+	}
+	for i, lbl := range layout.DisplayLabels {
+		if got := strings.ReplaceAll(lbl, "\n", " "); got != cats[i] || strings.Count(lbl, "\n") > 2 {
+			t.Errorf("label %d = %q", i, lbl)
+		}
+	}
+	if strings.Count(layout.DisplayLabels[3], "\n") > 1 {
+		t.Errorf("a label that fits on two lines was split into three: %q", layout.DisplayLabels[3])
+	}
+}

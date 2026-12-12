@@ -462,8 +462,8 @@ type XLabelLayout struct {
 	// (waterfall totals, bar positions) keep matching the input data.
 	DisplayLabels []string
 
-	// MaxLines is 2 when category labels were word-wrapped onto two lines;
-	// 0 or 1 means single-line labels.
+	// MaxLines is 2 (or 3) when category labels were word-wrapped onto that
+	// many lines; 0 or 1 means single-line labels.
 	MaxLines int
 }
 
@@ -476,6 +476,12 @@ const xLabelLineHeight = 1.2
 // ok=false when any label still needs more than two lines, in which case the
 // caller falls back to rotation.
 func wrapXLabelsTwoLines(b *SVGBuilder, cats []string, limit, fontSize float64) ([]string, bool) {
+	return wrapXLabelsLines(b, cats, limit, fontSize, 2)
+}
+
+// wrapXLabelsLines is wrapXLabelsTwoLines for two or three lines: each label
+// breaks at the word boundaries that minimise its widest line.
+func wrapXLabelsLines(b *SVGBuilder, cats []string, limit, fontSize float64, maxLines int) ([]string, bool) {
 	b.Push()
 	defer b.Pop()
 	b.SetFontSize(fontSize)
@@ -490,16 +496,25 @@ func wrapXLabelsTwoLines(b *SVGBuilder, cats []string, limit, fontSize float64) 
 		if len(words) < 2 {
 			return nil, false
 		}
+		width := func(from, to int) float64 {
+			w, _ := b.MeasureText(strings.Join(words[from:to], " "))
+			return w
+		}
 		bestW := math.MaxFloat64
 		best := ""
 		for k := 1; k < len(words); k++ {
-			l1 := strings.Join(words[:k], " ")
-			l2 := strings.Join(words[k:], " ")
-			w1, _ := b.MeasureText(l1)
-			w2, _ := b.MeasureText(l2)
-			if m := math.Max(w1, w2); m < bestW {
+			if m := math.Max(width(0, k), width(k, len(words))); m < bestW {
 				bestW = m
-				best = l1 + "\n" + l2
+				best = strings.Join(words[:k], " ") + "\n" + strings.Join(words[k:], " ")
+			}
+		}
+		// Three lines only for a label that does not fit on two.
+		for k := 1; k < len(words) && maxLines >= 3 && bestW > limit; k++ {
+			for j := k + 1; j < len(words); j++ {
+				if m := math.Max(width(0, k), math.Max(width(k, j), width(j, len(words)))); m < bestW {
+					bestW = m
+					best = strings.Join(words[:k], " ") + "\n" + strings.Join(words[k:j], " ") + "\n" + strings.Join(words[j:], " ")
+				}
 			}
 		}
 		if bestW > limit {
@@ -616,6 +631,25 @@ func AdaptXLabels(b *SVGBuilder, categories []string, plotWidth, baseFontSize fl
 					DisplayLabels:     wrapped,
 					MaxLines:          2,
 					ExtraBottomMargin: candidate * xLabelLineHeight,
+				}
+			}
+		}
+	}
+
+	// A third line keeps labels horizontal when two do not fit: three short
+	// lines read better than 90-degree text.
+	if !fits(maxLabelWidth, fontSize) {
+		limit := bandwidth * 0.92 / 1.1
+		for _, candidate := range []float64{baseFontSize, baseFontSize * 0.9, fontFloor} {
+			candidate = math.Max(fontFloor, math.Min(candidate, baseFontSize))
+			if wrapped, ok := wrapXLabelsLines(b, cats, limit, candidate, 3); ok {
+				return XLabelLayout{
+					FontSize:          candidate,
+					LabelStep:         1,
+					Categories:        cats,
+					DisplayLabels:     wrapped,
+					MaxLines:          3,
+					ExtraBottomMargin: 2 * candidate * xLabelLineHeight,
 				}
 			}
 		}
