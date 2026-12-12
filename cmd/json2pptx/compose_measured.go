@@ -328,8 +328,13 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 			sizes[i] = (need + 2*float64(subGridInsetEMU)/types.EMUPerPoint) / axis * 100
 			remaining -= sizes[i]
 		default:
+			// Implicit panes of a stack share the height in proportion to what
+			// they measure, so no pane floats over an empty band while a
+			// neighbour is squeezed (go-slide-creator-2kee4). Side by side the
+			// natural height says nothing of the width a pane needs: equal
+			// shares unless smart_compose asks for the measured ones.
 			weights[i] = math.Max(need, 1)
-			if !c.SmartCompose {
+			if !c.SmartCompose && c.Direction == "horizontal" {
 				weights[i] = 1
 			}
 			weight += weights[i]

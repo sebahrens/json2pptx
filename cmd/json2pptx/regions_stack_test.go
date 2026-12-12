@@ -155,7 +155,8 @@ func TestRegionsStackTextIsNotRefusedForAShareItCanTake(t *testing.T) {
 // go-slide-creator-2kee4: a stack of more than two rows. Each text region
 // takes its measured need; the chart and the image are elastic rows that share
 // what the text leaves in proportion to the shares they were given, and a
-// table row keeps its share.
+// table row is elastic too: it grows its type and row pitch to the height it
+// is given (a527w).
 func TestRegionsStackOfSeveralRowsLetsChartAndImageAbsorbTheSlack(t *testing.T) {
 	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
 	bounds := pptx.RectEmu{CX: 340 * 12700, CY: 300 * 12700}
@@ -176,10 +177,7 @@ func TestRegionsStackOfSeveralRowsLetsChartAndImageAbsorbTheSlack(t *testing.T) 
 	if got := grid.Rows[0].Height; got <= 0 || got >= 30 {
 		t.Errorf("a one-line text keeps %.1f%% of 30%%, want its measured need (less)", got)
 	}
-	if grid.Rows[3].Height != 20 || grid.Rows[3].Flex != 0 {
-		t.Errorf("the table row must keep its share: %+v", grid.Rows[3])
-	}
-	for _, i := range []int{1, 2} {
+	for _, i := range []int{1, 2, 3} {
 		if r := grid.Rows[i]; r.Height != 0 || r.Flex <= 0 {
 			t.Errorf("row %d must be elastic (flex, no height): height=%v flex=%v", i, r.Height, r.Flex)
 		}
@@ -187,7 +185,28 @@ func TestRegionsStackOfSeveralRowsLetsChartAndImageAbsorbTheSlack(t *testing.T) 
 	if grid.Rows[1].Flex/grid.Rows[2].Flex != 30.0/20.0 {
 		t.Errorf("the visual rows share the slack in proportion to their shares, flex %v / %v", grid.Rows[1].Flex, grid.Rows[2].Flex)
 	}
-	if got := stackShare(grid, 1) + stackShare(grid, 2); got < 50 || got > 70 {
-		t.Errorf("chart and image hold %.1f%%, want the 50%% they had plus the text's slack", got)
+	if got := stackShare(grid, 1) + stackShare(grid, 2) + stackShare(grid, 3); got < 70 || got > 100 {
+		t.Errorf("chart, image and table hold %.1f%%, want the 70%% they had plus the text's slack", got)
+	}
+}
+
+// A table above a short text no longer floats over an empty band (a527w,
+// 2kee4): the text row is sized for the larger body step it grows to and the
+// table is the elastic row that takes the rest.
+func TestRegionsStackTableAboveTextTakesTheSlack(t *testing.T) {
+	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
+	bounds := pptx.RectEmu{CX: 800 * 12700, CY: 300 * 12700}
+	text := regionsStackGrid("We should move now").Rows[1]
+	text.Height = 50
+	table := jsonschema.GridRowInput{Height: 50, Cells: []*jsonschema.GridCellInput{{Table: &jsonschema.TableInput{
+		Headers: []string{"A", "B"}, Rows: [][]jsonschema.TableCellInput{{{}, {}}, {{}, {}}, {{}, {}}}}}}}
+	grid := &jsonschema.ShapeGridInput{Source: jsonschema.CompilerRegionsStackSource, Columns: json.RawMessage("1"), TypeScale: "comfortable",
+		Rows: []jsonschema.GridRowInput{table, text}}
+	rebalanceRegionsStack(grid, ctx, bounds)
+	if r := grid.Rows[0]; r.Height != 0 || r.Flex <= 0 {
+		t.Errorf("the table row must be elastic: height=%v flex=%v", r.Height, r.Flex)
+	}
+	if got := grid.Rows[1].Height; got <= 0 || got >= 40 {
+		t.Errorf("a one-line text under a heading keeps %.1f%%, want its need at the body step (under the 50%% it had)", got)
 	}
 }

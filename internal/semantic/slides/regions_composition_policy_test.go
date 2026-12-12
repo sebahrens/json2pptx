@@ -83,3 +83,19 @@ func TestRegionsRowsKPIStripAboveCycleLeavesTheRestToTheDiagram(t *testing.T) {
 		t.Errorf("cycle share %v must exceed the KPI strip's %v: the diagram absorbs the slack", axis[1], axis[0])
 	}
 }
+
+// Beside an exhibit, a text column is centred on it: hung from the top it
+// floats over an empty band when it is the shorter pane. Text beside text
+// keeps its top line.
+func TestRegionsColumnsCentreAShortTextBesideAnExhibit(t *testing.T) {
+	table := map[string]any{"kind": RegionTable, "headers": []any{"A", "B"}, "rows": []any{[]any{"1", "2"}}}
+	text := map[string]any{"kind": RegionText, "bullets": []any{"Pick B for speed"}}
+	got := regionAnchors(ArrangeColumns, []map[string]any{table, text})
+	if got[0] != "" || got[1] != regionAnchorCenter {
+		t.Errorf("anchors beside a table = %q, want the text centred", got)
+	}
+	got = regionAnchors(ArrangeColumns, []map[string]any{text, text})
+	if got[0] != "" || got[1] != "" {
+		t.Errorf("text beside text = %q, want both left at the top", got)
+	}
+}

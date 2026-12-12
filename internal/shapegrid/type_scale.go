@@ -242,6 +242,57 @@ func typeScalePolicy(mode string, wide bool, bodyPt float64) (float64, map[strin
 	}
 }
 
+// TextGrowPolicy is the share of a shape a grown text block may fill and the
+// body size it grows to, for a grid gridWidthEMU wide under a scale mode and a
+// template body size of bodyPt: what a caller that sizes a cell for the text
+// it will hold (a regions stack) needs to know in advance. Both are 0 when the
+// mode does not grow text.
+func TextGrowPolicy(mode string, gridWidthEMU int64, bodyPt float64) (fill, bodyCeilingPt float64) {
+	fill, caps := typeScalePolicy(mode, gridWidthEMU >= wideGridEMU, bodyPt)
+	return fill, caps["body"]
+}
+
+// GrownTextRowPt is the height of the shape that holds the text at sizePt
+// (its largest run scaled to it) the way the growth policy accepts it: the
+// block fills at most the policy's share of the room inside the vertical
+// insets. width is the shape's width in EMU. ok is false when the text cannot
+// be measured.
+func GrownTextRowPt(text json.RawMessage, width int64, sizePt, fill float64) (float64, bool) {
+	tb, err := ResolveTextInput(text)
+	if err != nil || tb == nil || len(tb.Paragraphs) == 0 || fill <= 0 {
+		return 0, false
+	}
+	paras := scaleParagraphs(tb, pptx.ThemeFonts{})
+	if len(paras) == 0 {
+		return 0, false
+	}
+	largest := 0.0
+	for _, p := range paras {
+		largest = math.Max(largest, p.fontPt)
+	}
+	const tall = int64(1) << 40
+	inner, innerH := scaledTextRect(pptx.RectEmu{CX: width, CY: tall}, tb, [4]int64{})
+	if inner <= 0 || largest <= 0 {
+		return 0, false
+	}
+	scale := sizePt / largest
+	height := 0.0
+	for _, p := range paras {
+		usable := inner - p.marginL
+		if usable <= 0 {
+			return 0, false
+		}
+		pt := p.fontPt * scale
+		m, err := textfit.MeasureRun(p.text, p.face, pt, usable, 0)
+		if err != nil {
+			return 0, false
+		}
+		height += float64(m.Lines)*pt*textLineHeightFactor + p.spaceAfter
+	}
+	insets := float64(tall-innerH) / types.EMUPerPoint
+	return height/fill + insets, true
+}
+
 // scaledTextRect is the text area the writer leaves inside bounds: the body's
 // insets plus any icon-overlay reservation, clamped exactly as the writer
 // clamps a degenerate shape (pptx.EffectiveTextInsets).
