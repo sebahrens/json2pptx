@@ -400,3 +400,56 @@ func TestPillarsTitleOnlyListDrawsAsCards(t *testing.T) {
 		}
 	}
 }
+
+// The Haiku l1 memo's six framework elements, each with a one-line description,
+// draw as cards rather than degrading, and arch-stack's six-tier refusal points
+// to pillars (go-slide-creator-5mnma).
+func TestPillarsSixDescribedFrameworkElements(t *testing.T) {
+	type el struct{ title, line string }
+	els := []el{
+		{"Risk governance", "Who oversees, who decides, who challenges"},
+		{"Risk appetite", "What the board will and will not accept, in words the business can act on"},
+		{"Risk taxonomy", "One shared list of risk categories, used by every division"},
+		{"Identification and assessment", "One method, one scale"},
+		{"Controls and mitigation", "Who owns a control, how it is tested"},
+		{"Monitoring, reporting, escalation", "What goes to which forum, and when, with the owner named for each escalation"},
+	}
+	var items []any
+	tiers := make([]map[string]any, 0, len(els))
+	for _, e := range els {
+		items = append(items, map[string]any{"title": e.title, "body": []any{e.line}})
+		tiers = append(tiers, map[string]any{"label": e.title, "description": e.line})
+	}
+	input, result, err := Compile(pillarsSpec(map[string]any{"title": "Six framework elements, each with a named owner", "pillars": items}), CompileOptions{})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	p := input.Slides[0].Pattern
+	if p == nil || p.Name != "card-grid" || hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
+		t.Fatalf("pattern = %+v, diagnostics %+v", p, result.Diagnostics)
+	}
+	var values struct {
+		Cells []struct{ Header, Body string } `json:"cells"`
+	}
+	if err := json.Unmarshal(p.Values, &values); err != nil || len(values.Cells) != 6 {
+		t.Fatalf("cells = %+v (%v)", values.Cells, err)
+	}
+	for i, c := range values.Cells {
+		if c.Header != els[i].title || c.Body != els[i].line {
+			t.Fatalf("cell %d = %+v, want the authored name and line", i, c)
+		}
+	}
+	raw, _ := json.Marshal(map[string]any{"tiers": tiers})
+	pat, _ := patterns.Default().Get("arch-stack")
+	archValues := pat.NewValues()
+	if err := json.Unmarshal(raw, archValues); err != nil {
+		t.Fatal(err)
+	}
+	warner, ok := pat.(patterns.PostExpandWarner)
+	if !ok {
+		t.Fatal("arch-stack has no post-expand warnings")
+	}
+	if w := strings.Join(warner.PostExpandWarnings(patterns.ExpandContext{}, archValues, nil), "\n"); !strings.Contains(w, "kind pillars") {
+		t.Fatalf("arch-stack with six described tiers must point to pillars, got %q", w)
+	}
+}

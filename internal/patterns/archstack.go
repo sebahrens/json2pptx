@@ -134,7 +134,7 @@ func (a *archStack) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 		}
 		switch {
 		case words == 0 && strings.TrimSpace(tier.Description) != "":
-			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; %d tiers hold a label and no readable description — drop the descriptions or use five tiers or fewer", ErrCodeBodyTooLong, i, runeLen(tier.Description), len(v.Tiers)))
+			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; %d tiers hold a label and no readable description — drop the descriptions, use five tiers or fewer, or draw the elements as kind pillars (6–12, a line each)", ErrCodeBodyTooLong, i, runeLen(tier.Description), len(v.Tiers)))
 		case longest > wide:
 			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description contains a %d-character unbroken word; %d tiers with %d rails hold about %d wide characters per description — add word breaks, shorten the copy, or drop a rail", ErrCodeBodyTooLong, i, longest, len(v.Tiers), len(v.SideRails), wide))
 		case runeLen(tier.Description) > words:
