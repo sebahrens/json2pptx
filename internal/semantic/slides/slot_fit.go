@@ -66,6 +66,7 @@ func (b SlotBox) Fits(paragraphs []string) (bool, float64) {
 		return false, 0
 	}
 	start := b.Pt
+	raiseFrom := 0.0
 	if b.DensityPt {
 		n := 0
 		for _, p := range paragraphs {
@@ -74,14 +75,16 @@ func (b SlotBox) Fits(paragraphs []string) (bool, float64) {
 			}
 		}
 		start = bodySizeForDensity(b.Pt, n)
+		// A template that sets body copy above the density range keeps its own
+		// size where the text fits at it; the bound slide then carries that size as
+		// the item font_size (RaisedBodyPt), because the generator's own body
+		// policy would set it back to the density range.
+		raiseFrom = b.Pt
 	}
-	floor := max(start*slotShrinkFloor, slotMinPt)
-	if floor > start {
-		floor = start
-	}
-	for pt := start; pt >= floor-0.01; pt-- {
+	// measure reports whether the paragraphs stack within the box at pt, and
+	// whether the measurement could not run.
+	measure := func(pt float64) (ok, unmeasured bool) {
 		lines, paras := 0, 0
-		ok := true
 		for _, p := range paragraphs {
 			p = strings.TrimSpace(p)
 			if p == "" {
@@ -89,18 +92,49 @@ func (b SlotBox) Fits(paragraphs []string) (bool, float64) {
 			}
 			m, err := textfit.MeasureRun(p, b.Font, pt, width, 0)
 			if err != nil {
-				return true, pt
+				return true, true
 			}
 			if b.SingleLine && m.Lines > 1 {
-				ok = false
-				break
+				return false, false
 			}
 			lines += m.Lines
 			paras++
 		}
 		used := float64(lines)*pt*slotLineHeight + float64(max(paras-1, 0))*pt*b.ParaGap
-		if ok && used <= height {
-			return used >= b.MinFill*height, pt
+		return used <= height, false
+	}
+	fill := func(pt float64) float64 {
+		lines, paras := 0, 0
+		for _, p := range paragraphs {
+			p = strings.TrimSpace(p)
+			if p == "" {
+				continue
+			}
+			if m, err := textfit.MeasureRun(p, b.Font, pt, width, 0); err == nil {
+				lines += m.Lines
+			}
+			paras++
+		}
+		return float64(lines)*pt*slotLineHeight + float64(max(paras-1, 0))*pt*b.ParaGap
+	}
+	for pt := raiseFrom; pt > start+0.01; pt-- {
+		if ok, unmeasured := measure(pt); unmeasured {
+			return true, pt
+		} else if ok {
+			return fill(pt) >= b.MinFill*height, pt
+		}
+	}
+	floor := max(start*slotShrinkFloor, slotMinPt)
+	if floor > start {
+		floor = start
+	}
+	for pt := start; pt >= floor-0.01; pt-- {
+		ok, unmeasured := measure(pt)
+		if unmeasured {
+			return true, pt
+		}
+		if ok {
+			return fill(pt) >= b.MinFill*height, pt
 		}
 	}
 	return false, 0
@@ -146,4 +180,26 @@ func bodySizeForDensity(templatePt float64, n int) float64 {
 		return templatePt
 	}
 	return target
+}
+
+// RaisedBodyPt is the size a list slot's text is set in when the template's own
+// body size is above the density range and the text fits at it
+// (go-slide-creator-xrsxv), else 0: the generator sets body text in the
+// density range whatever the template says, so the bound slide names the size
+// itself and the list fills the frame the layout gives it.
+func (b SlotBox) RaisedBodyPt(paragraphs []string) float64 {
+	if !b.DensityPt {
+		return 0
+	}
+	n := 0
+	for _, p := range paragraphs {
+		if strings.TrimSpace(p) != "" {
+			n++
+		}
+	}
+	fits, pt := b.Fits(paragraphs)
+	if !fits || pt <= bodySizeForDensity(b.Pt, n)+0.01 {
+		return 0
+	}
+	return pt
 }

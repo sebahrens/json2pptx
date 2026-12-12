@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -113,6 +114,16 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		if len(cat[kind]) == 0 || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}
+		slideCat := cat
+		if kind == string(KindChartInsight) && !(ir.ChartOutput == "native" && slides.NativeChartSlide(si.Body)) {
+			// A chart in a body placeholder is an editable chart only when the
+			// deck asks for native output and the chart is one that can be.
+			slideCat = maps.Clone(cat)
+			slideCat[kind] = slides.WithoutNativeChart(cat[kind])
+			if len(slideCat[kind]) == 0 {
+				continue
+			}
+		}
 		in := slides.Input{
 			SourceIndex: si.SourceIndex,
 			SourcePath:  si.SourcePath,
@@ -126,17 +137,17 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		// An author who names a bound layout in `layout` asks for that one.
 		named, only := "", ""
 		if s, isString := si.Body["layout"].(string); isString {
-			if l, found := findKindLayout(cat[kind], s); found {
+			if l, found := findKindLayout(slideCat[kind], s); found {
 				named, only = s, l.LayoutID
 			}
 		}
-		out := slides.BindOnLayout(kind, in, cat, only)
+		out := slides.BindOnLayout(kind, in, slideCat, only)
 		path := si.SourcePath
 		if path == "" {
 			path = fmt.Sprintf("slides[%d]", si.SourceIndex)
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityInfo}
-		if out.Slide == nil && named == "" && onlyImplicit(cat[kind]) {
+		if out.Slide == nil && named == "" && onlyImplicit(slideCat[kind]) {
 			// Only layouts derived without a hint were tried: the author did
 			// nothing wrong and cannot act on a miss, so the pattern stays silent.
 			continue
@@ -144,7 +155,7 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		if out.Slide == nil {
 			d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
 			d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
-			if out.Near != "" && !implicitLayout(cat[kind], out.Near) {
+			if out.Near != "" && !implicitLayout(slideCat[kind], out.Near) {
 				// The layout is one field away: say which, as a warning an
 				// agent will read, not an info it will skim past.
 				drop := strings.Join(out.Drop, ", ")
