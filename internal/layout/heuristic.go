@@ -1173,7 +1173,9 @@ func layoutRejectedForSlide(layout types.LayoutMetadata, slide types.SlideDefini
 	if slices.Contains(layout.Tags, "section-header") && slide.Type != types.SlideTypeSection {
 		return true
 	}
-	if slide.Type == types.SlideTypeBlank && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil {
+	if (slide.Type == types.SlideTypeBlank || slide.Type == types.SlideTypeTitle) && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil {
+		// A cover or closing whose variety-scored pick fell on a title-less
+		// layout (Blank) dropped its title (go-slide-creator-angf5).
 		return true
 	}
 	// Reject layouts with non-standard title positioning when slide has a title.

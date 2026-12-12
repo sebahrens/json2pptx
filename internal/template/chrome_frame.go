@@ -79,6 +79,10 @@ type ChromeFrame struct {
 	// span. The title placeholder then shifts with the content so the title
 	// and the content keep one left edge (go-slide-creator-oa0ru).
 	SideDecorInset bool `json:"-"`
+	// BackgroundArtTop is the top edge of footer artwork baked into the
+	// layout's background picture (0 when there is none): cover and closing
+	// text boxes end above it (go-slide-creator-angf5).
+	BackgroundArtTop int64 `json:"-"`
 }
 
 // sourceBandClearance is the minimum gap, in EMU, between the source/footnote
@@ -312,6 +316,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		}
 	}
 	var bottom int64
+	frame.BackgroundArtTop = backgroundArtTop(footerLayout, h)
 	if ft, ok := FooterTop(footerLayout, h); ok {
 		frame.FooterTop, frame.HasFooter = ft, true
 		bottom = ft - gap
@@ -535,6 +540,24 @@ func excludeEdgeArt(layout *types.LayoutMetadata, left, right, top, bottom, slid
 		right = want
 	}
 	return left, right
+}
+
+// backgroundArtTop returns the top edge of the art a layout's background
+// picture carries along the bottom of the slide (see backgroundArtRegion), or 0.
+func backgroundArtTop(layout *types.LayoutMetadata, slideHeight int64) int64 {
+	if layout == nil {
+		return 0
+	}
+	var top int64
+	for _, d := range layout.DecorRegions {
+		if d.Source != "background" || d.Height <= 0 || d.Y < slideHeight*4/10 {
+			continue
+		}
+		if top == 0 || d.Y < top {
+			top = d.Y
+		}
+	}
+	return top
 }
 
 // FooterTop returns the top edge of the visible footer chrome on layout: the
