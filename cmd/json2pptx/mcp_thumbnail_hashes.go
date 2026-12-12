@@ -95,43 +95,58 @@ func recordDeliveredThumbnails(pptxPath string, density int, hashes map[int]stri
 	}
 }
 
-// heldThumbnailHashes returns the hashes delivered for the first of paths that
-// has any, in slide order without repeats, and the density they were rendered
-// at: the density that covers the most slides (a one-slide zoom at 100 DPI
-// does not displace the full pass at 50), the lower one on a tie. Nil when
-// nothing was delivered for any path.
+// heldThumbnailHashes returns the hashes delivered for paths, in slide order
+// without repeats, and the density they were rendered at: the density that
+// covers the most slides (a one-slide zoom at 100 DPI does not displace the
+// full pass at 50), the lower one on a tie. The paths are one deck's artifacts,
+// newest first: a slide's hash comes from the first path that has one, and a
+// slide a partial pass left out of the newest path keeps the hash an earlier
+// path delivered, so a one-slide pass does not shrink the held set
+// (go-slide-creator-tsgwg). Nil when nothing was delivered for any path.
 func heldThumbnailHashes(paths ...string) (hashes []string, density int) {
 	t := &deliveredThumbnails
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	merged := map[int]map[int]string{}
 	for _, p := range paths {
 		rec := t.entries[p]
 		if p == "" || rec == nil || t.now().After(rec.expiresAt) {
 			continue
 		}
-		best := -1
 		for d, slides := range rec.byDensity {
-			if best < 0 || len(slides) > len(rec.byDensity[best]) || (len(slides) == len(rec.byDensity[best]) && d < best) {
-				best = d
+			m := merged[d]
+			if m == nil {
+				m = map[int]string{}
+				merged[d] = m
+			}
+			for idx, h := range slides {
+				if _, ok := m[idx]; !ok {
+					m[idx] = h
+				}
 			}
 		}
-		if best < 0 {
-			continue
-		}
-		slides := rec.byDensity[best]
-		indices := make([]int, 0, len(slides))
-		for idx := range slides {
-			indices = append(indices, idx)
-		}
-		sort.Ints(indices)
-		seen := make(map[string]bool, len(indices))
-		for _, idx := range indices {
-			if h := slides[idx]; !seen[h] {
-				seen[h] = true
-				hashes = append(hashes, h)
-			}
-		}
-		return hashes, best
 	}
-	return nil, 0
+	best := -1
+	for d, slides := range merged {
+		if best < 0 || len(slides) > len(merged[best]) || (len(slides) == len(merged[best]) && d < best) {
+			best = d
+		}
+	}
+	if best < 0 {
+		return nil, 0
+	}
+	slides := merged[best]
+	indices := make([]int, 0, len(slides))
+	for idx := range slides {
+		indices = append(indices, idx)
+	}
+	sort.Ints(indices)
+	seen := make(map[string]bool, len(indices))
+	for _, idx := range indices {
+		if h := slides[idx]; !seen[h] {
+			seen[h] = true
+			hashes = append(hashes, h)
+		}
+	}
+	return hashes, best
 }

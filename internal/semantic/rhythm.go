@@ -135,8 +135,8 @@ func (ir *DeckIR) monotonyWarnings() []RhythmWarning {
 		}
 		out = append(out, RhythmWarning{
 			Code: string(diagnostics.CodeSemanticRhythmMonotony),
-			Message: fmt.Sprintf("%d consecutive %s slides (%s to %s) read as monotonous; vary the slide kinds or insert a section break inside the run",
-				run.units, run.family, paths[0], paths[len(paths)-1]),
+			Message: fmt.Sprintf("%d consecutive %s slides (%s to %s) read as monotonous; vary the slide kinds or insert a section break inside the run (%s)",
+				run.units, run.family, paths[0], paths[len(paths)-1], pathBaseNote),
 			Path: ir.slidePath(run.start),
 			Run:  paths,
 		})
@@ -162,9 +162,9 @@ func (ir *DeckIR) continuationWarnings() []RhythmWarning {
 		}
 		out = append(out, RhythmWarning{
 			Code: string(diagnostics.CodeSemanticRhythmContinuationSplit),
-			Message: fmt.Sprintf("%s sits between %q and its continuation %q; a continued exhibit is one unit — move %s before %s or after %s",
+			Message: fmt.Sprintf("%s sits between %q and its continuation %q; a continued exhibit is one unit — move %s before %s or after %s (%s)",
 				what, ir.Slides[gap.Before].Title, ir.Slides[gap.After].Title,
-				ir.slidePath(gap.Between[0]), ir.slidePath(gap.Before), ir.slidePath(gap.After)),
+				ir.slidePath(gap.Between[0]), ir.slidePath(gap.Before), ir.slidePath(gap.After), pathBaseNote),
 			Path: ir.slidePath(gap.Between[0]),
 		})
 	}
@@ -191,8 +191,8 @@ func (ir *DeckIR) densityWarnings() []RhythmWarning {
 			at := paths[maxConsecutiveDense]
 			out = append(out, RhythmWarning{
 				Code: string(diagnostics.CodeSemanticRhythmDensity),
-				Message: fmt.Sprintf("%d consecutive dense slides (%s to %s) fatigue the audience; insert a section divider or a lighter slide before %s, or move a lighter slide there",
-					runLen, paths[0], paths[len(paths)-1], at),
+				Message: fmt.Sprintf("%d consecutive dense slides (%s to %s) fatigue the audience; insert a section divider or a lighter slide before %s, or move a lighter slide there (%s)",
+					runLen, paths[0], paths[len(paths)-1], at, pathBaseNote),
 				Path:         ir.slidePath(runStart),
 				Run:          paths,
 				InsertBefore: at,
@@ -266,6 +266,12 @@ type familyRun struct {
 	// ("(1/2)", "(2/2)", "(cont.)") count once (go-slide-creator-xy51l).
 	units int
 }
+
+// pathBaseNote closes every rhythm message that names slides by path: the
+// paths are 0-based while a diagnostic's slide_number is 1-based, and a message
+// that names one without saying so leaves the reader converting
+// (go-slide-creator-oefd9).
+const pathBaseNote = "paths are 0-based: slides[0] is the first slide, slide_number 1"
 
 // slidePath is the DeckSpec locator of ir.Slides[i]: its authored source path
 // (a structure-mode deck has no slides[] and its expanded stream includes the

@@ -8,6 +8,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/visualqa"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
@@ -85,8 +86,12 @@ func nextCallSubmitVisualReview(pptxPath, revision string) *patterns.ToolCallSug
 	return &patterns.ToolCallSuggestion{Tool: "submit_visual_review", ArgsTemplate: map[string]any{
 		"pptx_path":     pptxPath,
 		"pptx_revision": revision,
-		"slides": "<one {index, verdict, image_sha256} per slide: verdict = " + strings.Join(visualReviewVerdicts, " | ") +
-			"; image_sha256 = slides[].content_hash from render_deck_thumbnails>",
+		"slides": []any{map[string]any{
+			"index":      0,
+			"verdict":    strings.Join(visualReviewVerdicts, "|"),
+			"image_path": "<slides[0].path from render_deck_thumbnails>",
+			"findings":   "<optional [{severity: " + strings.Join(vocabularyNames(visualqa.SeverityVocabulary()), "|") + ", category: " + strings.Join(vocabularyNames(visualqa.CategoryVocabulary()), "|") + "}]>",
+		}, "<…one entry per slide: index is 0-based; slides[i].path or content_hash as image_sha256 of the image you looked at>"},
 	}}
 }
 
