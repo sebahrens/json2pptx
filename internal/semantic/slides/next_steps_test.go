@@ -154,3 +154,41 @@ func TestCompileBigStatementContextIsNotAnAttribution(t *testing.T) {
 		t.Errorf("text = %s, want statement and context", text)
 	}
 }
+
+// A big statement is display type sized to fill, the context a smaller plain
+// line (go-slide-creator-ybbjd): short sentences take 40pt, the 220-character
+// maximum still takes at least 28pt.
+func TestCompileBigStatementSetsDisplayType(t *testing.T) {
+	for _, tc := range []struct {
+		name, statement string
+		min, max        float64
+	}{
+		{"short", "Risk appetite is a business decision.", 40, 40},
+		{"long", strings.Repeat("Every principal risk has exactly one accountable owner. ", 4)[:218], 28, 32},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			slide, _, err := CompileBigStatement(Input{Body: map[string]any{"statement": tc.statement, "context": "Principle one"}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var text struct {
+				Paragraphs []struct {
+					Size float64 `json:"size"`
+				} `json:"paragraphs"`
+				VerticalAlign string `json:"vertical_align"`
+			}
+			if err := json.Unmarshal(slide.ShapeGrid.Rows[0].Cells[0].Shape.Text, &text); err != nil {
+				t.Fatal(err)
+			}
+			if got := text.Paragraphs[0].Size; got < tc.min || got > tc.max {
+				t.Errorf("statement size = %.0fpt, want %.0f-%.0f", got, tc.min, tc.max)
+			}
+			if ctx := text.Paragraphs[1].Size; ctx >= text.Paragraphs[0].Size || ctx < 18 {
+				t.Errorf("context size = %.0fpt, want a plain line of 18pt or more under the statement", ctx)
+			}
+			if text.VerticalAlign != "ctr" {
+				t.Errorf("vertical_align = %q, want the valid OOXML anchor ctr", text.VerticalAlign)
+			}
+		})
+	}
+}
