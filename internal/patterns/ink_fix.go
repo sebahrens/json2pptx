@@ -36,11 +36,13 @@ func ApplyReadableInk(ctx ExpandContext, grid *jsonschema.ShapeGridInput) {
 				ApplyReadableInk(ctx, cell.Grid)
 			}
 			if cell.Shape != nil {
+				neutraliseInkTints(ctx, cell.Shape)
 				fixShapeInk(ctx, cell.Shape)
 			}
 			// A layer's text is set on the layer's own fill.
 			for _, layer := range cell.Layers {
 				if layer.Shape != nil {
+					neutraliseInkTints(ctx, layer.Shape)
 					fixShapeInk(ctx, layer.Shape)
 				}
 			}

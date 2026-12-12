@@ -17,6 +17,10 @@ import "strings"
 // page to read as a shape (WCAG 1.4.11 non-text contrast).
 const canvasMinContrast = 3.0
 
+// canvasLightLuminance is the relative luminance from which the page counts as
+// paper: fills on it are never swapped for want of contrast with it.
+const canvasLightLuminance = 0.4
+
 // canvasPool is the order a replacement is looked for: the template's accents
 // in slot order, then the light and dark scheme colours.
 var canvasPool = []string{"accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "lt1", "dk1"}
@@ -38,6 +42,12 @@ func (c ExpandContext) canvasTone() (fillTone, bool) {
 func (c ExpandContext) readsOnCanvas(tone fillTone) bool {
 	canvas, ok := c.canvasTone()
 	if !ok {
+		return true
+	}
+	// On paper a light brand fill is still the brand: gold on white is 1.5:1
+	// and is what the template's own accents look like on it. Only a dark
+	// page makes a fill vanish into it (go-slide-creator-saxwr, iowa-32).
+	if bg, ok := resolveThemeColor(c, canvas.Color); ok && bg.Luminance() >= canvasLightLuminance {
 		return true
 	}
 	ratio, ok := fillContrast(c, tone, canvas)
@@ -68,4 +78,29 @@ func (c ExpandContext) onCanvas(tone fillTone) fillTone {
 		return fillTone{Color: name}
 	}
 	return tone
+}
+
+// symbolInkOn is the ink of a Harvey ball drawn on tone: preferred, or the
+// first theme ink that reads on it. A "none" tone is the slide's own
+// background, so on a dark layout the ball is drawn in a light ink instead of
+// black on navy (go-slide-creator-saxwr). Without a known background the
+// preferred ink is kept.
+func (c ExpandContext) symbolInkOn(tone fillTone, preferred string) string {
+	surface := tone
+	if tone.Color == "" || tone.Color == "none" {
+		var ok bool
+		if surface, ok = c.canvasTone(); !ok {
+			return preferred
+		}
+	}
+	for _, cand := range []string{preferred, "dk2", "dk1", "lt1"} {
+		ratio, ok := fillContrast(c, fillTone{Color: cand}, surface)
+		if !ok {
+			return preferred
+		}
+		if ratio >= 4.5 {
+			return cand
+		}
+	}
+	return preferred
 }
