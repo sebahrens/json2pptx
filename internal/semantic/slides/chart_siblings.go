@@ -27,22 +27,7 @@ func alignSiblingCharts(regions []map[string]any) []map[string]any {
 			continue
 		}
 		slices.Sort(idx)
-		var sortValue, highlight any
-		for _, i := range idx {
-			data := regionChartData(regions[i])
-			if sortValue == nil {
-				sortValue = data["sort"]
-			}
-			if highlight == nil && singleSeries(data) {
-				highlight = data["highlight"]
-			}
-		}
-		if sortValue == nil {
-			sortValue = "none"
-		}
-		if highlight == nil {
-			highlight = []any{}
-		}
+		sortValue, highlight := siblingDefaults(regions, idx)
 		for _, i := range idx {
 			data := regionChartData(regions[i])
 			_, hasSort := data["sort"]
@@ -54,33 +39,61 @@ func alignSiblingCharts(regions []map[string]any) []map[string]any {
 			if out == nil {
 				out = slices.Clone(regions)
 			}
-			dataCopy := map[string]any{}
-			for k, v := range data {
-				dataCopy[k] = v
-			}
-			if !hasSort {
-				dataCopy["sort"] = sortValue
-			}
-			if needHighlight {
-				dataCopy["highlight"] = highlight
-			}
-			chartCopy := map[string]any{}
-			for k, v := range regions[i]["chart"].(map[string]any) {
-				chartCopy[k] = v
-			}
-			chartCopy["data"] = dataCopy
-			regionCopy := map[string]any{}
-			for k, v := range regions[i] {
-				regionCopy[k] = v
-			}
-			regionCopy["chart"] = chartCopy
-			out[i] = regionCopy
+			out[i] = alignedRegion(regions[i], data, sortValue, highlight, !hasSort, needHighlight)
 		}
 	}
 	if out == nil {
 		return regions
 	}
 	return out
+}
+
+// siblingDefaults is the sort and highlight a group of sibling charts shares:
+// the first authored value, else "none" / no highlight.
+func siblingDefaults(regions []map[string]any, idx []int) (sortValue, highlight any) {
+	for _, i := range idx {
+		data := regionChartData(regions[i])
+		if sortValue == nil {
+			sortValue = data["sort"]
+		}
+		if highlight == nil && singleSeries(data) {
+			highlight = data["highlight"]
+		}
+	}
+	if sortValue == nil {
+		sortValue = "none"
+	}
+	if highlight == nil {
+		highlight = []any{}
+	}
+	return sortValue, highlight
+}
+
+// alignedRegion copies region, its chart and the chart data, filling in the
+// shared sort and highlight where the author left them out.
+func alignedRegion(region, data map[string]any, sortValue, highlight any, setSort, setHighlight bool) map[string]any {
+	dataCopy := map[string]any{}
+	for k, v := range data {
+		dataCopy[k] = v
+	}
+	if setSort {
+		dataCopy["sort"] = sortValue
+	}
+	if setHighlight {
+		dataCopy["highlight"] = highlight
+	}
+	chartCopy := map[string]any{}
+	chart, _ := region["chart"].(map[string]any)
+	for k, v := range chart {
+		chartCopy[k] = v
+	}
+	chartCopy["data"] = dataCopy
+	regionCopy := map[string]any{}
+	for k, v := range region {
+		regionCopy[k] = v
+	}
+	regionCopy["chart"] = chartCopy
+	return regionCopy
 }
 
 func regionChartData(r map[string]any) map[string]any {

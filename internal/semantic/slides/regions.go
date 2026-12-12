@@ -705,36 +705,7 @@ func compileRegion(in Input, idx int, r map[string]any, anchor string) (regionBu
 		return regionBuild{}, fmt.Errorf("a region must be an object")
 	}
 	kind := strField(r, "kind")
-	var content regionBuild
-	var err error
-	switch kind {
-	case RegionChart:
-		content, err = regionChart(in, r)
-	case RegionStat:
-		content, err = regionStat(r)
-	case RegionKPIs:
-		content, err = regionKPIs(r)
-	case RegionTable:
-		content, err = regionTable(in, r)
-	case RegionTimeline:
-		content, err = regionTimeline(r)
-	case RegionProcess:
-		content, err = regionProcess(in, idx, r)
-	case RegionImage:
-		content, err = regionImage(r)
-	case RegionText:
-		content, err = regionText(r)
-	case RegionCycle:
-		content, err = regionCycle(r)
-	case RegionOptionMatrix:
-		content, err = regionOptionMatrix(r)
-	case RegionRiskHeatmap:
-		content, err = regionRiskHeatmap(r)
-	case RegionBridge:
-		content, err = regionBridge(r)
-	default:
-		return regionBuild{}, fmt.Errorf("unknown region kind %q", kind)
-	}
+	content, err := compileRegionContent(in, idx, kind, r)
 	if err != nil {
 		return regionBuild{}, err
 	}
@@ -788,6 +759,38 @@ func compileRegion(in Input, idx int, r map[string]any, anchor string) (regionBu
 		links = append(links, SourceLink{RawPath: fmt.Sprintf(".grid.rows[%d].cells[0]", len(g.Rows)-1), SemanticPath: ".caption"})
 	}
 	return regionBuild{cell: &deckinput.GridCellInput{Grid: g}, links: links}, nil
+}
+
+// compileRegionContent builds the visual a region's kind draws, before any
+// heading, caption or anchoring is wrapped around it.
+func compileRegionContent(in Input, idx int, kind string, r map[string]any) (regionBuild, error) {
+	switch kind {
+	case RegionChart:
+		return regionChart(in, r)
+	case RegionStat:
+		return regionStat(r)
+	case RegionKPIs:
+		return regionKPIs(r)
+	case RegionTable:
+		return regionTable(in, r)
+	case RegionTimeline:
+		return regionTimeline(r)
+	case RegionProcess:
+		return regionProcess(in, idx, r)
+	case RegionImage:
+		return regionImage(r)
+	case RegionText:
+		return regionText(r)
+	case RegionCycle:
+		return regionCycle(r)
+	case RegionOptionMatrix:
+		return regionOptionMatrix(r)
+	case RegionRiskHeatmap:
+		return regionRiskHeatmap(r)
+	case RegionBridge:
+		return regionBridge(r)
+	}
+	return regionBuild{}, fmt.Errorf("unknown region kind %q", kind)
 }
 
 // RegionHeading returns a region's heading line: its heading, with a chart's

@@ -497,54 +497,73 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 			other = `the layout has a picture slot ("image") the slide has no picture for`
 		}
 		if other != "" || len(missing) > 0 {
-			// The nearest candidate explains the refusal: the fewest fields
-			// it has no slot for, and no other obstacle.
-			misses := len(missing)
-			if other != "" {
-				misses += 1000
-			}
-			if bestMisses < 0 || misses < bestMisses {
-				bestMisses = misses
-				why := other
-				if why == "" {
-					why = missingSlotReason(missing)
-				}
-				out.Reason = fmt.Sprintf("layout %q: %s", l.LayoutID, why)
-				out.Near, out.Drop = "", nil
-				if other == "" {
-					out.Near = l.LayoutID
-					for _, f := range missing {
-						out.Drop = append(out.Drop, strings.TrimPrefix(f.Sem, "."))
-					}
-				}
-			}
+			bestMisses = recordNearestRefusal(&out, bestMisses, l, missing, other)
 			continue
 		}
 		// Among the layouts that fit, the one that leaves the fewest of its
 		// own slots empty wins (a chart with no insights takes the chart-only
 		// layout, not the chart-and-text one); ties keep catalog order.
-		unused := 0
-		for name := range l.Slots {
-			if name != "title" && !slices.ContainsFunc(fields, func(f slotField) bool { return l.placeholder(f.Slot) == name }) {
-				unused++
-			}
-		}
+		unused := unusedSlots(l, fields)
 		if bestUnused >= 0 && unused >= bestUnused {
 			continue
 		}
 		bestUnused = unused
-		slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage}
-		var links []SourceLink
-		for _, f := range fields {
-			links = append(links, appendSlotField(slide, in, l, f)...)
-		}
-		links = append(links, applyTakeaway(slide, in)...)
+		slide, links := bindSlide(binder, in, l, fields)
 		fit = BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded}
 	}
 	if fit.Slide != nil {
 		return fit
 	}
 	return out
+}
+
+// recordNearestRefusal notes why layout l was refused when it is the nearest
+// candidate so far (the fewest fields it has no slot for, and no other
+// obstacle). It returns the new best miss count.
+func recordNearestRefusal(out *BindOutcome, bestMisses int, l KindLayout, missing []slotField, other string) int {
+	misses := len(missing)
+	if other != "" {
+		misses += 1000
+	}
+	if bestMisses >= 0 && misses >= bestMisses {
+		return bestMisses
+	}
+	why := other
+	if why == "" {
+		why = missingSlotReason(missing)
+	}
+	out.Reason = fmt.Sprintf("layout %q: %s", l.LayoutID, why)
+	out.Near, out.Drop = "", nil
+	if other == "" {
+		out.Near = l.LayoutID
+		for _, f := range missing {
+			out.Drop = append(out.Drop, strings.TrimPrefix(f.Sem, "."))
+		}
+	}
+	return misses
+}
+
+// unusedSlots counts the layout's own slots (the title aside) that no field
+// fills.
+func unusedSlots(l KindLayout, fields []slotField) int {
+	unused := 0
+	for name := range l.Slots {
+		if name != "title" && !slices.ContainsFunc(fields, func(f slotField) bool { return l.placeholder(f.Slot) == name }) {
+			unused++
+		}
+	}
+	return unused
+}
+
+// bindSlide fills the layout's slots with the fields and the takeaway.
+func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*deckinput.SlideInput, []SourceLink) {
+	slide := &deckinput.SlideInput{SlideType: cmp.Or(binder.slideType, "content"), LayoutID: l.LayoutID, OptionalPictureSlots: binder.coverImage}
+	var links []SourceLink
+	for _, f := range fields {
+		links = append(links, appendSlotField(slide, in, l, f)...)
+	}
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links
 }
 
 func missingSlotReason(missing []slotField) string {

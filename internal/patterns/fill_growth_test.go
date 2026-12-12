@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-
-	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
 // go-slide-creator-byh7s / go-slide-creator-yuw4b: a pattern whose content is
@@ -92,7 +90,7 @@ func TestTimelineVerticalShortStopsGrowTheirType(t *testing.T) {
 		map[string]any{"date": "Q3", "title": "Scale"},
 	}}
 	grid := mustExpand(t, p, fillCtx(4300000), &v, nil)
-	var text *jsonschema.GridCellInput = grid.Rows[0].Cells[0]
+	text := grid.Rows[0].Cells[0]
 	found := false
 	for _, l := range text.Layers {
 		if l.Shape != nil && strings.Contains(string(l.Shape.Text), "Align") {

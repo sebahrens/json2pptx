@@ -208,10 +208,8 @@ func resolvePillars(body map[string]any) pillarsResolution {
 	if len(r.items) > pillarsMaxPanels && len(r.items) <= comparisonMaxCards && !pillarsCarryHouseFrame(body) {
 		// Six to twelve named elements with a line each: card-grid arranges
 		// them from their count (go-slide-creator-5mnma).
-		for i, item := range r.items {
-			if field, problem := pillarCardBudget(item, i); problem != "" {
-				return pillarsResolution{path: field, problem: problem}
-			}
+		if issue := r.cardBudgetIssue(); issue.problem != "" {
+			return issue
 		}
 		r.pattern = "card-grid"
 		return r
@@ -244,6 +242,28 @@ func resolvePillars(body map[string]any) pillarsResolution {
 	if !house && r.beam != "" {
 		return pillarsResolution{path: "beam", problem: "a beam needs both objective and foundation"}
 	}
+	if issue := r.panelBudgetIssue(house, objective); issue.problem != "" {
+		return issue
+	}
+	r.pattern = "stylish-panels"
+	if house {
+		r.pattern = "strategy-house"
+	}
+	return r
+}
+
+// cardBudgetIssue is the first card that exceeds the card-grid budget.
+func (r pillarsResolution) cardBudgetIssue() pillarsResolution {
+	for i, item := range r.items {
+		if field, problem := pillarCardBudget(item, i); problem != "" {
+			return pillarsResolution{path: field, problem: problem}
+		}
+	}
+	return pillarsResolution{}
+}
+
+// panelBudgetIssue is the first budget a house or panel layout exceeds.
+func (r pillarsResolution) panelBudgetIssue(house bool, objective string) pillarsResolution {
 	if house {
 		if utf8.RuneCountInString(objective) > houseBandMaxChars {
 			return pillarsResolution{path: "objective", problem: "objective exceeds 140 characters"}
@@ -251,21 +271,17 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		if field, problem := houseBudget(r); problem != "" {
 			return pillarsResolution{path: field, problem: problem}
 		}
-		for i, item := range r.items {
-			if field, problem := pillarBudget(item, i, 60, 5, 120, false); problem != "" {
-				return pillarsResolution{path: field, problem: problem}
-			}
-		}
-		r.pattern = "strategy-house"
-	} else {
-		for i, item := range r.items {
-			if field, problem := pillarBudget(item, i, 80, 8, 200, true); problem != "" {
-				return pillarsResolution{path: field, problem: problem}
-			}
-		}
-		r.pattern = "stylish-panels"
 	}
-	return r
+	titleMax, bodyMax, bulletMax := 80, 8, 200
+	if house {
+		titleMax, bodyMax, bulletMax = 60, 5, 120
+	}
+	for i, item := range r.items {
+		if field, problem := pillarBudget(item, i, titleMax, bodyMax, bulletMax, !house); problem != "" {
+			return pillarsResolution{path: field, problem: problem}
+		}
+	}
+	return pillarsResolution{}
 }
 
 func parseRoofBadges(v any) ([]string, pillarsResolution) {
