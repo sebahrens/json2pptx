@@ -33,6 +33,17 @@ type takeawayStyle struct {
 	// would leave dk1 unreadable (a dark layout) and the contrast pass has
 	// already run by the time the takeaway is injected.
 	InkHex string
+	// Accent is the scheme colour of the bar: the template's primary fill,
+	// the accent every pattern's takeaway bar takes, so one deck draws one
+	// bar colour (go-slide-creator-saxwr). Empty means accent1.
+	Accent string
+}
+
+func (s takeawayStyle) accentFill() pptx.Fill {
+	if s.Accent != "" {
+		return pptx.SchemeFill(s.Accent)
+	}
+	return pptx.SchemeFill("accent1")
 }
 
 // takeawayBandHeight returns the band height (EMU) the text needs in a band
@@ -55,7 +66,7 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		Name:     "Takeaway Bar",
 		Bounds:   pptx.RectEmu{X: band.X, Y: band.Y, CX: barW, CY: band.CY},
 		Geometry: pptx.GeomRect,
-		Fill:     pptx.SchemeFill("accent1"),
+		Fill:     style.accentFill(),
 		Line:     pptx.NoLine(),
 	})
 	if err != nil {
@@ -217,7 +228,7 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 		Name:     "Takeaway Bar",
 		Bounds:   pptx.RectEmu{X: panel.X, Y: panel.Y, CX: barW, CY: panel.CY},
 		Geometry: pptx.GeomRect,
-		Fill:     pptx.SchemeFill("accent1"),
+		Fill:     style.accentFill(),
 		Line:     pptx.NoLine(),
 	})
 	if err != nil {

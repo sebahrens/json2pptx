@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/utils"
@@ -1078,7 +1079,8 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 	}
 	var err error
 	if hasTakeaway {
-		style := takeawayStyle{FontName: ctx.themeForSlide(slideNum).bodyFont, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID)}
+		st := ctx.themeForSlide(slideNum)
+		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForLayout(ctx.slideContentMap[slideNum].LayoutID), Accent: patterns.PrimaryFill(st.colors)}
 		if frame.TakeawayBeside {
 			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
 		} else {

@@ -74,6 +74,13 @@ const nearBlackChroma = 24
 // the template's brand (navy, forest), or dk1 at 60% when dk2 is black.
 func structuralDarkTone(ctx ExpandContext) fillTone {
 	if isNearBlack(ctx) {
+		// A black dk2 on a template whose ink dk1 is itself a dark brand
+		// colour (glasgow's navy): the structural fill is that ink, not a
+		// 60% tint of it, which is a saturated blue the theme does not hold
+		// (go-slide-creator-saxwr).
+		if c, ok := resolveThemeColor(ctx, "dk1"); ok && max(c.R, c.G, c.B)-min(c.R, c.G, c.B) > nearBlackChroma && c.Luminance() < 0.1 {
+			return fillTone{Color: "dk1"}
+		}
 		return neutralTone(NeutralTint60)
 	}
 	return fillTone{Color: "dk2"}
@@ -165,4 +172,27 @@ func tonalBandLine(tone fillTone) json.RawMessage {
 		LumOff int     `json:"lumOff,omitempty"`
 	}{tone.Color, 0.75, tone.LumMod, tone.LumOff})
 	return data
+}
+
+// neutralToneFor is neutralTone for a template whose dk1 is a chromatic dark
+// (a navy ink): a 40-60% tint of #011451 is a saturated bright blue, a colour
+// the theme does not hold (go-slide-creator-saxwr). The tint then follows the
+// first of dk2 / tx2 that is achromatic, so the grey stays the template's own
+// ink; a template with no achromatic dark keeps dk1 (a navy-grey).
+func neutralToneFor(ctx ExpandContext, pct int) fillTone {
+	t := neutralTone(pct)
+	if pct < 30 {
+		return t // the faint steps stay a quiet navy-grey
+	}
+	c, ok := resolveThemeColor(ctx, "dk1")
+	if !ok || max(c.R, c.G, c.B)-min(c.R, c.G, c.B) <= nearBlackChroma {
+		return t
+	}
+	for _, role := range []string{"dk2", "tx2"} {
+		if r, ok := resolveThemeColor(ctx, role); ok && max(r.R, r.G, r.B)-min(r.R, r.G, r.B) <= nearBlackChroma {
+			t.Color = role
+			return t
+		}
+	}
+	return t
 }

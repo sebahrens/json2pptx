@@ -14,6 +14,10 @@ import (
 // barNeutralTone is a non-highlighted bar: dk1 at 38%.
 var barNeutralTone = fillTone{Color: "dk1", LumMod: 38000, LumOff: 62000}
 
+// barNeutralToneFor is barNeutralTone that stays a grey on a template whose dk1
+// is a chromatic dark (go-slide-creator-saxwr).
+func barNeutralToneFor(ctx ExpandContext) fillTone { return neutralToneFor(ctx, 38) }
+
 // highlightAccent is the fill of a highlighted bar: an explicit accent or
 // semantic_accent override when the author gave one, otherwise the template's
 // primary fill (ExpandContext.DefaultAccent, accent1 on most templates) — not

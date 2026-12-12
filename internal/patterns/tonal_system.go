@@ -150,7 +150,7 @@ const tonalBadgeInkPct = 65
 func tonalBadge(ctx ExpandContext) (fillTone, string) {
 	tone := fillTone{Color: "dk2"}
 	if isNearBlack(ctx) {
-		tone = neutralTone(tonalBadgeInkPct)
+		tone = neutralToneFor(ctx, tonalBadgeInkPct)
 	}
 	return tone, readableTextOn(ctx, tone, "lt1")
 }

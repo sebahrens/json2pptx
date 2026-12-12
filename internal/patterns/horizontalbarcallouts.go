@@ -411,7 +411,7 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 		fillPct := barAreaPct * fillFraction
 		restPct := barAreaPct - fillPct
 
-		tone := barNeutralTone
+		tone := barNeutralToneFor(ctx)
 		switch {
 		case ovr.CellAccentMode != "":
 			tone = fillTone{Color: accent}
