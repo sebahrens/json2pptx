@@ -106,7 +106,14 @@ func TestRenderNextToolCallChain(t *testing.T) {
 	}
 	// go-slide-creator-p8i1g: the template names every verdict the tool's
 	// schema accepts, so filling it in needs no schema lookup.
-	slides, _ := review.ArgsTemplate["slides"].(string)
+	raw, _ := json.Marshal(review.ArgsTemplate["slides"])
+	slides := string(raw)
+	// go-slide-creator-e0qsy: a complete, 0-based entry, not a prose hint.
+	for _, want := range []string{`"index":0`, `"image_path"`, `"findings"`, "text_overflow", "P0", "0-based"} {
+		if !strings.Contains(slides, want) {
+			t.Errorf("the slides template lacks %s: %s", want, slides)
+		}
+	}
 	item, _ := mcpSubmitVisualReviewTool().InputSchema.Properties["slides"].(map[string]any)["items"].(map[string]any)
 	verdict, _ := item["properties"].(map[string]any)["verdict"].(map[string]any)
 	enum, _ := verdict["enum"].([]any)
@@ -118,7 +125,7 @@ func TestRenderNextToolCallChain(t *testing.T) {
 			t.Errorf("the slides template does not name the verdict %q: %s", v, slides)
 		}
 	}
-	if len(slides) > 200 {
+	if len(slides) > 800 {
 		t.Errorf("the slides template is %d bytes; it rides every thumbnail response", len(slides))
 	}
 }
