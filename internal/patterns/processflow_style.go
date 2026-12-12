@@ -112,6 +112,7 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	solid := ovr.Style == processFlowStyleSolid
 	emphasis := processFlowEmphasisIndex(steps)
+	look.centred = processFlowShortLabels(steps)
 	// The default look tints its steps with the accent; the flowchart look
 	// keeps them neutral.
 	stepTone, stepInk := neutralTone(ProcessFlowStepTintPct), "dk1"
@@ -195,6 +196,20 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 		cells[i] = cell
 	}
 	return cells
+}
+
+// processFlowShortLabels reports whether every step label is short enough to
+// stay on one line in its box: the numeral and label of such a flow are
+// centred in the box (processFlowLook.centred), so a box that the composition
+// policy grows keeps its text in the middle instead of a card's top edge
+// (go-slide-creator-yuw4b).
+func processFlowShortLabels(steps []ProcessFlowStep) bool {
+	for _, s := range steps {
+		if len([]rune(s.Label)) > processFlowShortLabelRunes {
+			return false
+		}
+	}
+	return len(steps) > 0
 }
 
 // processFlowEmphasisIndex is the step that takes the solid accent in the

@@ -1,8 +1,12 @@
 package patterns
 
 import (
+	"encoding/json"
 	"fmt"
+	"math"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
 func init() {
@@ -82,19 +86,59 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, pt float64) error {
 	return nil
 }
 func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
+	// The largest (heading, body) pair whose columns fill at most
+	// listGrowFill of the frame; the written 14/12pt pair takes the whole
+	// frame (go-slide-creator-yuw4b). A compact deck keeps the written pair.
+	pairs := [][2]float64{{scaleSubheadPt, scaleBodyPt}}
+	if c.ctx.growsType() {
+		pairs = [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}}
+	}
+	var err error
+	for i, pair := range pairs {
+		c.layers = nil
+		h := c.h
+		if i < len(pairs)-1 {
+			h = listGrowFill * c.h
+		}
+		if err = drawProseAt(c, v, pair[0], pair[1], h); err == nil {
+			return nil
+		}
+	}
+	return err
+}
+
+// listGrowFill is the share of the frame a prose or source list may take at a
+// larger step than the written one.
+const listGrowFill = 0.9
+
+func drawProseAt(c *consultingCanvas, v map[string]any, headingPt, bodyPt, h float64) error {
 	cols := visualItems(v, "columns")
 	gap := 20.0
 	width := (c.w - gap) / 2
+	raws := make([]json.RawMessage, len(cols))
+	tallest := 0.0
 	for i, raw := range cols {
 		col := visualObj(raw)
 		var lines []textPara
 		if heading := visualStr(col, "heading"); heading != "" {
-			lines = append(lines, visualP(heading, 14, true))
+			lines = append(lines, visualP(heading, headingPt, true))
 		}
 		for _, para := range visualStrings(col, "paragraphs") {
-			lines = append(lines, visualP(para, 12, false))
+			lines = append(lines, visualP(para, bodyPt, false))
 		}
-		if err := c.text(float64(i)*(width+gap), 0, width, c.h, lines); err != nil {
+		raws[i] = textOf("l", "t", lines...)
+		need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raws[i], width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+		if need > h+.1 {
+			return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
+		}
+		tallest = max(tallest, need)
+	}
+	tallest = math.Min(c.h, tallest*1.06+4) // slack: see drawSourcesAt
+	// Both columns start on one line, set at the composition policy's optical
+	// centre of the frame instead of hung from its top.
+	y := shapegrid.ComposeOpticalTop * (c.h - tallest)
+	for i, raw := range raws {
+		if err := c.shape(float64(i)*(width+gap), y, width, tallest, "rect", "none", raw); err != nil {
 			return err
 		}
 	}
@@ -149,6 +193,27 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 	return nil
 }
 func drawConsultingSources(c *consultingCanvas, v map[string]any) error {
+	// The written 10pt appendix size, or the largest step up from it whose
+	// list fills at most listGrowFill of the frame (go-slide-creator-yuw4b).
+	steps := []float64{scaleSubheadPt, scaleBodyPt, scaleCaptionPt}
+	if !c.ctx.growsType() {
+		steps = steps[2:]
+	}
+	var err error
+	for i, pt := range steps {
+		c.layers = nil
+		h := c.h
+		if i < len(steps)-1 {
+			h = listGrowFill * c.h
+		}
+		if err = drawSourcesAt(c, v, pt, h); err == nil {
+			return nil
+		}
+	}
+	return err
+}
+
+func drawSourcesAt(c *consultingCanvas, v map[string]any, pt, h float64) error {
 	var lines []textPara
 	for i, raw := range visualItems(v, "entries") {
 		entry := visualObj(raw)
@@ -156,7 +221,17 @@ func drawConsultingSources(c *consultingCanvas, v map[string]any) error {
 		if url := visualStr(entry, "url"); url != "" {
 			text += " — " + url
 		}
-		lines = append(lines, visualP(strings.TrimSpace(text), 10, false))
+		lines = append(lines, visualP(strings.TrimSpace(text), pt, false))
 	}
-	return c.text(0, 0, c.w, c.h, lines)
+	// The list stands at the composition policy's optical centre of the
+	// frame, not hung from its top over an empty lower third.
+	raw := textOf("l", "t", lines...)
+	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, c.w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+	if need > h+.1 {
+		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
+	}
+	// The box keeps a little height over the measured need: a box exactly as
+	// tall as its text is written 2% smaller by the renderer's autofit.
+	box := math.Min(c.h, need*1.06+4)
+	return c.shape(0, shapegrid.ComposeOpticalTop*(c.h-box), c.w, box, "rect", "none", raw)
 }

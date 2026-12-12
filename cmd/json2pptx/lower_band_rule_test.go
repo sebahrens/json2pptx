@@ -178,15 +178,16 @@ func TestBandScaledFlowsClearTheLowerThird(t *testing.T) {
 				t.Errorf("%s: the %s exemplar is not band-scaled", tpl, name)
 			}
 			collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
-				if u.LowerBand < 0.26 || u.LowerBand > 0.30 {
-					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 28%%", tpl, name, 100*u.LowerBand)
+				if u.LowerBand < 0.18 || u.LowerBand > 0.22 {
+					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 20%%", tpl, name, 100*u.LowerBand)
 				}
 			})
 		}
-		// Short labels are not grown: a taller box around one word is a slab.
+		// Short labels grow too, to the square limit: the exhibit fills the
+		// frame like a designed one (go-slide-creator-yuw4b).
 		short := titledPatternSlide("process-flow", json.RawMessage(`{"steps":[{"label":"Plan"},{"label":"Build"},{"label":"Run"}]}`))
-		if scalesToBand(expandSlidePatternGrid(&short, 0, a.SlideWidth, a.SlideHeight, &a.Theme)) {
-			t.Errorf("%s: a three-word process-flow is band-scaled", tpl)
+		if !scalesToBand(expandSlidePatternGrid(&short, 0, a.SlideWidth, a.SlideHeight, &a.Theme)) {
+			t.Errorf("%s: a three-word process-flow is not band-scaled", tpl)
 		}
 	}
 }

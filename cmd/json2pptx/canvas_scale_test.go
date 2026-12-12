@@ -73,32 +73,11 @@ func TestExemplarDeckUsesTheContentArea(t *testing.T) {
 	}
 	for _, tpl := range templates {
 		for _, f := range exemplarDeckFitFindings(t, tpl) {
-			if balance[f.Code] && supportingBandPatterns[f.Pattern] == "" && !exemplarCeilingThin(f) {
+			if balance[f.Code] && supportingBandPatterns[f.Pattern] == "" {
 				t.Errorf("%s: %s exemplar: %s: %s", tpl, f.Pattern, f.Code, f.Message)
 			}
 		}
 	}
-}
-
-// exemplarsThinAtTheCeiling are the patterns whose exemplar still spans
-// 45-55% of the content area after growth: SLIDE_UNDERUSED's ceiling reason
-// (type at the ceiling, span under 55%) now reports a pattern slide there
-// (go-slide-creator-jbugk), and these are the ones whose rows are not yet
-// grown by the composition policy (follow-up bead). A new entry needs a
-// reason; a pattern that grows past the band leaves the list.
-var exemplarsThinAtTheCeiling = map[string]bool{
-	"process-flow": true, "value-chain": true, "decision-tree": true, "issue-tree": true,
-	"prose-2col": true, "sources-list": true, "status-board": true, "process-grid-2row": true,
-}
-
-// exemplarCeilingThin reports whether f is the ceiling-reason SLIDE_UNDERUSED
-// of a pattern in exemplarsThinAtTheCeiling.
-func exemplarCeilingThin(f patterns.FitFinding) bool {
-	if f.Code != patterns.ErrCodeSlideUnderused || f.Fix == nil || !exemplarsThinAtTheCeiling[f.Pattern] {
-		return false
-	}
-	_, ceiling := f.Fix.Params["type_ceiling_pt"]
-	return ceiling
 }
 
 // exemplarDeckFitFindings is the fit report of the exemplar deck on a
@@ -226,7 +205,7 @@ func TestExemplarsClearTheUnderusedThreshold(t *testing.T) {
 			patterns.ErrCodeFlowDiamondNoContent: true,
 		}
 		for _, f := range exemplarDeckFitFindings(t, tpl) {
-			if sparse[f.Code] && supportingBandPatterns[f.Pattern] == "" && !exemplarCeilingThin(f) {
+			if sparse[f.Code] && supportingBandPatterns[f.Pattern] == "" {
 				t.Errorf("%s: %s exemplar: %s: %s", tpl, f.Pattern, f.Code, f.Message)
 			}
 		}

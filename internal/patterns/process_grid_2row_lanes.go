@@ -193,9 +193,12 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 	fonts := ctx.themeFonts()
 	rowGap := ctx.Gap(processGrid2RowLaneRowGapPt)
 
-	for i, st := range steps {
+	// measure sizes the lanes at one step; skip is true when the step gives way
+	// to the next. grow widens the label column so the lead-size labels the
+	// composition policy steps a sparse grid to stay whole in it.
+	measure := func(i int, st step, grow bool) (fit processGrid2RowLaneFit, skip bool) {
 		fit = processGrid2RowLaneFit{headerPt: st.labelPt, phasePt: st.phasePt}
-		fit.labelPct, fit.labelPt, fit.unfit = fitProcessGrid2RowLaneLabelCol(vals, font, usable, st.labelPt)
+		fit.labelPct, fit.labelPt, fit.unfit = fitProcessGrid2RowLaneLabelCol(vals, font, usable, st.labelPt, grow)
 		fit.labelWPt = usable * fit.labelPct / 100
 		fit.phaseWPt = usable * (100 - fit.labelPct) / 100 / float64(n)
 		var lines int
@@ -204,7 +207,7 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 		// copy is set at the body size.
 		last := i == len(steps)-1
 		if !last && ovr.BodySize == 0 && fit.phasePt > scaleBodyPt && lines > 2 {
-			continue
+			return fit, true
 		}
 
 		fixed := rowGap // between the two lanes
@@ -265,6 +268,20 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 		} else {
 			fit.rowPt = fit.needs
 		}
+		return fit, false
+	}
+	for i, st := range steps {
+		var skip bool
+		if fit, skip = measure(i, st, false); skip {
+			continue
+		}
+		// The wider label column is kept only where the lanes still fit it
+		// (go-slide-creator-yuw4b).
+		if fit.fits && ctx.growsType() {
+			if wide, _ := measure(i, st, true); wide.fits && wide.labelPct > fit.labelPct {
+				fit = wide
+			}
+		}
 		if fit.fits {
 			break
 		}
@@ -277,7 +294,7 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 // labelPt down to the readable floor the column widens (12% up to
 // processGrid2RowLaneLabelColMaxPct) before the label gives up a point.
 // Words that fit no column at the floor are returned, with the widest column.
-func fitProcessGrid2RowLaneLabelCol(vals *ProcessGrid2RowValues, font string, usable, labelPt float64) (colPct, sizePt float64, unfit []string) {
+func fitProcessGrid2RowLaneLabelCol(vals *ProcessGrid2RowValues, font string, usable, labelPt float64, grow bool) (colPct, sizePt float64, unfit []string) {
 	var words []string
 	for _, label := range []string{vals.Row1Label, vals.Row2Label} {
 		words = append(words, strings.Fields(label)...)
@@ -286,17 +303,29 @@ func fitProcessGrid2RowLaneLabelCol(vals *ProcessGrid2RowValues, font string, us
 		w := (usable*pct/100 - processGrid2RowLaneLabelPointPt - 2*processGrid2RowLaneInsetPt) * processGrid2RowLaneFitFrac
 		return math.Max(textfit.AtomicTokenWidthPt(font, w), 1)
 	}
+	wholeAt := func(size, pct float64) bool {
+		for _, word := range words {
+			if measuredLines(word, font, true, size, textW(pct)) > 1 {
+				return false
+			}
+		}
+		return true
+	}
 	floor := math.Min(labelPt, shapegrid.MinTextSizePt)
 	for size := labelPt; size >= floor; size-- {
 		for pct := processGrid2RowLabelColPct; pct <= processGrid2RowLaneLabelColMaxPct; pct++ {
-			whole := true
-			for _, word := range words {
-				if measuredLines(word, font, true, size, textW(pct)) > 1 {
-					whole = false
-					break
+			if wholeAt(size, pct) {
+				// The composition policy steps a sparse grid's labels up to the
+				// lead size: the column is widened, within its limit, so the
+				// stepped words stay whole in it (go-slide-creator-yuw4b).
+				if grow && size == labelPt && labelPt == scaleSubheadPt {
+					for wider := pct; wider <= processGrid2RowLaneLabelColMaxPct; wider++ {
+						if wholeAt(scaleLeadPt, wider) {
+							pct = wider
+							break
+						}
+					}
 				}
-			}
-			if whole {
 				return pct, size, nil
 			}
 		}

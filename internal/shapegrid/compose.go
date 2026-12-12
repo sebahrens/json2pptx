@@ -73,12 +73,18 @@ const (
 	composeGrowMax  = 2.4
 	// composeBandTarget is the share of the area a band-scaled block
 	// (Grid.ComposeBand) is grown to leave under it: clear of the lower
-	// third a slide may not leave empty. composeBandMaxScale is how far its
-	// rows may grow for that — the 1.6x a filled box takes before it reads
-	// as an empty panel (go-slide-creator-wntyw). A block that would need
-	// more keeps its height: it is a strip, and is reported as one.
-	composeBandTarget   = 0.28
+	// third a slide may not leave empty: 0.20 puts a lone flow at about 64% of
+	// the area, centred. composeBandMaxScale is the 1.6x a filled box takes
+	// before it reads as an empty panel (go-slide-creator-wntyw); the zoom
+	// uses it. composeBandGrowMax is how far a band-scaled flow's rows may
+	// grow: past 1.6x because the band's text steps up the zoom ladder with
+	// them, so the taller step box is not an empty panel
+	// (go-slide-creator-yuw4b). A block that needs more is held at that
+	// limit; one whose stepped text does not fit keeps its height and is
+	// reported as the strip it is.
+	composeBandTarget   = 0.20
 	composeBandMaxScale = 1.6
+	composeBandGrowMax  = 2.1
 	// composeBandCardAspect is how tall a text box that may grow into a card
 	// (Grid.ComposeBandSquare) gets relative to its width: a 4:5 portrait
 	// card. A box holding a sentence reads as a card up to there and as a
@@ -424,13 +430,26 @@ func bandScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 		return chosen, plan
 	}
 	k := (1 - composeBandTarget/(1-ComposeOpticalTop)) / fill
-	if k <= math.Max(plan.rowScale, 1) || fill*k > composeMaxFill || k > bandMaxScale(grid) {
+	if k <= math.Max(plan.rowScale, 1) || fill*k > composeMaxFill {
+		return chosen, plan
+	}
+	k = math.Min(k, bandMaxScale(grid))
+	if k <= math.Max(plan.rowScale, 1) {
 		return chosen, plan
 	}
 	scaled := scaledGrid(grid, k)
-	for _, sizes := range []map[float64]float64{typeStep(grid), plan.sizes} {
+	// The text grows with the rows: two steps up the zoom ladder where the
+	// rows grow by composeZoomTwoStepMin or more, else one; the first the
+	// taller rows hold without breaking a word wins.
+	var candidates []map[float64]float64
+	if k >= composeZoomTwoStepMin {
+		candidates = append(candidates, zoomStep(grid, 2))
+	}
+	candidates = append(candidates, zoomStep(grid, 1), typeStep(grid), plan.sizes)
+	for _, sizes := range candidates {
 		trial := &composePlan{place: true, sizes: sizes, rowScale: k}
-		if _, err := resolveGrid(scaled, pptx.NewShapeIDAllocator(nil), trial); err == nil && !trial.brokenToken && trial.worst <= composeFitMargin {
+		_, err := resolveGrid(scaled, pptx.NewShapeIDAllocator(nil), trial)
+		if err == nil && !trial.brokenToken && trial.worst <= composeFitMargin {
 			return scaled, &composePlan{place: true, sizes: sizes, rowScale: k}
 		}
 	}
@@ -442,7 +461,7 @@ func bandScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 // (Grid.ComposeBandSquare) the growth at which its narrowest box is
 // composeBandCardAspect times as tall as it is wide, when that is more.
 func bandMaxScale(grid *Grid) float64 {
-	limit := composeBandMaxScale
+	limit := composeBandGrowMax
 	if !grid.ComposeBandSquare {
 		return limit
 	}

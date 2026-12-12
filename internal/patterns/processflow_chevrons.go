@@ -61,6 +61,10 @@ type processFlowLook struct {
 	// only when every step that is not a decision is a plain step).
 	numerals  bool
 	numeralPt float64
+	// centred sets a numbered step's text in the middle of its box instead of
+	// at the top: every label is short (processFlowShortLabelRunes), so the
+	// numerals still share a line.
+	centred bool
 	// notchPt is the depth of every plain step's point and notch.
 	notchPt float64
 	lay     processFlowLayout
@@ -123,6 +127,9 @@ func (l processFlowLook) leftNeighbour(i int) int {
 	return -1
 }
 
+// processFlowShortLabelRunes is the longest label that counts as short.
+const processFlowShortLabelRunes = 26
+
 // returning reports whether step i is on the row that runs right to left.
 func (l processFlowLook) returning(i int) bool {
 	row, _ := l.lay.cell(i)
@@ -183,6 +190,9 @@ func (l processFlowLook) stepText(label string, size float64, ink string, number
 		// Top-anchored: the numerals of a row share one line whatever the
 		// length of the labels under them.
 		align, anchor = "l", "t"
+		if l.centred {
+			anchor = "ctr"
+		}
 		paras = append(paras, textPara{Content: fmt.Sprintf("%02d", number), Size: l.numeralPt, Bold: true, Color: numeralInk, Align: align, SpaceAfter: processFlowNumeralGapPt})
 	}
 	paras = append(paras, textPara{Content: label, Size: size, Bold: true, Color: ink, Align: align})
