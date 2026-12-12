@@ -27,7 +27,7 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 | Kind → pattern | Use and bounds |
 |---|---|
 | `raci` → `raci-matrix` | `roles` 2–6 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank, at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); printed legend. |
-| `status_board` → `status-board` | `columns` 2–5, `rows` 3–10 `{workstream, statuses, trend?, comment?}`; red/amber/green per column, trend up/flat/down. Used status inks require contrast; optional `rag_colors`. |
+| `status_board` → `status-board` | `columns` 1–5, `rows` 3–10 `{workstream, statuses, value?, emphasis?, trend?, comment?}`; red/amber/green per column, trend up/flat/down; `status_labels` puts a word beside each dot, `value_header` adds a plain value column, `emphasis` tints a (breached) row. Used status inks require contrast; optional `rag_colors`. |
 | `checklist` → `checklist` | `items` 3–10 `{label, state: done|open|blocked, detail?}`; states have text and symbols. |
 | `prose_2col` → `prose-2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. |
 | `ipo_flow` → `ipo-flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. |

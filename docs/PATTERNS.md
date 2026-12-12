@@ -28,7 +28,7 @@ geometry and readable-size constraints remain enforced by their builders.
 | `sources-list` | `entries` | 4–16 numbered appendix sources with optional URLs, measured at 10pt |
 | `spectrum` | `left_label`, `right_label`, `markers` | A continuous axis with explicit endpoints and 2–6 positioned markers; colliding labels occupy separate measured lanes; type 18/14/12pt (largest that fits) and stems lengthen to the frame; an over-long label is refused at its own `markers[i].label` |
 | `stakeholder-map` | `points`, `x_axis_label`, `y_axis_label` | Stakeholders positioned by influence and interest, sized by explicit diameter and colored by supporter/neutral/sceptical/blocker stance |
-| `status-board` | `columns`, `rows` | 3–10 workstreams × 2–5 RAG status columns, optional up/flat/down trend and comment, with measured status ink |
+| `status-board` | `columns`, `rows` | 3–10 workstreams × 1–5 RAG status columns, optional up/flat/down trend and comment, with measured status ink. Optional `status_labels` `{red, amber, green}` set the rating word beside each dot (`{}` uses Red/Amber/Green) and raise the table to 14pt when it fits; `value_header` + `rows[].value` (≤40 chars) add a plain text/number column before the ratings; `rows[].emphasis: true` washes a row in a 12% tint of its worst status (opt-in, e.g. a breached row) |
 | `talent-nine-box` | `employees` | Talent portfolio with explicit low/medium/high performance and potential |
 | `three-horizons` | `horizons` | Three ascending strategy bands, each with title, timeframe and 1–4 initiatives |
 | `timeline-vertical` | `stops` | 3–8 dated stops on a vertical spine; measured 12pt text, single-sided or alternating |

@@ -306,7 +306,6 @@ var parityKnownMismatches = map[string]string{
 	"status-board values.rag_colors.green maxLength=16":                          parityColorValue,
 	"status-board values.rag_colors.red maxLength=16":                            parityColorValue,
 	"status-board values.rows.[].statuses maxItems=5":                            parityEqualLength,
-	"status-board values.rows.[].statuses minItems=2":                            parityEqualLength,
 	"timeline-horizontal values.$root.[].end_date maxLength=30":                  parityGanttOnly,
 	"swimlane values.highlight.[] maximum=7":                                     parityIndexBound,
 	"swimlane values.highlight.[] minimum=0":                                     parityIndexBound,
