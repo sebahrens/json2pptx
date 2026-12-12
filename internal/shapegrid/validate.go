@@ -271,42 +271,51 @@ func ValidateTrackWeights(grid *Grid) []error {
 	}
 
 	for r, row := range grid.Rows {
-		if bad(row.Height) {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].height is %g; row height must be a finite percentage >= 0 (0 = flex row)", r, row.Height))
+		errs = append(errs, validateRowWeights(r, row, bad)...)
+	}
+	return errs
+}
+
+// validateRowWeights checks one row's heights, weights, rule, band and
+// cell bleeds and insets.
+func validateRowWeights(r int, row Row, bad func(float64) bool) []error {
+	var errs []error
+	if bad(row.Height) {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].height is %g; row height must be a finite percentage >= 0 (0 = flex row)", r, row.Height))
+	}
+	if bad(row.Flex) {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].flex is %g; flex must be finite and >= 0", r, row.Flex))
+	}
+	if bad(row.MinHeight) {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].min_height is %g; min_height must be finite and >= 0 points", r, row.MinHeight))
+	}
+	if bad(row.MaxHeight) {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].max_height is %g; max_height must be finite and >= 0 points", r, row.MaxHeight))
+	}
+	if bad(row.Grow) {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow is %g; grow must be finite and >= 0", r, row.Grow))
+	}
+	if bad(row.GrowMax) {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow_max is %g; grow_max must be finite and >= 0 points", r, row.GrowMax))
+	}
+	if row.Rule != "" && row.Rule != "above" && row.Rule != "below" && row.Rule != "both" {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].rule is %q; valid values are \"above\", \"below\" or \"both\" (omit for no rule)", r, row.Rule))
+	}
+	if len(row.Band) > 0 {
+		if _, err := ResolveFillInput(row.Band); err != nil {
+			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].band is not a fill (a colour string or a {color, alpha, lumMod, lumOff} object): %w", r, err))
 		}
-		if bad(row.Flex) {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].flex is %g; flex must be finite and >= 0", r, row.Flex))
-		}
-		if bad(row.MinHeight) {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].min_height is %g; min_height must be finite and >= 0 points", r, row.MinHeight))
-		}
-		if bad(row.MaxHeight) {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].max_height is %g; max_height must be finite and >= 0 points", r, row.MaxHeight))
-		}
-		if bad(row.Grow) {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow is %g; grow must be finite and >= 0", r, row.Grow))
-		}
-		if bad(row.GrowMax) {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow_max is %g; grow_max must be finite and >= 0 points", r, row.GrowMax))
-		}
-		if row.Rule != "" && row.Rule != "above" && row.Rule != "below" && row.Rule != "both" {
-			errs = append(errs, fmt.Errorf("shape_grid: rows[%d].rule is %q; valid values are \"above\", \"below\" or \"both\" (omit for no rule)", r, row.Rule))
-		}
-		if len(row.Band) > 0 {
-			if _, err := ResolveFillInput(row.Band); err != nil {
-				errs = append(errs, fmt.Errorf("shape_grid: rows[%d].band is not a fill (a colour string or a {color, alpha, lumMod, lumOff} object): %w", r, err))
-			}
-		}
-		for c, cell := range row.Cells {
-			for _, f := range []struct {
-				name string
-				v    float64
-			}{{"bleed_left", cell.BleedLeft}, {"bleed_right", cell.BleedRight}, {"bleed_top", cell.BleedTop}, {"inset_top", cell.InsetTop}, {"inset_bottom", cell.InsetBottom}} {
-				if bad(f.v) {
-					errs = append(errs, fmt.Errorf("shape_grid: rows[%d].cells[%d].%s is %g; %s must be finite and >= 0 points", r, c, f.name, f.v, f.name))
-				}
+	}
+	for c, cell := range row.Cells {
+		for _, f := range []struct {
+			name string
+			v    float64
+		}{{"bleed_left", cell.BleedLeft}, {"bleed_right", cell.BleedRight}, {"bleed_top", cell.BleedTop}, {"inset_top", cell.InsetTop}, {"inset_bottom", cell.InsetBottom}} {
+			if bad(f.v) {
+				errs = append(errs, fmt.Errorf("shape_grid: rows[%d].cells[%d].%s is %g; %s must be finite and >= 0 points", r, c, f.name, f.v, f.name))
 			}
 		}
 	}
+
 	return errs
 }

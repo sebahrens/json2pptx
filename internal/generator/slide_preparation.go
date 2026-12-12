@@ -596,11 +596,10 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 	return warnings
 }
 
-// foldSubtitleIntoTitle keeps a subtitle on a layout with no subtitle slot
-// (a title-only cover) as a second line of the title instead of dropping it,
-// and says so with an info finding (go-slide-creator-uwqwp).
-func (ctx *singlePassContext) foldSubtitleIntoTitle(resolver *placeholderResolver, slide *slideXML, content []ContentItem, layoutID string, slideIndex int) []ContentItem {
-	subIdx, titleIdx := -1, -1
+// subtitleAndTitleIndices finds the subtitle item and the title item that
+// would take it as a second line; -1 for either one that is absent.
+func subtitleAndTitleIndices(content []ContentItem) (subIdx, titleIdx int) {
+	subIdx, titleIdx = -1, -1
 	for j, item := range content {
 		switch {
 		case item.PlaceholderID == "subtitle" && contentItemHasText(item):
@@ -618,6 +617,14 @@ func (ctx *singlePassContext) foldSubtitleIntoTitle(resolver *placeholderResolve
 			}
 		}
 	}
+	return subIdx, titleIdx
+}
+
+// foldSubtitleIntoTitle keeps a subtitle on a layout with no subtitle slot
+// (a title-only cover) as a second line of the title instead of dropping it,
+// and says so with an info finding (go-slide-creator-uwqwp).
+func (ctx *singlePassContext) foldSubtitleIntoTitle(resolver *placeholderResolver, slide *slideXML, content []ContentItem, layoutID string, slideIndex int) []ContentItem {
+	subIdx, titleIdx := subtitleAndTitleIndices(content)
 	if subIdx < 0 || titleIdx < 0 {
 		return content
 	}

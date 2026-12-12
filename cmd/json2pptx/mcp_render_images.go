@@ -234,14 +234,7 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		if len(known) > 0 {
 			payload = legacyDeckWithoutKnown(deck, held)
 		}
-		res, err := api.MCPSuccessResult(ctx, payload)
-		if err != nil {
-			return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err))
-		}
-		if err := ctx.Err(); err != nil {
-			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
-		}
-		return res
+		return legacyThumbnailsResult(ctx, payload)
 	}
 	resp := renderedDeckThumbnailsResponse{
 		Slides:     make([]renderedSlideMeta, 0, len(deck.Slides)),
@@ -268,38 +261,13 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		if err != nil {
 			return api.MCPSimpleError("RENDER_FAILED", err.Error())
 		}
-		if resp.SourceHash == "" {
-			resp.SourceHash = meta.SourceHash
-		}
-		if meta.SourceHash == resp.SourceHash {
-			meta.SourceHash = ""
-		}
-		if meta.Cleanup != "" {
-			resp.Cleanup = meta.Cleanup
-			meta.Cleanup = ""
-		}
-		// Every block is encoded the same way, so the MIME type is stated once
-		// at the top level rather than per slide beside a .png path, which read
-		// as a mismatch (go-slide-creator-ppned).
-		if resp.ImageMIMEType == "" {
-			resp.ImageMIMEType = meta.ImageMIMEType
-		}
-		if meta.ImageMIMEType == resp.ImageMIMEType {
-			meta.ImageMIMEType = ""
-		}
+		resp.hoistSharedMeta(&meta)
 		resp.Slides = append(resp.Slides, meta)
 		images = append(images, enc)
 		shown = append(shown, s.Index)
 	}
 	if pptxPath := request.GetString("pptx_path", ""); pptxPath != "" {
-		stampSlideIDs(pptxPath, resp.Slides)
-		for i, idx := range shown {
-			recordShownImage(pptxPath, idx, images[i].Data)
-		}
-		if artifact, aerr := describeArtifact(pptxPath, "pptx"); aerr == nil {
-			resp.NextToolCall = nextCallSubmitVisualReview(pptxPath, artifact.SHA256)
-		}
-		resp.LargerRender = largerRenderFor(pptxPath, resp.Slides)
+		stampThumbnailArtifact(pptxPath, &resp, shown, images)
 	}
 	res, err := api.MCPImageResult(ctx, resp, images)
 	if err != nil {
@@ -309,6 +277,55 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
 	return res
+}
+
+// legacyThumbnailsResult marshals the include_base64_json payload.
+func legacyThumbnailsResult(ctx context.Context, payload any) *mcp.CallToolResult {
+	res, err := api.MCPSuccessResult(ctx, payload)
+	if err != nil {
+		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err))
+	}
+	if err := ctx.Err(); err != nil {
+		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
+	}
+	return res
+}
+
+// hoistSharedMeta moves what every slide shares (source hash, cleanup hint,
+// MIME type) from meta to the response's top level.
+func (resp *renderedDeckThumbnailsResponse) hoistSharedMeta(meta *renderedSlideMeta) {
+	if resp.SourceHash == "" {
+		resp.SourceHash = meta.SourceHash
+	}
+	if meta.SourceHash == resp.SourceHash {
+		meta.SourceHash = ""
+	}
+	if meta.Cleanup != "" {
+		resp.Cleanup = meta.Cleanup
+		meta.Cleanup = ""
+	}
+	// Every block is encoded the same way, so the MIME type is stated once
+	// at the top level rather than per slide beside a .png path, which read
+	// as a mismatch (go-slide-creator-ppned).
+	if resp.ImageMIMEType == "" {
+		resp.ImageMIMEType = meta.ImageMIMEType
+	}
+	if meta.ImageMIMEType == resp.ImageMIMEType {
+		meta.ImageMIMEType = ""
+	}
+}
+
+// stampThumbnailArtifact ties the rendered slides to the pptx they came from:
+// slide ids, the shown-image record, the next review call and the larger render.
+func stampThumbnailArtifact(pptxPath string, resp *renderedDeckThumbnailsResponse, shown []int, images []api.MCPImage) {
+	stampSlideIDs(pptxPath, resp.Slides)
+	for i, idx := range shown {
+		recordShownImage(pptxPath, idx, images[i].Data)
+	}
+	if artifact, aerr := describeArtifact(pptxPath, "pptx"); aerr == nil {
+		resp.NextToolCall = nextCallSubmitVisualReview(pptxPath, artifact.SHA256)
+	}
+	resp.LargerRender = largerRenderFor(pptxPath, resp.Slides)
 }
 
 // heldSlideMeta is the entry of a slide the caller already holds: no image,

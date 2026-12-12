@@ -76,11 +76,125 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 	if regionsStackBoundsHook != nil {
 		regionsStackBoundsHook(bounds)
 	}
-	var textRows, visualRows []int
-	pctBase, total := 0.0, 0.0
+	textRows, visualRows, pctBase, total, ok := classifyStackRows(grid)
+	if !ok || len(textRows) == 0 || len(visualRows) == 0 {
+		return
+	}
+
+	// The compiler's points follow the canvas on a larger slide; measure in
+	// design points and compare against the stack's design height.
+	k := gridCanvasScale(grid, ctx.SlideWidth, ctx.SlideHeight)
+	if k <= 0 {
+		k = 1
+	}
+	rowGap := stackRowGap(grid)
+	widthPt := float64(bounds.CX) / types.EMUPerPoint / k
+	availPt := float64(bounds.CY)/types.EMUPerPoint/k - rowGap*float64(len(grid.Rows)-1)
+	if availPt <= 0 || pctBase <= 0 {
+		return
+	}
+	texts, desired, desiredSum, ok := measureStackTexts(grid, textRows, widthPt, availPt, pctBase)
+	if !ok {
+		return
+	}
+	visualMin, ok := stackVisualMin(grid, visualRows, pctBase)
+	if !ok {
+		return
+	}
+	// The slack is the first thing a tight stack gives up.
+	if room := total - visualMin; desiredSum > room {
+		for n := range desired {
+			desired[n] = math.Floor(desired[n]*room/desiredSum*10) / 10
+		}
+	}
+	changed, grows, ok := stackShareChange(grid, textRows, desired)
+	if !ok || !changed {
+		return
+	}
+	textSum := 0.0
+	for _, d := range desired {
+		textSum += d
+	}
+	if grows && !stackGrowthFits(grid, ctx, bounds, stackGrowth{
+		textRows: textRows, visualRows: visualRows, texts: texts, desired: desired,
+		textSum: textSum, total: total, pctBase: pctBase, availPt: availPt, k: k,
+	}) {
+		return
+	}
+	for n, i := range textRows {
+		grid.Rows[i].Height = desired[n]
+	}
+	// The visual rows are elastic: they share what the text rows leave.
+	for _, j := range visualRows {
+		grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
+	}
+}
+
+// stackShareChange compares the wanted text shares with the rows' current
+// heights: whether any differs enough to act on and whether any grows. ok is
+// false when a text is left with no height at all.
+func stackShareChange(grid *jsonschema.ShapeGridInput, textRows []int, desired []float64) (changed, grows, ok bool) {
+	for n, i := range textRows {
+		if desired[n] <= 0 {
+			return false, false, false
+		}
+		changed = changed || math.Abs(desired[n]-grid.Rows[i].Height) >= regionsStackMinChangePct
+		grows = grows || desired[n] > grid.Rows[i].Height
+	}
+	return changed, grows, true
+}
+
+// stackRowGap is the gap between the stack's rows in points.
+func stackRowGap(grid *jsonschema.ShapeGridInput) float64 {
+	rowGap := grid.RowGap
+	if rowGap == 0 {
+		rowGap = grid.Gap
+	}
+	if rowGap == 0 {
+		rowGap = regionsStackDefaultGapPt
+	}
+	return rowGap
+}
+
+// measureStackTexts measures each text row and returns the height share (in
+// the stack's percentage base) it wants, with their sum. ok is false when a
+// text cannot be measured.
+func measureStackTexts(grid *jsonschema.ShapeGridInput, textRows []int, widthPt, availPt, pctBase float64) (texts []regionTextMeasure, desired []float64, desiredSum float64, ok bool) {
+	texts = make([]regionTextMeasure, len(textRows))
+	desired = make([]float64, len(textRows))
+	for n, i := range textRows {
+		m, measured := measureRegionText(grid.Rows[i].Cells[0], widthPt)
+		if !measured {
+			return nil, nil, 0, false
+		}
+		texts[n] = m
+		desired[n] = math.Ceil((m.needPt+regionsStackTextSlackPt)/availPt*pctBase*10) / 10
+		desiredSum += desired[n]
+	}
+	return texts, desired, desiredSum, true
+}
+
+// stackVisualMin is the smallest share the visual rows can be given and still
+// hold their content. ok is false when a region pattern is malformed.
+func stackVisualMin(grid *jsonschema.ShapeGridInput, visualRows []int, pctBase float64) (visualMin float64, ok bool) {
+	for _, j := range visualRows {
+		minPct, err := regionVisualMinPct(grid.Rows[j].Cells[0])
+		if err != nil {
+			slog.Warn("cannot rebalance malformed region pattern", "error", err)
+			return 0, false
+		}
+		visualMin += math.Min(grid.Rows[j].Height, minPct*pctBase/100)
+	}
+	return visualMin, true
+}
+
+// classifyStackRows sorts the rows of a regions stack into text rows and
+// visual rows, with the sum of all heights and of the classified heights. ok is
+// false when a row is not a single positive-height cell.
+func classifyStackRows(grid *jsonschema.ShapeGridInput) (textRows, visualRows []int, pctBase, total float64, ok bool) {
 	for i, row := range grid.Rows {
 		if len(row.Cells) != 1 || row.Cells[0] == nil || row.Height <= 0 {
-			return
+			return nil, nil, 0, 0, false
 		}
 		pctBase += row.Height
 		switch {
@@ -92,99 +206,42 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 			total += row.Height
 		}
 	}
-	if len(textRows) == 0 || len(visualRows) == 0 {
-		return
-	}
+	return textRows, visualRows, pctBase, total, true
+}
 
-	// The compiler's points follow the canvas on a larger slide; measure in
-	// design points and compare against the stack's design height.
-	k := gridCanvasScale(grid, ctx.SlideWidth, ctx.SlideHeight)
-	if k <= 0 {
-		k = 1
-	}
-	rowGap := grid.RowGap
-	if rowGap == 0 {
-		rowGap = grid.Gap
-	}
-	if rowGap == 0 {
-		rowGap = regionsStackDefaultGapPt
-	}
-	widthPt := float64(bounds.CX) / types.EMUPerPoint / k
-	availPt := float64(bounds.CY)/types.EMUPerPoint/k - rowGap*float64(len(grid.Rows)-1)
-	if availPt <= 0 || pctBase <= 0 {
-		return
-	}
-	texts := make([]regionTextMeasure, len(textRows))
-	desired, desiredSum := make([]float64, len(textRows)), 0.0
-	for n, i := range textRows {
-		m, ok := measureRegionText(grid.Rows[i].Cells[0], widthPt)
-		if !ok {
-			return
-		}
-		texts[n] = m
-		desired[n] = math.Ceil((m.needPt+regionsStackTextSlackPt)/availPt*pctBase*10) / 10
-		desiredSum += desired[n]
-	}
-	visualMin := 0.0
-	for _, j := range visualRows {
-		minPct, err := regionVisualMinPct(grid.Rows[j].Cells[0])
-		if err != nil {
-			slog.Warn("cannot rebalance malformed region pattern", "error", err)
-			return
-		}
-		visualMin += math.Min(grid.Rows[j].Height, minPct*pctBase/100)
-	}
-	// The slack is the first thing a tight stack gives up.
-	if room := total - visualMin; desiredSum > room {
-		for n := range desired {
-			desired[n] = math.Floor(desired[n]*room/desiredSum*10) / 10
+// stackGrowth is what stackGrowthFits needs to know about a rebalance in
+// which a text takes height from the visual regions.
+type stackGrowth struct {
+	textRows, visualRows []int
+	texts                []regionTextMeasure
+	desired              []float64
+	textSum, total       float64
+	pctBase, availPt, k  float64
+}
+
+// stackGrowthFits reports whether a text may take height from the visual
+// regions: the text readable in what it is given, and each visual still
+// holding its own content in what is left. Otherwise the slide holds too much
+// for the stack and keeps the split its author wrote, so the finding names the
+// region that overflows.
+func stackGrowthFits(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, bounds pptx.RectEmu, g stackGrowth) bool {
+	for n, i := range g.textRows {
+		if g.desired[n] > grid.Rows[i].Height && !g.texts[n].readableIn(g.desired[n]/g.pctBase*g.availPt) {
+			return false
 		}
 	}
-	changed, grows := false, false
-	for n, i := range textRows {
-		if desired[n] <= 0 {
-			return
-		}
-		changed = changed || math.Abs(desired[n]-grid.Rows[i].Height) >= regionsStackMinChangePct
-		grows = grows || desired[n] > grid.Rows[i].Height
+	visualOld := 0.0
+	for _, j := range g.visualRows {
+		visualOld += grid.Rows[j].Height
 	}
-	if !changed {
-		return
-	}
-	textSum := 0.0
-	for _, d := range desired {
-		textSum += d
-	}
-	if grows {
-		// A text takes height from the visual regions only when that fits
-		// both: the text readable in what it is given, and each visual still
-		// holding its own content in what is left. Otherwise the slide holds
-		// too much for the stack and keeps the split its author wrote, so the
-		// finding names the region that overflows.
-		for n, i := range textRows {
-			if desired[n] > grid.Rows[i].Height && !texts[n].readableIn(desired[n]/pctBase*availPt) {
-				return
-			}
-		}
-		visualOld := 0.0
-		for _, j := range visualRows {
-			visualOld += grid.Rows[j].Height
-		}
-		for _, j := range visualRows {
-			share := (total - textSum) * grid.Rows[j].Height / visualOld
-			rest := pptx.RectEmu{CX: bounds.CX, CY: int64(share / pctBase * availPt * k * types.EMUPerPoint)}
-			if regionCellHasPattern(grid.Rows[j].Cells[0]) && !regionPatternFits(grid.Rows[j].Cells[0], ctx, rest) {
-				return
-			}
+	for _, j := range g.visualRows {
+		share := (g.total - g.textSum) * grid.Rows[j].Height / visualOld
+		rest := pptx.RectEmu{CX: bounds.CX, CY: int64(share / g.pctBase * g.availPt * g.k * types.EMUPerPoint)}
+		if regionCellHasPattern(grid.Rows[j].Cells[0]) && !regionPatternFits(grid.Rows[j].Cells[0], ctx, rest) {
+			return false
 		}
 	}
-	for n, i := range textRows {
-		grid.Rows[i].Height = desired[n]
-	}
-	// The visual rows are elastic: they share what the text rows leave.
-	for _, j := range visualRows {
-		grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
-	}
+	return true
 }
 
 // regionPatternFits reports whether a pattern region's pattern expands in a

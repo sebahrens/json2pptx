@@ -174,7 +174,6 @@ func memoSlots(m *memoDoc, budget int, account *Budget) (ordered []deckSpecSlotD
 	answerFacts := memoFacts(recommendation)
 	if options >= 0 && len(recommendation) > 0 {
 		memoRecommend(&body[options], recommendation)
-		recommendation = nil
 	}
 	cover := deckSpecSlotDef{slot: "cover", kind: "title", guidance: outlineCover.guidance, facts: m.intro}
 	ordered = append(ordered, cover)
