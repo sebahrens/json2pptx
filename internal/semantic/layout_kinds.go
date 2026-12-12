@@ -81,7 +81,7 @@ func KindLayoutCatalogFor(analysis *types.TemplateAnalysis) slides.KindLayouts {
 			}
 		}
 	}
-	return cat
+	return MergeKindCatalogs(cat, ImplicitKindCatalog(analysis))
 }
 
 // KindSlotVocabulary spells the slots a template layout bound to the kind
@@ -139,7 +139,7 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		if out.Slide == nil {
 			d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
 			d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
-			if out.Near != "" {
+			if out.Near != "" && !implicitLayout(cat[kind], out.Near) {
 				// The layout is one field away: say which, as a warning an
 				// agent will read, not an info it will skim past.
 				drop := strings.Join(out.Drop, ", ")
@@ -166,6 +166,13 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		result.Diagnostics = append(result.Diagnostics, d)
 	}
 	return moved
+}
+
+// implicitLayout reports whether the layout id names a layout derived without
+// a hint: a near miss there is no author's mistake, so it stays an info.
+func implicitLayout(layouts []slides.KindLayout, id string) bool {
+	l, found := findKindLayout(layouts, id)
+	return found && l.Implicit
 }
 
 // findKindLayout returns the layout of the list the name picks.
