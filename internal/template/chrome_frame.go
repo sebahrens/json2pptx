@@ -596,11 +596,26 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 			continue
 		}
 		left := max(ph.Bounds.X, 0)
-		right := max(slideWidth-left, ph.Bounds.X+ph.Bounds.Width)
-		right = min(right, slideWidth)
+		right := TitleColumnRight(left, ph.Bounds.X+ph.Bounds.Width, slideWidth)
 		return left, right, right > left
 	}
 	return 0, 0, false
+}
+
+// TitleColumnRight is the right edge drawn content takes under a top title
+// column whose left edge is left and whose right edge is titleRight: the
+// mirror of the left margin, or the title's own right edge when that is
+// further right. A title that runs to within half the left margin of the
+// slide edge is the template's own geometry slip (a designer's wide title box
+// on a layout whose artwork keeps the margin): drawn rows and panels end at
+// the mirrored margin, not at the slide edge (go-slide-creator-7hg4o).
+func TitleColumnRight(left, titleRight, slideWidth int64) int64 {
+	mirror := slideWidth - left
+	right := max(mirror, titleRight)
+	if left > 0 && slideWidth-titleRight < left/2 {
+		right = mirror
+	}
+	return min(right, slideWidth)
 }
 
 // TitleEdge is where a layout's title placeholder sits relative to the body:

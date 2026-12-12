@@ -1172,10 +1172,7 @@ func titleEdgeHorizontal(title types.BoundingBox, edge template.TitleEdge, sw in
 		return left, min(max(title.X, left), sw)
 	}
 	left = title.X
-	right = sw - title.X // symmetric margin
-	if right < title.X+title.Width {
-		right = title.X + title.Width
-	}
+	right = template.TitleColumnRight(left, title.X+title.Width, sw)
 	return left, right
 }
 
