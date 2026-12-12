@@ -46,26 +46,26 @@ Content types and their value fields:
 - "body_and_bullets": "body_and_bullets_value":{"body":"...","bullets":["..."],"trailing_body":"..."}
 - "body_and_lead": "body_and_lead_value":{"lead":"...","bullets":["..."]}
 - "bullet_groups": "bullet_groups_value":{"body":"...","groups":[{"header":"...","bullets":["..."]}],"trailing_body":"..."}
-- "table": "table_value":{"headers":["H1","H2"],"rows":[["a","b"],["c","d"]]} — a cell may be {"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}; rules: always|positive|negative|threshold|gte|lte|between|equals|contains, threshold is a number, a string, or [lo,hi] for between, and the rule is evaluated against the cell's own content
+- "table": "table_value":{"headers":["H1","H2"],"rows":[["a","b"],["c","d"]]} — a cell may be {"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}; rules: always|positive|negative|threshold|gte|lte|between|equals|contains, threshold: number, string or [lo,hi] (between); judged on the cell's own content
 - "chart": "chart_value":{"type":"bar|grouped_bar|stacked_bar|line|small_multiples|area|stacked_area|pie|donut|scatter|bubble|radar|waterfall|funnel|gauge|treemap","title":"...","data":{...}}
 - "diagram": "diagram_value":{"type":"timeline|process_flow|pyramid|venn|swot|org_chart|gantt|matrix_2x2|porters_five_forces|house_diagram|business_model_canvas|value_chain|nine_box_talent|kpi_dashboard|heatmap|fishbone|pestel|panel_layout|icon_columns|icon_rows|stat_cards","title":"...","data":{...}}
 - "image": "image_value":{"path":"/path/to/image.png","alt":"description"}
 
-Named patterns (optional per-slide, XOR with shape_grid): "pattern" expands a named pattern into a shape_grid. Use list_patterns/show_pattern to discover names and schemas.
+Named patterns (optional per-slide, XOR with shape_grid): "pattern" expands into a shape_grid; see list_patterns / show_pattern.
 Example: `+patternExampleSnippet(exampleSnippetPattern)+`
 
-Shape grid (optional per-slide, XOR with pattern): "shape_grid" places preset geometry shapes in a grid layout.
-Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow","fill":"#70AD47"}},{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 2"}}]}]}}
-Cell types: "shape" (preset geometry with fill/line/text) or "table" (same as table content type).
+Shape grid (optional per-slide, XOR with pattern): "shape_grid" places preset shapes in a grid.
+Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow","fill":"#70AD47"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
+Cell types: "shape" (geometry with fill/line/text) or "table" (as the table content type).
 Geometries: rect, roundRect, ellipse, diamond, chevron, rightArrow, hexagon.
 Grid options: "columns" (number or width array), "gap"/"col_gap"/"row_gap" (points), "bounds" (percentage {x,y,width,height}), "vertical_align" ("stretch" default|"top"|"center"|"bottom"|"auto"; auto = top when it fills at most 60%, else centre), "links" (e.g. [{"from":[0,1],"to":[1,2],"connector":{"style":"arrow","color":"accent1","width":1.5}}] — connectors between two cells (origin row, grid column) for flows that cross rows; a row's "connector" chains its own cells).
 Cell options: "col_span", "row_span" for merged cells. Shape options: "geometry", "fill" (color string or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,vertical_align,color,font,inset_left,inset_right,inset_top,inset_bottom}), "rotation", "adjustments", "flip_h" (mirror).
 
-Optional top-level fields: "output_filename", "accent_strategy" ("primary"|"rotate"|"section-keyed" — accent rotation), "viewing_mode" ("present" default|"read" — readability floors for TEXT_BELOW_READABLE_MIN), "type_scale" ("compact" raw default|"comfortable"|"presentation" — measured grow-to-fill for sparse shape-grid text; a pattern's overrides.type_scale wins), "design_mode" ("constrained" default|"free" — constrained refuses hand-set text sizes and non-theme fills in shape_grid cells with design_mode_violation; set "free" INSIDE this object, not as a tool argument, for deliberate raw values), "defaults":{"table_style":{...},"cell_style":{...}} (swap-only), "footer":{"enabled":true,"left_text":"..."}, "theme_override":{"colors":{},"title_font":"...","body_font":"..."}.
+Optional top-level fields: "output_filename", "accent_strategy" ("primary"|"rotate"|"section-keyed" — accent rotation), "viewing_mode" ("present" default|"read" — readability floors for TEXT_BELOW_READABLE_MIN), "type_scale" ("compact" raw default|"comfortable"|"presentation" — grows sparse shape-grid text to fill; a pattern's overrides.type_scale wins), "design_mode" ("constrained" default|"free" — constrained refuses hand-set sizes and non-theme fills in shape_grid cells (design_mode_violation); set "free" INSIDE this object, not as a tool argument), "defaults":{"table_style":{...},"cell_style":{...}} (swap-only), "footer":{"enabled":true,"left_text":"..."}, "theme_override":{"colors":{},"title_font":"...","body_font":"..."}.
 
 Advanced deck-level fields (opt-in; see get_capabilities.features):
-- "chrome":{"confidentiality":"...","client_name":"...","project_code":"...","footer_date":"...","page_numbers":{"enabled":true,"format":"{current} / {total}","skip":["title","closing"]},"section_crumb":true,"tracker":true} — footer chrome, suppressed on title/closing slides; tracker prints the section name above each content title.
-- "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with section dividers and an optional agenda; not with top-level "slides".
+- "chrome":{"confidentiality":"...","client_name":"...","project_code":"...","footer_date":"...","page_numbers":{"enabled":true,"format":"{current} / {total}","skip":["title","closing"]},"section_crumb":true,"tracker":true} — footer chrome, off on title/closing slides; tracker prints the section name above each title.
+- "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with section dividers; not with top-level "slides".
 
 Optional slide fields: "slide_type", "speaker_notes", "source", "transition", "build".
 
