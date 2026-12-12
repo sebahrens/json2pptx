@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -274,22 +275,58 @@ func tableStyle(body map[string]any, headers []string) *jsonschema.TableStyleInp
 		style.HighlightColumn = idx + 1
 		set = true
 	}
+	rows := tableRows(body, len(headers))
 	if totals, ok := body["totals_row"].(bool); ok && totals {
-		style.TotalsRow = true
-		set = true
+		// Only the row the author labelled as the total is styled; a plain last
+		// line item is never restyled silently (go-slide-creator-pwrlu).
+		if i, found := tableTotalRow(rows); found {
+			if i == len(rows)-1 {
+				style.TotalsRow = true
+			} else {
+				style.HighlightRows = append(style.HighlightRows, i+1)
+			}
+			set = true
+		}
 	}
 	if types, ok := stringList(body, "column_types"); ok && len(types) > 0 {
 		style.ColumnTypes = types
 		set = true
 	}
-	if rows := tableHighlightRows(body, tableRows(body, len(headers))); len(rows) > 0 {
-		style.HighlightRows = rows
+	if hl := tableHighlightRows(body, rows); len(hl) > 0 {
+		for _, r := range hl {
+			if !slices.Contains(style.HighlightRows, r) {
+				style.HighlightRows = append(style.HighlightRows, r)
+			}
+		}
+		slices.Sort(style.HighlightRows)
 		set = true
 	}
 	if !set {
 		return nil
 	}
 	return style
+}
+
+var tableTotalLabel = regexp.MustCompile(`^(?:grand\s+|net\s+|overall\s+)?(?:totals?|sum|subtotal|sub-total|gesamt)\b`)
+
+// tableTotalRow finds the row whose first cell labels it a total (the last
+// such row wins), the row totals_row marks.
+func tableTotalRow(rows [][]jsonschema.TableCellInput) (int, bool) {
+	for i := len(rows) - 1; i >= 0; i-- {
+		if len(rows[i]) > 0 && tableTotalLabel.MatchString(strings.ToLower(strings.TrimSpace(rows[i][0].Content))) {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+// TableTotalsRowUnmatched reports totals_row set with no row labelled as a total.
+func TableTotalsRowUnmatched(body map[string]any) bool {
+	if on, _ := body["totals_row"].(bool); !on {
+		return false
+	}
+	_, found := tableTotalRow(tableRows(body, len(tableHeaders(body))))
+	return !found
 }
 
 // tableHighlightRefs lists the authored row references: highlight_rows (a list

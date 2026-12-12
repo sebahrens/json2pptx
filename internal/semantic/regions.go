@@ -14,6 +14,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
@@ -436,6 +437,9 @@ var regionContentRules = map[string]func(regionCheck){
 		}
 		data, _ := chart["data"].(map[string]any)
 		validateChartSeriesAlignment(c.path+".chart.data", data, c.s)
+		if msg := regionChartRepeatedLabel(c.r, chart); msg != "" {
+			c.s.advisory(c.path+".chart.title", diagnostics.CodeSemanticDuplicateCallout, msg)
+		}
 		if n := runeLen(strPayloadField(c.r, "unit")); n > 12 {
 			c.dense("unit", fmt.Sprintf("unit is %d characters; a region unit holds 12", n))
 		}
@@ -622,4 +626,41 @@ func regionsCarryData(body map[string]any) bool {
 		}
 	}
 	return false
+}
+
+// regionChartRepeatedLabel names a chart region label that is drawn twice: the
+// chart title restating the heading, or the heading already carrying the unit
+// the region appends to it (go-slide-creator-dm1j1).
+func regionChartRepeatedLabel(r, chart map[string]any) string {
+	norm := func(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
+	heading, unit, title := norm(strPayloadField(r, "heading")), norm(strPayloadField(r, "unit")), norm(strPayloadField(chart, "title"))
+	if title != "" && heading != "" && (strings.Contains(heading, title) || strings.Contains(title, heading)) {
+		return "chart.title repeats the region heading, so the label is drawn twice; drop chart.title"
+	}
+	if title != "" && unit != "" && containsWord(title, unit) && heading != "" {
+		return "chart.title repeats the unit the region heading already shows; drop chart.title"
+	}
+	if heading != "" && unit != "" && containsWord(heading, unit) {
+		return "heading already names the unit and the region appends it again: " + unit + " shows twice; drop unit or reword heading"
+	}
+	return ""
+}
+
+// containsWord reports whether unit appears in s delimited by non-letters, so a
+// unit "m" is not found inside "Revenue".
+func containsWord(s, unit string) bool {
+	for from := 0; ; {
+		i := strings.Index(s[from:], unit)
+		if i < 0 {
+			return false
+		}
+		i += from
+		end := i + len(unit)
+		before := i == 0 || !unicode.IsLetter(rune(s[i-1]))
+		after := end == len(s) || !unicode.IsLetter(rune(s[end]))
+		if before && after {
+			return true
+		}
+		from = i + 1
+	}
 }

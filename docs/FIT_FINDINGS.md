@@ -3746,6 +3746,7 @@ The takeaway competes with this slide's own conclusion band.
 
 - **Severity:** review
 - **When emitted:** An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band.
+- **Also emitted:** At `regions[i].chart.title` (or `.unit`) when a chart region's chart title restates its heading, or the heading already names the unit the region appends, so a label is drawn twice. Drop `chart.title` or the unit.
 - **Action:** Drop the takeaway: the bottom line or recommendation is the slide's conclusion. Or merge what the takeaway adds into the bottom line / recommendation.
 
 ### `SEMANTIC_EVIDENCE_VISUAL_MISSING`

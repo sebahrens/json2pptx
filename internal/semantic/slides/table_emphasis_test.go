@@ -29,3 +29,23 @@ func TestTableRowHighlightBoldAndEmphasis(t *testing.T) {
 		t.Errorf("bold+fill cell = %+v", row[2])
 	}
 }
+
+// go-slide-creator-pwrlu: totals_row styles the row labelled as the total and
+// never restyles a plain last line item.
+func TestTableTotalsRowMarksTheTotalOnly(t *testing.T) {
+	plain := segmentTable(map[string]any{"totals_row": true})
+	if table := compiledTable(t, plain); table.Style != nil && table.Style.TotalsRow {
+		t.Errorf("plain last row restyled as total: %+v", table.Style)
+	}
+	if !TableTotalsRowUnmatched(plain) {
+		t.Error("totals_row with no total row should be reported")
+	}
+	withTotal := segmentTable(map[string]any{"totals_row": true})
+	withTotal["rows"] = append(withTotal["rows"].([]any), []any{"Total", "$38.0M", "$50.1M"})
+	if table := compiledTable(t, withTotal); table.Style == nil || !table.Style.TotalsRow {
+		t.Errorf("Total row not styled: %+v", table.Style)
+	}
+	if TableTotalsRowUnmatched(withTotal) {
+		t.Error("labelled total row should not be reported")
+	}
+}

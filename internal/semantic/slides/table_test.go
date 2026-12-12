@@ -132,7 +132,9 @@ func TestTableEmphasis(t *testing.T) {
 		t.Errorf("highlight_column = %+v for an unknown header, want none", table.Style)
 	}
 
-	table = compiledTable(t, segmentTable(map[string]any{"totals_row": true}))
+	totalled := segmentTable(map[string]any{"totals_row": true})
+	totalled["rows"] = append(totalled["rows"].([]any), []any{"Total", "$38.0M", "$50.1M"})
+	table = compiledTable(t, totalled)
 	if table.Style == nil || !table.Style.TotalsRow {
 		t.Errorf("totals_row = %+v, want true", table.Style)
 	}
