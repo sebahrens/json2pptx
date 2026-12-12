@@ -6,6 +6,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil/bigtemplate"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -205,5 +206,18 @@ func TestBigStatementAndPhotoGridRouteAndFallback(t *testing.T) {
 	got := contentSlots(&input.Slides[0])
 	if input.Slides[0].ShapeGrid != nil || got["item_4.image"] != "image:d.png" || got["item_4.text"] != "Tokyo\nDesk" || got["item_1.text"] != "Zurich\nHub" {
 		t.Errorf("4 items did not fill the layout: %v", got)
+	}
+}
+
+// A slide that keeps its pattern because only layouts derived without a hint
+// were tried gets no route finding: the author cannot act on it.
+func TestImplicitOnlyMissEmitsNoRouteFinding(t *testing.T) {
+	cat := slides.KindLayouts{"team": {{LayoutID: "implicit-team", Implicit: true, Slots: map[string]int{"title": 0, "member_1.name": 0}}}}
+	input, result := compileOne(t, KindTeam, teamBody(3))
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Fatal("no implicit layout fits three members")
+	}
+	if d := routeFinding(result); d != nil {
+		t.Errorf("an implicit-only miss must emit no finding, got %+v", d)
 	}
 }
