@@ -116,7 +116,10 @@ func TestPredictedTextExceedsShapeStaysAdvisory(t *testing.T) {
 	// raw shape_grid whose word overshoots its cell by ~1.2x is an estimate,
 	// not a measurement: it must surface as advisory and leave the gate open.
 	// The word is at the 12pt floor: a larger one the writer shrinks onto one
-	// line is written whole and not reported (go-slide-creator-v74wv).
+	// line is written whole and not reported (go-slide-creator-v74wv). Four
+	// rows fill the frame: one row of nine small shapes floats in it
+	// (EXHIBIT_FLOATING, SLIDE_UNDERUSED) and those reviews would fail the
+	// gate for a reason that has nothing to do with the overflow.
 	cells := make([]*GridCellInput, 9)
 	for i := range cells {
 		cells[i] = &GridCellInput{Shape: &ShapeSpecInput{Geometry: "rect", Text: json.RawMessage(`{"content":"Internationalisation","size":12}`)}}
@@ -124,7 +127,7 @@ func TestPredictedTextExceedsShapeStaysAdvisory(t *testing.T) {
 	predicted := &PresentationInput{Template: "midnight-blue", Slides: []SlideInput{{
 		SlideType: "content", LayoutID: "content",
 		Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Predicted overflow")}},
-		ShapeGrid: &ShapeGridInput{Columns: json.RawMessage(`9`), Rows: []GridRowInput{{Cells: cells}}},
+		ShapeGrid: &ShapeGridInput{Columns: json.RawMessage(`9`), Rows: []GridRowInput{{Cells: cells}, {Cells: cells}, {Cells: cells}, {Cells: cells}}},
 	}}}
 	gate, findings := gateFor(t, predicted)
 	sawPredicted := false

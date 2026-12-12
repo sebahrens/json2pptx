@@ -62,7 +62,7 @@
         "direction": "horizontal",
         "segments": [
           {
-            "size_pct": 50,
+            "size_pct": 55,
             "pattern": {
               "name": "cycle-ring",
               "values": {
@@ -78,7 +78,7 @@
             }
           },
           {
-            "size_pct": 50,
+            "size_pct": 45,
             "pattern": {
               "name": "labeled-rows",
               "values": {
