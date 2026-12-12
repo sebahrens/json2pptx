@@ -633,6 +633,11 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 	for _, f := range fields {
 		before := len(slide.Content)
 		links = append(links, appendSlotField(slide, in, l, f)...)
+		if binder.columns && len(slide.Content) > before && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
+			// Columns start on one line: the generator centres a short text in
+			// its placeholder, which would stagger columns of different length.
+			slide.Content[len(slide.Content)-1].VerticalAlign = "top"
+		}
 		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
 			if box.SingleLine {
 				if fits, pt := box.Fits(fieldParagraphs(f)); fits && pt > 0 {

@@ -24,8 +24,8 @@ const minorBodyShare = 0.25
 const listMinFill = 0.5
 
 // columnMinFill is the share of its frame a column of a two- or three-column
-// layout must reach: columns are naturally uneven, so it is lower than a list's.
-const columnMinFill = 0.35
+// layout must reach, as a list must (listMinFill).
+const columnMinFill = 0.5
 
 // purposeLayoutNames mark layouts for another purpose than a body slide.
 var purposeLayoutNames = []string{"appendix", "annex", "thank", "contact", "disclaimer"}
