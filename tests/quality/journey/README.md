@@ -6,7 +6,7 @@ A first-time agent's path through json2pptx (first contact, plan, author, valida
 |---|---|---|---|
 | Deterministic metrics | Bytes read before the first slide, round-trips to a clean render, validate/render parity, patches that clear their finding | `TestAgentJourneyMetrics` in `cmd/json2pptx/agent_journey_metrics_test.go` | Every `go test ./...`, CI included |
 | Delights | What agents said worked well, one check each | `TestAgentJourneyDelights` in `cmd/json2pptx/agent_journey_delights_test.go` | Every `go test ./...` |
-| Agent runs | Five personas play the journey against the built binary and write a friction log | This directory | By hand, after a change to what agents read first |
+| Agent runs | Personas play the journey against the built binary and write a friction log | This directory | By hand, after a change to what agents read first |
 
 `results.jsonl` holds one row per recorded run of either kind. The first review (2026-10-03, enjoyment 6-7 of 10, 58 findings) is in `tests/quality/results/agent-journey-20261003/`.
 
@@ -26,6 +26,9 @@ A first-time agent's path through json2pptx (first contact, plan, author, valida
 | `personas/h-tech-data.md` | A data-platform business case on `--tools all`: TCO regions slide, architecture rails, screenshot callouts, KPI before/after |
 | `personas/i-risk-assurance.md` | An ITGC audit-committee readout: results board, seven-finding register, trend beside the opinion, maturity ladder, appendix |
 | `personas/j-ops-operating-rhythm.md` | An operations review built around a loop: plan_deck drafts the `cycle` slide, recommend_visual and the style previews pick `intake`, three deliberate breaks test the findings; `TestOpsLeadOperatingRhythmJourney` holds the plan-to-render half on every `go test` |
+| `personas/k-operating-model.md` | A target operating model from a memo with no figures: layers, governance tree, decision rights, roadmap without dates; measures whether the agent draws the model or writes it down |
+| `personas/l-risk-framework.md` | A risk management framework from a memo with no figures: framework elements, three lines of defence, forums, appetite scale, risk cycle, escalation, who does what |
+| `fixtures/numberless-*.md` | The two memos personas k and l work from |
 | `fixtures/coldstart-board-update.json` | The deck the cold-start run of 2026-10-04 finished with; the tests send it as a first draft |
 | `results.jsonl` | The trend: one JSON row per recorded run |
 
