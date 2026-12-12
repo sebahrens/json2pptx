@@ -10,6 +10,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 )
 
 // ---------------------------------------------------------------------------
@@ -519,6 +520,13 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		if st.header == scaleDisplayPt && (r.totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt)) {
 			continue
 		}
+		// Siblings resolve to one size: a ribbon title that sits within the
+		// renderer's face slack of the column width would wrap, and shrink, in
+		// a wider-running font while its peers stay put. Such a step is
+		// skipped for the next smaller one, where every title is stable.
+		if st.header > scaleSubheadPt && !stylishTitlesStable(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt) {
+			continue
+		}
 		if r.fits {
 			return r
 		}
@@ -531,6 +539,18 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 // stylishPanelsDisplayMaxFill is the share of the content area a set of panels
 // may need at the display heading step.
 const stylishPanelsDisplayMaxFill = 0.55
+
+// stylishTitlesStable reports whether no title changes its line count when
+// the renderer's face runs shapegrid.RenderFaceSlack wider than the measured
+// one — the margin siblings need to stay at one size.
+func stylishTitlesStable(ctx ExpandContext, titles []string, size, textW float64) bool {
+	for _, t := range titles {
+		if measuredLines(t, ctx.Theme.BodyFont, true, size, textW) != measuredLines(t, ctx.Theme.BodyFont, true, size, textW/shapegrid.RenderFaceSlack) {
+			return false
+		}
+	}
+	return true
+}
 
 // stylishTitlesHold reports whether every title sets in two lines or fewer at
 // size in textW.

@@ -20,3 +20,24 @@ func TestStampBodyPtReachesNestedGrids(t *testing.T) {
 	var none *ShapeGridInput
 	none.StampBodyPt(20) // nil-safe
 }
+
+// WithBodyPt stamps a copy: the source grid and its nested grids keep what
+// they were parsed with (generation must leave its input untouched).
+func TestWithBodyPtLeavesTheSourceUntouched(t *testing.T) {
+	inner := &ShapeGridInput{}
+	outer := &ShapeGridInput{Rows: []GridRowInput{{Cells: []*GridCellInput{{Grid: inner}, nil}}}}
+	got := outer.WithBodyPt(20)
+	if outer.BodyPt != 0 || inner.BodyPt != 0 {
+		t.Fatalf("source stamped: %g/%g", outer.BodyPt, inner.BodyPt)
+	}
+	if got.BodyPt != 20 || got.Rows[0].Cells[0].Grid.BodyPt != 20 {
+		t.Errorf("copy not stamped")
+	}
+	if again := got.WithBodyPt(20); again != got {
+		t.Error("an already stamped grid comes back as itself")
+	}
+	var none *ShapeGridInput
+	if none.WithBodyPt(20) != nil || outer.WithBodyPt(0) != outer {
+		t.Error("nil and pt<=0 return the receiver")
+	}
+}

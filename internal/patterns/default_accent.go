@@ -123,7 +123,7 @@ func PrimaryFill(colors []types.ThemeColor) string {
 // a semantic_accent nor a rotating / section-keyed strategy chooses one: the
 // template's primary fill (accent1 when the theme is unknown).
 func (c ExpandContext) DefaultAccent() string {
-	return PrimaryFill(c.Theme.Colors)
+	return c.onCanvasAccent(PrimaryFill(c.Theme.Colors))
 }
 
 func accentSlotName(slot int) string {

@@ -89,6 +89,50 @@ func (g *ShapeGridInput) StampBodyPt(pt float64) {
 	}
 }
 
+// WithBodyPt is StampBodyPt on a copy: it returns g, or when a stamp would
+// change anything a copy that shares every untouched part, and never writes to
+// g or to a grid nested in it. Generation resolves the copy, so one parsed
+// input generated twice is left as it was parsed.
+func (g *ShapeGridInput) WithBodyPt(pt float64) *ShapeGridInput {
+	if g == nil || pt <= 0 {
+		return g
+	}
+	out := *g
+	if out.BodyPt <= 0 {
+		out.BodyPt = pt
+	}
+	var rows []GridRowInput
+	for i := range g.Rows {
+		var cells []*GridCellInput
+		for j, cell := range g.Rows[i].Cells {
+			if cell == nil || cell.Grid == nil {
+				continue
+			}
+			nested := cell.Grid.WithBodyPt(out.BodyPt)
+			if nested == cell.Grid {
+				continue
+			}
+			if rows == nil {
+				rows = append([]GridRowInput(nil), g.Rows...)
+			}
+			if cells == nil {
+				cells = append([]*GridCellInput(nil), rows[i].Cells...)
+				rows[i].Cells = cells
+			}
+			c := *cell
+			c.Grid = nested
+			cells[j] = &c
+		}
+	}
+	if rows != nil {
+		out.Rows = rows
+	}
+	if out.BodyPt == g.BodyPt && rows == nil {
+		return g
+	}
+	return &out
+}
+
 // CompilerSourcePrefix marks a shape_grid the semantic compiler built by hand
 // (ShapeGridInput.Source), as opposed to one a named pattern expanded
 // ("pattern:<name>") or an author wrote (no source).
