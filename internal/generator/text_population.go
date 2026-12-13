@@ -366,10 +366,20 @@ func setTitleSlideTitle(shape *shapeXML, placeholderID string, value interface{}
 	// so buNone is unnecessary there; a subtitle placeholder that declares no
 	// bullet choice of its own inherits the master's body bullet, which a
 	// cover line must not show (go-slide-creator-t9e8b).
-	if !isTitlePlaceholder(placeholderID) && !declaresBulletChoice(templatePProps, shape.TextBody.ListStyle) {
+	// A subtitle remapped onto a body placeholder (the layout has no subTitle
+	// slot) is a one-line cover text, not a list item: the body's own declared
+	// bullet and hanging indent belong to its list role, so they are removed
+	// as well (go-slide-creator-gyl94).
+	remappedToBody := !isTitlePlaceholder(placeholderID) && isBodyHostPlaceholder(shape)
+	if !isTitlePlaceholder(placeholderID) && (remappedToBody || !declaresBulletChoice(templatePProps, shape.TextBody.ListStyle)) {
 		algn := ""
 		if templatePProps != nil {
 			algn = templatePProps.Algn
+		}
+		if remappedToBody && templatePProps != nil {
+			cloned := *templatePProps
+			cloned.Inner = bulletMarkupRe.ReplaceAllString(cloned.Inner, "")
+			templatePProps = &cloned
 		}
 		templatePProps = suppressBulletInParagraphProps(templatePProps)
 		templatePProps.Algn = algn
