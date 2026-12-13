@@ -466,18 +466,72 @@ func buildSlideSpec(path string, m map[string]any, ds *Diagnostics) SlideSpec {
 // rest of the evaluation stays fast.
 const maxSlideTitleRunes = 1000
 
+// Length caps for the other classes of measured text. Each is generous (the
+// kinds budget tens to a few hundred characters); past it the text is refused
+// by length before any measurement runs.
+const (
+	maxBodyTextRunes = 5000  // body paragraphs, cells, descriptions: any text not named below
+	maxNotesRunes    = 20000 // speaker notes
+	maxPayloadDepth  = 64    // nesting guard for the walk
+)
+
+// longTextExempt names fields whose value is data, not measured text.
+var longTextExempt = map[string]bool{
+	"image": true, "svg": true, "svg_data": true, "data": true, "src": true,
+	"url": true, "path": true, "icon": true, "background": true, "source_path": true,
+}
+
+func capLimitFor(key string) int {
+	switch key {
+	case "title":
+		return maxSlideTitleRunes
+	case "notes", "speaker_notes":
+		return maxNotesRunes
+	}
+	return maxBodyTextRunes
+}
+
+// capSlideTitle refuses, by length, every text field of a slide payload that
+// is far over any budget (title 1000, notes 20000, other text 5000), reports
+// the field's path, and cuts the kept text to the cap so the rest of the
+// evaluation stays fast.
 func capSlideTitle(path string, body map[string]any, ds *Diagnostics) {
-	title, ok := body["title"].(string)
-	if !ok || len(title) <= maxSlideTitleRunes {
-		return
+	for k, v := range body {
+		body[k] = capLongText(path+"."+k, k, v, 0, ds)
 	}
-	runes := []rune(title)
-	if len(runes) <= maxSlideTitleRunes {
-		return
+}
+
+func capLongText(path, key string, v any, depth int, ds *Diagnostics) any {
+	if depth > maxPayloadDepth || longTextExempt[key] {
+		return v
 	}
-	ds.add(path+".title", CodeInvalidSlide,
-		fmt.Sprintf("title is %d characters; a slide title holds at most %d (the kinds budget about 100): shorten it", len(runes), maxSlideTitleRunes))
-	body["title"] = string(runes[:maxSlideTitleRunes])
+	switch x := v.(type) {
+	case string:
+		limit := capLimitFor(key)
+		if len(x) <= limit || strings.HasPrefix(x, "data:") {
+			return x
+		}
+		runes := []rune(x)
+		if len(runes) <= limit {
+			return x
+		}
+		noun := "text field"
+		if key == "title" {
+			noun = "slide title"
+		}
+		ds.add(path, CodeInvalidSlide,
+			fmt.Sprintf("%s is %d characters; a %s holds at most %d (the kinds budget far less): shorten it", key, len(runes), noun, limit))
+		return string(runes[:limit])
+	case map[string]any:
+		for k, e := range x {
+			x[k] = capLongText(path+"."+k, k, e, depth+1, ds)
+		}
+	case []any:
+		for i, e := range x {
+			x[i] = capLongText(fmt.Sprintf("%s[%d]", path, i), key, e, depth+1, ds)
+		}
+	}
+	return v
 }
 
 // checkUnknownTopLevel emits a direct diagnostic for every top-level key that is
