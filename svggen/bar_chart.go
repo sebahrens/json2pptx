@@ -1080,6 +1080,7 @@ func (bc *BarChart) drawBars(data ChartData, plotArea Rect, xScale *CategoricalS
 				XCategory: data.Categories[i],
 				Y:         yVal,
 				Value:     v, // original value for labels
+				hasValue:  true,
 			}
 		}
 		if negOnLogCount > 0 {
