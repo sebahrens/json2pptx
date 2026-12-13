@@ -15,8 +15,10 @@ func TestTemplateLayoutsForNamesTheLayoutsEachKindTakes(t *testing.T) {
 	a := contentFixture()
 	a.Layouts = append(a.Layouts, implicitLayout1("slideLayout9", "Pink - Title Only"))
 	menu := TemplateLayoutsFor(a)
-	if got := menu.ByKind["next_steps"]; !slices.Equal(got, []string{"Text on white"}) {
-		t.Errorf("next_steps layouts = %v, want the plain page by display name", got)
+	// The deck's own page first; the colour-block variant is not the deck's
+	// page but an author may name it, so it is listed after.
+	if got := menu.ByKind["next_steps"]; !slices.Equal(got, []string{"Text on white", "Text on blue"}) {
+		t.Errorf("next_steps layouts = %v, want the plain page, then the variant a slide may name", got)
 	}
 	if !slices.Contains(menu.TitleOnly, "Pink - Title Only") {
 		t.Errorf("title-only layouts = %v", menu.TitleOnly)

@@ -83,18 +83,10 @@ func mainBodies(s implicitShape, n int) ([]types.PlaceholderInfo, bool) {
 // body frame, a chart on a two-body layout and a plain comparison on Two
 // Content render worse than their drawn patterns (docs/TEMPLATE_SPEC.md), so
 // they are not bound.
-func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLayouts) slides.KindLayouts {
+func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary func(types.LayoutMetadata) bool, cat slides.KindLayouts) slides.KindLayouts {
 	maxRight, maxBottom := layoutsExtent(analysis)
-	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	pick := func(canonical string, n int, titleBeside bool) (*types.LayoutMetadata, []types.PlaceholderInfo) {
-		lm, bodies := pickPageOfText(analysis, onPrimary, maxRight, maxBottom, canonical, n, titleBeside)
-		if lm != nil && bodyUnderSideArtwork(lm, analysis.SlideWidth) {
-			// The kind keeps its drawn form: a body placeholder under the
-			// layout's side artwork is a CHROME_COLLISION the author cannot
-			// clear, since the kind picked the layout.
-			return nil, nil
-		}
-		return lm, bodies
+		return pickPageOfText(analysis, subset, maxRight, maxBottom, canonical, n, titleBeside)
 	}
 	entry := func(lm *types.LayoutMetadata) slides.KindLayout {
 		return slides.KindLayout{
@@ -204,7 +196,11 @@ func pickPageOfText(analysis *types.TemplateAnalysis, onPrimary func(types.Layou
 	var cands []types.LayoutMetadata
 	bodiesOf := map[string][]types.PlaceholderInfo{}
 	for _, lm := range analysis.Layouts {
-		if !onPrimary(lm) || purposeLayout(lm.Name) {
+		// A body placeholder under the layout's side artwork is a
+		// CHROME_COLLISION the author cannot clear, since the kind picked the
+		// layout: such a layout is not a candidate, and a sibling page of the
+		// same family without artwork takes the kinds (go-slide-creator-0asdh).
+		if !onPrimary(lm) || purposeLayout(lm.Name) || bodyUnderSideArtwork(&lm, analysis.SlideWidth) {
 			continue
 		}
 		s := shapeOf(&lm)

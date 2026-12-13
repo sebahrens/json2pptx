@@ -108,6 +108,37 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	if analysis == nil {
 		return nil
 	}
+	// One master family per deck (go-slide-creator-ff73t): a layout on another
+	// master would alternate the deck between differently styled backgrounds.
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	sameFamily := secondaryFamilyTest(analysis, onPrimary)
+	return deriveImplicitCatalog(analysis, onPrimary, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
+		if onPrimary(lm) {
+			return true, false
+		}
+		return sameFamily(lm), true
+	})
+}
+
+// ImplicitKindCatalogWithin derives the bindings the layouts `within` admits
+// earn from their placeholders, whatever master they sit on. It is what an
+// author asking for one of them by name may have (go-slide-creator-0asdh): the
+// deck keeps to one master family on its own, a named layout is a request.
+func ImplicitKindCatalogWithin(analysis *types.TemplateAnalysis, within func(types.LayoutMetadata) bool) slides.KindLayouts {
+	if analysis == nil {
+		return nil
+	}
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	return deriveImplicitCatalog(analysis, within, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
+		return within(lm), !onPrimary(lm)
+	})
+}
+
+// deriveImplicitCatalog is the derivation both catalogs share: subset picks the
+// layouts the page-of-text and closing picks choose among, primary is the
+// master a drawn slide is placed on, and admit says which layouts the
+// placeholder-shape bindings read and whether each is a variant.
+func deriveImplicitCatalog(analysis *types.TemplateAnalysis, subset, primary func(types.LayoutMetadata) bool, admit func(types.LayoutMetadata) (bool, bool)) slides.KindLayouts {
 	var cat slides.KindLayouts
 	add := func(kind string, l slides.KindLayout) {
 		// A comparison binds only to a layout built for one: a heading over
@@ -120,23 +151,16 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		}
 		cat[kind] = append(cat[kind], l)
 	}
-	// One master family per deck (go-slide-creator-ff73t): a layout on another
-	// master would alternate the deck between differently styled backgrounds.
-	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
-	sameFamily := secondaryFamilyTest(analysis, onPrimary)
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
-		secondary := false
-		if !onPrimary(*lm) {
-			if !sameFamily(*lm) {
-				continue
-			}
-			secondary = true
+		ok, secondary := admit(*lm)
+		if !ok {
+			continue
 		}
 		implicitLayoutBindings(lm, secondary, add)
 	}
-	cat = implicitContentBindings(analysis, cat)
-	cat = implicitClosingBindings(analysis, onPrimary, cat)
+	cat = implicitContentBindings(analysis, subset, primary, cat)
+	cat = implicitClosingBindings(analysis, subset, cat)
 	withBandBottom(analysis, cat)
 	if cat != nil {
 		slides.SortedKindLayouts(cat)

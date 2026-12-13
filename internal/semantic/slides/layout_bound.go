@@ -139,7 +139,7 @@ func (l KindLayout) placeholder(slot string) string {
 func (l KindLayout) Matches(name string) bool {
 	name = strings.TrimSpace(name)
 	return name != "" && (strings.EqualFold(l.LayoutID, name) ||
-		slices.ContainsFunc(l.Names, func(n string) bool { return strings.EqualFold(n, name) }))
+		slices.ContainsFunc(l.Names, func(n string) bool { return strings.EqualFold(strings.TrimSpace(n), name) }))
 }
 
 func (l KindLayout) hasSlot(name string) bool {

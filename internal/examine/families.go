@@ -55,9 +55,13 @@ func colourFamilyOf(name string) string {
 // colour word most of its layout names show, else by its master's number. It
 // returns nil for a template with a single group. profile supplies each
 // layout's master and background, which parsing alone leaves empty.
-func buildLayoutFamilies(layouts []types.LayoutMetadata, profile *template.TemplateProfile) []LayoutFamilyReport {
-	menu := semantic.TemplateLayoutsFor(&types.TemplateAnalysis{Layouts: layouts})
-	kindsOfName, titleOnly := menuIndexes(menu)
+func buildLayoutFamilies(layouts []types.LayoutMetadata, profile *template.TemplateProfile, theme types.ThemeInfo, slideW, slideH int64) []LayoutFamilyReport {
+	analysis := &types.TemplateAnalysis{Layouts: withProfile(layouts, profile), Theme: theme, SlideWidth: slideW, SlideHeight: slideH}
+	menu := semantic.TemplateLayoutsFor(analysis)
+	_, titleOnly := menuIndexes(menu)
+	// The kinds are read from each layout's own placeholders, so every family
+	// lists what it takes, not only the deck's own master family.
+	kindsOfID := semantic.LayoutKinds(analysis)
 
 	master := map[string]string{}
 	background := map[string]string{}
@@ -99,12 +103,12 @@ func buildLayoutFamilies(layouts []types.LayoutMetadata, profile *template.Templ
 		if c := colourFamilyOf(lm.Name); c != "" {
 			g.colours[c]++
 		}
-		for _, kind := range kindsOfName[lm.Name] {
+		for _, kind := range kindsOfID[lm.ID] {
 			if !slices.Contains(g.report.Kinds, kind) {
 				g.report.Kinds = append(g.report.Kinds, kind)
 			}
 		}
-		g.report.TitleOnly = g.report.TitleOnly || titleOnly[lm.Name]
+		g.report.TitleOnly = g.report.TitleOnly || titleOnly[strings.TrimSpace(lm.Name)]
 	}
 	if len(order) < 2 {
 		return nil
@@ -148,4 +152,27 @@ func menuIndexes(menu semantic.TemplateLayoutMenu) (map[string][]string, map[str
 		titleOnly[n] = true
 	}
 	return kindsOfName, titleOnly
+}
+
+// withProfile returns the layouts with the master, theme and background the
+// profile resolved, which parsing alone leaves empty.
+func withProfile(layouts []types.LayoutMetadata, profile *template.TemplateProfile) []types.LayoutMetadata {
+	out := slices.Clone(layouts)
+	if profile == nil {
+		return out
+	}
+	byID := make(map[string]*types.LayoutMetadata, len(profile.Layouts))
+	for i := range profile.Layouts {
+		byID[profile.Layouts[i].ID] = &profile.Layouts[i]
+	}
+	for i := range out {
+		p := byID[out[i].ID]
+		if p == nil {
+			continue
+		}
+		out[i].MasterPath, out[i].ThemePath, out[i].Theme = p.MasterPath, p.ThemePath, p.Theme
+		out[i].ColorMap, out[i].HasColorMap = p.ColorMap, p.HasColorMap
+		out[i].BackgroundHex, out[i].BackgroundRef, out[i].BackgroundUnknown = p.BackgroundHex, p.BackgroundRef, p.BackgroundUnknown
+	}
+	return out
 }
