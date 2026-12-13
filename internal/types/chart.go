@@ -741,7 +741,9 @@ func buildChartDataPayload(spec *ChartSpec) (map[string]any, []string, []ChartDi
 
 	// Diagram types that need special data formats when coming through ChartSpec.
 	// These convert flat numeric data into the structured format each diagram expects.
-	switch spec.Type {
+	// The _chart spelling of a type reads flat data as the short name does
+	// (pie_chart and pie are one type: go-slide-creator-n3c8z).
+	switch ChartType(strings.TrimSuffix(string(spec.Type), "_chart")) {
 	case "pyramid":
 		levels := make([]map[string]any, len(keys))
 		for i, k := range keys {

@@ -1,7 +1,7 @@
 # MCP tool routing
 
 Use the live `tools/list` descriptions and input schemas for signatures;
-`get_capabilities().mcp_tools_available` is the current searchable catalog.
+`get_capabilities(sections:["tools"])` `mcp_tools_available` is the current searchable catalog.
 The default `deckspec` profile includes `list_deck_archetypes`,
 `explain_deck_spec` (storyline/rhythm), and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
@@ -44,8 +44,9 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
 
 - `get_started.runtime.render_available` says whether this server can
   render slides; without render tooling the artifact is unreviewed.
-  `get_capabilities` returns schema version, features, tool classification,
-  core-profile membership, `vocabularies.repair_fix_kind_params` and,
+  `get_capabilities` returns schema version, features and runtime; `sections`
+  adds `tools` (classification, core-profile membership), `vocabularies`
+  (`repair_fix_kind_params`), or `all`; and,
   with `output_schema:"<tool>"`, a result schema (also available via
   `tools/list` with `--tools all --output-schemas`).
 - `list_templates` defaults to compact data and may write preview

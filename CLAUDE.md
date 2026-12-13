@@ -119,7 +119,7 @@ examples/         # Example JSON input decks (+ diagrams/, semantic/)
 
 - **Template-driven**: All visual identity comes from `.pptx` template files. The engine never hardcodes colors/fonts.
 - **Semantic colors**: JSON uses scheme names (`accent1`, `lt2`, `dk1`) not hex. The engine resolves via the template's theme.
-- **Contrast enforcement**: `internal/generator/text_contrast.go` auto-fixes low-contrast text on layout backgrounds (WCAG AA). Shape grid text is warn-only (user-specified colors preserved).
+- **Contrast enforcement**: `internal/generator/text_contrast.go` auto-fixes low-contrast text on layout backgrounds (WCAG AA). Shape grid text that fails contrast is auto-fixed too: the authored colour is replaced by a literal hex and `contrast_autofixed` (info) says so (see `docs/FIT_FINDINGS.md`, `contrast_autofixed`).
 - **SVG for charts/diagrams**: The `svggen/` module renders charts as SVG, embedded as native SVG with a PNG fallback (default; `--chart-png` forces PNG).
 - **Shape grids**: Complex layouts (BMC, KPI dashboards, timelines) use `shape_grid` in JSON, rendered by `internal/shapegrid/`.
 - **Named patterns**: Reusable `shape_grid` skeletons in `internal/patterns/` that expand at generation time. See [docs/PATTERNS.md](docs/PATTERNS.md) for the authoring guide.
