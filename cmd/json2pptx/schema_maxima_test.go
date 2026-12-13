@@ -702,6 +702,13 @@ func coherentMaximum(pattern string, v any) any {
 	dropIconAlternatives(v, 0)
 	v = coherentConsultingMaximum(pattern, v)
 	switch pattern {
+	case "process-grid-2row":
+		// A track colour is a scheme colour or hex: shape_grid refuses a
+		// non-colour fill (u3r3w), so 400 characters of filler would expand to
+		// nothing and read as "no cell below the floor".
+		if m, ok := v.(map[string]any); ok {
+			m["row1_color"], m["row2_color"] = "accent1", "accent2"
+		}
 	case "card-grid":
 		// cells must number exactly columns x rows.
 		if m, ok := v.(map[string]any); ok {
