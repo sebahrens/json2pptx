@@ -57,6 +57,15 @@ func autoValueFormat(format string, values []float64) string {
 	if !anyFractional(values) {
 		return defaultValueFormat
 	}
+	// A label must still state its value: 0.25 is "0.25", not "0.2", and
+	// 0.125 is not "0.1" (go-slide-creator-2qur8). Try the fewest decimals at
+	// which every label is exact first.
+	for decimals := 1; decimals <= maxExactDecimals; decimals++ {
+		f := "%." + strconv.Itoa(decimals) + "f"
+		if labelsAreExact(values, f) && labelsAreDistinct(values, f) && nonzeroStaysNonzero(values, f) {
+			return f
+		}
+	}
 	for decimals := 1; decimals <= maxPreservingDecimals; decimals++ {
 		f := "%." + strconv.Itoa(decimals) + "f"
 		if labelsAreDistinct(values, f) && nonzeroStaysNonzero(values, f) {
@@ -64,6 +73,22 @@ func autoValueFormat(format string, values []float64) string {
 		}
 	}
 	return "%." + strconv.Itoa(maxPreservingDecimals) + "f"
+}
+
+// maxExactDecimals bounds the search for a format that prints every value
+// without rounding.
+const maxExactDecimals = maxPreservingDecimals
+
+// labelsAreExact reports whether every value prints at format without being
+// rounded.
+func labelsAreExact(values []float64, format string) bool {
+	for _, v := range values {
+		got, err := strconv.ParseFloat(fmt.Sprintf(format, v), 64)
+		if err != nil || math.Abs(got-v) > 1e-9*math.Max(1, math.Abs(v)) {
+			return false
+		}
+	}
+	return true
 }
 
 // nonzeroStaysNonzero reports whether every nonzero value keeps a nonzero

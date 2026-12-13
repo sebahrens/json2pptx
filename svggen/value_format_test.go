@@ -29,6 +29,8 @@ func TestAutoValueFormatKeepsLabelsDistinct(t *testing.T) {
 		{"a negative nonzero value never prints as zero", []float64{-0.04, 1.5}, "%.2f"},
 		{"zero itself may print as zero", []float64{0, 0.5, 1.5}, "%.1f"},
 		{"past four decimals we stop", []float64{1.00001, 1.00002}, "%.4f"},
+		{"a quarter is not cut to 0.2", []float64{0.5, 0.25, 0.125}, "%.3f"},
+		{"0.25 keeps its second decimal", []float64{0.5, 0.25}, "%.2f"},
 		{"no values", nil, "%.0f"},
 	}
 	for _, tt := range tests {
