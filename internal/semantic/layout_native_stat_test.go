@@ -14,20 +14,28 @@ func bodyPh(id string, idx int, x, y, w, h int64, pt int) types.PlaceholderInfo 
 		Bounds: types.BoundingBox{X: x * emu, Y: y * emu, Width: w * emu, Height: h * emu}}
 }
 
+// withChars sets the character capacity the analysis gives the placeholder.
+func withChars(ph types.PlaceholderInfo, chars int) types.PlaceholderInfo {
+	ph.MaxChars = chars
+	return ph
+}
+
 var statTitle = types.PlaceholderInfo{ID: "title", Type: types.PlaceholderTitle, FontSize: 3200, Bounds: types.BoundingBox{X: 40 * emu, Y: 30 * emu, Width: 880 * emu, Height: 60 * emu}}
 
 // purdueStat is a stat layout shaped like purdue's BodySlide-3Column-Stat: a
 // strip under the title, then per column a heading, a 60pt value, a label and a
 // description, numbered in an order that is not the reading order.
 func purdueStat(cols int) types.LayoutMetadata {
-	phs := []types.PlaceholderInfo{statTitle, bodyPh("body", 11, 40, 100, 880, 30, 20)}
+	// The capacities are the ones the real file analyses to: the 60pt value
+	// boxes hold 3 characters, which is no badge (go-slide-creator-z7as4).
+	phs := []types.PlaceholderInfo{statTitle, withChars(bodyPh("body", 11, 40, 100, 880, 30, 20), 42)}
 	for c := 0; c < cols; c++ {
 		x, n := int64(40+c*290), 20+c*10
 		phs = append(phs,
-			bodyPh("head"+string(rune('a'+c)), n, x, 150, 260, 30, 24),
-			bodyPh("val"+string(rune('a'+c)), n+1, x, 190, 260, 70, 60),
-			bodyPh("lab"+string(rune('a'+c)), n+2, x, 270, 260, 30, 16),
-			bodyPh("desc"+string(rune('a'+c)), n+3, x, 330, 260, 150, 14))
+			withChars(bodyPh("head"+string(rune('a'+c)), n, x, 150, 260, 30, 24), 9),
+			withChars(bodyPh("val"+string(rune('a'+c)), n+1, x, 190, 260, 59, 60), 3),
+			withChars(bodyPh("lab"+string(rune('a'+c)), n+2, x, 270, 260, 30, 16), 20),
+			withChars(bodyPh("desc"+string(rune('a'+c)), n+3, x, 330, 260, 150, 14), 139))
 	}
 	return types.LayoutMetadata{ID: "slideLayout27", Name: "BodySlide-3Column-Stat", Tags: []string{"content", "columns-3", "big-number"}, BackgroundHex: "#FFFFFF", Placeholders: phs}
 }
