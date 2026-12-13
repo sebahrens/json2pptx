@@ -75,10 +75,12 @@ func semanticSpecBytes(tool string, request mcp.CallToolRequest) ([]byte, string
 // starts with { or [ and is neither valid JSON nor valid YAML is a JSON slip (an
 // unescaped quote, a missing comma): it goes to the JSON parser so the error
 // carries line and column, not the YAML decoder's "did not find expected , or
-// }" (go-slide-creator-a6r0q). Everything else keeps the YAML path.
+// }" (go-slide-creator-a6r0q). A mapping whose first key is not quoted is
+// YAML flow style, never JSON, so its slip gets the YAML error and position
+// (go-slide-creator-9yfhq). Everything else keeps the YAML path.
 func stringSpecFilename(s string) string {
 	t := strings.TrimSpace(s)
-	if t == "" || (t[0] != '{' && t[0] != '[') || json.Valid([]byte(t)) {
+	if t == "" || (t[0] != '{' && t[0] != '[') || json.Valid([]byte(t)) || unquotedFirstKey(t) {
 		return "spec.yaml"
 	}
 	var doc any
@@ -86,6 +88,16 @@ func stringSpecFilename(s string) string {
 		return "spec.yaml"
 	}
 	return "spec.json"
+}
+
+// unquotedFirstKey reports whether t is a flow mapping whose first key does
+// not start with a double quote: {meta: {...}} is YAML, {"meta": ...} is JSON.
+func unquotedFirstKey(t string) bool {
+	if t[0] != '{' {
+		return false
+	}
+	rest := strings.TrimLeft(t[1:], " \t\r\n")
+	return rest != "" && rest[0] != '"' && rest[0] != '}'
 }
 
 // semanticOptionalString reads an optional string-typed MCP argument,

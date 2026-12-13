@@ -62,7 +62,8 @@ func KindItemSchemaCompact(k SlideKind) map[string]any {
 			d = strings.TrimPrefix(d, "Typical (optional) payload field. ")
 			p["description"] = d
 		}
-		if short, ok := compactUniversalDescriptions[name]; ok {
+		// layout_page's own layout is not the override: it names the page.
+		if short, ok := compactUniversalDescriptions[name]; ok && !(name == "layout" && k == KindLayoutPage) {
 			p["description"] = short
 		}
 		foldEntryAliases(p)

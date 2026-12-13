@@ -58,7 +58,7 @@ entry per such page from box positions. Look at the page, keep the entries
 that fit, fix the rest, and set the list once as `meta.layout_map`; slides of
 that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
-`slots` maps a slot of the kind (`list_slide_kinds` `fields`) to a box id
+`slots` maps a slot of the kind (`list_slide_kinds(kinds:[k])` `layout_slots`) to a box id
 (`list_slide_kinds(kinds:["layout_page"], template)`); give it whole, or omit
 it to derive. An unknown layout, box or slot, or a box that cannot hold the
 slot, is refused with the nearest name. A slide the layout cannot hold keeps
@@ -75,7 +75,7 @@ the slide (pattern panels, quotes, native diagrams), make only that slide
 `raw_json2pptx` and start from `list_slide_kinds` `kinds:["raw_json2pptx"]`
 → `composed_example` (line chart beside a `metric-list` KPI column above a
 `timeline-horizontal` footer; renders as returned — swap title, data,
-source). Do not re-derive the envelope.
+source).
 
 | Need | Use |
 |------|-----|
@@ -94,8 +94,7 @@ source). Do not re-derive the envelope.
   region's title names measure and unit.
 
 Each segment is fit-checked in its own rectangle (`BODY_TOO_LONG` names
-`segment[i]`). Cut copy or add share rather than shrink type; inspect
-the thumbnail.
+`segment[i]`). Cut copy or add share rather than shrink type.
 
 Reject the plan when it produces an isolated numeric divider, an untitled
 visual canvas, one slide per required layout, or only bullets and coloured

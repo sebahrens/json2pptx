@@ -280,7 +280,13 @@ func jsonShapeName(v any) string {
 // parseErrorDiagnostics wraps a decode error as a root-scoped diagnostic.
 func parseErrorDiagnostics(err error) Diagnostics {
 	var ds Diagnostics
-	ds.add("", CodeParseError, err.Error())
+	msg := err.Error()
+	// The YAML decoder leaves the position out when the fault is on the first
+	// line (a one-line flow mapping), so the author gets no spot at all.
+	if rest, ok := strings.CutPrefix(msg, "invalid YAML: yaml: "); ok && !strings.HasPrefix(rest, "line ") && !strings.Contains(rest, " line ") {
+		msg = "invalid YAML: yaml: line 1: " + rest
+	}
+	ds.add("", CodeParseError, msg)
 	return ds
 }
 
