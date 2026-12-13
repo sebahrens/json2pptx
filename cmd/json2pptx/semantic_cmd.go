@@ -303,8 +303,7 @@ func evaluateSpecCLI(specPath string, spec *semantic.DeckSpec, strictness semant
 	}
 	if input.Template == "" && byoPath == "" {
 		eval.TemplateSource = ""
-		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning("", ""))
-		eval.Diagnostics, eval.Waivers = templateFreeDiagnostics(input, compileResult)
+		eval.Diagnostics, eval.Waivers = templateFreeDiagnostics(compileResult, templatesDir)
 		return eval, nil
 	}
 

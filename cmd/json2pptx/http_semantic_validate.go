@@ -42,8 +42,7 @@ func newHTTPSemanticValidator(cfg config.Config) api.SemanticValidator {
 			}
 			e.Template = input.Template
 			if input.Template == "" {
-				e.Warnings = append(e.Warnings, unpinnedTemplateWarning("", ""))
-				e.Diagnostics, e.Waivers = templateFreeDiagnostics(input, cr)
+				e.Diagnostics, e.Waivers = templateFreeDiagnostics(cr, cfg.Templates.Dir)
 				return e
 			}
 			res, _, err := renderSemanticForHTTP(ctx, cfg, api.SemanticRenderRequest{Spec: evaluatedData, Filename: filename, Strict: strict, Template: templateName, AssetDir: assetDir, WorkDir: dir, OutputDir: dir, OutputFilename: "validate.pptx", OutputValidation: "strict"})
