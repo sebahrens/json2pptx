@@ -381,7 +381,7 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 		return gate
 	}
 
-	if ds.OverallScore < criteria.MinScore {
+	if ds.OverallScore < criteria.MinScore && !advisoryOnlySingleSlide(ds, findings, criteria) {
 		gate.Reasons = append(gate.Reasons, fmt.Sprintf("score %d < min_score %d", ds.OverallScore, criteria.MinScore))
 	}
 
@@ -443,6 +443,26 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 
 	gate.Passed = len(gate.Reasons) == 0
 	return gate
+}
+
+// advisoryOnlySingleSlide reports a one-slide deck whose score is below the
+// floor because of one advisory: the deck score is that slide's own score, so
+// a single 25-point advisory sinks it where the same slide in a longer deck
+// passes, and an advisory "never blocks by itself" (go-slide-creator-m8tc8).
+func advisoryOnlySingleSlide(ds *DeckScore, findings []patterns.FitFinding, criteria QualityGateCriteria) bool {
+	if len(ds.PerSlide) != 1 {
+		return false
+	}
+	costly := 0
+	for _, f := range findings {
+		if BlocksGate(f, criteria) {
+			return false
+		}
+		if findingWeight(f) > 0 {
+			costly++
+		}
+	}
+	return costly == 1
 }
 
 // BlocksGate reports whether one finding fails the quality gate by itself

@@ -1553,6 +1553,9 @@ func fprintJSONIndent(w io.Writer, v any) error {
 func semanticQualityScorePtr(input *PresentationInput, fit []patterns.FitFinding, warnings []string, layouts []types.LayoutMetadata) *QualityScore {
 	q := computeQualityScoreWithLayouts(input.Slides, warnings, layouts)
 	ds := deterministic.ScoreFromFindings(fit, len(input.Slides))
+	// Deck rhythm is part of the gate score_deck applies; scoring it here keeps
+	// one verdict for one deck (go-slide-creator-zar1u).
+	ds.Composition = compositionAxis(input.Slides)
 	gate := deterministic.EvaluateQualityGate(ds, fit, deterministic.DefaultQualityGateCriteria())
 	q.StructuralScore = ds.OverallScore
 	q.QualityGate = gate
