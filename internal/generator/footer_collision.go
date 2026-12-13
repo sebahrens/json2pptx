@@ -131,6 +131,9 @@ type footerObstacle struct {
 	kind footerArtKind
 	// bottom is the slide's bottom edge, set on rules only.
 	bottom int64
+	// outline is the ink of a preset or simple custom shape that covers only
+	// part of its box, in slide coordinates; nil means the box is the ink.
+	outline []footerPoint
 }
 
 const footerArtGap int64 = 91440 // 0.1in of breathing room around artwork
@@ -157,6 +160,7 @@ type footerArtShape struct {
 		Xfrm  *transformXML `xml:"xfrm"`
 		Solid *struct{}     `xml:"solidFill"`
 		Grad  *struct{}     `xml:"gradFill"`
+		footerArtGeometry
 	} `xml:"spPr"`
 	Text struct {
 		Paragraphs []struct {
@@ -255,7 +259,11 @@ func collectFooterArt(tree footerArtTree, parents []*footerGroupTransform, slide
 		if footerArtShapeHasText(shape) {
 			appendFooterObstacle(obstacles, shape.NV.ConnectionNonVisual.Name, shape.SP.Xfrm, footerArtText, parents, slideWidth, slideHeight)
 		} else if shape.SP.Solid != nil || shape.SP.Grad != nil {
+			n := len(*obstacles)
 			appendFooterObstacle(obstacles, shape.NV.ConnectionNonVisual.Name, shape.SP.Xfrm, footerArtFill, parents, slideWidth, slideHeight)
+			if len(*obstacles) > n {
+				(*obstacles)[n].outline = outlinePolygon(shape.SP.unitOutline(), (*obstacles)[n].box)
+			}
 		}
 	}
 	for _, picture := range tree.Pictures {
