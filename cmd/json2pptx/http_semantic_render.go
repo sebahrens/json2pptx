@@ -90,6 +90,13 @@ func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.Seman
 		return buildSemanticRenderFailure(compileResult, blockingDesignModeError(designViolations)), "", nil
 	}
 
+	if err := httpSlideCap(cfg, len(input.Slides)); err != nil {
+		return semanticRenderResult{}, "", err
+	}
+	if err := ctx.Err(); err != nil {
+		return semanticRenderResult{}, "", err
+	}
+
 	applyDefaults(input)
 	resolveInputNamedSettingsForDir(cfg.Templates.Dir, input)
 
@@ -153,6 +160,23 @@ func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.Seman
 		res.Template = templateLabel
 	}
 	return res, runRes.OutputPath, nil
+}
+
+// httpSlideCap refuses a compiled deck longer than the server's per-request
+// slide cap, as /convert does (go-slide-creator-zvrcr): the 1 MiB spec limit
+// alone admits tens of thousands of slides.
+func httpSlideCap(cfg config.Config, slides int) error {
+	limit := cfg.Server.MaxSlidesPerRequest
+	if limit <= 0 {
+		limit = api.DefaultMaxSlidesPerRequest
+	}
+	if slides <= limit {
+		return nil
+	}
+	return &api.RequestRefusedError{
+		Message: fmt.Sprintf("Request has %d slides; the maximum is %d", slides, limit),
+		Details: map[string]any{"field": "slides", "max_slides": limit},
+	}
 }
 
 func prependWarning(res *semanticRenderResult, w string) {

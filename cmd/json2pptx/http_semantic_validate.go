@@ -36,6 +36,10 @@ func newHTTPSemanticValidator(cfg config.Config) api.SemanticValidator {
 				}
 				return e
 			}
+			if capErr := httpSlideCap(cfg, len(input.Slides)); capErr != nil {
+				runErr = capErr
+				return e
+			}
 			e.Template = input.Template
 			if input.Template == "" {
 				e.Warnings = append(e.Warnings, unpinnedTemplateWarning("", ""))

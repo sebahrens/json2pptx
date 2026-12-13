@@ -157,7 +157,7 @@ func patternImageRefs(slide *SlideInput, slideIdx int) ([]patternImageRef, func(
 // values against the deck directory, exactly like shape_grid image cells
 // (patterns expand after asset resolution, so their images would otherwise
 // be looked up relative to the process working directory).
-func resolvePatternImagePaths(slides []SlideInput, baseDir string) []diagnostics.Diagnostic {
+func resolvePatternImagePaths(slides []SlideInput, baseDir string, allowList ...string) []diagnostics.Diagnostic {
 	var findings []diagnostics.Diagnostic
 	for i := range slides {
 		refs, commit := patternImageRefs(&slides[i], i)
@@ -168,7 +168,7 @@ func resolvePatternImagePaths(slides []SlideInput, baseDir string) []diagnostics
 			}
 			before := r.img.Path
 			findings = append(findings, applyImageAsset(&r.img.Path, &r.img.FocalPoint, baseDir,
-				i, r.path+"/path")...)
+				i, r.path+"/path", allowList...)...)
 			changed = changed || r.img.Path != before
 		}
 		if changed {

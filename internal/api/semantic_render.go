@@ -187,6 +187,9 @@ func (s *semanticRenderService) serve(w http.ResponseWriter, r *http.Request) {
 
 	outcome, err := s.renderer(ctx, req)
 	if err != nil {
+		if writeRefusal(w, err) {
+			return
+		}
 		if ctx.Err() == context.DeadlineExceeded {
 			writeError(w, http.StatusGatewayTimeout, apierrors.CodeRequestTimeout, "Request processing timed out", nil)
 			return

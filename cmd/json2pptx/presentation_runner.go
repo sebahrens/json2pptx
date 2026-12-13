@@ -213,6 +213,14 @@ func runnerFrameFindings(input *PresentationInput, layouts []types.LayoutMetadat
 	return found
 }
 
+// ctxDone reports a cancelled or expired context; a nil context never is.
+func ctxDone(ctx context.Context) error {
+	if ctx == nil {
+		return nil
+	}
+	return ctx.Err()
+}
+
 func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderOptions) (res RenderResult, cleanup func(), err error) {
 	cleanup = func() {}
 
@@ -262,6 +270,12 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	res.SynthesisFindings = synthesisFindings
 	res.ThemeOverrideWarnings = themeOverrideWarnings
 
+	// A request whose client has gone away stops here and between phases
+	// instead of running every phase to the end (go-slide-creator-zvrcr).
+	if ctxErr := ctxDone(ctx); ctxErr != nil {
+		return res, cleanup, ctxErr
+	}
+
 	// Resolve canonical layout names to concrete layout IDs.
 	resolveCanonicalLayoutIDs(input.Slides, templateLayouts)
 
@@ -296,6 +310,10 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		if hookErr := opts.PreConvert(); hookErr != nil {
 			return res, cleanup, hookErr
 		}
+	}
+
+	if ctxErr := ctxDone(ctx); ctxErr != nil {
+		return res, cleanup, ctxErr
 	}
 
 	// Resolve deck-level rhythm grid when configured.
@@ -335,6 +353,9 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		outputCheck outputValidationRun
 	)
 	for {
+		if ctxErr := ctxDone(ctx); ctxErr != nil {
+			return res, cleanup, ctxErr
+		}
 		frameSteps.apply(input.Slides)
 		slideSpecs, gridDiagWarnings, gridVisualFindings, convErr := convertPresentationSlides(input.Slides, slideConversion{Layouts: templateLayouts, SlideWidth: slideWidth, SlideHeight: slideHeight, Metadata: templateMetadata, RhythmGrid: rhythmGrid, AccentStrategy: opts.AccentStrategy, DiagCtx: diagCtx, Partial: opts.Partial})
 		// The structural verdict validate reports: generation refuses what

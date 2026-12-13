@@ -1192,7 +1192,7 @@ func resolveLocalAssetPaths(slides []SlideInput, baseDir string, allowList ...st
 	for i := range slides {
 		findings = append(findings, resolveSlideAssets(&slides[i], baseDir, i, allowList...)...)
 	}
-	findings = append(findings, resolvePatternImagePaths(slides, baseDir)...)
+	findings = append(findings, resolvePatternImagePaths(slides, baseDir, allowList...)...)
 	return findings
 }
 
@@ -1204,7 +1204,7 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 	if bg := slide.Background; bg != nil && bg.Image != "" {
 		path := slidepath.SlideField(slideIdx, "background/image")
 		findings = append(findings, applyLocalAssetPath(&bg.Image, baseDir,
-			diagnostics.CodeBackgroundImagePath, "background", slideIdx, path)...)
+			diagnostics.CodeBackgroundImagePath, "background", slideIdx, path, allowList...)...)
 	}
 	for j := range slide.Content {
 		c := &slide.Content[j]
@@ -1213,7 +1213,7 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 		}
 		path := slidepath.ContentField(slideIdx, j, "image_value/path")
 		findings = append(findings, applyImageAsset(&c.ImageValue.Path, &c.ImageValue.FocalPoint, baseDir,
-			slideIdx, path)...)
+			slideIdx, path, allowList...)...)
 	}
 	findings = append(findings, resolveComposeAssetPaths(slide.Compose, slidepath.SlideField(slideIdx, "compose"), baseDir, slideIdx, allowList...)...)
 	// Resolve file-path icons inside panel-family diagrams into inline svg_data so
@@ -1222,14 +1222,14 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 	if slide.ShapeGrid == nil {
 		return findings
 	}
-	return append(findings, resolveGridImageAssets(slide.ShapeGrid, slidepath.ShapeGrid(slideIdx), baseDir, slideIdx)...)
+	return append(findings, resolveGridImageAssets(slide.ShapeGrid, slidepath.ShapeGrid(slideIdx), baseDir, slideIdx, allowList...)...)
 }
 
 // resolveGridImageAssets resolves the image cells of grid and, recursively,
 // of every nested cell grid (cells[].grid) under the JSON pointer prefix.
 // A missing picture inside a sub-grid is reported like one on the slide's own
 // grid (go-slide-creator-b7qqg.2).
-func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideIdx int) []diagnostics.Diagnostic {
+func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideIdx int, allowList ...string) []diagnostics.Diagnostic {
 	var findings []diagnostics.Diagnostic
 	for j := range grid.Rows {
 		for k := range grid.Rows[j].Cells {
@@ -1240,14 +1240,64 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 			cellPath := fmt.Sprintf("%s/rows/%d/cells/%d", prefix, j, k)
 			if cell.Image != nil && cell.Image.Path != "" {
 				findings = append(findings, applyImageAsset(&cell.Image.Path, &cell.Image.FocalPoint, baseDir,
-					slideIdx, cellPath+"/image/path")...)
+					slideIdx, cellPath+"/image/path", allowList...)...)
 			}
 			if cell.Grid != nil {
-				findings = append(findings, resolveGridImageAssets(cell.Grid, cellPath+"/grid", baseDir, slideIdx)...)
+				findings = append(findings, resolveGridImageAssets(cell.Grid, cellPath+"/grid", baseDir, slideIdx, allowList...)...)
 			}
 		}
 	}
 	return findings
+}
+
+// assetPathAllowed reports whether p lies inside one of the allowed roots,
+// comparing against each root as given and with its symlinks resolved.
+func assetPathAllowed(p string, allowList []string) bool {
+	roots := make([]string, 0, 2*len(allowList))
+	for _, root := range allowList {
+		roots = append(roots, root)
+		if r, err := filepath.EvalSymlinks(root); err == nil && r != root {
+			roots = append(roots, r)
+		}
+	}
+	if utils.ValidatePath(p, roots) == nil {
+		return true
+	}
+	// The path may reach a root through a symlinked prefix (macOS /var ->
+	// /private/var), also when the file itself does not exist.
+	loose := looseEvalSymlinks(p)
+	return loose != p && utils.ValidatePath(loose, roots) == nil
+}
+
+// looseEvalSymlinks resolves symlinks in the longest existing prefix of p and
+// appends the rest, so a missing file is judged by where it would be.
+func looseEvalSymlinks(p string) string {
+	rest := ""
+	for cur := p; ; cur = filepath.Dir(cur) {
+		if resolved, err := filepath.EvalSymlinks(cur); err == nil {
+			return filepath.Join(resolved, rest)
+		}
+		parent := filepath.Dir(cur)
+		if parent == cur {
+			return p
+		}
+		rest = filepath.Join(filepath.Base(cur), rest)
+	}
+}
+
+func outsideAllowedDiagnostic(rawPath string, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string) *diagnostics.Diagnostic {
+	return &diagnostics.Diagnostic{
+		Code:     code,
+		Message:  fmt.Sprintf("%s path %q: security: image path validation failed: path outside allowed directories", assetKind, rawPath),
+		Path:     jsonPath,
+		Severity: diagnostics.SeverityError,
+		Details: map[string]any{
+			"slide_index": slideIdx,
+			"asset_kind":  assetKind,
+			"input_value": rawPath,
+			"remediation": "upload the image with the request (assets part) and refer to it by its relative name",
+		},
+	}
 }
 
 // applyLocalAssetPath wraps resolveLocalAssetPath plus the writeback rule:
@@ -1255,11 +1305,11 @@ func resolveGridImageAssets(grid *ShapeGridInput, prefix, baseDir string, slideI
 // fully-clean case and the soft-cap warning case), and bubble any diagnostic
 // the resolver produced. Centralizes the writeback so resolveSlideAssets
 // stays linear.
-func applyLocalAssetPath(dst *string, baseDir string, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string) []diagnostics.Diagnostic {
+func applyLocalAssetPath(dst *string, baseDir string, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string, allowList ...string) []diagnostics.Diagnostic {
 	if imagepack.IsRef(*dst) { // "<pack>:<name>" (see image_pack_assets.go)
 		return applyImagePackRef(dst, nil, code, assetKind, slideIdx, jsonPath)
 	}
-	resolved, diag := resolveLocalAssetPath(*dst, baseDir, imageAssetExtensions, code, assetKind, slideIdx, jsonPath)
+	resolved, diag := resolveLocalAssetPath(*dst, baseDir, imageAssetExtensions, code, assetKind, slideIdx, jsonPath, allowList...)
 	if resolved != "" {
 		*dst = resolved
 	}
@@ -1412,7 +1462,7 @@ func prepareIconPath(rawPath string, slideIdx int, jsonPath string) (string, *di
 // code is the diagnostic Code emitted on failure; assetKind is recorded in
 // the Details map so callers can group / filter by kind without parsing
 // codes.
-func resolveLocalAssetPath(rawPath, baseDir string, allowedExts map[string]bool, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string) (string, *diagnostics.Diagnostic) {
+func resolveLocalAssetPath(rawPath, baseDir string, allowedExts map[string]bool, code diagnostics.Code, assetKind string, slideIdx int, jsonPath string, allowList ...string) (string, *diagnostics.Diagnostic) {
 	// Extension allow-list check (case-insensitive). Run on the raw input so
 	// the diagnostic quotes what the agent supplied; ~/foo.png and $VAR/foo.png
 	// keep their .png extension across expansion.
@@ -1460,8 +1510,18 @@ func resolveLocalAssetPath(rawPath, baseDir string, allowedExts map[string]bool,
 	}
 	p = filepath.Clean(p)
 
+	// A path outside the allowed roots is refused with one message whether or
+	// not the file exists, before any stat: otherwise a caller learns which
+	// files are on the server (go-slide-creator-l8ee8).
+	if len(allowList) > 0 && !assetPathAllowed(p, allowList) {
+		return "", outsideAllowedDiagnostic(rawPath, code, assetKind, slideIdx, jsonPath)
+	}
+
 	// Evaluate symlinks for security (also catches missing files).
 	resolved, err := filepath.EvalSymlinks(p)
+	if err == nil && len(allowList) > 0 && !assetPathAllowed(resolved, allowList) {
+		return "", outsideAllowedDiagnostic(rawPath, code, assetKind, slideIdx, jsonPath)
+	}
 	if err != nil {
 		return "", &diagnostics.Diagnostic{
 			Code:     code,
