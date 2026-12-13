@@ -29,25 +29,27 @@ const imageRegionSamples = 48
 // the media insertion uses: cover crop or contain). ok is false when the file
 // is not a decodable raster (an SVG, a missing file) or the text frame does
 // not meet the picture.
-func sampleImageUnderText(path, fit string, focal *types.ImageFocalPoint, frame, text types.BoundingBox) (imageRegion, bool) {
+//
+// overlap is the part of the text frame that lies on the picture's pixels.
+func sampleImageUnderText(path, fit string, focal *types.ImageFocalPoint, frame, text types.BoundingBox) (r imageRegion, overlap types.BoundingBox, ok bool) {
 	p := GridImagePlacement(path, frame, fit, focal)
 	if p.PixelW <= 0 || p.PixelH <= 0 || p.Bounds.Width <= 0 || p.Bounds.Height <= 0 {
-		return imageRegion{}, false
+		return imageRegion{}, types.BoundingBox{}, false
 	}
 	x0, y0 := max(text.X, p.Bounds.X), max(text.Y, p.Bounds.Y)
 	x1 := min(text.X+text.Width, p.Bounds.X+p.Bounds.Width)
 	y1 := min(text.Y+text.Height, p.Bounds.Y+p.Bounds.Height)
 	if x1 <= x0 || y1 <= y0 {
-		return imageRegion{}, false
+		return imageRegion{}, types.BoundingBox{}, false
 	}
 	f, err := os.Open(path)
 	if err != nil {
-		return imageRegion{}, false
+		return imageRegion{}, types.BoundingBox{}, false
 	}
 	defer func() { _ = f.Close() }()
 	img, _, err := image.Decode(f)
 	if err != nil {
-		return imageRegion{}, false
+		return imageRegion{}, types.BoundingBox{}, false
 	}
 	b := img.Bounds()
 	// The visible window of the source, as fractions of its width / height.
@@ -85,7 +87,7 @@ func sampleImageUnderText(path, fit string, focal *types.ImageFocalPoint, frame,
 	}
 	n := float64(len(lums))
 	if n < imageRegionSamples*imageRegionSamples/2 {
-		return imageRegion{}, false
+		return imageRegion{}, types.BoundingBox{}, false
 	}
 	sort.Float64s(lums)
 	return imageRegion{
@@ -94,7 +96,7 @@ func sampleImageUnderText(path, fit string, focal *types.ImageFocalPoint, frame,
 		},
 		DarkLum:  lums[int(n*0.10)],
 		LightLum: lums[int(n*0.90)],
-	}, true
+	}, types.BoundingBox{X: x0, Y: y0, Width: x1 - x0, Height: y1 - y0}, true
 }
 
 // contrastOfLuminances is the WCAG contrast ratio between two relative
@@ -111,4 +113,23 @@ func inkReadsAcross(ink svggen.Color, r imageRegion) bool {
 	l := ink.Luminance()
 	return contrastOfLuminances(l, r.DarkLum) >= svggen.WCAGAALarge &&
 		contrastOfLuminances(l, r.LightLum) >= svggen.WCAGAALarge
+}
+
+// scrimReadMargin is the contrast an ink must clear, over the large-text bar,
+// against the darkest and lightest tenth of a region a scrim was planned for:
+// the extremes are known as luminances, not colours, so the estimate gets room.
+const scrimReadMargin = 0.3
+
+// inkRegion is a picture region the ink written over it must read across, with
+// the room the planner that validated it asked for.
+type inkRegion struct {
+	imageRegion
+	margin float64
+}
+
+// reads reports whether one ink reads across the whole region.
+func (r *inkRegion) reads(ink svggen.Color) bool {
+	l := ink.Luminance()
+	bar := svggen.WCAGAALarge + r.margin
+	return contrastOfLuminances(l, r.DarkLum) >= bar && contrastOfLuminances(l, r.LightLum) >= bar
 }

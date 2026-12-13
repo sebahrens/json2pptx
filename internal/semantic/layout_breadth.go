@@ -67,7 +67,7 @@ func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.Presentatio
 	if len(unused) < layoutBreadthMinUnused {
 		return
 	}
-	named := proposeLayouts(result, body, analysis, used)
+	named := proposeLayouts(result, input, body, analysis, used)
 	if len(named) == 0 {
 		return
 	}
@@ -88,7 +88,7 @@ func unusedContentLayouts(analysis *types.TemplateAnalysis, used map[string]bool
 	var out []*types.LayoutMetadata
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
-		if used[lm.ID] || !onPrimary(*lm) || layoutNeverChosen(lm) {
+		if used[lm.ID] || !onPrimary(*lm) || layoutNeverChosen(lm) || lm.Synthesized {
 			continue
 		}
 		if s := shapeOf(lm); s.title == 1 && s.image+s.chart+s.table+len(s.bodies) > 0 {
@@ -104,9 +104,15 @@ func layoutNeverChosen(lm *types.LayoutMetadata) bool {
 
 // proposeLayouts names up to layoutBreadthNamedSlides body slides, each with a
 // distinct unused layout its kind takes (the listing a slide's `layout` field
-// accepts), else a distinct unused title-only layout a pattern-drawn slide can
-// sit on.
-func proposeLayouts(result *CompileResult, body []int, analysis *types.TemplateAnalysis, used map[string]bool) []breadthProposal {
+// accepts), else a distinct unused title-only layout a slide drawn on a canvas
+// (a pattern, shape grid or composition, with no text of its own in a
+// placeholder) can sit on. Only the template's own layouts are named: a layout
+// the engine drew because the file lacked it (Blank + Title, Two Column) is not
+// one of the layouts the finding counts, and a slide whose content sits in
+// placeholders or slots would lose it on a title-only layout
+// (go-slide-creator-wn006). A slide nothing fits is not named; when none is the
+// finding is not raised.
+func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, body []int, analysis *types.TemplateAnalysis, used map[string]bool) []breadthProposal {
 	ir := result.IR
 	menu := TemplateLayoutsFor(analysis)
 	// A slide the layout binder looked at and kept on its pattern (it has a
@@ -121,7 +127,7 @@ func proposeLayouts(result *CompileResult, body []int, analysis *types.TemplateA
 	pick := func(names []string) (string, bool) {
 		for _, name := range names {
 			lm := templateLayoutNamed(analysis, name)
-			if lm == nil || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) {
+			if lm == nil || lm.Synthesized || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) {
 				continue
 			}
 			taken[lm.ID] = true
@@ -139,7 +145,7 @@ func proposeLayouts(result *CompileResult, body []int, analysis *types.TemplateA
 			continue
 		}
 		name, ok := pick(menu.ByKind[kind])
-		if !ok {
+		if !ok && drawnOnCanvas(&input.Slides[i]) {
 			name, ok = pick(menu.TitleOnly)
 		}
 		if ok {
@@ -147,6 +153,22 @@ func proposeLayouts(result *CompileResult, body []int, analysis *types.TemplateA
 		}
 	}
 	return out
+}
+
+// drawnOnCanvas reports a slide drawn by a pattern, shape grid or composition
+// whose only placeholder text is its title: it moves to any layout that has a
+// title without losing content. A slide with body text, a picture or slots in
+// placeholders does not.
+func drawnOnCanvas(in *deckinput.SlideInput) bool {
+	if in.Pattern == nil && in.ShapeGrid == nil && in.Compose == nil {
+		return false
+	}
+	for _, c := range in.Content {
+		if c.PlaceholderID != "title" {
+			return false
+		}
+	}
+	return true
 }
 
 func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, unused int, named []breadthProposal) diagnostics.Diagnostic {

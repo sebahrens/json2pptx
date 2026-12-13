@@ -168,7 +168,13 @@ func enforceTextContrastInSlideExcept(slide *slideXML, bgHex string, themeColors
 // Recorded swaps are stamped with slideIndex and the slide-level JSON path; the
 // source label distinguishes lstStyle-inherited from run-level replacements.
 func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex string, themeColors []types.ThemeColor, slideIndex int, override map[string]string, authorBackground bool) []ContrastSwap {
-	env := contrastEnv{bg: bgColor, bgHex: bgHex, theme: themeColors, override: override, authorBackground: authorBackground}
+	return enforceTextContrastInShapeOver(shape, contrastEnv{bg: bgColor, bgHex: bgHex, theme: themeColors, override: override, authorBackground: authorBackground}, slideIndex)
+}
+
+// enforceTextContrastInShapeOver is enforceTextContrastInShape with the
+// background environment given whole, so text over a picture can carry the
+// region its ink must read across (go-slide-creator-0bjr3).
+func enforceTextContrastInShapeOver(shape *shapeXML, env contrastEnv, slideIndex int) []ContrastSwap {
 	if shape.TextBody == nil || !shapeHasText(shape) {
 		return nil
 	}
@@ -192,7 +198,7 @@ func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex str
 			// on a white page) is repaired like one that names a scheme slot, so
 			// what contrast_predicted announces is what the deck holds
 			// (go-slide-creator-zeqce).
-			return fixSrgbColorsForContrast(fragment, env.bg, env.bgHex, env.theme, &swaps, false, threshold, env.authorBackground)
+			return fixSrgbColorsForContrast(fragment, env.bg, env.bgHex, env.theme, &swaps, false, threshold, env.authorBackground, env.region)
 		}
 		shape.TextBody.ListStyle.Inner = rewriteUsedListLevels(shape.TextBody.ListStyle.Inner, used, fix)
 		annotateContrastSwaps(swaps[start:], slideIndex, slidePath, "lstStyle")
@@ -212,7 +218,7 @@ func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex str
 					shape.NonVisualProperties.ConnectionNonVisual.Name, "run", false,
 					threshold,
 				)
-				run.RunProperties.Inner = fixSrgbColorsForContrast(run.RunProperties.Inner, env.bg, env.bgHex, env.theme, &swaps, false, threshold, env.authorBackground)
+				run.RunProperties.Inner = fixSrgbColorsForContrast(run.RunProperties.Inner, env.bg, env.bgHex, env.theme, &swaps, false, threshold, env.authorBackground, env.region)
 				annotateContrastSwaps(swaps[start:], slideIndex, slidePath, "run")
 			}
 		}
@@ -1008,7 +1014,11 @@ var srgbClrInFillRegexp = regexp.MustCompile(
 // snaps to dk1/lt1 (clean flip) instead of lerping to an intermediate gray.
 // This avoids the muddy-gray-on-light-yellow result that the binary-search
 // EnsureContrast produces when both fg and target are close to one extreme.
-func fixSrgbColorsForContrast(xmlFragment string, bgColor svggen.Color, bgHex string, themeColors []types.ThemeColor, swaps *[]ContrastSwap, fillSafe bool, threshold float64, authorBackground bool) string {
+func fixSrgbColorsForContrast(xmlFragment string, bgColor svggen.Color, bgHex string, themeColors []types.ThemeColor, swaps *[]ContrastSwap, fillSafe bool, threshold float64, authorBackground bool, region ...*inkRegion) string {
+	var over *inkRegion
+	if len(region) > 0 {
+		over = region[0]
+	}
 	return srgbClrInFillRegexp.ReplaceAllStringFunc(xmlFragment, func(match string) string {
 		submatches := srgbClrInFillRegexp.FindStringSubmatch(match)
 		if len(submatches) < 4 {
@@ -1027,13 +1037,13 @@ func fixSrgbColorsForContrast(xmlFragment string, bgColor svggen.Color, bgHex st
 		}
 
 		ratio := fgColor.ContrastWith(bgColor)
-		if ratio >= threshold {
+		if inkKept(fgColor, ratio, threshold, over) {
 			return match // Contrast already meets the ratio this text size needs
 		}
 
-		fixedColor, _, fixedScheme := contrastReplacementScheme(hexVal, fgColor, bgColor, themeColors, threshold, authorBackground)
+		fixedColor, _, fixedScheme := contrastReplacementScheme(hexVal, fgColor, bgColor, themeColors, regionThreshold(threshold, over), authorBackground)
 		newRatio := fixedColor.ContrastWith(bgColor)
-		if !contrastSwapWorthwhile(ratio, newRatio) {
+		if over == nil && !contrastSwapWorthwhile(ratio, newRatio) {
 			return match
 		}
 
@@ -1111,7 +1121,7 @@ func fixSchemeColorsForContrast(xmlFragment string, env contrastEnv, swaps *[]Co
 		// Use the same size-dependent threshold as the sRGB path. A 12pt
 		// lt1 caption at 3.2:1 is not readable just because it uses a scheme.
 		ratio := fgColor.ContrastWith(bgColor)
-		if ratio >= threshold {
+		if inkKept(fgColor, ratio, threshold, env.region) {
 			return match
 		}
 
@@ -1120,9 +1130,9 @@ func fixSchemeColorsForContrast(xmlFragment string, env contrastEnv, swaps *[]Co
 		// theme extreme rather than lerping into a muddy gray — this fixes the
 		// white-on-light-yellow case where EnsureContrast otherwise produces
 		// ~#606060.
-		fixedColor, _, fixedScheme := contrastReplacementScheme(schemeName, fgColor, bgColor, themeColors, threshold, authorBackground)
+		fixedColor, _, fixedScheme := contrastReplacementScheme(schemeName, fgColor, bgColor, themeColors, regionThreshold(threshold, env.region), authorBackground)
 		newRatio := fixedColor.ContrastWith(bgColor)
-		if !contrastSwapWorthwhile(ratio, newRatio) {
+		if env.region == nil && !contrastSwapWorthwhile(ratio, newRatio) {
 			return match
 		}
 
@@ -1190,4 +1200,24 @@ type contrastEnv struct {
 	theme            []types.ThemeColor
 	override         map[string]string
 	authorBackground bool
+	// region, when set, is what the text over a picture sits on (as seen through
+	// any panel under it): an ink is kept only if it reads across all of it, not
+	// just against bg, the mean (go-slide-creator-0bjr3).
+	region *inkRegion
+}
+
+// inkKept reports whether a foreground already meets the bar against the
+// background and, over a picture region, reads across all of it.
+func inkKept(fg svggen.Color, ratio, threshold float64, region *inkRegion) bool {
+	return ratio >= threshold && (region == nil || region.reads(fg))
+}
+
+// regionThreshold is the bar a replacement ink is chosen at: over a picture
+// region it is the one the scrim planner picked its ink at, so the ink written
+// is the ink that was verified.
+func regionThreshold(threshold float64, region *inkRegion) float64 {
+	if region != nil {
+		return svggen.WCAGAANormal
+	}
+	return threshold
 }

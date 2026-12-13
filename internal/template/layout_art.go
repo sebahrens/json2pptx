@@ -60,6 +60,12 @@ type artPaint struct {
 	// covering marks a shape inside a group that spans the whole slide.
 	covering bool
 	colors   []rgbF // one colour for a solid, the stops of a gradient
+	// Gradient fills: the stop positions (0..1, same order as colors) and, for a
+	// linear gradient, its angle in degrees (0 runs left to right, 90 top to
+	// bottom). lin is false for a path gradient, which is sampled whole.
+	pos []float64
+	lin bool
+	ang float64
 	// Picture fills: the part holding the relationship, its id, the duotone and
 	// the source crop as fractions (l, t, r, b).
 	part  string
@@ -124,10 +130,10 @@ func backgroundPaint(layoutXML, masterXML []byte, layoutPath, masterPath string,
 		w.pictureFill(block[1], &p)
 	case bytes.Contains(block[1], []byte("<a:gradFill")):
 		stops := w.gradientColours(block[1])
-		if len(stops) == 0 || translucent(block[1]) {
+		if _, see := fillOpacity(block[1]); len(stops) == 0 || see {
 			return nil
 		}
-		p.kind, p.colors = artGradient, stops
+		w.gradientPaint(block[1], stops, &p)
 	default:
 		return nil
 	}
@@ -192,6 +198,30 @@ type artShapeXML struct {
 	} `xml:"style"`
 }
 
+// artPicXML is a <p:pic>: a picture the layout draws, with the geometry and
+// the blip it is painted from.
+type artPicXML struct {
+	NvPr struct {
+		Placeholder *struct{} `xml:"ph"`
+	} `xml:"nvPicPr>nvPr"`
+	BlipFill artFillXML `xml:"blipFill"`
+	SpPr     struct {
+		Xfrm struct {
+			Rot int `xml:"rot,attr"`
+			canvasXfrmXML
+		} `xml:"xfrm"`
+		Geom *struct {
+			Prst string `xml:"prst,attr"`
+		} `xml:"prstGeom"`
+		Cust *artFillXML `xml:"custGeom"`
+	} `xml:"spPr"`
+}
+
+// artFrameXML is a <p:graphicFrame> (a table, a chart): drawn, never measured.
+type artFrameXML struct {
+	Xfrm canvasXfrmXML `xml:"xfrm"`
+}
+
 type artWalker struct {
 	part         string
 	slideW       float64
@@ -243,6 +273,18 @@ func (w *artWalker) walk(dec *xml.Decoder, tf artAffine) {
 					return
 				}
 				w.addShape(sp, tf)
+			case "pic":
+				var pic artPicXML
+				if dec.DecodeElement(&pic, &t) != nil {
+					return
+				}
+				w.addPicture(pic, tf)
+			case "graphicFrame":
+				var gf artFrameXML
+				if dec.DecodeElement(&gf, &t) != nil {
+					return
+				}
+				w.addFrame(gf, tf)
 			case "grpSp":
 				var g artGroupXML
 				if dec.DecodeElement(&g, &t) != nil {
@@ -314,18 +356,38 @@ func (w *artWalker) addShape(sp artShapeXML, tf artAffine) {
 	w.add(p)
 }
 
-// add records a paint; a small shape the model cannot measure (a glyph, a
-// pill, a rotated ornament) is left out: it is not what text is judged against.
+// add records a paint. A shape the model cannot measure stays in the stack
+// whatever its size: a text frame that lands on it is on something unknown,
+// not on what is under it.
 func (w *artWalker) add(p artPaint) {
-	if p.kind == artUnknown && p.cx*p.cy < artSmallShape*w.slideW*w.slideH {
-		return
-	}
 	w.paints = append(w.paints, p)
 }
 
-// artSmallShape is the share of the slide below which a shape the model cannot
-// measure (a glyph, a pill) is left out of the answer.
-const artSmallShape = 0.03
+// addPicture records a <p:pic>: a plain rectangular picture is read like a blip
+// fill; a cropped outline, a rotation or a transparency is not modelled.
+func (w *artWalker) addPicture(pic artPicXML, tf artAffine) {
+	x := pic.SpPr.Xfrm
+	if pic.NvPr.Placeholder != nil || x.Ext.CX <= 0 || x.Ext.CY <= 0 {
+		return
+	}
+	fx, fy, fcx, fcy := tf.rect(x.canvasXfrmXML)
+	p := artPaint{x: fx, y: fy, cx: fcx, cy: fcy, covering: w.inSlideGroup, part: w.part}
+	w.pictureFill(pic.BlipFill.Inner, &p)
+	notRect := pic.SpPr.Cust != nil || (pic.SpPr.Geom != nil && pic.SpPr.Geom.Prst != "rect")
+	if x.Rot != 0 || notRect || artPictureUnmodelledRE.Match(pic.BlipFill.Inner) {
+		p.kind = artUnknown
+	}
+	w.add(p)
+}
+
+// addFrame records a table or chart frame as an unmeasured shape.
+func (w *artWalker) addFrame(gf artFrameXML, tf artAffine) {
+	if gf.Xfrm.Ext.CX <= 0 || gf.Xfrm.Ext.CY <= 0 {
+		return
+	}
+	x, y, cx, cy := tf.rect(gf.Xfrm)
+	w.add(artPaint{kind: artUnknown, x: x, y: y, cx: cx, cy: cy, covering: w.inSlideGroup, part: w.part})
+}
 
 var (
 	artAlphaRE   = regexp.MustCompile(`<a:alpha val="(\d+)"`)
@@ -333,16 +395,37 @@ var (
 	artPathRE    = regexp.MustCompile(`(?s)<a:path\b([^>]*)>(.*?)</a:path>`)
 	artPtRE      = regexp.MustCompile(`<a:pt x="(-?\d+)" y="(-?\d+)"`)
 	artCmdRE     = regexp.MustCompile(`<a:(moveTo|lnTo|close|cubicBezTo|quadBezTo|arcTo)\b`)
+	artLinRE     = regexp.MustCompile(`<a:lin\b[^>]*\bang="(-?\d+)"`)
+	// A picture painted through a tile, or made see-through, is not read.
+	artPictureUnmodelledRE = regexp.MustCompile(`<a:(tile|alphaModFix|alphaMod|alphaBiLevel|alphaCeiling|alphaFloor|alphaInv|alphaOutset|alphaRepl)\b`)
 )
 
-// translucent reports a fill that lets what is under it show through.
-func translucent(inner []byte) bool {
+// artFaintOpacity is the opacity at or below which a fill is taken as not
+// painting at all (a faint glow): it cannot change which ink reads.
+const artFaintOpacity = 0.1
+
+// fillOpacity classifies a fill's transparency: invisible when no part of it is
+// more than faintly opaque, translucent when some part lets what is under it
+// show through at a visible strength (not modelled: the caller answers
+// unknown), else opaque.
+func fillOpacity(inner []byte) (invisible, translucent bool) {
+	lo, hi := 1.0, 1.0
+	seen := false
 	for _, m := range artAlphaRE.FindAllSubmatch(inner, -1) {
-		if v, err := strconv.Atoi(string(m[1])); err == nil && v < 100000 {
-			return true
+		v, err := strconv.Atoi(string(m[1]))
+		if err != nil {
+			continue
 		}
+		o := float64(v) / 100000
+		if !seen {
+			lo, hi, seen = o, o, true
+		}
+		lo, hi = math.Min(lo, o), math.Max(hi, o)
 	}
-	return false
+	if !seen {
+		return false, false
+	}
+	return hi <= artFaintOpacity, lo < 1
 }
 
 // fillPaint reads the shape's fill into p; false when the shape paints
@@ -353,25 +436,27 @@ func (w *artWalker) fillPaint(sp artShapeXML, p *artPaint) bool {
 	case f.NoFill != nil:
 		return false
 	case f.SolidFill != nil:
-		if translucent(f.SolidFill.Inner) {
+		invisible, see := fillOpacity(f.SolidFill.Inner)
+		if invisible {
 			return false
 		}
 		c, ok := w.colourOf(f.SolidFill.Inner)
-		if !ok {
+		if !ok || see {
 			p.kind = artUnknown
 			return true
 		}
 		p.kind, p.colors = artSolid, []rgbF{c}
 	case f.GradFill != nil:
-		if translucent(f.GradFill.Inner) {
+		invisible, see := fillOpacity(f.GradFill.Inner)
+		if invisible {
 			return false
 		}
 		stops := w.gradientColours(f.GradFill.Inner)
-		if len(stops) == 0 {
+		if len(stops) == 0 || see {
 			p.kind = artUnknown
 			return true
 		}
-		p.kind, p.colors = artGradient, stops
+		w.gradientPaint(f.GradFill.Inner, stops, p)
 	case f.BlipFill != nil:
 		w.pictureFill(f.BlipFill.Inner, p)
 	case f.PattFill != nil, f.GrpFill != nil:
@@ -411,6 +496,31 @@ func (w *artWalker) gradientColours(inner []byte) []rgbF {
 		out = append(out, c)
 	}
 	return out
+}
+
+// gradientPaint records a gradient fill with its stop positions and direction
+// so the colour at a frame can be read where the frame is. Stops are kept in
+// position order.
+func (w *artWalker) gradientPaint(inner []byte, stops []rgbF, p *artPaint) {
+	p.kind = artGradient
+	type stop struct {
+		c   rgbF
+		pos float64
+	}
+	var ss []stop
+	for i, m := range bandGsRE.FindAllSubmatch(inner, -1) {
+		v, _ := strconv.Atoi(string(m[1]))
+		ss = append(ss, stop{stops[i], float64(v) / 100000})
+	}
+	sort.SliceStable(ss, func(i, j int) bool { return ss[i].pos < ss[j].pos })
+	p.colors, p.pos = nil, nil
+	for _, st := range ss {
+		p.colors, p.pos = append(p.colors, st.c), append(p.pos, st.pos)
+	}
+	if m := artLinRE.FindSubmatch(inner); m != nil && !bytes.Contains(inner, []byte("<a:path")) {
+		v, _ := strconv.Atoi(string(m[1]))
+		p.lin, p.ang = true, float64(v)/60000
+	}
 }
 
 func (w *artWalker) pictureFill(inner []byte, p *artPaint) {
@@ -600,7 +710,9 @@ func (a *LayoutArt) mergeTones(hits map[int]int, x, y, cx, cy float64) (ArtTone,
 // paint under the frame.
 func (p artPaint) tone(read func(string) ([]byte, error), x, y, cx, cy float64) (mean rgbF, dark, light float64, ok bool) {
 	switch p.kind {
-	case artSolid, artGradient:
+	case artGradient:
+		return p.gradientTone(x, y, cx, cy)
+	case artSolid:
 		lo, hi := 1.0, 0.0
 		var s rgbF
 		for _, c := range p.colors {
@@ -614,6 +726,69 @@ func (p artPaint) tone(read func(string) ([]byte, error), x, y, cx, cy float64) 
 		return p.pictureTone(read, x, y, cx, cy)
 	}
 	return rgbF{}, 0, 0, false
+}
+
+// artGradientSamples is how many points of a gradient's span under a frame are
+// read.
+const artGradientSamples = 24
+
+// gradientParam is where a point falls along the gradient, 0 at its first stop
+// and 1 at its last, for a linear gradient over the paint's own frame.
+func (p artPaint) gradientParam(px, py float64) float64 {
+	th := p.ang * math.Pi / 180
+	dx, dy := math.Cos(th), math.Sin(th)
+	span := math.Abs(p.cx*dx) + math.Abs(p.cy*dy)
+	if span <= 0 {
+		return 0
+	}
+	return ((px-(p.x+p.cx/2))*dx+(py-(p.y+p.cy/2))*dy)/span + 0.5
+}
+
+// colourAt is the gradient's colour at t, held at the end stops beyond them.
+func (p artPaint) colourAt(t float64) rgbF {
+	n := len(p.colors)
+	if t <= p.pos[0] {
+		return p.colors[0]
+	}
+	for i := 1; i < n; i++ {
+		if t <= p.pos[i] {
+			span := p.pos[i] - p.pos[i-1]
+			if span <= 0 {
+				return p.colors[i]
+			}
+			return lerpRGB(p.colors[i-1], p.colors[i], (t-p.pos[i-1])/span)
+		}
+	}
+	return p.colors[n-1]
+}
+
+// gradientTone is the gradient as seen under the frame: a linear gradient is
+// read over the stretch of its direction the frame spans, so a frame at the
+// dark end is dark and not the mean of both ends; a path gradient is read whole.
+func (p artPaint) gradientTone(x, y, cx, cy float64) (mean rgbF, dark, light float64, ok bool) {
+	if len(p.colors) == 0 || len(p.pos) != len(p.colors) {
+		return rgbF{}, 0, 0, false
+	}
+	t0, t1 := p.pos[0], p.pos[len(p.pos)-1]
+	if p.lin {
+		t0, t1 = math.Inf(1), math.Inf(-1)
+		for _, px := range []float64{x, x + cx} {
+			for _, py := range []float64{y, y + cy} {
+				t := p.gradientParam(px, py)
+				t0, t1 = math.Min(t0, t), math.Max(t1, t)
+			}
+		}
+	}
+	var s rgbF
+	dark, light = 1.0, 0.0
+	for i := range artGradientSamples {
+		c := p.colourAt(t0 + (float64(i)+0.5)/artGradientSamples*(t1-t0))
+		l := c.color().Luminance()
+		dark, light = math.Min(dark, l), math.Max(light, l)
+		s[0], s[1], s[2] = s[0]+c[0], s[1]+c[1], s[2]+c[2]
+	}
+	n := float64(artGradientSamples)
+	return rgbF{s[0] / n, s[1] / n, s[2] / n}, dark, light, true
 }
 
 const artPictureSamples = 48

@@ -215,7 +215,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 			input.slideIndex, imageExclusions,
 		)...)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceTextContrastOverPictures(
-			slide, imageJudged, layoutTheme.colors, input.slideIndex, override, textStyles,
+			slide, imageJudged, ctx.pictureInk[input.slideIndex+ctx.calculateStartingSlideNum()], layoutTheme.colors, input.slideIndex, override, textStyles,
 		)...)
 	}
 
@@ -512,6 +512,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 
 	content = ctx.fitTitleSlideSubtitle(slide.CommonSlideData.ShapeTree.Shapes, content, layoutID, slideIndex)
 	content = markColumnHeaders(slide.CommonSlideData.ShapeTree.Shapes, content)
+	content = ctx.routeNarrowContent(slide.CommonSlideData.ShapeTree.Shapes, content, layoutID, slideIndex)
 	for j, item := range content {
 		// Skip visual content types - they are handled in prepareImages
 		if item.Type == ContentImage || item.Type == ContentDiagram || item.Type == ContentTable {

@@ -1215,8 +1215,41 @@ func HostsCompositionCanvas(layout *types.LayoutMetadata, slideWidth, slideHeigh
 	if zone == nil || zone.SlideHeight <= 0 || zone.SlideWidth <= 0 {
 		return false
 	}
-	return (zone.FooterTop-zone.TitleBottom)*100 >= zone.SlideHeight*40 &&
+	roomy := (zone.FooterTop-zone.TitleBottom)*100 >= zone.SlideHeight*40 &&
 		(zone.RightEdge-zone.LeftMargin)*100 >= zone.SlideWidth*60
+	return roomy && !layoutArtInZone(layout, zone)
+}
+
+// artCrossTolerance is the overlap, on both axes, under which artwork only
+// touches the canvas: 0.05in.
+const artCrossTolerance int64 = 45720
+
+// layoutArtInZone reports artwork the layout or its master draws inside the
+// canvas zone: a picture, a picture-filled shape or a filled panel (one that is
+// not the page's own background), or a busy picture background. A pattern
+// drawn there lands on it, so such a layout is no free canvas
+// (go-slide-creator-wqlq5).
+func layoutArtInZone(layout *types.LayoutMetadata, zone *shapegrid.ContentZone) bool {
+	if layout.BusyBackground {
+		return true
+	}
+	regions := make([]types.DecorRegion, 0, len(layout.PictureRegions)+len(layout.ArtRegions)+len(layout.DecorRegions))
+	regions = append(regions, layout.PictureRegions...)
+	regions = append(regions, layout.ArtRegions...)
+	for _, d := range layout.DecorRegions {
+		// A panel over a third of the slide is the page's own background.
+		if d.Width*d.Height*3 <= zone.SlideWidth*zone.SlideHeight {
+			regions = append(regions, d)
+		}
+	}
+	for _, a := range regions {
+		ox := min(a.X+a.Width, zone.RightEdge) - max(a.X, zone.LeftMargin)
+		oy := min(a.Y+a.Height, zone.FooterTop) - max(a.Y, zone.TitleBottom)
+		if ox > artCrossTolerance && oy > artCrossTolerance {
+			return true
+		}
+	}
+	return false
 }
 
 // TitleOnlyContentZone derives a ContentZone for a concrete layout that has a

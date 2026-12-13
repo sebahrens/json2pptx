@@ -288,6 +288,7 @@ func cloneProfile(in *TemplateProfile) *TemplateProfile {
 	for i := range out.Layouts {
 		out.Layouts[i].DecorRegions = append([]types.DecorRegion(nil), in.Layouts[i].DecorRegions...)
 		out.Layouts[i].RuleRegions = append([]types.DecorRegion(nil), in.Layouts[i].RuleRegions...)
+		out.Layouts[i].PictureRegions = append([]types.DecorRegion(nil), in.Layouts[i].PictureRegions...)
 	}
 	out.RoleBindings = make(map[types.CanonicalLayoutType]string, len(in.RoleBindings))
 	for k, v := range in.RoleBindings {

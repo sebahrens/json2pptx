@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"math"
 	"strconv"
 	"strings"
 
@@ -165,6 +166,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		return types.LayoutMetadata{}, err
 	}
 	layoutMeta.RuleRegions, _ = parseRuleRegions(data, "layout")
+	layoutMeta.PictureRegions = layoutPictureRegions(reader, layoutID, data, xmlLayout.ShowMasterShapes)
 	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" && xmlLayout.ShowMasterShapes != "0" && !strings.EqualFold(xmlLayout.ShowMasterShapes, "false") {
 		masterData, readErr := reader.ReadFile(masterPath)
 		if readErr == nil {
@@ -226,41 +228,73 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	return layoutMeta, nil
 }
 
-// hasVerticalTextPlaceholder reports a layout whose title or body placeholder
-// carries rotated text: orient="vert", a bodyPr vert other than horz, or an
-// xfrm turned a quarter turn. The layout's type attribute (vertTx,
-// vertTitleAndTx) is not required: a template can draw the same thing under
-// any name (go-slide-creator-i15ke). Footer chrome (date, footer, slide
-// number) may be rotated without making the layout vertical.
+// hasVerticalTextPlaceholder reports a layout whose title or main body carries
+// rotated text: orient="vert", a bodyPr vert other than horz, or an xfrm turned
+// a quarter turn. The layout's type attribute (vertTx, vertTitleAndTx) is not
+// required: a template can draw the same thing under any name
+// (go-slide-creator-i15ke). Only the title and the main body (the largest text
+// placeholder) decide: a rotated side label, row label or thin rule that is a
+// small text placeholder leaves the layout horizontal
+// (go-slide-creator-mhj11). Footer chrome (date, footer, slide number) may be
+// rotated without making the layout vertical.
 func hasVerticalTextPlaceholder(shapes []shapeXML) bool {
-	for _, sp := range shapes {
+	var largest *shapeXML
+	var largestArea int64 = -1
+	for i := range shapes {
+		sp := &shapes[i]
 		ph := sp.NonVisualProperties.Placeholder
-		if ph == nil {
+		if ph == nil || !isTextContentPlaceholder(ph.Type) {
 			continue
 		}
-		switch ph.Type {
-		case "title", "ctrTitle", "subTitle", "body", "obj", "":
-		default:
-			continue
-		}
-		// An explicit bodyPr vert decides the text direction; orient="vert"
-		// is only the placeholder's declared kind (Muenster names a
-		// "Vertikaler Textplatzhalter" whose bodyPr says vert="horz").
-		explicitVert := ""
-		if sp.TextBody != nil && sp.TextBody.BodyPr != nil {
-			explicitVert = sp.TextBody.BodyPr.Vert
-		}
-		if explicitVert != "" && explicitVert != "horz" {
+		vertical := shapeTextIsVertical(sp)
+		if vertical && (ph.Type == "title" || ph.Type == "ctrTitle") {
 			return true
 		}
-		if explicitVert == "" && ph.Orient == "vert" {
-			return true
+		if area := shapeArea(sp); area > largestArea || (area == largestArea && vertical && !shapeTextIsVertical(largest)) {
+			largest, largestArea = sp, area
 		}
-		if t := sp.ShapeProperties.Transform; t != nil {
-			if rot := ((t.Rot % 21600000) + 21600000) % 21600000; rot == 5400000 || rot == 16200000 {
-				return true
-			}
-		}
+	}
+	return largest != nil && shapeTextIsVertical(largest)
+}
+
+func isTextContentPlaceholder(t string) bool {
+	switch t {
+	case "title", "ctrTitle", "subTitle", "body", "obj", "":
+		return true
+	}
+	return false
+}
+
+// shapeArea is the layout xfrm area of a shape; a shape that inherits its
+// geometry from the master has no area to compare and ranks as the largest, so
+// a rotated one is never ignored on missing data.
+func shapeArea(sp *shapeXML) int64 {
+	t := sp.ShapeProperties.Transform
+	if t == nil || t.Extents == nil {
+		return math.MaxInt64
+	}
+	return t.Extents.CX * t.Extents.CY
+}
+
+// shapeTextIsVertical reports rotated text on one placeholder shape.
+func shapeTextIsVertical(sp *shapeXML) bool {
+	ph := sp.NonVisualProperties.Placeholder
+	// An explicit bodyPr vert decides the text direction; orient="vert" is
+	// only the placeholder's declared kind (Muenster names a "Vertikaler
+	// Textplatzhalter" whose bodyPr says vert="horz").
+	explicitVert := ""
+	if sp.TextBody != nil && sp.TextBody.BodyPr != nil {
+		explicitVert = sp.TextBody.BodyPr.Vert
+	}
+	if explicitVert != "" && explicitVert != "horz" {
+		return true
+	}
+	if explicitVert == "" && ph.Orient == "vert" {
+		return true
+	}
+	if t := sp.ShapeProperties.Transform; t != nil {
+		rot := ((t.Rot % 21600000) + 21600000) % 21600000
+		return rot == 5400000 || rot == 16200000
 	}
 	return false
 }

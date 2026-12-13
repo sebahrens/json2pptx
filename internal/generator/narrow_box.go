@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/tokens"
@@ -126,15 +125,10 @@ func (ctx *singlePassContext) dropTextForNarrowBox(shape *shapeXML, item Content
 	if !ok {
 		return "", false
 	}
-	locator := fmt.Sprintf("content block %d (%s)", j+1, item.Type)
-	reason := fmt.Sprintf("placeholder %q of layout %q is %.2fin wide (%.0fpt of text width): the word %q needs %.0fpt at the %.0fpt readable minimum, so it would break between letters; the box was left as the layout draws it. Put this text in a wider placeholder of the layout, or choose a layout whose box is wide enough",
-		item.PlaceholderID, layoutID, nb.widthIn, nb.usablePt, nb.word, nb.neededPt, nb.floorPt)
-	f := patterns.ContentDropped(slidepath.ContentIndex(slideIndex, j), locator, reason)
-	f.Fix.Params["cause"] = narrowBoxCause
-	f.Fix.Params["placeholder_id"] = item.PlaceholderID
-	f.Fix.Params["box_width_in"] = nb.widthIn
-	f.Fix.Params["usable_width_pt"] = nb.usablePt
-	f.Fix.Params["needed_width_pt"] = nb.neededPt
+	locator := NarrowDropLocator(j, string(item.Type))
+	d := NarrowDrop{PlaceholderID: item.PlaceholderID, box: nb}
+	f := NarrowDropFinding(slidepath.ContentIndex(slideIndex, j), locator, layoutID, d)
+	reason, _ := f.Fix.Params["reason"].(string)
 	ctx.emitFitFinding(f)
 	return fmt.Sprintf("slide %d: %s dropped: %s", slideIndex+1, locator, reason), true
 }
