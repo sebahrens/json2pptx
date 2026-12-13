@@ -35,8 +35,10 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	drawn = withoutFooterRules(drawn)
 	// Text in placeholders with a frame of their own (a title running under the
 	// logo, a body over a tile edge) is judged like any other drawn text
-	// (go-slide-creator-ey0g9).
-	drawn = append(drawn, placeholderTextObstacles(slideData, true)...)
+	// (go-slide-creator-ey0g9). A placeholder still in the frame its layout
+	// gives it is the template designer's own placement, on the designer's own
+	// artwork, and is not judged; only a frame the engine moved or resized is.
+	drawn = append(drawn, withoutLayoutFramedPlaceholders(placeholderTextObstacles(slideData, true), layout)...)
 	if err != nil || len(drawn) == 0 {
 		return
 	}
@@ -59,6 +61,29 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	idx := slideNum - ctx.calculateStartingSlideNum()
 	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
 		float64(worst.overlap)/types.EMUPerInch, pct))
+}
+
+// withoutLayoutFramedPlaceholders drops placeholder text whose box is the frame
+// one of the layout's placeholders declares: the same origin (within 0.02in) and
+// no larger, since the engine only trims a frame to the content area.
+func withoutLayoutFramedPlaceholders(obs []footerObstacle, layout *types.LayoutMetadata) []footerObstacle {
+	const tol int64 = 18288
+	near := func(a, b int64) bool { return a-b <= tol && b-a <= tol }
+	var out []footerObstacle
+	for _, o := range obs {
+		given := false
+		for _, ph := range layout.Placeholders {
+			b := ph.Bounds
+			if near(o.box.Offset.X, b.X) && near(o.box.Offset.Y, b.Y) && o.box.Extent.CX <= b.Width+tol && o.box.Extent.CY <= b.Height+tol {
+				given = true
+				break
+			}
+		}
+		if !given {
+			out = append(out, o)
+		}
+	}
+	return out
 }
 
 // reportBusyBackground reports, once per deck, a content slide on a layout
