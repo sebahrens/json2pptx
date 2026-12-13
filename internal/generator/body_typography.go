@@ -191,10 +191,11 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 		return
 	}
 	cfg.bodyBaseHPt, cfg.bodyPolicy = framedBodySize(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale, cfg.frame)
-	if cfg.bodyBaseHPt > cfg.bodySourceHPt && cfg.bodySourceHPt > 0 && !raisedBodyHolds(shape, cfg) {
-		// A box drawn for 11pt labels does not take them at 18pt: the
-		// template's own size stays (go-slide-creator-bliax, s1f4t).
-		cfg.bodyBaseHPt = cfg.bodySourceHPt
+	if cfg.bodyBaseHPt > cfg.bodySourceHPt && cfg.bodySourceHPt > 0 {
+		// A box drawn for 11pt labels does not take them at 18pt: the largest
+		// size that holds stays, the template's own at worst
+		// (go-slide-creator-bliax, s1f4t, 2iod1).
+		cfg.bodyBaseHPt = raisedBodySize(shape, cfg)
 	}
 	if cfg.bodyBaseHPt != cfg.bodySourceHPt || bodyLevelSizeDiffers(shape, cfg.bodyPolicy) {
 		setBodyRunSizes(shape, cfg.bodyBaseHPt)
@@ -203,30 +204,60 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 	raiseSparseBody(shape, cfg)
 }
 
-// raisedBodyHolds reports whether the body text, written at the size the
-// density policy raised the template's own size to, still fits its placeholder
-// without a shrink. A placeholder whose size is unknown (no geometry) keeps the
-// raise.
-func raisedBodyHolds(shape *shapeXML, cfg *autofitConfig) bool {
+// raisedBodySize is the size the density policy's raise of the template's own
+// size settles on: the largest size from the raised one down, in 1pt steps and
+// inside the policy's target range, at which the body text still fits its
+// placeholder without a shrink; the template's own size when none does. A
+// placeholder whose size is unknown (no geometry) keeps the raise
+// (go-slide-creator-2iod1: it was all or nothing, so a body that held at 16pt
+// fell back to 14pt).
+func raisedBodySize(shape *shapeXML, cfg *autofitConfig) int {
 	widthEMU, heightEMU := getShapeDimensions(shape)
 	if widthEMU <= 0 || heightEMU <= 0 {
-		return true
+		return cfg.bodyBaseHPt
 	}
 	texts := collectParagraphTexts(shape.TextBody.Paragraphs)
 	if len(texts) == 0 {
-		return true
+		return cfg.bodyBaseHPt
 	}
 	params := buildTextfitParams(shape, widthEMU, heightEMU, texts, cfg)
-	params.FontSizeHPt = cfg.bodyBaseHPt
-	res, err := textfit.Calculate(params)
-	return err != nil || (!res.Overflow && res.FontScale <= 0)
+	return SteppedBodyRaise(params, cfg.bodySourceHPt, cfg.bodyBaseHPt, cfg.bodyPolicy.MinHPt)
 }
 
-// RaisedBodyHolds is raisedBodyHolds for a caller that holds the box and the
-// text, not the generated shape (the fit report's placeholder check).
+// SteppedBodyRaise walks from the raised size down in 1pt steps to the policy's
+// minimum (never to or below the template's own size) and returns the first at
+// which params hold the text with no shrink; sourceHPt when none does. Text
+// that cannot be measured keeps the raise.
+func SteppedBodyRaise(params textfit.Params, sourceHPt, raisedHPt, minHPt int) int {
+	for size := raisedHPt; size > sourceHPt && size >= minHPt; size -= 100 {
+		p := params
+		p.FontSizeHPt = size
+		res, err := textfit.Calculate(p)
+		if err != nil {
+			return raisedHPt
+		}
+		if !res.Overflow && res.FontScale <= 0 {
+			return size
+		}
+	}
+	return sourceHPt
+}
+
+// RaisedBodyHolds reports whether text written at raisedHPt fits the box with no
+// shrink: the raise as a whole, before it steps down.
 func RaisedBodyHolds(widthEMU, heightEMU int64, fontName string, paragraphs []string, raisedHPt int) bool {
 	res, err := textfit.Calculate(textfit.Params{WidthEMU: widthEMU, HeightEMU: heightEMU, FontSizeHPt: raisedHPt, FontName: fontName, Paragraphs: paragraphs, PlaceholderInsets: true})
 	return err != nil || (!res.Overflow && res.FontScale <= 0)
+}
+
+// RaisedBodySize is raisedBodySize for a caller that holds the box and the
+// text, not the generated shape (the fit report's placeholder check).
+func RaisedBodySize(widthEMU, heightEMU int64, fontName string, paragraphs []string, sourceHPt, raisedHPt, minHPt, lineSpacingPct int) int {
+	p := textfit.Params{WidthEMU: widthEMU, HeightEMU: heightEMU, FontName: fontName, Paragraphs: paragraphs, PlaceholderInsets: true}
+	if lineSpacingPct > 0 {
+		p.LineSpacing = baseLineSpacing * float64(lineSpacingPct) / 100.0
+	}
+	return SteppedBodyRaise(p, sourceHPt, raisedHPt, minHPt)
 }
 
 // framedBodySize is BodySizeForScale on a slide of frame scale k: the density

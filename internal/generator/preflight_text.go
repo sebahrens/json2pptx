@@ -73,6 +73,17 @@ type TextAutofitPreflightInput struct {
 	// so no shrink, trim or readability prediction applies; the density
 	// correction of the template's size still does.
 	NoAutofit bool
+	// InsetsEMU are the bodyPr insets the layout declares (left, top, right,
+	// bottom; nil: the OOXML defaults), and GrowsWithText marks an spAutoFit
+	// layout body, whose box grows with a single line of text.
+	InsetsEMU     *[4]int64
+	GrowsWithText bool
+	// LeftMarginPt is the first-level marL of the layout's list style: the
+	// render measures every paragraph inside it.
+	LeftMarginPt float64
+	// LineSpacingPct is the inherited line spacing (percent; 0 unknown), which
+	// the render measures the text with.
+	LineSpacingPct int
 }
 
 // AutofitDensityPolicy returns the readability floor (font scale ×1000) and the
@@ -144,14 +155,23 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		// The render measures a placeholder with its real insets and no
 		// space-before on the first paragraph; so does its prediction.
 		PlaceholderInsets: true,
+		InsetsEMU:         input.InsetsEMU,
+	}
+	if input.LineSpacingPct > 0 {
+		params.LineSpacing = baseLineSpacing * float64(input.LineSpacingPct) / 100.0
+	}
+	if input.LeftMarginPt > 0 {
+		params.LeftMarginsPt = make([]float64, len(input.Paragraphs))
+		for i := range params.LeftMarginsPt {
+			params.LeftMarginsPt[i] = input.LeftMarginPt
+		}
 	}
 	if baseHPt > input.FontSizeHPt && input.FontSizeHPt > 0 {
 		// A density raise never leaves text smaller than the template's own
-		// size: when the raised size does not hold without a shrink, the
-		// template's size stays, as at render time (raisedBodyHolds).
-		if raised, err := textfit.Calculate(params); err == nil && (raised.Overflow || raised.FontScale > 0) {
-			baseHPt, params.FontSizeHPt = input.FontSizeHPt, input.FontSizeHPt
-		}
+		// size: it steps down to the largest size that holds without a shrink,
+		// the template's own at worst, as at render time (raisedBodySize).
+		baseHPt = SteppedBodyRaise(params, input.FontSizeHPt, baseHPt, bodyPolicy.MinHPt)
+		params.FontSizeHPt = baseHPt
 	}
 
 	result, err := textfit.Calculate(params)
@@ -159,11 +179,18 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		return nil
 	}
 	var findings []patterns.FitFinding
+	if input.GrowsWithText && growsOnOneLine(params) {
+		result = textfit.FitResult{} // the box grows to its line: nothing shrinks
+	}
 	if input.NoAutofit {
 		// The render path returns before any fit: full size, nothing shrunk
 		// or trimmed. Its own no_autofit_overflow review (seven paragraphs or
 		// more) is reported at render time.
 		result = textfit.FitResult{}
+	}
+	var wordFinding *patterns.FitFinding
+	if result, wordFinding = predictWholeWords(input, params, result); wordFinding != nil {
+		findings = append(findings, *wordFinding)
 	}
 	if input.NormalizeBody && bodyPolicy.MinHPt > 0 {
 		if raised := RaiseBodyForScale(baseHPt, bodyPolicy, input.TypeScale, params); raised != baseHPt && !input.NoAutofit {
@@ -241,4 +268,40 @@ func readabilityPreflightFinding(input TextAutofitPreflightInput, params textfit
 		FrameScale:        input.Frame,
 		Context:           fmt.Sprintf("predicted autofit %d%% of %.0fpt", result.FontScale/1000, float64(baseHPt)/100.0),
 	})
+}
+
+// predictWholeWords mirrors keepBodyWordsWhole: a body keeps its words whole,
+// shrinking to the readable floor and no further, and a token still wider than
+// the box there breaks inside and is reported as placeholder_overflow. The same
+// verdict for a pinned (noAutofit) box and an autofit one, as at render time.
+func predictWholeWords(input TextAutofitPreflightInput, params textfit.Params, result textfit.FitResult) (textfit.FitResult, *patterns.FitFinding) {
+	if input.TextRole != tokens.TextRoleBody || params.FontSizeHPt <= 0 {
+		return result, nil
+	}
+	avail := input.WidthEMU - 2*91440
+	if in := input.InsetsEMU; in != nil {
+		avail = input.WidthEMU - in[0] - in[2]
+	}
+	scale := result.FontScale
+	if scale == 0 {
+		scale = 100000
+	}
+	floorPct := params.MinFontScalePct
+	if floorPct <= 0 {
+		floorPct = textfit.DefaultMinFontScalePct
+	}
+	floor := max(floorPct*1000, readableFloorScale(input.ViewingMode, input.TextRole, input.Frame, params.FontSizeHPt))
+	text := strings.Join(input.Paragraphs, " ")
+	newScale, broken, changed := capWholeWordScale(text, params.FontSizeHPt, avail, params.FontName, titleWordStyle{segments: true}, scale, floor)
+	if !changed {
+		return result, nil
+	}
+	if newScale != scale {
+		result.FontScale = newScale
+	}
+	if broken == "" {
+		return result, nil
+	}
+	f := newWordBrokenFinding(input.Path, broken, params, result)
+	return result, &f
 }

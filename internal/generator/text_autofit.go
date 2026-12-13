@@ -183,8 +183,7 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 		if cfg.isTitle {
 			raiseWrappedTitleLeading(shape, &cfg)
 		}
-		keepPinnedWordsWhole(shape, &cfg)
-		emitBodySizeFinding(&cfg, 100000)
+		emitBodySizeFinding(&cfg, keepPinnedWordsWhole(shape, &cfg))
 		return
 	}
 	// Strip any existing normAutofit from the template. Our content-aware
@@ -215,6 +214,15 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	params.TextRole = cfg.textRole
 	if cfg.sectionTitle && params.FontSizeHPt > 0 {
 		params.MinFontScalePct = int(math.Ceil(float64(SectionTitleMinHPt) / float64(params.FontSizeHPt) * 100))
+	}
+
+	if shape.growsWithText && !cfg.isTitle && growsOnOneLine(params) {
+		// The layout's box grows with its text (spAutoFit) and this is one line:
+		// keep it growing rather than shrink or refuse the line for the height
+		// the layout drew (go-slide-creator-29tf7).
+		bp.Inner += `<a:spAutoFit/>`
+		emitBodySizeFinding(&cfg, 100000)
+		return
 	}
 
 	result, err := textfit.Calculate(params)
@@ -250,7 +258,13 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	// built-in shrink-to-fit. This is a safety net for cases where our height
 	// estimate is slightly optimistic (e.g., bold text width, inherited marL).
 	result, baked := keepBodyWordsWhole(shape, params, result, &cfg)
-	emitReadabilityFinding(&cfg, shape, params, result, len(shape.TextBody.Paragraphs))
+	judged, judgedParams := result, params
+	if baked {
+		// The size is in the runs now: judge them as written, not scaled twice.
+		judged.FontScale = 100000
+		judgedParams.FontSizeHPt = smallestRunHPt(shape, params.FontSizeHPt)
+	}
+	emitReadabilityFinding(&cfg, shape, judgedParams, judged, len(shape.TextBody.Paragraphs))
 	emitBodySizeFinding(&cfg, result.FontScale)
 	if baked {
 		result.FontScale = 0 // the size is in the runs now
@@ -307,11 +321,21 @@ var lstBoldRegexp = regexp.MustCompile(`<a:defRPr\b[^>]*\bb="([01]|true|false)"`
 // the result is marked as overflowing and the word that breaks is returned
 // for the section-title floor finding.
 func capScaleForLongestWord(shape *shapeXML, p textfit.Params, res textfit.FitResult, cfg *autofitConfig) (textfit.FitResult, string) {
+	return capScaleForWords(shape, p, res, cfg, false)
+}
+
+// capScaleForWords is capScaleForLongestWord for a title (body false) or a body
+// placeholder (body true). A body measures its words as a renderer breaks
+// them (segments at hyphens and slashes, wholeWords) and never shrinks
+// below the readable floor for one word: a token wider than the box then breaks
+// inside and is reported, rather than costing the whole body its size.
+func capScaleForWords(shape *shapeXML, p textfit.Params, res textfit.FitResult, cfg *autofitConfig, body bool) (textfit.FitResult, string) {
 	if p.FontSizeHPt <= 0 || len(p.Paragraphs) == 0 {
 		return res, ""
 	}
 	p = wordFitParams(shape, p)
 	ws := sectionTitleWordStyleFor(shape, cfg)
+	ws.segments = body
 	text := strings.Join(p.Paragraphs, " ")
 	if ws.caps {
 		text = strings.ToUpper(text)
@@ -323,36 +347,87 @@ func capScaleForLongestWord(shape *shapeXML, p textfit.Params, res textfit.FitRe
 	left, right := paragraphSideMarginsEMU(shape)
 	left = max(left, int64(marginPt*types.EMUPerPoint))
 	avail := p.WidthEMU - titleInsetsEMU(shape.TextBody.BodyProperties) - left - right
-	maxHPt := maxHPtForWholeWords(text, avail, p.FontName, ws)
-	if maxHPt <= 0 {
-		return res, ""
-	}
 	scale := res.FontScale
 	if scale == 0 {
 		scale = 100000
 	}
-	if p.FontSizeHPt*scale/100000 <= maxHPt {
-		return res, ""
-	}
-	newScale := maxHPt * 100000 / p.FontSizeHPt
-	var broken string
 	floorPct := p.MinFontScalePct
 	if floorPct <= 0 {
 		floorPct = textfit.DefaultMinFontScalePct
 	}
-	if newScale < floorPct*1000 {
-		newScale = floorPct * 1000
-		res.Overflow = true
-		broken = wordBrokenAt(text, p.FontSizeHPt*newScale/100000, avail, p.FontName, ws)
+	floor := floorPct * 1000
+	if body {
+		floor = max(floor, readableFloorScale(cfg.viewingMode, cfg.textRole, cfg.frame, smallestRunHPt(shape, p.FontSizeHPt)))
 	}
-	res.FontScale = newScale
+	newScale, broken, changed := capWholeWordScale(text, p.FontSizeHPt, avail, p.FontName, ws, scale, floor)
+	if !changed {
+		return res, ""
+	}
+	if broken != "" {
+		res.Overflow = true
+	}
+	if newScale != scale {
+		res.FontScale = newScale
+	}
 	return res, broken
+}
+
+// smallestRunHPt is the size of the smallest populated run, or fallback when
+// the runs state none: the size a shrink has to keep readable, since every run
+// is scaled by the same factor.
+func smallestRunHPt(shape *shapeXML, fallback int) int {
+	smallest := fallback
+	for _, para := range shape.TextBody.Paragraphs {
+		for _, run := range para.Runs {
+			if strings.TrimSpace(run.Text) == "" || run.RunProperties == nil {
+				continue
+			}
+			if sz, err := strconv.Atoi(run.RunProperties.FontSize); err == nil && sz > 0 && sz < smallest {
+				smallest = sz
+			}
+		}
+	}
+	return smallest
+}
+
+// readableFloorScale is the font scale (of baseHPt) below which a body of the
+// slide's viewing mode is unreadable, rounded up to the half point bakeTitleFit
+// writes; 0 when the placeholder has no text role to judge.
+func readableFloorScale(mode tokens.ViewingMode, role tokens.TextRole, frame float64, baseHPt int) int {
+	if role == "" || baseHPt <= 0 {
+		return 0
+	}
+	minHPt := (FramedMinReadableHPt(mode, role, frame) + 49) / 50 * 50
+	return (minHPt*100000 + baseHPt - 1) / baseHPt
+}
+
+// capWholeWordScale lowers scale (thousandths of a percent of baseHPt) until the
+// words of text each fit one line of avail, never below floor and never raising
+// it. broken names the word that still does not fit at the size it ends on;
+// changed is false when scale already holds every word (or cannot be judged).
+func capWholeWordScale(text string, baseHPt int, avail int64, fontName string, ws titleWordStyle, scale, floor int) (newScale int, broken string, changed bool) {
+	maxHPt := maxHPtForWholeWords(text, avail, fontName, ws)
+	if maxHPt <= 0 || baseHPt*scale/100000 <= maxHPt {
+		return scale, "", false
+	}
+	newScale = maxHPt * 100000 / baseHPt
+	if newScale < floor {
+		newScale = min(floor, scale)
+		broken = wordBrokenAt(text, baseHPt*newScale/100000, avail, fontName, ws)
+		if newScale == scale && broken == "" {
+			return scale, "", false
+		}
+	}
+	return newScale, broken, true
 }
 
 // titleWordStyle is what a title's words render with beyond face and size.
 type titleWordStyle struct {
 	caps, bold bool
 	spcHPt     int
+	// segments measures a body's words as renderers break them: a token with
+	// a break opportunity is several words (wholeWords).
+	segments bool
 }
 
 // sectionTitleWordStyleFor resolves the divider title's all-caps, weight and
@@ -378,6 +453,44 @@ func sectionTitleWordStyleFor(shape *shapeXML, cfg *autofitConfig) titleWordStyl
 	return ws
 }
 
+// growsOnOneLine reports whether the text is a single paragraph that fits one
+// line of the box's width at full size: a box that grows with its text (spAutoFit)
+// takes that line whatever height the layout drew. The height probed is a line
+// and a third, so a second line never passes.
+func growsOnOneLine(p textfit.Params) bool {
+	if len(p.Paragraphs) != 1 || p.FontSizeHPt <= 0 {
+		return false
+	}
+	spacing := p.LineSpacing
+	if spacing <= 0 {
+		spacing = tokens.LineHeight
+	}
+	vertical := int64(2 * 45720)
+	if in := p.InsetsEMU; in != nil {
+		vertical = in[1] + in[3]
+	}
+	q := p
+	q.HeightEMU = vertical + int64(float64(p.FontSizeHPt)/100*spacing*1.33*types.EMUPerPoint)
+	res, err := textfit.Calculate(q)
+	return err == nil && !res.Overflow && res.FontScale == 0
+}
+
+// declaredInsetsEMU is the left, top, right and bottom insets the bodyPr
+// declares, the OOXML default on a side that declares none; nil when it
+// declares none at all, so the fit keeps its default model.
+func declaredInsetsEMU(bp *bodyPropertiesXML) *[4]int64 {
+	if bp == nil || (bp.LIns == nil && bp.TIns == nil && bp.RIns == nil && bp.BIns == nil) {
+		return nil
+	}
+	in := [4]int64{91440, 45720, 91440, 45720}
+	for i, v := range []*int64{bp.LIns, bp.TIns, bp.RIns, bp.BIns} {
+		if v != nil {
+			in[i] = *v
+		}
+	}
+	return &in
+}
+
 // titleInsetsEMU is the width a body's left and right insets take (the OOXML
 // 0.1" default on a side that declares none).
 func titleInsetsEMU(bp *bodyPropertiesXML) int64 {
@@ -399,7 +512,7 @@ func wordBrokenAt(text string, hpt int, availEMU int64, fontName string, ws titl
 	if ws.caps {
 		text = strings.ToUpper(text)
 	}
-	for _, w := range strings.Fields(text) {
+	for _, w := range wholeWords(text, ws) {
 		if need, ok := pptx.WordLineNeedEMU(w, fontName, float64(hpt)/100, ws.bold, ws.spcHPt); ok && need > availEMU {
 			return w
 		}
@@ -411,7 +524,7 @@ func wordBrokenAt(text string, hpt int, availEMU int64, fontName string, ws titl
 // every word of text keeps to one line of availEMU, measured as
 // pptx.WordLineNeedEMU measures it. 0 means it cannot be measured.
 func maxHPtForWholeWords(text string, availEMU int64, fontName string, ws titleWordStyle) int {
-	words := strings.Fields(text)
+	words := wholeWords(text, ws)
 	if len(words) == 0 || availEMU <= 0 {
 		return 0
 	}
@@ -596,6 +709,7 @@ func buildTextfitParams(shape *shapeXML, widthEMU, heightEMU int64, texts []stri
 		MinFontScalePct: cfg.minFontScalePct,
 		// Titles keep the legacy model their budgets are calibrated to.
 		PlaceholderInsets: !cfg.isTitle,
+		InsetsEMU:         declaredInsetsEMU(shape.TextBody.BodyProperties),
 	}
 	if style != nil {
 		applyInheritedStyleToParams(&params, *style)
@@ -903,6 +1017,7 @@ func replaceSpAutoFitWithNorm(shape *shapeXML) {
 	}
 	cleaned := spAutoFitRegexp.ReplaceAllString(bp.Inner, "")
 	if cleaned != bp.Inner {
+		shape.growsWithText = true
 		slog.Info("replaced spAutoFit with normAutofit-eligible bodyPr",
 			slog.String("original_inner", bp.Inner))
 		bp.Inner = cleaned

@@ -428,6 +428,13 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 			applyInheritedBodyText(&info, &shape, masterFonts)
 			info.NoAutofit = shape.TextBody != nil && shape.TextBody.BodyPr != nil &&
 				(shape.TextBody.BodyPr.NoAutofit != nil || shape.TextBody.BodyPr.NoAutoFit != nil)
+			if shape.TextBody != nil {
+				info.InsetsEMU = declaredBodyInsets(shape.TextBody.BodyPr)
+				info.GrowsWithText = shape.TextBody.BodyPr != nil && shape.TextBody.BodyPr.SpAutoFit != nil
+				if ls := shape.TextBody.ListStyle; ls != nil && ls.Lvl1pPr != nil {
+					info.BodyMarginLPt = float64(xmlInt64Attr(ls.Lvl1pPr.MarL)) / types.EMUPerPoint
+				}
+			}
 		}
 		key := ph.Type + "|" + strconv.Itoa(idx) + "|" + strconv.FormatBool(ph.Index != nil)
 		applyInheritedLevelStyles(&info, ph, seen[key], styles, clrMapOvr)
@@ -650,6 +657,22 @@ type bodyPrXML struct {
 	// generator honours both).
 	NoAutofit *struct{} `xml:"noAutofit"`
 	NoAutoFit *struct{} `xml:"noAutoFit"`
+	SpAutoFit *struct{} `xml:"spAutoFit"`
+}
+
+// declaredBodyInsets is the left, top, right and bottom insets a layout bodyPr
+// declares, the OOXML default on a side it leaves out; nil when it declares none.
+func declaredBodyInsets(bp *bodyPrXML) *[4]int64 {
+	if bp == nil || (bp.LIns == "" && bp.TIns == "" && bp.RIns == "" && bp.BIns == "") {
+		return nil
+	}
+	in := [4]int64{91440, 45720, 91440, 45720}
+	for i, v := range []string{bp.LIns, bp.TIns, bp.RIns, bp.BIns} {
+		if strings.TrimSpace(v) != "" {
+			in[i] = xmlInt64Attr(v)
+		}
+	}
+	return &in
 }
 
 // listStyleXML represents list style with level paragraph properties.

@@ -583,6 +583,19 @@ type PlaceholderInfo struct {
 	// (go-slide-creator-7kpcz).
 	NoAutofit bool `json:"-"`
 
+	// InsetsEMU are the left, top, right and bottom bodyPr insets the layout
+	// declares for a body / content placeholder (a side it leaves out takes the
+	// OOXML default); nil when it declares none. The fit measures against them
+	// instead of assuming 7.2pt / 3.6pt (go-slide-creator-29tf7).
+	InsetsEMU *[4]int64 `json:"-"`
+	// BodyMarginLPt is the first-level left margin (marL, points) the layout's
+	// own list style gives a body's paragraphs: the bullet indent that narrows
+	// the measure the text wraps in.
+	BodyMarginLPt float64 `json:"-"`
+	// GrowsWithText marks a layout bodyPr of spAutoFit: the box grows with its
+	// text, so one line is never refused for the height the layout drew.
+	GrowsWithText bool `json:"-"`
+
 	// Role is the canonical, agent-facing placeholder role assigned by
 	// internal/template.ClassifyPlaceholderRole. It refines Type with
 	// intent-level distinctions (eyebrow vs title, section_number vs body,
