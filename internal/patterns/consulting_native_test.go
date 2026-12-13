@@ -51,6 +51,20 @@ func TestConsultingNativeRefusesMeasuredOverflow(t *testing.T) {
 	}
 }
 
+// Sparse prose in a presentation-scale deck sets at body size (18pt), not the
+// 14pt step that left the lower half of the page empty (go-slide-creator-oqo1s).
+func TestProse2ColSparseContentReachesBodySize(t *testing.T) {
+	p, _ := Default().Get("prose-2col")
+	values := p.NewValues()
+	_ = json.Unmarshal([]byte(`{"columns":[{"heading":"What changed","paragraphs":["Demand has shifted toward managed services."]},{"heading":"What follows","paragraphs":["Build delivery capacity before adding new markets."]}]}`), values)
+	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 9000000, Height: 4300000}, TypeScale: "presentation"}
+	grid := mustExpand(t, p, ctx, values, nil)
+	b, _ := json.Marshal(grid)
+	if !strings.Contains(string(b), `"size":18`) || strings.Contains(string(b), `"size":14`) {
+		t.Fatalf("sparse prose not set at 18pt: %s", b)
+	}
+}
+
 func TestConsultingTreesRejectCyclesAndDeepTrees(t *testing.T) {
 	p, _ := Default().Get("issue-tree")
 	for _, raw := range []string{

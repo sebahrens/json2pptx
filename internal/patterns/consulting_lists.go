@@ -99,6 +99,11 @@ func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
 	pairs := [][2]float64{{scaleSubheadPt, scaleBodyPt}}
 	if c.ctx.growsType() {
 		pairs = [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}}
+		if c.ctx.typeScaleMode() == typeScalePresentation {
+			// Sparse prose reaches body size (18pt) before the slide is
+			// reported as underused (go-slide-creator-oqo1s).
+			pairs = append([][2]float64{{scaleLeadPt, scaleLeadPt}}, pairs...)
+		}
 	}
 	var err error
 	for i, pair := range pairs {
