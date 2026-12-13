@@ -2776,6 +2776,7 @@ address the pattern object, e.g. `/slides/0/pattern/values/cells/3/header` or
 | `no_autofit_overflow` | `review` | render | Text overflows a `noAutofit` placeholder, so PowerPoint cannot shrink it. Shorten the text or use a layout whose placeholder autofits. |
 | `table_font_scaled` | `review` | render | A table's font was scaled down to the minimum readable floor to fit. Trim rows/columns, or accept the small font. |
 | `column_width_deficit` | `review` | render | Authored table column widths could not be distributed into the available width, so widths fell back to a uniform floor. Make widths sum to the table width, or omit them. |
+| `table_text_low_contrast` | `review` | render | A table cell's authored `text_color` does not read on its fill (or on the page when the cell is unfilled); the colour is kept, not repaired. Pick a colour that clears 4.5:1 (3:1 for large text) or omit it. |
 
 ## Scope Rules
 

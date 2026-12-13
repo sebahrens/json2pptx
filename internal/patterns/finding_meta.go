@@ -1198,6 +1198,17 @@ var findingMetas = []FindingMeta{
 		},
 	},
 
+	{
+		Code:        ErrCodeTableTextLowContrast,
+		Summary:     "A table cell's authored text_color does not read on the surface under it; the colour is kept.",
+		Severity:    "review",
+		WhenEmitted: "Render-time table layout judges each cell's authored text_color against the cell's own solid fill, or against the page when the cell is unfilled, at the cell's size (4.5:1, 3:1 for large text). Unlike shape_grid text the table pass does not repair it. Cells whose surface the table style supplies, and tables on a dark page (which are re-inked), are not judged.",
+		RemediationSteps: []string{
+			"Choose a text_color that clears the ratio against the cell surface, or omit it and let the table style ink the cell.",
+			"Or give the cell a fill that the colour reads on.",
+		},
+	},
+
 	// ---- Preflight prediction codes ----
 
 	{

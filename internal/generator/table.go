@@ -39,6 +39,9 @@ type TableRenderConfig struct {
 	// from the layout's background as well as its colour map. Nil derives them
 	// from the theme's colour map alone (go-slide-creator-njtks).
 	darkCanvas *patterns.DarkCanvas
+	// contrastSink collects authored cell inks that fail their surface
+	// (go-slide-creator-afk4r); shared by the by-value copies of the config.
+	contrastSink *tableContrastSink
 
 	// engineDefault selects the engine's consulting default look (no header
 	// fill, hairline row rules, no zebra, 12pt rows; go-slide-creator-1iiej).
@@ -168,7 +171,9 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	xml.WriteString(generateTableGrid(colWidths))
 
 	config.renderRows = len(renderRows)
+	config.contrastSink = &tableContrastSink{}
 	writeTableRows(&xml, table, renderRows, summaryRowIdx, rowPlan, numCols, config)
+	findings = append(findings, tableTextContrastFindings(config.contrastSink)...)
 
 	// Close elements
 	xml.WriteString(`</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)
@@ -1087,6 +1092,7 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 		overrides.totalsTopBorder = true
 	}
 
+	authoredInk := cell.TextColor
 	conditional := cell.Conditional
 	if conditional == nil {
 		conditional = emphasisFill(cell.Emphasis, config)
@@ -1099,10 +1105,14 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 		cell.Bold = true
 	}
 
+	tcPr := generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, conditional, cell.Content)
+	authored := cell
+	authored.TextColor = authoredInk
+	config.noteAuthoredCellInk(authored, rowIdx, colIdx, tcPr)
 	return fmt.Sprintf(`<a:tc%s>%s%s</a:tc>`,
 		attrs,
 		generateDataCellContent(cell, isTotalsRow, config, colIdx),
-		generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, conditional, cell.Content),
+		tcPr,
 	)
 }
 
