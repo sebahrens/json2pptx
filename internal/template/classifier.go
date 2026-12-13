@@ -220,7 +220,7 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// Uses visibleTitle to ensure the title is actually displayed. A native
 	// "Title Only" layout is a content canvas, not a cover, so it is excluded.
 	// A layout named "Blank ..." keeps the tag it always carried.
-	titleOnlyLayout := isTitleOnlyLayout(layout) && !isBlankTitleByName(layout.Name)
+	titleOnlyLayout := (isTitleOnlyLayout(layout) || isStructuralTitleOnly(layout, counts, semanticTags)) && !isBlankTitleByName(layout.Name)
 	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 && counts.table == 0 && !titleOnlyLayout {
 		tags = append(tags, "title-slide")
 	} else if isCoverLayout(layout, counts) {
@@ -303,7 +303,7 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// AND the layout is declared a blank / title-only variant by name or by its
 	// sldLayout type (not a title/section slide). Used as base for virtual
 	// layouts (grid-based content overlaid via SVG).
-	if isBlankTitleStructure(counts) && isBlankTitleLayout(layout) {
+	if isBlankTitleStructure(counts) && (isBlankTitleLayout(layout) || titleOnlyLayout) {
 		tags = append(tags, "blank-title")
 	}
 
@@ -566,6 +566,49 @@ func isTitleOnlyLayout(layout *types.LayoutMetadata) bool {
 	name := strings.ToLower(strings.TrimSpace(layout.Name))
 	name = strings.NewReplacer("-", " ", "_", " ").Replace(name)
 	return name == "title only" || strings.HasPrefix(name, "title only ")
+}
+
+const (
+	// structuralTitleTopMax is the lowest a title's top edge may sit for a
+	// layout to read as a content canvas: above a fifth of the slide height.
+	// A cover's title sits centred or low.
+	structuralTitleTopMax = emuSlideHeight / 5
+
+	// structuralTitleHeightMax is the tallest a content title box may be
+	// (about 1.6in). A statement or ending layout's title fills the slide.
+	structuralTitleHeightMax = 1450000
+)
+
+// isStructuralTitleOnly reports a layout that is a Title Only canvas by what
+// it holds, not by its name: exactly one title near the top, no subtitle, body,
+// picture or chart, and a name that is not a cover, section or closing name
+// ("3_Title and Content", "Two Content" on a template whose copy of the layout
+// lost its body). The name only breaks the tie (go-slide-creator-i15ke).
+func isStructuralTitleOnly(layout *types.LayoutMetadata, counts placeholderCounts, semanticTags []string) bool {
+	if !isBlankTitleStructure(counts) || counts.table > 0 || layout.SlideLayoutType == "title" || layout.SlideLayoutType == "secHead" {
+		return false
+	}
+	if strings.TrimSpace(layout.Name) == "" || len(semanticTags) > 0 || IsVerticalTextLayout(layout) || hasNonContentName(layout.Name) {
+		return false
+	}
+	for _, ph := range layout.Placeholders {
+		if ph.Type == types.PlaceholderTitle && !IsDisclosurePlaceholder(ph) {
+			return ph.Bounds.Y >= 0 && ph.Bounds.Y < structuralTitleTopMax && ph.Bounds.Height <= structuralTitleHeightMax
+		}
+	}
+	return false
+}
+
+// hasNonContentName reports a name that says the layout is a divider, closing
+// or other non-content slide.
+func hasNonContentName(name string) bool {
+	lower := strings.ToLower(name)
+	for _, word := range []string{"section", "divider", "closing", "thank", "ending", "end slide", "agenda", "quote", "cover", "title slide"} {
+		if strings.Contains(lower, word) {
+			return true
+		}
+	}
+	return layout.IsCoverName(name)
 }
 
 // isBlankTitleLayout reports a layout declared a Blank + Title variant: a name
