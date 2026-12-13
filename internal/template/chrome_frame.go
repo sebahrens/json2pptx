@@ -435,7 +435,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	}
 	bareLeft, bareRight := left, right
 	left, right = excludeSideDecor(decorLayout, left, right, top, y, w, h)
-	left, right, top = excludeCornerArt(decorLayout, left, right, top, y, w, h)
+	left, right, top = excludeCornerArtFor(layout, reference, decorLayout, left, right, top, y, w, h)
 	frame.SideDecorInset = left != bareLeft || right != bareRight
 	// A template grid's margin_pct (go-slide-creator-5ms8c) narrows the
 	// content column — and with it placeholder charts, tables and bodies
@@ -565,6 +565,24 @@ func isSidePanel(layout *types.LayoutMetadata, decor types.DecorRegion, slideWid
 		}
 	}
 	return true
+}
+
+// excludeCornerArtFor applies excludeCornerArt to decorLayout's artwork. A
+// slide whose layout is not known yet is framed on the reference layout: its
+// corner art is judged against the area under the reference's title, where the
+// generated slide's content sits, not against the bare page top.
+func excludeCornerArtFor(layout, reference, decorLayout *types.LayoutMetadata, left, right, top, bottom, w, h int64) (int64, int64, int64) {
+	cornerTop := top
+	if layout == nil && reference != nil {
+		if tb, ok := titleBottom(reference, w, h); ok {
+			cornerTop = max(top, tb+h*70/10000)
+		}
+	}
+	l, r, t := excludeCornerArt(decorLayout, left, right, cornerTop, bottom, w, h)
+	if t == cornerTop {
+		t = top
+	}
+	return l, r, t
 }
 
 // excludeCornerArt clears a logo-sized block of artwork (up to a quarter of the

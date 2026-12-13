@@ -3,8 +3,57 @@ package fitfindings
 import (
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
+
+// TitleLineBudgetChars is the longest headline of at most limit characters that
+// sits on one line of every placeholder in phs and draws no one-word last line (TITLE_ORPHAN). A
+// total budget that is fitted by shrinking over two lines is no per-line
+// budget: a title of half the total can wrap with a lone word on its second
+// line, so the line width shown is the largest length that validates clean
+// (go-slide-creator-41zq1, taek1). Returns 0 when nothing up to limit is clean.
+func TitleLineBudgetChars(phs []*types.PlaceholderInfo, limit int) int {
+	best := 0
+	for _, probe := range titleLineProbes {
+		n := titleLineBudgetFor(phs, probe, limit)
+		if n == 0 {
+			return 0
+		}
+		if best == 0 || n < best {
+			best = n
+		}
+	}
+	return best
+}
+
+// titleLineProbes are the fillers the one-word-last-line check runs on: the
+// budget probes and a headline of short words, whose line breaks fall elsewhere.
+var titleLineProbes = append([]string{
+	strings.Repeat("Margin grew while churn fell and the plan held across every region this year ", 8),
+}, titleBudgetProbes...)
+
+func titleLineBudgetFor(phs []*types.PlaceholderInfo, probe string, limit int) int {
+	runes := []rune(probe)
+	for n := min(limit, len(runes)); n > 0; n-- {
+		text := strings.TrimRight(string(runes[:n]), " ")
+		if len([]rune(text)) != n {
+			continue
+		}
+		item := &deckinput.ContentInput{Type: "text", PlaceholderID: "title", TextValue: &text}
+		clean := true
+		for _, ph := range phs {
+			if _, f := nativeTitleLayoutReview(item, ph, ""); f != nil {
+				clean = false
+				break
+			}
+		}
+		if clean {
+			return n
+		}
+	}
+	return 0
+}
 
 // titleBudgetProbes are the fillers TitleBudgetChars measures: mixed-width
 // English words of ordinary length, the same kind of text a headline holds, and
