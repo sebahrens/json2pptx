@@ -140,11 +140,12 @@ func namedLayoutKinds(analysis *types.TemplateAnalysis, catalog slides.KindLayou
 				note(kind)
 			}
 		}
-	} else {
-		for kind, layouts := range NamedLayoutCatalog(analysis, lm) {
-			if len(layouts) > 0 {
-				note(kind)
-			}
+	}
+	// Naming the layout also takes every kind its boxes hold that the deck's own
+	// catalog leaves drawn (pillars on a layout bound to comparison).
+	for kind, layouts := range NamedLayoutCatalog(analysis, lm) {
+		if len(layouts) > 0 {
+			note(kind)
 		}
 	}
 	sort.Strings(kinds)

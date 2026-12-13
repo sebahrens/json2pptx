@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -37,6 +38,7 @@ func implicitSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 		Variant: variantName(lm.Name), Implicit: true,
 	}
 	images := imagePlaceholders(lm)
+	cards, _ := cardBodies(images, s.bodies)
 	var out []kindBinding
 	switch {
 	case s.chart+s.table == 0 && len(images) == 1 && len(s.bodies) == 2:
@@ -45,10 +47,10 @@ func implicitSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 			l.Required = []string{"heading"}
 			out = append(out, kindBinding{"image_case", l})
 		}
-	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(s.bodies) > len(images) && !hasTag(lm, "icon-grid"):
-		out = append(out, cardBindings(base, images, s.bodies)...)
+	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(cards) > len(images) && !hasTag(lm, "icon-grid"):
+		out = append(out, cardBindings(base, images, cards)...)
 	}
-	return out
+	return append(out, textSignatureBindings(lm, base, s)...)
 }
 
 // untitledSignatureBindings are the bindings of a layout with no title
@@ -66,6 +68,64 @@ func untitledSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 	delete(l.Slots, "title")
 	l.Required = []string{"image"}
 	return []kindBinding{{"big_statement", l}}
+}
+
+// introShare is how much of the cards' width a text strip above them must span
+// to be read as the line that introduces them.
+const introShare = 0.6
+
+// cardBodies are the texts that belong to the cards of a picture layout: the
+// bodies less one strip that sits above every picture and spans most of their
+// width (a subtitle line under the title). The strip has no field in a team or
+// a picture grid; unfilled, the generator drops it (go-slide-creator-5ncpx).
+func cardBodies(images, bodies []types.PlaceholderInfo) ([]types.PlaceholderInfo, bool) {
+	if len(images) == 0 {
+		return bodies, false
+	}
+	top, left, right := images[0].Bounds.Y, images[0].Bounds.X, images[0].Bounds.X+images[0].Bounds.Width
+	for _, im := range images[1:] {
+		top, left, right = min(top, im.Bounds.Y), min(left, im.Bounds.X), max(right, im.Bounds.X+im.Bounds.Width)
+	}
+	for i, b := range bodies {
+		if b.Bounds.Y+b.Bounds.Height <= top+titleBoxToleranceEMU && float64(b.Bounds.Width) >= introShare*float64(right-left) {
+			return slices.Concat(bodies[:i:i], bodies[i+1:]), true
+		}
+	}
+	return bodies, false
+}
+
+// alignCards puts the pictures in reading order and gives each the one text
+// nearest to it; nil cards when a picture does not get exactly one, which is a
+// layout whose texts do not belong to its pictures one for one.
+func alignCards(images, bodies []types.PlaceholderInfo) ([]types.PlaceholderInfo, []types.PlaceholderInfo) {
+	if len(images) < 2 || len(images) != len(bodies) {
+		return images, nil
+	}
+	sorted, groups := groupByImage(images, bodies)
+	if groups == nil {
+		return images, nil
+	}
+	cards := make([]types.PlaceholderInfo, len(groups))
+	for i, g := range groups {
+		cards[i] = g[0]
+	}
+	return sorted, cards
+}
+
+// withoutMinorLine is the bodies less one small strip beside a main text: a
+// heading line the slide has no field for.
+func withoutMinorLine(bodies []types.PlaceholderInfo) []types.PlaceholderInfo {
+	if len(bodies) != 2 {
+		return bodies
+	}
+	a, b := bodies[0], bodies[1]
+	if phArea(a) < phArea(b) {
+		a, b = b, a
+	}
+	if phArea(b) > minorBodyShare*phArea(a) {
+		return bodies
+	}
+	return []types.PlaceholderInfo{a}
 }
 
 // leadAndMain reads two bodies as a short lead line and the text it introduces:

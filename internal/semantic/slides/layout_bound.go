@@ -217,6 +217,7 @@ var kindBinders = map[string]kindBinder{
 	"image_case":    {extract: imageCaseSlots},
 	"big_statement": {extract: bigStatementSlots},
 	"photo_grid":    {indexed: "item", extract: photoGridSlots},
+	"pillars":       {indexed: "pillar", extract: pillarSlots},
 	"title":         {extract: titleSlots, slideType: "title", coverImage: true},
 	"closing":       {extract: closingSlots, slideType: "title", coverImage: true},
 	"chart_insight": {extract: chartSlots},
@@ -298,6 +299,7 @@ var kindSlotVocabulary = map[string]string{
 	"image_case":    "title, image, eyebrow, heading, body, bullets, metrics, caption",
 	"big_statement": "title, statement, context, image",
 	"photo_grid":    "title, item_N.image|heading|body (or item_N.text)",
+	"pillars":       "title, pillar_N.title|body",
 	"title":         "title, subtitle, eyebrow, image",
 	"closing":       "title, subtitle, bullets, image",
 	"chart_insight": "title, chart, body (the insights)",
@@ -743,6 +745,11 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 		if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") {
 			// Descriptions under figures start on one line: a short text in a
 			// tall frame would be centred and stagger across the columns.
+			last.VerticalAlign = "top"
+		}
+		if (binder.indexed == "item" || binder.indexed == "member") && l.Implicit && f.Image == nil && (strings.HasSuffix(f.Slot, ".text") || strings.HasSuffix(f.Slot, ".body") || strings.HasSuffix(f.Slot, ".bio")) {
+			// A card's text starts on the line its neighbours' do: a short text
+			// in a tall frame would be centred and stagger across the row.
 			last.VerticalAlign = "top"
 		}
 		if box, ok := l.Boxes[f.Slot]; ok {

@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -27,6 +28,9 @@ func ContentBearingLayout(lm *types.LayoutMetadata) bool {
 	}
 	switch lm.CanonicalType {
 	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
+		return false
+	}
+	if coverLayoutName(lm.Name) {
 		return false
 	}
 	for _, tag := range []string{"title-slide", "section-header", "closing", "blank-title", "title-only", "full-image"} {
@@ -75,4 +79,20 @@ func UnreachedLayouts(analysis *types.TemplateAnalysis) []string {
 		}
 	}
 	return out
+}
+
+// coverLayoutName reports a layout named as a cover ("Title Slide-H-Blk-Photos",
+// "Title 2"): it opens a deck, and a content kind has no business on it even
+// where its photo cells or two text lines read as a body.
+func coverLayoutName(name string) bool {
+	n := strings.ToLower(strings.TrimSpace(name))
+	if strings.HasPrefix(n, "title slide") || strings.HasPrefix(n, "cover") {
+		return true
+	}
+	rest, ok := strings.CutPrefix(n, "title ")
+	if !ok {
+		return false
+	}
+	_, err := strconv.Atoi(strings.TrimSpace(rest))
+	return err == nil
 }
