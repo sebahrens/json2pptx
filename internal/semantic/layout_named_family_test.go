@@ -25,7 +25,7 @@ func otherMasterFixture() *types.TemplateAnalysis {
 // its own master family unless asked (go-slide-creator-0asdh).
 func TestNamedLayoutOnAnotherMasterTakesTheKind(t *testing.T) {
 	a := otherMasterFixture()
-	body := map[string]any{"title": "Five actions", "actions": denseActions(5), "layout": "Pink - Text"}
+	body := map[string]any{"title": "Seven actions", "actions": denseActions(7), "layout": "Pink - Text"}
 
 	input, result := compileOne(t, KindNextSteps, body)
 	// With no analysis to find the layout in, the deck's own page takes it.

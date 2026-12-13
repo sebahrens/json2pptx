@@ -204,6 +204,9 @@ type kindBinder struct {
 	// optionalPictures drops a picture slot the slide has no picture for
 	// (a team member without a photo) without a PLACEHOLDER_UNFILLED note.
 	optionalPictures bool
+	// drawnHolds reports a slide the kind's drawn form holds better than a
+	// native layout: it binds only where the author names the layout.
+	drawnHolds func(body map[string]any) bool
 }
 
 var kindBinders = map[string]kindBinder{
@@ -220,7 +223,7 @@ var kindBinders = map[string]kindBinder{
 	"table":         {extract: tableSlots},
 	"comparison":    {columns: true, extract: comparisonSlots},
 	"prose_2col":    {columns: true, extract: proseSlots},
-	"next_steps":    {extract: nextStepsSlots},
+	"next_steps":    {extract: nextStepsSlots, drawnHolds: nextStepsDrawnHolds},
 	"agenda":        {extract: agendaSlots},
 	// agenda_subtitled is a subtitled agenda the drawn rows cannot hold, on
 	// the template's plain content layout; the implicit catalog derives it.
@@ -574,6 +577,10 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	binder, bindable := kindBinders[kind]
 	candidates := bindCandidates(cat[kind], only)
 	if !bindable || len(candidates) == 0 {
+		return out
+	}
+	if only == "" && binder.drawnHolds != nil && binder.drawnHolds(in.Body) {
+		out.Reason = "the drawn form holds the slide better than a layout's body"
 		return out
 	}
 	if in.Title == "" && kind == "agenda" {
