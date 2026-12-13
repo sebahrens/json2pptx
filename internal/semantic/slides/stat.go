@@ -86,9 +86,11 @@ func compileStatFallback(in Input, v statHeroValues) (*deckinput.SlideInput, []S
 	return bulletFallback(in, statValueField(in.Body), bullets)
 }
 
-// statValues resolves a stat payload into the pattern's fields. The label falls
-// back to the slide title, because an author who wrote only a title meant it as
-// the words beneath the number: a bare number with no words is not a slide.
+// statValues resolves a stat payload into the pattern's fields. With no label
+// the context stands in as the words beneath the number; with neither, the
+// slide title does, because a bare number with no words is not a slide. A title
+// is never copied beside a context the author wrote, so the title is not printed
+// twice and the stack budget counts only what was written.
 func statValues(body map[string]any) statHeroValues {
 	v := statHeroValues{
 		Value:   firstNonEmpty(strField(body, "value"), strField(body, "stat"), strField(body, "number"), strField(body, "metric")),
@@ -98,7 +100,15 @@ func statValues(body map[string]any) statHeroValues {
 		Source:  strField(body, "source"),
 	}
 	if v.Label == "" {
-		v.Label = strField(body, "title")
+		switch {
+		case v.Context == "":
+			v.Label = strField(body, "title")
+		case runeLen(v.Context) <= statLabelMax:
+			// The context is the words the author wrote for beneath the
+			// number; it stands in as the label rather than the title, which
+			// the slide already prints above (go-slide-creator-vfb0c).
+			v.Label, v.Context = v.Context, ""
+		}
 	}
 	return v
 }
@@ -141,7 +151,11 @@ func StatBudgetIssues(body map[string]any) []StatBudgetIssue {
 	}
 	var issues []StatBudgetIssue
 	if v.Label == "" {
-		issues = append(issues, StatBudgetIssue{"label", "has no label; a number with no words beneath it is not a slide"})
+		msg := "has no label; a number with no words beneath it is not a slide"
+		if strField(body, "context") != "" {
+			msg = fmt.Sprintf("has no label and its context is longer than the %d characters that fit beneath the number; add a label", statLabelMax)
+		}
+		issues = append(issues, StatBudgetIssue{"label", msg})
 	}
 	for _, field := range []struct {
 		value, name string

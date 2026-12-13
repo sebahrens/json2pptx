@@ -221,7 +221,7 @@ func TestOptionMatrixItemSchemaDocumentsDetailBudget(t *testing.T) {
 func TestStatReportsAllBudgetViolationsInOnePass(t *testing.T) {
 	const value = "123456789012345678901"
 	body := map[string]any{
-		"title": "The prize", "number": value,
+		"title": "The prize", "label": "Market", "number": value,
 		"suffix": strings.Repeat("U", 11), "description": strings.Repeat("C", 121),
 	}
 	ds := Validate(&DeckSpec{Meta: DeckMeta{Title: "Deck"}, Slides: []SlideSpec{{Kind: KindStat, Body: body}}}, StrictnessWarn)
