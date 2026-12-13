@@ -544,7 +544,7 @@ func validateMetaWaivers(spec *DeckSpec, s *semDiags) {
 		switch {
 		case !waivable:
 			s.hard(path+".code", diagnostics.CodeSemanticRequired,
-				fmt.Sprintf("finding %q cannot be waived; meta.waivers accepts %s", w.Code, strings.Join(WaivableFindingCodes(), ", ")))
+				fmt.Sprintf("finding %q cannot be waived; meta.waivers accepts %s, each as {\"code\":\"<one of them>\",\"reason\":\"<why>\"}", w.Code, strings.Join(WaivableFindingCodes(), ", ")))
 		case seenWaivers[code]:
 			s.hard(path+".code", diagnostics.CodeSemanticRequired, fmt.Sprintf("finding %q is waived more than once", code))
 		}

@@ -585,8 +585,8 @@ func storylineGateReasons(ds *DeckScore, criteria QualityGateCriteria, topicTitl
 	var reasons []string
 	if criteria.MaxTopicTitlePct > 0 && len(ds.PerSlide) > 0 && topicTitles >= minTopicTitlesForShare {
 		if pct := topicTitles * 100 / len(ds.PerSlide); pct > criteria.MaxTopicTitlePct {
-			reasons = append(reasons, fmt.Sprintf("%d of %d slides lack an action title (%d%%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct %d",
-				topicTitles, len(ds.PerSlide), pct, criteria.MaxTopicTitlePct))
+			reasons = append(reasons, fmt.Sprintf("%d of %d slides lack an action title (%d%%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct %d; waive with %s",
+				topicTitles, len(ds.PerSlide), pct, criteria.MaxTopicTitlePct, patterns.WaiverEntry(patterns.ErrCodeTitleNotAction)))
 		}
 	}
 	if criteria.RequireStoryline && len(storyline) > 0 {

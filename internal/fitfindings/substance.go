@@ -349,7 +349,7 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 	}
 
 	for si, slide := range input.Slides {
-		if isContentFreeSlide(slide) {
+		if isContentFreeSlide(slide) && !pageFillsLayout(slide, layouts) {
 			// Not "empty by design": an authored blank slide sets slide_type.
 			// A slide with nothing the engine recognises renders blank — which
 			// is also what a DeckSpec looks like when it is handed to a
@@ -373,7 +373,7 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 			continue
 		}
 		headlineRenders := strings.TrimSpace(slide.Headline) != "" && slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts)
-		if _, title := slideinfer.ExtractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders && !titleSlotAbsent(slide, layouts) {
+		if _, title := slideinfer.ExtractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders && !titleSlotAbsent(slide, layouts) && !pageLayoutHasNoTitle(slide, layouts) {
 			fixPath := "title"
 			if slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
 				fixPath = "headline"
@@ -392,7 +392,7 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 				Action: "review",
 			})
 		}
-		if HasNonTextContent(slide) || titleOnlyLayout(slide, layouts) {
+		if HasNonTextContent(slide) || titleOnlyLayout(slide, layouts) || pageFillsLayout(slide, layouts) {
 			continue
 		}
 		words := SlideBodyWordCount(slide)
@@ -419,6 +419,54 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 	}
 	return out
 }
+
+// pageLayoutOf returns the layout a layout_page slide was bound to, nil for any
+// other slide: the author named that layout, so what the layout offers decides
+// what the slide can be asked to carry.
+func pageLayoutOf(slide deckinput.SlideInput, layouts []types.LayoutMetadata) *types.LayoutMetadata {
+	if slide.SemanticKind != "layout_page" || slide.LayoutID == "" {
+		return nil
+	}
+	return slideinfer.FindLayoutByID(layouts, slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts))
+}
+
+// pageLayoutHasNoTitle reports a layout_page slide on a layout with no title
+// placeholder, whatever the rest of the template offers: the page is the
+// layout's design and has nowhere to write a title
+// (go-slide-creator-6zkh0). A raw slide on such a layout in a template that
+// has titles still lacks one (go-slide-creator-o212b).
+func pageLayoutHasNoTitle(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
+	l := pageLayoutOf(slide, layouts)
+	return l != nil && !layoutHasTitle(l)
+}
+
+// pageFillsLayout reports a layout_page slide whose layout cannot hold
+// MinSlideWords of text in any box besides the title (a Blank, a title-only or
+// a stat page with a 25-character box): filling every box the layout offers is
+// as full as the page can be, so a word count says nothing about it
+// (go-slide-creator-7hvey). A box whose capacity is unknown counts as able to
+// hold the text.
+func pageFillsLayout(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
+	l := pageLayoutOf(slide, layouts)
+	if l == nil {
+		return false
+	}
+	capacity := 0
+	for _, ph := range l.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderSubtitle:
+			if ph.MaxChars <= 0 {
+				return false
+			}
+			capacity += ph.MaxChars
+		}
+	}
+	return capacity < MinSlideWords*avgWordChars
+}
+
+// avgWordChars is the characters a word takes with its space, for judging
+// whether a box can hold MinSlideWords.
+const avgWordChars = 6
 
 // layoutHasTitle reports whether l carries a title placeholder.
 func layoutHasTitle(l *types.LayoutMetadata) bool {
