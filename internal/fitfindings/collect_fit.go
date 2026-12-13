@@ -658,13 +658,17 @@ func CheckPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMet
 
 		// Titles are measured by collectTitleFitFindings (title_measure.go).
 		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
+			sizeHPt := effectivePlaceholderFontSizeHPt(&content, ph, len(paragraphs))
+			if ph.FontSize > 0 && sizeHPt > ph.FontSize && ContentUsesBodyTypography(&content, ph) && !generator.RaisedBodyHolds(ph.Bounds.Width, ph.Bounds.Height, ph.FontFamily, paragraphs, sizeHPt) {
+				sizeHPt = ph.FontSize // generation keeps the template's size there
+			}
 			if f := generator.DetectPlaceholderOverflow(generator.PlaceholderOverflowInput{
 				SlideIndex:  si,
 				Path:        path,
 				Paragraphs:  paragraphs,
 				WidthEMU:    ph.Bounds.Width,
 				HeightEMU:   ph.Bounds.Height,
-				FontSizeHPt: effectivePlaceholderFontSizeHPt(&content, ph, len(paragraphs)),
+				FontSizeHPt: sizeHPt,
 				FontName:    ph.FontFamily,
 			}); f != nil {
 				findings = append(findings, *f)

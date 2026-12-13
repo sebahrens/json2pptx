@@ -191,11 +191,42 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 		return
 	}
 	cfg.bodyBaseHPt, cfg.bodyPolicy = framedBodySize(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale, cfg.frame)
+	if cfg.bodyBaseHPt > cfg.bodySourceHPt && cfg.bodySourceHPt > 0 && !raisedBodyHolds(shape, cfg) {
+		// A box drawn for 11pt labels does not take them at 18pt: the
+		// template's own size stays (go-slide-creator-bliax, s1f4t).
+		cfg.bodyBaseHPt = cfg.bodySourceHPt
+	}
 	if cfg.bodyBaseHPt != cfg.bodySourceHPt || bodyLevelSizeDiffers(shape, cfg.bodyPolicy) {
 		setBodyRunSizes(shape, cfg.bodyBaseHPt)
 	}
 	raiseBodyForScale(shape, cfg)
 	raiseSparseBody(shape, cfg)
+}
+
+// raisedBodyHolds reports whether the body text, written at the size the
+// density policy raised the template's own size to, still fits its placeholder
+// without a shrink. A placeholder whose size is unknown (no geometry) keeps the
+// raise.
+func raisedBodyHolds(shape *shapeXML, cfg *autofitConfig) bool {
+	widthEMU, heightEMU := getShapeDimensions(shape)
+	if widthEMU <= 0 || heightEMU <= 0 {
+		return true
+	}
+	texts := collectParagraphTexts(shape.TextBody.Paragraphs)
+	if len(texts) == 0 {
+		return true
+	}
+	params := buildTextfitParams(shape, widthEMU, heightEMU, texts, cfg)
+	params.FontSizeHPt = cfg.bodyBaseHPt
+	res, err := textfit.Calculate(params)
+	return err != nil || (!res.Overflow && res.FontScale <= 0)
+}
+
+// RaisedBodyHolds is raisedBodyHolds for a caller that holds the box and the
+// text, not the generated shape (the fit report's placeholder check).
+func RaisedBodyHolds(widthEMU, heightEMU int64, fontName string, paragraphs []string, raisedHPt int) bool {
+	res, err := textfit.Calculate(textfit.Params{WidthEMU: widthEMU, HeightEMU: heightEMU, FontSizeHPt: raisedHPt, FontName: fontName, Paragraphs: paragraphs, PlaceholderInsets: true})
+	return err != nil || (!res.Overflow && res.FontScale <= 0)
 }
 
 // framedBodySize is BodySizeForScale on a slide of frame scale k: the density

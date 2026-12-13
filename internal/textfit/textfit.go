@@ -58,6 +58,12 @@ type Params struct {
 	FontName string
 	// Paragraphs is the list of text paragraphs to fit.
 	Paragraphs []string
+	// PlaceholderInsets measures a placeholder as the renderers draw it: the
+	// OOXML default top and bottom insets (3.6pt, not 7.2pt) and no
+	// space-before on the first paragraph. Left false, the legacy model that
+	// title and pattern budgets are calibrated to is kept
+	// (go-slide-creator-7hskf).
+	PlaceholderInsets bool
 	// LineSpacing is the line spacing multiplier (e.g., 1.2). Defaults to tokens.LineHeight (1.2).
 	LineSpacing float64
 	// ExtraSpacingPt is additional spacing per paragraph in points (e.g., spcBef + spcAft
@@ -116,6 +122,10 @@ const (
 	maxLnSpcReductionPct = 20
 	// fontScaleStep is the decrement step for font scale (percentage points).
 	fontScaleStep = 5
+	// defaultSideInsetPt and defaultVerticalInsetPt are the OOXML default
+	// bodyPr insets (lIns/rIns 91440 EMU, tIns/bIns 45720 EMU) in points.
+	defaultSideInsetPt     = 7.2
+	defaultVerticalInsetPt = 3.6
 	// ptToMM converts points to millimeters. canvas text bounds are reported
 	// in millimetres, so available widths are converted with it; font faces
 	// take their size in points (see newFace).
@@ -148,15 +158,34 @@ func Calculate(p Params) (FitResult, error) {
 	widthPt := float64(p.WidthEMU) / types.EMUPerPoint
 	heightPt := float64(p.HeightEMU) / types.EMUPerPoint
 
-	// Account for OOXML default margins (91440 EMU = 0.1 inch = 7.2pt on each side)
-	const marginPt = 7.2
-	usableWidthPt := widthPt - 2*marginPt
-	usableHeightPt := heightPt - 2*marginPt
+	// OOXML default insets are 91440 EMU (7.2pt) left and right and 45720 EMU
+	// (3.6pt) top and bottom; the legacy model takes 7.2pt on all four sides.
+	// PlaceholderInsets uses the real ones, so a one-line box a designer drew
+	// just over a line tall holds its line (go-slide-creator-7hskf).
+	usableWidthPt := widthPt - 2*defaultSideInsetPt
+	usableHeightPt := heightPt - 2*defaultSideInsetPt
+	if p.PlaceholderInsets {
+		usableHeightPt = heightPt - 2*defaultVerticalInsetPt
+	}
+	if p.PlaceholderInsets && usableWidthPt > 0 && usableHeightPt <= 0 {
+		// A box shorter than its own insets holds no line: it is reported as
+		// text that does not fit, not left to the renderer's own shrink,
+		// which draws it at about 2pt with no finding (go-slide-creator-wf9da).
+		scale := minFontScalePct
+		if p.MinFontScalePct > 0 {
+			scale = p.MinFontScalePct
+		}
+		return FitResult{FontScale: scale * 1000, Overflow: true}, nil
+	}
 	if usableWidthPt <= 0 || usableHeightPt <= 0 {
 		return FitResult{}, nil
 	}
 
 	fontSizePt := float64(p.FontSizeHPt) / 100.0
+	fitSpacings := p.ExtraSpacingsPt
+	if p.PlaceholderInsets {
+		fitSpacings = spacingsBelowFirst(p)
+	}
 
 	ff, _, fontSubstituted := fontcache.Resolve(p.FontName, "Arial")
 	if ff == nil {
@@ -189,7 +218,7 @@ func Calculate(p Params) (FitResult, error) {
 		scale := float64(scalePct) / 100.0
 		scaledFontPt := fontSizePt * scale
 
-		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, p.ExtraSpacingsPt, p.LeftMarginsPt, usableHeightPt)
+		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt)
 
 		if totalHeight <= usableHeightPt {
 			readability := CheckReadability(p.FontSizeHPt, scalePct*1000, p.ViewingMode, p.TextRole)
@@ -207,7 +236,7 @@ func Calculate(p Params) (FitResult, error) {
 	// fits at 88% is incorrectly reported as needing compressed lines.
 	if (100-minScale)%fontScaleStep != 0 {
 		scaledFontPt := fontSizePt * float64(minScale) / 100.0
-		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, p.ExtraSpacingsPt, p.LeftMarginsPt, usableHeightPt)
+		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt)
 		if totalHeight <= usableHeightPt {
 			readability := CheckReadability(p.FontSizeHPt, minScale*1000, p.ViewingMode, p.TextRole)
 			return FitResult{FontScale: minScale * 1000, LineSpacingRaised: raised, Readable: readability.Readable, EffectiveHPt: readability.EffectiveHPt, PolicyMinHPt: readability.MinimumHPt, FontSubstituted: fontSubstituted}, nil
@@ -219,7 +248,7 @@ func Calculate(p Params) (FitResult, error) {
 	scaledFontPt := fontSizePt * minScaleF
 	for lnReduction := 5; lnReduction <= maxLnSpcReductionPct; lnReduction += 5 {
 		keep := 1.0 - float64(lnReduction)/100.0
-		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing*keep, p.WrappedLineSpacing*keep, p.ExtraSpacingPt, p.ExtraSpacingsPt, p.LeftMarginsPt, usableHeightPt)
+		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing*keep, p.WrappedLineSpacing*keep, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt)
 
 		if totalHeight <= usableHeightPt {
 			readability := CheckReadability(p.FontSizeHPt, minScale*1000, p.ViewingMode, p.TextRole)
@@ -234,7 +263,7 @@ func Calculate(p Params) (FitResult, error) {
 
 	// Still doesn't fit — return maximum reduction values and flag overflow
 	readability := CheckReadability(p.FontSizeHPt, minScale*1000, p.ViewingMode, p.TextRole)
-	_, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, p.ExtraSpacingsPt, p.LeftMarginsPt, math.Inf(1))
+	_, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, math.Inf(1))
 	return FitResult{
 		FontScale:         minScale * 1000,
 		LnSpcReduction:    maxLnSpcReductionPct * 1000,
@@ -242,6 +271,24 @@ func Calculate(p Params) (FitResult, error) {
 		LineSpacingRaised: raised,
 		Readable:          readability.Readable, EffectiveHPt: readability.EffectiveHPt, PolicyMinHPt: readability.MinimumHPt, FontSubstituted: fontSubstituted,
 	}, nil
+}
+
+// spacingsBelowFirst is the per-paragraph space-before Calculate fits with:
+// the first paragraph of a text box carries none, because PowerPoint does not
+// move its text down by it. Counting it shrank a short one-line text in a
+// one-line box (go-slide-creator-7hskf). MeasureHeight keeps the full sum: it
+// sizes boxes, where the reserve is conservative.
+func spacingsBelowFirst(p Params) []float64 {
+	out := make([]float64, len(p.Paragraphs))
+	for i := range out {
+		if i < len(p.ExtraSpacingsPt) {
+			out[i] = p.ExtraSpacingsPt[i]
+		} else {
+			out[i] = p.ExtraSpacingPt
+		}
+	}
+	out[0] = 0
+	return out
 }
 
 // estimateTextHeightUpTo is estimateTextHeight that stops measuring once the

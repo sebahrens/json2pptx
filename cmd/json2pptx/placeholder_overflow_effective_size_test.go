@@ -24,7 +24,10 @@ func TestPlaceholderOverflowUsesEffectiveGeneratedFontSize(t *testing.T) {
 		wantHPt int
 	}{
 		{"authored override", &authorPt, 2400},
-		{"density-normalized template", nil, 1800},
+		// The 14pt template is raised to 18pt only where that fits: this
+		// 20pt-tall frame does not hold it, so generation (and the report)
+		// keep the template's 14pt (go-slide-creator-bliax).
+		{"density-normalized template", nil, 1400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			slide := &SlideInput{Content: []ContentInput{{PlaceholderID: "body", Type: "bullets", BulletsValue: &bullets, FontSize: tc.author}}}
