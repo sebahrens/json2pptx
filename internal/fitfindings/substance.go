@@ -617,7 +617,7 @@ func CollectMonotonyFindings(input *deckinput.PresentationInput, layouts ...type
 			runUnits = 0
 			runVisuals = map[string]bool{}
 		}
-		if runUnits == 0 || !rhythm.Continues(prevTitle, title) {
+		if runUnits == 0 || !(IsSplitContinuation(slide) || rhythm.Continues(prevTitle, title)) {
 			runUnits++
 		}
 		prevTitle = title

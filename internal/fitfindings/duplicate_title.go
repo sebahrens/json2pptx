@@ -73,6 +73,12 @@ func CollectDuplicateTitleFindings(input *deckinput.PresentationInput) []pattern
 // content[] shape — those visuals can repeat a title even when the slide
 // otherwise has only a title text run.
 func SlideQualifiesForDuplicateTitleCheck(slide deckinput.SlideInput) bool {
+	// A later page of a split_slide shares its base title by construction; the
+	// engine made the page, the author did not repeat the headline
+	// (go-slide-creator-xnbnm).
+	if IsSplitContinuation(slide) {
+		return false
+	}
 	switch types.SlideType(slide.SlideType) {
 	case types.SlideTypeTitle, types.SlideTypeSection:
 		return false
@@ -88,6 +94,12 @@ func SlideQualifiesForDuplicateTitleCheck(slide deckinput.SlideInput) bool {
 		return false
 	}
 	return true
+}
+
+// IsSplitContinuation reports whether a slide is a second or later page of a
+// split_slide table (its rows start past the first row of the split).
+func IsSplitContinuation(slide deckinput.SlideInput) bool {
+	return slide.Origin != nil && slide.Origin.SplitPage && slide.Origin.RowOffset > 0
 }
 
 // makeDuplicateTitleFinding builds the FitFinding for a duplicate title at

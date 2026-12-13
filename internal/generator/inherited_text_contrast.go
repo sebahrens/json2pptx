@@ -316,6 +316,7 @@ func (ctx *singlePassContext) masterXMLForLayout(layoutID string) []byte {
 	if err != nil {
 		data = nil
 	}
+	data = transitionalNamespaces(data)
 	ctx.masterXMLCache[path] = data
 	return data
 }

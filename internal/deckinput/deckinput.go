@@ -229,7 +229,9 @@ func (p *PresentationInput) UnmarshalJSON(data []byte) error {
 		}
 
 		if probe.Type == "split_slide" {
-			var ss SplitSlideInput
+			// An omitted repeat_headers means true: a table page needs its
+			// column headers (go-slide-creator-xnbnm).
+			ss := SplitSlideInput{Split: SplitConfig{RepeatHeaders: true}}
 			if err := json.Unmarshal(raw, &ss); err != nil {
 				return fmt.Errorf("slide %d: invalid split_slide: %w", i+1, err)
 			}

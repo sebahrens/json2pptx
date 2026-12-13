@@ -475,7 +475,7 @@ With an overlay present, the scrim decides the text's background: at `alpha` ≥
 **Fix kind:** `provide_value`
 **Emitted at:** render (generate / render_deck_spec / score_deck / auto_repair)
 
-An authored picture reached generation but could not be embedded, so its frame renders empty: the file is missing, outside the allowed image roots (`ALLOWED_IMAGE_PATHS`), unreadable, or its bytes carry no recognised image signature (PNG, JPEG, GIF, BMP, TIFF, WebP raster magic, or an `<svg` root for `.svg`). It covers pattern images (`image_case` / `image-text-split`, headshots, …), `shape_grid` image cells at any nesting depth (`cells[].grid`), content `image_value` pictures and slide background images. The path names the field the author wrote — `/slides/0/pattern/values/image`, not the expanded grid cell.
+An authored picture reached generation but could not be embedded, so its frame renders empty: the file is missing, outside the allowed image roots (`ALLOWED_IMAGE_PATHS`), unreadable, or its bytes carry no recognised image signature (PNG, JPEG, GIF, BMP, TIFF, WebP raster magic, or an `<svg` root for `.svg`), or the raster does not decode as a PNG or JPEG (a BMP or WebP, a truncated or header-only file, a zero-sized one, or one above 100 megapixels). It covers pattern images (`image_case` / `image-text-split`, headshots, …), `shape_grid` image cells at any nesting depth (`cells[].grid`), content `image_value` pictures and slide background images. The path names the field the author wrote — `/slides/0/pattern/values/image`, not the expanded grid cell.
 
 It is refuse-class: `deterministic_ready` is false and the quality gate fails, so a deck missing a required asset cannot be approved. Missing local files are normally refused earlier by the asset preflight (`IMAGE_PATH` / `BACKGROUND_IMAGE_PATH`, including nested grid cells and the images of a pattern in a `compose` segment or a grid cell, each resolved against the deck directory / `base_dir`) and unreachable URLs by `URL_FETCH_FAILED`; this finding is the render-time backstop for everything that slips past (corrupt bytes, a path the preflight did not see).
 
@@ -1917,6 +1917,7 @@ Slide selection:
 - Title slides (cover, "Thank You", "Q&A") and section dividers are exempt — these slide types legitimately repeat phrasing across decks and sections.
 - A slide is treated as a content slide when (a) its `slide_type` is set to anything other than `title` / `section`, or (b) it carries a `shape_grid`, `pattern`, or `compose` block, or (c) `inferSlideType` does not classify it as `title` / `section`.
 - An empty or whitespace-only title is ignored; the finding requires non-empty text.
+- Pages after the first of a `split_slide` table are exempt: they share the author's title by construction (and carry a default ` ({page}/{total})` marker), and `DECK_MONOTONY` counts them as one exhibit.
 
 `fix.params` carry `duplicate_of_slide` (1-based slide number of the earliest occurrence), `duplicate_slide_numbers` (sorted 1-based slide numbers of every slide in the group), `duplicate_count` (group size), and `placeholder_id` (the title placeholder the duplicate text lives on) so the agent can quickly compose a rename without re-walking the deck.
 

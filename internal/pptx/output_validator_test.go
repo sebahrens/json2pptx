@@ -762,3 +762,28 @@ func TestFinding_ErrorFormat(t *testing.T) {
 		t.Errorf("expected path in error string: %s", s)
 	}
 }
+
+// go-slide-creator-ryotw, 2u7m6: a relationships part or a sidecar part with
+// neither a Default for its extension nor an Override has no content type.
+func TestOutputValidator_ContentTypeCoverage_RelsAndSidecarParts(t *testing.T) {
+	t.Parallel()
+
+	files := validPPTXFiles()
+	files["ppt/go-slide-creator-metadata.json"] = `{}`
+	files["[Content_Types].xml"] = `<?xml version="1.0"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
+  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>
+</Types>`
+	report, err := ValidateOutputBytes(testutil.ZipBytes(t, files))
+	if err != nil {
+		t.Fatalf("ValidateOutputBytes: %v", err)
+	}
+	if !hasBlockingFinding(report, "OPC_MISSING_CONTENT_TYPE_OVERRIDE", "ppt/go-slide-creator-metadata.json") {
+		t.Errorf("expected a missing-content-type finding for the json part, got: %v", report.Findings)
+	}
+	if !hasBlockingFinding(report, "OPC_MISSING_CONTENT_TYPE_OVERRIDE", "_rels/.rels") {
+		t.Errorf("expected a missing-content-type finding for a .rels part, got: %v", report.Findings)
+	}
+}

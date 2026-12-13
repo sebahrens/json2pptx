@@ -25,7 +25,7 @@ func TestEscapeXMLText_StripsIllegalControls(t *testing.T) {
 		expected string
 	}{
 		{"null byte stripped", "hello\x00world", "helloworld"},
-		{"c0 controls stripped", "a\x01b\x08c\x0Bd\x0Ce\x0Ef\x1Fg", "abcdefg"},
+		{"c0 controls stripped (U+000B becomes a space)", "a\x01b\x08c\x0Bd\x0Ce\x0Ef\x1Fg", "abc defg"},
 		{"metachars still escaped", "<a> & </b>", "&lt;a&gt; &amp; &lt;/b&gt;"},
 		{"tab newline cr preserved", "a\tb\nc\rd", "a\tb\nc\rd"},
 		{"valid unicode preserved", "café €", "café €"},
@@ -43,5 +43,21 @@ func TestEscapeXMLText_StripsIllegalControls(t *testing.T) {
 func TestEscapeXMLAttr_StripsIllegalControls(t *testing.T) {
 	if got := escapeXMLAttr("alt\x00\x1Btext\"q\""); got != "alttext&quot;q&quot;" {
 		t.Errorf("escapeXMLAttr stripped result = %q, want %q", got, "alttext&quot;q&quot;")
+	}
+}
+
+// go-slide-creator-aqweg: U+000B is a soft break, never silently deleted.
+func TestSoftBreakHandling(t *testing.T) {
+	if got := EscapeXMLText("a\u000bb\u0001c"); got != "a bc" {
+		t.Errorf("EscapeXMLText = %q, want %q", got, "a bc")
+	}
+	if got := EscapeXMLAttr("a\u000bb"); got != "a b" {
+		t.Errorf("EscapeXMLAttr = %q, want %q", got, "a b")
+	}
+	if got := SanitizeAuthoredText("a\u000bb\u0001c\uFFFEd"); got != "a\nbcd" {
+		t.Errorf("SanitizeAuthoredText = %q, want %q", got, "a\nbcd")
+	}
+	if got := SanitizeAuthoredText("plain\ttext\n"); got != "plain\ttext\n" {
+		t.Errorf("SanitizeAuthoredText changed legal text: %q", got)
 	}
 }

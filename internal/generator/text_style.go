@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
 // bulletLevelStyle holds paragraph and run properties for a bullet level.
@@ -262,6 +264,10 @@ var nativeRunInteractionPattern = regexp.MustCompile(`(?s)<(?:[A-Za-z_][A-Za-z0-
 // Supports <b>bold</b>, <i>italic</i>, and <u>underline</u> formatting.
 // Returns a slice of runXML with appropriate b and i attributes.
 func createFormattedRuns(text string, templateRProps *runPropertiesXML) []runXML {
+	// One rule for control characters: U+000B (a soft break pasted from
+	// PowerPoint) becomes a line break, other illegal characters are removed
+	// (go-slide-creator-aqweg).
+	text = pptx.SanitizeAuthoredText(text)
 	// Parse inline tags to get text runs with formatting
 	textRuns := ParseInlineTags(text)
 	if len(textRuns) == 0 {
@@ -318,5 +324,36 @@ func createFormattedRuns(text string, templateRProps *runPropertiesXML) []runXML
 		}
 	}
 
-	return runs
+	return splitRunsAtLineBreaks(runs)
+}
+
+// splitRunsAtLineBreaks writes a line feed inside a run as a <a:br> between
+// two runs of the same properties: DrawingML has no line break inside a:t, and
+// a raw line feed there draws as an unmarked break that renderers disagree on
+// (go-slide-creator-do0hu).
+func splitRunsAtLineBreaks(runs []runXML) []runXML {
+	has := false
+	for _, r := range runs {
+		if strings.Contains(r.Text, "\n") {
+			has = true
+			break
+		}
+	}
+	if !has {
+		return runs
+	}
+	out := make([]runXML, 0, len(runs)+2)
+	for _, r := range runs {
+		for i, line := range strings.Split(strings.ReplaceAll(r.Text, "\r\n", "\n"), "\n") {
+			if i > 0 {
+				out = append(out, runXML{RunProperties: r.RunProperties, Text: "\n", Break: true})
+			}
+			if line != "" {
+				seg := r
+				seg.Text = line
+				out = append(out, seg)
+			}
+		}
+	}
+	return out
 }

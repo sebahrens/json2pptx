@@ -340,6 +340,8 @@ func EscapeXMLText(s string) string {
 			buf.WriteString("&lt;")
 		case '>':
 			buf.WriteString("&gt;")
+		case softBreakChar:
+			buf.WriteByte(' ')
 		default:
 			if IsIllegalXMLChar(r) {
 				continue

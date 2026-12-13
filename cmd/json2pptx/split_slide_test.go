@@ -385,3 +385,36 @@ func searchString(s, substr string) bool {
 	}
 	return false
 }
+
+// go-slide-creator-xnbnm: pages carry a default marker when no title_suffix is
+// set, and an omitted repeat_headers means true.
+func TestExpandSplitSlide_DefaultTitleSuffix(t *testing.T) {
+	ss := baseSplitSlide(makeRows(18), 6)
+	ss.Split.TitleSuffix = ""
+	slides, err := expandSplitSlide(ss)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, slide := range slides {
+		got := *slide.Content[0].TextValue
+		want := "Vendor Matrix (" + string(rune('1'+i)) + "/3)"
+		if got != want {
+			t.Errorf("page %d title = %q, want %q", i+1, got, want)
+		}
+	}
+}
+
+func TestSplitSlideOmittedRepeatHeadersMeansTrue(t *testing.T) {
+	rows, _ := json.Marshal(makeRows(12))
+	raw := `{"template":"midnight-blue","slides":[{"type":"split_slide","base":{"layout_id":"slideLayout2","content":[` +
+		`{"placeholder_id":"title","type":"text","text_value":"Vendors"},` +
+		`{"placeholder_id":"body","type":"table","table_value":{"headers":["A","B"],"rows":` + string(rows) + `}}]},` +
+		`"split":{"by":"table.rows","group_size":6}}]}`
+	var p PresentationInput
+	if err := json.Unmarshal([]byte(raw), &p); err != nil {
+		t.Fatalf("split_slide without repeat_headers must parse: %v", err)
+	}
+	if len(p.Slides) != 2 {
+		t.Fatalf("want 2 pages, got %d", len(p.Slides))
+	}
+}

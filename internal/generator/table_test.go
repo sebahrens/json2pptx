@@ -802,7 +802,7 @@ func TestEscapeXMLText_StripsIllegalControls(t *testing.T) {
 		expected string
 	}{
 		{"null byte", "hello\x00world", "helloworld"},
-		{"assorted c0 controls", "a\x01b\x08c\x0Bd\x0Ce\x0Ef\x1Fg", "abcdefg"},
+		{"assorted c0 controls", "a\x01b\x08c\x0Bd\x0Ce\x0Ef\x1Fg", "abc defg"},
 		{"tab newline cr preserved", "a\tb\nc\rd", "a\tb\nc\rd"},
 		{"controls mixed with metachars", "x\x00<y\x1F> & \"z\x07\"", "x&lt;y&gt; &amp; &quot;z&quot;"},
 		{"valid unicode preserved", "café €", "café €"},

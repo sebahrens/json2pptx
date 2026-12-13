@@ -678,7 +678,7 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 	// footer positions, cached like a resolved set.
 	useDefault := func(level slog.Level, reason string, attrs ...any) map[string]*transformXML {
 		slog.Log(context.Background(), level, "footer: "+reason+", using default positions", append([]any{slog.String("layout_id", layoutID)}, attrs...)...)
-		positions := resolveFooterPositions(nil, ctx.slideHeight)
+		positions := resolveFooterPositionsOnSlide(nil, ctx.slideWidth, ctx.slideHeight)
 		ctx.footerPositionsByLayout[layoutID] = positions
 		return positions
 	}
