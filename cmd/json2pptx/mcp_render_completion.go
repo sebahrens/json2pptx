@@ -137,9 +137,9 @@ func firstBlockingSemanticCall(ds []semanticDiagnostic) *patterns.ToolCallSugges
 	return nil
 }
 
-// oneBasedSlidePrefix matches the "slide N:" / "slide N," lead-in raw findings
+// oneBasedSlidePrefix matches the "slide N" lead-in ("slide N:", "slide N has") raw findings
 // use, where N is 1-based.
-var oneBasedSlidePrefix = regexp.MustCompile(`^[Ss]lide (\d+)([:,])`)
+var oneBasedSlidePrefix = regexp.MustCompile(`^[Ss]lide (\d+)\b`)
 
 // slideNumberMessage rewrites a raw finding's "slide N:" lead-in so N is the
 // slide_number the DeckSpec surfaces report for the finding: 1-based, the one
@@ -155,7 +155,7 @@ func slideNumberMessage(msg string, rawIdx, reportIdx int) string {
 	if n, err := strconv.Atoi(m[1]); err != nil || n != rawIdx+1 {
 		return msg
 	}
-	rest := msg[len(m[0])-1:]
+	rest := msg[len(m[0]):]
 	// The message may also quote the raw path of the field ("/slides/7/tiers/1"):
 	// it moves with the lead-in, so message and path field name one slide
 	// (go-slide-creator-x3w0c).
