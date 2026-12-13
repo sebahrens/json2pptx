@@ -161,7 +161,10 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 					// A content headline is judged by the validator's own
 					// title checks: the shown budget is what they leave clean.
 					if n := fitfindings.TitleBudgetChars(ph); n > 0 {
-						m.MaxChars, m.Lines = n, 2
+						// One number: the line width is the total over the
+						// lines it assumes, not the placeholder's full-size
+						// width beside a total that is fitted by shrinking.
+						m.MaxChars, m.Lines, m.PerLine = n, 2, (n+1)/2
 					}
 				}
 				out.Title[role] = out.Title[role].tighter(m)
