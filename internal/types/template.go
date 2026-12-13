@@ -238,6 +238,12 @@ type LayoutMetadata struct {
 	// uses it as a prior next to the placeholder structure.
 	SlideLayoutType string `json:"-"`
 
+	// VerticalText marks a layout whose title or body text runs rotated
+	// whatever its type attribute says: a placeholder with orient="vert", a
+	// text body with a vertical bodyPr, or a title/body turned a quarter
+	// turn (go-slide-creator-i15ke).
+	VerticalText bool `json:"-"`
+
 	// Hint is the layout's template-metadata hint (aliases, kind, slots,
 	// family, selection policy); nil when the template declares none.
 	Hint *LayoutHint `json:"-"`

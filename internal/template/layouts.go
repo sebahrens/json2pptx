@@ -146,6 +146,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		Capacity:             capacity,
 		Tags:                 []string{},
 		SlideLayoutType:      xmlLayout.Type,
+		VerticalText:         hasVerticalTextPlaceholder(xmlLayout.CommonSlideData.ShapeTree.Shapes),
 		FooterRegions:        resolveFooterRegions(xmlLayout.CommonSlideData.ShapeTree.Shapes, masterPositions, name),
 		BackgroundRef:        ResolveBackgroundRefMapped(data, colorMap),
 		BackgroundMods:       ResolveLayoutBackgroundModifiers(data),
@@ -208,6 +209,45 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	layoutMeta.CanonicalType, layoutMeta.CanonicalConfidence = ClassifyLayoutCanonical(&layoutMeta)
 
 	return layoutMeta, nil
+}
+
+// hasVerticalTextPlaceholder reports a layout whose title or body placeholder
+// carries rotated text: orient="vert", a bodyPr vert other than horz, or an
+// xfrm turned a quarter turn. The layout's type attribute (vertTx,
+// vertTitleAndTx) is not required: a template can draw the same thing under
+// any name (go-slide-creator-i15ke). Footer chrome (date, footer, slide
+// number) may be rotated without making the layout vertical.
+func hasVerticalTextPlaceholder(shapes []shapeXML) bool {
+	for _, sp := range shapes {
+		ph := sp.NonVisualProperties.Placeholder
+		if ph == nil {
+			continue
+		}
+		switch ph.Type {
+		case "title", "ctrTitle", "subTitle", "body", "obj", "":
+		default:
+			continue
+		}
+		// An explicit bodyPr vert decides the text direction; orient="vert"
+		// is only the placeholder's declared kind (Muenster names a
+		// "Vertikaler Textplatzhalter" whose bodyPr says vert="horz").
+		explicitVert := ""
+		if sp.TextBody != nil && sp.TextBody.BodyPr != nil {
+			explicitVert = sp.TextBody.BodyPr.Vert
+		}
+		if explicitVert != "" && explicitVert != "horz" {
+			return true
+		}
+		if explicitVert == "" && ph.Orient == "vert" {
+			return true
+		}
+		if t := sp.ShapeProperties.Transform; t != nil {
+			if rot := ((t.Rot % 21600000) + 21600000) % 21600000; rot == 5400000 || rot == 16200000 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // footerChromeTypes are the OOXML placeholder types that make up a slide's
@@ -569,6 +609,7 @@ type bodyPrXML struct {
 	TIns   string `xml:"tIns,attr"`
 	RIns   string `xml:"rIns,attr"`
 	BIns   string `xml:"bIns,attr"`
+	Vert   string `xml:"vert,attr"`
 }
 
 // listStyleXML represents list style with level paragraph properties.
@@ -653,8 +694,9 @@ type connectionNonVisualXML struct {
 }
 
 type placeholderXML struct {
-	Type  string `xml:"type,attr"`
-	Index *int   `xml:"idx,attr"`
+	Type   string `xml:"type,attr"`
+	Index  *int   `xml:"idx,attr"`
+	Orient string `xml:"orient,attr"`
 }
 
 type shapePropertiesXML struct {

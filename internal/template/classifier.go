@@ -822,7 +822,9 @@ func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCou
 }
 
 // IsVerticalTextLayout reports whether layout is a "Title and Vertical Text" or
-// "Vertical Title and Text" layout, whose text runs rotated.
+// "Vertical Title and Text" layout, whose text runs rotated: by its type
+// attribute, or by its placeholders alone (orient="vert", a vertical bodyPr, a
+// title or body turned a quarter turn).
 func IsVerticalTextLayout(layout *types.LayoutMetadata) bool {
-	return layout != nil && (layout.SlideLayoutType == "vertTx" || layout.SlideLayoutType == "vertTitleAndTx")
+	return layout != nil && (layout.VerticalText || layout.SlideLayoutType == "vertTx" || layout.SlideLayoutType == "vertTitleAndTx")
 }
