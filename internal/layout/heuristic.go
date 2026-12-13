@@ -1192,10 +1192,11 @@ func layoutRejectedForSlide(layout types.LayoutMetadata, slide types.SlideDefini
 	}
 	// A divider on a layout with no title slot at all (a "Thank You" layout that
 	// is only artwork) drops its title and refuses the deck. A layout tagged
-	// title-hidden / title-at-bottom does have a title, placed by design
+	// title-hidden / title-at-bottom does have a title, placed by design, and a
+	// section-header layout may carry its title in the body slot
 	// (go-slide-creator-w0irx).
 	if slide.Type == types.SlideTypeSection && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil &&
-		!slices.Contains(layout.Tags, "title-hidden") && !slices.Contains(layout.Tags, "title-at-bottom") {
+		!slices.Contains(layout.Tags, "title-hidden") && !slices.Contains(layout.Tags, "title-at-bottom") && !slices.Contains(layout.Tags, "section-header") {
 		return true
 	}
 	// Reject layouts with non-standard title positioning when slide has a title.
