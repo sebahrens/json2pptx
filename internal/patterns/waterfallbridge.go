@@ -893,22 +893,7 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 	}
 	topPct, barPct, bottomPct := l.topPct, l.barPct, l.bottomPct
 
-	type edgeLine struct{ left, right bool }
-	var top, bottom edgeLine
-	if l.hasIn {
-		if l.inOnTop {
-			top.left = true
-		} else {
-			bottom.left = true
-		}
-	}
-	if l.hasOut {
-		if l.outOnTop {
-			top.right = true
-		} else {
-			bottom.right = true
-		}
-	}
+	top, bottom := wbEdgeLines(l)
 	// Carve line rows out of the adjacent spacer (or the bar when flush).
 	take := func(spacer *float64) {
 		if *spacer >= linePct+0.5 {
@@ -942,25 +927,6 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		}
 		return jsonschema.GridRowInput{Height: pct, Cells: []*jsonschema.GridCellInput{{ColSpan: 3, Shape: shape}}}
 	}
-	lineRow := func(e edgeLine) jsonschema.GridRowInput {
-		line := func(span int) *jsonschema.GridCellInput {
-			return &jsonschema.GridCellInput{ColSpan: span, Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     json.RawMessage(`{"color":"dk1","lumMod":50000,"lumOff":50000}`),
-			}}
-		}
-		var cells []*jsonschema.GridCellInput
-		switch {
-		case e.left && e.right:
-			cells = []*jsonschema.GridCellInput{line(3)}
-		case e.left:
-			cells = []*jsonschema.GridCellInput{line(2)}
-		default:
-			cells = []*jsonschema.GridCellInput{{}, line(2)}
-		}
-		return jsonschema.GridRowInput{Height: linePct, Cells: cells}
-	}
-
 	barShape := &jsonschema.ShapeSpecInput{
 		Geometry:  "rect",
 		TypeScale: peerTextTypeScale,
@@ -980,14 +946,14 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		add("top", spacer(topPct, "top", "b"))
 	}
 	if (top.left || top.right) && linePct > 0 {
-		add("line", lineRow(top))
+		add("line", wbLineRow(top, linePct))
 	}
 	add("bar", jsonschema.GridRowInput{
 		Height: barPct,
 		Cells:  []*jsonschema.GridCellInput{{}, {Shape: barShape}},
 	})
 	if (bottom.left || bottom.right) && linePct > 0 {
-		add("line", lineRow(bottom))
+		add("line", wbLineRow(bottom, linePct))
 	}
 	if bottomPct > 0.5 {
 		add("bottom", spacer(bottomPct, "bottom", "t"))
@@ -1003,6 +969,50 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		RowGap:  0.01,
 		Rows:    rows,
 	}
+}
+
+// wbEdgeLine says which gutters of a column carry a bridge line at one bar edge.
+type wbEdgeLine struct{ left, right bool }
+
+// wbEdgeLines places the entering (left) and leaving (right) bridge segments of
+// a column on its top or bottom bar edge.
+func wbEdgeLines(l wbColumnLayout) (top, bottom wbEdgeLine) {
+	if l.hasIn {
+		if l.inOnTop {
+			top.left = true
+		} else {
+			bottom.left = true
+		}
+	}
+	if l.hasOut {
+		if l.outOnTop {
+			top.right = true
+		} else {
+			bottom.right = true
+		}
+	}
+	return top, bottom
+}
+
+// wbLineRow is the hairline row for one bar edge: across all three columns
+// when both segments are drawn, else the left or the right gutter and the bar.
+func wbLineRow(e wbEdgeLine, linePct float64) jsonschema.GridRowInput {
+	line := func(span int) *jsonschema.GridCellInput {
+		return &jsonschema.GridCellInput{ColSpan: span, Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     json.RawMessage(`{"color":"dk1","lumMod":50000,"lumOff":50000}`),
+		}}
+	}
+	var cells []*jsonschema.GridCellInput
+	switch {
+	case e.left && e.right:
+		cells = []*jsonschema.GridCellInput{line(3)}
+	case e.left:
+		cells = []*jsonschema.GridCellInput{line(2)}
+	default:
+		cells = []*jsonschema.GridCellInput{{}, line(2)}
+	}
+	return jsonschema.GridRowInput{Height: linePct, Cells: cells}
 }
 
 // wbInsertZeroLine cuts a full-width hairline into a column's stacked rows at

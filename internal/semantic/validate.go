@@ -203,8 +203,8 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"decisions_label": shapeString, "lead": shapeString, "takeaway": shapeString,
 	},
 	KindPlainList: {"title": shapeString, "items": shapeArray, "takeaway": shapeString},
-	KindClosing: {"title": shapeString, "subtitle": shapeString, "image": shapeStringOrObject},
-	KindRegions: {"gap": shapeNumber, "divider": shapeBoolean, "title": shapeString, "arrangement": shapeString, "regions": shapeArray, "takeaway": shapeString},
+	KindClosing:   {"title": shapeString, "subtitle": shapeString, "image": shapeStringOrObject},
+	KindRegions:   {"gap": shapeNumber, "divider": shapeBoolean, "title": shapeString, "arrangement": shapeString, "regions": shapeArray, "takeaway": shapeString},
 }
 
 // shapeMatches reports whether v has the JSON type the shape expects.

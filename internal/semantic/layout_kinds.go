@@ -110,19 +110,7 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 	moved := 0
 	for i := range ir.Slides {
 		si := &ir.Slides[i]
-		kind := string(si.Kind)
-		if kind == string(KindClosing) && (len(cat[kind]) == 0 || onlyImplicit(cat[kind])) && slides.ClosingHasBullets(si.Body) {
-			// A closing slide's asks on the template's content layout, or as
-			// the drawn numbered rows when that layout would leave the page
-			// empty (go-slide-creator-rb3e5).
-			kind = closingAsksKind
-		}
-		if kind == string(KindAgenda) && len(cat[kind]) == 0 && slides.AgendaSubtitledOverDrawn(si.Body) {
-			// Subtitled sections the drawn rows cannot hold go to the
-			// template's content layout rather than lose their subtitles
-			// (go-slide-creator-1m4sv).
-			kind = slides.AgendaSubtitledKind
-		}
+		kind := bindingKind(si, cat)
 		// A closing slide's asks are drawn as rows when the template has no
 		// content layout to bind them to (go-slide-creator-uov2r).
 		if (len(cat[kind]) == 0 && kind != closingAsksKind) || si.Override != (slides.Composition{}) || claimed[i] {
@@ -143,12 +131,7 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			Body:        si.Body,
 		}
 		// An author who names a bound layout in `layout` asks for that one.
-		named, only := "", ""
-		if s, isString := si.Body["layout"].(string); isString {
-			if l, found := findKindLayout(slideCat[kind], s); found {
-				named, only = s, l.LayoutID
-			}
-		}
+		named, only := namedKindLayout(si, slideCat[kind])
 		out := slides.BindOnLayout(kind, in, slideCat, only)
 		if kind == closingAsksKind && out.Slide == nil {
 			if drawn, links, ok := slides.CompileClosingAsksDrawn(in); ok {
@@ -180,6 +163,39 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		// would drop is reported on the miss path above.
 	}
 	return moved
+}
+
+// bindingKind is the kind a slide binds as: its own, except that a closing
+// slide's asks and an agenda's subtitled sections bind as the kind of the
+// template's content layout when the catalog has no layout of their own.
+func bindingKind(si *SlideIR, cat slides.KindLayouts) string {
+	kind := string(si.Kind)
+	if kind == string(KindClosing) && (len(cat[kind]) == 0 || onlyImplicit(cat[kind])) && slides.ClosingHasBullets(si.Body) {
+		// A closing slide's asks on the template's content layout, or as
+		// the drawn numbered rows when that layout would leave the page
+		// empty (go-slide-creator-rb3e5).
+		return closingAsksKind
+	}
+	if kind == string(KindAgenda) && len(cat[kind]) == 0 && slides.AgendaSubtitledOverDrawn(si.Body) {
+		// Subtitled sections the drawn rows cannot hold go to the
+		// template's content layout rather than lose their subtitles
+		// (go-slide-creator-1m4sv).
+		return slides.AgendaSubtitledKind
+	}
+	return kind
+}
+
+// namedKindLayout is the bound layout an author names in `layout` and its
+// layout id; both empty when none is named or the name is not among layouts.
+func namedKindLayout(si *SlideIR, layouts []slides.KindLayout) (named, only string) {
+	s, isString := si.Body["layout"].(string)
+	if !isString {
+		return "", ""
+	}
+	if l, found := findKindLayout(layouts, s); found {
+		return s, l.LayoutID
+	}
+	return "", ""
 }
 
 // slideKindCatalog is the catalog a slide binds against. A chart in a body

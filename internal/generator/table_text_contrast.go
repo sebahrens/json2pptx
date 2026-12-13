@@ -43,7 +43,7 @@ func (c TableRenderConfig) noteAuthoredCellInk(cell types.TableCell, rowIdx, col
 	page := resolveSchemeColorMapped("bg1", colorMap, colors)
 	surface, surfaceName := "", ""
 	if m := darkFillRE.FindStringSubmatch(tcFillHead(tcPr)); m != nil {
-		base := m[2]
+		var base string
 		if m[1] == "schemeClr" {
 			base = resolveSchemeColorMapped(m[2], colorMap, colors)
 		} else {

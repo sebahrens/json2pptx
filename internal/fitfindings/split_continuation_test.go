@@ -6,8 +6,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 )
 
-func splitPage(title string, rowOffset int) deckinput.SlideInput {
-	text := title
+func splitPage(rowOffset int) deckinput.SlideInput {
+	text := "Vendor matrix"
 	return deckinput.SlideInput{
 		SlideType: "content",
 		Content: []deckinput.ContentInput{
@@ -23,7 +23,7 @@ func splitPage(title string, rowOffset int) deckinput.SlideInput {
 // share the author's title and are one exhibit, whatever the title suffix.
 func TestSplitContinuationPagesAreNotDuplicateOrMonotonous(t *testing.T) {
 	in := &deckinput.PresentationInput{Slides: []deckinput.SlideInput{
-		splitPage("Vendor matrix", 0), splitPage("Vendor matrix", 10), splitPage("Vendor matrix", 20), splitPage("Vendor matrix", 30),
+		splitPage(0), splitPage(10), splitPage(20), splitPage(30),
 	}}
 	if got := CollectDuplicateTitleFindings(in); len(got) != 0 {
 		t.Errorf("DUPLICATE_TITLE raised on split pages: %+v", got)

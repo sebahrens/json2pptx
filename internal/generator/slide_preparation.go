@@ -526,47 +526,13 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 			found = false
 		}
 		if !found {
-			available := resolver.Keys()
-			slog.Warn("placeholder not found in layout",
-				slog.String("placeholder_id", item.PlaceholderID),
-				slog.String("layout_id", layoutID),
-				slog.Any("available", available),
-			)
-			warnings = append(warnings, PlaceholderNotFoundError(item.PlaceholderID, layoutID, available))
-			ctx.emitPlaceholderNotFound(item.PlaceholderID, layoutID, available, slideIndex, j)
-			// Non-empty text that lands nowhere is dropped content, not just a
-			// resolution warning: without a CONTENT_DROPPED finding the caller
-			// reports success on a slide missing the author's copy
-			// (go-slide-creator-lhq6).
-			if contentItemHasText(item) {
-				ctx.emitFitFinding(patterns.ContentDroppedNoPlaceholder(
-					slidepath.ContentIndex(slideIndex, j),
-					fmt.Sprintf("content block %d (%s)", j+1, item.Type),
-					item.PlaceholderID, layoutID, available))
-			}
+			warnings = append(warnings, ctx.reportPlaceholderNotFound(item, resolver, layoutID, slideIndex, j))
 			continue
 		}
 
 		// Log non-exact resolutions for observability.
 		if tier != TierExact {
-			resolvedName := slide.CommonSlideData.ShapeTree.Shapes[shapeIdx].NonVisualProperties.ConnectionNonVisual.Name
-			logFallbackResolution(item.PlaceholderID, resolvedName, tier, layoutID)
-
-			// Emit info-level fit finding when subtitle is remapped to a body placeholder.
-			if item.PlaceholderID == "subtitle" && tier == TierSemantic {
-				ctx.emitFitFinding(patterns.FitFinding{
-					ValidationError: patterns.ValidationError{
-						Path:    slidepath.ContentField(slideIndex, j, "placeholder_id"),
-						Code:    patterns.ErrCodePlaceholderRemapped,
-						Message: fmt.Sprintf("slide %d: placeholder \"subtitle\" remapped to \"%s\" (layout %q has no subTitle placeholder)", slideIndex+1, resolvedName, layoutID),
-						Fix: &patterns.FixSuggestion{
-							Kind:   "remap_placeholder",
-							Params: map[string]any{"from": "subtitle", "to": resolvedName, "available_placeholders": resolver.Keys()},
-						},
-					},
-					Action: "info",
-				})
-			}
+			ctx.reportFallbackResolution(slide, item, resolver, shapeIdx, tier, layoutID, slideIndex, j)
 		}
 
 		if firstIdx, claimed := claimedTextShapes[shapeIdx]; claimed && contentItemHasText(item) {
@@ -607,6 +573,52 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 	alignSiblingBodyColumns(slide, content, layoutID)
 
 	return warnings
+}
+
+// reportPlaceholderNotFound logs and reports a content block whose placeholder
+// the layout lacks, and returns the warning for it.
+func (ctx *singlePassContext) reportPlaceholderNotFound(item ContentItem, resolver *placeholderResolver, layoutID string, slideIndex, j int) string {
+	available := resolver.Keys()
+	slog.Warn("placeholder not found in layout",
+		slog.String("placeholder_id", item.PlaceholderID),
+		slog.String("layout_id", layoutID),
+		slog.Any("available", available),
+	)
+	ctx.emitPlaceholderNotFound(item.PlaceholderID, layoutID, available, slideIndex, j)
+	// Non-empty text that lands nowhere is dropped content, not just a
+	// resolution warning: without a CONTENT_DROPPED finding the caller
+	// reports success on a slide missing the author's copy
+	// (go-slide-creator-lhq6).
+	if contentItemHasText(item) {
+		ctx.emitFitFinding(patterns.ContentDroppedNoPlaceholder(
+			slidepath.ContentIndex(slideIndex, j),
+			fmt.Sprintf("content block %d (%s)", j+1, item.Type),
+			item.PlaceholderID, layoutID, available))
+	}
+	return PlaceholderNotFoundError(item.PlaceholderID, layoutID, available)
+}
+
+// reportFallbackResolution logs a placeholder that resolved by a fallback tier
+// and, when a subtitle is remapped to a body placeholder, emits the info finding.
+func (ctx *singlePassContext) reportFallbackResolution(slide *slideXML, item ContentItem, resolver *placeholderResolver, shapeIdx int, tier ResolutionTier, layoutID string, slideIndex, j int) {
+	resolvedName := slide.CommonSlideData.ShapeTree.Shapes[shapeIdx].NonVisualProperties.ConnectionNonVisual.Name
+	logFallbackResolution(item.PlaceholderID, resolvedName, tier, layoutID)
+
+	// Emit info-level fit finding when subtitle is remapped to a body placeholder.
+	if item.PlaceholderID == "subtitle" && tier == TierSemantic {
+		ctx.emitFitFinding(patterns.FitFinding{
+			ValidationError: patterns.ValidationError{
+				Path:    slidepath.ContentField(slideIndex, j, "placeholder_id"),
+				Code:    patterns.ErrCodePlaceholderRemapped,
+				Message: fmt.Sprintf("slide %d: placeholder \"subtitle\" remapped to \"%s\" (layout %q has no subTitle placeholder)", slideIndex+1, resolvedName, layoutID),
+				Fix: &patterns.FixSuggestion{
+					Kind:   "remap_placeholder",
+					Params: map[string]any{"from": "subtitle", "to": resolvedName, "available_placeholders": resolver.Keys()},
+				},
+			},
+			Action: "info",
+		})
+	}
 }
 
 // subtitleAndTitleIndices finds the subtitle item and the title item that

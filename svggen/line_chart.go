@@ -768,120 +768,134 @@ func (lc *LineChart) drawLines(data ChartData, plotArea Rect, xScale Scale, ySca
 	}
 	for _, seriesIdx := range order {
 		series := data.Series[seriesIdx]
-		emphasised := seriesHighlighted(data, seriesIdx)
-		lineConfig := DefaultLineSeriesConfig()
-		lineConfig.FillOpaque = opaqueAreas
-		lineConfig.Color = colors[seriesIdx%len(colors)]
-		lineConfig.MarkerFillColor = lineConfig.Color
-		lineConfig.StrokeWidth = lc.config.StrokeWidth
-		lineConfig.ShowMarkers = lc.config.ShowMarkers
-		if !emphasised {
-			// Grey context: a thin line without markers or values.
-			lineConfig.StrokeWidth = contextStrokeWidth(lc.config.StrokeWidth)
-			lineConfig.ShowMarkers = false
-		}
-		lineConfig.MarkerSize = lc.config.MarkerSize
-		lineConfig.Smooth = lc.config.Smooth
-		lineConfig.Tension = lc.config.Tension
-		lineConfig.FillArea = lc.config.FillArea
-		lineConfig.FillColor = colors[seriesIdx%len(colors)]
-		lineConfig.FillOpacity = lc.config.FillOpacity
-		lineConfig.ShowValues = lc.config.ShowValues && emphasised
-		lineConfig.ValueFormat = lineValueFormat
-		lineConfig.ValueFmt = lc.config.ValueFmt
-
-		if series.Color != nil {
-			lineConfig.Color = *series.Color
-			lineConfig.FillColor = *series.Color
-			lineConfig.MarkerFillColor = *series.Color
-		}
+		lineConfig := lc.seriesLineConfig(data, series, seriesIdx, colors, lineValueFormat, opaqueAreas)
 
 		ls := NewLineSeries(b, lineConfig)
 
 		adjustedYScale := NewLinearScale(yScale.domainMin, yScale.domainMax)
 		adjustedYScale.SetRangeLinear(plotArea.Y+plotArea.H, plotArea.Y)
 
-		// Create adjusted scales for plot area based on scale type
-		switch xs := xScale.(type) {
-		case *CategoricalScale:
-			points := make([]DataPoint, len(series.Values))
-			for i, v := range series.Values {
-				cat := data.Categories[i%len(data.Categories)]
-				points[i] = DataPoint{
-					XCategory: cat,
-					Y:         v,
-				}
+		lc.drawSeriesOnScale(ls, xScale, data, series, seriesIdx, plotArea, adjustedYScale, baseY)
+	}
+}
+
+// seriesLineConfig is the line configuration of one series: the chart's own
+// settings, a grey context line when another series is highlighted, and the
+// series' own colour when it has one.
+func (lc *LineChart) seriesLineConfig(data ChartData, series ChartSeries, seriesIdx int, colors []Color, lineValueFormat string, opaqueAreas bool) LineSeriesConfig {
+	emphasised := seriesHighlighted(data, seriesIdx)
+	lineConfig := DefaultLineSeriesConfig()
+	lineConfig.FillOpaque = opaqueAreas
+	lineConfig.Color = colors[seriesIdx%len(colors)]
+	lineConfig.MarkerFillColor = lineConfig.Color
+	lineConfig.StrokeWidth = lc.config.StrokeWidth
+	lineConfig.ShowMarkers = lc.config.ShowMarkers
+	if !emphasised {
+		// Grey context: a thin line without markers or values.
+		lineConfig.StrokeWidth = contextStrokeWidth(lc.config.StrokeWidth)
+		lineConfig.ShowMarkers = false
+	}
+	lineConfig.MarkerSize = lc.config.MarkerSize
+	lineConfig.Smooth = lc.config.Smooth
+	lineConfig.Tension = lc.config.Tension
+	lineConfig.FillArea = lc.config.FillArea
+	lineConfig.FillColor = colors[seriesIdx%len(colors)]
+	lineConfig.FillOpacity = lc.config.FillOpacity
+	lineConfig.ShowValues = lc.config.ShowValues && emphasised
+	lineConfig.ValueFormat = lineValueFormat
+	lineConfig.ValueFmt = lc.config.ValueFmt
+
+	if series.Color != nil {
+		lineConfig.Color = *series.Color
+		lineConfig.FillColor = *series.Color
+		lineConfig.MarkerFillColor = *series.Color
+	}
+	return lineConfig
+}
+
+// drawSeriesOnScale draws one series with the plot-area scales its x scale
+// calls for: categories, timestamps or numbers.
+func (lc *LineChart) drawSeriesOnScale(ls *LineSeries, xScale Scale, data ChartData, series ChartSeries, seriesIdx int, plotArea Rect, adjustedYScale *LinearScale, baseY float64) {
+	b := lc.builder
+	// Create adjusted scales for plot area based on scale type
+	switch xScale.(type) {
+	case *CategoricalScale:
+		points := make([]DataPoint, len(series.Values))
+		for i, v := range series.Values {
+			cat := data.Categories[i%len(data.Categories)]
+			points[i] = DataPoint{
+				XCategory: cat,
+				Y:         v,
 			}
-
-			adjustedXScale := NewCategoricalScale(data.Categories)
-			adjustedXScale.SetRangeCategorical(plotArea.X, plotArea.X+plotArea.W)
-
-			setLabelValues(points, series.labelValues)
-			ls.DrawCategorical(points, adjustedXScale, adjustedYScale, baseY)
-			_ = xs
-
-		case *TimeScale:
-			// Handle time-series data
-			timeValues, err := series.GetTimeValues()
-			if err != nil {
-				b.AddFinding(Finding{
-					Field:    fmt.Sprintf("data.series[%d].time_strings", seriesIdx),
-					Code:     FindingInvalidTimeFormat,
-					Message:  fmt.Sprintf("time series %d skipped — unparseable time values: %v", seriesIdx, err),
-					Severity: "warning",
-					Fix: &FixSuggestion{
-						Kind:   FixKindReplaceValue,
-						Params: map[string]any{"series_index": seriesIdx, "error": err.Error()},
-					},
-				})
-				continue
-			}
-			if len(timeValues) == 0 {
-				continue
-			}
-
-			points := make([]DataPoint, len(series.Values))
-			for i, v := range series.Values {
-				ts := int64(0)
-				if i < len(timeValues) {
-					ts = timeValues[i]
-				}
-				points[i] = DataPoint{
-					X: float64(ts), // Store timestamp as X for linear drawing
-					Y: v,
-				}
-			}
-
-			tMin, tMax := lc.calculateTimeDomain(data)
-			// Convert time scale to linear for drawing (X is now timestamp)
-			adjustedXScale := NewLinearScale(float64(tMin), float64(tMax))
-			adjustedXScale.SetRangeLinear(plotArea.X, plotArea.X+plotArea.W)
-
-			setLabelValues(points, series.labelValues)
-			ls.DrawLinear(points, adjustedXScale, adjustedYScale, baseY)
-
-		case *LinearScale:
-			points := make([]DataPoint, len(series.Values))
-			for i, v := range series.Values {
-				x := 0.0
-				if i < len(series.XValues) {
-					x = series.XValues[i]
-				} else {
-					x = float64(i)
-				}
-				points[i] = DataPoint{
-					X: x,
-					Y: v,
-				}
-			}
-
-			xMin, xMax := lc.calculateXDomain(data)
-			adjustedXScale := NewLinearScale(xMin, xMax)
-			adjustedXScale.SetRangeLinear(plotArea.X, plotArea.X+plotArea.W)
-
-			setLabelValues(points, series.labelValues)
-			ls.DrawLinear(points, adjustedXScale, adjustedYScale, baseY)
 		}
+
+		adjustedXScale := NewCategoricalScale(data.Categories)
+		adjustedXScale.SetRangeCategorical(plotArea.X, plotArea.X+plotArea.W)
+
+		setLabelValues(points, series.labelValues)
+		ls.DrawCategorical(points, adjustedXScale, adjustedYScale, baseY)
+
+	case *TimeScale:
+		// Handle time-series data
+		timeValues, err := series.GetTimeValues()
+		if err != nil {
+			b.AddFinding(Finding{
+				Field:    fmt.Sprintf("data.series[%d].time_strings", seriesIdx),
+				Code:     FindingInvalidTimeFormat,
+				Message:  fmt.Sprintf("time series %d skipped — unparseable time values: %v", seriesIdx, err),
+				Severity: "warning",
+				Fix: &FixSuggestion{
+					Kind:   FixKindReplaceValue,
+					Params: map[string]any{"series_index": seriesIdx, "error": err.Error()},
+				},
+			})
+			return
+		}
+		if len(timeValues) == 0 {
+			return
+		}
+
+		points := make([]DataPoint, len(series.Values))
+		for i, v := range series.Values {
+			ts := int64(0)
+			if i < len(timeValues) {
+				ts = timeValues[i]
+			}
+			points[i] = DataPoint{
+				X: float64(ts), // Store timestamp as X for linear drawing
+				Y: v,
+			}
+		}
+
+		tMin, tMax := lc.calculateTimeDomain(data)
+		// Convert time scale to linear for drawing (X is now timestamp)
+		adjustedXScale := NewLinearScale(float64(tMin), float64(tMax))
+		adjustedXScale.SetRangeLinear(plotArea.X, plotArea.X+plotArea.W)
+
+		setLabelValues(points, series.labelValues)
+		ls.DrawLinear(points, adjustedXScale, adjustedYScale, baseY)
+
+	case *LinearScale:
+		points := make([]DataPoint, len(series.Values))
+		for i, v := range series.Values {
+			x := 0.0
+			if i < len(series.XValues) {
+				x = series.XValues[i]
+			} else {
+				x = float64(i)
+			}
+			points[i] = DataPoint{
+				X: x,
+				Y: v,
+			}
+		}
+
+		xMin, xMax := lc.calculateXDomain(data)
+		adjustedXScale := NewLinearScale(xMin, xMax)
+		adjustedXScale.SetRangeLinear(plotArea.X, plotArea.X+plotArea.W)
+
+		setLabelValues(points, series.labelValues)
+		ls.DrawLinear(points, adjustedXScale, adjustedYScale, baseY)
 	}
 }
 

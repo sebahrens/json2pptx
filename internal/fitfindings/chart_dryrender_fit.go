@@ -224,51 +224,7 @@ func collectChartDryRenderFindingsPerSlide(
 		// Placeholder content charts/diagrams use the same JSON Pointer
 		// grammar as shape-grid findings and repair_slide.
 		for contentIdx, item := range slide.Content {
-			bounds := tablePlaceholderBounds(item.PlaceholderID, layout)
-			switch item.Type {
-			case "chart":
-				if item.ChartValue == nil {
-					continue
-				}
-				// ToDiagramSpec is the SAME conversion the render path runs: a
-				// dry run must validate the payload the renderer builds, not
-				// the authored shorthand (go-slide-creator-r87g).
-				spec := tmpl.Apply(generator.WithoutDuplicateChartTitle(item.ChartValue.ToDiagramSpec(), slideTitle), false)
-				path := slidepath.ContentField(slideIdx, contentIdx, "chart_value")
-				// With chart_output native a simple chart is written as an
-				// editable chart part: the picture analysis (negative slices
-				// dropped, labels clipped) describes a drawing that is not in
-				// the deck, so it is not raised (go-slide-creator-h4jqf).
-				if input.ChartOutput == generator.ChartOutputNative && generator.NativeChartWritten(spec) {
-					// The native chart drops negative pie slices as the
-					// picture does, so that one finding still holds.
-					for _, f := range DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode) {
-						if f.Code == "chart.negative_pie_slice" {
-							findings = append(findings, f)
-						}
-					}
-					continue
-				}
-				findings = append(findings,
-					DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
-			case "diagram":
-				if item.DiagramValue == nil {
-					continue
-				}
-				path := slidepath.ContentField(slideIdx, contentIdx, "diagram_value")
-				findings = append(findings,
-					DryRenderSpecInBounds(tmpl.Apply(generator.WithoutDuplicateChartTitle(item.DiagramValue, slideTitle), false), themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
-				// Native diagrams: lay the shapes out in this template's
-				// placeholder and run generation's written-scale scan, so a
-				// refusal generate would raise is an error here first
-				// (go-slide-creator-y72c3).
-				findings = append(findings, generator.NativeDiagramReadabilityPreflight(
-					item.DiagramValue, bounds, bodyFont, themeColors, viewingMode, path)...)
-				// ... and the words its shapes break mid-word
-				// (go-slide-creator-v74wv).
-				findings = append(findings, generator.NativeDiagramWordFitPreflight(
-					item.DiagramValue, bounds, bodyFont, themeColors, path)...)
-			}
+			findings = append(findings, contentItemDryRenderFindings(item, input.ChartOutput, slideIdx, contentIdx, layout, slideTitle, themeColors, bodyFont, strictFit, viewingMode, tmpl)...)
 		}
 
 		// Shape-grid diagram surfaces. Paths use the slidepath JSON Pointer
@@ -299,6 +255,58 @@ func collectChartDryRenderFindingsPerSlide(
 		}
 	}
 	return chartFindingsAtAuthoredPaths(input, findings)
+}
+
+// contentItemDryRenderFindings dry-renders one placeholder content item: a
+// chart or a diagram. Other item types raise nothing.
+func contentItemDryRenderFindings(item ContentInput, chartOutput string, slideIdx, contentIdx int, layout *types.LayoutMetadata, slideTitle string, themeColors []types.ThemeColor, bodyFont, strictFit string, viewingMode tokens.ViewingMode, tmpl chartTemplateStyle) []patterns.FitFinding {
+	var findings []patterns.FitFinding
+	bounds := tablePlaceholderBounds(item.PlaceholderID, layout)
+	switch item.Type {
+	case "chart":
+		if item.ChartValue == nil {
+			return findings
+		}
+		// ToDiagramSpec is the SAME conversion the render path runs: a
+		// dry run must validate the payload the renderer builds, not
+		// the authored shorthand (go-slide-creator-r87g).
+		spec := tmpl.Apply(generator.WithoutDuplicateChartTitle(item.ChartValue.ToDiagramSpec(), slideTitle), false)
+		path := slidepath.ContentField(slideIdx, contentIdx, "chart_value")
+		// With chart_output native a simple chart is written as an
+		// editable chart part: the picture analysis (negative slices
+		// dropped, labels clipped) describes a drawing that is not in
+		// the deck, so it is not raised (go-slide-creator-h4jqf).
+		if chartOutput == generator.ChartOutputNative && generator.NativeChartWritten(spec) {
+			// The native chart drops negative pie slices as the
+			// picture does, so that one finding still holds.
+			for _, f := range DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode) {
+				if f.Code == "chart.negative_pie_slice" {
+					findings = append(findings, f)
+				}
+			}
+			return findings
+		}
+		findings = append(findings,
+			DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
+	case "diagram":
+		if item.DiagramValue == nil {
+			return findings
+		}
+		path := slidepath.ContentField(slideIdx, contentIdx, "diagram_value")
+		findings = append(findings,
+			DryRenderSpecInBounds(tmpl.Apply(generator.WithoutDuplicateChartTitle(item.DiagramValue, slideTitle), false), themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
+		// Native diagrams: lay the shapes out in this template's
+		// placeholder and run generation's written-scale scan, so a
+		// refusal generate would raise is an error here first
+		// (go-slide-creator-y72c3).
+		findings = append(findings, generator.NativeDiagramReadabilityPreflight(
+			item.DiagramValue, bounds, bodyFont, themeColors, viewingMode, path)...)
+		// ... and the words its shapes break mid-word
+		// (go-slide-creator-v74wv).
+		findings = append(findings, generator.NativeDiagramWordFitPreflight(
+			item.DiagramValue, bounds, bodyFont, themeColors, path)...)
+	}
+	return findings
 }
 
 // collectGridDryRenderFindings recursively walks a shape grid's rows and cells,

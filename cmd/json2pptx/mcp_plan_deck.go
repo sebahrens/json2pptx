@@ -59,33 +59,21 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 
 	// Without slide_budget the plan takes the slide count the brief states
 	// ("8 slides"), else the default of 10.
-	slideBudget, budgetExplicit := 10, false
-	if sb, ok := request.GetArguments()["slide_budget"]; ok && sb != nil {
-		f, isNum := sb.(float64)
-		if !isNum || f != math.Trunc(f) || f < 3 || f > 30 {
-			return argInvalidValue("plan_deck", "INVALID_PARAMETER", "slide_budget", fmt.Sprintf("slide_budget must be a whole number of slides from 3 to 30, got %v", sb), "integer", 10, nextCallRetry("plan_deck", "slide_budget")), nil
-		}
-		slideBudget, budgetExplicit = int(f), true
+	slideBudget, budgetExplicit, badBudget := planDeckSlideBudget(request)
+	if badBudget != nil {
+		return badBudget, nil
 	}
 
-	audience := ""
-	if a, ok := request.GetArguments()["audience"]; ok {
-		if s, ok := a.(string); ok {
-			audience = s
-		}
-	}
+	audience, _ := request.GetArguments()["audience"].(string)
 
 	var mustInclude []string
 	if bad := decodeOptionalArg(request, "plan_deck", "must_include", &mustInclude, "array of pattern names", []string{"kpi-3up"}); bad != nil {
 		return bad, nil
 	}
 
-	format := "raw"
-	if f, ok := request.GetArguments()["format"].(string); ok && f != "" {
-		format = f
-	}
-	if format != "raw" && format != deckplan.FormatDeckSpec {
-		return argInvalidValue("plan_deck", "INVALID_PARAMETER", "format", fmt.Sprintf("format must be \"raw\" or %q, got %q", deckplan.FormatDeckSpec, format), "string", deckplan.FormatDeckSpec, nextCallRetry("plan_deck", "format")), nil
+	format, badFormat := planDeckFormat(request)
+	if badFormat != nil {
+		return badFormat, nil
 	}
 
 	// Validate must_include patterns exist.
@@ -158,6 +146,33 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err), nextCallRetry("plan_deck", "brief")), nil
 	}
 	return mcpResult, nil
+}
+
+// planDeckSlideBudget reads slide_budget: the default 10 when absent, else a
+// whole number from 3 to 30 (explicit true), else an invalid-value result.
+func planDeckSlideBudget(request mcp.CallToolRequest) (budget int, explicit bool, bad *mcp.CallToolResult) {
+	sb, ok := request.GetArguments()["slide_budget"]
+	if !ok || sb == nil {
+		return 10, false, nil
+	}
+	f, isNum := sb.(float64)
+	if !isNum || f != math.Trunc(f) || f < 3 || f > 30 {
+		return 0, false, argInvalidValue("plan_deck", "INVALID_PARAMETER", "slide_budget", fmt.Sprintf("slide_budget must be a whole number of slides from 3 to 30, got %v", sb), "integer", 10, nextCallRetry("plan_deck", "slide_budget"))
+	}
+	return int(f), true, nil
+}
+
+// planDeckFormat reads format: "raw" by default, else "raw" or the deckspec
+// format, else an invalid-value result.
+func planDeckFormat(request mcp.CallToolRequest) (string, *mcp.CallToolResult) {
+	format := "raw"
+	if f, ok := request.GetArguments()["format"].(string); ok && f != "" {
+		format = f
+	}
+	if format != "raw" && format != deckplan.FormatDeckSpec {
+		return "", argInvalidValue("plan_deck", "INVALID_PARAMETER", "format", fmt.Sprintf("format must be \"raw\" or %q, got %q", deckplan.FormatDeckSpec, format), "string", deckplan.FormatDeckSpec, nextCallRetry("plan_deck", "format"))
+	}
+	return format, nil
 }
 
 // planDeckSpecResult fingerprints and wraps a format:"deckspec" plan.

@@ -176,45 +176,20 @@ func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any,
 // stem, on whichever side is free. It returns the index of a marker whose
 // label cannot be cleared, or -1 (go-slide-creator-s6jpb).
 func spectrumClearStems(l *spectrumLayout, ms []map[string]any, margin, axisW, frameW float64) int {
-	const pad = 4.0
 	x := make([]float64, len(ms))
 	for i, m := range ms {
 		x[i] = margin + visualNum(m, "position")*axisW
 	}
-	overlapsLane := func(k int, left float64) bool {
-		for j := range ms {
-			if j != k && l.laneOf[j] == l.laneOf[k] && left < l.lefts[j]+l.widths[j]+8 && l.lefts[j] < left+l.widths[k]+8 {
-				return true
-			}
-		}
-		return false
-	}
-	// A moved label must not cover the stem of any marker in a higher lane.
-	coversStem := func(k int, left float64) bool {
-		for j := range ms {
-			if j != k && l.laneOf[j] > l.laneOf[k] && x[j] > left-pad && x[j] < left+l.widths[k]+pad {
-				return true
-			}
-		}
-		return false
-	}
+	sc := &spectrumStemClearer{l: l, n: len(ms), x: x}
 	for pass := 0; pass < len(ms)+1; pass++ {
 		moved := false
 		for k := range ms {
 			for i := range ms {
-				if l.laneOf[i] <= l.laneOf[k] || x[i] <= l.lefts[k]-pad || x[i] >= l.lefts[k]+l.widths[k]+pad {
+				if !sc.stemCrossesLabel(i, k) {
 					continue
 				}
 				// The stem of i crosses label k: put k beside it.
-				best, found := 0.0, false
-				for _, left := range []float64{x[i] - pad - l.widths[k], x[i] + pad} {
-					if left < 0 || left+l.widths[k] > frameW || overlapsLane(k, left) || coversStem(k, left) {
-						continue
-					}
-					if !found || math.Abs(left-l.lefts[k]) < math.Abs(best-l.lefts[k]) {
-						best, found = left, true
-					}
-				}
+				best, found := sc.besideStem(k, i, frameW)
 				if !found {
 					return k
 				}
@@ -227,6 +202,61 @@ func spectrumClearStems(l *spectrumLayout, ms []map[string]any, margin, axisW, f
 		}
 	}
 	return -1
+}
+
+// spectrumStemPad is the clearance kept between a stem and a label.
+const spectrumStemPad = 4.0
+
+// spectrumStemClearer holds what spectrumClearStems tests a label move against:
+// the layout, the marker count and each marker's stem x.
+type spectrumStemClearer struct {
+	l *spectrumLayout
+	n int
+	x []float64
+}
+
+// stemCrossesLabel reports whether the stem of marker i runs through the label
+// of marker k, which sits in a lower lane.
+func (sc *spectrumStemClearer) stemCrossesLabel(i, k int) bool {
+	l := sc.l
+	return l.laneOf[i] > l.laneOf[k] && sc.x[i] > l.lefts[k]-spectrumStemPad && sc.x[i] < l.lefts[k]+l.widths[k]+spectrumStemPad
+}
+
+func (sc *spectrumStemClearer) overlapsLane(k int, left float64) bool {
+	l := sc.l
+	for j := 0; j < sc.n; j++ {
+		if j != k && l.laneOf[j] == l.laneOf[k] && left < l.lefts[j]+l.widths[j]+8 && l.lefts[j] < left+l.widths[k]+8 {
+			return true
+		}
+	}
+	return false
+}
+
+// coversStem reports whether a moved label would cover the stem of any marker
+// in a higher lane.
+func (sc *spectrumStemClearer) coversStem(k int, left float64) bool {
+	l := sc.l
+	for j := 0; j < sc.n; j++ {
+		if j != k && l.laneOf[j] > l.laneOf[k] && sc.x[j] > left-spectrumStemPad && sc.x[j] < left+l.widths[k]+spectrumStemPad {
+			return true
+		}
+	}
+	return false
+}
+
+// besideStem finds the free position for label k beside the stem of marker i,
+// nearest its current one.
+func (sc *spectrumStemClearer) besideStem(k, i int, frameW float64) (best float64, found bool) {
+	l := sc.l
+	for _, left := range []float64{sc.x[i] - spectrumStemPad - l.widths[k], sc.x[i] + spectrumStemPad} {
+		if left < 0 || left+l.widths[k] > frameW || sc.overlapsLane(k, left) || sc.coversStem(k, left) {
+			continue
+		}
+		if !found || math.Abs(left-l.lefts[k]) < math.Abs(best-l.lefts[k]) {
+			best, found = left, true
+		}
+	}
+	return best, found
 }
 
 func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {

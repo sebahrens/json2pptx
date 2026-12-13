@@ -1190,6 +1190,13 @@ func layoutRejectedForSlide(layout types.LayoutMetadata, slide types.SlideDefini
 		// layout (Blank) dropped its title (go-slide-creator-angf5).
 		return true
 	}
+	return layoutRejectedForSectionTitle(layout, slide)
+}
+
+// layoutRejectedForSectionTitle holds the rejections for a divider's or a
+// titled slide's title slot: no title slot at all, or a title positioned off
+// the standard title-above-content place.
+func layoutRejectedForSectionTitle(layout types.LayoutMetadata, slide types.SlideDefinition) bool {
 	// A divider on a layout with no title slot at all (a "Thank You" layout that
 	// is only artwork) drops its title and refuses the deck. A layout tagged
 	// title-hidden / title-at-bottom does have a title, placed by design, and a

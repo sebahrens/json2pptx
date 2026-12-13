@@ -287,10 +287,10 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		TypicalFields:   []string{"title", "decisions", "decisions_label"},
 	},
 	KindPlainList: {
-		Kind:            KindPlainList,
-		Summary:         "A short plain list at body size: 3–8 items, each a lead and optional support, with no numbers or status markers (references, principles, exclusions, definitions). Not agenda, checklist or sources.",
-		RequiredFields:  []string{"items"},
-		TypicalFields:   []string{"title", "takeaway"},
+		Kind:           KindPlainList,
+		Summary:        "A short plain list at body size: 3–8 items, each a lead and optional support, with no numbers or status markers (references, principles, exclusions, definitions). Not agenda, checklist or sources.",
+		RequiredFields: []string{"items"},
+		TypicalFields:  []string{"title", "takeaway"},
 	},
 	KindClosing: {
 		Kind:           KindClosing,

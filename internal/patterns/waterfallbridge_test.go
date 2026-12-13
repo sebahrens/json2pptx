@@ -637,9 +637,9 @@ func waterfallBarFillForLabel(t *testing.T, grid *jsonschema.ShapeGridInput, lab
 }
 
 // wbColumnRows returns the rows of a column's sub-grid from the bar band.
-func wbColumnRows(t *testing.T, grid *jsonschema.ShapeGridInput, barRowIdx, col int) []jsonschema.GridRowInput {
+func wbColumnRows(t *testing.T, grid *jsonschema.ShapeGridInput, col int) []jsonschema.GridRowInput {
 	t.Helper()
-	cell := grid.Rows[barRowIdx].Cells[col]
+	cell := grid.Rows[0].Cells[col]
 	if cell == nil || cell.Grid == nil {
 		t.Fatalf("column %d has no sub-grid", col)
 	}
@@ -675,7 +675,7 @@ func TestWaterfallBridge_ThinBarLabelHugsItsBar(t *testing.T) {
 
 	// The −4 column's label cannot fit its bar, so it lands in a spacer.
 	var outside json.RawMessage
-	for _, row := range wbColumnRows(t, grid, 0, 2) {
+	for _, row := range wbColumnRows(t, grid, 2) {
 		for _, c := range row.Cells {
 			if c == nil || c.Shape == nil || len(c.Shape.Text) == 0 {
 				continue
@@ -786,7 +786,7 @@ func TestWaterfallBridge_HeadroomAndOutsideLabels(t *testing.T) {
 	grid := mustExpand(t, p, ctx, validWaterfallBridgeValues(), nil)
 	areaPt := waterfallBarAreaPt(ctx)
 	for col := range grid.Rows[0].Cells {
-		rows := wbColumnRows(t, grid, 0, col)
+		rows := wbColumnRows(t, grid, col)
 		if rows[0].Height*areaPt/100 < wbMinHeadroomPt-0.01 {
 			t.Errorf("column %d: top spacer %.1fpt is thinner than the 0.5 cm inset", col, rows[0].Height*areaPt/100)
 		}
@@ -798,7 +798,7 @@ func TestWaterfallBridge_HeadroomAndOutsideLabels(t *testing.T) {
 	}
 	// Decreases put their label below the bar (top-anchored in the spacer).
 	var below bool
-	for _, r := range wbColumnRows(t, grid, 0, 1) {
+	for _, r := range wbColumnRows(t, grid, 1) {
 		for _, c := range r.Cells {
 			if c != nil && c.Shape != nil && len(c.Shape.Text) > 0 && wbTextObj(t, c.Shape.Text).VerticalAlign == "t" {
 				below = true

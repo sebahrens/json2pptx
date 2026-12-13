@@ -284,10 +284,8 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// the deck; a compiled DeckSpec reaches the runner without that check, so a
 	// raw_json2pptx slide with transition "teleport" rendered with the value
 	// silently ignored. Partial mode renders what it can.
-	if !opts.Partial {
-		if refusal := deckEnumRefusal(input); refusal != nil {
-			return res, cleanup, refusal
-		}
+	if refusal := enumRefusalUnlessPartial(input, opts.Partial); refusal != nil {
+		return res, cleanup, refusal
 	}
 
 	// Text-fit checking via strict_fit. Runs AFTER template analysis and
@@ -295,13 +293,11 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// SAME layout-aware bounds generation renders. Strict mode aborts on
 	// refuse-class findings; the caller reports them (they are part of
 	// each caller's error shape).
-	if strictFit != "off" {
-		rawFindings, refuseErr := evaluateStrictFit(input, strictFit, templateLayouts, slideWidth, slideHeight, &templateTheme)
-		if refuseErr != nil {
-			return res, cleanup, &StrictFitRefusal{Findings: rawFindings, Err: refuseErr}
-		}
-		res.StrictFitFindings = append(res.StrictFitFindings, rawFindings...)
+	strictFindings, strictErr := runnerStrictFit(input, strictFit, templateLayouts, slideWidth, slideHeight, &templateTheme)
+	if strictErr != nil {
+		return res, cleanup, strictErr
 	}
+	res.StrictFitFindings = append(res.StrictFitFindings, strictFindings...)
 
 	// Caller-supplied pre-conversion step (e.g. URL / relative-asset resolution
 	// on input.Slides). Runs in the position the CLI path uses,
@@ -363,10 +359,8 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		// The conversion's own refusal, when it made one, stays in the chain for
 		// the callers that read its type. Partial mode renders what it can
 		// instead, and reports each slide it skips.
-		if !opts.Partial {
-			if refusal := deckStructuralRefusal(input, templateLayouts, templateTheme, templateMetadata, slideWidth, slideHeight, convErr); refusal != nil {
-				return res, cleanup, refusal
-			}
+		if refusal := structuralRefusalUnlessPartial(input, templateLayouts, templateTheme, templateMetadata, slideWidth, slideHeight, convErr, opts.Partial); refusal != nil {
+			return res, cleanup, refusal
 		}
 		if convErr != nil {
 			return res, cleanup, fmt.Errorf("invalid slide specification: %w", convErr)
@@ -438,6 +432,37 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	}
 
 	return res, cleanup, nil
+}
+
+// enumRefusalUnlessPartial is deckEnumRefusal, skipped in partial mode, which
+// renders what it can.
+func enumRefusalUnlessPartial(input *PresentationInput, partial bool) error {
+	if partial {
+		return nil
+	}
+	return deckEnumRefusal(input)
+}
+
+// structuralRefusalUnlessPartial is deckStructuralRefusal, skipped in partial
+// mode, which renders what it can and reports each slide it skips.
+func structuralRefusalUnlessPartial(input *PresentationInput, layouts []types.LayoutMetadata, theme types.ThemeInfo, metadata *types.TemplateMetadata, slideWidth, slideHeight int64, convErr error, partial bool) error {
+	if partial {
+		return nil
+	}
+	return deckStructuralRefusal(input, layouts, theme, metadata, slideWidth, slideHeight, convErr)
+}
+
+// runnerStrictFit runs the strict_fit text-fit check. It returns the findings
+// and, when strict mode refuses, a *StrictFitRefusal; mode "off" checks nothing.
+func runnerStrictFit(input *PresentationInput, strictFit string, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo) ([]patterns.FitFinding, error) {
+	if strictFit == "off" {
+		return nil, nil
+	}
+	rawFindings, refuseErr := evaluateStrictFit(input, strictFit, layouts, slideWidth, slideHeight, theme)
+	if refuseErr != nil {
+		return nil, &StrictFitRefusal{Findings: rawFindings, Err: refuseErr}
+	}
+	return rawFindings, nil
 }
 
 // outputValidationRun carries what the output-validation hook saw while the

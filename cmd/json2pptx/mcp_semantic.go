@@ -1620,30 +1620,13 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	if errRes != nil {
 		return errRes, nil
 	}
-	if wantPreview && strings.TrimSpace(request.GetString("template_path", "")) != "" {
-		return argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "preview",
-			"preview renders on a registered template: drop template_path or preview", "boolean", false, nil), nil
-	}
-	if wantPreview && (len(kindFilter) == 0 || len(kindFilter) > maxPreviewImages) {
-		return argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "kinds",
-			fmt.Sprintf("preview renders one image per kind: name 1 to %d kinds", maxPreviewImages), "array", []string{"kpi_snapshot"},
-			&patterns.ToolCallSuggestion{Tool: "list_slide_kinds", ArgsTemplate: map[string]any{"kinds": []string{"kpi_snapshot"}, "preview": true}}), nil
+	if wantPreview {
+		if refusal := slideKindPreviewRefusal(request, kindFilter); refusal != nil {
+			return refusal, nil
+		}
 	}
 	layoutMenu := mc.slideKindTemplateLayouts(request, kindFilter, fieldFilter)
-	out := make([]slideKindListEntry, 0)
-	for _, k := range semantic.AllSlideKinds() {
-		if kindFilter != nil && !kindFilter[string(k)] {
-			continue
-		}
-		entry := slideKindEntry(k, kindFilter, fieldFilter)
-		if withBudgets {
-			entry.Budgets = slideKindBudgets(k, measured)
-		}
-		if layoutMenu != nil {
-			entry.TemplateLayouts = layoutMenu.ByKind[string(k)]
-		}
-		out = append(out, entry)
-	}
+	out := slideKindEntries(kindFilter, fieldFilter, withBudgets, measured, layoutMenu)
 	takeaway := map[string]any{"font_pt": 14, "max_lines": 1}
 	if !withBudgets {
 		// With budgets each kind's takeaway row carries the measured length.
@@ -1684,6 +1667,41 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal list_slide_kinds response: %v", err)), nil
 	}
 	return mcpResult, nil
+}
+
+// slideKindPreviewRefusal is the refusal for a preview request that cannot be
+// rendered: one on a template_path, or one that does not name 1 to
+// maxPreviewImages kinds. nil when the request can be previewed.
+func slideKindPreviewRefusal(request mcp.CallToolRequest, kindFilter map[string]bool) *mcp.CallToolResult {
+	if strings.TrimSpace(request.GetString("template_path", "")) != "" {
+		return argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "preview",
+			"preview renders on a registered template: drop template_path or preview", "boolean", false, nil)
+	}
+	if len(kindFilter) == 0 || len(kindFilter) > maxPreviewImages {
+		return argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "kinds",
+			fmt.Sprintf("preview renders one image per kind: name 1 to %d kinds", maxPreviewImages), "array", []string{"kpi_snapshot"},
+			&patterns.ToolCallSuggestion{Tool: "list_slide_kinds", ArgsTemplate: map[string]any{"kinds": []string{"kpi_snapshot"}, "preview": true}})
+	}
+	return nil
+}
+
+// slideKindEntries builds the list_slide_kinds rows for the selected kinds.
+func slideKindEntries(kindFilter, fieldFilter map[string]bool, withBudgets bool, measured templateTextBudgets, layoutMenu *semantic.TemplateLayoutMenu) []slideKindListEntry {
+	out := make([]slideKindListEntry, 0)
+	for _, k := range semantic.AllSlideKinds() {
+		if kindFilter != nil && !kindFilter[string(k)] {
+			continue
+		}
+		entry := slideKindEntry(k, kindFilter, fieldFilter)
+		if withBudgets {
+			entry.Budgets = slideKindBudgets(k, measured)
+		}
+		if layoutMenu != nil {
+			entry.TemplateLayouts = layoutMenu.ByKind[string(k)]
+		}
+		out = append(out, entry)
+	}
+	return out
 }
 
 // slideKindEntry builds one list_slide_kinds row: the catalogue fields, the

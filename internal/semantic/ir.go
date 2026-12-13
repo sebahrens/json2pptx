@@ -354,7 +354,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		pattern: slides.NextStepsPattern,
 	},
 	KindPlainList: {role: RoleEvidence, family: FamilyList, density: DensityMedium, layout: "content"},
-	KindClosing: {role: RoleClosing, family: FamilyStructural, density: DensityLight, layout: "closing"},
+	KindClosing:   {role: RoleClosing, family: FamilyStructural, density: DensityLight, layout: "closing"},
 	KindRegions: {
 		// Several visuals argue one claim together: evidence, and always dense.
 		// The family is the main region's (normalizeSlide), so a chart-led

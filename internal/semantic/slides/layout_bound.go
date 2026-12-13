@@ -572,21 +572,9 @@ func CompileOnLayout(kind string, in Input, cat KindLayouts) (slide *deckinput.S
 func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutcome {
 	var out BindOutcome
 	binder, bindable := kindBinders[kind]
-	candidates := cat[kind]
-	if only != "" {
-		candidates = slices.DeleteFunc(slices.Clone(candidates), func(l KindLayout) bool { return l.LayoutID != only })
-	}
+	candidates := bindCandidates(cat[kind], only)
 	if !bindable || len(candidates) == 0 {
 		return out
-	}
-	if only != "" {
-		// The author named this layout: how full the text leaves its frame
-		// is their call, only a text that does not fit is a miss
-		// (go-slide-creator-0asdh).
-		candidates = slices.Clone(candidates)
-		for i := range candidates {
-			candidates[i] = candidates[i].withoutFillGate()
-		}
 	}
 	if in.Title == "" && kind == "agenda" {
 		in.Title = AgendaDefaultTitle
@@ -603,13 +591,7 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	bestMisses, bestUnused := -1, -1
 	var fit BindOutcome
 	hasSource := strField(in.Body, "source") != ""
-	// The band's text: the takeaway, or the bottom line a summary writes as one.
-	bandText := in.Takeaway
-	for _, f := range authored {
-		if bandText == "" && f.Slot == slideTakeaway {
-			bandText = f.Text
-		}
-	}
+	bandText := bandTextOf(in, authored)
 	for _, l := range candidates {
 		l = l.BelowBand(in.Takeaway, hasSource)
 		if only == "" && l.RuleCrossesBand != nil && (bandText != "" || hasSource) && l.RuleCrossesBand(bandText, hasSource) {
@@ -643,6 +625,35 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 		return fit
 	}
 	return out
+}
+
+// bindCandidates are the layouts a slide may bind to: all of them, or, when
+// only is set, the one with that id (the author named it), with its fill gate
+// off.
+func bindCandidates(layouts []KindLayout, only string) []KindLayout {
+	if only == "" {
+		return layouts
+	}
+	candidates := slices.DeleteFunc(slices.Clone(layouts), func(l KindLayout) bool { return l.LayoutID != only })
+	// The author named this layout: how full the text leaves its frame
+	// is their call, only a text that does not fit is a miss
+	// (go-slide-creator-0asdh).
+	for i := range candidates {
+		candidates[i] = candidates[i].withoutFillGate()
+	}
+	return candidates
+}
+
+// bandTextOf is the band's text: the takeaway, or the bottom line a summary
+// writes as one.
+func bandTextOf(in Input, authored []slotField) string {
+	bandText := in.Takeaway
+	for _, f := range authored {
+		if bandText == "" && f.Slot == slideTakeaway {
+			bandText = f.Text
+		}
+	}
+	return bandText
 }
 
 // pictureSlotMisfit says why a layout that otherwise fits still cannot take the

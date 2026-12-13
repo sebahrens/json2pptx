@@ -678,37 +678,10 @@ func validateShapeGrid(grid *ShapeGridInput, slideNum int, resolved ...*shapegri
 			if cell == nil {
 				continue
 			}
-			if cell.Shape != nil {
-				counts.Shapes++
-				// Validate geometry name
-				if cell.Shape.Geometry == "" {
-					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: geometry is required", slideNum, rowIdx+1, cellIdx+1))
-				} else if !pptx.IsKnownGeometry(cell.Shape.Geometry) {
-					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: unknown geometry %q", slideNum, rowIdx+1, cellIdx+1, cell.Shape.Geometry))
-				}
-				if r := cell.Shape.Rotation; math.IsNaN(r) || math.Abs(r) > maxShapeRotationDeg {
-					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: rotation %g is out of range; rotation is in degrees, between -%d and %d", slideNum, rowIdx+1, cellIdx+1, r, maxShapeRotationDeg, maxShapeRotationDeg))
-				}
-				// Validate fill color
-				errors = appendShapeFillInputError(errors, cell.Shape.Fill, slideNum, rowIdx+1, cellIdx+1)
-				vw := validateShapeFillColor(cell.Shape.Fill, slideNum, rowIdx+1, cellIdx+1, &warnings)
-				valWarnings = append(valWarnings, vw...)
-			}
-			layerShapes, layerErrors := validateGridLayerShapes(cell.Layers, slideNum, rowIdx, cellIdx)
-			counts.Shapes += layerShapes
-			errors = append(errors, layerErrors...)
-			if cell.Table != nil {
-				counts.Shapes++
-				counts.Tables++
-
-			}
-			if cell.Diagram != nil {
-				counts.Shapes++
-				counts.Diagrams++
-				if cell.Diagram.Type == "" {
-					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: diagram type is required", slideNum, rowIdx+1, cellIdx+1))
-				}
-			}
+			cellErrs, cellWarns, cellValWarns := validateGridCell(cell, &counts, slideNum, rowIdx, cellIdx)
+			errors = append(errors, cellErrs...)
+			warnings = append(warnings, cellWarns...)
+			valWarnings = append(valWarnings, cellValWarns...)
 		}
 	}
 
@@ -720,6 +693,42 @@ func validateShapeGrid(grid *ShapeGridInput, slideNum int, resolved ...*shapegri
 	}
 	valWarnings = append(valWarnings, collectGridTableDensityResolved(grid, result, slidepath.ShapeGrid(slideNum-1), 0)...)
 	return
+}
+
+// validateGridCell checks one shape_grid cell (its shape, layers, table and
+// diagram), adding what it holds to counts.
+func validateGridCell(cell *GridCellInput, counts *gridContentCounts, slideNum, rowIdx, cellIdx int) (errors, warnings []string, valWarnings []*patterns.ValidationError) {
+	if cell.Shape != nil {
+		counts.Shapes++
+		// Validate geometry name
+		if cell.Shape.Geometry == "" {
+			errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: geometry is required", slideNum, rowIdx+1, cellIdx+1))
+		} else if !pptx.IsKnownGeometry(cell.Shape.Geometry) {
+			errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: unknown geometry %q", slideNum, rowIdx+1, cellIdx+1, cell.Shape.Geometry))
+		}
+		if r := cell.Shape.Rotation; math.IsNaN(r) || math.Abs(r) > maxShapeRotationDeg {
+			errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: rotation %g is out of range; rotation is in degrees, between -%d and %d", slideNum, rowIdx+1, cellIdx+1, r, maxShapeRotationDeg, maxShapeRotationDeg))
+		}
+		// Validate fill color
+		errors = appendShapeFillInputError(errors, cell.Shape.Fill, slideNum, rowIdx+1, cellIdx+1)
+		vw := validateShapeFillColor(cell.Shape.Fill, slideNum, rowIdx+1, cellIdx+1, &warnings)
+		valWarnings = append(valWarnings, vw...)
+	}
+	layerShapes, layerErrors := validateGridLayerShapes(cell.Layers, slideNum, rowIdx, cellIdx)
+	counts.Shapes += layerShapes
+	errors = append(errors, layerErrors...)
+	if cell.Table != nil {
+		counts.Shapes++
+		counts.Tables++
+	}
+	if cell.Diagram != nil {
+		counts.Shapes++
+		counts.Diagrams++
+		if cell.Diagram.Type == "" {
+			errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: diagram type is required", slideNum, rowIdx+1, cellIdx+1))
+		}
+	}
+	return errors, warnings, valWarnings
 }
 
 // validateGridLayerShapes checks the shapes of a cell's layers as a cell shape

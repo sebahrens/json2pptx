@@ -26,7 +26,7 @@ func lossBridge() *WaterfallBridgeValues {
 func wbColumnTexts(t *testing.T, g *jsonschema.ShapeGridInput, col int) []string {
 	t.Helper()
 	var out []string
-	for _, r := range wbColumnRows(t, g, 0, col) {
+	for _, r := range wbColumnRows(t, g, col) {
 		for _, c := range r.Cells {
 			if c != nil && c.Shape != nil && len(c.Shape.Text) > 0 {
 				out = append(out, string(c.Shape.Text))
@@ -55,7 +55,7 @@ func TestWaterfallBridge_CrossingZeroDrawsAZeroLine(t *testing.T) {
 	for col := range grid.Rows[0].Cells {
 		var full int
 		var total float64
-		for _, r := range wbColumnRows(t, grid, 0, col) {
+		for _, r := range wbColumnRows(t, grid, col) {
 			total += r.Height
 			if len(r.Cells) == 1 && r.Cells[0].ColSpan == 3 && r.Cells[0].Shape != nil && len(r.Cells[0].Shape.Text) == 0 &&
 				strings.Contains(string(r.Cells[0].Shape.Fill), "lumOff") {
@@ -73,7 +73,7 @@ func TestWaterfallBridge_CrossingZeroDrawsAZeroLine(t *testing.T) {
 	// A bridge that never goes below zero draws no zero line.
 	plain := mustExpand(t, p, ctx, validWaterfallBridgeValues(), nil)
 	for col := range plain.Rows[0].Cells {
-		for _, r := range wbColumnRows(t, plain, 0, col) {
+		for _, r := range wbColumnRows(t, plain, col) {
 			if len(r.Cells) == 1 && r.Cells[0].ColSpan == 3 && r.Cells[0].Shape != nil && len(r.Cells[0].Shape.Text) == 0 &&
 				strings.Contains(string(r.Cells[0].Shape.Fill), "lumOff") && r.Height > 0 {
 				// A bridge line spans all three columns only where the level

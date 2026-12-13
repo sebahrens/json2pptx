@@ -606,7 +606,7 @@ func excludeCornerArt(layout *types.LayoutMetadata, left, right, top, bottom, sl
 		}
 		if t := d.Y + d.Height + gap; d.Y+d.Height/2 <= top+(bottom-top)/2 && bottom-t >= (bottom-top)*6/10 {
 			if loss := (t - top) * (right - left); loss < bestLoss {
-				bestLoss, newLeft, newRight, newTop = loss, left, right, t
+				newLeft, newRight, newTop = left, right, t
 			}
 		}
 		left, right, top = newLeft, newRight, newTop

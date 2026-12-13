@@ -142,13 +142,7 @@ func unreadableAutofitFindingsFramed(slideXML string, mode tokens.ViewingMode, s
 			continue
 		}
 		effective := int(float64(smallest) * float64(scaleThousandths) / autofitScaleDenominator)
-		context := fmt.Sprintf("autofit %d%% to fit the shape", scaleThousandths*100/int(autofitScaleDenominator))
-		if !hasStoredScale {
-			context = "declared font size before any renderer shrink"
-		} else if scaleThousandths >= int(autofitScaleDenominator) {
-			// A size set outright so that peers share it (bmcApplyPeerSize).
-			context = "set below the body size so that every section fits at one size"
-		}
+		context := autofitFindingContext(scaleThousandths, hasStoredScale)
 		id := ""
 		if m := renderedShapeIDRE.FindStringSubmatch(shape); len(m) == 2 {
 			id = m[1]
@@ -163,30 +157,48 @@ func unreadableAutofitFindingsFramed(slideXML string, mode tokens.ViewingMode, s
 			MeasurementSource: "generated",
 			Context:           context,
 		}); f != nil {
-			// This scale is written into the output, not a preflight estimate.
-			// Below even the most compact footnote floor, no semantic role can
-			// make the populated text acceptable. Do not publish or suggest
-			// deleting source. Higher sizes still need role-aware visual review.
-			if effective < footnoteFloor {
-				f.Action = "refuse"
-				f.Message = strings.TrimSuffix(strings.TrimSuffix(f.Message, "; shorten the text"), "; split the text") + "; preserve all source at a readable size"
-				f.Fix = nil
-			}
-			if matches := renderedShapeTextRE.FindAllStringSubmatch(shape, -1); len(matches) > 0 {
-				var parts []string
-				for _, m := range matches {
-					if s := strings.TrimSpace(html.UnescapeString(m[1])); s != "" {
-						parts = append(parts, s)
-					}
-				}
-				if len(parts) > 0 && f.Fix != nil {
-					f.Fix.Params["rendered_shape_text"] = strings.Join(parts, " ")
-				}
-			}
+			refineAutofitFinding(f, shape, effective, footnoteFloor)
 			out = append(out, *f)
 		}
 	}
 	return out
+}
+
+// autofitFindingContext names where an autofit finding's size comes from.
+func autofitFindingContext(scaleThousandths int, hasStoredScale bool) string {
+	switch {
+	case !hasStoredScale:
+		return "declared font size before any renderer shrink"
+	case scaleThousandths >= int(autofitScaleDenominator):
+		// A size set outright so that peers share it (bmcApplyPeerSize).
+		return "set below the body size so that every section fits at one size"
+	}
+	return fmt.Sprintf("autofit %d%% to fit the shape", scaleThousandths*100/int(autofitScaleDenominator))
+}
+
+// refineAutofitFinding turns a finding below the footnote floor into a refusal
+// and attaches the shape's rendered text to its fix.
+func refineAutofitFinding(f *patterns.FitFinding, shape string, effective, footnoteFloor int) {
+	// This scale is written into the output, not a preflight estimate.
+	// Below even the most compact footnote floor, no semantic role can
+	// make the populated text acceptable. Do not publish or suggest
+	// deleting source. Higher sizes still need role-aware visual review.
+	if effective < footnoteFloor {
+		f.Action = "refuse"
+		f.Message = strings.TrimSuffix(strings.TrimSuffix(f.Message, "; shorten the text"), "; split the text") + "; preserve all source at a readable size"
+		f.Fix = nil
+	}
+	if matches := renderedShapeTextRE.FindAllStringSubmatch(shape, -1); len(matches) > 0 {
+		var parts []string
+		for _, m := range matches {
+			if s := strings.TrimSpace(html.UnescapeString(m[1])); s != "" {
+				parts = append(parts, s)
+			}
+		}
+		if len(parts) > 0 && f.Fix != nil {
+			f.Fix.Params["rendered_shape_text"] = strings.Join(parts, " ")
+		}
+	}
 }
 
 // Only populated runs establish an actual written size. Unused list levels,
