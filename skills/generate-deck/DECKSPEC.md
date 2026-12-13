@@ -1,7 +1,7 @@
 # Semantic DeckSpec authoring
 
-Read this when authoring or revising a DeckSpec. `list_slide_kinds` is the
-live catalogue (one line and the required fields per kind); for a kind you
+Read when authoring or revising a DeckSpec. `list_slide_kinds` is the
+live catalogue (a line and required fields per kind); for a kind you
 use, `kinds:["<kind>"]` returns its full summary, typical fields and example,
 `fields:["brief"]` its field signatures and text budgets (`"item_schema"`:
 canonical fields and descriptions, `aliases` named once;
@@ -18,9 +18,9 @@ guidance and routed facts, `unplaced_facts` every clause no slot holds, and
 sentence naming a kind (bridge, heat map, loop, team, options, roadmap, a series)
 becomes that kind, in brief order, facts in its fields. "Ask:" is the one closer; the cover title is the brief's deck name.
 A `##` memo is read by section; a brief listing slides gets one per item; `budget_note`
-says how the budget was spent (no agenda or dividers under 12 slides unless
+says how the budget went (no agenda or dividers under 12 slides unless
 asked).
-Send `spec` (a JSON object or a YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
+Send `spec` (a JSON object or YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
 `structure: {cover, auto_agenda, sections:[{title, slides:[]}], closing}`,
 never both. Chapters add numbered dividers;
 `meta.chrome.section_crumb: true` puts the section in the footer,
@@ -37,7 +37,7 @@ layout IDs in `meta.required_layouts` (not a
 `recommend_visual.template_support.required_layout` value, which can name a
 capability). Check
 `explain_deck_spec.layout_coverage.{requested,assigned,missing}` and add a
-compatible *narrative* slide per missing layout, never an empty or unrelated one. Template precedence is the same on every DeckSpec tool
+compatible *narrative* slide per missing layout, never an empty one. Template precedence is the same on every DeckSpec tool
 (validate, render, compile, explain; CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
 bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic … --template-path`). A `template` that differs from
@@ -104,11 +104,11 @@ numbers do not say:
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. 6 options need ~271pt. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
-| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No image: a draft renders, but `SEMANTIC_IMAGE_MISSING` blocks readiness. |
+| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No image: a draft renders; `SEMANTIC_IMAGE_MISSING` blocks readiness. |
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90 each): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints`, or found from placeholders (`chart_insight`, `table`, `image_case`, 2-point `executive_summary`; also `title`, `closing`), takes what fits, or the one in `layout` (a title-only one also draws a pattern): `SEMANTIC_LAYOUT_ROUTE`: kept the pattern. `quality.native`: share in placeholders. |
+| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints`, or found from placeholders (`chart_insight`, `table`, `image_case`, 2-point `executive_summary`; also `title`, `closing`), takes what fits, or the one in `layout` (title-only: a pattern): `SEMANTIC_LAYOUT_ROUTE` kept the pattern; `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. `quality.native`: placeholder share. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one, dims the rest. |

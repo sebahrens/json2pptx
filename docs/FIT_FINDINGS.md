@@ -3905,6 +3905,14 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 - **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
 - **Action:** To draw it, replace the slide at the path with fix.params.value (edit the labels and title first). To keep the table or list, ignore the finding.
 
+### `SEMANTIC_LAYOUT_BREADTH_NARROW`
+
+A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides.
+
+- **Severity:** review
+- **When emitted:** template-aware compile finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a title-only layout) and the field to set; details.field is `layout`. Info only: never blocks, not promoted by strict validation.
+- **Action:** Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it. Ignore the finding when one layout is the deck's design on purpose.
+
 ### `SEMANTIC_LAYOUT_ROUTE`
 
 Says whether a slide of a layout-bindable kind rendered on a template layout or on its pattern.

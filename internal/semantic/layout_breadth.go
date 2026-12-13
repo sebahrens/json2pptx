@@ -1,0 +1,173 @@
+package semantic
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// Layout breadth (go-slide-creator-nkp17). A memo deck whose slides all sit on
+// one "Title Only" layout wastes a template that offers a two-column body, a
+// picture-and-text layout and a chart layout. SEMANTIC_LAYOUT_BREADTH_NARROW is
+// the info finding that says so when the deck rests on one or two layouts while
+// the template has several unused content-bearing ones that fit its slides.
+const (
+	// LayoutBreadthMinSlides is the fewest body slides a deck needs before
+	// "one or two layouts" is a habit and not a short deck.
+	LayoutBreadthMinSlides = 6
+	// layoutBreadthMaxLayouts is the most distinct layouts a deck may rest on
+	// and still be reported.
+	layoutBreadthMaxLayouts = 2
+	// layoutBreadthMinUnused is the fewest unused content-bearing layouts the
+	// template must offer for the finding to be worth raising.
+	layoutBreadthMinUnused = 3
+	// layoutBreadthNamedSlides is how many slides the finding names.
+	layoutBreadthNamedSlides = 3
+)
+
+// layoutBreadthDefault stands for a slide whose layout the engine still picks.
+const layoutBreadthDefault = "(default)"
+
+// NoteNarrowLayoutBreadth adds SEMANTIC_LAYOUT_BREADTH_NARROW to the compile
+// result when the deck draws on at most two layouts while the template has
+// several unused content-bearing layouts, naming up to three slides, the
+// layout each would take and the field to set (`layout`). It needs the
+// template, so it runs where the layouts are known; input holds the slides'
+// layout ids after the kind and named-layout binders ran.
+func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) {
+	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
+		return
+	}
+	used := map[string]bool{}
+	var body []int
+	for i := range result.IR.Slides {
+		si := &result.IR.Slides[i]
+		if si.Visual.Family == FamilyStructural || si.Appendix {
+			continue
+		}
+		body = append(body, i)
+		id := input.Slides[i].LayoutID
+		if resolved, ok := layout.ResolveCanonicalLayoutID(id, analysis.Layouts); ok && id != "" {
+			id = resolved // a canonical name ("blank-title") is the template's layout it resolves to
+		}
+		if id == "" {
+			id = layoutBreadthDefault
+		}
+		used[id] = true
+	}
+	if len(body) < LayoutBreadthMinSlides || len(used) > layoutBreadthMaxLayouts {
+		return
+	}
+	unused := unusedContentLayouts(analysis, used)
+	if len(unused) < layoutBreadthMinUnused {
+		return
+	}
+	named := proposeLayouts(result, body, analysis, used)
+	if len(named) == 0 {
+		return
+	}
+	result.Diagnostics = append(result.Diagnostics, layoutBreadthDiagnostic(result.IR, len(body), used, len(unused), named))
+}
+
+// breadthProposal is one slide the finding names with the layout it would take.
+type breadthProposal struct {
+	index  int
+	layout string // display name, or the id when the layout has none
+}
+
+// unusedContentLayouts lists the content-bearing layouts (a title and a body,
+// picture, chart or table placeholder) of the template's primary master that
+// no body slide sits on, never the deprecated or never-selected ones.
+func unusedContentLayouts(analysis *types.TemplateAnalysis, used map[string]bool) []*types.LayoutMetadata {
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	var out []*types.LayoutMetadata
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if used[lm.ID] || !onPrimary(*lm) || layoutNeverChosen(lm) {
+			continue
+		}
+		if s := shapeOf(lm); s.title == 1 && s.image+s.chart+s.table+len(s.bodies) > 0 {
+			out = append(out, lm)
+		}
+	}
+	return out
+}
+
+func layoutNeverChosen(lm *types.LayoutMetadata) bool {
+	return lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever)
+}
+
+// proposeLayouts names up to layoutBreadthNamedSlides body slides, each with a
+// distinct unused layout its kind takes (the listing a slide's `layout` field
+// accepts), else a distinct unused title-only layout a pattern-drawn slide can
+// sit on.
+func proposeLayouts(result *CompileResult, body []int, analysis *types.TemplateAnalysis, used map[string]bool) []breadthProposal {
+	ir := result.IR
+	menu := TemplateLayoutsFor(analysis)
+	// A slide the layout binder looked at and kept on its pattern (it has a
+	// SEMANTIC_LAYOUT_ROUTE finding saying why) does not fit that layout.
+	declined := map[string]bool{}
+	for _, d := range result.Diagnostics {
+		if d.Code == string(diagnostics.CodeSemanticLayoutRoute) {
+			declined[d.Path] = true
+		}
+	}
+	taken := map[string]bool{}
+	pick := func(names []string) (string, bool) {
+		for _, name := range names {
+			lm := templateLayoutNamed(analysis, name)
+			if lm == nil || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) {
+				continue
+			}
+			taken[lm.ID] = true
+			return name, true
+		}
+		return "", false
+	}
+	var out []breadthProposal
+	for _, i := range body {
+		if len(out) == layoutBreadthNamedSlides {
+			break
+		}
+		kind := string(ir.Slides[i].Kind)
+		if kind == string(KindRawJSON2pptx) || declined[ir.slidePath(i)] {
+			continue
+		}
+		name, ok := pick(menu.ByKind[kind])
+		if !ok {
+			name, ok = pick(menu.TitleOnly)
+		}
+		if ok {
+			out = append(out, breadthProposal{index: i, layout: name})
+		}
+	}
+	return out
+}
+
+func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, unused int, named []breadthProposal) diagnostics.Diagnostic {
+	slides := make([]any, 0, len(named))
+	parts := make([]string, 0, len(named))
+	for _, p := range named {
+		path := ir.slidePath(p.index)
+		slides = append(slides, map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "field": path + ".layout"})
+		parts = append(parts, fmt.Sprintf("%s (slide %d) on %s", path, p.index+1, strconv.Quote(p.layout)))
+	}
+	return diagnostics.Diagnostic{
+		Code:     string(diagnostics.CodeSemanticLayoutBreadthNarrow),
+		Severity: diagnostics.SeverityInfo,
+		Path:     ir.slideListPath(),
+		Message: fmt.Sprintf("a %d-slide deck sits on %d template layout(s) while the template has %d more content layouts that fit; set `layout` on a slide to use one: %s",
+			bodySlides, len(used), unused, strings.Join(parts, "; ")),
+		Details: map[string]any{
+			"layouts_used":   len(used),
+			"layouts_unused": unused,
+			"field":          "layout",
+			"slides":         slides,
+		},
+	}
+}
