@@ -418,6 +418,8 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 			applyInheritedTitleText(&info, &shape, masterFonts, ph.Type != "ctrTitle")
 		case types.PlaceholderBody, types.PlaceholderContent:
 			applyInheritedBodyText(&info, &shape, masterFonts)
+			info.NoAutofit = shape.TextBody != nil && shape.TextBody.BodyPr != nil &&
+				(shape.TextBody.BodyPr.NoAutofit != nil || shape.TextBody.BodyPr.NoAutoFit != nil)
 		}
 		key := ph.Type + "|" + strconv.Itoa(idx) + "|" + strconv.FormatBool(ph.Index != nil)
 		applyInheritedLevelStyles(&info, ph, seen[key], styles, clrMapOvr)
@@ -635,6 +637,11 @@ type bodyPrXML struct {
 	RIns   string `xml:"rIns,attr"`
 	BIns   string `xml:"bIns,attr"`
 	Vert   string `xml:"vert,attr"`
+	// NoAutofit / NoAutoFit mark a body that the layout fixes at its size: the
+	// renderer never shrinks it (both spellings occur in the wild; the
+	// generator honours both).
+	NoAutofit *struct{} `xml:"noAutofit"`
+	NoAutoFit *struct{} `xml:"noAutoFit"`
 }
 
 // listStyleXML represents list style with level paragraph properties.

@@ -484,6 +484,15 @@ func NewBodySizeFinding(path string, sourceHPt, baseHPt int, policy BodySizePoli
 	effectiveHPt := baseHPt * scale / 100000
 	normalized := sourceHPt != baseHPt
 	offTarget := effectiveHPt < policy.MinHPt || effectiveHPt > policy.MaxHPt
+	if effectiveHPt <= sourceHPt && (effectiveHPt > policy.MaxHPt || (!normalized && scale >= 100000)) {
+		// The template's own body size is the ceiling a short list grows to
+		// under the comfortable / presentation scales (SparseBodyCeilingHPt),
+		// and the size the engine leaves a box drawn for smaller text: a
+		// layout that declares 24pt, or 12pt, for its body and keeps it
+		// unshrunk is not off target (go-slide-creator-7kpcz). A size above
+		// the template's, or one autofit shrank, still is.
+		offTarget = false
+	}
 	if !normalized && !offTarget {
 		return nil
 	}

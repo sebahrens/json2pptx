@@ -67,6 +67,11 @@ type TextAutofitPreflightInput struct {
 	// the standard frame): the body policy's sizes and the readable floor
 	// scale with it, as at render time (go-slide-creator-cm96b).
 	Frame float64
+	// NoAutofit is a placeholder whose layout declares noAutofit: the
+	// renderer neither shrinks nor trims its text (handleNoAutofitDirective),
+	// so no shrink, trim or readability prediction applies; the density
+	// correction of the template's size still does.
+	NoAutofit bool
 }
 
 // AutofitDensityPolicy returns the readability floor (font scale ×1000) and the
@@ -131,10 +136,15 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 	if err != nil {
 		return nil
 	}
-
 	var findings []patterns.FitFinding
+	if input.NoAutofit {
+		// The render path returns before any fit: full size, nothing shrunk
+		// or trimmed. Its own no_autofit_overflow review (seven paragraphs or
+		// more) is reported at render time.
+		result = textfit.FitResult{}
+	}
 	if input.NormalizeBody && bodyPolicy.MinHPt > 0 {
-		if raised := RaiseBodyForScale(baseHPt, bodyPolicy, input.TypeScale, params); raised != baseHPt {
+		if raised := RaiseBodyForScale(baseHPt, bodyPolicy, input.TypeScale, params); raised != baseHPt && !input.NoAutofit {
 			baseHPt, params.FontSizeHPt = raised, raised
 			if result, err = textfit.Calculate(params); err != nil {
 				return nil
