@@ -114,7 +114,15 @@ func registerConsultingVisualKind(kind SlideKind, name string) {
 	case KindIssueTree, KindDecisionTree:
 		example["nodes"] = fillingTreeNodes(kind)
 	case KindPyramid:
-		example["tiers"] = []any{"Strategy", "Tactics: the plays that turn choices into programmes", "Operations: teams, systems and cadence that run them", "Execution: weekly delivery against dated commitments", "Measurement: KPIs that show where the plan slips and when to adjust"}
+		example["tiers"] = []any{"Strategy: the few choices that decide where we compete", "Tactics: the plays that turn those choices into dated programmes", "Operations: teams, systems and cadence that run every programme", "Execution: weekly delivery against dated, owned commitments", "Measurement: KPIs that show where the plan slips and when to adjust"}
+	case KindPESTEL:
+		example["political"] = []any{"The T+1 mandate fixes the deadline for every clearer", "Regulators now expect one named accountable executive"}
+		example["economic"] = []any{"Higher rates raise the cost of funding unsettled trades", "Settlement fails now carry a daily penalty"}
+		example["social"] = []any{"Clients expect same-day confirmation of every trade", "Operations staff are scarce in the main hubs"}
+		example["technological"] = []any{"Shared ledgers cut the reconciliation steps by half", "Legacy systems miss the shorter cycle"}
+		example["environmental"] = []any{"Investors now ask for the footprint of the data centres", "Cloud migration lowers the energy used per trade"}
+		example["legal"] = []any{"New reporting rules apply from the first day of wave 2", "Cross-border custody contracts need rewriting"}
+		example["takeaway"] = "Regulation and technology move first; the market follows within a year."
 	case KindSpectrum:
 		example["markers"] = []any{
 			map[string]any{"label": "Today", "position": 0.15}, map[string]any{"label": "Hubs", "position": 0.4},
@@ -204,7 +212,7 @@ func consultingVisualPlan(kind SlideKind) kindPlan {
 }
 
 func consultingVisualTitle(kind SlideKind) string {
-	titles := map[SlideKind]string{KindRACI: "Every activity has one accountable owner", KindStatusBoard: "Controls need a recovery owner", KindProse2Col: "Capacity must grow before market entry", KindIPOFlow: "Three stages turn evidence into action", KindThreeHorizons: "Growth requires three investment horizons", KindSources: "Four sources support the decision", KindChecklist: "Approval remains the final blocker", KindTimelineVertical: "Three milestones lead to scale", KindSpectrum: "The target shifts decision rights outward", KindIssueTree: "Two hypotheses explain delivery gaps", KindDecisionTree: "Two branches define the next decision", KindImageHero: "A platform supports the next stage", KindBulletChart: "Three KPIs remain below target", KindVenn: "Customer needs overlap our strengths", KindFishbone: "Two causes drive delivery delays", KindPESTEL: "Six forces shape the market outlook", KindNineBoxTalent: "Two teams have high growth potential", KindHeatmap: "The south leads in both quarters", KindValueChain: "Five activities build customer value", KindPyramid: "Three levels connect strategy to delivery", KindStakeholderMap: "Three stakeholders need distinct actions", KindMaturity: "Two capabilities must reach level four by year end"}
+	titles := map[SlideKind]string{KindRACI: "Every activity has one accountable owner", KindStatusBoard: "Controls need a recovery owner", KindProse2Col: "Capacity must grow before market entry", KindIPOFlow: "Three stages turn evidence into action", KindThreeHorizons: "Growth requires three investment horizons", KindSources: "Four sources support the decision", KindChecklist: "Approval remains the final blocker", KindTimelineVertical: "Three milestones lead to scale", KindSpectrum: "The target shifts decision rights outward", KindIssueTree: "Two hypotheses explain delivery gaps", KindDecisionTree: "Two branches define the next decision", KindImageHero: "A platform supports the next stage", KindBulletChart: "Three KPIs remain below target", KindVenn: "Customer needs overlap our strengths", KindFishbone: "Two causes drive delivery delays", KindPESTEL: "Six forces shape the market outlook", KindNineBoxTalent: "Two teams have high growth potential", KindHeatmap: "The south leads in both quarters", KindValueChain: "Five activities build customer value", KindPyramid: "Three levels connect strategy to delivery", KindStakeholderMap: "Three stakeholders need distinct actions", KindMaturity: "Two capabilities must reach level four soon"}
 	return titles[kind]
 }
 

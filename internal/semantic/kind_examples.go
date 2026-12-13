@@ -87,7 +87,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindTimeline: {
 		"kind":  "timeline",
-		"title": "The programme went from mandate to wave 1 in 15 months",
+		"title": "Wave 1 went live 15 months after mandate",
 		"milestones": []any{
 			map[string]any{"label": "Mandate published", "date": "Mar 2024", "body": "The regulator sets the T+1 date."},
 			map[string]any{"label": "Programme approved", "date": "Sep 2024", "body": "Board funds the first two waves."},
@@ -98,7 +98,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindRiskHeatmap: {
 		"kind":  "risk_heatmap",
-		"title": "Cyber is the only high-likelihood, high-impact risk",
+		"title": "Only cyber is both likely and severe",
 		"items": []any{
 			map[string]any{"name": "Cyber attack", "likelihood": "high", "impact": "high"},
 			map[string]any{"name": "Third-party outage", "likelihood": "medium", "impact": "high"},
@@ -117,10 +117,10 @@ var kindExamples = map[SlideKind]map[string]any{
 		"y_low":  "Low impact",
 		"y_high": "High impact",
 		"quadrants": []any{
-			map[string]any{"header": "Do first", "body": "Reconciliation alerts, cut-off automation."},
-			map[string]any{"header": "Plan properly", "body": "Platform migration, wave 2 and 3."},
-			map[string]any{"header": "Defer", "body": "Reporting refresh, vendor consolidation."},
-			map[string]any{"header": "Fill the gaps", "body": "Runbook tidy-up, dashboard polish."},
+			map[string]any{"header": "Do first", "body": "Reconciliation alerts and cut-off automation; both land inside the first quarter and remove the largest share of manual breaks."},
+			map[string]any{"header": "Plan properly", "body": "Platform migration and waves 2 and 3; they need the full team and a fixed cut-over calendar agreed with the clearers."},
+			map[string]any{"header": "Defer", "body": "Reporting refresh and vendor consolidation; useful, but neither moves settlement risk before the deadline."},
+			map[string]any{"header": "Fill the gaps", "body": "Runbook tidy-up and dashboard polish; small jobs that fill gaps between releases when the team has spare hours."},
 		},
 		"takeaway": "Two quarters of capacity buys the top half; the bottom half waits.",
 	},
@@ -129,10 +129,10 @@ var kindExamples = map[SlideKind]map[string]any{
 		"title":     "Migration is ahead of plan but the deadline cannot move",
 		"framework": "swot",
 		"sections": map[string]any{
-			"strengths":     []any{"Two of three clearers already migrated", "Regulatory relationship is good"},
-			"weaknesses":    []any{"Reconciliation is still manual", "One platform team, no bench"},
-			"opportunities": []any{"T+1 mandate forces the market to move", "Adjacent custody business"},
-			"threats":       []any{"A competitor is already live", "The May 2027 deadline does not move"},
+			"strengths":     []any{"Two of three clearers already migrated", "Regulatory relationship is good", "Board backing is firm and the budget is ring-fenced", "Cut-over rehearsals ran twice with no blocking defect"},
+			"weaknesses":    []any{"Reconciliation is still manual", "One platform team, no bench", "Runbooks lag behind the live platform", "Test environments are shared with run teams"},
+			"opportunities": []any{"T+1 mandate forces the market to move", "Adjacent custody business", "Clients want one provider for settlement", "Lower fails cut the cost of funding"},
+			"threats":       []any{"A competitor is already live", "The May 2027 deadline does not move", "Key engineers could leave before wave 3", "A second mandate could land mid-programme"},
 		},
 	},
 	KindImageCase: {
@@ -201,7 +201,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindOrg: {
-		"kind": "org", "title": "One steering group directs three delivery leads",
+		"kind": "org", "title": "One steering group directs three leads",
 		"nodes": []any{
 			map[string]any{"id": "steer", "name": "Steering group", "title": "Decision owner"},
 			map[string]any{"id": "platform", "name": "Platform lead", "title": "Architecture", "parent": "steer"},
@@ -314,7 +314,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindRoadmap: {
 		"kind":  "roadmap",
-		"title": "The rollout reaches global availability in three quarters",
+		"title": "The rollout goes global within three quarters",
 		"phases": []any{
 			map[string]any{"name": "Pilot", "date_label": "Q1", "description": "Two lighthouse customers"},
 			map[string]any{"name": "Expand", "date_label": "Q2", "description": "All EMEA accounts"},
@@ -349,7 +349,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		"decisions": []any{"Approve the €1.2M pod budget for FY27"},
 	},
 	KindPlainList: {
-		"kind": "plain_list", "title": "Five documents ground this recommendation",
+		"kind": "plain_list", "title": "Five documents back the SMB pod case",
 		"items": []any{
 			map[string]any{"lead": "FY26 management accounts", "support": "Audited revenue and margin by segment."},
 			map[string]any{"lead": "Customer churn study, Q3", "support": "Interviews with 40 lapsed SMB accounts."},
@@ -366,9 +366,9 @@ var kindExamples = map[SlideKind]map[string]any{
 	// does (go-slide-creator-4fr1). See SKILL.md's "Patterns DeckSpec cannot
 	// reach" table for the full list.
 	KindBigStatement: {
-		"kind": "big_statement", "title": "Delivery is a habit that every team practises",
-		"statement": "Great delivery is a habit, not a heroic effort.",
-		"context":   "Our operating principle since day one, applied in every team, every quarter and every release.",
+		"kind": "big_statement", "title": "Delivery is a habit, not a hero act",
+		"statement": "Great delivery is a habit, not a heroic effort: every team ships small, ships often and reviews before it plans the next one.",
+		"context":   "Our operating principle since day one, applied in every team, every quarter and every release, from first commit to customer call.",
 	},
 	KindPhotoGrid: {
 		"kind": "photo_grid", "title": "Where we work",
