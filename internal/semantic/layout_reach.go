@@ -1,0 +1,78 @@
+package semantic
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// Layout reach (go-slide-creator-5ncpx).
+//
+// A template layout is reached when some kind lands on it: by a layout_hints
+// binding, by a binding the layout's boxes earn (implicit catalogue), or by
+// naming it in a slide's `layout`. A layout nothing reaches is one an agent
+// can never use through a kind, so examine_template lists it by name.
+
+// ContentBearingLayout reports whether a layout is a page for content: it has
+// a title and text, picture, chart or table placeholders to fill. Cover,
+// divider and closing pages, blank and title-only pages, layouts that draw a
+// designer's sample frame, and vertical-text layouts are not.
+func ContentBearingLayout(lm *types.LayoutMetadata) bool {
+	if lm == nil || lm.IsVerticalText() || lm.StaticGraphicFrames > 0 {
+		return false
+	}
+	if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
+		return false
+	}
+	switch lm.CanonicalType {
+	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
+		return false
+	}
+	for _, tag := range []string{"title-slide", "section-header", "closing", "blank-title", "title-only", "full-image"} {
+		if hasTag(lm, tag) {
+			return false
+		}
+	}
+	// A subtitle placeholder marks a cover or a hero page, not a content one.
+	for _, ph := range lm.Placeholders {
+		if ph.Type == types.PlaceholderSubtitle {
+			return false
+		}
+	}
+	s := shapeOf(lm)
+	return len(s.bodies)+s.image+s.chart+s.table > 0
+}
+
+// plainTextLayout reports a layout that is a page of text: a title over one text
+// frame. A plain slide (bullets, prose) lands on it through the engine's own
+// layout choice, with no kind in between, and an appendix, annex or contact page
+// is for its purpose, so neither needs a kind.
+func plainTextLayout(lm *types.LayoutMetadata) bool {
+	s := shapeOf(lm)
+	return (s.title == 1 && len(s.bodies) == 1 && s.image+s.chart+s.table == 0) || purposeLayout(lm.Name)
+}
+
+// UnreachedLayouts names the content-bearing layouts of a template no kind
+// takes and no plain slide lands on, in layout order.
+func UnreachedLayouts(analysis *types.TemplateAnalysis) []string {
+	if analysis == nil {
+		return nil
+	}
+	kinds := LayoutKinds(analysis)
+	var out []string
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if !ContentBearingLayout(lm) || len(kinds[lm.ID]) > 0 || plainTextLayout(lm) {
+			continue
+		}
+		name := strings.TrimSpace(lm.Name)
+		if name == "" {
+			name = lm.ID
+		}
+		if !slices.Contains(out, name) {
+			out = append(out, name)
+		}
+	}
+	return out
+}

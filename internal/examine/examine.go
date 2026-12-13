@@ -23,6 +23,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -87,6 +88,10 @@ type Report struct {
 	// LayoutFamilies groups the layouts by master and colour word and names
 	// the DeckSpec kinds each family takes; present when there are two or more.
 	LayoutFamilies []LayoutFamilyReport `json:"layout_families,omitempty"`
+	// UnreachedLayouts names the content-bearing layouts no DeckSpec kind
+	// takes and no plain text slide lands on: a slide can use them only as
+	// raw JSON (go-slide-creator-5ncpx).
+	UnreachedLayouts []string `json:"unreached_layouts,omitempty"`
 	// Grid is the template's effective grid system (metadata "grid" keys or
 	// engine defaults) and content frame (go-slide-creator-5ms8c).
 	Grid template.ResolvedGrid `json:"grid"`
@@ -179,6 +184,10 @@ type LayoutReport struct {
 	// intended use, named slots, family and selection policy); omitted when
 	// the template declares none for this layout.
 	Catalog *LayoutCatalogReport `json:"catalog,omitempty"`
+	// Kinds are the DeckSpec kinds a slide takes on this layout: bound by the
+	// template's hints, earned by the layout's own placeholders, or named in a
+	// slide's `layout` (go-slide-creator-5ncpx).
+	Kinds []string `json:"kinds,omitempty"`
 }
 
 // LayoutCatalogReport surfaces layout_hints fields an agent can address or
@@ -351,6 +360,12 @@ func BuildReport(in Inputs) *Report {
 		clampZoneToFooter(&layoutReports[i])
 	}
 
+	reach := &types.TemplateAnalysis{Layouts: withProfile(in.Layouts, in.Profile), Theme: in.Theme, SlideWidth: w, SlideHeight: h}
+	kindsOfID := semantic.LayoutKinds(reach)
+	for i := range layoutReports {
+		layoutReports[i].Kinds = kindsOfID[layoutReports[i].ID]
+	}
+
 	coverage, coverageDiags := buildCanonicalCoverage(in.Layouts)
 
 	diags := make([]diagnostics.Diagnostic, 0, len(in.MetadataDiagnostics)+len(coverageDiags))
@@ -382,6 +397,7 @@ func BuildReport(in Inputs) *Report {
 		DerivableLayouts:  buildDerivable(in.Layouts),
 		Layouts:           layoutReports,
 		LayoutFamilies:    buildLayoutFamilies(in.Layouts, in.Profile, in.Theme, w, h),
+		UnreachedLayouts:  semantic.UnreachedLayouts(reach),
 		Grid:              template.ResolveTemplateGrid(in.Layouts, w, h),
 		Profile:           buildProfileReport(in.Profile),
 		Findings:          env,

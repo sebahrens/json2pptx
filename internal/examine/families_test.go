@@ -60,3 +60,29 @@ func TestEveryLayoutFamilyListsTheKindsItsLayoutsTake(t *testing.T) {
 		}
 	}
 }
+
+// Every layout lists the kinds a slide takes on it, and the layouts no kind
+// reaches are named (go-slide-creator-5ncpx).
+func TestBuildReportListsKindsPerLayoutAndUnreachedLayouts(t *testing.T) {
+	const emu = 12700
+	ph := func(id string, ty types.PlaceholderType, idx int, x, y, w, h int64) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Type: ty, Index: idx, FontSize: 2000, FontFamily: "Arial", MaxChars: 600,
+			Bounds: types.BoundingBox{X: x * emu, Y: y * emu, Width: w * emu, Height: h * emu}}
+	}
+	title := ph("title", types.PlaceholderTitle, 0, 40, 30, 880, 60)
+	layouts := []types.LayoutMetadata{
+		{ID: "slideLayout1", Name: "Two Content", Tags: []string{"content"}, Placeholders: []types.PlaceholderInfo{title,
+			ph("a", types.PlaceholderBody, 1, 40, 110, 430, 360), ph("b", types.PlaceholderBody, 2, 490, 110, 430, 360)}},
+		// Four texts and a picture, in no pattern a binding reads.
+		{ID: "slideLayout2", Name: "Scatter", Tags: []string{"content"}, Placeholders: []types.PlaceholderInfo{title,
+			ph("a", types.PlaceholderBody, 1, 40, 110, 200, 150), ph("b", types.PlaceholderBody, 2, 300, 110, 200, 150),
+			ph("c", types.PlaceholderBody, 3, 40, 300, 200, 150), ph("d", types.PlaceholderBody, 4, 300, 300, 200, 150), ph("p", types.PlaceholderImage, 5, 600, 110, 300, 340)}},
+	}
+	r := BuildReport(Inputs{Template: "t", Layouts: layouts})
+	if !slices.Contains(r.Layouts[0].Kinds, "executive_summary") {
+		t.Errorf("Two Content kinds = %v", r.Layouts[0].Kinds)
+	}
+	if len(r.Layouts[1].Kinds) != 0 || !slices.Equal(r.UnreachedLayouts, []string{"Scatter"}) {
+		t.Errorf("Scatter kinds = %v, unreached = %v", r.Layouts[1].Kinds, r.UnreachedLayouts)
+	}
+}

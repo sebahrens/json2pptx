@@ -869,5 +869,5 @@ func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCou
 // attribute, or by its placeholders alone (orient="vert", a vertical bodyPr, a
 // title or body turned a quarter turn).
 func IsVerticalTextLayout(layout *types.LayoutMetadata) bool {
-	return layout != nil && (layout.VerticalText || layout.SlideLayoutType == "vertTx" || layout.SlideLayoutType == "vertTitleAndTx")
+	return layout.IsVerticalText()
 }

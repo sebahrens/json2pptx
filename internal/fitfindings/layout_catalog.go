@@ -21,7 +21,8 @@ const (
 )
 
 // CollectLayoutCatalogFindings reports slides whose explicit layout is a poor
-// host for composed content: a deprecated layout (LAYOUT_DEPRECATED, info) or
+// host for composed content: a deprecated layout (LAYOUT_DEPRECATED, info), a vertical-text layout
+// (LAYOUT_VERTICAL_TEXT, info) or
 // one whose title leaves a degenerate content zone
 // (LAYOUT_GEOMETRY_UNSUITABLE, review). Slides without a layout_id are skipped:
 // auto selection never picks a deprecated layout, and the author did not
@@ -48,6 +49,16 @@ func CollectLayoutCatalogFindings(input *deckinput.PresentationInput, layouts []
 					Path:    path,
 					Code:    patterns.ErrCodeLayoutDeprecated,
 					Message: fmt.Sprintf("slide %d: layout %q (%s) is marked deprecated by the template; auto selection never picks it", i+1, l.Name, l.ID),
+				},
+				Action: "info",
+			})
+		}
+		if l.IsVerticalText() {
+			findings = append(findings, patterns.FitFinding{
+				ValidationError: patterns.ValidationError{
+					Path:    path,
+					Code:    patterns.ErrCodeLayoutVerticalText,
+					Message: fmt.Sprintf("slide %d: layout %q (%s) sets vertical text, so its title or body renders rotated; auto selection never picks it", i+1, l.Name, l.ID),
 				},
 				Action: "info",
 			})
