@@ -49,7 +49,7 @@ values.columns/repeat-7	validate=ok expand=grid 3a2c765b6f03dabd warnings=[]
 values.columns/repeat-9	validate=ok expand=grid 663a5d5ff2a397cb warnings=[]
 values.columns/repeat-13	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 13 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
 values.columns/repeat-25	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 25 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
-values.columns[0]/delete	validate=ok expand=grid c0a3c42ea2caa5e6 warnings=[]
+values.columns[0]/delete	validate=ok expand=grid 8cb3d52f6340543b warnings=[]
 values.columns[0]/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
 values.columns[0]/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
 values.columns[0]/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
