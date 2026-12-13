@@ -23,6 +23,9 @@ import (
 // split_slide entries.
 type SplitSlideInput = deckinput.SplitSlideInput
 
+// defaultSplitTitleSuffix marks continuation pages when split.title_suffix is unset.
+const defaultSplitTitleSuffix = " ({page}/{total})"
+
 // SplitConfig controls how the base slide's table data is windowed.
 type SplitConfig = deckinput.SplitConfig
 
@@ -137,8 +140,15 @@ func expandSplitSlideAtTable(s SplitSlideInput, tableIdx int) ([]SlideInput, err
 		}
 
 		// Apply title suffix to title content item
-		if total > 1 && s.Split.TitleSuffix != "" {
-			applySplitTitleSuffix(slide.Content, s.Split.TitleSuffix, i+1, total)
+		// Pages share one authored title, so every page carries a page marker:
+		// the author's title_suffix, or " ({page}/{total})" when none is set
+		// (go-slide-creator-xnbnm).
+		if total > 1 {
+			suffix := s.Split.TitleSuffix
+			if suffix == "" {
+				suffix = defaultSplitTitleSuffix
+			}
+			applySplitTitleSuffix(slide.Content, suffix, i+1, total)
 		}
 
 		slides[i] = slide
