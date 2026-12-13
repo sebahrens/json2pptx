@@ -57,7 +57,7 @@ func TestLayoutBreadthNamesUnusedLayoutsForANarrowDeck(t *testing.T) {
 		t.Fatalf("details.slides = %v, want 1 to 3 named slides", d.Details["slides"])
 	}
 	first, _ := slides[0].(map[string]any)
-	if first["path"] != "slides[0]" || first["layout"] == "" || first["field"] != "slides[0].layout" {
+	if first["path"] != "/slides/0" || first["layout"] == "" || first["field"] != "/slides/0/layout" {
 		t.Errorf("first named slide = %v", first)
 	}
 }
