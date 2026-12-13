@@ -784,7 +784,7 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 			continue
 		}
 		left := max(ph.Bounds.X, 0)
-		right := TitleColumnRight(left, ph.Bounds.X+ph.Bounds.Width, slideWidth)
+		right := LayoutTitleColumnRight(layout, left, ph.Bounds.X+ph.Bounds.Width, slideWidth)
 		left, right = WidenTitleSpan(layout, left, right)
 		return left, right, right > left
 	}
@@ -867,6 +867,10 @@ func AnnotateTitleBeside(layouts []types.LayoutMetadata, slideWidth, slideHeight
 	for i := range layouts {
 		l := &layouts[i]
 		l.TitleBeside = 0
+		l.TitleColumnCap = 0
+		if refOK {
+			l.TitleColumnCap = titleColumnCap(l, refBody, slideWidth)
+		}
 		var title *types.BoundingBox
 		for j := range l.Placeholders {
 			ph := &l.Placeholders[j]
@@ -897,6 +901,46 @@ func AnnotateTitleBeside(layouts []types.LayoutMetadata, slideWidth, slideHeight
 			l.TitleBeside = 1
 		}
 	}
+}
+
+// titleColumnCap returns the title's right edge when the One Content body
+// column starts at the title's left edge and ends at its right edge, and the
+// mirrored left margin would run past both: the extra width is where the
+// template keeps artwork (go-slide-creator-mjyw4). Zero otherwise.
+func titleColumnCap(l *types.LayoutMetadata, body types.BoundingBox, slideWidth int64) int64 {
+	for j := range l.Placeholders {
+		ph := &l.Placeholders[j]
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 {
+			continue
+		}
+		left, right := max(ph.Bounds.X, 0), ph.Bounds.X+ph.Bounds.Width
+		slack := slideWidth / 100
+		sameEdges := abs64(body.X-left) <= slack && abs64(body.X+body.Width-right) <= slack
+		// A margin asymmetry under 5% of the slide is a designer's rounding
+		// (business-template), not a column of artwork.
+		if !sameEdges || left <= 0 || TitleColumnRight(left, right, slideWidth) <= right+slideWidth*5/100 {
+			return 0
+		}
+		return right
+	}
+	return 0
+}
+
+func abs64(v int64) int64 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// LayoutTitleColumnRight is TitleColumnRight for a placeholder of layout: the
+// right edge stops at the layout's TitleColumnCap when it has one.
+func LayoutTitleColumnRight(layout *types.LayoutMetadata, left, titleRight, slideWidth int64) int64 {
+	right := TitleColumnRight(left, titleRight, slideWidth)
+	if layout != nil && layout.TitleColumnCap > 0 && layout.TitleColumnCap < right {
+		right = layout.TitleColumnCap
+	}
+	return right
 }
 
 // contentColumn returns the bounds of the layout's largest body, content,

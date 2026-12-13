@@ -46,3 +46,35 @@ func TestAnnotateTitleBesideAtlasShape(t *testing.T) {
 		t.Errorf("Title Only content frame %+v is not the body column beside the title", frame.Content)
 	}
 }
+
+// A title-only layout's content column ends at the title's right edge when the
+// One Content body shares both of the title's edges and the mirrored margin
+// would run well past them (MS Facet: artwork in the right third;
+// go-slide-creator-mjyw4). A symmetric template is unchanged.
+func TestTitleColumnCapStopsBeforeRightArtwork(t *testing.T) {
+	const w, h = 12192000, 6858000
+	build := func(bodyRight int64) []types.LayoutMetadata {
+		title := types.BoundingBox{X: 677334, Y: 609600, Width: 8596668, Height: 1320800}
+		return []types.LayoutMetadata{
+			{ID: "slideLayout2", Name: "Title and Content", CanonicalType: types.CanonicalLayoutOneContent, CanonicalConfidence: 0.95,
+				Placeholders: []types.PlaceholderInfo{
+					{Type: types.PlaceholderTitle, Bounds: title},
+					{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 677334, Y: 2160000, Width: bodyRight - 677334, Height: 3960000}},
+				}},
+			{ID: "slideLayout6", Name: "Title Only", Placeholders: []types.PlaceholderInfo{{Type: types.PlaceholderTitle, Bounds: title}}},
+		}
+	}
+	layouts := build(9274002)
+	AnnotateTitleBeside(layouts, w, h)
+	frame := ResolveChromeFrame(&layouts[1], ChromeReferenceLayout(layouts), w, h, true, false)
+	if right := frame.Content.X + frame.Content.CX; right != 9274002 {
+		t.Errorf("content right edge = %d, want the title's right edge 9274002", right)
+	}
+
+	// Body wider than the title: the mirrored margin stays.
+	layouts = build(11514666)
+	AnnotateTitleBeside(layouts, w, h)
+	if layouts[1].TitleColumnCap != 0 {
+		t.Errorf("cap %d set although the body runs to the mirrored margin", layouts[1].TitleColumnCap)
+	}
+}

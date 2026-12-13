@@ -250,6 +250,13 @@ type LayoutMetadata struct {
 	// height. 0 when the title box alone decides (go-slide-creator-95zdz).
 	TitleBeside int8 `json:"-"`
 
+	// TitleColumnCap, when positive, is the right edge a title-only layout's
+	// drawn content must not pass: the template's One Content body shares the
+	// title's left edge and ends at the title's right edge, so the mirrored
+	// left margin past it is where the layout keeps artwork
+	// (go-slide-creator-mjyw4).
+	TitleColumnCap int64 `json:"-"`
+
 	// Hint is the layout's template-metadata hint (aliases, kind, slots,
 	// family, selection policy); nil when the template declares none.
 	Hint *LayoutHint `json:"-"`
