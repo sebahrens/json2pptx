@@ -33,6 +33,10 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	}
 	drawn, err := parseFooterObstacles(slideData, ctx.slideWidth, ctx.slideHeight)
 	drawn = withoutFooterRules(drawn)
+	// Text in placeholders with a frame of their own (a title running under the
+	// logo, a body over a tile edge) is judged like any other drawn text
+	// (go-slide-creator-ey0g9).
+	drawn = append(drawn, placeholderTextObstacles(slideData, true)...)
 	if err != nil || len(drawn) == 0 {
 		return
 	}

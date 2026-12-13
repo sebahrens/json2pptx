@@ -165,6 +165,14 @@ func alignTitleWithInsetContent(xfrm *transformXML, frame template.ChromeFrame) 
 		return
 	}
 	newX := frame.Content.X
+	// Side artwork insets a column by a margin, not by half the page: a content
+	// column that starts a quarter of the canvas or more from the title's own
+	// edge belongs to a tiled or split layout, and sliding a title there pushes
+	// it under the corner artwork and logo at the top right
+	// (go-slide-creator-ey0g9).
+	if newX-x >= frame.Canvas.CX/4 {
+		return
+	}
 	// Never closer to the right canvas edge than half the content's right
 	// margin.
 	rightMargin := frame.Canvas.CX - (frame.Content.X + frame.Content.CX)

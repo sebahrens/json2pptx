@@ -128,7 +128,7 @@ func bandFill(sp string, r bandRect, px, py int64, themeColors []types.ThemeColo
 	}
 	fill := extractShapeFillHex([]byte(sp), themeColors, canvasOf(slideBackground))
 	if fill == "" {
-		return ""
+		return styleRefFill(sp, themeColors, slideBackground, override)
 	}
 	if len(override) > 0 {
 		spPr := []byte(sp)
@@ -164,4 +164,48 @@ func placeholderRect(styles *template.InheritedTextStyles, ph *placeholderXML, m
 		}
 	}
 	return bandRect{}, false
+}
+
+var (
+	styleFillRefRE = regexp.MustCompile(`(?s)<a:fillRef\s+idx="1"[^>]*>(.*?)</a:fillRef>`)
+	// styleOwnFillRE is any fill the shape names itself in spPr; with one, the
+	// style's fillRef is not what is drawn.
+	styleOwnFillRE = regexp.MustCompile(`<a:(?:solidFill|noFill|gradFill|blipFill|pattFill|grpFill)\b`)
+)
+
+// styleRefFill is the colour a shape gets from its <p:style> fillRef when its
+// spPr names no fill: a rectangle drawn with fillRef idx="1" and schemeClr dk1
+// is a black panel although no solidFill is written on it
+// (go-slide-creator-zpmwi). "" when the shape names its own fill or the style
+// has no solid colour reference.
+func styleRefFill(sp string, themeColors []types.ThemeColor, slideBackground string, override map[string]string) string {
+	if start := strings.Index(sp, "<p:spPr>"); start >= 0 {
+		end := strings.Index(sp, "</p:spPr>")
+		if end < start {
+			return ""
+		}
+		spPr := sp[start:end]
+		if line := shapeLineStartRegexp.FindStringIndex(spPr); line != nil {
+			spPr = spPr[:line[0]]
+		}
+		if styleOwnFillRE.MatchString(spPr) {
+			return ""
+		}
+	}
+	m := styleFillRefRE.FindStringSubmatch(sp)
+	if m == nil {
+		return ""
+	}
+	fake := []byte("<a:solidFill>" + m[1] + "</a:solidFill>")
+	if sm := shapeFillSrgbRegexp.FindSubmatch(fake); sm != nil {
+		return applyShapeFillModifiers("#"+strings.ToUpper(string(sm[1])), fake, themeColors, canvasOf(slideBackground))
+	}
+	if sm := shapeFillSchemeRegexp.FindSubmatch(fake); sm != nil {
+		base := resolveSchemeColorToHex(string(sm[1]), themeColors)
+		if len(override) > 0 {
+			base = resolveSchemeColorMapped(string(sm[1]), override, themeColors)
+		}
+		return applyShapeFillModifiers(base, fake, themeColors, canvasOf(slideBackground))
+	}
+	return ""
 }

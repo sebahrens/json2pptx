@@ -1091,7 +1091,8 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		return slideData, nil
 	}
 	var err error
-	if hasTakeaway {
+	place := ctx.placeBands(slideNum, slideData, frame, hasTakeaway, frame.TakeawayBeside, hasSource)
+	if hasTakeaway && place.takeawayShown {
 		st := ctx.themeForSlide(slideNum)
 		layoutID := ctx.slideContentMap[slideNum].LayoutID
 		// The band's accent steps to a theme colour that reads against the
@@ -1102,18 +1103,18 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		if frame.TakeawayBeside {
 			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
 		} else {
-			slideData, err = insertStyledTakeaway(slideData, takeawayText, frame.Takeaway.Rect(), style)
+			slideData, err = insertStyledTakeaway(slideData, takeawayText, place.takeaway, style)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("failed to insert takeaway for slide %d: %w", slideNum, err)
 		}
 	}
-	if hasSource {
+	if hasSource && place.sourceShown {
 		var slideJump bool
 		if spec, ok := ctx.slideContentMap[slideNum]; ok && spec.SourceLink != nil {
 			slideJump = spec.SourceLink.Slide > 0
 		}
-		slideData, err = insertLinkedSourceNoteAt(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump, framedHPt(sourceNoteFontSize, ctx.slideFrameScale()), ctx.sourceNoteInkForSlide(slideNum, ctx.slideContentMap[slideNum].LayoutID))
+		slideData, err = insertLinkedSourceNoteAt(slideData, sourceText, place.source, linkIDs["source"], slideJump, framedHPt(sourceNoteFontSize, ctx.slideFrameScale()), ctx.sourceNoteInkForSlide(slideNum, ctx.slideContentMap[slideNum].LayoutID))
 		if err != nil {
 			return nil, fmt.Errorf("failed to insert source note for slide %d: %w", slideNum, err)
 		}

@@ -88,9 +88,14 @@ type decorShape struct {
 			SRGB   *decorColor `xml:"srgbClr"`
 			Scheme *decorColor `xml:"schemeClr"`
 		} `xml:"solidFill"`
-		Gradient *struct{} `xml:"gradFill"`
-		Blip     *struct{} `xml:"blipFill"`
-		Geom     *struct {
+		Gradient *struct {
+			Stops []struct {
+				SRGB   *decorColor `xml:"srgbClr"`
+				Scheme *decorColor `xml:"schemeClr"`
+			} `xml:"gsLst>gs"`
+		} `xml:"gradFill"`
+		Blip *struct{} `xml:"blipFill"`
+		Geom *struct {
 			Prst string `xml:"prst,attr"`
 		} `xml:"prstGeom"`
 	} `xml:"spPr"`
@@ -216,11 +221,41 @@ func decorShapeCounts(shape decorShape, artOnly bool) bool {
 	if shape.NV.NVP.PH != nil || (artOnly && p.Blip == nil) || (!artOnly && p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
 		return false
 	}
+	if p.Gradient != nil && gradientIsGlow(p.Gradient.Stops) {
+		return false
+	}
 	if p.Solid != nil {
 		if p.Solid.SRGB != nil && p.Solid.SRGB.Alpha != nil && p.Solid.SRGB.Alpha.Val < 100000 {
 			return false
 		}
 		if p.Solid.Scheme != nil && p.Solid.Scheme.Alpha != nil && p.Solid.Scheme.Alpha.Val < 100000 {
+			return false
+		}
+	}
+	return true
+}
+
+// glowMaxAlpha is the opacity (percent of 100000) at or under which every stop
+// of a gradient makes it a glow, not a panel: the soft radial highlights some
+// masters scatter over the page at 6 to 14% are not art content keeps clear of
+// (go-slide-creator-xa1a7).
+const glowMaxAlpha = 40000
+
+// gradientIsGlow reports a gradient whose stops all carry an alpha at or under
+// glowMaxAlpha. A stop without an alpha is opaque.
+func gradientIsGlow(stops []struct {
+	SRGB   *decorColor `xml:"srgbClr"`
+	Scheme *decorColor `xml:"schemeClr"`
+}) bool {
+	if len(stops) == 0 {
+		return false
+	}
+	for _, st := range stops {
+		c := st.SRGB
+		if c == nil {
+			c = st.Scheme
+		}
+		if c == nil || c.Alpha == nil || c.Alpha.Val > glowMaxAlpha {
 			return false
 		}
 	}
