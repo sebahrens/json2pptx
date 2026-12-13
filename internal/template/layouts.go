@@ -164,6 +164,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	if layoutMeta.DecorRegions, err = parseDecorRegions(data, "layout"); err != nil {
 		return types.LayoutMetadata{}, err
 	}
+	layoutMeta.RuleRegions, _ = parseRuleRegions(data, "layout")
 	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" && xmlLayout.ShowMasterShapes != "0" && !strings.EqualFold(xmlLayout.ShowMasterShapes, "false") {
 		masterData, readErr := reader.ReadFile(masterPath)
 		if readErr == nil {
@@ -171,6 +172,9 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 			layoutMeta.BusyBackground = reader.layoutBusyBackground(filename, data, masterPath, masterData, true, w, h)
 			if layoutMeta.BusyBackground {
 				layoutMeta.ArtRegions = pageArtRegions(data, masterData)
+			}
+			if masterRules, rulesErr := parseRuleRegions(masterData, "master"); rulesErr == nil {
+				layoutMeta.RuleRegions = append(layoutMeta.RuleRegions, masterRules...)
 			}
 			masterDecor, decorErr := parseDecorRegions(masterData, "master")
 			if decorErr == nil {
