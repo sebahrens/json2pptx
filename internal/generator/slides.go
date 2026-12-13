@@ -770,6 +770,10 @@ type shapeXML struct {
 	// growsWithText records that the layout's bodyPr was spAutoFit (the box
 	// grows with its text) before the element was stripped for fitting.
 	growsWithText bool `xml:"-"`
+
+	// bodySourceHPt is the size the template drew the body text at, before the
+	// density policy raised it; peers are compared by it.
+	bodySourceHPt int `xml:"-"`
 }
 
 type nonVisualPropertiesXML struct {

@@ -190,6 +190,7 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 		cfg.bodyTypography = false
 		return
 	}
+	shape.bodySourceHPt = cfg.bodySourceHPt
 	cfg.bodyBaseHPt, cfg.bodyPolicy = framedBodySize(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale, cfg.frame)
 	if cfg.bodyBaseHPt > cfg.bodySourceHPt && cfg.bodySourceHPt > 0 {
 		// A box drawn for 11pt labels does not take them at 18pt: the largest

@@ -574,6 +574,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 		}
 
 	}
+	equalizeSiblingBodySizes(slide, content, layoutID)
 	alignSiblingBodyColumns(slide, content, layoutID)
 
 	return warnings
