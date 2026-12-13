@@ -82,3 +82,23 @@ func (ov *OutputValidator) masterAndLayoutIDFindings() []Finding {
 	}
 	return findings
 }
+
+// strictNamespaceFindings reports every XML or .rels part that still names an
+// ISO 29500 Strict namespace or relationship type (purl.oclc.org). The engine
+// converts a Strict template when it opens it, so a deck holding one is a
+// mixed package PowerPoint cannot be expected to open (go-slide-creator-mmwxx).
+func (ov *OutputValidator) strictNamespaceFindings() []Finding {
+	var findings []Finding
+	for _, entry := range ov.pkg.Entries() {
+		if !strings.HasSuffix(entry, ".xml") && !strings.HasSuffix(entry, ".rels") {
+			continue
+		}
+		data, err := ov.pkg.ReadEntry(entry)
+		if err != nil || !IsStrictXML(data) {
+			continue
+		}
+		findings = append(findings, ov.packageFinding("OPC_STRICT_NAMESPACE", entry,
+			"the part uses an ISO 29500 Strict namespace or relationship type ("+StrictMarker+"...); a deck must be wholly Transitional"))
+	}
+	return findings
+}

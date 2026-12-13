@@ -158,6 +158,7 @@ var codeMetas = []patterns.FindingMeta{
 	briefMeta("DUPLICATE_LAYOUT_ID", "A slide master or layout id is used more than once.", "Output validation finds one id on two <p:sldMasterId> / <p:sldLayoutId> entries.", "Give every master and layout entry a unique id or regenerate the package.", describeSeverityRefuse),
 	briefMeta("TEMPLATE_MAIN_CONTENT_TYPE", "The deck declares its presentation part as a template.", "Output validation finds /ppt/presentation.xml declared with a .potx / .potm template content type.", "Declare the part as presentation.main+xml in [Content_Types].xml or regenerate the deck.", describeSeverityRefuse),
 	briefMeta("SLIDE_SIZE_INVALID", "The deck's slide size is outside the OOXML range.", "Output validation finds a p:sldSz zero, negative or outside 914400..51206400 EMU, which PowerPoint does not open.", "Use a template with a valid slide size.", describeSeverityRefuse),
+	briefMeta("STRICT_NAMESPACE", "The deck still carries ISO 29500 Strict namespaces.", "Output validation finds a purl.oclc.org namespace or relationship type in a part, so the package mixes Strict and Transitional vocabularies and PowerPoint cannot be expected to open it.", "Regenerate the deck with this engine version, which converts a Strict template to Transitional, or re-save the template as Transitional.", describeSeverityRefuse),
 	briefMeta("CHROME_OFF_SLIDE", "A footer, date or slide-number box lies outside the slide.", "Output validation finds a dt / ftr / sldNum placeholder written with an explicit box that reaches beyond the slide's edges, so the page number is clipped or missing.", "Regenerate the deck; if the template's own footer geometry is the cause, fix its footer placeholders.", describeSeverityReview),
 	briefMeta("DUPLICATE_ID", "A slide repeats a shape identifier.", "OOXML validation finds duplicate non-visual property IDs.", "Assign unique shape IDs or regenerate the slide.", describeSeverityRefuse),
 	briefMeta("EMPTY_REQUIRED_ATTR", "A required OOXML attribute is empty.", "OOXML validation finds a mandatory attribute with no value.", "Supply the required value or regenerate the affected shape.", describeSeverityRefuse),
@@ -1511,7 +1512,7 @@ func init() {
 		prefix string
 		codes  []string
 	}{
-		{"OPC_", []string{"MISSING_PART", "DANGLING_REL", "DUPLICATE_REL_ID", "MISSING_ELEMENT", "MALFORMED_XML", "MISSING_CONTENT_TYPE", "MISSING_CONTENT_TYPE_OVERRIDE", "DUPLICATE_SLIDE_ID", "DUPLICATE_LAYOUT_ID", "TEMPLATE_MAIN_CONTENT_TYPE", "SLIDE_SIZE_INVALID"}},
+		{"OPC_", []string{"MISSING_PART", "DANGLING_REL", "DUPLICATE_REL_ID", "MISSING_ELEMENT", "MALFORMED_XML", "MISSING_CONTENT_TYPE", "MISSING_CONTENT_TYPE_OVERRIDE", "DUPLICATE_SLIDE_ID", "DUPLICATE_LAYOUT_ID", "TEMPLATE_MAIN_CONTENT_TYPE", "SLIDE_SIZE_INVALID", "STRICT_NAMESPACE"}},
 		{"OOXML_", []string{"INVALID_COLOR", "INVALID_SCHEME", "DUPLICATE_ID", "INVALID_TABLE", "ZERO_EXTENT", "ILLEGAL_XML_CHAR", "SLIDE_COUNT_MISMATCH", "EMPTY_REQUIRED_ATTR", "CHROME_OFF_SLIDE"}},
 	} {
 		for _, base := range family.codes {

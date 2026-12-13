@@ -3752,6 +3752,14 @@ The deck's slide size is outside the OOXML range.
 - **When emitted:** Output validation finds a p:sldSz zero, negative or outside 914400..51206400 EMU, which PowerPoint does not open.
 - **Action:** Use a template with a valid slide size.
 
+### `OPC_STRICT_NAMESPACE`
+
+The deck still carries ISO 29500 Strict namespaces.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds a purl.oclc.org namespace or relationship type in a part, so the package mixes Strict and Transitional vocabularies and PowerPoint cannot be expected to open it.
+- **Action:** Regenerate the deck with this engine version, which converts a Strict template to Transitional, or re-save the template as Transitional.
+
 ### `OPC_TEMPLATE_MAIN_CONTENT_TYPE`
 
 The deck declares its presentation part as a template.
@@ -4095,6 +4103,14 @@ Strict-fit mode refused the deck because content overflows.
 - **Severity:** refuse
 - **When emitted:** generate runs with strict_fit enabled and a fit finding carries a refuse-level action.
 - **Action:** Fix the underlying fit finding (split or shorten the offending content). Or lower strict-fit to warn to allow the engine's shrink/truncate fallback.
+
+### `STRICT_NAMESPACE`
+
+The deck still carries ISO 29500 Strict namespaces.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds a purl.oclc.org namespace or relationship type in a part, so the package mixes Strict and Transitional vocabularies and PowerPoint cannot be expected to open it.
+- **Action:** Regenerate the deck with this engine version, which converts a Strict template to Transitional, or re-save the template as Transitional.
 
 ### `STRUCTURE_AND_SLIDES`
 

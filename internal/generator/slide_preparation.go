@@ -231,10 +231,9 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 func (ctx *singlePassContext) readLayoutFile(layoutID string) ([]byte, error) {
 	layoutPath := LayoutPath(layoutID)
 	if data, ok := ctx.syntheticFiles[layoutPath]; ok {
-		return transitionalNamespaces(data), nil
+		return data, nil
 	}
 	layoutData, err := utils.ReadFileFromZipIndex(ctx.templateIndex, layoutPath)
-	layoutData = transitionalNamespaces(layoutData)
 	if err != nil {
 		if layout.IsCanonicalName(layoutID) && ctx.profile != nil {
 			canonical := layout.ResolveAllCanonicalLayouts(ctx.profile.Layouts)
@@ -294,8 +293,7 @@ func (ctx *singlePassContext) readFileWithSyntheticFallback(path string) ([]byte
 	if data, ok := ctx.syntheticFiles[path]; ok {
 		return data, nil
 	}
-	data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, path)
-	return transitionalNamespaces(data), err
+	return utils.ReadFileFromZipIndex(ctx.templateIndex, path)
 }
 
 // createAndParseSlide creates a slide from layout data and returns the XML structure.

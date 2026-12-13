@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"archive/zip"
 	"image/color"
 	"sort"
 	"unicode/utf8"
@@ -461,7 +460,7 @@ func openFooterProbe(templatePath string, slideWidth, slideHeight int64) (*singl
 	probe := &singlePassContext{}
 	probe.slideWidth, probe.slideHeight = slideWidth, slideHeight
 	probe.footerPositionsByLayout = make(map[string]map[string]*transformXML)
-	zr, err := zip.OpenReader(templatePath)
+	zr, err := openTemplateZip(templatePath)
 	if err != nil {
 		return probe, func() {}
 	}

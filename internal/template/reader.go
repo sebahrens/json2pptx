@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
@@ -235,6 +236,10 @@ func (r *Reader) ReadFile(name string) ([]byte, error) {
 			data, err := utils.ReadZipEntryLimited(rc, name)
 			if err != nil {
 				return nil, fmt.Errorf("failed to read %s: %w", name, err)
+			}
+			if strings.HasSuffix(safe, ".xml") || strings.HasSuffix(safe, ".rels") {
+				// An ISO Strict part reads as Transitional XML (go-slide-creator-mmwxx).
+				data = pptx.TransitionalXML(data)
 			}
 			return data, nil
 		}
