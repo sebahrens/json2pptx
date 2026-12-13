@@ -726,6 +726,7 @@ go test ./cmd/json2pptx -run TestFindingCatalogCodesAreDocumented -update-diag-a
 | `OUTPUT_DIR` | refuse | The output directory is missing or not writable. |
 | `READ_FAILED` | refuse | The input deck or a referenced file could not be read. |
 | `SEMANTIC_EVIDENCE_VISUAL_MISSING` | review | A market-analysis deck has no data-bearing evidence visual. |
+| `SEMANTIC_LAYOUT_BREADTH_NARROW` | review | A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides. |
 | `SEMANTIC_REQUIRED_LAYOUT_DUPLICATE` | refuse | meta.required_layouts lists the same canonical layout more than once. |
 | `SEMANTIC_REQUIRED_LAYOUT_MISSING` | refuse | A required layout lacks a compatible slide or is unavailable in the selected template. |
 | `SEMANTIC_REQUIRED_LAYOUT_UNKNOWN` | refuse | meta.required_layouts contains an unknown canonical layout ID. |
