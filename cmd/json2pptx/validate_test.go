@@ -174,12 +174,13 @@ func TestValidateJSONFile_ShapeGridBadFillColor(t *testing.T) {
 	}
 
 	result := validateJSONFile(path, testTemplatesDir, "", false, "warn")
-	// Bad fill color is a warning, not an error — should still be valid.
-	if !result.Valid {
-		t.Fatalf("expected valid (bad fill is a warning), got errors: %v", result.Errors)
+	// A fill that is not a colour would be written as an invalid srgbClr
+	// value, so it is refused at validation (go-slide-creator-u3r3w).
+	if result.Valid {
+		t.Fatalf("expected a bad fill to be refused, got valid")
 	}
-	if !anyContains(result.Warnings, "notAColor") {
-		t.Errorf("expected a warning mentioning 'notAColor', got warnings: %v", result.Warnings)
+	if !anyContains(result.Errors, "notAColor") {
+		t.Errorf("expected an error mentioning 'notAColor', got errors: %v", result.Errors)
 	}
 }
 

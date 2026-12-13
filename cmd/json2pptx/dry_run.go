@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -626,6 +627,11 @@ func validateGridColumns(raw json.RawMessage, slideNum int) ([]float64, string) 
 	return arr, ""
 }
 
+// maxShapeRotationDeg bounds a shape's rotation in degrees: the OOXML angle is
+// a 32-bit count of 60000ths of a degree, and a turn or ten is already more
+// than any drawing needs.
+const maxShapeRotationDeg = 3600
+
 func validateShapeGrid(grid *ShapeGridInput, slideNum int, resolved ...*shapegrid.ResolveResult) (counts gridContentCounts, warnings []string, errors []string, valWarnings []*patterns.ValidationError) {
 	if len(grid.Rows) == 0 {
 		errors = append(errors, fmt.Sprintf("slide %d: shape_grid has no rows", slideNum))
@@ -634,6 +640,20 @@ func validateShapeGrid(grid *ShapeGridInput, slideNum int, resolved ...*shapegri
 
 	if _, ok := shapegrid.ParseVerticalAlign(grid.VerticalAlign); !ok {
 		errors = append(errors, fmt.Sprintf("slide %d: shape_grid vertical_align must be one of \"stretch\", \"top\", \"center\", \"bottom\", \"auto\", got %q", slideNum, grid.VerticalAlign))
+	}
+
+	// A negative gap overlaps neighbouring cells and a zero-size bounds box
+	// writes zero-extent shapes (go-slide-creator-u3r3w).
+	for _, g := range []struct {
+		name string
+		v    float64
+	}{{"gap", grid.Gap}, {"col_gap", grid.ColGap}, {"row_gap", grid.RowGap}} {
+		if g.v < 0 || math.IsNaN(g.v) || math.IsInf(g.v, 0) {
+			errors = append(errors, fmt.Sprintf("slide %d: shape_grid %s is %g; a gap is a finite number of points >= 0", slideNum, g.name, g.v))
+		}
+	}
+	if b := grid.Bounds; b != nil && (!(b.Width > 0) || !(b.Height > 0)) {
+		errors = append(errors, fmt.Sprintf("slide %d: shape_grid bounds width and height are %g and %g; both are percentages of the slide and must be greater than 0", slideNum, b.Width, b.Height))
 	}
 
 	// Validate columns
@@ -665,6 +685,9 @@ func validateShapeGrid(grid *ShapeGridInput, slideNum int, resolved ...*shapegri
 					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: geometry is required", slideNum, rowIdx+1, cellIdx+1))
 				} else if !pptx.IsKnownGeometry(cell.Shape.Geometry) {
 					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: unknown geometry %q", slideNum, rowIdx+1, cellIdx+1, cell.Shape.Geometry))
+				}
+				if r := cell.Shape.Rotation; math.IsNaN(r) || math.Abs(r) > maxShapeRotationDeg {
+					errors = append(errors, fmt.Sprintf("slide %d: shape_grid row %d cell %d: rotation %g is out of range; rotation is in degrees, between -%d and %d", slideNum, rowIdx+1, cellIdx+1, r, maxShapeRotationDeg, maxShapeRotationDeg))
 				}
 				// Validate fill color
 				errors = appendShapeFillInputError(errors, cell.Shape.Fill, slideNum, rowIdx+1, cellIdx+1)
@@ -714,6 +737,9 @@ func validateGridLayerShapes(layers []jsonschema.LayerInput, slideNum, rowIdx, c
 			errors = append(errors, where+": geometry is required")
 		case !pptx.IsKnownGeometry(layer.Shape.Geometry):
 			errors = append(errors, fmt.Sprintf("%s: unknown geometry %q", where, layer.Shape.Geometry))
+		}
+		if r := layer.Shape.Rotation; math.IsNaN(r) || math.Abs(r) > maxShapeRotationDeg {
+			errors = append(errors, fmt.Sprintf("%s: rotation %g is out of range; rotation is in degrees, between -%d and %d", where, r, maxShapeRotationDeg, maxShapeRotationDeg))
 		}
 		if len(layer.Shape.Fill) > 0 {
 			if _, err := shapegrid.ResolveFillInput(layer.Shape.Fill); err != nil {
