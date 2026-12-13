@@ -757,7 +757,10 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 	case "stat":
 		f.foldIntoLead("context", "label")
 	case "big_statement":
-		f.foldIntoLead("context", "statement")
+		// A context folded under the statement would be a second paragraph
+		// of the same size and weight, and the drawn statement's small muted
+		// context line is lost: a layout with one body keeps the slide drawn
+		// (go-slide-creator-hy6ix).
 	case "kpi_snapshot":
 		f.foldKPI()
 	case "title":

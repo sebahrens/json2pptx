@@ -191,3 +191,30 @@ func TestImplicitSkipsTaggedCoverAndMeasuresUnsizedColumns(t *testing.T) {
 		t.Fatalf("an unsized column is not measured: %+v", got)
 	}
 }
+
+// A one-body statement layout sets the statement and its context in one
+// style, so a statement with a context stays drawn (big display type over a
+// small muted line), and a statement that would need shrinking to fit does too
+// (go-slide-creator-hy6ix).
+func TestImplicitOneBodyStatementStaysDrawnWithContextOrShrink(t *testing.T) {
+	body := types.PlaceholderInfo{ID: "body", Index: 1, Type: types.PlaceholderBody, FontSize: 2800, FontFamily: "Arial", MaxChars: 600,
+		Bounds: types.BoundingBox{X: 500000, Y: 1500000, Width: 5000000, Height: 2000000}}
+	lm := types.LayoutMetadata{ID: "slideLayout5", Name: "Statement", Tags: []string{"statement"}, Placeholders: []types.PlaceholderInfo{body}}
+	cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{lm}})
+	if len(cat["big_statement"]) != 1 {
+		t.Fatalf("statement layout not derived: %+v", cat)
+	}
+	input, result := compileOne(t, KindBigStatement, map[string]any{"statement": "Great delivery is a habit.", "context": "Our operating principle"})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Error("a statement with context was folded into one body")
+	}
+	input, result = compileOne(t, KindBigStatement, map[string]any{"statement": "Great delivery is a habit."})
+	if BindKindLayouts(result, input, cat) != 1 {
+		t.Errorf("a short statement was not bound: %+v", routeFinding(result))
+	}
+	long := "Do we remain an office-first employer, or do we become a neighbourhood-first one, with staff based in the estates they serve and a small shared hub in place of the head office?"
+	input, result = compileOne(t, KindBigStatement, map[string]any{"statement": long})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Error("a statement that needs shrinking was bound")
+	}
+}

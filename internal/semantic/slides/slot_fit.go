@@ -40,6 +40,9 @@ type SlotBox struct {
 	// DensityPt makes the start size follow the generator's body policy for
 	// the paragraph count (bodySizeForDensity) instead of Pt.
 	DensityPt bool
+	// NoShrink keeps the text at the placeholder's own size: a display
+	// statement set at 70% of its size is body text.
+	NoShrink bool
 	// SpaceToFill lets a short list be spaced (paragraph_space) to fill its
 	// frame; a column of lead and support lines keeps its own spacing.
 	SpaceToFill bool
@@ -271,6 +274,9 @@ func (b SlotBox) planStack(n, gaps int, base func(pt float64) float64, used func
 		// A big figure in a narrow column is set smaller by the render's own fit
 		// (go-slide-creator-fdjlj): it stays a headline figure down to this share.
 		shrink = figureShrinkFloor
+	}
+	if b.NoShrink {
+		shrink = 1
 	}
 	floor := max(start*shrink, slotMinPt)
 	if floor > start {

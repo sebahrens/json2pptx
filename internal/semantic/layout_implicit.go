@@ -425,6 +425,7 @@ func taggedKindLayout(base slides.KindLayout, pairs [][2]any) slides.KindLayout 
 		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
 			single := strings.HasSuffix(slot, "value")
 			if box, ok := slides.NewSlotBox(ph, single); ok {
+				box.NoShrink = slot == "statement"
 				if l.Boxes == nil {
 					l.Boxes = map[string]slides.SlotBox{}
 				}
