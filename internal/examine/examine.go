@@ -278,9 +278,13 @@ type PlaceholderReport struct {
 	// AspectRatio and ImagePx describe a picture placeholder's box: width over
 	// height, and the pixel size of an image that fills it at 150 dpi. A
 	// picture of another aspect is cropped by cover (IMAGE_HEAVY_CROP).
-	AspectRatio float64      `json:"aspect_ratio,omitempty"`
-	ImagePx     string       `json:"image_px,omitempty"`
-	Bounds      BoundsReport `json:"bounds"`
+	AspectRatio float64 `json:"aspect_ratio,omitempty"`
+	ImagePx     string  `json:"image_px,omitempty"`
+	// Hint is the box's place in reading order ("r2c1": row, column) and its
+	// role when it has one ("figure", "caption of image_2"). A layout's
+	// placeholders are listed in that order; z_index keeps the drawing order.
+	Hint   string       `json:"hint,omitempty"`
+	Bounds BoundsReport `json:"bounds"`
 }
 
 // BoundsReport carries a placeholder's rectangle in both EMU and inches.
@@ -562,10 +566,22 @@ func buildLayoutReport(l *types.LayoutMetadata, slideW, slideH int64) LayoutRepo
 		AssetBase:           assetBase(l.ID, ct),
 		XMLPath:             "ppt/slideLayouts/" + l.ID + ".xml",
 		ContentZone:         zone,
-		Placeholders:        phs,
+		Placeholders:        inReadingOrder(l, phs),
 		ContentExample:      layoutContentExample(l),
 		Catalog:             layoutCatalog(l),
 	}
+}
+
+// inReadingOrder lists the placeholder reports top to bottom, left to right,
+// each with its position and role hint (go-slide-creator-bf54o).
+func inReadingOrder(l *types.LayoutMetadata, phs []PlaceholderReport) []PlaceholderReport {
+	out := make([]PlaceholderReport, 0, len(phs))
+	for _, h := range ReadingOrder(l.Placeholders) {
+		r := phs[h.Index]
+		r.Hint = h.String()
+		out = append(out, r)
+	}
+	return out
 }
 
 // layoutContentExample builds the content array a raw slide on layout l starts

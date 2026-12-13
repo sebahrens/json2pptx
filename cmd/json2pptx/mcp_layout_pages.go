@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -13,12 +15,45 @@ import (
 // layoutPageEntry is one template layout a layout_page slide can name: its
 // name and id, and its boxes (slot names) with what each holds.
 type layoutPageEntry struct {
-	Layout string            `json:"layout"`
-	ID     string            `json:"id"`
-	Slots  map[string]string `json:"slots"`
+	Layout string       `json:"layout"`
+	ID     string       `json:"id"`
+	Slots  orderedSlots `json:"slots"`
 	// VerticalText marks a layout whose text runs rotated: a page on it renders
 	// sideways, so it is for vertical scripts only.
 	VerticalText bool `json:"vertical_text,omitempty"`
+}
+
+// orderedSlots is a layout's boxes in reading order (rows top to bottom, boxes
+// of a row left to right), serialised as a JSON object in that order: a Go map
+// would list them by name, and a template names its boxes in drawing order
+// (go-slide-creator-bf54o).
+type orderedSlots struct {
+	names []string
+	takes map[string]string
+}
+
+// MarshalJSON writes the boxes as an object in reading order.
+func (o orderedSlots) MarshalJSON() ([]byte, error) {
+	var b bytes.Buffer
+	b.WriteByte('{')
+	for i, n := range o.names {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		k, err := json.Marshal(n)
+		if err != nil {
+			return nil, err
+		}
+		v, err := json.Marshal(o.takes[n])
+		if err != nil {
+			return nil, err
+		}
+		b.Write(k)
+		b.WriteByte(':')
+		b.Write(v)
+	}
+	b.WriteByte('}')
+	return b.Bytes(), nil
 }
 
 // addLayoutPagesToSlideKinds answers list_slide_kinds kinds:["layout_page"]
@@ -31,21 +66,21 @@ func addLayoutPagesToSlideKinds(result map[string]any, analysis *types.TemplateA
 	}
 	var pages []layoutPageEntry
 	for i := range analysis.Layouts {
-		if slots := layoutPageSlots(&analysis.Layouts[i]); len(slots) > 0 {
+		if slots := layoutPageSlots(&analysis.Layouts[i]); len(slots.names) > 0 {
 			pages = append(pages, layoutPageEntry{Layout: analysis.Layouts[i].Name, ID: analysis.Layouts[i].ID, Slots: slots, VerticalText: analysis.Layouts[i].IsVerticalText()})
 		}
 	}
 	result["layout_pages"] = pages
 	result["slot_shapes"] = semantic.BoxShapes()
-	result["layout_pages_note"] = "layout is a name or id; slots maps box name to what it takes and its budget in characters. A slot value is one of slot_shapes[].slot; a raw slide's content item carries the same value under content_item's typed key."
+	result["layout_pages_note"] = "layout is a name or id; slots lists boxes in reading order (row r, column c) with what each takes, its budget in characters, font size and role (figure, caption of <picture>). A slot value is one of slot_shapes[].slot; a raw slide's content item carries the same value under content_item's typed key."
 }
 
 // layoutPageSlots describes a layout's fillable boxes: every placeholder a slide
 // can fill, not the date, footer and page-number chrome.
-func layoutPageSlots(lm *types.LayoutMetadata) map[string]string {
-	slots := map[string]string{}
-	for i := range lm.Placeholders {
-		ph := &lm.Placeholders[i]
+func layoutPageSlots(lm *types.LayoutMetadata) orderedSlots {
+	slots := orderedSlots{takes: map[string]string{}}
+	for _, h := range examine.ReadingOrder(lm.Placeholders) {
+		ph := &lm.Placeholders[h.Index]
 		if ph.ID == "" || types.IsAutoFilledPlaceholder(ph.ID) || types.IsDisclosurePlaceholder(*ph) || ph.Role == types.PlaceholderRoleSectionNumber {
 			continue
 		}
@@ -61,7 +96,14 @@ func layoutPageSlots(lm *types.LayoutMetadata) map[string]string {
 				takes += fmt.Sprintf(" %.2f:1, %s px", aspect, px)
 			}
 		}
-		slots[ph.ID] = takes
+		if ph.FontSize > 0 && strings.HasPrefix(takes, "text") {
+			takes += fmt.Sprintf(" %gpt", float64(ph.FontSize)/100)
+		}
+		if hint := h.String(); hint != "" {
+			takes += ", " + hint
+		}
+		slots.names = append(slots.names, ph.ID)
+		slots.takes[ph.ID] = takes
 	}
 	return slots
 }

@@ -83,10 +83,10 @@ func TestPicturePlaceholdersReportAspectAndPixelSize(t *testing.T) {
 	}
 	lm := &types.LayoutMetadata{Name: "Hero", Placeholders: phs}
 	slots := layoutPageSlots(lm)
-	if got, want := slots["image"], "picture 1.78:1, 1500x844 px"; got != want {
+	if got, want := slots.takes["image"], "picture 1.78:1, 1500x844 px, r1c1"; got != want {
 		t.Errorf("picture slot = %q, want %q", got, want)
 	}
-	if strings.Contains(slots["body"], "px") {
-		t.Errorf("a text slot must not carry a pixel size: %q", slots["body"])
+	if strings.Contains(slots.takes["body"], "px") {
+		t.Errorf("a text slot must not carry a pixel size: %q", slots.takes["body"])
 	}
 }
