@@ -247,7 +247,7 @@ slides:
     caption: The cutover room, March 2026
     eyebrow: Case study
     heading: Two clearers migrated in one weekend
-    image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+    image: ../../../examples/images/site-photo-sample.png
     metrics:
       - label: clearers migrated
         value: "2"
@@ -260,7 +260,7 @@ slides:
     headline: A platform for the next stage
     image:
       alt: Project site
-      path: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+      path: ../../../examples/images/site-photo-sample.png
   - kind: ipo_flow
     title: Three stages turn evidence into action
     boxes:
@@ -430,13 +430,13 @@ slides:
   - kind: photo_grid
     title: Where we work
     items:
-      - image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+      - image: ../../../examples/images/site-photo-sample.png
         body: Treasury and payments hub
         heading: Zurich
-      - image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+      - image: ../../../examples/images/site-photo-sample.png
         body: Asia-Pacific delivery centre
         heading: Singapore
-      - image: /private/tmp/claude-501/s/471618909807/scratchpad/e2e-sweep/hero.jpg
+      - image: ../../../examples/images/site-photo-sample.png
         body: Product engineering
         heading: Austin
   - kind: pillars
