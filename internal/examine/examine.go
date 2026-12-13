@@ -381,7 +381,7 @@ func BuildReport(in Inputs) *Report {
 		CanonicalCoverage: coverage,
 		DerivableLayouts:  buildDerivable(in.Layouts),
 		Layouts:           layoutReports,
-		LayoutFamilies:    buildLayoutFamilies(in.Layouts, in.Profile),
+		LayoutFamilies:    buildLayoutFamilies(in.Layouts, in.Profile, in.Theme, w, h),
 		Grid:              template.ResolveTemplateGrid(in.Layouts, w, h),
 		Profile:           buildProfileReport(in.Profile),
 		Findings:          env,

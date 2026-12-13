@@ -3,6 +3,7 @@ package semantic
 import (
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -37,34 +38,134 @@ func TemplateLayoutsFor(analysis *types.TemplateAnalysis) TemplateLayoutMenu {
 	nameOf := func(id string) string {
 		for i := range analysis.Layouts {
 			if analysis.Layouts[i].ID == id && analysis.Layouts[i].Name != "" {
-				return analysis.Layouts[i].Name
+				return strings.TrimSpace(analysis.Layouts[i].Name)
 			}
 		}
 		return id
 	}
-	for kind, layouts := range KindLayoutCatalogFor(analysis) {
+	catalog := KindLayoutCatalogFor(analysis)
+	for kind, layouts := range catalog {
 		if mapped, ok := catalogKindNames[kind]; ok {
 			kind = mapped
 		}
 		for _, l := range layouts {
-			name := nameOf(l.LayoutID)
-			if menu.ByKind == nil {
-				menu.ByKind = map[string][]string{}
-			}
-			if !slices.Contains(menu.ByKind[kind], name) {
-				menu.ByKind[kind] = append(menu.ByKind[kind], name)
-			}
+			menu.addKindLayout(kind, nameOf(l.LayoutID))
 		}
 	}
+	// The layouts outside the deck's own master family take kinds too when an
+	// author names one: they join the listing by their own placeholders.
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if lm.Name == "" || layoutInCatalog(catalog, lm) {
+			continue
+		}
+		for _, kind := range namedLayoutKinds(analysis, catalog, lm) {
+			menu.addKindLayout(kind, strings.TrimSpace(lm.Name))
+		}
+	}
+	menu.TitleOnly = titleOnlyLayoutNames(analysis)
+	return menu
+}
+
+func (m *TemplateLayoutMenu) addKindLayout(kind, name string) {
+	if m.ByKind == nil {
+		m.ByKind = map[string][]string{}
+	}
+	if !slices.Contains(m.ByKind[kind], name) {
+		m.ByKind[kind] = append(m.ByKind[kind], name)
+	}
+}
+
+// titleOnlyLayoutNames are the layouts that hold a title and nothing else.
+func titleOnlyLayoutNames(analysis *types.TemplateAnalysis) []string {
+	var names []string
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
 		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
 			continue
 		}
-		if s := shapeOf(lm); s.title == 1 && s.other == 0 && s.image+s.chart+s.table+len(s.bodies) == 0 && lm.Name != "" && !slices.Contains(menu.TitleOnly, lm.Name) {
-			menu.TitleOnly = append(menu.TitleOnly, lm.Name)
+		name := strings.TrimSpace(lm.Name)
+		if s := shapeOf(lm); s.title == 1 && s.other == 0 && s.image+s.chart+s.table+len(s.bodies) == 0 && name != "" && !slices.Contains(names, name) {
+			names = append(names, name)
 		}
 	}
-	sort.Strings(menu.TitleOnly)
-	return menu
+	sort.Strings(names)
+	return names
+}
+
+// layoutInCatalog reports whether the catalog binds the layout to any kind.
+func layoutInCatalog(cat slides.KindLayouts, lm *types.LayoutMetadata) bool {
+	for _, layouts := range cat {
+		for _, l := range layouts {
+			if l.Matches(lm.ID) || (lm.Name != "" && l.Matches(lm.Name)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// NamedLayoutCatalog is what one template layout earns from its placeholders,
+// as a catalog of that layout alone: the bindings an author gets by naming it
+// in a slide's `layout`, on any master (go-slide-creator-0asdh). Nil when the
+// layout takes no kind.
+func NamedLayoutCatalog(analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) slides.KindLayouts {
+	if analysis == nil || lm == nil {
+		return nil
+	}
+	id := lm.ID
+	return ImplicitKindCatalogWithin(analysis, func(x types.LayoutMetadata) bool { return x.ID == id })
+}
+
+// NamedLayoutKinds lists the DeckSpec kinds a slide takes on one layout of the
+// template, derived from the layout's placeholders, sorted. A layout the deck's
+// catalog binds lists the kinds it is bound to.
+func NamedLayoutKinds(analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) []string {
+	return namedLayoutKinds(analysis, KindLayoutCatalogFor(analysis), lm)
+}
+
+func namedLayoutKinds(analysis *types.TemplateAnalysis, catalog slides.KindLayouts, lm *types.LayoutMetadata) []string {
+	var kinds []string
+	note := func(kind string) {
+		if mapped, ok := catalogKindNames[kind]; ok {
+			kind = mapped
+		}
+		if !slices.Contains(kinds, kind) {
+			kinds = append(kinds, kind)
+		}
+	}
+	if layoutInCatalog(catalog, lm) {
+		for kind, layouts := range catalog {
+			if slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return l.Matches(lm.ID) || (lm.Name != "" && l.Matches(lm.Name)) }) {
+				note(kind)
+			}
+		}
+	} else {
+		for kind, layouts := range NamedLayoutCatalog(analysis, lm) {
+			if len(layouts) > 0 {
+				note(kind)
+			}
+		}
+	}
+	sort.Strings(kinds)
+	return kinds
+}
+
+// LayoutKinds maps each template layout id to the DeckSpec kinds a slide takes
+// on it, derived from the layout's placeholders (and the template's hints), so
+// every layout of every master is listed, not only the deck's own family
+// (go-slide-creator-0asdh).
+func LayoutKinds(analysis *types.TemplateAnalysis) map[string][]string {
+	if analysis == nil {
+		return nil
+	}
+	catalog := KindLayoutCatalogFor(analysis)
+	out := make(map[string][]string, len(analysis.Layouts))
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if kinds := namedLayoutKinds(analysis, catalog, lm); len(kinds) > 0 {
+			out[lm.ID] = kinds
+		}
+	}
+	return out
 }

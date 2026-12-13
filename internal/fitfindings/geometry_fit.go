@@ -52,6 +52,10 @@ const (
 	// slideUnderusedStripPatternMaxFrac is the threshold for content-sized
 	// time-line strips hung from the body line (contentSizedStripPatterns).
 	slideUnderusedStripPatternMaxFrac = 0.22
+	// slideUnderusedSpectrumMaxFrac is the threshold for a spectrum: one axis
+	// with labelled stems between the heading and the takeaway covers 20-28%
+	// of the zone; its ink is the strip, not the zone (go-slide-creator-qjk6z).
+	slideUnderusedSpectrumMaxFrac = 0.18
 	// slideUnderusedHeroPatternMaxFrac is the threshold for a single hero
 	// statement (heroStatementPatterns): a figure and its label cover 17-25%
 	// of the zone at their designed sizes.
@@ -570,14 +574,9 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		a.Ink = append(a.Ink, a.slotOr(cell, block))
 		return
 	}
-	shapeArea := float64(cell.Bounds.CX) * float64(cell.Bounds.CY)
-	switch pptx.PresetGeometry(cell.ShapeSpec.Geometry) {
-	case pptx.GeomUpArrow, pptx.GeomRightArrow, pptx.GeomLeftArrow:
-		// An arrow's head — the gable of a strategy-house roof, the point of
-		// a process step — is the shape's form, not a box waiting for text:
-		// the text belongs to the shaft, so that is the area it is measured
-		// against.
-		shapeArea = float64(tw) * float64(th)
+	shapeArea, judged := sparseFillArea(cell, tw, th)
+	if !judged {
+		return
 	}
 	if a.SlideArea <= 0 || shapeArea <= float64(a.SlideArea)*sparseFillMinShapeSlideFrac {
 		return
@@ -585,6 +584,26 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	if frac := blockW * blockH / (shapeArea / (types.EMUPerPoint * types.EMUPerPoint)); frac < sparseFillMaxTextFrac {
 		a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: frac, areaFrac: shapeArea / float64(a.SlideArea)})
 	}
+}
+
+// sparseFillArea is the area a filled shape's text is measured against for
+// SPARSE_FILL, and whether the shape is judged at all.
+func sparseFillArea(cell shapegrid.ResolvedCell, tw, th int64) (area float64, judged bool) {
+	area = float64(cell.Bounds.CX) * float64(cell.Bounds.CY)
+	switch pptx.PresetGeometry(cell.ShapeSpec.Geometry) {
+	case pptx.GeomUpArrow, pptx.GeomRightArrow, pptx.GeomLeftArrow:
+		// An arrow's head — the gable of a strategy-house roof, the point of
+		// a process step — is the shape's form, not a box waiting for text:
+		// the text belongs to the shaft, so that is the area it is measured
+		// against.
+		return float64(tw) * float64(th), true
+	case pptx.GeomTrapezoid, pptx.GeomTriangle:
+		// A pyramid tier is a silhouette: its sloped flanks are the shape and
+		// its label is one short line, so the box is never "mostly empty"
+		// (go-slide-creator-qjk6z).
+		return 0, false
+	}
+	return area, true
 }
 
 // openColumnPatterns are the patterns whose default look is open: headings,
@@ -928,6 +947,8 @@ func measureSlideUsage(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput,
 			u.Threshold = slideUnderusedStripPatternMaxFrac
 		case heroStatementPatterns[patternName]:
 			u.Threshold = slideUnderusedHeroPatternMaxFrac
+		case patternName == "spectrum":
+			u.Threshold = slideUnderusedSpectrumMaxFrac
 		}
 	}
 	return u, true

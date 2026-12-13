@@ -28,7 +28,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		}
 		return
 	}
-	semantic.BindKindLayouts(cr, input, semantic.KindLayoutCatalogFor(analysis))
+	semantic.BindKindLayoutsOn(cr, input, semantic.KindLayoutCatalogFor(analysis), analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	// A bound slide replaces the drawn one applyDefaults already filled, so

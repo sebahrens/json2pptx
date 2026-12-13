@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -99,6 +100,15 @@ func BindableKind(kind string) bool { return slides.BindableKind(kind) }
 // a pattern or layout override, or that a required layout claims, keeps what
 // it has. It returns the number of slides moved onto a layout.
 func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, cat slides.KindLayouts) int {
+	return BindKindLayoutsOn(result, input, cat, nil)
+}
+
+// BindKindLayoutsOn is BindKindLayouts for a template whose analysis is known:
+// a slide whose `layout` names a template layout the catalog does not bind (one
+// on another master, or a second page of text) binds to that layout when its
+// placeholders hold the slide's kind, by the same rules as a bound one
+// (go-slide-creator-0asdh).
+func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput, cat slides.KindLayouts, analysis *types.TemplateAnalysis) int {
 	if result == nil || result.IR == nil || input == nil || len(input.Slides) != len(result.IR.Slides) {
 		return 0
 	}
@@ -113,10 +123,15 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		kind := bindingKind(si, cat)
 		// A closing slide's asks are drawn as rows when the template has no
 		// content layout to bind them to (go-slide-creator-uov2r).
-		if (len(cat[kind]) == 0 && kind != closingAsksKind) || si.Override != (slides.Composition{}) || claimed[i] {
+		requested := requestedTemplateLayout(si, kind, cat, analysis)
+		if (len(cat[kind]) == 0 && requested == nil && kind != closingAsksKind) || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}
 		slideCat, ok := slideKindCatalog(ir, si, kind, cat)
+		if requested != nil {
+			slideCat, ok = maps.Clone(cat), true
+			slideCat[kind] = requested
+		}
 		if !ok {
 			continue
 		}
@@ -262,4 +277,29 @@ func findKindLayout(layouts []slides.KindLayout, name string) (slides.KindLayout
 		}
 	}
 	return slides.KindLayout{}, false
+}
+
+// requestedTemplateLayout is the one-layout catalog of a template layout the
+// slide names in `layout` that the deck's catalog does not bind to its kind,
+// when the layout's own placeholders hold the kind; nil otherwise.
+func requestedTemplateLayout(si *SlideIR, kind string, cat slides.KindLayouts, analysis *types.TemplateAnalysis) []slides.KindLayout {
+	name, _ := si.Body["layout"].(string)
+	name = strings.TrimSpace(name)
+	if analysis == nil || name == "" || layout.IsCanonicalName(strings.ToLower(name)) {
+		return nil
+	}
+	if _, found := findKindLayout(cat[kind], name); found {
+		return nil
+	}
+	lm := templateLayoutNamed(analysis, name)
+	if lm == nil {
+		return nil
+	}
+	layouts := NamedLayoutCatalog(analysis, lm)[kind]
+	for i := range layouts {
+		// The layout answers to the spelling the author used: a display name
+		// may carry stray spaces the lookup ignores.
+		layouts[i].Names = append(layouts[i].Names, name)
+	}
+	return layouts
 }
