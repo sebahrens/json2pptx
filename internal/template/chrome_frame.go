@@ -436,6 +436,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	bareLeft, bareRight := left, right
 	left, right = excludeSideDecor(decorLayout, left, right, top, y, w, h)
 	left, right, top = excludeCornerArtFor(layout, reference, decorLayout, left, right, top, y, w, h)
+	top = excludeSheetTop(decorLayout, top, y, w, h)
 	frame.SideDecorInset = left != bareLeft || right != bareRight
 	// A template grid's margin_pct (go-slide-creator-5ms8c) narrows the
 	// content column — and with it placeholder charts, tables and bodies
