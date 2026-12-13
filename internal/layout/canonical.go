@@ -169,16 +169,7 @@ func resolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata, fallb
 
 	normalized := strings.ToLower(strings.TrimSpace(name))
 	aliasName := normalized
-	switch normalized {
-	case "sidebar-right", "main-sidebar":
-		normalized = "two-column-70-30"
-	case "sidebar-left", "sidebar-main":
-		normalized = "two-column-30-70"
-	case "2-col", "2col", "split":
-		normalized = "two-column"
-	case "contents", "outline", "toc":
-		normalized = "agenda"
-	}
+	normalized = canonicalRoleSynonym(normalized)
 
 	// Check canonical names first — prefer native template layouts over generated ones
 	if rule, ok := canonicalNames[normalized]; ok {
@@ -209,17 +200,9 @@ func resolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata, fallb
 		return id, true
 	}
 
-	// Fall back to layout aliases (2-col → content-2-50-50, etc.)
-	if alias, ok := LayoutAliases[aliasName]; ok {
-		// Portable two-column aliases retain their generated fallback when no
-		// native host exists; unsupported multi-column aliases need a real host.
-		if strings.HasPrefix(alias, "content-2-") {
-			return alias, true
-		}
-		for _, candidate := range layouts {
-			if candidate.ID == alias {
-				return alias, true
-			}
+	if id, ok, matched := resolveLayoutAlias(aliasName, layouts); matched {
+		if ok {
+			return id, true
 		}
 		return name, false
 	}
@@ -234,6 +217,43 @@ func resolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata, fallb
 	}
 
 	return name, false
+}
+
+// canonicalRoleSynonym folds the sidebar, 2-col and contents spellings onto the
+// canonical role name they mean; any other name is returned unchanged.
+func canonicalRoleSynonym(normalized string) string {
+	switch normalized {
+	case "sidebar-right", "main-sidebar":
+		return "two-column-70-30"
+	case "sidebar-left", "sidebar-main":
+		return "two-column-30-70"
+	case "2-col", "2col", "split":
+		return "two-column"
+	case "contents", "outline", "toc":
+		return "agenda"
+	}
+	return normalized
+}
+
+// resolveLayoutAlias resolves a LayoutAliases entry (2-col -> content-2-50-50,
+// etc.). matched reports whether aliasName is an alias at all; ok whether it
+// resolved to a usable layout.
+func resolveLayoutAlias(aliasName string, layouts []types.LayoutMetadata) (id string, ok, matched bool) {
+	alias, found := LayoutAliases[aliasName]
+	if !found {
+		return "", false, false
+	}
+	// Portable two-column aliases retain their generated fallback when no
+	// native host exists; unsupported multi-column aliases need a real host.
+	if strings.HasPrefix(alias, "content-2-") {
+		return alias, true, true
+	}
+	for _, candidate := range layouts {
+		if candidate.ID == alias {
+			return alias, true, true
+		}
+	}
+	return "", false, true
 }
 
 // normalizeLayoutName folds case and collapses runs of whitespace (real

@@ -105,7 +105,7 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 		return nil
 	}
 	if bareCode(code) == string(diagnostics.CodeSemanticUnknownField) {
-		return unknownFieldOps(data, path, pointer, params)
+		return unknownFieldOps(data, pointer, params)
 	}
 	switch v := node.(type) {
 	case string:
@@ -129,7 +129,7 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 // key it was meant to be, or its removal. A rewrite of the key's value
 // (go-slide-creator-vihnl) left the key where it was, and the same error came
 // back.
-func unknownFieldOps(data []byte, path, pointer string, params map[string]any) []any {
+func unknownFieldOps(data []byte, pointer string, params map[string]any) []any {
 	if name, _ := params["did_you_mean"].(string); name != "" {
 		if replace, _ := params["replace_value"].(bool); replace {
 			// The finding names a wrong value (a layout box id), not a wrong key.
