@@ -64,10 +64,16 @@ func argRequired(request mcp.CallToolRequest, tool, path, expectedType string, e
 		if next == nil && tool != "" {
 			next = nextCallRetry(tool, path)
 		}
+		message := fmt.Sprintf("%s must be %s, got %s", path, articleFor(expectedType), jsonTypeName(v))
+		if str, isStr := v.(string); isStr && expectedType == "string" && str == "" {
+			// An empty string is a string; say what is wrong with it
+			// (go-slide-creator-yg9p9).
+			message = fmt.Sprintf("%s must not be empty (expected string)", path)
+		}
 		return argError(argErrorEnvelope{
 			Code:         diagnostics.CodeInvalidParameter,
 			Path:         path,
-			Message:      fmt.Sprintf("%s must be %s, got %s", path, articleFor(expectedType), jsonTypeName(v)),
+			Message:      message,
 			ExpectedType: expectedType,
 			ExampleValue: example,
 			NextToolCall: next,
