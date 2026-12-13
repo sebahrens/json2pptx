@@ -1520,6 +1520,17 @@ func (ctx *singlePassContext) writeContentTypes() error {
 		}
 	}
 
+	parts := make([]string, 0, len(ctx.templateIndex))
+	for name := range ctx.templateIndex {
+		if !ctx.dropParts[name] {
+			parts = append(parts, name)
+		}
+	}
+	ctData, err = ensureContentTypeDefaults(ctData, parts)
+	if err != nil {
+		return err
+	}
+
 	fw, err := utils.ZipCreateDeterministic(ctx.outputWriter, PathContentTypes)
 	if err != nil {
 		return fmt.Errorf("failed to create [Content_Types].xml: %w", err)

@@ -1,7 +1,9 @@
 package generator
 
 import (
+	"errors"
 	"fmt"
+	"image"
 	"io"
 	"os"
 	"strings"
@@ -48,6 +50,48 @@ func imageAssetProblem(path string, allowedPaths []string) string {
 	}
 	if !hasRasterMagic(head) {
 		return "file content is not a recognised image format"
+	}
+	return rasterDecodeProblem(path)
+}
+
+// maxImagePixels bounds the declared pixel area of an embedded raster. A 100
+// megapixel picture is far above any slide's useful resolution and decodes to
+// hundreds of megabytes; a header that claims more (a decompression bomb) is
+// refused before any pixel data is read.
+const maxImagePixels = 100_000_000
+
+// rasterDecodeProblem proves a raster file really is a picture the engine can
+// embed: its format has a registered decoder (PNG, JPEG; a BMP or WebP passes
+// the signature check but cannot be sized or placed), its declared size is
+// positive and bounded, and its pixel data decodes (a header-only fragment of
+// a PNG does not). It returns "" when the file is usable.
+func rasterDecodeProblem(path string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return "file is not readable"
+	}
+	defer func() { _ = f.Close() }()
+	cfg, format, err := image.DecodeConfig(f)
+	if err != nil {
+		if errors.Is(err, image.ErrFormat) {
+			return "image format is not supported (use PNG or JPEG)"
+		}
+		return fmt.Sprintf("image header is invalid: %v", err)
+	}
+	if _, ok := imageExtensionContentTypes[strings.Replace(format, "jpeg", "jpg", 1)]; !ok {
+		return fmt.Sprintf("image format %q is not supported (use PNG or JPEG)", format)
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 {
+		return "image has no pixels (declared size is zero)"
+	}
+	if int64(cfg.Width)*int64(cfg.Height) > maxImagePixels {
+		return fmt.Sprintf("image is %dx%d pixels, above the %d megapixel limit; downscale it", cfg.Width, cfg.Height, maxImagePixels/1_000_000)
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return "file is not readable"
+	}
+	if _, _, err := image.Decode(f); err != nil {
+		return fmt.Sprintf("image is truncated or corrupt: %v", err)
 	}
 	return ""
 }
