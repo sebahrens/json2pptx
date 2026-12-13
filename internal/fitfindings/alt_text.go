@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // CollectAltTextFindings emits MISSING_ALT_TEXT advisory findings when a slide
@@ -188,6 +189,11 @@ func CellAltFindingsAt(slideIdx int, cell *jsonschema.GridCellInput, authored bo
 // the image / icon is loaded from. Empty when no remote source is set
 // (e.g., a bundled icon name).
 func imageSourceKind(path, url, svgData string) string {
+	// A "placeholder:<name>" picture (types.PlaceholderImagePrefix) is drawn
+	// with its own alt text and flagged PLACEHOLDER_IMAGE instead.
+	if types.IsPlaceholderImage(path) {
+		return ""
+	}
 	if strings.TrimSpace(path) != "" {
 		return "path"
 	}

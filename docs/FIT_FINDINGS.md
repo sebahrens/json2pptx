@@ -499,6 +499,26 @@ It is refuse-class: `deterministic_ready` is false and the quality gate fails, s
 }
 ```
 
+### `PLACEHOLDER_IMAGE`
+
+**Action:** `refuse`
+**Fix kind:** `provide_value`
+**Emitted at:** render (generate / render_deck_spec / score_deck) and `validate_deck_spec` / `semantic validate`
+
+A picture was written as `placeholder:<name>` (for example `placeholder:photo`; the name is lower-case letters, digits and hyphens, up to 24) wherever a picture path is accepted: a DeckSpec `image` field (string or `{path}`), a `layout_page` picture slot, a pattern image (`image_case`, `image-text-split`, ...), a content `image_value.path`, or a `shape_grid` image cell. The engine draws a neutral wireframe picture (the template's `lt2` field and `dk2` strokes, two diagonals, a sun-and-mountains glyph and the word PLACEHOLDER) at the exact size of the box, so cover never crops it and `IMAGE_HEAVY_CROP` does not fire. No file is read and nothing is fetched. A malformed value (`placeholder:Not A Name`) is `IMAGE_PATH` at validation and `IMAGE_ASSET_UNAVAILABLE` at render. It is not accepted as a slide background.
+
+It is refuse-class: `deterministic_ready` is false and the quality gate fails, exactly like a missing asset, so a deck that still holds a stand-in is a draft. The path is the authored field. Replace the value with a real image sized to the box aspect that `examine_template` reports for the picture placeholder (`aspect_ratio`, `image_px` at 150 dpi) or that the `layout_page` slot listing shows (`picture 1.78:1, 2000x1125 px`).
+
+```json
+{
+  "path": "/slides/0/slots/image",
+  "code": "PLACEHOLDER_IMAGE",
+  "message": "picture \"placeholder:photo\" is a placeholder stand-in drawn at the box size; it must be replaced with a real image before the deck ships",
+  "fix": { "kind": "provide_value", "params": { "path": "/slides/0/slots/image", "hint": "replace the placeholder value with a real image path, url or <pack>:<name> (list_assets), sized to the box aspect shown in examine_template" } },
+  "action": "refuse"
+}
+```
+
 ### `IMAGE_HEAVY_CROP`
 
 **Action:** `review`

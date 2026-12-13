@@ -244,17 +244,22 @@ type ZoneReport struct {
 // three-line budget plus a per-line width hint. Actual-title fit decisions use
 // the authored words, which can differ from this generic budget.
 type PlaceholderReport struct {
-	ID              string       `json:"id"`
-	Type            string       `json:"type"`
-	AutoFilled      bool         `json:"auto_filled,omitempty"`
-	Role            string       `json:"role"`
-	RoleConfidence  float64      `json:"role_confidence"`
-	Index           int          `json:"index"`
-	ZIndex          int          `json:"z_index"`
-	FontPt          float64      `json:"font_pt"`
-	MaxChars        int          `json:"max_chars"`
-	MaxCharsPerLine int          `json:"max_chars_per_line,omitempty"`
-	Bounds          BoundsReport `json:"bounds"`
+	ID              string  `json:"id"`
+	Type            string  `json:"type"`
+	AutoFilled      bool    `json:"auto_filled,omitempty"`
+	Role            string  `json:"role"`
+	RoleConfidence  float64 `json:"role_confidence"`
+	Index           int     `json:"index"`
+	ZIndex          int     `json:"z_index"`
+	FontPt          float64 `json:"font_pt"`
+	MaxChars        int     `json:"max_chars"`
+	MaxCharsPerLine int     `json:"max_chars_per_line,omitempty"`
+	// AspectRatio and ImagePx describe a picture placeholder's box: width over
+	// height, and the pixel size of an image that fills it at 150 dpi. A
+	// picture of another aspect is cropped by cover (IMAGE_HEAVY_CROP).
+	AspectRatio float64      `json:"aspect_ratio,omitempty"`
+	ImagePx     string       `json:"image_px,omitempty"`
+	Bounds      BoundsReport `json:"bounds"`
 }
 
 // BoundsReport carries a placeholder's rectangle in both EMU and inches.
@@ -578,6 +583,26 @@ func ProjectLayoutPlaceholders(l *types.LayoutMetadata) []PlaceholderReport {
 // buildPlaceholderReport projects a placeholder, carrying its document order as
 // z-index and converting EMU bounds to inches.
 func buildPlaceholderReport(ph *types.PlaceholderInfo, zIndex int) PlaceholderReport {
+	r := newPlaceholderReport(ph, zIndex)
+	if ph.Type == types.PlaceholderImage {
+		r.AspectRatio, r.ImagePx = PictureBox(ph.Bounds.Width, ph.Bounds.Height)
+	}
+	return r
+}
+
+// PictureBox returns the aspect ratio (width over height, 2 decimals) of a
+// picture box given in EMU and the pixel size of an image that fills it at
+// 150 dpi ("1650x900"); zero and "" for an empty box.
+func PictureBox(wEMU, hEMU int64) (float64, string) {
+	if wEMU <= 0 || hEMU <= 0 {
+		return 0, ""
+	}
+	const emuPerInch, dpi = 914400.0, 150.0
+	return round2(float64(wEMU) / float64(hEMU)),
+		fmt.Sprintf("%dx%d", int(math.Round(float64(wEMU)/emuPerInch*dpi)), int(math.Round(float64(hEMU)/emuPerInch*dpi)))
+}
+
+func newPlaceholderReport(ph *types.PlaceholderInfo, zIndex int) PlaceholderReport {
 	return PlaceholderReport{
 		ID:              ph.ID,
 		Type:            string(ph.Type),

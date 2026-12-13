@@ -37,6 +37,14 @@ Operations are applied in order; indices are 0-based. The patch envelope is dete
 
 So `~/assets/logo.svg` and `$BRAND_ASSETS/logo.svg` resolve as expected instead of being passed literally to the filesystem. An unset **or non-allow-listed** environment variable yields an `ASSET_PATH_ENV_UNSET` finding (with `details.env_variable` naming the var) rather than silently collapsing to an empty path; other variables are never expanded, so their values cannot surface in a diagnostic. Path diagnostics quote only the raw input path, never the expanded or absolute one. Traversal and symlink protections still apply against the expanded path, and when `ALLOWED_IMAGE_PATHS` is configured, `icon.path` (shape-grid and panel icons, and `preview_icon`) must resolve under one of its roots, exactly like image paths. Diagram data icons rendered by svggen (e.g. timeline `items[].icon`) accept only a bundled name, inline SVG, or a `data:` URI (at most 512 KB decoded; raster at most 4096×4096 px). Remote URLs and local file paths there are ignored — use a shape-grid or panel icon, whose `path`/`url` go through the guarded resolvers.
 
+### Placeholder pictures (`placeholder:<name>`)
+
+Where the real picture is not available yet, any picture `path` (DeckSpec `image` as a string or `{path}`, `layout_page` picture slots, pattern images such as `image_case`, `image_value.path`, `shape_grid` image cells) takes `placeholder:photo` (or `placeholder:portrait`, `placeholder:logo`, ...: lower-case letters, digits and hyphens, up to 24; the name only feeds the default alt text). The engine draws a neutral wireframe picture in the template's `lt2` / `dk2` colours at the exact size of the box: no file, no network, no crop, so no `IMAGE_HEAVY_CROP`. It is not a slide background. The deck is flagged with refuse-class `PLACEHOLDER_IMAGE` (also at `validate_deck_spec`) until each one is replaced by a real image, so it is never approved as final. Size the real picture to the aspect `examine_template` gives a picture placeholder (`aspect_ratio`, `image_px` at 150 dpi) or the `layout_page` slot listing shows (`picture 1.78:1, 2000x1125 px`).
+
+```json
+{"kind": "layout_page", "layout": "Title + subtitle + picture", "title": "Field team on site", "slots": {"image": {"path": "placeholder:photo", "alt": "Field team"}}}
+```
+
 ### Image packs (`<pack>:<name>`)
 
 Wherever an image takes a local `path` (`image_value`, grid / compose / pattern images, slide `background.image`), `"path": "demo:office-meeting"` resolves a named image from an installed pack instead of a file path. A pack is a directory `<root>/<pack>/` holding `manifest.json` and its image files; roots come from `JSON2PPTX_ASSETS` (an OS path list) or default to `~/.json2pptx/assets`.

@@ -122,7 +122,7 @@ For common business slide shapes — KPI cards, process flows, BMC canvas, matri
 Pattern field shapes and overrides are documented in `docs/PATTERNS.md`. An expansion can be edited and resubmitted as a `shape_grid`: it carries `source: "pattern:<name>"`, which exempts the engine's own font sizes from constrained mode's absolute-size rule — keep the stamp, or those sizes are refused as if you had written them (raw hex is refused either way).
 
 Images accept `focal_point: {"x": 0.1, "y": 0.5}` in `image_value`, grid `image`, semantic `image_case.image` / image regions, and photo-taking patterns. Coordinates are source-image fractions in [0,1]. With `fit: "cover"`, the crop moves toward that subject; omitted keeps centered cover. `contain` keeps the whole picture. `anchor_image` callouts use the same crop transform.
-Image packs: `"path": "<pack>:<name>"` resolves a named image from an installed pack; see [INPUT_FORMAT_ADVANCED.md](INPUT_FORMAT_ADVANCED.md#image-packs-packname). `json2pptx list-assets` / MCP `list_assets` list them.
+Image packs: `"path": "<pack>:<name>"` resolves a named image from an installed pack; see [INPUT_FORMAT_ADVANCED.md](INPUT_FORMAT_ADVANCED.md#image-packs-packname). `json2pptx list-assets` / MCP `list_assets` list them. No picture yet: `"path": "placeholder:photo"` (any picture field) draws a theme-coloured stand-in at the box size and raises refuse-class `PLACEHOLDER_IMAGE` until replaced; `examine_template` picture boxes give `aspect_ratio` and `image_px`.
 
 ## Stencils (designer graphics from the template's pack)
 

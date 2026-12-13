@@ -104,7 +104,7 @@ numbers do not say:
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. 6 options need ~271pt. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
-| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No image: a draft renders; `SEMANTIC_IMAGE_MISSING` blocks readiness. |
+| `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No picture yet: `placeholder:photo` (`PLACEHOLDER_IMAGE`) or omit (`SEMANTIC_IMAGE_MISSING`); both block readiness. |
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90 each): bars under the phases. |
@@ -136,7 +136,7 @@ Prefer `list_slide_kinds` canonical field names over the `aliases` it lists.
 
 Use `kind: regions` for 2–4 related chart / stat / kpis / table / timeline /
 image / text / cycle / process / option_matrix / risk_heatmap / bridge regions, with bounded `size_pct` shares. Budgets: `list_slide_kinds`;
-example: `examples/semantic/regions.yaml`. Errors name `slides[N].regions[k]`. A stacked region holds one visual's worth; leave its
+example: `examples/semantic/regions.yaml`. A stacked region holds one visual's worth; leave its
 share unset (raised to what its kind reads in; text stacked with a stat /
 kpis / timeline takes what it needs). On a readability refusal
 raise `size_pct` or cut; on `chart.plot_area_collapsed` put the chart

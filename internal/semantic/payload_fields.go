@@ -571,7 +571,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindImageCase: withFields(withFields(map[string]payloadField{
 		"title":       strField("Slide title."),
 		"takeaway":    strField("Optional so-what line."),
-		"image":       {typ: "object", desc: "The picture: a path or url string, or {path|url, alt, fit}. fit \"cover\" (default) crops to fill the frame; \"contain\" keeps a whole screenshot or exhibit. Omit it for a draft placeholder; SEMANTIC_IMAGE_MISSING blocks readiness until a picture is supplied.", schema: imageCasePictureSchema, objectKeys: imageCaseImageKeys},
+		"image":       {typ: "object", desc: "The picture: a path, url or <pack>:<name> (list_assets) string, or {path|url, alt, fit}. \"placeholder:photo\" draws a stand-in (PLACEHOLDER_IMAGE blocks). fit \"cover\" (default) crops to fill; \"contain\" keeps a whole screenshot. Omitted: draft frame, SEMANTIC_IMAGE_MISSING blocks.", schema: imageCasePictureSchema, objectKeys: imageCaseImageKeys},
 		"eyebrow":     strField("Small kicker above the heading (e.g. \"Case study\"). ≤30 chars."),
 		"heading":     strField("The story's headline. ≤80 chars."),
 		"body":        strField("The story itself. ≤300 chars; give this or at least one bullet."),
