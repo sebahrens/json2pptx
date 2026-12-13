@@ -487,6 +487,8 @@ section-number frames get a badge. Every placeholder group carries the same
 numbers as `report.json` on `data-*` attributes, so the overlay and the JSON
 cannot drift.
 
+**Static text and off-slide frames.** `layouts[].static_text` and `masters[].static_text` list the text of non-placeholder shapes a layout or master draws on every slide that uses it (`{shape, text}`; a vendor logo word, a confidentiality footer, a promotional card). One `TPL.LAYOUT.STATIC_TEXT` warning names them, skipping glyphs with no letter or digit. A title, subtitle, body or content placeholder whose frame lies partly outside the slide (more than 1% of a side) raises one `TPL.LAYOUT.PLACEHOLDER_OFF_SLIDE` warning; a title wholly off the slide is flagged too, other frames wholly off it are parked and skipped. `list_templates` `layout_count` counts the layouts the file declares, the ones examine_template lists; `synthesized_layouts` counts those generation adds for a missing Two Content or Blank + Title.
+
 **Why `report.json` nests the envelope.** The envelope schema is
 `additionalProperties: false`, so a `FindingEnvelope` cannot carry the extra
 structural fields `report.json` needs at its top level. Following the

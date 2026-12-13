@@ -46,6 +46,39 @@ func checkLayoutStaticText(reader *Reader) ([]ConformanceCheck, error) {
 	return checks, nil
 }
 
+// StaticTextShape is a non-placeholder shape of a layout or master whose text
+// is drawn on every slide that uses it.
+type StaticTextShape struct {
+	Shape string `json:"shape"`
+	Text  string `json:"text"`
+}
+
+// StaticTextByPart reads the non-placeholder text of every package part
+// matching glob (ppt/slideLayouts/slideLayout*.xml or
+// ppt/slideMasters/slideMaster*.xml), keyed by part path. Parts with none are
+// absent from the result.
+func StaticTextByPart(reader *Reader, glob string) (map[string][]StaticTextShape, error) {
+	files, err := reader.ListFiles(glob)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]StaticTextShape{}
+	for _, file := range files {
+		data, err := reader.ReadFile(file)
+		if err != nil {
+			return nil, err
+		}
+		shapes, err := staticTextShapes(data)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", file, err)
+		}
+		for _, sh := range shapes {
+			out[file] = append(out[file], StaticTextShape{Shape: sh.name, Text: sh.text})
+		}
+	}
+	return out, nil
+}
+
 type staticTextShape struct {
 	name string
 	text string

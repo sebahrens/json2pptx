@@ -115,7 +115,7 @@ func (ts *TemplateService) ListTemplatesHandler() http.HandlerFunc {
 				Name:        name,
 				DisplayName: toDisplayName(name),
 				AspectRatio: analysis.AspectRatio,
-				LayoutCount: len(analysis.Layouts),
+				LayoutCount: len(analysis.Layouts) - analysis.SynthesizedLayoutCount(),
 			})
 		}
 

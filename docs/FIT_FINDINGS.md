@@ -3480,6 +3480,22 @@ The template has no layout for one of the four canonical content families (title
 - **When emitted:** examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.
 - **Action:** Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (the get_started(task=onboard-template) sequence lists the required roles) and re-run examine_template.
 
+### `LAYOUT.PLACEHOLDER_OFF_SLIDE`
+
+A text placeholder's frame lies partly outside the slide.
+
+- **Severity:** review
+- **When emitted:** examine_template finds a title, subtitle, body or content placeholder whose frame extends past a slide edge by more than 1 percent of that side while still overlapping the slide, or a title frame wholly off the slide (its text cannot be seen); other frames wholly off the slide are treated as parked and skipped.
+- **Action:** Do not target the listed layouts for slides whose text matters: the part outside the slide is clipped. Fix the placeholder frame in the template.
+
+### `LAYOUT.STATIC_TEXT`
+
+A layout or master draws static text on every slide that uses it.
+
+- **Severity:** review
+- **When emitted:** examine_template finds text in a non-placeholder shape of a layout or master (a third-party logo word, a confidentiality footer, a promotional card); decorative glyphs without a letter or digit are not counted. One finding per template lists the parts and their text, also on layouts[].static_text and masters[].static_text.
+- **Action:** Avoid layouts whose static text does not belong in the deck, or ask the template owner to remove the shape; it cannot be overridden from a slide. A footer that fits the deck (a copyright line) needs no action.
+
 ### `LAYOUT_DEPRECATED`
 
 The slide addresses a layout its template marks deprecated.
