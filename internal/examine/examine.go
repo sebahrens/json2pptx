@@ -84,6 +84,9 @@ type Report struct {
 	CanonicalCoverage map[string]CanonicalCoverage `json:"canonical_coverage"`
 	DerivableLayouts  []DerivableLayoutReport      `json:"derivable_layouts"`
 	Layouts           []LayoutReport               `json:"layouts"`
+	// LayoutFamilies groups the layouts by master and colour word and names
+	// the DeckSpec kinds each family takes; present when there are two or more.
+	LayoutFamilies []LayoutFamilyReport `json:"layout_families,omitempty"`
 	// Grid is the template's effective grid system (metadata "grid" keys or
 	// engine defaults) and content frame (go-slide-creator-5ms8c).
 	Grid template.ResolvedGrid `json:"grid"`
@@ -378,6 +381,7 @@ func BuildReport(in Inputs) *Report {
 		CanonicalCoverage: coverage,
 		DerivableLayouts:  buildDerivable(in.Layouts),
 		Layouts:           layoutReports,
+		LayoutFamilies:    buildLayoutFamilies(in.Layouts, in.Profile),
 		Grid:              template.ResolveTemplateGrid(in.Layouts, w, h),
 		Profile:           buildProfileReport(in.Profile),
 		Findings:          env,

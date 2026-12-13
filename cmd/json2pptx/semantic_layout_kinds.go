@@ -30,6 +30,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	}
 	semantic.BindKindLayouts(cr, input, semantic.KindLayoutCatalogFor(analysis))
 	semantic.BindNamedLayouts(cr, input, analysis)
+	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	// A bound slide replaces the drawn one applyDefaults already filled, so
 	// the deck-level source default is applied to it here: a native table or
 	// chart cites meta.source like the drawn exhibit it stands in for.
