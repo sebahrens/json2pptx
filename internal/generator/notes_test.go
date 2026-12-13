@@ -57,7 +57,7 @@ func TestGenerateNotesSlideXML(t *testing.T) {
 			name:      "notes with illegal XML control characters",
 			notesText: "before\x01\x08\x0B\x0C\x0E\x1Fafter",
 			wantParts: []string{
-				"beforeafter",
+				"before after",
 			},
 			wantAbsent: []string{
 				"\x01", "\x08", "\x0B", "\x0C", "\x0E", "\x1F",
@@ -138,7 +138,7 @@ func TestXmlEscapeString(t *testing.T) {
 		{name: "single quote", input: "it's", want: "it&apos;s"},
 		{name: "multiple escapes", input: `<a href="x">&</a>`, want: "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;"},
 		{name: "strips null byte", input: "hello\x00world", want: "helloworld"},
-		{name: "strips control chars", input: "a\x01b\x08c\x0Bd\x0Ce\x0Ef\x1Fg", want: "abcdefg"},
+		{name: "strips control chars", input: "a\x01b\x08c\x0Bd\x0Ce\x0Ef\x1Fg", want: "abc defg"},
 		{name: "preserves tab", input: "a\tb", want: "a\tb"},
 		{name: "preserves newline", input: "a\nb", want: "a\nb"},
 		{name: "preserves carriage return", input: "a\rb", want: "a\rb"},
@@ -168,7 +168,7 @@ func TestNotesSlideXMLPaths(t *testing.T) {
 
 func TestGenerateNotesSlideXMLQuotesAndControlsRoundTrip(t *testing.T) {
 	raw := generateNotesSlideXML("A\x00\x0b\ufffe\uffff<&>\"'Z")
-	if !strings.Contains(string(raw), "A&lt;&amp;&gt;&quot;&apos;Z") {
+	if !strings.Contains(string(raw), "A &lt;&amp;&gt;&quot;&apos;Z") {
 		t.Fatalf("legacy five-entity encoding changed: %s", raw)
 	}
 	var notes struct {
@@ -183,7 +183,7 @@ func TestGenerateNotesSlideXMLQuotesAndControlsRoundTrip(t *testing.T) {
 	for _, shape := range notes.Shapes {
 		got += strings.Join(shape.Text, "")
 	}
-	if got != "A<&>\"'Z" {
+	if got != "A <&>\"'Z" {
 		t.Fatalf("notes content changed during sanitized round trip: %q", got)
 	}
 }

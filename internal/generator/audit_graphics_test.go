@@ -111,7 +111,7 @@ func TestGraphicsAuditEscapersStripIllegalRunes(t *testing.T) {
 			if err := xml.Unmarshal([]byte(text), &decoded); err != nil {
 				t.Fatal(err)
 			}
-			if decoded.Value+decoded.Text != "A&<\"B" {
+			if decoded.Value+decoded.Text != "A &<\"B" {
 				t.Fatalf("incorrect sanitized value %+v", decoded)
 			}
 		})

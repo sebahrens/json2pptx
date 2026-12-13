@@ -21,7 +21,7 @@ func buildOOXMLReplacer() *strings.Replacer {
 		"avLst", "solidFill", "schemeClr", "srgbClr", "ln", "noFill",
 		"buNone", "buChar", "defRPr", "lvl1pPr", "lvl2pPr", "lvl3pPr",
 		"normAutofit", "spLocks", "blip", "stretch", "fillRect", "lumMod",
-		"runProperties",
+		"runProperties", "br",
 	}
 
 	// Presentation namespace (p:) elements

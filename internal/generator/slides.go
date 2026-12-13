@@ -877,6 +877,27 @@ type paragraphPropertiesXML struct {
 type runXML struct {
 	RunProperties *runPropertiesXML `xml:"rPr,omitempty"`
 	Text          string            `xml:"t"`
+	// Break marks a line break inside a paragraph: it is written as <a:br>
+	// carrying RunProperties (DrawingML has no line break inside a:t). Text
+	// holds "\n" so measuring code reads the break as a line feed.
+	Break bool `xml:"-"`
+}
+
+// plainRunXML is runXML without its MarshalXML method, for the default encoding.
+type plainRunXML runXML
+
+// lineBreakXML is the <a:br> element.
+type lineBreakXML struct {
+	RunProperties *runPropertiesXML `xml:"rPr,omitempty"`
+}
+
+// MarshalXML writes a Break run as <br> and any other run as <r>.
+func (r runXML) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	if r.Break {
+		start.Name = xml.Name{Local: "br"}
+		return e.EncodeElement(lineBreakXML{RunProperties: r.RunProperties}, start)
+	}
+	return e.EncodeElement(plainRunXML(r), start)
 }
 
 // runPropertiesXML preserves run properties including the language attribute.
