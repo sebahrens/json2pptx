@@ -79,8 +79,9 @@ A `shape_grid` table cell reports it at `/slides/N/shape_grid/rows/R/cells/C/tab
 validate predicts it in the cell generation lays out (the content zone below the
 title, not the default slide bounds), and generation refuses the slide instead of
 writing "...and N more rows" (go-slide-creator-fn2ka).
-The `split_at_row` fix supplies `split_at_row`, `visible_rows`, and `hidden_rows`
-parameters. Split the source into complete tables rather than deleting the hidden
+The `split_at_row` fix supplies `split_at_row` and `row` (the same rows-per-page,
+the one `density_exceeded` names for that table, so applying either clears both),
+`visible_rows` (what the frame holds), and `hidden_rows`. Split the source into complete tables rather than deleting the hidden
 rows. A successful fitting table remains native and editable.
 
 Actual row loss blocks publication in every fit mode; refusal preserves an existing

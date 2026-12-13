@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -145,21 +146,22 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 		if plan.HiddenRows > 0 {
 			overflow := plan.HiddenRows
 			tableID := strings.Join(input.Headers, ", ")
+			splitRow := patterns.TableSplitRow(len(input.Rows), len(input.Rows)+1, plan.KeptRows, jsonschema.TDRMaxRows)
 			findings = append(findings, patterns.FitFinding{
 				ValidationError: patterns.ValidationError{
 					Path: input.Path,
 					Code: patterns.ErrCodeTableRowsTruncated,
 					Message: fmt.Sprintf(
 						"predicted: table rows will be truncated — %d of %d rows hidden (headers: %s); the hidden rows would be absent from the deck, so split the table at row %d",
-						overflow, len(input.Rows), tableID, plan.KeptRows,
+						overflow, len(input.Rows), tableID, splitRow,
 					),
 					Fix: &patterns.FixSuggestion{
 						Kind: "split_at_row",
 						Params: map[string]any{
 							"visible_rows": plan.KeptRows,
 							"hidden_rows":  overflow,
-							"split_at_row": plan.KeptRows,
-							"row":          plan.KeptRows,
+							"split_at_row": splitRow,
+							"row":          splitRow,
 						},
 					},
 				},

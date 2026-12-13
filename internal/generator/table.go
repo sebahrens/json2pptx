@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
@@ -327,17 +328,18 @@ func truncateTableRows(table *types.TableSpec, rowPlan tableRowPlan, numCols int
 	// is "refuse" so the strict-fit gate and the deck score both treat
 	// it as blocking; the fix (the row to split at) is already computed
 	// here, so the deck is trivially repairable (go-slide-creator-oaif).
+	splitRow := patterns.TableSplitRow(len(truncatedRows)+overflow, len(truncatedRows)+overflow+1, len(truncatedRows), jsonschema.TDRMaxRows)
 	finding := patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Code:    patterns.ErrCodeTableRowsTruncated,
-			Message: fmt.Sprintf("table rows truncated: %d of %d rows hidden (headers: %s) — the hidden rows are absent from the deck; split the table at row %d", overflow, len(truncatedRows)+overflow, tableID, len(truncatedRows)),
+			Message: fmt.Sprintf("table rows truncated: %d of %d rows hidden (headers: %s) — the hidden rows are absent from the deck; split the table at row %d", overflow, len(truncatedRows)+overflow, tableID, splitRow),
 			Fix: &patterns.FixSuggestion{
 				Kind: "split_at_row",
 				Params: map[string]any{
 					"visible_rows": len(truncatedRows),
 					"hidden_rows":  overflow,
-					"split_at_row": len(truncatedRows),
-					"row":          len(truncatedRows),
+					"split_at_row": splitRow,
+					"row":          splitRow,
 				},
 			},
 		},
