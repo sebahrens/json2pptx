@@ -1472,6 +1472,9 @@ func (mc *mcpConfig) handleRecommendVisual(ctx context.Context, request mcp.Call
 		fetchN = maxCands * 3
 	}
 	rec := patterns.RecommendVisual(reg, intent, &hints, fetchN, &opts)
+	if len(opts.Candidates) == 0 {
+		injectAskedForKinds(&rec, intent, fetchN)
+	}
 
 	// Enrich candidates with placement guidance from capability truth.
 	generator.EnrichVisualPlacement(&rec)
