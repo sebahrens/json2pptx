@@ -185,7 +185,11 @@ var fieldFamilies = [][]string{
 	{"options", "choices", "alternatives"},
 	{"value", "number", "figure", "amount", "metric"},
 	{"delta", "change", "trend", "comparator"},
+	layoutKeyFamily,
 }
+
+// layoutKeyFamily is the spellings of the layout override.
+var layoutKeyFamily = []string{"layout", "layout_id", "layout_name", "layout_names", "layouts", "slide_layout"}
 
 // suggestKey returns the accepted key an unknown key most likely means: the
 // nearest in spelling, else the accepted key of the same word family (after

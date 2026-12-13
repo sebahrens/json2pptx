@@ -258,6 +258,10 @@ func init() {
 		KindStencil: {
 			compile: slides.CompileStencil,
 		},
+		KindLayoutPage: {
+			compile:  slides.CompileLayoutPage,
+			validate: validateLayoutPage,
+		},
 		KindBigStatement: {
 			compile:  slides.CompileBigStatement,
 			validate: validateBigStatement,

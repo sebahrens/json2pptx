@@ -3,6 +3,7 @@ package main
 import (
 	"log/slog"
 
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
 )
@@ -28,6 +29,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		}
 		return
 	}
+	semantic.BindLayoutPages(cr, input, analysis, generator.ReportedMaxChars)
 	semantic.BindKindLayoutsOn(cr, input, semantic.KindLayoutCatalogFor(analysis), analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)

@@ -91,7 +91,7 @@ func TestListSlideKindsBudgetsAreOptIn(t *testing.T) {
 		t.Fatalf("budget_basis = %+v, want template midnight-blue", onTemplate.BudgetBasis)
 	}
 	for _, k := range onTemplate.SlideKinds {
-		if k.Kind == string(semantic.KindRawJSON2pptx) {
+		if k.Kind == string(semantic.KindRawJSON2pptx) || k.Kind == string(semantic.KindLayoutPage) {
 			continue
 		}
 		title := onTemplate.budget(t, k.Kind, "title")

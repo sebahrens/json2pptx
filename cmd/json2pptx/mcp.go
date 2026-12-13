@@ -32,10 +32,10 @@ import (
 
 func mcpGenerateTool() mcp.Tool {
 	return withPresentationOrDeckIDChoice(mcp.NewTool("generate_presentation",
-		mcp.WithDescription("Generate a PowerPoint presentation from JSON slide definitions or a stored deck_id. Returns the output file path and a raw-deck handle for revision calls. Run validate_input first; success means the file was written, not that it is done: deterministic_ready/publishable/blocking_reasons carry the verdict and next_tool_call chains render_deck_thumbnails then submit_visual_review."),
+		mcp.WithDescription("Generate a PowerPoint presentation from JSON slide definitions or a stored deck_id. Returns the output path and a raw-deck handle. Run validate_input first; success means the file was written, not that it is done: deterministic_ready/publishable/blocking_reasons carry the verdict and next_tool_call chains render_deck_thumbnails then submit_visual_review."),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaGenerate)),
 		mcp.WithObject("presentation",
-			mcp.Description(`Presentation definition. Use list_templates to discover available template names, layout_ids, and placeholder_ids.
+			mcp.Description(`Presentation definition (list_templates: template names, layout_ids, placeholder_ids).
 
 Minimal example:
 {"template":"my-template","slides":[{"layout_id":"slideLayout1","content":[{"placeholder_id":"title","type":"text","text_value":"Hello World"}]}]}
@@ -46,7 +46,7 @@ Content types and their value fields:
 - "body_and_bullets": "body_and_bullets_value":{"body":"...","bullets":["..."],"trailing_body":"..."}
 - "body_and_lead": "body_and_lead_value":{"lead":"...","bullets":["..."]}
 - "bullet_groups": "bullet_groups_value":{"body":"...","groups":[{"header":"...","bullets":["..."]}],"trailing_body":"..."}
-- "table": "table_value":{"headers":["H1","H2"],"rows":[["a","b"],["c","d"]]} — a cell may be {"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}; rules: always|positive|negative|threshold|gte|lte|between|equals|contains, threshold: number, string or [lo,hi] (between); judged on the cell's own content
+- "table": "table_value":{"headers":["H1","H2"],"rows":[["a","b"],["c","d"]]} — a cell may be {"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}; rules: always|positive|negative|threshold|gte|lte|between|equals|contains
 - "chart": "chart_value":{"type":"bar|grouped_bar|stacked_bar|line|small_multiples|area|stacked_area|pie|donut|scatter|bubble|radar|waterfall|funnel|gauge|treemap","title":"...","data":{...}}
 - "diagram": "diagram_value":{"type":"timeline|process_flow|pyramid|venn|swot|org_chart|gantt|matrix_2x2|porters_five_forces|house_diagram|business_model_canvas|value_chain|nine_box_talent|kpi_dashboard|heatmap|fishbone|pestel|panel_layout|icon_columns|icon_rows|stat_cards","title":"...","data":{...}}
 - "image": "image_value":{"path":"/path/to/image.png","alt":"description"}
@@ -55,21 +55,18 @@ Named patterns (optional per-slide, XOR with shape_grid): "pattern" expands into
 Example: `+patternExampleSnippet(exampleSnippetPattern)+`
 
 Shape grid (optional per-slide, XOR with pattern): "shape_grid" places preset shapes in a grid.
-Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow","fill":"#70AD47"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
-Cell types: "shape" (geometry with fill/line/text) or "table" (as the table content type).
-Geometries: rect, roundRect, ellipse, diamond, chevron, rightArrow, hexagon.
-Grid options: "columns" (number or width array), "gap"/"col_gap"/"row_gap" (points), "bounds" (percentage {x,y,width,height}), "vertical_align" ("stretch" default|"top"|"center"|"bottom"|"auto"; auto = top when it fills at most 60%, else centre), "links" (e.g. [{"from":[0,1],"to":[1,2],"connector":{"style":"arrow","color":"accent1","width":1.5}}] — connectors between two cells (origin row, grid column) for flows that cross rows; a row's "connector" chains its own cells).
-Cell options: "col_span", "row_span" for merged cells. Shape options: "geometry", "fill" (color string or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,vertical_align,color,font,inset_left,inset_right,inset_top,inset_bottom}), "rotation", "adjustments", "flip_h" (mirror).
+Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
+Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span" merge.
+Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" ("stretch" default|"top"|"center"|"bottom"|"auto"), "links" (connectors across rows).
+Shape options: "fill" (color or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,vertical_align,color,font}), "rotation", "adjustments", "flip_h".
 
-Optional top-level fields: "output_filename", "accent_strategy" ("primary"|"rotate"|"section-keyed" — accent rotation), "viewing_mode" ("present" default|"read" — readability floors for TEXT_BELOW_READABLE_MIN), "type_scale" ("compact" raw default|"comfortable"|"presentation" — grows sparse shape-grid text to fill; a pattern's overrides.type_scale wins), "design_mode" ("constrained" default|"free" — constrained refuses hand-set sizes and non-theme fills in shape_grid cells (design_mode_violation); set "free" INSIDE this object, not as a tool argument), "defaults":{"table_style":{...},"cell_style":{...}} (swap-only), "footer":{"enabled":true,"left_text":"..."}, "theme_override":{"colors":{},"title_font":"...","body_font":"..."}.
+Optional top-level fields: "output_filename", "accent_strategy", "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults":{"table_style","cell_style"} (swap-only), "footer":{"enabled","left_text"}, "theme_override":{"colors","title_font","body_font"}.
 
 Advanced deck-level fields (opt-in; see get_capabilities.features):
-- "chrome":{"confidentiality":"...","client_name":"...","project_code":"...","footer_date":"...","page_numbers":{"enabled":true,"format":"{current} / {total}","skip":["title","closing"]},"section_crumb":true,"tracker":true} — footer chrome, off on title/closing slides; tracker prints the section name above each title.
+- "chrome":{"confidentiality","client_name","project_code","footer_date","page_numbers":{"enabled","format":"{current} / {total}","skip":["title","closing"]},"section_crumb","tracker"} — footer chrome, off on title/closing; tracker prints the section name above titles.
 - "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with section dividers; not with top-level "slides".
 
-Optional slide fields: "slide_type", "speaker_notes", "source", "transition", "build".
-
-Split slide (optional, replaces a slide entry): {"type":"split_slide","by":"table.rows","layout_id":"...","content":[...]} paginates overflowing table rows.`),
+Split slide (replaces a slide entry): {"type":"split_slide","by":"table.rows","layout_id","content"} paginates table rows.`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME, never a path (use list_templates to discover available names). Mutually exclusive with template_path."},
 				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered — the bring-your-own form. Resolved against base_dir (the server CWD when absent) and required to stay inside it. Mutually exclusive with template; run examine_template(template_path=...) first to check its layouts."},

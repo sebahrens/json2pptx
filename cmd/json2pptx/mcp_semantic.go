@@ -1596,6 +1596,17 @@ func (mc *mcpConfig) slideKindBudgetSource(request mcp.CallToolRequest, budgetsF
 // compositions; nil otherwise, or when the template cannot be read (the
 // budget source has already reported that).
 func (mc *mcpConfig) slideKindTemplateLayouts(request mcp.CallToolRequest, kindFilter, fieldFilter map[string]bool) *semantic.TemplateLayoutMenu {
+	analysis := mc.slideKindTemplateAnalysis(request, kindFilter, fieldFilter)
+	if analysis == nil {
+		return nil
+	}
+	menu := semantic.TemplateLayoutsFor(analysis)
+	return &menu
+}
+
+// slideKindTemplateAnalysis is the analysed template a list_slide_kinds call
+// names, for a call that names kinds or compositions; nil otherwise.
+func (mc *mcpConfig) slideKindTemplateAnalysis(request mcp.CallToolRequest, kindFilter, fieldFilter map[string]bool) *types.TemplateAnalysis {
 	name := strings.TrimSpace(request.GetString("template", ""))
 	rawPath := strings.TrimSpace(request.GetString("template_path", ""))
 	if (name == "" && rawPath == "") || (kindFilter == nil && !fieldFilter["compositions"]) {
@@ -1618,11 +1629,10 @@ func (mc *mcpConfig) slideKindTemplateLayouts(request mcp.CallToolRequest, kindF
 		path = resolved
 	}
 	analysis, err := getOrAnalyzeTemplate(path, mc.cache)
-	if err != nil || analysis == nil {
+	if err != nil {
 		return nil
 	}
-	menu := semantic.TemplateLayoutsFor(analysis)
-	return &menu
+	return analysis
 }
 
 func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -1657,6 +1667,9 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	result := map[string]any{"slide_kinds": out, "takeaway_budget": takeaway}
 	if kindFilter["stencil"] {
 		mc.addStencilsToSlideKinds(result, request)
+	}
+	if kindFilter["layout_page"] {
+		addLayoutPagesToSlideKinds(result, mc.slideKindTemplateAnalysis(request, kindFilter, fieldFilter))
 	}
 	if fieldFilter["brief"] {
 		result["brief_note"] = slideKindBriefNote
@@ -2062,7 +2075,7 @@ func (r renderDeckSpecResponse) MarshalJSON() ([]byte, error) {
 // long authoring contract. Keep the detailed summary on named-kind requests.
 var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"agenda":            "Contents, current section",
-	"architecture":      "System tiers, side rails",
+	"architecture":      "System tiers, rails",
 	"big_statement":     "One large statement, context",
 	"bridge":            "Totals, changes",
 	"bullet_chart":      "Actuals vs targets",
@@ -2070,7 +2083,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"checklist":         "Done/open/blocked",
 	"closing":           "Closing headline, subtitle",
 	"comparison":        "Options side by side",
-	"cycle":             "Loops, hubs, nested rings",
+	"cycle":             "Loops, hubs, rings",
 	"decision":          "Options, recommendation",
 	"decision_tree":     "Branching decisions",
 	"executive_summary": "Key conclusions, ask",
@@ -2079,6 +2092,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"heatmap":           "Numeric colour grid",
 	"image_case":        "Photo plus case evidence",
 	"image_hero":        "Full-slide photo, headline",
+	"layout_page":       "Named layout, boxes by name",
 	"ipo_flow":          "Inputs, process, outputs",
 	"issue_tree":        "Root cause, question tree",
 	"kpi_snapshot":      "Several key metrics",
@@ -2114,7 +2128,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"timeline":          "Dated milestones, ranges",
 	"timeline_vertical": "Dated vertical stops",
 	"title":             "Opening headline, subtitle",
-	"value_chain":       "Value-creating activities",
+	"value_chain":       "Value chain activities",
 	"venn":              "Overlapping sets",
 }
 

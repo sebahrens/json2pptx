@@ -20,7 +20,7 @@ const kindSummaryMinCoverage = 0.75
 // slides and the escape hatches.
 var kindNeverRecommended = map[semantic.SlideKind]bool{
 	semantic.KindTitle: true, semantic.KindClosing: true, semantic.KindSection: true,
-	semantic.KindRawJSON2pptx: true, semantic.KindStencil: true,
+	semantic.KindRawJSON2pptx: true, semantic.KindStencil: true, semantic.KindLayoutPage: true,
 }
 
 var kindIntentStopwords = map[string]bool{

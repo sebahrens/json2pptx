@@ -396,6 +396,14 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 		"title":    {inject: func(s string) map[string]any { return map[string]any{"stencil": "process", "title": s} }, rendered: true},
 		"takeaway": {inject: func(s string) map[string]any { return map[string]any{"stencil": "process", "takeaway": s} }, rendered: true},
 	},
+	KindLayoutPage: {
+		"layout": {inject: func(s string) map[string]any { return map[string]any{"layout": s} }, rendered: true},
+		"slots": {inject: func(s string) map[string]any {
+			return map[string]any{"layout": "Two Content", "slots": map[string]any{"body": []any{s}}}
+		}, rendered: true},
+		"title":    {inject: func(s string) map[string]any { return map[string]any{"layout": "Two Content", "title": s} }, rendered: true},
+		"takeaway": {inject: func(s string) map[string]any { return map[string]any{"layout": "Two Content", "takeaway": s} }, rendered: true},
+	},
 	// go-slide-creator-fn2ka: every region's content, the slide title, the
 	// takeaway and each source reach the compiled grid / slide.
 	KindRegions: {

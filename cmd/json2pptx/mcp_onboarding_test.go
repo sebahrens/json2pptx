@@ -438,7 +438,7 @@ func TestSlideKindLookupIsCompact(t *testing.T) {
 		if size >= briefCeiling {
 			t.Errorf("%s: fields:[brief] is %d bytes, want under %d", k, size, briefCeiling)
 		}
-		if k != semantic.KindRawJSON2pptx && len(r.Budgets) == 0 {
+		if k != semantic.KindRawJSON2pptx && k != semantic.KindLayoutPage && len(r.Budgets) == 0 {
 			t.Errorf("%s: the brief comes without budgets", k)
 		}
 		info, _ := semantic.LookupKind(k)

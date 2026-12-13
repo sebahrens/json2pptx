@@ -691,6 +691,12 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 			itemKeys: photoGridItemKeys,
 		},
 	}, universalFields()),
+	KindLayoutPage: withFields(withFields(map[string]payloadField{}, universalFields()), map[string]payloadField{
+		"layout":   strField("Template layout, by name or id as examine_template lists it."),
+		"title":    strField("Fills the layout's title box; slots.title overrides it."),
+		"takeaway": strField("Optional so-what line."),
+		"slots":    {typ: "object", desc: "Boxes by placeholder id (examine_template; list_slide_kinds template shows type and budget): text string, string list = bullets, {path|url, alt} picture, {type, data} chart, {headers, rows} table."},
+	}),
 	KindStencil: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
@@ -700,6 +706,17 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindRawJSON2pptx: withFields(map[string]payloadField{
 		"slide": {typ: "object", desc: "A raw json2pptx slide object (validated strictly as PresentationInput.slides[])."},
 	}, universalFields()),
+}
+
+// Every kind takes a layout override (go-slide-creator-wqy69): a kind that
+// lists compositions describes it with them; any other names a template layout.
+// The raw escape hatch carries its layout in the slide.
+func init() {
+	for kind, fields := range kindPayloadFields {
+		if _, has := fields["layout"]; !has && kind != KindRawJSON2pptx {
+			fields["layout"] = strField("Layout override: a template layout name or id (examine_template). Else SEMANTIC_PATTERN_NOT_AVAILABLE.")
+		}
+	}
 }
 
 // PayloadFieldNames returns the sorted payload keys a kind's compiler reads
@@ -800,6 +817,11 @@ func (s *semDiags) unknownSlideField(path string, kind SlideKind, key string, kn
 		return
 	}
 	s.unknownField(path+"."+key, key, known, fmt.Sprintf("%s slide", kind))
+	if inFamily(strings.ToLower(key), layoutKeyFamily) {
+		// Name where the candidates are (go-slide-creator-wqy69).
+		d := &s.out[len(s.out)-1]
+		d.Message += "; the layout override names a template layout (list_slide_kinds template lists them), and kind layout_page fills one's boxes by name"
+	}
 }
 
 // unknownField appends a SEMANTIC_UNKNOWN_FIELD finding for a key the compiler

@@ -12,7 +12,7 @@ import (
 var slideKindUniversalFields = map[string]bool{"id": true, "notes": true, "source": true, "pattern": true, "layout": true}
 
 // slideKindBriefNote is the response-level line that covers them.
-const slideKindBriefNote = "Every kind also takes id, notes and source (strings) and a pattern / layout override (fields:[\"compositions\"]). brief lists canonical fields only; fields:[\"item_schema\"] adds their descriptions and accepted aliases."
+const slideKindBriefNote = "Every kind also takes id, notes and source and a layout override (a template layout name or id); fields:[\"compositions\"] lists a kind's pattern overrides. brief lists canonical fields only; fields:[\"item_schema\"] adds their descriptions and accepted aliases."
 
 // slideKindBrief is the field list an agent looks one thing up in: each
 // canonical payload field of the kind with a one-line signature — its type,
@@ -41,7 +41,7 @@ func slideKindBrief(k semantic.SlideKind) map[string]string {
 	}
 	out := make(map[string]string, len(props))
 	for name, raw := range props {
-		if name == "kind" || slideKindUniversalFields[name] {
+		if name == "kind" || (slideKindUniversalFields[name] && required[name] == "") {
 			continue
 		}
 		prop, _ := raw.(map[string]any)
