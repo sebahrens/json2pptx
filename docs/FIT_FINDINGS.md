@@ -385,7 +385,7 @@ rendered slide.
 
 ### `MISSING_TITLE`
 
-**Action:** `refuse` for a content-bearing untitled canvas
+**Action:** `review` (info in the envelope), also for a content-bearing untitled canvas
 
 **Fix kind:** `provide_value`
 
