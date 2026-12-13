@@ -49,6 +49,7 @@ var RenderingPackageDirs = []string{
 	"internal/generator",
 	"internal/jsonschema",
 	"internal/layout",
+	"internal/layoutmapstore",
 	"internal/layoutpreview",
 	"internal/patterns",
 	"internal/pixelhash",

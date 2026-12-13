@@ -151,7 +151,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 		return nil, seq, notes, hidden, true
 	case "onboard-template":
 		seq = []getStartedStep{
-			{Tool: "examine_template", WhenToCall: "First: pass template_path (the .pptx) and base_dir (a directory containing it). Read canonical_coverage: the four content-bearing families (title-slide, section-divider, one-content, qa-closing) must be present, and derivable_layouts[].ready says which of the rest the engine can synthesize. Then read unreached_layouts and draft_layout_map: confirm each entry, fix the rest, set the list as meta.layout_map so those kinds land on those pages (WORKFLOW.md)."},
+			{Tool: "examine_template", WhenToCall: "First: pass template_path (the .pptx) and base_dir (a directory containing it). Read canonical_coverage: the four content-bearing families (title-slide, section-divider, one-content, qa-closing) must be present, and derivable_layouts[].ready says which of the rest the engine can synthesize. Then read unreached_layouts and draft_layout_map: confirm each entry, fix the rest, set the list as meta.layout_map so those kinds land on those pages."},
 			{Tool: "describe_finding", WhenToCall: "For each finding examine_template reports — TPL.LAYOUT.MISSING_ROLE above all — to learn what the missing role costs and how to fix the template."},
 			{Tool: "list_templates", WhenToCall: "Pass the same template_path to read the file's aspect_ratio, layout_count and table_styles in the shape of a registered template."},
 			{Tool: "render_deck_spec", WhenToCall: "Render a short test DeckSpec (title, section, a content kind, closing) with template_path and base_dir: the template's smoke test before real content.",

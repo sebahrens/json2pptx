@@ -176,7 +176,12 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 		finishCompiledSlide(ir, si, out.Slide, out.Links, i)
 		input.Slides[i] = *out.Slide
 		moved++
-		boundPaths = append(boundPaths, path)
+		// Only a layout the author named: a slide the engine bound on its own
+		// keeps the advisory, which is the cause of its fallback findings and
+		// carries their repair (an over-long executive summary).
+		if named != "" {
+			boundPaths = append(boundPaths, path)
+		}
 		if d, ok := layoutRedirectDiagnostic(si, kind, path, input.Slides[i].LayoutID, analysis); ok {
 			result.Diagnostics = append(result.Diagnostics, d)
 		}
