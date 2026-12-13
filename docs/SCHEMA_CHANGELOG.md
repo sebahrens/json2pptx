@@ -1,5 +1,7 @@
 # Schema Changelog
 
+- **Unreleased — `meta.layout_map` (go-slide-creator-bmuwc, go-slide-creator-ssfjp).** DeckSpec `meta.layout_map` is a list of `{kind, layout, slots?}`: slides of a bindable kind land on the named template layout, `slots` mapping a slot of the kind to a box id (omitted: derived from the layout's boxes). An unknown kind, layout, slot or box, a box that cannot hold the slot (`SEMANTIC_FIELD_TYPE`), a missing required slot, a duplicate entry and two slots on one box are errors with `did_you_mean`; a slide the mapped layout cannot hold keeps its pattern with a `SEMANTIC_LAYOUT_ROUTE` warning. `examine_template` returns `draft_layout_map` (one entry per unreached layout, from box geometry) and `box_shapes` (one shape per box type: text, bullets, picture, chart, table); the `layout_page` listing of `list_slide_kinds` returns the same shapes as `slot_shapes`.
+
 - **Unreleased — DeckSpec kind `layout_page`; `layout` on every kind.** New kind `layout_page` (`layout` name or id, `slots` by placeholder id, optional `title` / `takeaway`) fills a named template layout's boxes and compiles to a raw `layout_id` + `content` slide; `list_slide_kinds(kinds: ["layout_page"], template)` lists layouts with slot types and budgets. Every kind accepts the `layout` override; `layout_id`, `layout_name` and similar keys name `layout` and `layout_page` in `SEMANTIC_UNKNOWN_FIELD`.
 
 - **2026-12-12 — Schema 5.7.0 · Designer templates, conceptual kinds, sparse-slide fill.** Input fingerprint: `ed6ecde9dcc7924e`.

@@ -14,6 +14,8 @@ package semantic
 // PresentationInput in a later phase.
 
 import (
+	"slices"
+
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -191,6 +193,8 @@ type DeckIR struct {
 	// Executive is true when the deck's archetype expects a synthesis/decision
 	// slide; it drives the rhythm synthesis rule.
 	Executive bool `json:"executive,omitempty"`
+	// LayoutMap is the agent's kind-to-layout mapping (meta.layout_map).
+	LayoutMap []LayoutMapEntry `json:"layout_map,omitempty"`
 	// Waivers are the storyline findings the deck waives (meta.waivers).
 	Waivers []FindingWaiver `json:"waivers,omitempty"`
 	// Slides are the normalized, planned slides in source order.
@@ -531,6 +535,7 @@ func Normalize(spec *DeckSpec) *DeckIR {
 	ir.ChartOutput = spec.Meta.ChartOutput
 	ir.AccentStrategy = spec.Meta.AccentStrategy
 	ir.Waivers = append([]FindingWaiver(nil), spec.Meta.Waivers...)
+	ir.LayoutMap = slices.Clone(spec.Meta.LayoutMap)
 
 	defaults := DefaultsFor(spec.Meta.Archetype)
 	ir.ArchetypeTemplate = defaults.Template

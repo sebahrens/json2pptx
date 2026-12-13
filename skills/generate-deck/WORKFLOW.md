@@ -50,6 +50,21 @@ set `meta.required_layouts` and resolve `layout_coverage.missing`
 (DECKSPEC.md). A `blank-canvas` content slide carries its title into the raw
 slide's `headline`.
 
+### A template you bring: steer the layouts once
+
+`examine_template` lists per layout `kinds[]` (kinds a slide takes there), and
+`unreached_layouts[]`: pages no kind reaches. `draft_layout_map` drafts one
+entry per such page from box positions. Look at the page, keep the entries
+that fit, fix the rest, and set the list once as `meta.layout_map`; slides of
+that kind then land there:
+`[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
+`slots` maps a slot of the kind (`list_slide_kinds` `fields`) to a box id
+(`list_slide_kinds(kinds:["layout_page"], template)`); give it whole, or omit
+it to derive. An unknown layout, box or slot, or a box that cannot hold the
+slot, is refused with the nearest name. A slide the layout cannot hold keeps
+its pattern with a `SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that
+count.
+
 ### One slide or several: spatial planning
 
 Views that each prove the *same* action title (the trend, its KPIs, the

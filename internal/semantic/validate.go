@@ -530,6 +530,7 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	}
 	validateMetaWaivers(spec, s)
 	validateMetaRequiredLayouts(spec, s)
+	validateMetaLayoutMap(spec, s)
 }
 
 // validateMetaWaivers checks meta.waivers: each names a waivable finding once

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -31,7 +32,8 @@ func addLayoutPagesToSlideKinds(result map[string]any, analysis *types.TemplateA
 		}
 	}
 	result["layout_pages"] = pages
-	result["layout_pages_note"] = "layout is a name or id; slots maps box name to what it takes (text, bullets, a picture {path, alt}, chart {type, data}, table {headers, rows}) and its budget in characters."
+	result["slot_shapes"] = semantic.BoxShapes()
+	result["layout_pages_note"] = "layout is a name or id; slots maps box name to what it takes and its budget in characters. A slot value is one of slot_shapes[].slot; a raw slide's content item carries the same value under content_item's typed key."
 }
 
 // layoutPageSlots describes a layout's fillable boxes: every placeholder a slide

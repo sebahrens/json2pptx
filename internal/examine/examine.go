@@ -17,8 +17,10 @@ package examine
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"path/filepath"
+	"slices"
 	"sort"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -92,6 +94,14 @@ type Report struct {
 	// takes and no plain text slide lands on: a slide can use them only as
 	// raw JSON (go-slide-creator-5ncpx).
 	UnreachedLayouts []string `json:"unreached_layouts,omitempty"`
+	// DraftLayoutMap is a ready-to-edit meta.layout_map for the unreached
+	// layouts, drafted from the positions of their boxes
+	// (go-slide-creator-bmuwc). Confirm or correct each entry, then paste the
+	// list into the DeckSpec's meta.layout_map.
+	DraftLayoutMap []semantic.LayoutMapEntry `json:"draft_layout_map,omitempty"`
+	// BoxShapes is the one shape each kind of box content takes: a layout_page
+	// slot value and a raw content item, side by side (go-slide-creator-ssfjp).
+	BoxShapes []semantic.BoxShape `json:"box_shapes,omitempty"`
 	// Grid is the template's effective grid system (metadata "grid" keys or
 	// engine defaults) and content frame (go-slide-creator-5ms8c).
 	Grid template.ResolvedGrid `json:"grid"`
@@ -402,6 +412,7 @@ func BuildReport(in Inputs) *Report {
 		InputSHA256: in.SHA256,
 	}, diags)
 
+	unreached := semantic.UnreachedLayouts(reach)
 	return &Report{
 		Template:    in.Template,
 		SHA256:      in.SHA256,
@@ -418,7 +429,9 @@ func BuildReport(in Inputs) *Report {
 		DerivableLayouts:  buildDerivable(in.Layouts),
 		Layouts:           layoutReports,
 		LayoutFamilies:    buildLayoutFamilies(in.Layouts, in.Profile, in.Theme, w, h),
-		UnreachedLayouts:  semantic.UnreachedLayouts(reach),
+		UnreachedLayouts:  unreached,
+		BoxShapes:         semantic.BoxShapes(),
+		DraftLayoutMap:    semantic.DraftLayoutMap(reach, func(lm *types.LayoutMetadata) bool { return slices.Contains(unreached, semantic.LayoutDisplayName(lm)) }),
 		Grid:              template.ResolveTemplateGrid(in.Layouts, w, h),
 		Profile:           buildProfileReport(in.Profile),
 		Findings:          env,
@@ -542,22 +555,24 @@ func layoutContentExample(l *types.LayoutMetadata) []map[string]any {
 			ph.Role == types.PlaceholderRoleSectionNumber {
 			continue
 		}
-		item := map[string]any{"placeholder_id": ph.ID}
+		content := ""
 		switch ph.Type {
 		case types.PlaceholderTitle, types.PlaceholderSubtitle:
-			item["type"], item["text_value"] = "text", "Replace with text"
+			content = "text"
 		case types.PlaceholderBody, types.PlaceholderContent:
-			item["type"], item["bullets_value"] = "bullets", []string{"Replace with a point"}
+			content = "bullets"
 		case types.PlaceholderImage:
-			item["type"], item["image_value"] = "image", map[string]any{"path": "image.png", "alt": "Describe the picture"}
+			content = "picture"
 		case types.PlaceholderChart:
-			item["type"], item["chart_value"] = "chart", map[string]any{"type": "bar", "data": map[string]any{
-				"categories": []string{"A", "B"}, "series": []map[string]any{{"name": "Series", "values": []int{1, 2}}}}}
+			content = "chart"
 		case types.PlaceholderTable:
-			item["type"], item["table_value"] = "table", map[string]any{"headers": []string{"Column"}, "rows": [][]string{{"Value"}}}
+			content = "table"
 		default:
 			continue
 		}
+		shape, _ := semantic.BoxShapeFor(content)
+		item := map[string]any{"placeholder_id": ph.ID}
+		maps.Copy(item, shape.ContentItem)
 		out = append(out, item)
 	}
 	return out
