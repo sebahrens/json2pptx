@@ -87,11 +87,28 @@ type DeckMeta struct {
 	// RequiredLayouts constrains planning to cover these canonical template
 	// layout IDs without turning the list into a one-slide-per-layout outline.
 	RequiredLayouts []string `json:"required_layouts,omitempty" yaml:"required_layouts,omitempty"`
+	// LayoutMap steers which layout of the template a kind lands on and which
+	// box each of its fields fills (go-slide-creator-bmuwc).
+	LayoutMap []LayoutMapEntry `json:"layout_map,omitempty" yaml:"layout_map,omitempty"`
 	// Waivers turn named storyline findings into advisories for a deck whose
 	// requested shape breaks the rule on purpose (a seven-slide pitch has no
 	// executive summary). Each waiver names one finding code and says why; the
 	// render and validate results record it (go-slide-creator-oh3qr).
 	Waivers []FindingWaiver `json:"waivers,omitempty" yaml:"waivers,omitempty"`
+}
+
+// LayoutMapEntry maps one kind onto one template layout: slides of Kind go to
+// Layout, each slot of the kind in the box Slots names. A kind may have several
+// entries (one per layout, for different counts). Slots left out are derived
+// from the layout's boxes where the kind fits them.
+type LayoutMapEntry struct {
+	// Kind is the DeckSpec kind (see list_slide_kinds), e.g. "photo_grid".
+	Kind string `json:"kind" yaml:"kind"`
+	// Layout is the template layout's name or id (examine_template lists them).
+	Layout string `json:"layout" yaml:"layout"`
+	// Slots maps a slot of the kind (title, image, body, member_1.name ...) to
+	// the id of a box of the layout.
+	Slots map[string]string `json:"slots,omitempty" yaml:"slots,omitempty"`
 }
 
 // FindingWaiver waives one storyline finding code for the whole deck.

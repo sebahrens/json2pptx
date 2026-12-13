@@ -41,11 +41,11 @@ import (
 
 func mcpExamineTemplateTool() mcp.Tool {
 	return mcp.NewTool("examine_template",
-		mcp.WithDescription(`Examine a PPTX template and return its capability report inline (the `+"`json2pptx examine-template`"+` report.json shape; writes no files). Use it before authoring on a user-provided template.
+		mcp.WithDescription(`Examine a PPTX template and return its capability report inline (the `+"`json2pptx examine-template`"+` report.json; writes no files). Use it before authoring on a user-provided template.
 
-Report: template, sha256, aspect_ratio, slide size, theme (fonts, scheme→hex colors), masters[], canonical_coverage (the four content-bearing families title-slide / section-divider / one-content / qa-closing, each {family, present, layouts[]}), derivable_layouts[] ({name, ready, missing[], addressable_as, request_via}; use addressable_as as layout_id only when non-null), layouts[] (canonical type/family, content_zone, placeholders[] with role, font_pt, max_chars, bounds), grid (margin_pct, columns, gutter_pt, title_gap_pt, content_frame) and a findings envelope — TPL.LAYOUT.MISSING_ROLE when a canonical family is absent.
+Report: template, sha256, aspect_ratio, slide size, theme (fonts, colors), masters[], canonical_coverage (families title-slide / section-divider / one-content / qa-closing, each {family, present, layouts[]}), derivable_layouts[] ({name, ready, missing[], addressable_as, request_via}; use addressable_as as layout_id only when non-null), layouts[] (canonical type/family, kinds[] a slide takes there, content_zone, placeholders[] with role, font_pt, max_chars, bounds, content_example), unreached_layouts[] (no kind lands there) with draft_layout_map (confirm, paste into meta.layout_map), grid, and findings (TPL.LAYOUT.MISSING_ROLE when a canonical family is absent).
 
-Supply EXACTLY ONE of template_name (a registered template) or template_path (a local .pptx, resolved against base_dir or the server CWD and required to stay inside it; an escape returns INVALID_PATH).`),
+Supply EXACTLY ONE of template_name (a registered template) or template_path (a local .pptx inside base_dir or the server CWD; an escape returns INVALID_PATH).`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaExamineTemplate)),
 		mcp.WithString("template_name",
 			mcp.Description("Registered template name (list_templates lists them). This OR template_path."),

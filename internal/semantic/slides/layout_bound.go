@@ -43,6 +43,9 @@ type KindLayout struct {
 	// Implicit marks a layout derived from the template's placeholders, not
 	// bound by a layout_hints entry.
 	Implicit bool
+	// Mapped marks a layout the deck's meta.layout_map steers the kind to: a
+	// slide that does not fit it is a warning the author can act on.
+	Mapped bool
 	// Boxes maps a slot to the placeholder frame its text is measured
 	// against (implicit layouts): a text that fits no size between the
 	// placeholder's own and 80% of it makes the layout a miss, so small type

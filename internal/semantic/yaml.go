@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -300,7 +301,7 @@ var topLevelMigrations = map[string]string{
 // DeckMeta's json tags and the schema's DeckMeta.additionalProperties:false, so
 // unknown meta keys are reported rather than silently dropped by the struct
 // decode of rawDeck.Meta.
-var knownMetaKeys = []string{"title", "subtitle", "archetype", "template", "audience", "author", "date", "source", "chrome", "viewing_mode", "type_scale", "accent_strategy", "design_mode", "chart_output", "required_layouts", "waivers"}
+var knownMetaKeys = []string{"title", "subtitle", "archetype", "template", "audience", "author", "date", "source", "chrome", "viewing_mode", "type_scale", "accent_strategy", "design_mode", "chart_output", "required_layouts", "layout_map", "waivers"}
 
 var knownStructureKeys = []string{"cover", "auto_agenda", "sections", "closing"}
 var knownSectionKeys = []string{"title", "slides", "appendix"}
@@ -635,6 +636,37 @@ func checkUnknownMeta(top map[string]any, ds *Diagnostics) {
 			msg = fmt.Sprintf("unknown meta field %q; did you mean %q?", k, sug)
 		}
 		ds.add("meta."+k, CodeUnknownField, msg)
+	}
+	checkUnknownLayoutMapKeys(meta, ds)
+}
+
+// layoutMapEntryKeys are the keys a meta.layout_map entry carries.
+var layoutMapEntryKeys = []string{"kind", "layout", "slots"}
+
+// checkUnknownLayoutMapKeys reports a key of a layout_map entry that is none of
+// its own: left alone, a typo such as "slot" would vanish in the struct decode
+// and the mapping it was meant to carry with it.
+func checkUnknownLayoutMapKeys(meta map[string]any, ds *Diagnostics) {
+	entries, _ := meta["layout_map"].([]any)
+	for i, raw := range entries {
+		entry, ok := raw.(map[string]any)
+		if !ok {
+			continue
+		}
+		keys := make([]string, 0, len(entry))
+		for k := range entry {
+			if !slices.Contains(layoutMapEntryKeys, k) {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			msg := fmt.Sprintf("unknown field %q in a layout_map entry; expected one of %s", k, strings.Join(layoutMapEntryKeys, ", "))
+			if best, _ := textdist.Within(strings.ToLower(k), layoutMapEntryKeys, 2); best != "" {
+				msg = fmt.Sprintf("unknown field %q in a layout_map entry; did you mean %q?", k, best)
+			}
+			ds.add(fmt.Sprintf("meta.layout_map[%d].%s", i, k), CodeUnknownField, msg)
+		}
 	}
 }
 

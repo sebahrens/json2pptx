@@ -103,9 +103,7 @@ func deckMetaSchema() map[string]any {
 			"design_mode": map[string]any{
 				"type": "string",
 				"description": "\"constrained\" (default: the template owns sizes and colours) or \"free\". " +
-					"Only a deck using the raw_json2pptx escape hatch needs \"free\": the compiler's own output " +
-					"never hand-sets what the template owns, and a raw slide that does is refused as " +
-					"design_mode_violation — the same verdict generate_presentation gives it.",
+					"Only a raw_json2pptx slide that hand-sets them needs \"free\"; otherwise it is refused as design_mode_violation.",
 				"enum": []any{"constrained", "free"},
 			},
 			"chart_output": map[string]any{
@@ -119,9 +117,14 @@ func deckMetaSchema() map[string]any {
 				"items":       map[string]any{"type": "string", "enum": stringEnum(layout.CanonicalNames())},
 				"description": "Canonical layout IDs the planned deck must cover.",
 			},
+			"layout_map": map[string]any{
+				"type":        "array",
+				"description": "Kind -> template layout, once: {kind, layout, slots{slot: box id}}; examine_template drafts it.",
+				"items":       map[string]any{"type": "object"},
+			},
 			"waivers": map[string]any{
 				"type": "array",
-				"description": "Storyline findings this deck waives on purpose; each becomes an advisory and is recorded under waivers in the validate and render results. " +
+				"description": "Storyline findings this deck waives on purpose; each becomes an advisory recorded under waivers. " +
 					"A non-executive archetype (sales_pitch, project_roadmap, market_analysis) already waives NO_EXECUTIVE_SUMMARY.",
 				"items": map[string]any{
 					"type": "object", "required": []any{"code", "reason"},

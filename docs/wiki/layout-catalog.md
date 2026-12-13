@@ -216,6 +216,10 @@ slides:
       - {label: Deadline, date: May 2027}
 ```
 
+### Steering kinds onto a brought template (`meta.layout_map`)
+
+`examine_template` lists each layout's `kinds[]` and `unreached_layouts[]`, and `draft_layout_map` drafts one `{kind, layout, slots}` entry per unreached layout from its box positions (pictures paired with the text nearest them; decorative one-character boxes skipped). Confirm or fix the entries and set them as `meta.layout_map`: a kind with a mapped entry uses only its mapped layouts. `slots` maps a slot of the kind (`list_slide_kinds` `fields`) to a box id (`list_slide_kinds(kinds:["layout_page"], template)`); omit it to derive. An unknown layout, box or slot, or a box of the wrong type, is refused with the nearest name; a slide the mapped layout cannot hold keeps its pattern with a `SEMANTIC_LAYOUT_ROUTE` warning. `box_shapes` (and `slot_shapes` in the `layout_page` listing) show one value shape per box type: text, bullets, picture `{path, alt}`, chart `{type, data}`, table `{headers, rows}`.
+
 ## 3. Patterns, by family
 
 "Via" names the kind that compiles to the pattern; **raw** means the pattern

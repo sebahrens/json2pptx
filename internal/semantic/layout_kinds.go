@@ -3,6 +3,7 @@ package semantic
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -240,9 +241,15 @@ func layoutMissDiagnostic(d diagnostics.Diagnostic, kind, named string, out slid
 		d.Message = fmt.Sprintf("%s slide rendered with its pattern: template layout %q has no slot for %s; drop %s to render the slide on that layout", kind, out.Near, drop, drop)
 		d.Details["layout_id"] = out.Near
 		d.Details["drop_fields"] = out.Drop
+		if mapped := slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return l.Mapped }); mapped {
+			d.Message = fmt.Sprintf("%s slide rendered with its pattern: the layout meta.layout_map gives this kind (%q) has no slot for %s; map a box for it in slots, or drop %s", kind, out.Near, drop, drop)
+		}
 	} else if named != "" {
 		d.Severity = diagnostics.SeverityWarning
 		d.Message = fmt.Sprintf("%s slide rendered with its pattern: the requested layout %q does not fit (%s)", kind, named, out.Reason)
+	} else if slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return l.Mapped }) {
+		d.Severity = diagnostics.SeverityWarning
+		d.Message = fmt.Sprintf("%s slide rendered with its pattern: the layout meta.layout_map gives this kind does not fit (%s)", kind, out.Reason)
 	}
 	return d
 }

@@ -56,7 +56,7 @@ var abridgedListings = map[string]abridgedListing{
 		Description: `Explain one finding or error code: summary, severity, whether it blocks, when it is emitted, remediation steps and a before/after example. Call it for any code you do not recognize (fit and pattern codes, chart.*, SEMANTIC_*, input / template / render errors). An unknown code returns the closest known one.`,
 	},
 	"examine_template": {
-		Description: `Examine a PPTX template and return its capability report inline (writes no files): theme fonts and colours, canonical layout coverage (title-slide, section-divider, one-content, qa-closing), derivable layouts, each layout's placeholders with capacities, the grid, and findings such as TPL.LAYOUT.MISSING_ROLE. Run it on a user-provided template before authoring. Supply EXACTLY ONE of template_name or template_path.`,
+		Description: `Examine a PPTX template and return its report inline: theme, canonical layout coverage, derivable layouts, each layout's placeholders with capacities and the kinds it takes, unreached_layouts with a draft_layout_map to confirm and paste into meta.layout_map, the grid, and findings such as TPL.LAYOUT.MISSING_ROLE. Run it on a user-provided template before authoring. Supply EXACTLY ONE of template_name or template_path.`,
 		Args: map[string]string{
 			"template_name": "Registered template name. This OR template_path.",
 			"template_path": "Local .pptx inside base_dir (else the server CWD). This OR template_name.",

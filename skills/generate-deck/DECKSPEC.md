@@ -33,9 +33,8 @@ slides skip the rhythm run checks and number A1, A2, …; `{total}` counts the
 main deck only.
 
 When the request explicitly asks to exercise native layouts, put canonical
-layout IDs in `meta.required_layouts` (not a
-`recommend_visual.template_support.required_layout` value, which can name a
-capability). Check
+layout IDs in `meta.required_layouts` (not `recommend_visual`'s
+`required_layout`, a capability label). Check
 `explain_deck_spec.layout_coverage.{requested,assigned,missing}` and add a
 compatible *narrative* slide per missing layout, never an empty one. Template precedence is the same on every DeckSpec tool
 (validate, render, compile, explain; CLI `semantic … --template`): the
@@ -108,8 +107,8 @@ numbers do not say:
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90 each): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A template layout bound by `layout_hints`, or found from placeholders (`chart_insight`, `table`, `image_case`, 2-point `executive_summary`; also `title`, `closing`), takes what fits, or the one in `layout` (title-only: a pattern): `SEMANTIC_LAYOUT_ROUTE` kept the pattern; `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. `quality.native`: placeholder share. |
-| `layout_page` | A specific template page: `layout` (name or id) + `slots` by box name (text, bullets, `{path, alt}`, chart, table); `list_slide_kinds(kinds:["layout_page"], template)` lists them. |
+| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A layout from `layout_hints`, its placeholders, or `meta.layout_map` (WORKFLOW.md) takes what fits, or the one in `layout` (title-only: a pattern): `SEMANTIC_LAYOUT_ROUTE` kept the pattern; `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. `quality.native`: placeholder share. |
+| `layout_page` | A template page: `layout` + `slots` by box id: `"text"`, `["bullet"]`, `{path, alt}`, chart `{type, data}`, table `{headers, rows}`; a raw `content` item holds it as `text_value`, `bullets_value`, `image_value`, `chart_value`, `table_value`. `list_slide_kinds(kinds:["layout_page"], template)` lists boxes. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
