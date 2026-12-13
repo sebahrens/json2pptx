@@ -136,6 +136,7 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		implicitLayoutBindings(lm, secondary, add)
 	}
 	cat = implicitContentBindings(analysis, cat)
+	cat = implicitClosingBindings(analysis, onPrimary, cat)
 	withBandBottom(analysis, cat)
 	if cat != nil {
 		slides.SortedKindLayouts(cat)

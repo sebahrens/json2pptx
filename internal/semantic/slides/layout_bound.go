@@ -63,6 +63,18 @@ type KindLayout struct {
 	BandBottom func(takeaway string, hasSource bool) (limit int64, ok bool)
 }
 
+// withoutFillGate is the layout with the share of its frame the text must fill
+// waived, in a copy of its boxes.
+func (l KindLayout) withoutFillGate() KindLayout {
+	boxes := make(map[string]SlotBox, len(l.Boxes))
+	for slot, b := range l.Boxes {
+		b.MinFill, b.MinInk = 0, 0
+		boxes[slot] = b
+	}
+	l.Boxes = boxes
+	return l
+}
+
 // BelowBand is the layout with its measured boxes cut to the frame left
 // under a takeaway band and source line, as the generator cuts the
 // placeholders (go-slide-creator-4hh6d): text is fitted, filled and raised
@@ -78,6 +90,9 @@ func (l KindLayout) BelowBand(takeaway string, hasSource bool) KindLayout {
 	boxes := make(map[string]SlotBox, len(l.Boxes))
 	for slot, b := range l.Boxes {
 		if bottom := b.YEMU + b.HeightEMU; b.YEMU < limit && bottom > limit {
+			if b.FillEMU == 0 {
+				b.FillEMU = b.HeightEMU
+			}
 			b.HeightEMU = limit - b.YEMU
 		}
 		boxes[slot] = b
@@ -558,6 +573,15 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	}
 	if !bindable || len(candidates) == 0 {
 		return out
+	}
+	if only != "" {
+		// The author named this layout: how full the text leaves its frame
+		// is their call, only a text that does not fit is a miss
+		// (go-slide-creator-0asdh).
+		candidates = slices.Clone(candidates)
+		for i := range candidates {
+			candidates[i] = candidates[i].withoutFillGate()
+		}
 	}
 	if in.Title == "" && kind == "agenda" {
 		in.Title = AgendaDefaultTitle
@@ -1132,6 +1156,21 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 		fits, _ = box.Fits(fieldParagraphs(f))
 	}
 	if !fits {
+		if box.MinFill > 0 || box.MinInk > 0 {
+			// Say which: text that would fit a frame it leaves mostly empty
+			// is not "too small" (go-slide-creator-0asdh).
+			open := box
+			open.MinFill, open.MinInk = 0, 0
+			var holds bool
+			if len(f.Groups) > 0 && f.Text == "" && len(f.Bullets) == 0 {
+				holds, _ = open.FitsGroups(f.Groups)
+			} else {
+				holds, _ = open.Fits(fieldParagraphs(f))
+			}
+			if holds {
+				return fmt.Sprintf("slot %q is much larger than the slide's text, which would leave it mostly empty; the drawn form reads fuller", f.Slot)
+			}
+		}
 		return fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
 	}
 	return ""

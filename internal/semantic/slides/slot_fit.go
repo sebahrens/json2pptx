@@ -16,6 +16,10 @@ import (
 // a slot a template's hints declare keeps its max_chars.
 type SlotBox struct {
 	WidthEMU, HeightEMU int64
+	// FillEMU is the height the fill tests are judged against when the frame
+	// was cut for a band (0 = HeightEMU): a list that leaves the page empty
+	// does so whether or not a takeaway sits under it.
+	FillEMU int64
 	// YEMU is the frame's top edge; with HeightEMU it says how much of the
 	// frame a takeaway or source band takes (KindLayout.BelowBand).
 	YEMU int64
@@ -201,6 +205,13 @@ func (b SlotBox) measure() int64 {
 	return int64(float64(b.WidthEMU-2*slotInsetXEMU-b.BulletIndentEMU) * slotWidthSlack)
 }
 
+func (b SlotBox) fillHeightPt() float64 {
+	if b.FillEMU > 0 {
+		return float64(b.FillEMU-2*slotInsetYEMU) / types.EMUPerPoint
+	}
+	return b.heightPt()
+}
+
 func (b SlotBox) heightPt() float64 {
 	return float64(b.HeightEMU-2*slotInsetYEMU) / types.EMUPerPoint
 }
@@ -243,12 +254,13 @@ func (b SlotBox) planStack(n, gaps int, base func(pt float64) float64, used func
 	finish := func(pt, h, widest float64) (bool, float64, float64) {
 		gap := base(pt)
 		reach := func(h float64) bool {
-			if h < b.MinFill*height {
+			fillH := b.fillHeightPt()
+			if h < b.MinFill*fillH {
 				return false
 			}
 			// The ink box (widest line by height) must cover a share of the
 			// frame: five short lines in a wide frame read as an empty page.
-			return b.MinInk <= 0 || widest/float64(width)*(h/height) >= b.MinInk
+			return b.MinInk <= 0 || widest/float64(width)*(h/fillH) >= b.MinInk
 		}
 		if b.SpaceToFill && b.MinFill > 0 && gaps > 0 && h < listTargetFill*height {
 			gap = min(gap+(listTargetFill*height-h)/float64(gaps), max(pt*listMaxSpace, base(pt)))

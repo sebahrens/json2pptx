@@ -111,7 +111,7 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 	for i := range ir.Slides {
 		si := &ir.Slides[i]
 		kind := string(si.Kind)
-		if kind == string(KindClosing) && len(cat[kind]) == 0 && slides.ClosingHasBullets(si.Body) {
+		if kind == string(KindClosing) && (len(cat[kind]) == 0 || onlyImplicit(cat[kind])) && slides.ClosingHasBullets(si.Body) {
 			// A closing slide's asks on the template's content layout, or as
 			// the drawn numbered rows when that layout would leave the page
 			// empty (go-slide-creator-rb3e5).

@@ -1452,6 +1452,9 @@ type slideKindListEntry struct {
 	// (layout_hints kind + slots); present when kinds are named
 	// (go-slide-creator-w5h5k).
 	LayoutSlots string `json:"layout_slots,omitempty"`
+	// TemplateLayouts names the template's own layouts a slide of this kind
+	// binds to; a slide's layout may name one (go-slide-creator-0asdh).
+	TemplateLayouts []string `json:"template_layouts,omitempty"`
 	// Brief maps each canonical payload field to a one-line signature (type,
 	// entry keys, required); budgets ride beside it. Present with
 	// fields:["brief"] — the cheap lookup of one kind's fields
@@ -1569,6 +1572,40 @@ func (mc *mcpConfig) slideKindBudgetSource(request mcp.CallToolRequest, budgetsF
 		Note: "measured budgets (title, subtitle, takeaway) are this template's; fixed budgets hold on every template."}, true, nil
 }
 
+// slideKindTemplateLayouts is the menu of the template's own layouts a slide's
+// layout may name, for a call that names a template and asks for kinds or
+// compositions; nil otherwise, or when the template cannot be read (the
+// budget source has already reported that).
+func (mc *mcpConfig) slideKindTemplateLayouts(request mcp.CallToolRequest, kindFilter, fieldFilter map[string]bool) *semantic.TemplateLayoutMenu {
+	name := strings.TrimSpace(request.GetString("template", ""))
+	rawPath := strings.TrimSpace(request.GetString("template_path", ""))
+	if (name == "" && rawPath == "") || (kindFilter == nil && !fieldFilter["compositions"]) {
+		return nil
+	}
+	var path string
+	if rawPath != "" {
+		resolved, cleanup, d := mc.resolveTemplateSource(request, "list_slide_kinds", "template", "template_path", name, rawPath)
+		if d != nil {
+			return nil
+		}
+		defer cleanup()
+		path = resolved
+	} else {
+		resolved, cleanup, err := resolveTemplatePath(name, mc.templatesDir)
+		if err != nil {
+			return nil
+		}
+		defer cleanup()
+		path = resolved
+	}
+	analysis, err := getOrAnalyzeTemplate(path, mc.cache)
+	if err != nil || analysis == nil {
+		return nil
+	}
+	menu := semantic.TemplateLayoutsFor(analysis)
+	return &menu
+}
+
 func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	kindFilter, errRes := slideKindListSelection(request, "kinds", false)
 	if errRes != nil {
@@ -1595,6 +1632,7 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 			fmt.Sprintf("preview renders one image per kind: name 1 to %d kinds", maxPreviewImages), "array", []string{"kpi_snapshot"},
 			&patterns.ToolCallSuggestion{Tool: "list_slide_kinds", ArgsTemplate: map[string]any{"kinds": []string{"kpi_snapshot"}, "preview": true}}), nil
 	}
+	layoutMenu := mc.slideKindTemplateLayouts(request, kindFilter, fieldFilter)
 	out := make([]slideKindListEntry, 0)
 	for _, k := range semantic.AllSlideKinds() {
 		if kindFilter != nil && !kindFilter[string(k)] {
@@ -1603,6 +1641,9 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 		entry := slideKindEntry(k, kindFilter, fieldFilter)
 		if withBudgets {
 			entry.Budgets = slideKindBudgets(k, measured)
+		}
+		if layoutMenu != nil {
+			entry.TemplateLayouts = layoutMenu.ByKind[string(k)]
 		}
 		out = append(out, entry)
 	}
@@ -1617,6 +1658,9 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	}
 	if fieldFilter["brief"] {
 		result["brief_note"] = slideKindBriefNote
+	}
+	if layoutMenu != nil && len(layoutMenu.TitleOnly) > 0 {
+		result["title_only_layouts"] = layoutMenu.TitleOnly
 	}
 	if kindFilter == nil && len(fieldFilter) == 0 {
 		result["detail"] = "kinds:[name] returns contracts and examples; fields:[\"brief\"] or [\"item_schema\"] give field detail."

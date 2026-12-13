@@ -192,6 +192,31 @@ func TestImplicitSkipsTaggedCoverAndMeasuresUnsizedColumns(t *testing.T) {
 	}
 }
 
+// A closing slide takes the template's ending layout, a title-family page,
+// rather than a body layout where its subtitle would be a lone bullet; asks
+// still go through the drawn rows or the content layout
+// (go-slide-creator-cppu2).
+func TestImplicitClosingTakesTheEndingLayout(t *testing.T) {
+	body := types.PlaceholderInfo{ID: "body", Index: 1, Type: types.PlaceholderBody, MaxChars: 600}
+	ending := implicitLayout1("slideLayout27", "Ending Slide (Logo)")
+	ending.Tags = []string{"title-slide"}
+	content := implicitLayout1("slideLayout7", "U State Custom Slide", body)
+	content.Tags = []string{"content"}
+	cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{content, ending}})
+	if got := cat["closing"]; len(got) != 1 || got[0].LayoutID != "slideLayout27" {
+		t.Fatalf("closing layouts = %+v, want the ending layout", got)
+	}
+	input, result := compileOne(t, KindClosing, map[string]any{"title": "Questions", "subtitle": "Position paper"})
+	if BindKindLayouts(result, input, cat) != 1 || input.Slides[0].LayoutID != "slideLayout27" || input.Slides[0].SlideType != "title" {
+		t.Fatalf("closing slide = %+v", input.Slides[0])
+	}
+	input, result = compileOne(t, KindClosing, map[string]any{"title": "Next", "bullets": []any{"Approve", "Confirm"}})
+	BindKindLayouts(result, input, cat)
+	if input.Slides[0].LayoutID == "slideLayout27" {
+		t.Error("closing asks were placed on the ending layout, which has no body for them")
+	}
+}
+
 // A one-body statement layout sets the statement and its context in one
 // style, so a statement with a context stays drawn (big display type over a
 // small muted line), and a statement that would need shrinking to fit does too
