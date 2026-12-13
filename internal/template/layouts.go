@@ -200,6 +200,14 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		layoutMeta.BackgroundBands = SampleBackgroundBands(data, masterData, masterPartPath, reader.ReadFile, themeColors)
 	case BackgroundSolid:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = canvas.Ref, canvas.Mods
+		// A picture drawn by a group of layout shapes under the title leaves
+		// the page colour no description of what the text sits on
+		// (go-slide-creator-0mosv).
+		art := NewLayoutArt(data, masterData, filename, masterPartPath, reader.ReadFile, themeColors, slideW, slideH)
+		if art.TitleOnPicture(layoutMeta.Placeholders) {
+			layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
+			layoutMeta.BackgroundUnknown = true
+		}
 	}
 	layoutMeta.BackgroundHex = ResolveBackgroundRefHexWithMods(layoutMeta.BackgroundRef, layoutMeta.BackgroundMods, themeColors)
 

@@ -81,6 +81,23 @@ func nativeImageMixedRegionFinding(path, placeholderID string, r imageRegion) pa
 	}
 }
 
+// nativeImageScrimFinding reports that a translucent panel was added under text
+// whose picture pixels run from dark to light, so the ink reads (go-slide-
+// creator-zpmwi). Info: the text is legible; the picture under the frame is dimmed.
+func nativeImageScrimFinding(path, placeholderID string, s textScrim, r imageRegion) patterns.FitFinding {
+	return patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Path: path, Code: patterns.ErrCodeTextOverImageUnverified,
+			Message: fmt.Sprintf("text in placeholder %q sits on a picture whose pixels under it run from dark to light (luminance %.2f to %.2f); a %s panel at %.0f%% opacity was added under it so one ink reads", placeholderID, r.DarkLum, r.LightLum, s.hex, s.alpha*100),
+			Fix: &patterns.FixSuggestion{Kind: "review", Params: map[string]any{
+				"scrim_color": s.hex, "scrim_alpha": s.alpha,
+				"hint": "Accept the panel, or pick a layout that keeps the text on a calm part of the picture, or crop the photo so the area under the text is even.",
+			}},
+		},
+		Action: "info",
+	}
+}
+
 // nativeImageContrastExclusions uses the same resolved shapes and final frames
 // as media insertion, including explicit image bounds. Only populated text is
 // affected; image-only slides and unfilled picture placeholders are excluded.
@@ -121,6 +138,7 @@ func (ctx *singlePassContext) nativeImageContrastExclusions(slide *slideXML, spe
 	}
 	resolver = newPlaceholderResolver(shapes, spec.LayoutID)
 	layout := ctx.profile.Layout(spec.LayoutID)
+	judge := &pictureTextJudge{ctx: ctx, images: images, themeColors: themeColors, slideNum: slideIndex + ctx.calculateStartingSlideNum(), excluded: excluded, judged: judged}
 	for ci, item := range spec.Content {
 		if item.Type == ContentImage || item.Type == ContentDiagram || item.Type == ContentTable || !contentItemHasText(item) {
 			continue
@@ -141,25 +159,9 @@ func (ctx *singlePassContext) nativeImageContrastExclusions(slide *slideXML, spe
 		if !NativeImageOverlapsText(ph, frames) || excluded[index] || judged[index] != (svggen.Color{}) {
 			continue
 		}
-		path := slidepath.ContentIndex(slideIndex, ci)
-		if region, ok := sampleOverlappedImages(images, ph.Bounds); ok {
-			if inkReadsAcross(pickThemeTextColor(region.Mean, themeColors, svggen.WCAGAANormal).Color, region) {
-				judged[index] = region.Mean
-				excluded[index] = true // the layout-background passes skip it
-				continue
-			}
-			// No ink reads across all of it, but a title left in a template ink
-			// that fails against the picture's mean is worse than the best
-			// available one: judge it against the mean and still warn
-			// (go-slide-creator-zpmwi).
-			judged[index] = region.Mean
-			excluded[index] = true
-			ctx.emitFitFinding(nativeImageMixedRegionFinding(path, item.PlaceholderID, region))
-			continue
-		}
-		excluded[index] = true
-		ctx.emitFitFinding(NativeImageContrastFinding(path, item.PlaceholderID))
+		judge.text(index, ph.Bounds, slidepath.ContentIndex(slideIndex, ci), item.PlaceholderID)
 	}
+	judge.dimByPlannedScrims()
 	return excluded, judged
 }
 
@@ -222,4 +224,75 @@ func enforceTextContrastOverPictures(slide *slideXML, judged map[int]svggen.Colo
 		swaps = append(swaps, enforceInheritedTextContrastExcept(slide, styles, env, slideIndex, only)...)
 	}
 	return swaps
+}
+
+// pictureTextJudge decides, text shape by text shape, what text over a picture
+// is judged against (go-slide-creator-zpmwi, soa4b).
+type pictureTextJudge struct {
+	ctx         *singlePassContext
+	images      []nativeImageFrame
+	themeColors []types.ThemeColor
+	slideNum    int
+	excluded    map[int]bool
+	judged      map[int]svggen.Color
+	// seen lists the readable regions that no panel was planned for, so a panel
+	// planned for a later text can still dim them.
+	seen []judgedRegion
+}
+
+type judgedRegion struct {
+	index  int
+	bounds types.BoundingBox
+	region imageRegion
+}
+
+// text judges one populated text frame that overlaps an authored picture.
+// One ink that reads across the pixels under it is chosen against their mean.
+// No such ink: a panel of the theme's own colour under the text narrows what it
+// must read across, and only text on a picture no panel calms is judged against
+// the mean and warned about. Pixels that cannot be read leave the text to
+// visual review.
+func (j *pictureTextJudge) text(index int, bounds types.BoundingBox, path, placeholderID string) {
+	region, ok := sampleOverlappedImages(j.images, bounds)
+	if !ok {
+		j.excluded[index] = true
+		j.ctx.emitFitFinding(NativeImageContrastFinding(path, placeholderID))
+		return
+	}
+	j.excluded[index] = true // the layout-background passes skip it
+	if inkReadsAcross(pickThemeTextColor(region.Mean, j.themeColors, svggen.WCAGAANormal).Color, region) {
+		j.judged[index] = region.Mean
+		j.seen = append(j.seen, judgedRegion{index, bounds, region})
+		return
+	}
+	if scrim, seenThrough, planned := planTextScrim(region, j.themeColors); planned {
+		scrim.bounds = bounds
+		j.ctx.addTextScrim(j.slideNum, scrim)
+		j.ctx.emitFitFinding(nativeImageScrimFinding(path, placeholderID, scrim, region))
+		j.judged[index] = seenThrough.Mean
+		return
+	}
+	j.judged[index] = region.Mean
+	j.ctx.emitFitFinding(nativeImageMixedRegionFinding(path, placeholderID, region))
+}
+
+// dimByPlannedScrims re-judges the text that sits under a panel planned for
+// another text: its ink is chosen against the picture as seen through the panel.
+func (j *pictureTextJudge) dimByPlannedScrims() {
+	for _, s := range j.seen {
+		region := s.region
+		for _, p := range j.ctx.textScrims[j.slideNum] {
+			if !boxesOverlap(s.bounds, p.bounds) {
+				continue
+			}
+			if panel, err := svggen.ParseColor(p.hex); err == nil {
+				region = scrimmedRegion(region, panel, p.alpha)
+			}
+		}
+		j.judged[s.index] = region.Mean
+	}
+}
+
+func boxesOverlap(a, b types.BoundingBox) bool {
+	return a.X < b.X+b.Width && b.X < a.X+a.Width && a.Y < b.Y+b.Height && b.Y < a.Y+a.Height
 }

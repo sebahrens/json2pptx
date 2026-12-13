@@ -122,6 +122,12 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 			continue
 		}
 		xfrm.Offset.X, xfrm.Extent.CX = clampHorizontalToFrame(xfrm.Offset.X, xfrm.Extent.CX, frame.Content)
+		// A text body whose frame runs onto the footer artwork baked into the
+		// layout's background picture stops at it, so its last lines do not
+		// land on the logo band (go-slide-creator-ey0g9).
+		if textBodyPlaceholder(ph.Type) {
+			clipCenteredTextAboveFooterArt(xfrm, frame)
+		}
 		if !frame.Fits {
 			continue
 		}
@@ -130,6 +136,12 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 		}
 		xfrm.Extent.CY = limit - xfrm.Offset.Y
 	}
+}
+
+// textBodyPlaceholder reports a body or object placeholder, the ones that carry
+// running text (a picture, chart or table frame over artwork is a design choice).
+func textBodyPlaceholder(phType string) bool {
+	return phType == "" || phType == "body" || phType == "obj"
 }
 
 // clipCenteredTextAboveFooterArt ends a cover/closing title or subtitle box at

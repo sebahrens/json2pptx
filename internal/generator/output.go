@@ -934,6 +934,14 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 		}
 	}
 
+	// Scrims under text on a picture go in before the pictures: each insertion
+	// at the start of the tree lands beneath the last, so the pictures end up
+	// below the scrim and the text above it (go-slide-creator-zpmwi).
+	slideData, err = ctx.insertTextScrims(slideNum, slideData)
+	if err != nil {
+		return nil, err
+	}
+
 	// Insert p:pic elements for regular media (images, charts, infographics)
 	// We do this by string manipulation after marshaling (since our XML structs
 	// don't include p:pic support, and the pptx.GeneratePic generates proper XML)
@@ -1036,6 +1044,11 @@ func (ctx *singlePassContext) insertGridRawShapes(slideNum int, slideData []byte
 		layoutTheme := ctx.themeForLayout(spec.LayoutID)
 		var gridSwaps []ContrastSwap
 		shapes, gridSwaps = enforceShapeGridContrast(shapes, layoutTheme.colors, layoutTheme.whiteTextSafeHex, slideIndex, canvasOf(ctx.shapeGridBackgrounds[slideNum]))
+		// Cells on a picture background (an unknown canvas) were left alone;
+		// each is judged against the artwork under its own frame.
+		if ctx.shapeGridBackgrounds[slideNum] == "" && spec.Background == nil {
+			gridSwaps = append(gridSwaps, ctx.fixGridTextOverLayoutArt(shapes, spec.LayoutID, slideIndex)...)
+		}
 		AttributeGridSwaps(gridSwaps, spec.RawShapeSources, slideIndex)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
 	}
