@@ -13,7 +13,7 @@ a diagram, not a text grid, for data-driven or topologically complex graphics.
 - **Validate:** `validate_pattern` (MCP) or `json2pptx patterns validate <name> <values.json>` (CLI) checks values and fit. Pass `theme_template` (MCP) or `--template` + `--templates-dir` (CLI) for the intended template; CLI `--json` returns the findings envelope and exits non-zero on blocking findings.
 - **See it:** `recommend_visual` with `preview: true` (TOOLS.md → Composition recipes).
 - **Expand + density pre-flight:** `expand_pattern` (MCP) or `json2pptx patterns expand` (CLI) returns `cell_budgets[]` (for a sparse slide-level pattern they describe the composed block generation renders), `capacity_warnings[]`, `density_warnings` for embedded tables over the TDR ceilings (RULES.md Rule 20) and, when all populated cells are suboptimal, `layout_suggestions[]`. With `theme_template` the response's `bounds_source` is `"template"`, else `"default_fallback"`.
-- **Per-cell styling:** `cell_overrides` (`{"<index>": {...}}`, index meaning in each pattern's schema) accepts `accent_bar`, `font_size`, `emphasis`, `align`, `vertical_align` and `color`. Text keys restyle every paragraph of that cell's primary text (so `font_size` flattens a header/body hierarchy) — e.g. `strategy-house` index 0 (objective banner), an `agenda` row's title, a `metric-list` item's big value. Use pattern-level `overrides` for deck-consistent sizes.
+- **Per-cell styling:** `cell_overrides` (`{"<index>": {...}}`, index meaning in each pattern's schema) accepts `accent_bar`, `font_size`, `emphasis`, `align`, `vertical_align` and `color`. Text keys restyle every paragraph of that cell's primary text (so `font_size` flattens a header/body hierarchy). Use pattern-level `overrides` for deck-consistent sizes.
 
 Apply at the slide level via the top-level `pattern` field (XOR with `shape_grid` — never both):
 
@@ -30,9 +30,9 @@ Do NOT hand-roll shape grids when a named pattern exists.
 
 **Callouts.** Patterns with `supports_callout=true` accept an envelope-level `callout: {text, emphasis?, accent?}` — the takeaway band below the pattern (3pt accent bar, 14pt bold dk1 text, no box; budget two lines). `emphasis`: `bold`/`bar` (default), `italic`/`bold-italic`, `subtle`, `strong` (solid accent), `band` (dark band). KPI patterns refuse callouts (`callout_unsupported`). exec-summary `bottom_line`, metric-list `callout`, chart-insights-split `so_what` and next-steps decisions are the same band.
 
-**Accent is restrained by default.** Patterns spend at most one solid accent block, in the template's `color_roles.primary_fill` (the default accent). Shapes that carry content are light accent tints, panels the lightest neutral; flows, lanes and steps are interlocking arrows, not boxes and lines. Many patterns are open by default and take an `overrides.style` restoring the old look (`tiles`, `tinted`, `filled`, `solid`, `lines`, …): see each `show_pattern` overrides schema. A process flow spends its one solid accent on `steps[].highlight` (at most one) or its single decision. Ask for an accent fill only where it is the slide's one emphasis.
+**Accent is restrained by default.** Patterns spend at most one solid accent block, in the template's `color_roles.primary_fill` (the default accent). Shapes that carry content are light accent tints, panels the lightest neutral; flows, lanes and steps are interlocking arrows. Many patterns are open by default and take an `overrides.style` (`tiles`, `tinted`, `filled`, `solid`, `lines`, …): see each `show_pattern` overrides schema. A process flow spends its one solid accent on `steps[].highlight` (at most one) or its single decision. Ask for an accent fill only where it is the slide's one emphasis.
 
-**Chrome bands shrink row budgets.** A `takeaway` (and `source`) band takes 70–100pt off the content zone. `numbered-step-strip` stacked-box / toc rows are measured against what is left and report `BODY_TOO_LONG` when they cannot fit at 12pt: under a takeaway, keep them to labels only from five rows up, or drop the band. When every label and body is one short line, each row is `number | label | detail`.
+**Chrome bands shrink row budgets.** A `takeaway` (and `source`) band takes 70–100pt off the content zone. `numbered-step-strip` stacked-box / toc rows are measured against what is left and report `BODY_TOO_LONG` when they cannot fit at 12pt: under a takeaway, keep them to labels only from five rows up, or drop the band.
 
 ### Copy budgets and what happens when text does not fit
 
@@ -50,9 +50,7 @@ air, headshot size or type down to the 12pt floor, then report
 text's written fit before reporting it. `process-flow` lays 7–8 steps on
 two rows of four (the second runs back right to left, its chevrons / arrows
 mirrored to point left; all-chevron / arrow flows wrap left to right), so a
-box holds 80 characters at every step count. `overrides.rows` is `2` (default from 7 steps; needs 4+) or `1`: one row of
-narrow boxes. `type: "arrow"` steps are block arrows with the label
-at the flow's type size.
+box holds 80 characters at every step count. `overrides.rows` is `2` (default from 7 steps; needs 4+) or `1`. `type: "arrow"` steps are block arrows.
 `process-flow-compact` is one band and rejects `rows`. Validation predicts grid text
 (nested cells included) that generation would refuse as an `error`
 `TEXT_BELOW_READABLE_MIN` (DeckSpec render refusals: DECKSPEC.md).
@@ -69,7 +67,7 @@ digits and `kpi-6up` about 9 on the narrowest templates.
 **Placement.** Patterns follow the slide size: on a larger slide
 (business-template, 14.7 × 8.3in) pattern text and row heights render about
 10% larger (12 → 13pt, 14 → 15pt); authored `shape_grid` sizes are kept.
-`card-grid` auto dimensions use copy and aspect; authored rows/columns stand. Open-card overflow checks actual fit; budgets are hints.
+`card-grid` auto dimensions use copy and aspect; authored rows/columns stand.
 Box patterns are content-sized: `kpi-Nup` cards, `card-grid`
 rows, `before-after` panels and `strategy-house` pillars hug their text (≤
 1.6× its height). A slide's own pattern block that needs under 75% of the

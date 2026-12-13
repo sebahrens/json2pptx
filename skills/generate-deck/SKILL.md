@@ -114,7 +114,7 @@ content lives in `docs/wiki/`.
 ## Operational boundaries
 
 Run `json2pptx mcp`; profiles: TOOLS.md. `--tools all` lists all tools;
-`get_capabilities(sections:["tools"])` lists callable ones. `list_templates`
+`get_capabilities(sections:["tools"])` `mcp_tools_available` lists callable ones. `list_templates`
 `read_only:true` skips cache writes. Template precedence: DECKSPEC.md.
 
 Schema 5 validation and CLI validate/dry-run expose `ok`, `summary`, `findings[]`

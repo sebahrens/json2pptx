@@ -33,7 +33,7 @@ func TestSkillCoreProfileUsesRuntimeDiscovery(t *testing.T) {
 	if len(coreToolSet()) == 0 {
 		t.Fatal("core profile is empty")
 	}
-	for _, want := range []string{"get_capabilities().mcp_tools_available", "--tools all", "tools/list"} {
+	for _, want := range []string{"get_capabilities(sections:[\"tools\"])` `mcp_tools_available", "--tools all", "tools/list"} {
 		if !strings.Contains(skill, want) {
 			t.Errorf("SKILL.md must route core-profile discovery through %q", want)
 		}
