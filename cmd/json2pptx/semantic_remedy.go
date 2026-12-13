@@ -432,6 +432,11 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 			}
 		}
 		add(semanticPatchOps(rc.data, t.path, t.hintCode, t.raw))
+	case t.code == string(diagnostics.CodeSemanticPatternNotAvailable) && rc.nameReplacement(t) != nil:
+		// A misspelt layout (or pattern) name with one nearest name: the
+		// replacement itself, which the validation run then checks
+		// (go-slide-creator-0m6gf).
+		add(rc.nameReplacement(t))
 	case t.code == "SEMANTIC_DENSITY":
 		add(rc.tableSplitOps(t.path))
 	case len(t.members) > 1:
@@ -454,6 +459,20 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 			add(rc.fieldOps(t, cmp.Or(t.editPath, t.path), t.raw))
 		}
 	}
+}
+
+// nameReplacement is the patch that writes a finding's did_you_mean over the
+// text field it names; nil when it has none or the field is not text.
+func (rc *remedyContext) nameReplacement(t *remedyTarget) []any {
+	name, _ := t.raw["did_you_mean"].(string)
+	if name == "" {
+		return nil
+	}
+	pointer, node, ok := rc.nodeAt(t.path)
+	if _, isText := node.(string); !ok || !isText {
+		return nil
+	}
+	return []any{map[string]any{"op": "replace", "path": pointer, "value": name}}
 }
 
 // droppedContentCode is the finding for authored text the slide does not draw.

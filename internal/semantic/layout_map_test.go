@@ -138,13 +138,13 @@ func TestLayoutMapRefusesWhatTheTemplateCannotHold(t *testing.T) {
 		{"unknown layout", LayoutMapEntry{Kind: "photo_grid", Layout: "Tri0", Slots: ok},
 			"meta.layout_map[0].layout", `did you mean "Trio"`, "rename_field"},
 		{"unknown box", LayoutMapEntry{Kind: "photo_grid", Layout: "Trio", Slots: map[string]string{"item_1.image": "banner"}},
-			"meta.layout_map[0].slots.item_1.image", "no box", "use_one_of"},
+			`meta.layout_map[0].slots.item_1\.image`, "no box", "use_one_of"},
 		{"near box", LayoutMapEntry{Kind: "photo_grid", Layout: "Trio", Slots: map[string]string{"item_1.image": "pic"}},
-			"meta.layout_map[0].slots.item_1.image", `did you mean "picA"`, "rename_field"},
+			`meta.layout_map[0].slots.item_1\.image`, `did you mean "picA"`, "rename_field"},
 		{"picture into a text box", LayoutMapEntry{Kind: "photo_grid", Layout: "Trio", Slots: map[string]string{"item_1.image": "capA"}},
-			"meta.layout_map[0].slots.item_1.image", "map the picture", ""},
+			`meta.layout_map[0].slots.item_1\.image`, "map the picture", ""},
 		{"text into a picture box", LayoutMapEntry{Kind: "photo_grid", Layout: "Trio", Slots: map[string]string{"item_1.text": "picA", "item_1.image": "picB"}},
-			"meta.layout_map[0].slots.item_1.text", "map the text", ""},
+			`meta.layout_map[0].slots.item_1\.text`, "map the text", ""},
 		{"a kind the layout cannot carry", LayoutMapEntry{Kind: "chart_insight", Layout: "Text page", Slots: map[string]string{"body": "body"}},
 			"meta.layout_map[0].slots", "chart", "use_one_of"},
 	}
@@ -206,9 +206,9 @@ slides:
 	text := strings.Join(all, "\n")
 	for _, want := range []string{
 		`meta.layout_map[0].kind`, `did you mean "photo_grid"`,
-		`meta.layout_map[1].slots.item_1.imag`, `did you mean "item_1.image"`,
-		`meta.layout_map[1].slots.itm_1.text`,
-		`meta.layout_map[2].slots.item_2.image`, `both fill box "picA"`,
+		`meta.layout_map[1].slots.item_1\.imag`, `did you mean "item_1.image"`,
+		`meta.layout_map[1].slots.itm_1\.text`,
+		`meta.layout_map[2].slots.item_2\.image`, `both fill box "picA"`,
 		`meta.layout_map[3].slot`, `did you mean "slots"`,
 	} {
 		if !strings.Contains(text, want) {

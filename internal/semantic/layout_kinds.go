@@ -233,7 +233,15 @@ func slideKindCatalog(ir *DeckIR, si *SlideIR, kind string, cat slides.KindLayou
 func layoutMissDiagnostic(d diagnostics.Diagnostic, kind, named string, out slides.BindOutcome, layouts []slides.KindLayout) diagnostics.Diagnostic {
 	d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
 	d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
-	if out.Near != "" && !implicitLayout(layouts, out.Near) {
+	mapped := slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return l.Mapped })
+	switch {
+	case mapped && len(out.Refusals) > 1 && named == "":
+		// Several layouts were mapped: each one's reason, not the nearest's
+		// alone (go-slide-creator-9557r).
+		d.Severity = diagnostics.SeverityWarning
+		d.Message = fmt.Sprintf("%s slide rendered with its pattern: none of the %d layouts meta.layout_map gives this kind fits: %s", kind, len(out.Refusals), strings.Join(out.Refusals, "; "))
+		d.Details["refusals"] = out.Refusals
+	case out.Near != "" && !implicitLayout(layouts, out.Near):
 		// The layout is one field away: say which, as a warning an
 		// agent will read, not an info it will skim past.
 		drop := strings.Join(out.Drop, ", ")
@@ -241,13 +249,15 @@ func layoutMissDiagnostic(d diagnostics.Diagnostic, kind, named string, out slid
 		d.Message = fmt.Sprintf("%s slide rendered with its pattern: template layout %q has no slot for %s; drop %s to render the slide on that layout", kind, out.Near, drop, drop)
 		d.Details["layout_id"] = out.Near
 		d.Details["drop_fields"] = out.Drop
-		if mapped := slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return l.Mapped }); mapped {
-			d.Message = fmt.Sprintf("%s slide rendered with its pattern: the layout meta.layout_map gives this kind (%q) has no slot for %s; map a box for it in slots, or drop %s", kind, out.Near, drop, drop)
+		if mapped {
+			// A layout_map names slots (item_3.image), so the message does too.
+			d.Message = fmt.Sprintf("%s slide rendered with its pattern: the layout meta.layout_map gives this kind (%q) has no box mapped to %s; map them in slots, or drop %s", kind, out.Near, strings.Join(out.DropSlots, ", "), drop)
+			d.Details["drop_slots"] = out.DropSlots
 		}
-	} else if named != "" {
+	case named != "":
 		d.Severity = diagnostics.SeverityWarning
 		d.Message = fmt.Sprintf("%s slide rendered with its pattern: the requested layout %q does not fit (%s)", kind, named, out.Reason)
-	} else if slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return l.Mapped }) {
+	case mapped:
 		d.Severity = diagnostics.SeverityWarning
 		d.Message = fmt.Sprintf("%s slide rendered with its pattern: the layout meta.layout_map gives this kind does not fit (%s)", kind, out.Reason)
 	}

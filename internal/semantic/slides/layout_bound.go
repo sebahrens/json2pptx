@@ -556,6 +556,12 @@ type BindOutcome struct {
 	// without them. Both are empty when no layout misses by fields alone.
 	Near string
 	Drop []string
+	// DropSlots names the same fields as the layout's slots (item_3.image):
+	// the naming a layout_map entry uses, where Drop gives the authored field.
+	DropSlots []string
+	// Refusals gives one reason per layout that was tried and refused, in
+	// catalog order, so a kind mapped to several layouts reports each.
+	Refusals []string
 	// Folded names the fields placed in a slot other than their own (a
 	// subtitle into the eyebrow line, bullets into the body slot).
 	Folded []string
@@ -695,6 +701,11 @@ func recordNearestRefusal(out *BindOutcome, bestMisses int, l KindLayout, missin
 	if other != "" {
 		misses += 1000
 	}
+	if other != "" {
+		out.Refusals = append(out.Refusals, fmt.Sprintf("layout %q: %s", l.LayoutID, other))
+	} else {
+		out.Refusals = append(out.Refusals, fmt.Sprintf("layout %q: no slot for %s", l.LayoutID, strings.Join(missingSlotNames(missing), ", ")))
+	}
 	if bestMisses >= 0 && misses >= bestMisses {
 		return bestMisses
 	}
@@ -703,12 +714,13 @@ func recordNearestRefusal(out *BindOutcome, bestMisses int, l KindLayout, missin
 		why = missingSlotReason(missing)
 	}
 	out.Reason = fmt.Sprintf("layout %q: %s", l.LayoutID, why)
-	out.Near, out.Drop = "", nil
+	out.Near, out.Drop, out.DropSlots = "", nil, nil
 	if other == "" {
 		out.Near = l.LayoutID
 		for _, f := range missing {
 			out.Drop = append(out.Drop, strings.TrimPrefix(f.Sem, "."))
 		}
+		out.DropSlots = missingSlotNames(missing)
 	}
 	return misses
 }
@@ -807,6 +819,16 @@ func (z *figureSizes) apply(slide *deckinput.SlideInput) {
 			slide.Content[i].FontSize = &pt
 		}
 	}
+}
+
+// missingSlotNames are the slot names (item_3.image) of the fields a layout has
+// no slot for.
+func missingSlotNames(missing []slotField) []string {
+	names := make([]string, 0, len(missing))
+	for _, f := range missing {
+		names = append(names, f.Slot)
+	}
+	return names
 }
 
 func missingSlotReason(missing []slotField) string {

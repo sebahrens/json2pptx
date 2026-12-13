@@ -16,6 +16,9 @@ type layoutPageEntry struct {
 	Layout string            `json:"layout"`
 	ID     string            `json:"id"`
 	Slots  map[string]string `json:"slots"`
+	// VerticalText marks a layout whose text runs rotated: a page on it renders
+	// sideways, so it is for vertical scripts only.
+	VerticalText bool `json:"vertical_text,omitempty"`
 }
 
 // addLayoutPagesToSlideKinds answers list_slide_kinds kinds:["layout_page"]
@@ -29,7 +32,7 @@ func addLayoutPagesToSlideKinds(result map[string]any, analysis *types.TemplateA
 	var pages []layoutPageEntry
 	for i := range analysis.Layouts {
 		if slots := layoutPageSlots(&analysis.Layouts[i]); len(slots) > 0 {
-			pages = append(pages, layoutPageEntry{Layout: analysis.Layouts[i].Name, ID: analysis.Layouts[i].ID, Slots: slots})
+			pages = append(pages, layoutPageEntry{Layout: analysis.Layouts[i].Name, ID: analysis.Layouts[i].ID, Slots: slots, VerticalText: analysis.Layouts[i].IsVerticalText()})
 		}
 	}
 	result["layout_pages"] = pages

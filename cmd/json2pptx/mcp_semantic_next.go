@@ -19,6 +19,10 @@ var semanticPathPart = regexp.MustCompile(`^([A-Za-z_][A-Za-z_0-9]*|\[[0-9]+\])`
 // entire array, so callers must also check the target type before suggesting
 // a replace operation.
 func semanticPointer(path string) (string, bool) {
+	if strings.Contains(path, `\`) {
+		// A member name with a dot or bracket in it (a slot named item_2.image).
+		return specPointer(path), true
+	}
 	var segments []string
 	for path != "" {
 		path = strings.TrimPrefix(path, ".")
@@ -55,14 +59,20 @@ func semanticNodeAt(data []byte, path string) (string, any, bool) {
 	if !ok {
 		return "", nil, false
 	}
+	node, found := pointerNodeAt(data, pointer)
+	return pointer, node, found
+}
+
+// pointerNodeAt is the value at a JSON Pointer of the stored spec.
+func pointerNodeAt(data []byte, pointer string) (any, bool) {
 	canonical, _ := canonicalSpec("spec.json", data)
 	var node any
 	if json.Unmarshal(canonical, &node) != nil {
-		return "", nil, false
+		return nil, false
 	}
 	parts, err := parsePointer(pointer)
 	if err != nil {
-		return "", nil, false
+		return nil, false
 	}
 	for _, part := range parts {
 		switch current := node.(type) {
@@ -70,19 +80,19 @@ func semanticNodeAt(data []byte, path string) (string, any, bool) {
 			var exists bool
 			node, exists = current[part]
 			if !exists {
-				return "", nil, false
+				return nil, false
 			}
 		case []any:
 			index, err := strconv.Atoi(part)
 			if err != nil || index < 0 || index >= len(current) {
-				return "", nil, false
+				return nil, false
 			}
 			node = current[index]
 		default:
-			return "", nil, false
+			return nil, false
 		}
 	}
-	return pointer, node, true
+	return node, true
 }
 
 // semanticPatchOps builds the DeckSpec patch that resolves a finding at path:
@@ -121,14 +131,23 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 // back.
 func unknownFieldOps(data []byte, path, pointer string, params map[string]any) []any {
 	if name, _ := params["did_you_mean"].(string); name != "" {
-		at := strings.LastIndexByte(pointer, '/')
-		target := pointer[:at+1] + escapePointerSegment(name)
+		if replace, _ := params["replace_value"].(bool); replace {
+			// The finding names a wrong value (a layout box id), not a wrong key.
+			return []any{map[string]any{"op": "replace", "path": pointer, "value": name}}
+		}
+		target := siblingPointer(pointer, name)
 		// Never overwrite a key the author also wrote.
-		if _, _, taken := semanticNodeAt(data, parentDotted(path, false)+"."+name); !taken {
+		if _, taken := pointerNodeAt(data, target); !taken {
 			return []any{map[string]any{"op": "move", "from": pointer, "path": target}}
 		}
 	}
 	return []any{map[string]any{"op": "remove", "path": pointer}}
+}
+
+// siblingPointer is the pointer of the member called name beside the one at
+// pointer.
+func siblingPointer(pointer, name string) string {
+	return pointer[:strings.LastIndexByte(pointer, '/')+1] + escapePointerSegment(name)
 }
 
 func rewriteHint(code string, params map[string]any) string {
