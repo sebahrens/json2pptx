@@ -15,7 +15,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
-	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -174,7 +173,7 @@ const deckSpecSchemaNote = " Closed schema; list_slide_kinds has field prose and
 
 // deckSpecOutlineNote is the tail everywhere else: the shape is declared, the
 // per-kind contract is one call away, and the contract still binds.
-const deckSpecOutlineNote = " Schema: DeckSpec outline. Call list_slide_kinds for the kinds (kinds:[chosen] returns examples, fields:[brief] or [item_schema] a kind's fields), then validate_deck_spec. Unknown payload fields still report SEMANTIC_UNKNOWN_FIELD."
+const deckSpecOutlineNote = " Schema: DeckSpec outline. list_slide_kinds gives kinds (kinds:[chosen] examples, fields:[brief] or [item_schema] fields), then validate_deck_spec. Unknown fields: SEMANTIC_UNKNOWN_FIELD."
 
 // withDeckSpecSlimOutline is withDeckSpecOutline with meta reduced to a bare
 // object: render / explain / compile carry the slide-kind enum and the
@@ -534,8 +533,7 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 		// No template anywhere: nothing to render on. Report what does not
 		// depend on one and say that the rest did not run.
 		eval.TemplateSource = ""
-		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning("", ""))
-		eval.Diagnostics, eval.Waivers = templateFreeDiagnostics(input, compileResult)
+		eval.Diagnostics = templateFreeDiagnostics(compileResult, mc.templatesDir)
 		return eval
 	}
 
@@ -682,20 +680,19 @@ func (mc *mcpConfig) specTrialRunner(ctx context.Context, request mcp.CallToolRe
 }
 
 // templateFreeDiagnostics is the finding set of a compiled deck with no
-// template to render on: its compile diagnostics and the fit collectors that
-// need none.
-func templateFreeDiagnostics(input *PresentationInput, cr *semantic.CompileResult) ([]semanticDiagnostic, []findingWaiver) {
+// template to render on: its compile diagnostics and one blocking finding at
+// meta.template, because render refuses such a spec. No fit finding is
+// measured: geometry on no template is not a measurement
+// (go-slide-creator-yg9p9).
+func templateFreeDiagnostics(cr *semantic.CompileResult, templatesDir string) []semanticDiagnostic {
 	var diags []semanticDiagnostic
 	for _, d := range cr.Diagnostics {
 		diags = append(diags, semanticDiagFromCompile(d))
 	}
-	fit := collapseRotatedAccentFindings(dedupFitFindings(collectFitFindings(input, nil, 0, 0, nil)))
-	patterns.SortCanonical(fit, slidepath.SlideIndex)
-	diags = append(diags, finishFitDiagnostics(cr.SourceMap, cr.IR, fit)...)
-	policy := newFindingPolicy(cr.IR)
-	policy.applyWaivers(diags)
-	deckSpecWording(diags, input, cr.IR)
-	return groupRootCauses(diags), policy.recorded()
+	missing := semanticTemplateDiagnostic("", templatesDir, diagnostics.CodeTemplateNotFound, errTemplateNameNotFound)
+	missing.Message = "no template: the spec pins none, the call names none and meta.archetype is unset; set meta.template, pass the template argument (CLI: --template), or pass template_path"
+	diags = append(diags, semanticDiagFromCompile(*missing))
+	return diags
 }
 
 // deckSpecEnvelopeResponse is the validate_deck_spec envelope plus the deck
@@ -1017,7 +1014,7 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("output_filename",
-			mcp.Description("Filename for the rendered .pptx in the server's output directory (path components stripped, .pptx added). Omit it: the name derives from meta.title plus a digest of the spec, so re-rendering one is idempotent. overwrote:true reports a replaced file."),
+			mcp.Description("Filename for the rendered .pptx in the server's output directory (path components stripped, .pptx added). Omit it: the name derives from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
 		),
 	})...))
 }
@@ -2048,6 +2045,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"matrix_2x2":        "Position on two axes",
 	"maturity":          "Capabilities by level",
 	"next_steps":        "Actions, owners, dates",
+	"plain_list":        "Short plain list, body size",
 	"nine_box_talent":   "Performance vs potential",
 	"option_matrix":     "Score options by criteria",
 	"org":               "Reporting/governance tree",

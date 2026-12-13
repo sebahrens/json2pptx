@@ -21,7 +21,7 @@ func TestOverlongTitleIsRefusedByLength(t *testing.T) {
 	if got, _ := spec.Slides[0].Body["title"].(string); len([]rune(got)) != maxSlideTitleRunes {
 		t.Errorf("kept title has %d runes, want %d", len([]rune(got)), maxSlideTitleRunes)
 	}
-	// A long but sane title is untouched.
+	// A long but sane title is untouched (below).
 	ok := `{"meta":{"title":"T"},"slides":[{"kind":"title","title":"` + strings.Repeat("a", 200) + `"}]}`
 	if _, ds := ParseJSON([]byte(ok)); ds.HasErrors() {
 		t.Errorf("a 200-character title was refused: %+v", ds)

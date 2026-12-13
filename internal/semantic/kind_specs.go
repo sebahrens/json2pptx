@@ -243,6 +243,13 @@ func init() {
 				}
 			},
 		},
+		KindPlainList: {
+			compile:  slides.CompilePlainList,
+			validate: validatePlainList,
+			candidates: func(_ string) []CompositionCandidate {
+				return []CompositionCandidate{{Layout: "content", Reason: "native bullets at body size: a bold lead over its support line"}}
+			},
+		},
 		KindClosing: {
 			compile:    slides.CompileClosing,
 			validate:   validateClosing,

@@ -120,7 +120,7 @@ func TestSkillRoutesRepairKindsToRuntime(t *testing.T) {
 				t.Fatalf("%s does not exist — the canonical skill bundle is missing", skillPath)
 			}
 			body := readSkillBundle(t, skillPath)
-			if !strings.Contains(body, "get_capabilities().vocabularies.repair_fix_kinds") {
+			if !strings.Contains(body, "get_capabilities(sections:[\"vocabularies\"])` `repair_fix_kinds`") {
 				t.Errorf("%s does not route executable repair discovery to the runtime", skillPath)
 			}
 		})

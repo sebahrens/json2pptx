@@ -530,6 +530,46 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 	return moved
 }
 
+// DropAcceptedLayoutAdvisories removes the validate-time advisory that a
+// slide's `layout` is not one of its kind's compositions for every slide whose
+// named template layout the binders took: validation runs without the
+// template and cannot know the name is one of its layouts, but once the
+// template is known and the slide sits on the layout it named, the advisory
+// would say the opposite of what happened (go-slide-creator-0asdh).
+func DropAcceptedLayoutAdvisories(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) {
+	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
+		return
+	}
+	accepted := map[string]bool{}
+	for i := range result.IR.Slides {
+		si := &result.IR.Slides[i]
+		name, _ := si.Body["layout"].(string)
+		if strings.TrimSpace(name) == "" {
+			continue
+		}
+		lm := templateLayoutNamed(analysis, name)
+		if lm == nil || lm.ID != input.Slides[i].LayoutID {
+			continue
+		}
+		path := si.SourcePath
+		if path == "" {
+			path = "slides[" + strconv.Itoa(si.SourceIndex) + "]"
+		}
+		accepted[path+".layout"] = true
+	}
+	if len(accepted) == 0 {
+		return
+	}
+	kept := result.Diagnostics[:0]
+	for _, d := range result.Diagnostics {
+		if d.Code == string(diagnostics.CodeSemanticPatternNotAvailable) && accepted[d.Path] {
+			continue
+		}
+		kept = append(kept, d)
+	}
+	result.Diagnostics = kept
+}
+
 // templateLayoutNamed returns the one template layout whose id or display
 // name is name (case and spacing aside), or nil when none or several are.
 func templateLayoutNamed(analysis *types.TemplateAnalysis, name string) *types.LayoutMetadata {

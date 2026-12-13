@@ -202,6 +202,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"decisions": shapeArray, "decisions_requested": shapeArray, "asks": shapeArray,
 		"decisions_label": shapeString, "lead": shapeString, "takeaway": shapeString,
 	},
+	KindPlainList: {"title": shapeString, "items": shapeArray, "takeaway": shapeString},
 	KindClosing: {"title": shapeString, "subtitle": shapeString, "image": shapeStringOrObject},
 	KindRegions: {"gap": shapeNumber, "divider": shapeBoolean, "title": shapeString, "arrangement": shapeString, "regions": shapeArray, "takeaway": shapeString},
 }
@@ -702,6 +703,20 @@ func validateAgenda(path string, slide SlideSpec, s *semDiags) {
 	if field := slides.AgendaUnresolvedCurrent(slide.Body); field != "" {
 		s.advisory(path+"."+field, diagnostics.CodeSemanticReferenceUnresolved,
 			fmt.Sprintf("%s names no section (use a 1-based number up to %d or a section title), so the current-section marker is not drawn", field, n))
+	}
+}
+
+// validatePlainList reports a list outside 3–8 items, which is set at body
+// size all the same: fewer reads as a sentence, more is a wall and wants a
+// table or a split (go-slide-creator-4r14g).
+func validatePlainList(path string, slide SlideSpec, s *semDiags) {
+	items := slides.PlainListItems(slide.Body)
+	if !s.requireUsableContent(path, slide.Kind, "items", slide.Body, len(items)) {
+		return
+	}
+	if n := len(items); n < slides.PlainListMinItems || n > slides.PlainListMaxItems {
+		s.advisory(path+".items", diagnostics.CodeSemanticDensity,
+			fmt.Sprintf("a plain list holds %d–%d items at body size; this one has %d: merge or split the content", slides.PlainListMinItems, slides.PlainListMaxItems, n))
 	}
 }
 

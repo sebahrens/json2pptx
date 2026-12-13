@@ -45,9 +45,9 @@ Deck: [title] · Template: [name]
 
 ### Layout coverage requests
 
-When the brief also asks to showcase layouts, plan the argument first,
-without counting layouts as slides; then set `meta.required_layouts` and
-resolve `layout_coverage.missing` (DECKSPEC.md). A `blank-canvas` content slide carries its title into the raw
+When the brief also asks to showcase layouts, plan the argument first, then
+set `meta.required_layouts` and resolve `layout_coverage.missing`
+(DECKSPEC.md). A `blank-canvas` content slide carries its title into the raw
 slide's `headline`.
 
 ### One slide or several: spatial planning
@@ -82,9 +82,9 @@ Each segment is fit-checked in its own rectangle (`BODY_TOO_LONG` names
 `segment[i]`). Cut copy or add share rather than shrink type; inspect
 the thumbnail.
 
-Reject the plan before rendering when it produces an isolated numeric divider,
-an untitled visual canvas, one slide per required layout, or a deck made only
-of bullets and coloured rectangles.
+Reject the plan when it produces an isolated numeric divider, an untitled
+visual canvas, one slide per required layout, or only bullets and coloured
+rectangles.
 
 ---
 
@@ -113,23 +113,21 @@ Break runs with a family that fits the content (card-grid →
 comparison-2col → stat-hero → matrix-2x2 → icon-row); a stat or quote only
 for a single number or a stakeholder voice, never as filler. A split exhibit
 titled `… (1/2)` / `… (2/2)` (or `(cont.)`) is one slide for every run check;
-keep the parts adjacent — a slide between them is reported
-(`continuation_interrupted`, `SEMANTIC_RHYTHM_CONTINUATION_SPLIT`). Appendix
-back matter is exempt from `break_run`, `DECK_MONOTONY` and
-`SEMANTIC_RHYTHM_MONOTONY` (whose message and `evidence.run` name the run).
+keep the parts adjacent (`continuation_interrupted`,
+`SEMANTIC_RHYTHM_CONTINUATION_SPLIT`). Appendix back matter is exempt from
+`break_run`, `DECK_MONOTONY` and `SEMANTIC_RHYTHM_MONOTONY`.
 
 ### Accent monotony
 
 - `primary` (default) is the safe choice for any length: one brand accent;
   keep grid cells `uniform` unless they show ordered or graded data.
-- `section-keyed` gives each chapter its own accent — use it when the deck has
+- `section-keyed` gives each chapter its own accent: use it with
   `structure.sections` / section dividers.
 - `rotate` cycles pattern slides through the template's **safe** accents only
   (readable under light text, not the negative accent, not a grey or pastel
-  slot), keyed to each pattern's content so inserting a slide recolours
-  nothing. Validation reports the excluded accents once per deck
-  (`ROTATED_ACCENT_UNREADABLE`, info). Use it only when that safe set has
-  three or more accents and the deck has many pattern slides.
+  slot); validation reports the excluded ones once (`ROTATED_ACCENT_UNREADABLE`,
+  info). Use it only when that set has three or more accents and the deck has
+  many pattern slides.
 
 Do not switch strategy just to move `accent_balance`; judge the rendered slides.
 
@@ -138,9 +136,8 @@ Do not switch strategy just to move `accent_balance`; judge the rendered slides.
 ## Phase 3: RENDER
 
 `validate_deck_spec` → `render_deck_spec`; fix blockers at their `path`.
-The first validation reports everything knowable, even when a slide does not
-compile: fix every finding in one pass, then re-validate (`warnings[]` says
-what was assumed and which checks wait). `deterministic_ready` is not
+The first validation reports everything knowable even when a slide does not
+compile: fix every finding in one pass, then re-validate. `deterministic_ready` is not
 approval. Retain `deck_id`; revise with `patch` and re-render
 `changed_slides`.
 

@@ -78,6 +78,10 @@ var kpiItemKeys = keyGroups(
 var riskHeatmapItemKeys = []string{"name", "likelihood", "impact"}
 
 // nextStepsActionKeys are the keys nextStepsPayload reads from an action.
+var plainListItemKeys = keyGroups(
+	[]string{"lead", "title"}, []string{"support"},
+)
+
 var nextStepsActionKeys = keyGroups(
 	[]string{"action", "title", "label", "step", "text"}, []string{"owner", "who"}, []string{"date", "due", "when"},
 )
@@ -633,6 +637,11 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"choices":      {typ: "array", desc: "Alias for options.", itemStrings: true, itemKeys: decisionOptionKeys, itemKeySchemas: map[string]any{"recommended": map[string]any{"type": "boolean"}}},
 		"alternatives": {typ: "array", desc: "Alias for options.", itemStrings: true, itemKeys: decisionOptionKeys, itemKeySchemas: map[string]any{"recommended": map[string]any{"type": "boolean"}}},
 	}, compositionFields()), universalFields()),
+	KindPlainList: withFields(map[string]payloadField{
+		"title":    strField("Slide title."),
+		"takeaway": strField("Optional so-what line."),
+		"items":    {typ: "array", desc: "3–8 items: string or {lead, support?}.", itemStrings: true, itemKeys: plainListItemKeys},
+	}, universalFields()),
 	KindNextSteps: withFields(withFields(map[string]payloadField{
 		"title": strField("Slide title, e.g. \"Three actions start the pilot in October\"."),
 		"actions": {

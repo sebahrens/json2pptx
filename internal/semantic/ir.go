@@ -353,6 +353,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		role: RoleClosing, family: FamilyList, density: DensityMedium, layout: "blank-title",
 		pattern: slides.NextStepsPattern,
 	},
+	KindPlainList: {role: RoleEvidence, family: FamilyList, density: DensityMedium, layout: "content"},
 	KindClosing: {role: RoleClosing, family: FamilyStructural, density: DensityLight, layout: "closing"},
 	KindRegions: {
 		// Several visuals argue one claim together: evidence, and always dense.

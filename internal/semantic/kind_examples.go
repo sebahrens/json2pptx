@@ -302,10 +302,15 @@ var kindExamples = map[SlideKind]map[string]any{
 		"takeaway":  "Measurement is the phase that is skipped under deadline.",
 	},
 	KindProcess: {
-		"kind":     "process",
-		"title":    "How a deal closes",
-		"steps":    []any{"Qualify", "Discover", "Propose", "Close"},
-		"takeaway": "Discovery is where most deals stall.",
+		"kind":  "process",
+		"title": "Discovery decides whether a deal closes",
+		"steps": []any{
+			map[string]any{"label": "Qualify", "description": "Confirm budget, owner and timing before any work starts."},
+			map[string]any{"label": "Discover", "description": "Map the buyer's process and who signs; most deals stall here."},
+			map[string]any{"label": "Propose", "description": "Price the scope agreed in discovery and name the success measures."},
+			map[string]any{"label": "Close", "description": "Legal and procurement run in parallel with the final review."},
+		},
+		"takeaway": "Most deals that stall do so before the proposal.",
 	},
 	KindRoadmap: {
 		"kind":  "roadmap",
@@ -343,6 +348,16 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 		"decisions": []any{"Approve the €1.2M pod budget for FY27"},
 	},
+	KindPlainList: {
+		"kind": "plain_list", "title": "Five documents ground this recommendation",
+		"items": []any{
+			map[string]any{"lead": "FY26 management accounts", "support": "Audited revenue and margin by segment."},
+			map[string]any{"lead": "Customer churn study, Q3", "support": "Interviews with 40 lapsed SMB accounts."},
+			map[string]any{"lead": "Competitor pricing scan", "support": "List prices of the six nearest rivals."},
+			map[string]any{"lead": "Partner capacity review", "support": "Onboarding throughput by region."},
+			map[string]any{"lead": "Board risk register", "support": "Open items rated high or critical."},
+		},
+	},
 	KindClosing: {
 		"kind": "closing", "title": "Questions and discussion", "subtitle": "Contacts on the next page",
 	},
@@ -353,7 +368,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	KindBigStatement: {
 		"kind": "big_statement", "title": "Delivery is a habit that every team practises",
 		"statement": "Great delivery is a habit, not a heroic effort.",
-		"context":   "Our operating principle since day one",
+		"context":   "Our operating principle since day one, applied in every team, every quarter and every release.",
 	},
 	KindPhotoGrid: {
 		"kind": "photo_grid", "title": "Where we work",

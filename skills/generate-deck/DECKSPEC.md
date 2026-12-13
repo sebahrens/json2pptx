@@ -27,11 +27,10 @@ never both. Chapters add numbered dividers;
 `meta.chrome.tracker: true` above each content title (`false` declines
 chapters and `SEMANTIC_RHYTHM_SECTIONING`, from 13 body slides). A section (or `section` slide) with
 `appendix: true` is back matter: an unnumbered divider (later chapters keep
-their numbers), outside `auto_agenda`, crumb "Appendix: <title>". Dividers
+their numbers), outside `auto_agenda`, crumb "Appendix: <title>"; dividers
 titled Appendix, Backup, Annex, Q&A or Thank you need no flag. Appendix
 slides skip the rhythm run checks and number A1, A2, …; `{total}` counts the
-main deck only. `explain_deck_spec` previews story and rhythm
-without rendering.
+main deck only.
 
 When the request explicitly asks to exercise native layouts, put canonical
 layout IDs in `meta.required_layouts` (not a
@@ -46,8 +45,8 @@ bound > archetype default. `template_path` + `base_dir` work on every tool here 
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without
 binding the deck; validate / render bind it. With
-no template and no `meta.archetype` it omits `template` and warns; render
-then fails `TEMPLATE_NOT_FOUND`.
+no template and no `meta.archetype`, validate and render fail
+`TEMPLATE_NOT_FOUND` at `/meta/template` (name one of the three above).
 `meta.waivers: [{code, reason}]` waives `NO_EXECUTIVE_SUMMARY`,
 `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
 Archetypes: `list_deck_archetypes`.
@@ -83,8 +82,7 @@ another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
 each over-budget item with the budget in `remediation.primary.params`
 (`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY`
 advises; the visual stays. Shorten, split or change the count; never truncate facts. After render, `explanation_summary.pattern` confirms the
-visual landed (a degraded slide reports its compiled `layout` /
-`visual_family`).
+visual landed.
 
 Text budgets are live data: `list_slide_kinds` `fields:["budgets"]` (or
 `["brief"]`) returns `budgets[] {field, max_chars, max_chars_per_line,
@@ -123,7 +121,7 @@ numbers do not say:
 | `process` | Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
 | `next_steps` | The closer: 2–6 `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for a Q&A page; its title budget depends on the template. |
 
-Additional native kinds: `raci`, `status_board`, `checklist`, `prose_2col`,
+Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` at body size, no numbers or status; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
 `maturity`, `issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Framework hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
@@ -167,25 +165,23 @@ instead of `spec` (never both), with an optional ordered
 `patch:[{op, path, value | from}]` (`replace`, `add`, `remove`, `move`,
 `copy`; all apply or none). A slide is addressed by index or by its `id`
 (`/slides/s4/title`; a stored deck assigns `s1`, `s2`, … to slides without
-one; CLI `semantic render` assigns the same ids, lists them in `slides[]`
-and records them in `<deck>.pptx.authoring.json` (`slide_ids`), so
-`render-slide --slide-id s3` and `render-thumbnails --slides s4,0` work
-unless `--no-manifest` was set). `changed_slides` lists the 0-based slides that LOOK different (on render, since
+one; CLI `semantic render` assigns the same ids and records them in
+`<deck>.pptx.authoring.json` (`slide_ids`), so `render-slide --slide-id s3`
+and `render-thumbnails --slides s4,0` work unless `--no-manifest` was set).
+`changed_slides` lists the 0-based slides that LOOK different (on render, since
 the last), so re-render those; `slide_changes[]`
 classifies every affected slide (`edited | inserted | restyled | moved |
 renumbered | notes_only | same_look | removed`); `stored: false` means the patch was not
 kept (a refused render, or `dry_run: true`). `validate_deck_spec` also reads
 the store (`read: "spec" | "history" | "diff:A..B" | <slide id>`; `diff:A`
 compares A with the current one; each side is read on the template
-it was validated or rendered on, so a call's `template` change shows as
-`restyled` slides and `summary` ends `(template A → B)`), finds or replaces text
+it was validated or rendered on), finds or replaces text
 (`find`, `replace`), restores a revision and its template (`restore: N`) and forks
 (`fork: true`). A whole spec sent again is the next revision of its
 `deck_id` when its title, template and slide `id`s match a stored deck
 (`fork: true`: new deck). Handles are process-local and expire after an hour; keep
-the source spec.
-The default filename carries a digest of the spec; an explicit
-`output_filename` may overwrite an earlier file (check `overwrote`).
+the source spec. An explicit `output_filename` may overwrite an earlier file
+(check `overwrote`).
 
 `raw_json2pptx` is an escape hatch inside a DeckSpec. Its
 `slide` must be a structurally valid raw slide with renderable content, its

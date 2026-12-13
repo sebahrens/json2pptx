@@ -471,7 +471,7 @@ var outputSchemaRecommendVisual = json.RawMessage(`{
       "items": {
         "type": "object",
         "properties": {
-          "category":         {"type": "string", "enum": ["placeholder_layout", "named_pattern", "chart", "diagram", "raw_shape_grid", "compose", "deckspec_kind"], "description": "deckspec_kind: a DeckSpec slide kind recommended in its own right (regions, for 2-3 different views on one slide)."},
+          "category":         {"type": "string", "enum": ["placeholder_layout", "named_pattern", "chart", "diagram", "raw_shape_grid", "compose", "deckspec_kind"], "description": "deckspec_kind: a DeckSpec slide kind recommended in its own right (regions, for 2-3 different views on one slide; any kind whose catalogue summary the intent repeats)."},
           "name":             {"type": "string", "description": "Chart types are written in their canonical short spelling (bar, line, stacked_bar); the _chart spellings are accepted in candidates."},
           "score":            {"type": "number"},
           "rationale":        {"type": "string"},

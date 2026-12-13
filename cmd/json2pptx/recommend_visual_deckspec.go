@@ -141,9 +141,11 @@ func kindSlideForPattern(pattern string) map[string]any {
 		}
 	case "process-flow":
 		// Four short labels would take the compact band; name the full flow.
-		ex["pattern"] = "process-flow"
+		ex["pattern"], ex["steps"] = "process-flow", []any{"Qualify", "Discover", "Propose", "Close"}
 	case "process-flow-compact":
-		ex["pattern"] = "process-flow-compact"
+		// The kind example carries step descriptions (numbered rows); the
+		// compact band takes bare short labels.
+		ex["pattern"], ex["steps"] = "process-flow-compact", []any{"Qualify", "Discover", "Propose", "Close"}
 	case "agenda-with-images":
 		ex["pattern"] = "agenda-with-images"
 	case "bmc-canvas":
@@ -587,7 +589,11 @@ func attachCandidateRecipe(c *patterns.VisualCandidate, templateName string, reg
 			ArgsTemplate: map[string]any{"spec": recipeSpec(c.Name+" slide", templateName, map[string]any{"kind": "raw_json2pptx", "slide": slide})},
 		}
 	case patterns.VisualCategoryKind:
-		attachRegionsRecipe(c, templateName)
+		if c.Name == patterns.RegionsKindName {
+			attachRegionsRecipe(c, templateName)
+		} else {
+			attachKindCandidateRecipe(c, templateName)
+		}
 	case patterns.VisualCategoryShapeGrid:
 		attachShapeGridRecipe(c, templateName)
 	}

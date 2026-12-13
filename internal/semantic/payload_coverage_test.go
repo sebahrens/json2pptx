@@ -550,6 +550,17 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 		"recommendation": {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "recommendation": s} }, rendered: true},
 		"takeaway":       {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "takeaway": s} }, rendered: true},
 	},
+	KindPlainList: {
+		"title": {inject: func(s string) map[string]any {
+			return map[string]any{"title": s, "items": []any{"One", "Two", "Three"}}
+		}, rendered: true},
+		"items": {inject: func(s string) map[string]any {
+			return map[string]any{"title": "Filler", "items": []any{map[string]any{"lead": s, "support": "Detail"}, "Two", "Three"}}
+		}, rendered: true},
+		"takeaway": {inject: func(s string) map[string]any {
+			return map[string]any{"title": "Filler", "items": []any{"One", "Two", "Three"}, "takeaway": s}
+		}, rendered: true},
+	},
 	KindNextSteps: {
 		"title": {inject: func(s string) map[string]any {
 			return map[string]any{"title": s, "actions": []any{"Filler one", "Filler two"}}

@@ -108,6 +108,20 @@ func registerConsultingVisualKind(kind SlideKind, name string) {
 	if kind == KindBulletChart || kind == KindHeatmap {
 		example["source"] = "FY26 management accounts"
 	}
+	// The exemplar is the minimal shape; the example an agent copies models a
+	// slide that fills its page (go-slide-creator-qjk6z).
+	switch kind {
+	case KindIssueTree, KindDecisionTree:
+		example["nodes"] = fillingTreeNodes(kind)
+	case KindPyramid:
+		example["tiers"] = []any{"Strategy", "Tactics: the plays that turn choices into programmes", "Operations: teams, systems and cadence that run them", "Execution: weekly delivery against dated commitments", "Measurement: KPIs that show where the plan slips and when to adjust"}
+	case KindSpectrum:
+		example["markers"] = []any{
+			map[string]any{"label": "Today", "position": 0.15}, map[string]any{"label": "Hubs", "position": 0.4},
+			map[string]any{"label": "Target", "position": 0.7}, map[string]any{"label": "Peers", "position": 0.9},
+		}
+		example["takeaway"] = "Moving to the target means delegating pricing and hiring to the regions."
+	}
 	kindExamples[kind] = example
 }
 func consultingVisualValues(kind SlideKind, body map[string]any) map[string]any {
@@ -192,6 +206,41 @@ func consultingVisualPlan(kind SlideKind) kindPlan {
 func consultingVisualTitle(kind SlideKind) string {
 	titles := map[SlideKind]string{KindRACI: "Every activity has one accountable owner", KindStatusBoard: "Controls need a recovery owner", KindProse2Col: "Capacity must grow before market entry", KindIPOFlow: "Three stages turn evidence into action", KindThreeHorizons: "Growth requires three investment horizons", KindSources: "Four sources support the decision", KindChecklist: "Approval remains the final blocker", KindTimelineVertical: "Three milestones lead to scale", KindSpectrum: "The target shifts decision rights outward", KindIssueTree: "Two hypotheses explain delivery gaps", KindDecisionTree: "Two branches define the next decision", KindImageHero: "A platform supports the next stage", KindBulletChart: "Three KPIs remain below target", KindVenn: "Customer needs overlap our strengths", KindFishbone: "Two causes drive delivery delays", KindPESTEL: "Six forces shape the market outlook", KindNineBoxTalent: "Two teams have high growth potential", KindHeatmap: "The south leads in both quarters", KindValueChain: "Five activities build customer value", KindPyramid: "Three levels connect strategy to delivery", KindStakeholderMap: "Three stakeholders need distinct actions", KindMaturity: "Two capabilities must reach level four by year end"}
 	return titles[kind]
+}
+
+// fillingTreeNodes is the issue_tree / decision_tree example: a root, two
+// branches and two leaves under each, so the tree fills its page.
+func fillingTreeNodes(kind SlideKind) []any {
+	n := func(id, label, parent, edge, status string) any {
+		m := map[string]any{"id": id, "label": label}
+		if parent != "" {
+			m["parent"], m["status"] = parent, status
+		}
+		if edge != "" {
+			m["edge"] = edge
+		}
+		return m
+	}
+	if kind == KindDecisionTree {
+		return []any{
+			n("root", "Which market do we enter first?", "", "", ""),
+			n("eu", "Enter Europe through a partner", "root", "Partner", "open"),
+			n("us", "Build a direct sales team in the US", "root", "Direct", "confirmed"),
+			n("eu1", "Payback in 14 months, lower risk", "eu", "", "open"),
+			n("eu2", "Margin shared with the partner", "eu", "", "open"),
+			n("us1", "Payback in 22 months, higher control", "us", "", "confirmed"),
+			n("us2", "Needs twelve hires before launch", "us", "", "open"),
+		}
+	}
+	return []any{
+		n("root", "Why is delivery slipping against the plan?", "", "", ""),
+		n("demand", "Demand outran the committed capacity", "root", "Market", "open"),
+		n("delivery", "Delivery practices add avoidable delay", "root", "Execution", "confirmed"),
+		n("d1", "Enterprise orders doubled since Q1", "demand", "", "open"),
+		n("d2", "Onboarding queue grew to nine weeks", "demand", "", "confirmed"),
+		n("e1", "Hand-offs between three teams per release", "delivery", "", "confirmed"),
+		n("e2", "Manual regression testing before every release", "delivery", "", "open"),
+	}
 }
 
 // warnRACIUnaccountable reports each activity with no accountable party. That is
