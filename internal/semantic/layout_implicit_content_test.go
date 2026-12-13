@@ -35,10 +35,16 @@ func contentFixture() *types.TemplateAnalysis {
 	}}
 }
 
+// denseActions are n actions that stay inside the 80-word body budget a list
+// bound to the body placeholder must keep (go-slide-creator-vy4az).
 func denseActions(n int) []any {
+	text := "Action %d: agree the scope, the owner and the success measure with the sponsor"
+	if n > 6 {
+		text = "Action %d: agree scope, owner and measure with the sponsor"
+	}
 	var out []any
 	for i := 1; i <= n; i++ {
-		out = append(out, fmt.Sprintf("Action %d: agree the scope, the owner and the success measure with the sponsor before the board", i))
+		out = append(out, fmt.Sprintf(text, i))
 	}
 	return out
 }
@@ -56,7 +62,7 @@ func TestImplicitListKindsPickThePlainPage(t *testing.T) {
 func TestImplicitNextStepsDenseListFillsTheBodyPlaceholder(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture())
 	input, result := compileOne(t, KindNextSteps, map[string]any{
-		"title": "Twelve actions land the pilot", "actions": denseActions(12), "decisions": []any{"Approve the budget"},
+		"title": "Seven actions land the pilot", "actions": denseActions(7), "decisions": []any{"Approve the budget"},
 	})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("dense list not bound: %+v", routeFinding(result))
@@ -101,14 +107,14 @@ func TestImplicitChecklistDetailsBecomeBoldHeadersOverBullets(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture())
 	var items []any
 	for i := 1; i <= 7; i++ {
-		items = append(items, map[string]any{"label": fmt.Sprintf("Requirement %d is met", i), "detail": "The sponsor and the delivery leads signed the baseline with named owners for every change"})
+		items = append(items, map[string]any{"label": fmt.Sprintf("Requirement %d met", i), "detail": "The sponsor signed the baseline with named owners"})
 	}
 	input, result := compileOne(t, KindChecklist, map[string]any{"title": "Seven requirements", "items": items})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("not bound: %+v", routeFinding(result))
 	}
 	c := input.Slides[0].Content[1]
-	if c.Type != "bullet_groups" || len(c.BulletGroupsValue.Groups) != 7 || c.BulletGroupsValue.Groups[0].Header != "Requirement 1 is met" {
+	if c.Type != "bullet_groups" || len(c.BulletGroupsValue.Groups) != 7 || c.BulletGroupsValue.Groups[0].Header != "Requirement 1 met" {
 		t.Errorf("content = %+v", c)
 	}
 }
@@ -187,4 +193,18 @@ func withTitleOnlyLayout(a *types.TemplateAnalysis, size int) *types.TemplateAna
 			Bounds: types.BoundingBox{X: 40 * emu, Y: 30 * emu, Width: 880 * emu, Height: 60 * emu}}},
 	})
 	return &out
+}
+
+// A list over the 80-word body budget stays drawn: bound to the body
+// placeholder it would be a blocking BODY_TOO_LONG, which the drawn rows are
+// not (go-slide-creator-vy4az).
+func TestImplicitListOverTheBodyWordBudgetStaysDrawn(t *testing.T) {
+	cat := ImplicitKindCatalog(contentFixture())
+	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Twelve actions land the pilot", "actions": denseActions(12)})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Errorf("a %d-word list bound to the body placeholder", 12*10)
+	}
+	if d := routeFinding(result); d != nil {
+		t.Errorf("a derived layout's miss must be silent, got %+v", d)
+	}
 }

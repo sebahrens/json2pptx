@@ -482,7 +482,7 @@ func SlideBodyWordCount(slide deckinput.SlideInput) int {
 		if slideinfer.IsHeadlinePlaceholderID(item.PlaceholderID) {
 			continue
 		}
-		words += len(strings.Fields(contentItemText(item)))
+		words += countWords(contentItemText(item))
 	}
 	return words
 }

@@ -880,12 +880,32 @@ const bodyWordBudget = 80
 func groupWords(gs []deckinput.BulletGroupInput) int {
 	n := 0
 	for _, g := range gs {
-		n += len(strings.Fields(g.Header)) + len(strings.Fields(g.Body))
+		n += scriptWords(g.Header) + scriptWords(g.Body)
 		for _, b := range g.Bullets {
-			n += len(strings.Fields(b))
+			n += scriptWords(b)
 		}
 	}
 	return n
+}
+
+// fieldWords counts the words a text field puts in its slot.
+func fieldWords(f slotField) int {
+	n := scriptWords(f.Text) + groupWords(f.Groups)
+	for _, b := range f.Bullets {
+		n += scriptWords(b)
+	}
+	return n
+}
+
+// overWordBudget reports a list that would be a text wall in the body
+// placeholder: it trips BODY_TOO_LONG there, where the drawn rows do not
+// (go-slide-creator-vy4az).
+func overWordBudget(fs []slotField) bool {
+	n := 0
+	for _, f := range fs {
+		n += fieldWords(f)
+	}
+	return n > bodyWordBudget
 }
 
 // foldPoints sets an executive summary's points as one list in a layout with a

@@ -3,6 +3,7 @@ package slides
 import (
 	"math"
 	"strings"
+	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/textfit"
@@ -375,4 +376,26 @@ func (b SlotBox) ListPlanGroups(groups []deckinput.BulletGroupInput) (raisePt, s
 func (b SlotBox) FitsGroups(groups []deckinput.BulletGroupInput) (bool, float64) {
 	ok, pt, _ := b.planGroups(groups)
 	return ok, pt
+}
+
+// scriptWords counts the words of s as the fit findings do: whitespace-
+// separated tokens, a run of Han, kana or full-width characters counting one
+// word per two characters (go-slide-creator-o8okz).
+func scriptWords(s string) int {
+	n := 0
+	for _, tok := range strings.Fields(s) {
+		wide, other := 0, false
+		for _, r := range tok {
+			if unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana) || (r >= 0xFF00 && r <= 0xFFEF) || (r >= 0x3000 && r <= 0x303F) {
+				wide++
+			} else {
+				other = true
+			}
+		}
+		n += (wide + 1) / 2
+		if other || wide == 0 {
+			n++
+		}
+	}
+	return n
 }
