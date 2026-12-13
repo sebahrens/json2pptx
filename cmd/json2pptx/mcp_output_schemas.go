@@ -1210,6 +1210,8 @@ var outputSchemaExamineTemplate = json.RawMessage(`{
                 "font_pt":         {"type": "number", "description": "Font-aware point size the engine uses for fit decisions."},
                 "max_chars":       {"type": "integer", "description": "Font-aware character budget."},
                 "max_chars_per_line": {"type": "integer", "description": "Conservative single-line title width budget; omitted for non-title placeholders."},
+                "aspect_ratio": {"type": "number", "description": "Picture placeholders only: box width / height. A picture of another aspect is cover-cropped (IMAGE_HEAVY_CROP)."},
+                "image_px": {"type": "string", "description": "Picture placeholders only: WxH pixels of an image that fills the box at 150 dpi, e.g. 1650x900."},
                 "bounds": {
                   "type": "object",
                   "properties": {

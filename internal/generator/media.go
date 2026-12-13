@@ -1243,7 +1243,7 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 		return
 	}
 
-	if imgContent.Alt == "" {
+	if imgContent.Alt == "" && !IsPlaceholderImage(imgContent.Path) {
 		ctx.warnings = append(ctx.warnings,
 			fmt.Sprintf("slide %d: image in placeholder %q has no alt text — consider adding alt text for accessibility",
 				slideNum, item.PlaceholderID))
@@ -1251,6 +1251,13 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 
 	imagePath := imgContent.Path
 	bounds := imgContent.Bounds
+	if IsPlaceholderImage(imagePath) {
+		var ok bool
+		if imagePath, ok = ctx.materializePlaceholderImage(slideNum, imagePath, getPlaceholderBounds(shape, bounds), slidepath.ContentIndex(slideNum-1, contentIdx)); !ok {
+			return
+		}
+		imgContent.Alt = placeholderAlt(imgContent.Path, imgContent.Alt)
+	}
 
 	// Validate path (allowed roots), existence and image signature. A
 	// picture that cannot be embedded is a refuse-class finding, not only a

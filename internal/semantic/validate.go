@@ -24,6 +24,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/policy/placeholder"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/textdist"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -1642,6 +1643,9 @@ func scanWeakBody(path string, body map[string]any, s *semDiags) {
 func scanWeak(path string, v any, s *semDiags) {
 	switch t := v.(type) {
 	case string:
+		if types.IsPlaceholderImage(t) { // a picture stand-in, flagged PLACEHOLDER_IMAGE, not copy
+			return
+		}
 		if m, ok := placeholder.Detect(t); ok {
 			s.productPlaceholder(path, m)
 			return

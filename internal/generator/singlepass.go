@@ -577,6 +577,18 @@ func (ctx *singlePassContext) registerGridIcon(slideNum, iconIdx int, icon IconI
 // registerGridImage registers an image insert from shape_grid as a media
 // relationship. An image that cannot be embedded is reported, not an error.
 func (ctx *singlePassContext) registerGridImage(slideNum, startSlideNum, imgIdx int, img ImageInsert) error {
+	if IsPlaceholderImage(img.Path) {
+		src := img.SourcePath
+		if src == "" {
+			src = slidepath.ShapeGrid(slideNum - startSlideNum)
+		}
+		frame := types.BoundingBox{X: img.OffsetX, Y: img.OffsetY, Width: img.ExtentCX, Height: img.ExtentCY}
+		path, ok := ctx.materializePlaceholderImage(slideNum, img.Path, frame, src)
+		if !ok {
+			return nil
+		}
+		img.Alt, img.Path, img.Fit = placeholderAlt(img.Path, img.Alt), path, "cover"
+	}
 	// Validate the path (traversal / allowed roots), existence and
 	// image signature. A picture that cannot be embedded is a
 	// refuse-class finding addressed to its authored field, never

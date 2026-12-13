@@ -68,7 +68,7 @@ the `presentation` payload on preview, repair, score, rhythm and regenerate
 calls. Keep your own source JSON: `read_presentation` is for inspection, not
 a round-trip `PresentationInput`. A `FONT_SUBSTITUTED` warning means renders
 may wrap where fit findings did not; trust the image. `apply_deck_patch` is an atomic structural
-transform (insert, remove, replace, move, duplicate, field replace); validate and inspect the result before shipping.
+transform (insert, remove, replace, move, duplicate, field replace).
 
 ## Images, charts, diagrams, and icons
 
@@ -77,8 +77,8 @@ resolves relative to the input file). `base_dir` bounds relative paths only:
 an absolute image, background or icon path is read as given unless
 the server sets `ALLOWED_IMAGE_PATHS`. Asset paths expand only `$HOME`,
 `$BRAND_ASSETS`, `$JSON2PPTX_*`. An image `path` `<pack>:<name>` names an
-installed pack (`list_assets`; a miss: `IMAGE_PATH` + `did_you_mean`). A picture that cannot be embedded is
-refuse-class `IMAGE_ASSET_UNAVAILABLE` at the authored field, blocking
+installed pack (`list_assets`; a miss: `IMAGE_PATH`); `placeholder:photo` is a box-sized stand-in (refuse-class `PLACEHOLDER_IMAGE`). An unembeddable picture is
+refuse-class `IMAGE_ASSET_UNAVAILABLE`, blocking
 `deterministic_ready`; `score_deck` fetches image `url`s like generation
 (`URL_FETCH_FAILED` refuses).
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/examine"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -49,6 +50,11 @@ func layoutPageSlots(lm *types.LayoutMetadata) map[string]string {
 		}
 		if n := generator.ReportedMaxChars(ph); n > 0 && strings.HasPrefix(takes, "text") {
 			takes += fmt.Sprintf(" ≤%d", n)
+		}
+		if ph.Type == types.PlaceholderImage {
+			if aspect, px := examine.PictureBox(ph.Bounds.Width, ph.Bounds.Height); px != "" {
+				takes += fmt.Sprintf(" %.2f:1, %s px", aspect, px)
+			}
 		}
 		slots[ph.ID] = takes
 	}
