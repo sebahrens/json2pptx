@@ -119,6 +119,8 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 		claimed[a.SlideIndex] = true
 	}
 	moved := 0
+	var boundPaths []string
+	defer func() { dropDegradeOnBoundSlides(result, boundPaths) }()
 	for i := range ir.Slides {
 		si := &ir.Slides[i]
 		kind := bindingKind(si, cat)
@@ -174,11 +176,68 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 		finishCompiledSlide(ir, si, out.Slide, out.Links, i)
 		input.Slides[i] = *out.Slide
 		moved++
+		boundPaths = append(boundPaths, path)
+		if d, ok := layoutRedirectDiagnostic(si, kind, path, input.Slides[i].LayoutID, analysis); ok {
+			result.Diagnostics = append(result.Diagnostics, d)
+		}
 		// A bind that loses nothing is no finding: an info the author cannot
 		// act on keeps a repair journey from ending clean. Content a layout
 		// would drop is reported on the miss path above.
 	}
 	return moved
+}
+
+// dropDegradeOnBoundSlides removes SEMANTIC_PATTERN_DEGRADED from the slides a
+// template layout took: the advisory says the slide will render as bullets
+// because the drawn pattern refused it, and a slide on its own layout does not
+// (go-slide-creator-zxf5a). Paths are the slide's source path or slides[i].
+func dropDegradeOnBoundSlides(result *CompileResult, bound []string) {
+	if len(bound) == 0 {
+		return
+	}
+	kept := result.Diagnostics[:0]
+	for _, d := range result.Diagnostics {
+		if d.Code == string(diagnostics.CodeSemanticPatternDegraded) && slices.ContainsFunc(bound, func(p string) bool {
+			return d.Path == p || strings.HasPrefix(d.Path, p+".") || strings.HasPrefix(d.Path, p+"[")
+		}) {
+			continue
+		}
+		kept = append(kept, d)
+	}
+	result.Diagnostics = kept
+}
+
+// layoutRedirectDiagnostic is the finding of a slide that names a template
+// layout and was bound to another: the author asked for one layout and must be
+// told where the slide went (go-slide-creator-zxf5a).
+func layoutRedirectDiagnostic(si *SlideIR, kind, path, landed string, analysis *types.TemplateAnalysis) (diagnostics.Diagnostic, bool) {
+	name, _ := si.Body["layout"].(string)
+	name = strings.TrimSpace(name)
+	if analysis == nil || name == "" || layout.IsCanonicalName(strings.ToLower(name)) {
+		return diagnostics.Diagnostic{}, false
+	}
+	asked := templateLayoutNamed(analysis, name)
+	if asked == nil || asked.ID == landed {
+		return diagnostics.Diagnostic{}, false
+	}
+	where := landed
+	if lm := templateLayoutByID(analysis, landed); lm != nil && lm.Name != "" {
+		where = fmt.Sprintf("%q", lm.Name)
+	}
+	return diagnostics.Diagnostic{
+		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + ".layout", Severity: diagnostics.SeverityWarning,
+		Message: fmt.Sprintf("%s slide not placed on the requested layout %q, which has no boxes for it; it went to layout %s instead (set `layout` to %s, or drop it)", kind, name, where, where),
+		Details: map[string]any{"route": "layout", "requested": name, "layout_id": landed},
+	}, true
+}
+
+func templateLayoutByID(analysis *types.TemplateAnalysis, id string) *types.LayoutMetadata {
+	for i := range analysis.Layouts {
+		if analysis.Layouts[i].ID == id {
+			return &analysis.Layouts[i]
+		}
+	}
+	return nil
 }
 
 // bindingKind is the kind a slide binds as: its own, except that a closing

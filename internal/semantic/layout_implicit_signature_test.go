@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -117,6 +118,34 @@ func TestPhotoCardsKeepHeadingAboveBodyInProminence(t *testing.T) {
 	}
 	if cat := ImplicitKindCatalog(oki(2000)); len(cat["photo_grid"]) != 1 {
 		t.Errorf("a 20pt name over 14pt text did not bind: %+v", cat["photo_grid"])
+	}
+}
+
+// A card's text keeps the layout's own size: showeet-oki layout 65 sets the name
+// at 16pt over a 14pt text, and a text raised to fill its frame would pass the
+// name (go-slide-creator-25ib7).
+func TestPhotoCardTextIsNotRaisedPastItsHeading(t *testing.T) {
+	phs := []types.PlaceholderInfo{sizedPH("title", types.PlaceholderTitle, 0, 66, 21, 828, 66, 12, 5400)}
+	for c := range 3 {
+		x, n := int64(66+282*c), c+1
+		phs = append(phs,
+			sizedPH(fmt.Sprintf("image%d", n), types.PlaceholderImage, 14+c, x, 147, 262, 188, 0, 2000),
+			sizedPH(fmt.Sprintf("name%d", n), types.PlaceholderBody, 18+c, x, 337, 262, 31, 21, 1600),
+			sizedPH(fmt.Sprintf("text%d", n), types.PlaceholderBody, 30+c, x, 394, 262, 83, 74, 1400))
+	}
+	cat := ImplicitKindCatalog(layoutOf("slideLayout65", "65", phs...))
+	var items []any
+	for i := range 3 {
+		items = append(items, map[string]any{"image": map[string]any{"path": fmt.Sprintf("p%d.png", i), "alt": "site"}, "heading": "Zurich", "body": "Treasury hub"})
+	}
+	input, result := compileOne(t, KindPhotoGrid, map[string]any{"title": "Three hubs", "items": items})
+	if BindKindLayouts(result, input, cat) != 1 {
+		t.Fatalf("not bound: %+v", routeFinding(result))
+	}
+	for _, c := range input.Slides[0].Content {
+		if strings.HasPrefix(c.PlaceholderID, "text") && (c.FontSize == nil || *c.FontSize != 14) {
+			t.Errorf("%s font_size = %v, want the layout's own 14pt pinned so the generator does not normalise it past the 16pt heading", c.PlaceholderID, c.FontSize)
+		}
 	}
 }
 
