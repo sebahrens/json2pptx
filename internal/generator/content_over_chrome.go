@@ -50,7 +50,7 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 	}
 	pct := 0
 	if worst.limit > 0 && frame.Content.Bottom() > worst.limit {
-		pct = heightCapPct(worst.limit, frame.Content.Y, frame.Content.CY)
+		pct = recommendedHeightCapPct(worst.limit, frame.Content.Y, frame.Content.CY)
 	}
 	idx := slideNum - ctx.calculateStartingSlideNum()
 	ctx.emitFitFinding(patterns.ContentOverChrome(fmt.Sprintf("/slides/%d", idx), idx+1, worst.shape, worst.chrome,
@@ -203,6 +203,21 @@ func (ctx *singlePassContext) artworkCrossing(d, a footerObstacle, label string)
 	}
 	return c, true
 }
+
+// recommendedHeightCapPct is heightCapPct, or 0 when the cap would leave under
+// half the content frame. Then the artwork lies beside the content for most of
+// its height (a facet down the right edge), and a pattern squeezed into the
+// strip above it is a worse slide than the overlap (go-slide-creator-mjyw4).
+func recommendedHeightCapPct(limit, contentY, contentCY int64) int {
+	if pct := heightCapPct(limit, contentY, contentCY); pct >= minUsefulHeightCapPct {
+		return pct
+	}
+	return 0
+}
+
+// minUsefulHeightCapPct is the least share of the content frame a recommended
+// max_height_pct may leave.
+const minUsefulHeightCapPct = 50
 
 // heightCapPct is the max_height_pct (share of the content frame's height) that
 // ends a pattern about 0.1in above limit, the top of the artwork it crosses, or
