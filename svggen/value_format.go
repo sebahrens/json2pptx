@@ -72,8 +72,20 @@ func autoValueFormat(format string, values []float64) string {
 			return f
 		}
 	}
+	// Four decimals would print two different values as one label (0.00015
+	// beside 0.0001): go past the cap to the first precision that states each
+	// value exactly.
+	for decimals := maxPreservingDecimals + 1; decimals <= maxBeyondCapDecimals; decimals++ {
+		f := "%." + strconv.Itoa(decimals) + "f"
+		if labelsAreExact(values, f) && labelsAreDistinct(values, f) && nonzeroStaysNonzero(values, f) {
+			return f
+		}
+	}
 	return "%." + strconv.Itoa(maxPreservingDecimals) + "f"
 }
+
+// maxBeyondCapDecimals bounds that search past maxPreservingDecimals.
+const maxBeyondCapDecimals = 8
 
 // maxExactDecimals bounds the search for a format that prints every value
 // without rounding.

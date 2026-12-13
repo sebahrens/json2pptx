@@ -28,7 +28,10 @@ func TestAutoValueFormatKeepsLabelsDistinct(t *testing.T) {
 		{"a nonzero value never prints as zero", []float64{0.004, 5.2, 7.1}, "%.3f"},
 		{"a negative nonzero value never prints as zero", []float64{-0.04, 1.5}, "%.2f"},
 		{"zero itself may print as zero", []float64{0, 0.5, 1.5}, "%.1f"},
-		{"past four decimals we stop", []float64{1.00001, 1.00002}, "%.4f"},
+		// Four decimals would print two different values as one label.
+		{"four decimals would merge two values", []float64{1.00001, 1.00002}, "%.5f"},
+		{"0.00015 is not printed as 0.0001", []float64{0.0003, 0.0002, 0.00015, 0.0001}, "%.5f"},
+		{"inexact data keeps the cap", []float64{3.14159265, 2.71828183}, "%.1f"},
 		{"a quarter is not cut to 0.2", []float64{0.5, 0.25, 0.125}, "%.3f"},
 		{"0.25 keeps its second decimal", []float64{0.5, 0.25}, "%.2f"},
 		{"no values", nil, "%.0f"},

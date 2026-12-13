@@ -79,7 +79,7 @@ func drawReferenceLabelText(b *SVGBuilder, label string, box Rect, above bool, y
 		b.Pop()
 	}
 	b.Push()
-	b.SetFillColor(ink)
+	b.SetTextColor(annotationLabelInk(style, ink))
 	b.SetFontSize(size)
 	baseline := y - 4
 	if !above {
@@ -87,4 +87,16 @@ func drawReferenceLabelText(b *SVGBuilder, label string, box Rect, above bool, y
 	}
 	b.DrawText(label, box.X, baseline, TextAlignLeft, TextBaselineAlphabetic)
 	b.Pop()
+}
+
+// annotationLabelInk is the colour a reference-line label is written in: the
+// line's own colour, darkened or lightened until it reads on the page. Text
+// takes its colour from SetTextColor, not from the fill colour the labels used
+// to set, which text never read (go-slide-creator-5peeu).
+func annotationLabelInk(style *StyleGuide, line Color) Color {
+	page := style.Palette.Background.Opaque()
+	if style.Palette.Background.A == 0 {
+		page = Color{R: 255, G: 255, B: 255, A: 1}
+	}
+	return EnsureContrast(line.Opaque(), page, diagramInkMinimum)
 }

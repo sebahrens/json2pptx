@@ -71,7 +71,7 @@ func (bc *BarChart) drawHorizontalAnnotations(refs []Annotation, plot Rect, vSca
 		b.Pop()
 		if ann.Label != "" {
 			b.Push()
-			b.SetFillColor(color)
+			b.SetTextColor(annotationLabelInk(style, color))
 			b.SetFontSize(style.Typography.SizeSmall)
 			w, _ := b.MeasureText(ann.Label)
 			cx := clampF(x, w/2+1, bc.config.Width-w/2-1)
