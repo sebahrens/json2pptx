@@ -447,7 +447,7 @@ func buildSlideSpec(path string, m map[string]any, ds *Diagnostics) SlideSpec {
 			if k == "kind" {
 				continue
 			}
-			body[k] = v
+			body[k] = blankToEmpty(v)
 		}
 		if len(body) > 0 {
 			slide.Body = body
@@ -556,4 +556,31 @@ func joinStrings[T ~string](vals []T) string {
 		parts[i] = string(v)
 	}
 	return strings.Join(parts, ", ")
+}
+
+// blankToEmpty reads a whitespace-only string as the empty string, at any depth
+// of a payload. The pattern value schemas guard a required label with
+// minLength 1 and compare with "", so "   " passed them and drew an exhibit
+// with no words while "" was refused (go-slide-creator-2yo9k): a blank label is
+// an empty one. Maps and slices are copied, never edited in place.
+func blankToEmpty(v any) any {
+	switch t := v.(type) {
+	case string:
+		if strings.TrimSpace(t) == "" {
+			return ""
+		}
+	case map[string]any:
+		out := make(map[string]any, len(t))
+		for k, e := range t {
+			out[k] = blankToEmpty(e)
+		}
+		return out
+	case []any:
+		out := make([]any, len(t))
+		for i, e := range t {
+			out[i] = blankToEmpty(e)
+		}
+		return out
+	}
+	return v
 }

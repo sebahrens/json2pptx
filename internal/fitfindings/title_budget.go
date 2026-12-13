@@ -6,9 +6,16 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// titleBudgetProbe is the filler TitleBudgetChars measures: mixed-width
-// English words of ordinary length, the same kind of text a headline holds.
-var titleBudgetProbe = strings.Repeat("Strategy delivers measured revenue growth across the whole business ", 8)
+// titleBudgetProbes are the fillers TitleBudgetChars measures: mixed-width
+// English words of ordinary length, the same kind of text a headline holds, and
+// a figure-led headline (digits, currency and percent signs, capitals), which
+// is wider per character. The budget is the smaller of the two, so a headline
+// that quotes numbers is no longer longer than the budget shown
+// (go-slide-creator-taek1).
+var titleBudgetProbes = []string{
+	strings.Repeat("Strategy delivers measured revenue growth across the whole business ", 8),
+	strings.Repeat("Revenue grew 12% to $50M in FY26 as EMEA demand doubled and margin held at 31% ", 8),
+}
 
 // TitleBudgetChars is the title budget an agent is shown for a content slide
 // on the placeholder ph (list_slide_kinds budgets, get_started): the longest
@@ -23,7 +30,23 @@ func TitleBudgetChars(ph *types.PlaceholderInfo) int {
 	if ph == nil || ph.FontSize <= 0 || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
 		return 0
 	}
-	words := strings.Fields(titleBudgetProbe)
+	budget := 0
+	for _, probe := range titleBudgetProbes {
+		n := titleBudgetCharsFor(ph, probe)
+		if n == 0 {
+			return 0
+		}
+		if budget == 0 || n < budget {
+			budget = n
+		}
+	}
+	return budget
+}
+
+// titleBudgetCharsFor is the longest run of words of probe the title checks
+// leave clean on ph.
+func titleBudgetCharsFor(ph *types.PlaceholderInfo, probe string) int {
+	words := strings.Fields(probe)
 	clean := func(n int) (string, bool) {
 		text := strings.Join(words[:n], " ")
 		m := MeasureTitleInPlaceholder(text, ph)

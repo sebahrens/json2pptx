@@ -77,7 +77,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindStat: {
 		"kind":     "stat",
-		"title":    "The prize",
+		"title":    "The T+1 mandate opens a $2.4B market",
 		"value":    "$2.4B",
 		"unit":     "TAM",
 		"label":    "Addressable clearing-services market by FY27",
@@ -87,7 +87,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindTimeline: {
 		"kind":  "timeline",
-		"title": "How we got here",
+		"title": "The programme went from mandate to wave 1 in 15 months",
 		"milestones": []any{
 			map[string]any{"label": "Mandate published", "date": "Mar 2024", "body": "The regulator sets the T+1 date."},
 			map[string]any{"label": "Programme approved", "date": "Sep 2024", "body": "Board funds the first two waves."},
@@ -126,7 +126,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindFramework: {
 		"kind":      "framework",
-		"title":     "Where we stand",
+		"title":     "Migration is ahead of plan but the deadline cannot move",
 		"framework": "swot",
 		"sections": map[string]any{
 			"strengths":     []any{"Two of three clearers already migrated", "Regulatory relationship is good"},
@@ -164,7 +164,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindQuote: {
-		"kind": "quote", "title": "What customers told us",
+		"kind": "quote", "title": "Customers say the new platform halves their cycle time",
 		"quote":       "The new platform cut our cycle time in half.",
 		"attribution": "J. Lin", "role": "Head of Operations",
 	},
@@ -201,7 +201,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindOrg: {
-		"kind": "org", "title": "Programme governance",
+		"kind": "org", "title": "One steering group directs three delivery leads",
 		"nodes": []any{
 			map[string]any{"id": "steer", "name": "Steering group", "title": "Decision owner"},
 			map[string]any{"id": "platform", "name": "Platform lead", "title": "Architecture", "parent": "steer"},
@@ -309,7 +309,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindRoadmap: {
 		"kind":  "roadmap",
-		"title": "Rollout plan",
+		"title": "The rollout reaches global availability in three quarters",
 		"phases": []any{
 			map[string]any{"name": "Pilot", "date_label": "Q1", "description": "Two lighthouse customers"},
 			map[string]any{"name": "Expand", "date_label": "Q2", "description": "All EMEA accounts"},
@@ -351,7 +351,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	// does (go-slide-creator-4fr1). See SKILL.md's "Patterns DeckSpec cannot
 	// reach" table for the full list.
 	KindBigStatement: {
-		"kind": "big_statement", "title": "What we believe",
+		"kind": "big_statement", "title": "Delivery is a habit that every team practises",
 		"statement": "Great delivery is a habit, not a heroic effort.",
 		"context":   "Our operating principle since day one",
 	},

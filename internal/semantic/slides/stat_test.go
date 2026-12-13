@@ -179,6 +179,7 @@ func TestStatWithNoValueReportsNoBudgetProblem(t *testing.T) {
 func TestStatBudgetIssuesReportsEveryAuthoredField(t *testing.T) {
 	body := map[string]any{
 		"title":       "The prize",
+		"label":       "Market",
 		"value":       "", // empty preferred alias must not mask the populated one
 		"number":      strings.Repeat("1", 21),
 		"suffix":      strings.Repeat("U", 11),
@@ -226,5 +227,40 @@ func TestStatFieldAliases(t *testing.T) {
 		if got := statValues(body).Context; got != "Up nine points." {
 			t.Errorf("%s: context = %q", key, got)
 		}
+	}
+}
+
+// A stat with a context and no label puts the context beneath the number; the
+// slide title is not copied there, where it printed twice and counted against
+// the stack budget (go-slide-creator-vfb0c).
+func TestStatWithoutLabelDoesNotRepeatTheTitle(t *testing.T) {
+	body := statBody(map[string]any{"label": nil, "context": "Up from $1.6B in FY24 on the T+1 mandate.", "source": "Market model, 2026"})
+	v := statValues(body)
+	if v.Label != "Up from $1.6B in FY24 on the T+1 mandate." || v.Context != "" {
+		t.Errorf("values = %+v, want the context as the label and no title copy", v)
+	}
+	if over := StatOverBudget(body); over != "" {
+		t.Errorf("a context-only stat reported %q", over)
+	}
+	long := statBody(map[string]any{"label": nil, "context": strings.Repeat("word ", 23)})
+	if got := statValues(long).Label; got != "" {
+		t.Errorf("label = %q, want none: the title must not stand in beside a long context", got)
+	}
+	if over := StatOverBudget(long); !strings.Contains(over, "add a label") {
+		t.Errorf("StatOverBudget = %q, want it to ask for a label", over)
+	}
+}
+
+// A quote attributed by role alone keeps the role in the bullet fallback
+// (go-slide-creator-w2the).
+func TestQuoteFallbackKeepsARoleWithNoName(t *testing.T) {
+	body := map[string]any{"quote": "The new platform cut our cycle time in half.", "role": "Head of Operations"}
+	slide, _, err := compileQuoteFallback(Input{Body: body}, Quotes(body))
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	encoded, _ := json.Marshal(slide)
+	if !strings.Contains(string(encoded), "— Head of Operations") {
+		t.Errorf("the role is dropped: %s", encoded)
 	}
 }

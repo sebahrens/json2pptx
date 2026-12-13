@@ -4209,6 +4209,22 @@ MCP tool surface, and Fix.Kind vocabulary. Agents compare `schema_version`
   placeholder transforms as invisible while LibreOffice auto-routed them.
   Schema version advances to 4.115.0.
 
+- **2026-12-13 — DeckSpec review fixes (`go-slide-creator-vfb0c`, `w2the`, `2yo9k`, `bnum7`, `czhzi`, `qjk6z`, `taek1`, `n3c8z`).**
+  A `stat` with no `label` puts its `context` beneath the number (the slide
+  title is no longer copied there); with a context over 80 characters and no
+  label it asks for a label. A `quote` with a `role` and no name keeps the role
+  in its bullet fallback. A string made only of whitespace in a payload is read
+  as empty, so a blank label is refused like `""`. A `title` / `closing`
+  `source` is also filed in the speaker notes ("Source: ..."), so a cover band
+  skipped at render (`chrome_band_no_fit`) does not lose it. `image` takes a
+  path or URL string on `image_hero` and on a `regions` image region. The
+  `list_slide_kinds` examples carry action titles, `bullet_chart` and `heatmap`
+  a source, and `photo_grid` says its example omits the pictures. The title
+  budget is measured on figure-led headlines too, and `max_chars_per_line` is
+  `max_chars` over `max_lines`. `pie_chart`, `donut_chart`, `funnel_chart`,
+  `gauge_chart` and `treemap_chart` read flat label/value data like the short
+  names.
+
 ### Added
 
 - **Held-out quality benchmark fixture and two-human rating contract

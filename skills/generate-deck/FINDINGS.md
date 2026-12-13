@@ -101,7 +101,7 @@ max_topic_title_pct; `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 On raw decks, `propose_repairs` turns findings into executable `directives`
 and `advisory[]`. The
 vocabularies are
-`get_capabilities().vocabularies.repair_fix_kinds` (params in
+`get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` (params in
 `repair_fix_kind_params`) and `advisory_fix_kinds`. `repair_slide` applies
 one slide's executable directives. For a
 `fix.kind` that needs human judgment

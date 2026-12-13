@@ -60,7 +60,7 @@ var regionPayloadFields = map[string]map[string]payloadField{
 			desc: "3–7 milestones: strings or {label, date?, end_date?, body?}. Label ≤60 chars, date ≤30, body ≤200."},
 	}, regionCommonFields()),
 	slides.RegionImage: withFields(map[string]payloadField{
-		"image":   {typ: "object", objectKeys: imageCaseImageKeys, desc: "The picture: {path|url, alt?, fit?} (fit \"cover\" default, or \"contain\"). A region draws no callouts on it: for callouts pointing at parts of a picture use the image_case kind (callouts [{label, x, y}])."},
+		"image":   {typ: "object", objectKeys: imageCaseImageKeys, desc: "The picture: a path/URL string or {path|url, alt?, fit?} (fit \"cover\" default, or \"contain\"). A region draws no callouts on it: for callouts pointing at parts of a picture use the image_case kind (callouts [{label, x, y}])."},
 		"caption": strField("Italic line under the picture. ≤120 chars."),
 	}, regionCommonFields()),
 	slides.RegionText: withFields(map[string]payloadField{
@@ -370,6 +370,10 @@ func validateRegionField(rpath, where, key string, f payloadField, v any, s *sem
 		s.hard(rpath+"."+key, diagnostics.CodeSemanticFieldType,
 			fmt.Sprintf("%q must be %s but is %s; the %s drops it", key, shape.label(), jsonTypeName(v), where))
 		return false
+	}
+	if _, isString := v.(string); isString && key == "image" {
+		// A path or URL string is the picture, as it is on image_case and photo_grid.
+		return true
 	}
 	if !regionValueTypeOK(f.typ, v) {
 		s.hard(rpath+"."+key, diagnostics.CodeSemanticFieldType,

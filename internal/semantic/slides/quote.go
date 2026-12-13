@@ -114,11 +114,14 @@ func compileQuoteFallback(in Input, quotes []Quote) (*deckinput.SlideInput, []So
 	bullets := make([]string, 0, len(quotes))
 	for _, q := range quotes {
 		line := "“" + q.Text + "”"
-		if q.Name != "" {
+		switch {
+		case q.Name != "" && q.Role != "":
+			line += " — " + q.Name + ", " + q.Role
+		case q.Name != "":
 			line += " — " + q.Name
-			if q.Role != "" {
-				line += ", " + q.Role
-			}
+		case q.Role != "":
+			// A role with no name still attributes the quote (an anonymised interview).
+			line += " — " + q.Role
 		}
 		bullets = append(bullets, line)
 	}

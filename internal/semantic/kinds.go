@@ -310,7 +310,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindPhotoGrid: {
 		Kind:           KindPhotoGrid,
-		Summary:        "2–4 pictures, each with a heading and a short line beneath.",
+		Summary:        "2–4 pictures, each with a heading and a short line beneath. Each item needs image (path or url); the bundled example omits them and is a draft: SEMANTIC_IMAGE_MISSING blocks readiness until they are supplied.",
 		RequiredFields: []string{"items"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},

@@ -144,3 +144,37 @@ func titleSpecJSON(t *testing.T, v any) string {
 	}
 	return string(b)
 }
+
+// TestTitleBudgetHoldsForFigureLedHeadlines (go-slide-creator-taek1): a title
+// of exactly the shown total budget validates clean when it quotes figures,
+// which are wider per character than the words the budget was first measured
+// on, and the line width agrees with the total over its lines.
+func TestTitleBudgetHoldsForFigureLedHeadlines(t *testing.T) {
+	const filler = "Revenue grew 12% to $50M in FY26 as EMEA demand doubled, margin held at 31% and churn fell to 2% a month by June this year "
+	dir := t.TempDir()
+	for _, n := range []string{"midnight-blue", "forest-green", "modern-template", "warm-coral"} {
+		src, _ := filepath.Abs(filepath.Join("..", "..", "templates", n+".pptx"))
+		if err := os.Symlink(src, filepath.Join(dir, n+".pptx")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mc := newTestMC(t, withDeckHandles(), withTemplatesDir(dir))
+	for _, name := range []string{"midnight-blue", "forest-green", "modern-template", "warm-coral"} {
+		t.Run(name, func(t *testing.T) {
+			res, err := mc.handleListSlideKinds(context.Background(), makeRequest(map[string]any{"template": name, "fields": []any{"budgets"}}))
+			if err != nil || res.IsError {
+				t.Fatalf("list_slide_kinds: %v %+v", err, res)
+			}
+			var budgets slideKindBudgetsResponse
+			structuredInto(t, res.StructuredContent, &budgets)
+			b := budgets.budget(t, "kpi_snapshot", "title")
+			if b.MaxCharsPerLine*b.MaxLines < b.MaxChars-b.MaxLines || b.MaxCharsPerLine*b.MaxLines > b.MaxChars+b.MaxLines {
+				t.Errorf("max_chars %d disagrees with max_chars_per_line %d x max_lines %d", b.MaxChars, b.MaxCharsPerLine, b.MaxLines)
+			}
+			title := strings.TrimRight(strings.Repeat(filler, b.MaxChars/len(filler)+2)[:b.MaxChars], " ,")
+			if got := titleFindings(t, mc, name, "kpi_snapshot", title); len(got) > 0 {
+				t.Errorf("a %d-character figure-led title (the shown budget %d) drew %v", len(title), b.MaxChars, got)
+			}
+		})
+	}
+}
