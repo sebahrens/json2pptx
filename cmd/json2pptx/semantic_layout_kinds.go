@@ -35,6 +35,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		return
 	}
 	semantic.BindLayoutPages(cr, input, analysis, generator.ReportedMaxChars)
+	semantic.ApplyStoredLayoutMap(cr, path)
 	catalog := semantic.ApplyLayoutMap(cr, semantic.KindLayoutCatalogFor(analysis), analysis)
 	semantic.BindKindLayoutsOn(cr, input, catalog, analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)

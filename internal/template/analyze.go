@@ -50,6 +50,7 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 	}
 	metadata := validation.Metadata
 	ApplyMetadataHints(layouts, metadata)
+	applyStoredNever(path, layouts)
 	theme := ParseTheme(reader)
 	if metadata != nil {
 		theme.SemanticAccents = metadata.SemanticAccents
