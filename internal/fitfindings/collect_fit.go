@@ -1702,6 +1702,7 @@ func CollectTextAutofitPreflightFindingsAt(input *PresentationInput, layouts []t
 				FontSizeHPt:   fontSizeHPt,
 				FontName:      ph.FontFamily,
 				NormalizeBody: contentUsesBodyTypography(&content, ph),
+				NoAutofit:     ph.NoAutofit,
 				TypeScale:     input.TypeScale,
 				Frame:         frame,
 				// The readability policy the render-time autofit tags this text

@@ -572,6 +572,12 @@ type PlaceholderInfo struct {
 	// (go-slide-creator-nlrg).
 	SpcBefPt float64
 
+	// NoAutofit marks a body / content placeholder whose layout bodyPr is
+	// noAutofit: the renderer keeps the text at its size and never shrinks it,
+	// so a preflight must not predict an autofit shrink for it
+	// (go-slide-creator-7kpcz).
+	NoAutofit bool `json:"-"`
+
 	// Role is the canonical, agent-facing placeholder role assigned by
 	// internal/template.ClassifyPlaceholderRole. It refines Type with
 	// intent-level distinctions (eyebrow vs title, section_number vs body,

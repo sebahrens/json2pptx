@@ -254,6 +254,12 @@ const (
 	// quality gate (go-slide-creator-b7qqg.2).
 	ErrCodeImageAssetUnavailable = "IMAGE_ASSET_UNAVAILABLE"
 
+	// ErrCodePlaceholderImage marks a picture written as "placeholder:<name>":
+	// the engine drew a neutral stand-in sized to the box. Refuse-class so a
+	// deck that still holds one is never approved as final
+	// (go-slide-creator-gic39).
+	ErrCodePlaceholderImage = "PLACEHOLDER_IMAGE"
+
 	// ErrCodeImageHeavyCrop marks a picture placed with cover whose frame
 	// aspect discards more than 30% of either image axis — a portrait photo
 	// cover-cropped into a wide frame keeps a horizontal band of the subject
@@ -375,6 +381,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeContrastUnresolved, "placeholder text contrast cannot be verified or safely auto-fixed"},
 	{ErrCodeTextOverImageUnverified, "text sits on a background image with no scrim, so its contrast cannot be checked"},
 	{ErrCodeImageAssetUnavailable, "authored image could not be embedded; its frame renders empty"},
+	{ErrCodePlaceholderImage, "picture is a placeholder stand-in, not a real image"},
 	{ErrCodeImageHeavyCrop, "cover fit discards a large share of the picture"},
 	{ErrCodePlaceholderUnfilled, "layout picture / chart / table slot left unfilled and dropped"},
 	{ErrCodeOverlayTargetCropped, "overlay image target is cropped out of the visible picture"},

@@ -585,6 +585,23 @@ func ImageHeavyCrop(path, placeholderID string, discarded float64, defaulted boo
 	}
 }
 
+// PlaceholderImage builds the refuse-class PLACEHOLDER_IMAGE finding for a
+// picture written as "placeholder:<name>" (go-slide-creator-gic39).
+func PlaceholderImage(path, value string) FitFinding {
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path:    path,
+			Code:    ErrCodePlaceholderImage,
+			Message: fmt.Sprintf("picture %q is a placeholder stand-in drawn at the box size; it must be replaced with a real image before the deck ships", value),
+			Fix: &FixSuggestion{Kind: "provide_value", Params: map[string]any{
+				"path": path,
+				"hint": "replace the placeholder value with a real image path, url or <pack>:<name> (list_assets), sized to the box aspect shown in examine_template",
+			}},
+		},
+		Action: "refuse",
+	}
+}
+
 // PlaceholderUnfilled builds the PLACEHOLDER_UNFILLED review finding for a
 // non-text placeholder (kind: pic, chart, tbl, ...) of the slide's layout that
 // no content item fills; the empty slot is dropped (go-slide-creator-rlzgv).

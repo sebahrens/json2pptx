@@ -499,6 +499,26 @@ It is refuse-class: `deterministic_ready` is false and the quality gate fails, s
 }
 ```
 
+### `PLACEHOLDER_IMAGE`
+
+**Action:** `refuse`
+**Fix kind:** `provide_value`
+**Emitted at:** render (generate / render_deck_spec / score_deck) and `validate_deck_spec` / `semantic validate`
+
+A picture was written as `placeholder:<name>` (for example `placeholder:photo`; the name is lower-case letters, digits and hyphens, up to 24) wherever a picture path is accepted: a DeckSpec `image` field (string or `{path}`), a `layout_page` picture slot, a pattern image (`image_case`, `image-text-split`, ...), a content `image_value.path`, or a `shape_grid` image cell. The engine draws a neutral wireframe picture (the template's `lt2` field and `dk2` strokes, two diagonals, a sun-and-mountains glyph and the word PLACEHOLDER) at the exact size of the box, so cover never crops it and `IMAGE_HEAVY_CROP` does not fire. No file is read and nothing is fetched. A malformed value (`placeholder:Not A Name`) is `IMAGE_PATH` at validation and `IMAGE_ASSET_UNAVAILABLE` at render. It is not accepted as a slide background.
+
+It is refuse-class: `deterministic_ready` is false and the quality gate fails, exactly like a missing asset, so a deck that still holds a stand-in is a draft. The path is the authored field. Replace the value with a real image sized to the box aspect that `examine_template` reports for the picture placeholder (`aspect_ratio`, `image_px` at 150 dpi) or that the `layout_page` slot listing shows (`picture 1.78:1, 2000x1125 px`).
+
+```json
+{
+  "path": "/slides/0/slots/image",
+  "code": "PLACEHOLDER_IMAGE",
+  "message": "picture \"placeholder:photo\" is a placeholder stand-in drawn at the box size; it must be replaced with a real image before the deck ships",
+  "fix": { "kind": "provide_value", "params": { "path": "/slides/0/slots/image", "hint": "replace the placeholder value with a real image path, url or <pack>:<name> (list_assets), sized to the box aspect shown in examine_template" } },
+  "action": "refuse"
+}
+```
+
 ### `IMAGE_HEAVY_CROP`
 
 **Action:** `review`
@@ -707,6 +727,8 @@ Text in a body or content placeholder overflows its frame. Emitted only when all
   "overflow_ratio": 1.42
 }
 ```
+
+**Unbreakable word (go-slide-creator-9fgdk).** A word is never broken inside, for any placeholder. Generation shrinks a title, body or label whose widest word is wider than its line (inside the layout shape's own text rectangle: a SWOT circle holds text in the square inscribed in it; and inside the paragraph's `marL`/`marR`) until the word fits, down to the autofit floor (60% by default). A word that still does not fit at the floor emits `placeholder_overflow` with `action: shrink_or_split`, `fix.kind: reduce_text`, `fix.params: {word, min_font_pt}` and the message "the word ... is wider than its ... placeholder even at ...pt and breaks inside"; shorten the word or use a wider layout. The size is written into the runs (a bare `normAutofit` scale is re-shrunk by LibreOffice by height alone), and the title line-balancing margin is skipped when it would squeeze a line below the widest word.
 
 ### `title_wraps`
 
@@ -2317,6 +2339,8 @@ Rendered content does not start on the deck's grid lines, so the content jumps w
 
 **Frame.** By default the frame is the template's content frame (`list_templates` / `examine-template` `grid.content_frame`): the reference one-content layout's title bottom, its body placeholder top (the body line native bullets start on) and its title left edge, moved in with side artwork and narrowed to the template metadata `grid.margin_pct` when declared. Tolerances are one 12pt line for tops and 6pt for left edges, and the finding is `info` (weight 0): `score_deck` lists it without lowering the score. When the deck sets a top-level `grid`, that grid is the frame, the tolerance is the legacy 0.05in, findings are `review`, and pattern / shape-grid blocks are not re-checked (generation snaps them to the deck grid).
 
+**A slide is judged against the layout it sits on (go-slide-creator-7kpcz).** The reference layout's frame is the default, but a slide on a layout with its own title and body geometry (a side-by-side cover, a quote layout, a picture layout) is measured against that layout's frame: its title bottom, the top and left edge of the body placeholder the slide fills (after the side-artwork clamp) and the metadata margin. The designer's geometry is the design, so the placeholders themselves never deviate from it; a `shape_grid` / pattern block or takeaway band that misses the layout's own body line still does. The title-baseline and placeholder checks therefore only fire for the reference layout against a narrower metadata margin.
+
 A sparse content-sized pattern block that the placement policy composed at the optical centre of the content area (see [PATTERNS.md](PATTERNS.md#content-sized-heights-and-vertical-centring-authoring-contract)) is not checked for `content_top`: its top is off the body line on purpose. Its left edge is still checked.
 
 Typical hits: a slide on a layout whose body placeholder sits off the reference layout's body line; an explicit `bounds` box; full-area patterns on templates whose body placeholder sits more than 9pt below the title box (business-template ~28pt, modern-yellow ~19pt) — they start at the title-box line so dense patterns keep their height (see `vertical_align` in [INPUT_FORMAT.md](INPUT_FORMAT.md)).
@@ -2730,7 +2754,14 @@ more. An out-of-range template size is normalised before autofit and produces
 an `info` finding in preflight and generation. If measured autofit still pushes the effective size outside
 the range, the finding is `review` with a `reduce_text` suggestion; shorten or
 split the content. Explicit author font-size overrides and display placeholders
-above 40pt retain their requested size.
+above 40pt retain their requested size. A body size the template itself declares
+and the engine leaves unshrunk is the layout's design, not an off-target size
+(go-slide-creator-7kpcz): 24pt on a divider layout, the size a short list grows
+to under `comfortable` / `presentation`, or the 12pt of a box drawn for small
+text. Only a size above the template's own, or one that autofit shrank, is
+`review`. A body placeholder whose layout declares `noAutofit` is never shrunk by
+the renderer, so the preflight predicts no shrink (and no `TEXT_BELOW_READABLE_MIN`)
+for it either.
 
 The deck `type_scale` (`meta.type_scale`) moves the target inside that range
 for plain body placeholders (go-slide-creator-a527w): `compact` sets the range's
