@@ -348,7 +348,7 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 		tableSpec = &themed
 	}
 
-	result, err := PopulateTableInShape(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, ColorMap: ctx.colorMapForLayout(layoutID), SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, styleResolver,
+	result, err := populateTableOnCanvas(tableSpec, placeholder, &types.ThemeInfo{Colors: layoutTheme.colors, ColorMap: ctx.colorMapForLayout(layoutID), SemanticAccents: ctx.semanticAccents, BodyFont: layoutTheme.bodyFont}, ctx.darkCanvasForSlide(slideNum), styleResolver,
 		ctx.hasPopulatedSiblingBody(slideNum, shapeIdx), placeholderTableGrowCeiling(ctx.placeholderTextSizeHPt(shape, layoutID), ctx.typeScale))
 	if err != nil {
 		reason := fmt.Sprintf("failed to generate table XML: %v", err)
@@ -1179,7 +1179,7 @@ func (ctx *singlePassContext) resolveDiagramWithMetadata(slideNum int, item Cont
 		diagramSpec.Style = &types.DiagramStyle{}
 	}
 	layoutTheme := ctx.themeForSlide(slideNum)
-	layoutTheme.colors = DarkDiagramTheme(layoutTheme.colors, ctx.colorMapForLayout(ctx.slideContentMap[slideNum].LayoutID))
+	layoutTheme.colors = ctx.diagramThemeForSlide(slideNum, layoutTheme.colors)
 	if len(diagramSpec.Style.Colors) == 0 && len(layoutTheme.colors) > 0 {
 		diagramSpec.Style.ThemeColors = layoutTheme.colors
 	}

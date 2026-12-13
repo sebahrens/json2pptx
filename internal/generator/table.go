@@ -35,6 +35,10 @@ type TableRenderConfig struct {
 	// growFromTop keeps a grown table at the top of its bounds: a placeholder
 	// table hangs from the body line its siblings share.
 	growFromTop bool
+	// darkCanvas is the dark-page rules of the page under the table, measured
+	// from the layout's background as well as its colour map. Nil derives them
+	// from the theme's colour map alone (go-slide-creator-njtks).
+	darkCanvas *patterns.DarkCanvas
 
 	// engineDefault selects the engine's consulting default look (no header
 	// fill, hairline row rules, no zebra, 12pt rows; go-slide-creator-1iiej).
@@ -170,7 +174,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	xml.WriteString(`</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`)
 
 	return &TableRenderResult{
-		XML:             darkenTableXML(xml.String(), tableDarkCanvas(config.Theme)),
+		XML:             darkenTableXML(xml.String(), config.tableCanvas()),
 		Width:           config.Bounds.Width,
 		Height:          totalHeight,
 		OffsetY:         offsetY,

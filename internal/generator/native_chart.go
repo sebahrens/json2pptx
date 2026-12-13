@@ -347,6 +347,7 @@ func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, i
 		})
 		return false
 	}
+	chart.Dark = nativeChartDark(ctx.darkCanvasForSlide(slideNum))
 	n := ctx.allocChartNumber()
 	ctx.nativeChart.parts = append(ctx.nativeChart.parts, nativeChartPart{n: n, chart: chart})
 	ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
@@ -359,6 +360,29 @@ func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, i
 		placeholderIdx: removeIdx,
 	})
 	return true
+}
+
+// nativeChartDark is the dark-page look of a native chart (nil on a light
+// page): the series keep their accent where it reads on the page (3:1, a graphic)
+// and take a step of the light ink where it does not, so an accent that
+// equals the page (accent1 on a navy layout) is not lost.
+func nativeChartDark(d *patterns.DarkCanvas) *pptx.NativeChartDark {
+	if d == nil {
+		return nil
+	}
+	page := d.Page()
+	out := &pptx.NativeChartDark{PageHex: strings.TrimPrefix(page.Opaque().Hex(), "#")}
+	step := 0
+	for i := 1; i <= 6; i++ {
+		name := "accent" + strconv.Itoa(i)
+		if c, ok := d.ResolveInk(name); ok && c.ContrastWith(page) >= 3 {
+			out.Palette = append(out.Palette, `<a:schemeClr val="`+name+`"/>`)
+			continue
+		}
+		out.Palette = append(out.Palette, `<a:schemeClr val="lt1"><a:lumMod val="`+strconv.Itoa(100000-step*18000)+`"/></a:schemeClr>`)
+		step++
+	}
+	return out
 }
 
 // chartFrameXML returns the graphicFrame for a native chart media rel.

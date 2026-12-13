@@ -1,8 +1,12 @@
 package generator
 
 import (
+	"strings"
+
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // sourceNoteFontSize is the source attribution size in hundredths of a point,
@@ -24,6 +28,17 @@ func generateLinkedSourceNoteShapeInBounds(sourceText string, shapeID uint32, bo
 // of a point: the engine's 9pt scaled by the slide's frame scale on a poster or
 // an oversize canvas (go-slide-creator-8gvch).
 func generateLinkedSourceNoteShapeAt(sourceText string, shapeID uint32, bounds pptx.RectEmu, relID string, slideJump bool, fontHPt int) string {
+	return generateLinkedSourceNoteShapeInk(sourceText, shapeID, bounds, relID, slideJump, fontHPt, "")
+}
+
+// generateLinkedSourceNoteShapeInk is the source note in a pinned ink: inkHex
+// is a theme colour that reads on the page, "" keeps the engine's tx1 60/40
+// (go-slide-creator-tp7cd).
+func generateLinkedSourceNoteShapeInk(sourceText string, shapeID uint32, bounds pptx.RectEmu, relID string, slideJump bool, fontHPt int, inkHex string) string {
+	ink := pptx.SchemeFill(patterns.SourceNoteScheme, pptx.LumMod(patterns.SourceNoteLumMod), pptx.LumOff(patterns.SourceNoteLumOff))
+	if inkHex != "" {
+		ink = pptx.SolidFill(strings.TrimPrefix(inkHex, "#"))
+	}
 	action := ""
 	if slideJump {
 		action = "ppaction://hlinksldjump"
@@ -49,7 +64,7 @@ func generateLinkedSourceNoteShapeAt(sourceText string, shapeID uint32, bounds p
 					FontSize:        fontHPt,
 					Italic:          true,
 					Dirty:           true,
-					Color:           pptx.SchemeFill(patterns.SourceNoteScheme, pptx.LumMod(patterns.SourceNoteLumMod), pptx.LumOff(patterns.SourceNoteLumOff)),
+					Color:           ink,
 					HyperlinkRelID:  relID,
 					HyperlinkAction: action,
 				}},
@@ -71,12 +86,44 @@ func sourceNoteText(sourceText string) string {
 }
 
 func insertLinkedSourceNote(slideData []byte, sourceText string, bounds pptx.RectEmu, relID string, slideJump bool) ([]byte, error) {
-	return insertLinkedSourceNoteAt(slideData, sourceText, bounds, relID, slideJump, sourceNoteFontSize)
+	return insertLinkedSourceNoteAt(slideData, sourceText, bounds, relID, slideJump, sourceNoteFontSize, "")
 }
 
-func insertLinkedSourceNoteAt(slideData []byte, sourceText string, bounds pptx.RectEmu, relID string, slideJump bool, fontHPt int) ([]byte, error) {
+func insertLinkedSourceNoteAt(slideData []byte, sourceText string, bounds pptx.RectEmu, relID string, slideJump bool, fontHPt int, inkHex string) ([]byte, error) {
 	// Allocate a slide-unique ID above any existing shape (including shapes
 	// injected earlier on this slide, which are already present in slideData).
-	shapeXML := generateLinkedSourceNoteShapeAt(sourceText, findMaxShapeID(slideData)+1, bounds, relID, slideJump, fontHPt)
+	shapeXML := generateLinkedSourceNoteShapeInk(sourceText, findMaxShapeID(slideData)+1, bounds, relID, slideJump, fontHPt, inkHex)
 	return pptx.InsertIntoSpTree(slideData, []byte(shapeXML), pptx.InsertAtEnd)
+}
+
+// sourceNoteInkForSlide returns "" when the source line's own ink (tx1 at
+// 60/40, read through the layout's colour map) reads on the page under it, or
+// the theme colour that does. The page is the layout's solid background or
+// the slide's body panel; a gradient or picture page is judged from the tones
+// measured under the band (go-slide-creator-tp7cd).
+func (ctx *singlePassContext) sourceNoteInkForSlide(slideNum int, layoutID string) string {
+	if layoutID == "" || !patterns.DarkPageRulesEnabled() {
+		return ""
+	}
+	bgHex, ok := ctx.slideCanvasHex(slideNum, layoutID)
+	if !ok {
+		return ""
+	}
+	colors := ctx.themeForLayout(layoutID).colors
+	if bgHex == "" {
+		return ctx.takeawayInkOverBands(layoutID, colors)
+	}
+	return sourceNoteInkOn(bgHex, colors, ctx.colorMapForLayout(layoutID))
+}
+
+// sourceNoteInkOn is sourceNoteInkForSlide against a solid page colour.
+func sourceNoteInkOn(bgHex string, colors []types.ThemeColor, colorMap map[string]string) string {
+	tx1, _ := types.ThemeColorHex(patterns.SourceNoteScheme, colors, colorMap)
+	c, err := svggen.ParseColor(tx1)
+	if err != nil {
+		return ""
+	}
+	h, sat, l := c.HSL()
+	l = min(1, max(0, l*float64(patterns.SourceNoteLumMod)/100000+float64(patterns.SourceNoteLumOff)/100000))
+	return chromeColorVerdict(bgHex, svggen.ColorFromHSL(h, sat, l).Hex(), colors, 0).hex
 }

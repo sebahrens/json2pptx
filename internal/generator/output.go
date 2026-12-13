@@ -1113,7 +1113,7 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		if spec, ok := ctx.slideContentMap[slideNum]; ok && spec.SourceLink != nil {
 			slideJump = spec.SourceLink.Slide > 0
 		}
-		slideData, err = insertLinkedSourceNoteAt(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump, framedHPt(sourceNoteFontSize, ctx.slideFrameScale()))
+		slideData, err = insertLinkedSourceNoteAt(slideData, sourceText, frame.Source.Rect(), linkIDs["source"], slideJump, framedHPt(sourceNoteFontSize, ctx.slideFrameScale()), ctx.sourceNoteInkForSlide(slideNum, ctx.slideContentMap[slideNum].LayoutID))
 		if err != nil {
 			return nil, fmt.Errorf("failed to insert source note for slide %d: %w", slideNum, err)
 		}

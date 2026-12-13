@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -206,6 +207,20 @@ func PopulateTableInShape(
 	alignTop bool,
 	growMaxFont ...int,
 ) (*TableRenderResult, error) {
+	return populateTableOnCanvas(table, placeholder, theme, nil, resolver, alignTop, growMaxFont...)
+}
+
+// populateTableOnCanvas is PopulateTableInShape for a page whose dark-page
+// rules the caller measured (canvas nil: derived from the theme's colour map).
+func populateTableOnCanvas(
+	table *types.TableSpec,
+	placeholder types.PlaceholderInfo,
+	theme *types.ThemeInfo,
+	canvas *patterns.DarkCanvas,
+	resolver TableStyleResolver,
+	alignTop bool,
+	growMaxFont ...int,
+) (*TableRenderResult, error) {
 	if table == nil {
 		return nil, fmt.Errorf("table spec is nil")
 	}
@@ -230,6 +245,7 @@ func PopulateTableInShape(
 		AlignTop:         alignTop,
 		GrowMaxFont:      firstOr(growMaxFont, 0),
 		growFromTop:      true,
+		darkCanvas:       canvas,
 	}
 
 	if theme != nil && (config.DefaultFont == "" || strings.HasPrefix(config.DefaultFont, "+")) {
