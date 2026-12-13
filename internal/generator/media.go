@@ -1389,6 +1389,15 @@ func (ctx *singlePassContext) convertSVGToRaster(imagePath string, placeholderBo
 
 // processRegularImage handles non-SVG images (PNG, JPG, etc.) or converted SVGs.
 func (ctx *singlePassContext) processRegularImage(slideNum int, imagePath string, alt string, placeholderBounds types.BoundingBox, shape *shapeXML, shapeIdx int, fit string, focal ...*types.ImageFocalPoint) {
+	origin := pictureOriginFor(shape)
+	// A flipped layout frame mirrors the pixels it holds: place a mirrored copy
+	// so the picture reads upright (go-slide-creator-31pbz).
+	if path, f, cleanup, err := compensateFlippedFrame(imagePath, origin, focal); err != nil {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("picture in a flipped layout frame stays mirrored: %v", err))
+	} else if cleanup != nil {
+		ctx.svgCleanupFuncs = append(ctx.svgCleanupFuncs, cleanup)
+		imagePath, focal = path, f
+	}
 	placeholderBounds, crop, err := imagePlacement(imagePath, placeholderBounds, fit, focal...)
 	if err != nil {
 		ctx.recordImagePlacementFailure(slideNum, shapeIdx, err)
@@ -1415,7 +1424,7 @@ func (ctx *singlePassContext) processRegularImage(slideNum int, imagePath string
 		extentCY:       placeholderBounds.Height,
 		placeholderIdx: shapeIdx,
 		crop:           crop,
-		origin:         pictureOriginFor(shape),
+		origin:         origin,
 	})
 }
 

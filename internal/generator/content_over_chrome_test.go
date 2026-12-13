@@ -113,3 +113,19 @@ func TestRecommendedHeightCapNeedsHalfTheFrame(t *testing.T) {
 		t.Errorf("a footer logo tab below the content got cap %d, want one of at least %d", pct, minUsefulHeightCapPct)
 	}
 }
+
+// A large picture the layout draws (a wordmark photo covering over a third of
+// the slide) is chrome text must not sit on; a filled panel that large is the
+// layout's background (go-slide-creator-quvmx).
+func TestArtworkCrossingCountsLargePicturesNotPanels(t *testing.T) {
+	ctx := &singlePassContext{}
+	ctx.slideWidth, ctx.slideHeight = 12192000, 6858000
+	box := transformXML{Offset: offsetXML{X: 2286000, Y: 675842}, Extent: extentXML{CX: 7620000, CY: 3810000}}
+	text := footerObstacle{name: "Text", kind: footerArtText, box: transformXML{Offset: offsetXML{X: 838200, Y: 3000000}, Extent: extentXML{CX: 10515600, CY: 896116}}}
+	if _, ok := ctx.artworkCrossing(text, footerObstacle{name: "Wordmark", kind: footerArtPictureKind, box: box}, "text"); !ok {
+		t.Error("text over a picture covering 34.7% of the slide must be a crossing")
+	}
+	if _, ok := ctx.artworkCrossing(text, footerObstacle{name: "Panel", kind: footerArtFill, box: box}, "text"); ok {
+		t.Error("a filled panel over a third of the slide is the background and must not be a crossing")
+	}
+}
