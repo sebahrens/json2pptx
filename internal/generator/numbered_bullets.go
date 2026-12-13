@@ -2,6 +2,7 @@ package generator
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -80,6 +81,70 @@ var pPrTailRe = regexp.MustCompile(`<a:tabLst|<a:defRPr|<a:extLst`)
 // auto-numbering instead of the glyph it inherited from the layout.
 func applyAutoNumbering(pProps *paragraphPropertiesXML) {
 	setBulletMarker(pProps, `<a:buAutoNum type="arabicPeriod"/>`)
+}
+
+// lvlMarginRe and lvlIndentRe read marL and indent off a list-style level block.
+var (
+	lvlMarginRe = regexp.MustCompile(`\bmarL="(-?\d+)"`)
+	lvlIndentRe = regexp.MustCompile(`\bindent="(-?\d+)"`)
+	lvlSizeRe   = regexp.MustCompile(`\bsz="(\d+)"`)
+)
+
+// hangAutoNumbering gives auto-numbered paragraphs a hanging indent where the
+// list they sit in has none (go-slide-creator-3om4i). A template body style
+// with marL=0 and indent=0 is written for bullets that carry no marker; the
+// number auto-numbering draws then has no room and runs into the text
+// ("1.Agree"). Only a level the paragraph or the shape's list style states as
+// 0 and 0 is changed: one that inherits the master's margins is left to them.
+func hangAutoNumbering(paras []paragraphXML, listStyle *listStyleXML) {
+	for i := range paras {
+		props := paras[i].Properties
+		if props == nil || props.Level == nil {
+			continue
+		}
+		block := ""
+		if listStyle != nil {
+			block = listStyleLevelBlock(listStyle.Inner, *props.Level)
+		}
+		marL, ok := effectiveEMU(props.MarL, lvlMarginRe, block)
+		if !ok || marL != 0 {
+			continue
+		}
+		if indent, known := effectiveEMU(props.Indent, lvlIndentRe, block); known && indent != 0 {
+			continue
+		}
+		hang := autoNumberHangEMU(block)
+		cloned := *props
+		cloned.MarL, cloned.Indent = &hang, new(int)
+		*cloned.Indent = -hang
+		paras[i].Properties = &cloned
+	}
+}
+
+// effectiveEMU is the value a paragraph states, else the one its level block
+// states; ok is false when neither does (the master decides).
+func effectiveEMU(own *int, re *regexp.Regexp, block string) (int, bool) {
+	if own != nil {
+		return *own, true
+	}
+	if m := re.FindStringSubmatch(block); m != nil {
+		n, err := strconv.Atoi(m[1])
+		return n, err == nil
+	}
+	return 0, false
+}
+
+// autoNumberHangEMU is the room a number needs before the text: about 1.9 ems
+// of the level's type size, which holds "10." and a gap; 18pt when the level
+// states no size.
+func autoNumberHangEMU(block string) int {
+	sz := 1800
+	if m := lvlSizeRe.FindStringSubmatch(block); m != nil {
+		if n, err := strconv.Atoi(m[1]); err == nil && n > 0 {
+			sz = n
+		}
+	}
+	return sz * 127 * 19 / 10 // hundredths of a point -> EMU (127 per 1/100 pt) x 1.9
 }
 
 // applyTypedNumbering drops the glyph a paragraph inherited from the layout,

@@ -2,7 +2,10 @@ package slides
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 )
@@ -17,6 +20,22 @@ import (
 // the drawn pattern shows (an owner and a date column, a highlighted current
 // section, a done/open/blocked state) has no place in a bullet, so a slide that
 // carries one keeps its pattern.
+
+// authoredStepMarker is a step number an author typed before the action: "2. ",
+// "2) ", "2: " or "Step 2: ". A bare number opening the sentence has no
+// punctuation after it and stays.
+var authoredStepMarker = regexp.MustCompile(`(?i)^\s*(?:step\s*)?\d+\s*[.):]\s+`)
+
+// withoutStepMarker is an action less the step number typed before it; the
+// sentence it opens starts with a capital again ("Step 4: sign" is "Sign").
+func withoutStepMarker(action string) string {
+	rest := authoredStepMarker.ReplaceAllString(action, "")
+	if rest == action || rest == "" {
+		return action
+	}
+	r, size := utf8.DecodeRuneInString(rest)
+	return string(unicode.ToUpper(r)) + rest[size:]
+}
 
 // nextStepsSlots maps plain actions, then the decisions requested, onto the
 // body slot as one list.
@@ -39,7 +58,10 @@ func nextStepsSlots(in Input) ([]slotField, int, bool) {
 	if len(v.Decisions) == 0 && len(bullets) >= 2 {
 		numbered = make([]string, len(bullets))
 		for i, b := range bullets {
-			numbered[i] = fmt.Sprintf("%d. %s", i+1, b)
+			// The list numbers the steps itself: a number the author typed
+			// ("2. Confirm", "Step 4: Sign") would print beside it
+			// (go-slide-creator-3om4i). "3 plants move" is no marker.
+			numbered[i] = fmt.Sprintf("%d. %s", i+1, withoutStepMarker(b))
 		}
 	}
 	f := slotField{Slot: "body", Sem: "." + NextStepsActionsField(in.Body), Bullets: numbered}
