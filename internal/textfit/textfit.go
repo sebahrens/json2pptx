@@ -132,6 +132,25 @@ const (
 	ptToMM = 25.4 / 72.0
 )
 
+// shrinkFloorPct is the smallest font scale, in percent, the fit search tries.
+func shrinkFloorPct(p Params, fontSizePt float64) int {
+	minScale := minFontScalePct
+	if p.MinFontScalePct > 0 {
+		minScale = p.MinFontScalePct
+	}
+	// Enforce absolute minimum font size floor (10pt). If the percentage-based
+	// floor would produce a font smaller than AbsMinFontPt, raise the floor.
+	// The viewing-mode readability policy is deliberately NOT a shrink floor:
+	// clamping here would trim or overflow content instead of reporting it.
+	// Readability is reported separately via FitResult.Readable (and surfaced
+	// as TEXT_BELOW_READABLE_MIN by callers, go-slide-creator-vbic).
+	if absMinScalePct := int(math.Ceil(AbsMinFontPt / fontSizePt * 100)); absMinScalePct > minScale {
+		minScale = absMinScalePct
+	}
+	// Clamp to valid range — can't scale above 100%
+	return min(minScale, 100)
+}
+
 // Calculate determines the font scale and line spacing reduction needed to fit
 // the given paragraphs within placeholder bounds.
 //
@@ -192,26 +211,7 @@ func Calculate(p Params) (FitResult, error) {
 		return FitResult{}, ErrNoFontCache
 	}
 
-	// Determine minimum font scale floor
-	minScale := minFontScalePct
-	if p.MinFontScalePct > 0 {
-		minScale = p.MinFontScalePct
-	}
-
-	// Enforce absolute minimum font size floor (10pt). If the percentage-based
-	// floor would produce a font smaller than AbsMinFontPt, raise the floor.
-	// The viewing-mode readability policy is deliberately NOT a shrink floor:
-	// clamping here would trim or overflow content instead of reporting it.
-	// Readability is reported separately via FitResult.Readable (and surfaced
-	// as TEXT_BELOW_READABLE_MIN by callers, go-slide-creator-vbic).
-	absMinScalePct := int(math.Ceil(AbsMinFontPt / fontSizePt * 100))
-	if absMinScalePct > minScale {
-		minScale = absMinScalePct
-	}
-	// Clamp to valid range — can't scale above 100%
-	if minScale > 100 {
-		minScale = 100
-	}
+	minScale := shrinkFloorPct(p, fontSizePt)
 
 	// Try fitting at 100% scale, then reduce
 	for scalePct := 100; scalePct >= minScale; scalePct -= fontScaleStep {

@@ -1218,23 +1218,7 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 		}
 	}
 
-	// For delta columns, apply red/green text color based on content
-	var fontColorXML string
-	if !config.Style.UseTableStyle && colIdx >= 0 && colIdx < len(config.Style.ColumnTypes) && config.Style.ColumnTypes[colIdx] == "delta" {
-		fontColorXML = deltaTextColor(cell.Content, config.Theme)
-	}
-
-	if isTotalsRow && fontColorXML == "" && cell.TextColor == "" && (config.templateStyle || config.Style.UseTableStyle) {
-		fontColorXML = templateTotalTextOverride(config)
-	} else if fontColorXML == "" && cell.TextColor == "" && (config.templateStyle || config.Style.UseTableStyle) {
-		fontColorXML = templateBodyTextOverride(config)
-	}
-
-	if cell.TextColor != "" {
-		var ink bytes.Buffer
-		pptx.ResolveColorString(cell.TextColor).WriteTo(&ink)
-		fontColorXML = ink.String()
-	}
+	fontColorXML := dataCellInkXML(cell, isTotalsRow, config, colIdx)
 	rPr := tableRunPropertiesXML(fontSize, bold, fontColorXML, (config.templateStyle || config.Style.UseTableStyle) && bold == "0")
 
 	return fmt.Sprintf(
@@ -1247,6 +1231,29 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 		cellMargin, cellMargin, cellMargin/2, cellMargin/2,
 		algn, cellRunsXML(rPr, cell.Content),
 	)
+}
+
+// dataCellInkXML is the fill XML of a data cell's text colour, empty when the
+// cell inherits it: the authored colour, else a delta column's red or green,
+// else the template style's readable ink for a totals or body row.
+func dataCellInkXML(cell types.TableCell, isTotalsRow bool, config TableRenderConfig, colIdx int) string {
+	if cell.TextColor != "" {
+		var ink bytes.Buffer
+		pptx.ResolveColorString(cell.TextColor).WriteTo(&ink)
+		return ink.String()
+	}
+	if !config.Style.UseTableStyle && colIdx >= 0 && colIdx < len(config.Style.ColumnTypes) && config.Style.ColumnTypes[colIdx] == "delta" {
+		if c := deltaTextColor(cell.Content, config.Theme); c != "" {
+			return c
+		}
+	}
+	if !config.templateStyle && !config.Style.UseTableStyle {
+		return ""
+	}
+	if isTotalsRow {
+		return templateTotalTextOverride(config)
+	}
+	return templateBodyTextOverride(config)
 }
 
 // tableRunPropertiesXML overrides only the authored run properties, preserving

@@ -9,16 +9,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func findingsByCode(diags []diagnostics.Diagnostic, code string) []diagnostics.Diagnostic {
-	var out []diagnostics.Diagnostic
-	for _, d := range diags {
-		if d.Code == code {
-			out = append(out, d)
-		}
-	}
-	return out
-}
-
 func TestStaticTextIsListedAndFlagged(t *testing.T) {
 	layouts := []types.LayoutMetadata{{ID: "slideLayout3", Name: "Title Slide", Placeholders: []types.PlaceholderInfo{
 		{ID: "title", Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 500000, Y: 500000, Width: 5000000, Height: 900000}}}}}

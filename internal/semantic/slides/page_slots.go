@@ -144,7 +144,8 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 		list, _ := stringList(map[string]any{"v": v}, "v")
 		return bulletsContent(id, list), "bullets_value", len(list) > 0
 	case SlotImage:
-		return slotImage(id, v.(map[string]any))
+		m, _ := v.(map[string]any)
+		return slotImage(id, m)
 	case SlotChart:
 		spec := chartSpec(map[string]any{"chart": v})
 		if spec == nil {
@@ -152,7 +153,8 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 		}
 		return diagramContent(id, spec), "diagram_value", true
 	case SlotTable:
-		return slotTable(id, v.(map[string]any))
+		m, _ := v.(map[string]any)
+		return slotTable(id, m)
 	}
 	return c, "", false
 }
