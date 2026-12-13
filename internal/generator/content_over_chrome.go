@@ -173,6 +173,30 @@ func (ctx *singlePassContext) worstChromeCrossing(drawn, art []footerObstacle, f
 	return worst
 }
 
+// outlineCrossing measures drawn shape d against artwork whose ink covers only
+// part of its box (a triangle, a diagonal stripe, a simple custom path): only
+// the ink counts, so content that stops before the visible art raises nothing
+// (go-slide-creator-mjyw4).
+func outlineCrossing(d, a footerObstacle, label string) (chromeCrossing, bool) {
+	if polygonCoversBox(a.outline, d.box) {
+		return chromeCrossing{}, false
+	}
+	x0, y0 := float64(d.box.Offset.X), float64(d.box.Offset.Y)
+	minX, minY, maxX, maxY, ok := clipToRect(a.outline, x0, y0, x0+float64(d.box.Extent.CX), y0+float64(d.box.Extent.CY))
+	if !ok {
+		return chromeCrossing{}, false
+	}
+	ox, oy := int64(maxX-minX), int64(maxY-minY)
+	if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
+		return chromeCrossing{}, false
+	}
+	c := chromeCrossing{shape: label, chrome: fmt.Sprintf("artwork %q", a.name), overlap: max(ox, oy)}
+	if top := int64(minY); top > d.box.Offset.Y {
+		c.limit = top
+	}
+	return c, true
+}
+
 // artworkCrossing measures drawn shape d against one piece of layout artwork.
 func (ctx *singlePassContext) artworkCrossing(d, a footerObstacle, label string) (chromeCrossing, bool) {
 	a.box = uprightBox(a.box)
@@ -188,6 +212,9 @@ func (ctx *singlePassContext) artworkCrossing(d, a footerObstacle, label string)
 	oy := min(d.box.Offset.Y+d.box.Extent.CY, a.box.Offset.Y+a.box.Extent.CY) - max(d.box.Offset.Y, a.box.Offset.Y)
 	if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
 		return chromeCrossing{}, false
+	}
+	if a.outline != nil {
+		return outlineCrossing(d, a, label)
 	}
 	// Content sitting wholly inside a panel the layout draws is
 	// placed on it on purpose.
