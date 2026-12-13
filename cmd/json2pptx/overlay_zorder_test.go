@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"image"
+	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
@@ -43,22 +46,21 @@ func overlayCalloutDeck(t *testing.T, imagePath string) []byte {
 	return b
 }
 
-// tinyPNG writes a 2x2 PNG and returns its path.
+// tinyPNG writes a 2x2 PNG and returns its path. The image is encoded rather
+// than hand-written: images are decoded before embedding (15uae), so a corrupt
+// fixture is refused and the slide carries no picture.
 func tinyPNG(t *testing.T, dir string) string {
 	t.Helper()
-	// A minimal valid PNG (2x2, opaque).
-	png := []byte{
-		0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a,
-		0x00, 0x00, 0x00, 0x0d, 'I', 'H', 'D', 'R',
-		0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02,
-		0x08, 0x02, 0x00, 0x00, 0x00, 0xfd, 0xd4, 0x9a, 0x73,
-		0x00, 0x00, 0x00, 0x16, 'I', 'D', 'A', 'T',
-		0x78, 0x9c, 0x62, 0xf8, 0xcf, 0xc0, 0xc0, 0xc0, 0xc0, 0x00,
-		0xc4, 0x20, 0x8e, 0x01, 0x00, 0x1a, 0x0a, 0x03, 0x01, 0x4c, 0xf5, 0x94, 0x54,
-		0x00, 0x00, 0x00, 0x00, 'I', 'E', 'N', 'D', 0xae, 0x42, 0x60, 0x82,
+	img := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	for i := 0; i < 4; i++ {
+		img.Pix[i*4+3] = 0xff
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "shot.png")
-	if err := os.WriteFile(path, png, 0o600); err != nil {
+	if err := os.WriteFile(path, buf.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	return path
