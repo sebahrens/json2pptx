@@ -69,12 +69,27 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 func withoutLayoutFramedPlaceholders(obs []footerObstacle, layout *types.LayoutMetadata) []footerObstacle {
 	const tol int64 = 18288
 	near := func(a, b int64) bool { return a-b <= tol && b-a <= tol }
+	var titleRight int64
+	for _, ph := range layout.Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			titleRight = max(titleRight, ph.Bounds.X+ph.Bounds.Width)
+		}
+	}
 	var out []footerObstacle
 	for _, o := range obs {
 		given := false
 		for _, ph := range layout.Placeholders {
 			b := ph.Bounds
-			if near(o.box.Offset.X, b.X) && near(o.box.Offset.Y, b.Y) && o.box.Extent.CX <= b.Width+tol && o.box.Extent.CY <= b.Height+tol {
+			sameOrigin := near(o.box.Offset.X, b.X) && near(o.box.Offset.Y, b.Y) && o.box.Extent.CX <= b.Width+tol && o.box.Extent.CY <= b.Height+tol
+			// A frame the engine trimmed from the top or left still lies inside
+			// the layout's own frame.
+			inside := o.box.Offset.X >= b.X-tol && o.box.Offset.Y >= b.Y-tol &&
+				o.box.Offset.X+o.box.Extent.CX <= b.X+b.Width+tol && o.box.Offset.Y+o.box.Extent.CY <= b.Y+b.Height+tol
+			// A subtitle the engine widened to its title's width stays under the
+			// title, on the artwork the designer already set the title on.
+			widened := near(o.box.Offset.X, b.X) && near(o.box.Offset.Y, b.Y) && o.box.Extent.CY <= b.Height+tol &&
+				o.box.Offset.X+o.box.Extent.CX <= titleRight+tol
+			if sameOrigin || inside || widened {
 				given = true
 				break
 			}
