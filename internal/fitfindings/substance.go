@@ -728,9 +728,27 @@ func slideVisualTypes(slide deckinput.SlideInput) []string {
 func SlideShapeKey(slide deckinput.SlideInput, layouts ...types.LayoutMetadata) string {
 	class := ""
 	if l := LayoutForSlideResolved(&slide, layouts); l != nil {
-		class = rhythm.LayoutClasses(layouts)[l.ID]
+		class = slideDesignClass(slide, l.ID, rhythm.LayoutClasses(layouts), layouts)
 	}
 	return slideShapeKey(slide, class, layouts)
+}
+
+// slideDesignClass is the design a slide drawn on layout id belongs to: the
+// layout's geometry class, except that a slide filling only a title and one
+// text body is told apart by its title box alone (go-slide-creator-kpse0).
+func slideDesignClass(slide deckinput.SlideInput, id string, classes map[string]string, layouts []types.LayoutMetadata) string {
+	var kinds []string
+	for i := range slide.Content {
+		item := &slide.Content[i]
+		if slideinfer.IsHeadlinePlaceholderID(item.PlaceholderID) || item.Type == "" {
+			continue
+		}
+		kinds = append(kinds, item.Type)
+	}
+	if rhythm.FillsOneTextBody(kinds) {
+		return "text-body, title like " + rhythm.TitleClasses(layouts)[id]
+	}
+	return classes[id]
 }
 
 // resolvedLayoutClasses names the design (rhythm.LayoutClasses) of the layout
@@ -743,7 +761,7 @@ func resolvedLayoutClasses(input *deckinput.PresentationInput, layouts []types.L
 	classes := rhythm.LayoutClasses(layouts)
 	for i, l := range PredictSlideLayouts(input, layouts) {
 		if l != nil {
-			out[i] = classes[l.ID]
+			out[i] = slideDesignClass(input.Slides[i], l.ID, classes, layouts)
 		}
 	}
 	return out

@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/rhythm"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -153,12 +154,29 @@ func rhythmLayoutClasses(slides []SlideInput, layouts []types.LayoutMetadata) []
 		return out
 	}
 	classes := rhythm.LayoutClasses(layouts)
+	titleClasses := rhythm.TitleClasses(layouts)
 	for i, l := range predictSlideLayouts(&PresentationInput{Slides: slides}, layouts) {
-		if l != nil {
+		switch {
+		case l == nil:
+		case rhythm.FillsOneTextBody(slideBodyKinds(slides[i])):
+			out[i] = "text-body, title like " + titleClasses[l.ID]
+		default:
 			out[i] = classes[l.ID]
 		}
 	}
 	return out
+}
+
+// slideBodyKinds lists the content types of a slide's non-headline items.
+func slideBodyKinds(s SlideInput) []string {
+	var kinds []string
+	for _, c := range s.Content {
+		if slideinfer.IsHeadlinePlaceholderID(c.PlaceholderID) || c.Type == "" {
+			continue
+		}
+		kinds = append(kinds, c.Type)
+	}
+	return kinds
 }
 
 // analyzeDeckRhythmOnLayouts is analyzeDeckRhythmWith given the template's

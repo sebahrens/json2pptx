@@ -17,6 +17,26 @@ const layoutClassTolerance = 137160
 // layout of its design, so the same output always gets the same key
 // (go-slide-creator-u2xzy).
 func LayoutClasses(layouts []types.LayoutMetadata) map[string]string {
+	return classesBy(layouts, layoutBoxes)
+}
+
+// TitleClasses groups layouts by their title placeholder box alone. A slide
+// that fills only a title and one text body is told apart from another by
+// where its headline sits, not by the body's width or by placeholders it
+// leaves empty (go-slide-creator-kpse0).
+func TitleClasses(layouts []types.LayoutMetadata) map[string]string {
+	return classesBy(layouts, func(l *types.LayoutMetadata) []layoutBox {
+		var out []layoutBox
+		for _, b := range layoutBoxes(l) {
+			if b.kind == types.PlaceholderTitle {
+				out = append(out, b)
+			}
+		}
+		return out
+	})
+}
+
+func classesBy(layouts []types.LayoutMetadata, boxesOf func(*types.LayoutMetadata) []layoutBox) map[string]string {
 	out := make(map[string]string, len(layouts))
 	type rep struct {
 		id    string
@@ -24,7 +44,7 @@ func LayoutClasses(layouts []types.LayoutMetadata) map[string]string {
 	}
 	var reps []rep
 	for i := range layouts {
-		boxes := layoutBoxes(&layouts[i])
+		boxes := boxesOf(&layouts[i])
 		class := ""
 		for _, r := range reps {
 			if sameLayoutBoxes(r.boxes, boxes) {
@@ -87,4 +107,21 @@ func boxesClose(a, b types.BoundingBox) bool {
 		return d >= -layoutClassTolerance && d <= layoutClassTolerance
 	}
 	return near(a.X, b.X) && near(a.Y, b.Y) && near(a.Width, b.Width) && near(a.Height, b.Height)
+}
+
+// FillsOneTextBody reports whether a slide's non-headline content is exactly
+// one text body (text, bullets or a mixed text kind). Such a slide draws title
+// plus one block of text: the width or position of that block, and any
+// placeholder it leaves empty, does not make a new design, so the slide's
+// layout class is dropped for run detection (go-slide-creator-kpse0). Slides
+// that fill a picture, chart, table, or a second block keep their class.
+func FillsOneTextBody(bodyKinds []string) bool {
+	if len(bodyKinds) != 1 {
+		return false
+	}
+	switch bodyKinds[0] {
+	case "text", "bullets", "body_and_bullets", "body_and_lead", "bullet_groups":
+		return true
+	}
+	return false
 }
