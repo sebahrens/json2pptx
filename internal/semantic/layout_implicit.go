@@ -139,6 +139,17 @@ func ImplicitKindCatalogWithin(analysis *types.TemplateAnalysis, within func(typ
 // master a drawn slide is placed on, and admit says which layouts the
 // placeholder-shape bindings read and whether each is a variant.
 func deriveImplicitCatalog(analysis *types.TemplateAnalysis, subset, primary func(types.LayoutMetadata) bool, admit func(types.LayoutMetadata) (bool, bool)) slides.KindLayouts {
+	// A vertical-text layout rotates the text it is given: no kind binds to one
+	// implicitly (go-slide-creator-km48k).
+	horizontal := func(f func(types.LayoutMetadata) bool) func(types.LayoutMetadata) bool {
+		return func(lm types.LayoutMetadata) bool { return !lm.IsVerticalText() && f(lm) }
+	}
+	subset, primary = horizontal(subset), horizontal(primary)
+	admitAll := admit
+	admit = func(lm types.LayoutMetadata) (bool, bool) {
+		ok, secondary := admitAll(lm)
+		return ok && !lm.IsVerticalText(), secondary
+	}
 	var cat slides.KindLayouts
 	add := func(kind string, l slides.KindLayout) {
 		// A comparison binds only to a layout built for one: a heading over

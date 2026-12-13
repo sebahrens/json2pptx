@@ -19,6 +19,8 @@ func catalogTestLayouts() []types.LayoutMetadata {
 		{ID: "slideLayout3", Name: "Huge Title", Placeholders: title(types.BoundingBox{X: 600000, Y: 200000, Width: 11000000, Height: 5500000})},
 		{ID: "slideLayout4", Name: "Old Top Title", Placeholders: title(types.BoundingBox{X: 600000, Y: 300000, Width: 11000000, Height: 800000}),
 			Hint: &types.LayoutHint{Deprecated: true, Aliases: []string{"legacy"}}},
+		{ID: "slideLayout5", Name: "Title and Vertical Text", VerticalText: true, Placeholders: title(types.BoundingBox{X: 600000, Y: 300000, Width: 11000000, Height: 800000})},
+		{ID: "slideLayout6", Name: "Vertical Title and Text", SlideLayoutType: "vertTitleAndTx", Placeholders: title(types.BoundingBox{X: 600000, Y: 300000, Width: 11000000, Height: 800000})},
 	}
 }
 
@@ -51,6 +53,8 @@ func TestCollectLayoutCatalogFindings(t *testing.T) {
 		{"slideLayout3", patterns.ErrCodeLayoutGeometryUnsuitable},
 		{"slideLayout4", patterns.ErrCodeLayoutDeprecated},
 		{"legacy", patterns.ErrCodeLayoutDeprecated}, // by declared alias
+		{"slideLayout5", patterns.ErrCodeLayoutVerticalText},
+		{"Vertical Title and Text", patterns.ErrCodeLayoutVerticalText}, // go-slide-creator-c0d3w
 	}
 	for _, tc := range cases {
 		got := catalogCodes(collectLayoutCatalogFindings(catalogTestInput(t, tc.layoutID), layouts, w, h))

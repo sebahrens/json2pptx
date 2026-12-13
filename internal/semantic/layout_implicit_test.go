@@ -281,3 +281,24 @@ func TestRuleCrossesOnlyARuleRunningThroughTheLine(t *testing.T) {
 		t.Error("a rule that ends above or starts below the line does not cross it")
 	}
 }
+
+// A layout whose text runs rotated binds to no kind, whatever its
+// placeholders hold (go-slide-creator-km48k).
+func TestImplicitCatalogSkipsVerticalTextLayouts(t *testing.T) {
+	a := implicitFixture()
+	body := func(id string, idx int) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Index: idx, Type: types.PlaceholderBody, MaxChars: 900}
+	}
+	bodyPr := implicitLayout1("slideLayout20", "Title and Vertical Text", body("body", 1))
+	bodyPr.VerticalText = true
+	typed := implicitLayout1("slideLayout21", "Vertical Title and Text", body("body", 1), body("body_2", 2))
+	typed.SlideLayoutType = "vertTitleAndTx"
+	a.Layouts = append(a.Layouts, bodyPr, typed)
+	for kind, ls := range ImplicitKindCatalog(a) {
+		for _, l := range ls {
+			if l.LayoutID == "slideLayout20" || l.LayoutID == "slideLayout21" {
+				t.Errorf("%s binds the vertical-text layout %s", kind, l.LayoutID)
+			}
+		}
+	}
+}

@@ -8,9 +8,12 @@ package patterns
 //     the slide).
 //   - LayoutDeprecated: a slide names, by id, alias or display name, a layout
 //     its template metadata marks deprecated. Auto selection never picks one.
+//   - LayoutVerticalText: a slide names a layout whose title or body text runs
+//     rotated (go-slide-creator-c0d3w). Auto selection never picks one.
 const (
 	ErrCodeLayoutGeometryUnsuitable = "LAYOUT_GEOMETRY_UNSUITABLE"
 	ErrCodeLayoutDeprecated         = "LAYOUT_DEPRECATED"
+	ErrCodeLayoutVerticalText       = "LAYOUT_VERTICAL_TEXT"
 )
 
 func init() {
@@ -35,5 +38,16 @@ func init() {
 			"Keep the explicit layout_id if the old layout is intended; the finding is informational.",
 		},
 		RelatedCodes: []string{ErrCodeLayoutUnresolvable, ErrCodeLayoutGeometryUnsuitable},
+	}
+	findingMetaRegistry[ErrCodeLayoutVerticalText] = FindingMeta{
+		Code:        ErrCodeLayoutVerticalText,
+		Summary:     "The slide's layout sets vertical text, so its title or body renders rotated.",
+		Severity:    "info",
+		WhenEmitted: "slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose title or body placeholder is vertical (type vertTx or vertTitleAndTx, a vertical bodyPr or orient=vert). Such layouts are never chosen by auto selection, as a fallback or by a canonical id; only naming one reaches it.",
+		RemediationSteps: []string{
+			"Drop layout_id, or use a canonical id such as content, so a horizontal layout is chosen.",
+			"Keep the layout only for vertical-script text (CJK) the template meant it for.",
+		},
+		RelatedCodes: []string{ErrCodeLayoutDeprecated},
 	}
 }

@@ -918,10 +918,23 @@ type FastValidationCache interface {
 // canonical layout_id resolution) may choose the layout. Deprecated layouts and
 // those whose policy is explicit-only or never are reached only by naming them.
 func (l *LayoutMetadata) AutoSelectable() bool {
+	// A vertical-text layout rotates Latin text a quarter turn: it is chosen
+	// by naming it, never by selection or as a fallback
+	// (go-slide-creator-km48k).
+	if l.IsVerticalText() {
+		return false
+	}
 	if l.Hint == nil {
 		return true
 	}
 	return !l.Hint.Deprecated && l.Hint.EffectiveSelection() == LayoutSelectionAuto
+}
+
+// IsVerticalText reports whether the layout is a "Title and Vertical Text" or
+// "Vertical Title and Text" layout, whose text runs rotated: by its type
+// attribute or by its placeholders alone.
+func (l *LayoutMetadata) IsVerticalText() bool {
+	return l != nil && (l.VerticalText || l.SlideLayoutType == "vertTx" || l.SlideLayoutType == "vertTitleAndTx")
 }
 
 // IsVariant reports whether the layout is declared a variant of another.

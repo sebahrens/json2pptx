@@ -3520,6 +3520,14 @@ No layout in this template can host the slide's declared slide_type.
 - **When emitted:** Layout auto-selection finds no layout matching the slide's type — the template is missing that role entirely (e.g. only Title Slide and Blank are present). A pattern / shape_grid / compose slide then falls back to the template's blank canvas with a warning, since those need only a canvas; any other slide refuses, because there is nowhere to put its placeholders.
 - **Action:** Set slide.layout_id explicitly to one of fix.params.candidates — the layouts this template actually declares. Or pick a template that declares the role: call list_templates and check canonical_layout_ids, or examine_template for the missing-role findings. For a pattern or shape_grid slide the canvas fallback is usually acceptable; the finding tells you the placement was not the engine's first choice.
 
+### `LAYOUT_VERTICAL_TEXT`
+
+The slide's layout sets vertical text, so its title or body renders rotated.
+
+- **Severity:** info
+- **When emitted:** slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose title or body placeholder is vertical (type vertTx or vertTitleAndTx, a vertical bodyPr or orient=vert). Such layouts are never chosen by auto selection, as a fallback or by a canonical id; only naming one reaches it.
+- **Action:** Drop layout_id, or use a canonical id such as content, so a horizontal layout is chosen. Keep the layout only for vertical-script text (CJK) the template meant it for.
+
 ### `LIBREOFFICE_TIMEOUT`
 
 LibreOffice exceeded its render deadline and was killed.
