@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -148,6 +149,23 @@ type specTemplateChoice struct {
 	// Override is the template argument when it replaces the spec's own
 	// meta.template for this call (go-slide-creator-ifkxs).
 	Override string
+	// PathNote says a template_path argument was ignored because a template
+	// argument came with it.
+	PathNote string
+}
+
+// addPathNote appends the ignored-template_path warning unless a warning
+// already names the file.
+func (c *specTemplateChoice) addPathNote() {
+	if c.PathNote == "" {
+		return
+	}
+	for _, w := range c.Warnings {
+		if strings.Contains(w, "template_path") {
+			return
+		}
+	}
+	c.Warnings = append(c.Warnings, c.PathNote)
 }
 
 // evaluated returns the spec as this call evaluates it: the spec itself, or a
@@ -178,12 +196,20 @@ func (c specTemplateChoice) evaluated(spec *semantic.DeckSpec) *semantic.DeckSpe
 func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src specSource) specTemplateChoice {
 	c := specTemplateChoice{Default: argTemplate}
 	bound := cmp.Or(src.Template, src.TemplatePath)
+	// template outranks template_path; say so rather than drop the file
+	// without a word (go-slide-creator-yg9p9).
+	pathNote := ""
+	if argTemplate != "" && argTemplatePath != "" {
+		pathNote = fmt.Sprintf("template_path %q was ignored: the template argument %q wins over a template file (template > meta.template > template_path > archetype default); drop one of them", argTemplatePath, argTemplate)
+	}
+	c.PathNote = pathNote
 	switch {
 	case metaTemplate != "" && argTemplate != "" && argTemplate != metaTemplate:
 		c.Source = "template argument"
 		c.Override = argTemplate
 		c.Bind = metaTemplate
 		c.Warnings = append(c.Warnings, semantic.TemplateOverrideWarning(metaTemplate, argTemplate))
+		c.addPathNote()
 		return c
 	case metaTemplate != "":
 		// The spec's own pin is the deck's template, and the handle follows
@@ -193,7 +219,7 @@ func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src 
 		if w := templatePrecedenceWarning(metaTemplate, argTemplatePath); w != "" {
 			c.Warnings = append(c.Warnings, w)
 		}
-	case argTemplatePath != "":
+	case argTemplatePath != "" && argTemplate == "":
 		c.Source = "template_path argument"
 		c.OneOff = bound != "" && src.TemplatePath != argTemplatePath
 	case argTemplate != "":
@@ -214,6 +240,7 @@ func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src 
 			"this call was evaluated on %s, but the deck_id stays bound to %q: a deck's template changes only by patch; to switch it, patch [{\"op\":\"add\",\"path\":\"/meta/template\",\"value\":<name>}]",
 			cmp.Or(argTemplate, argTemplatePath), bound))
 	}
+	c.addPathNote()
 	return c
 }
 
@@ -226,6 +253,7 @@ func resolveSpecTemplateMCP(metaTemplate, argTemplate, argTemplatePath string, s
 	c := resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath, src)
 	if c.Override != "" {
 		c.Warnings = []string{semantic.TemplateOverridePatchWarning(metaTemplate, c.Override)}
+		c.addPathNote()
 	}
 	return c
 }
