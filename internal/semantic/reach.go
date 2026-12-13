@@ -73,12 +73,10 @@ var patternReach = map[string]SlideKind{
 	"labeled-rows":                 "",
 	"metric-list":                  "",
 	"process-grid-2row":            "",
-	"pyramid":                      "",
 	"roadmap-phased":               "",
 	"scqa-summary":                 "",
 	"state-shift-hub":              "",
 	"text-sidebar":                 "",
-	"value-chain":                  "",
 }
 
 // PatternReach returns the DeckSpec kind that compiles to a pattern, and
