@@ -833,8 +833,12 @@ func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult
 		SVGNativeCompat:      string(cfg.SVG.NativeCompatibility),
 		MaxPNGWidth:          cfg.SVG.MaxPNGWidth,
 	}, assets, startTime)
-	if templatePath != "" && res.Template == "" {
+	if templatePath != "" {
+		// The deck was drawn on the file, not on the archetype's default
+		// template the compile wrote into input.Template: the result and the
+		// authoring manifest name the file (go-slide-creator-bae7c).
 		res.Template = filepath.Base(templatePath)
+		input.Template = ""
 	}
 	return res, runRes, nil
 }
