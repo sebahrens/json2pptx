@@ -1613,6 +1613,7 @@ func (mc *mcpConfig) slideKindTemplateLayouts(request mcp.CallToolRequest, kindF
 		return nil
 	}
 	menu := semantic.TemplateLayoutsFor(analysis)
+	semantic.ApplyStoredToMenu(&menu, analysis)
 	return &menu
 }
 
@@ -1745,6 +1746,9 @@ func slideKindEntries(kindFilter, fieldFilter map[string]bool, withBudgets bool,
 		}
 		if layoutMenu != nil {
 			entry.TemplateLayouts = layoutMenu.ByKind[string(k)]
+			if note := layoutMenu.Stored[string(k)]; note != "" && entry.LayoutSlots != "" {
+				entry.LayoutSlots += " " + note
+			}
 		}
 		out = append(out, entry)
 	}

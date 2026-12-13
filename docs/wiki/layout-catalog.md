@@ -353,6 +353,8 @@ slides:
             - {label: Vendor D, value: 42, callout: "Lagging on security certifications"}
 ```
 
+**Storing the mapping with the template.** Once confirmed, the mapping need not travel in every deck: `json2pptx onboard-template <template.pptx> --layout-map-draft draft.json` writes the draft, and `--layout-map draft.json` (after you edit it; it may also carry `never: [layout ids or names]`) checks each entry as `meta.layout_map` is checked, renders one probe slide per entry and stores only the clean ones in `<template>.layoutmap.json` beside the template, printing `stored` or `rejected` and the reason per entry (exit non-zero when nothing is stored). A deck with no `meta.layout_map` entry for a kind then uses the stored one (an authored entry wins; one info `SEMANTIC_LAYOUT_ROUTE` at `/meta` says so), `examine_template` shows `stored_layout_map`, and `list_slide_kinds(kinds:[k], template)` lists the stored layouts. A sidecar whose `template_sha256` does not match the file is ignored with an info finding. Format and probe rules: [TEMPLATE_SPEC.md](../TEMPLATE_SPEC.md).
+
 ### Additional native contracts
 
 These patterns complete the catalogue. Use `show_pattern(name)` for their

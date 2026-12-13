@@ -27,6 +27,11 @@ type onboardOptions struct {
 	NoPreview    bool
 	DPI          int
 	JSON         bool
+	// LayoutMap is the file --layout-map verifies and stores beside the
+	// template; LayoutMapDraft is where --layout-map-draft writes the draft
+	// (go-slide-creator-bmuwc).
+	LayoutMap      string
+	LayoutMapDraft string
 }
 
 // onboardResult is the JSON shape of a run.
@@ -59,6 +64,8 @@ func runOnboardTemplate() error {
 	fs.BoolVar(&o.NoPreview, "no-preview", false, "Skip the LibreOffice render; the contact sheet is wireframes only")
 	fs.IntVar(&o.DPI, "dpi", 72, "DPI of the preview render")
 	fs.BoolVar(&o.JSON, "json", false, "Output the run summary as JSON")
+	fs.StringVar(&o.LayoutMap, "layout-map", "", "Verify the kind-to-layout entries of this JSON file with one probe slide each and store the clean ones beside the template (<template>.layoutmap.json)")
+	fs.StringVar(&o.LayoutMapDraft, "layout-map-draft", "", "Write the drafted layout map (what examine_template drafts) to this file as a starting point for --layout-map")
 	fs.Usage = cliDefaultUsage(fs, "onboard-template [options] <template.pptx>",
 		"Draft the layout_hints catalog of a template (aliases, families, variants, slot labels, selection) and render a labelled contact sheet for review. "+
 			"Nothing in the template changes unless --apply is given; entries marked \"reviewed\": true in <out>/"+onboardSidecarName+" are kept on every re-run.")
@@ -73,6 +80,12 @@ func runOnboardTemplate() error {
 	o.Apply = o.Apply || *apply2
 	if o.Check && o.Apply {
 		return cliInvalidArg("onboard-template: --check writes nothing and cannot be combined with --apply")
+	}
+	if o.LayoutMap != "" || o.LayoutMapDraft != "" {
+		if o.Check || o.Apply || (o.LayoutMap != "" && o.LayoutMapDraft != "") {
+			return cliInvalidArg("%s", errLayoutMapFlags.Error())
+		}
+		return runOnboardLayoutMap(o, os.Stdout)
 	}
 	return runOnboard(o, os.Stdout)
 }

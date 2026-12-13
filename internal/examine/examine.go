@@ -101,6 +101,15 @@ type Report struct {
 	// (go-slide-creator-bmuwc). Confirm or correct each entry, then paste the
 	// list into the DeckSpec's meta.layout_map.
 	DraftLayoutMap []semantic.LayoutMapEntry `json:"draft_layout_map"`
+	// StoredLayoutMap is the mapping stored beside the template
+	// (<template>.layoutmap.json, written by onboard-template --layout-map):
+	// DeckSpecs on this template use it without a meta.layout_map entry for
+	// the kind. Omitted when there is no current sidecar
+	// (go-slide-creator-bmuwc).
+	StoredLayoutMap []semantic.LayoutMapEntry `json:"stored_layout_map,omitempty"`
+	// StoredNever lists the layouts the sidecar excludes from automatic
+	// selection.
+	StoredNever []string `json:"stored_never,omitempty"`
 	// BoxShapes is the one shape each kind of box content takes: a layout_page
 	// slot value and a raw content item, side by side (go-slide-creator-ssfjp).
 	BoxShapes []semantic.BoxShape `json:"box_shapes,omitempty"`
@@ -368,6 +377,9 @@ func Examine(reader *template.Reader, opts Options) (*Report, error) {
 		MetadataDiagnostics: vr.Diagnostics,
 		Profile:             profile,
 	})
+	if stored := semantic.LoadStoredLayoutMap(opts.TemplatePath); len(stored.Entries)+len(stored.Never) > 0 {
+		report.StoredLayoutMap, report.StoredNever = stored.Entries, stored.Never
+	}
 	cr, err := template.CheckConformanceReader(reader, report.Template)
 	if err != nil {
 		return nil, fmt.Errorf("conformance: %w", err)

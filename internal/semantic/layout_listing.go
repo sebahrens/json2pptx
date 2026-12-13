@@ -20,6 +20,9 @@ type TemplateLayoutMenu struct {
 	// TitleOnly are the layouts that hold a title and nothing else: a
 	// pattern-drawn slide of any kind is drawn on one, its artwork showing.
 	TitleOnly []string `json:"title_only,omitempty"`
+	// Stored says per kind which layout and boxes the template's stored layout
+	// map binds it to (go-slide-creator-bmuwc).
+	Stored map[string]string `json:"-"`
 }
 
 // catalogKindNames maps the catalog's internal kinds to the DeckSpec kind an

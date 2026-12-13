@@ -10,8 +10,8 @@ applies to both paths.
 ## Phase 1: PLAN — storyline first
 
 1. **Ghost deck.** Write the action titles alone, in order, and read them as
-   the whole argument (QUALITY.md). Present them to the user unless they asked
-   for the finished deck directly.
+   the whole argument (QUALITY.md). Show them unless the user asked
+   for the finished deck.
 2. **Draft the spec.** For more than four slides call `plan_deck` with
    `format: "deckspec"` (response fields: DECKSPEC.md → Plan the narrative;
    `structure` chapters for 8+ slides). Place every `unplaced_facts[]`
@@ -20,8 +20,7 @@ applies to both paths.
    chart; upper right a KPI") draft a `regions` slide whose slot lists each
    region's `path`, `role`, `kind` and clause; `unsupported_regions[]` names
    what it could not draft.
-3. **Template.** `list_templates` gives names (`fields:"names"` alone is
-   enough to pick one), `canonical_layout_ids` and `color_roles`. Set
+3. **Template.** `list_templates` gives names (`fields:"names"` suffices), `canonical_layout_ids` and `color_roles`. Set
    `meta.template`; leave `meta.accent_strategy` at `primary` unless Phase 2
    → Accent monotony says otherwise. Fill with `color_roles.primary_fill`;
    text on an accent fill uses
@@ -31,9 +30,8 @@ applies to both paths.
    `semantic_accents`, never a `near_background_accents` entry for text).
 4. **Chapters.** Use `structure.sections` (with `auto_agenda` for two or more
    sections) instead of hand-made dividers; the engine numbers them.
-5. **Chrome.** Page numbers (title and closing skipped) and the date are on
-   by default; set `meta.date`, and add confidentiality / client in
-   `meta.chrome` when the deck needs them.
+5. **Chrome.** Page numbers and the date are on by default; set `meta.date`;
+   add confidentiality / client in `meta.chrome`.
 
 The outline you show the user:
 
@@ -52,18 +50,18 @@ slide's `headline`.
 
 ### A template you bring: steer the layouts once
 
-`examine_template` lists per layout `kinds[]` (kinds a slide takes there), and
+`examine_template` lists `kinds[]` per layout and
 `unreached_layouts[]`: pages no kind reaches. `draft_layout_map` drafts one
 entry per such page from box positions. Look at the page, keep the entries
-that fit, fix the rest, and set the list once as `meta.layout_map`; slides of
-that kind then land there:
+that fit, fix the rest, set the list as `meta.layout_map`, or store it:
+`onboard-template T --layout-map f.json` keeps the entries whose probe slide is
+clean (`stored_layout_map`), so decks need none. Slides of that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
 `slots` maps a slot of the kind (`list_slide_kinds(kinds:[k])` `layout_slots`) to a box id
 (`list_slide_kinds(kinds:["layout_page"], template)`); give it whole, or omit
 it to derive. An unknown layout, box or slot, or a box that cannot hold the
-slot, is refused with the nearest name. A slide the layout cannot hold keeps
-its pattern with a `SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that
-count.
+slot, is refused. A slide the layout cannot hold keeps its pattern with a
+`SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that count.
 
 ### One slide or several: spatial planning
 
