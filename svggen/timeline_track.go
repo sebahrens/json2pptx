@@ -387,6 +387,7 @@ func (tc *TimelineChart) drawTrackBlocks(f *trackFrame, blocks []trackPlaced) {
 		b.SetFontSize(tt.title)
 		b.SetFontWeight(typ.WeightBold)
 		b.SetFillColor(ink)
+		b.SetTextColor(ink)
 		for _, line := range it.titleLines {
 			b.DrawText(line, it.cx, y+tt.titleLine/2, TextAlignCenter, TextBaselineMiddle)
 			y += tt.titleLine
@@ -395,10 +396,12 @@ func (tc *TimelineChart) drawTrackBlocks(f *trackFrame, blocks []trackPlaced) {
 		b.SetFontWeight(typ.WeightNormal)
 		if it.dateText != "" {
 			b.SetFillColor(muted)
+			b.SetTextColor(muted)
 			b.DrawText(it.dateText, it.cx, y+tt.bodyLine/2, TextAlignCenter, TextBaselineMiddle)
 			y += tt.bodyLine
 		}
 		b.SetFillColor(ink)
+		b.SetTextColor(ink)
 		for i, line := range it.descLines {
 			if i >= f.descLines {
 				break
