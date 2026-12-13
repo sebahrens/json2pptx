@@ -48,3 +48,35 @@ func TestSubstanceFollowsTheLayoutsSlots(t *testing.T) {
 		t.Errorf("MISSING_TITLE paths = %v, want /slides/3 only (slideLayout3 has no title slot)", untitled)
 	}
 }
+
+// A template with no title placeholder in any layout gives its true blank
+// canvases no title to miss either, but one layout of the template that has a
+// title keeps the blank canvas's requirement (go-slide-creator-pjtvk).
+func TestBlankCanvasOfATitleLessTemplateIsNotMissingATitle(t *testing.T) {
+	body := types.PlaceholderInfo{ID: "body", Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 500000, Y: 400000, Width: 10000000, Height: 900000}}
+	title := types.PlaceholderInfo{ID: "title", Type: types.PlaceholderTitle, Bounds: body.Bounds}
+	blank := types.LayoutMetadata{ID: "slideLayout9", CanonicalType: types.CanonicalLayoutBlank}
+	const raw = `{"slides":[{"layout_id":"slideLayout9","slide_type":"blank","shape_grid":{"rows":[]}}]}`
+	var in deckinput.PresentationInput
+	if err := json.Unmarshal([]byte(raw), &in); err != nil {
+		t.Fatal(err)
+	}
+	missing := func(layouts ...types.LayoutMetadata) bool {
+		for _, f := range CollectSlideSubstanceFindings(&in, layouts...) {
+			if f.Code == patterns.ErrCodeMissingTitle {
+				return true
+			}
+		}
+		return false
+	}
+	if missing(blank, types.LayoutMetadata{ID: "slideLayout2", Placeholders: []types.PlaceholderInfo{body}}) {
+		t.Error("MISSING_TITLE on a blank canvas of a template with no title placeholder anywhere")
+	}
+	// A title layout the engine synthesized is not the template's own.
+	if missing(blank, types.LayoutMetadata{ID: "slideLayout57", Synthesized: true, Placeholders: []types.PlaceholderInfo{title}}) {
+		t.Error("a synthesized Blank + Title layout made a title-less template look titled")
+	}
+	if !missing(blank, types.LayoutMetadata{ID: "slideLayout2", Placeholders: []types.PlaceholderInfo{title, body}}) {
+		t.Error("a blank canvas of a template that has title layouts must keep its title requirement")
+	}
+}

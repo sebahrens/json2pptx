@@ -426,14 +426,21 @@ func layoutHasTitle(l *types.LayoutMetadata) bool {
 // titleSlotAbsent reports a slide on an explicit layout that has no title
 // placeholder (an artwork page): the template gives it nowhere to put a title,
 // so a missing one is the layout's shape, not the author's omission
-// (go-slide-creator-pjtvk). A true blank canvas is not covered: it takes a
-// headline.
+// (go-slide-creator-pjtvk). A true blank canvas takes a headline, so it is
+// covered only where no layout of the template has a title placeholder at all:
+// there the headline is the author's choice, not a title the template lacks.
 func titleSlotAbsent(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
-	if slide.LayoutID == "" || slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
+	if slide.LayoutID == "" {
 		return false
 	}
 	l := slideinfer.FindLayoutByID(layouts, slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts))
-	return l != nil && !layoutHasTitle(l)
+	if l == nil || layoutHasTitle(l) {
+		return false
+	}
+	if slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
+		return !slices.ContainsFunc(layouts, func(o types.LayoutMetadata) bool { return !o.Synthesized && layoutHasTitle(&o) })
+	}
+	return true
 }
 
 // titleOnlyLayout reports a slide on an explicit layout whose only content

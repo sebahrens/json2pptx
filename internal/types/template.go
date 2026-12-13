@@ -258,6 +258,11 @@ type LayoutMetadata struct {
 	// uses it as a prior next to the placeholder structure.
 	SlideLayoutType string `json:"-"`
 
+	// Synthesized marks a layout the engine drew because the template lacked
+	// its role (Two Content, Blank + Title): the template's own layouts are
+	// the rest (go-slide-creator-pjtvk).
+	Synthesized bool `json:"-"`
+
 	// VerticalText marks a layout whose title or body text runs rotated
 	// whatever its type attribute says: a placeholder with orient="vert", a
 	// text body with a vertical bodyPr, or a title/body turned a quarter
