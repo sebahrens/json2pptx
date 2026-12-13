@@ -17,21 +17,7 @@ import (
 // themeFontName is the template's theme font used for text fitting measurements
 // (e.g., "Franklin Gothic Book"). Pass "" to fall back to built-in metrics.
 func populateShapeText(shape *shapeXML, item ContentItem, masterBulletLevel int, themeFontName string, autofitOpts ...autofitOption) error {
-	if shape.TextBody == nil {
-		shape.TextBody = &textBodyXML{
-			BodyProperties: &bodyPropertiesXML{},
-			ListStyle:      &listStyleXML{},
-			Paragraphs:     []paragraphXML{emptyParagraph()},
-		}
-	} else {
-		// Ensure required elements exist even if TextBody was already set
-		if shape.TextBody.BodyProperties == nil {
-			shape.TextBody.BodyProperties = &bodyPropertiesXML{}
-		}
-		if shape.TextBody.ListStyle == nil {
-			shape.TextBody.ListStyle = &listStyleXML{}
-		}
-	}
+	ensureTextBody(shape)
 
 	var err error
 	// Template body styles vary widely (14pt to 32pt for identical bullets).
@@ -80,22 +66,48 @@ func populateShapeText(shape *shapeXML, item ContentItem, masterBulletLevel int,
 	applyAuthoredAnchor(shape, item.VerticalAlign)
 
 	if item.linkMarker != "" {
-		for i := range shape.TextBody.Paragraphs {
-			for j := range shape.TextBody.Paragraphs[i].Runs {
-				run := &shape.TextBody.Paragraphs[i].Runs[j]
-				if run.RunProperties == nil {
-					run.RunProperties = &runPropertiesXML{Lang: "en-US"}
-				}
-				click := `<a:hlinkClick r:id="` + item.linkMarker + `"`
-				if item.Link != nil && item.Link.Slide > 0 {
-					click += ` action="ppaction://hlinksldjump"`
-				}
-				run.RunProperties.Inner += click + `/>`
-			}
-		}
+		addLinkClick(shape, item)
 	}
 
 	return nil
+}
+
+// ensureTextBody gives the shape a text body with its body properties and
+// list style, keeping what the template already has.
+func ensureTextBody(shape *shapeXML) {
+	if shape.TextBody == nil {
+		shape.TextBody = &textBodyXML{
+			BodyProperties: &bodyPropertiesXML{},
+			ListStyle:      &listStyleXML{},
+			Paragraphs:     []paragraphXML{emptyParagraph()},
+		}
+		return
+	}
+	// Ensure required elements exist even if TextBody was already set
+	if shape.TextBody.BodyProperties == nil {
+		shape.TextBody.BodyProperties = &bodyPropertiesXML{}
+	}
+	if shape.TextBody.ListStyle == nil {
+		shape.TextBody.ListStyle = &listStyleXML{}
+	}
+}
+
+// addLinkClick makes every run of the shape a hyperlink to the item's link
+// marker (a slide jump when the link names a slide).
+func addLinkClick(shape *shapeXML, item ContentItem) {
+	for i := range shape.TextBody.Paragraphs {
+		for j := range shape.TextBody.Paragraphs[i].Runs {
+			run := &shape.TextBody.Paragraphs[i].Runs[j]
+			if run.RunProperties == nil {
+				run.RunProperties = &runPropertiesXML{Lang: "en-US"}
+			}
+			click := `<a:hlinkClick r:id="` + item.linkMarker + `"`
+			if item.Link != nil && item.Link.Slide > 0 {
+				click += ` action="ppaction://hlinksldjump"`
+			}
+			run.RunProperties.Inner += click + `/>`
+		}
+	}
 }
 
 var textSolidFillPattern = regexp.MustCompile(`(?s)<a:solidFill>.*?</a:solidFill>`)

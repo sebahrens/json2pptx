@@ -469,30 +469,12 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		steps = [][2]float64{{ResolveSize(ovr.HeaderSize, steps[0][0]), ResolveSize(ovr.BodySize, steps[0][1])}}
 	}
-	var lay execSummaryLayout
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
-		for _, st := range execSummaryGrowSteps(ctx) {
-			lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), ovr.TakeawayEmphasis, 0)
-			if lay.natural() <= areaH && lay.writtenNatural() <= areaH {
-				return cols, lay
-			}
-		}
-		// The air gives way before the type does, here as below: a summary
-		// that fits a grow step once the rows sit closer keeps the larger
-		// type (four two-line points at 14pt under a 20pt template body is a
-		// summary read from the back of the room, go-slide-creator-jbugk).
-		for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
-			for _, st := range execSummaryGrowSteps(ctx) {
-				l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, padPt)
-				if l.writtenNatural() <= areaH && execSummaryLeadsOneLine(ctx, vals, cols, numbered, st[0], areaW) {
-					for i, w := range l.writtenPt {
-						l.rowPt[i] = math.Ceil(w)
-					}
-					return cols, l
-				}
-			}
+		if lay, ok := execSummaryGrown(ctx, vals, cols, numbered, areaW, areaH, ovr.TakeawayEmphasis); ok {
+			return cols, lay
 		}
 	}
+	var lay execSummaryLayout
 	// The air between rows gives way before any text does: every step is
 	// tried at the default row gap, then again at the minimum gap.
 	for _, gap := range []float64{ctx.Gap(execSummaryRowGapPt), ctx.Gap(execSummaryMinGapPt)} {
@@ -521,6 +503,35 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 		}
 	}
 	return cols, lay
+}
+
+// execSummaryGrown is the summary set at one of the template's larger type
+// steps (execSummaryGrowSteps), when it fits the area at the default row gap
+// or, with the air giving way before the type does, at the minimum gap and
+// tighter rows.
+func execSummaryGrown(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, areaW, areaH float64, emphasis string) (execSummaryLayout, bool) {
+	for _, st := range execSummaryGrowSteps(ctx) {
+		lay := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), emphasis, 0)
+		if lay.natural() <= areaH && lay.writtenNatural() <= areaH {
+			return lay, true
+		}
+	}
+	// The air gives way before the type does, here as below: a summary
+	// that fits a grow step once the rows sit closer keeps the larger
+	// type (four two-line points at 14pt under a 20pt template body is a
+	// summary read from the back of the room, go-slide-creator-jbugk).
+	for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
+		for _, st := range execSummaryGrowSteps(ctx) {
+			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), emphasis, padPt)
+			if l.writtenNatural() <= areaH && execSummaryLeadsOneLine(ctx, vals, cols, numbered, st[0], areaW) {
+				for i, w := range l.writtenPt {
+					l.rowPt[i] = math.Ceil(w)
+				}
+				return l, true
+			}
+		}
+	}
+	return execSummaryLayout{}, false
 }
 
 // execSummaryLeastHeightPt is the height the summary needs at its smallest

@@ -536,6 +536,9 @@ type comparisonPlan struct {
 	// within shapegrid.RenderFaceSlack of its box width, because the rows
 	// have no room for the second line a renderer's wider face needs.
 	tightHeader bool
+	// tightRows: a body cell sits within the same slack of its box width and
+	// the rows have no room for its second line.
+	tightRows bool
 }
 
 // sizeRows hands the rows their heights. Rows that fit are content-sized
@@ -659,7 +662,7 @@ func comparisonLayout(ctx ExpandContext, vals *Comparison2colValues, ovr *Compar
 			if i == grown-1 {
 				maxFill = comparisonGrowTightFill
 			}
-			if plan.fits && !plan.tightHeader && plan.total <= plan.avail*maxFill && comparisonHeadersHold(ctx, vals, plan, st.header) {
+			if comparisonGrownHolds(ctx, vals, plan, st.header, maxFill) {
 				return plan
 			}
 			continue
@@ -702,6 +705,13 @@ const comparisonGrowMaxFill = 0.85
 // comparisonGrowTightFill is the share the rows may need at the lead step
 // with the row gap at its minimum, the last grown step before the 14pt rows.
 const comparisonGrowTightFill = 0.95
+
+// comparisonGrownHolds reports whether the rows at a grown type step fit with
+// every cell and header on the lines it was measured at, and need at most
+// maxFill of the area.
+func comparisonGrownHolds(ctx ExpandContext, vals *Comparison2colValues, plan comparisonPlan, headerPt, maxFill float64) bool {
+	return plan.fits && !plan.tightHeader && !plan.tightRows && plan.total <= plan.avail*maxFill && comparisonHeadersHold(ctx, vals, plan, headerPt)
+}
 
 // comparisonHeadersHold reports whether both column headers set on one line
 // at size, with the renderer's face slack to spare.
@@ -757,6 +767,13 @@ func comparisonMeasure(ctx ExpandContext, vals *Comparison2colValues, ovr *Compa
 		wrapNeeds = append(wrapNeeds, wrapNeed)
 		total += need
 		wrapTotal += wrapNeed
+	}
+	if wrapTotal > plan.avail {
+		for i, w := range wrapNeeds {
+			if w > plan.needs[i] && !(i == 0 && plan.header) {
+				plan.tightRows = true
+			}
+		}
 	}
 	switch {
 	case wrapTotal <= plan.avail:

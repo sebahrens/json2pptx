@@ -146,27 +146,36 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		if imbalance != nil {
 			findings = append(findings, *imbalance)
 		}
-		// The exhibit's scale against the content frame: a panel floating
-		// between two empty bands, text far smaller than the room carries.
-		// Without a content zone there is no frame to measure against.
-		if geom.Zone != nil && imbalance == nil {
-			if f := exhibitFloatingFinding(measured.Ink, safe, &slide, si, patternName); f != nil {
-				findings = append(findings, *f)
-			}
-			if f := exhibitTextSmallFinding(measured, safe, &slide, si, patternName, input.TypeScale, geom.Zone.BodyPt); f != nil {
-				findings = append(findings, *f)
-			}
+		findings = append(findings, frameFindings(measured, safe, &slide, si, patternName, input, geom, underused, imbalance)...)
+	}
+	return findings
+}
+
+// frameFindings are the findings that measure the exhibit against the content
+// frame: a panel floating between two empty bands, text far smaller than the
+// room carries, and a block over an empty lower third.
+func frameFindings(measured *GeomAccumulator, safe pptx.RectEmu, slide *SlideInput, si int, patternName string, input *PresentationInput, geom GridGeometry, underused, imbalance *patterns.FitFinding) []patterns.FitFinding {
+	var findings []patterns.FitFinding
+	// The exhibit's scale against the content frame: a panel floating
+	// between two empty bands, text far smaller than the room carries.
+	// Without a content zone there is no frame to measure against.
+	if geom.Zone != nil && imbalance == nil {
+		if f := exhibitFloatingFinding(measured.Ink, safe, slide, si, patternName); f != nil {
+			findings = append(findings, *f)
 		}
-		// A block over an empty lower third that neither check above names:
-		// its cells clear the coverage threshold and it sits centred.
-		// Without a content zone the block is not placed by the composition
-		// policy, so where it sits says nothing about the rendered slide. A
-		// flow SPARSE_SINGLE_ROW_FLOW already names is not reported twice.
-		if geom.Zone != nil && underused == nil && (imbalance == nil || imbalance.Code != patterns.ErrCodeVerticalImbalance) &&
-			DetectSparseSingleRowFlow(input.Slides[si].Pattern, si) == nil {
-			if f := bandOrCeilingFinding(measured.Ink, safe, &slide, si, patternName, input.TypeScale, geom.Zone.BodyPt, imbalance != nil); f != nil {
-				findings = append(findings, *f)
-			}
+		if f := exhibitTextSmallFinding(measured, safe, slide, si, patternName, input.TypeScale, geom.Zone.BodyPt); f != nil {
+			findings = append(findings, *f)
+		}
+	}
+	// A block over an empty lower third that neither check above names:
+	// its cells clear the coverage threshold and it sits centred.
+	// Without a content zone the block is not placed by the composition
+	// policy, so where it sits says nothing about the rendered slide. A
+	// flow SPARSE_SINGLE_ROW_FLOW already names is not reported twice.
+	if geom.Zone != nil && underused == nil && (imbalance == nil || imbalance.Code != patterns.ErrCodeVerticalImbalance) &&
+		DetectSparseSingleRowFlow(input.Slides[si].Pattern, si) == nil {
+		if f := bandOrCeilingFinding(measured.Ink, safe, slide, si, patternName, input.TypeScale, geom.Zone.BodyPt, imbalance != nil); f != nil {
+			findings = append(findings, *f)
 		}
 	}
 	return findings

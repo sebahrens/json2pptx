@@ -231,6 +231,9 @@ func (l *frameStepLadder) fullFrame(specs []generator.SlideSpec, specToInput []i
 	return true
 }
 
+// moved reports whether any slide left the full-scale carved frame.
+func (l *frameStepLadder) moved() bool { return l != nil && (len(l.steps) > 0 || len(l.full) > 0) }
+
 // retryBlocked moves slides a finding blocks one step down the ladder, the full
 // frame first, and reports whether any moved. The findings are collected once.
 func (l *frameStepLadder) retryBlocked(specs []generator.SlideSpec, specToInput []int, collect func() []patterns.FitFinding) bool {

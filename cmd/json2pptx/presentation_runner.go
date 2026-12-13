@@ -165,17 +165,58 @@ func runnerTemplatePath(name string, opts RenderOptions) (string, func(), error)
 	return resolved, cleanup, nil
 }
 
-func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderOptions) (res RenderResult, cleanup func(), err error) {
-	cleanup = func() {}
-
-	strictFit := opts.StrictFit
+// runnerModes are the strict-fit and output-validation modes of a render,
+// defaulted.
+func runnerModes(opts RenderOptions) (strictFit, outputValidation string) {
+	strictFit, outputValidation = opts.StrictFit, opts.OutputValidation
 	if strictFit == "" {
 		strictFit = "warn"
 	}
-	outputValidation := opts.OutputValidation
 	if outputValidation == "" {
 		outputValidation = "strict"
 	}
+	return strictFit, outputValidation
+}
+
+// resolveRunnerGrid resolves the deck-level rhythm grid, nil when the deck
+// configures none.
+func resolveRunnerGrid(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) (*resolvedGrid, error) {
+	if input.Grid == nil {
+		return nil, nil
+	}
+	if err := rhythmGridRefusal(input.Grid); err != nil {
+		return nil, err
+	}
+	return resolveGrid(input.Grid, layouts, slideWidth, slideHeight), nil
+}
+
+// runnerOutputPath is where the deck is written: the caller's filename over
+// the deck's own, sanitized to prevent path traversal.
+func runnerOutputPath(input *PresentationInput, opts RenderOptions) string {
+	outputFilename := sanitizeOutputFilename(input.OutputFilename)
+	if opts.OutputFilename != "" {
+		outputFilename = sanitizeOutputFilename(opts.OutputFilename)
+	}
+	return filepath.Join(opts.OutputDir, outputFilename)
+}
+
+// runnerFrameFindings are the findings the frame ladder weighs before it
+// lowers a slide: the deck's fit findings, the text-fit ones, the grid visual
+// ones and what generation itself reported.
+func runnerFrameFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, theme *types.ThemeInfo, strict, visual []patterns.FitFinding, gen *generator.GenerationResult) []patterns.FitFinding {
+	found := collectFitFindings(input, layouts, slideWidth, slideHeight, theme)
+	found = append(found, strict...)
+	found = append(found, visual...)
+	if gen != nil {
+		found = append(found, gen.FitFindings...)
+	}
+	return found
+}
+
+func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderOptions) (res RenderResult, cleanup func(), err error) {
+	cleanup = func() {}
+
+	strictFit, outputValidation := runnerModes(opts)
 
 	// Create output directory.
 	if mkErr := os.MkdirAll(opts.OutputDir, 0o755); mkErr != nil {
@@ -258,12 +299,9 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	}
 
 	// Resolve deck-level rhythm grid when configured.
-	var rhythmGrid *resolvedGrid
-	if input.Grid != nil {
-		if gridErr := rhythmGridRefusal(input.Grid); gridErr != nil {
-			return res, cleanup, gridErr
-		}
-		rhythmGrid = resolveGrid(input.Grid, templateLayouts, slideWidth, slideHeight)
+	rhythmGrid, gridErr := resolveRunnerGrid(input, templateLayouts, slideWidth, slideHeight)
+	if gridErr != nil {
+		return res, cleanup, gridErr
 	}
 
 	// Convert typed slides to generator specs.
@@ -317,11 +355,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		res.GridVisualFindings = gridVisualFindings
 
 		// Determine output filename — sanitize to prevent path traversal.
-		outputFilename := sanitizeOutputFilename(input.OutputFilename)
-		if opts.OutputFilename != "" {
-			outputFilename = sanitizeOutputFilename(opts.OutputFilename)
-		}
-		outputPath := filepath.Join(opts.OutputDir, outputFilename)
+		outputPath := runnerOutputPath(input, opts)
 		res.OutputPath = outputPath
 
 		// Build the generation request: the slides with the merged footer/chrome
@@ -363,13 +397,13 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 			continue
 		}
 		if genErr == nil && frameSteps.retryBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
-			return frameRetryFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme, strictFitNow(), gridVisualFindings, genResult)
+			return runnerFrameFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme, strictFitNow(), gridVisualFindings, genResult)
 		}) {
 			continue
 		}
 		break
 	}
-	if len(frameSteps.steps) > 0 {
+	if frameSteps.moved() {
 		// The text-fit findings were measured before the ladder moved a slide;
 		// they describe the slides as they are now written.
 		res.StrictFitFindings = append(append([]patterns.FitFinding(nil), strictBase[:0]...), strictFitNow()...)
@@ -383,19 +417,6 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	}
 
 	return res, cleanup, nil
-}
-
-// frameRetryFindings are the findings that decide whether a slide moves down
-// the frame ladder: the deck's fit findings, its text-fit findings, the grid
-// findings and the generator's own.
-func frameRetryFindings(input *PresentationInput, layouts []types.LayoutMetadata, w, h int64, theme *types.ThemeInfo, strict, grid []patterns.FitFinding, gen *generator.GenerationResult) []patterns.FitFinding {
-	found := collectFitFindings(input, layouts, w, h, theme)
-	found = append(found, strict...)
-	found = append(found, grid...)
-	if gen != nil {
-		found = append(found, gen.FitFindings...)
-	}
-	return found
 }
 
 // outputValidationRun carries what the output-validation hook saw while the

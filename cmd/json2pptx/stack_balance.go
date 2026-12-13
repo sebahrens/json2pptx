@@ -19,12 +19,6 @@ import (
 // empty band below (go-slide-creator-2kee4). A pane that takes a chart or an
 // image has no ceiling: it absorbs the slack and none remains.
 
-const (
-	// stackBalanceMinSlackPct is the least slack, as a share of the stack,
-	// worth re-spacing the panes for; under it the stack keeps its rows.
-	stackBalanceMinSlackPct = 4.0
-)
-
 // stackAllTables reports whether every visual row of a stack is a table.
 func stackAllTables(grid *jsonschema.ShapeGridInput, visualRows []int) bool {
 	if len(visualRows) == 0 {
@@ -92,8 +86,8 @@ type stackPane struct {
 // growStackPanes sizes panes that start at their minimum and share room (pt):
 // the texts take their larger step first, the other panes then take what is
 // left up to their limit.
-func growStackPanes(panes []stackPane, room float64) (h []float64, left float64) {
-	h = make([]float64, len(panes))
+func growStackPanes(panes []stackPane, room float64) []float64 {
+	h := make([]float64, len(panes))
 	for i, p := range panes {
 		h[i] = p.min
 	}
@@ -117,9 +111,8 @@ func growStackPanes(panes []stackPane, room float64) (h []float64, left float64)
 				h[i] += give * math.Max(p.limit-h[i], 0) / want
 			}
 		}
-		room -= give
 	}
-	return h, math.Max(room, 0)
+	return h
 }
 
 // layoutStackPanes sizes the panes of a stack fullPt tall whose rows are rowGap
@@ -135,7 +128,7 @@ func layoutStackPanes(fullPt, rowGap float64, panes []stackPane) (h []float64, g
 	if room < 0 {
 		return nil, 0, false
 	}
-	h, _ = growStackPanes(panes, room)
+	h = growStackPanes(panes, room)
 	block := 0.0
 	for _, v := range h {
 		block += v

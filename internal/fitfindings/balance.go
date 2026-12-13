@@ -268,34 +268,9 @@ func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layout
 		if len(paras) == 0 {
 			continue
 		}
-		size := ph.FontSize
-		explicit := item.FontSize != nil && *item.FontSize > 0
-		if explicit {
-			size = int(*item.FontSize * 100)
-		}
-		if size <= 0 {
-			size = 1800
-		}
-		params := textfit.Params{
-			WidthEMU:    ph.Bounds.Width,
-			HeightEMU:   ph.Bounds.Height,
-			FontSizeHPt: size,
-			FontName:    ph.FontFamily,
-			Paragraphs:  paras,
-		}
-		// Judge the fill the engine will produce: with no explicit size it
-		// sets the body at the template size for the density and grows a short
-		// list while it fits, centring one that still fills under half of the
-		// placeholder (generator.SparseBodyPlan). A slide the engine centres
-		// is not top-heavy (go-slide-creator-a527w).
-		if !explicit && ph.FontSize > 0 && ph.FontSize <= 4000 {
-			base, policy := generator.BodySizeForScale(ph.FontSize, len(paras), input.TypeScale)
-			ceiling := generator.SparseBodyCeilingHPt(ph.FontSize, policy, input.TypeScale)
-			planned, _, centred := generator.SparseBodyPlan(base, ceiling, params)
-			if centred && (ph.Anchor == "" || ph.Anchor == "t") && item.VerticalAlign == "" {
-				continue
-			}
-			params.FontSizeHPt = planned
+		params, centred := sparseBodyParams(ph, item, paras, input.TypeScale)
+		if centred {
+			continue
 		}
 		h, err := textfit.MeasureHeight(params)
 		if err != nil || h <= 0 {
@@ -312,25 +287,65 @@ func CollectSparsePlaceholderFindings(input *deckinput.PresentationInput, layout
 			}
 			continue
 		}
-		out = append(out, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{
-				Path: slidepath.ContentIndex(si, ci),
-				Code: patterns.ErrCodeSparsePlaceholder,
-				Message: fmt.Sprintf("%d paragraph(s) fill about %.0f%% of the %.1fin-tall %s placeholder — the text sits at the top of a mostly empty slide",
-					len(paras), 100*frac, float64(ph.Bounds.Height)/types.EMUPerInch, item.PlaceholderID),
-				Fix: &patterns.FixSuggestion{
-					Kind: "add_detail_or_resize",
-					Params: map[string]any{
-						"text_height_pct": math.Round(100 * frac),
-						"threshold_pct":   math.Round(100 * sparsePlaceholderMaxFrac),
-						"hint":            "turn the points into a pattern (card-grid, icon-row, labeled-rows), add evidence or a takeaway, or merge the slide with its neighbour",
-					},
-				},
-			},
-			Action: "review",
-		})
+		out = append(out, sparsePlaceholderFinding(si, ci, item.PlaceholderID, len(paras), ph.Bounds.Height, frac))
 	}
 	return out
+}
+
+// sparseBodyParams are the text-fit parameters of a body item in its
+// placeholder. With no explicit size it judges the fill the engine will
+// produce: the body at the template size for the density, grown while a short
+// list fits, centring one that still fills under half of the placeholder
+// (generator.SparseBodyPlan). centred reports a slide the engine centres,
+// which is not top-heavy (go-slide-creator-a527w).
+func sparseBodyParams(ph *types.PlaceholderInfo, item *deckinput.ContentInput, paras []string, typeScale string) (params textfit.Params, centred bool) {
+	size := ph.FontSize
+	explicit := item.FontSize != nil && *item.FontSize > 0
+	if explicit {
+		size = int(*item.FontSize * 100)
+	}
+	if size <= 0 {
+		size = 1800
+	}
+	params = textfit.Params{
+		WidthEMU:    ph.Bounds.Width,
+		HeightEMU:   ph.Bounds.Height,
+		FontSizeHPt: size,
+		FontName:    ph.FontFamily,
+		Paragraphs:  paras,
+	}
+	if !explicit && ph.FontSize > 0 && ph.FontSize <= 4000 {
+		base, policy := generator.BodySizeForScale(ph.FontSize, len(paras), typeScale)
+		ceiling := generator.SparseBodyCeilingHPt(ph.FontSize, policy, typeScale)
+		planned, _, centred := generator.SparseBodyPlan(base, ceiling, params)
+		if centred && (ph.Anchor == "" || ph.Anchor == "t") && item.VerticalAlign == "" {
+			return params, true
+		}
+		params.FontSizeHPt = planned
+	}
+	return params, false
+}
+
+// sparsePlaceholderFinding is SPARSE_PLACEHOLDER for a body of nParas
+// paragraphs filling frac of its placeholder.
+func sparsePlaceholderFinding(si, ci int, placeholderID string, nParas int, boxEMU int64, frac float64) patterns.FitFinding {
+	return patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Path: slidepath.ContentIndex(si, ci),
+			Code: patterns.ErrCodeSparsePlaceholder,
+			Message: fmt.Sprintf("%d paragraph(s) fill about %.0f%% of the %.1fin-tall %s placeholder — the text sits at the top of a mostly empty slide",
+				nParas, 100*frac, float64(boxEMU)/types.EMUPerInch, placeholderID),
+			Fix: &patterns.FixSuggestion{
+				Kind: "add_detail_or_resize",
+				Params: map[string]any{
+					"text_height_pct": math.Round(100 * frac),
+					"threshold_pct":   math.Round(100 * sparsePlaceholderMaxFrac),
+					"hint":            "turn the points into a pattern (card-grid, icon-row, labeled-rows), add evidence or a takeaway, or merge the slide with its neighbour",
+				},
+			},
+		},
+		Action: "review",
+	}
 }
 
 // placeholderImbalanceFinding is VERTICAL_IMBALANCE for a bullet / text body

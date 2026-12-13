@@ -216,13 +216,7 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 		// than the measured one.
 		lineW := (fit.phaseWPt - fit.notchPt - 2*processGrid2RowLaneInsetPt) * processGrid2RowLaneFitFrac
 		linePt := func(items []string, size float64, text func(string) json.RawMessage) float64 {
-			h := 0.0
-			for _, item := range items {
-				lines := measuredLines(item, font, true, size, lineW)
-				h = math.Max(h, float64(lines)*size*contentLineHeight+processGrid2RowLaneLineInsetPt)
-				h = math.Max(h, writtenFitHeightPt(fonts, text(item), fit.phaseWPt, 0))
-			}
-			return math.Ceil(h)
+			return laneLineHeightPt(items, size, text, font, fonts, lineW, fit.phaseWPt)
 		}
 		if len(vals.ColumnHeaders) == n {
 			fit.headerRowPt = linePt(vals.ColumnHeaders, fit.headerPt, func(s string) json.RawMessage {
@@ -246,28 +240,7 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 		}
 		fit.availPt = areaH - fixed
 
-		for r, track := range [2]struct {
-			label  string
-			phases []string
-		}{{vals.Row1Label, vals.Row1Phases}, {vals.Row2Label, vals.Row2Phases}} {
-			need := writtenFitHeightPt(fonts, processGrid2RowLaneLabel(track.label, fit.labelPt, "lt1"), fit.labelRectPt(), 0)
-			for _, phase := range track.phases {
-				need = math.Max(need, writtenFitHeightPt(fonts, processGrid2RowLaneLabel(phase, fit.phasePt, "dk1"), fit.phaseRectPt(), 0))
-			}
-			fit.needs[r] = math.Ceil(need)
-		}
-		fit.fits = fit.needs[0]+fit.needs[1] <= fit.availPt+1
-		// Equal lanes, contentStretchMax x the taller need where the area
-		// has the room; lanes that cannot both take the taller need keep
-		// their own.
-		tallest := math.Max(fit.needs[0], fit.needs[1])
-		equal := clampPt(math.Round(tallest*contentStretchMax), processGrid2RowLaneMinHPt, processGrid2RowLaneMaxHPt)
-		equal = math.Floor(math.Min(equal, fit.availPt/2))
-		if equal >= tallest {
-			fit.rowPt = [2]float64{equal, equal}
-		} else {
-			fit.rowPt = fit.needs
-		}
+		fit.sizeLanes(fonts, vals)
 		return fit, false
 	}
 	for i, st := range steps {
@@ -287,6 +260,46 @@ func fitProcessGrid2RowLanes(ctx ExpandContext, vals *ProcessGrid2RowValues, ovr
 		}
 	}
 	return fit
+}
+
+// laneLineHeightPt is the height of the tallest of items set at size in a
+// phase column phaseWPt wide: the written fit, and never less than the lines
+// it takes in a face running wider than the measured one (lineW).
+func laneLineHeightPt(items []string, size float64, text func(string) json.RawMessage, font string, fonts pptx.ThemeFonts, lineW, phaseWPt float64) float64 {
+	h := 0.0
+	for _, item := range items {
+		lines := measuredLines(item, font, true, size, lineW)
+		h = math.Max(h, float64(lines)*size*contentLineHeight+processGrid2RowLaneLineInsetPt)
+		h = math.Max(h, writtenFitHeightPt(fonts, text(item), phaseWPt, 0))
+	}
+	return math.Ceil(h)
+}
+
+// sizeLanes sets the height each lane needs and the lane heights, in the
+// area left once the header and outcome rows are taken (availPt).
+func (f *processGrid2RowLaneFit) sizeLanes(fonts pptx.ThemeFonts, vals *ProcessGrid2RowValues) {
+	for r, track := range [2]struct {
+		label  string
+		phases []string
+	}{{vals.Row1Label, vals.Row1Phases}, {vals.Row2Label, vals.Row2Phases}} {
+		need := writtenFitHeightPt(fonts, processGrid2RowLaneLabel(track.label, f.labelPt, "lt1"), f.labelRectPt(), 0)
+		for _, phase := range track.phases {
+			need = math.Max(need, writtenFitHeightPt(fonts, processGrid2RowLaneLabel(phase, f.phasePt, "dk1"), f.phaseRectPt(), 0))
+		}
+		f.needs[r] = math.Ceil(need)
+	}
+	f.fits = f.needs[0]+f.needs[1] <= f.availPt+1
+	// Equal lanes, contentStretchMax x the taller need where the area
+	// has the room; lanes that cannot both take the taller need keep
+	// their own.
+	tallest := math.Max(f.needs[0], f.needs[1])
+	equal := clampPt(math.Round(tallest*contentStretchMax), processGrid2RowLaneMinHPt, processGrid2RowLaneMaxHPt)
+	equal = math.Floor(math.Min(equal, f.availPt/2))
+	if equal >= tallest {
+		f.rowPt = [2]float64{equal, equal}
+	} else {
+		f.rowPt = f.needs
+	}
 }
 
 // fitProcessGrid2RowLaneLabelCol sizes the row-label column so every label

@@ -635,52 +635,76 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 	// Big figures (a stat value, a KPI value) share one size: the smallest any
 	// of them needs to stay on one line in its frame, which the generator's own
 	// fit would not shrink to (it wraps "$48M" in a narrow column).
-	var figures []int
-	figurePt, figureFrom := 0.0, 0.0
+	var figures figureSizes
 	for _, f := range fields {
 		before := len(slide.Content)
 		links = append(links, appendSlotField(slide, in, l, f)...)
-		if binder.columns && len(slide.Content) > before && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
+		if len(slide.Content) == before {
+			continue
+		}
+		last := &slide.Content[len(slide.Content)-1]
+		if binder.columns && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
 			// Columns start on one line: the generator centres a short text in
 			// its placeholder, which would stagger columns of different length.
-			slide.Content[len(slide.Content)-1].VerticalAlign = "top"
+			last.VerticalAlign = "top"
 		}
-		if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") && len(slide.Content) > before {
+		if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") {
 			// Descriptions under figures start on one line: a short text in a
 			// tall frame would be centred and stagger across the columns.
-			slide.Content[len(slide.Content)-1].VerticalAlign = "top"
+			last.VerticalAlign = "top"
 		}
-		if box, ok := l.Boxes[f.Slot]; ok && len(slide.Content) > before {
-			if box.SingleLine {
-				if fits, pt := box.Fits(fieldParagraphs(f)); fits && pt > 0 {
-					figures = append(figures, len(slide.Content)-1)
-					figureFrom = box.Pt
-					if figurePt == 0 || pt < figurePt {
-						figurePt = pt
-					}
-				}
-				continue
-			}
-			raise, space := box.ListPlan(fieldParagraphs(f))
-			if len(f.Groups) > 0 && f.Text == "" && len(f.Bullets) == 0 {
-				raise, space = box.ListPlanGroups(f.Groups)
-			}
-			if raise > 0 {
-				slide.Content[len(slide.Content)-1].FontSize = &raise
-			}
-			if space > 0 {
-				slide.Content[len(slide.Content)-1].ParagraphSpace = &space
-			}
+		if box, ok := l.Boxes[f.Slot]; ok {
+			figures.size(slide, f, box)
 		}
 	}
-	if figurePt > 0 && figurePt < figureFrom-0.01 {
-		for _, i := range figures {
-			pt := figurePt
+	figures.apply(slide)
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links
+}
+
+// figureSizes collects the big figures of a bound slide: the content items
+// that sit on one line in their frame, the smallest size any of them needs and
+// the size their frames were drawn for.
+type figureSizes struct {
+	items      []int
+	pt, fromPt float64
+}
+
+// size sizes the slide's last content item, the field f in box: a single-line
+// figure is noted for the shared size, a list gets the box's list plan.
+func (z *figureSizes) size(slide *deckinput.SlideInput, f slotField, box SlotBox) {
+	last := len(slide.Content) - 1
+	if box.SingleLine {
+		if fits, pt := box.Fits(fieldParagraphs(f)); fits && pt > 0 {
+			z.items = append(z.items, last)
+			z.fromPt = box.Pt
+			if z.pt == 0 || pt < z.pt {
+				z.pt = pt
+			}
+		}
+		return
+	}
+	raise, space := box.ListPlan(fieldParagraphs(f))
+	if len(f.Groups) > 0 && f.Text == "" && len(f.Bullets) == 0 {
+		raise, space = box.ListPlanGroups(f.Groups)
+	}
+	if raise > 0 {
+		slide.Content[last].FontSize = &raise
+	}
+	if space > 0 {
+		slide.Content[last].ParagraphSpace = &space
+	}
+}
+
+// apply sets every noted figure to the shared size when it is below the one
+// the frames were drawn for.
+func (z *figureSizes) apply(slide *deckinput.SlideInput) {
+	if z.pt > 0 && z.pt < z.fromPt-0.01 {
+		for _, i := range z.items {
+			pt := z.pt
 			slide.Content[i].FontSize = &pt
 		}
 	}
-	links = append(links, applyTakeaway(slide, in)...)
-	return slide, links
 }
 
 func missingSlotReason(missing []slotField) string {

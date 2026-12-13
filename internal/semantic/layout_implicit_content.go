@@ -84,47 +84,10 @@ func mainBodies(s implicitShape, n int) ([]types.PlaceholderInfo, bool) {
 // Content render worse than their drawn patterns (docs/TEMPLATE_SPEC.md), so
 // they are not bound.
 func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLayouts) slides.KindLayouts {
-	var maxRight, maxBottom int64
-	for i := range analysis.Layouts {
-		for _, ph := range analysis.Layouts[i].Placeholders {
-			maxRight, maxBottom = max(maxRight, ph.Bounds.X+ph.Bounds.Width), max(maxBottom, ph.Bounds.Y+ph.Bounds.Height)
-		}
-	}
+	maxRight, maxBottom := layoutsExtent(analysis)
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
-	// pick is the layout the engine would choose for a plain slide of the
-	// canonical name, among the layouts that read as a page of text: the
-	// title above the body and as wide as it, a body that fills the page,
-	// and the lightest background (a colour-block variant of the same
-	// layout is not the deck's plain page).
 	pick := func(canonical string, n int, titleBeside bool) (*types.LayoutMetadata, []types.PlaceholderInfo) {
-		var cands []types.LayoutMetadata
-		bodiesOf := map[string][]types.PlaceholderInfo{}
-		for _, lm := range analysis.Layouts {
-			if !onPrimary(lm) || purposeLayout(lm.Name) {
-				continue
-			}
-			s := shapeOf(&lm)
-			if s.title != 1 || s.other > 0 || s.image+s.chart+s.table > 0 {
-				continue
-			}
-			bodies, ok := mainBodies(s, n)
-			if !ok || !pageOfText(&lm, bodies, maxRight, maxBottom, titleBeside) {
-				continue
-			}
-			cands = append(cands, lm)
-			bodiesOf[lm.ID] = bodies
-		}
-		cands = lightestBackground(cands)
-		id, ok := layout.ResolveCanonicalLayoutIDStrict(canonical, cands)
-		if !ok {
-			return nil, nil
-		}
-		for i := range cands {
-			if cands[i].ID == id {
-				return &cands[i], bodiesOf[id]
-			}
-		}
-		return nil, nil
+		return pickPageOfText(analysis, onPrimary, maxRight, maxBottom, canonical, n, titleBeside)
 	}
 	entry := func(lm *types.LayoutMetadata) slides.KindLayout {
 		return slides.KindLayout{
@@ -196,6 +159,53 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		}
 	}
 	return cat
+}
+
+// layoutsExtent is the far right and bottom edge any placeholder of any
+// layout reaches.
+func layoutsExtent(analysis *types.TemplateAnalysis) (maxRight, maxBottom int64) {
+	for i := range analysis.Layouts {
+		for _, ph := range analysis.Layouts[i].Placeholders {
+			maxRight, maxBottom = max(maxRight, ph.Bounds.X+ph.Bounds.Width), max(maxBottom, ph.Bounds.Y+ph.Bounds.Height)
+		}
+	}
+	return maxRight, maxBottom
+}
+
+// pickPageOfText is the layout the engine would choose for a plain slide of
+// the canonical name, among the layouts that read as a page of text: the
+// title above the body and as wide as it, a body that fills the page, and the
+// lightest background (a colour-block variant of the same layout is not the
+// deck's plain page). It returns the n text placeholders it binds.
+func pickPageOfText(analysis *types.TemplateAnalysis, onPrimary func(types.LayoutMetadata) bool, maxRight, maxBottom int64, canonical string, n int, titleBeside bool) (*types.LayoutMetadata, []types.PlaceholderInfo) {
+	var cands []types.LayoutMetadata
+	bodiesOf := map[string][]types.PlaceholderInfo{}
+	for _, lm := range analysis.Layouts {
+		if !onPrimary(lm) || purposeLayout(lm.Name) {
+			continue
+		}
+		s := shapeOf(&lm)
+		if s.title != 1 || s.other > 0 || s.image+s.chart+s.table > 0 {
+			continue
+		}
+		bodies, ok := mainBodies(s, n)
+		if !ok || !pageOfText(&lm, bodies, maxRight, maxBottom, titleBeside) {
+			continue
+		}
+		cands = append(cands, lm)
+		bodiesOf[lm.ID] = bodies
+	}
+	cands = lightestBackground(cands)
+	id, ok := layout.ResolveCanonicalLayoutIDStrict(canonical, cands)
+	if !ok {
+		return nil, nil
+	}
+	for i := range cands {
+		if cands[i].ID == id {
+			return &cands[i], bodiesOf[id]
+		}
+	}
+	return nil, nil
 }
 
 // tableZoneShare is the share of the drawn grid's zone a body frame must span
