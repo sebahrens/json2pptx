@@ -737,7 +737,23 @@ func (lc *LineChart) drawAxes(plotArea Rect, xScale Scale, yScale *LinearScale, 
 func (lc *LineChart) drawLines(data ChartData, plotArea Rect, xScale Scale, yScale *LinearScale, colors []Color) {
 	b := lc.builder
 
+	// A filled band is measured from zero, not from the plot's bottom edge:
+	// when a value is negative the domain reaches down to the minimum, so the
+	// bottom edge is not zero (go-slide-creator-7it5s). The zero level is
+	// drawn when the domain spans it.
 	baseY := plotArea.Y + plotArea.H
+	zeroScale := NewLinearScale(yScale.domainMin, yScale.domainMax)
+	zeroScale.SetRangeLinear(plotArea.Y+plotArea.H, plotArea.Y)
+	if yScale.domainMin < 0 {
+		zeroV := math.Min(0, yScale.domainMax)
+		baseY = zeroScale.Scale(zeroV)
+		if yScale.domainMax > 0 {
+			b.Push()
+			b.SetStrokeColor(b.style.Palette.TextSecondary).SetStrokeWidth(0.75)
+			b.DrawLine(plotArea.X, baseY, plotArea.X+plotArea.W, baseY)
+			b.Pop()
+		}
+	}
 
 	// Show enough decimals for the labels to be distinct (go-slide-creator-66qb).
 	lineValueFormat := autoValueFormat(lc.config.ValueFormat, chartDataValues(data))
