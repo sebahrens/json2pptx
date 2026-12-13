@@ -159,7 +159,7 @@ func generationRefusalDiagnostics(err error) []diagnostics.Diagnostic {
 		if errors.As(err, &unreadable) && unreadable != nil {
 			for _, also := range unreadable.Also {
 				f := patterns.FitFinding{ValidationError: *also, Action: "refuse"}
-				if idx := slidepath.SlideIndex(also.Path); idx >= 0 {
+				if idx := slidepath.SlideIndex(also.Path); idx >= 0 && !strings.HasPrefix(f.Message, "slide ") {
 					f.Message = fmt.Sprintf("slide %d: %s", idx+1, f.Message)
 				}
 				fs = append(fs, f)
@@ -245,6 +245,7 @@ func generationRefusals(input *PresentationInput, analysis *types.TemplateAnalys
 		if _, location := locateRefusal(input, specs, analysis.Layouts, nil, loss); location != "" {
 			loss.Message = location + ": " + loss.Message
 		}
+		relocateAlsoRefusals(input, specs, analysis.Layouts, nil, err)
 	}
 	if ds := generationRefusalDiagnostics(err); len(ds) > 0 {
 		return ds

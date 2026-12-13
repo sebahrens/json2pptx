@@ -12,6 +12,7 @@ package generator
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/textfit"
@@ -107,6 +108,16 @@ const (
 func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitFinding {
 	if len(input.Paragraphs) == 0 || input.WidthEMU <= 0 || input.HeightEMU <= 0 {
 		return nil
+	}
+
+	if input.TextRole == tokens.TextRoleBody {
+		// The render drops text from a box this narrow and says so
+		// (CONTENT_DROPPED, go-slide-creator-s1f4t); predicting a shrink for it
+		// would contradict that.
+		floorPt := float64(FramedMinReadableHPt(input.ViewingMode, input.TextRole, input.Frame)) / 100
+		if _, narrow := narrowTextBox(input.WidthEMU, 91440, 91440, floorPt, strings.Fields(strings.Join(input.Paragraphs, " ")), input.FontName); narrow {
+			return nil
+		}
 	}
 
 	paraCount := len(input.Paragraphs)

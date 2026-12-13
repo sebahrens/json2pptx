@@ -558,6 +558,10 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 		if item.Link != nil {
 			item.linkMarker = contentLinkMarker(j)
 		}
+		if warning, dropped := ctx.dropTextForNarrowBox(shape, item, layoutID, slideIndex, j); dropped {
+			warnings = append(warnings, warning)
+			continue
+		}
 		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeForLayout(layoutID).bodyFont, autofitOpts...); err != nil {
 			warnings = append(warnings, err.Error())
 		} else {

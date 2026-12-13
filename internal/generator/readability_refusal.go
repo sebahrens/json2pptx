@@ -55,8 +55,10 @@ func (ctx *singlePassContext) readabilityRefusal(slides []SlideSpec) *Readabilit
 		}
 		located := finding.ValidationError
 		evidence := ctx.readabilityEvidenceFor(finding)
+		advice := ctx.refusalAdvice(finding, slides)
 		ctx.authorNativeRefusal(&located)
 		readability := SourcePreservingParagraphRepair(located, slides)
+		readability.Message += advice
 		if refusal == nil {
 			refusal = &ReadabilityRefusal{Loss: &readability, Evidence: evidence}
 			continue
