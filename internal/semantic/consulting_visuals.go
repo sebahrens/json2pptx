@@ -3,6 +3,7 @@ package semantic
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -70,6 +71,16 @@ func registerConsultingVisualKind(kind SlideKind, name string) {
 			shapes[key] = shapeString
 		}
 	}
+	if kind == KindImageHero {
+		// image takes a path or URL string wherever the picture kinds do
+		// (go-slide-creator-czhzi); consultingVisualValues turns it into the
+		// pattern's {path|url} object.
+		shapes["image"] = shapeStringOrObject
+		if f, ok := fields["image"]; ok {
+			f.desc = "The picture: a path or url string, or {path|url, alt}. " + f.desc
+			fields["image"] = f
+		}
+	}
 	kindPayloadFields[kind] = fields
 	kindFieldShapes[kind] = shapes
 	slideKindRegistry[kind] = KindInfo{Kind: kind, Summary: p.Description(), RequiredFields: append([]string{"title"}, values.RequiredNames()...), TypicalFields: []string{"takeaway"}}
@@ -92,6 +103,11 @@ func registerConsultingVisualKind(kind SlideKind, name string) {
 	for key, value := range vals {
 		example[key] = value
 	}
+	// A figure-led example carries its source, as the slide it models must
+	// (go-slide-creator-qjk6z).
+	if kind == KindBulletChart || kind == KindHeatmap {
+		example["source"] = "FY26 management accounts"
+	}
 	kindExamples[kind] = example
 }
 func consultingVisualValues(kind SlideKind, body map[string]any) map[string]any {
@@ -103,6 +119,16 @@ func consultingVisualValues(kind SlideKind, body map[string]any) map[string]any 
 	for key := range p.Schema().Property("values").Properties() {
 		if v, set := body[key]; set {
 			values[key] = v
+		}
+	}
+	if kind == KindImageHero {
+		if img, ok := values["image"].(string); ok {
+			img = strings.TrimSpace(img)
+			ref := map[string]any{"path": img}
+			if lower := strings.ToLower(img); strings.HasPrefix(lower, "http:") || strings.HasPrefix(lower, "https:") {
+				ref = map[string]any{"url": img}
+			}
+			values["image"] = ref
 		}
 	}
 	return values
