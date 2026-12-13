@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/rhythm"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // --- Tool definition ---
@@ -39,13 +40,13 @@ Returns per-slide fingerprints, pattern run detection, a density coefficient of 
 // --- Handler ---
 
 func handleAnalyzeDeckRhythm(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	return analyzeDeckRhythmCall(ctx, request, false)
+	return analyzeDeckRhythmCall(ctx, request, false, nil)
 }
 
 // analyzeDeckRhythmCall runs the analysis. sectionsDeclined reports a deck
 // whose DeckSpec set meta.chrome.tracker: false; a raw presentation says the
 // same with chrome.tracker: false (go-slide-creator-th6o9).
-func analyzeDeckRhythmCall(ctx context.Context, request mcp.CallToolRequest, sectionsDeclined bool) (*mcp.CallToolResult, error) {
+func analyzeDeckRhythmCall(ctx context.Context, request mcp.CallToolRequest, sectionsDeclined bool, layoutsFor func(template string) []types.LayoutMetadata) (*mcp.CallToolResult, error) {
 	jsonStr, paramErr := objectParamAsJSON(request, "presentation")
 	if paramErr != nil {
 		return paramErr, nil
@@ -74,7 +75,11 @@ func analyzeDeckRhythmCall(ctx context.Context, request mcp.CallToolRequest, sec
 	if json.Unmarshal([]byte(jsonStr), &declared) == nil && declared.Chrome.Tracker != nil && !*declared.Chrome.Tracker {
 		sectionsDeclined = true
 	}
-	result := analyzeDeckRhythmWith(input.Slides, input.AccentStrategy, rhythm.Options{SectionsDeclined: sectionsDeclined})
+	var layouts []types.LayoutMetadata
+	if layoutsFor != nil && input.Template != "" {
+		layouts = layoutsFor(input.Template)
+	}
+	result := analyzeDeckRhythmOnLayouts(input.Slides, input.AccentStrategy, rhythm.Options{SectionsDeclined: sectionsDeclined}, layouts)
 
 	return mcpOK(ctx, result)
 }
@@ -88,7 +93,17 @@ func (mc *mcpConfig) handleAnalyzeDeckRhythm(ctx context.Context, request mcp.Ca
 	if err := json.Unmarshal([]byte(jsonStr), &presentation); err != nil {
 		return argInvalidJSON("presentation", fmt.Sprintf("invalid JSON: %v", err), "object", nil, nil), nil
 	}
-	return analyzeDeckRhythmCall(ctx, mcpRequestWithArgs(map[string]any{"presentation": presentation}), mc.deckDeclinesSections(request))
+	return analyzeDeckRhythmCall(ctx, mcpRequestWithArgs(map[string]any{"presentation": presentation}), mc.deckDeclinesSections(request), mc.rhythmLayouts)
+}
+
+// rhythmLayouts reads a template's layouts for the rhythm analysis; nil when
+// the template cannot be resolved (the analysis then ignores layouts).
+func (mc *mcpConfig) rhythmLayouts(templateName string) []types.LayoutMetadata {
+	layouts, diag := semanticTemplateLayouts(templateName, mc.templatesDir, mc.cache)
+	if diag != nil {
+		return nil
+	}
+	return layouts
 }
 
 // deckDeclinesSections reports whether the call's deck_id names a DeckSpec
@@ -125,12 +140,39 @@ func analyzeDeckRhythmWithStrategy(slides []SlideInput, accentStrategy string) *
 // analyzeDeckRhythmWith is analyzeDeckRhythmWithStrategy with the deck-level
 // options the caller knows.
 func analyzeDeckRhythmWith(slides []SlideInput, accentStrategy string, opts rhythm.Options) *rhythm.Result {
+	return analyzeDeckRhythmOnLayouts(slides, accentStrategy, opts, nil)
+}
+
+// rhythmLayoutClasses names, per slide, the design of the layout the slide is
+// drawn on: the explicit layout_id, else the layout the engine selects, reduced
+// to its placeholder geometry (rhythm.LayoutClasses). Without the template's
+// layouts every class is "" and no layout tells slides apart.
+func rhythmLayoutClasses(slides []SlideInput, layouts []types.LayoutMetadata) []string {
+	out := make([]string, len(slides))
+	if len(layouts) == 0 {
+		return out
+	}
+	classes := rhythm.LayoutClasses(layouts)
+	for i, l := range predictSlideLayouts(&PresentationInput{Slides: slides}, layouts) {
+		if l != nil {
+			out[i] = classes[l.ID]
+		}
+	}
+	return out
+}
+
+// analyzeDeckRhythmOnLayouts is analyzeDeckRhythmWith given the template's
+// layouts, so slides on layouts of one geometry read as one design whether the
+// author named the layout or the engine chose it (go-slide-creator-rp0cu).
+func analyzeDeckRhythmOnLayouts(slides []SlideInput, accentStrategy string, opts rhythm.Options, layouts []types.LayoutMetadata) *rhythm.Result {
+	classes := rhythmLayoutClasses(slides, layouts)
 	strategy := patterns.AccentStrategy(accentStrategy)
 	sectionIndices := slideSectionIndices(slides, nil)
 	backMatter := deckBackMatter(slides, nil)
 	rhythmSlides := make([]rhythm.Slide, len(slides))
 	for i, s := range slides {
 		rhythmSlides[i] = toRhythmSlide(s)
+		rhythmSlides[i].LayoutClass = classes[i]
 		rhythmSlides[i].Appendix = backMatter[i]
 		if s.Pattern != nil {
 			rhythmSlides[i].PatternAccent = rhythmPatternAccent(s.Pattern, strategy, i, sectionIndices[i])

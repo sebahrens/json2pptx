@@ -25,7 +25,13 @@ import (
 // Slide is the minimal per-slide projection the analyzer needs. Callers build
 // it from their own input types; the analyzer never sees the full JSON schema.
 type Slide struct {
-	LayoutID        string
+	LayoutID string
+	// LayoutClass names the design the slide's RESOLVED layout (the explicit
+	// layout_id, else the one the engine selects) belongs to: layouts with the
+	// same placeholder geometry share a class (see LayoutClasses). Run keys use
+	// it, never the bare LayoutID, so the same output always gets the same
+	// verdict; "" when the layout is unknown.
+	LayoutClass     string
 	PaneCount       int
 	VisualSide      string
 	SplitPct        float64
@@ -323,8 +329,8 @@ func fingerprint(idx int, s Slide) SlideInfo {
 		switch {
 		case s.SlideType != "" && s.SlideType != "content":
 			info.Pattern = s.SlideType
-		case s.LayoutID != "":
-			info.Pattern = "layout:" + s.LayoutID
+		case s.LayoutClass != "":
+			info.Pattern = "layout:" + s.LayoutClass
 		default:
 			info.Pattern = "content"
 		}

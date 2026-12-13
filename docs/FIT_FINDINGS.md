@@ -3134,6 +3134,15 @@ to bypass a refusal, discard content, or lower the readability floor.
 Generated from the canonical registry. After changing registry metadata, run
 `go test ./cmd/json2pptx -run '^TestFitFindingsDocCoversDescribeCatalog$' -update-fit-appendix`.
 
+## DECK_MONOTONY: when it fires and what blocks
+
+Rule (go-slide-creator-rp0cu, u2xzy, tmd0n):
+
+- A run is consecutive argument slides (title, section and appendix back-matter slides never join) with one **shape**: the pattern name, else the content types they carry.
+- Text and picture slides are told apart by their **design**: the layout the slide is RESOLVED to, whether the author wrote `layout_id` or the engine chose it, reduced to its placeholder geometry (same box count, types and positions within 0.15 in). Colour variants of one layout are one design; writing `layout_id` on some slides, or alternating the ids of same-geometry layouts, does not end a run. The same generated output always gets the same verdict.
+- Four or five slides of one shape raise `review`; six or more raise `refuse` (blocking), unless the run's charts or diagrams differ in type. Parts of one continued exhibit (`(1/2)`, `(cont.)`) count once.
+- `describe_finding DECK_MONOTONY` reports `blocks: sometimes`: advisory below six slides, an error from six. The composition axis of the quality gate (`composition < min_composition_score`) applies the same design identity.
+
 <!-- BEGIN GENERATED: describe_finding reference -->
 
 ### `AMBIGUOUS_CANONICAL_ROLE`

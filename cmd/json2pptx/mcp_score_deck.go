@@ -548,12 +548,12 @@ func extractAllowDegradedScoring(request mcp.CallToolRequest) bool {
 
 // compositionAxis runs analyze_deck_rhythm on the input slides and converts
 // the result into a CompositionResult for the score_deck response.
-func compositionAxis(slides []SlideInput) *deterministic.CompositionResult {
+func compositionAxis(slides []SlideInput, layouts ...types.LayoutMetadata) *deterministic.CompositionResult {
 	if len(slides) == 0 {
 		return nil
 	}
 
-	rhythm := analyzeDeckRhythm(slides)
+	rhythm := analyzeDeckRhythmOnLayouts(slides, "", rhythmpkg.Options{}, layouts)
 	compositionScore := rhythm.CompositionScore
 
 	// Always non-nil so JSON marshals as [] (not null) when no diagnostics.
