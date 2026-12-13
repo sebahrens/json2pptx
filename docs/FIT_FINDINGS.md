@@ -3589,7 +3589,7 @@ No layout in this template can host the slide's declared slide_type.
 The slide's layout sets vertical text, so its title or body renders rotated.
 
 - **Severity:** info
-- **When emitted:** slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose title or body placeholder is vertical (type vertTx or vertTitleAndTx, a vertical bodyPr or orient=vert). Such layouts are never chosen by auto selection, as a fallback or by a canonical id; only naming one reaches it.
+- **When emitted:** slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose title or main body (its largest text placeholder) is vertical (type vertTx or vertTitleAndTx, a vertical bodyPr or orient=vert); a rotated side label, row label or thin rule in a small text placeholder does not count. Such layouts are never chosen by auto selection, as a fallback or by a canonical id; only naming one reaches it.
 - **Action:** Drop layout_id, or use a canonical id such as content, so a horizontal layout is chosen. Keep the layout only for vertical-script text (CJK) the template meant it for.
 
 ### `LIBREOFFICE_TIMEOUT`

@@ -226,7 +226,11 @@ func resolveCanonicalLayoutID(name string, layouts []types.LayoutMetadata, fallb
 
 	// Last: the layout's display name (<p:cSld name>), when it is unique.
 	if id, candidates := ResolveLayoutDisplayName(name, layouts); id != "" && len(candidates) == 0 {
-		return id, true
+		// A layout merely NAMED like a role that needs a heading box is not that
+		// role when it has none (go-slide-creator-lt3vw).
+		if l := findLayoutByID(layouts, id); !(needsHeadingSlot(normalized) && l != nil && !HasHeadingSlot(*l, normalized == "closing")) {
+			return id, true
+		}
 	}
 
 	return name, false
@@ -392,6 +396,9 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 	if needsTextSlot(canonical) {
 		candidates = textCapable(candidates)
 	}
+	if needsHeadingSlot(canonical) {
+		candidates = headingCapable(candidates, canonical == "closing")
+	}
 	if len(candidates) == 0 {
 		return "", false
 	}
@@ -548,6 +555,65 @@ func hasVisibleTitle(l types.LayoutMetadata) bool {
 		}
 	}
 	return false
+}
+
+// needsHeadingSlot reports the roles whose slide title must land in a box that
+// can hold a heading: the divider and the closing page (go-slide-creator-lt3vw).
+func needsHeadingSlot(canonical string) bool {
+	return canonical == "section" || canonical == "closing"
+}
+
+// numberFrameMaxChars is the largest capacity of a section-number frame: a
+// decorative ordinal ("01") at 100-200pt holds a couple of characters, while a
+// large divider heading in a body box holds a line.
+const numberFrameMaxChars = 6
+
+// HasHeadingSlot reports whether a layout can carry the title of the role: a
+// divider or closing page takes a title or body slot (a section-header layout
+// may carry its title in the body, go-slide-creator-w0irx), a divider also a
+// subtitle (the closing's title is addressed to a title or body slot, so a
+// subtitle-only closing fails to generate), unless the slot is only the
+// section-number frame, where the title would be written over the "01"
+// ordinal (go-slide-creator-lt3vw). A layout with no placeholder data is not
+// judged.
+func HasHeadingSlot(l types.LayoutMetadata, closing bool) bool {
+	if len(l.Placeholders) == 0 {
+		return !slices.Contains(l.Tags, "blank")
+	}
+	for _, ph := range l.Placeholders {
+		if types.IsDisclosurePlaceholder(ph) {
+			continue
+		}
+		switch ph.Type {
+		case types.PlaceholderTitle:
+			return true
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderSubtitle:
+			numberFrame := ph.Role == types.PlaceholderRoleSectionNumber && ph.MaxChars <= numberFrameMaxChars
+			if !numberFrame && !(closing && ph.Type == types.PlaceholderSubtitle) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func findLayoutByID(layouts []types.LayoutMetadata, id string) *types.LayoutMetadata {
+	for i := range layouts {
+		if layouts[i].ID == id {
+			return &layouts[i]
+		}
+	}
+	return nil
+}
+
+func headingCapable(candidates []types.LayoutMetadata, closing bool) []types.LayoutMetadata {
+	var out []types.LayoutMetadata
+	for _, c := range candidates {
+		if HasHeadingSlot(c, closing) {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // textCapable keeps the candidates with a title, body, content or subtitle slot.
