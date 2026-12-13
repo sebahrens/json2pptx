@@ -19,6 +19,9 @@ const (
 	tableGrowTypeFill = 0.85
 	// tableGrowTargetFill is the fill the row pitch grows towards.
 	tableGrowTargetFill = 0.78
+	// tableGrowPitchFill is the fill the row pitch grows towards for a table
+	// that opts in with TableSpec.GrowRowPitch (a responsibility matrix).
+	tableGrowPitchFill = 0.9
 	// tableGrowMaxRowScale caps the row-pitch growth.
 	tableGrowMaxRowScale = 1.6
 	// tableGrowTopShare is the share of the spare height left above a grown
@@ -57,8 +60,12 @@ type tableGrowth struct {
 // reads config.DefaultSize as the current size and never mutates config.
 func planTableGrowth(table *types.TableSpec, config TableRenderConfig, colWidths []int64, base tableRowPlan) (tableGrowth, bool) {
 	height := config.Bounds.Height
-	if config.GrowMaxFont <= config.DefaultSize || height <= 0 || base.HiddenRows > 0 ||
-		float64(base.TotalHeight) >= tableGrowBelowFill*float64(height) {
+	belowFill, target := tableGrowBelowFill, tableGrowTargetFill
+	if table.GrowRowPitch {
+		belowFill, target = tableGrowPitchFill, tableGrowPitchFill
+	}
+	if (config.GrowMaxFont <= config.DefaultSize && !table.GrowRowPitch) || height <= 0 || base.HiddenRows > 0 ||
+		float64(base.TotalHeight) >= belowFill*float64(height) {
 		return tableGrowth{}, false
 	}
 	best := tableGrowth{fontSize: config.DefaultSize, colWidth: colWidths, plan: base}
@@ -76,7 +83,7 @@ func planTableGrowth(table *types.TableSpec, config TableRenderConfig, colWidths
 		}
 		best = tableGrowth{fontSize: size, colWidth: widths, plan: plan}
 	}
-	best.plan = growTableRowPitch(best.plan, height)
+	best.plan = growTableRowPitch(best.plan, height, target)
 	if !config.growFromTop {
 		best.offsetY = int64(tableGrowTopShare * float64(max(height-best.plan.TotalHeight, 0)))
 	}
@@ -110,14 +117,14 @@ func tableGrowKeepsLines(base, grown tableRowPlan, baseSize, size int) bool {
 	return true
 }
 
-// growTableRowPitch scales every row of plan towards tableGrowTargetFill of
+// growTableRowPitch scales every row of plan towards target (a share) of
 // the cell, at most tableGrowMaxRowScale. The text sits mid-row, so a taller
 // row only adds air around it.
-func growTableRowPitch(plan tableRowPlan, height int64) tableRowPlan {
+func growTableRowPitch(plan tableRowPlan, height int64, target float64) tableRowPlan {
 	if plan.TotalHeight <= 0 {
 		return plan
 	}
-	scale := min(tableGrowMaxRowScale, tableGrowTargetFill*float64(height)/float64(plan.TotalHeight))
+	scale := min(tableGrowMaxRowScale, target*float64(height)/float64(plan.TotalHeight))
 	if scale <= 1 {
 		return plan
 	}

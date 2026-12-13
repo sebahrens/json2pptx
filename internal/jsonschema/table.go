@@ -27,7 +27,9 @@ type TableInput struct {
 	// MinimumFontSize is an internal readable floor set by measured native matrices.
 	MinimumFontSize int `json:"-"`
 	// MaxFontSize caps the table's grow-to-fill step (hundredths of a point).
-	MaxFontSize      int                `json:"-"`
+	MaxFontSize int `json:"-"`
+	// GrowRowPitch lets the row pitch fill the cell when the type cannot grow.
+	GrowRowPitch     bool               `json:"-"`
 	ColumnWidths     []float64          `json:"column_widths,omitempty"`
 	Headers          []string           `json:"headers"`
 	Rows             [][]TableCellInput `json:"rows"`
@@ -48,6 +50,7 @@ func (t *TableInput) ToTableSpec() *types.TableSpec {
 		Headers:          t.Headers,
 		MinimumFontSize:  t.MinimumFontSize,
 		MaxFontSize:      t.MaxFontSize,
+		GrowRowPitch:     t.GrowRowPitch,
 		ColumnWidths:     t.ColumnWidths,
 		ColumnAlignments: t.ColumnAlignments,
 		Alt:              t.Alt,
