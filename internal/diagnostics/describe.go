@@ -108,7 +108,7 @@ var codeMetas = []patterns.FindingMeta{
 	briefMeta("RENDER_EVIDENCE_INCOMPLETE", "Render-time scoring evidence is incomplete.", "The score, repair, or make-deck render pass fails; only static findings are available.", "Inspect render_evidence.stage and detail, fix the render failure, and rerun the score before trusting the quality gate.", describeSeverityRefuse),
 	briefMeta("LAYOUT.MISSING_ROLE", "The template has no layout for one of the four canonical content families (title slide, section divider, one-content, Q&A / closing).", "examine_template reports TPL.LAYOUT.MISSING_ROLE once per absent family, with details.family and details.expected_layout_type; the finding is a warning, not a refusal.", "Slide kinds that need the missing family cannot resolve a native layout: title, section and closing slides fall back to synthesis where supported, otherwise pick another kind. Add a layout of that family to the template (the get_started(task=onboard-template) sequence lists the required roles) and re-run examine_template.", describeSeverityReview),
 	briefMeta("palette_drift", "Rendered colors drift from the template theme palette.", "The palette audit finds a rendered color outside its allowed theme-color tolerance.", "Inspect the reported color pair and replace the drifting color with the nearest intended theme color.", describeSeverityReview),
-	briefMeta("UNSUPPORTED_INLINE_MARKUP", "A text field contains inline markup the renderer does not support.", "Input validation encounters unsupported markup in authored text.", "Remove or convert the markup to supported plain text or rich-text fields.", describeSeverityRefuse),
+	briefMeta("UNSUPPORTED_INLINE_MARKUP", "A text field contains inline markup the renderer does not support.", "Input validation encounters unsupported markup in authored text. Advisory (action review, info in the envelope): the deck still renders and the tag prints literally on the slide.", "Remove or convert the markup to supported plain text or rich-text fields.", describeSeverityReview),
 	briefMeta("OOXML_ZERO_EXTENT", "An output shape has zero width or height.", "Structural output validation finds a zero-sized DrawingML extent.", "Give the affected shape positive width and height, then regenerate and validate the PPTX.", describeSeverityRefuse),
 	briefMeta("RESUME_TOKEN_MISMATCH", "The resume token does not match the current deck or loop state.", "An auto-repair or make-deck continuation receives a stale or unrelated token.", "Restart the loop with the current deck and its matching resume token.", describeSeverityRefuse),
 	briefMeta("STALE_REVISION", "The deck changed since this call loaded it, so the request was not applied.", "A deck_id patch loses a race with another call on the same handle, repair_slide gets an expected_revision that is no longer current, a stored deck expires mid-call, or generate_presentation replays an idempotency_key cached for an earlier revision.", "Reload the deck by deck_id (no patch) to get its current revision, re-apply the edit, and retry; for generate_presentation use a fresh idempotency_key.", describeSeverityRefuse),
@@ -1251,7 +1251,7 @@ var codeMetas = []patterns.FindingMeta{
 	{
 		Code:        CodeSemanticImageMissing,
 		Summary:     "An image_case slide has no image, so a dashed placeholder box renders where the picture belongs.",
-		Severity:    describeSeverityReview,
+		Severity:    describeSeverityRefuse,
 		WhenEmitted: "semantic validation finds an image_case with none of image / photo / screenshot (a path, URL, or {path|url, alt} object) regardless of image_label or placeholder labels. Draft rendering is allowed under warn/off, but DeckSpec delivery surfaces report a blocking error; strict validation refuses it.",
 		RemediationSteps: []string{
 			"Set image (or photo / screenshot) to the picture's path or URL.",
@@ -1297,8 +1297,8 @@ var codeMetas = []patterns.FindingMeta{
 	{
 		Code:        CodeSemanticFieldType,
 		Summary:     "A payload field is present but has the wrong JSON type for its slide kind.",
-		Severity:    describeSeverityReview,
-		WhenEmitted: "semantic validation finds a field whose value is not the type its kind's compiler reads — e.g. a numeric or boolean title, or points/steps/columns supplied as a scalar instead of an array. The compiler silently drops wrong-typed values, so the content would otherwise vanish without a finding. Promoted to an error under strict validation.",
+		Severity:    describeSeverityRefuse,
+		WhenEmitted: "Either a warning (the generic notice that the compiler drops a wrong-typed value) or an error (the kind's own check, e.g. \"bridge unit must be a string\", a sticker over 20 characters, a malformed column_widths); both can appear at one path and the error blocks. semantic validation finds a field whose value is not the type its kind's compiler reads — e.g. a numeric or boolean title, or points/steps/columns supplied as a scalar instead of an array. The compiler silently drops wrong-typed values, so the content would otherwise vanish without a finding. Promoted to an error under strict validation.",
 		RemediationSteps: []string{
 			"Give the field at path the expected type: a string for title/subtitle/takeaway/insight/source/recommendation, an array for points/steps/phases/columns/options/insights/kpis.",
 			"For list fields, wrap a single value in an array (e.g. \"points\": [\"one point\"] rather than \"points\": \"one point\").",

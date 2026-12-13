@@ -1374,6 +1374,22 @@ func ganttTimelineContentCells(p *PatternInput) (int, bool) {
 	return 2 * len(stops), true
 }
 
+// dotsTimelineContentCells returns the content-cell count of a dots-style
+// timeline-horizontal: a date, a dot and a label per stop. The spacer and axis
+// cells between stops follow the date spacing, not what the author wrote, so a
+// four-stop timeline spanning years is not "51 cells"
+// (go-slide-creator-d2by2).
+func dotsTimelineContentCells(p *PatternInput) (int, bool) {
+	if p == nil || p.Name != "timeline-horizontal" || TimelineHorizontalStyle(p.Overrides) != "dots" {
+		return 0, false
+	}
+	var stops []json.RawMessage
+	if json.Unmarshal(p.Values, &stops) != nil {
+		return 0, false
+	}
+	return 3 * len(stops), true
+}
+
 func CollectGridOccupancyFindings(input *PresentationInput) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 
@@ -1462,6 +1478,8 @@ func patternContentSlots(patternName string, p *PatternInput, grid *ShapeGridInp
 		slots -= len(grid.Rows)
 	}
 	if n, ok := ganttTimelineContentCells(p); ok {
+		slots = n
+	} else if n, ok := dotsTimelineContentCells(p); ok {
 		slots = n
 	}
 	switch patternName {

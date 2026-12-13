@@ -160,7 +160,15 @@ func (m TitleMeasurement) FitFinding(path string) *patterns.FitFinding {
 		return generator.DetectSectionTitleFloor(path, m.input)
 	}
 	if m.Overflow {
-		return generator.DetectTitleOverflow(path, m.input)
+		f := generator.DetectTitleOverflow(path, m.input)
+		// One budget for one title: the shorten_title target is the length
+		// title_wraps accepts (the comfort scale), not the longest prefix that
+		// still fits at the autofit floor, which lands in title_wraps next
+		// (go-slide-creator-b6u59).
+		if f != nil && f.Fix != nil && m.MaxChars > 0 {
+			f.Fix.Params["max_chars"] = m.MaxChars
+		}
+		return f
 	}
 	return &patterns.FitFinding{
 		ValidationError: patterns.ValidationError{

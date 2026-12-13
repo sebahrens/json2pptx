@@ -83,6 +83,20 @@ func applyReduceText(input *PresentationInput, slideIdx int, params map[string]a
 	if modified {
 		return appliedFix{Kind: "reduce_text", Applied: true}
 	}
+	// A pattern-value length finding (INPUT.max_length) names the authored
+	// value by pointer: shorten that value in place.
+	if strings.Contains(targetPath, "/pattern/values/") {
+		maxChars := intParam(params, "max_chars")
+		if maxChars <= 0 {
+			maxChars = intParam(params, "max_length")
+		}
+		if maxChars > 0 {
+			if fix, ok := reducePatternValueText(input, slideIdx, targetPath, maxChars, params); ok {
+				fix.Kind = "reduce_text"
+				return fix
+			}
+		}
+	}
 	return reduceTextNoTarget(slide, slideIdx, targetPath, params)
 }
 

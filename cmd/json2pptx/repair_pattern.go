@@ -36,6 +36,13 @@ func applySplitAtRow(input *PresentationInput, slideIdx int, params map[string]a
 		groupSize = intParam(params, "group_size")
 	}
 	if groupSize <= 0 {
+		// table_rows_truncated names the page size split_at_row / visible_rows.
+		groupSize = intParam(params, "split_at_row")
+	}
+	if groupSize <= 0 {
+		groupSize = intParam(params, "visible_rows")
+	}
+	if groupSize <= 0 {
 		return appliedFix{Kind: "split_at_row", Applied: false, Message: "row (rows per page) parameter is required and must be > 0"}
 	}
 

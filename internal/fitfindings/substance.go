@@ -445,7 +445,13 @@ func SlideCarriesArgument(slide deckinput.SlideInput, layouts ...types.LayoutMet
 	}
 	if slide.SlideType == "" {
 		switch slideinfer.InferSlideType(slide, layouts...) {
-		case types.SlideTypeTitle, types.SlideTypeSection:
+		case types.SlideTypeTitle:
+			// A pattern, grid or compose tree on a blank canvas has no body
+			// text, so it infers as a title slide; it is an argument canvas
+			// that needs a headline (go-slide-creator-dychf).
+			return slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) &&
+				(slide.Pattern != nil || slide.ShapeGrid != nil || slide.Compose != nil || slide.Stencil != nil)
+		case types.SlideTypeSection:
 			return false
 		case types.SlideTypeBlank:
 			return hasArgumentContent(slide)
@@ -501,11 +507,15 @@ func contentItemText(item *deckinput.ContentInput) string {
 	if bab := item.BodyAndBulletsValue; bab != nil {
 		b.WriteString(bab.Body + " " + strings.Join(bab.Bullets, " ") + " " + bab.TrailingBody + " ")
 	}
+	if bl := item.BodyAndLeadValue; bl != nil {
+		b.WriteString(bl.Lead + " " + strings.Join(bl.Bullets, " ") + " ")
+	}
 	if bg := item.BulletGroupsValue; bg != nil {
 		b.WriteString(bg.Body + " ")
 		for _, g := range bg.Groups {
 			b.WriteString(g.Header + " " + g.Body + " " + strings.Join(g.Bullets, " ") + " ")
 		}
+		b.WriteString(bg.TrailingBody + " ")
 	}
 	if b.Len() == 0 {
 		if resolved, err := item.ResolveValue(); err == nil {

@@ -260,8 +260,14 @@ func (res *salvageResult) removeElements(root map[string]any, arr string, remove
 func (res *salvageResult) keep(d diagnostics.Diagnostic) {
 	d.Path = res.remap.authored(d.Path)
 	d.Message = res.remap.authoredText(d.Message)
-	for _, have := range res.Kept {
+	for i, have := range res.Kept {
 		if have.Code == d.Code && have.Path == d.Path {
+			// Two findings of one code at one path (a generic warning and the
+			// kind's own error): the blocking one survives, or validate says ok
+			// for a spec render refuses (go-slide-creator-57tg0).
+			if salvageSeverityRank(d.Severity) > salvageSeverityRank(have.Severity) {
+				res.Kept[i] = d
+			}
 			return
 		}
 	}
@@ -670,4 +676,15 @@ func flatSlideIndex(path string) *int {
 
 func isIncompleteContent(d diagnostics.Diagnostic) bool {
 	return d.Code == diagnostics.CodeSemanticImageMissing || isProductPlaceholder(d)
+}
+
+// salvageSeverityRank orders severities so a duplicate keeps the heavier one.
+func salvageSeverityRank(s diagnostics.Severity) int {
+	switch s {
+	case diagnostics.SeverityError:
+		return 2
+	case diagnostics.SeverityWarning:
+		return 1
+	}
+	return 0
 }

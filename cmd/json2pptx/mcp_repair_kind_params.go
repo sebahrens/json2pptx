@@ -55,7 +55,7 @@ func init() {
 		"rename_field":  {apply: paramsApply(applyRenameField), help: "Rename a top-level key in pattern values (or slide-level fields). Params: from, to (strings, required)."},
 		"reshape_value": {apply: paramsApply(applyReshapeValue), help: "Replace an existing pattern-values field with a restructured value (e.g. array to object). Params: path (key in pattern.values), value (any), both required."},
 		"provide_value": {apply: paramsApply(applyProvideValue), help: "Set a pattern-values field, creating the key if missing. Params: path (key in pattern.values), value (any), both required."},
-		"replace_value": {apply: paramsApply(applyReplaceValue), help: "Replace an existing pattern-values field (typically to bring it within bounds). Params: path (key in pattern.values), value (any), both required."},
+		"replace_value": {apply: paramsApply(applyReplaceValue), help: "Replace an existing pattern-values field (typically to bring it within bounds). Params: path (key in pattern.values, or a /slides/N/pattern/values/... pointer for list-valued patterns), value (any), both required."},
 		"reduce_items":  {apply: paramsApply(applyReduceItems), help: "Truncate an array. Params: path (array key), max_items (>0), confirm_semantic_change (bool). Fact loss requires confirmation or split_pattern."},
 		"add_items":     {apply: paramsApply(applyAddItems), help: "Append items to a pattern-values array (created if missing). Params: path (array key), items (array), both required."},
 		"resize_list":   {apply: paramsApply(applyResizeList), help: "Resize an array. Params: path (array key), count (>0), confirm_semantic_change (bool). Too few items requires add_items; fact loss is guarded."},

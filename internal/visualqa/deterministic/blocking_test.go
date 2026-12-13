@@ -108,7 +108,12 @@ func TestBlockingProfile(t *testing.T) {
 		{patterns.ErrCodeBodyTooLong, "review", BlocksSometimes},
 		{patterns.ErrCodeTitleNotAction, "review", BlocksSometimes},
 		{patterns.ErrCodeSlideUnderused, "review", BlocksNever},
-		{patterns.ErrCodeTitleWraps, "info", BlocksNever},
+		// title_wraps is an error when measured, an info as a pre-flight notice
+		// (go-slide-creator-77o3x); SEMANTIC_FIELD_TYPE is a warning or an error.
+		{patterns.ErrCodeTitleWraps, "shrink_or_split", BlocksSometimes},
+		{"SEMANTIC_FIELD_TYPE", "refuse", BlocksSometimes},
+		{"UNSUPPORTED_INLINE_MARKUP", "review", BlocksNever},
+		{"SEMANTIC_IMAGE_MISSING", "refuse", BlocksAlways},
 	}
 	for _, c := range cases {
 		got, when := BlockingProfile(c.code, c.action)

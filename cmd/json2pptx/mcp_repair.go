@@ -783,10 +783,13 @@ func applyReplaceValue(input *PresentationInput, slideIdx int, params map[string
 	}
 
 	slide := &input.Slides[slideIdx]
+	if fix, handled := replacePatternValueAtPointer(input, slideIdx, path, rawValue); handled {
+		return fix
+	}
 	if slide.Pattern != nil && len(slide.Pattern.Values) > 0 {
 		var valuesMap map[string]any
 		if err := json.Unmarshal(slide.Pattern.Values, &valuesMap); err != nil {
-			return appliedFix{Kind: "replace_value", Applied: false, Message: fmt.Sprintf("failed to parse pattern values: %v", err)}
+			return appliedFix{Kind: "replace_value", Applied: false, Message: fmt.Sprintf("pattern %q takes its values as a list, not an object, so name the value by pointer (e.g. /slides/%d/pattern/values/0/small): %v", slide.Pattern.Name, slideIdx, err)}
 		}
 		if _, exists := valuesMap[path]; !exists {
 			return appliedFix{Kind: "replace_value", Applied: false, Message: fmt.Sprintf("field %q not found in pattern values", path)}
@@ -1186,4 +1189,66 @@ func boolParam(params map[string]any, key string, defaultVal bool) bool {
 		return v
 	}
 	return defaultVal
+}
+
+// replacePatternValueAtPointer sets the value a JSON Pointer names below a
+// pattern's values (/slides/3/pattern/values/0/small), whether the values are
+// an object or a list (kpi-3up, timeline-horizontal, ...). handled is false
+// when path is not such a pointer, so the caller falls back to the top-level
+// field name.
+func replacePatternValueAtPointer(input *PresentationInput, slideIdx int, path string, value any) (appliedFix, bool) {
+	const kind = "replace_value"
+	if !strings.HasPrefix(path, "/") {
+		return appliedFix{}, false
+	}
+	rest := path
+	if below, under := cutPrefixPath(path, slidepath.Slide(slideIdx)); under {
+		rest = below
+	}
+	object, tokens, ok := patternValuePointer(rest)
+	if !ok || len(tokens) == 0 || tokens[0] == "" {
+		return appliedFix{}, false
+	}
+	var result appliedFix
+	found, err := editPattern(&input.Slides[slideIdx], object, func(p *PatternInput) error {
+		var values any
+		if err := json.Unmarshal(p.Values, &values); err != nil {
+			return fmt.Errorf("failed to parse pattern values: %w", err)
+		}
+		missing := appliedFix{Kind: kind, Applied: false, Message: fmt.Sprintf("%s does not exist in the pattern's values", path)}
+		parent, _, whole := descend(values, tokens[:len(tokens)-1])
+		last := tokens[len(tokens)-1]
+		switch t := parent.(type) {
+		case map[string]any:
+			if _, exists := t[last]; !whole || !exists {
+				result = missing
+				return nil
+			}
+			t[last] = value
+		case []any:
+			i, err := strconv.Atoi(last)
+			if !whole || err != nil || i < 0 || i >= len(t) {
+				result = missing
+				return nil
+			}
+			t[i] = value
+		default:
+			result = missing
+			return nil
+		}
+		encoded, err := json.Marshal(values)
+		if err != nil {
+			return fmt.Errorf("failed to marshal updated values: %w", err)
+		}
+		p.Values = encoded
+		result = appliedFix{Kind: kind, Applied: true, Message: fmt.Sprintf("replaced %s in pattern values", path)}
+		return nil
+	})
+	if !found {
+		return appliedFix{}, false
+	}
+	if err != nil {
+		return appliedFix{Kind: kind, Applied: false, Message: err.Error()}, true
+	}
+	return result, true
 }
