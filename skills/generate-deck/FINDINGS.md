@@ -126,8 +126,8 @@ path; `validate_input` with the target template reports the same refusal as
 an error first. CLI `--partial` skips the refused slide and reports
 `CONTENT_DROPPED` with `fix.params.cause` and `refused_path`.
 
-`CONTENT_DROPPED` with
-`cause:"placeholder_not_found"` or `"placeholder_occupied"` (two blocks on
+`CONTENT_DROPPED` (`cause:"box_too_narrow"`: a warning)
+with `cause:"placeholder_not_found"` or `"placeholder_occupied"` (two blocks on
 one placeholder) is `action:"refuse"`, an error at `/slides/N/content/M`
 that `validate_input` reports and generation refuses on;
 `fix.params.options` lists the remedies (`split_slide`,
