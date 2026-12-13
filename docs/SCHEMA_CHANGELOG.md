@@ -1,5 +1,7 @@
 # Schema Changelog
 
+- **Unreleased — DeckSpec kind `layout_page`; `layout` on every kind.** New kind `layout_page` (`layout` name or id, `slots` by placeholder id, optional `title` / `takeaway`) fills a named template layout's boxes and compiles to a raw `layout_id` + `content` slide; `list_slide_kinds(kinds: ["layout_page"], template)` lists layouts with slot types and budgets. Every kind accepts the `layout` override; `layout_id`, `layout_name` and similar keys name `layout` and `layout_page` in `SEMANTIC_UNKNOWN_FIELD`.
+
 - **2026-12-12 — Schema 5.7.0 · Designer templates, conceptual kinds, sparse-slide fill.** Input fingerprint: `ed6ecde9dcc7924e`.
   - **Raw input:** a content item takes `vertical_align` (`top` | `center` | `bottom`), the body placeholder's anchor; a content item takes `paragraph_space` (points between paragraphs, 0–36; the layout binder sets it so a native list fills its placeholder); `set_vertical_align` also applies to a content item (`params.content` index or `params.placeholder_id`) and `VERTICAL_IMBALANCE` has a body-placeholder variant (25-50% fill, advisory weight) with that fix.
   - **New finding:** `CONTENT_OVER_CHROME` (drawn content crosses template artwork or the footer band; `fix.kind` `set_max_height_pct` on a pattern slide where a cap clears it, otherwise review; composition-fault weight 25).

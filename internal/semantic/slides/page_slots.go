@@ -1,0 +1,184 @@
+package slides
+
+import (
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
+)
+
+// Slot-filled layout pages (go-slide-creator-jeehr).
+//
+// A layout_page slide names one of the template's layouts and fills its
+// boxes by name: the slot is the placeholder id examine_template lists. The
+// value's shape says what goes in the box, with the shapes the other kinds
+// use: a string is text, a list of strings is bullets, {path|url, alt} is a
+// picture, {type, data} a chart and {headers, rows} a table. The compiler
+// cannot see the template, so it emits the slide a raw slide with layout_id
+// and content[] gives today; the render step, which has the template, checks
+// the slots against the layout (BindLayoutPages).
+
+// Slot value kinds, as SlotValueKind names them.
+const (
+	SlotText    = "text"
+	SlotBullets = "bullets"
+	SlotImage   = "image"
+	SlotChart   = "chart"
+	SlotTable   = "table"
+)
+
+// SlotValueKind classifies one slot value by its shape; "" when the value is
+// none of the five.
+func SlotValueKind(v any) string {
+	switch t := v.(type) {
+	case string, float64, int, int64:
+		return SlotText
+	case []any:
+		for _, e := range t {
+			if _, ok := scalarText(e); !ok {
+				return ""
+			}
+		}
+		return SlotBullets
+	case map[string]any:
+		return slotObjectKind(t)
+	}
+	return ""
+}
+
+func slotObjectKind(m map[string]any) string {
+	_, headers := m["headers"]
+	_, rows := m["rows"]
+	_, data := m["data"]
+	switch {
+	case headers || rows:
+		return SlotTable
+	case data && strField(m, "type") != "":
+		return SlotChart
+	case strField(m, "path") != "" || strField(m, "url") != "":
+		return SlotImage
+	}
+	return ""
+}
+
+// SlotNames lists a slide's slots in the order a layout reads them: the title
+// first, then body, body_2 … by number, then the rest by name.
+func SlotNames(slots map[string]any) []string {
+	names := make([]string, 0, len(slots))
+	for name := range slots {
+		names = append(names, name)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		a, an := slotOrder(names[i])
+		b, bn := slotOrder(names[j])
+		if a != b {
+			return a < b
+		}
+		if an != bn {
+			return an < bn
+		}
+		return names[i] < names[j]
+	})
+	return names
+}
+
+// slotOrder is the sort key of a slot name: its group and its number.
+func slotOrder(name string) (group, n int) {
+	base, num := name, 1
+	if i := strings.LastIndexByte(name, '_'); i > 0 {
+		if v, err := strconv.Atoi(name[i+1:]); err == nil {
+			base, num = name[:i], v
+		}
+	}
+	switch base {
+	case "title":
+		return 0, num
+	case "subtitle":
+		return 1, num
+	case "body":
+		return 2, num
+	}
+	return 3, num
+}
+
+// CompileLayoutPage compiles a layout_page payload ({layout, slots}) onto a
+// slide that names the layout and carries one content item per slot. The
+// slide title fills the layout's title box unless slots names one.
+func CompileLayoutPage(in Input) (*deckinput.SlideInput, []SourceLink, error) {
+	layout := strField(in.Body, "layout")
+	if layout == "" {
+		return nil, nil, fmt.Errorf("layout_page slide is missing its %q name", "layout")
+	}
+	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: layout}
+	slots, _ := in.Body["slots"].(map[string]any)
+	var links []SourceLink
+	if _, own := slots["title"]; !own {
+		links = titleLink(slide, in)
+	}
+	for _, name := range SlotNames(slots) {
+		c, field, ok := slotContent(name, slots[name])
+		if !ok {
+			continue
+		}
+		idx := appendContent(slide, c)
+		links = append(links, SourceLink{
+			RawPath:      fmt.Sprintf("%s.content[%d].%s", in.rawSlide(), idx, field),
+			SemanticPath: in.semSlide() + ".slots." + name,
+		})
+	}
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links, nil
+}
+
+// slotContent is the content item one slot becomes, and the name of the raw
+// field that carries its value; ok is false for a value of no usable shape.
+func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok bool) {
+	switch SlotValueKind(v) {
+	case SlotText:
+		text, _ := scalarText(v)
+		return textContent(id, text), "text_value", text != ""
+	case SlotBullets:
+		list, _ := stringList(map[string]any{"v": v}, "v")
+		return bulletsContent(id, list), "bullets_value", len(list) > 0
+	case SlotImage:
+		return slotImage(id, v.(map[string]any))
+	case SlotChart:
+		spec := chartSpec(map[string]any{"chart": v})
+		if spec == nil {
+			return c, "", false
+		}
+		return diagramContent(id, spec), "diagram_value", true
+	case SlotTable:
+		return slotTable(id, v.(map[string]any))
+	}
+	return c, "", false
+}
+
+func slotImage(id string, m map[string]any) (deckinput.ContentInput, string, bool) {
+	img := imageCaseImageFrom(map[string]any{"image": m})
+	if img == nil {
+		return deckinput.ContentInput{}, "", false
+	}
+	return deckinput.ContentInput{PlaceholderID: id, Type: "image", ImageValue: &deckinput.ImageInput{
+		Path: img.Path, URL: img.URL, Alt: img.Alt, Fit: img.Fit, FocalPoint: img.FocalPoint,
+	}}, "image_value", true
+}
+
+func slotTable(id string, m map[string]any) (deckinput.ContentInput, string, bool) {
+	headers := tableHeaders(m)
+	rows := tableRows(m, len(headers))
+	if len(headers) == 0 || len(rows) == 0 {
+		return deckinput.ContentInput{}, "", false
+	}
+	table := &jsonschema.TableInput{Headers: headers, Rows: rows, ColumnWidths: TableColumnWidths(m)}
+	if a := tableColumnAlignments(m, len(headers)); len(a) > 0 {
+		table.ColumnAlignments = a
+	}
+	if style := tableStyle(m, headers); style != nil {
+		table.Style = style
+	}
+	return deckinput.ContentInput{PlaceholderID: id, Type: "table", TableValue: table}, "table_value", true
+}

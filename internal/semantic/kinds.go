@@ -86,6 +86,9 @@ const (
 	KindBigStatement SlideKind = "big_statement"
 	// KindPhotoGrid is two to four pictures, each with a heading and a line.
 	KindPhotoGrid SlideKind = "photo_grid"
+	// KindLayoutPage places a slide on a named template layout and fills its
+	// boxes by slot name (go-slide-creator-jeehr).
+	KindLayoutPage SlideKind = "layout_page"
 )
 
 // KindInfo describes a slide kind for discrimination, schema export, and
@@ -322,6 +325,12 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		Summary:        "2–4 pictures, each with a heading and a short line beneath. Each item needs image (path or url); the bundled example omits them and is a draft: SEMANTIC_IMAGE_MISSING blocks readiness until they are supplied.",
 		RequiredFields: []string{"items"},
 		TypicalFields:  []string{"title", "takeaway"},
+	},
+	KindLayoutPage: {
+		Kind:           KindLayoutPage,
+		Summary:        "A slide on one named template layout, its boxes filled by slot name: layout (name or id from examine_template) and slots {placeholder id: text | bullet list | {path, alt} | chart | table}. The way to use a specific page design no other kind covers.",
+		RequiredFields: []string{"layout"},
+		TypicalFields:  []string{"title", "slots", "takeaway"},
 	},
 	KindStencil: {
 		Kind:           KindStencil,

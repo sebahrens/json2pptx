@@ -378,6 +378,18 @@ var kindExamples = map[SlideKind]map[string]any{
 			map[string]any{"heading": "Austin", "body": "Product engineering"},
 		},
 	},
+	KindLayoutPage: {
+		"kind": "layout_page", "layout": "One Content", "title": "Three depot upgrades are on schedule",
+		"slots": map[string]any{
+			"body": []any{
+				"Eastfield maintenance hall opened in October, 400 bays, £38m",
+				"Northgate station is step-free from platform to street",
+				"Harbour Road depot roof now generates 1.2 MWh a year",
+				"Customer Wi-Fi is live at 46 of 52 stations",
+				"The last six stations finish in the first quarter of FY27",
+			},
+		},
+	},
 	KindStencil: {
 		"kind": "stencil", "title": "How we deliver", "stencil": "process-4-gradient",
 		"values": map[string]any{"steps": []any{

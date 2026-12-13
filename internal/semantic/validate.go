@@ -141,7 +141,8 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"title": shapeString, "members": shapeArray, "people": shapeArray,
 		"team": shapeArray, "takeaway": shapeString,
 	},
-	KindStencil: {"title": shapeString, "stencil": shapeString, "values": shapeObject, "takeaway": shapeString},
+	KindStencil:    {"title": shapeString, "stencil": shapeString, "values": shapeObject, "takeaway": shapeString},
+	KindLayoutPage: {"title": shapeString, "layout": shapeString, "slots": shapeObject, "takeaway": shapeString},
 	KindBigStatement: {
 		"title": shapeString, "statement": shapeString, "context": shapeString, "takeaway": shapeString,
 		"image": shapeStringOrObject,
@@ -2182,6 +2183,9 @@ func validateKPISnapshot(path string, slide SlideSpec, s *semDiags) {
 // validateCompositionOverride reports a pattern / layout override the kind has
 // no candidate for, naming the ones it does have.
 func validateCompositionOverride(path string, slide SlideSpec, s *semDiags) {
+	if slide.Kind == KindLayoutPage {
+		return // its layout is the page itself, checked against the template at render
+	}
 	// pattern / layout are pattern NAMES. An object (e.g. a raw-style
 	// {overrides:{type_scale:...}}) is silently ignored by the planner, so say so.
 	for _, key := range []string{"pattern", "layout"} {

@@ -363,6 +363,9 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 	},
 	KindRawJSON2pptx: passthroughPlan,
 	KindStencil:      passthroughPlan,
+	// A layout page is counted by what its boxes hold (see normalizeSlide),
+	// not as one raw family; the layout itself is the author's.
+	KindLayoutPage:   {role: RolePassthrough, family: FamilyText, density: DensityMedium, layout: ""},
 	KindBigStatement: {role: RoleEvidence, family: FamilyText, density: DensityLight, layout: "blank-title", pattern: slides.BigStatementPattern},
 	KindPhotoGrid:    {role: RoleEvidence, family: FamilyCards, density: DensityMedium, layout: "blank-title"},
 }
@@ -587,6 +590,9 @@ func normalizeSlide(index int, slide SlideSpec) SlideIR {
 	}
 	if slide.Kind == KindRegions {
 		plan.family = regionsFamily(slide.Body)
+	}
+	if slide.Kind == KindLayoutPage {
+		plan.family, plan.layout = layoutPageFamily(slide.Body), slide.String("layout")
 	}
 	alternatives := compositionCandidates(slide.Kind, pattern)
 	ir := SlideIR{

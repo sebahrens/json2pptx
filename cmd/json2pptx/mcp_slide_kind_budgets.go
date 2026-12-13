@@ -321,7 +321,7 @@ func budgetRoleForKind(k semantic.SlideKind) string {
 		return budgetRoleSection
 	case semantic.KindClosing:
 		return budgetRoleClosing
-	case semantic.KindRawJSON2pptx:
+	case semantic.KindRawJSON2pptx, semantic.KindLayoutPage:
 		return ""
 	}
 	return budgetRoleContent
