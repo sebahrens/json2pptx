@@ -67,13 +67,27 @@ func (ctx *singlePassContext) reportBusyBackground(slideNum int) {
 		return
 	}
 	layout := ctx.profile.Layout(spec.LayoutID)
-	if layout == nil || !layout.BusyBackground || !slices.Contains(layout.Tags, "content") ||
-		slices.Contains(layout.Tags, "title-slide") || slices.Contains(layout.Tags, "section-header") || slices.Contains(layout.Tags, "closing") {
+	if layout == nil || !layout.BusyBackground || !busyContentLayout(layout.Tags) {
 		return
+	}
+	if ctx.slideWidth > 0 && ctx.slideHeight > 0 && ctx.chromeFrameForSlide(slideNum).ArtFree {
+		return // the content frame already keeps clear of the art
 	}
 	ctx.busyBackgroundReported = true
 	idx := slideNum - ctx.calculateStartingSlideNum()
 	ctx.emitFitFinding(patterns.ContentOverBusyBackground("/slides", idx+1, layout.Name))
+}
+
+// busyContentLayout reports a layout content slides land on: a blank-title or
+// title-only layout (a synthesized "Blank + Title" also carries the base
+// layout's title-slide tag), or a content layout that is not a cover, divider
+// or closing.
+func busyContentLayout(tags []string) bool {
+	if slices.Contains(tags, "blank-title") || slices.Contains(tags, "title-only") {
+		return true
+	}
+	return slices.Contains(tags, "content") && !slices.Contains(tags, "title-slide") &&
+		!slices.Contains(tags, "section-header") && !slices.Contains(tags, "closing")
 }
 
 // hasFullBleedPicture reports a drawn picture covering over half the slide.
