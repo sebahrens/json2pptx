@@ -105,6 +105,28 @@ func TestSynthesizedBlankTitleInheritsBaseDecor(t *testing.T) {
 	}
 }
 
+// A slide whose layout is not known yet is framed on the reference layout, and
+// a logo that sits beside that layout's title (above the content under it) must
+// not carve a column out of the frame: the unknown-layout frame is as wide as
+// the reference layout's own, which is the layout the slide then lands on
+// (blue-corporate quoted a 78-character takeaway band beside the 102 of its
+// One Content layout).
+func TestChromeFrameUnknownLayoutIgnoresLogoBesideReferenceTitle(t *testing.T) {
+	const w, h = 12192000, 6858000
+	logo := types.DecorRegion{Source: "layout", Name: "Logo", X: 11200000, Y: 0, Width: 700000, Height: 900000}
+	reference := &types.LayoutMetadata{
+		ID: "slideLayout2", Name: "One Content", DecorRegions: []types.DecorRegion{logo},
+		Placeholders: []types.PlaceholderInfo{
+			{Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 457200, Y: 228600, Width: 8800000, Height: 800000}},
+		},
+	}
+	known := ResolveChromeFrame(reference, reference, w, h, true, false)
+	unknown := ResolveChromeFrame(nil, reference, w, h, true, false)
+	if unknown.Takeaway.CX != known.Takeaway.CX || unknown.Content.CX != known.Content.CX {
+		t.Errorf("unknown-layout frame content %+v takeaway %+v, reference layout's own content %+v takeaway %+v", unknown.Content, unknown.Takeaway, known.Content, known.Takeaway)
+	}
+}
+
 func readLayoutOrNil(r *Reader, id string) []byte {
 	b, err := r.ReadFile("ppt/slideLayouts/" + id + ".xml")
 	if err != nil {

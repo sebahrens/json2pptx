@@ -141,11 +141,46 @@ var budgetLayoutRoles = map[types.CanonicalLayoutType]string{
 	types.CanonicalLayoutBlankTitle:     budgetRoleContent,
 }
 
+// contentTitleBudget is the budget of a content headline on ph, judged by the
+// validator's own title checks: what they leave clean. One number: the line
+// width is the total over the lines it assumes, not the placeholder's full-size
+// width beside a total that is fitted by shrinking. A line width in the band
+// where a title wraps with a lone word on its last line is not clean: the
+// longest one that is is shown, and the total over two such lines.
+func contentTitleBudget(ph *types.PlaceholderInfo, m measuredTextBudget) measuredTextBudget {
+	n := fitfindings.TitleBudgetChars(ph)
+	if n == 0 {
+		return m
+	}
+	m.MaxChars, m.Lines, m.PerLine = n, 2, (n+1)/2
+	if l := fitfindings.TitleLineBudgetChars([]*types.PlaceholderInfo{ph}, m.PerLine); l > 0 && l < m.PerLine {
+		m.PerLine, m.MaxChars = l, min(n, 2*l)
+	}
+	return m
+}
+
+// cleanOnEveryLayout lowers a content title budget that is the tightest of
+// several layouts to a length no layout draws a one-word last line on: a title
+// of the shown total goes onto whichever content layout the kind binds.
+func cleanOnEveryLayout(b measuredTextBudget, phs []*types.PlaceholderInfo) measuredTextBudget {
+	if b.MaxChars == 0 || len(phs) < 2 {
+		return b
+	}
+	if n := fitfindings.TitleLineBudgetChars(phs, b.MaxChars); n > 0 && n < b.MaxChars {
+		b.MaxChars = n
+		if b.PerLine > (n+1)/2 {
+			b.PerLine = (n + 1) / 2
+		}
+	}
+	return b
+}
+
 // measureTemplateBudgets measures a template's title, subtitle and takeaway
 // budgets: the numbers examine_template reports for the same placeholders, and
 // the takeaway band the takeaway fit finding measures.
 func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudgets {
 	out := templateTextBudgets{Title: map[string]measuredTextBudget{}, Subtitle: map[string]measuredTextBudget{}}
+	var contentTitles []*types.PlaceholderInfo
 	for _, rl := range budgetLayoutsByRole(analysis.Layouts) {
 		role, layout := rl.role, rl.layout
 		for j := range layout.Placeholders {
@@ -158,14 +193,8 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 					m.Lines = max(1, m.MaxChars/perLine)
 				}
 				if role == budgetRoleContent {
-					// A content headline is judged by the validator's own
-					// title checks: the shown budget is what they leave clean.
-					if n := fitfindings.TitleBudgetChars(ph); n > 0 {
-						// One number: the line width is the total over the
-						// lines it assumes, not the placeholder's full-size
-						// width beside a total that is fitted by shrinking.
-						m.MaxChars, m.Lines, m.PerLine = n, 2, (n+1)/2
-					}
+					m = contentTitleBudget(ph, m)
+					contentTitles = append(contentTitles, ph)
 				}
 				out.Title[role] = out.Title[role].tighter(m)
 			case types.PlaceholderSubtitle:
@@ -177,6 +206,19 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 			out.Takeaway = out.Takeaway.tighter(measuredTextBudget{MaxChars: budget.MaxChars, Lines: budget.MaxLines})
 		}
 	}
+	// A kind binds to any of the template's content layouts, not only the
+	// canonical one the budget is measured on: the shown total is clean on all.
+	for i := range analysis.Layouts {
+		if budgetLayoutRoles[template.EffectiveCanonicalType(&analysis.Layouts[i])] != budgetRoleContent {
+			continue
+		}
+		for j := range analysis.Layouts[i].Placeholders {
+			if ph := &analysis.Layouts[i].Placeholders[j]; ph.Type == types.PlaceholderTitle {
+				contentTitles = append(contentTitles, ph)
+			}
+		}
+	}
+	out.Title[budgetRoleContent] = cleanOnEveryLayout(out.Title[budgetRoleContent], contentTitles)
 	// A KPI value is fitted to its card's width in the theme's body face: the
 	// measure the BODY_TOO_LONG finding applies to it.
 	ctx := patterns.ExpandContext{
