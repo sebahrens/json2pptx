@@ -40,11 +40,39 @@ type masterSynthRole struct {
 	body     *types.BoundingBox
 }
 
+// contentArtCount counts the artwork regions that lie (at least half of each)
+// inside the area drawn text takes: a speck or a full-page backdrop is not
+// counted. A base layout with such art makes every synthesized title, list,
+// table and chart print over it (go-slide-creator-5mt22).
+func contentArtCount(l types.LayoutMetadata, w, h int64) int {
+	if w <= 0 || h <= 0 {
+		return 0
+	}
+	x0, x1, y0, y1 := w*6/100, w*94/100, h*20/100, h*90/100
+	n := 0
+	for _, d := range l.DecorRegions {
+		if d.Width <= 0 || d.Height <= 0 || d.Width*d.Height*1000 < w*h || (d.Width*100 >= w*85 && d.Height*100 >= h*85) {
+			continue
+		}
+		ox := min(x1, d.X+d.Width) - max(x0, d.X)
+		oy := min(y1, d.Y+d.Height) - max(y0, d.Y)
+		if ox > 0 && oy > 0 && ox*oy*2 >= d.Width*d.Height {
+			n++
+		}
+	}
+	return n
+}
+
 // layoutBase picks the layout whose background and chrome the synthesized
-// layouts wear: a layout with no content placeholders on the primary master,
-// the plainest first. It returns -1 for an empty template.
-func layoutBase(layouts []types.LayoutMetadata) int {
-	best, bestKey := -1, [5]int{}
+// layouts wear: the layout with the least artwork across the content area
+// (none, a logo or an accent, a crowd of shapes), then one with no content
+// placeholders on the primary master, the plainest first.
+// A template whose primary master is covered in artwork thus takes a plain
+// blank layout of another master: the theme caveat of a non-primary master is
+// the smaller harm than every slide drawn over colour swatches. It returns -1
+// for an empty template.
+func layoutBase(layouts []types.LayoutMetadata, w, h int64) int {
+	best, bestKey := -1, [6]int{}
 	for i, l := range layouts {
 		contentSlots := 0
 		for _, ph := range l.Placeholders {
@@ -61,7 +89,14 @@ func layoutBase(layouts []types.LayoutMetadata) int {
 		if l.BusyBackground {
 			busy = 1 // a layout with artwork over the whole page is the last base to wear
 		}
-		key := [5]int{master, busy, min(contentSlots, 1) * 1000000, len(l.DecorRegions)*1000 + contentSlots, num}
+		// 0: none; 1: a logo or an accent; 2: artwork across the area.
+		art := 0
+		if n := contentArtCount(l, w, h); n >= 3 {
+			art = 2
+		} else if n > 0 {
+			art = 1
+		}
+		key := [6]int{art, master, busy, min(contentSlots, 1) * 1000000, len(l.DecorRegions)*1000 + contentSlots, num}
 		if best < 0 || lessKey(key, bestKey) {
 			best, bestKey = i, key
 		}
@@ -69,7 +104,7 @@ func layoutBase(layouts []types.LayoutMetadata) int {
 	return best
 }
 
-func lessKey(a, b [5]int) bool {
+func lessKey(a, b [6]int) bool {
 	for i := range a {
 		if a[i] != b[i] {
 			return a[i] < b[i]
@@ -92,7 +127,8 @@ func layoutNumberOf(id string) int {
 // Content layout (the base the remaining capability synthesis continues from)
 // or -1 when the template has no layout to start from.
 func synthesizeFromBase(reader *Reader, analysis *types.TemplateAnalysis, manifest *types.SynthesisManifest) int {
-	baseIdx := layoutBase(analysis.Layouts)
+	w, h := analysis.SlideWidth, analysis.SlideHeight
+	baseIdx := layoutBase(analysis.Layouts, w, h)
 	if baseIdx < 0 || reader == nil {
 		return -1
 	}
@@ -107,7 +143,6 @@ func synthesizeFromBase(reader *Reader, analysis *types.TemplateAnalysis, manife
 		rels = GenerateLayoutRelsXMLBytes(resolveMasterTarget(reader, base.ID))
 	}
 
-	w, h := analysis.SlideWidth, analysis.SlideHeight
 	if w <= 0 || h <= 0 {
 		w, h = defaultSlideW, defaultSlideH
 	}
@@ -118,8 +153,20 @@ func synthesizeFromBase(reader *Reader, analysis *types.TemplateAnalysis, manife
 		styles = fr.GetMasterFontsForLayout(base.ID)
 	}
 	roles := masterSynthRoles(w, h, masterPos, styles)
+	decor := withSideSpeckClusters(base.DecorRegions, w, h)
 	for i := range roles {
-		roles[i].title = clearTitleOfArt(roles[i].title, base.DecorRegions, w, h)
+		roles[i].title = clearTitleOfArt(roles[i].title, decor, w, h)
+		// The subtitle and body take the same clear span, so title and
+		// subtitle share one edge and neither sits on the artwork
+		// (go-slide-creator-p9tp5).
+		if roles[i].sub != nil {
+			sub := clearTitleOfArt(*roles[i].sub, decor, w, h)
+			roles[i].sub = &sub
+		}
+		if roles[i].body != nil {
+			body := clearTitleOfArt(*roles[i].body, decor, w, h)
+			roles[i].body = &body
+		}
 	}
 
 	var footers []types.PlaceholderInfo
@@ -351,6 +398,47 @@ func clearTitleOfArt(box types.BoundingBox, decor []types.DecorRegion, w, h int6
 	}
 	box.X, box.Width = bestFrom, bestTo-bestFrom
 	return box
+}
+
+// minSpeckCluster is the number of speck-sized shapes in one side column that
+// read as one piece of artwork (a helix drawn as 54 small circles).
+const minSpeckCluster = 8
+
+// withSideSpeckClusters returns decor with one region added per side column
+// made of many speck-sized shapes: each shape alone is below the speck
+// threshold titleBlockedBy applies, together they are a column of artwork
+// down the left or right edge (go-slide-creator-p9tp5).
+func withSideSpeckClusters(decor []types.DecorRegion, w, h int64) []types.DecorRegion {
+	if w <= 0 || h <= 0 {
+		return decor
+	}
+	out := decor
+	for _, left := range []bool{true, false} {
+		var box types.DecorRegion
+		n := 0
+		for _, d := range decor {
+			if d.Width <= 0 || d.Height <= 0 || d.Width*d.Height*1000 >= w*h {
+				continue
+			}
+			cx := d.X + d.Width/2
+			if (left && cx >= w/4) || (!left && cx <= w*3/4) {
+				continue
+			}
+			if n == 0 {
+				box = d
+			} else {
+				x0, y0 := min(box.X, d.X), min(box.Y, d.Y)
+				x1, y1 := max(box.X+box.Width, d.X+d.Width), max(box.Y+box.Height, d.Y+d.Height)
+				box.X, box.Y, box.Width, box.Height = x0, y0, x1-x0, y1-y0
+			}
+			n++
+		}
+		if n >= minSpeckCluster && box.Height*2 >= h && box.Width*100 <= w*25 {
+			box.Source, box.Name = "cluster", "small shapes"
+			out = append(out[:len(out):len(out)], box)
+		}
+	}
+	return out
 }
 
 // holdTitleInBand moves a title that starts inside a full-width header band but
