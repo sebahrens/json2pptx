@@ -84,6 +84,10 @@ type ChromeFrame struct {
 	// layout's background picture (0 when there is none): cover and closing
 	// text boxes end above it (go-slide-creator-angf5).
 	BackgroundArtTop int64 `json:"-"`
+	// ArtFree is true when the layout's art is scattered over the page and
+	// Content is the largest rectangle of the frame that art leaves free: the
+	// deck-level busy-background finding is then moot.
+	ArtFree bool `json:"-"`
 }
 
 // sourceBandClearance is the minimum gap, in EMU, between the source/footnote
@@ -222,6 +226,23 @@ func ResolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, sli
 		lines = 1
 	}
 	return ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, lines, hasSource)
+}
+
+// carveArtFree narrows the content frame of a layout with art scattered over
+// the page to the largest rectangle the art leaves free
+// (go-slide-creator-hnp68).
+func carveArtFree(frame *ChromeFrame, layout *types.LayoutMetadata, w, h int64) {
+	if layout == nil || !layout.BusyBackground || len(layout.ArtRegions) == 0 {
+		return
+	}
+	free, ok := artFreeContent(frame.Content, layout.ArtRegions, w, h)
+	if !ok {
+		return
+	}
+	if free.X != frame.Content.X || free.CX != frame.Content.CX {
+		frame.SideDecorInset = true
+	}
+	frame.Content, frame.ArtFree = free, true
 }
 
 // ResolveChromeFrameForTakeaway is ResolveChromeFrame for a slide whose
@@ -436,6 +457,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	} else {
 		frame.Content = ChromeRect{X: left, Y: top, CX: right - left, CY: y - top}
 	}
+	carveArtFree(&frame, decorLayout, w, h)
 	frame.Fits = true
 	if hasTakeaway || hasSource {
 		// The band stack must never climb into the title. When the layout

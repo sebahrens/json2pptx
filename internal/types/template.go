@@ -303,6 +303,10 @@ type LayoutMetadata struct {
 	// page (picture cut-outs in every corner, a busy background picture), so
 	// no content frame keeps clear of it.
 	BusyBackground bool
+	// ArtRegions are the pictures and picture-filled shapes the layout and its
+	// master draw, kept for a busy layout only: the content frame looks for the
+	// largest rectangle they leave free.
+	ArtRegions []DecorRegion `json:"-"`
 
 	// TemplateGrid is the template's sanitized metadata grid (shared by every
 	// layout of the template; nil when it declares none). ParseLayouts sets it

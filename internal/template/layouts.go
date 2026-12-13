@@ -165,6 +165,9 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		if readErr == nil {
 			w, h := ParseSlideDimensions(reader)
 			layoutMeta.BusyBackground = reader.layoutBusyBackground(filename, data, masterPath, masterData, true, w, h)
+			if layoutMeta.BusyBackground {
+				layoutMeta.ArtRegions = pageArtRegions(data, masterData)
+			}
 			masterDecor, decorErr := parseDecorRegions(masterData, "master")
 			if decorErr == nil {
 				layoutMeta.DecorRegions = append(layoutMeta.DecorRegions, masterDecor...)
