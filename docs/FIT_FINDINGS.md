@@ -3600,7 +3600,7 @@ No layout in this template can host the slide's declared slide_type.
 The slide's layout sets vertical text, so its title or body renders rotated.
 
 - **Severity:** info
-- **When emitted:** slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose title or body placeholder is vertical (type vertTx or vertTitleAndTx, a vertical bodyPr or orient=vert). Such layouts are never chosen by auto selection, as a fallback or by a canonical id; only naming one reaches it.
+- **When emitted:** slide.layout_id (a slideLayoutN id, an alias or a display name) resolves to a layout whose title or main body (its largest text placeholder) is vertical (type vertTx or vertTitleAndTx, a vertical bodyPr or orient=vert); a rotated side label, row label or thin rule in a small text placeholder does not count. Such layouts are never chosen by auto selection, as a fallback or by a canonical id; only naming one reaches it.
 - **Action:** Drop layout_id, or use a canonical id such as content, so a horizontal layout is chosen. Keep the layout only for vertical-script text (CJK) the template meant it for.
 
 ### `LIBREOFFICE_TIMEOUT`
@@ -3976,7 +3976,7 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides.
 
 - **Severity:** review
-- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a title-only layout) and the field to set; details.field is `layout`. Info only: never blocks, not promoted by strict validation.
+- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. Only the file's own layouts count and are named: a layout the engine synthesised (Blank + Title, Two Column) is neither. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a title-only layout, and that only for a slide drawn on a canvas by a pattern, shape grid or composition with no text of its own in a placeholder; a slide whose content sits in placeholders or slots, such as a `layout_page`, would lose it there) and the field to set; details.field is `layout`. When no slide can be named the finding is not raised. Info only: never blocks, not promoted by strict validation.
 - **Action:** Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it. Ignore the finding when one layout is the deck's design on purpose.
 
 ### `SEMANTIC_LAYOUT_ROUTE`

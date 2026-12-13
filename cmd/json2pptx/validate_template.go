@@ -22,12 +22,16 @@ import (
 // into the single Findings envelope (the shared agent-facing diagnostic
 // surface). See docs/AGENT_DIAGNOSTICS.md for the envelope contract.
 type validateTemplateResult struct {
-	Valid        bool                        `json:"valid"`
-	Template     string                      `json:"template"`
-	AspectRatio  string                      `json:"aspect_ratio"`
-	Theme        validateTemplateTheme       `json:"theme"`
-	Layouts      []validateTemplateLayout    `json:"layouts"`
-	Capabilities validateTemplateCapabilites `json:"capabilities"`
+	Valid       bool                     `json:"valid"`
+	Template    string                   `json:"template"`
+	AspectRatio string                   `json:"aspect_ratio"`
+	Theme       validateTemplateTheme    `json:"theme"`
+	Layouts     []validateTemplateLayout `json:"layouts"`
+	// DeclaredLayouts is the number of layouts the file declares (the count
+	// list_templates and examine_template report); Layouts also lists any
+	// synthesised ones, marked.
+	DeclaredLayouts int                         `json:"declared_layouts"`
+	Capabilities    validateTemplateCapabilites `json:"capabilities"`
 
 	// Findings is the agent-facing diagnostic surface: a FindingEnvelope
 	// carrying every coded TPL.* template-validation error and warning, ordered
@@ -52,9 +56,12 @@ type validateTemplateLayout struct {
 	// PlaceholderCount is the number of placeholders in the layout part,
 	// including the title; Placeholders lists them with --verbose or
 	// --layouts-detail.
-	PlaceholderCount int                              `json:"placeholder_count"`
-	Placeholders     []validateTemplatePlaceholder    `json:"placeholders,omitempty"`
-	Capacity         validateTemplateCapacityEstimate `json:"capacity"`
+	PlaceholderCount int `json:"placeholder_count"`
+	// Synthesized marks a layout the engine drew because the template lacked
+	// it: it is not one of the file's declared layouts.
+	Synthesized  bool                             `json:"synthesized,omitempty"`
+	Placeholders []validateTemplatePlaceholder    `json:"placeholders,omitempty"`
+	Capacity     validateTemplateCapacityEstimate `json:"capacity"`
 }
 
 // validateTemplatePlaceholder is a placeholder in the JSON output.
@@ -163,13 +170,14 @@ func runValidateTemplate() error {
 
 	// Build result
 	result := validateTemplateResult{
-		Valid:        valid,
-		Template:     templateName,
-		AspectRatio:  aspectRatio,
-		Theme:        buildThemeOutput(theme),
-		Layouts:      buildLayoutsOutput(layouts, *verbose || *detail, shapeNamesFor(reader, layouts, *detail)),
-		Capabilities: caps,
-		Findings:     buildTemplateFindings(templateName, append(validationResult.Diagnostics, conformanceDiags...), sectionNumberDiags),
+		Valid:           valid,
+		Template:        templateName,
+		AspectRatio:     aspectRatio,
+		Theme:           buildThemeOutput(theme),
+		DeclaredLayouts: len(layouts) - analysis.SynthesizedLayoutCount(),
+		Layouts:         buildLayoutsOutput(layouts, *verbose || *detail, shapeNamesFor(reader, layouts, *detail)),
+		Capabilities:    caps,
+		Findings:        buildTemplateFindings(templateName, append(validationResult.Diagnostics, conformanceDiags...), sectionNumberDiags),
 	}
 
 	// Output
@@ -282,6 +290,7 @@ func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool, shapeNames
 			ID:               l.ID,
 			Tags:             l.Tags,
 			PlaceholderCount: len(l.Placeholders),
+			Synthesized:      l.Synthesized,
 			Capacity: validateTemplateCapacityEstimate{
 				MaxBullets:    l.Capacity.MaxBullets,
 				MaxTextLines:  l.Capacity.MaxTextLines,
@@ -398,11 +407,18 @@ func outputText(result validateTemplateResult, verbose bool) {
 
 	// Layouts
 	fmt.Println()
-	fmt.Printf("Layouts (%d):\n", len(result.Layouts))
+	if n := len(result.Layouts) - result.DeclaredLayouts; n > 0 {
+		fmt.Printf("Layouts (%d declared, %d synthesised):\n", result.DeclaredLayouts, n)
+	} else {
+		fmt.Printf("Layouts (%d):\n", result.DeclaredLayouts)
+	}
 	for i, l := range result.Layouts {
 		tags := ""
 		if len(l.Tags) > 0 {
 			tags = " [" + strings.Join(l.Tags, ", ") + "]"
+		}
+		if l.Synthesized {
+			tags += " (synthesised)"
 		}
 		fmt.Printf("  %d. %s%s (%s) -- %d placeholders\n", i+1, l.Name, tags, l.ID, l.PlaceholderCount)
 		if verbose {

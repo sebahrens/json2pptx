@@ -420,7 +420,7 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 			Detail:   fmt.Sprintf("Found: %q (ID: %s)", layout.Name, layout.ID),
 		})
 
-		checks = append(checks, checkPlaceholders(ml, layout)...)
+		checks = append(checks, checkPlaceholders(ml, layout, layouts)...)
 	}
 
 	return checks
@@ -452,18 +452,33 @@ var optionalPlaceholders = map[string]map[string]bool{
 	CanonicalRoleClosing:        {"title": true},
 }
 
-// substituteLayoutFor names the layout generation falls back to when the
-// template has none for a substitutable role, or "" when the role is required
-// (the template cannot generate without it).
+// substituteCanonicalIDs maps a substitutable role to the canonical layout_id
+// generation resolves it through.
+var substituteCanonicalIDs = map[string]string{
+	CanonicalRoleSectionDivider: "section",
+	CanonicalRoleBlank:          "blank",
+	CanonicalRoleClosing:        "closing",
+}
+
+// substituteLayoutFor names what generation binds to when the template has no
+// usable layout for a substitutable role, or "" when the role is required (the
+// template cannot generate without it). It asks the resolvers generation uses,
+// so the layout it names is the layout a slide gets: a blank slide resolves to
+// the title canvas ("Blank + Title"), not to the cover, and a divider or closing
+// page with no layout of its own gets the layout the scorer picks for one
+// (go-slide-creator-lt3vw).
 func substituteLayoutFor(role string, layouts []types.LayoutMetadata) string {
 	if !substitutableRoles[role] {
 		return ""
 	}
-	for _, id := range []string{"title", "content"} {
-		if lid, ok := layoutpkg.ResolveCanonicalLayoutID(id, layouts); ok {
-			if l := FindLayout(layouts, lid); l != nil {
-				return fmt.Sprintf("%q (ID: %s)", l.Name, l.ID)
-			}
+	canonical := substituteCanonicalIDs[role]
+	id, ok := layoutpkg.ResolveCanonicalLayoutID(canonical, layouts)
+	if !ok && canonical != "blank" {
+		id, ok = layoutpkg.PredictRoleLayout(canonical, layouts)
+	}
+	if ok {
+		if l := FindLayout(layouts, id); l != nil {
+			return fmt.Sprintf("%q (ID: %s)", l.Name, l.ID)
 		}
 	}
 	return ""
@@ -587,7 +602,7 @@ func mandatoryRoleFor(ml MandatoryLayout) string {
 }
 
 // checkPlaceholders verifies a layout has the required placeholders.
-func checkPlaceholders(ml MandatoryLayout, layout types.LayoutMetadata) []ConformanceCheck {
+func checkPlaceholders(ml MandatoryLayout, layout types.LayoutMetadata, layouts []types.LayoutMetadata) []ConformanceCheck {
 	var checks []ConformanceCheck
 
 	for _, reqType := range ml.Placeholders {
@@ -606,7 +621,7 @@ func checkPlaceholders(ml MandatoryLayout, layout types.LayoutMetadata) []Confor
 			detail = fmt.Sprintf("Layout %q missing required %q placeholder", layout.Name, reqType)
 			if optionalPlaceholders[ml.Role][reqType] {
 				status = ConformanceStatusWarn
-				detail += "; generation still uses the layout without it (the slot is dropped or the role binds to a substitute layout)"
+				detail += "; " + optionalPlaceholderEffect(ml, reqType, layout, layouts)
 			}
 		}
 
@@ -642,6 +657,24 @@ func checkPlaceholders(ml MandatoryLayout, layout types.LayoutMetadata) []Confor
 	}
 
 	return checks
+}
+
+// optionalPlaceholderEffect says what generation really does with a layout that
+// lacks an optional placeholder, so the WARN matches the render
+// (go-slide-creator-lt3vw).
+func optionalPlaceholderEffect(ml MandatoryLayout, reqType string, layout types.LayoutMetadata, layouts []types.LayoutMetadata) string {
+	if reqType == "subtitle" {
+		return "generation still uses the layout and adds the subtitle as a second line of the title"
+	}
+	closing := ml.Role == CanonicalRoleClosing
+	if layoutpkg.HasHeadingSlot(layout, closing) {
+		return "generation still uses the layout and writes the slide title into its body slot"
+	}
+	sub := substituteLayoutFor(ml.Role, layouts)
+	if sub == "" {
+		return "generation cannot place the slide title on it"
+	}
+	return fmt.Sprintf("generation does not use it for this role: its only text slot is a section number or subtitle, so the role binds to %s", sub)
 }
 
 // matchesPlaceholderRequirement checks if a placeholder matches a requirement

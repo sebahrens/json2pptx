@@ -43,6 +43,37 @@ func TestHasVerticalTextPlaceholder(t *testing.T) {
 	}
 }
 
+// Only the title or the main (largest) body decides: a rotated side label or
+// thin rule next to a horizontal body leaves the layout selectable
+// (go-slide-creator-mhj11).
+func TestHasVerticalTextPlaceholderMainBodyOnly(t *testing.T) {
+	sp := func(ph, w, h, rot, bodyPr string) string {
+		return `<p:sp><p:nvSpPr><p:cNvPr id="2" name="s"/><p:cNvSpPr/><p:nvPr>` + ph + `</p:nvPr></p:nvSpPr><p:spPr><a:xfrm` + rot + `><a:off x="0" y="0"/><a:ext cx="` + w + `" cy="` + h + `"/></a:xfrm></p:spPr><p:txBody><a:bodyPr ` + bodyPr + `/></p:txBody></p:sp>`
+	}
+	title := sp(`<p:ph type="title"/>`, "8000000", "800000", "", "")
+	mainBody := sp(`<p:ph type="body" idx="1"/>`, "8000000", "4000000", "", "")
+	rotRule := sp(`<p:ph type="body" idx="2"/>`, "91440", "1463040", ` rot="5400000"`, "")
+	vertLabel := sp(`<p:ph type="body" idx="3"/>`, "500000", "2000000", "", `vert="vert270"`)
+	vertMain := sp(`<p:ph type="body" idx="1"/>`, "8000000", "4000000", "", `vert="eaVert"`)
+	vertTitle := sp(`<p:ph type="title"/>`, "800000", "4000000", "", `vert="eaVert"`)
+	horzSide := sp(`<p:ph type="body" idx="4"/>`, "500000", "500000", "", "")
+	for _, tc := range []struct {
+		name string
+		xml  string
+		want bool
+	}{
+		{"rotated thin rule beside horizontal body", title + mainBody + rotRule, false},
+		{"rotated row label beside horizontal body", title + mainBody + vertLabel, false},
+		{"main body vertical", title + vertMain + horzSide, true},
+		{"title vertical", vertTitle + mainBody, true},
+		{"vertical main body plus rotated rule", title + vertMain + rotRule, true},
+	} {
+		if got := hasVerticalTextPlaceholder(parseShapesForTest(t, tc.xml)); got != tc.want {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
 func TestVerticalTextLayoutIsNotContent(t *testing.T) {
 	ph := []types.PlaceholderInfo{
 		{Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 500000, Y: 300000, Width: 8000000, Height: 800000}},

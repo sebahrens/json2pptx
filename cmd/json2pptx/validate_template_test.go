@@ -340,3 +340,15 @@ func TestBuildLayoutsOutputReportsRealPlaceholderCount(t *testing.T) {
 		t.Fatal("placeholders must only be listed in verbose/detail mode")
 	}
 }
+
+// A synthesised layout is marked in the layout list so a consumer can count
+// the declared ones (go-slide-creator-78x8a).
+func TestBuildLayoutsOutputMarksSynthesisedLayouts(t *testing.T) {
+	out := buildLayoutsOutput([]types.LayoutMetadata{
+		{ID: "slideLayout1", Name: "Title"},
+		{ID: "slideLayout2", Name: "Blank + Title", Synthesized: true},
+	}, false, nil)
+	if out[0].Synthesized || !out[1].Synthesized {
+		t.Fatalf("synthesized flags = %v, %v; want false, true", out[0].Synthesized, out[1].Synthesized)
+	}
+}
