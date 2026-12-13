@@ -83,29 +83,7 @@ func RouteNarrowBlocks(slots []NarrowSlot, blocks []NarrowBlock, floorPt float64
 		if _, isNarrow := narrow(src, b.Words); !isNarrow {
 			continue
 		}
-		best, bestClaim := -1, -1
-		for i, c := range slots {
-			if c.ID == src.ID {
-				continue
-			}
-			if _, isNarrow := narrow(c, b.Words); isNarrow {
-				continue
-			}
-			claim := -1
-			if k, claimed := owner[c.ID]; claimed && assign[k] == c.ID {
-				if !portableBodyID.MatchString(blocks[k].PlaceholderID) {
-					continue
-				}
-				if _, isNarrow := narrow(src, blocks[k].Words); isNarrow {
-					continue
-				}
-				claim = k
-			}
-			// A free slot beats a swap; then the wider one.
-			if best < 0 || (claim < 0 && bestClaim >= 0) || ((claim < 0) == (bestClaim < 0) && c.WidthEMU > slots[best].WidthEMU) {
-				best, bestClaim = i, claim
-			}
-		}
+		best, bestClaim := widestHoldingSlot(slots, src, b, blocks, assign, owner, narrow)
 		if best < 0 {
 			continue
 		}
@@ -126,6 +104,38 @@ func RouteNarrowBlocks(slots []NarrowSlot, blocks []NarrowBlock, floorPt float64
 		}
 	}
 	return routes
+}
+
+// widestHoldingSlot picks the slot a narrow block moves to: the widest slot
+// that holds the block's words, a free one before a swap. It returns the slot
+// index and the index of the block whose slot it claims (-1 for a free slot),
+// or best < 0 when no slot qualifies.
+func widestHoldingSlot(slots []NarrowSlot, src NarrowSlot, b NarrowBlock, blocks []NarrowBlock, assign []string, owner map[string]int, narrow func(NarrowSlot, []string) (textNarrowBox, bool)) (best, bestClaim int) {
+	best, bestClaim = -1, -1
+	var bestWidth int64
+	for i, c := range slots {
+		if c.ID == src.ID {
+			continue
+		}
+		if _, isNarrow := narrow(c, b.Words); isNarrow {
+			continue
+		}
+		claim := -1
+		if k, claimed := owner[c.ID]; claimed && assign[k] == c.ID {
+			if !portableBodyID.MatchString(blocks[k].PlaceholderID) {
+				continue
+			}
+			if _, isNarrow := narrow(src, blocks[k].Words); isNarrow {
+				continue
+			}
+			claim = k
+		}
+		// A free slot beats a swap; then the wider one.
+		if best < 0 || (claim < 0 && bestClaim >= 0) || ((claim < 0) == (bestClaim < 0) && c.WidthEMU > bestWidth) {
+			best, bestClaim, bestWidth = i, claim, c.WidthEMU
+		}
+	}
+	return best, bestClaim
 }
 
 // NarrowSlotsOfLayout is the text slots of a layout as validate sees them: the

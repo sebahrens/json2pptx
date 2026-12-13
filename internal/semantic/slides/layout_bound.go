@@ -751,39 +751,49 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 		if len(slide.Content) == before {
 			continue
 		}
-		last := &slide.Content[len(slide.Content)-1]
-		if binder.columns && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
-			// Columns start on one line: the generator centres a short text in
-			// its placeholder, which would stagger columns of different length.
-			last.VerticalAlign = "top"
-		}
-		if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") {
-			// Descriptions under figures start on one line: a short text in a
-			// tall frame would be centred and stagger across the columns.
-			last.VerticalAlign = "top"
-		}
-		if (binder.indexed == "item" || binder.indexed == "member") && l.Implicit && f.Image == nil && (strings.HasSuffix(f.Slot, ".text") || strings.HasSuffix(f.Slot, ".body") || strings.HasSuffix(f.Slot, ".bio")) {
-			// A card's text starts on the line its neighbours' do: a short text
-			// in a tall frame would be centred and stagger across the row.
-			last.VerticalAlign = "top"
-		}
+		alignBoundField(&slide.Content[len(slide.Content)-1], binder, l, f)
 		if box, ok := l.Boxes[f.Slot]; ok {
-			figures.size(slide, f, box)
-			if binder.indexed == "item" || binder.indexed == "member" {
-				// A card's text keeps the layout's own size: the generator's body
-				// policy would normalise it up (14pt to 20pt) past its heading's
-				// (go-slide-creator-25ib7).
-				textSlot := strings.HasSuffix(f.Slot, ".body") || strings.HasSuffix(f.Slot, ".bio") || strings.HasSuffix(f.Slot, ".text")
-				if last := &slide.Content[len(slide.Content)-1]; textSlot && box.Pt > 0 && last.FontSize == nil {
-					pt := box.Pt
-					last.FontSize = &pt
-				}
-			}
+			sizeBoundField(slide, &figures, binder, f, box)
 		}
 	}
 	figures.apply(slide)
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links
+}
+
+// alignBoundField top-aligns the text that would otherwise be centred in a tall
+// frame and stagger across neighbouring columns or cards.
+func alignBoundField(last *deckinput.ContentInput, binder kindBinder, l KindLayout, f slotField) {
+	if binder.columns && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
+		// Columns start on one line: the generator centres a short text in
+		// its placeholder, which would stagger columns of different length.
+		last.VerticalAlign = "top"
+	}
+	if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") {
+		// Descriptions under figures start on one line: a short text in a
+		// tall frame would be centred and stagger across the columns.
+		last.VerticalAlign = "top"
+	}
+	if (binder.indexed == "item" || binder.indexed == "member") && l.Implicit && f.Image == nil && (strings.HasSuffix(f.Slot, ".text") || strings.HasSuffix(f.Slot, ".body") || strings.HasSuffix(f.Slot, ".bio")) {
+		// A card's text starts on the line its neighbours' do: a short text
+		// in a tall frame would be centred and stagger across the row.
+		last.VerticalAlign = "top"
+	}
+}
+
+// sizeBoundField sizes the slide's last content item against its slot box.
+func sizeBoundField(slide *deckinput.SlideInput, figures *figureSizes, binder kindBinder, f slotField, box SlotBox) {
+	figures.size(slide, f, box)
+	if binder.indexed == "item" || binder.indexed == "member" {
+		// A card's text keeps the layout's own size: the generator's body
+		// policy would normalise it up (14pt to 20pt) past its heading's
+		// (go-slide-creator-25ib7).
+		textSlot := strings.HasSuffix(f.Slot, ".body") || strings.HasSuffix(f.Slot, ".bio") || strings.HasSuffix(f.Slot, ".text")
+		if last := &slide.Content[len(slide.Content)-1]; textSlot && box.Pt > 0 && last.FontSize == nil {
+			pt := box.Pt
+			last.FontSize = &pt
+		}
+	}
 }
 
 // figureSizes collects the big figures of a bound slide: the content items

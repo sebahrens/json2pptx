@@ -126,14 +126,8 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		return nil
 	}
 
-	if input.TextRole == tokens.TextRoleBody {
-		// The render drops text from a box this narrow and says so
-		// (CONTENT_DROPPED, go-slide-creator-s1f4t); predicting a shrink for it
-		// would contradict that.
-		floorPt := float64(FramedMinReadableHPt(input.ViewingMode, input.TextRole, input.Frame)) / 100
-		if _, narrow := narrowTextBox(input.WidthEMU, 91440, 91440, floorPt, strings.Fields(strings.Join(input.Paragraphs, " ")), input.FontName); narrow {
-			return nil
-		}
+	if preflightBodyTooNarrow(input) {
+		return nil
 	}
 
 	paraCount := len(input.Paragraphs)
@@ -144,28 +138,7 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		baseHPt, bodyPolicy = framedBodySize(input.FontSizeHPt, paraCount, input.TypeScale, input.Frame)
 	}
 
-	params := textfit.Params{
-		WidthEMU:        input.WidthEMU,
-		HeightEMU:       input.HeightEMU,
-		FontSizeHPt:     baseHPt,
-		FontName:        input.FontName,
-		Paragraphs:      input.Paragraphs,
-		ExtraSpacingPt:  input.ExtraSpacingPt,
-		MinFontScalePct: minFontScalePct,
-		// The render measures a placeholder with its real insets and no
-		// space-before on the first paragraph; so does its prediction.
-		PlaceholderInsets: true,
-		InsetsEMU:         input.InsetsEMU,
-	}
-	if input.LineSpacingPct > 0 {
-		params.LineSpacing = baseLineSpacing * float64(input.LineSpacingPct) / 100.0
-	}
-	if input.LeftMarginPt > 0 {
-		params.LeftMarginsPt = make([]float64, len(input.Paragraphs))
-		for i := range params.LeftMarginsPt {
-			params.LeftMarginsPt[i] = input.LeftMarginPt
-		}
-	}
+	params := preflightFitParams(input, baseHPt, minFontScalePct)
 	if baseHPt > input.FontSizeHPt && input.FontSizeHPt > 0 {
 		// A density raise never leaves text smaller than the template's own
 		// size: it steps down to the largest size that holds without a shrink,
@@ -212,12 +185,64 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		findings = append(findings, *f)
 	}
 
-	// Overflow path takes precedence — when content overflows even at maximum
-	// scaling, the engine trims first.
+	if f := trimPreflightFinding(input.Path, result, paraCount, readabilityFloor); f != nil {
+		return append(findings, *f)
+	}
+
+	return findings
+}
+
+// preflightBodyTooNarrow reports whether a body box is so narrow that the render
+// drops its text and says so.
+func preflightBodyTooNarrow(input TextAutofitPreflightInput) bool {
+	if input.TextRole != tokens.TextRoleBody {
+		return false
+	}
+	// The render drops text from a box this narrow and says so
+	// (CONTENT_DROPPED, go-slide-creator-s1f4t); predicting a shrink for it
+	// would contradict that.
+	floorPt := float64(FramedMinReadableHPt(input.ViewingMode, input.TextRole, input.Frame)) / 100
+	_, narrow := narrowTextBox(input.WidthEMU, 91440, 91440, floorPt, strings.Fields(strings.Join(input.Paragraphs, " ")), input.FontName)
+	return narrow
+}
+
+// preflightFitParams builds the textfit parameters the render measures a
+// placeholder with.
+func preflightFitParams(input TextAutofitPreflightInput, baseHPt, minFontScalePct int) textfit.Params {
+	params := textfit.Params{
+		WidthEMU:        input.WidthEMU,
+		HeightEMU:       input.HeightEMU,
+		FontSizeHPt:     baseHPt,
+		FontName:        input.FontName,
+		Paragraphs:      input.Paragraphs,
+		ExtraSpacingPt:  input.ExtraSpacingPt,
+		MinFontScalePct: minFontScalePct,
+		// The render measures a placeholder with its real insets and no
+		// space-before on the first paragraph; so does its prediction.
+		PlaceholderInsets: true,
+		InsetsEMU:         input.InsetsEMU,
+	}
+	if input.LineSpacingPct > 0 {
+		params.LineSpacing = baseLineSpacing * float64(input.LineSpacingPct) / 100.0
+	}
+	if input.LeftMarginPt > 0 {
+		params.LeftMarginsPt = make([]float64, len(input.Paragraphs))
+		for i := range params.LeftMarginsPt {
+			params.LeftMarginsPt[i] = input.LeftMarginPt
+		}
+	}
+	return params
+}
+
+// trimPreflightFinding is the predicted trim, if any. The overflow path takes
+// precedence: when content overflows even at maximum scaling, the engine trims
+// first. The readability path applies when content fits but at a scale below
+// the floor and with enough paragraphs that the engine proactively trims.
+func trimPreflightFinding(path string, result textfit.FitResult, paraCount, readabilityFloor int) *patterns.FitFinding {
 	if result.Overflow && paraCount > overflowTrimMinParas {
-		return append(findings, patterns.FitFinding{
+		return &patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
-				Path: input.Path,
+				Path: path,
 				Code: patterns.ErrCodeTextTrimmed,
 				Message: fmt.Sprintf(
 					"predicted: trailing paragraphs will be trimmed to fit placeholder (%d paragraphs, overflow at max scaling); preserve every required paragraph on continuation slides or choose a suitable layout, then render every page; do not exceed a fixed slide count without authorization",
@@ -225,15 +250,12 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 				),
 			},
 			Action: "refuse",
-		})
+		}
 	}
-
-	// Readability path — content fits but at a scale below 62.5%, and there
-	// are enough paragraphs (>6) that the engine will proactively trim.
 	if result.FontScale > 0 && result.FontScale < readabilityFloor && paraCount > readabilityTrimMinParas {
-		return append(findings, patterns.FitFinding{
+		return &patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
-				Path: input.Path,
+				Path: path,
 				Code: patterns.ErrCodeReadabilityTrimmed,
 				Message: fmt.Sprintf(
 					"predicted: paragraphs will be trimmed for readability (font would scale to %d%%, threshold %d%%); preserve every required paragraph on continuation slides or choose a suitable layout, then render every page; do not exceed a fixed slide count without authorization",
@@ -241,10 +263,9 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 				),
 			},
 			Action: "refuse",
-		})
+		}
 	}
-
-	return findings
+	return nil
 }
 
 // readabilityPreflightFinding judges the predicted size against the policy, the

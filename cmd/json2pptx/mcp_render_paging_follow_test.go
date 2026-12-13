@@ -15,7 +15,7 @@ import (
 // noisyPNG is a PNG whose JPEG thumbnail is large (random pixels do not compress).
 func noisyPNG(t *testing.T, w, h int, seed int64) []byte {
 	t.Helper()
-	r := rand.New(rand.NewSource(seed))
+	r := rand.New(rand.NewSource(seed)) // #nosec G404 -- deterministic test noise
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
 	for i := 0; i < len(img.Pix); i += 4 {
 		img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = uint8(r.Intn(256)), uint8(r.Intn(256)), uint8(r.Intn(256)), 255

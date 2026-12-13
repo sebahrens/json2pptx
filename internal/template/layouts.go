@@ -455,21 +455,7 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 			FillSolid:     shape.ShapeProperties.SolidFill != nil,
 			FillGradient:  shape.ShapeProperties.GradientFill != nil,
 		}
-		switch phType {
-		case types.PlaceholderTitle:
-			applyInheritedTitleText(&info, &shape, masterFonts, ph.Type != "ctrTitle")
-		case types.PlaceholderBody, types.PlaceholderContent:
-			applyInheritedBodyText(&info, &shape, masterFonts)
-			info.NoAutofit = shape.TextBody != nil && shape.TextBody.BodyPr != nil &&
-				(shape.TextBody.BodyPr.NoAutofit != nil || shape.TextBody.BodyPr.NoAutoFit != nil)
-			if shape.TextBody != nil {
-				info.InsetsEMU = declaredBodyInsets(shape.TextBody.BodyPr)
-				info.GrowsWithText = shape.TextBody.BodyPr != nil && shape.TextBody.BodyPr.SpAutoFit != nil
-				if ls := shape.TextBody.ListStyle; ls != nil && ls.Lvl1pPr != nil {
-					info.BodyMarginLPt = float64(xmlInt64Attr(ls.Lvl1pPr.MarL)) / types.EMUPerPoint
-				}
-			}
-		}
+		applyInheritedPlaceholderText(&info, &shape, ph, phType, masterFonts)
 		key := ph.Type + "|" + strconv.Itoa(idx) + "|" + strconv.FormatBool(ph.Index != nil)
 		applyInheritedLevelStyles(&info, ph, seen[key], styles, clrMapOvr)
 		seen[key]++
@@ -482,6 +468,34 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 		placeholders = append(placeholders, info)
 	}
 
+	renumberIdxLess(placeholders, idxLess)
+
+	return placeholders
+}
+
+// applyInheritedPlaceholderText fills a placeholder's title or body text
+// defaults from the shape and the master text styles.
+func applyInheritedPlaceholderText(info *types.PlaceholderInfo, shape *shapeXML, ph *placeholderXML, phType types.PlaceholderType, masterFonts *MasterFontStyles) {
+	switch phType {
+	case types.PlaceholderTitle:
+		applyInheritedTitleText(info, shape, masterFonts, ph.Type != "ctrTitle")
+	case types.PlaceholderBody, types.PlaceholderContent:
+		applyInheritedBodyText(info, shape, masterFonts)
+		info.NoAutofit = shape.TextBody != nil && shape.TextBody.BodyPr != nil &&
+			(shape.TextBody.BodyPr.NoAutofit != nil || shape.TextBody.BodyPr.NoAutoFit != nil)
+		if shape.TextBody != nil {
+			info.InsetsEMU = declaredBodyInsets(shape.TextBody.BodyPr)
+			info.GrowsWithText = shape.TextBody.BodyPr != nil && shape.TextBody.BodyPr.SpAutoFit != nil
+			if ls := shape.TextBody.ListStyle; ls != nil && ls.Lvl1pPr != nil {
+				info.BodyMarginLPt = float64(xmlInt64Attr(ls.Lvl1pPr.MarL)) / types.EMUPerPoint
+			}
+		}
+	}
+}
+
+// renumberIdxLess gives each idx-less body placeholder a distinct idx past the
+// highest one in use, in document order.
+func renumberIdxLess(placeholders []types.PlaceholderInfo, idxLess []int) {
 	if len(idxLess) > 0 {
 		next := 0
 		for _, ph := range placeholders {
@@ -492,8 +506,6 @@ func extractPlaceholders(shapes []shapeXML, layoutName string, masterPositions m
 			placeholders[pos].Index = next
 		}
 	}
-
-	return placeholders
 }
 
 // determinePlaceholderType maps XML placeholder type to our type system.

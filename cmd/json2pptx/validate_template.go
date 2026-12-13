@@ -412,25 +412,7 @@ func outputText(result validateTemplateResult, verbose bool) {
 	} else {
 		fmt.Printf("Layouts (%d):\n", result.DeclaredLayouts)
 	}
-	for i, l := range result.Layouts {
-		tags := ""
-		if len(l.Tags) > 0 {
-			tags = " [" + strings.Join(l.Tags, ", ") + "]"
-		}
-		if l.Synthesized {
-			tags += " (synthesised)"
-		}
-		fmt.Printf("  %d. %s%s (%s) -- %d placeholders\n", i+1, l.Name, tags, l.ID, l.PlaceholderCount)
-		if verbose {
-			for _, ph := range l.Placeholders {
-				fmt.Printf("       [%s] %s (idx=%d, max_chars=%d)", ph.Type, ph.ID, ph.Index, ph.MaxChars)
-				if ph.WidthPt > 0 || ph.ShapeName != "" {
-					fmt.Printf(" name=%q box=%.0f,%.0f %.0fx%.0fpt", ph.ShapeName, ph.XPt, ph.YPt, ph.WidthPt, ph.HeightPt)
-				}
-				fmt.Println()
-			}
-		}
-	}
+	printTemplateLayouts(result.Layouts, verbose)
 
 	// Capabilities
 	fmt.Println()
@@ -451,8 +433,42 @@ func outputText(result validateTemplateResult, verbose bool) {
 	// Findings — render the envelope's errors and warnings as plain lines,
 	// prefixing each with its coded TPL.* category for agent-readable text.
 	fmt.Println()
+	printTemplateFindings(result.Findings.Findings)
+}
+
+// printTemplateLayouts writes the numbered layout list, with placeholder
+// detail when verbose.
+func printTemplateLayouts(layouts []validateTemplateLayout, verbose bool) {
+	for i, l := range layouts {
+		tags := ""
+		if len(l.Tags) > 0 {
+			tags = " [" + strings.Join(l.Tags, ", ") + "]"
+		}
+		if l.Synthesized {
+			tags += " (synthesised)"
+		}
+		fmt.Printf("  %d. %s%s (%s) -- %d placeholders\n", i+1, l.Name, tags, l.ID, l.PlaceholderCount)
+		if verbose {
+			printLayoutPlaceholders(l.Placeholders)
+		}
+	}
+}
+
+// printLayoutPlaceholders writes the verbose per-placeholder lines of a layout.
+func printLayoutPlaceholders(placeholders []validateTemplatePlaceholder) {
+	for _, ph := range placeholders {
+		fmt.Printf("       [%s] %s (idx=%d, max_chars=%d)", ph.Type, ph.ID, ph.Index, ph.MaxChars)
+		if ph.WidthPt > 0 || ph.ShapeName != "" {
+			fmt.Printf(" name=%q box=%.0f,%.0f %.0fx%.0fpt", ph.ShapeName, ph.XPt, ph.YPt, ph.WidthPt, ph.HeightPt)
+		}
+		fmt.Println()
+	}
+}
+
+// printTemplateFindings renders errors and warnings as plain lines.
+func printTemplateFindings(findings []diagnostics.Finding) {
 	var errLines, warnLines []string
-	for _, f := range result.Findings.Findings {
+	for _, f := range findings {
 		line := fmt.Sprintf("[%s] %s", f.Code, f.Message)
 		if f.Severity == diagnostics.SeverityError {
 			errLines = append(errLines, line)

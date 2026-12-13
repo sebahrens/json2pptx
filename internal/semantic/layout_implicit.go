@@ -268,7 +268,7 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		return l
 	}
 	switch {
-	case s.chart == 1 && s.table == 0 && s.image == 0 && len(withoutMinorLine(s.bodies)) <= 1:
+	case isChartInsightShape(s):
 		// A small heading strip beside the insights is left unfilled: the
 		// generator drops it (go-slide-creator-5ncpx).
 		bodies := withoutMinorLine(s.bodies)
@@ -279,7 +279,7 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		}
 		l = actualSlot(l, "chart", firstID(lm, types.PlaceholderChart))
 		return []string{"chart_insight"}, l
-	case s.table == 1 && s.chart == 0 && s.image == 0 && len(s.bodies) <= 1:
+	case isTableShape(s):
 		l := with("table")
 		if len(s.bodies) == 1 {
 			// A table has no text for the body placeholder: the layout that
@@ -289,24 +289,56 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 			l.Actual = map[string]string{"body": s.bodies[0].ID}
 		}
 		return []string{"table"}, actualSlot(l, "table", firstID(lm, types.PlaceholderTable))
-	case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 0:
+	case isImageOnlyShape(s):
 		// A headline over one picture and nothing else is a photo page: a
 		// cover or divider with a picture, which an author names.
 		return []string{"title"}, actualSlot(with("image"), "image", firstID(lm, types.PlaceholderImage))
-	case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 1:
+	case isImageBodyShape(s):
 		l := with("image", "body")
 		l.Slots["body"] = s.bodies[0].MaxChars
 		l.Actual = map[string]string{"body": s.bodies[0].ID}
 		l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
 		return []string{"image_case"}, l
-	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil && !hasTag(lm, "big-number"):
+	case isHeadedColumnsShape(lm, s):
 		// A heading placeholder over a text placeholder per column (a comparison
 		// layout): the column's lead goes in the heading, the rest in the text.
 		return []string{"comparison", "executive_summary", "prose_2col"}, implicitHeadedColumns(with(), s.bodies)
-	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2 && !hasTag(lm, "big-number"):
+	case isBodyColumnsShape(lm, s):
 		return []string{"comparison", "executive_summary", "prose_2col"}, implicitBodyColumns(with(), s.bodies)
 	}
 	return nil, base
+}
+
+// isChartInsightShape: one chart, at most one body beside it (a minor heading
+// line aside), no table or image.
+func isChartInsightShape(s implicitShape) bool {
+	return s.chart == 1 && s.table == 0 && s.image == 0 && len(withoutMinorLine(s.bodies)) <= 1
+}
+
+// isTableShape: one table, at most one body, no chart or image.
+func isTableShape(s implicitShape) bool {
+	return s.table == 1 && s.chart == 0 && s.image == 0 && len(s.bodies) <= 1
+}
+
+// isImageOnlyShape: one picture and no text, chart or table.
+func isImageOnlyShape(s implicitShape) bool {
+	return s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 0
+}
+
+// isImageBodyShape: one picture and one body, no chart or table.
+func isImageBodyShape(s implicitShape) bool {
+	return s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 1
+}
+
+// isHeadedColumnsShape: text only, four or more bodies pairing into a heading
+// over a text per column, and not a big-number layout.
+func isHeadedColumnsShape(lm *types.LayoutMetadata, s implicitShape) bool {
+	return s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil && !hasTag(lm, "big-number")
+}
+
+// isBodyColumnsShape: text only, two or more bodies, not a big-number layout.
+func isBodyColumnsShape(lm *types.LayoutMetadata, s implicitShape) bool {
+	return s.image+s.chart+s.table == 0 && len(s.bodies) >= 2 && !hasTag(lm, "big-number")
 }
 
 // implicitHeadedColumns binds a heading placeholder over a text placeholder per
@@ -406,34 +438,58 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 	}
 	var out []kindBinding
 	switch {
-	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(cards) && !hasTag(lm, "icon-grid") && cards != nil:
+	case isTeamGridShape(lm, s, images, cards):
 		team, grid := teamAndGridPairs(images, cards)
 		out = append(out, kindBinding{"team", layoutOf(team...)})
 		if !hasTag(lm, "team") {
 			out = append(out, kindBinding{"photo_grid", layoutOf(grid...)})
 		}
-	case s.image+s.chart+s.table == 0 && hasTag(lm, "quote") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
+	case isTextOnlyTaggedShape(lm, s, "quote"):
 		out = append(out, kindBinding{"quote", layoutOf(leadAndFollow("quote", "attribution", s.bodies)...)})
-	case s.image+s.chart+s.table == 0 && hasTag(lm, "statement") && len(s.bodies) >= 1 && len(s.bodies) <= 2:
+	case isTextOnlyTaggedShape(lm, s, "statement"):
 		out = append(out, kindBinding{"big_statement", layoutOf(leadAndFollow("statement", "context", s.bodies)...)})
-	case s.chart+s.table == 0 && hasTag(lm, "big-number") && (len(s.bodies) == 2 || len(s.bodies) == 3):
+	case isBigNumberShape(lm, s, 2, 3):
 		out = append(out, kindBinding{"stat", layoutOf(statPairs(s.bodies)...)})
-	case s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= 4:
-		// The figures are read from geometry (a heading, value, label and
-		// description per column, plus a strip); a plain even count falls
-		// back to value and label pairs in placeholder order.
-		pairs := geometricKPIPairs(s.bodies)
-		if pairs == nil && len(s.bodies)%2 == 0 {
-			pairs = kpiPairs(s.bodies)
-		}
-		if pairs != nil {
-			l := layoutOf(pairs...)
-			// A column's description body left empty leaves it half empty.
-			l.Required = slotsWithSuffix(pairs, ".delta")
-			out = append(out, kindBinding{"kpi_snapshot", l})
+	case isBigNumberShape(lm, s, 4, len(s.bodies)):
+		if kb, ok := kpiSnapshotBinding(s.bodies, layoutOf); ok {
+			out = append(out, kb)
 		}
 	}
 	return out
+}
+
+// isTeamGridShape: n pictures with n text cards, 2 <= n <= 8, no chart or
+// table, and not an icon grid.
+func isTeamGridShape(lm *types.LayoutMetadata, s implicitShape, images, cards []types.PlaceholderInfo) bool {
+	return s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(cards) && !hasTag(lm, "icon-grid") && cards != nil
+}
+
+// isTextOnlyTaggedShape: a text-only layout with the tag and one or two bodies.
+func isTextOnlyTaggedShape(lm *types.LayoutMetadata, s implicitShape, tag string) bool {
+	return s.image+s.chart+s.table == 0 && hasTag(lm, tag) && len(s.bodies) >= 1 && len(s.bodies) <= 2
+}
+
+// isBigNumberShape: a big-number layout with no chart or table and between lo
+// and hi bodies, both inclusive (the stat case is 2..3, the KPI case 4 and up).
+func isBigNumberShape(lm *types.LayoutMetadata, s implicitShape, lo, hi int) bool {
+	return s.chart+s.table == 0 && hasTag(lm, "big-number") && len(s.bodies) >= lo && len(s.bodies) <= hi
+}
+
+// kpiSnapshotBinding reads the KPI figures from geometry (a heading, value,
+// label and description per column, plus a strip); a plain even count falls
+// back to value and label pairs in placeholder order.
+func kpiSnapshotBinding(bodies []types.PlaceholderInfo, layoutOf func(...[2]any) slides.KindLayout) (kindBinding, bool) {
+	pairs := geometricKPIPairs(bodies)
+	if pairs == nil && len(bodies)%2 == 0 {
+		pairs = kpiPairs(bodies)
+	}
+	if pairs == nil {
+		return kindBinding{}, false
+	}
+	l := layoutOf(pairs...)
+	// A column's description body left empty leaves it half empty.
+	l.Required = slotsWithSuffix(pairs, ".delta")
+	return kindBinding{"kpi_snapshot", l}, true
 }
 
 // imagePlaceholders are the layout's picture placeholders in index order.
