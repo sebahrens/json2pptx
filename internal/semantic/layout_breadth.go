@@ -2,12 +2,14 @@ package semantic
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -124,17 +126,7 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		}
 	}
 	taken := map[string]bool{}
-	pick := func(names []string) (string, bool) {
-		for _, name := range names {
-			lm := templateLayoutNamed(analysis, name)
-			if lm == nil || lm.Synthesized || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) {
-				continue
-			}
-			taken[lm.ID] = true
-			return name, true
-		}
-		return "", false
-	}
+	catalog := KindLayoutCatalogFor(analysis)
 	var out []breadthProposal
 	for _, i := range body {
 		if len(out) == layoutBreadthNamedSlides {
@@ -144,15 +136,68 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		if kind == string(KindRawJSON2pptx) || declined[ir.slidePath(i)] {
 			continue
 		}
-		name, ok := pick(menu.ByKind[kind])
+		pick := func(names []string, accepts func(name string) bool) (string, bool) {
+			for _, name := range names {
+				lm := templateLayoutNamed(analysis, name)
+				if lm == nil || lm.Synthesized || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) || framingLayout(lm) || !accepts(name) {
+					continue
+				}
+				taken[lm.ID] = true
+				return name, true
+			}
+			return "", false
+		}
+		name, ok := pick(menu.ByKind[kind], func(name string) bool {
+			return layoutAcceptsSlide(ir, &ir.Slides[i], kind, name, catalog, analysis)
+		})
 		if !ok && drawnOnCanvas(&input.Slides[i]) {
-			name, ok = pick(menu.TitleOnly)
+			name, ok = pick(menu.TitleOnly, func(string) bool { return true })
 		}
 		if ok {
 			out = append(out, breadthProposal{index: i, layout: name})
 		}
 	}
 	return out
+}
+
+// framingLayout reports a cover, section divider or closing layout: it opens,
+// divides or ends a deck, and no body slide is proposed onto it.
+func framingLayout(lm *types.LayoutMetadata) bool {
+	switch lm.CanonicalType {
+	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing:
+		return true
+	}
+	return coverLayoutName(lm.Name) || lm.SlideLayoutType == "secHead" ||
+		hasTag(lm, "title-slide") || hasTag(lm, "section-header") || hasTag(lm, "closing")
+}
+
+// layoutAcceptsSlide reports whether the slide's `layout` field, set to name,
+// would be taken: it runs the binder a named layout runs (the same catalog, the
+// same one-layout restriction, the same capacity checks), on a copy of the slide.
+func layoutAcceptsSlide(ir *DeckIR, si *SlideIR, kind, name string, cat slides.KindLayouts, analysis *types.TemplateAnalysis) bool {
+	trial := *si
+	trial.Body = maps.Clone(si.Body)
+	if trial.Body == nil {
+		trial.Body = map[string]any{}
+	}
+	trial.Body["layout"] = name
+	slideCat, ok := slideKindCatalog(ir, &trial, kind, cat)
+	if !ok {
+		return false
+	}
+	if requested := requestedTemplateLayout(&trial, kind, cat, analysis); requested != nil {
+		slideCat = maps.Clone(cat)
+		slideCat[kind] = requested
+	}
+	_, only := namedKindLayout(&trial, slideCat[kind])
+	if only == "" {
+		return false
+	}
+	in := slides.Input{
+		SourceIndex: si.SourceIndex, SourcePath: si.SourcePath, Title: si.Title, Takeaway: si.Takeaway,
+		Pattern: si.Visual.Pattern, Layout: si.Visual.Layout, Body: trial.Body,
+	}
+	return slides.BindOnLayout(kind, in, slideCat, only).Slide != nil
 }
 
 // drawnOnCanvas reports a slide drawn by a pattern, shape grid or composition
@@ -183,7 +228,7 @@ func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, u
 		Code:     string(diagnostics.CodeSemanticLayoutBreadthNarrow),
 		Severity: diagnostics.SeverityInfo,
 		Path:     ir.slideListPath(),
-		Message: fmt.Sprintf("a %d-slide deck sits on %d template layout(s) while the template has %d more content layouts that fit; set `layout` on a slide to use one: %s",
+		Message: fmt.Sprintf("a %d-slide deck sits on %d template layout(s) while the template has %d more content layouts unused; set `layout` on a slide to use one: %s",
 			bodySlides, len(used), unused, strings.Join(parts, "; ")),
 		Details: map[string]any{
 			"layouts_used":   len(used),

@@ -54,10 +54,17 @@ func implicitSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 }
 
 // untitledSignatureBindings are the bindings of a layout with no title
-// placeholder: one picture and one statement.
+// placeholder: one picture and one statement. One picture and one text with no
+// title is no evidence of a statement page (a text column beside a picture, a
+// divider with a thumbnail, a phone mockup all have that shape), so the layout
+// binds only on positive evidence (go-slide-creator-uvtfi): its name says
+// statement, or the text is set in large type over the picture.
 func untitledSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kindBinding {
 	images := imagePlaceholders(lm)
 	if s.chart+s.table != 0 || len(images) != 1 || len(s.bodies) != 1 || s.bodies[0].MaxChars < minLeadChars {
+		return nil
+	}
+	if !statementEvidence(lm, images[0], s.bodies[0]) {
 		return nil
 	}
 	base := slides.KindLayout{
@@ -68,6 +75,40 @@ func untitledSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 	delete(l.Slots, "title")
 	l.Required = []string{"image"}
 	return []kindBinding{{"big_statement", l}}
+}
+
+// statementTypeSize is the smallest type (1/100 pt) a text set over a picture
+// has to read as the one statement of the page and not as a caption.
+const statementTypeSize = 3600
+
+// statementEvidence reports whether a picture and one text with no title make a
+// statement page. The layout's type, tags and roles decide, never its name's
+// language: a divider, a closing page or a device mockup is not one whatever it
+// is called; a statement tag is, and so is a text in large type laid over the
+// picture around its middle, which a column beside the picture is not.
+func statementEvidence(lm *types.LayoutMetadata, pic, text types.PlaceholderInfo) bool {
+	if lm.SlideLayoutType == "secHead" || hasTag(lm, "section-header") || hasTag(lm, "mockup") || hasTag(lm, "closing") || hasTag(lm, "title-slide") {
+		return false
+	}
+	if hasTag(lm, "statement") {
+		return true
+	}
+	return text.FontSize >= statementTypeSize && textOverPicture(pic, text)
+}
+
+// textOverPicture reports a text frame laid within the picture's frame with its
+// centre in the picture's middle half, across and down.
+func textOverPicture(pic, text types.PlaceholderInfo) bool {
+	p, t := pic.Bounds, text.Bounds
+	if p.Width <= 0 || p.Height <= 0 || t.Width <= 0 || t.Height <= 0 {
+		return false
+	}
+	tol := int64(titleBoxToleranceEMU)
+	if t.X < p.X-tol || t.Y < p.Y-tol || t.X+t.Width > p.X+p.Width+tol || t.Y+t.Height > p.Y+p.Height+tol {
+		return false
+	}
+	cx, cy := t.X+t.Width/2-p.X, t.Y+t.Height/2-p.Y
+	return cx >= p.Width/4 && cx <= p.Width*3/4 && cy >= p.Height/4 && cy <= p.Height*3/4
 }
 
 // introShare is how much of the cards' width a text strip above them must span
@@ -152,7 +193,7 @@ func cardBindings(base slides.KindLayout, images, bodies []types.PlaceholderInfo
 		return nil
 	}
 	images, groups := groupByImage(images, bodies)
-	if groups == nil {
+	if groups == nil || !headingLeadsCards(groups) {
 		return nil
 	}
 	var team, grid [][2]any
@@ -173,6 +214,22 @@ func cardBindings(base slides.KindLayout, images, bodies []types.PlaceholderInfo
 		out = append(out, kindBinding{"photo_grid", taggedKindLayout(base, grid)})
 	}
 	return out
+}
+
+// headingLeadsCards reports whether the first text of every card, which takes
+// the heading or the name, is set at least as large as the others: a 12pt
+// caption strip over a 14pt text would show the name smaller than its body, an
+// inverted hierarchy the drawn card does not have (go-slide-creator-25ib7). A
+// size the file does not give is not held against the layout.
+func headingLeadsCards(groups [][]types.PlaceholderInfo) bool {
+	for _, g := range groups {
+		for _, rest := range g[1:] {
+			if g[0].FontSize > 0 && rest.FontSize > g[0].FontSize {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // groupByImage assigns each text placeholder to the picture whose centre is

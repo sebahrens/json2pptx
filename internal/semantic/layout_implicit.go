@@ -68,8 +68,20 @@ type implicitShape struct {
 // badgeMaxChars is the largest text capacity of a badge placeholder.
 const badgeMaxChars = 3
 
+// badgeMaxAspect is the widest a badge frame is against its height: a badge is
+// a disc or a square holding a glyph, a figure box is a field a value runs
+// along (purdue's stat columns hold a 60pt value in a frame 4.7 times as wide
+// as it is high, and the file reckons it a capacity of 3 characters).
+const badgeMaxAspect = 2
+
+// isBadge reports a placeholder that holds a character or two as decoration.
+// A frame much wider than it is high is a figure box, whatever its capacity
+// (go-slide-creator-z7as4).
 func isBadge(ph types.PlaceholderInfo) bool {
-	return ph.MaxChars > 0 && ph.MaxChars <= badgeMaxChars
+	if ph.MaxChars <= 0 || ph.MaxChars > badgeMaxChars {
+		return false
+	}
+	return ph.Bounds.Height <= 0 || ph.Bounds.Width <= badgeMaxAspect*ph.Bounds.Height
 }
 
 func shapeOf(lm *types.LayoutMetadata) implicitShape {

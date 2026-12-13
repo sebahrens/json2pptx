@@ -30,6 +30,27 @@ func TestImplicitListIsSpacedToFillATallPlaceholder(t *testing.T) {
 	}
 }
 
+// Native next steps are spaced the same way (l5o31). A plain next-steps page
+// stays drawn in a deck's own catalogue, so the list is bound the way an author
+// binds it: by naming the layout, whose catalogue takes every kind its boxes hold.
+func TestNamedNextStepsListIsSpacedToFillATallPlaceholder(t *testing.T) {
+	a := contentFixture()
+	actions := []any{"Freeze the vendor scope before the first dress rehearsal starts", "Clear the data backlog the migration team inherited this quarter", "Run the full dress rehearsal with the regional operations leads", "Brief the regulator on the cutover plan and the rollback criteria", "Go live on the weekend with the support desk fully staffed"}
+	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": actions, "layout": "Text on white"})
+	if BindKindLayoutsOn(result, input, ImplicitKindCatalog(a), a) != 1 {
+		t.Fatalf("not bound: %+v", routeFinding(result))
+	}
+	c := input.Slides[0].Content[1]
+	// The list plan fills the tall frame by raising the type or spacing the
+	// paragraphs, within 1.2x the 24pt type either way.
+	if c.FontSize == nil && c.ParagraphSpace == nil {
+		t.Fatalf("a short list in a tall body was left as it came: %+v", c)
+	}
+	if c.ParagraphSpace != nil && (*c.ParagraphSpace < 8 || *c.ParagraphSpace > 1.2*24) {
+		t.Fatalf("paragraph_space = %v, want 8pt to 1.2x the 24pt type", *c.ParagraphSpace)
+	}
+}
+
 // An executive summary whose points carry support lines is one list in the body
 // placeholder: the lead in bold, its support under it (x6csu).
 func TestImplicitExecutiveSummaryWithSupportBindsAsGroups(t *testing.T) {
