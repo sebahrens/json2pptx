@@ -117,6 +117,10 @@ func readLimited(r io.Reader, name string) ([]byte, error) {
 // bytes do not depend on how the template's author compressed its XML.
 const rawCopyThreshold = 1 << 20 // 1 MiB
 
+// zipVersion20 is ZIP specification version 2.0, the version a deflated entry
+// needs and the one archive/zip writes for every entry it creates itself.
+const zipVersion20 = 20
+
 // CopyZipFile copies a file from one ZIP to another.
 // It preserves the file name and uses a deterministic timestamp. Entries of
 // rawCopyThreshold or more keep their compressed bytes (deterministic: the
@@ -158,7 +162,12 @@ func copyZipFileRaw(w *zip.Writer, f *zip.File) error {
 	extra = append(extra, 1) // modification time present
 	extra = binary.LittleEndian.AppendUint32(extra, uint32(ts.Unix()))
 	fw, err := w.CreateRaw(&zip.FileHeader{
-		Name:               f.Name,
+		Name: f.Name,
+		// CreateRaw leaves both version fields at zero. PowerPoint refuses a
+		// package holding an entry that claims to need ZIP version 0 and
+		// offers to repair it, so they carry what CreateHeader writes.
+		CreatorVersion:     zipVersion20,
+		ReaderVersion:      zipVersion20,
 		Method:             f.Method,
 		Modified:           ts,
 		ModifiedDate:       dosDate,

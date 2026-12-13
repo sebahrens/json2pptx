@@ -86,6 +86,11 @@ func TestCopyZipFile_LargeEntriesKeepTheirCompressedBytes(t *testing.T) {
 		if !f.Modified.Equal(DeterministicTimestamp) {
 			t.Errorf("%s: modified %v, want the deterministic timestamp", f.Name, f.Modified)
 		}
+		// PowerPoint asks to repair a package with an entry that claims to
+		// need ZIP version 0; a deflated entry needs 2.0.
+		if f.ReaderVersion < 20 || f.CreatorVersion&0xff < 20 {
+			t.Errorf("%s: version needed %d, made by %d; both want at least 20", f.Name, f.ReaderVersion, f.CreatorVersion&0xff)
+		}
 	}
 	// The large entry's compressed bytes are the source's own.
 	for i, f := range src.File {
