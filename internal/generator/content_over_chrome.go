@@ -232,9 +232,12 @@ func (ctx *singlePassContext) artworkCrossing(d, a footerObstacle, label string)
 	if a.box.Offset.X >= ctx.slideWidth || a.box.Offset.Y >= ctx.slideHeight || a.box.Offset.X+a.box.Extent.CX <= 0 || a.box.Offset.Y+a.box.Extent.CY <= 0 {
 		return chromeCrossing{}, false // off the slide: not visible
 	}
-	// A panel or photo covering a third of the slide is the layout's
-	// background, which content is meant to sit on.
-	if a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
+	// A filled panel covering a third of the slide is the layout's
+	// background, which content is meant to sit on. A picture or other art
+	// that large (a wordmark photo) still counts: the true full-bleed
+	// backgrounds are never collected as obstacles (appendFooterObstacle)
+	// (go-slide-creator-quvmx).
+	if a.kind == footerArtFill && a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
 		return chromeCrossing{}, false
 	}
 	ox := min(d.box.Offset.X+d.box.Extent.CX, a.box.Offset.X+a.box.Extent.CX) - max(d.box.Offset.X, a.box.Offset.X)
