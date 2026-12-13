@@ -21,7 +21,7 @@ func TestHandleGenerateRuntimeSourceLossRetainsStructuredRepair(t *testing.T) {
 	}
 	readabilityBullets := make([]any, 9)
 	for i := range readabilityBullets {
-		readabilityBullets[i] = fmt.Sprintf("R%02d %s", i, strings.Repeat("Required ownership and reporting evidence. ", 4))
+		readabilityBullets[i] = fmt.Sprintf("R%02d %s", i, strings.Repeat("Required ownership and reporting evidence. ", 10))
 	}
 	for _, kind := range []string{"table", "bullets", "readability"} {
 		for _, mode := range []string{"", "warn", "off"} {
