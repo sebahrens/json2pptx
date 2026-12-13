@@ -63,6 +63,10 @@ type TextAutofitPreflightInput struct {
 	// fourteen bullets on a 10pt spcBef predicted a 70% font scale where the
 	// render applied 50% (go-slide-creator-nlrg).
 	ExtraSpacingPt float64
+	// Frame is the slide's frame scale (shapegrid.FrameScaleFor; 0 and 1 are
+	// the standard frame): the body policy's sizes and the readable floor
+	// scale with it, as at render time (go-slide-creator-cm96b).
+	Frame float64
 }
 
 // AutofitDensityPolicy returns the readability floor (font scale ×1000) and the
@@ -110,7 +114,7 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 	baseHPt := input.FontSizeHPt
 	var bodyPolicy BodySizePolicy
 	if input.NormalizeBody && input.FontSizeHPt <= 4000 {
-		baseHPt, bodyPolicy = BodySizeForScale(input.FontSizeHPt, paraCount, input.TypeScale)
+		baseHPt, bodyPolicy = framedBodySize(input.FontSizeHPt, paraCount, input.TypeScale, input.Frame)
 	}
 
 	params := textfit.Params{
@@ -202,6 +206,7 @@ func readabilityPreflightFinding(input TextAutofitPreflightInput, params textfit
 		EffectiveHPt:      check.EffectiveHPt,
 		Paragraphs:        paraCount,
 		MeasurementSource: "predicted",
+		FrameScale:        input.Frame,
 		Context:           fmt.Sprintf("predicted autofit %d%% of %.0fpt", result.FontScale/1000, float64(baseHPt)/100.0),
 	})
 }

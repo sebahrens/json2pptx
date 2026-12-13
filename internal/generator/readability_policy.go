@@ -151,6 +151,7 @@ func emitReadabilityFinding(cfg *autofitConfig, shape *shapeXML, params textfit.
 		Paragraphs:        paragraphs,
 		Context:           fmt.Sprintf("autofit %d%% of %.0fpt", result.FontScale/1000, float64(baseHPt)/100.0),
 		MeasurementSource: "generated",
+		FrameScale:        cfg.frame,
 	})
 	if f != nil {
 		if nativeBody {

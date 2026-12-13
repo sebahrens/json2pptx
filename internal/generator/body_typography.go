@@ -2,6 +2,7 @@ package generator
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -189,12 +190,26 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 		cfg.bodyTypography = false
 		return
 	}
-	cfg.bodyBaseHPt, cfg.bodyPolicy = BodySizeForScale(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale)
+	cfg.bodyBaseHPt, cfg.bodyPolicy = framedBodySize(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale, cfg.frame)
 	if cfg.bodyBaseHPt != cfg.bodySourceHPt || bodyLevelSizeDiffers(shape, cfg.bodyPolicy) {
 		setBodyRunSizes(shape, cfg.bodyBaseHPt)
 	}
 	raiseBodyForScale(shape, cfg)
 	raiseSparseBody(shape, cfg)
+}
+
+// framedBodySize is BodySizeForScale on a slide of frame scale k: the density
+// ranges are the standard slide's, so the template's size is mapped to the
+// standard frame, normalised there and mapped back. On a 6.3in slide a body of
+// 18pt under a 14pt title is the reference size left unscaled
+// (go-slide-creator-cm96b). 0 and 1 are the standard frame.
+func framedBodySize(templateHPt, density int, scale string, k float64) (int, BodySizePolicy) {
+	if k <= 0 || k == 1 {
+		return BodySizeForScale(templateHPt, density, scale)
+	}
+	up := func(v int) int { return int(math.Round(float64(v) * k)) }
+	base, policy := BodySizeForScale(int(math.Round(float64(templateHPt)/k)), density, scale)
+	return up(base), BodySizePolicy{TargetHPt: up(policy.TargetHPt), MinHPt: up(policy.MinHPt), MaxHPt: up(policy.MaxHPt)}
 }
 
 // bodyLevelSizeDiffers reports whether the paragraphs sit on a list level

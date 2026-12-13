@@ -2,6 +2,7 @@ package generator
 
 import (
 	"context"
+	"math"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -10,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 )
 
 func TestBodySizeForDensity(t *testing.T) {
@@ -222,5 +224,42 @@ func TestGeneratedFiveBulletsUsePortableBodySize(t *testing.T) {
 				t.Fatalf("first bullet size = %dpt/100 (template %d), want %d", got, templateHPt, effective)
 			}
 		})
+	}
+}
+
+// TestFramedBodySizeScalesWithTheSlide: on a 6.3in slide (frame 0.472) a
+// template body of 13.2pt is the standard slide's 28pt, so it is normalised to
+// 18pt x k, not left at the 18pt reference size under a 14pt title
+// (go-slide-creator-cm96b).
+func TestFramedBodySizeScalesWithTheSlide(t *testing.T) {
+	const k = 0.472
+	got, policy := framedBodySize(1323, 5, "", k)
+	if want := int(math.Round(1800 * k)); got != want {
+		t.Errorf("framed body = %d, want %d", got, want)
+	}
+	if policy.MinHPt >= policy.TargetHPt || policy.MaxHPt > 2000 {
+		t.Errorf("policy not scaled: %+v", policy)
+	}
+	for _, frame := range []float64{0, 1} {
+		a, _ := framedBodySize(1400, 5, "", frame)
+		b, _ := BodySizeForScale(1400, 5, "")
+		if a != b {
+			t.Errorf("frame %v changed the standard policy: %d vs %d", frame, a, b)
+		}
+	}
+}
+
+// TestPreflightJudgesFramedTextAgainstFramedFloor: the predicted size on a
+// small slide is held to the floor times the frame scale.
+func TestPreflightJudgesFramedTextAgainstFramedFloor(t *testing.T) {
+	in := TextAutofitPreflightInput{
+		Path: "/slides/0/content/0", Paragraphs: []string{"Retention first", "Enterprise carried", "Mid-market lags"},
+		WidthEMU: 4800000, HeightEMU: 600000, FontSizeHPt: 1323, FontName: "Arial", NormalizeBody: true,
+		ViewingMode: tokens.ViewingModePresentation, TextRole: tokens.TextRoleBody, Frame: 0.472,
+	}
+	for _, f := range DetectTextAutofitPreflight(in) {
+		if f.Code == patterns.ErrCodeTextBelowReadableMin {
+			t.Errorf("a framed slide's body is judged against the unscaled floor: %+v", f)
+		}
 	}
 }

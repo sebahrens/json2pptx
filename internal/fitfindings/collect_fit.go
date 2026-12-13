@@ -197,7 +197,7 @@ func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// readability_trimmed. These mirror the renderer's scaling/trimming logic
 	// without rendering.
 	findings = append(findings, collectTablePreflightFindings(input, layouts, slideWidth, slideHeight)...)
-	findings = append(findings, CollectTextAutofitPreflightFindings(input, layouts)...)
+	findings = append(findings, CollectTextAutofitPreflightFindingsAt(input, layouts, slideWidth, slideHeight)...)
 
 	// 6. Contrast prediction (contrast_predicted) — runs only when theme
 	// colors are available to resolve scheme references.
@@ -1652,6 +1652,14 @@ func CollectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.R
 // predictions. Title placeholders are excluded — those have their own
 // DetectTitleWraps detector.
 func CollectTextAutofitPreflightFindings(input *PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
+	return CollectTextAutofitPreflightFindingsAt(input, layouts, 0, 0)
+}
+
+// CollectTextAutofitPreflightFindingsAt is CollectTextAutofitPreflightFindings
+// for a slide of the given size: the body policy and the readable floor take
+// the slide's frame scale (go-slide-creator-cm96b). 0 x 0 is the standard frame.
+func CollectTextAutofitPreflightFindingsAt(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+	frame := shapegrid.FrameScaleFor(slideWidth, slideHeight, 0)
 	var findings []patterns.FitFinding
 
 	// A slide without an explicit layout_id still lands on a layout — the one
@@ -1691,6 +1699,7 @@ func CollectTextAutofitPreflightFindings(input *PresentationInput, layouts []typ
 				FontName:      ph.FontFamily,
 				NormalizeBody: contentUsesBodyTypography(&content, ph),
 				TypeScale:     input.TypeScale,
+				Frame:         frame,
 				// The readability policy the render-time autofit tags this text
 				// with, so validate reports TEXT_BELOW_READABLE_MIN wherever
 				// generate would (go-slide-creator-nlrg).

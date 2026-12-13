@@ -589,7 +589,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleTitle))
 		} else {
 			autofitOpts = append(autofitOpts, ctx.bodyAutofitOptions(layoutID)...)
-			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleBody), withBodyTypeScale(ctx.typeScale))
+			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleBody), withBodyTypeScale(ctx.typeScale), withFrameScale(ctx.slideFrameScale()))
 		}
 		if item.Link != nil {
 			item.linkMarker = contentLinkMarker(j)
