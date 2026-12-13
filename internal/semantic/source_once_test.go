@@ -90,3 +90,23 @@ func TestChartInsightSourceRenderedOnce(t *testing.T) {
 		}
 	}
 }
+
+// A cover's source line is also filed in the speaker notes, so a layout whose
+// band does not fit (chrome_band_no_fit) does not lose the text outright
+// (go-slide-creator-bnum7).
+func TestTitleSourceIsKeptInTheNotes(t *testing.T) {
+	compiled := &deckinput.SlideInput{}
+	si := &SlideIR{Kind: KindTitle, Body: map[string]any{"title": "T", "source": "Finance close", "notes": "Open with the quarter."}}
+	applyUniversalSlideFields(compiled, si, nil)
+	if compiled.Source != "Finance close" {
+		t.Errorf("source = %q", compiled.Source)
+	}
+	if want := "Open with the quarter.\n\nSource: Finance close"; compiled.SpeakerNotes != want {
+		t.Errorf("notes = %q, want %q", compiled.SpeakerNotes, want)
+	}
+	content := &deckinput.SlideInput{}
+	applyUniversalSlideFields(content, &SlideIR{Kind: KindStat, Body: map[string]any{"source": "Finance close"}}, nil)
+	if content.SpeakerNotes != "" {
+		t.Errorf("a content slide's notes = %q, want none", content.SpeakerNotes)
+	}
+}

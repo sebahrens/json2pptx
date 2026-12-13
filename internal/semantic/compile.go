@@ -404,6 +404,16 @@ func applyUniversalSlideFields(compiled *deckinput.SlideInput, si *SlideIR, sm *
 			if sm != nil {
 				sm.Add(rawSlide+"/source", semSlide+".source", si.SourceIndex)
 			}
+			// A cover band that does not fit its layout is skipped at render
+			// (chrome_band_no_fit, an info), which would leave the text on
+			// neither the slide nor anywhere else; the notes keep it
+			// (go-slide-creator-bnum7).
+			if si.Kind == KindTitle || si.Kind == KindClosing {
+				if compiled.SpeakerNotes != "" {
+					compiled.SpeakerNotes += "\n\n"
+				}
+				compiled.SpeakerNotes += "Source: " + src
+			}
 		}
 	}
 }
