@@ -186,6 +186,7 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	checks = append(checks, checkSectionNumber(layouts)...)
 	checks = append(checks, checkPlaceholdersOnCanvas(layouts, slideW, slideH)...)
 	checks = append(checks, checkFooterChromeCompleteness(layouts))
+	checks = append(checks, checkFooterParkedMidPage(layouts, slideH)...)
 	checks = append(checks, checkConflictingLayoutTags(layouts)...)
 	checks = append(checks, checkTextPlaceholderOverlap(layouts)...)
 	checks = append(checks, checkImageTitleLayerOrder(layouts)...)
@@ -313,6 +314,38 @@ func checkFooterChromeCompleteness(layouts []types.LayoutMetadata) ConformanceCh
 		Category: "chrome", Check: "Footer placeholder set complete or absent", Status: ConformanceStatusPass,
 		Detail: "Every layout either has all dt/ftr/sldNum footer slots or none",
 	}
+}
+
+// checkFooterParkedMidPage warns when a layout's date, footer or slide-number
+// slot sits mid-page (a Google Slides / Canva export keeping the master's
+// 10 x 7.5 in footer coordinates on a larger page): the engine does not treat
+// it as the footer band (go-slide-creator-cdieo). It emits nothing when the
+// slots are where footers belong.
+func checkFooterParkedMidPage(layouts []types.LayoutMetadata, slideH int64) []ConformanceCheck {
+	if slideH <= 0 {
+		return nil
+	}
+	var parked []string
+	for i := range layouts {
+		l := &layouts[i]
+		for _, r := range l.FooterRegions {
+			if r.Height <= 0 || r.Y < slideH/2 || r.Y+r.Height > slideH {
+				continue // hidden below the slide, or in the upper half
+			}
+			if footerParkedMidPage(l, r, slideH) {
+				parked = append(parked, l.Name)
+				break
+			}
+		}
+	}
+	if len(parked) == 0 {
+		return nil
+	}
+	return []ConformanceCheck{{
+		Category: "chrome", Check: "Footer placeholders at the page bottom", Status: ConformanceStatusWarn,
+		Detail: fmt.Sprintf("%d layout(s) park dt/ftr/sldNum mid-page (above two thirds of the slide height, or under the layout's own body); the engine ignores them as the footer band and draws deck chrome at the bottom margin instead: %s",
+			len(parked), strings.Join(parked, ", ")),
+	}}
 }
 
 // generatorLayoutIDs maps the mandatory roles every deck depends on to the

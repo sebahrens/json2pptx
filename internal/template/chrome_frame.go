@@ -648,6 +648,9 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		if r.Width > 0 && r.Height > 2*r.Width {
 			continue
 		}
+		if footerParkedMidPage(layout, r, slideHeight) {
+			continue
+		}
 		if !found || r.Y < top {
 			top, found = r.Y, true
 		}
@@ -667,6 +670,35 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		}
 	}
 	return top, found
+}
+
+// footerParkedMidPage reports a dt/ftr/sldNum region that is not a footer
+// band: it leaves more than a third of the page under it, or the layout's own
+// body, content, chart or table placeholder starts above it and runs a tenth
+// of the page or more below it. Google Slides and Canva exports at 20 x 11.25 in keep the master's
+// footer slots at their 10 x 7.5 in coordinates, mid-page, while titles and
+// bodies use the real page (go-slide-creator-cdieo).
+func footerParkedMidPage(layout *types.LayoutMetadata, r types.ChromeRegion, slideHeight int64) bool {
+	if r.Y*3 < slideHeight*2 {
+		return true
+	}
+	if r.Width <= 0 || r.Height <= 0 {
+		return false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		ox := min(b.X+b.Width, r.X+r.Width) - max(b.X, r.X)
+		if ox > 0 && b.Y <= r.Y && b.Y+b.Height >= r.Y+r.Height+slideHeight/10 {
+			return true
+		}
+	}
+	return false
 }
 
 // footerBlockArt reports whether d, which starts above the bottom fifth, is a
