@@ -137,6 +137,9 @@ type ThemeReport struct {
 type MasterReport struct {
 	Name    string `json:"name"`
 	XMLPath string `json:"xml_path"`
+	// StaticText is the text of the master's non-placeholder shapes, drawn on
+	// every slide of every layout that shows the master's shapes.
+	StaticText []template.StaticTextShape `json:"static_text,omitempty"`
 }
 
 // CanonicalCoverage records whether a canonical layout family is present and
@@ -161,17 +164,21 @@ type DerivableLayoutReport struct {
 // content zone, and every placeholder with role, font-aware budget, exact
 // bounds, and z-order.
 type LayoutReport struct {
-	Index               int                 `json:"index"`
-	ID                  string              `json:"id"`
-	Name                string              `json:"name"`
-	Tags                []string            `json:"tags"`
-	CanonicalType       string              `json:"canonical_type"`
-	CanonicalFamily     string              `json:"canonical_family"`
-	CanonicalConfidence float64             `json:"canonical_confidence"`
-	AssetBase           string              `json:"asset_base"`
-	XMLPath             string              `json:"xml_path"`
-	ContentZone         ZoneReport          `json:"content_zone"`
-	Placeholders        []PlaceholderReport `json:"placeholders"`
+	Index               int      `json:"index"`
+	ID                  string   `json:"id"`
+	Name                string   `json:"name"`
+	Tags                []string `json:"tags"`
+	CanonicalType       string   `json:"canonical_type"`
+	CanonicalFamily     string   `json:"canonical_family"`
+	CanonicalConfidence float64  `json:"canonical_confidence"`
+	AssetBase           string   `json:"asset_base"`
+	XMLPath             string   `json:"xml_path"`
+	// StaticText is the text of the layout's non-placeholder shapes: drawn on
+	// every slide that uses the layout, whatever the deck says (a logo word, a
+	// confidentiality footer, a promotional card). Omitted when there is none.
+	StaticText   []template.StaticTextShape `json:"static_text,omitempty"`
+	ContentZone  ZoneReport                 `json:"content_zone"`
+	Placeholders []PlaceholderReport        `json:"placeholders"`
 	// ContentExample is a ready content array for the layout: one item per
 	// content-bearing placeholder, each addressed by the id generation
 	// accepts, with a placeholder value to replace.
@@ -273,6 +280,9 @@ type Inputs struct {
 	Theme          types.ThemeInfo
 	Layouts        []types.LayoutMetadata
 	Masters        []MasterReport
+	// LayoutStaticText is each layout part's non-placeholder text, keyed by
+	// part path (ppt/slideLayouts/slideLayoutN.xml).
+	LayoutStaticText map[string][]template.StaticTextShape
 	// MetadataDiagnostics are diagnostics produced by metadata validation,
 	// folded into the report's findings alongside canonical-coverage findings.
 	MetadataDiagnostics []diagnostics.Diagnostic
@@ -316,6 +326,13 @@ func Examine(reader *template.Reader, opts Options) (*Report, error) {
 	}
 
 	masters := collectMasters(reader)
+	// Static text is best-effort evidence: a part that will not parse is
+	// reported by the conformance pass, not here.
+	layoutText, _ := template.StaticTextByPart(reader, "ppt/slideLayouts/slideLayout*.xml")
+	masterText, _ := template.StaticTextByPart(reader, "ppt/slideMasters/slideMaster*.xml")
+	for i := range masters {
+		masters[i].StaticText = masterText[masters[i].XMLPath]
+	}
 
 	// The profile is best-effort: a template the profiler rejects still gets
 	// the rest of its examination report.
@@ -330,6 +347,7 @@ func Examine(reader *template.Reader, opts Options) (*Report, error) {
 		Theme:               theme,
 		Layouts:             layouts,
 		Masters:             masters,
+		LayoutStaticText:    layoutText,
 		MetadataDiagnostics: vr.Diagnostics,
 		Profile:             profile,
 	})
@@ -358,6 +376,7 @@ func BuildReport(in Inputs) *Report {
 		layoutReports[i] = buildLayoutReport(&in.Layouts[i], w, h)
 		layoutReports[i].ProfileGeometry = profileGeometry(in.Profile, in.Layouts[i].ID)
 		clampZoneToFooter(&layoutReports[i])
+		layoutReports[i].StaticText = in.LayoutStaticText[layoutReports[i].XMLPath]
 	}
 
 	reach := &types.TemplateAnalysis{Layouts: withProfile(in.Layouts, in.Profile), Theme: in.Theme, SlideWidth: w, SlideHeight: h}
@@ -371,6 +390,8 @@ func BuildReport(in Inputs) *Report {
 	diags := make([]diagnostics.Diagnostic, 0, len(in.MetadataDiagnostics)+len(coverageDiags))
 	diags = append(diags, in.MetadataDiagnostics...)
 	diags = append(diags, coverageDiags...)
+	diags = append(diags, staticTextDiagnostics(layoutReports, in.Masters)...)
+	diags = append(diags, offSlideDiagnostics(in.Layouts, w, h)...)
 	sort.SliceStable(diags, func(i, j int) bool {
 		return severityRank(diags[i].Severity) < severityRank(diags[j].Severity)
 	})

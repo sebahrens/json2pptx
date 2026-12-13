@@ -320,8 +320,12 @@ type skillTemplateInfo struct {
 	// it from a ratio name (go-slide-creator-r9nn).
 	SlideWidthIn  float64 `json:"slide_width_in,omitempty"`
 	SlideHeightIn float64 `json:"slide_height_in,omitempty"`
-	LayoutCount   int     `json:"layout_count,omitempty"`
-	Error         string  `json:"error,omitempty"`
+	// LayoutCount counts the layouts the template file declares, the ones
+	// examine_template lists; SynthesizedLayouts counts the further layouts
+	// generation draws for a missing Two Content or Blank + Title.
+	LayoutCount        int    `json:"layout_count,omitempty"`
+	SynthesizedLayouts int    `json:"synthesized_layouts,omitempty"`
+	Error              string `json:"error,omitempty"`
 	// SHA256 is the content hash of the template file (template.Reader.Hash()).
 	// Agents use it as a stable identity / cache key to detect when a template
 	// has changed under a stable name. Present in compact+full.
@@ -695,11 +699,12 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 		name = strings.TrimSuffix(filepath.Base(templatePath), ".pptx")
 	}
 	info := skillTemplateInfo{
-		Name:          name,
-		AspectRatio:   analysis.AspectRatio,
-		LayoutCount:   len(analysis.Layouts),
-		SlideWidthIn:  emuToInches(analysis.SlideWidth),
-		SlideHeightIn: emuToInches(analysis.SlideHeight),
+		Name:               name,
+		AspectRatio:        analysis.AspectRatio,
+		LayoutCount:        len(analysis.Layouts) - analysis.SynthesizedLayoutCount(),
+		SynthesizedLayouts: analysis.SynthesizedLayoutCount(),
+		SlideWidthIn:       emuToInches(analysis.SlideWidth),
+		SlideHeightIn:      emuToInches(analysis.SlideHeight),
 	}
 	canonicalIDs := layout.ResolveAllCanonicalLayouts(analysis.Layouts)
 	info.CanonicalLayoutAvailability = canonicalLayoutAvailability(canonicalIDs)

@@ -209,6 +209,26 @@ type TemplateAnalysis struct {
 	Warnings     []TemplateWarning  // Non-fatal metadata validation advisories
 }
 
+// SynthesizedLayoutCount is the number of layouts in Layouts that synthesis
+// added (a template lacking Two Content or Blank + Title gets them drawn); the
+// file's own layouts are the rest. examine_template lists only those native
+// layouts, so layout_count must too (go-slide-creator-h32ps).
+func (a *TemplateAnalysis) SynthesizedLayoutCount() int {
+	if a.Synthesis == nil {
+		return 0
+	}
+	n := 0
+	for _, l := range a.Layouts {
+		for _, id := range a.Synthesis.LayoutIDs {
+			if l.ID == id {
+				n++
+				break
+			}
+		}
+	}
+	return n
+}
+
 // SyntheticFiles returns replacement layout parts, including normalized native
 // layouts. Like the analysis itself, the returned map is read-only.
 func (a *TemplateAnalysis) SyntheticFiles() map[string][]byte {

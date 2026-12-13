@@ -394,6 +394,16 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 				})
 				continue
 			}
+			if sub := substituteLayoutFor(ml.Role, layouts); sub != "" {
+				checks = append(checks, ConformanceCheck{
+					Category: "layout",
+					Check:    fmt.Sprintf("Mandatory layout: %s", ml.Role),
+					Status:   ConformanceStatusWarn,
+					Detail: fmt.Sprintf("No native layout matching names %v or tags %v; generation substitutes %s, which carries no layout of its own for this role. "+
+						"Author a native layout to control its look", ml.Names, ml.Tags, sub),
+				})
+				continue
+			}
 			checks = append(checks, ConformanceCheck{
 				Category: "layout",
 				Check:    fmt.Sprintf("Mandatory layout: %s", ml.Role),
@@ -421,6 +431,42 @@ func checkMandatoryLayouts(layouts []types.LayoutMetadata) []ConformanceCheck {
 var synthesizableRoles = map[string]bool{
 	CanonicalRoleBlankTitle: true,
 	CanonicalRoleTwoContent: true,
+}
+
+// substitutableRoles are the mandatory roles generation can do without: a
+// slide asking for one binds to the nearest title-bearing or content layout
+// instead, so a template lacking it still generates (go-slide-creator-id3o7).
+var substitutableRoles = map[string]bool{
+	CanonicalRoleSectionDivider: true,
+	CanonicalRoleBlank:          true,
+	CanonicalRoleClosing:        true,
+}
+
+// optionalPlaceholders are required-placeholder shortfalls that cost a layout
+// nothing the engine needs: a cover without a subtitle slot drops the subtitle,
+// and a section or closing layout without a title slot is skipped for the role
+// (needsTextSlot) in favour of the substitute.
+var optionalPlaceholders = map[string]map[string]bool{
+	CanonicalRoleTitleSlide:     {"subtitle": true},
+	CanonicalRoleSectionDivider: {"title": true},
+	CanonicalRoleClosing:        {"title": true},
+}
+
+// substituteLayoutFor names the layout generation falls back to when the
+// template has none for a substitutable role, or "" when the role is required
+// (the template cannot generate without it).
+func substituteLayoutFor(role string, layouts []types.LayoutMetadata) string {
+	if !substitutableRoles[role] {
+		return ""
+	}
+	for _, id := range []string{"title", "content"} {
+		if lid, ok := layoutpkg.ResolveCanonicalLayoutID(id, layouts); ok {
+			if l := FindLayout(layouts, lid); l != nil {
+				return fmt.Sprintf("%q (ID: %s)", l.Name, l.ID)
+			}
+		}
+	}
+	return ""
 }
 
 // canSynthesizeFrom mirrors SynthesizeIfNeeded's precondition: a content layout
@@ -558,6 +604,10 @@ func checkPlaceholders(ml MandatoryLayout, layout types.LayoutMetadata) []Confor
 		if !found {
 			status = ConformanceStatusFail
 			detail = fmt.Sprintf("Layout %q missing required %q placeholder", layout.Name, reqType)
+			if optionalPlaceholders[ml.Role][reqType] {
+				status = ConformanceStatusWarn
+				detail += "; generation still uses the layout without it (the slot is dropped or the role binds to a substitute layout)"
+			}
 		}
 
 		checks = append(checks, ConformanceCheck{

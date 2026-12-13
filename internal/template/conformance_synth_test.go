@@ -27,9 +27,34 @@ func TestMissingSynthesizableLayoutWarns(t *testing.T) {
 			t.Errorf("%s = %q (%s), want WARN naming synthesis", role, status, detail)
 		}
 	}
-	// Roles the engine cannot synthesize still FAIL.
-	if status, _ := mandatoryStatus(checks, CanonicalRoleClosing); status != ConformanceStatusFail {
-		t.Errorf("Closing = %q, want FAIL", status)
+	// Roles generation substitutes a title or content layout for are WARNs too,
+	// naming the substitute (go-slide-creator-id3o7).
+	for _, role := range []string{CanonicalRoleClosing, CanonicalRoleBlank, CanonicalRoleSectionDivider} {
+		status, detail := mandatoryStatus(checks, role)
+		if status != ConformanceStatusWarn || !strings.Contains(detail, "substitutes") || !strings.Contains(detail, "One Content") {
+			t.Errorf("%s = %q (%s), want WARN naming the substitute", role, status, detail)
+		}
+	}
+}
+
+// A cover without a subtitle slot and a closing layout without a title slot
+// generate fine, so they warn instead of failing the template.
+func TestOptionalPlaceholderShortfallWarns(t *testing.T) {
+	layouts := []types.LayoutMetadata{synthBase(),
+		{ID: "slideLayout1", Name: "Title Slide", Tags: []string{"title-slide"}, Placeholders: []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle}}},
+		{ID: "slideLayout9", Name: "Closing", Tags: []string{"closing"}},
+	}
+	seen := 0
+	for _, c := range checkMandatoryLayouts(layouts) {
+		if c.Check == "Title Slide: has subtitle placeholder" || c.Check == "Closing: has title placeholder" {
+			seen++
+			if c.Status != ConformanceStatusWarn {
+				t.Errorf("%s = %q (%s), want WARN", c.Check, c.Status, c.Detail)
+			}
+		}
+	}
+	if seen != 2 {
+		t.Errorf("saw %d of the two placeholder checks", seen)
 	}
 }
 
