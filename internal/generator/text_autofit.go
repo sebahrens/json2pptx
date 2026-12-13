@@ -357,7 +357,11 @@ func capScaleForWords(shape *shapeXML, p textfit.Params, res textfit.FitResult, 
 	}
 	floor := floorPct * 1000
 	if body {
-		floor = max(floor, readableFloorScale(cfg.viewingMode, cfg.textRole, cfg.frame, smallestRunHPt(shape, p.FontSizeHPt)))
+		// A body's word shrinks to the readable floor, the same floor
+		// narrowTextBox judges a box by, so the two never disagree.
+		if rf := readableFloorScale(cfg.viewingMode, tokens.TextRoleBody, cfg.frame, smallestRunHPt(shape, p.FontSizeHPt)); rf > 0 {
+			floor = rf
+		}
 	}
 	newScale, broken, changed := capWholeWordScale(text, p.FontSizeHPt, avail, p.FontName, ws, scale, floor)
 	if !changed {

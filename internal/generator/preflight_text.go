@@ -290,7 +290,10 @@ func predictWholeWords(input TextAutofitPreflightInput, params textfit.Params, r
 	if floorPct <= 0 {
 		floorPct = textfit.DefaultMinFontScalePct
 	}
-	floor := max(floorPct*1000, readableFloorScale(input.ViewingMode, input.TextRole, input.Frame, params.FontSizeHPt))
+	floor := floorPct * 1000
+	if rf := readableFloorScale(input.ViewingMode, input.TextRole, input.Frame, params.FontSizeHPt); rf > 0 {
+		floor = rf
+	}
 	text := strings.Join(input.Paragraphs, " ")
 	newScale, broken, changed := capWholeWordScale(text, params.FontSizeHPt, avail, params.FontName, titleWordStyle{segments: true}, scale, floor)
 	if !changed {

@@ -26,8 +26,8 @@ func TestWholeWordsSplitAtBreakOpportunities(t *testing.T) {
 	if w := wholeWords("a-b first.last@example.com", titleWordStyle{}); len(w) != 2 {
 		t.Errorf("a title splits only at whitespace, got %q", w)
 	}
-	if w := wholeWords("first.last@example.com -", body); len(w) != 2 {
-		t.Errorf("a dot or @ is no break opportunity and a lone hyphen is not a segment, got %q", w)
+	if w := wholeWords("first.last@example.com - 7", body); len(w) != 1 {
+		t.Errorf("a dot or @ is no break opportunity, and a single glyph (a lone hyphen, the chip's \"7\") cannot break inside, got %q", w)
 	}
 }
 
@@ -108,7 +108,7 @@ func TestPreflightPredictsUnbreakableToken(t *testing.T) {
 	in := TextAutofitPreflightInput{
 		Path: "/slides/0/content/1", WidthEMU: 4700000, HeightEMU: 3000000, FontSizeHPt: 2000, FontName: "Calibri",
 		Paragraphs: []string{"Intro", "Donaudampfschifffahrtsgesellschaftskapitaenspatentinhaberverordnungsentwurf"},
-		TextRole:   "body", NoAutofit: true,
+		TextRole:   tokens.TextRoleBody, ViewingMode: tokens.ViewingModePresentation, NoAutofit: true,
 	}
 	var got bool
 	for _, f := range DetectTextAutofitPreflight(in) {

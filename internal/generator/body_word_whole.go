@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -112,7 +113,15 @@ func wholeWords(text string, ws titleWordStyle) []string {
 		}
 		out = append(out, string(runes[start:]))
 	}
-	return out
+	// A single glyph cannot break inside: it never overflows by being "too
+	// wide", and narrowTextBox (which routes it to a chip it fits) agrees.
+	whole := out[:0]
+	for _, w := range out {
+		if utf8.RuneCountInString(w) > 1 {
+			whole = append(whole, w)
+		}
+	}
+	return whole
 }
 
 var layoutPrstRegexp = regexp.MustCompile(`prst="(\w+)"`)
