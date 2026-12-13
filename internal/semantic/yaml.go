@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -139,7 +140,7 @@ func ParseJSON(data []byte) (*DeckSpec, Diagnostics) {
 	// (see validateContainerShapes and ParseYAML).
 	var root any
 	if err := json.Unmarshal(data, &root); err != nil {
-		return nil, parseErrorDiagnostics(err)
+		return nil, parseErrorDiagnostics(describeJSONSyntaxError(data, err))
 	}
 	if ds := validateContainerShapes(root); ds.HasErrors() {
 		return nil, ds
@@ -151,6 +152,30 @@ func ParseJSON(data []byte) (*DeckSpec, Diagnostics) {
 	}
 	top, _ := root.(map[string]any)
 	return buildDeckSpec(raw, top)
+}
+
+// describeJSONSyntaxError names the line and column of a JSON syntax error and
+// quotes a short excerpt around it, so an agent that slipped on an unescaped
+// quote or a missing comma can find the spot (go-slide-creator-a6r0q). Other
+// errors pass through unchanged.
+func describeJSONSyntaxError(data []byte, err error) error {
+	var syn *json.SyntaxError
+	if !errors.As(err, &syn) {
+		return err
+	}
+	// Offset counts the bytes read before the error: the bad byte is at off-1.
+	pos := min(max(int(syn.Offset)-1, 0), len(data))
+	line, col := 1, 1
+	for _, r := range string(data[:pos]) {
+		if r == '\n' {
+			line, col = line+1, 1
+		} else {
+			col++
+		}
+	}
+	excerpt := strings.NewReplacer("\n", " ", "\r", " ", "\t", " ").
+		Replace(string(data[max(pos-30, 0):min(pos+30, len(data))]))
+	return fmt.Errorf("invalid JSON at line %d, column %d: %s (near %q)", line, col, syn.Error(), excerpt)
 }
 
 // validateContainerShapes checks the generic decode of a deck document for the

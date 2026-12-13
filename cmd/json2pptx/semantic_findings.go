@@ -690,13 +690,23 @@ func buildSemanticRunFailure(input *PresentationInput, cr *semantic.CompileResul
 	// validation refusal) is reported as one, on the slide it names.
 	if !explained {
 		code := diagnostics.CodeGenerationFailed
-		if errors.As(err, new(*OutputValidationFailure)) {
+		var invalid *OutputValidationFailure
+		if errors.As(err, &invalid) {
 			code = diagnostics.CodeOutputValidationError
 		}
 		d := diagnostics.Diagnostic{Code: string(code), Message: err.Error(), Severity: diagnostics.SeverityError}
 		if m := slideNumberRE.FindStringSubmatch(err.Error()); m != nil {
 			if n, convErr := strconv.Atoi(m[1]); convErr == nil && n >= 1 {
 				d.Path = sm.SlidePath(n - 1)
+			}
+		}
+		if invalid != nil && invalid.Report != nil {
+			// The blocking finding names its slide: point at it.
+			for _, f := range invalid.Report.Blocking() {
+				if f.SlideIndex >= 0 {
+					d.Path = sm.SlidePath(f.SlideIndex)
+					break
+				}
 			}
 		}
 		res.Diagnostics = append(res.Diagnostics, semanticDiagFromCompile(d))

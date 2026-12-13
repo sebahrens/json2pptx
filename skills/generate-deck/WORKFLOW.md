@@ -151,8 +151,8 @@ the wrong visual show only in pixels. **Images are truth.**
 1. **Render.** `render_deck_thumbnails` for every slide of the current
    revision at the default density. When text of 12pt or less cannot be
    read, send the response's `larger_render` (that slide at
-   `density: 100`). If a
-   response is truncated, request the rest with `slide_indices` —
+   `density: 100`). A
+   response lists `remaining` slides: send its `next_tool_call` —
    every slide needs an image you looked at; `preview_slide_wireframe` never
    counts. No render tooling (`get_started.runtime.render_available: false`)
    → deliver as **UNREVIEWED** and say so.

@@ -4136,6 +4136,19 @@ MCP tool surface, and Fix.Kind vocabulary. Agents compare `schema_version`
 
 ### Fixed
 
+- **2026-12-13 — MCP input errors and result shapes (`go-slide-creator-a6r0q`, `-2r8du`, `-r2g5g`, `-1oq7q`, `-7gwi7`).**
+  A spec sent as a string that starts with `{` or `[` and is neither valid JSON
+  nor valid YAML is reported as `invalid JSON at line L, column C: ... (near "...")`
+  instead of the YAML decoder's message. A strict output-validation refusal names
+  the blocking finding's code, part and slide, and `OUTPUT_VALIDATION_ERROR` is
+  reported at that slide's DeckSpec path. `render_deck_thumbnails` returns at most
+  8 images (about 5 MiB) per result: `remaining` lists the slides left out and
+  `next_tool_call` is the render of the next page (`slide_indices`); an explicit
+  `max_slides` is not capped. `validate_deck_spec` stores `base_dir` with a deck
+  bound to a named template, so a render by `deck_id` resolves relative images.
+  `meta` / `slides` / `structure` sent as tool arguments say to wrap the DeckSpec
+  in `spec`.
+
 - **2026-09-25 — Visuals in paired body columns share a top baseline
   (`go-slide-creator-18p0i`).** Charts retain aspect ratio and horizontal
   centring but start at the content-zone top. A content-sized table in a
