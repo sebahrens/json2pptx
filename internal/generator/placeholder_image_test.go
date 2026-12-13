@@ -72,8 +72,8 @@ func TestPlaceholderImageFillsPicturePlaceholderAndIsFlagged(t *testing.T) {
 	if v, h := srcRectTotals(slide); v+h > 500 {
 		t.Errorf("placeholder cropped by t+b=%d l+r=%d, want ~0 (drawn at the box aspect)", v, h)
 	}
-	if !hasFinding(result.FitFindings, patterns.ErrCodePlaceholderImage, "/slides/0/content/1") {
-		t.Errorf("want PLACEHOLDER_IMAGE at /slides/0/content/1: %+v", result.FitFindings)
+	if !hasFinding(result.FitFindings, patterns.ErrCodePlaceholderImage, "/slides/0/content/1/image_value") {
+		t.Errorf("want PLACEHOLDER_IMAGE at /slides/0/content/1/image_value: %+v", result.FitFindings)
 	}
 	for _, code := range []string{patterns.ErrCodeImageHeavyCrop, patterns.ErrCodeImageAssetUnavailable, patterns.ErrCodeMissingAltText} {
 		if hasFinding(result.FitFindings, code, "") {

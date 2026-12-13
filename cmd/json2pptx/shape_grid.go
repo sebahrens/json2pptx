@@ -1203,8 +1203,12 @@ func resolveSlideAssets(slide *SlideInput, baseDir string, slideIdx int, allowLi
 	var findings []diagnostics.Diagnostic
 	if bg := slide.Background; bg != nil && bg.Image != "" {
 		path := slidepath.SlideField(slideIdx, "background/image")
-		findings = append(findings, applyLocalAssetPath(&bg.Image, baseDir,
-			diagnostics.CodeBackgroundImagePath, "background", slideIdx, path, allowList...)...)
+		if generator.IsPlaceholderImage(bg.Image) {
+			findings = append(findings, placeholderBackgroundRefusal(bg.Image, slideIdx, path))
+		} else {
+			findings = append(findings, applyLocalAssetPath(&bg.Image, baseDir,
+				diagnostics.CodeBackgroundImagePath, "background", slideIdx, path, allowList...)...)
+		}
 	}
 	for j := range slide.Content {
 		c := &slide.Content[j]
@@ -2091,4 +2095,18 @@ func applyIconFill(svgData []byte, fill string) []byte {
 	}
 
 	return []byte(s[:svgStart] + tag + s[tagEnd:])
+}
+
+// placeholderBackgroundRefusal answers "placeholder:<name>" as a slide
+// background: the stand-in is drawn at a picture box's size, and a background
+// has none, so the value would otherwise be read as an unknown image pack
+// (go-slide-creator-k8u2t).
+func placeholderBackgroundRefusal(value string, slideIdx int, path string) diagnostics.Diagnostic {
+	return diagnostics.Diagnostic{
+		Code:     diagnostics.CodeBackgroundImagePath,
+		Message:  fmt.Sprintf("background image %q: a placeholder picture cannot be a slide background (it is drawn at a picture box's size); use a real image path or <pack>:<name>, or put placeholder:<name> in a picture slot", value),
+		Path:     path,
+		Severity: diagnostics.SeverityError,
+		Details:  map[string]any{"slide_index": slideIdx, "asset_kind": "background", "input_value": value, "remediation": "use a real image path or <pack>:<name> (list_assets) for the background"},
+	}
 }

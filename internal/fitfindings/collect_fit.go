@@ -235,6 +235,8 @@ func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// are exempt (implicit captions); so are the chart/diagram/table cells of a
 	// pattern-expanded grid, which the author cannot annotate.
 	findings = append(findings, collectAltTextFindings(input, patternSlides)...)
+	// 9a. Placeholder stand-ins (PLACEHOLDER_IMAGE), raised before render too.
+	findings = append(findings, CollectPlaceholderImageFindings(authored)...)
 
 	// 9b. Content substance: exemplar copy, titleless slides, near-empty slides
 	// and deck monotony — the defect classes the score could not see

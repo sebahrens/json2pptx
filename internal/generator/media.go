@@ -1253,7 +1253,7 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 	bounds := imgContent.Bounds
 	if IsPlaceholderImage(imagePath) {
 		var ok bool
-		if imagePath, ok = ctx.materializePlaceholderImage(slideNum, imagePath, getPlaceholderBounds(shape, bounds), slidepath.ContentIndex(slideNum-1, contentIdx)); !ok {
+		if imagePath, ok = ctx.materializePlaceholderImage(slideNum, imagePath, getPlaceholderBounds(shape, bounds), slidepath.ContentField(slideNum-1, contentIdx, "image_value")); !ok {
 			return
 		}
 		imgContent.Alt = placeholderAlt(imgContent.Path, imgContent.Alt)

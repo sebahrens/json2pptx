@@ -271,7 +271,7 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodePlaceholderImage,
 		Summary:     "A picture is the engine's placeholder stand-in, not a real image.",
 		Severity:    "refuse",
-		WhenEmitted: "Generation finds a picture whose path is \"placeholder:<name>\" (for example placeholder:photo) in a picture placeholder, a content image_value, a DeckSpec image field, a layout_page picture slot or a shape_grid image cell. The engine draws a neutral wireframe picture in the template's lt2 / dk2 colours at the exact size of the box (no crop, no network). It blocks deterministic_ready and the quality gate: a deck that still holds one is a draft.",
+		WhenEmitted: "Raw preflight (validate -fit-report, validate_input) or generation finds a picture whose path is \"placeholder:<name>\" (for example placeholder:photo) in a picture placeholder, a content image_value, a DeckSpec image field, a layout_page picture slot or a shape_grid image cell. The engine draws a neutral wireframe picture in the template's lt2 / dk2 colours at the exact size of the box (no crop, no network). It blocks deterministic_ready and the quality gate: a deck that still holds one is a draft.",
 		RemediationSteps: []string{
 			"Replace the placeholder with a real image: a file path, an https url or a <pack>:<name> reference from list_assets.",
 			"Size the real picture to the box aspect ratio that examine_template reports for the picture placeholder, so cover does not crop it (IMAGE_HEAVY_CROP).",

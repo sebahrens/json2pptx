@@ -490,7 +490,9 @@ With an overlay present, the scrim decides the text's background: at `alpha` ≥
 
 An authored picture reached generation but could not be embedded, so its frame renders empty: the file is missing, outside the allowed image roots (`ALLOWED_IMAGE_PATHS`), unreadable, or its bytes carry no recognised image signature (PNG, JPEG, GIF, BMP, TIFF, WebP raster magic, or an `<svg` root for `.svg`), or the raster does not decode as a PNG or JPEG (a BMP or WebP, a truncated or header-only file, a zero-sized one, or one above 100 megapixels). It covers pattern images (`image_case` / `image-text-split`, headshots, …), `shape_grid` image cells at any nesting depth (`cells[].grid`), content `image_value` pictures and slide background images. The path names the field the author wrote — `/slides/0/pattern/values/image`, not the expanded grid cell.
 
-It is refuse-class: `deterministic_ready` is false and the quality gate fails, so a deck missing a required asset cannot be approved. Missing local files are normally refused earlier by the asset preflight (`IMAGE_PATH` / `BACKGROUND_IMAGE_PATH`, including nested grid cells and the images of a pattern in a `compose` segment or a grid cell, each resolved against the deck directory / `base_dir`) and unreachable URLs by `URL_FETCH_FAILED`; this finding is the render-time backstop for everything that slips past (corrupt bytes, a path the preflight did not see).
+It is refuse-class: `deterministic_ready` is false and the quality gate fails, so a deck that still holds a stand-in is a draft. Unlike a missing file (an `IMAGE_PATH` input error before anything is written) the deck IS written, so `success` stays true; the result must not read as clean, so the CLI `generate` summary and report carry `deterministic_ready: false` with `deterministic_blocking_reasons` (`PLACEHOLDER_IMAGE at <path>`), `quality.issues` names the blocking finding, and stderr logs `deck is not final` (also with `--partial` and every `--strict-fit` mode). Raw preflight (`validate -fit-report`, `validate_input`) refuses it before render.
+
+The path is the authored field where one exists: a raw content image is `/slides/N/content/M/image_value`, a `shape_grid` image cell `/slides/N/shape_grid/rows/R/cells/C/image`, a pattern picture `/slides/N/pattern/values/image/path`. The DeckSpec tools address the slide that compiled to it (`/slides/N`) because a kind's picture is one field of a compiled slide; `score_deck` and `generate_presentation` on a stored `deck_id` report the compiled deck's own pointer. Replace the value with a real image sized to the box aspect that `examine_template` reports for the picture placeholder (`aspect_ratio`, `image_px` at 150 dpi) or that the `layout_page` slot listing shows (`picture 1.78:1, 2000x1125 px`).
 
 ```json
 {
@@ -506,9 +508,9 @@ It is refuse-class: `deterministic_ready` is false and the quality gate fails, s
 
 **Action:** `refuse`
 **Fix kind:** `provide_value`
-**Emitted at:** render (generate / render_deck_spec / score_deck) and `validate_deck_spec` / `semantic validate`
+**Emitted at:** raw preflight (`validate -fit-report`, MCP `validate_input`, `generate` with a fit report), render (generate / render_deck_spec / score_deck) and `validate_deck_spec` / `semantic validate`
 
-A picture was written as `placeholder:<name>` (for example `placeholder:photo`; the name is lower-case letters, digits and hyphens, up to 24) wherever a picture path is accepted: a DeckSpec `image` field (string or `{path}`), a `layout_page` picture slot, a pattern image (`image_case`, `image-text-split`, ...), a content `image_value.path`, or a `shape_grid` image cell. The engine draws a neutral wireframe picture (the template's `lt2` field and `dk2` strokes, two diagonals, a sun-and-mountains glyph and the word PLACEHOLDER) at the exact size of the box, so cover never crops it and `IMAGE_HEAVY_CROP` does not fire. No file is read and nothing is fetched. A malformed value (`placeholder:Not A Name`) is `IMAGE_PATH` at validation and `IMAGE_ASSET_UNAVAILABLE` at render. It is not accepted as a slide background.
+A picture was written as `placeholder:<name>` (for example `placeholder:photo`; the name is lower-case letters, digits and hyphens, up to 24) wherever a picture path is accepted: a DeckSpec `image` field (string or `{path}`), a `layout_page` picture slot, a pattern image (`image_case`, `image-text-split`, ...), a content `image_value.path`, or a `shape_grid` image cell. The engine draws a neutral wireframe picture (the template's `lt2` field and `dk2` strokes, two diagonals, a sun-and-mountains glyph and the word PLACEHOLDER) at the exact size of the box, so cover never crops it and `IMAGE_HEAVY_CROP` does not fire. No file is read and nothing is fetched. A malformed value (`placeholder:Not A Name`) is `IMAGE_PATH` at validation and `IMAGE_ASSET_UNAVAILABLE` at render. It is not accepted as a slide background: `placeholder:photo` there is refused as `BACKGROUND_IMAGE_PATH` with its own message.
 
 It is refuse-class: `deterministic_ready` is false and the quality gate fails, exactly like a missing asset, so a deck that still holds a stand-in is a draft. The path is the authored field. Replace the value with a real image sized to the box aspect that `examine_template` reports for the picture placeholder (`aspect_ratio`, `image_px` at 150 dpi) or that the `layout_page` slot listing shows (`picture 1.78:1, 2000x1125 px`).
 
@@ -4367,6 +4369,14 @@ A template body placeholder has no usable bounds.
 - **Severity:** refuse
 - **When emitted:** Template profiling resolves zero or negative body-placeholder dimensions.
 - **Action:** Give the body placeholder positive dimensions in the template.
+
+### `URL_FETCH_FAILED`
+
+A remote asset URL could not be fetched.
+
+- **Severity:** refuse
+- **When emitted:** An http(s) asset fetch fails — network error, non-200 status, or timeout.
+- **Action:** Check the URL and network reachability. Download the asset and reference it by local path instead.
 
 ### `URL_RESOLVER_INIT`
 
