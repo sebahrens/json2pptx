@@ -1,7 +1,6 @@
 package patterns
 
 import (
-	"fmt"
 	"math"
 )
 
@@ -150,6 +149,15 @@ func heatmapRanges(values []any, ncols int, scale string) (los, his []float64) {
 
 // drawHeatmapCells draws each row's label and its tinted value cells.
 func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directions []string, los, his []float64, labelW, headerH, cellW, cellH float64) error {
+	var all []float64
+	for _, raw := range values {
+		nums, _ := raw.([]any)
+		for _, x := range nums {
+			n, _ := x.(float64)
+			all = append(all, n)
+		}
+	}
+	cellDecimals := exactLabelDecimals(all)
 	for i, label := range rows {
 		y := headerH + float64(i)*cellH
 		if err := c.textTight(0, y, labelW, cellH, []textPara{visualP(label, 12, true)}); err != nil {
@@ -164,7 +172,7 @@ func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directio
 			if err := c.shapeFill(x, y, cellW-1, cellH-1, "rect", tone.fillJSON(), nil); err != nil {
 				return err
 			}
-			value := visualP(fmt.Sprintf("%g", n), 10, false)
+			value := visualP(FormatMagnitudeLabelDecimals(n, "", false, cellDecimals), 10, false)
 			value.Color = heatmapInk(c.ctx, tone, intensity)
 			if err := c.textTight(x, y, cellW-1, cellH-1, []textPara{value}); err != nil {
 				return err

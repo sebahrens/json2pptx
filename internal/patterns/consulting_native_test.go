@@ -78,6 +78,36 @@ func TestConsultingTreesAcceptSeveralRoots(t *testing.T) {
 		mustExpand(t, p, ExpandContext{}, v, nil)
 	}
 }
+// progress-list and numeric-heatmap print a million or more with thousands
+// separators, never in exponent form (go-slide-creator-jwznj).
+func TestConsultingLargeNumbersAreNotExponent(t *testing.T) {
+	text := func(name, raw string) string {
+		p, _ := Default().Get(name)
+		v := p.NewValues()
+		if err := json.Unmarshal([]byte(raw), v); err != nil {
+			t.Fatal(err)
+		}
+		grid := mustExpand(t, p, ExpandContext{}, v, nil)
+		b, _ := json.Marshal(grid)
+		return string(b)
+	}
+	got := text("progress-list", `{"rows":[{"label":"Users","actual":1250000,"target":1500000,"unit":""},{"label":"ARR","actual":2400000,"target":3000000,"unit":" EUR"},{"label":"Parcels","actual":980000,"target":1000000,"unit":""}]}`)
+	for _, want := range []string{"1,250,000", "1,500,000", "2,400,000" + thinSpace + "EUR", "980,000"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("progress-list lacks %q", want)
+		}
+	}
+	got += text("numeric-heatmap", `{"row_labels":["North","South"],"col_labels":["Q1","Q2"],"values":[[1250000,2400000],[980000,12500000]]}`)
+	for _, want := range []string{"12,500,000", "980,000"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("heatmap lacks %q", want)
+		}
+	}
+	if strings.Contains(got, "e+0") {
+		t.Errorf("exponent notation in output")
+	}
+}
+
 func TestConsultingSpectrumDenseMarkersRefuseWithoutDropping(t *testing.T) {
 	p, _ := Default().Get("spectrum")
 	v := p.NewValues()
