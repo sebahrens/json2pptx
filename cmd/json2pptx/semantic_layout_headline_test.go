@@ -59,15 +59,25 @@ func TestQuoteLandsOnAHintlessQuoteLayout(t *testing.T) {
 
 func TestBigStatementLandsOnAHintlessStatementLayout(t *testing.T) {
 	fx := hintlessFixture(t)
-	pkg, _, cr := renderSpecOnBig(t, fx, semantic.SlideSpec{Kind: semantic.KindBigStatement, Body: statementBody("")})
+	// A statement with a context line stays drawn on a one-body layout: the
+	// context would fold into a second paragraph of the same size and weight
+	// (go-slide-creator-hy6ix). The bare statement is what the layout takes.
+	bare := statementBody("")
+	delete(bare, "context")
+	pkg, _, cr := renderSpecOnBig(t, fx, semantic.SlideSpec{Kind: semantic.KindBigStatement, Body: bare})
 	xml, rels := lastSlideXML(pkg), lastSlideRels(pkg)
 	if !strings.Contains(rels, layoutRel(fx, "statement")) {
 		t.Fatalf("a statement should render on the Statement layout: %s (route: %s)", rels, routeFindingOf(cr))
 	}
-	for _, want := range []string{"Great delivery is a habit", "Our operating principle"} {
+	for _, want := range []string{"Great delivery is a habit"} {
 		if !strings.Contains(xml, want) {
 			t.Errorf("slide lacks %q", want)
 		}
+	}
+
+	pkg, _, _ = renderSpecOnBig(t, fx, semantic.SlideSpec{Kind: semantic.KindBigStatement, Body: statementBody("")})
+	if rels, xml := lastSlideRels(pkg), lastSlideXML(pkg); strings.Contains(rels, layoutRel(fx, "statement")) || !strings.Contains(xml, "Our operating principle") {
+		t.Errorf("a statement with a context stays drawn with its context line: %s", rels)
 	}
 
 	pkg, _, _ = renderSpecOnBig(t, fx, semantic.SlideSpec{Kind: semantic.KindBigStatement, Body: statementBody("Delivery is a habit")})
