@@ -108,6 +108,45 @@ func TestConsultingLargeNumbersAreNotExponent(t *testing.T) {
 	}
 }
 
+// No stem runs through a label: two markers at one position put the upper
+// stem through the lower label before (go-slide-creator-s6jpb).
+func TestConsultingSpectrumStemsClearLabels(t *testing.T) {
+	p, _ := Default().Get("spectrum")
+	v := p.NewValues()
+	_ = json.Unmarshal([]byte(`{"left_label":"Centralised","right_label":"Distributed","highlight":"Target","markers":[{"label":"Today","position":0.25},{"label":"Closest peer","position":0.7},{"label":"Target","position":0.7}]}`), v)
+	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 7500000, Height: 3500000}}
+	grid, err := p.Expand(ctx, v, nil, nil)
+	if err != nil {
+		t.Fatalf("expand: %v", err)
+	}
+	type rect struct{ x, y, w, h float64 }
+	var stems, labels []rect
+	for _, layer := range grid.Rows[0].Cells[0].Layers {
+		if layer.Shape == nil {
+			continue
+		}
+		r := rect{layer.Frame.X, layer.Frame.Y, layer.Frame.W, layer.Frame.H}
+		switch {
+		case len(layer.Shape.Text) > 0 && r.w > 0.05 && r.y < 0.7:
+			labels = append(labels, r)
+		case layer.Shape.Geometry == "rect" && len(layer.Shape.Text) == 0 && r.w < 0.01:
+			stems = append(stems, r)
+		}
+	}
+	if len(stems) != 3 {
+		t.Fatalf("want 3 stems, got %d (labels %d)", len(stems), len(labels))
+	}
+	for _, s := range stems {
+		for _, l := range labels {
+			ox := min(s.x+s.w, l.x+l.w) - max(s.x, l.x)
+			oy := min(s.y+s.h, l.y+l.h) - max(s.y, l.y)
+			if ox > 1e-4 && oy > 1e-3 {
+				t.Errorf("stem %+v runs through label %+v", s, l)
+			}
+		}
+	}
+}
+
 func TestConsultingSpectrumDenseMarkersRefuseWithoutDropping(t *testing.T) {
 	p, _ := Default().Get("spectrum")
 	v := p.NewValues()
