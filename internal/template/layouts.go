@@ -149,6 +149,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		Tags:                 []string{},
 		SlideLayoutType:      xmlLayout.Type,
 		VerticalText:         hasVerticalTextPlaceholder(xmlLayout.CommonSlideData.ShapeTree.Shapes),
+		StaticGraphicFrames:  countStaticGraphicFrames(xmlLayout.CommonSlideData.ShapeTree.GraphicFrames),
 		FooterRegions:        resolveFooterRegions(xmlLayout.CommonSlideData.ShapeTree.Shapes, masterPositions, name),
 		BackgroundRef:        ResolveBackgroundRefMapped(data, colorMap),
 		BackgroundMods:       ResolveLayoutBackgroundModifiers(data),
@@ -586,7 +587,25 @@ type commonSlideDataXML struct {
 }
 
 type shapeTreeXML struct {
-	Shapes []shapeXML `xml:"sp"`
+	Shapes        []shapeXML        `xml:"sp"`
+	GraphicFrames []graphicFrameXML `xml:"graphicFrame"`
+}
+
+// graphicFrameXML is a chart, table or diagram frame; only its placeholder
+// marker is read.
+type graphicFrameXML struct {
+	Placeholder *placeholderXML `xml:"nvGraphicFramePr>nvPr>ph"`
+}
+
+// countStaticGraphicFrames counts the frames that are not placeholders.
+func countStaticGraphicFrames(frames []graphicFrameXML) int {
+	n := 0
+	for _, f := range frames {
+		if f.Placeholder == nil {
+			n++
+		}
+	}
+	return n
 }
 
 type shapeXML struct {

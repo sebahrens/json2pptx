@@ -287,6 +287,12 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	balScore := scoreVisualBalance(*layout, req.Slide)
 	consScore := scoreConsistency(*layout, req.Context)
 	varietyScore := scoreVariety(*layout, req.Context)
+	if req.Slide.Type == types.SlideTypeSection {
+		// Every divider of a deck wears one layout: the variety rotation that
+		// spreads content slides moved a template's dividers across its cover,
+		// chart and table layouts (go-slide-creator-w0irx).
+		consScore, varietyScore = 1.0, 1.0
+	}
 
 	// Apply semantic bonus if content matches layout's semantic tags
 	semanticBonus := scoreSemanticMatch(*layout, req.Slide)
@@ -1150,6 +1156,12 @@ func layoutRejectedForSlide(layout types.LayoutMetadata, slide types.SlideDefini
 	if !layout.AutoSelectable() {
 		return true
 	}
+	// A layout that draws a designer's sample chart or table (kent-126's
+	// "Purple - Charts" / "Purple - Table") shows fake content under any text
+	// routed to it: never choose it automatically (go-slide-creator-w0irx).
+	if layout.StaticGraphicFrames > 0 {
+		return true
+	}
 	// Visual slides need a real title slot as well as a media/body slot.
 	// Statement and quote layouts may have generous body bounds but are
 	// intentionally title-less, so they cannot host an automatically selected
@@ -1176,6 +1188,14 @@ func layoutRejectedForSlide(layout types.LayoutMetadata, slide types.SlideDefini
 	if (slide.Type == types.SlideTypeBlank || slide.Type == types.SlideTypeTitle) && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil {
 		// A cover or closing whose variety-scored pick fell on a title-less
 		// layout (Blank) dropped its title (go-slide-creator-angf5).
+		return true
+	}
+	// A divider on a layout with no title slot at all (a "Thank You" layout that
+	// is only artwork) drops its title and refuses the deck. A layout tagged
+	// title-hidden / title-at-bottom does have a title, placed by design
+	// (go-slide-creator-w0irx).
+	if slide.Type == types.SlideTypeSection && slide.Title != "" && findPlaceholder(layout, types.PlaceholderTitle) == nil &&
+		!slices.Contains(layout.Tags, "title-hidden") && !slices.Contains(layout.Tags, "title-at-bottom") {
 		return true
 	}
 	// Reject layouts with non-standard title positioning when slide has a title.

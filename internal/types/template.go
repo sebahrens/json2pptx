@@ -250,6 +250,12 @@ type LayoutMetadata struct {
 	// height. 0 when the title box alone decides (go-slide-creator-95zdz).
 	TitleBeside int8 `json:"-"`
 
+	// StaticGraphicFrames counts the layout's own p:graphicFrame shapes that
+	// are not placeholders: a designer's sample chart, table or SmartArt drawn
+	// on the layout. Text laid over them would sit on fake content, so no
+	// slide is routed to such a layout automatically (go-slide-creator-w0irx).
+	StaticGraphicFrames int `json:"-"`
+
 	// TitleColumnCap, when positive, is the right edge a title-only layout's
 	// drawn content must not pass: the template's One Content body shares the
 	// title's left edge and ends at the title's right edge, so the mirrored
