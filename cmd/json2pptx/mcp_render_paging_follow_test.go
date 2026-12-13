@@ -43,6 +43,9 @@ func TestDeckThumbnailsFollowingNextToolCallDeliversEverySlide(t *testing.T) {
 		{"slide_indices longer than 8", 14, false, map[string]any{"slide_indices": []any{13.0, 0.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if testing.Short() && (tc.n >= 50 || tc.noisy) {
+				t.Skip("large decks and large images take minutes under -race; the corpus job runs them")
+			}
 			png1 := func(i int) []byte {
 				if tc.noisy {
 					return noisyPNG(t, 1600, 900, int64(i))

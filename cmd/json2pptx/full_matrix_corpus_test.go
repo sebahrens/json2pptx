@@ -119,6 +119,10 @@ var shortSensitiveTests = map[string]func(*testing.T){
 	// thumbnail review under -short.
 	"TestRecommendVisualBridgeBesideTextRecipe": TestRecommendVisualBridgeBesideTextRecipe,
 	"TestImageCaseDraftThumbnailReview":         TestImageCaseDraftThumbnailReview,
+	// The examples on all nine templates, and the 50- and 60-slide and
+	// large-image paging cases.
+	"TestListSlideKindsExamplesRaiseNoFindings":                 TestListSlideKindsExamplesRaiseNoFindings,
+	"TestDeckThumbnailsFollowingNextToolCallDeliversEverySlide": TestDeckThumbnailsFollowingNextToolCallDeliversEverySlide,
 }
 
 // shortSensitiveElsewhere are the short-sensitive tests another CI job runs
