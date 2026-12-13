@@ -673,8 +673,10 @@ func CheckPlaceholderFindingsAt(slide *SlideInput, si int, layout *types.LayoutM
 		// Titles are measured by collectTitleFitFindings (title_measure.go).
 		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
 			sizeHPt := effectivePlaceholderFontSizeHPt(&content, ph, len(paragraphs))
-			if ph.FontSize > 0 && sizeHPt > ph.FontSize && ContentUsesBodyTypography(&content, ph) && !generator.RaisedBodyHolds(ph.Bounds.Width, ph.Bounds.Height, ph.FontFamily, paragraphs, sizeHPt) {
-				sizeHPt = ph.FontSize // generation keeps the template's size there
+			if ph.FontSize > 0 && sizeHPt > ph.FontSize && ContentUsesBodyTypography(&content, ph) {
+				// generation steps the raise down to the largest size that holds
+				_, policy := generator.BodySizeForDensity(ph.FontSize, len(paragraphs))
+				sizeHPt = generator.RaisedBodySize(ph.Bounds.Width, ph.Bounds.Height, ph.FontFamily, paragraphs, ph.FontSize, sizeHPt, policy.MinHPt, ph.LineSpacingPct)
 			}
 			if f := generator.DetectPlaceholderOverflow(generator.PlaceholderOverflowInput{
 				SlideIndex:  si,
@@ -1709,16 +1711,20 @@ func CollectTextAutofitPreflightFindingsAt(input *PresentationInput, layouts []t
 			path := slidepath.ContentIndex(si, ci)
 			fontSizeHPt := authoredOrTemplateFontSizeHPt(&content, ph.FontSize)
 			findings = append(findings, generator.DetectTextAutofitPreflight(generator.TextAutofitPreflightInput{
-				Path:          path,
-				Paragraphs:    paragraphs,
-				WidthEMU:      ph.Bounds.Width,
-				HeightEMU:     ph.Bounds.Height,
-				FontSizeHPt:   fontSizeHPt,
-				FontName:      ph.FontFamily,
-				NormalizeBody: contentUsesBodyTypography(&content, ph),
-				NoAutofit:     ph.NoAutofit,
-				TypeScale:     input.TypeScale,
-				Frame:         frame,
+				Path:           path,
+				Paragraphs:     paragraphs,
+				WidthEMU:       ph.Bounds.Width,
+				HeightEMU:      ph.Bounds.Height,
+				FontSizeHPt:    fontSizeHPt,
+				FontName:       ph.FontFamily,
+				NormalizeBody:  contentUsesBodyTypography(&content, ph),
+				NoAutofit:      ph.NoAutofit,
+				InsetsEMU:      ph.InsetsEMU,
+				GrowsWithText:  ph.GrowsWithText,
+				LeftMarginPt:   ph.BodyMarginLPt,
+				LineSpacingPct: ph.LineSpacingPct,
+				TypeScale:      input.TypeScale,
+				Frame:          frame,
 				// The readability policy the render-time autofit tags this text
 				// with, so validate reports TEXT_BELOW_READABLE_MIN wherever
 				// generate would (go-slide-creator-nlrg).

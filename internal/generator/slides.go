@@ -766,6 +766,10 @@ type shapeXML struct {
 	// it never marshals (the slide inherits it) and feeds pictures that fill
 	// the placeholder.
 	layoutFrame *layoutFrame `xml:"-"`
+
+	// growsWithText records that the layout's bodyPr was spAutoFit (the box
+	// grows with its text) before the element was stripped for fitting.
+	growsWithText bool `xml:"-"`
 }
 
 type nonVisualPropertiesXML struct {

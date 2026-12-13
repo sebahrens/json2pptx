@@ -64,6 +64,11 @@ type Params struct {
 	// title and pattern budgets are calibrated to is kept
 	// (go-slide-creator-7hskf).
 	PlaceholderInsets bool
+	// InsetsEMU, with PlaceholderInsets, are the bodyPr insets the layout
+	// declares (left, top, right, bottom; 0 is a real value): a subtitle box
+	// drawn with tIns=bIns=0 holds a line the 3.6pt default would refuse
+	// (go-slide-creator-29tf7). Nil keeps the OOXML defaults.
+	InsetsEMU *[4]int64
 	// LineSpacing is the line spacing multiplier (e.g., 1.2). Defaults to tokens.LineHeight (1.2).
 	LineSpacing float64
 	// ExtraSpacingPt is additional spacing per paragraph in points (e.g., spcBef + spcAft
@@ -185,6 +190,10 @@ func Calculate(p Params) (FitResult, error) {
 	usableHeightPt := heightPt - 2*defaultSideInsetPt
 	if p.PlaceholderInsets {
 		usableHeightPt = heightPt - 2*defaultVerticalInsetPt
+		if in := p.InsetsEMU; in != nil {
+			usableWidthPt = widthPt - float64(in[0]+in[2])/types.EMUPerPoint
+			usableHeightPt = heightPt - float64(in[1]+in[3])/types.EMUPerPoint
+		}
 	}
 	if p.PlaceholderInsets && usableWidthPt > 0 && usableHeightPt <= 0 {
 		// A box shorter than its own insets holds no line: it is reported as
