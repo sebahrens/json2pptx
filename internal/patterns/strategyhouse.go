@@ -24,17 +24,17 @@ type strategyHouse struct{}
 
 func (sh *strategyHouse) Name() string { return "strategy-house" }
 func (sh *strategyHouse) Description() string {
-	return "Strategy House: gabled roof carrying the objective (and optional badges), an optional cross-cutting beam, 3-5 pillar columns, and a foundation of 1-3 levels (each a band or a row of 2-5 named cells) — take the pillar count and the levels from the content"
+	return "Strategy House: gabled roof carrying the objective (and optional badges), an optional cross-cutting beam, 3-6 pillar columns, and a foundation of 1-3 levels (each a band or a row of 2-5 named cells) — take the pillar count and the levels from the content"
 }
 func (sh *strategyHouse) UseWhen() string {
-	return "Strategic framework with a top-level objective, 3-5 pillars supporting it, and a foundation of enablers; one pillar per independent theme and one foundation level per kind of enabler (split a level into cells when the enablers are separate things); prefer arch-stack when layers stack vertically without a single objective/foundation framing, stylish-panels when pillars stand alone without banner/foundation"
+	return "Strategic framework with a top-level objective, 3-6 pillars supporting it, and a foundation of enablers; one pillar per independent theme and one foundation level per kind of enabler (split a level into cells when the enablers are separate things); prefer arch-stack when layers stack vertically without a single objective/foundation framing, stylish-panels when pillars stand alone without banner/foundation"
 }
 func (sh *strategyHouse) NotWhen() string {
 	return "Layers stack without a single objective and foundation framing (use arch-stack), pillars stand alone without banner/foundation (use stylish-panels), or content is a hierarchy that narrows (use pyramid)"
 }
 func (sh *strategyHouse) Version() int { return 1 }
 func (sh *strategyHouse) CellsHint() string {
-	return "objective + 3-5 pillars + 1-3 foundation levels of 1-5 cells (+beam, +0-3 roof badges)"
+	return "objective + 3-6 pillars + 1-3 foundation levels of 1-5 cells (+beam, +0-3 roof badges)"
 }
 func (sh *strategyHouse) Taxonomy() PatternTaxonomy {
 	return PatternTaxonomy{
@@ -91,7 +91,7 @@ type StrategyHousePillar struct {
 type StrategyHouseLayer []string
 
 // StrategyHouseValues holds the house top to bottom: optional roof badges and
-// the objective in the roof, an optional cross-cutting beam, 3-5 pillar
+// the objective in the roof, an optional cross-cutting beam, 3-6 pillar
 // columns, and a foundation of one or more levels.
 //
 // The foundation is authored either as a string — one band, held in
@@ -247,6 +247,10 @@ func (sh *strategyHouse) NewCellOverride() any { return &CellOverride{} }
 // (go-slide-creator-n1muf). A single long bullet can still fit
 // when the other pillars stay concise, up to strategyHouseSingleBulletMax.
 func strategyHouseBulletBudget(pillars, bullets int, roof bool) int {
+	if pillars == HouseMaxPillars && bullets >= 1 && bullets <= 5 {
+		// Six pillars are a narrow column each: one short line, or two.
+		return [2][6]int{{0, 50, 34, 26, 22, 20}, {0, 38, 26, 22, 20, 18}}[b2i(roof)][bullets]
+	}
 	if pillars < 3 || pillars > 5 || bullets < 1 || bullets > 5 {
 		return 120
 	}
@@ -258,6 +262,16 @@ func strategyHouseBulletBudget(pillars, bullets int, roof bool) int {
 	return withoutRoof[pillars-3][bullets]
 }
 
+// HouseMaxPillars is the most pillars a house holds (go-slide-creator-s83sk).
+const HouseMaxPillars = 6
+
+func b2i(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
 // strategyHouseSingleBulletMax is the longest single bullet five pillars hold
 // beside concise neighbours.
 const strategyHouseSingleBulletMax = 62
@@ -266,7 +280,7 @@ const strategyHouseSingleBulletMax = 62
 const strategyHouseBandBudget = 132
 
 // Foundation and beam limits. More levels or cells than these cannot stay
-// readable under 3-5 pillars on one slide.
+// readable under 3-6 pillars on one slide.
 const (
 	strategyHouseMaxLayers    = 3
 	strategyHouseMaxCells     = HouseMaxLevelCells
@@ -410,7 +424,7 @@ func (sh *strategyHouse) Schema() *Schema {
 	pillarSchema := ObjectSchema(
 		map[string]*Schema{
 			"title": StringSchema(60).WithDescription("Pillar title"),
-			"body":  ArraySchema(StringSchema(120), 0, 5).WithDescription("Pillar bullet items (0-5); pillars need not match in count — write what each theme has; dense average targets depend on pillar count, bullet count and roof badges: three pillars hold about 80 characters per bullet at four (40 at five; one fewer bullet each with roof badges), four pillars 115/77/52/38 at two/three/four/five (83/52/38/35 with badges), five pillars 82/61/41/38 (62/41/38/25 with badges); one bullet beside concise neighbours in five pillars holds about 62"),
+			"body":  ArraySchema(StringSchema(120), 0, 5).WithDescription("Pillar bullet items (0-5); pillars need not match in count — write what each theme has; dense average targets depend on pillar count, bullet count and roof badges: three pillars hold about 80 characters per bullet at four (40 at five; one fewer bullet each with roof badges), four pillars 115/77/52/38 at two/three/four/five (83/52/38/35 with badges), five pillars 82/61/41/38 (62/41/38/25 with badges); one bullet beside concise neighbours in five pillars holds about 62; six pillars hold about 50/34/26 at one/two/three bullets (38/26/22 with badges)"),
 		},
 		[]string{"title"},
 	).WithAdditionalProperties(false).WithDescription("Pillar column with title and optional bullet body")
@@ -424,7 +438,7 @@ func (sh *strategyHouse) Schema() *Schema {
 		map[string]*Schema{
 			"objective": StringSchema(strategyHouseBandMaxChars).WithDescription("Strategic objective, drawn in the gabled roof above the pillars; about 132 readable characters"),
 			"beam":      StringSchema(strategyHouseBandMaxChars).WithDescription("Optional cross-cutting band between the roof and the pillars (a principle or constraint every pillar shares); about 132 readable characters"),
-			"pillars":   ArraySchema(pillarSchema, 3, 5).WithDescription("3-5 pillar columns supporting the objective: one pillar per independent theme in the content — do not merge or pad themes to reach three"),
+			"pillars":   ArraySchema(pillarSchema, 3, HouseMaxPillars).WithDescription("3-6 pillar columns supporting the objective: one pillar per independent theme in the content — do not merge or pad themes to reach three"),
 			"foundation": OneOfSchema(
 				StringSchema(strategyHouseBandMaxChars).WithDescription("One foundation band under the pillars; about 132 readable characters"),
 				ArraySchema(layerSchema, 1, strategyHouseMaxLayers).WithDescription("1-3 foundation levels, top to bottom: one level per kind of enabler, each a string (band) or a list of short strings (a row of cells)"),
@@ -443,7 +457,7 @@ func (sh *strategyHouse) Schema() *Schema {
 		[]string{"values"},
 	).AsRoot().WithDefs(map[string]*Schema{
 		"cellOverride": CellOverrideDefSchema(),
-	}).WithDescription("Strategy House: gabled roof with the objective above 3-5 pillars above a foundation of 1-3 levels, with an optional beam and roof badges")
+	}).WithDescription("Strategy House: gabled roof with the objective above 3-6 pillars above a foundation of 1-3 levels, with an optional beam and roof badges")
 }
 
 func (sh *strategyHouse) Validate(values, overrides any, cellOverrides map[int]any) error {
@@ -501,8 +515,8 @@ func (sh *strategyHouse) validate(values, overrides any, cellOverrides map[int]a
 	}
 
 	checkMinItems(&errs, name, "pillars", 3, len(vals.Pillars), "(hint: use stylish-panels for fewer pillars)")
-	if len(vals.Pillars) > 5 {
-		errs = append(errs, errMaxItems(name, "pillars", 5, len(vals.Pillars), ""))
+	if len(vals.Pillars) > HouseMaxPillars {
+		errs = append(errs, errMaxItems(name, "pillars", HouseMaxPillars, len(vals.Pillars), ""))
 	} else if len(vals.Pillars) >= 3 && !HouseColumnsFit(counts...) {
 		errs = append(errs, &ValidationError{
 			Pattern: name, Path: "foundation", Code: ErrCodeCountMismatch,

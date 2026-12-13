@@ -98,10 +98,24 @@ func TestStrategyHouse_Validate_TooManyPillars(t *testing.T) {
 	p, _ := Default().Get("strategy-house")
 	v := validStrategyHouseValues()
 	v.Pillars = []StrategyHousePillar{
-		{Title: "A"}, {Title: "B"}, {Title: "C"}, {Title: "D"}, {Title: "E"}, {Title: "F"},
+		{Title: "A"}, {Title: "B"}, {Title: "C"}, {Title: "D"}, {Title: "E"}, {Title: "F"}, {Title: "G"},
 	}
 	if err := p.Validate(v, nil, nil); err == nil {
-		t.Fatal("expected validation error for more than 5 pillars")
+		t.Fatal("expected validation error for more than 6 pillars")
+	}
+}
+
+// Six pillars are a house too, not a refusal (go-slide-creator-s83sk).
+func TestStrategyHouse_SixPillarsExpand(t *testing.T) {
+	p, _ := Default().Get("strategy-house")
+	v := validStrategyHouseValues()
+	v.Pillars = []StrategyHousePillar{
+		{Title: "A", Body: []string{"One"}}, {Title: "B", Body: []string{"One"}}, {Title: "C", Body: []string{"One"}},
+		{Title: "D", Body: []string{"One"}}, {Title: "E", Body: []string{"One"}}, {Title: "F", Body: []string{"One"}},
+	}
+	v.Foundation, v.FoundationLayers = "People and data", nil
+	if err := p.Validate(v, nil, nil); err != nil {
+		t.Fatalf("six pillars must validate: %v", err)
 	}
 }
 

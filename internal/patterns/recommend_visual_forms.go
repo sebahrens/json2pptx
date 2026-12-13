@@ -85,7 +85,7 @@ var visualTwins = []visualTwin{
 	},
 	{
 		pattern: "strategy-house", other: "house_diagram", otherCat: VisualCategoryDiagram,
-		patternOnly:   "draws a gabled roof, 3–5 pillars and 1–3 foundation levels as native editable shapes",
+		patternOnly:   "draws a gabled roof, 3–6 pillars and 1–3 foundation levels as native editable shapes",
 		otherOnly:     "takes any number of floors under the pillar row",
 		patternFields: "objective, pillars[{title, body[]}], foundation (a string, or 1–3 levels each a string or a row of cells), beam, roof_badges",
 		otherFields:   "roof, sections[{label, items}], floors[], foundation",

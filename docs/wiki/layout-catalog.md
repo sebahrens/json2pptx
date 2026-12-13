@@ -266,7 +266,7 @@ the one-line descriptions with every override are in the repository's
 | Pattern | Via | Draws |
 |---|---|---|
 | `arch-stack` | `architecture` | 3–6 tier lanes with a pentagon label tab, one block per component, side rails |
-| `strategy-house` | `pillars` (+ objective + foundation) | roof, optional beam, 3–5 pillars, 1–3 foundation levels |
+| `strategy-house` | `pillars` (+ objective + foundation) | roof, optional beam, 3–6 pillars, 1–3 foundation levels |
 | `pyramid` | `pyramid` | 3–5 stacked trapezoid tiers (`cell_accent_mode` per tier) |
 | `framework-grid` | raw | 2–6 dimension rows (`rows[] {label, cards[] {title, body}}`), a pentagon tab pointing into a pale band of 1–4 cards; one `highlight` row; `overrides.style: open \| tiles` |
 | `bmc-canvas` | `framework: bmc` | the nine-cell Business Model Canvas |

@@ -917,7 +917,7 @@ var rules = slices.Concat(kpiNupRules(), []rule{
 		pattern:   "strategy-house",
 		keywords:  []string{"strategy house", "house diagram", "strategic house", "pillars and foundation", "objective and pillars", "temple diagram", "mckinsey house"},
 		baseScore: 0.92,
-		rationale: "Strategy house framework with an objective banner, 3-5 pillars, and a foundation row of enablers",
+		rationale: "Strategy house framework with an objective banner, 3-6 pillars, and a foundation row of enablers",
 		itemMin:   3,
 		itemMax:   5,
 	},

@@ -51,7 +51,7 @@ const (
 const pillarsMaxPanels = 5
 
 // pillarsCarryHouseFrame reports whether the payload carries any part of the
-// strategy house's frame, which holds three to five pillars only.
+// strategy house's frame, which holds three to six pillars.
 func pillarsCarryHouseFrame(body map[string]any) bool {
 	for _, key := range []string{"objective", "foundation", "beam", "roof_badges"} {
 		switch v := body[key].(type) {
@@ -215,8 +215,8 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		r.pattern = "card-grid"
 		return r
 	}
-	if len(r.items) < 3 || len(r.items) > pillarsMaxPanels {
-		return pillarsResolution{path: "pillars", problem: fmt.Sprintf("%d pillars exceed the 3–5 visual range (6–%d draw as cards without a house frame)", len(r.items), comparisonMaxCards)}
+	if len(r.items) < 3 || len(r.items) > pillarsMaxPanels && !(len(r.items) == patterns.HouseMaxPillars && pillarsCarryHouseFrame(body)) {
+		return pillarsResolution{path: "pillars", problem: fmt.Sprintf("%d pillars exceed the 3–5 visual range (3–6 with a house frame; 6–%d draw as cards without one)", len(r.items), comparisonMaxCards)}
 	}
 	house, objective, issue := r.resolveHouse(body)
 	if issue.problem != "" {
