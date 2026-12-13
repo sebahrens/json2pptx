@@ -595,6 +595,11 @@ func checkLayoutNameMismatches(layouts []types.LayoutMetadata) []ConformanceChec
 	var roles []string
 	for i := range layouts {
 		l := &layouts[i]
+		if IsVerticalTextLayout(l) {
+			// The engine never binds a horizontal kind to a vertical-text
+			// layout, so renaming one to a canonical role fixes nothing.
+			continue
+		}
 		role, sig, conf := ClassifyCanonicalRole(l)
 		if role == "" || conf < CanonicalConfidenceThreshold {
 			continue
