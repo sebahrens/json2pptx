@@ -141,3 +141,66 @@ func TestHeadingOnlyContentSlideIsEmptyOnAnyNonCoverLayout(t *testing.T) {
 		t.Error("a content slide with a grid drawn on it is not empty")
 	}
 }
+
+// A layout_page slide fills the boxes of the layout the author named, so what
+// the layout can hold decides what it is asked to carry: a Blank, a title-only
+// or a one-line-box layout is not a heading with nothing under it
+// (go-slide-creator-7hvey), and a layout with no title box is not missing its
+// title even on a template that has titled layouts (go-slide-creator-6zkh0).
+func TestLayoutPageIsJudgedAgainstWhatItsLayoutCanHold(t *testing.T) {
+	box := types.BoundingBox{X: 500000, Y: 400000, Width: 10000000, Height: 900000}
+	ph := func(id string, typ types.PlaceholderType, maxChars int) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Type: typ, Bounds: box, MaxChars: maxChars}
+	}
+	layouts := []types.LayoutMetadata{
+		{ID: "slideLayout10", Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 60), ph("body", types.PlaceholderBody, 600)}},
+		{ID: "slideLayout11", Placeholders: nil},
+		{ID: "slideLayout12", CanonicalType: types.CanonicalLayoutOneContent, Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 60)}},
+		{ID: "slideLayout13", Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 60), ph("body", types.PlaceholderBody, 25)}},
+		{ID: "slideLayout14", Placeholders: []types.PlaceholderInfo{ph("body", types.PlaceholderBody, 20), ph("body_2", types.PlaceholderBody, 20)}},
+		{ID: "slideLayout15", Placeholders: []types.PlaceholderInfo{ph("body", types.PlaceholderBody, 800)}},
+	}
+	const title = `{"placeholder_id":"title","type":"text","text_value":"Zero reportable injuries to passengers this year"}`
+	const body = `{"placeholder_id":"body","type":"text","text_value":"Operating since 1998"}`
+	build := func(kind, layout, content string) deckinput.SlideInput {
+		var in deckinput.PresentationInput
+		raw := `{"slides":[{"layout_id":"` + layout + `","slide_type":"content","content":[` + content + `]}]}`
+		if err := json.Unmarshal([]byte(raw), &in); err != nil {
+			t.Fatal(err)
+		}
+		in.Slides[0].SemanticKind = kind
+		return in.Slides[0]
+	}
+	codes := func(s deckinput.SlideInput) map[string]bool {
+		in := deckinput.PresentationInput{Slides: []deckinput.SlideInput{s}}
+		out := map[string]bool{}
+		for _, f := range CollectSlideSubstanceFindings(&in, layouts...) {
+			out[f.Code] = true
+		}
+		return out
+	}
+	cases := []struct {
+		name, kind, layout, content string
+		empty, untitled             bool
+	}{
+		{"page on a title-only layout", "layout_page", "slideLayout12", title, false, false},
+		{"page on a blank layout", "layout_page", "slideLayout11", ``, false, false},
+		{"page on a 25-character box", "layout_page", "slideLayout13", title + "," + body, false, false},
+		{"page on two 20-character boxes and no title", "layout_page", "slideLayout14", body, false, false},
+		{"raw slide on the same title-only layout", "", "slideLayout12", title, true, false},
+		{"raw slide on a 25-character box", "", "slideLayout13", title + "," + body, true, false},
+		{"raw slide on a titleless layout of a titled template", "", "slideLayout14", body, true, true},
+		{"page on a layout that can hold the minimum", "layout_page", "slideLayout10", title + "," + body, true, false},
+		{"page without a title on a titleless layout that can hold the minimum", "layout_page", "slideLayout15", body, true, false},
+		{"page on a titled layout, title left out", "layout_page", "slideLayout10", body, true, true},
+	}
+	for _, c := range cases {
+		got := codes(build(c.kind, c.layout, c.content))
+		if got[patterns.ErrCodeSlideNearlyEmpty] != c.empty {
+			t.Errorf("%s: SLIDE_NEARLY_EMPTY = %v, want %v", c.name, got[patterns.ErrCodeSlideNearlyEmpty], c.empty)
+		}
+		if got[patterns.ErrCodeMissingTitle] != c.untitled {
+			t.Errorf("%s: MISSING_TITLE = %v, want %v", c.name, got[patterns.ErrCodeMissingTitle], c.untitled)
+		}
+	}
+}

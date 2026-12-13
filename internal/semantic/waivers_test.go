@@ -136,3 +136,39 @@ func TestWaivableCodesAreStorylineRulesAndInTheSchema(t *testing.T) {
 		t.Errorf("schema waiver required = %v", waivers.Required)
 	}
 }
+
+// A finding prints its family prefix (INPUT.NO_EXECUTIVE_SUMMARY); a waiver
+// written that way is the same waiver as the bare code, and a refusal shows the
+// entry's shape (go-slide-creator-2htn9).
+func TestMetaWaiverAcceptsTheFindingsFamilyPrefix(t *testing.T) {
+	for in, want := range map[string]string{
+		"INPUT.NO_EXECUTIVE_SUMMARY": "NO_EXECUTIVE_SUMMARY",
+		" input.takeaway_missing ":   "takeaway_missing",
+		"NO_EXECUTIVE_SUMMARY":       "NO_EXECUTIVE_SUMMARY",
+	} {
+		if got, ok := CanonicalWaivableCode(in); !ok || got != want {
+			t.Errorf("CanonicalWaivableCode(%q) = %q, %v; want %q", in, got, ok, want)
+		}
+	}
+	for _, in := range []string{"INPUT.SLIDE_NEARLY_EMPTY", "INPUT.", "A.B.BODY_TOO_LONG"} {
+		if _, ok := CanonicalWaivableCode(in); ok {
+			t.Errorf("%q must not be waivable", in)
+		}
+	}
+	spec := &DeckSpec{
+		Meta:   DeckMeta{Title: "Deck", Waivers: []FindingWaiver{{Code: "INPUT.NO_EXECUTIVE_SUMMARY", Reason: "Pitch."}, {Code: "BODY_TOO_LONG", Reason: "x"}}},
+		Slides: []SlideSpec{{Kind: KindTitle, Body: map[string]any{"title": "Deck"}}},
+	}
+	var refusal string
+	for _, d := range Validate(spec, StrictnessWarn) {
+		switch d.Path {
+		case "meta.waivers[0].code":
+			t.Errorf("prefixed waiver rejected: %+v", d)
+		case "meta.waivers[1].code":
+			refusal = d.Message
+		}
+	}
+	if !strings.Contains(refusal, `{"code":`) || !strings.Contains(refusal, `"reason":`) {
+		t.Errorf("the refusal must show the waiver entry's shape, got %q", refusal)
+	}
+}

@@ -141,6 +141,11 @@ func WaivableFindingCodes() []string {
 // not fail on that.
 func CanonicalWaivableCode(code string) (string, bool) {
 	code = strings.TrimSpace(code)
+	// A finding prints its family prefix (INPUT.NO_EXECUTIVE_SUMMARY); the
+	// waiver names the bare code, and both spellings are accepted.
+	if i := strings.LastIndex(code, "."); i >= 0 {
+		code = code[i+1:]
+	}
 	for _, c := range waivableFindingCodes {
 		if strings.EqualFold(c, code) {
 			return c, true

@@ -26,6 +26,13 @@ const (
 	ErrCodeSlideTextDense          = "SLIDE_TEXT_DENSE"
 )
 
+// WaiverEntry is the exact meta.waivers entry that waives code, for a finding
+// message to show: the bare code (a family prefix such as INPUT. is also
+// accepted) and a reason (go-slide-creator-2htn9).
+func WaiverEntry(code string) string {
+	return `meta.waivers: [{"code":"` + code + `","reason":"<why the brief rules it out>"}]`
+}
+
 func init() {
 	contentCodes[ErrCodeNoExecutiveSummary] = true
 	contentCodes[ErrCodeClosingWithoutNextSteps] = true

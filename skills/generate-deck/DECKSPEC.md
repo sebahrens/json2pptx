@@ -45,8 +45,8 @@ patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans on that template without
 binding the deck; validate / render bind it. With
 no template and no `meta.archetype`, validate and render fail
-`TEMPLATE_NOT_FOUND` at `/meta/template` (name one of the three above).
-`meta.waivers: [{code, reason}]` waives `NO_EXECUTIVE_SUMMARY`,
+`TEMPLATE_NOT_FOUND` at `/meta/template` (name one).
+`meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
 `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
 Archetypes: `list_deck_archetypes`.
 

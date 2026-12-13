@@ -403,7 +403,13 @@ a `headline`, except in a template none of whose own layouts has a title placeho
 
 `SLIDE_NEARLY_EMPTY`'s body word count does not apply to a slide on an explicit
 `layout_id` whose only slot is its title (a "Title Only" layout used as designed)
-(go-slide-creator-giizb). A finding grouped over several slides ("N like this in
+(go-slide-creator-giizb). A `layout_page` slide is judged against the layout it
+names (go-slide-creator-7hvey, go-slide-creator-6zkh0): `SLIDE_NEARLY_EMPTY`
+does not apply when the layout's text boxes (body, content, subtitle) together
+hold fewer than 48 characters (a Blank, a title-only layout, a 25-character
+stat box: the page is as full as the layout allows), and `MISSING_TITLE` does
+not apply when the layout has no title placeholder, even in a template that has
+titled layouts. A raw slide on the same layouts keeps both findings. A finding grouped over several slides ("N like this in
 the deck") now lists them: "(slides 3, 5, 6)".
 
 ### `PATTERN_UNKNOWN_FIELD`
@@ -2092,7 +2098,7 @@ A deck of six or more slides has no executive summary (go-slide-creator-kuurd): 
 {
   "path": "/slides/1",
   "code": "NO_EXECUTIVE_SUMMARY",
-  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or waive the rule in meta.waivers with a reason when the brief calls for none",
+  "message": "deck of 9 slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or, when the brief calls for none, waive it with meta.waivers: [{\"code\":\"NO_EXECUTIVE_SUMMARY\",\"reason\":\"<why the brief rules it out>\"}]",
   "fix": { "kind": "adopt_pattern", "params": { "pattern": "exec-summary", "kind": "executive_summary", "position": 1 } },
   "action": "review"
 }

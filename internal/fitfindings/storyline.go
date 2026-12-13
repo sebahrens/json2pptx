@@ -373,7 +373,7 @@ func CollectStorylineFindings(input *deckinput.PresentationInput) []patterns.Fit
 				ValidationError: patterns.ValidationError{
 					Path:    slidepath.Slide(1),
 					Code:    patterns.ErrCodeNoExecutiveSummary,
-					Message: fmt.Sprintf("deck of %d slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or waive the rule in meta.waivers with a reason when the brief calls for none", n),
+					Message: fmt.Sprintf("deck of %d slides has no executive summary — open with the whole answer (3-5 lead-in statements) right after the title slide, or, when the brief calls for none, waive it with %s", n, patterns.WaiverEntry(patterns.ErrCodeNoExecutiveSummary)),
 					Fix: &patterns.FixSuggestion{
 						Kind: "adopt_pattern",
 						Params: map[string]any{
@@ -400,7 +400,7 @@ func CollectStorylineFindings(input *deckinput.PresentationInput) []patterns.Fit
 				ValidationError: patterns.ValidationError{
 					Path:    path,
 					Code:    patterns.ErrCodeClosingWithoutNextSteps,
-					Message: fmt.Sprintf("slide %d: the deck closes on %q and never states its next steps — end on the ask: owners, dates and the decisions requested", last+1, title),
+					Message: fmt.Sprintf("slide %d: the deck closes on %q and never states its next steps — end on the ask: owners, dates and the decisions requested, or waive it with %s", last+1, title, patterns.WaiverEntry(patterns.ErrCodeClosingWithoutNextSteps)),
 					Fix: &patterns.FixSuggestion{
 						Kind: "adopt_pattern",
 						Params: map[string]any{
