@@ -78,6 +78,7 @@ func TestConsultingTreesAcceptSeveralRoots(t *testing.T) {
 		mustExpand(t, p, ExpandContext{}, v, nil)
 	}
 }
+
 // progress-list and numeric-heatmap print a million or more with thousands
 // separators, never in exponent form (go-slide-creator-jwznj).
 func TestConsultingLargeNumbersAreNotExponent(t *testing.T) {

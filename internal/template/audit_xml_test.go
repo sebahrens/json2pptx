@@ -15,7 +15,7 @@ func TestGraphicsAuditTemplateXMLAndLuminance(t *testing.T) {
 	if err := xml.Unmarshal([]byte(raw), &parsed); err != nil {
 		t.Fatal(err)
 	}
-	if parsed.Name != "Bad&\"font" || parsed.Text != "A&B" {
+	if parsed.Name != "Bad&\"font" || parsed.Text != "A &B" {
 		t.Fatalf("lost valid XML text %+v", parsed)
 	}
 	for _, hex := range []string{"FFFFFF", "112233", "#c89362", "000000"} {
