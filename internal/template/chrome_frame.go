@@ -780,7 +780,7 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || ClassifyTitle(ph.Bounds, slideWidth, slideHeight) != TitleEdgeTop {
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || LayoutTitleEdge(layout, ph.Bounds, slideWidth, slideHeight) != TitleEdgeTop {
 			continue
 		}
 		left := max(ph.Bounds.X, 0)
@@ -836,6 +836,99 @@ func ClassifyTitle(b types.BoundingBox, slideWidth, slideHeight int64) TitleEdge
 	return TitleEdgeTop
 }
 
+// LayoutTitleEdge is ClassifyTitle for a placeholder of layout: a title the
+// box alone calls a top band is a side title when the layout's body column
+// lies beside it (AnnotateTitleBeside).
+func LayoutTitleEdge(layout *types.LayoutMetadata, b types.BoundingBox, slideWidth, slideHeight int64) TitleEdge {
+	edge := ClassifyTitle(b, slideWidth, slideHeight)
+	if edge == TitleEdgeTop && layout != nil {
+		switch layout.TitleBeside {
+		case -1:
+			return TitleEdgeLeft
+		case 1:
+			return TitleEdgeRight
+		}
+	}
+	return edge
+}
+
+// AnnotateTitleBeside records on every layout whose title the box alone calls
+// a top band, but which lies wholly left (or right) of the body column with
+// vertical overlap, that its title is a side title. The body column is the
+// layout's own widest content slot, else the template's One Content layout's.
+// A title block at the left with the body beside it is a side title whatever
+// its height: the classifier looked at the title box alone and drew content in
+// the strip under it (go-slide-creator-95zdz).
+func AnnotateTitleBeside(layouts []types.LayoutMetadata, slideWidth, slideHeight int64) {
+	if slideWidth <= 0 || slideHeight <= 0 {
+		return
+	}
+	refBody, refOK := contentColumn(ChromeReferenceLayout(layouts), slideWidth, slideHeight)
+	for i := range layouts {
+		l := &layouts[i]
+		l.TitleBeside = 0
+		var title *types.BoundingBox
+		for j := range l.Placeholders {
+			ph := &l.Placeholders[j]
+			if ph.Type == types.PlaceholderTitle && ph.Bounds.Width > 0 && ph.Bounds.Height > 0 {
+				title = &ph.Bounds
+				break
+			}
+		}
+		if title == nil || ClassifyTitle(*title, slideWidth, slideHeight) != TitleEdgeTop || title.Width*100 > slideWidth*60 {
+			continue
+		}
+		body, ok := contentColumn(l, slideWidth, slideHeight)
+		if !ok {
+			body, ok = refBody, refOK
+		}
+		if !ok {
+			continue
+		}
+		overlap := min(title.Y+title.Height, body.Y+body.Height) - max(title.Y, body.Y)
+		if overlap*2 < min(title.Height, body.Height) {
+			continue
+		}
+		slack := slideWidth / 100
+		switch {
+		case title.X+title.Width <= body.X+slack && title.X+title.Width/2 < body.X:
+			l.TitleBeside = -1
+		case title.X >= body.X+body.Width-slack && title.X+title.Width/2 > body.X+body.Width:
+			l.TitleBeside = 1
+		}
+	}
+}
+
+// contentColumn returns the bounds of the layout's largest body, content,
+// chart or table placeholder that is at least a quarter of the slide wide and
+// a third of its height, or false.
+func contentColumn(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (types.BoundingBox, bool) {
+	if layout == nil {
+		return types.BoundingBox{}, false
+	}
+	var best types.BoundingBox
+	found := false
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if IsDisclosurePlaceholder(*ph) || ph.Role == types.PlaceholderRoleSectionNumber {
+			continue
+		}
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		if b.Width*4 < slideWidth || b.Height*3 < slideHeight {
+			continue
+		}
+		if !found || b.Width*b.Height > best.Width*best.Height {
+			best, found = b, true
+		}
+	}
+	return best, found
+}
+
 // LayoutTitle returns the bounds and edge of the layout's first title
 // placeholder with a usable box.
 func LayoutTitle(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (types.BoundingBox, TitleEdge, bool) {
@@ -845,7 +938,7 @@ func LayoutTitle(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (t
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
 		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ph.Bounds.Width > 0 {
-			return ph.Bounds, ClassifyTitle(ph.Bounds, slideWidth, slideHeight), true
+			return ph.Bounds, LayoutTitleEdge(layout, ph.Bounds, slideWidth, slideHeight), true
 		}
 	}
 	return types.BoundingBox{}, TitleEdgeTop, false
@@ -859,7 +952,7 @@ func titleBottom(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (i
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ClassifyTitle(ph.Bounds, slideWidth, slideHeight) == TitleEdgeTop {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && LayoutTitleEdge(layout, ph.Bounds, slideWidth, slideHeight) == TitleEdgeTop {
 			return ph.Bounds.Y + ph.Bounds.Height, true
 		}
 	}

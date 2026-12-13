@@ -83,6 +83,8 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 		}
 	}
 
+	slideW, slideH := ParseSlideDimensions(reader)
+	AnnotateTitleBeside(layouts, slideW, slideH)
 	return layouts, nil
 }
 

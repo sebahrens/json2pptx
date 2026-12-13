@@ -244,6 +244,12 @@ type LayoutMetadata struct {
 	// turn (go-slide-creator-i15ke).
 	VerticalText bool `json:"-"`
 
+	// TitleBeside is -1 when the layout's title box lies wholly left of the
+	// layout's (or the reference One Content layout's) body column and 1 when
+	// wholly right of it, with vertical overlap: a side title whatever its
+	// height. 0 when the title box alone decides (go-slide-creator-95zdz).
+	TitleBeside int8 `json:"-"`
+
 	// Hint is the layout's template-metadata hint (aliases, kind, slots,
 	// family, selection policy); nil when the template declares none.
 	Hint *LayoutHint `json:"-"`

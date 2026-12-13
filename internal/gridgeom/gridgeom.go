@@ -534,7 +534,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 	titleBottom := content.Y
 	footerTop, _ := GridFooterTop(layout, sh)
 	for _, ph := range layout.Placeholders {
-		if ph.Type == types.PlaceholderTitle && template.ClassifyTitle(ph.Bounds, sw, sh) == template.TitleEdgeTop {
+		if ph.Type == types.PlaceholderTitle && template.LayoutTitleEdge(layout, ph.Bounds, sw, sh) == template.TitleEdgeTop {
 			titleBottom = ph.Bounds.Y + ph.Bounds.Height
 		}
 	}
@@ -792,7 +792,7 @@ func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 			sh = shapegrid.DefaultSlideHeightEMU
 		}
 		tBox := types.BoundingBox{X: titleRect.X, Y: titleRect.Y, Width: titleRect.CX, Height: titleRect.CY}
-		tEdge := template.ClassifyTitle(tBox, sw, sh)
+		tEdge := template.LayoutTitleEdge(layout, tBox, sw, sh)
 		leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
 		titleBottom := titleRect.Y + titleRect.CY
 		if tEdge != template.TitleEdgeTop {
@@ -1221,7 +1221,7 @@ func TitleOnlyContentZone(layout *types.LayoutMetadata, slideWidth, slideHeight 
 	}
 
 	tBox := types.BoundingBox{X: title.X, Y: title.Y, Width: title.CX, Height: title.CY}
-	tEdge := template.ClassifyTitle(tBox, sw, sh)
+	tEdge := template.LayoutTitleEdge(layout, tBox, sw, sh)
 	leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
 	if tEdge == template.TitleEdgeTop {
 		leftEdge, rightEdge = template.WidenTitleSpan(layout, leftEdge, rightEdge)
