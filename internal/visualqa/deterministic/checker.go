@@ -508,6 +508,14 @@ const (
 // code's documentation and the severity an agent sees on a finding are derived
 // from the same rule (go-slide-creator-x9rhq).
 func BlockingProfile(code, declaredAction string) (blocks, when string) {
+	// Codes whose emitters differ in severity, whatever the registry's highest
+	// declared action (go-slide-creator-77o3x).
+	switch code {
+	case patterns.ErrCodeTitleWraps:
+		return BlocksSometimes, "Blocks (severity error) when the title was measured and only fits its placeholder below the comfort size or with reduced line spacing; the pre-flight notice for a plain wrap is an info."
+	case "SEMANTIC_FIELD_TYPE":
+		return BlocksSometimes, "Blocks (severity error) when the kind's own check rejects the value, and under strict validation; the generic notice that a wrong-typed field is dropped is a warning."
+	}
 	switch declaredAction {
 	case "refuse", "shrink_or_split":
 		return BlocksAlways, "Always blocks: reported with severity error and blocking:true."

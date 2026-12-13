@@ -700,7 +700,7 @@ Text in a body or content placeholder overflows its frame. Emitted only when all
 
 ### `title_wraps`
 
-**Action:** `review`
+**Action:** `info` for the pre-flight notice, `shrink_or_split` (an error) when the measured title only fits below the comfort size
 **Pattern:** `placeholder`
 **Fix kind:** `shorten_title`
 

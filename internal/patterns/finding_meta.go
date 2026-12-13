@@ -476,8 +476,8 @@ var findingMetas = []FindingMeta{
 	{
 		Code:        ErrCodeTitleWraps,
 		Summary:     "Title needs more lines than the layout comfortably expects.",
-		Severity:    "info",
-		WhenEmitted: "Pre-flight finds three or more title lines, two lines in a one-line title box, or a measured title that needs a reduced comfort size. Two lines in a roomy box are silent.",
+		Severity:    "shrink_or_split",
+		WhenEmitted: "Blocks (severity error) when the measured title only fits below the comfort scale of its placeholder; the pre-flight notice for a plain wrap is an info. Pre-flight finds three or more title lines, two lines in a one-line title box, or a measured title that needs a reduced comfort size. Two lines in a roomy box are silent.",
 		RemediationSteps: []string{
 			"Apply repair_slide(kind=shorten_title) to trim the title to fit one line.",
 			"Or accept the wrap if the title genuinely needs the additional words.",
