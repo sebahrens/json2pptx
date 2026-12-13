@@ -68,6 +68,7 @@ PowerPoint shape builders, and applies measured density ceilings to the other
 native framework layouts. It emits `RENDER.diagram.text_overlap`,
 `RENDER.diagram.text_below_readable_min`, or the existing heatmap label finding
 before PowerPoint autofit shrinks text to an unreadable size.
+A native diagram is never also dry-rendered as an svggen picture, with `chart_output` `native` or `picture` and in a placeholder or a grid cell: its findings are the companion preflight's alone (`TestNativeDiagramsAreNotAnalysedAsPictures`, every native type; go-slide-creator-h4jqf).
 
 ### `table_rows_truncated`
 
