@@ -152,6 +152,12 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(k
 	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
 		return
 	}
+	// A layout the classifier tags as a cover, divider or closing page is one
+	// even where its canonical type is unset: its text strips are not columns
+	// (go-slide-creator-d2u9l).
+	if hasTag(lm, "title-slide") || hasTag(lm, "section-header") || hasTag(lm, "closing") {
+		return
+	}
 	s := shapeOf(lm)
 	if s.title == 0 && s.other == 0 {
 		// A quote or statement layout often has no title placeholder: it
@@ -270,6 +276,12 @@ func implicitBodyColumns(l slides.KindLayout, bodies []types.PlaceholderInfo) sl
 // share of it, since two short points in two tall columns leave the page
 // empty, which the drawn rows avoid.
 func withColumnBox(l slides.KindLayout, slot string, ph types.PlaceholderInfo) slides.KindLayout {
+	// A placeholder with no type size of its own is measured at the body
+	// default, not left unbounded: a half-inch strip must not accept a page
+	// of text (go-slide-creator-d2u9l).
+	if ph.FontSize <= 0 {
+		ph.FontSize = unknownBodyFontSize
+	}
 	if box, ok := slides.NewSlotBox(ph, false); ok {
 		box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
 		if l.Boxes == nil {
@@ -280,6 +292,10 @@ func withColumnBox(l slides.KindLayout, slot string, ph types.PlaceholderInfo) s
 	}
 	return l
 }
+
+// unknownBodyFontSize is the type size (1/100 pt) a column box is measured at
+// when its placeholder carries none.
+const unknownBodyFontSize = 1800
 
 // kindBinding is one kind a layout serves and the layout entry that carries
 // its slot names.

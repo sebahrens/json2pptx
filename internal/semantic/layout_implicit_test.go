@@ -170,3 +170,24 @@ func TestImplicitQuoteAndBigNumberFoldWhatTheLayoutLacks(t *testing.T) {
 		t.Fatalf("kpi: layout %q %+v", input.Slides[0].LayoutID, routeFinding(result))
 	}
 }
+
+// A cover layout whose canonical type is unset but whose tag says title-slide
+// is no column layout, and a column with no type size is still measured
+// (go-slide-creator-d2u9l).
+func TestImplicitSkipsTaggedCoverAndMeasuresUnsizedColumns(t *testing.T) {
+	body := func(id string, idx int) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Index: idx, Type: types.PlaceholderBody, MaxChars: 900,
+			Bounds: types.BoundingBox{Width: 4000000, Height: 450000}}
+	}
+	cover := implicitLayout1("slideLayout2", "Title Slide-H-Blk-2", body("kicker", 1), body("sub", 2))
+	cover.Tags = []string{"title-slide"}
+	if cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{cover}}); len(cat) != 0 {
+		t.Fatalf("a title-slide layout took kinds: %+v", cat)
+	}
+	plain := implicitLayout1("slideLayout3", "Two strips", body("a", 1), body("b", 2))
+	cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{plain}})
+	got := cat["prose_2col"]
+	if len(got) != 1 || got[0].Boxes["body"].Pt == 0 {
+		t.Fatalf("an unsized column is not measured: %+v", got)
+	}
+}
