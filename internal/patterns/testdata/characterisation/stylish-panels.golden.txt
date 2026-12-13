@@ -225,6 +225,19 @@ overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go 
 overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid e94035ab9f492837 warnings=[]
 overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid ca0c28d74d6f995c warnings=[]
 overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid e8af93b5d7d6f312 warnings=[]
+overrides.fill/bogus	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/long-string	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/num-neg	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/num-zero	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/num-big	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/num-frac	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/true	validate=ok
+overrides.fill/false	validate=ok
+overrides.fill/empty-array	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/empty-object	decode: json: cannot unmarshal object into Go struct field StylishPanelsOverrides.fill of type bool
+overrides.fill/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.fill of type bool
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field StylishPanelsOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"stylish-panels","path":"overrides.header_size","code":"out_of_range","message":"stylish-panels: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -341,6 +354,11 @@ overrides-expand.cell_accent_mode/false	decode: json: cannot unmarshal bool into
 overrides-expand.cell_accent_mode/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
 overrides-expand.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.cell_accent_mode of type string
+overrides-expand.fill/true	validate=ok expand=grid 1d0d93b0b4b83445 warnings=[]
+overrides-expand.fill/false	validate=ok expand=grid e94035ab9f492837 warnings=[]
+overrides-expand.fill/num-one	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides-expand.fill/num-two	decode: json: cannot unmarshal number into Go struct field StylishPanelsOverrides.fill of type bool
+overrides-expand.fill/array-3	decode: json: cannot unmarshal array into Go struct field StylishPanelsOverrides.fill of type bool
 overrides-expand.header_size/true	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.header_size of type float64
 overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go struct field StylishPanelsOverrides.header_size of type float64
 overrides-expand.header_size/num-one	validate=VE {"pattern":"stylish-panels","path":"overrides.header_size","code":"out_of_range","message":"stylish-panels: overrides.header_size must be 6–120, got 1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
