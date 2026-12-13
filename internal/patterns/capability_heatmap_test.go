@@ -124,6 +124,9 @@ func TestCapabilityHeatmap_Validate(t *testing.T) {
 func TestCapabilityHeatmap_ExpandStructure(t *testing.T) {
 	p, _ := Default().Get("capability-heatmap")
 	v := heatmapValues(t)
+	// The exemplar carries no sublabels (they cost a header line the example
+	// cannot spare on a titled slide with a source); this test sets one.
+	v.Columns[0].Sublabel = "Up to 30% capacity unlock"
 	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	maxCells := 0
 	for _, c := range v.Columns {
@@ -190,7 +193,7 @@ func TestCapabilityHeatmap_ExpandOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := len(grid.Rows); got != 1+4 {
+	if got := len(grid.Rows); got != 1+3 {
 		t.Errorf("hidden legend should drop the legend row, got %d rows", got)
 	}
 	if g := grid.Rows[0].Cells[0].Shape.Geometry; g != "rect" {

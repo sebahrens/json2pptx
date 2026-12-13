@@ -122,16 +122,16 @@ func (p *capabilityHeatmap) ExemplarValues() any {
 			{Label: "Low", Description: "<20% of time"},
 		},
 		Columns: []CapabilityHeatmapColumn{
-			{Header: "Front office", Sublabel: "Up to 30% capacity unlock", Cells: []CapabilityHeatmapCell{
+			{Header: "Front office", Cells: []CapabilityHeatmapCell{
 				{Text: "Research summaries", Tier: 0}, {Text: "Pitch preparation", Tier: 1}, {Text: "Client meetings", Tier: 2},
 			}},
-			{Header: "Middle office", Sublabel: "Up to 45% capacity unlock", Cells: []CapabilityHeatmapCell{
-				{Text: "Reconciliations", Tier: 0}, {Text: "Risk reporting", Tier: 0}, {Text: "Limit monitoring", Tier: 1}, {Text: "Exception handling", Tier: 2},
+			{Header: "Middle office", Cells: []CapabilityHeatmapCell{
+				{Text: "Reconciliations", Tier: 0}, {Text: "Limit monitoring", Tier: 1}, {Text: "Exception handling", Tier: 2},
 			}},
-			{Header: "Operations", Sublabel: "Up to 40% capacity unlock", Cells: []CapabilityHeatmapCell{
+			{Header: "Operations", Cells: []CapabilityHeatmapCell{
 				{Text: "Trade settlement", Tier: 0}, {Text: "Corporate actions", Tier: 1},
 			}},
-			{Header: "Corporate", Sublabel: "Up to 20% capacity unlock", Cells: []CapabilityHeatmapCell{
+			{Header: "Corporate", Cells: []CapabilityHeatmapCell{
 				{Text: "Invoice processing", Tier: 0}, {Text: "HR queries", Tier: 1}, {Text: "Strategy work", Tier: 2},
 			}},
 		},
