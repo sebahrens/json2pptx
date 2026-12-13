@@ -129,6 +129,9 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 		return nil, reason, true
 	}
 	c.Series = series
+	if typ == pptx.NativeChartPie {
+		dropNegativePieSlices(c)
+	}
 
 	showValues, reason := nativeChartDataLabels(spec.Data["data_labels"])
 	if reason != "" {
@@ -152,6 +155,32 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 		return nil, err.Error(), true
 	}
 	return c, "", true
+}
+
+// dropNegativePieSlices removes negative slices (and their labels) from a
+// native pie, as the picture path does and its chart.negative_pie_slice
+// finding says: a part-to-whole chart cannot show a negative share, and chart
+// applications draw the absolute value of a stored negative one
+// (go-slide-creator-h4jqf). Zero slices stay. A pie left with no slice is
+// kept as authored so the picture path's own handling decides.
+func dropNegativePieSlices(c *pptx.NativeChart) {
+	if len(c.Series) != 1 || len(c.Series[0].Values) != len(c.Categories) {
+		return
+	}
+	var cats []string
+	var vals []float64
+	for i, v := range c.Series[0].Values {
+		if v < 0 {
+			continue
+		}
+		cats = append(cats, c.Categories[i])
+		vals = append(vals, v)
+	}
+	if len(vals) == 0 || len(vals) == len(c.Categories) {
+		return
+	}
+	c.Categories = cats
+	c.Series = []pptx.NativeChartSeries{{Name: c.Series[0].Name, Values: vals}}
 }
 
 // nativeChartSeries reads the series of a native chart: the single value list
