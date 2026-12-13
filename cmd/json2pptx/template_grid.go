@@ -152,11 +152,78 @@ func detectContentFrameViolationsOn(frame contentFrame, layouts []types.LayoutMe
 		if frameExemptSlide(slide, layout, layouts) {
 			continue
 		}
-		out = append(out, framePlaceholderFindings(frame, si, slide, layout, layouts)...)
-		out = append(out, frameGridFindings(frame, si, slide, layouts)...)
-		out = append(out, frameTakeawayFindings(frame, si, slide, layout, layouts)...)
+		// A slide is judged against the frame of the layout it sits on: the
+		// layout's own title / body geometry is the design, not a deviation
+		// from the reference layout's (go-slide-creator-7kpcz).
+		own := layoutOwnFrame(frame, slide, layout, layouts)
+		out = append(out, framePlaceholderFindings(own, si, slide, layout, layouts)...)
+		out = append(out, frameGridFindings(own, si, slide, layouts)...)
+		out = append(out, frameTakeawayFindings(own, si, slide, layout, layouts)...)
 	}
 	return out
+}
+
+// layoutOwnFrame is the content frame of the layout a slide sits on: the
+// reference frame with the title baseline, content top and left edge taken
+// from that layout's own title and body placeholders (the reading
+// template.ResolveTemplateGrid applies to the reference layout, including the
+// metadata margin and the side-artwork inset, with the left line taken from
+// the body). The reference layout, and a
+// layout without a title placeholder, keep the deck frame.
+func layoutOwnFrame(frame contentFrame, slide *SlideInput, layout *types.LayoutMetadata, layouts []types.LayoutMetadata) contentFrame {
+	if layout == nil || frame.Source != "template" {
+		return frame
+	}
+	filled := map[string]bool{}
+	for _, c := range slide.Content {
+		filled[c.PlaceholderID] = true
+	}
+	// The placeholders the slide draws into set its lines; a layout's
+	// unfilled body does not.
+	var title, body, anyBody *types.PlaceholderInfo
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		switch {
+		case ph.Type == types.PlaceholderTitle && title == nil:
+			title = ph
+		case (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent) && !types.IsDisclosurePlaceholder(*ph):
+			if anyBody == nil {
+				anyBody = ph
+			}
+			if body == nil && filled[ph.ID] {
+				body = ph
+			}
+		}
+	}
+	if body == nil {
+		body = anyBody
+	}
+	if title == nil && body == nil {
+		return frame
+	}
+	gap := max(frame.ContentTopY-frame.TitleBottomY, 0)
+	own := frame
+	if title != nil {
+		own.TitleBottomY = title.Bounds.Y + title.Bounds.Height
+		own.ContentTopY = own.TitleBottomY + gap
+		own.LeftX = title.Bounds.X
+	}
+	if body != nil {
+		// A layout that sets its body beside or inset from its title (a
+		// side-by-side cover, an indented body) draws content from the body's
+		// edge: that is the layout's left line.
+		own.ContentTopY = body.Bounds.Y
+		own.LeftX = body.Bounds.X
+	}
+	// Generation clamps content into the chrome frame's column, so that is
+	// where the layout's content starts (as framePlaceholderFindings measures).
+	if chrome := slideChromeFrame(*slide, layout.ID, layouts, frame.SlideWidth, frame.SlideHeight); chrome.Content.CX > 0 {
+		own.LeftX = max(own.LeftX, chrome.Content.X)
+	}
+	if grid := types.TemplateGridOf(layouts); grid != nil && grid.MarginPct > 0 {
+		own.LeftX = max(own.LeftX, int64(grid.MarginPct/100*float64(frame.SlideWidth)))
+	}
+	return own
 }
 
 // frameExemptSlide reports slides that position content on purpose.

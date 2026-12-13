@@ -2339,6 +2339,8 @@ Rendered content does not start on the deck's grid lines, so the content jumps w
 
 **Frame.** By default the frame is the template's content frame (`list_templates` / `examine-template` `grid.content_frame`): the reference one-content layout's title bottom, its body placeholder top (the body line native bullets start on) and its title left edge, moved in with side artwork and narrowed to the template metadata `grid.margin_pct` when declared. Tolerances are one 12pt line for tops and 6pt for left edges, and the finding is `info` (weight 0): `score_deck` lists it without lowering the score. When the deck sets a top-level `grid`, that grid is the frame, the tolerance is the legacy 0.05in, findings are `review`, and pattern / shape-grid blocks are not re-checked (generation snaps them to the deck grid).
 
+**A slide is judged against the layout it sits on (go-slide-creator-7kpcz).** The reference layout's frame is the default, but a slide on a layout with its own title and body geometry (a side-by-side cover, a quote layout, a picture layout) is measured against that layout's frame: its title bottom, the top and left edge of the body placeholder the slide fills (after the side-artwork clamp) and the metadata margin. The designer's geometry is the design, so the placeholders themselves never deviate from it; a `shape_grid` / pattern block or takeaway band that misses the layout's own body line still does. The title-baseline and placeholder checks therefore only fire for the reference layout against a narrower metadata margin.
+
 A sparse content-sized pattern block that the placement policy composed at the optical centre of the content area (see [PATTERNS.md](PATTERNS.md#content-sized-heights-and-vertical-centring-authoring-contract)) is not checked for `content_top`: its top is off the body line on purpose. Its left edge is still checked.
 
 Typical hits: a slide on a layout whose body placeholder sits off the reference layout's body line; an explicit `bounds` box; full-area patterns on templates whose body placeholder sits more than 9pt below the title box (business-template ~28pt, modern-yellow ~19pt) — they start at the title-box line so dense patterns keep their height (see `vertical_align` in [INPUT_FORMAT.md](INPUT_FORMAT.md)).
@@ -2752,7 +2754,14 @@ more. An out-of-range template size is normalised before autofit and produces
 an `info` finding in preflight and generation. If measured autofit still pushes the effective size outside
 the range, the finding is `review` with a `reduce_text` suggestion; shorten or
 split the content. Explicit author font-size overrides and display placeholders
-above 40pt retain their requested size.
+above 40pt retain their requested size. A body size the template itself declares
+and the engine leaves unshrunk is the layout's design, not an off-target size
+(go-slide-creator-7kpcz): 24pt on a divider layout, the size a short list grows
+to under `comfortable` / `presentation`, or the 12pt of a box drawn for small
+text. Only a size above the template's own, or one that autofit shrank, is
+`review`. A body placeholder whose layout declares `noAutofit` is never shrunk by
+the renderer, so the preflight predicts no shrink (and no `TEXT_BELOW_READABLE_MIN`)
+for it either.
 
 The deck `type_scale` (`meta.type_scale`) moves the target inside that range
 for plain body placeholders (go-slide-creator-a527w): `compact` sets the range's
