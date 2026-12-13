@@ -374,14 +374,8 @@ func generateSinglePass(goCtx context.Context, req GenerationRequest) (*Generati
 	// An ordinary native body carrying a known sub-floor size/scale is not a
 	// generic pattern fit prediction. Preserve the source and destination and
 	// return a lossless continuation remedy instead of publishing tiny text.
-	for _, finding := range ctx.fitFindings {
-		if finding.Code == patterns.ErrCodeTextBelowReadableMin && finding.Action == "refuse" {
-			located := finding.ValidationError
-			evidence := ctx.readabilityEvidenceFor(finding)
-			ctx.authorNativeRefusal(&located)
-			readability := SourcePreservingParagraphRepair(located, req.Slides)
-			return nil, ctx.warnings, fmt.Errorf("generation refused: unreadable generated text: %w", &ReadabilityRefusal{Loss: &readability, Evidence: evidence})
-		}
+	if refusal := ctx.readabilityRefusal(req.Slides); refusal != nil {
+		return nil, ctx.warnings, fmt.Errorf("generation refused: unreadable generated text: %w", refusal)
 	}
 
 	// A block whose placeholder is missing or already filled is not in the

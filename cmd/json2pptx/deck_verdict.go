@@ -154,7 +154,18 @@ func generationRefusalDiagnostics(err error) []diagnostics.Diagnostic {
 		}}
 	}
 	if loss := generationRefusal(err); loss != nil {
-		return refuseFindingDiagnostics([]patterns.FitFinding{{ValidationError: *loss, Action: "refuse"}})
+		fs := []patterns.FitFinding{{ValidationError: *loss, Action: "refuse"}}
+		var unreadable *generator.ReadabilityRefusal
+		if errors.As(err, &unreadable) && unreadable != nil {
+			for _, also := range unreadable.Also {
+				f := patterns.FitFinding{ValidationError: *also, Action: "refuse"}
+				if idx := slidepath.SlideIndex(also.Path); idx >= 0 {
+					f.Message = fmt.Sprintf("slide %d: %s", idx+1, f.Message)
+				}
+				fs = append(fs, f)
+			}
+		}
+		return refuseFindingDiagnostics(fs)
 	}
 	return nil
 }

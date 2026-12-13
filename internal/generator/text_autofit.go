@@ -583,6 +583,8 @@ func buildTextfitParams(shape *shapeXML, widthEMU, heightEMU int64, texts []stri
 		ExtraSpacingsPt: perParaSpacings,
 		LeftMarginsPt:   leftMargins,
 		MinFontScalePct: cfg.minFontScalePct,
+		// Titles keep the legacy model their budgets are calibrated to.
+		PlaceholderInsets: !cfg.isTitle,
 	}
 	if style != nil {
 		applyInheritedStyleToParams(&params, *style)

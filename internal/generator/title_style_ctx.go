@@ -1,7 +1,11 @@
 package generator
 
 import (
+	"regexp"
+	"strconv"
+
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -107,13 +111,64 @@ func (ctx *singlePassContext) inheritedBodyStyle(layoutID string) (template.Inhe
 // bodyAutofitOptions returns the autofit options for a body placeholder on the
 // given layout: the inherited master body style, so the measured fit uses the
 // real size, line spacing and space-before instead of defaults.
-func (ctx *singlePassContext) bodyAutofitOptions(layoutID string) []autofitOption {
+func (ctx *singlePassContext) bodyAutofitOptions(layoutID string, shape *shapeXML) []autofitOption {
 	st, ok := ctx.inheritedBodyStyle(layoutID)
 	if !ok {
 		return nil
 	}
+	// The layout placeholder's own level-1 style (size, line spacing, face)
+	// wins over the master's: a 20pt kicker box on a master whose body is
+	// 36pt was measured at 36pt and refused at 50% (go-slide-creator-s1f4t).
+	if lst := ctx.layoutPlaceholderListStyle(layoutID, shape); lst != "" {
+		st = st.OverrideFromListStyle(lst)
+	}
 	fontName := resolveStyleFontName(st.Typeface, ctx.themeForLayout(layoutID).bodyFont, ctx.themeForLayout(layoutID).bodyFont)
 	return []autofitOption{withInheritedTextStyle(st, fontName)}
+}
+
+// layoutPlaceholderListStyle returns the inner XML of the <a:lstStyle> of the
+// layout placeholder the slide shape instantiates (matched on idx, else on
+// type), or "" when the layout declares none or the shape is no placeholder.
+func (ctx *singlePassContext) layoutPlaceholderListStyle(layoutID string, shape *shapeXML) string {
+	if shape == nil {
+		return ""
+	}
+	ph := shape.NonVisualProperties.NvPr.Placeholder
+	if ph == nil {
+		return ""
+	}
+	data, err := ctx.readFileWithSyntheticFallback(LayoutPath(layoutID))
+	if err != nil {
+		return ""
+	}
+	for _, sp := range pptx.ShapeElementRE.FindAllString(string(data), -1) {
+		tag := layoutPhTagRE.FindString(sp)
+		if tag == "" || !layoutPhMatches(tag, ph) {
+			continue
+		}
+		if m := pptx.ListStyleRE.FindStringSubmatch(sp); m != nil {
+			return m[1]
+		}
+		return ""
+	}
+	return ""
+}
+
+var (
+	layoutPhTagRE  = regexp.MustCompile(`<p:ph\b[^>]*>`)
+	layoutPhIdxRE  = regexp.MustCompile(`\bidx="(\d+)"`)
+	layoutPhTypeRE = regexp.MustCompile(`\btype="([A-Za-z]+)"`)
+)
+
+// layoutPhMatches reports whether a layout's <p:ph> tag is the placeholder ph
+// of a slide shape inherits from.
+func layoutPhMatches(tag string, ph *placeholderXML) bool {
+	if ph.Index != nil {
+		m := layoutPhIdxRE.FindStringSubmatch(tag)
+		return m != nil && m[1] == strconv.Itoa(*ph.Index)
+	}
+	m := layoutPhTypeRE.FindStringSubmatch(tag)
+	return m != nil && m[1] == ph.Type
 }
 
 // isTitleShape reports whether a slide shape is a title placeholder
