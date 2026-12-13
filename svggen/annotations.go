@@ -162,7 +162,7 @@ func drawReferenceLine(b *SVGBuilder, ann Annotation, plotArea Rect,
 
 		// Draw label at top of the line
 		if ann.Label != "" {
-			b.SetFillColor(lineColor)
+			b.SetTextColor(annotationLabelInk(style, lineColor))
 			b.SetFontSize(style.Typography.SizeSmall)
 			b.DrawText(ann.Label, x+4, plotArea.Y+style.Typography.SizeSmall, TextAlignLeft, TextBaselineAlphabetic)
 		}
@@ -250,7 +250,7 @@ func drawTrendline(b *SVGBuilder, ann Annotation, plotArea Rect,
 
 	// Draw label
 	if ann.Label != "" {
-		b.SetFillColor(lineColor)
+		b.SetTextColor(annotationLabelInk(style, lineColor))
 		b.SetFontSize(style.Typography.SizeSmall)
 		b.DrawText(ann.Label, x1px+4, y1px, TextAlignLeft, TextBaselineMiddle)
 	}

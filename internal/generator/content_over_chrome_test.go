@@ -100,3 +100,16 @@ func TestHeightCapPctClearsTheArtwork(t *testing.T) {
 		t.Errorf("a frame ending at %d, above the artwork, got cap %d", contentY+4256843, pct)
 	}
 }
+
+// go-slide-creator-mjyw4: artwork beside the content (a facet down the right
+// edge) starts near the top of the frame; the cap that would clear it leaves a
+// row or two, which is no remedy, so no max_height_pct is recommended.
+func TestRecommendedHeightCapNeedsHalfTheFrame(t *testing.T) {
+	const contentY, contentCY = int64(1686757), int64(4600000)
+	if pct := recommendedHeightCapPct(contentY+1150000, contentY, contentCY); pct != 0 {
+		t.Errorf("art starting a quarter down the frame got cap %d, want none", pct)
+	}
+	if pct := recommendedHeightCapPct(6270000, contentY, contentCY); pct < minUsefulHeightCapPct {
+		t.Errorf("a footer logo tab below the content got cap %d, want one of at least %d", pct, minUsefulHeightCapPct)
+	}
+}

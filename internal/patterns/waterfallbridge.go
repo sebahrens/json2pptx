@@ -354,6 +354,28 @@ type resolvedColumn struct {
 	isNegDelta bool
 }
 
+// belowZero reports whether the column is a total or subtotal standing below
+// the zero level: its bar hangs from zero, its label belongs underneath, and
+// it keeps its minus sign (go-slide-creator-ixlut).
+func (c resolvedColumn) belowZero() bool {
+	return c.typ != wbTypeDelta && c.value < 0
+}
+
+// risesToTop reports whether the bridge level leaves a column on its top edge:
+// an increase, or a total standing above zero.
+func (c resolvedColumn) risesToTop() bool {
+	if c.typ == wbTypeDelta {
+		return !c.isNegDelta
+	}
+	return !c.belowZero()
+}
+
+// labelSigned reports whether the column's value label carries an explicit
+// sign: every delta, and any figure below zero.
+func (c resolvedColumn) labelSigned() bool {
+	return c.typ == wbTypeDelta || c.value < 0
+}
+
 // resolveColumns walks the columns left-to-right, computing running total,
 // each bar's chart-space y-range, and filling in auto-computed subtotals.
 func resolveColumns(columns []WaterfallBridgeColumn) []resolvedColumn {
@@ -551,8 +573,24 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 	// under the title. Reserve a band above it that holds an outside value
 	// label and is never thinner than the 0.5 cm content inset.
 	if headPt := waterfallHeadroomPt(valueSize); barAreaPt > 2*headPt {
-		yMax += scale * headPt / (barAreaPt - headPt)
+		// A bridge that crosses zero hangs bars below it, and their labels
+		// need the same clear band under the lowest one.
+		bands := 1.0
+		if yMin < 0 && barAreaPt > 3*headPt {
+			bands = 2
+		}
+		extra := scale * headPt / (barAreaPt - bands*headPt)
+		yMax += extra
+		if bands == 2 {
+			yMin -= extra
+		}
 		scale = yMax - yMin
+	}
+	// A bridge with bars below zero marks where zero is: the bars hang from a
+	// level the reader cannot otherwise see (go-slide-creator-ixlut).
+	zeroPct := -1.0
+	if yMin < 0 {
+		zeroPct = yMax / scale * 100
 	}
 	barCells := make([]*jsonschema.GridCellInput, n)
 	labelCells := make([]*jsonschema.GridCellInput, n)
@@ -569,7 +607,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 		tone, accented := waterfallColumnTone(ctx, col, i, decreaseAccent, ovr.SubtotalAccent, baseAccent, ovr.CellAccentMode)
 		topPct, barPct, bottomPct := waterfallBarPcts(col.yStart, col.yEnd, yMin, yMax, scale)
 
-		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, i), col.typ == wbTypeDelta || col.value < 0, labelDecimals)
+		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, i), col.labelSigned(), labelDecimals)
 		barCells[i] = &jsonschema.GridCellInput{
 			Grid: buildWaterfallColumnGrid(ctx, wbColumnLayout{
 				tone:      tone,
@@ -579,11 +617,12 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 				topPct:    topPct,
 				barPct:    barPct,
 				bottomPct: bottomPct,
-				labelUp:   !col.isNegDelta,
+				labelUp:   col.risesToTop(),
+				zeroPct:   zeroPct,
 				// Bridge lines: the level this column is entered at (from the
 				// previous column) and left at (towards the next one).
-				inOnTop:  col.typ != wbTypeDelta || col.isNegDelta,
-				outOnTop: !col.isNegDelta,
+				inOnTop:  col.typ != wbTypeDelta && !col.belowZero() || col.isNegDelta,
+				outOnTop: col.risesToTop(),
 				hasIn:    i > 0,
 				hasOut:   i < n-1,
 				areaPt:   barAreaPt,
@@ -668,6 +707,7 @@ type wbColumnLayout struct {
 	hasIn, hasOut             bool // bridge line from the previous / to the next column
 	areaPt                    float64
 	colPt                     float64 // column width in points (0 = unknown)
+	zeroPct                   float64 // zero level, percent from the top of the column; < 0 = none
 }
 
 const (
@@ -754,7 +794,7 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 		oneLine := sizedBlockHeightPt(ctx, []sizedPara{{text: "0", sizePt: pt}}, barW)
 		fits := true
 		for ci, col := range resolved {
-			text := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, ci), col.typ == wbTypeDelta, decimals)
+			text := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, ci), col.labelSigned(), decimals)
 			if sizedBlockHeightPt(ctx, []sizedPara{{text: text, sizePt: pt, bold: true}}, barW) > oneLine+0.5 ||
 				sizedBlockHeightPt(ctx, []sizedPara{{text: pptx.ConvertMarkdownEmphasis(col.label), sizePt: pt}}, colW) > math.Min(bandPt, 2*oneLine) {
 				fits = false
@@ -931,21 +971,29 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 	}
 
 	var rows []jsonschema.GridRowInput
+	var kinds []string
+	add := func(kind string, r jsonschema.GridRowInput) {
+		rows = append(rows, r)
+		kinds = append(kinds, kind)
+	}
 	if topPct > 0.5 {
-		rows = append(rows, spacer(topPct, "top", "b"))
+		add("top", spacer(topPct, "top", "b"))
 	}
 	if (top.left || top.right) && linePct > 0 {
-		rows = append(rows, lineRow(top))
+		add("line", lineRow(top))
 	}
-	rows = append(rows, jsonschema.GridRowInput{
+	add("bar", jsonschema.GridRowInput{
 		Height: barPct,
 		Cells:  []*jsonschema.GridCellInput{{}, {Shape: barShape}},
 	})
 	if (bottom.left || bottom.right) && linePct > 0 {
-		rows = append(rows, lineRow(bottom))
+		add("line", lineRow(bottom))
 	}
 	if bottomPct > 0.5 {
-		rows = append(rows, spacer(bottomPct, "bottom", "t"))
+		add("bottom", spacer(bottomPct, "bottom", "t"))
+	}
+	if l.zeroPct >= 0 && linePct > 0 {
+		rows = wbInsertZeroLine(rows, kinds, l.zeroPct, linePct)
 	}
 
 	cols, _ := json.Marshal([]float64{wbGutterPct, 100 - 2*wbGutterPct, wbGutterPct})
@@ -955,4 +1003,81 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		RowGap:  0.01,
 		Rows:    rows,
 	}
+}
+
+// wbInsertZeroLine cuts a full-width hairline into a column's stacked rows at
+// zeroPct (percent from the top), clipping the rows it overlaps so the column
+// still sums to the same height. A row split in two keeps its fill on both
+// halves; its text stays on the half beside the bar.
+func wbInsertZeroLine(rows []jsonschema.GridRowInput, kinds []string, zeroPct, linePct float64) []jsonschema.GridRowInput {
+	lo, hi := zeroPct-linePct/2, zeroPct+linePct/2
+	zero := jsonschema.GridRowInput{Height: linePct, Cells: []*jsonschema.GridCellInput{{
+		ColSpan: 3,
+		Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     json.RawMessage(`{"color":"dk1","lumMod":50000,"lumOff":50000}`),
+		},
+	}}}
+	var out []jsonschema.GridRowInput
+	placed := false
+	pos := 0.0
+	for i, r := range rows {
+		start, end := pos, pos+r.Height
+		pos = end
+		split := start < lo && end > hi
+		if end <= lo || start >= hi {
+			if start >= hi && !placed {
+				out = append(out, zero)
+				placed = true
+			}
+			out = append(out, r)
+			continue
+		}
+		if start < lo {
+			out = append(out, wbRowPart(r, kinds[i], lo-start, true, split))
+		}
+		if !placed {
+			out = append(out, zero)
+			placed = true
+		}
+		if end > hi {
+			out = append(out, wbRowPart(r, kinds[i], end-hi, false, split))
+		}
+	}
+	if !placed {
+		out = append(out, zero)
+	}
+	return out
+}
+
+// wbRowPart is the part of row r of the given height: the upper part when
+// upper is true, else the lower. Text is kept on the part beside the bar (the
+// lower part of a top spacer, the upper part of a bottom spacer); a bar keeps
+// it on its larger part.
+func wbRowPart(r jsonschema.GridRowInput, kind string, height float64, upper, split bool) jsonschema.GridRowInput {
+	part := jsonschema.GridRowInput{Height: height}
+	keepText := true
+	switch {
+	case !split:
+	case kind == "top":
+		keepText = !upper
+	case kind == "bottom":
+		keepText = upper
+	default:
+		keepText = height*2 >= r.Height
+	}
+	for _, c := range r.Cells {
+		if c == nil || c.Shape == nil {
+			part.Cells = append(part.Cells, c)
+			continue
+		}
+		cc := *c
+		sh := *c.Shape
+		if !keepText {
+			sh.Text = nil
+		}
+		cc.Shape = &sh
+		part.Cells = append(part.Cells, &cc)
+	}
+	return part
 }

@@ -86,6 +86,18 @@ var nativeChartDataKeys = map[pptx.NativeChartType][]string{
 	pptx.NativeChartPie:    {"categories", "labels", "values", "data_labels"},
 }
 
+// NativeChartWritten reports whether chart_output "native" writes spec as an
+// editable chart part. A chart that stays a picture (an option the native
+// writer cannot express) is analysed as a picture; a native one is not, since
+// the picture analysis describes a drawing that is not in the deck.
+func NativeChartWritten(spec *types.DiagramSpec) bool {
+	if spec == nil {
+		return false
+	}
+	chart, _, _ := nativeChartFromSpec(spec)
+	return chart != nil
+}
+
 // nativeChartFromSpec converts a chart spec. ok is false when the spec is not
 // a chart native output covers at all (the picture path is simply used);
 // reason is non-empty when it is a supported chart type carrying an option

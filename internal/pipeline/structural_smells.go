@@ -343,7 +343,7 @@ func DetectTableDensity(table *jsonschema.TableInput, path string, frameWidth ..
 			Message: fmt.Sprintf("table has %d logical rows (max %d); consider splitting across slides", logicalRows, jsonschema.TDRMaxRows),
 			Fix: &patterns.FixSuggestion{
 				Kind:   "split_at_row",
-				Params: map[string]any{"row": len(table.Rows) / 2, "logical_rows": logicalRows, "max_rows": jsonschema.TDRMaxRows},
+				Params: map[string]any{"row": patterns.TableSplitRow(len(table.Rows), logicalRows, 0, jsonschema.TDRMaxRows), "logical_rows": logicalRows, "max_rows": jsonschema.TDRMaxRows},
 			},
 		})
 	}

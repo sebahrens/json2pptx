@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -72,7 +73,11 @@ func buildPatternExpansionResult(
 	if sparseWarn := sparseLayoutWarning(cellBudgets, pat, pi.Name, pi); sparseWarn != nil {
 		capacityWarnings = append(capacityWarnings, *sparseWarn)
 	}
-	if inkWarn := inkUnderfillWarning(occupancy, cellBudgets, pat, pi); inkWarn != nil {
+	// An overfull verdict (BODY_TOO_LONG, measured against the content area)
+	// outranks the ink advisory: ink counts only the text inside the boxes, so
+	// a tall grid of fixed-height cells reads as underfilled while the pattern
+	// itself says it does not fit (go-slide-creator-66qpf).
+	if inkWarn := inkUnderfillWarning(occupancy, cellBudgets, pat, pi); inkWarn != nil && !hasBodyTooLong(expandWarnings) {
 		capacityWarnings = append(capacityWarnings, *inkWarn)
 	}
 	if dcWarn := densityClassWarning(cellBudgets, pat, pi.Name, pi, reg); dcWarn != nil {
@@ -275,4 +280,14 @@ func (mc *mcpConfig) handleExpandPatterns(ctx context.Context, request mcp.CallT
 		Results:      entries,
 	}
 	return mcpOK(ctx, resp)
+}
+
+// hasBodyTooLong reports whether a pattern's own warnings include BODY_TOO_LONG.
+func hasBodyTooLong(warnings []string) bool {
+	for _, w := range warnings {
+		if strings.HasPrefix(w, patterns.ErrCodeBodyTooLong+":") {
+			return true
+		}
+	}
+	return false
 }
