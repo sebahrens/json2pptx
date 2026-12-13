@@ -17,6 +17,74 @@ import (
 // of the same document; YAML decode errors are re-derived through JSON so both
 // syntaxes get the same field path.
 func typedDecodeDiagnostics(root any, err error) Diagnostics {
+	ds := firstTypedDecodeDiagnostic(root, err)
+	// The decoder reports only the earliest wrong-typed field. Set each one
+	// aside and decode again, so every wrong-typed meta field is reported in
+	// this pass rather than one per call (go-slide-creator-3xtmc).
+	work := root
+	for i := 0; i < maxDecodeErrorPasses && len(ds) > 0; i++ {
+		path := ds[len(ds)-1].Path
+		if !strings.HasPrefix(path, "meta.") {
+			break
+		}
+		next, ok := withoutDecodedPath(work, path)
+		if !ok {
+			break
+		}
+		work = next
+		encoded, merr := json.Marshal(work)
+		if merr != nil {
+			break
+		}
+		var raw rawDeck
+		jerr := json.Unmarshal(encoded, &raw)
+		var typeErr *json.UnmarshalTypeError
+		if jerr == nil || !errors.As(jerr, &typeErr) || typeErr.Field == "" {
+			break
+		}
+		more := firstTypedDecodeDiagnostic(work, jerr)
+		if len(more) == 0 || more[0].Path == path {
+			break
+		}
+		ds = append(ds, more...)
+	}
+	return ds
+}
+
+// maxDecodeErrorPasses bounds how many wrong-typed fields one document reports.
+const maxDecodeErrorPasses = 24
+
+// withoutDecodedPath returns a copy of the generic decode with the value at the
+// dotted path removed; false when the path runs through anything but objects.
+func withoutDecodedPath(root any, path string) (any, bool) {
+	encoded, err := json.Marshal(root)
+	if err != nil {
+		return nil, false
+	}
+	var cp any
+	if err := json.Unmarshal(encoded, &cp); err != nil {
+		return nil, false
+	}
+	parts := strings.Split(path, ".")
+	node := cp
+	for _, part := range parts[:len(parts)-1] {
+		m, ok := node.(map[string]any)
+		if !ok {
+			return nil, false
+		}
+		if node, ok = m[part]; !ok {
+			return nil, false
+		}
+	}
+	m, ok := node.(map[string]any)
+	if !ok {
+		return nil, false
+	}
+	delete(m, parts[len(parts)-1])
+	return cp, true
+}
+
+func firstTypedDecodeDiagnostic(root any, err error) Diagnostics {
 	var typeErr *json.UnmarshalTypeError
 	if !errors.As(err, &typeErr) {
 		if encoded, merr := json.Marshal(root); merr == nil {
