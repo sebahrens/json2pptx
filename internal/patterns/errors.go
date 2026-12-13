@@ -221,6 +221,10 @@ const (
 	// readable (go-slide-creator-3grgs).
 	ErrCodeDiagramRegionTooSmall = "DIAGRAM_REGION_TOO_SMALL"
 	ErrCodeColumnWidthDeficit    = "column_width_deficit"
+	// ErrCodeTableTextLowContrast reports a table cell whose authored text_color
+	// cannot be read on the surface under it; the colour is kept
+	// (go-slide-creator-afk4r).
+	ErrCodeTableTextLowContrast = "table_text_low_contrast"
 
 	// Preflight predictions for render-time behaviour. These mirror the
 	// render-time codes but are emitted from collectFitFindings using only
@@ -361,6 +365,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeDiagramRenderFailed, "diagram rendering failed, placeholder image inserted"},
 	{ErrCodeDiagramRegionTooSmall, "native diagram region too small for readable text"},
 	{ErrCodeColumnWidthDeficit, "column widths fell back to global floor"},
+	{ErrCodeTableTextLowContrast, "authored table text colour does not read on its cell"},
 	{ErrCodeContrastPredicted, "text color is predicted to be auto-replaced for WCAG AA contrast"},
 	{ErrCodeContrastUnresolved, "placeholder text contrast cannot be verified or safely auto-fixed"},
 	{ErrCodeTextOverImageUnverified, "text sits on a background image with no scrim, so its contrast cannot be checked"},

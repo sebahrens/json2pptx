@@ -129,6 +129,9 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 		return nil, reason, true
 	}
 	c.Series = series
+	if typ == pptx.NativeChartPie {
+		dropNegativePieSlices(c)
+	}
 
 	showValues, reason := nativeChartDataLabels(spec.Data["data_labels"])
 	if reason != "" {
@@ -152,6 +155,32 @@ func nativeChartFromSpec(spec *types.DiagramSpec) (chart *pptx.NativeChart, reas
 		return nil, err.Error(), true
 	}
 	return c, "", true
+}
+
+// dropNegativePieSlices removes negative slices (and their labels) from a
+// native pie, as the picture path does and its chart.negative_pie_slice
+// finding says: a part-to-whole chart cannot show a negative share, and chart
+// applications draw the absolute value of a stored negative one
+// (go-slide-creator-h4jqf). Zero slices stay. A pie left with no slice is
+// kept as authored so the picture path's own handling decides.
+func dropNegativePieSlices(c *pptx.NativeChart) {
+	if len(c.Series) != 1 || len(c.Series[0].Values) != len(c.Categories) {
+		return
+	}
+	var cats []string
+	var vals []float64
+	for i, v := range c.Series[0].Values {
+		if v < 0 {
+			continue
+		}
+		cats = append(cats, c.Categories[i])
+		vals = append(vals, v)
+	}
+	if len(vals) == 0 || len(vals) == len(c.Categories) {
+		return
+	}
+	c.Categories = cats
+	c.Series = []pptx.NativeChartSeries{{Name: c.Series[0].Name, Values: vals}}
 }
 
 // nativeChartSeries reads the series of a native chart: the single value list
@@ -347,6 +376,7 @@ func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, i
 		})
 		return false
 	}
+	chart.Dark = nativeChartDark(ctx.darkCanvasForSlide(slideNum))
 	n := ctx.allocChartNumber()
 	ctx.nativeChart.parts = append(ctx.nativeChart.parts, nativeChartPart{n: n, chart: chart})
 	ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
@@ -359,6 +389,29 @@ func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, i
 		placeholderIdx: removeIdx,
 	})
 	return true
+}
+
+// nativeChartDark is the dark-page look of a native chart (nil on a light
+// page): the series keep their accent where it reads on the page (3:1, a graphic)
+// and take a step of the light ink where it does not, so an accent that
+// equals the page (accent1 on a navy layout) is not lost.
+func nativeChartDark(d *patterns.DarkCanvas) *pptx.NativeChartDark {
+	if d == nil {
+		return nil
+	}
+	page := d.Page()
+	out := &pptx.NativeChartDark{PageHex: strings.TrimPrefix(page.Opaque().Hex(), "#")}
+	step := 0
+	for i := 1; i <= 6; i++ {
+		name := "accent" + strconv.Itoa(i)
+		if c, ok := d.ResolveInk(name); ok && c.ContrastWith(page) >= 3 {
+			out.Palette = append(out.Palette, `<a:schemeClr val="`+name+`"/>`)
+			continue
+		}
+		out.Palette = append(out.Palette, `<a:schemeClr val="lt1"><a:lumMod val="`+strconv.Itoa(100000-step*18000)+`"/></a:schemeClr>`)
+		step++
+	}
+	return out
 }
 
 // chartFrameXML returns the graphicFrame for a native chart media rel.

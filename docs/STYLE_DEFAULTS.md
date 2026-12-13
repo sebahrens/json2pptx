@@ -41,7 +41,7 @@ These mirror the `style` object on a table (`TableStyleInput`):
 | Field | Type | Description |
 |-------|------|-------------|
 | `header_background` | string | Semantic color for the header row background (e.g. `"accent1"`) |
-| `borders` | string | Border mode: `"all"`, `"none"`, `"horizontal"`, `"vertical"` |
+| `borders` | string | Border mode: `"all"`, `"horizontal"`, `"none"` (any other value is reported as `UNKNOWN_ENUM` and draws the full grid) |
 | `striped` | bool | Alternate row shading |
 | `use_table_style` | bool | Enable OOXML table style rendering |
 | `style_id` | string | Table style GUID or `"@template-default"` sentinel |
@@ -107,7 +107,7 @@ When the selected style has no formatting definition, the renderer draws the con
 | Aspect | Default | Opt out |
 |--------|---------|---------|
 | Header row | **no fill** (never a solid black or accent bar), 11pt bold text color (`dk1`) over a 1pt `dk1` rule | `header_background` (e.g. `"accent1"`, `"lt2"`) adds a header fill only; `use_table_style: true` with a template that defines its style, or an explicit template `style_id`, leaves the engine default |
-| Body rows | 12pt, separated by 0.5pt `dk1`-at-15% hairline rules; no vertical rules, no rule under the last row | set `borders` (`"all"`, `"horizontal"`, `"outer"`, `"none"`) for the legacy grid rules |
+| Body rows | 12pt, separated by 0.5pt `dk1`-at-15% hairline rules; no vertical rules, no rule under the last row | set `borders` (`"all"`, `"horizontal"`, `"none"`) for the legacy grid rules |
 | Banding | **no zebra stripes** | `striped: true` |
 | First column | bold (the row label) | — |
 | Numeric columns | right-aligned (data and header) — applies to every table, not only the engine default | `column_types` unset; a column whose every non-empty cell reads as a number (`24.1`, `+4%`, `$1.2M`, `2.8x`, `(3.0)`); opt out with `column_types` or a per-column `column_alignments` entry |
@@ -186,7 +186,7 @@ Example (from midnight-blue):
 ["accent1", "accent2", "accent3", "accent4", "accent6", "accent5"]
 ```
 
-All 5 bundled templates define both `surface_tints` and `data_palette`.
+All 9 bundled templates define both `surface_tints` and `data_palette`.
 
 ## Per-Cell Conditional Formatting
 

@@ -22,6 +22,14 @@ var (
 	darkRPrRE  = regexp.MustCompile(`(?s)<a:rPr\b([^>]*?)(/>|>(.*?)</a:rPr>)`)
 )
 
+// tableCanvas is the dark-page rules a table is re-inked with.
+func (c TableRenderConfig) tableCanvas() *patterns.DarkCanvas {
+	if c.darkCanvas != nil {
+		return c.darkCanvas
+	}
+	return tableDarkCanvas(c.Theme)
+}
+
 // tableDarkCanvas is the dark-page rules for a table's theme, nil on a light page.
 func tableDarkCanvas(theme *types.ThemeInfo) *patterns.DarkCanvas {
 	if theme == nil {

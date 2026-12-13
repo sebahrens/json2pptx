@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"html"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -68,7 +69,7 @@ func (ctx *singlePassContext) reportUnreadableAutofit(slideData []byte, slideNum
 	if spec, ok := ctx.slideContentMap[slideNum]; ok {
 		roles = spec.GridTextRoles
 	}
-	for _, f := range unreadableAutofitFindings(string(slideData), ctx.viewingMode, shapePath, roles) {
+	for _, f := range unreadableAutofitFindingsFramed(string(slideData), ctx.viewingMode, shapePath, roles, ctx.slideFrameScale()) {
 		ctx.applyNativeFitBudget(&f, slideIndex)
 		ctx.emitFitFinding(f)
 	}
@@ -96,7 +97,11 @@ func (ctx *singlePassContext) applyNativeFitBudget(f *patterns.FitFinding, slide
 	}
 }
 
-// unreadableAutofitFindings is reportUnreadableAutofit's scan of written shape
+func unreadableAutofitFindings(slideXML string, mode tokens.ViewingMode, shapePath func(id string) string, roles map[uint32][]tokens.TextRole) []patterns.FitFinding {
+	return unreadableAutofitFindingsFramed(slideXML, mode, shapePath, roles, 1)
+}
+
+// unreadableAutofitFindingsFramed is reportUnreadableAutofit's scan of written shape
 // XML, shared with the native-diagram validate preflight so the two measure
 // the same thing. shapePath names a shape by its cNvPr id ("" when it has none).
 //
@@ -107,7 +112,19 @@ func (ctx *singlePassContext) applyNativeFitBudget(f *patterns.FitFinding, slide
 // KPI caption under its 36pt figure is not 12pt body copy
 // (go-slide-creator-ntvhh). A shape whose recorded roles do not line up with
 // its paragraphs is scanned whole, as the grid check then skips it.
-func unreadableAutofitFindings(slideXML string, mode tokens.ViewingMode, shapePath func(id string) string, roles map[uint32][]tokens.TextRole) []patterns.FitFinding {
+//
+// frame is the slide's frame scale (shapegrid.FrameScaleFor; 0 and 1 are the
+// standard frame). On a small canvas the engine writes its own chrome (the
+// takeaway band) at 14pt x k, so the floors it is held to shrink with k
+// (go-slide-creator-cm96b); a larger canvas keeps the standard floors.
+func unreadableAutofitFindingsFramed(slideXML string, mode tokens.ViewingMode, shapePath func(id string) string, roles map[uint32][]tokens.TextRole, frame float64) []patterns.FitFinding {
+	if frame <= 0 || frame > 1 {
+		frame = 1
+	}
+	footnoteFloor := tokens.FootnoteMinHPt
+	if frame < 1 {
+		footnoteFloor = int(math.Round(float64(tokens.FootnoteMinHPt)*frame)) - 1
+	}
 	var out []patterns.FitFinding
 	for _, shape := range splitShapeElements(slideXML) {
 		scaleThousandths, hasStoredScale := storedShapeFontScale(shape)
@@ -121,7 +138,7 @@ func unreadableAutofitFindings(slideXML string, mode tokens.ViewingMode, shapePa
 		// A missing scale leaves the exact authored size as an upper bound:
 		// bare renderer autofit can shrink it, never make tiny text readable.
 		// Do not infer a semantic-role violation from unknown renderer shrink.
-		if !hasStoredScale && smallest >= tokens.FootnoteMinHPt {
+		if !hasStoredScale && smallest >= footnoteFloor {
 			continue
 		}
 		effective := int(float64(smallest) * float64(scaleThousandths) / autofitScaleDenominator)
@@ -141,6 +158,7 @@ func unreadableAutofitFindings(slideXML string, mode tokens.ViewingMode, shapePa
 			Mode:              mode,
 			Role:              tokens.TextRoleBody,
 			EffectiveHPt:      effective,
+			FrameScale:        frame,
 			Paragraphs:        countParagraphs(shape),
 			MeasurementSource: "generated",
 			Context:           context,
@@ -149,7 +167,7 @@ func unreadableAutofitFindings(slideXML string, mode tokens.ViewingMode, shapePa
 			// Below even the most compact footnote floor, no semantic role can
 			// make the populated text acceptable. Do not publish or suggest
 			// deleting source. Higher sizes still need role-aware visual review.
-			if effective < tokens.FootnoteMinHPt {
+			if effective < footnoteFloor {
 				f.Action = "refuse"
 				f.Message = strings.TrimSuffix(strings.TrimSuffix(f.Message, "; shorten the text"), "; split the text") + "; preserve all source at a readable size"
 				f.Fix = nil

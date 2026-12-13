@@ -61,6 +61,22 @@ func DarkDiagramTheme(colors []types.ThemeColor, colorMap map[string]string) []t
 	if (slot != "dk1" && slot != "dk2") || !patterns.DarkPageRulesEnabled() {
 		return colors
 	}
+	return swapDarkInk(colors)
+}
+
+// diagramThemeForSlide is the theme a chart or diagram of slide slideNum is
+// drawn with: DarkDiagramTheme's light-ink swap whenever the page under the
+// body is dark, whether the layout's colour map says so or its measured
+// background does (a dark background under the light map, go-slide-creator-sr2u7).
+func (ctx *singlePassContext) diagramThemeForSlide(slideNum int, colors []types.ThemeColor) []types.ThemeColor {
+	if ctx.darkCanvasForSlide(slideNum) == nil {
+		return colors
+	}
+	return swapDarkInk(colors)
+}
+
+// swapDarkInk swaps dk1 / dk2 with lt1 / lt2.
+func swapDarkInk(colors []types.ThemeColor) []types.ThemeColor {
 	swap := map[string]string{"dk1": "lt1", "lt1": "dk1", "dk2": "lt2", "lt2": "dk2"}
 	out := make([]types.ThemeColor, len(colors))
 	rgb := map[string]string{}

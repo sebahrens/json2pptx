@@ -182,11 +182,17 @@ func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex str
 		used := usedListLevels(shape)
 		fix := func(fragment string) string {
 			pt, bold := smallestTextPt(fragment)
-			return fixSchemeColorsForContrast(
+			threshold := contrastThresholdFor(pt, bold)
+			fragment = fixSchemeColorsForContrast(
 				fragment, env, &swaps,
 				shape.NonVisualProperties.ConnectionNonVisual.Name, "lstStyle", false,
-				contrastThresholdFor(pt, bold),
+				threshold,
 			)
+			// A template that declares its text in a literal colour (white sRGB
+			// on a white page) is repaired like one that names a scheme slot, so
+			// what contrast_predicted announces is what the deck holds
+			// (go-slide-creator-zeqce).
+			return fixSrgbColorsForContrast(fragment, env.bg, env.bgHex, env.theme, &swaps, false, threshold, env.authorBackground)
 		}
 		shape.TextBody.ListStyle.Inner = rewriteUsedListLevels(shape.TextBody.ListStyle.Inner, used, fix)
 		annotateContrastSwaps(swaps[start:], slideIndex, slidePath, "lstStyle")
@@ -200,11 +206,13 @@ func enforceTextContrastInShape(shape *shapeXML, bgColor svggen.Color, bgHex str
 			if run.RunProperties != nil && run.RunProperties.Inner != "" {
 				start := len(swaps)
 				runPt, runBold := runTextSize(run)
+				threshold := contrastThresholdFor(runPt, runBold)
 				run.RunProperties.Inner = fixSchemeColorsForContrast(
 					run.RunProperties.Inner, env, &swaps,
 					shape.NonVisualProperties.ConnectionNonVisual.Name, "run", false,
-					contrastThresholdFor(runPt, runBold),
+					threshold,
 				)
+				run.RunProperties.Inner = fixSrgbColorsForContrast(run.RunProperties.Inner, env.bg, env.bgHex, env.theme, &swaps, false, threshold, env.authorBackground)
 				annotateContrastSwaps(swaps[start:], slideIndex, slidePath, "run")
 			}
 		}
