@@ -348,6 +348,16 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 		"decisions": []any{"Approve the €1.2M pod budget for FY27"},
 	},
+	KindPlainList: {
+		"kind": "plain_list", "title": "Five documents ground this recommendation",
+		"items": []any{
+			map[string]any{"lead": "FY26 management accounts", "support": "Audited revenue and margin by segment."},
+			map[string]any{"lead": "Customer churn study, Q3", "support": "Interviews with 40 lapsed SMB accounts."},
+			map[string]any{"lead": "Competitor pricing scan", "support": "List prices of the six nearest rivals."},
+			map[string]any{"lead": "Partner capacity review", "support": "Onboarding throughput by region."},
+			map[string]any{"lead": "Board risk register", "support": "Open items rated high or critical."},
+		},
+	},
 	KindClosing: {
 		"kind": "closing", "title": "Questions and discussion", "subtitle": "Contacts on the next page",
 	},

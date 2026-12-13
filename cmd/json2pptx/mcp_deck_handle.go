@@ -966,7 +966,7 @@ func (mc *mcpConfig) rememberRawDeck(existingID string, previous, presentation [
 
 const deckIDParamDescription = "Handle of a spec this server holds: the deck_id a validate_deck_spec or render_deck_spec response returned. Send it INSTEAD of spec; add patch to edit part of the deck. Per-process, expires after 1 hour; an unknown or expired id is an error, so send the spec again."
 
-const deckPatchParamDescription = `Edits to deck_id's spec, applied before the call acts: [{op, path, value | from}]; move and copy read from. path is a JSON Pointer; a slide is named by index or id (/slides/3/title, /slides/s4/title); add at /slides/6 inserts, "-" appends. All ops apply or none. The response has stored, revision, changed_slides and slide_changes (edited | inserted | restyled | moved | renumbered | notes_only | removed); a refused render stores nothing.`
+const deckPatchParamDescription = `Edits to deck_id's spec, applied before the call acts: [{op, path, value | from}]; move and copy read from. path is a JSON Pointer; a slide is named by index or id (/slides/3/title, /slides/s4/title); add at /slides/6 inserts, "-" appends. All ops apply or none. The response has stored, revision, changed_slides and slide_changes; a refused render stores nothing.`
 
 // deckHandleToolParams declares the deck-store arguments of a spec tool:
 // deck_id and patch, plus how the result is stored. Every spec tool takes the
@@ -977,7 +977,7 @@ func deckHandleToolParams(tool string) []mcp.ToolOption {
 	deckID, patch := deckIDParamDescription, deckPatchParamDescription
 	dryRun := "true: run without storing anything."
 	fork := "true: store the result under a NEW deck_id; this one stays as it is."
-	restore := `Revision of deck_id to start from (validate_deck_spec read:"history" lists them); patch applies on top and the result is a new revision, on the template that revision was bound to.`
+	restore := `Revision of deck_id to start from (read:"history" lists them); patch applies on top, giving a new revision on that revision's template.`
 	if tool != "render_deck_spec" {
 		const see = "; see render_deck_spec."
 		deckID = "Stored spec handle, sent INSTEAD of spec" + see

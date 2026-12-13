@@ -65,6 +65,9 @@ const (
 	// KindNextSteps is the consulting closer: actions with owner and date,
 	// plus the decisions requested (go-slide-creator-7lzdh).
 	KindNextSteps SlideKind = "next_steps"
+	// KindPlainList is a short plain list set at body size: references,
+	// principles, exclusions, definitions (go-slide-creator-4r14g).
+	KindPlainList SlideKind = "plain_list"
 	// KindClosing is the closing slide.
 	KindClosing SlideKind = "closing"
 	// KindRegions is one slide split into 2–3 typed regions (chart, stat,
@@ -282,6 +285,12 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		RequiredFields:  []string{"actions"},
 		RequiredAliases: map[string][]string{"actions": {"next_steps", "steps", "decisions", "decisions_requested", "asks"}},
 		TypicalFields:   []string{"title", "decisions", "decisions_label"},
+	},
+	KindPlainList: {
+		Kind:            KindPlainList,
+		Summary:         "A short plain list at body size: 3–8 items, each a lead and optional support, with no numbers or status markers (references, principles, exclusions, definitions). Not agenda, checklist or sources.",
+		RequiredFields:  []string{"items"},
+		TypicalFields:   []string{"title", "takeaway"},
 	},
 	KindClosing: {
 		Kind:           KindClosing,
