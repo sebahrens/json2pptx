@@ -39,3 +39,24 @@ func TestClearBandRect(t *testing.T) {
 		}
 	})
 }
+
+// Populated placeholders with their own frame are content for the chrome and
+// band checks; titles only when asked for, footer chrome never
+// (go-slide-creator-ey0g9, go-slide-creator-x7mws).
+func TestPlaceholderTextObstacles(t *testing.T) {
+	ph := func(typ, name string, withText bool) string {
+		text := ""
+		if withText {
+			text = `<a:p><a:r><a:t>Words</a:t></a:r></a:p>`
+		}
+		return `<p:sp><p:nvSpPr><p:cNvPr id="2" name="` + name + `"/><p:cNvSpPr/><p:nvPr><p:ph type="` + typ + `"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="100" y="200"/><a:ext cx="3000" cy="4000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/>` + text + `</p:txBody></p:sp>`
+	}
+	slide := []byte(`<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree>` +
+		ph("title", "title", true) + ph("body", "body", true) + ph("body", "empty", false) + ph("sldNum", "num", true) + `</p:spTree></p:cSld></p:sld>`)
+	if got := placeholderTextObstacles(slide, false); len(got) != 1 || got[0].name != "body" {
+		t.Fatalf("without heads: %+v, want only the populated body", got)
+	}
+	if got := placeholderTextObstacles(slide, true); len(got) != 2 {
+		t.Fatalf("with heads: %+v, want title and body", got)
+	}
+}

@@ -39,14 +39,26 @@ func slideContentRects(slideData []byte, slideW, slideH int64) []pptx.RectEmu {
 	for _, o := range obstacles {
 		rects = append(rects, pptx.RectEmu{X: o.box.Offset.X, Y: o.box.Offset.Y, CX: o.box.Extent.CX, CY: o.box.Extent.CY})
 	}
+	for _, o := range placeholderTextObstacles(slideData, false) {
+		rects = append(rects, pptx.RectEmu{X: o.box.Offset.X, Y: o.box.Offset.Y, CX: o.box.Extent.CX, CY: o.box.Extent.CY})
+	}
+	return rects
+}
+
+// placeholderTextObstacles are the slide's populated placeholders that carry a
+// frame of their own (and, with heads, its title and subtitle):
+// parseFooterObstacles leaves placeholders out, but text in them covers or is
+// covered like any other drawn text. Footer chrome placeholders are not content.
+func placeholderTextObstacles(slideData []byte, heads bool) []footerObstacle {
 	var doc struct {
 		Common struct {
 			Tree footerArtTree `xml:"spTree"`
 		} `xml:"cSld"`
 	}
 	if xml.Unmarshal(slideData, &doc) != nil {
-		return rects
+		return nil
 	}
+	var out []footerObstacle
 	for _, shape := range doc.Common.Tree.Shapes {
 		ph := shape.NV.NvPr.Placeholder
 		box := shape.SP.Xfrm
@@ -54,12 +66,16 @@ func slideContentRects(slideData []byte, slideW, slideH int64) []pptx.RectEmu {
 			continue
 		}
 		switch ph.Type {
-		case "dt", "ftr", "sldNum", "hdr", "title", "ctrTitle", "subTitle":
+		case "dt", "ftr", "sldNum", "hdr":
 			continue
+		case "title", "ctrTitle", "subTitle":
+			if !heads {
+				continue
+			}
 		}
-		rects = append(rects, pptx.RectEmu{X: box.Offset.X, Y: box.Offset.Y, CX: box.Extent.CX, CY: box.Extent.CY})
+		out = append(out, footerObstacle{name: shape.NV.ConnectionNonVisual.Name, box: *box, kind: footerArtText})
 	}
-	return rects
+	return out
 }
 
 func rectsCross(a, b pptx.RectEmu) bool {
