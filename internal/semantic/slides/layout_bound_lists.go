@@ -1,6 +1,7 @@
 package slides
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -31,7 +32,17 @@ func nextStepsSlots(in Input) ([]slotField, int, bool) {
 		}
 		bullets = append(bullets, a.Action)
 	}
-	f := slotField{Slot: "body", Sem: "." + NextStepsActionsField(in.Body), Bullets: bullets}
+	// The steps are an order, as the drawn rows number them: typed "N. "
+	// prefixes become the placeholder's auto-numbering instead of dashes
+	// (go-slide-creator-ymvem). The headed decisions group keeps its bullets.
+	numbered := bullets
+	if len(v.Decisions) == 0 && len(bullets) >= 2 {
+		numbered = make([]string, len(bullets))
+		for i, b := range bullets {
+			numbered[i] = fmt.Sprintf("%d. %s", i+1, b)
+		}
+	}
+	f := slotField{Slot: "body", Sem: "." + NextStepsActionsField(in.Body), Bullets: numbered}
 	if len(v.Decisions) > 0 {
 		// The decisions requested sit under their own bold header, as the
 		// drawn slide's band does.

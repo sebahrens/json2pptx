@@ -196,7 +196,7 @@ func (q *quoteCluster) Schema() *Schema {
 
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
-			"quotes": ArraySchema(quoteSchema, quoteClusterMinQuotes, quoteClusterMaxQuotes).WithDescription("Stakeholder quotes (2–8). A pair uses two equal columns; others auto-flow into a 3-column grid; the last row left-aligns when not full."),
+			"quotes": ArraySchema(quoteSchema, quoteClusterMinQuotes, quoteClusterMaxQuotes).WithDescription("Stakeholder quotes (2–8). A pair or four use two equal columns; others auto-flow into a 3-column grid; the last row left-aligns when not full."),
 		},
 		[]string{"quotes"},
 	).WithAdditionalProperties(false)
@@ -293,7 +293,7 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 	// A bubble and the attribution under it are two shapes, each with its
 	// own text margin: three rows of them do not fit a content area, so 7–8
 	// bubbles take four columns and stay on two rows.
-	columns := min(quoteClusterColumns, len(v.Quotes))
+	columns := quoteClusterColumnCount(len(v.Quotes))
 	if style == "bubble" && len(v.Quotes) > 2*quoteClusterColumns {
 		columns = quoteClusterBubbleWideColumns
 	}
@@ -342,6 +342,16 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 		VerticalAlign: GridVerticalAlignDefault,
 	}
 	return grid, nil
+}
+
+// quoteClusterColumnCount is how many columns n quotes flow into: three at
+// most, two for a pair and for four, which read as a balanced 2 by 2 rather
+// than three and one alone (go-slide-creator-13y95).
+func quoteClusterColumnCount(n int) int {
+	if n == 4 {
+		return 2
+	}
+	return min(quoteClusterColumns, n)
 }
 
 // quoteClusterSizes are the three type sizes of a quote.
@@ -463,7 +473,7 @@ func (q *quoteCluster) expandOpen(ctx ExpandContext, v *QuoteClusterValues, ovr 
 
 // expandOpenAt lays the open cluster out at one type setting.
 func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, cellOverrides map[int]any, accent string, anyHighlight bool, sc quoteClusterOpenScale) *jsonschema.ShapeGridInput {
-	columns := min(quoteClusterColumns, len(v.Quotes))
+	columns := quoteClusterColumnCount(len(v.Quotes))
 	colW := quoteClusterColWidthPt(ctx, columns)
 	fonts := ctx.themeFonts()
 	none := noFill

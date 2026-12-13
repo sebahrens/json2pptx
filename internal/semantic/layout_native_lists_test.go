@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -47,5 +48,19 @@ func TestImplicitExecutiveSummaryWithSupportBindsAsGroups(t *testing.T) {
 	c := input.Slides[0].Content[1]
 	if c.Type != "bullet_groups" || c.BulletGroupsValue == nil || len(c.BulletGroupsValue.Groups) != 4 || c.BulletGroupsValue.Groups[0].Header == "" || len(c.BulletGroupsValue.Groups[0].Bullets) != 1 {
 		t.Fatalf("body content = %+v", c)
+	}
+}
+
+// Plain next steps on the template's own list are numbered, as the drawn rows
+// are: the steps are an order (go-slide-creator-ymvem).
+func TestImplicitNextStepsListIsNumbered(t *testing.T) {
+	cat := ImplicitKindCatalog(contentFixture())
+	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": denseActions(5)})
+	if BindKindLayouts(result, input, cat) != 1 {
+		t.Fatalf("not bound: %+v", routeFinding(result))
+	}
+	c := input.Slides[0].Content[1]
+	if c.BulletsValue == nil || len(*c.BulletsValue) != 5 || !strings.HasPrefix((*c.BulletsValue)[0], "1. ") || !strings.HasPrefix((*c.BulletsValue)[4], "5. ") {
+		t.Fatalf("body bullets = %+v, want a 1.-5. numbered list", c.BulletsValue)
 	}
 }

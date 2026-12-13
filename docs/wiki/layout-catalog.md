@@ -308,7 +308,7 @@ the one-line descriptions with every override are in the repository's
 | `contact-directory` | raw | 1–4 groups of up to 24 people in rows of 3–5, headshot or initials disc + name + title |
 | `dual-org-ladder` | raw | two org columns of 2–4 paired roles with a centre arrow (joint venture, engagement team); `overrides.style: lines \| tiles` |
 | `pull-quote` | `quote` (1) | italic quote with attribution and optional headshot |
-| `quote-cluster` | `quote` (2–8) | Two paired columns for two voices, otherwise a 3-column grid of attributed quotes; `overrides.style: bubble \| tile` |
+| `quote-cluster` | `quote` (2–8) | Two paired columns for two voices and a 2 by 2 for four, otherwise a 3-column grid of attributed quotes; `overrides.style: bubble \| tile` |
 | `image-text-split` | `image_case` | photo cover-cropped beside eyebrow / heading / body / bullets / metrics |
 | `icon-row` | raw | 3–5 icons over captions; `overrides.style: tile` |
 
