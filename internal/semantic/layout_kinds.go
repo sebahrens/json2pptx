@@ -99,7 +99,7 @@ func BindableKind(kind string) bool { return slides.BindableKind(kind) }
 // a pattern or layout override, or that a required layout claims, keeps what
 // it has. It returns the number of slides moved onto a layout.
 func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, cat slides.KindLayouts) int {
-	if result == nil || result.IR == nil || input == nil || len(cat) == 0 || len(input.Slides) != len(result.IR.Slides) {
+	if result == nil || result.IR == nil || input == nil || len(input.Slides) != len(result.IR.Slides) {
 		return 0
 	}
 	ir := result.IR
@@ -123,7 +123,9 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			// (go-slide-creator-1m4sv).
 			kind = slides.AgendaSubtitledKind
 		}
-		if len(cat[kind]) == 0 || si.Override != (slides.Composition{}) || claimed[i] {
+		// A closing slide's asks are drawn as rows when the template has no
+		// content layout to bind them to (go-slide-creator-uov2r).
+		if (len(cat[kind]) == 0 && kind != closingAsksKind) || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}
 		slideCat, ok := slideKindCatalog(ir, si, kind, cat)
