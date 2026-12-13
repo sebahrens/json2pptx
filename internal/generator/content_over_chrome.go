@@ -64,7 +64,8 @@ func (ctx *singlePassContext) reportContentOverChrome(slideNum int, slideData []
 }
 
 // withoutLayoutFramedPlaceholders drops placeholder text whose box is the frame
-// one of the layout's placeholders declares (within 0.02in on every edge).
+// one of the layout's placeholders declares: the same origin (within 0.02in) and
+// no larger, since the engine only trims a frame to the content area.
 func withoutLayoutFramedPlaceholders(obs []footerObstacle, layout *types.LayoutMetadata) []footerObstacle {
 	const tol int64 = 18288
 	near := func(a, b int64) bool { return a-b <= tol && b-a <= tol }
@@ -73,7 +74,7 @@ func withoutLayoutFramedPlaceholders(obs []footerObstacle, layout *types.LayoutM
 		given := false
 		for _, ph := range layout.Placeholders {
 			b := ph.Bounds
-			if near(o.box.Offset.X, b.X) && near(o.box.Offset.Y, b.Y) && near(o.box.Extent.CX, b.Width) && near(o.box.Extent.CY, b.Height) {
+			if near(o.box.Offset.X, b.X) && near(o.box.Offset.Y, b.Y) && o.box.Extent.CX <= b.Width+tol && o.box.Extent.CY <= b.Height+tol {
 				given = true
 				break
 			}
