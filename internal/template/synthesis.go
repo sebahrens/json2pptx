@@ -150,6 +150,7 @@ func synthesizeBlankTitle(
 	// Prefer the base layout's own artwork (background, logo, accent shapes)
 	// with its content placeholders removed; fall back to a bare layout.
 	xmlBytes, relsBytes := brandedBlankTitle(reader, baseLayoutID, len(baseFooterPHs)+1)
+	branded := xmlBytes != nil
 	if xmlBytes == nil {
 		xmlBytes = GenerateBlankTitleLayoutXMLBytes(baseTitlePH, baseFooterPHs, layoutNum)
 		relsBytes = GenerateLayoutRelsXMLBytes(masterTarget)
@@ -172,6 +173,20 @@ func synthesizeBlankTitle(
 		Index:        len(analysis.Layouts),
 		Placeholders: placeholders,
 		Tags:         []string{},
+	}
+	if branded {
+		// The clone wears the base layout's artwork (a corner logo, accent
+		// shapes): its metadata carries the same background, decor and chrome
+		// so the content frame keeps clear of it (go-slide-creator-9sqbc).
+		for i := range analysis.Layouts {
+			if analysis.Layouts[i].ID == baseLayoutID {
+				metadata = analysis.Layouts[i]
+				metadata.ID, metadata.Name, metadata.Index = layoutID, "Blank + Title", len(analysis.Layouts)
+				metadata.SlideLayoutType, metadata.Hint = "titleOnly", nil
+				metadata.Placeholders, metadata.Capacity, metadata.Tags = placeholders, estimateCapacity(placeholders), []string{}
+				break
+			}
+		}
 	}
 	ClassifyLayout(&metadata)
 	// Ensure "virtual-base" tag is present for the grid resolver.

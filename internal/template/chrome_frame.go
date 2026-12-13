@@ -435,6 +435,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	}
 	bareLeft, bareRight := left, right
 	left, right = excludeSideDecor(decorLayout, left, right, top, y, w, h)
+	left, right, top = excludeCornerArt(decorLayout, left, right, top, y, w, h)
 	frame.SideDecorInset = left != bareLeft || right != bareRight
 	// A template grid's margin_pct (go-slide-creator-5ms8c) narrows the
 	// content column — and with it placeholder charts, tables and bodies
@@ -566,6 +567,53 @@ func isSidePanel(layout *types.LayoutMetadata, decor types.DecorRegion, slideWid
 	return true
 }
 
+// excludeCornerArt clears a logo-sized block of artwork (up to a quarter of the
+// slide wide and 30% tall) that sits in a corner of the
+// content area (a school logo, bottom right): too short to be side art, yet
+// drawn text under it is covered. Of the cuts that clear it, it takes the one
+// that gives up the least area: a column cut past art in the left or right
+// half (full height kept, which a 5.6in page cannot spare), or a top cut under
+// art that hangs into the top of the area. The column keeps minSideFrameWidthPct
+// of the slide and the area keeps 60% of its height (go-slide-creator-9sqbc).
+func excludeCornerArt(layout *types.LayoutMetadata, left, right, top, bottom, slideWidth, slideHeight int64) (int64, int64, int64) {
+	if layout == nil || bottom <= top {
+		return left, right, top
+	}
+	gap := min(slideWidth, slideHeight) * 26 / 1000
+	minWidth := slideWidth * minSideFrameWidthPct / 100
+	for _, d := range layout.DecorRegions {
+		// A speck, a rule, a broad panel or a tall side art are other rules'.
+		if d.Width*50 < slideWidth || d.Height*50 < slideHeight || d.Width*1000*d.Height < slideWidth*slideHeight ||
+			d.Width*100 > slideWidth*25 || d.Height*10 > slideHeight*3 {
+			continue
+		}
+		ox := min(right, d.X+d.Width) - max(left, d.X)
+		oy := min(bottom, d.Y+d.Height) - max(top, d.Y)
+		if ox < slideWidth/50 || oy < slideHeight/50 {
+			continue
+		}
+		area := (right - left) * (bottom - top)
+		bestLoss, newLeft, newRight, newTop := area, left, right, top
+		mid := left + (right-left)/2
+		if d.X >= mid && d.X-gap-left >= minWidth {
+			if loss := (right - (d.X - gap)) * (bottom - top); loss < bestLoss {
+				bestLoss, newLeft, newRight, newTop = loss, left, d.X-gap, top
+			}
+		} else if d.X+d.Width <= mid && right-(d.X+d.Width+gap) >= minWidth {
+			if loss := (d.X + d.Width + gap - left) * (bottom - top); loss < bestLoss {
+				bestLoss, newLeft, newRight, newTop = loss, d.X+d.Width+gap, right, top
+			}
+		}
+		if t := d.Y + d.Height + gap; d.Y+d.Height/2 <= top+(bottom-top)/2 && bottom-t >= (bottom-top)*6/10 {
+			if loss := (t - top) * (right - left); loss < bestLoss {
+				bestLoss, newLeft, newRight, newTop = loss, left, right, t
+			}
+		}
+		left, right, top = newLeft, newRight, newTop
+	}
+	return left, right, top
+}
+
 // excludeEdgeArt clears decorative edge art that sits wholly inside a side
 // margin — midnight-blue's full-height accent bar and stripe at the left edge.
 // The body column already starts to the right of such art, so the straddle
@@ -648,6 +696,9 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		if r.Width > 0 && r.Height > 2*r.Width {
 			continue
 		}
+		if footerParkedMidPage(layout, r, slideHeight) {
+			continue
+		}
 		if !found || r.Y < top {
 			top, found = r.Y, true
 		}
@@ -667,6 +718,35 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		}
 	}
 	return top, found
+}
+
+// footerParkedMidPage reports a dt/ftr/sldNum region that is not a footer
+// band: it leaves more than a third of the page under it, or the layout's own
+// body, content, chart or table placeholder starts above it and runs a tenth
+// of the page or more below it. Google Slides and Canva exports at 20 x 11.25 in keep the master's
+// footer slots at their 10 x 7.5 in coordinates, mid-page, while titles and
+// bodies use the real page (go-slide-creator-cdieo).
+func footerParkedMidPage(layout *types.LayoutMetadata, r types.ChromeRegion, slideHeight int64) bool {
+	if r.Y*3 < slideHeight*2 {
+		return true
+	}
+	if r.Width <= 0 || r.Height <= 0 {
+		return false
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		ox := min(b.X+b.Width, r.X+r.Width) - max(b.X, r.X)
+		if ox > 0 && b.Y <= r.Y && b.Y+b.Height >= r.Y+r.Height+slideHeight/10 {
+			return true
+		}
+	}
+	return false
 }
 
 // footerBlockArt reports whether d, which starts above the bottom fifth, is a
@@ -748,11 +828,11 @@ func titleColumnSpan(layout *types.LayoutMetadata, slideWidth, slideHeight int64
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || ClassifyTitle(ph.Bounds, slideWidth, slideHeight) != TitleEdgeTop {
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 || LayoutTitleEdge(layout, ph.Bounds, slideWidth, slideHeight) != TitleEdgeTop {
 			continue
 		}
 		left := max(ph.Bounds.X, 0)
-		right := TitleColumnRight(left, ph.Bounds.X+ph.Bounds.Width, slideWidth)
+		right := LayoutTitleColumnRight(layout, left, ph.Bounds.X+ph.Bounds.Width, slideWidth)
 		left, right = WidenTitleSpan(layout, left, right)
 		return left, right, right > left
 	}
@@ -804,6 +884,143 @@ func ClassifyTitle(b types.BoundingBox, slideWidth, slideHeight int64) TitleEdge
 	return TitleEdgeTop
 }
 
+// LayoutTitleEdge is ClassifyTitle for a placeholder of layout: a title the
+// box alone calls a top band is a side title when the layout's body column
+// lies beside it (AnnotateTitleBeside).
+func LayoutTitleEdge(layout *types.LayoutMetadata, b types.BoundingBox, slideWidth, slideHeight int64) TitleEdge {
+	edge := ClassifyTitle(b, slideWidth, slideHeight)
+	if edge == TitleEdgeTop && layout != nil {
+		switch layout.TitleBeside {
+		case -1:
+			return TitleEdgeLeft
+		case 1:
+			return TitleEdgeRight
+		}
+	}
+	return edge
+}
+
+// AnnotateTitleBeside records on every layout whose title the box alone calls
+// a top band, but which lies wholly left (or right) of the body column with
+// vertical overlap, that its title is a side title. The body column is the
+// layout's own widest content slot, else the template's One Content layout's.
+// A title block at the left with the body beside it is a side title whatever
+// its height: the classifier looked at the title box alone and drew content in
+// the strip under it (go-slide-creator-95zdz).
+func AnnotateTitleBeside(layouts []types.LayoutMetadata, slideWidth, slideHeight int64) {
+	if slideWidth <= 0 || slideHeight <= 0 {
+		return
+	}
+	refBody, refOK := contentColumn(ChromeReferenceLayout(layouts), slideWidth, slideHeight)
+	for i := range layouts {
+		l := &layouts[i]
+		l.TitleBeside = 0
+		l.TitleColumnCap = 0
+		if refOK {
+			l.TitleColumnCap = titleColumnCap(l, refBody, slideWidth)
+		}
+		var title *types.BoundingBox
+		for j := range l.Placeholders {
+			ph := &l.Placeholders[j]
+			if ph.Type == types.PlaceholderTitle && ph.Bounds.Width > 0 && ph.Bounds.Height > 0 {
+				title = &ph.Bounds
+				break
+			}
+		}
+		if title == nil || ClassifyTitle(*title, slideWidth, slideHeight) != TitleEdgeTop || title.Width*100 > slideWidth*60 {
+			continue
+		}
+		body, ok := contentColumn(l, slideWidth, slideHeight)
+		if !ok {
+			body, ok = refBody, refOK
+		}
+		if !ok {
+			continue
+		}
+		overlap := min(title.Y+title.Height, body.Y+body.Height) - max(title.Y, body.Y)
+		if overlap*2 < min(title.Height, body.Height) {
+			continue
+		}
+		slack := slideWidth / 100
+		switch {
+		case title.X+title.Width <= body.X+slack && title.X+title.Width/2 < body.X:
+			l.TitleBeside = -1
+		case title.X >= body.X+body.Width-slack && title.X+title.Width/2 > body.X+body.Width:
+			l.TitleBeside = 1
+		}
+	}
+}
+
+// titleColumnCap returns the title's right edge when the One Content body
+// column starts at the title's left edge and ends at its right edge, and the
+// mirrored left margin would run past both: the extra width is where the
+// template keeps artwork (go-slide-creator-mjyw4). Zero otherwise.
+func titleColumnCap(l *types.LayoutMetadata, body types.BoundingBox, slideWidth int64) int64 {
+	for j := range l.Placeholders {
+		ph := &l.Placeholders[j]
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Width <= 0 {
+			continue
+		}
+		left, right := max(ph.Bounds.X, 0), ph.Bounds.X+ph.Bounds.Width
+		slack := slideWidth / 100
+		sameEdges := abs64(body.X-left) <= slack && abs64(body.X+body.Width-right) <= slack
+		// A margin asymmetry under 5% of the slide is a designer's rounding
+		// (business-template), not a column of artwork.
+		if !sameEdges || left <= 0 || TitleColumnRight(left, right, slideWidth) <= right+slideWidth*5/100 {
+			return 0
+		}
+		return right
+	}
+	return 0
+}
+
+func abs64(v int64) int64 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// LayoutTitleColumnRight is TitleColumnRight for a placeholder of layout: the
+// right edge stops at the layout's TitleColumnCap when it has one.
+func LayoutTitleColumnRight(layout *types.LayoutMetadata, left, titleRight, slideWidth int64) int64 {
+	right := TitleColumnRight(left, titleRight, slideWidth)
+	if layout != nil && layout.TitleColumnCap > 0 && layout.TitleColumnCap < right {
+		right = layout.TitleColumnCap
+	}
+	return right
+}
+
+// contentColumn returns the bounds of the layout's largest body, content,
+// chart or table placeholder that is at least a quarter of the slide wide and
+// a third of its height, or false.
+func contentColumn(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (types.BoundingBox, bool) {
+	if layout == nil {
+		return types.BoundingBox{}, false
+	}
+	var best types.BoundingBox
+	found := false
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if IsDisclosurePlaceholder(*ph) || ph.Role == types.PlaceholderRoleSectionNumber {
+			continue
+		}
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderChart, types.PlaceholderTable:
+		default:
+			continue
+		}
+		b := ph.Bounds
+		if b.Width*4 < slideWidth || b.Height*3 < slideHeight {
+			continue
+		}
+		if !found || b.Width*b.Height > best.Width*best.Height {
+			best, found = b, true
+		}
+	}
+	return best, found
+}
+
 // LayoutTitle returns the bounds and edge of the layout's first title
 // placeholder with a usable box.
 func LayoutTitle(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (types.BoundingBox, TitleEdge, bool) {
@@ -813,7 +1030,7 @@ func LayoutTitle(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (t
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
 		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ph.Bounds.Width > 0 {
-			return ph.Bounds, ClassifyTitle(ph.Bounds, slideWidth, slideHeight), true
+			return ph.Bounds, LayoutTitleEdge(layout, ph.Bounds, slideWidth, slideHeight), true
 		}
 	}
 	return types.BoundingBox{}, TitleEdgeTop, false
@@ -827,7 +1044,7 @@ func titleBottom(layout *types.LayoutMetadata, slideWidth, slideHeight int64) (i
 	}
 	for i := range layout.Placeholders {
 		ph := &layout.Placeholders[i]
-		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && ClassifyTitle(ph.Bounds, slideWidth, slideHeight) == TitleEdgeTop {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 && LayoutTitleEdge(layout, ph.Bounds, slideWidth, slideHeight) == TitleEdgeTop {
 			return ph.Bounds.Y + ph.Bounds.Height, true
 		}
 	}

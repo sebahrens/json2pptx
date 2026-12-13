@@ -534,7 +534,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 	titleBottom := content.Y
 	footerTop, _ := GridFooterTop(layout, sh)
 	for _, ph := range layout.Placeholders {
-		if ph.Type == types.PlaceholderTitle && template.ClassifyTitle(ph.Bounds, sw, sh) == template.TitleEdgeTop {
+		if ph.Type == types.PlaceholderTitle && template.LayoutTitleEdge(layout, ph.Bounds, sw, sh) == template.TitleEdgeTop {
 			titleBottom = ph.Bounds.Y + ph.Bounds.Height
 		}
 	}
@@ -792,8 +792,8 @@ func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 			sh = shapegrid.DefaultSlideHeightEMU
 		}
 		tBox := types.BoundingBox{X: titleRect.X, Y: titleRect.Y, Width: titleRect.CX, Height: titleRect.CY}
-		tEdge := template.ClassifyTitle(tBox, sw, sh)
-		leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
+		tEdge := template.LayoutTitleEdge(layout, tBox, sw, sh)
+		leftEdge, rightEdge := titleEdgeHorizontal(layout, tBox, tEdge, sw)
 		titleBottom := titleRect.Y + titleRect.CY
 		if tEdge != template.TitleEdgeTop {
 			titleBottom = sh * 290 / 10000
@@ -1183,13 +1183,13 @@ const SubGridInsetEMU int64 = 50800 // 4pt = 4 * 12700
 // titleEdgeHorizontal returns the symmetric left/right content edges around a
 // title placeholder: a band title (top or bottom) and a left column keep the
 // title's left edge and mirror it; a right-side column mirrors its right edge.
-func titleEdgeHorizontal(title types.BoundingBox, edge template.TitleEdge, sw int64) (left, right int64) {
+func titleEdgeHorizontal(layout *types.LayoutMetadata, title types.BoundingBox, edge template.TitleEdge, sw int64) (left, right int64) {
 	if edge == template.TitleEdgeRight {
 		left = max(sw-(title.X+title.Width), 0)
 		return left, min(max(title.X, left), sw)
 	}
 	left = title.X
-	right = template.TitleColumnRight(left, title.X+title.Width, sw)
+	right = template.LayoutTitleColumnRight(layout, left, title.X+title.Width, sw)
 	return left, right
 }
 
@@ -1221,8 +1221,8 @@ func TitleOnlyContentZone(layout *types.LayoutMetadata, slideWidth, slideHeight 
 	}
 
 	tBox := types.BoundingBox{X: title.X, Y: title.Y, Width: title.CX, Height: title.CY}
-	tEdge := template.ClassifyTitle(tBox, sw, sh)
-	leftEdge, rightEdge := titleEdgeHorizontal(tBox, tEdge, sw)
+	tEdge := template.LayoutTitleEdge(layout, tBox, sw, sh)
+	leftEdge, rightEdge := titleEdgeHorizontal(layout, tBox, tEdge, sw)
 	if tEdge == template.TitleEdgeTop {
 		leftEdge, rightEdge = template.WidenTitleSpan(layout, leftEdge, rightEdge)
 	}

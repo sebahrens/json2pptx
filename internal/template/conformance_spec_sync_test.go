@@ -66,6 +66,7 @@ func normalizeCheckName(name string) string {
 var findingOnlyCheckNames = []string{
 	"Content title larger than body",
 	"Duplicate layout signature",
+	"Footer placeholders at the page bottom",
 	"Layout name matches canonical role: <Role>",
 	"Metadata: surface_tints defines all four roles",
 	"Theme: all slide masters share one theme",

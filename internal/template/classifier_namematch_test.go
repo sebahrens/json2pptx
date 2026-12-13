@@ -1,6 +1,7 @@
 package template
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -331,4 +332,23 @@ func toLowerASCII(s string) string {
 		b[i] = c
 	}
 	return string(b)
+}
+
+// The rename suggestion must never name a vertical-text layout as the One
+// Content: the engine never binds a horizontal kind to it
+// (go-slide-creator-7bpno).
+func TestCheckLayoutNameMismatchesSkipsVerticalTextLayouts(t *testing.T) {
+	ph := []types.PlaceholderInfo{
+		{Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 500000, Y: 300000, Width: 8000000, Height: 800000}},
+		{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 500000, Y: 1300000, Width: 8000000, Height: 4000000}},
+	}
+	layouts := []types.LayoutMetadata{
+		{Name: "Vertical Title and Text", SlideLayoutType: "vertTitleAndTx", Placeholders: ph},
+		{Name: "Content With Caption Plain", Placeholders: ph},
+	}
+	for _, c := range checkLayoutNameMismatches(layouts) {
+		if strings.Contains(c.Detail, "Vertical") {
+			t.Errorf("rename suggestion names a vertical layout: %s", c.Detail)
+		}
+	}
 }

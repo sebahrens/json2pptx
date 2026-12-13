@@ -238,6 +238,31 @@ type LayoutMetadata struct {
 	// uses it as a prior next to the placeholder structure.
 	SlideLayoutType string `json:"-"`
 
+	// VerticalText marks a layout whose title or body text runs rotated
+	// whatever its type attribute says: a placeholder with orient="vert", a
+	// text body with a vertical bodyPr, or a title/body turned a quarter
+	// turn (go-slide-creator-i15ke).
+	VerticalText bool `json:"-"`
+
+	// TitleBeside is -1 when the layout's title box lies wholly left of the
+	// layout's (or the reference One Content layout's) body column and 1 when
+	// wholly right of it, with vertical overlap: a side title whatever its
+	// height. 0 when the title box alone decides (go-slide-creator-95zdz).
+	TitleBeside int8 `json:"-"`
+
+	// StaticGraphicFrames counts the layout's own p:graphicFrame shapes that
+	// are not placeholders: a designer's sample chart, table or SmartArt drawn
+	// on the layout. Text laid over them would sit on fake content, so no
+	// slide is routed to such a layout automatically (go-slide-creator-w0irx).
+	StaticGraphicFrames int `json:"-"`
+
+	// TitleColumnCap, when positive, is the right edge a title-only layout's
+	// drawn content must not pass: the template's One Content body shares the
+	// title's left edge and ends at the title's right edge, so the mirrored
+	// left margin past it is where the layout keeps artwork
+	// (go-slide-creator-mjyw4).
+	TitleColumnCap int64 `json:"-"`
+
 	// Hint is the layout's template-metadata hint (aliases, kind, slots,
 	// family, selection policy); nil when the template declares none.
 	Hint *LayoutHint `json:"-"`

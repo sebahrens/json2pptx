@@ -27,6 +27,10 @@ const (
 	bgArtGrid = 160
 	// bgArtMaxBytes bounds the picture read for the analysis.
 	bgArtMaxBytes = 16 << 20
+	// bgArtMaxPixels bounds the decoded picture: a PNG's decoded size is
+	// width x height x depth, unrelated to its file size, and the analysis
+	// reduces it to a 160x160 grid anyway (go-slide-creator-zjihs).
+	bgArtMaxPixels = 40_000_000
 	// bgArtDiff is the channel difference (of 255) at which a sample is art
 	// rather than the plain background.
 	bgArtDiff = 48
@@ -115,6 +119,18 @@ type bgArtEntry struct {
 	stats  pictureStats // busy-picture measures (entries keyed "busy:"+media)
 }
 
+// decodeBoundedImage decodes a template picture only when its declared pixel
+// count is within bgArtMaxPixels; a larger (or undecodable) picture reports
+// false, so the analyses treat it as having no art.
+func decodeBoundedImage(data []byte) (image.Image, bool) {
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width)*int64(cfg.Height) > bgArtMaxPixels {
+		return nil, false
+	}
+	img, _, err := image.Decode(bytes.NewReader(data))
+	return img, err == nil
+}
+
 func (r *Reader) cachedBackgroundArt(media string) (types.DecorRegion, bool) {
 	r.layoutMu.Lock()
 	if e, ok := r.bgArt[media]; ok {
@@ -124,7 +140,7 @@ func (r *Reader) cachedBackgroundArt(media string) (types.DecorRegion, bool) {
 	r.layoutMu.Unlock()
 	var e bgArtEntry
 	if data, err := r.ReadFile(media); err == nil && len(data) <= bgArtMaxBytes {
-		if img, _, err := image.Decode(bytes.NewReader(data)); err == nil {
+		if img, ok := decodeBoundedImage(data); ok {
 			e.region, e.ok = bottomArt(img)
 		}
 	}

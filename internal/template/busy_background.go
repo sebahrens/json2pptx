@@ -1,7 +1,6 @@
 package template
 
 import (
-	"bytes"
 	"image"
 	"math"
 	"regexp"
@@ -112,7 +111,7 @@ func (r *Reader) cachedPictureStats(media string) pictureStats {
 	r.layoutMu.Unlock()
 	var st pictureStats
 	if data, err := r.ReadFile(media); err == nil && len(data) <= bgArtMaxBytes {
-		if img, _, err := image.Decode(bytes.NewReader(data)); err == nil {
+		if img, ok := decodeBoundedImage(data); ok {
 			st.far, st.edge = busyStats(img)
 			st.residual, st.tones = photoStats(img)
 		}
