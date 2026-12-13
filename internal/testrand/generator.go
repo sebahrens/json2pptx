@@ -193,7 +193,7 @@ var edgeCaseStrings = []string{
 
 var (
 	tableHeaderBGs = []string{"accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "none"}
-	tableBorders   = []string{"all", "horizontal", "outer", "none"}
+	tableBorders   = []string{"all", "horizontal", "none"}
 	alignments     = []string{"left", "center", "right"}
 )
 
