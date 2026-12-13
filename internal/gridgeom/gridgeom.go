@@ -1193,6 +1193,32 @@ func titleEdgeHorizontal(layout *types.LayoutMetadata, title types.BoundingBox, 
 	return left, right
 }
 
+// HostsCompositionCanvas reports whether an explicitly chosen layout can carry
+// a pattern, compose or shape_grid even though its tags (title-slide, closing,
+// section-header) say it is a page of another kind. That holds for a layout
+// with no body, content, image, chart or table placeholder, which is a title
+// band over artwork or no placeholder at all, when the free area its zone
+// leaves is a real canvas: at least 40% of the slide high and 60% wide
+// (go-slide-creator-a4kcs, go-slide-creator-pjtvk).
+func HostsCompositionCanvas(layout *types.LayoutMetadata, slideWidth, slideHeight int64) bool {
+	if layout == nil {
+		return false
+	}
+	for _, ph := range layout.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderImage,
+			types.PlaceholderChart, types.PlaceholderTable, types.PlaceholderSubtitle:
+			return false
+		}
+	}
+	zone := ContentZoneFromLayout(layout, slideWidth, slideHeight)
+	if zone == nil || zone.SlideHeight <= 0 || zone.SlideWidth <= 0 {
+		return false
+	}
+	return (zone.FooterTop-zone.TitleBottom)*100 >= zone.SlideHeight*40 &&
+		(zone.RightEdge-zone.LeftMargin)*100 >= zone.SlideWidth*60
+}
+
 // TitleOnlyContentZone derives a ContentZone for a concrete layout that has a
 // title placeholder but no body/content placeholder. The horizontal extent uses
 // symmetric margins around the title; FooterTop comes from the first

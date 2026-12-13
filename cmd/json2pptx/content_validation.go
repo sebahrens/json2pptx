@@ -150,6 +150,12 @@ func validateSlideLayout(slideInput SlideInput, i int, analysis *types.TemplateA
 				if match, _ := textdist.Within(slideInput.LayoutID, available, 3); match != "" {
 					fix.Params["did_you_mean"] = match
 					fix.Params["value"] = match
+				} else if id, name := nearestLayoutByName(slideInput.LayoutID, analysis.Layouts); id != "" {
+					// A misspelt layout NAME (layout_id takes the id or the
+					// name) is answered with the layout it nearly spells.
+					msg += fmt.Sprintf("; did you mean %q (%s)?", name, id)
+					fix.Params["did_you_mean"] = id
+					fix.Params["value"] = id
 				} else {
 					fix = nil
 				}
@@ -652,4 +658,35 @@ func layoutHasTitleOrBodySlot(lm types.LayoutMetadata) bool {
 func isSectionDivider(lm types.LayoutMetadata, slideInput SlideInput) bool {
 	return slideInput.SlideType == "section" || strings.EqualFold(lm.ID, "section") ||
 		template.EffectiveCanonicalType(&lm) == types.CanonicalLayoutSectionDivider
+}
+
+// nearestLayoutByName returns the id and display name of the layout whose
+// unique display name is within three edits of want, or empty strings when no
+// layout qualifies. A name shared by several layouts is never suggested: the
+// id it would point at is ambiguous.
+func nearestLayoutByName(want string, layouts []types.LayoutMetadata) (id, name string) {
+	byName := make(map[string]string, len(layouts))
+	dup := make(map[string]bool)
+	for _, l := range layouts {
+		n := strings.TrimSpace(l.Name)
+		if n == "" {
+			continue
+		}
+		if _, seen := byName[n]; seen {
+			dup[n] = true
+		}
+		byName[n] = l.ID
+	}
+	names := make([]string, 0, len(byName))
+	for n := range byName {
+		if !dup[n] {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	match, _ := textdist.Within(strings.TrimSpace(want), names, 3)
+	if match == "" {
+		return "", ""
+	}
+	return byName[match], match
 }

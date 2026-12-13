@@ -211,7 +211,7 @@ func finishCollapsed(d *semanticDiagnostic) {
 	if spansSlides(d.members) {
 		where = "in the deck"
 	}
-	d.Message = d.baseMessage + fmt.Sprintf(" — %d like this %s", n, where)
+	d.Message = d.baseMessage + fmt.Sprintf(" — %d like this %s", n, where) + memberSlidesNote(d.members)
 	// The pattern is the first slide's alone: an entry that stands for several
 	// slides names none.
 	deckWide := spansSlides(d.members)
@@ -274,6 +274,29 @@ func finishCollapsed(d *semanticDiagnostic) {
 		}
 	}
 	d.diag = &source
+}
+
+// memberSlidesNote names the slides a deck-wide entry stands for, so a finding
+// with no single slide_number still says where to look
+// (go-slide-creator-giizb): " (slides 3, 5, 6)", or "" for one slide.
+func memberSlidesNote(members []diagMember) string {
+	if !spansSlides(members) {
+		return ""
+	}
+	var nums []string
+	seen := map[string]bool{}
+	for _, m := range members {
+		var n int
+		if _, err := fmt.Sscanf(slideContainer(m.Path), "slides[%d]", &n); err != nil {
+			return ""
+		}
+		label := fmt.Sprint(n + 1)
+		if !seen[label] {
+			seen[label] = true
+			nums = append(nums, label)
+		}
+	}
+	return " (slides " + strings.Join(nums, ", ") + ")"
 }
 
 // memberFactKeys are the facts a collapsed entry keeps per member: listed in

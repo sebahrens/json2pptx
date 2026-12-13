@@ -343,7 +343,7 @@ func TestCollapseDiagnostics(t *testing.T) {
 	if len(out[1].members) != 0 {
 		t.Errorf("a different key was folded: %+v", out[1])
 	}
-	if len(out[2].members) != 2 || !strings.Contains(out[2].Message, "2 like this in the deck") || !spansSlides(out[2].members) {
+	if len(out[2].members) != 2 || !strings.Contains(out[2].Message, "2 like this in the deck (slides 2, 4)") || !spansSlides(out[2].members) {
 		t.Errorf("advisories across slides: %+v", out[2])
 	}
 	again := collapseDiagnostics(out)
@@ -352,7 +352,7 @@ func TestCollapseDiagnostics(t *testing.T) {
 	}
 	// A later finding of the same cause joins the entry.
 	more := collapseDiagnostics(append(out, diag("TITLE_NOT_ACTION", "info", "slides[5].title", `slide 6: title "Plan" names a topic`)))
-	if len(more) != 4 || len(more[2].members) != 3 || !strings.Contains(more[2].Message, "3 like this in the deck") || strings.Count(more[2].Message, "like this") != 1 {
+	if len(more) != 4 || len(more[2].members) != 3 || !strings.Contains(more[2].Message, "3 like this in the deck (slides 2, 4, 6)") || strings.Count(more[2].Message, "like this") != 1 {
 		t.Errorf("joining an entry: %+v", more[2])
 	}
 }

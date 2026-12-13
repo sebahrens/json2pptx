@@ -9,6 +9,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/placeholderrole"
@@ -147,7 +148,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 	// geometry.
 	if hasComposition && explicitLayout && len(layouts) > 0 {
 		if selected := findLayoutMetadataByID(layouts, slide.LayoutID); selected != nil &&
-			!isCompositionLayoutCompatible(*selected) {
+			!isCompositionLayoutCompatible(*selected) && !gridgeom.HostsCompositionCanvas(selected, slideWidth, slideHeight) {
 			return generator.SlideSpec{}, nil, nil, cliSlideErrorAt(slidepath.SlideField(i, "layout_id"), "slide %d: layout %q is incompatible with pattern/compose/shape_grid content", i+1, slide.LayoutID)
 		}
 	}
