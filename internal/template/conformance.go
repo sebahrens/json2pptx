@@ -156,7 +156,7 @@ var MandatoryLayouts = []MandatoryLayout{
 // pass/fail signal can inspect report.Pass; callers that need to drive
 // CI gates or repair pipelines can iterate report.Checks.
 func CheckConformance(path string) (*ConformanceReport, error) {
-	reader, err := OpenTemplate(path)
+	reader, err := openTemplate(path, false)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open template: %w", err)
 	}
@@ -849,7 +849,7 @@ func checkSlideSize(reader *Reader) (int64, int64, []ConformanceCheck) {
 		return 0, 0, []ConformanceCheck{{Category: "slide", Check: name, Status: ConformanceStatusFail,
 			Detail: "ppt/presentation.xml declares no usable <p:sldSz>"}}
 	}
-	if w < minSlideSizeEMU || w > maxSlideSizeEMU || h < minSlideSizeEMU || h > maxSlideSizeEMU {
+	if !slideSizeInRange(w) || !slideSizeInRange(h) {
 		return 0, 0, []ConformanceCheck{{Category: "slide", Check: name, Status: ConformanceStatusFail,
 			Detail: fmt.Sprintf("sldSz cx=%d cy=%d; each must be %d..%d EMU", w, h, minSlideSizeEMU, maxSlideSizeEMU)}}
 	}

@@ -83,6 +83,13 @@ func (e *notFoundError) Is(target error) bool { return target == fs.ErrNotExist 
 // OpenTemplate opens a PPTX template file and validates its structure.
 // Returns an error if the file doesn't exist, is not a valid ZIP, or lacks required PPTX structure.
 func OpenTemplate(path string) (*Reader, error) {
+	return openTemplate(path, true)
+}
+
+// openTemplate is OpenTemplate with the slide-size range guard optional:
+// template-check opens with it off so it can report the bad size as a FAIL
+// check instead of an open error.
+func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 	// Check file exists
 	info, err := os.Stat(path)
 	if err != nil {
@@ -124,9 +131,38 @@ func OpenTemplate(path string) (*Reader, error) {
 		_ = zipReader.Close()
 		return nil, err
 	}
+	if guardSlideSize {
+		if err := reader.validateSlideSize(); err != nil {
+			_ = zipReader.Close()
+			return nil, err
+		}
+	}
 
 	return reader, nil
 }
+
+// validateSlideSize refuses a template whose presentation.xml declares a
+// p:sldSz outside the OOXML range (zero, negative, or beyond 51206400 EMU):
+// the generator copies the size into every output deck and PowerPoint will not
+// open such a presentation (go-slide-creator-0fqtf). A missing p:sldSz is left
+// to template-check.
+func (r *Reader) validateSlideSize() error {
+	data, err := r.ReadFile("ppt/presentation.xml")
+	if err != nil {
+		return nil
+	}
+	var pres presentationSizeXML
+	if xml.Unmarshal(data, &pres) != nil || pres.SlideSize == nil {
+		return nil
+	}
+	w, h := pres.SlideSize.CX, pres.SlideSize.CY
+	if slideSizeInRange(w) && slideSizeInRange(h) {
+		return nil
+	}
+	return fmt.Errorf("invalid template: Slide size: p:sldSz cx=%d cy=%d; each must be %d..%d EMU", w, h, minSlideSizeEMU, maxSlideSizeEMU)
+}
+
+func slideSizeInRange(v int64) bool { return v >= minSlideSizeEMU && v <= maxSlideSizeEMU }
 
 // validateStructure checks that the ZIP contains required PPTX files.
 func (r *Reader) validateStructure() error {

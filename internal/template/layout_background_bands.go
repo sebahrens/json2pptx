@@ -2,7 +2,6 @@ package template
 
 import (
 	"bytes"
-	"image"
 	_ "image/jpeg" // theme background pictures
 	_ "image/png"
 	"math"
@@ -274,8 +273,8 @@ func pictureBands(fill, themePath string, rels map[string]string, read func(stri
 	if err != nil {
 		return nil
 	}
-	img, _, err := image.Decode(bytes.NewReader(raw))
-	if err != nil {
+	img, ok := decodeBoundedImage(raw)
+	if !ok {
 		return nil
 	}
 	var duo []rgbF
