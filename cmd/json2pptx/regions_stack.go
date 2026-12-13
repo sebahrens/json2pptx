@@ -74,7 +74,7 @@ var regionsStackBoundsHook func(bounds pptx.RectEmu)
 // for any other grid, for a stack without a text region and a visual region,
 // and when a text cannot be measured.
 func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, bounds pptx.RectEmu) {
-	if grid == nil || grid.Source != jsonschema.CompilerRegionsStackSource || len(grid.Rows) < 2 || bounds.CX <= 0 || bounds.CY <= 0 {
+	if !isRegionsStack(grid, bounds) {
 		return
 	}
 	if regionsStackBoundsHook != nil {
@@ -115,26 +115,33 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 	if !ok || !changed && !stackAllTables(grid, visualRows) {
 		return
 	}
-	textSum := 0.0
-	for _, d := range desired {
-		textSum += d
-	}
 	if changed && grows && !stackGrowthFits(grid, ctx, bounds, stackGrowth{
 		textRows: textRows, visualRows: visualRows, texts: texts, desired: desired,
-		textSum: textSum, total: total, pctBase: pctBase, availPt: availPt, k: k,
+		textSum: composeSharesSum(desired), total: total, pctBase: pctBase, availPt: availPt, k: k,
 	}) {
 		return
 	}
 	if changed {
-		for n, i := range textRows {
-			grid.Rows[i].Height = desired[n]
-		}
-		// The visual rows are elastic: they share what the text rows leave.
-		for _, j := range visualRows {
-			grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
-		}
+		applyStackShares(grid, textRows, visualRows, desired)
 	}
 	balanceStackSlack(grid, bounds, k, textRows, visualRows, texts)
+}
+
+// isRegionsStack reports whether grid is a regions stack of at least two rows
+// in bounds with room.
+func isRegionsStack(grid *jsonschema.ShapeGridInput, bounds pptx.RectEmu) bool {
+	return grid != nil && grid.Source == jsonschema.CompilerRegionsStackSource && len(grid.Rows) >= 2 && bounds.CX > 0 && bounds.CY > 0
+}
+
+// applyStackShares gives each text row its wanted share; the visual rows
+// become elastic and share what the text rows leave.
+func applyStackShares(grid *jsonschema.ShapeGridInput, textRows, visualRows []int, desired []float64) {
+	for n, i := range textRows {
+		grid.Rows[i].Height = desired[n]
+	}
+	for _, j := range visualRows {
+		grid.Rows[j].Flex, grid.Rows[j].Height = grid.Rows[j].Height, 0
+	}
 }
 
 // stackShareChange compares the wanted text shares with the rows' current

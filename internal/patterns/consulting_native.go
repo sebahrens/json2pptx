@@ -339,6 +339,28 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 // height so EMU truncation never costs the last row.
 const tableRowRoundingSlackPt = 0.5
 
+// measureTableRows is the height (pt) the table rows need at pt, each row as
+// tall as its tallest wrapped cell.
+func (c *consultingCanvas) measureTableRows(rows [][]string, widths []int64, pt float64) (float64, error) {
+	need := 0.0
+	for _, row := range rows {
+		rowHeight := (pt*12 + 72) / 10 // generator.compactRowHeight: 1.2 line height plus both cell margins
+		for i, text := range row {
+			if text == "" {
+				// An empty cell renders at the renderer's 18pt default, not at the table size.
+				rowHeight = max(rowHeight, (18*12+72)/10)
+			}
+			m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, pt, widths[i]-91440, 0)
+			if err != nil {
+				return 0, err
+			}
+			rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
+		}
+		need += rowHeight
+	}
+	return need, nil
+}
+
 func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	c.table.MinimumFontSize = 1200
 	growCap := 0.0
@@ -360,25 +382,7 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		}
 		rows = append(rows, texts)
 	}
-	measure := func(pt float64) (float64, error) {
-		need := 0.0
-		for _, row := range rows {
-			rowHeight := (pt*12 + 72) / 10 // generator.compactRowHeight: 1.2 line height plus both cell margins
-			for i, text := range row {
-				if text == "" {
-					// An empty cell renders at the renderer's 18pt default, not at the table size.
-					rowHeight = max(rowHeight, (18*12+72)/10)
-				}
-				m, err := textfit.MeasureRun(text, c.ctx.Theme.BodyFont, pt, widths[i]-91440, 0)
-				if err != nil {
-					return 0, err
-				}
-				rowHeight = max(rowHeight, float64(m.RequiredEMU)/types.EMUPerPoint+3.6)
-			}
-			need += rowHeight
-		}
-		return need, nil
-	}
+	measure := func(pt float64) (float64, error) { return c.measureTableRows(rows, widths, pt) }
 	pt := 12.0
 	need, err := measure(pt)
 	if err != nil {

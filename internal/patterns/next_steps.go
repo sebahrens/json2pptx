@@ -377,31 +377,39 @@ func nextStepsMetaHoldsLine(ctx ExpandContext, vals *NextStepsValues, lay nextSt
 	return true
 }
 
+// nextStepsGrown is the list at the deck's grown type step when it fits the
+// area and every owner and date still sets on one line. The air gives way
+// before the type does: the grown step is retried with the space above the
+// decisions band closed up and then with the tightened row margins, as the
+// ladder does (go-slide-creator-jbugk).
+func nextStepsGrown(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides, areaH float64) (nextStepsLayout, bool) {
+	gs := nextStepsGrowScale(ctx)
+	if grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], 0, ovr.barBand()); grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
+		return grown, true
+	}
+	for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
+		grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], padPt, ovr.barBand())
+		if grown.bandPt > 0 {
+			grown.bandGapPt = ctx.Gap(nextStepsMinBandGapPt)
+		}
+		if grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
+			if padPt > 0 {
+				spreadRowSlack(grown.rowPt, grown.natural(), areaH)
+			}
+			return grown, true
+		}
+	}
+	return nextStepsLayout{}, false
+}
+
 func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) nextStepsLayout {
 	_, areaH := sizingAreaPt(ctx)
 	scales := nextStepsScales
 	if ovr.ActionSize > 0 {
 		scales = [][3]float64{{scales[0][0], ovr.ActionSize, math.Max(scaleBodyPt, ovr.ActionSize-2)}}
 	} else if ctx.growsType() {
-		gs := nextStepsGrowScale(ctx)
-		if grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], 0, ovr.barBand()); grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
+		if grown, ok := nextStepsGrown(ctx, vals, ovr, areaH); ok {
 			return grown
-		}
-		// The air gives way before the type does: the grown step is retried
-		// with the space above the decisions band closed up and then with the
-		// tightened row margins, as the ladder below does
-		// (go-slide-creator-jbugk).
-		for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
-			grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], padPt, ovr.barBand())
-			if grown.bandPt > 0 {
-				grown.bandGapPt = ctx.Gap(nextStepsMinBandGapPt)
-			}
-			if grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
-				if padPt > 0 {
-					spreadRowSlack(grown.rowPt, grown.natural(), areaH)
-				}
-				return grown
-			}
 		}
 	}
 	fit := func(sc [3]float64, padPt float64) (nextStepsLayout, bool) {

@@ -132,44 +132,51 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 			}
 			secondary = true
 		}
-		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
-			continue
-		}
-		switch lm.CanonicalType {
-		case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
-			continue
-		}
-		s := shapeOf(lm)
-		if s.title == 0 && s.other == 0 {
-			// A quote or statement layout often has no title placeholder: it
-			// takes a slide with no title (a title would be dropped).
-			for _, tb := range implicitTaggedBindings(lm, s) {
-				if tb.kind == "quote" || tb.kind == "big_statement" {
-					delete(tb.layout.Slots, "title")
-					tb.layout.Variant = tb.layout.Variant || secondary
-					add(tb.kind, tb.layout)
-				}
-			}
-			continue
-		}
-		if s.title != 1 || s.other > 0 {
-			continue
-		}
-		kinds, l := implicitBinding(lm, s)
-		l.Variant = l.Variant || secondary
-		for _, kind := range kinds {
-			add(kind, l)
-		}
-		for _, tb := range implicitTaggedBindings(lm, s) {
-			tb.layout.Variant = tb.layout.Variant || secondary
-			add(tb.kind, tb.layout)
-		}
+		implicitLayoutBindings(lm, secondary, add)
 	}
 	cat = implicitContentBindings(analysis, cat)
 	if cat != nil {
 		slides.SortedKindLayouts(cat)
 	}
 	return cat
+}
+
+// implicitLayoutBindings adds the kind bindings one layout of the deck's
+// master family earns from its placeholders (secondary: it is on another
+// master of the family).
+func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(kind string, l slides.KindLayout)) {
+	if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
+		return
+	}
+	switch lm.CanonicalType {
+	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
+		return
+	}
+	s := shapeOf(lm)
+	if s.title == 0 && s.other == 0 {
+		// A quote or statement layout often has no title placeholder: it
+		// takes a slide with no title (a title would be dropped).
+		for _, tb := range implicitTaggedBindings(lm, s) {
+			if tb.kind == "quote" || tb.kind == "big_statement" {
+				delete(tb.layout.Slots, "title")
+				tb.layout.Variant = tb.layout.Variant || secondary
+				add(tb.kind, tb.layout)
+			}
+		}
+		return
+	}
+	if s.title != 1 || s.other > 0 {
+		return
+	}
+	kinds, l := implicitBinding(lm, s)
+	l.Variant = l.Variant || secondary
+	for _, kind := range kinds {
+		add(kind, l)
+	}
+	for _, tb := range implicitTaggedBindings(lm, s) {
+		tb.layout.Variant = tb.layout.Variant || secondary
+		add(tb.kind, tb.layout)
+	}
 }
 
 // implicitBinding is the kind bindings one layout earns from its placeholder
@@ -216,55 +223,62 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 4 && headerPairs(s.bodies) != nil && !hasTag(lm, "big-number"):
 		// A heading placeholder over a text placeholder per column (a comparison
 		// layout): the column's lead goes in the heading, the rest in the text.
-		l := with()
-		for c, pair := range headerPairs(s.bodies) {
-			head, text := "head", "body"
-			if c > 0 {
-				head, text = "head_"+strconv.Itoa(c+1), "body_"+strconv.Itoa(c+1)
-			}
-			l = actualSlot(l, head, pair[0].ID)
-			l.Slots[head] = 0
-			l = actualSlot(l, text, pair[1].ID)
-			l.Slots[text] = pair[1].MaxChars
-			if box, ok := slides.NewSlotBox(pair[1], false); ok {
-				box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
-				if l.Boxes == nil {
-					l.Boxes = map[string]slides.SlotBox{}
-				}
-				l.Boxes[text] = box
-				l.Slots[text] = 0
-			}
-		}
-		return []string{"comparison", "executive_summary", "prose_2col"}, l
+		return []string{"comparison", "executive_summary", "prose_2col"}, implicitHeadedColumns(with(), s.bodies)
 	case s.image+s.chart+s.table == 0 && len(s.bodies) >= 2 && !hasTag(lm, "big-number"):
-		l := with()
-		for c, ph := range s.bodies {
-			slot := "body"
-			if c > 0 {
-				slot = "body_" + strconv.Itoa(c+1)
-			}
-			l.Slots[slot] = ph.MaxChars
-			if slot != ph.ID {
-				if l.Actual == nil {
-					l.Actual = map[string]string{}
-				}
-				l.Actual[slot] = ph.ID
-			}
-			// A column is measured against its frame and must fill a share of
-			// it: two short points in two tall columns leave the page empty,
-			// which the drawn rows avoid.
-			if box, ok := slides.NewSlotBox(ph, false); ok {
-				box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
-				if l.Boxes == nil {
-					l.Boxes = map[string]slides.SlotBox{}
-				}
-				l.Boxes[slot] = box
-				l.Slots[slot] = 0
-			}
-		}
-		return []string{"comparison", "executive_summary", "prose_2col"}, l
+		return []string{"comparison", "executive_summary", "prose_2col"}, implicitBodyColumns(with(), s.bodies)
 	}
 	return nil, base
+}
+
+// implicitHeadedColumns binds a heading placeholder over a text placeholder per
+// column: the column's lead goes in the heading, the rest in the text.
+func implicitHeadedColumns(l slides.KindLayout, bodies []types.PlaceholderInfo) slides.KindLayout {
+	for c, pair := range headerPairs(bodies) {
+		head, text := "head", "body"
+		if c > 0 {
+			head, text = "head_"+strconv.Itoa(c+1), "body_"+strconv.Itoa(c+1)
+		}
+		l = actualSlot(l, head, pair[0].ID)
+		l.Slots[head] = 0
+		l = actualSlot(l, text, pair[1].ID)
+		l.Slots[text] = pair[1].MaxChars
+		l = withColumnBox(l, text, pair[1])
+	}
+	return l
+}
+
+// implicitBodyColumns binds a text placeholder per column.
+func implicitBodyColumns(l slides.KindLayout, bodies []types.PlaceholderInfo) slides.KindLayout {
+	for c, ph := range bodies {
+		slot := "body"
+		if c > 0 {
+			slot = "body_" + strconv.Itoa(c+1)
+		}
+		l.Slots[slot] = ph.MaxChars
+		if slot != ph.ID {
+			if l.Actual == nil {
+				l.Actual = map[string]string{}
+			}
+			l.Actual[slot] = ph.ID
+		}
+		l = withColumnBox(l, slot, ph)
+	}
+	return l
+}
+
+// withColumnBox measures a column slot against its frame: it must fill a
+// share of it, since two short points in two tall columns leave the page
+// empty, which the drawn rows avoid.
+func withColumnBox(l slides.KindLayout, slot string, ph types.PlaceholderInfo) slides.KindLayout {
+	if box, ok := slides.NewSlotBox(ph, false); ok {
+		box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
+		if l.Boxes == nil {
+			l.Boxes = map[string]slides.SlotBox{}
+		}
+		l.Boxes[slot] = box
+		l.Slots[slot] = 0
+	}
+	return l
 }
 
 // kindBinding is one kind a layout serves and the layout entry that carries

@@ -24,13 +24,13 @@ func chartBody(chartType string, extra map[string]any) map[string]any {
 	return body
 }
 
-func bindOne(t *testing.T, meta DeckMeta, kind SlideKind, body map[string]any, a *types.TemplateAnalysis) (int, string) {
+func bindOne(t *testing.T, meta DeckMeta, body map[string]any, a *types.TemplateAnalysis) (int, string) {
 	t.Helper()
 	meta.Title = "Deck"
-	spec := &DeckSpec{Meta: meta, Slides: []SlideSpec{{Kind: kind, Body: body}}}
+	spec := &DeckSpec{Meta: meta, Slides: []SlideSpec{{Kind: KindChartInsight, Body: body}}}
 	input, result, err := Compile(spec, CompileOptions{Strict: StrictnessOff, DefaultTemplate: "midnight-blue"})
 	if err != nil {
-		t.Fatalf("compile %s: %v", kind, err)
+		t.Fatalf("compile %s: %v", KindChartInsight, err)
 	}
 	moved := BindKindLayouts(result, input, KindLayoutCatalogFor(a))
 	return moved, input.Slides[0].LayoutID
@@ -41,15 +41,15 @@ func bindOne(t *testing.T, meta DeckMeta, kind SlideKind, body map[string]any, a
 func TestNativeChartBindsOnlyWhenTheDeckAsksForIt(t *testing.T) {
 	a := contentFixture()
 	body := chartBody("bar_chart", map[string]any{"insight": "The Q2 step-up reflects the EMEA launch."})
-	if moved, id := bindOne(t, DeckMeta{}, KindChartInsight, body, a); moved != 0 {
+	if moved, id := bindOne(t, DeckMeta{}, body, a); moved != 0 {
 		t.Fatalf("a picture deck bound the chart to %q", id)
 	}
-	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, KindChartInsight, body, a); moved != 1 || id != "slideLayout3" {
+	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, body, a); moved != 1 || id != "slideLayout3" {
 		t.Fatalf("native deck: moved %d, layout %q, want the plain Title + Content page slideLayout3", moved, id)
 	}
 	// A chart the native writer cannot express stays drawn.
 	scatter := chartBody("scatter_chart", map[string]any{"insight": "A claim."})
-	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, KindChartInsight, scatter, a); moved != 0 {
+	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, scatter, a); moved != 0 {
 		t.Fatalf("scatter chart bound to %q", id)
 	}
 }
@@ -60,7 +60,7 @@ func TestNativeChartBindsOnlyWhenTheDeckAsksForIt(t *testing.T) {
 func TestNativeChartInsightsTakeTheTextPlaceholder(t *testing.T) {
 	a := contentFixture()
 	body := chartBody("line_chart", map[string]any{"insights": []any{"Revenue rose from 8.5M to 12.0M.", "The step-up reflects the EMEA launch."}})
-	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, KindChartInsight, body, a); moved != 0 {
+	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, body, a); moved != 0 {
 		t.Fatalf("insights dropped: bound to %q", id)
 	}
 	ph := func(id string, t types.PlaceholderType, idx int, x, w int64) types.PlaceholderInfo {
@@ -71,7 +71,7 @@ func TestNativeChartInsightsTakeTheTextPlaceholder(t *testing.T) {
 		Placeholders: []types.PlaceholderInfo{
 			{ID: "title", Type: types.PlaceholderTitle, FontSize: 3200, Bounds: types.BoundingBox{X: 40 * emu, Y: 30 * emu, Width: 880 * emu, Height: 60 * emu}},
 			ph("body", types.PlaceholderBody, 1, 40, 430), ph("body_2", types.PlaceholderBody, 2, 490, 430)}})
-	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, KindChartInsight, body, a); moved != 1 || id != "slideLayout9" {
+	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, body, a); moved != 1 || id != "slideLayout9" {
 		t.Fatalf("two-body layout: moved %d, layout %q (catalog %+v)", moved, id, ImplicitKindCatalog(a)["chart_insight"])
 	}
 }

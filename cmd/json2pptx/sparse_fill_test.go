@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -166,8 +165,8 @@ func TestSparseExhibitsUseTheFrame(t *testing.T) {
 		}
 		for _, c := range sparseFillCases {
 			m := measureSparseFill(t, tpl, c)
-			t.Log(fmt.Sprintf("FILL %-14s %-34s share=%3.0f%% spanY=%3.0f%% above=%3.0f%% below=%3.0f%% minPt=%4.1f floating=%d small=%d",
-				tpl, c.name, 100*m.share, 100*m.spanY, 100*m.above, 100*m.below, m.minPt, m.floating, m.small))
+			t.Logf("FILL %-14s %-34s share=%3.0f%% spanY=%3.0f%% above=%3.0f%% below=%3.0f%% minPt=%4.1f floating=%d small=%d",
+				tpl, c.name, 100*m.share, 100*m.spanY, 100*m.above, 100*m.below, m.minPt, m.floating, m.small)
 			if m.share < c.minShare {
 				t.Errorf("%s on %s: the exhibit covers %.0f%% of the frame, want at least %.0f%%", c.name, tpl, 100*m.share, 100*c.minShare)
 			}

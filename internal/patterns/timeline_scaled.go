@@ -191,12 +191,45 @@ func ovrAccent(ovr *TimelineHorizontalOverrides) (accent, semantic string) {
 // scaledAt lays the stops out at one type step.
 func (th *timelineHorizontal) scaledAt(ctx ExpandContext, stops []TimelineStop, pos []float64, cellOverrides map[int]any, accent string, datePt, labelPt, bodyPt, snapK float64) (*jsonschema.ShapeGridInput, error) {
 	contentW, contentH := contentAreaPt(ctx)
+	boxes, widest := timelineScaledStopBoxes(ctx, stops, accent, datePt, labelPt, bodyPt, contentW)
+	margin := widest / 2
+	trackW := contentW - 2*margin
+	if trackW < 3*timelineScaledDotPt {
+		return nil, errTimelineScaledNoFit
+	}
+	if !timelineScaledPlace(boxes, pos, margin, trackW) {
+		return nil, errTimelineScaledNoFit
+	}
+	g := timelineScaledLayout{boxes: boxes, accent: accent, cellOverrides: cellOverrides}
+	g.laneNeed, g.rowLanes, g.aboveRows = timelineScaledLaneRows(boxes)
+	rowGap, ok := timelineScaledRowGap(ctx, g.laneNeed, g.rowLanes, contentH)
+	if !ok {
+		return nil, errTimelineScaledNoFit
+	}
+	cols, ok := newTimelineScaledCols(boxes, contentW, snapK)
+	if !ok {
+		return nil, errTimelineScaledNoFit
+	}
+	colsJSON, err := json.Marshal(cols.widths())
+	if err != nil {
+		return nil, fmt.Errorf("timeline-horizontal: marshal scaled columns: %w", err)
+	}
+	return &jsonschema.ShapeGridInput{
+		Columns:       colsJSON,
+		ColGap:        timelineGanttColGapPt,
+		RowGap:        rowGap,
+		Rows:          g.rows(cols),
+		VerticalAlign: GridVerticalAlignDefault,
+	}, nil
+}
+
+// timelineScaledStopBoxes is one text box per stop, as wide as its bold lines
+// need (a stop with a body takes the body width), and the widest of them.
+func timelineScaledStopBoxes(ctx ExpandContext, stops []TimelineStop, accent string, datePt, labelPt, bodyPt, contentW float64) ([]timelineScaledBox, float64) {
 	font := ctx.Theme.BodyFont
 	fonts := ctx.themeFonts()
-	n := len(stops)
 	maxBox := math.Min(timelineScaledMaxBoxPt, contentW/3)
-
-	boxes := make([]timelineScaledBox, n)
+	boxes := make([]timelineScaledBox, len(stops))
 	widest := 0.0
 	for i, stop := range stops {
 		var paras []textPara
@@ -227,84 +260,99 @@ func (th *timelineHorizontal) scaledAt(ctx ExpandContext, stops []TimelineStop, 
 		boxes[i].need = math.Ceil(writtenFitHeightPt(fonts, boxes[i].text, w, 0))
 		widest = math.Max(widest, w)
 	}
-	margin := widest / 2
-	trackW := contentW - 2*margin
-	if trackW < 3*timelineScaledDotPt {
-		return nil, errTimelineScaledNoFit
-	}
+	return boxes, widest
+}
+
+// timelineScaledLane is one row of boxes: below or above the axis, at the
+// first or second level (the second behind a stem).
+type timelineScaledLane struct {
+	above bool
+	level int
+}
+
+// timelineScaledPlace centres each box on its date and gives it a lane. It
+// reports false when two dots would touch or a box finds no lane.
+func timelineScaledPlace(boxes []timelineScaledBox, pos []float64, margin, trackW float64) bool {
 	for i := range boxes {
 		b := &boxes[i]
-		b.x = margin + pos[i]*trackW
+		// Rounded before the sum, as the fused multiply-add of a platform that
+		// has one would place the dot a unit in the last place away.
+		b.x = margin + float64(pos[i]*trackW)
 		b.left, b.right = b.x-b.w/2, b.x+b.w/2
 		if i > 0 && b.x-boxes[i-1].x < timelineScaledDotPt+2 {
-			return nil, errTimelineScaledNoFit // two dots would touch
+			return false // two dots would touch
 		}
 	}
-
 	// Lanes: below the axis first, then above it, then a second level of each
 	// behind a stem. A stop takes the first lane its box and stem keep clear of.
-	type lane struct {
-		above bool
-		level int
-	}
-	lanes := []lane{{false, 0}, {true, 0}, {false, 1}, {true, 1}}
-	placed := make([]bool, n)
-	clear := func(i int, l lane) bool {
-		b := boxes[i]
-		for j := range boxes {
-			if !placed[j] || j == i || boxes[j].above != l.above {
-				continue
-			}
-			o := boxes[j]
-			switch {
-			case o.level == l.level:
-				if b.left < o.right+timelineScaledBoxGapPt && o.left < b.right+timelineScaledBoxGapPt {
-					return false
-				}
-			case l.level == 0: // o is a second-level box: its stem passes this row
-				if o.x > b.left-timelineScaledStemClearPt && o.x < b.right+timelineScaledStemClearPt {
-					return false
-				}
-			default: // b is a second-level box: its stem passes o's row
-				if b.x > o.left-timelineScaledStemClearPt && b.x < o.right+timelineScaledStemClearPt {
-					return false
-				}
-			}
-		}
-		return true
-	}
+	lanes := []timelineScaledLane{{false, 0}, {true, 0}, {false, 1}, {true, 1}}
+	placed := make([]bool, len(boxes))
 	for i := range boxes {
 		found := false
 		for _, l := range lanes {
-			if clear(i, l) {
+			if timelineScaledLaneClear(boxes, placed, i, l) {
 				boxes[i].above, boxes[i].level = l.above, l.level
 				placed[i], found = true, true
 				break
 			}
 		}
 		if !found {
-			return nil, errTimelineScaledNoFit
+			return false
 		}
 	}
+	return true
+}
 
-	// Row heights: each used lane is as tall as its tallest box.
-	laneNeed := map[lane]float64{}
+// timelineScaledLaneClear reports whether box i and its stem keep clear of the
+// boxes already placed in lane l.
+func timelineScaledLaneClear(boxes []timelineScaledBox, placed []bool, i int, l timelineScaledLane) bool {
+	b := boxes[i]
+	for j := range boxes {
+		if !placed[j] || j == i || boxes[j].above != l.above {
+			continue
+		}
+		o := boxes[j]
+		switch {
+		case o.level == l.level:
+			if b.left < o.right+timelineScaledBoxGapPt && o.left < b.right+timelineScaledBoxGapPt {
+				return false
+			}
+		case l.level == 0: // o is a second-level box: its stem passes this row
+			if o.x > b.left-timelineScaledStemClearPt && o.x < b.right+timelineScaledStemClearPt {
+				return false
+			}
+		default: // b is a second-level box: its stem passes o's row
+			if b.x > o.left-timelineScaledStemClearPt && b.x < o.right+timelineScaledStemClearPt {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// timelineScaledLaneRows are the used lanes top to bottom (the axis row sits
+// after the rows above it), the height each needs (the tallest box in it) and
+// how many lie above the axis.
+func timelineScaledLaneRows(boxes []timelineScaledBox) (laneNeed map[timelineScaledLane]float64, rowLanes []timelineScaledLane, aboveRows int) {
+	laneNeed = map[timelineScaledLane]float64{}
 	for _, b := range boxes {
-		l := lane{b.above, b.level}
+		l := timelineScaledLane{b.above, b.level}
 		laneNeed[l] = math.Max(laneNeed[l], b.need)
 	}
-	var rowLanes []lane // top to bottom; the axis row sits after the rows above it
-	for _, l := range []lane{{true, 1}, {true, 0}, {false, 0}, {false, 1}} {
+	for _, l := range []timelineScaledLane{{true, 1}, {true, 0}, {false, 0}, {false, 1}} {
 		if laneNeed[l] > 0 {
 			rowLanes = append(rowLanes, l)
+			if l.above {
+				aboveRows++
+			}
 		}
 	}
-	aboveRows := 0
-	for _, l := range rowLanes {
-		if l.above {
-			aboveRows++
-		}
-	}
+	return laneNeed, rowLanes, aboveRows
+}
+
+// timelineScaledRowGap is the gap between the rows, or false when the rows
+// and the axis do not fit the content height.
+func timelineScaledRowGap(ctx ExpandContext, laneNeed map[timelineScaledLane]float64, rowLanes []timelineScaledLane, contentH float64) (float64, bool) {
 	rows := len(rowLanes) + 1
 	sum := timelineScaledDotPt
 	for _, l := range rowLanes {
@@ -312,128 +360,156 @@ func (th *timelineHorizontal) scaledAt(ctx ExpandContext, stops []TimelineStop, 
 	}
 	rowGap := ctx.Gap(timelineDotsRowGapPt)
 	if sum+rowGap*float64(rows-1) > contentH {
-		return nil, errTimelineScaledNoFit
+		return 0, false
 	}
-	stemmed := laneNeed[lane{true, 1}] > 0 || laneNeed[lane{false, 1}] > 0
+	stemmed := laneNeed[timelineScaledLane{true, 1}] > 0 || laneNeed[timelineScaledLane{false, 1}] > 0
 	if !stemmed {
 		// Crowded stops keep their gaps small: a stem must not break at one.
 		open := (timelineScaledFillFrac*contentH - sum) / float64(rows-1)
 		rowGap = math.Max(rowGap, math.Floor(math.Min(open, timelineScaledMaxGapPt)*ctx.GapScale()))
 	}
+	return rowGap, true
+}
 
-	// Columns: the segments between every edge a cell has.
+// timelineScaledSpan is the range of the track (0..1) a cell covers.
+type timelineScaledSpan struct{ from, to float64 }
+
+// timelineScaledCols are the grid columns: the segments between every edge a
+// cell has, and the segment range each box, dot and stem covers.
+type timelineScaledCols struct {
+	breaks         []float64
+	box, dot, stem []timelineScaledSpan
+	segs           int
+}
+
+func newTimelineScaledCols(boxes []timelineScaledBox, contentW, snapK float64) (*timelineScaledCols, bool) {
+	n := len(boxes)
 	bs := &timelineGanttBreakSet{list: []float64{0, 1}, trackW: contentW / snapK}
 	edge := func(pt float64) float64 { return bs.snap(math.Min(math.Max(pt, 0), contentW) / contentW) }
 	dotR := timelineScaledDotPt / 2
-	type span struct{ from, to float64 }
-	boxSpan := make([]span, n)
-	dotSpan := make([]span, n)
-	stemSpan := make([]span, n)
+	c := &timelineScaledCols{box: make([]timelineScaledSpan, n), dot: make([]timelineScaledSpan, n), stem: make([]timelineScaledSpan, n)}
 	for i, b := range boxes {
-		boxSpan[i] = span{edge(b.left), edge(b.right)}
-		dotSpan[i] = span{edge(b.x - dotR), edge(b.x + dotR)}
+		c.box[i] = timelineScaledSpan{edge(b.left), edge(b.right)}
+		c.dot[i] = timelineScaledSpan{edge(b.x - dotR), edge(b.x + dotR)}
 		if b.level > 0 {
-			stemSpan[i] = span{edge(b.x - timelineScaledStemPt/2), edge(b.x + timelineScaledStemPt/2)}
+			c.stem[i] = timelineScaledSpan{edge(b.x - timelineScaledStemPt/2), edge(b.x + timelineScaledStemPt/2)}
 		}
 	}
-	breaks := slices.Clone(bs.list)
-	slices.Sort(breaks)
-	breaks = slices.Compact(breaks)
-	segs := len(breaks) - 1
-	if segs > timelineScaledMaxCols {
-		return nil, errTimelineScaledNoFit
-	}
-	cols := make([]float64, segs)
+	c.breaks = slices.Clone(bs.list)
+	slices.Sort(c.breaks)
+	c.breaks = slices.Compact(c.breaks)
+	c.segs = len(c.breaks) - 1
+	return c, c.segs <= timelineScaledMaxCols
+}
+
+// widths are the column widths in percent.
+func (c *timelineScaledCols) widths() []float64 {
+	cols := make([]float64, c.segs)
 	for s := range cols {
-		cols[s] = (breaks[s+1] - breaks[s]) * 100
+		cols[s] = (c.breaks[s+1] - c.breaks[s]) * 100
 	}
-	at := func(f float64) int {
-		i, _ := slices.BinarySearch(breaks, f)
-		return min(i, segs)
-	}
-	type element struct {
-		from, to int
-		cell     *jsonschema.GridCellInput
-	}
-	build := func(els []element) []*jsonschema.GridCellInput {
-		slices.SortFunc(els, func(a, b element) int { return a.from - b.from })
-		var cells []*jsonschema.GridCellInput
-		cursor := 0
-		for _, e := range els {
-			if e.to <= e.from || e.from < cursor {
-				continue
-			}
-			if e.from > cursor {
-				cells = append(cells, &jsonschema.GridCellInput{ColSpan: e.from - cursor})
-			}
-			e.cell.ColSpan = e.to - e.from
-			cells = append(cells, e.cell)
-			cursor = e.to
-		}
-		if cursor < segs {
-			cells = append(cells, &jsonschema.GridCellInput{ColSpan: segs - cursor})
-		}
-		return cells
-	}
+	return cols
+}
 
-	// The axis: a dot at every stop's date, joined by a rule.
-	axisRow := func() jsonschema.GridRowInput {
-		var els []element
-		for i := range boxes {
-			els = append(els, element{at(dotSpan[i].from), at(dotSpan[i].to), &jsonschema.GridCellInput{
-				Fit: "contain", MaxHeight: timelineScaledDotPt,
-				Shape: &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, accent)), Line: noFill},
-			}})
-			if i+1 < n {
-				els = append(els, element{at(dotSpan[i].to), at(dotSpan[i+1].from), &jsonschema.GridCellInput{
-					MaxHeight: timelineRulePt,
-					Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, accent))},
-				}})
-			}
-		}
-		return jsonschema.GridRowInput{Cells: build(els), MinHeight: timelineScaledDotPt, MaxHeight: timelineScaledDotPt}
-	}
+// at is the segment index of a track position.
+func (c *timelineScaledCols) at(f float64) int {
+	i, _ := slices.BinarySearch(c.breaks, f)
+	return min(i, c.segs)
+}
 
+// timelineScaledElement is a cell and the segments it spans.
+type timelineScaledElement struct {
+	from, to int
+	cell     *jsonschema.GridCellInput
+}
+
+// build lays the elements left to right, an empty cell filling each gap.
+func (c *timelineScaledCols) build(els []timelineScaledElement) []*jsonschema.GridCellInput {
+	slices.SortFunc(els, func(a, b timelineScaledElement) int { return a.from - b.from })
+	var cells []*jsonschema.GridCellInput
+	cursor := 0
+	for _, e := range els {
+		if e.to <= e.from || e.from < cursor {
+			continue
+		}
+		if e.from > cursor {
+			cells = append(cells, &jsonschema.GridCellInput{ColSpan: e.from - cursor})
+		}
+		e.cell.ColSpan = e.to - e.from
+		cells = append(cells, e.cell)
+		cursor = e.to
+	}
+	if cursor < c.segs {
+		cells = append(cells, &jsonschema.GridCellInput{ColSpan: c.segs - cursor})
+	}
+	return cells
+}
+
+// timelineScaledLayout is the placed boxes and the lane rows they stand in.
+type timelineScaledLayout struct {
+	boxes         []timelineScaledBox
+	laneNeed      map[timelineScaledLane]float64
+	rowLanes      []timelineScaledLane
+	aboveRows     int
+	accent        string
+	cellOverrides map[int]any
+}
+
+// rows are the grid rows: the lanes above the axis, the axis, the lanes below.
+func (g timelineScaledLayout) rows(cols *timelineScaledCols) []jsonschema.GridRowInput {
 	var gridRows []jsonschema.GridRowInput
-	for ri, l := range rowLanes {
-		if ri == aboveRows {
-			gridRows = append(gridRows, axisRow())
+	for ri, l := range g.rowLanes {
+		if ri == g.aboveRows {
+			gridRows = append(gridRows, g.axisRow(cols))
 		}
-		var els []element
-		for i, b := range boxes {
-			switch {
-			case b.above == l.above && b.level == l.level:
-				text := b.text
-				if l.above {
-					text = anchorText(text, "b")
-				}
-				cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
-				applyCellOverride(cell, cellOverrides, i, accent, "top", 4)
-				els = append(els, element{at(boxSpan[i].from), at(boxSpan[i].to), cell})
-			case b.above == l.above && b.level > l.level:
-				els = append(els, element{at(stemSpan[i].from), at(stemSpan[i].to), &jsonschema.GridCellInput{
-					Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: "dk1", Alpha: 40}.fillJSON()},
-				}})
-			}
-		}
-		h := laneNeed[l]
-		gridRows = append(gridRows, jsonschema.GridRowInput{Cells: build(els), MinHeight: h, MaxHeight: h})
+		h := g.laneNeed[l]
+		gridRows = append(gridRows, jsonschema.GridRowInput{Cells: cols.build(g.laneElements(cols, l)), MinHeight: h, MaxHeight: h})
 	}
-	if aboveRows == len(rowLanes) { // nothing below the axis
-		gridRows = append(gridRows, axisRow())
+	if g.aboveRows == len(g.rowLanes) { // nothing below the axis
+		gridRows = append(gridRows, g.axisRow(cols))
 	}
+	return gridRows
+}
 
-	colsJSON, err := json.Marshal(cols)
-	if err != nil {
-		return nil, fmt.Errorf("timeline-horizontal: marshal scaled columns: %w", err)
+// laneElements are the boxes standing in lane l and the stems of the
+// second-level boxes that pass through it.
+func (g timelineScaledLayout) laneElements(cols *timelineScaledCols, l timelineScaledLane) []timelineScaledElement {
+	var els []timelineScaledElement
+	for i, b := range g.boxes {
+		switch {
+		case b.above == l.above && b.level == l.level:
+			text := b.text
+			if l.above {
+				text = anchorText(text, "b")
+			}
+			cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
+			applyCellOverride(cell, g.cellOverrides, i, g.accent, "top", 4)
+			els = append(els, timelineScaledElement{cols.at(cols.box[i].from), cols.at(cols.box[i].to), cell})
+		case b.above == l.above && b.level > l.level:
+			els = append(els, timelineScaledElement{cols.at(cols.stem[i].from), cols.at(cols.stem[i].to), &jsonschema.GridCellInput{
+				Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: "dk1", Alpha: 40}.fillJSON()},
+			}})
+		}
 	}
-	return &jsonschema.ShapeGridInput{
-		Columns:       colsJSON,
-		ColGap:        timelineGanttColGapPt,
-		RowGap:        rowGap,
-		Rows:          gridRows,
-		VerticalAlign: GridVerticalAlignDefault,
-	}, nil
+	return els
+}
+
+// axisRow is the axis: a dot at every stop's date, joined by a rule.
+func (g timelineScaledLayout) axisRow(cols *timelineScaledCols) jsonschema.GridRowInput {
+	var els []timelineScaledElement
+	for i := range g.boxes {
+		els = append(els, timelineScaledElement{cols.at(cols.dot[i].from), cols.at(cols.dot[i].to), &jsonschema.GridCellInput{
+			Fit: "contain", MaxHeight: timelineScaledDotPt,
+			Shape: &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, g.accent)), Line: noFill},
+		}})
+		if i+1 < len(g.boxes) {
+			els = append(els, timelineScaledElement{cols.at(cols.dot[i].to), cols.at(cols.dot[i+1].from), &jsonschema.GridCellInput{
+				MaxHeight: timelineRulePt,
+				Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, g.accent))},
+			}})
+		}
+	}
+	return jsonschema.GridRowInput{Cells: cols.build(els), MinHeight: timelineScaledDotPt, MaxHeight: timelineScaledDotPt}
 }
 
 // anchorText returns a text object with its vertical anchor set.

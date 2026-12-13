@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // Native diagrams, tables and charts on a dark page (go-slide-creator-0q0io).
@@ -102,48 +103,10 @@ func darkenNativeXML(xml string, d *patterns.DarkCanvas) string {
 
 func darkenShape(sp string, d *patterns.DarkCanvas) string {
 	surface := d.Page()
-	spPr := darkSpPrRE.FindString(sp)
 	hasText := strings.Contains(sp, "<a:t>")
 	keptFill := false
-	if spPr != "" {
-		head := spPr
-		if i := strings.Index(head, "<a:ln"); i >= 0 {
-			head = head[:i]
-		}
-		if m := darkFillRE.FindStringSubmatch(head); m != nil {
-			tone := patterns.SurfaceTone{Color: m[2]}
-			if m[1] == "srgbClr" {
-				tone.Color = "#" + m[2]
-			}
-			opaque := true
-			for _, mod := range darkModRE.FindAllStringSubmatch(m[3], -1) {
-				v, _ := strconv.Atoi(mod[2])
-				switch mod[1] {
-				case "lumMod":
-					tone.LumMod = v
-				case "lumOff":
-					tone.LumOff = v
-				case "tint":
-					tone.Tint = v
-				case "shade":
-					tone.Shade = v
-				case "alpha":
-					opaque = v >= 50000
-				}
-			}
-			if opaque {
-				if repl, ok := d.Surface(tone, hasText); ok {
-					newFill := nativeToneFillXML(repl)
-					newSpPr := strings.Replace(spPr, m[0], newFill, 1)
-					sp = strings.Replace(sp, spPr, newSpPr, 1)
-					if c, ok := d.Resolve(repl); ok {
-						surface = c
-					}
-				} else {
-					keptFill = true
-				}
-			}
-		}
+	if spPr := darkSpPrRE.FindString(sp); spPr != "" {
+		sp, surface, keptFill = darkenShapeFill(sp, spPr, d, hasText)
 	}
 	if keptFill || !hasText {
 		return sp
@@ -165,6 +128,61 @@ func darkenShape(sp string, d *patterns.DarkCanvas) string {
 		}
 		return fmt.Sprintf(`%s<a:solidFill><a:schemeClr val="%s"/></a:solidFill>`, m[1], repl)
 	})
+}
+
+// darkenShapeFill replaces the pale fill of one shape with a step of the dark
+// page. It returns the shape XML, the surface its text sits on, and whether
+// the fill was kept (an opaque fill the page has no step for).
+func darkenShapeFill(sp, spPr string, d *patterns.DarkCanvas, hasText bool) (string, svggen.Color, bool) {
+	surface := d.Page()
+	head := spPr
+	if i := strings.Index(head, "<a:ln"); i >= 0 {
+		head = head[:i]
+	}
+	m := darkFillRE.FindStringSubmatch(head)
+	if m == nil {
+		return sp, surface, false
+	}
+	tone, opaque := darkFillTone(m)
+	if !opaque {
+		return sp, surface, false
+	}
+	repl, ok := d.Surface(tone, hasText)
+	if !ok {
+		return sp, surface, true
+	}
+	newSpPr := strings.Replace(spPr, m[0], nativeToneFillXML(repl), 1)
+	sp = strings.Replace(sp, spPr, newSpPr, 1)
+	if c, ok := d.Resolve(repl); ok {
+		surface = c
+	}
+	return sp, surface, false
+}
+
+// darkFillTone reads the tone of a solid fill match (darkFillRE) and whether
+// it is opaque enough to be a surface (alpha of 50% or more).
+func darkFillTone(m []string) (tone patterns.SurfaceTone, opaque bool) {
+	tone = patterns.SurfaceTone{Color: m[2]}
+	if m[1] == "srgbClr" {
+		tone.Color = "#" + m[2]
+	}
+	opaque = true
+	for _, mod := range darkModRE.FindAllStringSubmatch(m[3], -1) {
+		v, _ := strconv.Atoi(mod[2])
+		switch mod[1] {
+		case "lumMod":
+			tone.LumMod = v
+		case "lumOff":
+			tone.LumOff = v
+		case "tint":
+			tone.Tint = v
+		case "shade":
+			tone.Shade = v
+		case "alpha":
+			opaque = v >= 50000
+		}
+	}
+	return tone, opaque
 }
 
 func nativeToneFillXML(t patterns.SurfaceTone) string {
