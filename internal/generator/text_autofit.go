@@ -64,6 +64,10 @@ type autofitConfig struct {
 	// typeScale is the deck's type_scale; it shifts the body target within
 	// the density policy's range (BodySizeForScale).
 	typeScale string
+	// frame is the slide's frame scale (shapegrid.FrameScaleFor, 0 and 1 the
+	// standard frame): the density policy's sizes are set for the standard
+	// slide and scale with it (go-slide-creator-cm96b).
+	frame float64
 	// authoredFontSizeHPt is applied to generated runs before measurement,
 	// so autofit uses the same size the output PPTX will actually render.
 	authoredFontSizeHPt int
@@ -77,6 +81,10 @@ type autofitConfig struct {
 
 func withLeadParagraphs(n int) autofitOption {
 	return func(c *autofitConfig) { c.leadParagraphs = n }
+}
+
+func withFrameScale(k float64) autofitOption {
+	return func(c *autofitConfig) { c.frame = k }
 }
 
 func withBodyTypeScale(scale string) autofitOption {

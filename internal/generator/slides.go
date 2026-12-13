@@ -299,6 +299,9 @@ type ContentItem struct {
 	// (go-slide-creator-gndpw), not only when the header heuristic agrees.
 	ColumnHeader bool
 	linkMarker   string // Temporary run relationship marker, resolved during slide writing
+	// subtitleFrom is the 1-based index of the first paragraph of a subtitle
+	// folded into this title (foldSubtitleIntoTitle); 0 for none.
+	subtitleFrom int
 }
 
 // LinkSpec targets either an external URL or a slide in the same deck.

@@ -42,11 +42,22 @@ func TestFrameScaleForDerivation(t *testing.T) {
 }
 
 func TestFrameScaleIsOneForShippedSizes(t *testing.T) {
-	// 13.33x7.5 (nine shipped templates but business-template) and 14.7x8.27.
-	for _, s := range [][2]int64{{12192000, 6858000}, {13439775, 7559675}, {9144000, 6858000}, {9144000, 5143500}} {
+	// 13.33x7.5 (eight shipped templates) and 14.7x8.27 (business-template).
+	// A 10x5.63in page is a smaller canvas and takes the scale (0o55f).
+	for _, s := range [][2]int64{{12192000, 6858000}, {13439775, 7559675}, {9144000, 6858000}} {
 		if k := FrameScaleFor(s[0], s[1], 20); k != 1 {
 			t.Errorf("%v: k=%v", s, k)
 		}
+	}
+}
+
+func TestFrameScaleScalesTenInchWidescreen(t *testing.T) {
+	if k := FrameScaleFor(9144000, 5143500, 20); k >= 1 || k < 0.7 {
+		t.Errorf("10in page: k=%v, want a scale below 1", k)
+	}
+	// The template's own body size does not lift a smaller canvas.
+	if a, b := FrameScaleFor(9144000, 5143500, 20), FrameScaleFor(9144000, 5143500, 0); a != b {
+		t.Errorf("body size moved a small canvas: %v vs %v", a, b)
 	}
 }
 

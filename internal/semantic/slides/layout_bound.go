@@ -61,6 +61,11 @@ type KindLayout struct {
 	// takeaway and / or a source line: the generator cuts every content
 	// frame to it. It is nil where the layout's frames are not known.
 	BandBottom func(takeaway string, hasSource bool) (limit int64, ok bool)
+	// RuleCrossesBand reports whether a rule the layout draws (a column
+	// separator) runs through the zone a takeaway band or source line takes
+	// below the content frame: the band would be drawn across it. It is nil
+	// where the layout's rules are not known (go-slide-creator-zslnv).
+	RuleCrossesBand func(takeaway string, hasSource bool) bool
 }
 
 // withoutFillGate is the layout with the share of its frame the text must fill
@@ -598,8 +603,21 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	bestMisses, bestUnused := -1, -1
 	var fit BindOutcome
 	hasSource := strField(in.Body, "source") != ""
+	// The band's text: the takeaway, or the bottom line a summary writes as one.
+	bandText := in.Takeaway
+	for _, f := range authored {
+		if bandText == "" && f.Slot == slideTakeaway {
+			bandText = f.Text
+		}
+	}
 	for _, l := range candidates {
 		l = l.BelowBand(in.Takeaway, hasSource)
+		if only == "" && l.RuleCrossesBand != nil && (bandText != "" || hasSource) && l.RuleCrossesBand(bandText, hasSource) {
+			// The slide keeps its drawn form: a band across the layout's own
+			// column rules is a collision the author cannot clear.
+			bestMisses = recordNearestRefusal(&out, bestMisses, l, nil, "the layout draws rules through the zone of the takeaway band and source line")
+			continue
+		}
 		fields, folded := foldMissingSlots(l, kind, mergeTextSlots(l, authored))
 		fields, folded = foldChartInsight(l, kind, in, fields, folded)
 		missing, other := layoutMisfit(l, fields, binder, count)

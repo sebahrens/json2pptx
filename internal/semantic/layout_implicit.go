@@ -733,6 +733,20 @@ func withBandBottom(analysis *types.TemplateAnalysis, cat slides.KindLayouts) {
 				frame := template.ResolveChromeFrameForTakeaway(lm, nil, analysis.SlideWidth, analysis.SlideHeight, takeaway, hasSource)
 				return frame.Content.Bottom(), frame.Fits
 			}
+			if len(lm.RuleRegions) > 0 {
+				list[i].RuleCrossesBand = func(takeaway string, hasSource bool) bool {
+					frame := template.ResolveChromeFrameForTakeaway(lm, nil, analysis.SlideWidth, analysis.SlideHeight, takeaway, hasSource)
+					return frame.Fits && ruleCrosses(lm.RuleRegions, frame.Content.Bottom())
+				}
+			}
 		}
 	}
+}
+
+// ruleCrosses reports a rule that starts above y and ends below it: drawn
+// through the horizontal line a takeaway band or source line starts at.
+func ruleCrosses(rules []types.DecorRegion, y int64) bool {
+	return slices.ContainsFunc(rules, func(r types.DecorRegion) bool {
+		return r.Y < y && r.Y+r.Height > y
+	})
 }
