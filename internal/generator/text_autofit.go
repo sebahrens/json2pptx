@@ -215,34 +215,8 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 		emitBodySizeFinding(&cfg, 100000)
 		return
 	}
-	// Titles are a single statement: never trim paragraphs. When the title
-	// cannot fit even at the minimum scale, keep the maximum reduction and
-	// report TITLE_OVERFLOW so the author shortens it.
 	if cfg.isTitle {
-		var brokenWord string
-		if cfg.sectionTitle {
-			result, brokenWord = capScaleForLongestWord(shape, params, result, &cfg)
-		}
-		if cfg.findings != nil {
-			if cfg.sectionTitle && (result.Overflow || result.LnSpcReduction > 0) {
-				*cfg.findings = append(*cfg.findings, newSectionTitleFloorFinding(cfg.findingPath, strings.Join(texts, " "), params, brokenWord))
-			} else if result.Overflow {
-				*cfg.findings = append(*cfg.findings, newTitleOverflowFinding(cfg.findingPath, strings.Join(texts, " "), params, result))
-			}
-		}
-		// Bake the fit into explicit sizes / line spacing. Ordinary titles
-		// retain normAutofit as a safety net; divider titles disable further
-		// renderer shrink so the 28pt floor remains stable.
-		bakeTitleFit(shape, params, result)
-		balanceTitleLines(shape, params, result, &cfg)
-		emitReadabilityFinding(&cfg, shape, params, result, len(shape.TextBody.Paragraphs))
-		if cfg.sectionTitle {
-			// Keep the measured font size stable across renderers. A bare
-			// normAutofit can silently shrink below the floor on re-open.
-			bp.Inner += `<a:noAutofit/>`
-		} else {
-			bp.Inner += `<a:normAutofit/>`
-		}
+		fitTitleShape(shape, params, result, texts, &cfg)
 		return
 	}
 
@@ -269,6 +243,37 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	emitReadabilityFinding(&cfg, shape, params, result, len(shape.TextBody.Paragraphs))
 	emitBodySizeFinding(&cfg, result.FontScale)
 	bp.Inner += buildNormAutofitElement(result)
+}
+
+// fitTitleShape fits a title: a single statement, so paragraphs are never
+// trimmed. When the title cannot fit even at the minimum scale, the maximum
+// reduction is kept and TITLE_OVERFLOW reported so the author shortens it.
+func fitTitleShape(shape *shapeXML, params textfit.Params, result textfit.FitResult, texts []string, cfg *autofitConfig) {
+	bp := shape.TextBody.BodyProperties
+	var brokenWord string
+	if cfg.sectionTitle {
+		result, brokenWord = capScaleForLongestWord(shape, params, result, cfg)
+	}
+	if cfg.findings != nil {
+		if cfg.sectionTitle && (result.Overflow || result.LnSpcReduction > 0) {
+			*cfg.findings = append(*cfg.findings, newSectionTitleFloorFinding(cfg.findingPath, strings.Join(texts, " "), params, brokenWord))
+		} else if result.Overflow {
+			*cfg.findings = append(*cfg.findings, newTitleOverflowFinding(cfg.findingPath, strings.Join(texts, " "), params, result))
+		}
+	}
+	// Bake the fit into explicit sizes / line spacing. Ordinary titles
+	// retain normAutofit as a safety net; divider titles disable further
+	// renderer shrink so the 28pt floor remains stable.
+	bakeTitleFit(shape, params, result)
+	balanceTitleLines(shape, params, result, cfg)
+	emitReadabilityFinding(cfg, shape, params, result, len(shape.TextBody.Paragraphs))
+	if cfg.sectionTitle {
+		// Keep the measured font size stable across renderers. A bare
+		// normAutofit can silently shrink below the floor on re-open.
+		bp.Inner += `<a:noAutofit/>`
+	} else {
+		bp.Inner += `<a:normAutofit/>`
+	}
 }
 
 // letterSpacingRegexp finds the first spc (character spacing) attribute in a

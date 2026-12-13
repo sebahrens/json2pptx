@@ -28,8 +28,6 @@ import (
 // differs, the arrangement and the type ladder read the same relative to the
 // slide on every canvas, and k = 1 never takes this path.
 const (
-	// frameRefHeightPt is the height of the reference slide in points.
-	frameRefHeightPt = 540.0
 	// frameBandLow and frameBandHigh bound the slide sizes (relative to the
 	// reference) that keep the reference frame: a template within them is
 	// laid out as designed (and a slightly larger one by the canvas scale).

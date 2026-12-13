@@ -272,20 +272,10 @@ func recolourText(ctx ExpandContext, node any, surface svggen.Color, minContrast
 			if !ok {
 				c = "dk1"
 			}
-			if ink, iok := resolveThemeColor(ctx, c); iok && ink.ContrastWith(surface) < minContrast {
-				if repl := inkOnSurface(ctx, c, surface, minContrast); repl != c {
-					v["color"] = repl
-					changed = true
-				}
-			}
+			changed = recolourInk(ctx, v, c, surface, minContrast)
 		} else if m, ok := v["color"].(map[string]any); ok {
 			if c, ok := m["color"].(string); ok {
-				if ink, iok := resolveThemeColor(ctx, c); iok && ink.ContrastWith(surface) < minContrast {
-					if repl := inkOnSurface(ctx, c, surface, minContrast); repl != c {
-						m["color"] = repl
-						changed = true
-					}
-				}
+				changed = recolourInk(ctx, m, c, surface, minContrast)
 			}
 		}
 		for k, child := range v {
@@ -301,6 +291,21 @@ func recolourText(ctx ExpandContext, node any, surface svggen.Color, minContrast
 		}
 	}
 	return changed
+}
+
+// recolourInk sets holder's "color" to the ink that reads on surface when the
+// theme colour c misses minContrast there, and reports whether it did.
+func recolourInk(ctx ExpandContext, holder map[string]any, c string, surface svggen.Color, minContrast float64) bool {
+	ink, ok := resolveThemeColor(ctx, c)
+	if !ok || ink.ContrastWith(surface) >= minContrast {
+		return false
+	}
+	repl := inkOnSurface(ctx, c, surface, minContrast)
+	if repl == c {
+		return false
+	}
+	holder["color"] = repl
+	return true
 }
 
 // inkOnSurface is the replacement for ink c on surface: a brand accent steps to

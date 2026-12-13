@@ -330,7 +330,10 @@ func composeLeafBounds(c *ComposeInput, bounds []patterns.LayoutBounds, ctx patt
 	}
 	return out
 }
-func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, bounds []patterns.LayoutBounds) ([]float64, error) {
+
+// composeAxisPt is the length (pt) the panes of c share: the content height,
+// or the width side by side, less the seams.
+func composeAxisPt(c *ComposeInput, ctx patterns.ExpandContext) float64 {
 	axis := float64(ctx.LayoutBounds.Height) / types.EMUPerPoint
 	if c.Direction == "horizontal" {
 		axis = float64(ctx.LayoutBounds.Width) / types.EMUPerPoint
@@ -338,6 +341,28 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 	for _, g := range composeSeams(c, ctx) {
 		axis -= g
 	}
+	return axis
+}
+
+// composeSegmentNeed is the height (pt) a segment's grid needs at its bounds
+// plus its heading, caption and frame.
+func composeSegmentNeed(s SegmentInput, grid *jsonschema.ShapeGridInput, bounds patterns.LayoutBounds, ctx patterns.ExpandContext) (float64, error) {
+	width := float64(bounds.Width) / types.EMUPerPoint
+	need, err := composeNaturalHeight(grid, width, ctx)
+	if s.Heading != "" || s.Caption != "" {
+		need += composePaneTextHeight(s.Heading, 18, true, width, ctx) + composePaneTextHeight(s.Caption, 10, false, width, ctx) + 2*float64(subGridInsetEMU)/types.EMUPerPoint
+		if s.Heading != "" {
+			need += ctx.Gap(4)
+		}
+		if s.Caption != "" {
+			need += ctx.Gap(4)
+		}
+	}
+	return need, err
+}
+
+func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, bounds []patterns.LayoutBounds) ([]float64, error) {
+	axis := composeAxisPt(c, ctx)
 	if axis <= 0 {
 		return nil, fmt.Errorf("FIT_OVERFLOW: compose seams exhaust content area")
 	}
@@ -348,16 +373,7 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 	implicit := 0
 	needs := make([]float64, len(grids))
 	for i, s := range c.Segments {
-		need, err := composeNaturalHeight(grids[i], float64(bounds[i].Width)/types.EMUPerPoint, ctx)
-		if s.Heading != "" || s.Caption != "" {
-			need += composePaneTextHeight(s.Heading, 18, true, float64(bounds[i].Width)/types.EMUPerPoint, ctx) + composePaneTextHeight(s.Caption, 10, false, float64(bounds[i].Width)/types.EMUPerPoint, ctx) + 2*float64(subGridInsetEMU)/types.EMUPerPoint
-			if s.Heading != "" {
-				need += ctx.Gap(4)
-			}
-			if s.Caption != "" {
-				need += ctx.Gap(4)
-			}
-		}
+		need, err := composeSegmentNeed(s, grids[i], bounds[i], ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -369,7 +385,7 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 		case s.Size == "content":
 			// Side by side the size is the width the content needs, not its height.
 			if c.Direction == "horizontal" {
-				need = composeWidthNeed(grids[i], axis, axis, ctx, composeWidthGrow(c, axis))
+				need = composeWidthNeed(grids[i], axis, ctx, composeWidthGrow(c, axis))
 			}
 			sizes[i] = (need + 2*float64(subGridInsetEMU)/types.EMUPerPoint) / axis * 100
 			remaining -= sizes[i]
@@ -399,7 +415,7 @@ func measuredComposeShares(c *ComposeInput, ctx patterns.ExpandContext, grids []
 	if fin, ok := composeFiniteShares(c, ctx, grids, bounds, needs, axis); ok {
 		return fin, nil
 	}
-	if wide, ok := composeHorizontalShares(c, ctx, grids, bounds, sizes, remaining, axis); ok {
+	if wide, ok := composeHorizontalShares(c, ctx, grids, sizes, remaining, axis); ok {
 		sizes = wide
 	} else if elastic, ok := composeElasticShares(c, ctx, grids, bounds, sizes, needs, remaining, axis); ok {
 		sizes = elastic
@@ -469,7 +485,7 @@ func composeElasticShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*
 		h[n] = sub[n].min
 	}
 	if room > 0 {
-		h, _ = growStackPanes(sub, room)
+		h = growStackPanes(sub, room)
 	}
 	left, elastic := remaining, 0
 	for n, i := range idx {
@@ -779,15 +795,6 @@ func measureComposeRowCells(r int, row jsonschema.GridRowInput, cols []float64, 
 	return nil
 }
 
-func composeAllFixed(c *ComposeInput) bool {
-	for _, s := range c.Segments {
-		if s.SizePct <= 0 {
-			return false
-		}
-	}
-	return true
-}
-
 // Side by side, a pane's width follows what its content needs. The need is
 // the narrowest width at which the content stays within composeWidthReflow of
 // the height it takes at the full width, i.e. wraps no line it did not wrap
@@ -803,8 +810,8 @@ const (
 )
 
 // composeWidthNeed is the width (pt) a pane's grid holds its content in.
-func composeWidthNeed(g *jsonschema.ShapeGridInput, full, hi float64, ctx patterns.ExpandContext, grow float64) float64 {
-	w := composeWidthReflowNeed(g, full, hi, ctx, grow)
+func composeWidthNeed(g *jsonschema.ShapeGridInput, hi float64, ctx patterns.ExpandContext, grow float64) float64 {
+	w := composeWidthReflowNeed(g, hi, ctx, grow)
 	for _, row := range g.Rows {
 		for _, cell := range row.Cells {
 			if cell != nil && cell.Table != nil {
@@ -838,7 +845,7 @@ func composeTableWidthPt(t *jsonschema.TableInput, fontPt float64) float64 {
 	return total
 }
 
-func composeWidthReflowNeed(g *jsonschema.ShapeGridInput, full, hi float64, ctx patterns.ExpandContext, grow float64) float64 {
+func composeWidthReflowNeed(g *jsonschema.ShapeGridInput, hi float64, ctx patterns.ExpandContext, grow float64) float64 {
 	cols := 1
 	if c, err := resolveColumnsDTO(g.Columns, g.Rows); err == nil {
 		cols = len(c)
@@ -876,7 +883,7 @@ func composeWidthReflowNeed(g *jsonschema.ShapeGridInput, full, hi float64, ctx 
 // composeHorizontalShares splits the implicit width of a side-by-side
 // compose by measured need. It reports false for any other stack, for
 // smart_compose (its own density shares) and when a pane cannot be measured.
-func composeHorizontalShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, bounds []patterns.LayoutBounds, sizes []float64, remaining, axis float64) ([]float64, bool) {
+func composeHorizontalShares(c *ComposeInput, ctx patterns.ExpandContext, grids []*jsonschema.ShapeGridInput, sizes []float64, remaining, axis float64) ([]float64, bool) {
 	if c.Direction != "horizontal" || c.SmartCompose {
 		return nil, false
 	}
@@ -891,7 +898,7 @@ func composeHorizontalShares(c *ComposeInput, ctx patterns.ExpandContext, grids 
 			elastic++
 			continue
 		}
-		w := composeWidthNeed(grids[i], axis, axis*remaining/100-frame, ctx, composeWidthGrow(c, axis))
+		w := composeWidthNeed(grids[i], axis*remaining/100-frame, ctx, composeWidthGrow(c, axis))
 		need[i] = math.Max(w+frame, axis*composeWidthMinPct/100)
 		sum += need[i]
 		content++

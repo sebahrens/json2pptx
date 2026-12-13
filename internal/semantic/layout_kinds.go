@@ -120,15 +120,9 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		if len(cat[kind]) == 0 || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}
-		slideCat := cat
-		if kind == string(KindChartInsight) && !(ir.ChartOutput == "native" && slides.NativeChartSlide(si.Body)) {
-			// A chart in a body placeholder is an editable chart only when the
-			// deck asks for native output and the chart is one that can be.
-			slideCat = maps.Clone(cat)
-			slideCat[kind] = slides.WithoutNativeChart(cat[kind])
-			if len(slideCat[kind]) == 0 {
-				continue
-			}
+		slideCat, ok := slideKindCatalog(ir, si, kind, cat)
+		if !ok {
+			continue
 		}
 		in := slides.Input{
 			SourceIndex: si.SourceIndex,
@@ -167,21 +161,7 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			continue
 		}
 		if out.Slide == nil {
-			d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
-			d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
-			if out.Near != "" && !implicitLayout(slideCat[kind], out.Near) {
-				// The layout is one field away: say which, as a warning an
-				// agent will read, not an info it will skim past.
-				drop := strings.Join(out.Drop, ", ")
-				d.Severity = diagnostics.SeverityWarning
-				d.Message = fmt.Sprintf("%s slide rendered with its pattern: template layout %q has no slot for %s; drop %s to render the slide on that layout", kind, out.Near, drop, drop)
-				d.Details["layout_id"] = out.Near
-				d.Details["drop_fields"] = out.Drop
-			} else if named != "" {
-				d.Severity = diagnostics.SeverityWarning
-				d.Message = fmt.Sprintf("%s slide rendered with its pattern: the requested layout %q does not fit (%s)", kind, named, out.Reason)
-			}
-			result.Diagnostics = append(result.Diagnostics, d)
+			result.Diagnostics = append(result.Diagnostics, layoutMissDiagnostic(d, kind, named, out, slideCat[kind]))
 			continue
 		}
 		finishCompiledSlide(ir, si, out.Slide, out.Links, i)
@@ -192,6 +172,40 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		// would drop is reported on the miss path above.
 	}
 	return moved
+}
+
+// slideKindCatalog is the catalog a slide binds against. A chart in a body
+// placeholder is an editable chart only when the deck asks for native output
+// and the chart is one that can be, so otherwise the native layouts are left
+// out; false when none remain.
+func slideKindCatalog(ir *DeckIR, si *SlideIR, kind string, cat slides.KindLayouts) (slides.KindLayouts, bool) {
+	if kind != string(KindChartInsight) || (ir.ChartOutput == "native" && slides.NativeChartSlide(si.Body)) {
+		return cat, true
+	}
+	slideCat := maps.Clone(cat)
+	slideCat[kind] = slides.WithoutNativeChart(cat[kind])
+	return slideCat, len(slideCat[kind]) > 0
+}
+
+// layoutMissDiagnostic completes d, the route finding of a slide no bound
+// layout took: an info for a plain miss, a warning when a layout is one field
+// away or the author named the layout.
+func layoutMissDiagnostic(d diagnostics.Diagnostic, kind, named string, out slides.BindOutcome, layouts []slides.KindLayout) diagnostics.Diagnostic {
+	d.Message = fmt.Sprintf("%s slide rendered with its pattern: no layout bound to this kind fits (%s)", kind, out.Reason)
+	d.Details = map[string]any{"route": "pattern", "reason": out.Reason}
+	if out.Near != "" && !implicitLayout(layouts, out.Near) {
+		// The layout is one field away: say which, as a warning an
+		// agent will read, not an info it will skim past.
+		drop := strings.Join(out.Drop, ", ")
+		d.Severity = diagnostics.SeverityWarning
+		d.Message = fmt.Sprintf("%s slide rendered with its pattern: template layout %q has no slot for %s; drop %s to render the slide on that layout", kind, out.Near, drop, drop)
+		d.Details["layout_id"] = out.Near
+		d.Details["drop_fields"] = out.Drop
+	} else if named != "" {
+		d.Severity = diagnostics.SeverityWarning
+		d.Message = fmt.Sprintf("%s slide rendered with its pattern: the requested layout %q does not fit (%s)", kind, named, out.Reason)
+	}
+	return d
 }
 
 // closingAsksKind is the catalog key of a closing slide's bullets on a content
