@@ -278,14 +278,11 @@ func (c *consultingCanvas) growsTableType() bool {
 	return (c.name == "raci-matrix" || c.name == "status-board") && c.ctx.growsType()
 }
 
-// raciHeaderStep is the header size the generator sets for a table at body
-// size bodyPt: 11/12 of it, never below the 12pt floor.
-func raciHeaderStep(bodyPt float64) float64 { return math.Max(bodyPt*11/12, 12) }
-
 // fitRACIHeaders sizes the role columns to their longest header word and caps
 // the table's growth at the largest body step whose header still holds every
-// word whole beside an activity column of at least 1.5 weights: a header never
-// breaks inside a word (go-slide-creator-9wd7b). It returns that step, and a
+// word whole beside an activity column that holds its longest label word (1.5
+// weights when that costs no step, never under 1): a header never breaks
+// inside a word (go-slide-creator-9wd7b, go-slide-creator-bi7mi). It returns that step, and a
 // refusal naming the role and the length that fits when no step holds the
 // words even at 12pt.
 func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
@@ -307,11 +304,13 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 		}
 	}
 	total := c.w * types.EMUPerPoint
+	// The generator sets the header at the table's size (the pattern's minimum
+	// font size is the body step), so a word is measured at the step itself.
 	need := func(bodyPt float64) (float64, string, int) {
 		widest, word, role := 0.0, "", 0
 		for i, h := range c.table.Headers[1:] {
 			for _, w := range strings.Fields(h) {
-				if m, err := textfit.MeasureStyledLineWidth(w, c.ctx.Theme.BodyFont, raciHeaderStep(bodyPt), true); err == nil {
+				if m, err := textfit.MeasureStyledLineWidth(w, c.ctx.Theme.BodyFont, bodyPt, true); err == nil {
 					if x := float64(m)*1.08 + 2*91440; x > widest {
 						widest, word, role = x, w, i
 					}
@@ -320,18 +319,48 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 		}
 		return widest, word, role
 	}
-	const minActivity = 1.5
-	for _, f := range steps {
-		w, _, _ := need(f)
-		room := total/math.Max(w, 1) - float64(n)
-		if room >= minActivity {
-			c.table.ColumnWidths[0] = math.Min(c.table.ColumnWidths[0], room)
-			c.table.MaxFontSize = int(f * 100)
-			return f, nil
+	// An activity label wraps at spaces, so its column only has to hold the
+	// label's longest word; it is never narrower than one role column.
+	activityWord := func(bodyPt float64) float64 {
+		widest := 0.0
+		for _, row := range c.table.Rows {
+			for _, w := range strings.Fields(row[0].Content) {
+				if m, err := textfit.MeasureStyledLineWidth(w, c.ctx.Theme.BodyFont, bodyPt, false); err == nil {
+					widest = math.Max(widest, float64(m)*1.08+2*91440)
+				}
+			}
 		}
+		return widest
+	}
+	const minActivity = 1.5
+	// pick is the largest step whose header holds every word beside an
+	// activity column of at least floor weights (floor 0: the label's longest
+	// word at that step, and one role column).
+	pick := func(floor float64) (float64, float64) {
+		for _, f := range steps {
+			w, _, _ := need(f)
+			room := total/math.Max(w, 1) - float64(n)
+			need := floor
+			if need == 0 {
+				need = math.Max(1, activityWord(f)/math.Max(w, 1))
+			}
+			if room >= need {
+				return f, room
+			}
+		}
+		return 0, 0
+	}
+	f, room := pick(minActivity)
+	if relaxed, r := pick(0); relaxed > f {
+		f, room = relaxed, r
+	}
+	if f > 0 {
+		c.table.ColumnWidths[0] = math.Min(c.table.ColumnWidths[0], room)
+		c.table.MaxFontSize = int(f * 100)
+		return f, nil
 	}
 	w, word, role := need(scaleBodyPt)
-	fits := total/(minActivity+float64(n)) - 2*91440
+	fits := total/(1+float64(n)) - 2*91440
 	maxChars := max(int(float64(runeLen(word))*fits/math.Max(w-2*91440, 1)), 3)
 	err := c.refuseError(fmt.Sprintf("role header word %q does not fit its column at 12pt with %d roles", word, n))
 	err.Path = fmt.Sprintf("values.roles[%d]", role)
