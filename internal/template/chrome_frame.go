@@ -435,6 +435,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	}
 	bareLeft, bareRight := left, right
 	left, right = excludeSideDecor(decorLayout, left, right, top, y, w, h)
+	left, right, top = excludeCornerArt(decorLayout, left, right, top, y, w, h)
 	frame.SideDecorInset = left != bareLeft || right != bareRight
 	// A template grid's margin_pct (go-slide-creator-5ms8c) narrows the
 	// content column — and with it placeholder charts, tables and bodies
@@ -564,6 +565,53 @@ func isSidePanel(layout *types.LayoutMetadata, decor types.DecorRegion, slideWid
 		}
 	}
 	return true
+}
+
+// excludeCornerArt clears a logo-sized block of artwork (up to a quarter of the
+// slide wide and 30% tall) that sits in a corner of the
+// content area (a school logo, bottom right): too short to be side art, yet
+// drawn text under it is covered. Of the cuts that clear it, it takes the one
+// that gives up the least area: a column cut past art in the left or right
+// half (full height kept, which a 5.6in page cannot spare), or a top cut under
+// art that hangs into the top of the area. The column keeps minSideFrameWidthPct
+// of the slide and the area keeps 60% of its height (go-slide-creator-9sqbc).
+func excludeCornerArt(layout *types.LayoutMetadata, left, right, top, bottom, slideWidth, slideHeight int64) (int64, int64, int64) {
+	if layout == nil || bottom <= top {
+		return left, right, top
+	}
+	gap := min(slideWidth, slideHeight) * 26 / 1000
+	minWidth := slideWidth * minSideFrameWidthPct / 100
+	for _, d := range layout.DecorRegions {
+		// A speck, a rule, a broad panel or a tall side art are other rules'.
+		if d.Width*50 < slideWidth || d.Height*50 < slideHeight || d.Width*1000*d.Height < slideWidth*slideHeight ||
+			d.Width*100 > slideWidth*25 || d.Height*10 > slideHeight*3 {
+			continue
+		}
+		ox := min(right, d.X+d.Width) - max(left, d.X)
+		oy := min(bottom, d.Y+d.Height) - max(top, d.Y)
+		if ox < slideWidth/50 || oy < slideHeight/50 {
+			continue
+		}
+		area := (right - left) * (bottom - top)
+		bestLoss, newLeft, newRight, newTop := area, left, right, top
+		mid := left + (right-left)/2
+		if d.X >= mid && d.X-gap-left >= minWidth {
+			if loss := (right - (d.X - gap)) * (bottom - top); loss < bestLoss {
+				bestLoss, newLeft, newRight, newTop = loss, left, d.X-gap, top
+			}
+		} else if d.X+d.Width <= mid && right-(d.X+d.Width+gap) >= minWidth {
+			if loss := (d.X + d.Width + gap - left) * (bottom - top); loss < bestLoss {
+				bestLoss, newLeft, newRight, newTop = loss, d.X+d.Width+gap, right, top
+			}
+		}
+		if t := d.Y + d.Height + gap; d.Y+d.Height/2 <= top+(bottom-top)/2 && bottom-t >= (bottom-top)*6/10 {
+			if loss := (t - top) * (right - left); loss < bestLoss {
+				bestLoss, newLeft, newRight, newTop = loss, left, right, t
+			}
+		}
+		left, right, top = newLeft, newRight, newTop
+	}
+	return left, right, top
 }
 
 // excludeEdgeArt clears decorative edge art that sits wholly inside a side
