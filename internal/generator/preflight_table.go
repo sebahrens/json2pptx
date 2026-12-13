@@ -71,7 +71,11 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 	// Column-count scaling (columnScaledFontSize): wider than 4 columns shrinks toward 18pt*4/numCols, floor at MinTableFontSize.
 	scaled := columnScaledFontSize(fontSize, numCols, compactTypography)
 	scaled = max(scaled, input.MinimumFontSize)
-	if scaled != fontSize {
+	if scaled > fontSize {
+		// Enlarged to the column budget: not a density problem, so no
+		// table_font_scaled (go-slide-creator-gprh9).
+		fontSize = scaled
+	} else if scaled != fontSize {
 		fontSize = scaled
 		findings = append(findings, patterns.FitFinding{
 			ValidationError: patterns.ValidationError{
@@ -155,6 +159,7 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 							"visible_rows": plan.KeptRows,
 							"hidden_rows":  overflow,
 							"split_at_row": plan.KeptRows,
+							"row":          plan.KeptRows,
 						},
 					},
 				},

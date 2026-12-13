@@ -100,7 +100,7 @@ func CompiledGridSwapFinding(swap ContrastSwap, path, authoredColor, source stri
 			Kind: "replace_color",
 			Params: map[string]any{
 				"from":                  authoredColor,
-				"to":                    swap.ReplacedColor,
+				"to":                    schemeNameForHex(swap.ReplacedColor, themeColors),
 				"target":                "text",
 				"path":                  path,
 				"original_color":        swap.OriginalColor,
@@ -205,7 +205,7 @@ func DetectContrastPreflight(pairs []ContrastPreflightPair, themeColors []types.
 				Kind: "replace_color",
 				Params: map[string]any{
 					"from":                  p.Foreground,
-					"to":                    replacement.Hex(),
+					"to":                    schemeNameForHex(replacement.Hex(), themeColors),
 					"target":                "text",
 					"path":                  p.Path,
 					"original_color":        strings.ToUpper(fgHex),
@@ -390,4 +390,23 @@ func resolveContrastColor(value string, themeColors []types.ThemeColor) string {
 		return ""
 	}
 	return strings.ToUpper(hex)
+}
+
+// schemeNameForHex names the theme slot whose colour is hex, so a fix applied
+// in the default constrained design mode writes a scheme colour rather than a
+// raw hex that design_mode_violation then refuses. A colour the theme does not
+// carry (a lerped replacement) is returned unchanged.
+func schemeNameForHex(hex string, themeColors []types.ThemeColor) string {
+	want := strings.ToUpper(strings.TrimPrefix(strings.TrimSpace(hex), "#"))
+	if want == "" {
+		return hex
+	}
+	for _, slot := range []string{"dk1", "dk2", "lt1", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"} {
+		for _, c := range themeColors {
+			if c.Name == slot && strings.ToUpper(strings.TrimPrefix(c.RGB, "#")) == want {
+				return slot
+			}
+		}
+	}
+	return hex
 }

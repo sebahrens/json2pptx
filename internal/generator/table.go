@@ -222,6 +222,12 @@ func scaleTableFontForColumns(config *TableRenderConfig, minimumFontSize, numCol
 		return findings
 	}
 	config.DefaultSize = scaled
+	if scaled > originalFontSize {
+		// A compact table whose type is enlarged to the column budget is
+		// not a density problem; table_font_scaled reports a reduction
+		// (go-slide-creator-gprh9).
+		return findings
+	}
 	// Site 6: emit hint when font is scaled down due to column count.
 	return append(findings, patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
@@ -322,6 +328,7 @@ func truncateTableRows(table *types.TableSpec, rowPlan tableRowPlan, numCols int
 					"visible_rows": len(truncatedRows),
 					"hidden_rows":  overflow,
 					"split_at_row": len(truncatedRows),
+					"row":          len(truncatedRows),
 				},
 			},
 		},
