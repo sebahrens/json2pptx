@@ -461,6 +461,23 @@ func TestValidateRawEscapeHatchStructure(t *testing.T) {
 		}
 	})
 
+	t.Run("unknown key on a content item is reported at the item (go-slide-creator-ssfjp)", func(t *testing.T) {
+		ds := Validate(rawSpec(map[string]any{
+			"layout_id": "slideLayout3",
+			"content": []any{
+				map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Hi"},
+				map[string]any{"placeholder_id": "pic", "type": "image", "image": map[string]any{"path": "a.png"}},
+			},
+		}), StrictnessWarn)
+		d, ok := findAt(ds, diagnostics.CodeSemanticUnknownField, "slides[1].slide.content[1]")
+		if !ok {
+			t.Fatalf("expected SEMANTIC_UNKNOWN_FIELD at slides[1].slide.content[1], got %v", ds)
+		}
+		if !strings.Contains(d.Message, "image_value") {
+			t.Errorf("message does not name the accepted shape: %q", d.Message)
+		}
+	})
+
 	t.Run("missing slide_type and layout_id is blocked", func(t *testing.T) {
 		ds := Validate(rawSpec(map[string]any{
 			"content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Hi"}},

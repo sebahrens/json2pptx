@@ -9,6 +9,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -463,7 +464,7 @@ func resolveSlideLayout(i int, slide *SlideInput, input *PresentationInput, tctx
 			slide.LayoutID = resolved
 		}
 		if hasPatternContent(*slide) {
-			if selected := findLayoutMetadataByID(tctx.layouts, slide.LayoutID); selected != nil && !isCompositionLayoutCompatible(*selected) {
+			if selected := findLayoutMetadataByID(tctx.layouts, slide.LayoutID); selected != nil && !isCompositionLayoutCompatible(*selected) && !gridgeom.HostsCompositionCanvas(selected, tctx.slideWidth, tctx.slideHeight) {
 				output.Errors = append(output.Errors, fmt.Sprintf("slide %d: layout %q is incompatible with pattern/compose/shape_grid content", i+1, slide.LayoutID))
 			}
 		}

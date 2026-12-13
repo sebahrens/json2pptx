@@ -822,3 +822,32 @@ func TestValidateShapeGrid_RejectsNegativeTrackWeights(t *testing.T) {
 		})
 	}
 }
+
+// A layout NAME that nearly spells a layout answers with that layout's id as
+// the applicable fix; a name shared by two layouts is never suggested
+// (go-slide-creator-gx7g6).
+func TestValidateSlidesAgainstTemplate_MisspeltLayoutNameSuggestsID(t *testing.T) {
+	analysis := &types.TemplateAnalysis{Layouts: []types.LayoutMetadata{
+		{ID: "slideLayout1", Name: "BodySlide-3Blocks-Blk"},
+		{ID: "slideLayout2", Name: "Overview-Gold"},
+		{ID: "slideLayout3", Name: "Overview-Gold"},
+	}}
+	output := dryRunOutput{Valid: true}
+	validateSlidesAgainstTemplate(&output, []SlideInput{{LayoutID: "BodySlide-3Blocks-Bk"}}, analysis)
+	ve := findDiagByCode(output.Diagnostics, patterns.ErrCodeUnknownLayoutID)
+	if ve == nil || ve.Fix == nil {
+		t.Fatalf("misspelt name gave no applicable fix: %+v", output.Diagnostics)
+	}
+	if ve.Fix.Params["did_you_mean"] != "slideLayout1" || ve.Fix.Params["value"] != "slideLayout1" {
+		t.Errorf("fix = %+v, want slideLayout1", ve.Fix.Params)
+	}
+	if !strings.Contains(ve.Message, `did you mean "BodySlide-3Blocks-Blk" (slideLayout1)`) {
+		t.Errorf("message lacks the suggestion: %q", ve.Message)
+	}
+
+	output = dryRunOutput{Valid: true}
+	validateSlidesAgainstTemplate(&output, []SlideInput{{LayoutID: "Overview-Gld"}}, analysis)
+	if ve = findDiagByCode(output.Diagnostics, patterns.ErrCodeUnknownLayoutID); ve == nil || ve.Fix != nil {
+		t.Errorf("an ambiguous name must not be suggested: %+v", ve)
+	}
+}

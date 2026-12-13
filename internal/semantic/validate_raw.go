@@ -58,6 +58,9 @@ func validateRawEscapeHatch(path string, body map[string]any, s *semDiags) {
 	dec.DisallowUnknownFields()
 	var slide deckinput.SlideInput
 	if err := dec.Decode(&slide); err != nil {
+		if rawContentItemFinding(slidePath, obj, s) {
+			return
+		}
 		s.hard(slidePath, diagnostics.CodeSemanticUnknownField,
 			fmt.Sprintf("raw_json2pptx slide payload is not a valid json2pptx slide: %s", cleanRawDecodeError(err)))
 		return
@@ -77,7 +80,7 @@ func validateRawEscapeHatch(path string, body map[string]any, s *semDiags) {
 	// exempt from the renderable-content requirement.
 	if !strings.EqualFold(strings.TrimSpace(slide.SlideType), "blank") && !rawSlideHasRenderableContent(&slide) {
 		s.hard(slidePath, diagnostics.CodeSemanticRequired,
-			"raw_json2pptx slide has no renderable content; provide content, shape_grid, pattern, or compose")
+			"raw_json2pptx slide has no renderable content; provide content, shape_grid, pattern, or compose (or slide_type \"blank\" to use an artwork-only layout as it is)")
 	}
 
 	// The pattern's own values gate (the compile preflight and the renderer
@@ -96,6 +99,57 @@ func validateRawEscapeHatch(path string, body map[string]any, s *semDiags) {
 	// finding sits at the cell that carries it.
 	if slide.ShapeGrid != nil {
 		rawGridPatternFindings(slidePath+".shape_grid", slide.ShapeGrid, s)
+	}
+}
+
+// rawContentItemFinding re-decodes each content item of a raw slide on its own
+// and reports the first one the strict decoder refuses at that item's path,
+// naming the typed value field its type takes: an unknown "image" key on a
+// picture item is the item's fault, not the slide's
+// (go-slide-creator-ssfjp). It reports false when no single item is at fault.
+func rawContentItemFinding(slidePath string, slide map[string]any, s *semDiags) bool {
+	items, _ := slide["content"].([]any)
+	for j, it := range items {
+		item, ok := it.(map[string]any)
+		if !ok {
+			continue
+		}
+		encoded, err := json.Marshal(item)
+		if err != nil {
+			continue
+		}
+		dec := json.NewDecoder(bytes.NewReader(encoded))
+		dec.DisallowUnknownFields()
+		var c deckinput.ContentInput
+		decErr := dec.Decode(&c)
+		if decErr == nil {
+			continue
+		}
+		msg := fmt.Sprintf("raw_json2pptx content item is not valid: %s", cleanRawDecodeError(decErr))
+		if t, _ := item["type"].(string); t != "" {
+			msg += fmt.Sprintf("; a %q item carries its payload in %q, e.g. %s", t, t+"_value", rawContentExample(t))
+		}
+		s.hard(fmt.Sprintf("%s.content[%d]", slidePath, j), diagnostics.CodeSemanticUnknownField, msg)
+		return true
+	}
+	return false
+}
+
+// rawContentExample is the accepted shape of one content type's value.
+func rawContentExample(t string) string {
+	switch t {
+	case "image":
+		return `"image_value":{"path":"photo.jpg","alt":"..."}`
+	case "chart":
+		return `"chart_value":{"type":"bar",...}`
+	case "table":
+		return `"table_value":{"headers":[...],"rows":[[...]]}`
+	case "text":
+		return `"text_value":"..."`
+	case "bullets":
+		return `"bullets_value":["..."]`
+	default:
+		return `"` + t + `_value":{...}`
 	}
 }
 

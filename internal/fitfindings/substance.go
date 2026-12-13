@@ -372,7 +372,7 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 			continue
 		}
 		headlineRenders := strings.TrimSpace(slide.Headline) != "" && slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts)
-		if _, title := slideinfer.ExtractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders {
+		if _, title := slideinfer.ExtractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders && !titleSlotAbsent(slide, layouts) {
 			fixPath := "title"
 			if slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
 				fixPath = "headline"
@@ -391,7 +391,7 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 				Action: "review",
 			})
 		}
-		if HasNonTextContent(slide) {
+		if HasNonTextContent(slide) || titleOnlyLayout(slide, layouts) {
 			continue
 		}
 		if words := SlideBodyWordCount(slide); words < MinSlideWords {
@@ -411,6 +411,50 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 		}
 	}
 	return out
+}
+
+// layoutHasTitle reports whether l carries a title placeholder.
+func layoutHasTitle(l *types.LayoutMetadata) bool {
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			return true
+		}
+	}
+	return false
+}
+
+// titleSlotAbsent reports a slide on an explicit layout that has no title
+// placeholder (an artwork page): the template gives it nowhere to put a title,
+// so a missing one is the layout's shape, not the author's omission
+// (go-slide-creator-pjtvk). A true blank canvas is not covered: it takes a
+// headline.
+func titleSlotAbsent(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
+	if slide.LayoutID == "" || slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
+		return false
+	}
+	l := slideinfer.FindLayoutByID(layouts, slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts))
+	return l != nil && !layoutHasTitle(l)
+}
+
+// titleOnlyLayout reports a slide on an explicit layout whose only content
+// slot is its title: used as designed it carries no body words, and a word
+// count says nothing about it (go-slide-creator-giizb).
+func titleOnlyLayout(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
+	if slide.LayoutID == "" {
+		return false
+	}
+	l := slideinfer.FindLayoutByID(layouts, slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts))
+	if l == nil || !layoutHasTitle(l) {
+		return false
+	}
+	for _, ph := range l.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderImage,
+			types.PlaceholderChart, types.PlaceholderTable, types.PlaceholderSubtitle:
+			return false
+		}
+	}
+	return true
 }
 
 // allSlidesContentFree reports a deck in which no slide carries anything the

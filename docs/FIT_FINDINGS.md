@@ -395,7 +395,15 @@ A content slide has no machine-recognized audience-facing title. For a
 `blank-canvas` slide carrying a pattern, shape grid, compose tree, chart,
 diagram, image, or other argument content, set the slide-level `headline`.
 That field renders as a theme-aware title in a reserved band above the visual.
-An empty blank interstitial is exempt.
+An empty blank interstitial is exempt. So is a slide on an explicit `layout_id` whose
+layout has no title placeholder (an artwork page): the template gives it
+nowhere to put one (go-slide-creator-pjtvk). A true blank canvas still takes
+a `headline`.
+
+`SLIDE_NEARLY_EMPTY`'s body word count does not apply to a slide on an explicit
+`layout_id` whose only slot is its title (a "Title Only" layout used as designed)
+(go-slide-creator-giizb). A finding grouped over several slides ("N like this in
+the deck") now lists them: "(slides 3, 5, 6)".
 
 ### `PATTERN_UNKNOWN_FIELD`
 
