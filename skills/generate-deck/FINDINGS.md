@@ -44,7 +44,7 @@ message is that number, "slide index N" is 0-based).
   `max_problem_slides_pct`; none blocks alone, many fail the gate.
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
   `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny area): `swap_layout` `blank-title`.
-  `CONTENT_OVER_CHROME`: content crosses footer/logo art; `set_max_height_pct`.
+  `CONTENT_OVER_CHROME`: content crosses footer/logo/page art; `set_max_height_pct`.
   `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words: cut boxes to
   `max_words` or keep ≤`max_boxes` per row.
   `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
@@ -123,7 +123,7 @@ is `diagram_render_failed`.
 A generation refusal for unreadable or lost text (`TEXT_BELOW_READABLE_MIN`
 et al.) names the slide (1-based), its pattern or diagram and the authored
 path; `validate_input` with the target template reports the same refusal as
-an error first. CLI `generate --partial` skips the refused slide and reports
+an error first. CLI `--partial` skips the refused slide and reports
 `CONTENT_DROPPED` with `fix.params.cause` and `refused_path`.
 
 `CONTENT_DROPPED` with
