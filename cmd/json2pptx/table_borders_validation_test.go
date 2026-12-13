@@ -7,16 +7,15 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
-// "vertical" and "outer" were documented border modes the renderer does not
-// have; any value outside all / horizontal / none draws the full grid, and
-// that is now said at validate time (go-slide-creator-ditmw).
+// Any value outside all / horizontal / vertical / outer / none draws the full
+// grid, and that is said at validate time (go-slide-creator-ditmw).
 func TestTableBordersUnknownValueIsReported(t *testing.T) {
 	for _, tc := range []struct {
 		borders string
 		want    bool
 	}{
 		{"", false}, {"all", false}, {"horizontal", false}, {"none", false},
-		{"vertical", true}, {"outer", true}, {"bogus", true},
+		{"vertical", false}, {"outer", false}, {"bogus", true},
 	} {
 		item := ContentInput{Type: "table", TableValue: &jsonschema.TableInput{
 			Headers: []string{"A", "B"},

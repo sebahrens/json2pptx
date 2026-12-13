@@ -342,7 +342,7 @@ func validateContentType(item ContentInput, i, j int) []diagnostics.Diagnostic {
 }
 
 // validTableBorders is the border modes the table renderer has ("" is unset).
-var validTableBorders = map[string]bool{"": true, "all": true, "horizontal": true, "none": true}
+var validTableBorders = map[string]bool{"": true, "all": true, "horizontal": true, "vertical": true, "outer": true, "none": true}
 
 func validateTableContent(item ContentInput, i, j int, densityLayout *types.LayoutMetadata, tableStyleByID map[string]string, availableStyleIDs []string) []diagnostics.Diagnostic {
 	var ds []diagnostics.Diagnostic
@@ -375,16 +375,15 @@ func validateTableContent(item ContentInput, i, j int, densityLayout *types.Layo
 		if d := invalidTableStyleIDDiagnostic(table, tableValuePath, i); d != nil {
 			ds = append(ds, *d)
 		}
-		// borders is "all", "horizontal" or "none": any other value draws the
-		// full grid, which "outer" and "vertical" were once documented to
-		// replace (go-slide-creator-ditmw). A warning: the deck still renders.
+		// borders is one of the modes the renderer draws; any other value draws
+		// the full grid (go-slide-creator-ditmw). A warning: the deck still renders.
 		if table.Style != nil && !validTableBorders[table.Style.Borders] {
 			ds = append(ds, diagnostics.Diagnostic{
 				Code:     diagnostics.CodeUnknownEnum,
 				Path:     tableValuePath + "/style/borders",
 				Severity: diagnostics.SeverityWarning,
-				Message:  fmt.Sprintf("slide %d: table style borders %q is not a border mode; it draws the full grid like \"all\"; use one of \"all\", \"horizontal\", \"none\"", i+1, table.Style.Borders),
-				Fix:      &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"available": []string{"all", "horizontal", "none"}}},
+				Message:  fmt.Sprintf("slide %d: table style borders %q is not a border mode; it draws the full grid like \"all\"; use one of \"all\", \"horizontal\", \"vertical\", \"outer\", \"none\"", i+1, table.Style.Borders),
+				Fix:      &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"available": []string{"all", "horizontal", "vertical", "outer", "none"}}},
 			})
 		}
 		// A row wider than the headers cannot render (the

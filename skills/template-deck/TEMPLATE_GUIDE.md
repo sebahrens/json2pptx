@@ -237,7 +237,7 @@ Tables inherit the template’s defined default style at 12pt body / 11pt header
 |---|---|---|
 | `headers` | `string[]` | Column headers |
 | `rows` | `(string \| {content, col_span, row_span})[][]` | Row data — cells can be plain strings or objects for spanning |
-| `style` | `object` | `header_background` (scheme colour; hex only with `design_mode: "free"`), `borders` (`"horizontal"`, `"all"`, `"none"`), `striped` (bool). Omit `style` to inherit the template default. `style_id` (GUID, case-insensitive, or `"@template-default"`) selects a style; `use_table_style: true` suppresses local appearance overrides. Style choice keeps compact typography (see `docs/STYLE_DEFAULTS.md`) |
+| `style` | `object` | `header_background` (scheme colour; hex only with `design_mode: "free"`), `borders` (`"horizontal"`, `"vertical"`, `"outer"`, `"all"`, `"none"`), `striped` (bool). Omit `style` to inherit the template default. `style_id` (GUID, case-insensitive, or `"@template-default"`) selects a style; `use_table_style: true` suppresses local appearance overrides. Style choice keeps compact typography (see `docs/STYLE_DEFAULTS.md`) |
 | `column_alignments` | `string[]` | Per-column alignment: `"l"`, `"c"`, `"r"` |
 
 ### chart

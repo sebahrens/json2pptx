@@ -94,7 +94,7 @@ type CellMerge struct {
 // TableStyle defines table appearance options.
 type TableStyle struct {
 	HeaderBackground string   // "accent1"-"accent6", "none", or hex color
-	Borders          string   // "all", "horizontal", "none" (others draw the full grid and are reported)
+	Borders          string   // "all", "horizontal", "vertical", "outer", "none" (others draw the full grid and are reported)
 	Striped          *bool    // Alternating row colors (nil = default on, explicit false = off)
 	StyleID          string   // OOXML table style GUID (e.g., "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}")
 	UseTableStyle    bool     // When true, suppress all explicit formatting and let the table style control appearance

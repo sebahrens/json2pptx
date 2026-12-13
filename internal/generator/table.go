@@ -63,6 +63,9 @@ type TableRenderConfig struct {
 	// renderRows is the number of emitted data rows (summary row included),
 	// so cell borders can tell the last row.
 	renderRows int
+	// gridCols is the number of grid columns, so the "outer" and "vertical"
+	// border modes can tell the table's left and right edge.
+	gridCols int
 }
 
 // TableRenderResult contains the generated table XML.
@@ -172,6 +175,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 	xml.WriteString(generateTableGrid(colWidths))
 
 	config.renderRows = len(renderRows)
+	config.gridCols = numCols
 	config.contrastSink = &tableContrastSink{}
 	writeTableRows(&xml, table, renderRows, summaryRowIdx, rowPlan, numCols, config)
 	findings = append(findings, tableTextContrastFindings(config.contrastSink)...)
@@ -968,7 +972,7 @@ func generateHeaderRowWithMerges(cells []types.TableCell, height int64, config T
 			} else if cell.RowSpan == 0 {
 				overrides := &cellBorderOverrides{suppressTop: true}
 				fmt.Fprintf(&xml, `<a:tc vMerge="1"><a:txBody><a:bodyPr wrap="square" vert="horz"/><a:lstStyle/><a:p/></a:txBody>%s</a:tc>`,
-					generateCellProperties(config, true, 0, overrides, colIdx, false, nil, ""))
+					generateCellProperties(config, true, 0, overrides, colIdx, false, nil, "", cellPlace{}))
 			}
 			colIdx++
 			continue
@@ -989,7 +993,7 @@ func generateHeaderRowWithMerges(cells []types.TableCell, height int64, config T
 		fmt.Fprintf(&xml, `<a:tc%s>%s%s</a:tc>`,
 			attrs,
 			generateCellContent(cell.Content, true, config, colIdx),
-			generateCellProperties(config, true, 0, overrides, colIdx, false, nil, ""),
+			generateCellProperties(config, true, 0, overrides, colIdx, false, nil, "", cellPlace{colSpan: cell.ColSpan, rowSpan: cell.RowSpan}),
 		)
 		colIdx++
 	}
@@ -1002,7 +1006,7 @@ func generateHeaderRowWithMerges(cells []types.TableCell, height int64, config T
 func generateHeaderCell(text string, colIdx int, config TableRenderConfig) string {
 	return fmt.Sprintf(`<a:tc>%s%s</a:tc>`,
 		generateCellContent(text, true, config, colIdx),
-		generateCellProperties(config, true, 0, nil, colIdx, false, nil, ""),
+		generateCellProperties(config, true, 0, nil, colIdx, false, nil, "", cellPlace{}),
 	)
 }
 
@@ -1034,7 +1038,7 @@ func generateSummaryRow(row []types.TableCell, rowIdx int, height int64, config 
 	for colIdx, cell := range row {
 		fmt.Fprintf(&xml, `<a:tc>%s%s</a:tc>`,
 			generateItalicCellContent(cell.Content, config, colIdx),
-			generateCellProperties(config, false, rowIdx, nil, colIdx, false, nil, ""),
+			generateCellProperties(config, false, rowIdx, nil, colIdx, false, nil, "", cellPlace{}),
 		)
 	}
 
@@ -1075,7 +1079,7 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 			// Vertical merge continuation — suppress top border for visual merge
 			overrides := &cellBorderOverrides{suppressTop: true}
 			return fmt.Sprintf(`<a:tc vMerge="1"><a:txBody><a:bodyPr wrap="square" vert="horz"/><a:lstStyle/><a:p/></a:txBody>%s</a:tc>`,
-				generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, nil, ""))
+				generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, nil, "", cellPlace{}))
 		}
 	}
 
@@ -1114,7 +1118,7 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 		cell.Bold = true
 	}
 
-	tcPr := generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, conditional, cell.Content)
+	tcPr := generateCellProperties(config, false, rowIdx, overrides, colIdx, isTotalsRow, conditional, cell.Content, cellPlace{colSpan: cell.ColSpan, rowSpan: cell.RowSpan})
 	authored := cell
 	authored.TextColor = authoredInk
 	config.noteAuthoredCellInk(authored, rowIdx, colIdx, tcPr)
@@ -1496,7 +1500,7 @@ func tableRowHighlighted(config TableRenderConfig, rowIdx int) bool {
 // colIdx, isTotalsRow, conditional and cellContent are used for highlight
 // column, totals row, and conditional formatting fills — the cell's own content
 // is what a conditional rule is evaluated against.
-func generateCellProperties(config TableRenderConfig, isHeader bool, rowIdx int, overrides *cellBorderOverrides, colIdx int, isTotalsRow bool, conditional *types.ConditionalFormat, cellContent string) string {
+func generateCellProperties(config TableRenderConfig, isHeader bool, rowIdx int, overrides *cellBorderOverrides, colIdx int, isTotalsRow bool, conditional *types.ConditionalFormat, cellContent string, place cellPlace) string {
 	var xml strings.Builder
 	// anchor="ctr" vertically centers text within the cell, which is especially
 	// important for rowspan cells where the merged height is larger than the text.
@@ -1505,7 +1509,7 @@ func generateCellProperties(config TableRenderConfig, isHeader bool, rowIdx int,
 	// When use_table_style is set, skip explicit borders and fills entirely
 	// so the table style controls all cell appearance.
 	if !config.Style.UseTableStyle {
-		xml.WriteString(tableCellBordersXML(config, isHeader, rowIdx, overrides, isTotalsRow))
+		xml.WriteString(tableCellBordersXML(config, isHeader, rowIdx, colIdx, overrides, isTotalsRow, place))
 
 		// Determine cell fill — priority: conditional > highlight column > header/stripe
 		fillXML := ""
@@ -1549,12 +1553,12 @@ func generateCellProperties(config TableRenderConfig, isHeader bool, rowIdx int,
 }
 
 // tableCellBordersXML leaves unauthored borders to a defined template style.
-func tableCellBordersXML(config TableRenderConfig, isHeader bool, rowIdx int, overrides *cellBorderOverrides, isTotalsRow bool) string {
+func tableCellBordersXML(config TableRenderConfig, isHeader bool, rowIdx, colIdx int, overrides *cellBorderOverrides, isTotalsRow bool, place cellPlace) string {
 	if config.engineDefault && config.Style.Borders == "" {
 		return engineDefaultBordersXML(isHeader, rowIdx, rowIdx == config.renderRows-1, overrides)
 	}
 	if !config.templateStyle || config.Style.Borders != "" {
-		return generateBorderXMLWithOverrides(config.Style.Borders, overrides)
+		return generateBorderXMLAt(config.Style.Borders, overrides, tableCellEdges(config, isHeader, rowIdx, colIdx, place))
 	}
 	if isTotalsRow && (overrides == nil || !overrides.suppressTop) {
 		// An authored totals row adds only its top rule to the style.
@@ -1566,6 +1570,35 @@ func tableCellBordersXML(config TableRenderConfig, isHeader bool, rowIdx int, ov
 // generateBorderXMLWithOverrides generates border elements based on style,
 // with optional overrides for merged cells.
 func generateBorderXMLWithOverrides(borderStyle string, overrides *cellBorderOverrides) string {
+	return generateBorderXMLAt(borderStyle, overrides, cellEdges{})
+}
+
+// cellPlace is the grid extent of a cell: its column and row span (0 reads as
+// 1), which the "outer" and "vertical" border modes need.
+type cellPlace struct{ colSpan, rowSpan int }
+
+// cellEdges says which sides of a cell lie on the table's outside edge.
+type cellEdges struct{ left, right, top, bottom bool }
+
+// tableCellEdges places a cell in the grid: its left edge is the table's left
+// edge in column 0, its right edge the table's when its span reaches the last
+// grid column; the header row is the top edge and the row whose span reaches
+// the last emitted row the bottom (a header-only table's header is both).
+func tableCellEdges(config TableRenderConfig, isHeader bool, rowIdx, colIdx int, place cellPlace) cellEdges {
+	cols, rows := max(place.colSpan, 1), max(place.rowSpan, 1)
+	e := cellEdges{left: colIdx == 0, right: colIdx+cols >= config.gridCols, top: isHeader}
+	if isHeader {
+		e.bottom = config.renderRows == 0 && rows == 1
+	} else {
+		e.bottom = rowIdx+rows >= config.renderRows
+	}
+	return e
+}
+
+// generateBorderXMLAt is generateBorderXMLWithOverrides for a cell whose place
+// in the grid is known, which "outer" (a frame round the table, no rule
+// inside) and "vertical" (rules between columns, none on the frame) need.
+func generateBorderXMLAt(borderStyle string, overrides *cellBorderOverrides, at cellEdges) string {
 	solidLine := func(side string) string {
 		return fmt.Sprintf(`<a:ln%s w="%d" cap="flat" cmpd="sng">`+
 			`<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`+
@@ -1607,7 +1640,9 @@ func generateBorderXMLWithOverrides(borderStyle string, overrides *cellBorderOve
 		// Horizontal-only: top and bottom borders on all rows, no vertical borders anywhere.
 		return borderFor("L", false) + borderFor("R", false) + borderFor("T", true) + borderFor("B", true)
 	case "outer":
-		fallthrough
+		return borderFor("L", at.left) + borderFor("R", at.right) + borderFor("T", at.top) + borderFor("B", at.bottom)
+	case "vertical":
+		return borderFor("L", !at.left) + borderFor("R", !at.right) + borderFor("T", false) + borderFor("B", false)
 	case "all":
 		return borderFor("L", true) + borderFor("R", true) + borderFor("T", true) + borderFor("B", true)
 	default:
@@ -1631,7 +1666,11 @@ func generateTableLevelBorders(borderStyle string) string {
 	xml.WriteString(`<a:tblBorders>`)
 
 	switch borderStyle {
-	case "none":
+	case "none", "outer", "vertical":
+		// "outer" and "vertical" are placed per cell (generateBorderXMLAt):
+		// LibreOffice paints the body of a table black when tblBorders
+		// holds solid rules (seen with "all" and "horizontal"), and the cell
+		// rules say it all.
 		// Don't emit <a:tblBorders> at all — let the template table style
 		// (wholeTbl > tcBdr) control borders. Emitting explicit noFill entries
 		// would suppress the style's border definitions.
@@ -1643,7 +1682,7 @@ func generateTableLevelBorders(borderStyle string) string {
 		xml.WriteString(wrap("a:right", noBorder))
 		xml.WriteString(wrap("a:insideH", solidBorder))
 		xml.WriteString(wrap("a:insideV", noBorder))
-	default: // "all", "outer", or unrecognized → full borders
+	default: // "all" or unrecognized → full borders
 		xml.WriteString(wrap("a:top", solidBorder))
 		xml.WriteString(wrap("a:bottom", solidBorder))
 		xml.WriteString(wrap("a:left", solidBorder))
