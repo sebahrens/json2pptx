@@ -126,12 +126,12 @@ path; `validate_input` with the target template reports the same refusal as
 an error first. CLI `--partial` skips the refused slide and reports
 `CONTENT_DROPPED` with `fix.params.cause` and `refused_path`.
 
-`CONTENT_DROPPED` (`cause:"box_too_narrow"`: a warning)
-with `cause:"placeholder_not_found"` or `"placeholder_occupied"` (two blocks on
+`CONTENT_DROPPED` with
+`cause:"placeholder_not_found"` or `"placeholder_occupied"` (two blocks on
 one placeholder) is `action:"refuse"`, an error at `/slides/N/content/M`
 that `validate_input` reports and generation refuses on;
 `fix.params.options` lists the remedies (`split_slide`,
-`choose_layout`, `retarget_placeholder`, `merge_blocks`). Charts and
+`choose_layout`, `retarget_placeholder`, `merge_blocks`). `cause:"box_too_narrow"` (a chip too narrow) is a warning. Charts and
 diagrams share the native 12pt (`present`) floor at their placed size: a
 crowded diagram shows `diagram.text_overlap` instead of shrinking, and text
 still below the floor is a `TEXT_BELOW_READABLE_MIN` refusal
