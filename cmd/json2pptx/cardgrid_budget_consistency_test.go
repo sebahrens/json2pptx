@@ -18,6 +18,10 @@ func TestCardGridBudgetAndWarningStayConsistent(t *testing.T) {
 		{"standard", patterns.ExpandContext{
 			SlideWidth: 9144000, SlideHeight: 5143500,
 			LayoutBounds: patterns.LayoutBounds{X: 457200, Y: 457200, Width: 8229600, Height: 4229100},
+			// A 10in page takes the frame scale (0o55f). The retry ladder lowers the
+			// scale until a card body fits, so the budget would move with the copy
+			// under test; fix the step so one budget is compared with one warning.
+			FrameFixed: true,
 		}},
 		{"wide", patterns.ExpandContext{
 			SlideWidth: 12192000, SlideHeight: 6858000,

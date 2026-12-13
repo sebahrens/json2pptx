@@ -295,6 +295,17 @@ func computePatternCellBudgets(grid *jsonschema.ShapeGridInput, ctx patterns.Exp
 	if b, relative := resolvePatternBounds(pi); b != nil {
 		budgetCtx.LayoutBounds = patternExpansionBounds(ctx, b, relative)
 	}
+	// The card bodies were sized and checked at the frame the grid expanded at
+	// (the reference frame on a slide off the standard size, at the step the
+	// retry ladder settled on); budget them there too, so the budget and the
+	// BODY_TOO_LONG warning give one number on a 10in page as on a 13.33in one.
+	if grid != nil && grid.FrameStep > budgetCtx.FrameStep {
+		budgetCtx.FrameStep = grid.FrameStep
+	}
+	if pi.FrameStep > budgetCtx.FrameStep {
+		budgetCtx.FrameStep = pi.FrameStep
+	}
+	budgetCtx, _ = budgetCtx.AtFrame()
 	budgetCtx = cardGridBudgetContext(budgetCtx, pi.Callout)
 	bodyBudgets := patterns.CardGridBodyBudgets(budgetCtx, &values, &overrides)
 	if len(budgets) == 0 {
