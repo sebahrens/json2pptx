@@ -264,6 +264,10 @@ func (c *consultingCanvas) legendHeight(need float64) float64 {
 	return 44
 }
 
+// tableRowFlex is the flex weight of a growing table row against its legend
+// row (weight 1), so the table's share of the frame starts above its minimum.
+const tableRowFlex = 8
+
 // tableGrowFill is the share of the frame a grown responsibility or status
 // table (rows, legend and gap) may take at the next body step.
 const tableGrowFill = 0.8
@@ -432,6 +436,16 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	tableMax := need
 	if c.name == "raci-matrix" && c.ctx.growsType() {
 		tableMax = max(need, c.h-legendH-gap)
+		// The generator grows type first and row pitch only while type has
+		// room; a matrix already at its ceiling still spends the frame on
+		// row pitch (go-slide-creator-py3pu).
+		c.table.GrowRowPitch = true
 	}
-	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: []jsonschema.GridRowInput{{MinHeight: need, MaxHeight: tableMax, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}, {MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: visualRaw("none"), Text: legend}}}}}}, nil
+	tableFlex := 0.0
+	if tableMax > need {
+		// Both rows flex at 1: the grid then pins the table at its minimum whenever
+		// that exceeds half the frame, and never grows it (go-slide-creator-py3pu).
+		tableFlex = tableRowFlex
+	}
+	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: []jsonschema.GridRowInput{{Flex: tableFlex, MinHeight: need, MaxHeight: tableMax, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}, {MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: visualRaw("none"), Text: legend}}}}}}, nil
 }
