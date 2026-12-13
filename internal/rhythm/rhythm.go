@@ -316,10 +316,16 @@ func fingerprint(idx int, s Slide) SlideInfo {
 		// 3x1 followed by a 2x2 does not.
 		info.Pattern = shapeGridFingerprint(s)
 	default:
-		// Use slide_type if available, else infer from content.
-		if s.SlideType != "" && s.SlideType != "content" {
+		// Use slide_type if available, else infer from content. A slide drawn
+		// by a template's own layout is named by that layout: eight slides on
+		// eight different designer layouts are not one repeated "content"
+		// slide (go-slide-creator-2rlkw).
+		switch {
+		case s.SlideType != "" && s.SlideType != "content":
 			info.Pattern = s.SlideType
-		} else {
+		case s.LayoutID != "":
+			info.Pattern = "layout:" + s.LayoutID
+		default:
 			info.Pattern = "content"
 		}
 	}

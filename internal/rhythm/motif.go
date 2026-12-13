@@ -71,11 +71,26 @@ func slideMotif(s Slide) (motif, variant string) {
 	if isStructural(s) {
 		return "", ""
 	}
-	switch v := dominantVisual(s); v {
-	case "chart", "diagram", "table", "image":
+	// A slide on a template's own layout is told apart by that layout: the
+	// layout's design, not the bare fact of text or a picture, is what the
+	// audience sees (go-slide-creator-2rlkw).
+	v := dominantVisual(s)
+	switch v {
+	case "chart", "diagram", "table":
 		return v, s.MotifVariant
+	case "image":
+		return v, layoutVariant(s)
 	}
-	return string(patterns.MotifText), ""
+	return string(patterns.MotifText), layoutVariant(s)
+}
+
+// layoutVariant is the variant a text or picture slide carries: the template
+// layout it sits on.
+func layoutVariant(s Slide) string {
+	if s.MotifVariant != "" {
+		return s.MotifVariant
+	}
+	return s.LayoutID
 }
 
 // motifKey is the identity two slides must share to be look-alikes: the
@@ -85,7 +100,10 @@ func motifKey(motif, variant string) string {
 	if motif == "" {
 		return ""
 	}
-	if patterns.Motif(motif).Distinctive() {
+	m := patterns.Motif(motif)
+	// Text and picture slides carry a variant only when they sit on a
+	// template layout: two layouts are two designs.
+	if m.Distinctive() || (variant != "" && (m == patterns.MotifText || m == patterns.MotifImage)) {
 		return motif + ":" + variant
 	}
 	return motif

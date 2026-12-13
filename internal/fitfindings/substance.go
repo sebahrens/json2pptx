@@ -670,6 +670,12 @@ func SlideShapeKey(slide deckinput.SlideInput, layouts ...types.LayoutMetadata) 
 	if len(types) == 0 {
 		return ""
 	}
+	// A slide on a template's own layout is a different design from one on
+	// another layout: eight picture slides on eight layouts are not one long
+	// slide (go-slide-creator-2rlkw).
+	if slide.LayoutID != "" {
+		return strings.Join(types, "+") + " slides on layout " + slide.LayoutID
+	}
 	return strings.Join(types, "+") + " slides"
 }
 
