@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -43,7 +44,7 @@ type masterSynthRole struct {
 // layouts wear: a layout with no content placeholders on the primary master,
 // the plainest first. It returns -1 for an empty template.
 func layoutBase(layouts []types.LayoutMetadata) int {
-	best, bestKey := -1, [4]int{}
+	best, bestKey := -1, [5]int{}
 	for i, l := range layouts {
 		contentSlots := 0
 		for _, ph := range l.Placeholders {
@@ -56,7 +57,11 @@ func layoutBase(layouts []types.LayoutMetadata) int {
 		if l.MasterPath != "" {
 			master = 1
 		}
-		key := [4]int{master, min(contentSlots, 1) * 1000000, len(l.DecorRegions)*1000 + contentSlots, num}
+		busy := 0
+		if l.BusyBackground {
+			busy = 1 // a layout with artwork over the whole page is the last base to wear
+		}
+		key := [5]int{master, busy, min(contentSlots, 1) * 1000000, len(l.DecorRegions)*1000 + contentSlots, num}
 		if best < 0 || lessKey(key, bestKey) {
 			best, bestKey = i, key
 		}
@@ -64,7 +69,7 @@ func layoutBase(layouts []types.LayoutMetadata) int {
 	return best
 }
 
-func lessKey(a, b [4]int) bool {
+func lessKey(a, b [5]int) bool {
 	for i := range a {
 		if a[i] != b[i] {
 			return a[i] < b[i]
@@ -113,6 +118,9 @@ func synthesizeFromBase(reader *Reader, analysis *types.TemplateAnalysis, manife
 		styles = fr.GetMasterFontsForLayout(base.ID)
 	}
 	roles := masterSynthRoles(w, h, masterPos, styles)
+	for i := range roles {
+		roles[i].title = clearTitleOfArt(roles[i].title, base.DecorRegions, w, h)
+	}
 
 	var footers []types.PlaceholderInfo
 	for _, ph := range base.Placeholders {
@@ -288,17 +296,6 @@ func buildMasterSynthLayout(baseXML []byte, role masterSynthRole) []byte {
 	return append(res, out[end:]...)
 }
 
-// bodyLstStyle sizes the first five outline levels from the first-level size.
-func bodyLstStyle(sz int) string {
-	var b strings.Builder
-	b.WriteString(`<a:lstStyle>`)
-	for lvl, pct := range []int{100, 90, 80, 80, 80} {
-		fmt.Fprintf(&b, `<a:lvl%dpPr><a:defRPr sz="%d"/></a:lvl%dpPr>`, lvl+1, sz*pct/100, lvl+1)
-	}
-	b.WriteString(`</a:lstStyle>`)
-	return b.String()
-}
-
 // masterSynthShape is one explicit-bounds placeholder shape. canonical is
 // the placeholder id the generator addresses ("title", "subtitle",
 // "body"): the layout's metadata lists the same ids.
@@ -307,4 +304,81 @@ func masterSynthShape(id int, canonical, phType, phExtra string, b types.Boundin
 		`<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm></p:spPr>`+
 		`<p:txBody><a:bodyPr anchor="%s"><a:normAutofit/></a:bodyPr>%s<a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`,
 		id, canonical, phType, phExtra, b.X, b.Y, b.Width, b.Height, anchor, lst)
+}
+
+// clearTitleOfArt keeps a synthesized title off the base layout's artwork
+// (go-slide-creator-29xk2). A title that starts inside a header band is held
+// inside the band (its box ran past the band's lower edge, so the contrast pass
+// judged it against the wrong colour and a second line left the band), and a
+// logo or picture inside the box pushes the box to the widest span clear of it:
+// on a template with a circular logo at the left end of the header the title
+// started under the logo. Boxes that touch no artwork are returned unchanged.
+func clearTitleOfArt(box types.BoundingBox, decor []types.DecorRegion, w, h int64) types.BoundingBox {
+	if len(decor) == 0 || w <= 0 || h <= 0 || box.Width <= 0 || box.Height <= 0 {
+		return box
+	}
+	box = holdTitleInBand(box, decor, w, h)
+	pad := w / 60
+	type span struct{ from, to int64 }
+	var blocked []span
+	for _, d := range decor {
+		if titleBlockedBy(box, d, w, h) {
+			blocked = append(blocked, span{d.X - pad, d.X + d.Width + pad})
+		}
+	}
+	if len(blocked) == 0 {
+		return box
+	}
+	sort.Slice(blocked, func(i, j int) bool { return blocked[i].from < blocked[j].from })
+	bestFrom, bestTo := int64(0), int64(0)
+	from := box.X
+	consider := func(a, b int64) {
+		if b-a > bestTo-bestFrom {
+			bestFrom, bestTo = a, b
+		}
+	}
+	for _, b := range blocked {
+		if b.from > from {
+			consider(from, min(b.from, box.X+box.Width))
+		}
+		from = max(from, b.to)
+	}
+	if from < box.X+box.Width {
+		consider(from, box.X+box.Width)
+	}
+	if bestTo-bestFrom < box.Width*4/10 {
+		return box
+	}
+	box.X, box.Width = bestFrom, bestTo-bestFrom
+	return box
+}
+
+// holdTitleInBand moves a title that starts inside a full-width header band but
+// runs past its lower edge to the band's own height.
+func holdTitleInBand(box types.BoundingBox, decor []types.DecorRegion, w, h int64) types.BoundingBox {
+	var band *types.DecorRegion
+	for i := range decor {
+		d := &decor[i]
+		if d.Width*10 >= w*8 && d.Y <= h/20 && d.Height >= h/20 && d.Height*10 <= h*4 && (band == nil || d.Y+d.Height > band.Y+band.Height) {
+			band = d
+		}
+	}
+	if band != nil && box.Y >= band.Y && box.Y < band.Y+band.Height && box.Y+box.Height > band.Y+band.Height {
+		box.Y = band.Y + band.Height*6/100
+		box.Height = band.Height * 88 / 100
+	}
+	return box
+}
+
+// titleBlockedBy reports a region the title must keep clear of: one inside the
+// box that is neither a band or backdrop, nor a speck, nor a panel the title
+// sits on.
+func titleBlockedBy(box types.BoundingBox, d types.DecorRegion, w, h int64) bool {
+	if d.Width <= 0 || d.Height <= 0 || d.Width*10 >= w*6 || d.Width*d.Height*1000 < w*h {
+		return false
+	}
+	if d.X >= box.X+box.Width || d.X+d.Width <= box.X || d.Y >= box.Y+box.Height || d.Y+d.Height <= box.Y {
+		return false
+	}
+	return !(d.X <= box.X && d.Y <= box.Y && d.X+d.Width >= box.X+box.Width && d.Y+d.Height >= box.Y+box.Height)
 }

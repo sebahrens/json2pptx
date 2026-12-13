@@ -978,6 +978,11 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 		return nil, err
 	}
 
+	slideData, err = ctx.insertContentScrim(slideNum, slideData)
+	if err != nil {
+		return nil, err
+	}
+
 	// Insert native SVG icon pics AFTER raw shapes so icons render on top
 	// of the accent-colored shape_grid cells (later in spTree = higher z-order)
 	if lay.hasNativeSVG {
@@ -1092,8 +1097,8 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		// The band's accent steps to a theme colour that reads against the
 		// layout's own background, as a pattern's default accent does: navy on
 		// a navy layout is a band that vanishes (go-slide-creator-olhno).
-		canvas, _ := ctx.layoutCanvasHex(layoutID)
-		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForLayout(layoutID), Accent: patterns.PrimaryFillOnCanvas(st.colors, canvas), Frame: ctx.slideFrameScale()}
+		canvas, _ := ctx.slideCanvasHex(slideNum, layoutID)
+		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForSlide(slideNum, layoutID), Accent: patterns.PrimaryFillOnCanvas(st.colors, canvas), Frame: ctx.slideFrameScale()}
 		if frame.TakeawayBeside {
 			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
 		} else {

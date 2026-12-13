@@ -320,7 +320,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// ladder step lower (shapegrid.FrameStepScale), down to the pre-frame
 	// behaviour, so a canvas never loses a slide because of its framing
 	// (go-slide-creator-8gvch).
-	frameSteps := &frameStepLadder{}
+	frameSteps := &frameStepLadder{layouts: templateLayouts, slideW: slideWidth, slideH: slideHeight}
 	strictBase := res.StrictFitFindings
 	strictFitNow := func() []patterns.FitFinding {
 		if strictFit == "off" {
@@ -396,14 +396,14 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		if errors.Is(genErr, errFrameRetry) {
 			continue
 		}
-		if genErr == nil && frameSteps.lowerBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
+		if genErr == nil && frameSteps.retryBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
 			return runnerFrameFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme, strictFitNow(), gridVisualFindings, genResult)
 		}) {
 			continue
 		}
 		break
 	}
-	if len(frameSteps.steps) > 0 {
+	if frameSteps.moved() {
 		// The text-fit findings were measured before the ladder moved a slide;
 		// they describe the slides as they are now written.
 		res.StrictFitFindings = append(append([]patterns.FitFinding(nil), strictBase[:0]...), strictFitNow()...)

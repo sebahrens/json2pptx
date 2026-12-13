@@ -112,6 +112,7 @@ func (r *Reader) relationshipTarget(part, id string) (string, bool) {
 type bgArtEntry struct {
 	region types.DecorRegion // in bgArtGrid units
 	ok     bool
+	stats  pictureStats // busy-picture measures (entries keyed "busy:"+media)
 }
 
 func (r *Reader) cachedBackgroundArt(media string) (types.DecorRegion, bool) {

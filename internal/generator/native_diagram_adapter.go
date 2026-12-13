@@ -638,7 +638,7 @@ func (ctx *singlePassContext) nativeDiagramEnv(slideNum int) nativeDiagramEnv {
 		fontName:        theme.bodyFont,
 		themeColors:     theme.colors,
 		semanticAccents: ctx.semanticAccents,
-		dark:            ctx.darkCanvasForLayout(ctx.slideContentMap[slideNum].LayoutID),
+		dark:            ctx.darkCanvasForSlide(slideNum),
 	}
 }
 
