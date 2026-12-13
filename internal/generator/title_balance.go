@@ -53,7 +53,7 @@ func balanceTitleLines(shape *shapeXML, params textfit.Params, result textfit.Fi
 		return m.Lines
 	}
 	margin := int(textfit.BalancedMarginEMU(lines, params.Paragraphs[0], params.WidthEMU))
-	if margin <= 0 {
+	if margin <= 0 || !marginKeepsWordsWhole(shape, params, sizeHPt, margin, cfg) {
 		return
 	}
 	props := paragraphPropertiesXML{}

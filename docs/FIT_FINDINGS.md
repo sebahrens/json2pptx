@@ -708,6 +708,8 @@ Text in a body or content placeholder overflows its frame. Emitted only when all
 }
 ```
 
+**Unbreakable word (go-slide-creator-9fgdk).** A word is never broken inside, for any placeholder. Generation shrinks a title, body or label whose widest word is wider than its line (inside the layout shape's own text rectangle: a SWOT circle holds text in the square inscribed in it; and inside the paragraph's `marL`/`marR`) until the word fits, down to the autofit floor (60% by default). A word that still does not fit at the floor emits `placeholder_overflow` with `action: shrink_or_split`, `fix.kind: reduce_text`, `fix.params: {word, min_font_pt}` and the message "the word ... is wider than its ... placeholder even at ...pt and breaks inside"; shorten the word or use a wider layout. The size is written into the runs (a bare `normAutofit` scale is re-shrunk by LibreOffice by height alone), and the title line-balancing margin is skipped when it would squeeze a line below the widest word.
+
 ### `title_wraps`
 
 **Action:** `info` for the pre-flight notice, `shrink_or_split` (an error) when the measured title only fits below the comfort size

@@ -183,6 +183,7 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 		if cfg.isTitle {
 			raiseWrappedTitleLeading(shape, &cfg)
 		}
+		keepPinnedWordsWhole(shape, &cfg)
 		emitBodySizeFinding(&cfg, 100000)
 		return
 	}
@@ -248,8 +249,12 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	// <a:bodyPr/> overrides the slide master's normAutofit, disabling LibreOffice's
 	// built-in shrink-to-fit. This is a safety net for cases where our height
 	// estimate is slightly optimistic (e.g., bold text width, inherited marL).
+	result, baked := keepBodyWordsWhole(shape, params, result, &cfg)
 	emitReadabilityFinding(&cfg, shape, params, result, len(shape.TextBody.Paragraphs))
 	emitBodySizeFinding(&cfg, result.FontScale)
+	if baked {
+		result.FontScale = 0 // the size is in the runs now
+	}
 	bp.Inner += buildNormAutofitElement(result)
 }
 
@@ -305,6 +310,7 @@ func capScaleForLongestWord(shape *shapeXML, p textfit.Params, res textfit.FitRe
 	if p.FontSizeHPt <= 0 || len(p.Paragraphs) == 0 {
 		return res, ""
 	}
+	p = wordFitParams(shape, p)
 	ws := sectionTitleWordStyleFor(shape, cfg)
 	text := strings.Join(p.Paragraphs, " ")
 	if ws.caps {
@@ -314,7 +320,9 @@ func capScaleForLongestWord(shape *shapeXML, p textfit.Params, res textfit.FitRe
 	for _, m := range p.LeftMarginsPt {
 		marginPt = max(marginPt, m)
 	}
-	avail := p.WidthEMU - titleInsetsEMU(shape.TextBody.BodyProperties) - int64(marginPt*types.EMUPerPoint)
+	left, right := paragraphSideMarginsEMU(shape)
+	left = max(left, int64(marginPt*types.EMUPerPoint))
+	avail := p.WidthEMU - titleInsetsEMU(shape.TextBody.BodyProperties) - left - right
 	maxHPt := maxHPtForWholeWords(text, avail, p.FontName, ws)
 	if maxHPt <= 0 {
 		return res, ""
