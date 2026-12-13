@@ -389,7 +389,9 @@ func writeTableFrameOpen(xml *strings.Builder, table *types.TableSpec, config Ta
 // (generateBorderXMLAt) for every borders mode: the schema's CT_TableProperties
 // has no tblBorders child (it belongs to WordprocessingML), and LibreOffice
 // paints the table body black when it holds solid rules (go-slide-creator-9z5jj).
-// Only the engine-default look keeps an all-noFill block, byte-stable since it shipped.
+// The engine-default look draws every side of every cell too (noFill where it
+// has no rule), so the referenced style's grid never shows through
+// (go-slide-creator-rcsk0).
 func writeTableProperties(xml *strings.Builder, config TableRenderConfig) {
 	bandRow := "1"
 	if !tableStriped(config) {
@@ -400,13 +402,6 @@ func writeTableProperties(xml *strings.Builder, config TableRenderConfig) {
 		lastRow = ` lastRow="1"`
 	}
 	fmt.Fprintf(xml, `<a:tblPr firstRow="1" bandRow="%s"%s>`, bandRow, lastRow)
-	// use_table_style leaves the borders to the style (wholeTbl > tcBdr); the
-	// engine-default look switches the style's grid off.
-	if !config.Style.UseTableStyle {
-		if config.engineDefault && config.Style.Borders == "" {
-			xml.WriteString(engineDefaultTableLevelBorders())
-		}
-	}
 	// Only emit a tableStyleId reference for a GUID-shaped OOXML style ID. A
 	// non-GUID value (typo or an injection attempt such as `bad"&<`) is dropped
 	// so raw user-controlled text can never reach the <a:tableStyleId> sink and

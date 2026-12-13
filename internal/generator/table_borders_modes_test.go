@@ -152,3 +152,60 @@ func TestTableBordersHorizontalAllNonePerCell(t *testing.T) {
 		}
 	}
 }
+
+// Every other writer path of GenerateTableXML (the engine-default look with a
+// total row, stripes, header and body merges, a template style, a totals row
+// style) keeps a:tblPr to the children CT_TableProperties allows: the default
+// look used to carry an all-noFill tblBorders (go-slide-creator-rcsk0).
+func TestTableTblPrAllowListCoversDefaultLookAndEveryWriterPath(t *testing.T) {
+	striped := true
+	body := [][]types.TableCell{plainRow("Revenue", "1", "2"), plainRow("Total", "3", "4")}
+	merged := [][]types.TableCell{
+		{{Content: "wide", ColSpan: 2, RowSpan: 1}, {Content: "", ColSpan: 0, RowSpan: 1, IsMerged: true}, {Content: "x", ColSpan: 1, RowSpan: 1}},
+		{{Content: "tall", ColSpan: 1, RowSpan: 2}, {Content: "a", ColSpan: 1, RowSpan: 1}, {Content: "b", ColSpan: 1, RowSpan: 1}},
+		{{Content: "", ColSpan: 1, RowSpan: 0, IsMerged: true}, {Content: "c", ColSpan: 1, RowSpan: 1}, {Content: "d", ColSpan: 1, RowSpan: 1}},
+	}
+	cases := map[string]func(*types.TableSpec, *TableRenderConfig){
+		"default":      func(*types.TableSpec, *TableRenderConfig) {},
+		"striped":      func(tb *types.TableSpec, c *TableRenderConfig) { tb.Style.Striped = &striped; c.Style = tb.Style },
+		"header_cells": func(tb *types.TableSpec, _ *TableRenderConfig) { tb.HeaderCells = plainRow("H1", "H2", "H3") },
+		"merged_body":  func(tb *types.TableSpec, _ *TableRenderConfig) { tb.Rows = merged },
+		"template_style": func(tb *types.TableSpec, c *TableRenderConfig) {
+			tb.Style.UseTableStyle = true
+			c.Style = tb.Style
+			c.templateStyle = true
+		},
+		"template_totals": func(tb *types.TableSpec, c *TableRenderConfig) {
+			tb.Style.UseTableStyle, tb.Style.TotalsRow = true, true
+			c.Style = tb.Style
+			c.templateStyle = true
+		},
+		"style_id": func(tb *types.TableSpec, c *TableRenderConfig) {
+			tb.Style.StyleID = "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"
+			c.Style = tb.Style
+		},
+	}
+	for name, mutate := range cases {
+		t.Run(name, func(t *testing.T) {
+			table, config := bordersTable("", body, "H1", "H2", "H3")
+			mutate(table, &config)
+			res, err := GenerateTableXML(table, config)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(res.XML, "tblBorders") {
+				t.Error("table XML holds tblBorders")
+			}
+			tblPr := tblPrChildRe.FindString(res.XML)
+			if tblPr == "" {
+				t.Fatal("no a:tblPr in table XML")
+			}
+			inner := strings.TrimSuffix(tblPr[strings.Index(tblPr, ">")+1:], "</a:tblPr>")
+			for _, m := range tblPrTagRe.FindAllStringSubmatch(inner, -1) {
+				if !allowedTblPrChildren[m[1]] {
+					t.Errorf("a:tblPr holds <a:%s>, which CT_TableProperties does not allow", m[1])
+				}
+			}
+		})
+	}
+}

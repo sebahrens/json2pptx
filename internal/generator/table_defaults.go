@@ -163,20 +163,6 @@ func engineDefaultBordersXML(isHeader bool, rowIdx int, lastRow bool, overrides 
 	return none("L") + none("R") + top + bottom
 }
 
-// engineDefaultTableLevelBorders switches every table-level rule off so the
-// cell-level rules are the only lines drawn and the referenced table style's
-// grid never shows through.
-func engineDefaultTableLevelBorders() string {
-	const no = `<a:ln w="0"><a:noFill/></a:ln>`
-	var b strings.Builder
-	b.WriteString(`<a:tblBorders>`)
-	for _, tag := range []string{"a:top", "a:bottom", "a:left", "a:right", "a:insideH", "a:insideV"} {
-		fmt.Fprintf(&b, `<%s>%s</%s>`, tag, no, tag)
-	}
-	b.WriteString(`</a:tblBorders>`)
-	return b.String()
-}
-
 // inferColumnTypes marks columns whose non-empty data cells are all numeric
 // (numbers, currency, percentages, multiples, deltas) as "number" so they are
 // right-aligned. Columns with an explicit alignment keep it ("text"). Returns
