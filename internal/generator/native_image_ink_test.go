@@ -75,18 +75,23 @@ func TestTitleOverEvenPhotoGetsAReadableInkNotAFinding(t *testing.T) {
 }
 
 // A title over a photo that is dark on one side and light on the other: no
-// single ink reads across it, so it is a warning with a way out, not an info.
-func TestTitleOverSplitPhotoIsAWarning(t *testing.T) {
+// single ink reads across it, so a translucent panel is added under the title
+// (info, with the panel's colour and opacity) between the picture and the text
+// (go-slide-creator-zpmwi).
+func TestTitleOverSplitPhotoGetsAScrim(t *testing.T) {
 	dark := color.RGBA{R: 5, G: 5, B: 10, A: 255}
 	light := color.RGBA{R: 250, G: 250, B: 250, A: 255}
 	result := generateTitleOverPhoto(t, writeTwoToneTestPNG(t, dark, light))
+	found := false
 	for _, f := range result.FitFindings {
 		if f.Code == patterns.ErrCodeTextOverImageUnverified && f.Path == "/slides/0/content/0" {
-			if f.Severity() != "warning" || f.Fix == nil {
-				t.Fatalf("split photo finding must be a warning with a fix: severity %s fix %+v", f.Severity(), f.Fix)
+			found = true
+			if f.Severity() != "info" || f.Fix == nil || f.Fix.Params["scrim_alpha"] == nil {
+				t.Fatalf("split photo finding must be an info naming the panel: severity %s fix %+v", f.Severity(), f.Fix)
 			}
-			return
 		}
 	}
-	t.Fatalf("title over a split photo reported nothing: %+v", result.FitFindings)
+	if !found {
+		t.Fatalf("title over a split photo reported nothing: %+v", result.FitFindings)
+	}
 }

@@ -461,6 +461,8 @@ A wrapper object around the array a pattern wants is called out by name, because
 
 A slide sets `background.image` (or `background.url`) with no `background.overlay`, and puts text on it. The contrast pass reads a **solid** background fill — `extractLayoutBackgroundColor` parses `<p:bg><p:bgPr><a:solidFill>` — so an image background is invisible to it: a photo has no single colour to compute a ratio against. The template's own title colour then lands wherever the picture happens to be dark or light, and nothing reports it.
 
+At render time, text over an authored native picture whose pixels no single theme ink reads across gets a translucent theme-colour panel between the picture and the text instead of a warning: the finding is then `info` with `fix.params.scrim_color` and `scrim_alpha`. Only a picture no panel calms stays a `shrink_or_split` warning. Text over a layout's own picture artwork (a group of layout shapes) is judged against the sampled art tone, and a title placeholder is left alone.
+
 The finding is advisory because only the author knows whether the photo is uniform under the text. Silent slides: a picture-only slide (no text), and a slide that has already opted out with `contrast_check: false`.
 
 ```json

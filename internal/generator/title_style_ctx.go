@@ -27,6 +27,11 @@ type TitleFitContext struct {
 	darkCanvasCache map[string]*patterns.DarkCanvas
 	// bgBandsCache memoises backgroundBandsForLayout per layout.
 	bgBandsCache map[string][]types.BackgroundBand
+	// layoutArtCache memoises layoutArtForLayout per layout.
+	layoutArtCache map[string]*template.LayoutArt
+	// textScrims are the panels planned for text over mixed pictures, by slide
+	// number (text_scrim.go).
+	textScrims map[int][]textScrim
 }
 
 // masterPathForLayout returns the ZIP path of the slide master a layout
