@@ -119,7 +119,9 @@ func indexFromReport(l *examine.LayoutReport) layoutIndexEntry {
 // indexFromMetadata projects a template-analysis layout to its index row.
 func indexFromMetadata(l *types.LayoutMetadata, canonicalType string) layoutIndexEntry {
 	e := layoutIndexEntry{ID: l.ID, Name: l.Name, Tags: l.Tags, CanonicalType: canonicalType}
-	for _, p := range examine.ProjectLayoutPlaceholders(l) {
+	projected := examine.ProjectLayoutPlaceholders(l)
+	for _, h := range examine.ReadingOrder(l.Placeholders) {
+		p := projected[h.Index]
 		e.Placeholders = append(e.Placeholders, indexPlaceholder(p.ID, p.Type, p.Index))
 	}
 	return e
