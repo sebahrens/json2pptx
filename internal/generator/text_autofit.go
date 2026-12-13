@@ -258,10 +258,9 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 // reduction is kept and TITLE_OVERFLOW reported so the author shortens it.
 func fitTitleShape(shape *shapeXML, params textfit.Params, result textfit.FitResult, texts []string, cfg *autofitConfig) {
 	bp := shape.TextBody.BodyProperties
-	var brokenWord string
-	if cfg.sectionTitle {
-		result, brokenWord = capScaleForLongestWord(shape, params, result, cfg)
-	}
+	// Every title keeps its words whole: one that cannot is shrunk, down to the
+	// floor, then reported (a word never breaks inside; go-slide-creator-9fgdk).
+	result, brokenWord := capScaleForLongestWord(shape, params, result, cfg)
 	if cfg.findings != nil {
 		if cfg.sectionTitle && (result.Overflow || result.LnSpcReduction > 0) {
 			*cfg.findings = append(*cfg.findings, newSectionTitleFloorFinding(cfg.findingPath, strings.Join(texts, " "), params, brokenWord))
@@ -291,7 +290,7 @@ var letterSpacingRegexp = regexp.MustCompile(`\bspc="(-?\d+)"`)
 // lstBoldRegexp finds the b attribute of a list style's run defaults.
 var lstBoldRegexp = regexp.MustCompile(`<a:defRPr\b[^>]*\bb="([01]|true|false)"`)
 
-// capScaleForLongestWord shrinks a divider title until its longest word fits
+// capScaleForLongestWord shrinks a title (any kind) until its longest word fits
 // on one line. textfit counts a word wider than the box as wrapping by
 // character, so a single long all-caps word ("PERFORMANCE") "fitted" as
 // PERFORMAN / CE (go-slide-creator-csclk.96). The word is measured as it
@@ -329,8 +328,12 @@ func capScaleForLongestWord(shape *shapeXML, p textfit.Params, res textfit.FitRe
 	}
 	newScale := maxHPt * 100000 / p.FontSizeHPt
 	var broken string
-	if p.MinFontScalePct > 0 && newScale < p.MinFontScalePct*1000 {
-		newScale = p.MinFontScalePct * 1000
+	floorPct := p.MinFontScalePct
+	if floorPct <= 0 {
+		floorPct = textfit.DefaultMinFontScalePct
+	}
+	if newScale < floorPct*1000 {
+		newScale = floorPct * 1000
 		res.Overflow = true
 		broken = wordBrokenAt(text, p.FontSizeHPt*newScale/100000, avail, p.FontName, ws)
 	}
