@@ -593,7 +593,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"scqa-summary":        5.5, // content-weighted rows (k3eb3)
 	"stat-hero":           0.0, // unit is a 40% suffix run, not display size (yn2pw)
 	"state-shift-hub":     5.8, // rows sized to written fit, hub gives way (k3eb3)
-	"strategy-house":      5.0, // bullet hanging indent measured (vn35f, was 5.3)
+	"strategy-house":      4.0, // six pillars (s83sk, was 5.0): the 5-bullet 120-character maximum over six columns; the per-bullet budget warning governs real copy
 	"stylish-panels":      2.8,
 	"swimlane":            4.1, // lane bands: a zero-width edge column keeps the last step off the band end, 0.75pt per step column at 8 steps (go-slide-creator-vx7wk), was 4.3
 	"table-highlight":     7.9, // over-full rows keep their tightest padding (go-slide-creator-u8orh); the steps a table gives up before it is refused left more for the text (go-slide-creator-dwha2), was 6.7
@@ -684,7 +684,7 @@ var pStyleSchemaMaximaShrinkPt = map[string]float64{
 	"scqa-summary":                 6.0,
 	"stat-hero":                    0.0, // unit as a 40% suffix run (yn2pw)
 	"state-shift-hub":              6.7,
-	"strategy-house":               5.8,
+	"strategy-house":               4.5, // six pillars (s83sk, was 5.8)
 	"stylish-panels":               2.8,
 	"swimlane":                     4.8,
 	"table-highlight":              8.2, // as above (go-slide-creator-u8orh)

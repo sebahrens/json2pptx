@@ -266,7 +266,7 @@ the one-line descriptions with every override are in the repository's
 | Pattern | Via | Draws |
 |---|---|---|
 | `arch-stack` | `architecture` | 3–6 tier lanes with a pentagon label tab, one block per component, side rails |
-| `strategy-house` | `pillars` (+ objective + foundation) | roof, optional beam, 3–5 pillars, 1–3 foundation levels |
+| `strategy-house` | `pillars` (+ objective + foundation) | roof, optional beam, 3–6 pillars, 1–3 foundation levels |
 | `pyramid` | `pyramid` | 3–5 stacked trapezoid tiers (`cell_accent_mode` per tier) |
 | `framework-grid` | raw | 2–6 dimension rows (`rows[] {label, cards[] {title, body}}`), a pentagon tab pointing into a pale band of 1–4 cards; one `highlight` row; `overrides.style: open \| tiles` |
 | `bmc-canvas` | `framework: bmc` | the nine-cell Business Model Canvas |
@@ -308,7 +308,7 @@ the one-line descriptions with every override are in the repository's
 | `contact-directory` | raw | 1–4 groups of up to 24 people in rows of 3–5, headshot or initials disc + name + title |
 | `dual-org-ladder` | raw | two org columns of 2–4 paired roles with a centre arrow (joint venture, engagement team); `overrides.style: lines \| tiles` |
 | `pull-quote` | `quote` (1) | italic quote with attribution and optional headshot |
-| `quote-cluster` | `quote` (2–8) | Two paired columns for two voices, otherwise a 3-column grid of attributed quotes; `overrides.style: bubble \| tile` |
+| `quote-cluster` | `quote` (2–8) | Two paired columns for two voices and a 2 by 2 for four, otherwise a 3-column grid of attributed quotes; `overrides.style: bubble \| tile` |
 | `image-text-split` | `image_case` | photo cover-cropped beside eyebrow / heading / body / bullets / metrics |
 | `icon-row` | raw | 3–5 icons over captions; `overrides.style: tile` |
 

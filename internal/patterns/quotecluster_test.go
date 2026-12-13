@@ -173,21 +173,29 @@ func TestQuoteCluster_Expand_EightQuotes_ThreeRowsLeftAligned(t *testing.T) {
 	}
 }
 
-func TestQuoteCluster_Expand_FourQuotes_SecondRowSingleQuote(t *testing.T) {
+// Four quotes are a balanced 2 by 2, not three and one alone with two empty
+// cells (go-slide-creator-13y95).
+func TestQuoteCluster_Expand_FourQuotes_BalancedTwoByTwo(t *testing.T) {
 	p, _ := Default().Get("quote-cluster")
 	v := validQuoteClusterValues(4)
-	grid := mustExpand(t, p, ExpandContext{}, v, nil)
-	rows := quoteOpenRows(t, grid)
+	for _, style := range []string{"open", "tile", "bubble"} {
+		grid := mustExpand(t, p, ExpandContext{}, v, &QuoteClusterOverrides{Style: style})
+		if string(grid.Columns) != "2" {
+			t.Errorf("%s: four quotes in %s columns, want 2", style, grid.Columns)
+		}
+	}
+	rows := quoteOpenRows(t, mustExpand(t, p, ExpandContext{}, v, nil))
 	if len(rows) != 2 {
 		t.Fatalf("expected 2 rows for 4 quotes, got %d", len(rows))
 	}
-	second := rows[1].quotes
-	if len(second[0].Shape.Text) == 0 {
-		t.Errorf("second row cell 0 should hold the 4th quote")
-	}
-	for i := 1; i < 3; i++ {
-		if len(second[i].Shape.Text) != 0 {
-			t.Errorf("second row cell %d should be filler, got text", i)
+	for ri, row := range rows {
+		if len(row.quotes) != 2 {
+			t.Fatalf("row %d has %d cells, want 2", ri, len(row.quotes))
+		}
+		for ci, c := range row.quotes {
+			if len(c.Shape.Text) == 0 {
+				t.Errorf("row %d cell %d should hold a quote, not filler", ri, ci)
+			}
 		}
 	}
 }

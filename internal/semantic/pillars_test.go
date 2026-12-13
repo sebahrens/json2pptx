@@ -111,14 +111,14 @@ func TestPillarsMalformedItemHasSemanticPath(t *testing.T) {
 
 func TestPillarsOverBudgetKeepsFoundationAndBadges(t *testing.T) {
 	items := pillarItems()
-	items = append(items, map[string]any{"title": "Fourth", "body": []any{"Detail"}}, map[string]any{"title": "Fifth", "body": []any{"Detail"}}, map[string]any{"title": "Sixth", "body": []any{"Detail"}})
+	items = append(items, map[string]any{"title": "Fourth", "body": []any{"Detail"}}, map[string]any{"title": "Fifth", "body": []any{"Detail"}}, map[string]any{"title": "Sixth", "body": []any{"Detail"}}, map[string]any{"title": "Seventh", "body": []any{"Detail"}})
 	body := map[string]any{"pillars": items, "objective": "Trusted platform", "foundation": "People and data", "roof_badges": []any{"Vision"}, "takeaway": "Six themes guide delivery."}
 	input, result, err := Compile(pillarsSpec(body), CompileOptions{})
 	if err != nil {
 		t.Fatalf("compile: %v", err)
 	}
 	if input.Slides[0].Pattern != nil {
-		t.Fatal("six pillars should fall back")
+		t.Fatal("seven pillars should fall back")
 	}
 	var joined string
 	for _, c := range input.Slides[0].Content {
@@ -384,9 +384,14 @@ func TestPillarsSixToTwelveDrawAsCards(t *testing.T) {
 	}
 	house := pillarsSpec(map[string]any{"pillars": pillarItems(), "objective": "Win", "foundation": "People"})
 	house.Slides[0].Body["pillars"] = append(pillarItems(), pillarItems()...)
-	_, result, _ := Compile(house, CompileOptions{})
+	six, result, _ := Compile(house, CompileOptions{})
+	if hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) || six.Slides[0].Pattern == nil || six.Slides[0].Pattern.Name != "strategy-house" {
+		t.Fatalf("six pillars with a house frame draw as the house (go-slide-creator-s83sk): %+v", result.Diagnostics)
+	}
+	house.Slides[0].Body["pillars"] = append(append(pillarItems(), pillarItems()...), pillarItems()...)
+	_, result, _ = Compile(house, CompileOptions{})
 	if !hasCode(result.Diagnostics, diagnostics.CodeSemanticPatternDegraded) {
-		t.Fatalf("six pillars with a house frame must still degrade: %+v", result.Diagnostics)
+		t.Fatalf("nine pillars with a house frame must still degrade: %+v", result.Diagnostics)
 	}
 }
 

@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -38,8 +39,9 @@ func quoteOpenRows(t *testing.T, grid *jsonschema.ShapeGridInput) []quoteOpenRow
 	t.Helper()
 	var rows []quoteOpenRow
 	var content []jsonschema.GridRowInput
+	columns, _ := strconv.Atoi(string(grid.Columns))
 	for _, row := range grid.Rows {
-		if len(row.Cells) == quoteClusterColumns {
+		if len(row.Cells) == columns {
 			content = append(content, row)
 		}
 	}
