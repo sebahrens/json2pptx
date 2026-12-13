@@ -68,6 +68,10 @@ func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// Invisible control characters removed at decode time
 	// (INPUT_CONTROL_CHARS_REMOVED, go-slide-creator-7oz3c).
 	findings := CollectControlCharFindings(input)
+	// A portable body id whose box is too narrow for its text is routed to the
+	// placeholder that holds it, as generation does (go-slide-creator-kyo6b).
+	input = CopyForNarrowRouting(input)
+	findings = append(findings, RouteNarrowBodies(input, layouts, slideWidth, slideHeight)...)
 	for i, slide := range input.Slides {
 		if finding, ok := DerivedColumnLayoutFinding(slide, i); ok {
 			findings = append(findings, finding)
@@ -539,7 +543,7 @@ func CollectStructuralFindingsWithTheme(input *PresentationInput, layouts []type
 
 		// Placeholder overflow and title wraps.
 		if layout != nil {
-			findings = append(findings, CheckPlaceholderFindings(&slide, si, layout)...)
+			findings = append(findings, CheckPlaceholderFindingsAt(&slide, si, layout, NarrowFloorPt(input.ViewingMode, slideWidth, slideHeight))...)
 		}
 
 		// Takeaway / source band: the band stack is derived from the layout's
@@ -642,6 +646,13 @@ func CheckChromeBandFit(slide *SlideInput, si int, layouts []types.LayoutMetadat
 // CheckPlaceholderFindings checks a slide's content placeholders for title
 // wraps, body overflow, and (for diagram content) intrinsic aspect conflicts.
 func CheckPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMetadata) []patterns.FitFinding {
+	return CheckPlaceholderFindingsAt(slide, si, layout, 0)
+}
+
+// CheckPlaceholderFindingsAt is CheckPlaceholderFindings that leaves a text
+// generation does not write (a box too narrow for its words at the readable
+// floorPt) out of the overflow check; floorPt 0 checks every block.
+func CheckPlaceholderFindingsAt(slide *SlideInput, si int, layout *types.LayoutMetadata, floorPt float64) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	for ci, content := range slide.Content {
 		ph := findPlaceholderByID(content.PlaceholderID, layout.Placeholders)
@@ -655,6 +666,9 @@ func CheckPlaceholderFindings(slide *SlideInput, si int, layout *types.LayoutMet
 		}
 
 		path := slidepath.ContentIndex(si, ci)
+		if (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent) && IsNarrowDropped(ph, paragraphs, floorPt) {
+			continue
+		}
 
 		// Titles are measured by collectTitleFitFindings (title_measure.go).
 		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {

@@ -61,7 +61,18 @@ func computeTextBudgetGuide(pat patterns.Pattern) *textcapacity.TextBudgetGuide 
 
 	bounds := shapegrid.DefaultBounds(slideWidth, slideHeight)
 
-	return textcapacity.ComputeBudgetGuide(configs, expandFn, bounds, slideWidth, slideHeight)
+	guide := textcapacity.ComputeBudgetGuide(configs, expandFn, bounds, slideWidth, slideHeight)
+	if pat.Name() == "strategy-house" && guide != nil {
+		// The house is judged per bullet, not per grid cell: the guide states
+		// the figure BODY_TOO_LONG names, for three bullets a pillar, so six
+		// pillars read the same number in the contract as in the finding
+		// (go-slide-creator-4o5sf).
+		for i := range guide.Configurations {
+			c := &guide.Configurations[i]
+			c.BodyMaxChars = patterns.StrategyHouseBulletBudget(c.Columns, patterns.StrategyHouseGuideBullets, false)
+		}
+	}
+	return guide
 }
 
 // budgetOverrides are the overrides a pattern's budget guide is measured
@@ -202,7 +213,7 @@ func syntheticValues(pat patterns.Pattern, cols, rows int) any {
 		}
 		return &items
 	case "strategy-house":
-		// cols = number of pillar columns (3-5). Rows are roof?/banner/pillars/foundation.
+		// cols = number of pillar columns (3-6). Rows are roof?/banner/pillars/foundation.
 		pillars := make([]patterns.StrategyHousePillar, cols)
 		for i := range pillars {
 			pillars[i] = patterns.StrategyHousePillar{

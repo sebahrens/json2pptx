@@ -2,6 +2,7 @@ package generator
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"unicode/utf8"
 
@@ -51,58 +52,133 @@ func addRefusalBoxParams(f *patterns.FitFinding, shape *shapeXML, params textfit
 	}
 	p[paramTextChars] = total
 	p[paramFitsChars] = charsReadableInBox(params, floorHPt)
-	if need := heightAtFloorIn(params, floorHPt); need > 0 {
+	if need := heightReadableIn(params, floorHPt); need > 0 {
 		p[paramNeedHeight] = need
 	}
 }
 
-// charsReadableInBox is the longest prefix, in characters, of params' text that
-// the box holds at or above floorHPt; 0 when even one word does not read.
-func charsReadableInBox(params textfit.Params, floorHPt int) int {
-	text := strings.Join(params.Paragraphs, " ")
-	runes := []rune(text)
+// readsAtFloor reports whether params' text, set as given, reads at or above
+// floorHPt: it fits the box and the autofit leaves it at the floor or more.
+func readsAtFloor(params textfit.Params, floorHPt int) bool {
+	res, err := textfit.Calculate(params)
+	if err != nil || res.Overflow {
+		return false
+	}
+	scaled := params.FontSizeHPt
+	if res.FontScale > 0 {
+		scaled = params.FontSizeHPt * res.FontScale / 100000
+	}
+	return scaled >= floorHPt
+}
+
+// withFloorSize is params at the size the density policy raises a box whose
+// inherited size is under the minimum to.
+func withFloorSize(params textfit.Params, floorHPt int) textfit.Params {
 	if params.FontSizeHPt <= 0 {
 		params.FontSizeHPt = tokens.BodyDefaultHPt
 	}
-	// A box whose inherited size is under the minimum still holds text set at
-	// the minimum (the density policy raises it there): measure from that size.
 	params.FontSizeHPt = max(params.FontSizeHPt, floorHPt)
-	reads := func(n int) bool {
-		p := params
-		p.Paragraphs = []string{strings.TrimSpace(string(runes[:n]))}
-		p.ExtraSpacingsPt, p.LeftMarginsPt = nil, nil
-		res, err := textfit.Calculate(p)
-		if err != nil || res.Overflow {
-			return false
-		}
-		scaled := p.FontSizeHPt
-		if res.FontScale > 0 {
-			scaled = p.FontSizeHPt * res.FontScale / 100000
-		}
-		return scaled >= floorHPt
-	}
-	lo, hi := 0, len(runes)
-	for lo < hi {
-		mid := (lo + hi + 1) / 2
-		if reads(mid) {
-			lo = mid
-		} else {
-			hi = mid - 1
-		}
-	}
-	return lo
+	return params
 }
 
-// heightAtFloorIn is the box height, in inches, the whole text needs at
-// floorHPt in the box's width (0 when it cannot be measured).
-func heightAtFloorIn(params textfit.Params, floorHPt int) float64 {
+// prefixParams is params cut to its first n runes, counted over all paragraphs
+// in order: the paragraphs after the cut go, with their spacings and indents,
+// so the measure keeps the structure the fit that refused had.
+func prefixParams(params textfit.Params, n int) textfit.Params {
 	p := params
-	p.FontSizeHPt = floorHPt
-	h, err := textfit.MeasureHeight(p)
-	if err != nil || h <= 0 {
+	p.Paragraphs = nil
+	for _, para := range params.Paragraphs {
+		if n <= 0 {
+			break
+		}
+		r := []rune(para)
+		if len(r) > n {
+			r = r[:n]
+		}
+		n -= len(r)
+		p.Paragraphs = append(p.Paragraphs, strings.TrimSpace(string(r)))
+	}
+	p.ExtraSpacingsPt = headOf(params.ExtraSpacingsPt, len(p.Paragraphs))
+	p.LeftMarginsPt = headOf(params.LeftMarginsPt, len(p.Paragraphs))
+	return p
+}
+
+// evenParams is params with every paragraph cut to the same share, n of the
+// total runes, keeping all paragraphs and their spacings: the measure of a text
+// shortened bullet by bullet.
+func evenParams(params textfit.Params, n, total int) textfit.Params {
+	p := params
+	p.Paragraphs = make([]string, len(params.Paragraphs))
+	for i, para := range params.Paragraphs {
+		r := []rune(para)
+		if keep := len(r) * n / max(total, 1); keep < len(r) {
+			r = r[:keep]
+		}
+		p.Paragraphs[i] = strings.TrimSpace(string(r))
+	}
+	return p
+}
+
+func headOf(s []float64, n int) []float64 {
+	if len(s) > n {
+		return s[:n]
+	}
+	return s
+}
+
+// charsReadableInBox is the number of characters, over all paragraphs, that
+// the box holds at or above floorHPt, measured with the refused fit's own
+// paragraphs, spacings, indents and insets. The text is shortened either way
+// an author would: trailing paragraphs dropped, or every paragraph cut by the
+// same share; the budget is the smaller of the two, so following it by either
+// route is not refused. 0 when even one word does not read.
+func charsReadableInBox(params textfit.Params, floorHPt int) int {
+	params = withFloorSize(params, floorHPt)
+	total := 0
+	for _, para := range params.Paragraphs {
+		total += utf8.RuneCountInString(para)
+	}
+	bisect := func(shape func(int) textfit.Params) int {
+		lo, hi := 0, total
+		for lo < hi {
+			mid := (lo + hi + 1) / 2
+			if readsAtFloor(shape(mid), floorHPt) {
+				lo = mid
+			} else {
+				hi = mid - 1
+			}
+		}
+		return lo
+	}
+	prefix := bisect(func(n int) textfit.Params { return prefixParams(params, n) })
+	even := bisect(func(n int) textfit.Params { return evenParams(params, n, total) })
+	return min(prefix, even)
+}
+
+// heightReadableIn is the smallest box height, in inches and above the refused
+// box's own, at which the whole text reads at floorHPt in the box's width; 0
+// when no height up to four times the box holds it (the text, not the box, is
+// the problem then).
+func heightReadableIn(params textfit.Params, floorHPt int) float64 {
+	params = withFloorSize(params, floorHPt)
+	reads := func(h int64) bool {
+		p := params
+		p.HeightEMU = h
+		return readsAtFloor(p, floorHPt)
+	}
+	lo, hi := params.HeightEMU, params.HeightEMU*4
+	if !reads(hi) {
 		return 0
 	}
-	return float64(h)/emuPerInch + 0.1 // the box's own insets
+	for hi-lo > 9144 { // 0.01in
+		mid := (lo + hi) / 2
+		if reads(mid) {
+			hi = mid
+		} else {
+			lo = mid
+		}
+	}
+	return float64(hi) / emuPerInch
 }
 
 // refusalAdvice is the sentence appended to a TEXT_BELOW_READABLE_MIN refusal:
@@ -140,7 +216,10 @@ func (ctx *singlePassContext) refusalAdvice(f patterns.FitFinding, slides []Slid
 	if alt := ctx.roomierPlaceholder(f.Path, slides, w*h); alt != "" {
 		fmt.Fprintf(&b, ", or put it in %s", alt)
 	} else if need > 0 {
-		fmt.Fprintf(&b, ", or choose a layout with a text box at least %.1f x %.1fin", w, need)
+		// Rounded up, so the box named is never smaller than the one refused.
+		fmt.Fprintf(&b, ", or choose a layout with a text box at least %.1f x %.1fin", math.Ceil(w*10)/10, math.Ceil(need*10)/10)
+	} else if fits > 0 {
+		b.WriteString("; no taller box of this width holds the whole text at the minimum")
 	}
 	b.WriteString("]")
 	return b.String()

@@ -53,6 +53,9 @@ func TestConsultingNativeRefusesMeasuredOverflow(t *testing.T) {
 
 // Sparse prose in a presentation-scale deck sets at body size (18pt), not the
 // 14pt step that left the lower half of the page empty (go-slide-creator-oqo1s).
+// This proves the type step only: two sentences still cover about a fifth of the
+// slide at 18pt and are reported as underused, which
+// TestProse2ColPresentationScaleOutcome (cmd/json2pptx) holds (go-slide-creator-iw8fg).
 func TestProse2ColSparseContentReachesBodySize(t *testing.T) {
 	p, _ := Default().Get("prose-2col")
 	values := p.NewValues()

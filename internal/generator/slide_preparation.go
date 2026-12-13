@@ -512,6 +512,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 
 	content = ctx.fitTitleSlideSubtitle(slide.CommonSlideData.ShapeTree.Shapes, content, layoutID, slideIndex)
 	content = markColumnHeaders(slide.CommonSlideData.ShapeTree.Shapes, content)
+	content = ctx.routeNarrowContent(slide.CommonSlideData.ShapeTree.Shapes, content, layoutID, slideIndex)
 	for j, item := range content {
 		// Skip visual content types - they are handled in prepareImages
 		if item.Type == ContentImage || item.Type == ContentDiagram || item.Type == ContentTable {

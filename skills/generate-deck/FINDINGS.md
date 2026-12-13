@@ -131,7 +131,7 @@ an error first. CLI `--partial` skips the refused slide and reports
 one placeholder) is `action:"refuse"`, an error at `/slides/N/content/M`
 that `validate_input` reports and generation refuses on;
 `fix.params.options` lists the remedies (`split_slide`,
-`choose_layout`, `retarget_placeholder`, `merge_blocks`). Charts and
+`choose_layout`, `retarget_placeholder`, `merge_blocks`). `box_too_narrow` is a warning. Charts and
 diagrams share the native 12pt (`present`) floor at their placed size: a
 crowded diagram shows `diagram.text_overlap` instead of shrinking, and text
 still below the floor is a `TEXT_BELOW_READABLE_MIN` refusal
