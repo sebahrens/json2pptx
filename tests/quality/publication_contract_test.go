@@ -30,8 +30,12 @@ type generationReport struct {
 var expectedSourceRefusals = map[string]struct {
 	SHA             string
 	Visible, Hidden int
+	// SplitAt is the rows-per-page the finding proposes: the balanced split
+	// patterns.TableSplitRow shares with density_exceeded (16 rows -> 8 + 8),
+	// no longer the number of rows the frame happened to hold (ltphp).
+	SplitAt int
 }{
-	"tests/quality/fixtures/dense-table-16x6.json": {"c9379a66122bb5ca3e525d93293800f088e714d158f0e40f2af22cebb329dae6", 13, 3},
+	"tests/quality/fixtures/dense-table-16x6.json": {"c9379a66122bb5ca3e525d93293800f088e714d158f0e40f2af22cebb329dae6", 13, 3, 8},
 }
 
 func classifyPublication(input string, source []byte, report generationReport, runErr error, outputDir string) (string, error) {
@@ -76,7 +80,7 @@ func classifyPublication(input string, source []byte, report generationReport, r
 		return "", fmt.Errorf("source-loss diagnostic changed")
 	}
 	params := finding.Fix.Params
-	if params["visible_rows"] != float64(expected.Visible) || params["split_at_row"] != float64(expected.Visible) || params["hidden_rows"] != float64(expected.Hidden) {
+	if params["visible_rows"] != float64(expected.Visible) || params["split_at_row"] != float64(expected.SplitAt) || params["hidden_rows"] != float64(expected.Hidden) {
 		return "", fmt.Errorf("source-loss counts changed")
 	}
 	files, err := os.ReadDir(outputDir)
