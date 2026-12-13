@@ -207,6 +207,9 @@ type kindBinder struct {
 	// optionalPictures drops a picture slot the slide has no picture for
 	// (a team member without a photo) without a PLACEHOLDER_UNFILLED note.
 	optionalPictures bool
+	// drawnHolds reports a slide the kind's drawn form holds better than a
+	// native layout: it binds only where the author names the layout.
+	drawnHolds func(body map[string]any) bool
 }
 
 var kindBinders = map[string]kindBinder{
@@ -217,13 +220,14 @@ var kindBinders = map[string]kindBinder{
 	"image_case":    {extract: imageCaseSlots},
 	"big_statement": {extract: bigStatementSlots},
 	"photo_grid":    {indexed: "item", extract: photoGridSlots},
+	"pillars":       {indexed: "pillar", extract: pillarSlots},
 	"title":         {extract: titleSlots, slideType: "title", coverImage: true},
 	"closing":       {extract: closingSlots, slideType: "title", coverImage: true},
 	"chart_insight": {extract: chartSlots},
 	"table":         {extract: tableSlots},
 	"comparison":    {columns: true, extract: comparisonSlots},
 	"prose_2col":    {columns: true, extract: proseSlots},
-	"next_steps":    {extract: nextStepsSlots},
+	"next_steps":    {extract: nextStepsSlots, drawnHolds: nextStepsDrawnHolds},
 	"agenda":        {extract: agendaSlots},
 	// agenda_subtitled is a subtitled agenda the drawn rows cannot hold, on
 	// the template's plain content layout; the implicit catalog derives it.
@@ -298,6 +302,7 @@ var kindSlotVocabulary = map[string]string{
 	"image_case":    "title, image, eyebrow, heading, body, bullets, metrics, caption",
 	"big_statement": "title, statement, context, image",
 	"photo_grid":    "title, item_N.image|heading|body (or item_N.text)",
+	"pillars":       "title, pillar_N.title|body",
 	"title":         "title, subtitle, eyebrow, image",
 	"closing":       "title, subtitle, bullets, image",
 	"chart_insight": "title, chart, body (the insights)",
@@ -579,6 +584,10 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	if !bindable || len(candidates) == 0 {
 		return out
 	}
+	if only == "" && binder.drawnHolds != nil && binder.drawnHolds(in.Body) {
+		out.Reason = "the drawn form holds the slide better than a layout's body"
+		return out
+	}
 	if in.Title == "" && kind == "agenda" {
 		in.Title = AgendaDefaultTitle
 	}
@@ -739,6 +748,11 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 		if binder.indexed == "kpi" && l.Implicit && strings.HasSuffix(f.Slot, ".delta") {
 			// Descriptions under figures start on one line: a short text in a
 			// tall frame would be centred and stagger across the columns.
+			last.VerticalAlign = "top"
+		}
+		if (binder.indexed == "item" || binder.indexed == "member") && l.Implicit && f.Image == nil && (strings.HasSuffix(f.Slot, ".text") || strings.HasSuffix(f.Slot, ".body") || strings.HasSuffix(f.Slot, ".bio")) {
+			// A card's text starts on the line its neighbours' do: a short text
+			// in a tall frame would be centred and stagger across the row.
 			last.VerticalAlign = "top"
 		}
 		if box, ok := l.Boxes[f.Slot]; ok {

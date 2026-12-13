@@ -398,7 +398,8 @@ That field renders as a theme-aware title in a reserved band above the visual.
 An empty blank interstitial is exempt. So is a slide on an explicit `layout_id` whose
 layout has no title placeholder (an artwork page): the template gives it
 nowhere to put one (go-slide-creator-pjtvk). A true blank canvas still takes
-a `headline`.
+a `headline`, except in a template none of whose own layouts has a title placeholder
+(specvista-30): its blank canvases are not scored as missing titles.
 
 `SLIDE_NEARLY_EMPTY`'s body word count does not apply to a slide on an explicit
 `layout_id` whose only slot is its title (a "Title Only" layout used as designed)

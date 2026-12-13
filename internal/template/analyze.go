@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -74,6 +75,7 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 	SynthesizeIfNeeded(reader, analysis)
 	if analysis.Synthesis != nil {
 		NormalizeSyntheticLayouts(analysis.Layouts, analysis.Synthesis.SyntheticFiles)
+		markSynthesized(analysis)
 	}
 	AnnotateBodySpan(analysis.Layouts)
 	normalized, err := NormalizeLayoutFiles(reader, analysis.Layouts)
@@ -101,6 +103,13 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 		cache.Set(path, analysis)
 	}
 	return analysis, nil
+}
+
+// markSynthesized flags the layouts synthesis added.
+func markSynthesized(analysis *types.TemplateAnalysis) {
+	for i := range analysis.Layouts {
+		analysis.Layouts[i].Synthesized = slices.Contains(analysis.Synthesis.LayoutIDs, analysis.Layouts[i].ID)
+	}
 }
 
 // AnalysisFindings preserves template-level advice on both cold and cached

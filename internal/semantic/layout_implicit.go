@@ -59,6 +59,17 @@ type implicitShape struct {
 	title, image, chart, table int
 	bodies                     []types.PlaceholderInfo
 	other                      int
+	// badges counts the placeholders that hold a character or two (a numbered
+	// badge, an icon glyph): decoration beside the text, not a text column.
+	// Unfilled, the generator drops them (go-slide-creator-5ncpx).
+	badges int
+}
+
+// badgeMaxChars is the largest text capacity of a badge placeholder.
+const badgeMaxChars = 3
+
+func isBadge(ph types.PlaceholderInfo) bool {
+	return ph.MaxChars > 0 && ph.MaxChars <= badgeMaxChars
 }
 
 func shapeOf(lm *types.LayoutMetadata) implicitShape {
@@ -77,9 +88,12 @@ func shapeOf(lm *types.LayoutMetadata) implicitShape {
 		case ph.Type == types.PlaceholderTable:
 			s.table++
 		case ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent:
-			if ph.Role == "" || ph.Role == types.PlaceholderRoleBody {
+			switch {
+			case isBadge(ph) && (ph.Role == "" || ph.Role == types.PlaceholderRoleBody || ph.Role == types.PlaceholderRoleSectionNumber):
+				s.badges++
+			case ph.Role == "" || ph.Role == types.PlaceholderRoleBody:
 				s.bodies = append(s.bodies, ph)
-			} else {
+			default:
 				s.other++
 			}
 		default:
@@ -242,11 +256,14 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		return l
 	}
 	switch {
-	case s.chart == 1 && s.table == 0 && s.image == 0 && len(s.bodies) <= 1:
+	case s.chart == 1 && s.table == 0 && s.image == 0 && len(withoutMinorLine(s.bodies)) <= 1:
+		// A small heading strip beside the insights is left unfilled: the
+		// generator drops it (go-slide-creator-5ncpx).
+		bodies := withoutMinorLine(s.bodies)
 		l := with("chart")
-		if len(s.bodies) == 1 {
-			l.Slots["body"] = s.bodies[0].MaxChars
-			l.Actual = map[string]string{"body": s.bodies[0].ID}
+		if len(bodies) == 1 {
+			l.Slots["body"] = bodies[0].MaxChars
+			l.Actual = map[string]string{"body": bodies[0].ID}
 		}
 		l = actualSlot(l, "chart", firstID(lm, types.PlaceholderChart))
 		return []string{"chart_insight"}, l
@@ -260,6 +277,10 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 			l.Actual = map[string]string{"body": s.bodies[0].ID}
 		}
 		return []string{"table"}, actualSlot(l, "table", firstID(lm, types.PlaceholderTable))
+	case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 0:
+		// A headline over one picture and nothing else is a photo page: a
+		// cover or divider with a picture, which an author names.
+		return []string{"title"}, actualSlot(with("image"), "image", firstID(lm, types.PlaceholderImage))
 	case s.image == 1 && s.chart == 0 && s.table == 0 && len(s.bodies) == 1:
 		l := with("image", "body")
 		l.Slots["body"] = s.bodies[0].MaxChars
@@ -366,10 +387,15 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 	}
 	layoutOf := func(pairs ...[2]any) slides.KindLayout { return taggedKindLayout(base, pairs) }
 	images := imagePlaceholders(lm)
+	cards, stripped := cardBodies(images, s.bodies)
+	if stripped {
+		// Position, not file order, says which text is under which picture.
+		images, cards = alignCards(images, cards)
+	}
 	var out []kindBinding
 	switch {
-	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(s.bodies) && !hasTag(lm, "icon-grid"):
-		team, grid := teamAndGridPairs(images, s.bodies)
+	case s.chart+s.table == 0 && len(images) >= 2 && len(images) <= 8 && len(images) == len(cards) && !hasTag(lm, "icon-grid") && cards != nil:
+		team, grid := teamAndGridPairs(images, cards)
 		out = append(out, kindBinding{"team", layoutOf(team...)})
 		if !hasTag(lm, "team") {
 			out = append(out, kindBinding{"photo_grid", layoutOf(grid...)})

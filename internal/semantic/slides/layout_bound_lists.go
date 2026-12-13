@@ -56,6 +56,14 @@ func nextStepsSlots(in Input) ([]slotField, int, bool) {
 	return listFields(f)
 }
 
+// nextStepsDrawnHolds reports plain next steps the drawn rows hold. They stay
+// drawn unless the author names a layout: a few one-line steps fill a third of
+// a native body frame (warm-coral: six steps end at half height), where the
+// rows number them large and span the page (go-slide-creator-ymvem). A payload
+// the rows cannot hold (a seventh step, an action past their line length) is
+// the list's.
+func nextStepsDrawnHolds(body map[string]any) bool { return NextStepsDegradeReason(body) == "" }
+
 // agendaSlots maps the sections onto the body slot. A marked current section
 // is a highlight only the drawn agenda has.
 func agendaSlots(in Input) ([]slotField, int, bool) {

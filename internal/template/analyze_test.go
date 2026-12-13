@@ -151,3 +151,16 @@ func TestAnalyzeRejectsBrokenTemplate(t *testing.T) {
 		}
 	}
 }
+
+// Layouts synthesis added are flagged, the template's own are not
+// (go-slide-creator-pjtvk).
+func TestMarkSynthesizedFlagsOnlyTheLayoutsSynthesisAdded(t *testing.T) {
+	a := &types.TemplateAnalysis{
+		Layouts:   []types.LayoutMetadata{{ID: "slideLayout1"}, {ID: "slideLayout9"}},
+		Synthesis: &types.SynthesisManifest{LayoutIDs: []string{"slideLayout9"}},
+	}
+	markSynthesized(a)
+	if a.Layouts[0].Synthesized || !a.Layouts[1].Synthesized {
+		t.Errorf("Synthesized = %v, %v, want false, true", a.Layouts[0].Synthesized, a.Layouts[1].Synthesized)
+	}
+}

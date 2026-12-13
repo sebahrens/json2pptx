@@ -101,7 +101,7 @@ func TestImplicitExecutiveSummaryIsAListInTheBody(t *testing.T) {
 // where the list fits (xrsxv): the bound item names the size.
 func TestImplicitListKeepsTheTemplateBodySizeWhereItFits(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture()) // body 24pt, 880x360pt frame
-	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": denseActions(5)})
+	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Seven actions", "actions": denseActions(7)})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("not bound: %+v", routeFinding(result))
 	}

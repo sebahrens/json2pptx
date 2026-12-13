@@ -13,7 +13,7 @@ func TestImplicitListIsSpacedToFillATallPlaceholder(t *testing.T) {
 	// Short in count, not in width: a few one-phrase lines in a wide frame read
 	// as an empty page and stay drawn (rb3e5).
 	short := []any{"Freeze the vendor scope before the first dress rehearsal starts", "Clear the data backlog the migration team inherited this quarter", "Run the full dress rehearsal with the regional operations leads", "Brief the regulator on the cutover plan and the rollback criteria", "Go live on the weekend with the support desk fully staffed"}
-	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": short})
+	input, result := compileOne(t, KindExecutiveSummary, map[string]any{"title": "Five points", "points": short})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("not bound: %+v", routeFinding(result))
 	}
@@ -21,7 +21,7 @@ func TestImplicitListIsSpacedToFillATallPlaceholder(t *testing.T) {
 	if c.ParagraphSpace == nil || *c.ParagraphSpace < 8 || *c.ParagraphSpace > 1.2*24 {
 		t.Fatalf("paragraph_space = %v, want a space between 8pt and 1.2x the 24pt type", c.ParagraphSpace)
 	}
-	input, result = compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": denseActions(5)})
+	input, result = compileOne(t, KindExecutiveSummary, map[string]any{"title": "Five points", "points": denseActions(5)})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("dense list not bound: %+v", routeFinding(result))
 	}
@@ -55,12 +55,28 @@ func TestImplicitExecutiveSummaryWithSupportBindsAsGroups(t *testing.T) {
 // are: the steps are an order (go-slide-creator-ymvem).
 func TestImplicitNextStepsListIsNumbered(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture())
-	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": denseActions(5)})
+	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Seven actions", "actions": denseActions(7)})
 	if BindKindLayouts(result, input, cat) != 1 {
 		t.Fatalf("not bound: %+v", routeFinding(result))
 	}
 	c := input.Slides[0].Content[1]
-	if c.BulletsValue == nil || len(*c.BulletsValue) != 5 || !strings.HasPrefix((*c.BulletsValue)[0], "1. ") || !strings.HasPrefix((*c.BulletsValue)[4], "5. ") {
-		t.Fatalf("body bullets = %+v, want a 1.-5. numbered list", c.BulletsValue)
+	if c.BulletsValue == nil || len(*c.BulletsValue) != 7 || !strings.HasPrefix((*c.BulletsValue)[0], "1. ") || !strings.HasPrefix((*c.BulletsValue)[6], "7. ") {
+		t.Fatalf("body bullets = %+v, want a 1.-7. numbered list", c.BulletsValue)
+	}
+}
+
+// Plain next steps the drawn rows hold stay drawn: a native list of one-line
+// steps leaves a third of the page empty where the rows number them large and
+// span it. A list the rows cannot hold (a seventh step) is the body's
+// (go-slide-creator-ymvem).
+func TestPlainNextStepsTheDrawnRowsHoldStayDrawn(t *testing.T) {
+	cat := ImplicitKindCatalog(contentFixture())
+	input, result := compileOne(t, KindNextSteps, map[string]any{"title": "Five actions", "actions": denseActions(5)})
+	if BindKindLayouts(result, input, cat) != 0 || input.Slides[0].Pattern == nil || input.Slides[0].Pattern.Name != "next-steps" {
+		t.Errorf("five plain actions bound a layout (%q) instead of the drawn rows", input.Slides[0].LayoutID)
+	}
+	input, result = compileOne(t, KindNextSteps, map[string]any{"title": "Seven actions", "actions": denseActions(7)})
+	if BindKindLayouts(result, input, cat) != 1 {
+		t.Errorf("seven actions, past the rows, did not bind the list: %+v", routeFinding(result))
 	}
 }
