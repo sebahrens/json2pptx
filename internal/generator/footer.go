@@ -34,26 +34,44 @@ const (
 	minSldNumWidth int64 = 457200
 )
 
-// computeDefaultFooterPositions generates fallback footer positions based on
-// slide height, placing footers 5.5mm above the bottom edge.
+// computeDefaultFooterPositions is computeDefaultFooterPositionsOnSlide for the
+// 16:9 default width.
 func computeDefaultFooterPositions(slideHeight int64) map[string]*transformXML {
+	return computeDefaultFooterPositionsOnSlide(0, slideHeight)
+}
+
+// defaultFooterRefWidth is the slide width (13.33in) the fallback footer
+// x positions and widths below were drawn for; on any other width they scale
+// with it, so the slide number never lands off the slide
+// (go-slide-creator-h29nd).
+const defaultFooterRefWidth int64 = 12192000
+
+// computeDefaultFooterPositionsOnSlide generates fallback footer positions for
+// a slide slideWidth x slideHeight EMU, placing footers 5.5mm above the bottom
+// edge and keeping the three boxes at the same shares of the width as on a
+// 13.33in slide. A zero width or height means the 16:9 default.
+func computeDefaultFooterPositionsOnSlide(slideWidth, slideHeight int64) map[string]*transformXML {
 	if slideHeight <= 0 {
 		slideHeight = defaultSlideHeightEMU
 	}
+	if slideWidth <= 0 {
+		slideWidth = defaultFooterRefWidth
+	}
 	footerMarginEMU := int64(defaultFooterMarginMM * float64(emuPerMM)) // 198000
 	fallbackY := slideHeight - footerMarginEMU - defaultFooterCY
+	scale := func(v int64) int64 { return v * slideWidth / defaultFooterRefWidth }
 	return map[string]*transformXML{
 		"type:dt": {
-			Offset: offsetXML{X: 457200, Y: fallbackY},
-			Extent: extentXML{CX: 3200400, CY: defaultFooterCY},
+			Offset: offsetXML{X: scale(457200), Y: fallbackY},
+			Extent: extentXML{CX: scale(3200400), CY: defaultFooterCY},
 		},
 		"type:ftr": {
-			Offset: offsetXML{X: 4038600, Y: fallbackY},
-			Extent: extentXML{CX: 4114800, CY: defaultFooterCY},
+			Offset: offsetXML{X: scale(4038600), Y: fallbackY},
+			Extent: extentXML{CX: scale(4114800), CY: defaultFooterCY},
 		},
 		"type:sldNum": {
-			Offset: offsetXML{X: 8610600, Y: fallbackY},
-			Extent: extentXML{CX: 3200400, CY: defaultFooterCY},
+			Offset: offsetXML{X: scale(8610600), Y: fallbackY},
+			Extent: extentXML{CX: scale(3200400), CY: defaultFooterCY},
 		},
 	}
 }
@@ -584,7 +602,7 @@ func resolveFooterPositionsOnSlide(masterPositions map[string]*transformXML, sli
 
 	// If no footer positions found in master/layout, compute defaults from slide height.
 	if len(positions) == 0 {
-		for k, v := range computeDefaultFooterPositions(slideHeight) {
+		for k, v := range computeDefaultFooterPositionsOnSlide(slideWidth, slideHeight) {
 			positions[k] = v
 		}
 	} else if positions["type:dt"] == nil {
@@ -595,7 +613,7 @@ func resolveFooterPositionsOnSlide(masterPositions map[string]*transformXML, sli
 			copy := *ftr
 			positions["type:dt"] = &copy
 		} else {
-			positions["type:dt"] = computeDefaultFooterPositions(slideHeight)["type:dt"]
+			positions["type:dt"] = computeDefaultFooterPositionsOnSlide(slideWidth, slideHeight)["type:dt"]
 		}
 	} else if ftr := positions["type:ftr"]; ftr != nil &&
 		footerSlotOffSlide(positions["type:dt"], slideWidth, slideHeight) &&

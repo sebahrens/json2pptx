@@ -943,3 +943,24 @@ func TestGenerateFooterShapes_FormattedPageNumbers(t *testing.T) {
 		t.Error("expected total slide count")
 	}
 }
+
+// TestDefaultFooterPositionsScaleWithSlideWidth covers go-slide-creator-h29nd:
+// the fallback page-number box must lie on the slide whatever its width, and
+// stay byte-identical on the 13.33in default.
+func TestDefaultFooterPositionsScaleWithSlideWidth(t *testing.T) {
+	for _, w := range []int64{5759450, 9144000, 9906000, 12192000, 16000000} {
+		pos := computeDefaultFooterPositionsOnSlide(w, 6858000)
+		for key, p := range pos {
+			if p.Offset.X < 0 || p.Offset.X+p.Extent.CX > w {
+				t.Errorf("width %d: %s box %d..%d lies off the slide", w, key, p.Offset.X, p.Offset.X+p.Extent.CX)
+			}
+		}
+		if num := pos["type:sldNum"]; num.Offset.X+num.Extent.CX < w*95/100 {
+			t.Errorf("width %d: slide number right edge %d is not at the right margin", w, num.Offset.X+num.Extent.CX)
+		}
+	}
+	def := computeDefaultFooterPositionsOnSlide(12192000, 6858000)["type:sldNum"]
+	if def.Offset.X != 8610600 || def.Extent.CX != 3200400 {
+		t.Errorf("13.33in default changed: %+v", def)
+	}
+}
