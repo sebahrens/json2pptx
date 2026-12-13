@@ -76,7 +76,22 @@ func TestTemplateDiscoveryPlaceholderParity(t *testing.T) {
 					if want.Role == "section_number" {
 						sawSectionNumber = true
 					}
+					// examine_template lists boxes in reading order (bf54o);
+					// list_templates keeps the layout's own order, so the two
+					// are paired by id, falling back to position.
 					c, f := cs.Placeholders[i], fs.Placeholders[i]
+					for _, p := range cs.Placeholders {
+						if p.ID == want.ID {
+							c = p
+							break
+						}
+					}
+					for _, p := range fs.Placeholders {
+						if p.ID == want.ID {
+							f = p
+							break
+						}
+					}
 					if c.ID != want.ID || c.Type != want.Type || c.Role != want.Role || c.AutoFilled != want.AutoFilled {
 						t.Errorf("%s placeholder %d compact=%+v, examine=%+v", layout.ID, i, c, want)
 					}
