@@ -12,6 +12,7 @@ package generator
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/textfit"
@@ -114,6 +115,16 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		return nil
 	}
 
+	if input.TextRole == tokens.TextRoleBody {
+		// The render drops text from a box this narrow and says so
+		// (CONTENT_DROPPED, go-slide-creator-s1f4t); predicting a shrink for it
+		// would contradict that.
+		floorPt := float64(FramedMinReadableHPt(input.ViewingMode, input.TextRole, input.Frame)) / 100
+		if _, narrow := narrowTextBox(input.WidthEMU, 91440, 91440, floorPt, strings.Fields(strings.Join(input.Paragraphs, " ")), input.FontName); narrow {
+			return nil
+		}
+	}
+
 	paraCount := len(input.Paragraphs)
 	readabilityFloor, minFontScalePct := AutofitDensityPolicy(paraCount)
 	baseHPt := input.FontSizeHPt
@@ -130,6 +141,17 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		Paragraphs:      input.Paragraphs,
 		ExtraSpacingPt:  input.ExtraSpacingPt,
 		MinFontScalePct: minFontScalePct,
+		// The render measures a placeholder with its real insets and no
+		// space-before on the first paragraph; so does its prediction.
+		PlaceholderInsets: true,
+	}
+	if baseHPt > input.FontSizeHPt && input.FontSizeHPt > 0 {
+		// A density raise never leaves text smaller than the template's own
+		// size: when the raised size does not hold without a shrink, the
+		// template's size stays, as at render time (raisedBodyHolds).
+		if raised, err := textfit.Calculate(params); err == nil && (raised.Overflow || raised.FontScale > 0) {
+			baseHPt, params.FontSizeHPt = input.FontSizeHPt, input.FontSizeHPt
+		}
 	}
 
 	result, err := textfit.Calculate(params)

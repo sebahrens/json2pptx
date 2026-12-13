@@ -141,12 +141,30 @@ func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput
 	if genErr == nil {
 		return genResult, nil
 	}
+	relocateAlsoRefusals(input, genReq.Slides, layouts, specToInput, genErr)
 	if loss := generationRefusal(genErr); loss != nil {
 		if _, location := locateRefusal(input, genReq.Slides, layouts, specToInput, loss); location != "" {
 			return nil, fmt.Errorf("failed to generate PPTX: %s: %w", location, genErr)
 		}
 	}
 	return nil, fmt.Errorf("failed to generate PPTX: %w", genErr)
+}
+
+// relocateAlsoRefusals rewrites the paths of the other unreadable texts one
+// generation refusal names (generator.ReadabilityRefusal.Also) from the
+// generator's slide index to the authored one, as locateRefusal does for the
+// first: once --partial has dropped a slide the two differ, and every path in
+// one response must name the slide the author wrote (go-slide-creator-7hskf).
+func relocateAlsoRefusals(input *PresentationInput, specs []generator.SlideSpec, layouts []types.LayoutMetadata, specToInput []int, err error) {
+	var unreadable *generator.ReadabilityRefusal
+	if !errors.As(err, &unreadable) || unreadable == nil {
+		return
+	}
+	for _, also := range unreadable.Also {
+		if _, location := locateRefusal(input, specs, layouts, specToInput, also); location != "" {
+			also.Message = location + ": " + also.Message
+		}
+	}
 }
 
 // authoredSlideMap maps each generator slide to its authored slide, skipping

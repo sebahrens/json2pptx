@@ -218,7 +218,7 @@ func Calculate(p Params) (FitResult, error) {
 		scale := float64(scalePct) / 100.0
 		scaledFontPt := fontSizePt * scale
 
-		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt)
+		totalHeight, raised := estimateTextHeightLeading(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt, p.PlaceholderInsets)
 
 		if totalHeight <= usableHeightPt {
 			readability := CheckReadability(p.FontSizeHPt, scalePct*1000, p.ViewingMode, p.TextRole)
@@ -236,7 +236,7 @@ func Calculate(p Params) (FitResult, error) {
 	// fits at 88% is incorrectly reported as needing compressed lines.
 	if (100-minScale)%fontScaleStep != 0 {
 		scaledFontPt := fontSizePt * float64(minScale) / 100.0
-		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt)
+		totalHeight, raised := estimateTextHeightLeading(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt, p.PlaceholderInsets)
 		if totalHeight <= usableHeightPt {
 			readability := CheckReadability(p.FontSizeHPt, minScale*1000, p.ViewingMode, p.TextRole)
 			return FitResult{FontScale: minScale * 1000, LineSpacingRaised: raised, Readable: readability.Readable, EffectiveHPt: readability.EffectiveHPt, PolicyMinHPt: readability.MinimumHPt, FontSubstituted: fontSubstituted}, nil
@@ -248,7 +248,7 @@ func Calculate(p Params) (FitResult, error) {
 	scaledFontPt := fontSizePt * minScaleF
 	for lnReduction := 5; lnReduction <= maxLnSpcReductionPct; lnReduction += 5 {
 		keep := 1.0 - float64(lnReduction)/100.0
-		totalHeight, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing*keep, p.WrappedLineSpacing*keep, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt)
+		totalHeight, raised := estimateTextHeightLeading(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing*keep, p.WrappedLineSpacing*keep, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt, p.PlaceholderInsets)
 
 		if totalHeight <= usableHeightPt {
 			readability := CheckReadability(p.FontSizeHPt, minScale*1000, p.ViewingMode, p.TextRole)
@@ -263,7 +263,7 @@ func Calculate(p Params) (FitResult, error) {
 
 	// Still doesn't fit — return maximum reduction values and flag overflow
 	readability := CheckReadability(p.FontSizeHPt, minScale*1000, p.ViewingMode, p.TextRole)
-	_, raised := estimateTextHeightUpTo(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, math.Inf(1))
+	_, raised := estimateTextHeightLeading(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, math.Inf(1), p.PlaceholderInsets)
 	return FitResult{
 		FontScale:         minScale * 1000,
 		LnSpcReduction:    maxLnSpcReductionPct * 1000,
@@ -302,6 +302,16 @@ func spacingsBelowFirst(p Params) []float64 {
 // wraps to more than one line (Params.WrappedLineSpacing); raised reports
 // that at least one measured paragraph took it.
 func estimateTextHeightUpTo(ff *canvas.FontFamily, paragraphs []string, fontSizePt, widthPt, lineSpacing, wrappedSpacing, extraSpacingPt float64, perParaSpacings, leftMargins []float64, limitPt float64) (height float64, raised bool) {
+	return estimateTextHeightLeading(ff, paragraphs, fontSizePt, widthPt, lineSpacing, wrappedSpacing, extraSpacingPt, perParaSpacings, leftMargins, limitPt, false)
+}
+
+// estimateTextHeightLeading is estimateTextHeightUpTo with capOneLine: a
+// paragraph that sets on one line takes no more than the 120% line height, even
+// under a template leading of 150% or 180%. Leading above that is air between
+// lines; a lone line has none to separate, and the renderers place it inside
+// the box without clipping, so counting it shrank a short caption in a box a
+// designer drew one line tall (go-slide-creator-7hskf).
+func estimateTextHeightLeading(ff *canvas.FontFamily, paragraphs []string, fontSizePt, widthPt, lineSpacing, wrappedSpacing, extraSpacingPt float64, perParaSpacings, leftMargins []float64, limitPt float64, capOneLine bool) (height float64, raised bool) {
 	face := newFace(ff, fontSizePt, canvas.FontRegular)
 
 	lineHeightPt := fontSizePt * lineSpacing
@@ -334,7 +344,13 @@ func estimateTextHeightUpTo(ff *canvas.FontFamily, paragraphs []string, fontSize
 			totalHeight += float64(lines)*fontSizePt*wrappedSpacing + spacing
 			continue
 		}
-		totalHeight += float64(lines)*lineHeightPt + spacing
+		lineHt := lineHeightPt
+		// Only a text that is one line in all: between the lines of a list the
+		// leading is the air that separates them.
+		if capOneLine && len(paragraphs) == 1 && lines == 1 && lineSpacing > tokens.LineHeight {
+			lineHt = fontSizePt * tokens.LineHeight
+		}
+		totalHeight += float64(lines)*lineHt + spacing
 	}
 
 	return totalHeight, raised

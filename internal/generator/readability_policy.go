@@ -158,6 +158,7 @@ func emitReadabilityFinding(cfg *autofitConfig, shape *shapeXML, params textfit.
 			f.Action = "refuse"
 			f.Message = strings.TrimSuffix(strings.TrimSuffix(f.Message, "; shorten the text"), "; split the text") + "; preserve all source at a readable size"
 			f.Fix.Params["measurement_source"] = "generated_native_body"
+			addRefusalBoxParams(f, shape, params, FramedMinReadableHPt(cfg.viewingMode, cfg.textRole, cfg.frame))
 		}
 		*cfg.findings = append(*cfg.findings, *f)
 	}

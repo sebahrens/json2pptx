@@ -128,8 +128,22 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 		if xfrm.Offset.Y+xfrm.Extent.CY <= limit || xfrm.Offset.Y >= limit {
 			continue
 		}
+		if !keepsHalfAfterBandClamp(xfrm.Offset.Y, xfrm.Extent.CY, limit) {
+			continue
+		}
 		xfrm.Extent.CY = limit - xfrm.Offset.Y
 	}
+}
+
+// keepsHalfAfterBandClamp reports whether a content box that starts at y and
+// is cy tall keeps at least half its height when cut at limit. A box the cut
+// would reduce to a sliver (a lower tile row of a dashboard layout, drawn
+// where the takeaway stack would sit) is a deliberate part of the layout, not
+// a body that ran on to the footer: it keeps its frame and the band is placed
+// around it or reported (chrome_band_no_fit) instead of the text being
+// squeezed to 4pt of height (go-slide-creator-wf9da).
+func keepsHalfAfterBandClamp(y, cy, limit int64) bool {
+	return (limit-y)*2 >= cy
 }
 
 // clipCenteredTextAboveFooterArt ends a cover/closing title or subtitle box at
