@@ -74,7 +74,7 @@ func TestRefusalAdviceNamesBoxBudgetAndWayOut(t *testing.T) {
 	}
 	// A box that cannot read any text at its own size says so.
 	tiny := params
-	tiny.FontSizeHPt = 1000
+	tiny.HeightEMU = 120000 // 9pt tall: no line of 12pt reads in it
 	g := f
 	g.Fix = &patterns.FixSuggestion{Kind: "reduce_text", Params: map[string]any{"actual_pt": 9.9, "min_pt": 12.0}}
 	addRefusalBoxParams(&g, nil, tiny, 1200)

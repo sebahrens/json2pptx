@@ -141,6 +141,17 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 		Paragraphs:      input.Paragraphs,
 		ExtraSpacingPt:  input.ExtraSpacingPt,
 		MinFontScalePct: minFontScalePct,
+		// The render measures a placeholder with its real insets and no
+		// space-before on the first paragraph; so does its prediction.
+		PlaceholderInsets: true,
+	}
+	if baseHPt > input.FontSizeHPt && input.FontSizeHPt > 0 {
+		// A density raise never leaves text smaller than the template's own
+		// size: when the raised size does not hold without a shrink, the
+		// template's size stays, as at render time (raisedBodyHolds).
+		if raised, err := textfit.Calculate(params); err == nil && (raised.Overflow || raised.FontScale > 0) {
+			baseHPt, params.FontSizeHPt = input.FontSizeHPt, input.FontSizeHPt
+		}
 	}
 
 	result, err := textfit.Calculate(params)

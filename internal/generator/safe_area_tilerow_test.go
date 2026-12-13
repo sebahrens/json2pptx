@@ -25,7 +25,9 @@ func TestClampContentPlaceholdersKeepsLowerTileRow(t *testing.T) {
 	}
 	frame := template.ChromeFrame{Content: template.ChromeRect{X: 838200, Y: 1738694, CX: 10515600, CY: 3029083}, Fits: true}
 	clampContentPlaceholdersToChrome(slide, frame)
-	cy := func(i int) int64 { return slide.CommonSlideData.ShapeTree.Shapes[i].ShapeProperties.Transform.Extent.CY }
+	cy := func(i int) int64 {
+		return slide.CommonSlideData.ShapeTree.Shapes[i].ShapeProperties.Transform.Extent.CY
+	}
 	if got := cy(0); got != 1957112 {
 		t.Errorf("tile row height = %d, want the layout's 1957112", got)
 	}

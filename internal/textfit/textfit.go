@@ -345,7 +345,9 @@ func estimateTextHeightLeading(ff *canvas.FontFamily, paragraphs []string, fontS
 			continue
 		}
 		lineHt := lineHeightPt
-		if capOneLine && lines == 1 && lineSpacing > tokens.LineHeight {
+		// Only a text that is one line in all: between the lines of a list the
+		// leading is the air that separates them.
+		if capOneLine && len(paragraphs) == 1 && lines == 1 && lineSpacing > tokens.LineHeight {
 			lineHt = fontSizePt * tokens.LineHeight
 		}
 		totalHeight += float64(lines)*lineHt + spacing
