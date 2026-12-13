@@ -16,12 +16,21 @@ type TableStyleHeader struct {
 	Text        string // scheme colour of the header text, "" when unset
 	// TotalFill and TotalText are the same for the style's lastRow (totals row).
 	TotalFill, TotalText string
+	// BodyText is the scheme colour of the body text (wholeTbl tcTxStyle), and
+	// BodyFills the solid fills the body rows are drawn on (wholeTbl and the
+	// first band), each as its <a:solidFill> XML so colour modifiers survive
+	// (go-slide-creator-ijyao). Empty when the style draws none.
+	BodyText  string
+	BodyFills []string
 }
 
 var (
 	styleFirstRowRe = regexp.MustCompile(`(?s)<a:firstRow>(.*?)</a:firstRow>`)
 	styleLastRowRe  = regexp.MustCompile(`(?s)<a:lastRow>(.*?)</a:lastRow>`)
 	styleTextRe     = regexp.MustCompile(`(?s)<a:tcTxStyle[^>]*>.*?</a:fontRef>\s*<a:schemeClr val="([A-Za-z0-9]+)"\s*/>`)
+	styleWholeRe    = regexp.MustCompile(`(?s)<a:wholeTbl>(.*?)</a:wholeTbl>`)
+	styleBand1HRe   = regexp.MustCompile(`(?s)<a:band1H>(.*?)</a:band1H>`)
+	styleSolidRe    = regexp.MustCompile(`(?s)<a:fill>\s*(<a:solidFill>.*?</a:solidFill>)\s*</a:fill>`)
 	styleFillRe     = regexp.MustCompile(`(?s)<a:fill>\s*<a:solidFill>\s*<a:schemeClr val="([A-Za-z0-9]+)"\s*/>\s*</a:solidFill>`)
 )
 
@@ -30,6 +39,7 @@ func parseTableStyleHeader(inner string) TableStyleHeader {
 	if lr := styleLastRowRe.FindStringSubmatch(inner); lr != nil {
 		h.TotalFill, h.TotalText = styleRowColors(lr[1])
 	}
+	h.BodyText, h.BodyFills = styleBodyColors(inner)
 	m := styleFirstRowRe.FindStringSubmatch(inner)
 	if m == nil {
 		return h
@@ -37,6 +47,25 @@ func parseTableStyleHeader(inner string) TableStyleHeader {
 	h.HasFirstRow = true
 	h.Fill, h.Text = styleRowColors(m[1])
 	return h
+}
+
+// styleBodyColors reads the body text colour and the solid fills of the body
+// rows (the whole-table fill and the first band) of a style.
+func styleBodyColors(inner string) (text string, fills []string) {
+	if w := styleWholeRe.FindStringSubmatch(inner); w != nil {
+		if t := styleTextRe.FindStringSubmatch(w[1]); t != nil {
+			text = t[1]
+		}
+		if f := styleSolidRe.FindStringSubmatch(w[1]); f != nil {
+			fills = append(fills, f[1])
+		}
+	}
+	if b := styleBand1HRe.FindStringSubmatch(inner); b != nil {
+		if f := styleSolidRe.FindStringSubmatch(b[1]); f != nil {
+			fills = append(fills, f[1])
+		}
+	}
+	return text, fills
 }
 
 // styleRowColors reads the plain scheme fill and text colour of one banded row.

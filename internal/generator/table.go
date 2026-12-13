@@ -57,6 +57,11 @@ type TableRenderConfig struct {
 	// is overridden when they do not contrast.
 	styleHeaderFill, styleHeaderText string
 	styleTotalFill, styleTotalText   string
+	// styleBodyText and styleBodyFills are the body ink and the solid fills
+	// (as <a:solidFill> XML) the resolved template style draws the body rows
+	// on; the ink is replaced when it fails them (go-slide-creator-ijyao).
+	styleBodyText  string
+	styleBodyFills []string
 	// compactTypography keeps the default type scale independent of appearance.
 	compactTypography bool
 	minimumFontSize   int
@@ -1221,6 +1226,8 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 
 	if isTotalsRow && fontColorXML == "" && cell.TextColor == "" && (config.templateStyle || config.Style.UseTableStyle) {
 		fontColorXML = templateTotalTextOverride(config)
+	} else if fontColorXML == "" && cell.TextColor == "" && (config.templateStyle || config.Style.UseTableStyle) {
+		fontColorXML = templateBodyTextOverride(config)
 	}
 
 	if cell.TextColor != "" {

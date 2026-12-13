@@ -304,6 +304,61 @@ func templateTotalTextOverride(config TableRenderConfig) string {
 	return styleTextOverride(config, config.styleTotalFill, config.styleTotalText)
 }
 
+// templateBodyTextOverride returns an explicit body text colour when the
+// resolved template style's body ink fails styleInkFloor against any fill the
+// style draws under the body rows: a theme whose dk1 is a pale grey sets pale
+// text on light tints (go-slide-creator-ijyao). "" defers to the style.
+func templateBodyTextOverride(config TableRenderConfig) string {
+	if config.Theme == nil || len(config.Theme.Colors) == 0 || config.styleBodyText == "" || len(config.styleBodyFills) == 0 {
+		return ""
+	}
+	colors, colorMap := config.Theme.Colors, config.Theme.ColorMap
+	ink, err := svggen.ParseColor(resolveSchemeColorMapped(config.styleBodyText, colorMap, colors))
+	if err != nil {
+		return ""
+	}
+	page := canvasOf(resolveSchemeColorMapped("bg1", colorMap, colors))
+	var fills []svggen.Color
+	failing := false
+	for _, block := range config.styleBodyFills {
+		fake := []byte(block)
+		hex := ""
+		if m := shapeFillSrgbRegexp.FindSubmatch(fake); m != nil {
+			hex = applyShapeFillModifiers("#"+strings.ToUpper(string(m[1])), fake, colors, page)
+		} else if m := shapeFillSchemeRegexp.FindSubmatch(fake); m != nil {
+			hex = applyShapeFillModifiers(resolveSchemeColorMapped(string(m[1]), colorMap, colors), fake, colors, page)
+		}
+		fill, ferr := svggen.ParseColor(hex)
+		if hex == "" || ferr != nil {
+			return ""
+		}
+		fills = append(fills, fill)
+		if ink.ContrastWith(fill) < styleInkFloor {
+			failing = true
+		}
+	}
+	if !failing {
+		return ""
+	}
+	// The replacement is the template ink that reads best on the worst fill.
+	var best themeTextCandidate
+	bestMin := -1.0
+	for _, fill := range fills {
+		cand := pickThemeTextColor(fill, colors, svggen.WCAGAANormal)
+		worst := 1000.0
+		for _, f := range fills {
+			worst = min(worst, cand.Color.ContrastWith(f))
+		}
+		if worst > bestMin {
+			best, bestMin = cand, worst
+		}
+	}
+	if best.Scheme != "" {
+		return `<a:solidFill><a:schemeClr val="` + best.Scheme + `"/></a:solidFill>`
+	}
+	return `<a:solidFill><a:srgbClr val="` + strings.TrimPrefix(best.Hex, "#") + `"/></a:solidFill>`
+}
+
 func styleTextOverride(config TableRenderConfig, fillRef, textRef string) string {
 	if config.Theme == nil || fillRef == "" || textRef == "" {
 		return ""

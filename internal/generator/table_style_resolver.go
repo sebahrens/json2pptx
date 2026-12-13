@@ -89,6 +89,7 @@ func resolveTableAppearance(config *TableRenderConfig) {
 				} else {
 					config.styleHeaderFill, config.styleHeaderText = h.Fill, h.Text
 					config.styleTotalFill, config.styleTotalText = h.TotalFill, h.TotalText
+					config.styleBodyText, config.styleBodyFills = h.BodyText, h.BodyFills
 				}
 			}
 		}
