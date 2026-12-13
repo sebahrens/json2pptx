@@ -2,19 +2,19 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "e7ce02d595d2657623e2b231ff4fe14781b863df3b3fe88baab9f4e521a674dc",
-  "rendering_source_sha256": "819d92cf4a202c146dae778463b448ab369200b23a0f11d7710f7f7fdc58900f",
-  "render_cache_identity": "62eb5554e294fd7c64ff6aa0afbfe347af19e5e3b1d3ba13a7b74b630aa9f986",
+  "rendering_source_sha256": "0262a9e343ac281e7d7964307836028c4a9000969294f2eb6f453143164728d5",
+  "render_cache_identity": "87b136821bb873e0cd4ebc10dfdbad1d19f5faeaeb99b362d471ef64537a370d",
   "width": 320,
   "dpi": 60,
   "png_sha256": {
-    "slideLayout1": "e8c3e3de795066011f2aed03d93fb59f959a96d0be09aa1c4160b90db4568ff4",
-    "slideLayout2": "a85dba9da7aecf8c2b045e5eaeeea7b6cfdbb97ad9c11b8f118ed957c9786220",
-    "slideLayout3": "a67aa62082aa4337ec072c8bd9ba7efee0d5d957dfa9860f8ba2cd7b2670a328",
-    "slideLayout4": "d15ef28095893db0913b70ea47a568baf862e5bf6565c86072e027c176c086d4",
-    "slideLayout5": "15b6a468d182fb61055440e57d5c37cd65373417674a32a895e17c099f7a3560",
-    "slideLayout6": "dec0464d1ce6a19d67cc0c27301aa5620a84b658883fe91407bd707ab568df2e",
-    "slideLayout7": "3997ca824d860b1ccfe6262c66c8c5c21bd4c3854ddab7e37406cb6a117ae424",
-    "slideLayout8": "37077ffdc23ac60c7e22c526ac2158b3ea5daec358420ad3c3e587273c610731"
+    "slideLayout1": "3281b5c27f985acacfa54ee1d916a262d6ee97e4904423cbb28d3fbc6a332511",
+    "slideLayout2": "a11c42ff361b901db53b8dc0f7b8b43b47467578b803cfcaa5bab82b9859cb24",
+    "slideLayout3": "0edca3efd834dcc4007adcee9e6e83ae140c8c0e21ca75da5ae3d2744247b176",
+    "slideLayout4": "41a49c645f265246d46c44826d71a6aa9017c9662ec2336cb594e979e3fb22d0",
+    "slideLayout5": "37017bdf621c94085f21a11ec838e7b7382ae0911dc724e86c7919c93842c5cb",
+    "slideLayout6": "1e11e5f09a1a764be2eb9da51eebea73635abec1de58eb10df34acdf3d10fd74",
+    "slideLayout7": "e314c81eaa5025da7f15e443ca75d68c939e66c465f99d88dd304507054afa38",
+    "slideLayout8": "0ee818ac3172bd115e4da364f998bf3adbd5c5c80f62f9df85ca25f54d3d0b20"
   },
   "source_content": {
     "slideLayout1": [
