@@ -8,20 +8,30 @@ import (
 )
 
 // decorDocument reads only the visible, non-placeholder geometry needed for
-// content exclusion. It deliberately ignores line-only shapes: a separator or
-// guide line is not an opaque panel that needs the whole content column.
+// content exclusion. Decor and art regions ignore line-only shapes: a separator
+// or guide line is not an opaque panel that needs the whole content column.
+// The lines are read separately (parseRuleRegions) as rules.
 type decorDocument struct {
-	Shapes   []decorShape   `xml:"cSld>spTree>sp"`
-	Pictures []decorPicture `xml:"cSld>spTree>pic"`
-	Groups   []decorGroup   `xml:"cSld>spTree>grpSp"`
+	Shapes     []decorShape     `xml:"cSld>spTree>sp"`
+	Pictures   []decorPicture   `xml:"cSld>spTree>pic"`
+	Groups     []decorGroup     `xml:"cSld>spTree>grpSp"`
+	Connectors []decorConnector `xml:"cSld>spTree>cxnSp"`
 }
 
 // decorTree is the drawable content of a shape tree or of a group inside it.
-// Connectors (cxnSp) stay unread: they are lines.
+// Connectors (cxnSp) are lines: decor and art regions skip them, rules read them.
 type decorTree struct {
-	Shapes   []decorShape   `xml:"sp"`
-	Pictures []decorPicture `xml:"pic"`
-	Groups   []decorGroup   `xml:"grpSp"`
+	Shapes     []decorShape     `xml:"sp"`
+	Pictures   []decorPicture   `xml:"pic"`
+	Groups     []decorGroup     `xml:"grpSp"`
+	Connectors []decorConnector `xml:"cxnSp"`
+}
+
+// decorConnector is a connector shape (a straight rule between two points).
+type decorConnector struct {
+	Properties struct {
+		Xfrm *transformXML `xml:"xfrm"`
+	} `xml:"spPr"`
 }
 
 // decorGroup is a group shape: its children are placed through the group's
@@ -80,6 +90,9 @@ type decorShape struct {
 		} `xml:"solidFill"`
 		Gradient *struct{} `xml:"gradFill"`
 		Blip     *struct{} `xml:"blipFill"`
+		Geom     *struct {
+			Prst string `xml:"prst,attr"`
+		} `xml:"prstGeom"`
 	} `xml:"spPr"`
 }
 
@@ -97,6 +110,58 @@ func parseDecorRegions(data []byte, source string) ([]types.DecorRegion, error) 
 	regions := make([]types.DecorRegion, 0, len(doc.Shapes))
 	collectDecorRegions(decorTree(doc), nil, source, false, &regions)
 	return regions, nil
+}
+
+// ruleMaxThickness is the thickest a line's bounding box may be (3pt, EMU) to
+// read as a rule: a longer or diagonal stroke is artwork, not a separator.
+const ruleMaxThickness int64 = 38100
+
+// ruleMinThickness is the thickness a zero-width rule box is given, so the
+// region has an area.
+const ruleMinThickness int64 = 12700
+
+// parseRuleRegions returns the straight lines of a layout or master (connectors
+// and line-geometry shapes) that read as rules, each as a thin region. They are
+// not decor regions: a rule is not an opaque panel the content frame keeps
+// clear of, so they feed only the checks that ask whether something drawn
+// crosses them (a takeaway band over a column rule).
+func parseRuleRegions(data []byte, source string) ([]types.DecorRegion, error) {
+	var doc decorDocument
+	if err := xml.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("parse %s rules: %w", source, err)
+	}
+	var regions []types.DecorRegion
+	collectRuleRegions(decorTree(doc), nil, source, &regions)
+	return regions, nil
+}
+
+func collectRuleRegions(tree decorTree, parents []*decorGroupXfrm, source string, regions *[]types.DecorRegion) {
+	add := func(name string, x, y, cx, cy int64) {
+		for i := len(parents) - 1; i >= 0; i-- {
+			x, y, cx, cy = mapDecorGroupBox(x, y, cx, cy, parents[i])
+		}
+		if cx < 0 || cy < 0 || min(cx, cy) > ruleMaxThickness || max(cx, cy) == 0 {
+			return
+		}
+		cx, cy = max(cx, ruleMinThickness), max(cy, ruleMinThickness)
+		*regions = append(*regions, types.DecorRegion{Source: source, Name: name, X: x, Y: y, Width: cx, Height: cy})
+	}
+	for _, c := range tree.Connectors {
+		if x := c.Properties.Xfrm; x != nil && x.Offset != nil && x.Extents != nil {
+			add("rule", x.Offset.X, x.Offset.Y, x.Extents.CX, x.Extents.CY)
+		}
+	}
+	for _, shape := range tree.Shapes {
+		p := shape.Properties
+		if shape.NV.NVP.PH != nil || p.Geom == nil || p.Geom.Prst != "line" || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
+			continue
+		}
+		add(shape.NV.CNV.Name, p.Xfrm.Off.X, p.Xfrm.Off.Y, p.Xfrm.Ext.CX, p.Xfrm.Ext.CY)
+	}
+	for _, group := range tree.Groups {
+		chain := append(append([]*decorGroupXfrm(nil), parents...), group.Properties.Xfrm)
+		collectRuleRegions(group.decorTree, chain, source, regions)
+	}
 }
 
 // parseArtRegions returns the pictures and the shapes filled with a picture (a

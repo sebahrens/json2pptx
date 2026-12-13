@@ -589,15 +589,18 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleTitle))
 		} else {
 			autofitOpts = append(autofitOpts, ctx.bodyAutofitOptions(layoutID)...)
-			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleBody), withBodyTypeScale(ctx.typeScale))
+			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleBody), withBodyTypeScale(ctx.typeScale), withFrameScale(ctx.slideFrameScale()))
 		}
 		if item.Link != nil {
 			item.linkMarker = contentLinkMarker(j)
 		}
 		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeForLayout(layoutID).bodyFont, autofitOpts...); err != nil {
 			warnings = append(warnings, err.Error())
-		} else if item.Type == ContentText && item.VerticalAlign == "" && shape.NonVisualProperties.NvPr.Placeholder != nil && shape.NonVisualProperties.NvPr.Placeholder.Type == "title" {
-			ctx.anchorContentTitleTop(shape, layoutID)
+		} else {
+			sizeFoldedSubtitle(shape, item.subtitleFrom, ctx.slideFrameScale())
+			if item.Type == ContentText && item.VerticalAlign == "" && shape.NonVisualProperties.NvPr.Placeholder != nil && shape.NonVisualProperties.NvPr.Placeholder.Type == "title" {
+				ctx.anchorContentTitleTop(shape, layoutID)
+			}
 		}
 
 	}
@@ -661,6 +664,7 @@ func (ctx *singlePassContext) foldSubtitleIntoTitle(resolver *placeholderResolve
 			continue
 		case titleIdx:
 			item.Value = title + "\n" + sub
+			item.subtitleFrom = strings.Count(title, "\n") + 2
 		}
 		out = append(out, item)
 	}

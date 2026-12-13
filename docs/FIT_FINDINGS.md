@@ -3142,6 +3142,14 @@ A chart value is not a number.
 - **When emitted:** chart validation finds a quoted figure ("10"), a null, or an object where a number belongs. The chart then renders as an empty plot with a format-error label.
 - **Action:** Write the values unquoted: [10, 20, 30], not ["10", "20", "30"]. Replace a null with 0, or drop its category.
 
+### `CHROME_OFF_SLIDE`
+
+A footer, date or slide-number box lies outside the slide.
+
+- **Severity:** review
+- **When emitted:** Output validation finds a dt / ftr / sldNum placeholder written with an explicit box that reaches beyond the slide's edges, so the page number is clipped or missing.
+- **Action:** Regenerate the deck; if the template's own footer geometry is the cause, fix its footer placeholders.
+
 ### `DANGLING_REL`
 
 A PPTX relationship points to a missing part.
@@ -3149,14 +3157,6 @@ A PPTX relationship points to a missing part.
 - **Severity:** refuse
 - **When emitted:** OPC validation resolves a relationship target that does not exist.
 - **Action:** Repair the relationship target or regenerate the affected slide.
-
-### `DECK_MONOTONY`
-
-Several consecutive slides are built the same way.
-
-- **Severity:** review
-- **When emitted:** Four or more consecutive argument slides share one shape (the same pattern, or the same content types); six or more raises it to refuse — unless the run is chart / diagram slides of differing visual types (bar, line, pie…), which stays review. Title, section and blank slides never join a run.
-- **Action:** Vary the visual family: call recommend_visual for the middle slides of the run and take a different pattern for some of them. Or merge the run — eight monthly KPI slides are usually one table or one trend chart.
 
 ### `DUPLICATE_ID`
 
@@ -3590,6 +3590,14 @@ More than one journey stage is marked current.
 - **When emitted:** A journey-maturity pattern has multiple stages with current=true.
 - **Action:** Mark exactly one stage current so the progress marker is unambiguous.
 
+### `OOXML_CHROME_OFF_SLIDE`
+
+A footer, date or slide-number box lies outside the slide.
+
+- **Severity:** review
+- **When emitted:** Output validation finds a dt / ftr / sldNum placeholder written with an explicit box that reaches beyond the slide's edges, so the page number is clipped or missing.
+- **Action:** Regenerate the deck; if the template's own footer geometry is the cause, fix its footer placeholders.
+
 ### `OOXML_DUPLICATE_ID`
 
 A slide repeats a shape identifier.
@@ -3733,6 +3741,14 @@ A required PPTX package part is missing.
 - **Severity:** refuse
 - **When emitted:** OPC validation cannot find a referenced package part.
 - **Action:** Regenerate the deck or restore the missing part and its relationship.
+
+### `OPC_SLIDE_SIZE_INVALID`
+
+The deck's slide size is outside the OOXML range.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds a p:sldSz zero, negative or outside 914400..51206400 EMU, which PowerPoint does not open.
+- **Action:** Use a template with a valid slide size.
 
 ### `OPC_TEMPLATE_MAIN_CONTENT_TYPE`
 
@@ -4053,6 +4069,14 @@ Slide references and slide files disagree in count.
 - **Severity:** refuse
 - **When emitted:** OOXML validation compares presentation slide IDs with package slide parts.
 - **Action:** Regenerate the presentation or repair the slide list and relationships.
+
+### `SLIDE_SIZE_INVALID`
+
+The deck's slide size is outside the OOXML range.
+
+- **Severity:** refuse
+- **When emitted:** Output validation finds a p:sldSz zero, negative or outside 914400..51206400 EMU, which PowerPoint does not open.
+- **Action:** Use a template with a valid slide size.
 
 ### `STALE_REVISION`
 

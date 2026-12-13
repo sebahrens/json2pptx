@@ -251,6 +251,8 @@ func (ov *OutputValidator) Validate() *Report {
 	report.Findings = append(report.Findings, ov.masterAndLayoutIDFindings()...)
 	report.Findings = append(report.Findings, ov.mainContentTypeFindings()...)
 	report.Findings = append(report.Findings, ov.fallbackDPIFindings()...)
+	report.Findings = append(report.Findings, ov.slideSizeFindings()...)
+	report.Findings = append(report.Findings, ov.chromeOffSlideFindings()...)
 
 	return report
 }

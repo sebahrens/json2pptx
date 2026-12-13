@@ -48,3 +48,29 @@ func TestFoldSubtitleLeavesCoverWithSubtitleSlot(t *testing.T) {
 		t.Errorf("content = %d items, findings = %d: a cover with a subtitle slot must be left alone", len(out), len(ctx.fitFindings))
 	}
 }
+
+// The folded subtitle is marked for its own, smaller paragraph, and
+// sizeFoldedSubtitle sets it at half the title's size in regular weight
+// (go-slide-creator-cppu2).
+func TestFoldedSubtitleIsASmallerSecondParagraph(t *testing.T) {
+	shapes := []shapeXML{makeShape("Title 1", "title", intPtr(0), 400000, 1000000, 8000000, 1000000)}
+	ctx := &singlePassContext{}
+	slide := &slideXML{}
+	slide.CommonSlideData.ShapeTree.Shapes = shapes
+	out := ctx.foldSubtitleIntoTitle(newPlaceholderResolver(shapes, "slideLayout14"), slide, foldInput(ContentTitleSlideTitle), "slideLayout14", 0)
+	if out[0].subtitleFrom != 2 {
+		t.Fatalf("subtitleFrom = %d, want 2 (the second paragraph)", out[0].subtitleFrom)
+	}
+	para := func(text string) paragraphXML {
+		return paragraphXML{Runs: []runXML{{RunProperties: &runPropertiesXML{FontSize: "4500"}, Text: text}}}
+	}
+	shape := &shapeXML{TextBody: &textBodyXML{Paragraphs: []paragraphXML{para("Automate first"), para("Steering committee")}}}
+	sizeFoldedSubtitle(shape, out[0].subtitleFrom, 1)
+	if got := shape.TextBody.Paragraphs[0].Runs[0].RunProperties.FontSize; got != "4500" {
+		t.Errorf("title size = %s, want it untouched", got)
+	}
+	sub := shape.TextBody.Paragraphs[1].Runs[0].RunProperties
+	if sub.FontSize != "2250" || sub.Bold != "0" {
+		t.Errorf("subtitle size/bold = %s/%s, want 2250/0", sub.FontSize, sub.Bold)
+	}
+}

@@ -243,3 +243,41 @@ func TestImplicitOneBodyStatementStaysDrawnWithContextOrShrink(t *testing.T) {
 		t.Error("a statement that needs shrinking was bound")
 	}
 }
+
+// A takeaway band or source line is not drawn across a layout's own column
+// rules: the slide keeps its drawn form (go-slide-creator-zslnv).
+func TestImplicitLayoutWithRulesThroughTheBandStaysDrawn(t *testing.T) {
+	body := map[string]any{
+		"title": "Two moves decide the year",
+		"points": []any{
+			map[string]any{"lead": "Fix retention.", "support": "Churn rose to 3.1%."},
+			map[string]any{"lead": "Hold enterprise.", "support": "55% of new bookings."},
+		},
+		"bottom_line": "Fund a retention pod.",
+	}
+	for _, tc := range []struct {
+		crosses bool
+		want    int
+	}{{false, 1}, {true, 0}} {
+		cat := ImplicitKindCatalog(implicitFixture())
+		list := cat["executive_summary"]
+		if len(list) != 1 {
+			t.Fatalf("exec summary layouts = %+v", list)
+		}
+		list[0].RuleCrossesBand = func(string, bool) bool { return tc.crosses }
+		input, result := compileOne(t, KindExecutiveSummary, body)
+		if got := BindKindLayouts(result, input, cat); got != tc.want {
+			t.Errorf("rules crossing=%v: bound %d slides, want %d", tc.crosses, got, tc.want)
+		}
+	}
+}
+
+func TestRuleCrossesOnlyARuleRunningThroughTheLine(t *testing.T) {
+	rule := types.DecorRegion{Y: 1686757, Height: 4256844, Width: 12700}
+	if !ruleCrosses([]types.DecorRegion{rule}, 5124852) {
+		t.Error("a column rule running past the band line must cross it")
+	}
+	if ruleCrosses([]types.DecorRegion{rule}, 6000000) || ruleCrosses([]types.DecorRegion{rule}, 1000000) {
+		t.Error("a rule that ends above or starts below the line does not cross it")
+	}
+}

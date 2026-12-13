@@ -31,7 +31,9 @@ const (
 	// frameBandLow and frameBandHigh bound the slide sizes (relative to the
 	// reference) that keep the reference frame: a template within them is
 	// laid out as designed (and a slightly larger one by the canvas scale).
-	frameBandLow  = 0.7
+	// A 10 x 5.63in page (base 0.75) is a smaller canvas like any other and
+	// is scaled (go-slide-creator-0o55f): its type floors are absolute points.
+	frameBandLow  = 0.8
 	frameBandHigh = 1.3
 	// frameTallWeight is the weight of a portrait slide's height ratio in its
 	// base (the rest is its width ratio).
@@ -74,15 +76,19 @@ func FrameBaseFor(slideWidthEMU, slideHeightEMU int64) float64 {
 // template's once the slide's size is taken out, within frameBodyMin..Max. A
 // 20in export (1.5x) whose body placeholder is already 28pt (18.7pt per 540)
 // stays near 1.5; a poster with a 60pt body asks for more than its size alone.
-// It is exactly 1 for a slide within frameBandLow..frameBandHigh of the
-// reference, so the shipped templates are laid out as before.
+// A slide smaller than the reference takes its size alone. It is exactly 1 for
+// a slide within frameBandLow..frameBandHigh of the reference, so the shipped
+// templates are laid out as before.
 func FrameScaleFor(slideWidthEMU, slideHeightEMU int64, bodyPt float64) float64 {
 	base := FrameBaseFor(slideWidthEMU, slideHeightEMU)
 	if base >= frameBandLow && base < frameBandHigh {
 		return 1
 	}
 	k := base
-	if bodyPt > 0 {
+	// A smaller canvas keeps its size alone: the template's own body type
+	// is not followed up there, so a 10in page holds what a 13.33in page
+	// holds (go-slide-creator-0o55f).
+	if bodyPt > 0 && base > 1 {
 		rel := bodyPt / base / frameRefBodyPt
 		k = base * math.Min(math.Max(math.Sqrt(rel), frameBodyMin), frameBodyMax)
 	}

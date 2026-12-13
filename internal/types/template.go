@@ -324,6 +324,11 @@ type LayoutMetadata struct {
 	// DecorRegions are filled, non-placeholder shapes inherited from the layout
 	// and its master. They are potential exclusions from authored content.
 	DecorRegions []DecorRegion
+	// RuleRegions are the thin straight lines (connectors, line shapes) the
+	// layout and its master draw: column rules and separators. They are not
+	// exclusions from content; a takeaway band or source line drawn across
+	// one is a collision the binder avoids.
+	RuleRegions []DecorRegion `json:"-"`
 	// BusyBackground is true when the layout's artwork is spread over the
 	// page (picture cut-outs in every corner, a busy background picture), so
 	// no content frame keeps clear of it.
