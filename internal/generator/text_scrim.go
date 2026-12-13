@@ -3,6 +3,7 @@ package generator
 import (
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -22,11 +23,6 @@ import (
 
 // scrimAlphas are the opacities tried, lightest touch first.
 var scrimAlphas = []float64{0.45, 0.6, 0.75}
-
-// scrimReadMargin is the contrast the ink must clear against the scrimmed
-// darkest and lightest tenth: the large-text bar plus room for the estimate
-// (the extremes are known as luminances, not colours).
-const scrimReadMargin = 0.3
 
 // textScrim is a translucent panel drawn between a picture and the text on it.
 type textScrim struct {
@@ -63,7 +59,7 @@ func greyOfLuminance(l float64) svggen.Color {
 // planTextScrim finds the lightest panel in the theme's dark, then light,
 // colour under which one theme ink reads across the region. ok is false when
 // none does.
-func planTextScrim(r imageRegion, themeColors []types.ThemeColor) (scrim textScrim, seen imageRegion, ok bool) {
+func planTextScrim(r imageRegion, page pageShare, themeColors []types.ThemeColor) (scrim textScrim, seen imageRegion, ok bool) {
 	for _, slot := range []string{"dk1", "lt1"} {
 		hex := resolveSchemeColorToHex(slot, themeColors)
 		panel, err := svggen.ParseColor(hex)
@@ -71,7 +67,7 @@ func planTextScrim(r imageRegion, themeColors []types.ThemeColor) (scrim textScr
 			continue
 		}
 		for _, a := range scrimAlphas {
-			seen = scrimmedRegion(r, panel, a)
+			seen = page.join(scrimmedRegion(r, panel, a))
 			ink := pickThemeTextColor(seen.Mean, themeColors, svggen.WCAGAANormal).Color
 			l := ink.Luminance()
 			if contrastOfLuminances(l, seen.DarkLum) >= svggen.WCAGAALarge+scrimReadMargin &&
@@ -109,5 +105,46 @@ func (ctx *singlePassContext) addTextScrim(slideNum int, s textScrim) {
 	if ctx.textScrims == nil {
 		ctx.textScrims = map[int][]textScrim{}
 	}
-	ctx.textScrims[slideNum] = append(ctx.textScrims[slideNum], s)
+	panels := ctx.textScrims[slideNum]
+	for merged := true; merged; {
+		merged = false
+		for i, p := range panels {
+			if m, ok := mergeScrims(p, s); ok {
+				s, merged = m, true
+				panels = slices.Delete(panels, i, i+1)
+				break
+			}
+		}
+	}
+	ctx.textScrims[slideNum] = append(panels, s)
+}
+
+// scrimMergeGap is the distance under which two panels are one: 0.2in.
+const scrimMergeGap int64 = 182880
+
+// scrimMergeSlack is how much larger than the two panels together the panel
+// that replaces them may be: a union of panels of unlike widths dims a little
+// picture that has no text on it, which is fine only up to a point.
+const scrimMergeSlack = 1.35
+
+// mergeScrims joins two panels of one colour that overlap or touch into the
+// one panel that covers both, at the stronger opacity, so adjacent texts sit on
+// one panel and not two with a seam or a double-dark overlap between them
+// (go-slide-creator-0bjr3).
+func mergeScrims(a, b textScrim) (textScrim, bool) {
+	if a.hex != b.hex {
+		return textScrim{}, false
+	}
+	grown := types.BoundingBox{X: a.bounds.X - scrimMergeGap, Y: a.bounds.Y - scrimMergeGap, Width: a.bounds.Width + 2*scrimMergeGap, Height: a.bounds.Height + 2*scrimMergeGap}
+	if !boxesOverlap(grown, b.bounds) {
+		return textScrim{}, false
+	}
+	x0, y0 := min(a.bounds.X, b.bounds.X), min(a.bounds.Y, b.bounds.Y)
+	x1 := max(a.bounds.X+a.bounds.Width, b.bounds.X+b.bounds.Width)
+	y1 := max(a.bounds.Y+a.bounds.Height, b.bounds.Y+b.bounds.Height)
+	union := types.BoundingBox{X: x0, Y: y0, Width: x1 - x0, Height: y1 - y0}
+	if float64(union.Width)*float64(union.Height) > scrimMergeSlack*(float64(a.bounds.Width)*float64(a.bounds.Height)+float64(b.bounds.Width)*float64(b.bounds.Height)) {
+		return textScrim{}, false
+	}
+	return textScrim{bounds: union, hex: a.hex, alpha: math.Max(a.alpha, b.alpha)}, true
 }

@@ -32,6 +32,9 @@ type TitleFitContext struct {
 	// textScrims are the panels planned for text over mixed pictures, by slide
 	// number (text_scrim.go).
 	textScrims map[int][]textScrim
+	// pictureInk are the regions the ink over a picture must read across, by
+	// slide and shape index.
+	pictureInk map[int]map[int]*inkRegion
 }
 
 // masterPathForLayout returns the ZIP path of the slide master a layout

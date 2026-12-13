@@ -215,7 +215,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 			input.slideIndex, imageExclusions,
 		)...)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceTextContrastOverPictures(
-			slide, imageJudged, layoutTheme.colors, input.slideIndex, override, textStyles,
+			slide, imageJudged, ctx.pictureInk[input.slideIndex+ctx.calculateStartingSlideNum()], layoutTheme.colors, input.slideIndex, override, textStyles,
 		)...)
 	}
 

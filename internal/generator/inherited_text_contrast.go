@@ -267,15 +267,17 @@ func inheritedLevelSwap(styles *template.InheritedTextStyles, ph *placeholderXML
 	}
 	threshold := inheritedTextThreshold(st)
 	before := current.ContrastWith(bg)
-	if before >= threshold {
+	if inkKept(current, before, threshold, env.region) {
 		return ContrastSwap{}, false
 	}
 	// pickThemeTextColor ends in a tonal shade of the background, so it
 	// always has an answer; a pick that is no better than what it replaces
-	// would be a change for nothing, so leave the slide alone.
-	pick := pickThemeTextColor(bg, env.theme, threshold)
+	// would be a change for nothing, so leave the slide alone. Over a picture
+	// region the pick is the verified ink and is written whenever the current
+	// one does not read across the region.
+	pick := pickThemeTextColor(bg, env.theme, regionThreshold(threshold, env.region))
 	after := pick.Color.ContrastWith(bg)
-	if after <= before {
+	if env.region == nil && after <= before {
 		return ContrastSwap{}, false
 	}
 	return ContrastSwap{
