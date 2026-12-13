@@ -8,10 +8,12 @@ import (
 )
 
 // seriesHighlightChartTypes are the multi-series charts whose series a slide
-// title can single out (go-slide-creator-kbzu2).
+// title can single out (go-slide-creator-kbzu2). bar / bar_chart are left out:
+// svggen validates their highlight as a category reference, so a series name
+// injected there fails the render (go-slide-creator-10tw9).
 var seriesHighlightChartTypes = map[string]bool{
-	"line_chart": true, "area_chart": true, "grouped_bar_chart": true, "bar_chart": true,
-	"line": true, "area": true, "grouped_bar": true, "bar": true,
+	"line_chart": true, "area_chart": true, "grouped_bar_chart": true,
+	"line": true, "area": true, "grouped_bar": true,
 }
 
 // withTitleSeriesHighlight returns the diagram with data.highlight set to the

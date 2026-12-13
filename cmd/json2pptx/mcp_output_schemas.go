@@ -789,6 +789,7 @@ var outputSchemaRenderDeckThumbnails = json.RawMessage(`{
           "id":           {"type": "string", "description": "The slide's stable DeckSpec id, when this file was written by render_deck_spec (image_content mode)."},
           "png_base64":   {"type": "string"},
           "path":         {"type": "string", "description": "Full-resolution PNG on disk (content-addressed; the filename embeds its hash). In image_content mode the image block is a downscaled JPEG of it (top-level image_mime_type); submit this path or content_hash to submit_visual_review. In the legacy envelope it replaces png_base64 when a thumbnail exceeds the inline cap (~200KB)."},
+          "output_path":  {"type": "string", "description": "copy_to_output: PNG copy under --output."},
           "width":        {"type": "integer"},
           "height":       {"type": "integer"},
           "size_error":   {"type": "string"},

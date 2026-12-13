@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"math"
+	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -51,23 +53,19 @@ The plan's slides[] are advisory records, NOT SlideInput objects. For a raw deck
 
 func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	brief, err := request.RequireString("brief")
-	if err != nil {
+	if err != nil || strings.TrimSpace(brief) == "" {
 		return argRequired(request, "plan_deck", "brief", "string", "Pitch our Q3 product launch to the executive team", nil), nil
 	}
 
 	// Without slide_budget the plan takes the slide count the brief states
 	// ("8 slides"), else the default of 10.
 	slideBudget, budgetExplicit := 10, false
-	if sb, ok := request.GetArguments()["slide_budget"]; ok {
-		if f, ok := sb.(float64); ok {
-			slideBudget, budgetExplicit = int(f), true
+	if sb, ok := request.GetArguments()["slide_budget"]; ok && sb != nil {
+		f, isNum := sb.(float64)
+		if !isNum || f != math.Trunc(f) || f < 3 || f > 30 {
+			return argInvalidValue("plan_deck", "INVALID_PARAMETER", "slide_budget", fmt.Sprintf("slide_budget must be a whole number of slides from 3 to 30, got %v", sb), "integer", 10, nextCallRetry("plan_deck", "slide_budget")), nil
 		}
-	}
-	if slideBudget < 3 {
-		slideBudget = 3
-	}
-	if slideBudget > 30 {
-		slideBudget = 30
+		slideBudget, budgetExplicit = int(f), true
 	}
 
 	audience := ""

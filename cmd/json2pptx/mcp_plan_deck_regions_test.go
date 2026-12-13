@@ -90,7 +90,7 @@ func assertPlanDeckRegionsDraftsValidate(t *testing.T, tpls []string) {
 	for name, layout := range briefs {
 		brief := "Create a two-slide executive review. Slide 1 is the title. Slide 2 must divide the canvas into regions: " + layout + "."
 		for _, format := range []string{"deckspec", "raw"} {
-			res := mustCall(t, mc.handlePlanDeck, map[string]any{"brief": brief, "slide_budget": float64(2), "format": format, "template": "modern"})
+			res := mustCall(t, mc.handlePlanDeck, map[string]any{"brief": brief, "slide_budget": float64(3), "format": format, "template": "modern"})
 			if res.IsError {
 				t.Fatalf("%s/%s: plan_deck: %s", name, format, textContent(res))
 			}

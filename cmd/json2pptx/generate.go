@@ -143,7 +143,10 @@ func runGenerate() error {
 		return runJSONDryRunWithOptions(*jsonInput, *templateName, effTemplatesDir, *configPath, *designMode, *strictUnknownKeys, generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir}, os.Stdout)
 	}
 	deck, runErr := runJSONModeDeck(jsonModeRun{JSONPath: *jsonInput, JSONOutputPath: resolvedJSONOutput, TemplatesDir: effTemplatesDir, OutputDir: effOutputDir, ConfigPath: *configPath, Verbose: *verbose, ChartPNG: *chartPNG, TemplateOverride: *templateName, StrictFit: *strictFit, Partial: *partial, OutputValidation: *outputValidation, DesignModeOverride: *designMode, StrictUnknownKeys: *strictUnknownKeys, Options: generationOptions{FitReport: *fitReport, VerboseFit: *verboseFit, PlaceholderPolicy: *placeholderPolicy, BaseDir: *baseDir, ChartOutput: *chartOutput}})
-	if runErr != nil && resolvedJSONOutput == "" {
+	// --fit-report / --verbose-fit send the report (and so a failure envelope)
+	// to stdout inside runJSONModeInto; printing it here too would leave two
+	// documents on stdout (go-slide-creator-va9si).
+	if runErr != nil && resolvedJSONOutput == "" && !*fitReport && !*verboseFit {
 		// Without a report destination the failure result goes to stdout in the
 		// same shape as with one.
 		var findings []patterns.FitFinding

@@ -12,12 +12,12 @@ import (
 // applyImageAsset resolves one image path field like applyLocalAssetPath and
 // additionally lets a "<pack>:<name>" reference supply the manifest's focal
 // point when the deck sets none. focal may be nil.
-func applyImageAsset(dst *string, focal **types.ImageFocalPoint, baseDir string, slideIdx int, jsonPath string) []diagnostics.Diagnostic {
+func applyImageAsset(dst *string, focal **types.ImageFocalPoint, baseDir string, slideIdx int, jsonPath string, allowList ...string) []diagnostics.Diagnostic {
 	const assetKind = "image"
 	if imagepack.IsRef(*dst) {
 		return applyImagePackRef(dst, focal, diagnostics.CodeImagePath, assetKind, slideIdx, jsonPath)
 	}
-	return applyLocalAssetPath(dst, baseDir, diagnostics.CodeImagePath, assetKind, slideIdx, jsonPath)
+	return applyLocalAssetPath(dst, baseDir, diagnostics.CodeImagePath, assetKind, slideIdx, jsonPath, allowList...)
 }
 
 // applyImagePackRef resolves *dst ("<pack>:<name>") to the pack's image file.

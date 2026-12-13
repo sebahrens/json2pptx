@@ -449,12 +449,35 @@ func buildSlideSpec(path string, m map[string]any, ds *Diagnostics) SlideSpec {
 			}
 			body[k] = blankToEmpty(v)
 		}
+		capSlideTitle(path, body, ds)
 		if len(body) > 0 {
 			slide.Body = body
 		}
 	}
 
 	return slide
+}
+
+// maxSlideTitleRunes is the longest slide title the parser passes on. A title
+// hundreds of times over any kind's budget (they publish 94-116 characters)
+// is refused here by length, before any text measurement: measuring cost
+// time per character, and a 600,000-character title held validate for two
+// minutes (go-slide-creator-kwkdz). The kept text is cut to the limit so the
+// rest of the evaluation stays fast.
+const maxSlideTitleRunes = 1000
+
+func capSlideTitle(path string, body map[string]any, ds *Diagnostics) {
+	title, ok := body["title"].(string)
+	if !ok || len(title) <= maxSlideTitleRunes {
+		return
+	}
+	runes := []rune(title)
+	if len(runes) <= maxSlideTitleRunes {
+		return
+	}
+	ds.add(path+".title", CodeInvalidSlide,
+		fmt.Sprintf("title is %d characters; a slide title holds at most %d (the kinds budget about 100): shorten it", len(runes), maxSlideTitleRunes))
+	body["title"] = string(runes[:maxSlideTitleRunes])
 }
 
 // checkUnknownTopLevel emits a direct diagnostic for every top-level key that is

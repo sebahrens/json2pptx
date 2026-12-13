@@ -12,11 +12,11 @@ description: >-
 
 Call `get_started(skill_version:"5.7.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
-Without runtime render tooling, deliver as **UNREVIEWED**. Use live schemas:
+Without render tooling, deliver as **UNREVIEWED**. Use live schemas:
 `get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
-Own template: `get_started(task:"onboard-template")`; 20+ layouts: `json2pptx onboard-template`.
+Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-template` CLI.
 
-**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices`, then make one full-deck pass over the revision you ship.
+**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs to --output), then make one full-deck pass over the revision you ship.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
 titles first, full-sentence action titles (in title budget, with number),

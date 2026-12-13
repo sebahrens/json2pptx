@@ -2084,6 +2084,9 @@ Cost: a 15-slide pass is ~600KB at the default density 50 and over 1MB at 100. U
 		mcp.WithBoolean("force",
 			mcp.Description("true: bypass the render cache and re-convert."),
 		),
+		mcp.WithBoolean("copy_to_output",
+			mcp.Description("true: also write each PNG under --output (slides[].output_path)."),
+		),
 	)
 }
 
@@ -2215,6 +2218,13 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error()), nil
+	}
+	if request.GetBool("copy_to_output", false) {
+		if mc.outputDir == "" {
+			return argInvalidValue("render_deck_thumbnails", diagnostics.CodeInvalidParameter, "copy_to_output",
+				"copy_to_output needs the server's --output directory, and none is set", "boolean", false, nil), nil
+		}
+		return deckThumbnailsMCPResult(ctx, request, deckResult, filepath.Join(mc.outputDir, "thumbnails", thumbnailDirName(pptxPath))), nil
 	}
 	return deckThumbnailsMCPResult(ctx, request, deckResult), nil
 }

@@ -16,6 +16,7 @@ var (
 	memoLayerCue    = regexp.MustCompile(`(?i)\b(?:layers?|tiers?|levels?|stack|building blocks)\b`)
 	memoRoleCue     = regexp.MustCompile(`(?i)\b(?:who decides|decision rights|roles?|governance|responsibilit\w*|accountabilit\w*|who does)\b`)
 	memoNameDesc    = regexp.MustCompile(`^([^:]{2,45}):\s+(.+)$`)
+	memoRACIClause  = regexp.MustCompile(`(?i)^(.{2,}?)\s+(responsible and accountable|accountable and responsible|responsible|accountable|consulted|informed)$`)
 	memoRoleVerb    = regexp.MustCompile(`^(.{3,}?)\s+((?:decides?|owns?|approves?|chairs?|reviews?|settles?|agrees?|sets?|are accountable|is accountable|accountable)\b.*)$`)
 )
 
@@ -151,18 +152,96 @@ func (b *memoSlotBuilder) layersSlot() deckSpecSlotDef {
 		capacity: 3, fields: map[string]any{"tiers": out}, facts: b.facts}
 }
 
+// raciScore maps a memo's responsibility word to its R/A/C/I letter.
+var raciScore = map[string]string{"responsible and accountable": "R/A", "accountable and responsible": "R/A", "responsible": "R", "accountable": "A", "consulted": "C", "informed": "I"}
+
+// raciSlot reads "Activity: <role> responsible and accountable; <role>
+// consulted; ..." entries into a responsibility matrix (activities by roles).
+// It reports false unless every entry is a colon lead plus whole role/word
+// clauses, with 2-9 roles over 3-10 activities (go-slide-creator-1284x).
+func (b *memoSlotBuilder) raciSlot() (deckSpecSlotDef, bool) {
+	if b.n < 3 || b.n > 10 {
+		return deckSpecSlotDef{}, false
+	}
+	var roles []string
+	index := map[string]int{}
+	type assignment struct {
+		role, score string
+	}
+	var activities []string
+	var rows [][]assignment
+	for _, it := range b.sec.items {
+		text := stripMarkdown(it)
+		m := memoNameDesc.FindStringSubmatch(text)
+		if m == nil {
+			return deckSpecSlotDef{}, false
+		}
+		var row []assignment
+		for _, clause := range strings.Split(strings.TrimRight(strings.TrimSpace(m[2]), "."), ";") {
+			c := memoRACIClause.FindStringSubmatch(strings.TrimSpace(clause))
+			if c == nil {
+				return deckSpecSlotDef{}, false
+			}
+			role := strings.TrimSpace(c[1])
+			key := strings.ToLower(role)
+			if _, seen := index[key]; !seen {
+				index[key] = len(roles)
+				roles = append(roles, strings.ToUpper(role[:1])+role[1:])
+			}
+			row = append(row, assignment{key, raciScore[strings.ToLower(c[2])]})
+		}
+		activities = append(activities, strings.TrimSpace(m[1]))
+		rows = append(rows, row)
+	}
+	if len(roles) < 2 || len(roles) > 9 {
+		return deckSpecSlotDef{}, false
+	}
+	out := make([]any, 0, len(rows))
+	for i, row := range rows {
+		scores := make([]any, len(roles))
+		for j := range scores {
+			scores[j] = "-"
+		}
+		for _, a := range row {
+			scores[index[a.role]] = a.score
+		}
+		out = append(out, map[string]any{"activity": b.fit(activities[i], 70), "scores": scores})
+	}
+	roleList := make([]any, len(roles))
+	for i, r := range roles {
+		roleList[i] = b.fit(r, 28)
+	}
+	return deckSpecSlotDef{slot: "roles", kind: "raci", guidance: b.note + "who is responsible, accountable, consulted and informed for each activity, as the memo words it; the title states the principle behind the split.",
+		capacity: 2, fields: map[string]any{"roles": roleList, "activities": out}, facts: b.facts}, true
+}
+
 // rolesSlot reports false when any entry does not split into who and what.
+// A responsibility list in R/A/C/I words becomes a raci matrix; an entry led
+// by its activity ("Setting appetite: board approves, ...") is a table of
+// activity and who does what, not one cut at the verb.
 func (b *memoSlotBuilder) rolesSlot() (deckSpecSlotDef, bool) {
+	if def, ok := b.raciSlot(); ok {
+		return def, true
+	}
 	rows := make([]any, 0, b.n)
+	activityLed := false
 	for _, it := range b.sec.items {
 		who, what, ok := memoRoleSplit(stripMarkdown(it))
 		if !ok {
 			return deckSpecSlotDef{}, false
 		}
+		if i := strings.Index(who, ": "); i > 0 {
+			activityLed = true
+			who, what = strings.TrimSpace(who[:i]), strings.TrimSpace(who[i+2:]+" "+what)
+		}
 		rows = append(rows, []any{who, what})
 	}
+	headers := []any{"Who", "Decides or does"}
+	if activityLed {
+		headers = []any{"Activity", "Who does what"}
+	}
 	return deckSpecSlotDef{slot: "roles", kind: "table", guidance: b.note + "who does what, as the memo words it: one row per role; the title states the principle behind the split.",
-		capacity: 2, fields: map[string]any{"headers": []any{"Who", "Decides or does"}, "rows": rows}, facts: b.facts}, true
+		capacity: 2, fields: map[string]any{"headers": headers, "rows": rows}, facts: b.facts}, true
 }
 
 func (b *memoSlotBuilder) pillarsSlot() deckSpecSlotDef {
@@ -206,6 +285,10 @@ func memoFit(s string, max int) (string, bool) {
 	return strings.TrimRight(out, " ,;:—–-"), true
 }
 
+// memoLeadWhole is the longest statement kept whole as an executive-summary
+// lead (the exec-summary lead budget is 90 characters).
+const memoLeadWhole = 90
+
 // memoLeadSupport splits a statement into a lead of at most max runes (its
 // first clause, else its first words) and the rest as support.
 func memoLeadSupport(text string, max int) (lead, support string) {
@@ -217,6 +300,11 @@ func memoLeadSupport(text string, max int) (lead, support string) {
 		if i := strings.Index(text, sep); i > 8 && utf8.RuneCountInString(text[:i]) <= max {
 			return strings.TrimSpace(text[:i]), strings.TrimSpace(text[i+len(sep):])
 		}
+	}
+	// No clause boundary: a statement that fits a lead whole stays one point
+	// rather than being cut mid-phrase (go-slide-creator-xmsqa).
+	if utf8.RuneCountInString(text) <= memoLeadWhole {
+		return strings.TrimRight(text, "."), ""
 	}
 	lead, _ = memoFit(text, max)
 	return lead, strings.TrimSpace(strings.TrimPrefix(text, lead))

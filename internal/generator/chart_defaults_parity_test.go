@@ -90,6 +90,13 @@ func TestTitleSeriesHighlight(t *testing.T) {
 	if got := withTitleSeriesHighlight(spec(nil), slide("EMEA and APAC both grew")); got.Data["highlight"] != nil {
 		t.Error("two named series must not pick a highlight")
 	}
+	for _, typ := range []string{"bar", "bar_chart"} {
+		bar := spec(nil)
+		bar.Type = typ
+		if got := withTitleSeriesHighlight(bar, slide("EMEA grew")); got.Data["highlight"] != nil {
+			t.Errorf("%s highlights by category: a series name must not be injected", typ)
+		}
+	}
 	authored := spec(map[string]any{"highlight": []any{"APAC"}})
 	if got := withTitleSeriesHighlight(authored, slide("EMEA grew")); got.Data["highlight"].([]any)[0] != "APAC" {
 		t.Error("an authored highlight must win")
