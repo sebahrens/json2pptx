@@ -492,6 +492,44 @@ func TestWaterfallBridge_Expand_DeltaValueSign(t *testing.T) {
 	}
 }
 
+// A negative total or subtotal keeps its minus sign (go-slide-creator-ixlut).
+func TestWaterfallBridge_NegativeTotalKeepsMinus(t *testing.T) {
+	p, _ := Default().Get("waterfall-bridge")
+	v := &WaterfallBridgeValues{
+		Unit: "M",
+		Columns: []WaterfallBridgeColumn{
+			{Label: "EBITDA", Value: 20, Type: "total"},
+			{Label: "D&A", Value: -25, Type: "delta"},
+			{Label: "EBIT", Type: "subtotal"},
+			{Label: "Interest", Value: -10, Type: "delta"},
+			{Label: "Net", Value: -15, Type: "total"},
+		},
+	}
+	grid := mustExpand(t, p, ExpandContext{}, v, nil)
+	texts := func(col int) string {
+		var sb strings.Builder
+		if c := grid.Rows[0].Cells[col]; c.Grid != nil {
+			for _, row := range c.Grid.Rows {
+				for _, cell := range row.Cells {
+					if cell.Shape != nil {
+						sb.WriteString(string(cell.Shape.Text))
+					}
+				}
+			}
+		}
+		return sb.String()
+	}
+	if got := texts(2); !strings.Contains(got, "−5") {
+		t.Errorf("negative subtotal label %q lacks minus", got)
+	}
+	if got := texts(4); !strings.Contains(got, "−15") {
+		t.Errorf("negative total label %q lacks minus", got)
+	}
+	if got := texts(0); strings.Contains(got, "+") || strings.Contains(got, "−") {
+		t.Errorf("positive total must stay unsigned: %q", got)
+	}
+}
+
 func TestWaterfallBridge_Taxonomy(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	tax := p.Taxonomy()
