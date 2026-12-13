@@ -112,7 +112,7 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	// master would alternate the deck between differently styled backgrounds.
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	sameFamily := secondaryFamilyTest(analysis, onPrimary)
-	return deriveImplicitCatalog(analysis, onPrimary, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
+	return deriveImplicitCatalog(analysis, false, onPrimary, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
 		if onPrimary(lm) {
 			return true, false
 		}
@@ -129,7 +129,7 @@ func ImplicitKindCatalogWithin(analysis *types.TemplateAnalysis, within func(typ
 		return nil
 	}
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
-	return deriveImplicitCatalog(analysis, within, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
+	return deriveImplicitCatalog(analysis, true, within, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
 		return within(lm), !onPrimary(lm)
 	})
 }
@@ -138,7 +138,7 @@ func ImplicitKindCatalogWithin(analysis *types.TemplateAnalysis, within func(typ
 // layouts the page-of-text and closing picks choose among, primary is the
 // master a drawn slide is placed on, and admit says which layouts the
 // placeholder-shape bindings read and whether each is a variant.
-func deriveImplicitCatalog(analysis *types.TemplateAnalysis, subset, primary func(types.LayoutMetadata) bool, admit func(types.LayoutMetadata) (bool, bool)) slides.KindLayouts {
+func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset, primary func(types.LayoutMetadata) bool, admit func(types.LayoutMetadata) (bool, bool)) slides.KindLayouts {
 	// A vertical-text layout rotates the text it is given: no kind binds to one
 	// implicitly (go-slide-creator-km48k).
 	horizontal := func(f func(types.LayoutMetadata) bool) func(types.LayoutMetadata) bool {
@@ -154,7 +154,9 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, subset, primary fun
 	add := func(kind string, l slides.KindLayout) {
 		// A comparison binds only to a layout built for one: a heading over
 		// each text placeholder.
-		if _, headed := l.Slots["head"]; !implicitKinds[kind] && !(kind == "comparison" && headed) {
+		// An author who names a layout asks for it: every kind its boxes
+		// hold binds there, drawn-by-default kinds included.
+		if _, headed := l.Slots["head"]; !named && !implicitKinds[kind] && !(kind == "comparison" && headed) && !fieldwiseCards(kind, l) {
 			return
 		}
 		if cat == nil {
@@ -200,7 +202,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(k
 	if s.title == 0 && s.other == 0 {
 		// A quote or statement layout often has no title placeholder: it
 		// takes a slide with no title (a title would be dropped).
-		for _, tb := range implicitTaggedBindings(lm, s) {
+		for _, tb := range append(implicitTaggedBindings(lm, s), untitledSignatureBindings(lm, s)...) {
 			if tb.kind == "quote" || tb.kind == "big_statement" {
 				delete(tb.layout.Slots, "title")
 				tb.layout.Variant = tb.layout.Variant || secondary
@@ -217,7 +219,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(k
 	for _, kind := range kinds {
 		add(kind, l)
 	}
-	for _, tb := range implicitTaggedBindings(lm, s) {
+	for _, tb := range append(implicitTaggedBindings(lm, s), implicitSignatureBindings(lm, s)...) {
 		tb.layout.Variant = tb.layout.Variant || secondary
 		add(tb.kind, tb.layout)
 	}
