@@ -46,10 +46,10 @@ func TestNativeChartsAreNotAnalysedAsPictures(t *testing.T) {
 			t.Errorf("native bar chart carries picture findings: %s", got)
 		}
 	})
-	t.Run("a pie with a negative slice stays a picture and keeps its finding", func(t *testing.T) {
+	t.Run("a native pie with a negative slice keeps the finding that holds for it", func(t *testing.T) {
 		got := chartFindingCodes(CollectChartDryRenderFindingsWithConverter(chartDeck(t, "native", negPie), true))
 		if !strings.Contains(got, "chart.negative_pie_slice") {
-			t.Errorf("findings = %q, want chart.negative_pie_slice (the chart is drawn by the picture path)", got)
+			t.Errorf("findings = %q, want chart.negative_pie_slice (the native chart drops the slice too)", got)
 		}
 	})
 }

@@ -240,6 +240,13 @@ func collectChartDryRenderFindingsPerSlide(
 				// dropped, labels clipped) describes a drawing that is not in
 				// the deck, so it is not raised (go-slide-creator-h4jqf).
 				if input.ChartOutput == generator.ChartOutputNative && generator.NativeChartWritten(spec) {
+					// The native chart drops negative pie slices as the
+					// picture does, so that one finding still holds.
+					for _, f := range DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode) {
+						if f.Code == "chart.negative_pie_slice" {
+							findings = append(findings, f)
+						}
+					}
 					continue
 				}
 				findings = append(findings,

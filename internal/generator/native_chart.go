@@ -204,14 +204,6 @@ func nativeChartSeries(spec *types.DiagramSpec, typ pptx.NativeChartType) (serie
 		if !okVals {
 			return nil, "data.values is missing or not a list of numbers"
 		}
-		for _, v := range vals {
-			if v < 0 {
-				// The picture path drops a negative slice and says so
-				// (chart.negative_pie_slice); a chart part would keep it and
-				// draw its absolute value (go-slide-creator-h4jqf).
-				return nil, "a pie slice below zero is dropped by the picture path; a native chart would draw its absolute value"
-			}
-		}
 		return []pptx.NativeChartSeries{{Name: "Values", Values: vals}}, ""
 	}
 	rawSeries := seriesList(spec.Data["series"])
