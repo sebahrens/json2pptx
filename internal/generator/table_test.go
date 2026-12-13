@@ -909,8 +909,8 @@ func TestGenerateBorderXML(t *testing.T) {
 		{"none", false, false, false, false},
 		{"horizontal", false, false, true, true},
 		{"all", true, true, true, true},
-		{"outer", true, true, true, true}, // outer falls through to all
-		{"", true, true, true, true},      // default to all
+		{"outer", false, false, false, false}, // no grid position: no edge (see TestTableBordersOuterAndVertical)
+		{"", true, true, true, true},          // default to all
 	}
 
 	for _, tc := range tests {
@@ -1781,7 +1781,8 @@ func TestGenerateTableLevelBorders(t *testing.T) {
 		{"none", true, false, false, false, false},
 		{"horizontal", false, false, true, true, false},
 		{"all", false, true, true, true, true},
-		{"outer", false, true, true, true, true},
+		{"outer", true, false, false, false, false}, // placed per cell
+		{"vertical", true, false, false, false, false},
 		{"", false, true, true, true, true}, // default
 	}
 

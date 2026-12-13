@@ -221,6 +221,9 @@ var enumMap = map[string]map[string][]string{
 	"SplitConfig": {
 		"by": {"table.rows"},
 	},
+	"TableStyleInput": {
+		"borders": {"all", "horizontal", "vertical", "outer", "none"},
+	},
 }
 
 // propertyOverrides allows specific (typeName, jsonName) pairs to replace the
