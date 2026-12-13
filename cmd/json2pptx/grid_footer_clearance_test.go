@@ -25,8 +25,8 @@ func TestGridFooterTopUsesTheResolvedFooter(t *testing.T) {
 				{ID: "sldNum", Type: types.PlaceholderOther, Bounds: types.BoundingBox{X: 1, Y: 6600000, Width: 100, Height: 100}},
 			},
 			FooterRegions: []types.ChromeRegion{
-				{Type: "ftr", X: 1, Y: resolved, Width: 100, Height: 365125},
-				{Type: "sldNum", X: 2, Y: 6600000, Width: 100, Height: 100},
+				{Type: "ftr", X: 1, Y: resolved, Width: 4114800, Height: 365125},
+				{Type: "sldNum", X: 2, Y: 6600000, Width: 2743200, Height: 100},
 			},
 		}
 		got, ok := gridFooterTop(layout, slideH)

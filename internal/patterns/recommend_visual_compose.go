@@ -865,7 +865,7 @@ func compoundRationale(ci *compoundIntent, comp *VisualComposition) string {
 		parts = append(parts, fmt.Sprintf("%s %s %s (%g%%)", l.Position, l.Category, l.Name, l.SizePct))
 	}
 	msg := "Composition with one region per requested view — " + strings.Join(parts, ", ") +
-		". The intent asks for these views together on one slide, so this ranks above any single view."
+		". The intent asks for these views on one slide, so this ranks above any single view."
 	for _, r := range ci.regions {
 		if r.kind == "text" {
 			msg += " A compose segment hosts no free text, so the narrative column is the " + textRegionPattern +
@@ -1019,7 +1019,7 @@ func regionsRationale(arrangement string, comp *VisualComposition) string {
 		}
 	}
 	msg := "DeckSpec kind regions (arrangement " + arrangement + "): one slide, one title, a typed region each for " +
-		strings.Join(parts, ", ") + ". The intent asks for these views together on one slide and a slide kind holds them, so it ranks first; the compose candidate is the raw form of the same slide."
+		strings.Join(parts, ", ") + ". The intent asks for these views on one slide and a slide kind holds them, so it ranks first; the compose candidate is the same slide in raw form."
 	for _, r := range ordered {
 		if r.Category == VisualCategoryChart && r.Name == "waterfall" {
 			msg += " A bridge beside text is a chart region with type waterfall (data.points, each increase / decrease / total), not the bridge kind."

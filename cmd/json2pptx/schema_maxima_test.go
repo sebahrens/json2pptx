@@ -553,7 +553,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"hero-detail":                  7.0, // hero steps to its share, rows at written fit (n1muf)
 	"horizontal-bar-with-callouts": 3.8,
 	"icon-row":                     0.0,
-	"image-text-split":             7.0, // real bullets (zieyk)
+	"image-text-split":             6.2, // real bullets (zieyk); max-length metric labels reserve the lines they wrap to (ptnuz)
 	"journey-maturity-model":       9.1,
 	"kpi-2up":                      0.0,
 	"kpi-3up":                      0.0,

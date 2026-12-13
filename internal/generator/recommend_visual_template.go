@@ -284,11 +284,11 @@ func (tc *TemplateSupportContext) patternSupport(name string) *patterns.Template
 	if !tc.gridBaseReady {
 		return unsupported("grid base", tc.gridBaseMissing...)
 	}
-	reason := "pattern expands into a shape_grid overlaid on the slide content area"
+	reason := "pattern expands into a shape_grid on the slide content area"
 	if tc.reg != nil {
 		if p, ok := tc.reg.Get(name); ok {
 			if dc := p.Taxonomy().DensityClass; dc != "" {
-				reason = fmt.Sprintf("%s (%s-density pattern; cell budgets are template-independent)", reason, dc)
+				reason = fmt.Sprintf("%s (%s-density; cell budgets are template-independent)", reason, dc)
 			}
 		}
 	}
