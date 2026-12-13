@@ -13,7 +13,7 @@ func TestMotif_LayoutNativeSlidesAreToldApartByLayout(t *testing.T) {
 	build := func(layout func(i int) string, kinds []string) []rhythm.Slide {
 		out := make([]rhythm.Slide, 8)
 		for i := range out {
-			out[i] = rhythm.Slide{LayoutID: layout(i), ContentKinds: kinds, Title: "t"}
+			out[i] = rhythm.Slide{LayoutClass: layout(i), ContentKinds: kinds, Title: "t"}
 		}
 		return out
 	}

@@ -362,6 +362,10 @@ type LayoutMetadata struct {
 	// master draw, kept for a busy layout only: the content frame looks for the
 	// largest rectangle they leave free.
 	ArtRegions []DecorRegion `json:"-"`
+	// PictureRegions are the same pictures and picture-filled shapes for every
+	// layout, busy or not: a wordmark, a logo, a cut-out figure. A drawn
+	// pattern must not land on them (go-slide-creator-wqlq5).
+	PictureRegions []DecorRegion `json:"-"`
 
 	// TemplateGrid is the template's sanitized metadata grid (shared by every
 	// layout of the template; nil when it declares none). ParseLayouts sets it

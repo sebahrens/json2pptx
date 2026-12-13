@@ -90,7 +90,7 @@ func layoutVariant(s Slide) string {
 	if s.MotifVariant != "" {
 		return s.MotifVariant
 	}
-	return s.LayoutID
+	return s.LayoutClass
 }
 
 // motifKey is the identity two slides must share to be look-alikes: the

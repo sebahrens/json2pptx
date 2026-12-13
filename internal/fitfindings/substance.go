@@ -30,6 +30,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/rhythm"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -394,7 +395,13 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 		if HasNonTextContent(slide) || titleOnlyLayout(slide, layouts) {
 			continue
 		}
-		if words := SlideBodyWordCount(slide); words < MinSlideWords {
+		words := SlideBodyWordCount(slide)
+		if titleOnlyLayoutOf(slide, layouts) != nil {
+			// A title-only layout has nowhere for body copy: its statement is
+			// the takeaway line under the heading.
+			words += countWords(slide.Takeaway)
+		}
+		if words < MinSlideWords {
 			out = append(out, patterns.FitFinding{
 				ValidationError: patterns.ValidationError{
 					Path: slidepath.Slide(si),
@@ -426,9 +433,8 @@ func layoutHasTitle(l *types.LayoutMetadata) bool {
 // titleSlotAbsent reports a slide on an explicit layout that has no title
 // placeholder (an artwork page): the template gives it nowhere to put a title,
 // so a missing one is the layout's shape, not the author's omission
-// (go-slide-creator-pjtvk). A true blank canvas takes a headline, so it is
-// covered only where no layout of the template has a title placeholder at all:
-// there the headline is the author's choice, not a title the template lacks.
+// (go-slide-creator-pjtvk). The waiver holds only where no layout of the template has a title
+// placeholder at all.
 func titleSlotAbsent(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
 	if slide.LayoutID == "" {
 		return false
@@ -437,31 +443,51 @@ func titleSlotAbsent(slide deckinput.SlideInput, layouts []types.LayoutMetadata)
 	if l == nil || layoutHasTitle(l) {
 		return false
 	}
-	if slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
-		return !slices.ContainsFunc(layouts, func(o types.LayoutMetadata) bool { return !o.Synthesized && layoutHasTitle(&o) })
-	}
-	return true
+	// Only a template with no title placeholder anywhere gives its slides no
+	// title to miss; on a template that has titles an untitled slide on a
+	// titleless layout still lacks one (go-slide-creator-o212b).
+	return !slices.ContainsFunc(layouts, func(o types.LayoutMetadata) bool { return !o.Synthesized && layoutHasTitle(&o) })
 }
 
 // titleOnlyLayout reports a slide on an explicit layout whose only content
-// slot is its title: used as designed it carries no body words, and a word
-// count says nothing about it (go-slide-creator-giizb).
+// slot is its title AND whose role is a cover, section divider or closing: used
+// as designed such a page carries no body words, and a word count says nothing
+// about it (go-slide-creator-giizb). The waiver is by layout role, never by the
+// bare fact that the layout has only a title: a content slide with nothing but
+// a heading is empty whatever its layout, unless a pattern, grid or picture is
+// drawn on it (go-slide-creator-pibr8).
 func titleOnlyLayout(slide deckinput.SlideInput, layouts []types.LayoutMetadata) bool {
+	l := titleOnlyLayoutOf(slide, layouts)
+	return l != nil && layoutRoleHasNoBody(l)
+}
+
+// titleOnlyLayoutOf returns the explicit layout of the slide when its only
+// content slot is its title, whatever its role.
+func titleOnlyLayoutOf(slide deckinput.SlideInput, layouts []types.LayoutMetadata) *types.LayoutMetadata {
 	if slide.LayoutID == "" {
-		return false
+		return nil
 	}
 	l := slideinfer.FindLayoutByID(layouts, slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts))
 	if l == nil || !layoutHasTitle(l) {
-		return false
+		return nil
 	}
 	for _, ph := range l.Placeholders {
 		switch ph.Type {
 		case types.PlaceholderBody, types.PlaceholderContent, types.PlaceholderImage,
 			types.PlaceholderChart, types.PlaceholderTable, types.PlaceholderSubtitle:
-			return false
+			return nil
 		}
 	}
-	return true
+	return l
+}
+
+// layoutRoleHasNoBody reports a cover, section divider or closing layout.
+func layoutRoleHasNoBody(l *types.LayoutMetadata) bool {
+	switch template.EffectiveCanonicalType(l) {
+	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing:
+		return true
+	}
+	return false
 }
 
 // allSlidesContentFree reports a deck in which no slide carries anything the
@@ -656,8 +682,9 @@ func CollectMonotonyFindings(input *deckinput.PresentationInput, layouts ...type
 	// Appendix back matter is reference material, not the argument: a run of
 	// backup tables is not monotony (go-slide-creator-khzni).
 	backMatter := slideinfer.DeckBackMatter(input.Slides, layouts)
+	classes := resolvedLayoutClasses(input, layouts)
 	for i, slide := range input.Slides {
-		shape := SlideShapeKey(slide, layouts...)
+		shape := slideShapeKey(slide, classes[i], layouts)
 		if backMatter[i] {
 			shape = ""
 		}
@@ -699,6 +726,30 @@ func slideVisualTypes(slide deckinput.SlideInput) []string {
 // SlideShapeKey describes how a slide is built — the pattern name, else the
 // content types it carries. Chrome slides return "" so they never form a run.
 func SlideShapeKey(slide deckinput.SlideInput, layouts ...types.LayoutMetadata) string {
+	class := ""
+	if l := LayoutForSlideResolved(&slide, layouts); l != nil {
+		class = rhythm.LayoutClasses(layouts)[l.ID]
+	}
+	return slideShapeKey(slide, class, layouts)
+}
+
+// resolvedLayoutClasses names the design (rhythm.LayoutClasses) of the layout
+// each slide lands on, the explicit layout_id or the one the engine selects.
+func resolvedLayoutClasses(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []string {
+	out := make([]string, len(input.Slides))
+	if len(layouts) == 0 {
+		return out
+	}
+	classes := rhythm.LayoutClasses(layouts)
+	for i, l := range PredictSlideLayouts(input, layouts) {
+		if l != nil {
+			out[i] = classes[l.ID]
+		}
+	}
+	return out
+}
+
+func slideShapeKey(slide deckinput.SlideInput, layoutClass string, layouts []types.LayoutMetadata) string {
 	if !SlideCarriesArgument(slide, layouts...) {
 		return ""
 	}
@@ -723,9 +774,12 @@ func SlideShapeKey(slide deckinput.SlideInput, layouts ...types.LayoutMetadata) 
 	}
 	// A slide on a template's own layout is a different design from one on
 	// another layout: eight picture slides on eight layouts are not one long
-	// slide (go-slide-creator-2rlkw).
-	if slide.LayoutID != "" {
-		return strings.Join(types, "+") + " slides on layout " + slide.LayoutID
+	// slide (go-slide-creator-2rlkw). The design is the RESOLVED layout's
+	// placeholder geometry, never the layout_id the author did or did not
+	// write: identical output gets an identical verdict (go-slide-creator-rp0cu,
+	// go-slide-creator-u2xzy).
+	if layoutClass != "" {
+		return strings.Join(types, "+") + " slides on layout " + layoutClass
 	}
 	return strings.Join(types, "+") + " slides"
 }

@@ -1,8 +1,10 @@
 package generator
 
 import (
-	"strings"
+	"slices"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
 // A body size the template itself declares is not off target when the engine
@@ -34,39 +36,32 @@ func TestNewBodySizeFindingKeepsTemplateNativeSizes(t *testing.T) {
 
 // A placeholder whose layout declares noAutofit renders at its size: the
 // preflight predicts no shrink for it, so no readability or body-size review
-// is reported for text the renderer never shrinks.
+// is reported for text the renderer never shrinks
+// (go-slide-creator-k6o1f: the fixture must predict a shrink without the flag,
+// or this test says nothing about the NoAutofit branch of the preflight).
 func TestPreflightPredictsNoShrinkForNoAutofitPlaceholder(t *testing.T) {
+	para := "Delivery milestone reached two weeks ahead of the baseline plan this quarter"
 	in := TextAutofitPreflightInput{
 		Path:          "/slides/2/content/1",
-		Paragraphs:    []string{"Network, fleet and people"},
-		WidthEMU:      10561418,
-		HeightEMU:     433955,
+		Paragraphs:    []string{para, para, para},
+		WidthEMU:      6000000,
+		HeightEMU:     1200000,
 		FontSizeHPt:   1800,
 		NormalizeBody: true,
-		// A tall master space-before is what pushes one line past the box.
-		ExtraSpacingPt: 14,
 	}
-	hasShrinkVerdict := func(fs []string) bool {
-		for _, m := range fs {
-			if strings.Contains(m, "predicted autofit") || strings.Contains(m, "outside the") {
-				return true
-			}
-		}
-		return false
-	}
-	messages := func(in TextAutofitPreflightInput) []string {
+	codes := func(in TextAutofitPreflightInput) []string {
 		var out []string
 		for _, f := range DetectTextAutofitPreflight(in) {
-			out = append(out, f.Message)
+			out = append(out, f.Code)
 		}
 		return out
 	}
 	in.NoAutofit = false
-	if before := messages(in); !hasShrinkVerdict(before) {
-		t.Skipf("fixture no longer predicts a shrink on a placeholder that does autofit: %v", before)
+	if before := codes(in); !slices.Contains(before, patterns.ErrCodeTextSizeOffTarget) {
+		t.Fatalf("fixture must predict a shrink on a placeholder that does autofit, got %v", before)
 	}
 	in.NoAutofit = true
-	if after := messages(in); hasShrinkVerdict(after) {
-		t.Errorf("a noAutofit placeholder is never shrunk, yet the preflight predicts it: %v", after)
+	if after := codes(in); len(after) != 0 {
+		t.Errorf("a noAutofit placeholder is never shrunk, yet the preflight reports %v", after)
 	}
 }
