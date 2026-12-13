@@ -52,6 +52,11 @@ func CompileNextSteps(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if in.wantsContent() || NextStepsPattern(in.Body) == "" {
 		return compileNextStepsFallback(in, values)
 	}
+	for i := range values.Actions {
+		// The rows number the steps (01, 02 ...): a number the author typed
+		// would print beside it (go-slide-creator-3om4i).
+		values.Actions[i].Action = withoutStepMarker(values.Actions[i].Action)
+	}
 	encoded, err := json.Marshal(values)
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal next-steps values: %w", err)

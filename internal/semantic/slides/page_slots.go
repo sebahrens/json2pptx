@@ -104,6 +104,18 @@ func slotOrder(name string) (group, n int) {
 	return 3, num
 }
 
+// SlotTitleUsable reports whether the slots name a title that fills the box:
+// one given as text. A title slot of another shape (a list, a picture) cannot
+// fill a title box, and the slide's own title is used instead.
+func SlotTitleUsable(slots map[string]any) bool {
+	v, own := slots["title"]
+	if !own || SlotValueKind(v) != SlotText {
+		return false
+	}
+	text, _ := scalarText(v)
+	return text != ""
+}
+
 // CompileLayoutPage compiles a layout_page payload ({layout, slots}) onto a
 // slide that names the layout and carries one content item per slot. The
 // slide title fills the layout's title box unless slots names one.
@@ -115,10 +127,16 @@ func CompileLayoutPage(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: layout}
 	slots, _ := in.Body["slots"].(map[string]any)
 	var links []SourceLink
-	if _, own := slots["title"]; !own {
+	ownTitle := SlotTitleUsable(slots)
+	if !ownTitle {
 		links = titleLink(slide, in)
 	}
 	for _, name := range SlotNames(slots) {
+		if name == "title" && !ownTitle {
+			// A title slot that is no text is reported where it is written; the
+			// slide's own title still fills the box.
+			continue
+		}
 		c, field, ok := slotContent(name, slots[name])
 		if !ok {
 			continue
@@ -151,6 +169,9 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 		if spec == nil {
 			return c, "", false
 		}
+		// The description a screen reader announces: {type, data, alt}.
+		m, _ := v.(map[string]any)
+		spec.Alt = strField(m, "alt")
 		return diagramContent(id, spec), "diagram_value", true
 	case SlotTable:
 		m, _ := v.(map[string]any)
@@ -175,7 +196,7 @@ func slotTable(id string, m map[string]any) (deckinput.ContentInput, string, boo
 	if len(headers) == 0 || len(rows) == 0 {
 		return deckinput.ContentInput{}, "", false
 	}
-	table := &jsonschema.TableInput{Headers: headers, Rows: rows, ColumnWidths: TableColumnWidths(m)}
+	table := &jsonschema.TableInput{Headers: headers, Rows: rows, ColumnWidths: TableColumnWidths(m), Alt: strField(m, "alt")}
 	if a := tableColumnAlignments(m, len(headers)); len(a) > 0 {
 		table.ColumnAlignments = a
 	}

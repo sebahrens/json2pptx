@@ -546,6 +546,11 @@ func (res *salvageResult) authoredDiagnostic(d semanticDiagnostic) semanticDiagn
 		d.members[i].Path = res.remap.authored(d.members[i].Path)
 		d.members[i].SlideIndex = authoredSlideIndex(d.members[i].Path, d.members[i].SlideIndex, len(res.Removed) > 0)
 	}
+	if len(d.members) > 1 && d.baseMessage != "" {
+		// The slides a collapsed entry names are the authored deck's, not the
+		// reduced one's (go-slide-creator-u8v89).
+		d.Message = collapsedMessage(d)
+	}
 	if d.diag != nil {
 		source := *d.diag
 		source.Message = d.Message

@@ -35,7 +35,8 @@ func validateMetaLayoutMap(spec *DeckSpec, s *semDiags) {
 			s.hard(path+".layout", diagnostics.CodeSemanticRequired, "a layout_map entry names the template layout (examine_template lists them)")
 		}
 		if !slides.BindableKind(e.Kind) {
-			s.mapUnknown(path+".kind", "kind", e.Kind, slides.BindableKinds())
+			kinds := slides.BindableKinds()
+			s.mapUnknown(path+".kind", "kind", e.Kind, kinds, suggestKey(e.Kind, kinds))
 			continue
 		}
 		key := e.Kind + "\x00" + strings.ToLower(strings.TrimSpace(e.Layout))
@@ -57,15 +58,16 @@ func validateLayoutMapSlots(path string, e LayoutMapEntry, s *semDiags) {
 	for _, slot := range names {
 		box := e.Slots[slot]
 		if !slides.KindSlotKnown(e.Kind, slot) {
-			s.mapUnknown(path+".slots."+slot, "slot of a "+e.Kind+" slide", slot, concreteSlotNames(e.Kind, slot))
+			known := concreteSlotNames(e.Kind, slot)
+			s.mapUnknown(mapSlotPath(path, slot), "slot of a "+e.Kind+" slide", slot, known, suggestSlotName(slot, known))
 			continue
 		}
 		if strings.TrimSpace(box) == "" {
-			s.hard(path+".slots."+slot, diagnostics.CodeSemanticRequired, fmt.Sprintf("slot %q names no box; give the id of a layout box", slot))
+			s.hard(mapSlotPath(path, slot), diagnostics.CodeSemanticRequired, fmt.Sprintf("slot %q names no box; give the id of a layout box", slot))
 			continue
 		}
 		if prev := used[box]; prev != "" {
-			s.hard(path+".slots."+slot, diagnostics.CodeSemanticFieldType, fmt.Sprintf("slots %q and %q both fill box %q; a box holds one slot", prev, slot, box))
+			s.hard(mapSlotPath(path, slot), diagnostics.CodeSemanticFieldType, fmt.Sprintf("slots %q and %q both fill box %q; a box holds one slot", prev, slot, box))
 		}
 		used[box] = slot
 	}
@@ -75,7 +77,7 @@ func validateLayoutMapSlots(path string, e LayoutMapEntry, s *semDiags) {
 // given slot used (item_2.imag -> item_2.image, item_2.text ...).
 func concreteSlotNames(kind, slot string) []string {
 	num := "1"
-	if m := slotNumber.FindString(slot); m != "" {
+	if m := slotNumber.FindString(canonicalSlotName(slot)); m != "" {
 		num = strings.TrimPrefix(m, "_")
 	}
 	var out []string
@@ -85,16 +87,49 @@ func concreteSlotNames(kind, slot string) []string {
 	return out
 }
 
-var slotNumber = regexp.MustCompile(`_\d+`)
+var (
+	slotNumber = regexp.MustCompile(`_\d+`)
+	// slotIndexed matches a slot written as a spec path: items[1].heading.
+	slotIndexed = regexp.MustCompile(`^([a-z]+?)s?\[(\d+)\]`)
+)
+
+// canonicalSlotName spells a slot as the layout_map vocabulary does. A slot
+// written as the field's path in the slide (items[1].heading, 0-based as every
+// path is) becomes the slot name (item_2.heading, 1-based as the slot names
+// are), so a message, its suggestion and the route warning use one naming.
+func canonicalSlotName(slot string) string {
+	m := slotIndexed.FindStringSubmatch(slot)
+	if m == nil {
+		return slot
+	}
+	n, _ := strconv.Atoi(m[2])
+	return m[1] + "_" + strconv.Itoa(n+1) + slot[len(m[0]):]
+}
+
+// suggestSlotName is the known slot an unknown one most likely means.
+func suggestSlotName(slot string, known []string) string {
+	if canon := canonicalSlotName(slot); canon != slot && slices.Contains(known, canon) {
+		return canon
+	}
+	return suggestKey(slot, known)
+}
+
+// mapSlotPath is where a slot of a layout_map entry sits. A slot name with a
+// dot or a bracket (item_2.image) is one dotted-path segment only with a
+// backslash before each such character: meta.layout_map[1].slots.item_2\.image
+// is the member item_2.image of slots.
+func mapSlotPath(entryPath, slot string) string {
+	return entryPath + ".slots." + strings.NewReplacer(`\`, `\\`, ".", `\.`, "[", `\[`, "]", `\]`).Replace(slot)
+}
 
 // mapUnknown reports a name a layout_map entry uses that is none of the known
-// ones, with the nearest known name as its fix.
-func (s *semDiags) mapUnknown(path, what, name string, known []string) {
+// ones, with the given suggestion as its fix.
+func (s *semDiags) mapUnknown(path, what, name string, known []string, sug string) {
 	d := diagnostics.Diagnostic{
 		Code: string(diagnostics.CodeSemanticUnknownField), Path: path, Severity: diagnostics.SeverityError,
 		Message: fmt.Sprintf("%s %q cannot be mapped; expected one of %s", what, name, strings.Join(known, ", ")),
 	}
-	if sug := suggestKey(name, known); sug != "" {
+	if sug != "" {
 		d.Message = fmt.Sprintf("%s %q cannot be mapped; did you mean %q?", what, name, sug)
 		d.Fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": name, "to": sug, "did_you_mean": sug}}
 	}
@@ -143,6 +178,14 @@ func mapEntryLayout(path string, e LayoutMapEntry, analysis *types.TemplateAnaly
 	if lm == nil {
 		return nil, []diagnostics.Diagnostic{unknownMapLayout(path+".layout", e.Layout, analysis)}
 	}
+	if lm.IsVerticalText() {
+		// A slide mapped onto it would render its title or body rotated, which
+		// no kind's content is written for (go-slide-creator-vm07b).
+		return nil, []diagnostics.Diagnostic{{
+			Code: string(diagnostics.CodeSemanticPatternNotAvailable), Path: path + ".layout", Severity: diagnostics.SeverityError,
+			Message: fmt.Sprintf("layout %q (%s) sets vertical text, so a slide of kind %s renders rotated on it; map a horizontal layout (list_slide_kinds layout_pages marks vertical_text layouts)", LayoutDisplayName(lm), lm.ID, e.Kind),
+		}}
+	}
 	boxes := mapBoxesOf(lm)
 	l := derivedMapLayout(e, analysis, lm)
 	var diags []diagnostics.Diagnostic
@@ -158,12 +201,12 @@ func mapEntryLayout(path string, e LayoutMapEntry, analysis *types.TemplateAnaly
 		}
 		ph, ok := boxes.byID[boxID]
 		if !ok {
-			diags = append(diags, unknownMapBox(path+".slots."+slot, slot, boxID, boxes.ids))
+			diags = append(diags, unknownMapBox(mapSlotPath(path, slot), slot, boxID, boxes.ids))
 			continue
 		}
 		if why := boxCannotHold(slot, ph); why != "" {
 			diags = append(diags, diagnostics.Diagnostic{
-				Code: string(diagnostics.CodeSemanticFieldType), Path: path + ".slots." + slot, Severity: diagnostics.SeverityError,
+				Code: string(diagnostics.CodeSemanticFieldType), Path: mapSlotPath(path, slot), Severity: diagnostics.SeverityError,
 				Message: fmt.Sprintf("box %q is %s and slot %q takes %s: %s", boxID, boxKind(ph.Type), slot, slides.SlotTakes(slot), why),
 			})
 			continue
@@ -306,29 +349,11 @@ func boxCannotHold(slot string, ph types.PlaceholderInfo) string {
 }
 
 func unknownMapLayout(path, name string, analysis *types.TemplateAnalysis) diagnostics.Diagnostic {
-	var names, ids []string
-	for i := range analysis.Layouts {
-		ids = append(ids, analysis.Layouts[i].ID)
-		if analysis.Layouts[i].Name != "" {
-			names = append(names, analysis.Layouts[i].Name)
-		}
-	}
-	d := diagnostics.Diagnostic{
+	msg, fix := unknownLayoutNameAdvice(path, name, analysis)
+	return diagnostics.Diagnostic{
 		Code: string(diagnostics.CodeSemanticPatternNotAvailable), Path: path, Severity: diagnostics.SeverityError,
-		Message: fmt.Sprintf("layout %q is not a layout of this template; examine_template lists their names and ids", name),
+		Message: msg, Fix: fix,
 	}
-	want := strings.ToLower(strings.Join(strings.Fields(name), " "))
-	if n := countLayoutName(analysis, want); n > 1 {
-		d.Message = fmt.Sprintf("layout name %q matches %d layouts; name one by its id (examine_template lists them)", name, n)
-		return d
-	}
-	if sug := suggestKey(name, append(names, ids...)); sug != "" {
-		d.Message = fmt.Sprintf("layout %q is not a layout of this template; did you mean %q?", name, sug)
-		d.Fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": name, "to": sug, "did_you_mean": sug, "path": path}}
-		return d
-	}
-	d.Fix = &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"path": path, "allowed": ids}}
-	return d
 }
 
 func unknownMapBox(path, slot, box string, ids []string) diagnostics.Diagnostic {
@@ -339,7 +364,8 @@ func unknownMapBox(path, slot, box string, ids []string) diagnostics.Diagnostic 
 	}
 	if sug := suggestKey(box, ids); sug != "" {
 		d.Message = fmt.Sprintf("this layout has no box %q for slot %q; did you mean %q?", box, slot, sug)
-		d.Fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": box, "to": sug, "did_you_mean": sug, "path": path}}
+		// The wrong text is the slot's value (the box id), not the slot's name.
+		d.Fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": box, "to": sug, "did_you_mean": sug, "path": path, "replace_value": true}}
 	}
 	return d
 }

@@ -526,6 +526,9 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 			Runs:       runs,
 		}
 	}
+	if numbered && numberStart == 1 {
+		hangAutoNumbering(paragraphs, shape.TextBody.ListStyle)
+	}
 	unmarkNestedUnderUnmarkedBase(paragraphs, shape.TextBody.ListStyle, bulletLevel)
 	if header != "" {
 		paragraphs = append([]paragraphXML{columnHeaderParagraph(header, templateStyles, bulletLevel)}, paragraphs...)

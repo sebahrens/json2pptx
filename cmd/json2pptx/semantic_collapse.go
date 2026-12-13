@@ -204,14 +204,20 @@ func spansSlides(members []diagMember) bool {
 	return false
 }
 
-// finishCollapsed writes the collapsed entry's message and its per-item facts.
-func finishCollapsed(d *semanticDiagnostic) {
-	n := len(d.members)
+// collapsedMessage is the message of a collapsed entry: the first member's,
+// then how many there are and which slides they sit on.
+func collapsedMessage(d semanticDiagnostic) string {
 	where := "on this slide"
 	if spansSlides(d.members) {
 		where = "in the deck"
 	}
-	d.Message = d.baseMessage + fmt.Sprintf(" — %d like this %s", n, where) + memberSlidesNote(d.members)
+	return d.baseMessage + fmt.Sprintf(" — %d like this %s", len(d.members), where) + memberSlidesNote(d.members)
+}
+
+// finishCollapsed writes the collapsed entry's message and its per-item facts.
+func finishCollapsed(d *semanticDiagnostic) {
+	n := len(d.members)
+	d.Message = collapsedMessage(*d)
 	// The pattern is the first slide's alone: an entry that stands for several
 	// slides names none.
 	deckWide := spansSlides(d.members)

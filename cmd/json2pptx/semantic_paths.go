@@ -50,10 +50,16 @@ func specPointer(path string) string {
 	return b.String()
 }
 
-// dottedTokens splits "slides[2].kpis[0].label" into its reference tokens.
+// dottedTokens splits "slides[2].kpis[0].label" into its reference tokens. A
+// member whose name holds a dot or a bracket (a layout_map slot item_2.image)
+// is written with a backslash before each such character and is one token.
 func dottedTokens(path string) []string {
 	var tokens []string
-	for _, part := range strings.Split(path, ".") {
+	for _, part := range splitUnescapedDots(path) {
+		if strings.IndexByte(part, '\\') >= 0 {
+			tokens = append(tokens, unescapeDotted(part))
+			continue
+		}
 		for part != "" {
 			open := strings.IndexByte(part, '[')
 			if open < 0 {
@@ -73,6 +79,38 @@ func dottedTokens(path string) []string {
 		}
 	}
 	return tokens
+}
+
+// splitUnescapedDots splits a dotted path at every dot not preceded by a
+// backslash; the escapes stay in the parts.
+func splitUnescapedDots(path string) []string {
+	if strings.IndexByte(path, '\\') < 0 {
+		return strings.Split(path, ".")
+	}
+	var parts []string
+	start := 0
+	for i := 0; i < len(path); i++ {
+		switch path[i] {
+		case '\\':
+			i++
+		case '.':
+			parts = append(parts, path[start:i])
+			start = i + 1
+		}
+	}
+	return append(parts, path[start:])
+}
+
+// unescapeDotted removes the backslashes of an escaped member name.
+func unescapeDotted(part string) string {
+	var b strings.Builder
+	for i := 0; i < len(part); i++ {
+		if part[i] == '\\' && i+1 < len(part) {
+			i++
+		}
+		b.WriteByte(part[i])
+	}
+	return b.String()
 }
 
 // pointerTokens splits a JSON Pointer into unescaped reference tokens.

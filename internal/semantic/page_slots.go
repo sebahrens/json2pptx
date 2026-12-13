@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -45,7 +46,7 @@ func layoutPageFamily(body map[string]any) VisualFamily {
 }
 
 // layoutPageSlotShapes are the value shapes a slot takes, named for a message.
-const layoutPageSlotShapes = "a string (text), a list of strings (bullets), {path|url, alt} (picture), {type, data} (chart) or {headers, rows} (table)"
+const layoutPageSlotShapes = "a string (text), a list of strings (bullets), {path|url, alt} (picture), {type, data, alt} (chart) or {headers, rows, alt} (table)"
 
 // validateLayoutPage reports a slot whose value has none of the five shapes,
 // and a title given twice. The layout and the slot names are checked against
@@ -53,15 +54,45 @@ const layoutPageSlotShapes = "a string (text), a list of strings (bullets), {pat
 func validateLayoutPage(path string, slide SlideSpec, s *semDiags) {
 	slots, _ := slide.Body["slots"].(map[string]any)
 	for _, name := range slides.SlotNames(slots) {
-		if slides.SlotValueKind(slots[name]) == "" {
+		kind := slides.SlotValueKind(slots[name])
+		switch {
+		case kind == "":
 			s.hard(path+".slots."+name, diagnostics.CodeSemanticFieldType,
 				fmt.Sprintf("slot %q is %s and its content is DROPPED; a slot takes %s", name, jsonTypeName(slots[name]), layoutPageSlotShapes))
+		case name == "title" && kind != slides.SlotText:
+			// The title box takes text. The slide's own title fills it, as the
+			// slot were not written (go-slide-creator-cc33b).
+			s.hard(path+".slots.title", diagnostics.CodeSemanticFieldType,
+				fmt.Sprintf("slot \"title\" is %s and is DROPPED; the title box takes a string%s", slotShapeName(kind), titleFallbackNote(slide)))
 		}
 	}
-	if _, own := slots["title"]; own && slide.String("title") != "" {
+	if slides.SlotTitleUsable(slots) && slide.String("title") != "" {
 		s.advisory(path+".title", diagnostics.CodeSemanticFieldType,
 			"title and slots.title both fill the layout's title box; slots.title is used, so drop one")
 	}
+}
+
+// slotShapeName names a slot value kind for a message.
+func slotShapeName(kind string) string {
+	switch kind {
+	case slides.SlotBullets:
+		return "a list"
+	case slides.SlotImage:
+		return "a picture"
+	case slides.SlotChart:
+		return "a chart"
+	case slides.SlotTable:
+		return "a table"
+	}
+	return "text"
+}
+
+// titleFallbackNote says which title a page uses when its title slot is dropped.
+func titleFallbackNote(slide SlideSpec) string {
+	if slide.String("title") != "" {
+		return "; the slide's own title is used"
+	}
+	return ", and the slide has no title of its own: give it one"
 }
 
 // BindLayoutPages resolves the layout_page slides of a compiled deck against
@@ -121,6 +152,16 @@ func (b *slotBinder) layout(analysis *types.TemplateAnalysis) *types.LayoutMetad
 	if lm := templateLayoutNamed(analysis, name); lm != nil {
 		return lm
 	}
+	msg, fix := unknownLayoutNameAdvice(b.path+".layout", name, analysis)
+	b.add(b.path+".layout", string(diagnostics.CodeSemanticPatternNotAvailable), diagnostics.SeverityError, msg, fix)
+	return nil
+}
+
+// unknownLayoutNameAdvice words the finding for a layout name that picks no one
+// layout and gives its fix, which a validated patch can apply in one step
+// (go-slide-creator-0m6gf): a unique nearest name is a rename; a name (as
+// written or as corrected) that several layouts share lists their ids.
+func unknownLayoutNameAdvice(path, name string, analysis *types.TemplateAnalysis) (string, *diagnostics.Fix) {
 	var names, ids []string
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
@@ -129,30 +170,46 @@ func (b *slotBinder) layout(analysis *types.TemplateAnalysis) *types.LayoutMetad
 			names = append(names, lm.Name)
 		}
 	}
-	msg := fmt.Sprintf("layout %q is not a layout of this template; examine_template lists their names and ids", name)
-	var fix *diagnostics.Fix
+	if same := layoutIDsNamed(analysis, name); len(same) > 1 {
+		return fmt.Sprintf("layout name %q matches %d layouts (%s); name one by its id", name, len(same), listIDs(same)),
+			&diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"path": path, "allowed": same}}
+	}
+	if sug := suggestKey(name, append(slices.Clone(names), ids...)); sug != "" {
+		if same := layoutIDsNamed(analysis, sug); len(same) > 1 {
+			return fmt.Sprintf("layout %q is not a layout of this template; the nearest name %q matches %d layouts (%s): name one by its id", name, sug, len(same), listIDs(same)),
+				&diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"path": path, "allowed": same}}
+		}
+		return fmt.Sprintf("layout %q is not a layout of this template; did you mean %q?", name, sug),
+			&diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": name, "to": sug, "did_you_mean": sug, "path": path}}
+	}
+	return fmt.Sprintf("layout %q is not a layout of this template; examine_template lists their names and ids", name),
+		&diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"path": path, "allowed": ids}}
+}
+
+// layoutIDsNamed lists the ids of the layouts a name (compared as templateLayoutNamed
+// does) picks.
+func layoutIDsNamed(analysis *types.TemplateAnalysis, name string) []string {
 	want := strings.ToLower(strings.Join(strings.Fields(name), " "))
-	if n := countLayoutName(analysis, want); n > 1 {
-		msg = fmt.Sprintf("layout name %q matches %d layouts; name one by its id (examine_template lists them)", name, n)
-	} else if sug := suggestKey(name, names); sug != "" {
-		msg = fmt.Sprintf("layout %q is not a layout of this template; did you mean %q?", name, sug)
-		fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": name, "to": sug, "did_you_mean": sug, "path": b.path + ".layout"}}
+	var ids []string
+	for i := range analysis.Layouts {
+		if strings.ToLower(strings.Join(strings.Fields(analysis.Layouts[i].Name), " ")) == want {
+			ids = append(ids, analysis.Layouts[i].ID)
+		}
 	}
-	if fix == nil {
-		fix = &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"path": b.path + ".layout", "allowed": ids}}
+	return ids
+}
+
+// listIDs joins up to eight ids and counts the rest.
+func listIDs(ids []string) string {
+	const shown = 8
+	if len(ids) <= shown {
+		return strings.Join(ids, ", ")
 	}
-	b.add(b.path+".layout", string(diagnostics.CodeSemanticPatternNotAvailable), diagnostics.SeverityError, msg, fix)
-	return nil
+	return strings.Join(ids[:shown], ", ") + fmt.Sprintf(", and %d more", len(ids)-shown)
 }
 
 func countLayoutName(analysis *types.TemplateAnalysis, want string) int {
-	n := 0
-	for i := range analysis.Layouts {
-		if strings.ToLower(strings.Join(strings.Fields(analysis.Layouts[i].Name), " ")) == want {
-			n++
-		}
-	}
-	return n
+	return len(layoutIDsNamed(analysis, want))
 }
 
 // fit keeps the content items the layout's boxes can hold and reports the
@@ -182,7 +239,8 @@ func (b *slotBinder) fit(sl *deckinput.SlideInput, lm *types.LayoutMetadata) {
 func (b *slotBinder) holds(c deckinput.ContentInput, boxes map[string]*types.PlaceholderInfo, ids []string) bool {
 	slotPath := b.path + ".slots." + c.PlaceholderID
 	ph := boxes[c.PlaceholderID]
-	if c.PlaceholderID == "title" && b.kind.Body["title"] != nil {
+	if slots, _ := b.kind.Body["slots"].(map[string]any); c.PlaceholderID == "title" && b.kind.Body["title"] != nil && !slides.SlotTitleUsable(slots) {
+		// The slide's own title fills the box, so that is where a finding sits.
 		slotPath = b.path + ".title"
 	}
 	if ph == nil {
