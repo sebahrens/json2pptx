@@ -63,6 +63,9 @@ var shortSensitiveTests = map[string]func(*testing.T){
 	"TestShippedExamplesValidate":                         TestShippedExamplesValidate,
 	"TestSemanticKindsMatchesListSlideKinds":              TestSemanticKindsMatchesListSlideKinds,
 	"TestSemanticKindExamplesValidate":                    TestSemanticKindExamplesValidate,
+	"TestTypicalPayloadBodyReachesTheTemplateBodyStep":    TestTypicalPayloadBodyReachesTheTemplateBodyStep,
+	"TestExemplarsDoNotFloatOrReadSmall":                  TestExemplarsDoNotFloatOrReadSmall,
+	"TestTitleBudgetShownEqualsWhatValidationEnforces":    TestTitleBudgetShownEqualsWhatValidationEnforces,
 
 	// Skipped under -short.
 	"TestPlaybookRenderContracts":                                     TestPlaybookRenderContracts,

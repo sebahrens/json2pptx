@@ -634,3 +634,23 @@ func headerPairs(bodies []types.PlaceholderInfo) [][2]types.PlaceholderInfo {
 	}
 	return pairs
 }
+
+// bodyUnderSideArtwork reports a layout whose body or content placeholder is
+// crossed by narrow side artwork (types.SideArtworkOverlaps).
+func bodyUnderSideArtwork(lm *types.LayoutMetadata, slideWidth int64) bool {
+	if slideWidth <= 0 {
+		slideWidth = 12192000
+	}
+	for i := range lm.Placeholders {
+		ph := &lm.Placeholders[i]
+		if ph.Type != types.PlaceholderBody && ph.Type != types.PlaceholderContent {
+			continue
+		}
+		for _, decor := range lm.DecorRegions {
+			if types.SideArtworkOverlaps(ph.Bounds, decor, slideWidth) {
+				return true
+			}
+		}
+	}
+	return false
+}

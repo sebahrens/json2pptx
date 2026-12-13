@@ -87,7 +87,14 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 	maxRight, maxBottom := layoutsExtent(analysis)
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	pick := func(canonical string, n int, titleBeside bool) (*types.LayoutMetadata, []types.PlaceholderInfo) {
-		return pickPageOfText(analysis, onPrimary, maxRight, maxBottom, canonical, n, titleBeside)
+		lm, bodies := pickPageOfText(analysis, onPrimary, maxRight, maxBottom, canonical, n, titleBeside)
+		if lm != nil && bodyUnderSideArtwork(lm, analysis.SlideWidth) {
+			// The kind keeps its drawn form: a body placeholder under the
+			// layout's side artwork is a CHROME_COLLISION the author cannot
+			// clear, since the kind picked the layout.
+			return nil, nil
+		}
+		return lm, bodies
 	}
 	entry := func(lm *types.LayoutMetadata) slides.KindLayout {
 		return slides.KindLayout{
