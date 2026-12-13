@@ -1376,6 +1376,24 @@ Accepted forms: `2026-03-15`, `2026-03`, `2026`, `Mar 2026`, `5 Mar 2026`, `Mar 
 }
 ```
 
+### `TIMELINE_SPACING_EVEN`
+
+**Action:** `review`
+**Pattern:** `timeline-horizontal` (dots style; the DeckSpec `timeline` kind compiles to it)
+**Fix kind:** — (no auto-fix; the agent shortens the text, merges close stops or says the spacing is not to scale)
+
+A dots timeline whose dates all parse and are unevenly spaced is placed by elapsed time. When no type step holds the stops placed by date (1990, 2024, 2025, 2026: the last three stand within two years of each other and their boxes collide), the timeline falls back to equal columns, which says every interval is the same length. One finding per slide says so. It is not raised when `overrides.spacing` is `even` (an explicit choice) or when the stops are placed by date. Before this finding the fallback was silent (go-slide-creator-6dgbv).
+
+```json
+{
+  "pattern": "timeline-horizontal",
+  "path": "/slides/2/pattern",
+  "code": "TIMELINE_SPACING_EVEN",
+  "message": "slide 3: timeline-horizontal: timeline-horizontal draws these stops at equal spacing although their dates are not equally far apart, because they cannot be placed by date at a readable size — shorten the labels or bodies, use fewer stops or merge stops that fall close together, or set the title to say the spacing is not to scale",
+  "action": "review"
+}
+```
+
 ### `fit_overflow`
 
 **Action:** `shrink_or_split` (mapped from internal `unfittable`)

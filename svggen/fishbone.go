@@ -202,6 +202,7 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 		b.Push()
 		b.SetFontSize(font)
 		b.SetFillColor(diagramMutedInk(style))
+		b.SetTextColor(diagramMutedInk(style))
 		b.DrawText(fmt.Sprintf("+%d more categories", overflow), plot.X, spineY+spineWidth+font*0.4, TextAlignLeft, TextBaselineTop)
 		b.Pop()
 		b.AddFinding(Finding{
@@ -313,6 +314,7 @@ func (fc *FishboneChart) drawEffect(e fishboneEffect) {
 	b.SetFontSize(e.font)
 	b.SetFontWeight(style.Typography.WeightBold)
 	b.SetFillColor(diagramInkOn(style, fill))
+	b.SetTextColor(diagramInkOn(style, fill))
 	lineH := e.font * fishboneLineFactor
 	cx := r.X + (r.W-e.point/2)/2
 	top := r.Y + r.H/2 - float64(len(e.lines))*lineH/2
@@ -515,6 +517,7 @@ func (fc *FishboneChart) drawBone(bn fishboneBone, cat FishboneCategory, spineY 
 	b.SetFontSize(fit.font)
 	b.SetFontWeight(style.Typography.WeightBold)
 	b.SetFillColor(diagramInkOn(style, fill))
+	b.SetTextColor(diagramInkOn(style, fill))
 	top := bn.tab.Y + bn.tab.H/2 - float64(len(bn.tabLines))*fit.lineH/2
 	for i, line := range bn.tabLines {
 		b.DrawText(line, bn.tab.X+bn.tab.W/2, top+(float64(i)+0.5)*fit.lineH, TextAlignCenter, TextBaselineMiddle)
@@ -527,8 +530,10 @@ func (fc *FishboneChart) drawBone(bn fishboneBone, cat FishboneCategory, spineY 
 	for _, row := range bn.causes {
 		if row.overflow {
 			b.SetFillColor(diagramMutedInk(style))
+			b.SetTextColor(diagramMutedInk(style))
 		} else {
 			b.SetFillColor(style.Palette.TextPrimary)
+			b.SetTextColor(style.Palette.TextPrimary)
 		}
 		rowTop := row.y - float64(len(row.lines))*fit.lineH/2
 		for i, line := range row.lines {
@@ -542,6 +547,7 @@ func (fc *FishboneChart) drawBone(bn fishboneBone, cat FishboneCategory, spineY 
 			y = bn.tab.Y - fit.lineH*0.6
 		}
 		b.SetFillColor(diagramMutedInk(style))
+		b.SetTextColor(diagramMutedInk(style))
 		b.DrawText(fmt.Sprintf("(%d causes)", len(cat.Causes)), bn.tab.X+bn.tab.W/2, y, TextAlignCenter, TextBaselineMiddle)
 	}
 	b.Pop()

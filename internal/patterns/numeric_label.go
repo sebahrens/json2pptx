@@ -55,6 +55,27 @@ func FormatMagnitudeLabelDecimals(v float64, unit string, signed bool, decimals 
 	}
 }
 
+// exactLabelDecimals returns the fewest decimals (0..labelMaxDecimals) at
+// which every value prints exactly, so a label never states a rounded figure
+// (0.25 is "0.25", not "0.2"). Values needing more than labelMaxDecimals are
+// cut at the cap.
+func exactLabelDecimals(values []float64) int {
+	for d := 0; d < labelMaxDecimals; d++ {
+		p := math.Pow(10, float64(d))
+		exact := true
+		for _, v := range values {
+			if math.Abs(math.Round(v*p)/p-v) > 1e-9*math.Max(1, math.Abs(v)) {
+				exact = false
+				break
+			}
+		}
+		if exact {
+			return d
+		}
+	}
+	return labelMaxDecimals
+}
+
 // labelMaxDecimals caps how far LabelDecimals extends the precision.
 const labelMaxDecimals = 4
 

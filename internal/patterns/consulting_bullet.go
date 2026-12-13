@@ -30,7 +30,9 @@ func drawConsultingBullet(c *consultingCanvas, v map[string]any) error {
 		y := float64(i) * h
 		a, t := visualNum(r, "actual"), visualNum(r, "target")
 		unit := visualStr(r, "unit")
-		label := fmt.Sprintf("%s   %g%s   | target %g%s", visualStr(r, "label"), a, unit, t, unit)
+		d := exactLabelDecimals([]float64{a, t})
+		label := fmt.Sprintf("%s   %s   | target %s", visualStr(r, "label"),
+			FormatMagnitudeLabelDecimals(a, unit, false, d), FormatMagnitudeLabelDecimals(t, unit, false, d))
 		if err := c.text(0, y, c.w, h, []textPara{visualP(label, 12, false)}); err != nil {
 			return err
 		}

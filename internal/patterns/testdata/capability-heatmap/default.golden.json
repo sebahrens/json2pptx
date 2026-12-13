@@ -4,8 +4,8 @@
   "columns": 4,
   "rows": [
     {
-      "min_height": 72,
-      "max_height": 72,
+      "min_height": 57,
+      "max_height": 57,
       "cells": [
         {
           "shape": {
@@ -19,19 +19,13 @@
                   "bold": true,
                   "color": "lt1",
                   "align": "ctr"
-                },
-                {
-                  "content": "Up to 30% capacity unlock",
-                  "size": 12,
-                  "color": "lt1",
-                  "align": "ctr"
                 }
               ],
               "align": "ctr",
               "vertical_align": "ctr"
             },
             "adjustments": {
-              "adj": 13889
+              "adj": 17544
             }
           }
         },
@@ -47,19 +41,13 @@
                   "bold": true,
                   "color": "lt1",
                   "align": "ctr"
-                },
-                {
-                  "content": "Up to 45% capacity unlock",
-                  "size": 12,
-                  "color": "lt1",
-                  "align": "ctr"
                 }
               ],
               "align": "ctr",
               "vertical_align": "ctr"
             },
             "adjustments": {
-              "adj": 13889
+              "adj": 17544
             }
           }
         },
@@ -75,19 +63,13 @@
                   "bold": true,
                   "color": "lt1",
                   "align": "ctr"
-                },
-                {
-                  "content": "Up to 40% capacity unlock",
-                  "size": 12,
-                  "color": "lt1",
-                  "align": "ctr"
                 }
               ],
               "align": "ctr",
               "vertical_align": "ctr"
             },
             "adjustments": {
-              "adj": 13889
+              "adj": 17544
             }
           }
         },
@@ -103,27 +85,21 @@
                   "bold": true,
                   "color": "lt1",
                   "align": "ctr"
-                },
-                {
-                  "content": "Up to 20% capacity unlock",
-                  "size": 12,
-                  "color": "lt1",
-                  "align": "ctr"
                 }
               ],
               "align": "ctr",
               "vertical_align": "ctr"
             },
             "adjustments": {
-              "adj": 13889
+              "adj": 17544
             }
           }
         }
       ]
     },
     {
-      "min_height": 51,
-      "max_height": 51,
+      "min_height": 64,
+      "max_height": 64,
       "cells": [
         {
           "shape": {
@@ -204,8 +180,8 @@
       ]
     },
     {
-      "min_height": 51,
-      "max_height": 51,
+      "min_height": 64,
+      "max_height": 64,
       "cells": [
         {
           "shape": {
@@ -233,14 +209,18 @@
         {
           "shape": {
             "geometry": "rect",
-            "fill": "accent1",
+            "fill": {
+              "color": "accent1",
+              "lumMod": 35000,
+              "lumOff": 65000
+            },
             "line": "none",
             "text": {
               "paragraphs": [
                 {
-                  "content": "Risk reporting",
+                  "content": "Limit monitoring",
                   "size": 12,
-                  "color": "lt1",
+                  "color": "dk1",
                   "align": "ctr"
                 }
               ],
@@ -298,8 +278,8 @@
       ]
     },
     {
-      "min_height": 51,
-      "max_height": 51,
+      "min_height": 64,
+      "max_height": 64,
       "cells": [
         {
           "shape": {
@@ -328,15 +308,15 @@
           "shape": {
             "geometry": "rect",
             "fill": {
-              "color": "accent1",
-              "lumMod": 35000,
-              "lumOff": 65000
+              "color": "dk1",
+              "lumMod": 8000,
+              "lumOff": 92000
             },
             "line": "none",
             "text": {
               "paragraphs": [
                 {
-                  "content": "Limit monitoring",
+                  "content": "Exception handling",
                   "size": 12,
                   "color": "dk1",
                   "align": "ctr"
@@ -371,38 +351,6 @@
             }
           }
         }
-      ]
-    },
-    {
-      "min_height": 51,
-      "max_height": 51,
-      "cells": [
-        {},
-        {
-          "shape": {
-            "geometry": "rect",
-            "fill": {
-              "color": "dk1",
-              "lumMod": 8000,
-              "lumOff": 92000
-            },
-            "line": "none",
-            "text": {
-              "paragraphs": [
-                {
-                  "content": "Exception handling",
-                  "size": 12,
-                  "color": "dk1",
-                  "align": "ctr"
-                }
-              ],
-              "align": "ctr",
-              "vertical_align": "ctr"
-            }
-          }
-        },
-        {},
-        {}
       ]
     },
     {

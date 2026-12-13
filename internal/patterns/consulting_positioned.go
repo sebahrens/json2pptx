@@ -118,6 +118,7 @@ type spectrumLayout struct {
 	lefts                   []float64 // label left edge per sorted marker
 	widths                  []float64 // label box width per sorted marker
 	laneOf                  []int
+	clash                   int // 1 + sorted index of a label no stem-free position exists for; 0 when none
 }
 
 func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any, size, margin, axisW float64) (spectrumLayout, int, bool) {
@@ -159,9 +160,73 @@ func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any,
 		l.laneOf = append(l.laneOf, lane)
 	}
 	l.lanes = len(ends)
+	if k := spectrumClearStems(&l, ms, margin, axisW, c.w); k >= 0 {
+		l.clash = k + 1
+		return l, -1, false
+	}
 	l.endNeed = max(need(visualStr(v, "left_label"), c.w/2, true), need(visualStr(v, "right_label"), c.w/2, true))
 	track := spectrumTrackPt(c, size)
 	return l, -1, l.laneNeed*float64(l.lanes)+l.endNeed+track+9+5+4 <= c.h
+}
+
+// spectrumClearStems keeps a marker's stem out of the labels in lower lanes.
+// A stem runs from its lane straight down to the axis, so any label below it
+// that spans its x is struck through (two markers at one position put the
+// upper stem through the lower label). Such a label is moved to sit beside the
+// stem, on whichever side is free. It returns the index of a marker whose
+// label cannot be cleared, or -1 (go-slide-creator-s6jpb).
+func spectrumClearStems(l *spectrumLayout, ms []map[string]any, margin, axisW, frameW float64) int {
+	const pad = 4.0
+	x := make([]float64, len(ms))
+	for i, m := range ms {
+		x[i] = margin + visualNum(m, "position")*axisW
+	}
+	overlapsLane := func(k int, left float64) bool {
+		for j := range ms {
+			if j != k && l.laneOf[j] == l.laneOf[k] && left < l.lefts[j]+l.widths[j]+8 && l.lefts[j] < left+l.widths[k]+8 {
+				return true
+			}
+		}
+		return false
+	}
+	// A moved label must not cover the stem of any marker in a higher lane.
+	coversStem := func(k int, left float64) bool {
+		for j := range ms {
+			if j != k && l.laneOf[j] > l.laneOf[k] && x[j] > left-pad && x[j] < left+l.widths[k]+pad {
+				return true
+			}
+		}
+		return false
+	}
+	for pass := 0; pass < len(ms)+1; pass++ {
+		moved := false
+		for k := range ms {
+			for i := range ms {
+				if l.laneOf[i] <= l.laneOf[k] || x[i] <= l.lefts[k]-pad || x[i] >= l.lefts[k]+l.widths[k]+pad {
+					continue
+				}
+				// The stem of i crosses label k: put k beside it.
+				best, found := 0.0, false
+				for _, left := range []float64{x[i] - pad - l.widths[k], x[i] + pad} {
+					if left < 0 || left+l.widths[k] > frameW || overlapsLane(k, left) || coversStem(k, left) {
+						continue
+					}
+					if !found || math.Abs(left-l.lefts[k]) < math.Abs(best-l.lefts[k]) {
+						best, found = left, true
+					}
+				}
+				if !found {
+					return k
+				}
+				l.lefts[k] = best
+				moved = true
+			}
+		}
+		if !moved {
+			return -1
+		}
+	}
+	return -1
 }
 
 func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
@@ -212,6 +277,9 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 		if bad >= 0 && size == ladder[len(ladder)-1] {
 			return c.refusePath(fmt.Sprintf("/markers/%d/label", order[bad].i), fmt.Sprintf("spectrum marker %q needs %.0fpt at %.0fpt type but a lane holds %.0fpt; shorten the label", visualStr(ms[bad], "label"), lay.laneNeed, lay.size, c.h/2))
 		}
+	}
+	if !fit && lay.clash > 0 {
+		return c.refusePath(fmt.Sprintf("/markers/%d/position", order[lay.clash-1].i), fmt.Sprintf("spectrum marker %q sits where another marker's stem must cross its label; move one of the markers apart", visualStr(ms[lay.clash-1], "label")))
 	}
 	if !fit {
 		return c.refuse(fmt.Sprintf("spectrum marker labels need %d readable lanes", lay.lanes))

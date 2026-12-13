@@ -882,6 +882,33 @@ func chartSchemeColor(name string, palette *Palette, theme []ThemeColorInput) (C
 	return Color{}, false
 }
 
+// uniqueCategoryLabels returns categories with every repeat made distinct, so
+// each gets its own band: CategoricalScale looks a position up by label, and
+// Q1..Q4 for two years drew all repeats on top of the first occurrence
+// (go-slide-creator-wb0x4). A repeat gains trailing no-break spaces, which
+// print as nothing but keep the labels unequal. The input is not modified.
+func uniqueCategoryLabels(cats []string) []string {
+	seen := make(map[string]bool, len(cats))
+	var out []string
+	for i, c := range cats {
+		label := c
+		for seen[label] {
+			label += "\u00a0"
+		}
+		seen[label] = true
+		if label != c && out == nil {
+			out = append([]string(nil), cats...)
+		}
+		if out != nil {
+			out[i] = label
+		}
+	}
+	if out == nil {
+		return cats
+	}
+	return out
+}
+
 // extractChartData extracts ChartData from a request envelope.
 func extractChartData(req *RequestEnvelope) (ChartData, error) {
 	data := req.Data
@@ -896,7 +923,7 @@ func extractChartData(req *RequestEnvelope) (ChartData, error) {
 	// Extract categories
 	if cats, ok := data["categories"]; ok {
 		if catSlice, ok := toStringSlice(cats); ok {
-			chartData.Categories = catSlice
+			chartData.Categories = uniqueCategoryLabels(catSlice)
 		}
 	}
 

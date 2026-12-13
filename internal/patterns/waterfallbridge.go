@@ -569,7 +569,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 		tone, accented := waterfallColumnTone(ctx, col, i, decreaseAccent, ovr.SubtotalAccent, baseAccent, ovr.CellAccentMode)
 		topPct, barPct, bottomPct := waterfallBarPcts(col.yStart, col.yEnd, yMin, yMax, scale)
 
-		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, i), col.typ == wbTypeDelta, labelDecimals)
+		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, i), col.typ == wbTypeDelta || col.value < 0, labelDecimals)
 		barCells[i] = &jsonschema.GridCellInput{
 			Grid: buildWaterfallColumnGrid(ctx, wbColumnLayout{
 				tone:      tone,

@@ -772,6 +772,33 @@ func TestValidateSlidesAgainstTemplate_SlideTypeAlternativeToLayoutID(t *testing
 
 // go-slide-creator-s1uvj.39: "columns":[-20,60,60] produced a negative cx and
 // still passed `validate`.
+// Fill, rotation, gap and bounds that would write an invalid or overlapping
+// slide are refused at their path (go-slide-creator-u3r3w).
+func TestValidateShapeGrid_RejectsBadFillRotationGapBounds(t *testing.T) {
+	cell := func(spec *ShapeSpecInput) []*GridCellInput { return []*GridCellInput{{Shape: spec}} }
+	for _, tc := range []struct {
+		name string
+		grid *ShapeGridInput
+		want string
+	}{
+		{"non-hex fill", &ShapeGridInput{Columns: json.RawMessage(`1`), Rows: []GridRowInput{{Cells: cell(&ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"#GGGGGG"`)})}}}, "is not a colour"},
+		{"rotation", &ShapeGridInput{Columns: json.RawMessage(`1`), Rows: []GridRowInput{{Cells: cell(&ShapeSpecInput{Geometry: "rect", Rotation: 1e9})}}}, "rotation 1e+09 is out of range"},
+		{"negative gap", &ShapeGridInput{Columns: json.RawMessage(`1`), Gap: -50, Rows: []GridRowInput{{Cells: cell(&ShapeSpecInput{Geometry: "rect"})}}}, "gap is -50"},
+		{"zero bounds", &ShapeGridInput{Columns: json.RawMessage(`1`), Bounds: &GridBoundsInput{X: 50, Y: 50}, Rows: []GridRowInput{{Cells: cell(&ShapeSpecInput{Geometry: "rect"})}}}, "bounds width and height"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, _, errs, _ := validateShapeGrid(tc.grid, 1)
+			if !strings.Contains(strings.Join(errs, "\n"), tc.want) {
+				t.Errorf("errors %v, want one containing %q", errs, tc.want)
+			}
+		})
+	}
+	ok := &ShapeGridInput{Columns: json.RawMessage(`1`), Gap: 4, Bounds: &GridBoundsInput{Width: 50, Height: 50}, Rows: []GridRowInput{{Cells: cell(&ShapeSpecInput{Geometry: "rect", Rotation: 270, Fill: json.RawMessage(`"#abc"`)})}}}
+	if _, _, errs, _ := validateShapeGrid(ok, 1); len(errs) != 0 {
+		t.Errorf("valid grid refused: %v", errs)
+	}
+}
+
 func TestValidateShapeGrid_RejectsNegativeTrackWeights(t *testing.T) {
 	cells := []*GridCellInput{
 		{Shape: &ShapeSpecInput{Geometry: "rect"}},

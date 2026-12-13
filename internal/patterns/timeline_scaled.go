@@ -123,7 +123,17 @@ func timelineDrawsToScale(stops []TimelineStop, ovr *TimelineHorizontalOverrides
 // drawing: dates that cannot be placed (one TIMELINE_DATE_UNPARSEABLE line) or
 // a layout that does not fit. Other spacings report nothing.
 func timelineScaledWarnings(ctx ExpandContext, stops []TimelineStop, ovr *TimelineHorizontalOverrides) []string {
-	if ovr == nil || ovr.Spacing != timelineSpacingTime {
+	if ovr == nil || ovr.Spacing == "" {
+		// Automatic spacing: uneven dates that cannot be placed by date fall
+		// back to equal columns, and that has to be said.
+		if pos, ok := timelineDrawsToScale(stops, ovr); ok && timelineSpacingUneven(pos) {
+			if _, err := (&timelineHorizontal{}).expandScaled(ctx, stops, ovr, nil); err != nil {
+				return []string{fmt.Sprintf("%s: timeline-horizontal draws these stops at equal spacing although their dates are not equally far apart, because they cannot be placed by date at a readable size — shorten the labels or bodies, use fewer stops or merge stops that fall close together, or set the title to say the spacing is not to scale", ErrCodeTimelineSpacingEven)}
+			}
+		}
+		return nil
+	}
+	if ovr.Spacing != timelineSpacingTime {
 		return nil
 	}
 	if _, ok := timelineScaledPositions(stops); !ok {

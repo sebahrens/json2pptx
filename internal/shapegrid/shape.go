@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"math"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -242,6 +243,9 @@ func ResolveFillInput(raw json.RawMessage) (pptx.Fill, error) {
 	// Try string first
 	var s string
 	if err := json.Unmarshal(raw, &s); err == nil {
+		if err := checkFillColor(s); err != nil {
+			return pptx.Fill{}, err
+		}
 		return ResolveFillString(s), nil
 	}
 
@@ -249,6 +253,9 @@ func ResolveFillInput(raw json.RawMessage) (pptx.Fill, error) {
 	var obj FillObjectInput
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		return pptx.Fill{}, fmt.Errorf("fill must be a color string (e.g. \"#FF0000\", \"accent1\", \"none\") or object {\"color\": \"...\", \"alpha\": 50}: %w", err)
+	}
+	if err := checkFillColor(obj.Color); err != nil {
+		return pptx.Fill{}, err
 	}
 	if obj.Alpha != nil && (*obj.Alpha < 0 || *obj.Alpha > 100) {
 		return pptx.Fill{}, fmt.Errorf("fill alpha must be between 0 and 100, got %g", *obj.Alpha)
@@ -304,19 +311,33 @@ func ResolveFillInput(raw json.RawMessage) (pptx.Fill, error) {
 	return ResolveFillString(obj.Color), nil
 }
 
+// fillHexRe is a hex colour with or without its "#": three or six digits.
+var fillHexRe = regexp.MustCompile(`^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`)
+
+// checkFillColor refuses a fill colour that is not "none", a scheme colour
+// name or a hex colour: it would otherwise be written into the slide as an
+// invalid srgbClr value (go-slide-creator-u3r3w).
+func checkFillColor(s string) error {
+	if s == "" || s == "none" || schemeColorNames[s] || fillHexRe.MatchString(s) {
+		return nil
+	}
+	return fmt.Errorf("fill color %q is not a colour; use #RRGGBB, a scheme colour name such as accent1 or dk1, or \"none\"", s)
+}
+
 // ResolveFillString resolves a single fill string: "#hex", "accent1", or "none".
 func ResolveFillString(s string) pptx.Fill {
 	if s == "none" || s == "" {
 		return pptx.NoFill()
 	}
-	if strings.HasPrefix(s, "#") {
-		return pptx.SolidFill(strings.TrimPrefix(s, "#"))
-	}
 	if schemeColorNames[s] {
 		return pptx.SchemeFill(s)
 	}
-	// Treat as hex without #
-	return pptx.SolidFill(s)
+	// Hex, with or without "#"; #RGB expands to #RRGGBB.
+	hex := strings.TrimPrefix(s, "#")
+	if len(hex) == 3 && fillHexRe.MatchString(hex) {
+		hex = string([]byte{hex[0], hex[0], hex[1], hex[1], hex[2], hex[2]})
+	}
+	return pptx.SolidFill(hex)
 }
 
 // ResolveLineInput parses line from string shorthand or object form.

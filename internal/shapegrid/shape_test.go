@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -437,6 +438,22 @@ func TestResolveFillInput_AlphaZeroDiffersFromOmitted(t *testing.T) {
 		if got := buf.String(); got != tc.expected {
 			t.Errorf("%s: XML = %s, want %s", tc.raw, got, tc.expected)
 		}
+	}
+}
+
+func TestResolveFillInput_RejectsNonColour(t *testing.T) {
+	for _, raw := range []string{`"#GGGGGG"`, `"chartreuse"`, `{"color":"#12345"}`} {
+		if _, err := ResolveFillInput(json.RawMessage(raw)); err == nil || !strings.Contains(err.Error(), "is not a colour") {
+			t.Errorf("%s: error = %v, want a not-a-colour error", raw, err)
+		}
+	}
+	for _, raw := range []string{`"#2E5090"`, `"2E5090"`, `"accent1"`, `"none"`, `"#abc"`, `{"color":"dk1","alpha":50}`} {
+		if _, err := ResolveFillInput(json.RawMessage(raw)); err != nil {
+			t.Errorf("%s refused: %v", raw, err)
+		}
+	}
+	if got := ResolveFillString("#abc"); !reflect.DeepEqual(got, ResolveFillString("#aabbcc")) {
+		t.Errorf("#abc should expand to #aabbcc")
 	}
 }
 

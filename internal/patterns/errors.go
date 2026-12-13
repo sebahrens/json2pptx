@@ -201,6 +201,10 @@ const (
 	// date or end_date could not be read, so no bar is drawn for it
 	// (go-slide-creator-o34er).
 	ErrCodeTimelineDateUnparseable = "TIMELINE_DATE_UNPARSEABLE"
+	// ErrCodeTimelineSpacingEven reports a dots timeline whose dates are too
+	// uneven for even columns but whose stops cannot be placed by date at a
+	// readable size, so it is drawn evenly (go-slide-creator-6dgbv).
+	ErrCodeTimelineSpacingEven = "TIMELINE_SPACING_EVEN"
 
 	// Grid visual cell finding codes (emitted for diagram/icon/image grid cells).
 	ErrCodeGridDiagramNarrow     = "grid_diagram_narrow"
@@ -354,6 +358,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeChartPlaceholderEmpty, "chart placeholder rendered without chart spec"},
 	{ErrCodeChartNativeFallback, "chart stays a picture: native chart cannot express an option"},
 	{ErrCodeTimelineDateUnparseable, "gantt timeline date could not be placed on the time axis"},
+	{ErrCodeTimelineSpacingEven, "uneven timeline dates drawn at equal spacing"},
 	{ErrCodePlaceholderRemapped, "placeholder remapped to fallback target"},
 	{ErrCodeTextTrimmed, "trailing paragraphs trimmed to fit placeholder"},
 	{ErrCodeTextOverflow, "text overflows placeholder even after trimming"},
