@@ -157,6 +157,18 @@ func TestPillarsDiscoverySchema(t *testing.T) {
 	}
 }
 
+// go-slide-creator-itzg1: pillars drawn as panels ask for the filled columns.
+func TestPillarsPanelsAskForFilledColumns(t *testing.T) {
+	input, result, err := Compile(pillarsSpec(map[string]any{"pillars": pillarItems()}), CompileOptions{})
+	if err != nil {
+		t.Fatalf("compile: %v, %+v", err, result.Diagnostics)
+	}
+	p := input.Slides[0].Pattern
+	if p == nil || p.Name != "stylish-panels" || string(p.Overrides) != `{"fill":true}` {
+		t.Fatalf("pattern = %+v", p)
+	}
+}
+
 func TestPillarsExplicitContentLayoutUsesFallback(t *testing.T) {
 	body := map[string]any{"pillars": pillarItems(), "layout": "content", "takeaway": "Trust needs three capabilities."}
 	plan := Normalize(pillarsSpec(body))

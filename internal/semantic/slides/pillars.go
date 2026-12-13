@@ -434,6 +434,8 @@ func CompilePillars(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.pillars", SemanticPath: in.semSlide() + ".pillars"})
 	if r.pattern == "stylish-panels" {
 		links[len(links)-1].RawPath = in.rawSlide() + ".pattern.values"
+		// Pillars stand tall on the content area (go-slide-creator-itzg1).
+		slide.Pattern.Overrides = json.RawMessage(`{"fill":true}`)
 	}
 	if r.pattern == "card-grid" {
 		links[len(links)-1].RawPath = in.rawSlide() + ".pattern.values.cells"
