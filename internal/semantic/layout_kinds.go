@@ -117,6 +117,12 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 			// empty (go-slide-creator-rb3e5).
 			kind = closingAsksKind
 		}
+		if kind == string(KindAgenda) && len(cat[kind]) == 0 && slides.AgendaSubtitledOverDrawn(si.Body) {
+			// Subtitled sections the drawn rows cannot hold go to the
+			// template's content layout rather than lose their subtitles
+			// (go-slide-creator-1m4sv).
+			kind = slides.AgendaSubtitledKind
+		}
 		if len(cat[kind]) == 0 || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}

@@ -202,7 +202,10 @@ var kindBinders = map[string]kindBinder{
 	"prose_2col":    {columns: true, extract: proseSlots},
 	"next_steps":    {extract: nextStepsSlots},
 	"agenda":        {extract: agendaSlots},
-	"checklist":     {extract: checklistSlots},
+	// agenda_subtitled is a subtitled agenda the drawn rows cannot hold, on
+	// the template's plain content layout; the implicit catalog derives it.
+	AgendaSubtitledKind: {extract: agendaSubtitledSlots},
+	"checklist":         {extract: checklistSlots},
 	// closing_asks is a closing slide's bullets on the template's own content
 	// layout; the implicit catalog derives it, never a template hint.
 	"closing_asks": {extract: closingAsksSlots},

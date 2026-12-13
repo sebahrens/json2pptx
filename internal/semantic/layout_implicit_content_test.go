@@ -51,11 +51,44 @@ func denseActions(n int) []any {
 
 func TestImplicitListKindsPickThePlainPage(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture())
-	for _, kind := range []string{"next_steps", "checklist", "agenda"} {
+	for _, kind := range []string{"next_steps", "checklist", "agenda_subtitled"} {
 		ls := cat[kind]
 		if len(ls) != 1 || ls[0].LayoutID != "slideLayout3" {
 			t.Errorf("%s layouts = %+v, want the white page with the title above the body", kind, ls)
 		}
+	}
+	// A plain agenda keeps its numbered rows: on a plain page of text it is an
+	// unnumbered list (go-slide-creator-qnql8).
+	if ls := cat["agenda"]; len(ls) != 0 {
+		t.Errorf("agenda bound to a plain page: %+v", ls)
+	}
+}
+
+// An agenda of more subtitled sections than the drawn rows hold goes to the
+// body placeholder with every subtitle, the fill test waived
+// (go-slide-creator-1m4sv); a plain agenda, or a short subtitled one, stays
+// drawn.
+func TestImplicitSubtitledAgendaOverTheDrawnRowsBinds(t *testing.T) {
+	cat := ImplicitKindCatalog(contentFixture())
+	var secs []any
+	for _, s := range []string{"Where we are", "What we found", "What we recommend", "What it costs", "Risks we carry", "People and organisation"} {
+		secs = append(secs, map[string]any{"title": s, "subtitle": "One line about " + s})
+	}
+	input, result := compileOne(t, KindAgenda, map[string]any{"title": "What we cover", "sections": secs})
+	if BindKindLayouts(result, input, cat) != 1 {
+		t.Fatalf("not bound: %+v", routeFinding(result))
+	}
+	c := input.Slides[0].Content[len(input.Slides[0].Content)-1]
+	if c.BulletGroupsValue == nil || len(c.BulletGroupsValue.Groups) != 6 || len(c.BulletGroupsValue.Groups[5].Bullets) != 1 {
+		t.Errorf("agenda content = %+v, want six groups with their subtitles", c)
+	}
+	input, result = compileOne(t, KindAgenda, map[string]any{"title": "What we cover", "sections": secs[:4]})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Error("four subtitled sections left the drawn rows")
+	}
+	input, result = compileOne(t, KindAgenda, map[string]any{"title": "What we cover", "sections": denseActions(8)})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Error("a plain agenda was bound to a plain page")
 	}
 }
 

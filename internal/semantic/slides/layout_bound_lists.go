@@ -72,6 +72,39 @@ func agendaSlots(in Input) ([]slotField, int, bool) {
 	return listFields(f)
 }
 
+// AgendaSubtitledKind is the catalog key of an agenda with more subtitled
+// sections than the drawn rows hold, bound to a plain content layout.
+const AgendaSubtitledKind = "agenda_subtitled"
+
+// agendaDrawnSubtitledMax is how many sections with subtitles the drawn
+// agenda keeps them for; past it the subtitles are left off with a blocking
+// BODY_TOO_LONG on the shipped templates (go-slide-creator-1m4sv).
+const agendaDrawnSubtitledMax = 5
+
+// AgendaSubtitledOverDrawn reports an agenda whose subtitled sections are more
+// than the drawn rows hold.
+func AgendaSubtitledOverDrawn(body map[string]any) bool {
+	sections := AgendaSections(body)
+	if len(sections) <= agendaDrawnSubtitledMax {
+		return false
+	}
+	for _, s := range sections {
+		if s.Subtitle != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// agendaSubtitledSlots is agendaSlots for the agenda the drawn rows cannot
+// hold.
+func agendaSubtitledSlots(in Input) ([]slotField, int, bool) {
+	if !AgendaSubtitledOverDrawn(in.Body) {
+		return nil, 0, false
+	}
+	return agendaSlots(in)
+}
+
 // checklistSlots maps a checklist with no states onto the body slot: each
 // requirement, with its detail after a dash.
 func checklistSlots(in Input) ([]slotField, int, bool) {
