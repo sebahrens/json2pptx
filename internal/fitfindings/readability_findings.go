@@ -510,10 +510,7 @@ func ResolvedCellTextRoles(cell shapegrid.ResolvedCell, override tokens.TextRole
 		if text.Len() == 0 {
 			continue
 		}
-		roles[i] = CellTextRole(float64(size)/100/max(body.FrameScale, 1), bold, text.String(), populated)
-		if override != "" {
-			roles[i] = override
-		}
+		roles[i] = applyRoleOverride(CellTextRole(float64(size)/100/max(body.FrameScale, 1), bold, text.String(), populated), override)
 	}
 	return roles
 }
@@ -525,7 +522,26 @@ func PatternCellReadabilityRole(slide SlideInput, row int) tokens.TextRole {
 	if row == 0 && slide.ShapeGrid != nil && slide.ShapeGrid.Source == "pattern:pull-quote" {
 		return tokens.TextRoleBody
 	}
+	// A pillar's bullets are body copy however short: judged by length alone a
+	// 40-character bullet was a caption at the 10pt floor while a 44-character
+	// one was refused at 12pt (go-slide-creator-tqis1).
+	if slide.ShapeGrid != nil && slide.ShapeGrid.Source == "pattern:strategy-house" {
+		return tokens.TextRoleCardBody
+	}
 	return ""
+}
+
+// applyRoleOverride is the role a paragraph is judged at under a pattern's
+// role override. A card-body override only lifts the length-inferred caption
+// (short body copy) to card-body; titles and figures keep their own role.
+func applyRoleOverride(inferred, override tokens.TextRole) tokens.TextRole {
+	switch {
+	case override == "":
+		return inferred
+	case override == tokens.TextRoleCardBody && inferred != tokens.TextRoleCaption:
+		return inferred
+	}
+	return override
 }
 
 // CellParagraph is one paragraph of shape_grid cell text at its rendered
@@ -636,11 +652,8 @@ func worstReadabilityWithOriginal(paras, original []CellParagraph, scale float64
 	var worst *patterns.FitFinding
 	ratio := 1.0
 	for i, p := range paras {
-		role := override
-		if role == "" {
-			o := original[i]
-			role = CellTextRole(o.SizePt/max(o.Frame, 1), o.Bold, o.Text, PopulatedCellParagraphs(original))
-		}
+		o := original[i]
+		role := applyRoleOverride(CellTextRole(o.SizePt/max(o.Frame, 1), o.Bold, o.Text, PopulatedCellParagraphs(original)), override)
 		f := WorstReadability([]CellParagraph{p}, scale, mode, path, role)
 		if f != nil {
 			actual, actualOK := f.Fix.Params["actual_pt"].(float64)
@@ -662,10 +675,7 @@ func WorstReadability(paras []CellParagraph, scale float64, mode tokens.ViewingM
 	worstRatio := 1.0
 	populated := PopulatedCellParagraphs(paras)
 	for _, p := range paras {
-		role := CellTextRole(p.SizePt/max(p.Frame, 1), p.Bold, p.Text, populated)
-		if roleOverride != "" {
-			role = roleOverride
-		}
+		role := applyRoleOverride(CellTextRole(p.SizePt/max(p.Frame, 1), p.Bold, p.Text, populated), roleOverride)
 		// The same integer arithmetic generation uses on the written run size
 		// and stored fontScale (generator.reportGridReadability), so a
 		// paragraph a hair under its floor is refused by both or neither.

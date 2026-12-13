@@ -53,6 +53,7 @@ func (sh *strategyHouse) BudgetConfigurations() []BudgetConfig {
 		{Columns: 3, Rows: 3},
 		{Columns: 4, Rows: 3},
 		{Columns: 5, Rows: 3},
+		{Columns: 6, Rows: 3}, // HouseMaxPillars (go-slide-creator-4o5sf)
 	}
 }
 
@@ -249,18 +250,29 @@ func (sh *strategyHouse) NewCellOverride() any { return &CellOverride{} }
 func strategyHouseBulletBudget(pillars, bullets int, roof bool) int {
 	if pillars == HouseMaxPillars && bullets >= 1 && bullets <= 5 {
 		// Six pillars are a narrow column each: one short line, or two.
-		return [2][6]int{{0, 50, 34, 26, 22, 20}, {0, 38, 26, 22, 20, 18}}[b2i(roof)][bullets]
+		return [2][6]int{{0, 50, 34, 26, 22, 20}, {0, 38, 26, 22, 20, 16}}[b2i(roof)][bullets]
 	}
 	if pillars < 3 || pillars > 5 || bullets < 1 || bullets > 5 {
 		return 120
 	}
-	withoutRoof := [3][6]int{{120, 120, 120, 120, 80, 40}, {120, 120, 115, 77, 52, 38}, {120, 120, 82, 61, 41, 38}}
+	withoutRoof := [3][6]int{{120, 120, 120, 120, 80, 40}, {120, 120, 115, 77, 52, 38}, {120, 120, 82, 61, 41, 36}}
 	withRoof := [3][6]int{{120, 120, 120, 80, 40, 38}, {120, 120, 83, 52, 38, 35}, {120, 120, 62, 41, 38, 25}}
 	if roof {
 		return withRoof[pillars-3][bullets]
 	}
 	return withoutRoof[pillars-3][bullets]
 }
+
+// StrategyHouseBulletBudget is the per-bullet character budget of a house of
+// the given pillar count, bullets per pillar and roof: the figure a
+// BODY_TOO_LONG finding names and show_pattern's text_budget_guide states.
+func StrategyHouseBulletBudget(pillars, bullets int, roof bool) int {
+	return strategyHouseBulletBudget(pillars, bullets, roof)
+}
+
+// StrategyHouseGuideBullets is the bullets per pillar the text_budget_guide's
+// per-bullet figure is stated for.
+const StrategyHouseGuideBullets = 3
 
 // HouseMaxPillars is the most pillars a house holds (go-slide-creator-s83sk).
 const HouseMaxPillars = 6

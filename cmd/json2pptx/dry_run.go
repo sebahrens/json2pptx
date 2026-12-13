@@ -15,6 +15,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/layout"
@@ -448,6 +449,14 @@ func validateSlidesAgainstTemplate(output *dryRunOutput, slides []SlideInput, an
 	// A deck default every table adopts is one field in the deck: report a
 	// fault in it once, not once per table.
 	defer func() { output.Diagnostics = onePerDefaultsField(output.Diagnostics) }()
+	// A portable body id on a box too narrow for its text is validated against
+	// the placeholder generation writes it into (go-slide-creator-kyo6b); the
+	// findings for the move and for a text no box holds come from the fit pass.
+	routed := PresentationInput{Slides: slides}
+	if len(source) > 0 && source[0] != nil {
+		routed.ViewingMode = source[0].ViewingMode
+	}
+	fitfindings.RouteNarrowBodies(&routed, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 	// Build layout and placeholder lookup maps from template analysis
 	layoutByID := make(map[string]types.LayoutMetadata, len(analysis.Layouts))
 	for _, l := range analysis.Layouts {

@@ -17,7 +17,7 @@ import (
 func TestCLIExtremeSchemaPatternsCannotPublishTinyText(t *testing.T) {
 	// Read-only inputs; writes go only to t.TempDir() (go-slide-creator-s2s53).
 	t.Parallel()
-	for _, patternName := range []string{"bmc-canvas", "stylish-panels", "card-grid", "contact-directory", "framework-grid", "text-sidebar"} {
+	for _, patternName := range []string{"bmc-canvas", "stylish-panels", "card-grid", "contact-directory", "framework-grid", "text-sidebar", "strategy-house"} {
 		pat, ok := patterns.Default().Get(patternName)
 		if !ok {
 			t.Fatalf("missing pattern %s", patternName)
