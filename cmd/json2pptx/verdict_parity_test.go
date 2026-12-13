@@ -503,8 +503,10 @@ func verdictMutations() []verdictMutation {
 		{"subtitle on a content layout", "bullets", true, appendContent(block("subtitle", "text", "text_value", `"A subtitle"`))},
 		{"bullets the placeholder cannot hold", "bullets", true, setContent("bullets_value", manyLines(40))},
 		{"table rows the placeholder cannot show", "table", true, setContent("table_value", manyRows(40))},
+		// 40 repeats (~4.7k chars): text over 5000 is refused by length at parse
+		// (kwkdz), which would mask the readable-floor verdict under test.
 		{"body text below the readable floor", "bullets", true, retype("bullets_value", "text", "text_value",
-			`"`+strings.Repeat(longLine+". ", 60)+`"`)},
+			`"`+strings.Repeat(longLine+". ", 40)+`"`)},
 		{"grid text below the readable floor", "grid", true, func(_, target map[string]any) {
 			cells := `{"shape": {"geometry": "rect", "text": "` + strings.Repeat(longLine+". ", 6) + `"}}`
 			for _, label := range []string{"b", "c", "d", "e", "f"} {
