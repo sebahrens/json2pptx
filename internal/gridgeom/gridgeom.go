@@ -1678,7 +1678,7 @@ func scrimCanvasHex(g GridGeometry, slide deckinput.SlideInput, id string, layou
 	}
 	frame := SlideChromeFrame(slide, id, layouts, g.Zone.SlideWidth, g.Zone.SlideHeight)
 	scrim, ok := template.ResolveContentScrim(layout, frame, g.Zone.SlideWidth, g.Zone.SlideHeight)
-	if !ok {
+	if !ok || !scrim.Body {
 		return ""
 	}
 	return scrim.Hex

@@ -124,7 +124,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 
 	// Content on a scrim over busy artwork sits on the panel's page colour, not
 	// on whatever the art leaves under it (go-slide-creator-hnp68).
-	if scrim, ok := ctx.contentScrimForSpec(input.slideSpec); ok {
+	if scrim, ok := ctx.contentScrimForSpec(input.slideSpec); ok && scrim.Body {
 		ctx.shapeGridBackgrounds[input.slideNum] = scrim.Hex
 	}
 

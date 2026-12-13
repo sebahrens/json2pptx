@@ -76,7 +76,7 @@ func (ctx *singlePassContext) reportBusyBackground(slideNum int) {
 	}
 	ctx.busyBackgroundReported = true
 	idx := slideNum - ctx.calculateStartingSlideNum()
-	if _, scrimmed := ctx.contentScrimForSlide(slideNum); scrimmed {
+	if scrim, ok := ctx.contentScrimForSlide(slideNum); ok && scrim.Body {
 		ctx.emitFitFinding(patterns.ContentOnScrim("/slides", idx+1, layout.Name))
 		return
 	}
