@@ -125,16 +125,8 @@ func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source strin
 	}
 	for _, shape := range tree.Shapes {
 		p := shape.Properties
-		if shape.NV.NVP.PH != nil || (artOnly && p.Blip == nil) || (!artOnly && p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
+		if !decorShapeCounts(shape, artOnly) {
 			continue
-		}
-		if p.Solid != nil {
-			if p.Solid.SRGB != nil && p.Solid.SRGB.Alpha != nil && p.Solid.SRGB.Alpha.Val < 100000 {
-				continue
-			}
-			if p.Solid.Scheme != nil && p.Solid.Scheme.Alpha != nil && p.Solid.Scheme.Alpha.Val < 100000 {
-				continue
-			}
 		}
 		add(shape.NV.CNV.Name, p.Xfrm.Off.X, p.Xfrm.Off.Y, p.Xfrm.Ext.CX, p.Xfrm.Ext.CY)
 	}
@@ -149,6 +141,25 @@ func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source strin
 		chain := append(append([]*decorGroupXfrm(nil), parents...), group.Properties.Xfrm)
 		collectDecorRegions(group.decorTree, chain, source, artOnly, regions)
 	}
+}
+
+// decorShapeCounts reports whether a shape is read as a decor (or, artOnly, art)
+// region: a placed, non-placeholder shape with a fill the reading wants and no
+// translucent solid fill.
+func decorShapeCounts(shape decorShape, artOnly bool) bool {
+	p := shape.Properties
+	if shape.NV.NVP.PH != nil || (artOnly && p.Blip == nil) || (!artOnly && p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
+		return false
+	}
+	if p.Solid != nil {
+		if p.Solid.SRGB != nil && p.Solid.SRGB.Alpha != nil && p.Solid.SRGB.Alpha.Val < 100000 {
+			return false
+		}
+		if p.Solid.Scheme != nil && p.Solid.Scheme.Alpha != nil && p.Solid.Scheme.Alpha.Val < 100000 {
+			return false
+		}
+	}
+	return true
 }
 
 // mapDecorGroupBox maps a child box out of one group's child space. A group

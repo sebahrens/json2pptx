@@ -78,9 +78,8 @@ func TestClampContentPlaceholdersCentredTextStopsAboveFooterArt(t *testing.T) {
 		mk("ctrTitle", 2000000, 4000000), // runs to 6.0M over the art: stops at it
 	}
 	clampContentPlaceholdersToChrome(slide, frame)
-	got := func(i int) (int64, int64) {
-		x := slide.CommonSlideData.ShapeTree.Shapes[i].ShapeProperties.Transform
-		return x.Offset.Y, x.Extent.CY
+	heightOf := func(i int) int64 {
+		return slide.CommonSlideData.ShapeTree.Shapes[i].ShapeProperties.Transform.Extent.CY
 	}
 	for _, tc := range []struct {
 		i       int
@@ -94,14 +93,14 @@ func TestClampContentPlaceholdersCentredTextStopsAboveFooterArt(t *testing.T) {
 		{4, 3000000, "plain title"},
 		{5, artTop - 2000000, "straddling ctrTitle"},
 	} {
-		if _, cy := got(tc.i); cy != tc.wantCY {
+		if cy := heightOf(tc.i); cy != tc.wantCY {
 			t.Errorf("%s: height = %d, want %d", tc.comment, cy, tc.wantCY)
 		}
 	}
 	// A layout without background art (footer placeholders alone) keeps its boxes.
 	slide.CommonSlideData.ShapeTree.Shapes = []shapeXML{mk("subTitle", 3000000, 3000000)}
 	clampContentPlaceholdersToChrome(slide, template.ChromeFrame{Content: frame.Content})
-	if _, cy := got(0); cy != 3000000 {
+	if cy := heightOf(0); cy != 3000000 {
 		t.Errorf("no background art: height = %d, want unchanged", cy)
 	}
 }
