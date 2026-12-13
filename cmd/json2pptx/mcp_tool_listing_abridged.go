@@ -149,11 +149,11 @@ This tools/list is abridged: tool:"<name>" returns that tool's full description 
 		},
 	},
 	"render_deck_thumbnails": {
-		Description: `Render a PPTX's slides as MCP image blocks (one JPEG per slide, in order), plus slides[].index, path (the PNG submit_visual_review verifies) and content_hash. Needs LibreOffice and ImageMagick. 15 slides are ~600KB at density 50; after a repair, pass only changed_slides as slide_indices.`,
+		Description: `Render a PPTX's slides as MCP image blocks (one JPEG per slide), plus slides[].index, path and content_hash. Needs LibreOffice and ImageMagick. 15 slides ~600KB at density 50; after a repair, pass only changed_slides as slide_indices. 8 images a result: send next_tool_call until remaining is gone.`,
 		Args: map[string]string{
 			"density":             "DPI, 25-150 (default 50).",
 			"include_base64_json": "Legacy: base64 in the JSON instead of image blocks.",
-			"known_hashes":        "content_hash values you already hold: those slides return unchanged:true and no image.",
+			"known_hashes":        "content_hash values you hold: those slides return unchanged:true, no image.",
 			"max_slides":          "First N slides (default 50). Not with slide_indices.",
 			"slide_indices":       `ONLY these slides, by 0-based index or slide id, e.g. [4, "costs"]. Not with max_slides.`,
 		},

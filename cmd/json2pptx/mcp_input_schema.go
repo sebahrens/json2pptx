@@ -476,6 +476,8 @@ func buildInputSchema() map[string]any {
 		}
 	}
 
+	applyFieldDescriptions(defs)
+
 	// Root schema references PresentationInput.
 	return map[string]any{
 		"$schema":     "https://json-schema.org/draft/2020-12/schema",
@@ -702,4 +704,47 @@ func knownTypeRef(t reflect.Type) string {
 // field_scope and enum annotations.
 func extractDescription(_ reflect.StructField) string {
 	return ""
+}
+
+// fieldDescriptions are the one-line meanings of raw fields whose names do not
+// explain themselves. They live here, in get_input_schema, rather than in the
+// capped generate_presentation description (go-slide-creator-frjks): a field
+// that already has a description keeps it.
+var fieldDescriptions = map[string]map[string]string{
+	"PresentationInput": {
+		"accent_strategy": "Accent colour rotation: primary (default; every accent is accent1), rotate (accents cycle slide by slide), section-keyed (one accent per section, so a chapter reads as one colour).",
+	},
+	"SlideInput": {
+		"transition":       "Slide transition on entering the slide: cut, fade, push, wipe, dissolve, cover, uncover or none (default none).",
+		"transition_speed": "Speed of the transition: slow, medium or fast. Ignored without transition.",
+		"build":            "Entrance animation: \"bullets\" reveals the slide's bullets one click at a time.",
+	},
+	"ShapeGridInput": {
+		"gap":            "Gap between cells in points, both directions (default 8).",
+		"col_gap":        "Column gap in points; overrides gap for columns.",
+		"row_gap":        "Row gap in points; overrides gap for rows.",
+		"vertical_align": "Where the row block sits when it is shorter than the bounds: stretch (default for raw grids; rows are scaled to fill), top, center, bottom, or auto (top when the block fills at most 60% of the bounds, else centred; named patterns default to auto).",
+	},
+	"GridCellInput": {
+		"inset_top":    "Points the shape's top edge is pulled in from the cell's top edge.",
+		"inset_bottom": "Points the shape's bottom edge is pulled in from the cell's bottom edge.",
+	},
+	"ShapeSpecInput": {
+		"text": "A string, or {content, size, bold, italic, align (l|ctr|r), vertical_align (t|ctr|b), color, font, inset_left, inset_right, inset_top, inset_bottom}: insets are the text's margins inside the shape, in points.",
+	},
+}
+
+// applyFieldDescriptions adds fieldDescriptions to the matching properties.
+func applyFieldDescriptions(defs map[string]any) {
+	for typeName, fields := range fieldDescriptions {
+		def, _ := defs[typeName].(map[string]any)
+		props, _ := def["properties"].(map[string]any)
+		for field, desc := range fields {
+			if prop, ok := props[field].(map[string]any); ok {
+				if _, has := prop["description"]; !has {
+					prop["description"] = desc
+				}
+			}
+		}
+	}
 }

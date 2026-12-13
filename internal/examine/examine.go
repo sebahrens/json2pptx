@@ -92,13 +92,15 @@ type Report struct {
 	LayoutFamilies []LayoutFamilyReport `json:"layout_families,omitempty"`
 	// UnreachedLayouts names the content-bearing layouts no DeckSpec kind
 	// takes and no plain text slide lands on: a slide can use them only as
-	// raw JSON (go-slide-creator-5ncpx).
-	UnreachedLayouts []string `json:"unreached_layouts,omitempty"`
+	// raw JSON (go-slide-creator-5ncpx). Always present, empty when every
+	// content-bearing layout is reached: the template then needs no
+	// meta.layout_map (go-slide-creator-0jjmw).
+	UnreachedLayouts []string `json:"unreached_layouts"`
 	// DraftLayoutMap is a ready-to-edit meta.layout_map for the unreached
 	// layouts, drafted from the positions of their boxes
 	// (go-slide-creator-bmuwc). Confirm or correct each entry, then paste the
 	// list into the DeckSpec's meta.layout_map.
-	DraftLayoutMap []semantic.LayoutMapEntry `json:"draft_layout_map,omitempty"`
+	DraftLayoutMap []semantic.LayoutMapEntry `json:"draft_layout_map"`
 	// BoxShapes is the one shape each kind of box content takes: a layout_page
 	// slot value and a raw content item, side by side (go-slide-creator-ssfjp).
 	BoxShapes []semantic.BoxShape `json:"box_shapes,omitempty"`
@@ -418,6 +420,13 @@ func BuildReport(in Inputs) *Report {
 	}, diags)
 
 	unreached := semantic.UnreachedLayouts(reach)
+	if unreached == nil {
+		unreached = []string{}
+	}
+	draft := semantic.DraftLayoutMap(reach, func(lm *types.LayoutMetadata) bool { return slices.Contains(unreached, semantic.LayoutDisplayName(lm)) })
+	if draft == nil {
+		draft = []semantic.LayoutMapEntry{}
+	}
 	return &Report{
 		Template:    in.Template,
 		SHA256:      in.SHA256,
@@ -436,7 +445,7 @@ func BuildReport(in Inputs) *Report {
 		LayoutFamilies:    buildLayoutFamilies(in.Layouts, in.Profile, in.Theme, w, h),
 		UnreachedLayouts:  unreached,
 		BoxShapes:         semantic.BoxShapes(),
-		DraftLayoutMap:    semantic.DraftLayoutMap(reach, func(lm *types.LayoutMetadata) bool { return slices.Contains(unreached, semantic.LayoutDisplayName(lm)) }),
+		DraftLayoutMap:    draft,
 		Grid:              template.ResolveTemplateGrid(in.Layouts, w, h),
 		Profile:           buildProfileReport(in.Profile),
 		Findings:          env,

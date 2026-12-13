@@ -85,11 +85,11 @@ func (p *thumbnailPage) nextPage(resp *renderedDeckThumbnailsResponse, pptxPath 
 	if len(resp.Remaining) == 0 {
 		return
 	}
-	next := resp.Remaining
-	if len(next) > thumbnailPageImages {
-		next = next[:thumbnailPageImages]
-	}
-	args := map[string]any{"pptx_path": pptxPath, "slide_indices": next}
+	// Every remaining slide, not one page of them: a call with slide_indices
+	// selects exactly those slides, so the page after the next is reachable only
+	// when this call's list still names it (go-slide-creator-u72z5). The next
+	// call delivers its first page and defers the rest again.
+	args := map[string]any{"pptx_path": pptxPath, "slide_indices": resp.Remaining}
 	if p.density != nil {
 		args["density"] = p.density
 	}

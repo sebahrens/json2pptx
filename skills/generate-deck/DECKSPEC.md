@@ -108,18 +108,18 @@ numbers do not say:
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90 each): bars under the phases. |
 | `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A layout from `layout_hints`, its placeholders, or `meta.layout_map` (WORKFLOW.md) takes what fits, or the one in `layout` (title-only: a pattern): `SEMANTIC_LAYOUT_ROUTE` kept the pattern; `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. `quality.native`: placeholder share. |
-| `layout_page` | Template page: `layout` + `slots` by box id: `"text"`, `["bullet"]`, `{path,alt}`, chart `{type,data,alt}`, table `{headers,rows,alt}`; a `content` item holds it as `text_value`, `bullets_value`, `image_value`, `chart_value`, `table_value`. `list_slide_kinds(kinds:["layout_page"], template)` lists boxes. |
+| `layout_page` | Template page: `layout` + `slots` by box id: `"text"`, `["bullet"]`, `{path,alt}`, chart `{type,data,alt}`, table `{headers,rows,alt}`; a `content` item holds `text_value`, `bullets_value`, `image_value`, `diagram_value` (chart), `table_value`. `list_slide_kinds(kinds:["layout_page"], template)` lists boxes. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
 | `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
-| `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns); missing names degrade to bullets. |
+| `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns; 4: 2 × 2); no names: bullets. |
 | `bridge` | 3–10 columns; a total off the running sum by >0.5% is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
 | `pillars` | 3–12 titles, `body` optional (6–12 cards; a house max 6). A house needs `objective`+`foundation` (a string or 1–3 levels of a band or 2–5 cells), takes `beam`; else panels. |
 | `org` | ≤16 nodes, 5 levels, ≤8 reports each, several roots ok; larger trees degrade to attributed bullets. |
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters each) are drawn one block each, a `description` as one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned` (planned: dashed outline). |
 | `process` | Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
-| `next_steps` | The closer: 2–6 `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for a Q&A page; its title budget depends on the template. |
+| `next_steps` | The closer: 2–6 numbered `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for Q&A; its title budget depends on the template. |
 
 Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` at body size, no numbers or status; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,

@@ -25,8 +25,7 @@ message is that number, "slide index N" is 0-based).
   `recommended_edit`) — and `next_tool_call` the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
   the finding is gone; send it unchanged. A patch
-  without the flag holds an `<instruction>` value: write your own words. An over-full slide's message ends `— verified fix:
-  removing /slides/7/options/0/detail … clears this`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
+  without the flag holds an `<instruction>` value: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
   fallback does not fit either. `SEMANTIC_UNKNOWN_KIND` /
@@ -34,8 +33,7 @@ message is that number, "slide index N" is 0-based).
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. `evidence.caused_by` names the dropped key; fix it first.
-- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list shaped like raci, risk_heatmap, org, spectrum, issue_tree; `fix.params.value` is the slide.
-- `SEMANTIC_TITLE_COUNT` (info): a title's count differs from its list's length.
+- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list shaped like raci, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_TITLE_COUNT`: a title's count differs from its list.
 - `QUALITY_GATE` (error at `slides`) has no fix of its own:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
@@ -126,12 +124,14 @@ path; `validate_input` with the target template reports the same refusal as
 an error first. CLI `--partial` skips the refused slide and reports
 `CONTENT_DROPPED` with `fix.params.cause` and `refused_path`.
 
-`CONTENT_DROPPED` with
+`CONTENT_DROPPED` is `action:"refuse"` (an error at `/slides/N/content/M`
+that `validate_input` reports and generation refuses on) only for
 `cause:"placeholder_not_found"` or `"placeholder_occupied"` (two blocks on
-one placeholder) is `action:"refuse"`, an error at `/slides/N/content/M`
-that `validate_input` reports and generation refuses on;
-`fix.params.options` lists the remedies (`split_slide`,
-`choose_layout`, `retarget_placeholder`, `merge_blocks`). `box_too_narrow` is a warning. Charts and
+one placeholder); `fix.params.options` lists the remedies (`split_slide`,
+`choose_layout`, `retarget_placeholder`, `merge_blocks`). `box_too_narrow`
+(a chip narrower than a word): the block moves to a box that holds it
+(`placeholder_remapped`), else a blocking warning. Words break only after
+`-` or `/`; one too wide at the floor is `placeholder_overflow`. Charts and
 diagrams share the native 12pt (`present`) floor at their placed size: a
 crowded diagram shows `diagram.text_overlap` instead of shrinking, and text
 still below the floor is a `TEXT_BELOW_READABLE_MIN` refusal

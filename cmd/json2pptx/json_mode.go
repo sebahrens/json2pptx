@@ -541,8 +541,13 @@ func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint
 		OutputValidationFindings: outputValidationFindings,
 	}
 
+	// A deck that still carries a refuse-class finding is a draft: say so in
+	// the result, not only in quality.issues (go-slide-creator-k8u2t).
+	blocking := cliBlockingReasons(allFitFindings)
+
 	// Write JSON output if requested
 	if jsonOutputPath != "" {
+		applyCLIBlocking(&output, blocking)
 		return writeJSONOutput(jsonOutputPath, output)
 	}
 
@@ -580,14 +585,16 @@ func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint
 	// not only in the INFO log line above on stderr (go-slide-creator-pikfw).
 	// Same field names as the full report (--json-output-report), reduced to
 	// what a caller needs to carry on.
-	return printGenerateSummary(JSONOutput{
+	summary := JSONOutput{
 		Success:     true,
 		OutputPath:  outputPath,
 		SlideCount:  result.SlideCount,
 		ContentHash: result.ContentHash,
 		DurationMs:  output.DurationMs,
 		Warnings:    allWarnings,
-	})
+	}
+	applyCLIBlocking(&summary, blocking)
+	return printGenerateSummary(summary)
 }
 
 // printGenerateSummary prints generate's one-line JSON result on stdout.
