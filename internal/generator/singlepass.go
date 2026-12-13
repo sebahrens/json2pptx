@@ -112,7 +112,7 @@ func (ctx *singlePassContext) checkNativeSVGCompatibility(compatMode SVGNativeCo
 // initializeContext opens the template and creates the output file.
 // Returns a cleanup function that should be deferred by the caller.
 func (ctx *singlePassContext) initializeContext(templatePath string) (cleanup func(), err error) {
-	ctx.templateReader, err = zip.OpenReader(templatePath)
+	ctx.templateReader, err = openTemplateZip(templatePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open template: %w", err)
 	}
