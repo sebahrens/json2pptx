@@ -14,6 +14,8 @@ import (
 	"fmt"
 	"image"
 	_ "image/png" // register PNG decoder for image.DecodeConfig
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -56,7 +58,10 @@ type renderedSlideMeta struct {
 	// is always populated in image_content mode so the image can be handed to
 	// inspect_slide_images or opened locally. The image block delivered
 	// alongside is a downscaled JPEG (ImageMIMEType), not this file.
-	Path        string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
+	// OutputPath is the copy of the PNG under the server's --output directory,
+	// written when copy_to_output is true (go-slide-creator-psziw).
+	OutputPath  string `json:"output_path,omitempty"`
 	Width       int    `json:"width,omitempty"`
 	Height      int    `json:"height,omitempty"`
 	SizeError   string `json:"size_error,omitempty"`
@@ -219,7 +224,11 @@ func slideImageMCPResult(ctx context.Context, request mcp.CallToolRequest, img *
 
 // deckThumbnailsMCPResult builds the result for a rendered deck, honoring the
 // include_base64_json legacy opt-in.
-func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, deck *render.DeckResult) *mcp.CallToolResult {
+func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, deck *render.DeckResult, copyDir ...string) *mcp.CallToolResult {
+	outDir := ""
+	if len(copyDir) > 0 {
+		outDir = copyDir[0]
+	}
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
@@ -254,12 +263,21 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 			if resp.SourceHash == "" {
 				resp.SourceHash = s.SourceHash
 			}
-			resp.Slides = append(resp.Slides, heldSlideMeta(s))
+			meta := heldSlideMeta(s)
+			if outDir != "" {
+				data, _ := materializeThumbnail(render.SlideImage{Path: meta.Path})
+				meta.OutputPath = copyThumbnailTo(outDir, s.Index, data)
+			}
+			resp.Slides = append(resp.Slides, meta)
 			continue
 		}
 		meta, enc, err := slideImageToMCP(s, len(images)+1)
 		if err != nil {
 			return api.MCPSimpleError("RENDER_FAILED", err.Error())
+		}
+		if outDir != "" {
+			data, _ := materializeThumbnail(s)
+			meta.OutputPath = copyThumbnailTo(outDir, s.Index, data)
 		}
 		resp.hoistSharedMeta(&meta)
 		resp.Slides = append(resp.Slides, meta)
@@ -326,6 +344,29 @@ func stampThumbnailArtifact(pptxPath string, resp *renderedDeckThumbnailsRespons
 		resp.NextToolCall = nextCallSubmitVisualReview(pptxPath, artifact.SHA256)
 	}
 	resp.LargerRender = largerRenderFor(pptxPath, resp.Slides)
+}
+
+// thumbnailDirName is the directory a deck's copied thumbnails go in: the
+// deck's file name without its extension.
+func thumbnailDirName(pptxPath string) string {
+	base := filepath.Base(pptxPath)
+	return strings.TrimSuffix(base, filepath.Ext(base))
+}
+
+// copyThumbnailTo writes one slide's PNG into dir as slide-NN.png (1-based)
+// and returns its path, or "" when it could not be written.
+func copyThumbnailTo(dir string, index int, data []byte) string {
+	if len(data) == 0 {
+		return ""
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return ""
+	}
+	path := filepath.Join(dir, fmt.Sprintf("slide-%02d.png", index+1))
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return ""
+	}
+	return path
 }
 
 // heldSlideMeta is the entry of a slide the caller already holds: no image,
