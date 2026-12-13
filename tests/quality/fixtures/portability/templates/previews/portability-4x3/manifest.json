@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "80361e82f942f8ff735ac5f610a714ac81bc57d1d7bb56d6500434906d689c1f",
-  "rendering_source_sha256": "2a73d3bfce4f11a9c62c5940466b782311850e952c4c8980e1368e45f5eb5af9",
+  "rendering_source_sha256": "9f180fef5d1280d82164abf3793fc69e2624be0eb8418cd83ac79f12b08b5e20",
   "render_cache_identity": "3096e92f9a2ca405dab7c2245d5f2f67699a8ce4cd57410bce54748566dec809",
   "width": 320,
   "dpi": 60,

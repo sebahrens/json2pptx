@@ -278,6 +278,62 @@ func (c *consultingCanvas) growsTableType() bool {
 	return (c.name == "raci-matrix" || c.name == "status-board") && c.ctx.growsType()
 }
 
+// raciTypeSteps is the body steps a raci table may take, largest first.
+func (c *consultingCanvas) raciTypeSteps() []float64 {
+	if !c.ctx.growsType() {
+		return []float64{scaleBodyPt}
+	}
+	ceiling := math.Max(float64(tokens.TableGrowCeilingHPt(c.ctx.typeScaleMode(), c.ctx.TemplateBodyPt()))/100, scaleBodyPt)
+	var steps []float64
+	if ceiling > scaleLeadPt {
+		steps = append(steps, ceiling)
+	}
+	for _, f := range []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt} {
+		if f <= ceiling {
+			steps = append(steps, f)
+		}
+	}
+	return steps
+}
+
+// raciWordWidth is the column width (EMU) a word needs at pt: its measure,
+// the renderer's width allowance and both cell margins.
+func (c *consultingCanvas) raciWordWidth(word string, pt float64, bold bool) float64 {
+	m, err := textfit.MeasureStyledLineWidth(word, c.ctx.Theme.BodyFont, pt, bold)
+	if err != nil {
+		return 0
+	}
+	return float64(m)*1.08 + 2*91440
+}
+
+// raciWidestHeaderWord is the widest role-header word at bodyPt, with the
+// word and its role index. The generator sets the header at the table's size
+// (the pattern's minimum font size is the body step), so a word is measured
+// at the step itself.
+func (c *consultingCanvas) raciWidestHeaderWord(bodyPt float64) (float64, string, int) {
+	widest, word, role := 0.0, "", 0
+	for i, h := range c.table.Headers[1:] {
+		for _, w := range strings.Fields(h) {
+			if x := c.raciWordWidth(w, bodyPt, true); x > widest {
+				widest, word, role = x, w, i
+			}
+		}
+	}
+	return widest, word, role
+}
+
+// raciWidestActivityWord is the widest activity-label word at bodyPt: a label
+// wraps at spaces, so its column only has to hold its longest word.
+func (c *consultingCanvas) raciWidestActivityWord(bodyPt float64) float64 {
+	widest := 0.0
+	for _, row := range c.table.Rows {
+		for _, w := range strings.Fields(row[0].Content) {
+			widest = math.Max(widest, c.raciWordWidth(w, bodyPt, false))
+		}
+	}
+	return widest
+}
+
 // fitRACIHeaders sizes the role columns to their longest header word and caps
 // the table's growth at the largest body step whose header still holds every
 // word whole beside an activity column that holds its longest label word (1.5
@@ -290,48 +346,9 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 	if n < 1 || len(c.table.ColumnWidths) == 0 {
 		return 0, nil
 	}
-	steps := []float64{scaleBodyPt}
-	if c.ctx.growsType() {
-		ceiling := math.Max(float64(tokens.TableGrowCeilingHPt(c.ctx.typeScaleMode(), c.ctx.TemplateBodyPt()))/100, scaleBodyPt)
-		steps = nil
-		if ceiling > scaleLeadPt {
-			steps = append(steps, ceiling)
-		}
-		for _, f := range []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt} {
-			if f <= ceiling {
-				steps = append(steps, f)
-			}
-		}
-	}
+	steps := c.raciTypeSteps()
 	total := c.w * types.EMUPerPoint
-	// The generator sets the header at the table's size (the pattern's minimum
-	// font size is the body step), so a word is measured at the step itself.
-	need := func(bodyPt float64) (float64, string, int) {
-		widest, word, role := 0.0, "", 0
-		for i, h := range c.table.Headers[1:] {
-			for _, w := range strings.Fields(h) {
-				if m, err := textfit.MeasureStyledLineWidth(w, c.ctx.Theme.BodyFont, bodyPt, true); err == nil {
-					if x := float64(m)*1.08 + 2*91440; x > widest {
-						widest, word, role = x, w, i
-					}
-				}
-			}
-		}
-		return widest, word, role
-	}
-	// An activity label wraps at spaces, so its column only has to hold the
-	// label's longest word; it is never narrower than one role column.
-	activityWord := func(bodyPt float64) float64 {
-		widest := 0.0
-		for _, row := range c.table.Rows {
-			for _, w := range strings.Fields(row[0].Content) {
-				if m, err := textfit.MeasureStyledLineWidth(w, c.ctx.Theme.BodyFont, bodyPt, false); err == nil {
-					widest = math.Max(widest, float64(m)*1.08+2*91440)
-				}
-			}
-		}
-		return widest
-	}
+	need, activityWord := c.raciWidestHeaderWord, c.raciWidestActivityWord
 	const minActivity = 1.5
 	// pick is the largest step whose header holds every word beside an
 	// activity column of at least floor weights (floor 0: the label's longest
