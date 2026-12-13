@@ -93,6 +93,16 @@ func (p *TemplateProfile) ChromeFrameForPlacedTakeaway(layoutID, takeaway, place
 	return ResolveChromeFrameForPlacedTakeaway(p.Layout(layoutID), p.ReferenceLayout(), p.SlideWidth, p.SlideHeight, takeaway, placement, hasSource)
 }
 
+// ChromeFrameForPlacedTakeawayFull is ChromeFrameForPlacedTakeaway for a slide
+// that may have fallen back to the full frame: fullFrame resolves it without the
+// carve to the rectangle the layout's art leaves free (WithoutArtCarve).
+func (p *TemplateProfile) ChromeFrameForPlacedTakeawayFull(layoutID, takeaway, placement string, hasSource, fullFrame bool) ChromeFrame {
+	if !fullFrame || p == nil {
+		return p.ChromeFrameForPlacedTakeaway(layoutID, takeaway, placement, hasSource)
+	}
+	return ResolveChromeFrameForPlacedTakeaway(WithoutArtCarve(p.Layout(layoutID)), p.ReferenceLayout(), p.SlideWidth, p.SlideHeight, takeaway, placement, hasSource)
+}
+
 // ChromeFrame resolves the chrome frame of a slide on layoutID. Unknown IDs
 // (e.g. synthesized layouts) resolve against the reference layout. A takeaway
 // reserves the one-line band; see ChromeFrameForTakeaway.

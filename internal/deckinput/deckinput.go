@@ -285,6 +285,10 @@ type SlideInput struct {
 	Sticker         string `json:"sticker,omitempty"`
 	StackedSplit    bool   `json:"-"`
 	ImageColumnSide string `json:"-"`
+	// FullFrame sizes the slide's content against the layout's full frame,
+	// without the carve to the rectangle its artwork leaves free: set when
+	// generation could not fit the slide in the carved one. Never read from JSON.
+	FullFrame bool `json:"-"`
 	// OptionalPictureSlots marks a slide whose layout may carry picture slots
 	// the slide's kind never asked for (a closing slide on a layout with a
 	// photo): an unfilled one is dropped without a PLACEHOLDER_UNFILLED note

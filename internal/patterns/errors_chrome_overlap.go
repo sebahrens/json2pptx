@@ -51,6 +51,31 @@ func ContentOverBusyBackground(path string, slideNum int, layoutName string) Fit
 	}
 }
 
+// ContentOnScrim builds the CONTENT_OVER_CHROME info finding for a content
+// slide on a busy layout whose content sits on a scrim panel (the page colour
+// at about 88% opacity) over the background artwork, because no rectangle of the
+// frame is free of it (go-slide-creator-hnp68). It replaces the review finding
+// ContentOverBusyBackground: the text is legible, only the artwork is covered.
+func ContentOnScrim(path string, slideNum int, layoutName string) FitFinding {
+	hint := "accept the panel, or use a plainer layout of the same template (a flat background, artwork at the edges only)"
+	params := map[string]any{
+		"path":   path,
+		"layout": layoutName,
+		"chrome": "background artwork spread over the page",
+		"hint":   hint,
+	}
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path: path,
+			Code: ErrCodeContentOverChrome,
+			Message: fmt.Sprintf("slide %d: content sits on a scrim over background artwork (layout %q); %s",
+				slideNum, layoutName, hint),
+			Fix: &FixSuggestion{Kind: "review", Params: params},
+		},
+		Action: "info",
+	}
+}
+
 // ContentOverChrome builds the CONTENT_OVER_CHROME review finding. shape is
 // the drawn element ("shape", "table", "picture" with its name), chrome the
 // artwork it crosses, overlapIn the larger of the two overlap extents.

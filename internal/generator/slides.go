@@ -224,6 +224,10 @@ type SlideSpec struct {
 	// GridFrameStep is the fallback ladder step the grid was converted at; the
 	// caller lowers it when generation refuses the slide.
 	GridFrameStep int
+	// FullFrame resolves the slide's content frame without the carve to the
+	// rectangle its layout's artwork leaves free: the fallback for a slide that
+	// did not fit the carved frame (go-slide-creator-hnp68).
+	FullFrame bool
 	// OverlayShapeXML holds free-floating shapes (badges, arrows, lines) that
 	// must paint ON TOP of everything else on the slide. They are kept separate
 	// from RawShapeXML because raw grid shapes go in at the START of the spTree

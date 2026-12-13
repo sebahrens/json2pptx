@@ -122,6 +122,12 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		input.slideSpec.Background, layoutData, ctx.masterXMLForLayout(input.slideSpec.LayoutID), layoutTheme.colors, ctx.slideWidth, ctx.slideHeight,
 	)
 
+	// Content on a scrim over busy artwork sits on the panel's page colour, not
+	// on whatever the art leaves under it (go-slide-creator-hnp68).
+	if scrim, ok := ctx.contentScrimForSpec(input.slideSpec); ok {
+		ctx.shapeGridBackgrounds[input.slideNum] = scrim.Hex
+	}
+
 	// A subtitle with no slot of its own joins the title before the collision
 	// check sees it competing for the title's placeholder.
 	input.slideSpec.Content = ctx.foldSubtitleIntoTitle(newPlaceholderResolver(slide.CommonSlideData.ShapeTree.Shapes, input.slideSpec.LayoutID), slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex)
@@ -135,7 +141,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 
 	// Reserve the takeaway/source band stack: content placeholders stop above
 	// the band derived from the layout's own geometry.
-	frame := ctx.chromeFrameForPlacedTakeaway(input.slideSpec.LayoutID, input.slideSpec.Takeaway, input.slideSpec.TakeawayPlacement, input.slideSpec.SourceNote != "")
+	frame := ctx.chromeFrameForPlacedTakeaway(input.slideSpec.LayoutID, input.slideSpec.Takeaway, input.slideSpec.TakeawayPlacement, input.slideSpec.SourceNote != "", input.slideSpec.FullFrame)
 	if input.slideSpec.Takeaway == "" && input.slideSpec.SourceNote == "" {
 		// Side art still needs horizontal reservation, but an unrequested
 		// band must not newly shorten the template's body placeholder.

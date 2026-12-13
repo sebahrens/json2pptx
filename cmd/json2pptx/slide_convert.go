@@ -252,6 +252,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 		SourceLink:        toGeneratorLink(slide.SourceLink),
 		Takeaway:          slide.Takeaway,
 		TakeawayPlacement: slide.TakeawayPlacement,
+		FullFrame:         slide.FullFrame,
 		Transition:        slide.Transition,
 		TransitionSpeed:   slide.TransitionSpeed,
 		Build:             slide.Build,

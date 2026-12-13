@@ -874,6 +874,9 @@ func reserveGridSideDecor(g GridGeometry, slide deckinput.SlideInput, layouts []
 		id = slide.LayoutID
 	}
 	layout := template.FindLayout(layouts, id)
+	if slide.FullFrame {
+		layout = template.WithoutArtCarve(layout)
+	}
 	ref := template.ChromeReferenceLayout(layouts)
 	frame := template.ResolveChromeFrame(layout, ref, slideWidth, slideHeight, false, false)
 	bareLayout, bareRef := layout, ref
@@ -1165,6 +1168,9 @@ func SlideChromeFrame(slide deckinput.SlideInput, layoutID string, layouts []typ
 	layout := slideinfer.FindLayoutByID(layouts, slide.LayoutID)
 	if layout == nil {
 		layout = slideinfer.FindLayoutByID(layouts, layoutID)
+	}
+	if slide.FullFrame {
+		layout = template.WithoutArtCarve(layout)
 	}
 	return template.ResolveChromeFrameForPlacedTakeaway(layout, template.ChromeReferenceLayout(layouts), slideWidth, slideHeight, slide.Takeaway, slide.TakeawayPlacement, slide.Source != "")
 }
@@ -1494,6 +1500,15 @@ func reserveCanvas(g GridGeometry, slide deckinput.SlideInput, layouts []types.L
 		id = slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts)
 	}
 	layout := slideinfer.FindLayoutByID(layouts, id)
+	// A busy layout's content sits on a panel in the page colour: that is the
+	// canvas the exhibit inks resolve against (go-slide-creator-hnp68).
+	if hex := scrimCanvasHex(g, slide, id, layout, layouts); hex != "" {
+		zone := *g.Zone
+		zone.CanvasHex = hex
+		zone.CanvasBands = nil
+		g.Zone = &zone
+		return g
+	}
 	if layout != nil && layout.BackgroundUnknown && len(layout.BackgroundBands) > 0 {
 		zone := *g.Zone
 		zone.CanvasBands = layout.BackgroundBands
@@ -1652,3 +1667,19 @@ func reserveTitleTextEdge(g GridGeometry, slide deckinput.SlideInput, layouts []
 // substitute's metrics are a guess, and a guess that is a few percent narrow
 // puts the pattern into the title's second line.
 const substitutedTitleWidthMarginPct = 10
+
+// scrimCanvasHex is the page colour of the scrim panel a slide on a busy layout
+// gets behind its content (template.ResolveContentScrim), "" when it gets none:
+// the layout is plain, the slide sets a background of its own, or the content
+// frame carves to a rectangle the art leaves free.
+func scrimCanvasHex(g GridGeometry, slide deckinput.SlideInput, id string, layout *types.LayoutMetadata, layouts []types.LayoutMetadata) string {
+	if layout == nil || !layout.BusyBackground || slide.Background != nil {
+		return ""
+	}
+	frame := SlideChromeFrame(slide, id, layouts, g.Zone.SlideWidth, g.Zone.SlideHeight)
+	scrim, ok := template.ResolveContentScrim(layout, frame, g.Zone.SlideWidth, g.Zone.SlideHeight)
+	if !ok {
+		return ""
+	}
+	return scrim.Hex
+}

@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
@@ -116,7 +117,7 @@ func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput
 		if loss != nil {
 			specIdx = slidepath.SlideIndex(loss.Path)
 		}
-		if ladder.lower(genReq.Slides, specToInput, specIdx) {
+		if ladder.fullFrame(genReq.Slides, specToInput, specIdx) || ladder.lower(genReq.Slides, specToInput, specIdx) {
 			return nil, errFrameRetry
 		}
 		if !partial || len(genReq.Slides) <= 1 {
@@ -194,6 +195,89 @@ var errFrameRetry = errors.New("frame ladder: retry")
 // (go-slide-creator-8gvch).
 type frameStepLadder struct {
 	steps map[int]int
+	// full holds the authored slides that fell back to the full content frame:
+	// the carve to the rectangle their layout's artwork leaves free did not fit
+	// them (go-slide-creator-hnp68). It is tried before the scale steps, since
+	// a slide that rendered at the full frame must never fail because of it.
+	full map[int]bool
+	// layouts and the slide size tell which slides a carve applies to.
+	layouts        []types.LayoutMetadata
+	slideW, slideH int64
+}
+
+// carved reports whether spec's content frame is the carve to the rectangle its
+// layout's artwork leaves free, so the full frame is a step it can fall back to.
+func (l *frameStepLadder) carved(spec generator.SlideSpec) bool {
+	if l == nil || spec.FullFrame || l.slideW <= 0 || l.slideH <= 0 {
+		return false
+	}
+	layout := template.FindLayout(l.layouts, spec.LayoutID)
+	if layout == nil || !layout.BusyBackground || len(layout.ArtRegions) == 0 {
+		return false
+	}
+	return template.ResolveChromeFrameForPlacedTakeaway(layout, template.ChromeReferenceLayout(l.layouts), l.slideW, l.slideH, spec.Takeaway, spec.TakeawayPlacement, spec.SourceNote != "").ArtFree
+}
+
+// fullFrame moves the slide at specIdx back to the full frame and reports
+// whether it did: only a slide written in a carved frame has that to give.
+func (l *frameStepLadder) fullFrame(specs []generator.SlideSpec, specToInput []int, specIdx int) bool {
+	if l == nil || specIdx < 0 || specIdx >= len(specs) || specIdx >= len(specToInput) || !l.carved(specs[specIdx]) {
+		return false
+	}
+	if l.full == nil {
+		l.full = map[int]bool{}
+	}
+	l.full[specToInput[specIdx]] = true
+	return true
+}
+
+// retryBlocked moves slides a finding blocks one step down the ladder, the full
+// frame first, and reports whether any moved. The findings are collected once.
+func (l *frameStepLadder) retryBlocked(specs []generator.SlideSpec, specToInput []int, collect func() []patterns.FitFinding) bool {
+	var found []patterns.FitFinding
+	once := func() []patterns.FitFinding {
+		if found == nil {
+			found = collect()
+		}
+		return found
+	}
+	return l.fullFrameBlocked(specs, specToInput, once) || l.lowerBlocked(specs, specToInput, once)
+}
+
+// fullFrameBlocked moves every slide in a carved frame that a finding blocks
+// back to the full frame, and reports whether any moved. The findings are
+// collected only when a slide is carved, so a deck on plain layouts pays nothing.
+func (l *frameStepLadder) fullFrameBlocked(specs []generator.SlideSpec, specToInput []int, collect func() []patterns.FitFinding) bool {
+	if l == nil {
+		return false
+	}
+	byInput := map[int]bool{}
+	for specIdx, spec := range specs {
+		if specIdx < len(specToInput) && l.carved(spec) {
+			byInput[specToInput[specIdx]] = true
+		}
+	}
+	if len(byInput) == 0 {
+		return false
+	}
+	moved := false
+	criteria := deterministic.DefaultQualityGateCriteria()
+	for _, f := range collect() {
+		if !deterministic.BlocksGate(f, criteria) {
+			continue
+		}
+		inputIdx := slidepath.SlideIndex(f.Path)
+		if !byInput[inputIdx] {
+			continue
+		}
+		if l.full == nil {
+			l.full = map[int]bool{}
+		}
+		l.full[inputIdx] = true
+		delete(byInput, inputIdx)
+		moved = true
+	}
+	return moved
 }
 
 // apply sets each recorded step on its slide's pattern, compose envelope or
@@ -201,6 +285,11 @@ type frameStepLadder struct {
 func (l *frameStepLadder) apply(slides []SlideInput) {
 	if l == nil {
 		return
+	}
+	for i := range l.full {
+		if i >= 0 && i < len(slides) {
+			slides[i].FullFrame = true
+		}
 	}
 	for i, step := range l.steps {
 		if i < 0 || i >= len(slides) {

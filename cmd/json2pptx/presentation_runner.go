@@ -282,7 +282,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// ladder step lower (shapegrid.FrameStepScale), down to the pre-frame
 	// behaviour, so a canvas never loses a slide because of its framing
 	// (go-slide-creator-8gvch).
-	frameSteps := &frameStepLadder{}
+	frameSteps := &frameStepLadder{layouts: templateLayouts, slideW: slideWidth, slideH: slideHeight}
 	strictBase := res.StrictFitFindings
 	strictFitNow := func() []patterns.FitFinding {
 		if strictFit == "off" {
@@ -362,14 +362,8 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		if errors.Is(genErr, errFrameRetry) {
 			continue
 		}
-		if genErr == nil && frameSteps.lowerBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
-			found := collectFitFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme)
-			found = append(found, strictFitNow()...)
-			found = append(found, gridVisualFindings...)
-			if genResult != nil {
-				found = append(found, genResult.FitFindings...)
-			}
-			return found
+		if genErr == nil && frameSteps.retryBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
+			return frameRetryFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme, strictFitNow(), gridVisualFindings, genResult)
 		}) {
 			continue
 		}
@@ -389,6 +383,19 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	}
 
 	return res, cleanup, nil
+}
+
+// frameRetryFindings are the findings that decide whether a slide moves down
+// the frame ladder: the deck's fit findings, its text-fit findings, the grid
+// findings and the generator's own.
+func frameRetryFindings(input *PresentationInput, layouts []types.LayoutMetadata, w, h int64, theme *types.ThemeInfo, strict, grid []patterns.FitFinding, gen *generator.GenerationResult) []patterns.FitFinding {
+	found := collectFitFindings(input, layouts, w, h, theme)
+	found = append(found, strict...)
+	found = append(found, grid...)
+	if gen != nil {
+		found = append(found, gen.FitFindings...)
+	}
+	return found
 }
 
 // outputValidationRun carries what the output-validation hook saw while the

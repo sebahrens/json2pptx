@@ -2,10 +2,11 @@ package generator
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -67,7 +68,7 @@ func (ctx *singlePassContext) reportBusyBackground(slideNum int) {
 		return
 	}
 	layout := ctx.profile.Layout(spec.LayoutID)
-	if layout == nil || !layout.BusyBackground || !busyContentLayout(layout.Tags) {
+	if layout == nil || !layout.BusyBackground || !template.BusyContentLayout(layout.Tags) {
 		return
 	}
 	if ctx.slideWidth > 0 && ctx.slideHeight > 0 && ctx.chromeFrameForSlide(slideNum).ArtFree {
@@ -75,19 +76,54 @@ func (ctx *singlePassContext) reportBusyBackground(slideNum int) {
 	}
 	ctx.busyBackgroundReported = true
 	idx := slideNum - ctx.calculateStartingSlideNum()
+	if _, scrimmed := ctx.contentScrimForSlide(slideNum); scrimmed {
+		ctx.emitFitFinding(patterns.ContentOnScrim("/slides", idx+1, layout.Name))
+		return
+	}
 	ctx.emitFitFinding(patterns.ContentOverBusyBackground("/slides", idx+1, layout.Name))
 }
 
-// busyContentLayout reports a layout content slides land on: a blank-title or
-// title-only layout (a synthesized "Blank + Title" also carries the base
-// layout's title-slide tag), or a content layout that is not a cover, divider
-// or closing.
-func busyContentLayout(tags []string) bool {
-	if slices.Contains(tags, "blank-title") || slices.Contains(tags, "title-only") {
-		return true
+// contentScrimForSlide is the scrim panel set a slide gets behind its content:
+// its layout is busy and no carve of the content frame keeps clear of the art
+// (template.ResolveContentScrim). A slide with a background of its own draws
+// none.
+func (ctx *singlePassContext) contentScrimForSlide(slideNum int) (template.ContentScrim, bool) {
+	spec, ok := ctx.slideContentMap[slideNum]
+	if !ok {
+		return template.ContentScrim{}, false
 	}
-	return slices.Contains(tags, "content") && !slices.Contains(tags, "title-slide") &&
-		!slices.Contains(tags, "section-header") && !slices.Contains(tags, "closing")
+	return ctx.contentScrimForSpec(spec)
+}
+
+// contentScrimForSpec is contentScrimForSlide for a slide spec.
+func (ctx *singlePassContext) contentScrimForSpec(spec SlideSpec) (template.ContentScrim, bool) {
+	if ctx.profile == nil || spec.Background != nil || ctx.slideWidth <= 0 || ctx.slideHeight <= 0 {
+		return template.ContentScrim{}, false
+	}
+	frame := ctx.chromeFrameForPlacedTakeaway(spec.LayoutID, spec.Takeaway, spec.TakeawayPlacement, spec.SourceNote != "", spec.FullFrame)
+	return template.ResolveContentScrim(ctx.profile.Layout(spec.LayoutID), frame, ctx.slideWidth, ctx.slideHeight)
+}
+
+// insertContentScrim draws the content scrim: panels in the page colour behind
+// the content, above the background artwork and below every placeholder, grid
+// cell and picture (they go in at the start of the shape tree).
+func (ctx *singlePassContext) insertContentScrim(slideNum int, slideData []byte) ([]byte, error) {
+	scrim, ok := ctx.contentScrimForSlide(slideNum)
+	if !ok {
+		return slideData, nil
+	}
+	for i := len(scrim.Panels) - 1; i >= 0; i-- {
+		id := pptx.NewShapeIDAllocator(slideData).Alloc()
+		panel, err := shapegrid.GenerateImageOverlayXML(&shapegrid.OverlaySpec{Color: scrim.Hex, Alpha: template.ContentScrimAlpha}, id, scrim.Panels[i].Rect())
+		if err != nil {
+			return nil, fmt.Errorf("slide %d: content scrim: %w", slideNum, err)
+		}
+		slideData, err = insertRawShapes(slideData, [][]byte{panel})
+		if err != nil {
+			return nil, fmt.Errorf("failed to insert content scrim for slide %d: %w", slideNum, err)
+		}
+	}
+	return slideData, nil
 }
 
 // hasFullBleedPicture reports a drawn picture covering over half the slide.
