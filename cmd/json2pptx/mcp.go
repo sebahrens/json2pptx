@@ -60,13 +60,13 @@ Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexag
 Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" ("stretch" default|"top"|"center"|"bottom"|"auto"), "links" (connectors across rows).
 Shape options: "fill" (color or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,vertical_align,color,font}), "rotation", "adjustments", "flip_h".
 
-Optional top-level fields: "output_filename", "accent_strategy", "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults":{"table_style","cell_style"} (swap-only), "footer":{"enabled","left_text"}, "theme_override":{"colors","title_font","body_font"}.
+Optional top-level fields: "output_filename", "accent_strategy", "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style; swap-only), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
 
 Advanced deck-level fields (opt-in; see get_capabilities.features):
-- "chrome":{"confidentiality","client_name","project_code","footer_date","page_numbers":{"enabled","format":"{current} / {total}","skip":["title","closing"]},"section_crumb","tracker"} — footer chrome, off on title/closing; tracker prints the section name above titles.
+- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker) — footer chrome, off on title/closing; tracker prints the section name above titles.
 - "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with section dividers; not with top-level "slides".
 
-Split slide (replaces a slide entry): {"type":"split_slide","by":"table.rows","layout_id","content"} paginates table rows.`),
+Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layout_id, content) paginates table rows.`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME, never a path (use list_templates to discover available names). Mutually exclusive with template_path."},
 				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered — the bring-your-own form. Resolved against base_dir (the server CWD when absent) and required to stay inside it. Mutually exclusive with template; run examine_template(template_path=...) first to check its layouts."},

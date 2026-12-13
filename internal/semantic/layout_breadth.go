@@ -153,8 +153,8 @@ func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, u
 	slides := make([]any, 0, len(named))
 	parts := make([]string, 0, len(named))
 	for _, p := range named {
-		path := ir.slidePath(p.index)
-		slides = append(slides, map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "field": path + ".layout"})
+		path := dottedToPointer(ir.slidePath(p.index))
+		slides = append(slides, map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "field": path + "/layout"})
 		parts = append(parts, fmt.Sprintf("%s (slide %d) on %s", path, p.index+1, strconv.Quote(p.layout)))
 	}
 	return diagnostics.Diagnostic{
