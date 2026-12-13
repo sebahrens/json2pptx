@@ -16,6 +16,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen/safeyaml"
 )
 
 // ---------------------------------------------------------------------------
@@ -54,7 +55,7 @@ func semanticSpecBytes(tool string, request mcp.CallToolRequest) ([]byte, string
 		if strings.TrimSpace(v) == "" {
 			return nil, "", argRequired(request, tool, "spec", "object|string", nil, nil)
 		}
-		return []byte(v), "spec.yaml", nil
+		return []byte(v), stringSpecFilename(v), nil
 	case map[string]any:
 		if len(v) == 0 {
 			return nil, "", argRequired(request, tool, "spec", "object|string", nil, nil)
@@ -68,6 +69,23 @@ func semanticSpecBytes(tool string, request mcp.CallToolRequest) ([]byte, string
 		return nil, "", argInvalidValue(tool, "INVALID_PARAMETER", "spec",
 			fmt.Sprintf("spec must be a JSON object (the DeckSpec) or a YAML/JSON string, got %T", raw), "object|string", nil, nil)
 	}
+}
+
+// stringSpecFilename picks the parser for a spec sent as a string. Text that
+// starts with { or [ and is neither valid JSON nor valid YAML is a JSON slip (an
+// unescaped quote, a missing comma): it goes to the JSON parser so the error
+// carries line and column, not the YAML decoder's "did not find expected , or
+// }" (go-slide-creator-a6r0q). Everything else keeps the YAML path.
+func stringSpecFilename(s string) string {
+	t := strings.TrimSpace(s)
+	if t == "" || (t[0] != '{' && t[0] != '[') || json.Valid([]byte(t)) {
+		return "spec.yaml"
+	}
+	var doc any
+	if safeyaml.Unmarshal([]byte(s), &doc) == nil {
+		return "spec.yaml"
+	}
+	return "spec.json"
 }
 
 // semanticOptionalString reads an optional string-typed MCP argument,
@@ -463,7 +481,7 @@ func validateBinding(eval specEvaluation, rawTemplatePath string) deckTemplateSo
 	if rawTemplatePath != "" && eval.TemplatePath != "" && !eval.Choice.OneOff && eval.Choice.Bind == "" {
 		return deckTemplateSource{TemplatePath: eval.TemplatePath, BaseDir: eval.BaseDir}
 	}
-	return deckTemplateSource{Template: eval.Choice.Bind}
+	return deckTemplateSource{Template: eval.Choice.Bind, BaseDir: eval.BaseDir}
 }
 
 // specEvaluation is what validate_deck_spec learned by running the spec.
@@ -555,6 +573,10 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 	if run.TemplatePath != "" {
 		eval.Template, eval.Identity = filepath.Base(run.TemplatePath), byoTemplateIdentity(run.TemplatePath)
 		eval.TemplatePath, eval.BaseDir = run.TemplatePath, run.BaseDir
+	} else if src.TemplatePath == "" {
+		// A named template stores the root too: a render by deck_id resolves
+		// the deck's relative images against it (go-slide-creator-1oq7q).
+		eval.BaseDir = run.BaseDir
 	}
 	if run.Early != nil {
 		// The run could not start (an unresolvable template): render answers

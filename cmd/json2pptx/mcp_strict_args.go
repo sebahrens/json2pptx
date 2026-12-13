@@ -263,6 +263,15 @@ func unknownArgumentsError(tool mcp.Tool, args map[string]any) *mcp.CallToolResu
 			diags = append(diags, d)
 			continue
 		}
+		if deckSpecTopLevelKey[k] && known["spec"] {
+			// The DeckSpec itself was sent as the arguments
+			// (go-slide-creator-7gwi7): say how to wrap it.
+			d.Message = fmt.Sprintf("unknown argument %q for tool %s: it is a DeckSpec field, and the DeckSpec goes inside the spec argument, e.g. {\"spec\": {\"meta\": {...}, \"slides\": [...]}, \"template\": \"<name>\"}. Accepted arguments: %s",
+				k, tool.Name, acceptedList)
+			d.NextToolCall = nextCallRetry(tool.Name, "spec")
+			diags = append(diags, d)
+			continue
+		}
 		if sug := suggestArgName(k, accepted); sug != "" {
 			d.Message = fmt.Sprintf("unknown argument %q for tool %s; did you mean %q? Accepted arguments: %s",
 				k, tool.Name, sug, acceptedList)
@@ -275,6 +284,10 @@ func unknownArgumentsError(tool mcp.Tool, args map[string]any) *mcp.CallToolResu
 	}
 	return api.MCPDiagnosticsError(diags)
 }
+
+// deckSpecTopLevelKey lists the DeckSpec's own top-level fields; one of them
+// sent as a tool argument means the spec was not wrapped in "spec".
+var deckSpecTopLevelKey = map[string]bool{"meta": true, "slides": true, "structure": true}
 
 // templatePathUnsupportedMessage explains a template_path sent to a tool that
 // does not declare it: the raw-deck tools carry it inside presentation, the

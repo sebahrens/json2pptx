@@ -2074,7 +2074,7 @@ Cost: a 15-slide pass is ~600KB at the default density 50 and over 1MB at 100. U
 			mcp.Description("DPI for thumbnails. Default 50; use 50–75 for a full-deck pass (density 100 about doubles the payload). Range: 25-150."),
 		),
 		mcp.WithNumber("max_slides",
-			mcp.Description("Maximum number of slides to render, counting from the first. Default: 50. Mutually exclusive with slide_indices."),
+			mcp.Description("Maximum slides to render, from the first; no 8-image page cap. Default: 50, 8 images per result. Exclusive with slide_indices."),
 		),
 		mcp.WithArray("slide_indices",
 			mcp.Description("Render ONLY these slides, by 0-based index or slide id, e.g. [4, \"costs\"]: after a patch, pass render_deck_spec's changed_slides verbatim. Returns one image per slide, ascending, plus slide_count and selected. A slide the deck lacks is an error. Exclusive with max_slides."),

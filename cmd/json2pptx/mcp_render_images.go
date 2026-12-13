@@ -100,7 +100,11 @@ type renderedDeckThumbnailsResponse struct {
 	SlideCount int `json:"slide_count,omitempty"`
 	// Selected echoes the 0-based indices a slide_indices render returned,
 	// ascending. Absent on a full-deck render.
-	Selected   []int  `json:"selected,omitempty"`
+	Selected []int `json:"selected,omitempty"`
+	// Remaining lists the 0-based slides this result left out because it holds
+	// as many images as a host takes (go-slide-creator-r2g5g); next_tool_call
+	// renders the next page of them.
+	Remaining  []int  `json:"remaining,omitempty"`
 	SourceHash string `json:"source_hash,omitempty"`
 	Cleanup    string `json:"cleanup,omitempty"`
 	// ImageMIMEType is the encoding of every image block (image/jpeg),
@@ -254,9 +258,16 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 	}
 	images := make([]api.MCPImage, 0, len(deck.Slides))
 	var shown []int // slide index of each image block, for recordShownImage
+	page := newThumbnailPage(request, deck)
 	for _, s := range deck.Slides {
 		if err := ctx.Err(); err != nil {
 			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
+		}
+		if !held(s) && page.full() {
+			// A host takes about 8 images (7 MiB) from one result: the rest is
+			// the next page, reachable through next_tool_call.
+			page.defer_(s.Index)
+			continue
 		}
 		if held(s) {
 			// The caller holds this image: the hash says so, nothing is sent.
@@ -283,9 +294,12 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		resp.Slides = append(resp.Slides, meta)
 		images = append(images, enc)
 		shown = append(shown, s.Index)
+		page.add(enc)
 	}
+	page.finish(&resp)
 	if pptxPath := request.GetString("pptx_path", ""); pptxPath != "" {
 		stampThumbnailArtifact(pptxPath, &resp, shown, images)
+		page.nextPage(&resp, pptxPath)
 	}
 	res, err := api.MCPImageResult(ctx, resp, images)
 	if err != nil {

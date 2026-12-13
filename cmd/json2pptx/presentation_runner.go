@@ -555,5 +555,28 @@ func (e *OutputValidationFailure) Error() string {
 	if len(blocking) == 0 {
 		return "output validation failed (strict)"
 	}
-	return fmt.Sprintf("output validation failed (strict): %d blocking finding(s)", len(blocking))
+	return fmt.Sprintf("output validation failed (strict): %d blocking finding(s): %s", len(blocking), describeBlockingFindings(blocking))
+}
+
+// describeBlockingFindings names the first blocking findings by code and part,
+// so a refusal says what blocked and where, not only how many
+// (go-slide-creator-2r8du).
+func describeBlockingFindings(blocking []pptx.Finding) string {
+	const shown = 3
+	parts := make([]string, 0, shown+1)
+	for i, f := range blocking {
+		if i == shown {
+			parts = append(parts, fmt.Sprintf("and %d more", len(blocking)-shown))
+			break
+		}
+		s := f.Code
+		if f.Path != "" {
+			s += " in " + f.Path
+		}
+		if f.SlideIndex >= 0 {
+			s += fmt.Sprintf(" (slide %d)", f.SlideIndex+1)
+		}
+		parts = append(parts, s+": "+f.Message)
+	}
+	return strings.Join(parts, "; ")
 }

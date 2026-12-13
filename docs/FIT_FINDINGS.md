@@ -3782,6 +3782,7 @@ The generated PPTX failed structural output validation.
 
 - **Severity:** refuse
 - **When emitted:** Post-generation validate-output finds the produced .pptx structurally invalid.
+  The message names the first blocking findings by code, part and slide (`OOXML_INVALID_COLOR in ppt/slides/slide2.xml (slide 2): ...`); on `render_deck_spec` the finding's path is that slide's `/slides/N`.
 - **Action:** Report the failure with the offending deck for diagnosis. Re-run with a simpler deck to isolate the slide that triggers it.
 
 ### `OVERLAY_FAILED`
