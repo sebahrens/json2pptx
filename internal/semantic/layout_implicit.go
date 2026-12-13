@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -135,6 +136,7 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		implicitLayoutBindings(lm, secondary, add)
 	}
 	cat = implicitContentBindings(analysis, cat)
+	withBandBottom(analysis, cat)
 	if cat != nil {
 		slides.SortedKindLayouts(cat)
 	}
@@ -669,4 +671,26 @@ func bodyUnderSideArtwork(lm *types.LayoutMetadata, slideWidth int64) bool {
 		}
 	}
 	return false
+}
+
+// withBandBottom tells each derived layout where the generator cuts its
+// content frames on a slide with a takeaway band or source line, so the text
+// is measured against the frame it will have (go-slide-creator-4hh6d).
+func withBandBottom(analysis *types.TemplateAnalysis, cat slides.KindLayouts) {
+	byID := map[string]*types.LayoutMetadata{}
+	for i := range analysis.Layouts {
+		byID[analysis.Layouts[i].ID] = &analysis.Layouts[i]
+	}
+	for _, list := range cat {
+		for i := range list {
+			lm := byID[list[i].LayoutID]
+			if lm == nil || !list[i].Implicit {
+				continue
+			}
+			list[i].BandBottom = func(takeaway string, hasSource bool) (int64, bool) {
+				frame := template.ResolveChromeFrameForTakeaway(lm, nil, analysis.SlideWidth, analysis.SlideHeight, takeaway, hasSource)
+				return frame.Content.Bottom(), frame.Fits
+			}
+		}
+	}
 }

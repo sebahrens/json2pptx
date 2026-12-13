@@ -57,6 +57,33 @@ type KindLayout struct {
 	// stat column's description body left empty leaves the designer's column
 	// half empty, which the drawn figures avoid.
 	Required []string
+	// BandBottom is the lowest edge text may reach on a slide that carries a
+	// takeaway and / or a source line: the generator cuts every content
+	// frame to it. It is nil where the layout's frames are not known.
+	BandBottom func(takeaway string, hasSource bool) (limit int64, ok bool)
+}
+
+// BelowBand is the layout with its measured boxes cut to the frame left
+// under a takeaway band and source line, as the generator cuts the
+// placeholders (go-slide-creator-4hh6d): text is fitted, filled and raised
+// against the frame it will have.
+func (l KindLayout) BelowBand(takeaway string, hasSource bool) KindLayout {
+	if l.BandBottom == nil || (takeaway == "" && !hasSource) || len(l.Boxes) == 0 {
+		return l
+	}
+	limit, ok := l.BandBottom(takeaway, hasSource)
+	if !ok {
+		return l
+	}
+	boxes := make(map[string]SlotBox, len(l.Boxes))
+	for slot, b := range l.Boxes {
+		if bottom := b.YEMU + b.HeightEMU; b.YEMU < limit && bottom > limit {
+			b.HeightEMU = limit - b.YEMU
+		}
+		boxes[slot] = b
+	}
+	l.Boxes = boxes
+	return l
 }
 
 // NativeChartTypes are the chart types the generator writes as editable
@@ -543,7 +570,9 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	authored := fields
 	bestMisses, bestUnused := -1, -1
 	var fit BindOutcome
+	hasSource := strField(in.Body, "source") != ""
 	for _, l := range candidates {
+		l = l.BelowBand(in.Takeaway, hasSource)
 		fields, folded := foldMissingSlots(l, kind, mergeTextSlots(l, authored))
 		fields, folded = foldChartInsight(l, kind, in, fields, folded)
 		missing, other := layoutMisfit(l, fields, binder, count)

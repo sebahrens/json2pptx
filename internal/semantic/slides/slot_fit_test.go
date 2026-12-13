@@ -36,3 +36,36 @@ func TestSlotBoxRefusesWhatWrapsOrShrinksUnreadably(t *testing.T) {
 		t.Error("a placeholder with no frame has a box")
 	}
 }
+
+// A slide with a takeaway or source is fitted to the frame the generator
+// leaves under the band, not the layout's full frame (go-slide-creator-4hh6d).
+func TestBelowBandCutsBoxesToTheBandTop(t *testing.T) {
+	ph := types.PlaceholderInfo{Bounds: types.BoundingBox{X: 400000, Y: 1800000, Width: 10900000, Height: 4570000}, FontSize: 2400, FontFamily: "Arial"}
+	box, _ := NewSlotBox(ph, false)
+	box.DensityPt = true
+	l := KindLayout{
+		Boxes: map[string]SlotBox{"body": box},
+		BandBottom: func(takeaway string, hasSource bool) (int64, bool) {
+			return 5350000, true
+		},
+	}
+	if got := l.BelowBand("", false).Boxes["body"].HeightEMU; got != box.HeightEMU {
+		t.Errorf("no band: height %d, want the frame's %d", got, box.HeightEMU)
+	}
+	cut := l.BelowBand("One line takeaway.", false)
+	if got := cut.Boxes["body"].HeightEMU; got != 5350000-1800000 {
+		t.Errorf("takeaway: height %d, want %d", got, 5350000-1800000)
+	}
+	if l.Boxes["body"].HeightEMU != box.HeightEMU {
+		t.Error("BelowBand changed the catalog's own box")
+	}
+	var paras []string
+	for range 10 {
+		paras = append(paras, "A requirement that fills most of a line in the body")
+	}
+	_, full := l.Boxes["body"].Fits(paras)
+	_, under := cut.Boxes["body"].Fits(paras)
+	if under >= full {
+		t.Errorf("fit under the band %vpt, full frame %vpt: the cut frame must be fitted smaller", under, full)
+	}
+}
