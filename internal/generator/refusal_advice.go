@@ -205,9 +205,16 @@ func (ctx *singlePassContext) refusalAdvice(f patterns.FitFinding, slides []Slid
 		fmt.Fprintf(&b, " (%s)", name)
 	}
 	fmt.Fprintf(&b, ", %d characters render at %.1fpt, minimum %.0fpt; ", chars, actual, min)
+	// A refusal whose repair keeps every word (a split) states the budget as a
+	// fact about the box: it must not tell the author to cut source.
+	keepsSource := strings.HasPrefix(f.Fix.Kind, "split") || strings.Contains(f.Message, "preserve all source")
 	switch {
+	case fits > 0 && fits < chars && keepsSource:
+		fmt.Fprintf(&b, "one slide of this box reads at most %d characters", fits)
 	case fits > 0 && fits < chars:
 		fmt.Fprintf(&b, "shorten the text to at most %d characters", fits)
+	case fits > 0 && keepsSource:
+		b.WriteString("split the text over more slides")
 	case fits > 0:
 		b.WriteString("shorten the text")
 	default:
