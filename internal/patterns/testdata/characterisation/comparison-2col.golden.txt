@@ -94,7 +94,7 @@ values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct fiel
 values.rows/repeat-1	validate=ok expand=grid 900d1c4bf9b7ad47 warnings=[]
 values.rows/repeat-2	validate=ok expand=grid d5d2f591c8d7ab8b warnings=[]
 values.rows/repeat-3	validate=ok expand=grid a8f501e6faebc65c warnings=[]
-values.rows/repeat-5	validate=ok expand=grid 3cf6a7ddd5f92fce warnings=[]
+values.rows/repeat-5	validate=ok expand=grid cab4db7c9c4ec549 warnings=[]
 values.rows/repeat-7	validate=ok expand=grid a817cf282b68fc95 warnings=[]
 values.rows/repeat-9	validate=ok expand=grid 9c75402290fa49ea warnings=[]
 values.rows/repeat-13	validate=VE {"pattern":"comparison-2col","path":"rows","code":"max_items","message":"comparison-2col: rows must contain at most 10 rows, got 13","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"rows"}}} src="" authored=false
