@@ -235,6 +235,13 @@ func collectChartDryRenderFindingsPerSlide(
 				// the authored shorthand (go-slide-creator-r87g).
 				spec := tmpl.Apply(generator.WithoutDuplicateChartTitle(item.ChartValue.ToDiagramSpec(), slideTitle), false)
 				path := slidepath.ContentField(slideIdx, contentIdx, "chart_value")
+				// With chart_output native a simple chart is written as an
+				// editable chart part: the picture analysis (negative slices
+				// dropped, labels clipped) describes a drawing that is not in
+				// the deck, so it is not raised (go-slide-creator-h4jqf).
+				if input.ChartOutput == generator.ChartOutputNative && generator.NativeChartWritten(spec) {
+					continue
+				}
 				findings = append(findings,
 					DryRenderSpecInBounds(spec, themeColors, bodyFont, strictFit, path, false, bounds, viewingMode)...)
 			case "diagram":
