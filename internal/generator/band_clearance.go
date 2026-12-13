@@ -166,7 +166,14 @@ func (ctx *singlePassContext) placeBands(slideNum int, slideData []byte, frame t
 		}
 	}
 	if hasSource {
-		if r, ok := clearBandRect(p.source, occupied, top, bottom); ok {
+		// The source stays below the takeaway it was laid out beneath: a strip
+		// above it would read as the takeaway's caption turned upside down
+		// (go-slide-creator-u10g7).
+		sourceTop := top
+		if p.takeawayShown && frame.Takeaway.Rect().Y <= frame.Source.Rect().Y {
+			sourceTop = max(top, p.takeaway.Y+p.takeaway.CY)
+		}
+		if r, ok := clearBandRect(p.source, occupied, sourceTop, bottom); ok {
 			p.source = r
 		} else {
 			p.sourceShown = false

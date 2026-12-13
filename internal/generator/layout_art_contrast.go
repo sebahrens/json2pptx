@@ -6,6 +6,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
 	"github.com/sebahrens/json2pptx/svggen"
 )
@@ -52,6 +53,7 @@ func (ctx *singlePassContext) judgeTextOverLayoutArt(slide *slideXML, layoutID s
 		return
 	}
 	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	colors := ctx.themeForLayout(layoutID).colors
 	for i := range shapes {
 		shape := &shapes[i]
 		if excluded[i] || shape.NonVisualProperties.NvPr.Placeholder != nil || shape.ShapeProperties.Transform == nil || !shapeHasText(shape) {
@@ -59,7 +61,7 @@ func (ctx *singlePassContext) judgeTextOverLayoutArt(slide *slideXML, layoutID s
 		}
 		t := shape.ShapeProperties.Transform
 		tone, ok := art.ToneUnder(t.Offset.X, t.Offset.Y, t.Extent.CX, t.Extent.CY)
-		if !ok {
+		if !ok || !artToneReadable(tone, colors) {
 			continue
 		}
 		judged[i] = tone.Mean
@@ -88,7 +90,7 @@ func (ctx *singlePassContext) fixGridTextOverLayoutArt(shapes [][]byte, layoutID
 			continue
 		}
 		tone, ok := art.ToneUnder(r.x, r.y, r.cx, r.cy)
-		if !ok {
+		if !ok || !artToneReadable(tone, theme.colors) {
 			continue
 		}
 		fixed, cell := fixShapeXMLContrast(shape, theme.colors, theme.whiteTextSafeHex, canvasOf(tone.Mean.Hex()))
@@ -100,6 +102,16 @@ func (ctx *singlePassContext) fixGridTextOverLayoutArt(shapes [][]byte, layoutID
 		swaps = append(swaps, cell...)
 	}
 	return swaps
+}
+
+// artToneReadable reports whether one theme ink reads across the whole of what
+// the artwork shows under a frame, not only against its mean: a frame spanning
+// the dark and the light end of a gradient has a mean no ink reads on. When none
+// does the tone is as good as unknown, and the frame keeps the judgement it had
+// before layout artwork was consulted.
+func artToneReadable(tone template.ArtTone, colors []types.ThemeColor) bool {
+	region := imageRegion{Mean: tone.Mean, DarkLum: tone.DarkLum, LightLum: tone.LightLum}
+	return inkReadsAcross(pickThemeTextColor(tone.Mean, colors, svggen.WCAGAANormal).Color, region)
 }
 
 // shapeXMLHasText reports whether a raw shape carries visible text.
