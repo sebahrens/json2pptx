@@ -98,12 +98,57 @@ func TestTableBordersOuterWithSpans(t *testing.T) {
 	}
 }
 
-// "outer" and "vertical" write no table-level borders: the cell rules carry
-// them, and a solid <a:tblBorders> paints the body black in LibreOffice.
-func TestTableLevelBordersOuterAndVerticalAreEmpty(t *testing.T) {
-	for _, style := range []string{"outer", "vertical"} {
-		if got := generateTableLevelBorders(style); got != "" {
-			t.Errorf("%s: table-level borders = %q, want none", style, got)
+// tblPr children CT_TableProperties allows (ECMA-376 dml-main.xsd): the fill
+// and effect groups, tableStyle / tableStyleId and extLst. tblBorders is a
+// WordprocessingML element; PowerPoint may repair a file that carries it.
+var allowedTblPrChildren = map[string]bool{
+	"noFill": true, "solidFill": true, "gradFill": true, "blipFill": true, "pattFill": true, "grpFill": true,
+	"effectLst": true, "effectDag": true, "tableStyle": true, "tableStyleId": true, "extLst": true,
+}
+
+var tblPrChildRe = regexp.MustCompile(`(?s)<a:tblPr[ >].*?</a:tblPr>`)
+var tblPrTagRe = regexp.MustCompile(`<a:(\w+)[ />]`)
+
+func TestTableBordersWriteNoTblBordersForExplicitModes(t *testing.T) {
+	rows := [][]types.TableCell{plainRow("a", "b", "c"), plainRow("d", "e", "f")}
+	for _, style := range []string{"all", "horizontal", "vertical", "outer", "none"} {
+		t.Run(style, func(t *testing.T) {
+			table, config := bordersTable(style, rows, "H1", "H2", "H3")
+			res, err := GenerateTableXML(table, config)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tblPr := tblPrChildRe.FindString(res.XML)
+			if tblPr == "" {
+				t.Fatal("no a:tblPr in table XML")
+			}
+			inner := strings.TrimSuffix(tblPr[strings.Index(tblPr, ">")+1:], "</a:tblPr>")
+			for _, m := range tblPrTagRe.FindAllStringSubmatch(inner, -1) {
+				if !allowedTblPrChildren[m[1]] {
+					t.Errorf("a:tblPr holds <a:%s>, which CT_TableProperties does not allow", m[1])
+				}
+			}
+		})
+	}
+}
+
+// "horizontal" draws top and bottom rules on every cell and no vertical ones;
+// "all" draws all four; "none" draws nothing.
+func TestTableBordersHorizontalAllNonePerCell(t *testing.T) {
+	rows := [][]types.TableCell{plainRow("a", "b"), plainRow("c", "d")}
+	cases := map[string]string{
+		"horizontal": "TB,TB,TB,TB,TB,TB",
+		"all":        "LRTB,LRTB,LRTB,LRTB,LRTB,LRTB",
+		"none":       ",,,,,",
+	}
+	for style, want := range cases {
+		table, config := bordersTable(style, rows, "H1", "H2")
+		res, err := GenerateTableXML(table, config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(tableCellRules(res.XML), ","); got != want {
+			t.Errorf("%s: cell rules = %s, want %s", style, got, want)
 		}
 	}
 }

@@ -385,9 +385,11 @@ func writeTableFrameOpen(xml *strings.Builder, table *types.TableSpec, config Ta
 	)
 }
 
-// writeTableProperties writes <a:tblPr> with explicit table-level borders.
-// Without <a:tblBorders>, PowerPoint renders default grid lines
-// even when cell-level borders specify noFill.
+// writeTableProperties writes <a:tblPr>. Border rules are drawn per cell
+// (generateBorderXMLAt) for every borders mode: the schema's CT_TableProperties
+// has no tblBorders child (it belongs to WordprocessingML), and LibreOffice
+// paints the table body black when it holds solid rules (go-slide-creator-9z5jj).
+// Only the engine-default look keeps an all-noFill block, byte-stable since it shipped.
 func writeTableProperties(xml *strings.Builder, config TableRenderConfig) {
 	bandRow := "1"
 	if !tableStriped(config) {
@@ -398,15 +400,11 @@ func writeTableProperties(xml *strings.Builder, config TableRenderConfig) {
 		lastRow = ` lastRow="1"`
 	}
 	fmt.Fprintf(xml, `<a:tblPr firstRow="1" bandRow="%s"%s>`, bandRow, lastRow)
-	// When use_table_style is set, skip tblBorders entirely so the style controls borders.
-	// When borders are omitted and a table style is in use, also skip tblBorders
-	// so the style's own border definitions (wholeTbl > tcBdr) take effect —
-	// except in the engine-default look, which draws its own rules only.
+	// use_table_style leaves the borders to the style (wholeTbl > tcBdr); the
+	// engine-default look switches the style's grid off.
 	if !config.Style.UseTableStyle {
 		if config.engineDefault && config.Style.Borders == "" {
 			xml.WriteString(engineDefaultTableLevelBorders())
-		} else if config.Style.Borders != "" || (!config.templateStyle && config.Style.StyleID == "") {
-			xml.WriteString(generateTableLevelBorders(config.Style.Borders))
 		}
 	}
 	// Only emit a tableStyleId reference for a GUID-shaped OOXML style ID. A
@@ -1648,51 +1646,6 @@ func generateBorderXMLAt(borderStyle string, overrides *cellBorderOverrides, at 
 	default:
 		return borderFor("L", true) + borderFor("R", true) + borderFor("T", true) + borderFor("B", true)
 	}
-}
-
-// generateTableLevelBorders generates the <a:tblBorders> element for <a:tblPr>.
-// This explicitly defines the table-level border grid, preventing PowerPoint
-// from rendering default grid lines that conflict with cell-level border settings.
-func generateTableLevelBorders(borderStyle string) string {
-	solidBorder := fmt.Sprintf(`<a:ln w="%d" cap="flat" cmpd="sng">`+
-		`<a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:ln>`, borderWidth)
-	noBorder := `<a:ln w="0"><a:noFill/></a:ln>`
-
-	wrap := func(tag, content string) string {
-		return fmt.Sprintf(`<%s>%s</%s>`, tag, content, tag)
-	}
-
-	var xml strings.Builder
-	xml.WriteString(`<a:tblBorders>`)
-
-	switch borderStyle {
-	case "none", "outer", "vertical":
-		// "outer" and "vertical" are placed per cell (generateBorderXMLAt):
-		// LibreOffice paints the body of a table black when tblBorders
-		// holds solid rules (seen with "all" and "horizontal"), and the cell
-		// rules say it all.
-		// Don't emit <a:tblBorders> at all — let the template table style
-		// (wholeTbl > tcBdr) control borders. Emitting explicit noFill entries
-		// would suppress the style's border definitions.
-		return ""
-	case "horizontal":
-		xml.WriteString(wrap("a:top", solidBorder))
-		xml.WriteString(wrap("a:bottom", solidBorder))
-		xml.WriteString(wrap("a:left", noBorder))
-		xml.WriteString(wrap("a:right", noBorder))
-		xml.WriteString(wrap("a:insideH", solidBorder))
-		xml.WriteString(wrap("a:insideV", noBorder))
-	default: // "all" or unrecognized → full borders
-		xml.WriteString(wrap("a:top", solidBorder))
-		xml.WriteString(wrap("a:bottom", solidBorder))
-		xml.WriteString(wrap("a:left", solidBorder))
-		xml.WriteString(wrap("a:right", solidBorder))
-		xml.WriteString(wrap("a:insideH", solidBorder))
-		xml.WriteString(wrap("a:insideV", solidBorder))
-	}
-
-	xml.WriteString(`</a:tblBorders>`)
-	return xml.String()
 }
 
 // escapeXMLText escapes special characters for XML text content and strips XML

@@ -392,12 +392,9 @@ func TestGenerateTableXML_HorizontalBorders(t *testing.T) {
 		t.Error("header right border should NOT be solid when borders=horizontal")
 	}
 
-	// Table-level borders: insideV must be noFill, insideH must be solid
-	if !strings.Contains(result.XML, `<a:insideV><a:ln w="0"><a:noFill/></a:ln></a:insideV>`) {
-		t.Error("table-level insideV should be noFill when borders=horizontal")
-	}
-	if !strings.Contains(result.XML, `<a:insideH><a:ln w="`+fmt.Sprintf("%d", borderWidth)) {
-		t.Error("table-level insideH should be solid when borders=horizontal")
+	// No table-level borders: the cell rules carry the mode (go-slide-creator-9z5jj).
+	if strings.Contains(result.XML, "<a:tblBorders>") {
+		t.Error("borders=horizontal must not write <a:tblBorders>")
 	}
 }
 
@@ -1763,71 +1760,6 @@ func TestGenerateTableXML_SmallTable_NoTruncation(t *testing.T) {
 	rowCount := strings.Count(result.XML, "<a:tr h=")
 	if rowCount != 4 { // 1 header + 3 data
 		t.Errorf("expected 4 rows, got %d", rowCount)
-	}
-}
-
-func TestGenerateTableLevelBorders(t *testing.T) {
-	solidBorderMarker := fmt.Sprintf(`w="%d"`, borderWidth)
-	noFillMarker := `w="0"><a:noFill/>`
-
-	tests := []struct {
-		style          string
-		expectEmpty    bool
-		insideVSolid   bool
-		insideHSolid   bool
-		outerTopSolid  bool
-		outerLeftSolid bool
-	}{
-		{"none", true, false, false, false, false},
-		{"horizontal", false, false, true, true, false},
-		{"all", false, true, true, true, true},
-		{"outer", true, false, false, false, false}, // placed per cell
-		{"vertical", true, false, false, false, false},
-		{"", false, true, true, true, true}, // default
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.style, func(t *testing.T) {
-			result := generateTableLevelBorders(tc.style)
-
-			if tc.expectEmpty {
-				if result != "" {
-					t.Errorf("expected empty string for style %q, got %q", tc.style, result)
-				}
-				return
-			}
-
-			checkElement := func(tag string, expectSolid bool) {
-				// Extract the content between <tag>...</tag>
-				open := "<" + tag + ">"
-				closeTag := "</" + tag + ">"
-				idx := strings.Index(result, open)
-				if idx == -1 {
-					t.Errorf("missing <%s> element for style %q", tag, tc.style)
-					return
-				}
-				rest := result[idx:]
-				endIdx := strings.Index(rest, closeTag)
-				if endIdx == -1 {
-					t.Errorf("missing </%s> for style %q", tag, tc.style)
-					return
-				}
-				segment := rest[:endIdx]
-				hasSolid := strings.Contains(segment, solidBorderMarker)
-				hasNoFill := strings.Contains(segment, noFillMarker)
-				if expectSolid && !hasSolid {
-					t.Errorf("expected solid %s for style %q", tag, tc.style)
-				}
-				if !expectSolid && !hasNoFill {
-					t.Errorf("expected noFill %s for style %q", tag, tc.style)
-				}
-			}
-
-			checkElement("a:insideV", tc.insideVSolid)
-			checkElement("a:insideH", tc.insideHSolid)
-			checkElement("a:top", tc.outerTopSolid)
-			checkElement("a:left", tc.outerLeftSolid)
-		})
 	}
 }
 
