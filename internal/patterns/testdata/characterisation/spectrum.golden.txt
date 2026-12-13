@@ -71,8 +71,8 @@ values.markers/empty-object	validate=VE {"pattern":"spectrum","path":"values","c
 values.markers/bogus-enum	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': got string, want array"} src="" authored=false
 values.markers/repeat-1	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': minItems: got 1, want 2"} src="" authored=false
 values.markers/repeat-2	validate=ok expand=grid 80c4b9917b12a61e
-values.markers/repeat-3	validate=ok expand=grid 0f38c66776ba8a3b
-values.markers/repeat-5	validate=ok expand=grid ba74d506faa5d213
+values.markers/repeat-3	validate=ok expand=grid f9cacdfc3d8783a4
+values.markers/repeat-5	validate=ok expand=grid aff372739e6535ee
 values.markers/repeat-7	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': maxItems: got 7, want 6"} src="" authored=false
 values.markers/repeat-9	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': maxItems: got 9, want 6"} src="" authored=false
 values.markers/repeat-13	validate=VE {"pattern":"spectrum","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/spectrum#'\n- at '/values/markers': maxItems: got 13, want 6"} src="" authored=false

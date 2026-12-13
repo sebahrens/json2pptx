@@ -1010,6 +1010,17 @@ var findingMetas = []FindingMeta{
 		},
 		RelatedCodes: []string{ErrCodeContentDropped},
 	},
+	{
+		Code:        ErrCodeTimelineSpacingEven,
+		Summary:     "A dots timeline with very uneven dates is drawn with equal spacing, which says every interval is the same length.",
+		Severity:    "review",
+		WhenEmitted: "timeline-horizontal in dots style places stops by date when the gaps between them are uneven. When the stops cannot be placed by date at a readable size (for example 1990, 2024, 2025, 2026: the last three stand within two years of each other) it falls back to equal spacing, and the picture states that 1990 to 2024 took as long as 2024 to 2025.",
+		RemediationSteps: []string{
+			"Shorten the labels or bodies, or use fewer stops, so the stops fit when placed by date.",
+			"Or group the close stops into one stop, or say in the title that the spacing is not to scale.",
+		},
+		RelatedCodes: []string{ErrCodeTimelineDateUnparseable},
+	},
 
 	{
 		Code:        ErrCodeLowContrastHighlight,

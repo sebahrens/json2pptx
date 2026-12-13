@@ -104,6 +104,33 @@ func TestTimelineScaledLayoutFitsWithoutFallback(t *testing.T) {
 	}
 }
 
+// Dates too uneven for even columns that cannot be placed by date fall back to
+// equal spacing and say so (go-slide-creator-6dgbv).
+func TestTimelineAutoSpacingFallbackIsReported(t *testing.T) {
+	p := &timelineHorizontal{}
+	has := func(vals TimelineHorizontalValues, ovr *TimelineHorizontalOverrides) bool {
+		for _, w := range p.PostExpandWarnings(ExpandContext{}, &vals, ovr) {
+			if strings.HasPrefix(w, ErrCodeTimelineSpacingEven) {
+				return true
+			}
+		}
+		return false
+	}
+	stops := scaledStops("1990", "2024", "2025", "2026")
+	if _, err := p.expandScaled(ExpandContext{}, stops, nil, nil); err == nil {
+		t.Fatal("these stops are expected not to fit by date; pick a set that does not")
+	}
+	if !has(stops, nil) {
+		t.Errorf("no %s warning for 1990, 2024, 2025, 2026 drawn evenly", ErrCodeTimelineSpacingEven)
+	}
+	if has(stops, &TimelineHorizontalOverrides{Spacing: "even"}) {
+		t.Errorf("an explicit even spacing must not warn")
+	}
+	if has(scaledStops("2015", "2017", "2018", "2024"), nil) {
+		t.Errorf("stops placed by date must not warn")
+	}
+}
+
 func TestTimelineSpacingTimeWarnsWhenDatesCannotBePlaced(t *testing.T) {
 	p := &timelineHorizontal{}
 	vals := scaledStops("2015", "soon", "2024")
