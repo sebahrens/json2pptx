@@ -1,11 +1,16 @@
 package main
 
 import (
+	"bytes"
+	"io/fs"
 	"log/slog"
+	"os"
+	"path/filepath"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/templates"
 )
 
 // bindSemanticKindLayouts moves the DeckSpec slides whose kind the template's
@@ -33,7 +38,12 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	semantic.BindKindLayoutsOn(cr, input, semantic.KindLayoutCatalogFor(analysis), analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
-	semantic.NoteNarrowLayoutBreadth(cr, input, analysis)
+	// The breadth note is for a template the caller brought: on a shipped
+	// template the kinds already reach every layout the engine can use, so
+	// the note would fire on every pattern-drawn deck and name nothing useful.
+	if !isShippedTemplateFile(path) {
+		semantic.NoteNarrowLayoutBreadth(cr, input, analysis)
+	}
 	// A bound slide replaces the drawn one applyDefaults already filled, so
 	// the deck-level source default is applied to it here: a native table or
 	// chart cites meta.source like the drawn exhibit it stands in for.
@@ -57,4 +67,17 @@ func hasNamedLayout(ir *semantic.DeckIR) bool {
 		}
 	}
 	return false
+}
+
+// isShippedTemplateFile reports whether the template at path is one of the
+// templates embedded in the binary, byte for byte. The name alone does not
+// say: the shipped files also sit in templates dirs, where a caller may keep
+// an edited file under a shipped name.
+func isShippedTemplateFile(path string) bool {
+	embedded, err := fs.ReadFile(templates.Embedded, trimTemplateExt(filepath.Base(path))+".pptx")
+	if err != nil {
+		return false
+	}
+	onDisk, err := os.ReadFile(path) // #nosec G304 G703 -- the template path generation already resolved and base_dir-checked
+	return err == nil && bytes.Equal(onDisk, embedded)
 }

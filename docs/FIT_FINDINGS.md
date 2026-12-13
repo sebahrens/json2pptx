@@ -3929,7 +3929,7 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides.
 
 - **Severity:** review
-- **When emitted:** template-aware compile finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a title-only layout) and the field to set; details.field is `layout`. Info only: never blocks, not promoted by strict validation.
+- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a title-only layout) and the field to set; details.field is `layout`. Info only: never blocks, not promoted by strict validation.
 - **Action:** Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it. Ignore the finding when one layout is the deck's design on purpose.
 
 ### `SEMANTIC_LAYOUT_ROUTE`
