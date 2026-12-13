@@ -57,16 +57,7 @@ func colourFamilyOf(name string) string {
 // layout's master and background, which parsing alone leaves empty.
 func buildLayoutFamilies(layouts []types.LayoutMetadata, profile *template.TemplateProfile) []LayoutFamilyReport {
 	menu := semantic.TemplateLayoutsFor(&types.TemplateAnalysis{Layouts: layouts})
-	kindsOfName := map[string][]string{}
-	for kind, names := range menu.ByKind {
-		for _, n := range names {
-			kindsOfName[n] = append(kindsOfName[n], kind)
-		}
-	}
-	titleOnly := map[string]bool{}
-	for _, n := range menu.TitleOnly {
-		titleOnly[n] = true
-	}
+	kindsOfName, titleOnly := menuIndexes(menu)
 
 	master := map[string]string{}
 	background := map[string]string{}
@@ -141,4 +132,20 @@ func buildLayoutFamilies(layouts []types.LayoutMetadata, profile *template.Templ
 		out = append(out, g.report)
 	}
 	return out
+}
+
+// menuIndexes inverts the template-layout menu: the kinds each layout name
+// takes and the set of title-only layout names.
+func menuIndexes(menu semantic.TemplateLayoutMenu) (map[string][]string, map[string]bool) {
+	kindsOfName := map[string][]string{}
+	for kind, names := range menu.ByKind {
+		for _, n := range names {
+			kindsOfName[n] = append(kindsOfName[n], kind)
+		}
+	}
+	titleOnly := map[string]bool{}
+	for _, n := range menu.TitleOnly {
+		titleOnly[n] = true
+	}
+	return kindsOfName, titleOnly
 }

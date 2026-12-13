@@ -533,7 +533,7 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 		// No template anywhere: nothing to render on. Report what does not
 		// depend on one and say that the rest did not run.
 		eval.TemplateSource = ""
-		eval.Diagnostics, eval.Waivers = templateFreeDiagnostics(compileResult, mc.templatesDir)
+		eval.Diagnostics = templateFreeDiagnostics(compileResult, mc.templatesDir)
 		return eval
 	}
 
@@ -684,7 +684,7 @@ func (mc *mcpConfig) specTrialRunner(ctx context.Context, request mcp.CallToolRe
 // meta.template, because render refuses such a spec. No fit finding is
 // measured: geometry on no template is not a measurement
 // (go-slide-creator-yg9p9).
-func templateFreeDiagnostics(cr *semantic.CompileResult, templatesDir string) ([]semanticDiagnostic, []findingWaiver) {
+func templateFreeDiagnostics(cr *semantic.CompileResult, templatesDir string) []semanticDiagnostic {
 	var diags []semanticDiagnostic
 	for _, d := range cr.Diagnostics {
 		diags = append(diags, semanticDiagFromCompile(d))
@@ -692,7 +692,7 @@ func templateFreeDiagnostics(cr *semantic.CompileResult, templatesDir string) ([
 	missing := semanticTemplateDiagnostic("", templatesDir, diagnostics.CodeTemplateNotFound, errTemplateNameNotFound)
 	missing.Message = "no template: the spec pins none, the call names none and meta.archetype is unset; set meta.template, pass the template argument (CLI: --template), or pass template_path"
 	diags = append(diags, semanticDiagFromCompile(*missing))
-	return diags, nil
+	return diags
 }
 
 // deckSpecEnvelopeResponse is the validate_deck_spec envelope plus the deck
