@@ -148,6 +148,11 @@ func (ctx *singlePassContext) nativeImageContrastExclusions(slide *slideXML, spe
 				excluded[index] = true // the layout-background passes skip it
 				continue
 			}
+			// No ink reads across all of it, but a title left in a template ink
+			// that fails against the picture's mean is worse than the best
+			// available one: judge it against the mean and still warn
+			// (go-slide-creator-zpmwi).
+			judged[index] = region.Mean
 			excluded[index] = true
 			ctx.emitFitFinding(nativeImageMixedRegionFinding(path, item.PlaceholderID, region))
 			continue
