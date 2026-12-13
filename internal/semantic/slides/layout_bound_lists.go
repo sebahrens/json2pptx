@@ -42,7 +42,7 @@ func nextStepsSlots(in Input) ([]slotField, int, bool) {
 		f.Bullets = nil
 		f.ExtraSem = []string{"." + NextStepsDecisionsField(in.Body)}
 	}
-	return []slotField{f}, 0, true
+	return listFields(f)
 }
 
 // agendaSlots maps the sections onto the body slot. A marked current section
@@ -69,7 +69,40 @@ func agendaSlots(in Input) ([]slotField, int, bool) {
 			f.Groups = append(f.Groups, g)
 		}
 	}
-	return []slotField{f}, 0, true
+	return listFields(f)
+}
+
+// AgendaSubtitledKind is the catalog key of an agenda with more subtitled
+// sections than the drawn rows hold, bound to a plain content layout.
+const AgendaSubtitledKind = "agenda_subtitled"
+
+// agendaDrawnSubtitledMax is how many sections with subtitles the drawn
+// agenda keeps them for; past it the subtitles are left off with a blocking
+// BODY_TOO_LONG on the shipped templates (go-slide-creator-1m4sv).
+const agendaDrawnSubtitledMax = 5
+
+// AgendaSubtitledOverDrawn reports an agenda whose subtitled sections are more
+// than the drawn rows hold.
+func AgendaSubtitledOverDrawn(body map[string]any) bool {
+	sections := AgendaSections(body)
+	if len(sections) <= agendaDrawnSubtitledMax {
+		return false
+	}
+	for _, s := range sections {
+		if s.Subtitle != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// agendaSubtitledSlots is agendaSlots for the agenda the drawn rows cannot
+// hold.
+func agendaSubtitledSlots(in Input) ([]slotField, int, bool) {
+	if !AgendaSubtitledOverDrawn(in.Body) {
+		return nil, 0, false
+	}
+	return agendaSlots(in)
 }
 
 // checklistSlots maps a checklist with no states onto the body slot: each
@@ -109,9 +142,9 @@ func checklistSlots(in Input) ([]slotField, int, bool) {
 	}
 	if detailed {
 		// Each requirement is a bold header over its detail.
-		return []slotField{{Slot: "body", Sem: ".items", Groups: groups}}, 0, true
+		return listFields(slotField{Slot: "body", Sem: ".items", Groups: groups})
 	}
-	return []slotField{{Slot: "body", Sem: ".items", Bullets: bullets}}, 0, true
+	return listFields(slotField{Slot: "body", Sem: ".items", Bullets: bullets})
 }
 
 // closingAsksSlots maps a closing slide's asks onto the body slot as one list,
@@ -125,5 +158,16 @@ func closingAsksSlots(in Input) ([]slotField, int, bool) {
 	if subtitle := strField(in.Body, "subtitle"); subtitle != "" {
 		f.Text, f.ExtraSem = subtitle, []string{".subtitle"}
 	}
-	return []slotField{f}, 0, true
+	return listFields(f)
+}
+
+// listFields is the one body field a list kind binds, or no binding when the
+// list is over the body word budget: the drawn rows hold it, the body
+// placeholder would be a text wall (go-slide-creator-vy4az).
+func listFields(f slotField) ([]slotField, int, bool) {
+	fs := []slotField{f}
+	if overWordBudget(fs) {
+		return nil, 0, false
+	}
+	return fs, 0, true
 }

@@ -193,3 +193,16 @@ func TestHintKindAliasesForTitleAndClosing(t *testing.T) {
 		}
 	}
 }
+
+// A closing slide's asks are drawn as the numbered rows even where the template
+// has no content layout to bind them to: the plain compile is three lines under
+// a heading, a blocking SLIDE_NEARLY_EMPTY (go-slide-creator-uov2r).
+func TestClosingAsksAreDrawnWhenNoContentLayoutExists(t *testing.T) {
+	input, result := compileOne(t, KindClosing, map[string]any{"title": "Thank you", "subtitle": "Questions welcome", "bullets": []any{"Approve budget", "Confirm sponsor"}})
+	if BindKindLayouts(result, input, nil) != 1 || input.Slides[0].Pattern == nil {
+		t.Fatalf("closing asks not drawn as rows: %+v", input.Slides[0])
+	}
+	if got := input.Slides[0].Takeaway; got != "Questions welcome" {
+		t.Errorf("takeaway = %q, want the subtitle as the band", got)
+	}
+}

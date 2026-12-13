@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -216,9 +217,28 @@ func numberedListFinding(slideIdx int, path string, bullets []string) *patterns.
 	}
 }
 
-// countWords returns the number of whitespace-separated tokens in s.
+// countWords returns the number of words in s: whitespace-separated tokens,
+// where a run of Han, kana or full-width characters counts one word per two
+// characters, as a text written without spaces has no tokens to count
+// (go-slide-creator-o8okz).
 func countWords(s string) int {
-	return len(strings.Fields(s))
+	n := 0
+	for _, tok := range strings.Fields(s) {
+		wide, other := 0, false
+		for _, r := range tok {
+			switch {
+			case unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana) || (r >= 0xFF00 && r <= 0xFFEF) || (r >= 0x3000 && r <= 0x303F):
+				wide++
+			default:
+				other = true
+			}
+		}
+		n += (wide + 1) / 2
+		if other || wide == 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // countBulletWords sums word counts across a bullet list.

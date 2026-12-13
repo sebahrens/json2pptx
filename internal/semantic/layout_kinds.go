@@ -99,7 +99,7 @@ func BindableKind(kind string) bool { return slides.BindableKind(kind) }
 // a pattern or layout override, or that a required layout claims, keeps what
 // it has. It returns the number of slides moved onto a layout.
 func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, cat slides.KindLayouts) int {
-	if result == nil || result.IR == nil || input == nil || len(cat) == 0 || len(input.Slides) != len(result.IR.Slides) {
+	if result == nil || result.IR == nil || input == nil || len(input.Slides) != len(result.IR.Slides) {
 		return 0
 	}
 	ir := result.IR
@@ -111,13 +111,21 @@ func BindKindLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 	for i := range ir.Slides {
 		si := &ir.Slides[i]
 		kind := string(si.Kind)
-		if kind == string(KindClosing) && len(cat[kind]) == 0 && slides.ClosingHasBullets(si.Body) {
+		if kind == string(KindClosing) && (len(cat[kind]) == 0 || onlyImplicit(cat[kind])) && slides.ClosingHasBullets(si.Body) {
 			// A closing slide's asks on the template's content layout, or as
 			// the drawn numbered rows when that layout would leave the page
 			// empty (go-slide-creator-rb3e5).
 			kind = closingAsksKind
 		}
-		if len(cat[kind]) == 0 || si.Override != (slides.Composition{}) || claimed[i] {
+		if kind == string(KindAgenda) && len(cat[kind]) == 0 && slides.AgendaSubtitledOverDrawn(si.Body) {
+			// Subtitled sections the drawn rows cannot hold go to the
+			// template's content layout rather than lose their subtitles
+			// (go-slide-creator-1m4sv).
+			kind = slides.AgendaSubtitledKind
+		}
+		// A closing slide's asks are drawn as rows when the template has no
+		// content layout to bind them to (go-slide-creator-uov2r).
+		if (len(cat[kind]) == 0 && kind != closingAsksKind) || si.Override != (slides.Composition{}) || claimed[i] {
 			continue
 		}
 		slideCat, ok := slideKindCatalog(ir, si, kind, cat)

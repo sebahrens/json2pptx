@@ -275,7 +275,7 @@ func textList(desc string) payloadField {
 func compositionFields() map[string]payloadField {
 	return map[string]payloadField{
 		"pattern": strField("Optional composition override: one of this kind's alternative patterns (list_slide_kinds fields:[compositions]). Anything else is ignored and reported as SEMANTIC_PATTERN_NOT_AVAILABLE."),
-		"layout":  strField("Optional composition override: one of this kind's alternative layouts (list_slide_kinds fields:[compositions]). Anything else is ignored and reported as SEMANTIC_PATTERN_NOT_AVAILABLE."),
+		"layout":  strField("Layout override: one of this kind's compositions (list_slide_kinds fields:[compositions]) or a template layout name (list_slide_kinds template). Else SEMANTIC_PATTERN_NOT_AVAILABLE."),
 	}
 }
 

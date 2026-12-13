@@ -170,3 +170,76 @@ func TestImplicitQuoteAndBigNumberFoldWhatTheLayoutLacks(t *testing.T) {
 		t.Fatalf("kpi: layout %q %+v", input.Slides[0].LayoutID, routeFinding(result))
 	}
 }
+
+// A cover layout whose canonical type is unset but whose tag says title-slide
+// is no column layout, and a column with no type size is still measured
+// (go-slide-creator-d2u9l).
+func TestImplicitSkipsTaggedCoverAndMeasuresUnsizedColumns(t *testing.T) {
+	body := func(id string, idx int) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Index: idx, Type: types.PlaceholderBody, MaxChars: 900,
+			Bounds: types.BoundingBox{Width: 4000000, Height: 450000}}
+	}
+	cover := implicitLayout1("slideLayout2", "Title Slide-H-Blk-2", body("kicker", 1), body("sub", 2))
+	cover.Tags = []string{"title-slide"}
+	if cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{cover}}); len(cat) != 0 {
+		t.Fatalf("a title-slide layout took kinds: %+v", cat)
+	}
+	plain := implicitLayout1("slideLayout3", "Two strips", body("a", 1), body("b", 2))
+	cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{plain}})
+	got := cat["prose_2col"]
+	if len(got) != 1 || got[0].Boxes["body"].Pt == 0 {
+		t.Fatalf("an unsized column is not measured: %+v", got)
+	}
+}
+
+// A closing slide takes the template's ending layout, a title-family page,
+// rather than a body layout where its subtitle would be a lone bullet; asks
+// still go through the drawn rows or the content layout
+// (go-slide-creator-cppu2).
+func TestImplicitClosingTakesTheEndingLayout(t *testing.T) {
+	body := types.PlaceholderInfo{ID: "body", Index: 1, Type: types.PlaceholderBody, MaxChars: 600}
+	ending := implicitLayout1("slideLayout27", "Ending Slide (Logo)")
+	ending.Tags = []string{"title-slide"}
+	content := implicitLayout1("slideLayout7", "U State Custom Slide", body)
+	content.Tags = []string{"content"}
+	cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{content, ending}})
+	if got := cat["closing"]; len(got) != 1 || got[0].LayoutID != "slideLayout27" {
+		t.Fatalf("closing layouts = %+v, want the ending layout", got)
+	}
+	input, result := compileOne(t, KindClosing, map[string]any{"title": "Questions", "subtitle": "Position paper"})
+	if BindKindLayouts(result, input, cat) != 1 || input.Slides[0].LayoutID != "slideLayout27" || input.Slides[0].SlideType != "title" {
+		t.Fatalf("closing slide = %+v", input.Slides[0])
+	}
+	input, result = compileOne(t, KindClosing, map[string]any{"title": "Next", "bullets": []any{"Approve", "Confirm"}})
+	BindKindLayouts(result, input, cat)
+	if input.Slides[0].LayoutID == "slideLayout27" {
+		t.Error("closing asks were placed on the ending layout, which has no body for them")
+	}
+}
+
+// A one-body statement layout sets the statement and its context in one
+// style, so a statement with a context stays drawn (big display type over a
+// small muted line), and a statement that would need shrinking to fit does too
+// (go-slide-creator-hy6ix).
+func TestImplicitOneBodyStatementStaysDrawnWithContextOrShrink(t *testing.T) {
+	body := types.PlaceholderInfo{ID: "body", Index: 1, Type: types.PlaceholderBody, FontSize: 2800, FontFamily: "Arial", MaxChars: 600,
+		Bounds: types.BoundingBox{X: 500000, Y: 1500000, Width: 5000000, Height: 2000000}}
+	lm := types.LayoutMetadata{ID: "slideLayout5", Name: "Statement", Tags: []string{"statement"}, Placeholders: []types.PlaceholderInfo{body}}
+	cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{lm}})
+	if len(cat["big_statement"]) != 1 {
+		t.Fatalf("statement layout not derived: %+v", cat)
+	}
+	input, result := compileOne(t, KindBigStatement, map[string]any{"statement": "Great delivery is a habit.", "context": "Our operating principle"})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Error("a statement with context was folded into one body")
+	}
+	input, result = compileOne(t, KindBigStatement, map[string]any{"statement": "Great delivery is a habit."})
+	if BindKindLayouts(result, input, cat) != 1 {
+		t.Errorf("a short statement was not bound: %+v", routeFinding(result))
+	}
+	long := "Do we remain an office-first employer, or do we become a neighbourhood-first one, with staff based in the estates they serve and a small shared hub in place of the head office?"
+	input, result = compileOne(t, KindBigStatement, map[string]any{"statement": long})
+	if BindKindLayouts(result, input, cat) != 0 {
+		t.Error("a statement that needs shrinking was bound")
+	}
+}

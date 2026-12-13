@@ -57,6 +57,48 @@ type KindLayout struct {
 	// stat column's description body left empty leaves the designer's column
 	// half empty, which the drawn figures avoid.
 	Required []string
+	// BandBottom is the lowest edge text may reach on a slide that carries a
+	// takeaway and / or a source line: the generator cuts every content
+	// frame to it. It is nil where the layout's frames are not known.
+	BandBottom func(takeaway string, hasSource bool) (limit int64, ok bool)
+}
+
+// withoutFillGate is the layout with the share of its frame the text must fill
+// waived, in a copy of its boxes.
+func (l KindLayout) withoutFillGate() KindLayout {
+	boxes := make(map[string]SlotBox, len(l.Boxes))
+	for slot, b := range l.Boxes {
+		b.MinFill, b.MinInk = 0, 0
+		boxes[slot] = b
+	}
+	l.Boxes = boxes
+	return l
+}
+
+// BelowBand is the layout with its measured boxes cut to the frame left
+// under a takeaway band and source line, as the generator cuts the
+// placeholders (go-slide-creator-4hh6d): text is fitted, filled and raised
+// against the frame it will have.
+func (l KindLayout) BelowBand(takeaway string, hasSource bool) KindLayout {
+	if l.BandBottom == nil || (takeaway == "" && !hasSource) || len(l.Boxes) == 0 {
+		return l
+	}
+	limit, ok := l.BandBottom(takeaway, hasSource)
+	if !ok {
+		return l
+	}
+	boxes := make(map[string]SlotBox, len(l.Boxes))
+	for slot, b := range l.Boxes {
+		if bottom := b.YEMU + b.HeightEMU; b.YEMU < limit && bottom > limit {
+			if b.FillEMU == 0 {
+				b.FillEMU = b.HeightEMU
+			}
+			b.HeightEMU = limit - b.YEMU
+		}
+		boxes[slot] = b
+	}
+	l.Boxes = boxes
+	return l
 }
 
 // NativeChartTypes are the chart types the generator writes as editable
@@ -175,7 +217,10 @@ var kindBinders = map[string]kindBinder{
 	"prose_2col":    {columns: true, extract: proseSlots},
 	"next_steps":    {extract: nextStepsSlots},
 	"agenda":        {extract: agendaSlots},
-	"checklist":     {extract: checklistSlots},
+	// agenda_subtitled is a subtitled agenda the drawn rows cannot hold, on
+	// the template's plain content layout; the implicit catalog derives it.
+	AgendaSubtitledKind: {extract: agendaSubtitledSlots},
+	"checklist":         {extract: checklistSlots},
 	// closing_asks is a closing slide's bullets on the template's own content
 	// layout; the implicit catalog derives it, never a template hint.
 	"closing_asks": {extract: closingAsksSlots},
@@ -529,6 +574,15 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	if !bindable || len(candidates) == 0 {
 		return out
 	}
+	if only != "" {
+		// The author named this layout: how full the text leaves its frame
+		// is their call, only a text that does not fit is a miss
+		// (go-slide-creator-0asdh).
+		candidates = slices.Clone(candidates)
+		for i := range candidates {
+			candidates[i] = candidates[i].withoutFillGate()
+		}
+	}
 	if in.Title == "" && kind == "agenda" {
 		in.Title = AgendaDefaultTitle
 	}
@@ -543,7 +597,9 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	authored := fields
 	bestMisses, bestUnused := -1, -1
 	var fit BindOutcome
+	hasSource := strField(in.Body, "source") != ""
 	for _, l := range candidates {
+		l = l.BelowBand(in.Takeaway, hasSource)
 		fields, folded := foldMissingSlots(l, kind, mergeTextSlots(l, authored))
 		fields, folded = foldChartInsight(l, kind, in, fields, folded)
 		missing, other := layoutMisfit(l, fields, binder, count)
@@ -725,7 +781,10 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 	case "stat":
 		f.foldIntoLead("context", "label")
 	case "big_statement":
-		f.foldIntoLead("context", "statement")
+		// A context folded under the statement would be a second paragraph
+		// of the same size and weight, and the drawn statement's small muted
+		// context line is lost: a layout with one body keeps the slide drawn
+		// (go-slide-creator-hy6ix).
 	case "kpi_snapshot":
 		f.foldKPI()
 	case "title":
@@ -851,12 +910,32 @@ const bodyWordBudget = 80
 func groupWords(gs []deckinput.BulletGroupInput) int {
 	n := 0
 	for _, g := range gs {
-		n += len(strings.Fields(g.Header)) + len(strings.Fields(g.Body))
+		n += scriptWords(g.Header) + scriptWords(g.Body)
 		for _, b := range g.Bullets {
-			n += len(strings.Fields(b))
+			n += scriptWords(b)
 		}
 	}
 	return n
+}
+
+// fieldWords counts the words a text field puts in its slot.
+func fieldWords(f slotField) int {
+	n := scriptWords(f.Text) + groupWords(f.Groups)
+	for _, b := range f.Bullets {
+		n += scriptWords(b)
+	}
+	return n
+}
+
+// overWordBudget reports a list that would be a text wall in the body
+// placeholder: it trips BODY_TOO_LONG there, where the drawn rows do not
+// (go-slide-creator-vy4az).
+func overWordBudget(fs []slotField) bool {
+	n := 0
+	for _, f := range fs {
+		n += fieldWords(f)
+	}
+	return n > bodyWordBudget
 }
 
 // foldPoints sets an executive summary's points as one list in a layout with a
@@ -1077,6 +1156,21 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 		fits, _ = box.Fits(fieldParagraphs(f))
 	}
 	if !fits {
+		if box.MinFill > 0 || box.MinInk > 0 {
+			// Say which: text that would fit a frame it leaves mostly empty
+			// is not "too small" (go-slide-creator-0asdh).
+			open := box
+			open.MinFill, open.MinInk = 0, 0
+			var holds bool
+			if len(f.Groups) > 0 && f.Text == "" && len(f.Bullets) == 0 {
+				holds, _ = open.FitsGroups(f.Groups)
+			} else {
+				holds, _ = open.Fits(fieldParagraphs(f))
+			}
+			if holds {
+				return fmt.Sprintf("slot %q is much larger than the slide's text, which would leave it mostly empty; the drawn form reads fuller", f.Slot)
+			}
+		}
 		return fmt.Sprintf("slot %q is too small for the slide's text at a readable size", f.Slot)
 	}
 	return ""

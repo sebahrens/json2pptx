@@ -3,6 +3,7 @@ package slides
 import (
 	"math"
 	"strings"
+	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/textfit"
@@ -15,7 +16,14 @@ import (
 // a slot a template's hints declare keeps its max_chars.
 type SlotBox struct {
 	WidthEMU, HeightEMU int64
-	Font                string
+	// FillEMU is the height the fill tests are judged against when the frame
+	// was cut for a band (0 = HeightEMU): a list that leaves the page empty
+	// does so whether or not a takeaway sits under it.
+	FillEMU int64
+	// YEMU is the frame's top edge; with HeightEMU it says how much of the
+	// frame a takeaway or source band takes (KindLayout.BelowBand).
+	YEMU int64
+	Font string
 	// Pt is the placeholder's own type size; text may shrink to
 	// slotShrinkFloor of it, never under slotMinPt.
 	Pt float64
@@ -36,6 +44,9 @@ type SlotBox struct {
 	// DensityPt makes the start size follow the generator's body policy for
 	// the paragraph count (bodySizeForDensity) instead of Pt.
 	DensityPt bool
+	// NoShrink keeps the text at the placeholder's own size: a display
+	// statement set at 70% of its size is body text.
+	NoShrink bool
 	// SpaceToFill lets a short list be spaced (paragraph_space) to fill its
 	// frame; a column of lead and support lines keeps its own spacing.
 	SpaceToFill bool
@@ -62,7 +73,7 @@ func NewSlotBox(ph types.PlaceholderInfo, singleLine bool) (SlotBox, bool) {
 	if ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
 		return SlotBox{}, false
 	}
-	return SlotBox{WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, Font: ph.FontFamily, Pt: float64(ph.FontSize) / 100, SingleLine: singleLine}, true
+	return SlotBox{WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, YEMU: ph.Bounds.Y, Font: ph.FontFamily, Pt: float64(ph.FontSize) / 100, SingleLine: singleLine}, true
 }
 
 // Fits reports whether the paragraphs fit the box at a size between the
@@ -194,6 +205,13 @@ func (b SlotBox) measure() int64 {
 	return int64(float64(b.WidthEMU-2*slotInsetXEMU-b.BulletIndentEMU) * slotWidthSlack)
 }
 
+func (b SlotBox) fillHeightPt() float64 {
+	if b.FillEMU > 0 {
+		return float64(b.FillEMU-2*slotInsetYEMU) / types.EMUPerPoint
+	}
+	return b.heightPt()
+}
+
 func (b SlotBox) heightPt() float64 {
 	return float64(b.HeightEMU-2*slotInsetYEMU) / types.EMUPerPoint
 }
@@ -236,12 +254,13 @@ func (b SlotBox) planStack(n, gaps int, base func(pt float64) float64, used func
 	finish := func(pt, h, widest float64) (bool, float64, float64) {
 		gap := base(pt)
 		reach := func(h float64) bool {
-			if h < b.MinFill*height {
+			fillH := b.fillHeightPt()
+			if h < b.MinFill*fillH {
 				return false
 			}
 			// The ink box (widest line by height) must cover a share of the
 			// frame: five short lines in a wide frame read as an empty page.
-			return b.MinInk <= 0 || widest/float64(width)*(h/height) >= b.MinInk
+			return b.MinInk <= 0 || widest/float64(width)*(h/fillH) >= b.MinInk
 		}
 		if b.SpaceToFill && b.MinFill > 0 && gaps > 0 && h < listTargetFill*height {
 			gap = min(gap+(listTargetFill*height-h)/float64(gaps), max(pt*listMaxSpace, base(pt)))
@@ -267,6 +286,9 @@ func (b SlotBox) planStack(n, gaps int, base func(pt float64) float64, used func
 		// A big figure in a narrow column is set smaller by the render's own fit
 		// (go-slide-creator-fdjlj): it stays a headline figure down to this share.
 		shrink = figureShrinkFloor
+	}
+	if b.NoShrink {
+		shrink = 1
 	}
 	floor := max(start*shrink, slotMinPt)
 	if floor > start {
@@ -372,4 +394,26 @@ func (b SlotBox) ListPlanGroups(groups []deckinput.BulletGroupInput) (raisePt, s
 func (b SlotBox) FitsGroups(groups []deckinput.BulletGroupInput) (bool, float64) {
 	ok, pt, _ := b.planGroups(groups)
 	return ok, pt
+}
+
+// scriptWords counts the words of s as the fit findings do: whitespace-
+// separated tokens, a run of Han, kana or full-width characters counting one
+// word per two characters (go-slide-creator-o8okz).
+func scriptWords(s string) int {
+	n := 0
+	for _, tok := range strings.Fields(s) {
+		wide, other := 0, false
+		for _, r := range tok {
+			if unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana) || (r >= 0xFF00 && r <= 0xFFEF) || (r >= 0x3000 && r <= 0x303F) {
+				wide++
+			} else {
+				other = true
+			}
+		}
+		n += (wide + 1) / 2
+		if other || wide == 0 {
+			n++
+		}
+	}
+	return n
 }

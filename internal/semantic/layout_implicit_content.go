@@ -116,6 +116,11 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		if ph.ID != slot {
 			l.Actual[slot] = ph.ID
 		}
+		if ph.FontSize <= 0 {
+			// No type size of its own: measured at the body default, not
+			// left unbounded (go-slide-creator-qnql8).
+			ph.FontSize = unknownBodyFontSize
+		}
 		if box, ok := slides.NewSlotBox(ph, false); ok {
 			box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt, box.SpaceToFill = 0.4, bulletIndentEMU, listMinFill, true, true
 			box.MinInk = listMinInk
@@ -162,7 +167,18 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, cat slides.KindLa
 		if al, abodies := pick("agenda", 1, true); al != nil {
 			add("agenda", text(entry(al), "body", abodies[0]))
 		} else {
-			add("agenda", l)
+			// A plain page of text reads worse than the drawn numbered rows
+			// (an unnumbered list on a third of the page,
+			// go-slide-creator-qnql8): only an agenda the rows cannot hold
+			// without dropping the subtitles takes it, with the fill test
+			// waived (go-slide-creator-1m4sv).
+			sub := l
+			sub.Boxes = map[string]slides.SlotBox{}
+			for slot, box := range l.Boxes {
+				box.MinFill, box.MinInk = 0, 0
+				sub.Boxes[slot] = box
+			}
+			add(slides.AgendaSubtitledKind, sub)
 		}
 	}
 	return cat

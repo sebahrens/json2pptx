@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -135,6 +136,8 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		implicitLayoutBindings(lm, secondary, add)
 	}
 	cat = implicitContentBindings(analysis, cat)
+	cat = implicitClosingBindings(analysis, onPrimary, cat)
+	withBandBottom(analysis, cat)
 	if cat != nil {
 		slides.SortedKindLayouts(cat)
 	}
@@ -150,6 +153,12 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(k
 	}
 	switch lm.CanonicalType {
 	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
+		return
+	}
+	// A layout the classifier tags as a cover, divider or closing page is one
+	// even where its canonical type is unset: its text strips are not columns
+	// (go-slide-creator-d2u9l).
+	if hasTag(lm, "title-slide") || hasTag(lm, "section-header") || hasTag(lm, "closing") {
 		return
 	}
 	s := shapeOf(lm)
@@ -270,6 +279,12 @@ func implicitBodyColumns(l slides.KindLayout, bodies []types.PlaceholderInfo) sl
 // share of it, since two short points in two tall columns leave the page
 // empty, which the drawn rows avoid.
 func withColumnBox(l slides.KindLayout, slot string, ph types.PlaceholderInfo) slides.KindLayout {
+	// A placeholder with no type size of its own is measured at the body
+	// default, not left unbounded: a half-inch strip must not accept a page
+	// of text (go-slide-creator-d2u9l).
+	if ph.FontSize <= 0 {
+		ph.FontSize = unknownBodyFontSize
+	}
 	if box, ok := slides.NewSlotBox(ph, false); ok {
 		box.ParaGap, box.BulletIndentEMU, box.MinFill, box.DensityPt = 0.4, bulletIndentEMU, columnMinFill, true
 		if l.Boxes == nil {
@@ -280,6 +295,10 @@ func withColumnBox(l slides.KindLayout, slot string, ph types.PlaceholderInfo) s
 	}
 	return l
 }
+
+// unknownBodyFontSize is the type size (1/100 pt) a column box is measured at
+// when its placeholder carries none.
+const unknownBodyFontSize = 1800
 
 // kindBinding is one kind a layout serves and the layout entry that carries
 // its slot names.
@@ -407,6 +426,7 @@ func taggedKindLayout(base slides.KindLayout, pairs [][2]any) slides.KindLayout 
 		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
 			single := strings.HasSuffix(slot, "value")
 			if box, ok := slides.NewSlotBox(ph, single); ok {
+				box.NoShrink = slot == "statement"
 				if l.Boxes == nil {
 					l.Boxes = map[string]slides.SlotBox{}
 				}
@@ -653,4 +673,26 @@ func bodyUnderSideArtwork(lm *types.LayoutMetadata, slideWidth int64) bool {
 		}
 	}
 	return false
+}
+
+// withBandBottom tells each derived layout where the generator cuts its
+// content frames on a slide with a takeaway band or source line, so the text
+// is measured against the frame it will have (go-slide-creator-4hh6d).
+func withBandBottom(analysis *types.TemplateAnalysis, cat slides.KindLayouts) {
+	byID := map[string]*types.LayoutMetadata{}
+	for i := range analysis.Layouts {
+		byID[analysis.Layouts[i].ID] = &analysis.Layouts[i]
+	}
+	for _, list := range cat {
+		for i := range list {
+			lm := byID[list[i].LayoutID]
+			if lm == nil || !list[i].Implicit {
+				continue
+			}
+			list[i].BandBottom = func(takeaway string, hasSource bool) (int64, bool) {
+				frame := template.ResolveChromeFrameForTakeaway(lm, nil, analysis.SlideWidth, analysis.SlideHeight, takeaway, hasSource)
+				return frame.Content.Bottom(), frame.Fits
+			}
+		}
+	}
 }

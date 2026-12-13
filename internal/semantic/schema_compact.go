@@ -77,7 +77,7 @@ var compactUniversalDescriptions = map[string]string{
 	"notes":   "Speaker notes.",
 	"source":  "Source line under the content.",
 	"pattern": "Composition override: a pattern from this kind's compositions.",
-	"layout":  "Composition override: a layout from this kind's compositions.",
+	"layout":  "Layout override: a compositions entry or a template layout name.",
 }
 
 // kindFieldAliases maps each alias field of a kind to its canonical field: the

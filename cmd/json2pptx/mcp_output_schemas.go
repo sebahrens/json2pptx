@@ -2915,13 +2915,15 @@ var outputSchemaListSlideKinds = json.RawMessage(`{
           "compositions":    {"type": "array", "description": "Supported pattern/layout overrides; present only when fields includes compositions.", "items": {"type": "object", "properties": {"pattern": {"type": "string"}, "layout": {"type": "string"}, "reason": {"type": "string"}}}},
           "budgets":         {"type": "array", "description": "Per-field text budgets; present only when template is given or fields includes budgets. title, subtitle and takeaway are measured (the template's own placeholders and takeaway band, or the tightest across the shipped templates); the rest are fixed on every template.", "items": {"type": "object", "properties": {"field": {"type": "string", "description": "Payload path under the slide; [] marks a list entry and + joins fields sharing one budget."}, "max_chars": {"type": "integer"}, "max_chars_per_line": {"type": "integer", "description": "A title's conservative single-line width."}, "max_lines": {"type": "integer"}, "min_items": {"type": "integer"}, "max_items": {"type": "integer"}, "basis": {"type": "string", "enum": ["measured", "fixed"]}, "note": {"type": "string"}}, "required": ["field", "basis"]}},
           "layout_slots":    {"type": "string", "description": "Present when kinds are named and the kind can bind to a template layout: the slot names a layout_hints entry declares (N from 1). The template's own layouts are used when they fit, hinted or not; SEMANTIC_LAYOUT_ROUTE says the route."},
+          "template_layouts": {"type": "array", "items": {"type": "string"}, "description": "With template and kinds or compositions: the template's own layouts a slide of this kind binds to; name one in the slide's layout."},
           "composed_example": {"type": "object", "description": "raw_json2pptx row only, present when kinds names raw_json2pptx: a copy-ready DeckSpec slide whose compose envelope places several supporting regions (dominant chart, KPI region, timeline footer) that prove one title on one slide."}
         },
         "required": ["kind", "summary"]
       }
     },
     "detail": {"type": "string", "description": "Catalogue only: how to fetch a chosen kind's example, fields and budgets."},
-    "brief_note": {"type": "string", "description": "Present with fields:[brief]: the fields every kind takes, named once."}
+    "brief_note": {"type": "string", "description": "Present with fields:[brief]: the fields every kind takes, named once."},
+    "title_only_layouts": {"type": "array", "items": {"type": "string"}, "description": "With template and kinds or compositions: the template's title-only layouts; any pattern-drawn slide takes one by name in layout."}
   },
   "required": ["slide_kinds", "takeaway_budget"]
 }`)

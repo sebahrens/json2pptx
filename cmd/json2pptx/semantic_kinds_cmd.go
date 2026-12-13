@@ -23,6 +23,7 @@ type semanticKindsResult struct {
 	SlideKinds     []slideKindListEntry  `json:"slide_kinds"`
 	TakeawayBudget map[string]any        `json:"takeaway_budget,omitempty"`
 	BudgetBasis    *slideKindBudgetBasis `json:"budget_basis,omitempty"`
+	TitleOnly      []string              `json:"title_only_layouts,omitempty"`
 }
 
 // semanticKindSummary is one row of `semantic kinds --format json`: the
@@ -97,12 +98,13 @@ func runSemanticKinds() error {
 		}
 		if *jsonOutput {
 			return printJSONIndent(map[string]any{
-				"slide_kind":      catalogue.SlideKinds[0],
-				"takeaway_budget": catalogue.TakeawayBudget,
-				"budget_basis":    catalogue.BudgetBasis,
+				"slide_kind":         catalogue.SlideKinds[0],
+				"takeaway_budget":    catalogue.TakeawayBudget,
+				"budget_basis":       catalogue.BudgetBasis,
+				"title_only_layouts": catalogue.TitleOnly,
 			})
 		}
-		return writeSemanticKindDetail(os.Stdout, catalogue.SlideKinds[0], catalogue.TakeawayBudget, catalogue.BudgetBasis)
+		return writeSemanticKindDetail(os.Stdout, catalogue.SlideKinds[0], catalogue.TakeawayBudget, catalogue.BudgetBasis, catalogue.TitleOnly)
 	}
 
 	if *jsonOutput {
@@ -195,7 +197,7 @@ var danglingWords = map[string]bool{
 // text: what it is for, each field with its type and budget, the compositions
 // its pattern/layout override accepts, and an example slide to paste under
 // `slides:`.
-func writeSemanticKindDetail(w io.Writer, k slideKindListEntry, takeawayBudget map[string]any, basis *slideKindBudgetBasis) error {
+func writeSemanticKindDetail(w io.Writer, k slideKindListEntry, takeawayBudget map[string]any, basis *slideKindBudgetBasis, titleOnly []string) error {
 	fmt.Fprintf(w, "%s — %s\n\n", k.Kind, k.Summary)
 	if len(k.RequiredFields) > 0 {
 		fmt.Fprintf(w, "Required: %s\n", strings.Join(k.RequiredFields, ", "))
@@ -262,6 +264,13 @@ func writeSemanticKindDetail(w io.Writer, k slideKindListEntry, takeawayBudget m
 			}
 			fmt.Fprintf(w, "  %s — %s\n", name, c.Reason)
 		}
+	}
+
+	if len(k.TemplateLayouts) > 0 {
+		fmt.Fprintf(w, "\nTemplate layouts this kind binds to (name one in layout):\n  %s\n", strings.Join(k.TemplateLayouts, ", "))
+	}
+	if len(titleOnly) > 0 {
+		fmt.Fprintf(w, "\nTemplate title-only layouts (any pattern-drawn slide takes one by name in layout):\n  %s\n", strings.Join(titleOnly, ", "))
 	}
 
 	example, err := semanticKindExampleYAML(k.Example)
