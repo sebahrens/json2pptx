@@ -247,7 +247,10 @@ func init() {
 			compile:  slides.CompilePlainList,
 			validate: validatePlainList,
 			candidates: func(_ string) []CompositionCandidate {
-				return []CompositionCandidate{{Layout: "content", Reason: "native bullets at body size: a bold lead over its support line"}}
+				return []CompositionCandidate{
+					visualCandidate("exec-summary", "3-5 items, each a bold lead with a support line, in numbered ruled rows"),
+					{Layout: "content", Reason: "native bullets at body size: a bold lead over its support line"},
+				}
 			},
 		},
 		KindClosing: {

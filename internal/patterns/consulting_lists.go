@@ -266,7 +266,81 @@ func drawConsultingSources(c *consultingCanvas, v map[string]any) error {
 	return err
 }
 
+// sourcesNumberColPt is the width of the numeral column of a source row, and
+// sourcesRowPadPt / sourcesRowGapMaxPt the padding and widest breathing room a
+// row takes around its text.
+const (
+	sourcesNumberColPt = 44.0
+	sourcesRowPadPt    = 1.0
+	sourcesRowGapMaxPt = 14.0
+)
+
+// drawSourcesAt draws the entries as a numbered list: an accent numeral in its
+// own column, the source beside it, one hairline between rows. The rows share
+// the spare height as breathing room (go-slide-creator-7aa56: the run-in block
+// of 10pt lines read as an empty slide with a smudge).
 func drawSourcesAt(c *consultingCanvas, v map[string]any, pt, h float64) error {
+	rows := c.layers
+	if err := drawSourceRows(c, v, pt, h); err != nil {
+		// A long list at the smallest step keeps the run-in block, which packs
+		// tighter than ruled rows: the content is never refused for the design.
+		c.layers = rows
+		return drawSourcesRunIn(c, v, pt, h)
+	}
+	return nil
+}
+
+func drawSourceRows(c *consultingCanvas, v map[string]any, pt, h float64) error {
+	items := visualItems(v, "entries")
+	accent := c.ctx.DefaultAccent()
+	ink := accentInkOnTone(c.ctx, accent, fillTone{Color: "lt1"}, ringInkContrastMin)
+	textW := c.w - sourcesNumberColPt
+	needs := make([]float64, len(items))
+	total := 0.0
+	for i, raw := range items {
+		entry := visualObj(raw)
+		text := visualStr(entry, "text")
+		if url := visualStr(entry, "url"); url != "" {
+			text += " — " + url
+		}
+		para := visualP(strings.TrimSpace(text), pt, false)
+		needs[i] = shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "ctr", para), textW-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt + 2*sourcesRowPadPt
+		total += needs[i]
+	}
+	if total > h+.1 {
+		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", total, h))
+	}
+	// Spare height opens the rows a little, never past sourcesRowGapMaxPt each.
+	extra := math.Min((h-total)/float64(len(items)), sourcesRowGapMaxPt)
+	block := total + extra*float64(len(items))
+	y := shapegrid.ComposeOpticalTop * (c.h - block)
+	for i, raw := range items {
+		entry := visualObj(raw)
+		text := visualStr(entry, "text")
+		if url := visualStr(entry, "url"); url != "" {
+			text += " — " + url
+		}
+		rowH := needs[i] + extra
+		num := textPara{Content: fmt.Sprintf("%d", i+1), Size: pt, Bold: true, Color: ink}
+		if err := c.textAnchored(0, y, sourcesNumberColPt, rowH, "ctr", "l", []textPara{num}); err != nil {
+			return err
+		}
+		if err := c.textAnchored(sourcesNumberColPt, y, textW, rowH, "ctr", "l", []textPara{visualP(strings.TrimSpace(text), pt, false)}); err != nil {
+			return err
+		}
+		if i < len(items)-1 {
+			if err := c.rule(0, y+rowH, c.w, 0.75, "lt2"); err != nil {
+				return err
+			}
+		}
+		y += rowH
+	}
+	return nil
+}
+
+// drawSourcesRunIn is the dense form of the list: one text block of numbered
+// lines, as the appendix size has always drawn it.
+func drawSourcesRunIn(c *consultingCanvas, v map[string]any, pt, h float64) error {
 	var lines []textPara
 	for i, raw := range visualItems(v, "entries") {
 		entry := visualObj(raw)
@@ -276,15 +350,11 @@ func drawSourcesAt(c *consultingCanvas, v map[string]any, pt, h float64) error {
 		}
 		lines = append(lines, visualP(strings.TrimSpace(text), pt, false))
 	}
-	// The list stands at the composition policy's optical centre of the
-	// frame, not hung from its top over an empty lower third.
 	raw := textOf("l", "t", lines...)
 	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, c.w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
 	}
-	// The box keeps a little height over the measured need: a box exactly as
-	// tall as its text is written 2% smaller by the renderer's autofit.
 	box := math.Min(c.h, need*1.06+4)
 	return c.shape(0, shapegrid.ComposeOpticalTop*(c.h-box), c.w, box, "rect", "none", raw)
 }

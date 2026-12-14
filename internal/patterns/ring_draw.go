@@ -33,18 +33,21 @@ const (
 	// (the generator's contrast pass swaps anything under it).
 	ringInkContrastMin = 4.5
 
-	ringBadgeMinPt   = 24.0 // smallest badge that holds a 12pt numeral
-	ringBadgeMaxPt   = 30.0
-	ringBadgeBandFr  = 0.6  // badge diameter as a share of the band's width
-	ringBandMinPt    = 30.0 // a band thinner than this is widened to carry its badge
-	ringBandMaxFrac  = 0.30 // … up to this share of the square's side
-	ringNumberColPt  = 20.0 // width of the numeral cell beside a label
-	ringLabelNearPt  = 6.0  // label inset on the numeral's side
-	ringLabelFarPt   = 2.0  // label inset on the far side
-	ringLabelInsetTB = 3.0  // top / bottom inset of a label row
-	ringLabelSpacePt = 1.0  // space under the bold label line
-	ringLabelSlackPt = 2.0  // rounding slack on a measured label row
-	ringMutedAlpha   = 70.0 // opacity of a description (the agenda's muted line)
+	ringBadgeMinPt  = 24.0 // smallest badge that holds a 12pt numeral
+	ringBadgeMaxPt  = 30.0
+	ringBadgeBandFr = 0.6  // badge diameter as a share of the band's width
+	ringBandMinPt   = 30.0 // a band thinner than this is widened to carry its badge
+	ringBandMaxFrac = 0.30 // … up to this share of the square's side
+	ringNumberColPt = 20.0 // width of the numeral cell beside a label
+	// ringLabelNumberGapPt is the gap kept between the ring's edge and the label when the
+	// label takes over the numeral column (outside labels carry no numeral).
+	ringLabelNumberGapPt = 0.0
+	ringLabelNearPt      = 6.0  // label inset on the numeral's side
+	ringLabelFarPt       = 2.0  // label inset on the far side
+	ringLabelInsetTB     = 3.0  // top / bottom inset of a label row
+	ringLabelSpacePt     = 1.0  // space under the bold label line
+	ringLabelSlackPt     = 2.0  // rounding slack on a measured label row
+	ringMutedAlpha       = 70.0 // opacity of a description (the agenda's muted line)
 
 	ringArrowShaftFrac = 0.62 // arrow shaft as a share of the band's width
 	ringArrowHeadShare = 0.35 // head length as a share of the segment's sweep

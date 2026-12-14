@@ -466,7 +466,8 @@ func quoteClusterOpenLadder(ctx ExpandContext, n int) []quoteClusterOpenScale {
 	var out []quoteClusterOpenScale
 	if ctx.growsType() {
 		if n <= 2 {
-			out = append(out, quoteClusterOpenScale{sizeQuotePt, scaleDisplayPt, scaleSubheadPt})
+			out = append(out, quoteClusterOpenScale{sizeQuotePt, scaleDisplayPt, scaleSubheadPt},
+				quoteClusterOpenScale{sizeQuotePt, quoteClusterPairFloorPt, scaleSubheadPt})
 		}
 		if n <= 3 {
 			out = append(out, quoteClusterOpenScale{sizeQuotePt, scaleLeadPt, scaleSubheadPt})
@@ -475,6 +476,12 @@ func quoteClusterOpenLadder(ctx ExpandContext, n int) []quoteClusterOpenScale {
 	out = append(out, quoteClusterOpenScales...)
 	return append(out, quoteClusterOpenNoMark)
 }
+
+// quoteClusterPairFloorPt is the smallest quote size one or two quotes are set
+// at before they step down to the lead size: a pair is the display of the
+// slide, and round 2's judge read 16-18pt pairs as a caption over a blank page
+// (go-slide-creator-7aa56).
+const quoteClusterPairFloorPt = 24.0
 
 // quoteClusterGrowMaxFill is the share of the content area an open cluster may
 // need at a grown step above the written 14pt one.

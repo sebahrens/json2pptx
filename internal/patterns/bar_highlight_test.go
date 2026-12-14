@@ -112,11 +112,11 @@ func TestWaterfallBridge_AccentLabelsBold(t *testing.T) {
 	}, nil)
 	raw, _ := json.Marshal(grid)
 	out := string(raw)
-	// The unit is printed on the first label only (go-slide-creator-zsmnw).
+	// The unit is printed on every label (go-slide-creator-7aa56).
 	if !strings.Contains(out, "$12") {
 		t.Fatalf("the first label should carry the unit: %s", out)
 	}
-	if !strings.Contains(out, "−8.5") || strings.Contains(out, "−$8.5") {
+	if !strings.Contains(out, "−$8.5") {
 		t.Fatalf("decrease label should carry a true minus sign: %s", out)
 	}
 	// The delta labels (accent and its tint) are bold; the totals are not.

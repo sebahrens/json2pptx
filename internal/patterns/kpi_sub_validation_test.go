@@ -3,6 +3,7 @@ package patterns
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -24,7 +25,11 @@ func TestKPISubLengthMatchesSchemaAcrossVariants(t *testing.T) {
 			for i := 0; i < tc.count; i++ {
 				values = append(values, KPICell{Big: "42%", Small: "Revenue"})
 			}
-			values[0].Sub = strings.Repeat("δ", kpiSubMaxChars)
+			subMax := kpiSubMaxChars
+			if tc.name == "kpi-inline" {
+				subMax = kpiInlineSubMaxChars
+			}
+			values[0].Sub = strings.Repeat("δ", subMax)
 			if err := pat.Validate(&values, nil, nil); err != nil {
 				t.Fatalf("at 12 runes: %v", err)
 			}
@@ -49,7 +54,11 @@ func TestKPISubAliasAlsoRespectsLength(t *testing.T) {
 			for i := range rows {
 				rows[i] = map[string]string{"big": "42%", "small": "Revenue"}
 			}
-			rows[0]["delta"] = strings.Repeat("+", 13)
+			subMax := kpiSubMaxChars
+			if name == "kpi-inline" {
+				subMax = kpiInlineSubMaxChars
+			}
+			rows[0]["delta"] = strings.Repeat("+", subMax+1)
 			encoded, err := json.Marshal(rows)
 			if err != nil {
 				t.Fatal(err)
@@ -58,7 +67,7 @@ func TestKPISubAliasAlsoRespectsLength(t *testing.T) {
 			if err := json.Unmarshal(encoded, values); err != nil {
 				t.Fatal(err)
 			}
-			if err := pat.Validate(values, nil, nil); err == nil || !strings.Contains(err.Error(), "values[0].sub exceeds maxLength 12") {
+			if err := pat.Validate(values, nil, nil); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("values[0].sub exceeds maxLength %d", subMax)) {
 				t.Fatalf("13-character delta alias escaped validation: %v", err)
 			}
 		})

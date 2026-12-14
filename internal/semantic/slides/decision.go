@@ -98,6 +98,7 @@ func CompileDecision(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 
 // compileDecisionStrip emits the numbered options with the ask beneath them.
 func compileDecisionStrip(in Input, options []decisionOption) (*deckinput.SlideInput, []SourceLink, error) {
+	options = decisionTaggable(options)
 	steps := make([]decisionStep, 0, len(options))
 	for _, o := range options {
 		steps = append(steps, decisionStep{Label: o.Label, Body: o.Detail, Recommended: o.Recommended})
@@ -114,6 +115,7 @@ func compileDecisionStrip(in Input, options []decisionOption) (*deckinput.SlideI
 // numbers over unfilled text and the slide reads as half-empty, while the
 // surface makes them two panels to weigh against each other.
 func compileDecisionCards(in Input, options []decisionOption) (*deckinput.SlideInput, []SourceLink, error) {
+	options = decisionTaggable(options)
 	cells := make([]decisionCard, 0, len(options))
 	for _, o := range options {
 		cells = append(cells, decisionCard{Header: o.Label, Body: o.Detail, Recommended: o.Recommended})
@@ -185,7 +187,7 @@ func compileDecisionContent(in Input) (*deckinput.SlideInput, []SourceLink, erro
 	}
 
 	recommendation := strField(in.Body, "recommendation")
-	options := decisionOptionLines(DecisionOptions(in.Body))
+	options := decisionOptionLines(decisionTaggable(DecisionOptions(in.Body)))
 
 	switch {
 	case recommendation != "" && len(options) > 0:
@@ -216,6 +218,22 @@ func compileDecisionContent(in Input) (*deckinput.SlideInput, []SourceLink, erro
 
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// decisionTaggable returns the options with the RECOMMENDED tag cleared when
+// every option carries it: a tag on all of them marks nothing, and the ask
+// band already says the options go together (round-2 judge, s10: four bars
+// each tagged RECOMMENDED).
+func decisionTaggable(options []decisionOption) []decisionOption {
+	if len(options) < 2 || len(decisionRecommendedLabels(options)) < len(options) {
+		return options
+	}
+	out := make([]decisionOption, len(options))
+	copy(out, options)
+	for i := range out {
+		out[i].Recommended = false
+	}
+	return out
 }
 
 // decisionOptionLines renders the options as bullet text, keeping each detail
