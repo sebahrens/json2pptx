@@ -140,6 +140,69 @@ func raciLine(line string) (role, letter string, ok bool) {
 	return "", "", false
 }
 
+type raciCell struct{ role, letter string }
+
+// raciMaxRoles mirrors the raci-matrix pattern's widest matrix.
+const raciMaxRoles = 12
+
+// readRACIPillars reads each pillar as an activity title and its "<role>
+// <letter word>" lines. ok is false when any pillar or line does not read so.
+func readRACIPillars(raw []any) (titles []string, grid [][]raciCell, roleOrder []string, ok bool) {
+	seen := map[string]bool{}
+	grid = make([][]raciCell, len(raw))
+	titles = make([]string, len(raw))
+	for i, p := range raw {
+		pm, isMap := p.(map[string]any)
+		if !isMap {
+			return nil, nil, nil, false
+		}
+		titles[i] = exhibitCell(pm["title"])
+		lines, _ := pm["body"].([]any)
+		if titles[i] == "" || len(lines) == 0 {
+			return nil, nil, nil, false
+		}
+		for _, l := range lines {
+			role, letter, hit := raciLine(exhibitCell(l))
+			if !hit || role == "" || runeLen(role) > 24 {
+				return nil, nil, nil, false
+			}
+			grid[i] = append(grid[i], raciCell{role, letter})
+			if !seen[strings.ToLower(role)] {
+				seen[strings.ToLower(role)] = true
+				roleOrder = append(roleOrder, role)
+			}
+		}
+	}
+	return titles, grid, roleOrder, true
+}
+
+// raciScores lays one activity's cells over the role columns. One accountable
+// role per activity: a lone responsible role carries it.
+func raciScores(cells []raciCell, roleOrder []string) []any {
+	scores := make([]any, len(roleOrder))
+	for j := range scores {
+		scores[j] = "-"
+	}
+	for _, c := range cells {
+		for j, r := range roleOrder {
+			if strings.EqualFold(r, c.role) {
+				scores[j] = c.letter
+			}
+		}
+	}
+	hasA, rIdx, rCount := false, -1, 0
+	for j, sc := range scores {
+		hasA = hasA || sc == "A"
+		if sc == "R" {
+			rIdx, rCount = j, rCount+1
+		}
+	}
+	if !hasA && rCount == 1 {
+		scores[rIdx] = "R/A"
+	}
+	return scores
+}
+
 // upgradeRACIBullets: pillars (or a plain list) titled by activity whose lines
 // all read "<role> <responsible|accountable|consulted|informed|approves>".
 func upgradeRACIBullets(slide SlideSpec) *exhibitUpgrade {
@@ -147,61 +210,13 @@ func upgradeRACIBullets(slide SlideSpec) *exhibitUpgrade {
 	if len(raw) < 3 || len(raw) > 10 {
 		return nil
 	}
-	type cell struct{ role, letter string }
-	var roleOrder []string
-	seen := map[string]bool{}
-	grid := make([][]cell, len(raw))
-	titles := make([]string, len(raw))
-	for i, p := range raw {
-		pm, ok := p.(map[string]any)
-		if !ok {
-			return nil
-		}
-		titles[i] = exhibitCell(pm["title"])
-		lines, _ := pm["body"].([]any)
-		if titles[i] == "" || len(lines) == 0 {
-			return nil
-		}
-		for _, l := range lines {
-			role, letter, ok := raciLine(exhibitCell(l))
-			if !ok || role == "" || runeLen(role) > 24 {
-				return nil
-			}
-			grid[i] = append(grid[i], cell{role, letter})
-			if !seen[strings.ToLower(role)] {
-				seen[strings.ToLower(role)] = true
-				roleOrder = append(roleOrder, role)
-			}
-		}
-	}
-	if len(roleOrder) < 2 || len(roleOrder) > 9 {
+	titles, grid, roleOrder, ok := readRACIPillars(raw)
+	if !ok || len(roleOrder) < 2 || len(roleOrder) > raciMaxRoles {
 		return nil
 	}
 	activities := make([]any, len(raw))
 	for i, cells := range grid {
-		scores := make([]any, len(roleOrder))
-		for j := range scores {
-			scores[j] = "-"
-		}
-		for _, c := range cells {
-			for j, r := range roleOrder {
-				if strings.EqualFold(r, c.role) {
-					scores[j] = c.letter
-				}
-			}
-		}
-		// One accountable role per activity: a lone responsible role carries it.
-		hasA, rIdx, rCount := false, -1, 0
-		for j, sc := range scores {
-			hasA = hasA || sc == "A"
-			if sc == "R" {
-				rIdx, rCount = j, rCount+1
-			}
-		}
-		if !hasA && rCount == 1 {
-			scores[rIdx] = "R/A"
-		}
-		activities[i] = map[string]any{"activity": titles[i], "scores": scores}
+		activities[i] = map[string]any{"activity": titles[i], "scores": raciScores(cells, roleOrder)}
 	}
 	roles := make([]any, len(roleOrder))
 	for i, r := range roleOrder {

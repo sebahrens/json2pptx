@@ -102,8 +102,8 @@ const (
 	overfullCorpusName = "overfull-exec-summary"
 )
 
-// topicTitleSpec trips the gate on an aggregate criterion alone: more than a
-// quarter of its slides carry a topic title, and no single finding blocks.
+// topicTitleSpec is a deck of topic titles (advice only; once more than a
+// quarter of its slides carry a topic title it used to trip the gate).
 const topicTitleSpec = `{"meta":{"title":"Market review","archetype":"market_analysis"},"slides":[
  {"kind":"title","title":"Market review","subtitle":"October 2026"},
  {"kind":"comparison","title":"Options","columns":[{"header":"Today","items":["Planners juggle spreadsheets and radio calls","Berth conflicts found on arrival"]},{"header":"With Tidewater","items":["One live plan shared by every party","Conflicts flagged 36 hours ahead"]}],"takeaway":"Dwell time is a planning problem."},
@@ -548,39 +548,32 @@ func TestDeckSpecBlockingFindingIsNamedError(t *testing.T) {
 	}
 }
 
-// A gate criterion no single finding accounts for is itself a finding: one
-// QUALITY_GATE error at `slides`, in both tools.
-func TestDeckSpecAggregateGateFailureIsAFinding(t *testing.T) {
+// Topic titles are advice: a deck full of them renders, no QUALITY_GATE error
+// is raised and nothing blocks (go-slide-creator-qoirm: decision 1, infos and
+// advice never block; s7 on poi-themes-77 was refused on 3 of 10 titles).
+func TestDeckSpecTopicTitlesAreAdviceNotABlock(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	v := deckSpecVerdicts(t, mc, map[string]any{"spec": decodeSpecObject(t, topicTitleSpec), "template": "midnight-blue"})
 	assertFindingParity(t, "topic titles", v)
-	var gate *semanticDiagnostic
-	for i, d := range v.Render.Diagnostics {
+	seen := false
+	for _, d := range v.Render.Diagnostics {
 		if d.Code == codeQualityGate {
-			gate = &v.Render.Diagnostics[i]
+			t.Errorf("topic titles raised the gate: %+v", d)
 		}
-		if d.Code == patterns.ErrCodeTitleNotAction && d.Blocking {
-			t.Errorf("a single topic title blocks by itself: %+v", d)
+		if d.Code == patterns.ErrCodeTitleNotAction {
+			seen = true
+			if d.Blocking || d.Severity != "info" {
+				t.Errorf("TITLE_NOT_ACTION must be non-blocking advice: %+v", d)
+			}
 		}
 	}
-	if gate == nil {
-		t.Fatalf("no %s diagnostic on a deck of topic titles: %+v (gate %+v)", codeQualityGate, v.Render.Diagnostics, v.Render.Quality.QualityGate)
+	if !seen {
+		t.Errorf("TITLE_NOT_ACTION advice vanished: %+v", v.Render.Diagnostics)
 	}
-	if !gate.Blocking || gate.Severity != "error" || gate.SemanticPath != "slides" ||
-		!strings.Contains(gate.Message, "lack an action title") || !strings.Contains(gate.Message, "TITLE_NOT_ACTION at /slides/") {
-		t.Errorf("gate finding = %+v", *gate)
-	}
-	if len(v.Render.DeterministicBlockingReasons) != 1 || !strings.HasPrefix(v.Render.DeterministicBlockingReasons[0], codeQualityGate+" at /slides: ") {
-		t.Errorf("blocking reasons = %v", v.Render.DeterministicBlockingReasons)
-	}
-
-	// Waiving the rule clears the criterion.
-	waived := decodeSpecObject(t, topicTitleSpec)
-	waived["meta"].(map[string]any)["waivers"] = []any{map[string]any{"code": "TITLE_NOT_ACTION", "reason": "Appendix-style reference deck with label titles."}}
-	w := deckSpecVerdicts(t, mc, map[string]any{"spec": waived, "template": "midnight-blue"})
-	assertFindingParity(t, "topic titles waived", w)
-	if !w.Validate.OK {
-		t.Errorf("waiving TITLE_NOT_ACTION did not clear the gate: %+v", w.Validate.Findings)
+	for _, r := range v.Render.DeterministicBlockingReasons {
+		if strings.Contains(r, "action title") {
+			t.Errorf("topic titles block the render: %v", r)
+		}
 	}
 }
 

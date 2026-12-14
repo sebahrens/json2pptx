@@ -483,7 +483,7 @@ func splitTableWithProse(slide SlideSpec) *splitUpgrade {
 
 // splitSlide proposes the one split a slide on its own calls for.
 func splitSlide(slide SlideSpec) *splitUpgrade {
-	for _, detect := range []func(SlideSpec) *splitUpgrade{splitKPIsWithProse, splitTableWithProse, splitTextWithFigures} {
+	for _, detect := range []func(SlideSpec) *splitUpgrade{splitKPIsWithProse, splitTableWithProse, splitTextWithFigures, splitChartWithProse, splitTitleFigureWithBullets} {
 		if up := detect(slide); up != nil {
 			return up
 		}
@@ -560,7 +560,7 @@ const suggestionsPerDeck = 3
 // heat map replaces a grid of figures, a split merges two slides.
 var suggestionGain = map[string]int{
 	string(KindChartInsight): 5, string(KindRiskHeatmap): 5, string(KindRACI): 4, string(KindOrg): 4,
-	string(KindSpectrum): 3, string(KindRegions): 3, string(KindIssueTree): 2,
+	string(KindSpectrum): 3, string(KindRegions): 3, string(KindIssueTree): 2, string(KindStatusBoard): 4,
 }
 
 // capSuggestions keeps the suggestionsPerDeck best exhibit and split findings,
