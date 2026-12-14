@@ -298,7 +298,7 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodePlaceholderUnfilled,
 		Summary:     "A picture, chart, table or media slot of the chosen layout has no content and was dropped, leaving a hole in the slide.",
 		Severity:    "review",
-		WhenEmitted: "Generation finds a placeholder of type pic, chart, tbl, media, clipArt or dgm on the slide's layout that no content item fills (for example one image supplied for a two-picture layout). The slot is removed so the layout's prompt text (\"Click icon to add picture\") never ships; fix.params names the placeholder and its type.",
+		WhenEmitted: "Generation finds a placeholder of type pic, chart, tbl, media, clipArt or dgm on the slide's layout that no content item fills (for example one image supplied for a two-picture layout). The slot is removed so the layout's prompt text (\"Click icon to add picture\") never ships. One finding per slide and slot kind: fix.params names the placeholder(s), the type, unfilled / slots counts and area_pct; with a sibling layout that has no such slot the fix is swap_layout. Also projected at validate time from the layout's slots.",
 		RemediationSteps: []string{
 			"Supply content for the slot (an image_value for a picture slot, a chart or table for the matching one).",
 			"Or choose a layout with exactly as many picture / chart / table slots as you have content.",

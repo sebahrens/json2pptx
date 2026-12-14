@@ -260,6 +260,7 @@ func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// placeholder (SPARSE_PLACEHOLDER) — go-slide-creator-d830i / -u9xfy.
 	findings = append(findings, collectTitleNotActionFindings(input, layouts)...)
 	findings = append(findings, collectNativeLayoutReviewFindings(input, layouts, slideWidth, slideHeight)...)
+	findings = append(findings, CollectUnfilledSlotFindings(input, layouts, slideWidth, slideHeight)...)
 	findings = append(findings, collectContinuationUnderfilledFindings(input, layouts, slideWidth, slideHeight, theme)...)
 	findings = append(findings, collectSparsePlaceholderFindings(input, layouts, slideHeight)...)
 	// 10c. Per-slide text-density ceiling (SLIDE_TEXT_DENSE,

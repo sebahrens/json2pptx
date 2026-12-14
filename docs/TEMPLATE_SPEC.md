@@ -451,7 +451,7 @@ The checker reports the checks below, one table row per check name in the report
 | `No conflicting structural tags` | WARN | A layout is not classified as both `content` and `section-header` |
 | `Text placeholders do not overlap` | WARN | Title, subtitle, and body/content placeholders do not intersect by at least 1 mm in both dimensions and 2% of the smaller slot (section-number frames and picture/text overlays excluded) |
 | `Image does not cover title` | WARN | An image placeholder that overlaps a title precedes it in the layout shape tree |
-| `Content title larger than body` | WARN | A visible title on One Content or Two Content is larger than first-level body text when both sizes resolve; layouts named as One / Two Content are judged even when an oversized body font stops the classifier recognising the role |
+| `Content title larger than body` | WARN | A visible title on One Content or Two Content is larger than first-level body text when both sizes resolve; layouts named as One / Two Content are judged even when an oversized body font stops the classifier recognising the role; a `stat` display numeral, section number, eyebrow or footer slot is not body text and is ignored |
 | `Content title geometry consistent` | WARN | The title of every One Content, Two Content and Blank + Title layout matches the first One Content title in x, y, width, height (+-0.1in) and vertical anchor, so headlines do not jump between slides |
 | `No fixed text in layout shapes` | WARN | No non-placeholder layout shape carries text that would be copied onto every slide (a "Confidential" label on 90 layouts is one WARN) |
 | `Theme: slide master theme relationship resolves` | FAIL | Every slide master's theme relationship resolves (a dangling rel fails) |

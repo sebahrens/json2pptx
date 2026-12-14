@@ -657,6 +657,18 @@ const (
 	PlaceholderRoleOther      PlaceholderRole = "other"
 )
 
+// IsNonBodyTextRole reports roles whose text is not running body copy: a
+// display numeral, section number, eyebrow or footer-family chrome. Type
+// hierarchy checks skip them (go-slide-creator-fp84f).
+func IsNonBodyTextRole(r PlaceholderRole) bool {
+	switch r {
+	case PlaceholderRoleStat, PlaceholderRoleSectionNumber, PlaceholderRoleEyebrow,
+		PlaceholderRoleFooter, PlaceholderRolePageNumber, PlaceholderRoleDate:
+		return true
+	}
+	return false
+}
+
 // CanonicalLayoutType is the canonical, agent-facing type of a slide layout. Its
 // values are the same stable wire IDs used by the layout classifier in
 // internal/template (CanonicalRole* constants); there is intentionally one

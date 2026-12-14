@@ -560,6 +560,8 @@ With no `fit`, an image in a **body / content** placeholder (every template with
 
 The slide's layout has a picture, chart, table, media, clip-art or diagram placeholder that no content item fills (one image supplied for a two-picture layout). The slot is dropped from the slide: the layout's prompt text ("Click icon to add picture") never ships and nothing draws an empty frame, but that part of the slide is blank. `fix.params` names the `placeholder` and its `type`; supply content for the slot or pick a layout with fewer such slots (go-slide-creator-rlzgv).
 
+**One finding per slide and slot kind, also at validate time (go-slide-creator-g5v2f).** A four-picture layout given one photo reports `3 of 4 pic placeholders` once, not three times: `fix.params` carries `placeholder` (first), `placeholders` (all, when several), `unfilled`, `slots` (how many the layout has), `area_pct` (the share of the slide the empty frames cover) and `large` (true from 25% of the slide: a blank half, not a spare frame). `validate --fit-report` / `validate_input(fit_report)` raise it from the layout's slots against the slide's content items, before any render (`fitfindings.CollectUnfilledSlotFindings`); the render-time finding has the same message and path, so the two are one finding. When the template has sibling layouts of the same canonical type that carry the slide with exactly the slots it fills, the fix is the executable `swap_layout` (`params.layout_id` = the closest layout, `params.candidates`, at most three); otherwise advisory `review`. The action stays `review`: dropping a slot is a legitimate text-only choice, so it never blocks generation. A picture slot the slide did not ask for (`title` / `closing` kinds, layout-bound kinds) stays silent.
+
 ```json
 {
   "path": "/slides/2",
@@ -2133,6 +2135,8 @@ A deck of six or more slides has no executive summary (go-slide-creator-kuurd): 
 
 The last slide of a deck of three or more is a courtesy closer — titled "Thank you", "Thanks", "Questions", "Any questions?", "Q&A" or "Discussion" — and the deck never states its ask: no `next-steps` pattern slide (DeckSpec `next_steps`) and no slide title containing "next step", "decision", "we ask", "the ask", "approve", "call to action" or "action plan" (go-slide-creator-kuurd). Fails `score_deck`'s gate criterion `require_storyline`; exempt from the problem-slide share. On the DeckSpec surfaces it is a blocking `error` unless `meta.waivers` names it with a reason. End on the ask, or retitle the closer as the action ("Approve the pilot budget by 15 March to launch in Q3").
 
+
+A DeckSpec `next_steps` slide counts even when it degraded to a bullet list (an action over its 90-character budget): the slide still lists the actions, and `SEMANTIC_PATTERN_DEGRADED` names the field to shorten, so the closer is not reported as stating no next steps (go-slide-creator-0cnjg).
 ```json
 {
   "path": "/slides/8/content/0",
@@ -2371,6 +2375,8 @@ Rendered content does not start on the deck's grid lines, so the content jumps w
 **Frame.** By default the frame is the template's content frame (`list_templates` / `examine-template` `grid.content_frame`): the reference one-content layout's title bottom, its body placeholder top (the body line native bullets start on) and its title left edge, moved in with side artwork and narrowed to the template metadata `grid.margin_pct` when declared. Tolerances are one 12pt line for tops and 6pt for left edges, and the finding is `info` (weight 0): `score_deck` lists it without lowering the score. When the deck sets a top-level `grid`, that grid is the frame, the tolerance is the legacy 0.05in, findings are `review`, and pattern / shape-grid blocks are not re-checked (generation snaps them to the deck grid).
 
 **A slide is judged against the layout it sits on (go-slide-creator-7kpcz).** The reference layout's frame is the default, but a slide on a layout with its own title and body geometry (a side-by-side cover, a quote layout, a picture layout) is measured against that layout's frame: its title bottom, the top and left edge of the body placeholder the slide fills (after the side-artwork clamp) and the metadata margin. The designer's geometry is the design, so the placeholders themselves never deviate from it; a `shape_grid` / pattern block or takeaway band that misses the layout's own body line still does. The title-baseline and placeholder checks therefore only fire for the reference layout against a narrower metadata margin.
+
+A slide on a layout with **no body placeholder** (Title Only) that draws a `shape_grid` / pattern block is judged against that layout's own content zone (the top a block placed on it starts at), not the body line of the reference layout or of its multi-column siblings (go-slide-creator-st2t0): the body line is a line that layout does not have.
 
 A sparse content-sized pattern block that the placement policy composed at the optical centre of the content area (see [PATTERNS.md](PATTERNS.md#content-sized-heights-and-vertical-centring-authoring-contract)) is not checked for `content_top`: its top is off the body line on purpose. Its left edge is still checked.
 
@@ -2986,6 +2992,7 @@ mutations. Their params include measured cell/slide paths and a hint.
 caption is no smaller than body. Native placeholder roles are explicit;
 raw grids compare only clear display headings with prose, excluding KPI
 figures and 14pt card subheads. Restore the intended hierarchy.
+A placeholder whose role is `stat` (a display numeral), `section_number`, `eyebrow` or footer-family chrome is not body text: it never sets the body size here, nor in `validate-template`'s `Content title larger than body` (go-slide-creator-fp84f).
 
 DeckSpec slides (every kind but `raw_json2pptx`) do not raise the grid-heading variant: a kind's compiler owns the heading size (next_steps sets its bold "Decisions requested" lines at the 18pt of the plain action rows, apart by the accent rule; chart_insight and photo_grid size the heading a step above the body), so the author has no lever; the pattern owner fixes the sizes.
 

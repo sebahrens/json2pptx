@@ -3,6 +3,7 @@ package patterns
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 )
@@ -639,16 +640,61 @@ func PlaceholderImage(path, value string) FitFinding {
 // non-text placeholder (kind: pic, chart, tbl, ...) of the slide's layout that
 // no content item fills; the empty slot is dropped (go-slide-creator-rlzgv).
 func PlaceholderUnfilled(path string, slideNum int, kind, name string) FitFinding {
+	return PlaceholderUnfilledSlots(path, slideNum, UnfilledSlots{Kind: kind, Names: []string{name}, Total: 1})
+}
+
+// UnfilledSlots describes the empty non-text slots of one kind on one slide
+// (go-slide-creator-g5v2f): how many of the layout's slots of that kind have no
+// content, how much of the slide they cover, and the layouts of the same
+// template that would carry the slide without them.
+type UnfilledSlots struct {
+	Kind       string
+	Names      []string
+	Total      int      // slots of this kind the layout has
+	AreaPct    float64  // share of the slide the empty slots cover (0-100); 0 = unknown
+	Candidates []string // layout ids without the empty slots, best first
+}
+
+// LargeUnfilledAreaPct is the slide share from which an empty slot is called
+// out as a hole in the slide rather than a spare frame.
+const LargeUnfilledAreaPct = 25.0
+
+// PlaceholderUnfilledSlots builds one PLACEHOLDER_UNFILLED finding for all the
+// empty slots of a kind on a slide, so a four-picture layout given one photo
+// reports "3 of 4" once instead of three times. With candidate layouts the fix
+// is an executable swap_layout; without, advisory review.
+func PlaceholderUnfilledSlots(path string, slideNum int, u UnfilledSlots) FitFinding {
+	n := len(u.Names)
+	var msg string
+	if n == 1 && u.Total <= 1 {
+		msg = fmt.Sprintf("slide %d: the layout's %s placeholder has no content and was dropped, leaving that part of the slide empty", slideNum, u.Kind)
+	} else {
+		msg = fmt.Sprintf("slide %d: %d of the layout's %d %s placeholders have no content and were dropped, leaving that part of the slide empty", slideNum, n, max(u.Total, n), u.Kind)
+	}
+	hint := "supply content for the slot, or pick a layout with fewer picture / chart / table slots"
+	params := map[string]any{"placeholder": u.Names[0], "type": u.Kind, "hint": hint}
+	if n > 1 {
+		params["placeholders"] = u.Names
+	}
+	params["unfilled"] = n
+	params["slots"] = max(u.Total, n)
+	if u.AreaPct > 0 {
+		params["area_pct"] = math.Round(u.AreaPct*10) / 10
+		params["large"] = u.AreaPct >= LargeUnfilledAreaPct
+	}
+	kind := "review"
+	if len(u.Candidates) > 0 {
+		kind = "swap_layout"
+		params["layout_id"] = u.Candidates[0]
+		params["candidates"] = u.Candidates
+		params["hint"] = "swap to a layout that has no " + u.Kind + " slot, or supply content for the slot"
+	}
 	return FitFinding{
 		ValidationError: ValidationError{
 			Path:    path,
 			Code:    ErrCodePlaceholderUnfilled,
-			Message: fmt.Sprintf("slide %d: the layout's %s placeholder %q has no content and was dropped, leaving that part of the slide empty", slideNum, kind, name),
-			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
-				"placeholder": name,
-				"type":        kind,
-				"hint":        "supply content for the slot, or pick a layout with fewer picture / chart / table slots",
-			}},
+			Message: msg,
+			Fix:     &FixSuggestion{Kind: kind, Params: params},
 		},
 		Action: "review",
 	}
