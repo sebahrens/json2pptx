@@ -568,6 +568,24 @@ The slide's layout has a picture, chart, table, media, clip-art or diagram place
 }
 ```
 
+### `STICKER_DROPPED`
+
+**Action:** `review`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+The slide's `sticker` (the short status tag drawn above the title) does not fit: the layout's title starts at or near the top edge, so there is no band above it inside the template's safe area, or the tag would start left of the title. The deck still renders; the sticker is left out and the title is not moved (before, one such slide failed the whole deck with `GENERATION_FAILED` and no file was written, go-slide-creator-8vuc3). `fix.params.path` names the field to remove. Fix: remove the sticker, state the status in the title or eyebrow, or choose a layout with room above the title.
+
+```json
+{
+  "path": "/slides/1",
+  "code": "STICKER_DROPPED",
+  "message": "slide 2: sticker \"Preliminary\" does not fit above the layout's title and was omitted",
+  "fix": { "kind": "review", "params": { "path": "/slides/1/sticker", "hint": "remove the sticker, state the status in the title or eyebrow, or pick a layout with room above the title" } },
+  "action": "review"
+}
+```
+
 ### `OVERLAY_TARGET_CROPPED`
 
 **Action:** `review`

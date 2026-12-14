@@ -720,8 +720,7 @@ func TestRemovePanelPlaceholders(t *testing.T) {
 		{placeholderIdx: 1},
 	}
 
-	ctx := &singlePassContext{}
-	result := ctx.removePanelPlaceholders(slide, inserts)
+	result := removeShapesAt(slide, map[int]bool{inserts[0].placeholderIdx: true})
 
 	if len(result.CommonSlideData.ShapeTree.Shapes) != 2 {
 		t.Errorf("expected 2 shapes after removal, got %d", len(result.CommonSlideData.ShapeTree.Shapes))

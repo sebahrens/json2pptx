@@ -2,6 +2,7 @@ package generator
 
 import (
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -163,7 +164,9 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 			warnings = append(warnings, err.Error())
 		}
 	}
-	if err := ctx.placeSticker(slide, input.slideSpec.Sticker, input.slideSpec.LayoutID); err != nil {
+	if err := ctx.placeSticker(slide, input.slideSpec.Sticker, input.slideSpec.LayoutID); errors.Is(err, errStickerNoFit) {
+		ctx.emitFitFinding(patterns.StickerDropped(slidepath.Slide(input.slideIndex), input.slideIndex+1, input.slideSpec.Sticker))
+	} else if err != nil {
 		return slidePreparationResult{}, fmt.Errorf("slide %d: %w", input.slideIndex+1, err)
 	}
 	if len(input.slideSpec.Content) > 0 || input.slideSpec.Eyebrow != "" {

@@ -306,6 +306,17 @@ var findingMetas = []FindingMeta{
 		RelatedCodes: []string{ErrCodeImageHeavyCrop},
 	},
 	{
+		Code:        ErrCodeStickerDropped,
+		Summary:     "The slide's sticker was omitted because the layout has no room for it above the title.",
+		Severity:    "review",
+		WhenEmitted: "Generation finds that the slide's sticker (a short status tag drawn above the title) does not fit between the layout's title and the template's safe area, for example a title that starts at the top edge. The sticker is left out and the deck renders; fix.params.path names the field to remove.",
+		RemediationSteps: []string{
+			"Remove the slide's sticker, or put the status in the title or eyebrow.",
+			"Or choose a layout whose title leaves room above it.",
+		},
+		RelatedCodes: []string{ErrCodePlaceholderUnfilled},
+	},
+	{
 		Code:        ErrCodeOverlayTargetCropped,
 		Summary:     "An overlay endpoint targets a source-image point the picture's crop trims away, so its leader was omitted.",
 		Severity:    "review",

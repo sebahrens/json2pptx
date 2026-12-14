@@ -846,31 +846,28 @@ type slideLayers struct {
 func (ctx *singlePassContext) pruneSlide(slideNum int, slide *slideXML) (*slideXML, slideLayers) {
 	var lay slideLayers
 
-	// Check for table inserts (standalone tables replacing placeholder shapes)
+	// Every insert records the index of the placeholder it replaces in the
+	// UNFILTERED shape list, so the indices are gathered first and the list is
+	// filtered once: filtering after each kind shifted the later indices and
+	// deleted populated neighbours (go-slide-creator-ue9tg).
+	remove := make(map[int]bool)
 	lay.tableInserts, lay.hasTable = ctx.tableInserts[slideNum]
-	if lay.hasTable {
-		slide = ctx.removeTablePlaceholders(slide, lay.tableInserts)
+	for _, t := range lay.tableInserts {
+		remove[t.placeholderIdx] = true
 	}
-
-	// Check for media inserts (images, charts, infographics)
 	lay.mediaRels, lay.hasMedia = ctx.slideRelUpdates[slideNum]
-	if lay.hasMedia {
-		// Remove placeholder shapes that are being replaced by p:pic elements
-		slide = ctx.removeMediaPlaceholders(slide, lay.mediaRels)
+	for _, mr := range lay.mediaRels {
+		remove[mr.placeholderIdx] = true
 	}
-
-	// Check for native panel shape inserts (panel columns rendered as OOXML groups)
 	lay.panelInserts, lay.hasPanel = ctx.panelShapeInserts[slideNum]
-	if lay.hasPanel {
-		slide = ctx.removePanelPlaceholders(slide, lay.panelInserts)
+	for _, ins := range lay.panelInserts {
+		remove[ins.placeholderIdx] = true
 	}
-
-	// Check if this slide has native SVG inserts
 	lay.nativeSVGs, lay.hasNativeSVG = ctx.nativeSVGInserts[slideNum]
-	if lay.hasNativeSVG {
-		// Remove placeholder shapes that are being replaced by native SVG
-		slide = ctx.removeNativeSVGPlaceholders(slide, lay.nativeSVGs)
+	for _, svg := range lay.nativeSVGs {
+		remove[svg.placeholderIdx] = true
 	}
+	slide = removeShapesAt(slide, remove)
 
 	slide, lay.skipFooter = ctx.pruneFooterPlaceholders(slideNum, slide)
 
@@ -1198,54 +1195,24 @@ func (ctx *singlePassContext) finishSlideXML(slideNum int, slideData []byte, lin
 	return slideData
 }
 
-// removeTablePlaceholders removes placeholder shapes that are being replaced by table graphicFrame elements.
-func (ctx *singlePassContext) removeTablePlaceholders(slide *slideXML, tables []tableInsert) *slideXML {
-	removeIdxs := make(map[int]bool)
-	for _, t := range tables {
-		removeIdxs[t.placeholderIdx] = true
-	}
-	filteredShapes := make([]shapeXML, 0, len(slide.CommonSlideData.ShapeTree.Shapes))
-	for i, shape := range slide.CommonSlideData.ShapeTree.Shapes {
-		if !removeIdxs[i] {
-			filteredShapes = append(filteredShapes, shape)
-		}
-	}
-	slide.CommonSlideData.ShapeTree.Shapes = filteredShapes
-	return slide
-}
-
 // insertTableFrames inserts <p:graphicFrame> elements for tables before </p:spTree>.
 func insertTableFrames(slideData []byte, tables []tableInsert) ([]byte, error) {
 	var frames []string
 	nextShapeID := findMaxShapeID(slideData) + 1
-	for _, t := range tables {
-		frame := tableFrameIDRegex.ReplaceAllString(t.graphicFrameXML, fmt.Sprintf(`<p:cNvPr id="%d" name="Table 1"${1}/>`, nextShapeID))
+	for i, t := range tables {
+		name := t.name
+		if name == "" {
+			name = fmt.Sprintf("Table %d", i+1)
+		}
+		var esc bytes.Buffer
+		_ = xml.EscapeText(&esc, []byte(name)) // bytes.Buffer writes cannot fail
+		frame := tableFrameIDRegex.ReplaceAllString(t.graphicFrameXML, fmt.Sprintf(`<p:cNvPr id="%d" name="%s"${1}/>`, nextShapeID, strings.ReplaceAll(esc.String(), "$", "$$")))
 		frames = append(frames, frame)
 		nextShapeID++
 	}
 
 	insertion := strings.Join(frames, "\n")
 	return pptx.InsertIntoSpTree(slideData, []byte(insertion), pptx.InsertAtEnd)
-}
-
-// removeMediaPlaceholders removes placeholder shapes that are being replaced by p:pic elements.
-// Returns a modified copy of the slide to avoid mutating the original.
-func (ctx *singlePassContext) removeMediaPlaceholders(slide *slideXML, mediaRels []mediaRel) *slideXML {
-	// Build set of indices to remove
-	removeIdxs := make(map[int]bool)
-	for _, mr := range mediaRels {
-		removeIdxs[mr.placeholderIdx] = true
-	}
-
-	// Filter shapes, keeping only those not being removed
-	filteredShapes := make([]shapeXML, 0, len(slide.CommonSlideData.ShapeTree.Shapes))
-	for i, shape := range slide.CommonSlideData.ShapeTree.Shapes {
-		if !removeIdxs[i] {
-			filteredShapes = append(filteredShapes, shape)
-		}
-	}
-	slide.CommonSlideData.ShapeTree.Shapes = filteredShapes
-	return slide
 }
 
 // insertMediaPics inserts p:pic elements for media content (images, charts, infographics).
@@ -1334,26 +1301,6 @@ func (ctx *singlePassContext) insertMediaPicsPhase(slideNum int, slideData []byt
 	// Insert pictures below native text shapes (earlier in the shape tree).
 	insertion := strings.Join(picsToInsert, "\n")
 	return pptx.InsertIntoSpTree(slideData, []byte(insertion), pptx.InsertAtStart)
-}
-
-// removeNativeSVGPlaceholders removes placeholder shapes that are being replaced by native SVG.
-// Returns a modified copy of the slide to avoid mutating the original.
-func (ctx *singlePassContext) removeNativeSVGPlaceholders(slide *slideXML, nativeSVGs []nativeSVGInsert) *slideXML {
-	// Build set of indices to remove
-	removeIdxs := make(map[int]bool)
-	for _, svg := range nativeSVGs {
-		removeIdxs[svg.placeholderIdx] = true
-	}
-
-	// Filter shapes, keeping only those not being removed
-	filteredShapes := make([]shapeXML, 0, len(slide.CommonSlideData.ShapeTree.Shapes))
-	for i, shape := range slide.CommonSlideData.ShapeTree.Shapes {
-		if !removeIdxs[i] {
-			filteredShapes = append(filteredShapes, shape)
-		}
-	}
-	slide.CommonSlideData.ShapeTree.Shapes = filteredShapes
-	return slide
 }
 
 // writeRelationships writes all relationship files for slides that have media or native SVG inserts.
@@ -1875,4 +1822,18 @@ func streamBytesToZip(w *zip.Writer, data []byte, zipPath string) error {
 	}
 
 	return nil
+}
+
+// removeShapesAt drops the shapes at the given indices of the slide's current
+// shape list in one pass.
+func removeShapesAt(slide *slideXML, idxs map[int]bool) *slideXML {
+	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	filtered := make([]shapeXML, 0, len(shapes))
+	for i, shape := range shapes {
+		if !idxs[i] {
+			filtered = append(filtered, shape)
+		}
+	}
+	slide.CommonSlideData.ShapeTree.Shapes = filtered
+	return slide
 }

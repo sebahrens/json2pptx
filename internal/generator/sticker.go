@@ -1,12 +1,18 @@
 package generator
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
+
+// errStickerNoFit reports a sticker the layout has no room for. The slide
+// preparation drops the sticker and says so (STICKER_DROPPED) instead of
+// failing the deck (go-slide-creator-8vuc3).
+var errStickerNoFit = errors.New("sticker does not fit above the title in the template safe area")
 
 // placeSticker uses a separate top-right chrome band. Tracker text is kept to
 // its left, and neither rectangle intrudes into the title placeholder.
@@ -44,15 +50,18 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 	}
 	x := right - width
 	y := title.Offset.Y - gap - h
+	var reserve int64
 	if y < 0 {
-		reserve := -y
-		title.Offset.Y += reserve
-		title.Extent.CY -= reserve
+		reserve = -y
 		y = 0
 	}
-	if title.Extent.CY < 14*types.EMUPerPoint || x < title.Offset.X {
-		return fmt.Errorf("sticker does not fit above the title in the template safe area")
+	// Nothing is moved until the sticker is known to fit, so a dropped sticker
+	// leaves the title where the layout put it.
+	if title.Extent.CY-reserve < 14*types.EMUPerPoint || x < title.Offset.X {
+		return errStickerNoFit
 	}
+	title.Offset.Y += reserve
+	title.Extent.CY -= reserve
 	var id uint32 = 1
 	for i := range *shapes {
 		candidate := &(*shapes)[i]

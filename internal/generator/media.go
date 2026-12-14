@@ -381,6 +381,7 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 	ctx.tableInserts[slideNum] = append(ctx.tableInserts[slideNum], tableInsert{
 		placeholderIdx:  shapeIdx,
 		graphicFrameXML: result.XML,
+		name:            item.PlaceholderID,
 	})
 }
 

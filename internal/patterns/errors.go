@@ -273,6 +273,11 @@ const (
 	// layout's design expected content (go-slide-creator-rlzgv). Advisory.
 	ErrCodePlaceholderUnfilled = "PLACEHOLDER_UNFILLED"
 
+	// ErrCodeStickerDropped marks a slide `sticker` the chosen layout has no
+	// room for above its title; the sticker is omitted and the deck still
+	// renders (go-slide-creator-8vuc3). Advisory.
+	ErrCodeStickerDropped = "STICKER_DROPPED"
+
 	// ErrCodeOverlayTargetCropped marks an overlay endpoint on an image
 	// cell's source picture (anchor_image) that the picture's cover crop
 	// trims away. The engine omits the arrow / line / callout leader rather
@@ -384,6 +389,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodePlaceholderImage, "picture is a placeholder stand-in, not a real image"},
 	{ErrCodeImageHeavyCrop, "cover fit discards a large share of the picture"},
 	{ErrCodePlaceholderUnfilled, "layout picture / chart / table slot left unfilled and dropped"},
+	{ErrCodeStickerDropped, "sticker omitted: the layout has no room for it above the title"},
 	{ErrCodeOverlayTargetCropped, "overlay image target is cropped out of the visible picture"},
 	{ErrCodeChromeOverImage, "footer chrome omitted because a picture covers the footer band"},
 	{ErrCodeChromeTruncated, "footer line does not fit the template's footer slot"},

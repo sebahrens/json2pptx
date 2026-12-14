@@ -989,23 +989,6 @@ func panelIconRects(layoutMode string, bounds types.BoundingBox, panels []native
 	return rects
 }
 
-// removePanelPlaceholders removes placeholder shapes that are being replaced by
-// native panel group shapes. Returns a modified copy of the slide.
-func (ctx *singlePassContext) removePanelPlaceholders(slide *slideXML, inserts []panelShapeInsert) *slideXML {
-	removeIdxs := make(map[int]bool)
-	for _, ins := range inserts {
-		removeIdxs[ins.placeholderIdx] = true
-	}
-	filteredShapes := make([]shapeXML, 0, len(slide.CommonSlideData.ShapeTree.Shapes))
-	for i, shape := range slide.CommonSlideData.ShapeTree.Shapes {
-		if !removeIdxs[i] {
-			filteredShapes = append(filteredShapes, shape)
-		}
-	}
-	slide.CommonSlideData.ShapeTree.Shapes = filteredShapes
-	return slide
-}
-
 // insertPanelGroups inserts pre-generated <p:grpSp> elements for panel inserts
 // before </p:spTree> in the marshaled slide XML.
 func insertPanelGroups(slideData []byte, inserts []panelShapeInsert) ([]byte, error) {

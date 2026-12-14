@@ -7766,6 +7766,8 @@ MCP tool surface, and Fix.Kind vocabulary. Agents compare `schema_version`
   (ties are broken by layout order) the deck opened on its closing slide. It
   now mirrors the canonical `"title"` rule and excludes `closing` too.
 
+- **Unreleased — `STICKER_DROPPED` (go-slide-creator-8vuc3).** A slide `sticker` the layout has no room for (title at the top edge) no longer fails the deck with `GENERATION_FAILED`: the sticker is omitted and a `STICKER_DROPPED` review finding (fix.params.path names the field) says so. Table frames are named after their placeholder id (`table`, `table_2`, else `Table <n>`) instead of all `Table 1`.
+
 ## 4.60.0 (2026-09-18)
 
 ### Added
