@@ -19,7 +19,7 @@ type UserDirs struct {
 // is removed from the environment for the test so a developer's own setting
 // cannot leak in.
 var userDirOverrides = []string{
-	"JSON2PPTX_HOME", "JSON2PPTX_CONFIG_DIR", "JSON2PPTX_DATA_DIR",
+	"JSON2PPTX_HOME", "JSON2PPTX_CONFIG", "JSON2PPTX_CONFIG_DIR", "JSON2PPTX_DATA_DIR",
 	"JSON2PPTX_CACHE_DIR", "JSON2PPTX_STATE_DIR",
 	"JSON2PPTX_TEMPLATES_DIR", "MD2PPTX_TEMPLATES_DIR", "JSON2PPTX_ASSETS",
 	"JSON2PPTX_ICONS", "JSON2PPTX_FONT_DIRS", "JSON2PPTX_SKILL_DIR",

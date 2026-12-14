@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -21,6 +22,12 @@ type Config struct {
 	Storage   StorageConfig   `yaml:"storage"`
 	Images    ImageConfig     `yaml:"images"`
 	SVG       types.SVGConfig `yaml:"svg"`
+	Assets    AssetsConfig    `yaml:"assets"`
+
+	// File is the config file Load read ("" for defaults) and FileSource how it
+	// was found; neither is a YAML key.
+	File       string `yaml:"-"`
+	FileSource string `yaml:"-"`
 }
 
 // ValidationMode defines how template validation errors are handled.
@@ -118,6 +125,10 @@ func DefaultConfig() Config {
 // in CMD, so containers start cleanly with defaults when no config is mounted.
 func Load(path string) (Config, error) {
 	cfg := DefaultConfig()
+	// An empty path means "discover": $JSON2PPTX_CONFIG, then config.yaml in
+	// the per-OS config directory, then the legacy ~/.json2pptx.
+	d := Discover(path)
+	path = d.Path
 
 	if path != "" {
 		data, err := os.ReadFile(path)
@@ -133,6 +144,8 @@ func Load(path string) (Config, error) {
 			if err := safeyaml.Unmarshal(data, &cfg); err != nil {
 				return Config{}, fmt.Errorf("parse config file: %w", err)
 			}
+			cfg.File, cfg.FileSource = path, d.Source
+			cfg.Assets.Roots = resolveRoots(cfg.Assets.Roots, filepath.Dir(path))
 		}
 	}
 

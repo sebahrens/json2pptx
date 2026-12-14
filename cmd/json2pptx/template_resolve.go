@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/stencil"
 	"github.com/sebahrens/json2pptx/internal/templatesettings"
+	"github.com/sebahrens/json2pptx/internal/userdirs"
 	"github.com/sebahrens/json2pptx/templates"
 )
 
@@ -29,31 +29,33 @@ const (
 
 	// userTemplatesDir is the subdirectory under the user's home directory.
 	userTemplatesDir = ".json2pptx/templates"
-
-	// userTemplatesDirLegacy is the old subdirectory name, checked as a fallback.
-	userTemplatesDirLegacy = ".md2pptx/templates"
 )
 
-// localAppDataTemplatesDir returns the Windows-conventional templates directory
-// (%LOCALAPPDATA%\json2pptx\templates). It returns "" when not running on Windows
-// or when LOCALAPPDATA is unset.
-func localAppDataTemplatesDir() string {
-	if runtime.GOOS != "windows" {
-		return ""
+// userTemplateDirs are the resolver's template directories below the
+// JSON2PPTX_TEMPLATES_DIR override (which callers handle first), in lookup
+// order: JSON2PPTX_DATA_DIR / JSON2PPTX_HOME, the per-OS data directory
+// (%LOCALAPPDATA%\json2pptx, ~/Library/Application Support/json2pptx,
+// $XDG_DATA_HOME|~/.local/share/json2pptx) and the legacy ~/.json2pptx and
+// ~/.md2pptx; an existing legacy directory outranks a per-OS one that is absent.
+func userTemplateDirs() []string { return userTemplateDirsIn(userdirs.Current()) }
+
+func userTemplateDirsIn(env userdirs.Env) []string {
+	f, _ := userdirs.FeatureByName("templates")
+	var dirs []string
+	for _, c := range env.Feature(f) {
+		if c.Source != userdirs.SourceFeatureEnv {
+			dirs = append(dirs, c.Path)
+		}
 	}
-	localAppData := os.Getenv("LOCALAPPDATA")
-	if localAppData == "" {
-		return ""
-	}
-	return filepath.Join(localAppData, "json2pptx", "templates")
+	return dirs
 }
 
 // resolveTemplatesDir finds the best templates directory based on priority.
 // Search order:
 //  1. flagValue (explicit --templates-dir flag, if non-empty and not the default)
 //  2. $JSON2PPTX_TEMPLATES_DIR environment variable (falls back to $MD2PPTX_TEMPLATES_DIR)
-//  3. %LOCALAPPDATA%\json2pptx\templates\ (Windows only, preferred over the home dotfile)
-//  4. ~/.json2pptx/templates/ (falls back to ~/.md2pptx/templates/)
+//  3. the per-OS user data directory's templates/ (userTemplateDirs), then the
+//     legacy ~/.json2pptx/templates/ and ~/.md2pptx/templates/
 //  5. ./templates/ (current working directory)
 //  6. Embedded templates (lowest priority, always available)
 //
@@ -84,20 +86,12 @@ func resolveTemplatesDir(flagValue string) (string, bool) {
 		}
 	}
 
-	// 3. Windows %LOCALAPPDATA%\json2pptx\templates (preferred over the home dotfile on Windows)
-	if winDir := localAppDataTemplatesDir(); winDir != "" && dirExists(winDir) {
-		slog.Debug("templates dir: using LOCALAPPDATA", "path", winDir)
-		return winDir, false
-	}
-
-	// 4. User home directory (new name first, then legacy fallback)
-	if home, err := os.UserHomeDir(); err == nil {
-		for _, subdir := range []string{userTemplatesDir, userTemplatesDirLegacy} {
-			homeDir := filepath.Join(home, subdir)
-			if dirExists(homeDir) {
-				slog.Debug("templates dir: using home directory", "path", homeDir)
-				return homeDir, false
-			}
+	// 3. The per-OS user data directory, then the legacy dotfiles
+	// (userdirs "templates": see `json2pptx paths --kind templates`).
+	for _, dir := range userTemplateDirs() {
+		if dirExists(dir) {
+			slog.Debug("templates dir: using user data directory", "path", dir)
+			return dir, false
 		}
 	}
 
@@ -303,12 +297,5 @@ func templateDiskSearchDirs(flag string) []string {
 			return []string{dir}
 		}
 	}
-	var dirs []string
-	if dir := localAppDataTemplatesDir(); dir != "" {
-		dirs = append(dirs, dir)
-	}
-	if home, err := os.UserHomeDir(); err == nil {
-		dirs = append(dirs, filepath.Join(home, userTemplatesDir), filepath.Join(home, userTemplatesDirLegacy))
-	}
-	return append(dirs, "./templates")
+	return append(userTemplateDirs(), "./templates")
 }
