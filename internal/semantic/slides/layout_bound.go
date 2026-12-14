@@ -51,6 +51,10 @@ type KindLayout struct {
 	// placeholder's own and 80% of it makes the layout a miss, so small type
 	// is refused by measurement, not by a halved character estimate.
 	Boxes map[string]SlotBox
+	// Title is the layout's visible title frame (implicit layouts): a title it
+	// cannot hold makes the layout a miss. Nil where the title is hidden or its
+	// frame is not known.
+	Title *TitleBox
 	// NativeChart marks an implicit layout that takes a chart in a body
 	// placeholder: a deck that asks for chart_output "native" binds a chart
 	// there, where it is an editable chart; a picture in a body frame reads
@@ -80,6 +84,13 @@ func (l KindLayout) withoutFillGate() KindLayout {
 		boxes[slot] = b
 	}
 	l.Boxes = boxes
+	if l.Title != nil {
+		// The author named this layout: a headline of three lines is theirs to
+		// keep, only a title the render cannot fit is a miss.
+		t := *l.Title
+		t.MaxLines = 0
+		l.Title = &t
+	}
 	return l
 }
 
@@ -1214,9 +1225,14 @@ func layoutMisfit(l KindLayout, fields []slotField, binder kindBinder, count int
 // the slot's max_chars, or text or a table too big for its frame at a readable
 // size. It is empty when f fits.
 func slotOverflow(l KindLayout, f slotField, maxChars int) string {
-	// A title is fitted at render (it wraps and shrinks to its frame);
-	// a layout's character estimate for it refuses every action title.
-	if n := slotLen(f); maxChars > 0 && n > maxChars && f.Slot != "title" {
+	// A title is fitted at render (it wraps and shrinks to its frame); a
+	// layout's character estimate for it refuses every action title, so it is
+	// measured against the frame instead (go-slide-creator-sj7r7).
+	if f.Slot == "title" {
+		if why := l.Title.titleMisfit(f.Text); why != "" {
+			return why
+		}
+	} else if n := slotLen(f); maxChars > 0 && n > maxChars {
 		return fmt.Sprintf("slot %q holds %d characters; the slide has %d", f.Slot, maxChars, n)
 	}
 	box, ok := l.Boxes[f.Slot]
@@ -1224,16 +1240,8 @@ func slotOverflow(l KindLayout, f slotField, maxChars int) string {
 		return ""
 	}
 	if f.Table != nil {
-		cells := [][]string{f.Table.Headers}
-		for _, r := range f.Table.Rows {
-			row := make([]string, len(r))
-			for i, c := range r {
-				row[i] = c.Content
-			}
-			cells = append(cells, row)
-		}
-		if !box.FitsTable(cells) {
-			return fmt.Sprintf("slot %q is too small for the slide's table at a readable size", f.Slot)
+		if why := box.tableMisfit(f.Table.ToTableSpec()); why != "" {
+			return fmt.Sprintf("slot %q: %s", f.Slot, why)
 		}
 		return ""
 	}

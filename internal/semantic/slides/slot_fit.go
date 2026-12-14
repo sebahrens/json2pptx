@@ -306,31 +306,6 @@ func (b SlotBox) planStack(n, gaps int, base func(pt float64) float64, used func
 	return false, 0, 0
 }
 
-// FitsTable reports whether a table of the given cells fits the box at the
-// slotMinPt body size: every cell is measured at that size in a column of
-// equal share, and the rows (header first) must stack within the box height.
-func (b SlotBox) FitsTable(rows [][]string) bool {
-	if len(rows) == 0 || len(rows[0]) == 0 {
-		return false
-	}
-	cols := len(rows[0])
-	colW := int64(float64(b.WidthEMU)/float64(cols)-2*slotInsetXEMU) * 9 / 10
-	if colW <= 0 {
-		return false
-	}
-	total := 0.0
-	for _, row := range rows {
-		lines := 1
-		for _, cell := range row {
-			if m, err := textfit.MeasureRun(strings.TrimSpace(cell), b.Font, slotMinPt, colW, 0); err == nil && m.Lines > lines {
-				lines = m.Lines
-			}
-		}
-		total += float64(lines)*slotMinPt*slotLineHeight + 2*slotInsetYEMU/types.EMUPerPoint
-	}
-	return total <= float64(b.HeightEMU)/types.EMUPerPoint
-}
-
 // bodySizeForDensity mirrors generator.BodySizeForDensity: the size the
 // generator sets body text in for n visible paragraphs. A template size inside
 // the density's range is kept, any other becomes the range's target.
