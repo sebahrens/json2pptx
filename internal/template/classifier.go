@@ -64,11 +64,9 @@ const (
 	// (10% of slide width).
 	emuXMinSeparation = 900000
 
-	// emuTitleBottomThreshold is the Y position threshold for detecting "title at bottom"
-	// layouts. Titles positioned below this threshold (>50% of slide height) are considered
-	// to be at the bottom, which is unusual for slides that need to display a standard
-	// title-above-content layout.
-	emuTitleBottomThreshold = emuSlideHeight / 2 // 3429000 EMU
+	// emuTitleBottomThreshold is half the reference slide height: titles below it
+	// are "at the bottom" (slideGeom.titleBottom scales it to the real slide).
+	emuTitleBottomThreshold = emuSlideHeight / 2
 )
 
 // placeholderCounts holds pre-computed counts of placeholder types.
@@ -105,7 +103,7 @@ const compactTitleMaxChars = 35
 // as these are utility placeholders that don't contribute to content capacity.
 // Title placeholders with negative Y positions (off-screen) are counted separately
 // as they cannot display content to the user.
-func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
+func countPlaceholders(placeholders []types.PlaceholderInfo, g slideGeom) placeholderCounts {
 	var counts placeholderCounts
 	titleAtTopCount := 0
 	titleAtBottomCount := 0
@@ -123,7 +121,7 @@ func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
 			if ph.Bounds.Y >= 0 {
 				counts.visibleTitle++
 				// Check if title is at the bottom of the slide (Y > 50% of slide height)
-				if ph.Bounds.Y > emuTitleBottomThreshold {
+				if ph.Bounds.Y > g.titleBottom() {
 					titleAtBottomCount++
 				} else {
 					titleAtTopCount++
@@ -143,13 +141,13 @@ func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
 			counts.body++
 			// Count usable body placeholders (large enough for actual content)
 			// If MaxChars is set, use it; otherwise estimate usability from bounds
-			usable := ph.MaxChars >= minUsableBodyChars
+			usable := ph.MaxChars >= g.usableBodyChars()
 			if ph.MaxChars == 0 && ph.Bounds.Width > 0 && ph.Bounds.Height > 0 {
 				// For test fixtures without MaxChars, estimate from bounds:
-				// Consider usable if area is significant (roughly 2x2 inch = 4 sq inches)
-				const minAreaEMU int64 = 2000000 * 2000000
+				// usable if the area is significant (roughly 2x2 inch on the
+				// reference slide, scaled with the slide's area)
 				area := ph.Bounds.Width * ph.Bounds.Height
-				usable = area >= minAreaEMU
+				usable = area >= g.minUsableAreaEMU()
 			}
 			if usable {
 				counts.usableBody++
@@ -170,7 +168,7 @@ func countPlaceholders(placeholders []types.PlaceholderInfo) placeholderCounts {
 
 	// Layout has a compact title if its tightest visible title placeholder only
 	// holds a short single-line title.
-	counts.compactTitle = visibleTitleHasChars && minVisibleTitleMaxChars < compactTitleMaxChars
+	counts.compactTitle = visibleTitleHasChars && minVisibleTitleMaxChars < g.compactTitleChars()
 
 	return counts
 }
@@ -189,7 +187,7 @@ func hasSectionNumberPlaceholder(layout *types.LayoutMetadata) bool {
 // classifyImageTags returns the picture tags of a layout (image-grid,
 // images-N, image-left, image-right) and whether one picture sits beside text.
 func classifyImageTags(layout *types.LayoutMetadata, counts placeholderCounts) (tags []string, besideText bool) {
-	imageOnLeft, besideText := imageBesideText(layout.Placeholders)
+	imageOnLeft, besideText := imageBesideText(layout.Placeholders, geomOf(layout))
 	if counts.image >= minImageGridCount {
 		// A picture grid is not one picture beside text.
 		besideText = false
@@ -211,7 +209,8 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 		return
 	}
 
-	counts := countPlaceholders(layout.Placeholders)
+	g := geomOf(layout)
+	counts := countPlaceholders(layout.Placeholders, g)
 	var tags []string
 	semanticTags := classifyByName(layout.Name, counts)
 	sectionNumber := hasSectionNumberPlaceholder(layout)
@@ -260,7 +259,7 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// so we check for >= 2 body placeholders with at least one pair positioned side-by-side
 	// Exactly two columns is two-column / comparison; three or more are
 	// columns-N (an N-column layout is not a comparison).
-	columns := bodyColumns(layout.Placeholders)
+	columns := bodyColumns(layout.Placeholders, g)
 	if counts.body >= 2 && columns == 2 {
 		tags = append(tags, "two-column", "comparison")
 	} else if columns >= 3 {
@@ -275,7 +274,7 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	tags = append(tags, imageTags...)
 
 	// Full-image: Large image placeholder, minimal text
-	if counts.image > 0 && counts.body == 0 && !imageBesideText && hasLargeImage(layout.Placeholders) {
+	if counts.image > 0 && counts.body == 0 && !imageBesideText && hasLargeImage(layout.Placeholders, g) {
 		tags = append(tags, "full-image")
 	}
 
@@ -341,7 +340,7 @@ const minImageGridCount = 3
 // side by side on one row: 0 or 1 for a single column, 2 for a two-column
 // layout, 3+ for an N-column row. Rows are bands of emuYTolerance; columns are
 // at least emuXMinSeparation apart.
-func bodyColumns(placeholders []types.PlaceholderInfo) int {
+func bodyColumns(placeholders []types.PlaceholderInfo, g slideGeom) int {
 	var bodies []types.PlaceholderInfo
 	for _, ph := range placeholders {
 		if !IsDisclosurePlaceholder(ph) && (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent) {
@@ -352,7 +351,7 @@ func bodyColumns(placeholders []types.PlaceholderInfo) int {
 	for _, anchor := range bodies {
 		var xs []int64
 		for _, ph := range bodies {
-			if math.Abs(float64(ph.Bounds.Y-anchor.Bounds.Y)) < emuYTolerance {
+			if math.Abs(float64(ph.Bounds.Y-anchor.Bounds.Y)) < float64(g.yTolerance()) {
 				xs = append(xs, ph.Bounds.X)
 			}
 		}
@@ -360,7 +359,7 @@ func bodyColumns(placeholders []types.PlaceholderInfo) int {
 		n := 0
 		var last int64
 		for i, x := range xs {
-			if i == 0 || x-last > emuXMinSeparation {
+			if i == 0 || x-last > g.xSeparation() {
 				n++
 				last = x
 			}
@@ -373,8 +372,8 @@ func bodyColumns(placeholders []types.PlaceholderInfo) int {
 // imageBesideText reports whether an image occupies a horizontal region beside
 // a text placeholder, and whether it is on the left. Body/content takes
 // priority; subtitle and title support layouts without a separate body slot.
-func imageBesideText(placeholders []types.PlaceholderInfo) (left, found bool) {
-	const overlapTolerance int64 = 180000 // ~0.2in: template geometry may touch slightly
+func imageBesideText(placeholders []types.PlaceholderInfo, g slideGeom) (left, found bool) {
+	overlapTolerance := g.overlapTolerance() // ~0.2in: template geometry may touch slightly
 	for _, image := range placeholders {
 		if image.Type != types.PlaceholderImage || image.Bounds.Width <= 0 {
 			continue
@@ -569,13 +568,12 @@ func isTitleOnlyLayout(layout *types.LayoutMetadata) bool {
 }
 
 const (
-	// structuralTitleTopMax is the lowest a title's top edge may sit for a
-	// layout to read as a content canvas: above a fifth of the slide height.
-	// A cover's title sits centred or low.
-	structuralTitleTopMax = emuSlideHeight / 5
+	// A title's top edge sits for a content canvas above a fifth of the slide
+	// height (geometry.titleTopMax); a cover's title sits centred or low.
 
-	// structuralTitleHeightMax is the tallest a content title box may be
-	// (about 1.6in). A statement or ending layout's title fills the slide.
+	// structuralTitleHeightMax is the tallest a content title box may be on the
+	// reference slide (about 1.6in). A statement or ending layout's title fills
+	// the slide.
 	structuralTitleHeightMax = 1450000
 )
 
@@ -593,7 +591,8 @@ func isStructuralTitleOnly(layout *types.LayoutMetadata, counts placeholderCount
 	}
 	for _, ph := range layout.Placeholders {
 		if ph.Type == types.PlaceholderTitle && !IsDisclosurePlaceholder(ph) {
-			return ph.Bounds.Y >= 0 && ph.Bounds.Y < structuralTitleTopMax && ph.Bounds.Height <= structuralTitleHeightMax
+			g := geomOf(layout)
+			return ph.Bounds.Y >= 0 && ph.Bounds.Y < g.titleTopMax() && ph.Bounds.Height <= g.titleHeightMax()
 		}
 	}
 	return false
@@ -625,10 +624,10 @@ func isBlankTitleStructure(counts placeholderCounts) bool {
 }
 
 // hasLargeImage checks if any image placeholder takes up significant space.
-func hasLargeImage(placeholders []types.PlaceholderInfo) bool {
+func hasLargeImage(placeholders []types.PlaceholderInfo, g slideGeom) bool {
 	for _, ph := range placeholders {
 		if ph.Type == types.PlaceholderImage {
-			if ph.Bounds.Width > emuLargeImageWidth && ph.Bounds.Height > emuLargeImageHeight {
+			if ph.Bounds.Width > g.largeImageW() && ph.Bounds.Height > g.largeImageH() {
 				return true
 			}
 		}
@@ -637,7 +636,7 @@ func hasLargeImage(placeholders []types.PlaceholderInfo) bool {
 }
 
 // areSideBySide checks if two placeholders of given types are positioned side-by-side.
-func areSideBySide(placeholders []types.PlaceholderInfo, type1, type2 types.PlaceholderType) bool {
+func areSideBySide(placeholders []types.PlaceholderInfo, type1, type2 types.PlaceholderType, g slideGeom) bool {
 	var targets []types.PlaceholderInfo
 
 	for _, ph := range placeholders {
@@ -657,7 +656,7 @@ func areSideBySide(placeholders []types.PlaceholderInfo, type1, type2 types.Plac
 	yDiff := math.Abs(float64(ph1.Bounds.Y - ph2.Bounds.Y))
 	xDiff := math.Abs(float64(ph1.Bounds.X - ph2.Bounds.X))
 
-	return yDiff < emuYTolerance && xDiff > emuXMinSeparation
+	return yDiff < float64(g.yTolerance()) && xDiff > float64(g.xSeparation())
 }
 
 // ClassifyCanonicalRole maps a layout to its canonical role (per
@@ -685,8 +684,9 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 		return "", "", 0
 	}
 
-	counts := countPlaceholders(layout.Placeholders)
-	signature = layoutSignature(layout.Placeholders, counts)
+	g := geomOf(layout)
+	counts := countPlaceholders(layout.Placeholders, g)
+	signature = layoutSignature(layout.Placeholders, counts, g)
 
 	// Compute tags locally so we don't depend on layout.Tags being populated.
 	// We don't mutate layout — work on a shallow copy.
@@ -707,7 +707,7 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 	// Two Content: title + at least two body placeholders that sit side-by-side.
 	// Structural fingerprint disambiguates from Title Slide and One Content,
 	// so it can be evaluated before the name-based checks.
-	if counts.visibleTitle > 0 && counts.body >= 2 && bodyColumns(layout.Placeholders) == 2 {
+	if counts.visibleTitle > 0 && counts.body >= 2 && bodyColumns(layout.Placeholders, g) == 2 {
 		return CanonicalRoleTwoContent, signature, 0.95
 	}
 
@@ -801,7 +801,7 @@ func IsCanonicalLayoutName(role, name string) bool {
 //
 // A trailing "[side-by-side]" annotation marks layouts where two body or
 // content placeholders sit on the same row (two-column / comparison layouts).
-func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCounts) string {
+func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCounts, g slideGeom) string {
 	if len(placeholders) == 0 {
 		return "blank"
 	}
@@ -817,7 +817,7 @@ func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCou
 			switch {
 			case ph.Bounds.Y < 0:
 				parts["titlehidden"]++
-			case ph.Bounds.Y > emuTitleBottomThreshold:
+			case ph.Bounds.Y > g.titleBottom():
 				parts["titlebottom"]++
 			default:
 				parts["title"]++
@@ -857,7 +857,7 @@ func layoutSignature(placeholders []types.PlaceholderInfo, counts placeholderCou
 		}
 	}
 
-	if counts.body >= 2 && areSideBySide(placeholders, types.PlaceholderBody, types.PlaceholderContent) {
+	if counts.body >= 2 && areSideBySide(placeholders, types.PlaceholderBody, types.PlaceholderContent, g) {
 		sb.WriteString("[side-by-side]")
 	}
 

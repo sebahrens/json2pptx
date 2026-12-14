@@ -141,7 +141,10 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	// Calculate capacity estimate
 	capacity := estimateCapacity(placeholders)
 
+	slideW, slideH := ParseSlideDimensions(reader)
 	layoutMeta := types.LayoutMetadata{
+		SlideWidth:           slideW,
+		SlideHeight:          slideH,
 		ID:                   layoutID,
 		Name:                 name,
 		Index:                index,
@@ -194,7 +197,6 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	// layout's <p:bg> and the master's. A gradient, photo, translucent or
 	// bgRef-into-non-solid canvas is unknown and must not fall through to a
 	// colour underneath (go-slide-creator-6td35).
-	slideW, slideH := ParseSlideDimensions(reader)
 	switch canvas := ResolveCanvas(data, masterData, slideW, slideH); canvas.Kind {
 	case BackgroundUnknown:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}

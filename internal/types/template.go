@@ -258,6 +258,12 @@ type LayoutMetadata struct {
 	// uses it as a prior next to the placeholder structure.
 	SlideLayoutType string `json:"-"`
 
+	// SlideWidth and SlideHeight are the presentation's slide size in EMU, set
+	// by ParseLayouts. Zero means unknown; the classifier then assumes the
+	// 13.33 x 7.5 in reference size its thresholds are expressed against
+	// (go-slide-creator-lgdqc).
+	SlideWidth, SlideHeight int64 `json:"-"`
+
 	// Synthesized marks a layout the engine drew because the template lacked
 	// its role (Two Content, Blank + Title): the template's own layouts are
 	// the rest (go-slide-creator-pjtvk).

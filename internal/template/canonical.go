@@ -245,6 +245,7 @@ func scanCapabilities(layouts []types.LayoutMetadata) layoutCapabilities {
 	var c layoutCapabilities
 	for i := range layouts {
 		l := &layouts[i]
+		g := geomOf(l)
 		switch EffectiveCanonicalType(l) {
 		case types.CanonicalLayoutOneContent:
 			c.hasOneContent = true
@@ -263,11 +264,11 @@ func scanCapabilities(layouts []types.LayoutMetadata) layoutCapabilities {
 			case types.PlaceholderTitle:
 				c.hasTitleHolder = true
 			case types.PlaceholderBody, types.PlaceholderContent:
-				if ph.MaxChars == 0 || ph.MaxChars >= minUsableBodyChars {
+				if ph.MaxChars == 0 || ph.MaxChars >= g.usableBodyChars() {
 					c.hasBodyHolder = true
 				}
 			case types.PlaceholderImage:
-				if ph.Bounds.Width > emuLargeImageWidth && ph.Bounds.Height > emuLargeImageHeight {
+				if ph.Bounds.Width > g.largeImageW() && ph.Bounds.Height > g.largeImageH() {
 					c.hasLargeImage = true
 				}
 			}
