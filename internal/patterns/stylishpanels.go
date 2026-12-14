@@ -627,6 +627,11 @@ func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float6
 	if st == (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && totalPt > areaH*stylishPanelsMidMaxFill {
 		return true
 	}
+	// The intermediate step is not drawn when a heading would end on a lone
+	// word at it: it must not add a TITLE_ORPHAN the 18pt step did not have.
+	if st == (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && stylishTitlesOrphan(ctx, titles, st.header, textW) {
+		return true
+	}
 	if st.header == sparseHeadPt && st.body == scaleLeadPt && (totalPt > areaH*stylishPanelsLeadBodyMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, textW, stylishPanelsSparseTitleLines)) {
 		return true
 	}
@@ -667,7 +672,7 @@ const (
 
 // stylishPanelsSparseMaxFill is the share of the content area a set of panels
 // may need at a sparse step (body over 18pt).
-const stylishPanelsSparseMaxFill = 0.9
+const stylishPanelsSparseMaxFill = 0.8
 
 // sparseStepsFor lists the sparse type steps for n panels, largest first.
 func sparseStepsFor(n int) []stylishStep {
@@ -687,7 +692,23 @@ const stylishPanelsDisplayMaxFill = 0.55
 
 // stylishPanelsLeadBodyMaxFill is the share of the content area a set of
 // panels may need at the lead heading over the 18pt body step.
-const stylishPanelsLeadBodyMaxFill = 0.93
+const stylishPanelsLeadBodyMaxFill = 0.85
+
+// stylishTitlesOrphan reports whether any title wraps in textW at size so
+// that its last line holds a single word: dropping that word saves a line.
+func stylishTitlesOrphan(ctx ExpandContext, titles []string, size, textW float64) bool {
+	for _, t := range titles {
+		words := strings.Fields(t)
+		if len(words) < 2 {
+			continue
+		}
+		lines := measuredLines(t, ctx.Theme.BodyFont, true, size, textW)
+		if lines >= 2 && measuredLines(strings.Join(words[:len(words)-1], " "), ctx.Theme.BodyFont, true, size, textW) < lines {
+			return true
+		}
+	}
+	return false
+}
 
 // stylishTitlesStable reports whether no title changes its line count when
 // the renderer's face runs shapegrid.RenderFaceSlack wider than the measured
