@@ -115,6 +115,39 @@ func (a *LayoutArt) PaintedFraction(slideW, slideH int64) float64 {
 	return math.Min(sum/total, 1)
 }
 
+// minArtworkShare is the smallest single shape that counts as artwork rather
+// than a logo or a badge; maxGroundShare is the share past which a solid shape
+// is the page colour, not artwork.
+const (
+	minArtworkShare = 0.02
+	maxGroundShare  = 0.9
+)
+
+// ArtworkShare is the share of the slide the layout's visible artwork covers:
+// the summed areas of its pictures, gradients and solid blocks, each clipped to
+// the slide, leaving out a mark smaller than minArtworkShare of the slide (a
+// logo) and a solid shape that is the page colour. Capped at 1.
+func (a *LayoutArt) ArtworkShare(slideW, slideH int64) float64 {
+	if a == nil || slideW <= 0 || slideH <= 0 {
+		return 0
+	}
+	total := float64(slideW) * float64(slideH)
+	var sum float64
+	for _, p := range a.paints {
+		w := math.Min(p.x+p.cx, float64(slideW)) - math.Max(p.x, 0)
+		h := math.Min(p.y+p.cy, float64(slideH)) - math.Max(p.y, 0)
+		if w <= 0 || h <= 0 {
+			continue
+		}
+		share := w * h / total
+		if share < minArtworkShare || (p.kind == artSolid && share >= maxGroundShare) {
+			continue
+		}
+		sum += share
+	}
+	return math.Min(sum, 1)
+}
+
 // NewLayoutArt flattens a layout's artwork and, unless the layout hides master
 // shapes, its master's beneath it. read fetches a package part by path.
 func NewLayoutArt(layoutXML, masterXML []byte, layoutPath, masterPath string, read func(string) ([]byte, error), colors []types.ThemeColor, slideW, slideH int64) *LayoutArt {

@@ -215,6 +215,19 @@ func SelectLayoutWithContext(ctx context.Context, req SelectionRequest) (*Select
 func pickTopLayout(scored []scoredLayout, req SelectionRequest, suitable func(int) bool) int {
 	onPrimary := PrimaryMasterTest(req.Layouts)
 	plain := func(i int) bool { return penalizeBusyContentCanvas(*scored[i].layout, req.Slide) == 0 }
+	// A cover or divider that carries the template's artwork wins wherever its
+	// master sits: a designer's multi-master template keeps its branded title
+	// layouts on their own masters (go-slide-creator-qoirm).
+	if req.Slide.Type == types.SlideTypeTitle || req.Slide.Type == types.SlideTypeSection {
+		for i := range scored {
+			if suitable(i) && plain(i) {
+				if coverArtBonus(*scored[i].layout, req.Slide) > 0 {
+					return i
+				}
+				break
+			}
+		}
+	}
 	for _, accept := range []func(int) bool{
 		func(i int) bool { return onPrimary(*scored[i].layout) && plain(i) },
 		plain,
@@ -320,6 +333,10 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	narrowPenalty := penalizeNarrowDiagramSlot(*layout, req.Slide)
 	total -= narrowPenalty
 
+	// A cover, closing or divider binds to the title-type layout that carries
+	// the template's artwork (go-slide-creator-qoirm).
+	total += coverArtBonus(*layout, req.Slide)
+
 	// A divider or title layout is chrome: it has no place to put content, and
 	// on modern-template a two-column slide landed on "Section Divider" whose
 	// "Section Number" placeholder then held eight insights at 54pt, running
@@ -361,6 +378,50 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 		varietyScore: varietyScore,
 		reasoning:    reasoning,
 	}
+}
+
+// coverArtBonusWeight scales the artwork of a title-type layout into a score
+// bonus. It outweighs the capacity and balance differences between the title
+// layouts of one template, and applies to title layouts only, so it never
+// lifts a non-title layout over a title one.
+const coverArtBonusWeight = 0.12
+
+// nonSolidGroundArt is the artwork credited to a layout whose page is a
+// measured gradient or picture that the share of its shapes does not show.
+const nonSolidGroundArt = 0.6
+
+// layoutArtwork is how much visible template artwork a layout carries, 0..1:
+// the share its pictures and graphic blocks cover, or nonSolidGroundArt for a
+// gradient or picture page. It is 0 when the page is unreadable: a non-solid
+// ground whose tones could not be measured, with no artwork to judge.
+func layoutArtwork(layout types.LayoutMetadata) float64 {
+	art := math.Min(layout.ArtShare, 1)
+	if layout.BackgroundUnknown && len(layout.BackgroundBands) == 0 && art == 0 {
+		return 0
+	}
+	if len(layout.BackgroundBands) > 0 {
+		art = math.Max(art, nonSolidGroundArt)
+	}
+	return art
+}
+
+// coverArtBonus favours, for a title slide or a section divider, the title-type
+// layout with the most artwork. A layout with no title box is refused
+// elsewhere; a layout whose ground cannot be read gets no bonus.
+func coverArtBonus(layout types.LayoutMetadata, slide types.SlideDefinition) float64 {
+	switch slide.Type {
+	case types.SlideTypeTitle:
+		if !isTitleSlideLayout(layout) {
+			return 0
+		}
+	case types.SlideTypeSection:
+		if !slices.Contains(layout.Tags, "section-header") {
+			return 0
+		}
+	default:
+		return 0
+	}
+	return coverArtBonusWeight * layoutArtwork(layout)
 }
 
 // busyCanvasPenalty outweighs the variety and consistency terms (at most 0.15
