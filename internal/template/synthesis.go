@@ -320,11 +320,30 @@ func findMissingCapabilities(layouts []types.LayoutMetadata) []string {
 
 	var missing []string
 	for _, cap := range requiredCapabilities {
-		if !present[cap] {
+		if !present[cap] || (cap == "blank-title" && blankTitleOutranked(layouts)) {
 			missing = append(missing, cap)
 		}
 	}
 	return missing
+}
+
+// blankTitleOutranked reports a template whose every blank-title layout is a
+// poor canvas for drawn content (it carries a designer's sample charts, or a
+// photograph, or large artwork) while one of its content layouts is a cleaner
+// one: a clean Blank + Title is then derived from that layout, so a pattern,
+// table or diagram does not land on sample artwork.
+func blankTitleOutranked(layouts []types.LayoutMetadata) bool {
+	best := types.CanvasUnfit + 1
+	for i := range layouts {
+		if slices.Contains(layouts[i].Tags, "blank-title") {
+			best = min(best, layouts[i].CanvasUnfitness())
+		}
+	}
+	if best == types.CanvasClean || best > types.CanvasUnfit {
+		return false
+	}
+	idx := findBestContentLayoutIndex(layouts)
+	return idx >= 0 && hasTitlePlaceholder(layouts[idx]) && layouts[idx].CanvasUnfitness() < best
 }
 
 // findBestContentLayoutIndex returns the index of the best content layout for synthesis.
@@ -348,6 +367,12 @@ func findBestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 			sub[j] = layouts[i]
 		}
 		if j := bestContentLayoutIndex(sub); j >= 0 {
+			// Staying on the primary master gives way only to a plainer canvas:
+			// a primary master whose every content layout sits on a
+			// photograph or sample charts is no base for drawn content.
+			if all := bestContentLayoutIndex(layouts); all >= 0 && layouts[all].CanvasUnfitness() < layouts[primary[j]].CanvasUnfitness() {
+				return all
+			}
 			return primary[j]
 		}
 	}
@@ -357,6 +382,7 @@ func findBestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 func bestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 	bestIdx := -1
 	var bestArea int64
+	bestTier := types.CanvasUnfit + 1
 	firstContentIdx := -1
 
 	for i, layout := range layouts {
@@ -372,6 +398,10 @@ func bestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 			continue
 		}
 
+		// The layout a synthesized one is cloned from lends it its artwork, so
+		// a clean canvas goes first; the largest body decides among equals.
+		tier := layout.CanvasUnfitness()
+
 		// Find the largest body/content placeholder
 		for _, ph := range layout.Placeholders {
 			if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
@@ -380,8 +410,8 @@ func bestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 					firstContentIdx = i
 				}
 				area := ph.Bounds.Width * ph.Bounds.Height
-				if area > bestArea {
-					bestArea = area
+				if area > 0 && (tier < bestTier || (tier == bestTier && area > bestArea)) {
+					bestArea, bestTier = area, tier
 					bestIdx = i
 				}
 			}

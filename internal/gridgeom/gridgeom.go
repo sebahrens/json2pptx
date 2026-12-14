@@ -741,6 +741,9 @@ func PatternExpansionGeometry(slide deckinput.SlideInput, layouts []types.Layout
 // Both place the grid between the title and the footer with a 9pt gap.
 func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideHeight int64) *virtualLayoutResult {
 	candidates := []*types.LayoutMetadata{blank, blankTitle}
+	if blank != nil && blankTitle != nil && blankTitle.CanvasUnfitness() < blank.CanvasUnfitness() {
+		candidates[0], candidates[1] = blankTitle, blank // a plainer canvas first
+	}
 	for _, layout := range candidates {
 		if layout == nil {
 			continue
@@ -1121,12 +1124,17 @@ func ResolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeigh
 	for i := range layouts {
 		switch template.EffectiveCanonicalType(&layouts[i]) {
 		case types.CanonicalLayoutBlankTitle:
-			blankTitleLayout = &layouts[i]
+			// The plainest canvas wins; among equals the last one, as before.
+			if blankTitleLayout == nil || layouts[i].CanvasUnfitness() <= blankTitleLayout.CanvasUnfitness() {
+				blankTitleLayout = &layouts[i]
+			}
 		case types.CanonicalLayoutBlank:
 			// Check if it has a title placeholder
 			for _, ph := range layouts[i].Placeholders {
 				if ph.Type == types.PlaceholderTitle {
-					blankLayout = &layouts[i]
+					if blankLayout == nil || layouts[i].CanvasUnfitness() <= blankLayout.CanvasUnfitness() {
+						blankLayout = &layouts[i]
+					}
 					break
 				}
 			}
