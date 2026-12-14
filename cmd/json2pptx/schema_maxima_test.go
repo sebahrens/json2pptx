@@ -147,8 +147,8 @@ func TestSchemaMaximaTemplateNamesIncludesLocalPStyle(t *testing.T) {
 //
 // The pin is the smallest size over all of schemaMaximaTemplates, and text
 // shaping makes one template's measurement minutes under -race. The short run
-// measures schemaMaximaShortTemplates (and a local p-style, which has pins of
-// its own): there a size below the pin still fails, since the smallest over
+// measures schemaMaximaShortTemplates (and reports a local p-style without pins:
+// its geometry varies by machine): there a size below the pin still fails, since the smallest over
 // all templates is no larger; "better than the pin" can only be said of the
 // full set, which the run without -short and the integration corpus job's
 // TestShortReducedMatricesCorpus measure (go-slide-creator-q7cpq).
@@ -234,7 +234,10 @@ func TestSchemaMaximaStayReadable(t *testing.T) {
 		if len(localMeasured) != len(measured) {
 			t.Errorf("p-style measured %d of %d patterns", len(localMeasured), len(measured))
 		}
-		assertSchemaMaximaPins(t, "p-style", localMeasured, pStyleSchemaMaximaShrinkPt, true)
+		// p-style.pptx is a gitignored local file whose geometry differs between
+		// machines, so no per-pattern minimum is pinned to it (go-slide-creator-b4slq):
+		// its measurements are reported, and the bundled templates hold the pins.
+		t.Logf("p-style (local, not pinned) smallest schema-maximum size per pattern, 0 = none below the floor: %v", localMeasured)
 	}
 
 	names := make([]string, 0, len(measured))
@@ -602,97 +605,6 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"timeline-horizontal": 0,   // 8-10 stops cap a label at 40 and a date at 20 (ijhzk); the schema maximum now reads at the floor
 	"value-chain":         8.2,
 	"waterfall-bridge":    0.0, // labels wrap to two lines (rc9ju)
-}
-
-// pStyleSchemaMaximaShrinkPt is pinned separately: the local ignored template
-// has different content geometry, so it must not silently change the bundled
-// four-template baseline. The map is checked only when p-style.pptx is present.
-// As with the bundled pins, these use the corrected long-word wrapping from
-// s1uvj.12. They record extreme-schema fit debt, not visual quality approval.
-// next-steps (6.7 → 6.5) and strategy-house (6.0 → 5.8) were re-pinned when
-// the autofit measure took a bullet's hanging indent off its lines
-// (go-slide-creator-vn35f): their maximum payloads were never that large.
-var pStyleSchemaMaximaShrinkPt = map[string]float64{
-	"checklist":          0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"decision-tree":      0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"fishbone-framework": 0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"image-hero":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"ipo-flow":           0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"issue-tree":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"maturity-ladder":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"numeric-heatmap":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"org-chart":          0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"pestel-framework":   0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"progress-list":      0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"prose-2col":         0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"raci-matrix":        0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"sources-list":       0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"spectrum":           0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"stakeholder-map":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"status-board":       0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"talent-nine-box":    0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"three-horizons":     0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"timeline-vertical":  0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-	"venn-framework":     0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
-
-	"agenda":                       7.8,
-	"agenda-with-images":           6.7,
-	"arch-stack":                   4.6, // component blocks (go-slide-creator-6h1fy)
-	"before-after":                 5.5,
-	"before-after-compact":         0, // real bullets (zieyk)
-	"bmc-canvas":                   2.4,
-	"capability-heatmap":           3.8,
-	"card-grid":                    2.4,
-	"chart-insights-split":         2.4,
-	"contact-directory":            4.3,
-	"comparison-2col":              4.5,
-	"concentric-rings":             0,
-	"cycle-figure-eight":           0.0,
-	"cycle-ring":                   11.0,
-	"cycle-intake":                 0,
-	"cycle-nodes":                  0.0,
-	"driver-tree":                  4.8,
-	"dual-org-ladder":              11.0,
-	"exec-summary":                 6.5,
-	"framework-grid":               2.9,
-	"hero-detail":                  0,
-	"horizontal-bar-with-callouts": 3.8,
-	"icon-row":                     0,
-	"image-text-split":             7.9, // real bullets (zieyk)
-	"journey-maturity-model":       11.0,
-	"kpi-2up":                      0,
-	"kpi-3up":                      0,
-	"kpi-4up":                      0,
-	"kpi-5up":                      0,
-	"kpi-6up":                      0,
-	"kpi-inline":                   0,
-	"labeled-rows":                 6.2,
-	"matrix-2x2":                   11.5,
-	"metric-list":                  7.6,
-	"next-steps":                   6.5,
-	"numbered-step-strip":          5.8,
-	"phase-roadmap":                7.4,
-	"process-flow":                 0,
-	"process-flow-compact":         0,    // band grows to the written fit (n1muf)
-	"process-grid-2row":            0.00, // lanes style (06bnr); two decimals keep the neighbouring comment aligned
-	"pull-quote":                   0,
-	"pyramid":                      8.4,
-	"quote-cluster":                7.0,
-	"radial-hub":                   0,
-	"risk-heatmap":                 3.8,
-	"roadmap-phased":               6.0, // bars in lanes (go-slide-creator-4a0sm)
-	"scqa-summary":                 6.0,
-	"stat-hero":                    0.0, // unit as a 40% suffix run (yn2pw)
-	"state-shift-hub":              6.7,
-	"strategy-house":               4.5, // six pillars (s83sk, was 5.8); the maximum is refused, see the bundled pin (tqis1)
-	"stylish-panels":               2.8,
-	"swimlane":                     4.8,
-	"table-highlight":              8.2, // as above (go-slide-creator-u8orh)
-	"team-bios":                    5.5,
-	"text-sidebar":                 5.5,
-	"timeline-horizontal":          0, // 8-10 stops cap a label at 40 and a date at 20 (ijhzk); the schema maximum now reads at the floor
-	"value-chain":                  9.1,
-	"waterfall-bridge":             0.0, // labels wrap to two lines (rc9ju)
 }
 
 // coherentMaximum applies the cross-field rules a pattern enforces but its

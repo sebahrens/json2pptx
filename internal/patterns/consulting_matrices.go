@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -17,12 +18,12 @@ func init() {
 }
 func consultingMatrixPatterns() []*consultingPattern {
 	raciRow := visualObject(map[string]*Schema{"activity": visualString(70), "scores": visualArray(EnumSchema("R", "A", "C", "I", "-", "R/A", "A/R", ""), 2, raciMaxRoles)}, "activity", "scores")
-	statusRow := visualObject(map[string]*Schema{"workstream": visualString(70), "statuses": visualArray(EnumSchema("red", "amber", "green"), 1, 5), "value": StringSchema(40), "values": visualArray(StringSchema(0), 1, 3), "emphasis": BooleanSchema(), "trend": EnumSchema("up", "flat", "down"), "comment": StringSchema(120)}, "workstream", "statuses")
-	labels := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16)})
-	colors := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16)})
+	statusRow := visualObject(map[string]*Schema{"workstream": visualString(70), "statuses": visualArray(EnumSchema("red", "amber", "green", "grey"), 1, 5), "value": StringSchema(40), "values": visualArray(StringSchema(0), 1, 3), "emphasis": BooleanSchema(), "trend": EnumSchema("up", "flat", "down"), "comment": StringSchema(120)}, "workstream", "statuses")
+	labels := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16), "grey": StringSchema(16)})
+	colors := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16), "grey": StringSchema(16)})
 	return []*consultingPattern{
 		{name: "raci-matrix", useWhen: "Prefer this for assigning R/A/C/I responsibilities with one accountable role per activity; use status-board instead to report delivery health.", category: "data-display", exemplar: raciMatrixExemplar, keywords: []string{"raci", "responsibility matrix", "responsibility assignment"}, rationale: "Activities × roles with validated R/A/C/I letters and at most one accountable role per activity", description: "3–10 activities × 2–9 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell; a blank cell draws as the – no-role mark), and a letter legend that never covers the last row", valuesSchema: visualObject(map[string]*Schema{"roles": visualArray(visualString(28), 2, raciMaxRoles), "activities": visualArray(raciRow, 3, 10)}, "roles", "activities"), example: map[string]any{"roles": []any{"Lead", "Sponsor", "Team"}, "activities": []any{map[string]any{"activity": "Agree scope", "scores": []any{"R", "A", "C"}}, map[string]any{"activity": "Deliver", "scores": []any{"A", "I", "R"}}, map[string]any{"activity": "Approve", "scores": []any{"R", "A", "I"}}}}, check: checkRACI, draw: drawRACI},
-		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns, optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "value_headers": visualArray(StringSchema(28), 1, 3), "first_header": StringSchema(28), "comment_header": StringSchema(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
+		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns (a fourth neutral grey = not assessed), optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "value_headers": visualArray(StringSchema(28), 1, 3), "first_header": StringSchema(28), "comment_header": StringSchema(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
 	}
 }
 
@@ -192,7 +193,11 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	case wordy:
 		c.tableLegend = "Each rating is shown by colour and by word"
 	default:
-		c.tableLegend = "● Red: off track   ● Amber: at risk   ● Green: on track   ↑ Improving  → Stable  ↓ Deteriorating"
+		grey := ""
+		if statusBoardUsesGrey(v) {
+			grey = "   ● Grey: not assessed"
+		}
+		c.tableLegend = "● Red: off track   ● Amber: at risk   ● Green: on track" + grey + "   ↑ Improving  → Stable  ↓ Deteriorating"
 	}
 	return nil
 }
@@ -212,7 +217,7 @@ func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy boo
 		}
 		cells = append(cells, jsonschema.TableCellInput{Content: cell})
 	}
-	worst := "green"
+	worst := "grey"
 	for _, status := range visualStrings(row, "statuses") {
 		ink, err := consultingStatusInk(c.ctx, status, visualObj(v["rag_colors"]))
 		if err != nil {
@@ -223,7 +228,7 @@ func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy boo
 			mark += " " + statusWord(words, status)
 		}
 		cells = append(cells, jsonschema.TableCellInput{Content: mark, TextColor: ink})
-		if status == "red" || (status == "amber" && worst == "green") {
+		if statusSeverity(status) > statusSeverity(worst) {
 			worst = status
 		}
 	}
@@ -246,11 +251,39 @@ func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy boo
 	return cells, nil
 }
 
+// statusBoardUsesGrey reports whether any row rates a column grey (not
+// assessed), which the unworded legend then names.
+func statusBoardUsesGrey(v map[string]any) bool {
+	for _, raw := range visualItems(v, "rows") {
+		if slices.Contains(visualStrings(visualObj(raw), "statuses"), "grey") {
+			return true
+		}
+	}
+	return false
+}
+
+// statusSeverity orders the ratings for an emphasised row's tint: red worst,
+// then amber, then green; grey (not assessed) is the neutral floor.
+func statusSeverity(status string) int {
+	switch status {
+	case "red":
+		return 3
+	case "amber":
+		return 2
+	case "green":
+		return 1
+	}
+	return 0
+}
+
 // statusWord is the word set beside a rating dot: the author's status_labels
 // entry, or the colour name.
 func statusWord(labels map[string]any, status string) string {
 	if w, _ := labels[status].(string); w != "" {
 		return w
+	}
+	if status == "grey" {
+		return "Not assessed"
 	}
 	return strings.ToUpper(status[:1]) + status[1:]
 }
@@ -275,7 +308,7 @@ func statusRowTint(ctx ExpandContext, status string, overrides map[string]any) (
 	return fmt.Sprintf("#%02X%02X%02X", mix(ink.R, paper.R), mix(ink.G, paper.G), mix(ink.B, paper.B)), nil
 }
 func consultingStatusInk(ctx ExpandContext, status string, overrides map[string]any) (string, error) {
-	palette := map[string]string{"red": statusPalette.Red, "amber": statusPalette.Amber, "green": statusPalette.Green}
+	palette := map[string]string{"red": statusPalette.Red, "amber": statusPalette.Amber, "green": statusPalette.Green, "grey": statusPalette.Neutral}
 	color := palette[status]
 	if raw, ok := overrides[status].(string); ok && raw != "" {
 		color = raw

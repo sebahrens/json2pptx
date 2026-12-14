@@ -423,6 +423,9 @@ func resolveCanonicalLayoutIDs(slides []SlideInput, layouts []types.LayoutMetada
 				slides[i].ColumnBaseLayoutID = ""
 			}
 			if resolved, ok := layout.ResolveCanonicalLayoutID(slides[i].LayoutID, layouts); ok {
+				if requested == "content" {
+					resolved = wideCompositionHost(slides[i], resolved, layouts)
+				}
 				slides[i].LayoutID = resolved
 				if percent != 0 {
 					slides[i].ColumnBaseLayoutID = resolved

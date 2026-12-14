@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -1203,21 +1204,23 @@ func regionText(r map[string]any) (regionBuild, error) {
 }
 
 // regionTextParagraphs is a text region's body and bullets as paragraphs, with
-// the links from the text cell back to their fields.
+// the links from the text cell back to their fields. Inline markdown emphasis
+// (**bold**, *italic*) becomes the inline tags the cell renders as runs, as it
+// does in table cells and the markdown-aware patterns (go-slide-creator-q2s6d).
 func regionTextParagraphs(r map[string]any) ([]regionParagraph, []SourceLink, error) {
 	var paras []regionParagraph
 	var links []SourceLink
 	if body := strField(r, "body"); body != "" {
 		for _, p := range strings.Split(body, "\n") {
 			if p = strings.TrimSpace(p); p != "" {
-				paras = append(paras, regionParagraph{Content: p})
+				paras = append(paras, regionParagraph{Content: pptx.ConvertMarkdownEmphasis(p)})
 			}
 		}
 		links = append(links, SourceLink{RawPath: ".shape.text", SemanticPath: ".body"})
 	}
 	bullets, _ := stringList(r, "bullets")
 	for _, b := range bullets {
-		paras = append(paras, regionParagraph{Content: b, Bullet: true})
+		paras = append(paras, regionParagraph{Content: pptx.ConvertMarkdownEmphasis(b), Bullet: true})
 	}
 	if len(bullets) > 0 && len(links) == 0 {
 		links = append(links, SourceLink{RawPath: ".shape.text", SemanticPath: ".bullets"})
