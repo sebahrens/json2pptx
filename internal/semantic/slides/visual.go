@@ -1021,8 +1021,6 @@ func CompileRoadmap(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 const (
 	roadmapStripMaxPhases = 5
 	roadmapStripMaxChars  = 70
-	roadmapStripLabelPt   = 18
-	roadmapStripBodyPt    = 16
 )
 
 // RoadmapIsOneLiners reports whether every phase is a name and at most one
@@ -1062,12 +1060,7 @@ func compileRoadmapStrip(in Input, phases []phaseRoadmapPhase) (*deckinput.Slide
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal timeline-horizontal values: %w", err)
 	}
-	overrides, err := json.Marshal(map[string]float64{"label_size": roadmapStripLabelPt, "body_size": roadmapStripBodyPt})
-	if err != nil {
-		return nil, nil, fmt.Errorf("marshal timeline-horizontal overrides: %w", err)
-	}
 	slide, links := patternSlide(in, "timeline-horizontal", encoded)
-	slide.Pattern.Overrides = overrides
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values", SemanticPath: in.semSlide() + ".phases"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil

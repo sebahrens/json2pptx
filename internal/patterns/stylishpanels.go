@@ -374,7 +374,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 				Geometry: "rect",
 				Fill:     ribbon.fillJSON(),
 				Line:     noLine,
-				Text:     boldCtrText(item.Title, headerSize, "lt1"),
+				Text:     markSparseSteps(boldCtrText(item.Title, headerSize, "lt1")),
 			},
 		}
 		if !open {
@@ -386,11 +386,11 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 		if item.Highlight {
 			tone, ink := accentFillAndInk(ctx, fillTone{Color: accent}, 4.5)
 			headerCells[i].Shape.Fill = tone.fillJSON()
-			headerCells[i].Shape.Text = simpleText(item.Title, headerSize, true, ink, "l", "ctr")
+			headerCells[i].Shape.Text = markSparseSteps(simpleText(item.Title, headerSize, true, ink, "l", "ctr"))
 			continue
 		}
 		headerCells[i].Shape.Fill = noFill
-		headerCells[i].Shape.Text = simpleText(item.Title, headerSize, true, "dk1", "l", "b")
+		headerCells[i].Shape.Text = markSparseSteps(simpleText(item.Title, headerSize, true, "dk1", "l", "b"))
 	}
 
 	// Row 2: body cells (neutral tint, with bullet text). An lt1 body
@@ -495,6 +495,9 @@ const stylishPanelsPillarPadPt = 0.0
 // header and the panel body.
 const stylishPanelsGapPt = 12.0
 
+// stylishStep is a heading and body size pair a set of panels may take.
+type stylishStep struct{ header, body float64 }
+
 // stylishPanelsFitResult is the type size the panels are written at and the
 // written-fit heights of the ribbon row and the body row at that size.
 type stylishPanelsFitResult struct {
@@ -510,7 +513,7 @@ type stylishPanelsFitResult struct {
 // ribbon — only when the panels would not otherwise fit the content area;
 // authored sizes are kept.
 func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *StylishPanelsOverrides) stylishPanelsFitResult {
-	type step struct{ header, body float64 }
+	type step = stylishStep
 	steps := []step{{ResolveSize(ovr.HeaderSize, sizeHeaderPt), ResolveSize(ovr.BodySize, scaleSubheadPt)}}
 	if ovr.BodySize == 0 {
 		steps = append(steps, step{steps[0].header, scaleBodyPt})
@@ -530,7 +533,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
 		for _, item := range items {
 			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW))
-			if st.header == scaleLeadPt {
+			if st.header == scaleLeadPt || st.body > scaleLeadPt {
 				r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW/shapegrid.RenderFaceSlack))
 			}
 			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body), colW))
@@ -555,13 +558,20 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		if len(items) <= 4 && stylishPanelsOpen(ovr) {
 			steps = append([]step{{scaleDisplayPt, scaleLeadPt}, {scaleDisplayPt, scaleSubheadPt}}, steps...)
 		}
+		// Sparse columns step the body above the lead step (20, then 24pt for
+		// three or fewer) under a 24 or 28pt heading before they leave the
+		// slide half empty (go-slide-creator-m273o).
+		steps = append(sparseStepsFor(len(items)), steps...)
 	}
 	for _, st := range steps {
 		r := measure(st)
 		if st.header == scaleLeadPt && st.body == scaleLeadPt && r.totalPt > areaH*stylishPanelsLeadBodyMaxFill {
 			continue
 		}
-		if st.header == scaleDisplayPt && (r.totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt)) {
+		if st.body > scaleLeadPt && (r.totalPt > areaH*stylishPanelsSparseMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt, stylishPanelsSparseTitleLines)) {
+			continue
+		}
+		if st.header == scaleDisplayPt && st.body <= scaleLeadPt && (r.totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt)) {
 			continue
 		}
 		// Siblings resolve to one size: a ribbon title that sits within the
@@ -572,7 +582,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		// slacked width, so a title that wraps once more in a wider face still
 		// sits inside its row and no sibling shrinks alone
 		// (go-slide-creator-umknm).
-		if st.header > scaleSubheadPt && st.header != scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt) {
+		if st.header > scaleSubheadPt && st.header != scaleLeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt) {
 			continue
 		}
 		if r.fits {
@@ -582,6 +592,22 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 	// Nothing fits: keep the first (default or authored) sizes, so an
 	// overflowing payload is not also set smaller before it is shrunk.
 	return measure(steps[0])
+}
+
+// stylishPanelsSparseMaxFill is the share of the content area a set of panels
+// may need at a sparse step (body over 18pt).
+const stylishPanelsSparseMaxFill = 0.8
+
+// sparseStepsFor lists the sparse type steps for n panels, largest first.
+func sparseStepsFor(n int) []stylishStep {
+	var out []stylishStep
+	if n <= 3 {
+		out = append(out, stylishStep{scaleDisplayPt, sparseBodyTopPt})
+	}
+	if n <= 4 {
+		out = append(out, stylishStep{scaleDisplayPt, sparseBodyMidPt}, stylishStep{sparseHeadPt, sparseBodyMidPt})
+	}
+	return out
 }
 
 // stylishPanelsDisplayMaxFill is the share of the content area a set of panels
@@ -607,8 +633,18 @@ func stylishTitlesStable(ctx ExpandContext, titles []string, size, textW float64
 // stylishTitlesHold reports whether every title sets in two lines or fewer at
 // size in textW.
 func stylishTitlesHold(ctx ExpandContext, titles []string, size, textW float64) bool {
+	return stylishTitlesHoldIn(ctx, titles, size, textW, 2)
+}
+
+// stylishPanelsSparseTitleLines is the most lines a heading takes at a sparse
+// step: three lines of 24pt over 20pt bullets still read as a heading.
+const stylishPanelsSparseTitleLines = 3
+
+// stylishTitlesHoldIn reports whether every title sets in maxLines lines or
+// fewer at size in textW.
+func stylishTitlesHoldIn(ctx ExpandContext, titles []string, size, textW float64, maxLines int) bool {
 	for _, t := range titles {
-		if measuredLines(t, ctx.Theme.BodyFont, true, size, textW) > 2 {
+		if measuredLines(t, ctx.Theme.BodyFont, true, size, textW) > maxLines {
 			return false
 		}
 	}
@@ -618,6 +654,7 @@ func stylishTitlesHold(ctx ExpandContext, titles []string, size, textW float64) 
 // buildStylishBodyText creates bullet-list text on a light background.
 func buildStylishBodyText(bullets []string, bodySize float64) json.RawMessage {
 	paras := make([]textPara, len(bullets))
+	figure := isSparseStepPt(bodySize)
 	for i, b := range bullets {
 		paras[i] = textPara{
 			// A line that opens with a tick or a cross is marked already
@@ -627,6 +664,7 @@ func buildStylishBodyText(bullets []string, bodySize float64) json.RawMessage {
 			Size:    bodySize,
 			Color:   "dk1",
 			Align:   "l",
+			Figure:  figure,
 		}
 	}
 	return textOf("l", "t", paras...)

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
+exemplar	validate=ok expand=grid 2412f188d39c7796 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 zero-values	validate=VE {"pattern":"timeline-horizontal","path":"values","code":"min_items","message":"timeline-horizontal: values must contain at least 3 stops, got 0 (hint: use pattern icon-row for fewer items with icons)","fix":{"kind":"add_items","params":{"min_items":3,"path":"values"}}} src="" authored=false
 values-nil/validate	ERR timeline-horizontal: values must be []TimelineStop, got <nil>
 values-nil/expand	expand-err ERR timeline-horizontal: values must be *TimelineHorizontalValues, got <nil>
@@ -20,14 +20,14 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR timeline-horizontal: overrides must be *TimelineHorizontalOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR timeline-horizontal: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid b7e69acf43e31e17 warnings=[]
+cell-overrides-string/expand	grid 2412f188d39c7796 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"timeline-horizontal","path":"cell_overrides[0]","code":"unknown_key","message":"timeline-horizontal: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid b7e69acf43e31e17 warnings=[]
+cell-overrides-struct/expand	grid 2412f188d39c7796 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"timeline-horizontal","path":"cell_overrides[999]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 999 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid b7e69acf43e31e17 warnings=[]
+cell-overrides-far-index/expand	grid 2412f188d39c7796 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"timeline-horizontal","path":"cell_overrides[-1]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key -1 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid b7e69acf43e31e17 warnings=[]
-values[0]/delete	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
+cell-overrides-neg-index/expand	grid 2412f188d39c7796 warnings=[]
+values[0]/delete	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 values[0]/null	validate=VE {"pattern":"timeline-horizontal","path":"values[0].label","code":"required","message":"timeline-horizontal: values[0].label is required","fix":{"kind":"provide_value","params":{"path":"values[0].label"}}} src="" authored=false
 values[0]/empty-string	decode: json: cannot unmarshal string into Go value of type patterns.TimelineStop
 values[0]/blank-string	decode: json: cannot unmarshal string into Go value of type patterns.TimelineStop
@@ -41,7 +41,7 @@ values[0]/bool	decode: json: cannot unmarshal bool into Go value of type pattern
 values[0]/empty-array	decode: json: cannot unmarshal array into Go value of type patterns.TimelineStop
 values[0]/empty-object	validate=VE {"pattern":"timeline-horizontal","path":"values[0].label","code":"required","message":"timeline-horizontal: values[0].label is required","fix":{"kind":"provide_value","params":{"path":"values[0].label"}}} src="" authored=false
 values[0]/bogus-enum	decode: json: cannot unmarshal string into Go value of type patterns.TimelineStop
-values[0].body/delete	validate=ok expand=grid c9c70ab589a41271 warnings=[]
+values[0].body/delete	validate=ok expand=grid 6f13fc7f0359cf73 warnings=[]
 values[0].body/null	validate=ok
 values[0].body/empty-string	validate=ok
 values[0].body/blank-string	validate=ok
@@ -55,7 +55,7 @@ values[0].body/bool	decode: json: cannot unmarshal bool into Go struct field Tim
 values[0].body/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineStop.body of type string
 values[0].body/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineStop.body of type string
 values[0].body/bogus-enum	validate=ok
-values[0].date/delete	validate=ok expand=grid ff33e48b4e848479 warnings=[]
+values[0].date/delete	validate=ok expand=grid e927f7f009d02a23 warnings=[]
 values[0].date/null	validate=ok
 values[0].date/empty-string	validate=ok
 values[0].date/blank-string	validate=ok
@@ -83,7 +83,7 @@ values[0].label/bool	decode: json: cannot unmarshal bool into Go struct field Ti
 values[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineStop.label of type string
 values[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineStop.label of type string
 values[0].label/bogus-enum	validate=ok
-values[1]/delete	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
+values[1]/delete	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 values[1]/null	validate=VE {"pattern":"timeline-horizontal","path":"values[1].label","code":"required","message":"timeline-horizontal: values[1].label is required","fix":{"kind":"provide_value","params":{"path":"values[1].label"}}} src="" authored=false
 values[1]/empty-string	decode: json: cannot unmarshal string into Go value of type patterns.TimelineStop
 values[1]/blank-string	decode: json: cannot unmarshal string into Go value of type patterns.TimelineStop
@@ -97,7 +97,7 @@ values[1]/bool	decode: json: cannot unmarshal bool into Go value of type pattern
 values[1]/empty-array	decode: json: cannot unmarshal array into Go value of type patterns.TimelineStop
 values[1]/empty-object	validate=VE {"pattern":"timeline-horizontal","path":"values[1].label","code":"required","message":"timeline-horizontal: values[1].label is required","fix":{"kind":"provide_value","params":{"path":"values[1].label"}}} src="" authored=false
 values[1]/bogus-enum	decode: json: cannot unmarshal string into Go value of type patterns.TimelineStop
-values[1].body/delete	validate=ok expand=grid 2061bc32727b72ff warnings=[]
+values[1].body/delete	validate=ok expand=grid 84a6a32751865c8d warnings=[]
 values[1].body/null	validate=ok
 values[1].body/empty-string	validate=ok
 values[1].body/blank-string	validate=ok
@@ -111,7 +111,7 @@ values[1].body/bool	decode: json: cannot unmarshal bool into Go struct field Tim
 values[1].body/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineStop.body of type string
 values[1].body/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineStop.body of type string
 values[1].body/bogus-enum	validate=ok
-values[1].date/delete	validate=ok expand=grid 2ceb69f1f5c36568 warnings=[]
+values[1].date/delete	validate=ok expand=grid 6ac9ba5fb02e6446 warnings=[]
 values[1].date/null	validate=ok
 values[1].date/empty-string	validate=ok
 values[1].date/blank-string	validate=ok
@@ -204,9 +204,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 2412f188d39c7796 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 2412f188d39c7796 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 overrides.spacing/bogus	validate=ok
 overrides.spacing/long-string	validate=ok
 overrides.spacing/num-neg	decode: json: cannot unmarshal number into Go struct field TimelineHorizontalOverrides.spacing of type string
@@ -220,7 +220,7 @@ overrides.spacing/false	decode: json: cannot unmarshal bool into Go struct field
 overrides.spacing/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.spacing of type string
 overrides.spacing/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineHorizontalOverrides.spacing of type string
 overrides.spacing/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.spacing of type string
-overrides.spacing/enum-even	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
+overrides.spacing/enum-even	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 overrides.spacing/enum-time	validate=ok expand=grid 29fcb4e3a14fdf0c warnings=[]
 overrides.style/bogus	validate=ok
 overrides.style/long-string	validate=ok
@@ -235,12 +235,12 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field T
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field TimelineHorizontalOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field TimelineHorizontalOverrides.style of type string
-overrides.style/enum-dots	validate=ok expand=grid b7e69acf43e31e17 warnings=[]
+overrides.style/enum-dots	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 overrides.style/enum-chevron	validate=ok expand=grid 96670475d41faadf warnings=[]
 overrides.style/enum-gantt	validate=ok expand=grid 5b70098dbd344794 warnings=["CONTENT_DROPPED: timeline-horizontal values[0].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[1].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[2].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body"]
-cell-expand.all[0]	validate=ok expand=grid 6af3e4a4af6f284b warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 94a833899803cef3 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid f854d6f4894043da warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 2b5024a363382dfc warnings=[]
+cell-expand.all[1]	validate=ok expand=grid ced3c83d11934720 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid d39b9df2f8e84587 warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[3]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[4]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[5]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -252,9 +252,9 @@ cell-expand.all[10]	validate=VE {"pattern":"timeline-horizontal","path":"cell_ov
 cell-expand.all[11]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[11]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 11 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[12]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 12 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[13]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 13 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid b424713d16e2d7f9 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid f68813552ec375c9 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 722defcb53de331b warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid aeae3ffb11adaf8a warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 25c3be8f2769fd02 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 5936acb27b87457f warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[3]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[4]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[5]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -266,9 +266,9 @@ cell-expand.bar[10]	validate=VE {"pattern":"timeline-horizontal","path":"cell_ov
 cell-expand.bar[11]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[11]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 11 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[12]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 12 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[13]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 13 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid c876b32153888e37 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid d6a096c9aa152e48 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 46b9bb51678a39f8 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 8920abdefa7d28cb warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 4ecfac91586ccc75 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid fac04552f4962fab warnings=[]
 cell-expand.text[3]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[3]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.text[4]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[4]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[5]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

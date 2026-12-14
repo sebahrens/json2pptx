@@ -567,7 +567,10 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 	if ovr.LabelSize == 0 && ovr.BodySize == 0 && ovr.DateSize == 0 {
 		// The lead size is tried first: four short stops at 14pt are still a
 		// thin axis over an empty slide (go-slide-creator-yuw4b).
-		for _, size := range []float64{scaleDisplayPt, scaleLeadPt, scaleSubheadPt} {
+		// The sparse step between them (24pt label over 20pt bodies) is tried
+		// after the display step: a few short stops take the room before the
+		// slide is left half empty (go-slide-creator-m273o).
+		for _, size := range []float64{scaleDisplayPt, sparseHeadPt, scaleLeadPt, scaleSubheadPt} {
 			promoted := *ovr
 			// The body stays a step under the label and the date when they
 			// take the lead step: a bold 18pt label over an 18pt description
@@ -576,8 +579,11 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 			if size >= scaleLeadPt {
 				promoted.BodySize = scaleSubheadPt
 			}
+			if size == sparseHeadPt {
+				promoted.BodySize, promoted.DateSize = sparseBodyMidPt, sparseHeadPt
+			}
 			labelPt := size
-			if size >= scaleDisplayPt {
+			if size == scaleDisplayPt {
 				// The display step is the date's alone (a sparse timeline's
 				// date is its figure); the label keeps the lead step.
 				labelPt, promoted.BodySize = scaleLeadPt, scaleSubheadPt
@@ -595,7 +601,7 @@ func measureTimelineDots(ctx ExpandContext, stops TimelineHorizontalValues, ovr 
 			fit := measureTimelineDotsAt(ctx, stops, &promoted, cellOverrides, accent, labelPt, timelineTrimNone)
 			_, contentH := contentAreaPt(ctx)
 			block := fit.dateRowPt + timelineDotSizePt + math.Max(fit.stopNeedPt, fit.modelStopPt) + 2*ctx.Gap(timelineDotsRowGapPt)
-			if fit.fits() && block <= contentH*timelineSparseMaxFrac && timelineStopsHoldLeadStep(ctx, stops) {
+			if fit.fits() && block <= contentH*timelineSparseMaxFrac && timelineStopsHoldLeadStep(ctx, stops) && (size != sparseHeadPt || timelineStopsHoldSparseStep(ctx, stops)) {
 				fit.stopRowPt = math.Max(fit.modelStopPt, fit.stopNeedPt)
 				return fit
 			}
@@ -676,6 +682,31 @@ func timelineStopsHoldLeadStep(ctx ExpandContext, stops TimelineHorizontalValues
 	}
 	return true
 }
+
+// timelineStopsHoldSparseStep reports whether the stops stay short at the
+// sparse step: every body in at most timelineSparseBodyLines lines at 20pt and
+// every label word whole at 24pt. A stop that wraps further keeps the lead
+// step, where the written fit holds.
+func timelineStopsHoldSparseStep(ctx ExpandContext, stops TimelineHorizontalValues) bool {
+	contentW, _ := contentAreaPt(ctx)
+	textW := equalColumnWidthPt(contentW, len(stops), timelineDotsColGap(ctx, stops)) - 2*timelineInsetLR(len(stops))
+	font := ctx.Theme.BodyFont
+	for _, stop := range stops {
+		if measuredLines(stop.Body, font, false, sparseBodyMidPt, textW*0.9) > timelineSparseBodyLines {
+			return false
+		}
+		for _, word := range strings.Fields(stop.Label) {
+			if measuredLines(word, font, true, sparseHeadPt, textW*0.9) > 1 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// timelineSparseBodyLines is the longest body, in lines, a sparse-step stop
+// carries.
+const timelineSparseBodyLines = 5
 
 // timelineDotsColGap is the gap between the stop columns of the dots style:
 // timelineDotsColGapPt, or timelineDotsTightColGapPt when a word of a date or
@@ -820,7 +851,7 @@ func buildTimelineDotsText(paras []timelineDotsPara, vAlign string, noTopInset, 
 		if content == "" {
 			content = " "
 		}
-		out = append(out, textPara{Content: content, Size: p.size, Bold: p.bold, Color: p.color, Align: "ctr"})
+		out = append(out, textPara{Content: content, Size: p.size, Bold: p.bold, Color: p.color, Align: "ctr", Figure: isSparseStepPt(p.size)})
 	}
 	obj := textBox{Paragraphs: out, Align: "ctr", VerticalAlign: vAlign}
 	zero := 0.0
@@ -1156,7 +1187,7 @@ const (
 	timelineSparseDotPt = 34.0
 	// timelineSparseFillFrac is the share of the content height a sparse
 	// timeline's block (dates, axis, stops, and the air between them) takes.
-	timelineSparseFillFrac = 0.30
+	timelineSparseFillFrac = 0.55
 	// timelineSparseMaxGapPt caps the air between two rows of it: further
 	// apart, a date stops reading as the label of its dot.
 	timelineSparseMaxGapPt = 64.0
