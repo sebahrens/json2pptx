@@ -59,6 +59,17 @@ policy, and layouts bound to semantic kinds. Nothing in it is required.
    `--output branded.pptx` to write the result to a new file and leave the
    designer's original untouched; on Windows a replace that fails because
    PowerPoint has the file open is retried once, then the lock is named.
+   `--sidecar` writes `layout_hints` to `<template>.metadata.json` beside the
+   template instead (other keys of that file are kept; the `.pptx` is not
+   modified), the form to use for a designer's file you must not rewrite.
+   The draft types layouts the classifier tagged `quote`, `statement` or
+   `big-number` (a few frames) and names their slots in the kind's own
+   vocabulary (`statement`, `context`; `quote`, `attribution`; `value`,
+   `label`, `context`; largest frame first), never types a layout whose title
+   sits beside its content as `table` or `chart`, and writes `preferred_for` on
+   the layout a tied role (`AMBIGUOUS_CANONICAL_ROLE`) already resolves to. The
+   summary ends with the kinds no layout is bound to: those slides draw or use
+   the template's plain layouts.
 5. **Gate it.** Template build pipelines run
    `json2pptx onboard-template <template> --check` (exit non-zero when a layout
    is undescribed or the catalog names a layout that is gone) and

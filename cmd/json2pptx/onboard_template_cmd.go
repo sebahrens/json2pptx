@@ -11,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/layoutpreview"
 	"github.com/sebahrens/json2pptx/internal/onboard"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -30,10 +31,13 @@ type onboardOptions struct {
 	// AcceptUnreviewed lets --apply embed entries a person has not reviewed
 	// (go-slide-creator-xw59c).
 	AcceptUnreviewed bool
-	Check            bool
-	NoPreview        bool
-	DPI              int
-	JSON             bool
+	// Sidecar makes --apply write <template>.metadata.json beside the template
+	// instead of embedding, so the designer's file is used unmodified.
+	Sidecar   bool
+	Check     bool
+	NoPreview bool
+	DPI       int
+	JSON      bool
 	// LayoutMap is the file --layout-map verifies and stores beside the
 	// template; LayoutMapDraft is where --layout-map-draft writes the draft
 	// (go-slide-creator-bmuwc).
@@ -60,6 +64,9 @@ type onboardResult struct {
 	Applied      bool                 `json:"applied"`
 	Output       string               `json:"output,omitempty"`
 	Unreviewed   []string             `json:"unreviewed_embedded,omitempty"`
+	// KindsUnbound lists the DeckSpec kinds no layout of the draft is bound to:
+	// they still draw (or use the template's plain layouts) instead of binding.
+	KindsUnbound []string             `json:"kinds_unbound,omitempty"`
 	Check        *onboard.CheckResult `json:"check,omitempty"`
 }
 
@@ -70,6 +77,7 @@ func runOnboardTemplate() error {
 	fs.StringVar(&o.OutDir, "out", "./onboarding", "Output directory for the draft sidecar and the contact sheet")
 	fs.BoolVar(&o.Apply, "apply", false, "Embed the reviewed draft into the template's metadata part (ppt/go-slide-creator-metadata.json), in place or into --output; refuses while entries still need review unless --accept-unreviewed")
 	apply2 := fs.Bool("write", false, "Alias of --apply")
+	fs.BoolVar(&o.Sidecar, "sidecar", false, "With --apply: write layout_hints to <template>.metadata.json beside the template instead of embedding them; the template file is not modified")
 	fs.StringVar(&o.Output, "output", "", "With --apply: write the template with the catalog embedded to this file instead of replacing the input (the original stays untouched)")
 	fs.BoolVar(&o.AcceptUnreviewed, "accept-unreviewed", false, "With --apply: embed entries that still need review (low confidence, unclassified) instead of refusing; they are not marked reviewed")
 	fs.BoolVar(&o.Check, "check", false, "Write nothing; exit non-zero when the template has layouts its embedded catalog does not describe")
@@ -93,8 +101,11 @@ func runOnboardTemplate() error {
 	if o.Check && o.Apply {
 		return cliInvalidArg("onboard-template: --check writes nothing and cannot be combined with --apply")
 	}
-	if (o.Output != "" || o.AcceptUnreviewed) && !o.Apply {
-		return cliInvalidArg("onboard-template: --output and --accept-unreviewed apply to --apply only")
+	if (o.Output != "" || o.AcceptUnreviewed || o.Sidecar) && !o.Apply {
+		return cliInvalidArg("onboard-template: --output, --accept-unreviewed and --sidecar apply to --apply only")
+	}
+	if o.Sidecar && o.Output != "" {
+		return cliInvalidArg("onboard-template: --sidecar writes beside the template and cannot be combined with --output")
 	}
 	if o.LayoutMap != "" || o.LayoutMapDraft != "" {
 		if o.Check || o.Apply || (o.LayoutMap != "" && o.LayoutMapDraft != "") {
@@ -174,6 +185,7 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 	}
 	res.Drift, res.Unclassified, res.Review = draft.Drift, draft.Unclassified, draft.Review
 	res.NeedsReview = len(draft.Review) + len(draft.Unclassified)
+	res.KindsUnbound = unboundKinds(draft)
 
 	w, h := template.ParseSlideDimensions(reader)
 	sheet := onboard.Sheet{Draft: draft, Layouts: layouts, SlideW: w, SlideH: h, Previews: map[string]string{}, PreviewFailed: map[string]string{}}
@@ -220,6 +232,9 @@ func applyOnboard(o onboardOptions, draft *onboard.Draft, sidecar string, res *o
 			"Review %s (mark entries \"reviewed\": true) and re-run, or pass --accept-unreviewed to embed the draft as it stands",
 			len(pending), strings.Join(pending, ", "), sidecar)
 	}
+	if o.Sidecar {
+		return applyOnboardSidecar(o, draft, res)
+	}
 	if err := onboard.EmbedHints(o.TemplatePath, dst, draft.LayoutHints); err != nil {
 		return fmt.Errorf("apply: %w", err)
 	}
@@ -238,6 +253,67 @@ func applyOnboard(o onboardOptions, draft *onboard.Draft, sidecar string, res *o
 		res.Unreviewed = unreviewedForApply(draft)
 	}
 	return nil
+}
+
+// onboardSidecarPath is the metadata sidecar beside a template:
+// <dir>/<name without .pptx>.metadata.json, the file the metadata loader merges
+// over the embedded part.
+func onboardSidecarPath(templatePath string) string {
+	base := filepath.Base(templatePath)
+	if strings.EqualFold(filepath.Ext(base), ".pptx") {
+		base = base[:len(base)-len(filepath.Ext(base))]
+	}
+	return filepath.Join(filepath.Dir(templatePath), base+template.MetadataSidecarSuffix)
+}
+
+// applyOnboardSidecar writes the drafted catalog into the template's metadata
+// sidecar and reads it back through the metadata loader, so a sidecar the
+// engine would not accept fails here.
+func applyOnboardSidecar(o onboardOptions, draft *onboard.Draft, res *onboardResult) error {
+	path := onboardSidecarPath(o.TemplatePath)
+	if err := onboard.WriteMetadataSidecar(path, draft.LayoutHints); err != nil {
+		return fmt.Errorf("apply: write %s: %w", path, err)
+	}
+	rr, err := template.OpenTemplate(o.TemplatePath)
+	if err != nil {
+		return fmt.Errorf("apply: reopen template: %w", err)
+	}
+	defer func() { _ = rr.Close() }()
+	md, err := template.ParseMetadata(rr)
+	if err != nil {
+		return fmt.Errorf("apply: the sidecar %s is not readable metadata: %w", path, err)
+	}
+	if md == nil || len(md.LayoutHints) != len(draft.LayoutHints) {
+		return fmt.Errorf("apply: the sidecar %s does not load back as the drafted catalog", path)
+	}
+	res.Output = path
+	res.Applied = true
+	if o.AcceptUnreviewed {
+		res.Unreviewed = unreviewedForApply(draft)
+	}
+	return nil
+}
+
+// unboundKinds lists the DeckSpec kinds the draft binds no layout to, sorted:
+// slides of those kinds draw (or take the template's plain layouts) instead of
+// binding to a layout of the template.
+func unboundKinds(d *onboard.Draft) []string {
+	bound := map[string]bool{}
+	for _, h := range d.LayoutHints {
+		if h.Deprecated || h.Selection == types.LayoutSelectionNever {
+			continue
+		}
+		for _, k := range slides.HintKinds(h.Kind) {
+			bound[k] = true
+		}
+	}
+	var out []string
+	for _, k := range slides.BindableKinds() {
+		if !bound[k] {
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // unreviewedForApply lists the layouts --apply must not embed silently: those
@@ -346,12 +422,19 @@ func printOnboard(w io.Writer, o onboardOptions, res *onboardResult, _ *onboard.
 	if len(res.Review) > 0 {
 		fmt.Fprintf(&b, "  to review (%d); see the sheet and %s\n", len(res.Review), onboardSidecarName)
 	}
+	if len(res.KindsUnbound) > 0 {
+		fmt.Fprintf(&b, "  kinds no layout is bound to (they draw or use plain layouts): %s\n", strings.Join(res.KindsUnbound, ", "))
+	}
 	if res.Applied {
 		dst := res.Template
 		if res.Output != "" {
 			dst = res.Output
 		}
-		fmt.Fprintf(&b, "  applied: layout_hints embedded in %s and validated\n", dst)
+		if o.Sidecar {
+			fmt.Fprintf(&b, "  applied: layout_hints written to the sidecar %s (the template is unchanged)\n", dst)
+		} else {
+			fmt.Fprintf(&b, "  applied: layout_hints embedded in %s and validated\n", dst)
+		}
 		if len(res.Unreviewed) > 0 {
 			fmt.Fprintf(&b, "  warning: %d embedded layout(s) were not reviewed (--accept-unreviewed): %s\n", len(res.Unreviewed), strings.Join(res.Unreviewed, ", "))
 		}

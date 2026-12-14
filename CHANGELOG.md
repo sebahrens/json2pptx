@@ -33,6 +33,8 @@ How to cut a release (tag, archives, container image) is described in
 - Installed icon sets are enumerated: `list_icons` (set enum, default scope), `json2pptx icons list|search --set <set>` and concept search cover sets installed under `JSON2PPTX_ICONS`; `list_assets` lists them as `icon_sets`; a bare icon name found only in an installed set is suggested as `<set>:<name>`.
 - Wiki companion overlay: Markdown pages in `JSON2PPTX_WIKI_EXTRA_DIR` (default `wiki-extra` in the per-OS data directory, or packaged with `make install-wiki WIKI_EXTRA=<dir>`) are copied into the runtime workspace after the bundled pages by `scripts/wiki.sh` and `scripts/wiki.ps1`, searchable beside them; a colliding path fails the launch.
 
+- `onboard-template` drafts kind-typed layouts properly: slots use the kind's vocabulary (`statement`/`context`, `quote`/`attribution`, `value`/`label`), `quote`, `statement` and `big-number` layouts are typed from classifier tags, a display-title layout is never typed `table` or `chart`, tied roles get `preferred_for`, `--apply --sidecar` writes `<template>.metadata.json` instead of embedding, and the summary lists the kinds no layout is bound to.
+
 ## [1.2.0] - 2026-10-18
 
 Ships input/MCP schema **5.0.0** (authoring fingerprint `bb7ad471bb831a5c`).

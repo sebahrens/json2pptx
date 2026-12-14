@@ -92,3 +92,42 @@ func TestOnboardTemplateDraftCheckApply(t *testing.T) {
 		t.Errorf("check after apply: %v", err)
 	}
 }
+
+// --apply --sidecar writes the catalog beside the template in the metadata
+// sidecar shape and leaves the designer's file byte-identical; the summary
+// names the kinds no layout is bound to (go-slide-creator-gj1lm).
+func TestOnboardTemplateApplyToSidecar(t *testing.T) {
+	tpl := copyTemplateForOnboard(t, "midnight-blue")
+	before, _ := os.ReadFile(tpl)
+	var buf bytes.Buffer
+	if err := runOnboard(onboardOptions{TemplatePath: tpl, OutDir: filepath.Join(t.TempDir(), "onb"), NoPreview: true, Apply: true, AcceptUnreviewed: true, Sidecar: true, JSON: true}, &buf); err != nil {
+		t.Fatalf("apply to sidecar: %v", err)
+	}
+	if after, _ := os.ReadFile(tpl); !bytes.Equal(before, after) {
+		t.Fatal("--sidecar modified the template")
+	}
+	var res onboardResult
+	if err := json.Unmarshal(buf.Bytes(), &res); err != nil {
+		t.Fatal(err)
+	}
+	side := onboardSidecarPath(tpl)
+	if !res.Applied || res.Output != side {
+		t.Errorf("summary = applied %v output %q, want the sidecar %q", res.Applied, res.Output, side)
+	}
+	raw, err := os.ReadFile(side)
+	if err != nil || !strings.Contains(string(raw), `"layout_hints"`) {
+		t.Fatalf("sidecar: %v %s", err, raw)
+	}
+	if len(res.KindsUnbound) == 0 {
+		t.Error("a template with no bound kinds must report the kinds that still draw")
+	}
+	// The next run reads the sidecar as the existing catalog.
+	rr, err := template.OpenTemplate(tpl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = rr.Close() }()
+	if md, err := template.ParseMetadata(rr); err != nil || md == nil || len(md.LayoutHints) != res.Layouts {
+		t.Errorf("sidecar loads back as %v hints (%v), want %d", md, err, res.Layouts)
+	}
+}
