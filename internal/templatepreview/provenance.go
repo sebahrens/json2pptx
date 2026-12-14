@@ -53,6 +53,7 @@ var RenderingPackageDirs = []string{
 	"internal/layout",
 	"internal/layoutmapstore",
 	"internal/layoutpreview",
+	"internal/layoutvocab",
 	"internal/libreoffice",
 	"internal/patterns",
 	"internal/pixelhash",
