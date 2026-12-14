@@ -456,15 +456,43 @@ var quoteClusterOpenScales = []quoteClusterOpenScale{
 // quoteClusterOpenNoMark is the densest open setting: no mark line.
 var quoteClusterOpenNoMark = quoteClusterOpenScale{quote: scaleBodyPt, attribution: scaleBodyPt}
 
+// quoteClusterOpenLadder is the settings an open cluster of n quotes is tried
+// at, largest first. A growing type scale puts the grown steps first, so a
+// pair of short quotes is the display of the slide, not a 14pt caption over an
+// empty page: two quotes at the display step, up to three at the lead step
+// (road to 9/10, decision 3). A grown step is taken only while the cluster
+// then needs at most quoteClusterGrowMaxFill of the area.
+func quoteClusterOpenLadder(ctx ExpandContext, n int) []quoteClusterOpenScale {
+	var out []quoteClusterOpenScale
+	if ctx.growsType() {
+		if n <= 2 {
+			out = append(out, quoteClusterOpenScale{sizeQuotePt, scaleDisplayPt, scaleSubheadPt})
+		}
+		if n <= 3 {
+			out = append(out, quoteClusterOpenScale{sizeQuotePt, scaleLeadPt, scaleSubheadPt})
+		}
+	}
+	out = append(out, quoteClusterOpenScales...)
+	return append(out, quoteClusterOpenNoMark)
+}
+
+// quoteClusterGrowMaxFill is the share of the content area an open cluster may
+// need at a grown step above the written 14pt one.
+const quoteClusterGrowMaxFill = 0.85
+
 // expandOpen lays the cluster out in the open style at the largest of
 // quoteClusterOpenScales its content area holds; authored sizes stand.
 func (q *quoteCluster) expandOpen(ctx ExpandContext, v *QuoteClusterValues, ovr *QuoteClusterOverrides, cellOverrides map[int]any, accent string, anyHighlight bool) *jsonschema.ShapeGridInput {
 	_, areaH := sizingAreaPt(ctx)
-	for _, sc := range append(append([]quoteClusterOpenScale{}, quoteClusterOpenScales...), quoteClusterOpenNoMark) {
+	for _, sc := range quoteClusterOpenLadder(ctx, len(v.Quotes)) {
 		sc.quote = ResolveSize(ovr.QuoteSize, sc.quote)
 		sc.attribution = ResolveSize(ovr.NameSize, sc.attribution)
 		grid := q.expandOpenAt(ctx, v, cellOverrides, accent, anyHighlight, sc)
-		if sc.mark <= 0 || quoteClusterHeight(grid) <= areaH {
+		limit := areaH
+		if sc.quote > scaleSubheadPt {
+			limit = areaH * quoteClusterGrowMaxFill
+		}
+		if sc.mark <= 0 || quoteClusterHeight(grid) <= limit {
 			return grid
 		}
 	}
