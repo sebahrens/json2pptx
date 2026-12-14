@@ -11,7 +11,7 @@ import (
 
 func implicitLayout1(id, name string, phs ...types.PlaceholderInfo) types.LayoutMetadata {
 	title := types.PlaceholderInfo{ID: "title", Type: types.PlaceholderTitle}
-	return types.LayoutMetadata{ID: id, Name: name, Placeholders: append([]types.PlaceholderInfo{title}, phs...)}
+	return types.LayoutMetadata{ID: id, Name: name, BackgroundHex: "#FFFFFF", Placeholders: append([]types.PlaceholderInfo{title}, phs...)}
 }
 
 func implicitFixture() *types.TemplateAnalysis {

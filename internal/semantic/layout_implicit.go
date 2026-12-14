@@ -185,7 +185,7 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 		// each text placeholder.
 		// An author who names a layout asks for it: every kind its boxes
 		// hold binds there, drawn-by-default kinds included.
-		if _, headed := l.Slots["head"]; !named && !implicitKinds[kind] && !(kind == "comparison" && headed) && !fieldwiseCards(kind, l) {
+		if _, headed := l.Slots["head"]; !named && !implicitKinds[kind] && !(kind == "comparison" && (headed || l.TwoUp)) && !fieldwiseCards(kind, l) {
 			return
 		}
 		if cat == nil {
@@ -330,7 +330,9 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		// layout): the column's lead goes in the heading, the rest in the text.
 		return []string{"comparison", "executive_summary", "prose_2col"}, implicitHeadedColumns(with(), s.bodies)
 	case isBodyColumnsShape(lm, s):
-		return []string{"comparison", "executive_summary", "prose_2col"}, implicitBodyColumns(with(), s.bodies)
+		l := implicitBodyColumns(with(), s.bodies)
+		l.TwoUp = isTwoUpLayout(lm, s)
+		return []string{"comparison", "executive_summary", "prose_2col"}, l
 	}
 	return nil, base
 }
@@ -365,6 +367,13 @@ func isHeadedColumnsShape(lm *types.LayoutMetadata, s implicitShape) bool {
 // isBodyColumnsShape: text only, two or more bodies, not a big-number layout.
 func isBodyColumnsShape(lm *types.LayoutMetadata, s implicitShape) bool {
 	return s.image+s.chart+s.table == 0 && len(s.bodies) >= 2 && !hasTag(lm, "big-number")
+}
+
+// isTwoUpLayout: the template's own two-view layout (tagged two-column, or
+// typed Two Content) with exactly two text placeholders and nothing else to
+// fill, which a two-column comparison takes by default.
+func isTwoUpLayout(lm *types.LayoutMetadata, s implicitShape) bool {
+	return len(s.bodies) == 2 && s.badges == 0 && groundIsPlainLight(lm) && !lm.BusyBackground && (hasTag(lm, "two-column") || lm.CanonicalType == types.CanonicalLayoutTwoContent)
 }
 
 // implicitHeadedColumns binds a heading placeholder over a text placeholder per

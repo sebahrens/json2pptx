@@ -41,6 +41,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	semantic.BindDefaultNativeLayouts(cr, input, analysis)
 	semantic.UnifyDeckGround(cr, input, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
+	semantic.NoteRoleLayouts(cr, input, analysis)
 	// The breadth note is for a template the caller brought: on a shipped
 	// template the kinds already reach every layout the engine can use, so
 	// the note would fire on every pattern-drawn deck and name nothing useful.
