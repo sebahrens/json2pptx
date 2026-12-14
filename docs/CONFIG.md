@@ -42,6 +42,8 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | --- | --- |
 | `assets.roots` | image-pack root directories, searched in order; replaced by `JSON2PPTX_ASSETS` when that is set. Default when unset: the `assets` directory of each data location (`json2pptx paths --kind assets`) |
 
+| `layout_vocab` | extra layout-name words, `role: [words]` (e.g. `closing: [abschlussfolie]`; `=word` matches a whole word only); merged with `layout-vocab.json` in a config directory and the file named by `JSON2PPTX_LAYOUT_VOCAB`. See `docs/TEMPLATE_SPEC.md`, "Layout-name vocabulary" |
+
 Later features add their keys as new fields on `Config` (default template,
 font directories, tool paths, agent notes, ...); the loader and discovery do not
 change for them.

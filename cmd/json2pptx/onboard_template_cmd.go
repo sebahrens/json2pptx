@@ -61,6 +61,28 @@ type onboardResult struct {
 	Output       string               `json:"output,omitempty"`
 	Unreviewed   []string             `json:"unreviewed_embedded,omitempty"`
 	Check        *onboard.CheckResult `json:"check,omitempty"`
+	// NameTags are the tags each layout's display name alone earns (the shared
+	// layout vocabulary, any language); a wrong one is fixed with layout_keywords
+	// or layout_hints (go-slide-creator-d6d1i).
+	NameTags []onboardNameTags `json:"name_tags,omitempty"`
+}
+
+// onboardNameTags is one layout's name-inferred tags.
+type onboardNameTags struct {
+	LayoutID string   `json:"layout_id"`
+	Name     string   `json:"name"`
+	Tags     []string `json:"tags"`
+}
+
+// nameTagsOf lists the layouts whose display name earns tags.
+func nameTagsOf(layouts []types.LayoutMetadata) []onboardNameTags {
+	var out []onboardNameTags
+	for i := range layouts {
+		if tags := template.NameTags(&layouts[i]); len(tags) > 0 {
+			out = append(out, onboardNameTags{LayoutID: layouts[i].ID, Name: layouts[i].Name, Tags: tags})
+		}
+	}
+	return out
 }
 
 func runOnboardTemplate() error {
@@ -133,7 +155,7 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 		md = nil
 	}
 
-	res := onboardResult{Template: o.TemplatePath, Layouts: len(layouts)}
+	res := onboardResult{Template: o.TemplatePath, Layouts: len(layouts), NameTags: nameTagsOf(layouts)}
 	if o.Check {
 		c := onboard.Check(layouts, md)
 		res.Check = &c
@@ -345,6 +367,12 @@ func printOnboard(w io.Writer, o onboardOptions, res *onboardResult, _ *onboard.
 	}
 	if len(res.Review) > 0 {
 		fmt.Fprintf(&b, "  to review (%d); see the sheet and %s\n", len(res.Review), onboardSidecarName)
+	}
+	if len(res.NameTags) > 0 {
+		fmt.Fprintf(&b, "  tags inferred from layout names (fix a wrong one with layout_keywords or layout_hints):\n")
+		for _, nt := range res.NameTags {
+			fmt.Fprintf(&b, "    %s %q: %s\n", nt.LayoutID, nt.Name, strings.Join(nt.Tags, ", "))
+		}
 	}
 	if res.Applied {
 		dst := res.Template

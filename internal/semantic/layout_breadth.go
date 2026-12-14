@@ -167,7 +167,7 @@ func framingLayout(lm *types.LayoutMetadata) bool {
 	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing:
 		return true
 	}
-	return coverLayoutName(lm.Name) || lm.SlideLayoutType == "secHead" ||
+	return coverLayoutName(lm) || lm.SlideLayoutType == "secHead" ||
 		hasTag(lm, "title-slide") || hasTag(lm, "section-header") || hasTag(lm, "closing")
 }
 

@@ -24,6 +24,10 @@ type Config struct {
 	SVG       types.SVGConfig `yaml:"svg"`
 	Assets    AssetsConfig    `yaml:"assets"`
 
+	// LayoutVocab extends the layout-name vocabulary (role -> words, see
+	// internal/layoutvocab and docs/CONFIG.md): "closing": ["abschlussfolie"].
+	LayoutVocab map[string][]string `yaml:"layout_vocab"`
+
 	// File is the config file Load read ("" for defaults) and FileSource how it
 	// was found; neither is a YAML key.
 	File       string `yaml:"-"`

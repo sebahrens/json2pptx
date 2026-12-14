@@ -35,7 +35,7 @@ const leadShare = 0.35
 func implicitSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kindBinding {
 	base := slides.KindLayout{
 		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
-		Variant: variantName(lm.Name), Implicit: true,
+		Variant: variantName(lm), Implicit: true,
 	}
 	images := imagePlaceholders(lm)
 	cards, _ := cardBodies(images, s.bodies)
@@ -69,7 +69,7 @@ func untitledSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 	}
 	base := slides.KindLayout{
 		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
-		Variant: variantName(lm.Name), Implicit: true,
+		Variant: variantName(lm), Implicit: true,
 	}
 	l := taggedKindLayout(base, [][2]any{{"statement", s.bodies[0]}, {"image", images[0]}})
 	delete(l.Slots, "title")

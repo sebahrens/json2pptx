@@ -51,6 +51,11 @@ type TemplateMetadata struct {
 	// LayoutHints provides additional hints for specific layouts.
 	LayoutHints map[string]LayoutHint `json:"layout_hints,omitempty"`
 
+	// LayoutKeywords extends the layout-name vocabulary for this template only:
+	// role -> words ("closing": ["abschlussfolie"]; a leading "=" matches a
+	// whole word). See internal/layoutvocab and docs/TEMPLATE_SPEC.md.
+	LayoutKeywords map[string][]string `json:"layout_keywords,omitempty"`
+
 	// SemanticAccents maps semantic roles (positive, negative, neutral) to
 	// theme accent names (e.g. "accent3"). Patterns that set semantic_accent
 	// resolve through this map; templates without it fall back to accent1.

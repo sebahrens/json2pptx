@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -212,14 +212,14 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	g := geomOf(layout)
 	counts := countPlaceholders(layout.Placeholders, g)
 	var tags []string
-	semanticTags := classifyByName(layout.Name, counts)
+	semanticTags := classifyByName(layout)
 	sectionNumber := hasSectionNumberPlaceholder(layout)
 
 	// Title slide: Single visible title + optional subtitle, no body
 	// Uses visibleTitle to ensure the title is actually displayed. A native
 	// "Title Only" layout is a content canvas, not a cover, so it is excluded.
 	// A layout named "Blank ..." keeps the tag it always carried.
-	titleOnlyLayout := (isTitleOnlyLayout(layout) || isStructuralTitleOnly(layout, counts, semanticTags)) && !isBlankTitleByName(layout.Name)
+	titleOnlyLayout := (isTitleOnlyLayout(layout) || isStructuralTitleOnly(layout, counts, semanticTags)) && !isBlankTitleByName(layout)
 	if counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 && counts.table == 0 && !titleOnlyLayout {
 		tags = append(tags, "title-slide")
 	} else if isCoverLayout(layout, counts) {
@@ -398,128 +398,27 @@ func imageBesideText(placeholders []types.PlaceholderInfo, g slideGeom) (left, f
 	return false, false
 }
 
-// layoutClassification defines a rule for inferring a semantic tag from layout name keywords.
-type layoutClassification struct {
-	tag              string   // The semantic tag to apply
-	keywords         []string // Keywords to match (substring match)
-	wordBoundaryKeys []string // Keywords that require word boundary matching (e.g., "end")
+// classifyByName infers semantic tags from the layout's display name: the
+// roles of the shared layout vocabulary (internal/layoutvocab: English, German,
+// French, Italian and Spanish words, extendable from the deployment config and
+// a template's layout_keywords). These tags help match layouts to specific
+// content types beyond structural analysis.
+func classifyByName(layout *types.LayoutMetadata) []string {
+	return vocabOf(layout).Tags(layout.Name)
 }
 
-// layoutClassifications defines all the classification rules for layout names.
-// Each rule specifies a tag and the keywords that trigger it.
-// New classifications can be added by appending to this slice.
-var layoutClassifications = []layoutClassification{
-	// Quote layouts - typically have centered text for quotations
-	{tag: "quote", keywords: []string{"quote", "quotation"}},
-
-	// Statement layouts - single impactful phrase, often large centered text
-	{tag: "statement", keywords: []string{"statement"}},
-
-	// Big number / metric / KPI layouts - for data highlights
-	{tag: "big-number", keywords: []string{"number", "metric", "kpi", "stats", "statistic", "big data"}, wordBoundaryKeys: []string{"stat"}},
-
-	// Team / people layouts - headshots with names and bios
-	{tag: "team", keywords: []string{"team", "people"}, wordBoundaryKeys: []string{"bio", "bios"}},
-
-	// Device mockup layouts - a screenshot framed in a device
-	{tag: "mockup", keywords: []string{"mockup", "mock-up"}},
-
-	// Section header / divider layouts - for transitions between sections
-	{tag: "section-header", keywords: []string{"section", "divider", "break", "transition"}},
-
-	// Agenda layouts - structured list of topics
-	{tag: "agenda", keywords: []string{"agenda", "outline", "contents", "overview"}},
-
-	// Timeline layouts - sequential content with markers
-	{tag: "timeline-capable", keywords: []string{"timeline", "process", "roadmap", "milestone"}},
-
-	// Icon grid layouts - multiple icon placeholders
-	{tag: "icon-grid", keywords: []string{"icon", "grid", "matrix"}},
-
-	// Closing layouts - for final slides (AC13: Last Slide Closing Layout)
-	// Note: "end" requires word boundary to avoid false matches (e.g., "Agenda" contains "end")
-	{tag: "closing", keywords: []string{"closing", "close", "final", "conclusion"}, wordBoundaryKeys: []string{"end"}},
-
-	// Thank-you layouts
-	{tag: "thank-you", keywords: []string{"thank", "thanks", "q&a", "questions"}},
+// vocabOf is the layout-name vocabulary in force for the layout's template.
+func vocabOf(layout *types.LayoutMetadata) *layoutvocab.Vocab {
+	return layoutvocab.For(layout.TemplatePath)
 }
 
-// classifyByName infers semantic tags from layout name keywords.
-// These tags help match layouts to specific content types beyond structural analysis.
-// Uses the layoutClassifications registry for easy maintenance and extensibility.
-func classifyByName(name string, _ placeholderCounts) []string {
-	var tags []string
-	lower := strings.ToLower(name)
-
-	for _, classification := range layoutClassifications {
-		if matchesClassification(lower, classification) {
-			tags = append(tags, classification.tag)
-		}
+// NameTags returns the tags a layout's display name alone earns (the
+// "inferred from name" tags onboard-template prints so a wrong one is visible).
+func NameTags(layout *types.LayoutMetadata) []string {
+	if layout == nil {
+		return nil
 	}
-
-	return tags
-}
-
-// matchesClassification checks if a layout name matches a classification rule.
-func matchesClassification(name string, classification layoutClassification) bool {
-	// Check substring keywords
-	for _, keyword := range classification.keywords {
-		if strings.Contains(name, keyword) {
-			return true
-		}
-	}
-
-	// Check word-boundary keywords
-	for _, keyword := range classification.wordBoundaryKeys {
-		if containsWord(name, keyword) {
-			return true
-		}
-	}
-
-	return false
-}
-
-// containsWord checks if a string contains a word as a complete word (not as a substring).
-// For example, "end slide" contains word "end", but "agenda" does not contain word "end".
-func containsWord(s, word string) bool {
-	word = strings.ToLower(word)
-	s = strings.ToLower(s)
-
-	// Check if word appears at start of string
-	if strings.HasPrefix(s, word) {
-		if len(s) == len(word) {
-			return true // Exact match
-		}
-		// Check if character after word is non-letter (word boundary)
-		nextChar := rune(s[len(word)])
-		if !isLetter(nextChar) {
-			return true
-		}
-	}
-
-	// Check if word appears elsewhere with word boundaries
-	for i := 0; i <= len(s)-len(word); i++ {
-		// Check if word starts after a non-letter boundary
-		if i > 0 && isLetter(rune(s[i-1])) {
-			continue
-		}
-		// Check if substring matches
-		if s[i:i+len(word)] != word {
-			continue
-		}
-		// Check if word ends at string end or before a non-letter
-		endPos := i + len(word)
-		if endPos == len(s) || !isLetter(rune(s[endPos])) {
-			return true
-		}
-	}
-
-	return false
-}
-
-// isLetter checks if a rune is a letter (a-z or A-Z).
-func isLetter(r rune) bool {
-	return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
+	return classifyByName(layout)
 }
 
 // maxCoverBodies is the most body placeholders a cover may carry (a subtitle
@@ -540,13 +439,8 @@ func isCoverLayout(lm *types.LayoutMetadata, counts placeholderCounts) bool {
 	if lm.SlideLayoutType == "title" {
 		return true
 	}
-	lower := strings.ToLower(lm.Name)
-	for _, section := range []string{"section", "divider", "closing", "thank", "blank"} {
-		if strings.Contains(lower, section) {
-			return false
-		}
-	}
-	return layout.IsCoverName(lm.Name)
+	v := vocabOf(lm)
+	return !v.Match(layoutvocab.RoleNotCover, lm.Name) && v.Match(layoutvocab.RoleCover, lm.Name)
 }
 
 // isBlankCanvas reports a layout with no placeholder beyond date / footer /
@@ -582,8 +476,8 @@ func isChromePlaceholder(ph types.PlaceholderInfo, layout *types.LayoutMetadata)
 // isBlankTitleByName checks if a layout name suggests a blank+title variant.
 // Matches names containing "blank" (e.g., "Blank", "Blank + Title", "Blank Layout").
 // Also matches synthesized blank-title layouts ("Blank + Title").
-func isBlankTitleByName(name string) bool {
-	return strings.Contains(strings.ToLower(name), "blank")
+func isBlankTitleByName(layout *types.LayoutMetadata) bool {
+	return vocabOf(layout).Match(layoutvocab.RoleBlank, layout.Name)
 }
 
 // isTitleOnlyLayout reports a layout declared "Title Only": the sldLayout
@@ -616,7 +510,7 @@ func isStructuralTitleOnly(layout *types.LayoutMetadata, counts placeholderCount
 	if !isBlankTitleStructure(counts) || counts.table > 0 || layout.SlideLayoutType == "title" || layout.SlideLayoutType == "secHead" {
 		return false
 	}
-	if strings.TrimSpace(layout.Name) == "" || len(semanticTags) > 0 || IsVerticalTextLayout(layout) || hasNonContentName(layout.Name) {
+	if strings.TrimSpace(layout.Name) == "" || len(semanticTags) > 0 || IsVerticalTextLayout(layout) || hasNonContentName(layout) {
 		return false
 	}
 	for _, ph := range layout.Placeholders {
@@ -629,21 +523,16 @@ func isStructuralTitleOnly(layout *types.LayoutMetadata, counts placeholderCount
 }
 
 // hasNonContentName reports a name that says the layout is a divider, closing
-// or other non-content slide.
-func hasNonContentName(name string) bool {
-	lower := strings.ToLower(name)
-	for _, word := range []string{"section", "divider", "closing", "thank", "ending", "end slide", "agenda", "quote", "cover", "title slide"} {
-		if strings.Contains(lower, word) {
-			return true
-		}
-	}
-	return layout.IsCoverName(name)
+// or other non-content slide, in any language of the shared vocabulary.
+func hasNonContentName(layout *types.LayoutMetadata) bool {
+	v := vocabOf(layout)
+	return v.Match(layoutvocab.RoleNonContent, layout.Name) || v.Match(layoutvocab.RoleCover, layout.Name)
 }
 
 // isBlankTitleLayout reports a layout declared a Blank + Title variant: a name
 // containing "blank", or a native Title Only layout.
 func isBlankTitleLayout(layout *types.LayoutMetadata) bool {
-	return isBlankTitleByName(layout.Name) || isTitleOnlyLayout(layout)
+	return isBlankTitleByName(layout) || isTitleOnlyLayout(layout)
 }
 
 // isBlankTitleStructure reports exactly one visible title and nothing else
@@ -720,7 +609,7 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 
 	// Compute tags locally so we don't depend on layout.Tags being populated.
 	// We don't mutate layout — work on a shallow copy.
-	localTags := classifyByName(layout.Name, counts)
+	localTags := classifyByName(layout)
 	tagsSet := make(map[string]bool, len(localTags))
 	for _, t := range localTags {
 		tagsSet[t] = true

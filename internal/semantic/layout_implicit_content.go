@@ -8,6 +8,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -34,17 +35,11 @@ const listMinInk = 0.3
 // layout must reach, as a list must (listMinFill).
 const columnMinFill = 0.5
 
-// purposeLayoutNames mark layouts for another purpose than a body slide.
-var purposeLayoutNames = []string{"appendix", "annex", "thank", "contact", "disclaimer"}
-
-func purposeLayout(name string) bool {
-	n := strings.ToLower(name)
-	for _, w := range purposeLayoutNames {
-		if strings.Contains(n, w) {
-			return true
-		}
-	}
-	return false
+// purposeLayout reports a layout for another purpose than a body slide
+// (appendix, annex, contact, disclaimer, thank-you), in any language of the
+// shared layout vocabulary.
+func purposeLayout(lm *types.LayoutMetadata) bool {
+	return layoutvocab.For(lm.TemplatePath).Match(layoutvocab.RolePurpose, lm.Name)
 }
 
 func phArea(ph types.PlaceholderInfo) float64 {
@@ -91,7 +86,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary
 	entry := func(lm *types.LayoutMetadata) slides.KindLayout {
 		return slides.KindLayout{
 			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
-			Variant: variantName(lm.Name), Implicit: true, Actual: map[string]string{}, Boxes: map[string]slides.SlotBox{},
+			Variant: variantName(lm), Implicit: true, Actual: map[string]string{}, Boxes: map[string]slides.SlotBox{},
 			Title: titleBoxOf(lm),
 		}
 	}
@@ -201,7 +196,7 @@ func pickPageOfText(analysis *types.TemplateAnalysis, onPrimary func(types.Layou
 		// CHROME_COLLISION the author cannot clear, since the kind picked the
 		// layout: such a layout is not a candidate, and a sibling page of the
 		// same family without artwork takes the kinds (go-slide-creator-0asdh).
-		if !onPrimary(lm) || purposeLayout(lm.Name) || bodyUnderSideArtwork(&lm, analysis.SlideWidth) {
+		if !onPrimary(lm) || purposeLayout(&lm) || bodyUnderSideArtwork(&lm, analysis.SlideWidth) {
 			continue
 		}
 		s := shapeOf(&lm)

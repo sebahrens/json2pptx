@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -116,12 +117,13 @@ func shapeOf(lm *types.LayoutMetadata) implicitShape {
 	return s
 }
 
-// variantName reports a display name that marks an alternate of another
-// layout; such layouts are tried after the base ones.
-func variantName(name string) bool {
-	n := " " + strings.ToLower(name) + " "
-	for _, w := range []string{" dark ", " alt ", " alternate ", " inverse ", " inverted ", " variant ", " light "} {
-		if strings.Contains(n, w) {
+// variantName reports a layout whose display name marks an alternate of
+// another layout (dark, alt, inverse, ...; any language of the shared
+// vocabulary); such layouts are tried after the base ones.
+func variantName(lm *types.LayoutMetadata) bool {
+	n := " " + layoutvocab.Fold(lm.Name) + " "
+	for _, w := range layoutvocab.For(lm.TemplatePath).Words(layoutvocab.RoleVariant) {
+		if strings.Contains(n, " "+w+" ") {
 			return true
 		}
 	}
@@ -270,7 +272,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add
 func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slides.KindLayout) {
 	base := slides.KindLayout{
 		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
-		Variant: variantName(lm.Name), Implicit: true,
+		Variant: variantName(lm), Implicit: true,
 	}
 	with := func(slots ...string) slides.KindLayout {
 		l := base
@@ -446,7 +448,7 @@ func hasTag(lm *types.LayoutMetadata, tag string) bool { return slices.Contains(
 func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBinding {
 	base := slides.KindLayout{
 		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
-		Variant: variantName(lm.Name), Implicit: true,
+		Variant: variantName(lm), Implicit: true,
 	}
 	layoutOf := func(pairs ...[2]any) slides.KindLayout { return taggedKindLayout(base, pairs) }
 	images := imagePlaceholders(lm)
