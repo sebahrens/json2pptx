@@ -47,15 +47,15 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   `get_capabilities` returns schema version, features and runtime; `sections`
   adds `tools` (classification, core-profile membership), `vocabularies`
   (`repair_fix_kind_params`), or `all`; and,
-  with `output_schema:"<tool>"`, a result schema (also available via
-  `tools/list` with `--tools all --output-schemas`).
+  with `output_schema:"<tool>"`, a result schema.
 - `list_templates` defaults to compact data and may write preview
   cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
   `list_patterns`, `list_icons` filter, paginate and project compact/full.
   Big template: `examine_template` / `list_templates` `template` with
   `fields:"index"` (`layout_index`: id, name, tags, `"id:type:idx"`
   placeholders); `layouts:[id]`, `tags`, `name_contains` fetch detail;
-  examine pages with `page_size`/`cursor`.
+  `agent_notes` (examine_template; get_started `template`): read first.
+  Pages: `page_size`/`cursor`.
   `show_pattern`, full pattern lists and recommendation `segment_fit`
   expose minima, `narrow_fallback`, `segment_only` and `fit_notes`.
   `expand_pattern` checks content; hints do not guarantee fit.

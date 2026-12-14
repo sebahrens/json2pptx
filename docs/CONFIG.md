@@ -44,6 +44,10 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | `fonts.dirs` | extra font directories, scanned after `$JSON2PPTX_FONT_DIRS` and before the data, per-user and system font directories; see [Fonts](#fonts) |
 
 | `font_map` | which open face stands in for a family the host may not have: family -> `{family, exact, class, margin_pct}`; overlays the built-in alias table (Calibri -> Carlito, Cambria -> Caladea, Times New Roman -> Liberation Serif, ...). `JSON2PPTX_FONT_MAP` (a JSON object of the same shape) replaces it; a template's metadata `font_map` wins over both. See `docs/FIT_FINDINGS.md`, "Font stand-ins" |
+| `agent_notes.instructions` | text appended to the MCP `initialize` instructions; with `agent_notes.instructions_first: true` it is numbered step 0 of the quality workflow instead |
+| `agent_notes.plan_deck` | text appended to the `plan_deck` tool description |
+| `agent_notes.get_started` | text put first among `get_started`'s `notes` |
+| `agent_notes.skill` | overlay `json2pptx skill install` appends to the installed generate-deck `SKILL.md` |
 
 Later features add their keys as new fields on `Config` (default template,
 font directories, tool paths, agent notes, ...); the loader and discovery do not
@@ -105,3 +109,37 @@ overrides it, Windows also registers the faces under HKCU). The installers run
 it unless `--skip-fonts` / `-SkipFonts` / `SKIP_FONTS=1` is given. Italic and
 bold-italic faces are not shipped; LibreOffice synthesizes them from Regular
 and Bold.
+## Agent notes
+
+`agent_notes` is the deployment's text channel to agents: an operator who wants
+agents to consult an internal wiki, or to use an in-house template first, says so
+here instead of patching the engine. Every key is empty by default, so a stock
+install sends nothing extra and the payload byte budgets measure the engine only.
+
+```yaml
+agent_notes:
+  instructions: "Search the internal wiki for the brief's archetype before plan_deck."
+  instructions_first: true        # numbered step 0 instead of a closing line
+  plan_deck: file:notes/plan.txt  # inline text, or file:<path> (relative to this file)
+  get_started: "Use the in-house template unless the user names another."
+  skill: file:notes/skill-overlay.md
+```
+
+- A value is inline text or `file:<path>`; the path is expanded like any config
+  path and a relative one is relative to the file holding the key. A missing
+  file is skipped with a warning on stderr, never a startup error.
+- `JSON2PPTX_AGENT_NOTES_FILE` points at a YAML file holding the same keys; it
+  replaces the config file's `agent_notes` block.
+- The three MCP notes are cut at 600 bytes, `skill` at 2048, with a warning when
+  they are exceeded. They are opaque text: the engine adds nothing around them.
+- The notes are read when `json2pptx mcp` starts (the `plan_deck` description is
+  fixed then), so changing them needs a restart. `get_started` also prints the one
+  built-in line about the companion wiki (`wiki_search`, server `json2pptx-wiki`),
+  which hosts without the skill otherwise never learn; deployment text adds to it.
+- `skill`: see `json2pptx skill install --overlay FILE`. The overlay is, in order,
+  `--overlay`, `agent_notes.skill`, then `skill-overlay.md` in the config
+  directory (legacy `~/.json2pptx` included). Its body is appended to the
+  installed `generate-deck/SKILL.md` under the heading "Deployment notes"; a
+  `description:` in the overlay's own frontmatter replaces the skill's. The copy
+  under `references/` and every other file stay as shipped, and `skill status`
+  compares Markdown by version stamp, so an overlay never reads as drift.

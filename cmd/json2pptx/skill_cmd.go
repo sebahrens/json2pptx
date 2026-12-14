@@ -144,6 +144,12 @@ type shippedSkillFile struct {
 // link to and an unrewritten copy of the skills, whose relative links then
 // resolve inside it — and a version stamp on every Markdown file.
 func shippedSkillFiles() ([]shippedSkillFile, error) {
+	return shippedSkillFilesWith(nil)
+}
+
+// shippedSkillFilesWith is shippedSkillFiles with a deployment overlay applied
+// to the installed generate-deck SKILL.md (skill_overlay.go).
+func shippedSkillFilesWith(overlay *skillOverlay) ([]shippedSkillFile, error) {
 	var files []shippedSkillFile
 	add := func(name string, data []byte) {
 		if strings.HasSuffix(name, ".md") {
@@ -171,6 +177,9 @@ func shippedSkillFiles() ([]shippedSkillFile, error) {
 		if strings.HasSuffix(name, ".md") && strings.Count(name, "/") == 1 {
 			data = repositoryLink.ReplaceAll(data, []byte("](../"+skillReferencesDir+"/$1/"))
 		}
+		if name == installedSkillMD {
+			data = applySkillOverlay(data, overlay)
+		}
 		add(name, data)
 	}); err != nil {
 		return nil, err
@@ -187,11 +196,16 @@ func shippedSkillFiles() ([]shippedSkillFile, error) {
 // installSkills writes the shipped files into dest, one directory per skill,
 // and the manifest. Files it does not ship are left alone.
 func installSkills(dest string) (skillManifest, error) {
+	return installSkillsWith(dest, nil)
+}
+
+// installSkillsWith is installSkills with a deployment overlay (skill_overlay.go).
+func installSkillsWith(dest string, overlay *skillOverlay) (skillManifest, error) {
 	manifest := skillManifest{SchemaVersion: SchemaVersion, BinaryVersion: Version}
 	if strings.TrimSpace(dest) == "" {
 		return manifest, fmt.Errorf("no destination: set --dest or %s", skillDirEnv)
 	}
-	files, err := shippedSkillFiles()
+	files, err := shippedSkillFilesWith(overlay)
 	if err != nil {
 		return manifest, err
 	}
@@ -487,6 +501,7 @@ func runSkillInstall() error {
 	dest := flags.String("dest", "", "Directory the skills are written into (one sub-directory per skill); default $JSON2PPTX_SKILL_DIR, else the claude host directory")
 	var hosts hostFlag
 	flags.Var(&hosts, "host", "Agent host to install for: claude, codex, agents or all (every host whose config directory exists); repeatable")
+	overlayFile := flags.String("overlay", "", "Markdown file appended to the installed generate-deck SKILL.md under \"Deployment notes\" (an optional description: in its frontmatter replaces the skill's); default agent_notes.skill of the config, else skill-overlay.md in the config directory")
 	flags.Usage = cliDefaultUsage(flags, "skill install [--dest DIR | --host claude|codex|agents|all ...]",
 		"Write the agent skills this binary was built with into DIR (default: $JSON2PPTX_SKILL_DIR, else $CLAUDE_CONFIG_DIR/skills or ~/.claude/skills), or into the skills directory of each --host (codex: $CODEX_HOME/skills or ~/.codex/skills; agents: ~/.agents/skills), and under generate-deck/references/repository/ the docs and examples they link to, so every link resolves offline.\nEvery Markdown file ends in a version stamp; `json2pptx skill status` checks them. Files this binary does not ship are left alone.")
 	if err := cliParse(flags, os.Args[1:]); err != nil {
@@ -499,9 +514,13 @@ func runSkillInstall() error {
 	if len(dirs) == 0 {
 		return fmt.Errorf("skill install: no destination: set --dest, --host or %s", skillDirEnv)
 	}
+	overlay, overlayFrom, err := resolveSkillOverlay(*overlayFile)
+	if err != nil {
+		return fmt.Errorf("skill install: %w", err)
+	}
 	var out map[string]any
 	for i, dir := range dirs {
-		manifest, err := installSkills(dir)
+		manifest, err := installSkillsWith(dir, overlay)
 		if err != nil {
 			return fmt.Errorf("skill install: %w", err)
 		}
@@ -511,6 +530,9 @@ func runSkillInstall() error {
 	}
 	if len(dirs) > 1 {
 		out["dirs"] = dirs
+	}
+	if overlay != nil {
+		out["overlay"] = overlayFrom
 	}
 	if !skillDirIsChecked(dirs[0]) {
 		out["note"] = fmt.Sprintf("not the default location (%s): get-started and the stale-skill line check the default, so set %s=%s to have them check this copy", skillInstallDir(), skillDirEnv, dirs[0])

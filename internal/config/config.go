@@ -31,6 +31,9 @@ type Config struct {
 	FontMap map[string]types.FontAlias `yaml:"font_map"`
 	Fonts   FontsConfig                `yaml:"fonts"`
 
+	// AgentNotes is the deployment's text channel to agents (agent_notes.go).
+	AgentNotes AgentNotesConfig `yaml:"agent_notes"`
+
 	// File is the config file Load read ("" for defaults) and FileSource how it
 	// was found; neither is a YAML key.
 	File       string `yaml:"-"`
@@ -136,6 +139,7 @@ func Load(path string) (Config, error) {
 	// the per-OS config directory, then the legacy ~/.json2pptx.
 	d := Discover(path)
 	path = d.Path
+	var configDir string // set once a config file was read
 
 	if path != "" {
 		data, err := os.ReadFile(path)
@@ -152,6 +156,7 @@ func Load(path string) (Config, error) {
 				return Config{}, fmt.Errorf("parse config file: %w", err)
 			}
 			cfg.File, cfg.FileSource = path, d.Source
+			configDir = filepath.Dir(path)
 			cfg.Assets.Roots = resolveRoots(cfg.Assets.Roots, filepath.Dir(path))
 			cfg.Fonts.Dirs = resolveFontDirs(cfg.Fonts.Dirs, filepath.Dir(path))
 		}
@@ -159,6 +164,7 @@ func Load(path string) (Config, error) {
 
 	applyEnvOverrides(&cfg)
 	installFontMap(&cfg)
+	applyAgentNotes(&cfg, configDir)
 
 	return cfg, nil
 }

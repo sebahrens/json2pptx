@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // MetadataVersion constants define supported template metadata schema versions.
@@ -83,6 +84,12 @@ type TemplateMetadata struct {
 	// over the deployment config's font_map and the built-in table
 	// (go-slide-creator-x5oj9).
 	FontMap map[string]FontAlias `json:"font_map,omitempty"`
+	// AgentNotes is a long usage note from the template's author, read by an
+	// agent only once it has chosen the template: examine_template and
+	// get_started(template) return it, the compact list_templates never does.
+	// At most MaxAgentNotesBytes (validate-template warns past it and the
+	// engine cuts it there); settable in the metadata sidecar.
+	AgentNotes string `json:"agent_notes,omitempty"`
 }
 
 // FontAlias is one font_map entry (template metadata or deployment config): the
@@ -99,6 +106,26 @@ type FontAlias struct {
 	Class string `json:"class,omitempty" yaml:"class,omitempty"`
 	// MarginPct overrides the width reserve (percent, 1-50) a stand-in keeps.
 	MarginPct int `json:"margin_pct,omitempty" yaml:"margin_pct,omitempty"`
+}
+
+// MaxAgentNotesBytes is the length limit of TemplateMetadata.AgentNotes.
+const MaxAgentNotesBytes = 1200
+
+// AgentNotesText returns AgentNotes trimmed and cut to MaxAgentNotesBytes on a
+// rune boundary; "" for nil metadata.
+func (m *TemplateMetadata) AgentNotesText() string {
+	if m == nil {
+		return ""
+	}
+	s := strings.TrimSpace(m.AgentNotes)
+	if len(s) <= MaxAgentNotesBytes {
+		return s
+	}
+	cut := MaxAgentNotesBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return strings.TrimSpace(s[:cut])
 }
 
 // LayoutHint provides additional metadata hints for a specific layout.

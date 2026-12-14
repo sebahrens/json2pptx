@@ -61,7 +61,7 @@ func renderToolingWarning(missing []string) string {
 // toolchain is missing.
 func mcpInstructionsFor(renderAvailable bool, missing []string) string {
 	if renderAvailable || len(missing) == 0 {
-		return mcpQualityWorkflow()
+		return withDeploymentInstructions(mcpQualityWorkflow())
 	}
-	return mcpQualityWorkflow() + "\n" + renderToolingWarning(missing)
+	return withDeploymentInstructions(mcpQualityWorkflow()) + "\n" + renderToolingWarning(missing)
 }
