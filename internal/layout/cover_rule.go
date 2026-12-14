@@ -162,8 +162,8 @@ func coverMisfit(l types.LayoutMetadata, text CoverText) string {
 			sub = &l.Placeholders[i]
 		}
 	}
-	if title == nil || !placeholderHoldsText(*title, text.Title) {
-		return "title does not fit its box at the layout's size"
+	if title == nil || !titleHoldsText(*title, text.Title) {
+		return "title does not fit its box, even after the layout's autofit"
 	}
 	anchor := title
 	if sub != nil {
@@ -178,6 +178,27 @@ func coverMisfit(l types.LayoutMetadata, text CoverText) string {
 		return "byline does not fit below the subtitle clear of the artwork"
 	}
 	return ""
+}
+
+// titleHoldsText reports whether the title fits its box the way the generator
+// sets it: at the layout's own size, or shrunk by the template's autofit down to
+// the product's floor (textfit.DefaultMinFontScalePct). A title that still
+// overflows there does not fit.
+func titleHoldsText(ph types.PlaceholderInfo, text string) bool {
+	if strings.TrimSpace(text) == "" {
+		return true
+	}
+	if ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
+		return false
+	}
+	if placeholderHoldsText(ph, text) {
+		return true
+	}
+	res, err := textfit.Calculate(textfit.Params{
+		WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, FontSizeHPt: ph.FontSize,
+		FontName: ph.FontFamily, Paragraphs: []string{text},
+	})
+	return err == nil && !res.Overflow
 }
 
 // placeholderHoldsText reports whether text fits the placeholder's box at its

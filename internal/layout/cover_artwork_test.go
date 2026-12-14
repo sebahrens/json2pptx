@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -65,11 +66,25 @@ func TestCanonicalTitleStaysOnPrimaryLayout(t *testing.T) {
 	}
 }
 
-// A title the alternative's box cannot hold at its own size keeps the cover on
-// the primary layout.
+// A title that only fits once autofit shrinks it, as the generator does, is held.
+func TestBareCoverSwitchesWhenTitleFitsAfterAutofit(t *testing.T) {
+	two := shortCover
+	two.Title = "Finance transformation programme: the 2027 delivery plan for the whole group"
+	layouts := artLayouts()
+	layouts[1].Placeholders[0].Bounds.Height = 800000 // one line at 40pt, two do not fit
+	if ph := layouts[1].Placeholders[0]; placeholderHoldsText(ph, two.Title) {
+		t.Fatal("fixture: the title must overflow at the layout's own size")
+	}
+	if got := coverID(t, layouts, two); got != "slideLayout2" {
+		t.Errorf("cover = %q, want slideLayout2: the title fits after autofit", got)
+	}
+}
+
+// A title the alternative's box cannot hold, even autofit to the floor, keeps the
+// cover on the primary layout.
 func TestBareCoverStaysWhenTitleDoesNotFitAlternative(t *testing.T) {
 	long := shortCover
-	long.Title = "Where our staff work and what the three regional hubs mean for how we plan, hire and invest over the next five years"
+	long.Title = strings.Repeat("Where our staff work and what the regional hubs mean for how we plan, hire and invest. ", 4)
 	if got := coverID(t, artLayouts(), long); got != "slideLayout1" {
 		t.Errorf("cover = %q, want the primary slideLayout1 for a title that does not fit", got)
 	}
