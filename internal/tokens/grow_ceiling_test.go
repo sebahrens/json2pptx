@@ -44,7 +44,7 @@ func TestTableGrowCeilingHPt(t *testing.T) {
 		{"comfortable", 20, 2000},
 		{"comfortable", 15, 1400},
 		{"comfortable", 18, 1800},
-		{"comfortable", 36, 2000},
+		{"comfortable", 36, 2400},
 		{"presentation", 15, 1600},
 	} {
 		if got := TableGrowCeilingHPt(tc.mode, tc.bodyPt); got != tc.want {

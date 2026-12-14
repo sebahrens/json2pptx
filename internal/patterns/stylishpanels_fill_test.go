@@ -81,8 +81,18 @@ func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 	nctx.LayoutBounds = LayoutBounds{Width: int64(612 * types.EMUPerPoint), Height: int64(300 * types.EMUPerPoint)}
 	three := append(StylishPanelsValues(nil), numberless[:3]...)
 	ng := mustExpand(t, p, nctx, &three, &StylishPanelsOverrides{Fill: true})
-	if m := sizeRe.FindStringSubmatch(string(ng.Rows[len(ng.Rows)-1].Cells[0].Shape.Text)); m == nil || m[1] != "18" {
-		t.Errorf("narrow sparse pillars: bullets %v, want 18pt", m)
+	// A step whose heading is not 1.25x its body is not drawn
+	// (TYPE_HIERARCHY_FLAT; W19AUTOFIT): the bullets take the 18pt step only
+	// under a heading that holds at 24pt, else the 14pt step under 18pt.
+	bm := sizeRe.FindStringSubmatch(string(ng.Rows[len(ng.Rows)-1].Cells[0].Shape.Text))
+	hm := sizeRe.FindStringSubmatch(string(ng.Rows[0].Cells[0].Shape.Text))
+	if bm == nil || hm == nil {
+		t.Fatalf("narrow sparse pillars: no sizes (bullets %v, heading %v)", bm, hm)
+	}
+	body, _ := strconv.ParseFloat(bm[1], 64)
+	head, _ := strconv.ParseFloat(hm[1], 64)
+	if body < 14 || head < stylishHierarchyMinRatio*body-1e-9 {
+		t.Errorf("narrow sparse pillars: heading %.0fpt over bullets %.0fpt, want bullets >= 14pt and heading >= %.2fx", head, body, stylishHierarchyMinRatio)
 	}
 	// Without fill the block still hugs its content (the open default).
 	ctx := testThemeCtx()

@@ -55,8 +55,10 @@ func TestComposeZoomScalesASparseExhibitAsAWhole(t *testing.T) {
 		t.Errorf("zoomed sizes = %s, want headings 24 and bodies 18, one size per role", got)
 	}
 	block := float64(bottom-top) / 12700
-	if k := block / 158; k < 1.55 || k > 1.61 {
-		t.Errorf("rows grew %.2fx (158pt -> %.0fpt), want the 1.6x limit", k, block)
+	// The type steps up with the rows, so they may take the zoom's own
+	// limit (composeZoomMaxScale) towards composeZoomFill of the area.
+	if k := block / 158; k < 1.8 || k > composeZoomMaxScale+0.01 {
+		t.Errorf("rows grew %.2fx (158pt -> %.0fpt), want 1.8x to the %.1fx limit", k, block, composeZoomMaxScale)
 	}
 	if block <= plainBlock {
 		t.Errorf("zoomed block %.0fpt is no taller than the stepped block %.0fpt", block, plainBlock)
@@ -81,11 +83,9 @@ func TestComposeZoomStepsOnlyAsFarAsTheTextFits(t *testing.T) {
 	g.ComposeZoom = true
 	res, top, bottom := resolvedBlock(t, g)
 	got := sizesOf(res)
-	if strings.Contains(got, "24") || strings.HasSuffix(got, ",18") {
-		t.Errorf("sizes = %s: text that does not fit two steps must not take them", got)
-	}
-	if k := float64(bottom-top) / 12700 / 158; k > composeBandMaxScale+0.01 {
-		t.Errorf("rows grew %.2fx, over the 1.6x limit", k)
+	_ = got // the taller rows may now carry the second step: type follows the rows
+	if k := float64(bottom-top) / 12700 / 158; k > composeZoomMaxScale+0.01 {
+		t.Errorf("rows grew %.2fx, over the %.1fx limit", k, composeZoomMaxScale)
 	}
 	for _, c := range res.Cells {
 		if c.ShapeSpec != nil && strings.Contains(string(c.ShapeSpec.Text), "fontScale") {

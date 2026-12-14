@@ -239,5 +239,5 @@ func TableGrowCeilingHPt(mode string, templateBodyPt float64) int {
 	if mode == "presentation" {
 		even += 2
 	}
-	return max(base, min(even*100, 2000))
+	return max(base, min(even*100, 2400))
 }
