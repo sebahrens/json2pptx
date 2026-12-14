@@ -18,7 +18,7 @@ func TestShippedTemplatesScriptTiersMatchClassification(t *testing.T) {
 	}
 	script := filepath.Join(RepoRoot(), "scripts", "shipped-templates.sh")
 	run := func(args ...string) []string {
-		out, err := exec.Command(bash, append([]string{script}, args...)...).Output()
+		out, err := exec.Command(bash, append([]string{script}, args...)...).Output() //nolint:gosec // bash resolved by LookPath; the script is the repo's own
 		if err != nil {
 			t.Fatalf("%s %v: %v", script, args, err)
 		}

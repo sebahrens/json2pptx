@@ -207,6 +207,21 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 	return cat
 }
 
+// addStatementBindings adds the quote and big_statement bindings among tbs,
+// dropping the title slot when the layout has no title placeholder to fill.
+func addStatementBindings(tbs []kindBinding, secondary, dropTitle bool, add func(kind string, l slides.KindLayout)) {
+	for _, tb := range tbs {
+		if tb.kind != "quote" && tb.kind != "big_statement" {
+			continue
+		}
+		if dropTitle {
+			delete(tb.layout.Slots, "title")
+		}
+		tb.layout.Variant = tb.layout.Variant || secondary
+		add(tb.kind, tb.layout)
+	}
+}
+
 // implicitLayoutBindings adds the kind bindings one layout of the deck's
 // master family earns from its placeholders (secondary: it is on another
 // master of the family).
@@ -228,13 +243,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add
 	if s.title == 0 && s.other == 0 {
 		// A quote or statement layout often has no title placeholder: it
 		// takes a slide with no title (a title would be dropped).
-		for _, tb := range append(implicitTaggedBindings(lm, s), untitledSignatureBindings(lm, s)...) {
-			if tb.kind == "quote" || tb.kind == "big_statement" {
-				delete(tb.layout.Slots, "title")
-				tb.layout.Variant = tb.layout.Variant || secondary
-				add(tb.kind, tb.layout)
-			}
-		}
+		addStatementBindings(append(implicitTaggedBindings(lm, s), untitledSignatureBindings(lm, s)...), secondary, true, add)
 		return
 	}
 	if s.title != 1 || s.other > 0 {
@@ -245,12 +254,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add
 		// A layout that hides its title or sets it at the foot of the slide is
 		// built for a quote or a statement, not for a headline over content
 		// (go-slide-creator-141fa); an author who names it may have it.
-		for _, tb := range implicitTaggedBindings(lm, s) {
-			if tb.kind == "quote" || tb.kind == "big_statement" {
-				tb.layout.Variant = tb.layout.Variant || secondary
-				add(tb.kind, tb.layout)
-			}
-		}
+		addStatementBindings(implicitTaggedBindings(lm, s), secondary, false, add)
 		return
 	}
 	kinds, l := implicitBinding(lm, s)

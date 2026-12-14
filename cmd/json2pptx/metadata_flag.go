@@ -14,8 +14,8 @@ const metadataFlagName = "metadata"
 // metadata part's schema, merged over every template the command opens, above
 // the sidecar beside the template and the metadata directories
 // (go-slide-creator-mewec).
-func metadataFlag(fs *flag.FlagSet) *string {
-	return fs.String(metadataFlagName, "", "Template metadata sidecar (JSON, the schema of the embedded metadata part) merged over the template's metadata; wins over <template>.metadata.json beside the template and over $"+template.MetadataDirEnv)
+func metadataFlag(fs *flag.FlagSet) {
+	fs.String(metadataFlagName, "", "Template metadata sidecar (JSON, the schema of the embedded metadata part) merged over the template's metadata; wins over <template>.metadata.json beside the template and over $"+template.MetadataDirEnv)
 }
 
 // applyMetadataFlag makes the parsed --metadata file the process-wide

@@ -26,27 +26,16 @@ import (
 // touches content: 0.1in.
 const bandClearTolerance int64 = 91440
 
-// slideContentRects are the rectangles the slide's own content occupies:
-// text and filled shapes, pictures (charts included), tables, and populated
-// placeholders that carry their own frame. A full-bleed picture is a
-// background, not an obstacle.
-func slideContentRects(slideData []byte, slideW, slideH int64) []pptx.RectEmu {
-	boxes := slideContentBoxes(slideData, slideW, slideH)
-	rects := make([]pptx.RectEmu, len(boxes))
-	for i, b := range boxes {
-		rects[i] = b.rect
-	}
-	return rects
-}
-
 // contentBox is one piece of slide content: its frame and its shape name.
 type contentBox struct {
 	rect pptx.RectEmu
 	name string
 }
 
-// slideContentBoxes is slideContentRects with the shape names, so a skipped
-// band can say what it would have covered.
+// slideContentBoxes are the boxes the slide's own content occupies: text and
+// filled shapes, pictures (charts included), tables, and populated placeholders
+// that carry their own frame, with shape names so a skipped band can say what
+// it would have covered. A full-bleed picture is a background, not an obstacle.
 func slideContentBoxes(slideData []byte, slideW, slideH int64) []contentBox {
 	obstacles, err := parseFooterObstacles(slideData, slideW, slideH)
 	if err != nil {

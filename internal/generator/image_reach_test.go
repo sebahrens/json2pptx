@@ -17,15 +17,13 @@ const wideLogoSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 10
 
 // nativeSVGCtx builds a context on the native strategy with no PNG rasteriser
 // on PATH, the state of a GUI-launched or Windows host.
-func nativeSVGCtx(t *testing.T, dir string, noRasteriser bool) *singlePassContext {
+func nativeSVGCtx(t *testing.T, dir string) *singlePassContext {
 	t.Helper()
-	if noRasteriser {
-		t.Setenv("PATH", t.TempDir())
-	}
+	t.Setenv("PATH", t.TempDir())
 	ctx := newSinglePassContext("", nil, nil, false, nil)
 	ctx.svgConverter = NewSVGConverterWithConfig(SVGConfig{Strategy: SVGStrategyNative})
 	ctx.allowedImagePaths = []string{dir}
-	if noRasteriser && ctx.svgConverter.IsPNGAvailable() {
+	if ctx.svgConverter.IsPNGAvailable() {
 		t.Skip("a rasteriser is still discoverable")
 	}
 	return ctx
@@ -50,7 +48,7 @@ func TestNativeSVGInPicturePlaceholderKeepsFrameWithoutRasteriser(t *testing.T) 
 	if err := os.WriteFile(path, []byte(wideLogoSVG), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	ctx := nativeSVGCtx(t, dir, true)
+	ctx := nativeSVGCtx(t, dir)
 	frame := types.BoundingBox{X: 100, Y: 200, Width: 1100000, Height: 1000000}
 	if problem := ctx.processSVGImage(1, path, "logo", frame, picPlaceholderWithGeometry(), 3, "cover"); problem != "" {
 		t.Fatalf("unexpected refusal: %s", problem)
@@ -103,7 +101,7 @@ func TestNativeSVGWithoutSizeAndRasteriserIsRefused(t *testing.T) {
 	if err := os.WriteFile(path, []byte(`<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	ctx := nativeSVGCtx(t, dir, true)
+	ctx := nativeSVGCtx(t, dir)
 	item := ContentItem{Type: ContentImage, PlaceholderID: "pic", Value: ImageContent{Path: path, Alt: "x", Bounds: &types.BoundingBox{Width: 100, Height: 100}}}
 	ctx.processImageContent(1, 0, item, picPlaceholderWithGeometry(), 0)
 	if len(ctx.nativeSVGInserts[1]) != 0 {
@@ -124,7 +122,7 @@ func TestSVGCoverCropReportsHeavyCrop(t *testing.T) {
 	if err := os.WriteFile(path, []byte(wideLogoSVG), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	ctx := nativeSVGCtx(t, dir, true)
+	ctx := nativeSVGCtx(t, dir)
 	item := ContentItem{Type: ContentImage, PlaceholderID: "pic", Value: ImageContent{Path: path, Alt: "x", Bounds: &types.BoundingBox{Width: 1100000, Height: 1000000}}}
 	ctx.processImageContent(1, 0, item, picPlaceholderWithGeometry(), 0)
 	for _, f := range ctx.fitFindings {
@@ -245,7 +243,7 @@ func TestHeavyCropOffersPackAlternativesAndNoContainWhenFullBleed(t *testing.T) 
 		t.Fatal(err)
 	}
 	run := func(frame types.BoundingBox) patterns.FitFinding {
-		ctx := nativeSVGCtx(t, dir, true)
+		ctx := nativeSVGCtx(t, dir)
 		ctx.slideWidth, ctx.slideHeight = 12192000, 6858000
 		item := ContentItem{Type: ContentImage, PlaceholderID: "pic", Value: ImageContent{Path: path, Alt: "x", Bounds: &frame}}
 		ctx.processImageContent(1, 0, item, picPlaceholderWithGeometry(), 0)

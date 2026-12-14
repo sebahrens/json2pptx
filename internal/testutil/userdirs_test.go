@@ -3,6 +3,7 @@ package testutil
 import (
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -50,36 +51,58 @@ func TestNoTestIsolatesOnlyHOME(t *testing.T) {
 	root := findModuleRoot(t)
 	needle := "t.Setenv(" + `"HOME"`
 	var offenders []string
+	for _, rel := range trackedTestFiles(t, root) {
+		b, err := os.ReadFile(filepath.Join(root, rel))
+		if err != nil {
+			continue // listed by git but deleted in the working tree
+		}
+		if strings.Contains(string(b), needle) {
+			offenders = append(offenders, rel)
+		}
+	}
+	if len(offenders) > 0 {
+		t.Fatalf("bare %s...) in %v: call testutil.IsolateUserDirs(t) instead", needle, offenders)
+	}
+}
+
+// trackedTestFiles lists the module's _test.go files relative to root: the
+// tracked ones when git is available, so a gitignored local tree (output/,
+// worktrees) never counts, else a walk that skips those directories.
+func trackedTestFiles(t *testing.T, root string) []string {
+	t.Helper()
+	cmd := exec.Command("git", "ls-files", "-z", "*_test.go")
+	cmd.Dir = root
+	if out, err := cmd.Output(); err == nil {
+		var files []string
+		for _, f := range strings.Split(string(out), "\x00") {
+			if f != "" {
+				files = append(files, filepath.FromSlash(f))
+			}
+		}
+		return files
+	}
+	var files []string
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() {
 			switch d.Name() {
-			case ".git", ".claude", "node_modules", "worktrees":
+			case ".git", ".claude", "node_modules", "worktrees", "output", "testdata":
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if !strings.HasSuffix(p, "_test.go") {
-			return nil
-		}
-		b, err := os.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		if strings.Contains(string(b), needle) {
+		if strings.HasSuffix(p, "_test.go") {
 			rel, _ := filepath.Rel(root, p)
-			offenders = append(offenders, rel)
+			files = append(files, rel)
 		}
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(offenders) > 0 {
-		t.Fatalf("bare %s...) in %v: call testutil.IsolateUserDirs(t) instead", needle, offenders)
-	}
+	return files
 }
 
 func findModuleRoot(t *testing.T) string {

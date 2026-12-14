@@ -155,15 +155,10 @@ func fitFooterTextFrom(text string, widthEMU int64, fontName string, startSize i
 	return text, footerMinFontSize
 }
 
-// chromeFill returns the fill every chrome run is drawn with. An empty
+// chromeFillInk returns the fill every chrome run is drawn with. An empty
 // colorHex keeps the inherited scheme color, which is what almost every layout
 // wants; a non-empty one pins an explicit color because the scheme color would
-// be invisible on this layout's background (go-slide-creator-hln7).
-func chromeFill(colorHex string) pptx.Fill {
-	return chromeFillInk(colorHex, footerInk{})
-}
-
-// chromeFillInk is chromeFill for a slot whose template placeholder declares a
+// be invisible on this layout's background (go-slide-creator-hln7). It serves a slot whose template placeholder declares a
 // text colour: an explicit colorHex still wins, else the template's own ink,
 // else the default scheme colour (go-slide-creator-ruub9).
 func chromeFillInk(colorHex string, ink footerInk) pptx.Fill {

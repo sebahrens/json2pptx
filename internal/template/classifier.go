@@ -727,7 +727,6 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 	}
 
 	hasUsableBody := counts.usableBody > 0
-	hasAnyBody := counts.body > 0
 
 	// Blank: no placeholder beyond date / footer / slide-number chrome, or a
 	// layout declared type="blank". Highest possible structural confidence.
@@ -756,8 +755,7 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 	// Section Divider: name-based signal, sldLayout type="secHead", or a title
 	// beside a section-number frame with no usable body (a divider by
 	// structure, whatever language its name is in).
-	if tagsSet["section-header"] || layout.SlideLayoutType == "secHead" ||
-		(counts.visibleTitle > 0 && !hasUsableBody && counts.image == 0 && hasSectionNumberPlaceholder(layout)) {
+	if isSectionDividerRole(layout, counts, tagsSet["section-header"]) {
 		return CanonicalRoleSectionDivider, signature, 0.9
 	}
 
@@ -771,7 +769,7 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 
 	// Title Slide: visible title (often paired with subtitle), no body, no
 	// image/chart content. Tightest purely-structural fingerprint.
-	if counts.visibleTitle > 0 && !hasAnyBody && counts.image == 0 && counts.chart == 0 && counts.table == 0 {
+	if isTitleSlideStructure(counts) {
 		// title+subtitle is the strongest signal; title-only is a hero/cover
 		// variant that we still map to Title Slide with slightly lower confidence.
 		if counts.subtitle > 0 {
@@ -787,6 +785,20 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 	}
 
 	return "", signature, 0
+}
+
+// isSectionDividerRole reports whether a layout is a section divider: named
+// as one (nameTagged), declared sldLayout type="secHead", or a title beside a
+// section-number frame with no usable body, picture or chart.
+func isSectionDividerRole(layout *types.LayoutMetadata, counts placeholderCounts, nameTagged bool) bool {
+	return nameTagged || layout.SlideLayoutType == "secHead" ||
+		(counts.visibleTitle > 0 && counts.usableBody == 0 && counts.image == 0 && hasSectionNumberPlaceholder(layout))
+}
+
+// isTitleSlideStructure reports whether a layout has a visible title and no
+// body, picture, chart or table.
+func isTitleSlideStructure(counts placeholderCounts) bool {
+	return counts.visibleTitle > 0 && counts.body == 0 && counts.image == 0 && counts.chart == 0 && counts.table == 0
 }
 
 // CanonicalNameFor returns the preferred (canonical) display name for a role,

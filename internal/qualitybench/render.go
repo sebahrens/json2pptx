@@ -110,9 +110,8 @@ func (r *Renderer) Rasterize(ctx context.Context, pptx, outDir string) ([]string
 		return nil, err
 	}
 	defer func() { _ = os.RemoveAll(profile) }()
-	// #nosec G204 -- resolved LibreOffice binary with fixed arguments.
 	loArgs := append(libreoffice.ProfileArgs(profile), "--headless", "--convert-to", "pdf", "--outdir", outDir, pptx)
-	if out, err := exec.CommandContext(ctx, r.office, loArgs...).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(ctx, r.office, loArgs...).CombinedOutput(); err != nil { //nolint:gosec // resolved LibreOffice binary with fixed arguments
 		return nil, fmt.Errorf("LibreOffice: %w: %s", err, lastLines(string(out), 3))
 	}
 	base := strings.TrimSuffix(filepath.Base(pptx), filepath.Ext(pptx))

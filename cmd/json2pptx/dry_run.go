@@ -405,40 +405,46 @@ func resolveCanonicalLayoutIDs(slides []SlideInput, layouts []types.LayoutMetada
 			slides[i].LayoutID = "image-left"
 		}
 		if slides[i].LayoutID != "" {
-			requested := slides[i].LayoutID
-			if layout.IsCanonicalName(requested) {
-				slides[i].StackedSplit = layout.IsStackedName(requested)
-			}
-			percent := layout.DerivedColumnLeftPercent(requested)
-			if side := layout.ImageColumnFallback(requested, layouts); side != "" {
-				slides[i].ImageColumnSide = side
-				slides[i].Content = portableImageContent(slides[i].Content, side)
-				percent = 50
-			}
-			if percent != 0 {
-				slides[i].ColumnLeftPercent = percent
-			} else if layout.IsCanonicalName(requested) ||
-				(slides[i].ColumnBaseLayoutID != "" && requested != slides[i].ColumnBaseLayoutID) {
-				slides[i].ColumnLeftPercent = 0
-				slides[i].ColumnBaseLayoutID = ""
-			}
-			if resolved, ok := layout.ResolveCanonicalLayoutID(slides[i].LayoutID, layouts); ok {
-				if requested == "content" {
-					resolved = wideCompositionHost(slides[i], resolved, layouts)
-				}
-				slides[i].LayoutID = resolved
-				if percent != 0 {
-					slides[i].ColumnBaseLayoutID = resolved
-				}
-			} else if requested == "section" || requested == "closing" {
-				// A template without a section or closing family still renders
-				// the slide: dropping the canonical id leaves slide_type to
-				// pick a layout (go-slide-creator-1axuq).
-				slides[i].LayoutID = ""
-				if slides[i].SlideType == "" {
-					slides[i].SlideType = map[string]string{"section": "section", "closing": "title"}[requested]
-				}
-			}
+			resolveSlideCanonicalLayout(&slides[i], layouts)
+		}
+	}
+}
+
+// resolveSlideCanonicalLayout resolves one slide's non-empty layout_id: the
+// stacked/column/image-side bookkeeping, then the concrete slideLayoutN id.
+func resolveSlideCanonicalLayout(slide *SlideInput, layouts []types.LayoutMetadata) {
+	requested := slide.LayoutID
+	if layout.IsCanonicalName(requested) {
+		slide.StackedSplit = layout.IsStackedName(requested)
+	}
+	percent := layout.DerivedColumnLeftPercent(requested)
+	if side := layout.ImageColumnFallback(requested, layouts); side != "" {
+		slide.ImageColumnSide = side
+		slide.Content = portableImageContent(slide.Content, side)
+		percent = 50
+	}
+	if percent != 0 {
+		slide.ColumnLeftPercent = percent
+	} else if layout.IsCanonicalName(requested) ||
+		(slide.ColumnBaseLayoutID != "" && requested != slide.ColumnBaseLayoutID) {
+		slide.ColumnLeftPercent = 0
+		slide.ColumnBaseLayoutID = ""
+	}
+	if resolved, ok := layout.ResolveCanonicalLayoutID(slide.LayoutID, layouts); ok {
+		if requested == "content" {
+			resolved = wideCompositionHost(*slide, resolved, layouts)
+		}
+		slide.LayoutID = resolved
+		if percent != 0 {
+			slide.ColumnBaseLayoutID = resolved
+		}
+	} else if requested == "section" || requested == "closing" {
+		// A template without a section or closing family still renders
+		// the slide: dropping the canonical id leaves slide_type to
+		// pick a layout (go-slide-creator-1axuq).
+		slide.LayoutID = ""
+		if slide.SlideType == "" {
+			slide.SlideType = map[string]string{"section": "section", "closing": "title"}[requested]
 		}
 	}
 }

@@ -176,7 +176,7 @@ func intersectBounds(a, b types.BoundingBox) types.BoundingBox {
 }
 
 func decodeImageFile(path string) (image.Image, error) {
-	f, err := os.Open(path) //nolint:gosec // path was validated when the picture was placed
+	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}

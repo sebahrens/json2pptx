@@ -22,14 +22,7 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 	if !value.IsValid() || (value.Kind() == reflect.Pointer && value.IsNil()) {
 		cache = defaultAnalysisCache
 	}
-	var cached *types.TemplateAnalysis
-	var ok bool
-	if fast, supported := cache.(types.FastValidationCache); supported {
-		cached, ok = fast.GetWithFastValidation(path)
-	} else {
-		cached, ok = cache.Get(path)
-	}
-	if ok {
+	if cached, ok := cachedAnalysis(cache, path); ok {
 		if strictMode && len(cached.Warnings) > 0 {
 			return nil, fmt.Errorf("template validation failed: %s", cached.Warnings[0].Message)
 		}
@@ -97,16 +90,29 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 			analysis.Synthesis.SyntheticFiles[name] = data
 		}
 	}
+	storeAnalysis(cache, path, analysis)
+	return analysis, nil
+}
+
+// cachedAnalysis looks path up in cache, with mod-time validation when the
+// cache supports it.
+func cachedAnalysis(cache types.TemplateCache, path string) (*types.TemplateAnalysis, bool) {
+	if fast, supported := cache.(types.FastValidationCache); supported {
+		return fast.GetWithFastValidation(path)
+	}
+	return cache.Get(path)
+}
+
+// storeAnalysis caches analysis under path, recording the file's mod time when
+// the cache supports it and the file can be stat'ed.
+func storeAnalysis(cache types.TemplateCache, path string, analysis *types.TemplateAnalysis) {
 	if fast, supported := cache.(types.FastValidationCache); supported {
 		if info, statErr := (OSFileStat{}).Stat(path); statErr == nil && info.Exists {
 			fast.SetWithModTime(path, analysis, info.ModTime)
-		} else {
-			cache.Set(path, analysis)
+			return
 		}
-	} else {
-		cache.Set(path, analysis)
 	}
-	return analysis, nil
+	cache.Set(path, analysis)
 }
 
 // markSynthesized flags the layouts synthesis added.

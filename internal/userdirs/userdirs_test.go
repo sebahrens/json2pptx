@@ -2,6 +2,7 @@ package userdirs
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -28,13 +29,8 @@ func paths(c []Candidate) []string {
 
 func eq(t *testing.T, got, want []string) {
 	t.Helper()
-	if len(got) != len(want) {
+	if !slices.Equal(got, want) {
 		t.Fatalf("got %q, want %q", got, want)
-	}
-	for i := range got {
-		if got[i] != want[i] {
-			t.Fatalf("got %q, want %q", got, want)
-		}
 	}
 }
 
