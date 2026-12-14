@@ -34,6 +34,11 @@ func (o *dryRunOutput) addValidationDiagnostics(ds ...diagnostics.Diagnostic) {
 func availablePlaceholderIDs(placeholders []types.PlaceholderInfo, requested string) []string {
 	available := make([]string, 0, len(placeholders))
 	for _, ph := range placeholders {
+		// Footer, slide-number and date placeholders are chrome the deck footer
+		// owns, not slots a slide fills (go-slide-creator-seerq).
+		if ph.Type == types.PlaceholderOther {
+			continue
+		}
 		if strings.HasPrefix(requested, "idx:") {
 			available = append(available, fmt.Sprintf("idx:%d", ph.Index))
 		} else {

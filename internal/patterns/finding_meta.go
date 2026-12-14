@@ -340,6 +340,17 @@ var findingMetas = []FindingMeta{
 		RelatedCodes: []string{ErrCodeTextOverImageUnverified},
 	},
 	{
+		Code:        ErrCodeLayoutTextDuplicated,
+		Summary:     "Authored text repeats a static text the slide's layout already prints, so the slide shows it twice.",
+		Severity:    "info",
+		WhenEmitted: "Generation finds a text content block whose normalised text (case and whitespace folded) equals a non-placeholder text shape of the slide's layout or of the master the layout shows: a closing layout that prints the company web address, a brand mark beside the footer. The block is drawn anyway; clear the field to show the text once. The same equality on footer.left_text is resolved without a finding: the footer line is not drawn a second time.",
+		RemediationSteps: []string{
+			"Clear the content block (fix.params.placeholder_id) so the layout's own text is the only copy.",
+			"Or keep the block and choose a layout that does not print the same words.",
+		},
+		RelatedCodes: []string{ErrCodeContentDropped},
+	},
+	{
 		Code:        ErrCodeChromeTruncated,
 		Summary:     "The left footer line is wider than the template's footer slot, so a segment was dropped or the line was cut.",
 		Severity:    "review",

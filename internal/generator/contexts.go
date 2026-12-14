@@ -244,6 +244,10 @@ type OutputContext struct {
 	// one layout backs many slides (go-slide-creator-hln7).
 	chromeColorCache map[string]chromeVerdict
 
+	// layoutStaticTextCache memoizes the static (non-placeholder) texts a
+	// layout shows, per layout (go-slide-creator-pew5q).
+	layoutStaticTextCache map[string]map[string]bool
+
 	// Render-time fit findings emitted during generation
 	fitFindings []patterns.FitFinding
 

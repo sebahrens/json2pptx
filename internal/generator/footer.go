@@ -535,42 +535,6 @@ func getShapeText(shape *shapeXML) string {
 	return strings.Join(parts, "")
 }
 
-// removeDuplicateFooterBrandMark removes non-placeholder text shapes from the slide
-// that would duplicate the footer's LeftText. Some templates include static brand-mark
-// text shapes in slide layouts that get copied into generated slides. When our
-// footer injection adds the same text via LeftText, the brand mark appears
-// twice. This function removes layout-inherited brand marks that match the footer text.
-//
-// A shape is removed when ALL of these conditions are met:
-//   - It has no placeholder element (non-placeholder text box)
-//   - Its text content exactly matches the footer LeftText (case-sensitive)
-//   - It is positioned in the footer zone (bottom 10% of slide height)
-func removeDuplicateFooterBrandMark(slide *slideXML, leftText string, slideHeight int64) *slideXML {
-	if leftText == "" {
-		return slide
-	}
-	if slideHeight <= 0 {
-		slideHeight = defaultSlideHeightEMU
-	}
-	// Footer zone threshold: shapes with Y position in the bottom 10% of the slide
-	footerZoneY := slideHeight - slideHeight/10 // 90% from top
-
-	filtered := make([]shapeXML, 0, len(slide.CommonSlideData.ShapeTree.Shapes))
-	for _, shape := range slide.CommonSlideData.ShapeTree.Shapes {
-		ph := shape.NonVisualProperties.NvPr.Placeholder
-		// Only consider non-placeholder shapes in the footer zone
-		if ph == nil &&
-			shape.ShapeProperties.Transform != nil &&
-			shape.ShapeProperties.Transform.Offset.Y >= footerZoneY &&
-			strings.TrimSpace(getShapeText(&shape)) == strings.TrimSpace(leftText) {
-			continue // Skip — this brand mark would duplicate the footer LeftText
-		}
-		filtered = append(filtered, shape)
-	}
-	slide.CommonSlideData.ShapeTree.Shapes = filtered
-	return slide
-}
-
 // resolveFooterPositions extracts footer placeholder positions from a master positions map.
 // Returns positions for keys "type:dt", "type:ftr", "type:sldNum".
 // If the master does not define a date anchor, synthesize one from its footer

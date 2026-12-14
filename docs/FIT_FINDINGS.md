@@ -695,6 +695,24 @@ Preflight reads the slot from the template file the way generation does, so vali
 
 Remedy: shorten the fields until the line is at most `max_chars` characters and everything renders again; or choose what goes yourself by removing the field you can spare; or accept the drop.
 
+### `LAYOUT_TEXT_DUPLICATED`
+
+**Action:** `info`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+A text content block repeats a text the slide's layout already prints (go-slide-creator-pew5q): a closing layout whose static text box reads `corp.com` while the slide's subtitle also says `corp.com`, so the page shows it twice. The comparison is against the non-placeholder text shapes of the layout and of the master it shows, folded for case and whitespace; a slide keeps only a layout's placeholder shapes, so the static text never appears on the slide to be compared. The block is drawn anyway. `fix.params` carries `placeholder_id`, `layout_id`, `text` and a `hint` (clear the block). The same equality on `footer.left_text` is resolved without a finding: the footer line is not drawn a second time (a generation warning says so).
+
+```json
+{
+  "path": "/slides/1/content/1",
+  "code": "LAYOUT_TEXT_DUPLICATED",
+  "message": "slide 2: \"corp.com\" is already printed by layout \"slideLayout72\", so it shows twice",
+  "fix": { "kind": "review", "params": { "placeholder_id": "subtitle", "layout_id": "slideLayout72", "text": "corp.com", "hint": "clear this content block so the layout's own text is the only copy" } },
+  "action": "info"
+}
+```
+
 ### `SUBTITLE_WRAPS`
 
 **Action:** `info`
@@ -2484,6 +2502,8 @@ Two drop causes are **not** advisory; both are source loss and carry `action: "r
 
 - **`placeholder_not_found`** — a content block targets a `placeholder_id` the resolved layout does not declare. Params: `placeholder_id`, `layout_id`, `available`.
 - **`placeholder_occupied`** — a content block resolves to a placeholder another block already fills (the text-block and multi-visual collision paths above; typically a second body block on a one-body layout). Params: `placeholder_id`, `layout_id`, `kept_block` (0-based index of the block that kept the slot).
+
+An advisory cause shares the code: **`placeholder_is_chrome`** (action `review`) — a text block addressed a footer, slide-number or date placeholder (`Footer Placeholder 4`, `Slide Number Placeholder 13`) while the deck footer is on. The footer replaces those slots, so the text is removed; `fix.params.use` names `footer.left_text` and `footer.page_number_format`. Chrome placeholders are no longer offered in a placeholder-not-found message's `available` list (go-slide-creator-seerq).
 
 Both also carry `fix.params.options = ["split_slide", "choose_layout", "retarget_placeholder", "merge_blocks"]` — the concrete remedies in the order to try them. A third case has the same code and path without the `fix`: two blocks with different `placeholder_id`s that reach one placeholder through a fallback (a picture on `body` over a text block there) are `CONTENT_DROPPED` at the second block.
 
