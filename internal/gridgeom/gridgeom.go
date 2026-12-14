@@ -1451,7 +1451,7 @@ func MeasuredTitleBottom(title *types.PlaceholderInfo, text string, titleGapPt f
 		// line: a heavy-weight family measures bold, and every substituted
 		// face gets a width margin (go-slide-creator-b7qqg.13).
 		bold = bold || heavyWeightFamily(title.FontFamily)
-		width = width * (100 - substitutedTitleWidthMarginPct) / 100
+		width = width * int64(100-textfit.StandInMarginPct(title.FontFamily)) / 100
 	}
 	h, err := textfit.MeasureHeight(textfit.Params{
 		WidthEMU:    width,
@@ -1720,12 +1720,6 @@ func reserveTitleTextEdge(g GridGeometry, slide deckinput.SlideInput, layouts []
 	g.Zone = &zone
 	return g
 }
-
-// substitutedTitleWidthMarginPct is the share of the title width the body-zone
-// reservation withholds when the title face had to be substituted: the
-// substitute's metrics are a guess, and a guess that is a few percent narrow
-// puts the pattern into the title's second line.
-const substitutedTitleWidthMarginPct = 10
 
 // scrimCanvasHex is the page colour of the scrim panel a slide on a busy layout
 // gets behind its content (template.ResolveContentScrim), "" when it gets none:

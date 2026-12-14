@@ -195,7 +195,7 @@ func assembleGenerateOutput(parsed *parsedGenerateRequest, rendered *generateRen
 	// Merge input-layer warnings with generation warnings.
 	allWarnings := append(inputWarnings, result.Warnings...)
 	allWarnings = append(allWarnings, themeOverrideWarnings...)
-	allWarnings = append(allWarnings, themeFontSubstitutionWarnings(theme)...)
+	allWarnings = append(allWarnings, themeFontSubstitutionWarnings(theme, templateLayouts...)...)
 	// Surface deprecation warnings for legacy field usage.
 	allWarnings = append(allWarnings, deprecationWarnings(input)...)
 	// Surface boundary warnings (e.g. unknown keys) in the response.

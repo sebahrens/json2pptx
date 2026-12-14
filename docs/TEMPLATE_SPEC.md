@@ -324,6 +324,10 @@ Out-of-range values are reported by `validate-template` as `TEMPLATE_GRID_INVALI
 
 Without grid metadata — every bundled template today — the scale is exactly 1 and the frames are unchanged, so output is byte-identical to an engine without the keys.
 
+### FontMap
+
+`font_map` tells fit measurement which open face stands in for a family the template uses but the host may not have: `"font_map": {"Corp Serif": {"family": "Gelasio", "exact": false, "class": "serif", "margin_pct": 12}}`. Keys are family names (case-insensitive); `family` is the face to measure with, `exact` marks it a real metric twin (the family is then not reported as `FONT_SUBSTITUTED`), `class` is `sans` / `serif` / `mono`, `margin_pct` (1-50) sets the width reserve. It wins over the deployment config's `font_map` and the built-in aliases, and can live in a sidecar like any key. See `docs/FIT_FINDINGS.md`, "Font stand-ins".
+
 ### LayoutHints
 
 `layout_hints` is an object keyed by layout: a `slideLayoutN` id or the layout's display name (case and whitespace ignored). Every key must match a layout of the template; a stale key, two keys for one layout, or any other contradiction below fails `validate-template` / template analysis with `TEMPLATE_LAYOUT_HINT_INVALID`. Without `layout_hints`, nothing changes.

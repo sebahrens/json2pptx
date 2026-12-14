@@ -92,7 +92,7 @@ func labelFitWidthPt(fonts pptx.ThemeFonts, text json.RawMessage, minPt, maxPt f
 			return w
 		}
 		const insets = 2 * defaultShapeInsetLRPt
-		return insets + math.Max(w-insets, 0)*textfit.AtomicTokenWidthPct/100
+		return insets + math.Max(w-insets, 0)*float64(textfit.StandInTokenWidthPct(fonts.Minor))/100
 	}
 	base := writtenFitHeightPt(fonts, text, measured(maxPt), 0)
 	if base <= 0 {
