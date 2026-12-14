@@ -1,6 +1,25 @@
 package generator
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+// Table frames keep the authored placeholder id as their name, and unplaced
+// tables get distinct "Table <n>" names (go-slide-creator-b1my8).
+func TestInsertTableFramesNamesFrames(t *testing.T) {
+	slide := []byte(`<p:sld><p:cSld><p:spTree></p:spTree></p:cSld></p:sld>`)
+	frame := `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="4" name="Table 1"/></p:nvGraphicFramePr></p:graphicFrame>`
+	got, err := insertTableFrames(slide, []tableInsert{{graphicFrameXML: frame, name: "table"}, {graphicFrameXML: frame, name: "table_2"}, {graphicFrameXML: frame}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`name="table"`, `name="table_2"`, `name="Table 3"`} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+}
 
 // TestPruneSlideRemovalsUseUnfilteredIndices: tables, pictures, native SVG and
 // panels each record the index of their placeholder in the unfiltered shape

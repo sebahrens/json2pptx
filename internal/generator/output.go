@@ -1199,8 +1199,14 @@ func (ctx *singlePassContext) finishSlideXML(slideNum int, slideData []byte, lin
 func insertTableFrames(slideData []byte, tables []tableInsert) ([]byte, error) {
 	var frames []string
 	nextShapeID := findMaxShapeID(slideData) + 1
-	for _, t := range tables {
-		frame := tableFrameIDRegex.ReplaceAllString(t.graphicFrameXML, fmt.Sprintf(`<p:cNvPr id="%d" name="Table 1"${1}/>`, nextShapeID))
+	for i, t := range tables {
+		name := t.name
+		if name == "" {
+			name = fmt.Sprintf("Table %d", i+1)
+		}
+		var esc bytes.Buffer
+		_ = xml.EscapeText(&esc, []byte(name)) // bytes.Buffer writes cannot fail
+		frame := tableFrameIDRegex.ReplaceAllString(t.graphicFrameXML, fmt.Sprintf(`<p:cNvPr id="%d" name="%s"${1}/>`, nextShapeID, strings.ReplaceAll(esc.String(), "$", "$$")))
 		frames = append(frames, frame)
 		nextShapeID++
 	}

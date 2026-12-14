@@ -78,6 +78,7 @@ type SlideContext struct {
 type tableInsert struct {
 	placeholderIdx  int    // Shape index to remove
 	graphicFrameXML string // Complete <p:graphicFrame> XML to insert
+	name            string // Frame name (the authored placeholder id); empty: "Table <n>"
 }
 
 // panelShapeInsert tracks a native panel shape group that replaces a placeholder shape.
