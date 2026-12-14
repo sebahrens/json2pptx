@@ -229,6 +229,8 @@ type GeomParagraph struct {
 	Text   string
 	SizePt float64
 	Bold   bool
+	// TrackingPt is the letter spacing (spc) added after every character.
+	TrackingPt float64
 }
 
 // GeomText is the parsed text of a shape cell.

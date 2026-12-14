@@ -65,6 +65,8 @@ var remedyFactKeys = map[string]string{
 	"samples":        "samples",
 	// The pattern whose budget a degraded slide was measured against.
 	"from": "from",
+	// TITLE_ORPHAN: the title with a non-breaking space where its wrap broke.
+	"suggested_title": "suggested_title",
 }
 
 // remedyFacts keeps the facts of a fix's params.

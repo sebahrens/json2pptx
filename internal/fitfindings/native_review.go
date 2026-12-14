@@ -116,7 +116,10 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 	// one-line iowa-32 titles were reported, a lone word on blue-corporate
 	// was not).
 	width := float64(ph.Bounds.Width-2*ph.TextInsetLeftEMU) / types.EMUPerPoint
-	reason := HeadingOrphanReason(m, GeomParagraph{Text: text, SizePt: size, Bold: effective.TextBold}, width)
+	// The title's letter spacing (spc) widens every glyph: modern's 3pt tracking
+	// moves a wrap that the bare face widths put a word later.
+	para := GeomParagraph{Text: text, SizePt: size, Bold: effective.TextBold, TrackingPt: float64(ph.CharSpacingHPt) / 100}
+	reason := HeadingOrphanReason(m, para, width)
 	if measurement.OK {
 		// With the title's own metrics a one-word last line is judged on the
 		// title generation writes: its measure, and no finding when its line
@@ -133,6 +136,16 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 	if reason == "" {
 		return size, nil
 	}
-	f := LayoutReviewFinding(patterns.ErrCodeTitleOrphan, path, "info", reason+"; rewrite the title or keep number/unit pairs together with a non-breaking space.", nil)
+	hint := reason + "; rewrite the title or keep number/unit pairs together with a non-breaking space."
+	var params map[string]any
+	if !effective.TextCaps {
+		// One step an agent can apply: the title with the non-breaking space
+		// already where the wrap went wrong (verified to repair the wrap).
+		if fixed := HeadingOrphanSuggestion(m, para, width); fixed != "" {
+			params = map[string]any{"suggested_title": fixed}
+			hint = reason + "; set the title to the suggested_title param (a non-breaking space joins the words), or rewrite it."
+		}
+	}
+	f := LayoutReviewFinding(patterns.ErrCodeTitleOrphan, path, "info", hint, params)
 	return size, &f
 }
