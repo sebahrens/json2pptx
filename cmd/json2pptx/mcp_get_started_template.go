@@ -28,6 +28,10 @@ type getStartedTemplate struct {
 	BrandRisks     []template.BrandRisk `json:"brand_risks,omitempty"`
 	BrandRisksMore int                  `json:"brand_risks_more,omitempty"`
 	BrandRisksUse  string               `json:"brand_risks_use,omitempty"`
+	// LayoutLabels asks the agent to describe the layouts whose names cannot
+	// label them, from a contact sheet of just those layouts
+	// (go-slide-creator-dgxkb).
+	LayoutLabels *layoutLabelAsk `json:"layout_labels,omitempty"`
 }
 
 // templateBriefHints reads the template and returns its get_started block, nil
@@ -73,7 +77,8 @@ func readTemplateBriefHints(name, path string) *getStartedTemplate {
 		defer func() { _ = reader.Close() }()
 		fillBrandRiskHint(hints, reader, analysis.Layouts)
 	}
-	if len(hints.LayoutMap) == 0 && len(hints.BrandRisks) == 0 {
+	hints.LayoutLabels = buildLayoutLabelAsk(name, path, analysis)
+	if len(hints.LayoutMap) == 0 && len(hints.BrandRisks) == 0 && hints.LayoutLabels == nil {
 		return nil
 	}
 	return hints

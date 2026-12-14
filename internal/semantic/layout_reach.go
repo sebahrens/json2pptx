@@ -72,10 +72,7 @@ func UnreachedLayouts(analysis *types.TemplateAnalysis) []string {
 		if !ContentBearingLayout(lm) || len(kinds[lm.ID]) > 0 || plainTextLayout(lm) {
 			continue
 		}
-		name := strings.TrimSpace(lm.Name)
-		if name == "" {
-			name = lm.ID
-		}
+		name := LayoutDisplayName(lm)
 		if !slices.Contains(out, name) {
 			out = append(out, name)
 		}

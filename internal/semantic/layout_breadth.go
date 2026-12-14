@@ -93,8 +93,8 @@ func currentLayoutNames(input *deckinput.PresentationInput, analysis *types.Temp
 		if resolved, ok := layout.ResolveCanonicalLayoutID(id, analysis.Layouts); ok && id != "" {
 			id = resolved
 		}
-		if lm := templateLayoutByID(analysis, id); lm != nil && strings.TrimSpace(lm.Name) != "" {
-			names[i] = strings.TrimSpace(lm.Name)
+		if lm := templateLayoutByID(analysis, id); lm != nil && layoutRef(lm) != "" {
+			names[i] = layoutRef(lm)
 		}
 	}
 	return names

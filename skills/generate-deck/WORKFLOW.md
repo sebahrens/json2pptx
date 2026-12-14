@@ -23,8 +23,7 @@ applies to both paths.
 3. **Template.** `list_templates` gives names (`fields:"names"` suffices), `canonical_layout_ids`, and `color_roles`. Set
    `meta.template`; leave `meta.accent_strategy` at `primary` unless Phase 2
    → Accent monotony says otherwise. Fill with `color_roles.primary_fill`;
-   text on an accent fill uses
-   `color_roles.ink_on_accent[accentN].ink`. With `fields="full"`,
+   text on an accent fill uses `color_roles.ink_on_accent[accentN].ink`. With `fields="full"`,
    `accent_usage_guide` gives each accent's role (with
    `accent_usage_guide_derived: true` keep to `primary_fill` and the
    `semantic_accents`, never a `near_background_accents` entry for text).
@@ -33,7 +32,7 @@ applies to both paths.
 5. **Chrome.** Page numbers and the date are on by default; set `meta.date`;
    add confidentiality / client in `meta.chrome`.
 
-The outline you show the user:
+The outline to show the user:
 
 ```
 Deck: [title] · Template: [name]
@@ -43,7 +42,7 @@ Deck: [title] · Template: [name]
 
 ### Layout coverage requests
 
-When the brief also asks to showcase layouts, plan the argument first, then
+When the brief asks to showcase layouts, plan the argument first, then
 set `meta.required_layouts` and resolve `layout_coverage.missing`
 (DECKSPEC.md). A `blank-canvas` content slide carries its title into the raw
 slide's `headline`.
@@ -52,7 +51,7 @@ slide's `headline`.
 
 `get_started(task:"brief", template)` returns `template.layout_map` to paste and
 `brand_risks` (text drawn on every slide). `examine_template` adds `kinds[]` per layout
-and `unreached_layouts[]`. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
+and `unreached_layouts[]`. `template.layout_labels` (numbered or repeated names, sheet PNG): look, send `examine_template layout_descriptions` once. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
 `onboard-template T --layout-map f.json` keeps the entries whose probe slide is
 clean (`stored_layout_map`), so decks need none. Slides of that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
@@ -64,19 +63,19 @@ slot, is refused. A slide the layout cannot hold keeps its pattern with a
 
 ### One slide or several: spatial planning
 
-Views that each prove the *same* action title (the trend, its KPIs, the
-dated plan) may share a slide as regions; a conclusion the title does not
+Views proving the *same* action title (trend, KPIs, dated plan) may share a
+slide as regions; a conclusion the title does not
 state gets its own slide (QUALITY.md §3). One visual stays the default.
 Prefer `kind: regions` (DECKSPEC.md). When its region kinds cannot express
-the slide (pattern panels, quotes, native diagrams), make only that slide
+the slide (pattern panels, quotes, diagrams), make only that slide
 `raw_json2pptx` and start from `list_slide_kinds` `kinds:["raw_json2pptx"]`
 → `composed_example` (line chart beside a `metric-list` KPI column above a
 `timeline-horizontal` footer; swap title, data, source).
 
 | Need | Use |
 |------|-----|
-| Several regions, each a whole pattern or chart, proving one title | slide `compose`: each `segments[]` entry holds one `pattern`, one `diagram` (svggen; give it `alt`) or a nested `compose` |
-| One small block inside a grid or pattern cell (`kpi-3up` in a `matrix-2x2` quadrant) | cell-level `pattern` / `grid` (RULES.md 6c) |
+| Regions, each a whole pattern or chart, proving one title | slide `compose`: each `segments[]` entry holds one `pattern`, one `diagram` (svggen; give it `alt`) or a nested `compose` |
+| A small block inside a grid or pattern cell (`kpi-3up` in a `matrix-2x2` quadrant) | cell-level `pattern` / `grid` (RULES.md 6c) |
 | More table rows than one slide holds | raw `split_slide` (`split.by: "table.rows"`) paginates; it never combines views; `compose` never paginates |
 
 - `direction: "horizontal"` (side by side) or `"vertical"` (stacked); nest a
@@ -84,17 +83,15 @@ the slide (pattern panels, quotes, native diagrams), make only that slide
   leaves).
 - `size_pct` is a segment's share of width / height; omitted shares split
   equally (stacked: a chart/image takes the text's slack),
-  `smart_compose: true` balances by content. The main evidence gets the
-  largest share. `gap` is in points (default 8).
+  `smart_compose: true` balances by content. Main evidence gets the largest share. `gap` is in points (default 8).
 - One action title and one slide `source` cover every region; each chart
   region's title names measure and unit.
 
 Each segment is fit-checked in its own rectangle (`BODY_TOO_LONG` names
-`segment[i]`). Cut copy or add share rather than shrink type.
+`segment[i]`): cut copy or add share, do not shrink type.
 
-Reject the plan when it produces an isolated numeric divider, an untitled
-visual canvas, one slide per required layout, or only bullets and coloured
-rectangles.
+Reject a plan with an isolated numeric divider, an untitled visual canvas,
+one slide per required layout, or only bullets and coloured rectangles.
 
 ---
 
@@ -114,16 +111,16 @@ without rendering, and `analyze_deck_rhythm` accepts the `deck_id`.
   (`break_run`, `break_motif_run`, `motif_dominant`,
   `continuation_interrupted`) and accent codes (`accent_heavy_slide`,
   `strong_accent_run`) — RAW_PATH.md lists them.
-- `composition_score < 70` or `longest_run ≥ 3` → change the kind of the
-  middle slide, not its content.
+- `composition_score < 70` or `longest_run ≥ 3`: change the middle slide's kind,
+  not its content.
 
 ### Pattern monotony (deck-level)
 
 Break runs with a family that fits the content (card-grid →
 comparison-2col → stat-hero → matrix-2x2 → icon-row); a stat or quote only
-for a single number or a stakeholder voice, never as filler. A split exhibit
+for one number or one stakeholder voice, never filler. A split exhibit
 titled `… (1/2)` / `… (2/2)` (or `(cont.)`) is one slide for every run check;
-keep the parts adjacent (`continuation_interrupted`,
+keep parts adjacent (`continuation_interrupted`,
 `SEMANTIC_RHYTHM_CONTINUATION_SPLIT`). Appendix back matter is exempt from
 `break_run`, `DECK_MONOTONY` and `SEMANTIC_RHYTHM_MONOTONY`.
 
@@ -136,10 +133,9 @@ keep the parts adjacent (`continuation_interrupted`,
 - `rotate` cycles pattern slides through the template's **safe** accents only
   (readable under light text, not the negative accent, not a grey or pastel
   slot); validation reports the excluded ones once (`ROTATED_ACCENT_UNREADABLE`,
-  info). Use it only when that set has three or more accents and the deck has
-  many pattern slides.
+  info). Use it only with three or more such accents and many pattern slides.
 
-Do not switch strategy just to move `accent_balance`; judge the rendered slides.
+Do not switch strategy to move `accent_balance`; judge the render.
 
 ---
 
@@ -147,8 +143,7 @@ Do not switch strategy just to move `accent_balance`; judge the rendered slides.
 
 `validate_deck_spec` → `render_deck_spec`; fix blockers at their `path`.
 The first validation reports everything knowable even when a slide does not
-compile: fix every finding in one pass, then re-validate. `deterministic_ready` is not
-approval. Retain `deck_id`; revise with `patch` and re-render
+compile: fix every finding in one pass, then re-validate. `deterministic_ready` is no approval. Retain `deck_id`; revise with `patch` and re-render
 `changed_slides`.
 
 ---

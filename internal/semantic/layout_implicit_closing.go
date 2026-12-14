@@ -30,7 +30,7 @@ func implicitClosingBindings(analysis *types.TemplateAnalysis, onPrimary func(ty
 			continue
 		}
 		l := slides.KindLayout{
-			LayoutID: lm.ID, Slots: map[string]int{"title": 0, "subtitle": 0}, Names: []string{lm.ID, lm.Name},
+			LayoutID: lm.ID, Slots: map[string]int{"title": 0, "subtitle": 0}, Names: layoutNames(lm),
 			Variant: variantName(lm), Implicit: true,
 		}
 		if len(s.bodies) == 1 {

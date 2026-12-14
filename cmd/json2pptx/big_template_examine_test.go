@@ -106,7 +106,7 @@ func TestBigTemplateExamineIndexAndPaging(t *testing.T) {
 			t.Errorf("name_contains 'stat hero' matched %d layouts, want the 2 (one per master)", len(got.LayoutIndex))
 		}
 		for _, row := range got.LayoutIndex {
-			if !strings.EqualFold(strings.TrimSpace(row.Name), "Stat Hero") {
+			if !strings.EqualFold(strings.TrimSpace(row.OriginalName), "Stat Hero") {
 				t.Errorf("unexpected row %+v", row)
 			}
 		}

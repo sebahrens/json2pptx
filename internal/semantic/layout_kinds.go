@@ -79,7 +79,7 @@ func KindLayoutCatalogFor(analysis *types.TemplateAnalysis) slides.KindLayouts {
 		for i := range ls {
 			for _, lm := range analysis.Layouts {
 				if lm.Name != "" && (ls[i].Matches(lm.ID) || ls[i].Matches(lm.Name)) {
-					ls[i].Names = append(ls[i].Names, lm.Name, lm.ID)
+					ls[i].Names = append(ls[i].Names, layoutNames(&lm)...)
 				}
 			}
 		}
@@ -227,7 +227,7 @@ func layoutRedirectDiagnostic(si *SlideIR, kind, path, landed string, analysis *
 	}
 	where := landed
 	if lm := templateLayoutByID(analysis, landed); lm != nil && lm.Name != "" {
-		where = fmt.Sprintf("%q", lm.Name)
+		where = fmt.Sprintf("%q", layoutRef(lm))
 	}
 	return diagnostics.Diagnostic{
 		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + ".layout", Severity: diagnostics.SeverityWarning,

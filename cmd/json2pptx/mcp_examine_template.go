@@ -41,9 +41,9 @@ import (
 
 func mcpExamineTemplateTool() mcp.Tool {
 	return mcp.NewTool("examine_template",
-		mcp.WithDescription(`Examine a PPTX template and return its capability report inline (the `+"`json2pptx examine-template`"+` report.json; writes no files). Use it before authoring on a user-provided template.
+		mcp.WithDescription(`Examine a PPTX template and return its capability report inline (writes no files). Use it before authoring on a user-provided template.
 
-Report: template, sha256, aspect_ratio, slide size, theme (fonts, colors), masters[], canonical_coverage (families title-slide / section-divider / one-content / qa-closing, each {family, present, layouts[]}), derivable_layouts[] ({name, ready, missing[], addressable_as, request_via}; use addressable_as as layout_id only when non-null), layouts[] (canonical type/family, kinds[] a slide takes there, content_zone, placeholders[] with role, font_pt, max_chars, bounds, content_example), unreached_layouts[] (no kind lands there) with draft_layout_map (confirm, paste into meta.layout_map), grid, and findings (TPL.LAYOUT.MISSING_ROLE when a canonical family is absent).
+Report: template, sha256, aspect_ratio, slide size, theme (fonts, colors), masters[], canonical_coverage (title-slide / section-divider / one-content / qa-closing), derivable_layouts[] (use addressable_as as layout_id only when non-null), layouts[] (canonical type/family, kinds[] a slide takes there, content_zone, placeholders[] with role, font_pt, max_chars, bounds, content_example), unreached_layouts[] (no kind lands there) with draft_layout_map (confirm, paste into meta.layout_map), grid, and findings (TPL.LAYOUT.MISSING_ROLE when a canonical family is absent).
 
 Supply EXACTLY ONE of template_name (a registered template) or template_path (a local .pptx inside base_dir or the server CWD; an escape returns INVALID_PATH).`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaExamineTemplate)),
@@ -77,6 +77,10 @@ Supply EXACTLY ONE of template_name (a registered template) or template_path (a 
 		mcp.WithNumber("page_size",
 			mcp.Description("Layouts per page (1-200); omit for all."),
 		),
+		mcp.WithArray("layout_descriptions",
+			mcp.Description("Describe layouts template_hints asked about: [{layout_id, description <=60 chars: ground, imagery, use}]."),
+			mcp.Items(map[string]any{"type": "object", "properties": map[string]any{"layout_id": map[string]any{"type": "string"}, "description": map[string]any{"type": "string"}}}),
+		),
 		mcp.WithBoolean("strict",
 			mcp.Description("true: metadata warnings fail validation too."),
 			mcp.DefaultBool(false),
@@ -99,6 +103,14 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 		return errResult, nil
 	}
 	defer cleanup()
+
+	var described *layoutDescriptionResult
+	if inputs := parseLayoutDescriptions(args["layout_descriptions"]); len(inputs) > 0 {
+		var derr error
+		if described, derr = storeLayoutDescriptions(templatePath, inputs); derr != nil {
+			return api.MCPSimpleError(diagnostics.CodeTemplateError, fmt.Sprintf("layout_descriptions: %v", derr)), nil
+		}
+	}
 
 	reader, err := template.OpenTemplate(templatePath)
 	if err != nil {
@@ -133,11 +145,21 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 	paged := hasPageSize || hasCursor
 
 	var payload any = report
+	if described != nil {
+		payload = struct {
+			*examine.Report
+			LayoutDescriptions *layoutDescriptionResult `json:"layout_descriptions"`
+		}{report, described}
+	}
 	if summary && !selector.active() && !paged {
-		return mcpOK(ctx, buildExamineSummary(report))
+		s := buildExamineSummary(report)
+		s.LayoutDescriptions = described
+		return mcpOK(ctx, s)
 	}
 	if index || selector.active() || paged {
-		payload = projectExamineLayouts(report, selector, index, paged, offset, pageSize)
+		resp := projectExamineLayouts(report, selector, index, paged, offset, pageSize)
+		resp.LayoutDescriptions = described
+		payload = resp
 	}
 
 	return mcpOK(ctx, payload)
@@ -164,6 +186,8 @@ type examineLayoutResponse struct {
 	examine.Report
 	LayoutIndex []layoutIndexEntry `json:"layout_index,omitempty"`
 	LayoutPage  *layoutPage        `json:"layout_page,omitempty"`
+	// LayoutDescriptions is the outcome of layout_descriptions, when sent.
+	LayoutDescriptions *layoutDescriptionResult `json:"layout_descriptions,omitempty"`
 }
 
 // projectExamineLayouts applies the layout selector, fields projection and
@@ -172,7 +196,7 @@ func projectExamineLayouts(report *examine.Report, sel layoutSelector, index, pa
 	picked := make([]examine.LayoutReport, 0, len(report.Layouts))
 	for i := range report.Layouts {
 		l := &report.Layouts[i]
-		if sel.match(l.ID, l.Name, l.Tags) {
+		if sel.match(l.ID, l.Name, l.Tags, layoutAlts(l)...) {
 			picked = append(picked, *l)
 		}
 	}

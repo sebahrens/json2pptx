@@ -85,7 +85,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary
 	}
 	entry := func(lm *types.LayoutMetadata) slides.KindLayout {
 		return slides.KindLayout{
-			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
 			Variant: variantName(lm), Implicit: true, Actual: map[string]string{}, Boxes: map[string]slides.SlotBox{},
 			Title: titleBoxOf(lm),
 		}

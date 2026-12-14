@@ -7,11 +7,13 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/examine"
+	"github.com/sebahrens/json2pptx/internal/layoutlabel"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -70,11 +72,12 @@ func (s layoutSelector) active() bool {
 }
 
 // match reports whether a layout passes every given criterion.
-func (s layoutSelector) match(id, name string, tags []string) bool {
-	if len(s.keys) > 0 && !s.keys[strings.ToLower(id)] && !s.keys[strings.ToLower(name)] {
+func (s layoutSelector) match(id, name string, tags []string, alts ...string) bool {
+	names := append([]string{name}, alts...)
+	if len(s.keys) > 0 && !s.keys[strings.ToLower(id)] && !slices.ContainsFunc(names, func(n string) bool { return s.keys[strings.ToLower(n)] }) {
 		return false
 	}
-	if s.contains != "" && !strings.Contains(strings.ToLower(name), s.contains) {
+	if s.contains != "" && !slices.ContainsFunc(names, func(n string) bool { return strings.Contains(strings.ToLower(n), s.contains) }) {
 		return false
 	}
 	if len(s.tags) > 0 {
@@ -96,8 +99,11 @@ func (s layoutSelector) match(id, name string, tags []string) bool {
 // layoutIndexEntry is one layout in the fields:"index" projection.
 // Placeholders are "id:type:idx" strings to keep a 90-layout index small.
 type layoutIndexEntry struct {
-	ID            string   `json:"id"`
+	ID string `json:"id"`
+	// Name is the layout's description and id when its own name cannot label
+	// it (see examine.LayoutReport.Name), else its name.
 	Name          string   `json:"name"`
+	OriginalName  string   `json:"original_name,omitempty"`
 	Tags          []string `json:"tags,omitempty"`
 	CanonicalType string   `json:"canonical_type,omitempty"`
 	Placeholders  []string `json:"placeholders,omitempty"`
@@ -109,7 +115,7 @@ func indexPlaceholder(id, typ string, idx int) string {
 
 // indexFromReport projects an examine layout to its index row.
 func indexFromReport(l *examine.LayoutReport) layoutIndexEntry {
-	e := layoutIndexEntry{ID: l.ID, Name: l.Name, Tags: l.Tags, CanonicalType: l.CanonicalType}
+	e := layoutIndexEntry{ID: l.ID, Name: l.Name, OriginalName: l.OriginalName, Tags: l.Tags, CanonicalType: l.CanonicalType}
 	for _, p := range l.Placeholders {
 		e.Placeholders = append(e.Placeholders, indexPlaceholder(p.ID, p.Type, p.Index))
 	}
@@ -119,6 +125,9 @@ func indexFromReport(l *examine.LayoutReport) layoutIndexEntry {
 // indexFromMetadata projects a template-analysis layout to its index row.
 func indexFromMetadata(l *types.LayoutMetadata, canonicalType string) layoutIndexEntry {
 	e := layoutIndexEntry{ID: l.ID, Name: l.Name, Tags: l.Tags, CanonicalType: canonicalType}
+	if layoutlabel.Described(l) {
+		e.Name, e.OriginalName = layoutlabel.Label(l), l.Name
+	}
 	projected := examine.ProjectLayoutPlaceholders(l)
 	for _, h := range examine.ReadingOrder(l.Placeholders) {
 		p := projected[h.Index]
@@ -131,4 +140,32 @@ func indexFromMetadata(l *types.LayoutMetadata, canonicalType string) layoutInde
 type layoutPage struct {
 	Total      int    `json:"total"`
 	NextCursor string `json:"next_cursor,omitempty"`
+}
+
+// layoutAlts are the other spellings a layout selector matches a report layout
+// by: the template's own name of a described layout and its aliases.
+func layoutAlts(l *examine.LayoutReport) []string {
+	alts := []string{l.OriginalName}
+	if l.Catalog != nil {
+		alts = append(alts, l.Catalog.Aliases...)
+	}
+	return alts
+}
+
+// metadataAlts is layoutAlts for a template-analysis layout.
+func metadataAlts(l *types.LayoutMetadata) []string {
+	alts := []string{l.Name}
+	if l.Hint != nil {
+		alts = append(alts, l.Hint.Aliases...)
+	}
+	return alts
+}
+
+// layoutShown is the name a listing shows for a layout: its description and id
+// when its own name cannot label it (go-slide-creator-dgxkb), else its name.
+func layoutShown(l *types.LayoutMetadata) string {
+	if layoutlabel.Described(l) {
+		return layoutlabel.Label(l)
+	}
+	return l.Name
 }

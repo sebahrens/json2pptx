@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/layoutlabel"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -234,7 +235,7 @@ func mapEntryLayout(path string, e LayoutMapEntry, analysis *types.TemplateAnaly
 // else the geometric draft.
 func derivedMapLayout(e LayoutMapEntry, analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) slides.KindLayout {
 	l := slides.KindLayout{
-		LayoutID: lm.ID, Slots: map[string]int{}, Names: []string{lm.ID, lm.Name},
+		LayoutID: lm.ID, Slots: map[string]int{}, Names: layoutNames(lm),
 		Actual: map[string]string{}, Boxes: map[string]slides.SlotBox{}, Mapped: true,
 	}
 	boxes := mapBoxesOf(lm)
@@ -484,7 +485,9 @@ func DraftLayoutMap(analysis *types.TemplateAnalysis, want func(*types.LayoutMet
 		}
 		slots := draftSlots(kind, draftBoxesOf(lm))
 		name := strings.TrimSpace(lm.Name)
-		if name == "" || countLayoutName(analysis, strings.ToLower(name)) > 1 {
+		if layoutlabel.Described(lm) {
+			name = layoutRef(lm)
+		} else if name == "" || countLayoutName(analysis, strings.ToLower(name)) > 1 {
 			name = lm.ID
 		}
 		out = append(out, LayoutMapEntry{Kind: kind, Layout: name, Slots: slots})
@@ -610,9 +613,10 @@ func draftStatement(kind string, slots map[string]string, b mapBoxes) {
 	}
 }
 
-// LayoutDisplayName is how a listing names a layout: its name, else its id.
+// LayoutDisplayName is how a listing names a layout: its description and id when
+// it has no proper name, else its name, else its id.
 func LayoutDisplayName(lm *types.LayoutMetadata) string {
-	if name := strings.TrimSpace(lm.Name); name != "" {
+	if name := layoutRef(lm); name != "" {
 		return name
 	}
 	return lm.ID

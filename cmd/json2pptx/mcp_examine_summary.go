@@ -67,6 +67,8 @@ type examineSummary struct {
 	Findings          diagnostics.FindingEnvelope          `json:"findings"`
 	FindingsMore      int                                  `json:"findings_more,omitempty"`
 	Next              string                               `json:"next"`
+	// LayoutDescriptions is the outcome of layout_descriptions, when sent.
+	LayoutDescriptions *layoutDescriptionResult `json:"layout_descriptions,omitempty"`
 }
 
 // buildExamineSummary condenses report to at most examineSummaryMaxBytes.

@@ -188,10 +188,7 @@ func ApplyStoredToMenu(menu *TemplateLayoutMenu, analysis *types.TemplateAnalysi
 		if l, _ := mapEntryLayout(fmt.Sprintf("meta.layout_map[%d]", i), e, analysis); l == nil {
 			continue
 		}
-		name := strings.TrimSpace(lm.Name)
-		if name == "" {
-			name = lm.ID
-		}
+		name := LayoutDisplayName(lm)
 		byKind[e.Kind] = append(byKind[e.Kind], name)
 	}
 	if len(byKind) == 0 {
