@@ -12,6 +12,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/sebahrens/json2pptx/internal/config"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // The agent journey, tracked (go-slide-creator-3pxl6).
@@ -82,6 +85,10 @@ func measureOnboardingPayload(t *testing.T) (*mcpConfig, onboardingPayload) {
 	t.Helper()
 	withToolProfile(t, toolProfileDeckSpec)
 	withRenderStatus(t, true, nil)
+	// The engine's own payloads: no deployment notes (go-slide-creator-m4p30)
+	// and none of the developer's config, metadata sidecars or templates.
+	testutil.IsolateUserDirs(t)
+	withDeploymentNotes(t, config.AgentNotesConfig{})
 	mc := newTestMC(t, withDeckHandles())
 	mc.templatesDir = shippedTemplatesDir(t)
 
@@ -159,9 +166,9 @@ var journeyMetricSpecs = []journeyMetricSpec{
 		Get: func(m journeyMetrics) int { return m.Onboarding.GetStarted - m.Onboarding.MachinePathBytes }},
 	{Name: "onboarding_slide_kinds_bytes", Limit: 6 * 1024, TolerancePct: journeyByteTolerancePct,
 		Get: func(m journeyMetrics) int { return m.Onboarding.SlideKinds }},
-	{Name: "onboarding_template_names_bytes", Limit: 2 * 1024, TolerancePct: journeyByteTolerancePct,
+	{Name: "onboarding_template_names_bytes", Limit: 2*1024 + templateSlack(budgetPerTemplateNames), TolerancePct: journeyByteTolerancePct,
 		Get: func(m journeyMetrics) int { return m.Onboarding.TemplateNames }},
-	{Name: "onboarding_first_contact_bytes", Limit: 40 * 1024, TolerancePct: journeyByteTolerancePct,
+	{Name: "onboarding_first_contact_bytes", Limit: 40*1024 + templateSlack(budgetPerTemplateNames), TolerancePct: journeyByteTolerancePct,
 		Get: func(m journeyMetrics) int { return m.Onboarding.firstContact() - m.Onboarding.MachinePathBytes }},
 
 	{Name: "twelve_flaw_validate_round_trips", Limit: 3,

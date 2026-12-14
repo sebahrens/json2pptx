@@ -372,6 +372,12 @@ func validateRequiredFields(metadata *types.TemplateMetadata, result *Validation
 		result.addWarning(diagnostics.CodeTemplateGridInvalid, problem+" (ignored; the engine default applies)")
 	}
 
+	// agent_notes past its limit is cut by the engine; say so here.
+	if n := len(strings.TrimSpace(metadata.AgentNotes)); n > types.MaxAgentNotesBytes {
+		result.addWarning(diagnostics.CodeTemplateMetadataParse,
+			fmt.Sprintf("agent_notes is %d bytes, over the %d-byte limit (cut there)", n, types.MaxAgentNotesBytes))
+	}
+
 	// Validate aspect ratio format if provided
 	if metadata.AspectRatio != "" {
 		if !isValidAspectRatio(metadata.AspectRatio) {

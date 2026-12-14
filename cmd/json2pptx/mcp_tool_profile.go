@@ -430,6 +430,10 @@ func toolIsAdvertised(name string) bool {
 func withConciseToolDescription(tool mcp.Tool) mcp.Tool {
 	if len([]rune(tool.Description)) > 220 {
 		tool.Description = cutSummaryAtWord(tool.Description, 96) + fmt.Sprintf(` Details: get_started tool:%q.`, tool.Name)
+		if tool.Name == "plan_deck" {
+			// The cut dropped the deployment's note with the rest of the prose.
+			tool.Description = withDeploymentPlanDeck(tool.Description)
+		}
 	}
 	return tool
 }

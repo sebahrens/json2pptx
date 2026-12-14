@@ -286,8 +286,8 @@ func TestOnboardingPayloadBudgets(t *testing.T) {
 		{"tools/list", p.ToolsList, deckSpecToolListByteBudget, 40628},
 		{"get_started(brief)", p.GetStarted, 5632, 12066},
 		{"list_slide_kinds catalogue", p.SlideKinds, 6 * 1024, 21661},
-		{"list_templates fields:names", p.TemplateNames, 2 * 1024, 14652},
-		{"list_templates compact", p.TemplatesCompact, 15 * 1024, 14652},
+		{"list_templates fields:names", p.TemplateNames, 2*1024 + templateSlack(budgetPerTemplateNames), 14652},
+		{"list_templates compact", p.TemplatesCompact, 15*1024 + templateSlack(budgetPerTemplateCompact), 14652},
 	} {
 		t.Logf("%-28s %6d bytes (ceiling %d, was %d)", b.name, b.got, b.ceiling, b.measuredToday)
 		if b.got > b.ceiling {
@@ -296,7 +296,7 @@ func TestOnboardingPayloadBudgets(t *testing.T) {
 	}
 	// The path get_started lays out: tools/list, get_started, the template
 	// names and the kind catalogue.
-	const firstContactBudget = 40 * 1024
+	firstContactBudget := 40*1024 + templateSlack(budgetPerTemplateNames)
 	total := p.firstContact()
 	t.Logf("first contact: %d bytes (budget %d)", total, firstContactBudget)
 	if total > firstContactBudget {
@@ -304,7 +304,7 @@ func TestOnboardingPayloadBudgets(t *testing.T) {
 	}
 	// The ceilings themselves fit the budget, so no piece can grow into
 	// another's room unnoticed.
-	if sum := 1536 + deckSpecToolListByteBudget + 5632 + 6*1024 + 2*1024; sum > firstContactBudget {
+	if sum := 1536 + deckSpecToolListByteBudget + 5632 + 6*1024 + 2*1024 + templateSlack(budgetPerTemplateNames); sum > firstContactBudget {
 		t.Errorf("the per-piece ceilings sum to %d bytes, over the %d-byte first-contact budget", sum, firstContactBudget)
 	}
 

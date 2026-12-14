@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // MetadataVersion constants define supported template metadata schema versions.
@@ -77,6 +78,33 @@ type TemplateMetadata struct {
 	// count, gutter and title-to-body gap (go-slide-creator-5ms8c). Omitted
 	// keys take the engine defaults; see TemplateGrid.
 	Grid *TemplateGrid `json:"grid,omitempty"`
+
+	// AgentNotes is a long usage note from the template's author, read by an
+	// agent only once it has chosen the template: examine_template and
+	// get_started(template) return it, the compact list_templates never does.
+	// At most MaxAgentNotesBytes (validate-template warns past it and the
+	// engine cuts it there); settable in the metadata sidecar.
+	AgentNotes string `json:"agent_notes,omitempty"`
+}
+
+// MaxAgentNotesBytes is the length limit of TemplateMetadata.AgentNotes.
+const MaxAgentNotesBytes = 1200
+
+// AgentNotesText returns AgentNotes trimmed and cut to MaxAgentNotesBytes on a
+// rune boundary; "" for nil metadata.
+func (m *TemplateMetadata) AgentNotesText() string {
+	if m == nil {
+		return ""
+	}
+	s := strings.TrimSpace(m.AgentNotes)
+	if len(s) <= MaxAgentNotesBytes {
+		return s
+	}
+	cut := MaxAgentNotesBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return strings.TrimSpace(s[:cut])
 }
 
 // LayoutHint provides additional metadata hints for a specific layout.

@@ -71,14 +71,15 @@ var abridgedListings = map[string]abridgedListing{
 		},
 	},
 	"get_started": {
-		Description: `The recommended workflow for a task, written for the tools this server lists. Call it first.
+		Description: `The recommended workflow for a task, for the tools this server lists. Call it first.
 
 Default for content-bearing decks: author real content as a DeckSpec; ` + "`list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`" + `, then render and inspect every slide: a passing gate is never completion.
 
-This tools/list is abridged: tool:"<name>" returns that tool's full description and input schema.`,
+tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		Args: map[string]string{
-			"skill_version": "schema_version of the installed generate-deck skill; an older one returns skill_warning with the refresh command.",
-			"task":          "brief (default, a new deck) | revise (deck_id + patch) | validate-only | onboard-template (vet a user-supplied .pptx).",
+			"skill_version": "Installed skill's schema_version; older returns skill_warning with the refresh command.",
+			"template":      "Its agent_notes lead notes.",
+			"task":          "brief (default) | revise (deck_id + patch) | validate-only | onboard-template (vet a user .pptx).",
 		},
 	},
 	"list_slide_kinds": {
@@ -234,6 +235,9 @@ func withAbridgedListing(tool mcp.Tool) mcp.Tool {
 	}
 	if entry.Description != "" {
 		tool.Description = entry.Description
+		if tool.Name == "plan_deck" {
+			tool.Description = withDeploymentPlanDeck(tool.Description)
+		}
 	}
 	if len(entry.Args) == 0 && entry.Edit == nil {
 		return tool

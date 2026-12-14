@@ -265,6 +265,10 @@ func runMCP() error {
 	}))
 	slog.SetDefault(logger)
 
+	// Deployment-supplied agent notes (empty on a stock install) must be set
+	// before the server is built: the plan_deck description is fixed then.
+	setDeploymentNotes(cfg.AgentNotes)
+
 	mc := newServerMCPConfig(cfg)
 
 	// Sending the whole payload as text AND as structuredContent doubled every

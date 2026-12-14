@@ -324,6 +324,10 @@ Out-of-range values are reported by `validate-template` as `TEMPLATE_GRID_INVALI
 
 Without grid metadata — every bundled template today — the scale is exactly 1 and the frames are unchanged, so output is byte-identical to an engine without the keys.
 
+### AgentNotes
+
+`agent_notes` is a string of at most 1200 bytes: what an agent should know once it has chosen this template and that no layout hint says ("91 layouts: address them by name; icons live in set X; take covers from the pack at Y"). `examine_template` returns it as `agent_notes` and `get_started` takes `template` and puts it first among its `notes`; the compact `list_templates` never carries it, so the listing budget is unchanged. Past 1200 bytes the engine cuts it there and `validate-template` warns (`TEMPLATE_METADATA_PARSE`, "agent_notes is N bytes"). It can be set in the metadata sidecar (`<template>.metadata.json`), so the `.pptx` stays unmodified. The text is the author's: the engine adds nothing around it.
+
 ### LayoutHints
 
 `layout_hints` is an object keyed by layout: a `slideLayoutN` id or the layout's display name (case and whitespace ignored). Every key must match a layout of the template; a stale key, two keys for one layout, or any other contradiction below fails `validate-template` / template analysis with `TEMPLATE_LAYOUT_HINT_INVALID`. Without `layout_hints`, nothing changes.

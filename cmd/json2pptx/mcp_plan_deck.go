@@ -18,11 +18,11 @@ import (
 
 func mcpPlanDeckTool() mcp.Tool {
 	return mcp.NewTool("plan_deck",
-		mcp.WithDescription(`Plan a deck from a brief — an ordered slide outline with narrative roles (opening, evidence, comparison, close), a canonical layout per slide (opening "title" and closing "closing" with no pattern; content slides "blank-title" plus a pattern) and content seeds. Rhythm: no 3 consecutive slides with the same pattern; emphasis (stat-hero, pull-quote) only for the brief's own headline number or quote.
+		mcp.WithDescription(withDeploymentPlanDeck(`Plan a deck from a brief — an ordered slide outline with narrative roles (opening, evidence, comparison, close), a canonical layout per slide (opening "title" and closing "closing" with no pattern; content slides "blank-title" plus a pattern) and content seeds. Rhythm: no 3 consecutive slides with the same pattern; emphasis (stat-hero, pull-quote) only for the brief's own headline number or quote.
 
 format:"deckspec" (recommended) returns deck_spec — a DeckSpec draft whose kinds follow the brief — plus slots[] (path, guidance, facts), unplaced_facts[], constraints[] ("8 slides", "on midnight-blue") and budget / budget_note. A sentence that names a slide in the kind catalogue's own words is drafted as that kind, in brief order, with its facts in the kind's fields (bridge, matrix_2x2, image_case, architecture, team, decision / option_matrix, roadmap, process, table, comparison, kpi_snapshot, chart_insight, regions); the narrative defaults are drafted from what is left, and "Ask:" / next steps is the one closer. The cover carries the deck name the brief gives, else __FILL__ — never a cut fragment; no dividers under 12 slides unless asked. Fill the rest from list_slide_kinds, then validate_deck_spec → render_deck_spec.
 
-The plan's slides[] are advisory records, NOT SlideInput objects. For a raw deck, copy each slides[i].skeleton into presentation.slides[], replace its __FILL__ tokens and validate before generating.`),
+The plan's slides[] are advisory records, NOT SlideInput objects. For a raw deck, copy each slides[i].skeleton into presentation.slides[], replace its __FILL__ tokens and validate before generating.`)),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaPlanDeck)),
 		mcp.WithString("brief",
 			mcp.Required(),

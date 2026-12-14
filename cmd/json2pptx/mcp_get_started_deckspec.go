@@ -78,7 +78,7 @@ const deckSpecThumbnailRubric = "action title of at most two lines, body proves 
 
 // deckSpecReviewStep is the closing step of every DeckSpec sequence.
 func deckSpecReviewStep() getStartedStep {
-	return getStartedStep{Tool: "submit_visual_review", WhenToCall: "Record a verdict for every slide of the current revision with the image_path or image_sha256 render_deck_thumbnails returned and each open defect as a finding (P0/P1 blocks approval). Only an all-slide, current-revision approval completes the deck."}
+	return getStartedStep{Tool: "submit_visual_review", WhenToCall: "Record a verdict for every slide of the current revision (image_path or image_sha256 from render_deck_thumbnails) and each open defect as a finding (P0/P1 blocks approval). Only an all-slide, current-revision approval completes the deck."}
 }
 
 // deckSpecProfileGetStarted returns the workflow for a task as the default
@@ -96,11 +96,11 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 			FallsBackTo: []string{},
 		}
 		seq = []getStartedStep{
-			{Tool: "plan_deck", WhenToCall: "Optional for 1-4 slides. Drafts deck_spec (a kind per narrative slot, __FILL__ titles), slots[] with guidance and the brief's facts, and unplaced_facts. Rewrite every title as a full-sentence action title within the title budget, number if any.",
+			{Tool: "plan_deck", WhenToCall: "Optional for 1-4 slides. Drafts deck_spec (a kind per narrative slot, __FILL__ titles), slots[] (guidance, the brief's facts) and unplaced_facts. Rewrite every title as a full-sentence action title within budget, number if any.",
 				ArgsTemplate: map[string]any{"brief": "<the user's brief>", "format": "deckspec"}},
 			{Tool: "list_templates", WhenToCall: "Pick a template name.", ArgsTemplate: map[string]any{"fields": listFieldsNames}},
-			{Tool: "list_slide_kinds", WhenToCall: "Choose a kind per slide from the catalogue, then call it again with kinds:[<chosen>] for each kind's copy-ready example; fields:[\"brief\"] returns field signatures and text budgets, fields:[\"item_schema\"] descriptions and aliases. An unknown field is reported as SEMANTIC_UNKNOWN_FIELD. For a visual no kind draws (gantt, scqa-summary, driver-tree, …) recommend_visual returns a runnable slide."},
-			{Tool: "validate_deck_spec", WhenToCall: "Check the spec on the template you will render on. Fix every finding with blocking:true at its path (a JSON Pointer into the spec); send a next_tool_call marked patch_verified as given. Keep the deck_id: later edits are deck_id + patch.",
+			{Tool: "list_slide_kinds", WhenToCall: "Choose a kind per slide from the catalogue, then call it again with kinds:[<chosen>] for each kind's copy-ready example; fields:[\"brief\"] returns field signatures and text budgets, fields:[\"item_schema\"] descriptions and aliases. For a visual no kind draws (gantt, scqa-summary, driver-tree, …) recommend_visual returns a runnable slide."},
+			{Tool: "validate_deck_spec", WhenToCall: "Check the spec on the template you will render on. Fix every finding with blocking:true at its path; send a next_tool_call marked patch_verified as given. Keep the deck_id: later edits are deck_id + patch.",
 				ArgsTemplate: map[string]any{"spec": "<DeckSpec>", "template": template, "strict": "warn"}},
 			{Tool: "render_deck_spec", WhenToCall: "Render the stored spec to a .pptx; it reports the findings validate did. deterministic_ready is a precondition for review, not approval.",
 				ArgsTemplate: map[string]any{"deck_id": deckID}},
@@ -110,7 +110,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 		}
 		notes = []string{
 			"ONE SLIDE OR TWO? Views that prove the SAME title (a trend, its KPIs, the dated plan) may share a slide: kind regions. An unrelated conclusion gets its own slide.",
-			"CHROME AND SECTIONS: page numbers (title and closing skipped), the meta.date footer and, with sections, the tracker are on by default; meta.chrome {confidentiality, client_name, project_code, footer_date, section_crumb, tracker, page_numbers:{enabled, format, skip}} adjusts them. structure {cover, auto_agenda, sections:[{title, slides[]}], closing} instead of flat slides generates the agenda and sequential dividers. Every kind takes notes and source; meta.source is the deck default.",
+			"CHROME AND SECTIONS: page numbers (title and closing skipped), the meta.date footer and, with sections, the tracker are on by default; meta.chrome {confidentiality, client_name, project_code, footer_date, section_crumb, tracker, page_numbers:{enabled, format, skip}} adjusts them. structure {cover, auto_agenda, sections:[{title, slides[]}], closing} instead of flat slides generates the agenda and sequential dividers. Every kind takes notes and source (meta.source: deck default).",
 			"Never ship placeholder copy (__FILL__, a recipe's \"Replace with …\"): it is a blocking SEMANTIC_WEAK_CONTENT.",
 		}
 		return fast, seq, notes, rawPath, true

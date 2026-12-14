@@ -274,7 +274,7 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 			{Tool: "inspect_slide_images", WhenToCall: "Inspect every rendered slide with a configured provider or host/manual reviewer (a host/manual reviewer records its all-slide verdict with submit_visual_review against the current pptx_revision); repair findings, then render and inspect the new revision again."},
 		}
 		notes = []string{
-			"`sequence` is the DeckSpec path (plan_deck format:\"deckspec\" → list_slide_kinds → validate_deck_spec → render_deck_spec → render_deck_thumbnails → submit_visual_review): author the user's real content as a compact DeckSpec and render it. `raw_sequence` is the raw-primitive path you drop to only for features outside the DeckSpec schema; its steps add no requirement to the DeckSpec path.",
+			"`sequence` is the DeckSpec path: author the user's real content as a compact DeckSpec and render it. `raw_sequence` is the raw-primitive path you drop to only for features outside the DeckSpec schema; its steps add no requirement to the DeckSpec path.",
 			"make_deck is a skeleton/wireframe tool, not a deck builder: it fills every slide with pattern exemplar placeholder copy, so it always reports gate_passed=false, uses_exemplar_content=true, and \"exemplar_content\" in blocking_reasons. Never ship its output.",
 			"COMPLETION: " + mcpCompletionRule,
 			"No vision provider? Look at every thumbnail yourself, then submit: " + reviewSubmitContract() + ". A complete, verified review with no P0/P1 findings marks the deck visually_reviewed_current_revision.",
@@ -360,7 +360,7 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 		Sequence:           withArgs(seq),
 		RawSequence:        withArgs(rawSeq),
 		AvailableTasks:     getStartedAvailableTasks(),
-		Notes:              notes,
+		Notes:              withGetStartedNotes(normalized, notes),
 		HiddenTools:        hidden,
 		Completion: completionProtocol{
 			DraftStatus:    "draft_needs_visual_review",
@@ -458,6 +458,9 @@ func mcpGetStartedTool() mcp.Tool {
 		),
 		mcp.WithString("skill_version",
 			mcp.Description("schema_version from the installed generate-deck skill's frontmatter. When it is older than this server, the response carries skill_warning with the refresh command."),
+		),
+		mcp.WithString("template",
+			mcp.Description("Template name: its agent_notes lead notes."),
 		),
 		mcp.WithString("tool",
 			mcp.Description("A tool name: return tool_detail (its full description and input schema) instead of a workflow."),
@@ -577,6 +580,11 @@ func (mc *mcpConfig) handleGetStarted(ctx context.Context, request mcp.CallToolR
 
 	verbose := request.GetArguments()["verbose"] == true
 	resp := buildGetStartedResponseOpts(task, mc.getStartedRuntime(), verbose)
+	if name, ok := request.GetArguments()["template"].(string); ok {
+		if n := mc.templateAgentNotes(name); n != "" {
+			resp.Notes = append([]string{n}, resp.Notes...)
+		}
+	}
 	if raw, present := request.GetArguments()["skill_version"]; present {
 		version, ok := raw.(string)
 		if !ok {

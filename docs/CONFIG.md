@@ -41,6 +41,10 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | Key | Meaning |
 | --- | --- |
 | `assets.roots` | image-pack root directories, searched in order; replaced by `JSON2PPTX_ASSETS` when that is set. Default when unset: the `assets` directory of each data location (`json2pptx paths --kind assets`) |
+| `agent_notes.instructions` | text appended to the MCP `initialize` instructions; with `agent_notes.instructions_first: true` it is numbered step 0 of the quality workflow instead |
+| `agent_notes.plan_deck` | text appended to the `plan_deck` tool description |
+| `agent_notes.get_started` | text put first among `get_started`'s `notes` |
+| `agent_notes.skill` | overlay `json2pptx skill install` appends to the installed generate-deck `SKILL.md` |
 
 Later features add their keys as new fields on `Config` (default template,
 font directories, tool paths, agent notes, ...); the loader and discovery do not
@@ -60,3 +64,38 @@ change for them.
   `%LOCALAPPDATA%\json2pptx`, `$XDG_CACHE_HOME|~/.cache` + `json2pptx`. A
   pre-existing `~/.cache/json2pptx/layout-previews` is still used until the new
   directory exists.
+
+## Agent notes
+
+`agent_notes` is the deployment's text channel to agents: an operator who wants
+agents to consult an internal wiki, or to use an in-house template first, says so
+here instead of patching the engine. Every key is empty by default, so a stock
+install sends nothing extra and the payload byte budgets measure the engine only.
+
+```yaml
+agent_notes:
+  instructions: "Search the internal wiki for the brief's archetype before plan_deck."
+  instructions_first: true        # numbered step 0 instead of a closing line
+  plan_deck: file:notes/plan.txt  # inline text, or file:<path> (relative to this file)
+  get_started: "Use the in-house template unless the user names another."
+  skill: file:notes/skill-overlay.md
+```
+
+- A value is inline text or `file:<path>`; the path is expanded like any config
+  path and a relative one is relative to the file holding the key. A missing
+  file is skipped with a warning on stderr, never a startup error.
+- `JSON2PPTX_AGENT_NOTES_FILE` points at a YAML file holding the same keys; it
+  replaces the config file's `agent_notes` block.
+- The three MCP notes are cut at 600 bytes, `skill` at 2048, with a warning when
+  they are exceeded. They are opaque text: the engine adds nothing around them.
+- The notes are read when `json2pptx mcp` starts (the `plan_deck` description is
+  fixed then), so changing them needs a restart. `get_started` also prints the one
+  built-in line about the companion wiki (`wiki_search`, server `json2pptx-wiki`),
+  which hosts without the skill otherwise never learn; deployment text adds to it.
+- `skill`: see `json2pptx skill install --overlay FILE`. The overlay is, in order,
+  `--overlay`, `agent_notes.skill`, then `skill-overlay.md` in the config
+  directory (legacy `~/.json2pptx` included). Its body is appended to the
+  installed `generate-deck/SKILL.md` under the heading "Deployment notes"; a
+  `description:` in the overlay's own frontmatter replaces the skill's. The copy
+  under `references/` and every other file stay as shipped, and `skill status`
+  compares Markdown by version stamp, so an overlay never reads as drift.

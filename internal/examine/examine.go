@@ -91,6 +91,9 @@ type Report struct {
 	// when a sidecar contributed (<template>.metadata.json, the metadata
 	// directories, --metadata); omitted for a template without one.
 	MetadataSources []template.MetadataSource `json:"metadata_sources,omitempty"`
+	// AgentNotes is the template author's usage note (metadata agent_notes,
+	// at most types.MaxAgentNotesBytes); omitted when the template has none.
+	AgentNotes string `json:"agent_notes,omitempty"`
 	// LayoutFamilies groups the layouts by master and colour word and names
 	// the DeckSpec kinds each family takes; present when there are two or more.
 	LayoutFamilies []LayoutFamilyReport `json:"layout_families,omitempty"`
@@ -386,6 +389,7 @@ func Examine(reader *template.Reader, opts Options) (*Report, error) {
 		Profile:             profile,
 	})
 	report.MetadataSources = vr.MetadataSources
+	report.AgentNotes = vr.Metadata.AgentNotesText()
 	if stored := semantic.LoadStoredLayoutMap(opts.TemplatePath); len(stored.Entries)+len(stored.Never) > 0 {
 		report.StoredLayoutMap, report.StoredNever = stored.Entries, stored.Never
 	}

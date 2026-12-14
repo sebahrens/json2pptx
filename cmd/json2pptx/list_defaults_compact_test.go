@@ -71,7 +71,7 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	}
 	// Concrete canonical IDs add a small per-template map to the
 	// 10 KB list projection; keep the full all-template response under 16 KB.
-	if defSize > 16*1024 {
+	if defSize > 16*1024+templateSlack(budgetPerTemplateCompact) {
 		t.Errorf("default payload is %d B, over the 16 KB budget", defSize)
 	}
 }
