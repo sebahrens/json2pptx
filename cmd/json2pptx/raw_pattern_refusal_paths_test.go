@@ -15,7 +15,13 @@ import (
 // in debug and no text, and the value behind it surfaced only one per render;
 // on two DeckSpec slides it was one entry for both, "measured": null.
 
-const rawRoadmapPhasedSlide = `{"slide_type":"content","layout_id":"blank-title","content":[{"placeholder_id":"title","type":"text","text_value":"Four phases and two parallel tracks finish before the 30 June 2027 deadline"}],"pattern":{"name":"roadmap-phased","values":{"phases":["Jul-Aug 2026","Sep-Nov 2026","Dec 26-Mar 27","Apr-Jun 2027"],"workstreams":[{"name":"Programme phases","bars":[{"label":"Mobilise","start":"Jul-Aug 2026","end":"Jul-Aug 2026"},{"label":"Design","start":"Sep-Nov 2026","end":"Sep-Nov 2026"},{"label":"Build","start":"Dec 26-Mar 27","end":"Dec 26-Mar 27"},{"label":"Embed","start":"Apr-Jun 2027","end":"Apr-Jun 2027"}]},{"name":"Data and reporting platform","bars":[{"label":"Platform build and integrated report","start":"Sep-Nov 2026","end":"Apr-Jun 2027"}]},{"name":"Training 1,200 control owners","bars":[{"label":"Training waves","start":"Dec 26-Mar 27","end":"Apr-Jun 2027"}]}]}}}`
+// A six-phase roadmap with every field written to its schema limit and four
+// parallel tracks: legal input that no longer fits at the 12pt floor, so the
+// engine reports TEXT_BELOW_READABLE_MIN at the phase name and at the
+// description. It replaces the roadmap-phased fixture (g-A5), which the Wave
+// 19 to 21 sizing now holds at 12pt without any shrink (W22LEGACY: a harder
+// fixture, the same refusal contract).
+const rawPhaseRoadmapDenseSlide = `{"slide_type": "content", "layout_id": "blank-title", "content": [{"placeholder_id": "title", "type": "text", "text_value": "Six phases finish before the 30 June 2027 deadline"}], "pattern": {"name": "phase-roadmap", "values": {"phases": [{"name": "Mobilise programme office and partners", "date_label": "Jul 2026 to Sep 2026 in all", "description": "Appoint the programme lead and confirm the funding envelope for year one with the board and the regional finance leads before we mobilise partners.", "milestone": "Milestone reached and signed off by the steering board ok"}, {"name": "Design target model and control set", "date_label": "Jul 2026 to Sep 2026 in all", "description": "Appoint the programme lead and confirm the funding envelope for year one with the board and the regional finance leads before we mobilise partners.", "milestone": "Milestone reached and signed off by the steering board ok"}, {"name": "Build the platform in three waves", "date_label": "Jul 2026 to Sep 2026 in all", "description": "Appoint the programme lead and confirm the funding envelope for year one with the board and the regional finance leads before we mobilise partners.", "milestone": "Milestone reached and signed off by the steering board ok"}, {"name": "Migrate every legacy ledger by region", "date_label": "Jul 2026 to Sep 2026 in all", "description": "Appoint the programme lead and confirm the funding envelope for year one with the board and the regional finance leads before we mobilise partners.", "milestone": "Milestone reached and signed off by the steering board ok"}, {"name": "Embed controls and train the owners", "date_label": "Jul 2026 to Sep 2026 in all", "description": "Appoint the programme lead and confirm the funding envelope for year one with the board and the regional finance leads before we mobilise partners.", "milestone": "Milestone reached and signed off by the steering board ok"}, {"name": "Hand over to the run organisation", "date_label": "Jul 2026 to Sep 2026 in all", "description": "Appoint the programme lead and confirm the funding envelope for year one with the board and the regional finance leads before we mobilise partners.", "milestone": "Milestone reached and signed off by the steering board ok"}], "parallel_label": "Parallel work streams", "parallel_tracks": ["Data literacy programme for three hundred analysts across the regions", "FinOps guardrails: budgets, cluster policies, showback and monthly review", "Change network of two hundred champions across the business units", "Regulatory engagement plan with quarterly briefings"]}}}`
 
 const rawPhaseRoadmapSlide = `{"slide_type":"content","layout_id":"blank-title","content":[{"placeholder_id":"title","type":"text","text_value":"Three phases decommission the warehouse by the end of 2028"}],"pattern":{"name":"phase-roadmap","values":{"phases":[{"name":"Foundation","date_label":"Q1-Q2 2027","description":"Landing zone, governance model and FinOps guardrails; 3 pilot sources live on the lakehouse.","active":true,"milestone":"Pilot sources live"},{"name":"Migrate","date_label":"Q3 2027-Q2 2028","description":"All 14 sources onboarded by CDC; 1,900 ETL jobs refactored into 400 governed pipelines.","milestone":"14 sources, 400 pipelines"},{"name":"Optimise","date_label":"Q3-Q4 2028","description":"Decommission the 2009 warehouse; tune compute and hand over to run.","milestone":"Warehouse decommissioned"}],"parallel_label":"In parallel","parallel_tracks":["Data literacy programme for 300 analysts","FinOps guardrails: budgets, cluster policies, showback"]}}}`
 
@@ -69,7 +75,7 @@ func TestRawPatternReadabilityRefusalNamesValueAndText(t *testing.T) {
 		name, template, slide string
 		chrome, optional      bool
 	}{
-		{"roadmap-phased workstream name (g-A5)", "midnight-blue", rawRoadmapPhasedSlide, false, false},
+		{"phase-roadmap name and description at the schema limits (g-A5)", "midnight-blue", rawPhaseRoadmapDenseSlide, false, false},
 		{"phase-roadmap phase (h-A6)", "modern-template", rawPhaseRoadmapSlide, true, true},
 	}
 	for _, c := range cases {
@@ -162,7 +168,7 @@ func TestRawPatternReadabilityRefusalNamesValueAndText(t *testing.T) {
 // render.
 func TestRawPatternReadabilityReportsEveryHitAtOnce(t *testing.T) {
 	mc := newTestMC(t)
-	spec := rawContractSpec(rawRoadmapPhasedSlide)
+	spec := rawContractSpec(rawPhaseRoadmapDenseSlide)
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "midnight-blue"}))
 	if err != nil {
 		t.Fatal(err)
@@ -180,10 +186,15 @@ func TestRawPatternReadabilityReportsEveryHitAtOnce(t *testing.T) {
 		}
 	}
 	// Shared autofit findings name the cells causing the shrink, rather than
-	// every affected peer (Training inherits the Programme phases shrink).
-	// Both independent causes must be available in the first response.
-	for _, want := range []string{"Programme phases", "Data and reporting platform"} {
-		if !texts[want] {
+	// every affected peer (the other phase names inherit the first one's
+	// shrink). Both independent causes, the phase name and the description
+	// (quoted up to the evidence's own ellipsis), must be in the first response.
+	for _, want := range []string{"Mobilise programme office and partners", "Appoint the programme lead and confirm"} {
+		found := false
+		for text := range texts {
+			found = found || strings.HasPrefix(text, want)
+		}
+		if !found {
 			t.Errorf("no finding quotes %q; got %v", want, texts)
 		}
 	}
