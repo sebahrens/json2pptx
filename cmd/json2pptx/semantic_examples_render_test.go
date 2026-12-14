@@ -14,6 +14,11 @@ import (
 // TestBundledSemanticExamplesRenderCorpus follows semantic validate through
 // compilation, scratch rendering and its error-severity findings, not Check alone.
 func TestBundledSemanticExamplesRenderCorpus(t *testing.T) {
+	if testing.Short() {
+		// Minutes under -race; CI's corpus job selects it by name and
+		// runs it in full, so the sharded short step does not repeat it.
+		t.Skip("runs in full in the integration corpus job")
+	}
 	root := filepath.Join(testutil.RepoRoot(), "examples", "semantic")
 	count := 0
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {

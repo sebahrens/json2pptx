@@ -690,6 +690,11 @@ var generationFitCodes = map[string]bool{
 // (render-slide-from-json, the DeckSpec validate / render pair) report that
 // verdict for it.
 func TestVerdictParityMutationCorpus(t *testing.T) {
+	if testing.Short() {
+		// Minutes under -race; CI's corpus job selects it by name and
+		// runs it in full, so the sharded short step does not repeat it.
+		t.Skip("runs in full in the integration corpus job")
+	}
 	mc := newTestMC(t)
 	specMC := newTestMC(t, withDeckHandles())
 	dir := t.TempDir()

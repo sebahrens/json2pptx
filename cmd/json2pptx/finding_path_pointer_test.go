@@ -352,6 +352,11 @@ var shortExampleDecks = map[string]string{
 // example decks and holds each finding path to the rule. The corpus job
 // measures every deck on two templates; -short measures shortExampleDecks.
 func TestExampleCorpusFindingPathsAreAuthoredPointers(t *testing.T) {
+	if testing.Short() {
+		// Minutes under -race; CI's corpus job selects it by name and
+		// runs it in full, so the sharded short step does not repeat it.
+		t.Skip("runs in full in the integration corpus job")
+	}
 	mc := newTestMC(t)
 	absDir, err := filepath.Abs(filepath.Join("..", "..", "examples"))
 	if err != nil {
