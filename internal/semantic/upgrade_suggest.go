@@ -41,7 +41,7 @@ func suggestExhibit(path string, slide SlideSpec, s *semDiags) {
 		if !ok {
 			return
 		}
-		for _, detect := range []func(SlideSpec, exhibitGrid) *exhibitUpgrade{upgradeRACI, upgradeRiskHeatmap, upgradeOrg, upgradeSpectrum, upgradeIssueTreeTable} {
+		for _, detect := range []func(SlideSpec, exhibitGrid) *exhibitUpgrade{upgradeRACI, upgradeRiskHeatmap, upgradeOrg, upgradeSpectrum, upgradeIssueTreeTable, upgradeNumericTable} {
 			if up = detect(slide, g); up != nil && exhibitValidates(up) {
 				break
 			}
@@ -49,6 +49,10 @@ func suggestExhibit(path string, slide SlideSpec, s *semDiags) {
 		}
 	case KindExecutiveSummary:
 		if up = upgradeIssueTreeList(slide); up != nil && !exhibitValidates(up) {
+			up = nil
+		}
+	case KindPillars:
+		if up = upgradeRACIBullets(slide); up != nil && !exhibitValidates(up) {
 			up = nil
 		}
 	}
@@ -253,10 +257,18 @@ func upgradeRiskHeatmap(slide SlideSpec, g exhibitGrid) *exhibitUpgrade {
 		if row[ni] == "" || row[li] == "" || row[ii] == "" {
 			return nil
 		}
-		items = append(items, map[string]any{"name": row[ni], "likelihood": strings.ToLower(row[li]), "impact": strings.ToLower(row[ii])})
+		name := shortenLabel(row[ni], 40)
+		if name == "" {
+			return nil
+		}
+		items = append(items, map[string]any{"name": name, "likelihood": strings.ToLower(row[li]), "impact": strings.ToLower(row[ii])})
 	}
-	return &exhibitUpgrade{kind: KindRiskHeatmap, reason: fmt.Sprintf("rates %d risks by likelihood and impact", len(items)),
-		body: carry(slide, map[string]any{"items": items})}
+	body := carry(slide, map[string]any{"items": items})
+	if len(g.headers) > 3 {
+		// The columns the grid does not draw (mitigation, owner) move to the notes.
+		body["notes"] = riskNoteColumns(g, ni, li, ii)
+	}
+	return &exhibitUpgrade{kind: KindRiskHeatmap, reason: fmt.Sprintf("rates %d risks by likelihood and impact", len(items)), body: body}
 }
 
 // upgradeOrg: a name column and a reports-to column that names other rows,

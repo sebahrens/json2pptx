@@ -35,7 +35,7 @@ type splitUpgrade struct {
 const (
 	// splitLongTakeawayRunes is the takeaway length from which it is a
 	// paragraph of its own rather than a one-line so-what.
-	splitLongTakeawayRunes = 90
+	splitLongTakeawayRunes = 60
 	// splitMaxPerDeck caps the findings one deck carries, so a deck of
 	// number-led slides is nudged, not nagged.
 	splitMaxPerDeck = 3
@@ -551,4 +551,45 @@ func emitSplit(path string, slide SlideSpec, up *splitUpgrade, s *semDiags) {
 			slide.Kind, up.reason),
 		map[string]any{"from": string(slide.Kind), "kind": string(KindRegions)})
 	s.out[len(s.out)-1].Fix = &diagnostics.Fix{Kind: "provide_value", Params: params}
+}
+
+// suggestionsPerDeck caps the exhibit and split suggestions one deck carries.
+const suggestionsPerDeck = 3
+
+// suggestionGain ranks a suggestion by the exhibit it offers: a chart or a
+// heat map replaces a grid of figures, a split merges two slides.
+var suggestionGain = map[string]int{
+	string(KindChartInsight): 5, string(KindRiskHeatmap): 5, string(KindRACI): 4, string(KindOrg): 4,
+	string(KindSpectrum): 3, string(KindRegions): 3, string(KindIssueTree): 2,
+}
+
+// capSuggestions keeps the suggestionsPerDeck best exhibit and split findings,
+// ranked by expected gain and then by slide order, so a deck is nudged, not
+// nagged (go-slide-creator-rzdmr).
+func capSuggestions(s *semDiags) {
+	var idx []int
+	for i, d := range s.out {
+		if d.Code == string(diagnostics.CodeSemanticExhibitAvailable) || d.Code == string(diagnostics.CodeSemanticSplitAvailable) {
+			idx = append(idx, i)
+		}
+	}
+	if len(idx) <= suggestionsPerDeck {
+		return
+	}
+	gain := func(i int) int {
+		k, _ := s.out[i].Details["kind"].(string)
+		return suggestionGain[k]
+	}
+	sort.SliceStable(idx, func(a, b int) bool { return gain(idx[a]) > gain(idx[b]) })
+	drop := map[int]bool{}
+	for _, i := range idx[suggestionsPerDeck:] {
+		drop[i] = true
+	}
+	kept := s.out[:0]
+	for i, d := range s.out {
+		if !drop[i] {
+			kept = append(kept, d)
+		}
+	}
+	s.out = kept
 }
