@@ -63,7 +63,7 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    timeout-minutes: 100
+    timeout-minutes: 125
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -89,7 +89,7 @@ jobs:
       # profiles are merged into one (go-slide-creator-zpgmp).
       #
       # The shards are balanced by scripts/ci_test_durations.txt. The step is
-      # killed at 60 minutes; a shard that takes more than 50 fails it with
+      # killed at 80 minutes; a shard that takes more than 70 fails it with
       # the slowest tests named, so growth is seen while there is still room
       # (go-slide-creator-q7cpq). The script's header says what to do then.
       # The budget was 2100s until 2026-10-07: balanced shards then averaged
@@ -99,16 +99,19 @@ jobs:
       # Raised again on 2026-12-14: the same tree takes 1.3 to 1.5 times as
       # long on a slow runner (one test: 382s, 505s and 580s on three runs), so
       # shards balanced at about 1900s hit the 47-minute kill twice. The step
-      # is now killed at 60 minutes, a shard at 57, and the guard fires at
-      # 3000s; typical shards are well under that. The corpus leg, which took
+      # was then killed at 60 minutes with the guard at 3000s, and the next run
+      # landed on a runner 1.6 times slower: every test passed, the four
+      # shards took 2959s to 3317s and the guard failed the job. The step is
+      # now killed at 80 minutes, a shard at 75, and the guard fires at 4200s;
+      # shards on a normal runner take about 2000s. The corpus leg, which took
       # 34 and 41 minutes on two runs against a 40-minute test timeout, got
       # the same room (55-minute test timeout, 60-minute job).
       - name: Test with coverage (cmd/json2pptx)
-        timeout-minutes: 60
+        timeout-minutes: 80
         env:
-          SHARD_BUDGET_SECONDS: "3000"
+          SHARD_BUDGET_SECONDS: "4200"
           SHARD_BUDGET_ENFORCE: "1"
-          SHARD_TIMEOUT: "57m"
+          SHARD_TIMEOUT: "75m"
         run: scripts/ci_test_cmd_shards.sh 4 coverage-cmd.out
 
       - name: Test with coverage (other packages)
