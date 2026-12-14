@@ -621,6 +621,23 @@ func PlaceholderUnfilled(path string, slideNum int, kind, name string) FitFindin
 	}
 }
 
+// StickerDropped builds the STICKER_DROPPED warning for a slide sticker the
+// layout has no room for; the sticker is omitted (go-slide-creator-8vuc3).
+func StickerDropped(path string, slideNum int, label string) FitFinding {
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path:    path,
+			Code:    ErrCodeStickerDropped,
+			Message: fmt.Sprintf("slide %d: sticker %q does not fit above the layout's title and was omitted", slideNum, label),
+			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
+				"path": path + "/sticker",
+				"hint": "remove the sticker, state the status in the title or eyebrow, or pick a layout with room above the title",
+			}},
+		},
+		Action: "review",
+	}
+}
+
 // OverlayTargetCropped builds the OVERLAY_TARGET_CROPPED review finding for
 // an overlay endpoint whose anchor_image target (source fractions uv) lies
 // outside the visible source interval vis = [x0, x1, y0, y1] of image cell

@@ -1,9 +1,32 @@
 package generator
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
+
+// A sticker the layout has no room for (title starts at the top edge and is
+// too short to give up the band) is reported as errStickerNoFit and leaves
+// the title untouched, so the slide preparation can drop it with a finding
+// instead of failing the deck (go-slide-creator-8vuc3).
+func TestPlaceStickerNoRoomLeavesTitleAndShapes(t *testing.T) {
+	ctx := &singlePassContext{SlideContext: SlideContext{slideWidth: 12192000, slideHeight: 6858000}}
+	title := columnShape("title", 600000)
+	title.NonVisualProperties.NvPr.Placeholder = &placeholderXML{Type: "title"}
+	title.ShapeProperties.Transform.Offset.Y = 0
+	title.ShapeProperties.Transform.Extent.CY = 300000
+	slide := &slideXML{}
+	slide.CommonSlideData.ShapeTree.Shapes = []shapeXML{title}
+	err := ctx.placeSticker(slide, "Preliminary", "")
+	if !errors.Is(err, errStickerNoFit) {
+		t.Fatalf("err = %v, want errStickerNoFit", err)
+	}
+	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	if len(shapes) != 1 || shapes[0].ShapeProperties.Transform.Offset.Y != 0 || shapes[0].ShapeProperties.Transform.Extent.CY != 300000 {
+		t.Errorf("a dropped sticker moved or added shapes: %+v", shapes)
+	}
+}
 
 // Table frames keep the authored placeholder id as their name, and unplaced
 // tables get distinct "Table <n>" names (go-slide-creator-b1my8).
