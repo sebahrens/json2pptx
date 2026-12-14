@@ -406,6 +406,20 @@ Compile: for a kind the deck's `meta.layout_map` has no entry for, the stored en
 
 Workflow: run the command, open the sheet, fix the entries in the sidecar and set `"reviewed": true` on each one you checked. A re-run never overwrites a reviewed entry (it is copied verbatim and reported `kept-reviewed`), merges an unreviewed hand-written entry with the proposal (declared fields win) and matches layouts by display name and signature, so reordering or renumbering the layouts keeps every entry and reports no drift; `drift` lists layouts added, removed or changed since the last run. `--apply` (alias `--write`) embeds `layout_hints` in `ppt/go-slide-creator-metadata.json` (every other metadata key is kept) and re-validates it. It refuses (exit 2, nothing embedded) while a layout is still in `unclassified` or `review` unless `--accept-unreviewed` is given (the run then warns and the entries stay unreviewed); `--output FILE` writes the result there and leaves the input untouched. `--check` writes nothing and exits non-zero when the embedded catalog does not describe every layout (or names a layout that is gone), for template build pipelines. `reviewed` is a `layout_hints` field the engine ignores at generation time.
 
+### Metadata sidecar (use a designer file unmodified)
+
+The metadata above can also live outside the `.pptx`, so a designer's file is never rewritten. A sidecar is a JSON document of the same schema as the embedded part (every key: `layout_hints`, `semantic_accents`, `surface_tints`, `data_palette`, `grid`, and any key added later). It is merged over the embedded part field by field, the sidecar winning: objects merge key by key at every depth (one `layout_hints` entry, or one `semantic_accents` key, can be overridden alone), any other value replaces. Sources, nearest wins:
+
+1. `--metadata FILE` (on `generate`, `semantic validate|compile|render`, `validate-template`, `examine-template`, `onboard-template`);
+2. `<template>.metadata.json` beside the template (the extension is compared case-insensitively);
+3. `<template-name>.json` in the first directory that has it: `$JSON2PPTX_TEMPLATE_METADATA_DIR` (a path list), the per-OS config directory's `template-metadata/` (see `json2pptx paths`), the legacy `~/.json2pptx/template-metadata/`.
+
+The merged result is validated like an embedded part (a stale `layout_hints` key is `TEMPLATE_LAYOUT_HINT_INVALID`, naming the layout), and the sidecar's content is part of the template's cache identity. `validate-template` and `examine-template` list the merged sources (`metadata_sources`) when a sidecar contributed. `onboard-template` reads the merged metadata, so `--check` counts sidecar entries as described; `--apply` still embeds into the `.pptx` (or `--output`). The `layoutmap.json` sidecar below is separate: it holds the verified kind-to-layout map and never-list; `layout_hints` selection `never` in a metadata sidecar has the same effect.
+
+### Layout-map sidecar lookup and staleness
+
+`<template>.layoutmap.json` is looked up beside the template (extension case-insensitive), then as `<template-name>.json` in `$JSON2PPTX_LAYOUTMAP_DIR`, the config directory's `layoutmaps/` and the legacy `~/.json2pptx/layoutmaps/`, so a read-only or shared templates directory can carry one. It records the file hash and a `layout_fingerprint` (layout names and placeholder boxes): a re-save that changes the hash but not the layouts keeps the sidecar in force. When a sidecar exists but matches neither, it is ignored and every route reports `TEMPLATE_LAYOUTMAP_STALE` (review): the never-list is not in force until `onboard-template --layout-map` verifies and stores it again.
+
 ### Template Conformance Check
 
 Run `json2pptx template-check` to verify metadata completeness:

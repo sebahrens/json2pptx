@@ -32,6 +32,9 @@ type validateTemplateResult struct {
 	// synthesised ones, marked.
 	DeclaredLayouts int                         `json:"declared_layouts"`
 	Capabilities    validateTemplateCapabilites `json:"capabilities"`
+	// MetadataSources names the documents merged into the template's metadata
+	// when a sidecar contributed; omitted otherwise (go-slide-creator-mewec).
+	MetadataSources []template.MetadataSource `json:"metadata_sources,omitempty"`
 
 	// Findings is the agent-facing diagnostic surface: a FindingEnvelope
 	// carrying every coded TPL.* template-validation error and warning, ordered
@@ -107,6 +110,7 @@ type validateTemplateCapabilites struct {
 // runValidateTemplate implements the validate-template subcommand.
 func runValidateTemplate() error {
 	fs := flag.NewFlagSet("validate-template", flag.ContinueOnError)
+	_ = metadataFlag(fs)
 	strict := fs.Bool("strict", false, "fail on warnings, not just errors")
 	jsonOutput := fs.Bool("json", false, "output as JSON")
 	verbose := fs.Bool("verbose", false, "show placeholder details")
@@ -177,6 +181,7 @@ func runValidateTemplate() error {
 		DeclaredLayouts: len(layouts) - analysis.SynthesizedLayoutCount(),
 		Layouts:         buildLayoutsOutput(layouts, *verbose || *detail, shapeNamesFor(reader, layouts, *detail)),
 		Capabilities:    caps,
+		MetadataSources: validationResult.MetadataSources,
 		Findings:        buildTemplateFindings(templateName, append(validationResult.Diagnostics, conformanceDiags...), sectionNumberDiags),
 	}
 
@@ -388,6 +393,13 @@ func outputText(result validateTemplateResult, verbose bool) {
 	fmt.Printf("Template: %s\n", result.Template)
 	fmt.Printf("Aspect Ratio: %s\n", result.AspectRatio)
 	fmt.Printf("Valid: %t\n", result.Valid)
+	for i, s := range result.MetadataSources {
+		label := "Metadata sources: "
+		if i > 0 {
+			label = "                  "
+		}
+		fmt.Printf("%s%s (%s)\n", label, s.Path, s.Kind)
+	}
 
 	// Theme
 	fmt.Println()

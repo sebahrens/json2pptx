@@ -62,6 +62,7 @@ type canonicalRolesPlaceholder struct {
 func runExamineTemplate() error {
 	fs := flag.NewFlagSet("examine-template", flag.ContinueOnError)
 	outDir := fs.String("out", "./examination", "Output directory for the examination artifacts")
+	_ = metadataFlag(fs)
 	jsonPath := fs.String("json", "", "Also write report.json to this path (in addition to <out>/report.json)")
 	strict := fs.Bool("strict", false, "Fail metadata validation on warnings, not just errors")
 	dpi := fs.Int("dpi", 110, "DPI for the per-layout PNG render (when LibreOffice + ImageMagick are available)")

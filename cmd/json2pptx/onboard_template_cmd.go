@@ -65,6 +65,7 @@ type onboardResult struct {
 
 func runOnboardTemplate() error {
 	fs := flag.NewFlagSet("onboard-template", flag.ContinueOnError)
+	_ = metadataFlag(fs)
 	var o onboardOptions
 	fs.StringVar(&o.OutDir, "out", "./onboarding", "Output directory for the draft sidecar and the contact sheet")
 	fs.BoolVar(&o.Apply, "apply", false, "Embed the reviewed draft into the template's metadata part (ppt/go-slide-creator-metadata.json), in place or into --output; refuses while entries still need review unless --accept-unreviewed")
