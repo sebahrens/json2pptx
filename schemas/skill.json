@@ -84,7 +84,7 @@
     "status": {
       "type": "string",
       "description": "Lifecycle state",
-      "enum": ["active", "draft", "stub", "generated", "archived"]
+      "enum": ["active", "draft", "stub", "generated"]
     },
     "last_updated": {
       "type": "string",
@@ -93,6 +93,7 @@
     "tags": {
       "type": "array",
       "items": { "type": "string" },
+      "x-keyword": true,
       "description": "Search terms"
     },
     "owner": {

@@ -1,12 +1,14 @@
 # syntax=docker/dockerfile:1.7
-# Source is an explicit named build context, pinned by Compose to the inspected
-# upstream 0.5.0 commit. A trusted local checkout can be supplied instead.
+# The engine source is an explicit named build context (LLM_WIKI_SOURCE in
+# Compose): a pinned git ref or a trusted local checkout.
 FROM rust:1.95.0-bookworm AS wiki-builder
 WORKDIR /src
 COPY --from=llm_wiki / /src/
-RUN grep -q '^version = "0.5.0"$' Cargo.toml \
-    && cargo build --release --locked --bin llm-wiki \
-    && test "$(target/release/llm-wiki --version)" = 'llm-wiki 0.5.0'
+RUN cargo install --locked --path . --root /out \
+    && test "$(find /out/bin -type f | wc -l)" -eq 1 \
+    && bin="$(find /out/bin -type f)" \
+    && case "$("$bin" --version | awk 'NR == 1 {print $NF}')" in 0.5.*|1.[0-9]*) ;; *) echo 'unsupported engine version' >&2; exit 1 ;; esac \
+    && mv "$bin" /out/llm-wiki
 
 # Reuse the pinned Rust distribution for its git/runtime libraries. This favors
 # a verifiable source build over an unavailable upstream binary release.
@@ -14,7 +16,7 @@ FROM rust:1.95.0-bookworm
 RUN useradd --uid 1000 --create-home wiki \
     && mkdir -p /data /opt/json2pptx/docs \
     && chown wiki:wiki /data
-COPY --from=wiki-builder /src/target/release/llm-wiki /usr/local/bin/llm-wiki
+COPY --from=wiki-builder /out/llm-wiki /usr/local/bin/llm-wiki
 COPY scripts/wiki.sh /usr/local/bin/json2pptx-wiki
 COPY wiki.toml /opt/json2pptx/wiki.toml
 COPY schemas /opt/json2pptx/schemas

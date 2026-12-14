@@ -12,20 +12,21 @@ read_when:
 
 ## What is deployed
 
-The wiki is indexed by `llm-wiki 0.5.0`, the Rust engine from
-[llm-wiki](https://github.com/geronimo-iia/llm-wiki).
+The wiki is indexed by an llm-wiki engine such as
+[llm-wiki](https://github.com/geronimo-iia/llm-wiki), a Rust program. The companion
+accepts any engine whose `--version` reports 0.5.x or 1.x.
 It is a separate companion MCP process. The json2pptx MCP remains responsible
 for live schemas, validation, previews and rendering; the wiki explains how to
 use those capabilities. Search results are documentation, not live schema proofs.
 
 The repository's `wiki.toml` points to `docs/wiki`; `schemas/` contains the
-engine's generated 0.5.0 frontmatter schemas and templates. Existing Markdown
+engine's built-in (llm-wiki 1.2.0) frontmatter schemas and templates. Existing Markdown
 paths and links are retained. [The overview](README.md) and
 [exploration hub](guides) provide entry points.
 
 ## Start from a checkout
 
-Install the exact engine version from a trusted 0.5.0 source checkout using
+Install an engine (0.5.x or 1.x) from a trusted source checkout using
 `cargo install --path . --locked` (Rust 1.95+). This repository never downloads
 an unpinned engine or modifies your global wiki registry.
 
@@ -38,7 +39,11 @@ scripts/wiki.sh stats --format json
 scripts/wiki.sh serve
 ```
 
-`JSON2PPTX_WIKI_ENGINE` selects the engine executable. `JSON2PPTX_WIKI_REPO` selects
+`JSON2PPTX_WIKI_ENGINE` selects the engine executable (a path or command name,
+default `llm-wiki`; link a differently named binary as `llm-wiki` or set the variable).
+The wrapper passes `ingest --full` only when `ingest --help` lists it, and refuses
+`serve --http` on an engine that cannot enforce the bearer token (one that rejects the
+`serve.http_token` setting): use stdio, an engine with token support, or an authenticating proxy. `JSON2PPTX_WIKI_REPO` selects
 the source root; its `wiki.toml`, `schemas/` and `docs/wiki/` must travel together.
 `JSON2PPTX_WIKI_STATE_DIR` selects writable state, defaulting to
 `$XDG_STATE_HOME/json2pptx/wiki` or `$HOME/.local/state/json2pptx/wiki`.
@@ -84,10 +89,10 @@ pages. There is no hidden bidirectional synchronization. Config and search index
 directory, outside immutable source files.
 
 The main Docker image ships the wiki source. The optional companion image is
-built from an explicit trusted 0.5.0 source context with its Cargo.lock, rather
+built from an explicit trusted engine source context (`LLM_WIKI_SOURCE`) with its Cargo.lock, rather
 than an unverified release download. See [`deploy/README.md`](https://github.com/sebahrens/json2pptx/blob/main/deploy/README.md)
 for the build and MCP transport examples. Compose names the local image
-`json2pptx-wiki:0.5.0`; after building it from a trusted local checkout, use
+`json2pptx-wiki:local`; after building it from a trusted local checkout, use
 `up -d --no-build --pull never wiki` to start the companion beside an existing
 Go deployment without contacting the upstream source or image registry.
 
@@ -96,7 +101,7 @@ Go deployment without contacting the upstream source or image registry.
 Deploy the Go MCP and `wiki-source/` from the same json2pptx release archive or
 Git revision. Record that artifact revision alongside the Go MCP's live
 `schema_version` from `get_capabilities` / `get_started`, and the companion's
-`llm-wiki --version` (pinned to `0.5.0`). The engine version is separate
+`llm-wiki --version` (0.5.x or 1.x). The engine version is separate
 from the json2pptx schema version: updating the Go binary does not update an
 already seeded documentation workspace.
 
@@ -130,7 +135,7 @@ MCP search checks. Indexes and runtime configuration live
 outside immutable packaged documentation. The engine provides lexical BM25,
 optional fuzzy search and guarded regex; it does not require an embedding API.
 
-The installed 0.5.0 engine cannot ingest a directly mounted nested `wiki_root`:
+Some engine versions cannot ingest a directly mounted nested `wiki_root`:
 it derives the Git root from the content directory's immediate parent, so
 `docs/wiki` makes it look for a repository in `docs/`. The wrapper avoids this
 problem with the standard top-level runtime `wiki` directory. Its validation,

@@ -185,7 +185,7 @@ install-wiki:
 	@sh scripts/stage-wiki.sh "$(PREFIX)/share/json2pptx"
 	@cp scripts/wiki.sh "$(PREFIX)/bin/json2pptx-wiki"
 	@chmod 0755 "$(PREFIX)/bin/json2pptx-wiki"
-	@echo "    Install llm-wiki 0.5.0, then connect json2pptx-wiki serve as a companion MCP."
+	@echo "    Install an llm-wiki engine (0.5.x or 1.x), then connect json2pptx-wiki serve as a companion MCP."
 
 install-mcp:
 ifndef SKIP_MCP
