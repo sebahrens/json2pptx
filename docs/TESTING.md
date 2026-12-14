@@ -27,6 +27,16 @@ Everything not gated below. Runs on every push/PR via the `test` job with
 push: the nightly `Race detector` workflow (`.github/workflows/race.yml`,
 also startable by hand) runs the same tests under `-race`.
 
+The `Portability` workflow (`.github/workflows/portable.yml`, nightly and
+startable by hand, never on a push) runs `GOOS=windows|darwin go vet ./...` for
+both modules and, on `windows-latest` and `macos-latest`, `go build ./...`, the
+short tests of the packages that need no LibreOffice or rsvg, the `cmd/json2pptx`
+tests that decide where files go (`-run '^Test(Paths|UserDirs|Config|SkillInstall|SkillStaging|InstalledSkill)'`),
+and on Windows `install.ps1 -SkipBuild`. The smoke job is `continue-on-error`
+until it is known to be stable on both systems. A test that runs an external
+tool (bash, make, an archiver) names it with `testutil.RequireTool(t, "bash")`,
+which skips where it is not installed instead of failing.
+
 `internal/patterns` `TestCharacterisation` runs on every platform: its golden
 per pattern digests the expanded grid with every float rounded to four decimals,
 because the last bits of the geometry depend on whether the compiler fuses
