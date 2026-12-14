@@ -4201,6 +4201,8 @@ The deck's takeaways read as one repeated device.
 - **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
 - **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
 
+`details.patch` lists JSON-patch `remove` operations (`/slides/N/takeaway`) for every takeaway that repeats its title and then enough band takeaways to leave at most half the content slides with one; `fix.kind` is `remove_field` with the same paths in `params.paths`. The band is 14pt and holds two lines on every template (a two-line takeaway is not refused for the band height).
+
 ### `SEMANTIC_TITLE_COUNT`
 
 A count word in the title differs from the number of items in the list it names.

@@ -355,7 +355,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	if bottomPt > 0 {
 		// The ask is the shared takeaway component: a flush accent bar and
 		// bold dk1 text, no box, no outline (go-slide-creator-7b5o6).
-		rows = append(rows, TakeawayRows(ctx, execSummaryTakeaway(vals.BottomLine, baseAccent, ovr.TakeawayEmphasis), len(cols), areaW, lay.rowGapPt)...)
+		rows = append(rows, TakeawayRows(ctx, execSummaryTakeaway(vals.BottomLine, baseAccent, ovr.TakeawayEmphasis, lay.bottomSize), len(cols), areaW, lay.rowGapPt)...)
 	}
 
 	colsJSON, _ := json.Marshal(cols)
@@ -457,10 +457,49 @@ const execSummaryStackGapPt = 4.0
 
 // layoutExecSummary returns the column split and the largest type step whose
 // natural height fits the content area (never below the 12pt readability
-// floor). Explicit header_size / body_size overrides pin the scale.
+// floor). Explicit header_size / body_size overrides pin the scale. The bottom
+// line is set at the lead step (execSummaryBottomPt) and only gives way to the
+// 14pt takeaway size when the summary fits no other way.
 func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides) ([]float64, execSummaryLayout) {
 	numbered := ovr.Numbered == nil || *ovr.Numbered
 	cols := execSummaryColumns(numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
+	var lay execSummaryLayout
+	for _, bottomPt := range []float64{execSummaryBottomPt, TakeawaySizePt} {
+		var ok bool
+		lay, ok = layoutExecSummarySized(ctx, vals, ovr, cols, numbered, bottomPt)
+		if ok {
+			break
+		}
+	}
+	return cols, lay
+}
+
+// execSummaryBottomPt is the bottom line's size: a prominent band, never
+// under the 16pt the review asked for (go-slide-creator-8n3ai).
+const execSummaryBottomPt = scaleLeadPt
+
+// execSummaryFeatured are the type steps above the ladder, lead / support,
+// largest first: the lead is the message of the slide. Three points set it
+// at the display step, then 24 / 22 / 20pt (marked as figures so the render
+// keeps them off the 18pt snap); four and five points take the two-column
+// split with a 22 / 20pt lead; the compact type scale takes none. Fewer points get the larger type because the
+// slide holds less text (go-slide-creator-8n3ai).
+func execSummaryFeatured(ctx ExpandContext, points int) [][2]float64 {
+	if len(ctx.growSteps()) == 0 {
+		return nil // the compact type scale does not grow
+	}
+	if points <= execSummaryStackedMax {
+		return [][2]float64{{scaleDisplayPt, scaleSubheadPt}, {24, scaleSubheadPt}, {22, scaleSubheadPt}, {20, scaleSubheadPt}}
+	}
+	return [][2]float64{{22, scaleSubheadPt}, {20, scaleSubheadPt}}
+}
+
+// execSummaryLeadFigure reports a lead size between the 18pt and display
+// steps: the render snaps such a size to 18pt unless the run is marked a
+// figure, which keeps it as measured.
+func execSummaryLeadFigure(size float64) bool { return size > scaleLeadPt && size < scaleDisplayPt }
+
+func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64, numbered bool, bottomPt float64) (execSummaryLayout, bool) {
 	areaW, areaH := sizingAreaPt(ctx)
 	steps := execSummarySteps
 	if len(vals.Points) >= execSummaryMaxPoints {
@@ -470,8 +509,20 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 		steps = [][2]float64{{ResolveSize(ovr.HeaderSize, steps[0][0]), ResolveSize(ovr.BodySize, steps[0][1])}}
 	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
-		if lay, ok := execSummaryGrown(ctx, vals, cols, numbered, areaW, areaH, ovr.TakeawayEmphasis); ok {
-			return cols, lay
+		for _, st := range execSummaryFeatured(ctx, len(vals.Points)) {
+			for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
+				gap := ctx.Gap(execSummaryRowGapPt)
+				if padPt > 0 {
+					gap = ctx.Gap(execSummaryMinGapPt)
+				}
+				l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, ovr.TakeawayEmphasis, bottomPt, padPt)
+				if l.natural() <= areaH && l.writtenNatural() <= areaH {
+					return l, true
+				}
+			}
+		}
+		if lay, ok := execSummaryGrown(ctx, vals, cols, numbered, areaW, areaH, ovr.TakeawayEmphasis, bottomPt); ok {
+			return lay, true
 		}
 	}
 	var lay execSummaryLayout
@@ -479,9 +530,9 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 	// tried at the default row gap, then again at the minimum gap.
 	for _, gap := range []float64{ctx.Gap(execSummaryRowGapPt), ctx.Gap(execSummaryMinGapPt)} {
 		for _, st := range steps {
-			lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, ovr.TakeawayEmphasis, 0)
+			lay = measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, ovr.TakeawayEmphasis, bottomPt, 0)
 			if lay.natural() <= areaH {
-				return cols, lay
+				return lay, true
 			}
 		}
 	}
@@ -493,25 +544,25 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 	// set tighter, not refused (go-slide-creator-vg73u).
 	for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
 		for _, st := range steps {
-			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, padPt)
+			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, bottomPt, padPt)
 			if l.writtenNatural() <= areaH {
 				for i, w := range l.writtenPt {
 					l.rowPt[i] = math.Ceil(w)
 				}
-				return cols, l
+				return l, true
 			}
 		}
 	}
-	return cols, lay
+	return lay, false
 }
 
 // execSummaryGrown is the summary set at one of the template's larger type
 // steps (execSummaryGrowSteps), when it fits the area at the default row gap
 // or, with the air giving way before the type does, at the minimum gap and
 // tighter rows.
-func execSummaryGrown(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, areaW, areaH float64, emphasis string) (execSummaryLayout, bool) {
+func execSummaryGrown(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, areaW, areaH float64, emphasis string, bottomPt float64) (execSummaryLayout, bool) {
 	for _, st := range execSummaryGrowSteps(ctx) {
-		lay := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), emphasis, 0)
+		lay := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryRowGapPt), emphasis, bottomPt, 0)
 		if lay.natural() <= areaH && lay.writtenNatural() <= areaH {
 			return lay, true
 		}
@@ -522,7 +573,7 @@ func execSummaryGrown(ctx ExpandContext, vals *ExecSummaryValues, cols []float64
 	// summary read from the back of the room, go-slide-creator-jbugk).
 	for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
 		for _, st := range execSummaryGrowSteps(ctx) {
-			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), emphasis, padPt)
+			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), emphasis, bottomPt, padPt)
 			if l.writtenNatural() <= areaH && execSummaryLeadsOneLine(ctx, vals, cols, numbered, st[0], areaW) {
 				for i, w := range l.writtenPt {
 					l.rowPt[i] = math.Ceil(w)
@@ -543,7 +594,7 @@ func execSummaryLeastHeightPt(ctx ExpandContext, vals *ExecSummaryValues, ovr *E
 		st = [2]float64{ResolveSize(ovr.HeaderSize, st[0]), ResolveSize(ovr.BodySize, st[1])}
 	}
 	numbered := ovr.Numbered == nil || *ovr.Numbered
-	return measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, rowPadStepsPt[len(rowPadStepsPt)-1]).writtenNatural()
+	return measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, TakeawaySizePt, rowPadStepsPt[len(rowPadStepsPt)-1]).writtenNatural()
 }
 
 // execSummaryHasSupport reports whether any point carries a supporting
@@ -578,8 +629,12 @@ func execSummaryColumns(numbered, support bool) []float64 {
 }
 
 // execSummaryTakeaway is the bottom line as a takeaway band spec.
-func execSummaryTakeaway(bottomLine, accent, emphasis string) TakeawaySpec {
-	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis}
+func execSummaryTakeaway(bottomLine, accent, emphasis string, size float64) TakeawaySpec {
+	if emphasis == "" {
+		// A band, not a hairline: the 5% tint behind the ask.
+		emphasis = TakeawayEmphasisSubtle
+	}
+	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis, SizePt: size}
 }
 
 // execSummaryTextCell builds one unfilled row cell: paragraphs, a top
@@ -623,7 +678,7 @@ func execSummaryNumberCell(i int, size float64, ink string, padPt float64) *json
 
 func execSummaryLeadCell(lead string, size, tallest float64, ink string, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
-		{Content: pptx.ConvertMarkdownEmphasis(lead), Size: size, Bold: true, Color: ink, Align: "l"},
+		{Content: pptx.ConvertMarkdownEmphasis(lead), Size: size, Bold: true, Color: ink, Align: "l", Figure: execSummaryLeadFigure(size)},
 	}, baselineInsetPt(tallest, size), padPt)
 }
 
@@ -634,7 +689,7 @@ func execSummaryLeadCellFor(p ExecSummaryPoint, stacked bool, leadSize, supportS
 		return execSummaryLeadCell(p.Lead, leadSize, tallest, ink, padPt)
 	}
 	return execSummaryTextCell([]textPara{
-		{Content: pptx.ConvertMarkdownEmphasis(p.Lead), Size: leadSize, Bold: true, Color: ink, Align: "l", SpaceAfter: execSummaryStackGapPt},
+		{Content: pptx.ConvertMarkdownEmphasis(p.Lead), Size: leadSize, Bold: true, Color: ink, Align: "l", SpaceAfter: execSummaryStackGapPt, Figure: execSummaryLeadFigure(leadSize)},
 		{Content: pptx.ConvertMarkdownEmphasis(p.Support), Size: supportSize, Color: "dk1", Align: "l"},
 	}, baselineInsetPt(tallest, leadSize), padPt)
 }
@@ -663,6 +718,7 @@ func baselineInsetPt(tallest, pt float64) float64 {
 // execSummaryLayout is the measured natural geometry at one type scale.
 type execSummaryLayout struct {
 	leadSize, supportSize, numSize float64
+	bottomSize                     float64   // bottom-line size
 	rowPt                          []float64 // natural height per point row
 	writtenPt                      []float64 // the writer's own unshrunk height per point row
 	bottomPt                       float64   // bottom-line takeaway row height (0 = none)
@@ -708,7 +764,7 @@ func (l execSummaryLayout) writtenNatural() float64 {
 }
 
 // measureExecSummary measures every row at the given lead / support sizes.
-func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, leadSize, supportSize, areaW, rowGapPt float64, emphasis string, padPt float64) execSummaryLayout {
+func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, leadSize, supportSize, areaW, rowGapPt float64, emphasis string, bottomSize, padPt float64) execSummaryLayout {
 	trim := rowPadTrimPt(padPt)
 	usableW := areaW - ctx.Gap(execSummaryColGapPt)*float64(len(cols)-1)
 	colW := func(i int) float64 { return usableW * cols[i] / 100 }
@@ -724,6 +780,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 	stacked := execSummaryStacked(vals)
 	lay := execSummaryLayout{
 		leadSize:    leadSize,
+		bottomSize:  bottomSize,
 		supportSize: supportSize,
 		numSize:     math.Max(leadSize+8, 22),
 		rowPt:       make([]float64, len(vals.Points)),
@@ -759,7 +816,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 		lay.rowPt[i] = math.Ceil(math.Max(h, written))
 	}
 	if strings.TrimSpace(vals.BottomLine) != "" {
-		lay.bottomPt = TakeawayRowHeightPt(ctx, execSummaryTakeaway(vals.BottomLine, "", emphasis), areaW, rowGapPt)
+		lay.bottomPt = TakeawayRowHeightPt(ctx, execSummaryTakeaway(vals.BottomLine, "", emphasis, bottomSize), areaW, rowGapPt)
 	}
 	return lay
 }

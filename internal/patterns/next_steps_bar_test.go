@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-// The decisions are a flush accent rule beside unfilled dk1 text by default,
-// which overrides.takeaway_emphasis "bar" names; "band" is the dark neutral
-// band.
+// The decision cards are a 5% neutral tint behind dk1 text by default, which
+// overrides.takeaway_emphasis "bar" names; "band" is the dark neutral card
+// (go-slide-creator-8n3ai).
 func TestNextStepsDecisionsBarOverride(t *testing.T) {
 	p := &nextSteps{}
 	vals := p.ExemplarValues().(*NextStepsValues)
@@ -31,37 +31,22 @@ func TestNextStepsDecisionsBarOverride(t *testing.T) {
 		t.Errorf("takeaway_emphasis bar should be the default look")
 	}
 
+	// The last row is the last decision card: [numeral, text], both filled.
 	lastBand := band.Rows[len(band.Rows)-1]
 	wantFill, _ := TakeawayBandTone(ctx)
-	if len(lastBand.Cells) != 1 || string(lastBand.Cells[0].Shape.Fill) != string(wantFill) {
-		t.Fatalf("band decisions row should be one cell in the band tone, got %d cells", len(lastBand.Cells))
+	if len(lastBand.Cells) != 2 || string(lastBand.Cells[1].Shape.Fill) != string(wantFill) {
+		t.Fatalf("band decision card should be two cells in the band tone, got %d cells", len(lastBand.Cells))
 	}
-
 	lastBar := bar.Rows[len(bar.Rows)-1]
 	if len(lastBar.Cells) != 2 {
-		t.Fatalf("bar decisions row should be [rule, text], got %d cells", len(lastBar.Cells))
+		t.Fatalf("decision card should be [numeral, text], got %d cells", len(lastBar.Cells))
 	}
-	rule, text := lastBar.Cells[0], lastBar.Cells[1]
-	if string(rule.Shape.Fill) != `"`+ctx.DefaultAccent()+`"` || len(rule.Shape.Text) != 0 {
-		t.Errorf("the rule is a bare accent rect, got fill %s text %s", rule.Shape.Fill, rule.Shape.Text)
-	}
-	if len(text.Shape.Fill) != 0 && string(text.Shape.Fill) != `"none"` {
-		t.Errorf("the bar variant's text carries no fill, got %s", text.Shape.Fill)
+	num, text := lastBar.Cells[0], lastBar.Cells[1]
+	if string(num.Shape.Fill) != string(text.Shape.Fill) || string(text.Shape.Fill) == `"none"` || len(text.Shape.Fill) == 0 {
+		t.Errorf("the card is one tint across both cells, got %s / %s", num.Shape.Fill, text.Shape.Fill)
 	}
 	if !strings.Contains(string(text.Shape.Text), `"color":"dk1"`) {
-		t.Errorf("the asks are set in dk1 beside the rule: %s", text.Shape.Text)
-	}
-	// The rule takes a column of its own, 3pt wide, at the table's left edge.
-	var bandCols, barCols []float64
-	if err := json.Unmarshal(band.Columns, &bandCols); err != nil {
-		t.Fatal(err)
-	}
-	if err := json.Unmarshal(bar.Columns, &barCols); err != nil {
-		t.Fatal(err)
-	}
-	areaW, _ := sizingAreaPt(ctx)
-	if len(barCols) != len(bandCols)+1 || barCols[0]*areaW/100 < 2.5 || barCols[0]*areaW/100 > 3.5 {
-		t.Errorf("bar columns = %v (band columns %v), want a leading ~3pt rule column", barCols, bandCols)
+		t.Errorf("the decision is set in dk1: %s", text.Shape.Text)
 	}
 	// The schema names the override.
 	raw, _ := json.Marshal(p.Schema())
