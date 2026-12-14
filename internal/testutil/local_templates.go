@@ -50,7 +50,7 @@ func localTemplateFiles(templatesDir string) map[string]string {
 		if _, dup := files[name]; dup {
 			return
 		}
-		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() { //nolint:gosec // stat only; the path comes from the operator's own template directories
 			files[name] = path
 		}
 	}

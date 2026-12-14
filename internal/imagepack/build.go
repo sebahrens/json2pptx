@@ -470,6 +470,33 @@ type slidePic struct {
 	hasCrop bool
 }
 
+// setEmbed records the blip's r:embed relationship id.
+func (p *slidePic) setEmbed(attrs []xml.Attr) {
+	for _, a := range attrs {
+		if a.Name.Local == "embed" {
+			p.embed = a.Value
+		}
+	}
+}
+
+// setCrop records the a:srcRect l/t/r/b insets.
+func (p *slidePic) setCrop(attrs []xml.Attr) {
+	p.hasCrop = true
+	for _, a := range attrs {
+		v, _ := strconv.Atoi(a.Value)
+		switch a.Name.Local {
+		case "l":
+			p.crop[0] = v
+		case "t":
+			p.crop[1] = v
+		case "r":
+			p.crop[2] = v
+		case "b":
+			p.crop[3] = v
+		}
+	}
+}
+
 // slidePics lists the p:pic elements of a slide in document order with their
 // blip relationship id and a:srcRect.
 func slidePics(slideXML []byte) []slidePic {
@@ -489,26 +516,9 @@ func slidePics(slideXML []byte) []slidePic {
 			case t.Name.Local == "pic" && picDepth < 0:
 				picDepth, cur = depth, slidePic{}
 			case picDepth >= 0 && t.Name.Local == "blip":
-				for _, a := range t.Attr {
-					if a.Name.Local == "embed" {
-						cur.embed = a.Value
-					}
-				}
+				cur.setEmbed(t.Attr)
 			case picDepth >= 0 && t.Name.Local == "srcRect":
-				cur.hasCrop = true
-				for _, a := range t.Attr {
-					v, _ := strconv.Atoi(a.Value)
-					switch a.Name.Local {
-					case "l":
-						cur.crop[0] = v
-					case "t":
-						cur.crop[1] = v
-					case "r":
-						cur.crop[2] = v
-					case "b":
-						cur.crop[3] = v
-					}
-				}
+				cur.setCrop(t.Attr)
 			}
 		case xml.EndElement:
 			if picDepth == depth {

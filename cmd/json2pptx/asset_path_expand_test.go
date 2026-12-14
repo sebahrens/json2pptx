@@ -7,11 +7,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
-func testAssetEnv(goos, home string, vars map[string]string, existing ...string) assetPathEnv {
-	have := map[string]bool{}
-	for _, p := range existing {
-		have[p] = true
-	}
+func testAssetEnv(goos, home string, vars map[string]string) assetPathEnv {
 	return assetPathEnv{
 		goos: goos,
 		home: home,
@@ -23,7 +19,7 @@ func testAssetEnv(goos, home string, vars map[string]string, existing ...string)
 			GOOS:   goos,
 			Home:   home,
 			Getenv: func(k string) string { return vars[k] },
-			Exists: func(p string) bool { return have[p] },
+			Exists: func(string) bool { return false },
 		},
 	}
 }

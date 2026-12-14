@@ -138,9 +138,3 @@ func (e assetPathEnv) allowed(name string) bool {
 	}
 	return name == "HOME" || name == "BRAND_ASSETS" || strings.HasPrefix(name, "JSON2PPTX_")
 }
-
-// assetPathEnvAllowed reports whether $name may be expanded inside an asset
-// or template path on the running OS.
-func assetPathEnvAllowed(name string) bool {
-	return currentAssetPathEnv().allowed(name)
-}

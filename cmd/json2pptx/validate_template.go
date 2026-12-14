@@ -110,7 +110,7 @@ type validateTemplateCapabilites struct {
 // runValidateTemplate implements the validate-template subcommand.
 func runValidateTemplate() error {
 	fs := flag.NewFlagSet("validate-template", flag.ContinueOnError)
-	_ = metadataFlag(fs)
+	metadataFlag(fs)
 	strict := fs.Bool("strict", false, "fail on warnings, not just errors")
 	jsonOutput := fs.Bool("json", false, "output as JSON")
 	verbose := fs.Bool("verbose", false, "show placeholder details")

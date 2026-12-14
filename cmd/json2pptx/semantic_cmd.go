@@ -166,7 +166,7 @@ type semanticValidateEnvelope struct {
 // finding has error severity, which is exactly when "semantic render" would.
 func runSemanticValidate() error {
 	fs := flag.NewFlagSet("semantic validate", flag.ContinueOnError)
-	_ = metadataFlag(fs)
+	metadataFlag(fs)
 	specPath := fs.String("spec", "", "Path to the semantic deck spec (.yaml/.yml/.json); use - for stdin")
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")
 	templateName := fs.String("template", "", "Template to measure on; replaces the spec's meta.template for this run")
@@ -359,7 +359,7 @@ type semanticCompileEnvelope struct {
 // and exits non-zero.
 func runSemanticCompile() error {
 	fs := flag.NewFlagSet("semantic compile", flag.ContinueOnError)
-	_ = metadataFlag(fs)
+	metadataFlag(fs)
 	specPath := fs.String("spec", "", "Path to the semantic deck spec (.yaml/.yml/.json); use - for stdin")
 	output := fs.String("output", "-", "Where to write the output; use - for stdout")
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")
@@ -597,7 +597,7 @@ type semanticDiagnostic struct {
 // compact result (OK=false) to stdout and exit non-zero.
 func runSemanticRender() error {
 	fs := flag.NewFlagSet("semantic render", flag.ContinueOnError)
-	_ = metadataFlag(fs)
+	metadataFlag(fs)
 	specPath := fs.String("spec", "", "Path to the semantic deck spec (.yaml/.yml/.json); use - for stdin")
 	output := fs.String("output", "", "Output .pptx path (or directory); required")
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")

@@ -21,7 +21,7 @@ func TestEmbedHintsKeepsFileMode(t *testing.T) {
 	if err := os.WriteFile(p, raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Chmod(p, 0o644); err != nil {
+	if err := os.Chmod(p, 0o644); err != nil { //nolint:gosec // same: a world-readable file is the case under test
 		t.Fatal(err)
 	}
 	if err := EmbedHints(p, p, map[string]types.LayoutHint{}); err != nil {

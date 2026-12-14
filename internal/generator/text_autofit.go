@@ -158,6 +158,17 @@ func withFindingsCollector(findings *[]patterns.FitFinding, path string) autofit
 	}
 }
 
+// applyAuthoredTypography writes the author's own font size and paragraph
+// spacing, when given, before any fitting.
+func applyAuthoredTypography(shape *shapeXML, cfg *autofitConfig) {
+	if cfg.authoredFontSizeHPt > 0 {
+		applyFontSizeOverride(shape, cfg.authoredFontSizeHPt)
+	}
+	if cfg.authoredSpaceHPt > 0 {
+		applyParagraphSpace(shape, cfg.authoredSpaceHPt)
+	}
+}
+
 func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	cfg := autofitConfig{
 		readabilityMinScale: 62500, // 62.5% default
@@ -174,12 +185,7 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 		// nothing (go-slide-creator-du959).
 		return
 	}
-	if cfg.authoredFontSizeHPt > 0 {
-		applyFontSizeOverride(shape, cfg.authoredFontSizeHPt)
-	}
-	if cfg.authoredSpaceHPt > 0 {
-		applyParagraphSpace(shape, cfg.authoredSpaceHPt)
-	}
+	applyAuthoredTypography(shape, &cfg)
 	normalizeBodyTypography(shape, &cfg)
 	applyLeadParagraphSizes(shape, &cfg)
 

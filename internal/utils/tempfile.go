@@ -22,7 +22,7 @@ func CreateTempBeside(dir, base, dest string) (*os.File, error) {
 			return nil, err
 		}
 		name := filepath.Join(dir, "."+base+"."+hex.EncodeToString(b[:])+".tmp")
-		f, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o666)
+		f, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o666) //nolint:gosec // 0o666 before the umask is the point: the renamed file is as readable as one from os.Create
 		if errors.Is(err, os.ErrExist) {
 			continue
 		}

@@ -104,7 +104,7 @@ func LoadSetsFromDir(roots ...string) []string {
 			if err != nil {
 				continue
 			}
-			if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+			if st, err := os.Stat(dir); err != nil || !st.IsDir() { //nolint:gosec // stat only; dir comes from the operator's own icon-set directories
 				continue
 			}
 			if RegisterSet(name, confinedFS{dir: dir}) == nil {

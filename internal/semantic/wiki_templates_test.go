@@ -30,8 +30,8 @@ func TestWikiPagesNameOnlyEmbeddedTemplates(t *testing.T) {
 	// Where a page puts a template name: a `template: x` / `template:"x"` key,
 	// or a sentence that renders or authors "on `x`".
 	named := []*regexp.Regexp{
-		regexp.MustCompile("template:\\\\?\"([a-z][a-z0-9-]*)"),
-		regexp.MustCompile("(?m)^\\s*template: ([a-z][a-z0-9-]*)\\s*$"),
+		regexp.MustCompile(`template:\\?"([a-z][a-z0-9-]*)`),
+		regexp.MustCompile(`(?m)^\s*template: ([a-z][a-z0-9-]*)\s*$`),
 		regexp.MustCompile("(?:rendered|authored|render) on `([a-z][a-z0-9-]*)`"),
 	}
 	// Local-only names that have leaked into pages before.
