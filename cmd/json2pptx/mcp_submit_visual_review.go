@@ -21,6 +21,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
+	"github.com/sebahrens/json2pptx/internal/visualqa/deterministic"
 )
 
 // submit_visual_review records a host/manual reviewer's all-slide verdict for
@@ -413,6 +414,12 @@ func applyDeterministicGate(out *submitVisualReviewOutput, artifactSHA string) {
 	if !known {
 		return
 	}
+	// An approved review is the judgement a judgement-call blocker asks for:
+	// only what a look cannot overrule keeps the deck blocked
+	// (go-slide-creator-gpsyz).
+	if out.Status == visualReviewCompleteStatus {
+		gateReasons = hardGateReasons(gateReasons)
+	}
 	if len(gateReasons) > 0 {
 		if out.Status == visualReviewCompleteStatus {
 			out.Status = visualReviewBlockedStatus
@@ -421,6 +428,69 @@ func applyDeterministicGate(out *submitVisualReviewOutput, artifactSHA string) {
 	}
 	publishable := out.Status == visualReviewCompleteStatus
 	out.Publishable = &publishable
+}
+
+// hardGateReasons keeps the blocking reasons an approving visual review cannot
+// clear: content the engine refused or dropped, exemplar copy, and a quality
+// gate that failed on a P0/P1/substantive finding. A reason whose code is a
+// review-class advisory (type scale, composition, title shape, a share or
+// score floor lost on advisories) is a judgement call the reviewer has made.
+func hardGateReasons(reasons []string) []string {
+	var hard []string
+	for _, r := range reasons {
+		if !isJudgementGateReason(r) {
+			hard = append(hard, r)
+		}
+	}
+	return hard
+}
+
+func isJudgementGateReason(reason string) bool {
+	if reason == exemplarContentReason {
+		return false
+	}
+	code, _, _ := strings.Cut(reason, " ")
+	code = strings.TrimSuffix(code, ":")
+	if code == codeQualityGate {
+		return qualityGateLostOnJudgementOnly(reason)
+	}
+	if _, composition := deterministic.CompositionFaultWeight[code]; composition {
+		return code != patterns.ErrCodeContrastUnresolved
+	}
+	return judgementGateCodes[code]
+}
+
+var lostOnCodeRE = regexp.MustCompile(`(?:slide \d+ \(index \d+\)|deck) ([A-Z][A-Z_]+) -\d+`)
+
+// qualityGateLostOnJudgementOnly reports a QUALITY_GATE reason whose named
+// costliest findings are all judgement calls. A reason that names none (a
+// storyline or composition criterion) cannot be traced and stays blocking.
+func qualityGateLostOnJudgementOnly(reason string) bool {
+	matches := lostOnCodeRE.FindAllStringSubmatch(reason, -1)
+	if len(matches) == 0 {
+		return false
+	}
+	for _, m := range matches {
+		if !isJudgementGateReason(m[1]) {
+			return false
+		}
+	}
+	return true
+}
+
+// judgementGateCodes are advisory codes a reviewer who looked at the slide can
+// overrule: the look is the measurement they approximate.
+var judgementGateCodes = map[string]bool{
+	patterns.ErrCodeTypeHierarchyFlat: true,
+	patterns.ErrCodeTitleOrphan:       true,
+	patterns.ErrCodeTitleWraps:        true,
+	patterns.ErrCodeSlideUnderused:    true,
+	patterns.ErrCodeSparseFill:        true,
+	patterns.ErrCodeSparseLayout:      true,
+	patterns.ErrCodeSparsePlaceholder: true,
+	patterns.ErrCodeDeckMonotony:      true,
+	patterns.ErrCodeTitleNotAction:    true,
+	patterns.ErrCodeTitleTooLong:      true,
 }
 
 func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, error) {

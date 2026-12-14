@@ -2123,7 +2123,7 @@ Not a fit finding. The DeckSpec surfaces report it when the quality gate fails
 on a criterion no single finding accounts for: the structural score is under
 `min_score`, more than `max_topic_title_pct` of the slides lack an action
 title, the composition score is under `min_composition_score`, or more than
-`max_problem_slides_pct` of the slides carry findings. The message is the
+`max_problem_slides_pct` of the slides carry findings. A slide counts toward that share only for an actionable finding: warning/error, a substantive review defect or a composition fault. `SLIDE_UNDERUSED`, `SPARSE_*`, `TYPE_HIERARCHY_FLAT`, `TITLE_ORPHAN` and the other infos never count, and a deck of fewer than 12 slides needs at least five such slides as well as the percentage (go-slide-creator-gpsyz). An approving `submit_visual_review` clears a gate reason whose findings are judgement calls (type scale, title shape, airiness, composition faults, a score or share lost on those); P0/P1/substantive reasons, content drops and exemplar copy keep `reviewed_deterministic_blockers`. The message is the
 gate's own sentence (a score reason ends `(lost on: slide N (index i) CODE -points: <fix>; ...)`, the three costliest findings, each with its remedy; the problem-slide-share and substantive-review reasons carry the same list when the score reason does not) followed by the advisories counted (the first six); every
 other gate failure is carried by the finding that caused it
 (go-slide-creator-x9rhq). `evidence.criterion` names the criterion
@@ -3043,6 +3043,8 @@ figures and 14pt card subheads. Restore the intended hierarchy.
 A placeholder whose role is `stat` (a display numeral), `section_number`, `eyebrow` or footer-family chrome is not body text: it never sets the body size here, nor in `validate-template`'s `Content title larger than body` (go-slide-creator-fp84f).
 
 DeckSpec slides (every kind but `raw_json2pptx`) do not raise the grid-heading variant: a kind's compiler owns the heading size (next_steps sets its bold "Decisions requested" lines at the 18pt of the plain action rows, apart by the accent rule; chart_insight and photo_grid size the heading a step above the body), so the author has no lever; the pattern owner fixes the sizes.
+
+The message quotes the measured sizes and the patch ("set the heading to at least N pt or the prose to at most M pt"). What the diagnostics hide on a kind slide is not charged either: the score, `quality.slide_scores[].issues` and the gate leave it out, so a deck is never failed on a finding no diagnostic names, and it never makes a slide a problem slide (go-slide-creator-gpsyz).
 
 ### `PANE_FILL_IMBALANCE`
 

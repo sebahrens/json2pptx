@@ -986,7 +986,9 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	// (go-slide-creator-oh3qr).
 	policy := newFindingPolicy(ir)
 	policy.applyWaivers(diags)
-	gateFit := policy.gateFindings(fit)
+	// A finding the author holds no lever for is not charged to the author: it
+	// is not listed, so it must not cost points either (go-slide-creator-gpsyz).
+	gateFit := withoutNoLeverFindings(ir, policy.gateFindings(fit))
 
 	var warnings []string
 	warnings = append(warnings, rr.GridDiagWarnings...)
