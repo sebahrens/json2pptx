@@ -423,7 +423,11 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 	if isDrawnContentBase(canonical) {
 		candidates = preferDeckTitleStyle(preferPlainCanvas(candidates), layouts)
 	}
-	candidates = preferPrimaryMaster(candidates, layouts)
+	if canonical == "title" || canonical == "section" || canonical == "closing" {
+		candidates = preferArtwork(candidates, layouts)
+	} else {
+		candidates = preferPrimaryMaster(candidates, layouts)
+	}
 	if slices.Contains(rule.requireTags, "two-column") {
 		candidates = preferTextColumnHosts(candidates)
 	}
@@ -443,6 +447,29 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		}
 	}
 	return best.ID, true
+}
+
+// preferArtwork binds a cover, divider or closing to the candidate that carries
+// the most template artwork (a picture, a graphic block or a gradient page on a
+// readable ground), wherever its master sits: a designer's multi-master
+// template keeps its branded title layouts on their own masters. With no
+// artwork among the candidates the deck stays on the primary master as before
+// (go-slide-creator-qoirm).
+func preferArtwork(candidates, all []types.LayoutMetadata) []types.LayoutMetadata {
+	best := 0.0
+	for _, c := range candidates {
+		best = max(best, layoutArtwork(c))
+	}
+	if best <= 0 {
+		return preferPrimaryMaster(candidates, all)
+	}
+	var out []types.LayoutMetadata
+	for _, c := range candidates {
+		if layoutArtwork(c) == best {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // preferTextColumnHosts keeps the candidates that are plain pairs of text

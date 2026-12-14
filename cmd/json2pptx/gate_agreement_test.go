@@ -61,8 +61,8 @@ func TestAutoRepairGatePreservesShipOnlyCriteria(t *testing.T) {
 			name: "problem slide share", reason: "max_problem_slides_pct",
 			score: &deterministic.DeckScore{
 				OverallScore: 90,
-				PerSlide:     make([]deterministic.SlideScore, 6),
-				Summary:      deterministic.DeckSummary{ProblemSlidesCount: 3},
+				PerSlide:     make([]deterministic.SlideScore, 12), // a 12-slide deck: small decks also need gateMinProblemSlides
+				Summary:      deterministic.DeckSummary{ProblemSlidesCount: 6},
 			},
 		},
 	}

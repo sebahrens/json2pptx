@@ -212,6 +212,8 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	// layout's <p:bg> and the master's. A gradient, photo, translucent or
 	// bgRef-into-non-solid canvas is unknown and must not fall through to a
 	// colour underneath (go-slide-creator-6td35).
+	art := NewLayoutArt(data, masterData, filename, masterPartPath, reader.ReadFile, themeColors, slideW, slideH)
+	layoutMeta.ArtShare = art.ArtworkShare(slideW, slideH)
 	switch canvas := ResolveCanvas(data, masterData, slideW, slideH); canvas.Kind {
 	case BackgroundUnknown:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
@@ -222,7 +224,6 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		// A picture drawn by a group of layout shapes under the title leaves
 		// the page colour no description of what the text sits on
 		// (go-slide-creator-0mosv).
-		art := NewLayoutArt(data, masterData, filename, masterPartPath, reader.ReadFile, themeColors, slideW, slideH)
 		if art.TitleOnPicture(layoutMeta.Placeholders) {
 			layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
 			layoutMeta.BackgroundUnknown = true

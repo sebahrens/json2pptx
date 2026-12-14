@@ -424,6 +424,11 @@ type LayoutMetadata struct {
 	// exclusions from content; a takeaway band or source line drawn across
 	// one is a collision the binder avoids.
 	RuleRegions []DecorRegion `json:"-"`
+	// ArtShare is the share of the slide the layout's artwork covers: pictures,
+	// picture or gradient backgrounds and graphic blocks, not a plain page
+	// colour and not logo-sized marks (template.LayoutArt.ArtworkShare). It
+	// ranks the title-type layouts a cover or closing can bind to.
+	ArtShare float64 `json:"-"`
 	// BusyBackground is true when the layout's artwork is spread over the
 	// page (picture cut-outs in every corner, a busy background picture), so
 	// no content frame keeps clear of it.

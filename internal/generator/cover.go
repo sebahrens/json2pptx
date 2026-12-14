@@ -442,6 +442,7 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 		parts = append(parts, xml)
 	}
 	if b := plan.byline; b != nil {
+		b.rect = ctx.bylineClearOfArtwork(b.rect, ctx.slideContentMap[slideNum].LayoutID)
 		color := pptx.SchemeFill("tx1")
 		if b.colorHex != "" {
 			color = pptx.SolidFill(b.colorHex)
@@ -459,4 +460,43 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 		parts = append(parts, xml)
 	}
 	return insertRawShapes(slideData, parts)
+}
+
+// bylineClearOfArtwork keeps a cover byline or section line off the artwork the
+// layout draws (go-slide-creator-qoirm): a rect that crosses a picture or panel
+// stops short of it on the side the artwork is on, else moves under it. The rect
+// is returned unchanged when it clears the artwork already or no way of
+// clearing it leaves a usable line.
+func (ctx *singlePassContext) bylineClearOfArtwork(r pptx.RectEmu, layoutID string) pptx.RectEmu {
+	minW := ctx.slideWidth / 5
+	for _, a := range withoutFooterRules(ctx.footerObstaclesForLayout(layoutID)) {
+		a.box = uprightBox(a.box)
+		if a.kind == footerArtFill && a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
+			continue // the page's own colour
+		}
+		ax0, ay0 := a.box.Offset.X, a.box.Offset.Y
+		ax1, ay1 := ax0+a.box.Extent.CX, ay0+a.box.Extent.CY
+		if len(a.outline) > 0 {
+			ax0, ay0 = int64(a.outline[0].x), int64(a.outline[0].y)
+			ax1, ay1 = ax0, ay0
+			for _, pt := range a.outline {
+				ax0, ay0, ax1, ay1 = min(ax0, int64(pt.x)), min(ay0, int64(pt.y)), max(ax1, int64(pt.x)), max(ay1, int64(pt.y))
+			}
+		}
+		ox := min(r.X+r.CX, ax1) - max(r.X, ax0)
+		oy := min(r.Y+r.CY, ay1) - max(r.Y, ay0)
+		if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
+			continue
+		}
+		leftFree, rightFree := ax0-footerArtGap-r.X, r.X+r.CX-(ax1+footerArtGap)
+		switch {
+		case leftFree >= minW && leftFree >= rightFree:
+			r.CX = leftFree
+		case rightFree >= minW:
+			r.CX, r.X = rightFree, ax1+footerArtGap
+		case ay1+footerArtGap+r.CY <= ctx.slideHeight-ctx.slideHeight/20:
+			r.Y = ay1 + footerArtGap
+		}
+	}
+	return r
 }

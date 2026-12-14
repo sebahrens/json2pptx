@@ -112,7 +112,7 @@ func plainListValues(items []PlainListItem) (json.RawMessage, bool) {
 	}
 	values := execSummaryValues{Points: make([]execSummaryPoint, len(items))}
 	for i, it := range items {
-		values.Points[i] = execSummaryPoint{Lead: it.Lead, Support: it.Support}
+		values.Points[i] = execSummaryPoint(it)
 	}
 	encoded, err := json.Marshal(values)
 	if err != nil {

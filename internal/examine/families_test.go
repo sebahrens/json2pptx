@@ -55,7 +55,7 @@ func TestEveryLayoutFamilyListsTheKindsItsLayoutsTake(t *testing.T) {
 		t.Fatalf("families = %+v", families)
 	}
 	for _, f := range families {
-		if !slices.Contains(f.Kinds, "next_steps") || !slices.Contains(f.Kinds, "executive_summary") {
+		if !slices.Contains(f.Kinds, "next_steps") || !slices.Contains(f.Kinds, "executive_summary") || !slices.Contains(f.Kinds, "plain_list") {
 			t.Errorf("family %s lists kinds %v, want the plain-text kinds its page takes", f.Name, f.Kinds)
 		}
 	}

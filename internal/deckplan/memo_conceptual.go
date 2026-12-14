@@ -158,7 +158,7 @@ var raciScore = map[string]string{"responsible and accountable": "R/A", "account
 // raciSlot reads "Activity: <role> responsible and accountable; <role>
 // consulted; ..." entries into a responsibility matrix (activities by roles).
 // It reports false unless every entry is a colon lead plus whole role/word
-// clauses, with 2-9 roles over 3-10 activities (go-slide-creator-1284x).
+// clauses, with 2-12 roles over 3-10 activities (go-slide-creator-1284x).
 func (b *memoSlotBuilder) raciSlot() (deckSpecSlotDef, bool) {
 	if b.n < 3 || b.n > 10 {
 		return deckSpecSlotDef{}, false

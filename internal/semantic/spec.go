@@ -189,7 +189,7 @@ type PageNumbersSpec struct {
 	Enabled *bool `json:"enabled,omitempty" yaml:"enabled,omitempty"`
 	// Format supports {current} and {total} (e.g. "{current} / {total}").
 	Format string `json:"format,omitempty" yaml:"format,omitempty"`
-	// Skip lists slide types that show no page number (default: title, closing).
+	// Skip lists what shows no page number (default: title, closing).
 	Skip []string `json:"skip,omitempty" yaml:"skip,omitempty"`
 }
 

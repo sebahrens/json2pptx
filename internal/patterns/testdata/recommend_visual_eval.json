@@ -7,6 +7,8 @@
     {"intent": "Who is responsible, accountable, consulted and informed for four activities", "expect": ["raci-matrix"], "must": true},
     {"intent": "Appetite levels from zero tolerance to open with examples at each level", "expect": ["spectrum"], "must": true},
     {"intent": "Status of five workstreams in red amber green", "expect": ["status-board"], "must": true},
+    {"intent": "Readiness of each workstream as a RAG matrix across scope, delivery and controls, with an owner and a trend", "expect": ["status-board"], "must": true},
+    {"intent": "RAG status table for the transition workstreams with a one-line comment each", "expect": ["status-board"], "must": true},
     {"intent": "a swimlane process across three teams", "expect": ["swimlane"], "must": true},
     {"intent": "a Gantt plan for 6 workstreams", "expect": ["gantt"], "must": true},
     {"intent": "a comparison of three vendors on five criteria with a recommendation", "expect": ["table-highlight"], "must": true},

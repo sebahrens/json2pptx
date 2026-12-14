@@ -353,6 +353,19 @@ func mcpValidateDeckSpecTool() mcp.Tool {
 	})...))
 }
 
+// validateDeckSpecArgs reads validate_deck_spec's strictness, template and
+// template_path arguments.
+func validateDeckSpecArgs(request mcp.CallToolRequest) (strictness semantic.Strictness, argTemplate, rawTemplatePath string, errRes *mcp.CallToolResult) {
+	if strictness, errRes = semanticStrictArg("validate_deck_spec", request); errRes != nil {
+		return
+	}
+	if argTemplate, _, errRes = semanticOptionalString("validate_deck_spec", "template", request); errRes != nil {
+		return
+	}
+	rawTemplatePath, _, errRes = semanticOptionalString("validate_deck_spec", "template_path", request)
+	return
+}
+
 func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	src, errRes := mc.resolveSpecSource("validate_deck_spec", request)
 	if errRes != nil {
@@ -375,15 +388,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		}
 	}
 	data, filename := src.Data, src.Filename
-	strictness, errRes := semanticStrictArg("validate_deck_spec", request)
-	if errRes != nil {
-		return errRes, nil
-	}
-	argTemplate, _, errRes := semanticOptionalString("validate_deck_spec", "template", request)
-	if errRes != nil {
-		return errRes, nil
-	}
-	rawTemplatePath, _, errRes := semanticOptionalString("validate_deck_spec", "template_path", request)
+	strictness, argTemplate, rawTemplatePath, errRes := validateDeckSpecArgs(request)
 	if errRes != nil {
 		return errRes, nil
 	}

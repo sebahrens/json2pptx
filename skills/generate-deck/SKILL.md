@@ -54,7 +54,7 @@ signatures and text budgets (DECKSPEC.md) and `preview: true` each example
 as a rendered image. Then call `validate_deck_spec`,
 `render_deck_spec`, `render_deck_thumbnails`, and `submit_visual_review`.
 Edit the spec at a finding's `path`, send a `patch_verified` `next_tool_call`
-as given, and repeat ([FINDINGS.md](FINDINGS.md)). For a specific template page, kind `layout_page`; to steer kinds onto a brought template's pages, `meta.layout_map` (WORKFLOW.md). For a visual no kind
+as given, and repeat ([FINDINGS.md](FINDINGS.md)). For a specific template page, kind `layout_page`; to steer kinds, `meta.layout_map` (`[]` keeps synthesized pages; WORKFLOW.md). For a visual no kind
 covers (gantt, swimlane, ...), a `recommend_visual` candidate carries
 `data_contract` and a runnable `next_tool_call` (`render_deck_spec` with a
 `raw_json2pptx` slide); rewrite its sample content first (TOOLS.md).

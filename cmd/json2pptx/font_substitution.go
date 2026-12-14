@@ -95,7 +95,7 @@ func previewFontFindings(theme types.ThemeInfo, layouts []types.LayoutMetadata) 
 	}
 	named := make([]string, 0, maxPreviewFontsNamed)
 	for i := 0; i < len(fonts) && i < maxPreviewFontsNamed; i++ {
-		named = append(named, fmt.Sprintf("%q (previewed as %q)", fonts[i], standIns[i]))
+		named = append(named, fmt.Sprintf("%q (measured as %q)", fonts[i], standIns[i]))
 	}
 	more := ""
 	if len(fonts) > maxPreviewFontsNamed {
@@ -104,7 +104,7 @@ func previewFontFindings(theme types.ThemeInfo, layouts []types.LayoutMetadata) 
 	return []patterns.FitFinding{{
 		ValidationError: patterns.ValidationError{
 			Code: patterns.ErrCodeFontSubstitutedInPreview, Path: "",
-			Message: fmt.Sprintf("template font %s%s is not installed here: previews show a stand-in, PowerPoint shows the real one. Not a defect of the deck; leave room on tight lines",
+			Message: fmt.Sprintf("template font %s%s is not installed here: fit is measured with the stand-in, and the preview renderer picks its own face for each run, so one slide can show a serif title and the next a sans. PowerPoint shows the real font. Not a defect of the deck; leave room on tight lines",
 				strings.Join(named, ", "), more),
 		},
 		Action: "review",
