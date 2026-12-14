@@ -169,6 +169,11 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	if shape.TextBody == nil || shape.TextBody.BodyProperties == nil {
 		return
 	}
+	if cfg.isTitle && hiddenTitleShape(shape) {
+		// The text stays for the outline; a frame off the slide is fitted to
+		// nothing (go-slide-creator-du959).
+		return
+	}
 	if cfg.authoredFontSizeHPt > 0 {
 		applyFontSizeOverride(shape, cfg.authoredFontSizeHPt)
 	}

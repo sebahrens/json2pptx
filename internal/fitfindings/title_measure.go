@@ -79,7 +79,9 @@ func AuthoredTitlePlaceholder(ph *types.PlaceholderInfo, content *deckinput.Cont
 // MeasureTitleInPlaceholder measures title text against a title placeholder's
 // resolved bounds and inherited style (size, caps, line spacing).
 func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTitle ...bool) TitleMeasurement {
-	if ph == nil || text == "" || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
+	if ph == nil || text == "" || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 || generator.HiddenTitlePlaceholder(ph) {
+		// A title placeholder off the slide is fitted to nothing
+		// (go-slide-creator-du959).
 		return TitleMeasurement{}
 	}
 	in := generator.TitleFitInputForPlaceholder(text, ph)
@@ -309,6 +311,9 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 // two lines at the size generation writes (go-slide-creator-d830i), otherwise
 // the informational title_wraps notice measured at that same size.
 func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m TitleMeasurement, layouts []types.LayoutMetadata) *patterns.FitFinding {
+	if generator.HiddenTitlePlaceholder(ph) {
+		return nil
+	}
 	renderedHPt := m.RenderedSizeHPt(effectivePh.FontSize)
 	if m.OK && SlideQualifiesForDuplicateTitleCheck(*slide) && SlideCarriesArgument(*slide, layouts...) {
 		if f := TitleTooLongFinding(path, title, ph.FontFamily, effectivePh.TextCaps, renderedHPt, ph.Bounds.Width); f != nil {

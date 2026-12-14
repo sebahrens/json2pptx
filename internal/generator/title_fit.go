@@ -382,6 +382,21 @@ func TitleCapacityPerLine(in TitleFitInput, minScalePct int) int {
 	return lo
 }
 
+// HiddenTitlePlaceholder reports a title placeholder that is not on the slide:
+// its frame ends at or above the top edge (a Quote or Statement layout parks
+// the title there). The text is still written, for the outline and screen
+// readers, but nobody sees the frame, so no fit is measured against it
+// (go-slide-creator-du959).
+func HiddenTitlePlaceholder(ph *types.PlaceholderInfo) bool {
+	return ph != nil && ph.Bounds.Height > 0 && ph.Bounds.Y+ph.Bounds.Height <= 0
+}
+
+// hiddenTitleShape is HiddenTitlePlaceholder for the shape being written.
+func hiddenTitleShape(shape *shapeXML) bool {
+	t := shape.ShapeProperties.Transform
+	return t != nil && t.Extent.CY > 0 && t.Offset.Y+t.Extent.CY <= 0
+}
+
 // TitleFitInputForPlaceholder builds the measured-fit input for title text in a
 // resolved title placeholder: its bounds plus the inherited style (size,
 // all-caps, line spacing) and resolved font.
