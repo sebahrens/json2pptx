@@ -273,6 +273,7 @@ func (bc *BarChart) Draw(data ChartData) error {
 		return bc.drawHorizontal(data)
 	}
 	bc.applyLabelledMode(data)
+	bc.config.MarginRight += referenceLabelRightMargin(bc.builder, data, bc.config.Stacked)
 
 	b := bc.builder
 	p := bc.planLayout(data)
