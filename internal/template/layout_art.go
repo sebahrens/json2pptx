@@ -148,6 +148,27 @@ func (a *LayoutArt) ArtworkShare(slideW, slideH int64) float64 {
 	return math.Min(sum, 1)
 }
 
+// Ink is the frame of every shape the layout paints other than the page colour
+// and a picture or gradient spanning the page, each clipped to the slide: the
+// area a cover's text has to stay clear of. Unlike ArtworkShare it keeps marks
+// smaller than a logo threshold, since a byline can run into those too.
+func (a *LayoutArt) Ink(slideW, slideH int64) []types.DecorRegion {
+	if a == nil || slideW <= 0 || slideH <= 0 {
+		return nil
+	}
+	total := float64(slideW) * float64(slideH)
+	var out []types.DecorRegion
+	for _, p := range a.paints {
+		x0, y0 := math.Max(p.x, 0), math.Max(p.y, 0)
+		x1, y1 := math.Min(p.x+p.cx, float64(slideW)), math.Min(p.y+p.cy, float64(slideH))
+		if x1 <= x0 || y1 <= y0 || (x1-x0)*(y1-y0)/total >= maxGroundShare {
+			continue
+		}
+		out = append(out, types.DecorRegion{Source: "layout", Name: "ink", X: int64(x0), Y: int64(y0), Width: int64(x1 - x0), Height: int64(y1 - y0)})
+	}
+	return out
+}
+
 // NewLayoutArt flattens a layout's artwork and, unless the layout hides master
 // shapes, its master's beneath it. read fetches a package part by path.
 func NewLayoutArt(layoutXML, masterXML []byte, layoutPath, masterPath string, read func(string) ([]byte, error), colors []types.ThemeColor, slideW, slideH int64) *LayoutArt {

@@ -436,6 +436,9 @@ func resolveSlideCanonicalLayout(slide *SlideInput, layouts []types.LayoutMetada
 		if requested == "content" {
 			resolved = wideCompositionHost(*slide, resolved, layouts)
 		}
+		if requested == "title" {
+			resolved = bindCoverLayout(*slide, resolved, layouts)
+		}
 		slide.LayoutID = resolved
 		if percent != 0 {
 			slide.ColumnBaseLayoutID = resolved

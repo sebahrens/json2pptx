@@ -232,8 +232,18 @@ func (ctx *singlePassContext) bylineBelowSubtitle(shapes []shapeXML, spec SlideS
 	// A subtitle slot narrower than the title would wrap the line: it takes the
 	// title's span, as the subtitle itself does.
 	for i := range shapes {
-		if t := shapes[i].ShapeProperties.Transform; isTitleShape(&shapes[i]) && t != nil && t.Extent.CX > box.Extent.CX {
+		t := shapes[i].ShapeProperties.Transform
+		if !isTitleShape(&shapes[i]) || t == nil {
+			continue
+		}
+		if t.Extent.CX > box.Extent.CX {
 			box.Offset.X, box.Extent.CX = t.Offset.X, t.Extent.CX
+		}
+		// A title set below its subtitle ends the cover's text: the line goes
+		// under the title, not across it.
+		if !isTitle && t.Offset.Y >= textBottom && shapes[i].TextBody != nil {
+			_, titleBottom := subtitleTextExtent(&shapes[i], shapePlainText(&shapes[i]), ctx.themeForLayout(spec.LayoutID).bodyFont, 11)
+			textBottom = max(textBottom, titleBottom)
 		}
 	}
 	byline := keepDatesTogether(spec.Byline)

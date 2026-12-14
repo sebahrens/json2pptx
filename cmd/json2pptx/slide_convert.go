@@ -181,6 +181,9 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 			warnings = append(warnings, fallbackWarning)
 		}
 
+		if slideDef.Type == types.SlideTypeTitle {
+			resolvedID = bindCoverLayout(slide, resolvedID, layouts)
+		}
 		slide.LayoutID = resolvedID
 		usedLayouts[resolvedID]++
 
