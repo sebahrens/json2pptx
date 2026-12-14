@@ -35,7 +35,7 @@ func loneRowGrid(rowPt float64) *Grid {
 }
 
 // A lone content-sized row marked ComposeGrow is grown into the free height:
-// to 74% of the area, at most 3.2x the height its content needs. The shapes
+// to 88% of the area, at most 4x the height its content needs. The shapes
 // take the whole grown row and their text keeps the place it had (a larger
 // inset_top), so no text is stretched, the dividers span the band and the
 // tiles are as tall as the band (go-slide-creator-i7yju, go-slide-creator-v0q2z).
@@ -46,8 +46,8 @@ func TestComposeGrowsALoneRow(t *testing.T) {
 		rowPt      float64
 		wantCellPt float64
 	}{
-		{"capped by 3.2x its content", 80, 256},
-		{"capped by 74% of the area", 150, 296},
+		{"capped by 4x its content", 80, 320},
+		{"capped by 88% of the area", 150, 352},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			plain := loneRowGrid(tc.rowPt)
@@ -110,11 +110,11 @@ func TestComposeGrowLeavesOtherBlocksAlone(t *testing.T) {
 		t.Errorf("two-row block grew from %d to %d EMU", want, got)
 	}
 
-	dense := loneRowGrid(320)
+	dense := loneRowGrid(360)
 	want = height(dense)
 	dense.ComposeGrow = true
 	if got := height(dense); got != want {
-		t.Errorf("dense row (80%% of the area) grew from %d to %d EMU", want, got)
+		t.Errorf("dense row (90%% of the area) grew from %d to %d EMU", want, got)
 	}
 
 	if plain >= PtToEMU(180)-12700 {

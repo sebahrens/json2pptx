@@ -40,14 +40,14 @@ import (
 const (
 	// ComposeSparseFill is the share of the area under which a content-sized
 	// block counts as sparse.
-	ComposeSparseFill = 0.75
+	ComposeSparseFill = 0.88
 	// ComposeOpticalTop is the share of the spare height left above a sparse
 	// block: slightly above the geometric centre, where a block reads as
 	// centred under a title.
 	ComposeOpticalTop = 0.45
 	// composeMaxFill is the largest share of the area a stepped block may
 	// take: stepping up must leave the block content-sized, not full.
-	composeMaxFill = 0.85
+	composeMaxFill = 0.95
 	// composeFigureScale grows display figures (KPI values, step numerals),
 	// which sit off the word steps; composeFigureMaxPt is the KPI step's top.
 	composeFigureScale = 1.2
@@ -69,8 +69,8 @@ const (
 	// row's cells are unpainted, so its surplus is air between hairlines, and
 	// 1.8x is what a row of six one-line KPIs needs to leave under a third of
 	// a tall content area beneath it on every shipped template.
-	composeGrowFill = 0.74
-	composeGrowMax  = 3.2
+	composeGrowFill = 0.88
+	composeGrowMax  = 4.0
 	// composeBandTarget is the share of the area a band-scaled block
 	// (Grid.ComposeBand) is grown to leave under it: clear of the lower
 	// third a slide may not leave empty: 0.20 puts a lone flow at about 64% of
@@ -95,7 +95,7 @@ const (
 	// less: set at the optical centre it then leaves about a seventh of the
 	// area above it and a sixth under it, the margins a dense block has.
 	// Its rows grow at most composeBandMaxScale, the same limit a band has.
-	composeZoomFill = 0.78
+	composeZoomFill = 0.9
 	// composeZoomTwoStepMin is the row growth from which the exhibit's type
 	// may take two steps instead of one (12→18pt is 1.5x): type follows the
 	// rows, it does not outgrow them.

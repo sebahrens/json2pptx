@@ -109,18 +109,18 @@ func TestComposeZoomCaps(t *testing.T) {
 		t.Errorf("one-size block zoomed to %s, want every label at the 18pt lead step", got)
 	}
 
-	// 120 + 4 + 160 = 284pt: 71% of the area, at the target already.
-	full := headedColumnsGrid(3, 120, 160, "Three short words")
+	// 150 + 4 + 206 = 360pt: 90% of the area, at the target already.
+	full := headedColumnsGrid(3, 150, 206, "Three short words")
 	_, t0, b0 := resolvedBlock(t, full)
-	fullZoom := headedColumnsGrid(3, 120, 160, "Three short words")
+	fullZoom := headedColumnsGrid(3, 150, 206, "Three short words")
 	fullZoom.ComposeZoom = true
 	_, t1, b1 := resolvedBlock(t, fullZoom)
 	if (b1 - t1) > (b0-t0)+PtToEMU(1) {
 		t.Errorf("a block at the target grew from %dpt to %dpt", (b0-t0)/12700, (b1-t1)/12700)
 	}
 
-	// 150 + 4 + 180 = 334pt: 83.5% of the area is dense and keeps its sizes.
-	dense := headedColumnsGrid(3, 150, 180, "Three short words")
+	// 160 + 4 + 216 = 380pt: 95% of the area is dense and keeps its sizes.
+	dense := headedColumnsGrid(3, 160, 216, "Three short words")
 	dense.ComposeZoom = true
 	res, _, _ = resolvedBlock(t, dense)
 	if got := sizesOf(res); got != "14,14,14,12,12,12" {

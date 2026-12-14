@@ -604,8 +604,8 @@ const (
 	// chevronGrowHeightFrac is the chevron row's cap in a grown strip, and
 	// chevronGrowFillFrac the share of the area the chevrons and their
 	// descriptions may need there.
-	chevronGrowHeightFrac = 0.42
-	chevronGrowFillFrac   = 0.80
+	chevronGrowHeightFrac = 0.5
+	chevronGrowFillFrac   = 0.95
 	// chevronMinHeightPt keeps a two-line (number + label) chevron legible:
 	// an 11pt number and a 13pt label at 1.2 line height plus the uniform
 	// top and bottom shape margin.
