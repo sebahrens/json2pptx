@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
 	"os"
 	"path/filepath"
 	"slices"
@@ -1925,7 +1924,7 @@ func resolveIconSVGThemed(spec *shapegrid.IconSpec, themeColors []types.ThemeCol
 			return nil, fmt.Errorf("custom icon %q: %w", spec.Path, err)
 		}
 		if spec.Fill != "" {
-			svgData = applyIconFill(svgData, spec.Fill)
+			svgData = icons.Recolor(svgData, spec.Fill)
 		}
 		return svgData, nil
 	}
@@ -1936,7 +1935,7 @@ func resolveIconSVGThemed(spec *shapegrid.IconSpec, themeColors []types.ThemeCol
 		return nil, err
 	}
 	if spec.Fill != "" {
-		svgData = applyIconFill(svgData, spec.Fill)
+		svgData = icons.Recolor(svgData, spec.Fill)
 	}
 	return svgData, nil
 }
@@ -2007,95 +2006,9 @@ func resolveIconFillHex(fill string, themeColors []types.ThemeColor, clrMap map[
 	return normalizeSVGHexColor(resolveColorRefToHexMapped(fill, themeColors, clrMap))
 }
 
-// normalizeSVGHexColor validates a "#RGB" / "#RRGGBB" / "#RRGGBBAA" string (or
-// the bare-hex equivalent) and returns it as "#RRGGBB" (alpha dropped).
-// Returns "" for anything that is not a hex color.
-func normalizeSVGHexColor(s string) string {
-	h := strings.TrimPrefix(strings.TrimSpace(s), "#")
-	switch len(h) {
-	case 3:
-		h = string([]byte{h[0], h[0], h[1], h[1], h[2], h[2]})
-	case 6:
-	case 8:
-		h = h[:6]
-	default:
-		return ""
-	}
-	for _, c := range h {
-		if !strings.ContainsRune("0123456789abcdefABCDEF", c) {
-			return ""
-		}
-	}
-	return "#" + strings.ToUpper(h)
-}
-
-// applyIconFill recolors an SVG icon by replacing color attributes on the root <svg> element.
-//
-// Outline icons (Lucide/Tabler) use fill="none" + stroke="currentColor":
-//   - stroke="currentColor" is replaced with stroke="<color>"
-//   - fill="none" is kept as-is (outline icons should remain unfilled)
-//
-// Filled icons use fill="currentColor":
-//   - fill="currentColor" is replaced with fill="<color>"
-//
-// This avoids creating duplicate attributes (invalid XML that LibreOffice rejects).
-func applyIconFill(svgData []byte, fill string) []byte {
-	// Only concrete hex colors are valid SVG paint here. Scheme names must be
-	// resolved against the template theme first (resolveIconSVGThemed); any
-	// other value is ignored so the icon keeps its currentColor paint rather
-	// than being rendered invisible by an invalid attribute.
-	fill = normalizeSVGHexColor(fill)
-	if fill == "" {
-		return svgData
-	}
-	s := string(svgData)
-	// Find the opening <svg tag
-	svgStart := strings.Index(s, "<svg")
-	if svgStart < 0 {
-		return svgData
-	}
-	// Find the end of the opening tag
-	closeIdx := strings.Index(s[svgStart:], ">")
-	if closeIdx < 0 {
-		return svgData
-	}
-	tagEnd := svgStart + closeIdx
-
-	// Extract just the opening <svg ...> tag for attribute replacement
-	tag := s[svgStart:tagEnd]
-	modified := false
-
-	// Escape fill for safe insertion as an XML attribute value.
-	escapedFill := html.EscapeString(fill)
-
-	// Replace stroke="currentColor" so outline icons show the requested color
-	if i := strings.Index(tag, ` stroke="currentColor"`); i >= 0 {
-		tag = tag[:i] + fmt.Sprintf(` stroke="%s"`, escapedFill) + tag[i+len(` stroke="currentColor"`):]
-		modified = true
-	}
-
-	// Replace fill="currentColor" for filled icons
-	if i := strings.Index(tag, ` fill="currentColor"`); i >= 0 {
-		tag = tag[:i] + fmt.Sprintf(` fill="%s"`, escapedFill) + tag[i+len(` fill="currentColor"`):]
-		modified = true
-	}
-
-	// If no currentColor attributes were found, insert fill as attribute
-	// (but don't duplicate an existing fill attribute)
-	if !modified {
-		if i := strings.Index(tag, ` fill="`); i >= 0 {
-			// Replace existing fill value
-			end := strings.Index(tag[i+7:], `"`)
-			if end >= 0 {
-				tag = tag[:i] + fmt.Sprintf(` fill="%s"`, escapedFill) + tag[i+7+end+1:]
-			}
-		} else {
-			tag = tag + fmt.Sprintf(` fill="%s"`, escapedFill)
-		}
-	}
-
-	return []byte(s[:svgStart] + tag + s[tagEnd:])
-}
+// normalizeSVGHexColor validates a hex colour and returns it as "#RRGGBB"
+// ("" for anything else); see icons.NormalizeHex.
+func normalizeSVGHexColor(s string) string { return icons.NormalizeHex(s) }
 
 // placeholderBackgroundRefusal answers "placeholder:<name>" as a slide
 // background: the stand-in is drawn at a picture box's size, and a background

@@ -193,7 +193,7 @@ func resolvePanelIconObject(m map[string]any, defaultFill string) (svg []byte, a
 	if sd, _ := m["svg_data"].(string); strings.TrimSpace(sd) != "" {
 		b := []byte(sd)
 		if fill != "" {
-			b = ApplyIconFill(b, fill)
+			b = icons.Recolor(b, fill)
 		}
 		return b, alt, ""
 	}
@@ -218,7 +218,7 @@ func resolvePanelIconString(s, fill string) (svg []byte, alt, skipReason string)
 	case svggen.IconKindInlineSVG:
 		b := []byte(s)
 		if fill != "" {
-			b = ApplyIconFill(b, fill)
+			b = icons.Recolor(b, fill)
 		}
 		return b, "", ""
 	case svggen.IconKindDataURI:
@@ -227,7 +227,7 @@ func resolvePanelIconString(s, fill string) (svg []byte, alt, skipReason string)
 			return nil, "", err.Error()
 		}
 		if fill != "" {
-			b = ApplyIconFill(b, fill)
+			b = icons.Recolor(b, fill)
 		}
 		return b, "", ""
 	case svggen.IconKindURL:
@@ -247,7 +247,7 @@ func lookupBundledIcon(name, fill string) (svg []byte, skipReason string) {
 		return nil, fmt.Sprintf("unknown bundled icon %q", name)
 	}
 	if fill != "" {
-		b = ApplyIconFill(b, fill)
+		b = icons.Recolor(b, fill)
 	}
 	return b, ""
 }
@@ -268,36 +268,4 @@ func decodeSVGDataURI(uri string) ([]byte, error) {
 		return []byte(payload), nil //nolint:nilerr // fall back to raw payload
 	}
 	return []byte(decoded), nil
-}
-
-// ApplyIconFill rewrites currentColor stroke/fill on an SVG's root tag to the
-// given color so recoloring behaves identically across every layout that embeds
-// icons. fill should be a literal SVG color (hex like "#1F4E79"). Returns the
-// input unchanged when there is no <svg> tag or nothing to recolor.
-func ApplyIconFill(svgData []byte, fill string) []byte {
-	s := string(svgData)
-	svgStart := strings.Index(s, "<svg")
-	if svgStart < 0 {
-		return svgData
-	}
-	closeIdx := strings.Index(s[svgStart:], ">")
-	if closeIdx < 0 {
-		return svgData
-	}
-	tagEnd := svgStart + closeIdx
-	tag := s[svgStart:tagEnd]
-	modified := false
-
-	if i := strings.Index(tag, ` stroke="currentColor"`); i >= 0 {
-		tag = tag[:i] + fmt.Sprintf(` stroke="%s"`, fill) + tag[i+len(` stroke="currentColor"`):]
-		modified = true
-	}
-	if i := strings.Index(tag, ` fill="currentColor"`); i >= 0 {
-		tag = tag[:i] + fmt.Sprintf(` fill="%s"`, fill) + tag[i+len(` fill="currentColor"`):]
-		modified = true
-	}
-	if !modified {
-		return svgData
-	}
-	return []byte(s[:svgStart] + tag + s[tagEnd:])
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
+	"github.com/sebahrens/json2pptx/svggen/icons"
 )
 
 func newAllocFrom(startID uint32) *pptx.ShapeIDAllocator {
@@ -1183,7 +1184,7 @@ func TestApplyIconFill(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := applyIconFill([]byte(tt.svg), tt.fill)
+			result := icons.Recolor([]byte(tt.svg), tt.fill)
 			s := string(result)
 			if !strings.Contains(s, fmt.Sprintf(`fill="%s"`, tt.wantFill)) {
 				t.Errorf("expected fill=%q, got: %s", tt.wantFill, s)
