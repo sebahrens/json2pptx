@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
@@ -273,12 +274,18 @@ func headerTextColorXML(config TableRenderConfig) string {
 }
 
 // effectiveHeaderBackground is the header fill a table draws: the authored
-// header_background, or the theme's accent1 for the engine-default look, so a
-// header is always set apart from the body (go-slide-creator-9hpii). An
-// explicit "none" keeps the header unfilled.
+// header_background, or the template's primary fill for the engine-default look
+// (the slot every pattern paints with and list_templates reports as
+// color_roles.primary_fill: accent1 on most themes, never an Office-blue accent1
+// the rest of the deck does not use), so a header is always set apart from the
+// body (go-slide-creator-9hpii, -qslw4). An explicit "none" keeps the header
+// unfilled.
 func effectiveHeaderBackground(config TableRenderConfig) string {
 	bg := strings.TrimSpace(config.Style.HeaderBackground)
 	if bg == "" && config.engineDefault {
+		if config.Theme != nil && len(config.Theme.Colors) > 0 {
+			return patterns.PrimaryFill(config.Theme.Colors)
+		}
 		return "accent1"
 	}
 	return bg

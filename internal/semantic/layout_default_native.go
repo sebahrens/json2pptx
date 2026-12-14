@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
-	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -150,15 +149,7 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 		sl.LayoutID = native.ID
 		moved++
 	}
-	if moved > 0 {
-		result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
-			Code:     string(diagnostics.CodeSemanticLayoutRoute),
-			Path:     "/slides",
-			Severity: diagnostics.SeverityInfo,
-			Message: fmt.Sprintf("%d drawn slide(s) sit on the template's own layout %q (a plain light page) instead of a synthesized Blank + Title; "+
-				"`layout` on a slide or meta.layout_map picks another, an empty meta.layout_map keeps the synthesized one", moved, native.Name),
-			Details: map[string]any{"route": "native-default", "layout_id": native.ID, "slides": moved},
-		})
-	}
+	// No finding: the move is a default the agent did not choose and cannot act
+	// on, so naming it only adds noise (go-slide-creator-qslw4).
 	return moved
 }

@@ -41,30 +41,30 @@ Minimal example:
 {"template":"my-template","slides":[{"layout_id":"slideLayout1","content":[{"placeholder_id":"title","type":"text","text_value":"Hello World"}]}]}
 
 Content types and their value fields:
-- "text": "text_value":"string"
-- "bullets": "bullets_value":["item1","item2"]
-- "body_and_bullets": "body_and_bullets_value":{"body":"...","bullets":["..."],"trailing_body":"..."}
-- "body_and_lead": "body_and_lead_value":{"lead":"...","bullets":["..."]}
-- "bullet_groups": "bullet_groups_value":{"body":"...","groups":[{"header":"...","bullets":["..."]}],"trailing_body":"..."}
-- "table": "table_value":{"headers":["H1","H2"],"rows":[["a","b"],["c","d"]]} — a cell may be {"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}; rules: always|positive|negative|threshold|gte|lte|between|equals|contains
-- "chart": "chart_value":{"type":"bar|grouped_bar|stacked_bar|line|small_multiples|area|stacked_area|pie|donut|scatter|bubble|radar|waterfall|funnel|gauge|treemap","title":"...","data":{...}}
-- "diagram": "diagram_value":{"type":"timeline|process_flow|pyramid|venn|swot|org_chart|gantt|matrix_2x2|porters_five_forces|house_diagram|business_model_canvas|value_chain|nine_box_talent|kpi_dashboard|heatmap|fishbone|pestel|panel_layout|icon_columns|icon_rows|stat_cards","title":"...","data":{...}}
-- "image": "image_value":{"path":"/path/to/image.png","alt":"description"}
+- text: "text_value":"string"
+- bullets: "bullets_value":["item1","item2"]
+- body_and_bullets: "body_and_bullets_value":{"body":"...","bullets":["..."],"trailing_body":"..."}
+- body_and_lead: "body_and_lead_value":{"lead":"...","bullets":["..."]}
+- bullet_groups: "bullet_groups_value":{"body":"...","groups":[{"header":"...","bullets":["..."]}],"trailing_body":"..."}
+- table: "table_value":{"headers":["H1","H2"],"rows":[["a","b"],["c","d"]]} — a cell may be {"content":"On track","conditional":{"rule":"equals","threshold":"On track","fill":"accent3"}}; rules: always|positive|negative|threshold|gte|lte|between|equals|contains
+- chart: "chart_value":{"type":"bar|grouped_bar|stacked_bar|line|small_multiples|area|stacked_area|pie|donut|scatter|bubble|radar|waterfall|funnel|gauge|treemap","title":"...","data":{...}}
+- diagram: "diagram_value":{"type":"timeline|process_flow|pyramid|venn|swot|org_chart|gantt|matrix_2x2|porters_five_forces|house_diagram|business_model_canvas|value_chain|nine_box_talent|kpi_dashboard|heatmap|fishbone|pestel|panel_layout|icon_columns|icon_rows|stat_cards","title":"...","data":{...}}
+- image: "image_value":{"path":"/path/to/image.png","alt":"description"}
 
-Named patterns (optional per-slide, XOR with shape_grid): "pattern" expands into a shape_grid; see list_patterns / show_pattern.
+Per-slide "pattern" (XOR shape_grid) expands into a shape_grid; see list_patterns / show_pattern.
 Example: `+patternExampleSnippet(exampleSnippetPattern)+`
 
-Shape grid (optional per-slide, XOR with pattern): "shape_grid" places preset shapes in a grid.
+Per-slide "shape_grid" (XOR pattern) places preset shapes in a grid.
 Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
 Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span".
 Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" (stretch default|top|center|bottom|auto), "links" (connectors).
 Shape options: "fill" (color or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,color,font}), "rotation".
 
-Optional top-level fields: "output_filename", "accent_strategy", "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
+Optional top-level fields: output_filename, accent_strategy, "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
 
-Advanced deck-level fields (opt-in; see get_capabilities.features):
-- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker) — footer chrome, off on title/closing; tracker prints the section name.
-- "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with dividers; not with "slides".
+Opt-in deck-level fields (get_capabilities.features):
+- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker): footer chrome, off on title/closing; tracker prints the section name.
+- "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]}: expands to slides with dividers; not with "slides".
 
 Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layout_id, content) paginates table rows.`),
 			mcp.Properties(map[string]any{
@@ -78,7 +78,7 @@ Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layo
 				},
 			}),
 		),
-		mcp.WithString("deck_id", mcp.Description("Stored raw presentation handle returned by generate_presentation or repair_slide. Send instead of presentation to regenerate without resending the deck; a DeckSpec handle is compiled read-only.")),
+		mcp.WithString("deck_id", mcp.Description("Stored raw presentation handle from generate_presentation or repair_slide. Send instead of presentation to regenerate without resending the deck; a DeckSpec handle is compiled read-only.")),
 		mcp.WithString("output_filename",
 			mcp.Description("Output filename (default: presentation-<8 hex of the input digest>.pptx, so different decks never overwrite each other). Path components are stripped for safety."),
 		),
@@ -91,7 +91,7 @@ Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layo
 			mcp.Description("Override the presentation's template with a registered template name for this call, as in validate_input. Also overrides presentation.template_path."),
 		),
 		mcp.WithBoolean("fit_report",
-			mcp.Description("When true, include fit_findings in the response with text overflow, placeholder overflow, footer collision, and bounds-check findings. Default: false."),
+			mcp.Description("When true, include fit_findings (text overflow, placeholder overflow, footer collision, bounds checks). Default: false."),
 			mcp.DefaultBool(false),
 		),
 		mcp.WithBoolean("verbose_fit",
@@ -111,7 +111,7 @@ Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layo
 			mcp.DefaultString("warn"),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory relative local-asset paths resolve against (image_value.path, background.image, shape_grid image/icon paths). Without it the server uses its process CWD, which is not portable. Must exist."),
+			mcp.Description("Absolute, existing directory that relative asset paths (image_value.path, background.image, shape_grid image/icon paths) resolve against. Default: the server CWD, which is not portable."),
 		),
 		idempotencyKeyToolParam(),
 	))
@@ -1047,10 +1047,10 @@ func mcpExpandPatternTool() mcp.Tool {
 			mcp.Description("Template name to use for theme context during expansion. If omitted, a minimal synthesized theme is used."),
 		),
 		mcp.WithObject("bounds",
-			mcp.Description("Explicit bounding rectangle (percentages of slide dimensions: x, y, width, height). Constrains the grid to a sub-region, fixing density math for patterns that don't fill the full content area."),
+			mcp.Description("Explicit bounding rectangle (percent of slide: x, y, width, height). Constrains the grid to a sub-region, fixing density math for patterns that don't fill the content area."),
 		),
 		mcp.WithNumber("max_height_pct",
-			mcp.Description("Convenience alias: constrains grid height to this percentage of the content area (strictly between 0 and 100). Equivalent to bounds:{x:0,y:0,width:100,height:<value>}."),
+			mcp.Description("Alias: grid height as a percentage of the content area (strictly between 0 and 100); same as bounds:{x:0,y:0,width:100,height:<value>}."),
 		),
 	)
 }
@@ -1363,10 +1363,10 @@ func mcpRecommendVisualTool() mcp.Tool {
 			mcp.Description("0-based index of the slide being built."),
 		),
 		mcp.WithArray("candidates",
-			mcp.Description("Shortlist of names to rank (layouts, patterns, chart types, diagram types, raw_shape_grid, or a compose:<a>+<b> name this tool emitted). All are scored and returned; the category is resolved from the catalog."),
+			mcp.Description("Names to rank (layouts, patterns, chart types, diagram types, raw_shape_grid, or a compose:<a>+<b> name this tool emitted). All are scored and returned; the category comes from the catalog."),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template name (list_templates lists them). Each candidate then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}, and candidates the template cannot host are demoted. Recipes and previews render on it."),
+			mcp.Description("Template name (list_templates). Each candidate then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}; candidates the template cannot host are demoted. Recipes and previews render on it."),
 		),
 		mcp.WithString("template_path"),
 		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
@@ -2069,14 +2069,14 @@ Cost: a 15-slide pass is ~600KB at density 50 (1MB+ at 100): use 50–75 for ful
 			mcp.Description("DPI for thumbnails. Default 50; use 50–75 for a full-deck pass (density 100 about doubles the payload). Range: 25-150."),
 		),
 		mcp.WithNumber("max_slides",
-			mcp.Description("Maximum slides to render, from the first; no 8-image page cap. Default: 50, 8 images per result. Exclusive with slide_indices."),
+			mcp.Description("Maximum slides to render, from the first. Default 50, 8 images per result. Not with slide_indices."),
 		),
 		mcp.WithArray("slide_indices",
-			mcp.Description("Render ONLY these slides, by 0-based index or slide id, e.g. [4, \"costs\"]: after a patch, pass render_deck_spec's changed_slides verbatim. Ascending, 8 images a result (see remaining), plus slide_count and selected. A slide the deck lacks is an error. Exclusive with max_slides."),
+			mcp.Description("Render ONLY these slides, by 0-based index or slide id, e.g. [4, \"costs\"]: after a patch, pass render_deck_spec's changed_slides verbatim. Ascending, 8 images a result (see remaining), plus slide_count and selected. A slide the deck lacks is an error. Not with max_slides."),
 			mcp.Items(map[string]any{"type": []string{"integer", "string"}, "minimum": 0}),
 		),
 		mcp.WithArray(argKnownHashes,
-			mcp.Description("content_hash values of slides you already hold (from an earlier render). A slide still hashing to one is returned as {index, id, path, content_hash, unchanged:true} with no image. Unmatched hashes are ignored."),
+			mcp.Description("content_hash values of slides you already hold. A slide still hashing to one returns {index, id, path, content_hash, unchanged:true} with no image. Unmatched hashes are ignored."),
 			mcp.Items(map[string]any{"type": "string"}),
 		),
 		mcp.WithBoolean("force",

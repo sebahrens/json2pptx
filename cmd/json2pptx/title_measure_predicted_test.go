@@ -22,6 +22,14 @@ import (
 // longTitle is long enough that it cannot fit a title placeholder at full size.
 const longTitle = "Enterprise revenue expansion continued to outpace our internal forecast across every single region we operate in"
 
+// wrappedTitle is the title the slide_type vs layout_id tests use. The comfort
+// floor of a display title was lowered from 32pt to 28pt (go-slide-creator-gpsyz,
+// ae259b242), so longTitle (112 chars) now fits modern-template's 45pt title
+// box comfortably on two lines and is rightly not flagged. This 189-char one
+// only fits at 60% of the starting size, which both paths must report as a
+// measured title_wraps verdict (and the score must charge for).
+const wrappedTitle = longTitle + " and every major market segment we serve today, including all of the adjacent"
+
 func predictedTestLayouts(t *testing.T, tmpl string) []types.LayoutMetadata {
 	t.Helper()
 	reader, err := template.OpenTemplate(filepath.Join("..", "..", "templates", tmpl+".pptx"))
@@ -37,7 +45,7 @@ func predictedTestLayouts(t *testing.T, tmpl string) []types.LayoutMetadata {
 }
 
 func predictedTitleSlide(extra func(*SlideInput)) SlideInput {
-	title := longTitle
+	title := wrappedTitle
 	s := SlideInput{Content: []ContentInput{
 		{PlaceholderID: "title", Type: "text", TextValue: &title},
 		{PlaceholderID: "body", Type: "bullets", BulletsValue: &[]string{"One", "Two", "Three"}},

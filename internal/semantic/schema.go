@@ -282,8 +282,13 @@ func payloadItemSchema(f payloadField) map[string]any {
 	var obj map[string]any
 	if len(f.itemKeys) > 0 {
 		props := objectKeySchemas(f.itemKeys)
+		// itemKeySchemas live in the package-level contract table: hand each
+		// caller its own copy, because KindItemSchemaCompact folds aliases into
+		// the property maps in place and would otherwise grow the shared one on
+		// every call (the listing then read differently alone and in a package
+		// run).
 		for key, schema := range f.itemKeySchemas {
-			props[key] = schema
+			props[key] = cloneSchemaValue(schema)
 		}
 		obj = map[string]any{
 			"type":                 "object",
@@ -303,6 +308,28 @@ func payloadItemSchema(f payloadField) map[string]any {
 		return map[string]any{"type": "string"}
 	default:
 		return nil
+	}
+}
+
+// cloneSchemaValue deep-copies the maps and slices of a schema fragment.
+func cloneSchemaValue(v any) any {
+	switch t := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(t))
+		for k, e := range t {
+			out[k] = cloneSchemaValue(e)
+		}
+		return out
+	case []any:
+		out := make([]any, len(t))
+		for i, e := range t {
+			out[i] = cloneSchemaValue(e)
+		}
+		return out
+	case []string:
+		return append([]string(nil), t...)
+	default:
+		return v
 	}
 }
 

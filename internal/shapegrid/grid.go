@@ -461,7 +461,9 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 				stepFit(plan, cell.ShapeSpec, stepped, cell.Bounds, cell.TextInsets)
 				cell.ShapeSpec = stepped
 			}
-			if mode != "" && mode != "compact" {
+			// Under FitTree the pass owns growth: one global scale, not a
+			// per-cell answer.
+			if mode != "" && mode != "compact" && !grid.FitTree {
 				growth[i].scale, growth[i].paras = shapeGrowScale(cell.ShapeSpec, cell.Bounds, cell.TextInsets, mode, grid.Bounds.CX >= wideGridEMU, grid.BodyPt, grid.KeepTextSizes)
 			}
 		}
@@ -476,7 +478,7 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 		if cell.Kind == CellKindShape && cell.ShapeSpec != nil {
 			cell.ShapeSpec = writeGrownText(cell.ShapeSpec, growth[i].paras, growth[i].scale)
 			if !grid.KeepTextSizes {
-				cell.ShapeSpec = snapShapeTextToScale(cell.ShapeSpec, plan.zoomHeadingPt())
+				cell.ShapeSpec = snapShapeTextToScale(cell.ShapeSpec, plan.zoomHeadingPt(), grid.fitKeep)
 			}
 			if grid.canvasText > 1 {
 				cell.ShapeSpec = canvasShapeText(cell.ShapeSpec, grid.canvasText, grid.canvasKeep)
