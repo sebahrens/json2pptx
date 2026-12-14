@@ -254,6 +254,17 @@ var findingMetas = []FindingMeta{
 		RelatedCodes:  []string{ErrCodeContrastPredicted},
 	},
 	{
+		Code:        ErrCodeFontSubstitutedInPreview,
+		Summary:     "A template font is not installed for the preview renderer; previews show a stand-in face, PowerPoint shows the real one.",
+		Severity:    "review",
+		WhenEmitted: "Once per deck, when a typeface of the template (a theme font or the face of a layout placeholder) is not installed on the host that renders the previews (render_deck_thumbnails, LibreOffice). The finding names up to three such fonts and the face the preview uses. It describes the preview only: the .pptx names the real font, so PowerPoint shows it. It never costs score points.",
+		RemediationSteps: []string{
+			"Do not treat the different face in a preview as a defect of the deck, and do not edit the template or the text because of it.",
+			"Titles or body lines that wrap differently in the preview than in PowerPoint are the one visible effect: leave a little room on tight lines.",
+			"To get faithful previews, install the font (json2pptx fonts, JSON2PPTX_FONT_DIRS or fonts.dirs) or map it to an installed face with font_map.",
+		},
+	},
+	{
 		Code:        ErrCodeImageAssetUnavailable,
 		Summary:     "An authored picture could not be embedded, so its frame renders empty.",
 		Severity:    "refuse",

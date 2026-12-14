@@ -96,6 +96,9 @@ type getStartedResponse struct {
 	RawSequence    []getStartedStep `json:"raw_sequence,omitempty"`
 	AvailableTasks []string         `json:"available_tasks"`
 	Notes          []string         `json:"notes,omitempty"`
+	// Template is what the brief task says about the template asked for: its
+	// paste-ready layout_map and the brand text it draws (go-slide-creator-5fap4).
+	Template *getStartedTemplate `json:"template,omitempty"`
 	// HiddenTools names the tools this response mentions that the active
 	// profile's tools/list does not carry: callable by name, not listed
 	// (go-slide-creator-7bdn6).
@@ -586,6 +589,9 @@ func (mc *mcpConfig) handleGetStarted(ctx context.Context, request mcp.CallToolR
 	if name, ok := request.GetArguments()["template"].(string); ok {
 		if n := mc.templateAgentNotes(name); n != "" {
 			resp.Notes = append([]string{n}, resp.Notes...)
+		}
+		if resp.Task == "brief" {
+			resp.Template = mc.templateBriefHints(name)
 		}
 	}
 	if raw, present := request.GetArguments()["skill_version"]; present {

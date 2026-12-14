@@ -267,7 +267,7 @@ func gateReasonCounted(reason string, diags []semanticDiagnostic) []semanticDiag
 	var counted []semanticDiagnostic
 	wantTitle := strings.Contains(reason, "lack an action title")
 	for _, d := range diags {
-		if d.Blocking || d.Waived != "" || d.Action == "" || d.Action == "info" {
+		if d.Blocking || d.Waived != "" || d.Action == "" || d.Action == "info" || d.Code == patterns.ErrCodeFontSubstitutedInPreview {
 			continue // not a scored fit advisory
 		}
 		if wantTitle != (d.Code == patterns.ErrCodeTitleNotAction) {

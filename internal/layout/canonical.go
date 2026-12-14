@@ -501,27 +501,7 @@ func preferPrimaryMaster(candidates, all []types.LayoutMetadata) []types.LayoutM
 // PrimaryMasterTest returns a predicate for layouts on the template's primary
 // master; it is always true when the layouts do not span several masters.
 func PrimaryMasterTest(all []types.LayoutMetadata) func(types.LayoutMetadata) bool {
-	primary := -1 // master number, or -1 for "MasterPath is empty"
-	anyEmpty, anyNamed := false, false
-	for _, l := range all {
-		if l.MasterPath == "" {
-			anyEmpty = true
-			continue
-		}
-		anyNamed = true
-		if n := masterNumber(l); n >= 0 && (primary < 0 || n < primary) {
-			primary = n
-		}
-	}
-	if !anyNamed {
-		return func(types.LayoutMetadata) bool { return true }
-	}
-	if anyEmpty {
-		primary = -1
-	}
-	return func(l types.LayoutMetadata) bool {
-		return (primary < 0 && l.MasterPath == "") || (primary >= 0 && masterNumber(l) == primary)
-	}
+	return types.DeckPrimaryTest(all)
 }
 
 // isDrawnContentBase reports the canonical roles whose layout hosts content

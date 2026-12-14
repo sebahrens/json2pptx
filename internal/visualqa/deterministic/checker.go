@@ -111,8 +111,9 @@ var airinessCodes = map[string]bool{
 }
 
 // engineChoiceCodes describe what the engine decided (a layout it synthesized
-// because the template lacks one); the author cannot change them in the deck.
-var engineChoiceCodes = map[string]bool{"layout_synthesized": true}
+// because the template lacks one, or a preview font stand-in); the author
+// cannot change them in the deck.
+var engineChoiceCodes = map[string]bool{"layout_synthesized": true, patterns.ErrCodeFontSubstitutedInPreview: true}
 
 // costsNothing reports a finding that must not lower the score: the author
 // cannot act on it without inventing content (an airiness advisory with no

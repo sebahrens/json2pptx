@@ -585,6 +585,10 @@ func journeyClean(env deckSpecEnvelopeResponse, strict bool) bool {
 		return false
 	}
 	for _, f := range env.Findings {
+		// A preview-font note describes the host's renderer, not the deck.
+		if strings.HasSuffix(f.Code, "FONT_SUBSTITUTED_IN_PREVIEW") {
+			continue
+		}
 		if strict || f.Severity != diagnostics.SeverityInfo {
 			return false
 		}

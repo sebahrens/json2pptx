@@ -760,6 +760,7 @@ go test ./cmd/json2pptx -run TestFindingCatalogCodesAreDocumented -update-diag-a
 | `diagram.region_overflow` | review | A diagram caption could not fit inside the region it labels and crosses the region's outline. |
 | `diagram.quadrant_position_defaulted` | review | A matrix quadrant named a position that is none, or none beside quadrants that name one, and was placed by its list index. |
 | `invalid_enum` | refuse | A pattern field has an unsupported enum value. |
+| `FONT_SUBSTITUTED_IN_PREVIEW` | review | A template font is not installed for the preview renderer; previews show a stand-in, PowerPoint the real face. Once per deck. |
 | `layout_synthesized` | review | A missing template layout was synthesized. |
 | `length_mismatch` | refuse | Chart categories and values have different lengths. |
 | `navigation_requires_authoring` | refuse | Bullet continuation cannot safely shift numeric slide destinations. |

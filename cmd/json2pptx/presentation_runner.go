@@ -248,6 +248,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	templateLayouts, slideWidth, slideHeight := analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight
 	templateMetadata, templateTheme := analysis.Metadata, analysis.Theme
 	synthesisFindings := template.AnalysisFindings(analysis)
+	synthesisFindings = append(synthesisFindings, previewFontFindings(analysis.Theme, analysis.Layouts)...)
 	syntheticFiles := analysis.SyntheticFiles()
 	res.TemplateLayouts = templateLayouts
 	res.SyntheticFiles = syntheticFiles

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
@@ -159,4 +160,31 @@ func dropDeclinedLayoutRoutes(result *CompileResult, path string) {
 		kept = append(kept, d)
 	}
 	result.Diagnostics = kept
+}
+
+// drawnSlide reports a slide a pattern, shape grid or composition draws.
+func drawnSlide(sl *deckinput.SlideInput) bool {
+	return sl.Pattern != nil || sl.ShapeGrid != nil || sl.Compose != nil
+}
+
+// textPageSlide reports a plain page of text the engine has not yet placed on a
+// layout of the template: a title and text in the body placeholder (a plain
+// list, or a kind that fell back to bullets) on the canonical content page.
+// Such a slide moves to any layout with a title and a content zone, like a
+// drawn one (go-slide-creator-5fap4).
+func textPageSlide(sl *deckinput.SlideInput) bool {
+	if drawnSlide(sl) || sl.Stencil != nil || (sl.LayoutID != "" && !layout.IsCanonicalName(strings.ToLower(sl.LayoutID))) {
+		return false
+	}
+	for _, c := range sl.Content {
+		switch c.Type {
+		case "text", "bullets", "bullet_groups", "body_and_bullets", "body_and_lead":
+		default:
+			return false
+		}
+		if c.PlaceholderID != "title" && c.PlaceholderID != "body" {
+			return false
+		}
+	}
+	return len(sl.Content) > 0
 }
