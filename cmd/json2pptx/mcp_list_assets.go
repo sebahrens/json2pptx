@@ -59,14 +59,15 @@ func listAssets(pack string, tags []string) (*listAssetsResponse, error) {
 		if len(packs) == 0 {
 			resp.Hint = "no image packs installed: put <pack>/manifest.json under a root listed in " + imagepack.EnvAssets + " (default ~/.json2pptx/assets)"
 		}
+		resp.Hint = joinHint(resp.Hint, skippedPackHints(imagepack.Skipped(roots)))
 		return resp, nil
 	}
-	entries, err := imagepack.List(pack, tags, roots)
+	entries, issues, err := imagepack.ListWithIssues(pack, tags, roots)
 	if err != nil {
 		return nil, err
 	}
 	n := len(entries)
-	resp := &listAssetsResponse{Pack: pack, Count: &n, Images: make([]listAssetsImage, n)}
+	resp := &listAssetsResponse{Pack: pack, Count: &n, Images: make([]listAssetsImage, n), Hint: joinHint("", issues)}
 	for i, e := range entries {
 		resp.Images[i] = listAssetsImage{
 			Ref: pack + ":" + e.Name, Name: e.Name, Tags: e.Tags,
@@ -74,6 +75,32 @@ func listAssets(pack string, tags []string) (*listAssetsResponse, error) {
 		}
 	}
 	return resp, nil
+}
+
+// skippedPackHints names directories that hold a manifest but cannot be packs.
+func skippedPackHints(skipped []imagepack.SkippedDir) []string {
+	out := make([]string, 0, len(skipped))
+	for _, d := range skipped {
+		out = append(out, fmt.Sprintf("directory %q skipped: %s", d.Dir, d.Reason))
+	}
+	return out
+}
+
+// maxHintIssues bounds how many manifest problems one hint spells out.
+const maxHintIssues = 8
+
+// joinHint appends issues to a hint, naming how many were left out.
+func joinHint(hint string, issues []string) string {
+	if len(issues) > maxHintIssues {
+		issues = append(issues[:maxHintIssues:maxHintIssues], fmt.Sprintf("and %d more", len(issues)-maxHintIssues))
+	}
+	for _, is := range issues {
+		if hint != "" {
+			hint += "; "
+		}
+		hint += is
+	}
+	return hint
 }
 
 func handleListAssets(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {

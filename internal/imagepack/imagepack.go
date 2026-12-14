@@ -10,6 +10,7 @@
 package imagepack
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -64,7 +65,13 @@ type Entry struct {
 // Manifest is the parsed manifest.json of one pack.
 type Manifest struct {
 	Images []Entry `json:"images"`
+	// Warnings describe a manifest that decoded but is probably not what its
+	// author meant (wrong top-level keys, no images). Never marshalled.
+	Warnings []string `json:"-"`
 }
+
+// manifestShape names the expected manifest.json layout in messages.
+const manifestShape = `{"images":[{"name":"a","file":"a.jpg","tags":[],"focal_point":{"x":0.5,"y":0.5},"aspect":"4:3"}]}`
 
 // Resolved is a successfully resolved reference.
 type Resolved struct {
@@ -118,7 +125,9 @@ func Roots() []string {
 	return nil
 }
 
-// Packs lists the pack names installed under roots.
+// Packs lists the pack names installed under roots. Directory names are
+// matched case-insensitively and reported in lower case (a "Brand-Pack"
+// directory is the pack "brand-pack").
 func Packs(roots []string) []string {
 	seen := map[string]bool{}
 	for _, root := range roots {
@@ -127,11 +136,12 @@ func Packs(roots []string) []string {
 			continue
 		}
 		for _, e := range ents {
-			if !packRe.MatchString(e.Name()) {
+			name := strings.ToLower(e.Name())
+			if !packRe.MatchString(name) {
 				continue
 			}
 			if _, err := os.Stat(filepath.Join(root, e.Name(), ManifestName)); err == nil {
-				seen[e.Name()] = true
+				seen[name] = true
 			}
 		}
 	}
@@ -143,15 +153,66 @@ func Packs(roots []string) []string {
 	return out
 }
 
+// SkippedDir is a directory holding a manifest.json that is not usable as a pack.
+type SkippedDir struct {
+	Dir    string
+	Reason string
+}
+
+// Skipped lists directories under roots that hold a manifest.json but whose
+// names cannot be pack names, so they are not silently invisible.
+func Skipped(roots []string) []SkippedDir {
+	var out []SkippedDir
+	for _, root := range roots {
+		ents, err := os.ReadDir(root)
+		if err != nil {
+			continue
+		}
+		for _, e := range ents {
+			if packRe.MatchString(strings.ToLower(e.Name())) {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(root, e.Name(), ManifestName)); err == nil {
+				out = append(out, SkippedDir{Dir: e.Name(), Reason: "directory name is not a valid pack name (letters, digits, '-' and '_', at least 2 characters)"})
+			}
+		}
+	}
+	return out
+}
+
+// packDir returns the directory of pack under root (matched case-insensitively,
+// the on-disk spelling is kept for the join) or "".
+func packDir(root, pack string) string {
+	if d := filepath.Join(root, pack); fileExists(filepath.Join(d, ManifestName)) {
+		return d
+	}
+	ents, err := os.ReadDir(root)
+	if err != nil {
+		return ""
+	}
+	for _, e := range ents {
+		if strings.EqualFold(e.Name(), pack) && fileExists(filepath.Join(root, e.Name(), ManifestName)) {
+			return filepath.Join(root, e.Name())
+		}
+	}
+	return ""
+}
+
+func fileExists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
+}
+
 // Load reads and validates the manifest of pack, returning the pack directory.
+// The pack name is matched case-insensitively.
 func Load(pack string, roots []string) (*Manifest, string, error) {
+	pack = strings.ToLower(pack)
 	if !packRe.MatchString(pack) {
-		return nil, "", &Error{Ref: pack, Reason: "invalid pack name (lowercase letters, digits, '-' and '_', at least 2 characters)"}
+		return nil, "", &Error{Ref: pack, Reason: "invalid pack name (letters, digits, '-' and '_', at least 2 characters)"}
 	}
 	dir := ""
 	for _, root := range roots {
-		d := filepath.Join(root, pack)
-		if _, err := os.Stat(filepath.Join(d, ManifestName)); err == nil {
+		if d := packDir(root, pack); d != "" {
 			dir = d
 			break
 		}
@@ -168,17 +229,59 @@ func Load(pack string, roots []string) (*Manifest, string, error) {
 	if err != nil {
 		return nil, "", &Error{Ref: pack, Reason: "cannot read manifest.json"}
 	}
-	defer f.Close()
-	var m Manifest
-	if err := json.NewDecoder(io.LimitReader(f, maxManifestBytes)).Decode(&m); err != nil {
-		return nil, "", &Error{Ref: pack, Reason: "manifest.json is not valid JSON: " + err.Error()}
+	defer func() { _ = f.Close() }()
+	raw, err := io.ReadAll(io.LimitReader(f, maxManifestBytes))
+	if err != nil {
+		return nil, "", &Error{Ref: pack, Reason: "cannot read manifest.json"}
 	}
+	// Notepad / PowerShell write a UTF-8 byte order mark that encoding/json rejects.
+	raw = bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf"))
+	var m Manifest
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, "", &Error{Ref: pack, Reason: "manifest.json " + describeDecodeError(err)}
+	}
+	m.Warnings = shapeWarnings(raw, len(m.Images))
 	for i := range m.Images {
 		if !m.Images[i].FocalPoint.Valid() {
 			m.Images[i].FocalPoint = nil
 		}
 	}
 	return &m, dir, nil
+}
+
+// describeDecodeError names the field and the expected form of a type mismatch
+// instead of the generic "not valid JSON".
+func describeDecodeError(err error) string {
+	var te *json.UnmarshalTypeError
+	if errors.As(err, &te) {
+		want := te.Type.String()
+		if strings.HasSuffix(te.Field, ".aspect") {
+			want = `a string "W:H" such as "4:3"`
+		}
+		return fmt.Sprintf("field %q must be %s, got a JSON %s", te.Field, want, te.Value)
+	}
+	return "is not valid JSON: " + err.Error()
+}
+
+// shapeWarnings explains an empty result: unknown top-level keys or a missing
+// "images" array mean the manifest was written for another layout.
+func shapeWarnings(raw []byte, n int) []string {
+	if n > 0 {
+		return nil
+	}
+	var top map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &top); err != nil {
+		return nil
+	}
+	if _, ok := top["images"]; ok {
+		return []string{`manifest.json lists no images ("images" is empty)`}
+	}
+	keys := make([]string, 0, len(top))
+	for k := range top {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return []string{fmt.Sprintf(`manifest.json has no "images" array (top-level keys: %s); expected %s`, strings.Join(keys, ", "), manifestShape)}
 }
 
 // Resolve resolves "<pack>:<name>" to a file inside the pack directory.
@@ -200,7 +303,7 @@ func Resolve(ref string, roots []string) (*Resolved, error) {
 	names := make([]string, 0, len(m.Images))
 	for i := range m.Images {
 		names = append(names, m.Images[i].Name)
-		if m.Images[i].Name == name {
+		if entry == nil && m.Images[i].Name == name {
 			entry = &m.Images[i]
 		}
 	}
@@ -209,7 +312,11 @@ func Resolve(ref string, roots []string) (*Resolved, error) {
 		for i := range hints {
 			hints[i] = pack + ":" + hints[i]
 		}
-		return nil, &Error{Ref: ref, Reason: fmt.Sprintf("pack %q has no image %q", pack, name), DidYouMean: hints}
+		reason := fmt.Sprintf("pack %q has no image %q", pack, name)
+		if len(m.Warnings) > 0 {
+			reason += ": " + strings.Join(m.Warnings, "; ")
+		}
+		return nil, &Error{Ref: ref, Reason: reason, DidYouMean: hints}
 	}
 	path, err := confine(dir, entry.File)
 	if err != nil {
@@ -225,13 +332,18 @@ func suffixed(packs []string, suffix string) []string {
 	return packs
 }
 
+// winDriveRe matches a Windows drive prefix ("C:\x", "C:x").
+var winDriveRe = regexp.MustCompile(`^[A-Za-z]:`)
+
 // confine joins file onto dir and proves the symlink-evaluated result stays
-// inside the symlink-evaluated pack directory.
+// inside the symlink-evaluated pack directory. A manifest written on Windows
+// separates with backslashes: they are read as '/' on every OS.
 func confine(dir, file string) (string, error) {
-	if file == "" || filepath.IsAbs(file) || filepath.VolumeName(file) != "" || strings.HasPrefix(file, "/") || strings.HasPrefix(file, `\`) {
+	if file == "" || filepath.IsAbs(file) || filepath.VolumeName(file) != "" || winDriveRe.MatchString(file) || strings.HasPrefix(file, "/") || strings.HasPrefix(file, `\`) {
 		return "", errors.New("manifest file must be a relative path inside the pack")
 	}
-	for _, c := range strings.FieldsFunc(file, func(r rune) bool { return r == '/' || r == '\\' }) {
+	file = strings.ReplaceAll(file, `\`, "/")
+	for _, c := range strings.Split(file, "/") {
 		if c == ".." {
 			return "", errors.New("manifest file escapes the pack directory")
 		}
@@ -255,18 +367,42 @@ func confine(dir, file string) (string, error) {
 
 // List returns the images of pack carrying every tag in tags (case-insensitive).
 func List(pack string, tags []string, roots []string) ([]Entry, error) {
-	m, _, err := Load(pack, roots)
+	out, _, err := ListWithIssues(pack, tags, roots)
+	return out, err
+}
+
+// ListWithIssues is List plus a description of what was left out or is wrong
+// with the manifest: entries whose name Resolve would reject, duplicate names
+// (the first wins), a manifest with the wrong shape, and entries still listed whose file is
+// missing or escapes the pack (flagged, not dropped). Entries Resolve would
+// reject are not returned.
+func ListWithIssues(pack string, tags []string, roots []string) ([]Entry, []string, error) {
+	m, dir, err := Load(pack, roots)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	issues := append([]string(nil), m.Warnings...)
+	seen := map[string]bool{}
 	var out []Entry
 	for _, e := range m.Images {
+		switch {
+		case !nameRe.MatchString(e.Name):
+			issues = append(issues, fmt.Sprintf("image %q skipped: name must be letters, digits, '.', '_' and '-' (no spaces or separators)", e.Name))
+			continue
+		case seen[e.Name]:
+			issues = append(issues, fmt.Sprintf("image %q skipped: duplicate name (the first entry is used)", e.Name))
+			continue
+		}
+		seen[e.Name] = true
+		if _, err := confine(dir, e.File); err != nil {
+			issues = append(issues, fmt.Sprintf("image %q is listed but cannot be used: %v", e.Name, err))
+		}
 		if hasAllTags(e.Tags, tags) {
 			out = append(out, e)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	return out, nil
+	return out, issues, nil
 }
 
 func hasAllTags(have, want []string) bool {
