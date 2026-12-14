@@ -276,7 +276,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add
 // kinds when the shape matches none.
 func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slides.KindLayout) {
 	base := slides.KindLayout{
-		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
 		Variant: variantName(lm), Implicit: true,
 	}
 	with := func(slots ...string) slides.KindLayout {
@@ -452,7 +452,7 @@ func hasTag(lm *types.LayoutMetadata, tag string) bool { return slices.Contains(
 // A layout whose slots a slide cannot fill stays a silent miss.
 func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBinding {
 	base := slides.KindLayout{
-		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
 		Variant: variantName(lm), Implicit: true,
 	}
 	layoutOf := func(pairs ...[2]any) slides.KindLayout { return taggedKindLayout(base, pairs) }
@@ -699,7 +699,7 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
 		moved++
-		d.Message = string(si.Kind) + " slide drawn on template layout " + strconv.Quote(lm.Name)
+		d.Message = string(si.Kind) + " slide drawn on template layout " + strconv.Quote(layoutRef(lm))
 		d.Details = map[string]any{"route": "layout", "layout_id": lm.ID}
 		result.Diagnostics = append(result.Diagnostics, d)
 	}
@@ -805,7 +805,7 @@ func templateLayoutNamed(analysis *types.TemplateAnalysis, name string) *types.L
 	var found *types.LayoutMetadata
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
-		if strings.ToLower(lm.ID) == want {
+		if layoutAnswersTo(lm, want) {
 			return lm
 		}
 		if strings.ToLower(strings.Join(strings.Fields(lm.Name), " ")) == want {

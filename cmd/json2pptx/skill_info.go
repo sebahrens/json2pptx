@@ -783,7 +783,7 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 		picked := make([]types.LayoutMetadata, 0, len(analysis.Layouts))
 		for i := range analysis.Layouts {
 			l := &analysis.Layouts[i]
-			if opts.Layouts.match(l.ID, l.Name, l.Tags) {
+			if opts.Layouts.match(l.ID, layoutShown(l), l.Tags, metadataAlts(l)...) {
 				picked = append(picked, *l)
 			}
 		}
@@ -813,10 +813,10 @@ func buildSkillLayoutSummaries(layouts []types.LayoutMetadata, previews *layoutp
 	layoutNames := make([]string, len(layouts))
 	layoutSummaries := make([]skillLayoutSummary, len(layouts))
 	for i, l := range layouts {
-		layoutNames[i] = l.Name
+		layoutNames[i] = layoutShown(&layouts[i])
 		summary := skillLayoutSummary{
 			ID:            l.ID,
-			Name:          l.Name,
+			Name:          layoutShown(&layouts[i]),
 			CanonicalType: string(template.EffectiveCanonicalType(&layouts[i])),
 		}
 
@@ -926,7 +926,7 @@ func buildFullLayoutInfos(layouts []types.LayoutMetadata, previews *layoutprevie
 		}
 		ct := template.EffectiveCanonicalType(&layouts[i])
 		li := skillLayoutInfo{
-			Name:                l.Name,
+			Name:                layoutShown(&layouts[i]),
 			ID:                  l.ID,
 			Tags:                tags,
 			CanonicalType:       string(ct),

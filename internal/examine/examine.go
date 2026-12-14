@@ -25,6 +25,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/layoutlabel"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -195,9 +196,15 @@ type DerivableLayoutReport struct {
 // content zone, and every placeholder with role, font-aware budget, exact
 // bounds, and z-order.
 type LayoutReport struct {
-	Index               int      `json:"index"`
-	ID                  string   `json:"id"`
-	Name                string   `json:"name"`
+	Index int    `json:"index"`
+	ID    string `json:"id"`
+	// Name is how the layout is named to an agent: its own name, or, for a
+	// layout whose name cannot label it (a number, a repeated name, a name its
+	// measured page contradicts), its description and id, "dark ground,
+	// picture, title only (slideLayout83)" (go-slide-creator-dgxkb).
+	Name string `json:"name"`
+	// OriginalName is the template's own name of a described layout.
+	OriginalName        string   `json:"original_name,omitempty"`
 	Tags                []string `json:"tags"`
 	CanonicalType       string   `json:"canonical_type"`
 	CanonicalFamily     string   `json:"canonical_family"`
@@ -231,15 +238,19 @@ type LayoutReport struct {
 // LayoutCatalogReport surfaces layout_hints fields an agent can address or
 // choose by: stable aliases, the one-line intended use and the named slots.
 type LayoutCatalogReport struct {
-	Aliases     []string                        `json:"aliases,omitempty"`
-	Kind        string                          `json:"kind,omitempty"`
-	IntendedUse string                          `json:"intended_use,omitempty"`
-	Slots       map[string]types.LayoutSlotHint `json:"slots,omitempty"`
-	Family      string                          `json:"family,omitempty"`
-	VariantOf   string                          `json:"variant_of,omitempty"`
-	Variant     *types.LayoutVariant            `json:"variant,omitempty"`
-	Selection   string                          `json:"selection,omitempty"`
-	Deprecated  bool                            `json:"deprecated,omitempty"`
+	Aliases     []string `json:"aliases,omitempty"`
+	Kind        string   `json:"kind,omitempty"`
+	IntendedUse string   `json:"intended_use,omitempty"`
+	// IntendedUseSource is "measured" (generated from the layout's measured
+	// ground, artwork and placeholders) or "vision" (an agent's description);
+	// empty for an authored intended_use.
+	IntendedUseSource string                          `json:"intended_use_source,omitempty"`
+	Slots             map[string]types.LayoutSlotHint `json:"slots,omitempty"`
+	Family            string                          `json:"family,omitempty"`
+	VariantOf         string                          `json:"variant_of,omitempty"`
+	Variant           *types.LayoutVariant            `json:"variant,omitempty"`
+	Selection         string                          `json:"selection,omitempty"`
+	Deprecated        bool                            `json:"deprecated,omitempty"`
 }
 
 // layoutCatalog projects a layout's hint, or nil when it has no catalog fields.
@@ -249,7 +260,7 @@ func layoutCatalog(l *types.LayoutMetadata) *LayoutCatalogReport {
 		return nil
 	}
 	c := &LayoutCatalogReport{
-		Aliases: h.Aliases, Kind: h.Kind, IntendedUse: h.IntendedUse, Slots: h.Slots,
+		Aliases: h.Aliases, Kind: h.Kind, IntendedUse: h.IntendedUse, IntendedUseSource: h.UseSource, Slots: h.Slots,
 		Family: h.Family, VariantOf: h.VariantOf, Variant: h.Variant,
 		Selection: h.Selection, Deprecated: h.Deprecated,
 	}
@@ -340,6 +351,7 @@ func Examine(reader *template.Reader, opts Options) (*Report, error) {
 	theme := template.ParseTheme(reader)
 	vr := template.ValidateTemplateMetadata(reader, opts.Strict)
 	template.ApplyMetadataHints(layouts, vr.Metadata)
+	layoutlabel.Apply(layouts)
 	// Generation renames a layout's placeholders to their portable ids (title,
 	// body, body_2, image, chart, table) before it resolves placeholder_id, so
 	// the report names them the same way: an id the report lists is an id a
@@ -568,10 +580,15 @@ func buildLayoutReport(l *types.LayoutMetadata, slideW, slideH int64) LayoutRepo
 		blank := template.BlankContentRect(l, slideW, slideH)
 		zone = ZoneReport{LeftEMU: blank.X, TopEMU: blank.Y, RightEMU: blank.X + blank.Width, BottomEMU: blank.Y + blank.Height}
 	}
+	name, original := l.Name, ""
+	if layoutlabel.Described(l) {
+		name, original = layoutlabel.Label(l), l.Name
+	}
 	return LayoutReport{
 		Index:               l.Index,
 		ID:                  l.ID,
-		Name:                l.Name,
+		Name:                name,
+		OriginalName:        original,
 		Tags:                tags,
 		CanonicalType:       string(ct),
 		CanonicalFamily:     string(ct.Family()),

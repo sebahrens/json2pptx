@@ -3,7 +3,6 @@ package semantic
 import (
 	"slices"
 	"sort"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -41,7 +40,7 @@ func TemplateLayoutsFor(analysis *types.TemplateAnalysis) TemplateLayoutMenu {
 	nameOf := func(id string) string {
 		for i := range analysis.Layouts {
 			if analysis.Layouts[i].ID == id && analysis.Layouts[i].Name != "" {
-				return strings.TrimSpace(analysis.Layouts[i].Name)
+				return layoutRef(&analysis.Layouts[i])
 			}
 		}
 		return id
@@ -63,7 +62,7 @@ func TemplateLayoutsFor(analysis *types.TemplateAnalysis) TemplateLayoutMenu {
 			continue
 		}
 		for _, kind := range namedLayoutKinds(analysis, catalog, lm) {
-			menu.addKindLayout(kind, strings.TrimSpace(lm.Name))
+			menu.addKindLayout(kind, layoutRef(lm))
 		}
 	}
 	menu.TitleOnly = titleOnlyLayoutNames(analysis)
@@ -87,7 +86,7 @@ func titleOnlyLayoutNames(analysis *types.TemplateAnalysis) []string {
 		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
 			continue
 		}
-		name := strings.TrimSpace(lm.Name)
+		name := layoutRef(lm)
 		if s := shapeOf(lm); s.title == 1 && s.other == 0 && s.image+s.chart+s.table+len(s.bodies) == 0 && name != "" && !slices.Contains(names, name) {
 			names = append(names, name)
 		}

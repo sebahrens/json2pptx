@@ -34,7 +34,7 @@ const leadShare = 0.35
 // box signature alone, beyond the tagged ones.
 func implicitSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kindBinding {
 	base := slides.KindLayout{
-		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
 		Variant: variantName(lm), Implicit: true,
 	}
 	images := imagePlaceholders(lm)
@@ -68,7 +68,7 @@ func untitledSignatureBindings(lm *types.LayoutMetadata, s implicitShape) []kind
 		return nil
 	}
 	base := slides.KindLayout{
-		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
+		LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
 		Variant: variantName(lm), Implicit: true,
 	}
 	l := taggedKindLayout(base, [][2]any{{"statement", s.bodies[0]}, {"image", images[0]}})

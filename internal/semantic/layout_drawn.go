@@ -80,13 +80,13 @@ func drawnLayoutNames(analysis *types.TemplateAnalysis, skipID string) []string 
 		if lm.ID == skipID || lm.Name == "" || !onPrimary(*lm) || lm.Synthesized || layoutNeverChosen(lm) || framingLayout(lm) {
 			continue
 		}
-		if ok, _ := drawableLayout(lm, analysis); !ok || namedLayoutPreferPrimary(analysis, lm.Name) != lm {
+		if ok, _ := drawableLayout(lm, analysis); !ok || namedLayoutPreferPrimary(analysis, layoutRef(lm)) != lm {
 			continue
 		}
 		if s := shapeOf(lm); len(s.bodies)+s.badges > 0 {
-			content = append(content, lm.Name)
+			content = append(content, layoutRef(lm))
 		} else {
-			titleOnly = append(titleOnly, lm.Name)
+			titleOnly = append(titleOnly, layoutRef(lm))
 		}
 	}
 	return append(content, titleOnly...)
@@ -96,7 +96,7 @@ func drawnLayoutNames(analysis *types.TemplateAnalysis, skipID string) []string 
 // on: why, and the template layouts it could.
 func refusedDrawnLayout(d diagnostics.Diagnostic, kind string, lm *types.LayoutMetadata, why string, analysis *types.TemplateAnalysis) diagnostics.Diagnostic {
 	d.Severity = diagnostics.SeverityWarning
-	d.Message = fmt.Sprintf("template layout %q is not used for the drawn %s slide, which keeps its own layout: %s", lm.Name, kind, why)
+	d.Message = fmt.Sprintf("template layout %q is not used for the drawn %s slide, which keeps its own layout: %s", layoutRef(lm), kind, why)
 	d.Details = map[string]any{"route": "pattern", "layout_id": lm.ID}
 	if fit := fittingDrawnLayouts(analysis, lm.ID); len(fit) > 0 {
 		d.Message += "; layouts it fits: " + strings.Join(fit, ", ")
