@@ -138,6 +138,9 @@ type fitWork struct {
 	grid *Grid
 	pol  FitPolicy
 	kids map[int]*fitWork
+	// inset is how far the node's resolved Bounds sit inside its host cell on
+	// every side (a nested grid's frame is its cell less an inset).
+	inset int64
 }
 
 func sortedKeys(m map[int]*fitWork) []int {
@@ -165,6 +168,9 @@ func buildFitWork(n *FitNode, parent FitPolicy) (*fitWork, error) {
 		kid, err := buildFitWork(n.Children[i], w.pol)
 		if err != nil {
 			return nil, err
+		}
+		if in := n.Children[i].Grid.Bounds.X - n.Res.Cells[i].Bounds.X; in > 0 && n.Children[i].Grid.Bounds.CX == n.Res.Cells[i].Bounds.CX-2*in {
+			kid.inset = in
 		}
 		if w.kids == nil {
 			w.kids = map[int]*fitWork{}
@@ -376,7 +382,7 @@ func (t *fitTrial) resolve(w *fitWork, bounds pptx.RectEmu) (*FitNode, error) {
 		if i >= len(res.Cells) {
 			return nil, errFitNode
 		}
-		kid, err := t.resolve(w.kids[i], res.Cells[i].Bounds)
+		kid, err := t.resolve(w.kids[i], insetBounds(res.Cells[i].Bounds, w.kids[i].inset))
 		if err != nil {
 			return nil, err
 		}
@@ -683,4 +689,14 @@ func resultIDs(r *ResolveResult) []uint32 {
 		ids = append(ids, c.ID)
 	}
 	return ids
+}
+
+// insetBounds is cell less inset on every side, or the whole cell when that
+// leaves nothing (gridgeom.SubGridBounds).
+func insetBounds(cell pptx.RectEmu, inset int64) pptx.RectEmu {
+	in := pptx.RectEmu{X: cell.X + inset, Y: cell.Y + inset, CX: cell.CX - 2*inset, CY: cell.CY - 2*inset}
+	if inset == 0 || in.CX <= 0 || in.CY <= 0 {
+		return cell
+	}
+	return in
 }
