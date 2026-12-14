@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen/icons"
 )
 
 var testIconTheme = []types.ThemeColor{
@@ -50,10 +51,10 @@ func TestResolveIconFillHex(t *testing.T) {
 
 func TestApplyIconFill_RejectsNonHex(t *testing.T) {
 	svg := []byte(`<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"><path d="M0 0"/></svg>`)
-	if got := applyIconFill(svg, "accent1"); !bytes.Equal(got, svg) {
+	if got := icons.Recolor(svg, "accent1"); !bytes.Equal(got, svg) {
 		t.Errorf("scheme name must not be written verbatim into SVG, got %s", got)
 	}
-	got := string(applyIconFill(svg, "#1f3864"))
+	got := string(icons.Recolor(svg, "#1f3864"))
 	if !strings.Contains(got, `stroke="#1F3864"`) {
 		t.Errorf("expected resolved stroke, got %s", got)
 	}

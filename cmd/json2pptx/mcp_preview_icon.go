@@ -245,7 +245,7 @@ func (mc *mcpConfig) resolvePreviewIcon(icon *IconInput, sourceKind, baseDir str
 			return nil, nil, api.MCPSimpleError(diagnostics.CodeIconNotFound, fmt.Sprintf("icon %q: %v", icon.Name, err))
 		}
 		if icon.Fill != "" {
-			data = applyIconFill(data, icon.Fill)
+			data = icons.Recolor(data, icon.Fill)
 		}
 		return data, warnings, nil
 
@@ -263,7 +263,7 @@ func (mc *mcpConfig) resolvePreviewIcon(icon *IconInput, sourceKind, baseDir str
 			return nil, nil, api.MCPSimpleError(diagnostics.CodeIconPath, fmt.Sprintf("read icon %q: %v", icon.Path, err))
 		}
 		if icon.Fill != "" {
-			data = applyIconFill(data, icon.Fill)
+			data = icons.Recolor(data, icon.Fill)
 		}
 		// Collect non-error diagnostics (e.g. fill-on-inline warnings, which
 		// shouldn't fire here but the same helper may grow new warnings).
@@ -291,7 +291,7 @@ func (mc *mcpConfig) resolvePreviewIcon(icon *IconInput, sourceKind, baseDir str
 			return nil, nil, api.MCPSimpleError(diagnostics.CodeURLFetchFailed, fmt.Sprintf("read cached icon: %v", err))
 		}
 		if icon.Fill != "" {
-			data = applyIconFill(data, icon.Fill)
+			data = icons.Recolor(data, icon.Fill)
 		}
 		return data, warnings, nil
 	}

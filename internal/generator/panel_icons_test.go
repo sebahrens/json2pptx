@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen/icons"
 )
 
 func TestResolvePanelIcon(t *testing.T) {
@@ -67,21 +68,21 @@ func TestResolvePanelIconRecolor(t *testing.T) {
 	}
 }
 
-func TestApplyIconFill(t *testing.T) {
+func TestRecolorPanelIcon(t *testing.T) {
 	// currentColor is recolored.
 	in := []byte(`<svg stroke="currentColor" fill="currentColor"><path/></svg>`)
-	out := string(ApplyIconFill(in, "#FF0000"))
+	out := string(icons.Recolor(in, "#FF0000"))
 	if !strings.Contains(out, `stroke="#FF0000"`) || !strings.Contains(out, `fill="#FF0000"`) {
 		t.Errorf("currentColor not recolored: %s", out)
 	}
-	// Explicit colors are preserved (only currentColor is touched).
+	// Hard-coded colours are recoloured too (go-slide-creator-6uwir).
 	keep := []byte(`<svg fill="#123456"><path/></svg>`)
-	if got := string(ApplyIconFill(keep, "#FF0000")); got != string(keep) {
-		t.Errorf("explicit color must be preserved, got %s", got)
+	if got := string(icons.Recolor(keep, "#FF0000")); got != `<svg fill="#FF0000"><path/></svg>` {
+		t.Errorf("hard-coded colour must be recoloured, got %s", got)
 	}
 	// No <svg> tag → unchanged.
 	none := []byte(`not an svg`)
-	if got := string(ApplyIconFill(none, "#FF0000")); got != string(none) {
+	if got := string(icons.Recolor(none, "#FF0000")); got != string(none) {
 		t.Errorf("non-svg input must be unchanged, got %s", got)
 	}
 }
