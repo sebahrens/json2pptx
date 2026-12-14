@@ -81,7 +81,7 @@ func readAgentNotesFile(path string) (AgentNotesConfig, error) {
 
 // readCapped reads at most maxNoteSourceBytes of path.
 func readCapped(path string) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := os.Open(path) //nolint:gosec // a path the operator configured
 	if err != nil {
 		return nil, err
 	}

@@ -510,7 +510,7 @@ func loadRenderTemplate(path string, cache types.TemplateCache) (*template.Reade
 	if err != nil {
 		return nil, nil, fmt.Errorf("open template for table styles: %w", err)
 	}
-	analysis, err := analyzeAndInstallFonts(path, cache, false)
+	analysis, err := analyzeAndInstallFonts(path, cache)
 	if err != nil {
 		_ = reader.Close()
 		return nil, nil, fmt.Errorf("analyze template: %w", err)

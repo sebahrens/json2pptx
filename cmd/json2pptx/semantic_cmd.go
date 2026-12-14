@@ -171,7 +171,7 @@ func runSemanticValidate() error {
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")
 	templateName := fs.String("template", "", "Template to measure on; replaces the spec's meta.template for this run")
 	templatePath := fs.String("template-path", "", "Local .pptx to measure on when the spec pins no meta.template (relative to the spec's directory); not with --template")
-	templatesDir := repeatablePathFlag(fs, "templates-dir", "", "Template search directory")
+	templatesDir := repeatablePathFlag(fs, "", "Template search directory")
 	defaultTemplateFlag(fs)
 
 	fs.Usage = func() {
@@ -604,7 +604,7 @@ func runSemanticRender() error {
 	strict := fs.String("strict", "warn", "Advisory-rule strictness: off, warn, or strict")
 	templateName := fs.String("template", "", "Template to render on; replaces the spec's meta.template for this run")
 	templatePath := fs.String("template-path", "", "Local .pptx to render on when the spec pins no meta.template (relative to the spec's directory); not with --template")
-	templatesDir := repeatablePathFlag(fs, "templates-dir", "", "Template search directory")
+	templatesDir := repeatablePathFlag(fs, "", "Template search directory")
 	defaultTemplateFlag(fs)
 	outputValidation := fs.String("output-validation", "strict", "Post-generation output validation: off, warn, or strict")
 	partial := fs.Bool("partial", false, "Skip a slide generation refuses (unreadable or lossy text) and render the rest; each skipped slide is a CONTENT_DROPPED finding. Without it one refused slide fails the deck")

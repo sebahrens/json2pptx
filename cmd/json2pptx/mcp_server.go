@@ -197,7 +197,7 @@ func newMCPServer(mc *mcpConfig, extra ...server.ServerOption) *server.MCPServer
 func runMCP() error {
 	fs := flag.NewFlagSet("mcp", flag.ContinueOnError)
 
-	templatesDir := repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates")
+	templatesDir := repeatablePathFlag(fs, "./templates", "Directory containing templates")
 	defaultTemplateFlag(fs)
 	outputDir := fs.String("output", "./output", "Output directory for generated PPTX files")
 	configPath := fs.String("config", "", "Path to config file (optional)")

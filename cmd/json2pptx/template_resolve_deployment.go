@@ -123,10 +123,10 @@ func (f *pathListFlag) Set(v string) error {
 	return nil
 }
 
-// repeatablePathFlag declares name on fs as a repeatable path-list flag.
-func repeatablePathFlag(fs *flag.FlagSet, name, def, usage string) *string {
+// repeatablePathFlag declares the -templates-dir flag on fs as a repeatable path-list flag.
+func repeatablePathFlag(fs *flag.FlagSet, def, usage string) *string {
 	p := new(string)
 	*p = def
-	fs.Var(&pathListFlag{p: p}, name, usage)
+	fs.Var(&pathListFlag{p: p}, "templates-dir", usage)
 	return p
 }

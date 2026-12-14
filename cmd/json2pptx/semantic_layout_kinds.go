@@ -26,7 +26,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		return // generation reports the missing template
 	}
 	defer cleanup()
-	analysis, err := analyzeAndInstallFonts(path, opts.TemplateCache, false)
+	analysis, err := analyzeAndInstallFonts(path, opts.TemplateCache)
 	if err != nil || analysis == nil {
 		if err != nil {
 			slog.Debug("layout-native kinds skipped: template analysis failed", "err", err)

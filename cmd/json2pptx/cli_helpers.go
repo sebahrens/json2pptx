@@ -225,7 +225,7 @@ func readJSONInput(path string) (string, error) {
 // repeated, and one use may carry an OS path list (":" or ";" separated): the
 // directories are searched in order, first hit wins.
 func templatesDirFlag(fs *flag.FlagSet) *string {
-	return repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates (repeatable; or an OS path list searched in order)")
+	return repeatablePathFlag(fs, "./templates", "Directory containing templates (repeatable; or an OS path list searched in order)")
 }
 
 // requireJSONFlag prints fs's usage and returns a missing-argument error when

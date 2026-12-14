@@ -47,7 +47,7 @@ func runTablesGuide() error {
 	jsonOut := fs.Bool("json", false, "Output as JSON (same envelope as the table_density_guide MCP tool)")
 	templateName := fs.String("template", "", "Template name for template-specific table_styles (JSON mode only)")
 	styleID := fs.String("style-id", "", "Table style ID to filter table_styles (JSON mode only, requires --template)")
-	templatesDir := repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates (used with --template)")
+	templatesDir := repeatablePathFlag(fs, "./templates", "Directory containing templates (used with --template)")
 
 	fs.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: json2pptx tables guide [--json] [--template <name>] [--style-id <id>] [--templates-dir <dir>]\n\n")

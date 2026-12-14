@@ -12,8 +12,8 @@ import (
 // measurement that follows resolves the template's families through it
 // (go-slide-creator-x5oj9). The layer is process-wide: each analysis sets it
 // (nil for a template without one).
-func analyzeAndInstallFonts(templatePath string, cache types.TemplateCache, strict bool) (*types.TemplateAnalysis, error) {
-	analysis, err := template.Analyze(templatePath, cache, strict)
+func analyzeAndInstallFonts(templatePath string, cache types.TemplateCache) (*types.TemplateAnalysis, error) {
+	analysis, err := template.Analyze(templatePath, cache, false)
 	if err == nil && analysis != nil {
 		var fm map[string]types.FontAlias
 		if analysis.Metadata != nil {
@@ -26,7 +26,7 @@ func analyzeAndInstallFonts(templatePath string, cache types.TemplateCache, stri
 
 // getOrAnalyzeTemplate retrieves cached template analysis or analyzes on demand.
 func getOrAnalyzeTemplate(templatePath string, cache types.TemplateCache) (*types.TemplateAnalysis, error) {
-	return analyzeAndInstallFonts(templatePath, cache, false)
+	return analyzeAndInstallFonts(templatePath, cache)
 }
 
 // resolveDataPalette resolves TemplateMetadata.DataPalette scheme color names
