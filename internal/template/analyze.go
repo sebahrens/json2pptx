@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/layoutlabel"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -43,6 +44,7 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 	}
 	metadata := validation.Metadata
 	ApplyMetadataHints(layouts, metadata)
+	layoutlabel.Apply(layouts)
 	applyStoredNever(path, layouts)
 	theme := ParseTheme(reader)
 	if metadata != nil {

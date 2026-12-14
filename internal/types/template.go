@@ -172,6 +172,13 @@ type LayoutHint struct {
 	// IntendedUse is a one-line description of when to use the layout.
 	IntendedUse string `json:"intended_use,omitempty"`
 
+	// UseSource says where IntendedUse came from when it labels a layout whose
+	// name could not: "measured" (generated from the layout's measured ground,
+	// artwork and placeholders) or "vision" (written by an agent that looked at
+	// the layout). Empty means an author wrote it
+	// (go-slide-creator-dgxkb).
+	UseSource string `json:"intended_use_source,omitempty"`
+
 	// Slots names placeholders by their OOXML idx; a slot name resolves as a
 	// placeholder_id on this layout.
 	Slots map[string]LayoutSlotHint `json:"slots,omitempty"`
