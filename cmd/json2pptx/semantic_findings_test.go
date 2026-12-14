@@ -15,6 +15,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/svggen/safeyaml"
 )
 
@@ -332,15 +333,10 @@ func formatKeys(keys []findingKey) string {
 // the embedded ones, plus a local p-style when present.
 func shippedTemplateNames(t *testing.T) []string {
 	t.Helper()
-	paths, err := filepath.Glob("../../templates/*.pptx")
-	if err != nil || len(paths) < 9 {
-		t.Fatalf("shipped templates: %v %v", paths, err)
+	names := testutil.AllTestTemplateNames()
+	if len(names) < 9 {
+		t.Fatalf("shipped templates: %v", names)
 	}
-	names := make([]string, 0, len(paths))
-	for _, p := range paths {
-		names = append(names, strings.TrimSuffix(filepath.Base(p), ".pptx"))
-	}
-	sort.Strings(names)
 	return names
 }
 

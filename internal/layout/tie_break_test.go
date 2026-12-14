@@ -7,20 +7,21 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-var tieBreakTemplates = []string{
-	"abstract", "blue-corporate", "business-template", "forest-green", "midnight-blue",
-	"modern-template", "modern-yellow", "modern", "warm-coral", "p-style",
-}
+// tieBreakTemplates is every shipped template plus the local ones that joined
+// the corpus (internal/testutil).
+func tieBreakTemplates() []string { return testutil.AllTestTemplateNames() }
 
 func loadTieBreakLayouts(t *testing.T, name string) []types.LayoutMetadata {
 	t.Helper()
-	path := "../../templates/" + name + ".pptx"
-	if _, err := os.Stat(path); err != nil && name == "p-style" {
-		t.Skip("templates/p-style.pptx is not present (gitignored)")
+	path := testutil.TemplatePath(name)
+	if _, err := os.Stat(path); err != nil {
+		t.Skipf("template %s is not present: %v", name, err)
 	}
+	testutil.SkipIfTemplateExcepted(t, name)
 	reader, err := template.OpenTemplate(path)
 	if err != nil {
 		t.Fatal(err)
@@ -89,7 +90,7 @@ func TestSelectLayoutIgnoresLayoutInputOrder(t *testing.T) {
 		"body":    {Body: "Some body text."},
 		"image":   {ImagePath: "x.png"},
 	}
-	for _, name := range tieBreakTemplates {
+	for _, name := range tieBreakTemplates() {
 		t.Run(name, func(t *testing.T) {
 			layouts := loadTieBreakLayouts(t, name)
 			orders := map[string][]types.LayoutMetadata{"reversed": slices.Clone(layouts)}

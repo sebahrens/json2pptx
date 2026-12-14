@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -331,9 +332,9 @@ func TestChromeFrameReservesTheTakeawayItsTextNeeds(t *testing.T) {
 		oneLine = "Margin recovers in the second half"
 		twoLine = "Margin recovers in the second half as the pricing reset lands in the three largest regions, the freight contract reprices and the two loss-making plants close on schedule in the autumn"
 	)
-	matches, err := filepath.Glob(filepath.Join("..", "..", "templates", "*.pptx"))
-	if err != nil || len(matches) == 0 {
-		t.Fatalf("no templates: %v", err)
+	matches := testutil.AllPaths()
+	if len(matches) == 0 {
+		t.Fatal("no templates")
 	}
 	for _, path := range matches {
 		name := strings.TrimSuffix(filepath.Base(path), ".pptx")

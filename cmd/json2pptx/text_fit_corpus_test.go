@@ -435,10 +435,11 @@ func TestIsStatementLayoutReadsTheTag(t *testing.T) {
 // body. If that changes, the exemption's measured justification needs
 // re-checking against the new template rather than being assumed to hold.
 func TestStatementLayoutsAreStillRare(t *testing.T) {
-	tmplDir := filepath.Join("..", "..", "templates")
-	files := testutil.TestTemplatePaths()
+	// The claim is about the bundled templates; a local template that joins the
+	// corpus (internal/testutil) must not change a count measured on the shipped set.
+	files := testutil.BuiltinTemplatePaths()
 	if len(files) == 0 {
-		t.Fatalf("no templates under %s", tmplDir)
+		t.Fatal("no bundled templates")
 	}
 	var found []string
 	for _, file := range files {

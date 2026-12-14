@@ -70,16 +70,25 @@ func RepoRoot() string {
 	return filepath.Clean(filepath.Join(filepath.Dir(thisFile), "..", ".."))
 }
 
-// TemplatesDir returns the absolute path to the bundled templates directory.
-func TemplatesDir() string {
+// repoTemplatesDir is the repository's own templates/ directory.
+func repoTemplatesDir() string {
 	return filepath.Join(RepoRoot(), "templates")
+}
+
+// TemplatesDir returns the directory tests pass as --templates-dir and join
+// template names onto. It is the repository's templates/ directory unless
+// downstream templates joined the corpus from outside it (see
+// local_templates.go), in which case it is a stable temp directory that links
+// every shipped template and every extra one under its file name.
+func TemplatesDir() string {
+	return corpusTemplatesDir()
 }
 
 // CoreTemplateNames returns the names (without the .pptx extension) of the
 // TierCore built-in templates plus p-style when it exists locally, sorted for
 // deterministic subtest ordering. CI does not require the ignored local file.
 func CoreTemplateNames() []string {
-	names := append(templateNamesByTier(TierCore), localTestTemplateNames(TemplatesDir())...)
+	names := append(templateNamesByTier(TierCore), localTestTemplateNames(repoTemplatesDir())...)
 	sort.Strings(names)
 	return names
 }
@@ -100,20 +109,9 @@ func AllBuiltinTemplateNames() []string {
 // templates. Only named local fixtures are added; unrelated ignored PPTX files
 // must not silently change the corpus.
 func AllTestTemplateNames() []string {
-	names := append(AllBuiltinTemplateNames(), localTestTemplateNames(TemplatesDir())...)
+	names := append(AllBuiltinTemplateNames(), localTestTemplateNames(repoTemplatesDir())...)
 	sort.Strings(names)
 	return names
-}
-
-func localTestTemplateNames(dir string) []string {
-	if os.Getenv("JSON2PPTX_SKIP_LOCAL_TEMPLATES") == "1" {
-		return nil
-	}
-	info, err := os.Stat(filepath.Join(dir, "p-style.pptx"))
-	if err != nil || !info.Mode().IsRegular() {
-		return nil
-	}
-	return []string{"p-style"}
 }
 
 // BuiltinTemplatePaths returns absolute paths for the classified shipped
@@ -123,7 +121,7 @@ func BuiltinTemplatePaths() []string {
 	names := AllBuiltinTemplateNames()
 	paths := make([]string, 0, len(names))
 	for _, name := range names {
-		paths = append(paths, filepath.Join(TemplatesDir(), name+".pptx"))
+		paths = append(paths, filepath.Join(repoTemplatesDir(), name+".pptx"))
 	}
 	return paths
 }
@@ -134,7 +132,7 @@ func TestTemplatePaths() []string {
 	names := AllTestTemplateNames()
 	paths := make([]string, 0, len(names))
 	for _, name := range names {
-		paths = append(paths, filepath.Join(TemplatesDir(), name+".pptx"))
+		paths = append(paths, TemplatePath(name))
 	}
 	return paths
 }
@@ -207,7 +205,7 @@ func VerifyBuiltinTemplateCoverage() ([]string, error) {
 				"template %q is classified in builtinTemplateCoverage but is not embedded; add it to templates/embed.go or remove its classification",
 				name))
 		}
-		if _, err := os.Stat(filepath.Join(TemplatesDir(), name+".pptx")); err != nil {
+		if _, err := os.Stat(filepath.Join(repoTemplatesDir(), name+".pptx")); err != nil {
 			problems = append(problems, fmt.Sprintf("template %q is classified but missing on disk: %v", name, err))
 		}
 		if cov.tier == TierSmoke && strings.TrimSpace(cov.reason) == "" {
@@ -219,15 +217,4 @@ func VerifyBuiltinTemplateCoverage() ([]string, error) {
 
 	sort.Strings(problems)
 	return problems, nil
-}
-
-// LocalTemplateAvailable applies the same opt-out to explicit local fixture
-// branches as to the shared corpus. Only named optional fixtures are admitted.
-func LocalTemplateAvailable(name string) bool {
-	for _, candidate := range localTestTemplateNames(TemplatesDir()) {
-		if candidate == name {
-			return true
-		}
-	}
-	return false
 }

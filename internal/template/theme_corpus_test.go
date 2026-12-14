@@ -379,6 +379,16 @@ func forEachTemplate(t *testing.T, fn func(t *testing.T, name string, reader *te
 func reportTemplateFailures(t *testing.T, name, category string, failures []string) {
 	t.Helper()
 	tracking := lookupException(name, category)
+	if tracking == "" {
+		// A template's own <name>.test-exceptions.json (internal/testutil) lists
+		// the gates it is known to fail, so downstream templates need no edit here.
+		ex := testutil.TemplateExceptionsFor(t, strings.TrimSuffix(name, ".pptx"))
+		for _, kb := range ex.KnownBroken {
+			if kb.Category == category {
+				tracking = kb.Tracking
+			}
+		}
+	}
 	if tracking != "" {
 		if len(failures) == 0 {
 			t.Errorf("%s is on the theme-corpus allow-list for %s (tracking %s) but now passes — remove the matching entry from themeCorpusKnownBroken in theme_corpus_test.go",

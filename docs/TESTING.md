@@ -27,6 +27,36 @@ Everything not gated below. Runs on every push/PR via the `test` job with
 push: the nightly `Race detector` workflow (`.github/workflows/race.yml`,
 also startable by hand) runs the same tests under `-race`.
 
+`internal/patterns` `TestCharacterisation` runs on every platform: its golden
+per pattern digests the expanded grid with every float rounded to four decimals,
+because the last bits of the geometry depend on whether the compiler fuses
+multiply-adds (arm64 does, amd64 without `GOAMD64=v3` does not). Re-record with
+`CHARACTERISE_UPDATE=1 go test ./internal/patterns -run '^TestCharacterisation$'`
+only for a reviewed difference; the check holds under `GOARCH=amd64` on Apple
+silicon as on arm64.
+
+### CI knobs (repository variables)
+
+The `test` job reads its limits from repository variables (Settings, Secrets and
+variables, Actions, Variables) so a slower or smaller runner needs no edit to
+`ci.yml`. Unset, each is the value in the right-hand column.
+
+| Variable | Controls | Default |
+| --- | --- | --- |
+| `SHARD_RACE` | race flag for the cmd shards and the other-packages step (set `-race` to enable) | empty (no race detector) |
+| `SHARD_BUDGET_SECONDS` | wall time one cmd shard may take | `1200` |
+| `SHARD_TIMEOUT` | `go test` timeout of one cmd shard | `27m` |
+| `SHARD_STEP_TIMEOUT_MINUTES` | step limit of the cmd shards | `30` |
+| `OTHER_PACKAGES_TIMEOUT` | `go test -timeout` of the other packages | `20m` |
+| `OTHER_PACKAGES_STEP_TIMEOUT_MINUTES` | step limit of the other packages | `25` |
+| `TEST_JOB_TIMEOUT_MINUTES` | limit of the whole job | `60` |
+| `EXTRA_TEMPLATE_GATE_DIR` | relative directory whose `*.pptx` also take the Template Gate (`templates.yml`) | unset |
+
+The template names CI and the rebaseline script use come from
+`scripts/shipped-templates.sh --tier core` (and `--smoke-template` for the one a
+smoke step renders), which reads `builtinTemplateCoverage` in
+`internal/testutil/templates.go`; a test keeps the script and the classification equal.
+
 The standard-template fixture in `internal/generator/*_test.go` is mandatory.
 Other image guards refer to the fixtures
 they look for (`internal/template/testdata/standard.pptx`,
@@ -216,6 +246,47 @@ unset for local output-quality reviews: those reviews must include p-style.
 `make test-local-templates` requires p-style to exist, then runs the supplemental
 cross-template and designer-template suites. It never commits that template.
 
+### Adding your own templates to the test corpus
+
+`internal/testutil` is the only source of the template list. A template that is
+not shipped joins every corpus test (`AllTestTemplateNames`,
+`CoreTemplateNames`, and the `AllPaths` / `CorePaths` / `LocalPaths` path
+lists) under its file name, with no rename and no edit to a test:
+
+- put the file in `templates/local/` (gitignored with the rest of `templates/`), or
+- list a directory in `JSON2PPTX_TEST_TEMPLATES_DIR` (separated like `PATH`;
+  every `*.pptx` in it joins).
+
+`templates/p-style.pptx` stays admitted under that name. A local file never
+replaces a shipped template of the same name, and `JSON2PPTX_SKIP_LOCAL_TEMPLATES=1`
+drops every local source (CI sets nothing, so CI sees the shipped set).
+`testutil.TemplatesDir()` is the directory tests join a name onto; when a template
+comes from outside `templates/` it is a temp directory linking the shipped
+templates and the extra ones, so `--templates-dir` and `name + ".pptx"` keep working.
+Corpus tests that open files directly use `testutil.TemplatePath(name)` or
+`testutil.AllPaths()`, never `filepath.Glob("templates/*.pptx")`.
+
+A template that fails a gate the maintainers' own templates pass carries its
+exceptions beside it, in `<name>.test-exceptions.json` (read by
+`testutil.TemplateExceptionsFor`):
+
+```json
+{
+  "known_broken": [{"category": "layout contrast", "tracking": "ACME-12", "reason": "brand white on accent6"}],
+  "skip_tests": ["TestScoreTieBreakPrefersMatchingRole/acme-brand"],
+  "size_pins": {"title_pt": 28}
+}
+```
+
+`known_broken` is consulted by the theme-corpus gates (the category is the gate's
+name, as in `themeCorpusKnownBroken`); `skip_tests` by tests that call
+`testutil.SkipIfTemplateExcepted` (a test name or any parent of the running one);
+`size_pins` is for a corpus test that pins a measured value per template. The
+sha256-keyed conformance and text-fit allow-lists still live in
+`internal/template/testdata/` and `cmd/json2pptx/testdata/`.
+`NATIVE_LAYOUT_TEMPLATE_DIR` (absolute) now adds its `*.pptx` files to the
+native-layout corpus instead of replacing it.
+
 The optional p-style cases have no CI fixture: `TestDerivedAccentUsageGuideForTemplateWithoutMetadata`,
 `TestDeterministicCorpus/p-style`, `TestMeasuredMatricesSurviveSemanticPipeline/p-style`,
 `TestExecutiveSummaryReclaimsTallTitleBandOnPStyle`,
@@ -274,6 +345,7 @@ with `-run`; set the gate to `1` except path-valued switches.
 | `UPDATE_GOLDEN` | Explicit golden regeneration | none |
 | `JOURNEY_RECORD`, `JOURNEY_COMMIT`, `JOURNEY_NOTE` | Record journey metrics and provenance | none |
 | `JSON2PPTX_SKIP_LOCAL_TEMPLATES` | Reproduce shipped-only template inventory | optional local use |
+| `JSON2PPTX_TEST_TEMPLATES_DIR` | Directories of extra `*.pptx` that join the corpus | optional local use |
 | `SHARD_BUDGET_*`, `SHARD_TIMEOUT`, `CI_TEST_*`, `SHARD_PLAN_ONLY`, `SHARD_TESTS` | Shard planning, duration calibration and runtime budget | test; plan/filter overrides are local |
 
 `GET_STARTED_RENDER_INTEGRATION` is retired: the non-short corpus always runs

@@ -1,9 +1,9 @@
 package template
 
 import (
-	"path/filepath"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -11,8 +11,8 @@ import (
 // preflight predicts no shrink for it (go-slide-creator-7kpcz). The shipped
 // templates declare it on some layouts and not on others.
 func TestParseLayoutsMarksNoAutofitBodyPlaceholders(t *testing.T) {
-	matches, err := filepath.Glob(filepath.Join("..", "..", "templates", "*.pptx"))
-	if err != nil || len(matches) == 0 {
+	matches := testutil.AllPaths()
+	if len(matches) == 0 {
 		t.Skip("no shipped templates")
 	}
 	var marked, unmarked int
