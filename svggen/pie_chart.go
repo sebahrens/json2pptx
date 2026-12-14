@@ -166,11 +166,15 @@ func (pc *PieChart) Draw(data ChartData) error {
 	// to let the pie use the full vertical space, while portrait/square
 	// layouts keep the traditional bottom legend.
 	landscapeLegend := pc.config.ShowLegend && plotArea.W > plotArea.H*1.1
-	// The side column is 30% of the width. Where that cannot hold the widest
-	// name (long names in a half-width zone) the legend goes under the pie,
-	// where its rows have the whole width, instead of cutting the names.
-	if landscapeLegend && pc.widestLegendItem(labels) > plotArea.W*pieSideLegendFrac {
-		landscapeLegend = false
+	// The side column is 30% of the width, wider (up to pieSideLegendMaxFrac)
+	// when the widest name needs it and the pie keeps its height. Where even
+	// that cannot hold the name the legend goes under the pie, where its rows
+	// have the whole width, instead of cutting the names.
+	sideFrac := pieSideLegendFrac
+	if landscapeLegend {
+		if sideFrac = pc.sideLegendFrac(labels, plotArea); sideFrac == 0 {
+			landscapeLegend = false
+		}
 	}
 
 	// Variables for pie area and legend area
@@ -179,7 +183,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 	var legendHeight float64
 
 	if landscapeLegend {
-		pieArea, legendBounds = pc.landscapeLegendLayout(values, labels, plotArea)
+		pieArea, legendBounds = pc.landscapeLegendLayout(values, labels, plotArea, sideFrac)
 	} else {
 		// Portrait/square mode: legend at the BOTTOM (existing behavior).
 		legendHeight = 0.0
@@ -395,12 +399,12 @@ func (pc *PieChart) sliceLabelConfig(values []float64, total float64) ArcSeriesC
 
 // landscapeLegendLayout splits plotArea into the pie area and a right-hand
 // legend column.
-func (pc *PieChart) landscapeLegendLayout(values []float64, labels []string, plotArea Rect) (pieArea, legendBounds Rect) {
+func (pc *PieChart) landscapeLegendLayout(values []float64, labels []string, plotArea Rect, frac float64) (pieArea, legendBounds Rect) {
 	b := pc.builder
 	style := b.StyleGuide()
-	// Landscape mode: legend on the RIGHT side (~30% of width).
-	// The pie gets the remaining ~70% of width and the full height.
-	legendW := plotArea.W * pieSideLegendFrac
+	// Landscape mode: legend on the RIGHT side (30% of the width, or the
+	// share its widest name needs). The pie gets the rest and the full height.
+	legendW := plotArea.W * frac
 	pieW := plotArea.W - legendW - style.Spacing.MD // gap between pie and legend
 
 	pieArea = Rect{
@@ -439,8 +443,31 @@ func (pc *PieChart) directLabelsOverflow(plotArea Rect, values []float64, labels
 		!pc.directLabelsFit(plotArea, values, labels, labelConfig, total)
 }
 
-// pieSideLegendFrac is the share of the plot width a pie's side legend takes.
-const pieSideLegendFrac = 0.30
+// pieSideLegendFrac is the share of the plot width a pie's side legend takes;
+// pieSideLegendMaxFrac is the most it may widen to for a long name, and
+// pieSideLegendMinPieFrac the least pie width, as a share of the plot height,
+// that widening leaves. A short wide pane (a half-slide chart region) kept its
+// legend under the pie otherwise, and the pie shrank to a third of the pane
+// (go-slide-creator-pe5c2).
+const (
+	pieSideLegendFrac       = 0.30
+	pieSideLegendMaxFrac    = 0.46
+	pieSideLegendMinPieFrac = 0.85
+)
+
+// sideLegendFrac is the share of the plot width the side legend takes, or 0
+// when the legend has to go under the pie.
+func (pc *PieChart) sideLegendFrac(labels []string, plotArea Rect) float64 {
+	widest := pc.widestLegendItem(labels)
+	if widest <= plotArea.W*pieSideLegendFrac {
+		return pieSideLegendFrac
+	}
+	frac := widest / plotArea.W
+	if frac > pieSideLegendMaxFrac || plotArea.W*(1-frac) < plotArea.H*pieSideLegendMinPieFrac {
+		return 0
+	}
+	return frac
+}
 
 // widestLegendItem is the width of the widest legend row: marker, gap, name.
 func (pc *PieChart) widestLegendItem(labels []string) float64 {

@@ -82,6 +82,9 @@ type BarChartDiagram struct{ BaseDiagram }
 
 // Validate checks that the request data is valid for a bar chart.
 func (d *BarChartDiagram) Validate(req *RequestEnvelope) error {
+	if comboHasLineSeries(req.Data) {
+		return (&ConsultingChartDiagram{NewBaseDiagram("combo_chart")}).Validate(req)
+	}
 	if err := validateBarScale(req, false); err != nil {
 		return err
 	}
@@ -123,6 +126,11 @@ func (d *BarChartDiagram) Render(req *RequestEnvelope) (*SVGDocument, error) {
 
 // RenderWithBuilder implements DiagramWithBuilder for multi-format support.
 func (d *BarChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder, *SVGDocument, error) {
+	if comboHasLineSeries(req.Data) {
+		// A series that says type "line" makes the chart a combo: columns
+		// for the rest, the line on its own scale when its units differ.
+		return (&ConsultingChartDiagram{NewBaseDiagram("combo_chart")}).RenderWithBuilder(req)
+	}
 	return RenderWithHelper(req, drawBarChartRequest)
 }
 

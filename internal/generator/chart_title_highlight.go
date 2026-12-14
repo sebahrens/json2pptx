@@ -22,14 +22,22 @@ var seriesHighlightChartTypes = map[string]bool{
 // region still growing" highlights the EMEA line). Otherwise the spec is
 // returned unchanged. The caller's data map is never mutated.
 func withTitleSeriesHighlight(spec *types.DiagramSpec, slide SlideSpec) *types.DiagramSpec {
-	if spec == nil || !seriesHighlightChartTypes[spec.Type] {
+	if spec == nil {
 		return spec
 	}
 	if _, set := spec.Data["highlight"]; set {
 		return spec
 	}
-	names := chartSeriesNamesOf(spec.Data["series"])
-	if len(names) < 2 {
+	var names []string
+	switch {
+	case seriesHighlightChartTypes[spec.Type]:
+		names = chartSeriesNamesOf(spec.Data["series"])
+		if len(names) < 2 {
+			return spec
+		}
+	case categoryHighlightChartTypes[spec.Type]:
+		names = singleSeriesCategories(spec.Data)
+	default:
 		return spec
 	}
 	text := slideTitleText(slide)
@@ -48,6 +56,41 @@ func withTitleSeriesHighlight(spec *types.DiagramSpec, slide SlideSpec) *types.D
 	cp := *spec
 	cp.Data = data
 	return &cp
+}
+
+// categoryHighlightChartTypes are the single-series charts whose bars a slide
+// title can single out by category or period (go-slide-creator-pe5c2): a chart
+// with no highlight keeps every bar in the series colour, so the bar that is
+// the point of the slide is accented only when the title or takeaway names it.
+var categoryHighlightChartTypes = map[string]bool{"bar_chart": true, "bar": true}
+
+// categoryNameMinRunes is the shortest category name a title can name: "A",
+// "Q1" or "No" would match words of any sentence.
+const categoryNameMinRunes = 3
+
+// singleSeriesCategories returns the category names of a one-series chart,
+// with any name too short to be named in a sentence blanked, and nil for
+// every other chart.
+func singleSeriesCategories(data map[string]any) []string {
+	if len(chartSeriesNamesOf(data["series"])) != 1 {
+		return nil
+	}
+	var names []string
+	switch c := data["categories"].(type) {
+	case []string:
+		names = append(names, c...)
+	case []any:
+		for _, e := range c {
+			s, _ := e.(string)
+			names = append(names, s)
+		}
+	}
+	for i, n := range names {
+		if len([]rune(strings.TrimSpace(n))) < categoryNameMinRunes {
+			names[i] = ""
+		}
+	}
+	return names
 }
 
 // withTitleSeriesHighlightItem applies withTitleSeriesHighlight to a diagram

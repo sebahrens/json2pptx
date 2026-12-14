@@ -99,6 +99,7 @@ func dataLabelsFieldSchema() *DataSchema {
 // DataSchema returns the JSON Schema for bar_chart data.
 func (d *BarChartDiagram) DataSchema() *DataSchema {
 	fields := axisBoundsFieldSchemas(commonChartFields())
+	fields["series"] = ArrayDataSchema("Data series array; a series with type \"line\" is drawn as a line over the columns (combo chart)", comboSeriesItemSchema(), 1)
 	fields["highlight"] = highlightFieldSchema()
 	fields["sort"] = sortFieldSchema(true)
 	fields["orientation"] = orientationFieldSchema()
@@ -107,6 +108,17 @@ func (d *BarChartDiagram) DataSchema() *DataSchema {
 		fields,
 		[]string{"categories", "series"},
 	)
+}
+
+// comboSeriesItemSchema is a bar chart's series with the optional type that
+// makes it a line (go-slide-creator-pe5c2).
+func comboSeriesItemSchema() *DataSchema {
+	props := map[string]*DataSchema{}
+	for k, v := range seriesItemSchema.Properties {
+		props[k] = v
+	}
+	props["type"] = EnumDataSchema("\"line\" draws the series as a line over the columns; omitted or \"bar\" draws columns", "bar", "line")
+	return ObjectDataSchema("A data series", props, nil)
 }
 
 // barFamilyFields are the shared fields of grouped / stacked bar charts.
@@ -175,7 +187,7 @@ func sliceHighlightFieldSchema() *DataSchema {
 // (go-slide-creator-sdxii).
 func highlightFieldSchema() *DataSchema {
 	return ArrayDataSchema(
-		"Bars to paint in accent1 on a single-series bar chart; every other bar is neutral (dk1 at 38%). Each entry is a 0-based category index or a category name. Omit it and a time series (years, quarters, months) accents its last bar, any other chart its largest; [] accents none. Ignored by multi-series charts.",
+		"Bars to paint in accent1 on a single-series bar chart; every other bar is neutral (dk1 at 38%). Each entry is a 0-based category index or a category name. Omit it and no bar is singled out: every bar keeps the series colour, and a slide title that names one category accents it; [] paints every bar neutral. Ignored by multi-series charts.",
 		&DataSchema{Description: "0-based category index (integer) or category name (string)"},
 		0,
 	)

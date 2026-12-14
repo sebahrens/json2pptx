@@ -60,28 +60,23 @@ func countFill(fills []string, want string) int {
 	return n
 }
 
-func TestBarHighlight_Defaults(t *testing.T) {
-	// A time series accents its latest period.
+// With no data.highlight no single bar is singled out: the largest bar, or the
+// latest period, is not the point of a chart because of where it sits
+// (go-slide-creator-pe5c2). Every bar keeps the series colour; a slide whose
+// title names a category sets data.highlight upstream.
+func TestBarHighlight_DefaultsSingleOutNothing(t *testing.T) {
 	years := []any{"2023", "2024", "2025", "2026"}
 	fills := barFills(t, highlightReq(years, []any{22.0, 35.0, 58.0, 40.0}, nil, true))
-	if countFill(fills, testAccent) != 1 || countFill(fills, testNeutral) != 3 {
-		t.Fatalf("time series: want 1 accent + 3 neutral bars, got %v", fills)
-	}
-	if fills[len(fills)-1] != testAccent {
-		t.Errorf("time series should accent the last bar, fills %v", fills)
+	if countFill(fills, testAccent) != 4 || countFill(fills, testNeutral) != 0 {
+		t.Fatalf("time series: want every bar in the series colour, got %v", fills)
 	}
 
-	// Any other chart accents its top bar — first, once the default
-	// descending sort has ranked it (go-slide-creator-oocqj).
 	funcs := []any{"Marketing", "Engineering", "Legal"}
-	fills = barFills(t, highlightReq(funcs, []any{52.0, 71.0, 26.0}, nil, true))
-	if len(fills) != 3 || fills[0] != testAccent || fills[1] != testNeutral || fills[2] != testNeutral {
-		t.Errorf("ranked chart should accent the top bar only, fills %v", fills)
-	}
-	// With the author's order kept, the accent stays on the largest bar.
-	fills = barFills(t, highlightReq(funcs, []any{52.0, 71.0, 26.0}, map[string]any{"sort": "none"}, true))
-	if len(fills) != 3 || fills[1] != testAccent || fills[0] != testNeutral || fills[2] != testNeutral {
-		t.Errorf("sort none: the largest (second) bar should be accented, fills %v", fills)
+	for _, extra := range []map[string]any{nil, {"sort": "none"}} {
+		fills = barFills(t, highlightReq(funcs, []any{52.0, 71.0, 26.0}, extra, true))
+		if len(fills) != 3 || countFill(fills, testAccent) != 3 {
+			t.Errorf("ranked chart (%v): the largest bar must not be accented alone, fills %v", extra, fills)
+		}
 	}
 }
 
@@ -125,7 +120,7 @@ func TestBarLabelledMode_DropsValueAxis(t *testing.T) {
 	cats := []any{"2023", "2024", "2025", "2026"}
 	vals := []any{22.0, 35.0, 58.0, 78.0}
 	render := func(show bool) string {
-		doc := mustRender(t, highlightReq(cats, vals, nil, show))
+		doc := mustRender(t, highlightReq(cats, vals, map[string]any{"highlight": []any{3.0}}, show))
 		return string(doc.Content)
 	}
 	tickRe := regexp.MustCompile(`>(0|20|40|60|80)</tspan>`)
