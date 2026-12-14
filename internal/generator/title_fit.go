@@ -144,7 +144,7 @@ func WrappedTitleLineSpacing(capsAll bool) float64 {
 //
 // Where the floor is above the template's own leading the title needs more
 // height per line, so a large display title may shrink to its comfort size
-// (TitleComfortScalePct: 32pt for a 66pt title) instead of stopping at the
+// (TitleComfortScalePct: 28pt for a 66pt title) instead of stopping at the
 // default 60% and spilling out of its box; a caller's own floor (the divider
 // 28pt floor) is kept.
 func applyWrappedTitleLeading(p *textfit.Params, capsAll bool) {
@@ -268,13 +268,14 @@ func longestFittingPrefix(p textfit.Params, fits func(textfit.FitResult) bool) i
 }
 
 // Title comfort threshold (go-slide-creator-vjwn): a title reads as intended
-// while it renders at ≥ 80% of the template size, or at ≥ 32pt for very
+// while it renders at ≥ 80% of the template size, or at ≥ 28pt for very
 // large display titles (a 66pt cover title shrunk to 46pt is still a
-// headline). Titles that only fit below that — or only with reduced line
+// headline; 28pt is also the divider-title floor and where shipped titles
+// land after autofit, go-slide-creator-gpsyz). Titles that only fit below that — or only with reduced line
 // spacing — are flagged by validate, the quality score and the fit report.
 const (
 	titleComfortRatio  = 0.80
-	titleComfortMaxHPt = 3200
+	titleComfortMaxHPt = 2800
 )
 
 // minTitleLineSpacingPctThousandths is the floor on a baked title line pitch,

@@ -40,7 +40,7 @@ func TestWaterfallBridge_NegativeTotalsKeepTheirSign(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
 	grid := mustExpand(t, p, ctx, lossBridge(), nil)
-	for col, want := range map[int]string{0: "$20m", 2: "−5", 4: "−15"} {
+	for col, want := range map[int]string{0: "$20m", 2: "−$5m", 4: "−$15m"} {
 		texts := wbColumnTexts(t, grid, col)
 		if len(texts) != 1 || !strings.Contains(texts[0], want) {
 			t.Errorf("column %d labels = %v, want one containing %q", col, texts, want)

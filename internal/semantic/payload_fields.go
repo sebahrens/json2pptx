@@ -339,7 +339,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindKPISnapshot: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤12 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤24 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
+		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤40 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤40 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
 		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys},
 	}, compositionFields()), universalFields()),
 	KindChartInsight: withFields(withFields(map[string]payloadField{
@@ -641,11 +641,11 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"choices":      {typ: "array", desc: "Alias for options.", itemStrings: true, itemKeys: decisionOptionKeys, itemKeySchemas: map[string]any{"recommended": map[string]any{"type": "boolean"}}},
 		"alternatives": {typ: "array", desc: "Alias for options.", itemStrings: true, itemKeys: decisionOptionKeys, itemKeySchemas: map[string]any{"recommended": map[string]any{"type": "boolean"}}},
 	}, compositionFields()), universalFields()),
-	KindPlainList: withFields(map[string]payloadField{
+	KindPlainList: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"items":    {typ: "array", desc: "3–8 items: string or {lead, support?}.", itemStrings: true, itemKeys: plainListItemKeys},
-	}, universalFields()),
+		"items":    {typ: "array", desc: "3–8 items: string or {lead, support?}. 3–5 with support draw as numbered ruled rows.", itemStrings: true, itemKeys: plainListItemKeys},
+	}, compositionFields()), universalFields()),
 	KindNextSteps: withFields(withFields(map[string]payloadField{
 		"title": strField("Slide title, e.g. \"Three actions start the pilot in October\"."),
 		"actions": {
@@ -666,6 +666,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindClosing: withFields(map[string]payloadField{
 		"title":    strField("Closing headline."),
 		"subtitle": strField("Subtitle line."),
+		"contact":  strField("Byline: who to ask or where to reply."),
+		"date":     strField("Byline: the next date (review, decision, deadline)."),
 		"bullets":  textList("Optional closing bullets (renders a content slide)."),
 		"points":   textList("Alias for bullets."),
 		"image":    {typ: "object", desc: "Optional picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},

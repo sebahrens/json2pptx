@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -101,6 +102,22 @@ func TitleBudgetChars(ph *types.PlaceholderInfo) int {
 		}
 	}
 	return budget
+}
+
+// TitleLinesHeld is how many lines of title the placeholder ph holds at the
+// smallest size the budget measures (the comfort floor), at the wrapped-title
+// pitch: 1 for a one-line strip such as an 8in x 0.7in title box, 2 or more
+// where the box has room. A budget advertises a second line only where this
+// says there is one (go-slide-creator-gpsyz). 0 when ph is not measurable.
+func TitleLinesHeld(ph *types.PlaceholderInfo) int {
+	if ph == nil || ph.FontSize <= 0 || ph.Bounds.Height <= 0 {
+		return 0
+	}
+	floorPt := float64(ph.FontSize) / 100 * float64(generator.TitleComfortScalePct(ph.FontSize)) / 100
+	const emuPerPt, insetsEMU = 12700.0, 91440.0
+	pitch := floorPt * 1.2 * 0.9 * emuPerPt
+	lines := int((float64(ph.Bounds.Height) - insetsEMU + pitch*0.1) / pitch)
+	return max(1, lines)
 }
 
 // titleBudgetCharsFor is the longest run of words of probe the title checks

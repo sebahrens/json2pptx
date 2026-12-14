@@ -182,6 +182,21 @@ func CompileClosing(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		})
 	}
 	links = append(links, appendCoverImage(slide, in)...)
+	// A closing is the ask and where to take it: the contact and the next date
+	// join into the byline, and the accent asks the renderer for a theme band
+	// when the layout draws no art of its own, so the last slide is designed
+	// like the first and not a bare title (go-slide-creator-7aa56).
+	slide.CoverAccent = true
+	var byline []string
+	for _, key := range []string{"contact", "date"} {
+		if v := strField(in.Body, key); v != "" {
+			byline = append(byline, v)
+		}
+	}
+	if len(byline) > 0 {
+		slide.Byline = strings.Join(byline, " · ")
+		links = append(links, SourceLink{RawPath: in.rawSlide() + ".byline", SemanticPath: in.semSlide() + ".contact"})
+	}
 	return slide, links, nil
 }
 

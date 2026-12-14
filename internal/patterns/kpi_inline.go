@@ -131,7 +131,7 @@ func (k *kpiInline) PostExpandWarnings(_ ExpandContext, values, _ any) []string 
 func (k *kpiInline) Schema() *Schema {
 	return ObjectSchema(
 		map[string]*Schema{
-			"values":         ArraySchema(kpiCellSchema(kpiInlineBigMaxChars, 0, kpiInlineLabelMaxChars), 2, 6).WithDescription("2-6 KPI cells in a compact bar. Metric values have a tighter 8-character maximum than full-size KPI cards. Caption budget without icons: 40 chars (38 at 6 KPIs); with a delta 35/25/20 at 4/5/6 KPIs. With icons: 31 at 5 KPIs (16 with a delta), 21 at 6 KPIs (11 with a delta)."),
+			"values":         ArraySchema(kpiCellSchema(kpiInlineBigMaxChars, 0, kpiInlineLabelMaxChars, kpiInlineSubMaxChars), 2, 6).WithDescription("2-6 KPI cells in a compact bar. Metric values have a tighter 8-character maximum than full-size KPI cards. Caption budget without icons: 40 chars (38 at 6 KPIs); with a delta 35/25/20 at 4/5/6 KPIs. With icons: 31 at 5 KPIs (16 with a delta), 21 at 6 KPIs (11 with a delta)."),
 			"overrides":      kpiInlineOverridesSchema(),
 			"cell_overrides": CellOverridesSchema("cellOverride"),
 		},
@@ -170,7 +170,7 @@ func (k *kpiInline) validate(values, overrides any, cellOverrides map[int]any) e
 		checkText(&errs, name, bigPath, cell.Big, kpiInlineBigMaxChars, textRequired)
 		smallPath := fmt.Sprintf("values[%d].small", i)
 		checkText(&errs, name, smallPath, cell.Small, 40, textRequired)
-		checkText(&errs, name, fmt.Sprintf("values[%d].sub", i), cell.Sub, kpiSubMaxChars, textOptional)
+		checkText(&errs, name, fmt.Sprintf("values[%d].sub", i), cell.Sub, kpiInlineSubMaxChars, textOptional)
 		if cell.Comparator != "" {
 			// The compact bar is height-capped: a comparator line would push
 			// every caption below the readable floor.

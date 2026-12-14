@@ -215,6 +215,13 @@ func resolvePillars(body map[string]any) pillarsResolution {
 		r.pattern = "card-grid"
 		return r
 	}
+	if len(r.items) > pillarsWideColumns && !pillarsCarryHouseFrame(body) && r.longHeadings() && r.cardBudgetIssue().problem == "" {
+		// Five columns are about 2.3in each: a heading past a couple of short
+		// words wraps into fragments (TEXT_WRAPS_NARROW). Two rows of cards
+		// give each pillar the width of three columns (go-slide-creator-7aa56).
+		r.pattern = "card-grid"
+		return r
+	}
 	if len(r.items) < 3 || len(r.items) > pillarsMaxPanels && !(len(r.items) == patterns.HouseMaxPillars && pillarsCarryHouseFrame(body)) {
 		return pillarsResolution{path: "pillars", problem: fmt.Sprintf("%d pillars exceed the 3–5 visual range (3–6 with a house frame; 6–%d draw as cards without one)", len(r.items), comparisonMaxCards)}
 	}
@@ -521,4 +528,23 @@ func foundationBullets(v any) []string {
 		out = append(out, "Foundation: "+fmt.Sprint(level))
 	}
 	return out
+}
+
+// pillarsWideColumns is the column count above which the pillars' headings
+// must stay short to fit their column; pillarsHeadingColumnChars is how many
+// characters a heading may hold there before it wraps into fragments.
+const (
+	pillarsWideColumns        = 4
+	pillarsHeadingColumnChars = 24
+)
+
+// longHeadings reports whether any pillar's heading is longer than a wide
+// column holds on one or two short lines.
+func (r pillarsResolution) longHeadings() bool {
+	for _, it := range r.items {
+		if runeLen(it.Title) > pillarsHeadingColumnChars {
+			return true
+		}
+	}
+	return false
 }

@@ -36,10 +36,10 @@ func TestKPILongLabelWrapsBeforeTheSlideDegrades(t *testing.T) {
 // validate round fixes them all.
 func TestKPIDegradeReasonNamesEveryBreakUnderAuthoredFields(t *testing.T) {
 	body := map[string]any{"kpis": []any{
-		map[string]any{"value": "41%", "label": "Suppliers covered", "delta": "+12 points vs last year"},
+		map[string]any{"value": "41%", "label": "Suppliers covered", "delta": "+12 points versus the same quarter last year, restated"},
 		map[string]any{"value": "1.2k", "label": "Audits"},
 		map[string]any{"value": "88", "label": "Score"},
-		map[string]any{"value": "9", "label": strings.Repeat("a long label ", 7), "delta": "+3 points vs last year"},
+		map[string]any{"value": "9", "label": strings.Repeat("a long label ", 7), "delta": "+3 points versus the same quarter last year, restated"},
 	}}
 	reason := KPIDegradeReason(body)
 	for _, want := range []string{"kpis[0].delta", "kpis[3].label", "kpis[3].delta"} {

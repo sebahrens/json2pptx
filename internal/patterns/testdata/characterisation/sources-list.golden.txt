@@ -44,8 +44,8 @@ values.entries/bogus-enum	validate=VE {"pattern":"sources-list","path":"values",
 values.entries/repeat-1	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries': minItems: got 1, want 4"} src="" authored=false
 values.entries/repeat-2	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries': minItems: got 2, want 4"} src="" authored=false
 values.entries/repeat-3	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries': minItems: got 3, want 4"} src="" authored=false
-values.entries/repeat-5	validate=ok expand=grid de2fd484426d54ba
-values.entries/repeat-7	validate=ok expand=grid 6643ee399b248f82
+values.entries/repeat-5	validate=ok expand=grid 0fc5d0ce2265f953
+values.entries/repeat-7	validate=ok expand=grid 6c5c727c39e212e4
 values.entries/repeat-9	validate=ok expand=grid f8f8a494e7258a4a
 values.entries/repeat-13	validate=ok expand=grid 6461899654d26e74
 values.entries/repeat-25	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries': maxItems: got 25, want 16"} src="" authored=false

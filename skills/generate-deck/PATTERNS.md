@@ -22,7 +22,7 @@ Apply at the slide level via the top-level `pattern` field (XOR with `shape_grid
   {"big": "$127M", "small": "Revenue"}, {"big": "43%", "small": "Gross margin"}, {"big": "2.1x", "small": "YoY growth"}]}}
 ```
 
-KPI `values` is a JSON **array**, one cell per metric: an object `{"big", "small"}` (aliases `value`/`number` → `big`, `label`/`caption` → `small`) or a pipe string `"$127M | Revenue"`; forms may be mixed. Give a KPI its reference: `comparator` (alias `vs`, ≤24 chars, e.g. `"vs plan +4 pts"`) renders under the caption on kpi-Nup cards (`kpi-inline` rejects it).
+KPI `values` is a JSON **array**, one cell per metric: an object `{"big", "small"}` (aliases `value`/`number` → `big`, `label`/`caption` → `small`) or a pipe string `"$127M | Revenue"`; forms may be mixed. Give a KPI its reference: `comparator` (alias `vs`, ≤40 chars, e.g. `"vs plan +4 pts"`) renders under the caption on kpi-Nup cards (`kpi-inline` rejects it).
 
 **Closing.** End on `next-steps` (actions with `owner` / `date`, `decisions` requested), not "Thank you". A repeated `agenda` with `overrides.highlight` marks the current section.
 

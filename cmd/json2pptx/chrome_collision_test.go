@@ -36,6 +36,10 @@ func TestModernYellowPopulatedBodyClearsGutterAndSyntheticCollisionReported(t *t
 	if len(findings) != 1 || findings[0].Code != patterns.ErrCodeChromeCollision || findings[0].Path != "/slides/0/content/1" {
 		t.Fatalf("findings = %+v, want one body CHROME_COLLISION", findings)
 	}
+	// go-slide-creator-gpsyz: the remedy names the layout, placeholder and artwork.
+	if fix := findings[0].Fix; fix == nil || fix.Params["layout"] == "" || fix.Params["artwork"] != "synthetic opaque disc" || fix.Params["placeholder_id"] != "body" {
+		t.Errorf("chrome collision fix is not instance-specific: %+v", findings[0].Fix)
+	}
 	assertFindingPointerReplaceable(t, input, findings[0].Path)
 	var inReport bool
 	for _, f := range collectFitFindings(input, layouts, p.SlideWidth, p.SlideHeight, nil) {

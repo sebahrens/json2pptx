@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid b221391073e0901c warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid b221391073e0901c warnings=[]
+exemplar	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
 zero-values	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values-nil/validate	ERR waterfall-bridge: values must be *WaterfallBridgeValues, got <nil>
 values-nil/expand	expand-err ERR waterfall-bridge: values must be *WaterfallBridgeValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR waterfall-bridge: overrides must be *WaterfallBridgeOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR waterfall-bridge: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid b221391073e0901c warnings=[]
+cell-overrides-string/expand	grid 72b3a4ddd099665c warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"waterfall-bridge","path":"cell_overrides[0]","code":"unknown_key","message":"waterfall-bridge: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid b221391073e0901c warnings=[]
+cell-overrides-struct/expand	grid 72b3a4ddd099665c warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"waterfall-bridge","path":"cell_overrides[999]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 999 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid b221391073e0901c warnings=[]
+cell-overrides-far-index/expand	grid 72b3a4ddd099665c warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"waterfall-bridge","path":"cell_overrides[-1]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key -1 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid b221391073e0901c warnings=[]
+cell-overrides-neg-index/expand	grid 72b3a4ddd099665c warnings=[]
 values.columns/delete	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values.columns/null	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 0 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values.columns/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
@@ -43,13 +43,13 @@ values.columns/empty-object	decode: json: cannot unmarshal object into Go struct
 values.columns/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type []patterns.WaterfallBridgeColumn
 values.columns/repeat-1	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 1 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values.columns/repeat-2	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"min_items","message":"waterfall-bridge: columns must contain at least 3 items, got 2 (hint: use stat-hero for a single number or kpi-Nup for fewer than 3 components)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
-values.columns/repeat-3	validate=ok expand=grid 18ed406471b2f1ab warnings=[]
-values.columns/repeat-5	validate=ok expand=grid b221391073e0901c warnings=[]
-values.columns/repeat-7	validate=ok expand=grid 85255e14dbb86468 warnings=[]
-values.columns/repeat-9	validate=ok expand=grid 930df38babd34335 warnings=[]
+values.columns/repeat-3	validate=ok expand=grid 0e7be0dad1bcd047 warnings=[]
+values.columns/repeat-5	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
+values.columns/repeat-7	validate=ok expand=grid 4ae295e3baa69917 warnings=[]
+values.columns/repeat-9	validate=ok expand=grid d1884ca49c4e4549 warnings=[]
 values.columns/repeat-13	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 13 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
 values.columns/repeat-25	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 25 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
-values.columns[0]/delete	validate=ok expand=grid c19fa86ff06585ad warnings=[]
+values.columns[0]/delete	validate=ok expand=grid 09f864f9c3c63a9f warnings=[]
 values.columns[0]/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[0].label","code":"required","message":"waterfall-bridge: columns[0].label is required","fix":{"kind":"provide_value","params":{"path":"columns[0].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[0].type","code":"required","message":"waterfall-bridge: columns[0].type is required","fix":{"kind":"provide_value","params":{"path":"columns[0].type"}}} src="" authored=false
 values.columns[0]/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
 values.columns[0]/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
@@ -105,7 +105,7 @@ values.columns[0].value/bool	decode: json: cannot unmarshal bool into Go struct 
 values.columns[0].value/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeColumn.columns.value of type float64
 values.columns[0].value/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeColumn.columns.value of type float64
 values.columns[0].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeColumn.columns.value of type float64
-values.columns[1]/delete	validate=ok expand=grid 8a949377019db12c warnings=[]
+values.columns[1]/delete	validate=ok expand=grid 4adbbca69d46476d warnings=[]
 values.columns[1]/null	validate=VE {"pattern":"waterfall-bridge","path":"columns[1].label","code":"required","message":"waterfall-bridge: columns[1].label is required","fix":{"kind":"provide_value","params":{"path":"columns[1].label"}}} src="" authored=false || VE {"pattern":"waterfall-bridge","path":"columns[1].type","code":"required","message":"waterfall-bridge: columns[1].type is required","fix":{"kind":"provide_value","params":{"path":"columns[1].type"}}} src="" authored=false
 values.columns[1]/empty-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
 values.columns[1]/blank-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeValues.columns of type patterns.WaterfallBridgeColumn
@@ -214,9 +214,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid b221391073e0901c warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid b221391073e0901c warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid b221391073e0901c warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field WaterfallBridgeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"waterfall-bridge","path":"overrides.header_size","code":"out_of_range","message":"waterfall-bridge: overrides.header_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -269,9 +269,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid b221391073e0901c warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid b221391073e0901c warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid b221391073e0901c warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
 overrides.subtotal_accent/bogus	validate=ok
 overrides.subtotal_accent/long-string	validate=ok
 overrides.subtotal_accent/num-neg	decode: json: cannot unmarshal number into Go struct field WaterfallBridgeOverrides.subtotal_accent of type string
@@ -298,11 +298,11 @@ overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.value_size of type float64
 overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field WaterfallBridgeOverrides.value_size of type float64
 overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field WaterfallBridgeOverrides.value_size of type float64
-cell-expand.all[0]	validate=ok expand=grid 7cfc77a4d9b58615 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid ca503a3bee4cb020 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 39c1bce59558b1c8 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 8405051a474fbf83 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 85456281a182f2de warnings=[]
+cell-expand.all[0]	validate=ok expand=grid d002e6e785ed053d warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 87545592e430677d warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 0d819d6b7df68758 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 04723e37b62a444d warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 987b0a9b754e468d warnings=[]
 cell-expand.all[5]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[5]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[6]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[7]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -312,11 +312,11 @@ cell-expand.all[10]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overr
 cell-expand.all[11]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[11]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[12]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[13]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 46dab69a3bdd4224 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 0b377839e77ad14a warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 64d8f44fa9f7df2a warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 08a83a4fbb80ee02 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 1787c2fabf5346e4 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 404a3d751aa965bf warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid f9c2dc672172c80a warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 0d47397c1e8f1c68 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 6cd9c4f9608c13a9 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 3e146f7a487c9e70 warnings=[]
 cell-expand.bar[5]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[5]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[6]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[7]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -326,11 +326,11 @@ cell-expand.bar[10]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overr
 cell-expand.bar[11]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[11]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[12]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[13]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 2f10dd220796a28b warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 928bf457537cf957 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 6170e8b696ada49c warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 508d7c6d3be1b58a warnings=[]
-cell-expand.text[4]	validate=ok expand=grid f164b12c1f72ee08 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 7c3ca21da4e09297 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid c30ebe640c7dca24 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid c2bb5f2a3e10e74a warnings=[]
+cell-expand.text[3]	validate=ok expand=grid a63d8055e979a5d2 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 0a1bc671296a8808 warnings=[]
 cell-expand.text[5]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[5]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[6]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.text[7]	validate=VE {"pattern":"waterfall-bridge","path":"cell_overrides[7]","code":"out_of_range","message":"waterfall-bridge: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false

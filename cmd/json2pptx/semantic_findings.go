@@ -546,6 +546,18 @@ func authorHasNoLever(ir *semantic.DeckIR, f patterns.FitFinding) bool {
 	return false
 }
 
+// withoutNoLeverFindings drops the findings authorHasNoLever hides from the
+// diagnostics, so the score and the gate charge only what a diagnostic names.
+func withoutNoLeverFindings(ir *semantic.DeckIR, fit []patterns.FitFinding) []patterns.FitFinding {
+	out := make([]patterns.FitFinding, 0, len(fit))
+	for _, f := range fit {
+		if !authorHasNoLever(ir, f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
 // blockingFindingReasons names every blocking finding: "CODE at path", or
 // "CODE at a, b, c (+N more)" when a code blocks in several places. The
 // quality gate's own sentence is appended for a QUALITY_GATE finding, since

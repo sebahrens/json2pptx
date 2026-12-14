@@ -110,9 +110,22 @@ func ringGapNumberedBlocks(t *testing.T, res *shapegrid.ResolveResult, n int) ma
 	t.Helper()
 	texts := ringGapTexts(t, res)
 	blocks := map[int]ringTestRect{}
+	numbered := false
+	for _, cue := range texts {
+		if _, err := strconv.Atoi(cue.first); err == nil && cue.paras == 1 {
+			numbered = true
+		}
+	}
+	if !numbered {
+		// Outside cycle-ring labels carry no numeral (the badge numbers
+		// them): every text is a label block.
+		for i, label := range texts {
+			blocks[i+1] = label.rect
+		}
+	}
 	for _, cue := range texts {
 		k, err := strconv.Atoi(cue.first)
-		if err != nil || cue.paras != 1 {
+		if err != nil || cue.paras != 1 || !numbered {
 			continue
 		}
 		joined := false
