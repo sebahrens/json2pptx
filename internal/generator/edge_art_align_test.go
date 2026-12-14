@@ -59,7 +59,7 @@ func TestTitleAndFooterFollowEdgeArtInset(t *testing.T) {
 func TestSourceNoteZoneStyle(t *testing.T) {
 	xml := generateLinkedSourceNoteShapeInBounds("Company filings", 7, pptx.RectEmu{X: 1234200, Y: 6000000, CX: 10000000, CY: 200000}, "", false)
 	for _, want := range []string{
-		`sz="900"`,
+		`sz="1000"`,
 		`<a:schemeClr val="` + patterns.SourceNoteScheme + `">`,
 		`<a:lumMod val="60000"`,
 		`<a:lumOff val="40000"`,
