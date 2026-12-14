@@ -26,7 +26,7 @@ func TestListAssetsExplainsWrongShapeAndSkippedDirectories(t *testing.T) {
 	write("my pack", imagepack.ManifestName, `{"images":[]}`)
 	t.Setenv(imagepack.EnvAssets, root)
 
-	resp, err := listAssets("covers", nil)
+	resp, err := listAssets("covers", nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +34,7 @@ func TestListAssetsExplainsWrongShapeAndSkippedDirectories(t *testing.T) {
 		t.Errorf("empty pack gives no explanation: count=%v hint=%q", resp.Count, resp.Hint)
 	}
 
-	resp, err = listAssets("", nil)
+	resp, err = listAssets("", nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}

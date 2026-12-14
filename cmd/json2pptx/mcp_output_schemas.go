@@ -286,6 +286,7 @@ var outputSchemaListAssets = json.RawMessage(`{
           "tags":        {"type": "array", "items": {"type": "string"}},
           "aspect":      {"type": "string"},
           "description": {"type": "string"},
+          "discard_pct": {"type": "integer"},
           "focal_point": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}}, "description": "Subject position in source-image fractions [0,1]."}
         },
         "required": ["ref", "name"]

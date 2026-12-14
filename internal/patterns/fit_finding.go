@@ -560,26 +560,59 @@ func AttachNextToolCalls(findings []FitFinding, slideIndexFn func(string) int) {
 	}
 }
 
+// CropAlternative is an installed pack image that a cover fit would crop less
+// for the same frame (go-slide-creator-h5zc7).
+type CropAlternative struct {
+	Ref        string `json:"ref"`
+	DiscardPct int    `json:"discard_pct"`
+}
+
+// ImageCropContext carries what the generator knows about the frame beyond the
+// discard share: a full-bleed frame (>= 90% of a slide axis) is never answered
+// with fit contain, which letterboxes a band across the slide, and Alternatives
+// lists better-fitting pack images when a pack is installed.
+type ImageCropContext struct {
+	FullBleed    bool
+	Alternatives []CropAlternative
+}
+
 // ImageHeavyCrop builds the IMAGE_HEAVY_CROP review finding for a cover-fit
 // picture that discards more than 30% of an axis (go-slide-creator-dk5sk).
 // defaulted reports that cover was the placeholder default, not authored.
 func ImageHeavyCrop(path, placeholderID string, discarded float64, defaulted bool) FitFinding {
+	return ImageHeavyCropIn(path, placeholderID, discarded, defaulted, ImageCropContext{})
+}
+
+// ImageHeavyCropIn is ImageHeavyCrop with the frame context.
+func ImageHeavyCropIn(path, placeholderID string, discarded float64, defaulted bool, ctx ImageCropContext) FitFinding {
 	pct := int(discarded*100 + 0.5)
 	how := "fit \"cover\""
 	if defaulted {
 		how = "the picture placeholder's default cover fit"
+	}
+	params := map[string]any{
+		"path":          path + "/image_value/fit",
+		"value":         "contain",
+		"discarded_pct": pct,
+		"hint":          "use fit contain to keep the whole picture, or supply a crop whose aspect matches the frame",
+	}
+	if ctx.FullBleed {
+		// contain letterboxes a band on a full-bleed frame: the picture, not
+		// the fit, has to change.
+		delete(params, "value")
+		params["path"] = path + "/image_value"
+		params["hint"] = "the frame is full-bleed, so fit contain would letterbox a white band; supply a picture whose aspect matches the frame or a crop"
+	}
+	if len(ctx.Alternatives) > 0 {
+		params["alternatives"] = ctx.Alternatives
+		params["hint"] = fmt.Sprintf("%v; or use an alternative (alternatives[].ref crops less)", params["hint"])
 	}
 	return FitFinding{
 		ValidationError: ValidationError{
 			Path:    path,
 			Code:    ErrCodeImageHeavyCrop,
 			Message: fmt.Sprintf("image in placeholder %q: %s crops away %d%% of the picture to fill the frame", placeholderID, how, pct),
-			Fix: &FixSuggestion{Kind: "provide_value", Params: map[string]any{
-				"path":          path + "/image_value/fit",
-				"value":         "contain",
-				"discarded_pct": pct,
-				"hint":          "use fit contain to keep the whole picture, or supply a crop whose aspect matches the frame",
-			}},
+			Fix:     &FixSuggestion{Kind: "provide_value", Params: params},
 		},
 		Action: "review",
 	}

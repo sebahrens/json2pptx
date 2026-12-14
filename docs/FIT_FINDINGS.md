@@ -538,6 +538,8 @@ It is refuse-class: `deterministic_ready` is false and the quality gate fails, e
 
 A content `image_value` placed with **cover** — `fit: "cover"`, or no `fit` in a genuine picture placeholder — whose frame aspect differs so much from the picture that more than 30% of its width or height is cropped away. `fix.params.discarded_pct` is the share lost on the worse axis. A portrait photo cover-cropped into a wide frame keeps a horizontal band of the subject (go-slide-creator-dk5sk).
 
+When an image pack is installed, `fix.params.alternatives` lists up to three `{ref, discard_pct}` pack images that crop less in this frame (same ranking as `list_assets` with `aspect`). When the frame is full-bleed (at least 90% of the slide width or height) `fit: "contain"` would letterbox a band, so `fix.params.value` is omitted, `fix.params.path` is the `image_value` itself, and the repair is a picture or crop of the frame's aspect (go-slide-creator-h5zc7).
+
 With no `fit`, an image in a **body / content** placeholder (every template without a picture layout) is never cropped: it is scaled to fit the placeholder whole and anchored to its top-left corner, so this finding does not fire there.
 
 ```json

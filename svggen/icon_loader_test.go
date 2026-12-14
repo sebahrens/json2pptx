@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/svggen/icons"
 )
 
 func TestClassifyIcon(t *testing.T) {
@@ -200,5 +202,31 @@ func TestLoadIconZeroSizeSVGDoesNotPanic(t *testing.T) {
 	}
 	if _, err := RasterizeSVGToPNG([]byte(empty), 64); err == nil {
 		t.Error("RasterizeSVGToPNG: want an error for a zero-size SVG")
+	}
+}
+
+// An installed extra set ("<set>:<name>") classifies as a name and loads, so
+// diagram timeline and panel icons resolve it like shape_grid does.
+func TestClassifyAndLoadIconExtraSet(t *testing.T) {
+	icons.ResetSets()
+	t.Cleanup(icons.ResetSets)
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "acme"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#000"/></svg>`
+	if err := os.WriteFile(filepath.Join(root, "acme", "logo.svg"), []byte(svg), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := ClassifyIcon("acme:logo"); got != IconKindEmpty {
+		t.Fatalf("before install: %v", got)
+	}
+	icons.ResetSets()
+	t.Setenv(icons.IconsEnv, root)
+	if got := ClassifyIcon("acme:logo"); got != IconKindName {
+		t.Fatalf("ClassifyIcon(acme:logo) = %v, want IconKindName", got)
+	}
+	if img := LoadIcon("acme:logo", 32); img == nil {
+		t.Error("LoadIcon returned nil for an installed set icon")
 	}
 }

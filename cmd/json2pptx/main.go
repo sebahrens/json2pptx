@@ -126,6 +126,8 @@ func dispatch() error { //nolint:gocyclo // one case per subcommand
 		return runGetStarted()
 	case "list-assets":
 		return runListAssets()
+	case "assets":
+		return runAssets()
 	case "describe-finding":
 		return runDescribeFinding()
 	case "input-schema":
@@ -216,6 +218,7 @@ Commands:
   capabilities        Show schema version, tools, features, and vocabularies
   get-started         Print the recommended call sequence for a task, with the CLI command for each step (brief|revise|validate-only)
   list-assets         List installed image packs, or one pack's images and their pack:name references
+  assets              Build an image pack from a deck's pictures (assets build)
   describe-finding    Print the agent-facing description for a single finding code
   input-schema        Print the JSON input schema
   resolve-theme       Resolve theme colors and fonts for a template

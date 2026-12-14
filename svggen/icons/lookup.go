@@ -22,6 +22,13 @@ const DefaultSet = "outline"
 // Returns the raw SVG content or an error if the icon is not found.
 func Lookup(name string) ([]byte, error) {
 	set, base := parseName(name)
+	if x, ok := extraSet(set); ok {
+		data, err := readExtra(x, base)
+		if err != nil {
+			return nil, fmt.Errorf("icon %q not found in set %q: %w", name, set, err)
+		}
+		return data, nil
+	}
 	path := set + "/" + base + ".svg"
 	data, err := fs.ReadFile(FS, path)
 	if err != nil {
@@ -33,6 +40,10 @@ func Lookup(name string) ([]byte, error) {
 // Exists reports whether a bundled icon with the given name exists.
 func Exists(name string) bool {
 	set, base := parseName(name)
+	if x, ok := extraSet(set); ok {
+		_, err := readExtra(x, base)
+		return err == nil
+	}
 	path := set + "/" + base + ".svg"
 	_, err := fs.Stat(FS, path)
 	return err == nil
@@ -41,7 +52,13 @@ func Exists(name string) bool {
 // List returns all icon names in the given set ("filled" or "outline").
 // Names are returned without the set prefix or .svg extension.
 func List(set string) ([]string, error) {
-	entries, err := fs.ReadDir(FS, set)
+	var entries []fs.DirEntry
+	var err error
+	if x, ok := extraSet(set); ok {
+		entries, err = fs.ReadDir(x, ".")
+	} else {
+		entries, err = fs.ReadDir(FS, set)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("listing icon set %q: %w", set, err)
 	}
@@ -79,6 +96,7 @@ func Suggest(name string, maxResults int) []string {
 		return nil
 	}
 	name = strings.TrimSpace(name)
+	ensureLoaded()
 	set, base := parseName(name)
 	isQualified := strings.IndexByte(name, ':') >= 0
 
@@ -123,10 +141,17 @@ func Suggest(name string, maxResults int) []string {
 		addSet("outline", outline, true)
 	case set == "filled":
 		addSet("filled", filled, true)
+	case hasSet(set):
+		names, _ := List(set)
+		addSet(set, names, true)
 	default:
-		// Unknown set prefix — search both sets, always qualified.
+		// Unknown set prefix — search every set, always qualified.
 		addSet("outline", outline, true)
 		addSet("filled", filled, true)
+		for _, s := range Sets()[2:] {
+			names, _ := List(s)
+			addSet(s, names, true)
+		}
 	}
 
 	sort.SliceStable(cands, func(i, j int) bool {

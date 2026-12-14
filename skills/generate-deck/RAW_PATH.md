@@ -77,7 +77,7 @@ resolves relative to the input file). `base_dir` bounds relative paths only:
 an absolute image, background or icon path is read as given unless
 the server sets `ALLOWED_IMAGE_PATHS`. Asset paths expand only `$HOME`,
 `$BRAND_ASSETS`, `$JSON2PPTX_*`. An image `path` `<pack>:<name>` names an
-installed pack (`list_assets`; a miss: `IMAGE_PATH`); `placeholder:photo` is a box-sized stand-in (refuse-class `PLACEHOLDER_IMAGE`). An unembeddable picture is
+installed pack (`list_assets` `aspect`=slot W:H ranks by crop; miss: `IMAGE_PATH`); `placeholder:photo` is a box-sized stand-in (refuse-class `PLACEHOLDER_IMAGE`). An unembeddable picture is
 refuse-class `IMAGE_ASSET_UNAVAILABLE`, blocking
 `deterministic_ready`; `score_deck` fetches image `url`s like generation
 (`URL_FETCH_FAILED` refuses).
