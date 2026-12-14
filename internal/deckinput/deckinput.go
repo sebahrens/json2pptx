@@ -70,6 +70,7 @@ type PresentationInput struct {
 	DesignMode     string          `json:"design_mode,omitempty"`     // "constrained" (default) or "free"
 	AccentStrategy string          `json:"accent_strategy,omitempty"` // "primary" (default), "rotate", or "section-keyed"
 	ViewingMode    string          `json:"viewing_mode,omitempty"`    // "present" (default: projected, 12pt body / 10pt caption floor) or "read"
+	Language       string          `json:"language,omitempty"`        // BCP 47 text language ("de-CH"); default: JSON2PPTX_LANG, the config file, the template's own, then en-US
 	TypeScale      string          `json:"type_scale,omitempty"`      // "compact", "comfortable", or "presentation"; raw default is compact
 	ChartOutput    string          `json:"chart_output,omitempty"`    // "picture" (default: SVG picture with PNG fallback) or "native" (editable chart part for bar, line and pie charts)
 	Footer         *JSONFooter     `json:"footer,omitempty"`

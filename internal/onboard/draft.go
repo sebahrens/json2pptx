@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -308,9 +309,14 @@ func round2(f float64) float64 { return float64(int(f*100+0.5)) / 100 }
 
 func normName(s string) string { return strings.ToLower(strings.Join(strings.Fields(s), " ")) }
 
-var toneWords = map[string]string{
-	"dark": "dark", "black": "dark", "night": "dark", "inverse": "dark", "inverted": "dark", "midnight": "dark",
-	"light": "light", "white": "light", "bright": "light",
+func wordTone(token string) (string, bool) {
+	v := layoutvocab.Default()
+	for _, tone := range []struct{ role, name string }{{layoutvocab.RoleDark, "dark"}, {layoutvocab.RoleLight, "light"}} {
+		if slices.Contains(v.Words(tone.role), token) {
+			return tone.name, true
+		}
+	}
+	return "", false
 }
 
 // decorationWords are removed from a name to reach its stem: tone and colour
@@ -325,7 +331,7 @@ var decorationWords = map[string]bool{
 // stemOf reduces a display name to its family stem and counts the removed
 // tokens. A trailing number is returned as the variant count.
 func stemOf(name string) (stem string, extras, count int) {
-	toks := strings.FieldsFunc(strings.ToLower(name), func(r rune) bool {
+	toks := strings.FieldsFunc(layoutvocab.Fold(name), func(r rune) bool {
 		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9')
 	})
 	var keep []string
@@ -337,7 +343,7 @@ func stemOf(name string) (stem string, extras, count int) {
 			}
 			continue
 		}
-		if _, ok := toneWords[t]; ok || decorationWords[t] {
+		if _, ok := wordTone(t); ok || decorationWords[t] || slices.Contains(layoutvocab.Default().Words(layoutvocab.RoleVariant), t) {
 			extras++
 			continue
 		}
@@ -347,8 +353,8 @@ func stemOf(name string) (stem string, extras, count int) {
 }
 
 func toneOf(l *types.LayoutMetadata) string {
-	for _, t := range strings.Fields(normName(l.Name)) {
-		if tone, ok := toneWords[t]; ok {
+	for _, t := range strings.Fields(layoutvocab.Fold(l.Name)) {
+		if tone, ok := wordTone(t); ok {
 			return tone
 		}
 	}

@@ -217,6 +217,23 @@ func TestImplicitClosingTakesTheEndingLayout(t *testing.T) {
 	}
 }
 
+// The ending layout is found from its name in any language of the shared layout
+// vocabulary: "Abschlussfolie" and "Cierre" bind a closing slide just as
+// "Ending Slide" does (go-slide-creator-d6d1i, finishing -l4a28).
+func TestImplicitClosingTakesAForeignNamedEndingLayout(t *testing.T) {
+	body := types.PlaceholderInfo{ID: "body", Index: 1, Type: types.PlaceholderBody, MaxChars: 600}
+	for _, name := range []string{"Abschlussfolie", "Cierre", "Chiusura", "Page de clôture", "Vielen Dank"} {
+		ending := implicitLayout1("slideLayout27", name)
+		ending.Tags = []string{"title-slide"}
+		content := implicitLayout1("slideLayout7", "Titel und Inhalt", body)
+		content.Tags = []string{"content"}
+		cat := ImplicitKindCatalog(&types.TemplateAnalysis{Layouts: []types.LayoutMetadata{content, ending}})
+		if got := cat["closing"]; len(got) != 1 || got[0].LayoutID != "slideLayout27" {
+			t.Errorf("%q: closing layouts = %+v, want the ending layout", name, got)
+		}
+	}
+}
+
 // A one-body statement layout sets the statement and its context in one
 // style, so a statement with a context stays drawn (big display type over a
 // small muted line), and a statement that would need shrinking to fit does too

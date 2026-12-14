@@ -106,6 +106,9 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 	if ir.ViewingMode != "" {
 		input.ViewingMode = ir.ViewingMode
 	}
+	if ir.Language != "" {
+		input.Language = ir.Language
+	}
 	// The deck-level default source is applied per data slide by the raw
 	// pipeline's defaults pass, exactly as for a raw deck's top-level source.
 	input.Source = ir.Source

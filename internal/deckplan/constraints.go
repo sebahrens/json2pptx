@@ -116,7 +116,7 @@ func parseConstraints(brief string) (string, []Constraint) {
 
 	// The first slide count is the deck's; a later one ("two slides on
 	// pricing") is about content.
-	if m := cueSlideCount.FindStringSubmatchIndex(brief); m != nil {
+	if m := firstSlideCount(brief); m != nil {
 		value := strings.ToLower(brief[m[2]:m[3]])
 		if m[4] >= 0 {
 			value += "-" + strings.ToLower(brief[m[4]:m[5]])
@@ -168,6 +168,7 @@ func parseConstraints(brief string) (string, []Constraint) {
 		}
 		add(m[:2], ConstraintStructure, strings.Join(values, ", "))
 	}
+	addForeignConstraints(brief, add)
 	if len(spans) == 0 {
 		return brief, nil
 	}
@@ -257,7 +258,9 @@ func statedSlideCount(cs []Constraint) int {
 	for _, part := range strings.Split(v, "-") {
 		k, err := strconv.Atoi(part)
 		if err != nil {
-			k = constraintNumberWord[part]
+			if k = constraintNumberWord[part]; k == 0 {
+				k = foreignCues().numbers[part]
+			}
 		}
 		n = max(n, k)
 	}

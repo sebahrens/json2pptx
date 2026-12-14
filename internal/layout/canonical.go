@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -69,19 +70,17 @@ var canonicalNames = map[string]canonicalRule{
 	"agenda":                 {requireTags: []string{"agenda"}},
 }
 
-// coverNameMarkers are layout-name fragments that declare a cover slide.
-var coverNameMarkers = []string{"title slide", "title page", "titelfolie", "titelseite", "cover"}
-
 // IsCoverName reports a layout name that declares a cover slide ("Title Slide",
-// "Cover", "Titelfolie", ...).
+// "Cover", "Titelfolie", "Page de garde", ...) in the shared layout vocabulary
+// (internal/layoutvocab): English, German, French, Italian and Spanish words
+// plus the deployment's extensions.
 func IsCoverName(name string) bool {
-	lower := strings.ToLower(name)
-	for _, marker := range coverNameMarkers {
-		if strings.Contains(lower, marker) {
-			return true
-		}
-	}
-	return false
+	return layoutvocab.Match(layoutvocab.RoleCover, name)
+}
+
+// isCoverLayoutName is IsCoverName with the layout's own template vocabulary.
+func isCoverLayoutName(l *types.LayoutMetadata) bool {
+	return layoutvocab.For(l.TemplatePath).Match(layoutvocab.RoleCover, l.Name)
 }
 
 // IsCanonicalName reports whether a name is one of the canonical LAYOUT names
@@ -545,7 +544,7 @@ func fallbackRoleLayout(canonical string, layouts []types.LayoutMetadata) (strin
 	case "title":
 		tierOf = func(l types.LayoutMetadata) int {
 			switch {
-			case IsCoverName(l.Name):
+			case isCoverLayoutName(&l):
 				return 0
 			case slices.Contains(l.Tags, "section-header"):
 				return 1
@@ -735,7 +734,7 @@ func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
 	if key.number < 0 {
 		key.number = 1 << 30
 	}
-	if canonical == "title" && IsCoverName(c.Name) {
+	if canonical == "title" && isCoverLayoutName(&c) {
 		// A layout that names itself the cover beats a title-only art layout.
 		key.noHint = 0
 	}

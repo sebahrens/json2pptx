@@ -55,8 +55,26 @@ func checkDeckEnumValues(input *PresentationInput) []*patterns.ValidationError {
 			errs = append(errs, err)
 		}
 	}
+	errs = append(errs, checkDeckLanguage(input.Language)...)
 	errs = append(errs, checkThemeOverrideColors(input.ThemeOverride)...)
 	return append(errs, checkThemeOverrideFonts(input.ThemeOverride)...)
+}
+
+// checkDeckLanguage rejects a deck language that is not a BCP 47 tag: it is
+// written into the lang attribute of every run (go-slide-creator-0ul3r).
+func checkDeckLanguage(lang string) []*patterns.ValidationError {
+	if lang == "" {
+		return nil
+	}
+	if _, ok := generator.NormalizeLanguage(lang); ok {
+		return nil
+	}
+	return []*patterns.ValidationError{{
+		Pattern: "input",
+		Path:    "/language",
+		Code:    string(diagnostics.CodeInvalidParameter),
+		Message: fmt.Sprintf("invalid language %q for /language: use a BCP 47 tag such as en-US, de-CH or fr-FR", lang),
+	}}
 }
 
 // checkThemeOverrideFonts rejects theme_override font names carrying control

@@ -181,6 +181,7 @@ type DeckIR struct {
 	// raw model (go-slide-creator-zmjs).
 	Chrome         *ChromeSpec `json:"chrome,omitempty"`
 	ViewingMode    string      `json:"viewing_mode,omitempty"`
+	Language       string      `json:"language,omitempty"`
 	TypeScale      string      `json:"type_scale,omitempty"`
 	DesignMode     string      `json:"design_mode,omitempty"`
 	ChartOutput    string      `json:"chart_output,omitempty"`
@@ -531,6 +532,7 @@ func Normalize(spec *DeckSpec) *DeckIR {
 	ir.Source = spec.Meta.Source
 	ir.Chrome = spec.Meta.Chrome
 	ir.ViewingMode = spec.Meta.ViewingMode
+	ir.Language = spec.Meta.Language
 	ir.TypeScale = spec.Meta.TypeScale
 	ir.DesignMode = spec.Meta.DesignMode
 	ir.ChartOutput = spec.Meta.ChartOutput

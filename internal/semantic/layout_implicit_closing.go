@@ -1,14 +1,10 @@
 package semantic
 
 import (
-	"strings"
-
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
-
-// closingLayoutWords mark a layout's display name as the deck's ending page.
-var closingLayoutWords = []string{"ending", "closing", "thank", "goodbye", "farewell"}
 
 // implicitClosingBindings binds a closing slide to the template's own ending
 // layout (go-slide-creator-cppu2): a title-family layout (tagged closing, or
@@ -24,11 +20,8 @@ func implicitClosingBindings(analysis *types.TemplateAnalysis, onPrimary func(ty
 			continue
 		}
 		tagged := hasTag(lm, "closing") || hasTag(lm, "thank-you")
-		named := false
-		lower := strings.ToLower(lm.Name)
-		for _, w := range closingLayoutWords {
-			named = named || strings.Contains(lower, w)
-		}
+		// The ending-page words of the shared layout vocabulary (any language).
+		named := layoutvocab.For(lm.TemplatePath).Match(layoutvocab.RoleEnding, lm.Name)
 		if !tagged && !(named && hasTag(lm, "title-slide")) {
 			continue
 		}
@@ -38,7 +31,7 @@ func implicitClosingBindings(analysis *types.TemplateAnalysis, onPrimary func(ty
 		}
 		l := slides.KindLayout{
 			LayoutID: lm.ID, Slots: map[string]int{"title": 0, "subtitle": 0}, Names: []string{lm.ID, lm.Name},
-			Variant: variantName(lm.Name), Implicit: true,
+			Variant: variantName(lm), Implicit: true,
 		}
 		if len(s.bodies) == 1 {
 			l = actualSlot(l, "subtitle", s.bodies[0].ID)

@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -30,7 +31,7 @@ func ContentBearingLayout(lm *types.LayoutMetadata) bool {
 	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
 		return false
 	}
-	if coverLayoutName(lm.Name) {
+	if coverLayoutName(lm) {
 		return false
 	}
 	for _, tag := range []string{"title-slide", "section-header", "closing", "blank-title", "title-only", "full-image"} {
@@ -54,7 +55,7 @@ func ContentBearingLayout(lm *types.LayoutMetadata) bool {
 // is for its purpose, so neither needs a kind.
 func plainTextLayout(lm *types.LayoutMetadata) bool {
 	s := shapeOf(lm)
-	return (s.title == 1 && len(s.bodies) == 1 && s.image+s.chart+s.table == 0) || purposeLayout(lm.Name)
+	return (s.title == 1 && len(s.bodies) == 1 && s.image+s.chart+s.table == 0) || purposeLayout(lm)
 }
 
 // UnreachedLayouts names the content-bearing layouts of a template no kind
@@ -82,11 +83,12 @@ func UnreachedLayouts(analysis *types.TemplateAnalysis) []string {
 }
 
 // coverLayoutName reports a layout named as a cover ("Title Slide-H-Blk-Photos",
-// "Title 2"): it opens a deck, and a content kind has no business on it even
-// where its photo cells or two text lines read as a body.
-func coverLayoutName(name string) bool {
-	n := strings.ToLower(strings.TrimSpace(name))
-	if strings.HasPrefix(n, "title slide") || strings.HasPrefix(n, "cover") {
+// "Titelfolie", "Title 2"): it opens a deck, and a content kind has no business
+// on it even where its photo cells or two text lines read as a body. The cover
+// words come from the shared layout vocabulary.
+func coverLayoutName(lm *types.LayoutMetadata) bool {
+	n := strings.ToLower(strings.TrimSpace(lm.Name))
+	if layoutvocab.For(lm.TemplatePath).Prefix(layoutvocab.RoleCover, n) {
 		return true
 	}
 	rest, ok := strings.CutPrefix(n, "title ")

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -40,6 +41,19 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 	// (go-slide-creator-m6wue); layouts on the primary theme keep theme.
 	themes := newLayoutThemeResolver(readerParts{reader})
 
+	// The template's own layout_keywords (metadata part or sidecar) extend the
+	// layout-name vocabulary for every layout read from it
+	// (go-slide-creator-d6d1i); the layouts carry TemplatePath to find them.
+	md, mdErr := ParseMetadata(reader)
+	if mdErr != nil {
+		md = nil
+	}
+	if md != nil {
+		layoutvocab.SetTemplateKeywords(reader.Path(), md.LayoutKeywords)
+	} else {
+		layoutvocab.SetTemplateKeywords(reader.Path(), nil)
+	}
+
 	var layouts []types.LayoutMetadata
 	for i, layoutFile := range layoutFiles {
 		layoutColors, baseColorMap := theme.Colors, theme.ColorMap
@@ -70,7 +84,7 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 	// The template-level grid (go-slide-creator-5ms8c) rides on every layout,
 	// so generation, preflight and previews — which all start from the parsed
 	// layouts — read the same margins, gutter and title gap.
-	if md, mdErr := ParseMetadata(reader); mdErr == nil && md != nil {
+	if md != nil {
 		if grid := md.Grid.Sanitized(); grid != nil {
 			for i := range layouts {
 				layouts[i].TemplateGrid = grid
@@ -145,6 +159,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	layoutMeta := types.LayoutMetadata{
 		SlideWidth:           slideW,
 		SlideHeight:          slideH,
+		TemplatePath:         reader.Path(),
 		ID:                   layoutID,
 		Name:                 name,
 		Index:                index,
