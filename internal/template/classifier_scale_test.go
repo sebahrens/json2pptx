@@ -24,7 +24,9 @@ func scaledLayout(l types.LayoutMetadata, f float64) types.LayoutMetadata {
 	return out
 }
 
-func box(x, y, w, h int64) types.BoundingBox { return types.BoundingBox{X: x, Y: y, Width: w, Height: h} }
+func box(x, y, w, h int64) types.BoundingBox {
+	return types.BoundingBox{X: x, Y: y, Width: w, Height: h}
+}
 
 // TestClassifyLayout_SlideSizeInvariant: the same design on a slide of another
 // size carries the same tags and canonical role (go-slide-creator-lgdqc).
