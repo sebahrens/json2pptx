@@ -85,6 +85,7 @@ func cliConventions() map[string]cliConvention {
 		"icons search":      {Positional: true, JSONFlag: "json"},
 		"templates":         {JSONFlag: "json"},
 		"paths":             {JSONFlag: "json"},
+		"config show":       {JSONFlag: "json"},
 		"fonts":             {},
 		"preview-icon":      {Input: "icon"},
 		"tables guide":      {JSONFlag: "json"},

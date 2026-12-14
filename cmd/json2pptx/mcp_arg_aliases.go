@@ -41,6 +41,8 @@ var mcpArgAliasTargets = map[string]map[string]string{
 	// No tool declares slide_count as an input, but every response field that
 	// counts slides is called slide_count, so that is what an agent reaches for.
 	"plan_deck": {"slide_count": "slide_budget"},
+	// list_templates{name: "mid"} means "templates named like this": the filter.
+	"list_templates": {"name": "filter"},
 }
 
 // argAliasMiddleware rewrites accepted sibling names to the names the called

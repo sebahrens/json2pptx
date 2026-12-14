@@ -272,6 +272,15 @@ func unknownArgumentsError(tool mcp.Tool, args map[string]any) *mcp.CallToolResu
 			diags = append(diags, d)
 			continue
 		}
+		if h, ok := usageHintFor(tool.Name, k); ok {
+			d.Message = fmt.Sprintf("unknown argument %q for tool %s: %s. Accepted arguments: %s", k, tool.Name, h.message, acceptedList)
+			if h.to != "" {
+				d.Fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": k, "to": h.to, "did_you_mean": h.to}}
+				d.NextToolCall = nextCallRetry(tool.Name, h.to)
+			}
+			diags = append(diags, d)
+			continue
+		}
 		if sug := suggestArgName(k, accepted); sug != "" {
 			d.Message = fmt.Sprintf("unknown argument %q for tool %s; did you mean %q? Accepted arguments: %s",
 				k, tool.Name, sug, acceptedList)

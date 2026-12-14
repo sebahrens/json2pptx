@@ -13,8 +13,13 @@ import (
 // or JSON.
 func runConfig() error {
 	args := os.Args[1:]
+	const usage = "Usage: json2pptx config show [--json|--format json] [--config FILE] [--templates-dir DIR]\n\nPrint what this installation picked up: the config file, template directories (search order), default template, asset roots, icon sets, font directories, external tools, tool profile, skill directories and agent notes, each with its source and whether it exists."
+	if len(args) > 0 && (args[0] == "-h" || args[0] == "--help" || args[0] == "-help") {
+		fmt.Fprintln(os.Stdout, usage)
+		return nil
+	}
 	if len(args) == 0 || args[0] != "show" {
-		fmt.Fprintln(os.Stderr, "Usage: json2pptx config show [--json|--format json] [--config FILE] [--templates-dir DIR]\n\nPrint what this installation picked up: the config file, template directories (search order), default template, asset roots, icon sets, font directories, external tools, tool profile, skill directories and agent notes, each with its source and whether it exists.")
+		fmt.Fprintln(os.Stderr, usage)
 		if len(args) == 0 {
 			return cliMissingArg("config: subcommand required (show)")
 		}
