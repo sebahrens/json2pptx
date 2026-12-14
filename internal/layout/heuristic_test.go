@@ -136,7 +136,7 @@ func TestSelectLayout_TitleSlide_CanonicalFamilyOverBlank(t *testing.T) {
 	// Title Slide layout WITHOUT the structural "title-slide" tag (a stray body
 	// placeholder suppresses it) but classified into the title-slide family.
 	// Note: not VisualFocused, so it loses the sparse visual-balance sub-score to
-	// the Blank layout below — exactly the corp-template condition. Only the
+	// the Blank layout below — exactly the condition of a large designer template. Only the
 	// canonical title-slide typeScore should make it win.
 	titleByCanonical := types.LayoutMetadata{
 		ID:            "slideLayout1",
