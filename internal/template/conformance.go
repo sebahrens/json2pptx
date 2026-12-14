@@ -249,7 +249,10 @@ func checkContentTitleBodyHierarchy(layouts []types.LayoutMetadata) []Conformanc
 					titleSize = ph.FontSize
 				}
 			case types.PlaceholderBody, types.PlaceholderContent:
-				if ph.FontSize > bodySize {
+				// A display numeral (stat), section number, eyebrow or footer is
+				// not body text, so it never sets the body size
+				// (go-slide-creator-fp84f).
+				if ph.FontSize > bodySize && !types.IsNonBodyTextRole(ph.Role) {
 					bodySize = ph.FontSize
 				}
 			}

@@ -309,6 +309,11 @@ func slideIsExecSummary(slide deckinput.SlideInput) bool {
 
 func slideIsNextSteps(slide deckinput.SlideInput) bool {
 	names := map[string]bool{"next-steps": true}
+	// A next_steps slide that degraded to bullets still lists the actions; the
+	// degrade is reported by SEMANTIC_PATTERN_DEGRADED (go-slide-creator-0cnjg).
+	if slide.SemanticKind == "next_steps" {
+		return true
+	}
 	if slide.Pattern != nil && names[slide.Pattern.Name] {
 		return true
 	}

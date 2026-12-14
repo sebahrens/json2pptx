@@ -82,6 +82,9 @@ func (s *nativeLayoutReviewStats) record(item *deckinput.ContentInput, ph *types
 	default:
 		return
 	}
+	if types.IsNonBodyTextRole(ph.Role) {
+		return // a display numeral is not body text (go-slide-creator-fp84f)
+	}
 	size := float64(ph.FontSize) / 100
 	if item.FontSize != nil && *item.FontSize > 0 {
 		size = *item.FontSize

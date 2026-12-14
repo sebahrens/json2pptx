@@ -188,11 +188,14 @@ func TestBigTemplateEveryLayoutGenerates(t *testing.T) {
 		got := 0
 		for _, f := range res.GenResult.FitFindings {
 			if f.Code == "PLACEHOLDER_UNFILLED" {
-				got++
+				// One finding per slide and slot kind counts its empty slots
+				// (go-slide-creator-g5v2f).
+				n, _ := f.Fix.Params["unfilled"].(int)
+				got += n
 			}
 		}
 		if got != unfilled {
-			t.Errorf("PLACEHOLDER_UNFILLED findings = %d, want %d (one per unfilled pic/tbl/chart slot)", got, unfilled)
+			t.Errorf("PLACEHOLDER_UNFILLED slots reported = %d, want %d (every unfilled pic/tbl/chart slot, grouped per slide and kind)", got, unfilled)
 		}
 		for i := range fx.Layouts {
 			part := fmt.Sprintf("ppt/slides/slide%d.xml", i+1)

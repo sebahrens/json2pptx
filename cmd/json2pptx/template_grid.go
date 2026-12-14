@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -214,6 +215,13 @@ func layoutOwnFrame(frame contentFrame, slide *SlideInput, layout *types.LayoutM
 		// edge: that is the layout's left line.
 		own.ContentTopY = body.Bounds.Y
 		own.LeftX = body.Bounds.X
+	} else if slide.ShapeGrid != nil {
+		// No body slot (Title Only): a drawn block starts where the layout's own
+		// content zone starts, not on the body line of the reference layout
+		// (go-slide-creator-st2t0).
+		if zone := resolveGridGeometry(*slide, layouts, frame.SlideWidth, frame.SlideHeight).Zone; zone != nil {
+			own.ContentTopY = shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt).Y
+		}
 	}
 	// Generation clamps content into the chrome frame's column, so that is
 	// where the layout's content starts (as framePlaceholderFindings measures).

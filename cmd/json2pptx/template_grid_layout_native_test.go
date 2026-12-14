@@ -3,8 +3,44 @@ package main
 import (
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
+
+// A drawn block on a layout with no body placeholder (Title Only) is judged
+// against that layout's own content zone, not the body line of the reference
+// layout's multi-column siblings (go-slide-creator-st2t0).
+func TestGridViolationTitleOnlyLayoutUsesItsOwnContentZone(t *testing.T) {
+	const w, h = int64(12192000), int64(6858000)
+	ph := func(id string, typ types.PlaceholderType, x, y, cx, cy int64) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Type: typ, Bounds: types.BoundingBox{X: x, Y: y, Width: cx, Height: cy}}
+	}
+	layouts := []types.LayoutMetadata{
+		{ID: "ref", Placeholders: []types.PlaceholderInfo{
+			ph("title", types.PlaceholderTitle, 800000, 400000, 10000000, 900000),
+			ph("body", types.PlaceholderBody, 800000, 1924050, 10000000, 4000000)}},
+		{ID: "titleonly", Placeholders: []types.PlaceholderInfo{
+			ph("title", types.PlaceholderTitle, 800000, 400000, 10000000, 895401)}},
+	}
+	frame := contentFrame{TitleBottomY: 1300000, ContentTopY: 1924050, LeftX: 800000, SlideWidth: w, SlideHeight: h,
+		Source: "template", Action: "info", TopTolerance: templateFrameTopToleranceEMU, LeftTolerance: templateFrameLeftToleranceEMU, CheckGrids: true}
+	slide := SlideInput{LayoutID: "titleonly", SlideType: "content", ShapeGrid: &ShapeGridInput{}}
+	zone := resolveGridGeometry(slide, layouts, w, h).Zone
+	if zone == nil {
+		t.Fatal("title-only layout must yield a content zone")
+	}
+	want := shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt).Y
+	own := layoutOwnFrame(frame, &slide, &layouts[1], layouts)
+	if own.ContentTopY != want {
+		t.Errorf("content top of a body-less layout = %d, want its own content zone top %d (reference body top %d)", own.ContentTopY, want, frame.ContentTopY)
+	}
+	// A slide without a drawn block keeps the title-relative reading.
+	plain := SlideInput{LayoutID: "titleonly", SlideType: "content"}
+	if got := layoutOwnFrame(frame, &plain, &layouts[1], layouts); got.TitleBottomY != 1295401 {
+		t.Errorf("title baseline of the title-only layout = %d, want 1295401", got.TitleBottomY)
+	}
+}
 
 // A slide is judged against the layout it sits on, not the reference layout
 // (go-slide-creator-7kpcz): a layout that sets its title lower and its body

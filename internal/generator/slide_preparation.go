@@ -174,11 +174,8 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	}
 	// Contrast findings must describe visible output, not template prompts that
 	// the final cleanup removes. Preserve mapped shapes and native utility text.
-	for _, slot := range clearSlideUnmappedPlaceholders(slide, input.slideSpec.Content) {
-		if slot.kind == "pic" && input.slideSpec.OptionalPictureSlots {
-			continue
-		}
-		ctx.emitFitFinding(patterns.PlaceholderUnfilled(slidepath.Slide(input.slideIndex), input.slideIndex+1, slot.kind, slot.name))
+	for _, f := range unfilledSlotFindings(clearSlideUnmappedPlaceholders(slide, input.slideSpec.Content), input.slideSpec.OptionalPictureSlots, input.slideIndex, ctx.slideWidth*ctx.slideHeight) {
+		ctx.emitFitFinding(f)
 	}
 
 	// Enforce WCAG AA text contrast against the layout background.
@@ -873,8 +870,43 @@ func (ctx *singlePassContext) clearUnmappedPlaceholders() {
 	}
 }
 
-// unfilledSlot names a non-text placeholder no content item fills.
-type unfilledSlot struct{ kind, name string }
+// unfilledSlot names a non-text placeholder no content item fills, with the
+// slide area its frame covers and the number of slots of its kind the layout has.
+type unfilledSlot struct {
+	kind, name string
+	area       int64
+	total      int
+}
+
+// unfilledSlotFindings groups the empty slots by kind into one finding each
+// (go-slide-creator-g5v2f); an optional picture slot is dropped silently.
+func unfilledSlotFindings(slots []unfilledSlot, optionalPics bool, slideIndex int, slideArea int64) []patterns.FitFinding {
+	var order []string
+	byKind := map[string]*patterns.UnfilledSlots{}
+	areas := map[string]int64{}
+	for _, s := range slots {
+		if s.kind == "pic" && optionalPics {
+			continue
+		}
+		u := byKind[s.kind]
+		if u == nil {
+			u = &patterns.UnfilledSlots{Kind: s.kind, Total: s.total}
+			byKind[s.kind] = u
+			order = append(order, s.kind)
+		}
+		u.Names = append(u.Names, s.name)
+		areas[s.kind] += s.area
+	}
+	var out []patterns.FitFinding
+	for _, k := range order {
+		u := byKind[k]
+		if slideArea > 0 {
+			u.AreaPct = 100 * float64(areas[k]) / float64(slideArea)
+		}
+		out = append(out, patterns.PlaceholderUnfilledSlots(slidepath.Slide(slideIndex), slideIndex+1, *u))
+	}
+	return out
+}
 
 // slotPlaceholderTypes are the non-text placeholder types that are dropped when
 // no content fills them (go-slide-creator-rlzgv).
@@ -894,6 +926,7 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) []un
 	// "Content Placeholder 2") or idx:N syntax correctly marks the resolved
 	// shape as populated, even when matched via semantic/fuzzy/positional tier.
 	var unfilled []unfilledSlot
+	slotsOfKind := map[string]int{}
 	populated := make(map[string]bool)
 	for _, item := range content {
 		if shapeIdx, _, ok := resolver.ResolveWithFallback(item.PlaceholderID); ok {
@@ -936,8 +969,15 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) []un
 
 		// After normalization, the canonical shape name is the single lookup key.
 		shapeName := shape.NonVisualProperties.ConnectionNonVisual.Name
+		if slotPlaceholderTypes[ph.Type] {
+			slotsOfKind[ph.Type]++
+		}
 		if slotPlaceholderTypes[ph.Type] && !populated[shapeName] {
-			unfilled = append(unfilled, unfilledSlot{kind: ph.Type, name: shapeName})
+			var area int64
+			if x := shape.ShapeProperties.Transform; x != nil {
+				area = x.Extent.CX * x.Extent.CY
+			}
+			unfilled = append(unfilled, unfilledSlot{kind: ph.Type, name: shapeName, area: area})
 		}
 		if !populated[shapeName] && shape.TextBody != nil && len(shape.TextBody.Paragraphs) > 0 {
 			// Clear text content by replacing with a single empty paragraph.
@@ -955,6 +995,9 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) []un
 				ph.HasCustomPrompt = ""
 			}
 		}
+	}
+	for i := range unfilled {
+		unfilled[i].total = slotsOfKind[unfilled[i].kind]
 	}
 	return unfilled
 }
