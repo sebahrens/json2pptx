@@ -476,7 +476,7 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 	// The share criterion needs a minimum absolute count: on a four-slide deck
 	// two blemished slides are 50%, which is not the "most of this deck is
 	// wrong" signal the criterion exists to catch.
-	if criteria.MaxProblemSlidesPct > 0 && len(ds.PerSlide) > 0 && ds.Summary.ProblemSlidesCount >= minProblemSlidesForShare {
+	if criteria.MaxProblemSlidesPct > 0 && len(ds.PerSlide) > 0 && ds.Summary.ProblemSlidesCount >= gateMinProblemSlides(len(ds.PerSlide)) {
 		pct := ds.Summary.ProblemSlidesCount * 100 / len(ds.PerSlide)
 		if pct > criteria.MaxProblemSlidesPct {
 			gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d of %d slides carry findings (%d%%) — exceeds max_problem_slides_pct %d%s",
@@ -486,6 +486,18 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 
 	gate.Passed = len(gate.Reasons) == 0
 	return gate
+}
+
+// gateMinProblemSlides is the fewest actionable problem slides that can trip
+// the share criterion: a count and a percentage together. In a deck under 12
+// slides four blemished slides are 44% of nine, which says "a few slides need
+// work", not "most of this deck is wrong", so a short deck needs five
+// (go-slide-creator-gpsyz).
+func gateMinProblemSlides(slides int) int {
+	if slides < 12 {
+		return minProblemSlidesForShare + 2
+	}
+	return minProblemSlidesForShare
 }
 
 // scoreLossDetail names where a score below the floor was lost: the findings
@@ -541,6 +553,9 @@ func scoreLossDetail(ds *DeckScore) string {
 // (decision 2 of the road to 9/10).
 func LossFixText(f ScoreFinding) string {
 	if f.Fix != nil {
+		if text := instanceFixText(f); text != "" && f.Fix.Params["hint"] == nil {
+			return text
+		}
 		if hint, _ := f.Fix.Params["hint"].(string); hint != "" {
 			return hint
 		}
@@ -548,10 +563,45 @@ func LossFixText(f ScoreFinding) string {
 			return "apply fix.kind " + f.Fix.Kind + fixParamsText(f.Fix.Params)
 		}
 	}
+	if text := instanceFixText(f); text != "" {
+		return text
+	}
 	if meta, ok := patterns.GetFindingMeta(f.Code); ok && len(meta.RemediationSteps) > 0 {
 		return meta.RemediationSteps[0]
 	}
 	return ""
+}
+
+// instanceFixText is the remedy of ONE finding for BODY_TOO_LONG, whose
+// registered remediation is generic: it names the unit, the amount over and
+// the target, else falls back to the finding's own message, which already
+// names the shape and the room (go-slide-creator-gpsyz).
+func instanceFixText(f ScoreFinding) string {
+	if f.Code != patterns.ErrCodeBodyTooLong {
+		return ""
+	}
+	if f.Fix != nil {
+		for _, unit := range []string{"words", "paragraphs"} {
+			cur, ok1 := numberParam(f.Fix.Params["current_"+unit])
+			maxN, ok2 := numberParam(f.Fix.Params["max_"+unit])
+			if ok1 && ok2 && cur > maxN {
+				return fmt.Sprintf("cut %d %s (%d now, at most %d) from the text this finding's path names", cur-maxN, unit, cur, maxN)
+			}
+		}
+	}
+	return f.Message
+}
+
+func numberParam(v any) (int, bool) {
+	switch n := v.(type) {
+	case int:
+		return n, true
+	case int64:
+		return int(n), true
+	case float64:
+		return int(n), true
+	}
+	return 0, false
 }
 
 // fixParamsText names the scalar parameters of an executable fix, sorted, so a
@@ -846,6 +896,11 @@ var breadthExemptCodes = map[string]bool{
 	// composition fault like the others in CompositionFaultWeight and counts
 	// toward the problem-slide share (go-slide-creator-wwmod).
 	patterns.ErrCodeSparsePlaceholder: true,
+	// Type-scale and title-shape advice: reported with a fix and still costs
+	// its points, but a deck where the engine's own ladder lands two sizes close
+	// is not "most of this deck is wrong" (go-slide-creator-gpsyz).
+	patterns.ErrCodeTypeHierarchyFlat: true,
+	patterns.ErrCodeTitleOrphan:       true,
 }
 
 // isBreadthProblem reports whether a finding makes its slide count as a problem

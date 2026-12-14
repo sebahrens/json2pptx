@@ -57,7 +57,7 @@ func nativeSlideLayoutReview(si int, slide deckinput.SlideInput, layout *types.L
 		stats.record(item, ph, path)
 	}
 	if stats.title > 0 && stats.body > 0 && stats.title <= stats.body+2 || stats.caption > 0 && stats.body > 0 && stats.caption >= stats.body {
-		out = append(out, LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, slidepath.Slide(si), "review", "The resolved title/body/caption type hierarchy is flat or inverted; retain a title more than 2pt above body and captions smaller than body.", map[string]any{"title_pt": stats.title, "body_pt": stats.body, "caption_pt": stats.caption, "template_layout": layout.ID}))
+		out = append(out, LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, slidepath.Slide(si), "review", fmt.Sprintf("The resolved type hierarchy is flat or inverted (title %.0fpt, body %.0fpt, caption %.0fpt) on layout %q: use a layout whose title is at least %.0fpt, or shorten the body so it renders smaller; captions must stay below body.", stats.title, stats.body, stats.caption, layout.ID, stats.body+3), map[string]any{"title_pt": stats.title, "body_pt": stats.body, "caption_pt": stats.caption, "template_layout": layout.ID}))
 	}
 	if stats.visuals == 1 && slide.ShapeGrid == nil && slide.Pattern == nil && slide.Compose == nil {
 		geom := gridgeom.ResolveGridGeometry(slide, layouts, w, h)

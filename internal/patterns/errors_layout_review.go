@@ -21,7 +21,7 @@ func init() {
 
 	for _, item := range []struct{ code, summary, when, fix, severity string }{
 		{ErrCodeBaselineMisalign, "Peer text baselines differ by more than 2pt.", "Measured text in same-role cells of one row starts on different baselines.", "Align top insets and text anchoring across the peer cells.", "review"},
-		{ErrCodeTypeHierarchyFlat, "The title/body/caption type hierarchy is flat or inverted.", "Resolved title is within 2pt of body, or a known caption is no smaller than body.", "Restore distinct template-relative title, body and caption sizes.", "review"},
+		{ErrCodeTypeHierarchyFlat, "The title/body/caption type hierarchy is flat or inverted.", "A title, or a grid or pillar heading, renders within 2pt of its body text, or a known caption is no smaller than body.", "Raise the heading to at least body + 3pt, lower the body (never under 12pt), or pick a layout with a larger title. On a DeckSpec kind slide the engine owns the heading size: it neither lists nor charges the finding.", "review"},
 		{ErrCodePaneFillImbalance, "Sibling text panes have substantially different measured fill.", "Comparable sibling panes differ by more than 0.4 in content fill ratio.", "Rebalance pane shares or move supporting text closer to its exhibit.", "review"},
 		{ErrCodeExhibitTooSmall, "The only evidence visual occupies less than 35% of the content area.", "Resolved content geometry gives an image or chart a small share of the content area.", "Enlarge the visual or give it a dedicated slide.", "review"},
 		{ErrCodeGutterInconsistent, "Unauthored gutters vary across comparable content slides.", "Measured automatic gaps differ by more than 4pt from the deck median.", "Use consistent margins and gutters, or author a deliberate gap.", "info"},

@@ -298,7 +298,7 @@ func (a *GeomAccumulator) GridHierarchyFindings() []patterns.FitFinding {
 	var out []patterns.FitFinding
 	for _, g := range groups {
 		if g.heading > 0 && g.body > 0 && g.heading <= g.body+2 {
-			out = append(out, LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, g.path, "review", "The measured grid heading is within 2pt of its prose; increase heading contrast or reduce the body size while retaining readability.", map[string]any{"title_pt": g.heading, "body_pt": g.body}))
+			out = append(out, LayoutReviewFinding(patterns.ErrCodeTypeHierarchyFlat, g.path, "review", fmt.Sprintf("The grid heading renders at %.0fpt and its prose at %.0fpt, within 2pt of each other: set the heading to at least %.0fpt or the prose to at most %.0fpt (keep prose at 12pt or more).", g.heading, g.body, g.body+3, math.Max(12, g.heading-3)), map[string]any{"title_pt": g.heading, "body_pt": g.body}))
 		}
 	}
 	return out
