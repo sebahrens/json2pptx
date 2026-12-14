@@ -20,7 +20,38 @@ func contentFitColumnWidths(numCols int, availableWidth int64, headers []string,
 	if numCols < 2 || availableWidth <= int64(numCols) {
 		return nil, false
 	}
-	font := tableMeasureFont(fonts)
+	natural, minimum, numeric, ok := measureTableColumns(numCols, headers, rows, fontSize, tableMeasureFont(fonts))
+	if !ok {
+		return nil, false
+	}
+	var sumMin, sumNat int64
+	for i := range natural {
+		// Slack over the measured text keeps a renderer with slightly
+		// different metrics from wrapping the widest word or cell.
+		minimum[i] = max(minimum[i]*106/100, 4*cellMargin, min(7*types.EMUPerInch/10, availableWidth/int64(numCols)/2))
+		natural[i] = natural[i] * 106 / 100
+		if numeric[i] {
+			// A number column breathes: a figure set flush to a cell edge
+			// reads as a grid line, not a value.
+			natural[i] = max(natural[i]*125/100, 8*types.EMUPerInch/10)
+		}
+		natural[i] = max(natural[i], minimum[i])
+		sumMin += minimum[i]
+		sumNat += natural[i]
+	}
+	if sumMin > availableWidth {
+		return nil, false
+	}
+	if sumNat <= availableWidth {
+		return spreadSpareWidth(natural, numeric, availableWidth-sumNat), true
+	}
+	return shrinkToWidth(natural, minimum, availableWidth-sumMin), true
+}
+
+// measureTableColumns measures each column's longest cell on one line
+// (natural), its longest word (minimum) and whether every cell is numeric. ok
+// is false when the text cannot be measured.
+func measureTableColumns(numCols int, headers []string, rows [][]types.TableCell, fontSize int, font string) (natural, minimum []int64, numeric []bool, ok bool) {
 	measure := func(text string, size int, bold bool) (int64, bool) {
 		w, err := textfit.MeasureLineWidth(text, font, float64(size)/100)
 		if bold {
@@ -29,9 +60,9 @@ func contentFitColumnWidths(numCols int, availableWidth int64, headers []string,
 		return w, err == nil
 	}
 	headerSize := fontSize * engineDefaultHeaderFontSize / engineDefaultRowFontSize
-	natural := make([]int64, numCols)
-	minimum := make([]int64, numCols)
-	numeric := make([]bool, numCols)
+	natural = make([]int64, numCols)
+	minimum = make([]int64, numCols)
+	numeric = make([]bool, numCols)
 	for i := range numeric {
 		numeric[i] = true
 	}
@@ -56,7 +87,7 @@ func contentFitColumnWidths(numCols int, availableWidth int64, headers []string,
 	}
 	for i, h := range headers {
 		if i < numCols && !take(i, h, headerSize, true) {
-			return nil, false
+			return nil, nil, nil, false
 		}
 	}
 	for _, row := range rows {
@@ -65,59 +96,49 @@ func contentFitColumnWidths(numCols int, availableWidth int64, headers []string,
 				continue
 			}
 			if !take(i, cell.Content, fontSize, i == 0) {
-				return nil, false
+				return nil, nil, nil, false
 			}
 			if strings.TrimSpace(cell.Content) != "" && !numericTableCell(cell.Content) {
 				numeric[i] = false
 			}
 		}
 	}
-	var sumMin, sumNat int64
-	for i := range natural {
-		// Slack over the measured text keeps a renderer with slightly
-		// different metrics from wrapping the widest word or cell.
-		minimum[i] = max(minimum[i]*106/100, 4*cellMargin, min(7*types.EMUPerInch/10, availableWidth/int64(numCols)/2))
-		natural[i] = natural[i] * 106 / 100
-		if numeric[i] {
-			// A number column breathes: a figure set flush to a cell edge
-			// reads as a grid line, not a value.
-			natural[i] = max(natural[i]*125/100, 8*types.EMUPerInch/10)
-		}
-		natural[i] = max(natural[i], minimum[i])
-		sumMin += minimum[i]
-		sumNat += natural[i]
-	}
-	if sumMin > availableWidth {
-		return nil, false
-	}
+	return natural, minimum, numeric, true
+}
+
+// spreadSpareWidth gives each column its single-line width plus a share of the
+// spare: wrapping text columns take it in proportion to their width; with
+// none, every column shares it evenly.
+func spreadSpareWidth(natural []int64, numeric []bool, spare int64) []int64 {
+	numCols := len(natural)
 	widths := make([]int64, numCols)
-	if sumNat <= availableWidth {
-		spare := availableWidth - sumNat
-		// Wrapping text columns take the spare in proportion to their
-		// single-line width; with none, every column shares it evenly.
-		var textWeight int64
-		for i := range natural {
-			if !numeric[i] {
-				textWeight += natural[i]
-			}
+	var textWeight int64
+	for i := range natural {
+		if !numeric[i] {
+			textWeight += natural[i]
 		}
-		var given int64
-		for i := range widths {
-			widths[i] = natural[i]
-			var share int64
-			switch {
-			case textWeight > 0 && !numeric[i]:
-				share = spare * natural[i] / textWeight
-			case textWeight == 0:
-				share = spare / int64(numCols)
-			}
-			widths[i] += share
-			given += share
-		}
-		widths[0] += spare - given
-		return widths, true
 	}
-	room := availableWidth - sumMin
+	var given int64
+	for i := range widths {
+		widths[i] = natural[i]
+		var share int64
+		switch {
+		case textWeight > 0 && !numeric[i]:
+			share = spare * natural[i] / textWeight
+		case textWeight == 0:
+			share = spare / int64(numCols)
+		}
+		widths[i] += share
+		given += share
+	}
+	widths[0] += spare - given
+	return widths
+}
+
+// shrinkToWidth starts every column at its minimum and shares room in
+// proportion to how far its single-line width exceeds that minimum.
+func shrinkToWidth(natural, minimum []int64, room int64) []int64 {
+	widths := make([]int64, len(natural))
 	var want int64
 	for i := range natural {
 		want += natural[i] - minimum[i]
@@ -135,5 +156,5 @@ func contentFitColumnWidths(numCols int, availableWidth int64, headers []string,
 		}
 	}
 	widths[widest] += room - given
-	return widths, true
+	return widths
 }

@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -461,21 +460,6 @@ func preferTextColumnHosts(candidates []types.LayoutMetadata) []types.LayoutMeta
 		return candidates
 	}
 	return hosts
-}
-
-var slideMasterNumberRe = regexp.MustCompile(`slideMaster(\d+)\.xml$`)
-
-// masterNumber is N of a layout's slideMasterN.xml, or -1 when unknown.
-func masterNumber(l types.LayoutMetadata) int {
-	m := slideMasterNumberRe.FindStringSubmatch(l.MasterPath)
-	if m == nil {
-		return -1
-	}
-	n, err := strconv.Atoi(m[1])
-	if err != nil {
-		return -1
-	}
-	return n
 }
 
 // preferPrimaryMaster keeps a deck on one master: when the candidates span

@@ -519,19 +519,7 @@ func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *Exe
 		steps = [][2]float64{{ResolveSize(ovr.HeaderSize, steps[0][0]), ResolveSize(ovr.BodySize, steps[0][1])}}
 	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
-		for _, st := range execSummaryFeatured(ctx, len(vals.Points)) {
-			for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
-				gap := ctx.Gap(execSummaryRowGapPt)
-				if padPt > 0 {
-					gap = ctx.Gap(execSummaryMinGapPt)
-				}
-				l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, ovr.TakeawayEmphasis, bottomPt, padPt)
-				if l.natural() <= areaH && l.writtenNatural() <= areaH {
-					return l, true
-				}
-			}
-		}
-		if lay, ok := execSummaryGrown(ctx, vals, cols, numbered, areaW, areaH, ovr.TakeawayEmphasis, bottomPt); ok {
+		if lay, ok := execSummaryFeaturedFit(ctx, vals, cols, numbered, areaW, areaH, ovr.TakeawayEmphasis, bottomPt); ok {
 			return lay, true
 		}
 	}
@@ -546,15 +534,41 @@ func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *Exe
 			}
 		}
 	}
-	// The sizing estimate is conservative. When no step fits by it, the
-	// writer's own measure decides: rows sized to their written fit store every
-	// run unshrunk, where rows the grid squeezes to share the area would not.
-	// Then the padding inside the rows gives way, largest type first at each
-	// padding step: five points and a bottom line on a short content area are
-	// set tighter, not refused (go-slide-creator-vg73u).
+	if l, ok := execSummaryTightened(ctx, vals, cols, numbered, steps, areaW, areaH, ovr.TakeawayEmphasis, bottomPt); ok {
+		return l, true
+	}
+	return lay, false
+}
+
+// execSummaryFeaturedFit is the summary at one of the featured lead sizes,
+// the row padding giving way before the type does.
+func execSummaryFeaturedFit(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, areaW, areaH float64, emphasis string, bottomPt float64) (execSummaryLayout, bool) {
+	for _, st := range execSummaryFeatured(ctx, len(vals.Points)) {
+		for _, padPt := range append([]float64{0}, rowPadStepsPt[:2]...) {
+			gap := ctx.Gap(execSummaryRowGapPt)
+			if padPt > 0 {
+				gap = ctx.Gap(execSummaryMinGapPt)
+			}
+			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, emphasis, bottomPt, padPt)
+			if l.natural() <= areaH && l.writtenNatural() <= areaH {
+				return l, true
+			}
+		}
+	}
+	return execSummaryGrown(ctx, vals, cols, numbered, areaW, areaH, emphasis, bottomPt)
+}
+
+// execSummaryTightened is the summary whose rows fit by the writer's own
+// measure. The sizing estimate is conservative: when no step fits by it, rows
+// sized to their written fit store every run unshrunk, where rows the grid
+// squeezes to share the area would not. Then the padding inside the rows gives
+// way, largest type first at each padding step: five points and a bottom line
+// on a short content area are set tighter, not refused
+// (go-slide-creator-vg73u).
+func execSummaryTightened(ctx ExpandContext, vals *ExecSummaryValues, cols []float64, numbered bool, steps [][2]float64, areaW, areaH float64, emphasis string, bottomPt float64) (execSummaryLayout, bool) {
 	for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
 		for _, st := range steps {
-			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), ovr.TakeawayEmphasis, bottomPt, padPt)
+			l := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, ctx.Gap(execSummaryMinGapPt), emphasis, bottomPt, padPt)
 			if l.writtenNatural() <= areaH {
 				for i, w := range l.writtenPt {
 					l.rowPt[i] = math.Ceil(w)
@@ -563,7 +577,7 @@ func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *Exe
 			}
 		}
 	}
-	return lay, false
+	return execSummaryLayout{}, false
 }
 
 // execSummaryGrown is the summary set at one of the template's larger type

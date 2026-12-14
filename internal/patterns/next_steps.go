@@ -155,11 +155,6 @@ type NextStepsOverrides struct {
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
 }
 
-// barBand reports the bar look of the decisions band: the default.
-func (o *NextStepsOverrides) barBand() bool {
-	return o == nil || o.TakeawayEmphasis != TakeawayEmphasisBand
-}
-
 // decisionLed reports the decision-led composition.
 func (o *NextStepsOverrides) decisionLed() bool {
 	return o != nil && o.Lead == nextStepsLeadDecisions
@@ -706,129 +701,129 @@ func nextStepsTextCell(vAlign string, padPt float64, paras ...textPara) *jsonsch
 	}}
 }
 
-func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
-	vals, ovr, err := expandTypedNonNil[NextStepsValues, NextStepsOverrides]("next-steps", values, overrides)
-	if err != nil {
-		return nil, err
-	}
-	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
-	lay := layoutNextSteps(ctx, vals, ovr)
-	decisions := nextStepsDecisions(vals)
-	nCols := len(lay.cols)
-	ruleFill := fillTone{Color: "dk1", Alpha: 30}.fillJSON()
-	rule := func() jsonschema.GridRowInput {
-		return jsonschema.GridRowInput{
-			MinHeight: nextStepsRulePt, MaxHeight: nextStepsRulePt,
-			Cells: []*jsonschema.GridCellInput{{
-				ColSpan: nCols,
-				Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noFill},
-			}},
-		}
-	}
-	spacer := func(pt float64) jsonschema.GridRowInput {
-		return jsonschema.GridRowInput{MinHeight: pt, MaxHeight: pt, Cells: []*jsonschema.GridCellInput{{ColSpan: nCols}}}
-	}
-	headerAlpha := readableDimAlpha(ctx, "dk1", nextStepsHeaderAlpha, 4.5)
-	numberInk := accentInkOnLight(ctx, accent, 3.0)
-	header := func(label string) *jsonschema.GridCellInput {
-		return nextStepsHeaderCell(label, headerAlpha, lay.padPt)
-	}
+// nextStepsBuild is the state Expand threads through the row builders.
+type nextStepsBuild struct {
+	ctx           ExpandContext
+	vals          *NextStepsValues
+	ovr           *NextStepsOverrides
+	lay           nextStepsLayout
+	cellOverrides map[int]any
+	decisions     []nextStepsDecision
+	accent        string
+	nCols         int
+	headerAlpha   float64
+	numberInk     string
+	rows          []jsonschema.GridRowInput
+	itemRow       []bool
+}
 
-	var rows []jsonschema.GridRowInput
-	var itemRow []bool
-	add := func(r jsonschema.GridRowInput, item bool) {
-		rows = append(rows, r)
-		itemRow = append(itemRow, item)
-	}
+func (b *nextStepsBuild) add(r jsonschema.GridRowInput, item bool) {
+	b.rows = append(b.rows, r)
+	b.itemRow = append(b.itemRow, item)
+}
 
-	tableBlock := func() {
-		if len(vals.Actions) == 0 {
-			return
-		}
-		if lay.headerPt > 0 {
-			cells := []*jsonschema.GridCellInput{{}, header(lay.tableLabel)}
-			if lay.hasOwner {
-				cells = append(cells, header("Owner"))
-			}
-			if lay.hasDate {
-				cells = append(cells, header("Date"))
-			}
-			add(jsonschema.GridRowInput{MinHeight: lay.headerPt, MaxHeight: lay.headerPt, Cells: cells}, false)
-		}
-		for i, a := range vals.Actions {
-			add(rule(), false)
-			cells := []*jsonschema.GridCellInput{
-				nextStepsNumberCell(i, lay.numberSize, numberInk, lay.padPt),
-				nextStepsActionCell(NextStepsAction{Action: a.Action}, lay.actionSize, lay.metaSize, lay.padPt),
-			}
-			if !lay.cardsFirst || len(decisions) == 0 {
-				applyCellOverride(cells[1], cellOverrides, i, accent, "left", 4)
-			}
-			if lay.hasOwner {
-				cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
-			}
-			if lay.hasDate {
-				cells = append(cells, nextStepsDateCell(a.Date, lay.metaSize, lay.padPt))
-			}
-			add(jsonschema.GridRowInput{MinHeight: lay.rowPt[i], MaxHeight: lay.rowPt[i], Cells: cells}, true)
-		}
+func (b *nextStepsBuild) rule() jsonschema.GridRowInput {
+	return jsonschema.GridRowInput{
+		MinHeight: nextStepsRulePt, MaxHeight: nextStepsRulePt,
+		Cells: []*jsonschema.GridCellInput{{
+			ColSpan: b.nCols,
+			Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: "dk1", Alpha: 30}.fillJSON(), Line: noFill},
+		}},
 	}
-	cardsBlock := func() {
-		if len(decisions) == 0 {
-			return
-		}
-		fill, numInk, textInk := fillTone{Color: "dk1", Alpha: nextStepsCardTint}.fillJSON(), numberInk, "dk1"
-		if ovr.TakeawayEmphasis == TakeawayEmphasisBand {
-			fill, textInk = TakeawayBandTone(ctx)
-			numInk = textInk
-		}
-		if lay.cardLabelPt > 0 {
-			label := nextStepsLabelOf(vals.DecisionsLabel, nextStepsDefaultLabel)
-			cell := nextStepsTextCell("b", 0, textPara{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: headerAlpha})
-			cell.ColSpan = nCols
-			add(jsonschema.GridRowInput{MinHeight: lay.cardLabelPt, MaxHeight: lay.cardLabelPt, Cells: []*jsonschema.GridCellInput{cell}}, false)
-		}
-		sc := nextStepsScale{card: lay.cardSize, detail: lay.detailSize}
-		for i, d := range decisions {
-			if i > 0 {
-				add(spacer(nextStepsCardGapPt), false)
-			}
-			num, text := nextStepsCardCells(i, d, sc, fill, numInk, textInk, textInk)
-			text.ColSpan = nCols - 1
-			if lay.cardsFirst {
-				applyCellOverride(text, cellOverrides, i, accent, "left", 4)
-			}
-			add(jsonschema.GridRowInput{MinHeight: lay.cardPt[i], MaxHeight: lay.cardPt[i], Cells: []*jsonschema.GridCellInput{num, text}}, true)
-		}
-	}
+}
 
-	first, second := tableBlock, cardsBlock
-	if lay.cardsFirst {
-		first, second = cardsBlock, tableBlock
-	}
-	first()
-	if len(rows) > 0 && len(vals.Actions) > 0 && len(decisions) > 0 {
-		add(spacer(lay.blockGapPt), false)
-	}
-	second()
+func (b *nextStepsBuild) spacer(pt float64) jsonschema.GridRowInput {
+	return jsonschema.GridRowInput{MinHeight: pt, MaxHeight: pt, Cells: []*jsonschema.GridCellInput{{ColSpan: b.nCols}}}
+}
 
-	colsJSON, _ := json.Marshal(lay.cols)
+func (b *nextStepsBuild) header(label string) *jsonschema.GridCellInput {
+	return nextStepsHeaderCell(label, b.headerAlpha, b.lay.padPt)
+}
+
+func (b *nextStepsBuild) tableBlock() {
+	lay, vals := b.lay, b.vals
+	if len(vals.Actions) == 0 {
+		return
+	}
+	if lay.headerPt > 0 {
+		cells := []*jsonschema.GridCellInput{{}, b.header(lay.tableLabel)}
+		if lay.hasOwner {
+			cells = append(cells, b.header("Owner"))
+		}
+		if lay.hasDate {
+			cells = append(cells, b.header("Date"))
+		}
+		b.add(jsonschema.GridRowInput{MinHeight: lay.headerPt, MaxHeight: lay.headerPt, Cells: cells}, false)
+	}
+	for i, a := range vals.Actions {
+		b.add(b.rule(), false)
+		cells := []*jsonschema.GridCellInput{
+			nextStepsNumberCell(i, lay.numberSize, b.numberInk, lay.padPt),
+			nextStepsActionCell(NextStepsAction{Action: a.Action}, lay.actionSize, lay.metaSize, lay.padPt),
+		}
+		if !lay.cardsFirst || len(b.decisions) == 0 {
+			applyCellOverride(cells[1], b.cellOverrides, i, b.accent, "left", 4)
+		}
+		if lay.hasOwner {
+			cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
+		}
+		if lay.hasDate {
+			cells = append(cells, nextStepsDateCell(a.Date, lay.metaSize, lay.padPt))
+		}
+		b.add(jsonschema.GridRowInput{MinHeight: lay.rowPt[i], MaxHeight: lay.rowPt[i], Cells: cells}, true)
+	}
+}
+
+func (b *nextStepsBuild) cardsBlock() {
+	lay := b.lay
+	if len(b.decisions) == 0 {
+		return
+	}
+	fill, numInk, textInk := fillTone{Color: "dk1", Alpha: nextStepsCardTint}.fillJSON(), b.numberInk, "dk1"
+	if b.ovr.TakeawayEmphasis == TakeawayEmphasisBand {
+		fill, textInk = TakeawayBandTone(b.ctx)
+		numInk = textInk
+	}
+	if lay.cardLabelPt > 0 {
+		label := nextStepsLabelOf(b.vals.DecisionsLabel, nextStepsDefaultLabel)
+		cell := nextStepsTextCell("b", 0, textPara{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: b.headerAlpha})
+		cell.ColSpan = b.nCols
+		b.add(jsonschema.GridRowInput{MinHeight: lay.cardLabelPt, MaxHeight: lay.cardLabelPt, Cells: []*jsonschema.GridCellInput{cell}}, false)
+	}
+	sc := nextStepsScale{card: lay.cardSize, detail: lay.detailSize}
+	for i, d := range b.decisions {
+		if i > 0 {
+			b.add(b.spacer(nextStepsCardGapPt), false)
+		}
+		num, text := nextStepsCardCells(i, d, sc, fill, numInk, textInk, textInk)
+		text.ColSpan = b.nCols - 1
+		if lay.cardsFirst {
+			applyCellOverride(text, b.cellOverrides, i, b.accent, "left", 4)
+		}
+		b.add(jsonschema.GridRowInput{MinHeight: lay.cardPt[i], MaxHeight: lay.cardPt[i], Cells: []*jsonschema.GridCellInput{num, text}}, true)
+	}
+}
+
+// grid assembles the built rows, stretching the item rows to fill the area
+// when the layout fits it.
+func (b *nextStepsBuild) grid() *jsonschema.ShapeGridInput {
+	colsJSON, _ := json.Marshal(b.lay.cols)
 	grid := &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(colsJSON),
 		ColGap:        0.1,
-		RowGap:        ctx.Gap(nextStepsRowGapPt),
-		Rows:          rows,
+		RowGap:        b.ctx.Gap(nextStepsRowGapPt),
+		Rows:          b.rows,
 		VerticalAlign: GridVerticalAlignDefault,
 	}
-	if _, areaH := sizingAreaPt(ctx); lay.natural() <= areaH {
+	if _, areaH := sizingAreaPt(b.ctx); b.lay.natural() <= areaH {
 		fill := nextStepsMinFillFrac
-		if len(vals.Actions) == 0 {
+		if len(b.vals.Actions) == 0 {
 			// Decision cards alone are the slide: they fill the area from the
 			// top instead of standing in a centred strip (go-slide-creator-8n3ai).
 			fill, grid.VerticalAlign = nextStepsCardsFillFrac, "top"
 		}
-		elasticCappedRows(grid, fill, func(i int) bool { return itemRow[i] })
-		if len(vals.Actions) == 0 {
+		elasticCappedRows(grid, fill, func(i int) bool { return b.itemRow[i] })
+		if len(b.vals.Actions) == 0 {
 			for i := range grid.Rows {
 				if grid.Rows[i].Grow > 0 {
 					grid.Rows[i].GrowMax = math.Round(grid.Rows[i].MaxHeight*nextStepsCardsStretch*10) / 10
@@ -836,7 +831,34 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			}
 		}
 	}
-	return grid, nil
+	return grid
+}
+
+func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrides map[int]any) (*jsonschema.ShapeGridInput, error) {
+	vals, ovr, err := expandTypedNonNil[NextStepsValues, NextStepsOverrides]("next-steps", values, overrides)
+	if err != nil {
+		return nil, err
+	}
+	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
+	lay := layoutNextSteps(ctx, vals, ovr)
+	b := &nextStepsBuild{
+		ctx: ctx, vals: vals, ovr: ovr, lay: lay, cellOverrides: cellOverrides,
+		decisions:   nextStepsDecisions(vals),
+		accent:      accent,
+		nCols:       len(lay.cols),
+		headerAlpha: readableDimAlpha(ctx, "dk1", nextStepsHeaderAlpha, 4.5),
+		numberInk:   accentInkOnLight(ctx, accent, 3.0),
+	}
+	first, second := b.tableBlock, b.cardsBlock
+	if lay.cardsFirst {
+		first, second = b.cardsBlock, b.tableBlock
+	}
+	first()
+	if len(b.rows) > 0 && len(vals.Actions) > 0 && len(b.decisions) > 0 {
+		b.add(b.spacer(lay.blockGapPt), false)
+	}
+	second()
+	return b.grid(), nil
 }
 
 // PostExpandWarnings reports a slide the rows cannot fit even at the smaller
