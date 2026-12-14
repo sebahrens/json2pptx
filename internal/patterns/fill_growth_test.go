@@ -42,8 +42,10 @@ func TestExecSummaryShortPointsGrowTheLead(t *testing.T) {
 		dense.Points = append(dense.Points, ExecSummaryPoint{Lead: strings.Repeat("A conclusion that runs on ", 3), Support: strings.Repeat("Supporting evidence for the conclusion. ", 4)})
 	}
 	grid = mustExpand(t, p, fillCtx(4300000), dense, &ExecSummaryOverrides{})
-	if got := maxTextSize(t, grid.Rows[0].Cells[1].Shape.Text); got > scaleSubheadPt {
-		t.Errorf("dense summary lead = %vpt, want at most %vpt", got, scaleSubheadPt)
+	// A dense summary sets the tight step: a lead of at most the 18pt lead step,
+	// still 1.25x the 12pt support (go-slide-creator-amj2v).
+	if got := maxTextSize(t, grid.Rows[0].Cells[1].Shape.Text); got > scaleLeadPt || got < 1.25*scaleBodyPt {
+		t.Errorf("dense summary lead = %vpt, want between %vpt and %vpt", got, 1.25*scaleBodyPt, scaleLeadPt)
 	}
 }
 
@@ -145,7 +147,7 @@ func TestExecSummaryGrowthFollowsTypeScale(t *testing.T) {
 		box := cellText(t, grid.Rows[0].Cells[1].Shape.Text)
 		return box.Paragraphs[0].Size, box.Paragraphs[1].Size
 	}
-	if l, s := size("compact"); l > scaleSubheadPt || s > scaleSubheadPt {
+	if l, s := size("compact"); l > execSummaryTightLeadPt || s > scaleSubheadPt || l < 1.25*s {
 		t.Errorf("compact must not grow: %v/%v", l, s)
 	}
 	if l, s := size("comfortable"); l < scaleLeadPt || s < scaleSubheadPt || l < s+4 {

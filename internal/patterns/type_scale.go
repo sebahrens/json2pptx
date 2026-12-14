@@ -117,6 +117,7 @@ var offScaleLadderReasons = map[string]string{
 	"metricListValue32Pt":    "metric-list value ladder step between the 40pt KPI and 28pt display steps; a display figure, not snapped",
 	"sparseBodyMidPt":        "sparse-exhibit body step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 	"sparseBodyTopPt":        "sparse-exhibit body step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
+	"execSummaryTightLeadPt": "exec-summary's last ladder step: a 16pt lead over the 12pt floor keeps lead >= 1.25x support; marked figure so the snap keeps it (go-slide-creator-amj2v)",
 	"sparseHeadPt":           "sparse-exhibit heading step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 }
 

@@ -34,6 +34,9 @@ const (
 	// decisionGridCardBodyMax is the body budget of a card once the cards
 	// take several rows.
 	decisionGridCardBodyMax = 160
+	// decisionSideBySideBodyMax is the body budget of a card in a row of three
+	// or four options.
+	decisionSideBySideBodyMax = decisionDetailMax
 )
 
 // decisionOption is one resolved option: what it is, and what it means.
@@ -391,6 +394,23 @@ func decisionStripFits(options []decisionOption) bool {
 	return true
 }
 
+// decisionSideBySideFits reports whether three or four options each carry a
+// detail short enough for one row of cards: options are weighed against each
+// other side by side, and the grey numbered rows are left to the plan
+// (process) and the exec summary so a deck does not repeat one component
+// (go-slide-creator-amj2v). Past that, or without details, the strip stays.
+func decisionSideBySideFits(options []decisionOption) bool {
+	if len(options) < 3 || len(options) > 4 {
+		return false
+	}
+	for _, o := range options {
+		if o.Detail == "" || runeLen(o.Label) > decisionLabelMax || runeLen(o.Detail) > decisionSideBySideBodyMax {
+			return false
+		}
+	}
+	return true
+}
+
 // decisionCardsFit reports whether the options fit the card treatment: a pair,
 // or the 7–12 the strip cannot hold. Every card needs a detail: card-grid
 // requires a body, and a card with a heading and a blank space beneath it
@@ -417,6 +437,8 @@ func decisionCardsFit(options []decisionOption) bool {
 func DecisionPattern(body map[string]any) string {
 	options := DecisionOptions(body)
 	switch {
+	case decisionSideBySideFits(options):
+		return "card-grid"
 	case decisionStripFits(options):
 		return "numbered-step-strip"
 	case decisionCardsFit(options):
