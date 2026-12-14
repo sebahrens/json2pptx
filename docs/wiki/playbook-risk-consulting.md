@@ -14,7 +14,7 @@ three-lines-of-defence reviews, operational-resilience and third-party-risk
 proposals. The worked deck is a 12-month ERM uplift proposal to a bank's
 executive committee after a "needs improvement" regulatory rating:
 [`examples/semantic/playbooks/risk-erm-uplift-proposal.yaml`](https://github.com/sebahrens/json2pptx/blob/main/examples/semantic/playbooks/risk-erm-uplift-proposal.yaml)
-(11 slides, `midnight-blue`, cross-rendered on `p-style`). Back to the
+(11 slides, `midnight-blue`; the cross-template tests render it on the other templates). Back to the
 [hub](README.md).
 
 ## Audience and the ask
@@ -171,6 +171,7 @@ accountabilities", [People, Data, Technology]]`) when the point is the model.
    one.
 4. The roadmap ends before the regulator's deadline and the deadline is on the
    slide.
-5. On `p-style`, the decisive-column tint and the breached-row tint can share a
-   hue; check that the breached rows still read as distinct
+5. On a second template whose accents sit close together, the decisive-column
+   tint and the breached-row tint can share a hue; check that the breached rows
+   still read as distinct
    (`go-slide-creator-18dqh` family).

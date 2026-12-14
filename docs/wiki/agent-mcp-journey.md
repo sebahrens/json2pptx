@@ -35,7 +35,7 @@ render_deck_thumbnails(pptx_path)         one image per slide — LOOK at each
 validate_deck_spec / render_deck_spec(deck_id, patch)   repair at the finding's path
 render_deck_thumbnails(pptx_path, known_hashes)         only changed slides come back
 submit_visual_review(pptx_revision, slides[])           the completion step
-render_deck_spec(deck_id, template:"other")             the second-template pass
+render_deck_spec(deck_id, template:"<second>")            the second-template pass
 ```
 
 Twenty to forty-five calls is normal for a 12-slide deck with one repair round
