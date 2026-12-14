@@ -305,6 +305,7 @@ var parityKnownMismatches = map[string]string{
 	"roadmap-phased values.workstreams.[].bars.[].start maxLength=20":            parityPeriodNames,
 	"status-board values.rag_colors.amber maxLength=16":                          parityColorValue,
 	"status-board values.rag_colors.green maxLength=16":                          parityColorValue,
+	"status-board values.rag_colors.grey maxLength=16":                           parityColorValue,
 	"status-board values.rag_colors.red maxLength=16":                            parityColorValue,
 	"status-board values.rows.[].statuses maxItems=5":                            parityEqualLength,
 	"timeline-horizontal values.$root.[].end_date maxLength=30":                  parityGanttOnly,
