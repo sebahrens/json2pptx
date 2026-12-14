@@ -17,7 +17,7 @@ func TestNextStepsValidate(t *testing.T) {
 		"one action":    {Actions: []NextStepsAction{{Action: "A"}}},
 		"seven actions": {Actions: make([]NextStepsAction, 7)},
 		"empty action":  {Actions: []NextStepsAction{{Action: "A"}, {Owner: "COO"}}},
-		"long owner":    {Actions: []NextStepsAction{{Action: "A"}, {Action: "B", Owner: strings.Repeat("x", 31)}}},
+		"long owner":    {Actions: []NextStepsAction{{Action: "A"}, {Action: "B", Owner: strings.Repeat("x", nextStepsOwnerMax+1)}}},
 		"six decisions": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{"a", "b", "c", "d", "e", "f"}},
 		"long decision": {Actions: []NextStepsAction{{Action: "A"}, {Action: "B"}}, Decisions: []string{strings.Repeat("x", nextStepsDecisionMax+1)}},
 	} {

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid fe912dbe6d7caa2f
-exemplar+empty-overrides	validate=ok expand=grid fe912dbe6d7caa2f
+exemplar	validate=ok expand=grid d8133defa3f00a7b
+exemplar+empty-overrides	validate=ok expand=grid d8133defa3f00a7b
 zero-values	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values': missing property 'items'"} src="" authored=false
 values-nil/validate	ERR checklist: values must be an object
 values-nil/expand	expand-err ERR checklist: values must be an object
@@ -43,13 +43,13 @@ values.items/empty-object	validate=VE {"pattern":"checklist","path":"values","co
 values.items/bogus-enum	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items': got string, want array"} src="" authored=false
 values.items/repeat-1	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items': minItems: got 1, want 3"} src="" authored=false
 values.items/repeat-2	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items': minItems: got 2, want 3"} src="" authored=false
-values.items/repeat-3	validate=ok expand=grid 3046855fc7f79e55
-values.items/repeat-5	validate=ok expand=grid 7149d00015187861
-values.items/repeat-7	validate=ok expand=grid 18eec62e1f18a4b8
-values.items/repeat-9	validate=ok expand=grid fc0de1dbb8f88233
+values.items/repeat-3	validate=ok expand=grid 44427f885a7d0a6f
+values.items/repeat-5	validate=ok expand=grid 76f99105c9289267
+values.items/repeat-7	validate=ok expand=grid 330036722b68066b
+values.items/repeat-9	validate=ok expand=grid a4c32f811cea1a63
 values.items/repeat-13	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items': maxItems: got 13, want 10"} src="" authored=false
 values.items/repeat-25	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items': maxItems: got 25, want 10"} src="" authored=false
-values.items[0]/delete	validate=ok expand=grid 8d40c5b7374a9c3b
+values.items[0]/delete	validate=ok expand=grid ed49531f104855d3
 values.items[0]/null	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/0': got null, want object"} src="" authored=false
 values.items[0]/empty-string	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/0': got string, want object"} src="" authored=false
 values.items[0]/blank-string	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/0': got string, want object"} src="" authored=false
@@ -105,7 +105,7 @@ values.items[0].state/bool	validate=VE {"pattern":"checklist","path":"values","c
 values.items[0].state/empty-array	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/0/state': got array, want string"} src="" authored=false
 values.items[0].state/empty-object	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/0/state': got object, want string"} src="" authored=false
 values.items[0].state/bogus-enum	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/0/state': value must be one of 'done', 'open', 'blocked'"} src="" authored=false
-values.items[1]/delete	validate=ok expand=grid b196c983e77a2e2c
+values.items[1]/delete	validate=ok expand=grid 00ca72d07313c9c2
 values.items[1]/null	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/1': got null, want object"} src="" authored=false
 values.items[1]/empty-string	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/1': got string, want object"} src="" authored=false
 values.items[1]/blank-string	validate=VE {"pattern":"checklist","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/checklist#'\n- at '/values/items/1': got string, want object"} src="" authored=false

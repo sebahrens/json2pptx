@@ -755,7 +755,7 @@ func validateNextSteps(path string, slide SlideSpec, s *semDiags) {
 		why = degradeCountOutOfRange
 	}
 	s.degrade(path+"."+field,
-		fmt.Sprintf("next_steps renders 2–6 actions (action ≤90, owner ≤30, date ≤20 chars) and 0–5 decisions (≤160 chars) as the next-steps visual, or 1–5 decisions with up to 6 actions beneath them when decisions lead; %s, so it degrades to a bullet list", reason),
+		fmt.Sprintf("next_steps renders 2–6 actions (action ≤90, owner ≤40, date ≤20 chars) and 0–5 decisions (≤160 chars) as the next-steps visual, or 1–5 decisions with up to 6 actions beneath them when decisions lead; %s, so it degrades to a bullet list", reason),
 		"next-steps", degradeToBullets, why)
 }
 

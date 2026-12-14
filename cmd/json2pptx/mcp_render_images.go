@@ -104,7 +104,10 @@ type renderedDeckThumbnailsResponse struct {
 	// Remaining lists the 0-based slides this result left out because it holds
 	// as many images as a host takes (go-slide-creator-r2g5g); next_tool_call
 	// renders the next page of them.
-	Remaining  []int  `json:"remaining,omitempty"`
+	Remaining []int `json:"remaining,omitempty"`
+	// PageNote says in words which slides this result omitted and how to get
+	// them, so an agent need not count image blocks (go-slide-creator-z6929).
+	PageNote   string `json:"page_note,omitempty"`
 	SourceHash string `json:"source_hash,omitempty"`
 	Cleanup    string `json:"cleanup,omitempty"`
 	// ImageMIMEType is the encoding of every image block (image/jpeg),

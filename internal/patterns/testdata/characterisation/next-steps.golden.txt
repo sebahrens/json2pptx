@@ -95,8 +95,8 @@ values.actions[0].owner/delete	validate=ok
 values.actions[0].owner/null	validate=ok
 values.actions[0].owner/empty-string	validate=ok
 values.actions[0].owner/blank-string	validate=ok
-values.actions[0].owner/long-string	validate=VE {"pattern":"next-steps","path":"actions[0].owner","code":"max_length","message":"next-steps: actions[0].owner exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"actions[0].owner"}}} src="" authored=false
-values.actions[0].owner/huge-string	validate=VE {"pattern":"next-steps","path":"actions[0].owner","code":"max_length","message":"next-steps: actions[0].owner exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"actions[0].owner"}}} src="" authored=false
+values.actions[0].owner/long-string	validate=VE {"pattern":"next-steps","path":"actions[0].owner","code":"max_length","message":"next-steps: actions[0].owner exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"actions[0].owner"}}} src="" authored=false
+values.actions[0].owner/huge-string	validate=VE {"pattern":"next-steps","path":"actions[0].owner","code":"max_length","message":"next-steps: actions[0].owner exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"actions[0].owner"}}} src="" authored=false
 values.actions[0].owner/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsAction.actions.owner of type string
 values.actions[0].owner/num-zero	decode: json: cannot unmarshal number into Go struct field NextStepsAction.actions.owner of type string
 values.actions[0].owner/num-big	decode: json: cannot unmarshal number into Go struct field NextStepsAction.actions.owner of type string
@@ -151,8 +151,8 @@ values.actions[1].owner/delete	validate=ok
 values.actions[1].owner/null	validate=ok
 values.actions[1].owner/empty-string	validate=ok
 values.actions[1].owner/blank-string	validate=ok
-values.actions[1].owner/long-string	validate=VE {"pattern":"next-steps","path":"actions[1].owner","code":"max_length","message":"next-steps: actions[1].owner exceeds maxLength 30 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"actions[1].owner"}}} src="" authored=false
-values.actions[1].owner/huge-string	validate=VE {"pattern":"next-steps","path":"actions[1].owner","code":"max_length","message":"next-steps: actions[1].owner exceeds maxLength 30 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":30,"path":"actions[1].owner"}}} src="" authored=false
+values.actions[1].owner/long-string	validate=VE {"pattern":"next-steps","path":"actions[1].owner","code":"max_length","message":"next-steps: actions[1].owner exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"actions[1].owner"}}} src="" authored=false
+values.actions[1].owner/huge-string	validate=VE {"pattern":"next-steps","path":"actions[1].owner","code":"max_length","message":"next-steps: actions[1].owner exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"actions[1].owner"}}} src="" authored=false
 values.actions[1].owner/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsAction.actions.owner of type string
 values.actions[1].owner/num-zero	decode: json: cannot unmarshal number into Go struct field NextStepsAction.actions.owner of type string
 values.actions[1].owner/num-big	decode: json: cannot unmarshal number into Go struct field NextStepsAction.actions.owner of type string

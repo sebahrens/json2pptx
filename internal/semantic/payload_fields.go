@@ -646,7 +646,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title": strField("Slide title, e.g. \"Three actions start the pilot in October\"."),
 		"actions": {
 			typ:         "array",
-			desc:        "2–6 actions in order: strings or {action (≤90 chars), owner? (≤30), date? (≤20)}. Owner and date columns drop when no action has one; never invent them. Optional when decisions lead.",
+			desc:        "2–6 actions in order: strings or {action (≤90 chars), owner? (≤40), date? (≤20)}. Owner and date columns drop when no action has one; never invent them. Optional when decisions lead.",
 			itemStrings: true, itemKeys: nextStepsActionKeys,
 		},
 		"next_steps":          {typ: "array", desc: "Alias for actions.", itemStrings: true, itemKeys: nextStepsActionKeys},

@@ -48,7 +48,7 @@ const (
 	nextStepsMaxActions    = 6
 	nextStepsMaxDecisions  = 5
 	nextStepsActionMax     = 90
-	nextStepsOwnerMax      = 30
+	nextStepsOwnerMax      = 40
 	nextStepsDateMax       = 20
 	nextStepsDecisionMax   = 200
 	nextStepsDetailMax     = 160
@@ -145,6 +145,9 @@ type NextStepsValues struct {
 	// decisionLed marks the values nextStepsRoles swapped: the decisions are
 	// the rows and the actions the band.
 	decisionLed bool
+	// decisionHeader is the authored decisions_label: the column header of the
+	// decision rows when decision-led.
+	decisionHeader string
 }
 
 // NextStepsOverrides are the pattern-level knobs.
@@ -179,7 +182,7 @@ func nextStepsRoles(vals *NextStepsValues, ovr *NextStepsOverrides) *NextStepsVa
 	if !ovr.decisionLed() {
 		return vals
 	}
-	eff := &NextStepsValues{decisionLed: true, DecisionsLabel: nextStepsActionsLabel}
+	eff := &NextStepsValues{decisionLed: true, DecisionsLabel: nextStepsActionsLabel, decisionHeader: strings.TrimSpace(vals.DecisionsLabel)}
 	for i, d := range nonEmptyStrings(vals.Decisions) {
 		row := NextStepsAction{Action: d, led: true}
 		if i < len(vals.DecisionDetails) {
@@ -207,7 +210,7 @@ func (n *nextSteps) Schema() *Schema {
 	actionSchema := ObjectSchema(
 		map[string]*Schema{
 			"action": StringSchema(nextStepsActionMax).WithDescription("What will be done, as an imperative (≤90 chars): \"Confirm pilot scope with the COO\""),
-			"owner":  StringSchema(nextStepsOwnerMax).WithDescription("Who owns it (≤30 chars); the owner column is dropped when no action has one"),
+			"owner":  StringSchema(nextStepsOwnerMax).WithDescription("Who owns it (≤40 chars); the owner column is dropped when no action has one"),
 			"date":   StringSchema(nextStepsDateMax).WithDescription("When it is due (≤20 chars): \"15 Oct\", \"Q1 2027\"; the date column is dropped when no action has one"),
 		},
 		[]string{"action"},
@@ -218,7 +221,7 @@ func (n *nextSteps) Schema() *Schema {
 			"actions":          ArraySchema(actionSchema, 0, nextStepsMaxActions).WithDescription("2-6 actions, in the order they happen (0-6 with overrides.lead decisions)"),
 			"decisions":        ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤200 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-5 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill); with overrides.lead decisions they are the numbered rows"),
 			"decision_details": ArraySchema(StringSchema(nextStepsDetailMax).WithDescription("Supporting line of the decision at the same index (≤160 chars)"), 0, nextStepsMaxDecisions).WithDescription("Only drawn with overrides.lead decisions"),
-			"decisions_label":  StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\")"),
+			"decisions_label":  StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\"); decision-led: header of the decision rows"),
 		},
 		[]string{"actions"},
 	).WithAdditionalProperties(false)
@@ -702,6 +705,11 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	headerLabel := "Action"
 	if vals.decisionLed {
 		headerLabel = "Decision"
+		// decisions_label names the decision rows here; the band beneath
+		// is always "Next actions" (go-slide-creator-z6929).
+		if vals.decisionHeader != "" {
+			headerLabel = vals.decisionHeader
+		}
 	}
 	headerCells := []*jsonschema.GridCellInput{{ColSpan: lead}, header(headerLabel)}
 	if lay.hasOwner {
