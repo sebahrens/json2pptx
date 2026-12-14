@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Softened KPI peer cards keep the brand accent on the display figure (3:1
@@ -155,5 +156,58 @@ func TestApplyReadableInkShadesAccentFill(t *testing.T) {
 	}
 	if string(mixed.Fill) != `"accent1"` {
 		t.Errorf("mixed-ink shape fill = %s, want unchanged", mixed.Fill)
+	}
+}
+
+// A template that sets accent_fill "brand-exact" keeps a pale accent at its
+// exact colour and takes the dark ink that clears 4.5:1; without the key the
+// default shade-first rule is unchanged; with it, an accent no ink clears
+// still falls back to shading (go-slide-creator-dgwwd).
+func TestAccentFillAndInkBrandExactOptIn(t *testing.T) {
+	ctx := ctxWithAccent1("#FD5108")
+	defTone, defInk := accentFillAndInk(ctx, fillTone{Color: "accent1"}, 4.5)
+	if defInk != "lt1" || defTone.Shade == 0 {
+		t.Fatalf("default: tone %+v ink %s, want a shaded accent with lt1", defTone, defInk)
+	}
+
+	ctx.Metadata = &types.TemplateMetadata{AccentFill: types.AccentFillBrandExact}
+	tone, ink := accentFillAndInk(ctx, fillTone{Color: "accent1"}, 4.5)
+	if tone != (fillTone{Color: "accent1"}) {
+		t.Errorf("brand-exact tone = %+v, want the exact accent1", tone)
+	}
+	if ink == "lt1" {
+		t.Errorf("brand-exact ink = lt1, want a dark ink")
+	}
+	fill, _ := effectiveFillColor(ctx, tone)
+	inkRGB, _ := resolveThemeColor(ctx, ink)
+	if r := inkRGB.ContrastWith(fill); r < 4.5 {
+		t.Errorf("brand-exact ink %s on the exact accent = %.2f, want >= 4.5", ink, r)
+	}
+
+	// A hex accent keeps its hex too.
+	if hexTone, _ := accentFillAndInk(ctx, fillTone{Color: "#FD5108"}, 4.5); hexTone.Color != "#FD5108" || hexTone.Shade != 0 {
+		t.Errorf("brand-exact hex tone = %+v, want unchanged", hexTone)
+	}
+
+	// An unknown value is not an opt-in.
+	ctx.Metadata = &types.TemplateMetadata{AccentFill: "other"}
+	if got, _ := accentFillAndInk(ctx, fillTone{Color: "accent1"}, 4.5); got != defTone {
+		t.Errorf("unknown accent_fill changed the tone: %+v vs %+v", got, defTone)
+	}
+
+	// No ink clears a mid-grey accent: brand-exact falls back to the default.
+	grey := ctxWithAccent1("#767676")
+	for i := range grey.Theme.Colors {
+		switch grey.Theme.Colors[i].Name {
+		case "lt1":
+			grey.Theme.Colors[i].RGB = "#8A8A8A"
+		case "dk1", "dk2":
+			grey.Theme.Colors[i].RGB = "#6A6A6A"
+		}
+	}
+	want, wantInk := accentFillAndInk(grey, fillTone{Color: "accent1"}, 4.5)
+	grey.Metadata = &types.TemplateMetadata{AccentFill: types.AccentFillBrandExact}
+	if got, gotInk := accentFillAndInk(grey, fillTone{Color: "accent1"}, 4.5); got != want || gotInk != wantInk {
+		t.Errorf("no clearing ink: brand-exact = %+v/%s, want the default %+v/%s", got, gotInk, want, wantInk)
 	}
 }

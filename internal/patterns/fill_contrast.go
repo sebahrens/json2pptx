@@ -339,6 +339,9 @@ const solidAccentInkBar = 4.5
 // it: the fill is judged at least at solidAccentInkBar, so every pattern that
 // paints the template's accent paints the same colour (go-slide-creator-10knj).
 func accentFillAndInk(ctx ExpandContext, tone fillTone, minContrast float64) (fillTone, string) {
+	if ink, ok := brandExactInk(ctx, tone, max(minContrast, solidAccentInkBar)); ok {
+		return tone, ink
+	}
 	if shaded, ok := shadeForLightInk(ctx, tone, max(minContrast, solidAccentInkBar)); ok {
 		return shaded, "lt1"
 	}
@@ -486,6 +489,30 @@ func pickDistinctFill(ctx ExpandContext, base fillTone, minRatio float64, candid
 		ratio, ok := fillContrast(ctx, base, fillTone{Color: name})
 		if ok && ratio >= minRatio {
 			return name, true
+		}
+	}
+	return "", false
+}
+
+// brandExactInk is the template opt-in "accent_fill": "brand-exact": a solid
+// accent keeps its exact colour when one of the theme inks (lt1, dk2, dk1)
+// clears minContrast on it, and that ink is returned. It reports false for a
+// template without the opt-in, for a tinted or translucent tone, and when no
+// ink clears, so the shade-first rule applies unchanged.
+func brandExactInk(ctx ExpandContext, tone fillTone, minContrast float64) (string, bool) {
+	if ctx.Metadata == nil || ctx.Metadata.AccentFill != types.AccentFillBrandExact {
+		return "", false
+	}
+	if tone.Tint > 0 || tone.LumOff > 0 || (tone.Alpha > 0 && tone.Alpha < 80) {
+		return "", false
+	}
+	fill, ok := effectiveFillColor(ctx, tone)
+	if !ok {
+		return "", false
+	}
+	for _, scheme := range readableInkCandidates {
+		if c, cok := resolveThemeColor(ctx, scheme); cok && c.ContrastWith(fill) >= minContrast {
+			return scheme, true
 		}
 	}
 	return "", false

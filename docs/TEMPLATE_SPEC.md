@@ -327,6 +327,10 @@ Without grid metadata — every bundled template today — the scale is exactly 
 ### FontMap
 
 `font_map` tells fit measurement which open face stands in for a family the template uses but the host may not have: `"font_map": {"Corp Serif": {"family": "Gelasio", "exact": false, "class": "serif", "margin_pct": 12}}`. Keys are family names (case-insensitive); `family` is the face to measure with, `exact` marks it a real metric twin (the family is then not reported as `FONT_SUBSTITUTED`), `class` is `sans` / `serif` / `mono`, `margin_pct` (1-50) sets the width reserve. It wins over the deployment config's `font_map` and the built-in aliases, and can live in a sidecar like any key. See `docs/FIT_FINDINGS.md`, "Font stand-ins".
+### AccentFill
+
+`"accent_fill": "brand-exact"` (embedded metadata or sidecar) keeps a solid accent fill behind a pattern label at its exact hex and gives the label the first theme ink (`lt1`, `dk2`, `dk1`) that clears 4.5:1 on it; only when none does, the default shade-first rule applies. Absent means the default (deepen the accent until `lt1` reads). Other values are ignored with a `validate-template` warning. See `docs/PATTERNS.md`, "Solid accent fills".
+
 ### AgentNotes
 
 `agent_notes` is a string of at most 1200 bytes: what an agent should know once it has chosen this template and that no layout hint says ("91 layouts: address them by name; icons live in set X; take covers from the pack at Y"). `examine_template` returns it as `agent_notes` and `get_started` takes `template` and puts it first among its `notes`; the compact `list_templates` never carries it, so the listing budget is unchanged. Past 1200 bytes the engine cuts it there and `validate-template` warns (`TEMPLATE_METADATA_PARSE`, "agent_notes is N bytes"). It can be set in the metadata sidecar (`<template>.metadata.json`), so the `.pptx` stays unmodified. The text is the author's: the engine adds nothing around it.

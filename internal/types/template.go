@@ -62,6 +62,12 @@ type TemplateMetadata struct {
 	// resolve through this map; templates without it fall back to accent1.
 	SemanticAccents map[string]string `json:"semantic_accents,omitempty"`
 
+	// AccentFill picks how a solid accent fill gets its ink: "" (default) deepens
+	// a pale accent until light ink reads; "brand-exact" keeps the exact accent
+	// and takes whichever theme ink clears 4.5:1 on it, shading only when none
+	// does (go-slide-creator-dgwwd). Settable in the metadata sidecar.
+	AccentFill string `json:"accent_fill,omitempty"`
+
 	// SurfaceTints maps surface roles to theme color names for tinted backgrounds.
 	// Roles: "subtle" (lightest tint), "paper" (card/panel background),
 	// "elevated" (raised surface), "inverse" (dark surface for contrast).
@@ -96,6 +102,10 @@ type TemplateMetadata struct {
 	// engine cuts it there); settable in the metadata sidecar.
 	AgentNotes string `json:"agent_notes,omitempty"`
 }
+
+// AccentFillBrandExact is the TemplateMetadata.AccentFill value that keeps a
+// solid accent at its exact hex.
+const AccentFillBrandExact = "brand-exact"
 
 // FontAlias is one font_map entry (template metadata or deployment config): the
 // face measured in place of a family, whether it is a real metric twin, the
