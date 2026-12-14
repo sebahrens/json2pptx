@@ -28,9 +28,9 @@ func decisionBody(options ...any) map[string]any {
 func TestCompileDecisionGivesTheAskAVisual(t *testing.T) {
 	t.Run("three detailed options become side-by-side cards", func(t *testing.T) {
 		body := decisionBody(
-			option("Hold current coverage", "No new cost, and churn keeps climbing."),
-			option("Fund a success pod", "Four people from Q3."),
-			option("Offshore support", "Cheapest per seat."),
+			option("Hold current coverage", "No new cost, and churn keeps climbing through the year while the whole segment grows."),
+			option("Fund a success pod", "Four people from Q3; protects net retention and gives the segment a named owner."),
+			option("Offshore support", "Cheapest per seat, but the escalation path gets longer and response times slip a lot."),
 		)
 		if got := DecisionPattern(body); got != "card-grid" {
 			t.Fatalf("DecisionPattern = %q, want card-grid (the grey numbered rows belong to the plan, go-slide-creator-amj2v)", got)
@@ -46,7 +46,7 @@ func TestCompileDecisionGivesTheAskAVisual(t *testing.T) {
 		if err := json.Unmarshal(slide.Pattern.Values, &values); err != nil {
 			t.Fatalf("values %s: %v", slide.Pattern.Values, err)
 		}
-		if len(values.Cells) != 3 || values.Cells[0].Body != "No new cost, and churn keeps climbing." {
+		if len(values.Cells) != 3 || values.Cells[0].Body != "No new cost, and churn keeps climbing through the year while the whole segment grows." {
 			t.Errorf("cells = %+v", values.Cells)
 		}
 		// The ask lands in the callout band, which is where it belongs.
@@ -299,7 +299,8 @@ func TestDecisionRecommendedOptionSurvivesEveryLayout(t *testing.T) {
 		wantPattern string
 	}{
 		{"strip", []any{option("Hold", "Wait"), map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}, option("Outsource", "Delegate"), option("Partner", "Share"), option("Buy", "Own")}, "numbered-step-strip"},
-		{"side-by-side", []any{option("Hold", "Wait"), map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}, option("Outsource", "Delegate")}, "card-grid"},
+		{"side-by-side", []any{option("Hold", "Wait and keep paying the current cost while churn keeps climbing every single quarter"), map[string]any{"label": "Fund", "detail": "Act now: four people from Q3 protect net retention in the segment this year and next", "recommended": true}, option("Outsource", "Delegate support to a partner; cheapest per seat but a longer escalation path for hard cases")}, "card-grid"},
+		{"short details keep the strip", []any{option("Hold", "Wait"), map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}, option("Outsource", "Delegate")}, "numbered-step-strip"},
 		{"cards", []any{option("Build", "Slow"), map[string]any{"label": "Buy", "detail": "Fast", "recommended": true}}, "card-grid"},
 		{"fallback", []any{map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}}, ""},
 	} {

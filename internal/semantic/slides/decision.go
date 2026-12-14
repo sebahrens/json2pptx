@@ -37,6 +37,11 @@ const (
 	// decisionSideBySideBodyMax is the body budget of a card in a row of three
 	// or four options.
 	decisionSideBySideBodyMax = decisionDetailMax
+	// decisionSideBySideBodyMin is the shortest detail a card in a row of three
+	// or four carries. Shorter details leave each card a large, mostly empty
+	// block (INPUT.SPARSE_FILL: text under 20% of a box over 10% of the slide),
+	// so the options keep the numbered strip, whose rows hug their text.
+	decisionSideBySideBodyMin = 80
 )
 
 // decisionOption is one resolved option: what it is, and what it means.
@@ -398,13 +403,14 @@ func decisionStripFits(options []decisionOption) bool {
 // detail short enough for one row of cards: options are weighed against each
 // other side by side, and the grey numbered rows are left to the plan
 // (process) and the exec summary so a deck does not repeat one component
-// (go-slide-creator-amj2v). Past that, or without details, the strip stays.
+// (go-slide-creator-amj2v). Past that, without details, or with details too
+// short to fill a card (decisionSideBySideBodyMin), the strip stays.
 func decisionSideBySideFits(options []decisionOption) bool {
 	if len(options) < 3 || len(options) > 4 {
 		return false
 	}
 	for _, o := range options {
-		if o.Detail == "" || runeLen(o.Label) > decisionLabelMax || runeLen(o.Detail) > decisionSideBySideBodyMax {
+		if runeLen(o.Detail) < decisionSideBySideBodyMin || runeLen(o.Label) > decisionLabelMax || runeLen(o.Detail) > decisionSideBySideBodyMax {
 			return false
 		}
 	}
