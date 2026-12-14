@@ -143,16 +143,7 @@ func SelectLayoutWithContext(ctx context.Context, req SelectionRequest) (*Select
 	}) {
 		suitable = func(i int) bool { return isLayoutSuitable(*scored[i].layout, req.Slide) }
 	}
-	topIdx := -1
-	// Stay on the primary master while it has a suitable layout, so a deck does
-	// not alternate between differently styled masters (go-slide-creator-ff73t).
-	onPrimary := PrimaryMasterTest(req.Layouts)
-	for i := range scored {
-		if suitable(i) && onPrimary(*scored[i].layout) {
-			topIdx = i
-			break
-		}
-	}
+	topIdx := pickTopLayout(scored, req, suitable)
 	for i := 0; topIdx == -1 && i < len(scored); i++ {
 		if suitable(i) {
 			topIdx = i
@@ -213,6 +204,29 @@ func SelectLayoutWithContext(ctx context.Context, req SelectionRequest) (*Select
 	)
 
 	return result, nil
+}
+
+// pickTopLayout returns the index of the best suitable layout, -1 when none is.
+// It stays on the primary master while that has a suitable layout, so a deck
+// does not alternate between differently styled masters
+// (go-slide-creator-ff73t); but a primary-master layout whose picture or busy
+// background shows through the slide's content gives way to a plain layout of
+// another master (go-slide-creator-1mvzr). Both passes walk the score order.
+func pickTopLayout(scored []scoredLayout, req SelectionRequest, suitable func(int) bool) int {
+	onPrimary := PrimaryMasterTest(req.Layouts)
+	plain := func(i int) bool { return penalizeBusyContentCanvas(*scored[i].layout, req.Slide) == 0 }
+	for _, accept := range []func(int) bool{
+		func(i int) bool { return onPrimary(*scored[i].layout) && plain(i) },
+		plain,
+		func(i int) bool { return onPrimary(*scored[i].layout) },
+	} {
+		for i := range scored {
+			if suitable(i) && accept(i) {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 // RankedResult contains a layout selection result with its runner-up alternatives.
@@ -322,6 +336,10 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	// its table or prose, is as visible (go-slide-creator-dg9k3).
 	total -= penalizeUnfilledTextColumns(*layout, req.Slide)
 
+	// ... and a picture or busy background shows through the table, chart or
+	// text the slide puts on it (go-slide-creator-1mvzr).
+	total -= penalizeBusyContentCanvas(*layout, req.Slide)
+
 	// Clamp total to [0, 1]
 	if total < 0.0 {
 		total = 0.0
@@ -343,6 +361,28 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 		varietyScore: varietyScore,
 		reasoning:    reasoning,
 	}
+}
+
+// busyCanvasPenalty outweighs the variety and consistency terms (at most 0.15
+// together) so a plain layout of the same capability wins, yet stays a penalty:
+// a template whose content layouts are all photo-backed still selects one.
+const busyCanvasPenalty = 0.2
+
+// penalizeBusyContentCanvas penalises a layout whose background is a picture or
+// busy artwork, or that carries a designer's sample graphics, when the slide
+// puts running content (text, a table, a chart or a diagram) on it. Image,
+// section, title and closing slides are exempt: they want such layouts.
+func penalizeBusyContentCanvas(layout types.LayoutMetadata, slide types.SlideDefinition) float64 {
+	switch slide.Type {
+	case types.SlideTypeContent, types.SlideTypeTwoColumn, types.SlideTypeComparison,
+		types.SlideTypeChart, types.SlideTypeDiagram:
+	default:
+		return 0
+	}
+	if layout.BackgroundUnknown || layout.CanvasUnfitness() >= types.CanvasUnfit {
+		return busyCanvasPenalty
+	}
+	return 0
 }
 
 // unfilledMediaSlotPenalty outweighs the variety and consistency terms (at most

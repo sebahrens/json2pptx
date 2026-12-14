@@ -189,6 +189,40 @@ func layoutsExtent(analysis *types.TemplateAnalysis) (maxRight, maxBottom int64)
 // lightest background (a colour-block variant of the same layout is not the
 // deck's plain page). It returns the n text placeholders it binds.
 func pickPageOfText(analysis *types.TemplateAnalysis, onPrimary func(types.LayoutMetadata) bool, maxRight, maxBottom int64, canonical string, n int, titleBeside bool) (*types.LayoutMetadata, []types.PlaceholderInfo) {
+	cands, bodiesOf := pageOfTextCandidates(analysis, onPrimary, maxRight, maxBottom, n, titleBeside)
+	if len(cands) > 0 && !slices.ContainsFunc(cands, plainCanvas) {
+		// Every page of text on the deck's master has a picture or busy
+		// background: a plain page on another master serves content better
+		// than the photo-backed one, a tie-break the deck's own master loses
+		// only when it has nothing plain (go-slide-creator-1mvzr).
+		wide, wideBodies := pageOfTextCandidates(analysis, func(types.LayoutMetadata) bool { return true }, maxRight, maxBottom, n, titleBeside)
+		if plain := slices.DeleteFunc(slices.Clone(wide), func(lm types.LayoutMetadata) bool { return !plainCanvas(lm) }); len(plain) > 0 {
+			cands, bodiesOf = plain, wideBodies
+		}
+	}
+	cands = lightestBackground(cands)
+	id, ok := layout.ResolveCanonicalLayoutIDStrict(canonical, cands)
+	if !ok {
+		return nil, nil
+	}
+	for i := range cands {
+		if cands[i].ID == id {
+			return &cands[i], bodiesOf[id]
+		}
+	}
+	return nil, nil
+}
+
+// plainCanvas reports a layout whose background is a single resolvable colour
+// and that carries no sample graphics or photograph a table or chart would
+// sit on.
+func plainCanvas(lm types.LayoutMetadata) bool {
+	return !lm.BackgroundUnknown && lm.CanvasUnfitness() < types.CanvasUnfit
+}
+
+// pageOfTextCandidates are the layouts of `within` that read as a page of text
+// holding n main bodies, with those bodies by layout ID.
+func pageOfTextCandidates(analysis *types.TemplateAnalysis, within func(types.LayoutMetadata) bool, maxRight, maxBottom int64, n int, titleBeside bool) ([]types.LayoutMetadata, map[string][]types.PlaceholderInfo) {
 	var cands []types.LayoutMetadata
 	bodiesOf := map[string][]types.PlaceholderInfo{}
 	for _, lm := range analysis.Layouts {
@@ -196,7 +230,7 @@ func pickPageOfText(analysis *types.TemplateAnalysis, onPrimary func(types.Layou
 		// CHROME_COLLISION the author cannot clear, since the kind picked the
 		// layout: such a layout is not a candidate, and a sibling page of the
 		// same family without artwork takes the kinds (go-slide-creator-0asdh).
-		if !onPrimary(lm) || purposeLayout(&lm) || bodyUnderSideArtwork(&lm, analysis.SlideWidth) {
+		if !within(lm) || purposeLayout(&lm) || bodyUnderSideArtwork(&lm, analysis.SlideWidth) {
 			continue
 		}
 		s := shapeOf(&lm)
@@ -210,17 +244,7 @@ func pickPageOfText(analysis *types.TemplateAnalysis, onPrimary func(types.Layou
 		cands = append(cands, lm)
 		bodiesOf[lm.ID] = bodies
 	}
-	cands = lightestBackground(cands)
-	id, ok := layout.ResolveCanonicalLayoutIDStrict(canonical, cands)
-	if !ok {
-		return nil, nil
-	}
-	for i := range cands {
-		if cands[i].ID == id {
-			return &cands[i], bodiesOf[id]
-		}
-	}
-	return nil, nil
+	return cands, bodiesOf
 }
 
 // tableZoneShare is the share of the drawn grid's zone a body frame must span
