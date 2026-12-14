@@ -35,17 +35,17 @@ var sparseExhibits = []sparseExhibit{
 	{
 		name: "card-grid of two", pattern: "card-grid",
 		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Professional","body":"For growing teams that need more power"}]}`,
-		headPt: 28, bodyPt: 18, minShare: 0.27,
+		headPt: 24, bodyPt: 20, minShare: 0.27,
 	},
 	{
 		name: "card-grid of four", pattern: "card-grid",
 		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Business","body":"For growing teams that need more power"},{"header":"Enterprise","body":"For large organizations with custom needs"},{"header":"API Access","body":"Programmatic access to the platform"}]}`,
-		headPt: 28, bodyPt: 18, minShare: 0.45,
+		headPt: 24, bodyPt: 20, minShare: 0.45,
 	},
 	{
 		name: "quote-cluster of three", pattern: "quote-cluster",
 		values: `{"quotes":[{"text":"The new platform cut our cycle time in half.","name":"J. Lin","title":"Head of Operations"},{"text":"Our analysts finally trust the numbers they see.","name":"P. Reyes","title":"Director of Finance"},{"text":"Adoption was easier than any tool we have rolled out.","name":"K. Müller","title":"CTO"}]}`,
-		headPt: 18, bodyPt: 14, minShare: 0.5,
+		headPt: 24, bodyPt: 18, minShare: 0.5,
 	},
 	{
 		name: "agenda of four", pattern: "agenda",
@@ -97,9 +97,14 @@ func TestSparseExhibitsTakeTheZoomTypeStepAcrossTemplates(t *testing.T) {
 					}
 				}
 			}
-			// A card-grid panel row takes the 28pt heading where it fits its cards; a
-			// narrower template keeps the 24pt zoom step.
-			if headOK := largest == ex.headPt || (ex.pattern == "card-grid" && largest == 24); !headOK || smallest != ex.bodyPt {
+			// A card-grid panel row may take the 28pt heading where it fits its
+			// cards; the 24pt zoom step is the floor of the sparse step.
+			// abstract's wide face does not hold the three quotes at the stepped
+			// size, so quote-cluster keeps its 18 / 14pt base there on purpose.
+			if tpl == "abstract" && ex.pattern == "quote-cluster" && largest == 18 && smallest == 14 {
+				continue
+			}
+			if headOK := largest == ex.headPt || (ex.pattern == "card-grid" && largest == 28); !headOK || smallest != ex.bodyPt {
 				t.Errorf("%s on %s: type is %v / %vpt, want %v / %vpt", ex.name, tpl, largest, smallest, ex.headPt, ex.bodyPt)
 			}
 			if share := float64(bottom-top) / float64(area.CY); share < ex.minShare {

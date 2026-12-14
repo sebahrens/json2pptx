@@ -306,7 +306,7 @@ func firstNonBlank(vals ...string) string {
 // slide that quotes its figures. The two are one message on two pages; the
 // replacement puts the exhibit on the dominant side and the meaning on the
 // narrow side.
-func splitNumberThenText(path, nextPath string, slide, next SlideSpec) *splitUpgrade {
+func splitNumberThenText(nextPath string, slide, next SlideSpec) *splitUpgrade {
 	if next.Kind != KindPlainList && next.Kind != KindExecutiveSummary {
 		return nil
 	}
@@ -339,11 +339,12 @@ func splitNumberThenText(path, nextPath string, slide, next SlideSpec) *splitUpg
 		fig := shared[0]
 		line := lineWithFigure(lines, fig)
 		arrangement = "main_left"
-		narrow = append(narrow, statFromLine(fig, line))
+		stat := statFromLine(fig, line)
+		stat["size_pct"] = 45
+		narrow = append(narrow, stat)
 		if b := narrowBullets(lines, line); len(b) > 0 {
 			narrow = append(narrow, map[string]any{"kind": "text", "size_pct": 55, "heading": "What it means", "bullets": b})
 		}
-		narrow[0].(map[string]any)["size_pct"] = 45
 	}
 	if len(narrow) == 0 {
 		return nil
@@ -508,7 +509,7 @@ func suggestSplits(sources []sourcedSlide, s *semDiags) {
 		}
 		var up *splitUpgrade
 		if i+1 < len(sources) && !absorbed[i+1] {
-			up = splitNumberThenText(src.SourcePath, sources[i+1].SourcePath, src.Slide, sources[i+1].Slide)
+			up = splitNumberThenText(sources[i+1].SourcePath, src.Slide, sources[i+1].Slide)
 			if up != nil {
 				absorbed[i+1] = true
 			}

@@ -217,7 +217,11 @@ func summaryCostliest(raw json.RawMessage) []map[string]any {
 			}
 		}
 	}
-	sort.SliceStable(all, func(i, j int) bool { return all[i]["points"].(int) > all[j]["points"].(int) })
+	sort.SliceStable(all, func(i, j int) bool {
+		pi, _ := all[i]["points"].(int)
+		pj, _ := all[j]["points"].(int)
+		return pi > pj
+	})
 	if len(all) > 3 {
 		all = all[:3]
 	}
@@ -303,6 +307,26 @@ func fitMCPTextSummary(summary map[string]any, object map[string]json.RawMessage
 // It is deliberately built from a fixed small set of bounded fields, so the
 // one-kilobyte cap cannot erase an error into a generic "see structured" line.
 func minimalMCPTextSummary(object map[string]json.RawMessage, summary map[string]any) ([]byte, error) {
+	minimal := minimalSummaryFields(object, summary)
+	encoded, err := json.Marshal(minimal)
+	if err != nil {
+		return nil, err
+	}
+	for len(encoded) > maxMCPTextSummaryBytes {
+		if !shrinkMinimalSummary(minimal) {
+			break
+		}
+		encoded, err = json.Marshal(minimal)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return encoded, nil
+}
+
+// minimalSummaryFields picks the fixed small set of fields the last-resort
+// synopsis keeps.
+func minimalSummaryFields(object map[string]json.RawMessage, summary map[string]any) map[string]any {
 	minimal := make(map[string]any)
 	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "content_hash", "score", "gate_passed", "diagnostics_summary"} {
 		if value, ok := summary[key]; ok {
@@ -344,30 +368,34 @@ func minimalMCPTextSummary(object map[string]json.RawMessage, summary map[string
 	if len(minimal) == 0 {
 		minimal["summary"] = "Result in structuredContent"
 	}
-	encoded, err := json.Marshal(minimal)
-	if err != nil {
-		return nil, err
-	}
-	for len(encoded) > maxMCPTextSummaryBytes {
-		if first, ok := minimal["first_finding"].(map[string]any); ok {
-			if _, exists := first["message"]; exists {
-				delete(first, "message")
-			} else {
-				delete(minimal, "first_finding")
-			}
-		} else if _, ok := minimal["blocking_reasons"]; ok {
-			delete(minimal, "blocking_reasons")
-		} else if _, ok := minimal["next_tool_call"]; ok {
-			delete(minimal, "next_tool_call")
-		} else if !halveSummaryString(minimal, "pptx_path") && !halveSummaryString(minimal, "path") && !halveSummaryString(minimal, "output_filename") && !halveSummaryString(minimal, "error") && !halveSummaryString(minimal, "summary") {
-			break
+	return minimal
+}
+
+// shrinkMinimalSummary removes or halves one part of the synopsis, least
+// valuable first, and reports false when nothing is left to shrink.
+func shrinkMinimalSummary(minimal map[string]any) bool {
+	if first, ok := minimal["first_finding"].(map[string]any); ok {
+		if _, exists := first["message"]; exists {
+			delete(first, "message")
+		} else {
+			delete(minimal, "first_finding")
 		}
-		encoded, err = json.Marshal(minimal)
-		if err != nil {
-			return nil, err
+		return true
+	}
+	if _, ok := minimal["blocking_reasons"]; ok {
+		delete(minimal, "blocking_reasons")
+		return true
+	}
+	if _, ok := minimal["next_tool_call"]; ok {
+		delete(minimal, "next_tool_call")
+		return true
+	}
+	for _, key := range []string{"pptx_path", "path", "output_filename", "error", "summary"} {
+		if halveSummaryString(minimal, key) {
+			return true
 		}
 	}
-	return encoded, nil
+	return false
 }
 
 func halveSummaryString(summary map[string]any, key string) bool {

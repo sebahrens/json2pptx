@@ -513,21 +513,14 @@ type stylishPanelsFitResult struct {
 // ribbon — only when the panels would not otherwise fit the content area;
 // authored sizes are kept.
 func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *StylishPanelsOverrides) stylishPanelsFitResult {
-	type step = stylishStep
-	steps := []step{{ResolveSize(ovr.HeaderSize, sizeHeaderPt), ResolveSize(ovr.BodySize, scaleSubheadPt)}}
-	if ovr.BodySize == 0 {
-		steps = append(steps, step{steps[0].header, scaleBodyPt})
-	}
-	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
-		steps = append(steps, step{scaleSubheadPt, scaleBodyPt})
-	}
+	steps := stylishPanelsSteps(ctx, len(items), ovr)
 	areaW, areaH := sizingAreaPt(ctx)
 	colW := equalColumnWidthPt(areaW, len(items), ctx.Gap(stylishPanelsGapPt))
 	titles := make([]string, len(items))
 	for i, item := range items {
 		titles[i] = item.Title
 	}
-	measure := func(st step) stylishPanelsFitResult {
+	measure := func(st stylishStep) stylishPanelsFitResult {
 		r := stylishPanelsFitResult{headerSize: st.header, bodySize: st.body, areaHPt: areaH}
 		// The ribbon keeps the band padding the model gives it.
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
@@ -542,6 +535,32 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.fits = r.totalPt <= areaH
 		return r
 	}
+	for _, st := range steps {
+		r := measure(st)
+		if stylishStepSkipped(ctx, st, r.totalPt, areaH, titles, colW) {
+			continue
+		}
+		if r.fits {
+			return r
+		}
+	}
+	// Nothing fits: keep the first (default or authored) sizes, so an
+	// overflowing payload is not also set smaller before it is shrunk.
+	return measure(steps[0])
+}
+
+// stylishPanelsSteps lists the type steps to try, largest first: the authored
+// or default sizes, stepping towards the 12pt floor, and, when the template
+// grows type, the larger steps sparse panels may take.
+func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) []stylishStep {
+	type step = stylishStep
+	steps := []step{{ResolveSize(ovr.HeaderSize, sizeHeaderPt), ResolveSize(ovr.BodySize, scaleSubheadPt)}}
+	if ovr.BodySize == 0 {
+		steps = append(steps, step{steps[0].header, scaleBodyPt})
+	}
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
+		steps = append(steps, step{scaleSubheadPt, scaleBodyPt})
+	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() {
 		// Short bullets read at the template's body step: the lead heading over
 		// 18pt bullets comes before the 14pt bullets, on a narrow area as on a
@@ -555,43 +574,40 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		// (go-slide-creator-ivzyl). It is taken only when the panels then
 		// need at most stylishPanelsDisplayMaxFill of the area and every
 		// heading holds two lines.
-		if len(items) <= 4 && stylishPanelsOpen(ovr) {
+		if n <= 4 && stylishPanelsOpen(ovr) {
 			steps = append([]step{{scaleDisplayPt, scaleLeadPt}, {scaleDisplayPt, scaleSubheadPt}}, steps...)
 		}
 		// Sparse columns step the body above the lead step (20, then 24pt for
 		// three or fewer) under a 24 or 28pt heading before they leave the
 		// slide half empty (go-slide-creator-m273o).
-		steps = append(sparseStepsFor(len(items)), steps...)
+		steps = append(sparseStepsFor(n), steps...)
 	}
-	for _, st := range steps {
-		r := measure(st)
-		if st.header == scaleLeadPt && st.body == scaleLeadPt && r.totalPt > areaH*stylishPanelsLeadBodyMaxFill {
-			continue
-		}
-		if st.body > scaleLeadPt && (r.totalPt > areaH*stylishPanelsSparseMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt, stylishPanelsSparseTitleLines)) {
-			continue
-		}
-		if st.header == scaleDisplayPt && st.body <= scaleLeadPt && (r.totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt)) {
-			continue
-		}
-		// Siblings resolve to one size: a ribbon title that sits within the
-		// renderer's face slack of the column width would wrap, and shrink, in
-		// a wider-running font while its peers stay put. Such a step is
-		// skipped for the next smaller one, where every title is stable.
-		// The lead step is the exception: its ribbon row is measured at the
-		// slacked width, so a title that wraps once more in a wider face still
-		// sits inside its row and no sibling shrinks alone
-		// (go-slide-creator-umknm).
-		if st.header > scaleSubheadPt && st.header != scaleLeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, colW-2*defaultShapeInsetLRPt) {
-			continue
-		}
-		if r.fits {
-			return r
-		}
+	return steps
+}
+
+// stylishStepSkipped reports whether a type step is passed over: its panels
+// would need too much of the area for a step that exists to use whitespace, or
+// its titles do not hold their lines.
+func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float64, titles []string, colW float64) bool {
+	textW := colW - 2*defaultShapeInsetLRPt
+	if st.header == scaleLeadPt && st.body == scaleLeadPt && totalPt > areaH*stylishPanelsLeadBodyMaxFill {
+		return true
 	}
-	// Nothing fits: keep the first (default or authored) sizes, so an
-	// overflowing payload is not also set smaller before it is shrunk.
-	return measure(steps[0])
+	if st.body > scaleLeadPt && (totalPt > areaH*stylishPanelsSparseMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, textW, stylishPanelsSparseTitleLines)) {
+		return true
+	}
+	if st.header == scaleDisplayPt && st.body <= scaleLeadPt && (totalPt > areaH*stylishPanelsDisplayMaxFill || !stylishTitlesHold(ctx, titles, st.header, textW)) {
+		return true
+	}
+	// Siblings resolve to one size: a ribbon title that sits within the
+	// renderer's face slack of the column width would wrap, and shrink, in
+	// a wider-running font while its peers stay put. Such a step is
+	// skipped for the next smaller one, where every title is stable.
+	// The lead step is the exception: its ribbon row is measured at the
+	// slacked width, so a title that wraps once more in a wider face still
+	// sits inside its row and no sibling shrinks alone
+	// (go-slide-creator-umknm).
+	return st.header > scaleSubheadPt && st.header != scaleLeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, textW)
 }
 
 // stylishPanelsSparseMaxFill is the share of the content area a set of panels
