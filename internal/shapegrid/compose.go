@@ -69,8 +69,8 @@ const (
 	// row's cells are unpainted, so its surplus is air between hairlines, and
 	// 1.8x is what a row of six one-line KPIs needs to leave under a third of
 	// a tall content area beneath it on every shipped template.
-	composeGrowFill = 0.58
-	composeGrowMax  = 2.4
+	composeGrowFill = 0.74
+	composeGrowMax  = 3.2
 	// composeBandTarget is the share of the area a band-scaled block
 	// (Grid.ComposeBand) is grown to leave under it: clear of the lower
 	// third a slide may not leave empty: 0.20 puts a lone flow at about 64% of
@@ -334,13 +334,13 @@ func loneLabelsScaled(grid, chosen *Grid, plan *composePlan) (*Grid, *composePla
 			continue
 		}
 		for _, k := range composeRowScales {
-			trial := &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: composeZoomLabelWords}
+			trial := &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: ComposeLabelMaxWords}
 			_, err := resolveGrid(scaledGrid(grid, k), pptx.NewShapeIDAllocator(nil), trial)
 			if err != nil || trial.brokenToken {
 				break
 			}
 			if trial.worst <= composeFitMargin {
-				return scaledGrid(grid, k), &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: composeZoomLabelWords}
+				return scaledGrid(grid, k), &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: ComposeLabelMaxWords}
 			}
 		}
 	}
@@ -555,12 +555,48 @@ func grownLoneRow(grid *Grid, plan *composePlan) *Grid {
 	}
 	cells := make([]Cell, len(row.Cells))
 	for i, c := range row.Cells {
-		c.InsetTop += top
-		c.InsetBottom += extra - top
+		if shape := withTopInset(c.Shape, top); shape != nil {
+			// The shape takes the whole grown row and its text keeps the
+			// place it had: a tile that grows with the row, not a text box
+			// floating in it (go-slide-creator-v0q2z).
+			c.Shape = shape
+		} else {
+			c.InsetTop += top
+			c.InsetBottom += extra - top
+		}
 		cells[i] = c
 	}
 	row.Cells = cells
 	out.Rows = []Row{row}
+	return &out
+}
+
+// withTopInset returns a copy of spec whose text starts top points lower in
+// its shape, or nil when the text is not in the object form that carries
+// inset_top.
+func withTopInset(spec *ShapeSpec, top float64) *ShapeSpec {
+	if spec == nil || len(spec.Text) == 0 {
+		return nil
+	}
+	var obj map[string]json.RawMessage
+	if json.Unmarshal(spec.Text, &obj) != nil {
+		return nil
+	}
+	inset := pptx.ShapeTextInsetPt
+	if raw, ok := obj["inset_top"]; ok {
+		var v float64
+		if json.Unmarshal(raw, &v) != nil || v < 0 {
+			return nil
+		}
+		inset = v
+	}
+	obj["inset_top"], _ = json.Marshal(inset + top)
+	text, err := json.Marshal(obj)
+	if err != nil {
+		return nil
+	}
+	out := *spec
+	out.Text = text
 	return &out
 }
 

@@ -42,10 +42,12 @@ func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 				vals := append(StylishPanelsValues(nil), items[:n]...)
 				grid := mustExpand(t, p, ctx, &vals, &StylishPanelsOverrides{Fill: true})
 				// A narrow area's columns wrap their headings, so type at the body
-				// step may take most of it; a wide one stays content-sized.
+				// step may take most of it; a wide one stays content-sized, up to
+				// the 85% fill a tall tile may grow to when its text is a real
+				// block (go-slide-creator-v0q2z: fill is a slide-level duty).
 				limit := 1.0
 				if area.name == "wide" {
-					limit = 0.8
+					limit = 0.86
 				}
 				if got := blockHeightPt(grid) / area.h; got > limit {
 					t.Errorf("%s %s n=%d: sparse block is %.0f%% of the content area, want content-sized (<= %.0f%%)", area.name, name, n, got*100, limit*100)

@@ -60,7 +60,7 @@ func CompileKPISnapshot(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	// DeckSpec is a presentation-first surface: use readable hero type instead
 	// of the smaller raw-pattern defaults. The pattern's measured fit may still
 	// shrink a long value to avoid wrapping in a narrow 5–6-card row.
-	slide.Pattern.Overrides, err = json.Marshal(patterns.KPIOverrides{BigSize: 44, SmallSize: tokens.TypeScaleSubheadPt})
+	slide.Pattern.Overrides, err = json.Marshal(patterns.KPIOverrides{BigSize: 44, SmallSize: kpiCaptionPt(len(cells))})
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal kpi design defaults: %w", err)
 	}
@@ -220,3 +220,17 @@ func kpiCells(body map[string]any) ([]kpiCell, string) {
 	}
 	return out, field
 }
+
+// kpiCaptionPt is the caption size of a kpi_snapshot row: a lone row of four
+// metrics or fewer is the slide's whole exhibit, so its captions take the lead
+// step and wrap in their columns instead of leaving 14pt text on a slide of
+// air (go-slide-creator-v0q2z); five and six cards stay at the subhead step,
+// where their columns hold a caption on two lines.
+func kpiCaptionPt(n int) float64 {
+	if n <= kpiLeadCaptionMaxCards {
+		return tokens.TypeScaleLeadPt
+	}
+	return tokens.TypeScaleSubheadPt
+}
+
+const kpiLeadCaptionMaxCards = 4
