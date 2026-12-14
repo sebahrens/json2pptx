@@ -214,6 +214,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	// colour underneath (go-slide-creator-6td35).
 	art := NewLayoutArt(data, masterData, filename, masterPartPath, reader.ReadFile, themeColors, slideW, slideH)
 	layoutMeta.ArtShare = art.ArtworkShare(slideW, slideH)
+	layoutMeta.ArtInk = art.Ink(slideW, slideH)
 	switch canvas := ResolveCanvas(data, masterData, slideW, slideH); canvas.Kind {
 	case BackgroundUnknown:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}

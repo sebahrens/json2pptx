@@ -6,35 +6,155 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func artLayouts() []types.LayoutMetadata {
-	ph := []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle}, {ID: "subtitle", Type: types.PlaceholderSubtitle}}
-	return []types.LayoutMetadata{
-		{ID: "slideLayout1", Name: "Title Slide", Tags: []string{"title-slide"}, Placeholders: ph, BackgroundHex: "#FFFFFF"},
-		{ID: "slideLayout2", Name: "Title Slide", MasterPath: "ppt/slideMasters/slideMaster2.xml", Tags: []string{"title-slide"}, Placeholders: ph, ArtShare: 0.5},
-		{ID: "slideLayout3", Name: "Section Header", Tags: []string{"section-header"}, Placeholders: ph, BackgroundHex: "#FFFFFF"},
-		{ID: "slideLayout4", Name: "Section Header", MasterPath: "ppt/slideMasters/slideMaster2.xml", Tags: []string{"section-header"}, Placeholders: ph, ArtShare: 0.3},
-		{ID: "slideLayout5", Name: "Content", Tags: []string{"content"}, Placeholders: ph, BackgroundHex: "#FFFFFF"},
+const (
+	coverW = 12192000
+	coverH = 6858000
+)
+
+func coverPlaceholders(x, w int64) []types.PlaceholderInfo {
+	return []types.PlaceholderInfo{
+		{ID: "title", Type: types.PlaceholderTitle, FontFamily: "Arial", FontSize: 4000, Bounds: types.BoundingBox{X: x, Y: 1800000, Width: w, Height: 1400000}},
+		{ID: "subtitle", Type: types.PlaceholderSubtitle, FontFamily: "Arial", FontSize: 2000, Bounds: types.BoundingBox{X: x, Y: 3300000, Width: w, Height: 900000}},
+		{ID: "date", Type: types.PlaceholderOther, Bounds: types.BoundingBox{X: x, Y: 6300000, Width: 1000000, Height: 300000}},
 	}
 }
 
-// A cover and a divider bind to the title-type layout with the most template
-// artwork, even on another master (go-slide-creator-qoirm).
-func TestCoverAndDividerBindToTheLayoutWithArtwork(t *testing.T) {
-	layouts := artLayouts()
-	for name, want := range map[string]string{"title": "slideLayout2", "section": "slideLayout4"} {
-		if id, ok := ResolveCanonicalLayoutID(name, layouts); !ok || id != want {
-			t.Errorf("%s = %q, %v; want the layout with artwork %s", name, id, ok, want)
+// artLayouts is a bare primary title layout and divider, and the same pair on a
+// second master that draws a panel along the left third of the slide.
+func artLayouts() []types.LayoutMetadata {
+	panel := []types.DecorRegion{{X: 0, Y: 0, Width: coverW / 3, Height: coverH}}
+	base := func(id, name, tag, master string, art float64, ink []types.DecorRegion, x, w int64) types.LayoutMetadata {
+		return types.LayoutMetadata{
+			ID: id, Name: name, MasterPath: master, Tags: []string{tag}, Placeholders: coverPlaceholders(x, w),
+			BackgroundHex: "#FFFFFF", ArtShare: art, ArtInk: ink, SlideWidth: coverW, SlideHeight: coverH,
 		}
 	}
+	return []types.LayoutMetadata{
+		base("slideLayout1", "Title Slide", "title-slide", "", 0, nil, 900000, 10000000),
+		base("slideLayout2", "Title Slide", "title-slide", "ppt/slideMasters/slideMaster2.xml", 0.33, panel, 5000000, 6600000),
+		base("slideLayout3", "Section Header", "section-header", "", 0, nil, 900000, 10000000),
+		base("slideLayout4", "Section Header", "section-header", "ppt/slideMasters/slideMaster2.xml", 0.33, panel, 5000000, 6600000),
+		{ID: "slideLayout5", Name: "Content", Tags: []string{"content"}, Placeholders: coverPlaceholders(900000, 10000000), BackgroundHex: "#FFFFFF"},
+	}
 }
 
-// With no artwork anywhere the primary master's layout stays the cover.
-func TestCoverStaysOnPrimaryMasterWithoutArtwork(t *testing.T) {
+var shortCover = CoverText{Title: "Where our staff work", Subtitle: "Position paper and decision", Byline: "Director of People and Places"}
+
+func coverID(t *testing.T, layouts []types.LayoutMetadata, text CoverText) string {
+	t.Helper()
+	primary, ok := ResolveCanonicalLayoutID("title", layouts)
+	if !ok {
+		t.Fatal("no primary title layout")
+	}
+	return CoverLayoutID(primary, layouts, text)
+}
+
+// A bare primary cover moves to the artwork layout when the slide's own text
+// fits that layout's free area (go-slide-creator-qoirm).
+func TestBareCoverSwitchesToFittingArtworkLayout(t *testing.T) {
+	if got := coverID(t, artLayouts(), shortCover); got != "slideLayout2" {
+		t.Errorf("cover = %q, want the artwork layout slideLayout2", got)
+	}
+}
+
+// The canonical id itself never moves: the primary title layout stays the
+// answer to "title" whatever artwork other layouts carry.
+func TestCanonicalTitleStaysOnPrimaryLayout(t *testing.T) {
+	if id, ok := ResolveCanonicalLayoutID("title", artLayouts()); !ok || id != "slideLayout1" {
+		t.Errorf("title = %q, %v; want slideLayout1", id, ok)
+	}
+}
+
+// A title the alternative's box cannot hold at its own size keeps the cover on
+// the primary layout.
+func TestBareCoverStaysWhenTitleDoesNotFitAlternative(t *testing.T) {
+	long := shortCover
+	long.Title = "Where our staff work and what the three regional hubs mean for how we plan, hire and invest over the next five years"
+	if got := coverID(t, artLayouts(), long); got != "slideLayout1" {
+		t.Errorf("cover = %q, want the primary slideLayout1 for a title that does not fit", got)
+	}
+}
+
+// A byline that would run into the artwork keeps the cover on the primary layout.
+func TestBareCoverStaysWhenBylineHitsArtwork(t *testing.T) {
 	layouts := artLayouts()
-	layouts[1].ArtShare, layouts[3].ArtShare = 0, 0
-	for name, want := range map[string]string{"title": "slideLayout1", "section": "slideLayout3"} {
-		if id, ok := ResolveCanonicalLayoutID(name, layouts); !ok || id != want {
-			t.Errorf("%s = %q, %v; want %s", name, id, ok, want)
+	// A bar of ink across the strip under the subtitle where the byline goes.
+	layouts[1].ArtInk = append(layouts[1].ArtInk, types.DecorRegion{X: 5000000, Y: 4300000, Width: 6600000, Height: 300000})
+	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1 when the byline meets artwork ink", got)
+	}
+	// Without a byline the same layout holds the cover.
+	noByline := shortCover
+	noByline.Byline = ""
+	if got := coverID(t, layouts, noByline); got != "slideLayout2" {
+		t.Errorf("cover without byline = %q, want slideLayout2", got)
+	}
+}
+
+// A title set below its subtitle ends the cover's text: the byline needs room
+// under the title, and an alternative that has none keeps the cover on the
+// primary layout.
+func TestBareCoverStaysWhenTitleBelowSubtitleLeavesNoRoomForByline(t *testing.T) {
+	layouts := artLayouts()
+	layouts[1].Placeholders[0].Bounds.Y = 4300000 // title under the subtitle, near the slide's foot
+	layouts[1].Placeholders[0].Bounds.Height = 1900000
+	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1 when the byline has no room under the title", got)
+	}
+}
+
+// An alternative that carries a placeholder the cover has nothing for (a
+// picture) is not the same title layout.
+func TestBareCoverIgnoresAlternativeWithExtraPlaceholder(t *testing.T) {
+	layouts := artLayouts()
+	layouts[1].Placeholders = append(layouts[1].Placeholders, types.PlaceholderInfo{ID: "picture", Type: types.PlaceholderImage})
+	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1", got)
+	}
+}
+
+// A primary layout that already carries artwork is the cover, whatever the
+// other title layouts draw.
+func TestCoverStaysOnPrimaryWithArtwork(t *testing.T) {
+	layouts := artLayouts()
+	layouts[0].ArtShare = 0.2
+	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1 (primary has artwork)", got)
+	}
+	// A primary whose page could not be read is not known to be bare.
+	layouts[0].ArtShare, layouts[0].BackgroundUnknown = 0, true
+	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1 (primary ground unreadable)", got)
+	}
+}
+
+// A layout the author named is never moved.
+func TestCoverRuleLeavesOtherLayoutsAlone(t *testing.T) {
+	if got := CoverLayoutID("slideLayout5", artLayouts(), shortCover); got != "slideLayout5" {
+		t.Errorf("cover on a named layout = %q, want it unchanged", got)
+	}
+}
+
+// Section dividers and closings are bound as they were before the cover rule:
+// the primary master's layout, whatever artwork another master carries.
+func TestSectionAndClosingIgnoreArtwork(t *testing.T) {
+	layouts := artLayouts()
+	if id, ok := ResolveCanonicalLayoutID("section", layouts); !ok || id != "slideLayout3" {
+		t.Errorf("section = %q, %v; want the primary master's slideLayout3", id, ok)
+	}
+	closing := append(layouts, types.LayoutMetadata{ID: "slideLayout6", Name: "Closing", Tags: []string{"closing", "title-slide"}, Placeholders: coverPlaceholders(900000, 10000000), BackgroundHex: "#FFFFFF"},
+		types.LayoutMetadata{ID: "slideLayout7", Name: "Closing", MasterPath: "ppt/slideMasters/slideMaster2.xml", Tags: []string{"closing", "title-slide"}, Placeholders: coverPlaceholders(5000000, 6600000), ArtShare: 0.4})
+	if id, ok := ResolveCanonicalLayoutID("closing", closing); !ok || id != "slideLayout6" {
+		t.Errorf("closing = %q, %v; want the primary master's slideLayout6", id, ok)
+	}
+	for _, typ := range []types.SlideType{types.SlideTypeSection, types.SlideTypeTitle} {
+		res, err := SelectLayout(SelectionRequest{Slide: types.SlideDefinition{Type: typ, Title: "Part one"}, Layouts: layouts})
+		if err != nil {
+			t.Fatalf("%s: %v", typ, err)
+		}
+		want := map[types.SlideType]string{types.SlideTypeSection: "slideLayout3", types.SlideTypeTitle: "slideLayout1"}[typ]
+		if res.LayoutID != want {
+			t.Errorf("%s slide selected %q, want %q (artwork must not steer it)", typ, res.LayoutID, want)
 		}
 	}
 }

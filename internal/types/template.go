@@ -427,8 +427,12 @@ type LayoutMetadata struct {
 	// ArtShare is the share of the slide the layout's artwork covers: pictures,
 	// picture or gradient backgrounds and graphic blocks, not a plain page
 	// colour and not logo-sized marks (template.LayoutArt.ArtworkShare). It
-	// ranks the title-type layouts a cover or closing can bind to.
+	// says whether a cover's layout is bare or branded.
 	ArtShare float64 `json:"-"`
+	// ArtInk are the frames of everything the layout and its master paint
+	// except the page colour and full-page pictures: the area a cover's text
+	// must stay clear of (template.LayoutArt.Ink).
+	ArtInk []DecorRegion `json:"-"`
 	// BusyBackground is true when the layout's artwork is spread over the
 	// page (picture cut-outs in every corner, a busy background picture), so
 	// no content frame keeps clear of it.
