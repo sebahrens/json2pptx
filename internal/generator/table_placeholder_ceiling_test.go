@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"context"
 	"io"
-	"math"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -99,8 +98,11 @@ func TestPlaceholderTableReachesTheDrawnGridTypeAndHeight(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if dev := math.Abs(float64(native.Height-drawn.Height)) / float64(drawn.Height); dev > 0.03 {
-			t.Errorf("%d rows: native %d vs drawn %d EMU tall (%.1f%% apart)", rows, native.Height, drawn.Height, 100*dev)
+		// The placeholder owns its cell, so its rows may take a larger pitch
+		// than a drawn grid's (go-slide-creator-bc3xs): never shorter, never
+		// past the cell.
+		if native.Height < drawn.Height-drawn.Height/33 || native.Height > bounds.Height {
+			t.Errorf("%d rows: native %d vs drawn %d EMU tall (cell %d)", rows, native.Height, drawn.Height, bounds.Height)
 		}
 		sz := func(xml string) string { return regexp.MustCompile(` sz="(\d+)"`).FindString(xml) }
 		if sz(native.XML) != sz(drawn.XML) {

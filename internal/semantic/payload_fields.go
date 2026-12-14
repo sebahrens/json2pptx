@@ -335,7 +335,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindKPISnapshot: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤40; delta ≤12 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤24 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
+		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤12 (with 5 or 6 KPIs a value holds about 11 or 9 digits on one line on the narrowest template). comparator (alias vs, ≤24 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
 		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys},
 	}, compositionFields()), universalFields()),
 	KindChartInsight: withFields(withFields(map[string]payloadField{

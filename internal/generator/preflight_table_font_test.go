@@ -18,7 +18,7 @@ func TestDetectTablePreflight_MeasuresInTheTemplateFont(t *testing.T) {
 	for i := 0; i < 14; i++ {
 		rows = append(rows, []types.TableCell{
 			{Content: "Programme " + strings.Repeat("x", i%3)},
-			{Content: "Regional consolidation of shared services and vendor contracts"},
+			{Content: "Regional consolidation of shared services and vendor contracts, with the governance model that goes with them"},
 		})
 	}
 	hidden := func(font string, height int64) int {

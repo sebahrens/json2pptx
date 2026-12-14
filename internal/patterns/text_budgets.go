@@ -19,6 +19,7 @@ const (
 	// (KPIValueLineBudget measures a named template).
 	KPIValueFiveMax  = 11
 	KPIValueSixMax   = 9
+	KPILabelMax      = kpiNupLabelMaxChars
 	KPIDeltaMax      = kpiSubMaxChars
 	KPIComparatorMax = kpiComparatorMaxChars
 
