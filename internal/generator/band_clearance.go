@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -30,19 +31,47 @@ const bandClearTolerance int64 = 91440
 // placeholders that carry their own frame. A full-bleed picture is a
 // background, not an obstacle.
 func slideContentRects(slideData []byte, slideW, slideH int64) []pptx.RectEmu {
+	boxes := slideContentBoxes(slideData, slideW, slideH)
+	rects := make([]pptx.RectEmu, len(boxes))
+	for i, b := range boxes {
+		rects[i] = b.rect
+	}
+	return rects
+}
+
+// contentBox is one piece of slide content: its frame and its shape name.
+type contentBox struct {
+	rect pptx.RectEmu
+	name string
+}
+
+// slideContentBoxes is slideContentRects with the shape names, so a skipped
+// band can say what it would have covered.
+func slideContentBoxes(slideData []byte, slideW, slideH int64) []contentBox {
 	obstacles, err := parseFooterObstacles(slideData, slideW, slideH)
 	if err != nil {
 		return nil
 	}
 	obstacles = withoutFooterRules(obstacles)
-	var rects []pptx.RectEmu
+	var boxes []contentBox
 	for _, o := range obstacles {
-		rects = append(rects, pptx.RectEmu{X: o.box.Offset.X, Y: o.box.Offset.Y, CX: o.box.Extent.CX, CY: o.box.Extent.CY})
+		boxes = append(boxes, contentBox{pptx.RectEmu{X: o.box.Offset.X, Y: o.box.Offset.Y, CX: o.box.Extent.CX, CY: o.box.Extent.CY}, o.name})
 	}
 	for _, o := range placeholderTextObstacles(slideData, false) {
-		rects = append(rects, pptx.RectEmu{X: o.box.Offset.X, Y: o.box.Offset.Y, CX: o.box.Extent.CX, CY: o.box.Extent.CY})
+		boxes = append(boxes, contentBox{pptx.RectEmu{X: o.box.Offset.X, Y: o.box.Offset.Y, CX: o.box.Extent.CX, CY: o.box.Extent.CY}, o.name})
 	}
-	return rects
+	return boxes
+}
+
+// coveredNames lists the content a band at its template position would sit on.
+func coveredNames(band pptx.RectEmu, boxes []contentBox) []string {
+	var names []string
+	for _, b := range boxes {
+		if b.name != "" && rectsCross(band, b.rect) && !slices.Contains(names, b.name) {
+			names = append(names, b.name)
+		}
+	}
+	return names
 }
 
 // placeholderTextObstacles are the slide's populated placeholders that carry a
@@ -87,10 +116,17 @@ func rectCrossesAny(r pptx.RectEmu, others []pptx.RectEmu) bool {
 	return slices.ContainsFunc(others, func(o pptx.RectEmu) bool { return rectsCross(r, o) })
 }
 
+// bandGapMargin is the clearance a band keeps from the content on either side
+// of the gap between two content rows (0.15in, about a line of caption text):
+// a gap only as tall as the band would butt it against the text above and
+// below, and a frame edge is not where the text of a row ends
+// (go-slide-creator-k24hn).
+const bandGapMargin int64 = 137160
+
 // clearBandRect returns the band's rect when it keeps to free area, the nearest
 // free position in the band's columns between the content frame's top and the
 // band stack's bottom edge when it does not, and false when no such strip
-// exists.
+// exists. A strip bounded by content on a side must leave bandGapMargin there.
 func clearBandRect(band pptx.RectEmu, occupied []pptx.RectEmu, top, bottom int64) (pptx.RectEmu, bool) {
 	if !rectCrossesAny(band, occupied) {
 		return band, true
@@ -104,7 +140,13 @@ func clearBandRect(band pptx.RectEmu, occupied []pptx.RectEmu, top, bottom int64
 	slices.SortFunc(spans, func(a, b [2]int64) int { return int(a[0] - b[0]) })
 	var best pptx.RectEmu
 	bestDist, found := int64(0), false
-	consider := func(start, end int64) {
+	consider := func(start, end int64, startPad, endPad bool) {
+		if startPad {
+			start += bandGapMargin
+		}
+		if endPad {
+			end -= bandGapMargin
+		}
 		if end-start < band.CY {
 			return
 		}
@@ -119,20 +161,24 @@ func clearBandRect(band pptx.RectEmu, occupied []pptx.RectEmu, top, bottom int64
 	}
 	cursor := top
 	for _, s := range spans {
-		consider(cursor, min(s[0], bottom))
+		consider(cursor, min(s[0], bottom), cursor > top, s[0] < bottom)
 		cursor = max(cursor, s[1])
 	}
-	consider(cursor, bottom)
+	consider(cursor, bottom, cursor > top, false)
 	return best, found
 }
 
 // bandNoRoomFinding reports a band skipped because every strip of its columns
 // is occupied by slide content.
-func bandNoRoomFinding(path, field, layoutID string, slideNum int) patterns.FitFinding {
+func bandNoRoomFinding(path, field, layoutID string, slideNum int, covered []string) patterns.FitFinding {
+	msg := fmt.Sprintf("slide %d: the %s band was skipped: slide content (a chart, table or filled placeholder) occupies every free strip of layout %q where it could sit; a band drawn there would cover it", slideNum, field, layoutID)
+	if len(covered) > 0 {
+		msg += fmt.Sprintf(" (at its template position it would cover %s)", strings.Join(covered, ", "))
+	}
 	return patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Path: path, Code: patterns.ErrCodeChromeBandNoFit,
-			Message: fmt.Sprintf("slide %d: the %s band was skipped: slide content (a chart, table or filled placeholder) occupies every free strip of layout %q where it could sit; a band drawn there would cover it", slideNum, field, layoutID),
+			Message: msg,
 		},
 		Action: "review",
 	}
@@ -148,9 +194,13 @@ type bandPlacement struct {
 // below it) and reports the ones that have none.
 func (ctx *singlePassContext) placeBands(slideNum int, slideData []byte, frame template.ChromeFrame, hasTakeaway, beside, hasSource bool) bandPlacement {
 	p := bandPlacement{takeaway: frame.Takeaway.Rect(), source: frame.Source.Rect(), takeawayShown: hasTakeaway, sourceShown: hasSource}
-	occupied := slideContentRects(slideData, ctx.slideWidth, ctx.slideHeight)
-	if len(occupied) == 0 {
+	boxes := slideContentBoxes(slideData, ctx.slideWidth, ctx.slideHeight)
+	if len(boxes) == 0 {
 		return p
+	}
+	occupied := make([]pptx.RectEmu, len(boxes))
+	for i, b := range boxes {
+		occupied[i] = b.rect
 	}
 	idx := slideNum - ctx.calculateStartingSlideNum()
 	layoutID := ctx.slideContentMap[slideNum].LayoutID
@@ -162,7 +212,7 @@ func (ctx *singlePassContext) placeBands(slideNum int, slideData []byte, frame t
 		} else {
 			p.takeawayShown = false
 			ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: takeaway band overlaps slide content on layout %q; band skipped (chrome_band_no_fit)", slideNum, layoutID))
-			ctx.emitFitFinding(bandNoRoomFinding(slidepath.SlideField(idx, "takeaway"), "takeaway", layoutID, slideNum))
+			ctx.emitFitFinding(bandNoRoomFinding(slidepath.SlideField(idx, "takeaway"), "takeaway", layoutID, slideNum, coveredNames(frame.Takeaway.Rect(), boxes)))
 		}
 	}
 	if hasSource {
@@ -178,7 +228,7 @@ func (ctx *singlePassContext) placeBands(slideNum int, slideData []byte, frame t
 		} else {
 			p.sourceShown = false
 			ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: source band overlaps slide content on layout %q; band skipped (chrome_band_no_fit)", slideNum, layoutID))
-			ctx.emitFitFinding(bandNoRoomFinding(slidepath.SlideField(idx, "source"), "source", layoutID, slideNum))
+			ctx.emitFitFinding(bandNoRoomFinding(slidepath.SlideField(idx, "source"), "source", layoutID, slideNum, coveredNames(frame.Source.Rect(), boxes)))
 		}
 	}
 	return p
