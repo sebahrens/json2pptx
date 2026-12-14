@@ -757,6 +757,46 @@ func ChromeOverImage(path string, slideNum int) FitFinding {
 	}
 }
 
+// LayoutTextDuplicated builds the LAYOUT_TEXT_DUPLICATED info finding for an
+// authored text block that repeats a static text of its layout
+// (go-slide-creator-pew5q).
+func LayoutTextDuplicated(path string, slideNum int, placeholderID, layoutID, text string) FitFinding {
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path:    path,
+			Code:    ErrCodeLayoutTextDuplicated,
+			Message: fmt.Sprintf("slide %d: %q is already printed by layout %q, so it shows twice", slideNum, text, layoutID),
+			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
+				"placeholder_id": placeholderID,
+				"layout_id":      layoutID,
+				"text":           text,
+				"hint":           "clear this content block so the layout's own text is the only copy",
+			}},
+		},
+		Action: "info",
+	}
+}
+
+// CausePlaceholderIsChrome is the Fix.Params["cause"] value of a
+// CONTENT_DROPPED finding for text addressed to a footer, slide-number or date
+// placeholder while the deck footer is on: the footer block owns those slots
+// and the authored text is removed (go-slide-creator-seerq).
+const CausePlaceholderIsChrome = "placeholder_is_chrome"
+
+// ContentDroppedChrome builds the advisory CONTENT_DROPPED finding for text
+// addressed to a chrome placeholder the deck footer replaces.
+func ContentDroppedChrome(path, locator, placeholderID, layoutID string) FitFinding {
+	reason := fmt.Sprintf(
+		"placeholder %q is footer chrome the deck footer replaces; set footer.left_text or footer.page_number_format instead",
+		placeholderID)
+	f := ContentDropped(path, locator, reason)
+	f.Fix.Params["cause"] = CausePlaceholderIsChrome
+	f.Fix.Params["placeholder_id"] = placeholderID
+	f.Fix.Params["layout_id"] = layoutID
+	f.Fix.Params["use"] = []string{"footer.left_text", "footer.page_number_format"}
+	return f
+}
+
 // ChromeTruncation is what the footer fitter did to a left footer line that is
 // wider than the template's footer slot.
 type ChromeTruncation struct {

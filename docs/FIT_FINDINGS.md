@@ -618,7 +618,7 @@ On the DeckSpec path the finding is addressed to the callout that was authored: 
 **Fix kind:** `review`
 **Emitted at:** render (generate / render_deck_spec / score_deck)
 
-An inserted content picture reaches into the footer band (typically a full-bleed picture layout such as modern's Title Only). Chrome text colour is resolved against the layout background only, never against photo pixels, so the engine omits the footer text, page number and date on that slide — as it does on title and closing slides — instead of drawing them unverified over the photo (go-slide-creator-3bph8). A picture that stays above the footer band keeps the chrome.
+An inserted content picture reaches into the footer band (typically a full-bleed picture layout such as modern's Title Only). Chrome text colour is resolved against the layout background, so the engine samples the photo's own pixels under the footer slots (go-slide-creator-ruub9): when the layout's footer ink (or a theme text colour) clears WCAG AA against their mean and keeps 3:1 against the lightest or darkest tenth, the footer text and page number are drawn in it and no finding is emitted. Only when no ink clears the photo, or its pixels cannot be read (SVG pictures, grid images), the engine omits the footer text, page number and date on that slide — as it does on title and closing slides — instead of drawing them unverified (go-slide-creator-3bph8). A picture that stays above the footer band keeps the chrome.
 
 ```json
 {
@@ -698,6 +698,24 @@ Preflight reads the slot from the template file the way generation does, so vali
 ```
 
 Remedy: shorten the fields until the line is at most `max_chars` characters and everything renders again; or choose what goes yourself by removing the field you can spare; or accept the drop.
+
+### `LAYOUT_TEXT_DUPLICATED`
+
+**Action:** `info`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+A text content block repeats a text the slide's layout already prints (go-slide-creator-pew5q): a closing layout whose static text box reads `corp.com` while the slide's subtitle also says `corp.com`, so the page shows it twice. The comparison is against the non-placeholder text shapes of the layout and of the master it shows, folded for case and whitespace; a slide keeps only a layout's placeholder shapes, so the static text never appears on the slide to be compared. The block is drawn anyway. `fix.params` carries `placeholder_id`, `layout_id`, `text` and a `hint` (clear the block). The same equality on `footer.left_text` is resolved without a finding: the footer line is not drawn a second time (a generation warning says so).
+
+```json
+{
+  "path": "/slides/1/content/1",
+  "code": "LAYOUT_TEXT_DUPLICATED",
+  "message": "slide 2: \"corp.com\" is already printed by layout \"slideLayout72\", so it shows twice",
+  "fix": { "kind": "review", "params": { "placeholder_id": "subtitle", "layout_id": "slideLayout72", "text": "corp.com", "hint": "clear this content block so the layout's own text is the only copy" } },
+  "action": "info"
+}
+```
 
 ### `SUBTITLE_WRAPS`
 
@@ -1680,7 +1698,7 @@ The band **does not fit** when the stack would climb into the title, or — on l
 }
 ```
 
-At render time the same code is also emitted when slide content (a chart, table, picture or text placeholder with its own frame, as on a native layout) occupies the strip a band would take (go-slide-creator-x7mws). Each band first moves to the nearest strip of its own columns that no slide content occupies; only when there is none is it skipped, with `chrome_band_no_fit` at `/slides/N/takeaway` or `/slides/N/source` and a render warning, so a band is never drawn across a chart's bars or a tile's labels. The fix is a layout with a free strip (a body column), or folding the takeaway into the title.
+At render time the same code is also emitted when slide content (a chart, table, picture or text placeholder with its own frame, as on a native layout) occupies the strip a band would take (go-slide-creator-x7mws). Each band first moves to the nearest strip of its own columns that no slide content occupies; only when there is none is it skipped, with `chrome_band_no_fit` at `/slides/N/takeaway` or `/slides/N/source` and a render warning, so a band is never drawn across a chart's bars or a tile's labels. A strip between two content rows counts only when it holds the band plus 0.15in of clearance from the content on each side (go-slide-creator-k24hn): a gap as tall as the band would butt it against the captions above and below, so the band goes below the lowest content or is skipped; the finding's message names the content the band would have covered at its template position. The fix is a layout with a free strip (a body column), or folding the takeaway into the title.
 
 The resolved frame per layout (content area, takeaway band, source band, footer top, `fits`) is visible up front in `examine_template`'s `layouts[].profile_geometry`. It is the frame of a slide with a one-line takeaway and a source line: the takeaway band is reserved by the takeaway's measured line count (23.5pt for one line on a 7.5in slide, 40.5pt for one that wraps; go-slide-creator-me53q), so a slide whose takeaway wraps has 17pt less content height than `profile_geometry` shows, and `chrome_band_no_fit` is judged on the band the slide's own takeaway needs.
 
@@ -2492,6 +2510,8 @@ Two drop causes are **not** advisory; both are source loss and carry `action: "r
 
 - **`placeholder_not_found`** — a content block targets a `placeholder_id` the resolved layout does not declare. Params: `placeholder_id`, `layout_id`, `available`.
 - **`placeholder_occupied`** — a content block resolves to a placeholder another block already fills (the text-block and multi-visual collision paths above; typically a second body block on a one-body layout). Params: `placeholder_id`, `layout_id`, `kept_block` (0-based index of the block that kept the slot).
+
+An advisory cause shares the code: **`placeholder_is_chrome`** (action `review`) — a text block addressed a footer, slide-number or date placeholder (`Footer Placeholder 4`, `Slide Number Placeholder 13`) while the deck footer is on. The footer replaces those slots, so the text is removed; `fix.params.use` names `footer.left_text` and `footer.page_number_format`. Chrome placeholders are no longer offered in a placeholder-not-found message's `available` list (go-slide-creator-seerq).
 
 Both also carry `fix.params.options = ["split_slide", "choose_layout", "retarget_placeholder", "merge_blocks"]` — the concrete remedies in the order to try them. A third case has the same code and path without the `fix`: two blocks with different `placeholder_id`s that reach one placeholder through a fallback (a picture on `body` over a text block there) are `CONTENT_DROPPED` at the second block.
 

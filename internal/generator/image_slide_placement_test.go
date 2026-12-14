@@ -145,10 +145,13 @@ func TestTitleReplacedByImageIsReported(t *testing.T) {
 // sit on the photo, so they are omitted and CHROME_OVER_IMAGE is reported.
 func TestFullBleedPictureSuppressesFooterChrome(t *testing.T) {
 	img := writeTestPNG(t, t.TempDir(), "landscape.png", 1600, 900)
+	// A photo no text colour reads on (go-slide-creator-ruub9: one that some
+	// colour reads on keeps its chrome).
+	busy := writeBusyPNG(t, t.TempDir(), "busy.png", 1600, 900)
 	footer := &FooterConfig{Enabled: true, LeftText: "Acme Corp | Strictly Confidential"}
 	result, slide := generateImageDeck(t, "modern", footer, []SlideSpec{{LayoutID: "slideLayout1", Content: []ContentItem{
 		{PlaceholderID: "title", Type: ContentText, Value: "Full-bleed photo"},
-		{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: img, Alt: "photo"}},
+		{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: busy, Alt: "photo"}},
 	}}})
 	if bytes.Contains(slide, []byte("Strictly Confidential")) {
 		t.Error("footer text drawn over a full-bleed picture")

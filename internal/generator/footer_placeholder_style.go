@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 )
@@ -33,9 +34,17 @@ const (
 )
 
 var (
-	regexFooterPH    = regexp.MustCompile(`<p:ph\b[^>]*\btype="(dt|ftr|sldNum)"`)
-	regexLstStyleSz  = regexp.MustCompile(`(?s)<a:lvl1pPr\b[^>]*>.*?<a:defRPr\b[^>]*\bsz="(\d+)"`)
-	regexAnyRunSz    = regexp.MustCompile(`<a:(?:rPr|defRPr)\b[^>]*\bsz="(\d+)"`)
+	regexFooterPH   = regexp.MustCompile(`<p:ph\b[^>]*\btype="(dt|ftr|sldNum)"`)
+	regexLstStyleSz = regexp.MustCompile(`(?s)<a:lvl1pPr\b[^>]*>.*?<a:defRPr\b[^>]*\bsz="(\d+)"`)
+	regexAnyRunSz   = regexp.MustCompile(`<a:(?:rPr|defRPr)\b[^>]*\bsz="(\d+)"`)
+	// regexLvl1Algn / regexPAlgn read a placeholder's declared alignment: its
+	// list style first, then the first paragraph.
+	regexLvl1Algn = regexp.MustCompile(`<a:lvl1pPr\b[^>]*\balgn="(l|r|ctr)"`)
+	regexPAlgn    = regexp.MustCompile(`<a:pPr\b[^>]*\balgn="(l|r|ctr)"`)
+	// regexInk reads a plain scheme or sRGB text colour (no lumMod / tint /
+	// alpha child, which a chrome run cannot reproduce) of a placeholder's
+	// default run properties, falling through to its first run.
+	regexInk         = regexp.MustCompile(`<a:(?:defRPr|rPr|endParaRPr)\b[^>]*>\s*<a:solidFill>\s*<a:(schemeClr|srgbClr)\s+val="([^"]+)"\s*/>`)
 	regexHF          = regexp.MustCompile(`<p:hf\b([^>]*?)/?>`)
 	regexHFSldNumOff = regexp.MustCompile(`\bsldNum="(0|false)"`)
 	regexHFDtOff     = regexp.MustCompile(`\bdt="(0|false)"`)
@@ -138,4 +147,67 @@ func (t *transformXML) footerSize() int {
 		return t.fontSize
 	}
 	return footerFontSize
+}
+
+// footerInk is a footer text colour a template's placeholder declares: a scheme
+// colour name or a six-digit sRGB hex, never both.
+type footerInk struct {
+	scheme, hex string
+}
+
+// footerStyle is what a template's dt / ftr / sldNum placeholder says about its
+// own text beyond size.
+type footerStyle struct {
+	ink   footerInk
+	align string
+}
+
+// footerPlaceholderStyles returns the text colour and alignment each dt / ftr /
+// sldNum placeholder of a layout or master declares, keyed "type:dt" etc.
+// A placeholder that declares neither is absent from the map.
+func footerPlaceholderStyles(partXML []byte) map[string]footerStyle {
+	styles := map[string]footerStyle{}
+	for _, sp := range pptx.ShapeElementRE.FindAll(partXML, -1) {
+		ph := regexFooterPH.FindSubmatch(sp)
+		if ph == nil {
+			continue
+		}
+		var st footerStyle
+		if m := regexInk.FindSubmatch(sp); m != nil {
+			if string(m[1]) == "schemeClr" {
+				st.ink.scheme = string(m[2])
+			} else {
+				st.ink.hex = strings.ToUpper(strings.TrimPrefix(string(m[2]), "#"))
+			}
+		}
+		if m := regexLvl1Algn.FindSubmatch(sp); m != nil {
+			st.align = string(m[1])
+		} else if m := regexPAlgn.FindSubmatch(sp); m != nil {
+			st.align = string(m[1])
+		}
+		if st != (footerStyle{}) {
+			styles["type:"+string(ph[1])] = st
+		}
+	}
+	return styles
+}
+
+// fill is the run fill for this ink; ok is false when the template declared none.
+func (i footerInk) fill() (pptx.Fill, bool) {
+	switch {
+	case i.scheme != "":
+		return pptx.SchemeFill(i.scheme), true
+	case i.hex != "":
+		return pptx.SolidFill(i.hex), true
+	}
+	return pptx.Fill{}, false
+}
+
+// footerAlign is the paragraph alignment of a footer slot: the template's own,
+// else def.
+func (t *transformXML) footerAlign(def string) string {
+	if t != nil && t.align != "" {
+		return t.align
+	}
+	return def
 }

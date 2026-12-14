@@ -100,13 +100,29 @@ func (r *placeholderResolver) Resolve(placeholderID string) (int, bool) {
 	return indices[len(indices)-1], true
 }
 
-// Keys returns all registered placeholder names for error messages.
+// Keys returns the registered placeholder names for error messages: the slots
+// a slide can fill. Footer, slide-number and date placeholders are chrome the
+// deck footer owns, so they are not offered (go-slide-creator-seerq).
 func (r *placeholderResolver) Keys() []string {
 	keys := make([]string, 0, len(r.byName))
-	for k := range r.byName {
-		keys = append(keys, k)
+	for k, indices := range r.byName {
+		if !r.allChrome(indices) {
+			keys = append(keys, k)
+		}
 	}
 	return keys
+}
+
+// allChrome reports whether every shape at indices is a footer, slide-number or
+// date placeholder.
+func (r *placeholderResolver) allChrome(indices []int) bool {
+	for _, i := range indices {
+		ph := r.shapes[i].NonVisualProperties.NvPr.Placeholder
+		if ph == nil || !footerPlaceholderTypes[ph.Type] {
+			return false
+		}
+	}
+	return len(indices) > 0
 }
 
 // buildPlaceholderMap creates a lookup map from canonical shape names to indices.

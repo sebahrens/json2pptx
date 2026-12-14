@@ -548,6 +548,10 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 		}
 
 		shape := &slide.CommonSlideData.ShapeTree.Shapes[shapeIdx]
+		if ctx.dropTextForChromePlaceholder(shape, item, layoutID, slideIndex, j) {
+			continue
+		}
+		ctx.reportLayoutTextDuplicate(item, layoutID, slideIndex, j)
 		findingPath := slidepath.ContentIndex(slideIndex, j)
 		autofitOpts := []autofitOption{withFindingsCollector(&ctx.fitFindings, findingPath)}
 		if isTitleShape(shape) {

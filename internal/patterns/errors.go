@@ -291,6 +291,11 @@ const (
 	// (go-slide-creator-3bph8). Advisory.
 	ErrCodeChromeOverImage = "CHROME_OVER_IMAGE"
 
+	// ErrCodeLayoutTextDuplicated marks authored text that equals a static
+	// text shape of the slide's layout (a closing page's printed web address),
+	// so the slide would show it twice (go-slide-creator-pew5q). Advisory.
+	ErrCodeLayoutTextDuplicated = "LAYOUT_TEXT_DUPLICATED"
+
 	// ErrCodeChromeTruncated marks a deck whose left footer line (the chrome
 	// fields, footer.left_text and any section crumb) is wider than the
 	// template's footer slot. The engine drops the lowest-priority segment
@@ -392,6 +397,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeStickerDropped, "sticker omitted: the layout has no room for it above the title"},
 	{ErrCodeOverlayTargetCropped, "overlay image target is cropped out of the visible picture"},
 	{ErrCodeChromeOverImage, "footer chrome omitted because a picture covers the footer band"},
+	{ErrCodeLayoutTextDuplicated, "authored text repeats a text the layout already prints"},
 	{ErrCodeChromeTruncated, "footer line does not fit the template's footer slot"},
 	{ErrCodeContentOverChrome, "drawn content crosses the template's footer band, logo or other artwork"},
 	{ErrCodeSubtitleWraps, "title-slide subtitle wraps onto a second line"},

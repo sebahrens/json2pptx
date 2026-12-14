@@ -10,7 +10,7 @@ import (
 )
 
 func TestGridPicturesUsePhotoFooterProtection(t *testing.T) {
-	pngPath := writeTestPNG(t, t.TempDir(), "photo.png", 1600, 900)
+	pngPath := writeBusyPNG(t, t.TempDir(), "photo.png", 1600, 900)
 	svgPath := writeGridTestSVG(t, `viewBox="0 0 1600 900"`)
 	for _, tc := range []struct {
 		name, path, strategy string

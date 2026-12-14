@@ -901,10 +901,6 @@ func (ctx *singlePassContext) pruneFooterPlaceholders(slideNum int, slide *slide
 	}
 	if ctx.footerConfig != nil && ctx.footerConfig.Enabled && !skipFooterThisSlide {
 		slide = removeFooterPlaceholders(slide)
-		// Remove layout-inherited brand mark shapes that would duplicate LeftText.
-		// Some templates include static brand-mark text shapes in layouts
-		// that overlap with the footer's left text zone.
-		slide = removeDuplicateFooterBrandMark(slide, ctx.footerConfig.LeftText, ctx.slideHeight)
 	} else if ctx.footerConfig != nil && ctx.footerConfig.Enabled {
 		// The deck's own footer is suppressed on this slide (title/closing):
 		// the template's literal footer text ("Confidential 2024") must not
@@ -1147,8 +1143,11 @@ func (ctx *singlePassContext) insertSlideFooters(slideNum int, slideData []byte)
 	// background the slide will actually show.
 	slideIndex := slideNum - ctx.calculateStartingSlideNum()
 	colorHex := ctx.chromeTextColorForLayout(layoutID, slideIndex)
+	if hex := ctx.chromeOverPictureInk[slideNum]; hex != "" {
+		colorHex = hex // the colour chosen against the photo under the footer
+	}
 	obstacles := ctx.footerObstaclesForLayout(layoutID)
-	slideData, err := insertFootersAvoiding(slideData, ctx.footerConfig, footerPositions, ctx.themeForLayout(layoutID).bodyFont, colorHex, slideIndex, obstacles, ctx.slideWidth)
+	slideData, err := insertFootersAvoiding(slideData, ctx.footerWithoutLayoutDuplicate(layoutID, slideIndex), footerPositions, ctx.themeForLayout(layoutID).bodyFont, colorHex, slideIndex, obstacles, ctx.slideWidth)
 	if err != nil {
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to insert footer for slide %d: %v", slideNum, err))
 	}

@@ -604,6 +604,7 @@ func (ctx *singlePassContext) registerGridImage(slideNum, startSlideNum, imgIdx 
 	}
 	placed, crop := gridImagePlacement(img)
 	ctx.recordPictureFrame(slideNum, placed)
+	ctx.recordPictureSource(slideNum, placed, img.Path, crop)
 	ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
 		imagePath:       img.Path,
 		mediaFileName:   mediaFileName,
@@ -706,6 +707,7 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 	// The same precedence applies to the text size the placeholder declares
 	// and to the layout's <p:hf> flags (go-slide-creator-sx8m7).
 	sizes := footerPlaceholderSizes(masterData)
+	styles := footerPlaceholderStyles(masterData)
 	var hidePageNumber, hideLeftFooter, artworkNumber bool
 	layoutPath := fmt.Sprintf(PatternSlideLayoutXML, layoutID)
 	if layoutData, err := ctx.readFileWithSyntheticFallback(layoutPath); err == nil {
@@ -719,14 +721,17 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 		for key, size := range footerPlaceholderSizes(layoutData) {
 			sizes[key] = size
 		}
+		mergeFooterStyles(styles, footerPlaceholderStyles(layoutData))
 		hidePageNumber, hideLeftFooter = footerHiddenByLayout(layoutData)
 	}
-	for key, size := range sizes {
-		if pos := allPositions[key]; pos != nil {
-			sized := *pos
-			sized.fontSize = size
-			allPositions[key] = &sized
+	for key, pos := range allPositions {
+		size, st := sizes[key], styles[key]
+		if pos == nil || (size == 0 && st == (footerStyle{})) {
+			continue
 		}
+		styled := *pos
+		styled.fontSize, styled.ink, styled.align = size, st.ink, st.align
+		allPositions[key] = &styled
 	}
 
 	positions := resolveFooterPositionsOnSlide(allPositions, ctx.slideWidth, ctx.slideHeight)
@@ -753,6 +758,22 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 		slog.Int("footer_position_count", len(positions)),
 	)
 	return positions
+}
+
+// mergeFooterStyles lays a layout's declared footer styles over the master's,
+// field by field: a layout that sets only the colour keeps the master's
+// alignment.
+func mergeFooterStyles(base, over map[string]footerStyle) {
+	for key, st := range over {
+		merged := base[key]
+		if st.ink != (footerInk{}) {
+			merged.ink = st.ink
+		}
+		if st.align != "" {
+			merged.align = st.align
+		}
+		base[key] = merged
+	}
 }
 
 // parseLayoutFooterPositions extracts footer placeholder positions from layout XML.

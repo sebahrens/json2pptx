@@ -264,7 +264,7 @@ func renderOnboardPreviews(reader *template.Reader, o onboardOptions, w, h int64
 	if o.NoPreview {
 		return 0, "Previews were skipped (--no-preview): the sheet shows slot wireframes only."
 	}
-	layouts, err := template.ParseLayouts(reader)
+	layouts, err := layoutpreview.ParseLayouts(reader)
 	if err != nil {
 		return 0, "Previews skipped: " + err.Error()
 	}

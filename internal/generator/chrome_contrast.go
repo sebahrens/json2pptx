@@ -2,6 +2,7 @@ package generator
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -69,9 +70,53 @@ type chromeVerdict struct {
 // the contrast pass; a canvas that is a gradient, photo or otherwise unknown
 // makes no verdict (go-slide-creator-6td35).
 func chromeTextColor(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slideIndex int) chromeVerdict {
+	return chromeTextColorInks(layoutXML, masterXML, themeColors, slideW, slideH, slideIndex, nil)
+}
+
+// chromeTextColorInks is chromeTextColor for a layout whose footer placeholders
+// declare their own text colours (go-slide-creator-ruub9): the colours the
+// chrome will be drawn in are the ones checked, not the default tx1. The first
+// declared ink that fails decides; no declared ink checks the default.
+func chromeTextColorInks(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slideIndex int, inks []footerInk) chromeVerdict {
 	bgHex := inheritedTemplateBackgroundHex(layoutXML, masterXML, themeColors, slideW, slideH)
-	defaultHex := resolveSchemeColorMapped(chromeDefaultScheme, template.ParseLayoutColorMapOverride(layoutXML), themeColors)
-	return chromeColorVerdict(bgHex, defaultHex, themeColors, slideIndex)
+	override := template.ParseLayoutColorMapOverride(layoutXML)
+	if len(inks) == 0 {
+		inks = []footerInk{{}}
+	}
+	var verdict chromeVerdict
+	for _, ink := range inks {
+		verdict = chromeColorVerdict(bgHex, inkHex(ink, override, themeColors), themeColors, slideIndex)
+		if verdict.hex != "" || verdict.unfixable {
+			return verdict
+		}
+	}
+	return verdict
+}
+
+// inkHex resolves a footer ink to hex through the layout's colour map; the
+// zero ink is the default chrome scheme colour.
+func inkHex(ink footerInk, override map[string]string, themeColors []types.ThemeColor) string {
+	switch {
+	case ink.hex != "":
+		return "#" + ink.hex
+	case ink.scheme != "":
+		return resolveSchemeColorMapped(ink.scheme, override, themeColors)
+	}
+	return resolveSchemeColorMapped(chromeDefaultScheme, override, themeColors)
+}
+
+// footerInksOf lists the distinct text colours a layout's footer slots declare,
+// in dt, ftr, sldNum order.
+func footerInksOf(positions map[string]*transformXML) []footerInk {
+	var inks []footerInk
+	for _, key := range []string{"type:dt", "type:ftr", "type:sldNum"} {
+		pos := positions[key]
+		if pos == nil || pos.ink == (footerInk{}) || slices.Contains(inks, pos.ink) {
+			continue
+		}
+		inks = append(inks, pos.ink)
+	}
+	return inks
 }
 
 // PredictChromeContrast exposes the renderer's exact chrome decision to
@@ -131,19 +176,7 @@ func (ctx *singlePassContext) chromeTextColorForLayout(layoutID string, slideInd
 	if layoutID == "" {
 		return ""
 	}
-	if ctx.chromeColorCache == nil {
-		ctx.chromeColorCache = map[string]chromeVerdict{}
-	}
-	verdict, ok := ctx.chromeColorCache[layoutID]
-	if !ok {
-		layoutData, err := ctx.readLayoutFile(layoutID)
-		if err != nil {
-			ctx.chromeColorCache[layoutID] = chromeVerdict{}
-			return ""
-		}
-		verdict = chromeTextColor(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex)
-		ctx.chromeColorCache[layoutID] = verdict
-	}
+	verdict := ctx.chromeVerdictForLayout(layoutID, slideIndex)
 	switch {
 	case verdict.swap != nil:
 		// Every slide that shows the chrome gets its own finding: the decision is
@@ -158,4 +191,26 @@ func (ctx *singlePassContext) chromeTextColorForLayout(layoutID string, slideInd
 			slideIndex+1, layoutID, verdict.ratio, verdict.bgHex))
 	}
 	return verdict.hex
+}
+
+// chromeVerdictForLayout is the memoized chrome-contrast verdict of a layout,
+// without recording anything.
+func (ctx *singlePassContext) chromeVerdictForLayout(layoutID string, slideIndex int) chromeVerdict {
+	if layoutID == "" {
+		return chromeVerdict{}
+	}
+	if ctx.chromeColorCache == nil {
+		ctx.chromeColorCache = map[string]chromeVerdict{}
+	}
+	verdict, ok := ctx.chromeColorCache[layoutID]
+	if !ok {
+		layoutData, err := ctx.readLayoutFile(layoutID)
+		if err != nil {
+			ctx.chromeColorCache[layoutID] = chromeVerdict{}
+			return chromeVerdict{}
+		}
+		verdict = chromeTextColorInks(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex, footerInksOf(ctx.getFooterPositionsForLayout(layoutID)))
+		ctx.chromeColorCache[layoutID] = verdict
+	}
+	return verdict
 }
