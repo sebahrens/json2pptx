@@ -612,6 +612,28 @@ var codeMetas = []patterns.FindingMeta{
 		},
 		RelatedCodes: []string{CodeTemplateNotFound},
 	},
+	{
+		Code:        CodeTemplatesDirMissing,
+		Summary:     "A templates directory named by the operator's configuration does not exist.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "`json2pptx config show` finds a templates directory set by a flag, an environment variable or the config file that is not on disk; templates in it are not offered. A directory chosen by the OS layout is not reported.",
+		RemediationSteps: []string{
+			"Create the directory, or correct the --templates-dir flag, the environment variable or the config-file entry that names it.",
+			"Run `json2pptx config show` again to confirm the warning is gone.",
+		},
+		RelatedCodes: []string{CodeTemplatesDir, CodeDefaultTemplateMissing},
+	},
+	{
+		Code:        CodeDefaultTemplateMissing,
+		Summary:     "The configured default template resolves in no templates directory.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "`json2pptx config show` finds a default_template that matches no template in any configured templates directory or the bundled set.",
+		RemediationSteps: []string{
+			"Name a template that list_templates offers, or add the missing .pptx to a templates directory.",
+			"Run `json2pptx config show` again to confirm the warning is gone.",
+		},
+		RelatedCodes: []string{CodeTemplateNotFound, CodeTemplatesDirMissing},
+	},
 
 	// ---- Resource family — file and asset lookup failures ----
 

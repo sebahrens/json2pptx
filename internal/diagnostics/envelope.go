@@ -544,6 +544,7 @@ var classifyMap = func() map[string]Namespace {
 		CodeSemanticRhythmContinuationSplit)
 	add(NamespaceTemplate,
 		CodeTemplateNotFound, CodeTemplateError, CodeTemplatesDir,
+		CodeTemplatesDirMissing, CodeDefaultTemplateMissing,
 		CodeTemplateMetadataParse, CodeTemplateMetadataVersion,
 		CodeTemplateAspectRatioInvalid, CodeTemplateLayoutHintInvalid,
 		CodeTemplateGridInvalid, CodeTemplateSectionNumberNaming,
