@@ -553,9 +553,18 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 			return r
 		}
 	}
-	// Nothing fits: keep the first (default or authored) sizes, so an
-	// overflowing payload is not also set smaller before it is shrunk.
-	return measure(steps[0])
+	// Nothing fits: keep the default (or authored) sizes, so an overflowing
+	// payload is not also set smaller before it is shrunk. This is the step
+	// the ladder starts from, not its first entry: the grown steps are
+	// prepended, and an overflowing payload set at the largest of them
+	// overflows further and is never refused for tiny text.
+	return measure(stylishDefaultStep(ovr))
+}
+
+// stylishDefaultStep is the authored or default size pair the ladder starts
+// from before any grown step is prepended.
+func stylishDefaultStep(ovr *StylishPanelsOverrides) stylishStep {
+	return stylishStep{ResolveSize(ovr.HeaderSize, sizeHeaderPt), ResolveSize(ovr.BodySize, scaleSubheadPt)}
 }
 
 // stylishPanelsSteps lists the type steps to try, largest first: the authored
@@ -563,7 +572,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 // grows type, the larger steps sparse panels may take.
 func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) []stylishStep {
 	type step = stylishStep
-	steps := []step{{ResolveSize(ovr.HeaderSize, sizeHeaderPt), ResolveSize(ovr.BodySize, scaleSubheadPt)}}
+	steps := []step{stylishDefaultStep(ovr)}
 	if ovr.BodySize == 0 {
 		steps = append(steps, step{steps[0].header, scaleBodyPt})
 	}

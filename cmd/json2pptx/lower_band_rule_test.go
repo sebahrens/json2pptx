@@ -84,8 +84,13 @@ func TestAThinBlockOverAnEmptyLowerThirdIsReported(t *testing.T) {
 			deck := PresentationInput{TypeScale: "compact", Slides: []SlideInput{titledPatternSlide(tc.pattern, json.RawMessage(tc.values))}}
 			applyTypeScaleDefaults(&deck)
 			got := codesAt(t, tpl, deck, "/slides/0")
-			if got[patterns.ErrCodeSlideUnderused]+got[patterns.ErrCodeVerticalImbalance] == 0 {
-				t.Errorf("%s: %s: no SLIDE_UNDERUSED or VERTICAL_IMBALANCE: the slide scores 100 over an empty lower third (findings %v)", tpl, tc.name, got)
+			// A block the placement policy now composes sits between two empty
+			// bands rather than over one, so it is named by EXHIBIT_FLOATING, a
+			// composition fault that costs 25 points (go-slide-creator-5q717,
+			// yhzxt); that is as loud as the lower-third finding the rule asked
+			// for, and the slide no longer scores 100 silently.
+			if got[patterns.ErrCodeSlideUnderused]+got[patterns.ErrCodeVerticalImbalance]+got[patterns.ErrCodeExhibitFloating] == 0 {
+				t.Errorf("%s: %s: no SLIDE_UNDERUSED, VERTICAL_IMBALANCE or EXHIBIT_FLOATING: the slide scores 100 over an empty lower third (findings %v)", tpl, tc.name, got)
 				continue
 			}
 			if got[patterns.ErrCodeSlideUnderused] > 1 {
