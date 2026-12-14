@@ -95,7 +95,7 @@ const (
 	// less: set at the optical centre it then leaves about a seventh of the
 	// area above it and a sixth under it, the margins a dense block has.
 	// Its rows grow at most composeBandMaxScale, the same limit a band has.
-	composeZoomFill = 0.70
+	composeZoomFill = 0.78
 	// composeZoomTwoStepMin is the row growth from which the exhibit's type
 	// may take two steps instead of one (12→18pt is 1.5x): type follows the
 	// rows, it does not outgrow them.
@@ -108,7 +108,15 @@ const (
 	// composeZoomAirMax is how far the rows grow when no type step fits them:
 	// taller rows around unchanged text are only air, and a filled tile grown
 	// further reads as an empty box (go-slide-creator-wntyw).
-	composeZoomAirMax = 1.35
+	composeZoomAirMax = 1.5
+	// composeZoomMaxScale is how far the rows of a zoomed exhibit may grow
+	// when the type steps up with them: a box whose text grows is a larger
+	// card, not an empty panel, so the 1.6x of a box that only gains air does
+	// not bind it (W19AUTOFIT: card-grid of two covered 38% of the frame).
+	composeZoomMaxScale = 2.4
+	// composeZoomNestedAirMax is the row growth of a block whose type cannot
+	// step at all.
+	composeZoomNestedAirMax = 2.2
 	// composeZoomLabelWords: under a zoom step a one-line paragraph of up to
 	// this many words stays on its line (the one-step policy holds
 	// ComposeLabelMaxWords): a sublabel or caption stepped past its box wraps
@@ -280,6 +288,7 @@ func resolveComposed(grid *Grid, alloc *pptx.ShapeIDAllocator) (*ResolveResult, 
 	chosen, plan = bandScaled(grid, chosen, plan, fill)
 	chosen, plan = zoomScaled(grid, chosen, plan, fill)
 	chosen, plan = loneFigureScaled(grid, chosen, plan)
+	chosen, plan = loneLabelsScaled(grid, chosen, plan)
 	return resolveGrid(grownLoneRow(chosen, plan), alloc, plan)
 }
 
@@ -309,6 +318,35 @@ func loneFigureScaled(grid, chosen *Grid, plan *composePlan) (*Grid, *composePla
 	return chosen, plan
 }
 
+// loneLabelsScaled raises the captions of a lone KPI row (Grid.ComposeGrow)
+// up the zoom ladder (12→18pt) while they fit: a strip whose values are held
+// by the width of their columns spends the free height on readable captions
+// instead of leaving 12pt text on a slide of air. The figures keep the growth
+// the plan settled on; the first row growth at which the stepped captions fit
+// their cells without breaking a word is taken.
+func loneLabelsScaled(grid, chosen *Grid, plan *composePlan) (*Grid, *composePlan) {
+	if !grid.ComposeGrow || plan == nil {
+		return chosen, plan
+	}
+	for _, steps := range []int{2, 1} {
+		sizes := zoomStep(grid, steps)
+		if len(sizes) == 0 || maps.Equal(sizes, plan.sizes) {
+			continue
+		}
+		for _, k := range composeRowScales {
+			trial := &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: composeZoomLabelWords}
+			_, err := resolveGrid(scaledGrid(grid, k), pptx.NewShapeIDAllocator(nil), trial)
+			if err != nil || trial.brokenToken {
+				break
+			}
+			if trial.worst <= composeFitMargin {
+				return scaledGrid(grid, k), &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: composeZoomLabelWords}
+			}
+		}
+	}
+	return chosen, plan
+}
+
 // zoomScaled returns the grid and plan of a sparse full-slide exhibit
 // (Grid.ComposeZoom) scaled as a whole towards composeZoomFill of its area:
 // the rows grow by one factor (at most composeBandMaxScale) and the type
@@ -326,7 +364,7 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 	}
 	// A block already near the target keeps its rows: its type may still
 	// take a step the rows as they are have room for.
-	k := math.Max(math.Min(composeZoomFill/fill, composeBandMaxScale), 1)
+	k := math.Max(math.Min(composeZoomFill/fill, composeZoomMaxScale), 1)
 	if k <= plan.rowScale {
 		return chosen, plan
 	}
@@ -364,7 +402,13 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 			return scaledGrid(grid, top), &composePlan{place: true, sizes: s.sizes, rowScale: top, figureScale: s.figures}
 		}
 	}
-	k = math.Min(k, composeZoomAirMax)
+	air := composeZoomAirMax
+	if len(wordLevels(grid)) == 0 {
+		// Nothing here can step (the text sits in nested cards that carry
+		// their own sizes): the only way to use the frame is taller cards.
+		air = composeZoomNestedAirMax
+	}
+	k = math.Min(k, air)
 	if k <= math.Max(plan.rowScale, 1) {
 		return chosen, plan
 	}

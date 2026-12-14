@@ -67,7 +67,10 @@ var sparseFillCases = []sparseFillCase{
 	// umknm, nealj, 9wd7b): short, typical, not dense.
 	{name: "pillars of five, one bullet each", pattern: "stylish-panels",
 		values:   `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
-		minShare: 0.4, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+		// 14pt: the 18pt bullets of the old step sat under 18pt headings
+		// (TYPE_HIERARCHY_FLAT); five narrow columns hold no 24pt heading, so
+		// the step is 18pt headings over 14pt bullets (W19AUTOFIT).
+		minShare: 0.4, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},
 	{name: "comparison of three rows", pattern: "comparison-2col",
 		values:   `{"headers":["Today","Target model"],"rows":[{"left":"Unit accountants report up a unit line","right":"Most accountants move to global services"},{"left":"Controllers produce the numbers","right":"Controllers become business partners"},{"left":"Each unit runs its own way of working","right":"New roles: process owner, service lead, data steward"}]}`,
 		minShare: 0.5, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},

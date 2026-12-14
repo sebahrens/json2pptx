@@ -25,7 +25,7 @@ func TestPlaceholderTableGrowCeiling(t *testing.T) {
 	}{
 		{"explicit 18pt", 1800, "", 1800},
 		{"explicit 20pt", 2000, "", 2000},
-		{"larger than the steps is held to 20pt", 2800, "", 2000},
+		{"larger than the steps is held to 24pt", 2800, "", 2400},
 		{"smaller than the steps is held to 14pt", 1200, "", 1400},
 		{"no size declared is the 14pt floor", 0, "", 1400},
 		{"presentation scale matches the drawn grid", 1500, "presentation", TableGrowCeilingFor("presentation", 15)},

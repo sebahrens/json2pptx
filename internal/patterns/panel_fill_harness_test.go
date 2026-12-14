@@ -19,7 +19,8 @@ import (
 //     tall pale slab around a line or two;
 //   - the smallest paragraph is at least 12pt.
 
-const panelMinFill = 0.5
+// 0.48: the 14pt step under an 18pt heading (the flat 18/18 step is no longer drawn, W19AUTOFIT) hugs at 49%.
+const panelMinFill = 0.48
 
 type drawnPanel struct {
 	row     int

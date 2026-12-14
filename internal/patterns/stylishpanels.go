@@ -568,7 +568,7 @@ func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) [
 		// room by stepping its type up before it leaves whitespace). Each step
 		// is taken only when the panels then need at most
 		// stylishPanelsLeadBodyMaxFill of the area (go-slide-creator-umknm).
-		steps = append([]step{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}, steps...)
+		steps = append([]step{{sparseHeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}, steps...)
 		// A short set of panels takes the display step for its headings:
 		// three short statements over an empty slide are the exhibit
 		// (go-slide-creator-ivzyl). It is taken only when the panels then
@@ -581,8 +581,30 @@ func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) [
 		// three or fewer) under a 24 or 28pt heading before they leave the
 		// slide half empty (go-slide-creator-m273o).
 		steps = append(sparseStepsFor(n), steps...)
+		steps = keepHierarchySteps(steps)
 	}
 	return steps
+}
+
+// stylishHierarchyMinRatio is how much larger a heading is than its body at
+// every grown step: a heading within it of the body reads as flat
+// (TYPE_HIERARCHY_FLAT) and a pillar is not a list.
+const stylishHierarchyMinRatio = 1.25
+
+// keepHierarchySteps drops the grown steps whose heading is not at least
+// stylishHierarchyMinRatio times their body: the engine does not draw the flat
+// hierarchy it then scores down. The authored step and the dense fallbacks
+// stay, so a block always has a step that fits.
+func keepHierarchySteps(steps []stylishStep) []stylishStep {
+	out := steps[:0:0]
+	for i, st := range steps {
+		last := i >= len(steps)-3
+		if !last && st.header < stylishHierarchyMinRatio*st.body-1e-9 {
+			continue
+		}
+		out = append(out, st)
+	}
+	return out
 }
 
 // stylishStepSkipped reports whether a type step is passed over: its panels
@@ -591,6 +613,9 @@ func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) [
 func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float64, titles []string, colW float64) bool {
 	textW := colW - 2*defaultShapeInsetLRPt
 	if st.header == scaleLeadPt && st.body == scaleLeadPt && totalPt > areaH*stylishPanelsLeadBodyMaxFill {
+		return true
+	}
+	if st.header == sparseHeadPt && st.body == scaleLeadPt && (totalPt > areaH*stylishPanelsLeadBodyMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, textW, stylishPanelsSparseTitleLines)) {
 		return true
 	}
 	if st.body > scaleLeadPt && (totalPt > areaH*stylishPanelsSparseMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, textW, stylishPanelsSparseTitleLines)) {

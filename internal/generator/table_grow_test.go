@@ -87,8 +87,8 @@ func TestPlaceholderTableGrowsTowardsPlaceholderTextAndHangsFromTop(t *testing.T
 	// (go-slide-creator-jbugk): 20pt placeholder text allows 20pt tables, and a
 	// larger placeholder size is held to that step.
 	ceiling := placeholderTableGrowCeiling(2000, "")
-	if ceiling != 2000 || placeholderTableGrowCeiling(2800, "") != 2000 {
-		t.Fatalf("20pt placeholder text should allow 20pt tables (and 28pt text no more), got %d / %d", ceiling, placeholderTableGrowCeiling(2800, ""))
+	if ceiling != 2000 || placeholderTableGrowCeiling(2800, "") != 2400 {
+		t.Fatalf("20pt placeholder text should allow 20pt tables (and 28pt text the 24pt top), got %d / %d", ceiling, placeholderTableGrowCeiling(2800, ""))
 	}
 	grown, err := PopulateTableInShape(growTestTable(5), ph, nil, nil, false, ceiling)
 	if err != nil {

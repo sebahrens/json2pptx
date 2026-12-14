@@ -39,7 +39,7 @@ const (
 )
 
 // tableGrowSteps are the body sizes (hundredths of a point) a table may grow to.
-var tableGrowSteps = []int{1400, 1600, 1800, 2000}
+var tableGrowSteps = []int{1400, 1600, 1800, 2000, 2200, 2400}
 
 // TableGrowCeiling is the largest body size (hundredths of a point) a grid
 // table grows to under a grid type scale: 14pt for "comfortable", 16pt for
