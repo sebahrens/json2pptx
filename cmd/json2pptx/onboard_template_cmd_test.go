@@ -63,7 +63,7 @@ func TestOnboardTemplateDraftCheckApply(t *testing.T) {
 
 	// --apply embeds the catalog and the engine validates it.
 	buf.Reset()
-	if err := runOnboard(onboardOptions{TemplatePath: tpl, OutDir: out, NoPreview: true, Apply: true}, &buf); err != nil {
+	if err := runOnboard(onboardOptions{TemplatePath: tpl, OutDir: out, NoPreview: true, Apply: true, AcceptUnreviewed: true}, &buf); err != nil {
 		t.Fatal(err)
 	}
 	r, err := template.OpenTemplate(tpl)

@@ -23,10 +23,17 @@ type onboardOptions struct {
 	TemplatePath string
 	OutDir       string
 	Apply        bool
-	Check        bool
-	NoPreview    bool
-	DPI          int
-	JSON         bool
+	// Output is where --apply writes the template with the catalog embedded
+	// (default: TemplatePath, in place), so the designer's original stays
+	// untouched (go-slide-creator-v5y2n).
+	Output string
+	// AcceptUnreviewed lets --apply embed entries a person has not reviewed
+	// (go-slide-creator-xw59c).
+	AcceptUnreviewed bool
+	Check            bool
+	NoPreview        bool
+	DPI              int
+	JSON             bool
 	// LayoutMap is the file --layout-map verifies and stores beside the
 	// template; LayoutMapDraft is where --layout-map-draft writes the draft
 	// (go-slide-creator-bmuwc).
@@ -51,15 +58,20 @@ type onboardResult struct {
 	Previews     int                  `json:"previews_rendered"`
 	PreviewNote  string               `json:"preview_note,omitempty"`
 	Applied      bool                 `json:"applied"`
+	Output       string               `json:"output,omitempty"`
+	Unreviewed   []string             `json:"unreviewed_embedded,omitempty"`
 	Check        *onboard.CheckResult `json:"check,omitempty"`
 }
 
 func runOnboardTemplate() error {
 	fs := flag.NewFlagSet("onboard-template", flag.ContinueOnError)
+	_ = metadataFlag(fs)
 	var o onboardOptions
 	fs.StringVar(&o.OutDir, "out", "./onboarding", "Output directory for the draft sidecar and the contact sheet")
-	fs.BoolVar(&o.Apply, "apply", false, "Embed the reviewed draft into the template's metadata part (ppt/go-slide-creator-metadata.json), in place")
+	fs.BoolVar(&o.Apply, "apply", false, "Embed the reviewed draft into the template's metadata part (ppt/go-slide-creator-metadata.json), in place or into --output; refuses while entries still need review unless --accept-unreviewed")
 	apply2 := fs.Bool("write", false, "Alias of --apply")
+	fs.StringVar(&o.Output, "output", "", "With --apply: write the template with the catalog embedded to this file instead of replacing the input (the original stays untouched)")
+	fs.BoolVar(&o.AcceptUnreviewed, "accept-unreviewed", false, "With --apply: embed entries that still need review (low confidence, unclassified) instead of refusing; they are not marked reviewed")
 	fs.BoolVar(&o.Check, "check", false, "Write nothing; exit non-zero when the template has layouts its embedded catalog does not describe")
 	fs.BoolVar(&o.NoPreview, "no-preview", false, "Skip the LibreOffice render; the contact sheet is wireframes only")
 	fs.IntVar(&o.DPI, "dpi", 72, "DPI of the preview render")
@@ -80,6 +92,9 @@ func runOnboardTemplate() error {
 	o.Apply = o.Apply || *apply2
 	if o.Check && o.Apply {
 		return cliInvalidArg("onboard-template: --check writes nothing and cannot be combined with --apply")
+	}
+	if (o.Output != "" || o.AcceptUnreviewed) && !o.Apply {
+		return cliInvalidArg("onboard-template: --output and --accept-unreviewed apply to --apply only")
 	}
 	if o.LayoutMap != "" || o.LayoutMapDraft != "" {
 		if o.Check || o.Apply || (o.LayoutMap != "" && o.LayoutMapDraft != "") {
@@ -185,21 +200,61 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 	res.ContactSheet = filepath.Join(sheetDir, "index.html")
 
 	if o.Apply {
-		if err := onboard.EmbedHints(o.TemplatePath, o.TemplatePath, draft.LayoutHints); err != nil {
-			return fmt.Errorf("apply: %w", err)
+		if err := applyOnboard(o, draft, sidecar, &res, stdout); err != nil {
+			return err
 		}
-		rr, err := template.OpenTemplate(o.TemplatePath)
-		if err != nil {
-			return fmt.Errorf("apply: reopen template: %w", err)
-		}
-		v := template.ValidateTemplateMetadata(rr, false)
-		_ = rr.Close()
-		if !v.Valid {
-			return fmt.Errorf("apply: the embedded catalog fails metadata validation: %s", strings.Join(v.AllIssues(), "; "))
-		}
-		res.Applied = true
 	}
 	return printOnboard(stdout, o, &res, draft)
+}
+
+// applyOnboard embeds the drafted catalog into the template (or into
+// --output), refusing while entries still need review.
+func applyOnboard(o onboardOptions, draft *onboard.Draft, sidecar string, res *onboardResult, stdout io.Writer) error {
+	dst := o.TemplatePath
+	if o.Output != "" {
+		dst = o.Output
+	}
+	if pending := unreviewedForApply(draft); len(pending) > 0 && !o.AcceptUnreviewed {
+		_ = printOnboard(stdout, o, res, draft)
+		return cliInvalidArg("onboard-template --apply: %d layout(s) still need review and nothing was embedded: %s. "+
+			"Review %s (mark entries \"reviewed\": true) and re-run, or pass --accept-unreviewed to embed the draft as it stands",
+			len(pending), strings.Join(pending, ", "), sidecar)
+	}
+	if err := onboard.EmbedHints(o.TemplatePath, dst, draft.LayoutHints); err != nil {
+		return fmt.Errorf("apply: %w", err)
+	}
+	res.Output = dst
+	rr, err := template.OpenTemplate(dst)
+	if err != nil {
+		return fmt.Errorf("apply: reopen template: %w", err)
+	}
+	v := template.ValidateTemplateMetadata(rr, false)
+	_ = rr.Close()
+	if !v.Valid {
+		return fmt.Errorf("apply: the embedded catalog fails metadata validation: %s", strings.Join(v.AllIssues(), "; "))
+	}
+	res.Applied = true
+	if o.AcceptUnreviewed {
+		res.Unreviewed = unreviewedForApply(draft)
+	}
+	return nil
+}
+
+// unreviewedForApply lists the layouts --apply must not embed silently: those
+// the draft flags for review or as unclassified. Entries marked "reviewed":
+// true never appear in either list.
+func unreviewedForApply(d *onboard.Draft) []string {
+	seen := map[string]bool{}
+	var ids []string
+	for _, list := range [][]onboard.ReviewItem{d.Unclassified, d.Review} {
+		for _, it := range list {
+			if it.LayoutID != "" && !seen[it.LayoutID] {
+				seen[it.LayoutID] = true
+				ids = append(ids, it.LayoutID)
+			}
+		}
+	}
+	return ids
 }
 
 // renderOnboardPreviews renders every layout through the layout preview
@@ -292,7 +347,14 @@ func printOnboard(w io.Writer, o onboardOptions, res *onboardResult, _ *onboard.
 		fmt.Fprintf(&b, "  to review (%d); see the sheet and %s\n", len(res.Review), onboardSidecarName)
 	}
 	if res.Applied {
-		fmt.Fprintf(&b, "  applied: layout_hints embedded in %s and validated\n", res.Template)
+		dst := res.Template
+		if res.Output != "" {
+			dst = res.Output
+		}
+		fmt.Fprintf(&b, "  applied: layout_hints embedded in %s and validated\n", dst)
+		if len(res.Unreviewed) > 0 {
+			fmt.Fprintf(&b, "  warning: %d embedded layout(s) were not reviewed (--accept-unreviewed): %s\n", len(res.Unreviewed), strings.Join(res.Unreviewed, ", "))
+		}
 	} else {
 		fmt.Fprintf(&b, "  review the sheet, mark entries \"reviewed\": true, then re-run with --apply\n")
 	}

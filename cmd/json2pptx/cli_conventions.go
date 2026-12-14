@@ -235,7 +235,7 @@ func cliParse(fs *flag.FlagSet, args []string) error {
 		return err
 	}
 	cliParseFailed = false
-	return nil
+	return applyMetadataFlag(fs)
 }
 
 func cliParseArgs(fs *flag.FlagSet, args []string) error {

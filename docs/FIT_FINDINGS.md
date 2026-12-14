@@ -4318,6 +4318,14 @@ A template metadata grid value is out of range and is ignored.
 - **When emitted:** validate-template finds a grid key outside its accepted range: margin_pct 0-25, columns 0-24, gutter_pt 0-72, title_gap_pt 0-144. The engine ignores that key and applies its default (placeholder-derived margin, 12 columns, 8pt gutter, 18pt title gap).
 - **Action:** Set the key inside its range in the template metadata's grid block, or remove it to take the engine default.
 
+### `TEMPLATE_LAYOUTMAP_STALE`
+
+A layout-map sidecar exists for the template but is ignored, so its never-list and stored layout map are not in force.
+
+- **Severity:** review
+- **When emitted:** Template analysis finds a <template>.layoutmap.json (beside the template, or in JSON2PPTX_LAYOUTMAP_DIR or the config layoutmaps/ directory) that was verified against different layouts than the file now has (its template_sha256 and layout_fingerprint both differ), or that cannot be read. Every layout the reviewer excluded is selectable again.
+- **Action:** If the template legitimately changed, re-run json2pptx onboard-template <template.pptx> --layout-map <file> to verify the entries against the new file and store them again. If only the file was re-saved, restore the original or re-run the same command; a re-save that keeps the layouts unchanged does not trigger this finding.
+
 ### `TEMPLATE_LAYOUT_HINT_INVALID`
 
 A layout hint in the metadata is malformed or contradicts the template's layouts.

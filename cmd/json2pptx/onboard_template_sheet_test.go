@@ -124,7 +124,7 @@ func TestOnboardTemplateLargeFixturePagesReviewedAndCheck(t *testing.T) {
 	}
 
 	// --apply then --check passes.
-	if err := runOnboard(onboardOptions{TemplatePath: tpl, OutDir: out, NoPreview: true, Apply: true}, &bytes.Buffer{}); err != nil {
+	if err := runOnboard(onboardOptions{TemplatePath: tpl, OutDir: out, NoPreview: true, Apply: true, AcceptUnreviewed: true}, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	if err := runOnboard(onboardOptions{TemplatePath: tpl, Check: true}, &bytes.Buffer{}); err != nil {

@@ -17,7 +17,7 @@ import (
 func runGetStarted() error {
 	fs := flag.NewFlagSet("get-started", flag.ContinueOnError)
 
-	task := fs.String("task", "", "Task scope: brief (new deck, default), revise (modify existing deck), validate-only (validate JSON without generating)")
+	task := fs.String("task", "", getStartedTaskHelp())
 	tool := fs.String("tool", "", "An MCP tool name: print its full description, input schema and CLI command instead of a workflow (MCP get_started tool:\"<name>\")")
 	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates (reported in the runtime block)")
 	outputDir := fs.String("output", "", "Directory decks are written to (reported in the runtime block)")

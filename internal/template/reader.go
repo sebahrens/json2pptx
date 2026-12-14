@@ -111,6 +111,13 @@ func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 		return nil, fmt.Errorf("failed to calculate template hash: %w", err)
 	}
 
+	// A metadata sidecar changes what the template means: it is part of the
+	// identity every cache keyed by this hash relies on.
+	if d := sidecarDigest(path); d != "" {
+		sum := sha256.Sum256([]byte(hash + d))
+		hash = hex.EncodeToString(sum[:])
+	}
+
 	// Open as ZIP archive
 	zipReader, err := zip.OpenReader(path)
 	if err != nil {

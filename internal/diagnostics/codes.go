@@ -46,6 +46,10 @@ const (
 	CodeTemplateLayoutHintInvalid   Code = "TEMPLATE_LAYOUT_HINT_INVALID"
 	CodeTemplateGridInvalid         Code = "TEMPLATE_GRID_INVALID"
 	CodeTemplateSectionNumberNaming Code = "TEMPLATE_SECTION_NUMBER_NAMING"
+	// CodeTemplateLayoutmapStale: a <template>.layoutmap.json sidecar exists
+	// but is ignored (it describes another version of the file, or cannot be
+	// read), so the never-list and stored layout map are not in force.
+	CodeTemplateLayoutmapStale Code = "TEMPLATE_LAYOUTMAP_STALE"
 )
 
 // Resource family — file and asset lookup failures.
@@ -257,6 +261,7 @@ func AllCodes() []Code {
 		CodeTemplateLayoutHintInvalid,
 		CodeTemplateGridInvalid,
 		CodeTemplateSectionNumberNaming,
+		CodeTemplateLayoutmapStale,
 		// Resource
 		CodeFileNotFound,
 		CodeStyleNotFound,

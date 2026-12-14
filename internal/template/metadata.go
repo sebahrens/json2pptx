@@ -1,7 +1,6 @@
 package template
 
 import (
-	"encoding/json"
 	"fmt"
 	"slices"
 	"strconv"
@@ -45,40 +44,12 @@ func (e *MetadataVersionError) Error() string {
 }
 
 // ParseMetadata reads and parses template metadata from a PPTX reader.
-// Returns nil (without error) if no metadata file is present.
+// The embedded part and any sidecar (see metadata_sidecar.go) are merged, the
+// sidecar winning. Returns nil (without error) if neither is present.
 // Returns error if metadata is present but malformed or has unsupported version.
 func ParseMetadata(reader *Reader) (*types.TemplateMetadata, error) {
-	// Check if metadata file exists
-	if !reader.hasFile(MetadataFilePath) {
-		return nil, nil // No metadata - this is OK
-	}
-
-	// Read the metadata file
-	data, err := reader.ReadFile(MetadataFilePath)
-	if err != nil {
-		return nil, &MetadataParseError{
-			Path:    MetadataFilePath,
-			Message: "failed to read metadata file",
-			Cause:   err,
-		}
-	}
-
-	// Parse JSON
-	var metadata types.TemplateMetadata
-	if err := json.Unmarshal(data, &metadata); err != nil {
-		return nil, &MetadataParseError{
-			Path:    MetadataFilePath,
-			Message: "invalid JSON",
-			Cause:   err,
-		}
-	}
-
-	// Validate version
-	if err := ValidateMetadataVersion(metadata.Version); err != nil {
-		return nil, err
-	}
-
-	return &metadata, nil
+	md, _, err := ParseMetadataSources(reader)
+	return md, err
 }
 
 // ValidateMetadataVersion checks if a version string is supported.
@@ -289,6 +260,10 @@ type ValidationResult struct {
 
 	// Metadata is the parsed metadata (nil if parsing failed).
 	Metadata *types.TemplateMetadata
+	// MetadataSources lists the documents merged into Metadata (embedded part,
+	// sidecars); set only when a sidecar contributed, so a template without
+	// one reports exactly what it always did.
+	MetadataSources []MetadataSource `json:"metadata_sources,omitempty"`
 }
 
 // addError records a critical issue, appending the human-readable message to
@@ -343,7 +318,10 @@ func ValidateTemplateMetadata(reader *Reader, strictMode bool) *ValidationResult
 	}
 
 	// Attempt to parse metadata
-	metadata, err := ParseMetadata(reader)
+	metadata, sources, err := ParseMetadataSources(reader)
+	if hasSidecarSource(sources) {
+		result.MetadataSources = sources
+	}
 	if err != nil {
 		// Classify the error as warning or error based on type
 		switch e := err.(type) {

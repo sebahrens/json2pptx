@@ -150,21 +150,16 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 		hidden = hiddenToolsIn("validate_input preview_presentation_plan")
 		return nil, seq, notes, hidden, true
 	case "onboard-template":
-		seq = []getStartedStep{
-			{Tool: "examine_template", WhenToCall: "First: pass template_path (the .pptx) and base_dir (a directory containing it). Read canonical_coverage: the four content-bearing families (title-slide, section-divider, one-content, qa-closing) must be present, and derivable_layouts[].ready says which of the rest the engine can synthesize. Then read unreached_layouts and draft_layout_map: confirm each entry, fix the rest, set the list as meta.layout_map so those kinds land on those pages."},
-			{Tool: "describe_finding", WhenToCall: "For each finding examine_template reports — TPL.LAYOUT.MISSING_ROLE above all — to learn what the missing role costs and how to fix the template."},
-			{Tool: "list_templates", WhenToCall: "Pass the same template_path to read the file's aspect_ratio, layout_count and table_styles in the shape of a registered template."},
-			{Tool: "render_deck_spec", WhenToCall: "Render a short test DeckSpec (title, section, a content kind, closing) with template_path and base_dir: the template's smoke test before real content.",
+		seq = onboardTemplateSteps(
+			getStartedStep{Tool: "examine_template", WhenToCall: "First: pass template_path (the .pptx) and base_dir (a directory containing it). Read canonical_coverage: the four content-bearing families (title-slide, section-divider, one-content, qa-closing) must be present, and derivable_layouts[].ready says which of the rest the engine can synthesize. Then read unreached_layouts and draft_layout_map: confirm each entry, fix the rest, set the list as meta.layout_map so those kinds land on those pages."},
+			getStartedStep{Tool: "describe_finding", WhenToCall: "For each finding examine_template reports — TPL.LAYOUT.MISSING_ROLE above all — to learn what the missing role costs and how to fix the template."},
+			getStartedStep{Tool: "list_templates", WhenToCall: "Pass the same template_path to read the file's aspect_ratio, layout_count and table_styles in the shape of a registered template."},
+			getStartedStep{Tool: "render_deck_spec", WhenToCall: "Render a short test DeckSpec (title, section, a content kind, closing) with template_path and base_dir: the template's smoke test before real content.",
 				ArgsTemplate: map[string]any{"spec": "<DeckSpec>", "template_path": "<the .pptx>", "base_dir": "<directory containing it>"}},
-			{Tool: "render_deck_thumbnails", WhenToCall: "Render the test deck and LOOK at it: a template can pass every structural check and still put white text on a white band. Then start task=brief with the same template_path.", ArgsTemplate: pptx},
-		}
-		notes = []string{
-			"template_path is how a template the server has NOT registered reaches the engine: examine_template, list_templates and render_deck_spec accept it. The `template` argument takes a registered NAME only.",
-			"CONTAINMENT: template_path is resolved against base_dir (the server's CWD when omitted) and must stay inside it after ~/$ENV expansion and symlink evaluation; a path outside it is refused with INVALID_PATH.",
-			"PERMANENT INSTALL: copying the .pptx into runtime.templates_dir (in this response) registers it live, addressable by file name without .pptx.",
-			"A template missing a canonical family still renders — those slides take the layout their slide type selects — but the deck loses that family's design.",
-			"MANY LAYOUTS (about 20 or more): do not hand-write layout_hints. Run `json2pptx onboard-template <template.pptx> --out onboarding` (CLI, needs filesystem access): it drafts aliases, families, variants, slot labels and a selection policy per layout into onboarding/layout_hints.draft.json and renders a labelled contact sheet (onboarding/contact-sheet/index.html). Review it, set \"reviewed\": true on the entries you checked (re-runs keep them), then re-run with --apply to embed the catalog; `--check` exits non-zero when the template has layouts the catalog does not describe.",
-		}
+			getStartedStep{Tool: "render_deck_thumbnails", WhenToCall: "Render the test deck and LOOK at it: a template can pass every structural check and still put white text on a white band. Then start task=brief with the same template_path.", ArgsTemplate: pptx},
+		)
+		notes = onboardTemplateNotes("examine_template, list_templates and render_deck_spec",
+			"PERMANENT INSTALL: copying the .pptx into runtime.templates_dir (in this response) registers it live, addressable by file name without .pptx.")
 		return nil, seq, notes, nil, true
 	}
 	return nil, nil, nil, nil, false

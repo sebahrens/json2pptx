@@ -153,8 +153,10 @@ func TestOnboardLayoutMapStoresVerifiedEntriesAndDeckUsesThem(t *testing.T) {
 }
 
 func TestStoredLayoutMapIgnoredWhenTemplateChanged(t *testing.T) {
+	// The reference render uses its own copy: template analyses are cached per
+	// path, and the sidecar of the copy under test appears only afterwards.
+	before, _ := renderedLayoutOf(t, storedMapTemplate(t), quoteDeck(t, map[string]any{}))
 	tpl := storedMapTemplate(t)
-	before, _ := renderedLayoutOf(t, tpl, quoteDeck(t, map[string]any{}))
 	err := layoutmapstore.Write(tpl, &layoutmapstore.File{LayoutMap: []layoutmapstore.Entry{
 		{Kind: "quote", Layout: "Two Content", Slots: map[string]string{"quote": "body"}}}})
 	if err != nil {
@@ -162,6 +164,7 @@ func TestStoredLayoutMapIgnoredWhenTemplateChanged(t *testing.T) {
 	}
 	f, _, _ := layoutmapstore.Load(tpl)
 	f.TemplateSHA256 = "0000"
+	f.LayoutFingerprint = "0000" // the layouts differ too: a real change, not a re-save
 	data, _ := json.Marshal(f)
 	if err := os.WriteFile(layoutmapstore.PathFor(tpl), data, 0o644); err != nil {
 		t.Fatal(err)
@@ -172,6 +175,9 @@ func TestStoredLayoutMapIgnoredWhenTemplateChanged(t *testing.T) {
 	}
 	if !hasInfo(diags, "verified against another version") {
 		t.Errorf("no info finding that the stale sidecar was ignored: %+v", diags)
+	}
+	if !hasFinding(diags, "TEMPLATE_LAYOUTMAP_STALE") {
+		t.Errorf("no TEMPLATE_LAYOUTMAP_STALE finding that the sidecar was ignored: %+v", diags)
 	}
 	for _, d := range diags {
 		if d.Severity == "error" && d.Code != "QUALITY_GATE" {
@@ -283,4 +289,38 @@ func TestStoredLayoutMapShowsInSlideKindListing(t *testing.T) {
 	if !strings.Contains(entry.LayoutSlots, "Stored for this template: Two Content (quote=body)") {
 		t.Errorf("layout_slots = %q, want it to name the stored binding", entry.LayoutSlots)
 	}
+}
+
+// A re-save changes the hash, not the layouts: the stored map still steers and
+// nothing is reported (go-slide-creator-48mo0).
+func TestStoredLayoutMapSurvivesAResave(t *testing.T) {
+	before, _ := renderedLayoutOf(t, storedMapTemplate(t), quoteDeck(t, map[string]any{}))
+	tpl := storedMapTemplate(t)
+	err := layoutmapstore.Write(tpl, &layoutmapstore.File{LayoutMap: []layoutmapstore.Entry{
+		{Kind: "quote", Layout: "Two Content", Slots: map[string]string{"quote": "body"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, _, _ := layoutmapstore.Load(tpl)
+	f.TemplateSHA256 = "0000" // another whole-file hash, same layouts
+	data, _ := json.Marshal(f)
+	if err := os.WriteFile(layoutmapstore.PathFor(tpl), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, diags := renderedLayoutOf(t, tpl, quoteDeck(t, map[string]any{}))
+	if got == before {
+		t.Errorf("a re-saved template lost its stored map: the slide still takes %q", got)
+	}
+	if hasFinding(diags, "TEMPLATE_LAYOUTMAP_STALE") || hasInfo(diags, "verified against another version") {
+		t.Errorf("a sidecar still in force must not be reported as ignored: %+v", diags)
+	}
+}
+
+func hasFinding(diags []semanticDiagnostic, code string) bool {
+	for _, d := range diags {
+		if d.Code == code {
+			return true
+		}
+	}
+	return false
 }
