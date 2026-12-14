@@ -33,8 +33,9 @@ func TestLayoutPageListingOffersOnlyFillableBoxesAndNamesTheRest(t *testing.T) {
 			{ID: "body_2", Type: types.PlaceholderBody, Index: 22, FontSize: 1000, MaxChars: 1870, Bounds: inchBox(0.5, 2, 10.7, 5)},
 			{ID: "body_3", Type: types.PlaceholderBody, Index: 28, FontSize: 800, MaxChars: 38, Bounds: inchBox(1.9, 7.67, 5.36, 0.135)},
 			{ID: "body_4", Type: types.PlaceholderBody, Index: 26, FontSize: 800, MaxChars: 11, Bounds: inchBox(8.8, 7.67, 1.56, 0.135)},
-			// A 12pt prompt 0.20in high: its own size is the floor but one line
-			// plus the default insets needs 0.30in, so it is refused too.
+			// A 12pt prompt 0.20in high holds exactly one line at the floor;
+			// one line in a one-line box keeps its size (mbm0x), so it is
+			// offered.
 			{ID: "body_5", Type: types.PlaceholderBody, Index: 29, FontSize: 1200, MaxChars: 34, Bounds: inchBox(1, 7.2, 7.29, 0.2)},
 		}}),
 		// glasgow: a divider whose one box is 90pt text across the slide.
@@ -61,8 +62,8 @@ func TestLayoutPageListingOffersOnlyFillableBoxesAndNamesTheRest(t *testing.T) {
 	}
 
 	asp := byID["slideLayout3"]
-	if got := strings.Join(asp.Slots.names, ","); got != "title,body_2" {
-		t.Errorf("asp layout slots = %s, want title,body_2: the foot strips hold no readable line", got)
+	if got := strings.Join(asp.Slots.names, ","); got != "title,body_2,body_5" {
+		t.Errorf("asp layout slots = %s, want title,body_2,body_5: the 8pt foot strips hold no readable line", got)
 	}
 	div, ok := byID["slideLayout21"]
 	if !ok || strings.Join(div.Slots.names, ",") != "body" {
