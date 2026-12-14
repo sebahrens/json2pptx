@@ -53,6 +53,8 @@ func cliCommandClassifications() map[string]cliCommandClass {
 		"help":    {AgentFacing: false},
 		// Install/deployment diagnostic: where json2pptx reads config and data from.
 		"paths": {AgentFacing: false},
+		// Producer of image packs from a deck: an operator task, not an agent step.
+		"assets": {AgentFacing: false},
 
 		// --- Agent-facing commands with an MCP counterpart (parity via mcpToCLI) ---
 		"generate":               {AgentFacing: true},

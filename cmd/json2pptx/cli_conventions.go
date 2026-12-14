@@ -92,6 +92,7 @@ func cliConventions() map[string]cliConvention {
 		"get-started":       {Input: "task"},
 		"describe-finding":  {Input: "code"},
 		"list-assets":       {Positional: true},
+		"assets build":      {Input: "source", JSONFlag: "json"},
 		"input-schema":      {},
 		"resolve-theme":     {Input: "template"},
 		"recommend-pattern": {Input: "intent"},
@@ -313,7 +314,7 @@ func cliHelpRequested(args []string) bool {
 
 // cliCommandGroups are the commands that dispatch a sub-subcommand.
 var cliCommandGroups = map[string]bool{
-	"patterns": true, "icons": true, "tables": true, "template-settings": true, "semantic": true,
+	"patterns": true, "icons": true, "assets": true, "tables": true, "template-settings": true, "semantic": true,
 }
 
 // cliDefaultUsage prints the standard double-dash flag listing for a flag set

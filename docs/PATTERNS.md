@@ -1093,7 +1093,7 @@ When the field is a bare string, it is classified at unmarshal time by `svggen.C
 
 **`IconRef` fields** (from `jsonschema.IconInput`):
 
-- `name` — bundled icon name (e.g. `"rocket"`, `"filled:trending-up"`). Validated against the bundled registry via `icons.Exists`.
+- `name` — bundled icon name (e.g. `"rocket"`, `"filled:trending-up"`). Validated against the bundled registry via `icons.Exists`; `<set>:<name>` also resolves an installed extra icon set (a directory `<set>/<name>.svg` under a root of `JSON2PPTX_ICONS` or the per-OS data directory's `icons/`, see `json2pptx paths --kind icons`), in shape_grid icons, panel icons, timeline icons and their fit findings alike.
 - `path` — local `.svg` file path (relative paths resolve against the JSON input dir; supports `~/` and `$VAR` expansion). Non-SVG extensions are rejected at validate time.
 - `url` — HTTPS or `data:` URL. Network resolution happens in the asset pipeline; validators accept any string here.
 - `svg_data` — inline SVG markup. No disk I/O is performed when set; `fill` is ignored (pre-style the SVG instead). The shared validator does not enforce arity beyond "exactly one of name/path/url/svg_data".
