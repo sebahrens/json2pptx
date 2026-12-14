@@ -32,6 +32,10 @@
 #   SHARD_TIMEOUT            go test timeout of one shard (default 47m)
 #   SHARD_BUDGET_SECONDS     wall time one shard may take (default 1800)
 #   SHARD_BUDGET_ENFORCE     1 fails the run over budget (default 0: warn)
+#   SHARD_RACE               the race flag of the build (default -race). Set it
+#                            empty to run without the race detector, several
+#                            times faster: the push CI does, and the nightly
+#                            race workflow keeps the default
 #   CI_TEST_DURATIONS        durations file (default scripts/ci_test_durations.txt)
 #   CI_TEST_AFFINITY         affinity file (default scripts/ci_test_affinity.txt)
 #   CI_TEST_DEFAULT_WEIGHT   seconds assumed for an unlisted test (default 0.1,
@@ -50,6 +54,7 @@ PKG_DIR="$ROOT/cmd/json2pptx"
 TIMEOUT="${SHARD_TIMEOUT:-47m}"
 BUDGET="${SHARD_BUDGET_SECONDS:-1800}"
 ENFORCE="${SHARD_BUDGET_ENFORCE:-0}"
+RACE="${SHARD_RACE--race}"
 DURATIONS="${CI_TEST_DURATIONS:-$ROOT/scripts/ci_test_durations.txt}"
 AFFINITY="${CI_TEST_AFFINITY:-$ROOT/scripts/ci_test_affinity.txt}"
 DEFAULT_WEIGHT="${CI_TEST_DEFAULT_WEIGHT:-0.1}"
@@ -67,8 +72,9 @@ for f in "$DURATIONS" "$AFFINITY"; do
   fi
 done
 
-# One race + coverage build for every shard (and for the test listing).
-(cd "$ROOT" && go test -c -race -covermode=atomic -o "$BIN" ./cmd/json2pptx)
+# One coverage build for every shard (and for the test listing), under the
+# race detector unless SHARD_RACE is set empty.
+(cd "$ROOT" && go test -c ${RACE:+"$RACE"} -covermode=atomic -o "$BIN" ./cmd/json2pptx)
 
 mkdir "$LOGDIR/listcov" # where the listing's (empty) coverage counters go
 (cd "$PKG_DIR" && GOCOVERDIR="$LOGDIR/listcov" "$BIN" -test.short -test.list '^Test') | grep '^Test' | sort >"$LOGDIR/tests.txt"

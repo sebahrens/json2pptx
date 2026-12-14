@@ -1,0 +1,74 @@
+name: Race detector
+
+# The root module's short suite under the race detector. It ran on every push
+# until 2026-12-14 and made the push CI take one to two hours; it runs nightly
+# here instead, and on demand (workflow_dispatch), over the same tests the
+# push CI's `test` job runs without the detector. A night with no commit on
+# main in the last day does nothing.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  fresh:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.age.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: age
+        run: |
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$age" -lt 90000 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No commit in the last 25 hours: nothing new to check."
+          fi
+
+  # cmd/json2pptx in four shards on one runner (scripts/ci_test_cmd_shards.sh).
+  # About 2000s a shard on a normal runner, 3300s on the slowest seen; the
+  # budget is a warning here, the step limit is what ends a hung run.
+  race-cmd:
+    needs: fresh
+    if: needs.fresh.outputs.run == 'true'
+    timeout-minutes: 100
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Install fonts and SVG tools for rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-liberation fonts-dejavu-core librsvg2-bin
+      - name: Race (cmd/json2pptx)
+        timeout-minutes: 90
+        env:
+          SHARD_BUDGET_SECONDS: "4200"
+          SHARD_TIMEOUT: "85m"
+        run: scripts/ci_test_cmd_shards.sh 4 coverage-cmd.out
+
+  # The other packages took 24 minutes under the detector on a normal runner.
+  race-rest:
+    needs: fresh
+    if: needs.fresh.outputs.run == 'true'
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Install fonts and SVG tools for rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-liberation fonts-dejavu-core librsvg2-bin
+      - name: Race (other packages)
+        run: go test $(go list ./... | grep -v '/cmd/json2pptx$') -short -race -timeout=50m

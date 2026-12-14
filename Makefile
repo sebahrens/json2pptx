@@ -312,7 +312,8 @@ dist-windows: release-check ensure-templates
 
 # ─── Testing & Quality ────────────────────────────────────────────────
 
-# TESTFLAGS defaults to the flags CI runs (-short -race). Override per run:
+# TESTFLAGS defaults to -short -race, what CI's nightly race workflow runs
+# (the push CI runs -short without the race detector). Override per run:
 #   make test TESTFLAGS=                     full, non-short, no race detector
 #   make test TESTFLAGS='-short -coverprofile=coverage.out'
 # CI shards cmd/json2pptx (scripts/ci_test_cmd_shards.sh); this runs it whole.
@@ -441,7 +442,7 @@ release: release-check ensure-templates build-cross
 
 # test already executes TestConformanceCorpus; keep template-check as a
 # standalone/pre-commit gate without rerunning the same corpus in make ci.
-# ci mirrors the workflow's lint, test (TESTFLAGS = -short -race) and vulncheck.
+# ci mirrors the workflow's lint, test (here with the nightly -race) and vulncheck.
 ci: fmt-check lint test vulncheck
 
 # ─── Help ─────────────────────────────────────────────────────────────

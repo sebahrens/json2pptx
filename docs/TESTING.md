@@ -23,7 +23,9 @@ It is the reference for the audit tracked by `go-slide-creator-p9vi`.
 ## 1. Unit tier (default)
 
 Everything not gated below. Runs on every push/PR via the `test` job with
-`-short -race` and a 70% coverage threshold.
+`-short` and a 70% coverage threshold. The race detector does not run on a
+push: the nightly `Race detector` workflow (`.github/workflows/race.yml`,
+also startable by hand) runs the same tests under `-race`.
 
 The standard-template fixture in `internal/generator/*_test.go` is mandatory.
 Other image guards refer to the fixtures
@@ -115,18 +117,23 @@ must be requested with `-tags=integration`:
   test that reads `testing.Short()` is run without `-short` by no CI job.
 
 **CI:** the `corpus-headless` job runs
-`go test -tags=integration ... -run 'Corpus|AcrossTemplates'` (as two parallel legs: the tests named `Corpus`, and the `AcrossTemplates` tests not named `Corpus`), without `-short`
+`go test -tags=integration ... -run 'Corpus|AcrossTemplates'` (as four parallel legs: the `AcrossTemplates` tests not named `Corpus`, `TestShortReducedMatricesCorpus` in two halves by subtest name, and the other tests named `Corpus`), without `-short`
 and without `-race`.
 
 ### The sharded race step and its time budget
 
-`cmd/json2pptx` is the heaviest package under `-race`: the `test` job runs it
-through `scripts/ci_test_cmd_shards.sh 4`, which builds the test binary once
-and runs it as four shards. The step is killed at 50 minutes, and the script
-fails it when a shard takes more than 35 (`SHARD_BUDGET_SECONDS`, 15 minutes
-under the step limit; the slowest shard took 28 on run 37235543451; enforced in
-CI by `SHARD_BUDGET_ENFORCE=1`; locally it only warns), printing each shard's
-time and the slowest tests.
+`cmd/json2pptx` is the heaviest package: the `test` job runs it through
+`scripts/ci_test_cmd_shards.sh 4`, which builds the test binary once and runs
+it as four shards. On a push the binary is built without the race detector
+(`SHARD_RACE=""`): under `-race` the four shards took 33 to 55 minutes and the
+other packages 24 more, on every push. The nightly `Race detector` workflow
+runs the script with its default, `-race`, and the other packages under
+`-race` as a second job.
+
+On a push the step is killed at 30 minutes, and the script fails it when a
+shard takes more than 20 (`SHARD_BUDGET_SECONDS=1200`; enforced in CI by
+`SHARD_BUDGET_ENFORCE=1`; locally it only warns), printing each shard's time
+and the slowest tests. Nightly the budget is a warning only.
 
 - **Balance.** Shards are filled longest test first from
   `scripts/ci_test_durations.txt`. Refresh it from a CI job log:

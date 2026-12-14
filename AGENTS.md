@@ -16,7 +16,8 @@ make build-race
 # Run all tests
 go test ./... -v
 
-# CI-equivalent race suite: the three steps .github/workflows/ci.yml runs.
+# The race suite: what the nightly .github/workflows/race.yml runs (the push
+# CI runs the same tests without -race; SHARD_RACE= does that for the shards).
 # Do NOT run `go test ./... -short -race` as one command: cmd/json2pptx runs
 # serially for about an hour under -race and times out. CI shards it instead
 # (see "The sharded race step" in docs/TESTING.md).

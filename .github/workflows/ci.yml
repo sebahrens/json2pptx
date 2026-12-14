@@ -63,7 +63,7 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    timeout-minutes: 125
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -81,41 +81,36 @@ jobs:
       - name: Build
         run: go build ./...
 
-      # cmd/json2pptx is by far the heaviest package under -race; it runs as its
-      # own step with its own budget so its growth cannot starve the rest of the
-      # module, and the two profiles are merged for the threshold check
+      # No race detector here: under -race this job took an hour on a normal
+      # runner (cmd/json2pptx 37 minutes in four shards, the other packages 24)
+      # and up to two on a slow one, on every push. The race detector runs
+      # nightly instead, over the same tests (.github/workflows/race.yml).
+      #
+      # cmd/json2pptx is by far the heaviest package; it runs as its own step
+      # with its own budget so its growth cannot starve the rest of the module,
+      # and the two profiles are merged for the threshold check
       # (go-slide-creator-s2s53). Its tests run one after another, so the suite
       # is split into parallel shards over the runner's cores and the shard
       # profiles are merged into one (go-slide-creator-zpgmp).
       #
-      # The shards are balanced by scripts/ci_test_durations.txt. The step is
-      # killed at 80 minutes; a shard that takes more than 70 fails it with
-      # the slowest tests named, so growth is seen while there is still room
-      # (go-slide-creator-q7cpq). The script's header says what to do then.
-      # The budget was 2100s until 2026-10-07: balanced shards then averaged
-      # 1966s (7865 shard-seconds on ba75fb28) and passed with 9s and 21s to
-      # spare on two runs, inside the runners' run-to-run variance, so the guard
-      # failed by chance. At 2400s it still fired 10 minutes before the kill.
-      # Raised again on 2026-12-14: the same tree takes 1.3 to 1.5 times as
-      # long on a slow runner (one test: 382s, 505s and 580s on three runs), so
-      # shards balanced at about 1900s hit the 47-minute kill twice. The step
-      # was then killed at 60 minutes with the guard at 3000s, and the next run
-      # landed on a runner 1.6 times slower: every test passed, the four
-      # shards took 2959s to 3317s and the guard failed the job. The step is
-      # now killed at 80 minutes, a shard at 75, and the guard fires at 4200s;
-      # shards on a normal runner take about 2000s. The corpus leg, which took
-      # 34 and 41 minutes on two runs against a 40-minute test timeout, got
-      # the same room (55-minute test timeout, 60-minute job).
+      # The shards are balanced by scripts/ci_test_durations.txt. A shard that
+      # takes more than SHARD_BUDGET_SECONDS fails the step with the slowest
+      # tests named, so growth is seen while there is still room under the
+      # step's time limit (go-slide-creator-q7cpq). The script's header says
+      # what to do then. Runner speed varies by 1.6 times between runs; the
+      # limits leave that much room and more: without the detector a shard
+      # takes about two minutes on a developer laptop, the other packages too.
       - name: Test with coverage (cmd/json2pptx)
-        timeout-minutes: 80
+        timeout-minutes: 30
         env:
-          SHARD_BUDGET_SECONDS: "4200"
+          SHARD_RACE: ""
+          SHARD_BUDGET_SECONDS: "1200"
           SHARD_BUDGET_ENFORCE: "1"
-          SHARD_TIMEOUT: "75m"
+          SHARD_TIMEOUT: "27m"
         run: scripts/ci_test_cmd_shards.sh 4 coverage-cmd.out
 
       - name: Test with coverage (other packages)
-        run: go test $(go list ./... | grep -v '/cmd/json2pptx$') -short -v -race -coverprofile=coverage-rest.out -covermode=atomic -timeout=25m
+        run: go test $(go list ./... | grep -v '/cmd/json2pptx$') -short -v -coverprofile=coverage-rest.out -covermode=atomic -timeout=20m
 
       - name: Merge coverage profiles
         run: |
@@ -587,10 +582,15 @@ jobs:
     # (go-slide-creator-c9w86). The other packages' tests of that kind run in
     # render-integration.
     #
-    # Two legs share the selection 'Corpus|AcrossTemplates' so neither nears
-    # the time limit: the tests named "Corpus", and the "AcrossTemplates"
-    # tests that are not also named "Corpus" (go-slide-creator-efhg2).
-    timeout-minutes: 60
+    # Four legs share the selection 'Corpus|AcrossTemplates' so none takes
+    # long: the "AcrossTemplates" tests that are not also named "Corpus"
+    # (go-slide-creator-efhg2); TestShortReducedMatricesCorpus, more than half
+    # of the rest, in two halves by the first letter of its subtests' names
+    # (647s and 650s on 2026-12-14); and the other tests named "Corpus"
+    # (1040s). The second half is selected as "not the first", so a subtest
+    # is in exactly one of them. As one leg the "Corpus" tests took 34 to 41
+    # minutes.
+    timeout-minutes: 40
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -598,7 +598,13 @@ jobs:
         include:
           - leg: corpus
             run: "Corpus"
+            skip: "^TestShortReducedMatricesCorpus$"
+          - leg: matrices-a-p
+            run: "^TestShortReducedMatricesCorpus$/^Test[A-P]"
             skip: "^$"
+          - leg: matrices-q-z
+            run: "^TestShortReducedMatricesCorpus$"
+            skip: "^TestShortReducedMatricesCorpus$/^Test[A-P]"
           - leg: across-templates
             run: "AcrossTemplates"
             skip: "Corpus"
@@ -619,7 +625,7 @@ jobs:
           if ! command -v magick >/dev/null; then printf '#!/bin/sh\nexec convert "$@"\n' | sudo tee /usr/local/bin/magick >/dev/null; sudo chmod +x /usr/local/bin/magick; fi
 
       - name: Run corpus headless round-trip
-        run: go test -tags=integration ./cmd/json2pptx/... -run '${{ matrix.run }}' -skip '${{ matrix.skip }}' -count=1 -timeout=55m -v
+        run: go test -tags=integration ./cmd/json2pptx/... -run '${{ matrix.run }}' -skip '${{ matrix.skip }}' -count=1 -timeout=35m -v
 
   render-integration:
     needs: changes
