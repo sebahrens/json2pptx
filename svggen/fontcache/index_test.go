@@ -51,9 +51,9 @@ func TestSearchPathFindsConfiguredDirAndCachesIndex(t *testing.T) {
 func TestSearchPathOnlyScansConfiguredDirs(t *testing.T) {
 	resetSearchPath(t)
 	SetSearchPath(func() []string { return []string{t.TempDir()} }, nil)
-	if _, _, substituted := Resolve("Georgia", ""); !substituted {
+	if _, _, substituted := Resolve("DejaVu Sans", ""); !substituted {
 		// (Liberation Sans is pinned to the embedded face, so it cannot probe the host.)
-		t.Fatal("empty search path still found Georgia on the host")
+		t.Fatal("empty search path still found DejaVu Sans on the host")
 	}
 }
 
