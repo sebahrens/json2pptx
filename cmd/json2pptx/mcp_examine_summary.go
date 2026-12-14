@@ -90,8 +90,8 @@ func buildExamineSummary(report *examine.Report) examineSummary {
 		s.FindingsMore = n - examineMaxFindings
 		s.Findings.Findings = s.Findings.Findings[:examineMaxFindings]
 	}
-	s.Next = examineSummaryNext(len(report.Layouts), len(report.UnreachedLayouts) > 0)
 	s.fitTo(examineSummaryMaxBytes)
+	s.Next = examineSummaryNext(len(report.Layouts), len(s.DraftLayoutMap), s.DraftMapMore, len(report.UnreachedLayouts) > 0)
 	return s
 }
 
@@ -112,17 +112,42 @@ func kindRouting(report *examine.Report) map[string]examineKindRoute {
 	return out
 }
 
-func examineSummaryNext(layouts int, unreached bool) string {
+// examineDraftFloor is the fewest draft_layout_map entries the summary keeps:
+// an empty map that says "paste it" sent agents away empty-handed
+// (go-slide-creator-rzdmr).
+const examineDraftFloor = 4
+
+func examineSummaryNext(layouts, draft, draftMore int, unreached bool) string {
 	next := fmt.Sprintf("Summary of %d layouts. fields:\"full\" with page_size (1-200) returns layouts[]; layouts, tags or name_contains select some; fields:\"index\" lists id, name, tags.", layouts)
-	if unreached {
+	switch {
+	case draft > 0 && draftMore > 0:
+		next += fmt.Sprintf(" draft_layout_map holds %d of %d entries (one per kind first); fields:\"full\" lists all. Paste the ones you want as meta.layout_map.", draft, draft+draftMore)
+	case draft > 0:
 		next += " Confirm draft_layout_map and paste it as meta.layout_map to reach unreached_layouts."
+	case unreached:
+		next += " No draft_layout_map entry could be built for the unreached layouts (see unbound_reasons); fields:\"full\" lists them."
 	}
 	return next
 }
 
-// fitTo drops the longest tail lists until the JSON fits max bytes: the draft
-// map and unreached layouts first (their count stays in *_more), then the
-// kind routing's layout names, then the families.
+// topPerKind keeps at most n entries of each kind, in order, so a truncated
+// draft still offers every kind a page design.
+func topPerKind(entries []semantic.LayoutMapEntry, n int) []semantic.LayoutMapEntry {
+	seen := map[string]int{}
+	out := make([]semantic.LayoutMapEntry, 0, len(entries))
+	for _, e := range entries {
+		if seen[e.Kind] < n {
+			seen[e.Kind]++
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// fitTo drops the least useful parts until the JSON fits max bytes: findings
+// beyond three, the reasons, the kind routing's layout names, the families and
+// the unreached names go first; the draft map is cut last, to the first of each
+// kind and never below examineDraftFloor entries.
 func (s *examineSummary) fitTo(max int) {
 	size := func() int {
 		raw, err := json.Marshal(s)
@@ -131,15 +156,12 @@ func (s *examineSummary) fitTo(max int) {
 		}
 		return len(raw)
 	}
-	for size() > max && len(s.DraftLayoutMap) > 0 {
-		keep := len(s.DraftLayoutMap) / 2
-		s.DraftMapMore += len(s.DraftLayoutMap) - keep
-		s.DraftLayoutMap = s.DraftLayoutMap[:keep]
+	if size() > max && len(s.Findings.Findings) > 3 {
+		s.FindingsMore += len(s.Findings.Findings) - 3
+		s.Findings.Findings = s.Findings.Findings[:3]
 	}
-	for size() > max && len(s.UnreachedLayouts) > 0 {
-		keep := len(s.UnreachedLayouts) / 2
-		s.UnreachedMore += len(s.UnreachedLayouts) - keep
-		s.UnreachedLayouts = s.UnreachedLayouts[:keep]
+	if size() > max {
+		s.UnboundReasons = nil
 	}
 	if size() > max {
 		names := make([]string, 0, len(s.KindRouting))
@@ -156,7 +178,22 @@ func (s *examineSummary) fitTo(max int) {
 	for size() > max && len(s.LayoutFamilies) > 0 {
 		s.LayoutFamilies = s.LayoutFamilies[:len(s.LayoutFamilies)/2]
 	}
-	if size() > max {
-		s.UnboundReasons = nil
+	for size() > max && len(s.UnreachedLayouts) > 0 {
+		keep := len(s.UnreachedLayouts) / 2
+		s.UnreachedMore += len(s.UnreachedLayouts) - keep
+		s.UnreachedLayouts = s.UnreachedLayouts[:keep]
+	}
+	if size() > max && len(s.DraftLayoutMap) > examineDraftFloor {
+		kept := topPerKind(s.DraftLayoutMap, 1)
+		if len(kept) < examineDraftFloor {
+			kept = s.DraftLayoutMap[:examineDraftFloor]
+		}
+		s.DraftMapMore += len(s.DraftLayoutMap) - len(kept)
+		s.DraftLayoutMap = kept
+	}
+	for size() > max && len(s.DraftLayoutMap) > examineDraftFloor {
+		keep := (len(s.DraftLayoutMap) + examineDraftFloor) / 2
+		s.DraftMapMore += len(s.DraftLayoutMap) - keep
+		s.DraftLayoutMap = s.DraftLayoutMap[:keep]
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -435,5 +436,37 @@ func TestExamineSummaryFitsTheCapForALargeTemplate(t *testing.T) {
 	}
 	if s.LayoutCount != 200 || s.DraftMapMore+len(s.DraftLayoutMap) != 200 {
 		t.Errorf("counts lost: layouts=%d draft=%d+%d", s.LayoutCount, len(s.DraftLayoutMap), s.DraftMapMore)
+	}
+	if len(s.DraftLayoutMap) < examineDraftFloor {
+		t.Errorf("draft_layout_map holds %d entries, want at least %d", len(s.DraftLayoutMap), examineDraftFloor)
+	}
+}
+
+// The summary keeps real draft entries: findings and reasons are shed before
+// the draft map, and "next" never says paste an empty map
+// (go-slide-creator-rzdmr).
+func TestExamineSummaryKeepsDraftEntriesAndNextIsHonest(t *testing.T) {
+	report := &examine.Report{Template: "big.pptx", UnboundReasons: map[string]string{}}
+	kinds := []string{"photo_grid", "image_case", "quote", "image_hero"}
+	for i := 0; i < 8; i++ {
+		name := fmt.Sprintf("Designer layout %d", i)
+		report.Layouts = append(report.Layouts, examine.LayoutReport{ID: fmt.Sprintf("l%d", i), Name: name})
+		report.UnreachedLayouts = append(report.UnreachedLayouts, name)
+		report.DraftLayoutMap = append(report.DraftLayoutMap, semantic.LayoutMapEntry{Kind: kinds[i%len(kinds)], Layout: name, Slots: map[string]string{"title": "Title 1", "image": "Picture 2"}})
+		report.UnboundReasons[name] = strings.Repeat("no picture box found among the placeholders, so no kind binds. ", 8)
+	}
+	for i := 0; i < 8; i++ {
+		report.Findings.Findings = append(report.Findings.Findings, diagnostics.Finding{Code: "TPL.LAYOUT.MISSING_ROLE", Message: strings.Repeat("a long finding message ", 30)})
+	}
+	s := buildExamineSummary(report)
+	if len(s.DraftLayoutMap) < examineDraftFloor {
+		t.Fatalf("draft_layout_map holds %d entries, want at least %d (more=%d)", len(s.DraftLayoutMap), examineDraftFloor, s.DraftMapMore)
+	}
+	if !strings.Contains(s.Next, "paste") {
+		t.Errorf("next does not tell the agent to paste the entries it carries: %q", s.Next)
+	}
+	empty := buildExamineSummary(&examine.Report{Template: "x.pptx", UnreachedLayouts: []string{"A"}})
+	if strings.Contains(empty.Next, "paste") {
+		t.Errorf("next says paste with an empty draft: %q", empty.Next)
 	}
 }

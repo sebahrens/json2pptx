@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -474,6 +475,9 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		ChangedSlides:      outcome.Changed,
 		SlideChanges:       outcome.Changes,
 	}
+	if outcome.Stored && outcome.Revision <= 1 && eval.Evaluated && src.Handle == nil {
+		resp.TemplateHints = mc.templateBriefHints(eval.Template)
+	}
 	if readArgs.Replace != nil {
 		resp.setHits(replaced)
 	}
@@ -755,6 +759,10 @@ type deckSpecEnvelopeResponse struct {
 	// templates (go-slide-creator-ifkxs).
 	TemplateResults []templateResult `json:"template_results,omitempty"`
 	DeckID          string           `json:"deck_id,omitempty"`
+	// TemplateHints is the template's layout_map and brand risks, on a deck's
+	// first validate: agents that never pass template to get_started still
+	// learn what the template draws (go-slide-creator-rzdmr).
+	TemplateHints *getStartedTemplate `json:"template_hints,omitempty"`
 	// Stored says whether deck_id now holds the spec this call acted on, and
 	// Revision which revision that is (go-slide-creator-j77xe).
 	Stored   bool `json:"stored"`
@@ -1674,6 +1682,9 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	if errRes != nil {
 		return errRes, nil
 	}
+	// Detail for every kind at once was 56 KB: return a page of kinds and name
+	// the rest (go-slide-creator-rzdmr).
+	kindFilter, paged := pageSlideKindDetail(kindFilter, fieldFilter)
 	measured, budgetBasis, withBudgets, errRes := mc.slideKindBudgetSource(request, fieldFilter["budgets"] || fieldFilter["brief"])
 	if errRes != nil {
 		return errRes, nil
@@ -1707,6 +1718,11 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	if layoutMenu != nil && len(layoutMenu.TitleOnly) > 0 {
 		result["title_only_layouts"] = layoutMenu.TitleOnly
 	}
+	if paged != nil {
+		result["kinds_remaining"] = paged.remaining
+		result["page_note"] = fmt.Sprintf("kinds was not named, so the first %d kinds are returned with the detail asked for; kinds_remaining lists the other %d: send next_tool_call for the next page, or name the kinds you need.", len(out), len(paged.remaining))
+		result["next_tool_call"] = paged.next
+	}
 	if kindFilter == nil && len(fieldFilter) == 0 {
 		result["detail"] = "kinds:[name] returns contracts and examples; fields:[\"brief\"] or [\"item_schema\"] give field detail."
 	}
@@ -1732,6 +1748,47 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal list_slide_kinds response: %v", err)), nil
 	}
 	return mcpResult, nil
+}
+
+// slideKindDetailPageSize is how many kinds a detail request without kinds
+// returns: about 11 KB of fields:["brief"].
+const slideKindDetailPageSize = 10
+
+// slideKindPage is what a paged detail request leaves for the next call.
+type slideKindPage struct {
+	remaining []string
+	next      *patterns.ToolCallSuggestion
+}
+
+// pageSlideKindDetail turns "detail for every kind" into the first page of
+// kinds. A call that names kinds, or asks for no heavy field, is unchanged.
+func pageSlideKindDetail(kindFilter, fieldFilter map[string]bool) (map[string]bool, *slideKindPage) {
+	heavy := fieldFilter["brief"] || fieldFilter["item_schema"] || fieldFilter["item_schema_full"] || fieldFilter["compositions"]
+	if kindFilter != nil || !heavy {
+		return kindFilter, nil
+	}
+	var all []string
+	for _, k := range semantic.AllSlideKinds() {
+		all = append(all, string(k))
+	}
+	if len(all) <= slideKindDetailPageSize {
+		return kindFilter, nil
+	}
+	page := make(map[string]bool, slideKindDetailPageSize)
+	for _, name := range all[:slideKindDetailPageSize] {
+		page[name] = true
+	}
+	rest := all[slideKindDetailPageSize:]
+	nextKinds := rest
+	if len(nextKinds) > slideKindDetailPageSize {
+		nextKinds = nextKinds[:slideKindDetailPageSize]
+	}
+	fields := make([]string, 0, len(fieldFilter))
+	for f := range fieldFilter {
+		fields = append(fields, f)
+	}
+	sort.Strings(fields)
+	return page, &slideKindPage{remaining: rest, next: &patterns.ToolCallSuggestion{Tool: "list_slide_kinds", ArgsTemplate: map[string]any{"kinds": nextKinds, "fields": fields}}}
 }
 
 // slideKindPreviewRefusal is the refusal for a preview request that cannot be

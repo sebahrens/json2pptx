@@ -160,7 +160,12 @@ func TestSemanticMCP_UnknownKPIFieldDiagnostic(t *testing.T) {
 // the sparse-layout advisories its render reports.
 func TestSemanticMCP_ListSlideKindsExamplesValidate(t *testing.T) {
 	ctx := context.Background()
-	res, err := handleListSlideKinds(ctx, makeRequest(map[string]any{"fields": []any{"example", "item_schema", "item_schema_full"}}))
+	// Detail for every kind is paged unless the kinds are named.
+	var every []any
+	for _, k := range semantic.AllSlideKinds() {
+		every = append(every, string(k))
+	}
+	res, err := handleListSlideKinds(ctx, makeRequest(map[string]any{"kinds": every, "fields": []any{"example", "item_schema", "item_schema_full"}}))
 	if err != nil || res.IsError {
 		t.Fatalf("list_slide_kinds failed: %v", err)
 	}

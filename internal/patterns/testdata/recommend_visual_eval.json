@@ -1,6 +1,12 @@
 {
   "_comment": "recommend_visual top-1 evaluation set (go-slide-creator-bdvhj). Each intent is plain language an agent would type; expect lists the candidate names a consultant would accept first. must: true marks the misrankings the agent-journey review found (tests/quality/results/agent-journey-20261003, findings B5, B6, A6): those may never regress. TestRecommendVisualEvalTopOne reports the accuracy and pins its floor.",
   "cases": [
+    {"intent": "Six elements of an enterprise risk management framework, each with a named owner, with culture and conduct running through all six", "expect": ["framework-grid", "card-grid"], "must": true},
+    {"intent": "Eight level-1 risk taxonomy categories shown as a simple grid of named tiles", "expect": ["card-grid"], "must": true},
+    {"intent": "Five governance forums from the board down to risk owners, each with its remit", "expect": ["org_chart", "org-chart"], "must": true},
+    {"intent": "Who is responsible, accountable, consulted and informed for four activities", "expect": ["raci-matrix"], "must": true},
+    {"intent": "Appetite levels from zero tolerance to open with examples at each level", "expect": ["spectrum"], "must": true},
+    {"intent": "Status of five workstreams in red amber green", "expect": ["status-board"], "must": true},
     {"intent": "a swimlane process across three teams", "expect": ["swimlane"], "must": true},
     {"intent": "a Gantt plan for 6 workstreams", "expect": ["gantt"], "must": true},
     {"intent": "a comparison of three vendors on five criteria with a recommendation", "expect": ["table-highlight"], "must": true},

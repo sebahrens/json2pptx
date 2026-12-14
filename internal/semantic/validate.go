@@ -392,6 +392,7 @@ func Validate(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 	}
 	validateTakeawayRepetition(sources, s)
 	suggestSplits(sources, s)
+	capSuggestions(s)
 	validateSlideIDs(spec, s)
 	return s.out
 }

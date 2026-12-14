@@ -2,7 +2,9 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"strings"
+	"sync"
 
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
@@ -40,6 +42,27 @@ func (mc *mcpConfig) templateBriefHints(name string) *getStartedTemplate {
 		return nil
 	}
 	defer cleanup()
+	// Reading a large designer template takes seconds; the same file is asked
+	// about by get_started and by every first validate of a deck.
+	key := name
+	if fi, statErr := os.Stat(path); statErr == nil {
+		key = fmt.Sprintf("%s|%s|%d|%d", name, path, fi.Size(), fi.ModTime().UnixNano())
+	}
+	if cached, ok := templateHintsCache.Load(key); ok {
+		if h, isHints := cached.(*getStartedTemplate); isHints {
+			return h
+		}
+	}
+	hints := readTemplateBriefHints(name, path)
+	templateHintsCache.Store(key, hints)
+	return hints
+}
+
+// templateHintsCache memoises templateBriefHints per template file version.
+var templateHintsCache sync.Map
+
+// readTemplateBriefHints analyses the template file for its get_started block.
+func readTemplateBriefHints(name, path string) *getStartedTemplate {
 	analysis, err := analyzeAndInstallFonts(path, nil)
 	if err != nil || analysis == nil {
 		return nil

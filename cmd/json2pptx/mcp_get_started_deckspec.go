@@ -92,7 +92,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 	case "brief":
 		fast = &getStartedFastPath{
 			Tool:        "render_deck_spec",
-			WhenToCall:  "A new deck from a brief: write a DeckSpec ({meta:{title, template}, slides:[{kind, …}]}) carrying the user's real content and render it — follow `sequence`. About 30 lines yield a six-slide deck.",
+			WhenToCall:  "A new deck from a brief: write a DeckSpec ({meta:{title, template}, slides:[{kind, …}]}) carrying the user's real content and render it — follow `sequence`. About 30 lines yield a six-slide deck. Know the template? Pass template here too: its layout_map and brand_risks (text and logos it draws on every slide) come back now; otherwise validate_deck_spec returns them as template_hints on a deck's first validate.",
 			FallsBackTo: []string{},
 		}
 		seq = []getStartedStep{

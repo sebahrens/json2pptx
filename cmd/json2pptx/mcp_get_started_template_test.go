@@ -80,6 +80,34 @@ func TestGetStartedBriefReportsBrandRisks(t *testing.T) {
 	}
 }
 
+// go-slide-creator-rzdmr: an agent that never passes template to get_started
+// still learns what the template draws, on the first validate of its deck, and
+// is not told again on the second.
+func TestValidateDeckSpecCarriesTemplateHintsOnFirstValidate(t *testing.T) {
+	dir, name := brandedTemplateDir(t)
+	s := newMCPServer(newTestMC(t, withoutCache(), withTemplatesDir(dir), withDeckHandles()))
+	spec := map[string]any{
+		"meta":   map[string]any{"title": "Deck", "template": name},
+		"slides": []any{map[string]any{"kind": "big_statement", "statement": "Margin is the lever"}},
+	}
+	var first deckSpecEnvelopeResponse
+	res := callToolViaServer(t, s, "validate_deck_spec", map[string]any{"spec": spec})
+	if err := json.Unmarshal(structuredBytes(t, res), &first); err != nil {
+		t.Fatal(err)
+	}
+	if first.TemplateHints == nil || len(first.TemplateHints.BrandRisks) == 0 {
+		t.Fatalf("no template_hints: %+v stored=%v rev=%d tpl=%q findings=%+v", first.TemplateHints, first.Stored, first.Revision, first.Template, first.Findings)
+	}
+	var second deckSpecEnvelopeResponse
+	res = callToolViaServer(t, s, "validate_deck_spec", map[string]any{"deck_id": first.DeckID, "patch": []any{map[string]any{"op": "replace", "path": "/meta/title", "value": "Deck 2"}}})
+	if err := json.Unmarshal(structuredBytes(t, res), &second); err != nil {
+		t.Fatal(err)
+	}
+	if second.TemplateHints != nil {
+		t.Errorf("a revision repeats the template hints: %+v", second.TemplateHints)
+	}
+}
+
 // A template with nothing to say, and every other task, add no block.
 func TestGetStartedTemplateBlockIsQuietWhenThereIsNothingToSay(t *testing.T) {
 	s := newMCPServer(newTestMC(t, withoutCache()))
