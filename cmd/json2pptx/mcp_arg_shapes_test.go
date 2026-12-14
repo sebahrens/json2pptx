@@ -14,7 +14,7 @@ func bareSpec() map[string]any {
 
 func TestBareDeckSpecIsWrappedWithANote(t *testing.T) {
 	s := strictArgsTestServer(t)
-	for _, tool := range []string{"validate_deck_spec", "explain_deck_spec"} {
+	for _, tool := range []string{"validate_deck_spec", "explain_deck_spec", "render_deck_spec"} {
 		args := bareSpec()
 		args["template"] = "midnight-blue"
 		res := callToolViaServer(t, s, tool, args)

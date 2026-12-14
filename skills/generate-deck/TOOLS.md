@@ -5,8 +5,7 @@ Use the live `tools/list` descriptions and input schemas for signatures;
 The default `deckspec` profile includes `list_deck_archetypes`,
 `explain_deck_spec` (storyline/rhythm), and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
-rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name
-(`hidden_tools` lists those a response mentions). Folded aliases are never listed:
+rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name. Folded aliases are never listed:
 `recommend_pattern` → `recommend_visual`, `render_slide_image` →
 `render_deck_thumbnails` `slide_indices`, `repair_slides_batch` →
 `repair_slide`, `get_chart_capabilities` / `get_diagram_capabilities` →
@@ -51,9 +50,10 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
 - `list_templates` defaults to compact data and may write preview
   cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
   `list_patterns`, `list_icons` filter, paginate and project compact/full.
-  Big template: `examine_template` / `list_templates` `template` with
-  `fields:"index"` (`layout_index`: id, name, tags, `"id:type:idx"`
-  placeholders); `layouts:[id]`, `tags`, `name_contains` fetch detail;
+  Big template: `examine_template` returns a summary (kind routing,
+  `unreached_layouts`, `draft_layout_map`); `fields:"index"`
+  (`layout_index`: id, name, tags, placeholders) or `"full"`;
+  `layouts:[id]`, `tags`, `name_contains` fetch detail;
   `agent_notes` (examine_template; get_started `template`): read first.
   Pages: `page_size`/`cursor`.
   `show_pattern`, full pattern lists and recommendation `segment_fit`
@@ -104,12 +104,13 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   `describe_finding` are the live kind, pattern and finding catalogs.
 - `preview_slide_wireframe` is structural-only and cannot prove visual fit.
   `render_deck_thumbnails` returns JPEG blocks (`image_mime_type`, top
-  level) beside full-resolution PNG `slides[].path`; `larger_render` and a
-  repeat pass's `known_hashes`: WORKFLOW.md → Phase 4. `slide_indices`
+  level) beside full-resolution PNG `slides[].path`; `sheet:true` is one
+  image of all slides; `changed_only:true`; `larger_render`, a repeat
+  pass's `known_hashes`: WORKFLOW.md → Phase 4. `slide_indices`
   takes slide ids beside 0-based indices (`[4, "costs"]`) for a file
   `render_deck_spec` or `semantic render` wrote (each slide carries `id`).
-  Rendering alone is not inspection; `submit_visual_review` requires
-  current-revision evidence for every slide.
+  Rendering alone is not inspection; `submit_visual_review` needs
+  current-revision evidence for every slide (`approve_all:true`).
 - `score_deck` takes a DeckSpec `deck_id` or a raw deck, never a spec
   object. `deck_findings[]` holds what no slide owns (`CHROME_TRUNCATED`),
   each `points` off `overall_score`.

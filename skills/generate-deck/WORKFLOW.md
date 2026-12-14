@@ -186,7 +186,7 @@ the wrong visual show only in pixels. **Images are truth.**
    `submit_visual_review` (`{severity, category, description, location}`:
    `severity` P0–P3 and `category` from the tool schema's enums — whitespace
    is `layout_balance`; any other value is rejected and nothing is
-   recorded). `slides[].verdict` is `approved`, `changes_requested` or
+   recorded). `slides[].verdict` is `approved` (default), `changes_requested` or
    `inconclusive`. A P0/P1 finding makes the deck verdict
    `changes_requested`; approve only when all ten pass. For check 10, name
    the needless UI element and a repair that preserves its content.
@@ -194,9 +194,8 @@ the wrong visual show only in pixels. **Images are truth.**
    rubric names), send `deck_id` + `patch`, re-render and follow the
    render's `next_tool_call`: once thumbnails were delivered it is
    `render_deck_thumbnails {pptx_path, known_hashes}` over the whole deck
-   (before that, `slide_indices: changed_slides`). A slide whose pixels
-   did not change returns `{index, id, path, content_hash, unchanged:
-   true}` and no image. Re-check the changed slides, then
+   (before that, `slide_indices: changed_slides`); an unchanged slide
+   returns no image. Re-check the changed slides, then
    review the whole final revision once and submit. CLI: `json2pptx render-thumbnails
    deck.pptx --out-dir slides/ --known-hashes <hash>,<hash>`.
    Deterministic repairs: RAW_PATH.md; finding semantics:
