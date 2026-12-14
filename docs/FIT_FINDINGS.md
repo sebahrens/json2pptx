@@ -4187,6 +4187,14 @@ An executive deck carries no synthesis or decision slide.
 - **When emitted:** deck-rhythm analysis finds an executive-archetype deck (e.g. board_update, qbr, strategy_proposal) with no executive_summary or decision slide to land the message. Promoted to an error under strict validation.
 - **Action:** Add an `executive_summary` slide near the front or a `decision` slide near the end.
 
+### `SEMANTIC_SPLIT_AVAILABLE`
+
+A slide's content proves one message with two views; fix.params.value is the regions slide that draws them together.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds (a) a chart, bridge, kpi_snapshot or stat slide followed by a plain_list or executive_summary slide that quotes two or more of its figures; (b) a kpi_snapshot of one to three KPIs under a takeaway of 90 characters or more; (c) a plain_list that quotes two or more figures; (d) a table of three rows or fewer under a takeaway of 90 characters or more. Fires only when the replacement slide itself validates, and at most three times per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.
+- **Action:** To draw the split, replace the slide at fix.params.path with fix.params.value (edit the stat label and the lines first); when fix.params.remove is set, delete that following slide, whose content the replacement carries. To keep the slides as they are, ignore the finding: a second conclusion belongs on its own slide.
+
 ### `SEMANTIC_TAKEAWAY_PLACEMENT`
 
 A slide's takeaway_placement or takeaway_anchor cannot be used as written.

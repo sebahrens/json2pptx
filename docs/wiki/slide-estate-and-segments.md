@@ -62,7 +62,7 @@ There is no nesting: a region is a flat typed object and cannot hold
 `regions`. Everything compiles to one `blank-title` shape grid under the
 slide title.
 
-Set `gap` in points and `divider: true` for ruled seams; neither consumes a region slot.
+Set `gap` in points and `divider: false` to drop the default ruled seams; neither consumes a region slot.
 
 ### Shares
 
@@ -259,7 +259,7 @@ compose:
   direction: horizontal | vertical
   gap: <pt>              # default: template gutter
   gaps: [0, 12]          # optional one value per seam; overrides gap
-  divider: true          # optional 0.75pt seam rules
+  divider: false         # seam rules are on by default; false drops them
   smart_compose: true    # measured fit; preserves explicit size_pct shares
   banner:  {text, emphasis: bold|italic|bold-italic, accent}   # band above, no segment slot
   callout: {text, emphasis: bold|italic|bar|band|subtle, accent} # band below, no segment slot

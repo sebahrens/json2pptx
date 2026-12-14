@@ -111,6 +111,9 @@ type getStartedResponse struct {
 	// from get_capabilities, 183KB into the session, or from the mandatory
 	// completion step failing (go-slide-creator-a7fh).
 	Runtime getStartedRuntime `json:"runtime"`
+	// SplitHint is the one line that points a brief at the regions kind: an
+	// exhibit with its meaning belongs on one split slide (go-slide-creator-lfvmz).
+	SplitHint string `json:"split_hint,omitempty"`
 }
 
 // getStartedRuntime is the environment block every get_started response carries.
@@ -365,6 +368,7 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 		AvailableTasks:     getStartedAvailableTasks(),
 		Notes:              withGetStartedNotes(normalized, notes),
 		HiddenTools:        hidden,
+		SplitHint:          getStartedSplitHint(normalized),
 		Completion: completionProtocol{
 			DraftStatus:    "draft_needs_visual_review",
 			CompleteStatus: "visually_reviewed_current_revision",
@@ -645,4 +649,12 @@ func qualityWorkflowFor(rt getStartedRuntime, verbose bool) string {
 		return ""
 	}
 	return mcpInstructionsFor(rt.RenderAvailable, rt.MissingCommands)
+}
+
+// getStartedSplitHint is the brief-only pointer to split slides.
+func getStartedSplitHint(task string) string {
+	if task != "brief" {
+		return ""
+	}
+	return "Exhibit plus its meaning is one regions slide; see SEMANTIC_SPLIT_AVAILABLE."
 }

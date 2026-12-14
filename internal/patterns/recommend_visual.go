@@ -1306,6 +1306,7 @@ func scoreVisualUniverse(reg *Registry, intentLower string, hints *VisualHints, 
 	// left, a KPI upper-right, a timeline lower-right) is one heterogeneous
 	// composition, ranked above every partial view (go-slide-creator-lp0o8).
 	all = scoreCompoundCompose(reg, intentLower, hints, all)
+	all = scorePairedSplit(intentLower, hints, all)
 	all = applyPatternPlacementGuidance(reg, intentLower, hints, all, false)
 
 	return all
