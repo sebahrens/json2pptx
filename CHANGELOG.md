@@ -30,6 +30,9 @@ How to cut a release (tag, archives, container image) is described in
 
 - Schema 5.1.0: content-aware layout capacity and card arrangements, motif-aware recommendations, compatible planning alternatives, paired quotes, focal image crops and semantic chart number formatting. Explicit paragraph alignment survives finishing; grid links avoid occupied cells; log bar annotations retain their context. Rhythm density and visual QA use measured evidence and the canonical typography policy. The authoring docs and wiki describe these controls.
 
+- Installed icon sets are enumerated: `list_icons` (set enum, default scope), `json2pptx icons list|search --set <set>` and concept search cover sets installed under `JSON2PPTX_ICONS`; `list_assets` lists them as `icon_sets`; a bare icon name found only in an installed set is suggested as `<set>:<name>`.
+- Wiki companion overlay: Markdown pages in `JSON2PPTX_WIKI_EXTRA_DIR` (default `wiki-extra` in the per-OS data directory, or packaged with `make install-wiki WIKI_EXTRA=<dir>`) are copied into the runtime workspace after the bundled pages by `scripts/wiki.sh` and `scripts/wiki.ps1`, searchable beside them; a colliding path fails the launch.
+
 ## [1.2.0] - 2026-10-18
 
 Ships input/MCP schema **5.0.0** (authoring fingerprint `bb7ad471bb831a5c`).

@@ -13,6 +13,14 @@
 #   `json2pptx paths --kind state` directory); an existing legacy
 #   ~\.json2pptx\wiki is used when the per-OS directory is not there yet.
 #
+# Extra pages (a deployment overlay of Markdown pages with llm-wiki frontmatter,
+# searched beside the bundled pages): JSON2PPTX_WIKI_EXTRA_DIR (must exist), else
+# JSON2PPTX_DATA_DIR\wiki-extra, JSON2PPTX_HOME\data\wiki-extra,
+# %LOCALAPPDATA%\json2pptx\wiki-extra or the legacy ~\.json2pptx\wiki-extra,
+# plus the wiki-extra directory packaged beside the bundle by
+# `make install-wiki WIKI_EXTRA=<dir>`. A page that collides with a bundled page,
+# or two extra directories holding one path, fails the launch.
+#
 # Engine output goes to stderr: stdout belongs to the engine's MCP stdio
 # transport once it serves.
 
@@ -109,6 +117,28 @@ if ($HttpRequested) {
     }
 }
 
+# --- Extra pages (deployment overlay) ---
+
+$ExtraDirs = New-Object System.Collections.Generic.List[string]
+if ($env:JSON2PPTX_WIKI_EXTRA_DIR) {
+    if (-not (Test-Path $env:JSON2PPTX_WIKI_EXTRA_DIR -PathType Container)) {
+        Stop-Wiki "JSON2PPTX_WIKI_EXTRA_DIR is not a directory: $($env:JSON2PPTX_WIKI_EXTRA_DIR)"
+    }
+    $ExtraDirs.Add((Resolve-Path $env:JSON2PPTX_WIKI_EXTRA_DIR).Path)
+} else {
+    if ($env:JSON2PPTX_DATA_DIR) { $UserExtra = Join-Path $env:JSON2PPTX_DATA_DIR 'wiki-extra' }
+    elseif ($env:JSON2PPTX_HOME) { $UserExtra = Join-Path $env:JSON2PPTX_HOME 'data\wiki-extra' }
+    else {
+        $local = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME 'AppData\Local' }
+        $UserExtra = Join-Path $local 'json2pptx\wiki-extra'
+        $LegacyExtra = Join-Path $HOME '.json2pptx\wiki-extra'
+        if (-not (Test-Path $UserExtra) -and (Test-Path $LegacyExtra)) { $UserExtra = $LegacyExtra }
+    }
+    if (Test-Path $UserExtra -PathType Container) { $ExtraDirs.Add((Resolve-Path $UserExtra).Path) }
+}
+$PackagedExtra = Join-Path $SourceRoot 'wiki-extra'
+if (Test-Path $PackagedExtra -PathType Container) { $ExtraDirs.Add((Resolve-Path $PackagedExtra).Path) }
+
 # --- State directory ---
 
 if ($env:JSON2PPTX_WIKI_STATE_DIR) {
@@ -169,11 +199,64 @@ if ($PreviousFingerprint -ne $SourceFingerprint) {
 
 # --- Config (owned solely by this launcher) ---
 
+# Sync-ExtraPages overlays the extra pages onto the runtime copy, after the
+# bundled pages, which it never touches. Pages copied by an earlier run are
+# listed in a manifest, so a page removed from the extra directory disappears
+# here too; anything else already under wiki\ is a collision. Skipped when
+# nothing changed.
+function Sync-ExtraPages {
+    $manifest = Join-Path $RepoRoot '.json2pptx-wiki-extra-files'
+    $stampFile = Join-Path $RepoRoot '.json2pptx-wiki-extra-fingerprint'
+    $plan = New-Object System.Collections.Generic.List[object]
+    foreach ($dir in $ExtraDirs) {
+        foreach ($f in @(Get-ChildItem $dir -Recurse -File -Filter '*.md')) {
+            $rel = $f.FullName.Substring($dir.Length).TrimStart('\', '/').Replace('\', '/')
+            $plan.Add([pscustomobject]@{ Rel = $rel; Src = $f.FullName; Hash = (Get-FileHash -Algorithm SHA256 $f.FullName).Hash })
+        }
+    }
+    $sorted = @($plan | Sort-Object -Property Rel -CaseSensitive)
+    $stampText = ($sorted | ForEach-Object { "$($_.Rel) $($_.Hash)" }) -join "`n"
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stamp = ([BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($stampText)))).Replace('-', '')
+    $previous = if (Test-Path $stampFile) { (Get-Content $stampFile -Raw).Trim() } else { '' }
+    if ($stamp -eq $previous) { return }
+    $dup = $sorted | Group-Object -Property Rel | Where-Object { $_.Count -gt 1 } | Select-Object -First 1
+    if ($dup) { Stop-Wiki "Extra wiki page '$($dup.Name)' exists in more than one extra directory; rename one." }
+    $old = if (Test-Path $manifest) { @(Get-Content $manifest) } else { @() }
+    foreach ($item in $sorted) {
+        $target = Join-Path (Join-Path $RepoRoot 'wiki') $item.Rel
+        if ((Test-Path $target) -and ($old -cnotcontains $item.Rel)) {
+            Stop-Wiki "Extra wiki page '$($item.Rel)' collides with a bundled page; rename it."
+        }
+    }
+    foreach ($rel in $old) {
+        $gone = Join-Path (Join-Path $RepoRoot 'wiki') $rel
+        Remove-Item $gone -Force -ErrorAction SilentlyContinue
+        $parent = Split-Path -Parent $gone
+        while ($parent -and ($parent -ne (Join-Path $RepoRoot 'wiki')) -and (Test-Path $parent) -and -not (Get-ChildItem $parent -Force)) {
+            Remove-Item $parent -Force
+            $parent = Split-Path -Parent $parent
+        }
+    }
+    Set-Content $manifest @() -Encoding utf8
+    $written = New-Object System.Collections.Generic.List[string]
+    foreach ($item in $sorted) {
+        $target = Join-Path (Join-Path $RepoRoot 'wiki') $item.Rel
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+        Copy-Item $item.Src $target -Force
+        $written.Add($item.Rel)
+    }
+    if ($written.Count -gt 0) { Set-Content $manifest $written -Encoding utf8 }
+    Set-Content $stampFile $stamp -Encoding ascii
+}
+
+
 $Config = Join-Path $StateDir 'config.toml'
 $RefreshLock = Join-Path $StateDir '.refresh-lock'
 try { New-Item -ItemType Directory -Path $RefreshLock -ErrorAction Stop | Out-Null }
 catch { Stop-Wiki 'Wiki refresh is already in progress; retry after it completes. Existing state was retained.' }
 try {
+    Sync-ExtraPages
     $Settings = "[ingest]`nauto_commit = false`n[logging]`nlog_path = `"`"`n"
     if ($env:JSON2PPTX_WIKI_HTTP_BIND) {
         if ($env:JSON2PPTX_WIKI_HTTP_BIND -ne '0.0.0.0') {

@@ -28,6 +28,13 @@ directory (`json2pptx paths --kind state`, `wiki` folder) unless
 Set `JSON2PPTX_WIKI_ENGINE` for an engine binary outside PATH or not named `llm-wiki` and `JSON2PPTX_WIKI_STATE_DIR`
 for a dedicated writable state directory. No embedding service is needed.
 
+To search deployment pages beside the bundled ones, set `JSON2PPTX_WIKI_EXTRA_DIR`
+to a directory of Markdown pages with llm-wiki frontmatter (default: `wiki-extra` in
+the per-OS data directory), or package it with
+`make install-wiki PREFIX=... WIKI_EXTRA=<dir>`. The launcher copies the pages into
+its runtime workspace after the bundled pages and fails on a path that collides.
+In the container companion, mount the directory and set `JSON2PPTX_WIKI_EXTRA_DIR`.
+
 ## Container companion
 
 The companion Dockerfile builds the engine with its Cargo.lock, installs the one

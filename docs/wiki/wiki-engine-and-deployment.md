@@ -71,6 +71,32 @@ related guidance. `wiki_graph`, `wiki_lint`, and `wiki_suggest` expose structure
 and maintenance signals. These are engine tools; the Go MCP does not impersonate
 them or maintain a second index.
 
+## Extra pages from a deployment
+
+A deployment can add its own pages (an internal template layout catalogue, a
+cover-photo list) and search them beside the bundled ones in the same space:
+`wiki_search` with `wiki: "json2pptx"` returns both. Put Markdown pages with
+llm-wiki frontmatter in one directory and point the launcher at it:
+
+- `JSON2PPTX_WIKI_EXTRA_DIR` names the directory (it must exist), otherwise the
+  launcher reads the data directory's `wiki-extra`: `JSON2PPTX_DATA_DIR/wiki-extra`,
+  `JSON2PPTX_HOME/data/wiki-extra`, `~/Library/Application Support/json2pptx/wiki-extra`
+  on macOS, `%LOCALAPPDATA%\json2pptx\wiki-extra` on Windows,
+  `$XDG_DATA_HOME/json2pptx/wiki-extra` or `~/.local/share/json2pptx/wiki-extra`
+  elsewhere (the legacy `~/.json2pptx/wiki-extra` when the per-OS one is absent).
+- `make install-wiki WIKI_EXTRA=<dir>` packages a directory as `wiki-extra` beside
+  the bundle; the launcher reads it as well.
+
+Every `*.md` file below those directories (subdirectories allowed) is copied into
+the runtime workspace after the bundled pages, which are never modified. Pages stay
+opaque: the launcher validates and indexes them like any other page and fails on
+invalid frontmatter. A path that already exists among the bundled pages, or that two
+extra directories both hold, fails the launch with the page named. The launcher
+records what it copied: an edited page is refreshed on the next launch and a page
+removed from the extra directory is removed from the space, while other runtime edits
+are left alone. Nothing is copied when the extra pages are unchanged, so an unchanged
+launch still reuses the index.
+
 ## Packaging and state
 
 `make install-wiki` installs the wrapper and wiki source together under the
