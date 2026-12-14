@@ -121,6 +121,8 @@ type renderedDeckThumbnailsResponse struct {
 	// slide is 667px wide and 12pt body text cannot be judged
 	// (go-slide-creator-jn6vj).
 	LargerRender *largerRenderCall `json:"larger_render,omitempty"`
+	// Sheet describes the single contact-sheet image of a sheet:true render.
+	Sheet *contactSheetInfo `json:"sheet,omitempty"`
 }
 
 // largerRenderCall says when a slide should be rendered again larger and how:
@@ -239,9 +241,15 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
+	if request.GetBool(argSheet, false) && !wantsBase64JSON(request) {
+		return contactSheetResult(ctx, request, deck)
+	}
 	known, bad := knownHashesArg(request)
 	if bad != nil {
 		return bad
+	}
+	if request.GetBool(argChangedOnly, false) {
+		known = mergeHashSets(known, deliveredThumbHashes())
 	}
 	held := func(s render.SlideImage) bool { return s.ContentHash != "" && known[s.ContentHash] }
 	recordDeckThumbnails(request, deck)
@@ -297,6 +305,7 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		resp.Slides = append(resp.Slides, meta)
 		images = append(images, enc)
 		shown = append(shown, s.Index)
+		rememberDeliveredThumb(s.ContentHash)
 		page.add(enc)
 	}
 	page.finish(&resp)
@@ -512,4 +521,16 @@ func slideIndicesArg(request mcp.CallToolRequest) (indices []int, present bool, 
 			"slide_indices is empty: name the slides to render, or omit it to render the whole deck", "array", []int{4, 9}, nil)
 	}
 	return parsed, true, nil
+}
+
+// mergeHashSets returns the union of two hash sets (a is not modified).
+func mergeHashSets(a, b map[string]bool) map[string]bool {
+	out := make(map[string]bool, len(a)+len(b))
+	for h := range a {
+		out[h] = true
+	}
+	for h := range b {
+		out[h] = true
+	}
+	return out
 }
