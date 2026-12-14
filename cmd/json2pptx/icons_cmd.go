@@ -51,16 +51,19 @@ Run 'json2pptx icons <command> -h' for command-specific help.
 func runIconsList() error {
 	fs := flag.NewFlagSet("icons list", flag.ContinueOnError)
 	jsonOutput := fs.Bool("json", false, "Output as JSON array")
-	set := fs.String("set", "", "Icon set to list (outline, filled). Default: all sets")
+	set := fs.String("set", "", "Icon set to list ("+strings.Join(icons.Sets(), ", ")+"). Default: all sets")
 	namesOnly := fs.Bool("names", false, "Names only: one qualified name (<set>:<name>) per line; with --format json, a flat array of names")
-	fs.Usage = cliDefaultUsage(fs, "icons list [--names] [--set outline|filled] [--format json]",
+	fs.Usage = cliDefaultUsage(fs, "icons list [--names] [--set <set>] [--format json]",
 		"List icon names. Output size: large (~135 KB of text; --names --set filled is ~21 KB) and\nhuge as JSON (~740 KB). To find one icon use 'json2pptx icons search <term>' instead.")
 	if err := cliParse(fs, os.Args[1:]); err != nil {
 		return err
 	}
 
-	sets := []string{"outline", "filled"}
+	sets := icons.Sets()
 	if *set != "" {
+		if err := checkIconSet(*set); err != nil {
+			return err
+		}
 		sets = []string{*set}
 	}
 
@@ -111,9 +114,9 @@ type iconSearchResult struct {
 func runIconsSearch() error {
 	fs := flag.NewFlagSet("icons search", flag.ContinueOnError)
 	jsonOutput := fs.Bool("json", false, "Output as JSON")
-	set := fs.String("set", "", "Icon set to search (outline, filled). Default: all sets")
+	set := fs.String("set", "", "Icon set to search ("+strings.Join(icons.Sets(), ", ")+"). Default: all sets")
 	limit := fs.Int("limit", 20, "Maximum number of names to print")
-	fs.Usage = cliDefaultUsage(fs, "icons search <term> [--limit N] [--set outline|filled] [--format json]",
+	fs.Usage = cliDefaultUsage(fs, "icons search <term> [--limit N] [--set <set>] [--format json]",
 		"Find icons whose name contains <term>, or that the business-concept index maps to it\n(\"risk\", \"growth\", \"governance\"). Output size: small (qualified names, one per line).")
 	if err := cliParse(fs, os.Args[1:]); err != nil {
 		return err
@@ -129,6 +132,9 @@ func runIconsSearch() error {
 
 	args := map[string]any{"filter": term, "page_size": float64(*limit)}
 	if *set != "" {
+		if err := checkIconSet(*set); err != nil {
+			return err
+		}
 		args["set"] = *set
 	}
 	result, err := handleListIcons(context.Background(), mcpRequestWithArgs(args))
@@ -218,4 +224,15 @@ func runIconsListJSON(sets []string) error {
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
 	return enc.Encode(result)
+}
+
+// checkIconSet rejects a set name that is neither bundled nor installed, naming
+// the sets that do resolve (installed sets: JSON2PPTX_ICONS, see icon_sets.go).
+func checkIconSet(set string) error {
+	for _, s := range icons.Sets() {
+		if s == set {
+			return nil
+		}
+	}
+	return cliInvalidArg("unknown icon set %q; available: %s", set, strings.Join(icons.Sets(), ", "))
 }

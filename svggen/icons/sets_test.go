@@ -53,6 +53,23 @@ func TestExtraSetResolvesLookupExistsListSuggest(t *testing.T) {
 	}
 }
 
+// A bare name that exists only in an installed set is suggested qualified, and
+// InstalledSets reports the set with its count and directory.
+func TestInstalledSetsAndBareNameSuggestion(t *testing.T) {
+	installSet(t, "acme", "zzlogo", "zzmark")
+	got := InstalledSets()
+	if len(got) != 1 || got[0].Name != "acme" || got[0].Count != 2 || !strings.HasSuffix(got[0].Root, string(filepath.Separator)+"acme") {
+		t.Fatalf("InstalledSets = %+v", got)
+	}
+	sug := Suggest("zzlogo", 3)
+	if len(sug) == 0 || sug[0] != "acme:zzlogo" {
+		t.Errorf("Suggest(bare name of an installed icon) = %v, want acme:zzlogo first", sug)
+	}
+	if s := Sets(); s[0] != "outline" || s[1] != "filled" || s[2] != "acme" {
+		t.Errorf("Sets = %v, want outline, filled, then installed", s)
+	}
+}
+
 func TestExtraSetHardening(t *testing.T) {
 	root := installSet(t, "acme", "logo")
 	// symlink leaving the set directory

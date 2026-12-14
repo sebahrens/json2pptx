@@ -1840,11 +1840,11 @@ func mcpListIconsTool() mcp.Tool {
 
 Response {sets, total_count, page_size, next_cursor?}: names are flattened across the requested set(s) and paged; each set's count covers that page only (total_count is the corpus). Compact is the DEFAULT; fields="full" adds the legacy sets[].icons[] {name, qualified_name} array.
 
-filter (search is a legacy alias) is a case-insensitive name substring, applied before pagination. When it matches nothing, the query is resolved through a business-concept index ("strategy", "revenue", "risk", "milestone" and ~150 more map to 1-3 icons each; multi-word queries reach the concepts inside them): the response carries matched_via:"synonym" and concept_matches[]. A query matching neither returns concepts[], the full vocabulary.`),
+filter (search is a legacy alias) is a case-insensitive name substring, applied before pagination. When it matches nothing, the query is resolved through a business-concept index ("strategy", "revenue", "risk", "milestone" and ~150 more map to 1-3 icons each; multi-word queries reach the concepts inside them): the response carries matched_via:"synonym" and concept_matches[]. A query matching neither returns concepts[], the full vocabulary.`+installedIconSetsNote()),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaListIcons)),
 		mcp.WithString("set",
-			mcp.Description("Icon set to list: outline, filled, or omit for all sets."),
-			mcp.Enum("outline", "filled"),
+			mcp.Description("Icon set: outline, filled, an installed one; omit for all."),
+			mcp.Enum(icons.Sets()...),
 		),
 		mcp.WithString("search",
 			mcp.Description("Legacy alias for filter. Substring filter applied to icon names. Case-insensitive. Example: \"chart\" returns chart-pie, chart-bar, etc."),
@@ -1937,7 +1937,7 @@ func handleListIcons(ctx context.Context, request mcp.CallToolRequest) (*mcp.Cal
 		fieldsMode = listFieldsCompact
 	}
 
-	sets := []string{"outline", "filled"}
+	sets := icons.Sets()
 	if s, err := request.RequireString("set"); err == nil && s != "" {
 		sets = []string{s}
 	}

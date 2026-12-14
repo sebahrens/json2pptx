@@ -274,6 +274,7 @@ var outputSchemaListAssets = json.RawMessage(`{
   "properties": {
     "packs":  {"type": "array", "items": {"type": "string"}, "description": "Installed pack names; present when no pack was requested."},
     "hint":   {"type": "string", "description": "How to install packs; present when none are installed."},
+    "icon_sets": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "count": {"type": "integer"}, "root": {"type": "string"}}, "required": ["name", "count"]}, "description": "Installed icon sets (icon.name \"<set>:<name>\"); only when any."},
     "pack":   {"type": "string", "description": "The requested pack."},
     "count":  {"type": "integer", "description": "Images returned (after the tag filter)."},
     "images": {

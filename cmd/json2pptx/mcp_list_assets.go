@@ -12,6 +12,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/imagepack"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen/icons"
 )
 
 // list_assets / `json2pptx list-assets`: browse the installed image packs
@@ -47,6 +48,9 @@ type listAssetsResponse struct {
 	Pack   string            `json:"pack,omitempty"`
 	Count  *int              `json:"count,omitempty"`
 	Images []listAssetsImage `json:"images,omitempty"`
+	// IconSets lists installed extra icon sets (JSON2PPTX_ICONS), present only
+	// without a pack and only when one is installed.
+	IconSets []icons.SetInfo `json:"icon_sets,omitempty"`
 }
 
 // listAssets is the shared core of the MCP tool and the CLI.
@@ -57,7 +61,7 @@ func listAssets(pack string, tags []string, aspect string) (*listAssetsResponse,
 		if packs == nil {
 			packs = []string{}
 		}
-		resp := &listAssetsResponse{Packs: &packs}
+		resp := &listAssetsResponse{Packs: &packs, IconSets: installedIconSets()}
 		if len(packs) == 0 {
 			resp.Hint = "no image packs installed: put <pack>/manifest.json under a root listed in " + imagepack.EnvAssets + " (default " + defaultAssetsRoot(roots) + ")"
 		}

@@ -100,7 +100,7 @@ Section dividers are numbered `01`, `02`, … automatically; omit the `Section N
 |---|---|---|
 | 15a | **Never emit emoji codepoints anywhere in deck JSON.** Icon fields (`card-grid` cells, `icon-row` items, `hero-detail` icon, raw `shape_grid` cell `icon`) MUST be a bundled icon name (preferred) or a loadable user icon. Emoji (`🚀`, `📈`, `✅`, …) are rejected by pattern validators; plain symbols outside the emoji range (`→`, `•`, en-dash) are fine in text | Bundled SVG icons inherit theme colors and scale crisply; emoji fall back to inconsistent system fonts |
 
-`IconInput` takes exactly one of `name` (bundled), `path`, `url`, `svg_data`. Bundled catalog: `list_icons` (MCP) or `json2pptx icons list` (CLI).
+`IconInput` takes exactly one of `name` (bundled or installed `<set>:<name>`), `path`, `url`, `svg_data`. Catalog: `list_icons` (MCP) or `json2pptx icons list` (CLI).
 
 ## Silent Traps (no error, broken output)
 
