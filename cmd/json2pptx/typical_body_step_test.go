@@ -16,6 +16,14 @@ import (
 // the template's body step for the text (18pt on every shipped template), the
 // heading one scale step above it or the supporting line one step below, per
 // the 28/18 and 18/14 ladder (go-slide-creator-jbugk).
+//
+// Since Waves 19 to 21 (go-slide-creator-7fn58 092d58f13, W19AUTOFIT) type grows
+// before spacing: a typical payload of at most four or five items climbs to the
+// 20 to 28pt steps instead of stopping at the 18pt body step, so the pyramid
+// tiers read at 24pt, the next-steps rows at 20pt, the numbered labels at 24pt
+// over 18pt text and the pillars at 28pt over 20pt. The floor and the hierarchy
+// are asserted below: nothing under 12pt, and wherever a heading sits over body
+// text it is at least 1.25x the body (five pillars: 18pt over 14pt).
 type typicalBodyStep struct {
 	name, pattern, values string
 	largestPt, smallestPt float64
@@ -27,27 +35,27 @@ var typicalBodySteps = []typicalBodyStep{
 		values: `{"items":[{"label":"Data owners agreed","state":"done","detail":"Signed off by each domain lead"},{"label":"Controls tested","state":"open","detail":"Two of five tests remain"},{"label":"Legal approval","state":"blocked","detail":"Awaiting regulator reply"},{"label":"Training complete","state":"open","detail":"Wave two starts in March"}]}`,
 	},
 	{
-		name: "pyramid", pattern: "pyramid", largestPt: 18, smallestPt: 18,
+		name: "pyramid", pattern: "pyramid", largestPt: 24, smallestPt: 24,
 		values: `{"tiers":["Better decisions faster","Shared metrics and models","One governed data platform","Clean sources owned at the edge"]}`,
 	},
 	{
 		// The 12pt smallest is the column header row (Action / Owner / Date).
-		name: "next-steps", pattern: "next-steps", largestPt: 18, smallestPt: 12,
+		name: "next-steps", pattern: "next-steps", largestPt: 20, smallestPt: 12,
 		values: `{"actions":[{"action":"Appoint the programme lead and sponsor","owner":"CFO","date":"15 Jan"},{"action":"Confirm the funding envelope for year one","owner":"Board","date":"1 Feb"},{"action":"Launch the first delivery wave","owner":"COO","date":"1 Mar"},{"action":"Agree the reporting rhythm with the board","owner":"CEO","date":"15 Mar"},{"action":"Review progress at the first checkpoint","owner":"CFO","date":"1 Apr"}],"decisions":["Approve the year-one budget"]}`,
 	},
 	{
-		name: "numbered-step-strip", pattern: "numbered-step-strip", largestPt: 18, smallestPt: 14,
+		name: "numbered-step-strip", pattern: "numbered-step-strip", largestPt: 24, smallestPt: 18,
 		values: `{"style":"stacked-box","steps":[{"label":"Intake","body":"Request logged and triaged."},{"label":"Assess","body":"Risk and value scored."},{"label":"Approve","body":"Committee decision made."},{"label":"Deliver","body":"Tracked to benefit."},{"label":"Review","body":"Benefit confirmed after launch."}]}`,
 	},
 	{
 		// A pillars slide of three to five short pillars draws stylish-panels.
-		name: "pillars", pattern: "stylish-panels", largestPt: 28, smallestPt: 18,
+		name: "pillars", pattern: "stylish-panels", largestPt: 28, smallestPt: 20,
 		values: `[{"title":"People","body":["Hire a lead","Train the teams"]},{"title":"Process","body":["Standardise intake","Automate checks"]},{"title":"Data","body":["One golden source","Clear ownership"]},{"title":"Controls","body":["Test quarterly","Report to the board"]}]`,
 	},
 	{
 		// Five pillars with one short bullet each: the lead heading over 18pt
 		// bullets (go-slide-creator-umknm).
-		name: "pillars of five", pattern: "stylish-panels", largestPt: 18, smallestPt: 18,
+		name: "pillars of five", pattern: "stylish-panels", largestPt: 18, smallestPt: 14,
 		values: `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
 	},
 	{
