@@ -147,6 +147,7 @@ json2pptx ships several install paths. Pick one by what you have and your platfo
 - **Make** -- build automation (see platform notes below)
 - **librsvg** or **resvg** -- for SVG-to-PNG chart/diagram rendering (optional but recommended)
 - **LibreOffice + ImageMagick** -- only required for `pptx2jpg`, `render_slide_image`, and `render_deck_thumbnails`
+- **Carlito font** -- the open, metric-compatible clone of Calibri. Without it a Calibri template renders in LibreOffice wider than the engine measured (`FONT_SUBSTITUTED`). Every installer installs it into the per-user font directory (`json2pptx fonts --install`); skip with `--skip-fonts` / `-SkipFonts` / `SKIP_FONTS=1` / `make install SKIP_FONTS=1`, check with `json2pptx fonts --check`. Fonts for your own templates go in `JSON2PPTX_FONT_DIRS` or `fonts.dirs` (see [docs/CONFIG.md](docs/CONFIG.md#fonts))
 
 #### Where the external tools are found
 
