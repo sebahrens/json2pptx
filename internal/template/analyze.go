@@ -66,6 +66,9 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 		SlideWidth: width, SlideHeight: height, AspectRatio: aspect,
 		Layouts: layouts, Theme: theme, Metadata: metadata,
 	}
+	if w := layoutMapSidecarWarning(path); w != nil {
+		analysis.Warnings = append(analysis.Warnings, *w)
+	}
 	for _, d := range validation.Diagnostics {
 		analysis.Warnings = append(analysis.Warnings, types.TemplateWarning{Code: d.Code, Message: d.Message})
 		slog.Warn("template metadata warning", "template", path, "code", d.Code, "message", d.Message)

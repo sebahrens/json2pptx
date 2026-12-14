@@ -546,7 +546,8 @@ var classifyMap = func() map[string]Namespace {
 		CodeTemplateNotFound, CodeTemplateError, CodeTemplatesDir,
 		CodeTemplateMetadataParse, CodeTemplateMetadataVersion,
 		CodeTemplateAspectRatioInvalid, CodeTemplateLayoutHintInvalid,
-		CodeTemplateGridInvalid, CodeTemplateSectionNumberNaming)
+		CodeTemplateGridInvalid, CodeTemplateSectionNumberNaming,
+		CodeTemplateLayoutmapStale)
 	add(NamespaceGrid, CodePatternError)
 	add(NamespaceFit, CodeStrictFit)
 	// Content-policy string-literal code (not declared in codes.go). It must map

@@ -45,14 +45,24 @@ func TestAnalyzeAppliesStoredNeverList(t *testing.T) {
 	if !selectable("One Content") {
 		t.Error("a layout outside the never list lost its auto-selection")
 	}
-	// A template that changed since the sidecar was written ignores it.
-	if err := os.WriteFile(tpl, append(data, 0), 0o644); err == nil {
-		if a, err := Analyze(tpl, NewMemoryCache(time.Minute), false); err == nil {
-			for i := range a.Layouts {
-				if a.Layouts[i].Name == "Two Content" && !a.Layouts[i].AutoSelectable() {
-					t.Error("a stale sidecar's never list applied")
-				}
-			}
-		}
+	// A re-save changes the file hash but not the layouts: the sidecar stays in
+	// force (go-slide-creator-48mo0).
+	if err := os.WriteFile(tpl, append(append([]byte(nil), data...), 0), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if selectable("Two Content") {
+		t.Error("a re-saved template lost its stored never list")
+	}
+	// A template whose layouts are other than the ones the sidecar was verified
+	// against ignores it.
+	other, err := os.ReadFile("../../templates/modern.pptx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(tpl, other, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !selectable("Two Content") {
+		t.Error("a stale sidecar's never list applied")
 	}
 }

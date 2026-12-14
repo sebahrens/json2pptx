@@ -1650,6 +1650,16 @@ var findingMetas = []FindingMeta{
 			"If the placeholder is genuinely body text, ignore this warning.",
 		},
 	},
+	{
+		Code:        "TEMPLATE_LAYOUTMAP_STALE",
+		Summary:     "A layout-map sidecar exists for the template but is ignored, so its never-list and stored layout map are not in force.",
+		Severity:    "review",
+		WhenEmitted: "Template analysis finds a <template>.layoutmap.json (beside the template, or in JSON2PPTX_LAYOUTMAP_DIR or the config layoutmaps/ directory) that was verified against different layouts than the file now has (its template_sha256 and layout_fingerprint both differ), or that cannot be read. Every layout the reviewer excluded is selectable again.",
+		RemediationSteps: []string{
+			"If the template legitimately changed, re-run json2pptx onboard-template <template.pptx> --layout-map <file> to verify the entries against the new file and store them again.",
+			"If only the file was re-saved, restore the original or re-run the same command; a re-save that keeps the layouts unchanged does not trigger this finding.",
+		},
+	},
 }
 
 // findingMetaRegistry indexes findingMetas by Code (init() functions in the
