@@ -50,7 +50,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindRegions: {
 		"kind":        "regions",
-		"title":       "Revenue growth funds the launch at a 32% gross margin",
+		"title":       "Growth funds the launch at 32% gross margin",
 		"arrangement": "main_left",
 		"regions": []any{
 			map[string]any{
@@ -126,7 +126,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindFramework: {
 		"kind":      "framework",
-		"title":     "Migration is ahead of plan but the deadline cannot move",
+		"title":     "Migration is ahead but the deadline is fixed",
 		"framework": "swot",
 		"sections": map[string]any{
 			"strengths":     []any{"Two of three clearers already migrated", "Regulatory relationship is good", "Board backing is firm and the budget is ring-fenced", "Cut-over rehearsals ran twice with no blocking defect"},
@@ -164,7 +164,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindQuote: {
-		"kind": "quote", "title": "Customers say the new platform halves their cycle time",
+		"kind": "quote", "title": "Customers say the platform halves cycle time",
 		"quote":       "The new platform cut our cycle time in half.",
 		"attribution": "J. Lin", "role": "Head of Operations",
 	},
@@ -187,7 +187,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		// the house fills its region on the default templates and the roof is
 		// flattened, which validate now reports as it renders
 		// (go-slide-creator-3rn3s).
-		"kind": "pillars", "title": "Four pillars carry the FY27 plan on one shared platform",
+		"kind": "pillars", "title": "Four pillars carry the FY27 plan",
 		"objective": "Become the trusted settlement platform",
 		"pillars": []any{
 			map[string]any{"title": "Customer trust", "body": []any{"Transparent pricing", "Operational resilience"}},
@@ -403,7 +403,7 @@ var kindExamples = map[SlideKind]map[string]any{
 			"slide_type": "content",
 			"layout_id":  "blank-title",
 			"content": []any{
-				map[string]any{"placeholder_id": "title", "type": "text", "text_value": "The steering committee will not move the go-live date"},
+				map[string]any{"placeholder_id": "title", "type": "text", "text_value": "The committee will not move the go-live date"},
 			},
 			"pattern": map[string]any{
 				"name": "pull-quote",
