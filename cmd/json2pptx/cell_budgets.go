@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -190,6 +191,7 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		ComposeBandSquare: scalesToBand(grid) && bandScalesToSquare(grid),
 		ComposeZoom:       zoomsSlideBlock(grid),
 		KeepTextSizes:     grid.KeepTextSizes,
+		FitTree:           gridgeom.FitTreeForced(),
 	}
 	setGridScale(sgGrid, grid, ctx.SlideWidth, ctx.SlideHeight)
 
@@ -203,6 +205,12 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 	result, err := shapegrid.Resolve(sgGrid, alloc)
 	if err != nil || result == nil {
 		return nil, bounds
+	}
+	if sgGrid.FitTree {
+		// The budgets read the grid as the fit pass leaves it, as generation
+		// writes it.
+		peers := shapegrid.MergePeerScopes(sgGrid.Peers, nestedPeerScope(grid, result.Cells, ctx.SlideWidth, ctx.SlideHeight))
+		gridgeom.FitStructural(grid, sgGrid, result, peers, ctx.SlideWidth, ctx.SlideHeight)
 	}
 	return result, bounds
 }

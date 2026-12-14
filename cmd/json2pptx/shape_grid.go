@@ -12,6 +12,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/imagepack"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -235,6 +236,58 @@ func resolveNestedShapeGrid(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator,
 // policy places (shapegrid.Grid.Compose). Callers that resolve a slide's grid
 // without a content zone (pattern previews) pass true.
 func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, diagCtx *GridDiagramContext, slideBlock bool, peers ...*shapegrid.PeerScope) (*ShapeGridResult, error) {
+	p, err := prepareShapeGrid(input, overrideBounds, zone, slideWidth, slideHeight, diagCtx, slideBlock, peers...)
+	if p == nil || err != nil {
+		return nil, err
+	}
+
+	// Resolve grid into cells with absolute coordinates
+	result, err := shapegrid.Resolve(p.grid, alloc)
+	if err != nil {
+		return nil, err
+	}
+
+	// A slide block under the post-layout fit pass is resolved together with
+	// its nested grids, fitted as one tree, and only then written.
+	if p.grid.FitTree {
+		return resolveFittedShapeGrid(p, result, alloc, slideWidth, slideHeight)
+	}
+
+	out, authored, err := p.emit(result, alloc)
+	if err != nil {
+		return nil, err
+	}
+
+	// Recursively render any nested sub-grids in this grid. Cells with
+	// Placeholder=true produce CellKindSubGrid ResolvedCells whose bounds
+	// define the sub-grid's render rectangle. The accompanying DTO cell
+	// (input.Rows[r].Cells[c]) supplies the nested ShapeGridInput.
+	if err := renderNestedSubGrids(p.input, out, alloc, slideWidth, slideHeight, p.diagCtx, p.slideIdx(), authored); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// preparedGrid is a ShapeGridInput converted to the shapegrid.Grid the
+// resolver runs on, with what writing its result needs.
+type preparedGrid struct {
+	input   *ShapeGridInput
+	grid    *shapegrid.Grid
+	rows    []shapegrid.Row
+	diagCtx *GridDiagramContext
+}
+
+// slideIdx is the 0-based slide index (diagCtx.SlideNum is 1-based).
+func (p *preparedGrid) slideIdx() int {
+	if p.diagCtx != nil {
+		return p.diagCtx.SlideNum - 1
+	}
+	return 0
+}
+
+// prepareShapeGrid builds the shapegrid.Grid of input and validates it. It
+// returns nil, nil for a grid with no rows.
+func prepareShapeGrid(input *ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, diagCtx *GridDiagramContext, slideBlock bool, peers ...*shapegrid.PeerScope) (*preparedGrid, error) {
 	if diagCtx != nil && slideWidth > 0 {
 		cloned := *diagCtx
 		cloned.SlideWidthEMU = slideWidth
@@ -302,6 +355,7 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	grid.ComposeBand = grid.Compose && scalesToBand(input)
 	grid.ComposeBandSquare = grid.ComposeBand && bandScalesToSquare(input)
 	grid.ComposeZoom = grid.Compose && zoomsSlideBlock(input)
+	grid.FitTree = slideBlock && zone != nil && gridgeom.FitTreeForced()
 	grid.KeepTextSizes = input.KeepTextSizes
 	setGridScale(grid, input, slideWidth, slideHeight)
 	grid.Links = convertGridLinks(input.Links)
@@ -313,45 +367,35 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	if vErr := shapegrid.Validate(grid); vErr != nil {
 		return nil, fmt.Errorf("shape_grid validation: %w", vErr)
 	}
+	return &preparedGrid{input: input, grid: grid, rows: rows, diagCtx: diagCtx}, nil
+}
 
-	// Resolve grid into cells with absolute coordinates
-	result, err := shapegrid.Resolve(grid, alloc)
-	if err != nil {
-		return nil, err
-	}
+// fillImages lets image cells without an explicit fit fill their whole cell
+// (the generator cover-crops them) instead of shapegrid's centred square.
+func (p *preparedGrid) fillImages(result *shapegrid.ResolveResult) {
+	fillDefaultFitImages(result, defaultFitImageSpecs(p.input.Rows, p.rows))
+}
 
-	// Derive 0-based slide index from diagCtx.SlideNum (1-based).
-	slideIdx := 0
-	if diagCtx != nil {
-		slideIdx = diagCtx.SlideNum - 1
-	}
+// emit writes a resolved grid's own shapes, icon inserts and image inserts
+// (not its nested grids') and returns them with the mapper from this grid's
+// resolved cell paths to the authored ones. What it reports is pinned at the
+// authored cell (go-slide-creator-epch2).
+func (p *preparedGrid) emit(result *shapegrid.ResolveResult, alloc *pptx.ShapeIDAllocator) (*ShapeGridResult, gridPathMapper, error) {
+	slideIdx := p.slideIdx()
 
-	// Image cells without an explicit fit fill their whole cell (the
-	// generator cover-crops them) instead of shapegrid's centred square.
-	fillDefaultFitImages(result, defaultFitImageSpecs(input.Rows, rows))
+	p.fillImages(result)
 
-	// Generate XML fragments, icon inserts, and image inserts from resolved
-	// cells. What they report is pinned at the authored cell
-	// (go-slide-creator-epch2).
-	authored := authoredCellPaths(input, slideIdx)
-	out, err := generateGridOutput(result, alloc, diagCtx, slideIdx)
+	authored := authoredCellPaths(p.input, slideIdx)
+	out, err := generateGridOutput(result, alloc, p.diagCtx, slideIdx)
 	if err != nil {
 		authored.refusal(err)
-		return nil, err
+		return nil, authored, err
 	}
 	authored.findings(out.FitFindings)
-	out.ShapeSources = authoredShapeSources(input, rows, grid.Links, out.shapeOrigins, slideIdx)
+	out.ShapeSources = authoredShapeSources(p.input, p.rows, p.grid.Links, out.shapeOrigins, slideIdx)
 	out.shapeOrigins = nil
-	out.parentPeers = grid.Peers
-
-	// Recursively render any nested sub-grids in this grid. Cells with
-	// Placeholder=true produce CellKindSubGrid ResolvedCells whose bounds
-	// define the sub-grid's render rectangle. The accompanying DTO cell
-	// (input.Rows[r].Cells[c]) supplies the nested ShapeGridInput.
-	if err := renderNestedSubGrids(input, out, alloc, slideWidth, slideHeight, diagCtx, slideIdx, authored); err != nil {
-		return nil, err
-	}
-	return out, nil
+	out.parentPeers = p.grid.Peers
+	return out, authored, nil
 }
 
 // renderNestedSubGrids walks resolved cells, locates CellKindSubGrid
@@ -391,28 +435,34 @@ func renderNestedSubGrids(input *ShapeGridInput, out *ShapeGridResult, alloc *pp
 		if sub == nil {
 			continue
 		}
-		nested.findings(sub.FitFindings)
-		for i := range sub.ShapeSources {
-			sub.ShapeSources[i].Path = nested(sub.ShapeSources[i].Path)
-			for j, path := range sub.ShapeSources[i].SharedAutofitSources {
-				sub.ShapeSources[i].SharedAutofitSources[j] = nested(path)
-			}
-		}
-		out.Shapes = append(out.Shapes, sub.Shapes...)
-		out.ShapeSources = append(out.ShapeSources, sub.ShapeSources...)
-		out.IconInserts = append(out.IconInserts, sub.IconInserts...)
-		out.ImageInserts = append(out.ImageInserts, sub.ImageInserts...)
-		out.RowOverflows = append(out.RowOverflows, sub.RowOverflows...)
-		out.Warnings = append(out.Warnings, sub.Warnings...)
-		out.FitFindings = append(out.FitFindings, sub.FitFindings...)
-		// Expose nested resolved cells on the parent result so consumers
-		// (e.g. overlay anchor_cell, fit_findings) can introspect them. The
-		// nested cells keep their own RowIdx/ColIdx within the sub-grid; the
-		// parent's CellKindSubGrid placeholder remains as the anchor point
-		// for the outer cell coordinate.
-		out.Cells = append(out.Cells, sub.Cells...)
+		mergeNestedGrid(out, sub, nested)
 	}
 	return nil
+}
+
+// mergeNestedGrid appends a nested grid's output to its parent's, its paths
+// re-rooted by nested.
+func mergeNestedGrid(out, sub *ShapeGridResult, nested gridPathMapper) {
+	nested.findings(sub.FitFindings)
+	for i := range sub.ShapeSources {
+		sub.ShapeSources[i].Path = nested(sub.ShapeSources[i].Path)
+		for j, path := range sub.ShapeSources[i].SharedAutofitSources {
+			sub.ShapeSources[i].SharedAutofitSources[j] = nested(path)
+		}
+	}
+	out.Shapes = append(out.Shapes, sub.Shapes...)
+	out.ShapeSources = append(out.ShapeSources, sub.ShapeSources...)
+	out.IconInserts = append(out.IconInserts, sub.IconInserts...)
+	out.ImageInserts = append(out.ImageInserts, sub.ImageInserts...)
+	out.RowOverflows = append(out.RowOverflows, sub.RowOverflows...)
+	out.Warnings = append(out.Warnings, sub.Warnings...)
+	out.FitFindings = append(out.FitFindings, sub.FitFindings...)
+	// Expose nested resolved cells on the parent result so consumers
+	// (e.g. overlay anchor_cell, fit_findings) can introspect them. The
+	// nested cells keep their own RowIdx/ColIdx within the sub-grid; the
+	// parent's CellKindSubGrid placeholder remains as the anchor point
+	// for the outer cell coordinate.
+	out.Cells = append(out.Cells, sub.Cells...)
 }
 
 // convertGridRows converts DTO GridRowInput slices into shapegrid.Row domain objects.
