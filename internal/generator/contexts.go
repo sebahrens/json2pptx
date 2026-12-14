@@ -388,6 +388,9 @@ type nativeSVGInsert struct {
 	extentCX, extentCY int64
 	crop               *pptx.SrcRect
 	geometry           string
+	// origin keeps a picture placeholder's p:ph link, rotation, flips, custom
+	// geometry and outline on the native SVG picture, as for raster pictures.
+	origin pictureOrigin
 
 	// Shape ID (allocated during writeOutput)
 	shapeID uint32

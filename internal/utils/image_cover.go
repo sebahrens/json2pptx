@@ -50,5 +50,8 @@ func CoverCropForFile(imagePath string, boxW, boxH int64) (CropRect, bool) {
 	if err != nil {
 		return CropRect{}, false
 	}
+	if ExifOrientation(imagePath) >= 5 {
+		return CoverCrop(cfg.Height, cfg.Width, boxW, boxH), true
+	}
 	return CoverCrop(cfg.Width, cfg.Height, boxW, boxH), true
 }

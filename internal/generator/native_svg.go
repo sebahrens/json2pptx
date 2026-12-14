@@ -128,6 +128,12 @@ func (ctx *singlePassContext) insertNativeSVGPics(slideNum int, slideData []byte
 			ExtentCY:       svg.extentCY,
 			SrcRect:        svg.crop,
 			Geometry:       svg.geometry,
+			PlaceholderXML: svg.origin.PlaceholderXML,
+			Rot:            svg.origin.Rot,
+			FlipH:          svg.origin.FlipH,
+			FlipV:          svg.origin.FlipV,
+			GeometryXML:    svg.origin.GeometryXML,
+			LineXML:        svg.origin.LineXML,
 			OmitNamespaces: true,
 		})
 		if err != nil {

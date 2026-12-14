@@ -33,7 +33,9 @@ type ImagePlacement struct {
 	PixelW, PixelH float64
 }
 
-// ImagePixelSize returns the intrinsic pixel size of a raster image file.
+// ImagePixelSize returns the displayed pixel size of a raster image file: a
+// JPEG whose EXIF orientation is 5-8 is shown rotated, so its width and height
+// are swapped.
 func ImagePixelSize(path string) (int, int, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -43,6 +45,9 @@ func ImagePixelSize(path string) (int, int, error) {
 	cfg, _, err := image.DecodeConfig(f)
 	if err != nil {
 		return 0, 0, err
+	}
+	if ExifOrientation(path) >= 5 {
+		return cfg.Height, cfg.Width, nil
 	}
 	return cfg.Width, cfg.Height, nil
 }
