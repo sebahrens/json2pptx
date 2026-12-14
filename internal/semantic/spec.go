@@ -67,6 +67,9 @@ type DeckMeta struct {
 	Chrome *ChromeSpec `json:"chrome,omitempty" yaml:"chrome,omitempty"`
 	// ViewingMode is the readability policy for the deck ("present" or "read").
 	ViewingMode string `json:"viewing_mode,omitempty" yaml:"viewing_mode,omitempty"`
+	// Language is the BCP 47 language of the deck's text ("de-CH"): the
+	// spell-check and screen-reader language of every generated run.
+	Language string `json:"language,omitempty" yaml:"language,omitempty"`
 	// TypeScale controls measured grow-to-fill for shape-grid text. Semantic
 	// decks default to "comfortable"; "compact" preserves authored sizes.
 	TypeScale string `json:"type_scale,omitempty" yaml:"type_scale,omitempty"`

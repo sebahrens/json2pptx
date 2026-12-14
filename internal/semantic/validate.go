@@ -499,6 +499,11 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	if v := spec.Meta.ViewingMode; v != "" && v != "present" && v != "read" {
 		s.hard("meta.viewing_mode", diagnostics.CodeSemanticRequired, "viewing_mode must be present or read")
 	}
+	if v := spec.Meta.Language; v != "" {
+		if _, ok := types.NormalizeLanguage(v); !ok {
+			s.hard("meta.language", diagnostics.CodeSemanticRequired, "language must be a BCP 47 tag such as en-US, de-CH or fr-FR")
+		}
+	}
 	if v := spec.Meta.DesignMode; v != "" && v != "constrained" && v != "free" {
 		s.hard("meta.design_mode", diagnostics.CodeSemanticRequired, "design_mode must be constrained or free")
 	}

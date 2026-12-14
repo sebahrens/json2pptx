@@ -1191,7 +1191,7 @@ func (ctx *singlePassContext) finishSlideXML(slideNum int, slideData []byte, lin
 		}
 		slideData = bytes.ReplaceAll(slideData, []byte(`r:id="`+marker+`"`), []byte(`r:id="`+id+`"`))
 	}
-	return slideData
+	return localizeLang(slideData, ctx.lang)
 }
 
 // insertTableFrames inserts <p:graphicFrame> elements for tables before </p:spTree>.

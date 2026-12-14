@@ -44,6 +44,8 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 
 | `layout_vocab` | extra layout-name words, `role: [words]` (e.g. `closing: [abschlussfolie]`; `=word` matches a whole word only); merged with `layout-vocab.json` in a config directory and the file named by `JSON2PPTX_LAYOUT_VOCAB`. See `docs/TEMPLATE_SPEC.md`, "Layout-name vocabulary" |
 
+| `language` | default BCP 47 text language of generated runs, footers, notes and charts (`de-CH`); `JSON2PPTX_LANG` overrides it, a deck's own `language` overrides both; unset: the template's own language when it is not English, else `en-US` |
+
 Later features add their keys as new fields on `Config` (default template,
 font directories, tool paths, agent notes, ...); the loader and discovery do not
 change for them.

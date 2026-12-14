@@ -123,6 +123,7 @@ type GenerationRequest struct {
 	ValidateOutput        bool                 // When true, run OOXML content validation on generated file
 	ChartOutput           string               // Deck chart_output: "native" writes simple charts as editable chart parts; "" / "picture" keeps pictures
 	ViewingMode           string               // Deck viewing_mode: "present" (default) or "read"; selects the readability policy
+	Language              string               // Deck language: BCP 47 tag of the text ("de-CH"); "" resolves from JSON2PPTX_LANG, the config file, the template, then en-US
 	TypeScale             string               // Deck type_scale: "compact", "comfortable", "presentation" or "" (body targets as the density policy sets them)
 	// NoWrite runs the whole generation without creating a file: every phase
 	// runs as it does for a render and the archive is written to a discarding

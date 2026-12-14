@@ -27,6 +27,10 @@ type Config struct {
 	// LayoutVocab extends the layout-name vocabulary (role -> words, see
 	// internal/layoutvocab and docs/CONFIG.md): "closing": ["abschlussfolie"].
 	LayoutVocab map[string][]string `yaml:"layout_vocab"`
+	// Language is the default BCP 47 text language of generated runs, footers
+	// and notes ("de-CH"); JSON2PPTX_LANG overrides it and a deck's own
+	// language field overrides both.
+	Language string `yaml:"language"`
 
 	// File is the config file Load read ("" for defaults) and FileSource how it
 	// was found; neither is a YAML key.
@@ -171,6 +175,9 @@ func applyEnvOverrides(cfg *Config) {
 	applyStorageEnvOverrides(&cfg.Storage)
 	applyImageEnvOverrides(&cfg.Images)
 	applySVGEnvOverrides(&cfg.SVG)
+	if v := strings.TrimSpace(os.Getenv("JSON2PPTX_LANG")); v != "" {
+		cfg.Language = v
+	}
 }
 
 // applyServerEnvOverrides applies server-related environment variable overrides.

@@ -278,6 +278,10 @@ type singlePassContext struct {
 	// (CONTENT_OVER_CHROME at /slides) has been emitted.
 	busyBackgroundReported bool
 
+	// lang is the deck's resolved text language (resolveLanguage), written in
+	// place of the default on every part the generator builds.
+	lang string
+
 	inheritedStyleCache map[string]*template.InheritedTextStyles
 	ctx                 context.Context // propagated from Generate() for cancellation and timeouts
 	ZipContext

@@ -169,7 +169,7 @@ func (ctx *singlePassContext) writeNotesSlides() error {
 		notesText := ctx.slideNotes[slideNum]
 
 		// Write the notesSlide XML
-		notesData := generateNotesSlideXML(notesText)
+		notesData := localizeLang(generateNotesSlideXML(notesText), ctx.lang)
 		notesPath := NotesSlideXMLPath(slideNum)
 		fw, err := utils.ZipCreateDeterministic(ctx.outputWriter, notesPath)
 		if err != nil {

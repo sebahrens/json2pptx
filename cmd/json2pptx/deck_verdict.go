@@ -193,6 +193,7 @@ func deckGenerationRequest(input *PresentationInput, specs []generator.SlideSpec
 	req.Slides = specs
 	req.ExcludeTemplateSlides = true
 	req.ViewingMode = input.ViewingMode
+	req.Language = input.Language
 	req.ChartOutput = input.ChartOutput
 	req.TypeScale = input.TypeScale
 	req.Footer = footerConfigForInput(input, len(specs))

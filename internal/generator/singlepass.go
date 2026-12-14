@@ -340,6 +340,7 @@ func generateSinglePass(goCtx context.Context, req GenerationRequest) (*Generati
 		return nil, nil, err
 	}
 	defer cleanup()
+	ctx.lang = ctx.resolveLanguage(req.Language)
 
 	// Check native SVG compatibility if using native strategy
 	if svgCfg.Strategy == SVGStrategyNative {

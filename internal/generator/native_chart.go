@@ -444,6 +444,7 @@ func (ctx *singlePassContext) writeNativeChartParts() {
 			ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to build chart part %d: %v", p.n, err))
 			continue
 		}
+		part = localizeLang(part, ctx.lang)
 		wb, err := p.chart.Workbook()
 		if err != nil {
 			ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to build chart workbook %d: %v", p.n, err))
