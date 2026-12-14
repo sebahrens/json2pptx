@@ -57,7 +57,7 @@ func intentMultiItem(words []string, hints *VisualHints) bool {
 func intentIsOrgChart(words []string) bool {
 	return intentHasAny(words, "org chart", "organization chart", "organisation chart", "organigram",
 		"reporting structure", "reporting line", "reporting lines", "org structure",
-		"organizational structure", "organisational structure", "who reports")
+		"organizational structure", "organisational structure", "who reports") || intentIsGovernanceTree(words)
 }
 
 func intentIsExecSummary(words []string) bool {
@@ -250,7 +250,7 @@ func consultingIntentRouting(all []VisualCandidate, intentLower string, hints *V
 			"matrix-2x2 (DeckSpec kind matrix_2x2) when the risks sort into four described quadrants and no rating is \"medium\"; named risks on a low / medium / high scale are risk-heatmap")
 		ensure(VisualCategoryPattern, "table-highlight", 0.88,
 			"Risk register scored with RAG dots per likelihood / impact, highest-exposure risk highlighted")
-	} else if intentIsRisk(words) && intentHasAny(words, "mitigation", "mitigations", "mitigate", "register", "owner", "owners") {
+	} else if intentIsRisk(words) && (intentHasAny(words, "mitigation", "mitigations", "mitigate", "register") || intentNamesOwnersOfRisks(words)) {
 		ensure(VisualCategoryPlaceholder, "table", 0.94,
 			"Risk register as a native table: Risk | Likelihood | Impact | Mitigation | Owner — one row per risk, not a card per topic")
 		ensure(VisualCategoryPattern, "table-highlight", 0.86,
@@ -312,6 +312,7 @@ func consultingIntentRouting(all []VisualCandidate, intentLower string, hints *V
 		ensure(VisualCategoryPattern, "next-steps", 0.94, actionListRationale)
 		candidateSet(all).makeTop(candidateSet(all).find(VisualCategoryPattern, "next-steps"), "")
 	}
+	all = exhibitRoutingCandidates(all, words, addMissing)
 	if addMissing {
 		all = ensureNamedOutright(all, words)
 	}
@@ -470,7 +471,7 @@ func adjustConsultingIntentScores(all []VisualCandidate, intentLower string, hin
 	if intentIsAppendix(words) {
 		cs.plainAppendix()
 	}
-	if intentIsRisk(words) {
+	if intentIsRisk(words) && !intentIsTileGrid(words) {
 		for _, name := range []string{"comparison-2col", "card-grid", "stylish-panels"} {
 			if c := cs.find(VisualCategoryPattern, name); c != nil {
 				setCandidateScore(c, c.Score-0.40, "")
@@ -481,10 +482,11 @@ func adjustConsultingIntentScores(all []VisualCandidate, intentLower string, hin
 		cs.keepTableOnTop()
 	}
 	cs.adjustWaveIntents(words, intentLower, hints)
+	cs.adjustExhibitIntents(words)
 	switch {
 	case intentIsRiskMatrix(words):
 		cs.makeTop(cs.find(VisualCategoryPattern, "risk-heatmap"), "risks rated on likelihood and impact need a cell per level, not four quadrants or a numeric matrix")
-	case intentIsStatusBoard(words) && !intentIsRiskMatrix(words):
+	case intentIsStatusBoard(words) && !intentIsRiskMatrix(words) && !intentIsWorkstreamStatus(words):
 		cs.makeTop(cs.find(VisualCategoryPattern, "table-highlight"), "a status beside a metric and a limit per row is a rated table, not a row of KPI tiles")
 	case intentIsOptionMatrix(words) && !intentIsRiskMatrix(words) && !intentIsTabular(words):
 		cs.makeTop(cs.find(VisualCategoryPattern, "table-highlight"), "options against criteria is an evaluation matrix, not a chart of one measure")
