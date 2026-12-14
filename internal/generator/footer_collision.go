@@ -134,6 +134,11 @@ type footerObstacle struct {
 	// outline is the ink of a preset or simple custom shape that covers only
 	// part of its box, in slide coordinates; nil means the box is the ink.
 	outline []footerPoint
+	// embed is a picture's image relationship id (the raster blip, else the SVG
+	// one) and cropped says its blipFill crops the image: trimPictureArtToInk
+	// reads the pixels they name to find the picture's ink.
+	embed   string
+	cropped bool
 }
 
 const footerArtGap int64 = 91440 // 0.1in of breathing room around artwork
@@ -192,6 +197,31 @@ type footerArtPicture struct {
 	SP struct {
 		Xfrm *transformXML `xml:"xfrm"`
 	} `xml:"spPr"`
+	Fill struct {
+		Blip struct {
+			Embed string `xml:"embed,attr"`
+			Ext   []struct {
+				SVG struct {
+					Embed string `xml:"embed,attr"`
+				} `xml:"svgBlip"`
+			} `xml:"extLst>ext"`
+		} `xml:"blip"`
+		SrcRect *struct{} `xml:"srcRect"`
+	} `xml:"blipFill"`
+}
+
+// imageEmbed is the relationship id of the picture's image: the raster blip
+// when it has one, else the SVG extension's.
+func (p footerArtPicture) imageEmbed() string {
+	if p.Fill.Blip.Embed != "" {
+		return p.Fill.Blip.Embed
+	}
+	for _, e := range p.Fill.Blip.Ext {
+		if e.SVG.Embed != "" {
+			return e.SVG.Embed
+		}
+	}
+	return ""
 }
 
 type footerArtFrame struct {
@@ -268,7 +298,12 @@ func collectFooterArt(tree footerArtTree, parents []*footerGroupTransform, slide
 	}
 	for _, picture := range tree.Pictures {
 		if picture.NV.NVP.Placeholder == nil {
+			n := len(*obstacles)
 			appendFooterObstacle(obstacles, picture.NV.CNV.Name, picture.SP.Xfrm, footerArtPictureKind, parents, slideWidth, slideHeight)
+			if len(*obstacles) > n {
+				(*obstacles)[n].embed = picture.imageEmbed()
+				(*obstacles)[n].cropped = picture.Fill.SrcRect != nil
+			}
 		}
 	}
 	for _, frame := range tree.Frames {
@@ -357,6 +392,7 @@ func (ctx *singlePassContext) footerObstaclesForLayout(layoutID string) []footer
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("footer artwork in layout %s: %v", layoutID, err))
 	} else {
 		if regions, parseErr := parseFooterObstacles(layout, ctx.slideWidth, ctx.slideHeight); parseErr == nil {
+			ctx.trimPictureArtToInk(regions, LayoutPath(layoutID))
 			obstacles = append(obstacles, regions...)
 		} else {
 			ctx.warnings = append(ctx.warnings, fmt.Sprintf("footer artwork in layout %s: %v", layoutID, parseErr))
@@ -377,6 +413,7 @@ func (ctx *singlePassContext) footerObstaclesForLayout(layoutID string) []footer
 		if masterPath := ctx.masterPathForLayout(layoutID); masterPath != "" {
 			if master, readErr := ctx.readFileWithSyntheticFallback(masterPath); readErr == nil {
 				if regions, parseErr := parseFooterObstacles(master, ctx.slideWidth, ctx.slideHeight); parseErr == nil {
+					ctx.trimPictureArtToInk(regions, masterPath)
 					obstacles = append(obstacles, regions...)
 				} else {
 					ctx.warnings = append(ctx.warnings, fmt.Sprintf("footer artwork in master %s: %v", masterPath, parseErr))
