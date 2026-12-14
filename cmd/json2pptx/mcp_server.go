@@ -173,6 +173,7 @@ func newMCPServer(mc *mcpConfig, extra ...server.ServerOption) *server.MCPServer
 		// middleware or handler walks its arguments (go-slide-creator-csclk.131).
 		server.WithToolHandlerMiddleware(argSizeMiddleware()),
 		server.WithToolHandlerMiddleware(argAliasMiddleware()),
+		server.WithToolHandlerMiddleware(argShapeMiddleware(mc)),
 		// A panicking handler must not take the stdio server down with it
 		// (go-slide-creator-csclk.117): recover it into an isError result.
 		server.WithToolHandlerMiddleware(panicRecoveryMiddleware()),

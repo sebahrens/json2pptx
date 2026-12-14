@@ -3,12 +3,14 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/examine"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
 )
 
@@ -41,6 +43,7 @@ func TestMCPExamineTemplate(t *testing.T) {
 	mc := newTestMC(t)
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
+		"fields":        "full",
 		"template_name": "midnight-blue",
 	}))
 	if err != nil {
@@ -120,6 +123,7 @@ func TestMCPExamineTemplateParity(t *testing.T) {
 	mc := newTestMC(t)
 
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
+		"fields":        "full",
 		"template_name": "midnight-blue",
 	}))
 	if err != nil {
@@ -191,6 +195,7 @@ func TestMCPExamineTemplatePathAllowed(t *testing.T) {
 
 	// Relative template_path resolves against base_dir.
 	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
+		"fields":        "full",
 		"template_path": "candidate.pptx",
 		"base_dir":      dir,
 	}))
@@ -351,6 +356,7 @@ func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
 	copyBundledTemplate(t, mc, filepath.Join(dir, "candidate.pptx"))
 
 	pathResult, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
+		"fields":        "full",
 		"template_path": "candidate.pptx",
 		"base_dir":      dir,
 	}))
@@ -358,6 +364,7 @@ func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
 		t.Fatalf("path form failed: err=%v result=%v", err, pathResult)
 	}
 	nameResult, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{
+		"fields":        "full",
 		"template_name": "midnight-blue",
 	}))
 	if err != nil || nameResult.IsError {
@@ -378,5 +385,55 @@ func TestMCPExamineTemplatePathParityWithName(t *testing.T) {
 	}
 	if len(pathReport.Layouts) != len(nameReport.Layouts) {
 		t.Errorf("layout count differs: path=%d name=%d", len(pathReport.Layouts), len(nameReport.Layouts))
+	}
+}
+
+// The default examine_template response is a summary of at most 8 KB that
+// names the unreached layouts and carries the draft layout map; layouts[] come
+// with fields:"full" (go-slide-creator-57uj7).
+func TestMCPExamineTemplateDefaultsToASummary(t *testing.T) {
+	mc := newTestMC(t)
+	result, err := mc.handleExamineTemplate(context.Background(), makeRequest(map[string]any{"template_name": "midnight-blue"}))
+	if err != nil || result.IsError {
+		t.Fatalf("err=%v result=%v", err, result)
+	}
+	text := firstText(result)
+	if len(text) > examineSummaryMaxBytes {
+		t.Errorf("summary is %d bytes, want <= %d", len(text), examineSummaryMaxBytes)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(text), &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"detail", "layout_count", "kind_routing", "unreached_layouts", "draft_layout_map", "canonical_coverage", "findings", "next"} {
+		if _, ok := got[key]; !ok {
+			t.Errorf("summary lacks %q", key)
+		}
+	}
+	if layouts, _ := got["layouts"].([]any); len(layouts) != 0 {
+		t.Errorf("summary carries %d layouts", len(layouts))
+	}
+}
+
+// A designer template with many layouts still summarises under the cap.
+func TestExamineSummaryFitsTheCapForALargeTemplate(t *testing.T) {
+	report := &examine.Report{Template: "big.pptx", UnboundReasons: map[string]string{}}
+	for i := 0; i < 200; i++ {
+		name := fmt.Sprintf("Designer layout number %d with a long descriptive name", i)
+		report.Layouts = append(report.Layouts, examine.LayoutReport{ID: fmt.Sprintf("l%d", i), Name: name, Kinds: []string{"plain_list", "table", "pillars"}})
+		report.UnreachedLayouts = append(report.UnreachedLayouts, name)
+		report.DraftLayoutMap = append(report.DraftLayoutMap, semantic.LayoutMapEntry{Kind: "photo_grid", Layout: name, Slots: map[string]string{"title": "Title 1", "image": "Picture 2", "caption": "Text 3"}})
+		report.UnboundReasons[name] = "no picture box found among the placeholders of this layout, so no kind binds"
+	}
+	s := buildExamineSummary(report)
+	raw, err := json.Marshal(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(raw) > examineSummaryMaxBytes {
+		t.Errorf("summary is %d bytes, want <= %d", len(raw), examineSummaryMaxBytes)
+	}
+	if s.LayoutCount != 200 || s.DraftMapMore+len(s.DraftLayoutMap) != 200 {
+		t.Errorf("counts lost: layouts=%d draft=%d+%d", s.LayoutCount, len(s.DraftLayoutMap), s.DraftMapMore)
 	}
 }

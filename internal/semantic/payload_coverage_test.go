@@ -138,15 +138,19 @@ func covPhases(firstName string) []any {
 // fails the build.
 var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 	KindTitle: {
-		"title":    {inject: func(s string) map[string]any { return map[string]any{"title": s} }, rendered: true},
-		"subtitle": {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "subtitle": s} }, rendered: true},
-		"eyebrow":  {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "eyebrow": s} }, rendered: true},
+		"title":     {inject: func(s string) map[string]any { return map[string]any{"title": s} }, rendered: true},
+		"subtitle":  {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "subtitle": s} }, rendered: true},
+		"eyebrow":   {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "eyebrow": s} }, rendered: true},
+		"audience":  {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "audience": s} }, rendered: true},
+		"presenter": {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "presenter": s} }, rendered: true},
+		"date":      {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "date": s} }, rendered: true},
 		"image": {inject: func(s string) map[string]any {
 			return map[string]any{"title": "Filler", "image": map[string]any{"path": "/tmp/" + s + ".png", "alt": s}}
 		}, rendered: true},
 	},
 	KindSection: {
 		"title":    {inject: func(s string) map[string]any { return map[string]any{"title": s} }, rendered: true},
+		"question": {inject: func(s string) map[string]any { return map[string]any{"title": "Filler", "question": s} }, rendered: true},
 		"appendix": {inject: func(string) map[string]any { return map[string]any{"title": "Filler", "appendix": true} }, rendered: false, why: "appendix suppresses the chapter number rather than contributing text (TestStructuredDeckAppendixSection)"},
 	},
 	KindExecutiveSummary: {

@@ -197,9 +197,7 @@ func mcpValidateTool() mcp.Tool {
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaValidate)),
 		mcp.WithObject("presentation",
 			mcp.Required(),
-			mcp.Description(`Presentation definition to validate. Same schema as generate_presentation.
-
-Example: {"template":"my-template","slides":[{"layout_id":"slideLayout1","content":[{"placeholder_id":"title","type":"text","text_value":"Hello"}]}]}`),
+			mcp.Description(`Presentation definition to validate. Same schema as generate_presentation. Example: {"template":"t","slides":[]}`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME (never a path). Mutually exclusive with template_path."},
 				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered, resolved against base_dir and required to stay inside it. Mutually exclusive with template."},
@@ -2056,11 +2054,11 @@ func pptxPathDescription() string {
 
 func mcpRenderDeckThumbnailsTool() mcp.Tool {
 	return mcp.NewTool("render_deck_thumbnails",
-		mcp.WithDescription(`Render a PPTX's slides and return them as native MCP image content blocks (one JPEG per slide, in slide order) that you can look at directly, plus a small JSON metadata block: slides[].index / path / content_hash / image_content_index, and image_mime_type once at the top level. slides[].path is the full-resolution PNG on disk (what submit_visual_review verifies); the image block itself is a downscaled JPEG.
+		mcp.WithDescription(`Render a PPTX's slides as native MCP image blocks (one JPEG per slide, in order) plus a JSON block: slides[].index / path / content_hash / image_content_index, image_mime_type once. slides[].path is the full-resolution PNG (what submit_visual_review verifies); the image block is a downscaled JPEG.
 
-Requires LibreOffice and ImageMagick (magick) on PATH. Cached by file content hash; force=true re-renders. With _meta.progressToken, emits notifications/progress per slide; cancelling returns CANCELLED.
+Needs LibreOffice and ImageMagick (magick). Cached by content hash; force=true re-renders. _meta.progressToken emits progress per slide; cancelling returns CANCELLED.
 
-Cost: a 15-slide pass is ~600KB at the default density 50 and over 1MB at 100. Use density 50–75 for full-deck passes; go higher only for a few slides via slide_indices. After a repair, pass only render_deck_spec's changed_slides. A result holds 8 images (5 MiB), the rest is "remaining": send next_tool_call until it is empty. On a repeat pass, send the content_hash values you already hold as known_hashes: an unchanged slide comes back as {index, content_hash, unchanged:true} with no image block.`),
+Cost: a 15-slide pass is ~600KB at density 50 (1MB+ at 100): use 50–75 for full passes, higher for a few slides. A result holds 8 images (5 MiB); send next_tool_call until "remaining" is empty. Repeat passes: changed_only:true, or known_hashes of held slides (returned as {index, content_hash, unchanged:true}, no image). After a repair pass render_deck_spec's changed_slides.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaRenderDeckThumbnails)),
 		includeBase64JSONOption(),
 		mcp.WithString("pptx_path",
@@ -2086,6 +2084,12 @@ Cost: a 15-slide pass is ~600KB at the default density 50 and over 1MB at 100. U
 		),
 		mcp.WithBoolean("copy_to_output",
 			mcp.Description("true: also write each PNG under --output (slides[].output_path)."),
+		),
+		mcp.WithBoolean(argSheet,
+			mcp.Description("One labelled image of all slides."),
+		),
+		mcp.WithBoolean(argChangedOnly,
+			mcp.Description("Skip slides already delivered unchanged."),
 		),
 	)
 }

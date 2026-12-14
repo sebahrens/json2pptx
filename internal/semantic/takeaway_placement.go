@@ -177,7 +177,7 @@ const (
 // the point; a takeaway is for the "so what" the title does not state.
 func validateTakeawayRepetition(sources []sourcedSlide, s *semDiags) {
 	content, band := 0, 0
-	var restating []string
+	var restating, banded []string
 	for _, source := range sources {
 		slide := source.Slide
 		switch slide.Kind {
@@ -189,11 +189,15 @@ func validateTakeawayRepetition(sources []sourcedSlide, s *semDiags) {
 		if takeaway == "" {
 			continue
 		}
-		if wordOverlap(slide.String("title"), takeaway) >= takeawayRestatesTitleOverlap {
+		restates := wordOverlap(slide.String("title"), takeaway) >= takeawayRestatesTitleOverlap
+		if restates {
 			restating = append(restating, source.SourcePath+".takeaway")
 		}
 		if placement, _ := TakeawayPlacement(slide); placement == slides.PlacementBand && !kindConclusionPresent(slide) {
 			band++
+			if !restates {
+				banded = append(banded, source.SourcePath+".takeaway")
+			}
 		}
 	}
 	heavy := content >= takeawayRepetitiveMinSlides && band*2 > content
@@ -213,9 +217,55 @@ func validateTakeawayRepetition(sources []sourcedSlide, s *semDiags) {
 			path = restating[0]
 		}
 	}
+	// The patch removes every takeaway that repeats its title, then the last
+	// band takeaways until at most half of the content slides keep one.
+	drop := slices.Clone(restating)
+	for left := band - countBandRestating(restating, sources); heavy && left*2 > content && len(banded) > 0; left-- {
+		drop = append(drop, banded[len(banded)-1])
+		banded = banded[:len(banded)-1]
+	}
+	var patch []map[string]any
+	for _, p := range drop {
+		patch = append(patch, map[string]any{"op": "remove", "path": jsonPointer(p)})
+	}
+	details["patch"] = patch
+	n := len(s.out)
 	s.info(path, diagnostics.CodeSemanticTakeawayRepetitive,
-		strings.Join(parts, " and ")+": drop a takeaway the title already states, and vary the rest with takeaway_placement (beside the exhibit, or annotation on a chart)",
+		strings.Join(parts, " and ")+": apply details.patch to remove the takeaways the titles already state, and vary the rest with takeaway_placement (beside the exhibit, or annotation on a chart)",
 		details)
+	if len(s.out) > n {
+		paths := make([]any, len(drop))
+		for i, p := range drop {
+			paths[i] = p
+		}
+		s.out[len(s.out)-1].Fix = &diagnostics.Fix{Kind: "remove_field", Params: map[string]any{"paths": paths}}
+	}
+}
+
+// countBandRestating is how many of the restating takeaways are also counted
+// as band slides: those are removed by the first part of the patch, so they
+// leave the band count too.
+func countBandRestating(restating []string, sources []sourcedSlide) int {
+	n := 0
+	for _, source := range sources {
+		if !slices.Contains(restating, source.SourcePath+".takeaway") {
+			continue
+		}
+		if placement, _ := TakeawayPlacement(source.Slide); placement == slides.PlacementBand && !kindConclusionPresent(source.Slide) {
+			n++
+		}
+	}
+	return n
+}
+
+// jsonPointer turns a source path such as slides[3].takeaway into /slides/3/takeaway.
+func jsonPointer(path string) string {
+	r := strings.NewReplacer("[", "/", "]", "", ".", "/")
+	p := r.Replace(path)
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return p
 }
 
 // wordOverlap is the share of the longer text's distinct words the two

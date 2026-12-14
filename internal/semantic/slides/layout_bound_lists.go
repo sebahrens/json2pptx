@@ -70,7 +70,7 @@ func nextStepsSlots(in Input) ([]slotField, int, bool) {
 		// drawn slide's band does.
 		f.Groups = []deckinput.BulletGroupInput{
 			{Bullets: bullets},
-			{Header: firstNonEmpty(v.DecisionsLabel, "Decisions requested"), Bullets: v.Decisions},
+			{Header: nextStepsDecisionsLabel(v), Bullets: v.Decisions},
 		}
 		f.Bullets = nil
 		f.ExtraSem = []string{"." + NextStepsDecisionsField(in.Body)}

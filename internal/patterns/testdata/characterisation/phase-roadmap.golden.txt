@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
+exemplar	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 91dc58626876ff84 warnings=[]
 zero-values	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
 values-nil/validate	ERR phase-roadmap: values must be *PhaseRoadmapValues, got <nil>
 values-nil/expand	expand-err ERR phase-roadmap: values must be *PhaseRoadmapValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR phase-roadmap: overrides must be *PhaseRo
 overrides-struct/validate	ok
 overrides-struct/expand	expand-err ERR phase-roadmap: overrides must be *PhaseRoadmapOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid a8b42c9e2a0921f7 warnings=[]
+overrides-typed-nil/expand	grid 91dc58626876ff84 warnings=[]
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR phase-roadmap: overrides must be *PhaseRoadmapOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR phase-roadmap: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid a8b42c9e2a0921f7 warnings=[]
+cell-overrides-string/expand	grid 91dc58626876ff84 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"phase-roadmap","path":"cell_overrides[0]","code":"unknown_key","message":"phase-roadmap: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid a8b42c9e2a0921f7 warnings=[]
+cell-overrides-struct/expand	grid 91dc58626876ff84 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"phase-roadmap","path":"cell_overrides[999]","code":"out_of_range","message":"phase-roadmap: cell_overrides key 999 out of range [0,16]","fix":{"kind":"replace_value","params":{"max":16,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid a8b42c9e2a0921f7 warnings=[]
+cell-overrides-far-index/expand	grid 91dc58626876ff84 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"phase-roadmap","path":"cell_overrides[-1]","code":"out_of_range","message":"phase-roadmap: cell_overrides key -1 out of range [0,16]","fix":{"kind":"replace_value","params":{"max":16,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid a8b42c9e2a0921f7 warnings=[]
+cell-overrides-neg-index/expand	grid 91dc58626876ff84 warnings=[]
 values.phases/delete	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
 values.phases/null	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 0 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
 values.phases/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
@@ -43,13 +43,13 @@ values.phases/empty-object	decode: json: cannot unmarshal object into Go struct 
 values.phases/bogus-enum	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type []patterns.PhaseRoadmapPhase
 values.phases/repeat-1	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 1 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
 values.phases/repeat-2	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"min_items","message":"phase-roadmap: phases must contain at least 3 items, got 2 (hint: use timeline-horizontal for date-based milestones or icon-row for fewer titled items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"phases"}}} src="" authored=false
-values.phases/repeat-3	validate=ok expand=grid 9c854db5a36c9a91 warnings=[]
-values.phases/repeat-5	validate=ok expand=grid de01bdb61ead34a1 warnings=[]
+values.phases/repeat-3	validate=ok expand=grid 9aa14d4a2cdbc4fe warnings=[]
+values.phases/repeat-5	validate=ok expand=grid affe5454a560d138 warnings=[]
 values.phases/repeat-7	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 7 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
 values.phases/repeat-9	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 9 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
 values.phases/repeat-13	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 13 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 3","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
 values.phases/repeat-25	validate=VE {"pattern":"phase-roadmap","path":"phases","code":"max_items","message":"phase-roadmap: phases must contain at most 6 items, got 25 (hint: use roadmap-phased when workstreams cross many phases)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"phases"}}} src="" authored=false || VE {"pattern":"phase-roadmap","path":"phases","code":"count_mismatch","message":"phase-roadmap: at most one phase may set active=true, got 6","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"phases[].active"}}} src="" authored=false
-values.phases[0]/delete	validate=ok expand=grid 43b846053d6bc156 warnings=[]
+values.phases[0]/delete	validate=ok expand=grid 7ba37b56cb21b718 warnings=[]
 values.phases[0]/null	validate=VE {"pattern":"phase-roadmap","path":"phases[0].name","code":"required","message":"phase-roadmap: phases[0].name is required","fix":{"kind":"provide_value","params":{"path":"phases[0].name"}}} src="" authored=false
 values.phases[0]/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
 values.phases[0]/blank-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
@@ -105,7 +105,7 @@ values.phases[0].name/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.phases[0].name/empty-array	decode: json: cannot unmarshal array into Go struct field PhaseRoadmapPhase.phases.name of type string
 values.phases[0].name/empty-object	decode: json: cannot unmarshal object into Go struct field PhaseRoadmapPhase.phases.name of type string
 values.phases[0].name/bogus-enum	validate=ok
-values.phases[1]/delete	validate=ok expand=grid c240e1671754cc77 warnings=[]
+values.phases[1]/delete	validate=ok expand=grid b6e1cdccf826dfc7 warnings=[]
 values.phases[1]/null	validate=VE {"pattern":"phase-roadmap","path":"phases[1].name","code":"required","message":"phase-roadmap: phases[1].name is required","fix":{"kind":"provide_value","params":{"path":"phases[1].name"}}} src="" authored=false
 values.phases[1]/empty-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
 values.phases[1]/blank-string	decode: json: cannot unmarshal string into Go struct field PhaseRoadmapValues.phases of type patterns.PhaseRoadmapPhase
@@ -228,9 +228,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 91dc58626876ff84 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"phase-roadmap","path":"overrides.header_size","code":"out_of_range","message":"phase-roadmap: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -257,51 +257,51 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid f295d2f40c2fa9f0 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 6008f27f2aa98813 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 0e094dfd47fce1aa warnings=[]
-cell-expand.all[3]	validate=ok expand=grid e57c8fcb1efcc00d warnings=[]
-cell-expand.all[4]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid a9b27dd5bffd7a01 warnings=[]
-cell-expand.all[6]	validate=ok expand=grid 2f81b88921d170b0 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid 1ffaeae17f16ff46 warnings=[]
-cell-expand.all[8]	validate=ok expand=grid 9dcfd030d284af2c warnings=[]
-cell-expand.all[9]	validate=ok expand=grid cb8661d58bbbb519 warnings=[]
-cell-expand.all[10]	validate=ok expand=grid ff0bafdb6ce8edf1 warnings=[]
-cell-expand.all[11]	validate=ok expand=grid aa5050da0feadb59 warnings=[]
-cell-expand.all[12]	validate=ok expand=grid 2aa5790ba6cc0319 warnings=[]
-cell-expand.all[13]	validate=ok expand=grid cfe865ac3e009508 warnings=[]
-cell-expand.bar[0]	validate=ok expand=grid 4df5eeb8a92fd10c warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 986f5bf575a319fb warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 5595f28a40da6276 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 657627fed7f7ff1e warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 84773f4d61698288 warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid be9e1e6cb36d50c6 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid b2e594726d32fed7 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid f9d47ab2972733e6 warnings=[]
-cell-expand.bar[9]	validate=ok expand=grid cb8661d58bbbb519 warnings=[]
-cell-expand.bar[10]	validate=ok expand=grid ff0bafdb6ce8edf1 warnings=[]
-cell-expand.bar[11]	validate=ok expand=grid aa5050da0feadb59 warnings=[]
-cell-expand.bar[12]	validate=ok expand=grid 2aa5790ba6cc0319 warnings=[]
-cell-expand.bar[13]	validate=ok expand=grid 84773f4d61698288 warnings=[]
-cell-expand.text[0]	validate=ok expand=grid 38337b1f79b53697 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 1714d5ebe21539a8 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 3250d68494899fb2 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid a3f885954082b017 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.text[5]	validate=ok expand=grid a10ee708776810db warnings=[]
-cell-expand.text[6]	validate=ok expand=grid 7e86f6b75f29defd warnings=[]
-cell-expand.text[7]	validate=ok expand=grid ea8fd1db1b43df11 warnings=[]
-cell-expand.text[8]	validate=ok expand=grid b133276459307c44 warnings=[]
-cell-expand.text[9]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.text[10]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.text[11]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.text[12]	validate=ok expand=grid a8b42c9e2a0921f7 warnings=[]
-cell-expand.text[13]	validate=ok expand=grid 1347939da92d12db warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 2ca02c3390a8aa5f warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 1d2dea85574a3488 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid a9e7b47042429a64 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 2e2a5d8df2d1fa4a warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 56b826a849a8383a warnings=[]
+cell-expand.all[6]	validate=ok expand=grid aa96198ddaa8f9c9 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid e1d6c6b090522562 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid 457dcaf5ddec1e13 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 0d3e98b316d6f406 warnings=[]
+cell-expand.all[10]	validate=ok expand=grid a215fb4327f312a1 warnings=[]
+cell-expand.all[11]	validate=ok expand=grid 5b7b2c50c96fe1b0 warnings=[]
+cell-expand.all[12]	validate=ok expand=grid 751db0aeb35ce478 warnings=[]
+cell-expand.all[13]	validate=ok expand=grid 5bf1c2ed75ea70f0 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid f133f5a6f3f371ed warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 263786cde4667383 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 7aa487628aa86ec7 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid c6fca0c59145ac9f warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 9bbe1c22b628b682 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid a74efcc3371167b2 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 9ef90e3891a7bd5a warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 79323561d85e190c warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 0d3e98b316d6f406 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid a215fb4327f312a1 warnings=[]
+cell-expand.bar[11]	validate=ok expand=grid 5b7b2c50c96fe1b0 warnings=[]
+cell-expand.bar[12]	validate=ok expand=grid 751db0aeb35ce478 warnings=[]
+cell-expand.bar[13]	validate=ok expand=grid 9bbe1c22b628b682 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 78fcd0a55d313b1c warnings=[]
+cell-expand.text[1]	validate=ok expand=grid f56986410128c3a7 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid a0a039d2014c0aee warnings=[]
+cell-expand.text[3]	validate=ok expand=grid ee87bbddfc87fa0e warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 90ac02ed75a91ca4 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 0f7e3d8b6067bbc5 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 987a9860d020e4a3 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 9defdd9d91b303e7 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.text[10]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.text[11]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.text[12]	validate=ok expand=grid 91dc58626876ff84 warnings=[]
+cell-expand.text[13]	validate=ok expand=grid 24f794a24222fda6 warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field TextOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field TextOverrides.accent of type string

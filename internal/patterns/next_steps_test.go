@@ -2,7 +2,6 @@ package patterns
 
 import (
 	"encoding/json"
-	"math"
 	"strings"
 	"testing"
 )
@@ -55,20 +54,46 @@ func TestNextStepsDecisionLed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// header, (rule, row) x4, spacer + band.
-	if len(grid.Rows) != 1+2*4+2 {
+	// Decision-led: the label row and four cards (three gaps between them)
+	// come first, then the action table (header, rule, row).
+	if len(grid.Rows) != 1+4+3+1+1+2 {
 		t.Fatalf("rows = %d", len(grid.Rows))
 	}
 	var cols []float64
-	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 3 {
-		t.Fatalf("columns = %s, want band rule/number/decision (no owner or date)", grid.Columns)
+	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 2 {
+		t.Fatalf("columns = %s, want number/text (no owner or date)", grid.Columns)
 	}
-	text := string(grid.Rows[2].Cells[1].Shape.Text)
+	text := string(grid.Rows[1].Cells[1].Shape.Text)
 	if !strings.Contains(text, "Approve the operating model") || !strings.Contains(text, "One owner per service line") {
-		t.Errorf("first row = %s, want title and supporting line", text)
+		t.Errorf("first card = %s, want title and supporting line", text)
 	}
-	if band := string(grid.Rows[len(grid.Rows)-1].Cells[1].Shape.Text); !strings.Contains(band, "Next actions") || !strings.Contains(band, "Circulate the paper") {
-		t.Errorf("band = %s, want the actions", band)
+	if size := maxTextSize(t, grid.Rows[1].Cells[1].Shape.Text); size < 18 {
+		t.Errorf("decision card set at %vpt, want 18pt or more", size)
+	}
+	if table := string(grid.Rows[len(grid.Rows)-1].Cells[1].Shape.Text); !strings.Contains(table, "Circulate the paper") {
+		t.Errorf("last row = %s, want the action", table)
+	}
+}
+
+// The labels rename the visible headers and an empty one hides it
+// (go-slide-creator-8n3ai).
+func TestNextStepsLabelsRenameAndHide(t *testing.T) {
+	p := &nextSteps{}
+	str := func(s string) *string { return &s }
+	vals := p.ExemplarValues().(*NextStepsValues)
+	render := func(dec, act *string) string {
+		v := *vals
+		v.DecisionsLabel, v.ActionsLabel = dec, act
+		return mustJSON(t, mustExpand(t, p, ExpandContext{}, &v, nil))
+	}
+	if g := render(nil, nil); !strings.Contains(g, "Decisions requested") || !strings.Contains(g, "Next actions") {
+		t.Errorf("default labels missing: %s", g)
+	}
+	if g := render(str("The ask"), str("Plan")); !strings.Contains(g, "The ask") || !strings.Contains(g, "Plan") || strings.Contains(g, "Decisions requested") {
+		t.Errorf("renamed labels not drawn: %s", g)
+	}
+	if g := render(str(""), str("")); strings.Contains(g, "Decisions requested") || strings.Contains(g, "Next actions") {
+		t.Errorf("empty labels must hide the headers: %s", g)
 	}
 }
 
@@ -81,11 +106,12 @@ func TestNextStepsLayout(t *testing.T) {
 		t.Fatal(err)
 	}
 	var cols []float64
-	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 5 {
-		t.Fatalf("columns = %s, want band rule/number/action/owner/date", grid.Columns)
+	if err := json.Unmarshal(grid.Columns, &cols); err != nil || len(cols) != 4 {
+		t.Fatalf("columns = %s, want number/action/owner/date", grid.Columns)
 	}
-	// header, then (rule, row) x3, then spacer + band.
-	if len(grid.Rows) != 1+2*3+2 {
+	// Actions-led: header, (rule, row) x3, a gap, the label row and two cards
+	// with the gap between them.
+	if len(grid.Rows) != 1+2*3+1+1+2+1 {
 		t.Fatalf("rows = %d", len(grid.Rows))
 	}
 	for i := 1; i <= 5; i += 2 {
@@ -98,36 +124,20 @@ func TestNextStepsLayout(t *testing.T) {
 			t.Errorf("action cell fill = %s, want none", c.Shape.Fill)
 		}
 	}
-	// The band's rule fills the first column, flush on the edge the row rules
-	// start on, and the band text starts 12pt to its right
-	// (go-slide-creator-le9d0).
-	last := grid.Rows[len(grid.Rows)-1].Cells
-	if len(last) != 2 || last[0].Shape == nil || string(last[0].Shape.Fill) != `"accent1"` || len(last[0].Shape.Text) != 0 {
-		t.Fatalf("band row = %+v, want an accent rule cell and the band text", last)
+	// The decisions are numbered cards in a 5% tint, set at 18pt or more.
+	card := grid.Rows[len(grid.Rows)-1].Cells
+	if len(card) != 2 || card[1].ColSpan != 3 || string(card[1].Shape.Fill) == `"none"` {
+		t.Fatalf("decision card = %+v, want a tinted numeral and a tinted text spanning the table", card)
 	}
-	if got := cols[0] / 100 * 864 * sizingDefaultWidthFrac; math.Abs(got-nextStepsBandBarPt) > 0.2 {
-		t.Errorf("band rule column = %.2fpt, want %vpt", got, nextStepsBandBarPt)
+	if size := maxTextSize(t, card[1].Shape.Text); size < scaleLeadPt {
+		t.Errorf("decision card at %vpt, want at least %vpt", size, scaleLeadPt)
 	}
-	band := last[1]
-	if band.ColSpan != 4 || band.AccentBar != nil {
-		t.Fatalf("band = %+v, want the text spanning the table beside its rule", band)
+	if !strings.Contains(string(card[1].Shape.Text), "Nominate an executive sponsor") {
+		t.Errorf("card text = %s", card[1].Shape.Text)
 	}
-	var bandText struct {
-		InsetLeft float64 `json:"inset_left"`
-	}
-	if err := json.Unmarshal(band.Shape.Text, &bandText); err != nil || bandText.InsetLeft != TakeawayTextInsetPt {
-		t.Errorf("band text inset_left = %v, want %v", bandText.InsetLeft, TakeawayTextInsetPt)
-	}
-	for _, r := range []int{0, 2} {
-		if grid.Rows[r].Cells[0].ColSpan != 2 {
-			t.Errorf("row %d: first cell spans %d columns, want 2 (rule column + numeral column)", r, grid.Rows[r].Cells[0].ColSpan)
-		}
-	}
-	if string(band.Shape.Fill) != `"none"` || string(band.Shape.Line) != `"none"` {
-		t.Errorf("band fill/line = %s/%s, want none/none", band.Shape.Fill, band.Shape.Line)
-	}
-	if !strings.Contains(string(band.Shape.Text), "Decisions requested") || !strings.Contains(string(band.Shape.Text), "Approve the") {
-		t.Errorf("band text = %s", band.Shape.Text)
+	label := grid.Rows[len(grid.Rows)-4].Cells[0].Shape.Text
+	if !strings.Contains(string(label), "Decisions requested") {
+		t.Errorf("label row = %s", label)
 	}
 }
 

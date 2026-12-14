@@ -17,6 +17,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
@@ -128,15 +129,16 @@ func mcpSubmitVisualReviewTool() mcp.Tool {
 	return mcp.NewTool("submit_visual_review",
 		mcp.WithDescription(`Record a host/manual visual review verdict for a rendered PPTX — the completion path when you or a human inspected the rendered slides.
 
-slides[] must cover EVERY slide exactly once. Partial coverage, a stale pptx_revision or a finding severity/category outside the schema's enums is rejected (INVALID_PARAMETER) and nothing is recorded. Each image must be this server's render of that slide of this PPTX (the path / content_hash render_deck_thumbnails returned); any other is rejected. With no server render to compare, status is reviewed_unverified_images.
+slides[] must cover EVERY slide exactly once. Partial coverage, a stale pptx_revision or an out-of-enum finding is rejected and nothing is recorded. Each image must be this server's render of that slide of this PPTX (the path / content_hash render_deck_thumbnails returned); any other is rejected. With no server render to compare, status is reviewed_unverified_images.
 
 status is "visually_reviewed_current_revision" only when every slide is approved with no P0/P1 finding, the images verify and the render's deterministic gate passed; a failed gate gives "reviewed_deterministic_blockers" with blocking_reasons and publishable=false.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaSubmitVisualReview)),
 		mcp.WithString("pptx_path", mcp.Required(), mcp.Description("Path to the reviewed PPTX file.")),
-		mcp.WithString("pptx_revision", mcp.Required(), mcp.Description("sha256 (content_hash) of the reviewed PPTX, as the render returned it; must match the current file.")),
-		mcp.WithArray("slides", mcp.Required(),
-			mcp.Description("One entry per slide, each with the image you inspected."),
+		mcp.WithString("pptx_revision", mcp.Description("PPTX sha256; default: the file's.")),
+		mcp.WithArray("slides",
+			mcp.Description("Per slide: the image you inspected. index, verdict (approved) inferred."),
 			mcp.Items(visualReviewSlideItemSchema())),
+		mcp.WithBoolean("approve_all", mcp.Description("Approve all slides not in slides.")),
 		mcp.WithString("reviewer", mcp.Description(`Who reviewed: "host" (default, the calling agent) or "manual" (a human).`)),
 		mcp.WithString("revision", mcp.Description("Optional render_deck_spec revision; must match the deck's authoring manifest.")),
 	)
@@ -175,11 +177,6 @@ func visualReviewSlideItemSchema() map[string]any {
 				"description": "Open defects on this slide.",
 				"items":       visualReviewFindingItemSchema(),
 			},
-		},
-		"required": []any{"index", "verdict"},
-		"anyOf": []any{
-			map[string]any{"required": []any{"image_path"}},
-			map[string]any{"required": []any{"image_sha256"}},
 		},
 	}
 }
@@ -611,6 +608,8 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	if _, statErr := os.Stat(path); statErr != nil {
 		return mcpFileNotFoundError(tool, "pptx_path", path), nil
 	}
+	normalized, inferenceNotes := normalizeVisualReviewArgs(request.GetArguments(), path)
+	request.Params.Arguments = normalized
 	rev := request.GetString("pptx_revision", "")
 	if rev == "" {
 		return argRequired(request, tool, "pptx_revision", "string", "<sha256 content_hash of the reviewed pptx>", nil), nil
@@ -638,19 +637,20 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	if err != nil {
 		var rejection *visualReviewRejection
 		if errors.As(err, &rejection) {
-			return visualReviewRejectionResult(rejection), nil
+			return visualReviewRejectionResult(rejection, correctedReviewCall(normalized, path)), nil
 		}
 		if errors.Is(err, errVisualReviewRejected) {
-			return argInvalidValue(tool, "INVALID_PARAMETER", "slides", err.Error(), "array", nil, nil), nil
+			return argInvalidValue(tool, "INVALID_PARAMETER", "slides", err.Error(), "array", nil, correctedReviewCall(normalized, path)), nil
 		}
 		return api.MCPSimpleError("INTERNAL", err.Error()), nil
 	}
+	out.Notes = append(out.Notes, inferenceNotes...)
 	return mcpOK(ctx, out)
 }
 
 // visualReviewRejectionResult reports a rejection at the argument it names,
 // with its expected values in details.
-func visualReviewRejectionResult(r *visualReviewRejection) *mcp.CallToolResult {
+func visualReviewRejectionResult(r *visualReviewRejection, corrected *patterns.ToolCallSuggestion) *mcp.CallToolResult {
 	expected := "array"
 	switch {
 	case r.Path == "pptx_revision" || r.Path == "revision" || r.Path == "reviewer":
@@ -667,7 +667,7 @@ func visualReviewRejectionResult(r *visualReviewRejection) *mcp.CallToolResult {
 		Severity:     diagnostics.SeverityError,
 		ExpectedType: expected,
 		Details:      r.Details,
-		NextToolCall: nextCallRetry("submit_visual_review", r.Path),
+		NextToolCall: corrected,
 	}})
 }
 

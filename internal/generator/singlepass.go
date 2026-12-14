@@ -751,6 +751,11 @@ func (ctx *singlePassContext) getFooterPositionsForLayout(layoutID string) map[s
 		delete(positions, "type:ftr")
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("layout %s declares <p:hf dt=\"0\" ftr=\"0\">: the footer line is not drawn on its slides", layoutID))
 	}
+	// A deck without footers never built the cache, and a sticker or cover byline
+	// asks for the layout's chrome ink all the same.
+	if ctx.footerPositionsByLayout == nil {
+		ctx.footerPositionsByLayout = make(map[string]map[string]*transformXML)
+	}
 	ctx.footerPositionsByLayout[layoutID] = positions
 
 	slog.Debug("footer positions extracted for layout",
