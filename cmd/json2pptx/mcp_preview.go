@@ -153,7 +153,7 @@ Use this to preview what generate_presentation will do: which layout each slide 
 			mcp.Description(`Presentation definition. Same schema as generate_presentation.`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME (never a path). Mutually exclusive with template_path."},
-				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered, resolved against base_dir and required to stay inside it. Mutually exclusive with template."},
+				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered, resolved against base_dir and required to stay inside it. Exclusive with template."},
 				"slides":        map[string]any{"type": "array", "description": "Array of slide definitions", "items": map[string]any{"type": "object"}},
 			}),
 		),

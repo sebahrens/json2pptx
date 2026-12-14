@@ -34,23 +34,23 @@ var severityVocabulary = []VocabularyEntry{
 // source for the vision prompt's parser, submit_visual_review's input schema
 // and its rejection message (go-slide-creator-lk37o).
 var categoryVocabulary = []VocabularyEntry{
-	{"text_overflow", "text spills its box"},
+	{"text_overflow", "text spills box"},
 	{"text_truncation", "text cut off"},
-	{"contrast", "low text contrast"},
-	{"alignment", "edges or baselines off"},
-	{"spacing", "uneven gaps or margins"},
+	{"contrast", "low contrast"},
+	{"alignment", "edges off"},
+	{"spacing", "uneven gaps"},
 	{"overlap", "elements collide"},
 	{"missing_content", "content absent"},
 	{"font_size", "type too small"},
 	{"visual_hierarchy", "emphasis unclear"},
-	{"chart_readability", "chart hard to read"},
-	{"table_readability", "table hard to read"},
-	{"image_quality", "picture blurred or badly cropped"},
-	{"layout_balance", "lopsided or empty areas"},
+	{"chart_readability", "chart unclear"},
+	{"table_readability", "table unclear"},
+	{"image_quality", "blurred or cropped picture"},
+	{"layout_balance", "lopsided layout"},
 	{"color_consistency", "off-palette colour"},
-	{"border_style", "stray or uneven outlines"},
-	{"footer_clearance", "content crowds the footer"},
-	{"aspect_ratio", "distorted proportions"},
+	{"border_style", "uneven outlines"},
+	{"footer_clearance", "crowds the footer"},
+	{"aspect_ratio", "distorted image"},
 }
 
 // SeverityVocabulary returns the allowed severities with their meanings.

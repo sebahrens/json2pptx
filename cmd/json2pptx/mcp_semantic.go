@@ -1058,7 +1058,7 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 			mcp.Description("Local .pptx to render with (a template the server does not have); resolved against base_dir and MUST stay inside it. Not with template; meta.template wins over it. Run examine_template(template_path=...) first to check its layouts."),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory that asset paths in the spec (image.path, photos, raw_json2pptx images / icons / backgrounds) and template_path resolve against and must stay inside. Defaults to the deck_id's last render root, else the server CWD; the deck_id remembers it with a template_path."),
+			mcp.Description("Absolute directory that asset paths in the spec (image.path, photos, raw_json2pptx images / icons / backgrounds) and template_path resolve against and must stay inside. Defaults to the deck_id's last render root, else the server CWD."),
 		),
 		mcp.WithString("output_validation",
 			mcp.Description("Post-generation output validation (default strict: refuses to emit a deck with text overflow)."),
