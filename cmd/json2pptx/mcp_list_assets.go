@@ -20,9 +20,10 @@ import (
 
 func mcpListAssetsTool() mcp.Tool {
 	return mcp.NewTool("list_assets",
-		mcp.WithDescription(`List installed image packs, or one pack's images. Use a result's ref ("pack:name") wherever an image path goes. Without pack: {packs[], hint?}. With pack: {pack, count, images[{ref, name, tags, aspect, description, focal_point}]}, optionally filtered to images carrying every tag.`),
+		mcp.WithDescription(`List installed image packs, or one pack's images. Use a ref ("pack:name") wherever an image path goes. No pack: {packs[], hint?}. With pack: {pack, count, images[{ref, name, tags, aspect, description, focal_point}]}, filtered by tags; with aspect, least-cropped first plus discard_pct.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaListAssets)),
 		mcp.WithString("pack", mcp.Description("Pack name. Omit to list the installed packs.")),
+		mcp.WithString("aspect", mcp.Description("Slot W:H or ratio.")),
 		mcp.WithArray("tags", mcp.Description("Only images carrying every tag (case-insensitive)."), mcp.WithStringItems()),
 	)
 }
@@ -35,6 +36,7 @@ type listAssetsImage struct {
 	Aspect      string                 `json:"aspect,omitempty"`
 	Description string                 `json:"description,omitempty"`
 	FocalPoint  *types.ImageFocalPoint `json:"focal_point,omitempty"`
+	DiscardPct  *int                   `json:"discard_pct,omitempty"`
 }
 
 // listAssetsResponse answers both shapes: packs when no pack was named,
@@ -48,7 +50,7 @@ type listAssetsResponse struct {
 }
 
 // listAssets is the shared core of the MCP tool and the CLI.
-func listAssets(pack string, tags []string) (*listAssetsResponse, error) {
+func listAssets(pack string, tags []string, aspect string) (*listAssetsResponse, error) {
 	roots := imagepack.Roots()
 	if pack == "" {
 		packs := imagepack.Packs(roots)
@@ -62,6 +64,9 @@ func listAssets(pack string, tags []string) (*listAssetsResponse, error) {
 		resp.Hint = joinHint(resp.Hint, skippedPackHints(imagepack.Skipped(roots)))
 		return resp, nil
 	}
+	if aspect != "" {
+		return listAssetsForSlot(pack, tags, aspect, roots)
+	}
 	entries, issues, err := imagepack.ListWithIssues(pack, tags, roots)
 	if err != nil {
 		return nil, err
@@ -72,6 +77,31 @@ func listAssets(pack string, tags []string) (*listAssetsResponse, error) {
 		resp.Images[i] = listAssetsImage{
 			Ref: pack + ":" + e.Name, Name: e.Name, Tags: e.Tags,
 			Aspect: e.Aspect, Description: e.Description, FocalPoint: e.FocalPoint,
+		}
+	}
+	return resp, nil
+}
+
+// listAssetsForSlot answers "which image fits this picture slot": the pack's
+// images ordered by how little a cover fit crops them for a slot of the given
+// aspect ("W:H" or width/height), each with discard_pct (-1 when the image's
+// aspect is unknown, listed last).
+func listAssetsForSlot(pack string, tags []string, aspect string, roots []string) (*listAssetsResponse, error) {
+	box, ok := imagepack.ParseAspect(aspect)
+	if !ok {
+		return nil, fmt.Errorf("aspect %q must be \"W:H\" (16:9) or a width/height number (1.78)", aspect)
+	}
+	fits, issues, err := imagepack.RankFor(pack, tags, box, roots)
+	if err != nil {
+		return nil, err
+	}
+	n := len(fits)
+	resp := &listAssetsResponse{Pack: pack, Count: &n, Images: make([]listAssetsImage, n), Hint: joinHint("", issues)}
+	for i, f := range fits {
+		e, d := f.Entry, f.DiscardPct
+		resp.Images[i] = listAssetsImage{
+			Ref: f.Ref(), Name: e.Name, Tags: e.Tags, Aspect: e.Aspect,
+			Description: e.Description, FocalPoint: e.FocalPoint, DiscardPct: &d,
 		}
 	}
 	return resp, nil
@@ -109,7 +139,8 @@ func handleListAssets(ctx context.Context, request mcp.CallToolRequest) (*mcp.Ca
 	if res := decodeOptionalArg(request, "list_assets", "tags", &tags, "array of strings", []string{"photo"}); res != nil {
 		return res, nil
 	}
-	resp, err := listAssets(strings.TrimSpace(pack), tags)
+	aspect, _ := request.GetArguments()["aspect"].(string)
+	resp, err := listAssets(strings.TrimSpace(pack), tags, strings.TrimSpace(aspect))
 	if err != nil {
 		return argInvalidValue("list_assets", string(diagnostics.CodeInvalidParameter), "pack", err.Error(), "string", "photos", nil), nil
 	}
@@ -127,9 +158,10 @@ func (s *stringListFlag) Set(v string) error { *s = append(*s, v); return nil }
 func runListAssets() error {
 	fs := flag.NewFlagSet("list-assets", flag.ContinueOnError)
 	var tags stringListFlag
+	aspect := fs.String("aspect", "", "Slot aspect \"W:H\" or width/height: sort by cover crop and show discard_pct")
 	fs.Var(&tags, "tag", "Only images carrying this tag (repeatable: every tag must match)")
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: json2pptx list-assets [<pack>] [--tag <tag>]...\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: json2pptx list-assets [<pack>] [--tag <tag>]... [--aspect W:H]\n\n")
 		fmt.Fprintf(os.Stderr, "Lists the installed image packs, or one pack's images with their\n")
 		fmt.Fprintf(os.Stderr, "\"<pack>:<name>\" references. Packs live under the roots in\n")
 		fmt.Fprintf(os.Stderr, "%s (default ~/.json2pptx/assets).\n\n", imagepack.EnvAssets)
@@ -141,6 +173,9 @@ func runListAssets() error {
 	args := map[string]any{}
 	if fs.NArg() > 0 {
 		args["pack"] = fs.Arg(0)
+	}
+	if *aspect != "" {
+		args["aspect"] = *aspect
 	}
 	if len(tags) > 0 {
 		args["tags"] = []string(tags)

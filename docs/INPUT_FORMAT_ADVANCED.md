@@ -58,7 +58,7 @@ Wherever an image takes a local `path` (`image_value`, grid / compose / pattern 
 - The entry's `focal_point` is used when the deck's own image sets none; an explicit `focal_point` wins.
 - Not pack references: URLs (`https:`, `http:`, `data:`, `file:`), Windows drive paths (`C:\x`, `C:/x`) and anything with a path separator after the colon.
 - An unknown pack or name reports `IMAGE_PATH` (`BACKGROUND_IMAGE_PATH` for a background) at the authored field; `details.did_you_mean` lists close `<pack>:<name>` references. The same size caps as local images apply.
-- Decks without pack references are unaffected. `json2pptx list-assets [<pack>] [--tag t]` / MCP `list_assets` list the installed packs, or one pack's images (`ref`, tags, aspect, description, focal point) filtered by tag.
+- Decks without pack references are unaffected. `json2pptx list-assets [<pack>] [--tag t]` / MCP `list_assets` list the installed packs, or one pack's images (`ref`, tags, aspect, description, focal point) filtered by tag. With `aspect` (`"W:H"` or a width/height number, the picture slot's ratio from `examine_template`; `--aspect` on the CLI) the images come back least-cropped first, each with `discard_pct`: the share a cover fit throws away (the file's own pixel size wins over the manifest `aspect`; `-1` and last when neither is known). `IMAGE_HEAVY_CROP` carries the same ranking as `fix.params.alternatives` (up to three `{ref, discard_pct}` from the installed packs that crop less).
 
 ## Deck structure details
 

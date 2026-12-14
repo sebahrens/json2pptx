@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/imagepack"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
@@ -129,4 +131,31 @@ func sourceCoverCrop(path string, frame types.BoundingBox) (utils.CropRect, bool
 		return utils.CropRect{}, false
 	}
 	return utils.CoverCrop(w, h, frame.Width, frame.Height), true
+}
+
+// fullBleedFraction is the share of a slide axis from which a picture frame
+// counts as full-bleed.
+const fullBleedFraction = 0.90
+
+// imageCropAlternatives bounds how many pack images a heavy-crop finding names.
+const imageCropAlternatives = 3
+
+// imageCropContext describes the frame of a heavily cropped picture: whether it
+// is full-bleed, and which installed pack images a cover fit would crop less
+// (go-slide-creator-h5zc7).
+func (ctx *singlePassContext) imageCropContext(frame types.BoundingBox, discard float64) patterns.ImageCropContext {
+	out := patterns.ImageCropContext{
+		FullBleed: (ctx.slideWidth > 0 && float64(frame.Width) >= fullBleedFraction*float64(ctx.slideWidth)) ||
+			(ctx.slideHeight > 0 && float64(frame.Height) >= fullBleedFraction*float64(ctx.slideHeight)),
+	}
+	if frame.Width <= 0 || frame.Height <= 0 {
+		return out
+	}
+	have := int(discard*100 + 0.5)
+	for _, f := range imagepack.BestFor(float64(frame.Width)/float64(frame.Height), imageCropAlternatives, imagepack.Roots()) {
+		if f.DiscardPct < have {
+			out.Alternatives = append(out.Alternatives, patterns.CropAlternative{Ref: f.Ref(), DiscardPct: f.DiscardPct})
+		}
+	}
+	return out
 }

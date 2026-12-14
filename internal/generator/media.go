@@ -1284,7 +1284,7 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 	if fit == "cover" {
 		if crop, ok := sourceCoverCrop(imagePath, placeholderBounds); ok {
 			if discard := coverDiscardFraction(imageCoverCrop(crop)); discard > heavyCropThreshold {
-				ctx.emitFitFinding(patterns.ImageHeavyCrop(slidepath.ContentIndex(slideNum-1, contentIdx), item.PlaceholderID, discard, imgContent.Fit == ""))
+				ctx.emitFitFinding(patterns.ImageHeavyCropIn(slidepath.ContentIndex(slideNum-1, contentIdx), item.PlaceholderID, discard, imgContent.Fit == "", ctx.imageCropContext(placeholderBounds, discard)))
 			}
 		}
 	}

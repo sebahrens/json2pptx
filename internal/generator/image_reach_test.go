@@ -223,3 +223,54 @@ func TestEXIFOrientationOneLeavesFileAlone(t *testing.T) {
 		t.Fatalf("orientation 1 rewritten: %q %v %v", got, cleanup != nil, err)
 	}
 }
+
+// IMAGE_HEAVY_CROP names the installed pack images a cover fit would crop less,
+// and a full-bleed frame is not told to use contain (go-slide-creator-h5zc7).
+func TestHeavyCropOffersPackAlternativesAndNoContainWhenFullBleed(t *testing.T) {
+	root := t.TempDir()
+	pack := filepath.Join(root, "photos")
+	if err := os.MkdirAll(pack, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeJPEG(t, filepath.Join(pack, "square.jpg"), 100, 100)
+	writeJPEG(t, filepath.Join(pack, "wide.jpg"), 400, 100)
+	if err := os.WriteFile(filepath.Join(pack, "manifest.json"), []byte(`{"images":[{"name":"square","file":"square.jpg"},{"name":"wide","file":"wide.jpg"}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("JSON2PPTX_ASSETS", root)
+
+	dir := t.TempDir()
+	path := filepath.Join(dir, "logo.svg")
+	if err := os.WriteFile(path, []byte(wideLogoSVG), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run := func(frame types.BoundingBox) patterns.FitFinding {
+		ctx := nativeSVGCtx(t, dir, true)
+		ctx.slideWidth, ctx.slideHeight = 12192000, 6858000
+		item := ContentItem{Type: ContentImage, PlaceholderID: "pic", Value: ImageContent{Path: path, Alt: "x", Bounds: &frame}}
+		ctx.processImageContent(1, 0, item, picPlaceholderWithGeometry(), 0)
+		for _, f := range ctx.fitFindings {
+			if f.Code == patterns.ErrCodeImageHeavyCrop {
+				return f
+			}
+		}
+		t.Fatalf("no IMAGE_HEAVY_CROP for frame %+v: %+v", frame, ctx.fitFindings)
+		return patterns.FitFinding{}
+	}
+
+	// A near-square frame: a 4:1 logo is heavily cropped; the square photo fits.
+	f := run(types.BoundingBox{Width: 1100000, Height: 1000000})
+	alts, _ := f.Fix.Params["alternatives"].([]patterns.CropAlternative)
+	if len(alts) == 0 || alts[0].Ref != "photos:square" {
+		t.Errorf("alternatives = %+v, want photos:square first", alts)
+	}
+	if f.Fix.Params["value"] != "contain" {
+		t.Errorf("a framed picture keeps the contain suggestion: %v", f.Fix.Params)
+	}
+
+	// A full-bleed frame (>= 90% of the slide width): no contain suggestion.
+	f = run(types.BoundingBox{Width: 12192000, Height: 6858000})
+	if _, has := f.Fix.Params["value"]; has {
+		t.Errorf("full-bleed frame must not suggest contain: %v", f.Fix.Params)
+	}
+}
