@@ -107,10 +107,10 @@ without rendering, and `analyze_deck_rhythm` accepts the `deck_id`.
   content slides (`dominant_motif`); follow a dense slide (table, grid) with
   a light one (stat, quote, section; `SEMANTIC_RHYTHM_DENSITY` names the
   spot: `evidence.insert_before`).
-- Clear `analyze_deck_rhythm`'s narrative codes, run codes
-  (`break_run`, `break_motif_run`, `motif_dominant`,
+- Clear `analyze_deck_rhythm`'s narrative, run codes
+  (`break_run`, `break_motif_run`, `motif_dominant`, `component_repeated`,
   `continuation_interrupted`) and accent codes (`accent_heavy_slide`,
-  `strong_accent_run`) — RAW_PATH.md lists them.
+  `strong_accent_run`): see RAW_PATH.md.
 - `composition_score < 70` or `longest_run ≥ 3`: change the middle slide's kind,
   not its content.
 
