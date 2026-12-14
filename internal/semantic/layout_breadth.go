@@ -90,7 +90,7 @@ func unusedContentLayouts(analysis *types.TemplateAnalysis, used map[string]bool
 	var out []*types.LayoutMetadata
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
-		if used[lm.ID] || !onPrimary(*lm) || layoutNeverChosen(lm) || lm.Synthesized {
+		if used[lm.ID] || !onPrimary(*lm) || layoutNeverChosen(lm) || lm.Synthesized || unverifiableBackground(lm) {
 			continue
 		}
 		if s := shapeOf(lm); s.title == 1 && s.image+s.chart+s.table+len(s.bodies) > 0 {
@@ -98,6 +98,13 @@ func unusedContentLayouts(analysis *types.TemplateAnalysis, used map[string]bool
 		}
 	}
 	return out
+}
+
+// unverifiableBackground reports a layout on a picture or gradient page: its
+// text contrast cannot be checked and a drawn exhibit lands on artwork, so it
+// is no layout to offer an author who has a plain one (go-slide-creator-1mvzr).
+func unverifiableBackground(lm *types.LayoutMetadata) bool {
+	return lm.BackgroundUnknown || lm.BusyBackground
 }
 
 func layoutNeverChosen(lm *types.LayoutMetadata) bool {
@@ -139,7 +146,7 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		pick := func(names []string, accepts func(name string) bool) (string, bool) {
 			for _, name := range names {
 				lm := templateLayoutNamed(analysis, name)
-				if lm == nil || lm.Synthesized || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) || framingLayout(lm) || !accepts(name) {
+				if lm == nil || lm.Synthesized || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) || framingLayout(lm) || unverifiableBackground(lm) || !accepts(name) {
 					continue
 				}
 				taken[lm.ID] = true
@@ -227,7 +234,7 @@ func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, u
 	for _, p := range named {
 		path := dottedToPointer(ir.slidePath(p.index))
 		slides = append(slides, map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "field": path + "/layout"})
-		parts = append(parts, fmt.Sprintf("%s (slide %d) on %s", path, p.index+1, strconv.Quote(p.layout)))
+		parts = append(parts, fmt.Sprintf("%s (slide %d, now on another layout) could use %s", path, p.index+1, strconv.Quote(p.layout)))
 	}
 	return diagnostics.Diagnostic{
 		Code:     string(diagnostics.CodeSemanticLayoutBreadthNarrow),

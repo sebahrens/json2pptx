@@ -2,6 +2,7 @@ package semantic
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -88,5 +89,34 @@ func TestLayoutBreadthStaysQuietWhenThereIsNothingToSay(t *testing.T) {
 	NoteNarrowLayoutBreadth(result, input, few)
 	if got := breadthFindings(result); len(got) != 0 {
 		t.Errorf("a template with %d unused content layouts drew %+v", len(few.Layouts), got)
+	}
+}
+
+// A layout on a picture or gradient page is not offered (go-slide-creator-1mvzr):
+// its contrast cannot be checked, and a deck that moved onto it was told to go
+// where the template has artwork. The finding also says the named slide could
+// use the layout, not that it sits there.
+func TestLayoutBreadthDoesNotOfferPictureBackgroundLayouts(t *testing.T) {
+	a := implicitFixture()
+	plain := implicitLayout1("slideLayout10", "Title Only")
+	photo := implicitLayout1("slideLayout11", "Title Only Photo")
+	photo.BackgroundUnknown = true
+	busy := implicitLayout1("slideLayout12", "Title Only Busy")
+	busy.BusyBackground = true
+	a.Layouts = append(a.Layouts, plain, implicitLayout1("slideLayout13", "Title Only Two"), implicitLayout1("slideLayout14", "Title Only Three"), photo, busy)
+	input, result := breadthDeck(t, 8)
+	NoteNarrowLayoutBreadth(result, input, a)
+	if len(breadthFindings(result)) != 1 {
+		t.Fatalf("want the finding on the plain layouts, got %+v", result.Diagnostics)
+	}
+	for _, d := range breadthFindings(result) {
+		for _, bad := range []string{"Photo", "Busy"} {
+			if strings.Contains(d.Message, bad) {
+				t.Errorf("finding offers the %s layout: %s", bad, d.Message)
+			}
+		}
+		if !strings.Contains(d.Message, "could use") {
+			t.Errorf("finding reads as a placement, not a proposal: %s", d.Message)
+		}
 	}
 }
