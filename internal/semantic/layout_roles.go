@@ -6,7 +6,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
-	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -37,12 +36,10 @@ func NoteRoleLayouts(result *CompileResult, input *deckinput.PresentationInput, 
 		if name, _ := si.Body["layout"].(string); strings.TrimSpace(name) != "" {
 			continue
 		}
-		lm := currentSlideLayout(input.Slides[i].LayoutID, analysis)
-		if lm == nil && (si.Kind == KindSection || si.Kind == KindClosing) {
-			if id, ok := layout.ResolveCanonicalLayoutID(string(si.Kind), analysis.Layouts); ok {
-				lm = templateLayoutByID(analysis, id)
-			}
+		if si.Kind == KindSection || si.Kind == KindClosing {
+			continue // the kind is the role: a section slide on a divider is no surprise
 		}
+		lm := currentSlideLayout(input.Slides[i].LayoutID, analysis)
 		role := slideLayoutRole(si.Kind, &input.Slides[i], lm)
 		if role == "" {
 			continue

@@ -115,12 +115,12 @@ func TestRoleLayoutsAreNamedInOneInfo(t *testing.T) {
 	if d.Severity != diagnostics.SeverityInfo {
 		t.Errorf("severity = %v, want info", d.Severity)
 	}
-	for _, want := range []string{"slide 1 (section) on \"Section Divider\"", "slide 2 (comparison) on \"Two Content\"", "slide 3 (closing) on \"Closing\""} {
+	for _, want := range []string{"slide 2 (comparison) on \"Two Content\""} {
 		if !strings.Contains(d.Message, want) {
 			t.Errorf("message lacks %q: %s", want, d.Message)
 		}
 	}
-	if strings.Contains(d.Message, "slide 4") {
+	if strings.Contains(d.Message, "slide 4") || strings.Contains(d.Message, "(section)") || strings.Contains(d.Message, "(closing)") {
 		t.Errorf("the slide that named its own layout is reported: %s", d.Message)
 	}
 	// meta.layout_map: [] opts out of the defaults, and so of the note.
