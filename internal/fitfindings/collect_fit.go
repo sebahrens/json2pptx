@@ -15,6 +15,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/policy/inlinemarkup"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textcapacity"
@@ -200,7 +201,7 @@ func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// table_rows_truncated, column_width_deficit, text_trimmed,
 	// readability_trimmed. These mirror the renderer's scaling/trimming logic
 	// without rendering.
-	findings = append(findings, collectTablePreflightFindings(input, layouts, slideWidth, slideHeight)...)
+	findings = append(findings, collectTablePreflightFindings(input, layouts, slideWidth, slideHeight, LayoutBodyFont(theme, input, layouts))...)
 	findings = append(findings, CollectTextAutofitPreflightFindingsAt(input, layouts, slideWidth, slideHeight)...)
 
 	// 6. Contrast prediction (contrast_predicted) — runs only when theme
@@ -1585,7 +1586,7 @@ func InferGridColumns(grid *ShapeGridInput) int {
 // collectTablePreflightFindings walks all content-level tables and shape_grid
 // embedded tables, predicting render-time scaling/truncation/deficit findings
 // using only the JSON content and template-resolved bounds.
-func collectTablePreflightFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+func collectTablePreflightFindings(input *PresentationInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, bodyFont func(layoutID string) string) []patterns.FitFinding {
 	var findings []patterns.FitFinding
 	rhythm := resolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
 
@@ -1612,6 +1613,7 @@ func collectTablePreflightFindings(input *PresentationInput, layouts []types.Lay
 				Rows:            spec.Rows,
 				Style:           spec.Style,
 				Bounds:          bounds,
+				Font:            tablePreflightFont(content.PlaceholderID, layout, bodyFont),
 			})...)
 		}
 
@@ -1629,6 +1631,24 @@ func collectTablePreflightFindings(input *PresentationInput, layouts []types.Lay
 	}
 
 	return findings
+}
+
+// tablePreflightFont is the family generation measures a placeholder table in:
+// the placeholder's own font unless it is a theme reference, else the body
+// font of the layout's theme (slot_router.go), so the prediction wraps cells
+// as the renderer does (go-slide-creator-jb5nd). "" measures in the engine
+// default, as a deck with no theme does.
+func tablePreflightFont(placeholderID string, layout *types.LayoutMetadata, bodyFont func(layoutID string) string) string {
+	if layout == nil {
+		return ""
+	}
+	if ph := slideinfer.FindPlaceholderByID(placeholderID, layout.Placeholders); ph != nil && ph.FontFamily != "" && !strings.HasPrefix(ph.FontFamily, "+") {
+		return ph.FontFamily
+	}
+	if bodyFont != nil {
+		return bodyFont(layout.ID)
+	}
+	return ""
 }
 
 func CollectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.ResolveResult, base string, depth int) []patterns.FitFinding {
