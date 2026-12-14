@@ -61,7 +61,7 @@ HEURISTIC MODE CANNOT APPROVE A DECK: an empty findings list means only that the
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaInspectSlideImages)),
 		mcp.WithArray("slide_images",
 			mcp.Required(),
-			mcp.Description(`Slide images to inspect. Each entry: {index: int, path?: string, png_base64?: string, slide_type?: string, title?: string}. Exactly one of path or png_base64 must be set per entry.`),
+			mcp.Description(`Slide images. Each entry: {index: int, path?: string, png_base64?: string, slide_type?: string, title?: string}. Set exactly one of path or png_base64 per entry.`),
 		),
 		mcp.WithArray("slide_info",
 			mcp.Description(`Optional {index, slide_type?, title?} entries; supplied fields override slide_images metadata at the same index.`),
@@ -74,7 +74,7 @@ HEURISTIC MODE CANNOT APPROVE A DECK: an empty findings list means only that the
 			}),
 		),
 		mcp.WithString("model",
-			mcp.Description(`Optional Claude model override. Default: claude-haiku-4-5-20251001. Use a stronger model when the default produces too many false positives.`),
+			mcp.Description(`Claude model override (default claude-haiku-4-5-20251001); use a stronger one if the default gives too many false positives.`),
 		),
 	)
 }

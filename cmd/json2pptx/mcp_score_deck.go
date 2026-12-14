@@ -56,7 +56,7 @@ Use it with a DeckSpec deck_id, or a raw deck / deck_id, for structured feedback
 			mcp.Description("Absolute directory relative asset paths (images, backgrounds, icons) resolve against. Default: the server CWD."),
 		),
 		mcp.WithBoolean("allow_degraded_scoring",
-			mcp.Description("true: score on static analysis when the render pass fails (render_evidence complete=false, degraded=true). Default false: a render failure is a blocking RENDER_EVIDENCE_INCOMPLETE finding."),
+			mcp.Description("true: score on static analysis when rendering fails (render_evidence complete=false, degraded=true). Default false: a render failure is a blocking RENDER_EVIDENCE_INCOMPLETE finding."),
 		),
 	))
 }
