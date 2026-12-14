@@ -496,8 +496,9 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 	// size (14pt to the 12pt floor), then, in the legend, the ring's share of
 	// the width — before any row is left to the writer's autofit shrink.
 	lay.labelSize = shapegrid.EffectiveTextSizePt(ResolveSize(ovr.HeaderSize, cycleNodesLabelPt))
+	writtenLabel := lay.labelSize
 	sizes := []float64{lay.labelSize}
-	if ovr.HeaderSize == 0 && ctx.growsType() {
+	if cw, ch := expandContentSize(ctx); ovr.HeaderSize == 0 && ctx.growsType() && cw > 0 && ch > 0 {
 		// Short step labels beside a ring that leaves most of the slide to
 		// them take the lead and heading steps before the subhead step: the
 		// first at which every row still fits is kept.
@@ -518,6 +519,9 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 			lay.arrange(frac)
 			if lay.mode != cycleNodesLabelsInside {
 				lay.placeRows(ctx, v)
+				if size > writtenLabel && !cycleNodesWordsHold(ctx, v, size, lay.textW-2*cycleNodesLabelInsetPt) {
+					continue
+				}
 			}
 			if over := lay.overflow(); over < bestOver-1e-9 {
 				best, bestOver = lay, over
@@ -562,6 +566,20 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 	}
 
 	return lay, nil
+}
+
+// cycleNodesWordsHold reports whether every word of every step label sets on
+// one line in a label column textW wide at size: a grown step must not break
+// a word that the written step kept whole.
+func cycleNodesWordsHold(ctx ExpandContext, v *CycleNodesValues, size, textW float64) bool {
+	for _, s := range v.Steps {
+		for _, word := range strings.Fields(cycleNodesPlain(s.Label)) {
+			if paragraphLinesIn(ctx.Theme.BodyFont, sizedPara{text: word, sizePt: size, bold: true}, textW) > 1 {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // overflow is how far the fullest side's rows outgrow the height they are

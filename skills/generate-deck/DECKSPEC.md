@@ -59,7 +59,7 @@ the tracker are on by default. A footer line wider than its slot drops
 (`dropped`, `max_chars`).
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
 rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.language` (BCP 47) text language; `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
-carry `notes` and `source` (9pt source line, beside
+carry `notes` and `source` (10pt source line, beside
 a pattern's own attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact`, `comfortable` (default) or `presentation`, body

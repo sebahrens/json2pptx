@@ -42,7 +42,7 @@ slice names on pie / donut; RULES.md 10e–10f).
 Set `source` (who, what, when), period and unit on data slides
 (`DATA_WITHOUT_SOURCE`). Never invent figures or sources; label estimates
 "Illustrative". Deck defaults: `meta.source` / raw `source`; chart `footnote`
-also counts. Sources render once in the 9pt source zone above the footer.
+also counts. Sources render once in the 10pt source zone above the footer.
 
 ## 6. Choose the visual from the message
 

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
+exemplar	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
 zero-values	validate=VE {"pattern":"chart-insights-split","path":"values.insights or values.so_what","code":"required","message":"chart-insights-split: values.insights or values.so_what is required","fix":{"kind":"provide_value","params":{"path":"values.insights or values.so_what"}}} src="" authored=false
 values-nil/validate	ERR chart-insights-split: values must be *ChartInsightsSplitValues, got <nil>
 values-nil/expand	expand-err ERR chart-insights-split: values must be *ChartInsightsSplitValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR chart-insights-split: overrides must be *ChartInsightsSplitOverrides, got map[string]interface {}
 cell-overrides-string/validate	ok
-cell-overrides-string/expand	grid 5e620585c9f58c84 warnings=[]
+cell-overrides-string/expand	grid 8e93b22a2c5dd0d2 warnings=[]
 cell-overrides-struct/validate	ok
-cell-overrides-struct/expand	grid 5e620585c9f58c84 warnings=[]
+cell-overrides-struct/expand	grid 8e93b22a2c5dd0d2 warnings=[]
 cell-overrides-far-index/validate	ok
-cell-overrides-far-index/expand	grid 5e620585c9f58c84 warnings=[]
+cell-overrides-far-index/expand	grid 8e93b22a2c5dd0d2 warnings=[]
 cell-overrides-neg-index/validate	ok
-cell-overrides-neg-index/expand	grid 5e620585c9f58c84 warnings=[]
+cell-overrides-neg-index/expand	grid 8e93b22a2c5dd0d2 warnings=[]
 values.chart/delete	validate=ok expand=grid d5c20470da48b00d warnings=["CHART_PLACEHOLDER_EMPTY: chart-insights-split rendered insights-only; provide a chart spec to fill the left panel"]
 values.chart/null	validate=ok
 values.chart/empty-string	decode: json: cannot unmarshal string into Go struct field plain.chart of type types.DiagramSpec
@@ -155,7 +155,7 @@ values.chart.type/bool	decode: json: cannot unmarshal bool into Go struct field 
 values.chart.type/empty-array	decode: json: cannot unmarshal array into Go struct field DiagramSpec.chart.type of type string
 values.chart.type/empty-object	decode: json: cannot unmarshal object into Go struct field DiagramSpec.chart.type of type string
 values.chart.type/bogus-enum	validate=ok
-values.headline/delete	validate=ok expand=grid 0b17cb906bab5d35 warnings=[]
+values.headline/delete	validate=ok expand=grid e712c298161578c9 warnings=[]
 values.headline/null	validate=ok
 values.headline/empty-string	decode: json: cannot unmarshal string into Go struct field plain.headline of type patterns.ChartInsightsHeadline
 values.headline/blank-string	decode: json: cannot unmarshal string into Go struct field plain.headline of type patterns.ChartInsightsHeadline
@@ -169,7 +169,7 @@ values.headline/bool	decode: json: cannot unmarshal bool into Go struct field pl
 values.headline/empty-array	decode: json: cannot unmarshal array into Go struct field plain.headline of type patterns.ChartInsightsHeadline
 values.headline/empty-object	validate=VE {"pattern":"chart-insights-split","path":"values.headline.value","code":"required","message":"chart-insights-split: values.headline.value is required","fix":{"kind":"provide_value","params":{"path":"values.headline.value"}}} src="" authored=false
 values.headline/bogus-enum	decode: json: cannot unmarshal string into Go struct field plain.headline of type patterns.ChartInsightsHeadline
-values.headline.label/delete	validate=ok expand=grid eed5daa57befc770 warnings=[]
+values.headline.label/delete	validate=ok expand=grid 5f93c07712b6d281 warnings=[]
 values.headline.label/null	validate=ok
 values.headline.label/empty-string	validate=ok
 values.headline.label/blank-string	validate=ok
@@ -197,7 +197,7 @@ values.headline.value/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.headline.value/empty-array	decode: json: cannot unmarshal array into Go struct field ChartInsightsHeadline.headline.value of type string
 values.headline.value/empty-object	decode: json: cannot unmarshal object into Go struct field ChartInsightsHeadline.headline.value of type string
 values.headline.value/bogus-enum	validate=ok
-values.insights/delete	validate=ok expand=grid fef2122424e7ac81 warnings=[]
+values.insights/delete	validate=ok expand=grid a5e83e4df38db4b6 warnings=[]
 values.insights/null	validate=ok
 values.insights/empty-string	decode: json: cannot unmarshal string into Go struct field plain.insights of type []string
 values.insights/blank-string	decode: json: cannot unmarshal string into Go struct field plain.insights of type []string
@@ -211,15 +211,15 @@ values.insights/bool	decode: json: cannot unmarshal bool into Go struct field pl
 values.insights/empty-array	validate=ok
 values.insights/empty-object	decode: json: cannot unmarshal object into Go struct field plain.insights of type []string
 values.insights/bogus-enum	decode: json: cannot unmarshal string into Go struct field plain.insights of type []string
-values.insights/repeat-1	validate=ok expand=grid 7bbd44f2fa5f2b07 warnings=[]
-values.insights/repeat-2	validate=ok expand=grid 76ca6c23456264ad warnings=[]
-values.insights/repeat-3	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-values.insights/repeat-5	validate=ok expand=grid f1b8514d623b9904 warnings=[]
+values.insights/repeat-1	validate=ok expand=grid 07dd21d9fca4c4fd warnings=[]
+values.insights/repeat-2	validate=ok expand=grid 79b1c604a5ca418e warnings=[]
+values.insights/repeat-3	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+values.insights/repeat-5	validate=ok expand=grid 67109c23d3b7c76e warnings=[]
 values.insights/repeat-7	validate=VE {"pattern":"chart-insights-split","path":"values.insights","code":"max_items","message":"chart-insights-split: values.insights must contain at most 6 bullets, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"values.insights"}}} src="" authored=false
 values.insights/repeat-9	validate=VE {"pattern":"chart-insights-split","path":"values.insights","code":"max_items","message":"chart-insights-split: values.insights must contain at most 6 bullets, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"values.insights"}}} src="" authored=false
 values.insights/repeat-13	validate=VE {"pattern":"chart-insights-split","path":"values.insights","code":"max_items","message":"chart-insights-split: values.insights must contain at most 6 bullets, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"values.insights"}}} src="" authored=false
 values.insights/repeat-25	validate=VE {"pattern":"chart-insights-split","path":"values.insights","code":"max_items","message":"chart-insights-split: values.insights must contain at most 6 bullets, got 25","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"values.insights"}}} src="" authored=false
-values.insights[0]/delete	validate=ok expand=grid 16038ffe78dba3a0 warnings=[]
+values.insights[0]/delete	validate=ok expand=grid e220577f248d8ffe warnings=[]
 values.insights[0]/null	validate=VE {"pattern":"chart-insights-split","path":"values.insights[0]","code":"required","message":"chart-insights-split: values.insights[0] is required","fix":{"kind":"provide_value","params":{"path":"values.insights[0]"}}} src="" authored=false
 values.insights[0]/empty-string	validate=VE {"pattern":"chart-insights-split","path":"values.insights[0]","code":"required","message":"chart-insights-split: values.insights[0] is required","fix":{"kind":"provide_value","params":{"path":"values.insights[0]"}}} src="" authored=false
 values.insights[0]/blank-string	validate=ok
@@ -233,7 +233,7 @@ values.insights[0]/bool	decode: json: cannot unmarshal bool into Go struct field
 values.insights[0]/empty-array	decode: json: cannot unmarshal array into Go struct field plain.insights of type string
 values.insights[0]/empty-object	decode: json: cannot unmarshal object into Go struct field plain.insights of type string
 values.insights[0]/bogus-enum	validate=ok
-values.insights[1]/delete	validate=ok expand=grid 7ace2401187f4ae0 warnings=[]
+values.insights[1]/delete	validate=ok expand=grid facb5c2c8a6d94b5 warnings=[]
 values.insights[1]/null	validate=VE {"pattern":"chart-insights-split","path":"values.insights[1]","code":"required","message":"chart-insights-split: values.insights[1] is required","fix":{"kind":"provide_value","params":{"path":"values.insights[1]"}}} src="" authored=false
 values.insights[1]/empty-string	validate=VE {"pattern":"chart-insights-split","path":"values.insights[1]","code":"required","message":"chart-insights-split: values.insights[1] is required","fix":{"kind":"provide_value","params":{"path":"values.insights[1]"}}} src="" authored=false
 values.insights[1]/blank-string	validate=ok
@@ -247,7 +247,7 @@ values.insights[1]/bool	decode: json: cannot unmarshal bool into Go struct field
 values.insights[1]/empty-array	decode: json: cannot unmarshal array into Go struct field plain.insights of type string
 values.insights[1]/empty-object	decode: json: cannot unmarshal object into Go struct field plain.insights of type string
 values.insights[1]/bogus-enum	validate=ok
-values.insights_title/delete	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
+values.insights_title/delete	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
 values.insights_title/null	validate=ok
 values.insights_title/empty-string	validate=ok
 values.insights_title/blank-string	validate=ok
@@ -261,7 +261,7 @@ values.insights_title/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.insights_title/empty-array	decode: json: cannot unmarshal array into Go struct field plain.insights_title of type string
 values.insights_title/empty-object	decode: json: cannot unmarshal object into Go struct field plain.insights_title of type string
 values.insights_title/bogus-enum	validate=ok
-values.so_what/delete	validate=ok expand=grid 8eccfe6fee36ffc0 warnings=[]
+values.so_what/delete	validate=ok expand=grid f5175763d8581e95 warnings=[]
 values.so_what/null	validate=ok
 values.so_what/empty-string	validate=ok
 values.so_what/blank-string	validate=ok
@@ -289,7 +289,7 @@ values.source/bool	decode: json: cannot unmarshal bool into Go struct field plai
 values.source/empty-array	decode: json: cannot unmarshal array into Go struct field plain.source of type string
 values.source/empty-object	decode: json: cannot unmarshal object into Go struct field plain.source of type string
 values.source/bogus-enum	validate=ok
-values.unit/delete	validate=ok expand=grid 9ac951fa1c530a74 warnings=[]
+values.unit/delete	validate=ok expand=grid 83a8723bb47a9999 warnings=[]
 values.unit/null	validate=ok
 values.unit/empty-string	validate=ok
 values.unit/blank-string	validate=ok
@@ -381,9 +381,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
 overrides.show_divider/bogus	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides.show_divider/long-string	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides.show_divider/num-neg	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
@@ -436,10 +436,10 @@ overrides.takeaway_emphasis/false	decode: json: cannot unmarshal bool into Go st
 overrides.takeaway_emphasis/empty-array	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/empty-object	decode: json: cannot unmarshal object into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.takeaway_emphasis of type string
-overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-overrides.takeaway_emphasis/enum-band	validate=ok expand=grid 2f015455c1cdf89a warnings=[]
-overrides.takeaway_emphasis/enum-subtle	validate=ok expand=grid 06e778530561b332 warnings=[]
-overrides.takeaway_emphasis/enum-strong	validate=ok expand=grid f287eba3d34128ce warnings=[]
+overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+overrides.takeaway_emphasis/enum-band	validate=ok expand=grid be6df9db968a664d warnings=[]
+overrides.takeaway_emphasis/enum-subtle	validate=ok expand=grid f9a74c7320d825e2 warnings=[]
+overrides.takeaway_emphasis/enum-strong	validate=ok expand=grid 265bc948a43b686a warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field ChartInsightsSplitOverrides.title_size of type float64
 overrides.title_size/num-neg	validate=VE {"pattern":"chart-insights-split","path":"overrides.title_size","code":"out_of_range","message":"chart-insights-split: overrides.title_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.title_size"}}} src="" authored=false
@@ -468,8 +468,8 @@ overrides-expand.chart_width_pct/false	decode: json: cannot unmarshal bool into 
 overrides-expand.chart_width_pct/num-one	validate=VE {"pattern":"chart-insights-split","path":"overrides.chart_width_pct","code":"out_of_range","message":"chart-insights-split: overrides.chart_width_pct must be 40–80, got 1","fix":{"kind":"replace_value","params":{"max":80,"min":40,"path":"overrides.chart_width_pct"}}} src="" authored=false
 overrides-expand.chart_width_pct/num-two	validate=VE {"pattern":"chart-insights-split","path":"overrides.chart_width_pct","code":"out_of_range","message":"chart-insights-split: overrides.chart_width_pct must be 40–80, got 2","fix":{"kind":"replace_value","params":{"max":80,"min":40,"path":"overrides.chart_width_pct"}}} src="" authored=false
 overrides-expand.chart_width_pct/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.chart_width_pct of type float64
-overrides-expand.data_labels/true	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-overrides-expand.data_labels/false	validate=ok expand=grid 27cbb65ef61842b9 warnings=[]
+overrides-expand.data_labels/true	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+overrides-expand.data_labels/false	validate=ok expand=grid c6f2680e1b3cd99e warnings=[]
 overrides-expand.data_labels/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.data_labels of type bool
 overrides-expand.data_labels/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.data_labels of type bool
 overrides-expand.data_labels/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.data_labels of type bool
@@ -483,13 +483,13 @@ overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into 
 overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.semantic_accent of type string
-overrides-expand.show_divider/true	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
-overrides-expand.show_divider/false	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
+overrides-expand.show_divider/true	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
+overrides-expand.show_divider/false	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
 overrides-expand.show_divider/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides-expand.show_divider/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
 overrides-expand.show_divider/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.show_divider of type bool
-overrides-expand.so_what_lead/true	validate=ok expand=grid ebf5d857af069c71 warnings=[]
-overrides-expand.so_what_lead/false	validate=ok expand=grid 5e620585c9f58c84 warnings=[]
+overrides-expand.so_what_lead/true	validate=ok expand=grid b94c2292eb6419ed warnings=[]
+overrides-expand.so_what_lead/false	validate=ok expand=grid 8e93b22a2c5dd0d2 warnings=[]
 overrides-expand.so_what_lead/num-one	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
 overrides-expand.so_what_lead/num-two	decode: json: cannot unmarshal number into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool
 overrides-expand.so_what_lead/array-3	decode: json: cannot unmarshal array into Go struct field ChartInsightsSplitOverrides.so_what_lead of type bool

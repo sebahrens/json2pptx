@@ -95,7 +95,6 @@ var offScaleDefaultReasons = map[string]string{
 	"sizeHeroFigurePt":            "stat-hero oversized statistic, measured to fit",
 	"sizeDenseCaptionPt":          "dense detail line measured compact; rendered at the 12pt floor",
 	"sizeBadgePt":                 "ALL-CAPS badge measured compact; rendered at the 12pt floor",
-	"SourceNoteSizePt":            "engine-rendered 9pt source line (chrome, not an authoring size)",
 }
 
 // Off-scale ladder steps. A fit ladder may only leave the scale for a display
@@ -118,6 +117,8 @@ var offScaleLadderReasons = map[string]string{
 	"sparseBodyMidPt":        "sparse-exhibit body step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 	"sparseBodyTopPt":        "sparse-exhibit body step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 	"execSummaryTightLeadPt": "exec-summary's last ladder step: a 16pt lead over the 12pt floor keeps lead >= 1.25x support; marked figure so the snap keeps it (go-slide-creator-amj2v)",
+	"cycleNodesGrownMaxPt":   "cycle-nodes outside labels at the heading step while every row and word holds; marked figure so the snap keeps it (go-slide-creator-7fn58)",
+	"pyramidTierMaxPt":       "pyramid tier labels at the heading step while every tier holds them; marked figure so the snap keeps it (go-slide-creator-7fn58)",
 	"sparseHeadPt":           "sparse-exhibit heading step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 }
 

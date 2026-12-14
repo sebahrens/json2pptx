@@ -106,15 +106,15 @@ func TestCycleNodesLegendBudgets(t *testing.T) {
 	}
 }
 
-// TestCycleNodesLabelSizeStepsDownBeforeTextShrinks: the label keeps 14pt
-// while the rows fit and steps to the 12pt floor when they do not; an authored
-// header_size is not stepped.
+// TestCycleNodesLabelSizeStepsDownBeforeTextShrinks: the label takes the lead
+// or heading step while the rows fit (Wave 21) and steps to the 12pt floor when
+// they do not; an authored header_size is not stepped.
 func TestCycleNodesLabelSizeStepsDownBeforeTextShrinks(t *testing.T) {
 	roomy, err := cycleNodesMeasure(areaCtx(899, 360), cycleNodesTestValues(4), &CycleNodesOverrides{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if roomy.labelSize != cycleNodesLabelPt || !roomy.rowsFit {
+	if roomy.labelSize < cycleNodesLabelPt || !roomy.rowsFit {
 		t.Errorf("roomy layout: label %.0fpt, fits %v", roomy.labelSize, roomy.rowsFit)
 	}
 	stepped := false
