@@ -238,10 +238,11 @@ func loadClassFallback(ff *canvas.FontFamily, name string) (string, bool) {
 	return "", false
 }
 
-// pinnedEmbedded reports whether name must resolve to the embedded Liberation
-// Sans before any host lookup: a host may answer "Arial" with DejaVu Sans,
+// pinnedEmbedded reports whether name (Arial) must resolve to the embedded
+// Liberation Sans before any host lookup (Liberation Sans itself is looked up
+// first, so a configured font directory can supply it): a host may answer "Arial" with DejaVu Sans,
 // which changes text metrics and chart geometry.
 func pinnedEmbedded(name string) bool {
 	k := aliasKey(name)
-	return k == "arial" || k == "liberation sans"
+	return k == "arial"
 }

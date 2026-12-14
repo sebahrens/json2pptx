@@ -68,7 +68,7 @@ func TestLoadFamilyEmbedded(t *testing.T) {
 func TestArialIsExactInAnyCase(t *testing.T) {
 	Reset()
 	defer Reset()
-	for _, name := range []string{"Arial", "arial", " ARIAL ", "Liberation Sans", "liberation sans"} {
+	for _, name := range []string{"Arial", "arial", " ARIAL ", "Liberation Sans"} {
 		ff, resolved, substituted := Resolve(name, "")
 		if ff == nil || resolved != "Liberation Sans" || substituted {
 			t.Errorf("Resolve(%q) = %v, %q, substituted=%v; want Liberation Sans, substituted=false", name, ff != nil, resolved, substituted)
