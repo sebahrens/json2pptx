@@ -26,11 +26,42 @@ func decisionBody(options ...any) map[string]any {
 // page in the deck: a bold paragraph and a column of dashes
 // (go-slide-creator-4ndv).
 func TestCompileDecisionGivesTheAskAVisual(t *testing.T) {
-	t.Run("three options become numbered boxes", func(t *testing.T) {
+	t.Run("three detailed options become side-by-side cards", func(t *testing.T) {
 		body := decisionBody(
 			option("Hold current coverage", "No new cost, and churn keeps climbing."),
 			option("Fund a success pod", "Four people from Q3."),
 			option("Offshore support", "Cheapest per seat."),
+		)
+		if got := DecisionPattern(body); got != "card-grid" {
+			t.Fatalf("DecisionPattern = %q, want card-grid (the grey numbered rows belong to the plan, go-slide-creator-amj2v)", got)
+		}
+		slide, _, err := CompileDecision(Input{Body: body})
+		if err != nil {
+			t.Fatalf("compile: %v", err)
+		}
+		if slide.Pattern == nil || slide.Pattern.Name != "card-grid" {
+			t.Fatalf("pattern = %+v", slide.Pattern)
+		}
+		var values decisionCardValues
+		if err := json.Unmarshal(slide.Pattern.Values, &values); err != nil {
+			t.Fatalf("values %s: %v", slide.Pattern.Values, err)
+		}
+		if len(values.Cells) != 3 || values.Cells[0].Body != "No new cost, and churn keeps climbing." {
+			t.Errorf("cells = %+v", values.Cells)
+		}
+		// The ask lands in the callout band, which is where it belongs.
+		if slide.Pattern.Callout == nil || !strings.Contains(slide.Pattern.Callout.Text, "success pod") {
+			t.Errorf("callout = %+v, want the recommendation", slide.Pattern.Callout)
+		}
+	})
+
+	t.Run("five options become numbered boxes", func(t *testing.T) {
+		body := decisionBody(
+			option("Hold current coverage", "No new cost, and churn keeps climbing."),
+			option("Fund a success pod", "Four people from Q3."),
+			option("Offshore support", "Cheapest per seat."),
+			option("Partner", "Shared cost."),
+			option("Acquire", "Fast and costly."),
 		)
 		if got := DecisionPattern(body); got != "numbered-step-strip" {
 			t.Fatalf("DecisionPattern = %q, want numbered-step-strip", got)
@@ -46,12 +77,8 @@ func TestCompileDecisionGivesTheAskAVisual(t *testing.T) {
 		if err := json.Unmarshal(slide.Pattern.Values, &values); err != nil {
 			t.Fatalf("values %s: %v", slide.Pattern.Values, err)
 		}
-		if len(values.Steps) != 3 || values.Steps[0].Body != "No new cost, and churn keeps climbing." {
+		if len(values.Steps) != 5 || values.Steps[0].Body != "No new cost, and churn keeps climbing." {
 			t.Errorf("steps = %+v", values.Steps)
-		}
-		// The ask lands in the callout band, which is where it belongs.
-		if slide.Pattern.Callout == nil || !strings.Contains(slide.Pattern.Callout.Text, "success pod") {
-			t.Errorf("callout = %+v, want the recommendation", slide.Pattern.Callout)
 		}
 	})
 
@@ -271,7 +298,8 @@ func TestDecisionRecommendedOptionSurvivesEveryLayout(t *testing.T) {
 		options     []any
 		wantPattern string
 	}{
-		{"strip", []any{option("Hold", "Wait"), map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}, option("Outsource", "Delegate")}, "numbered-step-strip"},
+		{"strip", []any{option("Hold", "Wait"), map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}, option("Outsource", "Delegate"), option("Partner", "Share"), option("Buy", "Own")}, "numbered-step-strip"},
+		{"side-by-side", []any{option("Hold", "Wait"), map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}, option("Outsource", "Delegate")}, "card-grid"},
 		{"cards", []any{option("Build", "Slow"), map[string]any{"label": "Buy", "detail": "Fast", "recommended": true}}, "card-grid"},
 		{"fallback", []any{map[string]any{"label": "Fund", "detail": "Act now", "recommended": true}}, ""},
 	} {

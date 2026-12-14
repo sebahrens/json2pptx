@@ -182,24 +182,26 @@
         }
       ],
       "pattern": {
-        "name": "numbered-step-strip",
+        "name": "card-grid",
         "values": {
-          "style": "stacked-box",
-          "steps": [
+          "cells": [
             {
-              "label": "90-day pilot on two workflows",
+              "header": "90-day pilot on two workflows",
               "body": "Instrument the two workflows that cost the most analyst time; success criteria agreed up front, scale only if they are met.",
               "recommended": true
             },
             {
-              "label": "Paid discovery first",
+              "header": "Paid discovery first",
               "body": "Six weeks mapping data sources before committing; lower spend, but no decision-cycle evidence until next quarter."
             },
             {
-              "label": "Defer to the next budget cycle",
+              "header": "Defer to the next budget cycle",
               "body": "No spend this year; analysts keep rebuilding reports and the gap to real-time competitors widens."
             }
           ]
+        },
+        "overrides": {
+          "style": "soft-card"
         },
         "callout": {
           "text": "Choose option 1: evidence on your own decisions within one quarter, at a capped fixed fee.",

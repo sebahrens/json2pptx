@@ -137,6 +137,9 @@ func compilePlainListDesigned(in Input, items []PlainListItem) (*deckinput.Slide
 		return nil, nil, false
 	}
 	slide, links := patternSlide(in, execSummaryPattern, encoded)
+	// An open list: accent dots, no numbers and no rules, so a plain list does
+	// not read as the numbered executive summary (go-slide-creator-amj2v).
+	slide.Pattern.Overrides = json.RawMessage(`{"marker":"dot"}`)
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.points", SemanticPath: in.semSlide() + ".items"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, true

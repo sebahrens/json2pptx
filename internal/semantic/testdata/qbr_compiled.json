@@ -155,24 +155,26 @@
         }
       ],
       "pattern": {
-        "name": "numbered-step-strip",
+        "name": "card-grid",
         "values": {
-          "style": "stacked-box",
-          "steps": [
+          "cells": [
             {
-              "label": "Hold current coverage",
+              "header": "Hold current coverage",
               "body": "No new cost, and SMB churn keeps climbing through H2."
             },
             {
-              "label": "Fund an SMB success pod",
+              "header": "Fund an SMB success pod",
               "body": "Four people from Q3; protects net retention in the segment.",
               "recommended": true
             },
             {
-              "label": "Offshore SMB support",
+              "header": "Offshore SMB support",
               "body": "Cheapest per seat, at the expense of response time."
             }
           ]
+        },
+        "overrides": {
+          "style": "soft-card"
         },
         "callout": {
           "text": "Stand up a dedicated SMB customer-success pod in Q3 to arrest churn before it compounds.",

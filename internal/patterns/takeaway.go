@@ -183,6 +183,7 @@ func TakeawaySpacerPt(hostRowGapPt float64) float64 {
 // content-sized rows, which shrank auto-height hosts (numbered-step-strip)
 // to their estimates.
 func TakeawayRow(ctx ExpandContext, s TakeawaySpec, colSpan int, cellWidthPt, hostRowGapPt float64) jsonschema.GridRowInput {
+	s = takeawayUnorphaned(ctx, s, cellWidthPt-2*SubGridInsetPt)
 	bandW := cellWidthPt - 2*SubGridInsetPt
 	bandPt := TakeawayBandHeightPt(ctx, s, bandW)
 	spacerPt := TakeawaySpacerPt(hostRowGapPt)
@@ -244,6 +245,7 @@ func takeawayBandSpacerPt(hostRowGapPt float64) float64 {
 // The band row is an auto row floored at its measured height, like
 // TakeawayRow's.
 func TakeawayRows(ctx ExpandContext, s TakeawaySpec, colSpan int, cellWidthPt, hostRowGapPt float64) []jsonschema.GridRowInput {
+	s = takeawayUnorphaned(ctx, s, cellWidthPt)
 	if !s.band() {
 		return []jsonschema.GridRowInput{TakeawayRow(ctx, s, colSpan, cellWidthPt, hostRowGapPt)}
 	}
@@ -262,6 +264,7 @@ func TakeawayRows(ctx ExpandContext, s TakeawaySpec, colSpan int, cellWidthPt, h
 // row spacerPt tall, then the band bandPt tall — a flush accent bar column
 // TakeawayBarPt wide and the text column beside it.
 func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, bandPt float64) *jsonschema.ShapeGridInput {
+	s = takeawayUnorphaned(ctx, s, bandWidthPt)
 	bandWidthPt = math.Max(bandWidthPt, takeawayMinBandWidth)
 	if s.band() {
 		return takeawayBandGrid(ctx, s, spacerPt, bandPt)
@@ -414,4 +417,39 @@ func ValidTakeawayEmphasis(e string) bool {
 		return true
 	}
 	return false
+}
+
+// takeawayUnorphaned returns the spec with the last two words of its text
+// joined by a no-break space when the band wraps and the last word alone is
+// what makes it wrap, so a short word such as "2027." never sits alone on a
+// second line (go-slide-creator-amj2v, round 4, o9 S2). Text that fits one
+// line, or wraps for more than its last word, is returned unchanged.
+func takeawayUnorphaned(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) TakeawaySpec {
+	if TakeawayLines(ctx, s, bandWidthPt) < 2 {
+		return s
+	}
+	joined := keepLastWordsTogether(s.Text)
+	if joined == s.Text {
+		return s
+	}
+	head := s
+	head.Text = strings.TrimSpace(s.Text[:strings.LastIndex(strings.TrimRight(s.Text, " "), " ")])
+	if TakeawayLines(ctx, head, bandWidthPt) >= TakeawayLines(ctx, s, bandWidthPt) {
+		return s // the last word is not what wraps
+	}
+	s.Text = joined
+	return s
+}
+
+// keepLastWordsTogether joins the last two words of a band's text with a
+// no-break space when the last word is short, so a wrapped band never leaves a
+// single word such as "2027." alone on its last line (go-slide-creator-amj2v,
+// round 4, o9 S2). Text of fewer than four words is left alone.
+func keepLastWordsTogether(text string) string {
+	trimmed := strings.TrimRight(text, " ")
+	i := strings.LastIndex(trimmed, " ")
+	if i < 0 || len(strings.Fields(trimmed)) < 4 || len([]rune(trimmed[i+1:])) > 10 {
+		return text
+	}
+	return trimmed[:i] + "\u00a0" + trimmed[i+1:]
 }
