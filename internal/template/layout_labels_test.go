@@ -31,7 +31,7 @@ func layoutByID(t *testing.T, tpl, id string) types.LayoutMetadata {
 // keeps every other key of an existing sidecar, and is read back as the
 // layout's hint (go-slide-creator-dgxkb).
 func TestStoreLayoutDescriptionsRoundTripsThroughTheSidecar(t *testing.T) {
-	tpl := copyShipped(t, "midnight-blue", "brand.pptx")
+	tpl := copyShipped(t, "brand.pptx")
 	side := filepath.Join(filepath.Dir(tpl), "brand.metadata.json")
 	writeJSON(t, side, `{"version":"1.0","accent_fill":"brand-exact","layout_hints":{"slideLayout3":{"preferred_for":["two-column"]}}}`)
 

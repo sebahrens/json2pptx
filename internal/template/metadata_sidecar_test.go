@@ -10,10 +10,10 @@ import (
 	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
-// copyShipped copies a shipped template under name (any case of the extension).
-func copyShipped(t *testing.T, shipped, name string) string {
+// copyShipped copies the midnight-blue template under name (any case of the extension).
+func copyShipped(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(testutil.TemplatesDir(), shipped+".pptx"))
+	data, err := os.ReadFile(filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func parseSidecarMetadata(t *testing.T, tpl string) (accents map[string]string, 
 func TestMetadataSidecarBesideTemplateSuppliesAndOverrides(t *testing.T) {
 	testutil.IsolateUserDirs(t)
 	t.Setenv(MetadataDirEnv, "")
-	tpl := copyShipped(t, "midnight-blue", "Brand.PPTX") // extension case must not matter
+	tpl := copyShipped(t, "Brand.PPTX") // extension case must not matter
 	acc, _, srcs, plainHash := parseSidecarMetadata(t, tpl)
 	if acc["negative"] != "accent2" || len(srcs) != 1 || srcs[0].Kind != MetadataSourceEmbedded {
 		t.Fatalf("baseline: the embedded part alone, got %v %v", acc, srcs)
@@ -110,7 +110,7 @@ func TestMetadataSidecarSearchOrder(t *testing.T) {
 	testutil.IsolateUserDirs(t)
 	t.Setenv(MetadataDirEnv, "")
 	t.Cleanup(func() { SetMetadataOverride("") })
-	tpl := copyShipped(t, "midnight-blue", "brand.pptx")
+	tpl := copyShipped(t, "brand.pptx")
 
 	// The per-OS config directory (the resolver's, whatever the host OS is).
 	cands := userdirs.Current().Dirs(userdirs.KindConfig, "template-metadata", "")
@@ -146,7 +146,7 @@ func TestMetadataSidecarSearchOrder(t *testing.T) {
 func TestMetadataSidecarInvalidJSONNamesTheFile(t *testing.T) {
 	testutil.IsolateUserDirs(t)
 	t.Setenv(MetadataDirEnv, "")
-	tpl := copyShipped(t, "midnight-blue", "brand.pptx")
+	tpl := copyShipped(t, "brand.pptx")
 	side := filepath.Join(filepath.Dir(tpl), "brand"+MetadataSidecarSuffix)
 	writeJSON(t, side, `{"semantic_accents": `)
 	r, err := OpenTemplate(tpl)

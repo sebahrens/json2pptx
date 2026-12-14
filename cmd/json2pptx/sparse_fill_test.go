@@ -66,7 +66,7 @@ var sparseFillCases = []sparseFillCase{
 	// architecture, process and raci kinds (Haiku re-run w3, go-slide-creator-
 	// umknm, nealj, 9wd7b): short, typical, not dense.
 	{name: "pillars of five, one bullet each", pattern: "stylish-panels",
-		values:   `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
+		values: `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
 		// 14pt: the 18pt bullets of the old step sat under 18pt headings
 		// (TYPE_HIERARCHY_FLAT); five narrow columns hold no 24pt heading, so
 		// the step is 18pt headings over 14pt bullets (W19AUTOFIT).
