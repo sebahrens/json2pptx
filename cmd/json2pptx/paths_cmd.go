@@ -32,7 +32,8 @@ func runPaths() error {
 	fs := flag.NewFlagSet("paths", flag.ContinueOnError)
 	jsonOutput := fs.Bool("json", false, "Output as JSON (paths use forward slashes)")
 	kind := fs.String("kind", "", "Only this location: "+strings.Join(pathsFeatureNames(), "|"))
-	fs.Usage = cliDefaultUsage(fs, "paths [--json] [--kind "+strings.Join(pathsFeatureNames(), "|")+"]",
+	installDir := fs.Bool("install-dir", false, "With --kind: print only the directory an installer writes to (native separators), for scripts: the one already in use, else the write target")
+	fs.Usage = cliDefaultUsage(fs, "paths [--json] [--kind "+strings.Join(pathsFeatureNames(), "|")+" [--install-dir]]",
 		"Print every resolved user directory: the candidates in the order they are read, which one wins\n"+
 			"(the first that exists) and where an installer writes. Overrides: the feature's env var, then\n"+
 			"JSON2PPTX_{CONFIG,DATA,CACHE,STATE}_DIR, then JSON2PPTX_HOME, then the per-OS directory.")
@@ -43,10 +44,32 @@ func runPaths() error {
 	if err != nil {
 		return err
 	}
+	if *installDir {
+		dir := pathsInstallDir(rep)
+		if *kind == "" || dir == "" {
+			return cliInvalidArg("--install-dir needs --kind and a location with a write target")
+		}
+		_, err := fmt.Fprintln(os.Stdout, dir)
+		return err
+	}
 	if *jsonOutput {
 		return cliPrintJSON(pathsReportSlashed(rep))
 	}
 	return writePathsText(os.Stdout, rep)
+}
+
+// pathsInstallDir is where an installer writes the one location report rep
+// holds: the directory already in use, so an existing ~/.json2pptx keeps the
+// templates it has instead of being shadowed by a new per-OS directory, else
+// the write target (go-slide-creator-dc36z).
+func pathsInstallDir(rep pathsReport) string {
+	if len(rep.Features) != 1 {
+		return ""
+	}
+	if f := rep.Features[0]; f.Winner != "" {
+		return f.Winner
+	}
+	return rep.Features[0].WriteTarget
 }
 
 func pathsFeatureNames() []string {
