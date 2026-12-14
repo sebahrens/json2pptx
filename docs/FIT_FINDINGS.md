@@ -4129,6 +4129,14 @@ An option matrix's recommended option scores below another option, so the slide 
 - **When emitted:** semantic validation finds an option_matrix whose recommended option's total score (Harvey 0–4 or RAG red/amber/green, summed across criteria) is below another option's. Text-scale matrices and rows with an unreadable score are not compared. The slide still renders. Promoted to an error under strict validation.
 - **Action:** Check the scores: a recommendation normally leads the matrix it closes. If it wins on one decisive criterion, set decisive_criterion so the highlighted column says why. Otherwise recommend the option that scores highest.
 
+### `SEMANTIC_REFERENCE_LINE_AVAILABLE`
+
+A chart_insight names a benchmark, target or budget figure in its text that its chart does not draw; fix.params.value is the reference line to add.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds a chart_insight whose insights, insight or takeaway name a figure within 28 characters of "benchmark", "target", "budget", "goal", "threshold", "industry average", "peer average", "best-in-class" or "plan:" / "plan of", the figure lies between a third of the chart's lowest value and three times its highest and is not one of its values, the chart is an upright bar or line chart, and chart.data.annotations holds no reference_line. At most two per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.
+- **Action:** To draw the line, set the chart's `data.annotations` (fix.params.path) to fix.params.value, a `reference_line` {value, label}; edit the label first if it reads badly. To keep the figure as text, ignore the finding.
+
 ### `SEMANTIC_REFERENCE_UNRESOLVED`
 
 A slide field names an option, criterion, or section that does not exist on the slide, so its highlight or marker is not drawn.

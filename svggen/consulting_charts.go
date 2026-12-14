@@ -33,6 +33,9 @@ func (d *ConsultingChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBu
 		if err != nil {
 			return err
 		}
+		if d.Type() == "combo_chart" {
+			return nil // places every label clear of the others itself
+		}
 		for i, a := range b.textBoxes {
 			for _, other := range b.textBoxes[i+1:] {
 				if a.rect.Intersects(other.rect) {
@@ -54,7 +57,8 @@ func (d *ConsultingChartDiagram) DataSchema() *DataSchema {
 		segment := ObjectDataSchema("Variable-width segment", map[string]*DataSchema{"name": StringDataSchema("Segment name"), "width": NumberDataSchema("Positive width weight"), "parts": ArrayDataSchema("2–6 matching part names", part, 2)}, []string{"name", "width", "parts"})
 		return ObjectDataSchema("Variable-width, 100-percent stacked composition", map[string]*DataSchema{"segments": ArrayDataSchema("2–8 segments", segment, 2)}, []string{"segments"})
 	case "combo_chart":
-		return ObjectDataSchema("Bars and lines with explicit axis units", map[string]*DataSchema{"categories": ArrayDataSchema("2–12 shared categories", StringDataSchema("Category"), 2), "bars": ArrayDataSchema("1–3 bar series", series, 1), "lines": ArrayDataSchema("1–2 line series", series, 1), "secondary_axis": BooleanDataSchema("Place lines on the labeled right scale"), "bar_unit": StringDataSchema("Left-axis unit"), "line_unit": StringDataSchema("Line-axis unit"), "highlight": StringDataSchema("Bar series to emphasize")}, []string{"categories", "bars", "lines", "bar_unit", "line_unit"})
+		typed := ObjectDataSchema("Series; type line draws a line, anything else a column", map[string]*DataSchema{"name": StringDataSchema("Series name"), "values": numeric, "type": EnumDataSchema("bar (default) or line", "bar", "line")}, []string{"name", "values"})
+		return ObjectDataSchema("Columns and lines over the same categories", map[string]*DataSchema{"categories": ArrayDataSchema("2–12 shared categories", StringDataSchema("Category"), 2), "series": ArrayDataSchema("Columns and lines in one list (1–3 bar, 1–2 line)", typed, 2), "bars": ArrayDataSchema("1–3 bar series", series, 1), "lines": ArrayDataSchema("1–2 line series", series, 1), "secondary_axis": BooleanDataSchema("Lines on their own right-hand scale (default: when the units differ or the lines are 5x smaller or larger than the bars)"), "bar_unit": StringDataSchema("Left-axis unit"), "line_unit": StringDataSchema("Right-axis unit"), "highlight": StringDataSchema("Bar series to emphasize"), "data_labels": BooleanDataSchema("Value labels on bars and line points (default on)")}, []string{"categories"})
 	}
 	return nil
 }
@@ -339,178 +343,11 @@ func drawConsultingMekko(b *SVGBuilder, req *RequestEnvelope) error {
 	return nil
 }
 
-func consultingComboSeries(data map[string]any, key string, n int) ([]string, [][]float64, error) {
-	raw, ok := toAnySlice(data[key])
-	maxN := 3
-	if key == "lines" {
-		maxN = 2
-	}
-	if !ok || len(raw) < 1 || len(raw) > maxN {
-		return nil, nil, fmt.Errorf("combo_chart %s requires 1–%d series", key, maxN)
-	}
-	names := make([]string, len(raw))
-	values := make([][]float64, len(raw))
-	for i, s := range raw {
-		var err error
-		names[i], values[i], err = consultingNamedSeries(s, n)
-		if err != nil {
-			return nil, nil, err
-		}
-	}
-	return names, values, nil
-}
 func validateConsultingCombo(data map[string]any) error {
-	cats, ok := toStringSlice(data["categories"])
-	if !ok || len(cats) < 2 || len(cats) > 12 {
-		return fmt.Errorf("combo_chart needs 2–12 categories")
-	}
-	bars, _, err := consultingComboSeries(data, "bars", len(cats))
-	if err != nil {
-		return err
-	}
-	_, _, err = consultingComboSeries(data, "lines", len(cats))
-	if err != nil {
-		return err
-	}
-	for _, key := range []string{"bar_unit", "line_unit"} {
-		if _, ok := data[key].(string); !ok {
-			return fmt.Errorf("combo_chart requires %s (empty string means no unit)", key)
-		}
-	}
-	secondary, ok := data["secondary_axis"].(bool)
-	if _, set := data["secondary_axis"]; set && !ok {
-		return fmt.Errorf("secondary_axis must be boolean")
-	}
-	if !secondary && data["bar_unit"] != data["line_unit"] {
-		return fmt.Errorf("different units require secondary_axis:true")
-	}
-	if h, set := data["highlight"]; set {
-		found := false
-		for _, name := range bars {
-			found = found || h == name
-		}
-		if !found {
-			return fmt.Errorf("highlight must name a bar series")
-		}
-	}
-	return nil
+	_, err := parseComboSpec(data)
+	return err
 }
-func drawConsultingCombo(b *SVGBuilder, req *RequestEnvelope) error {
-	if err := consultingChartTitle(b, req); err != nil {
-		return err
-	}
-	cats, _ := toStringSlice(req.Data["categories"])
-	barNames, bars, _ := consultingComboSeries(req.Data, "bars", len(cats))
-	lineNames, lines, _ := consultingComboSeries(req.Data, "lines", len(cats))
-	secondary, _ := req.Data["secondary_axis"].(bool)
-	left, right, top, bottom := 65.0, b.Width()-65, 85.0, b.Height()-45
-	w, h := right-left, bottom-top
-	if w < 160 || h < 100 {
-		return consultingChartError("combo plot is too small")
-	}
-	maxBar, maxLine := 1.0, 1.0
-	for _, s := range bars {
-		for _, v := range s {
-			maxBar = max(maxBar, v)
-		}
-	}
-	for _, s := range lines {
-		for _, v := range s {
-			maxLine = max(maxLine, v)
-		}
-	}
-	if !secondary {
-		maxBar = max(maxBar, maxLine)
-		maxLine = maxBar
-	}
-	if err := consultingComboAxes(b, req, comboFrame{left: left, right: right, top: top, bottom: bottom, maxBar: maxBar, maxLine: maxLine, secondary: secondary}); err != nil {
-		return err
-	}
-	colors := consultingChartColors(req, b)
-	legend := "Bars left→right: "
-	for _, name := range barNames {
-		legend += name + "   "
-	}
-	for _, name := range lineNames {
-		legend += "Line: " + name + "   "
-	}
-	if err := consultingChartText(b, legend, b.Width()/2, 50, b.Width()-30, TextAlignCenter); err != nil {
-		return err
-	}
-	band := w / float64(len(cats))
-	barW := band * .65 / float64(len(bars))
-	if barW < 6 {
-		return consultingChartError("combo bars are too narrow")
-	}
-	neutral := b.style.Palette.TextMuted
-	highlight, _ := req.Data["highlight"].(string)
-	for i, cat := range cats {
-		x := left + (float64(i)+.5)*band
-		if err := consultingChartText(b, cat, x, bottom+23, band-4, TextAlignCenter); err != nil {
-			return err
-		}
-		for j, s := range bars {
-			color := neutral
-			if highlight == barNames[j] {
-				color = colors[0]
-			}
-			bh := h * (s[i] / maxBar)
-			b.SetFillColor(color).DrawRect(Rect{X: x - band*.325 + float64(j)*barW, Y: bottom - bh, W: barW - 1, H: bh})
-		}
-	}
-	for j, s := range lines {
-		color := colors[j%len(colors)]
-		b.SetStrokeColor(color).SetStrokeWidth(float64(2 + j))
-		for i := 1; i < len(s); i++ {
-			x1 := left + (float64(i)-.5)*band
-			x2 := left + (float64(i)+.5)*band
-			b.DrawLine(x1, bottom-h*(s[i-1]/maxLine), x2, bottom-h*(s[i]/maxLine))
-		}
-		x := left + (float64(len(cats))-.5)*band
-		y := bottom - h*(s[len(s)-1]/maxLine)
-		if err := consultingChartText(b, lineNames[j], x, y-13, band*2, TextAlignCenter); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// comboFrame is the plot rectangle of a bar-and-line combo chart with the
-// scale maxima of its two value axes; secondary says the line has its own
-// right-hand axis.
-type comboFrame struct {
-	left, right, top, bottom float64
-	maxBar, maxLine          float64
-	secondary                bool
-}
-
-func consultingComboAxes(b *SVGBuilder, req *RequestEnvelope, f comboFrame) error {
-	left, right, top, bottom, maxBar, maxLine, secondary := f.left, f.right, f.top, f.bottom, f.maxBar, f.maxLine, f.secondary
-	ink := b.style.Palette.TextPrimary
-	b.SetStrokeColor(ink).SetStrokeWidth(.6).DrawLine(left, bottom, right, bottom)
-	b.DrawLine(left, top, left, bottom)
-	for i := 0; i <= 4; i++ {
-		fraction := float64(i) / 4
-		y := bottom - (bottom-top)*fraction
-		if err := consultingChartText(b, fmt.Sprintf("%.3g", maxBar*fraction), left-8, y, 50, TextAlignRight); err != nil {
-			return err
-		}
-		if secondary {
-			if err := consultingChartText(b, fmt.Sprintf("%.3g", maxLine*fraction), right+8, y, 50, TextAlignLeft); err != nil {
-				return err
-			}
-		}
-	}
-	barUnit, _ := req.Data["bar_unit"].(string)
-	lineUnit, _ := req.Data["line_unit"].(string)
-	if err := consultingChartText(b, barUnit, left, top-20, 120, TextAlignLeft); err != nil {
-		return err
-	}
-	if secondary {
-		return consultingChartText(b, lineUnit, right, top-20, 120, TextAlignRight)
-	}
-	return nil
-}
+func drawConsultingCombo(b *SVGBuilder, req *RequestEnvelope) error { return drawCombo(b, req) }
 
 func consultingChartColors(req *RequestEnvelope, b *SVGBuilder) []Color {
 	return resolveColors(extractChartColorsForRequest(req, b), b.style, 6)

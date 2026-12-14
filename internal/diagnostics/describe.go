@@ -1317,6 +1317,17 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes: []string{CodeSemanticPatternDegraded},
 	},
 	{
+		Code:        CodeSemanticReferenceLineAvailable,
+		Summary:     "A chart_insight names a benchmark, target or budget figure in its text that its chart does not draw; fix.params.value is the reference line to add.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "semantic validation finds a chart_insight whose insights, insight or takeaway name a figure within 28 characters of \"benchmark\", \"target\", \"budget\", \"goal\", \"threshold\", \"industry average\", \"peer average\", \"best-in-class\" or \"plan:\" / \"plan of\", the figure lies between a third of the chart's lowest value and three times its highest and is not one of its values, the chart is an upright bar or line chart, and chart.data.annotations holds no reference_line. At most two per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.",
+		RemediationSteps: []string{
+			"To draw the line, set the chart's `data.annotations` (fix.params.path) to fix.params.value, a `reference_line` {value, label}; edit the label first if it reads badly.",
+			"To keep the figure as text, ignore the finding.",
+		},
+		RelatedCodes: []string{CodeSemanticSplitAvailable},
+	},
+	{
 		Code:        CodeSemanticSplitAvailable,
 		Summary:     "A slide's content proves one message with two views; fix.params.value is the regions slide that draws them together.",
 		Severity:    describeSeverityReview,

@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"encoding/json"
+	"math"
 	"strings"
 	"testing"
 )
@@ -116,7 +117,10 @@ func TestTimelineAutoSpacingFallbackIsReported(t *testing.T) {
 		}
 		return false
 	}
-	stops := scaledStops("1990", "2024", "2025", "2026")
+	stops := scaledStops("1990", "2024", "2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032")
+	for i := range stops {
+		stops[i].Body = "Eight words of body text that wrap inside a wide box."
+	}
 	if _, err := p.expandScaled(ExpandContext{}, stops, nil, nil); err == nil {
 		t.Fatal("these stops are expected not to fit by date; pick a set that does not")
 	}
@@ -144,6 +148,79 @@ func TestTimelineSpacingTimeWarnsWhenDatesCannotBePlaced(t *testing.T) {
 	for _, w := range p.PostExpandWarnings(ExpandContext{}, &vals, nil) {
 		if strings.HasPrefix(w, ErrCodeTimelineDateUnparseable) {
 			t.Errorf("an unset spacing warns: %v", w)
+		}
+	}
+}
+
+// Three dates within five months followed by a three-year jump (a decision, a
+// hire, the tenders, then the next window) put the first three dots under 80pt
+// apart, too close for their boxes. The stops are still drawn by date: the
+// close ones are eased apart and the long jump gives up the room
+// (go-slide-creator-pe5c2).
+func TestTimelineScaledEasesCrowdedStopsApart(t *testing.T) {
+	vals := TimelineHorizontalValues{
+		{Date: "Dec 2026", Label: "ExCo decision", Body: "Investment, hub lease, GM hire."},
+		{Date: "Mar 2027", Label: "Nordic GM in post", Body: "Leads tender bids and hub set-up."},
+		{Date: "2027", Label: "Sweden and Denmark tenders", Body: "Municipal framework rounds renew."},
+		{Date: "2028", Label: "Norway tender", Body: "Municipal framework round renews."},
+		{Date: "2031", Label: "Next window if we miss", Body: "Four more years outside the market."},
+	}
+	p := &timelineHorizontal{}
+	grid, err := p.expandScaled(ExpandContext{}, vals, nil, nil)
+	if err != nil {
+		t.Fatalf("crowded dated stops fall back to equal spacing: %v", err)
+	}
+	dots := 0
+	for _, r := range grid.Rows {
+		for _, c := range r.Cells {
+			if c != nil && c.Shape != nil && c.Shape.Geometry == "ellipse" {
+				dots++
+			}
+		}
+	}
+	if dots != len(vals) {
+		t.Errorf("%d dots for %d stops", dots, len(vals))
+	}
+	for _, w := range p.PostExpandWarnings(ExpandContext{}, &vals, nil) {
+		if strings.HasPrefix(w, ErrCodeTimelineSpacingEven) {
+			t.Errorf("dated stops that were placed by date report equal spacing: %s", w)
+		}
+	}
+}
+
+func TestTimelineScaledRelaxKeepsOrderAndMinimumGap(t *testing.T) {
+	pos := []float64{0, 0.05, 0.12, 0.34, 1}
+	out, _, ok := timelineScaledRelax(pos, 700, 80)
+	if !ok {
+		t.Fatal("not eased")
+	}
+	if out[0] != 0 || math.Abs(out[len(out)-1]-1) > 1e-9 {
+		t.Errorf("track ends %v..%v, want 0..1", out[0], out[len(out)-1])
+	}
+	for i := 1; i < len(out); i++ {
+		if gap := (out[i] - out[i-1]) * 700; gap < 80-1e-6 {
+			t.Errorf("gap %d is %.1fpt, under the 80pt minimum", i, gap)
+		}
+	}
+	if _, _, ok := timelineScaledRelax(pos, 300, 80); ok {
+		t.Error("five stops cannot stand 80pt apart on 300pt, yet were eased")
+	}
+}
+
+// A long jump that gives up more than a tenth of its length is drawn broken.
+func TestTimelineScaledBreaksTheAxisOnACompressedJump(t *testing.T) {
+	pos := []float64{0, 0.01, 0.02, 0.03, 1}
+	_, jumps, ok := timelineScaledRelax(pos, 700, 90)
+	if !ok {
+		t.Fatal("not eased")
+	}
+	if jumps[0] || jumps[1] || jumps[2] || !jumps[3] {
+		t.Errorf("jumps = %v, want only the last marked", jumps)
+	}
+	_, jumps, _ = timelineScaledRelax([]float64{0, 0.2, 0.4, 0.7, 1}, 700, 90)
+	for i, j := range jumps {
+		if j {
+			t.Errorf("gap %d of a layout that needed no easing is marked broken", i)
 		}
 	}
 }

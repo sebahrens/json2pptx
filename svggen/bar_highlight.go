@@ -218,29 +218,6 @@ func looksLikeTimeCategories(categories []string) bool {
 	return true
 }
 
-// defaultHighlight picks the bar a single-series chart accents when the author
-// named none: the last bar of a time series (the latest period), otherwise the
-// top — largest — bar of a ranked or categorical chart.
-func defaultHighlight(categories []string, values []float64) []int {
-	n := len(values)
-	if len(categories) < n {
-		n = len(categories)
-	}
-	if n == 0 {
-		return nil
-	}
-	if looksLikeTimeCategories(categories[:n]) {
-		return []int{n - 1}
-	}
-	best := 0
-	for i := 1; i < n; i++ {
-		if values[i] > values[best] {
-			best = i
-		}
-	}
-	return []int{best}
-}
-
 // barHighlightColors returns the per-bar fills and bold flags for a
 // single-series bar chart: neutral dk1 at BarNeutralInk, accent on the
 // highlighted indices.

@@ -102,3 +102,48 @@ func TestTitleSeriesHighlight(t *testing.T) {
 		t.Error("an authored highlight must win")
 	}
 }
+
+// A single-series bar chart accents a bar only when the slide's title or
+// takeaway names its category or period; it never accents the largest bar on
+// its own (go-slide-creator-pe5c2).
+func TestTitleCategoryHighlight(t *testing.T) {
+	bar := func(extra map[string]any) *types.DiagramSpec {
+		d := map[string]any{
+			"categories": []any{"Competitor 1", "Competitor 2", "40+ local distributors"},
+			"series":     []map[string]any{{"name": "Share", "values": []any{34.0, 22.0, 44.0}}},
+		}
+		for k, v := range extra {
+			d[k] = v
+		}
+		return &types.DiagramSpec{Type: "bar", Data: d}
+	}
+	slide := func(title, takeaway string) SlideSpec {
+		s := SlideSpec{Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: title}}}
+		s.Takeaway = takeaway
+		return s
+	}
+	if got := withTitleSeriesHighlight(bar(nil), slide("A EUR 410m market, growing 7.5% a year", "")); got.Data["highlight"] != nil {
+		t.Errorf("a title naming no category set a highlight: %v", got.Data["highlight"])
+	}
+	got := withTitleSeriesHighlight(bar(nil), slide("Market is open", "Competitor 2 trails, 40+ local distributors lead"))
+	if got.Data["highlight"] != nil {
+		t.Errorf("two named categories must pick none, got %v", got.Data["highlight"])
+	}
+	got = withTitleSeriesHighlight(bar(nil), slide("Competitor 2 holds only 22%", ""))
+	if hl, _ := got.Data["highlight"].([]any); len(hl) != 1 || hl[0] != "Competitor 2" {
+		t.Errorf("highlight = %v, want [Competitor 2]", got.Data["highlight"])
+	}
+	// A period is named like any other category.
+	years := bar(map[string]any{"categories": []any{"FY22", "FY23", "FY24", "FY25"}, "series": []map[string]any{{"name": "Cost", "values": []any{1.0, 2.0, 3.0, 4.0}}}})
+	if got := withTitleSeriesHighlight(years, slide("Cost doubled by FY25", "")); got.Data["highlight"].([]any)[0] != "FY25" {
+		t.Errorf("a period named in the title is not highlighted: %v", got.Data["highlight"])
+	}
+	// Short names match words of any sentence.
+	short := bar(map[string]any{"categories": []any{"A", "B", "C"}})
+	if got := withTitleSeriesHighlight(short, slide("A market with B and C", "")); got.Data["highlight"] != nil {
+		t.Errorf("one-letter categories were matched in a sentence: %v", got.Data["highlight"])
+	}
+	if got := withTitleSeriesHighlight(bar(map[string]any{"highlight": []any{}}), slide("Competitor 2 holds only 22%", "")); len(got.Data["highlight"].([]any)) != 0 {
+		t.Error("an authored empty highlight must win")
+	}
+}

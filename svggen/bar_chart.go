@@ -1115,8 +1115,9 @@ func (bc *BarChart) drawBars(data ChartData, plotArea Rect, xScale *CategoricalS
 // highlightFills returns the per-bar fills of a single-series, non-stacked
 // chart: neutral dk1 at BarNeutralInk, with the highlighted bars in the
 // series accent (colors[0], accent1 by default) and their labels bold. The
-// author's data.highlight wins; without one, a time series accents its last
-// bar and any other chart its largest (go-slide-creator-sdxii). Multi-series
+// author's data.highlight wins; without one no bar is singled out and the
+// chart keeps its series colour (go-slide-creator-pe5c2, which replaced the
+// accent on the latest or largest bar of go-slide-creator-sdxii). Multi-series
 // charts, a series with its own colour and explicit data.colors (unless a
 // highlight is also given) keep their palette. A grouped category-name
 // highlight preserves the series palette and emphasizes only its value labels.
@@ -1134,12 +1135,14 @@ func (bc *BarChart) highlightFills(data ChartData, colors []Color) ([]Color, []b
 	if len(bc.config.Colors) > 0 && !data.HighlightSet {
 		return nil, nil
 	}
-	values := data.Series[0].Values
-	highlight := data.Highlight
 	if !data.HighlightSet {
-		highlight = defaultHighlight(data.Categories, values)
+		// No highlight is the default: every bar keeps the series colour. The
+		// largest bar is not the point of a chart because it is the largest;
+		// a slide whose title or takeaway names a category or period gets
+		// that one as data.highlight (generator, go-slide-creator-pe5c2).
+		return nil, nil
 	}
-	return barHighlightColors(bc.builder.StyleGuide().Palette, colors[0], len(values), highlight)
+	return barHighlightColors(bc.builder.StyleGuide().Palette, colors[0], len(data.Series[0].Values), data.Highlight)
 }
 
 // drawStackedBars draws stacked bar segments where each series is stacked on top
