@@ -614,7 +614,7 @@ On the DeckSpec path the finding is addressed to the callout that was authored: 
 **Fix kind:** `review`
 **Emitted at:** render (generate / render_deck_spec / score_deck)
 
-An inserted content picture reaches into the footer band (typically a full-bleed picture layout such as modern's Title Only). Chrome text colour is resolved against the layout background only, never against photo pixels, so the engine omits the footer text, page number and date on that slide — as it does on title and closing slides — instead of drawing them unverified over the photo (go-slide-creator-3bph8). A picture that stays above the footer band keeps the chrome.
+An inserted content picture reaches into the footer band (typically a full-bleed picture layout such as modern's Title Only). Chrome text colour is resolved against the layout background, so the engine samples the photo's own pixels under the footer slots (go-slide-creator-ruub9): when the layout's footer ink (or a theme text colour) clears WCAG AA against their mean and keeps 3:1 against the lightest or darkest tenth, the footer text and page number are drawn in it and no finding is emitted. Only when no ink clears the photo, or its pixels cannot be read (SVG pictures, grid images), the engine omits the footer text, page number and date on that slide — as it does on title and closing slides — instead of drawing them unverified (go-slide-creator-3bph8). A picture that stays above the footer band keeps the chrome.
 
 ```json
 {

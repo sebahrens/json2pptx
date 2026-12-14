@@ -160,7 +160,17 @@ func fitFooterTextFrom(text string, widthEMU int64, fontName string, startSize i
 // wants; a non-empty one pins an explicit color because the scheme color would
 // be invisible on this layout's background (go-slide-creator-hln7).
 func chromeFill(colorHex string) pptx.Fill {
+	return chromeFillInk(colorHex, footerInk{})
+}
+
+// chromeFillInk is chromeFill for a slot whose template placeholder declares a
+// text colour: an explicit colorHex still wins, else the template's own ink,
+// else the default scheme colour (go-slide-creator-ruub9).
+func chromeFillInk(colorHex string, ink footerInk) pptx.Fill {
 	if colorHex == "" {
+		if fill, ok := ink.fill(); ok {
+			return fill
+		}
 		return pptx.SchemeFill(chromeDefaultScheme)
 	}
 	// SolidFill writes the value straight into val="", and ECMA-376 wants six
@@ -183,13 +193,13 @@ func generateFooterShapeSized(shapeID uint32, name string, xfrm *transformXML, t
 			Anchor: "ctr",
 			Insets: [4]int64{91440, 0, 91440, 0},
 			Paragraphs: []pptx.Paragraph{{
-				Align: alignment,
+				Align: xfrm.footerAlign(alignment),
 				Runs: []pptx.Run{{
 					Text:     text,
 					Lang:     "en-US",
 					FontSize: fontSize,
 					Dirty:    true,
-					Color:    chromeFill(colorHex),
+					Color:    chromeFillInk(colorHex, xfrm.ink),
 				}},
 			}},
 		},
@@ -258,13 +268,13 @@ func generateLiteralPageNumberShape(shapeID uint32, name string, xfrm *transform
 			Anchor: "ctr",
 			Insets: [4]int64{91440, 0, 91440, 0},
 			Paragraphs: []pptx.Paragraph{{
-				Align: "r",
+				Align: xfrm.footerAlign("r"),
 				Runs: []pptx.Run{{
 					Text:     text,
 					Lang:     "en-US",
 					FontSize: fontSize,
 					Dirty:    true,
-					Color:    chromeFill(colorHex),
+					Color:    chromeFillInk(colorHex, xfrm.ink),
 				}},
 			}},
 		},
@@ -299,13 +309,13 @@ func generateSlideNumShape(shapeID uint32, name string, xfrm *transformXML, font
 			Anchor: "ctr",
 			Insets: [4]int64{91440, 0, 91440, 0},
 			Paragraphs: []pptx.Paragraph{{
-				Align: "r",
+				Align: xfrm.footerAlign("r"),
 				Runs: []pptx.Run{{
 					Text:      "\u2039#\u203a",
 					Lang:      "en-US",
 					FontSize:  fontSize,
 					Dirty:     true,
-					Color:     chromeFill(colorHex),
+					Color:     chromeFillInk(colorHex, xfrm.ink),
 					FieldType: "slidenum",
 					FieldID:   fieldID,
 				}},
@@ -323,7 +333,7 @@ func generateSlideNumShape(shapeID uint32, name string, xfrm *transformXML, font
 // and {total} (replaced by a static total count). Text segments between fields are
 // emitted as plain-text runs so PowerPoint renders "Slide 3 / 30" correctly.
 func generateFormattedSlideNumShape(shapeID uint32, name string, xfrm *transformXML, format string, totalSlides, fontSize int, colorHex string) string {
-	runs := buildPageNumberRuns(format, totalSlides, fontSize, colorHex)
+	runs := buildPageNumberRuns(format, totalSlides, fontSize, colorHex, xfrm.ink)
 	b, err := pptx.GenerateShape(pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     name,
@@ -337,7 +347,7 @@ func generateFormattedSlideNumShape(shapeID uint32, name string, xfrm *transform
 			Wrap:       "none",
 			Anchor:     "ctr",
 			Insets:     [4]int64{91440, 0, 91440, 0},
-			Paragraphs: []pptx.Paragraph{{Align: "r", Runs: runs}},
+			Paragraphs: []pptx.Paragraph{{Align: xfrm.footerAlign("r"), Runs: runs}},
 		},
 	})
 	if err != nil {
@@ -349,7 +359,7 @@ func generateFormattedSlideNumShape(shapeID uint32, name string, xfrm *transform
 // buildPageNumberRuns splits a format string like "{current} / {total}" into
 // pptx.Run slices: {current} becomes a slidenum field, {total} becomes a static
 // text run with the total count, and everything else becomes plain text runs.
-func buildPageNumberRuns(format string, totalSlides, fontSize int, colorHex string) []pptx.Run {
+func buildPageNumberRuns(format string, totalSlides, fontSize int, colorHex string, ink footerInk) []pptx.Run {
 	var runs []pptx.Run
 	remaining := format
 	for len(remaining) > 0 {
@@ -379,7 +389,7 @@ func buildPageNumberRuns(format string, totalSlides, fontSize int, colorHex stri
 					Lang:     "en-US",
 					FontSize: fontSize,
 					Dirty:    true,
-					Color:    chromeFill(colorHex),
+					Color:    chromeFillInk(colorHex, ink),
 				})
 			}
 			break
@@ -392,7 +402,7 @@ func buildPageNumberRuns(format string, totalSlides, fontSize int, colorHex stri
 				Lang:     "en-US",
 				FontSize: fontSize,
 				Dirty:    true,
-				Color:    chromeFill(colorHex),
+				Color:    chromeFillInk(colorHex, ink),
 			})
 		}
 
@@ -404,7 +414,7 @@ func buildPageNumberRuns(format string, totalSlides, fontSize int, colorHex stri
 				Lang:      "en-US",
 				FontSize:  fontSize,
 				Dirty:     true,
-				Color:     chromeFill(colorHex),
+				Color:     chromeFillInk(colorHex, ink),
 				FieldType: "slidenum",
 				FieldID:   fieldID,
 			})
@@ -414,7 +424,7 @@ func buildPageNumberRuns(format string, totalSlides, fontSize int, colorHex stri
 				Lang:     "en-US",
 				FontSize: fontSize,
 				Dirty:    true,
-				Color:    chromeFill(colorHex),
+				Color:    chromeFillInk(colorHex, ink),
 			})
 		}
 

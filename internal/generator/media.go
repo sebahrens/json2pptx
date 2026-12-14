@@ -1435,6 +1435,7 @@ func (ctx *singlePassContext) processRegularImage(slideNum int, imagePath string
 		return
 	}
 	ctx.recordPictureFrame(slideNum, placeholderBounds)
+	ctx.recordPictureSource(slideNum, placeholderBounds, imagePath, crop)
 
 	// Allocate media slot if not already present
 	mediaFileName := ctx.allocateMediaSlot(imagePath)

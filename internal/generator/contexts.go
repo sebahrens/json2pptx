@@ -147,6 +147,12 @@ type MediaContext struct {
 	// per slide, so footer chrome can stand down where a photo covers the
 	// footer band (go-slide-creator-3bph8). Lazily allocated.
 	pictureFrames map[int][]types.BoundingBox
+	// pictureSources are the placed raster pictures whose pixels can be read,
+	// by slide; chromeOverPictureInk is the footer colour chosen for a slide
+	// whose picture reaches the footer band ("" keeps the inherited one)
+	// (go-slide-creator-ruub9).
+	pictureSources       map[int][]pictureSource
+	chromeOverPictureInk map[int]string
 
 	// tableStyleIDsUsed tracks the resolved <a:tableStyleId> GUIDs referenced
 	// by rendered tables. Used to synthesize a populated ppt/tableStyles.xml so

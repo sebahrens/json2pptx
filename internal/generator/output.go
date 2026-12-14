@@ -1143,6 +1143,9 @@ func (ctx *singlePassContext) insertSlideFooters(slideNum int, slideData []byte)
 	// background the slide will actually show.
 	slideIndex := slideNum - ctx.calculateStartingSlideNum()
 	colorHex := ctx.chromeTextColorForLayout(layoutID, slideIndex)
+	if hex := ctx.chromeOverPictureInk[slideNum]; hex != "" {
+		colorHex = hex // the colour chosen against the photo under the footer
+	}
 	obstacles := ctx.footerObstaclesForLayout(layoutID)
 	slideData, err := insertFootersAvoiding(slideData, ctx.footerWithoutLayoutDuplicate(layoutID, slideIndex), footerPositions, ctx.themeForLayout(layoutID).bodyFont, colorHex, slideIndex, obstacles, ctx.slideWidth)
 	if err != nil {

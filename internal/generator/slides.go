@@ -822,6 +822,14 @@ type transformXML struct {
 	// footer placeholder declares for this slot; 0 means none. It is carried
 	// on footer slot positions only and never serialized.
 	fontSize int
+
+	// ink and align are the text colour and horizontal alignment the
+	// template's own footer placeholder declares for this slot (layout first,
+	// then master); the zero value means none declared. Like fontSize they are
+	// carried on footer slot positions only and never serialized
+	// (go-slide-creator-ruub9).
+	ink   footerInk
+	align string
 }
 
 // offsetXML represents position offset using x and y attributes.

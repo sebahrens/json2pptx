@@ -51,6 +51,15 @@ func (ctx *singlePassContext) suppressChromeOverPicture(slideNum int) bool {
 	if !ctx.pictureCoversFooterBand(slideNum) {
 		return false
 	}
+	// The photo's own pixels under the footer slots decide: chrome the layout's
+	// ink (or a theme text colour) reads on stays (go-slide-creator-ruub9).
+	if hex, ok := ctx.chromeInkOverPictures(slideNum); ok {
+		if ctx.chromeOverPictureInk == nil {
+			ctx.chromeOverPictureInk = make(map[int]string)
+		}
+		ctx.chromeOverPictureInk[slideNum] = hex
+		return false
+	}
 	ctx.emitFitFinding(patterns.ChromeOverImage(slidepath.SlideField(slideNum-1, "chrome"), slideNum))
 	return true
 }

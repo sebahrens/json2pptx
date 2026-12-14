@@ -333,9 +333,9 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodeChromeOverImage,
 		Summary:     "Footer text / page number / date were omitted on a slide where a picture covers the footer band.",
 		Severity:    "info",
-		WhenEmitted: "Generation finds an inserted picture (content image_value) whose frame intersects the footer chrome band — typically a full-bleed picture layout. The engine cannot verify text contrast against photo pixels, so it drops the chrome on that slide (like title and closing slides) instead of drawing it illegibly.",
+		WhenEmitted: "Generation finds an inserted picture (content image_value) whose frame intersects the footer chrome band — typically a full-bleed picture layout. It samples the photo's pixels under the footer slots: chrome whose ink (the layout's own footer colour, else a theme text colour) clears WCAG AA against them is drawn and no finding is emitted. Only when no ink does, or the picture's pixels cannot be read (an SVG, a grid image the sampler cannot map), the chrome is dropped on that slide (like title and closing slides) instead of being drawn illegibly.",
 		RemediationSteps: []string{
-			"Accept the omission for a full-bleed photo slide, or use a layout whose picture frame stops above the footer band if the page number must show.",
+			"Accept the omission for a busy full-bleed photo slide, or use a layout whose picture frame stops above the footer band if the page number must show, or a photo that is calmer (or darker / lighter) under the footer.",
 		},
 		RelatedCodes: []string{ErrCodeTextOverImageUnverified},
 	},

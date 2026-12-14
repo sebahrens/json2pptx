@@ -84,7 +84,7 @@ refuse-class `IMAGE_ASSET_UNAVAILABLE`, blocking
 
 A `slide_type: "image"` slide on a template with no picture layout fills
 One Content's body with the whole picture; cover discarding over 30% reports
-`IMAGE_HEAVY_CROP`, a photo over the footer band drops the footer
+`IMAGE_HEAVY_CROP`, a footer-band photo no ink reads on drops it
 (`CHROME_OVER_IMAGE`), and an empty picture/chart/table slot is dropped
 (`PLACEHOLDER_UNFILLED`). Image-cell `geometry`/`fit`: RULES.md 6d;
 screenshot callouts (`anchor_image`): 6f.

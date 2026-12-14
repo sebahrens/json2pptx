@@ -694,7 +694,7 @@ func TestBuildPageNumberRuns(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			runs := buildPageNumberRuns(tt.format, tt.total, footerFontSize, "")
+			runs := buildPageNumberRuns(tt.format, tt.total, footerFontSize, "", footerInk{})
 			if len(runs) != tt.wantCount {
 				t.Errorf("got %d runs, want %d", len(runs), tt.wantCount)
 			}
