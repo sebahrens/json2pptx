@@ -215,6 +215,12 @@ type Grid struct {
 	// hand-off from one lane to the next). Row connectors only chain cells
 	// that share a row.
 	Links []Link
+
+	// FitPolicy says how much of the FitTree pass may touch this grid (zero:
+	// unset, FitFull for a slide-block grid). FitTree switches the pass on for
+	// the slide block this grid roots; it defaults off. Neither is JSON-visible.
+	FitPolicy FitPolicy `json:"-"`
+	FitTree   bool      `json:"-"`
 }
 
 // Link is an explicit connector from one cell to another. Cells are
