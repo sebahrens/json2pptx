@@ -116,6 +116,23 @@ func newDeckHandleStore() *deckHandleStore {
 	}
 }
 
+// FindByRenderedPptx returns the id of the stored deck whose last render wrote
+// path ("" when none did).
+func (s *deckHandleStore) FindByRenderedPptx(path string) string {
+	if s == nil || path == "" {
+		return ""
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.now()
+	for id, e := range s.entries {
+		if e.handle != nil && e.handle.RenderedPptx == path && now.Before(e.expiresAt) {
+			return id
+		}
+	}
+	return ""
+}
+
 // Save stores a handle under a fresh id. An empty id means the caller simply
 // does not offer one; it is never an error.
 func (s *deckHandleStore) Save(h *deckHandle) string {
