@@ -40,14 +40,14 @@ import (
 const (
 	// ComposeSparseFill is the share of the area under which a content-sized
 	// block counts as sparse.
-	ComposeSparseFill = 0.75
+	ComposeSparseFill = 0.88
 	// ComposeOpticalTop is the share of the spare height left above a sparse
 	// block: slightly above the geometric centre, where a block reads as
 	// centred under a title.
 	ComposeOpticalTop = 0.45
 	// composeMaxFill is the largest share of the area a stepped block may
 	// take: stepping up must leave the block content-sized, not full.
-	composeMaxFill = 0.85
+	composeMaxFill = 0.95
 	// composeFigureScale grows display figures (KPI values, step numerals),
 	// which sit off the word steps; composeFigureMaxPt is the KPI step's top.
 	composeFigureScale = 1.2
@@ -62,6 +62,11 @@ const (
 	// ComposeLabelMaxWords: a paragraph of at most this many words is a
 	// label, which the step must not wrap onto a second line.
 	ComposeLabelMaxWords = 3
+	// Wave 19 (go-slide-creator-v0q2z) raised the grow limits below, the zoom
+	// target and the sparse threshold: the measured content of a drawn slide
+	// must stand on at least 70% of the content zone, and the zone is taller
+	// than the area a grid sees (it runs up under the title). The comments
+	// that follow give the earlier reasoning.
 	// composeGrowFill is the share of the area a lone row grows towards
 	// (Grid.ComposeGrow) and composeGrowMax how far past the height its
 	// content needs. A filled box may take 1.6x before it reads as an empty
@@ -69,8 +74,8 @@ const (
 	// row's cells are unpainted, so its surplus is air between hairlines, and
 	// 1.8x is what a row of six one-line KPIs needs to leave under a third of
 	// a tall content area beneath it on every shipped template.
-	composeGrowFill = 0.58
-	composeGrowMax  = 2.4
+	composeGrowFill = 0.96
+	composeGrowMax  = 5.0
 	// composeBandTarget is the share of the area a band-scaled block
 	// (Grid.ComposeBand) is grown to leave under it: clear of the lower
 	// third a slide may not leave empty: 0.20 puts a lone flow at about 64% of
@@ -95,7 +100,7 @@ const (
 	// less: set at the optical centre it then leaves about a seventh of the
 	// area above it and a sixth under it, the margins a dense block has.
 	// Its rows grow at most composeBandMaxScale, the same limit a band has.
-	composeZoomFill = 0.78
+	composeZoomFill = 0.94
 	// composeZoomTwoStepMin is the row growth from which the exhibit's type
 	// may take two steps instead of one (12→18pt is 1.5x): type follows the
 	// rows, it does not outgrow them.
@@ -334,13 +339,13 @@ func loneLabelsScaled(grid, chosen *Grid, plan *composePlan) (*Grid, *composePla
 			continue
 		}
 		for _, k := range composeRowScales {
-			trial := &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: composeZoomLabelWords}
+			trial := &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: ComposeLabelMaxWords}
 			_, err := resolveGrid(scaledGrid(grid, k), pptx.NewShapeIDAllocator(nil), trial)
 			if err != nil || trial.brokenToken {
 				break
 			}
 			if trial.worst <= composeFitMargin {
-				return scaledGrid(grid, k), &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: composeZoomLabelWords}
+				return scaledGrid(grid, k), &composePlan{place: true, sizes: sizes, rowScale: k, figureScale: plan.figureScale, figureMax: plan.figureMax, labelWords: ComposeLabelMaxWords}
 			}
 		}
 	}
@@ -555,12 +560,48 @@ func grownLoneRow(grid *Grid, plan *composePlan) *Grid {
 	}
 	cells := make([]Cell, len(row.Cells))
 	for i, c := range row.Cells {
-		c.InsetTop += top
-		c.InsetBottom += extra - top
+		if shape := withTopInset(c.Shape, top); shape != nil {
+			// The shape takes the whole grown row and its text keeps the
+			// place it had: a tile that grows with the row, not a text box
+			// floating in it (go-slide-creator-v0q2z).
+			c.Shape = shape
+		} else {
+			c.InsetTop += top
+			c.InsetBottom += extra - top
+		}
 		cells[i] = c
 	}
 	row.Cells = cells
 	out.Rows = []Row{row}
+	return &out
+}
+
+// withTopInset returns a copy of spec whose text starts top points lower in
+// its shape, or nil when the text is not in the object form that carries
+// inset_top.
+func withTopInset(spec *ShapeSpec, top float64) *ShapeSpec {
+	if spec == nil || len(spec.Text) == 0 {
+		return nil
+	}
+	var obj map[string]json.RawMessage
+	if json.Unmarshal(spec.Text, &obj) != nil {
+		return nil
+	}
+	inset := pptx.ShapeTextInsetPt
+	if raw, ok := obj["inset_top"]; ok {
+		var v float64
+		if json.Unmarshal(raw, &v) != nil || v < 0 {
+			return nil
+		}
+		inset = v
+	}
+	obj["inset_top"], _ = json.Marshal(inset + top)
+	text, err := json.Marshal(obj)
+	if err != nil {
+		return nil
+	}
+	out := *spec
+	out.Text = text
 	return &out
 }
 

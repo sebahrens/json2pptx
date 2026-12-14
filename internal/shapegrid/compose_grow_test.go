@@ -35,9 +35,10 @@ func loneRowGrid(rowPt float64) *Grid {
 }
 
 // A lone content-sized row marked ComposeGrow is grown into the free height:
-// to 58% of the area, at most 2.4x the height its content needs. The shapes
-// keep that content height inside the taller row, so no text is stretched and
-// the dividers span the band (go-slide-creator-i7yju).
+// to 96% of the area, at most 5x the height its content needs. The shapes
+// take the whole grown row and their text keeps the place it had (a larger
+// inset_top), so no text is stretched, the dividers span the band and the
+// tiles are as tall as the band (go-slide-creator-i7yju, go-slide-creator-v0q2z).
 func TestComposeGrowsALoneRow(t *testing.T) {
 	const eps = 12700 // 1pt
 	for _, tc := range []struct {
@@ -45,8 +46,8 @@ func TestComposeGrowsALoneRow(t *testing.T) {
 		rowPt      float64
 		wantCellPt float64
 	}{
-		{"capped by 2.4x its content", 80, 192},
-		{"capped by 58% of the area", 150, 232},
+		{"capped by 5x its content", 60, 300},
+		{"capped by 96% of the area", 150, 384},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			plain := loneRowGrid(tc.rowPt)
@@ -59,8 +60,11 @@ func TestComposeGrowsALoneRow(t *testing.T) {
 				t.Errorf("grown row is %.0fpt tall, want %.0fpt", float64(got)/12700, tc.wantCellPt)
 			}
 			for i, c := range res.Cells {
-				if d := c.Bounds.CY - base.Cells[i].Bounds.CY; d < -eps || d > eps {
-					t.Errorf("cell %d: shape is %.0fpt tall, want its content height %.0fpt", i, float64(c.Bounds.CY)/12700, float64(base.Cells[i].Bounds.CY)/12700)
+				if d := c.Bounds.CY - (bottom - top); d < -eps || d > eps {
+					t.Errorf("cell %d: shape is %.0fpt tall, want the grown row's %.0fpt", i, float64(c.Bounds.CY)/12700, float64(bottom-top)/12700)
+				}
+				if c.Bounds.CY <= base.Cells[i].Bounds.CY {
+					t.Errorf("cell %d: shape did not grow with the row", i)
 				}
 				if c.Bounds.Y < c.CellBounds.Y || c.Bounds.Y+c.Bounds.CY > c.CellBounds.Y+c.CellBounds.CY {
 					t.Errorf("cell %d: shape leaves its grown cell", i)
@@ -106,11 +110,11 @@ func TestComposeGrowLeavesOtherBlocksAlone(t *testing.T) {
 		t.Errorf("two-row block grew from %d to %d EMU", want, got)
 	}
 
-	dense := loneRowGrid(320)
+	dense := loneRowGrid(360)
 	want = height(dense)
 	dense.ComposeGrow = true
 	if got := height(dense); got != want {
-		t.Errorf("dense row (80%% of the area) grew from %d to %d EMU", want, got)
+		t.Errorf("dense row (90%% of the area) grew from %d to %d EMU", want, got)
 	}
 
 	if plain >= PtToEMU(180)-12700 {

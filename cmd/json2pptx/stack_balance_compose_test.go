@@ -35,10 +35,18 @@ func TestComposeTableOverTextIsBalanced(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sum := composeSharesSum(sizes); sum >= 99.5 {
-		t.Fatalf("shares %v fill the stack; a table and one line cannot", sizes)
+	// A short table grows its row pitch towards 95% of its pane (the zone must
+	// be filled, go-slide-creator-v0q2z), so a table and one line may now take
+	// the whole stack: the shares may not exceed it, and the seam and centring
+	// rules below hold whenever any slack is left.
+	sum := composeSharesSum(sizes)
+	if sum > 100.5 {
+		t.Fatalf("shares %v overfill the stack", sizes)
 	}
 	merged := mergeMeasuredPanes(c, grids, sizes, ctx)
+	if sum >= 99.5 {
+		return
+	}
 	if merged.VerticalAlign != "center" {
 		t.Errorf("vertical_align = %q, want the block centred", merged.VerticalAlign)
 	}

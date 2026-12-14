@@ -170,7 +170,7 @@ func TestComposedTopOffset(t *testing.T) {
 	if got := ComposedTopOffset(400, 1000, 900); got != 600 {
 		t.Errorf("offset is bounded by the slack: %d, want 600", got)
 	}
-	if !IsSparseBlock(700, 1000) || IsSparseBlock(750, 1000) {
-		t.Error("a block is sparse under 75% of its area")
+	if !IsSparseBlock(800, 1000) || IsSparseBlock(880, 1000) {
+		t.Error("a block is sparse under 88% of its area")
 	}
 }

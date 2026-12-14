@@ -449,7 +449,16 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 		// line is a placeholder, so a sparse set stays a band of hugging
 		// tiles and the type, not the tile, takes the room (owner review,
 		// road to 9/10).
+		// A set whose tiles already hold a real block of text (natural at
+		// least stylishPanelsTileGrowMinPt) and that has no larger type step
+		// left may take up to stylishPanelsTileGrowMax of its written need to
+		// stand on stylishPanelsFillTarget of the area, so the exhibit does
+		// not float over empty space (go-slide-creator-v0q2z). Short tiles
+		// keep hugging: a tall pale tile around one line is a placeholder.
 		grown := natural
+		if natural >= stylishPanelsTileGrowMinPt {
+			grown = math.Min(natural*stylishPanelsTileGrowMax, math.Max(natural, areaH*stylishPanelsFillTarget-above))
+		}
 		bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
 		fit.bodyPt = math.Max(fit.bodyPt, bodyMax)
 	}
@@ -568,7 +577,7 @@ func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) [
 		// room by stepping its type up before it leaves whitespace). Each step
 		// is taken only when the panels then need at most
 		// stylishPanelsLeadBodyMaxFill of the area (go-slide-creator-umknm).
-		steps = append([]step{{sparseHeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}, steps...)
+		steps = append([]step{{sparseHeadPt, scaleLeadPt}, {stylishMidHeadPt, stylishMidBodyPt}, {scaleLeadPt, scaleSubheadPt}}, steps...)
 		// A short set of panels takes the display step for its headings:
 		// three short statements over an empty slide are the exhibit
 		// (go-slide-creator-ivzyl). It is taken only when the panels then
@@ -615,6 +624,14 @@ func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float6
 	if st.header == scaleLeadPt && st.body == scaleLeadPt && totalPt > areaH*stylishPanelsLeadBodyMaxFill {
 		return true
 	}
+	if st == (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && totalPt > areaH*stylishPanelsMidMaxFill {
+		return true
+	}
+	// The intermediate step is not drawn when a heading would end on a lone
+	// word at it: it must not add a TITLE_ORPHAN the 18pt step did not have.
+	if st == (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && stylishTitlesOrphan(ctx, titles, st.header, textW) {
+		return true
+	}
 	if st.header == sparseHeadPt && st.body == scaleLeadPt && (totalPt > areaH*stylishPanelsLeadBodyMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, textW, stylishPanelsSparseTitleLines)) {
 		return true
 	}
@@ -634,6 +651,24 @@ func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float6
 	// (go-slide-creator-umknm).
 	return st.header > scaleSubheadPt && st.header != scaleLeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, textW)
 }
+
+// The intermediate pillar step: 20pt headings over 16pt bullets (the 1.25x
+// hierarchy floor) sit between the lead step (18 over 14) and the 24 over 18
+// step, so a set of panels that is too tall for the larger step but only
+// about 60% of the area at the smaller one still takes the room
+// (go-slide-creator-v0q2z). It is taken while the panels need at most
+// stylishPanelsMidMaxFill of the area.
+const (
+	stylishMidHeadPt        = 20.0
+	stylishMidBodyPt        = 16.0
+	stylishPanelsMidMaxFill = 0.9
+)
+
+const (
+	stylishPanelsTileGrowMinPt = 140.0
+	stylishPanelsTileGrowMax   = 1.3
+	stylishPanelsFillTarget    = 0.85
+)
 
 // stylishPanelsSparseMaxFill is the share of the content area a set of panels
 // may need at a sparse step (body over 18pt).
@@ -658,6 +693,22 @@ const stylishPanelsDisplayMaxFill = 0.55
 // stylishPanelsLeadBodyMaxFill is the share of the content area a set of
 // panels may need at the lead heading over the 18pt body step.
 const stylishPanelsLeadBodyMaxFill = 0.85
+
+// stylishTitlesOrphan reports whether any title wraps in textW at size so
+// that its last line holds a single word: dropping that word saves a line.
+func stylishTitlesOrphan(ctx ExpandContext, titles []string, size, textW float64) bool {
+	for _, t := range titles {
+		words := strings.Fields(t)
+		if len(words) < 2 {
+			continue
+		}
+		lines := measuredLines(t, ctx.Theme.BodyFont, true, size, textW)
+		if lines >= 2 && measuredLines(strings.Join(words[:len(words)-1], " "), ctx.Theme.BodyFont, true, size, textW) < lines {
+			return true
+		}
+	}
+	return false
+}
 
 // stylishTitlesStable reports whether no title changes its line count when
 // the renderer's face runs shapegrid.RenderFaceSlack wider than the measured

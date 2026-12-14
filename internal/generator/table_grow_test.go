@@ -61,14 +61,14 @@ func TestShortTableGrowsTypeAndRowPitchInItsCell(t *testing.T) {
 }
 
 func TestFullTableDoesNotGrow(t *testing.T) {
-	flat, err := GenerateTableXML(growTestTable(9), growTestConfig(0))
+	flat, err := GenerateTableXML(growTestTable(10), growTestConfig(0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if float64(flat.Height) < 0.7*4400000 {
-		t.Fatalf("fixture must fill 70%% of its cell, got %d", flat.Height)
+	if float64(flat.Height) < tableGrowBelowFill*4400000 {
+		t.Fatalf("fixture must fill the grow threshold of its cell, got %d", flat.Height)
 	}
-	grown, err := GenerateTableXML(growTestTable(9), growTestConfig(1600))
+	grown, err := GenerateTableXML(growTestTable(10), growTestConfig(1600))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -441,8 +441,8 @@ const (
 	// the height its text needs: equal columns under the band, not a strip in
 	// the middle of the slide and not a slab around a few lines: a panel's text
 	// fills at least half its inner height.
-	phaseRoadmapFillFrac     = 0.8
-	phaseRoadmapPanelStretch = 1.45
+	phaseRoadmapFillFrac     = 0.92
+	phaseRoadmapPanelStretch = 1.7
 	// phaseRoadmapTrackPointPt is the depth of a parallel track's point.
 	phaseRoadmapTrackPointPt = 10.0
 )

@@ -72,8 +72,10 @@ func TestSparsePatternBlockIsComposed(t *testing.T) {
 					}
 					continue
 				}
-				// Optical centre: a little more room below than above.
-				if share := float64(above) / float64(above+below); share < 0.35 || share > 0.5 {
+				// Optical centre: a little more room below than above, when the
+				// block leaves room: a sparse block now grows to fill the frame
+				// (go-slide-creator-v0q2z), and under 8% spare there is none.
+				if share := float64(above) / float64(above+below); float64(above+below) >= 0.08*float64(area.CY) && (share < 0.35 || share > 0.5) {
 					t.Errorf("sparse block has %.0f%% of its spare height above it (above %.0fpt, below %.0fpt), want about %.0f%%",
 						share*100, float64(above)/12700, float64(below)/12700, shapegrid.ComposeOpticalTop*100)
 				}
