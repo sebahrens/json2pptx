@@ -379,7 +379,7 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 	w, word, role := need(scaleBodyPt)
 	fits := total/(1+float64(n)) - 2*91440
 	maxChars := max(int(float64(runeLen(word))*fits/math.Max(w-2*91440, 1)), 3)
-	err := c.refuseError(fmt.Sprintf("role header word %q does not fit its column at 12pt with %d roles", word, n))
+	err := c.refuseError(fmt.Sprintf("role header word %q does not fit its column at 12pt with %d roles (max %d characters for it, yours %d: shorten or abbreviate the role)", word, n, maxChars, runeLen(word)))
 	err.Path = fmt.Sprintf("values.roles[%d]", role)
 	err.Fix = ReduceTextFix(err.Path, maxChars)
 	return 0, err

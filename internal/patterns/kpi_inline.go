@@ -131,7 +131,7 @@ func (k *kpiInline) PostExpandWarnings(_ ExpandContext, values, _ any) []string 
 func (k *kpiInline) Schema() *Schema {
 	return ObjectSchema(
 		map[string]*Schema{
-			"values":         ArraySchema(kpiCellSchema(kpiInlineBigMaxChars, 0), 2, 6).WithDescription("2-6 KPI cells in a compact bar. Metric values have a tighter 8-character maximum than full-size KPI cards. Caption budget without icons: 40 chars (38 at 6 KPIs); with a delta 35/25/20 at 4/5/6 KPIs. With icons: 31 at 5 KPIs (16 with a delta), 21 at 6 KPIs (11 with a delta)."),
+			"values":         ArraySchema(kpiCellSchema(kpiInlineBigMaxChars, 0, kpiInlineLabelMaxChars), 2, 6).WithDescription("2-6 KPI cells in a compact bar. Metric values have a tighter 8-character maximum than full-size KPI cards. Caption budget without icons: 40 chars (38 at 6 KPIs); with a delta 35/25/20 at 4/5/6 KPIs. With icons: 31 at 5 KPIs (16 with a delta), 21 at 6 KPIs (11 with a delta)."),
 			"overrides":      kpiInlineOverridesSchema(),
 			"cell_overrides": CellOverridesSchema("cellOverride"),
 		},
