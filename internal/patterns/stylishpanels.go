@@ -444,7 +444,13 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 		if open {
 			above = headerPt + stylishPanelsRulePt + 2*math.Max((ctx.Gap(stylishPanelsGapPt)-stylishPanelsRulePt)/2, 0.01)
 		}
-		bodyMax = math.Min(bodyMax+stylishPanelsPillarPadPt, math.Max(areaH-above, bodyMax))
+		natural := bodyMax + stylishPanelsPillarPadPt
+		// A tile never grows past that: a tall pale tile around one short
+			// line is a placeholder, so a sparse set stays a band of hugging
+			// tiles and the type, not the tile, takes the room (owner review,
+			// road to 9/10).
+			grown := natural
+			bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
 		fit.bodyPt = math.Max(fit.bodyPt, bodyMax)
 	}
 	bodyRow := jsonschema.GridRowInput{Cells: bodyCells, MaxHeight: bodyMax}
@@ -479,7 +485,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 
 // stylishPanelsPillarPadPt is the breathing room a pillars tile (overrides.fill)
 // keeps under its last line beyond the written need.
-const stylishPanelsPillarPadPt = 12.0
+const stylishPanelsPillarPadPt = 0.0
 
 // stylishPanelsGapPt is the gutter between panels and between the ribbon
 // header and the panel body.
@@ -529,16 +535,13 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.fits = r.totalPt <= areaH
 		return r
 	}
-	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && !ctx.wide() && ovr.Fill {
-		// Pillars on a narrow area still read at the body step before they
-		// shrink: the lead heading over 14pt bullets (go-slide-creator-1mvzr).
-		steps = append([]step{{scaleLeadPt, scaleSubheadPt}}, steps...)
-	}
-	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && ctx.wide() {
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() {
 		// Short bullets read at the template's body step: the lead heading over
-		// 18pt bullets comes before the 14pt bullets, taken only when the
-		// panels then need at most stylishPanelsLeadBodyMaxFill of the area
-		// (go-slide-creator-umknm).
+		// 18pt bullets comes before the 14pt bullets, on a narrow area as on a
+		// wide one (decision 3 of the road to 9/10: sparse content takes the
+		// room by stepping its type up before it leaves whitespace). Each step
+		// is taken only when the panels then need at most
+		// stylishPanelsLeadBodyMaxFill of the area (go-slide-creator-umknm).
 		steps = append([]step{{scaleLeadPt, scaleLeadPt}, {scaleLeadPt, scaleSubheadPt}}, steps...)
 		// A short set of panels takes the display step for its headings:
 		// three short statements over an empty slide are the exhibit
@@ -546,7 +549,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		// need at most stylishPanelsDisplayMaxFill of the area and every
 		// heading holds two lines.
 		if len(items) <= 4 && stylishPanelsOpen(ovr) {
-			steps = append([]step{{scaleDisplayPt, scaleLeadPt}}, steps...)
+			steps = append([]step{{scaleDisplayPt, scaleLeadPt}, {scaleDisplayPt, scaleSubheadPt}}, steps...)
 		}
 	}
 	for _, st := range steps {

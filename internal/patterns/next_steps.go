@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -60,17 +61,14 @@ const (
 	nextStepsRowGapPt      = 2.0
 	nextStepsBandGapPt     = 14.0
 	nextStepsMinBandGapPt  = 6.0
-	nextStepsBandPadPt     = 4.0 // extra top / bottom air inside the filled band
-	nextStepsBandBarPt     = TakeawayBarPt
 	nextStepsOwnerPct      = 22.0
 	nextStepsDatePct       = 15.0
 	nextStepsOwnerMaxPct   = 30.0
 	nextStepsDateMaxPct    = 20.0
-	nextStepsMinFillFrac   = 0.55
+	nextStepsMinFillFrac   = 0.72
 	nextStepsHeaderAlpha   = 60.0
 	nextStepsNumberFont    = "+mj-lt"
 	nextStepsHeaderSizePt  = tokens.TypeScaleBodyPt
-	nextStepsBandLabelSize = sizeLabelPt
 )
 
 // nextStepsScales steps numeral / action / meta sizes down only when the
@@ -127,27 +125,20 @@ type NextStepsAction struct {
 	Action string `json:"action"`
 	Owner  string `json:"owner,omitempty"`
 	Date   string `json:"date,omitempty"`
-	// detail is the supporting line of a decision drawn as a row (lead
-	// "decisions"); it never comes from the values JSON.
-	detail string
-	// led marks a decision row: its title is set bold, supporting line or not.
-	led bool
 }
 
 // NextStepsValues holds the action rows and the decisions requested.
 type NextStepsValues struct {
-	Actions        []NextStepsAction `json:"actions"`
-	Decisions      []string          `json:"decisions,omitempty"`
-	DecisionsLabel string            `json:"decisions_label,omitempty"`
-	// DecisionDetails is one supporting line per decision, by position; only
-	// the decision-led composition draws it.
+	Actions   []NextStepsAction `json:"actions"`
+	Decisions []string          `json:"decisions,omitempty"`
+	// DecisionsLabel names the block of decision cards (default "Decisions
+	// requested"); ActionsLabel the header of the action table (default
+	// "Action", "Next actions" beside cards). An empty label hides the header
+	// (go-slide-creator-8n3ai).
+	DecisionsLabel *string `json:"decisions_label,omitempty"`
+	ActionsLabel   *string `json:"actions_label,omitempty"`
+	// DecisionDetails is one supporting line per decision, by position.
 	DecisionDetails []string `json:"decision_details,omitempty"`
-	// decisionLed marks the values nextStepsRoles swapped: the decisions are
-	// the rows and the actions the band.
-	decisionLed bool
-	// decisionHeader is the authored decisions_label: the column header of the
-	// decision rows when decision-led.
-	decisionHeader string
 }
 
 // NextStepsOverrides are the pattern-level knobs.
@@ -159,8 +150,8 @@ type NextStepsOverrides struct {
 	// optional supporting line each) and the actions, if any, a band beneath
 	// (go-slide-creator-v1yc5). Omit for the actions-led slide.
 	Lead string `json:"lead,omitempty"`
-	// TakeawayEmphasis "band" draws the decisions as a dark neutral band
-	// instead of the flush accent rule beside dk1 text ("bar", the default).
+	// TakeawayEmphasis "band" draws the decision cards as dark neutral bands
+	// instead of the 5% tint ("bar", the default).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
 }
 
@@ -172,34 +163,6 @@ func (o *NextStepsOverrides) barBand() bool {
 // decisionLed reports the decision-led composition.
 func (o *NextStepsOverrides) decisionLed() bool {
 	return o != nil && o.Lead == nextStepsLeadDecisions
-}
-
-// nextStepsRoles returns the values the layout draws. Actions-led values are
-// returned as they are. Decision-led values swap the roles: each decision
-// becomes a numbered row (title, optional supporting line, no owner or date),
-// and the actions become the band's bullets under "Next actions".
-func nextStepsRoles(vals *NextStepsValues, ovr *NextStepsOverrides) *NextStepsValues {
-	if !ovr.decisionLed() {
-		return vals
-	}
-	eff := &NextStepsValues{decisionLed: true, DecisionsLabel: nextStepsActionsLabel, decisionHeader: strings.TrimSpace(vals.DecisionsLabel)}
-	for i, d := range nonEmptyStrings(vals.Decisions) {
-		row := NextStepsAction{Action: d, led: true}
-		if i < len(vals.DecisionDetails) {
-			row.detail = strings.TrimSpace(vals.DecisionDetails[i])
-		}
-		eff.Actions = append(eff.Actions, row)
-	}
-	for _, a := range vals.Actions {
-		line := strings.TrimSpace(a.Action)
-		if meta := strings.Join(nonEmptyStrings([]string{a.Owner, a.Date}), ", "); meta != "" {
-			line += " — " + meta
-		}
-		if line != "" {
-			eff.Decisions = append(eff.Decisions, line)
-		}
-	}
-	return eff
 }
 
 func (n *nextSteps) NewValues() any       { return &NextStepsValues{} }
@@ -221,7 +184,8 @@ func (n *nextSteps) Schema() *Schema {
 			"actions":          ArraySchema(actionSchema, 0, nextStepsMaxActions).WithDescription("2-6 actions, in the order they happen (0-6 with overrides.lead decisions)"),
 			"decisions":        ArraySchema(StringSchema(nextStepsDecisionMax).WithDescription("One decision the audience is asked to take (≤200 chars)"), 0, nextStepsMaxDecisions).WithDescription("0-5 decisions requested, rendered in a band under the actions with a left accent rule (no outline, no fill); with overrides.lead decisions they are the numbered rows"),
 			"decision_details": ArraySchema(StringSchema(nextStepsDetailMax).WithDescription("Supporting line of the decision at the same index (≤160 chars)"), 0, nextStepsMaxDecisions).WithDescription("Only drawn with overrides.lead decisions"),
-			"decisions_label":  StringSchema(nextStepsLabelMax).WithDescription("Band label (default \"Decisions requested\"); decision-led: header of the decision rows"),
+			"decisions_label":  StringSchema(nextStepsLabelMax).WithDescription("Label over the decision cards (default \"Decisions requested\"); an empty string hides it"),
+			"actions_label":    StringSchema(nextStepsLabelMax).WithDescription("Header of the action table (default \"Action\", \"Next actions\" beside decision cards); an empty string hides it"),
 		},
 		[]string{"actions"},
 	).WithAdditionalProperties(false)
@@ -230,9 +194,9 @@ func (n *nextSteps) Schema() *Schema {
 		map[string]*Schema{
 			"accent":            StringSchema(0).WithDescription("Accent scheme color for the numerals and the band rule (default accent1)").WithDefault("accent1"),
 			"semantic_accent":   semanticAccentSchema(),
-			"lead":              EnumSchema("actions", nextStepsLeadDecisions).WithDescription("decisions: the requested decisions are the numbered rows (title and supporting line, no owner or date) and the actions a band beneath; omit for the actions-led slide"),
-			"action_size":       NumberSchema(12, 24).WithDescription("Action and decision text size in points, held instead of the default ladder (default 14, stepping to 12 only when the list does not fit even with tightened rows); with action_size set, owner and date are 2pt smaller, never under 12"),
-			"takeaway_emphasis": EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand).WithDescription("Decisions band style: omit for the default, which bar names (flush 3pt accent rule beside dk1 text, no fill); band is a dark neutral band"),
+			"lead":              EnumSchema("actions", nextStepsLeadDecisions).WithDescription("decisions: the decision cards (title, optional supporting line) come first and the action table follows; omit for the table first"),
+			"action_size":       NumberSchema(12, 24).WithDescription("Action and decision text size in points, held instead of the default ladder (decisions default to 18pt or more, actions to 14); with action_size set, owner and date are 2pt smaller, never under 12"),
+			"takeaway_emphasis": EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand).WithDescription("Decision card style: omit for the default, which bar names (5% neutral tint behind dk1 text); band is a dark neutral card"),
 		},
 		nil,
 	).WithAdditionalProperties(false)
@@ -307,7 +271,12 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 		path := fmt.Sprintf("decisions[%d]", i)
 		checkText(&errs, name, path, d, nextStepsDecisionMax, textRequiredTrimmed)
 	}
-	checkText(&errs, name, "decisions_label", vals.DecisionsLabel, nextStepsLabelMax, textOptional)
+	if vals.DecisionsLabel != nil {
+		checkText(&errs, name, "decisions_label", *vals.DecisionsLabel, nextStepsLabelMax, textOptional)
+	}
+	if vals.ActionsLabel != nil {
+		checkText(&errs, name, "actions_label", *vals.ActionsLabel, nextStepsLabelMax, textOptional)
+	}
 	checkMaxItems(&errs, name, "decision_details", nextStepsMaxDecisions, len(vals.DecisionDetails), "")
 	for i, d := range vals.DecisionDetails {
 		checkText(&errs, name, fmt.Sprintf("decision_details[%d]", i), d, nextStepsDetailMax, textOptional)
@@ -318,50 +287,141 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 	return errors.Join(errs...)
 }
 
-// nextStepsGrowScale is the step above the ladder: 18pt actions under a 28pt
-// numeral. A list takes it (go-slide-creator-byh7s) when the rows then fit the
-// area and the deck's type scale allows growth (compact keeps the ladder);
-// the owner and date column take the action's 18pt step as well.
-func nextStepsGrowScale(ctx ExpandContext) [3]float64 {
-	// The owner and date take the action's step: they are set at the action's
-	// size on the ladder below, so a growing scale grows them with it, and one
-	// column of 14pt beside 18pt actions read as a different role
-	// (go-slide-creator-jbugk).
-	return [3]float64{scaleDisplayPt, scaleLeadPt, scaleLeadPt}
+// nextStepsDecision is one requested decision: the statement and, when the
+// author wrote one, its supporting line.
+type nextStepsDecision struct{ title, detail string }
+
+// nextStepsDecisions returns the decisions the slide draws, in order.
+func nextStepsDecisions(vals *NextStepsValues) []nextStepsDecision {
+	var out []nextStepsDecision
+	for i, d := range vals.Decisions {
+		title := strings.TrimSpace(d)
+		if title == "" {
+			continue
+		}
+		dec := nextStepsDecision{title: title}
+		if i < len(vals.DecisionDetails) {
+			dec.detail = strings.TrimSpace(vals.DecisionDetails[i])
+		}
+		out = append(out, dec)
+	}
+	return out
 }
+
+// nextStepsLabelOf resolves a visible header: nil is the default, an empty
+// string hides it (go-slide-creator-8n3ai).
+func nextStepsLabelOf(label *string, def string) string {
+	if label == nil {
+		return def
+	}
+	return strings.TrimSpace(*label)
+}
+
+// nextStepsActionsHeader is the header over the action column: "Action" for a
+// table alone, "Next actions" under or over a block of decision cards.
+func nextStepsActionsHeader(vals *NextStepsValues, withCards bool) string {
+	def := "Action"
+	if withCards {
+		def = nextStepsActionsLabel
+	}
+	return nextStepsLabelOf(vals.ActionsLabel, def)
+}
+
+// nextStepsScale is one type step of the whole slide: the action table's
+// numeral / action / meta sizes and the decision cards' title and detail.
+type nextStepsScale struct {
+	number, action, meta float64
+	card, detail         float64
+}
+
+// nextStepsCardSteps are the decision card title sizes, largest first: the
+// decisions are what the room is asked to act on, so they are set at 18pt or
+// more (go-slide-creator-8n3ai); the last step is the legacy 14pt a list too
+// tall for the area falls back to. With no table beside them the cards take
+// the larger steps and the area is theirs to fill.
+func nextStepsCardSteps(withTable bool) []float64 {
+	if withTable {
+		return []float64{20, scaleLeadPt, scaleSubheadPt}
+	}
+	return []float64{scaleDisplayPt, 24, 20, scaleLeadPt, scaleSubheadPt}
+}
+
+// nextStepsTableSteps is the action table ladder: numeral / action / meta.
+var nextStepsTableSteps = nextStepsScales
+
+// nextStepsLeadFigure reports a card title size between the 18pt and display
+// steps, which the render keeps only when the run is marked a figure.
+func nextStepsLeadFigure(size float64) bool { return size > scaleLeadPt && size < scaleDisplayPt }
+
+// Card geometry, in points.
+const (
+	nextStepsCardGapPt  = 6.0
+	nextStepsCardPadPt  = 6.0
+	nextStepsCardTint   = 5.0
+	nextStepsLabelRowPt = 18.0
+	// nextStepsCardsFillFrac / nextStepsCardsStretch let decision cards with no
+	// table beside them take the area: up to this share of it, each card up to
+	// this multiple of its natural height.
+	nextStepsCardsFillFrac = 0.88
+	nextStepsCardsStretch  = 3.0
+)
 
 // nextStepsLayout is the measured geometry at one type scale.
 type nextStepsLayout struct {
 	cols                                    []float64
 	hasOwner, hasDate                       bool
 	numberSize, actionSize, metaSize        float64
-	headerPt                                float64
+	cardSize, detailSize                    float64
+	headerPt                                float64 // table header row; 0 = none
 	rowPt                                   []float64
-	bandPt                                  float64 // 0 = no decisions band
-	bandGapPt                               float64 // space above the band
+	cardPt                                  []float64 // one height per decision card
+	cardLabelPt                             float64   // label row over the cards; 0 = none
+	tableLabel                              string
+	blockGapPt                              float64 // air between the two blocks
 	rowGapPt                                float64 // nextStepsRowGapPt on the template grid
-	padPt                                   float64 // top / bottom text margin of every cell; 0 = the uniform margin
-	decisionSize                            float64
+	padPt                                   float64 // top / bottom text margin of every table cell; 0 = the uniform margin
+	cardsFirst                              bool
 	numberCol, actionCol, ownerCol, dateCol int
-	// barPct is the width of the leading rule column the decisions band's
-	// accent rule fills; the numeral cells span it. It is 0 without a band
-	// and under overrides.takeaway_emphasis "band", which is one filled shape
-	// (go-slide-creator-3a1rm).
-	barPct float64
 }
 
-func (l nextStepsLayout) natural() float64 {
+func (l nextStepsLayout) tableNatural() float64 {
+	if len(l.rowPt) == 0 {
+		return 0
+	}
 	n := len(l.rowPt)
 	h := l.headerPt + float64(n)*nextStepsRulePt
-	rows := 1 + 2*n
 	for _, r := range l.rowPt {
 		h += r
 	}
-	if l.bandPt > 0 {
-		h += l.bandGapPt + l.bandPt
-		rows += 2
+	rows := 1 + 2*n
+	if l.headerPt == 0 {
+		rows--
 	}
 	return h + float64(rows-1)*l.rowGapPt
+}
+
+func (l nextStepsLayout) cardsNatural() float64 {
+	n := len(l.cardPt)
+	if n == 0 {
+		return 0
+	}
+	h := l.cardLabelPt
+	rows := n + n - 1
+	if l.cardLabelPt > 0 {
+		rows++
+	}
+	for _, c := range l.cardPt {
+		h += c
+	}
+	return h + float64(n-1)*nextStepsCardGapPt + float64(rows-1)*l.rowGapPt
+}
+
+func (l nextStepsLayout) natural() float64 {
+	t, c := l.tableNatural(), l.cardsNatural()
+	if t > 0 && c > 0 {
+		return t + c + l.blockGapPt + l.rowGapPt*2
+	}
+	return t + c
 }
 
 // nextStepsMetaHoldsLine reports whether every owner and date sets on one line
@@ -380,125 +440,128 @@ func nextStepsMetaHoldsLine(ctx ExpandContext, vals *NextStepsValues, lay nextSt
 	return true
 }
 
-// nextStepsGrown is the list at the deck's grown type step when it fits the
-// area and every owner and date still sets on one line. The air gives way
-// before the type does: the grown step is retried with the space above the
-// decisions band closed up and then with the tightened row margins, as the
-// ladder does (go-slide-creator-jbugk).
-func nextStepsGrown(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides, areaH float64) (nextStepsLayout, bool) {
-	gs := nextStepsGrowScale(ctx)
-	if grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], 0, ovr.barBand()); grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
-		return grown, true
+// nextStepsScalesFor lists the scales to try, in order of preference.
+func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) []nextStepsScale {
+	hasTable, hasCards := len(vals.Actions) > 0, len(nextStepsDecisions(vals)) > 0
+	if ovr.ActionSize > 0 {
+		meta := math.Max(scaleBodyPt, ovr.ActionSize-2)
+		return []nextStepsScale{{number: nextStepsScales[0][0], action: ovr.ActionSize, meta: meta, card: ovr.ActionSize, detail: meta}}
 	}
-	for _, padPt := range append([]float64{0}, rowPadStepsPt...) {
-		grown := measureNextSteps(ctx, vals, gs[0], gs[1], gs[2], padPt, ovr.barBand())
-		if grown.bandPt > 0 {
-			grown.bandGapPt = ctx.Gap(nextStepsMinBandGapPt)
+	var out []nextStepsScale
+	if !hasCards {
+		if ctx.growsType() {
+			out = append(out, nextStepsScale{scaleDisplayPt, scaleLeadPt, scaleLeadPt, 0, 0})
 		}
-		if grown.natural() <= areaH && nextStepsMetaHoldsLine(ctx, vals, grown) {
-			if padPt > 0 {
-				spreadRowSlack(grown.rowPt, grown.natural(), areaH)
+		for _, st := range nextStepsTableSteps {
+			out = append(out, nextStepsScale{st[0], st[1], st[2], 0, 0})
+		}
+		return out
+	}
+	cards := nextStepsCardSteps(hasTable)
+	if !ctx.growsType() {
+		// A compact deck keeps the ladder for the cards too, but never below
+		// the 18pt the decisions are set at unless nothing else fits.
+		cards = []float64{scaleLeadPt, scaleSubheadPt}
+	}
+	if !hasTable {
+		for _, c := range cards {
+			out = append(out, nextStepsScale{number: c + 8, card: c, detail: scaleSubheadPt})
+		}
+		return out
+	}
+	table := nextStepsTableSteps
+	for _, c := range cards {
+		for ti, st := range table {
+			// The larger cards pair with the larger table only; a 14pt card is
+			// the last resort and takes the whole ladder.
+			if c >= scaleLeadPt && ti > 0 && c > scaleLeadPt {
+				continue
 			}
-			return grown, true
+			out = append(out, nextStepsScale{st[0], st[1], st[2], c, scaleSubheadPt})
 		}
 	}
-	return nextStepsLayout{}, false
+	return out
 }
 
 func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) nextStepsLayout {
 	_, areaH := sizingAreaPt(ctx)
-	scales := nextStepsScales
-	if ovr.ActionSize > 0 {
-		scales = [][3]float64{{scales[0][0], ovr.ActionSize, math.Max(scaleBodyPt, ovr.ActionSize-2)}}
-	} else if ctx.growsType() {
-		if grown, ok := nextStepsGrown(ctx, vals, ovr, areaH); ok {
-			return grown
-		}
-	}
-	fit := func(sc [3]float64, padPt float64) (nextStepsLayout, bool) {
-		lay := measureNextSteps(ctx, vals, sc[0], sc[1], sc[2], padPt, ovr.barBand())
-		if lay.natural() <= areaH {
-			return lay, true
-		}
-		// Too tall at this step: the space above the band gives way before
-		// the type steps down.
-		if lay.bandPt > 0 {
-			lay.bandGapPt = ctx.Gap(nextStepsMinBandGapPt)
-		}
-		return lay, lay.natural() <= areaH
-	}
-	// The padding inside the rows gives way before the type steps down, as a
-	// consultant sets a longer table: each type step is tried at the uniform
-	// text margin and then at the first tightened margins, and the tightest
-	// margin is kept for a list that fits no other way
-	// (go-slide-creator-vg73u, -yqlxf). A list that fits at the uniform margin
-	// never takes a padding step.
-	var over nextStepsLayout
-	tight := rowPadStepsPt[len(rowPadStepsPt)-1]
-	for i, sc := range scales {
-		lay, ok := fit(sc, 0)
-		if ok {
-			return lay
-		}
-		// A list that overflows everywhere keeps the larger step: the writer
-		// shrinks it either way and a smaller start only ends smaller.
-		if i < len(scales)-1 || len(scales) < 3 {
-			over = lay
-		}
-		for _, padPt := range rowPadStepsPt[:len(rowPadStepsPt)-1] {
-			if lay, ok := fit(sc, padPt); ok {
-				spreadRowSlack(lay.rowPt, lay.natural(), areaH)
+	scales := nextStepsScalesFor(ctx, vals, ovr)
+	pads := append([]float64{0}, rowPadStepsPt...)
+	// The air gives way before the type does: each scale is tried at the
+	// uniform margin and then at the tightened ones.
+	for _, sc := range scales {
+		for _, pad := range pads {
+			for _, gap := range []float64{ctx.Gap(nextStepsBandGapPt), ctx.Gap(nextStepsMinBandGapPt)} {
+				lay := measureNextSteps(ctx, vals, ovr, sc, pad, gap)
+				if lay.natural() > areaH {
+					continue
+				}
+				if sc.number >= scaleDisplayPt && !nextStepsMetaHoldsLine(ctx, vals, lay) {
+					continue
+				}
+				if pad > 0 && len(lay.rowPt) > 0 && len(lay.cardPt) == 0 {
+					spreadRowSlack(lay.rowPt, lay.natural(), areaH)
+				}
 				return lay
 			}
 		}
 	}
-	for _, sc := range scales {
-		if lay, ok := fit(sc, tight); ok {
-			spreadRowSlack(lay.rowPt, lay.natural(), areaH)
-			return lay
-		}
-	}
-	return over
+	// Nothing fits: the smallest scale at the tightest margin, for the
+	// refusal to measure.
+	return measureNextSteps(ctx, vals, ovr, scales[len(scales)-1], rowPadStepsPt[len(rowPadStepsPt)-1], ctx.Gap(nextStepsMinBandGapPt))
 }
 
 // nextStepsLeastHeightPt is the height the list needs at its smallest type
 // and tightest rows: what a refusal reports.
 func nextStepsLeastHeightPt(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) float64 {
-	sc := nextStepsScales[len(nextStepsScales)-1]
-	if ovr.ActionSize > 0 {
-		sc = [3]float64{nextStepsScales[0][0], ovr.ActionSize, math.Max(scaleBodyPt, ovr.ActionSize-2)}
-	}
-	lay := measureNextSteps(ctx, vals, sc[0], sc[1], sc[2], rowPadStepsPt[len(rowPadStepsPt)-1], ovr.barBand())
-	if lay.bandPt > 0 {
-		lay.bandGapPt = ctx.Gap(nextStepsMinBandGapPt)
-	}
-	return lay.natural()
+	scales := nextStepsScalesFor(ctx, vals, ovr)
+	return measureNextSteps(ctx, vals, ovr, scales[len(scales)-1], rowPadStepsPt[len(rowPadStepsPt)-1], ctx.Gap(nextStepsMinBandGapPt)).natural()
 }
 
-func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, numberSize, actionSize, metaSize, padPt float64, barBand bool) nextStepsLayout {
+// nextStepsCardCells builds a decision card's two cells: the numeral and the
+// statement (with its supporting line). fill is the card's tint.
+func nextStepsCardCells(i int, d nextStepsDecision, sc nextStepsScale, fill json.RawMessage, numInk, textInk, detailInk string) (num, text *jsonschema.GridCellInput) {
+	pad := nextStepsCardPadPt
+	numText := textBox{
+		Paragraphs: []textPara{{Content: strconv.Itoa(i + 1), Size: math.Max(sc.card+8, 22), Bold: true, Color: numInk, Align: "ctr"}},
+		Align:      "ctr", VerticalAlign: "ctr", InsetTop: &pad, InsetBottom: &pad,
+	}.json()
+	num = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fill, Line: noFill, Text: numText, TypeScale: "compact"}}
+	paras := []textPara{{Content: pptx.ConvertMarkdownEmphasis(d.title), Size: sc.card, Bold: true, Color: textInk, Align: "l", Figure: nextStepsLeadFigure(sc.card)}}
+	if d.detail != "" {
+		paras[0].SpaceAfter = 3
+		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d.detail), Size: sc.detail, Color: detailInk, Align: "l"})
+	}
+	left := TakeawayTextInsetPt
+	body := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr", InsetLeft: &left, InsetTop: &pad, InsetBottom: &pad}.json()
+	text = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fill, Line: noFill, Text: body, TypeScale: "compact"}}
+	return num, text
+}
+
+func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides, sc nextStepsScale, padPt, blockGapPt float64) nextStepsLayout {
 	areaW, _ := sizingAreaPt(ctx)
 	trim := rowPadTrimPt(padPt)
-	lay := nextStepsLayout{padPt: padPt, numberSize: numberSize, actionSize: actionSize, metaSize: metaSize, decisionSize: actionSize, bandGapPt: ctx.Gap(nextStepsBandGapPt), rowGapPt: ctx.Gap(nextStepsRowGapPt),
-		ownerCol: -1, dateCol: -1}
+	decisions := nextStepsDecisions(vals)
+	lay := nextStepsLayout{padPt: padPt, numberSize: sc.number, actionSize: sc.action, metaSize: sc.meta, cardSize: sc.card, detailSize: sc.detail,
+		blockGapPt: blockGapPt, rowGapPt: ctx.Gap(nextStepsRowGapPt), ownerCol: -1, dateCol: -1, cardsFirst: ovr.decisionLed() && len(decisions) > 0}
 	var owners, dates []string
 	for _, a := range vals.Actions {
 		lay.hasOwner = lay.hasOwner || strings.TrimSpace(a.Owner) != ""
 		lay.hasDate = lay.hasDate || strings.TrimSpace(a.Date) != ""
 		owners, dates = append(owners, a.Owner), append(dates, a.Date)
 	}
-	numberPct := math.Min(15, math.Max(5, math.Ceil((numberSize*1.3+2*defaultShapeInsetLRPt)/areaW*100)))
+	numeral := math.Max(sc.number, math.Max(sc.card+8, 22)*boolFloat(len(decisions) > 0))
+	numberPct := math.Min(15, math.Max(5, math.Ceil((numeral*1.3+2*defaultShapeInsetLRPt)/areaW*100)))
 	actionPct := 100 - numberPct
 	lay.cols = []float64{numberPct}
 	lay.numberCol, lay.actionCol = 0, 1
-	// The owner and date columns hold their longest label on one line with
-	// room for a renderer's wider face (nextStepsMetaColPct).
 	ownerPct, datePct := nextStepsOwnerPct, nextStepsDatePct
 	if lay.hasOwner {
-		ownerPct = nextStepsMetaColPct(ctx, areaW, nextStepsOwnerPct, nextStepsOwnerMaxPct, owners, func(s string) *jsonschema.GridCellInput { return nextStepsOwnerCell(s, metaSize, padPt) })
+		ownerPct = nextStepsMetaColPct(ctx, areaW, nextStepsOwnerPct, nextStepsOwnerMaxPct, owners, func(s string) *jsonschema.GridCellInput { return nextStepsOwnerCell(s, sc.meta, padPt) })
 		actionPct -= ownerPct
 	}
 	if lay.hasDate {
-		datePct = nextStepsMetaColPct(ctx, areaW, nextStepsDatePct, nextStepsDateMaxPct, dates, func(s string) *jsonschema.GridCellInput { return nextStepsDateCell(s, metaSize, padPt) })
+		datePct = nextStepsMetaColPct(ctx, areaW, nextStepsDatePct, nextStepsDateMaxPct, dates, func(s string) *jsonschema.GridCellInput { return nextStepsDateCell(s, sc.meta, padPt) })
 		actionPct -= datePct
 	}
 	lay.cols = append(lay.cols, actionPct)
@@ -510,56 +573,57 @@ func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, numberSize, acti
 		lay.dateCol = len(lay.cols)
 		lay.cols = append(lay.cols, datePct)
 	}
-	// rowNeed is the written fit of one row cell at its column width, with
-	// the second line a renderer's wider face may wrap a one-line label to
-	// (labelRowNeedPt).
 	rowNeed := func(cell *jsonschema.GridCellInput, widthPt float64) float64 {
 		return labelRowNeedPt(ctx.themeFonts(), cell.Shape.Text, widthPt, writtenFitHeightPt(ctx.themeFonts(), cell.Shape.Text, widthPt, 0))
 	}
 
-	// Every row is sized to the written fit of the cells it will hold, at
-	// their real column widths: the pattern's own metric model alone let the
-	// writer store rows shrunk below the floor (go-slide-creator-k3eb3).
-	lay.headerPt = math.Ceil(math.Max(nextStepsHeaderSizePt*contentLineHeight+2*defaultShapeInsetTBPt-trim,
-		writtenFitHeightPt(ctx.themeFonts(), nextStepsHeaderCell("Action", 100, padPt).Shape.Text, areaW*actionPct/100, 0)))
-	numberRow := numberSize*contentLineHeight + 2*defaultShapeInsetTBPt - trim
-	for i, a := range vals.Actions {
-		h := math.Max(numberRow, writtenFitHeightPt(ctx.themeFonts(), nextStepsNumberCell(i, numberSize, "dk1", padPt).Shape.Text, areaW*numberPct/100, 0))
-		h = math.Max(h, sizedBlockHeightPt(ctx, nextStepsActionSized(a, actionSize, metaSize), areaW*actionPct/100)-trim)
-		h = math.Max(h, rowNeed(nextStepsActionCell(a, actionSize, metaSize, padPt), areaW*actionPct/100))
-		if lay.hasOwner {
-			h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Owner, sizePt: metaSize}}, areaW*ownerPct/100)-trim)
-			h = math.Max(h, rowNeed(nextStepsOwnerCell(a.Owner, metaSize, padPt), areaW*ownerPct/100))
+	if len(vals.Actions) > 0 {
+		lay.tableLabel = nextStepsActionsHeader(vals, len(decisions) > 0)
+		if lay.tableLabel != "" || lay.hasOwner || lay.hasDate {
+			lay.headerPt = math.Ceil(math.Max(nextStepsHeaderSizePt*contentLineHeight+2*defaultShapeInsetTBPt-trim,
+				writtenFitHeightPt(ctx.themeFonts(), nextStepsHeaderCell("Action", 100, padPt).Shape.Text, areaW*actionPct/100, 0)))
 		}
-		if lay.hasDate {
-			h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Date, sizePt: metaSize}}, areaW*datePct/100)-trim)
-			h = math.Max(h, rowNeed(nextStepsDateCell(a.Date, metaSize, padPt), areaW*datePct/100))
+		numberRow := sc.number*contentLineHeight + 2*defaultShapeInsetTBPt - trim
+		for i, a := range vals.Actions {
+			h := math.Max(numberRow, writtenFitHeightPt(ctx.themeFonts(), nextStepsNumberCell(i, sc.number, "dk1", padPt).Shape.Text, areaW*numberPct/100, 0))
+			h = math.Max(h, sizedBlockHeightPt(ctx, nextStepsActionSized(a, sc.action, sc.meta), areaW*actionPct/100)-trim)
+			h = math.Max(h, rowNeed(nextStepsActionCell(a, sc.action, sc.meta, padPt), areaW*actionPct/100))
+			if lay.hasOwner {
+				h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Owner, sizePt: sc.meta}}, areaW*ownerPct/100)-trim)
+				h = math.Max(h, rowNeed(nextStepsOwnerCell(a.Owner, sc.meta, padPt), areaW*ownerPct/100))
+			}
+			if lay.hasDate {
+				h = math.Max(h, sizedBlockHeightPt(ctx, []sizedPara{{text: a.Date, sizePt: sc.meta}}, areaW*datePct/100)-trim)
+				h = math.Max(h, rowNeed(nextStepsDateCell(a.Date, sc.meta, padPt), areaW*datePct/100))
+			}
+			lay.rowPt = append(lay.rowPt, math.Ceil(h))
 		}
-		lay.rowPt = append(lay.rowPt, math.Ceil(h))
 	}
-	if decisions := nonEmptyStrings(vals.Decisions); len(decisions) > 0 {
-		paras := []sizedPara{{text: nextStepsLabel(vals), sizePt: nextStepsBandLabelSize, bold: true, spaceAfterPt: 4}}
-		for _, d := range decisions {
-			paras = append(paras, sizedPara{text: d, sizePt: lay.decisionSize, bold: true, spaceAfterPt: 2, bullet: true})
+	if len(decisions) > 0 {
+		if nextStepsLabelOf(vals.DecisionsLabel, nextStepsDefaultLabel) != "" {
+			lay.cardLabelPt = nextStepsLabelRowPt
 		}
-		band := nextStepsBandCell(vals, lay.decisionSize, "lt1", "lt1", padPt)
-		if barBand {
-			// The default: the band's rule takes a column of its own at the
-			// table's left edge and the text has no fill to pad.
-			lay.bandPt = math.Ceil(math.Max(sizedBlockHeightPt(ctx, paras, areaW-nextStepsBandBarPt)-trim,
-				writtenFitHeightPt(ctx.themeFonts(), band.Shape.Text, areaW-nextStepsBandBarPt, 0)))
-			lay.barPct = math.Round(nextStepsBandBarPt/areaW*10000) / 100
-			lay.cols[0] = math.Round((lay.cols[0]-lay.barPct)*100) / 100
-			lay.cols = append([]float64{lay.barPct}, lay.cols...)
-			return lay
+		textW := areaW * (100 - numberPct) / 100
+		for i, d := range decisions {
+			num, text := nextStepsCardCells(i, d, sc, noFill, "dk1", "dk1", "dk1")
+			h := math.Max(writtenFitHeightPt(ctx.themeFonts(), text.Shape.Text, textW, 0), writtenFitHeightPt(ctx.themeFonts(), num.Shape.Text, areaW*numberPct/100, 0))
+			paras := []sizedPara{{text: d.title, sizePt: sc.card, bold: true}}
+			if d.detail != "" {
+				paras[0].spaceAfterPt = 3
+				paras = append(paras, sizedPara{text: d.detail, sizePt: sc.detail})
+			}
+			h = math.Max(h, sizedBlockHeightPt(ctx, paras, textW)-2*defaultShapeInsetTBPt+2*nextStepsCardPadPt)
+			lay.cardPt = append(lay.cardPt, math.Ceil(h))
 		}
-		// overrides.takeaway_emphasis "band" (go-slide-creator-3a1rm): one
-		// filled shape the width of the table, so it takes no column of its
-		// own.
-		lay.bandPt = math.Ceil(math.Max(sizedBlockHeightPt(ctx, paras, areaW)-trim,
-			writtenFitHeightPt(ctx.themeFonts(), band.Shape.Text, areaW, 0)) + 2*nextStepsBandPadPt)
 	}
 	return lay
+}
+
+func boolFloat(b bool) float64 {
+	if b {
+		return 1
+	}
+	return 0
 }
 
 // nextStepsMetaColPct is the share of the table an owner or date column
@@ -598,23 +662,14 @@ func nextStepsNumberCell(i int, size float64, ink string, padPt float64) *jsonsc
 	return nextStepsTextCell("ctr", padPt, textPara{Content: fmt.Sprintf("%02d", i+1), Size: size, Color: ink, Font: nextStepsNumberFont})
 }
 
-// nextStepsActionCell is the action text, or for a decision row its bold
-// title over the supporting line.
-func nextStepsActionCell(a NextStepsAction, size, detailSize, padPt float64) *jsonschema.GridCellInput {
-	if a.detail == "" {
-		return nextStepsTextCell("ctr", padPt, textPara{Content: pptx.ConvertMarkdownEmphasis(a.Action), Size: size, Bold: a.led, Color: "dk1"})
-	}
-	return nextStepsTextCell("ctr", padPt,
-		textPara{Content: pptx.ConvertMarkdownEmphasis(a.Action), Size: size, Bold: true, Color: "dk1", SpaceAfter: 2},
-		textPara{Content: pptx.ConvertMarkdownEmphasis(a.detail), Size: detailSize, Color: "dk1"})
+// nextStepsActionCell is the action text.
+func nextStepsActionCell(a NextStepsAction, size, _, padPt float64) *jsonschema.GridCellInput {
+	return nextStepsTextCell("ctr", padPt, textPara{Content: pptx.ConvertMarkdownEmphasis(a.Action), Size: size, Color: "dk1"})
 }
 
 // nextStepsActionSized is the action cell's paragraphs for the height model.
-func nextStepsActionSized(a NextStepsAction, size, detailSize float64) []sizedPara {
-	if a.detail == "" {
-		return []sizedPara{{text: a.Action, sizePt: size, bold: a.led}}
-	}
-	return []sizedPara{{text: a.Action, sizePt: size, bold: true, spaceAfterPt: 2}, {text: a.detail, sizePt: detailSize}}
+func nextStepsActionSized(a NextStepsAction, size, _ float64) []sizedPara {
+	return []sizedPara{{text: a.Action, sizePt: size}}
 }
 
 func nextStepsOwnerCell(owner string, size, padPt float64) *jsonschema.GridCellInput {
@@ -623,24 +678,6 @@ func nextStepsOwnerCell(owner string, size, padPt float64) *jsonschema.GridCellI
 
 func nextStepsDateCell(date string, size, padPt float64) *jsonschema.GridCellInput {
 	return nextStepsTextCell("ctr", padPt, textPara{Content: date, Size: size, Bold: true, Color: "dk1"})
-}
-
-// nextStepsBandCell is the "Decisions requested" band text: label + bullets.
-func nextStepsBandCell(vals *NextStepsValues, size float64, labelInk, ink string, padPt float64) *jsonschema.GridCellInput {
-	paras := []textPara{{Content: nextStepsLabel(vals), Size: nextStepsBandLabelSize, Bold: true, Color: labelInk, SpaceAfter: 4}}
-	for _, d := range nonEmptyStrings(vals.Decisions) {
-		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: size, Bold: true, Color: ink, SpaceAfter: 2, Bullet: true})
-	}
-	cell := nextStepsTextCell("ctr", padPt, paras...)
-	cell.Shape.Text = withTextInsetSides(cell.Shape.Text, TakeawayTextInsetPt, "inset_left")
-	return cell
-}
-
-func nextStepsLabel(vals *NextStepsValues) string {
-	if l := strings.TrimSpace(vals.DecisionsLabel); l != "" {
-		return l
-	}
-	return nextStepsDefaultLabel
 }
 
 func nonEmptyStrings(in []string) []string {
@@ -674,9 +711,9 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if err != nil {
 		return nil, err
 	}
-	vals = nextStepsRoles(vals, ovr)
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := layoutNextSteps(ctx, vals, ovr)
+	decisions := nextStepsDecisions(vals)
 	nCols := len(lay.cols)
 	ruleFill := fillTone{Color: "dk1", Alpha: 30}.fillJSON()
 	rule := func() jsonschema.GridRowInput {
@@ -688,86 +725,92 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 			}},
 		}
 	}
-
-	// Column headers: small, bold, dk1 at 60% — present but quieter than
-	// the rows they label.
+	spacer := func(pt float64) jsonschema.GridRowInput {
+		return jsonschema.GridRowInput{MinHeight: pt, MaxHeight: pt, Cells: []*jsonschema.GridCellInput{{ColSpan: nCols}}}
+	}
 	headerAlpha := readableDimAlpha(ctx, "dk1", nextStepsHeaderAlpha, 4.5)
 	numberInk := accentInkOnLight(ctx, accent, 3.0)
 	header := func(label string) *jsonschema.GridCellInput {
 		return nextStepsHeaderCell(label, headerAlpha, lay.padPt)
 	}
-	// With a decisions band the grid opens on the band rule's column; the
-	// first cell of every other row spans it.
-	lead := 1
-	if lay.barPct > 0 {
-		lead = 2
-	}
-	headerLabel := "Action"
-	if vals.decisionLed {
-		headerLabel = "Decision"
-		// decisions_label names the decision rows here; the band beneath
-		// is always "Next actions" (go-slide-creator-z6929).
-		if vals.decisionHeader != "" {
-			headerLabel = vals.decisionHeader
-		}
-	}
-	headerCells := []*jsonschema.GridCellInput{{ColSpan: lead}, header(headerLabel)}
-	if lay.hasOwner {
-		headerCells = append(headerCells, header("Owner"))
-	}
-	if lay.hasDate {
-		headerCells = append(headerCells, header("Date"))
-	}
-	rows := []jsonschema.GridRowInput{{MinHeight: lay.headerPt, MaxHeight: lay.headerPt, Cells: headerCells}}
-	itemRow := []bool{false}
 
-	for i, a := range vals.Actions {
-		rows = append(rows, rule())
-		itemRow = append(itemRow, false)
-		cells := []*jsonschema.GridCellInput{
-			nextStepsNumberCell(i, lay.numberSize, numberInk, lay.padPt),
-			nextStepsActionCell(a, lay.actionSize, lay.metaSize, lay.padPt),
-		}
-		cells[0].ColSpan = lead
-		applyCellOverride(cells[1], cellOverrides, i, accent, "left", 4)
-		if lay.hasOwner {
-			cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
-		}
-		if lay.hasDate {
-			cells = append(cells, nextStepsDateCell(a.Date, lay.metaSize, lay.padPt))
-		}
-		rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.rowPt[i], MaxHeight: lay.rowPt[i], Cells: cells})
-		itemRow = append(itemRow, true)
+	var rows []jsonschema.GridRowInput
+	var itemRow []bool
+	add := func(r jsonschema.GridRowInput, item bool) {
+		rows = append(rows, r)
+		itemRow = append(itemRow, item)
 	}
 
-	if lay.bandPt > 0 {
-		rows = append(rows, jsonschema.GridRowInput{
-			MinHeight: lay.bandGapPt, MaxHeight: lay.bandGapPt,
-			Cells: []*jsonschema.GridCellInput{{ColSpan: nCols}},
-		})
-		itemRow = append(itemRow, false)
-		// The decisions close the slide in the takeaway's language.
-		if lay.barPct > 0 {
-			// The default: a flush accent rule, the label in the accent ink
-			// and the asks in dk1, no fill.
-			band := nextStepsBandCell(vals, lay.decisionSize, accentInkOnLight(ctx, accent, 4.5), "dk1", lay.padPt)
-			band.ColSpan = nCols - 1
-			accentFill, _ := json.Marshal(accent)
-			bar := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: accentFill, Line: noLine}}
-			rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.bandPt, MaxHeight: lay.bandPt, Cells: []*jsonschema.GridCellInput{bar, band}})
-		} else {
-			// "band": the dark structural neutral, the label and the asks
-			// in the ink measured against it.
-			fill, ink := TakeawayBandTone(ctx)
-			band := nextStepsBandCell(vals, lay.decisionSize, ink, ink, lay.padPt)
-			band.ColSpan = nCols
-			band.Shape.Fill = fill
-			band.Shape.Line = noLine
-			band.Shape.TypeScale = peerTextTypeScale
-			rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.bandPt, MaxHeight: lay.bandPt, Cells: []*jsonschema.GridCellInput{band}})
+	tableBlock := func() {
+		if len(vals.Actions) == 0 {
+			return
 		}
-		itemRow = append(itemRow, false)
+		if lay.headerPt > 0 {
+			cells := []*jsonschema.GridCellInput{{}, header(lay.tableLabel)}
+			if lay.hasOwner {
+				cells = append(cells, header("Owner"))
+			}
+			if lay.hasDate {
+				cells = append(cells, header("Date"))
+			}
+			add(jsonschema.GridRowInput{MinHeight: lay.headerPt, MaxHeight: lay.headerPt, Cells: cells}, false)
+		}
+		for i, a := range vals.Actions {
+			add(rule(), false)
+			cells := []*jsonschema.GridCellInput{
+				nextStepsNumberCell(i, lay.numberSize, numberInk, lay.padPt),
+				nextStepsActionCell(NextStepsAction{Action: a.Action}, lay.actionSize, lay.metaSize, lay.padPt),
+			}
+			if !lay.cardsFirst || len(decisions) == 0 {
+				applyCellOverride(cells[1], cellOverrides, i, accent, "left", 4)
+			}
+			if lay.hasOwner {
+				cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
+			}
+			if lay.hasDate {
+				cells = append(cells, nextStepsDateCell(a.Date, lay.metaSize, lay.padPt))
+			}
+			add(jsonschema.GridRowInput{MinHeight: lay.rowPt[i], MaxHeight: lay.rowPt[i], Cells: cells}, true)
+		}
 	}
+	cardsBlock := func() {
+		if len(decisions) == 0 {
+			return
+		}
+		fill, numInk, textInk := fillTone{Color: "dk1", Alpha: nextStepsCardTint}.fillJSON(), numberInk, "dk1"
+		if ovr.TakeawayEmphasis == TakeawayEmphasisBand {
+			fill, textInk = TakeawayBandTone(ctx)
+			numInk = textInk
+		}
+		if lay.cardLabelPt > 0 {
+			label := nextStepsLabelOf(vals.DecisionsLabel, nextStepsDefaultLabel)
+			cell := nextStepsTextCell("b", 0, textPara{Content: label, Size: nextStepsHeaderSizePt, Bold: true, Color: "dk1", Alpha: headerAlpha})
+			cell.ColSpan = nCols
+			add(jsonschema.GridRowInput{MinHeight: lay.cardLabelPt, MaxHeight: lay.cardLabelPt, Cells: []*jsonschema.GridCellInput{cell}}, false)
+		}
+		sc := nextStepsScale{card: lay.cardSize, detail: lay.detailSize}
+		for i, d := range decisions {
+			if i > 0 {
+				add(spacer(nextStepsCardGapPt), false)
+			}
+			num, text := nextStepsCardCells(i, d, sc, fill, numInk, textInk, textInk)
+			text.ColSpan = nCols - 1
+			if lay.cardsFirst {
+				applyCellOverride(text, cellOverrides, i, accent, "left", 4)
+			}
+			add(jsonschema.GridRowInput{MinHeight: lay.cardPt[i], MaxHeight: lay.cardPt[i], Cells: []*jsonschema.GridCellInput{num, text}}, true)
+		}
+	}
+
+	first, second := tableBlock, cardsBlock
+	if lay.cardsFirst {
+		first, second = cardsBlock, tableBlock
+	}
+	first()
+	if len(rows) > 0 && len(vals.Actions) > 0 && len(decisions) > 0 {
+		add(spacer(lay.blockGapPt), false)
+	}
+	second()
 
 	colsJSON, _ := json.Marshal(lay.cols)
 	grid := &jsonschema.ShapeGridInput{
@@ -778,7 +821,20 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		VerticalAlign: GridVerticalAlignDefault,
 	}
 	if _, areaH := sizingAreaPt(ctx); lay.natural() <= areaH {
-		elasticCappedRows(grid, nextStepsMinFillFrac, func(i int) bool { return itemRow[i] })
+		fill := nextStepsMinFillFrac
+		if len(vals.Actions) == 0 {
+			// Decision cards alone are the slide: they fill the area from the
+			// top instead of standing in a centred strip (go-slide-creator-8n3ai).
+			fill, grid.VerticalAlign = nextStepsCardsFillFrac, "top"
+		}
+		elasticCappedRows(grid, fill, func(i int) bool { return itemRow[i] })
+		if len(vals.Actions) == 0 {
+			for i := range grid.Rows {
+				if grid.Rows[i].Grow > 0 {
+					grid.Rows[i].GrowMax = math.Round(grid.Rows[i].MaxHeight*nextStepsCardsStretch*10) / 10
+				}
+			}
+		}
 	}
 	return grid, nil
 }
@@ -791,8 +847,7 @@ func (n *nextSteps) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 		return nil
 	}
 	ovr := overridesOrZero[NextStepsOverrides](overrides)
-	v = nextStepsRoles(v, ovr)
-	if len(v.Actions) == 0 {
+	if len(v.Actions) == 0 && len(nextStepsDecisions(v)) == 0 {
 		return nil
 	}
 	lay := layoutNextSteps(ctx, v, ovr)

@@ -118,12 +118,12 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		Kind:           KindTitle,
 		Summary:        "Opening title slide with a headline and optional subtitle.",
 		RequiredFields: []string{"title"},
-		TypicalFields:  []string{"subtitle", "eyebrow", "image"},
+		TypicalFields:  []string{"subtitle", "eyebrow", "audience", "presenter", "date", "image"},
 	},
 	KindSection: {
 		Kind:           KindSection,
 		Summary:        "Section divider introducing the next group of slides. Numbered 01, 02, … automatically; appendix: true (or a title such as Appendix, Backup, Q&A) leaves it unnumbered and uncounted.",
-		TypicalFields:  []string{"appendix"},
+		TypicalFields:  []string{"question", "appendix"},
 		RequiredFields: []string{"title"},
 	},
 	KindExecutiveSummary: {

@@ -1222,7 +1222,7 @@ var codeMetas = []patterns.FindingMeta{
 		Severity:    describeSeverityReview,
 		WhenEmitted: "once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.",
 		RemediationSteps: []string{
-			"Drop the takeaway where the title already says it; keep one only where the exhibit needs a \"so what\" the title does not state.",
+			"Apply details.patch (remove ops for /slides/N/takeaway) or fix.params.paths: it drops each takeaway that repeats its title, then enough band takeaways to leave at most half the content slides with one. Keep one only where the exhibit needs a \"so what\" the title does not state.",
 			"Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.",
 		},
 		RelatedCodes: []string{CodeSemanticTakeawayPlacement, CodeSemanticDuplicateCallout},
@@ -1303,7 +1303,7 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticExhibitAvailable,
 		Summary:     "A table or list has the structure of a kind that draws it; fix.params.value is that slide.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.",
+		WhenEmitted: "semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree); and a roadmap whose phases are one short sentence each (drawn as a light strip; fix.params.value adds `items` deliverables to earn the chevron-and-box design). Fires for the table and list signatures only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.",
 		RemediationSteps: []string{
 			"To draw it, replace the slide at the path with fix.params.value (edit the labels and title first).",
 			"To keep the table or list, ignore the finding.",

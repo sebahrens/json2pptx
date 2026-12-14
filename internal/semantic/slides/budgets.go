@@ -25,8 +25,9 @@ type Budget struct {
 	Note string
 }
 
-// kpiLabelMax is the kpi-Nup caption's schema maxLength (kpi_common.go).
-const kpiLabelMax = 40
+// kpiLabelMax is the kpi-Nup caption's schema maxLength (kpi_common.go): a
+// caption wraps in its card and the row grows, up to this many characters.
+const kpiLabelMax = patterns.KPILabelMax
 
 // Pillar text budgets: the strategy house's, which hold on every visual (the
 // panels hold more: 80, 8 items, 200).
@@ -159,7 +160,7 @@ var kindBudgets = map[string][]Budget{
 		{Field: "intake", MinItems: 1, MaxItems: 3, Note: "style intake"},
 		{Field: "intake[].label", MaxChars: 24, Note: "its description holds 60"},
 		{Field: "phases[].label", MaxChars: 28, Note: "ring and nodes; 26 on figure_eight and radial, 24 on concentric"},
-		{Field: "phases[].description", MaxChars: 90, Note: "ring; 70 on nodes, intake and concentric, 60 on figure_eight (40 once a loop holds four phases) and radial; intake tightens with its counts (about 30 with 2 intake steps and 6 phases, 22 with 3 and 6; measured at render)"},
+		{Field: "phases[].description", MaxChars: 90, Note: "ring; 70 on nodes, intake and concentric, 60 on figure_eight (40 once a loop holds four phases) and radial; intake: about 30 with 2 steps and 6 phases, 22 with 3"},
 		{Field: "center", MaxChars: 24, Note: "its sublabel holds 32"},
 	},
 	"process": {

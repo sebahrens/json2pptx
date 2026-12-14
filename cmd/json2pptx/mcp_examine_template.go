@@ -57,8 +57,8 @@ Supply EXACTLY ONE of template_name (a registered template) or template_path (a 
 			mcp.Description("Absolute directory template_path resolves against and must stay inside. Default: the server CWD."),
 		),
 		mcp.WithString("fields",
-			mcp.Description("full (default) or index: layout_index rows (id, name, tags, placeholders id:type:idx); layouts is then empty."),
-			mcp.Enum("full", listFieldsIndex),
+			mcp.Description("summary (default, under 8 KB: families, kind routing, unreached layouts, draft_layout_map), full (layouts[]; page with page_size) or index (layout_index rows: id, name, tags, placeholders id:type:idx; layouts then empty)."),
+			mcp.Enum(examineFieldsSummary, "full", listFieldsIndex),
 		),
 		mcp.WithArray("layouts",
 			mcp.Description("Only these layout ids or names."),
@@ -112,14 +112,16 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 	}
 
 	selector := parseLayoutSelector(request)
-	index := false
+	index, summary := false, true
 	if f, ok := args["fields"].(string); ok && f != "" {
 		switch strings.ToLower(strings.TrimSpace(f)) {
+		case examineFieldsSummary:
 		case "full":
+			summary = false
 		case listFieldsIndex:
-			index = true
+			index, summary = true, false
 		default:
-			return argInvalidValue("examine_template", "INVALID_PARAMETER", "fields", fmt.Sprintf("invalid fields %q: must be full or index", f), "string", listFieldsIndex, nil), nil
+			return argInvalidValue("examine_template", "INVALID_PARAMETER", "fields", fmt.Sprintf("invalid fields %q: must be summary, full or index", f), "string", examineFieldsSummary, nil), nil
 		}
 	}
 	offset, pageSize, pErrField, pErrMsg := paginationParams(request)
@@ -131,6 +133,9 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 	paged := hasPageSize || hasCursor
 
 	var payload any = report
+	if summary && !selector.active() && !paged {
+		return mcpOK(ctx, buildExamineSummary(report))
+	}
 	if index || selector.active() || paged {
 		payload = projectExamineLayouts(report, selector, index, paged, offset, pageSize)
 	}

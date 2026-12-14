@@ -442,6 +442,28 @@ func isTitleVerb(word string) bool {
 	return len(w) > 4 && strings.HasSuffix(w, "ed")
 }
 
+// titleActionMinBoxChars is what a title box must hold for an action headline
+// of about eight words (about six characters a word with its space).
+const titleActionMinBoxChars = 48
+
+// titleBoxTooSmallForAction reports that the title placeholder the slide
+// resolves to holds fewer than about eight words, so a topic title is all
+// the layout allows (go-slide-creator-qqaeu).
+func titleBoxTooSmallForAction(predicted []*types.LayoutMetadata, si int, phID string) bool {
+	if si >= len(predicted) || predicted[si] == nil {
+		return false
+	}
+	if phID == "" {
+		phID = "title"
+	}
+	ph := TitlePlaceholderIn(predicted[si], phID)
+	if ph == nil {
+		return false
+	}
+	n := TitleBudgetChars(ph)
+	return n > 0 && n < titleActionMinBoxChars
+}
+
 // CollectTitleNotActionFindings flags content-slide titles that are not action
 // titles: longer than 15 words, a stock label, or a topic with no verb and no
 // number (go-slide-creator-d830i, go-slide-creator-kuurd). Review-weighted:
@@ -451,6 +473,7 @@ func CollectTitleNotActionFindings(input *deckinput.PresentationInput, layouts [
 		return nil
 	}
 	var out []patterns.FitFinding
+	predicted := PredictSlideLayouts(input, layouts)
 	for si := range input.Slides {
 		slide := input.Slides[si]
 		if !SlideQualifiesForDuplicateTitleCheck(slide) || !SlideCarriesArgument(slide, layouts...) {
@@ -459,6 +482,13 @@ func CollectTitleNotActionFindings(input *deckinput.PresentationInput, layouts [
 		phID, text, ci := slideinfer.ExtractTitleTextAt(slide)
 		if text == "" || titleExemptFromAction(input, si, text) {
 			continue
+		}
+		if titleBoxTooSmallForAction(predicted, si, phID) {
+			// The title box cannot hold an action headline: a topic title is
+			// the most the layout lets the author write.
+			if r := TitleNotActionReason(text, strings.TrimSpace(slide.Takeaway) != ""); r == "no_verb_or_number" || r == "topic_label" {
+				continue
+			}
 		}
 		// A slide that states its point in a takeaway may title the topic —
 		// the DeckSpec convention (title + takeaway) — but not with a stock

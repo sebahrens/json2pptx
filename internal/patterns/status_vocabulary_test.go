@@ -49,7 +49,9 @@ func TestChecklistStateWordsCanBeRenamedOrHidden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"One — Verified", "Two — Not assessable", "Three — blocked"} {
+	// The words sit in the status column beside each label
+	// (go-slide-creator-m273o), not after it behind a dash.
+	for _, want := range []string{`"content":"Verified"`, `"content":"Not assessable"`, `"content":"blocked"`} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in %s", want, out)
 		}

@@ -92,7 +92,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 	case "brief":
 		fast = &getStartedFastPath{
 			Tool:        "render_deck_spec",
-			WhenToCall:  "A new deck from a brief: write a DeckSpec ({meta:{title, template}, slides:[{kind, …}]}) carrying the user's real content and render it — follow `sequence`. About 30 lines yield a six-slide deck; the compiler picks patterns, layouts and rhythm.",
+			WhenToCall:  "A new deck from a brief: write a DeckSpec ({meta:{title, template}, slides:[{kind, …}]}) carrying the user's real content and render it — follow `sequence`. About 30 lines yield a six-slide deck.",
 			FallsBackTo: []string{},
 		}
 		seq = []getStartedStep{

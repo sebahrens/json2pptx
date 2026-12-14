@@ -484,7 +484,7 @@
   },
   {
     "pattern_name": "next-steps",
-    "row_count": 9,
+    "row_count": 12,
     "cell_counts": [
       4,
       1,
@@ -493,6 +493,9 @@
       4,
       1,
       4,
+      1,
+      1,
+      2,
       1,
       2
     ]

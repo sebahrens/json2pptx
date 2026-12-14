@@ -42,29 +42,14 @@ func TestSubmitVisualReviewSlidesAreTyped(t *testing.T) {
 		}
 	}
 
-	required, _ := items["required"].([]any)
-	got := make(map[string]bool, len(required))
-	for _, r := range required {
-		got[r.(string)] = true
+	// index, verdict and the image are inferred when absent (go-slide-creator-57uj7),
+	// so the schema must not demand them: a client that validates against it
+	// would refuse the shapes the server understands.
+	if r, has := items["required"].([]any); has && len(r) > 0 {
+		t.Errorf("slides.items.required = %v, want none (index, verdict and image are inferred)", r)
 	}
-	if !got["index"] || !got["verdict"] {
-		t.Errorf("slides.items.required = %v, want index and verdict", required)
-	}
-
-	// The image is required, but either field satisfies it.
-	anyOf, _ := items["anyOf"].([]any)
-	if len(anyOf) != 2 {
-		t.Fatalf("slides.items.anyOf = %v, want one branch per image field", anyOf)
-	}
-	branches := make(map[string]bool)
-	for _, b := range anyOf {
-		m := b.(map[string]any)
-		for _, r := range m["required"].([]any) {
-			branches[r.(string)] = true
-		}
-	}
-	if !branches["image_path"] || !branches["image_sha256"] {
-		t.Errorf("anyOf branches = %v, want image_path and image_sha256", branches)
+	if _, has := items["anyOf"]; has {
+		t.Errorf("slides.items.anyOf is set; the image is inferred from this server's own render")
 	}
 }
 

@@ -2077,6 +2077,8 @@ A content slide's title is not an action title (go-slide-creator-d830i, go-slide
 
 `too_long` and `stock_label` apply even when the slide sets a `takeaway`; a longer topic phrase with a takeaway stays acceptable (the DeckSpec title + takeaway convention), only the short label is reported. Exempt: cover, section, title-type and blank slides; `agenda`, `agenda-with-images` and `next-steps` pattern slides (the DeckSpec `next_steps` closer, "Next steps", is a label by convention); navigation titles (Agenda, Contents, Appendix, Q&A, Thank you, …); and a short label (four words or fewer) on the deck's last slide — a courtesy closer is judged by `CLOSING_WITHOUT_NEXT_STEPS` instead.
 
+**Relaxed where the title box is small (go-slide-creator-qqaeu).** `no_verb_or_number` and `topic_label` are not reported when the slide resolves to a layout whose title box holds fewer than about eight words (under 48 characters by `TitleBudgetChars`, the figure `list_slide_kinds` budgets shows): a 30-character box can only carry a topic, and the check no longer asks for what the layout cannot hold. `too_long` and `stock_label` still apply.
+
 Review weight: 5 points on the slide. It is exempt from the problem-slide share; instead `score_deck`'s gate criterion `max_topic_title_pct` (default 25) fails a deck when more than that share of its slides — and at least two — carry the finding (reason `N of M slides lack an action title (X%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct 25`). `fix.params` carry `placeholder_id`, `current_words`, `max_words` (15), `reason` and a `hint`.
 
 ```json
@@ -4084,7 +4086,7 @@ A market-analysis deck has no data-bearing evidence visual.
 A table or list has the structure of a kind that draws it; fix.params.value is that slide.
 
 - **Severity:** review
-- **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
+- **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree); and a roadmap whose phases are one short sentence each (drawn as a light strip; fix.params.value adds `items` deliverables to earn the chevron-and-box design). Fires for the table and list signatures only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
 - **Action:** To draw it, replace the slide at the path with fix.params.value (edit the labels and title first). To keep the table or list, ignore the finding.
 
 ### `SEMANTIC_LAYOUT_BREADTH_NARROW`
@@ -4213,7 +4215,7 @@ The deck's takeaways read as one repeated device.
 
 - **Severity:** review
 - **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
-- **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
+- **Action:** Apply details.patch (remove ops for /slides/N/takeaway) or fix.params.paths: it drops each takeaway that repeats its title, then enough band takeaways to leave at most half the content slides with one. Keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
 
 ### `SEMANTIC_TITLE_COUNT`
 

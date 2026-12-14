@@ -175,7 +175,18 @@ func TestExecSummary_ExpandStructure(t *testing.T) {
 		t.Fatalf("bottom line should be a takeaway sub-grid spanning all columns, got %+v", bottom)
 	}
 	band := bottom.Grid.Rows[len(bottom.Grid.Rows)-1]
-	assertTakeawayBand(t, band, vals.BottomLine)
+	// The bottom line is a prominent band (go-slide-creator-8n3ai): the accent
+	// bar, a 5% tint behind the text, bold dk1 at 16pt or more.
+	if len(band.Cells) != 2 || band.Cells[1].Shape == nil || string(band.Cells[1].Shape.Fill) == `"none"` {
+		t.Fatalf("bottom line cells = %+v, want an accent bar and a tinted text cell", band.Cells)
+	}
+	var bottomText textBox
+	if err := json.Unmarshal(band.Cells[1].Shape.Text, &bottomText); err != nil {
+		t.Fatal(err)
+	}
+	if bp := bottomText.Paragraphs[0]; bp.Content != vals.BottomLine || !bp.Bold || bp.Size < 16 {
+		t.Errorf("bottom line paragraph = %+v, want %q bold at 16pt or more", bp, vals.BottomLine)
+	}
 	// takeaway_emphasis "band": one filled cell of this grid spanning every
 	// column (go-slide-creator-3a1rm).
 	filled := mustExpand(t, p, themeCtx(), vals, &ExecSummaryOverrides{TakeawayEmphasis: TakeawayEmphasisBand})
