@@ -373,11 +373,11 @@ const (
 	// share criterion.
 	minProblemSlidesForShare = 3
 
-	// DefaultQualityGateMaxTopicTitlePct is the action-title ceiling: a deck
-	// may carry a stray label, not a storyline of them. The review's weak deck
-	// had topic titles on 5 of 9 slides (55%); the calibration corpus's good
-	// decks have none (go-slide-creator-kuurd).
-	DefaultQualityGateMaxTopicTitlePct = 25
+	// DefaultQualityGateMaxTopicTitlePct is 0: topic titles are advice, never a
+	// block. The verb test is a heuristic and an infos/advice finding must not
+	// refuse a render (go-slide-creator-qoirm: a sound deck failed on three
+	// short titles). A caller opts in with max_topic_title_pct > 0.
+	DefaultQualityGateMaxTopicTitlePct = 0
 	// minTopicTitlesForShare is the fewest topic titles that can trip the
 	// action-title criterion, so a two-slide showcase with one label passes.
 	minTopicTitlesForShare = 2
@@ -715,7 +715,7 @@ func BlockingProfile(code, declaredAction string) (blocks, when string) {
 	case patterns.ErrCodeDeckMonotony:
 		return BlocksSometimes, "A review advisory for a run of four or five slides of one design; blocks (severity error) from six consecutive slides of one design, unless the run's charts or diagrams differ in type."
 	case patterns.ErrCodeTitleNotAction:
-		return BlocksSometimes, "An info on its own slide. When topic titles exceed max_topic_title_pct of the deck the gate fails and one QUALITY_GATE error reports it, unless meta.waivers names TITLE_NOT_ACTION."
+		return BlocksSometimes, "Advice: an info on its slide that never blocks. Only a caller who sets max_topic_title_pct above 0 makes a share of topic titles fail the gate, unless meta.waivers names TITLE_NOT_ACTION."
 	}
 	if substantiveReviewWeight[code] > 0 {
 		return BlocksSometimes, "Blocks (severity error) when emitted with action review, shrink_or_split or refuse; an instance emitted as info is an advisory."

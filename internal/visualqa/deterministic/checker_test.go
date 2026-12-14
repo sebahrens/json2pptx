@@ -527,13 +527,20 @@ func TestQualityGateStorylineCriteria(t *testing.T) {
 	}
 	deck := func(n int) *DeckScore { return &DeckScore{OverallScore: 95, PerSlide: make([]SlideScore, n)} }
 
-	if g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1)}, DefaultQualityGateCriteria()); !g.Passed {
+	// Default: topic titles are advice and never block, however many there are
+	// (go-slide-creator-qoirm: decision 1, infos and advice never block).
+	if g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1), topic(2), topic(3), topic(4), topic(5)}, DefaultQualityGateCriteria()); !g.Passed {
+		t.Errorf("topic titles blocked the default gate: %v", g.Reasons)
+	}
+	opt := DefaultQualityGateCriteria()
+	opt.MaxTopicTitlePct = 25
+	if g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1)}, opt); !g.Passed {
 		t.Errorf("one topic title of eight failed the gate: %v", g.Reasons)
 	}
-	if g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1), topic(2)}, DefaultQualityGateCriteria()); !g.Passed {
+	if g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1), topic(2)}, opt); !g.Passed {
 		t.Errorf("two topic titles of eight (25%%) failed the gate: %v", g.Reasons)
 	}
-	g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1), topic(2), topic(3)}, DefaultQualityGateCriteria())
+	g := EvaluateQualityGate(deck(8), []patterns.FitFinding{topic(1), topic(2), topic(3)}, opt)
 	if g.Passed || !contains(strings.Join(g.Reasons, "; "), "max_topic_title_pct") {
 		t.Errorf("three topic titles of eight passed: %v", g.Reasons)
 	}

@@ -2081,7 +2081,7 @@ A content slide's title is not an action title (go-slide-creator-d830i, go-slide
 
 **Relaxed where the title box is small (go-slide-creator-qqaeu).** `no_verb_or_number` and `topic_label` are not reported when the slide resolves to a layout whose title box holds fewer than about eight words (under 48 characters by `TitleBudgetChars`, the figure `list_slide_kinds` budgets shows): a 30-character box can only carry a topic, and the check no longer asks for what the layout cannot hold. `too_long` and `stock_label` still apply.
 
-Review weight: 5 points on the slide. It is exempt from the problem-slide share; instead `score_deck`'s gate criterion `max_topic_title_pct` (default 25) fails a deck when more than that share of its slides — and at least two — carry the finding (reason `N of M slides lack an action title (X%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct 25`). `fix.params` carry `placeholder_id`, `current_words`, `max_words` (15), `reason` and a `hint`.
+Review weight: 5 points on the slide. It is exempt from the problem-slide share; it is advice and never blocks by default: `score_deck`'s gate criterion `max_topic_title_pct` (default 0 = off; opt in with e.g. 25) fails a deck when more than that share of its slides — and at least two — carry the finding (reason `N of M slides lack an action title (X%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct 25`). `fix.params` carry `placeholder_id`, `current_words`, `max_words` (15), `reason` and a `hint`.
 
 ```json
 {

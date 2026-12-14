@@ -89,8 +89,8 @@ a deck default (QUALITY.md §5); never invent one.
 Storyline gate (`score_deck`):
 `takeaway_missing` → require_takeaway_on_charts; `TITLE_NOT_ACTION` (over 15
 words, stock label, no verb/number, or `topic_label`: a ≤4-word label over a
-`takeaway`; `fix.params.reason`) on >25% of slides →
-max_topic_title_pct; `NO_EXECUTIVE_SUMMARY` (6+ slides) and
+`takeaway`; `fix.params.reason`) is advice
+(max_topic_title_pct, default 0, gates it); `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 `CLOSING_WITHOUT_NEXT_STEPS` ("Thank you" closer, no ask) → require_storyline.
 `SLIDE_TEXT_DENSE` (>6 bullets, >80 words) costs score.
 
