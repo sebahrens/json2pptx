@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -459,20 +460,22 @@ func mcpGetStartedTool() mcp.Tool {
 		mcp.WithDescription(getStartedToolDescription()),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaGetStarted)),
 		mcp.WithString("task",
-			mcp.Description("brief (default) | revise | validate-only | onboard-template. An unknown value answers with brief and says so in task_warning."),
+			mcp.Description("brief (default) | revise | validate-only | onboard-template. Unknown values answer brief, with task_warning."),
 			mcp.DefaultString("brief"),
 		),
 		mcp.WithBoolean("verbose",
-			mcp.Description("true: include quality_workflow, the initialize instructions repeated."),
+			mcp.Description("true: adds quality_workflow (the initialize instructions)."),
 		),
 		mcp.WithString("skill_version",
-			mcp.Description("schema_version from the installed generate-deck skill's frontmatter. When it is older than this server, the response carries skill_warning with the refresh command."),
+			mcp.Description("schema_version of the installed generate-deck skill; if older than this server, skill_warning carries the refresh command."),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template name: its agent_notes lead notes."),
+			mcp.Description("Template name: its agent_notes lead."),
 		),
+		mcp.WithString("template_path"),
+		mcp.WithString("base_dir"),
 		mcp.WithString("tool",
-			mcp.Description("A tool name: return tool_detail (its full description and input schema) instead of a workflow."),
+			mcp.Description("Tool name: returns tool_detail (full description and schema) instead of a workflow."),
 		),
 	)
 }
@@ -494,11 +497,11 @@ func getStartedToolDescription() string {
 	if !toolIsAdvertised("generate_presentation") {
 		// The default deckspec profile advertises no raw-path tool
 		// (go-slide-creator-355t7): say where they are instead of naming them.
-		return `The recommended workflow for a task, written for the tools this server lists. Call it first.
+		return `The recommended workflow for a task, for the tools this server lists. Call it first.
 
 Default for content-bearing decks: author real content as a DeckSpec; call ` + "`list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`" + `, then render and inspect every slide (completion_protocol.rule): a passing gate is never completion.
 
-task: "brief" (default, a new deck), "revise" (deck_id + patch), "validate-only", "onboard-template" (vet a user-supplied .pptx). sequence is the ordered steps, each with when_to_call and args_template; hidden_tools names tools that are callable but not listed here.`
+task: "brief" (default, a new deck), "revise" (deck_id + patch), "validate-only", "onboard-template" (vet a user-supplied .pptx). sequence: ordered steps with when_to_call and args_template; hidden_tools: callable tools not listed here.`
 	}
 	return fmt.Sprintf(`The recommended workflow for a task. Call it first.
 
@@ -554,6 +557,39 @@ func compareSkillSchemaVersions(installed, current string) (int, error) {
 	return 0, nil
 }
 
+// applyGetStartedTemplate adds the template's agent_notes and brief hints to
+// resp. The template is a registered name or a template_path inside base_dir.
+// A name that does not resolve stays silent (get_started never fails on its
+// optional template argument); a bad template_path is reported.
+func (mc *mcpConfig) applyGetStartedTemplate(request mcp.CallToolRequest, resp *getStartedResponse) *mcp.CallToolResult {
+	args := request.GetArguments()
+	name, _ := args["template"].(string)
+	rawPath, _ := args["template_path"].(string)
+	if strings.TrimSpace(rawPath) != "" {
+		path, cleanup, d := mc.resolveTemplateSource(request, "get_started", "template", "template_path", name, rawPath)
+		defer cleanup()
+		if d != nil {
+			return api.MCPDiagnosticsError([]diagnostics.Diagnostic{*d})
+		}
+		if n := templateAgentNotesAt(path); n != "" {
+			resp.Notes = append([]string{n}, resp.Notes...)
+		}
+		if resp.Task == "brief" {
+			resp.Template = mc.templateBriefHintsAt(filepath.Base(path), path)
+		}
+		return nil
+	}
+	if _, ok := args["template"].(string); ok {
+		if n := mc.templateAgentNotes(name); n != "" {
+			resp.Notes = append([]string{n}, resp.Notes...)
+		}
+		if resp.Task == "brief" {
+			resp.Template = mc.templateBriefHints(name)
+		}
+	}
+	return nil
+}
+
 func (mc *mcpConfig) handleGetStarted(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	// tool:"<name>" is the detail the default profile's abridged tools/list
 	// leaves out (go-slide-creator-mvdt5).
@@ -589,13 +625,8 @@ func (mc *mcpConfig) handleGetStarted(ctx context.Context, request mcp.CallToolR
 
 	verbose := request.GetArguments()["verbose"] == true
 	resp := buildGetStartedResponseOpts(task, mc.getStartedRuntime(), verbose)
-	if name, ok := request.GetArguments()["template"].(string); ok {
-		if n := mc.templateAgentNotes(name); n != "" {
-			resp.Notes = append([]string{n}, resp.Notes...)
-		}
-		if resp.Task == "brief" {
-			resp.Template = mc.templateBriefHints(name)
-		}
+	if res := mc.applyGetStartedTemplate(request, &resp); res != nil {
+		return res, nil
 	}
 	if raw, present := request.GetArguments()["skill_version"]; present {
 		version, ok := raw.(string)

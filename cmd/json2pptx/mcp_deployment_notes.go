@@ -80,6 +80,11 @@ func (mc *mcpConfig) templateAgentNotes(name string) string {
 		return ""
 	}
 	defer cleanup()
+	return templateAgentNotesAt(path)
+}
+
+// templateAgentNotesAt reads the agent_notes of the template file at path.
+func templateAgentNotesAt(path string) string {
 	reader, err := template.OpenTemplate(path)
 	if err != nil {
 		return ""
