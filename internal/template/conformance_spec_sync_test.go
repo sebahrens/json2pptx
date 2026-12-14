@@ -69,6 +69,7 @@ var findingOnlyCheckNames = []string{
 	"Duplicate layout signature",
 	"Footer placeholders at the page bottom",
 	"Layout name matches canonical role: <Role>",
+	"Metadata: data_palette neighbours distinguishable", // every shipped palette now passes (go-slide-creator-mo6sm)
 	"Metadata: surface_tints defines all four roles",
 	"Theme: all slide masters share one theme",
 	"Theme: slide master theme relationship resolves",

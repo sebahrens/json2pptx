@@ -177,9 +177,18 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	// The binary's lazy font index must not land in the real user cache
+	// (go-slide-creator-sdotu).
+	cacheDir, cacheErr := os.MkdirTemp("", "json2pptx-quality-cache-")
+	if cacheErr == nil {
+		_ = os.Setenv("JSON2PPTX_CACHE_DIR", cacheDir)
+	}
 	code := m.Run()
 	if qualityBinaryDir != "" {
 		_ = os.RemoveAll(qualityBinaryDir)
+	}
+	if cacheErr == nil {
+		_ = os.RemoveAll(cacheDir)
 	}
 	os.Exit(code)
 }

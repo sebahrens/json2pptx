@@ -30,6 +30,19 @@ func TestMain(m *testing.M) {
 	// The developer's own installed skill must not put a line on a test's
 	// stderr; the skill tests set their own directory.
 	_ = os.Setenv(skillCheckEnv, "off")
+	// The lazy font index writes <cache>/fonts/fontindex-*.bin: a test run
+	// must not leave it in the developer's or CI's real user cache
+	// (go-slide-creator-sdotu). The directory is process-wide, so the shared
+	// test binary inherits it; tests that isolate user dirs override it per test.
+	cacheDir, cacheErr := os.MkdirTemp("", "json2pptx-testcache-")
+	if cacheErr == nil {
+		_ = os.Setenv("JSON2PPTX_CACHE_DIR", cacheDir)
+	}
+	removeCache := func() {
+		if cacheErr == nil {
+			_ = os.RemoveAll(cacheDir)
+		}
+	}
 	flag.Parse()
 	if flag.Lookup("test.list").Value.String() == "" && needsExemplarSetup(flag.Lookup("test.run").Value.String()) {
 		started := time.Now()
@@ -40,6 +53,7 @@ func TestMain(m *testing.M) {
 		for _, name := range names {
 			if _, err := cachedExemplarFindings(name); err != nil {
 				fmt.Fprintf(os.Stderr, "exemplar fixture setup: %v\n", err)
+				removeCache()
 				os.Exit(1)
 			}
 		}
@@ -49,6 +63,7 @@ func TestMain(m *testing.M) {
 	if sharedBinaryDir != "" {
 		_ = os.RemoveAll(sharedBinaryDir)
 	}
+	removeCache()
 	os.Exit(code)
 }
 

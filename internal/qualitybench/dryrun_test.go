@@ -172,6 +172,7 @@ func TestDryRunEndToEnd(t *testing.T) {
 	}
 	root, _ := filepath.Abs("../..")
 	dir := t.TempDir()
+	t.Setenv("JSON2PPTX_CACHE_DIR", filepath.Join(dir, "cache")) // the binary's font index stays out of the user cache
 	bin := filepath.Join(dir, "json2pptx")
 	cmd := exec.Command("go", "build", "-o", bin, "./cmd/json2pptx") // #nosec G204 -- fixed go toolchain command; bin is a fresh temp path
 	cmd.Dir = root
