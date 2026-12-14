@@ -153,8 +153,8 @@ func TestGraphicsAuditTableRendererUsesSemanticTheme(t *testing.T) {
 }
 
 func TestGraphicsAuditMasterStylesStayIsolatedByMaster(t *testing.T) {
-	files := map[string][]byte{}
-	ctx := newSinglePassContext("", nil, nil, false, files)
+	ctx := newSinglePassContext("", nil, nil, false, map[string][]byte{})
+	files := ctx.syntheticFiles
 	ctx.masterXMLCache = map[string][]byte{}
 	for _, id := range []string{"1", "2"} {
 		files[LayoutRelsPath("slideLayout"+id)] = []byte(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster` + id + `.xml"/></Relationships>`)
