@@ -166,6 +166,7 @@ func Build(in Input) *Draft {
 	fams, famItems := groupFamilies(infos, proposals, reasons)
 	d.Families = fams
 	d.Review = append(d.Review, famItems...)
+	proposePreferred(infos, proposals, reasons)
 
 	// Overlay what is already declared, then freeze the hints.
 	for _, f := range infos {
@@ -613,27 +614,40 @@ func overlay(base, ex types.LayoutHint) types.LayoutHint {
 
 // kindByTag proposes a semantic kind from a classifier tag. A kind that equals
 // a canonical layout id would outrank every other candidate for it, so only
-// non-canonical words are ever proposed: the draft never changes selection by
-// itself.
-var kindByTag = []struct{ tag, kind string }{
-	{"image-grid", "gallery"},
-	{"big-number", "big-number"},
-	{"team", "team"},
-	{"mockup", "mockup"},
-	{"statement", "statement"},
-	{"timeline-capable", "timeline"},
-	{"icon-grid", "icon-grid"},
-	{"image-left", "image-text"},
-	{"image-right", "image-text"},
-	{"chart-capable", "chart"},
-	{"table-capable", "table"},
+// non-canonical words are proposed, with one exception: `quote` is proposed for
+// a layout the classifier itself tagged `quote`, a layout that is already a
+// candidate for the canonical id, so its claim changes no selection. A kind
+// that needs a frame under a title (table, chart) is not proposed for a layout
+// whose title is a display title beside the content, and `stat` only for the
+// few-frame layouts its slots (value, label, context) fit.
+var kindByTag = []struct {
+	tag, kind string
+	fits      func(*info) bool
+}{
+	{"image-grid", "gallery", nil},
+	{"quote", "quote", nil},
+	{"big-number", "stat", func(f *info) bool { return contentFrames(f.l) <= 3 }},
+	{"big-number", "big-number", nil},
+	{"team", "team", nil},
+	{"mockup", "mockup", nil},
+	{"statement", "statement", nil},
+	{"timeline-capable", "timeline", nil},
+	{"icon-grid", "icon-grid", nil},
+	{"image-left", "image-text", nil},
+	{"image-right", "image-text", nil},
+	{"chart-capable", "chart", func(f *info) bool { return !titleBesideBody(f.l) }},
+	{"table-capable", "table", func(f *info) bool { return !titleBesideBody(f.l) }},
 }
 
 func kindOf(f *info) string {
 	for _, k := range kindByTag {
-		if slices.Contains(f.tags, k.tag) && !layout.IsCanonicalName(k.kind) {
-			return k.kind
+		if !slices.Contains(f.tags, k.tag) || (k.fits != nil && !k.fits(f)) {
+			continue
 		}
+		if layout.IsCanonicalName(k.kind) && k.kind != k.tag {
+			continue
+		}
+		return k.kind
 	}
 	for _, t := range f.tags {
 		if strings.HasPrefix(t, "columns-") && !layout.IsCanonicalName("columns") {
@@ -675,6 +689,10 @@ func propose(f *info, authored []string, taken map[string]bool) (types.LayoutHin
 	h.Kind = kindOf(f)
 	h.IntendedUse = intendedUse(f)
 	h.Slots, items = slots(f, authored, items)
+	if typed := kindSlots(f, h.Kind, h.Slots); typed != nil {
+		h.Slots = typed
+		add("slots named for kind %s", h.Kind)
+	}
 	return h, why, items
 }
 

@@ -29,9 +29,10 @@ var (
 var reg = struct {
 	mu       sync.RWMutex
 	sets     map[string]fs.FS
+	roots    map[string]string
 	rootsFn  func() []string
 	loadOnce *sync.Once
-}{sets: map[string]fs.FS{}, loadOnce: new(sync.Once)}
+}{sets: map[string]fs.FS{}, roots: map[string]string{}, loadOnce: new(sync.Once)}
 
 // RegisterSet makes an extra icon set resolvable as "<name>:<icon>". The FS
 // holds <icon>.svg at its root. name must match [a-z0-9_-]{2,} and must not be
@@ -53,6 +54,11 @@ func RegisterSet(name string, fsys fs.FS) error {
 	reg.mu.Lock()
 	defer reg.mu.Unlock()
 	reg.sets[name] = fsys
+	if c, ok := fsys.(confinedFS); ok {
+		reg.roots[name] = c.dir
+	} else {
+		delete(reg.roots, name)
+	}
 	return nil
 }
 
@@ -71,6 +77,7 @@ func ResetSets() {
 	reg.mu.Lock()
 	defer reg.mu.Unlock()
 	reg.sets = map[string]fs.FS{}
+	reg.roots = map[string]string{}
 	reg.rootsFn = nil
 	reg.loadOnce = new(sync.Once)
 }
@@ -136,8 +143,8 @@ func ensureLoaded() {
 	})
 }
 
-// Sets lists every resolvable set: the bundled ones first, then registered
-// extras in name order.
+// Sets lists every resolvable set: the bundled ones first (outline, the
+// default, then filled), then registered extras in name order.
 func Sets() []string {
 	ensureLoaded()
 	reg.mu.RLock()
@@ -147,7 +154,7 @@ func Sets() []string {
 		extra = append(extra, n)
 	}
 	sort.Strings(extra)
-	return append([]string{"filled", "outline"}, extra...)
+	return append([]string{"outline", "filled"}, extra...)
 }
 
 // extraSet returns the registered FS of a non-bundled set.
@@ -221,4 +228,27 @@ func (c confinedFS) ReadDir(name string) ([]fs.DirEntry, error) {
 		return nil, &fs.PathError{Op: "readdir", Path: name, Err: fs.ErrInvalid}
 	}
 	return os.ReadDir(c.dir)
+}
+
+// SetInfo describes one installed (non-bundled) icon set.
+type SetInfo struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+	// Root is the directory holding the set's <icon>.svg files; empty for a set
+	// registered from an in-memory filesystem.
+	Root string `json:"root,omitempty"`
+}
+
+// InstalledSets lists the registered extra sets in name order with their icon
+// count and directory. Bundled sets are not included: Sets names them all.
+func InstalledSets() []SetInfo {
+	var out []SetInfo
+	for _, n := range Sets()[2:] {
+		names, _ := List(n)
+		reg.mu.RLock()
+		root := reg.roots[n]
+		reg.mu.RUnlock()
+		out = append(out, SetInfo{Name: n, Count: len(names), Root: root})
+	}
+	return out
 }

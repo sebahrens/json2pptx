@@ -25,6 +25,12 @@ cp -R "$source_root/schemas" "$stage/schemas"
 cp -R "$source_root/docs/wiki" "$stage/docs/wiki"
 cp "$source_root/scripts/wiki.sh" "$source_root/scripts/wiki.ps1" "$source_root/scripts/stage-wiki.sh" "$stage/scripts/"
 cp "$source_root/deploy/README.md" "$source_root/deploy/mcp.wiki.example.json" "$source_root/deploy/docker-compose.wiki.yml" "$stage/deploy/"
+# Optional deployment pages (make install-wiki WIKI_EXTRA=<dir>): packaged as
+# wiki-extra beside the bundle, which scripts/wiki.sh overlays on the space.
+if [ -n "${WIKI_EXTRA:-}" ]; then
+    if [ ! -d "$WIKI_EXTRA" ]; then echo "WIKI_EXTRA is not a directory: $WIKI_EXTRA" >&2; exit 1; fi
+    cp -R "$WIKI_EXTRA" "$stage/wiki-extra"
+fi
 # Public documentation source must remain readable after a global/sudo install,
 # independent of mktemp's0700 default or the installer's restrictive umask.
 # This normalization applies only to the packaged bundle, never runtime state.

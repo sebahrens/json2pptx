@@ -230,7 +230,7 @@ endif
 install-wiki:
 	@echo "==> Installing llm-wiki companion documentation..."
 	@mkdir -p -m 0755 "$(PREFIX)/bin" "$(PREFIX)/share"
-	@sh scripts/stage-wiki.sh "$(PREFIX)/share/json2pptx"
+	@WIKI_EXTRA="$(WIKI_EXTRA)" sh scripts/stage-wiki.sh "$(PREFIX)/share/json2pptx"
 	@cp scripts/wiki.sh "$(PREFIX)/bin/json2pptx-wiki.new" && chmod 0755 "$(PREFIX)/bin/json2pptx-wiki.new" && mv -f "$(PREFIX)/bin/json2pptx-wiki.new" "$(PREFIX)/bin/json2pptx-wiki"
 	@echo "    Install an llm-wiki engine (0.5.x or 1.x), then connect json2pptx-wiki serve as a companion MCP."
 

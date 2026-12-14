@@ -137,6 +137,12 @@ func Suggest(name string, maxResults int) []string {
 			cands = append(cands, cand{full: "filled:" + base, dist: 0})
 		}
 		addSet("filled", filled, true)
+		// Installed extra sets: a bare name that exists only there resolves to
+		// nothing, so its qualified form ranks (distance 0) like the filled hint.
+		for _, s := range Sets()[2:] {
+			names, _ := List(s)
+			addSet(s, names, true)
+		}
 	case set == "outline":
 		addSet("outline", outline, true)
 	case set == "filled":

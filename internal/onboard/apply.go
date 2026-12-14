@@ -86,6 +86,31 @@ func Check(layouts []types.LayoutMetadata, md *types.TemplateMetadata) CheckResu
 	return res
 }
 
+// WriteMetadataSidecar writes layoutHints into the metadata sidecar at path
+// (<template>.metadata.json), in the shape of the embedded metadata part and
+// replacing only its layout_hints: every other key of an existing sidecar is
+// preserved. The template file is not touched, so a designer's file is used
+// unmodified (go-slide-creator-mewec, go-slide-creator-gj1lm).
+func WriteMetadataSidecar(path string, layoutHints map[string]types.LayoutHint) error {
+	raw, err := os.ReadFile(path) // #nosec G304 -- the caller's sidecar path
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	merged, err := mergeHints(raw, layoutHints)
+	if err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, merged, 0o644); err != nil { //nolint:gosec // reviewable sidecar
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
 // EmbedHints writes layoutHints into the template's metadata part and saves
 // the result to dst (dst may equal src: the file is replaced atomically). Every
 // other metadata key is preserved as authored; a template without a metadata

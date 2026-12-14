@@ -72,6 +72,44 @@ else
         done
     fi
 fi
+# Extra pages: a deployment overlay of Markdown pages (llm-wiki frontmatter)
+# searched beside the bundled pages in the same space. Directories, in order:
+# JSON2PPTX_WIKI_EXTRA_DIR (must exist), else the per-OS data directory's
+# wiki-extra (JSON2PPTX_DATA_DIR/wiki-extra, JSON2PPTX_HOME/data/wiki-extra,
+# ~/Library/Application Support/json2pptx/wiki-extra, %LOCALAPPDATA%/json2pptx/
+# wiki-extra, $XDG_DATA_HOME or ~/.local/share, then /json2pptx/wiki-extra;
+# the legacy ~/.json2pptx/wiki-extra when the per-OS one is not there), and the
+# wiki-extra directory `make install-wiki WIKI_EXTRA=<dir>` packaged beside the
+# bundle. Pages stay opaque; a path that collides with a bundled page, or one
+# extra directory with another, fails the launch.
+extra_dirs=''
+if [ -n "${JSON2PPTX_WIKI_EXTRA_DIR:-}" ]; then
+    if [ ! -d "$JSON2PPTX_WIKI_EXTRA_DIR" ]; then
+        echo "JSON2PPTX_WIKI_EXTRA_DIR is not a directory: $JSON2PPTX_WIKI_EXTRA_DIR" >&2
+        exit 1
+    fi
+    extra_dirs=$JSON2PPTX_WIKI_EXTRA_DIR
+else
+    if [ -n "${JSON2PPTX_DATA_DIR:-}" ]; then
+        user_extra=$JSON2PPTX_DATA_DIR/wiki-extra
+    elif [ -n "${JSON2PPTX_HOME:-}" ]; then
+        user_extra=$JSON2PPTX_HOME/data/wiki-extra
+    else
+        case "$(uname -s 2>/dev/null)" in
+            Darwin) user_extra="$HOME/Library/Application Support/json2pptx/wiki-extra" ;;
+            MINGW*|MSYS*|CYGWIN*) user_extra=${LOCALAPPDATA:-"$HOME/AppData/Local"}/json2pptx/wiki-extra ;;
+            *) user_extra=${XDG_DATA_HOME:-"$HOME/.local/share"}/json2pptx/wiki-extra ;;
+        esac
+        if [ ! -d "$user_extra" ] && [ -d "$HOME/.json2pptx/wiki-extra" ]; then
+            user_extra="$HOME/.json2pptx/wiki-extra"
+        fi
+    fi
+    if [ -d "$user_extra" ]; then extra_dirs=$user_extra; fi
+fi
+if [ -d "$source_root/wiki-extra" ]; then
+    extra_dirs="${extra_dirs:+$extra_dirs
+}$source_root/wiki-extra"
+fi
 mkdir -p "$state_dir"
 state_dir=$(CDPATH='' cd -- "$state_dir" && pwd)
 repo_root="$state_dir/repository"
@@ -134,6 +172,53 @@ cleanup_refresh() {
     rmdir "$refresh_lock" 2>/dev/null || true
 }
 trap cleanup_refresh EXIT HUP INT TERM
+# Overlay the extra pages onto the runtime copy (after the bundled pages, which
+# this never touches). Pages copied by an earlier run are listed in a manifest,
+# so a page removed from the extra directory disappears here too, and anything
+# else already under wiki/ is a collision. Skipped when nothing changed.
+extra_manifest="$repo_root/.json2pptx-wiki-extra-files"
+extra_stamp="$repo_root/.json2pptx-wiki-extra-fingerprint"
+tab=$(printf '\t')
+sync_extra_pages() {
+    plan=$(mktemp "$state_dir/.extra-plan.XXXXXX")
+    printf '%s\n' "$extra_dirs" | while IFS= read -r dir; do
+        [ -n "$dir" ] || continue
+        (cd "$dir" && find . -type f -name '*.md' -print | LC_ALL=C sort) | while IFS= read -r rel; do
+            printf '%s\t%s\n' "${rel#./}" "$dir/${rel#./}"
+        done
+    done > "$plan"
+    stamp=$(while IFS="$tab" read -r rel src; do printf '%s ' "$rel"; cksum < "$src"; done < "$plan" | cksum | awk '{print $1 ":" $2}')
+    if [ "$stamp" = "$(cat "$extra_stamp" 2>/dev/null || true)" ]; then rm -f "$plan"; return 0; fi
+    duplicate=$(cut -f1 "$plan" | LC_ALL=C sort | uniq -d | head -n 1)
+    if [ -n "$duplicate" ]; then
+        rm -f "$plan"
+        echo "Extra wiki page '$duplicate' exists in more than one extra directory; rename one." >&2
+        return 1
+    fi
+    while IFS="$tab" read -r rel src; do
+        if [ -e "$repo_root/wiki/$rel" ] && ! grep -Fxq -- "$rel" "$extra_manifest" 2>/dev/null; then
+            rm -f "$plan"
+            echo "Extra wiki page '$rel' collides with a bundled page; rename it." >&2
+            return 1
+        fi
+    done < "$plan"
+    if [ -f "$extra_manifest" ]; then
+        while IFS= read -r old; do
+            rm -f "$repo_root/wiki/$old"
+            old_dir=$(dirname -- "$old")
+            if [ "$old_dir" != . ]; then (cd "$repo_root/wiki" && rmdir -p "$old_dir" 2>/dev/null) || true; fi
+        done < "$extra_manifest"
+    fi
+    : > "$extra_manifest"
+    while IFS="$tab" read -r rel src; do
+        mkdir -p "$(dirname -- "$repo_root/wiki/$rel")"
+        cp "$src" "$repo_root/wiki/$rel"
+        printf '%s\n' "$rel" >> "$extra_manifest"
+    done < "$plan"
+    printf '%s\n' "$stamp" > "$extra_stamp"
+    rm -f "$plan"
+}
+sync_extra_pages || exit 1
 cat > "$settings" <<'CONFIG'
 [ingest]
 auto_commit = false
