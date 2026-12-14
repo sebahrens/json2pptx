@@ -40,6 +40,15 @@ func TakeawayBandBudget(slide deckinput.SlideInput, layouts []types.LayoutMetada
 		Bounds:   types.BoundingBox{Width: textWidth, Height: height},
 		FontSize: tokens.TypeScaleSubheadHPt,
 	}, slide.Takeaway)
+	// The frame's two-line band is sized for two lines of 14pt plus the band's
+	// own padding; the generic text budget above also takes a template inset
+	// off it and rounded a band that holds two lines down to one, refusing a
+	// two-line takeaway the band carries (go-slide-creator-8n3ai).
+	twoLinesPt := float64(patterns.TakeawayMaxLines)*patterns.TakeawaySizePt*1.2 + 2*patterns.TakeawayPadPt + 2
+	if budget.MaxLines < patterns.TakeawayMaxLines && float64(band.CY) >= twoLinesPt*types.EMUPerPoint {
+		perLine := budget.MaxChars / max(budget.MaxLines, 1)
+		budget.MaxLines, budget.MaxChars = patterns.TakeawayMaxLines, perLine*patterns.TakeawayMaxLines
+	}
 	return band.CY, textWidth, budget
 }
 

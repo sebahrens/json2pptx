@@ -297,6 +297,14 @@ func TestTakeawayRepetitiveAdvisory(t *testing.T) {
 	if n != 1 || d.Severity != diagnostics.SeverityInfo || d.Path != "slides" || d.Details["band_slides"] != 3 {
 		t.Errorf("heavy deck: %d notes, %+v", n, d)
 	}
+	// The finding carries the patch: three band slides of four keep two, so
+	// the last one goes.
+	if patch, _ := d.Details["patch"].([]map[string]any); len(patch) != 1 || patch[0]["op"] != "remove" || patch[0]["path"] != "/slides/2/takeaway" {
+		t.Errorf("heavy deck patch = %v, want remove /slides/2/takeaway", d.Details["patch"])
+	}
+	if d.Fix == nil || d.Fix.Kind != "remove_field" {
+		t.Errorf("heavy deck fix = %+v, want remove_field", d.Fix)
+	}
 
 	// Half or fewer: nothing.
 	if n, _ := count(

@@ -26,9 +26,11 @@ type nextStepsAction struct {
 
 // nextStepsValues is the next-steps pattern's values object.
 type nextStepsValues struct {
-	Actions        []nextStepsAction `json:"actions"`
-	Decisions      []string          `json:"decisions,omitempty"`
-	DecisionsLabel string            `json:"decisions_label,omitempty"`
+	Actions   []nextStepsAction `json:"actions"`
+	Decisions []string          `json:"decisions,omitempty"`
+	// The labels are pointers: an authored empty string hides the header.
+	DecisionsLabel *string `json:"decisions_label,omitempty"`
+	ActionsLabel   *string `json:"actions_label,omitempty"`
 	// DecisionDetails is the supporting line of each decision, by position.
 	DecisionDetails []string `json:"decision_details,omitempty"`
 }
@@ -99,7 +101,7 @@ func compileNextStepsFallback(in Input, v nextStepsValues) (*deckinput.SlideInpu
 		}
 		bullets = append(bullets, line)
 	}
-	label := firstNonEmpty(v.DecisionsLabel, "Decision requested")
+	label := firstNonEmpty(ptrString(v.DecisionsLabel), "Decision requested")
 	for i, d := range v.Decisions {
 		if i < len(v.DecisionDetails) && v.DecisionDetails[i] != "" {
 			d += " — " + v.DecisionDetails[i]
@@ -160,8 +162,36 @@ func nextStepsPayload(body map[string]any) nextStepsValues {
 			}
 		}
 	}
-	v.DecisionsLabel = strField(body, "decisions_label")
+	v.DecisionsLabel = labelField(body, "decisions_label")
+	v.ActionsLabel = labelField(body, "actions_label")
 	return v
+}
+
+func ptrString(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+// labelField reads a header label: nil when the key is absent, a pointer to
+// the text (possibly empty, which hides the header) when it is a string.
+func labelField(body map[string]any, key string) *string {
+	raw, ok := body[key].(string)
+	if !ok {
+		return nil
+	}
+	raw = strings.TrimSpace(raw)
+	return &raw
+}
+
+// nextStepsDecisionsLabel is the decisions header of a bulleted list: the
+// authored label, or "Decisions requested" when none was written.
+func nextStepsDecisionsLabel(v nextStepsValues) string {
+	if v.DecisionsLabel != nil && *v.DecisionsLabel != "" {
+		return *v.DecisionsLabel
+	}
+	return "Decisions requested"
 }
 
 // NextStepsPattern returns "next-steps" when the payload compiles to the

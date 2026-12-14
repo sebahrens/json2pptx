@@ -4201,7 +4201,7 @@ The deck's takeaways read as one repeated device.
 
 - **Severity:** review
 - **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
-- **Action:** Drop the takeaway where the title already says it; keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
+- **Action:** Apply details.patch (remove ops for /slides/N/takeaway) or fix.params.paths: it drops each takeaway that repeats its title, then enough band takeaways to leave at most half the content slides with one. Keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
 
 ### `SEMANTIC_TITLE_COUNT`
 

@@ -655,7 +655,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"lead":                {typ: "string", enum: []string{"actions", "decisions"}, desc: "decisions: the decisions are the main element (default when there are decisions and at most one action, as many decisions as actions, or over three); actions keeps the action table first."},
 		"decisions_requested": textList("Alias for decisions."),
 		"asks":                textList("Alias for decisions."),
-		"decisions_label":     strField("Band label (default \"Decisions requested\")."),
+		"decisions_label":     strField("Label over the decision cards (default \"Decisions requested\"); empty hides it."),
+		"actions_label":       strField("Header of the action table (default \"Action\"); empty hides it."),
 		"takeaway":            strField("Optional so-what line."),
 	}, compositionFields()), universalFields()),
 	KindClosing: withFields(map[string]payloadField{

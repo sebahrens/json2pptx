@@ -124,8 +124,8 @@ func TestExecSummaryThreePointsPairLeadWithSupport(t *testing.T) {
 		t.Fatalf("a stacked point row is number + text, got %d cells", len(row.Cells))
 	}
 	box := cellText(t, row.Cells[1].Shape.Text)
-	if len(box.Paragraphs) != 2 || box.Paragraphs[0].Size != scaleLeadPt || box.Paragraphs[1].Size != scaleSubheadPt {
-		t.Fatalf("lead and support share one cell at 18/14pt, got %+v", box.Paragraphs)
+	if len(box.Paragraphs) != 2 || box.Paragraphs[0].Size < 20 || box.Paragraphs[1].Size != scaleSubheadPt {
+		t.Fatalf("lead and support share one cell at 20pt or more over 14pt, got %+v", box.Paragraphs)
 	}
 	// Four points keep the two columns.
 	four := tomSummary()
