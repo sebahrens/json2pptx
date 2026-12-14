@@ -38,7 +38,7 @@ message is that number, "slide index N" is 0-based).
   `min_composition_score` | `max_problem_slides_pct`) and
   `evidence.counted[] {code, path}` name the advisories to clear.
 - Composition faults cost 25 points on their slide and count toward
-  `max_problem_slides_pct`; none blocks alone, many fail the gate.
+  `max_problem_slides_pct` (decks under 12 slides need 5 problem slides to fail it); an approved `submit_visual_review` clears judgement blockers (TYPE_HIERARCHY_FLAT, TITLE_*, SPARSE_*, DECK_MONOTONY).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
   `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny area): `swap_layout` `blank-title`.
   `CONTENT_OVER_CHROME`: content crosses footer/logo/page art; `set_max_height_pct`.
