@@ -15,7 +15,7 @@ import (
 // slide. One convention avoids both.
 
 const (
-	// SourceNoteSizePt is the one size a source line is set in: 9pt, the
+	// SourceNoteSizePt is the one size a source line is set in: 10pt, the
 	// footnote step of the type scale (go-slide-creator-cuszt).
 	//
 	// On a generated slide every source — slide.source and the values.source

@@ -55,7 +55,11 @@ func TestComposeTableOverTextIsBalanced(t *testing.T) {
 		t.Fatalf("rows = %d, want pane, two seam halves, pane", len(merged.Rows))
 	}
 	axisPt := float64(ctx.LayoutBounds.Height) / types.EMUPerPoint
-	if seam := (merged.Rows[1].Height + merged.Rows[2].Height) / 100 * axisPt; seam <= composeGapPt(c, ctx)+1 {
+	// The slack is shared by the gap above the block, the seam and the gap
+	// below it: it only widens the seam past the default gap when each third
+	// of it is wider than that gap (a grown table leaves a few points).
+	widens := axisPt*(100-sum)/100/3 > composeGapPt(c, ctx)+1
+	if seam := (merged.Rows[1].Height + merged.Rows[2].Height) / 100 * axisPt; widens && seam <= composeGapPt(c, ctx)+1 {
 		t.Errorf("seam = %.1fpt, want the slack spread over it (more than the %.1fpt default)", seam, composeGapPt(c, ctx))
 	}
 	for _, i := range []int{0, 3} {

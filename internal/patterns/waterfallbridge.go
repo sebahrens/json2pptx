@@ -732,8 +732,11 @@ func waterfallBarAreaPtAt(ctx ExpandContext, barPct float64) float64 {
 // third of their height, and the label is reported instead.
 const wbLabelRowMaxPct = 30.0
 
-// wbLabelRowGrowMaxPct is the label band a grown type step may take.
-const wbLabelRowGrowMaxPct = 22.0
+// wbLabelRowGrowMaxPct is the label band a grown type step may take. The band
+// is measured with the cell's text insets, so two lines at 14pt need about
+// 66pt, a quarter of a typical 270pt chart area: at 22% they never fitted and
+// the bridge stayed at 12pt (Wave 21, go-slide-creator-7fn58).
+const wbLabelRowGrowMaxPct = 25.0
 
 // waterfallLabelRowPct is the label band's share of the content height: the
 // default band, or what the longest wrapped label needs, up to

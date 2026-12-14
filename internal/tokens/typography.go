@@ -108,9 +108,9 @@ const (
 	BodyTextMinHPt      = 1100
 	DenseBodyTextMinHPt = 1000
 
-	// SourceLineHPt is the engine-rendered slide source line (9pt italic,
+	// SourceLineHPt is the engine-rendered slide source line (10pt italic,
 	// muted). It is chrome, not an authoring size.
-	SourceLineHPt = 900
+	SourceLineHPt = 1000
 )
 
 // Point mirrors of the type-scale steps, for pattern code that sizes text in
