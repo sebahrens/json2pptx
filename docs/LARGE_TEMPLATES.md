@@ -52,7 +52,13 @@ policy, and layouts bound to semantic kinds. Nothing in it is required.
    writes `layout_hints` into `ppt/go-slide-creator-metadata.json` (other
    metadata keys are kept) and re-validates it. A stale key, an alias that
    collides with a canonical id, a duplicate slot name or any other
-   contradiction is `TEMPLATE_LAYOUT_HINT_INVALID`.
+   contradiction is `TEMPLATE_LAYOUT_HINT_INVALID`. `--apply` refuses (exit 2,
+   nothing embedded) while any layout is still listed under `unclassified` or
+   `to review`: review it, or pass `--accept-unreviewed` to embed the draft as
+   it stands (the summary then warns, and the entries stay unreviewed). Add
+   `--output branded.pptx` to write the result to a new file and leave the
+   designer's original untouched; on Windows a replace that fails because
+   PowerPoint has the file open is retried once, then the lock is named.
 5. **Gate it.** Template build pipelines run
    `json2pptx onboard-template <template> --check` (exit non-zero when a layout
    is undescribed or the catalog names a layout that is gone) and

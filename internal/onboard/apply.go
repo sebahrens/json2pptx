@@ -8,8 +8,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -153,9 +155,31 @@ func EmbedHints(src, dst string, layoutHints map[string]types.LayoutHint) error 
 		_ = os.Remove(tmpName)
 		return err
 	}
-	if err := os.Rename(tmpName, dst); err != nil {
+	if err := renameReplace(tmpName, dst); err != nil {
 		_ = os.Remove(tmpName)
 		return err
+	}
+	return nil
+}
+
+// renameRetryDelay is the pause before the one retry of a failed replace.
+var renameRetryDelay = 500 * time.Millisecond
+
+// renameReplace moves tmp over dst. On Windows a rename onto an open file
+// fails while PowerPoint (or a sync client) holds it, so it is retried once
+// after a short delay and the error then names the lock as the likely cause.
+func renameReplace(tmp, dst string) error {
+	return renameReplaceOn(runtime.GOOS, os.Rename, tmp, dst)
+}
+
+func renameReplaceOn(goos string, rename func(a, b string) error, tmp, dst string) error {
+	err := rename(tmp, dst)
+	if err == nil || goos != "windows" {
+		return err
+	}
+	time.Sleep(renameRetryDelay)
+	if err = rename(tmp, dst); err != nil {
+		return fmt.Errorf("replace %s: %w (another process, usually PowerPoint or a sync client, has the file open: close it, or write elsewhere with --output)", dst, err)
 	}
 	return nil
 }
