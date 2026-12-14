@@ -553,6 +553,13 @@ func excludedTagsFor(layoutID string) []string {
 // canonical-role classification. See the original template_check.go comment
 // for the rationale behind the three-tier fallback.
 func findMandatoryLayout(layouts []types.LayoutMetadata, ml MandatoryLayout) (bool, types.LayoutMetadata) {
+	// The layout generation binds for the role comes first, so template-check
+	// names the layout a deck gets (go-slide-creator-mbyvl).
+	if name := generationRoleName(ml.Role); name != "" {
+		if l, _ := layoutpkg.ResolveCanonicalLayout(layouts, name); l != nil {
+			return true, *l
+		}
+	}
 	for _, l := range layouts {
 		lowerName := strings.ToLower(l.Name)
 		for _, name := range ml.Names {
@@ -583,6 +590,28 @@ func findMandatoryLayout(layouts []types.LayoutMetadata, ml MandatoryLayout) (bo
 	}
 
 	return false, types.LayoutMetadata{}
+}
+
+// generationRoleName is the canonical layout name generation resolves a
+// mandatory role through, or "" for a role without one.
+func generationRoleName(role string) string {
+	switch role {
+	case CanonicalRoleTitleSlide:
+		return "title"
+	case CanonicalRoleOneContent:
+		return "content"
+	case CanonicalRoleTwoContent:
+		return "two-column"
+	case CanonicalRoleSectionDivider:
+		return "section"
+	case CanonicalRoleBlank:
+		return "blank-canvas"
+	case CanonicalRoleBlankTitle:
+		return "blank-title"
+	case CanonicalRoleClosing:
+		return "closing"
+	}
+	return ""
 }
 
 // mandatoryRoleFor maps a MandatoryLayout entry to the canonical role name
