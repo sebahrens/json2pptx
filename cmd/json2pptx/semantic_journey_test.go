@@ -432,6 +432,21 @@ func (a *journeyAgent) apply(f diagnostics.Finding) {
 			slide["title"] = title
 		}
 
+	case "TITLE_ORPHAN":
+		// The finding hands over the title with the non-breaking space already
+		// where its wrap broke (W14ORPHAN): one step, no rewording.
+		paths := pathsOf(f)
+		suggested, _ := params["suggested_title"].([]any)
+		if one, ok := params["suggested_title"].(string); ok {
+			suggested = []any{one}
+		}
+		if len(suggested) != len(paths) {
+			a.t.Fatalf("TITLE_ORPHAN at %v carries %d suggested titles: %+v", paths, len(suggested), params)
+		}
+		for i, p := range paths {
+			a.set(p, suggested[i])
+		}
+
 	case "DATA_WITHOUT_SOURCE":
 		meta, _ := a.spec["meta"].(map[string]any)
 		meta["source"] = journeyCopy.source

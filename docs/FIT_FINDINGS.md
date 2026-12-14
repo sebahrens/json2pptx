@@ -3078,7 +3078,14 @@ A one-word last line is judged on the title as generation writes it: at the
 layout title's own width, size and font, and not reported when generation's
 line balancing (a right margin on the title) already repairs it. When the
 template's title font is not installed on the host, the measure is a
-substituted face and the coarser check applies.
+substituted face and the coarser check applies; that check adds the title's
+own letter spacing (`spc`, e.g. modern's 3pt) to every glyph, since a tracked
+title wraps earlier than its bare glyph widths say. When a non-breaking space
+between the last two words (or between a number and its unit) repairs the wrap,
+the finding carries it: `fix.params.suggested_title` (a DeckSpec finding:
+`remediation.primary.params.suggested_title`) is the heading with that space in
+place, so an agent applies the repair by setting the title to it. Not offered
+for all-caps titles or a multi-paragraph heading, where the agent rewrites.
 
 ### `DETACHED_LABEL`
 
