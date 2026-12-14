@@ -146,9 +146,10 @@ Use live tool schemas for automation while reconciling a version mismatch.
 ## Render cache location
 
 The Go renderer stores reusable slide images under
-`os.UserCacheDir()/json2pptx-render`; `JSON2PPTX_RENDER_CACHE_DIR` selects an
-explicit cache directory for an isolated server. If the operating system has no
-user cache directory, the renderer uses a private temporary directory. This is
+`<cache>/render` (`<cache>` is the per-OS json2pptx cache root, moved by
+`JSON2PPTX_CACHE_DIR`; `json2pptx paths --kind cache` prints it);
+`JSON2PPTX_RENDER_CACHE_DIR` selects an explicit cache directory for an isolated
+server. If the operating system has no user cache directory, the renderer uses a private temporary directory. This is
 separate from the companion wiki's state and search index.
 
 The cache must be owned by the current user, private and not a symlink. On

@@ -295,3 +295,34 @@ func Config(sub string) []Candidate { return Dirs(KindConfig, sub, "") }
 func Data(sub string) []Candidate   { return Dirs(KindData, sub, "") }
 func Cache(sub string) []Candidate  { return Dirs(KindCache, sub, "") }
 func State(sub string) []Candidate  { return Dirs(KindState, sub, "") }
+
+// CacheSub returns the directory <cache root>/<sub> for the running process:
+// JSON2PPTX_CACHE_DIR, JSON2PPTX_HOME, else the per-OS cache root, each + sub.
+// It returns "" when no home directory can be resolved.
+func CacheSub(sub string) string { return Current().CacheSub(sub) }
+
+// CacheSub is CacheSub for an explicit Env.
+func (e Env) CacheSub(sub string) string {
+	if c, ok := WriteTarget(e.Dirs(KindCache, sub, "")); ok {
+		return c.Path
+	}
+	return ""
+}
+
+// LegacyRenderCacheLeaf is the old render cache folder, a sibling of the cache
+// root (os.UserCacheDir()/json2pptx-render).
+const LegacyRenderCacheLeaf = "json2pptx-render"
+
+// RemoveLegacyRenderCache deletes the old <os.UserCacheDir()>/json2pptx-render
+// folder, and only that exact folder. Errors are ignored.
+func RemoveLegacyRenderCache() {
+	removeLegacyRenderCacheIn(os.UserCacheDir)
+}
+
+func removeLegacyRenderCacheIn(userCacheDir func() (string, error)) {
+	root, err := userCacheDir()
+	if err != nil || root == "" {
+		return
+	}
+	_ = os.RemoveAll(filepath.Join(root, LegacyRenderCacheLeaf))
+}

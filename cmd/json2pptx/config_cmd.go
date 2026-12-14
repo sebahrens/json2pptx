@@ -68,6 +68,7 @@ func slashDeploymentReport(rep deploymentReport, home string) deploymentReport {
 	out.IconSets = list(rep.IconSets)
 	out.FontDirs = list(rep.FontDirs)
 	out.SkillDirs = list(rep.SkillDirs)
+	out.CacheRoot = setting(rep.CacheRoot)
 	out.DefaultTemplate = setting(rep.DefaultTemplate)
 	out.ToolProfile = setting(rep.ToolProfile)
 	out.AgentNotes = setting(rep.AgentNotes)
@@ -117,6 +118,7 @@ func writeDeploymentText(w io.Writer, rep deploymentReport) error {
 	group("asset roots:", rep.AssetRoots)
 	group("icon sets:", rep.IconSets)
 	group("font dirs:", rep.FontDirs)
+	line("cache root:", rep.CacheRoot)
 	for i, t := range rep.Tools {
 		l := ""
 		if i == 0 {

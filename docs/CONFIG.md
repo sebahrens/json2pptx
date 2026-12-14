@@ -129,6 +129,14 @@ change for them.
   `%LOCALAPPDATA%\json2pptx`, `$XDG_CACHE_HOME|~/.cache` + `json2pptx`. A
   pre-existing `~/.cache/json2pptx/layout-previews` is still used until the new
   directory exists.
+- One cache root: the render cache (`<cache>/render`) and the extracted
+  template previews (`<cache>/template-previews`) sit beside the layout previews,
+  so `JSON2PPTX_CACHE_DIR` (or `JSON2PPTX_HOME/cache`) moves all three;
+  `JSON2PPTX_RENDER_CACHE_DIR` still overrides the render cache alone. The old
+  `<os user cache dir>/json2pptx-render` folder is deleted on first use (that
+  exact folder only; errors ignored). `json2pptx paths --kind cache` and
+  `json2pptx config show` (`cache_root`, also in `get_capabilities.deployment`)
+  report the root. Cache keys and contents are unchanged.
 
 ## Fonts
 
