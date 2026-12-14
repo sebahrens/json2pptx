@@ -35,6 +35,34 @@ func SetSearchPath(dirs func() []string, cacheDir func() string) {
 	searchPath.dirs, searchPath.cacheDir = dirs, cacheDir
 }
 
+// pinnedDirs are the deployment-supplied font directories: the subset of the
+// search path a deployment controls (not the OS font directories).
+var pinnedDirs struct {
+	mu  sync.Mutex
+	fn  func() []string
+	val []string
+	set bool
+}
+
+// SetPinnedDirs registers the function returning the pinned font directories:
+// those a deployment ships its own fonts in. A face resolved from a file under
+// one of them is HostIndependent. The function runs once, lazily.
+func SetPinnedDirs(fn func() []string) {
+	pinnedDirs.mu.Lock()
+	defer pinnedDirs.mu.Unlock()
+	pinnedDirs.fn, pinnedDirs.val, pinnedDirs.set = fn, nil, false
+}
+
+// PinnedDirs returns the pinned font directories (nil when none registered).
+func PinnedDirs() []string {
+	pinnedDirs.mu.Lock()
+	defer pinnedDirs.mu.Unlock()
+	if !pinnedDirs.set && pinnedDirs.fn != nil {
+		pinnedDirs.val, pinnedDirs.set = pinnedDirs.fn(), true
+	}
+	return append([]string(nil), pinnedDirs.val...)
+}
+
 // SearchDirs returns the directories the font index was built from, or nil
 // when no search path is registered or the index is not built yet.
 func SearchDirs() []string {
@@ -61,12 +89,26 @@ func ensureIndex() {
 		if err := canvas.CacheSystemFonts(file, dirs); err != nil && file != "" {
 			// A broken cache file must not hide fonts: rescan without it.
 			_ = os.Remove(file)
-			_ = canvas.CacheSystemFonts("", dirs)
+			scanWithoutCache(dirs)
+		} else if err != nil {
+			scanWithoutCache(dirs) // caching disabled: canvas cannot save to ""
 		}
 		searchPath.mu.Lock()
 		searchPath.active = dirs
 		searchPath.mu.Unlock()
 	})
+}
+
+// scanWithoutCache indexes dirs through a throwaway cache file: canvas only
+// installs a scan it could save, so an empty file name leaves the index unset
+// and every lookup falls back to the library's default directories.
+func scanWithoutCache(dirs []string) {
+	tmp, err := os.MkdirTemp("", "fontindex-")
+	if err != nil {
+		return
+	}
+	defer func() { _ = os.RemoveAll(tmp) }()
+	_ = canvas.CacheSystemFonts(filepath.Join(tmp, "index.bin"), dirs)
 }
 
 const indexPrefix = "fontindex-"

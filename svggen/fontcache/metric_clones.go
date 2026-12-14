@@ -1,6 +1,7 @@
 package fontcache
 
 import (
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
@@ -127,19 +128,65 @@ func MetricClone(name string) string {
 	return ""
 }
 
-// HostIndependent reports whether name measures the same on every host: an
-// embedded original (Lora, Poppins Light), or a family whose exact metric
-// twin is embedded (Calibri -> Carlito, Arial -> Liberation Sans). Any other
-// family resolves to whatever the host has installed, so a measurement whose
-// result is written into the file — the autofit shrink a writer stores —
-// must not use it (go-slide-creator-ohhb2).
+// HostIndependent reports whether name measures the same on every host that
+// ships the same files: an embedded original (Lora, Poppins Light), a family
+// whose exact metric twin is embedded (Calibri -> Carlito, Arial -> Liberation
+// Sans), or a family whose face (its own, or its exact font_map twin) resolves
+// from a file under a pinned font directory (JSON2PPTX_FONT_DIRS, fonts.dirs,
+// the data fonts directory; see SetPinnedDirs). A face resolved from the OS
+// font directories is host-dependent: whatever the host has installed answers.
+// A measurement whose result is written into the file (the autofit shrink a
+// writer stores) may only use a host-independent face
+// (go-slide-creator-ohhb2, go-slide-creator-26hrr).
 func HostIndependent(name string) bool {
 	switch strings.TrimSpace(name) {
 	case "Lora", "Poppins Light":
 		return true
 	}
 	a, ok := LookupAlias(name)
-	return ok && a.Exact && (a.Family == "Carlito" || a.Family == "Liberation Sans")
+	if ok && a.Exact && embeddedFamily(a.Family) {
+		return true
+	}
+	return pinnedFace(name, a, ok)
+}
+
+// pinnedFace reports whether the face Resolve would measure name with is a file
+// under a pinned directory: name itself when the index has it, else the exact
+// alias family. A near-match alias is a stand-in and never qualifies.
+func pinnedFace(name string, a Alias, hasAlias bool) bool {
+	dirs := PinnedDirs()
+	if len(dirs) == 0 || strings.TrimSpace(name) == "" {
+		return false
+	}
+	ensureIndex()
+	if file, found := canvas.FindSystemFont(strings.TrimSpace(name), canvas.FontRegular); found {
+		return underAny(file, dirs)
+	}
+	if hasAlias && a.Exact && !embeddedFamily(a.Family) {
+		if file, found := canvas.FindSystemFont(a.Family, canvas.FontRegular); found {
+			return underAny(file, dirs)
+		}
+	}
+	return false
+}
+
+func embeddedFamily(family string) bool {
+	switch family {
+	case "Carlito", "Liberation Sans", "Lora", "Poppins Light":
+		return true
+	}
+	return false
+}
+
+// underAny reports whether file lies inside one of dirs.
+func underAny(file string, dirs []string) bool {
+	file = filepath.Clean(file)
+	for _, d := range dirs {
+		if rel, err := filepath.Rel(filepath.Clean(d), file); err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+			return true
+		}
+	}
+	return false
 }
 
 // Exact reports whether name is measured with its own face or a real metric

@@ -1,10 +1,51 @@
 package fontcache
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/svggen/fonts"
 	"github.com/tdewolff/canvas"
 )
+
+// go-slide-creator-26hrr: a face found under a pinned (deployment-supplied)
+// font directory is host independent; the same file under a directory that is
+// only on the search path (the OS fonts) is not; an exact font_map twin that
+// resolves from a pinned file makes its family host independent too.
+func TestHostIndependentFollowsPinnedFiles(t *testing.T) {
+	resetSearchPath(t)
+	t.Cleanup(func() { SetPinnedDirs(nil); SetConfigAliases(nil) })
+	pinned, osDir := t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(pinned, "carlito.ttf"), fonts.CarlitoRegular, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	SetSearchPath(func() []string { return []string{pinned, osDir} }, nil)
+
+	SetPinnedDirs(nil)
+	if HostIndependent("Carlito") {
+		t.Error("a face with no pinned directory must stay host dependent")
+	}
+	SetPinnedDirs(func() []string { return []string{osDir} })
+	if HostIndependent("Carlito") {
+		t.Error("a face outside the pinned directories must stay host dependent")
+	}
+	SetPinnedDirs(func() []string { return []string{pinned} })
+	if !HostIndependent("Carlito") {
+		t.Error("a face from a pinned directory must be host independent")
+	}
+	if HostIndependent("Brand Sans") {
+		t.Error("an unmapped, uninstalled family must stay host dependent")
+	}
+	SetConfigAliases(map[string]Alias{"Brand Sans": {Family: "Lora", Exact: true}})
+	if !HostIndependent("Brand Sans") {
+		t.Error("an exact font_map twin that is embedded must be host independent")
+	}
+	SetConfigAliases(map[string]Alias{"Brand Sans": {Family: "Carlito"}})
+	if HostIndependent("Brand Sans") {
+		t.Error("a near-match alias is a stand-in, never host independent")
+	}
+}
 
 func TestHostIndependent(t *testing.T) {
 	for name, want := range map[string]bool{
