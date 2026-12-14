@@ -2120,7 +2120,7 @@ on a criterion no single finding accounts for: the structural score is under
 `min_score`, more than `max_topic_title_pct` of the slides lack an action
 title, the composition score is under `min_composition_score`, or more than
 `max_problem_slides_pct` of the slides carry findings. The message is the
-gate's own sentence followed by the advisories counted (the first six); every
+gate's own sentence (a score reason ends `(lost on: slide N (index i) CODE -points; ...)`, the three costliest findings) followed by the advisories counted (the first six); every
 other gate failure is carried by the finding that caused it
 (go-slide-creator-x9rhq). `evidence.criterion` names the criterion
 (`min_score`, `max_topic_title_pct`, `min_composition_score`,

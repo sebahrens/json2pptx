@@ -562,3 +562,26 @@ func TestQualityGateStorylineCriteria(t *testing.T) {
 		t.Errorf("an unsourced data slide failed the gate: %v", g.Reasons)
 	}
 }
+
+// A score under the floor names the findings that cost the points, with their
+// slide and code, so an agent can act on the deduction (go-slide-creator-1mvzr).
+func TestScoreGateReasonNamesTheDeduction(t *testing.T) {
+	findings := []patterns.FitFinding{
+		{ValidationError: patterns.ValidationError{Path: "/slides/3/shape_grid", Code: "pattern_overcrowded"}, Action: "review"},
+		{ValidationError: patterns.ValidationError{Path: "/slides/3/shape_grid", Code: patterns.ErrCodeTitleNotAction}, Action: "review"},
+	}
+	ds := ScoreFromFindings(findings, 4)
+	ds.OverallScore = 77
+	gate := EvaluateQualityGate(ds, findings, DefaultQualityGateCriteria())
+	if len(gate.Reasons) == 0 || !strings.HasPrefix(gate.Reasons[0], "score 77 < min_score 80") {
+		t.Fatalf("reasons = %v, want the score reason first", gate.Reasons)
+	}
+	for _, want := range []string{"slide 4 (index 3)", "pattern_overcrowded -"} {
+		if !strings.Contains(gate.Reasons[0], want) {
+			t.Errorf("reason %q does not name %q", gate.Reasons[0], want)
+		}
+	}
+	if got := ds.PerSlide[3].Findings[0].Points; got <= 0 {
+		t.Errorf("per_slide finding points = %d, want the weight it cost", got)
+	}
+}
