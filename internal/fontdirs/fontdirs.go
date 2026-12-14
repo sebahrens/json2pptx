@@ -112,6 +112,20 @@ func (e Env) Dirs() []Dir {
 	return out
 }
 
+// Pinned returns the existing directories a deployment controls: the
+// JSON2PPTX_FONT_DIRS, fonts.dirs and data-fonts entries, not the OS font
+// directories. A font found under one of them is the same on every host that
+// ships the same files (go-slide-creator-26hrr).
+func Pinned(dirs []Dir) []string {
+	var out []string
+	for _, d := range dirs {
+		if d.Exists && (d.Source == SourceEnv || d.Source == SourceConfig || d.Source == SourceData) {
+			out = append(out, d.Path)
+		}
+	}
+	return out
+}
+
 // Existing returns the paths of the directories that exist.
 func Existing(dirs []Dir) []string {
 	var out []string

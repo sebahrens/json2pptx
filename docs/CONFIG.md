@@ -41,7 +41,7 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | Key | Meaning |
 | --- | --- |
 | `assets.roots` | image-pack root directories, searched in order; replaced by `JSON2PPTX_ASSETS` when that is set. Default when unset: the `assets` directory of each data location (`json2pptx paths --kind assets`) |
-| `fonts.dirs` | extra font directories, scanned after `$JSON2PPTX_FONT_DIRS` and before the data, per-user and system font directories; see [Fonts](#fonts) |
+| `fonts.dirs` | extra font directories, scanned after `$JSON2PPTX_FONT_DIRS` and before the data, per-user and system font directories; see [Fonts](#fonts). A face found in them (or in the data fonts directory) is measured exactly and counts as host independent, so autofit and diagram measuring use it rather than the Liberation Sans stand-in |
 
 | `font_map` | which open face stands in for a family the host may not have: family -> `{family, exact, class, margin_pct}`; overlays the built-in alias table (Calibri -> Carlito, Cambria -> Caladea, Times New Roman -> Liberation Serif, ...). `JSON2PPTX_FONT_MAP` (a JSON object of the same shape) replaces it; a template's metadata `font_map` wins over both. See `docs/FIT_FINDINGS.md`, "Font stand-ins" |
 | `agent_notes.instructions` | text appended to the MCP `initialize` instructions; with `agent_notes.instructions_first: true` it is numbered step 0 of the quality workflow instead |

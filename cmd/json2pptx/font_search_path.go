@@ -19,6 +19,12 @@ func fontSearchDirs() []string {
 	return dirs
 }
 
+// pinnedFontDirs are the deployment-supplied font directories (not the OS ones):
+// a face resolved from them is host independent for fit measurement.
+func pinnedFontDirs() []string {
+	return fontdirs.Pinned(fontdirs.Current(config.FontDirs()).Dirs())
+}
+
 // fontIndexCacheDir holds the cached font index (a per-OS cache directory).
 func fontIndexCacheDir() string {
 	if w, ok := userdirs.WriteTarget(userdirs.Cache("fonts")); ok {
@@ -29,4 +35,7 @@ func fontIndexCacheDir() string {
 
 // The font index is built lazily, once, before the first system font lookup,
 // so the config file and --config are already in effect.
-func init() { fontcache.SetSearchPath(fontSearchDirs, fontIndexCacheDir) }
+func init() {
+	fontcache.SetSearchPath(fontSearchDirs, fontIndexCacheDir)
+	fontcache.SetPinnedDirs(pinnedFontDirs)
+}

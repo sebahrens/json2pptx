@@ -15,7 +15,7 @@ func registerMCPTools(s *server.MCPServer, mc *mcpConfig) {
 	noteStencilTemplatesDir(mc.templatesDir) // stencil fit checks find a pack beside a named template
 	addTool := func(s *server.MCPServer, tool mcp.Tool, handler server.ToolHandlerFunc) {
 		annotateTool(&tool)
-		s.AddTool(tool, handler)
+		s.AddTool(tool, withTemplateFontGate(handler))
 	}
 	addTool(s, mcpGenerateTool(), mc.handleGenerate)
 	addTool(s, mcpListTemplatesTool(), mc.handleListTemplates)
