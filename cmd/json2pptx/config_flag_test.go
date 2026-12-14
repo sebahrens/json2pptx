@@ -39,6 +39,7 @@ func TestHoistConfigFlag(t *testing.T) {
 // The reproduction of J2P-003: semantic render read config.Load("") and so never
 // saw a file; now a config in the user config directory is the effective one.
 func TestSemanticConfigLoadSeesUserConfig(t *testing.T) {
+	restoreDeploymentState(t)
 	testutil.IsolateUserDirs(t)
 	w, _ := userdirs.WriteTarget(userdirs.Config(""))
 	dir := w.Path

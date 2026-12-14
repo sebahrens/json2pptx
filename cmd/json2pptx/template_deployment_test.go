@@ -14,6 +14,23 @@ import (
 	"github.com/sebahrens/json2pptx/templates"
 )
 
+// restoreDeploymentState puts the process-level deployment state (--config,
+// --default-template, --templates-dir) back after the test. loadRunConfig and
+// the commands that parse those flags write it, and get_started reports a
+// non-default deployment, so a test that leaves it set changes the size and
+// text of every later get_started response in the same process.
+func restoreDeploymentState(t *testing.T) {
+	t.Helper()
+	deploymentState.mu.Lock()
+	configPath, defaultName, templatesDir := deploymentState.configPath, deploymentState.defaultName, deploymentState.templatesDir
+	deploymentState.mu.Unlock()
+	t.Cleanup(func() {
+		setDeploymentConfigPath(configPath)
+		setDeploymentDefaultTemplate(defaultName)
+		setDeploymentTemplatesDir(templatesDir)
+	})
+}
+
 // deploymentEnv isolates a test from the machine's directories, config and
 // templates variables, and resets the process-level deployment state the
 // command flags write to.
@@ -297,5 +314,30 @@ func TestCapabilitiesDeploymentSection(t *testing.T) {
 	}
 	if def, _ := capabilitiesFor(t, map[string]any{}); def.Deployment != nil {
 		t.Error("the default projection carries deployment")
+	}
+}
+
+// A test that loads a --config must not leave it behind: get_started appends a
+// "deployment" line while the process runs on a non-default deployment, which
+// made TestGetStartedDefaultIsSmallerThanVerbose and
+// TestDefaultProfileResponsesNameOnlyReachableTools fail in a full run only.
+func TestConfigLoadingTestsLeaveNoDeploymentStateBehind(t *testing.T) {
+	deploymentEnv(t)
+	polluters := map[string]func(*testing.T){
+		"TestRunJSONMode_InvalidConfig":                    TestRunJSONMode_InvalidConfig,
+		"TestLoadRunConfig_ConfigNotOverwrittenByDefaults": TestLoadRunConfig_ConfigNotOverwrittenByDefaults,
+		"TestLoadRunConfig_ExplicitFlagWins":               TestLoadRunConfig_ExplicitFlagWins,
+		"TestLoadRunConfig_EnvOverridesConfigFile":         TestLoadRunConfig_EnvOverridesConfigFile,
+		"TestLoadRunConfig_EnvAppliesWithoutConfigFile":    TestLoadRunConfig_EnvAppliesWithoutConfigFile,
+		"TestSemanticConfigLoadSeesUserConfig":             TestSemanticConfigLoadSeesUserConfig,
+	}
+	for name, run := range polluters {
+		t.Run(name, run)
+		deploymentState.mu.Lock()
+		leaked := deploymentState.configPath
+		deploymentState.mu.Unlock()
+		if leaked != "" {
+			t.Errorf("%s left --config %q set for the tests after it", name, leaked)
+		}
 	}
 }

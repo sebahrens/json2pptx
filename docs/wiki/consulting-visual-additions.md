@@ -72,7 +72,7 @@ for capability details and examples.
 | Type | Data |
 |---|---|
 | `mekko_chart` | `segments` 2–8 `{name, width, parts}`; positive width weights, each with 2–6 matching named `{name, value}` parts, nonnegative values and positive total. Width encodes segment scale; heights encode each segment's 100% composition. |
-| `combo_chart` | Shared `categories` 2–12, `bars` 1–3 named series, `lines` 1–2 named series, one finite nonnegative value per category, explicit `bar_unit` and `line_unit`. `secondary_axis: true` labels a separate right scale; `highlight` names a bar series. |
+| `combo_chart` | Shared `categories` 2–12 (the only required key) and `series` `[{name, values, type?: "bar"\|"line"}]` (1–3 bars, 1–2 lines; the older `bars` / `lines` lists work, not both), one finite value per category; optional `bar_unit` / `line_unit` label the axes. `secondary_axis: true` labels a separate right scale (required when the units differ); `highlight` names a bar series. |
 | `butterfly_chart` | `categories` 2–12 with `left` and `right` named series, finite nonnegative values; mirrored bars use one common scale and centred category labels. |
 
 Labels remain at 12pt or the frame is refused. Do not compress a full-size

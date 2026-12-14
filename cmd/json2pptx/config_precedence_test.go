@@ -21,6 +21,7 @@ func writeTempConfig(t *testing.T, yaml string) string {
 // overrides take effect even when no --config file is supplied (the CLI path
 // must go through Load(""), not start from DefaultConfig()).
 func TestLoadRunConfig_EnvAppliesWithoutConfigFile(t *testing.T) {
+	restoreDeploymentState(t)
 	t.Setenv("OUTPUT_DIR", "/env/output")
 	t.Setenv("TEMPLATES_DIR", "/env/templates")
 
@@ -40,6 +41,7 @@ func TestLoadRunConfig_EnvAppliesWithoutConfigFile(t *testing.T) {
 // values survive when the directory flags were not explicitly set (passed as
 // empty strings). Previously the non-empty default flag values clobbered them.
 func TestLoadRunConfig_ConfigNotOverwrittenByDefaults(t *testing.T) {
+	restoreDeploymentState(t)
 	path := writeTempConfig(t, "storage:\n  output_dir: /cfg/output\ntemplates:\n  dir: /cfg/templates\n")
 
 	cfg, err := loadRunConfig(path, "", "", false)
@@ -57,6 +59,7 @@ func TestLoadRunConfig_ConfigNotOverwrittenByDefaults(t *testing.T) {
 // TestLoadRunConfig_ExplicitFlagWins verifies that explicitly provided CLI
 // values (non-empty) override both config-file and environment values.
 func TestLoadRunConfig_ExplicitFlagWins(t *testing.T) {
+	restoreDeploymentState(t)
 	t.Setenv("OUTPUT_DIR", "/env/output")
 	t.Setenv("TEMPLATES_DIR", "/env/templates")
 	path := writeTempConfig(t, "storage:\n  output_dir: /cfg/output\ntemplates:\n  dir: /cfg/templates\n")
@@ -76,6 +79,7 @@ func TestLoadRunConfig_ExplicitFlagWins(t *testing.T) {
 // TestLoadRunConfig_EnvOverridesConfigFile verifies env > config-file precedence
 // is preserved (config.Load applies env overrides after parsing the file).
 func TestLoadRunConfig_EnvOverridesConfigFile(t *testing.T) {
+	restoreDeploymentState(t)
 	t.Setenv("OUTPUT_DIR", "/env/output")
 	path := writeTempConfig(t, "storage:\n  output_dir: /cfg/output\n")
 

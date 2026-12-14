@@ -1308,6 +1308,7 @@ func TestRunJSONMode_OutputAsFilePath(t *testing.T) {
 // Test for invalid config path
 
 func TestRunJSONMode_InvalidConfig(t *testing.T) {
+	restoreDeploymentState(t)
 	tmpDir := t.TempDir()
 	jsonPath := filepath.Join(tmpDir, "input.json")
 
