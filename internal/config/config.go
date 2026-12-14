@@ -23,6 +23,7 @@ type Config struct {
 	Images    ImageConfig     `yaml:"images"`
 	SVG       types.SVGConfig `yaml:"svg"`
 	Assets    AssetsConfig    `yaml:"assets"`
+	Fonts     FontsConfig     `yaml:"fonts"`
 
 	// File is the config file Load read ("" for defaults) and FileSource how it
 	// was found; neither is a YAML key.
@@ -146,6 +147,7 @@ func Load(path string) (Config, error) {
 			}
 			cfg.File, cfg.FileSource = path, d.Source
 			cfg.Assets.Roots = resolveRoots(cfg.Assets.Roots, filepath.Dir(path))
+			cfg.Fonts.Dirs = resolveFontDirs(cfg.Fonts.Dirs, filepath.Dir(path))
 		}
 	}
 

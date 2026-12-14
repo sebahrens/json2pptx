@@ -41,6 +41,7 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | Key | Meaning |
 | --- | --- |
 | `assets.roots` | image-pack root directories, searched in order; replaced by `JSON2PPTX_ASSETS` when that is set. Default when unset: the `assets` directory of each data location (`json2pptx paths --kind assets`) |
+| `fonts.dirs` | extra font directories, scanned after `$JSON2PPTX_FONT_DIRS` and before the data, per-user and system font directories; see [Fonts](#fonts) |
 
 Later features add their keys as new fields on `Config` (default template,
 font directories, tool paths, agent notes, ...); the loader and discovery do not
@@ -60,3 +61,45 @@ change for them.
   `%LOCALAPPDATA%\json2pptx`, `$XDG_CACHE_HOME|~/.cache` + `json2pptx`. A
   pre-existing `~/.cache/json2pptx/layout-previews` is still used until the new
   directory exists.
+
+## Fonts
+
+Text is measured and rendered with fonts found on a per-OS search path. Scanned
+in this order (existing directories only; `json2pptx paths --kind fonts` prints
+the whole list and which entries exist):
+
+1. `$JSON2PPTX_FONT_DIRS`, an OS path list (`;` on Windows, `:` elsewhere)
+2. `fonts.dirs` in the config file (a YAML list; `~`, `$VAR`, `%VAR%` allowed,
+   relative entries are relative to the file)
+3. the per-OS data fonts directory: Windows `%LOCALAPPDATA%\json2pptx\fonts`, macOS
+   `~/Library/Application Support/json2pptx/fonts`, Linux
+   `$XDG_DATA_HOME|~/.local/share/json2pptx/fonts`; then the legacy `~/.json2pptx/fonts`
+4. per-user OS font directories: Windows `%LOCALAPPDATA%\Microsoft\Windows\Fonts`,
+   macOS `~/Library/Fonts`, Linux `$XDG_DATA_HOME/fonts`, `~/.local/share/fonts`, `~/.fonts`
+5. system font directories (`/usr/share/fonts`, `/Library/Fonts`, `C:\Windows\Fonts`, ...);
+   on Linux every `XDG_DATA_DIRS` entry gets its own `fonts` directory
+6. under WSL, `/mnt/c/Windows/Fonts`
+
+```yaml
+fonts:
+  dirs:
+    - /opt/brand/fonts
+    - ~/Documents/template-fonts
+```
+
+The scanned index is cached in `<cache>/fonts/fontindex-<digest>.bin` (Windows
+`%LOCALAPPDATA%\json2pptx`, macOS `~/Library/Caches/json2pptx`, Linux
+`$XDG_CACHE_HOME|~/.cache` + `json2pptx`). The digest covers the directory list and
+every directory's modification time, so adding or removing a font file rebuilds
+it on the next run and stale index files are deleted. Fonts are not scanned
+until the first text measurement needs one. A family found in none of these
+directories still falls back to the embedded Liberation Sans, as before.
+
+`json2pptx fonts --check` reports whether Carlito (the metric-compatible Calibri
+clone LibreOffice renders Calibri templates with) is on the path;
+`json2pptx fonts --install` writes the embedded Regular and Bold faces and their
+license to the per-user OS font directory (`--install-dir` prints it, `--dest DIR`
+overrides it, Windows also registers the faces under HKCU). The installers run
+it unless `--skip-fonts` / `-SkipFonts` / `SKIP_FONTS=1` is given. Italic and
+bold-italic faces are not shipped; LibreOffice synthesizes them from Regular
+and Bold.
