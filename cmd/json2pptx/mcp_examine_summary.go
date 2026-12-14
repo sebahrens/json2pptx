@@ -121,7 +121,7 @@ func examineSummaryNext(layouts, draft, draftMore int, unreached bool) string {
 	next := fmt.Sprintf("Summary of %d layouts. fields:\"full\" with page_size (1-200) returns layouts[]; layouts, tags or name_contains select some; fields:\"index\" lists id, name, tags.", layouts)
 	switch {
 	case draft > 0 && draftMore > 0:
-		next += fmt.Sprintf(" draft_layout_map holds %d of %d entries (the first of each kind); fields:\"full\" lists all. Paste the ones you want as meta.layout_map.", draft, draft+draftMore)
+		next += fmt.Sprintf(" draft_layout_map holds %d of %d entries (one per kind first); fields:\"full\" lists all. Paste the ones you want as meta.layout_map.", draft, draft+draftMore)
 	case draft > 0:
 		next += " Confirm draft_layout_map and paste it as meta.layout_map to reach unreached_layouts."
 	case unreached:
