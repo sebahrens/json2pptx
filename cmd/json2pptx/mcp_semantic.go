@@ -474,6 +474,9 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		ChangedSlides:      outcome.Changed,
 		SlideChanges:       outcome.Changes,
 	}
+	if outcome.Stored && outcome.Revision <= 1 && eval.Evaluated && src.Handle == nil {
+		resp.TemplateHints = mc.templateBriefHints(eval.Template)
+	}
 	if readArgs.Replace != nil {
 		resp.setHits(replaced)
 	}
@@ -755,6 +758,10 @@ type deckSpecEnvelopeResponse struct {
 	// templates (go-slide-creator-ifkxs).
 	TemplateResults []templateResult `json:"template_results,omitempty"`
 	DeckID          string           `json:"deck_id,omitempty"`
+	// TemplateHints is the template's layout_map and brand risks, on a deck's
+	// first validate: agents that never pass template to get_started still
+	// learn what the template draws (go-slide-creator-rzdmr).
+	TemplateHints *getStartedTemplate `json:"template_hints,omitempty"`
 	// Stored says whether deck_id now holds the spec this call acted on, and
 	// Revision which revision that is (go-slide-creator-j77xe).
 	Stored   bool `json:"stored"`
