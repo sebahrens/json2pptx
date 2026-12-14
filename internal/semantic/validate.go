@@ -205,7 +205,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"decisions_label": shapeString, "actions_label": shapeString, "lead": shapeString, "takeaway": shapeString,
 	},
 	KindPlainList: {"title": shapeString, "items": shapeArray, "takeaway": shapeString},
-	KindClosing:   {"title": shapeString, "subtitle": shapeString, "image": shapeStringOrObject},
+	KindClosing:   {"title": shapeString, "subtitle": shapeString, "contact": shapeString, "date": shapeString, "image": shapeStringOrObject},
 	KindRegions:   {"gap": shapeNumber, "divider": shapeBoolean, "title": shapeString, "arrangement": shapeString, "regions": shapeArray, "takeaway": shapeString},
 }
 

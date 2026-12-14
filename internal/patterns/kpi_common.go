@@ -42,10 +42,12 @@ type KPICell struct {
 
 const (
 	// kpiComparatorMaxChars bounds the comparator line ("vs plan +4 pts").
-	kpiComparatorMaxChars = 24
-	kpiSubMaxChars        = 12
-	kpiNupBigMaxChars     = 12
-	kpiInlineBigMaxChars  = 8
+	kpiComparatorMaxChars = 40
+	kpiSubMaxChars        = 40
+	// kpiInlineSubMaxChars is the delta the height-capped kpi-inline bar holds.
+	kpiInlineSubMaxChars = 12
+	kpiNupBigMaxChars    = 12
+	kpiInlineBigMaxChars = 8
 	// kpiNupLabelMaxChars is the longest caption a kpi-Nup card takes: it is
 	// set at the row's step and wraps to the card's width (the row grows to
 	// its tallest caption), so the maximum is far past the 40 characters that
@@ -256,11 +258,11 @@ func validateKPICells(patternName string, cells []KPICell, expectedCount int, ce
 // The icon field is polymorphic: it accepts a bundled-name string shorthand
 // (e.g. "rocket") or a full IconRef object (path / url / svg_data / fill / alt
 // / position).
-func kpiCellSchema(bigMaxChars, comparatorMaxChars, smallMaxChars int) *Schema {
+func kpiCellSchema(bigMaxChars, comparatorMaxChars, smallMaxChars, subMaxChars int) *Schema {
 	props := map[string]*Schema{
 		"big":   StringSchema(bigMaxChars).WithDescription("The big number (e.g. \"$4.2M\"); the hard character maximum is not a fit guarantee for every card width"),
 		"small": StringSchema(smallMaxChars).WithDescription("Short caption (e.g. \"ARR\")"),
-		"sub":   StringSchema(kpiSubMaxChars).WithDescription("Optional delta/trend annotation rendered below the number (e.g. \"+5%\"); aliases delta/trend/change"),
+		"sub":   StringSchema(subMaxChars).WithDescription("Optional delta/trend annotation rendered below the number (e.g. \"+5%\"); aliases delta/trend/change"),
 		"icon":  IconRefSchema("Optional icon: bundled name string or {name|path|url|svg_data, fill?, alt?, position?} object"),
 	}
 	shape := "{big, small, sub?, icon?}"

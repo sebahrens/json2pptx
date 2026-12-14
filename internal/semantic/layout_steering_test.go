@@ -19,6 +19,9 @@ func plainListSlide(t *testing.T, layoutName string) (*CompileResult, *deckinput
 			map[string]any{"lead": "Policy", "support": "The rule"},
 			map[string]any{"lead": "Standard", "support": "The measure"},
 			map[string]any{"lead": "Guide", "support": "The how"},
+			map[string]any{"lead": "Template", "support": "The form"},
+			map[string]any{"lead": "Checklist", "support": "The steps"},
+			map[string]any{"lead": "Register", "support": "The log"},
 		},
 		"layout": layoutName,
 	})

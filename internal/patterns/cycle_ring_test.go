@@ -219,8 +219,9 @@ func TestCycleRing_ExpandLayout(t *testing.T) {
 			}
 		}
 		raw, _ := json.Marshal(grid)
-		if got := strings.Count(string(raw), `"align":"l","vertical_align":"t"`) + strings.Count(string(raw), `"align":"r","vertical_align":"t"`); got != 2*n {
-			t.Errorf("n=%d: %d label / numeral cells, want %d", n, got, 2*n)
+		if got := strings.Count(string(raw), `"align":"l","vertical_align":"t"`) + strings.Count(string(raw), `"align":"r","vertical_align":"t"`); got != n {
+			// Outside labels carry no numeral: the badge numbers them.
+			t.Errorf("n=%d: %d label cells, want %d", n, got, n)
 		}
 	}
 }
@@ -242,6 +243,11 @@ func TestCycleRingNoOverlapForEveryCount(t *testing.T) {
 					res := resolveGridAt(t, grid, pptx.RectEmu{CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 					assertNoOverlap(t, res)
 					boxes, rings := 0, 0
+					// Outside labels carry no numeral; the legend keeps its own.
+					wantBoxes := 1 + n
+					if style == cycleRingLabelsLegend {
+						wantBoxes = 1 + 2*n
+					}
 					for _, c := range res.Cells {
 						if c.ShapeSpec == nil {
 							continue
@@ -260,8 +266,8 @@ func TestCycleRingNoOverlapForEveryCount(t *testing.T) {
 							}
 						}
 					}
-					if rings != 1 || boxes != 1+2*n {
-						t.Errorf("%d rings and %d boxes, want 1 and %d", rings, boxes, 1+2*n)
+					if rings != 1 || boxes != wantBoxes {
+						t.Errorf("%d rings and %d boxes, want 1 and %d", rings, boxes, wantBoxes)
 					}
 				})
 			}
@@ -492,15 +498,10 @@ func TestCycleRing_InkIsMeasured(t *testing.T) {
 		if !strings.Contains(string(badges[1].Shape.Text), `"color":"`+wantOnPage+`"`) {
 			t.Errorf("%s highlight badge ink: %s, want %s", accent, badges[1].Shape.Text, wantOnPage)
 		}
-		// The numeral beside a label takes its badge's colour: the text ink
-		// for a neutral-dark badge, the accent (where it reads on the page)
-		// for the highlight.
+		// No numeral repeats the badge beside an outside label.
 		raw, _ := json.Marshal(grid)
-		if !strings.Contains(string(raw), `"content":"1","size":14,"bold":true,"color":"dk1"`) {
-			t.Errorf("%s: the numeral beside label 1 is not in dk1", accent)
-		}
-		if !strings.Contains(string(raw), `"content":"2","size":14,"bold":true,"color":"`+wantOnPage+`"`) {
-			t.Errorf("%s: the numeral beside the highlighted label 2 is not in %s", accent, wantOnPage)
+		if strings.Contains(string(raw), `"content":"1","size":14,"bold":true`) {
+			t.Errorf("%s: a numeral repeats badge 1 beside its label", accent)
 		}
 	}
 }

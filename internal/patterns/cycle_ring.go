@@ -324,6 +324,7 @@ type cycleRingLayout struct {
 	rows         []cycleRingRow
 	centrePt     float64
 	centreFits   bool
+	unnumbered   bool // outside labels carry no numeral of their own: the badge beside the segment numbers them
 }
 
 func (v *CycleRingValues) centre() (label, sublabel string) {
@@ -802,6 +803,7 @@ func (p *cycleRing) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 		places[0] = ringSpinePlacement(lay.x0+lay.side/2, lay.y0, lay.side, places[0].Cell)
 	}
 
+	lay.unnumbered = true
 	places = append(places, lay.labelPlaces(ctx, v.Phases, paint.labelAccents(ctx, len(v.Phases)))...)
 
 	grid, err := ringLattice(places, lay.w, lay.h)
@@ -832,11 +834,22 @@ func (l *cycleRingLayout) labelPlaces(ctx ExpandContext, phases []CycleRingPhase
 			align = "r"
 			gapEdges[i] = row.numX0 + ringNumberColPt
 		}
+		labelCell := ringLabelTextCell(ringLabelText(strings.TrimSpace(ph.Label), desc, l.labelPt, l.descPt, align))
+		if !l.legend && l.unnumbered {
+			// Beside its segment the label sits next to the badge that already
+			// numbers it: a second numeral ("We say it 1") repeats the fact, so
+			// the numeral column is given to the label instead.
+			x0, x1 := row.numX0+ringLabelNumberGapPt, row.labelX1
+			if row.side == ringSideLeft {
+				x0, x1 = row.labelX0, row.numX0+ringNumberColPt-ringLabelNumberGapPt
+			}
+			places = append(places, ringPlacement{X0: x0, X1: x1, Y0: row.y0, Y1: row.y1, Cell: labelCell})
+			continue
+		}
 		places = append(places,
 			ringPlacement{X0: row.numX0, X1: row.numX0 + ringNumberColPt, Y0: row.y0, Y1: row.y1,
 				Cell: ringNumberCell(ctx, i+1, accents[i], l.labelPt, align)},
-			ringPlacement{X0: row.labelX0, X1: row.labelX1, Y0: row.y0, Y1: row.y1,
-				Cell: ringLabelTextCell(ringLabelText(strings.TrimSpace(ph.Label), desc, l.labelPt, l.descPt, align))},
+			ringPlacement{X0: row.labelX0, X1: row.labelX1, Y0: row.y0, Y1: row.y1, Cell: labelCell},
 		)
 	}
 	if !l.legend {

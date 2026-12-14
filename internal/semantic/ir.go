@@ -359,7 +359,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		role: RoleClosing, family: FamilyList, density: DensityMedium, layout: "blank-title",
 		pattern: slides.NextStepsPattern,
 	},
-	KindPlainList: {role: RoleEvidence, family: FamilyList, density: DensityMedium, layout: "content"},
+	KindPlainList: {role: RoleEvidence, family: FamilyList, density: DensityMedium, layout: "blank-title", pattern: plainListPattern},
 	KindClosing:   {role: RoleClosing, family: FamilyStructural, density: DensityLight, layout: "closing"},
 	KindRegions: {
 		// Several visuals argue one claim together: evidence, and always dense.
@@ -394,6 +394,15 @@ func comparisonPattern(body map[string]any) string {
 // than promising a visual the renderer will not emit (go-slide-creator-ku6t).
 func execSummaryPattern(body map[string]any) string {
 	if slides.ExecSummaryPatternFeasible(body) {
+		return "exec-summary"
+	}
+	return ""
+}
+
+// plainListPattern advertises exec-summary only when the list will draw as the
+// designed rows (3-5 items, one with support, inside the pattern's budgets).
+func plainListPattern(body map[string]any) string {
+	if slides.PlainListDesigned(body) {
 		return "exec-summary"
 	}
 	return ""

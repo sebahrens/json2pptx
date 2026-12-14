@@ -1,9 +1,11 @@
 package slides
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
 // The plain_list kind (go-slide-creator-4r14g): 3–8 items set at body size on
@@ -65,6 +67,11 @@ func CompilePlainList(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		}
 		return bulletFallback(in, "items", bullets)
 	}
+	if !in.wantsContent() {
+		if slide, links, ok := compilePlainListDesigned(in, items); ok {
+			return slide, links, nil
+		}
+	}
 	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "content"}
 	links := titleLink(slide, in)
 	groups := make([]deckinput.BulletGroupInput, len(items))
@@ -81,4 +88,56 @@ func CompilePlainList(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// PlainListDesigned reports whether a plain_list payload draws as the designed
+// list rather than native bullet groups: three to five items, at least one
+// with support, each inside the exec-summary pattern's budgets.
+func PlainListDesigned(body map[string]any) bool {
+	items := PlainListItems(body)
+	supported := false
+	for _, it := range items {
+		supported = supported || it.Support != ""
+	}
+	if !supported {
+		return false
+	}
+	_, ok := plainListValues(items)
+	return ok
+}
+
+func plainListValues(items []PlainListItem) (json.RawMessage, bool) {
+	if len(items) < execSummaryMinPoints || len(items) > execSummaryMaxPoints {
+		return nil, false
+	}
+	values := execSummaryValues{Points: make([]execSummaryPoint, len(items))}
+	for i, it := range items {
+		values.Points[i] = execSummaryPoint{Lead: it.Lead, Support: it.Support}
+	}
+	encoded, err := json.Marshal(values)
+	if err != nil {
+		return nil, false
+	}
+	if deckinput.ValidatePattern(&deckinput.PatternInput{Name: execSummaryPattern, Values: encoded}, patterns.Default()) != nil {
+		return nil, false
+	}
+	return encoded, true
+}
+
+// compilePlainListDesigned draws three to five lead-and-support items as the
+// exec-summary visual (go-slide-creator-7aa56): an accent number column, the
+// lead in bold at the row's own size, the support beside it and a thin rule
+// between rows, with the slide's height shared among the rows. The unstyled
+// run-in list this kind used to draw read as a raw dump on round 2's s2. It
+// reports false past the pattern's bounds (six to eight items, an over-long
+// lead or support), where the bullet-group list stays.
+func compilePlainListDesigned(in Input, items []PlainListItem) (*deckinput.SlideInput, []SourceLink, bool) {
+	encoded, ok := plainListValues(items)
+	if !ok {
+		return nil, nil, false
+	}
+	slide, links := patternSlide(in, execSummaryPattern, encoded)
+	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.points", SemanticPath: in.semSlide() + ".items"})
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links, true
 }

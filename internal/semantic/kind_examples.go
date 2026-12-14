@@ -9,7 +9,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		"kind": "title", "title": "FY26 Growth Plan", "subtitle": "Board update, March 2026",
 	},
 	KindSection: {
-		"kind": "section", "title": "Where we stand",
+		"kind": "section", "title": "Where we stand", "question": "Which commitments are on track, and which are slipping?",
 	},
 	KindExecutiveSummary: {
 		"kind":  "executive_summary",
@@ -356,7 +356,8 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindClosing: {
-		"kind": "closing", "title": "Questions and discussion", "subtitle": "Contacts on the next page",
+		"kind": "closing", "title": "Questions and discussion", "subtitle": "Approve the FY27 pod budget",
+		"contact": "Maria Keller, COO", "date": "Decision at the 15 Jan board",
 	},
 	// The escape hatch's reason to exist is a pattern no kind compiles to, so
 	// the example shows one rather than the bullets every other kind already
