@@ -223,7 +223,9 @@ func TestFullPatternsOccupyContentZone(t *testing.T) {
 		{"before-after", 0, 0.50},
 		{"agenda", 0.59, 1},
 		{"exec-summary", 0.40, 1},
-		{"card-grid", 0, 0.55},
+		// Wave 19 fill rule: a drawn slide block grows its type and spacing until
+		// it fills at least 70% of the zone, so a card grid carries a floor now.
+		{"card-grid", 0.70, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			pat, ok := patterns.Default().Get(tc.name)

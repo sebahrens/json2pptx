@@ -129,6 +129,14 @@ func TestLoneRowGrowthIsForAnOpenComposedKPIRow(t *testing.T) {
 // gave them, on one baseline: only the row and its dividers are taller.
 var lonePointSize = regexp.MustCompile(`"figure":true,"size":[0-9.]+`)
 
+// loneRowCentring is the inset_top grownLoneRow writes to centre the text block
+// in the grown row (withTopInset): placement, not type.
+var loneRowCentring = regexp.MustCompile(`"inset_top":[0-9.]+,`)
+
+func loneRowType(text []byte) string {
+	return loneRowCentring.ReplaceAllString(lonePointSize.ReplaceAllString(string(text), `"figure":true,"size":0`), "")
+}
+
 func TestGrownKPIRowKeepsItsType(t *testing.T) {
 	a := loadTemplateAnalysis(t, "midnight-blue")
 	slide := titledPatternSlide("kpi-3up", kpiValuesN(t, 3))
@@ -147,7 +155,7 @@ func TestGrownKPIRowKeepsItsType(t *testing.T) {
 	for i, c := range grown.Cells {
 		// The figure alone may take the lone row's larger display step
 		// (54 or 60pt); every other size and word is the type step's.
-		if lonePointSize.ReplaceAllString(string(c.ShapeSpec.Text), `"figure":true,"size":0`) != lonePointSize.ReplaceAllString(string(plain.Cells[i].ShapeSpec.Text), `"figure":true,"size":0`) {
+		if loneRowType(c.ShapeSpec.Text) != loneRowType(plain.Cells[i].ShapeSpec.Text) {
 			t.Errorf("cell %d: text changed with the growth\n grown %s\n plain %s", i, c.ShapeSpec.Text, plain.Cells[i].ShapeSpec.Text)
 		}
 		if c.CellBounds.CY <= plain.Cells[i].CellBounds.CY {
