@@ -913,8 +913,7 @@ func applySemanticAccents(p *Palette, theme []ThemeColorInput, spec SemanticAcce
 		}
 		return best
 	}
-	p.Success = choose(spec.Positive, 120, false)
-	p.Error = choose(spec.Negative, 0, false)
+	p.Success, p.Error = resolveSuccessError(p, slots, spec)
 	p.SeriesAvoid = nil
 	if spec.Positive != "" {
 		p.SeriesAvoid = append(p.SeriesAvoid, p.Success)
@@ -923,6 +922,80 @@ func applySemanticAccents(p *Palette, theme []ThemeColorInput, spec SemanticAcce
 		p.SeriesAvoid = append(p.SeriesAvoid, p.Error)
 	}
 	p.Warning = choose(spec.Neutral, 210, true)
+}
+
+// Hue tolerance and saturation floor for picking a theme accent as the
+// positive (green, hue 120) or negative (red, hue 0) role without the template
+// naming one. An accent further than semanticHueTolerance degrees from the
+// target hue, or a grey, is not that role: on a single-hue brand theme the
+// nearest orange is not "green" and not "red" either.
+const (
+	semanticHueTolerance  = 60.0
+	semanticMinSaturation = 0.2
+)
+
+// hueMatchedAccent returns the theme accent whose hue is nearest hue within
+// semanticHueTolerance and that is saturated enough to read as a colour.
+func hueMatchedAccent(slots map[string]Color, hue float64) (Color, bool) {
+	bestDistance := math.Inf(1)
+	var best Color
+	for i := 1; i <= 6; i++ {
+		color, ok := slots[fmt.Sprintf("accent%d", i)]
+		if !ok {
+			continue
+		}
+		h, s, _ := rgbToHSL(color.R, color.G, color.B)
+		distance := math.Abs(h - hue)
+		distance = math.Min(distance, 360-distance)
+		if s < semanticMinSaturation || distance > semanticHueTolerance {
+			continue
+		}
+		if distance < bestDistance {
+			bestDistance, best = distance, color
+		}
+	}
+	return best, !math.IsInf(bestDistance, 1)
+}
+
+// resolveSuccessError picks the Success and Error colours. A role the template
+// names (spec.Positive / spec.Negative) takes that slot. An unnamed role takes
+// the theme accent nearest green / red within semanticHueTolerance. When one of
+// the two has no such accent, or both land on the same accent, hue cannot carry
+// the meaning and one deterministic non-hue convention applies to the unnamed
+// roles instead: Success is the solid brand accent (accent1), Error the text
+// ink, so the pair always differs (go-slide-creator-38go8).
+func resolveSuccessError(p *Palette, slots map[string]Color, spec SemanticAccentSpec) (success, failure Color) {
+	pick := func(name string, hue float64) (c Color, ok, named bool) {
+		if c, ok := slots[name]; ok {
+			return c, true, true
+		}
+		c, ok = hueMatchedAccent(slots, hue)
+		return c, ok, false
+	}
+	success, okS, namedS := pick(spec.Positive, 120)
+	failure, okE, namedE := pick(spec.Negative, 0)
+	// Hue only carries the meaning when both roles resolve to different
+	// colours; otherwise the unnamed roles drop to the non-hue convention.
+	if !(okS && okE) || (success == failure && !(namedS && namedE)) {
+		okS, okE = okS && namedS, okE && namedE
+	}
+	brand, hasBrand := slots["accent1"]
+	if !hasBrand {
+		brand = p.Accent1
+	}
+	if !okS {
+		success = brand
+		if okE && failure == brand {
+			success = p.TextPrimary
+		}
+	}
+	if !okE {
+		failure = p.TextPrimary
+		if success == failure {
+			failure = brand
+		}
+	}
+	return success, failure
 }
 
 // finalizeRoleMap guarantees guide.Palette.Roles is populated (auto-deriving
