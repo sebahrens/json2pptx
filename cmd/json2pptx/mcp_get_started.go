@@ -34,6 +34,9 @@ const canonicalWorkflowStatement = "Default for content-bearing decks: author re
 type getStartedStep struct {
 	Tool       string `json:"tool"`
 	WhenToCall string `json:"when_to_call"`
+	// CLI is the equivalent json2pptx command. A step with a CLI and no Tool
+	// is CLI-only (needs filesystem access; no MCP tool exists for it).
+	CLI string `json:"cli,omitempty"`
 	// ArgsTemplate shows the arguments worth sending with this step —
 	// token-relevant projections (fields:"compact"), the flags a gate is weak
 	// without (fit_report), and "<…>" placeholders naming where a path or hash
@@ -195,9 +198,31 @@ func fastPathFor(task string, seq []getStartedStep) *getStartedFastPath {
 // getStartedAvailableTasks is the canonical list of accepted task keys.
 // Keep sorted; the response echoes this list verbatim.
 func getStartedAvailableTasks() []string {
-	tasks := []string{"brief", "onboard-template", "revise", "validate-only"}
+	tasks := make([]string, 0, len(getStartedTaskScopes))
+	for k := range getStartedTaskScopes {
+		tasks = append(tasks, k)
+	}
 	sort.Strings(tasks)
 	return tasks
+}
+
+// getStartedTaskScopes maps each accepted task to its one-line scope: the
+// single source of the task list and of the CLI --task help
+// (go-slide-creator-q0agj).
+var getStartedTaskScopes = map[string]string{
+	"brief":            "new deck (default)",
+	"revise":           "modify an existing deck",
+	"validate-only":    "validate JSON without generating",
+	"onboard-template": "vet and catalogue your own .pptx template (validate-template, examine, onboard-template draft/--apply/--check)",
+}
+
+// getStartedTaskHelp renders getStartedTaskScopes for the --task flag help.
+func getStartedTaskHelp() string {
+	parts := make([]string, 0, len(getStartedTaskScopes))
+	for _, t := range getStartedAvailableTasks() {
+		parts = append(parts, t+" ("+getStartedTaskScopes[t]+")")
+	}
+	return "Task scope: " + strings.Join(parts, ", ")
 }
 
 // buildGetStartedResponseOpts is the form the MCP handler uses, where verbose
@@ -286,23 +311,17 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 			notes = append(notes, "The full tool profile (`json2pptx mcp --tools all`, or JSON2PPTX_MCP_TOOLS=all) adds two raw-path conveniences this profile hides: auto_repair, a one-call server-side convergence loop over a raw deck, and apply_deck_patch, a pure slide-level transform of raw deck JSON. Neither is needed for either path above.")
 		}
 	case "onboard-template":
-		// Bring-your-own template (go-slide-creator-ydbk). Every step here is
-		// callable by an MCP agent holding only the .pptx file: nothing in this
-		// sequence needs an operator to install anything.
-		seq = []getStartedStep{
-			{Tool: "examine_template", WhenToCall: "First — pass template_path (the .pptx) and base_dir (a directory containing it). Read canonical_coverage: the four content-bearing families (title-slide, section-divider, one-content, qa-closing) must be present, and derivable_layouts[].ready tells you which of the rest the engine can synthesize. Then read unreached_layouts and draft_layout_map: confirm each entry, fix the rest, set the list as meta.layout_map so those kinds land on those pages."},
-			{Tool: "describe_finding", WhenToCall: "For each finding examine_template reports — TPL.LAYOUT.MISSING_ROLE above all — to learn what the missing role costs and how to fix the template. A missing family means slides of that type take the layout their slide type selects."},
-			{Tool: "list_templates", WhenToCall: "Pass the same template_path to read the file's aspect_ratio, layout_count and table_styles in the same shape as a registered template, so the rest of your authoring is unchanged."},
-			{Tool: "generate_presentation", WhenToCall: "Render one test slide per canonical layout, with presentation.template_path set to the .pptx and base_dir to its directory — the deck's own smoke test before you author real content."},
-			{Tool: "render_deck_thumbnails", WhenToCall: "Render the test deck to pixels and LOOK at it: a template can pass every structural check and still put white text on a white band. Then start the brief workflow with the same template_path."},
-		}
-		notes = []string{
-			"template_path is how a template that is NOT registered on the server reaches the engine. It is accepted by examine_template, list_templates, validate_input, preview_presentation_plan, generate_presentation (as presentation.template_path) and render_deck_spec. The `template` argument takes a registered NAME only and will reject a path.",
-			"CONTAINMENT: template_path is resolved against base_dir (the server's CWD when you omit it) and must stay inside it after ~/$ENV expansion and symlink evaluation. Pass base_dir as the directory holding the .pptx; a path outside it is refused with INVALID_PATH.",
-			"PERMANENT INSTALL: copying the .pptx into the server's templates directory (get_capabilities(sections:[\"runtime\"]).runtime.templates_dir) registers it live, with no restart — it is then addressable by file name without .pptx as a normal `template`. That needs filesystem access to that directory; template_path does not.",
-			"A template missing a canonical family still renders — those slides take the layout their slide type selects — but the deck loses the family's design. Fix the template rather than working around it if you will reuse it.",
-			"MANY LAYOUTS (about 20 or more): do not hand-write layout_hints. Run `json2pptx onboard-template <template.pptx> --out onboarding` (CLI, needs filesystem access): it drafts aliases, families, variants, slot labels and a selection policy per layout into onboarding/layout_hints.draft.json and renders a labelled contact sheet (onboarding/contact-sheet/index.html). Review it, set \"reviewed\": true on the entries you checked (re-runs keep them), then re-run with --apply to embed the catalog; `--check` exits non-zero when the template has layouts the catalog does not describe.",
-		}
+		// Bring-your-own template (go-slide-creator-ydbk); the CLI-only steps are
+		// go-slide-creator-q0agj.
+		seq = onboardTemplateSteps(
+			getStartedStep{Tool: "examine_template", WhenToCall: "First — pass template_path (the .pptx) and base_dir (a directory containing it). Read canonical_coverage: the four content-bearing families (title-slide, section-divider, one-content, qa-closing) must be present, and derivable_layouts[].ready tells you which of the rest the engine can synthesize. Then read unreached_layouts and draft_layout_map: confirm each entry, fix the rest, set the list as meta.layout_map so those kinds land on those pages."},
+			getStartedStep{Tool: "describe_finding", WhenToCall: "For each finding examine_template reports — TPL.LAYOUT.MISSING_ROLE above all — to learn what the missing role costs and how to fix the template. A missing family means slides of that type take the layout their slide type selects."},
+			getStartedStep{Tool: "list_templates", WhenToCall: "Pass the same template_path to read the file's aspect_ratio, layout_count and table_styles in the same shape as a registered template, so the rest of your authoring is unchanged."},
+			getStartedStep{Tool: "generate_presentation", WhenToCall: "Render one test slide per canonical layout, with presentation.template_path set to the .pptx and base_dir to its directory — the deck's own smoke test before you author real content."},
+			getStartedStep{Tool: "render_deck_thumbnails", WhenToCall: "Render the test deck to pixels and LOOK at it: a template can pass every structural check and still put white text on a white band. Then start the brief workflow with the same template_path."},
+		)
+		notes = onboardTemplateNotes("examine_template, list_templates, validate_input, preview_presentation_plan, generate_presentation (as presentation.template_path) and render_deck_spec",
+			"PERMANENT INSTALL: copying the .pptx into the server's templates directory (get_capabilities(sections:[\"runtime\"]).runtime.templates_dir) registers it live, with no restart — it is then addressable by file name without .pptx as a normal `template`. That needs filesystem access to that directory; template_path does not.")
 	case "validate-only":
 		seq = []getStartedStep{
 			{Tool: "get_capabilities", WhenToCall: "First — detect schema_version drift before validating against possibly-stale assumptions. sections:[\"runtime\"] is enough for that (~0.4 KB)."},

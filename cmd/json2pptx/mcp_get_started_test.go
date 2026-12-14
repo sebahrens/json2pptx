@@ -154,6 +154,9 @@ func TestGetStartedSequencesAreClassifiedTools(t *testing.T) {
 			t.Errorf("task %q: empty sequence", task)
 		}
 		for i, step := range append(append([]getStartedStep{}, resp.Sequence...), resp.RawSequence...) {
+			if step.cliOnly() {
+				continue
+			}
 			if !registered[step.Tool] {
 				t.Errorf("task %q sequence[%d]: %q is not a registered MCP tool", task, i, step.Tool)
 			}
@@ -366,6 +369,9 @@ func TestGetStartedToolReferencesAreRegistered(t *testing.T) {
 	for _, task := range getStartedAvailableTasks() {
 		resp := callGetStarted(t, task)
 		for _, step := range resp.Sequence {
+			if step.cliOnly() {
+				continue
+			}
 			if !registered[step.Tool] {
 				t.Errorf("task=%q: step references unregistered tool %q", task, step.Tool)
 			}
@@ -599,6 +605,9 @@ func TestGetStartedSequences_Executable(t *testing.T) {
 				generatedPath = generatedPathForTask(t, task, preGenerate, generatedPath)
 				for _, step := range steps {
 					step := step
+					if step.cliOnly() {
+						continue // a shell command, not an MCP tool
+					}
 					t.Run(step.Tool, func(t *testing.T) {
 						generatedPath = runStep(t, step.Tool, generatedPath)
 					})
@@ -683,7 +692,7 @@ func TestGetStarted_CoreProfileRecommendsOnlyAdvertisedTools(t *testing.T) {
 			resp := buildGetStartedResponseOpts(task, testRenderReady(), true)
 
 			for i, step := range append(append([]getStartedStep{}, resp.Sequence...), resp.RawSequence...) {
-				if !core[step.Tool] {
+				if !step.cliOnly() && !core[step.Tool] {
 					t.Errorf("sequence/raw_sequence[%d] recommends %q, which the core profile does not advertise", i, step.Tool)
 				}
 			}

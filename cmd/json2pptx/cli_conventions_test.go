@@ -766,7 +766,7 @@ func TestCLIGetStartedSpeaksCLI(t *testing.T) {
 		dispatchable[name] = true
 	}
 	toolRE := regexp.MustCompile(`(?m)^\s*"tool": "([a-z_]+)",\n\s*"cli": "((?:[^"\\]|\\.)*)"`)
-	anyTool := regexp.MustCompile(`"tool": "`)
+	anyTool := regexp.MustCompile(`"tool": "[a-z_]`) // a CLI-only step has tool "" and carries its own cli
 
 	for _, task := range getStartedAvailableTasks() {
 		stdout, stderr, code := cliRun(t, nil, "get-started", task, "--templates-dir", "../../templates")
