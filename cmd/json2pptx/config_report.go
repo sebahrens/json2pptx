@@ -90,7 +90,7 @@ func buildDeploymentReport(templatesFlag string) deploymentReport {
 	rep.Tools = toolsReport()
 	rep.ToolProfile = toolProfileReport()
 	rep.SkillDirs = skillDirsReport()
-	rep.AgentNotes = deploymentAgentNotes()
+	rep.AgentNotes = deploymentAgentNotes(cfg)
 	rep.Warnings = deploymentWarnings(rep)
 	return rep
 }
@@ -248,18 +248,28 @@ func skillDirsReport() []settingReport {
 	return out
 }
 
-// deploymentAgentNotes reports where the operator's agent notes come from. The
-// notes feature registers its source with setAgentNotesSource; until it does,
-// there are none.
-func deploymentAgentNotes() settingReport {
-	if agentNotesSource != nil {
-		return agentNotesSource()
+// deploymentAgentNotes reports where the operator's agent notes come from:
+// the file JSON2PPTX_AGENT_NOTES_FILE names, else the config file's
+// agent_notes block; Value lists the notes that are set.
+func deploymentAgentNotes(cfg config.Config) settingReport {
+	n := cfg.AgentNotes
+	if n.IsZero() {
+		return settingReport{Source: "none"}
 	}
-	return settingReport{Source: "none"}
+	var set []string
+	for _, kv := range []struct{ key, text string }{
+		{"instructions", n.Instructions}, {"plan_deck", n.PlanDeck},
+		{"get_started", n.GetStarted}, {"skill", n.Skill},
+	} {
+		if kv.text != "" {
+			set = append(set, kv.key)
+		}
+	}
+	if p := strings.TrimSpace(os.Getenv(config.EnvAgentNotesFile)); p != "" {
+		return settingReport{Value: strings.Join(set, ","), Source: "env:" + config.EnvAgentNotesFile, Exists: fileExists(p)}
+	}
+	return settingReport{Value: strings.Join(set, ","), Source: "file:" + cfg.File, Exists: true}
 }
-
-// agentNotesSource is set by the agent-notes feature to report its source.
-var agentNotesSource func() settingReport
 
 // deploymentWarnings turns settings that do not hold into structured warnings.
 func deploymentWarnings(rep deploymentReport) []deploymentWarning {
