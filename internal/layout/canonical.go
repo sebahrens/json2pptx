@@ -423,6 +423,9 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		return "", false
 	}
 	candidates = preferPrimaryMaster(candidates, layouts)
+	if slices.Contains(rule.requireTags, "two-column") {
+		candidates = preferTextColumnHosts(candidates)
+	}
 
 	// Rank deterministically, independent of archive (zip) order: a layout whose
 	// metadata names the role first, a base layout before a declared variant, a
@@ -439,6 +442,23 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		}
 	}
 	return best.ID, true
+}
+
+// preferTextColumnHosts keeps the candidates that are plain pairs of text
+// columns: an agenda, a stat, team or image grid carries the two-column tag
+// from its geometry alone. When none qualifies every candidate stays, so a
+// template with only such layouts still resolves (go-slide-creator-mbyvl).
+func preferTextColumnHosts(candidates []types.LayoutMetadata) []types.LayoutMetadata {
+	var hosts []types.LayoutMetadata
+	for _, c := range candidates {
+		if isPlainTextColumnHost(c) {
+			hosts = append(hosts, c)
+		}
+	}
+	if len(hosts) == 0 {
+		return candidates
+	}
+	return hosts
 }
 
 var slideMasterNumberRe = regexp.MustCompile(`slideMaster(\d+)\.xml$`)
@@ -665,8 +685,12 @@ type rankKey struct {
 	variant int // 1 for a layout declared a variant of another
 	noHint  int // 0 when the name hint matches
 	divider int // 1 for a section divider ranked for the title role
-	slots   int // content slots beyond the title and chrome
-	number  int // slideLayoutN, or a large value for unnumbered IDs
+	// titleBelow is 1 when a body-like slot starts above the title (a
+	// title-at-bottom variant): a title above its body goes first
+	// (go-slide-creator-mbyvl).
+	titleBelow int
+	slots      int // content slots beyond the title and chrome
+	number     int // slideLayoutN, or a large value for unnumbered IDs
 }
 
 func (a rankKey) less(b rankKey) bool {
@@ -681,6 +705,9 @@ func (a rankKey) less(b rankKey) bool {
 	}
 	if a.divider != b.divider {
 		return a.divider < b.divider
+	}
+	if a.titleBelow != b.titleBelow {
+		return a.titleBelow < b.titleBelow
 	}
 	if a.slots != b.slots {
 		return a.slots < b.slots
@@ -723,6 +750,9 @@ func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
 			key.noHint = 0
 		}
 	}
+	if canonical != "title" && canonical != "section" && canonical != "closing" && !TitleAboveBody(c) {
+		key.titleBelow = 1
+	}
 	for _, ph := range c.Placeholders {
 		switch ph.Type {
 		case types.PlaceholderTitle, types.PlaceholderOther:
@@ -731,6 +761,55 @@ func candidateRank(c types.LayoutMetadata, hint, canonical string) rankKey {
 		}
 	}
 	return key
+}
+
+// TitleAboveBody reports whether no body-like placeholder starts above the
+// layout's title; a layout without a title or a body counts as true. A
+// title-at-bottom variant fails it.
+func TitleAboveBody(l types.LayoutMetadata) bool {
+	titleY, haveTitle := int64(0), false
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Height > 0 {
+			titleY, haveTitle = ph.Bounds.Y, true
+			break
+		}
+	}
+	if !haveTitle {
+		return true
+	}
+	for _, ph := range l.Placeholders {
+		switch ph.Type {
+		case types.PlaceholderBody, types.PlaceholderContent:
+			if ph.Bounds.Height > 0 && ph.Bounds.Y < titleY {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// ResolveCanonicalLayout resolves a canonical layout name against the
+// template's layouts the way generation does, without the nearest-usable
+// fallback, and says why the layout was chosen. Template conformance and
+// generation share it, so template-check names the layout a deck binds
+// (go-slide-creator-mbyvl).
+func ResolveCanonicalLayout(layouts []types.LayoutMetadata, name string) (*types.LayoutMetadata, string) {
+	id, ok := ResolveCanonicalLayoutIDStrict(name, layouts)
+	if !ok {
+		return nil, ""
+	}
+	l := findLayoutByID(layouts, id)
+	if l == nil {
+		return nil, ""
+	}
+	reason := "tag rule for " + strings.ToLower(strings.TrimSpace(name))
+	switch {
+	case matchesMetadataRole(*l, strings.ToLower(strings.TrimSpace(name))):
+		reason = "layout metadata names the role"
+	case !strings.HasPrefix(name, "slideLayout") && strings.EqualFold(strings.TrimSpace(name), l.Name):
+		reason = "display name"
+	}
+	return l, reason + "; title above body, fewest content slots, lowest layout number"
 }
 
 // matchesTags checks if a layout's tags satisfy the require/exclude constraints.

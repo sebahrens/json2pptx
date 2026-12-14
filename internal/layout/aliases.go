@@ -121,11 +121,32 @@ func bestColumnLayout(layouts []types.LayoutMetadata, role string, n int, match 
 	return bestID, found
 }
 
-func isNativeColumnHost(l types.LayoutMetadata, n int) bool {
+// nonTextHostTags mark layouts that are not a plain pair of text columns even
+// when their geometry has two side-by-side text boxes: covers, dividers,
+// closers, agendas, statements and quotes, big-number / team grids and image
+// matrices (go-slide-creator-mbyvl, go-slide-creator-dg9k3).
+var nonTextHostTags = []string{
+	"title-slide", "section-header", "closing", "thank-you", "agenda", "blank", "blank-title",
+	"quote", "statement", "big-number", "team", "image-grid",
+}
+
+// nonTextHostKinds are the metadata kinds with the same meaning.
+var nonTextHostKinds = []string{"agenda", "stat", "big-number", "team", "image-grid", "quote", "statement"}
+
+// textColumnPanes returns the body and content placeholders of a layout that
+// can host plain text columns, and whether the layout is a candidate at all: a
+// title, no picture, chart or table slot, and none of the nonTextHostTags.
+func textColumnPanes(l types.LayoutMetadata) ([]types.PlaceholderInfo, bool) {
 	for _, tag := range l.Tags {
-		switch tag {
-		case "title-slide", "section-header", "closing", "agenda", "blank", "blank-title", "quote", "statement":
-			return false
+		if slices.Contains(nonTextHostTags, tag) {
+			return nil, false
+		}
+	}
+	if l.Hint != nil {
+		for _, kind := range nonTextHostKinds {
+			if strings.EqualFold(l.Hint.Kind, kind) {
+				return nil, false
+			}
 		}
 	}
 	var texts []types.PlaceholderInfo
@@ -139,17 +160,48 @@ func isNativeColumnHost(l types.LayoutMetadata, n int) bool {
 				texts = append(texts, ph)
 			}
 		case types.PlaceholderImage, types.PlaceholderChart, types.PlaceholderTable:
-			return false
+			return nil, false
 		}
 	}
-	if !hasTitle || len(texts) != n {
+	return texts, hasTitle
+}
+
+// verticallyOverlap reports whether two boxes share part of their vertical
+// span; a box without a height overlaps everything (no geometry to judge by).
+func verticallyOverlap(a, b types.BoundingBox) bool {
+	if a.Height <= 0 || b.Height <= 0 {
+		return true
+	}
+	return b.Y < a.Y+a.Height && a.Y < b.Y+b.Height
+}
+
+// isPlainTextColumnHost is the one predicate for "this layout can host two
+// text columns": a title, at least two body panes side by side, nothing but
+// text, and not an agenda / stat / team / image grid. The canonical two-column
+// rule and the heuristic two-column and comparison scoring share it.
+func isPlainTextColumnHost(l types.LayoutMetadata) bool {
+	texts, ok := textColumnPanes(l)
+	if !ok || len(texts) < 2 {
+		return false
+	}
+	for i := range texts {
+		for j := i + 1; j < len(texts); j++ {
+			if verticallyOverlap(texts[i].Bounds, texts[j].Bounds) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func isNativeColumnHost(l types.LayoutMetadata, n int) bool {
+	texts, ok := textColumnPanes(l)
+	if !ok || len(texts) != n {
 		return false
 	}
 	// Side by side: every pane's vertical span overlaps the first pane's.
-	first := texts[0].Bounds
 	for _, ph := range texts[1:] {
-		b := ph.Bounds
-		if first.Height > 0 && b.Height > 0 && (b.Y >= first.Y+first.Height || first.Y >= b.Y+b.Height) {
+		if !verticallyOverlap(texts[0].Bounds, ph.Bounds) {
 			return false
 		}
 	}

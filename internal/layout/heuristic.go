@@ -318,6 +318,10 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	// for would keep that slot empty on the slide (go-slide-creator-h2hdr).
 	total -= penalizeUnfilledMediaSlot(*layout, req.Slide)
 
+	// ... and a text column the slide leaves empty, or a body too narrow for
+	// its table or prose, is as visible (go-slide-creator-dg9k3).
+	total -= penalizeUnfilledTextColumns(*layout, req.Slide)
+
 	// Clamp total to [0, 1]
 	if total < 0.0 {
 		total = 0.0
@@ -371,6 +375,42 @@ func penalizeUnfilledMediaSlot(layout types.LayoutMetadata, slide types.SlideDef
 				return unfilledMediaSlotPenalty
 			}
 		}
+	}
+	return 0
+}
+
+// narrowBodyShare is the share of the widest text frame below which the widest
+// body of a layout is too narrow for a table or prose.
+const narrowBodyShare = 0.55
+
+// penalizeUnfilledTextColumns penalises a layout that gives a plain content
+// slide more text columns than it fills (a one-paragraph slide on "Three
+// Content" leaves two thirds of the page empty) and a layout whose widest body
+// is a fraction of the template's body frame when the slide carries a table
+// or prose. Slotted slides and slides with bullet groups address columns on
+// purpose.
+func penalizeUnfilledTextColumns(layout types.LayoutMetadata, slide types.SlideDefinition) float64 {
+	if slide.Type != types.SlideTypeContent || slide.HasSlots() || len(slide.Content.BulletGroups) > 0 {
+		return 0
+	}
+	texts, ok := textColumnPanes(layout)
+	if !ok || len(texts) == 0 {
+		return 0
+	}
+	columns, widest := 0, int64(0)
+	for _, ph := range texts {
+		if verticallyOverlap(texts[0].Bounds, ph.Bounds) {
+			columns++
+		}
+		widest = max(widest, ph.Bounds.Width)
+	}
+	if columns > 2 {
+		return unfilledMediaSlotPenalty // more than one column left empty
+	}
+	prose := slide.Content.Body != "" || slide.Content.Table != nil || slide.Content.TableRaw != ""
+	if span := layout.BodySpanRight - layout.BodySpanLeft; prose && span > 0 && widest > 0 &&
+		float64(widest) < narrowBodyShare*float64(span) {
+		return unfilledMediaSlotPenalty
 	}
 	return 0
 }
@@ -763,12 +803,20 @@ func imageSlideLayoutUnsuitable(layout types.LayoutMetadata, slide types.SlideDe
 
 func scoreComparisonSlide(layout types.LayoutMetadata) float64 {
 	if slices.Contains(layout.Tags, "comparison") || slices.Contains(layout.Tags, "two-column") {
+		if !isPlainTextColumnHost(layout) {
+			// The side-by-side tag also fires on an agenda, a stat row, a team or
+			// an image grid (go-slide-creator-dg9k3).
+			return scorePartialMatch
+		}
 		return scorePerfectMatch
 	}
 	return scorePoorMatch
 }
 
 func scoreTwoColumnSlide(layout types.LayoutMetadata) float64 {
+	if slices.Contains(layout.Tags, "two-column") && !isPlainTextColumnHost(layout) {
+		return scorePartialMatch
+	}
 	if slices.Contains(layout.Tags, "two-column") {
 		// Penalize unbalanced two-column layouts where one column is much wider
 		// than the other (e.g., 1/3 + 2/3 split). Content intended for equal
