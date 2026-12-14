@@ -450,12 +450,17 @@ func DraftLayoutMapKind(lm *types.LayoutMetadata) string {
 		return "chart_insight"
 	case len(b.tabs) == 1 && len(b.charts) == 0:
 		return "table"
-	case len(b.images) >= 2 && len(b.bodies) >= 1:
+	case len(b.images) >= 2 && (len(b.bodies) >= 1 || len(b.charts)+len(b.tabs) == 0):
+		// Pictures without text (a trio of images, a gallery): items that carry
+		// only an image (go-slide-creator-wqb5j).
 		return "photo_grid"
-	case len(b.images) == 1 && len(b.bodies) >= 1:
+	case len(b.images) == 1 && (len(b.bodies) >= 1 || len(b.charts)+len(b.tabs) == 0):
 		return "image_case"
 	case len(b.images) == 0 && len(b.bodies) >= 2:
 		return "executive_summary"
+	case len(b.images) == 0 && len(b.bodies) == 1 && len(b.charts)+len(b.tabs) == 0:
+		// One text box and no title (a caption-only page): its statement.
+		return "big_statement"
 	}
 	return ""
 }

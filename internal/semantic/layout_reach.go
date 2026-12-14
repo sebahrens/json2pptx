@@ -98,3 +98,44 @@ func coverLayoutName(lm *types.LayoutMetadata) bool {
 	_, err := strconv.Atoi(strings.TrimSpace(rest))
 	return err == nil
 }
+
+// UnboundLayoutReasons says, for each unreached layout the draft layout map
+// leaves out, why no kind binds it (go-slide-creator-wqb5j): the layout stays
+// in unreached_layouts, and a reason keeps it from reading as an oversight.
+// Keyed by the layout's name; nil when every one is drafted.
+func UnboundLayoutReasons(analysis *types.TemplateAnalysis, unreached []string, draft []LayoutMapEntry) map[string]string {
+	if analysis == nil {
+		return nil
+	}
+	drafted := map[string]bool{}
+	for _, e := range draft {
+		drafted[strings.ToLower(e.Layout)] = true
+	}
+	var out map[string]string
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		name := LayoutDisplayName(lm)
+		if !slices.Contains(unreached, name) || drafted[strings.ToLower(name)] || drafted[strings.ToLower(lm.ID)] {
+			continue
+		}
+		if out == nil {
+			out = map[string]string{}
+		}
+		if _, seen := out[name]; !seen {
+			out[name] = unboundReason(draftBoxesOf(lm))
+		}
+	}
+	return out
+}
+
+func unboundReason(b mapBoxes) string {
+	switch {
+	case len(b.charts) > 1:
+		return "holds " + strconv.Itoa(len(b.charts)) + " charts and chart_insight fills one: draw the charts, or use a one-chart layout"
+	case len(b.tabs) > 1:
+		return "holds " + strconv.Itoa(len(b.tabs)) + " tables and the table kind fills one: draw the tables, or use a one-table layout"
+	case len(b.charts) > 0 && len(b.tabs) > 0:
+		return "holds a chart and a table: no kind takes both"
+	}
+	return "its boxes match no kind: map them with a meta.layout_map entry, or draw the slide"
+}
