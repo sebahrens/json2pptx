@@ -424,7 +424,10 @@ func archStackSizes(ctx ExpandContext, vals *ArchStackValues, ovr *ArchStackOver
 	}
 	tierW := contentW * (100 - railPct) / 100
 	n := float64(len(vals.Tiers))
-	for _, st := range [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}} {
+	// The 14pt description step sits between the two (Wave 20,
+	// go-slide-creator-1hdn1): a stack that cannot take an 18pt heading still
+	// sets its descriptions above the 12pt floor when the tiers have the room.
+	for _, st := range [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}} {
 		total := 0.0
 		for _, tier := range vals.Tiers {
 			text := buildArchStackSimpleContent(pptx.ConvertMarkdownEmphasis(tier.Label), st[0])
@@ -442,7 +445,7 @@ func archStackSizes(ctx ExpandContext, vals *ArchStackValues, ovr *ArchStackOver
 
 // archStackGrowMaxFill is the share of the content height the tiers may need
 // at a grown type step.
-const archStackGrowMaxFill = 0.92
+const archStackGrowMaxFill = 0.97
 
 // archStackTierMaxHeightFrac caps a content-sized tier at this share of the
 // content height.

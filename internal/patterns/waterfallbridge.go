@@ -732,6 +732,9 @@ func waterfallBarAreaPtAt(ctx ExpandContext, barPct float64) float64 {
 // third of their height, and the label is reported instead.
 const wbLabelRowMaxPct = 30.0
 
+// wbLabelRowGrowMaxPct is the label band a grown type step may take.
+const wbLabelRowGrowMaxPct = 22.0
+
 // waterfallLabelRowPct is the label band's share of the content height: the
 // default band, or what the longest wrapped label needs, up to
 // wbLabelRowMaxPct. It stays at the default when the column width or content
@@ -778,7 +781,10 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 	if colW <= 0 || contentH <= 0 || n == 0 {
 		return 0
 	}
-	bandPt := float64(contentH) / types.EMUPerPoint * wbLabelRowPct / 100
+	// The label band widens to what the grown labels need (waterfallLabelRowPct):
+	// up to wbLabelRowGrowMaxPct, where two lines at 14pt fit (Wave 20,
+	// go-slide-creator-1hdn1). The bars keep the rest.
+	bandPt := float64(contentH) / types.EMUPerPoint * wbLabelRowGrowMaxPct / 100
 	barW := colW * (100 - 2*wbGutterPct) / 100
 	values := make([]float64, n)
 	for i, col := range resolved {
@@ -791,6 +797,7 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 		for ci, col := range resolved {
 			text := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, ci), col.labelSigned(), decimals)
 			if sizedBlockHeightPt(ctx, []sizedPara{{text: text, sizePt: pt, bold: true}}, barW) > oneLine+0.5 ||
+				wbLabelLines(ctx, col.label, pt, colW) > wbLabelMaxLines ||
 				sizedBlockHeightPt(ctx, []sizedPara{{text: pptx.ConvertMarkdownEmphasis(col.label), sizePt: pt}}, colW) > math.Min(bandPt, 2*oneLine) {
 				fits = false
 				break

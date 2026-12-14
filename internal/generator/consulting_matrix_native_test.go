@@ -50,7 +50,10 @@ func TestConsultingMatricesWriteReadableNativeTables(t *testing.T) {
 					t.Fatalf("matrix loses authored rows: %+v", f)
 				}
 			}
-			if !strings.Contains(result.XML, `sz="1200"`) {
+			// Wave 19 rule (type grows into the room it was given,
+			// go-slide-creator-1hdn1): a matrix that fits its frame at 14pt is
+			// drawn at 14pt; the 12pt floor is what it never goes under.
+			if !strings.Contains(result.XML, `sz="1200"`) && !strings.Contains(result.XML, `sz="1400"`) {
 				t.Fatal("native12pt text missing")
 			}
 			if strings.Contains(result.XML, `sz="1000"`) {
