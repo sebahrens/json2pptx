@@ -8,12 +8,13 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// go-slide-creator-itzg1: five pillars with a few short lines (overrides.fill,
-// set by the pillars kind) stand on at least 75% of the content area with a
-// tinted tile under each heading and bullets at no less than the 12pt body
-// step, on a wide and on a narrow slide, whether the lines carry numbers or
-// not.
-func TestStylishPanelsFillStandsOnTheContentArea(t *testing.T) {
+// go-slide-creator-1mvzr (reverses the 75% floor of go-slide-creator-itzg1):
+// pillars with a few short lines (overrides.fill, set by the pillars kind) are
+// content-sized, not stretched to the content area: a tinted tile under each
+// heading that hugs its lines, with the bullets at the deck body step (14pt
+// narrow, 18pt wide at three panels) or no less than 12pt when many panels
+// narrow the columns, whether the lines carry numbers or not.
+func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 	numeric := StylishPanelsValues{
 		{Title: "Pricing", Body: []string{"+EUR 14m from list-price reset", "3 of 5 regions repriced in 2027"}},
 		{Title: "Procurement", Body: []string{"+EUR 11m from category consolidation", "Top 40 suppliers renegotiated"}},
@@ -40,8 +41,14 @@ func TestStylishPanelsFillStandsOnTheContentArea(t *testing.T) {
 				ctx.LayoutBounds = LayoutBounds{Width: int64(area.w * types.EMUPerPoint), Height: int64(area.h * types.EMUPerPoint)}
 				vals := append(StylishPanelsValues(nil), items[:n]...)
 				grid := mustExpand(t, p, ctx, &vals, &StylishPanelsOverrides{Fill: true})
-				if got := blockHeightPt(grid) / area.h; got < 0.75 || got > 1.0 {
-					t.Errorf("%s %s n=%d: block is %.0f%% of the content area, want 75-100%%", area.name, name, n, got*100)
+				// A narrow area's columns wrap their headings, so type at the body
+				// step may take most of it; a wide one stays content-sized.
+				limit := 1.0
+				if area.name == "wide" {
+					limit = 0.8
+				}
+				if got := blockHeightPt(grid) / area.h; got > limit {
+					t.Errorf("%s %s n=%d: sparse block is %.0f%% of the content area, want content-sized (<= %.0f%%)", area.name, name, n, got*100, limit*100)
 				}
 				body := grid.Rows[len(grid.Rows)-1]
 				for i, c := range body.Cells {
@@ -56,6 +63,24 @@ func TestStylishPanelsFillStandsOnTheContentArea(t *testing.T) {
 				}
 			}
 		}
+	}
+	// Dense pillars are unchanged: long bullets still need the area.
+	dense := StylishPanelsValues{}
+	for i := 0; i < 4; i++ {
+		dense = append(dense, StylishPanelsItem{Title: "Panel", Body: []string{"A long first bullet that runs across several lines of the column", "A second long bullet that also runs across several lines", "A third bullet of similar length to the other two bullets"}})
+	}
+	dctx := testThemeCtx()
+	dctx.LayoutBounds = LayoutBounds{Width: int64(898 * types.EMUPerPoint), Height: int64(360 * types.EMUPerPoint)}
+	if got := blockHeightPt(mustExpand(t, p, dctx, &dense, &StylishPanelsOverrides{Fill: true})) / 360; got < 0.6 || got > 1.0 {
+		t.Errorf("dense pillars are %.0f%% of the content area, want 60-100%%", got*100)
+	}
+	// Narrow areas raise sparse bullets to the 14pt body step.
+	nctx := testThemeCtx()
+	nctx.LayoutBounds = LayoutBounds{Width: int64(612 * types.EMUPerPoint), Height: int64(300 * types.EMUPerPoint)}
+	three := append(StylishPanelsValues(nil), numberless[:3]...)
+	ng := mustExpand(t, p, nctx, &three, &StylishPanelsOverrides{Fill: true})
+	if m := sizeRe.FindStringSubmatch(string(ng.Rows[len(ng.Rows)-1].Cells[0].Shape.Text)); m == nil || m[1] != "14" {
+		t.Errorf("narrow sparse pillars: bullets %v, want 14pt", m)
 	}
 	// Without fill the block still hugs its content (the open default).
 	ctx := testThemeCtx()

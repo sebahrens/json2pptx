@@ -171,6 +171,10 @@ type ScoreFinding struct {
 	// tell whether a finding is a layout mistake to swap away from or a
 	// rendering issue to fix.
 	Class string `json:"class"`
+	// Points is what the finding costs its slide's score (omitted at zero), so
+	// a score below the gate names the deduction behind it
+	// (go-slide-creator-1mvzr). DeckFinding carries its own Points.
+	Points int `json:"points,omitempty"`
 }
 
 // DeckFinding is a finding that belongs to no single slide: its path is not
@@ -382,7 +386,7 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 	}
 
 	if ds.OverallScore < criteria.MinScore && !advisoryOnlySingleSlide(ds, findings, criteria) {
-		gate.Reasons = append(gate.Reasons, fmt.Sprintf("score %d < min_score %d", ds.OverallScore, criteria.MinScore))
+		gate.Reasons = append(gate.Reasons, fmt.Sprintf("score %d < min_score %d%s", ds.OverallScore, criteria.MinScore, scoreLossDetail(ds)))
 	}
 
 	var p0, p1, substantiveReviews, takeawayMissing, accentOverload int
@@ -443,6 +447,48 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 
 	gate.Passed = len(gate.Reasons) == 0
 	return gate
+}
+
+// scoreLossDetail names where a score below the floor was lost: the findings
+// that cost the most points, each with its slide (1-based, with the 0-based
+// per_slide index) and code, and the breadth penalty when the share of slides
+// carrying findings pulled the average down (go-slide-creator-1mvzr).
+func scoreLossDetail(ds *DeckScore) string {
+	type loss struct {
+		where  string
+		code   string
+		points int
+	}
+	var losses []loss
+	mean := 0
+	for _, ss := range ds.PerSlide {
+		mean += ss.Score
+		for _, f := range ss.Findings {
+			if f.Points > 0 {
+				losses = append(losses, loss{fmt.Sprintf("slide %d (index %d)", ss.Index+1, ss.Index), f.Code, f.Points})
+			}
+		}
+	}
+	for _, f := range ds.DeckFindings {
+		if f.Points > 0 {
+			losses = append(losses, loss{"deck", f.Code, f.Points})
+		}
+	}
+	sort.SliceStable(losses, func(i, j int) bool { return losses[i].points > losses[j].points })
+	var parts []string
+	for i, l := range losses {
+		if i == 3 {
+			break
+		}
+		parts = append(parts, fmt.Sprintf("%s %s -%d", l.where, l.code, l.points))
+	}
+	if n := len(ds.PerSlide); n > 0 && breadthAdjustedScore(mean/n, ds.Summary.ProblemSlidesCount, n) != mean/n {
+		parts = append(parts, fmt.Sprintf("%d of %d slides carry findings (breadth penalty)", ds.Summary.ProblemSlidesCount, n))
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return " (lost on: " + strings.Join(parts, "; ") + ")"
 }
 
 // advisoryOnlySingleSlide reports a one-slide deck whose score is below the
@@ -947,6 +993,7 @@ func ScoreFromFindingsForIndices(findings []patterns.FitFinding, slideCount int,
 				Message:  f.Message,
 				Fix:      f.Fix,
 				Class:    patterns.FindingClass(f.Code),
+				Points:   w,
 			})
 		}
 
@@ -1012,6 +1059,7 @@ func ScoreFromFindings(findings []patterns.FitFinding, slideCount int) *DeckScor
 				Message:  f.Message,
 				Fix:      f.Fix,
 				Class:    patterns.FindingClass(f.Code),
+				Points:   w,
 			})
 		}
 

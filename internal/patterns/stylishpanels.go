@@ -109,9 +109,8 @@ type StylishPanelsOverrides struct {
 	// tinted body tile per column, the look before go-slide-creator-xvpu2).
 	// Setting ribbon selects the ribbon style.
 	Style string `json:"style,omitempty"`
-	// Fill draws the columns as pillars: each body is a tinted tile that grows
-	// with the column to stylishPanelsFillFrac of the content area, so a few
-	// short lines stand on tall columns instead of floating in a short block.
+	// Fill draws the columns as pillars: each body is a tinted tile that hugs
+	// its content (plus padding), with type raised to the body step first.
 	// The pillars kind sets it; authors need not.
 	Fill bool `json:"fill,omitempty"`
 }
@@ -268,7 +267,7 @@ func (sp *stylishPanels) Schema() *Schema {
 					"body_size":        NumberSchema(6, 120).WithDescription("Font size for body bullet text in points"),
 					"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent variation for ribbon=accent: uniform (default), alternate, progressive").WithDefault("uniform"),
 					"style":            EnumSchema(stylishPanelsStyles...).WithDescription("open (default: a heading over an accent rule and an open bullet list per column) or ribbon (a filled ribbon header over a tinted body tile per column)").WithDefault("open"),
-					"fill":             BooleanSchema().WithDescription("Pillars: each body is a tinted tile and the columns grow to about 80% of the content area"),
+					"fill":             BooleanSchema().WithDescription("Pillars: each body is a tinted tile sized to its content"),
 					"ribbon":           EnumSchema(stylishPanelsRibbons...).WithDescription("Ribbon style header fill (setting it selects style ribbon): dark (the template's structural dark tone) or accent (accent-filled ribbons; cell_accent_mode applies)"),
 				},
 				nil,
@@ -436,16 +435,16 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 	headerPt := math.Max(headerRowPt(font, titles, headerSize, colW)-headerBandPadPt, fit.headerPt)
 	bodyMax := math.Max(math.Round(bodyH+2*defaultShapeInsetTBPt+cardPadPt), fit.bodyPt)
 	if ovr.Fill {
-		// Pillars stand on the content area: the tile takes what is left of
-		// stylishPanelsFillFrac of it under the heading, never less than its
-		// written need and never past the area.
+		// Pillars hug their content: the tile is the written need plus
+		// stylishPanelsPillarPadPt, so a few short lines stand on a short tile
+		// and the type, not the tile, takes the room (go-slide-creator-1mvzr).
+		// A dense set already needs the area; it is never taken past it.
 		_, areaH := sizingAreaPt(ctx)
-		gap := ctx.Gap(stylishPanelsGapPt)
-		above := headerPt + gap
+		above := headerPt + ctx.Gap(stylishPanelsGapPt)
 		if open {
-			above = headerPt + stylishPanelsRulePt + 2*math.Max((gap-stylishPanelsRulePt)/2, 0.01)
+			above = headerPt + stylishPanelsRulePt + 2*math.Max((ctx.Gap(stylishPanelsGapPt)-stylishPanelsRulePt)/2, 0.01)
 		}
-		bodyMax = math.Max(bodyMax, math.Min(math.Round(areaH*stylishPanelsFillFrac-above), areaH-above))
+		bodyMax = math.Min(bodyMax+stylishPanelsPillarPadPt, math.Max(areaH-above, bodyMax))
 		fit.bodyPt = math.Max(fit.bodyPt, bodyMax)
 	}
 	bodyRow := jsonschema.GridRowInput{Cells: bodyCells, MaxHeight: bodyMax}
@@ -478,10 +477,9 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 	return grid, nil
 }
 
-// stylishPanelsFillFrac is the share of the content area a pillars block
-// (overrides.fill) stands on: the block reads as the slide's exhibit and is
-// hung from the body line, not composed in the middle of the zone.
-const stylishPanelsFillFrac = 0.8
+// stylishPanelsPillarPadPt is the breathing room a pillars tile (overrides.fill)
+// keeps under its last line beyond the written need.
+const stylishPanelsPillarPadPt = 12.0
 
 // stylishPanelsGapPt is the gutter between panels and between the ribbon
 // header and the panel body.
@@ -530,6 +528,11 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.totalPt = r.headerPt + ctx.Gap(stylishPanelsGapPt) + r.bodyPt
 		r.fits = r.totalPt <= areaH
 		return r
+	}
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && !ctx.wide() && ovr.Fill {
+		// Pillars on a narrow area still read at the body step before they
+		// shrink: the lead heading over 14pt bullets (go-slide-creator-1mvzr).
+		steps = append([]step{{scaleLeadPt, scaleSubheadPt}}, steps...)
 	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && ctx.growsType() && ctx.wide() {
 		// Short bullets read at the template's body step: the lead heading over
