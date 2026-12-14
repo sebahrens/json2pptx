@@ -25,6 +25,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/layoutpreview"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/userdirs"
 	"github.com/sebahrens/json2pptx/templates"
 )
 
@@ -75,11 +76,11 @@ func extractEmbedded(name, layoutID, templateHash, templatePath string) string {
 	if err != nil || !validManifest(metadata, data, templateHash, layoutID) || !previewSourcesAreCurrent(templatePath, metadata) {
 		return ""
 	}
-	base, err := os.UserCacheDir()
-	if err != nil {
-		base = os.TempDir()
+	base := userdirs.CacheSub("template-previews")
+	if base == "" {
+		base = filepath.Join(os.TempDir(), "json2pptx", "template-previews")
 	}
-	dst := filepath.Join(base, "json2pptx", "template-previews", name, layoutID+".png")
+	dst := filepath.Join(base, name, layoutID+".png")
 	if existing, err := os.ReadFile(dst); err == nil && bytes.Equal(existing, data) {
 		return dst
 	}

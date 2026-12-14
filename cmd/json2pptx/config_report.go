@@ -59,6 +59,7 @@ type deploymentReport struct {
 	AssetRoots       []settingReport     `json:"asset_roots"`
 	IconSets         []settingReport     `json:"icon_sets"`
 	FontDirs         []settingReport     `json:"font_dirs"`
+	CacheRoot        settingReport       `json:"cache_root"`
 	Tools            []toolReport        `json:"tools"`
 	ToolProfile      settingReport       `json:"tool_profile"`
 	SkillDirs        []settingReport     `json:"skill_dirs"`
@@ -87,6 +88,7 @@ func buildDeploymentReport(templatesFlag string) deploymentReport {
 	rep.AssetRoots = assetRootsReport(cfg)
 	rep.IconSets = featureDirsReport("icons")
 	rep.FontDirs = featureDirsReport("fonts")
+	rep.CacheRoot = cacheRootReport()
 	rep.Tools = toolsReport()
 	rep.ToolProfile = toolProfileReport()
 	rep.SkillDirs = skillDirsReport()
@@ -183,6 +185,16 @@ func featureDirsReport(name string) []settingReport {
 		out = append(out, settingReport{Value: c.Path, Source: source, Exists: c.Exists})
 	}
 	return out
+}
+
+// cacheRootReport is the one cache root: the render, template-preview,
+// layout-preview and font-index caches live in subdirectories of it.
+func cacheRootReport() settingReport {
+	f, _ := userdirs.FeatureByName("cache")
+	if c, ok := userdirs.WriteTarget(userdirs.Current().Feature(f)); ok {
+		return settingReport{Value: c.Path, Source: c.Source, Exists: c.Exists}
+	}
+	return settingReport{Source: "unavailable"}
 }
 
 func toolsReport() []toolReport {

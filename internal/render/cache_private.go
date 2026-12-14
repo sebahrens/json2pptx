@@ -3,9 +3,12 @@ package render
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"sync"
+
+	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
+
+var legacyCacheCleanup sync.Once
 
 var fallbackCache struct {
 	sync.Once
@@ -18,8 +21,10 @@ func cacheDir() string {
 	if override := os.Getenv("JSON2PPTX_RENDER_CACHE_DIR"); override != "" {
 		return override
 	}
-	if root, err := os.UserCacheDir(); err == nil {
-		return filepath.Join(root, "json2pptx-render")
+	if dir := userdirs.CacheSub("render"); dir != "" {
+		// First use: drop the old <UserCacheDir>/json2pptx-render folder.
+		legacyCacheCleanup.Do(userdirs.RemoveLegacyRenderCache)
+		return dir
 	}
 	fallbackCache.Do(func() { fallbackCache.path, _ = os.MkdirTemp("", "json2pptx-render-*") })
 	return fallbackCache.path

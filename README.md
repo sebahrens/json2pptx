@@ -468,7 +468,7 @@ with the usual `~/.config`, `~/.local/share`, `~/.cache`, `~/.local/state`
 defaults), then the legacy `~/.json2pptx` and `~/.md2pptx`, which stay a read
 fallback and rank first when they already exist. The resolver lives in
 `internal/userdirs`. Template directories, image-pack roots and the layout-preview
-cache (`<cache>/layout-previews`) read these locations; every earlier variable
+cache (`<cache>/layout-previews`, with `<cache>/render` and `<cache>/template-previews` beside it) read these locations; every earlier variable
 and legacy path keeps working.
 
 The deployment config file is `config.yaml` in the config directory, or the file
