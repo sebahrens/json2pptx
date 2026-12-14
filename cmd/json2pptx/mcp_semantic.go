@@ -1576,7 +1576,7 @@ func (mc *mcpConfig) slideKindBudgetSource(request mcp.CallToolRequest, budgetsF
 		if err != nil {
 			return measured, nil, false, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("failed to analyze template_path %q: %v", rawPath, err), nextCallListTemplates())
 		}
-		return measureTemplateBudgets(analysis), &slideKindBudgetBasis{Template: filepath.Base(path),
+		return measureOnTemplate(analysis), &slideKindBudgetBasis{Template: filepath.Base(path),
 			Note: "measured budgets (title, subtitle, takeaway) are this template's; fixed budgets hold on every template."}, true, nil
 	}
 	if name == "" {
@@ -1599,7 +1599,7 @@ func (mc *mcpConfig) slideKindBudgetSource(request mcp.CallToolRequest, budgetsF
 	if err != nil {
 		return measured, nil, false, mcpErrorWithNext("TEMPLATE_ERROR", fmt.Sprintf("failed to analyze template %q: %v", name, err), nextCallListTemplates())
 	}
-	return measureTemplateBudgets(analysis), &slideKindBudgetBasis{Template: strings.TrimSuffix(name, ".pptx"),
+	return measureOnTemplate(analysis), &slideKindBudgetBasis{Template: strings.TrimSuffix(name, ".pptx"),
 		Note: "measured budgets (title, subtitle, takeaway) are this template's; fixed budgets hold on every template."}, true, nil
 }
 

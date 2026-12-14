@@ -103,6 +103,9 @@ type templateTextBudgets struct {
 	// count (2–6): the card narrows with the count and the theme face sets
 	// the digit width (go-slide-creator-6xgxm).
 	KPIValue map[int]int
+	// Bound is the title budget of the layouts the template binds to a kind, by
+	// kind; set only for a named template (go-slide-creator-e9p5o).
+	Bound map[string]boundTitleBudget
 }
 
 // kpiBudgetCounts are the KPI counts a kpi_snapshot slide renders as cards.
@@ -340,7 +343,7 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 	}
 	var out []slideKindBudget
 	if m := measured.Title[role]; reads["title"] && m.MaxChars > 0 {
-		out = append(out, slideKindBudget{Field: "title", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine, MaxLines: m.Lines, Basis: "measured"})
+		out = append(out, applyBoundTitle(k, slideKindBudget{Field: "title", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine, MaxLines: m.Lines, Basis: "measured"}, measured))
 	}
 	if m := measured.Subtitle[role]; reads["subtitle"] && k != semantic.KindStat && m.MaxChars > 0 {
 		out = append(out, slideKindBudget{Field: "subtitle", MaxChars: m.MaxChars, Basis: "measured"})
