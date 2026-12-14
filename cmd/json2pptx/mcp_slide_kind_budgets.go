@@ -357,7 +357,7 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 			if tb.Note != "" {
 				tb.Note += "; "
 			}
-			tb.Note += fmt.Sprintf("holds for any wording; ordinary words fit about %d before title_wraps", m.Ordinary)
+			tb.Note += fmt.Sprintf("any wording; ordinary words ~%d", m.Ordinary)
 		}
 		out = append(out, tb)
 	}
