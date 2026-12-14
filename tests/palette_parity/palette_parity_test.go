@@ -169,6 +169,7 @@ func TestPaletteParity_CrossEngine(t *testing.T) {
 	deckJSON := filepath.Join(pkgDir, "deck.json")
 
 	tmp := t.TempDir()
+	t.Setenv("JSON2PPTX_CACHE_DIR", filepath.Join(tmp, "cache")) // the binary's font index stays out of the user cache
 
 	// Build json2pptx into the temp dir.
 	binPath := filepath.Join(tmp, "json2pptx")
