@@ -56,20 +56,20 @@ Example: `+patternExampleSnippet(exampleSnippetPattern)+`
 
 Shape grid (optional per-slide, XOR with pattern): "shape_grid" places preset shapes in a grid.
 Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
-Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span" merge.
-Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" ("stretch" default|"top"|"center"|"bottom"|"auto"), "links" (connectors across rows).
-Shape options: "fill" (color or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,vertical_align,color,font}), "rotation", "adjustments", "flip_h".
+Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span".
+Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" (stretch default|top|center|bottom|auto), "links" (connectors).
+Shape options: "fill" (color or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,color,font}), "rotation".
 
-Optional top-level fields: "output_filename", "accent_strategy", "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style; swap-only), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
+Optional top-level fields: "output_filename", "accent_strategy", "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
 
 Advanced deck-level fields (opt-in; see get_capabilities.features):
-- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker) — footer chrome, off on title/closing; tracker prints the section name above titles.
-- "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with section dividers; not with top-level "slides".
+- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker) — footer chrome, off on title/closing; tracker prints the section name.
+- "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]} — expands to slides with dividers; not with "slides".
 
 Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layout_id, content) paginates table rows.`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME, never a path (use list_templates to discover available names). Mutually exclusive with template_path."},
-				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered — the bring-your-own form. Resolved against base_dir (the server CWD when absent) and required to stay inside it. Mutually exclusive with template; run examine_template(template_path=...) first to check its layouts."},
+				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered — bring-your-own. Resolved against base_dir (default the server CWD) and must stay inside it. Exclusive with template; check layouts with examine_template(template_path=...) first."},
 				"slides":        map[string]any{"type": "array", "description": "Array of slide definitions", "items": map[string]any{"type": "object"}},
 				"design_mode": map[string]any{
 					"type":        "string",
@@ -200,7 +200,7 @@ func mcpValidateTool() mcp.Tool {
 			mcp.Description(`Presentation definition to validate. Same schema as generate_presentation. Example: {"template":"t","slides":[]}`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME (never a path). Mutually exclusive with template_path."},
-				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered, resolved against base_dir and required to stay inside it. Mutually exclusive with template."},
+				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered, resolved against base_dir and required to stay inside it. Exclusive with template."},
 				"slides":        map[string]any{"type": "array", "description": "Array of slide definitions", "items": map[string]any{"type": "object"}},
 			}),
 		),

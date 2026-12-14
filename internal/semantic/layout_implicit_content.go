@@ -151,7 +151,9 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary
 		add("next_steps", l)
 		add("checklist", l)
 		add("closing_asks", l)
-		add("executive_summary", l)
+		// executive_summary stays drawn: the exec-summary pattern sets the
+		// conclusions as numbered statements and a bottom-line band, where this
+		// layout would set them as one bullet list in the body placeholder.
 		if al, abodies := pick("agenda", 1, true); al != nil {
 			add("agenda", text(entry(al), "body", abodies[0]))
 		} else {

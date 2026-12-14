@@ -1,7 +1,6 @@
 package semantic
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -73,27 +72,6 @@ func TestNativeChartInsightsTakeTheTextPlaceholder(t *testing.T) {
 			ph("body", types.PlaceholderBody, 1, 40, 430), ph("body_2", types.PlaceholderBody, 2, 490, 430)}})
 	if moved, id := bindOne(t, DeckMeta{ChartOutput: "native"}, body, a); moved != 1 || id != "slideLayout9" {
 		t.Fatalf("two-body layout: moved %d, layout %q (catalog %+v)", moved, id, ImplicitKindCatalog(a)["chart_insight"])
-	}
-}
-
-// An executive summary of plain points is a list in the body placeholder: the
-// template's own page, not drawn rows (x6csu).
-func TestImplicitExecutiveSummaryIsAListInTheBody(t *testing.T) {
-	cat := ImplicitKindCatalog(contentFixture())
-	var points []any
-	for i := 1; i <= 8; i++ {
-		points = append(points, fmt.Sprintf("Point %d: the pilot cut cycle time in the first wave and the second wave confirmed the effect", i))
-	}
-	input, result := compileOne(t, KindExecutiveSummary, map[string]any{"title": "The pilot works", "points": points})
-	if BindKindLayouts(result, input, cat) != 1 {
-		t.Fatalf("not bound: %+v", routeFinding(result))
-	}
-	s := input.Slides[0]
-	if s.LayoutID != "slideLayout3" || s.Pattern != nil || len(s.Content) != 2 {
-		t.Fatalf("slide = layout %q pattern %v content %d", s.LayoutID, s.Pattern, len(s.Content))
-	}
-	if c := s.Content[1]; c.PlaceholderID != "body" || c.Type != "bullets" || c.BulletsValue == nil || len(*c.BulletsValue) != 8 {
-		t.Fatalf("body content = %+v", c)
 	}
 }
 

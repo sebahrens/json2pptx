@@ -167,7 +167,7 @@ func TestSlidePatternDiagnostics_ValidateGenerateParity(t *testing.T) {
 		{
 			name:    "kpi-3up small over maxLength",
 			pattern: "kpi-3up",
-			values: `[{"big":"42%","small":"This caption is deliberately far longer than the forty character limit"},
+			values: `[{"big":"42%","small":"This caption is deliberately far longer than the eighty character limit a kpi-3up card takes"},
 			          {"big":"17","small":"New logos"},
 			          {"big":"3x","small":"Pipeline growth"}]`,
 			wantReject: true,

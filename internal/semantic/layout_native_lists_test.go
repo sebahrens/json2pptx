@@ -6,30 +6,6 @@ import (
 	"testing"
 )
 
-// A short list in a tall placeholder is spaced to fill it (l5o31): paragraph
-// spacing within 1.2x the type size, never on a list that already fills it.
-func TestImplicitListIsSpacedToFillATallPlaceholder(t *testing.T) {
-	cat := ImplicitKindCatalog(contentFixture()) // body 24pt, 880x360pt frame
-	// Short in count, not in width: a few one-phrase lines in a wide frame read
-	// as an empty page and stay drawn (rb3e5).
-	short := []any{"Freeze the vendor scope before the first dress rehearsal starts", "Clear the data backlog the migration team inherited this quarter", "Run the full dress rehearsal with the regional operations leads", "Brief the regulator on the cutover plan and the rollback criteria", "Go live on the weekend with the support desk fully staffed"}
-	input, result := compileOne(t, KindExecutiveSummary, map[string]any{"title": "Five points", "points": short})
-	if BindKindLayouts(result, input, cat) != 1 {
-		t.Fatalf("not bound: %+v", routeFinding(result))
-	}
-	c := input.Slides[0].Content[1]
-	if c.ParagraphSpace == nil || *c.ParagraphSpace < 8 || *c.ParagraphSpace > 1.2*24 {
-		t.Fatalf("paragraph_space = %v, want a space between 8pt and 1.2x the 24pt type", c.ParagraphSpace)
-	}
-	input, result = compileOne(t, KindExecutiveSummary, map[string]any{"title": "Five points", "points": denseActions(5)})
-	if BindKindLayouts(result, input, cat) != 1 {
-		t.Fatalf("dense list not bound: %+v", routeFinding(result))
-	}
-	if c := input.Slides[0].Content[1]; c.ParagraphSpace != nil {
-		t.Fatalf("a list that fills the frame was spaced: %v", *c.ParagraphSpace)
-	}
-}
-
 // Native next steps are spaced the same way (l5o31). A plain next-steps page
 // stays drawn in a deck's own catalogue, so the list is bound the way an author
 // binds it: by naming the layout, whose catalogue takes every kind its boxes hold.
@@ -51,9 +27,11 @@ func TestNamedNextStepsListIsSpacedToFillATallPlaceholder(t *testing.T) {
 	}
 }
 
-// An executive summary whose points carry support lines is one list in the body
-// placeholder: the lead in bold, its support under it (x6csu).
-func TestImplicitExecutiveSummaryWithSupportBindsAsGroups(t *testing.T) {
+// An executive summary stays drawn on a template with no hint for it: the
+// exec-summary pattern sets numbered statements with their support and the
+// bottom line, where the template's plain text layout would set one bullet list
+// (go-slide-creator-8n3ai). Only an explicit layout binds it.
+func TestImplicitExecutiveSummaryStaysDrawn(t *testing.T) {
 	cat := ImplicitKindCatalog(contentFixture())
 	var points []any
 	for i := 1; i <= 4; i++ {
@@ -63,12 +41,11 @@ func TestImplicitExecutiveSummaryWithSupportBindsAsGroups(t *testing.T) {
 		})
 	}
 	input, result := compileOne(t, KindExecutiveSummary, map[string]any{"title": "The pilot works", "points": points})
-	if BindKindLayouts(result, input, cat) != 1 {
-		t.Fatalf("not bound: %+v", routeFinding(result))
+	if n := BindKindLayouts(result, input, cat); n != 0 {
+		t.Fatalf("an executive summary moved onto a plain layout: %d, layout %q", n, input.Slides[0].LayoutID)
 	}
-	c := input.Slides[0].Content[1]
-	if c.Type != "bullet_groups" || c.BulletGroupsValue == nil || len(c.BulletGroupsValue.Groups) != 4 || c.BulletGroupsValue.Groups[0].Header == "" || len(c.BulletGroupsValue.Groups[0].Bullets) != 1 {
-		t.Fatalf("body content = %+v", c)
+	if input.Slides[0].Pattern == nil || input.Slides[0].Pattern.Name != "exec-summary" {
+		t.Fatalf("slide = %+v, want the exec-summary pattern", input.Slides[0])
 	}
 }
 

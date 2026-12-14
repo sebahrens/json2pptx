@@ -462,7 +462,7 @@ const execSummaryStackGapPt = 4.0
 // 14pt takeaway size when the summary fits no other way.
 func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides) ([]float64, execSummaryLayout) {
 	numbered := ovr.Numbered == nil || *ovr.Numbered
-	cols := execSummaryColumns(numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
+	cols := execSummaryColumnsFor(ctx, vals, numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
 	var lay execSummaryLayout
 	for _, bottomPt := range []float64{execSummaryBottomPt, TakeawaySizePt} {
 		var ok bool
@@ -491,12 +491,22 @@ func execSummaryFeatured(ctx ExpandContext, points int) [][2]float64 {
 	if points <= execSummaryStackedMax {
 		return [][2]float64{{scaleDisplayPt, scaleSubheadPt}, {24, scaleSubheadPt}, {22, scaleSubheadPt}, {20, scaleSubheadPt}}
 	}
-	return [][2]float64{{22, scaleSubheadPt}, {20, scaleSubheadPt}}
+	// Four and five points set the support at 16pt first: at 14pt beside a 22pt
+	// lead it read as fine print (go-slide-creator-8n3ai).
+	return [][2]float64{{22, execSummarySupportFeaturedPt}, {20, execSummarySupportFeaturedPt}, {22, scaleSubheadPt}, {20, scaleSubheadPt}}
 }
+
+// execSummarySupportFeaturedPt is the support size of the two-column summary at
+// its featured lead sizes, between the 14pt subhead and 18pt lead steps.
+const execSummarySupportFeaturedPt = 16.0
 
 // execSummaryLeadFigure reports a lead size between the 18pt and display
 // steps: the render snaps such a size to 18pt unless the run is marked a
 // figure, which keeps it as measured.
+// execSummarySupportFigure reports a support size between the 14pt and 18pt
+// steps, which the render keeps only for a run marked a figure.
+func execSummarySupportFigure(size float64) bool { return size > scaleSubheadPt && size < scaleLeadPt }
+
 func execSummaryLeadFigure(size float64) bool { return size > scaleLeadPt && size < scaleDisplayPt }
 
 func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64, numbered bool, bottomPt float64) (execSummaryLayout, bool) {
@@ -616,6 +626,46 @@ func execSummaryHasSupport(vals *ExecSummaryValues) bool {
 // at 36% a two-clause lead wraps while a one-line support sits in white
 // space (go-slide-creator-n7q73).
 func execSummaryColumns(numbered, support bool) []float64 {
+	return execSummaryColumnsAt(numbered, support, execSummaryLeadColPct)
+}
+
+// execSummaryLeadColNarrowPct are the narrower lead columns tried, narrowest
+// first, when every lead still sets on one line in them at the featured lead
+// size: a short lead beside a column sized for the longest one left a dead gap
+// before the support (go-slide-creator-8n3ai).
+var execSummaryLeadColNarrowPct = []float64{32, 36, 40}
+
+// execSummaryColumnsFor is the column split for these points: the narrowest
+// lead column that keeps every lead on the line it takes at 45%.
+func execSummaryColumnsFor(ctx ExpandContext, vals *ExecSummaryValues, numbered, support bool) []float64 {
+	if !support || len(execSummaryFeatured(ctx, len(vals.Points))) == 0 {
+		return execSummaryColumns(numbered, support)
+	}
+	areaW, _ := sizingAreaPt(ctx)
+	usable := areaW - ctx.Gap(execSummaryColGapPt)*2
+	if !numbered {
+		usable = areaW - ctx.Gap(execSummaryColGapPt)
+	}
+	const leadPt = 22.0
+	lines := func(pct float64) int {
+		most := 0
+		for _, p := range vals.Points {
+			most = max(most, paragraphLines(ctx, sizedPara{text: p.Lead, sizePt: leadPt, bold: true}, usable*pct/100))
+		}
+		return most
+	}
+	if lines(execSummaryLeadColPct) > 1 {
+		return execSummaryColumns(numbered, support)
+	}
+	for _, pct := range execSummaryLeadColNarrowPct {
+		if lines(pct) == 1 {
+			return execSummaryColumnsAt(numbered, support, pct)
+		}
+	}
+	return execSummaryColumns(numbered, support)
+}
+
+func execSummaryColumnsAt(numbered, support bool, leadPct float64) []float64 {
 	var cols []float64
 	rest := 100.0
 	if numbered {
@@ -625,7 +675,7 @@ func execSummaryColumns(numbered, support bool) []float64 {
 	if !support {
 		return append(cols, rest)
 	}
-	return append(cols, execSummaryLeadColPct, rest-execSummaryLeadColPct)
+	return append(cols, leadPct, rest-leadPct)
 }
 
 // execSummaryTakeaway is the bottom line as a takeaway band spec.
@@ -690,13 +740,13 @@ func execSummaryLeadCellFor(p ExecSummaryPoint, stacked bool, leadSize, supportS
 	}
 	return execSummaryTextCell([]textPara{
 		{Content: pptx.ConvertMarkdownEmphasis(p.Lead), Size: leadSize, Bold: true, Color: ink, Align: "l", SpaceAfter: execSummaryStackGapPt, Figure: execSummaryLeadFigure(leadSize)},
-		{Content: pptx.ConvertMarkdownEmphasis(p.Support), Size: supportSize, Color: "dk1", Align: "l"},
+		{Content: pptx.ConvertMarkdownEmphasis(p.Support), Size: supportSize, Color: "dk1", Align: "l", Figure: execSummarySupportFigure(supportSize)},
 	}, baselineInsetPt(tallest, leadSize), padPt)
 }
 
 func execSummarySupportCell(support string, size, tallest, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
-		{Content: pptx.ConvertMarkdownEmphasis(support), Size: size, Color: "dk1", Align: "l"},
+		{Content: pptx.ConvertMarkdownEmphasis(support), Size: size, Color: "dk1", Align: "l", Figure: execSummarySupportFigure(size)},
 	}, baselineInsetPt(tallest, size), padPt)
 }
 

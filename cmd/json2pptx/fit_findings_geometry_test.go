@@ -365,7 +365,8 @@ func TestGeometry_SparseSemanticPatternKindsReportUnderfill(t *testing.T) {
 		// scales the icons with the content area (go-slide-creator-hjqn2),
 		// so the same three items fill enough of it not to report.
 		{name: "icon-row", values: `[{"icon":"rocket","caption":"Launch"},{"icon":"trending-up","caption":"Growth"},{"icon":"currency-dollar","caption":"Revenue"}]`, extra: `,"overrides":{"style":"tile"}`},
-		{name: "quote-cluster", values: `{"quotes":[{"text":"Faster decisions.","name":"A. Lee"},{"text":"Better data.","name":"J. Smith"},{"text":"Less rework.","name":"P. Kim"}]}`},
+		// quote-cluster is not listed: three short quotes now step up to 18pt
+		// (go-slide-creator-m273o), so they no longer leave the lower third empty.
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := geomSlides(t, `[{"layout_id":"content","pattern":{"name":"`+tc.name+`","values":`+tc.values+tc.extra+`}}]`)

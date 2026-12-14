@@ -101,7 +101,7 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt fl
 			// row's status reads down one line (go-slide-creator-m273o).
 			statusW := checklistStatusWidth(word, detailPt, labelW)
 			labelW -= statusW
-			status := visualP(word, detailPt, true)
+			status := visualP(word, detailPt, false)
 			if err := c.textAligned(x+20+labelW, y, statusW, rowH, "r", []textPara{status}); err != nil {
 				return err
 			}
