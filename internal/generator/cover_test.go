@@ -100,7 +100,7 @@ func coverText(s *eyebrowWireShape) string {
 // accent band; a section divider's question sits under its title, which gives up
 // the strip it needs (go-slide-creator-zbsi4).
 func TestCoverBylineAccentAndSectionLine(t *testing.T) {
-	accented := 0
+	accented, ruled := 0, 0
 	for _, path := range testutil.TestTemplatePaths() {
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			cover, section, warnings := generateCoverDeck(t, path)
@@ -123,6 +123,18 @@ func TestCoverBylineAccentAndSectionLine(t *testing.T) {
 					t.Errorf("accent has no geometry: %+v", accent.Xfrm)
 				}
 			}
+			// The accent is a short rule under the title: thin, above the byline;
+			// a cover that holds one draws no edge band as well
+			// (go-slide-creator-zbsi4).
+			if rule := coverShape(cover, "Cover Rule"); rule != nil {
+				ruled++
+				if rule.Xfrm.Ext.CY <= 0 || rule.Xfrm.Ext.CY > 6*12700 || rule.Xfrm.Ext.CX <= 0 || rule.Xfrm.Off.Y >= byline.Xfrm.Off.Y {
+					t.Errorf("rule geometry %+v, byline top %d", rule.Xfrm, byline.Xfrm.Off.Y)
+				}
+				if coverShape(cover, "Cover Accent") != nil {
+					t.Error("a cover with an accent rule also drew the edge band")
+				}
+			}
 			line := coverShape(section, "Cover Byline")
 			if line == nil {
 				t.Fatalf("section divider has no question line (warnings %v)", warnings)
@@ -142,8 +154,11 @@ func TestCoverBylineAccentAndSectionLine(t *testing.T) {
 			}
 		})
 	}
-	if accented == 0 {
-		t.Error("no shipped template has a plain title layout that got an accent band")
+	if accented+ruled == 0 {
+		t.Error("no shipped template has a plain title layout that got an accent")
+	}
+	if ruled == 0 {
+		t.Error("no shipped template got the accent rule under its cover title")
 	}
 }
 

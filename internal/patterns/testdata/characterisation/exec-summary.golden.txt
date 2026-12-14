@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid f9e3c15342834b96 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid f9e3c15342834b96 warnings=[]
+exemplar	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
 zero-values	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 0 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
 values-nil/validate	ERR exec-summary: values must be *ExecSummaryValues, got <nil>
 values-nil/expand	expand-err ERR exec-summary: values must be *ExecSummaryValues, got <nil>
@@ -20,14 +20,14 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ERR exec-summary: overrides must be *ExecSummaryOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR exec-summary: overrides must be *ExecSummaryOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR exec-summary: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid f9e3c15342834b96 warnings=[]
+cell-overrides-string/expand	grid 2107a14fa97f4893 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"exec-summary","path":"cell_overrides[0]","code":"unknown_key","message":"exec-summary: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid f9e3c15342834b96 warnings=[]
+cell-overrides-struct/expand	grid 2107a14fa97f4893 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"exec-summary","path":"cell_overrides[999]","code":"out_of_range","message":"exec-summary: cell_overrides key 999 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid f9e3c15342834b96 warnings=[]
+cell-overrides-far-index/expand	grid 2107a14fa97f4893 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"exec-summary","path":"cell_overrides[-1]","code":"out_of_range","message":"exec-summary: cell_overrides key -1 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid f9e3c15342834b96 warnings=[]
-values.bottom_line/delete	validate=ok expand=grid 6667afd479dedbf1 warnings=[]
+cell-overrides-neg-index/expand	grid 2107a14fa97f4893 warnings=[]
+values.bottom_line/delete	validate=ok expand=grid 211306f983a46ae1 warnings=[]
 values.bottom_line/null	validate=ok
 values.bottom_line/empty-string	validate=ok
 values.bottom_line/blank-string	validate=ok
@@ -58,7 +58,7 @@ values.points/bogus-enum	decode: json: cannot unmarshal string into Go struct fi
 values.points/repeat-1	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 1 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
 values.points/repeat-2	validate=VE {"pattern":"exec-summary","path":"points","code":"min_items","message":"exec-summary: points must contain at least 3 items, got 2 (hint: use pull-quote or stat-hero for one or two messages)","fix":{"kind":"add_items","params":{"min_items":3,"path":"points"}}} src="" authored=false
 values.points/repeat-3	validate=ok expand=grid 39bed062a09d5994 warnings=[]
-values.points/repeat-5	validate=ok expand=grid 1512ce9112d6ee14 warnings=[]
+values.points/repeat-5	validate=ok expand=grid ecfbf84fd2c7120c warnings=[]
 values.points/repeat-7	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 7 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
 values.points/repeat-9	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 9 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
 values.points/repeat-13	validate=VE {"pattern":"exec-summary","path":"points","code":"max_items","message":"exec-summary: points must contain at most 5 items, got 13 (hint: merge messages or split across two slides)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"points"}}} src="" authored=false
@@ -186,9 +186,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid f9e3c15342834b96 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 7959e35dfc97cf28 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 4d42b6771b0c2a2f warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 312a26137d7d750c warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid b86fe18e73fddf4f warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"exec-summary","path":"overrides.header_size","code":"out_of_range","message":"exec-summary: overrides.header_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
@@ -228,9 +228,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid f9e3c15342834b96 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid f9e3c15342834b96 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid f9e3c15342834b96 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
 overrides.takeaway_emphasis/bogus	validate=VE {"pattern":"exec-summary","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"exec-summary: overrides.takeaway_emphasis must be bar, band, subtle or strong (omit for the default bar); got \"bogus\""} src="" authored=false
 overrides.takeaway_emphasis/long-string	validate=VE {"pattern":"exec-summary","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"exec-summary: overrides.takeaway_emphasis must be bar, band, subtle or strong (omit for the default bar); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.takeaway_emphasis/num-neg	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
@@ -244,14 +244,14 @@ overrides.takeaway_emphasis/false	decode: json: cannot unmarshal bool into Go st
 overrides.takeaway_emphasis/empty-array	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/empty-object	decode: json: cannot unmarshal object into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.takeaway_emphasis of type string
-overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 81265aab6c7d1406 warnings=[]
-overrides.takeaway_emphasis/enum-band	validate=ok expand=grid f5d362677656ddc0 warnings=[]
-overrides.takeaway_emphasis/enum-subtle	validate=ok expand=grid f9e3c15342834b96 warnings=[]
-overrides.takeaway_emphasis/enum-strong	validate=ok expand=grid cab8f376e705fffe warnings=[]
-cell-expand.all[0]	validate=ok expand=grid cb257218d0ee849d warnings=[]
-cell-expand.all[1]	validate=ok expand=grid ff46352a858a5718 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid c50cded0fa6671da warnings=[]
-cell-expand.all[3]	validate=ok expand=grid fadf0603dfd3976e warnings=[]
+overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 425149ed0225885c warnings=[]
+overrides.takeaway_emphasis/enum-band	validate=ok expand=grid 2e7514f2ff75872b warnings=[]
+overrides.takeaway_emphasis/enum-subtle	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
+overrides.takeaway_emphasis/enum-strong	validate=ok expand=grid 277bb86ee8e584f7 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 3155832dcf035550 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 72e9ce0dff452776 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 1f3978e74ad69dbe warnings=[]
+cell-expand.all[3]	validate=ok expand=grid b91dd404922b03e1 warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[4]","code":"out_of_range","message":"exec-summary: cell_overrides key 4 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[5]","code":"out_of_range","message":"exec-summary: cell_overrides key 5 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[6]","code":"out_of_range","message":"exec-summary: cell_overrides key 6 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -262,10 +262,10 @@ cell-expand.all[10]	validate=VE {"pattern":"exec-summary","path":"cell_overrides
 cell-expand.all[11]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[11]","code":"out_of_range","message":"exec-summary: cell_overrides key 11 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[12]","code":"out_of_range","message":"exec-summary: cell_overrides key 12 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[13]","code":"out_of_range","message":"exec-summary: cell_overrides key 13 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid bac51b3eceda2a62 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid b99086ba1f57b7d1 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid c2d14c5843dd53d1 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 27e0b22186441a5c warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 2e516be2c3c94569 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid fe201290340bc13c warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 42eae98fce351578 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 667bd18bdfe96672 warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[4]","code":"out_of_range","message":"exec-summary: cell_overrides key 4 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[5]","code":"out_of_range","message":"exec-summary: cell_overrides key 5 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[6]","code":"out_of_range","message":"exec-summary: cell_overrides key 6 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -276,10 +276,10 @@ cell-expand.bar[10]	validate=VE {"pattern":"exec-summary","path":"cell_overrides
 cell-expand.bar[11]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[11]","code":"out_of_range","message":"exec-summary: cell_overrides key 11 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[12]","code":"out_of_range","message":"exec-summary: cell_overrides key 12 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[13]","code":"out_of_range","message":"exec-summary: cell_overrides key 13 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 2d8a07be97d8f018 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 6cce279e3c0db7e6 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid c2f2c9dee86c50f9 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 3a529fafd5074651 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid e7e1178fb59949a0 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 552bb2342648ccab warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 308ff8e6895d9a40 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 89a2bc528ef27cc1 warnings=[]
 cell-expand.text[4]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[4]","code":"out_of_range","message":"exec-summary: cell_overrides key 4 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[5]","code":"out_of_range","message":"exec-summary: cell_overrides key 5 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"exec-summary","path":"cell_overrides[6]","code":"out_of_range","message":"exec-summary: cell_overrides key 6 out of range [0,3] (index = point)","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -310,8 +310,8 @@ overrides-expand.header_size/false	decode: json: cannot unmarshal bool into Go s
 overrides-expand.header_size/num-one	validate=VE {"pattern":"exec-summary","path":"overrides.header_size","code":"out_of_range","message":"exec-summary: overrides.header_size must be 12–40, got 1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/num-two	validate=VE {"pattern":"exec-summary","path":"overrides.header_size","code":"out_of_range","message":"exec-summary: overrides.header_size must be 12–40, got 2","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
 overrides-expand.header_size/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.TextOverrides.header_size of type float64
-overrides-expand.numbered/true	validate=ok expand=grid f9e3c15342834b96 warnings=[]
-overrides-expand.numbered/false	validate=ok expand=grid 4d652918194ff7d7 warnings=[]
+overrides-expand.numbered/true	validate=ok expand=grid 2107a14fa97f4893 warnings=[]
+overrides-expand.numbered/false	validate=ok expand=grid a7e234a12b31716f warnings=[]
 overrides-expand.numbered/num-one	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
 overrides-expand.numbered/num-two	decode: json: cannot unmarshal number into Go struct field ExecSummaryOverrides.numbered of type bool
 overrides-expand.numbered/array-3	decode: json: cannot unmarshal array into Go struct field ExecSummaryOverrides.numbered of type bool

@@ -32,6 +32,7 @@ const coverArtCeiling = 0.015
 // written where the slide's shape ids are.
 type coverPlan struct {
 	accent *pptx.RectEmu
+	rule   *pptx.RectEmu
 	byline *coverByline
 }
 
@@ -57,16 +58,21 @@ func (ctx *singlePassContext) planCover(slide *slideXML, spec SlideSpec, slideNu
 	var warnings []string
 	plan := &coverPlan{}
 	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	if spec.CoverAccent {
+		// A short rule under the title is the accent; the edge band is for a
+		// cover with no gap under its title to hold one. It is planned first: it
+		// may move the subtitle down for air, and the byline stacks under that.
+		if plan.rule = ctx.coverRuleRect(shapes, spec); plan.rule == nil {
+			plan.accent = ctx.coverAccentRect(shapes, spec)
+		}
+	}
 	if spec.Byline != "" && !fillBylineSlot(shapes, spec.Byline) {
 		var ok bool
 		if plan.byline, ok = ctx.bylineBelowSubtitle(shapes, spec); !ok {
 			warnings = append(warnings, "cover byline dropped: no room below the subtitle")
 		}
 	}
-	if spec.CoverAccent {
-		plan.accent = ctx.coverAccentRect(shapes, spec)
-	}
-	if plan.accent == nil && plan.byline == nil {
+	if plan.accent == nil && plan.rule == nil && plan.byline == nil {
 		return warnings
 	}
 	if ctx.coverPlans == nil {
@@ -264,6 +270,15 @@ func (ctx *singlePassContext) bylineBelowSubtitle(shapes []shapeXML, spec SlideS
 // subtitleTextBottom is where the subtitle's text ends in its box, from the
 // measured line count, the font size and the box's vertical anchor.
 func subtitleTextBottom(shape *shapeXML, text, font string) int64 {
+	_, bottom := subtitleTextExtent(shape, text, font, 12)
+	return bottom
+}
+
+// subtitleTextExtent is the top and bottom of shape's text in its box, from the
+// measured line count, the font size and the box's vertical anchor; lineTenths
+// is the line height in tenths of the font size (12 for body text, 11 for the
+// tighter leading a title is set with).
+func subtitleTextExtent(shape *shapeXML, text, font string, lineTenths int64) (top, bottom int64) {
 	size := extractFontSizeFromShape(shape)
 	if size <= 0 {
 		size = 2400
@@ -272,7 +287,7 @@ func subtitleTextBottom(shape *shapeXML, text, font string) int64 {
 	for _, line := range strings.Split(text, "\n") {
 		lines += max(1, subtitleLines(shape, line, font))
 	}
-	textH := int64(lines) * int64(size) * 127 * 12 / 10
+	textH := int64(lines) * int64(size) * 127 * lineTenths / 10
 	box := shape.ShapeProperties.Transform
 	var tIns int64 = 45720
 	anchor := ""
@@ -282,13 +297,77 @@ func subtitleTextBottom(shape *shapeXML, text, font string) int64 {
 			tIns = *bp.TIns
 		}
 	}
+	boxBottom := box.Offset.Y + box.Extent.CY
 	switch anchor {
 	case "b":
-		return box.Offset.Y + box.Extent.CY
+		return boxBottom - textH, boxBottom
 	case "ctr":
-		return box.Offset.Y + (box.Extent.CY+textH)/2
+		top = box.Offset.Y + (box.Extent.CY-textH)/2
+		return top, top + textH
 	}
-	return min(box.Offset.Y+tIns+textH, box.Offset.Y+box.Extent.CY)
+	top = box.Offset.Y + tIns
+	return top, min(top+textH, boxBottom)
+}
+
+// coverRulePt is the rule's thickness; coverRuleMinGapPt the least air it needs
+// between the title's text and the subtitle's text, beside the rule itself.
+const (
+	coverRulePt       = 3.0
+	coverRuleMinGapPt = 12.0
+	// coverRuleMaxShiftPt is the most the subtitle moves down to make room.
+	coverRuleMaxShiftPt = 14.0
+)
+
+// coverRuleRect is the short accent rule between a plain cover's title and its
+// subtitle: a quarter of the title's width, in the title's alignment, centred in
+// the gap the two texts leave. nil when the layout's artwork covers the ceiling
+// (a branded cover), the slide carries a picture or background, there is no
+// title and subtitle to separate, or the gap cannot hold the rule.
+func (ctx *singlePassContext) coverRuleRect(shapes []shapeXML, spec SlideSpec) *pptx.RectEmu {
+	if spec.Background != nil || ctx.layoutArtShare(spec.LayoutID) >= coverArtCeiling {
+		return nil
+	}
+	for _, c := range spec.Content {
+		if c.Type == ContentImage {
+			return nil
+		}
+	}
+	var title *shapeXML
+	for i := range shapes {
+		if isTitleShape(&shapes[i]) && shapes[i].ShapeProperties.Transform != nil && shapes[i].TextBody != nil {
+			title = &shapes[i]
+			break
+		}
+	}
+	sub, subText, isTitle := coverTextShape(shapes)
+	if title == nil || isTitle || sub == nil {
+		return nil
+	}
+	font := ctx.themeForLayout(spec.LayoutID).bodyFont
+	_, titleBottom := subtitleTextExtent(title, shapePlainText(title), font, 11)
+	subTop, _ := subtitleTextExtent(sub, subText, font, 12)
+	thick := int64(coverRulePt * types.EMUPerPoint)
+	// The subtitle gives way for air: its box moves down by what the gap lacks,
+	// when it can without leaving the slide's bottom margin.
+	if lack := thick + int64(coverRuleMinGapPt*types.EMUPerPoint) - (subTop - titleBottom); lack > 0 {
+		t := *sub.ShapeProperties.Transform
+		if lack > int64(coverRuleMaxShiftPt*types.EMUPerPoint) || t.Offset.Y+t.Extent.CY+lack > ctx.slideHeight-ctx.slideHeight/20 {
+			return nil
+		}
+		t.Offset.Y += lack
+		sub.ShapeProperties.Transform = &t
+		subTop += lack
+	}
+	box := *title.ShapeProperties.Transform
+	width := box.Extent.CX / 4
+	x := box.Offset.X + 91440
+	switch eyebrowAlignment(title, ctx.masterXMLForLayout(spec.LayoutID)) {
+	case "ctr":
+		x = box.Offset.X + (box.Extent.CX-width)/2
+	case "r":
+		x = box.Offset.X + box.Extent.CX - 91440 - width
+	}
+	return &pptx.RectEmu{X: x, Y: titleBottom + (subTop-titleBottom-thick)/2, CX: width, CY: thick}
 }
 
 // coverAccentRect is the accent band for a plain cover, nil when the layout
@@ -348,6 +427,13 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 	}
 	alloc := pptx.NewShapeIDAllocator(slideData)
 	var parts [][]byte
+	if plan.rule != nil {
+		xml, err := pptx.GenerateShape(pptx.ShapeOptions{ID: alloc.Alloc(), Name: "Cover Rule", Bounds: *plan.rule, Geometry: pptx.GeomRect, Fill: pptx.SchemeFill("accent1")})
+		if err != nil {
+			return nil, fmt.Errorf("slide %d: cover rule: %w", slideNum, err)
+		}
+		parts = append(parts, xml)
+	}
 	if plan.accent != nil {
 		xml, err := pptx.GenerateShape(pptx.ShapeOptions{ID: alloc.Alloc(), Name: "Cover Accent", Bounds: *plan.accent, Geometry: pptx.GeomRect, Fill: pptx.SchemeFill("accent1")})
 		if err != nil {
