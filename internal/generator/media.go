@@ -10,7 +10,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/types"
-	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // complexDiagramTypes lists diagram types that are inherently complex and
@@ -1281,18 +1280,20 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 	// placeholder keeps the whole image (go-slide-creator-dk5sk).
 	fit := effectiveImageFit(imgContent.Fit, shape)
 
-	// Handle SVG files with appropriate strategy
-	if IsSVGFile(imagePath) {
-		ctx.processSVGImage(slideNum, imagePath, imgContent.Alt, placeholderBounds, shape, shapeIdx, fit, imgContent.FocalPoint)
-		return
-	}
-
 	if fit == "cover" {
-		if crop, ok := utils.CoverCropForFile(imagePath, placeholderBounds.Width, placeholderBounds.Height); ok {
+		if crop, ok := sourceCoverCrop(imagePath, placeholderBounds); ok {
 			if discard := coverDiscardFraction(imageCoverCrop(crop)); discard > heavyCropThreshold {
 				ctx.emitFitFinding(patterns.ImageHeavyCrop(slidepath.ContentIndex(slideNum-1, contentIdx), item.PlaceholderID, discard, imgContent.Fit == ""))
 			}
 		}
+	}
+
+	// Handle SVG files with appropriate strategy
+	if IsSVGFile(imagePath) {
+		if problem := ctx.processSVGImage(slideNum, imagePath, imgContent.Alt, placeholderBounds, shape, shapeIdx, fit, imgContent.FocalPoint); problem != "" {
+			ctx.reportUnavailableImage("image", imagePath, slidepath.Content(slideNum-1, item.PlaceholderID), problem)
+		}
+		return
 	}
 
 	// Process regular (non-SVG) image
@@ -1300,55 +1301,58 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 }
 
 // processSVGImage handles SVG files based on the configured conversion strategy.
-func (ctx *singlePassContext) processSVGImage(slideNum int, imagePath string, alt string, placeholderBounds types.BoundingBox, shape *shapeXML, shapeIdx int, fit string, focal ...*types.ImageFocalPoint) {
+// It returns a non-empty reason when no picture could be produced at all.
+func (ctx *singlePassContext) processSVGImage(slideNum int, imagePath string, alt string, placeholderBounds types.BoundingBox, shape *shapeXML, shapeIdx int, fit string, focal ...*types.ImageFocalPoint) string {
 	if ctx.svgConverter.GetStrategy() == SVGStrategyNative {
-		ctx.processNativeSVG(slideNum, imagePath, alt, placeholderBounds, shapeIdx, fit, focal...)
-		return
+		return ctx.processNativeSVG(slideNum, imagePath, alt, placeholderBounds, shape, shapeIdx, fit, focal...)
 	}
 
 	// PNG/EMF conversion strategy
 	convertedPath, ok := ctx.convertSVGToRaster(imagePath, placeholderBounds, slideNum, shapeIdx)
 	if !ok {
 		// Fallback was already inserted by convertSVGToRaster if needed
-		return
+		return ""
 	}
 
 	// Process as regular image with converted path
 	ctx.processRegularImage(slideNum, convertedPath, alt, placeholderBounds, shape, shapeIdx, fit, focal...)
+	return ""
 }
 
-// processNativeSVG handles native SVG embedding with PNG fallback.
-func (ctx *singlePassContext) processNativeSVG(slideNum int, imagePath string, alt string, placeholderBounds types.BoundingBox, shapeIdx int, fit string, focal ...*types.ImageFocalPoint) {
-	if !ctx.svgConverter.IsPNGAvailable() {
-		ctx.warnings = append(ctx.warnings, fmt.Sprintf("SVG file %s: rsvg-convert not available, using placeholder", imagePath))
-		ctx.insertSVGFallbackImage(slideNum, placeholderBounds, shapeIdx)
-		return
+// processNativeSVG embeds an SVG natively. The PNG blip fallback is rendered
+// when a rasteriser is available; without one (or when rendering fails) the
+// SVG still embeds, placed by its own width / height / viewBox, over a blank
+// 1x1 fallback that only pre-2016 viewers display. Only an SVG whose size
+// cannot be read at all is refused: the returned reason is non-empty and the
+// caller reports IMAGE_ASSET_UNAVAILABLE.
+func (ctx *singlePassContext) processNativeSVG(slideNum int, imagePath string, alt string, placeholderBounds types.BoundingBox, shape *shapeXML, shapeIdx int, fit string, focal ...*types.ImageFocalPoint) string {
+	pngPath, pngData := ctx.nativeSVGFallback(imagePath)
+	placePath := imagePath
+	if pngPath != "" {
+		placePath = pngPath
 	}
-
-	// Generate PNG fallback
-	pngPath, cleanup, err := ctx.svgConverter.ConvertToPNG(ctx.ctx, imagePath, 0)
-	if err != nil {
-		ctx.warnings = append(ctx.warnings, fmt.Sprintf("SVG PNG fallback generation failed for %s: %v, using placeholder", imagePath, err))
-		ctx.insertSVGFallbackImage(slideNum, placeholderBounds, shapeIdx)
-		return
-	}
-	ctx.svgCleanupFuncs = append(ctx.svgCleanupFuncs, cleanup)
 
 	// Crop the native SVG and its PNG fallback to the same placeholder frame.
-	placeholderBounds, crop, err := imagePlacement(pngPath, placeholderBounds, fit, focal...)
+	placeholderBounds, crop, err := imagePlacement(placePath, placeholderBounds, fit, focal...)
 	if err != nil {
 		ctx.recordImagePlacementFailure(slideNum, shapeIdx, err)
-		return
+		if pngPath == "" {
+			return fmt.Sprintf("SVG size could not be read: %v", err)
+		}
+		return ""
 	}
 	ctx.recordPictureFrame(slideNum, placeholderBounds)
 
 	// Allocate media filenames
 	svgMediaFile, pngMediaFile := ctx.allocSVGPNGPair(fmt.Sprintf("nativesvg-s%d-x%d", slideNum, shapeIdx))
 
-	// Track as native SVG insert
+	// Track as native SVG insert; the picture keeps the placeholder's identity
+	// and frame (p:ph link, custom geometry, outline, rotation, flips) as a
+	// raster picture does.
 	ctx.nativeSVGInserts[slideNum] = append(ctx.nativeSVGInserts[slideNum], nativeSVGInsert{
 		svgPath:        imagePath,
 		pngPath:        pngPath,
+		pngData:        pngData,
 		svgMediaFile:   svgMediaFile,
 		pngMediaFile:   pngMediaFile,
 		description:    alt,
@@ -1357,9 +1361,28 @@ func (ctx *singlePassContext) processNativeSVG(slideNum int, imagePath string, a
 		extentCX:       placeholderBounds.Width,
 		extentCY:       placeholderBounds.Height,
 		crop:           crop,
+		origin:         pictureOriginFor(shape),
 		placeholderIdx: shapeIdx,
 		behindText:     true,
 	})
+	return ""
+}
+
+// nativeSVGFallback renders the PNG blip fallback of an SVG picture. It returns
+// the PNG path when one was rendered, else the blank 1x1 PNG bytes plus a
+// warning that pre-2016 viewers will show nothing.
+func (ctx *singlePassContext) nativeSVGFallback(imagePath string) (string, []byte) {
+	if !ctx.svgConverter.IsPNGAvailable() {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("SVG file %s: no PNG rasteriser found; embedded as native SVG with a blank fallback image (PowerPoint 2016+ shows it, older viewers do not)", imagePath))
+		return "", transparentPNG1x1
+	}
+	pngPath, cleanup, err := ctx.svgConverter.ConvertToPNG(ctx.ctx, imagePath, 0)
+	if err != nil {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("SVG PNG fallback generation failed for %s: %v; embedded as native SVG with a blank fallback image", imagePath, err))
+		return "", transparentPNG1x1
+	}
+	ctx.svgCleanupFuncs = append(ctx.svgCleanupFuncs, cleanup)
+	return pngPath, nil
 }
 
 // convertSVGToRaster converts an SVG to PNG/EMF format.
@@ -1390,6 +1413,13 @@ func (ctx *singlePassContext) convertSVGToRaster(imagePath string, placeholderBo
 // processRegularImage handles non-SVG images (PNG, JPG, etc.) or converted SVGs.
 func (ctx *singlePassContext) processRegularImage(slideNum int, imagePath string, alt string, placeholderBounds types.BoundingBox, shape *shapeXML, shapeIdx int, fit string, focal ...*types.ImageFocalPoint) {
 	origin := pictureOriginFor(shape)
+	// A JPEG stored sideways (EXIF orientation 2-8) is embedded upright.
+	if path, cleanup, err := uprightJPEG(imagePath); err != nil {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("image %s keeps its EXIF orientation tag: %v", imagePath, err))
+	} else if cleanup != nil {
+		ctx.svgCleanupFuncs = append(ctx.svgCleanupFuncs, cleanup)
+		imagePath = path
+	}
 	// A flipped layout frame mirrors the pixels it holds: place a mirrored copy
 	// so the picture reads upright (go-slide-creator-31pbz).
 	if path, f, cleanup, err := compensateFlippedFrame(imagePath, origin, focal); err != nil {
@@ -1451,7 +1481,7 @@ func (ctx *singlePassContext) insertSVGFallbackImage(slideNum int, placeholderBo
 
 // insertSVGFallbackImageSVG is the legacy entry point for a native themed placeholder.
 func (ctx *singlePassContext) insertSVGFallbackImageSVG(slideNum int, placeholderBounds types.BoundingBox, shapeIdx int) {
-	ctx.insertNativeMediaPlaceholder(slideNum, placeholderBounds, shapeIdx, "SVG Unavailable\nInstall rsvg-convert")
+	ctx.insertNativeMediaPlaceholder(slideNum, placeholderBounds, shapeIdx, "SVG Unavailable\nSee the generation warnings")
 }
 
 // insertDiagramPlaceholder inserts a styled placeholder image when a chart/diagram

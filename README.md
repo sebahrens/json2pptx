@@ -851,7 +851,7 @@ The HTTP API (`serve`) binds to localhost by default; use `--bind` or `JSON2PPTX
 |----------|-------------|--------------|---------------|
 | `png` | Convert SVG to PNG (default) | `rsvg-convert` or `resvg` | Universal |
 | `emf` | Convert SVG to EMF vector format | Inkscape | PowerPoint 2010+ |
-| `native` | Embed SVG directly with PNG fallback | `rsvg-convert` or `resvg` for fallback | PowerPoint 2016+ |
+| `native` | Embed SVG directly with PNG fallback | none; `rsvg-convert` or `resvg` only renders the PNG fallback (blank fallback and a warning without one) | PowerPoint 2016+ |
 
 The strategy governs every svggen chart / diagram: placeholder charts and the diagram cells that patterns and `shape_grid` embed (e.g. the `chart-insights-split` chart panel). Under `png` / `emf` those are embedded as PNG only, at `SVG_SCALE` and capped at `MAX_PNG_WIDTH`. Small `shape_grid` icons stay native SVG with a PNG fallback.
 

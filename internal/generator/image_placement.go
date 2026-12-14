@@ -2,6 +2,8 @@ package generator
 
 import (
 	"fmt"
+	"math"
+	"os"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -43,7 +45,7 @@ func imagePlacement(path string, frame types.BoundingBox, fit string, focal ...*
 	if mode == "" {
 		mode = utils.PlaceCover
 	}
-	w, h, err := utils.ImagePixelSize(path)
+	w, h, err := sourcePixelSize(path)
 	if err != nil {
 		if mode == utils.PlaceCover {
 			return frame, nil, fmt.Errorf("failed to read image dimensions for %s", path)
@@ -96,4 +98,35 @@ func coverDiscardFraction(crop *pptx.SrcRect) float64 {
 		return v
 	}
 	return h
+}
+
+// sourcePixelSize returns the pixel size used to place a picture: the decoded
+// size of a raster, or for an SVG the proportional integer size derived from
+// its width / height / viewBox (only the aspect matters to placement). It
+// needs no rasteriser, so a native SVG can be placed with none installed.
+func sourcePixelSize(path string) (int, int, error) {
+	w, h, err := utils.ImagePixelSize(path)
+	if err == nil || !IsSVGFile(path) {
+		return w, h, err
+	}
+	data, readErr := os.ReadFile(path)
+	if readErr != nil {
+		return 0, 0, readErr
+	}
+	sw, sh, sizeErr := svgImageDimensions(data)
+	if sizeErr != nil {
+		return 0, 0, sizeErr
+	}
+	scale := 1000000 / math.Max(sw, sh)
+	return max(1, int(math.Round(sw*scale))), max(1, int(math.Round(sh*scale))), nil
+}
+
+// sourceCoverCrop is the cover crop of an image or SVG file for a frame; ok is
+// false when its size cannot be read.
+func sourceCoverCrop(path string, frame types.BoundingBox) (utils.CropRect, bool) {
+	w, h, err := sourcePixelSize(path)
+	if err != nil {
+		return utils.CropRect{}, false
+	}
+	return utils.CoverCrop(w, h, frame.Width, frame.Height), true
 }

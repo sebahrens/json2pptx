@@ -54,7 +54,7 @@ Wherever an image takes a local `path` (`image_value`, grid / compose / pattern 
              "focal_point": {"x": 0.3, "y": 0.4}, "aspect": "3:2", "description": "Team around a table"}]}
 ```
 
-- Pack names are lowercase letters, digits, `-` and `_` (at least two characters); image names are letters, digits, `.`, `_`, `-`. A manifest `file` must be a relative image path that stays inside the pack after symlink resolution.
+- Pack names are letters, digits, `-` and `_` (at least two characters; a directory such as `Brand-Pack` is the pack `brand-pack`, and a reference matches it in any case); image names are letters, digits, `.`, `_`, `-`. A manifest `file` must be a relative image path that stays inside the pack after symlink resolution; `\` separators (Windows tooling) and a UTF-8 BOM are accepted. `aspect` is the string `"W:H"`. A manifest without an `images` array (another tool's `covers`, say) lists nothing: `list_assets` and the `IMAGE_PATH` message name the keys found and the expected shape, and `hint` also reports entries it skipped (a name `Resolve` would reject, a duplicate name, where the first entry is used), entries listed but unusable (file missing or escaping the pack), and directories holding a `manifest.json` whose names cannot be packs.
 - The entry's `focal_point` is used when the deck's own image sets none; an explicit `focal_point` wins.
 - Not pack references: URLs (`https:`, `http:`, `data:`, `file:`), Windows drive paths (`C:\x`, `C:/x`) and anything with a path separator after the colon.
 - An unknown pack or name reports `IMAGE_PATH` (`BACKGROUND_IMAGE_PATH` for a background) at the authored field; `details.did_you_mean` lists close `<pack>:<name>` references. The same size caps as local images apply.
