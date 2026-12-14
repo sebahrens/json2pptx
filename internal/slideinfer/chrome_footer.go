@@ -1,6 +1,7 @@
 package slideinfer
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -222,6 +223,8 @@ func ApplyChromeSkip(specs []generator.SlideSpec, chrome *deckinput.ChromeInput,
 		types.CanonicalLayoutClosing:    true,
 	}
 	skipTags := map[string]bool{}
+	skipSlides := map[int]bool{}     // 1-based slide numbers
+	skipLayouts := map[string]bool{} // lower-cased layout names and IDs
 	if chrome.PageNumbers != nil && chrome.PageNumbers.Skip != nil {
 		skipCanonical = map[types.CanonicalLayoutType]bool{}
 		for _, name := range chrome.PageNumbers.Skip {
@@ -231,7 +234,13 @@ func ApplyChromeSkip(specs []generator.SlideSpec, chrome *deckinput.ChromeInput,
 			case "closing":
 				skipCanonical[types.CanonicalLayoutClosing] = true
 			default:
-				// Arbitrary structural tag (e.g. "section-header", "blank").
+				// A slide number (1-based), a layout name or ID, else an
+				// arbitrary structural tag (e.g. "section-header", "blank").
+				// An entry may match several of these (go-slide-creator-qoirm).
+				if n, err := strconv.Atoi(strings.TrimSpace(name)); err == nil {
+					skipSlides[n] = true
+				}
+				skipLayouts[strings.ToLower(strings.TrimSpace(name))] = true
 				skipTags[name] = true
 			}
 		}
@@ -245,7 +254,15 @@ func ApplyChromeSkip(specs []generator.SlideSpec, chrome *deckinput.ChromeInput,
 
 	for i := range specs {
 		l := layoutByID[specs[i].LayoutID]
+		if skipSlides[i+1] {
+			specs[i].SkipFooter = true
+			continue
+		}
 		if l == nil {
+			continue
+		}
+		if skipLayouts[strings.ToLower(l.ID)] || skipLayouts[strings.ToLower(strings.TrimSpace(l.Name))] {
+			specs[i].SkipFooter = true
 			continue
 		}
 		if len(skipCanonical) > 0 && skipCanonical[template.EffectiveCanonicalType(l)] {

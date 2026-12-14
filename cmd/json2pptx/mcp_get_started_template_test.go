@@ -146,7 +146,7 @@ func TestPreviewFontFindingNamesTheStandIn(t *testing.T) {
 	if f.Code != patterns.ErrCodeFontSubstitutedInPreview || f.Action != "review" {
 		t.Errorf("code %q action %q", f.Code, f.Action)
 	}
-	for _, want := range []string{`"Corp Display"`, `"Corp Text"`, "PowerPoint shows the real one", "Not a defect"} {
+	for _, want := range []string{`"Corp Display"`, `"Corp Text"`, "PowerPoint shows the real font", "Not a defect"} {
 		if !strings.Contains(f.Message, want) {
 			t.Errorf("message %q lacks %q", f.Message, want)
 		}
