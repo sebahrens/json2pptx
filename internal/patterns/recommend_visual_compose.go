@@ -948,6 +948,8 @@ func RegionKindFor(r *VisualRegion) string {
 		return "timeline"
 	case r.Category == VisualCategoryPattern && r.Name == textRegionPattern:
 		return "text"
+	case r.Category == VisualCategoryPlaceholder && (r.Name == "table" || r.Name == "image"):
+		return r.Name
 	}
 	return ""
 }

@@ -162,6 +162,8 @@ reports all it can even when a slide does not compile. Three kinds of finding:
   questions) has the shape of `raci`, `risk_heatmap`, `org`, `spectrum` or
   `issue_tree`; `fix.params.value` is the replacement slide. Take it when the
   slide argues from that structure, ignore it when the grid is the evidence.
+  `SEMANTIC_SPLIT_AVAILABLE` says an exhibit and the prose or numbers that
+  explain it fit one `regions` slide; `fix.params.value` is that slide.
   `SEMANTIC_TITLE_COUNT` says a count word in the title ("Three decisions")
   differs from the length of the list it names (`decisions`, `risks`, `steps`);
   fix the title or the items. Only counted lists are checked, never claims.

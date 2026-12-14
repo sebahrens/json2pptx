@@ -24,16 +24,15 @@ message is that number, "slide index N" is 0-based).
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
   `recommended_edit`) — and `next_tool_call` the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
-  the finding is gone; send it unchanged. A patch
-  without the flag holds an `<instruction>` value: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
+  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
   fallback does not fit either. `SEMANTIC_UNKNOWN_KIND` /
   `SEMANTIC_UNKNOWN_FIELD` carry `did_you_mean` (with `hosted_type`, the name
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
-  removes it. `evidence.caused_by` names the dropped key; fix it first.
-- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_TITLE_COUNT`: title count differs from list.
+  removes it. `evidence.caused_by` names the dropped key.
+- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + their explanation as `regions` (`remove`: slide absorbed); `SEMANTIC_TITLE_COUNT`: title count differs from list.
 - `QUALITY_GATE` (error at `slides`) has no fix of its own:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
@@ -58,7 +57,6 @@ deck you sent (`/template`, `/slides/1/content/1/table_value/rows/0/2/conditiona
 `/slides/1/base/…` in a `split_slide`, `/structure/sections/0/slides/2/…`); a
 field to add has its future pointer. `slide_number` is the
 rendered slide, 1-based; a tool's `slide_index` = `slide_number - 1`.
-Work top-down: severity, then slide, then code.
 A pattern text-budget warning (`BODY_TOO_LONG`, `HEADLINE_TOO_LONG`,
 `TEXT_EXCEEDS_SHAPE`) that names one value has that value's pointer as
 `path` (`/slides/N/pattern/values/2/big`, `…/values/steps/3/label`) and,
@@ -94,7 +92,7 @@ words, stock label, no verb/number, or `topic_label`: a ≤4-word label over a
 `takeaway`; `fix.params.reason`) on >25% of slides →
 max_topic_title_pct; `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 `CLOSING_WITHOUT_NEXT_STEPS` ("Thank you" closer, no ask) → require_storyline.
-`SLIDE_TEXT_DENSE` (>6 bullets, >80 words, bullet over 2 lines) costs score.
+`SLIDE_TEXT_DENSE` (>6 bullets, >80 words) costs score.
 
 On raw decks, `propose_repairs` turns findings into executable `directives`
 and `advisory[]`. The

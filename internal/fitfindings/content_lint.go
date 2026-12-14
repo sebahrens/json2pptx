@@ -479,18 +479,20 @@ func CollectBackgroundFindings(input *deckinput.PresentationInput) []patterns.Fi
 // nor assumes the master's white: it stays silent, and this says so.
 //
 // The background belongs to the template, not to the slide: it is judged once
-// per layout, at the first slide that uses it, as an info finding that names
-// the other slides. One finding per slide at full weight counted every slide of
-// a deck on a textured template as a problem slide (go-slide-creator-49v2s).
+// per DECK, at the first slide that uses such a layout, as one info finding
+// that names the layouts and the other slides. One finding per slide counted
+// every slide of a deck on a textured template as a problem slide
+// (go-slide-creator-49v2s), and one per layout repeated the same remedy; the
+// remedy is the same for all of them: a plain layout.
 func CollectUnknownLayoutBackgroundFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) []patterns.FitFinding {
 	if input == nil {
 		return nil
 	}
 	predicted := PredictSlideLayouts(input, layouts)
-	var out []patterns.FitFinding
-	first := map[string]int{}    // layout ID -> index into out
-	slides := map[string][]int{} // layout ID -> slide numbers
-	names := map[string]string{}
+	var slides []int
+	var layoutNames []string
+	seenLayout := map[string]bool{}
+	firstSlide := -1
 	for si := range input.Slides {
 		slide := input.Slides[si]
 		if si >= len(predicted) || predicted[si] == nil || !predicted[si].BackgroundUnknown {
@@ -505,39 +507,37 @@ func CollectUnknownLayoutBackgroundFindings(input *deckinput.PresentationInput, 
 		if !slideHasVisibleText(slide) {
 			continue
 		}
-		id := predicted[si].ID
-		slides[id] = append(slides[id], si+1)
-		if _, seen := first[id]; seen {
-			continue
+		if firstSlide < 0 {
+			firstSlide = si
 		}
-		first[id] = len(out)
-		names[id] = predicted[si].Name
-		out = append(out, patterns.FitFinding{
-			ValidationError: patterns.ValidationError{
-				Path: slidepath.SlideField(si, "background"),
-				Code: patterns.ErrCodeTextOverImageUnverified,
-				Fix: &patterns.FixSuggestion{
-					Kind: "provide_value",
-					Params: map[string]any{
-						"path":  slidepath.SlideField(si, "background") + "/color",
-						"value": "dk1",
-						"hint":  "set a solid slide background colour, or pick a layout with a solid background, so the contrast pass can judge the text",
-					},
-				},
-			},
-			Action: "info",
-		})
-	}
-	for id, idx := range first {
-		f := &out[idx]
-		n := slides[id]
-		f.Message = fmt.Sprintf("layout %q has a gradient or picture background, so it has no single colour and text contrast cannot be checked against it; judged once for the template (slide %d%s)",
-			names[id], n[0], alsoSlides(n[1:]))
-		if len(n) > 1 {
-			f.Fix.Params["also_slides"] = n[1:]
+		slides = append(slides, si+1)
+		if id := predicted[si].ID; !seenLayout[id] {
+			seenLayout[id] = true
+			layoutNames = append(layoutNames, fmt.Sprintf("%q", predicted[si].Name))
 		}
 	}
-	return out
+	if firstSlide < 0 {
+		return nil
+	}
+	hint := "set a plain layout (a solid background) on these slides with `layout`, or bind the kinds to one with meta.layout_map; or set a solid slide background colour, so the contrast pass can judge the text"
+	params := map[string]any{
+		"path":  slidepath.SlideField(firstSlide, "background") + "/color",
+		"value": "dk1",
+		"hint":  hint,
+	}
+	if len(slides) > 1 {
+		params["also_slides"] = slides[1:]
+	}
+	return []patterns.FitFinding{{
+		ValidationError: patterns.ValidationError{
+			Path: slidepath.SlideField(firstSlide, "background"),
+			Code: patterns.ErrCodeTextOverImageUnverified,
+			Message: fmt.Sprintf("layout %s has a gradient or picture background, so it has no single colour and text contrast cannot be checked against it; reported once for the deck (slide %d%s): %s",
+				strings.Join(layoutNames, ", "), slides[0], alsoSlides(slides[1:]), hint),
+			Fix: &patterns.FixSuggestion{Kind: "provide_value", Params: params},
+		},
+		Action: "info",
+	}}
 }
 
 // alsoSlides is " and slides 3, 4" for the other slides on the layout, "" for none.

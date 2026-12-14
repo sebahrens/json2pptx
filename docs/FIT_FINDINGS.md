@@ -482,7 +482,7 @@ The finding is advisory because only the author knows whether the photo is unifo
 }
 ```
 
-The same code (path `/slides/N/background`, fix `provide_value` of a solid `background.color`) is also emitted, as an `info` finding judged **once per layout** (the first slide that uses it, `fix.params.also_slides` naming the others, go-slide-creator-49v2s), when the slide's **layout** paints a gradient, picture or other non-solid background (or a `<p:bgRef>` into a non-solid theme fill style) and the slide sets no background of its own. The layout then has no single canvas colour, so the contrast pass makes no swap against it and never falls back to the master's colour. Solid `<p:bgPr>` fills and `<p:bgRef idx="1001">` (the first, solid theme fill style) resolve normally, read through the slide master's `<p:clrMap>` and the layout's `<p:clrMapOvr>`.
+The same code (path `/slides/N/background`, fix `provide_value` of a solid `background.color`) is also emitted, as an `info` finding judged **once per deck** (the first slide that uses such a layout; the message names every such layout, `fix.params.also_slides` the other slides; its fix is "set a plain layout": `layout` on those slides or `meta.layout_map`, go-slide-creator-49v2s, go-slide-creator-y5u85), when the slide's **layout** paints a gradient, picture or other non-solid background (or a `<p:bgRef>` into a non-solid theme fill style) and the slide sets no background of its own. The layout then has no single canvas colour, so the contrast pass makes no swap against it and never falls back to the master's colour. Solid `<p:bgPr>` fills and `<p:bgRef idx="1001">` (the first, solid theme fill style) resolve normally, read through the slide master's `<p:clrMap>` and the layout's `<p:clrMapOvr>`.
 
 **Text over a native picture.** Populated text whose placeholder overlaps an authored picture frame (a title on a full-bleed picture layout) is no longer left to the template's own ink. Generation reads the pixels under the text frame (cover crop or contain, as placed) and judges the text against their mean colour like any author-chosen background: the contrast pass snaps to the template palette (`lt1` / `dk2` / `dk1`), recorded as a contrast swap, and no finding is left when one ink clears the large-text bar against both the darkest and the lightest tenth of those pixels. When no single ink does (a photo dark on one side and light on the other under the text) the finding is `shrink_or_split` (severity `warning`) and the text keeps its colour: move the text, pick a layout with a text panel, or crop the photo. A picture whose pixels cannot be read (SVG, unreadable file) keeps the `review` finding. Preflight (`validate`) cannot read pixels and still reports the overlap at `review`.
 
@@ -731,11 +731,13 @@ A title-slide or closing subtitle still needs more than one line after the engin
 {
   "path": "/slides/0/content/1",
   "code": "SUBTITLE_WRAPS",
-  "message": "slide 1: subtitle wraps onto 2 lines even at the title's width",
-  "fix": { "kind": "review", "params": { "path": "/slides/0/content/1", "hint": "shorten the subtitle to a one-line dateline" } },
+  "message": "slide 1: subtitle needs 2 lines at 24pt even at the title's width; shorten the subtitle to one line (about 35 characters), e.g. \"Proposal to the Executive Committee\", or move the rest into the body",
+  "fix": { "kind": "review", "params": { "path": "/slides/0/content/1", "max_chars": 35, "fits_on_one_line": "Proposal to the Executive Committee", "hint": "shorten the subtitle to one line (about 35 characters), e.g. \"Proposal to the Executive Committee\", or move the rest into the body" } },
   "action": "info"
 }
 ```
+
+The finding states the size and width it measured: a renderer that shrinks text to its box (LibreOffice honours `normAutofit` on open; PowerPoint applies it on edit) can show the subtitle on one line even so, which is why it is an `info` that costs nothing and carries the concrete one-line wording (`fix.params.max_chars`, `fits_on_one_line`) instead of only the fact that it wraps (go-slide-creator-y5u85).
 
 ### `COMPARISON_PREFER_PATTERN`
 
@@ -2122,7 +2124,7 @@ on a criterion no single finding accounts for: the structural score is under
 `min_score`, more than `max_topic_title_pct` of the slides lack an action
 title, the composition score is under `min_composition_score`, or more than
 `max_problem_slides_pct` of the slides carry findings. The message is the
-gate's own sentence (a score reason ends `(lost on: slide N (index i) CODE -points; ...)`, the three costliest findings) followed by the advisories counted (the first six); every
+gate's own sentence (a score reason ends `(lost on: slide N (index i) CODE -points: <fix>; ...)`, the three costliest findings, each with its remedy; the problem-slide-share and substantive-review reasons carry the same list when the score reason does not) followed by the advisories counted (the first six); every
 other gate failure is carried by the finding that caused it
 (go-slide-creator-x9rhq). `evidence.criterion` names the criterion
 (`min_score`, `max_topic_title_pct`, `min_composition_score`,
@@ -2355,6 +2357,8 @@ A filled shape covering more than **10% of the slide area** holds text whose est
 The union of the slide's content "ink" covers too little of the safe content area (the layout's content zone below the title, as used for `bounds_relative_to_content_area`). This does not count white space between distant elements or count overlapping rectangles twice. Ink is every filled shape with content, every image / icon / diagram / composite cell, a table's planned rows (not its cell: a table is written at its row heights from the top of the cell), accent bars, and — for unfilled text shapes — the estimated text block placed by the text's `align` / `vertical_align`. For the open-by-default patterns (`icon-row`, `quote-cluster`, `comparison-2col`, `stylish-panels`, `before-after[-compact]`, `matrix-2x2`, `framework-grid`, `dual-org-ladder`) and the row lists (`agenda`, `swimlane`, `next-steps`, `numbered-step-strip`) and the open columns of `value-chain` (descriptions), `timeline-horizontal` (dates and descriptions), `driver-tree` (annotations), the circular family (`radial-hub`, `cycle-ring`, `cycle-nodes`, `cycle-intake`, `cycle-figure-eight`, `concentric-rings`: the label rows beside the figure) and `image-text-split` (the text column) an unfilled text cell or standalone icon counts as its content-sized grid slot — the rectangle the tile it replaced filled — including when the pattern is a compose segment. `hero-detail`'s default detail cards — open text beside an accent rule as tall as the card — count as their slot too (`ruledColumnPatterns`: the rule draws the column's edge the way the card fill did); the hero figure above them counts by its glyphs (go-slide-creator-0e0en). `swimlane` has no threshold of its own any more: its step tiles take a share of their lane's height, so a six-step, three-lane flow covers 32–34% on every shipped template and two lanes of bare steps (~26%) still report. An explicitly text-empty filled card is not counted as content and can also receive `SPARSE_FILL`; a fill-only shape with no text field can still be deliberate chrome. Slides that also put content into a non-title placeholder are skipped (the grid then shares the area); a near-empty placeholder slide is `SLIDE_NEARLY_EMPTY`'s business, not this one. Content-sized blocks (KPI rows, before-after panels, card grids) are middle-anchored with equal bands above and below by design and are judged only by their ink share, against a 20% threshold (`kpi-*`, `card-grid`, `before-after`, `before-after-compact`, `strategy-house`, `process-flow`, `arch-stack`, `comparison-2col`; content-sized time-line strips — `phase-roadmap`, `timeline-horizontal` — 22%, a `spectrum` axis 18%, so a three-phase roadmap or four-stop timeline with one-line descriptions passes while bare phase names / labels still report (go-slide-creator-e17xy); other patterns 29%, author-capped bands 45%): boxes are never stretched to fill the zone, so the former "KPI row leaves a 0.75in empty band" clause (and its `largest_empty_band_in` param) is gone (go-slide-creator-wntyw). On DeckSpec renders, the finding maps to the semantic slide and recommends adding useful detail, choosing a denser kind, or merging slides.
 
 **A figure drawn from layers (go-slide-creator-2ym44).** The circular family draws a ring, hub, loop or nest of circles out of the layers of one cell. The figure is the unit — a ring of six nodes reads as one shape the size of its circle, not as six discs — so that cell counts as the bounding rectangle of its layers (`figureCellPatterns`), on a slide of its own, in a compose segment and in a grid cell alike. Counted disc by disc, a six-spoke hub covered 24–28% of a content area it visibly fills. The rectangle is as large as the figure is drawn: a ring capped to a strip, or a small hub beside one figure, still reports.
+
+**Never claims a ceiling the type has not reached (go-slide-creator-y5u85).** The ceiling variant measures the type the slide renders at (`fix.params.rendered_pt`). Within a step of the ceiling it says so ("its type at the ceiling"); with smaller type it says "at 12pt type, under the 18pt this deck's type scale allows here" and its hint names the concrete fix: fewer or shorter items let the type step up, or give the exhibit a companion, add the item that completes it, or merge the slide.
 
 **At the type ceiling (go-slide-creator-jbugk).** The ceiling a grown text may reach follows the template's own body placeholder size (`ContentZone.BodyPt`, plumbed once through `ExpandContext` and the grid): 18pt on a 20pt-body template, 14pt on a narrow one, 20pt for a table (`generator.TableGrowCeilingFor`). A raw grid, table or regions slide whose content spans under 55% of the content area's height with its type already at that ceiling reports `SLIDE_UNDERUSED` with `fix.params.type_ceiling_pt`; a named pattern or compose slide is placed by the composition policy and judged by the coverage rule below, and a compact deck or hero statement is exempt.
 
@@ -2823,6 +2827,8 @@ The facades also surface a structured `render_evidence` block (`{complete:false,
 ```
 
 ### `TEXT_SIZE_OFF_TARGET`
+
+The `info` about a normalised size is worded as what the slide gets, never as a change to the template: "body text normalised to 20.0pt for this slide's content density; the template's body size (18.0pt) is unchanged and no edit is needed" (go-slide-creator-y5u85).
 
 An explicit pattern size that is off the type scale (`header_size` 20, `body_size` 16) is written on a step (18, 14); the `info` finding names the requested and the written size, so the snap is never silent (go-slide-creator-jbugk).
 
@@ -4201,6 +4207,14 @@ An executive deck carries no synthesis or decision slide.
 - **When emitted:** deck-rhythm analysis finds an executive-archetype deck (e.g. board_update, qbr, strategy_proposal) with no executive_summary or decision slide to land the message. Promoted to an error under strict validation.
 - **Action:** Add an `executive_summary` slide near the front or a `decision` slide near the end.
 
+### `SEMANTIC_SPLIT_AVAILABLE`
+
+A slide's content proves one message with two views; fix.params.value is the regions slide that draws them together.
+
+- **Severity:** review
+- **When emitted:** semantic validation finds (a) a chart, bridge, kpi_snapshot or stat slide followed by a plain_list or executive_summary slide that quotes two or more of its figures; (b) a kpi_snapshot of one to three KPIs under a takeaway of 90 characters or more; (c) a plain_list that quotes two or more figures; (d) a table of three rows or fewer under a takeaway of 90 characters or more. Fires only when the replacement slide itself validates, and at most three times per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.
+- **Action:** To draw the split, replace the slide at fix.params.path with fix.params.value (edit the stat label and the lines first); when fix.params.remove is set, delete that following slide, whose content the replacement carries. To keep the slides as they are, ignore the finding: a second conclusion belongs on its own slide.
+
 ### `SEMANTIC_TAKEAWAY_PLACEMENT`
 
 A slide's takeaway_placement or takeaway_anchor cannot be used as written.
@@ -4794,3 +4808,11 @@ Two style sources set the same property on one element, so one silently loses.
 - **Action:** Decide which source should own the property and remove it from the other. Prefer the deck-level "defaults" block for deck-wide choices and inline styles only for genuine exceptions.
 
 <!-- END GENERATED: describe_finding reference -->
+
+## Infos, score and gate; findings never cut (go-slide-creator-y5u85)
+
+- **Infos never lower `score_deck` or the gate.** The engine's own notes (`layout_synthesized`, `placeholder_remapped`, `contrast_autofixed`, `contrast_predicted`, `grid_violation`) and the deck-level `CONTENT_OVER_CHROME` note for a layout whose artwork is spread over the page cost 0 points whatever their action. A measured crossing of drawn content over artwork (a shape over a logo tab, measured on the layout picture's drawn pixels) keeps its 25 points.
+- **Section dividers, agenda, title and closing slides earn nothing toward rhythm.** They neither form nor interrupt a pattern run and do not count in the repetition index or the density variation, so padding a deck with dividers no longer raises the composition score.
+- **Findings are never cut in the text block.** The text content of a tool result is a 1 KiB synopsis of `structuredContent`; an error or warning keeps its whole message there (up to 480 bytes), an info is cut at a sentence boundary (160 bytes), `blocking_reasons` and the gate's reasons are never cut, and errors and warnings are listed before infos. The remedy rides in `fix` (the fix kind or remediation action) beside the message.
+- **`diagnostics_summary: {actionable, informational}`** on `validate_deck_spec` and `render_deck_spec` counts the errors and warnings (they ask for an edit) against the infos. The text synopsis also carries `score`, `gate_passed`, `gate_reasons` and, for `score_deck`, `costliest` (the three findings that cost the most points, with slide and points).
+- **Namespaced and bare codes.** `validate_deck_spec` reports the namespaced code of the shared finding envelope (`INPUT.TITLE_ORPHAN`, `INPUT.layout_synthesized`, `GRID.pattern_overcrowded`); `render_deck_spec` diagnostics report the bare code (`TITLE_ORPHAN`). They name the same finding: `describe_finding` and `meta.waivers[].code` accept both forms, and the parity tests compare them with the namespace stripped. Dropping the prefix on `validate_deck_spec` would change the envelope's schema-validated code pattern, so it is left as a versioned-contract decision.

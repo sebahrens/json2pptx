@@ -446,21 +446,25 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 		}
 		natural := bodyMax + stylishPanelsPillarPadPt
 		// A tile never grows past that: a tall pale tile around one short
-			// line is a placeholder, so a sparse set stays a band of hugging
-			// tiles and the type, not the tile, takes the room (owner review,
-			// road to 9/10).
-			grown := natural
-			bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
+		// line is a placeholder, so a sparse set stays a band of hugging
+		// tiles and the type, not the tile, takes the room (owner review,
+		// road to 9/10).
+		grown := natural
+		bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
 		fit.bodyPt = math.Max(fit.bodyPt, bodyMax)
 	}
 	bodyRow := jsonschema.GridRowInput{Cells: bodyCells, MaxHeight: bodyMax}
+	valign := GridVerticalAlignDefault
+	if ovr.Fill {
+		valign = hugVerticalAlign
+	}
 	if fit.fits {
 		bodyRow.MinHeight = fit.bodyPt
 	}
 	grid := &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(fmt.Sprintf(`%d`, n)),
 		Gap:           ctx.Gap(stylishPanelsGapPt),
-		VerticalAlign: GridVerticalAlignDefault,
+		VerticalAlign: valign,
 		Rows: []jsonschema.GridRowInput{
 			{Cells: headerCells, MinHeight: headerPt, MaxHeight: headerPt},
 			bodyRow,
@@ -586,7 +590,7 @@ const stylishPanelsDisplayMaxFill = 0.55
 
 // stylishPanelsLeadBodyMaxFill is the share of the content area a set of
 // panels may need at the lead heading over the 18pt body step.
-const stylishPanelsLeadBodyMaxFill = 0.75
+const stylishPanelsLeadBodyMaxFill = 0.85
 
 // stylishTitlesStable reports whether no title changes its line count when
 // the renderer's face runs shapegrid.RenderFaceSlack wider than the measured

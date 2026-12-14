@@ -115,6 +115,14 @@ func fitSingleLineSize(text, font string, sizePt, minPt, widthPt float64) float6
 // vertical_align ("center", "top", ...) overrides it.
 const GridVerticalAlignDefault = "auto"
 
+// hugVerticalAlign is the vertical_align of an exhibit whose panels hug their
+// text (pillars with fill, roadmap panels): one rule for all of them, the
+// block hangs from the top of the content zone, directly under the title,
+// instead of floating at the optical centre with a gap above and below it
+// (owner review of the road to 9/10, go-slide-creator-m273o). Such a block has
+// already stepped its own type up, so it needs no composition.
+const hugVerticalAlign = "top"
+
 // ApplyGridDefaults applies the pattern-expansion defaults shared by every
 // caller of Pattern.Expand (generation, budgets, previews, the HTTP API) so
 // all of them resolve the same geometry.

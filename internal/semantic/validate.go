@@ -391,6 +391,7 @@ func Validate(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 		validateSlideAt(source.SourcePath, source.Slide, s)
 	}
 	validateTakeawayRepetition(sources, s)
+	suggestSplits(sources, s)
 	validateSlideIDs(spec, s)
 	return s.out
 }

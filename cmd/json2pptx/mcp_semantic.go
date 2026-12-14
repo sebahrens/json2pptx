@@ -457,17 +457,22 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 
 	// Hand back a handle so the next call in the loop — a render, or a patched
 	// re-validate — does not have to re-upload the spec (go-slide-creator-voxp).
+	severities := make([]string, len(envelope.Findings))
+	for i, f := range envelope.Findings {
+		severities[i] = string(f.Severity)
+	}
 	resp := deckSpecEnvelopeResponse{
-		FindingEnvelope: envelope,
-		TemplateSource:  eval.TemplateSource,
-		Warnings:        eval.Warnings,
-		Waivers:         eval.Waivers,
-		TemplateResults: templateResults,
-		DeckID:          outcome.DeckID,
-		Stored:          outcome.Stored,
-		Revision:        outcome.Revision,
-		ChangedSlides:   outcome.Changed,
-		SlideChanges:    outcome.Changes,
+		FindingEnvelope:    envelope,
+		DiagnosticsSummary: summarizeSeverities(severities, len(severities) > 0),
+		TemplateSource:     eval.TemplateSource,
+		Warnings:           eval.Warnings,
+		Waivers:            eval.Waivers,
+		TemplateResults:    templateResults,
+		DeckID:             outcome.DeckID,
+		Stored:             outcome.Stored,
+		Revision:           outcome.Revision,
+		ChangedSlides:      outcome.Changed,
+		SlideChanges:       outcome.Changes,
 	}
 	if readArgs.Replace != nil {
 		resp.setHits(replaced)
@@ -738,6 +743,9 @@ type deckSpecEnvelopeResponse struct {
 	// "template argument", "deck_id" or "archetype default"
 	// (go-slide-creator-2dit4).
 	TemplateSource string `json:"template_source,omitempty"`
+	// DiagnosticsSummary counts the findings that ask for an edit (errors,
+	// warnings) against those that only inform.
+	DiagnosticsSummary *diagnostics.DiagnosticsSummary `json:"diagnostics_summary,omitempty"`
 	// Warnings are call-level notes that are not findings on the deck: an
 	// unpinned template, an argument the spec overrides.
 	Warnings []string `json:"warnings,omitempty"`
@@ -950,6 +958,10 @@ type renderDeckSpecResponse struct {
 	Quality                      *QualityScore        `json:"quality_summary,omitempty"`
 	Warnings                     []string             `json:"warnings,omitempty"`
 	Diagnostics                  []semanticDiagnostic `json:"diagnostics,omitempty"`
+	// DiagnosticsSummary rolls the deck's findings up into those that ask for
+	// an edit (errors, warnings) and those that only inform, counted before a
+	// compact patch response drops unchanged slides' infos.
+	DiagnosticsSummary *diagnostics.DiagnosticsSummary `json:"diagnostics_summary,omitempty"`
 	// Waivers records the storyline findings the deck waived (meta.waivers or
 	// its archetype) and how many findings each turned into an advisory.
 	Waivers     []findingWaiver           `json:"waivers,omitempty"`
@@ -997,7 +1009,12 @@ type renderDeckSpecResponse struct {
 // artifact path as pptx_path / the ok flag as success (the stable field names
 // agents already branch on for generate_presentation).
 func semanticRenderToMCP(r semanticRenderResult, explanation *semantic.DeckExplanation) renderDeckSpecResponse {
+	severities := make([]string, len(r.Diagnostics))
+	for i, d := range r.Diagnostics {
+		severities[i] = d.Severity
+	}
 	return renderDeckSpecResponse{
+		DiagnosticsSummary:   summarizeSeverities(severities, len(r.Diagnostics) > 0),
 		OK:                   r.OK,
 		Success:              r.OK,
 		PptxPath:             r.OutputPath,
@@ -2133,7 +2150,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"quote":             "Attributed quotes",
 	"raci":              "Who does what per activity (RACI)",
 	"raw_json2pptx":     "Raw slide payload",
-	"regions":           "Several views",
+	"regions":           "Exhibit and its meaning",
 	"risk_heatmap":      "Likelihood and impact, not a table",
 	"roadmap":           "Phases, dates, milestones",
 	"section":           "Chapter divider, its question",
@@ -2174,4 +2191,13 @@ func catalogueAliases(in map[string][]string) map[string][]string {
 		out[field] = aliases
 	}
 	return out
+}
+
+// summarizeSeverities is the diagnostics_summary of a response: nil when the
+// response has no finding at all (the field stays out of a clean response).
+func summarizeSeverities(severities []string, any bool) *diagnostics.DiagnosticsSummary {
+	if !any {
+		return nil
+	}
+	return diagnostics.SummarizeSeverities(severities)
 }

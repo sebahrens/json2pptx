@@ -723,6 +723,13 @@ func regionSlideFor(r *patterns.VisualRegion) map[string]any {
 			map[string]any{"label": "Pilot"},
 			map[string]any{"label": "Rollout"},
 		}}
+	case "table":
+		return map[string]any{"kind": "table", "heading": "Gross margin by segment",
+			"headers": []any{"Segment", "FY25", "FY26"},
+			"rows":    []any{[]any{"Enterprise", "31%", "34%"}, []any{"SMB", "29%", "27%"}, []any{"Public", "24%", "26%"}}}
+	case "image":
+		return map[string]any{"kind": "image", "image": map[string]any{"path": "images/cutover-room.jpg", "alt": "The cutover room during the March weekend"},
+			"caption": "The cutover room, March 2026"}
 	case "text":
 		return map[string]any{
 			"kind": "text", "heading": "What this means",
@@ -757,6 +764,10 @@ func regionContractNote(r *patterns.VisualRegion, i int) string {
 		return at + "is a kpis region {kind: kpis, kpis: [{value, label, delta?}] (2–4)}"
 	case "timeline":
 		return at + "is a timeline region {kind: timeline, milestones: [{label, date?}] (3–7)}"
+	case "table":
+		return at + "is a table region {kind: table, headers (≤4), rows (≤5)}"
+	case "image":
+		return at + "is an image region {kind: image, image {path | url, alt}, caption?}"
 	case "text":
 		return at + "is a text region {kind: text, heading?, body (≤400) and / or bullets (≤6)}"
 	}
