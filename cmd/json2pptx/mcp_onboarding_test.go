@@ -116,6 +116,9 @@ func TestDefaultProfileResponsesNameOnlyReachableTools(t *testing.T) {
 		}
 		constructors := toolConstructors()
 		for _, step := range steps {
+			if step.Tool == "" {
+				continue // CLI-only step: it names a `cli` command, not an MCP tool
+			}
 			if !toolIsAdvertised(step.Tool) {
 				t.Errorf("get_started(%s) recommends %q as a step; the default profile does not list it", task, step.Tool)
 				continue

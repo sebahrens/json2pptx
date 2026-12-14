@@ -3312,6 +3312,14 @@ A PPTX relationship points to a missing part.
 - **When emitted:** OPC validation resolves a relationship target that does not exist.
 - **Action:** Repair the relationship target or regenerate the affected slide.
 
+### `DEFAULT_TEMPLATE_NOT_FOUND`
+
+The configured default template resolves in no templates directory.
+
+- **Severity:** review
+- **When emitted:** `json2pptx config show` finds a default_template that matches no template in any configured templates directory or the bundled set.
+- **Action:** Name a template that list_templates offers, or add the missing .pptx to a templates directory. Run `json2pptx config show` again to confirm the warning is gone.
+
 ### `DUPLICATE_ID`
 
 A slide repeats a shape identifier.
@@ -4335,6 +4343,14 @@ The templates directory is missing or unreadable.
 - **Severity:** refuse
 - **When emitted:** The configured templates directory does not exist or cannot be listed.
 - **Action:** Pass a valid --templates-dir (MCP: templates_dir). Confirm the directory exists and contains .pptx files.
+
+### `TEMPLATES_DIR_MISSING`
+
+A templates directory named by the operator's configuration does not exist.
+
+- **Severity:** review
+- **When emitted:** `json2pptx config show` finds a templates directory set by a flag, an environment variable or the config file that is not on disk; templates in it are not offered. A directory chosen by the OS layout is not reported.
+- **Action:** Create the directory, or correct the --templates-dir flag, the environment variable or the config-file entry that names it. Run `json2pptx config show` again to confirm the warning is gone.
 
 ### `TEMPLATE_ASPECT_RATIO_INVALID`
 

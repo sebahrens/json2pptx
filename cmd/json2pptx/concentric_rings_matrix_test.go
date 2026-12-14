@@ -100,9 +100,12 @@ func crGenerate(t *testing.T, tpl string, input PresentationInput) JSONOutput {
 
 var (
 	crShapeExtRe = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"/><a:ext cx="(\d+)" cy="(\d+)"/>`)
-	// A scheme colour with no modifier child: the template's primary fill
-	// (an accent, or dk2 on blue-corporate). The tint ladder carries lumMod.
-	crSolidRe = regexp.MustCompile(`<a:solidFill><a:schemeClr val="[a-z0-9]+"/></a:solidFill>`)
+	// A scheme colour with no modifier child, or one shaded toward black
+	// (<a:shade>): the template's primary fill (an accent, or dk2 on
+	// blue-corporate), which the pattern deepens through accentFillAndInk when
+	// the raw accent cannot carry white ink at 4.5:1 (go-slide-creator-10knj).
+	// The tint ladder carries lumMod/lumOff instead, so it never matches.
+	crSolidRe = regexp.MustCompile(`<a:solidFill><a:schemeClr val="[a-z0-9]+"(?:/>|><a:shade val="\d+"/></a:schemeClr>)</a:solidFill>`)
 )
 
 type crEllipse struct {

@@ -39,6 +39,10 @@ const (
 	CodeTemplateError    Code = "TEMPLATE_ERROR"
 	CodeTemplatesDir     Code = "TEMPLATES_DIR"
 
+	// Deployment warnings emitted by `json2pptx config show`.
+	CodeTemplatesDirMissing    Code = "TEMPLATES_DIR_MISSING"
+	CodeDefaultTemplateMissing Code = "DEFAULT_TEMPLATE_NOT_FOUND"
+
 	// Template-metadata validation findings emitted by validate-template.
 	CodeTemplateMetadataParse       Code = "TEMPLATE_METADATA_PARSE"
 	CodeTemplateMetadataVersion     Code = "TEMPLATE_METADATA_VERSION"
@@ -255,6 +259,8 @@ func AllCodes() []Code {
 		CodeTemplateNotFound,
 		CodeTemplateError,
 		CodeTemplatesDir,
+		CodeTemplatesDirMissing,
+		CodeDefaultTemplateMissing,
 		CodeTemplateMetadataParse,
 		CodeTemplateMetadataVersion,
 		CodeTemplateAspectRatioInvalid,
