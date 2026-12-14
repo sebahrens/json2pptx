@@ -626,7 +626,7 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 		// row shares the body baseline rule and the content-sized height.
 		row := cardGridContentRow(ctx, gridCells, columns)
 		if nameOnly {
-			cardGridNameOnlyRow(ctx, &row, gridCells, gridRows)
+			cardGridNameOnlyRow(&row, gridCells)
 		}
 		row.Cells = cardGridPlaceRow(gridCells, columns, span, centred)
 		rows = append(rows, row)
@@ -645,10 +645,6 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 	return grid, nil
 }
 
-// cardGridNameOnlyMaxTilePt caps the height of a name-only tile: a name in a
-// tile taller than this reads as an empty box.
-const cardGridNameOnlyMaxTilePt = 120.0
-
 // cardGridNameOnly reports whether no card carries a body, an icon or a
 // chart: the grid is a list of names.
 func cardGridNameOnly(vals *CardGridValues) bool {
@@ -660,14 +656,12 @@ func cardGridNameOnly(vals *CardGridValues) bool {
 	return len(vals.Cells) > 0
 }
 
-// cardGridNameOnlyRow gives a row of name-only tiles its share of the content
-// area, up to cardGridNameOnlyMaxTilePt, with every name centred in its tile.
-func cardGridNameOnlyRow(ctx ExpandContext, row *jsonschema.GridRowInput, cells []*jsonschema.GridCellInput, gridRows int) {
-	_, areaH := sizingAreaPt(ctx)
-	gap := ctx.Gap(10)
-	tile := (areaH - gap*float64(gridRows-1)) / float64(gridRows)
-	tile = math.Max(row.MaxHeight, math.Min(tile, cardGridNameOnlyMaxTilePt))
-	row.MinHeight, row.MaxHeight = tile, tile
+// cardGridNameOnlyRow keeps a row of name-only tiles at the height of its
+// names with every name centred in its tile: a name in a taller tile reads as
+// an empty box, so the tile hugs it and the type, not the tile, takes the room
+// (owner review of the road to 9/10, go-slide-creator-m273o).
+func cardGridNameOnlyRow(row *jsonschema.GridRowInput, cells []*jsonschema.GridCellInput) {
+	row.MinHeight = row.MaxHeight
 	for _, gc := range cells {
 		if gc != nil && gc.Shape != nil {
 			gc.Shape.Text = withVerticalAlign(gc.Shape.Text, "ctr")

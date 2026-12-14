@@ -345,6 +345,7 @@ func (pr *phaseRoadmap) Expand(ctx ExpandContext, values, overrides any, cellOve
 		VerticalAlign: GridVerticalAlignDefault,
 	}
 	if laid.elastic {
+		grid.VerticalAlign = hugVerticalAlign
 		grid.GrowFill = phaseRoadmapFillFrac
 	}
 
@@ -434,14 +435,14 @@ const (
 	// (phaseRoadmapLeadHeadroom); denser copy keeps the body size.
 	phaseRoadmapLeadPt       = scaleSubheadPt
 	phaseRoadmapLeadMaxCount = 4
-	phaseRoadmapLeadHeadroom = 1.25
+	phaseRoadmapLeadHeadroom = 1.0
 	// phaseRoadmapFillFrac is the share of the content area the roadmap grows
 	// its panels to, and phaseRoadmapPanelStretch the most a panel grows over
 	// the height its text needs: equal columns under the band, not a strip in
 	// the middle of the slide and not a slab around a few lines: a panel's text
 	// fills at least half its inner height.
 	phaseRoadmapFillFrac     = 0.8
-	phaseRoadmapPanelStretch = 1.6
+	phaseRoadmapPanelStretch = 1.0
 	// phaseRoadmapTrackPointPt is the depth of a parallel track's point.
 	phaseRoadmapTrackPointPt = 10.0
 )

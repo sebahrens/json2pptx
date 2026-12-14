@@ -569,7 +569,7 @@ func (p comparisonPlan) sizeRows() {
 // written need, so a one-line item keeps its text above a quarter of its row.
 const (
 	comparisonMinFillFrac  = 0.5
-	comparisonStretchMax   = 1.4
+	comparisonStretchMax   = 1.15
 	comparisonRowMinGrowPt = 0.5
 )
 
