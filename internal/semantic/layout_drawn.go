@@ -1,0 +1,162 @@
+package semantic
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
+	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// Drawn kinds on a requested layout (go-slide-creator-jrfnd). A slide drawn by a
+// pattern, shape grid or composition can sit on any template layout that has a
+// title and a content zone big enough for the exhibit: the pattern is drawn in
+// that zone and the body or content placeholders the slide does not fill are
+// not emitted, so no empty prompt shows. A layout holding a picture, chart,
+// table or other placeholder is refused (the exhibit would cover it), and so is
+// one whose zone is too small.
+const (
+	// drawnZoneMinWidthPct and drawnZoneMinHeightPct are the least share of the
+	// slide a layout's content zone must span to hold a drawn exhibit: a half
+	// column of a two-content layout is under the first, a one-line sub-header
+	// under the second.
+	drawnZoneMinWidthPct  = 55
+	drawnZoneMinHeightPct = 30
+	// drawnFitNamed is how many fitting layouts a refusal names.
+	drawnFitNamed = 4
+)
+
+// drawableLayout reports whether a pattern-drawn slide can sit on the layout:
+// one title, no picture, chart, table or other placeholder, and (when it has
+// body placeholders) a content zone of the size drawnZoneFits asks for. The
+// string is why not, "" when it can.
+func drawableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) (bool, string) {
+	s := shapeOf(lm)
+	if s.title != 1 || s.other > 0 || s.image+s.chart+s.table > 0 {
+		return false, "the layout holds a picture, chart, table or other placeholder the drawn slide would cover"
+	}
+	if len(s.bodies)+s.badges == 0 {
+		return true, ""
+	}
+	if !drawnZoneFits(lm, analysis.SlideWidth, analysis.SlideHeight) {
+		return false, "the layout's content zone is too small for the drawn slide"
+	}
+	return true, ""
+}
+
+// drawnZoneFits reports whether the zone the pattern is drawn in on lm (the one
+// the generator resolves) spans enough of the slide.
+func drawnZoneFits(lm *types.LayoutMetadata, slideW, slideH int64) bool {
+	z := gridgeom.ContentZoneFromLayout(lm, slideW, slideH)
+	if z == nil || z.SlideWidth <= 0 || z.SlideHeight <= 0 {
+		return false
+	}
+	return (z.RightEdge-z.LeftMargin)*100 >= z.SlideWidth*drawnZoneMinWidthPct &&
+		(z.FooterTop-z.TitleBottom)*100 >= z.SlideHeight*drawnZoneMinHeightPct
+}
+
+// fittingDrawnLayouts is up to drawnFitNamed of drawnLayoutNames, quoted.
+func fittingDrawnLayouts(analysis *types.TemplateAnalysis, skipID string) []string {
+	names := drawnLayoutNames(analysis, skipID)
+	if len(names) > drawnFitNamed {
+		names = names[:drawnFitNamed]
+	}
+	for i, n := range names {
+		names[i] = fmt.Sprintf("%q", n)
+	}
+	return names
+}
+
+// drawnLayoutNames lists the display names of the template's own layouts a
+// drawn slide can sit on, content layouts first, never the one asked for.
+func drawnLayoutNames(analysis *types.TemplateAnalysis, skipID string) []string {
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	var content, titleOnly []string
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if lm.ID == skipID || lm.Name == "" || !onPrimary(*lm) || lm.Synthesized || layoutNeverChosen(lm) || framingLayout(lm) {
+			continue
+		}
+		if ok, _ := drawableLayout(lm, analysis); !ok || namedLayoutPreferPrimary(analysis, lm.Name) != lm {
+			continue
+		}
+		if s := shapeOf(lm); len(s.bodies)+s.badges > 0 {
+			content = append(content, lm.Name)
+		} else {
+			titleOnly = append(titleOnly, lm.Name)
+		}
+	}
+	return append(content, titleOnly...)
+}
+
+// refusedDrawnLayout is the warning for a named layout a drawn slide cannot sit
+// on: why, and the template layouts it could.
+func refusedDrawnLayout(d diagnostics.Diagnostic, kind string, lm *types.LayoutMetadata, why string, analysis *types.TemplateAnalysis) diagnostics.Diagnostic {
+	d.Severity = diagnostics.SeverityWarning
+	d.Message = fmt.Sprintf("template layout %q is not used for the drawn %s slide, which keeps its own layout: %s", lm.Name, kind, why)
+	d.Details = map[string]any{"route": "pattern", "layout_id": lm.ID}
+	if fit := fittingDrawnLayouts(analysis, lm.ID); len(fit) > 0 {
+		d.Message += "; layouts it fits: " + strings.Join(fit, ", ")
+		d.Details["fits"] = fit
+	}
+	d.Message += "; meta.layout_map binds a kind to a layout deck-wide"
+	return d
+}
+
+// namedLayoutPreferPrimary is templateLayoutNamed for a template whose layouts
+// repeat a name across masters: of several layouts with the name, the one with
+// a solid background (the page a name like "(White)" promises) before one on a
+// picture, then the primary master's, then the first in file order.
+func namedLayoutPreferPrimary(analysis *types.TemplateAnalysis, name string) *types.LayoutMetadata {
+	if lm := templateLayoutNamed(analysis, name); lm != nil {
+		return lm
+	}
+	want := strings.ToLower(strings.Join(strings.Fields(name), " "))
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	rank := func(lm *types.LayoutMetadata) int {
+		r := 0
+		if lm.BackgroundHex != "" && !lm.BackgroundUnknown {
+			r += 2
+		}
+		if onPrimary(*lm) {
+			r++
+		}
+		return r
+	}
+	var best *types.LayoutMetadata
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if strings.ToLower(strings.Join(strings.Fields(lm.Name), " ")) != want {
+			continue
+		}
+		if best == nil || rank(lm) > rank(best) {
+			best = lm
+		}
+	}
+	return best
+}
+
+// sameNamedLayout reports that the layout with id carries the display name of
+// lm: a slide a binder put on another copy of a name a template repeats across
+// masters sits where the author asked.
+func sameNamedLayout(analysis *types.TemplateAnalysis, lm *types.LayoutMetadata, id string) bool {
+	other := templateLayoutByID(analysis, id)
+	return other != nil && lm.Name != "" && strings.EqualFold(strings.Join(strings.Fields(other.Name), " "), strings.Join(strings.Fields(lm.Name), " "))
+}
+
+// dropDeclinedLayoutRoutes removes the "rendered with its pattern" findings of
+// a slide the named-layout binder then took: the layout binder declined the
+// layout for the kind's own slots, and the drawn route accepted it, so the
+// warning would say the opposite of what happened.
+func dropDeclinedLayoutRoutes(result *CompileResult, path string) {
+	kept := result.Diagnostics[:0]
+	for _, d := range result.Diagnostics {
+		if d.Code == string(diagnostics.CodeSemanticLayoutRoute) && d.Path == path && d.Severity == diagnostics.SeverityWarning && d.Details["route"] == "pattern" {
+			continue
+		}
+		kept = append(kept, d)
+	}
+	result.Diagnostics = kept
+}

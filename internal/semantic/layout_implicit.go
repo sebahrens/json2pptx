@@ -660,11 +660,13 @@ func MergeKindCatalogs(explicit, implicit slides.KindLayouts) slides.KindLayouts
 }
 
 // BindNamedLayouts moves the pattern-drawn slides whose `layout` names one of
-// the template's own title-only layouts onto it (go-slide-creator-l8gyj,
-// -fdjlj): a slide can name a designer layout by id or display name, and the
-// pattern is drawn on that layout, so its artwork shows. A layout that holds
-// content placeholders is refused with a warning, because the drawn pattern
-// would cover them. Slides a kind-bound layout took, or with no pattern, are
+// the template's own layouts onto it (go-slide-creator-l8gyj, -fdjlj, -jrfnd): a
+// slide can name a designer layout by id or display name, and the pattern is
+// drawn on that layout, so its artwork shows. A layout with a title and body
+// placeholders takes it too (the pattern fills the content zone, the unfilled
+// body placeholders are not emitted); one holding a picture, chart or table
+// placeholder, or with a zone too small, is refused with a warning naming the
+// layouts that fit. Slides a kind-bound layout took, or with no pattern, are
 // left alone. It returns the number of slides moved.
 func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
 	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
@@ -680,8 +682,8 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		if name == "" || (sl.Pattern == nil && sl.ShapeGrid == nil && sl.Compose == nil) || layout.IsCanonicalName(strings.ToLower(name)) {
 			continue
 		}
-		lm := templateLayoutNamed(analysis, name)
-		if lm == nil || lm.ID == sl.LayoutID {
+		lm := namedLayoutPreferPrimary(analysis, name)
+		if lm == nil || lm.ID == sl.LayoutID || sameNamedLayout(analysis, lm, sl.LayoutID) {
 			continue
 		}
 		path := si.SourcePath
@@ -689,14 +691,11 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 			path = "slides[" + strconv.Itoa(si.SourceIndex) + "]"
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + "." + field, Severity: diagnostics.SeverityInfo}
-		if s := shapeOf(lm); s.title != 1 || s.other > 0 || s.image+s.chart+s.table+len(s.bodies) > 0 {
-			d.Severity = diagnostics.SeverityWarning
-			d.Message = "template layout " + strconv.Quote(lm.Name) + " holds content placeholders the drawn " + string(si.Kind) +
-				" would cover, so the slide keeps its own layout; name a title-only layout, or a kind the template binds to it"
-			d.Details = map[string]any{"route": "pattern", "layout_id": lm.ID}
-			result.Diagnostics = append(result.Diagnostics, d)
+		if ok, why := drawableLayout(lm, analysis); !ok {
+			result.Diagnostics = append(result.Diagnostics, refusedDrawnLayout(d, string(si.Kind), lm, why, analysis))
 			continue
 		}
+		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
 		moved++
 		d.Message = string(si.Kind) + " slide drawn on template layout " + strconv.Quote(lm.Name)
@@ -723,8 +722,8 @@ func DropAcceptedLayoutAdvisories(result *CompileResult, input *deckinput.Presen
 		if strings.TrimSpace(name) == "" {
 			continue
 		}
-		lm := templateLayoutNamed(analysis, name)
-		if lm == nil || lm.ID != input.Slides[i].LayoutID {
+		lm := namedLayoutPreferPrimary(analysis, name)
+		if lm == nil || (lm.ID != input.Slides[i].LayoutID && !sameNamedLayout(analysis, lm, input.Slides[i].LayoutID)) {
 			continue
 		}
 		path := si.SourcePath

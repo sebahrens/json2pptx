@@ -507,11 +507,35 @@ func ContentZoneFromLayout(layout *types.LayoutMetadata, slideWidth, slideHeight
 			SlideWidth: sw, SlideHeight: sh,
 		}
 	}
-	if content, ok := FirstBodyOrContentBounds(layout); ok {
+	if content, ok := contentBodyBounds(layout); ok {
 		zone := fallbackContentZone(layout, content, slideWidth, slideHeight)
 		return &zone
 	}
 	return TitleOnlyContentZone(layout, slideWidth, slideHeight)
+}
+
+// contentBodyBounds is the body a drawn pattern fills: the first body or
+// content placeholder, except that a first one less than half the area of a
+// later one is a strip (a sub-header line above the main text box), and the
+// largest body is the zone then. Two equal columns keep the first.
+func contentBodyBounds(layout *types.LayoutMetadata) (pptx.RectEmu, bool) {
+	first, ok := FirstBodyOrContentBounds(layout)
+	if !ok {
+		return first, false
+	}
+	best := first
+	for _, ph := range layout.Placeholders {
+		if types.IsDisclosurePlaceholder(ph) || (ph.Type != types.PlaceholderBody && ph.Type != types.PlaceholderContent) {
+			continue
+		}
+		if ph.Bounds.Width*ph.Bounds.Height > best.CX*best.CY {
+			best = pptx.RectEmu{X: ph.Bounds.X, Y: ph.Bounds.Y, CX: ph.Bounds.Width, CY: ph.Bounds.Height}
+		}
+	}
+	if best.CX*best.CY >= 2*first.CX*first.CY {
+		return best, true
+	}
+	return first, true
 }
 
 // fallbackContentZone derives a ContentZone for the priority-3 body/content

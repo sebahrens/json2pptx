@@ -7772,6 +7772,8 @@ MCP tool surface, and Fix.Kind vocabulary. Agents compare `schema_version`
 
 - **Unreleased — `STICKER_DROPPED` (go-slide-creator-8vuc3).** A slide `sticker` the layout has no room for (title at the top edge) no longer fails the deck with `GENERATION_FAILED`: the sticker is omitted and a `STICKER_DROPPED` review finding (fix.params.path names the field) says so. Table frames are named after their placeholder id (`table`, `table_2`, else `Table <n>`) instead of all `Table 1`.
 
+- **Unreleased — a drawn slide takes a requested layout with a title and a wide content zone (go-slide-creator-jrfnd).** A pattern-drawn kind (`executive_summary`, `comparison`, `pillars`, `table`, `prose_2col`, `checklist`, ...) whose `layout` names a template layout with a title and body placeholders now sits on it: the pattern fills the layout's content zone (the larger body when a narrow sub-header precedes it) and the unfilled body placeholders are not emitted. A layout holding a picture, chart or table placeholder, or a zone under 55% of the slide width, is refused with a warning naming layouts that fit (`details.fits`). A name repeated across masters resolves to the layout with a solid background, then the primary master's. The declined `SEMANTIC_LAYOUT_ROUTE` warning of a slide the drawn route then took is dropped. `SEMANTIC_LAYOUT_BREADTH_NARROW` also offers drawn slides such content layouts, and names `meta.layout_map` for a deck-wide binding. No new code.
+
 ## 4.60.0 (2026-09-18)
 
 ### Added

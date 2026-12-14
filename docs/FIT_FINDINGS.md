@@ -4069,7 +4069,7 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides.
 
 - **Severity:** review
-- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a title-only layout) and the field to set; details.field is `layout`. Info only: never blocks, not promoted by strict validation.
+- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a layout a drawn slide can sit on) and the field to set; details.field is `layout`; the message names `meta.layout_map` for binding a kind deck-wide. Info only: never blocks, not promoted by strict validation.
 - **Action:** Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it. Ignore the finding when one layout is the deck's design on purpose.
 
 ### `SEMANTIC_LAYOUT_ROUTE`
@@ -4078,7 +4078,7 @@ Says whether a slide of a layout-bindable kind rendered on a template layout or 
 
 - **Severity:** review
 - **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). raised only when the slide stays on its pattern (details.route "pattern"; details.reason says why): info, or a warning when one field short (details.drop_fields: the fields to drop). A slide a bound layout takes, with its fields folded into the slots it has, loses nothing and raises nothing. A process slide gets one only when its steps fall back to bullets (details.shape "bullets"); a slide that draws arrow steps, numbered rows, a flow diagram or a swimlane raises nothing, since the author cannot act on a note that it drew as expected. Templates that bind no kind emit it for process only.
-- **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override.
+- **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override. A pattern-drawn slide that names a template layout with a title and a wide content zone sits on it (the pattern fills the zone, unfilled body placeholders are not emitted); a layout with a picture, chart or table placeholder, or a narrow zone, is refused with a warning naming layouts that fit (details.fits).
 
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`
 
