@@ -50,6 +50,45 @@ func TestReportDraftsAMapForUnreachedLayouts(t *testing.T) {
 	}
 }
 
+// go-slide-creator-wqb5j: a picture-only grid and a title-less caption page get a draft entry; a layout no kind takes (two charts) says why.
+func TestReportBindsOrExplainsEveryUnreachedLayout(t *testing.T) {
+	const emu = 12700
+	ph := func(id string, ty types.PlaceholderType, idx int, x, y, w, h int64) types.PlaceholderInfo {
+		return types.PlaceholderInfo{ID: id, Type: ty, Index: idx, FontSize: 1800, FontFamily: "Arial", MaxChars: 120,
+			Bounds: types.BoundingBox{X: x * emu, Y: y * emu, Width: w * emu, Height: h * emu}}
+	}
+	title := ph("title", types.PlaceholderTitle, 0, 32, 28, 896, 60)
+	trio := types.LayoutMetadata{ID: "slideLayout7", Name: "Trio Images", Placeholders: []types.PlaceholderInfo{title,
+		ph("i1", types.PlaceholderImage, 10, 32, 110, 280, 300), ph("i2", types.PlaceholderImage, 11, 340, 110, 280, 300), ph("i3", types.PlaceholderImage, 12, 650, 110, 280, 300)}}
+	caption := types.LayoutMetadata{ID: "slideLayout9", Name: "Caption Only", Placeholders: []types.PlaceholderInfo{
+		ph("cap", types.PlaceholderBody, 10, 100, 200, 760, 100)}}
+	twoCharts := types.LayoutMetadata{ID: "slideLayout10", Name: "Two Charts", Placeholders: []types.PlaceholderInfo{title,
+		ph("c1", types.PlaceholderChart, 10, 32, 110, 430, 380), ph("c2", types.PlaceholderChart, 11, 500, 110, 430, 380)}}
+	r := BuildReport(Inputs{Template: "t.pptx", SlideWidthEMU: 960 * emu, SlideHeightEMU: 540 * emu,
+		Layouts: append(fullCoverageLayouts(), trio, caption, twoCharts)})
+
+	kinds := map[string]string{}
+	for _, e := range r.DraftLayoutMap {
+		kinds[e.Layout] = e.Kind
+		if e.Layout == "Trio Images" && (e.Slots["item_3.image"] != "i3" || e.Slots["title"] != "title") {
+			t.Errorf("trio slots = %v", e.Slots)
+		}
+	}
+	for layout, want := range map[string]string{"Trio Images": "photo_grid", "Caption Only": "big_statement"} {
+		if kinds[layout] != want {
+			t.Errorf("draft kind for %q = %q, want %q (unreached %v)", layout, kinds[layout], want, r.UnreachedLayouts)
+		}
+	}
+	if kinds["Two Charts"] != "" || r.UnboundReasons["Two Charts"] == "" {
+		t.Errorf("Two Charts: draft %q, reasons %v; want no draft and a stated reason", kinds["Two Charts"], r.UnboundReasons)
+	}
+	for _, name := range r.UnreachedLayouts {
+		if kinds[name] == "" && r.UnboundReasons[name] == "" {
+			t.Errorf("unreached layout %q has neither a draft nor a reason", name)
+		}
+	}
+}
+
 // content_example is built from the same shapes the report lists.
 func TestContentExampleUsesTheDocumentedBoxShapes(t *testing.T) {
 	lm := &types.LayoutMetadata{ID: "slideLayout3", Placeholders: []types.PlaceholderInfo{

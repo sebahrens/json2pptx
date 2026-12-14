@@ -108,6 +108,9 @@ type Report struct {
 	// (go-slide-creator-bmuwc). Confirm or correct each entry, then paste the
 	// list into the DeckSpec's meta.layout_map.
 	DraftLayoutMap []semantic.LayoutMapEntry `json:"draft_layout_map"`
+	// UnboundReasons says why an unreached layout has no draft entry, by layout
+	// name (go-slide-creator-wqb5j); absent when every one is drafted.
+	UnboundReasons map[string]string `json:"unbound_reasons,omitempty"`
 	// StoredLayoutMap is the mapping stored beside the template
 	// (<template>.layoutmap.json, written by onboard-template --layout-map):
 	// DeckSpecs on this template use it without a meta.layout_map entry for
@@ -471,6 +474,7 @@ func BuildReport(in Inputs) *Report {
 		UnreachedLayouts:  unreached,
 		BoxShapes:         semantic.BoxShapes(),
 		DraftLayoutMap:    draft,
+		UnboundReasons:    semantic.UnboundLayoutReasons(reach, unreached, draft),
 		Grid:              template.ResolveTemplateGrid(in.Layouts, w, h),
 		Profile:           buildProfileReport(in.Profile),
 		Findings:          env,
