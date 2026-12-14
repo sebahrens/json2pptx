@@ -183,3 +183,50 @@ func TestLayoutArtworkSkipsUnreadableGround(t *testing.T) {
 		t.Errorf("measured gradient page not credited: %.2f", got)
 	}
 }
+
+// A primary cover with no subtitle placeholder runs the slide's subtitle into
+// the title; the same family's title layout with a subtitle slot takes the cover
+// (go-slide-creator-qslw4).
+func TestCoverPrefersATitleLayoutWithASubtitleSlot(t *testing.T) {
+	layouts := artLayouts()
+	layouts[0].ArtShare = 0.2 // not bare: the artwork rule is out of play
+	layouts[0].Placeholders = layouts[0].Placeholders[:1]
+	layouts[0].Placeholders = append(layouts[0].Placeholders, types.PlaceholderInfo{ID: "date", Type: types.PlaceholderOther})
+	if got := coverID(t, layouts, shortCover); got != "slideLayout2" {
+		t.Errorf("cover = %q, want slideLayout2, the title layout with a subtitle slot", got)
+	}
+	noSub := shortCover
+	noSub.Subtitle = ""
+	if got := coverID(t, layouts, noSub); got != "slideLayout1" {
+		t.Errorf("cover without a subtitle = %q, want the primary slideLayout1", got)
+	}
+	// A title layout in another palette is not the cover's family.
+	other := artLayouts()
+	other[0].ArtShare = 0.2
+	other[0].Placeholders = other[0].Placeholders[:1]
+	other[1].Theme = types.ThemeInfo{TitleFont: "Other"}
+	if got := coverID(t, other, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1: the subtitle layout draws from another palette", got)
+	}
+}
+
+// A primary cover holding a picture frame the cover has nothing for would show it
+// empty: the title layout without one takes the cover.
+func TestCoverAvoidsAnEmptyPictureFrame(t *testing.T) {
+	layouts := artLayouts()
+	layouts[0].ArtShare = 0.2
+	layouts[0].Placeholders = append(layouts[0].Placeholders, types.PlaceholderInfo{ID: "picture", Type: types.PlaceholderImage})
+	if got := coverID(t, layouts, shortCover); got != "slideLayout2" {
+		t.Errorf("cover = %q, want slideLayout2: the primary shows an empty picture frame", got)
+	}
+}
+
+// The artwork rule moves a bare cover only onto a layout of the body's palette: a
+// title layout whose master draws from another theme clashes with the pages.
+func TestBareCoverStaysOffAnotherPalette(t *testing.T) {
+	layouts := artLayouts()
+	layouts[1].Theme = types.ThemeInfo{TitleFont: "Other", Colors: []types.ThemeColor{{Name: "accent1", RGB: "#00AA00"}}}
+	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
+		t.Errorf("cover = %q, want slideLayout1: the artwork layout is on another theme", got)
+	}
+}

@@ -23,14 +23,13 @@ func namedBreadthLayouts(result *CompileResult) []string {
 // layout the engine drew because the file lacked it (Blank + Title) is not one
 // the finding counts, and following it dropped the slide's content.
 func TestLayoutBreadthNeverProposesASynthesisedLayout(t *testing.T) {
-	a := implicitFixture()
-	synth := implicitLayout1("slideLayout20", "Blank + Title")
+	a := drawnFixture()
+	synth := titleOnlyLayout("slideLayout20", "Blank + Title")
 	synth.Synthesized = true
-	a.Layouts = append(a.Layouts, synth,
-		implicitLayout1("slideLayout10", "Title Only"),
-		implicitLayout1("slideLayout11", "Title Only Brand"),
-	)
+	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], synth, titleOnlyLayout("slideLayout10", "Title Only"))
+	onLightGround(a)
 	input, result := breadthDeck(t, 8)
+	slidesOn(input, "slideLayout10")
 	NoteNarrowLayoutBreadth(result, input, a)
 	if len(breadthFindings(result)) != 1 {
 		t.Fatalf("want the finding on a template with native title-only layouts, got %+v", result.Diagnostics)

@@ -64,7 +64,19 @@ func CoverLayoutID(current string, layouts []types.LayoutMetadata, text CoverTex
 			primary = &layouts[i]
 		}
 	}
-	if primary == nil || !bareCoverLayout(*primary) {
+	if primary == nil {
+		return current
+	}
+	// A primary cover that cannot show this slide as it is (an empty picture
+	// frame, or no subtitle slot for the slide's subtitle) is not kept for its
+	// artwork: the same family's title layout that can takes it
+	// (go-slide-creator-qslw4).
+	if coverUnfit(*primary, text) {
+		if sub := coverSubstitute(*primary, layouts, text); sub != "" {
+			return sub
+		}
+	}
+	if !bareCoverLayout(*primary) {
 		return current
 	}
 	for _, alt := range coverAlternatives(*primary, layouts) {
@@ -73,6 +85,73 @@ func CoverLayoutID(current string, layouts []types.LayoutMetadata, text CoverTex
 		}
 	}
 	return current
+}
+
+// coverUnfit reports a primary title layout that would show the cover badly: it
+// holds a picture frame the cover has nothing for (the generator leaves an
+// unfilled picture placeholder empty), or it has no subtitle placeholder while
+// the slide has a subtitle, which then runs into the title.
+func coverUnfit(l types.LayoutMetadata, text CoverText) bool {
+	return coverEmptyFrame(l) || (strings.TrimSpace(text.Subtitle) != "" && coverSlots(l) == "title")
+}
+
+// coverEmptyFrame reports a layout with a picture placeholder: a cover carries no
+// picture, so the frame would show empty.
+func coverEmptyFrame(l types.LayoutMetadata) bool {
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderImage || ph.Role == types.PlaceholderRoleImage {
+			return true
+		}
+	}
+	return false
+}
+
+// coverSubstitute is the title layout, in the primary's colour family (same theme
+// colours and fonts), that holds the slide's own text without an empty frame and
+// with a subtitle slot where the slide has a subtitle. The primary's own master
+// first, then the lowest layout number; "" when none qualifies.
+func coverSubstitute(primary types.LayoutMetadata, layouts []types.LayoutMetadata, text CoverText) string {
+	wantSub := strings.TrimSpace(text.Subtitle) != ""
+	var best *types.LayoutMetadata
+	for i := range layouts {
+		l := &layouts[i]
+		slots := coverSlots(*l)
+		if l.ID == primary.ID || !l.AutoSelectable() || !isTitleSlideLayout(*l) || coverEmptyFrame(*l) ||
+			slots == "unfit" || (wantSub && slots != "title+subtitle") || !samePalette(l.Theme, primary.Theme) || !coverTextFits(*l, text) {
+			continue
+		}
+		if best == nil || coverSubstituteLess(*l, *best, primary) {
+			best = l
+		}
+	}
+	if best == nil {
+		return ""
+	}
+	return best.ID
+}
+
+func coverSubstituteLess(a, b, primary types.LayoutMetadata) bool {
+	if sa, sb := a.MasterPath == primary.MasterPath, b.MasterPath == primary.MasterPath; sa != sb {
+		return sa
+	}
+	if da, db := math.Abs(layoutArtwork(a)-layoutArtwork(primary)), math.Abs(layoutArtwork(b)-layoutArtwork(primary)); da != db {
+		return da < db
+	}
+	return layoutNumberLess(a.ID, b.ID)
+}
+
+// samePalette reports two themes with the same colours and fonts: the cover and
+// the body pages then draw from one palette.
+func samePalette(a, b types.ThemeInfo) bool {
+	if a.TitleFont != b.TitleFont || a.BodyFont != b.BodyFont || len(a.Colors) != len(b.Colors) {
+		return false
+	}
+	for i := range a.Colors {
+		if a.Colors[i] != b.Colors[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // bareCoverLayout is rule (a): the layout paints nothing beyond a logo and its
@@ -87,7 +166,7 @@ func coverAlternatives(primary types.LayoutMetadata, layouts []types.LayoutMetad
 	var out []types.LayoutMetadata
 	for _, l := range layouts {
 		if l.ID != primary.ID && l.AutoSelectable() && isTitleSlideLayout(l) &&
-			layoutArtwork(l) > 0 && coverSlots(l) == coverSlots(primary) {
+			layoutArtwork(l) > 0 && coverSlots(l) == coverSlots(primary) && samePalette(l.Theme, primary.Theme) {
 			out = append(out, l)
 		}
 	}

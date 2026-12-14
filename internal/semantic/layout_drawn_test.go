@@ -182,6 +182,7 @@ func TestLayoutBreadthOffersContentLayoutsToDrawnSlidesAndNamesLayoutMap(t *test
 		more = append(more, lm)
 	}
 	a.Layouts = append(a.Layouts, more...)
+	onLightGround(a)
 	input, result := breadthDeck(t, 8)
 	NoteNarrowLayoutBreadth(result, input, a)
 	got := breadthFindings(result)
