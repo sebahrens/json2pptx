@@ -421,6 +421,9 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 	if len(candidates) == 0 {
 		return "", false
 	}
+	if isDrawnContentBase(canonical) {
+		candidates = preferDeckTitleStyle(preferPlainCanvas(candidates), layouts)
+	}
 	candidates = preferPrimaryMaster(candidates, layouts)
 	if slices.Contains(rule.requireTags, "two-column") {
 		candidates = preferTextColumnHosts(candidates)
@@ -519,6 +522,82 @@ func PrimaryMasterTest(all []types.LayoutMetadata) func(types.LayoutMetadata) bo
 	return func(l types.LayoutMetadata) bool {
 		return (primary < 0 && l.MasterPath == "") || (primary >= 0 && masterNumber(l) == primary)
 	}
+}
+
+// isDrawnContentBase reports the canonical roles whose layout hosts content
+// the engine draws (a pattern, table or diagram) on an otherwise empty page.
+func isDrawnContentBase(canonical string) bool {
+	switch canonical {
+	case "blank-title", "blank+title", "blank":
+		return true
+	}
+	return false
+}
+
+// preferPlainCanvas keeps the candidates with the plainest canvas
+// (types.LayoutMetadata.CanvasUnfitness): a Blank + Title that carries a
+// designer's sample charts, a photograph or large artwork shows it through the
+// exhibit drawn on it, so a plain one goes first even on another master. When
+// every candidate is equally busy all stay.
+func preferPlainCanvas(candidates []types.LayoutMetadata) []types.LayoutMetadata {
+	best := types.CanvasUnfit + 1
+	for i := range candidates {
+		best = min(best, candidates[i].CanvasUnfitness())
+	}
+	var plain []types.LayoutMetadata
+	for _, c := range candidates {
+		if c.CanvasUnfitness() == best {
+			plain = append(plain, c)
+		}
+	}
+	return plain
+}
+
+// titleStyle is a layout's title look: the colour and typeface its title
+// placeholder resolves to.
+func titleStyle(l types.LayoutMetadata) string {
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle && ph.Bounds.Y >= 0 {
+			return strings.ToLower(ph.FontColor + "|" + ph.FontFamily)
+		}
+	}
+	return ""
+}
+
+// preferDeckTitleStyle keeps, among equally plain candidates, those whose title
+// looks like the titles of the template's content layouts (the majority style
+// there): a Blank + Title in another colour or face than the One Content slides
+// beside it makes the deck's titles jump between slides. When no candidate
+// matches, or the content layouts name no style, all stay.
+func preferDeckTitleStyle(candidates, all []types.LayoutMetadata) []types.LayoutMetadata {
+	if len(candidates) < 2 {
+		return candidates
+	}
+	votes := make(map[string]int)
+	for _, l := range all {
+		if style := titleStyle(l); style != "" && style != "|" && slices.Contains(l.Tags, "content") {
+			votes[style]++
+		}
+	}
+	best, bestVotes := "", 0
+	for style, n := range votes {
+		if n > bestVotes || (n == bestVotes && style < best) {
+			best, bestVotes = style, n
+		}
+	}
+	if bestVotes == 0 {
+		return candidates
+	}
+	var same []types.LayoutMetadata
+	for _, c := range candidates {
+		if titleStyle(c) == best {
+			same = append(same, c)
+		}
+	}
+	if len(same) == 0 {
+		return candidates
+	}
+	return same
 }
 
 // needsTextSlot reports the roles that hold the author's heading, so a layout

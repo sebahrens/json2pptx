@@ -657,6 +657,8 @@ Drawn content on the finished slide — a pattern's or `shape_grid`'s shapes, a 
 }
 ```
 
+**Pictures are measured by their ink** (go-slide-creator-1qvx4). A layout or master picture (a logo exported with a transparent margin) counts only where its pixels are: the bounding box of the non-transparent part of its PNG or SVG. Content that stops short of the visible logo raises nothing; content over the logo still does. A rotated, flipped or cropped picture, or one whose image cannot be read, keeps its frame.
+
 ### `CHROME_TRUNCATED`
 
 **Action:** `review`
