@@ -3153,6 +3153,10 @@ Rule (go-slide-creator-rp0cu, u2xzy, tmd0n):
 - Four or five slides of one shape raise `review`; six or more raise `refuse` (blocking), unless the run's charts or diagrams differ in type. Parts of one continued exhibit (`(1/2)`, `(cont.)`) count once.
 - `describe_finding DECK_MONOTONY` reports `blocks: sometimes`: advisory below six slides, an error from six. The composition axis of the quality gate (`composition < min_composition_score`) applies the same design identity.
 
+## One line in a one-line box keeps its native size (go-slide-creator-mbm0x)
+
+A placeholder box exactly one line high (an 18pt body in 276999 EMU = 0.30in, as `sc037-37` slideLayout2 and `dstk-253` slideLayout102/117/214/215/232-237 draw it) has no room for its default 0.05in top and bottom insets. PowerPoint still draws a single line there at its own size (the box has no autofit; the line overlaps the insets), so the fit does the same: one paragraph that fits the box width on one line, in a box at least one line high, stays at the placeholder's size and raises no `TEXT_BELOW_READABLE_MIN`. A text that wraps to a second line, several paragraphs, or a box shorter than one line are unchanged and shrink or refuse as before. The slot budget `list_slide_kinds` states (`text <=N`) and the refusal therefore agree for these boxes.
+
 <!-- BEGIN GENERATED: describe_finding reference -->
 
 ### `AMBIGUOUS_CANONICAL_ROLE`
