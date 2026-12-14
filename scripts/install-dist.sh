@@ -16,6 +16,8 @@ set -eu
 PREFIX="$HOME/.local"
 SKIP_SKILL=false
 SKIP_MCP=false
+# SKIP_FONTS=1 in the environment works like --skip-fonts.
+if [ "${SKIP_FONTS:-}" = 1 ]; then SKIP_FONTS=true; else SKIP_FONTS=false; fi
 # Extra templates, newline separated (POSIX sh has no arrays).
 EXTRA_TEMPLATES=""
 
@@ -37,6 +39,10 @@ while [ $# -gt 0 ]; do
       SKIP_MCP=true
       shift
       ;;
+    --skip-fonts)
+      SKIP_FONTS=true
+      shift
+      ;;
     --template)
       if [ $# -lt 2 ]; then echo "--template needs a .pptx file" >&2; exit 1; fi
       EXTRA_TEMPLATES="$EXTRA_TEMPLATES$2
@@ -51,6 +57,7 @@ Options:
   --prefix DIR    Install prefix (default: ~/.local)
   --skip-skill    Don't install Claude Code skill
   --skip-mcp      Don't install MCP server config
+  --skip-fonts    Don't install the Carlito font (also SKIP_FONTS=1)
   --template FILE Also install this template (repeatable; validated first)
   -h, --help      Show this help
 
@@ -162,6 +169,26 @@ if [ -n "$EXTRA_TEMPLATES" ]; then
     cp "$template" "$TEMPLATES_DIR/"
     echo "    $TEMPLATES_DIR/$(basename "$template")"
   done
+fi
+
+# --- Install the Carlito font ---
+# Carlito is the metric-compatible clone of Calibri; without it a Calibri
+# template renders in LibreOffice wider than the engine measured. The binary
+# carries the faces and writes them to the per-user font directory
+# (`json2pptx fonts --install-dir`); skip with --skip-fonts or SKIP_FONTS=1
+# (air-gapped or managed hosts).
+
+if [ "$SKIP_FONTS" = false ]; then
+  echo ""
+  echo "==> Checking the Carlito font..."
+  if "$PREFIX/bin/json2pptx" fonts --check >/dev/null 2>&1; then
+    echo "    Carlito already installed"
+  elif "$PREFIX/bin/json2pptx" fonts --install; then
+    :
+  else
+    echo "    WARNING: could not install Carlito; Calibri templates may render wider than measured."
+    echo "             Retry with: $PREFIX/bin/json2pptx fonts --install"
+  fi
 fi
 
 # --- Install Claude Code skill ---

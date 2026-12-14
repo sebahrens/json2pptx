@@ -30,6 +30,8 @@ How to cut a release (tag, archives, container image) is described in
 
 - Schema 5.1.0: content-aware layout capacity and card arrangements, motif-aware recommendations, compatible planning alternatives, paired quotes, focal image crops and semantic chart number formatting. Explicit paragraph alignment survives finishing; grid links avoid occupied cells; log bar annotations retain their context. Rhythm density and visual QA use measured evidence and the canonical typography policy. The authoring docs and wiki describe these controls.
 
+- Font discovery is configurable and cached. The font search path is `$JSON2PPTX_FONT_DIRS`, new config key `fonts.dirs`, the per-OS data `fonts` directory, per-user and system font directories (Linux `XDG_DATA_DIRS` is now split per entry instead of joined as one path; WSL also searches `/mnt/c/Windows/Fonts`); `json2pptx paths` lists it as `font_search_dirs`. The scanned index is cached under the per-OS cache directory and rebuilt when a font directory changes. New `json2pptx fonts [--check] [--install [--dest DIR]] [--install-dir]` installs the embedded Carlito (Calibri-metric clone) into the per-user font directory; every installer runs it (skip with `--skip-fonts` / `-SkipFonts` / `SKIP_FONTS=1`, `make install-fonts`), and README prerequisites list Carlito. See [docs/CONFIG.md](docs/CONFIG.md#fonts).
+
 ## [1.2.0] - 2026-10-18
 
 Ships input/MCP schema **5.0.0** (authoring fingerprint `bb7ad471bb831a5c`).

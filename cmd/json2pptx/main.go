@@ -120,6 +120,8 @@ func dispatch() error { //nolint:gocyclo // one case per subcommand
 		return runSkillInfo()
 	case "paths":
 		return runPaths()
+	case "fonts":
+		return runFonts()
 	case "capabilities":
 		return runCapabilities()
 	case "get-started":
@@ -215,6 +217,7 @@ Commands:
   tables              Table density and sizing reference
   skill-info          Show template capabilities for Claude Code skill
   paths               Print the resolved per-OS config/data/cache/state directories and the override variables
+  fonts               Check for or install Carlito (the Calibri-metric font LibreOffice renders with)
   capabilities        Show schema version, tools, features, and vocabularies
   get-started         Print the recommended call sequence for a task, with the CLI command for each step (brief|revise|validate-only)
   list-assets         List installed image packs, or one pack's images and their pack:name references

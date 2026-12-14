@@ -45,3 +45,9 @@ var CarlitoRegular []byte
 
 //go:embed Carlito-Bold.ttf
 var CarlitoBold []byte
+
+// CarlitoLicense is the SIL Open Font License text that travels with Carlito
+// whenever `json2pptx fonts --install` writes the faces to a font directory.
+//
+//go:embed Carlito-OFL.txt
+var CarlitoLicense []byte

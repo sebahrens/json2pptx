@@ -8,6 +8,7 @@
 #   .\install.ps1 -SkipMcp              # Skip MCP server config
 #   .\install.ps1 -SkipTemplates        # Skip template file installation
 #   .\install.ps1 -SkipWiki             # Skip the llm-wiki companion launcher + docs
+#   .\install.ps1 -SkipFonts            # Skip the Carlito font install
 #   .\install.ps1 -Template a.pptx,b.pptx   # Also install these templates (validated first)
 #
 # Where things go is decided by the binary (`json2pptx paths`), the same answer
@@ -20,6 +21,7 @@ param(
     [switch]$SkipMcp,
     [switch]$SkipTemplates,
     [switch]$SkipWiki,
+    [switch]$SkipFonts,
     [string[]]$Template = @(),
     [switch]$Help
 )
@@ -37,6 +39,7 @@ Options:
   -SkipMcp         Don't install MCP server config
   -SkipTemplates   Don't install template files
   -SkipWiki        Don't install the llm-wiki companion launcher and docs
+  -SkipFonts       Don't install the Carlito font (also SKIP_FONTS=1)
   -Template FILES  Also install these templates (validated first)
   -Help            Show this help
 
@@ -236,6 +239,26 @@ if ($Template.Count -gt 0) {
         }
         Copy-Item $File $TemplatesDst -Force
         Write-Host "    $TemplatesDst\$(Split-Path -Leaf $File)"
+    }
+}
+
+# --- Install the Carlito font ---
+# Carlito is the metric-compatible clone of Calibri; without it a Calibri template
+# renders in LibreOffice wider than the engine measured. The binary carries the
+# faces and registers them for the current user (`json2pptx fonts --install`).
+# Skip with -SkipFonts or SKIP_FONTS=1 (air-gapped or managed hosts).
+
+if (-not $SkipFonts -and $env:SKIP_FONTS -ne "1") {
+    Write-Host ""
+    Write-Host "==> Checking the Carlito font..."
+    & $InstalledExe fonts --check *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "    Carlito already installed"
+    } else {
+        & $InstalledExe fonts --install
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "    WARNING: could not install Carlito; Calibri templates may render wider than measured." -ForegroundColor Yellow
+        }
     }
 }
 
