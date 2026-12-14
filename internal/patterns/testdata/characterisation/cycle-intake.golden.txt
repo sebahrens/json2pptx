@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
+exemplar	validate=ok expand=grid c484c858cb9e673b warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid c484c858cb9e673b warnings=[]
 zero-values	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 0 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
 values-nil/validate	ERR cycle-intake: values must be *CycleIntakeValues, got <nil>
 values-nil/expand	expand-err ERR cycle-intake: values must be *CycleIntakeValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR cycle-intake: overrides must be *CycleInt
 overrides-struct/validate	ERR cycle-intake: overrides must be *CycleIntakeOverrides, got *patterns.odd
 overrides-struct/expand	expand-err ERR cycle-intake: overrides must be *CycleIntakeOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid a5778f4a5893fb05 warnings=[]
+overrides-typed-nil/expand	grid c484c858cb9e673b warnings=[]
 overrides-map/validate	ERR cycle-intake: overrides must be *CycleIntakeOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR cycle-intake: overrides must be *CycleIntakeOverrides, got map[string]interface {}
 cell-overrides-string/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-string/expand	grid a5778f4a5893fb05 warnings=[]
+cell-overrides-string/expand	grid c484c858cb9e673b warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-struct/expand	grid a5778f4a5893fb05 warnings=[]
+cell-overrides-struct/expand	grid c484c858cb9e673b warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-far-index/expand	grid a5778f4a5893fb05 warnings=[]
+cell-overrides-far-index/expand	grid c484c858cb9e673b warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"cycle-intake","path":"cell_overrides","code":"unknown_key","message":"cycle-intake: cell_overrides are not supported (use overrides, or loop[].highlight for the one accent phase)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid a5778f4a5893fb05 warnings=[]
+cell-overrides-neg-index/expand	grid c484c858cb9e673b warnings=[]
 values.intake/delete	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false
 values.intake/null	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false
 values.intake/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
@@ -41,15 +41,15 @@ values.intake/bool	decode: json: cannot unmarshal bool into Go struct field Cycl
 values.intake/empty-array	validate=VE {"pattern":"cycle-intake","path":"intake","code":"min_items","message":"cycle-intake: intake must contain at least 1 items, got 0 (hint: a loop that nothing feeds is cycle-ring or cycle-nodes)","fix":{"kind":"add_items","params":{"min_items":1,"path":"intake"}}} src="" authored=false
 values.intake/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
 values.intake/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type []patterns.CycleIntakeStep
-values.intake/repeat-1	validate=ok expand=grid 7ca3af9f3e6c3590 warnings=[]
-values.intake/repeat-2	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-values.intake/repeat-3	validate=ok expand=grid fd86fcfdc35b7b83 warnings=[]
+values.intake/repeat-1	validate=ok expand=grid f94510627dbfc24c warnings=[]
+values.intake/repeat-2	validate=ok expand=grid c484c858cb9e673b warnings=[]
+values.intake/repeat-3	validate=ok expand=grid d3e6a4b672b88538 warnings=[]
 values.intake/repeat-5	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 5 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
 values.intake/repeat-7	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 7 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
 values.intake/repeat-9	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 9 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
 values.intake/repeat-13	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 13 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
 values.intake/repeat-25	validate=VE {"pattern":"cycle-intake","path":"intake","code":"max_items","message":"cycle-intake: intake must contain at most 3 items, got 25 (hint: keep the three steps that lead into the loop, or show the intake as its own process-flow slide before a cycle-ring)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"intake"}}} src="" authored=false
-values.intake[0]/delete	validate=ok expand=grid 5193fbe07d2eaab4 warnings=[]
+values.intake[0]/delete	validate=ok expand=grid ad2a78a2457bc020 warnings=[]
 values.intake[0]/null	validate=VE {"pattern":"cycle-intake","path":"intake[0].label","code":"required","message":"cycle-intake: intake[0].label is required","fix":{"kind":"provide_value","params":{"path":"intake[0].label"}}} src="" authored=false
 values.intake[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
 values.intake[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
@@ -91,7 +91,7 @@ values.intake[0].label/bool	decode: json: cannot unmarshal bool into Go struct f
 values.intake[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeStep.intake.label of type string
 values.intake[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeStep.intake.label of type string
 values.intake[0].label/bogus-enum	validate=ok
-values.intake[1]/delete	validate=ok expand=grid 7ca3af9f3e6c3590 warnings=[]
+values.intake[1]/delete	validate=ok expand=grid f94510627dbfc24c warnings=[]
 values.intake[1]/null	validate=VE {"pattern":"cycle-intake","path":"intake[1].label","code":"required","message":"cycle-intake: intake[1].label is required","fix":{"kind":"provide_value","params":{"path":"intake[1].label"}}} src="" authored=false
 values.intake[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
 values.intake[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.intake of type patterns.CycleIntakeStep
@@ -149,13 +149,13 @@ values.loop/empty-object	decode: json: cannot unmarshal object into Go struct fi
 values.loop/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type []patterns.CycleIntakePhase
 values.loop/repeat-1	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 1 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
 values.loop/repeat-2	validate=VE {"pattern":"cycle-intake","path":"loop","code":"min_items","message":"cycle-intake: loop must contain at least 3 items, got 2 (hint: a loop needs at least 3 phases; steps that run once are process-flow)","fix":{"kind":"add_items","params":{"min_items":3,"path":"loop"}}} src="" authored=false
-values.loop/repeat-3	validate=ok expand=grid f70900914b44c975 warnings=[]
-values.loop/repeat-5	validate=ok expand=grid f6c133792fc2b9c5 warnings=[]
+values.loop/repeat-3	validate=ok expand=grid 29db352a253a0d29 warnings=[]
+values.loop/repeat-5	validate=ok expand=grid a68b9d63e92052f1 warnings=[]
 values.loop/repeat-7	validate=VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
 values.loop/repeat-9	validate=VE {"pattern":"cycle-intake","path":"loop","code":"max_items","message":"cycle-intake: loop must contain at most 8 items, got 9 (hint: merge related phases, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"loop"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
 values.loop/repeat-13	validate=VE {"pattern":"cycle-intake","path":"loop","code":"max_items","message":"cycle-intake: loop must contain at most 8 items, got 13 (hint: merge related phases, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"loop"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
 values.loop/repeat-25	validate=VE {"pattern":"cycle-intake","path":"loop","code":"max_items","message":"cycle-intake: loop must contain at most 8 items, got 25 (hint: merge related phases, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"loop"}}} src="" authored=false || VE {"pattern":"cycle-intake","path":"loop[5].highlight","code":"invalid_shape","message":"cycle-intake: loop[5].highlight: at most one phase may set highlight; an emphasis shared by several phases is no emphasis","fix":{"kind":"remove_field","params":{"path":"loop[5].highlight"}}} src="" authored=false
-values.loop[0]/delete	validate=ok expand=grid 240a5c5fc4522617 warnings=[]
+values.loop[0]/delete	validate=ok expand=grid fe6862e822dc3193 warnings=[]
 values.loop[0]/null	validate=VE {"pattern":"cycle-intake","path":"loop[0].label","code":"required","message":"cycle-intake: loop[0].label is required","fix":{"kind":"provide_value","params":{"path":"loop[0].label"}}} src="" authored=false
 values.loop[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
 values.loop[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
@@ -197,7 +197,7 @@ values.loop[0].label/bool	decode: json: cannot unmarshal bool into Go struct fie
 values.loop[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakePhase.loop.label of type string
 values.loop[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakePhase.loop.label of type string
 values.loop[0].label/bogus-enum	validate=ok
-values.loop[1]/delete	validate=ok expand=grid 50af66139e2938d9 warnings=[]
+values.loop[1]/delete	validate=ok expand=grid f38fda84cd118e1e warnings=[]
 values.loop[1]/null	validate=VE {"pattern":"cycle-intake","path":"loop[1].label","code":"required","message":"cycle-intake: loop[1].label is required","fix":{"kind":"provide_value","params":{"path":"loop[1].label"}}} src="" authored=false
 values.loop[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
 values.loop[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeValues.loop of type patterns.CycleIntakePhase
@@ -292,9 +292,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 2b1932689a2237b2 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 3792f6296a019d4d warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid c484c858cb9e673b warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid b75ae8156ab10655 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid bce2bec421f01cbf warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleIntakeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"cycle-intake","path":"overrides.header_size","code":"out_of_range","message":"cycle-intake: overrides.header_size must be 12–24, got -1","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.header_size"}}} src="" authored=false
@@ -321,8 +321,8 @@ overrides.loop_style/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.loop_style/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.loop_style of type string
 overrides.loop_style/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.loop_style of type string
 overrides.loop_style/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.loop_style of type string
-overrides.loop_style/enum-segments	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-overrides.loop_style/enum-nodes	validate=ok expand=grid b2e7bd516eb96fa2 warnings=[]
+overrides.loop_style/enum-segments	validate=ok expand=grid c484c858cb9e673b warnings=[]
+overrides.loop_style/enum-nodes	validate=ok expand=grid 99657a10a28ce822 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
@@ -336,9 +336,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleIntakeOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid a5778f4a5893fb05 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid c484c858cb9e673b warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid c484c858cb9e673b warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid c484c858cb9e673b warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleIntakeOverrides.TextOverrides.accent of type string

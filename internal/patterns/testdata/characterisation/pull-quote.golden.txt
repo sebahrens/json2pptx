@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 7a29aa8ad4a7700f
-exemplar+empty-overrides	validate=ok expand=grid 7a29aa8ad4a7700f
+exemplar	validate=ok expand=grid 877f63b88c8a5ba3
+exemplar+empty-overrides	validate=ok expand=grid 877f63b88c8a5ba3
 zero-values	validate=VE {"pattern":"pull-quote","path":"values.quote","code":"required","message":"pull-quote: values.quote is required","fix":{"kind":"provide_value","params":{"path":"values.quote"}}} src="" authored=false || VE {"pattern":"pull-quote","path":"values.attribution","code":"required","message":"pull-quote: values.attribution is required","fix":{"kind":"provide_value","params":{"path":"values.attribution"}}} src="" authored=false
 values-nil/validate	ERR pull-quote: values must be *PullQuoteValues, got <nil>
 values-nil/expand	expand-err ERR pull-quote: values must be *PullQuoteValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR pull-quote: overrides must be *PullQuoteOverrides, got map[string]interface {}
 cell-overrides-string/validate	ok
-cell-overrides-string/expand	grid 7a29aa8ad4a7700f
+cell-overrides-string/expand	grid 877f63b88c8a5ba3
 cell-overrides-struct/validate	ok
-cell-overrides-struct/expand	grid 7a29aa8ad4a7700f
+cell-overrides-struct/expand	grid 877f63b88c8a5ba3
 cell-overrides-far-index/validate	ok
-cell-overrides-far-index/expand	grid 7a29aa8ad4a7700f
+cell-overrides-far-index/expand	grid 877f63b88c8a5ba3
 cell-overrides-neg-index/validate	ok
-cell-overrides-neg-index/expand	grid 7a29aa8ad4a7700f
+cell-overrides-neg-index/expand	grid 877f63b88c8a5ba3
 values.attribution/delete	validate=VE {"pattern":"pull-quote","path":"values.attribution","code":"required","message":"pull-quote: values.attribution is required","fix":{"kind":"provide_value","params":{"path":"values.attribution"}}} src="" authored=false
 values.attribution/null	validate=VE {"pattern":"pull-quote","path":"values.attribution","code":"required","message":"pull-quote: values.attribution is required","fix":{"kind":"provide_value","params":{"path":"values.attribution"}}} src="" authored=false
 values.attribution/empty-string	validate=VE {"pattern":"pull-quote","path":"values.attribution","code":"required","message":"pull-quote: values.attribution is required","fix":{"kind":"provide_value","params":{"path":"values.attribution"}}} src="" authored=false
@@ -45,7 +45,7 @@ values.quote/delete	validate=VE {"pattern":"pull-quote","path":"values.quote","c
 values.quote/null	validate=VE {"pattern":"pull-quote","path":"values.quote","code":"required","message":"pull-quote: values.quote is required","fix":{"kind":"provide_value","params":{"path":"values.quote"}}} src="" authored=false
 values.quote/empty-string	validate=VE {"pattern":"pull-quote","path":"values.quote","code":"required","message":"pull-quote: values.quote is required","fix":{"kind":"provide_value","params":{"path":"values.quote"}}} src="" authored=false
 values.quote/blank-string	validate=ok
-values.quote/long-string	validate=ok expand=grid 1015c1c26267d394
+values.quote/long-string	validate=ok expand=grid b4b97941167d3fcd
 values.quote/huge-string	validate=VE {"pattern":"pull-quote","path":"values.quote","code":"max_length","message":"pull-quote: values.quote exceeds maxLength 500 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":500,"path":"values.quote"}}} src="" authored=false
 values.quote/num-neg	decode: json: cannot unmarshal number into Go struct field PullQuoteValues.quote of type string
 values.quote/num-zero	decode: json: cannot unmarshal number into Go struct field PullQuoteValues.quote of type string
@@ -55,7 +55,7 @@ values.quote/bool	decode: json: cannot unmarshal bool into Go struct field PullQ
 values.quote/empty-array	decode: json: cannot unmarshal array into Go struct field PullQuoteValues.quote of type string
 values.quote/empty-object	decode: json: cannot unmarshal object into Go struct field PullQuoteValues.quote of type string
 values.quote/bogus-enum	validate=ok
-values.role/delete	validate=ok expand=grid 7064fad8e7d78065
+values.role/delete	validate=ok expand=grid b80a60410cf879f6
 values.role/null	validate=ok
 values.role/empty-string	validate=ok
 values.role/blank-string	validate=ok
@@ -108,8 +108,8 @@ overrides.image_side/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.image_side/empty-array	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.image_side of type string
 overrides.image_side/empty-object	decode: json: cannot unmarshal object into Go struct field PullQuoteOverrides.image_side of type string
 overrides.image_side/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.image_side of type string
-overrides.image_side/enum-left	validate=ok expand=grid 7a29aa8ad4a7700f
-overrides.image_side/enum-right	validate=ok expand=grid 7a29aa8ad4a7700f
+overrides.image_side/enum-left	validate=ok expand=grid 877f63b88c8a5ba3
+overrides.image_side/enum-right	validate=ok expand=grid 877f63b88c8a5ba3
 overrides.image_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field PullQuoteOverrides.image_width_pct of type float64
 overrides.image_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field PullQuoteOverrides.image_width_pct of type float64
 overrides.image_width_pct/num-neg	validate=VE {"pattern":"pull-quote","path":"overrides.image_width_pct","code":"out_of_range","message":"pull-quote: overrides.image_width_pct must be 15–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":15,"path":"overrides.image_width_pct"}}} src="" authored=false
@@ -149,9 +149,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field PullQuoteOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field PullQuoteOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 7a29aa8ad4a7700f
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 7a29aa8ad4a7700f
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 7a29aa8ad4a7700f
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 877f63b88c8a5ba3
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 877f63b88c8a5ba3
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 877f63b88c8a5ba3
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field PullQuoteOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field PullQuoteOverrides.accent of type string

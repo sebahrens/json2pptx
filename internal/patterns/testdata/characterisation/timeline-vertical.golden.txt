@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 559133c17500c0fb
-exemplar+empty-overrides	validate=ok expand=grid 559133c17500c0fb
+exemplar	validate=ok expand=grid b1db9d4af2b05042
+exemplar+empty-overrides	validate=ok expand=grid b1db9d4af2b05042
 zero-values	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values': missing property 'stops'"} src="" authored=false
 values-nil/validate	ERR timeline-vertical: values must be an object
 values-nil/expand	expand-err ERR timeline-vertical: values must be an object
@@ -43,13 +43,13 @@ values.stops/empty-object	validate=VE {"pattern":"timeline-vertical","path":"val
 values.stops/bogus-enum	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops': got string, want array"} src="" authored=false
 values.stops/repeat-1	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops': minItems: got 1, want 3"} src="" authored=false
 values.stops/repeat-2	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops': minItems: got 2, want 3"} src="" authored=false
-values.stops/repeat-3	validate=ok expand=grid 3686977ea1ffd052
-values.stops/repeat-5	validate=ok expand=grid 37141a7c7990c013
+values.stops/repeat-3	validate=ok expand=grid 9c81073f6ebf11b8
+values.stops/repeat-5	validate=ok expand=grid c3b42cf43e671539
 values.stops/repeat-7	validate=ok expand=expand-err VE {"pattern":"timeline-vertical","path":"values","code":"BODY_TOO_LONG","message":"text needs 57pt at its written readable size but only 53pt is allocated; split the content or enlarge the frame; text is never clipped or reduced below its written readable size","fix":{"kind":"shorten_or_restructure"}} src="" authored=false
 values.stops/repeat-9	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops': maxItems: got 9, want 8"} src="" authored=false
 values.stops/repeat-13	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops': maxItems: got 13, want 8"} src="" authored=false
 values.stops/repeat-25	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops': maxItems: got 25, want 8"} src="" authored=false
-values.stops[0]/delete	validate=ok expand=grid 153f53584ba930a2
+values.stops[0]/delete	validate=ok expand=grid 7d4bd31fd0d50e63
 values.stops[0]/null	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/0': got null, want object"} src="" authored=false
 values.stops[0]/empty-string	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/0': got string, want object"} src="" authored=false
 values.stops[0]/blank-string	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/0': got string, want object"} src="" authored=false
@@ -105,7 +105,7 @@ values.stops[0].title/bool	validate=VE {"pattern":"timeline-vertical","path":"va
 values.stops[0].title/empty-array	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/0/title': got array, want string"} src="" authored=false
 values.stops[0].title/empty-object	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/0/title': got object, want string"} src="" authored=false
 values.stops[0].title/bogus-enum	validate=ok
-values.stops[1]/delete	validate=ok expand=grid e42d5ef63666e399
+values.stops[1]/delete	validate=ok expand=grid 0c820d36e3c5111e
 values.stops[1]/null	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/1': got null, want object"} src="" authored=false
 values.stops[1]/empty-string	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/1': got string, want object"} src="" authored=false
 values.stops[1]/blank-string	validate=VE {"pattern":"timeline-vertical","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/timeline-vertical#'\n- at '/values/stops/1': got string, want object"} src="" authored=false

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
+exemplar	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
 zero-values	validate=VE {"pattern":"radial-hub","path":"center.label","code":"required","message":"radial-hub: center.label is required","fix":{"kind":"provide_value","params":{"path":"center.label"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes","code":"min_items","message":"radial-hub: spokes must contain at least 4 items, got 0 (hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)","fix":{"kind":"add_items","params":{"min_items":4,"path":"spokes"}}} src="" authored=false
 values-nil/validate	ERR radial-hub: values must be *RadialHubValues, got <nil>
 values-nil/expand	expand-err ERR radial-hub: values must be *RadialHubValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR radial-hub: overrides must be *RadialHubO
 overrides-struct/validate	ERR radial-hub: overrides must be *RadialHubOverrides, got *patterns.odd
 overrides-struct/expand	expand-err ERR radial-hub: overrides must be *RadialHubOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid 74e0bab53ea26960 warnings=[]
+overrides-typed-nil/expand	grid 9d1aa210135e5635 warnings=[]
 overrides-map/validate	ERR radial-hub: overrides must be *RadialHubOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR radial-hub: overrides must be *RadialHubOverrides, got map[string]interface {}
 cell-overrides-string/validate	VE {"pattern":"radial-hub","path":"cell_overrides","code":"unknown_key","message":"radial-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-string/expand	grid 74e0bab53ea26960 warnings=[]
+cell-overrides-string/expand	grid 9d1aa210135e5635 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"radial-hub","path":"cell_overrides","code":"unknown_key","message":"radial-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-struct/expand	grid 74e0bab53ea26960 warnings=[]
+cell-overrides-struct/expand	grid 9d1aa210135e5635 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"radial-hub","path":"cell_overrides","code":"unknown_key","message":"radial-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 74e0bab53ea26960 warnings=[]
+cell-overrides-far-index/expand	grid 9d1aa210135e5635 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"radial-hub","path":"cell_overrides","code":"unknown_key","message":"radial-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 74e0bab53ea26960 warnings=[]
+cell-overrides-neg-index/expand	grid 9d1aa210135e5635 warnings=[]
 values.center/delete	validate=VE {"pattern":"radial-hub","path":"center.label","code":"required","message":"radial-hub: center.label is required","fix":{"kind":"provide_value","params":{"path":"center.label"}}} src="" authored=false
 values.center/null	validate=VE {"pattern":"radial-hub","path":"center.label","code":"required","message":"radial-hub: center.label is required","fix":{"kind":"provide_value","params":{"path":"center.label"}}} src="" authored=false
 values.center/empty-string	decode: json: cannot unmarshal string into Go struct field RadialHubValues.center of type patterns.RadialHubCenter
@@ -55,7 +55,7 @@ values.center.label/bool	decode: json: cannot unmarshal bool into Go struct fiel
 values.center.label/empty-array	decode: json: cannot unmarshal array into Go struct field RadialHubCenter.center.label of type string
 values.center.label/empty-object	decode: json: cannot unmarshal object into Go struct field RadialHubCenter.center.label of type string
 values.center.label/bogus-enum	validate=ok
-values.center.sublabel/delete	validate=ok expand=grid bb34f3648d66d01a warnings=[]
+values.center.sublabel/delete	validate=ok expand=grid 9281e184d97e3d69 warnings=[]
 values.center.sublabel/null	validate=ok
 values.center.sublabel/empty-string	validate=ok
 values.center.sublabel/blank-string	validate=ok
@@ -86,12 +86,12 @@ values.spokes/bogus-enum	decode: json: cannot unmarshal string into Go struct fi
 values.spokes/repeat-1	validate=VE {"pattern":"radial-hub","path":"spokes","code":"min_items","message":"radial-hub: spokes must contain at least 4 items, got 1 (hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)","fix":{"kind":"add_items","params":{"min_items":4,"path":"spokes"}}} src="" authored=false
 values.spokes/repeat-2	validate=VE {"pattern":"radial-hub","path":"spokes","code":"min_items","message":"radial-hub: spokes must contain at least 4 items, got 2 (hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)","fix":{"kind":"add_items","params":{"min_items":4,"path":"spokes"}}} src="" authored=false
 values.spokes/repeat-3	validate=VE {"pattern":"radial-hub","path":"spokes","code":"min_items","message":"radial-hub: spokes must contain at least 4 items, got 3 (hint: use kpi-3up, icon-row or hero-detail for fewer than 4 items around one idea)","fix":{"kind":"add_items","params":{"min_items":4,"path":"spokes"}}} src="" authored=false
-values.spokes/repeat-5	validate=ok expand=grid b9a40a303255b896 warnings=[]
-values.spokes/repeat-7	validate=ok expand=grid 8fc782b20623bd4c warnings=[]
+values.spokes/repeat-5	validate=ok expand=grid 23e43c7562428ff0 warnings=[]
+values.spokes/repeat-7	validate=ok expand=grid a6fb14822c2f54d9 warnings=[]
 values.spokes/repeat-9	validate=VE {"pattern":"radial-hub","path":"spokes","code":"max_items","message":"radial-hub: spokes must contain at most 8 items, got 9 (hint: group related items, or use card-grid for up to 12 peers)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"spokes"}}} src="" authored=false
 values.spokes/repeat-13	validate=VE {"pattern":"radial-hub","path":"spokes","code":"max_items","message":"radial-hub: spokes must contain at most 8 items, got 13 (hint: group related items, or use card-grid for up to 12 peers)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"spokes"}}} src="" authored=false
 values.spokes/repeat-25	validate=VE {"pattern":"radial-hub","path":"spokes","code":"max_items","message":"radial-hub: spokes must contain at most 8 items, got 25 (hint: group related items, or use card-grid for up to 12 peers)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"spokes"}}} src="" authored=false
-values.spokes[0]/delete	validate=ok expand=grid e5bd80db3ded8eba warnings=[]
+values.spokes[0]/delete	validate=ok expand=grid 4c5c966cf76a4ea7 warnings=[]
 values.spokes[0]/null	validate=VE {"pattern":"radial-hub","path":"spokes[0].label","code":"required","message":"radial-hub: spokes[0].label is required","fix":{"kind":"provide_value","params":{"path":"spokes[0].label"}}} src="" authored=false
 values.spokes[0]/empty-string	decode: json: cannot unmarshal string into Go struct field RadialHubValues.spokes of type patterns.RadialHubSpoke
 values.spokes[0]/blank-string	decode: json: cannot unmarshal string into Go struct field RadialHubValues.spokes of type patterns.RadialHubSpoke
@@ -147,7 +147,7 @@ values.spokes[0].label/bool	decode: json: cannot unmarshal bool into Go struct f
 values.spokes[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field RadialHubSpoke.spokes.label of type string
 values.spokes[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field RadialHubSpoke.spokes.label of type string
 values.spokes[0].label/bogus-enum	validate=ok
-values.spokes[1]/delete	validate=ok expand=grid ef0788686e382e83 warnings=[]
+values.spokes[1]/delete	validate=ok expand=grid 8869338873fe4045 warnings=[]
 values.spokes[1]/null	validate=VE {"pattern":"radial-hub","path":"spokes[1].label","code":"required","message":"radial-hub: spokes[1].label is required","fix":{"kind":"provide_value","params":{"path":"spokes[1].label"}}} src="" authored=false
 values.spokes[1]/empty-string	decode: json: cannot unmarshal string into Go struct field RadialHubValues.spokes of type patterns.RadialHubSpoke
 values.spokes[1]/blank-string	decode: json: cannot unmarshal string into Go struct field RadialHubValues.spokes of type patterns.RadialHubSpoke
@@ -242,9 +242,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field RadialHubOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 3454f007b188fafa warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 413c6f555ed17762 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 2a6f27f5aad06dbd warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 464961631124758d warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field RadialHubOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field RadialHubOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"radial-hub","path":"overrides.header_size","code":"out_of_range","message":"radial-hub: overrides.header_size must be 12–24, got -1","fix":{"kind":"replace_value","params":{"max":24,"min":12,"path":"overrides.header_size"}}} src="" authored=false
@@ -271,9 +271,9 @@ overrides.labels/false	decode: json: cannot unmarshal bool into Go struct field 
 overrides.labels/empty-array	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.labels of type string
 overrides.labels/empty-object	decode: json: cannot unmarshal object into Go struct field RadialHubOverrides.labels of type string
 overrides.labels/array-3	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.labels of type string
-overrides.labels/enum-outside	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
+overrides.labels/enum-outside	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
 overrides.labels/enum-inside	validate=VE {"pattern":"radial-hub","path":"spokes[0].description","code":"unknown_key","message":"radial-hub: spokes[0].description is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[0].description"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[0].icon","code":"unknown_key","message":"radial-hub: spokes[0].icon is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[0].icon"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[1].description","code":"unknown_key","message":"radial-hub: spokes[1].description is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[1].description"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[1].icon","code":"unknown_key","message":"radial-hub: spokes[1].icon is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[1].icon"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[2].description","code":"unknown_key","message":"radial-hub: spokes[2].description is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[2].description"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[2].icon","code":"unknown_key","message":"radial-hub: spokes[2].icon is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[2].icon"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[3].description","code":"unknown_key","message":"radial-hub: spokes[3].description is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[3].description"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[3].icon","code":"unknown_key","message":"radial-hub: spokes[3].icon is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[3].icon"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[4].label","code":"max_length","message":"radial-hub: spokes[4].label exceeds maxLength 14 (19 chars)","fix":{"kind":"reduce_text","params":{"max_length":14,"path":"spokes[4].label"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[4].description","code":"unknown_key","message":"radial-hub: spokes[4].description is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[4].description"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[4].icon","code":"unknown_key","message":"radial-hub: spokes[4].icon is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[4].icon"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[5].description","code":"unknown_key","message":"radial-hub: spokes[5].description is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[5].description"}}} src="" authored=false || VE {"pattern":"radial-hub","path":"spokes[5].icon","code":"unknown_key","message":"radial-hub: spokes[5].icon is not shown with overrides.labels inside (a satellite holds its label only); remove it or use labels outside","fix":{"kind":"remove_field","params":{"path":"spokes[5].icon"}}} src="" authored=false
-overrides.labels/enum-legend	validate=ok expand=grid d210c9a9fa630402 warnings=[]
+overrides.labels/enum-legend	validate=ok expand=grid 01db7b167b96bf40 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field RadialHubOverrides.TextOverrides.semantic_accent of type string
@@ -287,9 +287,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field RadialHubOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
 overrides.spokes/bogus	validate=VE {"pattern":"radial-hub","path":"overrides.spokes","code":"invalid_enum","message":"radial-hub: overrides.spokes must be one of lines, none; got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["lines","none"],"path":"overrides.spokes"}}} src="" authored=false
 overrides.spokes/long-string	validate=VE {"pattern":"radial-hub","path":"overrides.spokes","code":"invalid_enum","message":"radial-hub: overrides.spokes must be one of lines, none; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["lines","none"],"path":"overrides.spokes"}}} src="" authored=false
 overrides.spokes/num-neg	decode: json: cannot unmarshal number into Go struct field RadialHubOverrides.spokes of type string
@@ -303,8 +303,8 @@ overrides.spokes/false	decode: json: cannot unmarshal bool into Go struct field 
 overrides.spokes/empty-array	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.spokes of type string
 overrides.spokes/empty-object	decode: json: cannot unmarshal object into Go struct field RadialHubOverrides.spokes of type string
 overrides.spokes/array-3	decode: json: cannot unmarshal array into Go struct field RadialHubOverrides.spokes of type string
-overrides.spokes/enum-lines	validate=ok expand=grid 74e0bab53ea26960 warnings=[]
-overrides.spokes/enum-none	validate=ok expand=grid e3a2ab86fa26e574 warnings=[]
+overrides.spokes/enum-lines	validate=ok expand=grid 9d1aa210135e5635 warnings=[]
+overrides.spokes/enum-none	validate=ok expand=grid 26e7c8ab680ac776 warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field RadialHubOverrides.TextOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field RadialHubOverrides.TextOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field RadialHubOverrides.TextOverrides.accent of type string

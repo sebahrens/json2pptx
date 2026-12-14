@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -28,7 +29,7 @@ func TestStatusPaletteContrast(t *testing.T) {
 		}
 	}
 
-	paths, _ := filepath.Glob(filepath.Join("..", "..", "templates", "*.pptx"))
+	paths := testutil.AllPaths()
 	if len(paths) == 0 {
 		t.Skip("no shipped templates found")
 	}

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 6ba8b46868146f7e
-exemplar+empty-overrides	validate=ok expand=grid 6ba8b46868146f7e
+exemplar	validate=ok expand=grid 50cb51ccdd6bf499
+exemplar+empty-overrides	validate=ok expand=grid 50cb51ccdd6bf499
 zero-values	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values': missing property 'rows'"} src="" authored=false
 values-nil/validate	ERR maturity-ladder: values must be an object
 values-nil/expand	expand-err ERR maturity-ladder: values must be an object
@@ -27,7 +27,7 @@ cell-overrides-far-index/validate	ERR maturity-ladder: cell_overrides are not su
 cell-overrides-far-index/expand	expand-err ERR maturity-ladder: cell_overrides are not supported
 cell-overrides-neg-index/validate	ERR maturity-ladder: cell_overrides are not supported
 cell-overrides-neg-index/expand	expand-err ERR maturity-ladder: cell_overrides are not supported
-values.levels/delete	validate=ok expand=grid d6806609657c4197
+values.levels/delete	validate=ok expand=grid f8951dcd844234e0
 values.levels/null	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': got null, want array"} src="" authored=false
 values.levels/empty-string	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': got string, want array"} src="" authored=false
 values.levels/blank-string	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': got string, want array"} src="" authored=false
@@ -44,7 +44,7 @@ values.levels/bogus-enum	validate=VE {"pattern":"maturity-ladder","path":"values
 values.levels/repeat-1	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': minItems: got 1, want 5"} src="" authored=false
 values.levels/repeat-2	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': minItems: got 2, want 5"} src="" authored=false
 values.levels/repeat-3	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': minItems: got 3, want 5"} src="" authored=false
-values.levels/repeat-5	validate=ok expand=grid 6ba8b46868146f7e
+values.levels/repeat-5	validate=ok expand=grid 50cb51ccdd6bf499
 values.levels/repeat-7	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': maxItems: got 7, want 5"} src="" authored=false
 values.levels/repeat-9	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': maxItems: got 9, want 5"} src="" authored=false
 values.levels/repeat-13	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/levels': maxItems: got 13, want 5"} src="" authored=false
@@ -93,9 +93,9 @@ values.rows/empty-object	validate=VE {"pattern":"maturity-ladder","path":"values
 values.rows/bogus-enum	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/rows': got string, want array"} src="" authored=false
 values.rows/repeat-1	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/rows': minItems: got 1, want 3"} src="" authored=false
 values.rows/repeat-2	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/rows': minItems: got 2, want 3"} src="" authored=false
-values.rows/repeat-3	validate=ok expand=grid 6ba8b46868146f7e
-values.rows/repeat-5	validate=ok expand=grid a91fb107195bead2
-values.rows/repeat-7	validate=ok expand=grid 03dc534f1408e05f
+values.rows/repeat-3	validate=ok expand=grid 50cb51ccdd6bf499
+values.rows/repeat-5	validate=ok expand=grid 756535c0eab23d99
+values.rows/repeat-7	validate=ok expand=grid 86f1b2ee2702ebcc
 values.rows/repeat-9	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/rows': maxItems: got 9, want 8"} src="" authored=false
 values.rows/repeat-13	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/rows': maxItems: got 13, want 8"} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"maturity-ladder","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/maturity-ladder#'\n- at '/values/rows': maxItems: got 25, want 8"} src="" authored=false

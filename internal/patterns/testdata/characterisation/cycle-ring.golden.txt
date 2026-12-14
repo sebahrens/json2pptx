@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
+exemplar	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 69e0408c2e511540 warnings=[]
 zero-values	validate=VE {"pattern":"cycle-ring","path":"phases","code":"min_items","message":"cycle-ring: phases must contain at least 4 items, got 0 (hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
 values-nil/validate	ERR cycle-ring: values must be *CycleRingValues, got <nil>
 values-nil/expand	expand-err ERR cycle-ring: values must be *CycleRingValues, got <nil>
@@ -16,18 +16,18 @@ overrides-string/expand	expand-err ERR cycle-ring: overrides must be *CycleRingO
 overrides-struct/validate	ERR cycle-ring: overrides must be *CycleRingOverrides, got *patterns.odd
 overrides-struct/expand	expand-err ERR cycle-ring: overrides must be *CycleRingOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid ff4683a0f4ca83b0 warnings=[]
+overrides-typed-nil/expand	grid 69e0408c2e511540 warnings=[]
 overrides-map/validate	ERR cycle-ring: overrides must be *CycleRingOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR cycle-ring: overrides must be *CycleRingOverrides, got map[string]interface {}
 cell-overrides-string/validate	VE {"pattern":"cycle-ring","path":"cell_overrides","code":"unknown_key","message":"cycle-ring: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-string/expand	grid ff4683a0f4ca83b0 warnings=[]
+cell-overrides-string/expand	grid 69e0408c2e511540 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"cycle-ring","path":"cell_overrides","code":"unknown_key","message":"cycle-ring: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-struct/expand	grid ff4683a0f4ca83b0 warnings=[]
+cell-overrides-struct/expand	grid 69e0408c2e511540 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"cycle-ring","path":"cell_overrides","code":"unknown_key","message":"cycle-ring: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-far-index/expand	grid ff4683a0f4ca83b0 warnings=[]
+cell-overrides-far-index/expand	grid 69e0408c2e511540 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"cycle-ring","path":"cell_overrides","code":"unknown_key","message":"cycle-ring: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid ff4683a0f4ca83b0 warnings=[]
-values.center/delete	validate=ok expand=grid 3d56f3ce4353a665 warnings=[]
+cell-overrides-neg-index/expand	grid 69e0408c2e511540 warnings=[]
+values.center/delete	validate=ok expand=grid f31ea19986a1243d warnings=[]
 values.center/null	validate=ok
 values.center/empty-string	decode: json: cannot unmarshal string into Go struct field CycleRingValues.center of type patterns.CycleRingCenter
 values.center/blank-string	decode: json: cannot unmarshal string into Go struct field CycleRingValues.center of type patterns.CycleRingCenter
@@ -41,7 +41,7 @@ values.center/bool	decode: json: cannot unmarshal bool into Go struct field Cycl
 values.center/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingValues.center of type patterns.CycleRingCenter
 values.center/empty-object	validate=ok
 values.center/bogus-enum	decode: json: cannot unmarshal string into Go struct field CycleRingValues.center of type patterns.CycleRingCenter
-values.center.label/delete	validate=ok expand=grid 3d56f3ce4353a665 warnings=[]
+values.center.label/delete	validate=ok expand=grid f31ea19986a1243d warnings=[]
 values.center.label/null	validate=ok
 values.center.label/empty-string	validate=ok
 values.center.label/blank-string	validate=ok
@@ -72,8 +72,8 @@ values.phases/bogus-enum	decode: json: cannot unmarshal string into Go struct fi
 values.phases/repeat-1	validate=VE {"pattern":"cycle-ring","path":"phases","code":"min_items","message":"cycle-ring: phases must contain at least 4 items, got 1 (hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
 values.phases/repeat-2	validate=VE {"pattern":"cycle-ring","path":"phases","code":"min_items","message":"cycle-ring: phases must contain at least 4 items, got 2 (hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
 values.phases/repeat-3	validate=VE {"pattern":"cycle-ring","path":"phases","code":"min_items","message":"cycle-ring: phases must contain at least 4 items, got 3 (hint: cycle-nodes holds a 3-phase cycle; use process-flow when the steps do not loop back)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
-values.phases/repeat-5	validate=ok expand=grid c513331592fc3382 warnings=[]
-values.phases/repeat-7	validate=ok expand=grid b97f18f4c8ac72e4 warnings=[]
+values.phases/repeat-5	validate=ok expand=grid 445b47d6434381db warnings=[]
+values.phases/repeat-7	validate=ok expand=grid 2e20937a3230783a warnings=[]
 values.phases/repeat-9	validate=VE {"pattern":"cycle-ring","path":"phases","code":"max_items","message":"cycle-ring: phases must contain at most 8 items, got 9 (hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
 values.phases/repeat-13	validate=VE {"pattern":"cycle-ring","path":"phases","code":"max_items","message":"cycle-ring: phases must contain at most 8 items, got 13 (hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
 values.phases/repeat-25	validate=VE {"pattern":"cycle-ring","path":"phases","code":"max_items","message":"cycle-ring: phases must contain at most 8 items, got 25 (hint: merge related phases, split the cycle across two slides, or use cycle-figure-eight for two coupled loops)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
@@ -200,9 +200,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 1ef202b2f2d96b31 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid d19c3b1e4587b345 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 646b6158fb45e307 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid fcd7f2b7d51df87b warnings=[]
 overrides.direction/bogus	validate=VE {"pattern":"cycle-ring","path":"overrides.direction","code":"invalid_enum","message":"cycle-ring: overrides.direction must be one of clockwise, counter_clockwise; got \"bogus\""} src="" authored=false
 overrides.direction/long-string	validate=VE {"pattern":"cycle-ring","path":"overrides.direction","code":"invalid_enum","message":"cycle-ring: overrides.direction must be one of clockwise, counter_clockwise; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.direction/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.direction of type string
@@ -216,8 +216,8 @@ overrides.direction/false	decode: json: cannot unmarshal bool into Go struct fie
 overrides.direction/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.direction of type string
 overrides.direction/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingOverrides.direction of type string
 overrides.direction/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.direction of type string
-overrides.direction/enum-clockwise	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.direction/enum-counter_clockwise	validate=ok expand=grid b47db8bbd265294b warnings=[]
+overrides.direction/enum-clockwise	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.direction/enum-counter_clockwise	validate=ok expand=grid 58e2689df5a3b03f warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleRingOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleRingOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"cycle-ring","path":"overrides.header_size","code":"out_of_range","message":"cycle-ring: overrides.header_size must be 12–28, got -1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.header_size"}}} src="" authored=false
@@ -244,8 +244,8 @@ overrides.labels/false	decode: json: cannot unmarshal bool into Go struct field 
 overrides.labels/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.labels of type string
 overrides.labels/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingOverrides.labels of type string
 overrides.labels/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.labels of type string
-overrides.labels/enum-outside	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.labels/enum-legend	validate=ok expand=grid f657090b04980706 warnings=[]
+overrides.labels/enum-outside	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.labels/enum-legend	validate=ok expand=grid ac7bacdb66e4ebd4 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
@@ -259,9 +259,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 69e0408c2e511540 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"cycle-ring","path":"overrides.style","code":"invalid_enum","message":"cycle-ring: overrides.style must be one of segments, arrows; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"cycle-ring","path":"overrides.style","code":"invalid_enum","message":"cycle-ring: overrides.style must be one of segments, arrows; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.style of type string
@@ -275,8 +275,8 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field C
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.style of type string
-overrides.style/enum-segments	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.style/enum-arrows	validate=ok expand=grid 2a985a9df8068218 warnings=[]
+overrides.style/enum-segments	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.style/enum-arrows	validate=ok expand=grid 67c3dc95cb1d415a warnings=[]
 overrides.thickness/bogus	validate=VE {"pattern":"cycle-ring","path":"overrides.thickness","code":"invalid_enum","message":"cycle-ring: overrides.thickness must be one of thin, regular, thick; got \"bogus\""} src="" authored=false
 overrides.thickness/long-string	validate=VE {"pattern":"cycle-ring","path":"overrides.thickness","code":"invalid_enum","message":"cycle-ring: overrides.thickness must be one of thin, regular, thick; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.thickness/num-neg	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.thickness of type string
@@ -290,9 +290,9 @@ overrides.thickness/false	decode: json: cannot unmarshal bool into Go struct fie
 overrides.thickness/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.thickness of type string
 overrides.thickness/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingOverrides.thickness of type string
 overrides.thickness/array-3	decode: json: cannot unmarshal array into Go struct field CycleRingOverrides.thickness of type string
-overrides.thickness/enum-thin	validate=ok expand=grid 3e60acaeb08a1479 warnings=[]
-overrides.thickness/enum-regular	validate=ok expand=grid ff4683a0f4ca83b0 warnings=[]
-overrides.thickness/enum-thick	validate=ok expand=grid abea5532c1b3f4f5 warnings=[]
+overrides.thickness/enum-thin	validate=ok expand=grid 1ecbdf375c16a260 warnings=[]
+overrides.thickness/enum-regular	validate=ok expand=grid 69e0408c2e511540 warnings=[]
+overrides.thickness/enum-thick	validate=ok expand=grid 3a206a6aeb9ddbcd warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleRingOverrides.TextOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleRingOverrides.TextOverrides.accent of type string

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 1efff9410f608551 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 1efff9410f608551 warnings=[]
+exemplar	validate=ok expand=grid 9e3a9b5c5477f126 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 9e3a9b5c5477f126 warnings=[]
 zero-values	validate=VE {"pattern":"stat-hero","path":"values.value","code":"required","message":"stat-hero: values.value is required","fix":{"kind":"provide_value","params":{"path":"values.value"}}} src="" authored=false || VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
 values-nil/validate	ERR stat-hero: values must be *StatHeroValues, got <nil>
 values-nil/expand	expand-err ERR stat-hero: values must be *StatHeroValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR stat-hero: overrides must be *StatHeroOverrides, got map[string]interface {}
 cell-overrides-string/validate	ok
-cell-overrides-string/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-string/expand	grid 9e3a9b5c5477f126 warnings=[]
 cell-overrides-struct/validate	ok
-cell-overrides-struct/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-struct/expand	grid 9e3a9b5c5477f126 warnings=[]
 cell-overrides-far-index/validate	ok
-cell-overrides-far-index/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-far-index/expand	grid 9e3a9b5c5477f126 warnings=[]
 cell-overrides-neg-index/validate	ok
-cell-overrides-neg-index/expand	grid 1efff9410f608551 warnings=[]
+cell-overrides-neg-index/expand	grid 9e3a9b5c5477f126 warnings=[]
 values.label/delete	validate=VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
 values.label/null	validate=VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
 values.label/empty-string	validate=VE {"pattern":"stat-hero","path":"values.label","code":"required","message":"stat-hero: values.label is required","fix":{"kind":"provide_value","params":{"path":"values.label"}}} src="" authored=false
@@ -107,9 +107,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field StatHeroOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StatHeroOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 1efff9410f608551 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 1efff9410f608551 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 1efff9410f608551 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 9e3a9b5c5477f126 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 9e3a9b5c5477f126 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 9e3a9b5c5477f126 warnings=[]
 overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field StatHeroOverrides.value_size of type float64
 overrides.value_size/num-neg	validate=VE {"pattern":"stat-hero","path":"overrides.value_size","code":"out_of_range","message":"stat-hero: overrides.value_size must be 40–200, got -1","fix":{"kind":"replace_value","params":{"max":200,"min":40,"path":"overrides.value_size"}}} src="" authored=false

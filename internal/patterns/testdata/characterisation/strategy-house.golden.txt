@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+exemplar	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
 zero-values	validate=VE {"pattern":"strategy-house","path":"objective","code":"required","message":"strategy-house: objective is required","fix":{"kind":"provide_value","params":{"path":"objective"}}} src="" authored=false || VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false || VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 0 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
 values-nil/validate	ERR strategy-house: values must be *StrategyHouseValues, got <nil>
 values-nil/expand	expand-err ERR strategy-house: values must be *StrategyHouseValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR strategy-house: overrides must be *StrategyHouseOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR strategy-house: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-string/expand	grid ea8e1f7a73218749 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"strategy-house","path":"cell_overrides[0]","code":"unknown_key","message":"strategy-house: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-struct/expand	grid ea8e1f7a73218749 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"strategy-house","path":"cell_overrides[999]","code":"out_of_range","message":"strategy-house: cell_overrides key 999 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-far-index/expand	grid ea8e1f7a73218749 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"strategy-house","path":"cell_overrides[-1]","code":"out_of_range","message":"strategy-house: cell_overrides key -1 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 52e6299a6ceb95c0 warnings=[]
+cell-overrides-neg-index/expand	grid ea8e1f7a73218749 warnings=[]
 values.foundation/delete	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
 values.foundation/null	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
 values.foundation/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
@@ -41,15 +41,15 @@ values.foundation/bool	decode: json: cannot unmarshal bool into Go value of type
 values.foundation/empty-array	validate=VE {"pattern":"strategy-house","path":"foundation","code":"required","message":"strategy-house: foundation is required","fix":{"kind":"provide_value","params":{"path":"foundation"}}} src="" authored=false
 values.foundation/empty-object	decode: json: cannot unmarshal object into Go value of type string
 values.foundation/bogus-enum	validate=ok
-values.foundation/repeat-1	validate=ok expand=grid 68a1316da8e492dc warnings=[]
-values.foundation/repeat-2	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-values.foundation/repeat-3	validate=ok expand=grid fd4e6e803936f51e warnings=[]
+values.foundation/repeat-1	validate=ok expand=grid 7b656e0f9eda4e70 warnings=[]
+values.foundation/repeat-2	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+values.foundation/repeat-3	validate=ok expand=grid ed7b282cb3bd0911 warnings=[]
 values.foundation/repeat-5	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 5 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
 values.foundation/repeat-7	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 7 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
 values.foundation/repeat-9	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 9 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
 values.foundation/repeat-13	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 13 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
 values.foundation/repeat-25	validate=VE {"pattern":"strategy-house","path":"foundation","code":"max_items","message":"strategy-house: foundation must contain at most 3 items, got 25 (hint: a house stays readable with at most 3 foundation levels; merge levels or move one to the beam)","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"foundation"}}} src="" authored=false
-values.foundation[0]/delete	validate=ok expand=grid e0b5cca8af22d2b3 warnings=[]
+values.foundation[0]/delete	validate=ok expand=grid dc52833cd6125956 warnings=[]
 values.foundation[0]/null	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"required","message":"strategy-house: foundation[0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[0]"}}} src="" authored=false
 values.foundation[0]/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"required","message":"strategy-house: foundation[0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[0]"}}} src="" authored=false
 values.foundation[0]/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"required","message":"strategy-house: foundation[0] is required","fix":{"kind":"provide_value","params":{"path":"foundation[0]"}}} src="" authored=false
@@ -63,7 +63,7 @@ values.foundation[0]/bool	decode: foundation[0] must be a string (a full-width b
 values.foundation[0]/empty-array	validate=VE {"pattern":"strategy-house","path":"foundation[0]","code":"min_items","message":"strategy-house: foundation[0] must contain at least 1 items, got 0 (hint: a level is a string or a list of 2-5 short strings)","fix":{"kind":"add_items","params":{"min_items":1,"path":"foundation[0]"}}} src="" authored=false
 values.foundation[0]/empty-object	decode: foundation[0] must be a string (a full-width band) or a list of strings (a row of cells)
 values.foundation[0]/bogus-enum	validate=ok
-values.foundation[1]/delete	validate=ok expand=grid 68a1316da8e492dc warnings=[]
+values.foundation[1]/delete	validate=ok expand=grid 7b656e0f9eda4e70 warnings=[]
 values.foundation[1]/null	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"required","message":"strategy-house: foundation[1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1]"}}} src="" authored=false
 values.foundation[1]/empty-string	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"required","message":"strategy-house: foundation[1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1]"}}} src="" authored=false
 values.foundation[1]/blank-string	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"required","message":"strategy-house: foundation[1] is required","fix":{"kind":"provide_value","params":{"path":"foundation[1]"}}} src="" authored=false
@@ -77,10 +77,10 @@ values.foundation[1]/bool	decode: foundation[1] must be a string (a full-width b
 values.foundation[1]/empty-array	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"min_items","message":"strategy-house: foundation[1] must contain at least 1 items, got 0 (hint: a level is a string or a list of 2-5 short strings)","fix":{"kind":"add_items","params":{"min_items":1,"path":"foundation[1]"}}} src="" authored=false
 values.foundation[1]/empty-object	decode: foundation[1] must be a string (a full-width band) or a list of strings (a row of cells)
 values.foundation[1]/bogus-enum	validate=ok
-values.foundation[1]/repeat-1	validate=ok expand=grid 30a324549b9cc43a warnings=[]
-values.foundation[1]/repeat-2	validate=ok expand=grid 5ab47f5eef99c51b warnings=[]
-values.foundation[1]/repeat-3	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-values.foundation[1]/repeat-5	validate=ok expand=grid 837b14e6ebb55d7a warnings=[]
+values.foundation[1]/repeat-1	validate=ok expand=grid bdb6a589c4ccb565 warnings=[]
+values.foundation[1]/repeat-2	validate=ok expand=grid ba820d856320ea4d warnings=[]
+values.foundation[1]/repeat-3	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+values.foundation[1]/repeat-5	validate=ok expand=grid e6b32fba77bdf4b4 warnings=[]
 values.foundation[1]/repeat-7	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 7 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
 values.foundation[1]/repeat-9	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 9 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
 values.foundation[1]/repeat-13	validate=VE {"pattern":"strategy-house","path":"foundation[1]","code":"max_items","message":"strategy-house: foundation[1] must contain at most 5 items, got 13 (hint: a level split into more than 5 cells cannot keep its labels readable; group the cells or use two levels)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"foundation[1]"}}} src="" authored=false
@@ -143,13 +143,13 @@ values.pillars/empty-object	decode: json: cannot unmarshal object into Go struct
 values.pillars/bogus-enum	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type []patterns.StrategyHousePillar
 values.pillars/repeat-1	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 1 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
 values.pillars/repeat-2	validate=VE {"pattern":"strategy-house","path":"pillars","code":"min_items","message":"strategy-house: pillars must contain at least 3 items, got 2 (hint: use stylish-panels for fewer pillars)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pillars"}}} src="" authored=false
-values.pillars/repeat-3	validate=ok expand=grid 6a739221303fb493 warnings=[]
-values.pillars/repeat-5	validate=ok expand=grid 5cd67b6ad8396a27 warnings=[]
+values.pillars/repeat-3	validate=ok expand=grid 2615ea40af5f4340 warnings=[]
+values.pillars/repeat-5	validate=ok expand=grid c4e0a4e3de91b0d4 warnings=[]
 values.pillars/repeat-7	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 6 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"pillars"}}} src="" authored=false
 values.pillars/repeat-9	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 6 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"pillars"}}} src="" authored=false
 values.pillars/repeat-13	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 6 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"pillars"}}} src="" authored=false
 values.pillars/repeat-25	validate=VE {"pattern":"strategy-house","path":"pillars","code":"max_items","message":"strategy-house: pillars must contain at most 6 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"pillars"}}} src="" authored=false
-values.pillars[0]/delete	validate=ok expand=grid f3ad94ae80a8fa3e warnings=[]
+values.pillars[0]/delete	validate=ok expand=grid 20136bc67fe5ef3a warnings=[]
 values.pillars[0]/null	validate=VE {"pattern":"strategy-house","path":"pillars[0].title","code":"required","message":"strategy-house: pillars[0].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[0].title"}}} src="" authored=false
 values.pillars[0]/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
 values.pillars[0]/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
@@ -227,7 +227,7 @@ values.pillars[0].title/bool	decode: json: cannot unmarshal bool into Go struct 
 values.pillars[0].title/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.title of type string
 values.pillars[0].title/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.title of type string
 values.pillars[0].title/bogus-enum	validate=ok
-values.pillars[1]/delete	validate=ok expand=grid 13dca80525249949 warnings=[]
+values.pillars[1]/delete	validate=ok expand=grid 45c8c0fa7eae0ff3 warnings=[]
 values.pillars[1]/null	validate=VE {"pattern":"strategy-house","path":"pillars[1].title","code":"required","message":"strategy-house: pillars[1].title is required","fix":{"kind":"provide_value","params":{"path":"pillars[1].title"}}} src="" authored=false
 values.pillars[1]/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
 values.pillars[1]/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.pillars of type patterns.StrategyHousePillar
@@ -305,7 +305,7 @@ values.pillars[1].title/bool	decode: json: cannot unmarshal bool into Go struct 
 values.pillars[1].title/empty-array	decode: json: cannot unmarshal array into Go struct field StrategyHousePillar.pillars.title of type string
 values.pillars[1].title/empty-object	decode: json: cannot unmarshal object into Go struct field StrategyHousePillar.pillars.title of type string
 values.pillars[1].title/bogus-enum	validate=ok
-values.roof_badges/delete	validate=ok expand=grid ef2db325e35e44b1 warnings=[]
+values.roof_badges/delete	validate=ok expand=grid 8e3bad6a30b16620 warnings=[]
 values.roof_badges/null	validate=ok
 values.roof_badges/empty-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
 values.roof_badges/blank-string	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
@@ -319,15 +319,15 @@ values.roof_badges/bool	decode: json: cannot unmarshal bool into Go struct field
 values.roof_badges/empty-array	validate=ok
 values.roof_badges/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.roof_badges of type []string
 values.roof_badges/bogus-enum	decode: json: cannot unmarshal string into Go struct field strategyHouseValuesJSON.roof_badges of type []string
-values.roof_badges/repeat-1	validate=ok expand=grid 5041e5a9688f9213 warnings=[]
-values.roof_badges/repeat-2	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-values.roof_badges/repeat-3	validate=ok expand=grid eac34a765b4256e4 warnings=[]
+values.roof_badges/repeat-1	validate=ok expand=grid 1458b0091413da12 warnings=[]
+values.roof_badges/repeat-2	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+values.roof_badges/repeat-3	validate=ok expand=grid 8feef06078827431 warnings=[]
 values.roof_badges/repeat-5	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
 values.roof_badges/repeat-7	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
 values.roof_badges/repeat-9	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
 values.roof_badges/repeat-13	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
 values.roof_badges/repeat-25	validate=VE {"pattern":"strategy-house","path":"roof_badges","code":"max_items","message":"strategy-house: roof_badges must contain at most 3 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"roof_badges"}}} src="" authored=false
-values.roof_badges[0]/delete	validate=ok expand=grid f28b650130812732 warnings=[]
+values.roof_badges[0]/delete	validate=ok expand=grid c72df9a5400f757e warnings=[]
 values.roof_badges[0]/null	validate=VE {"pattern":"strategy-house","path":"roof_badges[0]","code":"required","message":"strategy-house: roof_badges[0] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[0]"}}} src="" authored=false
 values.roof_badges[0]/empty-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[0]","code":"required","message":"strategy-house: roof_badges[0] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[0]"}}} src="" authored=false
 values.roof_badges[0]/blank-string	validate=ok
@@ -341,7 +341,7 @@ values.roof_badges[0]/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.roof_badges[0]/empty-array	decode: json: cannot unmarshal array into Go struct field strategyHouseValuesJSON.roof_badges of type string
 values.roof_badges[0]/empty-object	decode: json: cannot unmarshal object into Go struct field strategyHouseValuesJSON.roof_badges of type string
 values.roof_badges[0]/bogus-enum	validate=ok
-values.roof_badges[1]/delete	validate=ok expand=grid 5041e5a9688f9213 warnings=[]
+values.roof_badges[1]/delete	validate=ok expand=grid 1458b0091413da12 warnings=[]
 values.roof_badges[1]/null	validate=VE {"pattern":"strategy-house","path":"roof_badges[1]","code":"required","message":"strategy-house: roof_badges[1] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[1]"}}} src="" authored=false
 values.roof_badges[1]/empty-string	validate=VE {"pattern":"strategy-house","path":"roof_badges[1]","code":"required","message":"strategy-house: roof_badges[1] is required","fix":{"kind":"provide_value","params":{"path":"roof_badges[1]"}}} src="" authored=false
 values.roof_badges[1]/blank-string	validate=ok
@@ -394,9 +394,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid f524a380706afb6f warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid c40734b2539ae281 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 014a33a95042458f warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 264d6f7bb236c549 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"strategy-house","path":"overrides.header_size","code":"out_of_range","message":"strategy-house: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -423,47 +423,47 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 7f62df2c73211bd5 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 1833c164c8119c9c warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 2614b3f2ce4d87a5 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid a8f07b5b38188f29 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 6b457bc9c237ead2 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 154a12e8fe92855b warnings=[]
-cell-expand.all[6]	validate=ok expand=grid a10a9170e08bafe5 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid 766fc3f127f57f2e warnings=[]
-cell-expand.all[8]	validate=ok expand=grid 55046db79066cb59 warnings=[]
-cell-expand.all[9]	validate=ok expand=grid 1a17fae1f9ce720b warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid fa4d9b5cd905a83c warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 92fefa4bf7fc2ae4 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 8241b604b8ce10bc warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 1a2d9b4deed0fb26 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 315f3c9ece99d838 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid f9cae7fa3d697219 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid 15e8817410337660 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 186d683a56ce7ca5 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid f2488f8b2af98a27 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid f769884a3ecfa82d warnings=[]
 cell-expand.all[10]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[10]","code":"out_of_range","message":"strategy-house: cell_overrides key 10 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.all[11]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[11]","code":"out_of_range","message":"strategy-house: cell_overrides key 11 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[12]","code":"out_of_range","message":"strategy-house: cell_overrides key 12 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[13]","code":"out_of_range","message":"strategy-house: cell_overrides key 13 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 76806d1dc33662f1 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 4e743f6c5f7b2960 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid ad0d1292f3cf96af warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid d1e212545b3678c4 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid c84d010730596f52 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 185a1f21d0184075 warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid 8ac78d0a7cc631f2 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid f4b1e4e8deedc551 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid 81a9de4c22d1371c warnings=[]
-cell-expand.bar[9]	validate=ok expand=grid 52e6299a6ceb95c0 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 0a854b23463805ef warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 921637010595e1b6 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid df30f0185fc7e99b warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 94e353e82512bbca warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid b9c11d06e673e9de warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 46d7d652839d7ebb warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid def4fd3ff5873549 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 96f20c01dff9d8e9 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 817507fd3b7a2208 warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid ea8e1f7a73218749 warnings=[]
 cell-expand.bar[10]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[10]","code":"out_of_range","message":"strategy-house: cell_overrides key 10 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.bar[11]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[11]","code":"out_of_range","message":"strategy-house: cell_overrides key 11 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[12]","code":"out_of_range","message":"strategy-house: cell_overrides key 12 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[13]","code":"out_of_range","message":"strategy-house: cell_overrides key 13 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 76f097463143893d warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 402987d93acaa794 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid aa0e91fc201458d1 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 6b2b9c8622df8be5 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid 81626960f5fd8307 warnings=[]
-cell-expand.text[5]	validate=ok expand=grid 9cd2aaee4dc94bc9 warnings=[]
-cell-expand.text[6]	validate=ok expand=grid 365ac6e6bb646c41 warnings=[]
-cell-expand.text[7]	validate=ok expand=grid 14426f6c6982ed6f warnings=[]
-cell-expand.text[8]	validate=ok expand=grid f2fd83acb55b7f03 warnings=[]
-cell-expand.text[9]	validate=ok expand=grid 6d2dced325e6c247 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid a87a3865f717fb6c warnings=[]
+cell-expand.text[1]	validate=ok expand=grid e686370f56d24315 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 56cb534a82711dcb warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 0d494a611353e2c8 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 4f4d160931428bb5 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid ed17d824255ac630 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 8c16154e04fa8ffe warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 01590eade226e648 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 74ba57a49da06493 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 1636741cd2c51fe2 warnings=[]
 cell-expand.text[10]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[10]","code":"out_of_range","message":"strategy-house: cell_overrides key 10 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.text[11]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[11]","code":"out_of_range","message":"strategy-house: cell_overrides key 11 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.text[12]	validate=VE {"pattern":"strategy-house","path":"cell_overrides[12]","code":"out_of_range","message":"strategy-house: cell_overrides key 12 out of range [0,9]","fix":{"kind":"replace_value","params":{"max":9,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false

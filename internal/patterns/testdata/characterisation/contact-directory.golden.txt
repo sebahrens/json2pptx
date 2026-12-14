@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
+exemplar	validate=ok expand=grid 1a039b3c2188cdcd warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 1a039b3c2188cdcd warnings=[]
 zero-values	validate=VE {"pattern":"contact-directory","path":"groups","code":"min_items","message":"contact-directory: groups must contain at least 1 items, got 0 (hint: put an ungrouped list in one group)","fix":{"kind":"add_items","params":{"min_items":1,"path":"groups"}}} src="" authored=false
 values-nil/validate	ERR contact-directory: values must be *ContactDirectoryValues, got <nil>
 values-nil/expand	expand-err ERR contact-directory: values must be *ContactDirectoryValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ERR contact-directory: overrides must be *ContactDirectoryOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR contact-directory: overrides must be *ContactDirectoryOverrides, got map[string]interface {}
 cell-overrides-string/validate	VE {"pattern":"contact-directory","path":"cell_overrides","code":"unknown_key","message":"contact-directory: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-string/expand	grid 78d8ffc6cef7bbdf warnings=[]
+cell-overrides-string/expand	grid 1a039b3c2188cdcd warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"contact-directory","path":"cell_overrides","code":"unknown_key","message":"contact-directory: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-struct/expand	grid 78d8ffc6cef7bbdf warnings=[]
+cell-overrides-struct/expand	grid 1a039b3c2188cdcd warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"contact-directory","path":"cell_overrides","code":"unknown_key","message":"contact-directory: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 78d8ffc6cef7bbdf warnings=[]
+cell-overrides-far-index/expand	grid 1a039b3c2188cdcd warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"contact-directory","path":"cell_overrides","code":"unknown_key","message":"contact-directory: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 78d8ffc6cef7bbdf warnings=[]
+cell-overrides-neg-index/expand	grid 1a039b3c2188cdcd warnings=[]
 values.groups/delete	validate=VE {"pattern":"contact-directory","path":"groups","code":"min_items","message":"contact-directory: groups must contain at least 1 items, got 0 (hint: put an ungrouped list in one group)","fix":{"kind":"add_items","params":{"min_items":1,"path":"groups"}}} src="" authored=false
 values.groups/null	validate=VE {"pattern":"contact-directory","path":"groups","code":"min_items","message":"contact-directory: groups must contain at least 1 items, got 0 (hint: put an ungrouped list in one group)","fix":{"kind":"add_items","params":{"min_items":1,"path":"groups"}}} src="" authored=false
 values.groups/empty-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryValues.groups of type []patterns.ContactDirectoryGroup
@@ -41,15 +41,15 @@ values.groups/bool	decode: json: cannot unmarshal bool into Go struct field Cont
 values.groups/empty-array	validate=VE {"pattern":"contact-directory","path":"groups","code":"min_items","message":"contact-directory: groups must contain at least 1 items, got 0 (hint: put an ungrouped list in one group)","fix":{"kind":"add_items","params":{"min_items":1,"path":"groups"}}} src="" authored=false
 values.groups/empty-object	decode: json: cannot unmarshal object into Go struct field ContactDirectoryValues.groups of type []patterns.ContactDirectoryGroup
 values.groups/bogus-enum	decode: json: cannot unmarshal string into Go struct field ContactDirectoryValues.groups of type []patterns.ContactDirectoryGroup
-values.groups/repeat-1	validate=ok expand=grid f01259c67bbac197 warnings=[]
-values.groups/repeat-2	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
-values.groups/repeat-3	validate=ok expand=grid 5fd199a5ae180e1f warnings=["BODY_TOO_LONG: contact-directory groups need 408pt at the smallest type and headshot but the content area holds about 370pt — raise overrides.columns, merge groups, shorten titles, or split the directory across slides"]
+values.groups/repeat-1	validate=ok expand=grid e0d539b160e4e1d8 warnings=[]
+values.groups/repeat-2	validate=ok expand=grid 1a039b3c2188cdcd warnings=[]
+values.groups/repeat-3	validate=ok expand=grid 9b0504e1181b9614 warnings=["BODY_TOO_LONG: contact-directory groups need 408pt at the smallest type and headshot but the content area holds about 370pt — raise overrides.columns, merge groups, shorten titles, or split the directory across slides"]
 values.groups/repeat-5	validate=VE {"pattern":"contact-directory","path":"groups","code":"max_items","message":"contact-directory: groups must contain at most 4 items, got 5 (hint: merge groups or split the directory across slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"groups"}}} src="" authored=false
 values.groups/repeat-7	validate=VE {"pattern":"contact-directory","path":"groups","code":"max_items","message":"contact-directory: groups must contain at most 4 items, got 7 (hint: merge groups or split the directory across slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"groups"}}} src="" authored=false || VE {"pattern":"contact-directory","path":"groups[].people","code":"max_items","message":"contact-directory: groups[].people must contain at most 24 items, got 25 (hint: split the directory across two slides — each holds up to 24 people)","fix":{"kind":"reduce_items","params":{"max_items":24,"path":"groups[].people"}}} src="" authored=false
 values.groups/repeat-9	validate=VE {"pattern":"contact-directory","path":"groups","code":"max_items","message":"contact-directory: groups must contain at most 4 items, got 9 (hint: merge groups or split the directory across slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"groups"}}} src="" authored=false || VE {"pattern":"contact-directory","path":"groups[].people","code":"max_items","message":"contact-directory: groups[].people must contain at most 24 items, got 32 (hint: split the directory across two slides — each holds up to 24 people)","fix":{"kind":"reduce_items","params":{"max_items":24,"path":"groups[].people"}}} src="" authored=false
 values.groups/repeat-13	validate=VE {"pattern":"contact-directory","path":"groups","code":"max_items","message":"contact-directory: groups must contain at most 4 items, got 13 (hint: merge groups or split the directory across slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"groups"}}} src="" authored=false || VE {"pattern":"contact-directory","path":"groups[].people","code":"max_items","message":"contact-directory: groups[].people must contain at most 24 items, got 46 (hint: split the directory across two slides — each holds up to 24 people)","fix":{"kind":"reduce_items","params":{"max_items":24,"path":"groups[].people"}}} src="" authored=false
 values.groups/repeat-25	validate=VE {"pattern":"contact-directory","path":"groups","code":"max_items","message":"contact-directory: groups must contain at most 4 items, got 25 (hint: merge groups or split the directory across slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"groups"}}} src="" authored=false || VE {"pattern":"contact-directory","path":"groups[].people","code":"max_items","message":"contact-directory: groups[].people must contain at most 24 items, got 88 (hint: split the directory across two slides — each holds up to 24 people)","fix":{"kind":"reduce_items","params":{"max_items":24,"path":"groups[].people"}}} src="" authored=false
-values.groups[0]/delete	validate=ok expand=grid 21cee455e6262222 warnings=[]
+values.groups[0]/delete	validate=ok expand=grid c6f882ff7e7dc916 warnings=[]
 values.groups[0]/null	validate=VE {"pattern":"contact-directory","path":"groups[0].name","code":"required","message":"contact-directory: groups[0].name is required","fix":{"kind":"provide_value","params":{"path":"groups[0].name"}}} src="" authored=false || VE {"pattern":"contact-directory","path":"groups[0].people","code":"min_items","message":"contact-directory: groups[0].people must contain at least 1 items, got 0 (hint: drop an empty group)","fix":{"kind":"add_items","params":{"min_items":1,"path":"groups[0].people"}}} src="" authored=false
 values.groups[0]/empty-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryValues.groups of type patterns.ContactDirectoryGroup
 values.groups[0]/blank-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryValues.groups of type patterns.ContactDirectoryGroup
@@ -127,7 +127,7 @@ values.groups[0].people[1]/bool	decode: json: cannot unmarshal bool into Go stru
 values.groups[0].people[1]/empty-array	decode: json: cannot unmarshal array into Go struct field ContactDirectoryGroup.groups.people of type patterns.ContactDirectoryPerson
 values.groups[0].people[1]/empty-object	validate=VE {"pattern":"contact-directory","path":"groups[0].people[1].name","code":"required","message":"contact-directory: groups[0].people[1].name is required","fix":{"kind":"provide_value","params":{"path":"groups[0].people[1].name"}}} src="" authored=false
 values.groups[0].people[1]/bogus-enum	decode: json: cannot unmarshal string into Go struct field ContactDirectoryGroup.groups.people of type patterns.ContactDirectoryPerson
-values.groups[1]/delete	validate=ok expand=grid f01259c67bbac197 warnings=[]
+values.groups[1]/delete	validate=ok expand=grid e0d539b160e4e1d8 warnings=[]
 values.groups[1]/null	validate=VE {"pattern":"contact-directory","path":"groups[1].name","code":"required","message":"contact-directory: groups[1].name is required","fix":{"kind":"provide_value","params":{"path":"groups[1].name"}}} src="" authored=false || VE {"pattern":"contact-directory","path":"groups[1].people","code":"min_items","message":"contact-directory: groups[1].people must contain at least 1 items, got 0 (hint: drop an empty group)","fix":{"kind":"add_items","params":{"min_items":1,"path":"groups[1].people"}}} src="" authored=false
 values.groups[1]/empty-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryValues.groups of type patterns.ContactDirectoryGroup
 values.groups[1]/blank-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryValues.groups of type patterns.ContactDirectoryGroup
@@ -257,9 +257,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field ContactDirectoryOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field ContactDirectoryOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 78d8ffc6cef7bbdf warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 1a039b3c2188cdcd warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 1a039b3c2188cdcd warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 1a039b3c2188cdcd warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field ContactDirectoryOverrides.title_size of type float64
 overrides.title_size/num-neg	validate=VE {"pattern":"contact-directory","path":"overrides.title_size","code":"out_of_range","message":"contact-directory: overrides.title_size must be 12–20, got -1","fix":{"kind":"replace_value","params":{"max":20,"min":12,"path":"overrides.title_size"}}} src="" authored=false

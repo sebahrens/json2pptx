@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
+exemplar	validate=ok expand=grid 78d65d06166132d7 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 78d65d06166132d7 warnings=[]
 zero-values	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 0 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
 values-nil/validate	ERR cycle-figure-eight: values must be *CycleFigureEightValues, got <nil>
 values-nil/expand	expand-err ERR cycle-figure-eight: values must be *CycleFigureEightValues, got <nil>
@@ -16,18 +16,18 @@ overrides-string/expand	expand-err ERR cycle-figure-eight: overrides must be *Cy
 overrides-struct/validate	ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got *patterns.odd
 overrides-struct/expand	expand-err ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid c49b44ca3bd62a3d warnings=[]
+overrides-typed-nil/expand	grid 78d65d06166132d7 warnings=[]
 overrides-map/validate	ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR cycle-figure-eight: overrides must be *CycleFigureEightOverrides, got map[string]interface {}
 cell-overrides-string/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-string/expand	grid c49b44ca3bd62a3d warnings=[]
+cell-overrides-string/expand	grid 78d65d06166132d7 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-struct/expand	grid c49b44ca3bd62a3d warnings=[]
+cell-overrides-struct/expand	grid 78d65d06166132d7 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-far-index/expand	grid c49b44ca3bd62a3d warnings=[]
+cell-overrides-far-index/expand	grid 78d65d06166132d7 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"cycle-figure-eight","path":"cell_overrides","code":"unknown_key","message":"cycle-figure-eight: cell_overrides are not supported (use overrides, or phases[].highlight for the one accent segment)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid c49b44ca3bd62a3d warnings=[]
-values.left_label/delete	validate=ok expand=grid af76fcd052e7dba4 warnings=[]
+cell-overrides-neg-index/expand	grid 78d65d06166132d7 warnings=[]
+values.left_label/delete	validate=ok expand=grid 2a80d7d17044d7c3 warnings=[]
 values.left_label/null	validate=ok
 values.left_label/empty-string	validate=ok
 values.left_label/blank-string	validate=ok
@@ -58,12 +58,12 @@ values.phases/bogus-enum	decode: json: cannot unmarshal string into Go struct fi
 values.phases/repeat-1	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 1 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
 values.phases/repeat-2	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 2 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
 values.phases/repeat-3	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"min_items","message":"cycle-figure-eight: phases must contain at least 4 items, got 3 (hint: each lobe holds 2-4 phases; use cycle-ring for a single loop or cycle-nodes for a 3-phase cycle)","fix":{"kind":"add_items","params":{"min_items":4,"path":"phases"}}} src="" authored=false
-values.phases/repeat-5	validate=ok expand=grid 700e9bd3cd2d7b59 warnings=[]
-values.phases/repeat-7	validate=ok expand=grid 06aec0d8c1f1309d warnings=[]
+values.phases/repeat-5	validate=ok expand=grid 5505b7ae024aa8ac warnings=[]
+values.phases/repeat-7	validate=ok expand=grid ac2b587a58f2c654 warnings=[]
 values.phases/repeat-9	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"max_items","message":"cycle-figure-eight: phases must contain at most 8 items, got 9 (hint: merge related phases or give each loop its own cycle-ring slide)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
 values.phases/repeat-13	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"max_items","message":"cycle-figure-eight: phases must contain at most 8 items, got 13 (hint: merge related phases or give each loop its own cycle-ring slide)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
 values.phases/repeat-25	validate=VE {"pattern":"cycle-figure-eight","path":"phases","code":"max_items","message":"cycle-figure-eight: phases must contain at most 8 items, got 25 (hint: merge related phases or give each loop its own cycle-ring slide)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"phases"}}} src="" authored=false
-values.phases[0]/delete	validate=ok expand=grid a1a73e5097834ba4 warnings=[]
+values.phases[0]/delete	validate=ok expand=grid b58e5fd907596e52 warnings=[]
 values.phases[0]/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases[0].label","code":"required","message":"cycle-figure-eight: phases[0].label is required","fix":{"kind":"provide_value","params":{"path":"phases[0].label"}}} src="" authored=false
 values.phases[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
 values.phases[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
@@ -105,7 +105,7 @@ values.phases[0].label/bool	decode: json: cannot unmarshal bool into Go struct f
 values.phases[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingPhase.phases.label of type string
 values.phases[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingPhase.phases.label of type string
 values.phases[0].label/bogus-enum	validate=ok
-values.phases[1]/delete	validate=ok expand=grid 8b79c5c364e2cc9b warnings=[]
+values.phases[1]/delete	validate=ok expand=grid 43aab2204329dd41 warnings=[]
 values.phases[1]/null	validate=VE {"pattern":"cycle-figure-eight","path":"phases[1].label","code":"required","message":"cycle-figure-eight: phases[1].label is required","fix":{"kind":"provide_value","params":{"path":"phases[1].label"}}} src="" authored=false
 values.phases[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
 values.phases[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightValues.phases of type patterns.CycleRingPhase
@@ -147,7 +147,7 @@ values.phases[1].label/bool	decode: json: cannot unmarshal bool into Go struct f
 values.phases[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field CycleRingPhase.phases.label of type string
 values.phases[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field CycleRingPhase.phases.label of type string
 values.phases[1].label/bogus-enum	validate=ok
-values.right_label/delete	validate=ok expand=grid b71ee8f1bcd01eac warnings=[]
+values.right_label/delete	validate=ok expand=grid 8b84aa2a6ccb974a warnings=[]
 values.right_label/null	validate=ok
 values.right_label/empty-string	validate=ok
 values.right_label/blank-string	validate=ok
@@ -200,9 +200,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid a769bd06b2e9d408 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 16273cd850bb86d2 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 78d65d06166132d7 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 8ee60f4b764d97f4 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 9e5ad338ad17dbe4 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CycleFigureEightOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.header_size","code":"out_of_range","message":"cycle-figure-eight: overrides.header_size must be 12–28, got -1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.header_size"}}} src="" authored=false
@@ -229,9 +229,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 78d65d06166132d7 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 78d65d06166132d7 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 78d65d06166132d7 warnings=[]
 overrides.thickness/bogus	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.thickness","code":"invalid_enum","message":"cycle-figure-eight: overrides.thickness must be one of thin, regular, thick; got \"bogus\""} src="" authored=false
 overrides.thickness/long-string	validate=VE {"pattern":"cycle-figure-eight","path":"overrides.thickness","code":"invalid_enum","message":"cycle-figure-eight: overrides.thickness must be one of thin, regular, thick; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.thickness/num-neg	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.thickness of type string
@@ -245,9 +245,9 @@ overrides.thickness/false	decode: json: cannot unmarshal bool into Go struct fie
 overrides.thickness/empty-array	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.thickness of type string
 overrides.thickness/empty-object	decode: json: cannot unmarshal object into Go struct field CycleFigureEightOverrides.thickness of type string
 overrides.thickness/array-3	decode: json: cannot unmarshal array into Go struct field CycleFigureEightOverrides.thickness of type string
-overrides.thickness/enum-thin	validate=ok expand=grid c9ebf340e2c61869 warnings=[]
-overrides.thickness/enum-regular	validate=ok expand=grid c49b44ca3bd62a3d warnings=[]
-overrides.thickness/enum-thick	validate=ok expand=grid 3d7e4f1a3ff68c9c warnings=[]
+overrides.thickness/enum-thin	validate=ok expand=grid 82e3c3939a30fef8 warnings=[]
+overrides.thickness/enum-regular	validate=ok expand=grid 78d65d06166132d7 warnings=[]
+overrides.thickness/enum-thick	validate=ok expand=grid 8c3e69bfb4b36284 warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field CycleFigureEightOverrides.TextOverrides.accent of type string

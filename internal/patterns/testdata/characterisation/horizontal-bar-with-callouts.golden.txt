@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid d5893a5789885748 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid d5893a5789885748 warnings=[]
+exemplar	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
 zero-values	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
 values-nil/validate	ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got <nil>
 values-nil/expand	expand-err ERR horizontal-bar-with-callouts: values must be *HorizontalBarCalloutsValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR horizontal-bar-with-callouts: overrides must be *HorizontalBarCalloutsOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR horizontal-bar-with-callouts: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-string/expand	grid bd6535b3ee3a2387 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[0]","code":"unknown_key","message":"horizontal-bar-with-callouts: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-struct/expand	grid bd6535b3ee3a2387 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[999]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-far-index/expand	grid bd6535b3ee3a2387 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[-1]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid d5893a5789885748 warnings=[]
+cell-overrides-neg-index/expand	grid bd6535b3ee3a2387 warnings=[]
 values.bars/delete	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
 values.bars/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 0 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
 values.bars/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
@@ -43,13 +43,13 @@ values.bars/empty-object	decode: json: cannot unmarshal object into Go struct fi
 values.bars/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type []patterns.HorizontalBarCalloutsBar
 values.bars/repeat-1	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 1 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
 values.bars/repeat-2	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"min_items","message":"horizontal-bar-with-callouts: bars must contain at least 3 items, got 2 (hint: use kpi-Nup for fewer than 3 ranked items)","fix":{"kind":"add_items","params":{"min_items":3,"path":"bars"}}} src="" authored=false
-values.bars/repeat-3	validate=ok expand=grid 67d302db4633480c warnings=[]
-values.bars/repeat-5	validate=ok expand=grid 0da1e4f9ca50a4b6 warnings=[]
-values.bars/repeat-7	validate=ok expand=grid b83621c33f38af8c warnings=["BODY_TOO_LONG: horizontal-bar-with-callouts bars[1].callout is 53 characters; 7 bars hold about 50 characters per callout before text shrinks below the readable minimum — shorten the insight or use fewer bars" "BODY_TOO_LONG: horizontal-bar-with-callouts bars[5].callout is 53 characters; 7 bars hold about 50 characters per callout before text shrinks below the readable minimum — shorten the insight or use fewer bars"]
+values.bars/repeat-3	validate=ok expand=grid 0b1c7f8d4d71a32b warnings=[]
+values.bars/repeat-5	validate=ok expand=grid 747d8b4fb7d06212 warnings=[]
+values.bars/repeat-7	validate=ok expand=grid 51489e3fc8b85107 warnings=["BODY_TOO_LONG: horizontal-bar-with-callouts bars[1].callout is 53 characters; 7 bars hold about 50 characters per callout before text shrinks below the readable minimum — shorten the insight or use fewer bars" "BODY_TOO_LONG: horizontal-bar-with-callouts bars[5].callout is 53 characters; 7 bars hold about 50 characters per callout before text shrinks below the readable minimum — shorten the insight or use fewer bars"]
 values.bars/repeat-9	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"max_items","message":"horizontal-bar-with-callouts: bars must contain at most 8 items, got 9 (hint: split into two slides or switch to a chart)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"bars"}}} src="" authored=false
 values.bars/repeat-13	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"max_items","message":"horizontal-bar-with-callouts: bars must contain at most 8 items, got 13 (hint: split into two slides or switch to a chart)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"bars"}}} src="" authored=false
 values.bars/repeat-25	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars","code":"max_items","message":"horizontal-bar-with-callouts: bars must contain at most 8 items, got 25 (hint: split into two slides or switch to a chart)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"bars"}}} src="" authored=false
-values.bars[0]/delete	validate=ok expand=grid 5ca3942dee2f888c warnings=[]
+values.bars[0]/delete	validate=ok expand=grid 5f3f5527a18b1b9a warnings=[]
 values.bars[0]/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[0].label","code":"required","message":"horizontal-bar-with-callouts: bars[0].label is required","fix":{"kind":"provide_value","params":{"path":"bars[0].label"}}} src="" authored=false
 values.bars[0]/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
 values.bars[0]/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
@@ -105,7 +105,7 @@ values.bars[0].value/bool	decode: json: cannot unmarshal bool into Go struct fie
 values.bars[0].value/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
 values.bars[0].value/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
 values.bars[0].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
-values.bars[1]/delete	validate=ok expand=grid aaeab25e383a64cc warnings=[]
+values.bars[1]/delete	validate=ok expand=grid 142e8703236bb629 warnings=[]
 values.bars[1]/null	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"bars[1].label","code":"required","message":"horizontal-bar-with-callouts: bars[1].label is required","fix":{"kind":"provide_value","params":{"path":"bars[1].label"}}} src="" authored=false
 values.bars[1]/empty-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
 values.bars[1]/blank-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsValues.bars of type patterns.HorizontalBarCalloutsBar
@@ -161,7 +161,7 @@ values.bars[1].value/bool	decode: json: cannot unmarshal bool into Go struct fie
 values.bars[1].value/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
 values.bars[1].value/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
 values.bars[1].value/bogus-enum	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsBar.bars.value of type float64
-values.unit/delete	validate=ok expand=grid d5b73158ca0880b6 warnings=[]
+values.unit/delete	validate=ok expand=grid fb4e6b9fac6917d8 warnings=[]
 values.unit/null	validate=ok
 values.unit/empty-string	validate=ok
 values.unit/blank-string	validate=ok
@@ -227,9 +227,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 0e0ca2b3026c8731 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid c0245ae6a998ff54 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid de1dae5a6299d2a5 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 5b80fc8fb950fbd1 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 2b3bfe92bde2014c warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid f6cc7d3be7ec054e warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.header_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.header_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -269,9 +269,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid d5893a5789885748 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid d5893a5789885748 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid d5893a5789885748 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
 overrides.value_size/bogus	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/long-string	decode: json: cannot unmarshal string into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/num-neg	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"overrides.value_size","code":"out_of_range","message":"horizontal-bar-with-callouts: overrides.value_size must be 6–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":6,"path":"overrides.value_size"}}} src="" authored=false
@@ -285,10 +285,10 @@ overrides.value_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.value_size/empty-array	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/empty-object	decode: json: cannot unmarshal object into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
 overrides.value_size/array-3	decode: json: cannot unmarshal array into Go struct field HorizontalBarCalloutsOverrides.value_size of type float64
-cell-expand.all[0]	validate=ok expand=grid d4d004aa1323cf8b warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 51f689a6b2299be7 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 3a25e7f1317836e4 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 80c3b2dbf3c73c77 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid bc40be92c2162fa4 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid a735215fa00a4707 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 4ad8d37153078485 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 2a887598d72aaeda warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[4]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[5]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[6]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -299,10 +299,10 @@ cell-expand.all[10]	validate=VE {"pattern":"horizontal-bar-with-callouts","path"
 cell-expand.all[11]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[11]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[12]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[13]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid d5893a5789885748 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid d5893a5789885748 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid d5893a5789885748 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid d5893a5789885748 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid bd6535b3ee3a2387 warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[4]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[5]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[6]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -313,10 +313,10 @@ cell-expand.bar[10]	validate=VE {"pattern":"horizontal-bar-with-callouts","path"
 cell-expand.bar[11]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[11]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[12]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[13]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 233c874da344e069 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 06141edd3a5f0c33 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid f96705f18d4e7e98 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid a3971ce6c40a6650 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 2a93854f79c70819 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 5e5444df4f0aaf62 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 0762ba61218ed4a9 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 879a0698226fc45e warnings=[]
 cell-expand.text[4]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[4]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[5]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"horizontal-bar-with-callouts","path":"cell_overrides[6]","code":"out_of_range","message":"horizontal-bar-with-callouts: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

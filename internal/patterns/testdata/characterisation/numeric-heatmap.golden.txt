@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 08065039f9d32612
-exemplar+empty-overrides	validate=ok expand=grid 08065039f9d32612
+exemplar	validate=ok expand=grid 7b37adcd176a46dd
+exemplar+empty-overrides	validate=ok expand=grid 7b37adcd176a46dd
 zero-values	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values': missing properties 'row_labels', 'col_labels', 'values'"} src="" authored=false
 values-nil/validate	ERR numeric-heatmap: values must be an object
 values-nil/expand	expand-err ERR numeric-heatmap: values must be an object
@@ -42,7 +42,7 @@ values.col_labels/empty-array	validate=VE {"pattern":"numeric-heatmap","path":"v
 values.col_labels/empty-object	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/col_labels': got object, want array"} src="" authored=false
 values.col_labels/bogus-enum	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/col_labels': got string, want array"} src="" authored=false
 values.col_labels/repeat-1	validate=ERR heatmap rows must match column labels
-values.col_labels/repeat-2	validate=ok expand=grid 08065039f9d32612
+values.col_labels/repeat-2	validate=ok expand=grid 7b37adcd176a46dd
 values.col_labels/repeat-3	validate=ERR heatmap rows must match column labels
 values.col_labels/repeat-5	validate=ERR heatmap rows must match column labels
 values.col_labels/repeat-7	validate=ERR heatmap rows must match column labels
@@ -92,7 +92,7 @@ values.row_labels/empty-array	validate=VE {"pattern":"numeric-heatmap","path":"v
 values.row_labels/empty-object	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/row_labels': got object, want array"} src="" authored=false
 values.row_labels/bogus-enum	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/row_labels': got string, want array"} src="" authored=false
 values.row_labels/repeat-1	validate=ERR heatmap needs one row label per numeric row
-values.row_labels/repeat-2	validate=ok expand=grid 08065039f9d32612
+values.row_labels/repeat-2	validate=ok expand=grid 7b37adcd176a46dd
 values.row_labels/repeat-3	validate=ERR heatmap needs one row label per numeric row
 values.row_labels/repeat-5	validate=ERR heatmap needs one row label per numeric row
 values.row_labels/repeat-7	validate=ERR heatmap needs one row label per numeric row
@@ -142,7 +142,7 @@ values.values/empty-array	validate=VE {"pattern":"numeric-heatmap","path":"value
 values.values/empty-object	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/values': got object, want array"} src="" authored=false
 values.values/bogus-enum	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/values': got string, want array"} src="" authored=false
 values.values/repeat-1	validate=ERR heatmap needs one row label per numeric row
-values.values/repeat-2	validate=ok expand=grid 08065039f9d32612
+values.values/repeat-2	validate=ok expand=grid 7b37adcd176a46dd
 values.values/repeat-3	validate=ERR heatmap needs one row label per numeric row
 values.values/repeat-5	validate=ERR heatmap needs one row label per numeric row
 values.values/repeat-7	validate=ERR heatmap needs one row label per numeric row
@@ -164,7 +164,7 @@ values.values[0]/empty-array	validate=VE {"pattern":"numeric-heatmap","path":"va
 values.values[0]/empty-object	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/values/0': got object, want array"} src="" authored=false
 values.values[0]/bogus-enum	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/values/0': got string, want array"} src="" authored=false
 values.values[0]/repeat-1	validate=ERR heatmap rows must match column labels
-values.values[0]/repeat-2	validate=ok expand=grid 08065039f9d32612
+values.values[0]/repeat-2	validate=ok expand=grid 7b37adcd176a46dd
 values.values[0]/repeat-3	validate=ERR heatmap rows must match column labels
 values.values[0]/repeat-5	validate=ERR heatmap rows must match column labels
 values.values[0]/repeat-7	validate=ERR heatmap rows must match column labels
@@ -214,7 +214,7 @@ values.values[1]/empty-array	validate=VE {"pattern":"numeric-heatmap","path":"va
 values.values[1]/empty-object	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/values/1': got object, want array"} src="" authored=false
 values.values[1]/bogus-enum	validate=VE {"pattern":"numeric-heatmap","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/numeric-heatmap#'\n- at '/values/values/1': got string, want array"} src="" authored=false
 values.values[1]/repeat-1	validate=ERR heatmap rows must match column labels
-values.values[1]/repeat-2	validate=ok expand=grid 08065039f9d32612
+values.values[1]/repeat-2	validate=ok expand=grid 7b37adcd176a46dd
 values.values[1]/repeat-3	validate=ERR heatmap rows must match column labels
 values.values[1]/repeat-5	validate=ERR heatmap rows must match column labels
 values.values[1]/repeat-7	validate=ERR heatmap rows must match column labels

@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 43794be59c6ad4a9
-exemplar+empty-overrides	validate=ok expand=grid 43794be59c6ad4a9
+exemplar	validate=ok expand=grid 9b67795d3e981d3f
+exemplar+empty-overrides	validate=ok expand=grid 9b67795d3e981d3f
 zero-values	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values': missing properties 'political', 'economic', 'social', 'technological', 'environmental', 'legal'"} src="" authored=false
 values-nil/validate	ERR pestel-framework: values must be an object
 values-nil/expand	expand-err ERR pestel-framework: values must be an object
@@ -41,10 +41,10 @@ values.economic/bool	validate=VE {"pattern":"pestel-framework","path":"values","
 values.economic/empty-array	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/economic': minItems: got 0, want 1"} src="" authored=false
 values.economic/empty-object	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/economic': got object, want array"} src="" authored=false
 values.economic/bogus-enum	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/economic': got string, want array"} src="" authored=false
-values.economic/repeat-1	validate=ok expand=grid 43794be59c6ad4a9
-values.economic/repeat-2	validate=ok expand=grid 719e3905064d196c
-values.economic/repeat-3	validate=ok expand=grid 76c4be1be1a50133
-values.economic/repeat-5	validate=ok expand=grid 8433988f161e2e61
+values.economic/repeat-1	validate=ok expand=grid 9b67795d3e981d3f
+values.economic/repeat-2	validate=ok expand=grid f3ae8fb684e0aba4
+values.economic/repeat-3	validate=ok expand=grid c9016068ecf35372
+values.economic/repeat-5	validate=ok expand=grid fa25f693be21beed
 values.economic/repeat-7	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/economic': maxItems: got 7, want 5"} src="" authored=false
 values.economic/repeat-9	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/economic': maxItems: got 9, want 5"} src="" authored=false
 values.economic/repeat-13	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/economic': maxItems: got 13, want 5"} src="" authored=false
@@ -77,10 +77,10 @@ values.environmental/bool	validate=VE {"pattern":"pestel-framework","path":"valu
 values.environmental/empty-array	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/environmental': minItems: got 0, want 1"} src="" authored=false
 values.environmental/empty-object	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/environmental': got object, want array"} src="" authored=false
 values.environmental/bogus-enum	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/environmental': got string, want array"} src="" authored=false
-values.environmental/repeat-1	validate=ok expand=grid 43794be59c6ad4a9
-values.environmental/repeat-2	validate=ok expand=grid 4f35f1016475ae5a
-values.environmental/repeat-3	validate=ok expand=grid d596bde25fb0e614
-values.environmental/repeat-5	validate=ok expand=grid 1cf4a39242266ac5
+values.environmental/repeat-1	validate=ok expand=grid 9b67795d3e981d3f
+values.environmental/repeat-2	validate=ok expand=grid fa32ec0384597200
+values.environmental/repeat-3	validate=ok expand=grid 341edeb4171c29c7
+values.environmental/repeat-5	validate=ok expand=grid c8c813468b0445f1
 values.environmental/repeat-7	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/environmental': maxItems: got 7, want 5"} src="" authored=false
 values.environmental/repeat-9	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/environmental': maxItems: got 9, want 5"} src="" authored=false
 values.environmental/repeat-13	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/environmental': maxItems: got 13, want 5"} src="" authored=false
@@ -113,10 +113,10 @@ values.legal/bool	validate=VE {"pattern":"pestel-framework","path":"values","cod
 values.legal/empty-array	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/legal': minItems: got 0, want 1"} src="" authored=false
 values.legal/empty-object	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/legal': got object, want array"} src="" authored=false
 values.legal/bogus-enum	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/legal': got string, want array"} src="" authored=false
-values.legal/repeat-1	validate=ok expand=grid 43794be59c6ad4a9
-values.legal/repeat-2	validate=ok expand=grid 2b5369d1999b9f1d
-values.legal/repeat-3	validate=ok expand=grid 255836d0264bb705
-values.legal/repeat-5	validate=ok expand=grid 560f178bb2cd1f63
+values.legal/repeat-1	validate=ok expand=grid 9b67795d3e981d3f
+values.legal/repeat-2	validate=ok expand=grid 7f6088e023fd33b3
+values.legal/repeat-3	validate=ok expand=grid db6d8884ab188c00
+values.legal/repeat-5	validate=ok expand=grid e77d0c9cee04b090
 values.legal/repeat-7	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/legal': maxItems: got 7, want 5"} src="" authored=false
 values.legal/repeat-9	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/legal': maxItems: got 9, want 5"} src="" authored=false
 values.legal/repeat-13	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/legal': maxItems: got 13, want 5"} src="" authored=false
@@ -149,10 +149,10 @@ values.political/bool	validate=VE {"pattern":"pestel-framework","path":"values",
 values.political/empty-array	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/political': minItems: got 0, want 1"} src="" authored=false
 values.political/empty-object	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/political': got object, want array"} src="" authored=false
 values.political/bogus-enum	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/political': got string, want array"} src="" authored=false
-values.political/repeat-1	validate=ok expand=grid 43794be59c6ad4a9
-values.political/repeat-2	validate=ok expand=grid 6cbc0b8953032183
-values.political/repeat-3	validate=ok expand=grid e9905f9b2b78b9d7
-values.political/repeat-5	validate=ok expand=grid 05a6cfb33559ae61
+values.political/repeat-1	validate=ok expand=grid 9b67795d3e981d3f
+values.political/repeat-2	validate=ok expand=grid 34c7141be082f71a
+values.political/repeat-3	validate=ok expand=grid e111e8363e7a595d
+values.political/repeat-5	validate=ok expand=grid 261a023d792fa036
 values.political/repeat-7	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/political': maxItems: got 7, want 5"} src="" authored=false
 values.political/repeat-9	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/political': maxItems: got 9, want 5"} src="" authored=false
 values.political/repeat-13	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/political': maxItems: got 13, want 5"} src="" authored=false
@@ -185,10 +185,10 @@ values.social/bool	validate=VE {"pattern":"pestel-framework","path":"values","co
 values.social/empty-array	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/social': minItems: got 0, want 1"} src="" authored=false
 values.social/empty-object	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/social': got object, want array"} src="" authored=false
 values.social/bogus-enum	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/social': got string, want array"} src="" authored=false
-values.social/repeat-1	validate=ok expand=grid 43794be59c6ad4a9
-values.social/repeat-2	validate=ok expand=grid d28665e3586cbe70
-values.social/repeat-3	validate=ok expand=grid 8ace27b2eba1d588
-values.social/repeat-5	validate=ok expand=grid 486495d8940d4e5b
+values.social/repeat-1	validate=ok expand=grid 9b67795d3e981d3f
+values.social/repeat-2	validate=ok expand=grid a90adf4129742509
+values.social/repeat-3	validate=ok expand=grid 1f35388102f89fde
+values.social/repeat-5	validate=ok expand=grid ff455810dce65917
 values.social/repeat-7	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/social': maxItems: got 7, want 5"} src="" authored=false
 values.social/repeat-9	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/social': maxItems: got 9, want 5"} src="" authored=false
 values.social/repeat-13	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/social': maxItems: got 13, want 5"} src="" authored=false
@@ -221,10 +221,10 @@ values.technological/bool	validate=VE {"pattern":"pestel-framework","path":"valu
 values.technological/empty-array	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/technological': minItems: got 0, want 1"} src="" authored=false
 values.technological/empty-object	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/technological': got object, want array"} src="" authored=false
 values.technological/bogus-enum	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/technological': got string, want array"} src="" authored=false
-values.technological/repeat-1	validate=ok expand=grid 43794be59c6ad4a9
-values.technological/repeat-2	validate=ok expand=grid 0d1eba1f17870ee3
-values.technological/repeat-3	validate=ok expand=grid 175d99410ea23272
-values.technological/repeat-5	validate=ok expand=grid 455927e191d3b443
+values.technological/repeat-1	validate=ok expand=grid 9b67795d3e981d3f
+values.technological/repeat-2	validate=ok expand=grid 3e289fb015d15447
+values.technological/repeat-3	validate=ok expand=grid a43850088976f246
+values.technological/repeat-5	validate=ok expand=grid 8b8709769cc46899
 values.technological/repeat-7	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/technological': maxItems: got 7, want 5"} src="" authored=false
 values.technological/repeat-9	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/technological': maxItems: got 9, want 5"} src="" authored=false
 values.technological/repeat-13	validate=VE {"pattern":"pestel-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/pestel-framework#'\n- at '/values/technological': maxItems: got 13, want 5"} src="" authored=false
