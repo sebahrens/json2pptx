@@ -102,7 +102,7 @@ func MetadataSidecarPaths(templatePath string) []MetadataSource {
 	}
 	// Layout descriptions stored in the cache folder (a shipped template, or a
 	// folder that cannot be written) are the farthest source.
-	if p := labelsCachePath(templatePath, false); p != "" {
+	for _, p := range labelsFiles(templatePath) {
 		add(MetadataSourceLabels, p)
 	}
 	return out

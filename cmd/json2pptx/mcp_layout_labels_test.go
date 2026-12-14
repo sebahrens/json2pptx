@@ -110,30 +110,58 @@ func TestExamineTemplateShowsMeasuredDescriptionForUnlabelledLayouts(t *testing.
 	}
 }
 
-// The first validate of a deck on a template with unlabelled layouts carries the
-// ask: the ids, the measured facts, a sheet path and the call.
-func TestTemplateHintsAskToDescribeUnlabelledLayouts(t *testing.T) {
-	old := layoutLabelSheet
-	layoutLabelSheet = func(string, *types.TemplateAnalysis, []layoutlabel.Unlabelled) (string, string) {
-		return "/cache/sheet.png", ""
+// forceAmbiguity makes every unlabelled layout of the primary family count as
+// one measurement cannot separate, and stubs the sheet, so the ask can be driven
+// without a template whose layouts defy measurement.
+func forceAmbiguity(t *testing.T, sheet, note string) {
+	t.Helper()
+	oldPick, oldSheet := pickAmbiguousLayouts, layoutLabelSheet
+	pickAmbiguousLayouts = func(_ []types.LayoutMetadata, un []layoutlabel.Unlabelled) []layoutlabel.Unlabelled { return un }
+	layoutLabelSheet = func(string, string, *types.TemplateAnalysis, []layoutlabel.Unlabelled) (string, string) {
+		return sheet, note
 	}
-	t.Cleanup(func() { layoutLabelSheet = old })
-	dir, name := unlabelledTemplateDir(t)
-	s := newMCPServer(newTestMC(t, withoutCache(), withTemplatesDir(dir), withDeckHandles()))
+	t.Cleanup(func() { pickAmbiguousLayouts, layoutLabelSheet = oldPick, oldSheet })
+}
+
+func validateTemplateHints(t *testing.T, s *server.MCPServer, name string) *getStartedTemplate {
+	t.Helper()
 	spec := map[string]any{
 		"meta":   map[string]any{"title": "Deck", "template": name},
 		"slides": []any{map[string]any{"kind": "big_statement", "statement": "Margin is the lever"}},
 	}
-	var first deckSpecEnvelopeResponse
+	var resp deckSpecEnvelopeResponse
 	res := callToolViaServer(t, s, "validate_deck_spec", map[string]any{"spec": spec})
-	if err := json.Unmarshal(structuredBytes(t, res), &first); err != nil {
+	if err := json.Unmarshal(structuredBytes(t, res), &resp); err != nil {
 		t.Fatal(err)
 	}
-	if first.TemplateHints == nil || first.TemplateHints.LayoutLabels == nil {
-		t.Fatalf("no layout_labels in template_hints: %+v", first.TemplateHints)
+	return resp.TemplateHints
+}
+
+// Layouts measurement can tell apart (here a numbered One Content and Two
+// Content) are named by the engine and cost the agent nothing: no ask at all.
+func TestUnlabelledLayoutsMeasurementSeparatesAskNothing(t *testing.T) {
+	dir, name := unlabelledTemplateDir(t)
+	s := newMCPServer(newTestMC(t, withoutCache(), withTemplatesDir(dir), withDeckHandles()))
+	if h := validateTemplateHints(t, s, name); h != nil && h.LayoutLabels != nil {
+		t.Fatalf("an ask went out for layouts measurement separates: %+v", h.LayoutLabels)
 	}
-	ask := first.TemplateHints.LayoutLabels
-	if ask.Sheet != "/cache/sheet.png" {
+}
+
+// When two layouts stay ambiguous, the first validate of the template carries
+// the ask: the ids, the measured text, a sheet path and the call, in under 800
+// bytes. A second validate (the same agent resending its whole spec, so a new
+// deck each time) does not carry it again.
+func TestAmbiguousLayoutsAreAskedOnceAndSmall(t *testing.T) {
+	forceAmbiguity(t, "/out/layout-labels/sheets/sheet.png", "")
+	dir, name := unlabelledTemplateDir(t)
+	s := newMCPServer(newTestMC(t, withoutCache(), withTemplatesDir(dir), withDeckHandles()))
+
+	first := validateTemplateHints(t, s, name)
+	if first == nil || first.LayoutLabels == nil {
+		t.Fatalf("no layout_labels in template_hints: %+v", first)
+	}
+	ask := first.LayoutLabels
+	if ask.Sheet != "/out/layout-labels/sheets/sheet.png" {
 		t.Errorf("sheet = %q", ask.Sheet)
 	}
 	got := map[string]layoutLabelFacts{}
@@ -141,12 +169,8 @@ func TestTemplateHintsAskToDescribeUnlabelledLayouts(t *testing.T) {
 		got[l.Name] = l
 	}
 	for _, n := range []string{"83", "Layout 12"} {
-		l, ok := got[n]
-		if !ok {
-			t.Fatalf("layout %q not asked about: %+v", n, ask.Layouts)
-		}
-		if l.Why != "generic" || l.Ground == "" || l.Placeholders == "" || l.Measured == "" {
-			t.Errorf("facts of %q incomplete: %+v", n, l)
+		if l, ok := got[n]; !ok || l.Measured == "" || l.ID == "" {
+			t.Errorf("layout %q missing or without facts: %+v", n, ask.Layouts)
 		}
 	}
 	if _, ok := got["Title Slide"]; ok {
@@ -156,19 +180,26 @@ func TestTemplateHintsAskToDescribeUnlabelledLayouts(t *testing.T) {
 	if ask.Call["tool"] != "examine_template" || args["template_name"] != name {
 		t.Errorf("call = %+v", ask.Call)
 	}
-	if !strings.Contains(ask.Use, "description per layout") {
-		t.Errorf("use = %q", ask.Use)
+	if b, _ := json.Marshal(ask); len(b) > layoutLabelAskBytes {
+		t.Errorf("the ask is %d bytes, want at most %d: %s", len(b), layoutLabelAskBytes, b)
+	}
+	if again := validateTemplateHints(t, s, name); again != nil && again.LayoutLabels != nil {
+		t.Errorf("the ask came back on a second validate: %+v", again.LayoutLabels)
+	}
+	res := callToolViaServer(t, s, "get_started", map[string]any{"task": "brief", "template": name})
+	var gs getStartedResponse
+	if err := json.Unmarshal(structuredBytes(t, res), &gs); err != nil {
+		t.Fatal(err)
+	}
+	if gs.Template != nil && gs.Template.LayoutLabels != nil {
+		t.Errorf("get_started repeats an ask validate already made: %+v", gs.Template.LayoutLabels)
 	}
 }
 
 // With no way to draw the sheet the ask still goes out, with the facts and the
 // reason there is no image.
 func TestLayoutLabelAskSaysWhenNoSheetCouldBeDrawn(t *testing.T) {
-	old := layoutLabelSheet
-	layoutLabelSheet = func(string, *types.TemplateAnalysis, []layoutlabel.Unlabelled) (string, string) {
-		return "", "no sheet: LibreOffice is not installed"
-	}
-	t.Cleanup(func() { layoutLabelSheet = old })
+	forceAmbiguity(t, "", "no sheet: LibreOffice is not installed")
 	dir, name := unlabelledTemplateDir(t)
 	s := newMCPServer(newTestMC(t, withoutCache(), withTemplatesDir(dir)))
 	res := callToolViaServer(t, s, "get_started", map[string]any{"task": "brief", "template": name})
@@ -183,17 +214,28 @@ func TestLayoutLabelAskSaysWhenNoSheetCouldBeDrawn(t *testing.T) {
 	if ask.Sheet != "" || !strings.Contains(ask.SheetNote, "LibreOffice") || len(ask.Layouts) < 2 {
 		t.Errorf("ask without a sheet = %+v", ask)
 	}
-	if !strings.Contains(ask.Use, "Judge from the measured facts") {
+	if !strings.Contains(ask.Use, "Judge from the page") {
 		t.Errorf("use = %q", ask.Use)
+	}
+}
+
+// The sheet and the stored descriptions go to the output folder, not a cache
+// folder the agent cannot write to.
+func TestLabelSheetAndStoreGoToTheOutputFolder(t *testing.T) {
+	out := t.TempDir()
+	dir, _ := labelSheetDir(out)
+	if dir != filepath.Join(out, "layout-labels") {
+		t.Errorf("sheet folder = %q, want it under %q", dir, out)
+	}
+	if got, _ := labelSheetDir(""); got != "" && strings.HasPrefix(got, out) {
+		t.Errorf("an empty output folder resolved to %q", got)
 	}
 }
 
 // A description is checked against the measured layout, stored beside the
 // template, and replaces the name; the next ask leaves the layout out.
 func TestExamineTemplateStoresVisionDescriptions(t *testing.T) {
-	old := layoutLabelSheet
-	layoutLabelSheet = func(string, *types.TemplateAnalysis, []layoutlabel.Unlabelled) (string, string) { return "", "none" }
-	t.Cleanup(func() { layoutLabelSheet = old })
+	forceAmbiguity(t, "", "none")
 	dir, name := unlabelledTemplateDir(t)
 	s := newMCPServer(newTestMC(t, withoutCache(), withTemplatesDir(dir)))
 	idx := examineIndex(t, s, map[string]any{"template_name": name, "fields": "index"})
@@ -265,7 +307,7 @@ func TestExamineTemplateStoresVisionDescriptions(t *testing.T) {
 	}
 
 	// The next ask leaves the described layouts out.
-	if h := readTemplateBriefHints(name, filepath.Join(dir, name+".pptx")); h != nil && h.LayoutLabels != nil {
+	if h := readTemplateBriefHints(name, filepath.Join(dir, name+".pptx"), t.TempDir()); h != nil && h.LayoutLabels != nil {
 		for _, l := range h.LayoutLabels.Layouts {
 			if l.ID == oneID || l.ID == twoID {
 				t.Errorf("described layout %s asked about again", l.ID)

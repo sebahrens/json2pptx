@@ -107,7 +107,7 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 	var described *layoutDescriptionResult
 	if inputs := parseLayoutDescriptions(args["layout_descriptions"]); len(inputs) > 0 {
 		var derr error
-		if described, derr = storeLayoutDescriptions(templatePath, inputs); derr != nil {
+		if described, derr = storeLayoutDescriptions(templatePath, mc.outputDir, inputs); derr != nil {
 			return api.MCPSimpleError(diagnostics.CodeTemplateError, fmt.Sprintf("layout_descriptions: %v", derr)), nil
 		}
 	}
