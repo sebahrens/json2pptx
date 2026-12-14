@@ -38,7 +38,28 @@ func CompileTitle(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	}
 	links = append(links, appendCoverImage(slide, in)...)
 
+	// The byline joins who the deck is for, who presents it and when; the
+	// accent asks the renderer for a theme band when the layout draws no art
+	// of its own (go-slide-creator-zbsi4).
+	slide.CoverAccent = true
+	if byline := coverByline(in.Body); byline != "" {
+		slide.Byline = byline
+		links = append(links, SourceLink{RawPath: in.rawSlide() + ".byline", SemanticPath: in.semSlide() + ".presenter"})
+	}
+
 	return slide, links, nil
+}
+
+// coverByline is the title slide's audience, presenter and date joined into one
+// line, in that order; empty when none is set.
+func coverByline(body map[string]any) string {
+	var parts []string
+	for _, key := range []string{"audience", "presenter", "date"} {
+		if v := strField(body, key); v != "" {
+			parts = append(parts, v)
+		}
+	}
+	return strings.Join(parts, " · ")
 }
 
 // appendCoverImage fills the layout's picture slot with the payload's optional
@@ -74,11 +95,20 @@ func CompileSection(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 				links = append(links, SourceLink{RawPath: fmt.Sprintf("%s.pattern.values.items[%d]", in.rawSlide(), i), SemanticPath: path + ".title"})
 			}
 			links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.overrides.highlight", SemanticPath: in.semSlide() + ".show_chapters"})
+			// The chapter list is the divider's own message: the question goes
+			// to the speaker notes rather than into a slide with no slot for it.
+			if q := strField(in.Body, "question"); q != "" {
+				slide.SpeakerNotes = "This part answers: " + q
+			}
 		}
 		return slide, links, err
 	}
 	slide := &deckinput.SlideInput{SlideType: "section", LayoutID: in.Layout}
 	var links []SourceLink
+	if q := strField(in.Body, "question"); q != "" {
+		slide.SectionLine = q
+		links = append(links, SourceLink{RawPath: in.rawSlide() + ".section_line", SemanticPath: in.semSlide() + ".question"})
+	}
 	// appendix: true marks back matter: no chapter number, and the divider
 	// does not advance the numbering of later sections (go-slide-creator-deb2h).
 	if appendix, _ := in.Body["appendix"].(bool); appendix {

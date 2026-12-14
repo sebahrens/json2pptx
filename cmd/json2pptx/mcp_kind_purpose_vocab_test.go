@@ -19,17 +19,22 @@ func TestCatalogueKindPurposesUseMemoVocabulary(t *testing.T) {
 		"pyramid":        "base",
 		"ipo_flow":       "inputs",
 	}
-	total := 0
 	for kind, word := range want {
 		purpose := catalogueKindPurposes[kind]
-		total += len(purpose)
 		if !strings.Contains(strings.ToLower(purpose), word) {
 			t.Errorf("%s purpose %q lacks %q", kind, purpose, word)
 		}
 	}
-	const before = len("Positions on an axis") + len("Risks by likelihood/impact") + len("Hypothesis branches") +
-		len("Strategy over three horizons") + len("Hierarchy in stacked tiers") + len("Input to process to output")
-	if total > before {
-		t.Errorf("the six purposes total %d bytes, was %d", total, before)
+	// tools/list is at its cap, so the whole catalogue of purposes may not grow
+	// past what it was before the "when to use / what it beats" rewrite
+	// (go-slide-creator-zbsi4); the six kinds above gave up their own byte pin
+	// so spectrum, risk_heatmap and the other kinds can say what they beat.
+	const catalogueBytes = 1162
+	all := 0
+	for _, purpose := range catalogueKindPurposes {
+		all += len(purpose)
+	}
+	if all > catalogueBytes {
+		t.Errorf("catalogue purposes total %d bytes, cap %d", all, catalogueBytes)
 	}
 }

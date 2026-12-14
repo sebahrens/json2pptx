@@ -95,6 +95,26 @@ func (a *LayoutArt) HasArt() bool {
 	return false
 }
 
+// PaintedFraction is the share of the slide the layout's artwork covers: the
+// summed areas of its shapes, each clipped to the slide, capped at 1. A layout
+// that draws nothing, or only a hairline, answers close to 0; a cover picture
+// or a full-height colour block answers a large share. A nil art is 0.
+func (a *LayoutArt) PaintedFraction(slideW, slideH int64) float64 {
+	if a == nil || slideW <= 0 || slideH <= 0 {
+		return 0
+	}
+	total := float64(slideW) * float64(slideH)
+	var sum float64
+	for _, p := range a.paints {
+		w := math.Min(p.x+p.cx, float64(slideW)) - math.Max(p.x, 0)
+		h := math.Min(p.y+p.cy, float64(slideH)) - math.Max(p.y, 0)
+		if w > 0 && h > 0 {
+			sum += w * h
+		}
+	}
+	return math.Min(sum/total, 1)
+}
+
 // NewLayoutArt flattens a layout's artwork and, unless the layout hides master
 // shapes, its master's beneath it. read fetches a package part by path.
 func NewLayoutArt(layoutXML, masterXML []byte, layoutPath, masterPath string, read func(string) ([]byte, error), colors []types.ThemeColor, slideW, slideH int64) *LayoutArt {

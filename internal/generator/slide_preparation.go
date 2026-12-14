@@ -169,9 +169,12 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	} else if err != nil {
 		return slidePreparationResult{}, fmt.Errorf("slide %d: %w", input.slideIndex+1, err)
 	}
+	coverWarnings := ctx.reserveSectionLine(slide, input.slideSpec, input.slideNum)
 	if len(input.slideSpec.Content) > 0 || input.slideSpec.Eyebrow != "" {
 		warnings = ctx.populateTextInSlide(slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex, input.slideSpec.Eyebrow)
 	}
+	warnings = append(warnings, coverWarnings...)
+	warnings = append(warnings, ctx.planCover(slide, input.slideSpec, input.slideNum)...)
 	// Contrast findings must describe visible output, not template prompts that
 	// the final cleanup removes. Preserve mapped shapes and native utility text.
 	for _, f := range unfilledSlotFindings(clearSlideUnmappedPlaceholders(slide, input.slideSpec.Content), input.slideSpec.OptionalPictureSlots, input.slideIndex, ctx.slideWidth*ctx.slideHeight) {
