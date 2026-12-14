@@ -10,6 +10,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/stencil"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/templatesettings"
 	"github.com/sebahrens/json2pptx/internal/userdirs"
 	"github.com/sebahrens/json2pptx/templates"
@@ -188,6 +189,16 @@ func resolveTemplatePath(templateName, flagTemplatesDir string) (string, func(),
 	if err := os.WriteFile(tmpPath, data, 0o600); err != nil {
 		os.RemoveAll(tmpDir)
 		return "", noop, fmt.Errorf("failed to write embedded template to temp file: %w", err)
+	}
+
+	// A shipped template's metadata sidecar travels with it, so the loader
+	// finds it beside the extracted file exactly as it does beside a template
+	// on disk (go-slide-creator-mo6sm).
+	if side, err := fs.ReadFile(templates.Embedded, templateName+template.MetadataSidecarSuffix); err == nil {
+		if err := os.WriteFile(filepath.Join(tmpDir, templateName+template.MetadataSidecarSuffix), side, 0o600); err != nil {
+			os.RemoveAll(tmpDir)
+			return "", noop, fmt.Errorf("failed to write embedded template metadata: %w", err)
+		}
 	}
 
 	slog.Debug("extracted embedded template to temp file",

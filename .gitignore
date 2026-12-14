@@ -84,6 +84,7 @@ Thumbs.db
 !/templates/modern.pptx
 !/templates/modern-yellow.pptx
 !/templates/business-template.pptx
+!/templates/business-template.metadata.json
 !/templates/previews/
 /templates/previews/p-style/
 # corp-template is intentionally ignored (proprietary; do not redistribute)
