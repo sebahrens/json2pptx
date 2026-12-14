@@ -142,8 +142,11 @@ const (
 	cycleNodesCounter       = "counter_clockwise"
 
 	cycleNodesLabelPt = scaleSubheadPt
-	cycleNodesBodyPt  = scaleBodyPt
-	cycleNodesFloorPt = scaleBodyPt
+	// cycleNodesGrownMaxPt is the heading step a template that grows type
+	// sets the outside labels at when the rows hold it.
+	cycleNodesGrownMaxPt = 24.0
+	cycleNodesBodyPt     = scaleBodyPt
+	cycleNodesFloorPt    = scaleBodyPt
 
 	// The ring square takes at most this share of the width, so the two label
 	// columns keep 30% each; the legend layout gives the ring a little more.
@@ -494,6 +497,12 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 	// the width — before any row is left to the writer's autofit shrink.
 	lay.labelSize = shapegrid.EffectiveTextSizePt(ResolveSize(ovr.HeaderSize, cycleNodesLabelPt))
 	sizes := []float64{lay.labelSize}
+	if ovr.HeaderSize == 0 && ctx.growsType() {
+		// Short step labels beside a ring that leaves most of the slide to
+		// them take the lead and heading steps before the subhead step: the
+		// first at which every row still fits is kept.
+		sizes = []float64{cycleNodesGrownMaxPt, scaleLeadPt, lay.labelSize}
+	}
 	if ovr.HeaderSize == 0 && lay.labelSize > cycleNodesFloorPt {
 		sizes = append(sizes, cycleNodesFloorPt)
 	}
@@ -926,8 +935,8 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 		// The number cue: only where the node does not already say it (an
 		// icon node, or a legend row away from its node).
 		if lay.cueW > 0 && (lay.mode == cycleNodesLabelsLegend || cycleNodesStepHasIcon(v.Steps[i])) {
-			places = append(places, ringPlacement{X0: r.cueX0, X1: r.cueX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt,
-				textPara{Content: strconv.Itoa(i + 1), Size: lay.labelSize, Bold: true, Color: paints[i].cueInk}))})
+			places = append(places, ringPlacement{X0: r.cueX0, X1: r.cueX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(markSparseSteps(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt,
+				textPara{Content: strconv.Itoa(i + 1), Size: lay.labelSize, Bold: true, Color: paints[i].cueInk})))})
 		}
 		places = append(places,
 			ringPlacement{X0: r.textX0, X1: r.textX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(cycleNodesLabelText(v.Steps[i], align, lay.labelSize, lay.bodySize))},
@@ -996,7 +1005,7 @@ func cycleNodesLabelText(s CycleNodesStep, align string, labelSize, bodySize flo
 		paras[0].SpaceAfter = cycleNodesLabelSpacePt
 		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: bodySize, Color: "dk1"})
 	}
-	return ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt, paras...)
+	return markSparseSteps(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt, paras...))
 }
 
 // cycleNodesTextCell is an unfilled, unoutlined text frame.

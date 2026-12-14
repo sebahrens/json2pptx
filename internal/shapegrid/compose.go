@@ -672,6 +672,7 @@ func scaledGrid(grid *Grid, k float64) *Grid {
 				// tall makes it.
 				c.BleedRight *= k
 			}
+			c.Shape = holdNotch(c.Shape, k)
 			c.BleedTop *= k
 			c.InsetTop *= k
 			c.InsetBottom *= k
@@ -681,6 +682,24 @@ func scaledGrid(grid *Grid, k float64) *Grid {
 		out.Rows[i] = row
 	}
 	return &out
+}
+
+// holdNotch returns shape with the point or notch of a chevron or pentagon held
+// at the depth it had before the row grew by k: the preset measures the depth
+// as a share of the shape's shorter side, so a taller row would otherwise
+// deepen it by k and narrow the text rectangle the grown type has to fit.
+func holdNotch(shape *ShapeSpec, k float64) *ShapeSpec {
+	if shape == nil || k <= 1 || (shape.Geometry != "chevron" && shape.Geometry != "homePlate") {
+		return shape
+	}
+	adj := shape.Adjustments["adj"]
+	if adj <= 0 || adj >= 100000 {
+		return shape
+	}
+	held := *shape
+	held.Adjustments = maps.Clone(shape.Adjustments)
+	held.Adjustments["adj"] = int64(math.Round(float64(adj) / k))
+	return &held
 }
 
 // typeStep maps each word size the grid renders to the next step of the type

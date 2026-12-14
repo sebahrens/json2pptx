@@ -151,6 +151,10 @@ type HouseLayout struct {
 	// uniform text margin; wordBroken that a
 	// word is wider than its cell's line.
 	roomy, wordBroken bool
+	// settled reports that the levels fit under a gable at the minimum pitch
+	// with the text margins slimmed no further, whatever breathing room is
+	// left: the bar for a grown step the house has no room to spare for.
+	settled bool
 }
 
 const (
@@ -261,7 +265,14 @@ func BuildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 		grown.BodyPt = math.Max(st.BodyPt, scaleSubheadPt)
 		grown.RoofPt = math.Max(st.RoofPt, houseRoofGrownPt)
 		grown.grown = true
-		if layout, err := buildHouse(m, grown, widthPt, availPt); err == nil && layout.roomy && !layout.wordBroken {
+		layout, err := buildHouse(m, grown, widthPt, availPt)
+		if err == nil && layout.roomy && !layout.wordBroken {
+			return layout, nil
+		}
+		// A house that fills its area at the written step has no breathing
+		// room to give a larger one, but readable type outranks air: the
+		// grown step is still taken while every level fits under the gable.
+		if err == nil && layout.settled && !layout.wordBroken {
 			return layout, nil
 		}
 	}
@@ -414,7 +425,8 @@ func buildHouse(m HouseModel, st HouseStyle, widthPt, availPt float64) (*HouseLa
 	rise, padShare, spare := houseSpendSlack(layout, availPt, lean, pads, rise, minRise, floorRise)
 	// Roomy enough for a type step: a gable at the minimum pitch or steeper
 	// and at least houseGrowPadShare of the breathing room.
-	layout.roomy = availPt > 0 && !layout.RoofFlattened && !tightened && padShare >= houseGrowPadShare
+	layout.settled = availPt > 0 && !layout.RoofFlattened && !tightened && !layout.Tight
+	layout.roomy = layout.settled && padShare >= houseGrowPadShare
 	if roofBand > 0 {
 		roofBand += math.Floor(roofPad * padShare)
 	}
