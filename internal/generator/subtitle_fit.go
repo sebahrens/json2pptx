@@ -59,6 +59,28 @@ func subtitleLines(shape *shapeXML, text, fontName string) int {
 	return m.Lines
 }
 
+// subtitlePt is the size the subtitle is measured at, in points.
+func subtitlePt(shape *shapeXML) float64 {
+	size := extractFontSizeFromShape(shape)
+	if size <= 0 {
+		size = 2400
+	}
+	return float64(size) / 100
+}
+
+// subtitleOneLinePrefix is the longest whole-word start of text that holds on
+// one line in shape's width, "" when not even the first word does.
+func subtitleOneLinePrefix(shape *shapeXML, text, fontName string) string {
+	words := strings.Fields(strings.ReplaceAll(text, nbsp, " "))
+	for n := len(words) - 1; n >= 1; n-- {
+		candidate := strings.Join(words[:n], " ")
+		if subtitleLines(shape, candidate, fontName) <= 1 {
+			return strings.TrimRight(candidate, ",;:")
+		}
+	}
+	return ""
+}
+
 // fitTitleSlideSubtitle prepares a title / closing subtitle before it is
 // populated: date tokens are kept together, and a subtitle that would wrap in
 // a placeholder narrower than the slide's title is widened to the title's
@@ -105,7 +127,8 @@ func (ctx *singlePassContext) fitTitleSlideSubtitle(shapes []shapeXML, content [
 			}
 		}
 		if lines > 1 {
-			ctx.emitFitFinding(patterns.SubtitleWraps(slidepath.ContentIndex(slideIndex, j), slideIndex+1, lines))
+			font := ctx.themeForLayout(layoutID).bodyFont
+			ctx.emitFitFinding(patterns.SubtitleWraps(slidepath.ContentIndex(slideIndex, j), slideIndex+1, lines, subtitlePt(sub), subtitleOneLinePrefix(sub, text, font)))
 		}
 	}
 	if out == nil {

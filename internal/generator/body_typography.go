@@ -529,9 +529,11 @@ func NewBodySizeFinding(path string, sourceHPt, baseHPt int, policy BodySizePoli
 		return nil
 	}
 	action := "info"
-	message := fmt.Sprintf("template body size %.1fpt normalised to %.1fpt for content density", float64(sourceHPt)/100, float64(baseHPt)/100)
+	// Worded as what the slide gets, not as a change to the template: the
+	// layout keeps its own body size, this slide's text is set for its content.
+	message := fmt.Sprintf("body text normalised to %.1fpt for this slide's content density; the template's body size (%.1fpt) is unchanged and no edit is needed", float64(baseHPt)/100, float64(sourceHPt)/100)
 	if sourceHPt == 0 {
-		message = fmt.Sprintf("unresolved template body size normalised to %.1fpt for content density", float64(baseHPt)/100)
+		message = fmt.Sprintf("body text normalised to %.1fpt for this slide's content density; no edit is needed", float64(baseHPt)/100)
 	}
 	var fix *patterns.FixSuggestion
 	if offTarget {

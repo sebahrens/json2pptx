@@ -80,6 +80,12 @@ func AllDescribableCodes() []string {
 	return out
 }
 
+// StripNamespace is the code as render_deck_spec and generate report it: the
+// finding code without its "<NS>." prefix. validate_deck_spec reports the same
+// code, so one finding has one name on every surface; describe_finding
+// resolves the prefixed form as well.
+func StripNamespace(code string) string { return stripNamespacePrefix(code) }
+
 // stripNamespacePrefix removes a leading "<NS>." when NS is one of the declared
 // finding namespaces. Non-namespace dotted prefixes (e.g. "chart.") are left
 // intact so they reach the patterns registry verbatim.
