@@ -236,12 +236,30 @@ type statHeroSizes struct {
 }
 
 // statHeroFit sizes the stack to the pattern's area. On the whole content
-// area the default sizes fit, so a full-slide stat-hero is unchanged.
+// area the default sizes fit, so a full-slide stat-hero is unchanged. A figure
+// of several words ("EUR 11.2M") is kept on one line when some size at or above
+// the figure floor allows it: "EUR / 11.2M" over two lines reads as two
+// numbers, and only a figure that cannot be one line wraps between its words.
 func statHeroFit(ctx ExpandContext, v *StatHeroValues, ovr *StatHeroOverrides, accent string) statHeroSizes {
+	if strings.Contains(strings.TrimSpace(v.Value), " ") {
+		if sz := statHeroFitMode(ctx, v, ovr, accent, true); sz.fits && sz.value >= statHeroMinValuePt {
+			return sz
+		}
+	}
+	return statHeroFitMode(ctx, v, ovr, accent, false)
+}
+
+// statHeroFitMode is statHeroFit with the figure either held to one line
+// (whole) or free to wrap between its words.
+func statHeroFitMode(ctx ExpandContext, v *StatHeroValues, ovr *StatHeroOverrides, accent string, whole bool) statHeroSizes {
 	w, h := contentAreaPt(ctx)
 	fonts := ctx.themeFonts()
+	unbroken := statHeroValueUnbroken
+	if whole {
+		unbroken = statHeroValueOneLine
+	}
 	fits := func(s statHeroSizes) bool {
-		return statHeroValueUnbroken(ctx.Theme.BodyFont, v.Value, s.value, w-2*defaultShapeInsetLRPt) &&
+		return unbroken(ctx.Theme.BodyFont, v.Value, s.value, w-2*defaultShapeInsetLRPt) &&
 			writtenFitsAt(fonts, statHeroTextJSON(v, accent, s), w, h)
 	}
 	type stage struct {
@@ -306,8 +324,18 @@ func statHeroFit(ctx ExpandContext, v *StatHeroValues, ovr *StatHeroOverrides, a
 // line at sizePt in a box widthPt wide: "$2.4B" shrinks rather than wrapping
 // to "$2.4 / B".
 func statHeroValueUnbroken(font, value string, sizePt, widthPt float64) bool {
+	return statHeroTokensUnbroken(font, strings.Fields(value), sizePt, widthPt)
+}
+
+// statHeroValueOneLine reports whether the whole figure, spaces included, sits
+// on one line.
+func statHeroValueOneLine(font, value string, sizePt, widthPt float64) bool {
+	return statHeroTokensUnbroken(font, []string{strings.Join(strings.Fields(value), " ")}, sizePt, widthPt)
+}
+
+func statHeroTokensUnbroken(font string, words []string, sizePt, widthPt float64) bool {
 	widthPt = textfit.AtomicTokenWidthPt(font, widthPt)
-	for _, word := range strings.Fields(value) {
+	for _, word := range words {
 		if measuredLines(word, font, true, sizePt, widthPt) > 1 {
 			return false
 		}

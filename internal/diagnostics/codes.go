@@ -209,6 +209,10 @@ const (
 	// CodeSemanticExhibitAvailable is the info finding saying a table or list
 	// has the structure of a kind that draws it, with the slide as fix.params.
 	CodeSemanticExhibitAvailable Code = "SEMANTIC_EXHIBIT_AVAILABLE"
+	// CodeSemanticSplitAvailable is the info finding saying a slide's content
+	// proves one message with two views, with the regions slide as fix.params
+	// (go-slide-creator-lfvmz).
+	CodeSemanticSplitAvailable Code = "SEMANTIC_SPLIT_AVAILABLE"
 	// CodeSemanticTitleCount is the info finding saying a count word in a
 	// title differs from the length of the slide list it names.
 	CodeSemanticTitleCount Code = "SEMANTIC_TITLE_COUNT"
@@ -340,6 +344,7 @@ func AllCodes() []Code {
 		CodeSemanticImageMissing,
 		CodeSemanticLayoutRoute,
 		CodeSemanticExhibitAvailable,
+		CodeSemanticSplitAvailable,
 		CodeSemanticTitleCount,
 		CodeSemanticRhythmMonotony,
 		CodeSemanticRhythmDensity,

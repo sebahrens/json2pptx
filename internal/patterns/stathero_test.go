@@ -101,6 +101,16 @@ func TestStatHeroSizesToItsCell(t *testing.T) {
 		t.Errorf("wide figure in a narrow cell kept %.0fpt", got)
 	}
 
+	// A figure of several words stays on one line while a size at or above the
+	// figure floor allows it: "EUR / 11.2M" over two lines reads as two numbers
+	// (go-slide-creator-lfvmz).
+	spaced := &StatHeroValues{Value: "EUR 11.2M", Label: "Op-risk losses 2025"}
+	grid = mustExpand(t, p, cell(284, 254), spaced, nil)
+	tb, _ = shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)
+	if got := float64(tb.Paragraphs[0].Runs[0].FontSize) / 100; got < statHeroMinValuePt || !statHeroValueOneLine("", spaced.Value, got, 284-2*defaultShapeInsetLRPt) {
+		t.Errorf("EUR 11.2M in a 284pt cell is %.0fpt and wraps between its words", got)
+	}
+
 	// Authored sizes are kept.
 	grid = mustExpand(t, p, cell(290, 120), v, &StatHeroOverrides{ValueSize: 60})
 	tb, _ = shapegrid.ResolveTextInput(grid.Rows[0].Cells[0].Shape.Text)

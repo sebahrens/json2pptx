@@ -39,7 +39,12 @@ func applyRegionSeams(grid *deckinput.ShapeGridInput, builds []regionBuild, body
 	if explicit && gap == 0 {
 		gap = 0.000001
 	}
-	divider, _ := body["divider"].(bool)
+	// A rule between the exhibit and the narrow side is what makes the split read
+	// as one structure; it is on unless the author sets divider: false.
+	divider := true
+	if v, set := body["divider"].(bool); set {
+		divider = v
+	}
 	leaves := make(map[*deckinput.GridCellInput]bool, len(builds))
 	for _, b := range builds {
 		leaves[b.cell] = true
