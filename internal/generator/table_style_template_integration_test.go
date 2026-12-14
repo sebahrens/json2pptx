@@ -5,6 +5,7 @@ import (
 	"context"
 	"image"
 	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/render"
@@ -12,6 +13,9 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
+
+// accentFillRE matches a header filled with a theme accent.
+var accentFillRE = regexp.MustCompile(`<a:solidFill><a:schemeClr val="accent[1-6]"/>`)
 
 // A resolver unit test can pass while the generator still sends nil to
 // PopulateTableInShape. Exercise the full output path on every available
@@ -44,7 +48,10 @@ func TestGenerateTableUsesTemplateDefaultStyle(t *testing.T) {
 				t.Errorf("rendered table does not reference template default %s", wantGUID)
 			}
 			frame := tableFrameFromSlide(t, slide)
-			filled := bytes.Contains(frame, []byte(`<a:solidFill><a:schemeClr val="accent1"/>`))
+			// The engine-default header carries the template's primary fill: accent1
+			// where it carries white text, else the first accent that does
+			// (go-slide-creator-qslw4).
+			filled := accentFillRE.Match(frame)
 			bold := bytes.Contains(frame, []byte(`b="1"`))
 			if defined && (filled || bold) {
 				t.Errorf("explicit header styling overrides a real template table style: fill=%t bold=%t", filled, bold)

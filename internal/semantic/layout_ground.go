@@ -1,12 +1,10 @@
 package semantic
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
-	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -59,18 +57,9 @@ func UnifyDeckGround(result *CompileResult, input *deckinput.PresentationInput, 
 	if target == "" {
 		return 0
 	}
-	moved := moveBodyToGround(body, target, input, analysis)
-	if moved > 0 {
-		result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
-			Code:     string(diagnostics.CodeSemanticLayoutRoute),
-			Path:     "/slides",
-			Severity: diagnostics.SeverityInfo,
-			Message: fmt.Sprintf("%d slide(s) moved to the same-named layout on the deck's page colour %s so the deck reads on one ground; a slide's `layout` keeps its own",
-				moved, target),
-			Details: map[string]any{"route": "ground-unified", "ground": target, "slides": moved},
-		})
-	}
-	return moved
+	// No finding: the move is a default the agent did not choose and cannot act
+	// on (go-slide-creator-qslw4).
+	return moveBodyToGround(body, target, input, analysis)
 }
 
 type groundSlide struct {

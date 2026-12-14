@@ -26,6 +26,29 @@ func breadthDeck(t *testing.T, n int) (*deckinput.PresentationInput, *CompileRes
 	return input, result
 }
 
+// onLightGround gives every layout of the fixture a white page: the breadth
+// finding offers only plain light layouts (go-slide-creator-qslw4).
+func onLightGround(a *types.TemplateAnalysis) {
+	for i := range a.Layouts {
+		if a.Layouts[i].BackgroundHex == "" && !a.Layouts[i].BackgroundUnknown {
+			a.Layouts[i].BackgroundHex = "#FFFFFF"
+		}
+	}
+}
+
+// slidesOn puts every slide of the deck on the layout.
+func slidesOn(input *deckinput.PresentationInput, id string) {
+	for i := range input.Slides {
+		input.Slides[i].LayoutID = id
+	}
+}
+
+// titleOnlyLayout is a plain title-only layout with geometry.
+func titleOnlyLayout(id, name string) types.LayoutMetadata {
+	return types.LayoutMetadata{ID: id, Name: name, BackgroundHex: "#FFFFFF",
+		Placeholders: []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle, Bounds: drawnBox(450000, 300000, 8200000, 900000)}}}
+}
+
 func breadthFindings(result *CompileResult) []diagnostics.Diagnostic {
 	return findingsWithCode(result.Diagnostics, diagnostics.CodeSemanticLayoutBreadthNarrow)
 }
@@ -35,16 +58,22 @@ func breadthFindings(result *CompileResult) []diagnostics.Diagnostic {
 // several unused content layouts gets an info finding naming up to three
 // slides, the layout each would take and the field to set.
 func TestLayoutBreadthNamesUnusedLayoutsForANarrowDeck(t *testing.T) {
-	a := implicitFixture()
-	a.Layouts = append(a.Layouts,
-		implicitLayout1("slideLayout10", "Title Only"),
-		implicitLayout1("slideLayout11", "Title Only Brand"),
-	)
+	a := drawnFixture()
+	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], titleOnlyLayout("slideLayout10", "Title Only"), titleOnlyLayout("slideLayout11", "Title Only Brand"))
+	onLightGround(a)
 	input, result := breadthDeck(t, 8)
+	slidesOn(input, "slideLayout10")
 	NoteNarrowLayoutBreadth(result, input, a)
 	got := breadthFindings(result)
 	if len(got) != 1 {
 		t.Fatalf("want one %s, got %+v", diagnostics.CodeSemanticLayoutBreadthNarrow, result.Diagnostics)
+	}
+	// Never a twin of the layout the slide sits on: "Title Only Brand" is the
+	// same page structure as "Title Only", so it is not a suggestion.
+	for _, name := range namedBreadthLayouts(result) {
+		if name == "Title Only Brand" {
+			t.Errorf("proposed %q, a structural twin of the layout the slide is on", name)
+		}
 	}
 	d := got[0]
 	if d.Severity != diagnostics.SeverityInfo {
@@ -97,14 +126,16 @@ func TestLayoutBreadthStaysQuietWhenThereIsNothingToSay(t *testing.T) {
 // where the template has artwork. The finding also says the named slide could
 // use the layout, not that it sits there.
 func TestLayoutBreadthDoesNotOfferPictureBackgroundLayouts(t *testing.T) {
-	a := implicitFixture()
-	plain := implicitLayout1("slideLayout10", "Title Only")
-	photo := implicitLayout1("slideLayout11", "Title Only Photo")
-	photo.BackgroundUnknown = true
-	busy := implicitLayout1("slideLayout12", "Title Only Busy")
+	a := drawnFixture()
+	plain := titleOnlyLayout("slideLayout10", "Title Only")
+	photo := titleOnlyLayout("slideLayout11", "Title Only Photo")
+	photo.BackgroundHex, photo.BackgroundUnknown = "", true
+	busy := titleOnlyLayout("slideLayout12", "Title Only Busy")
 	busy.BusyBackground = true
-	a.Layouts = append(a.Layouts, plain, implicitLayout1("slideLayout13", "Title Only Two"), implicitLayout1("slideLayout14", "Title Only Three"), photo, busy)
+	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], plain, photo, busy)
+	onLightGround(a)
 	input, result := breadthDeck(t, 8)
+	slidesOn(input, "slideLayout10")
 	NoteNarrowLayoutBreadth(result, input, a)
 	if len(breadthFindings(result)) != 1 {
 		t.Fatalf("want the finding on the plain layouts, got %+v", result.Diagnostics)

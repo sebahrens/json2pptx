@@ -157,6 +157,7 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		}
 	}
 	taken := map[string]bool{}
+	takenShape := map[string]bool{}
 	catalog := KindLayoutCatalogFor(analysis)
 	var out []breadthProposal
 	for _, i := range body {
@@ -167,13 +168,18 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		if kind == string(KindRawJSON2pptx) || declined[ir.slidePath(i)] {
 			continue
 		}
+		cur := currentSlideLayout(input.Slides[i].LayoutID, analysis)
 		pick := func(names []string, accepts func(name string) bool) (string, bool) {
 			for _, name := range names {
 				lm := templateLayoutNamed(analysis, name)
 				if lm == nil || lm.Synthesized || used[lm.ID] || taken[lm.ID] || layoutNeverChosen(lm) || framingLayout(lm) || unverifiableBackground(lm) || !accepts(name) {
 					continue
 				}
+				if !differsInRole(lm, cur, takenShape) {
+					continue
+				}
 				taken[lm.ID] = true
+				takenShape[layoutSignature(lm)] = true
 				return name, true
 			}
 			return "", false
@@ -194,6 +200,39 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		}
 	}
 	return out
+}
+
+// currentSlideLayout is the template layout the slide sits on after the
+// binders ran (a canonical name resolved), nil while the engine still picks.
+func currentSlideLayout(id string, analysis *types.TemplateAnalysis) *types.LayoutMetadata {
+	if id == "" {
+		return nil
+	}
+	if resolved, ok := layout.ResolveCanonicalLayoutID(id, analysis.Layouts); ok {
+		id = resolved
+	}
+	return templateLayoutByID(analysis, id)
+}
+
+// differsInRole reports whether proposing lm to a slide on cur is worth saying
+// (go-slide-creator-qslw4): the layout must be a plain light page like the one
+// the slide sits on (a dark or tinted twin would break the deck's one ground),
+// and its placeholders must differ in structure from the current layout and
+// from every layout already proposed (a Title Only twin of a Title Only layout
+// changes nothing the agent can see).
+func differsInRole(lm, cur *types.LayoutMetadata, proposed map[string]bool) bool {
+	if !groundIsPlainLight(lm) {
+		return false
+	}
+	if cur != nil {
+		if k := groundKey(cur); k != "" && groundKey(lm) != k {
+			return false
+		}
+		if layoutSignature(lm) == layoutSignature(cur) {
+			return false
+		}
+	}
+	return !proposed[layoutSignature(lm)]
 }
 
 // framingLayout reports a cover, section divider or closing layout: it opens,

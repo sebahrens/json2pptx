@@ -114,20 +114,37 @@ func NestedPeerScope(input *jsonschema.ShapeGridInput, cells []shapegrid.Resolve
 // at the size it is written (go-slide-creator-7ophx). The result carries the
 // scope of this grid's own nested grids in turn.
 func ResolveGridForStructural(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, peers ...*shapegrid.PeerScope) *shapegrid.ResolveResult {
+	// A nested grid the fit pass already fitted (FitStructural ran on its
+	// slide's block) is read as fitted, as generation writes it.
+	if len(peers) > 0 && overrideBounds != nil && zone == nil && FitTreeForced() {
+		if res := lookupFitted(grid, *overrideBounds); res != nil {
+			return res
+		}
+	}
+	sgGrid, result := resolveStructural(grid, overrideBounds, zone, slideWidth, slideHeight, peers...)
+	if result != nil && sgGrid.FitTree {
+		FitStructural(grid, sgGrid, result, result.SubGridPeers, slideWidth, slideHeight)
+	}
+	return result
+}
+
+// resolveStructural is ResolveGridForStructural's resolution: the grid it ran
+// on and the result, both nil when the DTO does not make a valid grid.
+func resolveStructural(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, peers ...*shapegrid.PeerScope) (*shapegrid.Grid, *shapegrid.ResolveResult) {
 	sgGrid := StructuralGrid(grid, overrideBounds, zone, slideWidth, slideHeight)
 	if sgGrid == nil {
-		return nil
+		return nil, nil
 	}
 	if len(peers) > 0 {
 		sgGrid.Peers = peers[0]
 	}
 	result, err := shapegrid.Resolve(sgGrid, pptx.NewShapeIDAllocator(nil))
 	if err != nil {
-		return nil
+		return nil, nil
 	}
 	FillDefaultFitImages(result, DefaultFitImageSpecs(grid.Rows, sgGrid.Rows))
 	result.SubGridPeers = shapegrid.MergePeerScopes(sgGrid.Peers, NestedPeerScope(grid, result.Cells, slideWidth, slideHeight))
-	return result
+	return sgGrid, result
 }
 
 // StructuralGrid builds the shapegrid.Grid ResolveGridForStructural resolves,
@@ -182,6 +199,7 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		sgGrid.ComposeBand = ScalesToBand(grid)
 		sgGrid.ComposeBandSquare = sgGrid.ComposeBand && BandScalesToSquare(grid)
 		sgGrid.ComposeZoom = ZoomsSlideBlock(grid)
+		sgGrid.FitTree = FitTreeForced()
 	}
 	sgGrid.KeepTextSizes = grid.KeepTextSizes
 	SetGridScale(sgGrid, grid, slideWidth, slideHeight)

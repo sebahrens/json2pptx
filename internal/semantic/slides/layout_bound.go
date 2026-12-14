@@ -43,6 +43,11 @@ type KindLayout struct {
 	// Implicit marks a layout derived from the template's placeholders, not
 	// bound by a layout_hints entry.
 	Implicit bool
+	// TwoUp marks an implicit layout the template itself builds for two side
+	// by side views (tagged two-column, or a Two Content layout) with a text
+	// placeholder per view: a two-column comparison sits on it by default
+	// (go-slide-creator-qslw4).
+	TwoUp bool
 	// Mapped marks a layout the deck's meta.layout_map steers the kind to: a
 	// slide that does not fit it is a warning the author can act on.
 	Mapped bool
