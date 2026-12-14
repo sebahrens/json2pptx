@@ -754,6 +754,7 @@ func PatternExpansionGeometry(slide deckinput.SlideInput, layouts []types.Layout
 		geom.Zone = ReserveTakeawayBand(GridGeometry{Zone: GridToContentZone(rhythmGrid), LayoutID: layoutID}, probe, layouts).Zone
 		geom.OverrideBounds = nil
 		geom = reserveGridSideDecor(geom, probe, layouts, slideWidth, slideHeight)
+		geom = reserveGridCornerArt(geom, probe, layouts)
 		geom = reserveCanvas(geom, probe, layouts)
 	}
 	geom = reserveCanvasHeadline(geom, probe, layouts, slideWidth, slideHeight)
@@ -887,6 +888,77 @@ func reserveDisclosureGridZone(layout *types.LayoutMetadata, zone *shapegrid.Con
 	if zone.TitleBottom > zone.FooterTop {
 		zone.TitleBottom = zone.FooterTop
 	}
+}
+
+// cornerArtMaxSharePct is the largest share of the slide a picture may cover
+// and still be a logo or badge the content zone steps around; a larger one is
+// a backdrop or a side panel, which other rules handle.
+const cornerArtMaxSharePct = 12
+
+// reserveGridCornerArt keeps the content zone clear of a logo or badge the
+// layout or master draws over it (go-slide-creator-qoirm: a university mark
+// over the bottom-right of a drawn exhibit). Side panels are carved by
+// reserveGridSideDecor; this handles the small picture that sits in the zone's
+// corner: the zone gives up whichever edge strip costs it the least area.
+func reserveGridCornerArt(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata) GridGeometry {
+	if g.Zone == nil || g.Zone.SlideWidth <= 0 || g.Zone.SlideHeight <= 0 {
+		return g
+	}
+	id := g.LayoutID
+	if id == "" {
+		id = slide.LayoutID
+	}
+	layout := template.FindLayout(layouts, id)
+	if layout == nil || slide.FullFrame {
+		return g
+	}
+	z := *g.Zone
+	gap := int64(GridChromeGapPt * types.EMUPerPoint)
+	changed := false
+	art := append(append([]types.DecorRegion{}, layout.PictureRegions...), layout.ArtRegions...)
+	for _, r := range art {
+		if r.Width <= 0 || r.Height <= 0 || r.Width*r.Height*100 > z.SlideWidth*z.SlideHeight*cornerArtMaxSharePct {
+			continue
+		}
+		ox := min(z.RightEdge, r.X+r.Width) - max(z.LeftMargin, r.X)
+		oy := min(z.FooterTop, r.Y+r.Height) - max(z.TitleBottom, r.Y)
+		if ox <= 0 || oy <= 0 {
+			continue
+		}
+		w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
+		rightCost, bottomCost := int64(-1), int64(-1)
+		if r.X >= z.LeftMargin+w/2 {
+			rightCost = (z.RightEdge - r.X + gap) * h
+		}
+		if r.Y >= z.TitleBottom+h/2 {
+			bottomCost = (z.FooterTop - r.Y + gap) * w
+		}
+		switch {
+		case rightCost >= 0 && (bottomCost < 0 || rightCost <= bottomCost):
+			z.RightEdge = r.X - gap
+			z.SideDecor = true
+		case bottomCost >= 0:
+			z.FooterTop = r.Y - gap
+		default:
+			continue
+		}
+		changed = true
+	}
+	if !changed || z.RightEdge-z.LeftMargin <= 0 || z.FooterTop-z.TitleBottom <= 0 {
+		return g
+	}
+	g.Zone = &z
+	if g.OverrideBounds != nil {
+		b := *g.OverrideBounds
+		if b.X+b.CX > z.RightEdge && b.X < z.RightEdge {
+			b.CX = z.RightEdge - b.X
+		}
+		if b.Y+b.CY > z.FooterTop && b.Y < z.FooterTop {
+			b.CY = z.FooterTop - b.Y
+		}
+		g.OverrideBounds = &b
+	}
+	return g
 }
 
 // reserveGridSideDecor applies the same master/layout side-art exclusion as
@@ -1126,6 +1198,7 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 	g = ReserveTakeawayBand(g, slide, layouts)
 	g = reserveCanvasHeadline(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveGridSideDecor(g, slide, layouts, slideWidth, slideHeight)
+	g = reserveGridCornerArt(g, slide, layouts)
 	return reserveTitleTextEdge(g, slide, layouts)
 }
 

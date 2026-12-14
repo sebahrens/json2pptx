@@ -18,7 +18,7 @@ import (
 // slide of a bindable kind, or a template that binds none, is left untouched
 // and the template is not even opened.
 func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions) {
-	if input == nil || cr == nil || cr.IR == nil || !(hasBindableKind(cr.IR) || hasNamedLayout(cr.IR) || len(cr.IR.LayoutMap) > 0 || len(cr.IR.Slides) >= semantic.LayoutBreadthMinSlides) {
+	if input == nil || cr == nil || cr.IR == nil || !(hasBindableKind(cr.IR) || hasNamedLayout(cr.IR) || len(cr.IR.LayoutMap) > 0 || len(cr.IR.Slides) >= semantic.LayoutBreadthMinSlides || hasDrawnInput(input)) {
 		return
 	}
 	path, cleanup, err := runnerTemplatePath(input.Template, opts)
@@ -38,6 +38,8 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	catalog := semantic.ApplyLayoutMap(cr, semantic.KindLayoutCatalogFor(analysis), analysis)
 	semantic.BindKindLayoutsOn(cr, input, catalog, analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)
+	semantic.BindDefaultNativeLayouts(cr, input, analysis)
+	semantic.UnifyDeckGround(cr, input, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	// The breadth note is for a template the caller brought: on a shipped
 	// template the kinds already reach every layout the engine can use, so
@@ -49,6 +51,16 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	// the deck-level source default is applied to it here: a native table or
 	// chart cites meta.source like the drawn exhibit it stands in for.
 	applyDeckSourceDefault(input)
+}
+
+// hasDrawnInput reports a slide a pattern, shape grid or composition draws.
+func hasDrawnInput(input *PresentationInput) bool {
+	for i := range input.Slides {
+		if s := &input.Slides[i]; s.Pattern != nil || s.ShapeGrid != nil || s.Compose != nil {
+			return true
+		}
+	}
+	return false
 }
 
 func hasBindableKind(ir *semantic.DeckIR) bool {
