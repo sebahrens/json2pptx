@@ -184,6 +184,11 @@ type ExpandContext struct {
 	// CanvasBands are the tones of a gradient / picture background, top to
 	// bottom; the page is judged against the lightest one under the content.
 	CanvasBands []types.BackgroundBand
+	// FitTree is true when the expanded grid will be fitted by the post-layout
+	// fit pass (shapegrid.FitTree). A pattern then leaves peer text at its
+	// preferred size, with no per-cell "compact" pin: one global scale keeps
+	// peers equal. False (the default) keeps today's pins and bytes.
+	FitTree bool
 }
 
 // themeFonts returns the theme typefaces the writer resolves a shape's text
@@ -292,6 +297,46 @@ type BannerSpec struct {
 	Text     string `json:"text"`
 	Emphasis string `json:"emphasis,omitempty"` // "bold", "italic", "bold-italic" (default: bold)
 	Accent   string `json:"accent,omitempty"`   // scheme ref, e.g. "accent1" (default: accent1)
+}
+
+// ---------------------------------------------------------------------------
+// FitPolicyProvider: optional interface for the post-layout fit pass
+// ---------------------------------------------------------------------------
+
+// FitPolicyProvider is an optional interface a pattern implements to say how
+// far the fit pass (shapegrid.FitTree) may touch its grid when the pattern is
+// the slide's block. A pattern without it is shapegrid.FitFull.
+type FitPolicyProvider interface {
+	FitPolicy() shapegrid.FitPolicy
+}
+
+// FitPolicyOf is the fit policy of p as a slide's block: its own FitPolicy(),
+// else FitNone for the spectrum band (a table-driven pattern with no type of
+// its own), else FitFull.
+func FitPolicyOf(p Pattern) shapegrid.FitPolicy {
+	if fp, ok := p.(FitPolicyProvider); ok {
+		return fp.FitPolicy()
+	}
+	if p.Name() == "spectrum" {
+		return shapegrid.FitNone
+	}
+	return shapegrid.FitFull
+}
+
+// FitPolicyForNested is the policy of a pattern expanded into a cell of a
+// larger block (a compose segment, a regions cell): a supporting band is not
+// alone on its slide there, so it keeps its own geometry (FitNone), whatever
+// it asks for as a slide's block.
+func FitPolicyForNested(p Pattern) shapegrid.FitPolicy {
+	if _, band := bandNested[p.Name()]; band {
+		return shapegrid.FitNone
+	}
+	return FitPolicyOf(p)
+}
+
+// bandNested names the supporting bands (gridgeom.SupportingBandPatterns).
+var bandNested = map[string]struct{}{
+	"spectrum": {}, "process-flow-compact": {}, "kpi-inline": {}, "before-after-compact": {},
 }
 
 // ---------------------------------------------------------------------------

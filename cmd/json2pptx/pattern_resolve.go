@@ -116,6 +116,8 @@ func expandPatternAt(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.
 	// leaving the lower half of the slide empty. A pattern may opt out by
 	// setting vertical_align itself ("top" / "stretch").
 	patterns.ApplyGridDefaults(grid)
+	patterns.ReleasePeerPins(expandCtx, p.Name, grid)
+	patterns.PinAuthoredSizes(expandCtx, overrides, grid)
 	applyPatternVerticalAlign(p, grid)
 	// Peer cards on light accents become a tint + accent rule instead of a
 	// wall of solid colour; runs before the ink fix so the text darkens.
@@ -517,7 +519,39 @@ func expandPatternInCell(cell *jsonschema.GridCellInput, ctx patterns.ExpandCont
 	}
 	cell.Pattern = nil
 	cell.Grid = expanded
+	if pat, ok := reg.Get(pi.Name); ok && expanded != nil && expanded.Bounds == nil {
+		// Not alone on the slide: a supporting band keeps its own geometry.
+		stampFitPolicy(expanded, patterns.FitPolicyForNested(pat))
+	}
 	return nil
+}
+
+// stampFitPolicy records on grid how far the fit pass may touch it
+// (jsonschema.ShapeGridInput.FitPolicy); FitFull is the empty default.
+func stampFitPolicy(grid *jsonschema.ShapeGridInput, policy shapegrid.FitPolicy) {
+	switch policy {
+	case shapegrid.FitTypeOnly:
+		grid.FitPolicy = "type-only"
+	case shapegrid.FitNone:
+		grid.FitPolicy = "none"
+	default:
+		grid.FitPolicy = ""
+	}
+}
+
+// fitPolicyOfInput is the shapegrid.FitPolicy stamped on grid by
+// stampFitPolicy; an unstamped grid is FitFull.
+func fitPolicyOfInput(grid *jsonschema.ShapeGridInput) shapegrid.FitPolicy {
+	if grid == nil {
+		return shapegrid.FitFull
+	}
+	switch grid.FitPolicy {
+	case "type-only":
+		return shapegrid.FitTypeOnly
+	case "none":
+		return shapegrid.FitNone
+	}
+	return shapegrid.FitFull
 }
 
 func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, parentBounds pptx.RectEmu, slideBlock bool) (map[[2]int]pptx.RectEmu, error) {
@@ -549,6 +583,7 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 		ColRule: grid.ColRule, BodyPt: max(grid.BodyPt, ctx.TemplateBodyPt()),
 		Bounds: bounds, TypeScale: grid.TypeScale, Columns: cols, Rows: rows, ColGap: colGap, RowGap: rowGap, VAlign: align, GrowFill: grid.GrowFill,
 		Compose: slideBlock && composesSlideBlock(grid), ComposeGrow: slideBlock && growsLoneRow(grid), ComposeBand: slideBlock && scalesToBand(grid), ComposeBandSquare: slideBlock && scalesToBand(grid) && bandScalesToSquare(grid), ComposeZoom: slideBlock && zoomsSlideBlock(grid), KeepTextSizes: grid.KeepTextSizes,
+		FitPolicy: fitPolicyOfInput(grid),
 	}
 	setGridScale(scaled, grid, ctx.SlideWidth, ctx.SlideHeight)
 	resolved, err := shapegrid.Resolve(scaled, pptx.NewShapeIDAllocator(nil))
