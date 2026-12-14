@@ -281,9 +281,32 @@ exceptions beside it, in `<name>.test-exceptions.json` (read by
 `known_broken` is consulted by the theme-corpus gates (the category is the gate's
 name, as in `themeCorpusKnownBroken`); `skip_tests` by tests that call
 `testutil.SkipIfTemplateExcepted` (a test name or any parent of the running one);
-`size_pins` is for a corpus test that pins a measured value per template. The
-sha256-keyed conformance and text-fit allow-lists still live in
-`internal/template/testdata/` and `cmd/json2pptx/testdata/`.
+`size_pins` is for a corpus test that pins a measured value per template.
+
+The sha256-keyed allow-lists (conformance, canonical placeholders, theme corpus,
+text fit) live in `internal/template/testdata/` and `cmd/json2pptx/testdata/`.
+A downstream user adds entries without editing them: `JSON2PPTX_TEST_ALLOWLIST`
+names one or more JSON files (separated like `PATH`) with one section per list,
+each in the schema of the testdata file it extends:
+
+```json
+{
+  "conformance":            {"exceptions": [{"template": "acme.pptx", "sha256": "060a62ff...", "tracking_issue": "ACME-12", "reason": "...", "checks": ["layout contrast"]}]},
+  "theme_corpus":           {"exceptions": [{"template": "acme.pptx", "sha256": "060a62ff...", "tracking_issue": "ACME-12", "reason": "...", "checks": ["layout contrast"]}]},
+  "canonical_placeholders": {"exceptions": []},
+  "text_fit":               {"exceptions": []},
+  "layout_expectations":    {"exceptions": [{"template": "acme.pptx", "sha256": "060a62ff...", "slide_type": "content", "layout_id": "slideLayout2"}]}
+}
+```
+
+A failure message names the sha256 to use (`json2pptx template-check --json <file>`
+prints it too). Entries stay keyed by sha256, so one cannot leak to another
+template, and each list's stale-entry check still fires for an entry that
+matches no template in the corpus. `layout_expectations` replaces pinning a
+layout id for a non-shipped template inside `internal/layout/tie_break_test.go`,
+which asserts determinism and input-order independence for every corpus template
+and the shipped templates' own layout ids. An unreadable file named by the
+variable fails the run.
 `NATIVE_LAYOUT_TEMPLATE_DIR` (absolute) now adds its `*.pptx` files to the
 native-layout corpus instead of replacing it.
 

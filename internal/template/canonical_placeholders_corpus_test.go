@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -262,6 +263,7 @@ func loadCanonicalAllowlist(t *testing.T) canonicalAllowlist {
 	if err := json.Unmarshal(data, &al); err != nil {
 		t.Fatalf("parse allow-list %s: %v", canonicalAllowlistPath, err)
 	}
+	al.Exceptions = testutil.WithExtraAllowlist(t, testutil.AllowlistCanonical, al.Exceptions)
 	return al
 }
 

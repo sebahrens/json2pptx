@@ -368,6 +368,7 @@ func loadTextFitAllowlist(t *testing.T) textFitAllowlist {
 	if err := json.Unmarshal(data, &al); err != nil {
 		t.Fatalf("parse text-fit allow-list %s: %v", textFitAllowlistPath, err)
 	}
+	al.Exceptions = testutil.WithExtraAllowlist(t, testutil.AllowlistTextFit, al.Exceptions)
 	return al
 }
 

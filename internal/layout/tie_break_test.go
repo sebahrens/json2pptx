@@ -3,6 +3,7 @@ package layout_test
 import (
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/layout"
@@ -64,7 +65,6 @@ func TestScoreTieBreakPrefersMatchingRole(t *testing.T) {
 		{"modern-yellow", types.SlideTypeSection, "slideLayout2"},
 		{"modern", types.SlideTypeSection, "slideLayout5"},
 		{"modern", types.SlideTypeImage, "slideLayout2"},
-		{"p-style", types.SlideTypeContent, "slideLayout2"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.template+"/"+string(tc.slide), func(t *testing.T) {
@@ -113,5 +113,79 @@ func TestSelectLayoutIgnoresLayoutInputOrder(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// layoutExpectation pins the layout a slide type selects on one template. It is
+// keyed by the template's sha256, so an entry cannot apply to another template,
+// and it comes from the file JSON2PPTX_TEST_ALLOWLIST names (section
+// "layout_expectations"): a downstream template states what it expects without
+// a pin in this file (go-slide-creator-x0zg8).
+type layoutExpectation struct {
+	Template string `json:"template"`
+	SHA256   string `json:"sha256"`
+	// SlideType is a types.SlideType ("content", "section", ...).
+	SlideType string `json:"slide_type"`
+	LayoutID  string `json:"layout_id"`
+}
+
+// TestScoreTieBreakExternalExpectations checks the layout expectations a
+// downstream allow-list file carries. An entry that matches no template in the
+// corpus is stale and fails, like every other sha256-keyed allow-list.
+func TestScoreTieBreakExternalExpectations(t *testing.T) {
+	entries := testutil.WithExtraAllowlist[layoutExpectation](t, testutil.AllowlistLayoutChoices, nil)
+	if len(entries) == 0 {
+		t.Skip("no layout_expectations in " + testutil.AllowlistEnv)
+	}
+	for _, problem := range checkLayoutExpectations(t, entries) {
+		t.Error(problem)
+	}
+}
+
+// checkLayoutExpectations returns what is wrong with each expectation: stale
+// (no template in the corpus has its sha256) or a different layout selected.
+func checkLayoutExpectations(t *testing.T, entries []layoutExpectation) []string {
+	t.Helper()
+	byHash := map[string]string{}
+	for _, name := range tieBreakTemplates() {
+		path := testutil.TemplatePath(name)
+		if _, err := os.Stat(path); err == nil {
+			byHash[testutil.FileSHA256(t, path)] = name
+		}
+	}
+	var problems []string
+	for _, e := range entries {
+		name, ok := byHash[strings.ToLower(e.SHA256)]
+		if !ok {
+			problems = append(problems, "stale layout expectation for "+e.Template+" (sha256 "+e.SHA256+"): no template in the corpus has it")
+			continue
+		}
+		layouts := loadTieBreakLayouts(t, name)
+		slide := types.SlideDefinition{Type: types.SlideType(e.SlideType), Title: "Title"}
+		if got := selectLayoutID(t, layouts, slide, 0); got != e.LayoutID {
+			problems = append(problems, name+" "+e.SlideType+": selected "+got+", want "+e.LayoutID)
+		}
+	}
+	return problems
+}
+
+// An expectation is keyed by sha256: it holds for the template that has it,
+// reports a different layout, and a hash no template has is stale.
+func TestLayoutExpectationsAreKeyedBySHA256(t *testing.T) {
+	path := testutil.TemplatePath("blue-corporate")
+	sha := testutil.FileSHA256(t, path)
+	ok := layoutExpectation{Template: "blue-corporate.pptx", SHA256: sha, SlideType: "content", LayoutID: "slideLayout2"}
+	if p := checkLayoutExpectations(t, []layoutExpectation{ok}); len(p) != 0 {
+		t.Fatalf("a true expectation reported: %v", p)
+	}
+	wrong := ok
+	wrong.LayoutID = "slideLayout99"
+	if p := checkLayoutExpectations(t, []layoutExpectation{wrong}); len(p) != 1 || !strings.Contains(p[0], "selected slideLayout2") {
+		t.Errorf("a wrong expectation: %v", p)
+	}
+	stale := ok
+	stale.SHA256 = strings.Repeat("0", 64)
+	if p := checkLayoutExpectations(t, []layoutExpectation{stale}); len(p) != 1 || !strings.Contains(p[0], "stale") {
+		t.Errorf("an expectation for no template: %v", p)
 	}
 }
