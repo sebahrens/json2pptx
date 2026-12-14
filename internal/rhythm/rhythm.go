@@ -141,6 +141,7 @@ type SlideInfo struct {
 	WithinSlideAccentVariety int     `json:"within_slide_accent_variety"` // distinct accent slots used across cells
 	cellCount                int     // internal: total cells in shape_grid (not serialized)
 	appendix                 bool    // internal: back matter, outside the run checks
+	structural               bool    // internal: title, section, agenda or closing slide; earns nothing toward rhythm
 }
 
 // PatternRun describes a consecutive run of one visual family. Name is the
@@ -341,6 +342,7 @@ func fingerprint(idx int, s Slide) SlideInfo {
 	info.WithinSlideAccentVariety = countDistinctAccents(s)
 	info.cellCount = s.CellCount
 	info.appendix = s.Appendix
+	info.structural = isStructural(s)
 	if info.Motif, _ = slideMotif(s); info.Motif == "" {
 		info.Motif = "none"
 	}
@@ -523,7 +525,17 @@ func visualFamily(name string) string {
 // (ContinuationUnits); the later parts of a continued exhibit extend a run's
 // span without adding to its length.
 func detectPatternRuns(slides []SlideInfo, units []int) []PatternRun {
-	if len(slides) == 0 {
+	// Title, section, agenda and closing slides are navigation, not argument:
+	// they neither form a run nor interrupt one, so a divider between two
+	// look-alike slides earns nothing toward variety. Padding a deck with
+	// dividers to clear the composition gate stops paying.
+	var idx []int
+	for i := range slides {
+		if !slides[i].structural {
+			idx = append(idx, i)
+		}
+	}
+	if len(idx) == 0 {
 		return nil
 	}
 
@@ -543,15 +555,17 @@ func detectPatternRuns(slides []SlideInfo, units []int) []PatternRun {
 	}
 
 	var runs []PatternRun
-	current := PatternRun{Name: visualFamily(slides[0].Pattern), Start: 0, End: 0, Len: 1, members: []int{0}}
-	currentKey := keyOf(0)
+	first := idx[0]
+	current := PatternRun{Name: visualFamily(slides[first].Pattern), Start: first, End: first, Len: 1, members: []int{first}}
+	currentKey := keyOf(first)
+	prev := first
 
-	for i := 1; i < len(slides); i++ {
+	for _, i := range idx[1:] {
 		family := visualFamily(slides[i].Pattern)
 		key := keyOf(i)
 		if key == currentKey {
 			current.End = i
-			if unitOf(i) != unitOf(i-1) {
+			if unitOf(i) != unitOf(prev) {
 				current.Len++
 				current.members = append(current.members, i)
 			}
@@ -562,6 +576,7 @@ func detectPatternRuns(slides []SlideInfo, units []int) []PatternRun {
 			current = PatternRun{Name: family, Start: i, End: i, Len: 1, members: []int{i}}
 			currentKey = key
 		}
+		prev = i
 	}
 	if current.Len >= 2 {
 		runs = append(runs, current)
@@ -578,12 +593,21 @@ func computeRepetitionIndex(slides []SlideInfo) float64 {
 	}
 
 	unique := map[string]bool{}
+	total := 0
 	for _, s := range slides {
+		if s.structural {
+			continue
+		}
+		total++
 		unique[visualFingerprint(s)] = true
 	}
+	if total <= 1 {
+		return 0.0
+	}
 
-	// repetition_index = 1 - (unique_count / total_count)
-	ri := 1.0 - float64(len(unique))/float64(len(slides))
+	// repetition_index = 1 - (unique_count / total_count), over the slides
+	// that carry argument: dividers neither add variety nor repetition.
+	ri := 1.0 - float64(len(unique))/float64(total)
 	return math.Round(ri*100) / 100
 }
 
@@ -618,7 +642,7 @@ func computeDensityCV(slides []SlideInfo) float64 {
 
 	var known []SlideInfo
 	for _, s := range slides {
-		if s.DensitySource != "unknown" && s.DensitySource != "" {
+		if !s.structural && s.DensitySource != "unknown" && s.DensitySource != "" {
 			known = append(known, s)
 		}
 	}
@@ -942,7 +966,7 @@ func computeCompositionScore(r *Result) int {
 	// Penalize very low density variation (all slides same density = monotonous).
 	knownDensity := 0
 	for _, s := range r.PerSlide {
-		if s.DensitySource != "unknown" && s.DensitySource != "" {
+		if !s.structural && s.DensitySource != "unknown" && s.DensitySource != "" {
 			knownDensity++
 		}
 	}

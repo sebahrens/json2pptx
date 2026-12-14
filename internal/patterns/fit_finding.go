@@ -882,16 +882,29 @@ func slideList(slides []int) string {
 }
 
 // SubtitleWraps builds the SUBTITLE_WRAPS info finding (go-slide-creator-9bmaz).
-func SubtitleWraps(path string, slideNum, lines int) FitFinding {
+// fits is the longest whole-word start of the subtitle that holds on one line
+// at the size and width measured ("" when none was found); fontPt the measured
+// size. A renderer that shrinks text to its box can show the subtitle on one
+// line, so the message states what it measured and offers the concrete
+// one-line wording.
+func SubtitleWraps(path string, slideNum, lines int, fontPt float64, fits string) FitFinding {
+	params := map[string]any{
+		"path": path,
+		"hint": "shorten the subtitle to a one-line dateline",
+	}
+	msg := fmt.Sprintf("slide %d: subtitle needs %d lines at %.0fpt even at the title's width", slideNum, lines, fontPt)
+	if fits != "" {
+		params["max_chars"] = len([]rune(fits))
+		params["fits_on_one_line"] = fits
+		params["hint"] = fmt.Sprintf("shorten the subtitle to one line (about %d characters), e.g. %q, or move the rest into the body", len([]rune(fits)), fits)
+		msg += "; " + fmt.Sprint(params["hint"])
+	}
 	return FitFinding{
 		ValidationError: ValidationError{
 			Path:    path,
 			Code:    ErrCodeSubtitleWraps,
-			Message: fmt.Sprintf("slide %d: subtitle wraps onto %d lines even at the title's width", slideNum, lines),
-			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
-				"path": path,
-				"hint": "shorten the subtitle to a one-line dateline",
-			}},
+			Message: msg,
+			Fix:     &FixSuggestion{Kind: "review", Params: params},
 		},
 		Action: "info",
 	}

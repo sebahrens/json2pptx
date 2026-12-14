@@ -110,17 +110,50 @@ var airinessCodes = map[string]bool{
 	patterns.ErrCodeSparsePlaceholder:  true,
 }
 
-// engineChoiceCodes describe what the engine decided (a layout it synthesized
-// because the template lacks one); the author cannot change them in the deck.
-var engineChoiceCodes = map[string]bool{"layout_synthesized": true}
+// engineChoiceCodes describe what the engine decided or noted about its own
+// output (a layout it synthesized because the template lacks one, a placeholder
+// it remapped, a contrast fix it applied, a frame it aligned, a size it
+// normalised): the author cannot change them in the deck, and the result is
+// already what the slide shows. They are informational, never a deduction
+// (decision 1 of the road to 9/10), unless an emitter escalates one to a
+// blocking action.
+var engineChoiceCodes = map[string]bool{
+	"layout_synthesized":   true,
+	"placeholder_remapped": true,
+	"contrast_autofixed":   true,
+	"contrast_predicted":   true,
+	"grid_violation":       true,
+}
+
+// CostsNothingByCode reports a finding code that never lowers the score: the
+// engine's own notes. A gate message that lists "advisories counted" leaves
+// these out, because they are not counted.
+func CostsNothingByCode(code string) bool { return engineChoiceCodes[code] }
+
+// isBackgroundArtworkFlag reports the deck-level CONTENT_OVER_CHROME note for a
+// content slide on a layout whose artwork is spread over the page. It is a
+// property of the layout's bounding artwork, not a measured collision of drawn
+// content with ink, so it names the layout and costs nothing; a measured
+// crossing (a shape over a logo tab) keeps its 25 points.
+func isBackgroundArtworkFlag(f patterns.FitFinding) bool {
+	if f.Code != patterns.ErrCodeContentOverChrome || f.Fix == nil {
+		return false
+	}
+	chrome, _ := f.Fix.Params["chrome"].(string)
+	_, hasLayout := f.Fix.Params["layout"]
+	return hasLayout && strings.HasPrefix(chrome, "background artwork")
+}
 
 // costsNothing reports a finding that must not lower the score: the author
 // cannot act on it without inventing content (an airiness advisory with no
 // executable fix) or at all (the engine's own choice). It still shows in the
 // report (go-slide-creator-rvdsy).
 func costsNothing(f patterns.FitFinding) bool {
+	if isBackgroundArtworkFlag(f) {
+		return f.Action != "refuse" && f.Action != "shrink_or_split"
+	}
 	if engineChoiceCodes[f.Code] {
-		return true
+		return f.Action != "refuse" && f.Action != "shrink_or_split"
 	}
 	return airinessCodes[f.Code] && (f.Fix == nil || !patterns.FixKindIsExecutable(f.Fix.Kind))
 }
@@ -385,8 +418,12 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 		return gate
 	}
 
+	// Every reason that traces to points names the three costliest findings
+	// with their fix, once: the first such reason carries the list.
+	lostOn := scoreLossDetail(ds)
 	if ds.OverallScore < criteria.MinScore && !advisoryOnlySingleSlide(ds, findings, criteria) {
-		gate.Reasons = append(gate.Reasons, fmt.Sprintf("score %d < min_score %d%s", ds.OverallScore, criteria.MinScore, scoreLossDetail(ds)))
+		gate.Reasons = append(gate.Reasons, fmt.Sprintf("score %d < min_score %d%s", ds.OverallScore, criteria.MinScore, lostOn))
+		lostOn = ""
 	}
 
 	var p0, p1, substantiveReviews, takeawayMissing, accentOverload int
@@ -421,7 +458,8 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 		gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d P1 (shrink_or_split) finding(s) exceeds max_p1_findings %d%s", p1, criteria.MaxP1Findings, gateActionCodes(findings, "shrink_or_split")))
 	}
 	if substantiveReviews > 0 {
-		gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d substantive review finding(s) remain (readability, empty content, or contrast)", substantiveReviews))
+		gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d substantive review finding(s) remain (readability, empty content, or contrast)%s", substantiveReviews, lostOn))
+		lostOn = ""
 	}
 	if criteria.RequireTakeawayOnCharts && takeawayMissing > 0 {
 		gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d chart/matrix slide(s) missing takeaway (require_takeaway_on_charts)", takeawayMissing))
@@ -440,8 +478,8 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 	if criteria.MaxProblemSlidesPct > 0 && len(ds.PerSlide) > 0 && ds.Summary.ProblemSlidesCount >= minProblemSlidesForShare {
 		pct := ds.Summary.ProblemSlidesCount * 100 / len(ds.PerSlide)
 		if pct > criteria.MaxProblemSlidesPct {
-			gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d of %d slides carry findings (%d%%) — exceeds max_problem_slides_pct %d",
-				ds.Summary.ProblemSlidesCount, len(ds.PerSlide), pct, criteria.MaxProblemSlidesPct))
+			gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d of %d slides carry findings (%d%%) — exceeds max_problem_slides_pct %d%s",
+				ds.Summary.ProblemSlidesCount, len(ds.PerSlide), pct, criteria.MaxProblemSlidesPct, lostOn))
 		}
 	}
 
@@ -455,9 +493,9 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 // carrying findings pulled the average down (go-slide-creator-1mvzr).
 func scoreLossDetail(ds *DeckScore) string {
 	type loss struct {
-		where  string
-		code   string
-		points int
+		where   string
+		finding ScoreFinding
+		points  int
 	}
 	var losses []loss
 	mean := 0
@@ -465,13 +503,13 @@ func scoreLossDetail(ds *DeckScore) string {
 		mean += ss.Score
 		for _, f := range ss.Findings {
 			if f.Points > 0 {
-				losses = append(losses, loss{fmt.Sprintf("slide %d (index %d)", ss.Index+1, ss.Index), f.Code, f.Points})
+				losses = append(losses, loss{fmt.Sprintf("slide %d (index %d)", ss.Index+1, ss.Index), f, f.Points})
 			}
 		}
 	}
 	for _, f := range ds.DeckFindings {
 		if f.Points > 0 {
-			losses = append(losses, loss{"deck", f.Code, f.Points})
+			losses = append(losses, loss{"deck", f.ScoreFinding, f.Points})
 		}
 	}
 	sort.SliceStable(losses, func(i, j int) bool { return losses[i].points > losses[j].points })
@@ -480,7 +518,11 @@ func scoreLossDetail(ds *DeckScore) string {
 		if i == 3 {
 			break
 		}
-		parts = append(parts, fmt.Sprintf("%s %s -%d", l.where, l.code, l.points))
+		part := fmt.Sprintf("%s %s -%d", l.where, l.finding.Code, l.points)
+		if fix := LossFixText(l.finding); fix != "" {
+			part += ": " + fix
+		}
+		parts = append(parts, part)
 	}
 	if n := len(ds.PerSlide); n > 0 && breadthAdjustedScore(mean/n, ds.Summary.ProblemSlidesCount, n) != mean/n {
 		parts = append(parts, fmt.Sprintf("%d of %d slides carry findings (breadth penalty)", ds.Summary.ProblemSlidesCount, n))
@@ -489,6 +531,46 @@ func scoreLossDetail(ds *DeckScore) string {
 		return ""
 	}
 	return " (lost on: " + strings.Join(parts, "; ") + ")"
+}
+
+// LossFixText is the one-line remedy a score or gate message gives beside a
+// costly finding: the finding's own hint, else its executable fix kind with the
+// parameters that make it applicable, else the first remediation step its code
+// documents. It is never cut: a remedy half-said is worse than none
+// (decision 2 of the road to 9/10).
+func LossFixText(f ScoreFinding) string {
+	if f.Fix != nil {
+		if hint, _ := f.Fix.Params["hint"].(string); hint != "" {
+			return hint
+		}
+		if patterns.FixKindIsExecutable(f.Fix.Kind) {
+			return "apply fix.kind " + f.Fix.Kind + fixParamsText(f.Fix.Params)
+		}
+	}
+	if meta, ok := patterns.GetFindingMeta(f.Code); ok && len(meta.RemediationSteps) > 0 {
+		return meta.RemediationSteps[0]
+	}
+	return ""
+}
+
+// fixParamsText names the scalar parameters of an executable fix, sorted, so a
+// message says "apply fix.kind set_max_height_pct max_height_pct=88".
+func fixParamsText(params map[string]any) string {
+	keys := make([]string, 0, len(params))
+	for k, v := range params {
+		switch v.(type) {
+		case string, bool, int, int64, float64:
+			if k != "path" && k != "hint" {
+				keys = append(keys, k)
+			}
+		}
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	for _, k := range keys {
+		fmt.Fprintf(&b, " %s=%v", k, params[k])
+	}
+	return b.String()
 }
 
 // advisoryOnlySingleSlide reports a one-slide deck whose score is below the
@@ -621,6 +703,14 @@ func compositionGateReason(ds *DeckScore, criteria QualityGateCriteria) string {
 	reason := fmt.Sprintf("composition %d < min_composition_score %d", ds.Composition.Score, criteria.MinCompositionScore)
 	if codes := compositionCodes(ds.Composition); codes != "" {
 		reason += " (" + codes + ")"
+	}
+	// The first rhythm problem, in its own words: they carry the repair (a run
+	// of look-alike slides names the designs to break it with).
+	for _, d := range ds.Composition.Diagnostics {
+		if d.Severity == "warning" && d.Message != "" {
+			reason += ": " + d.Message
+			break
+		}
 	}
 	return reason
 }

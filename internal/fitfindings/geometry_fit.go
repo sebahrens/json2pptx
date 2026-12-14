@@ -178,7 +178,8 @@ func frameFindings(measured *GeomAccumulator, safe pptx.RectEmu, slide *SlideInp
 	// flow SPARSE_SINGLE_ROW_FLOW already names is not reported twice.
 	if geom.Zone != nil && underused == nil && (imbalance == nil || imbalance.Code != patterns.ErrCodeVerticalImbalance) &&
 		DetectSparseSingleRowFlow(input.Slides[si].Pattern, si) == nil {
-		if f := bandOrCeilingFinding(measured.Ink, safe, slide, si, patternName, input.TypeScale, geom.Zone.BodyPt, imbalance != nil); f != nil {
+		renderedPt := typicalTextPt(measured.textSizes) / max(measured.frame, 1)
+		if f := bandOrCeilingFinding(measured.Ink, safe, slide, si, patternName, input.TypeScale, geom.Zone.BodyPt, renderedPt, imbalance != nil); f != nil {
 			findings = append(findings, *f)
 		}
 	}
@@ -1180,14 +1181,14 @@ const wideCeilingEMU = 9601200
 
 // bandOrCeilingFinding is the lower-third finding when the block leaves one,
 // else (with no imbalance finding already on the slide) the ceiling one.
-func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt float64, imbalanced bool) *patterns.FitFinding {
+func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt, renderedPt float64, imbalanced bool) *patterns.FitFinding {
 	if f := lowerBandFinding(ink, safe, slide, si, patternName); f != nil {
 		return f
 	}
 	if imbalanced {
 		return nil
 	}
-	return ceilingUnderfilledFinding(ink, safe, slide, si, patternName, typeScale, bodyPt)
+	return ceilingUnderfilledFinding(ink, safe, slide, si, patternName, typeScale, bodyPt, renderedPt)
 }
 
 // ceilingUnderfilledFinding reports a slide whose content spans under
@@ -1205,7 +1206,7 @@ func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInp
 // slide is placed by the policy on purpose and is not judged here. The fix is
 // executable only where a full-slide twin exists (withFullSlideSwap), so the
 // quality gate counts it only then.
-func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt float64) *patterns.FitFinding {
+func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt, renderedPt float64) *patterns.FitFinding {
 	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] || typeScale == "compact" || (slide != nil && slide.Compose != nil) {
 		return nil
 	}
@@ -1224,26 +1225,43 @@ func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Sli
 		return nil
 	}
 	ceiling := tokens.GrowBodyCeilingPt(typeScale, safe.CX >= wideCeilingEMU, bodyPt)
+	message, hint := ceilingUnderfilledWording(span, ceiling, renderedPt)
+	params := map[string]any{
+		"content_height_pct": math.Round(100 * span),
+		"threshold_pct":      math.Round(100 * CeilingUnderfilledMaxFrac),
+		"type_ceiling_pt":    ceiling,
+		"band_capped_by":     BandCapSource(slide),
+		"hint":               hint,
+	}
+	if renderedPt > 0 {
+		params["rendered_pt"] = round1(renderedPt)
+	}
 	f := &patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Pattern: patternName,
 			Path:    slidepath.Slide(si),
 			Code:    patterns.ErrCodeSlideUnderused,
-			Message: fmt.Sprintf("the content spans %.0f%% of the content area's height with its type already at the ceiling (%.0fpt body, from the template's own body size and the deck's type scale; limit %.0f%%) — the slide reads as a band with air above and below", 100*span, ceiling, 100*CeilingUnderfilledMaxFrac),
-			Fix: &patterns.FixSuggestion{
-				Kind: "add_detail_or_resize",
-				Params: map[string]any{
-					"content_height_pct": math.Round(100 * span),
-					"threshold_pct":      math.Round(100 * CeilingUnderfilledMaxFrac),
-					"type_ceiling_pt":    ceiling,
-					"band_capped_by":     BandCapSource(slide),
-					"hint":               "larger type would not fill it: give the exhibit a companion (a regions or compose slide with a second view), add the item that completes it, or merge the slide with a related one",
-				},
-			},
+			Message: message,
+			Fix:     &patterns.FixSuggestion{Kind: "add_detail_or_resize", Params: params},
 		},
 		Action: "review",
 	}
 	return withFullSlideSwap(f, slide, patternName)
+}
+
+// ceilingUnderfilledWording words the ceiling finding by what the slide renders.
+// "Already at the ceiling" is claimed only when the measured type is within a
+// step of it; a slide whose type is smaller is told its size and that shorter
+// items let the type step up, so the message never says the type is maxed out
+// when it is not.
+func ceilingUnderfilledWording(span, ceiling, renderedPt float64) (message, hint string) {
+	if renderedPt > 0 && renderedPt < ceiling*0.9 {
+		return fmt.Sprintf("the content spans %.0f%% of the content area's height at %.0fpt type, under the %.0fpt this deck's type scale allows here (limit %.0f%%) — the slide reads as a band with air above and below",
+				100*span, math.Round(renderedPt), ceiling, 100*CeilingUnderfilledMaxFrac),
+			fmt.Sprintf("fewer or shorter items let the type step up from %.0fpt toward %.0fpt; or give the exhibit a companion (a regions or compose slide with a second view), add the item that completes it, or merge the slide with a related one", math.Round(renderedPt), ceiling)
+	}
+	return fmt.Sprintf("the content spans %.0f%% of the content area's height with its type at the ceiling (%.0fpt body, from the template's own body size and the deck's type scale; limit %.0f%%) — the slide reads as a band with air above and below", 100*span, ceiling, 100*CeilingUnderfilledMaxFrac),
+		"larger type would not fill it: give the exhibit a companion (a regions or compose slide with a second view), add the item that completes it, or merge the slide with a related one"
 }
 
 // InkCoverageFraction measures the union of *visible* rectangles inside the

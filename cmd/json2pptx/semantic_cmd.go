@@ -1572,6 +1572,13 @@ func semanticQualityScorePtr(input *PresentationInput, fit []patterns.FitFinding
 	if float64(ds.OverallScore) < q.Score {
 		q.Score = float64(ds.OverallScore)
 	}
+	// A deck whose rhythm fails the gate's composition floor (eleven plain
+	// lists, dividers between them) is not a 99: the headline reads the
+	// composition score then, so the number matches what the slides show. A
+	// deck above the floor keeps its structural score.
+	if c := ds.Composition; c != nil && c.Score < deterministic.DefaultQualityGateMinCompositionScore && float64(c.Score) < q.Score {
+		q.Score = float64(c.Score)
+	}
 	// The per-slide breakdown takes the same structural deductions, so a
 	// one-slide deck cannot read 75 overall and 100 for its only slide.
 	for i := range q.SlideScores {

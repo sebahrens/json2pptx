@@ -266,8 +266,11 @@ func gateReasonEvidence(reason string, counted []semanticDiagnostic) map[string]
 func gateReasonCounted(reason string, diags []semanticDiagnostic) []semanticDiagnostic {
 	var counted []semanticDiagnostic
 	wantTitle := strings.Contains(reason, "lack an action title")
+	if strings.HasPrefix(reason, "composition ") {
+		return nil // deck rhythm, named by the reason's own codes and fix
+	}
 	for _, d := range diags {
-		if d.Blocking || d.Waived != "" || d.Action == "" || d.Action == "info" {
+		if d.Blocking || d.Waived != "" || d.Action == "" || d.Action == "info" || deterministic.CostsNothingByCode(d.Code) {
 			continue // not a scored fit advisory
 		}
 		if wantTitle != (d.Code == patterns.ErrCodeTitleNotAction) {

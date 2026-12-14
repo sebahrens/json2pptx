@@ -44,6 +44,7 @@ func compactMCPTextSummary(data any) ([]byte, error) {
 	addSummaryFindings(summary, object)
 	addSummaryWorkflow(summary, object)
 	addSummaryLoop(summary, object)
+	addSummaryScore(summary, object)
 	addSummaryCatalogs(summary, object)
 	if len(summary) == 0 {
 		addGenericSummary(summary, object)
@@ -114,9 +115,6 @@ func addSummaryLoop(summary map[string]any, object map[string]json.RawMessage) {
 			summary["blocking_reasons_count"] = len(reasons)
 			reasons = reasons[:3]
 		}
-		for i := range reasons {
-			reasons[i] = summaryString(reasons[i], 120)
-		}
 		summary["blocking_reasons"] = reasons
 	}
 	var changed []int
@@ -149,6 +147,81 @@ func addSummaryLoop(summary map[string]any, object map[string]json.RawMessage) {
 	if len(failed) > 0 {
 		summary["failed_fixes"] = failed
 	}
+}
+
+// addSummaryScore carries the verdict a score_deck or render reader needs on a
+// host that shows only the text block: the score, whether the gate passed with
+// every reason in full, the deck-level roll-up of findings, and the three
+// costliest findings with the points each cost (the same list the gate's
+// reason names, with its fix there).
+func addSummaryScore(summary map[string]any, object map[string]json.RawMessage) {
+	if raw, ok := object["diagnostics_summary"]; ok {
+		var counts map[string]int
+		if json.Unmarshal(raw, &counts) == nil && len(counts) > 0 {
+			summary["diagnostics_summary"] = counts
+		}
+	}
+	scoreOwner := object
+	if raw, ok := object["quality_summary"]; ok {
+		var nested map[string]json.RawMessage
+		if json.Unmarshal(raw, &nested) == nil {
+			scoreOwner = nested
+		}
+	}
+	for _, key := range []string{"overall_score", "score"} {
+		if value, ok := summaryScalar(scoreOwner[key]); ok {
+			summary["score"] = value
+			break
+		}
+	}
+	var gate struct {
+		Passed  bool     `json:"passed"`
+		Reasons []string `json:"reasons"`
+	}
+	if json.Unmarshal(scoreOwner["quality_gate"], &gate) == nil && (gate.Passed || len(gate.Reasons) > 0) {
+		summary["gate_passed"] = gate.Passed
+		if len(gate.Reasons) > 0 {
+			summary["gate_reasons"] = gate.Reasons
+		}
+	}
+	if costly := summaryCostliest(object["per_slide"]); len(costly) > 0 {
+		summary["costliest"] = costly
+	}
+}
+
+// summaryCostliest lists the three findings that cost the most points in a
+// score_deck per_slide list.
+func summaryCostliest(raw json.RawMessage) []map[string]any {
+	var slides []struct {
+		Index    int `json:"index"`
+		Findings []struct {
+			Code   string `json:"code"`
+			Points int    `json:"points"`
+			Fix    *struct {
+				Kind string `json:"kind"`
+			} `json:"fix"`
+		} `json:"findings"`
+	}
+	if json.Unmarshal(raw, &slides) != nil {
+		return nil
+	}
+	var all []map[string]any
+	for _, sl := range slides {
+		for _, f := range sl.Findings {
+			if f.Points > 0 {
+				entry := map[string]any{"slide": sl.Index + 1, "code": f.Code, "points": f.Points}
+				if f.Fix != nil && f.Fix.Kind != "" {
+					entry["fix"] = f.Fix.Kind
+				}
+				all = append(all, entry)
+			}
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i]["points"].(int) > all[j]["points"].(int) })
+	if len(all) > 3 {
+		all = all[:3]
+	}
+	return all
 }
 
 func addSummaryCatalogs(summary map[string]any, object map[string]json.RawMessage) {
@@ -201,6 +274,8 @@ func fitMCPTextSummary(summary map[string]any, object map[string]json.RawMessage
 			summary["blocking_reasons"] = reasons[:len(reasons)-1]
 		} else if failed, ok := summary["failed_fixes"].([]map[string]any); ok && len(failed) > 1 {
 			summary["failed_fixes"] = failed[:len(failed)-1]
+		} else if _, ok := summary["costliest"]; ok {
+			delete(summary, "costliest")
 		} else if _, ok := summary["next_tools"]; ok {
 			delete(summary, "next_tools")
 		} else if _, ok := summary["message"]; ok {
@@ -229,10 +304,15 @@ func fitMCPTextSummary(summary map[string]any, object map[string]json.RawMessage
 // one-kilobyte cap cannot erase an error into a generic "see structured" line.
 func minimalMCPTextSummary(object map[string]json.RawMessage, summary map[string]any) ([]byte, error) {
 	minimal := make(map[string]any)
-	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "content_hash"} {
+	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "content_hash", "score", "gate_passed", "diagnostics_summary"} {
 		if value, ok := summary[key]; ok {
 			minimal[key] = value
 		}
+	}
+	// Why the deck is not done comes before which finding came first: the
+	// first blocking reason, whole.
+	if reasons, ok := summary["blocking_reasons"].([]string); ok && len(reasons) > 0 && len(reasons[0]) <= 420 {
+		minimal["blocking_reasons"] = reasons[:1]
 	}
 	for _, key := range []string{"error", "summary"} {
 		if value, ok := summaryScalarLimit(object[key], 160); ok {
@@ -275,6 +355,8 @@ func minimalMCPTextSummary(object map[string]json.RawMessage, summary map[string
 			} else {
 				delete(minimal, "first_finding")
 			}
+		} else if _, ok := minimal["blocking_reasons"]; ok {
+			delete(minimal, "blocking_reasons")
 		} else if _, ok := minimal["next_tool_call"]; ok {
 			delete(minimal, "next_tool_call")
 		} else if !halveSummaryString(minimal, "pptx_path") && !halveSummaryString(minimal, "path") && !halveSummaryString(minimal, "output_filename") && !halveSummaryString(minimal, "error") && !halveSummaryString(minimal, "summary") {
@@ -362,29 +444,122 @@ func summaryFindings(raw json.RawMessage) (int, []map[string]any) {
 		}
 		return summaryFindings(envelope["findings"])
 	}
-	first := make([]map[string]any, 0, 3)
+	// Errors and warnings first: the three the text block shows are the ones
+	// that ask for an edit, not the first three infos in list order.
+	type entry struct {
+		finding    map[string]any
+		actionable bool
+	}
+	var entries []entry
 	for _, item := range items {
-		if len(first) == 3 {
-			break
-		}
 		var source map[string]json.RawMessage
 		if json.Unmarshal(item, &source) != nil {
 			continue
 		}
-		finding := make(map[string]any)
-		for _, key := range []string{"code", "message", "path", "severity", "action"} {
-			if value, ok := summaryScalar(source[key]); ok {
-				finding[key] = value
-			}
-		}
-		if call := summaryNextToolCall(source["next_tool_call"]); call != nil {
-			finding["next_tool_call"] = call
-		}
+		finding, actionable := summaryFinding(source)
 		if len(finding) > 0 {
-			first = append(first, finding)
+			entries = append(entries, entry{finding, actionable})
 		}
 	}
+	sort.SliceStable(entries, func(i, j int) bool { return entries[i].actionable && !entries[j].actionable })
+	first := make([]map[string]any, 0, 3)
+	for _, e := range entries {
+		if len(first) == 3 {
+			break
+		}
+		first = append(first, e.finding)
+	}
 	return len(items), first
+}
+
+// summaryFinding projects one finding for the text block. An error or warning
+// keeps its whole message: it is cut nowhere, because the half after the cut is
+// the remedy. An info is cut at a sentence boundary. The remedy a finding
+// carries in fix or remediation travels beside the message.
+// A finding's message is kept whole up to these sizes; an info is cut earlier,
+// at a sentence boundary, because nothing in it asks for an edit.
+const (
+	summaryActionableBytes = 480
+	summaryInfoBytes       = 160
+)
+
+func summaryFinding(source map[string]json.RawMessage) (map[string]any, bool) {
+	finding := make(map[string]any)
+	for _, key := range []string{"code", "path", "severity", "action"} {
+		if value, ok := summaryScalar(source[key]); ok {
+			finding[key] = value
+		}
+	}
+	actionable := true
+	if sev, _ := finding["severity"].(string); sev == "info" {
+		actionable = false
+	}
+	if value, ok := summaryScalarLimit(source["message"], 1<<20); ok {
+		if text, isText := value.(string); isText {
+			limit := summaryActionableBytes
+			if !actionable {
+				limit = summaryInfoBytes
+			}
+			value = summaryAtBoundary(text, limit)
+		}
+		finding["message"] = value
+	}
+	if fix := summaryRemedy(source); fix != "" {
+		finding["fix"] = fix
+	}
+	if call := summaryNextToolCall(source["next_tool_call"]); call != nil {
+		finding["next_tool_call"] = call
+	}
+	return finding, actionable
+}
+
+// summaryRemedy names the repair a finding offers: the primary remediation
+// action or the fix kind.
+func summaryRemedy(source map[string]json.RawMessage) string {
+	var remediation struct {
+		Primary struct {
+			Action string `json:"action"`
+		} `json:"primary"`
+	}
+	if json.Unmarshal(source["remediation"], &remediation) == nil && remediation.Primary.Action != "" {
+		return remediation.Primary.Action
+	}
+	var fix struct {
+		Kind string `json:"kind"`
+	}
+	if json.Unmarshal(source["fix"], &fix) == nil {
+		return fix.Kind
+	}
+	return ""
+}
+
+// summaryAtBoundary shortens an informational message to maxBytes at the last
+// sentence or clause boundary within the limit, so it never ends mid-phrase.
+// A message with no boundary inside the limit is kept whole up to twice the
+// limit and cut at its first boundary after that.
+func summaryAtBoundary(s string, maxBytes int) string {
+	if len(s) <= maxBytes {
+		return s
+	}
+	best := -1
+	for _, sep := range []string{". ", "; ", ": ", " \u2014 "} {
+		if i := strings.LastIndex(s[:maxBytes], sep); i > best {
+			best = i
+		}
+	}
+	if best > 0 {
+		return strings.TrimRight(s[:best], " ;:") + "."
+	}
+	if len(s) <= 2*maxBytes {
+		return s
+	}
+	for _, sep := range []string{". ", "; ", ": "} {
+		if i := strings.Index(s, sep); i > 0 && i <= 2*maxBytes {
+			return s[:i] + "."
+		}
+	}
+	// No boundary at all in a very long run of text: the only cut left.
+	return summaryString(s, maxBytes)
 }
 
 func summaryToolSequence(raw json.RawMessage) []string {
