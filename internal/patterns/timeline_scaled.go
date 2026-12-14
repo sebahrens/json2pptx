@@ -178,17 +178,107 @@ func (th *timelineHorizontal) expandScaled(ctx ExpandContext, stops []TimelineSt
 		ladder = []rung{{ResolveSize(ovr.DateSize, scaleBodyPt), ResolveSize(ovr.LabelSize, scaleSubheadPt), ResolveSize(ovr.BodySize, scaleBodyPt)}}
 	}
 	accent := ctx.ResolveAccent(ovrAccent(ovr))
-	for _, r := range ladder {
-		// A grid holds 24 columns: past that the edges snap together over
-		// a wider reach, moving a dot or a box a few points.
-		for _, snapK := range []float64{1, 3, 6} {
-			grid, err := th.scaledAt(ctx, stops, pos, cellOverrides, accent, r.date, r.label, r.body, snapK)
-			if err == nil {
-				return grid, nil
+	// Exactly to scale first, at every type step. Only when no step holds the
+	// stops that way are the dots of a crowded stretch eased apart
+	// (timelineScaledRelax) and a long jump drawn shorter, marked by a break.
+	for relax := 0; relax <= timelineScaledRelaxLevels; relax++ {
+		for _, r := range ladder {
+			// A grid holds 24 columns: past that the edges snap together over
+			// a wider reach, moving a dot or a box a few points.
+			for _, snapK := range []float64{1, 3, 6} {
+				grid, err := th.scaledAt(ctx, stops, pos, cellOverrides, accent, timelineScaledType{r.date, r.label, r.body, snapK, relax})
+				if err == nil {
+					return grid, nil
+				}
 			}
 		}
 	}
 	return nil, errTimelineScaledNoFit
+}
+
+// timelineScaledType is one attempt at a layout: the type sizes, the snap
+// reach of the column edges and how far the dots are eased apart.
+type timelineScaledType struct {
+	datePt, labelPt, bodyPt, snapK float64
+	relax                          int
+}
+
+// timelineScaledRelaxLevels is the number of easing steps after the exact one.
+const timelineScaledRelaxLevels = 3
+
+// timelineScaledMinGap is the least distance between two dots at easing step
+// level (1..timelineScaledRelaxLevels): first a gap that keeps the dots apart,
+// then up to half a box, at which two neighbours stand on opposite sides of the
+// axis and every third one clear of the first.
+func timelineScaledMinGap(level int, widest float64) float64 {
+	half := (widest + timelineScaledBoxGapPt) / 2
+	near := timelineScaledDotPt + 14
+	switch level {
+	case 1:
+		return near
+	case 2:
+		return math.Min((near+half)/2, half)
+	default:
+		return math.Max(half, near)
+	}
+}
+
+// timelineScaledRelax eases the dot positions (fractions 0..1 of a track trackW
+// points long) so that no two are closer than minPt. Gaps under it are widened
+// to it; the longer ones give up the room in proportion, so the long jump is
+// drawn shorter than it is and keeps its ratio to the other long ones. A gap
+// that lost more than a tenth of its length is reported in compressed: the
+// axis carries a break there. ok is false when the stops cannot stand minPt
+// apart on the track at all.
+func timelineScaledRelax(pos []float64, trackW, minPt float64) (out []float64, compressed []bool, ok bool) {
+	n := len(pos)
+	if n < 2 || trackW <= 0 {
+		return nil, nil, false
+	}
+	m := minPt / trackW
+	if m*float64(n-1) > 1 {
+		return nil, nil, false
+	}
+	gaps := make([]float64, n-1)
+	for i := range gaps {
+		gaps[i] = pos[i+1] - pos[i]
+	}
+	total := func(s float64) float64 {
+		sum := 0.0
+		for _, g := range gaps {
+			sum += math.Max(m, s*g)
+		}
+		return sum
+	}
+	lo, hi := 0.0, 1.0
+	for range 48 {
+		if mid := (lo + hi) / 2; total(mid) < 1 {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	s := (lo + hi) / 2
+	out = make([]float64, n)
+	compressed = make([]bool, n-1)
+	longest, lost := -1, 0.0
+	for i, g := range gaps {
+		eased := math.Max(m, s*g)
+		out[i+1] = out[i] + eased
+		if s < 0.9 && eased < 0.9*g && g-eased > lost {
+			longest, lost = i, g-eased
+		}
+	}
+	if longest >= 0 {
+		compressed[longest] = true // one break, on the jump that gave up most
+	}
+	// Absorb the last rounding of the search so the track ends at 1.
+	if last := out[n-1]; last > 0 {
+		for i := range out {
+			out[i] /= last
+		}
+	}
+	return out, compressed, true
 }
 
 func ovrAccent(ovr *TimelineHorizontalOverrides) (accent, semantic string) {
@@ -199,24 +289,32 @@ func ovrAccent(ovr *TimelineHorizontalOverrides) (accent, semantic string) {
 }
 
 // scaledAt lays the stops out at one type step.
-func (th *timelineHorizontal) scaledAt(ctx ExpandContext, stops []TimelineStop, pos []float64, cellOverrides map[int]any, accent string, datePt, labelPt, bodyPt, snapK float64) (*jsonschema.ShapeGridInput, error) {
+func (th *timelineHorizontal) scaledAt(ctx ExpandContext, stops []TimelineStop, pos []float64, cellOverrides map[int]any, accent string, at timelineScaledType) (*jsonschema.ShapeGridInput, error) {
 	contentW, contentH := contentAreaPt(ctx)
-	boxes, widest := timelineScaledStopBoxes(ctx, stops, accent, datePt, labelPt, bodyPt, contentW)
+	snapK := at.snapK
+	boxes, widest := timelineScaledStopBoxes(ctx, stops, accent, at.datePt, at.labelPt, at.bodyPt, contentW)
 	margin := widest / 2
 	trackW := contentW - 2*margin
 	if trackW < 3*timelineScaledDotPt {
 		return nil, errTimelineScaledNoFit
 	}
+	var breaks []bool
+	if at.relax > 0 {
+		var ok bool
+		if pos, breaks, ok = timelineScaledRelax(pos, trackW, timelineScaledMinGap(at.relax, widest)); !ok {
+			return nil, errTimelineScaledNoFit
+		}
+	}
 	if !timelineScaledPlace(boxes, pos, margin, trackW) {
 		return nil, errTimelineScaledNoFit
 	}
-	g := timelineScaledLayout{boxes: boxes, accent: accent, cellOverrides: cellOverrides}
+	g := timelineScaledLayout{boxes: boxes, accent: accent, cellOverrides: cellOverrides, breaks: breaks}
 	g.laneNeed, g.rowLanes, g.aboveRows = timelineScaledLaneRows(boxes)
 	rowGap, ok := timelineScaledRowGap(ctx, g.laneNeed, g.rowLanes, contentH)
 	if !ok {
 		return nil, errTimelineScaledNoFit
 	}
-	cols, ok := newTimelineScaledCols(boxes, contentW, snapK)
+	cols, ok := newTimelineScaledCols(boxes, contentW, snapK, breaks)
 	if !ok {
 		return nil, errTimelineScaledNoFit
 	}
@@ -387,22 +485,30 @@ type timelineScaledSpan struct{ from, to float64 }
 // timelineScaledCols are the grid columns: the segments between every edge a
 // cell has, and the segment range each box, dot and stem covers.
 type timelineScaledCols struct {
-	breaks         []float64
-	box, dot, stem []timelineScaledSpan
-	segs           int
+	breaks               []float64
+	box, dot, stem, gaps []timelineScaledSpan
+	segs                 int
 }
 
-func newTimelineScaledCols(boxes []timelineScaledBox, contentW, snapK float64) (*timelineScaledCols, bool) {
+// timelineScaledBreakPt is the width of the break mark drawn on a long jump
+// that was drawn shorter than it is.
+const timelineScaledBreakPt = 24.0
+
+func newTimelineScaledCols(boxes []timelineScaledBox, contentW, snapK float64, jumps []bool) (*timelineScaledCols, bool) {
 	n := len(boxes)
 	bs := &timelineGanttBreakSet{list: []float64{0, 1}, trackW: contentW / snapK}
 	edge := func(pt float64) float64 { return bs.snap(math.Min(math.Max(pt, 0), contentW) / contentW) }
 	dotR := timelineScaledDotPt / 2
-	c := &timelineScaledCols{box: make([]timelineScaledSpan, n), dot: make([]timelineScaledSpan, n), stem: make([]timelineScaledSpan, n)}
+	c := &timelineScaledCols{box: make([]timelineScaledSpan, n), dot: make([]timelineScaledSpan, n), stem: make([]timelineScaledSpan, n), gaps: make([]timelineScaledSpan, n)}
 	for i, b := range boxes {
 		c.box[i] = timelineScaledSpan{edge(b.left), edge(b.right)}
 		c.dot[i] = timelineScaledSpan{edge(b.x - dotR), edge(b.x + dotR)}
 		if b.level > 0 {
 			c.stem[i] = timelineScaledSpan{edge(b.x - timelineScaledStemPt/2), edge(b.x + timelineScaledStemPt/2)}
+		}
+		if i < len(jumps) && jumps[i] && i+1 < n {
+			mid := (b.x + boxes[i+1].x) / 2
+			c.gaps[i] = timelineScaledSpan{edge(mid - timelineScaledBreakPt/2), edge(mid + timelineScaledBreakPt/2)}
 		}
 	}
 	c.breaks = slices.Clone(bs.list)
@@ -463,6 +569,9 @@ type timelineScaledLayout struct {
 	aboveRows     int
 	accent        string
 	cellOverrides map[int]any
+	// breaks[i] says the jump from stop i to i+1 is drawn shorter than its
+	// dates make it, and the axis is broken there.
+	breaks []bool
 }
 
 // rows are the grid rows: the lanes above the axis, the axis, the lanes below.
@@ -513,13 +622,33 @@ func (g timelineScaledLayout) axisRow(cols *timelineScaledCols) jsonschema.GridR
 			Shape: &jsonschema.ShapeSpecInput{Geometry: "ellipse", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, g.accent)), Line: noFill},
 		}})
 		if i+1 < len(g.boxes) {
-			els = append(els, timelineScaledElement{cols.at(cols.dot[i].to), cols.at(cols.dot[i+1].from), &jsonschema.GridCellInput{
-				MaxHeight: timelineRulePt,
-				Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, g.accent))},
-			}})
+			els = append(els, g.ruleElements(cols, i)...)
 		}
 	}
 	return jsonschema.GridRowInput{Cells: cols.build(els), MinHeight: timelineScaledDotPt, MaxHeight: timelineScaledDotPt}
+}
+
+// ruleElements is the rule between dots i and i+1: one piece, or two with a
+// "//" between them where the axis is broken.
+func (g timelineScaledLayout) ruleElements(cols *timelineScaledCols, i int) []timelineScaledElement {
+	rule := func(from, to int) timelineScaledElement {
+		return timelineScaledElement{from, to, &jsonschema.GridCellInput{
+			MaxHeight: timelineRulePt,
+			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(fmt.Sprintf(`"%s"`, g.accent))},
+		}}
+	}
+	from, to := cols.at(cols.dot[i].to), cols.at(cols.dot[i+1].from)
+	gap := cols.gaps[i]
+	mFrom, mTo := cols.at(gap.from), cols.at(gap.to)
+	if gap.to <= gap.from || mFrom <= from || mTo >= to {
+		return []timelineScaledElement{rule(from, to)}
+	}
+	mark := &jsonschema.GridCellInput{
+		MaxHeight: timelineScaledDotPt,
+		Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noFill,
+			Text: textBox{Paragraphs: []textPara{{Content: "//", Size: scaleLeadPt, Bold: true, Color: g.accent, Align: "ctr"}}, Align: "ctr", VerticalAlign: "ctr"}.withInsets(0).json()},
+	}
+	return []timelineScaledElement{rule(from, mFrom), {mFrom, mTo, mark}, rule(mTo, to)}
 }
 
 // anchorText returns a text object with its vertical anchor set.
