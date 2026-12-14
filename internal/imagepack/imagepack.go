@@ -4,7 +4,8 @@
 // A pack is a directory <root>/<pack>/ holding a manifest.json that lists its
 // images (name, file, tags, focal point, aspect, description) next to the
 // image files. Roots are the OS path list in JSON2PPTX_ASSETS or, when unset,
-// ~/.json2pptx/assets. Pack and image names are validated before they touch
+// assets.roots of the config file, else the per-OS data directory's assets
+// (see Roots). Pack and image names are validated before they touch
 // the filesystem and the manifest's file path is confined to the pack
 // directory, so a reference can never escape its pack.
 package imagepack
@@ -22,7 +23,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
 // EnvAssets names the environment variable holding the pack root list.
@@ -108,7 +111,11 @@ func IsRef(s string) bool {
 	return !strings.HasPrefix(rest, "/") && !strings.HasPrefix(rest, `\`)
 }
 
-// Roots returns the pack root directories in lookup order.
+// Roots returns the pack root directories in lookup order: $JSON2PPTX_ASSETS (a
+// path list) when set, else assets.roots of the deployment config file, else
+// the resolver's candidates in the order `json2pptx paths --kind assets` shows
+// (JSON2PPTX_DATA_DIR, JSON2PPTX_HOME, the per-OS data directory, the legacy
+// ~/.json2pptx/assets).
 func Roots() []string {
 	if env := os.Getenv(EnvAssets); env != "" {
 		var out []string
@@ -119,10 +126,20 @@ func Roots() []string {
 		}
 		return out
 	}
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		return []string{filepath.Join(home, ".json2pptx", "assets")}
+	if roots := config.AssetRoots(); len(roots) > 0 {
+		return roots
 	}
-	return nil
+	return DefaultRoots(userdirs.Current())
+}
+
+// DefaultRoots are the resolver's asset-root candidates in env.
+func DefaultRoots(env userdirs.Env) []string {
+	f, _ := userdirs.FeatureByName("assets")
+	var out []string
+	for _, c := range env.Feature(f) {
+		out = append(out, c.Path)
+	}
+	return out
 }
 
 // Packs lists the pack names installed under roots. Directory names are

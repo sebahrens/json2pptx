@@ -57,7 +57,7 @@ func listAssets(pack string, tags []string) (*listAssetsResponse, error) {
 		}
 		resp := &listAssetsResponse{Packs: &packs}
 		if len(packs) == 0 {
-			resp.Hint = "no image packs installed: put <pack>/manifest.json under a root listed in " + imagepack.EnvAssets + " (default ~/.json2pptx/assets)"
+			resp.Hint = "no image packs installed: put <pack>/manifest.json under a root listed in " + imagepack.EnvAssets + " (default " + defaultAssetsRoot(roots) + ")"
 		}
 		resp.Hint = joinHint(resp.Hint, skippedPackHints(imagepack.Skipped(roots)))
 		return resp, nil
@@ -122,6 +122,15 @@ type stringListFlag []string
 func (s *stringListFlag) String() string     { return strings.Join(*s, ",") }
 func (s *stringListFlag) Set(v string) error { *s = append(*s, v); return nil }
 
+// defaultAssetsRoot names the first resolved pack root for help text, so the
+// message prints the real per-OS path instead of a literal.
+func defaultAssetsRoot(roots []string) string {
+	if len(roots) == 0 {
+		return "none resolvable"
+	}
+	return roots[0]
+}
+
 // runListAssets implements the "list-assets" CLI subcommand, the counterpart
 // to the list_assets MCP tool.
 func runListAssets() error {
@@ -132,7 +141,7 @@ func runListAssets() error {
 		fmt.Fprintf(os.Stderr, "Usage: json2pptx list-assets [<pack>] [--tag <tag>]...\n\n")
 		fmt.Fprintf(os.Stderr, "Lists the installed image packs, or one pack's images with their\n")
 		fmt.Fprintf(os.Stderr, "\"<pack>:<name>\" references. Packs live under the roots in\n")
-		fmt.Fprintf(os.Stderr, "%s (default ~/.json2pptx/assets).\n\n", imagepack.EnvAssets)
+		fmt.Fprintf(os.Stderr, "%s, or assets.roots of the config file (default %s).\n\n", imagepack.EnvAssets, defaultAssetsRoot(imagepack.Roots()))
 		printDoubleDashUsage(fs)
 	}
 	if err := cliParse(fs, os.Args[1:]); err != nil {

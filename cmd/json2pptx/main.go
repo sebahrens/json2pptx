@@ -77,7 +77,7 @@ func dispatch() error { //nolint:gocyclo // one case per subcommand
 	}
 
 	// Shift args so each subcommand sees its own flags
-	os.Args = append([]string{os.Args[0]}, os.Args[2:]...)
+	os.Args = append([]string{os.Args[0]}, hoistConfigFlag(subcmd, os.Args[2:])...)
 
 	switch subcmd {
 	case "generate":

@@ -431,8 +431,15 @@ Linux `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_CACHE_HOME`, `$XDG_STATE_HOME`
 with the usual `~/.config`, `~/.local/share`, `~/.cache`, `~/.local/state`
 defaults), then the legacy `~/.json2pptx` and `~/.md2pptx`, which stay a read
 fallback and rank first when they already exist. The resolver lives in
-`internal/userdirs`; existing components move onto it in later changes, so today
-`paths` reports the plan and the components still read their current locations.
+`internal/userdirs`. Template directories, image-pack roots and the layout-preview
+cache (`<cache>/layout-previews`) read these locations; every earlier variable
+and legacy path keeps working.
+
+The deployment config file is `config.yaml` in the config directory, or the file
+named by `--config FILE` (every command) or `JSON2PPTX_CONFIG`; a missing file is
+not an error. Precedence everywhere: flag, then `JSON2PPTX_*` variable, then the
+config file, then the per-OS default, then the built-in value. See
+[docs/CONFIG.md](docs/CONFIG.md).
 
 ### MCP Server
 

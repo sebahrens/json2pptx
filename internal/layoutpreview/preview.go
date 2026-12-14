@@ -21,6 +21,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/libreoffice"
 	"github.com/sebahrens/json2pptx/internal/render"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
 // Result holds the preview PNG paths keyed by layout ID.
@@ -105,16 +106,32 @@ func (o *Options) cacheDir() string {
 
 // DefaultCacheDir returns the base directory layout-preview PNGs are cached
 // under when no explicit Options.CacheDir is set
-// (~/.cache/json2pptx/layout-previews, falling back to a temp dir when the
-// user home directory cannot be resolved). It is exported so discovery
+// (the per-OS cache directory + layout-previews, see defaultCacheDirIn; a temp
+// dir when no home directory can be resolved). It is exported so discovery
 // surfaces (skill-info / list_templates) can report the preview cache location
 // to agents alongside the read-only opt-out.
-func DefaultCacheDir() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
+func DefaultCacheDir() string { return defaultCacheDirIn(userdirs.Current()) }
+
+// defaultCacheDirIn resolves the cache through the shared per-OS resolver:
+// JSON2PPTX_CACHE_DIR, JSON2PPTX_HOME, then ~/Library/Caches/json2pptx,
+// %LOCALAPPDATA%\json2pptx or $XDG_CACHE_HOME|~/.cache, each + layout-previews.
+// A pre-resolver ~/.cache/json2pptx/layout-previews that already exists is read
+// (and written) until the new directory exists, so an upgrade keeps its cache.
+func defaultCacheDirIn(env userdirs.Env) string {
+	cands := env.Dirs(userdirs.KindCache, "layout-previews", "")
+	if len(cands) == 0 {
 		return filepath.Join(os.TempDir(), "json2pptx-layout-previews")
 	}
-	return filepath.Join(home, ".cache", "json2pptx", "layout-previews")
+	if first, ok := userdirs.First(cands); ok {
+		return first.Path
+	}
+	if env.Home != "" {
+		legacy := filepath.Join(env.Home, ".cache", "json2pptx", "layout-previews")
+		if env.Exists != nil && env.Exists(legacy) {
+			return legacy
+		}
+	}
+	return cands[0].Path
 }
 
 func (o *Options) dpi() int {

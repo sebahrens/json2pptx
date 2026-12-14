@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/testutil"
+	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
 func TestDirExists(t *testing.T) {
@@ -125,24 +126,34 @@ func TestResolveTemplatesDir_FallsBackToEmbedded(t *testing.T) {
 	}
 }
 
-func TestLocalAppDataTemplatesDir(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		base := `C:\Users\test\AppData\Local`
-		t.Setenv("LOCALAPPDATA", base)
-		got := localAppDataTemplatesDir()
-		want := filepath.Join(base, "json2pptx", "templates")
-		if got != want {
-			t.Errorf("got %q, want %q", got, want)
-		}
-		t.Setenv("LOCALAPPDATA", "")
-		if got := localAppDataTemplatesDir(); got != "" {
-			t.Errorf("expected empty path when LOCALAPPDATA unset, got %q", got)
-		}
-		return
+// TestUserTemplateDirsPerOS pins the template directories each OS reads (J2P-015):
+// macOS gains Application Support, Windows reads %LOCALAPPDATA%, both keep the
+// legacy dotfiles as a fallback.
+func TestUserTemplateDirsPerOS(t *testing.T) {
+	get := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	cases := []struct {
+		name string
+		env  userdirs.Env
+		want []string
+	}{
+		{"darwin", userdirs.Env{GOOS: "darwin", Home: "/Users/u", Getenv: get(nil)},
+			[]string{"/Users/u/Library/Application Support/json2pptx/templates", "/Users/u/.json2pptx/templates", "/Users/u/.md2pptx/templates"}},
+		{"linux xdg", userdirs.Env{GOOS: "linux", Home: "/home/u", Getenv: get(map[string]string{"XDG_DATA_HOME": "/x/data"})},
+			[]string{"/x/data/json2pptx/templates", "/home/u/.json2pptx/templates", "/home/u/.md2pptx/templates"}},
+		{"templates env is excluded", userdirs.Env{GOOS: "linux", Home: "/h", Getenv: get(map[string]string{"JSON2PPTX_TEMPLATES_DIR": "/t"})},
+			[]string{"/h/.local/share/json2pptx/templates", "/h/.json2pptx/templates", "/h/.md2pptx/templates"}},
 	}
-	// On non-Windows the dotfile convention applies, so the helper is a no-op.
-	if got := localAppDataTemplatesDir(); got != "" {
-		t.Errorf("expected empty path on %s, got %q", runtime.GOOS, got)
+	if runtime.GOOS == "windows" {
+		t.Skip("expected paths are slash-separated")
+	}
+	for _, c := range cases {
+		if got := userTemplateDirsIn(c.env); strings.Join(got, "|") != strings.Join(c.want, "|") {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+	win := userTemplateDirsIn(userdirs.Env{GOOS: "windows", Home: "/u", Getenv: get(map[string]string{"LOCALAPPDATA": "/L"})})
+	if len(win) == 0 || win[0] != "/L/json2pptx/templates" {
+		t.Errorf("windows dirs = %v", win)
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
@@ -23,9 +24,13 @@ type pathsFeature struct {
 
 // pathsReport is the whole `json2pptx paths` output.
 type pathsReport struct {
-	OS       string         `json:"os"`
-	Home     string         `json:"home,omitempty"`
-	Features []pathsFeature `json:"features"`
+	OS   string `json:"os"`
+	Home string `json:"home,omitempty"`
+	// ConfigFile is the deployment config file in effect ("" for built-in
+	// defaults) and ConfigSource how it was found (docs/CONFIG.md).
+	ConfigFile   string         `json:"config_file,omitempty"`
+	ConfigSource string         `json:"config_source,omitempty"`
+	Features     []pathsFeature `json:"features"`
 }
 
 func runPaths() error {
@@ -60,6 +65,11 @@ func pathsFeatureNames() []string {
 // buildPathsReport resolves every feature (or only the named one) in env.
 func buildPathsReport(env userdirs.Env, only string) (pathsReport, error) {
 	rep := pathsReport{OS: env.GOOS, Home: env.Home}
+	if only == "" || only == "config" {
+		if d := config.DiscoverIn(env, ""); d.Path != "" {
+			rep.ConfigFile, rep.ConfigSource = d.Path, d.Source
+		}
+	}
 	for _, f := range userdirs.Features {
 		if only != "" && f.Name != only {
 			continue
@@ -85,6 +95,7 @@ func buildPathsReport(env userdirs.Env, only string) (pathsReport, error) {
 func pathsReportSlashed(rep pathsReport) pathsReport {
 	out := rep
 	out.Home = filepath.ToSlash(rep.Home)
+	out.ConfigFile = filepath.ToSlash(rep.ConfigFile)
 	out.Features = make([]pathsFeature, len(rep.Features))
 	for i, f := range rep.Features {
 		f.Winner = filepath.ToSlash(f.Winner)
@@ -102,6 +113,9 @@ func pathsReportSlashed(rep pathsReport) pathsReport {
 
 func writePathsText(w io.Writer, rep pathsReport) error {
 	fmt.Fprintf(w, "os: %s\nhome: %s\n", rep.OS, rep.Home)
+	if rep.ConfigFile != "" {
+		fmt.Fprintf(w, "config file: %s  [%s]\n", rep.ConfigFile, rep.ConfigSource)
+	}
 	for _, f := range rep.Features {
 		fmt.Fprintf(w, "\n%s (%s)", f.Name, f.Kind)
 		if f.EnvVar != "" {
