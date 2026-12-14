@@ -499,11 +499,7 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	if v := spec.Meta.ViewingMode; v != "" && v != "present" && v != "read" {
 		s.hard("meta.viewing_mode", diagnostics.CodeSemanticRequired, "viewing_mode must be present or read")
 	}
-	if v := spec.Meta.Language; v != "" {
-		if _, ok := types.NormalizeLanguage(v); !ok {
-			s.hard("meta.language", diagnostics.CodeSemanticRequired, "language must be a BCP 47 tag such as en-US, de-CH or fr-FR")
-		}
-	}
+	validateMetaLanguage(s, spec.Meta.Language)
 	if v := spec.Meta.DesignMode; v != "" && v != "constrained" && v != "free" {
 		s.hard("meta.design_mode", diagnostics.CodeSemanticRequired, "design_mode must be constrained or free")
 	}
@@ -537,6 +533,16 @@ func validateMeta(spec *DeckSpec, s *semDiags) {
 	validateMetaWaivers(spec, s)
 	validateMetaRequiredLayouts(spec, s)
 	validateMetaLayoutMap(spec, s)
+}
+
+// validateMetaLanguage rejects a meta.language that is not a BCP 47 tag.
+func validateMetaLanguage(s *semDiags, v string) {
+	if v == "" {
+		return
+	}
+	if _, ok := types.NormalizeLanguage(v); !ok {
+		s.hard("meta.language", diagnostics.CodeSemanticRequired, "language must be a BCP 47 tag such as en-US, de-CH or fr-FR")
+	}
 }
 
 // validateMetaWaivers checks meta.waivers: each names a waivable finding once

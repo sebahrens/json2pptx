@@ -212,21 +212,21 @@ func toolSource(t tools.Tool, path string) string {
 	if v := os.Getenv(t.EnvVar()); v != "" {
 		return "env:" + t.EnvVar()
 	}
-	if p, err := lookPathBase(path); err == nil && p {
+	if lookPathBase(path) {
 		return "path"
 	}
 	return "well-known"
 }
 
 // lookPathBase reports whether path's directory is on PATH.
-func lookPathBase(path string) (bool, error) {
+func lookPathBase(path string) bool {
 	dir := filepath.Dir(path)
 	for _, d := range filepath.SplitList(os.Getenv("PATH")) {
 		if d != "" && filepath.Clean(d) == filepath.Clean(dir) {
-			return true, nil
+			return true
 		}
 	}
-	return false, nil
+	return false
 }
 
 func toolProfileReport() settingReport {

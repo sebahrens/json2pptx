@@ -101,7 +101,7 @@ func WriteMetadataSidecar(path string, layoutHints map[string]types.LayoutHint) 
 		return err
 	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, merged, 0o644); err != nil { //nolint:gosec // reviewable sidecar
+	if err := os.WriteFile(tmp, merged, 0o644); err != nil {
 		return err
 	}
 	if err := os.Rename(tmp, path); err != nil {

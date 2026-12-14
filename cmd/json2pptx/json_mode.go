@@ -225,7 +225,7 @@ func loadRunConfig(configPath, templatesDir, outputDir string, chartPNG bool) (c
 // analyzeTemplateLayouts returns the shared, cached analysis or the original
 // template error. A broken template never becomes an empty layout universe.
 func analyzeTemplateLayouts(templatePath string) (*types.TemplateAnalysis, error) {
-	return analyzeAndInstallFonts(templatePath, nil, false)
+	return analyzeAndInstallFonts(templatePath, nil)
 }
 
 // runJSONModeDeck is runJSONMode returning the decoded deck beside the error

@@ -404,7 +404,7 @@ func merge(dst, src map[string][]string) {
 }
 
 func mergeFile(dst map[string][]string, path string, mustExist bool) {
-	data, err := os.ReadFile(path) // #nosec G304 -- a path the operator configured
+	data, err := os.ReadFile(path) //nolint:gosec // a path the operator configured
 	if err != nil {
 		if mustExist || !os.IsNotExist(err) {
 			slog.Warn("layout vocabulary: file unreadable", "path", path, "error", err)

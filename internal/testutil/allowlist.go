@@ -48,7 +48,7 @@ func WithExtraAllowlist[E any](t testing.TB, list string, entries []E) []E {
 		if path = strings.TrimSpace(path); path == "" {
 			continue
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(path) //nolint:gosec // an operator-chosen allowlist path from the environment
 		if err != nil {
 			t.Fatalf("%s: %v", AllowlistEnv, err)
 		}

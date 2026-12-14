@@ -40,7 +40,7 @@ func newWikiScriptFixture(t *testing.T) *wikiScriptFixture {
 	f.write(filepath.Join(f.repo, "schemas", "base.json"), "{}\n")
 	f.write(filepath.Join(f.repo, "docs", "wiki", "bundled.md"), "---\ntitle: Bundled\n---\nbundled\n")
 	f.write(f.engine, "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'fake-engine 1.0.0'; fi\nexit 0\n")
-	if err := os.Chmod(f.engine, 0o755); err != nil {
+	if err := os.Chmod(f.engine, 0o755); err != nil { //nolint:gosec // test fixture: the fake engine must be executable
 		t.Fatal(err)
 	}
 	return f
@@ -58,7 +58,7 @@ func (f *wikiScriptFixture) write(path, body string) {
 
 // runInit runs `wiki.sh init` with extra environment and returns its output.
 func (f *wikiScriptFixture) runInit(env ...string) (string, error) {
-	cmd := exec.Command("sh", f.script, "init")
+	cmd := exec.Command("sh", f.script, "init") //nolint:gosec // runs the repo-owned wiki script under test
 	cmd.Env = append(os.Environ(),
 		"JSON2PPTX_WIKI_ENGINE="+f.engine,
 		"JSON2PPTX_WIKI_REPO="+f.repo,
