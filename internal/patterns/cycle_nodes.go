@@ -972,9 +972,11 @@ func cycleNodesPaints(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOve
 			cueInk:   "dk1",
 		}
 		if i == v.Highlight-1 {
-			solid := fillTone{Color: accent}
-			p.fill = accentFillJSON(accent)
-			p.ink = readableTextOn(ctx, solid, "lt1")
+			// The solid accent circle is deepened for its numeral like every
+			// other pattern's solid accent fill (accentFillAndInk).
+			solid, ink := accentFillAndInk(ctx, fillTone{Color: accent}, solidAccentInkBar)
+			p.fill = solid.fillJSON()
+			p.ink = ink
 			p.labelInk = p.ink
 			p.cueInk = accentInkOnLight(ctx, accent, cycleNodesInkContrast)
 		}
