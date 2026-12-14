@@ -218,6 +218,14 @@ type StyleSpec struct {
 	// it for hue distance. Internal — set by the PPTX generator.
 	DataPaletteFixed bool `json:"-" yaml:"-"`
 
+	// DataPaletteSwapped is set by the PPTX generator when it replaced a
+	// declared DataPalette with the tonal ladder because two neighbouring series
+	// colours differ by less than MinSeriesDeltaE; DataPaletteSwapDistance holds
+	// that smallest difference. Both feed the chart.palette_indistinguishable
+	// finding. Internal.
+	DataPaletteSwapped      bool    `json:"-" yaml:"-"`
+	DataPaletteSwapDistance float64 `json:"-" yaml:"-"`
+
 	// ShowLegend enables the legend display.
 	ShowLegend bool `json:"show_legend,omitempty" yaml:"show_legend,omitempty"`
 

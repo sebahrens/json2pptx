@@ -458,12 +458,16 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 			// Column 0 — root cell only on the very first row, with rowspan
 			// covering every leaf row in the grid.
 			if branchPos == 0 && leafPos == 0 {
+				// The brand accent under a root label is deepened for light
+				// ink like every other pattern's solid accent fill
+				// (accentFillAndInk), so one accent is one colour per template.
+				rootTone, rootInk := accentFillAndInk(ctx, fillTone{Color: baseAccent}, solidAccentInkBar)
 				rootCell := &jsonschema.GridCellInput{
 					RowSpan: totalLeaves,
 					Shape: &jsonschema.ShapeSpecInput{
 						Geometry: "rect",
-						Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, baseAccent)),
-						Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, readableTextOn(ctx, fillTone{Color: baseAccent}, "lt1")),
+						Fill:     rootTone.fillJSON(),
+						Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, rootInk),
 					},
 				}
 				applyCellOverride(rootCell, cellOverrides, 0, baseAccent, "left", 4)

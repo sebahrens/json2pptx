@@ -323,11 +323,27 @@ func shadeForLightInk(ctx ExpandContext, tone fillTone, minContrast float64) (fi
 	return fillTone{}, false
 }
 
+// solidAccentInkBar is the contrast bar a SOLID accent fill is judged against
+// when a pattern decides whether to deepen it for light ink, whatever the size
+// of the text on it. Judging each label by its own size (3:1 for a large root
+// label, 4.5:1 for a numeral) painted one accent as two colours across
+// patterns (go-slide-creator-10knj): the fill is the template's, not the label's.
+const solidAccentInkBar = 4.5
+
 // accentFillAndInk returns the fill and text ink a pattern should paint for
 // light-ink text of the given contrast bar on tone: lt1 on tone when it
 // already reads, else lt1 on the minimally shaded tone, else the first
 // readable theme ink (lt1 -> dk2 -> dk1) on the unchanged tone.
+//
+// Whether a solid accent is deepened never depends on the size of the label on
+// it: the fill is judged at least at solidAccentInkBar, so every pattern that
+// paints the template's accent paints the same colour (go-slide-creator-10knj).
 func accentFillAndInk(ctx ExpandContext, tone fillTone, minContrast float64) (fillTone, string) {
+	if shaded, ok := shadeForLightInk(ctx, tone, max(minContrast, solidAccentInkBar)); ok {
+		return shaded, "lt1"
+	}
+	// An accent no allowed shade lifts to 4.5:1 still takes the deepest shade
+	// its own label bar accepts, as before, rather than staying raw.
 	if shaded, ok := shadeForLightInk(ctx, tone, minContrast); ok {
 		return shaded, "lt1"
 	}

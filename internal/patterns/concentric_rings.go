@@ -478,7 +478,10 @@ func crRingTone(ctx ExpandContext, accent, mode string, i, m int, highlighted bo
 	case !isUniformAccentMode(mode):
 		return fillTone{Color: ctx.ResolveCellAccent(accent, i, mode)}
 	case highlighted:
-		return fillTone{Color: accent}
+		// The core is the solid accent, deepened like every other pattern's
+		// solid accent fill (accentFillAndInk).
+		tone, _ := accentFillAndInk(ctx, fillTone{Color: accent}, solidAccentInkBar)
+		return tone
 	default:
 		return tonalRung(ctx, accent, crTintLadder[min(max(m-1-i, 0), crMaxLayers-1)])
 	}

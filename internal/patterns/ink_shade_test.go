@@ -86,7 +86,10 @@ func TestAccentFillAndInkShadesInsteadOfBlack(t *testing.T) {
 			}
 			light, _ := resolveThemeColor(ctx, "lt1")
 			raw, _ := effectiveFillColor(ctx, fillTone{Color: "accent1"})
-			needsShade := light.ContrastWith(raw) < bar
+			// The fill is judged at least at solidAccentInkBar whatever the
+			// label's own bar, so one accent is one colour across patterns
+			// (go-slide-creator-10knj).
+			needsShade := light.ContrastWith(raw) < max(bar, solidAccentInkBar)
 			if tone.Color != "accent1" || (tone.Shade != 0) != needsShade || (needsShade && tone.Shade < int(shadeMinKeep*100000)) {
 				t.Errorf("%s bar %.1f: tone = %+v, want accent1 shaded only when lt1 misses (%v)", tmpl, bar, tone, needsShade)
 			}
