@@ -10,6 +10,7 @@ import (
 	"unicode"
 
 	"github.com/sebahrens/json2pptx/svggen/core"
+	"github.com/sebahrens/json2pptx/svggen/fontcache"
 	"github.com/tdewolff/canvas"
 )
 
@@ -23,91 +24,43 @@ import (
 // estimates those characters' advances, and every draw records them so the
 // render reports FindingGlyphMissing.
 
-// Estimated advances, in ems, for characters the face cannot shape. East
-// Asian wide characters and emoji occupy a full em in every common fallback
-// font; other scripts average a little over half an em.
+// maxMissingGlyphSamples caps the characters quoted in the finding.
+const maxMissingGlyphSamples = 12
+
 const (
-	missingGlyphWideEm   = 1.0
-	missingGlyphNarrowEm = 0.6
-	// maxMissingGlyphSamples caps the characters quoted in the finding.
-	maxMissingGlyphSamples = 12
+	missingGlyphWideEm   = fontcache.MissingGlyphWideEm
+	missingGlyphNarrowEm = fontcache.MissingGlyphNarrowEm
 )
 
-// isIgnorableForGlyphCheck reports runes that legitimately have no glyph of
-// their own: whitespace, controls, joiners and variation selectors.
-func isIgnorableForGlyphCheck(r rune) bool {
-	if unicode.IsSpace(r) || unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Mn, r) {
-		return true
-	}
-	return r >= 0xFE00 && r <= 0xFE0F // variation selectors
-}
+// The advance estimate itself lives in svggen/fontcache so internal/textfit
+// shares it (go-slide-creator-lu4x4).
 
 // isWideRune reports East Asian wide/fullwidth characters and emoji.
-func isWideRune(r rune) bool {
-	switch {
-	case unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul, unicode.Bopomofo):
-		return true
-	case r >= 0x3000 && r <= 0x303F, // CJK symbols and punctuation
-		r >= 0xFF00 && r <= 0xFFEF,   // halfwidth and fullwidth forms
-		r >= 0x1F000 && r <= 0x1FAFF, // emoji, pictographs, symbols
-		r >= 0x2600 && r <= 0x27BF:   // misc symbols and dingbats
-		return true
-	}
-	return false
-}
+func isWideRune(r rune) bool { return fontcache.IsWideRune(r) }
 
 // missingGlyphRunes returns the runes of text the face has no glyph for.
 func missingGlyphRunes(face *canvas.FontFace, text string) []rune {
-	if face == nil || face.Font == nil || face.Font.SFNT == nil {
-		return nil
-	}
-	var missing []rune
-	for _, r := range text {
-		if r < 0x80 || isIgnorableForGlyphCheck(r) {
-			continue // the embedded faces always cover ASCII
-		}
-		if face.Font.GlyphIndex(r) == 0 {
-			missing = append(missing, r)
-		}
-	}
-	return missing
+	return fontcache.MissingGlyphRunes(face, text)
 }
 
 // estimateMissingGlyphWidth returns the measured width of text with its
 // missing glyphs removed plus an estimated advance for each missing glyph, in
 // points. ok is false when text has no missing glyphs.
 func estimateMissingGlyphWidth(face *canvas.FontFace, text string, fontSizePt float64) (width float64, ok bool) {
-	missing := missingGlyphRunes(face, text)
-	if len(missing) == 0 {
+	kept, missingEm, ok := fontcache.SplitMissingGlyphs(face, text)
+	if !ok {
 		return 0, false
 	}
-	missingSet := make(map[rune]bool, len(missing))
-	for _, r := range missing {
-		missingSet[r] = true
-	}
-	var kept strings.Builder
-	est := 0.0
-	for _, r := range text {
-		if !missingSet[r] {
-			kept.WriteRune(r)
-			continue
-		}
-		if isWideRune(r) {
-			est += missingGlyphWideEm * fontSizePt
-		} else {
-			est += missingGlyphNarrowEm * fontSizePt
-		}
-	}
-	if s := kept.String(); s != "" {
+	if kept != "" {
 		// Shaping can still panic on the kept runes (bidi controls + combining
 		// marks); fall back to the same 0.55em estimate MeasureText uses.
-		if tl := safeTextLine(face, s, canvas.Left); tl != nil {
+		if tl := safeTextLine(face, kept, canvas.Left); tl != nil {
 			width = tl.Bounds().W() * mmToPt
 		} else {
-			width = float64(len([]rune(s))) * 0.55 * fontSizePt
+			width = float64(len([]rune(kept))) * 0.55 * fontSizePt
 		}
 	}
-	return width + est, true
+	return width + missingEm*fontSizePt, true
 }
 
 // noteMissingGlyphs records the characters of a drawn string the face cannot

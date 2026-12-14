@@ -3,6 +3,7 @@ package textfit
 import (
 	"unicode/utf8"
 
+	"github.com/sebahrens/json2pptx/svggen/fontcache"
 	"github.com/tdewolff/canvas"
 )
 
@@ -27,6 +28,21 @@ const fallbackGlyphEm = 0.55
 func LineWidthMM(face *canvas.FontFace, s string) float64 {
 	if face == nil {
 		return 0
+	}
+	if kept, missingEm, ok := fontcache.SplitMissingGlyphs(face, s); ok {
+		// Runes the face lacks shape as .notdef (about 0.75em whatever the
+		// script); a CJK ideograph or emoji is a full em in the font a viewer
+		// substitutes. Measure what the face covers and add the estimate so
+		// wrap, autofit and fit findings agree with svggen
+		// (go-slide-creator-lu4x4).
+		w, ok := 0.0, true
+		if kept != "" {
+			w, ok = tryLineWidthMM(face, kept)
+		}
+		if !ok {
+			w = float64(utf8.RuneCountInString(kept)) * fallbackGlyphEm * face.Size
+		}
+		return w + missingEm*face.Size
 	}
 	if w, ok := tryLineWidthMM(face, s); ok {
 		return w
