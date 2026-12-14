@@ -130,8 +130,7 @@ func (ctx *singlePassContext) initializeContext(templatePath string) (cleanup fu
 		ctx.outputWriter = zip.NewWriter(io.Discard)
 	} else {
 		outputDir := filepath.Dir(ctx.outputPath)
-		tempPattern := "." + filepath.Base(ctx.outputPath) + ".*.tmp"
-		ctx.outputFile, err = os.CreateTemp(outputDir, tempPattern)
+		ctx.outputFile, err = utils.CreateTempBeside(outputDir, filepath.Base(ctx.outputPath), ctx.outputPath)
 		if err != nil {
 			_ = ctx.templateReader.Close()
 			return nil, fmt.Errorf("failed to create output file: %w", err)
@@ -281,11 +280,6 @@ func (ctx *singlePassContext) finalizePPTX(slideCount int) (*GenerationResult, e
 			return nil, err // deferred cleanup removes the temporary file
 		}
 	}
-	if ctx.beforeCommit != nil {
-		if err := ctx.beforeCommit(ctx.tmpPath); err != nil {
-			return nil, err // deferred cleanup removes the temporary file
-		}
-	}
 	if err := os.Rename(ctx.tmpPath, ctx.outputPath); err != nil {
 		return nil, fmt.Errorf("failed to finalize output: %w", err)
 	}
@@ -339,7 +333,6 @@ func generateSinglePass(goCtx context.Context, req GenerationRequest) (*Generati
 	ctx.strictFit = req.StrictFit
 	ctx.dataPalette = req.DataPalette
 	ctx.noWrite = req.NoWrite
-	ctx.beforeCommit = req.BeforeCommit
 	ctx.beforeCommit = req.BeforeCommit
 
 	cleanup, err := ctx.initializeContext(req.TemplatePath)

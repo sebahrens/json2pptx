@@ -8,6 +8,27 @@ import (
 	"testing"
 )
 
+// TestBeforeCommitRunsOnce: the vetting hook runs exactly once per deck
+// (go-slide-creator-xhbbx).
+func TestBeforeCommitRunsOnce(t *testing.T) {
+	calls := 0
+	req := GenerationRequest{
+		TemplatePath:          filepath.Join("..", "..", "templates", "midnight-blue.pptx"),
+		OutputPath:            filepath.Join(t.TempDir(), "deck.pptx"),
+		ExcludeTemplateSlides: true,
+		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+			{PlaceholderID: "title", Type: ContentText, Value: "Revenue grew"},
+		}}},
+		BeforeCommit: func(string) error { calls++; return nil },
+	}
+	if _, err := Generate(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("BeforeCommit ran %d times, want 1", calls)
+	}
+}
+
 // TestBeforeCommitRejectionLeavesTheOutputPathUntouched: a deck the caller
 // vets and rejects before the rename neither replaces a good deck at the
 // output path nor leaves a temporary file (go-slide-creator-kw2tq).

@@ -13,6 +13,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // ReadSidecar loads a draft sidecar written by an earlier run. A missing file
@@ -138,7 +139,7 @@ func EmbedHints(src, dst string, layoutHints map[string]types.LayoutHint) error 
 	if err := zw.Close(); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(dst), ".onboard-*.pptx")
+	tmp, err := utils.CreateTempBeside(filepath.Dir(dst), "onboard.pptx", dst)
 	if err != nil {
 		return err
 	}
