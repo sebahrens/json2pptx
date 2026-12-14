@@ -342,6 +342,9 @@ func ValidateTemplateMetadata(reader *Reader, strictMode bool) *ValidationResult
 	// Validate required fields if metadata exists
 	if metadata != nil {
 		validateRequiredFields(metadata, result)
+		if af := metadata.AccentFill; af != "" && af != types.AccentFillBrandExact {
+			result.addWarning(diagnostics.CodeTemplateMetadataParse, fmt.Sprintf("accent_fill %q is not recognised; the only value is %q (empty keeps the default shade-first rule)", af, types.AccentFillBrandExact))
+		}
 		// Layout-aware checks (stale keys, aliases, slots, variants) need the
 		// parsed layouts; only templates that declare hints pay for the parse.
 		if len(metadata.LayoutHints) > 0 {
