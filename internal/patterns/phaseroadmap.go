@@ -1086,6 +1086,10 @@ func phaseRoadmapLeadSizes(ctx ExpandContext) []float64 {
 	case typeScaleCompact:
 		return nil
 	}
+	if ctx.FitTree {
+		// The body size is the start; the fit pass scales it.
+		return nil
+	}
 	// A short roadmap (comfortable or presentation) tries the lead step before
 	// the subhead one: the descriptions take the room instead of leaving the
 	// lower half of the slide empty (road to 9/10, decision 3).
@@ -1132,7 +1136,9 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	for _, r := range rows {
 		t.needPt += r.MinHeight
 	}
-	if panelIdx >= 0 && b.hasDescriptions {
+	if panelIdx >= 0 && b.hasDescriptions && !ctx.FitTree {
+		// Under FitTree the boxes stay content-sized and the fit pass scales
+		// them with the type, up to its panel-fill floor.
 		// The panels are the one elastic row: the grid grows them toward
 		// phaseRoadmapFillFrac of its bounds (GrowFill), at most
 		// phaseRoadmapPanelStretch x their text need.

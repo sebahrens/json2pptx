@@ -54,6 +54,10 @@ type ShapeGridInput struct {
 	// follows the canvas on a larger one (go-slide-creator-o9n8u); the stamp
 	// waives nothing.
 	Source string `json:"source,omitempty"`
+	// FitPolicy is how far the post-layout fit pass may touch this grid:
+	// "" (full), "type-only" or "none". Never read from JSON; stamped from the
+	// expanding pattern's FitPolicy (cmd/json2pptx/pattern_resolve.go).
+	FitPolicy string `json:"-"`
 	// VerifiedMatrixPattern is set only by a measured native matrix expansion.
 	VerifiedMatrixPattern string `json:"-"`
 

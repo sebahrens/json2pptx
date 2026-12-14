@@ -456,7 +456,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 		// not float over empty space (go-slide-creator-v0q2z). Short tiles
 		// keep hugging: a tall pale tile around one line is a placeholder.
 		grown := natural
-		if natural >= stylishPanelsTileGrowMinPt {
+		if natural >= stylishPanelsTileGrowMinPt && !ctx.FitTree {
 			grown = math.Min(natural*stylishPanelsTileGrowMax, math.Max(natural, areaH*stylishPanelsFillTarget-above))
 		}
 		bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
