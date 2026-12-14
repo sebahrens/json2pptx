@@ -127,7 +127,9 @@ func loadFont(name string, fallbackName string) (*canvas.FontFamily, string, boo
 		}
 	}
 
-	// 1. Try loading the requested system font.
+	// 1. Try loading the requested system font (scanning the configured font
+	// directories first, once; see SetSearchPath).
+	ensureIndex()
 	if err := ff.LoadSystemFont(name, canvas.FontRegular); err == nil {
 		_ = ff.LoadSystemFont(name, canvas.FontBold) // best-effort bold
 		return ff, name, false

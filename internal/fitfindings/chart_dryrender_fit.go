@@ -461,6 +461,7 @@ func DryRenderSpecInBounds(
 	}
 	req := DryRenderRequest(spec, themeColors, bodyFont, strictFit, gridSurface, bounds, viewingModes...)
 	dryFindings, renderErr := svggen.DryRender(req)
+	dryFindings = append(dryFindings, generator.ChartPaletteFindings(req)...)
 	out := colorFindings
 	if renderErr != nil {
 		// Both outcomes lose the visual, so both refuse. A grid/pattern surface

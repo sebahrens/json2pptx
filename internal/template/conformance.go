@@ -208,6 +208,9 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	}
 	checks = append(checks, checkMasterColorMap(reader)...)
 	checks = append(checks, checkMetadataColors(reader)...)
+	if themeOK {
+		checks = append(checks, checkDataPaletteSeparation(reader, ParseTheme(reader))...)
+	}
 
 	checks = aggregateConformanceWarnings(checks)
 
@@ -1206,6 +1209,35 @@ func checkMetadataColors(reader *Reader) []ConformanceCheck {
 			Detail: "missing role(s): " + strings.Join(missing, ", ")})
 	}
 	return checks
+}
+
+// checkDataPaletteSeparation warns when the metadata's data_palette, resolved
+// through the theme, has two neighbouring series colours closer than
+// svggen.MinSeriesDeltaE: charts would draw them as near-identical series
+// (three oranges, three greys), so generation swaps the palette for the tonal
+// ladder of accent1 (go-slide-creator-q8ny1). Templates without a data_palette
+// are not judged.
+func checkDataPaletteSeparation(reader *Reader, theme types.ThemeInfo) []ConformanceCheck {
+	md, err := ParseMetadata(reader)
+	if err != nil {
+		return nil
+	}
+	return dataPaletteSeparationChecks(md, theme)
+}
+
+// dataPaletteSeparationChecks is checkDataPaletteSeparation on parsed inputs.
+func dataPaletteSeparationChecks(md *types.TemplateMetadata, theme types.ThemeInfo) []ConformanceCheck {
+	palette := ResolveDataPalette(md, theme.Colors)
+	if len(palette) < 2 {
+		return nil
+	}
+	const checkName = "Metadata: data_palette neighbours distinguishable"
+	if d := svggen.MinAdjacentSeriesDeltaE(palette); d < svggen.MinSeriesDeltaE {
+		return []ConformanceCheck{{Category: "metadata", Check: checkName, Status: ConformanceStatusWarn,
+			Detail: fmt.Sprintf("data_palette %s has neighbouring colours that differ by only %.0f (CIE76 delta E, minimum %.0f): charts fall back to the tonal ladder of accent1 (chart.palette_indistinguishable); reorder data_palette or pick slots that differ",
+				strings.Join(md.DataPalette, ", "), d, svggen.MinSeriesDeltaE)}}
+	}
+	return nil
 }
 
 // checkTheme verifies theme requirements.

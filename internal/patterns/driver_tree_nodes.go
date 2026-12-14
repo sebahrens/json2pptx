@@ -208,11 +208,15 @@ type driverTreeGroup struct {
 func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeOverrides, cellOverrides map[int]any, sizes driverTreeSizes, baseAccent string, leafIdx0, annotIdx0 int) (*jsonschema.GridCellInput, []driverTreeGroup) {
 	rootSize, branchSize, leafSize := sizes.root, sizes.branch, sizes.leaf
 	nBranches := len(vals.Branches)
+	// The brand accent under the root label is deepened for light ink like
+	// every other pattern's solid accent fill (accentFillAndInk), so one accent
+	// is one colour per template (go-slide-creator-10knj).
+	rootTone, rootInk := accentFillAndInk(ctx, fillTone{Color: baseAccent}, solidAccentInkBar)
 	rootCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 		Geometry: "rect",
-		Fill:     json.RawMessage(`"` + baseAccent + `"`),
+		Fill:     rootTone.fillJSON(),
 		Line:     noLine,
-		Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, readableTextOn(ctx, fillTone{Color: baseAccent}, "lt1")),
+		Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, rootInk),
 	}}
 	applyCellOverride(rootCell, cellOverrides, 0, baseAccent, "left", 4)
 

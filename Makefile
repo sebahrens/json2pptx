@@ -134,10 +134,11 @@ bin/%: build
 #   make install SKIP_SKILL=1             # Skip Claude Code skill
 #   make install SKIP_MCP=1               # Skip MCP config
 #   make install SKIP_TEMPLATES=1         # Skip template files
+#   make install SKIP_FONTS=1             # Skip the Carlito font install
 #   make install EXTRA_TEMPLATES="a.pptx b.pptx"   # Also install these templates (validated first)
 #   make install SKILL_DEST=DIR           # Skills into DIR only (default: every agent host)
 
-install: build install-bin install-templates install-skill install-wiki install-mcp
+install: build install-bin install-templates install-fonts install-skill install-wiki install-mcp
 	@echo ""
 	@echo "==> Installation complete"
 	@echo "    Binaries:   $(PREFIX)/bin/"
@@ -205,6 +206,14 @@ ifneq ($(strip $(EXTRA_TEMPLATES)),)
 		$(J2P_BIN) validate-template "$$t" >/dev/null || { echo "ERROR: $$t failed 'json2pptx validate-template'; not installed." >&2; exit 1; }; \
 		cp "$$t" "$$_tdir/" && echo "    $$_tdir/$$(basename "$$t")"; \
 	done
+endif
+
+# Carlito (the metric-compatible Calibri clone LibreOffice renders with) goes into the
+# per-user font directory; SKIP_FONTS=1 skips it for air-gapped or managed hosts.
+install-fonts:
+ifndef SKIP_FONTS
+	@echo "==> Checking the Carlito font..."
+	@$(or $(J2P_BIN),go run ./cmd/json2pptx) fonts --check >/dev/null 2>&1 || $(or $(J2P_BIN),go run ./cmd/json2pptx) fonts --install || echo "    WARNING: could not install Carlito; retry with: json2pptx fonts --install"
 endif
 
 install-skill:

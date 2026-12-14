@@ -29,6 +29,7 @@ type Config struct {
 	// (a JSON object of the same shape) replaces it. Load installs it for the
 	// text measurer (go-slide-creator-x5oj9).
 	FontMap map[string]types.FontAlias `yaml:"font_map"`
+	Fonts   FontsConfig                `yaml:"fonts"`
 
 	// File is the config file Load read ("" for defaults) and FileSource how it
 	// was found; neither is a YAML key.
@@ -152,6 +153,7 @@ func Load(path string) (Config, error) {
 			}
 			cfg.File, cfg.FileSource = path, d.Source
 			cfg.Assets.Roots = resolveRoots(cfg.Assets.Roots, filepath.Dir(path))
+			cfg.Fonts.Dirs = resolveFontDirs(cfg.Fonts.Dirs, filepath.Dir(path))
 		}
 	}
 

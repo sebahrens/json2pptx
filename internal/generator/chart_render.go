@@ -4,6 +4,7 @@ package generator
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/tokens"
@@ -104,7 +105,7 @@ func renderDiagramSpecFull(spec *types.DiagramSpec, themeColors []types.ThemeCol
 	// Extract fit metadata from SVGDocument
 	renderResult := &DiagramRenderResult{
 		PNG:      output.PNG,
-		Findings: append(output.Findings, DiagramStyleColorFindings(spec, themeColors)...),
+		Findings: append(append(output.Findings, DiagramStyleColorFindings(spec, themeColors)...), ChartPaletteFindings(req)...),
 	}
 
 	// Include SVG data for native embedding
@@ -339,6 +340,69 @@ func applyDiagramStyleSpec(style *svggen.StyleSpec, specStyle *types.DiagramStyl
 	return contrastBackground
 }
 
+// swapIndistinguishablePalette replaces a declared series palette whose
+// neighbouring colours sit closer than svggen.MinSeriesDeltaE (two slate
+// blues, near-identical greys) with the tonal ladder of accent1, and records
+// the swap on style for the chart.palette_indistinguishable finding.
+//
+// It applies only to a chart that draws every palette slot: with fewer series
+// svggen picks and reorders the slots so the series in use stay apart
+// (distinctSeriesPalette), and a designed palette stays as declared. A
+// palette whose neighbours separate is always kept; the ladder is used only
+// if it separates them better.
+func swapIndistinguishablePalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contrastBackground string) {
+	if chartSeriesCount(spec) < len(style.DataPalette) {
+		return
+	}
+	have := svggen.MinAdjacentSeriesDeltaE(style.DataPalette)
+	if have >= svggen.MinSeriesDeltaE {
+		return
+	}
+	tonal := tonalChartPalette(style.ThemeColors, contrastBackground)
+	if len(tonal) == 0 || svggen.MinAdjacentSeriesDeltaE(tonal) <= have {
+		return
+	}
+	style.DataPalette = tonal
+	style.DataPaletteFixed = true
+	style.DataPaletteSwapped = true
+	style.DataPaletteSwapDistance = have
+}
+
+// chartSeriesCount is the number of series (or pie / donut slices) the chart
+// draws, 0 when its data does not say.
+func chartSeriesCount(spec *types.DiagramSpec) int {
+	if spec == nil {
+		return 0
+	}
+	lengthOf := func(v any) int {
+		if rv := reflect.ValueOf(v); rv.Kind() == reflect.Slice {
+			return rv.Len()
+		}
+		return 0
+	}
+	if n := lengthOf(spec.Data["series"]); n > 0 {
+		return n
+	}
+	if spec.Type == "pie_chart" || spec.Type == "donut_chart" {
+		return lengthOf(spec.Data["values"])
+	}
+	return 0
+}
+
+// ChartPaletteFindings reports the series-palette decision recorded on req:
+// the chart.palette_indistinguishable info finding when generation swapped a
+// declared palette for the tonal ladder.
+func ChartPaletteFindings(req *svggen.RequestEnvelope) []svggen.Finding {
+	if req == nil || !req.Style.DataPaletteSwapped {
+		return nil
+	}
+	return []svggen.Finding{{
+		Field: "style.data_palette", Code: "chart.palette_indistinguishable", Severity: "info",
+		Message: fmt.Sprintf("the template's data_palette has neighbouring series colours that differ by only %.0f (CIE76 delta E, minimum %.0f), so the chart uses the tonal ladder of accent1 instead", req.Style.DataPaletteSwapDistance, svggen.MinSeriesDeltaE),
+		Fix:     &svggen.FixSuggestion{Kind: "review", Params: map[string]any{"reason": "template data_palette neighbours are not distinguishable"}},
+	}}
+}
+
 // applyChartPalette picks the series palette of a chart.
 func applyChartPalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contrastBackground string) {
 	// A chart's first series must not disappear merely because a template's
@@ -358,6 +422,7 @@ func applyChartPalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contras
 		}
 		if !style.DataPaletteFixed {
 			style.DataPalette = visibleChartPalette(style.ThemeColors, style.DataPalette, contrastBackground)
+			swapIndistinguishablePalette(style, spec, contrastBackground)
 		}
 	}
 }

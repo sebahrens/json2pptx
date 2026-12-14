@@ -28,6 +28,8 @@ SKIP_BUILD=false
 SKIP_MCP=false
 SKIP_TEMPLATES=false
 SKIP_WIKI=false
+# SKIP_FONTS=1 in the environment works like --skip-fonts.
+if [[ "${SKIP_FONTS:-}" == "1" ]]; then SKIP_FONTS=true; else SKIP_FONTS=false; fi
 EXTRA_TEMPLATES=()
 OLD_SKILL_NAME="make-slides"
 
@@ -61,6 +63,10 @@ while [[ $# -gt 0 ]]; do
       SKIP_WIKI=true
       shift
       ;;
+    --skip-fonts)
+      SKIP_FONTS=true
+      shift
+      ;;
     --template)
       if [[ $# -lt 2 ]]; then echo "--template needs a .pptx file"; exit 1; fi
       EXTRA_TEMPLATES+=("$2")
@@ -76,6 +82,7 @@ while [[ $# -gt 0 ]]; do
       echo "  --skip-mcp        Don't install MCP server config"
       echo "  --skip-templates  Don't install template files"
       echo "  --skip-wiki       Don't install the llm-wiki companion launcher and docs"
+      echo "  --skip-fonts      Don't install the Carlito font (also SKIP_FONTS=1)"
       echo "  --template FILE   Also install this template (repeatable; validated first)"
       echo "  -h, --help        Show this help"
       exit 0
@@ -241,6 +248,26 @@ if [[ ${#EXTRA_TEMPLATES[@]} -gt 0 ]]; then
     cp "$TEMPLATE" "$TEMPLATES_DIR/"
     echo "    $TEMPLATES_DIR/$(basename "$TEMPLATE")"
   done
+fi
+
+# --- Install the Carlito font ---
+# Carlito is the metric-compatible clone of Calibri; without it a Calibri
+# template renders in LibreOffice wider than the engine measured. The binary
+# carries the faces and writes them to the per-user font directory
+# (`json2pptx fonts --install-dir`); skip with --skip-fonts or SKIP_FONTS=1
+# (air-gapped or managed hosts).
+
+if [[ "$SKIP_FONTS" == false ]]; then
+  echo ""
+  echo "==> Checking the Carlito font..."
+  if "$PREFIX/bin/json2pptx" fonts --check >/dev/null 2>&1; then
+    echo "    Carlito already installed"
+  elif "$PREFIX/bin/json2pptx" fonts --install; then
+    :
+  else
+    echo "    WARNING: could not install Carlito; Calibri templates may render wider than measured."
+    echo "             Retry with: $PREFIX/bin/json2pptx fonts --install"
+  fi
 fi
 
 # --- Install Claude Code skill ---

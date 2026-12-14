@@ -6,9 +6,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/config"
+	"github.com/sebahrens/json2pptx/internal/fontdirs"
 	"github.com/sebahrens/json2pptx/internal/userdirs"
 )
 
@@ -31,6 +33,10 @@ type pathsReport struct {
 	ConfigFile   string         `json:"config_file,omitempty"`
 	ConfigSource string         `json:"config_source,omitempty"`
 	Features     []pathsFeature `json:"features"`
+	// FontSearchDirs is the whole font search path in lookup order (JSON2PPTX_FONT_DIRS,
+	// fonts.dirs, the data fonts directory, per-user and system font directories,
+	// WSL's Windows fonts), reported with the full report or --kind fonts.
+	FontSearchDirs []fontdirs.Dir `json:"font_search_dirs,omitempty"`
 }
 
 func runPaths() error {
@@ -93,6 +99,9 @@ func buildPathsReport(env userdirs.Env, only string) (pathsReport, error) {
 			rep.ConfigFile, rep.ConfigSource = d.Path, d.Source
 		}
 	}
+	if only == "" || only == "fonts" {
+		rep.FontSearchDirs = fontdirs.Env{User: env, ConfigDirs: config.FontDirs(), IsWSL: env.GOOS == runtime.GOOS && fontdirs.DetectWSL()}.Dirs()
+	}
 	for _, f := range userdirs.Features {
 		if only != "" && f.Name != only {
 			continue
@@ -119,6 +128,11 @@ func pathsReportSlashed(rep pathsReport) pathsReport {
 	out := rep
 	out.Home = filepath.ToSlash(rep.Home)
 	out.ConfigFile = filepath.ToSlash(rep.ConfigFile)
+	out.FontSearchDirs = make([]fontdirs.Dir, len(rep.FontSearchDirs))
+	for i, d := range rep.FontSearchDirs {
+		d.Path = filepath.ToSlash(d.Path)
+		out.FontSearchDirs[i] = d
+	}
 	out.Features = make([]pathsFeature, len(rep.Features))
 	for i, f := range rep.Features {
 		f.Winner = filepath.ToSlash(f.Winner)
@@ -160,5 +174,21 @@ func writePathsText(w io.Writer, rep pathsReport) error {
 			fmt.Fprintf(w, "  none exists yet; an installer writes to %s\n", f.WriteTarget)
 		}
 	}
+	writeFontSearchDirs(w, rep.FontSearchDirs)
 	return nil
+}
+
+// writeFontSearchDirs prints the font search path, one directory per line.
+func writeFontSearchDirs(w io.Writer, dirs []fontdirs.Dir) {
+	if len(dirs) == 0 {
+		return
+	}
+	fmt.Fprintln(w, "\nfont search path (scanned in this order, existing directories only)")
+	for _, d := range dirs {
+		state := "missing"
+		if d.Exists {
+			state = "exists"
+		}
+		fmt.Fprintf(w, "    %s  [%s, %s]\n", d.Path, d.Source, state)
+	}
 }

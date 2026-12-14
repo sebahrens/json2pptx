@@ -187,8 +187,8 @@ overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 227f535339ad279c warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 627d9186e73c0b0e warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid c3df3566aa783648 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 31fca6a04a042395 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid e5cdbd1b22d0aeca warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"numbered-step-strip","path":"overrides.header_size","code":"out_of_range","message":"numbered-step-strip: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
