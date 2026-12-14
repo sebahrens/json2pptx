@@ -48,6 +48,12 @@ func (mc *mcpConfig) templateBriefHints(name string) *getStartedTemplate {
 		return nil
 	}
 	defer cleanup()
+	return mc.templateBriefHintsAt(name, path)
+}
+
+// templateBriefHintsAt is templateBriefHints for a template file already
+// resolved (a registered name, or a template_path inside base_dir).
+func (mc *mcpConfig) templateBriefHintsAt(name, path string) *getStartedTemplate {
 	// Reading a large designer template takes seconds; the same file is asked
 	// about by get_started and by every first validate of a deck.
 	key := name

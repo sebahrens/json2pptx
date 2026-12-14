@@ -15,7 +15,12 @@ import (
 )
 
 const (
-	vjwnLongTitle  = "Procurement is fragmented across 14 business units, leaving an estimated $38-52M of annual savings uncaptured"
+	// vjwnLongTitle is a title no content-title placeholder holds even at the
+	// comfort floor. The original 109-character wording now fits modern-template
+	// (45pt, 65% scale) because the floor was lowered from 32pt to 28pt
+	// (go-slide-creator-gpsyz, ae259b242), so it carries a long tail; the
+	// assertions are unchanged.
+	vjwnLongTitle  = "Procurement is fragmented across 14 business units, leaving an estimated $38-52M of annual savings uncaptured because no single owner negotiates supplier contracts, tracks compliance or consolidates spend across regions"
 	vjwnShortTitle = "Procurement savings of $38-52M are at risk" // ~40 chars
 )
 
@@ -123,7 +128,7 @@ func TestTitleChecksUnifiedOnMeasuredFit(t *testing.T) {
 		t.Errorf("40-char title should pass all checks, got %+v", v)
 	}
 	if v := check(vjwnLongTitle); !v.validate || !v.quality || !v.fit {
-		t.Errorf("104-char title on modern-template should be flagged by all three, got %+v", v)
+		t.Errorf("long title on modern-template should be flagged by all three, got %+v", v)
 	}
 }
 

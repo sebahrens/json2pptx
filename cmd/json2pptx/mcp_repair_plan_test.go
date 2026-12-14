@@ -18,7 +18,10 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 		map[string]any{
 			"placeholder_id": "title",
 			"type":           "text",
-			"text_value":     "Revenue expansion in EMEA improved margins through focused pricing and disciplined channel execution across every region this quarter",
+			// A tail keeps the title past the 28pt comfort floor, which
+			// go-slide-creator-gpsyz (ae259b242) lowered from 32pt: the original
+			// 134-character wording now fits on two lines and is not flagged.
+			"text_value": "Revenue expansion in EMEA improved margins through focused pricing and disciplined channel execution across every region this quarter and every major market segment we serve",
 		},
 		map[string]any{
 			"placeholder_id": "body",

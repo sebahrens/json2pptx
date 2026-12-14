@@ -90,6 +90,11 @@ var fixKindRegistry = map[string]FixKindInfo{
 		Guidance:     "The shape is much larger than its text. Add the supporting detail the box was sized for, cap the grid height (pattern.max_height_pct or explicit bounds) so it shrinks to its content, or use a compact pattern variant. No mechanical edit can invent the missing content.",
 		Alternatives: []string{"set_max_height_pct", "set_vertical_align", "reshape_grid", "swap_pattern"},
 	},
+	"add_layout_map": {
+		Kind:     "add_layout_map",
+		Class:    FixClassAdvisory,
+		Guidance: "Some slide kinds cannot reach the template's own layouts. Paste fix.params.value at fix.params.path (/meta/layout_map) to route them, or leave it out to keep the default layouts. The product never applies the map itself.",
+	},
 	"adopt_pattern": {
 		Kind:         "adopt_pattern",
 		Class:        FixClassAdvisory,
