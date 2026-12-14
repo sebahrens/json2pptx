@@ -445,12 +445,12 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 			above = headerPt + stylishPanelsRulePt + 2*math.Max((ctx.Gap(stylishPanelsGapPt)-stylishPanelsRulePt)/2, 0.01)
 		}
 		natural := bodyMax + stylishPanelsPillarPadPt
-		// A set of tiles that still stands under stylishPanelsFillFrac of the
-		// area (the type ladder is at its ceiling) grows its tiles toward it,
-		// at most contentStretchMax x their need: a short tile is a hugging
-		// strip, a tall empty one is a placeholder (road to 9/10, decision 3).
-		grown := math.Max(natural, math.Min(areaH*stylishPanelsFillFrac-above, natural*contentStretchMax))
-		bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
+		// A tile never grows past that: a tall pale tile around one short
+			// line is a placeholder, so a sparse set stays a band of hugging
+			// tiles and the type, not the tile, takes the room (owner review,
+			// road to 9/10).
+			grown := natural
+			bodyMax = math.Min(grown, math.Max(areaH-above, bodyMax))
 		fit.bodyPt = math.Max(fit.bodyPt, bodyMax)
 	}
 	bodyRow := jsonschema.GridRowInput{Cells: bodyCells, MaxHeight: bodyMax}
@@ -485,11 +485,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 
 // stylishPanelsPillarPadPt is the breathing room a pillars tile (overrides.fill)
 // keeps under its last line beyond the written need.
-const stylishPanelsPillarPadPt = 12.0
-
-// stylishPanelsFillFrac is the share of the content area a set of pillar tiles
-// grows toward when its type is already at the step ceiling.
-const stylishPanelsFillFrac = 0.65
+const stylishPanelsPillarPadPt = 0.0
 
 // stylishPanelsGapPt is the gutter between panels and between the ribbon
 // header and the panel body.

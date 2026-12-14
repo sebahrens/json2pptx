@@ -984,6 +984,10 @@ func CompileRoadmap(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return compilePhaseBulletsFallback(in)
 	}
 
+	if RoadmapIsOneLiners(in.Body, phases) {
+		return compileRoadmapStrip(in, phases)
+	}
+
 	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
 	var links []SourceLink
 	links = append(links, titleLink(slide, in)...)
@@ -1005,6 +1009,66 @@ func CompileRoadmap(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		})
 	}
 
+	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links, nil
+}
+
+// Phases of one short sentence each do not earn the chevron-and-box design:
+// the boxes would stand empty. They are drawn as a light strip instead
+// (timeline-horizontal: a marker row, the name and its sentence beneath, no
+// boxes). A phase with a date, a milestone, items, a second line, the active
+// flag or a long description, or any parallel track, keeps the boxes.
+const (
+	roadmapStripMaxPhases = 5
+	roadmapStripMaxChars  = 70
+	roadmapStripLabelPt   = 18
+	roadmapStripBodyPt    = 16
+)
+
+// RoadmapIsOneLiners reports whether every phase is a name and at most one
+// short sentence, so the roadmap is drawn as a light strip, not boxes.
+func RoadmapIsOneLiners(body map[string]any, phases []phaseRoadmapPhase) bool {
+	if len(phases) > roadmapStripMaxPhases || len(RoadmapParallelTracks(body)) > 0 {
+		return false
+	}
+	raw, _ := body["phases"].([]any)
+	for _, e := range raw {
+		if t, ok := e.(map[string]any); ok && len(phaseItems(t)) > 0 {
+			return false
+		}
+	}
+	for _, p := range phases {
+		if p.Active || p.DateLabel != "" || p.Milestone != "" || strings.Contains(p.Description, "\n") || runeLen(p.Description) > roadmapStripMaxChars {
+			return false
+		}
+	}
+	return true
+}
+
+// RoadmapDrawnAsStrip reports whether a roadmap payload's phases are one-liners
+// drawn as the light strip, not the chevron-and-box design.
+func RoadmapDrawnAsStrip(body map[string]any) bool {
+	phases := roadmapPhases(body)
+	return len(phases) >= roadmapMinPhases && RoadmapOverBudget(body) == "" && RoadmapIsOneLiners(body, phases)
+}
+
+// compileRoadmapStrip draws one-line phases as a timeline-horizontal strip.
+func compileRoadmapStrip(in Input, phases []phaseRoadmapPhase) (*deckinput.SlideInput, []SourceLink, error) {
+	stops := make([]timelineStop, len(phases))
+	for i, p := range phases {
+		stops[i] = timelineStop{Label: p.Name, Body: p.Description}
+	}
+	encoded, err := json.Marshal(stops)
+	if err != nil {
+		return nil, nil, fmt.Errorf("marshal timeline-horizontal values: %w", err)
+	}
+	overrides, err := json.Marshal(map[string]float64{"label_size": roadmapStripLabelPt, "body_size": roadmapStripBodyPt})
+	if err != nil {
+		return nil, nil, fmt.Errorf("marshal timeline-horizontal overrides: %w", err)
+	}
+	slide, links := patternSlide(in, "timeline-horizontal", encoded)
+	slide.Pattern.Overrides = overrides
+	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values", SemanticPath: in.semSlide() + ".phases"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
 }

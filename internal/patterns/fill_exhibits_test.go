@@ -17,26 +17,20 @@ func fillAreaCtx(w, h float64) ExpandContext {
 	return ctx
 }
 
-func TestSparsePillarsFillTheContentArea(t *testing.T) {
+// A sparse set of pillars is a band of hugging tiles, not a tall tile around
+// one line: the type steps up, the tile follows its text (panel_fill_harness_test.go
+// asserts the text fills at least half of each tile).
+func TestSparsePillarsHugTheirText(t *testing.T) {
 	p := &stylishPanels{}
-	items := StylishPanelsValues{
-		{Title: "One process, one owner", Body: []string{"One global owner per process"}},
-		{Title: "Partner close, process remote", Body: []string{"Partnering stays with the business"}},
-		{Title: "Standardise before automating", Body: []string{"No automating four variants"}},
-		{Title: "Decide once, at the lowest level", Body: []string{"Decisions where the trade-off is seen"}},
-		{Title: "Controls built in", Body: []string{"Controls designed into processes"}},
+	vals := StylishPanelsValues{
+		{Title: "One owner", Body: []string{"One global owner per process"}},
+		{Title: "Standardise", Body: []string{"No variants of one process"}},
+		{Title: "Control", Body: []string{"Built in, not added"}},
 	}
-	for _, area := range []struct {
-		name string
-		w, h float64
-	}{{"wide", 898, 360}, {"narrow", 612, 300}} {
-		for _, n := range []int{3, 4, 5} {
-			vals := append(StylishPanelsValues(nil), items[:n]...)
-			grid := mustExpand(t, p, fillAreaCtx(area.w, area.h), &vals, &StylishPanelsOverrides{Fill: true})
-			if got := blockHeightPt(grid) / area.h; got < 0.55 {
-				t.Errorf("%s n=%d: sparse pillars stand on %.0f%% of the content area, want at least 55%%", area.name, n, got*100)
-			}
-		}
+	ctx := fillAreaCtx(898, 360)
+	grid := mustExpand(t, p, ctx, &vals, &StylishPanelsOverrides{Fill: true})
+	if got := blockHeightPt(grid) / 360; got > 0.55 {
+		t.Errorf("sparse pillars stand on %.0f%% of the content area, want a hugging band under 55%%", got*100)
 	}
 }
 
