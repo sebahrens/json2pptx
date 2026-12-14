@@ -21,6 +21,10 @@ const (
 	// takes: 55-65% reads as the slide's exhibit, taller as an empty box
 	// (go-slide-creator-wntyw).
 	cardGridPanelHeightFrac = 0.58
+	// cardGridPanelMinFill is the share of a panel's inner height its text
+	// must fill: a panel around a line or two is a tall pale slab, so a set
+	// whose text fills less stays an open grid (a light exhibit, no tiles).
+	cardGridPanelMinFill = 0.5
 	// cardGridPanelPadPt is the text padding inside a panel.
 	cardGridPanelPadPt = 18.0
 	// cardGridPanelBarPt is the accent bar on a panel's left edge.
@@ -52,6 +56,7 @@ func (c *cardGrid) expandOpenPanels(ctx ExpandContext, vals *CardGridValues, ovr
 	textW := cardW - cardGridPanelPadPt - defaultShapeInsetLRPt
 	cells := make([]*jsonschema.GridCellInput, len(vals.Cells))
 	rowPt := math.Round(areaH * cardGridPanelHeightFrac)
+	tallestPt := 0.0
 	for i, cell := range vals.Cells {
 		accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
 		text := textOf("l", "t",
@@ -68,6 +73,10 @@ func (c *cardGrid) expandOpenPanels(ctx ExpandContext, vals *CardGridValues, ovr
 		// height would be stored with an autofit shrink.
 		textPt := math.Max(shapeTextHeightPt(font, text, textW), writtenFitHeightPt(fonts, text, cardW, 0))
 		rowPt = math.Max(rowPt, math.Ceil(textPt)+cardGridPanelPadPt)
+		tallestPt = math.Max(tallestPt, shapeTextHeightPt(font, text, textW))
+	}
+	if tallestPt < cardGridPanelMinFill*(rowPt-2*cardGridPanelPadPt) {
+		return nil
 	}
 	if rowPt > areaH {
 		return nil
