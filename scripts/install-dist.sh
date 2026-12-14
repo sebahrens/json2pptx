@@ -87,7 +87,7 @@ if [ -d "$SCRIPT_DIR/wiki-source" ]; then
   JSON2PPTX_WIKI_REPO="$SCRIPT_DIR/wiki-source" sh "$SCRIPT_DIR/wiki-source/scripts/stage-wiki.sh" "$PREFIX/share/json2pptx"
   cp "$SCRIPT_DIR/wiki-source/scripts/wiki.sh" "$PREFIX/bin/json2pptx-wiki"
   chmod 0755 "$PREFIX/bin/json2pptx-wiki"
-  echo "    Wiki: $PREFIX/share/json2pptx (connect json2pptx-wiki serve after installing llm-wiki 0.5.0)"
+  echo "    Wiki: $PREFIX/share/json2pptx (connect json2pptx-wiki serve after installing an llm-wiki engine, 0.5.x or 1.x)"
 fi
 
 # --- Install templates (lean distribution) ---

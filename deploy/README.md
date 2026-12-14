@@ -6,7 +6,7 @@ index live in writable companion state. No global wiki is registered.
 
 ## POSIX native install and stdio MCP
 
-Install `llm-wiki 0.5.0` from a trusted source checkout with
+Install an llm-wiki engine (0.5.x or 1.x) from a trusted source checkout with
 `cargo install --path . --locked`, then:
 
 ```sh
@@ -20,39 +20,41 @@ Merge `mcp.wiki.example.json` into your client's MCP configuration beside the
 json2pptx entry. The launcher requires a POSIX shell and Git; Windows clients
 can invoke it through Bash or use the container companion. From a repository
 checkout use `scripts/wiki.sh` directly.
-Set `JSON2PPTX_WIKI_ENGINE` for a binary outside PATH and `JSON2PPTX_WIKI_STATE_DIR`
+Set `JSON2PPTX_WIKI_ENGINE` for an engine binary outside PATH or not named `llm-wiki` and `JSON2PPTX_WIKI_STATE_DIR`
 for a dedicated writable state directory. No embedding service is needed.
 
 ## Container companion
 
-The companion Dockerfile builds the real engine with Cargo.lock and verifies
-its reported version. Its named source context is pinned to upstream commit
-`9e7a1bffb0bb4b63d9efc758ff6fc078f402af00` (Cargo package version `0.5.0`).
-That commit is recorded in the inspected source archive's Git archive comment;
-the archive SHA-256 was
-`e94f26dd18b40c58869a93bcc911bd76d4180445b4b9d3623110ee54eb62b1c5`.
-The official release lookup returned 404 in this environment, so this integration
-does not invent a binary download URL or trust a floating release tag.
+The companion Dockerfile builds the engine with its Cargo.lock, installs the one
+binary it produces as `llm-wiki` and applies the wrapper's version rule (0.5.x or
+1.x). The engine source is not bundled or defaulted: supply it as the `llm_wiki`
+build context, either through `LLM_WIKI_SOURCE` for Compose (a git URL with a pinned
+ref, or a local path) or `--build-context` for `docker buildx build`. Example:
+`LLM_WIKI_SOURCE=https://github.com/geronimo-iia/llm-wiki.git#v1.2.0`. Pin a commit or
+tag you have inspected rather than a floating branch; this integration does not
+invent a binary download URL.
 
-Use a trusted local checkout of that exact commit when the upstream repository
-requires access credentials:
+HTTP serving needs an engine that enforces a bearer token (`[serve] http_token`).
+`json2pptx-wiki serve --http` probes for that and refuses to start otherwise; the
+public llm-wiki 1.x has no token check and binds every interface, so use stdio with
+it, or put an authenticating proxy in front and do not publish its port.
+
+Use a trusted local checkout when the source repository requires credentials:
 
 ```sh
-docker buildx build --load -t json2pptx-wiki:0.5.0 \
+docker buildx build --load -t json2pptx-wiki:local \
   --build-context llm_wiki=/path/to/trusted/llm-wiki \
   -f Dockerfile.wiki .
 ```
 
 In a release archive, run the container build from its `wiki-source/` directory.
 For a stdio container companion after building, use
-`docker run --rm -i -v json2pptx-wiki-state:/data json2pptx-wiki:0.5.0`.
+`docker run --rm -i -v json2pptx-wiki-state:/data json2pptx-wiki:local`.
 The HTTP Compose add-on is designed to be merged with an existing Go deployment.
 
-Check `git -C /path/to/trusted/llm-wiki rev-parse HEAD` against the commit above
-before substituting a local context. The builder checks the Cargo version,
-uses `--locked`, and checks the built executable's version. Container builds
-require access to the pinned base image and Cargo.lock dependencies. The local
-Linux arm64 image build was verified against the checksum-matched source archive.
+The builder uses `--locked` and checks the built executable's version against the
+same rule. Container builds require access to the pinned base image and Cargo.lock
+dependencies.
 
 To add an HTTP companion to the existing deployment:
 
@@ -60,7 +62,7 @@ To add an HTTP companion to the existing deployment:
 # Generate a dedicated bearer token and set it in your deployment environment.
 # It must contain at least 32 letters/digits or ._~- characters.
 export JSON2PPTX_WIKI_HTTP_TOKEN='replace-with-a-dedicated-token-of-at-least-32-characters'
-docker compose -f docker-compose.yml -f deploy/docker-compose.wiki.yml up --build
+LLM_WIKI_SOURCE=https://github.com/geronimo-iia/llm-wiki.git#v1.2.0 docker compose -f docker-compose.yml -f deploy/docker-compose.wiki.yml up --build
 ```
 
 If the upstream Git context requires credentials, use the trusted local build
@@ -68,13 +70,13 @@ above instead. With the existing Go deployment already running, start only the
 companion from that local image, without rebuilding or pulling:
 
 ```sh
-docker compose -f docker-compose.yml -f deploy/docker-compose.wiki.yml \
+LLM_WIKI_SOURCE=https://github.com/geronimo-iia/llm-wiki.git#v1.2.0 docker compose -f docker-compose.yml -f deploy/docker-compose.wiki.yml \
   up -d --no-build --pull never wiki
 ```
 
-The Compose service uses the explicit `json2pptx-wiki:0.5.0` tag produced by the
-local build. The default `up --build` command still builds from the pinned remote
-source context.
+The Compose service uses the explicit `json2pptx-wiki:local` tag produced by the
+local build. `up --build` builds from the `LLM_WIKI_SOURCE` context, which Compose
+requires you to set (also for `config --quiet`).
 
 The wiki endpoint is `http://localhost:8081/mcp`; supply
 `Authorization: Bearer <your token>`. The host port binds only to loopback.
@@ -111,7 +113,7 @@ See `docs/wiki/wiki-engine-and-deployment.md` for exploration tools and limitati
 ```sh
 JSON2PPTX_WIKI_ENGINE=/path/to/llm-wiki python3 scripts/test-wiki-companion.py --http
 shellcheck scripts/wiki.sh
-docker compose -f docker-compose.yml -f deploy/docker-compose.wiki.yml config --quiet
+LLM_WIKI_SOURCE=https://github.com/geronimo-iia/llm-wiki.git#v1.2.0 docker compose -f docker-compose.yml -f deploy/docker-compose.wiki.yml config --quiet
 ```
 
 The smoke test runs the installed engine, initializes stdio MCP, lists real tools,

@@ -16,6 +16,22 @@ ROOT = Path(__file__).resolve().parent.parent
 ENGINE = os.environ.get("JSON2PPTX_WIKI_ENGINE", "llm-wiki")
 
 
+def engine_has_full_ingest():
+    """Capability, not name: `ingest --help` lists --full only on some engines."""
+    help_text = subprocess.run([ENGINE, "ingest", "--help"], capture_output=True, text=True).stdout
+    return "--full" in help_text
+
+
+def engine_enforces_http_token():
+    """Capability, not name: only token-capable engines accept serve.http_token."""
+    with tempfile.TemporaryDirectory(prefix="json2pptx-wiki-probe-") as probe:
+        return subprocess.run(
+            [ENGINE, "--config", probe + "/config.toml", "config", "set", "--global",
+             "serve.http_token", "probe-probe-probe-probe-probe-0000"],
+            capture_output=True,
+        ).returncode == 0
+
+
 def check_portable_links():
     wiki = (ROOT / "docs/wiki").resolve()
     for page in wiki.rglob("*.md"):
@@ -81,7 +97,7 @@ def run():
                     "protocolVersion": "2024-11-05", "capabilities": {},
                     "clientInfo": {"name": "json2pptx-wiki-smoke", "version": "1"},
                 })
-                assert initialized["serverInfo"]["version"] == "0.5.0"
+                assert re.fullmatch(r"0\.5\.\d+.*|1\.\d+\.\d+.*", initialized["serverInfo"]["version"]), initialized["serverInfo"]
                 process.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
                 process.stdin.flush()
                 tools = request(2, "tools/list", {})["tools"]
@@ -93,7 +109,7 @@ def run():
                     ("wiki_content_read", {"uri": "guides"}),
                     ("wiki_config", {"action": "get", "key": "ingest.auto_commit"}),
                     ("wiki_schema", {"action": "list"}),
-                    ("wiki_ingest", {"path": ".", "full": True, "dry_run": True}),
+                    ("wiki_ingest", {"path": ".", **({"full": True} if engine_has_full_ingest() else {}), "dry_run": True}),
                     ("wiki_lint", {"severity": "error"}),
                 ]
                 for identifier, (name, arguments) in enumerate(checks, 3):
@@ -130,12 +146,15 @@ def run():
         unchanged_calls = calls.read_text().splitlines()[before_calls:]
         assert not any(action in call for call in unchanged_calls for action in [" spaces register ", " ingest ", " lint "]), unchanged_calls
         print("unchanged launches reuse registration and index PASS")
-        configured = environment | {"JSON2PPTX_WIKI_HTTP_BIND": "0.0.0.0", "JSON2PPTX_WIKI_HTTP_TOKEN": "wiki-config-cache-test-token-12345678"}
-        subprocess.run([str(ROOT / "scripts/wiki.sh"), "init"], env=configured, capture_output=True, check=True)
-        assert configured["JSON2PPTX_WIKI_HTTP_TOKEN"] in (state / "config.toml").read_text()
-        subprocess.run([str(ROOT / "scripts/wiki.sh"), "init"], env=environment, capture_output=True, check=True)
-        assert configured["JSON2PPTX_WIKI_HTTP_TOKEN"] not in (state / "config.toml").read_text(), "removed HTTP settings survived cache reuse"
-        print("changed configuration re-registers and removes previous HTTP token PASS")
+        if engine_enforces_http_token():
+            configured = environment | {"JSON2PPTX_WIKI_HTTP_BIND": "0.0.0.0", "JSON2PPTX_WIKI_HTTP_TOKEN": "wiki-config-cache-test-token-12345678"}
+            subprocess.run([str(ROOT / "scripts/wiki.sh"), "init"], env=configured, capture_output=True, check=True)
+            assert configured["JSON2PPTX_WIKI_HTTP_TOKEN"] in (state / "config.toml").read_text()
+            subprocess.run([str(ROOT / "scripts/wiki.sh"), "init"], env=environment, capture_output=True, check=True)
+            assert configured["JSON2PPTX_WIKI_HTTP_TOKEN"] not in (state / "config.toml").read_text(), "removed HTTP settings survived cache reuse"
+            print("changed configuration re-registers and removes previous HTTP token PASS")
+        else:
+            print("engine cannot enforce an HTTP token: HTTP config round trip SKIPPED")
         assert not subprocess.run(
             ["git", "-C", str(repository), "rev-parse", "--verify", "HEAD"],
             capture_output=True,
@@ -248,6 +267,20 @@ def run():
 
 
 def run_http():
+    if not engine_enforces_http_token():
+        environment = os.environ | {
+            "JSON2PPTX_WIKI_HTTP_BIND": "0.0.0.0",
+            "JSON2PPTX_WIKI_HTTP_TOKEN": "wiki-refusal-test-token-1234567890",
+        }
+        with tempfile.TemporaryDirectory(prefix="json2pptx-wiki-http-") as temporary:
+            refused = subprocess.run(
+                [str(ROOT / "scripts/wiki.sh"), "serve", "--http", "8081"],
+                env=environment | {"JSON2PPTX_WIKI_REPO": str(ROOT), "JSON2PPTX_WIKI_STATE_DIR": temporary + "/state"},
+                capture_output=True, text=True, timeout=60,
+            )
+        assert refused.returncode != 0 and "Refusing HTTP serving" in refused.stderr, refused.stderr
+        print("engine without a bearer token refuses HTTP serving PASS")
+        return
     import secrets
     import socket
     import urllib.error

@@ -1,13 +1,13 @@
 # Add the documentation companion to the existing json2pptx deployment.
-# Streamable HTTP is opt-in and requires a bearer token, as the engine enforces.
+# Streamable HTTP is opt-in and requires a bearer token, as an engine with token support enforces.
 services:
   wiki:
-    image: json2pptx-wiki:0.5.0
+    image: json2pptx-wiki:local
     build:
       context: .
       dockerfile: Dockerfile.wiki
       additional_contexts:
-        llm_wiki: https://github.com/geronimo-iia/llm-wiki#9e7a1bffb0bb4b63d9efc758ff6fc078f402af00
+        llm_wiki: ${LLM_WIKI_SOURCE:?set LLM_WIKI_SOURCE to an llm-wiki engine source (git URL#ref or local path)}
     command: ["serve", "--http", "8081"]
     ports:
       - "127.0.0.1:8081:8081"
