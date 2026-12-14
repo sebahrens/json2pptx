@@ -79,10 +79,11 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt fl
 		// status: a plain square marker and the label alone.
 		marker, label := "rect", visualStr(item, "label")
 		fill := treeFill("accent1", 50000, 50000)
+		word := ""
 		if state != "" {
 			marker = "ellipse"
 			if showWords {
-				label += " — " + checklistStateWord(v, state)
+				word = checklistStateWord(v, state)
 			}
 			fill = visualRaw(colors[state])
 		}
@@ -93,7 +94,19 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt fl
 		if detail := visualStr(item, "detail"); detail != "" {
 			lines = append(lines, visualP(detail, detailPt, false))
 		}
-		if err := c.textTight(x+20, y, width-20, rowH, lines); err != nil {
+		labelW := width - 20
+		if word != "" {
+			// The state is a column of its own at the row's right edge, the
+			// coloured marker's word, not a dash trailing the label: every
+			// row's status reads down one line (go-slide-creator-m273o).
+			statusW := checklistStatusWidth(word, detailPt, labelW)
+			labelW -= statusW
+			status := visualP(word, detailPt, true)
+			if err := c.textAligned(x+20+labelW, y, statusW, rowH, "r", []textPara{status}); err != nil {
+				return err
+			}
+		}
+		if err := c.textTight(x+20, y, labelW, rowH, lines); err != nil {
 			return err
 		}
 		if row > 0 {
@@ -103,6 +116,13 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt fl
 		}
 	}
 	return nil
+}
+
+// checklistStatusWidth is the width of the status column for word at sizePt:
+// its estimated advance plus the frame insets, at most a third of the row.
+func checklistStatusWidth(word string, sizePt, rowW float64) float64 {
+	w := float64(len([]rune(word)))*sizePt*0.62 + 2*defaultShapeInsetLRPt + 6
+	return math.Min(w, rowW/3)
 }
 
 // checklistStateWord is the word set after a labelled item: the author's

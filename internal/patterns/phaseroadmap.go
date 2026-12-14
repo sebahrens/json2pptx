@@ -1052,7 +1052,7 @@ func (t phaseRoadmapLaid) fits() bool { return t.needPt <= t.areaPt }
 // fewer first tries its descriptions at the lead size.
 func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
 	steps := phaseRoadmapFitSteps(b.headerSize, b.headerAuthored)
-	if !b.bodyAuthored && b.hasPanels && len(b.vals.Phases) <= phaseRoadmapLeadMaxCount {
+	if !b.bodyAuthored && b.hasPanels && b.hasDescriptions && len(b.vals.Phases) <= phaseRoadmapLeadMaxCount {
 		// The descriptions try the sizes the deck's type scale allows above
 		// the body size, largest first: 18pt under presentation, 14pt under
 		// comfortable, none under compact (go-slide-creator-byh7s).
@@ -1081,12 +1081,13 @@ func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
 // roadmap may try, largest first, under the deck's type scale.
 func phaseRoadmapLeadSizes(ctx ExpandContext) []float64 {
 	switch ctx.typeScaleMode() {
-	case typeScalePresentation:
-		return []float64{scaleLeadPt, phaseRoadmapLeadPt}
 	case typeScaleCompact:
 		return nil
 	}
-	return []float64{phaseRoadmapLeadPt}
+	// A short roadmap (comfortable or presentation) tries the lead step before
+	// the subhead one: the descriptions take the room instead of leaving the
+	// lower half of the slide empty (road to 9/10, decision 3).
+	return []float64{scaleLeadPt, phaseRoadmapLeadPt}
 }
 
 // layoutAt pins every row of the roadmap in points at one fit step: the
