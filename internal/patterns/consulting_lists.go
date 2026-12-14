@@ -38,20 +38,25 @@ func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
 	if c.ctx.growsType() {
 		pairs = append([][2]float64{{scaleLeadPt, scaleSubheadPt}}, pairs...)
 	}
+	// A list long enough for two columns tries one column too before it steps down:
+	// a short list reads larger in a single column than at the smaller step in
+	// two, which left half a slide empty (go-slide-creator-z6929).
+	natural := 1
+	if len(visualItems(v, "items")) > 6 {
+		natural = 2
+	}
 	for _, pair := range pairs {
-		c.layers = nil
-		if err = drawChecklistAt(c, v, pair[0], pair[1]); err == nil {
-			return nil
+		for columns := natural; columns >= 1; columns-- {
+			c.layers = nil
+			if err = drawChecklistAt(c, v, pair[0], pair[1], columns); err == nil {
+				return nil
+			}
 		}
 	}
 	return err
 }
-func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt float64) error {
+func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt float64, columns int) error {
 	items := visualItems(v, "items")
-	columns := 1
-	if len(items) > 6 {
-		columns = 2
-	}
 	rows := (len(items) + columns - 1) / columns
 	rowH := c.h / float64(rows)
 	width := c.w
@@ -88,7 +93,7 @@ func drawChecklistAt(c *consultingCanvas, v map[string]any, labelPt, detailPt fl
 		if detail := visualStr(item, "detail"); detail != "" {
 			lines = append(lines, visualP(detail, detailPt, false))
 		}
-		if err := c.text(x+20, y, width-20, rowH, lines); err != nil {
+		if err := c.textTight(x+20, y, width-20, rowH, lines); err != nil {
 			return err
 		}
 		if row > 0 {

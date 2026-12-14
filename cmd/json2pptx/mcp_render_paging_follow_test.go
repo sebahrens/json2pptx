@@ -3,10 +3,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"image"
 	"image/png"
 	"math/rand"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/render"
@@ -105,6 +107,9 @@ func TestDeckThumbnailsFollowingNextToolCallDeliversEverySlide(t *testing.T) {
 						t.Fatalf("page %d has no remaining but next_tool_call is a render", page)
 					}
 					break
+				}
+				if !strings.Contains(resp.PageNote, "next_tool_call") || !strings.Contains(resp.PageNote, fmt.Sprint(resp.Remaining)) {
+					t.Fatalf("page %d: page_note %q does not name the omitted slides %v", page, resp.PageNote, resp.Remaining)
 				}
 				next := resp.NextToolCall
 				if next == nil || next.Tool != "render_deck_thumbnails" {

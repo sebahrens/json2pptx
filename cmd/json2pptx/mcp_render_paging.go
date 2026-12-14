@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/api"
@@ -76,6 +78,7 @@ func (p *thumbnailPage) finish(resp *renderedDeckThumbnailsResponse) {
 	if rest := p.remaining(); len(rest) > 0 {
 		resp.Remaining = rest
 		resp.Truncated = true
+		resp.PageNote = fmt.Sprintf("This result carries %d of %d requested slides; slide_indices %v (0-based) were omitted. Call next_tool_call to fetch them.", len(resp.Slides), len(resp.Slides)+len(rest), rest)
 	}
 }
 
