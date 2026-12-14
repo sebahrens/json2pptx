@@ -38,6 +38,10 @@ type TablePreflightInput struct {
 	// Style is the authored (unresolved) table style. It selects the base
 	// font size and header geometry the renderer will use.
 	Style types.TableStyle
+	// Font is the family the renderer measures cell text in: the placeholder's
+	// font, else the theme body font (slot_router.go). Empty measures in the
+	// engine default, as a table with no theme does (go-slide-creator-jb5nd).
+	Font string
 }
 
 // DetectTablePreflight predicts whether GenerateTableXML would emit
@@ -135,10 +139,10 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 
 		// Truncation uses the renderer's measured wrapped-row geometry so
 		// preflight and the generated <a:tr h> values cannot disagree.
-		colWidths, _ := tableSpecColumnWidths(&types.TableSpec{Headers: input.Headers, Rows: input.Rows, ColumnWidths: input.ColumnWidths}, input.Bounds.Width, fontSize)
+		colWidths, _ := tableSpecColumnWidths(&types.TableSpec{Headers: input.Headers, Rows: input.Rows, ColumnWidths: input.ColumnWidths}, input.Bounds.Width, fontSize, input.Font)
 		plan := planTableRows(&types.TableSpec{Headers: input.Headers, Rows: input.Rows}, colWidths, TableRenderConfig{
 			Bounds:            input.Bounds,
-			DefaultFont:       defaultFontFamily,
+			DefaultFont:       tableMeasureFont([]string{input.Font}),
 			DefaultSize:       fontSize,
 			compactTypography: compactTypography,
 			minimumFontSize:   input.MinimumFontSize,
@@ -176,7 +180,7 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 	// signal without producing widths. The deficit fires when the total of
 	// per-column content-aware minimums exceeds the available width.
 	if input.Bounds.Width > 0 {
-		if types.ResolveTableColumnWidths(input.ColumnWidths, numCols, input.Bounds.Width) == nil && hasColumnWidthDeficit(numCols, input.Bounds.Width, input.Headers, input.Rows, fontSize) {
+		if types.ResolveTableColumnWidths(input.ColumnWidths, numCols, input.Bounds.Width) == nil && hasColumnWidthDeficit(numCols, input.Bounds.Width, input.Headers, input.Rows, fontSize, input.Font) {
 			findings = append(findings, patterns.FitFinding{
 				ValidationError: patterns.ValidationError{
 					Path: input.Path,
@@ -200,11 +204,11 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 
 // hasColumnWidthDeficit uses the renderer's allocator so preflight and render
 // cannot disagree when table content or the allocation policy changes.
-func hasColumnWidthDeficit(numCols int, availableWidth int64, headers []string, rows [][]types.TableCell, fontSize int) bool {
+func hasColumnWidthDeficit(numCols int, availableWidth int64, headers []string, rows [][]types.TableCell, fontSize int, font string) bool {
 	if numCols == 0 || availableWidth <= 0 {
 		return false
 	}
-	_, deficit := calculateColumnWidthsWithDiag(numCols, availableWidth, headers, rows, fontSize)
+	_, deficit := calculateColumnWidthsWithDiag(numCols, availableWidth, headers, rows, fontSize, font)
 	return deficit
 }
 
