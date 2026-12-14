@@ -15,14 +15,13 @@ import (
 	"strings"
 
 	xdraw "golang.org/x/image/draw"
+
+	"github.com/sebahrens/json2pptx/internal/libreoffice"
+	"github.com/sebahrens/json2pptx/internal/tools"
 )
 
 // lookPath is swappable in tests.
 var lookPath = exec.LookPath
-
-// officeCandidates mirrors cmd/pptx2jpg: Homebrew casks and the macOS app
-// bundle ship only `soffice`.
-var officeCandidates = []string{"libreoffice", "soffice", "/Applications/LibreOffice.app/Contents/MacOS/soffice"}
 
 // Renderer turns a deck JSON into a PPTX (via the json2pptx binary), rasterizes
 // it (LibreOffice -> PDF -> pdftoppm or ImageMagick) and builds a contact sheet.
@@ -36,27 +35,21 @@ type Renderer struct {
 	rasterIsPoppler bool
 }
 
-// Resolve locates LibreOffice and a rasterizer. It must be called before
-// Rasterize.
+// Resolve locates LibreOffice and a rasterizer through internal/tools (env
+// overrides, PATH, per-OS install locations; pdftoppm before ImageMagick). It
+// must be called before Rasterize.
 func (r *Renderer) Resolve() error {
-	for _, c := range officeCandidates {
-		if p, err := lookPath(c); err == nil {
-			r.office = p
-			break
-		}
+	finder := &tools.Finder{LookPath: lookPath}
+	office, err := finder.Find(tools.Soffice)
+	if err != nil {
+		return err
 	}
-	if r.office == "" {
-		return fmt.Errorf("LibreOffice not found (tried %s)", strings.Join(officeCandidates, ", "))
+	raster, kind, err := finder.PDFRasterizer()
+	if err != nil {
+		return err
 	}
-	if p, err := lookPath("pdftoppm"); err == nil {
-		r.raster, r.rasterIsPoppler = p, true
-		return nil
-	}
-	if p, err := lookPath("magick"); err == nil {
-		r.raster = p
-		return nil
-	}
-	return fmt.Errorf("no PDF rasterizer found: install poppler (pdftoppm) or ImageMagick")
+	r.office, r.raster, r.rasterIsPoppler = office, raster, kind == tools.RasterPdftoppm
+	return nil
 }
 
 // Generate writes deckJSON next to outPPTX and runs json2pptx generate.
@@ -118,8 +111,8 @@ func (r *Renderer) Rasterize(ctx context.Context, pptx, outDir string) ([]string
 	}
 	defer func() { _ = os.RemoveAll(profile) }()
 	// #nosec G204 -- resolved LibreOffice binary with fixed arguments.
-	if out, err := exec.CommandContext(ctx, r.office, "-env:UserInstallation=file://"+filepath.ToSlash(profile),
-		"--headless", "--convert-to", "pdf", "--outdir", outDir, pptx).CombinedOutput(); err != nil {
+	loArgs := append(libreoffice.ProfileArgs(profile), "--headless", "--convert-to", "pdf", "--outdir", outDir, pptx)
+	if out, err := exec.CommandContext(ctx, r.office, loArgs...).CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("LibreOffice: %w: %s", err, lastLines(string(out), 3))
 	}
 	base := strings.TrimSuffix(filepath.Base(pptx), filepath.Ext(pptx))

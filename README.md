@@ -148,6 +148,23 @@ json2pptx ships several install paths. Pick one by what you have and your platfo
 - **librsvg** or **resvg** -- for SVG-to-PNG chart/diagram rendering (optional but recommended)
 - **LibreOffice + ImageMagick** -- only required for `pptx2jpg`, `render_slide_image`, and `render_deck_thumbnails`
 
+#### Where the external tools are found
+
+LibreOffice, `pdftoppm` (poppler), ImageMagick and the SVG rasterisers are located by one finder (`internal/tools`). For each tool it checks, in order: an environment override, `PATH` (honouring `PATHEXT` on Windows), then the usual install locations for the OS, so a tool installed in the default place works even when `PATH` lacks it (a GUI-launched MCP server, a Windows install). PDF pages are rasterised with `pdftoppm` first, then `magick`, then `convert`. On Windows a bare `convert` is never used: it is the system disk converter, not ImageMagick.
+
+| Override | Tool |
+|----------|------|
+| `JSON2PPTX_SOFFICE` | LibreOffice (`soffice`) |
+| `JSON2PPTX_MAGICK` | ImageMagick (`magick`) |
+| `JSON2PPTX_PDFTOPPM` | poppler `pdftoppm` |
+| `JSON2PPTX_RSVG` | `rsvg-convert` |
+| `JSON2PPTX_RESVG` | `resvg` |
+| `JSON2PPTX_INKSCAPE` | `inkscape` (EMF output) |
+
+A set override must point at an executable; otherwise the lookup fails and names the variable instead of falling back. When nothing is found, the error lists every location searched. Windows install locations checked: `%ProgramFiles%`, `%ProgramFiles(x86)%` and `%LOCALAPPDATA%\Programs` (`LibreOffice\program\soffice.exe`, `ImageMagick-*\magick.exe`, `poppler*\Library\bin\pdftoppm.exe`, `librsvg*\bin\rsvg-convert.exe`, `resvg\resvg.exe`), plus Scoop and Chocolatey shims. macOS: `/Applications` and `~/Applications` LibreOffice.app, `/opt/homebrew/bin`, `/usr/local/bin`. Linux: `/usr/lib/libreoffice/program`, `/opt/libreoffice*/program`, `/snap/bin`, Flatpak exports, `~/.local/bin`.
+
+Each LibreOffice conversion runs with a private profile passed as a proper `file://` URI (drive letters, UNC shares, spaces and `%#?` escaped) and, on Windows, inside a Job Object so a timeout or a dying parent also ends `soffice.bin`.
+
 ### macOS
 
 ```sh

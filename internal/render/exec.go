@@ -37,6 +37,7 @@ const maxCapturedOutput = 8 * 1024
 const (
 	toolLibreOffice = "libreoffice"
 	toolImageMagick = "magick"
+	toolPdftoppm    = "pdftoppm"
 )
 
 // Timeout diagnostic codes. They mirror the diagnostics taxonomy
@@ -91,7 +92,7 @@ func (e *TimeoutError) Action() string {
 
 // timeoutCodeForTool maps a tool identifier to its diagnostic code.
 func timeoutCodeForTool(tool string) string {
-	if tool == toolImageMagick {
+	if tool == toolImageMagick || tool == toolPdftoppm {
 		return codeImageMagickTimeout
 	}
 	return codeLibreOfficeTimeout
