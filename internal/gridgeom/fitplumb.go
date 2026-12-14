@@ -1,7 +1,6 @@
 package gridgeom
 
 import (
-	"os"
 	"runtime"
 	"sync"
 	"weak"
@@ -15,16 +14,35 @@ import (
 // (shapegrid.FitTree) on for every slide-block grid, in generation and in
 // preflight alike. It is undocumented on purpose: until the pass is the
 // default, lanes and tests set it to measure (go-slide-creator-3871a).
-const FitTreeEnvVar = "JSON2PPTX_FITTREE"
+const FitTreeEnvVar = shapegrid.FitTreeEnvVar
 
-// FitTreeForced reports whether the fit pass is forced on for slide-block grids.
-func FitTreeForced() bool { return os.Getenv(FitTreeEnvVar) == "1" }
+// FitTreeForced reports whether slide-block grids are fitted by the fit pass.
+func FitTreeForced() bool { return shapegrid.FitTreeOn() }
+
+// FitPolicyOfInput is the shapegrid.FitPolicy stamped on a grid by its pattern
+// (jsonschema.ShapeGridInput.FitPolicy); an unstamped grid is FitFull.
+func FitPolicyOfInput(grid *jsonschema.ShapeGridInput) shapegrid.FitPolicy {
+	if grid == nil {
+		return shapegrid.FitFull
+	}
+	switch grid.FitPolicy {
+	case "type-only":
+		return shapegrid.FitTypeOnly
+	case "none":
+		return shapegrid.FitNone
+	}
+	return shapegrid.FitFull
+}
 
 // RunFitTree is the one call both generation and preflight make: it fits the
 // resolved tree of a slide-block grid to the grid's own bounds (the content
 // zone the grid was resolved in). A failing pass leaves the tree as resolved.
 func RunFitTree(root *shapegrid.FitNode, bounds pptx.RectEmu) shapegrid.FitResult {
-	res, err := fitTree(root, shapegrid.DefaultFitParams(bounds))
+	params := shapegrid.DefaultFitParams(bounds)
+	if root != nil && root.Grid != nil {
+		params.TakeawayBelow = root.Grid.TakeawayBelow
+	}
+	res, err := fitTree(root, params)
 	if err != nil {
 		return shapegrid.FitResult{Scale: 1}
 	}

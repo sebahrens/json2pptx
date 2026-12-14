@@ -150,7 +150,7 @@ func collectLevels(w *fitWork, p FitParams) *fitLevels {
 		for _, row := range w.grid.Rows {
 			for _, c := range row.Cells {
 				for _, spec := range fitSpecs(c, w.grid) {
-					collectSpecLevels(spec, w.grid.KeepTextSizes, lv, gridSet)
+					collectSpecLevels(spec, w.grid.KeepTextSizes, lv, gridSet, p.FigureCapPt)
 				}
 			}
 		}
@@ -181,12 +181,16 @@ func collectLevels(w *fitWork, p FitParams) *fitLevels {
 	return lv
 }
 
-func collectSpecLevels(spec *ShapeSpec, keep bool, lv *fitLevels, gridSet map[float64]bool) {
+func collectSpecLevels(spec *ShapeSpec, keep bool, lv *fitLevels, gridSet map[float64]bool, figCap float64) {
 	rewriteFitText(spec.Text, keep, func(_ int, p fitPara) float64 {
 		switch {
 		case p.pin:
 		case p.figure:
-			lv.maxFig = math.Max(lv.maxFig, p.pt)
+			// A figure already at the cap stays where it is: it does not hold
+			// the rest of the tree back.
+			if p.pt < figCap {
+				lv.maxFig = math.Max(lv.maxFig, p.pt)
+			}
 		default:
 			gridSet[p.pt] = true
 		}
@@ -277,7 +281,13 @@ func (lv *fitLevels) sizeMap(s, bodyMax float64) (map[float64]float64, bool) {
 			if l/pair[0] < 1.1 {
 				continue // one level, a point or so apart
 			}
-			if need := ladderCeil(ladder, fitHierarchy*out[pair[0]]); n < need && s > 1 {
+			// A heading keeps the ratio it had over the body that grew (at most
+			// fitHierarchy): a body that stays put asks nothing of it.
+			if out[pair[0]] <= pair[0] {
+				continue
+			}
+			ratio := fitHierarchy
+			if need := ladderCeil(ladder, ratio*out[pair[0]]); n < need && s > 1 {
 				n = need
 			}
 		}

@@ -9,7 +9,7 @@ import (
 )
 
 // fitMaxResolves bounds the whole-tree resolves one FitTree call spends.
-const fitMaxResolves = 15
+const fitMaxResolves = 20
 
 // fitScaleDenom quantises scales: s is always k/fitScaleDenom.
 const fitScaleDenom = 64
@@ -74,6 +74,7 @@ func FitTree(root *FitNode, p FitParams) (FitResult, error) {
 		return out, nil
 	}
 	run.place(best)
+	centerOpenRows(best.tree)
 	if err := applyFit(root, best.tree); err != nil {
 		return out, err
 	}
@@ -273,9 +274,9 @@ func (r *fitRun) maxScale() float64 {
 // narrows the geometry where panels would be left emptier than PanelFloor. It
 // returns base when nothing above 1 fits.
 func (r *fitRun) search(base *fitCand, sMax float64) *fitCand {
-	kMax := int(math.Floor(sMax*fitScaleDenom + 1e-9))
+	kMax := int(math.Ceil(sMax*fitScaleDenom - 1e-9))
 	if kMax <= fitScaleDenom {
-		return base
+		return r.fillZone(base)
 	}
 	best := base
 	if c := r.trial(float64(kMax)/fitScaleDenom, float64(kMax)/fitScaleDenom); c != nil && c.fits {
@@ -297,12 +298,46 @@ func (r *fitRun) search(base *fitCand, sMax float64) *fitCand {
 		}
 	}
 	if best == base {
-		return base
+		return r.fillZone(base)
 	}
 	if best = r.hugPanels(best); best == nil {
-		return base
+		return r.fillZone(base)
 	}
-	return best
+	return r.fillZone(best)
+}
+
+// fillZone grows the geometry of best (rows, gaps, insets; the text stays at
+// its snapped sizes) until the tree fills FillTarget of the zone, as far as the
+// tree still fits and painted panels keep their text fill. Tiles and rows take
+// the room the type cannot: a short row of figures grows into the zone instead
+// of floating in it. It returns best when nothing larger is better.
+func (r *fitRun) fillZone(best *fitCand) *fitCand {
+	zone := float64(r.p.Zone.CY)
+	fillOf := func(c *fitCand) float64 { return float64(c.bot-c.top) / zone }
+	floor := math.Min(r.p.PanelFloor, best.panelMin)
+	lo, hi := best, (*fitCand)(nil)
+	gHi := fitMaxScale
+	for j := 0; j < 5 && fillOf(lo) < r.p.FillTarget; j++ {
+		g := lo.g * r.p.FillTarget / math.Max(fillOf(lo), 0.05)
+		if hi != nil {
+			g = (lo.g + gHi) / 2
+		}
+		g = math.Min(math.Max(g, lo.g+1.0/fitScaleDenom), gHi)
+		g = math.Round(g*fitScaleDenom) / fitScaleDenom
+		if g <= lo.g {
+			break
+		}
+		c := r.trial(best.s, g)
+		if c == nil {
+			break
+		}
+		if c.fits && c.panelMin >= floor {
+			lo = c
+		} else {
+			hi, gHi = c, g
+		}
+	}
+	return lo
 }
 
 // hugPanels lowers the geometry scale of best, a step at a time, until the
@@ -699,4 +734,73 @@ func insetBounds(cell pptx.RectEmu, inset int64) pptx.RectEmu {
 		return cell
 	}
 	return in
+}
+
+// centerOpenRows sets, in every grid of the tree, the text of a row of open
+// (unpainted) top-anchored text shapes where the row's tallest block is
+// centred in the row: the shapes keep the whole grown row, so the hairlines
+// between them grow with it, and a short block hangs in the middle of its
+// column rather than at the top of an empty one. One inset serves the whole
+// row so its values keep one baseline. Painted panels are left as they are:
+// they hug their text instead (hugPanelRows).
+func centerOpenRows(n *FitNode) {
+	rows := map[int][]int{}
+	for i, c := range n.Res.Cells {
+		if _, nested := n.Children[i]; nested || c.Layer {
+			continue
+		}
+		rows[c.RowIdx] = append(rows[c.RowIdx], i)
+	}
+	idx := make([]int, 0, len(rows))
+	for r := range rows {
+		idx = append(idx, r)
+	}
+	sort.Ints(idx)
+	for _, r := range idx {
+		centerOpenRow(n.Res, rows[r])
+	}
+	for _, i := range sortedChildKeys(n.Children) {
+		centerOpenRows(n.Children[i])
+	}
+}
+
+// openRowMinInsetPt is the least centring inset worth writing.
+const openRowMinInsetPt = 3.0
+
+func centerOpenRow(res *ResolveResult, cells []int) {
+	extra, found := math.Inf(1), false
+	for _, i := range cells {
+		c := res.Cells[i]
+		if c.Kind != CellKindShape || c.ShapeSpec == nil {
+			return
+		}
+		if !hasNonEmptyText(c.ShapeSpec.Text) {
+			continue // a divider or rule of the row
+		}
+		tb, err := ResolveTextInput(c.ShapeSpec.Text)
+		if err != nil || tb == nil || tb.Anchor != "t" || isPaintedFill(c.ShapeSpec.Fill) {
+			return
+		}
+		need, inner, ok := cellTextHeightPt(c)
+		if !ok {
+			return
+		}
+		pad := float64(c.Bounds.CY)/types.EMUPerPoint - inner
+		extra, found = math.Min(extra, inner-(need-pad)), true
+	}
+	top := math.Floor(extra / 2)
+	if !found || top < openRowMinInsetPt {
+		return
+	}
+	for _, i := range cells {
+		c := &res.Cells[i]
+		if !hasNonEmptyText(c.ShapeSpec.Text) {
+			continue
+		}
+		if shape := withTopInset(c.ShapeSpec, top); shape != nil {
+			c.ShapeSpec = shape
+		} else {
+			c.TextInsets[1] += int64(top * types.EMUPerPoint)
+		}
+	}
 }

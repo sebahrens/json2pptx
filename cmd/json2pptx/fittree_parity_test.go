@@ -118,8 +118,13 @@ func TestFitTreeValidateAndGenerateAgree(t *testing.T) {
 	off := generatedCells(t, fitTreeParityGrid(t), zone)
 	t.Setenv(gridgeom.FitTreeEnvVar, "1")
 
-	// With the stub pass (a no-op) the fitted flow writes what the unfitted one does.
+	// With a no-op pass the fitted flow writes what the unfitted one does (the
+	// real pass changes the geometry on purpose).
+	restore := gridgeom.SetFitTreeForTest(func(*shapegrid.FitNode, shapegrid.FitParams) (shapegrid.FitResult, error) {
+		return shapegrid.FitResult{Scale: 1}, nil
+	})
 	on := generatedCells(t, fitTreeParityGrid(t), zone)
+	restore()
 	if got, want := cellFrames(on.Cells), cellFrames(off.Cells); !reflect.DeepEqual(got, want) {
 		t.Fatalf("FitTree on with the no-op pass moved cells:\n got %v\nwant %v", got, want)
 	}

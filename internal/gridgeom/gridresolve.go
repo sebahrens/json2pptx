@@ -200,7 +200,9 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		sgGrid.ComposeBandSquare = sgGrid.ComposeBand && BandScalesToSquare(grid)
 		sgGrid.ComposeZoom = ZoomsSlideBlock(grid)
 		sgGrid.FitTree = FitTreeForced()
+		sgGrid.TakeawayBelow = zone.TakeawayBelow
 	}
+	sgGrid.FitPolicy = FitPolicyOfInput(grid)
 	sgGrid.KeepTextSizes = grid.KeepTextSizes
 	SetGridScale(sgGrid, grid, slideWidth, slideHeight)
 

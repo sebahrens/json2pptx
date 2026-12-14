@@ -1,6 +1,18 @@
 package shapegrid
 
-import "github.com/sebahrens/json2pptx/internal/pptx"
+import (
+	"os"
+
+	"github.com/sebahrens/json2pptx/internal/pptx"
+)
+
+// FitTreeEnvVar is the internal switch of the post-layout fit pass, read for
+// every slide-block grid in generation and in preflight alike. It is
+// undocumented on purpose (go-slide-creator-3871a).
+const FitTreeEnvVar = "JSON2PPTX_FITTREE"
+
+// FitTreeOn reports whether slide-block grids are fitted by FitTree.
+func FitTreeOn() bool { return os.Getenv(FitTreeEnvVar) == "1" }
 
 // FitPolicy says how much of the post-layout fit pass (FitTree) may touch a
 // grid. The zero value means "unset" and is treated as FitFull for a slide's
@@ -68,7 +80,7 @@ func DefaultFitParams(zone pptx.RectEmu) FitParams {
 		HeadingSteps:  []float64{14, 18, 24, 28},
 		FigureCapPt:   60,
 		BodyMaxPt:     24,
-		FillTarget:    0.70,
+		FillTarget:    0.80,
 		PanelFloor:    0.45,
 		TakeawayBelow: false,
 	}

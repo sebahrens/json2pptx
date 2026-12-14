@@ -192,6 +192,7 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		ComposeZoom:       zoomsSlideBlock(grid),
 		KeepTextSizes:     grid.KeepTextSizes,
 		FitTree:           gridgeom.FitTreeForced(),
+		FitPolicy:         fitPolicyOfInput(grid),
 	}
 	setGridScale(sgGrid, grid, ctx.SlideWidth, ctx.SlideHeight)
 

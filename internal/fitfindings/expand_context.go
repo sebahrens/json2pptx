@@ -29,6 +29,7 @@ func SlideExpandContext(theme *types.ThemeInfo, metadata *types.TemplateMetadata
 		AccentStrategy: strategy,
 		SlideIndex:     slideIdx,
 		SectionIndex:   sectionIdx,
+		FitTree:        shapegrid.FitTreeOn(),
 	}
 	if zone != nil {
 		ctx.CanvasHex = zone.CanvasHex

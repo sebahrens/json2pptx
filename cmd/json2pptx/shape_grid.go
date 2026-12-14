@@ -356,6 +356,10 @@ func prepareShapeGrid(input *ShapeGridInput, overrideBounds *pptx.RectEmu, zone 
 	grid.ComposeBandSquare = grid.ComposeBand && bandScalesToSquare(input)
 	grid.ComposeZoom = grid.Compose && zoomsSlideBlock(input)
 	grid.FitTree = slideBlock && zone != nil && gridgeom.FitTreeForced()
+	grid.FitPolicy = fitPolicyOfInput(input)
+	if zone != nil {
+		grid.TakeawayBelow = zone.TakeawayBelow
+	}
 	grid.KeepTextSizes = input.KeepTextSizes
 	setGridScale(grid, input, slideWidth, slideHeight)
 	grid.Links = convertGridLinks(input.Links)

@@ -40,7 +40,9 @@ func resolveFittedShapeGrid(p *preparedGrid, result *shapegrid.ResolveResult, al
 	if err := root.resolveKids(slideWidth, slideHeight); err != nil {
 		return nil, err
 	}
-	gridgeom.RunFitTree(root.fitNode(), p.grid.Bounds)
+	node := root.fitNode()
+	gridgeom.RunFitTree(node, p.grid.Bounds)
+	root.adopt(node)
 	return root.emit(alloc)
 }
 
@@ -101,6 +103,18 @@ func (n *fitPlan) fitNode() *shapegrid.FitNode {
 		node.Children[k.cell] = k.plan.fitNode()
 	}
 	return node
+}
+
+// adopt takes the results the fit pass left in node (the tree fitNode built)
+// as the plan's own, and its kids' in turn.
+func (n *fitPlan) adopt(node *shapegrid.FitNode) {
+	if node == nil || node.Res == nil {
+		return
+	}
+	n.result = node.Res
+	for _, k := range n.kids {
+		k.plan.adopt(node.Children[k.cell])
+	}
 }
 
 // emit writes the plan's grid, then each nested grid in cell order.
