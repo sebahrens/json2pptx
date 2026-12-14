@@ -309,14 +309,18 @@ func withFields(base map[string]payloadField, extra map[string]payloadField) map
 // kindPayloadFields is the closed payload contract per kind.
 var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindTitle: withFields(map[string]payloadField{
-		"title":    strField("Headline."),
-		"subtitle": strField("Subtitle line."),
-		"eyebrow":  strField("Small kicker text above the title."),
-		"image":    {typ: "object", desc: "Optional cover picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},
+		"title":     strField("Headline."),
+		"subtitle":  strField("Subtitle line."),
+		"eyebrow":   strField("Small kicker text above the title."),
+		"audience":  strField("Byline: who it is for."),
+		"presenter": strField("Byline: who presents."),
+		"date":      strField("Byline: date."),
+		"image":     {typ: "object", desc: "Optional cover picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},
 	}, universalFields()),
 	KindSection: withFields(map[string]payloadField{
 		"show_chapters": {typ: "boolean", desc: "Show the deck chapter list beside the current section, with the current chapter emphasized."},
 		"title":         strField("Section name. For supporting copy, use a content slide: section layouts reserve body slots for decorative numbering."),
+		"question":      strField("What this part answers, under the title."),
 		"appendix":      {typ: "boolean", desc: "true marks an appendix / backup divider: no chapter number, and later sections are not renumbered. Dividers titled Appendix, Backup, Annex, Q&A or Thank you are unnumbered automatically."},
 	}, universalFields()),
 	KindExecutiveSummary: withFields(withFields(map[string]payloadField{

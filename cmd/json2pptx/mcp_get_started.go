@@ -96,6 +96,8 @@ type getStartedResponse struct {
 	RawSequence    []getStartedStep `json:"raw_sequence,omitempty"`
 	AvailableTasks []string         `json:"available_tasks"`
 	Notes          []string         `json:"notes,omitempty"`
+	// CutDetail is where detail that does not fit a slide goes (task=brief).
+	CutDetail string `json:"cut_detail,omitempty"`
 	// HiddenTools names the tools this response mentions that the active
 	// profile's tools/list does not carry: callable by name, not listed
 	// (go-slide-creator-7bdn6).
@@ -364,6 +366,7 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 		RawSequence:        withArgs(rawSeq),
 		AvailableTasks:     getStartedAvailableTasks(),
 		Notes:              withGetStartedNotes(normalized, notes),
+		CutDetail:          cutDetailFor(normalized),
 		HiddenTools:        hidden,
 		Completion: completionProtocol{
 			DraftStatus:    "draft_needs_visual_review",
@@ -645,4 +648,16 @@ func qualityWorkflowFor(rt getStartedRuntime, verbose bool) string {
 		return ""
 	}
 	return mcpInstructionsFor(rt.RenderAvailable, rt.MissingCommands)
+}
+
+// getStartedCutDetail gives detail that does not fit a slide a home, and sends
+// slides that are lists to recommend_visual (go-slide-creator-zbsi4).
+const getStartedCutDetail = "Move cut detail to notes or an appendix: true section; call recommend_visual on list slides."
+
+// cutDetailFor is the cut-detail line for a task, empty outside task=brief.
+func cutDetailFor(task string) string {
+	if task == "brief" {
+		return getStartedCutDetail
+	}
+	return ""
 }

@@ -197,9 +197,7 @@ func mcpValidateTool() mcp.Tool {
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaValidate)),
 		mcp.WithObject("presentation",
 			mcp.Required(),
-			mcp.Description(`Presentation definition to validate. Same schema as generate_presentation.
-
-Example: {"template":"my-template","slides":[{"layout_id":"slideLayout1","content":[{"placeholder_id":"title","type":"text","text_value":"Hello"}]}]}`),
+			mcp.Description(`Presentation definition to validate. Same schema as generate_presentation. Example: {"template":"t","slides":[]}`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME (never a path). Mutually exclusive with template_path."},
 				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered, resolved against base_dir and required to stay inside it. Mutually exclusive with template."},

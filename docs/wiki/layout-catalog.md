@@ -50,8 +50,8 @@ field that caused it.
 
 | Kind | Draws | Forms the content selects | Degrades to |
 |---|---|---|---|
-| `title` | cover: `title` ≤42, `subtitle` ≤44, optional `eyebrow` kicker and `image` (fills the layout's picture slot; on a layout without one it is dropped with an advisory CONTENT_DROPPED, not a refusal); a layout bound to `title` with an `image` slot takes a slide that has a picture | `SEMANTIC_LAYOUT_ROUTE` only if it stays on the pattern | — |
-| `section` | numbered divider (01, 02 …); `appendix: true` or a title like Appendix / Backup / Q&A is unnumbered and uncounted | — | — |
+| `title` | cover: `title` ≤42, `subtitle` ≤44, optional `eyebrow` kicker, `audience` / `presenter` / `date` (one byline under the subtitle, or in a layout slot named for it) and `image` (fills the layout's picture slot; on a layout without one it is dropped with an advisory CONTENT_DROPPED, not a refusal); a layout bound to `title` with an `image` slot takes a slide that has a picture | `SEMANTIC_LAYOUT_ROUTE` only if it stays on the pattern | — |
+| `section` | numbered divider (01, 02 …) with an optional one-line `question` (what this part answers) under the title; `show_chapters: true` instead draws the chapter list with this one highlighted; `appendix: true` or a title like Appendix / Backup / Q&A is unnumbered and uncounted | — | — |
 | `agenda` | the contents page: `sections` (2–10, strings or `{title, subtitle}`), `current` (1-based or title) bolds the live section and dims the rest | a subtitle over 120 chars → `agenda-with-images` rows (3–6) | numbered bullets |
 | `executive_summary` | 3–5 `points[] {lead, support}` over a `bottom_line` band (`exec-summary`) | — | bullets |
 | `kpi_snapshot` | 2–6 `kpis[] {value, label, delta, comparator ≤24}` (`kpi-Nup`); 2–3 cards allow values ≤16 characters with measured one-line fit at ≥18pt, 4–6 allow ≤12 | count picks `kpi-2up` … `kpi-6up`; values hold 11 digits at 5, 9 at 6 | bullets |

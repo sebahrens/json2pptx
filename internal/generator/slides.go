@@ -187,6 +187,14 @@ type SlideSpec struct {
 	ColumnLeftPercent int           // Derived two-column split; 0 keeps template geometry
 	Content           []ContentItem // Content items to populate
 	Eyebrow           string        // Small-caps label prepended to title placeholder
+	// Byline is a title slide's audience, presenter and date line, written into
+	// a layout slot named for it or drawn under the subtitle; CoverAccent draws
+	// a theme-accent band on a title layout that has no artwork of its own
+	// (go-slide-creator-zbsi4).
+	Byline      string
+	CoverAccent bool
+	// SectionLine is a section divider's one-line question, drawn under its title.
+	SectionLine string
 	// Tracker is chrome.tracker's running section name, set above the title
 	// in 9pt letter-spaced accent caps (go-slide-creator-r3gsw). An authored
 	// Eyebrow wins: both occupy the same band above the title.

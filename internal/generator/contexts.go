@@ -57,6 +57,7 @@ type SlideContext struct {
 	slideSpecs              []SlideSpec                         // specs for new slides
 	slideContentMap         map[int]SlideSpec                   // slideNum -> content
 	shapeGridBackgrounds    map[int]string                      // slideNum -> effective canvas for transparent grid cells
+	coverPlans              map[int]*coverPlan                  // slideNum -> accent band and byline drawn on a title slide
 	slideRelIDs             map[int]string                      // slideNum -> relationship ID (e.g., "rId15")
 	masterBulletLevelCache  map[string]int                      // masterPath -> first bullet level (cached)
 	slideNotes              map[int]string                      // slideNum -> speaker notes text (only for slides with notes)

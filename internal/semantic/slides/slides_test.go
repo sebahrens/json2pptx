@@ -674,3 +674,47 @@ func TestHelpers(t *testing.T) {
 		t.Errorf("firstNonEmpty all empty = %q, want empty", got)
 	}
 }
+
+// The cover takes who the deck is for, who presents and when as one byline, and
+// always asks for the accent band a plain title layout lacks
+// (go-slide-creator-zbsi4).
+func TestCompileTitle_BylineAndAccent(t *testing.T) {
+	slide, _, err := CompileTitle(Input{Title: "Plan", Body: map[string]any{
+		"audience": "Steering committee", "presenter": "J. Alvarez", "date": "14 January 2027",
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "Steering committee · J. Alvarez · 14 January 2027"; slide.Byline != want {
+		t.Errorf("Byline = %q, want %q", slide.Byline, want)
+	}
+	if !slide.CoverAccent {
+		t.Error("a title slide must ask for the cover accent")
+	}
+	bare, _, _ := CompileTitle(Input{Title: "Plan"})
+	if bare.Byline != "" || !bare.CoverAccent {
+		t.Errorf("bare cover: byline %q accent %v", bare.Byline, bare.CoverAccent)
+	}
+}
+
+// A section's question rides the slide as its own line; behind the chapter list
+// it goes to the speaker notes so it is not lost.
+func TestCompileSection_Question(t *testing.T) {
+	slide, _, err := CompileSection(Input{Title: "Readiness", Body: map[string]any{"question": "What must be true?"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.SectionLine != "What must be true?" {
+		t.Errorf("SectionLine = %q", slide.SectionLine)
+	}
+	chapters, _, err := CompileSection(Input{
+		Title: "Readiness", Chapters: []string{"Now", "Readiness"}, CurrentChapter: 2,
+		Body: map[string]any{"question": "What must be true?", "show_chapters": true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if chapters.SectionLine != "" || !strings.Contains(chapters.SpeakerNotes, "What must be true?") {
+		t.Errorf("chapter-list divider: line %q notes %q", chapters.SectionLine, chapters.SpeakerNotes)
+	}
+}

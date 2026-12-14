@@ -314,27 +314,32 @@ type SlideInput struct {
 	ColumnLeftPercent int `json:"-"`
 	// ColumnBaseLayoutID lets repeated resolution distinguish the concrete
 	// layout this split belongs to from a later edited layout_id.
-	ColumnBaseLayoutID string               `json:"-"`
-	SlideType          string               `json:"slide_type,omitempty"` // Optional hint: content, title, section, chart, two-column, diagram, image, comparison, blank
-	Eyebrow            string               `json:"eyebrow,omitempty"`    // Small-caps label above title (e.g., "STRATEGY — Market Expansion")
-	Headline           string               `json:"headline,omitempty"`   // Visible slide headline for blank-canvas compositions; rendered in a reserved title band.
-	Background         *BackgroundInput     `json:"background,omitempty"`
-	Content            []ContentInput       `json:"content"`
-	ShapeGrid          *ShapeGridInput      `json:"shape_grid,omitempty"`
-	Pattern            *PatternInput        `json:"pattern,omitempty"`
-	Compose            *ComposeInput        `json:"compose,omitempty"`
-	Stencil            *StencilInput        `json:"stencil,omitempty"`  // Clone a stencil of the template's pack onto the slide and fill its slots (docs/STENCILS.md)
-	Overlays           []*OverlayShapeInput `json:"overlays,omitempty"` // Free-floating shapes (arrows, lines, badges) rendered on top of the grid. See OverlayShapeInput for positioning.
-	SpeakerNotes       string               `json:"speaker_notes,omitempty"`
-	Source             string               `json:"source,omitempty"`
-	NoSource           bool                 `json:"no_source,omitempty"` // The slide opts out of the deck-level default source.
-	SourceLink         *LinkInput           `json:"source_link,omitempty"`
-	Takeaway           string               `json:"takeaway,omitempty"`           // Optional "so what" line the title does not already state; drawn as a band above the source note, or beside the exhibit (takeaway_placement).
-	TakeawayPlacement  string               `json:"takeaway_placement,omitempty"` // Where the takeaway is drawn: "band" (default) under the content, or "beside" — a callout next to the exhibit, which keeps about 72% of the content width. Falls back to the band when the side panel cannot hold the text.
-	Transition         string               `json:"transition,omitempty"`
-	TransitionSpeed    string               `json:"transition_speed,omitempty"`
-	Build              string               `json:"build,omitempty"`
-	ContrastCheck      *bool                `json:"contrast_check,omitempty"`
+	ColumnBaseLayoutID string `json:"-"`
+	SlideType          string `json:"slide_type,omitempty"` // Optional hint: content, title, section, chart, two-column, diagram, image, comparison, blank
+	Eyebrow            string `json:"eyebrow,omitempty"`    // Small-caps label above title (e.g., "STRATEGY — Market Expansion")
+	// Byline is a title slide's audience / presenter / date line; CoverAccent asks
+	// for a theme-accent band when the title layout draws no artwork.
+	Byline            string               `json:"byline,omitempty"`
+	CoverAccent       bool                 `json:"cover_accent,omitempty"`
+	SectionLine       string               `json:"section_line,omitempty"` // Section divider: the question this part answers, drawn under the title.
+	Headline          string               `json:"headline,omitempty"`     // Visible slide headline for blank-canvas compositions; rendered in a reserved title band.
+	Background        *BackgroundInput     `json:"background,omitempty"`
+	Content           []ContentInput       `json:"content"`
+	ShapeGrid         *ShapeGridInput      `json:"shape_grid,omitempty"`
+	Pattern           *PatternInput        `json:"pattern,omitempty"`
+	Compose           *ComposeInput        `json:"compose,omitempty"`
+	Stencil           *StencilInput        `json:"stencil,omitempty"`  // Clone a stencil of the template's pack onto the slide and fill its slots (docs/STENCILS.md)
+	Overlays          []*OverlayShapeInput `json:"overlays,omitempty"` // Free-floating shapes (arrows, lines, badges) rendered on top of the grid. See OverlayShapeInput for positioning.
+	SpeakerNotes      string               `json:"speaker_notes,omitempty"`
+	Source            string               `json:"source,omitempty"`
+	NoSource          bool                 `json:"no_source,omitempty"` // The slide opts out of the deck-level default source.
+	SourceLink        *LinkInput           `json:"source_link,omitempty"`
+	Takeaway          string               `json:"takeaway,omitempty"`           // Optional "so what" line the title does not already state; drawn as a band above the source note, or beside the exhibit (takeaway_placement).
+	TakeawayPlacement string               `json:"takeaway_placement,omitempty"` // Where the takeaway is drawn: "band" (default) under the content, or "beside" — a callout next to the exhibit, which keeps about 72% of the content width. Falls back to the band when the side panel cannot hold the text.
+	Transition        string               `json:"transition,omitempty"`
+	TransitionSpeed   string               `json:"transition_speed,omitempty"`
+	Build             string               `json:"build,omitempty"`
+	ContrastCheck     *bool                `json:"contrast_check,omitempty"`
 
 	// SectionNumber overrides the automatic chapter number of a section
 	// divider (go-slide-creator-7ldh9): false suppresses it (and the divider

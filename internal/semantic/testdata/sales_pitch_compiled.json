@@ -14,6 +14,7 @@
     {
       "layout_id": "title",
       "slide_type": "title",
+      "cover_accent": true,
       "content": [
         {
           "placeholder_id": "title",
