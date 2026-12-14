@@ -95,6 +95,8 @@ func reshapeArgs(mc *mcpConfig, tool string, args map[string]any) (map[string]an
 		return wrapBareDeckSpec(tool, args)
 	case tool == "list_slide_kinds":
 		return mapLegacyKindNames(args)
+	case tool == "submit_visual_review":
+		return reviewDeckIDToPath(mc, args)
 	case tool == "score_deck":
 		return scorePptxPathToDeckID(mc, args)
 	}
@@ -290,4 +292,29 @@ var argUsageHints = map[string]map[string]argUsageHint{
 func usageHintFor(tool, arg string) (argUsageHint, bool) {
 	h, ok := argUsageHints[tool][arg]
 	return h, ok
+}
+
+// reviewDeckIDToPath answers submit_visual_review{deck_id, base_dir}: the
+// review is of a file, and a stored deck knows the file its last render wrote.
+func reviewDeckIDToPath(mc *mcpConfig, args map[string]any) (map[string]any, []string) {
+	_, hasID := args["deck_id"]
+	_, hasDir := args["base_dir"]
+	if !hasID && !hasDir {
+		return args, nil
+	}
+	out := copyArgs(args)
+	delete(out, "base_dir")
+	var notes []string
+	if id, _ := out["deck_id"].(string); id != "" {
+		delete(out, "deck_id")
+		if p, _ := out["pptx_path"].(string); p == "" && mc != nil && mc.deckHandles != nil {
+			if h, ok := mc.deckHandles.Load(id); ok && h.RenderedPptx != "" {
+				out["pptx_path"] = h.RenderedPptx
+				notes = append(notes, fmt.Sprintf("submit_visual_review reviews a file: pptx_path was taken from the last render of deck_id %q.", id))
+			}
+		}
+	}
+	delete(out, "deck_id")
+	notes = append(notes, "submit_visual_review takes pptx_path, not deck_id or base_dir.")
+	return out, notes
 }
