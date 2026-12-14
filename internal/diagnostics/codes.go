@@ -213,6 +213,11 @@ const (
 	// proves one message with two views, with the regions slide as fix.params
 	// (go-slide-creator-lfvmz).
 	CodeSemanticSplitAvailable Code = "SEMANTIC_SPLIT_AVAILABLE"
+	// CodeSemanticReferenceLineAvailable is the info finding saying a
+	// chart_insight names a benchmark or target figure in its text that the
+	// chart does not draw, with the annotation as fix.params.value
+	// (go-slide-creator-pe5c2).
+	CodeSemanticReferenceLineAvailable Code = "SEMANTIC_REFERENCE_LINE_AVAILABLE"
 	// CodeSemanticTitleCount is the info finding saying a count word in a
 	// title differs from the length of the slide list it names.
 	CodeSemanticTitleCount Code = "SEMANTIC_TITLE_COUNT"
@@ -345,6 +350,7 @@ func AllCodes() []Code {
 		CodeSemanticLayoutRoute,
 		CodeSemanticExhibitAvailable,
 		CodeSemanticSplitAvailable,
+		CodeSemanticReferenceLineAvailable,
 		CodeSemanticTitleCount,
 		CodeSemanticRhythmMonotony,
 		CodeSemanticRhythmDensity,
