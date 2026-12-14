@@ -221,8 +221,8 @@ func layoutRedirectDiagnostic(si *SlideIR, kind, path, landed string, analysis *
 	if analysis == nil || name == "" || layout.IsCanonicalName(strings.ToLower(name)) {
 		return diagnostics.Diagnostic{}, false
 	}
-	asked := templateLayoutNamed(analysis, name)
-	if asked == nil || asked.ID == landed {
+	asked := namedLayoutPreferPrimary(analysis, name)
+	if asked == nil || asked.ID == landed || sameNamedLayout(analysis, asked, landed) {
 		return diagnostics.Diagnostic{}, false
 	}
 	where := landed
@@ -372,7 +372,7 @@ func requestedTemplateLayout(si *SlideIR, kind string, cat slides.KindLayouts, a
 	if _, found := findKindLayout(cat[kind], name); found {
 		return nil
 	}
-	lm := templateLayoutNamed(analysis, name)
+	lm := namedLayoutPreferPrimary(analysis, name)
 	if lm == nil {
 		return nil
 	}

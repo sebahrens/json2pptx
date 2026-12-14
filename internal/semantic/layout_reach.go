@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/layoutvocab"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -138,4 +139,19 @@ func unboundReason(b mapBoxes) string {
 		return "holds a chart and a table: no kind takes both"
 	}
 	return "its boxes match no kind: map them with a meta.layout_map entry, or draw the slide"
+}
+
+// FamilyLayoutMapDraft is a ready-to-paste meta.layout_map for the layouts no
+// kind reaches on its own, kept to the deck's own layout family: a layout on
+// another master would put its ground and title face beside the rest of the
+// deck's (go-slide-creator-5fap4). Nil when every layout is reached.
+func FamilyLayoutMapDraft(analysis *types.TemplateAnalysis) []LayoutMapEntry {
+	unreached := UnreachedLayouts(analysis)
+	if len(unreached) == 0 {
+		return nil
+	}
+	onFamily := layout.PrimaryMasterTest(analysis.Layouts)
+	return DraftLayoutMap(analysis, func(lm *types.LayoutMetadata) bool {
+		return onFamily(*lm) && slices.Contains(unreached, LayoutDisplayName(lm))
+	})
 }

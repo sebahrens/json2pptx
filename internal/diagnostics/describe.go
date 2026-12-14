@@ -1394,7 +1394,7 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticPatternNotAvailable,
 		Summary:     "A slide's pattern / layout override names a composition its kind cannot compile to, so the override is ignored.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "semantic validation finds a \"pattern\" or \"layout\" on a slide whose value is not one of that kind's compositions. The compiler keeps its own choice and the override does nothing; before this code it did nothing SILENTLY, so an agent varying a monotonous run (analyze_deck_rhythm's \"break this run\") could not tell its attempt had been dropped. Promoted to an error under strict validation.",
+		WhenEmitted: "semantic validation finds a \"pattern\" or \"layout\" on a slide whose value is not one of that kind's compositions. A `layout` that names a layout of the template is honoured for every kind whose layout has a title and a content zone (the unused body placeholders are dropped), so the finding stays only where the layout cannot host the slide: its message then says why and names the template layouts that can (fix.params.allowed). Otherwise the compiler keeps its own choice and the override does nothing; before this code it did nothing SILENTLY, so an agent varying a monotonous run (analyze_deck_rhythm's \"break this run\") could not tell its attempt had been dropped. Promoted to an error under strict validation.",
 		RemediationSteps: []string{
 			"Use one of the values in fix.params.allowed, which is the list for this kind.",
 			"Call list_slide_kinds and read the kind's compositions[] to see every pattern / layout it accepts and why each exists.",
@@ -1509,9 +1509,10 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticLayoutBreadthNarrow,
 		Summary:     "A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a layout a drawn slide can sit on) and the field to set; details.field is `layout`; the message names `meta.layout_map` for binding a kind deck-wide. Info only: never blocks, not promoted by strict validation.",
+		WhenEmitted: "template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a layout a drawn slide can sit on) and the field to set; details.field is `layout`; details.slides[].current_layout is the layout the slide sits on now; when the template has layouts no kind reaches, fix.params.value is a ready meta.layout_map (also details.layout_map) to add at /meta/layout_map, kept to the deck's own layout family. Info only: never blocks, not promoted by strict validation.",
 		RemediationSteps: []string{
 			"Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it.",
+			"Or paste fix.params.value as meta.layout_map (drop the entries you will not use) so the kinds land on the template's own page designs.",
 			"Ignore the finding when one layout is the deck's design on purpose.",
 		},
 		RelatedCodes: []string{CodeSemanticVisualFamilyNarrow, CodeSemanticLayoutRoute},

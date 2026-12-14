@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"sort"
@@ -679,7 +680,7 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		name, _ := si.Body[field].(string)
 		name = strings.TrimSpace(name)
 		sl := &input.Slides[i]
-		if name == "" || (sl.Pattern == nil && sl.ShapeGrid == nil && sl.Compose == nil) || layout.IsCanonicalName(strings.ToLower(name)) {
+		if name == "" || !(drawnSlide(sl) || textPageSlide(sl)) || layout.IsCanonicalName(strings.ToLower(name)) {
 			continue
 		}
 		lm := namedLayoutPreferPrimary(analysis, name)
@@ -716,33 +717,85 @@ func DropAcceptedLayoutAdvisories(result *CompileResult, input *deckinput.Presen
 		return
 	}
 	accepted := map[string]bool{}
+	refused := map[string]int{} // path of a layout the slide named but did not get -> slide index
 	for i := range result.IR.Slides {
 		si := &result.IR.Slides[i]
 		name, _ := si.Body["layout"].(string)
 		if strings.TrimSpace(name) == "" {
 			continue
 		}
-		lm := namedLayoutPreferPrimary(analysis, name)
-		if lm == nil || (lm.ID != input.Slides[i].LayoutID && !sameNamedLayout(analysis, lm, input.Slides[i].LayoutID)) {
-			continue
-		}
 		path := si.SourcePath
 		if path == "" {
 			path = "slides[" + strconv.Itoa(si.SourceIndex) + "]"
 		}
+		lm := namedLayoutPreferPrimary(analysis, name)
+		if lm == nil || (lm.ID != input.Slides[i].LayoutID && !sameNamedLayout(analysis, lm, input.Slides[i].LayoutID)) {
+			refused[path+".layout"] = i
+			continue
+		}
 		accepted[path+".layout"] = true
 	}
-	if len(accepted) == 0 {
+	if len(accepted) == 0 && len(refused) == 0 {
 		return
 	}
 	kept := result.Diagnostics[:0]
 	for _, d := range result.Diagnostics {
-		if d.Code == string(diagnostics.CodeSemanticPatternNotAvailable) && accepted[d.Path] {
-			continue
+		if d.Code == string(diagnostics.CodeSemanticPatternNotAvailable) {
+			if accepted[d.Path] {
+				continue
+			}
+			if i, ok := refused[d.Path]; ok {
+				d = layoutsThatCanHost(d, result.IR, i, input, analysis)
+			}
 		}
 		kept = append(kept, d)
 	}
 	result.Diagnostics = kept
+}
+
+// layoutsThatCanHost rewrites the advisory of a slide whose named layout the
+// binders did not take. Validation ran without the template and could only say
+// which canonical names the kind compiles to; the template is known now, so the
+// message names the template's own layouts the slide can sit on, which are
+// what `layout` accepts (go-slide-creator-5fap4).
+func layoutsThatCanHost(d diagnostics.Diagnostic, ir *DeckIR, i int, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) diagnostics.Diagnostic {
+	si := &ir.Slides[i]
+	kind := string(si.Kind)
+	name, _ := si.Body["layout"].(string)
+	var fits []string
+	if sl := &input.Slides[i]; drawnSlide(sl) || textPageSlide(sl) {
+		fits = drawnLayoutNames(analysis, "")
+		if len(fits) > drawnFitNamed {
+			fits = fits[:drawnFitNamed]
+		}
+	}
+	for _, n := range TemplateLayoutsFor(analysis).ByKind[kind] {
+		if len(fits) >= drawnFitNamed*2 {
+			break
+		}
+		if !slices.Contains(fits, n) {
+			fits = append(fits, n)
+		}
+	}
+	why := "no template layout has that name"
+	if lm := namedLayoutPreferPrimary(analysis, name); lm != nil {
+		why = "that layout cannot host the slide"
+		if ok, reason := drawableLayout(lm, analysis); !ok {
+			why = reason
+		}
+	}
+	if !strings.Contains(d.Message, "did you mean") {
+		d.Message = fmt.Sprintf("layout %q is not used for this %q slide, which keeps its own layout: %s", strings.TrimSpace(name), kind, why)
+	}
+	if len(fits) > 0 {
+		quoted := make([]string, len(fits))
+		for j, f := range fits {
+			quoted[j] = strconv.Quote(f)
+		}
+		d.Message += "; template layouts it can sit on: " + strings.Join(quoted, ", ")
+		d.Fix = &diagnostics.Fix{Kind: "use_one_of", Params: map[string]any{"path": d.Path, "allowed": fits}}
+	}
+	return d
 }
 
 // templateLayoutNamed returns the one template layout whose id or display

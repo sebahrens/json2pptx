@@ -50,10 +50,9 @@ slide's `headline`.
 
 ### A template you bring: steer the layouts once
 
-`examine_template` lists `kinds[]` per layout and
-`unreached_layouts[]`: pages no kind reaches. `draft_layout_map` drafts one
-entry per such page from box positions. Look at the page, keep the entries
-that fit, fix the rest, set it as `meta.layout_map`, or store it:
+`get_started(task:"brief", template)` returns `template.layout_map` to paste and
+`brand_risks` (text drawn on every slide). `examine_template` adds `kinds[]` per layout
+and `unreached_layouts[]`. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
 `onboard-template T --layout-map f.json` keeps the entries whose probe slide is
 clean (`stored_layout_map`), so decks need none. Slides of that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.

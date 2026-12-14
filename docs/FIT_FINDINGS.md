@@ -3255,6 +3255,12 @@ Built-in aliases (case- and whitespace-insensitive): Calibri -> Carlito (embedde
 
 **Width margins follow the stand-in.** A measurement in a stand-in keeps a reserve because the real face's widths are a guess: a must-not-break token (a KPI value, a label word) may take `100 - 2*margin` percent of its width (`textfit.AtomicTokenWidthPt`, driver-tree and body-zone labels), a title reserves `margin` percent of its width in the body-zone reservation. The default margin is 10 (so tokens keep the former 80%); a family of class `mono` reserves 25 because a monospace face is far wider than the sans stand-in; `margin_pct` sets it per family. An exact face keeps no margin.
 
+**The preview-font finding (info, once per deck, go-slide-creator-5fap4; its entry is in the reference below)** says the same fact for the agent that looks at previews: a template typeface is not installed for the renderer behind `render_deck_thumbnails`, so the preview shows a stand-in face while the .pptx names the real font and PowerPoint shows it. It names up to three fonts with the face each is previewed in, costs no score points, and is not a defect of the deck: leave a little room on tight lines, which wrap differently in the stand-in.
+
+**Layout steering (go-slide-creator-5fap4).** An explicit `layout` that names a layout of the template is honoured for every kind whose layout has a title and a content zone: a drawn kind (pattern, shape grid, composition) and a plain page of text (`plain_list`, a kind that fell back to bullets) both sit on it, the unused body placeholders are not emitted. A name repeated across masters resolves to the layout of the deck's own layout family with a solid ground. Only a layout that cannot host the slide (a picture, chart or table placeholder, or a content zone under 55% of the slide width) is refused, and the pattern-not-available advisory (reference below) then says why and names the template layouts that can (`fix.params.allowed`). `get_started(task: brief, template)` returns `template.layout_map`, a paste-ready `meta.layout_map` for the layouts no kind reaches, and the layout-breadth finding (reference below) carries the same value as `fix.params.value`; the product never applies a map by itself. The deck's layout family is the template's primary master, unless that master has no plain page of text (every title-and-body layout of it sits on a picture, a gradient or sample artwork): then it is the master that has one, the lightest ground first. Title, section, content and closing layouts, and the synthesized Blank + Title, all come from that master.
+
+**Brand risks.** `get_started(task: brief, template)` also returns `template.brand_risks`: static text and logo pictures the template draws on the layouts of the deck's family (each with `layouts` of `of` showing it, `where` master or layouts). The deck cannot remove them; tell the user, who decides whether they are theirs.
+
 <!-- BEGIN GENERATED: describe_finding reference -->
 
 ### `AMBIGUOUS_CANONICAL_ROLE`
@@ -3392,6 +3398,14 @@ An input file named on the command line could not be read.
 - **Severity:** refuse
 - **When emitted:** The CLI validate path cannot open or read the deck JSON it was given (missing path, wrong permissions, a directory).
 - **Action:** Check the path exists and is a readable file, not a directory. Prefer an absolute path; a relative one resolves against the process working directory.
+
+### `FONT_SUBSTITUTED_IN_PREVIEW`
+
+A template font is not installed for the preview renderer; previews show a stand-in face, PowerPoint shows the real one.
+
+- **Severity:** review
+- **When emitted:** Once per deck, when a typeface of the template (a theme font or the face of a layout placeholder) is not installed on the host that renders the previews (render_deck_thumbnails, LibreOffice). The finding names up to three such fonts and the face the preview uses. It describes the preview only: the .pptx names the real font, so PowerPoint shows it. It never costs score points.
+- **Action:** Do not treat the different face in a preview as a defect of the deck, and do not edit the template or the text because of it. Titles or body lines that wrap differently in the preview than in PowerPoint are the one visible effect: leave a little room on tight lines. To get faithful previews, install the font (json2pptx fonts, JSON2PPTX_FONT_DIRS or fonts.dirs) or map it to an installed face with font_map.
 
 ### `HEURISTIC_INSPECTION_FAILED`
 
@@ -4086,8 +4100,8 @@ A table or list has the structure of a kind that draws it; fix.params.value is t
 A deck sits on one or two template layouts while the template has several unused content layouts that fit its slides.
 
 - **Severity:** review
-- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a layout a drawn slide can sit on) and the field to set; details.field is `layout`; the message names `meta.layout_map` for binding a kind deck-wide. Info only: never blocks, not promoted by strict validation.
-- **Action:** Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it. Ignore the finding when one layout is the deck's design on purpose.
+- **When emitted:** template-aware compile on a template the caller brought (never one shipped in the binary) finds a deck of at least six body slides on at most two distinct layouts, with at least three unused content-bearing layouts (a title and a body, picture, chart or table placeholder) on the template's primary master. details.slides names up to three slides, the layout each would take (a layout its kind binds to, else a layout a drawn slide can sit on) and the field to set; details.field is `layout`; details.slides[].current_layout is the layout the slide sits on now; when the template has layouts no kind reaches, fix.params.value is a ready meta.layout_map (also details.layout_map) to add at /meta/layout_map, kept to the deck's own layout family. Info only: never blocks, not promoted by strict validation.
+- **Action:** Set the named slide's `layout` to the layout details.slides[].layout names, when the slide's content fits it. Or paste fix.params.value as meta.layout_map (drop the entries you will not use) so the kinds land on the template's own page designs. Ignore the finding when one layout is the deck's design on purpose.
 
 ### `SEMANTIC_LAYOUT_ROUTE`
 
@@ -4102,7 +4116,7 @@ Says whether a slide of a layout-bindable kind rendered on a template layout or 
 A slide's pattern / layout override names a composition its kind cannot compile to, so the override is ignored.
 
 - **Severity:** review
-- **When emitted:** semantic validation finds a "pattern" or "layout" on a slide whose value is not one of that kind's compositions. The compiler keeps its own choice and the override does nothing; before this code it did nothing SILENTLY, so an agent varying a monotonous run (analyze_deck_rhythm's "break this run") could not tell its attempt had been dropped. Promoted to an error under strict validation.
+- **When emitted:** semantic validation finds a "pattern" or "layout" on a slide whose value is not one of that kind's compositions. A `layout` that names a layout of the template is honoured for every kind whose layout has a title and a content zone (the unused body placeholders are dropped), so the finding stays only where the layout cannot host the slide: its message then says why and names the template layouts that can (fix.params.allowed). Otherwise the compiler keeps its own choice and the override does nothing; before this code it did nothing SILENTLY, so an agent varying a monotonous run (analyze_deck_rhythm's "break this run") could not tell its attempt had been dropped. Promoted to an error under strict validation.
 - **Action:** Use one of the values in fix.params.allowed, which is the list for this kind. Call list_slide_kinds and read the kind's compositions[] to see every pattern / layout it accepts and why each exists. Or remove the override and let the compiler choose — that is what is happening either way.
 
 ### `SEMANTIC_RECOMMENDATION_OUTSCORED`

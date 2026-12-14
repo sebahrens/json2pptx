@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen/fontcache"
 )
@@ -65,4 +66,47 @@ func templateFontFaces(theme types.ThemeInfo, layouts []types.LayoutMetadata) []
 		}
 	}
 	return out
+}
+
+// maxPreviewFontsNamed is how many fonts the preview finding names.
+const maxPreviewFontsNamed = 3
+
+// previewFontFindings is the one deck-level finding saying which template
+// fonts the preview renderer stands in for, so an agent that sees another face
+// in render_deck_thumbnails does not take it for a defect of the deck: the
+// .pptx names the real font and PowerPoint shows it (go-slide-creator-5fap4).
+// It reads the same stand-in table as FONT_SUBSTITUTED and is empty when every
+// font has an installed face or an exact metric twin.
+func previewFontFindings(theme types.ThemeInfo, layouts []types.LayoutMetadata) []patterns.FitFinding {
+	var fonts, standIns []string
+	seen := map[string]bool{}
+	for _, font := range templateFontFaces(theme, layouts) {
+		key := strings.ToLower(font)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		if ff, resolved, substituted := fontcache.Resolve(font, "Arial"); ff != nil && substituted {
+			fonts, standIns = append(fonts, font), append(standIns, resolved)
+		}
+	}
+	if len(fonts) == 0 {
+		return nil
+	}
+	named := make([]string, 0, maxPreviewFontsNamed)
+	for i := 0; i < len(fonts) && i < maxPreviewFontsNamed; i++ {
+		named = append(named, fmt.Sprintf("%q (previewed as %q)", fonts[i], standIns[i]))
+	}
+	more := ""
+	if len(fonts) > maxPreviewFontsNamed {
+		more = fmt.Sprintf(" and %d more", len(fonts)-maxPreviewFontsNamed)
+	}
+	return []patterns.FitFinding{{
+		ValidationError: patterns.ValidationError{
+			Code: patterns.ErrCodeFontSubstitutedInPreview, Path: "",
+			Message: fmt.Sprintf("template font %s%s is not installed here: previews show a stand-in, PowerPoint shows the real one. Not a defect of the deck; leave room on tight lines",
+				strings.Join(named, ", "), more),
+		},
+		Action: "review",
+	}}
 }

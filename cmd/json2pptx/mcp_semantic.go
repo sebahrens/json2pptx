@@ -2046,6 +2046,11 @@ func compactRenderResponse(res *renderDeckSpecResponse) {
 	for _, d := range res.Diagnostics {
 		blocking := d.Blocking || d.Severity == "error" || d.Action == "refuse"
 		onChanged := d.SlideIndex == nil || visual[*d.SlideIndex]
+		// A note about the host's preview fonts is the same on every revision
+		// and was on the first render.
+		if strings.HasSuffix(d.Code, "FONT_SUBSTITUTED_IN_PREVIEW") {
+			onChanged = false
+		}
 		for _, m := range d.members {
 			// A folded entry is kept when any slide it stands for changed.
 			onChanged = onChanged || m.SlideIndex == nil || visual[*m.SlideIndex]

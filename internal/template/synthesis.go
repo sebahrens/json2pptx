@@ -356,8 +356,9 @@ func findBestContentLayoutIndex(layouts []types.LayoutMetadata) int {
 	// the primary master's content layouts when there are any
 	// (go-slide-creator-ff73t); other masters only when the primary has none.
 	var primary []int
+	onPrimary := types.DeckPrimaryTest(layouts)
 	for i, l := range layouts {
-		if l.MasterPath == "" {
+		if onPrimary(l) {
 			primary = append(primary, i)
 		}
 	}

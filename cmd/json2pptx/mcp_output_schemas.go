@@ -2493,6 +2493,7 @@ var outputSchemaGetStarted = json.RawMessage(`{
       }
     },
     "notes": {"type": "array", "items": {"type": "string"}},
+    "template": {"type": "object", "description": "brief with template: layout_map (paste as meta.layout_map), brand_risks."},
     "hidden_tools": {"type": "object", "description": "Tools this response mentions that the active profile's tools/list does not carry: callable by name, not listed.", "properties": {"names": {"type": "array", "items": {"type": "string"}}, "note": {"type": "string"}}, "required": ["names", "note"]},
     "quality_workflow": {"type": "string", "description": "The server's MCP instructions text (5-step quality workflow), echoed when verbose=true."},
     "runtime": {"type": "object", "properties": {

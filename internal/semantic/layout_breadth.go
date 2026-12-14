@@ -73,7 +73,31 @@ func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.Presentatio
 	if len(named) == 0 {
 		return
 	}
-	result.Diagnostics = append(result.Diagnostics, layoutBreadthDiagnostic(result.IR, len(body), used, len(unused), named))
+	d := layoutBreadthDiagnostic(result.IR, len(body), used, len(unused), named, currentLayoutNames(input, analysis))
+	// The deck-wide remedy as a paste-ready value, so the agent does not have
+	// to find meta.layout_map elsewhere (go-slide-creator-5fap4).
+	if draft := FamilyLayoutMapDraft(analysis); len(draft) > 0 {
+		d.Details["layout_map"] = draft
+		d.Message += "; fix.params.value is a ready meta.layout_map to paste"
+		d.Fix = &diagnostics.Fix{Kind: "add_layout_map", Params: map[string]any{"path": "/meta/layout_map", "value": draft}}
+	}
+	result.Diagnostics = append(result.Diagnostics, d)
+}
+
+// currentLayoutNames is the display name of the layout each slide sits on, by
+// slide index, as the binders left it.
+func currentLayoutNames(input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) []string {
+	names := make([]string, len(input.Slides))
+	for i := range input.Slides {
+		id := input.Slides[i].LayoutID
+		if resolved, ok := layout.ResolveCanonicalLayoutID(id, analysis.Layouts); ok && id != "" {
+			id = resolved
+		}
+		if lm := templateLayoutByID(analysis, id); lm != nil && strings.TrimSpace(lm.Name) != "" {
+			names[i] = strings.TrimSpace(lm.Name)
+		}
+	}
+	return names
 }
 
 // breadthProposal is one slide the finding names with the layout it would take.
@@ -228,13 +252,18 @@ func drawnOnCanvas(in *deckinput.SlideInput) bool {
 	return true
 }
 
-func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, unused int, named []breadthProposal) diagnostics.Diagnostic {
+func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, unused int, named []breadthProposal, current []string) diagnostics.Diagnostic {
 	slides := make([]any, 0, len(named))
 	parts := make([]string, 0, len(named))
 	for _, p := range named {
 		path := dottedToPointer(ir.slidePath(p.index))
 		slides = append(slides, map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "field": path + "/layout"})
-		parts = append(parts, fmt.Sprintf("%s (slide %d, now on another layout) could use %s", path, p.index+1, strconv.Quote(p.layout)))
+		now := "another layout"
+		if p.index < len(current) && current[p.index] != "" {
+			now = strconv.Quote(current[p.index])
+			slides[len(slides)-1].(map[string]any)["current_layout"] = current[p.index]
+		}
+		parts = append(parts, fmt.Sprintf("%s (slide %d, now on %s) could use %s", path, p.index+1, now, strconv.Quote(p.layout)))
 	}
 	return diagnostics.Diagnostic{
 		Code:     string(diagnostics.CodeSemanticLayoutBreadthNarrow),

@@ -118,11 +118,12 @@ var airinessCodes = map[string]bool{
 // (decision 1 of the road to 9/10), unless an emitter escalates one to a
 // blocking action.
 var engineChoiceCodes = map[string]bool{
-	"layout_synthesized":   true,
-	"placeholder_remapped": true,
-	"contrast_autofixed":   true,
-	"contrast_predicted":   true,
-	"grid_violation":       true,
+	"layout_synthesized":                     true,
+	"placeholder_remapped":                   true,
+	"contrast_autofixed":                     true,
+	"contrast_predicted":                     true,
+	"grid_violation":                         true,
+	patterns.ErrCodeFontSubstitutedInPreview: true,
 }
 
 // CostsNothingByCode reports a finding code that never lowers the score: the

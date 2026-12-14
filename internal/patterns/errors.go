@@ -245,6 +245,12 @@ const (
 	// under the text.
 	ErrCodeTextOverImageUnverified = "TEXT_OVER_IMAGE_UNVERIFIED"
 
+	// ErrCodeFontSubstitutedInPreview marks a template whose typeface is not
+	// installed for the renderer that makes the previews: the preview shows a
+	// stand-in face and PowerPoint shows the real one. Once per deck, info: it
+	// describes the preview, not the deck (go-slide-creator-5fap4).
+	ErrCodeFontSubstitutedInPreview = "FONT_SUBSTITUTED_IN_PREVIEW"
+
 	// ErrCodeImageAssetUnavailable marks an authored picture (image_case /
 	// pattern image, shape_grid image cell at any nesting depth, content
 	// image_value, slide background image) that generation could not embed:
@@ -390,6 +396,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeContrastPredicted, "text color is predicted to be auto-replaced for WCAG AA contrast"},
 	{ErrCodeContrastUnresolved, "placeholder text contrast cannot be verified or safely auto-fixed"},
 	{ErrCodeTextOverImageUnverified, "text sits on a background image with no scrim, so its contrast cannot be checked"},
+	{ErrCodeFontSubstitutedInPreview, "a template font is not installed for the preview renderer; previews show a stand-in, PowerPoint the real face"},
 	{ErrCodeImageAssetUnavailable, "authored image could not be embedded; its frame renders empty"},
 	{ErrCodePlaceholderImage, "picture is a placeholder stand-in, not a real image"},
 	{ErrCodeImageHeavyCrop, "cover fit discards a large share of the picture"},
