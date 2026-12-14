@@ -17,9 +17,14 @@ json2pptx-wiki serve
 ```
 
 Merge `mcp.wiki.example.json` into your client's MCP configuration beside the
-json2pptx entry. The launcher requires a POSIX shell and Git; Windows clients
-can invoke it through Bash or use the container companion. From a repository
-checkout use `scripts/wiki.sh` directly.
+json2pptx entry. The launcher requires a POSIX shell and Git. On Windows
+`install.ps1` installs the PowerShell launcher `json2pptx-wiki.ps1`
+(`scripts/wiki.ps1`, PowerShell 5.1 or later and Git) with the same commands and
+environment variables; use `powershell -File json2pptx-wiki.ps1 serve` as the MCP
+command, or use the container companion. From a repository checkout use
+`scripts/wiki.sh` or `scripts\wiki.ps1` directly. State lives in the per-OS state
+directory (`json2pptx paths --kind state`, `wiki` folder) unless
+`JSON2PPTX_WIKI_STATE_DIR` says otherwise.
 Set `JSON2PPTX_WIKI_ENGINE` for an engine binary outside PATH or not named `llm-wiki` and `JSON2PPTX_WIKI_STATE_DIR`
 for a dedicated writable state directory. No embedding service is needed.
 

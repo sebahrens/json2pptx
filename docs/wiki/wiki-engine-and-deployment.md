@@ -45,8 +45,13 @@ The wrapper passes `ingest --full` only when `ingest --help` lists it, and refus
 `serve --http` on an engine that cannot enforce the bearer token (one that rejects the
 `serve.http_token` setting): use stdio, an engine with token support, or an authenticating proxy. `JSON2PPTX_WIKI_REPO` selects
 the source root; its `wiki.toml`, `schemas/` and `docs/wiki/` must travel together.
-`JSON2PPTX_WIKI_STATE_DIR` selects writable state, defaulting to
-`$XDG_STATE_HOME/json2pptx/wiki` or `$HOME/.local/state/json2pptx/wiki`.
+`JSON2PPTX_WIKI_STATE_DIR` selects writable state, defaulting to the `wiki` folder
+of the per-OS state directory (`json2pptx paths --kind state`): `$XDG_STATE_HOME/json2pptx/wiki`
+or `~/.local/state/json2pptx/wiki` on Linux, `~/Library/Application Support/json2pptx/state/wiki`
+on macOS, `%LOCALAPPDATA%\json2pptx\state\wiki` on Windows; `JSON2PPTX_STATE_DIR` and
+`JSON2PPTX_HOME` move it like every other user directory, and a directory an earlier
+launcher already used (the XDG path, `~/.json2pptx/wiki`) is kept. On Windows run
+`scripts\wiki.ps1` (installed as `json2pptx-wiki.ps1`), which behaves like `wiki.sh`.
 Runtime registration resolves paths on the current machine. No machine-specific
 paths are committed. The wrapper disables automatic commits. On first launch or after runtime content
 changes, it validates, ingests and lints the pages before serving them. Unchanged

@@ -220,6 +220,8 @@ This builds all binaries, installs them to `%LOCALAPPDATA%\json2pptx\bin\`, copi
 .\install.ps1 -SkipSkill             # Skip Claude Code skill
 .\install.ps1 -SkipMcp               # Skip MCP config
 .\install.ps1 -SkipTemplates         # Skip template files
+.\install.ps1 -SkipWiki              # Skip the llm-wiki companion launcher and docs
+.\install.ps1 -Template a.pptx,b.pptx   # Also install these templates (see "Custom templates")
 ```
 
 ### Quick Install Script (macOS / Linux / WSL2)
@@ -228,7 +230,23 @@ This builds all binaries, installs them to `%LOCALAPPDATA%\json2pptx\bin\`, copi
 ./install.sh                    # Build + install to ~/.local
 ./install.sh --prefix /usr/local
 ./install.sh --skip-skill       # Binary only, no Claude Code skills
+./install.sh --skip-wiki        # No llm-wiki companion launcher and docs
+./install.sh --template my.pptx # Also install this template (repeatable)
 ```
+
+Re-running an installer while an MCP client holds `json2pptx` open works: each
+binary is copied beside the old one and renamed over it (on Windows the running
+file is moved aside to `json2pptx.exe.old`, removed by the next install), so
+there is no "Text file busy".
+
+#### Custom templates
+
+Templates a deployment owns (a company `.pptx`) are installed beside the shipped
+ones: `make install EXTRA_TEMPLATES="a.pptx b.pptx"`, `./install.sh --template a.pptx
+--template b.pptx` or `.\install.ps1 -Template a.pptx,b.pptx`. Each file is checked
+with `json2pptx validate-template` first and copied into the templates directory
+the installer registered with the MCP server (`json2pptx paths --kind templates`).
+Copying a `.pptx` there by hand works the same.
 
 ### Docker (all platforms)
 
@@ -393,14 +411,26 @@ and links rewritten to resolve inside `~/.claude/skills`:
 | **slide-visual-qa** skill | `~/.claude/skills/slide-visual-qa/` | Composition review + per-slide screenshot inspection |
 | **render-diagram** skill | `~/.claude/skills/render-diagram/` | Standalone SVG/PNG charts and diagrams via `svggen-mcp` |
 
-The installers register the MCP server with `claude mcp add --scope user json2pptx -- <bin> mcp --templates-dir ~/.json2pptx/templates --output ./output`
+The skill locations above are the Claude Code defaults. `json2pptx skill install --host
+claude|codex|agents|all` (repeatable) writes the same copy for each agent host: `claude`
+is `$CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`, `codex` is `$CODEX_HOME/skills` or
+`~/.codex/skills`, `agents` is `~/.agents/skills`, and `all` is every host whose config
+directory exists (the claude one when none does). All installers (`make install`,
+`install.sh`, `install.ps1`, the release archives) run `skill install --host all`;
+`make install SKILL_DEST=DIR` installs into one directory instead.
+
+The installers register the MCP server with `claude mcp add --scope user json2pptx -- <bin> mcp --templates-dir <templates dir> --output ./output`
 when the `claude` CLI is on `PATH`; otherwise they print that command for you to run.
+`<templates dir>` is `json2pptx paths --kind templates --install-dir`: the directory already
+in use (an existing `~/.json2pptx/templates` keeps its templates), else the per-OS data
+directory (`%LOCALAPPDATA%\json2pptx\templates`, `~/Library/Application Support/json2pptx/templates`,
+`$XDG_DATA_HOME/json2pptx/templates`), the same on every installer.
 
 Skip skill installation with `--skip-skill` (shell) or `-SkipSkill` (PowerShell).
 
 The skills and that snapshot are embedded in the binary, and every installer
-runs the same command: `json2pptx skill install [--dest DIR]` writes the copy
-that matches the binary (default `~/.claude/skills`, or `$JSON2PPTX_SKILL_DIR`)
+runs the same command: `json2pptx skill install [--dest DIR | --host ...]` writes the copy
+that matches the binary (default `~/.claude/skills`, or `$JSON2PPTX_SKILL_DIR`, a path list)
 and ends every Markdown file in a version stamp
 (`<!-- json2pptx-skill schema_version: X.Y.Z -->`). `json2pptx skill status`
 (`--dest DIR` for a copy installed elsewhere; `skill install` prints the matching command)
@@ -421,6 +451,8 @@ table, generated from the tool classifications.
 `json2pptx paths [--json] [--kind templates|assets|icons|fonts|config|cache|state]`
 prints every resolved user directory: the candidates in the order they are
 read, which one wins (the first that exists) and where an installer writes.
+`--kind K --install-dir` prints just that directory (the one already in use, else
+the write target) for scripts.
 Per kind, the order is the feature's own variable (`JSON2PPTX_TEMPLATES_DIR`,
 `JSON2PPTX_ASSETS`, `JSON2PPTX_ICONS`, `JSON2PPTX_FONT_DIRS`), then
 `JSON2PPTX_CONFIG_DIR` / `_DATA_DIR` / `_CACHE_DIR` / `_STATE_DIR`, then the

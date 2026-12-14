@@ -23,8 +23,11 @@ SHELL := $(firstword $(wildcard $(BASH_CANDIDATES)) bash)
 # All:        ~/go/bin (GOPATH default)
 export PATH := /usr/local/go/bin:/usr/local/bin:/opt/homebrew/bin:/snap/bin:$(HOME)/go/bin:$(PATH)
 
-# Override for isolated installs without changing the user's home directory.
-SKILL_DEST ?= $(HOME)/.claude/skills
+# Skills: `make install-skill` runs `json2pptx skill install --host all`, which
+# writes the skills directory of every agent host found (claude, codex, agents;
+# $CLAUDE_CONFIG_DIR and $CODEX_HOME are honoured). Set SKILL_DEST=DIR for an
+# isolated install into one directory instead.
+SKILL_DEST ?=
 
 # Version info from git
 VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
@@ -78,6 +81,17 @@ ALL_CMDS := $(MAIN_CMDS) $(SVGGEN_CMDS)
 # Binaries that get installed (user-facing tools)
 INSTALL_CMDS := json2pptx svggen svggen-server svggen-mcp
 
+# The json2pptx binary the install targets ask where things go: the one just
+# built, else the one already installed.
+J2P_BIN = $(firstword $(wildcard bin/json2pptx$(EXE) $(PREFIX)/bin/json2pptx$(EXE)))
+
+# Templates directory the installers write to and register with the MCP server:
+# `json2pptx paths --kind templates --install-dir` (the directory already in
+# use, so an existing ~/.json2pptx keeps its templates, else the per-OS one),
+# the pre-resolver directory when no binary can answer. Shell snippet.
+TEMPLATES_DIR_SH = _tdir=$$($(J2P_BIN) paths --kind templates --install-dir 2>/dev/null || true); \
+	[ -n "$$_tdir" ] || _tdir="$(HOME)/.json2pptx/templates"
+
 .PHONY: all build build-main build-svggen install install-bin install-templates \
         install-skill install-mcp install-wiki uninstall \
         build-cross build-darwin-amd64 build-darwin-arm64 \
@@ -120,16 +134,18 @@ bin/%: build
 #   make install SKIP_SKILL=1             # Skip Claude Code skill
 #   make install SKIP_MCP=1               # Skip MCP config
 #   make install SKIP_TEMPLATES=1         # Skip template files
+#   make install EXTRA_TEMPLATES="a.pptx b.pptx"   # Also install these templates (validated first)
+#   make install SKILL_DEST=DIR           # Skills into DIR only (default: every agent host)
 
 install: build install-bin install-templates install-skill install-wiki install-mcp
 	@echo ""
 	@echo "==> Installation complete"
 	@echo "    Binaries:   $(PREFIX)/bin/"
 ifndef SKIP_TEMPLATES
-	@echo "    Templates:  $(HOME)/.json2pptx/templates/"
+	@$(TEMPLATES_DIR_SH); echo "    Templates:  $$_tdir/"
 endif
 ifndef SKIP_SKILL
-	@echo "    Skills:     $(SKILL_DEST)/*/"
+	@echo "    Skills:     $(if $(SKILL_DEST),$(SKILL_DEST),every agent host's skills directory; see: json2pptx skill status)"
 endif
 ifndef SKIP_MCP
 	@echo "    MCP:        json2pptx (Claude Code user scope; see: claude mcp get json2pptx)"
@@ -153,29 +169,52 @@ endif
 	     fi ;; \
 	esac
 
+# Replace each binary without writing into it: a running json2pptx (an MCP
+# client holds it open) makes cp into the file fail with "Text file busy". Copy
+# beside it and rename over it; where the rename is refused (Git Bash), move the
+# running file aside to <name>.old, which the next install removes.
 install-bin: build
 	@echo "==> Installing binaries to $(PREFIX)/bin/"
 	@mkdir -p "$(PREFIX)/bin"
-	@$(foreach cmd,$(INSTALL_CMDS), \
-		cp bin/$(cmd)$(EXE) "$(PREFIX)/bin/$(cmd)$(EXE)" && \
-		chmod +x "$(PREFIX)/bin/$(cmd)$(EXE)" 2>/dev/null; \
-		echo "    $(PREFIX)/bin/$(cmd)$(EXE)" && \
-	) true
+	@set -e; for cmd in $(INSTALL_CMDS); do \
+		dest="$(PREFIX)/bin/$$cmd$(EXE)"; \
+		rm -f "$$dest.old" 2>/dev/null || true; \
+		tmp=$$(mktemp "$$dest.XXXXXX"); \
+		if ! { cp "bin/$$cmd$(EXE)" "$$tmp" && chmod +x "$$tmp"; }; then rm -f "$$tmp"; echo "ERROR: could not copy bin/$$cmd$(EXE)" >&2; exit 1; fi; \
+		if ! mv -f "$$tmp" "$$dest" 2>/dev/null; then \
+			if ! { mv -f "$$dest" "$$dest.old" 2>/dev/null && mv -f "$$tmp" "$$dest"; }; then rm -f "$$tmp"; echo "ERROR: could not replace $$dest" >&2; exit 1; fi; \
+		fi; \
+		echo "    $$dest"; \
+	done
 
+# Only the templates embedded in the binary (templates/embed.go) ship; a local
+# gitignored template such as p-style.pptx never leaves this checkout.
 install-templates:
 ifndef SKIP_TEMPLATES
-	@echo "==> Installing templates to $(HOME)/.json2pptx/templates/"
-	@mkdir -p "$(HOME)/.json2pptx/templates"
-	@# Only the templates embedded in the binary (templates/embed.go) ship; a
-	@# local gitignored template such as p-style.pptx never leaves this checkout.
-	@bash scripts/shipped-templates.sh --stage "$(HOME)/.json2pptx/templates"
-	@echo "    $$(bash scripts/shipped-templates.sh | wc -l | tr -d ' ') templates installed"
+	@$(TEMPLATES_DIR_SH); \
+	echo "==> Installing templates to $$_tdir/"; \
+	mkdir -p "$$_tdir"; \
+	bash scripts/shipped-templates.sh --stage "$$_tdir"; \
+	echo "    $$(bash scripts/shipped-templates.sh | wc -l | tr -d ' ') templates installed"
+endif
+ifneq ($(strip $(EXTRA_TEMPLATES)),)
+	@$(TEMPLATES_DIR_SH); \
+	mkdir -p "$$_tdir"; \
+	for t in $(EXTRA_TEMPLATES); do \
+		[ -f "$$t" ] || { echo "ERROR: template not found: $$t" >&2; exit 1; }; \
+		$(J2P_BIN) validate-template "$$t" >/dev/null || { echo "ERROR: $$t failed 'json2pptx validate-template'; not installed." >&2; exit 1; }; \
+		cp "$$t" "$$_tdir/" && echo "    $$_tdir/$$(basename "$$t")"; \
+	done
 endif
 
 install-skill:
 ifndef SKIP_SKILL
 	@echo "==> Installing Claude Code skills..."
+ifneq ($(strip $(SKILL_DEST)),)
 	@bash scripts/stage-skills.sh "$(SKILL_DEST)"
+else
+	@$(or $(J2P_BIN),go run ./cmd/json2pptx) skill install --host all >/dev/null
+endif
 endif
 
 # Ship source documentation and companion launcher together; no engine download.
@@ -183,8 +222,7 @@ install-wiki:
 	@echo "==> Installing llm-wiki companion documentation..."
 	@mkdir -p -m 0755 "$(PREFIX)/bin" "$(PREFIX)/share"
 	@sh scripts/stage-wiki.sh "$(PREFIX)/share/json2pptx"
-	@cp scripts/wiki.sh "$(PREFIX)/bin/json2pptx-wiki"
-	@chmod 0755 "$(PREFIX)/bin/json2pptx-wiki"
+	@cp scripts/wiki.sh "$(PREFIX)/bin/json2pptx-wiki.new" && chmod 0755 "$(PREFIX)/bin/json2pptx-wiki.new" && mv -f "$(PREFIX)/bin/json2pptx-wiki.new" "$(PREFIX)/bin/json2pptx-wiki"
 	@echo "    Install an llm-wiki engine (0.5.x or 1.x), then connect json2pptx-wiki serve as a companion MCP."
 
 install-mcp:
@@ -195,7 +233,7 @@ ifndef SKIP_MCP
 	@# On MSYS2/Git Bash, convert /c/Users/... to C:/Users/... so that Claude
 	@# Code (running outside MSYS) can find the binary.
 	@_mcp_bin="$(PREFIX)/bin/json2pptx$(EXE)"; \
-	_mcp_tdir="$(HOME)/.json2pptx/templates"; \
+	$(TEMPLATES_DIR_SH); _mcp_tdir="$$_tdir"; \
 	if [ -n "$(IS_WINDOWS)" ]; then \
 		_mcp_bin=$$(echo "$$_mcp_bin" | sed 's|^/\([a-zA-Z]\)/|\1:/|'); \
 		_mcp_tdir=$$(echo "$$_mcp_tdir" | sed 's|^/\([a-zA-Z]\)/|\1:/|'); \
@@ -216,13 +254,16 @@ endif
 
 uninstall:
 	@echo "==> Removing installed files..."
+	@$(TEMPLATES_DIR_SH); rm -rf "$$_tdir"
 	@$(foreach cmd,$(INSTALL_CMDS), \
 		rm -f "$(PREFIX)/bin/$(cmd)$(EXE)" && \
 	) true
 	@rm -f "$(PREFIX)/bin/json2pptx-wiki"
 	@rm -rf "$(PREFIX)/share/json2pptx"
 	@rm -rf "$(HOME)/.json2pptx"
-	@for skill in skills/*/; do rm -rf "$(SKILL_DEST)/$$(basename "$$skill")"; done
+	@for dest in $(if $(SKILL_DEST),"$(SKILL_DEST)","$${CLAUDE_CONFIG_DIR:-$$HOME/.claude}/skills" "$${CODEX_HOME:-$$HOME/.codex}/skills" "$$HOME/.agents/skills"); do \
+		for skill in skills/*/; do rm -rf "$$dest/$$(basename "$$skill")"; done; \
+	done
 	@echo "    Done (MCP registration left in place — run: claude mcp remove --scope user json2pptx)"
 
 # ─── Cross-compilation ────────────────────────────────────────────────

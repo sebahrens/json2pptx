@@ -23,7 +23,7 @@ mkdir -p "$stage/docs" "$stage/scripts" "$stage/deploy"
 cp "$source_root/wiki.toml" "$source_root/Dockerfile.wiki" "$stage/"
 cp -R "$source_root/schemas" "$stage/schemas"
 cp -R "$source_root/docs/wiki" "$stage/docs/wiki"
-cp "$source_root/scripts/wiki.sh" "$source_root/scripts/stage-wiki.sh" "$stage/scripts/"
+cp "$source_root/scripts/wiki.sh" "$source_root/scripts/wiki.ps1" "$source_root/scripts/stage-wiki.sh" "$stage/scripts/"
 cp "$source_root/deploy/README.md" "$source_root/deploy/mcp.wiki.example.json" "$source_root/deploy/docker-compose.wiki.yml" "$stage/deploy/"
 # Public documentation source must remain readable after a global/sudo install,
 # independent of mktemp's0700 default or the installer's restrictive umask.
