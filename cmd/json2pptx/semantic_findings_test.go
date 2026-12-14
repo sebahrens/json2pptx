@@ -667,7 +667,12 @@ func TestDeckSpecRootCauseCarriesSymptoms(t *testing.T) {
 	if root == nil {
 		t.Fatalf("no root-cause finding on the over-full slide: %+v", v.Render.Diagnostics)
 	}
-	if !root.Blocking || root.Severity != "error" || len(root.Symptoms) < 2 {
+	// One symptom per shared-autofit group: the exec-summary supports now share
+	// one shrink and are quoted once (at points[0].support), and the takeaway is
+	// no longer squeezed with them because the 18/12 ladder holds it at its band
+	// (exec-summary ladder, go-slide-creator-amj2v); the root cause still groups every
+	// symptom beneath it.
+	if !root.Blocking || root.Severity != "error" || len(root.Symptoms) < 1 {
 		t.Fatalf("root cause = %+v", *root)
 	}
 	if !strings.Contains(root.Message, "needs") || !strings.Contains(root.Message, "holds") {

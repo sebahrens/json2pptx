@@ -294,6 +294,10 @@ func TestRunPresentationGridContrastOptOutHasNoSwap(t *testing.T) {
 	}
 }
 
+// Six members, not one: a lone member's role grows to 18pt regular, which is
+// large text (3:1 holds for #C06B3F on white, 3.88), so neither preflight nor
+// render has anything to correct. Six keep the role at the small sizes the
+// 4.5:1 rule applies to (Wave 19 to 21 type growth, W22LEGACY).
 func TestTeamBiosTransparentRoleContrastMatchesPreflight(t *testing.T) {
 	input := &PresentationInput{
 		Template: "modern-template", OutputFilename: "team-bios-contrast.pptx",
@@ -301,7 +305,7 @@ func TestTeamBiosTransparentRoleContrastMatchesPreflight(t *testing.T) {
 			SlideType: "blank",
 			Pattern: &PatternInput{
 				Name:      "team-bios",
-				Values:    json.RawMessage(`{"members":[{"name":"Ada Lovelace","role":"Lead analyst","bio":"Data strategy"}]}`),
+				Values:    json.RawMessage(`{"members":[{"name":"Ada Lovelace","role":"Lead analyst","bio":"Data strategy"},{"name":"Ben Okoro","role":"Lead analyst","bio":"Data strategy"},{"name":"Cy Young","role":"Lead analyst","bio":"Data strategy"},{"name":"Di Prince","role":"Lead analyst","bio":"Data strategy"},{"name":"Ed Nash","role":"Lead analyst","bio":"Data strategy"},{"name":"Fay Lane","role":"Lead analyst","bio":"Data strategy"}]}`),
 				Overrides: json.RawMessage(`{"accent":"accent5"}`),
 			},
 		}},
@@ -333,7 +337,9 @@ func TestTeamBiosTransparentRoleContrastMatchesPreflight(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, swap := range result.GenResult.ContrastSwaps {
-		if swap.Source == "shape_grid" && swap.OriginalColor == "#C06B3F" && swap.BackgroundColor == "#FFFFFF" {
+		// Peers resolve as a group: the six roles share one corrected ink, so the
+		// swap is sourced shape_grid_group (internal/generator/grid_contrast_groups.go).
+		if (swap.Source == "shape_grid" || swap.Source == "shape_grid_group") && swap.OriginalColor == "#C06B3F" && swap.BackgroundColor == "#FFFFFF" {
 			return
 		}
 	}

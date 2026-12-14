@@ -443,6 +443,11 @@ const (
 	// fills at least half its inner height.
 	phaseRoadmapFillFrac     = 0.92
 	phaseRoadmapPanelStretch = 1.7
+	// phaseRoadmapZoneFillFrac is the share of the content area a drawn
+	// roadmap reaches even when that takes more than the panel stretch: a
+	// drawn exhibit fills 70% of its zone (Wave 19 fill rule), so three short
+	// phases are not a strip over an empty lower third.
+	phaseRoadmapZoneFillFrac = 0.70
 	// phaseRoadmapTrackPointPt is the depth of a parallel track's point.
 	phaseRoadmapTrackPointPt = 10.0
 )
@@ -1143,7 +1148,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 		// phaseRoadmapFillFrac of its bounds (GrowFill), at most
 		// phaseRoadmapPanelStretch x their text need.
 		rows[panelIdx].Grow = 1
-		rows[panelIdx].GrowMax = math.Floor(t.panelPt * phaseRoadmapPanelStretch)
+		rows[panelIdx].GrowMax = math.Floor(math.Max(t.panelPt*phaseRoadmapPanelStretch, phaseRoadmapZoneFillFrac*t.areaPt-(t.needPt-t.panelPt)))
 		t.elastic = true
 	}
 	t.rows = rows
