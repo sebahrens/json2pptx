@@ -339,3 +339,24 @@ func parseTemplate(t *testing.T, file string) []types.LayoutMetadata {
 	}
 	return layouts
 }
+
+// A display-size body that is the layout's only text box and holds a line of
+// text is the divider's wording, not a section number; beside a title, or when
+// it holds a figure's worth of characters, it stays a number
+// (go-slide-creator-4md78).
+func TestLoneDisplaySizeBodyIsTextNotSectionNumber(t *testing.T) {
+	big := ph("body", types.PlaceholderBody, 11, 0, 0, 0, 25, 9000)
+	lone := &types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{big}}
+	if got, _ := template.ClassifyPlaceholderRole(big, lone); got != types.PlaceholderRoleBody {
+		t.Errorf("lone 90pt body of 25 characters = %q, want body", got)
+	}
+	title := ph("title", types.PlaceholderTitle, 1, 0, 0, 0, 30, 4000)
+	beside := &types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{title, big}}
+	if got, _ := template.ClassifyPlaceholderRole(big, beside); got != types.PlaceholderRoleSectionNumber {
+		t.Errorf("90pt body beside a title = %q, want section_number", got)
+	}
+	num := ph("body", types.PlaceholderBody, 11, 0, 0, 0, 3, 14400)
+	if got, _ := template.ClassifyPlaceholderRole(num, &types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{num}}); got != types.PlaceholderRoleSectionNumber {
+		t.Errorf("lone 144pt box of 3 characters = %q, want section_number", got)
+	}
+}

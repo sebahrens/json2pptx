@@ -9,6 +9,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/examine"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -65,14 +67,23 @@ func addLayoutPagesToSlideKinds(result map[string]any, analysis *types.TemplateA
 		return
 	}
 	var pages []layoutPageEntry
+	var unboxed []string
 	for i := range analysis.Layouts {
-		if slots := layoutPageSlots(&analysis.Layouts[i]); len(slots.names) > 0 {
-			pages = append(pages, layoutPageEntry{Layout: analysis.Layouts[i].Name, ID: analysis.Layouts[i].ID, Slots: slots, VerticalText: analysis.Layouts[i].IsVerticalText()})
+		slots := layoutPageSlots(&analysis.Layouts[i])
+		if len(slots.names) == 0 {
+			unboxed = append(unboxed, analysis.Layouts[i].ID+" "+analysis.Layouts[i].Name)
+			continue
 		}
+		pages = append(pages, layoutPageEntry{Layout: analysis.Layouts[i].Name, ID: analysis.Layouts[i].ID, Slots: slots, VerticalText: analysis.Layouts[i].IsVerticalText()})
 	}
 	result["layout_pages"] = pages
+	if len(unboxed) > 0 {
+		// Static pages (photo intros, dividers drawn as art, blanks): a layout_page
+		// on one carries no slots (go-slide-creator-rcopd).
+		result["layout_pages_no_boxes"] = unboxed
+	}
 	result["slot_shapes"] = semantic.BoxShapes()
-	result["layout_pages_note"] = "layout is a name or id; slots lists boxes in reading order (row r, column c) with what each takes, its budget in characters, font size and role (figure, caption of <picture>). A slot value is one of slot_shapes[].slot; a raw slide's content item carries the same value under content_item's typed key."
+	result["layout_pages_note"] = "layout is a name or id; slots lists boxes in reading order (row r, column c) with what each takes, its budget in characters, font size and role (figure, caption of <picture>). A slot value is one of slot_shapes[].slot; a raw slide's content item carries the same value under content_item's typed key. layout_pages_no_boxes: static pages (id name) with no slot; layout_page names them with slots {}."
 }
 
 // layoutPageSlots describes a layout's fillable boxes: every placeholder a slide
@@ -81,11 +92,11 @@ func layoutPageSlots(lm *types.LayoutMetadata) orderedSlots {
 	slots := orderedSlots{takes: map[string]string{}}
 	for _, h := range examine.ReadingOrder(lm.Placeholders) {
 		ph := &lm.Placeholders[h.Index]
-		if ph.ID == "" || types.IsAutoFilledPlaceholder(ph.ID) || types.IsDisclosurePlaceholder(*ph) || ph.Role == types.PlaceholderRoleSectionNumber {
+		if ph.ID == "" || types.IsAutoFilledPlaceholder(ph.ID) || types.IsDisclosurePlaceholder(*ph) || ph.Role == types.PlaceholderRoleSectionNumber || isFurnitureRole(ph.Role) {
 			continue
 		}
 		takes := layoutPageBoxTakes(ph.Type)
-		if takes == "" {
+		if takes == "" || !boxHoldsReadableLine(ph) {
 			continue
 		}
 		if n := generator.ReportedMaxChars(ph); n > 0 && strings.HasPrefix(takes, "text") {
@@ -126,4 +137,34 @@ func layoutPageBoxTakes(t types.PlaceholderType) string {
 		return "table"
 	}
 	return ""
+}
+
+// boxHoldsReadableLine reports whether a text box can hold one short line at the
+// readable body size of the default viewing mode. A box that cannot is refused
+// whatever it is given (TEXT_BELOW_READABLE_MIN, "cannot hold readable text of
+// any length"), so the listing leaves it out instead of offering a slot that
+// always fails: asp-fonts' 12pt prompts 0.20in high and its 8pt foot strips
+// (go-slide-creator-ti89n). A box with no geometry, and a picture, chart or
+// table box, is kept.
+func boxHoldsReadableLine(ph *types.PlaceholderInfo) bool {
+	if !strings.HasPrefix(layoutPageBoxTakes(ph.Type), "text") || ph.NoAutofit || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
+		return true
+	}
+	floor := tokens.MinReadableHPt(tokens.ViewingModePresentation, tokens.TextRoleBody)
+	res, err := textfit.Calculate(textfit.Params{
+		WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, FontSizeHPt: floor,
+		FontName: ph.FontFamily, Paragraphs: []string{"Source"}, ExtraSpacingPt: ph.SpcBefPt,
+		PlaceholderInsets: true, InsetsEMU: ph.InsetsEMU,
+	})
+	if err != nil {
+		return true
+	}
+	return !res.Overflow && (res.FontScale <= 0 || res.FontScale >= 100000)
+}
+
+// isFurnitureRole reports the roles of page furniture a template draws, which a
+// slide never fills: a body-typed strip at the page foot the template classes
+// as footer (go-slide-creator-ti89n).
+func isFurnitureRole(r types.PlaceholderRole) bool {
+	return r == types.PlaceholderRoleFooter || r == types.PlaceholderRoleDate || r == types.PlaceholderRolePageNumber
 }
