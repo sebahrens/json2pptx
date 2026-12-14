@@ -42,8 +42,8 @@ call's `template` > `meta.template` > `template_path` > the `deck_id`'s
 bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic … --template-path`). A `template` that differs from
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
-`template` on an unbound `deck_id` it plans on that template without
-binding the deck; validate / render bind it. With
+`template` on an unbound `deck_id` it plans without binding; validate /
+render bind it. With
 no template and no `meta.archetype`, validate and render fail
 `TEMPLATE_NOT_FOUND` at `/meta/template` (name one).
 `meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
@@ -52,13 +52,13 @@ Archetypes: `list_deck_archetypes`.
 
 `meta.chrome.sticker` (≤20 chars), or slide `sticker`, adds a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter.
-`meta.chrome` controls confidentiality, client/project labels, date, page
-numbers and section crumbs; page numbers, `meta.date` and, with sections,
+`meta.chrome` sets confidentiality, client/project labels, date, page
+numbers, section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before any ellipsis: `CHROME_TRUNCATED`
 (`dropped`, `max_chars`).
-`meta.viewing_mode` and `meta.accent_strategy` set reading scale and
-accent rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
+`meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
+rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.language` (BCP 47) text language; `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
 carry `notes` and `source` (9pt source line, beside
 a pattern's own attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
