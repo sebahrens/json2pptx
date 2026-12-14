@@ -1323,60 +1323,6 @@ func applyLocalAssetPath(dst *string, baseDir string, code diagnostics.Code, ass
 	return nil
 }
 
-// expandAssetPath expands a leading "~/" (or bare "~") to the user's home
-// directory and expands "$VAR" / "${VAR}" references via the process
-// environment. The leading-tilde rule mirrors POSIX shells: only "~" or "~/"
-// is rewritten; embedded tildes are passed through unchanged. Environment
-// expansion accepts the same syntax as os.Expand.
-//
-// When any referenced environment variable is unset, expansion is aborted and
-// the variable name is returned in unsetVar — callers surface this as an
-// ASSET_PATH_ENV_UNSET finding rather than letting an empty expansion silently
-// produce a confusing "no such file" downstream. The returned path is the
-// original rawPath when unsetVar is non-empty so error messages quote the
-// agent's literal input.
-func expandAssetPath(rawPath string) (string, string) {
-	p := rawPath
-	switch {
-	case p == "~":
-		if home, err := os.UserHomeDir(); err == nil && home != "" {
-			p = home
-		}
-	case strings.HasPrefix(p, "~/"):
-		if home, err := os.UserHomeDir(); err == nil && home != "" {
-			p = filepath.Join(home, p[2:])
-		}
-	}
-	var unsetVar string
-	expanded := os.Expand(p, func(name string) string {
-		// Only allow-listed variables expand: an arbitrary name would let a
-		// caller (an MCP model, or prompt-injected deck content) read any
-		// server env var back out of a path diagnostic. A non-allow-listed
-		// name is reported exactly like an unset one.
-		if !assetPathEnvAllowed(name) {
-			if unsetVar == "" {
-				unsetVar = name
-			}
-			return ""
-		}
-		v, ok := os.LookupEnv(name)
-		if !ok && unsetVar == "" {
-			unsetVar = name
-		}
-		return v
-	})
-	if unsetVar != "" {
-		return rawPath, unsetVar
-	}
-	return expanded, ""
-}
-
-// assetPathEnvAllowed reports whether $name may be expanded inside an asset
-// or template path: HOME, BRAND_ASSETS, and any JSON2PPTX_* variable.
-func assetPathEnvAllowed(name string) bool {
-	return name == "HOME" || name == "BRAND_ASSETS" || strings.HasPrefix(name, "JSON2PPTX_")
-}
-
 // pathErrReason renders a filesystem error without the (expanded, absolute)
 // path it carries, so diagnostics quote only the caller's raw input and never
 // echo env-var values or server directories.
