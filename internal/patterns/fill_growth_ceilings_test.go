@@ -33,8 +33,10 @@ func TestPhaseRoadmapDescriptionCeilingFollowsTypeScale(t *testing.T) {
 		return best
 	}
 	compact, comfortable, presentation := size("compact"), size("comfortable"), size("presentation")
-	if compact >= comfortable || comfortable >= presentation {
-		t.Errorf("panel text compact %v, comfortable %v, presentation %v: want each larger than the last", compact, comfortable, presentation)
+	// A short roadmap reaches the lead step under comfortable as under
+	// presentation (go-slide-creator-m273o); only compact keeps the ladder.
+	if compact >= comfortable || comfortable > presentation {
+		t.Errorf("panel text compact %v, comfortable %v, presentation %v: want compact below the grown steps", compact, comfortable, presentation)
 	}
 	if presentation != scaleLeadPt {
 		t.Errorf("presentation panel text = %vpt, want %vpt", presentation, scaleLeadPt)
