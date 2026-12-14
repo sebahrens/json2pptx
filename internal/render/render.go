@@ -283,6 +283,9 @@ func OfficeCommand() (string, error) { return officeCommand() }
 // disk converter). See internal/tools for the full search order.
 func ImageMagickCommand() (string, error) { return tools.Find(tools.Magick) }
 
+// PdftoppmCommand resolves poppler's pdftoppm.
+func PdftoppmCommand() (string, error) { return tools.Find(tools.Pdftoppm) }
+
 // CheckDependencies verifies LibreOffice and a PDF rasteriser are available.
 func CheckDependencies() error {
 	if _, err := officeCommand(); err != nil {

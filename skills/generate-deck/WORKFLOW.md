@@ -51,7 +51,7 @@ slide's `headline`.
 
 `get_started(task:"brief", template)` returns `template.layout_map` to paste and
 `brand_risks` (text drawn on every slide). `examine_template` adds `kinds[]` per layout
-and `unreached_layouts[]`. `template.layout_labels` (numbered or repeated names, sheet PNG): look, send `examine_template layout_descriptions` once. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
+and `unreached_layouts[]`. `template.layout_labels` (look-alike layouts, sheet PNG, asked once): look, send `examine_template layout_descriptions`. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
 `onboard-template T --layout-map f.json` keeps the entries whose probe slide is
 clean (`stored_layout_map`), so decks need none. Slides of that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.

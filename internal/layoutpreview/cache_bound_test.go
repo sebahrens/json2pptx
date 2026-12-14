@@ -65,6 +65,45 @@ func TestSweepCacheAge(t *testing.T) {
 	}
 }
 
+// A set another build is writing (no completion marker yet, folder just made or
+// PNGs just written) is never swept: removing it failed the build with
+// ImageMagick's "unable to open image" for the PNG it was about to write
+// (go-slide-creator-420xj). A set abandoned without a marker for hours is still
+// removed.
+func TestSweepCacheLeavesASetUnderConstructionAlone(t *testing.T) {
+	cache := t.TempDir()
+	empty := filepath.Join(cache, "kent", "building-empty")
+	partial := filepath.Join(cache, "kent", "building-partial")
+	abandoned := filepath.Join(cache, "kent", "abandoned")
+	for _, d := range []string{empty, partial, abandoned} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, d := range []string{partial, abandoned} {
+		if err := os.WriteFile(filepath.Join(d, "slideLayout1.png"), make([]byte, 50), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := time.Now().Add(-3 * time.Hour)
+	for _, p := range []string{filepath.Join(abandoned, "slideLayout1.png"), abandoned} {
+		if err := os.Chtimes(p, old, old); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// The strictest bounds: anything evictable goes.
+	if _, err := SweepCache(cache, time.Nanosecond, 1); err != nil {
+		t.Fatal(err)
+	}
+	if !exists(empty) || !exists(partial) {
+		t.Errorf("a set being built was swept: empty kept=%v partial kept=%v", exists(empty), exists(partial))
+	}
+	if exists(abandoned) {
+		t.Error("a set abandoned for hours should have been removed")
+	}
+}
+
 // Over the size bound the least recently used sets go first, and a set named
 // in keep survives even when it is the oldest.
 func TestSweepCacheSizeEvictsLeastRecentlyUsed(t *testing.T) {

@@ -34,7 +34,16 @@ type previewSet struct {
 	paths   []string // what to remove: one directory, or the loose files
 	size    int64
 	lastUse time.Time
+	// building marks a set another build is writing right now (no completion
+	// marker yet, touched within previewBuildGrace). Sweeping it would pull the
+	// folder out from under that build, which then fails with ImageMagick's
+	// "unable to open image" on a PNG it was about to write.
+	building bool
 }
+
+// previewBuildGrace is how long a set without a completion marker counts as
+// being built: past the longest cold build (previewTotalTimeout) with headroom.
+const previewBuildGrace = 15 * time.Minute
 
 // SweepCache removes preview sets under cacheDir that have not been used for
 // maxAge, then evicts least-recently-used sets until the total is within
@@ -134,7 +143,7 @@ func evictPreviewSets(sets []previewSet, maxAge time.Duration, maxBytes int64) i
 		cutoff := time.Now().Add(-maxAge)
 		live = make([]previewSet, 0, len(sets))
 		for _, s := range sets {
-			if s.lastUse.Before(cutoff) {
+			if !s.building && s.lastUse.Before(cutoff) {
 				remove(s)
 				continue
 			}
@@ -154,6 +163,9 @@ func evictPreviewSets(sets []previewSet, maxAge time.Duration, maxBytes int64) i
 		if total <= maxBytes {
 			break
 		}
+		if s.building {
+			continue
+		}
 		remove(s)
 		total -= s.size
 	}
@@ -162,9 +174,13 @@ func evictPreviewSets(sets []previewSet, maxAge time.Duration, maxBytes int64) i
 
 // measurePreviewSet sizes one <template>/<identity> directory. Its last use
 // is the completion marker's mtime (refreshed on every cache hit), or the
-// newest file when the set was never completed.
+// newest file (the folder itself, while it is still empty) when the set was
+// never completed; such a set that was touched recently is being built.
 func measurePreviewSet(dir string) previewSet {
 	var set previewSet
+	if info, err := os.Stat(dir); err == nil {
+		set.lastUse = info.ModTime()
+	}
 	_ = filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -181,6 +197,8 @@ func measurePreviewSet(dir string) previewSet {
 	})
 	if info, err := os.Stat(filepath.Join(dir, ".done")); err == nil {
 		set.lastUse = info.ModTime()
+	} else {
+		set.building = time.Since(set.lastUse) < previewBuildGrace
 	}
 	return set
 }

@@ -197,7 +197,7 @@ func GenerateContext(ctx context.Context, templatePath string, analysis *types.T
 		ctx = context.Background()
 	}
 	// Check tool availability — graceful degradation when missing
-	if !hasLibreOffice() || !hasImageMagick() {
+	if !hasLibreOffice() || !hasRasterizer() {
 		return nil, nil
 	}
 	if err := ctx.Err(); err != nil {
@@ -356,15 +356,14 @@ func generateAllPreviews(ctx context.Context, templatePath string, analysis *typ
 		return nil, fmt.Errorf("pdf not created by libreoffice")
 	}
 
-	// Split PDF pages into individual PNGs using ImageMagick
-	magickBin := imageMagickBin()
+	// Split PDF pages into individual PNGs: ImageMagick, or poppler's pdftoppm
+	// where ImageMagick cannot read the PDF (no Ghostscript, a security policy)
+	// or is not installed.
+	rast := &pageRasterizer{pdfPath: pdfPath, dpi: dpi}
 	for i, layout := range layouts {
 		pngPath := filepath.Join(previewDir, layout.ID+".png")
-		pageSpec := fmt.Sprintf("%s[%d]", pdfPath, i)
 		written = append(written, pngPath)
-		stderr, err := render.RunImageMagickBounded(ctx, pageSpec, previewImageMagickTimeout, magickBin,
-			"-density", fmt.Sprintf("%d", dpi), pageSpec, "-quality", "90", pngPath)
-		if err != nil {
+		if stderr, err := rast.page(ctx, i, pngPath); err != nil {
 			return nil, previewStepError(ctx, fmt.Sprintf("rasterize layout %s (page %d)", layout.ID, i+1), err, stderr)
 		}
 	}
@@ -459,6 +458,69 @@ func hasImageMagick() bool {
 func imageMagickBin() string {
 	path, _ := render.ImageMagickCommand()
 	return path
+}
+
+func hasPdftoppm() bool {
+	_, err := render.PdftoppmCommand()
+	return err == nil
+}
+
+// hasRasterizer reports a way to turn a PDF page into a PNG: ImageMagick or
+// poppler's pdftoppm.
+func hasRasterizer() bool { return hasImageMagick() || hasPdftoppm() }
+
+// rasterizerBin is the binary whose identity keys the preview cache: ImageMagick
+// when installed (so existing caches stay valid), else pdftoppm.
+func rasterizerBin() string {
+	if bin := imageMagickBin(); bin != "" {
+		return bin
+	}
+	bin, _ := render.PdftoppmCommand()
+	return bin
+}
+
+// pageRasterizer writes single PDF pages as PNGs. ImageMagick goes first (the
+// recipe the cache identity and shipped previews were made with); when it fails
+// for a reason other than a deadline, pdftoppm takes that page and every later
+// one, so one broken ImageMagick does not cost 126 failed calls.
+type pageRasterizer struct {
+	pdfPath string
+	dpi     int
+	// poppler is set once ImageMagick has failed on this PDF.
+	poppler bool
+}
+
+// page writes page i (0-based) to pngPath, creating its folder first: a cache
+// sweep or a cleaned-up temp folder must not turn into "unable to open image".
+func (r *pageRasterizer) page(ctx context.Context, i int, pngPath string) (stderr string, err error) {
+	if err := os.MkdirAll(filepath.Dir(pngPath), 0o755); err != nil {
+		return "", err
+	}
+	var magickErr error
+	if !r.poppler && hasImageMagick() {
+		pageSpec := fmt.Sprintf("%s[%d]", r.pdfPath, i)
+		stderr, magickErr = render.RunImageMagickBounded(ctx, pageSpec, previewImageMagickTimeout, imageMagickBin(),
+			"-density", fmt.Sprintf("%d", r.dpi), pageSpec, "-quality", "90", pngPath)
+		if magickErr == nil {
+			return "", nil
+		}
+		var te *render.TimeoutError
+		if errors.As(magickErr, &te) || ctx.Err() != nil || !hasPdftoppm() {
+			return stderr, magickErr
+		}
+		r.poppler = true
+	}
+	bin, perr := render.PdftoppmCommand()
+	if perr != nil {
+		return stderr, perr
+	}
+	n := fmt.Sprintf("%d", i+1)
+	pstderr, err := render.RunPdftoppmBounded(ctx, r.pdfPath, previewImageMagickTimeout, bin,
+		"-f", n, "-l", n, "-r", fmt.Sprintf("%d", r.dpi), "-png", "-singlefile", r.pdfPath, strings.TrimSuffix(pngPath, ".png"))
+	if err != nil && magickErr != nil {
+		return pstderr, fmt.Errorf("%w (ImageMagick failed first: %v)", err, magickErr)
+	}
+	return pstderr, err
 }
 
 // SampleContent builds placeholder content items for a layout so the preview

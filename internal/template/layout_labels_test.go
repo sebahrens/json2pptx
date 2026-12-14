@@ -103,3 +103,38 @@ func TestStoreLayoutDescriptionsForAnExtractedTemplateUsesTheCacheFolder(t *test
 		t.Errorf("descriptions leaked to a template with another hash: %+v", srcs)
 	}
 }
+
+// A template that cannot take a sidecar keeps its descriptions in the output
+// folder the agent already writes to, not in the user cache, and reads them back
+// from there (go-slide-creator-420xj).
+func TestStoreLayoutDescriptionsForAnExtractedTemplateUsesTheOutputFolder(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("JSON2PPTX_CACHE_DIR", cache)
+	out := t.TempDir()
+	data, err := os.ReadFile(filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(t.TempDir(), "json2pptx-template-456")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	tpl := filepath.Join(dir, "midnight-blue.pptx")
+	if err := os.WriteFile(tpl, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := StoreLayoutDescriptionsIn(tpl, out, []StoredDescription{{LayoutID: "slideLayout2", Description: "plain text page", Alias: "plain-text-page"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(got, filepath.Join(out, "layout-labels")) {
+		t.Fatalf("stored in %q, want the output folder %q", got, out)
+	}
+	if entries, _ := os.ReadDir(cache); len(entries) != 0 {
+		t.Errorf("the user cache folder was written: %v", entries)
+	}
+	l := layoutByID(t, tpl, "slideLayout2")
+	if l.Hint == nil || l.Hint.IntendedUse != "plain text page" || l.Hint.UseSource != layoutlabel.SourceVision {
+		t.Fatalf("hint = %+v", l.Hint)
+	}
+}
