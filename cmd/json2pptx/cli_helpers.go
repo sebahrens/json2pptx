@@ -221,9 +221,11 @@ func readJSONInput(path string) (string, error) {
 	return string(data), nil
 }
 
-// templatesDirFlag declares the standard --templates-dir flag on fs.
+// templatesDirFlag declares the standard --templates-dir flag on fs. It may be
+// repeated, and one use may carry an OS path list (":" or ";" separated): the
+// directories are searched in order, first hit wins.
 func templatesDirFlag(fs *flag.FlagSet) *string {
-	return fs.String("templates-dir", "./templates", "Directory containing templates")
+	return repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates (repeatable; or an OS path list searched in order)")
 }
 
 // requireJSONFlag prints fs's usage and returns a missing-argument error when

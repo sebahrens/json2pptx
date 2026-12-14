@@ -45,7 +45,7 @@ func runSemanticKinds() error {
 	fs := flag.NewFlagSet("semantic kinds", flag.ContinueOnError)
 	jsonOutput := fs.Bool("json", false, "Output as JSON")
 	templateName := fs.String("template", "", "Measure the title, subtitle and takeaway budgets on this template (default: the tightest across the shipped templates)")
-	templatesDir := fs.String("templates-dir", "", "Directory holding the template (default: the standard search path)")
+	templatesDir := repeatablePathFlag(fs, "templates-dir", "", "Directory holding the template (default: the standard search path)")
 	templatePath := fs.String("template-path", "", "Measure the budgets on this local .pptx/.potx instead of a registered template (relative to the current directory); not with --template")
 	fs.Usage = func() {
 		out := fs.Output()

@@ -47,8 +47,13 @@ type capabilitiesResponse struct {
 	Deprecations []capabilitiesDeprecatedField `json:"deprecations,omitempty"`
 	Features     capabilitiesFeatures          `json:"features,omitzero"`
 	Runtime      capabilitiesRuntime           `json:"runtime,omitzero"`
-	Vocabularies capabilitiesVocabularies      `json:"vocabularies,omitzero"`
-	ErrorCodes   []string                      `json:"error_codes,omitempty"`
+	// Deployment is what the server picked up: config file, template
+	// directories in search order, default template, asset roots, tools, each
+	// with its source and whether it exists (`json2pptx config show`,
+	// home-masked). Only when the deployment section is requested.
+	Deployment   *deploymentReport        `json:"deployment,omitempty"`
+	Vocabularies capabilitiesVocabularies `json:"vocabularies,omitzero"`
+	ErrorCodes   []string                 `json:"error_codes,omitempty"`
 	// CLIOnlyCommands lists dispatchable CLI commands that have no MCP tool,
 	// each with the reason it is CLI-only. This is the reverse of the per-tool
 	// mcp_only_reason carried in mcp_tools_available[]: an agent that wants a
@@ -435,9 +440,9 @@ func buildDeprecatedFields() []capabilitiesDeprecatedField {
 
 func mcpGetCapabilitiesTool() mcp.Tool {
 	return mcp.NewTool("get_capabilities",
-		mcp.WithDescription("Returns schema version, skill_schema_version, feature flags, and deprecated fields. Compare schema_version across sessions — a major bump means breaking changes.\n\n`sections` selects runtime, features, deprecations, vocabularies, registry, tools, error_codes, cli, or all. Default: runtime, features, deprecations (~8 KB vs ~84 KB for all). tools/list already provides the tool catalogue; CLI commands are not callable over MCP. schema_version, skill_schema_version, tool_version and changelog_url are always present; runtime.schema_fingerprint is present when runtime is selected (including the default). sections_included echoes the selection."),
+		mcp.WithDescription("Returns schema version, skill_schema_version, feature flags, and deprecated fields. Compare schema_version across sessions — a major bump means breaking changes.\n\n`sections` selects runtime, features, deprecations, vocabularies, registry, tools, error_codes, deployment (config, template dirs, default template and tools in effect), cli, or all. Default: runtime, features, deprecations (~8 KB vs ~84 KB for all). tools/list already provides the tool catalogue; CLI commands are not callable over MCP. schema_version, skill_schema_version, tool_version and changelog_url are always present; runtime.schema_fingerprint is present when runtime is selected (including the default). sections_included echoes the selection."),
 		mcp.WithArray("sections",
-			mcp.Description("Which capability sections to return: runtime, features, deprecations, vocabularies, registry, tools, error_codes, cli, all. Default: [runtime, features, deprecations]. A comma-separated string is also accepted."),
+			mcp.Description("Capability sections to return (enum). Default: [runtime, features, deprecations]. A comma-separated string is also accepted."),
 			mcp.Items(map[string]any{"type": "string", "enum": capSectionsKnown}),
 		),
 		mcp.WithString("output_schema",
@@ -619,6 +624,9 @@ func buildCapabilitiesResultFor(ctx context.Context, templatesDir, outputDir str
 		Vocabularies:    buildVocabularies(),
 		ErrorCodes:      codes,
 		CLIOnlyCommands: buildCLIOnlyCommands(),
+	}
+	if sections.has(capSectionDeployment) {
+		resp.Deployment = deploymentForWire(templatesDir)
 	}
 	applyCapabilitySections(&resp, sections)
 

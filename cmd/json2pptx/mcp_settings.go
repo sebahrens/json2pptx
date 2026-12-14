@@ -303,11 +303,17 @@ func resolveInputNamedSettingsForDir(flagTemplatesDir string, input *Presentatio
 	if input == nil || input.Template == "" {
 		return
 	}
-	dir, embedded := resolveTemplatesDir(flagTemplatesDir)
-	if embedded {
-		// Embedded templates can't have sidecar settings files — skip entirely
-		// to avoid falling back to the current working directory.
-		return
+	// The sidecar sits next to the template file that actually resolves, which
+	// is not always the first directory of a layered search.
+	dir := templateDirOf(input.Template, flagTemplatesDir)
+	if dir == "" {
+		var embedded bool
+		dir, embedded = resolveTemplatesDir(flagTemplatesDir)
+		if embedded {
+			// Embedded templates can't have sidecar settings files — skip entirely
+			// to avoid falling back to the current working directory.
+			return
+		}
 	}
 	settings, err := templatesettings.Load(dir, input.Template)
 	if err != nil {

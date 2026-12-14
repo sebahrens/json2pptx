@@ -50,40 +50,33 @@ func userTemplateDirsIn(env userdirs.Env) []string {
 	return dirs
 }
 
-// resolveTemplatesDir finds the best templates directory based on priority.
-// Search order:
-//  1. flagValue (explicit --templates-dir flag, if non-empty and not the default)
-//  2. $JSON2PPTX_TEMPLATES_DIR environment variable (falls back to $MD2PPTX_TEMPLATES_DIR)
-//  3. the per-OS user data directory's templates/ (userTemplateDirs), then the
+// resolveTemplatesDir finds the primary templates directory. Search order:
+//  1. the explicit directories, first existing one (explicitTemplateDirs):
+//     --templates-dir, else $JSON2PPTX_TEMPLATES_DIR or templates.dirs of the
+//     config file (OS path lists), else $MD2PPTX_TEMPLATES_DIR
+//  2. the per-OS user data directory's templates/ (userTemplateDirs), then the
 //     legacy ~/.json2pptx/templates/ and ~/.md2pptx/templates/
-//  5. ./templates/ (current working directory)
-//  6. Embedded templates (lowest priority, always available)
+//  3. ./templates/ (current working directory)
+//  4. Embedded templates (lowest priority, unless templates.include_bundled
+//     is false)
 //
 // Returns the resolved path and whether it's using embedded templates.
-// When using embedded templates, the returned path is empty.
+// When using embedded templates, the returned path is empty. A resolved name
+// searches every directory (templateDiskSearchDirs); this is the one a
+// settings sidecar is written to and a message names.
 func resolveTemplatesDir(flagValue string) (string, bool) {
-	// 1. Explicit flag value (only if user actually set it, not the default)
-	if flagValue != "" && flagValue != "./templates" {
-		if dirExists(flagValue) {
-			slog.Debug("templates dir: using --templates-dir flag", "path", flagValue)
-			return flagValue, false
-		}
-		// If explicitly specified but doesn't exist, still return it
-		// so the caller can produce a clear error message.
-		slog.Warn("templates dir from flag does not exist", "path", flagValue)
-		return flagValue, false
-	}
-
-	// 2. Environment variable (new name first, then legacy fallback)
-	for _, envName := range []string{envTemplatesDir, envTemplatesDirLegacy} {
-		if envDir := os.Getenv(envName); envDir != "" {
-			if dirExists(envDir) {
-				slog.Debug("templates dir: using env var", "var", envName, "path", envDir)
-				return envDir, false
+	// 1. Explicitly configured: the first existing directory; when none
+	// exists the first one is returned anyway so the caller can produce a
+	// clear error message.
+	if explicit := explicitTemplateDirs(flagValue); len(explicit) > 0 {
+		for _, dir := range explicit {
+			if dirExists(dir) {
+				slog.Debug("templates dir: using configured directory", "path", dir)
+				return dir, false
 			}
-			slog.Warn("templates dir from env var does not exist", "var", envName, "path", envDir)
-			return envDir, false
 		}
+		slog.Warn("configured templates dir does not exist", "path", explicit[0])
+		return explicit[0], false
 	}
 
 	// 3. The per-OS user data directory, then the legacy dotfiles
@@ -172,6 +165,9 @@ func resolveTemplatePath(templateName, flagTemplatesDir string) (string, func(),
 	}
 
 	// 5. Embedded templates
+	if !bundledTemplatesIncluded() {
+		return "", noop, fmt.Errorf("template %q not found in any search location (the bundled templates are hidden by templates.include_bundled): %w", templateName, errTemplateNameNotFound)
+	}
 	data, err := fs.ReadFile(templates.Embedded, filename)
 	if err != nil {
 		return "", noop, fmt.Errorf("template %q not found in any search location or embedded templates: %w", templateName, errTemplateNameNotFound)
@@ -230,13 +226,15 @@ func listAvailableTemplates(flagTemplatesDir string) []string {
 		}
 	}
 
-	// Search disk directories in priority order
-	dir, embedded := resolveTemplatesDir(flagTemplatesDir)
-	if !embedded {
+	// Every directory a name can resolve from, in priority order.
+	for _, dir := range templateDiskSearchDirs(flagTemplatesDir) {
 		addFromDir(dir)
 	}
 
-	// Always add embedded templates
+	// The embedded set comes last, unless the deployment hides it.
+	if !bundledTemplatesIncluded() {
+		return names
+	}
 	entries, err := fs.ReadDir(templates.Embedded, ".")
 	if err == nil {
 		for _, e := range entries {
@@ -286,16 +284,30 @@ func fileExists(path string) bool {
 	return err == nil && !info.IsDir()
 }
 
-// Explicit configuration selects one disk source. Unconfigured discovery keeps
-// searching standard locations when a directory lacks the requested file.
+// templateDiskSearchDirs are the directories a template name resolves from,
+// first hit wins: the explicitly configured ones in order (explicitTemplateDirs),
+// then the per-OS user directories, so a personal directory adds to a company
+// share instead of being replaced by it (go-slide-creator-ir0ms). Without
+// explicit configuration the working directory's ./templates comes last.
 func templateDiskSearchDirs(flag string) []string {
-	if flag != "" && flag != "./templates" {
-		return []string{flag}
+	explicit := explicitTemplateDirs(flag)
+	dirs := append(explicit, userTemplateDirs()...)
+	if len(explicit) == 0 {
+		dirs = append(dirs, "./templates")
 	}
-	for _, name := range []string{envTemplatesDir, envTemplatesDirLegacy} {
-		if dir := os.Getenv(name); dir != "" {
-			return []string{dir}
+	return dirs
+}
+
+// templateDirOf is the directory a template name resolves from on disk ("" when
+// it is not a disk template): the sidecar settings file lives beside it.
+func templateDirOf(name, flag string) string {
+	name = trimTemplateExt(name)
+	for _, dir := range templateDiskSearchDirs(flag) {
+		for _, ext := range templateNameExts {
+			if fileExists(filepath.Join(dir, name+ext)) {
+				return dir
+			}
 		}
 	}
-	return append(userTemplateDirs(), "./templates")
+	return ""
 }

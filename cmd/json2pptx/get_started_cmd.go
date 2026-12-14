@@ -19,7 +19,7 @@ func runGetStarted() error {
 
 	task := fs.String("task", "", getStartedTaskHelp())
 	tool := fs.String("tool", "", "An MCP tool name: print its full description, input schema and CLI command instead of a workflow (MCP get_started tool:\"<name>\")")
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates (reported in the runtime block)")
+	templatesDir := repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates (reported in the runtime block)")
 	outputDir := fs.String("output", "", "Directory decks are written to (reported in the runtime block)")
 
 	fs.Usage = func() {

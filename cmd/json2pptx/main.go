@@ -118,6 +118,8 @@ func dispatch() error { //nolint:gocyclo // one case per subcommand
 		return runTables()
 	case "skill-info":
 		return runSkillInfo()
+	case "config":
+		return runConfig()
 	case "paths":
 		return runPaths()
 	case "capabilities":
@@ -215,6 +217,7 @@ Commands:
   tables              Table density and sizing reference
   skill-info          Show template capabilities for Claude Code skill
   paths               Print the resolved per-OS config/data/cache/state directories and the override variables
+  config              "config show": the config file, template dirs, default template, asset roots and tools in effect, with sources
   capabilities        Show schema version, tools, features, and vocabularies
   get-started         Print the recommended call sequence for a task, with the CLI command for each step (brief|revise|validate-only)
   list-assets         List installed image packs, or one pack's images and their pack:name references

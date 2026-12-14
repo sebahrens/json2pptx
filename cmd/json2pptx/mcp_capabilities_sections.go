@@ -26,6 +26,7 @@ const (
 	capSectionRegistry     = "registry"
 	capSectionTools        = "tools"
 	capSectionErrorCodes   = "error_codes"
+	capSectionDeployment   = "deployment"
 	capSectionCLI          = "cli"
 	capSectionAll          = "all"
 )
@@ -41,7 +42,7 @@ var capSectionsDefault = []string{capSectionRuntime, capSectionFeatures, capSect
 var capSectionsKnown = []string{
 	capSectionRuntime, capSectionFeatures, capSectionDeprecations,
 	capSectionVocabularies, capSectionRegistry, capSectionTools,
-	capSectionErrorCodes, capSectionCLI, capSectionAll,
+	capSectionErrorCodes, capSectionDeployment, capSectionCLI, capSectionAll,
 }
 
 // capabilitySections is a resolved set of requested sections.

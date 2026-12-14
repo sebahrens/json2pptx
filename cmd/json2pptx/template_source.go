@@ -287,7 +287,13 @@ func looksLikeTemplatePath(name string) bool {
 func templatesDirLabel(templatesDir string) string {
 	dir, embedded := resolveTemplatesDir(templatesDir)
 	if embedded || dir == "" {
-		return "embedded templates only — start the server with --templates-dir to add your own"
+		if !bundledTemplatesIncluded() {
+			return "no templates directory is configured (the bundled templates are hidden): set templates.dirs in the config file or JSON2PPTX_TEMPLATES_DIR"
+		}
+		return "embedded templates only — add your own with --templates-dir, JSON2PPTX_TEMPLATES_DIR or templates.dirs in the config file"
+	}
+	if explicit := explicitTemplateDirs(templatesDir); len(explicit) > 1 {
+		return strings.Join(explicit, string(os.PathListSeparator))
 	}
 	return dir
 }

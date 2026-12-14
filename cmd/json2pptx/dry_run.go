@@ -231,6 +231,7 @@ func runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPa
 	if templateOverride != "" {
 		input.Template = strings.TrimSuffix(templateOverride, ".pptx")
 	}
+	applyConfiguredDefaultTemplate(&input)
 
 	// CLI --design-mode override wins over the JSON field.
 	if designModeOverride != "" {
@@ -246,6 +247,7 @@ func runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPa
 	// (even with an empty path) so environment overrides apply without --config.
 	// An empty templatesDir means --templates-dir was not explicitly set, so the
 	// config-file/env/default value is preserved.
+	setDeploymentConfigPath(configPath)
 	cfg, err := config.Load(configPath)
 	if err != nil {
 		output.Valid = false

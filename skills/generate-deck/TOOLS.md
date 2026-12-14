@@ -44,11 +44,10 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
 
 - `get_started.runtime.render_available` says whether this server can
   render slides; without render tooling the artifact is unreviewed.
-  `get_capabilities` returns schema version, features and runtime; `sections`
-  adds `tools` (classification, core-profile membership), `vocabularies`
-  (`repair_fix_kind_params`), or `all`; and,
-  with `output_schema:"<tool>"`, a result schema (also available via
-  `tools/list` with `--tools all --output-schemas`).
+  `get_capabilities` returns schema version, features, runtime; `sections` adds `tools` (classification, core membership), `vocabularies`
+  (`repair_fix_kind_params`), `deployment` (config, template dirs in effect), or `all`; and,
+  with `output_schema:"<tool>"`, a result schema (also via `tools/list` with
+  `--tools all --output-schemas`).
 - `list_templates` defaults to compact data and may write preview
   cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
   `list_patterns`, `list_icons` filter, paginate and project compact/full.

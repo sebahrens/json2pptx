@@ -334,10 +334,6 @@ var visualRecipeData = map[string]map[string]any{
 	},
 }
 
-// visualRecipeTemplate is the template a recipe names when recommend_visual was
-// called without one; the spec renders on every shipped template.
-const visualRecipeTemplate = "midnight-blue"
-
 // visualRecipeDeckSpecFrom returns a complete DeckSpec rendering one chart or
 // diagram candidate through the raw_json2pptx escape hatch, with the sample
 // data of recipe dataKey (the type name, or a variant such as "bar_ranked"),
@@ -359,7 +355,7 @@ func visualRecipeDeckSpecFrom(category patterns.VisualCategory, name, dataKey, t
 		return nil, ""
 	}
 	if templateName == "" {
-		templateName = visualRecipeTemplate
+		templateName = recipeTemplate()
 	}
 	label := strings.ReplaceAll(name, "_", " ")
 	slide := map[string]any{

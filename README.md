@@ -453,6 +453,9 @@ prints every resolved user directory: the candidates in the order they are
 read, which one wins (the first that exists) and where an installer writes.
 `--kind K --install-dir` prints just that directory (the one already in use, else
 the write target) for scripts.
+`json2pptx config show [--json]` prints what the process picked up (config file,
+template directories in search order, default template, asset roots, tools),
+each with its source and whether it exists; see [docs/CONFIG.md](docs/CONFIG.md).
 Per kind, the order is the feature's own variable (`JSON2PPTX_TEMPLATES_DIR`,
 `JSON2PPTX_ASSETS`, `JSON2PPTX_ICONS`, `JSON2PPTX_FONT_DIRS`), then
 `JSON2PPTX_CONFIG_DIR` / `_DATA_DIR` / `_CACHE_DIR` / `_STATE_DIR`, then the
@@ -903,8 +906,10 @@ Set environment variables directly or via a `.env` file. See `.env.example` for 
 | `JSON2PPTX_BIND` | `127.0.0.1` | HTTP bind address (Docker explicitly uses `0.0.0.0`) |
 | `JSON2PPTX_API_TOKEN` | | Optional bearer token for HTTP requests; environment-only |
 | `JSON2PPTX_CORS_ALLOWED_ORIGINS` | | Comma-separated exact browser origins; CORS disabled when empty, explicit `*` allows any origin |
-| `TEMPLATES_DIR` | `./templates` | Template directory |
-| `OUTPUT_DIR` | `./output` | Output directory |
+| `JSON2PPTX_TEMPLATES_DIR` | `./templates` | Template directories, an OS path list searched in order (also `templates.dirs`, repeatable `--templates-dir`); `TEMPLATES_DIR` is a deprecated alias |
+| `JSON2PPTX_DEFAULT_TEMPLATE` | | Template for decks that pin none (also `templates.default`, `--default-template`) |
+| `JSON2PPTX_BUNDLED_TEMPLATES` | `1` | `0` hides the templates embedded in the binary (also `templates.include_bundled`) |
+| `OUTPUT_DIR` | `./output` | Output directory (`JSON2PPTX_OUTPUT_DIR` wins; every unprefixed name below is a deprecated alias of its `JSON2PPTX_` form, `PORT` excepted) |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `TEMPLATE_VALIDATION_MODE` | `soft` | `strict` or `soft` |
 | `TEMP_FILE_MAX_AGE` | `3600` | Max age for temp files before cleanup (seconds) |

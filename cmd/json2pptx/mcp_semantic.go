@@ -1446,7 +1446,7 @@ func handleListDeckArchetypes(ctx context.Context, _ mcp.CallToolRequest) (*mcp.
 		out = append(out, archetypeListEntry{
 			Archetype:       string(a),
 			Summary:         info.Summary,
-			DefaultTemplate: def.Template,
+			DefaultTemplate: semantic.DefaultTemplateFor(a),
 			Executive:       def.Executive,
 		})
 	}
