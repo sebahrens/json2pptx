@@ -7,7 +7,7 @@ import (
 
 // go-slide-creator-m97j8 (Fable pass): a reference-line label is never bare
 // text on a bar. With the benchmark below every bar there is no clear spot on
-// the line, so the label sits on a page-coloured chip; with room (a benchmark
+// the line inside the plot, so the plot gives up right-margin room and the label sits beside the line end (chip only if that fails); with room (a benchmark
 // above the bars) it is placed clear of every bar and needs no chip.
 func TestReferenceLabelNeverBareOnABar(t *testing.T) {
 	cases := []struct {
@@ -15,7 +15,7 @@ func TestReferenceLabelNeverBareOnABar(t *testing.T) {
 		bench    float64
 		wantChip bool
 	}{
-		{"benchmark below every bar", 0.78, true},
+		{"benchmark below every bar", 0.78, false},
 		{"benchmark above every bar", 1.4, false},
 	}
 	chipRe := regexp.MustCompile(`fill="rgba\(255,255,255,\.9176`)

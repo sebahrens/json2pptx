@@ -2079,6 +2079,8 @@ A content slide's title is not an action title (go-slide-creator-d830i, go-slide
 
 `too_long` and `stock_label` apply even when the slide sets a `takeaway`; a longer topic phrase with a takeaway stays acceptable (the DeckSpec title + takeaway convention), only the short label is reported. Exempt: cover, section, title-type and blank slides; `agenda`, `agenda-with-images` and `next-steps` pattern slides (the DeckSpec `next_steps` closer, "Next steps", is a label by convention); navigation titles (Agenda, Contents, Appendix, Q&A, Thank you, …); and a short label (four words or fewer) on the deck's last slide — a courtesy closer is judged by `CLOSING_WITHOUT_NEXT_STEPS` instead.
 
+**Relaxed where the title box is small (go-slide-creator-qqaeu).** `no_verb_or_number` and `topic_label` are not reported when the slide resolves to a layout whose title box holds fewer than about eight words (under 48 characters by `TitleBudgetChars`, the figure `list_slide_kinds` budgets shows): a 30-character box can only carry a topic, and the check no longer asks for what the layout cannot hold. `too_long` and `stock_label` still apply.
+
 Review weight: 5 points on the slide. It is exempt from the problem-slide share; instead `score_deck`'s gate criterion `max_topic_title_pct` (default 25) fails a deck when more than that share of its slides — and at least two — carry the finding (reason `N of M slides lack an action title (X%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct 25`). `fix.params` carry `placeholder_id`, `current_words`, `max_words` (15), `reason` and a `hint`.
 
 ```json

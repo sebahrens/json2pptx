@@ -46,6 +46,12 @@ const (
 	kpiSubMaxChars        = 12
 	kpiNupBigMaxChars     = 12
 	kpiInlineBigMaxChars  = 8
+	// kpiNupLabelMaxChars is the longest caption a kpi-Nup card takes: it is
+	// set at the row's step and wraps to the card's width (the row grows to
+	// its tallest caption), so the maximum is far past the 40 characters that
+	// stay on one or two lines. kpiInlineLabelMaxChars is the compact bar's.
+	kpiNupLabelMaxChars    = 80
+	kpiInlineLabelMaxChars = 40
 )
 
 // UnmarshalJSON supports string shorthand "Big | Small" or an object. The object
@@ -227,7 +233,7 @@ func validateKPICells(patternName string, cells []KPICell, expectedCount int, ce
 		bigPath := fmt.Sprintf("values[%d].big", i)
 		checkText(&errs, patternName, bigPath, cell.Big, kpiValueCharLimit(expectedCount), textRequired)
 		smallPath := fmt.Sprintf("values[%d].small", i)
-		checkText(&errs, patternName, smallPath, cell.Small, 40, textRequired)
+		checkText(&errs, patternName, smallPath, cell.Small, kpiNupLabelMaxChars, textRequired)
 		checkText(&errs, patternName, fmt.Sprintf("values[%d].sub", i), cell.Sub, kpiSubMaxChars, textOptional)
 		checkText(&errs, patternName, fmt.Sprintf("values[%d].comparator", i), cell.Comparator, kpiComparatorMaxChars, textOptional)
 		if cell.Icon != nil {
@@ -250,10 +256,10 @@ func validateKPICells(patternName string, cells []KPICell, expectedCount int, ce
 // The icon field is polymorphic: it accepts a bundled-name string shorthand
 // (e.g. "rocket") or a full IconRef object (path / url / svg_data / fill / alt
 // / position).
-func kpiCellSchema(bigMaxChars, comparatorMaxChars int) *Schema {
+func kpiCellSchema(bigMaxChars, comparatorMaxChars, smallMaxChars int) *Schema {
 	props := map[string]*Schema{
 		"big":   StringSchema(bigMaxChars).WithDescription("The big number (e.g. \"$4.2M\"); the hard character maximum is not a fit guarantee for every card width"),
-		"small": StringSchema(40).WithDescription("Short caption (e.g. \"ARR\")"),
+		"small": StringSchema(smallMaxChars).WithDescription("Short caption (e.g. \"ARR\")"),
 		"sub":   StringSchema(kpiSubMaxChars).WithDescription("Optional delta/trend annotation rendered below the number (e.g. \"+5%\"); aliases delta/trend/change"),
 		"icon":  IconRefSchema("Optional icon: bundled name string or {name|path|url|svg_data, fill?, alt?, position?} object"),
 	}

@@ -74,13 +74,15 @@ func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 	if got := blockHeightPt(mustExpand(t, p, dctx, &dense, &StylishPanelsOverrides{Fill: true})) / 360; got < 0.6 || got > 1.0 {
 		t.Errorf("dense pillars are %.0f%% of the content area, want 60-100%%", got*100)
 	}
-	// Narrow areas raise sparse bullets to the 14pt body step.
+	// Narrow areas raise sparse bullets to the 18pt lead step too (road to
+	// 9/10, decision 3: sparse content steps its type up before it leaves
+	// whitespace; go-slide-creator-m273o).
 	nctx := testThemeCtx()
 	nctx.LayoutBounds = LayoutBounds{Width: int64(612 * types.EMUPerPoint), Height: int64(300 * types.EMUPerPoint)}
 	three := append(StylishPanelsValues(nil), numberless[:3]...)
 	ng := mustExpand(t, p, nctx, &three, &StylishPanelsOverrides{Fill: true})
-	if m := sizeRe.FindStringSubmatch(string(ng.Rows[len(ng.Rows)-1].Cells[0].Shape.Text)); m == nil || m[1] != "14" {
-		t.Errorf("narrow sparse pillars: bullets %v, want 14pt", m)
+	if m := sizeRe.FindStringSubmatch(string(ng.Rows[len(ng.Rows)-1].Cells[0].Shape.Text)); m == nil || m[1] != "18" {
+		t.Errorf("narrow sparse pillars: bullets %v, want 18pt", m)
 	}
 	// Without fill the block still hugs its content (the open default).
 	ctx := testThemeCtx()
