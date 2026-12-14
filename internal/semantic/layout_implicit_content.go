@@ -92,6 +92,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary
 		return slides.KindLayout{
 			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: []string{lm.ID, lm.Name},
 			Variant: variantName(lm.Name), Implicit: true, Actual: map[string]string{}, Boxes: map[string]slides.SlotBox{},
+			Title: titleBoxOf(lm),
 		}
 	}
 	add := func(kind string, l slides.KindLayout) {
@@ -138,7 +139,7 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary
 		if bodyFillsDrawnZone(analysis, lm, bodies[0], onPrimary) {
 			l := entry(lm)
 			l.Slots["table"], l.Actual["table"] = 0, bodies[0].ID
-			add("table", l)
+			add("table", withTableFrame(l, bodies[0]))
 		}
 	}
 	if lm, bodies := pick("two-column", 2, false); lm != nil {

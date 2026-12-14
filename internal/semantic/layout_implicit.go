@@ -196,7 +196,7 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 		if !ok {
 			continue
 		}
-		implicitLayoutBindings(lm, secondary, add)
+		implicitLayoutBindings(lm, secondary, named, add)
 	}
 	cat = implicitContentBindings(analysis, subset, primary, cat)
 	cat = implicitClosingBindings(analysis, subset, cat)
@@ -210,7 +210,7 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 // implicitLayoutBindings adds the kind bindings one layout of the deck's
 // master family earns from its placeholders (secondary: it is on another
 // master of the family).
-func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(kind string, l slides.KindLayout)) {
+func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add func(kind string, l slides.KindLayout)) {
 	if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
 		return
 	}
@@ -238,6 +238,19 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary bool, add func(k
 		return
 	}
 	if s.title != 1 || s.other > 0 {
+		return
+	}
+	add = withTitleBox(lm, add)
+	if titleOutOfPlace(lm) && !named {
+		// A layout that hides its title or sets it at the foot of the slide is
+		// built for a quote or a statement, not for a headline over content
+		// (go-slide-creator-141fa); an author who names it may have it.
+		for _, tb := range implicitTaggedBindings(lm, s) {
+			if tb.kind == "quote" || tb.kind == "big_statement" {
+				tb.layout.Variant = tb.layout.Variant || secondary
+				add(tb.kind, tb.layout)
+			}
+		}
 		return
 	}
 	kinds, l := implicitBinding(lm, s)
@@ -287,6 +300,12 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 			// slot as empty (BindOnLayout prefers the fewest empty slots).
 			l.Slots["body"] = s.bodies[0].MaxChars
 			l.Actual = map[string]string{"body": s.bodies[0].ID}
+		}
+		for _, ph := range lm.Placeholders {
+			if ph.Type == types.PlaceholderTable {
+				l = withTableFrame(l, ph)
+				break
+			}
 		}
 		return []string{"table"}, actualSlot(l, "table", firstID(lm, types.PlaceholderTable))
 	case isImageOnlyShape(s):
@@ -534,13 +553,33 @@ func kpiPairs(bodies []types.PlaceholderInfo) [][2]any {
 	return pairs
 }
 
-// leadAndFollow pairs the first body with lead and an optional second with follow.
+// leadAndFollow pairs the largest body with lead and an optional second with
+// follow: the statement or quote goes where the template sets the big type,
+// the context or attribution in the small box, whichever comes first in the
+// file (go-slide-creator-emmis).
 func leadAndFollow(lead, follow string, bodies []types.PlaceholderInfo) [][2]any {
+	bodies = largestFirst(bodies)
 	pairs := [][2]any{{lead, bodies[0]}}
 	if len(bodies) == 2 {
 		pairs = append(pairs, [2]any{follow, bodies[1]})
 	}
 	return pairs
+}
+
+// largestFirst orders text placeholders by effective type size, then frame
+// area, both descending; placeholders equal on both keep their file order. A
+// placeholder with no type size of its own cannot be ranked by size: when any
+// lacks one, the frame area alone orders them.
+func largestFirst(bodies []types.PlaceholderInfo) []types.PlaceholderInfo {
+	out := slices.Clone(bodies)
+	sized := !slices.ContainsFunc(out, func(ph types.PlaceholderInfo) bool { return ph.FontSize <= 0 })
+	sort.SliceStable(out, func(a, b int) bool {
+		if sized && out[a].FontSize != out[b].FontSize {
+			return out[a].FontSize > out[b].FontSize
+		}
+		return phArea(out[a]) > phArea(out[b])
+	})
+	return out
 }
 
 // taggedKindLayout builds the layout entry for slot/placeholder pairs. A text
