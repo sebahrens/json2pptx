@@ -424,6 +424,10 @@ type paragraphDef struct {
 	// for unmarked text (isDisplayFigure) it holds for a value with no digit
 	// ("Unlimited"), so one row of values is one size.
 	Figure bool `json:"figure,omitempty"`
+	// Pin marks an authored size (overrides.header_size / body_size): the
+	// FitTree pass never scales a pinned paragraph. Internal carrier, like
+	// Figure: not part of the published schema.
+	Pin bool `json:"pin,omitempty"`
 	// Bullet makes the paragraph a real bulleted list item: true for the
 	// default "•", or a string marker such as "–". It emits <a:buChar> with a
 	// hanging indent so wrapped lines align with the text, not the marker

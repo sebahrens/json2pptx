@@ -394,8 +394,9 @@ func scaledSize(fontPt, scale float64) float64 {
 // Like writeGrownText it rewrites a private copy consumed by both OOXML
 // generation and preflight; the authored input is untouched. keepPt, when
 // set, is a size the composition policy stepped a heading to and that stays
-// as written (compose.go composeZoomHeadingPt).
-func snapShapeTextToScale(spec *ShapeSpec, keepPt float64) *ShapeSpec {
+// as written (compose.go composeZoomHeadingPt); keep is the set of sizes the
+// FitTree pass wrote that stay as written (Grid.fitKeep).
+func snapShapeTextToScale(spec *ShapeSpec, keepPt float64, keep map[float64]bool) *ShapeSpec {
 	if spec == nil || len(spec.Text) == 0 {
 		return spec
 	}
@@ -405,7 +406,7 @@ func snapShapeTextToScale(spec *ShapeSpec, keepPt float64) *ShapeSpec {
 	}
 	changed := false
 	snap := func(size float64, marked bool, texts ...string) (float64, bool) {
-		if size <= 0 || keepsFigureSize(size, marked) || (keepPt > 0 && size == keepPt) {
+		if size <= 0 || keepsFigureSize(size, marked) || (keepPt > 0 && size == keepPt) || keep[size] {
 			return size, false
 		}
 		for _, t := range texts {

@@ -221,6 +221,10 @@ type Grid struct {
 	// the slide block this grid roots; it defaults off. Neither is JSON-visible.
 	FitPolicy FitPolicy `json:"-"`
 	FitTree   bool      `json:"-"`
+	// fitKeep is the set of off-scale sizes the FitTree pass wrote (24pt) that
+	// snapShapeTextToScale must leave as written; set on the copies the pass
+	// resolves.
+	fitKeep map[float64]bool
 }
 
 // Link is an explicit connector from one cell to another. Cells are
