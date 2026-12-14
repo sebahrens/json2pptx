@@ -14,11 +14,11 @@ import (
 // a table in a template's table placeholder) take part.
 const (
 	// tableGrowBelowFill is the fill of the cell under which a table grows.
-	tableGrowBelowFill = 0.82
+	tableGrowBelowFill = 0.9
 	// tableGrowTypeFill is the largest share of the cell a type step may take.
-	tableGrowTypeFill = 0.9
+	tableGrowTypeFill = 0.95
 	// tableGrowTargetFill is the fill the row pitch grows towards.
-	tableGrowTargetFill = 0.86
+	tableGrowTargetFill = 0.95
 	// tableGrowPitchFill is the fill the row pitch grows towards for a table
 	// that opts in with TableSpec.GrowRowPitch (a responsibility matrix).
 	tableGrowPitchFill = 0.9

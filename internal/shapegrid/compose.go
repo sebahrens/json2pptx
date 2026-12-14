@@ -62,6 +62,11 @@ const (
 	// ComposeLabelMaxWords: a paragraph of at most this many words is a
 	// label, which the step must not wrap onto a second line.
 	ComposeLabelMaxWords = 3
+	// Wave 19 (go-slide-creator-v0q2z) raised the grow limits below, the zoom
+	// target and the sparse threshold: the measured content of a drawn slide
+	// must stand on at least 70% of the content zone, and the zone is taller
+	// than the area a grid sees (it runs up under the title). The comments
+	// that follow give the earlier reasoning.
 	// composeGrowFill is the share of the area a lone row grows towards
 	// (Grid.ComposeGrow) and composeGrowMax how far past the height its
 	// content needs. A filled box may take 1.6x before it reads as an empty
@@ -69,8 +74,8 @@ const (
 	// row's cells are unpainted, so its surplus is air between hairlines, and
 	// 1.8x is what a row of six one-line KPIs needs to leave under a third of
 	// a tall content area beneath it on every shipped template.
-	composeGrowFill = 0.88
-	composeGrowMax  = 4.0
+	composeGrowFill = 0.96
+	composeGrowMax  = 5.0
 	// composeBandTarget is the share of the area a band-scaled block
 	// (Grid.ComposeBand) is grown to leave under it: clear of the lower
 	// third a slide may not leave empty: 0.20 puts a lone flow at about 64% of
@@ -95,7 +100,7 @@ const (
 	// less: set at the optical centre it then leaves about a seventh of the
 	// area above it and a sixth under it, the margins a dense block has.
 	// Its rows grow at most composeBandMaxScale, the same limit a band has.
-	composeZoomFill = 0.9
+	composeZoomFill = 0.94
 	// composeZoomTwoStepMin is the row growth from which the exhibit's type
 	// may take two steps instead of one (12→18pt is 1.5x): type follows the
 	// rows, it does not outgrow them.

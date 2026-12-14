@@ -72,7 +72,7 @@ func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 		dense = append(dense, StylishPanelsItem{Title: "Panel", Body: []string{"A long first bullet that runs across several lines of the column", "A second long bullet that also runs across several lines", "A third bullet of similar length to the other two bullets"}})
 	}
 	dctx := testThemeCtx()
-	dctx.LayoutBounds = LayoutBounds{Width: int64(898 * types.EMUPerPoint), Height: int64(360 * types.EMUPerPoint)}
+	dctx.LayoutBounds = LayoutBounds{Width: int64(898 * types.EMUPerPoint), Height: int64(260 * types.EMUPerPoint)}
 	if got := blockHeightPt(mustExpand(t, p, dctx, &dense, &StylishPanelsOverrides{Fill: true})) / 360; got < 0.6 || got > 1.0 {
 		t.Errorf("dense pillars are %.0f%% of the content area, want 60-100%%", got*100)
 	}
@@ -80,7 +80,7 @@ func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 	// 9/10, decision 3: sparse content steps its type up before it leaves
 	// whitespace; go-slide-creator-m273o).
 	nctx := testThemeCtx()
-	nctx.LayoutBounds = LayoutBounds{Width: int64(612 * types.EMUPerPoint), Height: int64(300 * types.EMUPerPoint)}
+	nctx.LayoutBounds = LayoutBounds{Width: int64(612 * types.EMUPerPoint), Height: int64(260 * types.EMUPerPoint)}
 	three := append(StylishPanelsValues(nil), numberless[:3]...)
 	ng := mustExpand(t, p, nctx, &three, &StylishPanelsOverrides{Fill: true})
 	// A step whose heading is not 1.25x its body is not drawn
@@ -98,9 +98,32 @@ func TestStylishPanelsFillHugsItsContent(t *testing.T) {
 	}
 	// Without fill the block still hugs its content (the open default).
 	ctx := testThemeCtx()
-	ctx.LayoutBounds = LayoutBounds{Width: int64(898 * types.EMUPerPoint), Height: int64(360 * types.EMUPerPoint)}
+	ctx.LayoutBounds = LayoutBounds{Width: int64(898 * types.EMUPerPoint), Height: int64(260 * types.EMUPerPoint)}
 	vals := append(StylishPanelsValues(nil), numberless...)
 	if got := blockHeightPt(mustExpand(t, p, ctx, &vals, nil)) / 360; got >= 0.75 {
 		t.Errorf("default open panels fill %.0f%%; the fill is the pillars kind's override", got*100)
+	}
+}
+
+// A set of pillars that stands on well under 70% of the area at the 18/14 lead
+// step, yet is too tall for the 24/18 step, takes the 20/16 step between them
+// (go-slide-creator-v0q2z): the heading stays 1.25x the bullets, the block
+// grows towards the room it has.
+func TestStylishPanelsFillTakesTheIntermediateStep(t *testing.T) {
+	vals := StylishPanelsValues{
+		{Title: "Partnering", Body: []string{"Sits in the units, with unit management", "Owns performance dialogue, pricing and investment advice", "Consumes reporting; does not produce it"}},
+		{Title: "Expertise", Body: []string{"Small group teams: tax, treasury, technical accounting, planning methodology, controls", "Set policy and standards; handle the complex cases"}},
+		{Title: "Services", Body: []string{"Transaction processing, period-end close, master data and standard reporting", "Delivered from two hubs under service agreements with the units"}},
+	}
+	ctx := testThemeCtx()
+	ctx.LayoutBounds = LayoutBounds{Width: int64(828 * types.EMUPerPoint), Height: int64(260 * types.EMUPerPoint)}
+	grid := mustExpand(t, &stylishPanels{}, ctx, &vals, &StylishPanelsOverrides{Fill: true})
+	body := grid.Rows[len(grid.Rows)-1].Cells[0].Shape.Text
+	sizes := regexp.MustCompile(`"size":([0-9.]+)`).FindAllStringSubmatch(string(body), -1)
+	if len(sizes) == 0 {
+		t.Fatal("no bullet sizes")
+	}
+	if sz, _ := strconv.ParseFloat(sizes[0][1], 64); sz != stylishMidBodyPt {
+		t.Errorf("bullets at %.0fpt, want the %.0fpt intermediate step", sz, stylishMidBodyPt)
 	}
 }
