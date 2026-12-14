@@ -66,6 +66,17 @@ var titleBudgetProbes = []string{
 	strings.Repeat("Revenue grew 12% to $50M in FY26 as EMEA demand doubled and margin held at 31% ", 8),
 }
 
+// TitleOrdinaryChars is the longest headline of ordinary words that fits ph
+// without a flagged measurement: the length at which the measured title_wraps
+// check fires for such a headline, above the figure TitleBudgetChars shows,
+// which also holds for wide figure-led wording (go-slide-creator-wkvly).
+func TitleOrdinaryChars(ph *types.PlaceholderInfo) int {
+	if ph == nil || ph.FontSize <= 0 || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
+		return 0
+	}
+	return titleBudgetCharsFor(ph, titleBudgetProbes[0])
+}
+
 // TitleBudgetChars is the title budget an agent is shown for a content slide
 // on the placeholder ph (list_slide_kinds budgets, get_started): the longest
 // run of ordinary words that the validator's own title checks leave clean,
