@@ -4,8 +4,8 @@
   "columns": 2,
   "rows": [
     {
-      "min_height": 40,
-      "max_height": 40,
+      "min_height": 35,
+      "max_height": 35,
       "cells": [
         {
           "shape": {
@@ -19,10 +19,11 @@
               "paragraphs": [
                 {
                   "content": "Speed",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -41,10 +42,11 @@
               "paragraphs": [
                 {
                   "content": "Reliability",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -82,7 +84,7 @@
       ]
     },
     {
-      "max_height": 39,
+      "max_height": 41,
       "cells": [
         {
           "shape": {
@@ -96,9 +98,10 @@
               "paragraphs": [
                 {
                   "content": "Sub-second response times",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"
@@ -117,9 +120,10 @@
               "paragraphs": [
                 {
                   "content": "99.99% uptime SLA",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"

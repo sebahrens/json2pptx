@@ -1,6 +1,7 @@
 package patterns
 
 import (
+	"encoding/json"
 	"math"
 
 	"github.com/sebahrens/json2pptx/internal/tokens"
@@ -114,6 +115,43 @@ var offScaleLadderReasons = map[string]string{
 	"sizeHeroDetailFigurePt": "hero-detail's dominant figure, an oversized display figure measured to fit",
 	"metricListValue36Pt":    "metric-list value ladder step between the 40pt KPI and 28pt display steps; a display figure, not snapped",
 	"metricListValue32Pt":    "metric-list value ladder step between the 40pt KPI and 28pt display steps; a display figure, not snapped",
+	"sparseBodyMidPt":        "sparse-exhibit body step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
+	"sparseBodyTopPt":        "sparse-exhibit body step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
+	"sparseHeadPt":           "sparse-exhibit heading step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
+}
+
+// Sparse steps: a short exhibit that would leave the slide half empty sets its
+// type above the 18pt lead before it spaces anything (go-slide-creator-m273o,
+// decision 3 of the road to 9/10). The type scale has no step between 18 and
+// 28pt, so a paragraph set at one of these is marked "figure" (markSparseSteps)
+// and shapegrid keeps the size it was measured at.
+const (
+	sparseBodyMidPt = 20.0
+	sparseBodyTopPt = 24.0
+	sparseHeadPt    = 24.0
+)
+
+// isSparseStepPt reports whether pt is a sparse step (20 or 24pt).
+func isSparseStepPt(pt float64) bool { return pt == sparseBodyMidPt || pt == sparseBodyTopPt }
+
+// markSparseSteps returns text with every paragraph set at a sparse step marked
+// "figure", so the render snap keeps it. Text with no such paragraph, and text
+// that is not a paragraphs object, comes back unchanged.
+func markSparseSteps(text json.RawMessage) json.RawMessage {
+	var box textBox
+	if json.Unmarshal(text, &box) != nil || len(box.Paragraphs) == 0 {
+		return text
+	}
+	changed := false
+	for i := range box.Paragraphs {
+		if isSparseStepPt(box.Paragraphs[i].Size) && !box.Paragraphs[i].Figure {
+			box.Paragraphs[i].Figure, changed = true, true
+		}
+	}
+	if !changed {
+		return text
+	}
+	return box.json()
 }
 
 // snapPt settles a derived size (a ladder step plus a bump) onto the type

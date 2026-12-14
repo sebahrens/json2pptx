@@ -4,8 +4,8 @@
   "columns": 3,
   "rows": [
     {
-      "min_height": 40,
-      "max_height": 40,
+      "min_height": 35,
+      "max_height": 35,
       "cells": [
         {
           "shape": {
@@ -19,10 +19,11 @@
               "paragraphs": [
                 {
                   "content": "Card 1",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -41,10 +42,11 @@
               "paragraphs": [
                 {
                   "content": "Card 2",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -63,10 +65,11 @@
               "paragraphs": [
                 {
                   "content": "Card 3",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -115,7 +118,7 @@
       ]
     },
     {
-      "max_height": 39,
+      "max_height": 41,
       "cells": [
         {
           "shape": {
@@ -129,9 +132,10 @@
               "paragraphs": [
                 {
                   "content": "Description 1",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"
@@ -150,9 +154,10 @@
               "paragraphs": [
                 {
                   "content": "Description 2",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"
@@ -171,9 +176,10 @@
               "paragraphs": [
                 {
                   "content": "Description 3",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"
@@ -192,8 +198,8 @@
       ]
     },
     {
-      "min_height": 40,
-      "max_height": 40,
+      "min_height": 35,
+      "max_height": 35,
       "cells": [
         {
           "shape": {
@@ -207,10 +213,11 @@
               "paragraphs": [
                 {
                   "content": "Card 4",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -229,10 +236,11 @@
               "paragraphs": [
                 {
                   "content": "Card 5",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -251,10 +259,11 @@
               "paragraphs": [
                 {
                   "content": "Card 6",
-                  "size": 28,
+                  "size": 24,
                   "bold": true,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "b"
@@ -303,7 +312,7 @@
       ]
     },
     {
-      "max_height": 39,
+      "max_height": 41,
       "cells": [
         {
           "shape": {
@@ -317,9 +326,10 @@
               "paragraphs": [
                 {
                   "content": "Description 4",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"
@@ -338,9 +348,10 @@
               "paragraphs": [
                 {
                   "content": "Description 5",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"
@@ -359,9 +370,10 @@
               "paragraphs": [
                 {
                   "content": "Description 6",
-                  "size": 18,
+                  "size": 20,
                   "color": "dk1",
-                  "align": "l"
+                  "align": "l",
+                  "figure": true
                 }
               ],
               "vertical_align": "t"

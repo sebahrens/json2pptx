@@ -78,7 +78,7 @@ func cardGridStyle(vals *CardGridValues, ovr *CardGridOverrides) string {
 // cardGridOpenText is one open text cell: unfilled, left-aligned, with the
 // given top and bottom text margins.
 func cardGridOpenText(content string, size float64, bold bool, ink, vAlign string, topPt, bottomPt float64) json.RawMessage {
-	text := simpleText(content, size, bold, ink, "l", vAlign)
+	text := markSparseSteps(simpleText(content, size, bold, ink, "l", vAlign))
 	return withTextInsetSides(withTextInsetSides(text, topPt, "inset_top"), bottomPt, "inset_bottom")
 }
 
@@ -95,6 +95,12 @@ func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *Card
 	if ctx.growsType() && ctx.wide() {
 		scales = append([][2]float64{{scaleDisplayPt, scaleLeadPt}}, scales...)
 	}
+	if ctx.growsType() {
+		// Sparse cards step above the lead before they leave the slide half
+		// empty (go-slide-creator-m273o): taken only while the grid needs at
+		// most cardGridOpenSparseMaxFill of the area.
+		scales = append([][2]float64{{sparseHeadPt, sparseBodyMidPt}}, scales...)
+	}
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		scales = [][2]float64{{headerSize, bodySize}}
 	}
@@ -107,7 +113,11 @@ func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *Card
 	for _, sc := range scales {
 		at = sc
 		grid, need = c.expandOpenAt(ctx, vals, ovr, cellOverrides, columns, gridRows, span, centred, baseAccent, sc[0], sc[1], 0)
-		if need <= areaH && !c.openLinesTight(ctx, vals, columns, sc[0], sc[1]) {
+		limit := areaH
+		if isSparseStepPt(sc[1]) {
+			limit = areaH * cardGridOpenSparseMaxFill
+		}
+		if need <= limit && (isSparseStepPt(sc[1]) || !c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
 			break
 		}
 	}
@@ -122,6 +132,10 @@ func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *Card
 	}
 	return grid
 }
+
+// cardGridOpenSparseMaxFill is the share of the content area an open grid may
+// need at a sparse step (body over 18pt).
+const cardGridOpenSparseMaxFill = 0.85
 
 // cardGridOpenWrapSlack is the share of its width a one-line heading or body
 // must leave free: a renderer whose face runs wider wraps a line set closer
@@ -159,6 +173,12 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 	fonts := ctx.themeFonts()
 	contentW, _ := contentAreaPt(ctx)
 	cardW := equalColumnWidthPt(contentW, columns, colGap)
+	// A sparse step is not refused for a line that sits near the column edge:
+	// its rows are measured with the wrap slack instead, so a renderer whose
+	// face runs wider wraps into room the row already has.
+	if isSparseStepPt(bodySize) {
+		cardW *= 1 - cardGridOpenWrapSlack
+	}
 	textW := cardW - 2*defaultShapeInsetLRPt
 	ruleFill := neutralFillJSON(cardGridOpenRuleInkPct)
 

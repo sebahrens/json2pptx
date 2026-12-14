@@ -442,7 +442,7 @@ const (
 	// the middle of the slide and not a slab around a few lines: a panel's text
 	// fills at least half its inner height.
 	phaseRoadmapFillFrac     = 0.8
-	phaseRoadmapPanelStretch = 1.0
+	phaseRoadmapPanelStretch = 1.45
 	// phaseRoadmapTrackPointPt is the depth of a parallel track's point.
 	phaseRoadmapTrackPointPt = 10.0
 )
@@ -1054,7 +1054,7 @@ func (t phaseRoadmapLaid) fits() bool { return t.needPt <= t.areaPt }
 // fewer first tries its descriptions at the lead size.
 func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
 	steps := phaseRoadmapFitSteps(b.headerSize, b.headerAuthored)
-	if !b.bodyAuthored && b.hasPanels && b.hasDescriptions && len(b.vals.Phases) <= phaseRoadmapLeadMaxCount {
+	if !b.bodyAuthored && b.hasPanels && b.hasDescriptions {
 		// The descriptions try the sizes the deck's type scale allows above
 		// the body size, largest first: 18pt under presentation, 14pt under
 		// comfortable, none under compact (go-slide-creator-byh7s).
