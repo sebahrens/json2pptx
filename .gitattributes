@@ -1,3 +1,41 @@
+# Line endings (go-slide-creator-9es1k). Text is stored with LF in the
+# repository. A Windows checkout with core.autocrlf=true would otherwise turn
+# shell scripts into "bash\r: No such file" and make byte-compared golden files
+# and sha256-of-input checks differ from Linux. The explicit eol=lf rules below
+# keep these files LF in the working tree too, whatever core.autocrlf says.
+* text=auto
+
+*.sh text eol=lf
+scripts/git-hooks/* text eol=lf
+Makefile text eol=lf
+*.go text eol=lf
+*.mod text eol=lf
+*.sum text eol=lf
+*.golden text eol=lf
+*.golden.txt text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.csv text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.xml text eol=lf
+*.toml text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+
+# Binary: never touched by line-ending conversion or textual diff and merge.
+*.pptx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.ttf binary
+*.svgz binary
+*.zip binary
+*.gz binary
 
 # Use bd merge for beads JSONL files
 beads/issues.jsonl merge=beads

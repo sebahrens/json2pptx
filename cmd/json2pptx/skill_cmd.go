@@ -94,17 +94,14 @@ type skillStatus struct {
 	Refresh      string   `json:"refresh,omitempty"`
 }
 
-// skillInstallDir returns where skills are installed: $JSON2PPTX_SKILL_DIR,
-// else ~/.claude/skills (the Makefile's SKILL_DEST default).
+// skillInstallDir returns the first directory skills are installed to by
+// default: $JSON2PPTX_SKILL_DIR (a path list), else the claude host directory
+// ($CLAUDE_CONFIG_DIR/skills, else ~/.claude/skills; skill_install_hosts.go).
 func skillInstallDir() string {
-	if dir := strings.TrimSpace(os.Getenv(skillDirEnv)); dir != "" {
-		return dir
+	if dirs := skillInstallDirs(); len(dirs) > 0 {
+		return dirs[0]
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
-		return ""
-	}
-	return filepath.Join(home, ".claude", "skills")
+	return ""
 }
 
 // skillDestHint says where the default lookup looked and how to check or
@@ -436,8 +433,10 @@ func warnIfSkillStale() {
 		return
 	}
 	skillWarningOnce.Do(func() {
-		if line := staleSkillWarning(skillInstallDir()); line != "" {
-			fmt.Fprintln(os.Stderr, line)
+		for _, dir := range skillCheckDirs() {
+			if line := staleSkillWarning(dir); line != "" {
+				fmt.Fprintln(os.Stderr, line)
+			}
 		}
 	})
 }
@@ -475,52 +474,102 @@ func printSkillUsage() {
   status    Report whether each installed skill file matches this binary.
   cli-map   Print the MCP tool -> CLI command table (--tools, --format md).
 
-install and status take --dest DIR; DIR defaults to $JSON2PPTX_SKILL_DIR, else
-~/.claude/skills.
+install and status take --dest DIR, or --host claude|codex|agents|all (repeatable;
+all = every host whose config directory exists). With neither, install writes to
+$JSON2PPTX_SKILL_DIR (a path list), else $CLAUDE_CONFIG_DIR/skills or ~/.claude/skills;
+status checks $JSON2PPTX_SKILL_DIR, else the skills directory of every host.
+codex is $CODEX_HOME/skills or ~/.codex/skills; agents is ~/.agents/skills.
 `)
 }
 
 func runSkillInstall() error {
 	flags := flag.NewFlagSet("skill install", flag.ContinueOnError)
-	dest := flags.String("dest", skillInstallDir(), "Directory the skills are written into (one sub-directory per skill)")
-	flags.Usage = cliDefaultUsage(flags, "skill install [--dest DIR]",
-		"Write the agent skills this binary was built with into DIR (default: $JSON2PPTX_SKILL_DIR, else the global ~/.claude/skills), and under generate-deck/references/repository/ the docs and examples they link to, so every link resolves offline.\nEvery Markdown file ends in a version stamp; `json2pptx skill status` checks them. Files this binary does not ship are left alone.")
+	dest := flags.String("dest", "", "Directory the skills are written into (one sub-directory per skill); default $JSON2PPTX_SKILL_DIR, else the claude host directory")
+	var hosts hostFlag
+	flags.Var(&hosts, "host", "Agent host to install for: claude, codex, agents or all (every host whose config directory exists); repeatable")
+	flags.Usage = cliDefaultUsage(flags, "skill install [--dest DIR | --host claude|codex|agents|all ...]",
+		"Write the agent skills this binary was built with into DIR (default: $JSON2PPTX_SKILL_DIR, else $CLAUDE_CONFIG_DIR/skills or ~/.claude/skills), or into the skills directory of each --host (codex: $CODEX_HOME/skills or ~/.codex/skills; agents: ~/.agents/skills), and under generate-deck/references/repository/ the docs and examples they link to, so every link resolves offline.\nEvery Markdown file ends in a version stamp; `json2pptx skill status` checks them. Files this binary does not ship are left alone.")
 	if err := cliParse(flags, os.Args[1:]); err != nil {
 		return err
 	}
-	manifest, err := installSkills(*dest)
+	dirs, err := skillTargets(*dest, hosts, skillInstallDirs())
 	if err != nil {
-		return fmt.Errorf("skill install: %w", err)
+		return err
 	}
+	if len(dirs) == 0 {
+		return fmt.Errorf("skill install: no destination: set --dest, --host or %s", skillDirEnv)
+	}
+	var out map[string]any
+	for i, dir := range dirs {
+		manifest, err := installSkills(dir)
+		if err != nil {
+			return fmt.Errorf("skill install: %w", err)
+		}
+		if i == 0 {
+			out = skillInstallResult(dir, manifest)
+		}
+	}
+	if len(dirs) > 1 {
+		out["dirs"] = dirs
+	}
+	if !skillDirIsChecked(dirs[0]) {
+		out["note"] = fmt.Sprintf("not the default location (%s): get-started and the stale-skill line check the default, so set %s=%s to have them check this copy", skillInstallDir(), skillDirEnv, dirs[0])
+	}
+	return cliPrintJSON(out)
+}
+
+// skillDirIsChecked reports whether the default lookup covers dir.
+func skillDirIsChecked(dir string) bool {
+	for _, c := range skillCheckDirs() {
+		if filepath.Clean(c) == filepath.Clean(dir) {
+			return true
+		}
+	}
+	return false
+}
+
+func skillInstallResult(dir string, manifest skillManifest) map[string]any {
 	references := 0
 	for _, name := range manifest.Files {
 		if strings.HasPrefix(name, skillReferencesDir+"/") {
 			references++
 		}
 	}
-	out := map[string]any{
+	return map[string]any{
 		"installed":            true,
-		"dir":                  *dest,
+		"dir":                  dir,
 		"schema_version":       manifest.SchemaVersion,
 		"file_count":           len(manifest.Files),
 		"reference_file_count": references,
-		"status_command":       "json2pptx skill status --dest " + *dest,
+		"status_command":       "json2pptx skill status --dest " + dir,
 	}
-	if filepath.Clean(*dest) != filepath.Clean(skillInstallDir()) {
-		out["note"] = fmt.Sprintf("not the default location (%s): get-started and the stale-skill line check the default, so set %s=%s to have them check this copy", skillInstallDir(), skillDirEnv, *dest)
-	}
-	return cliPrintJSON(out)
 }
 
 func runSkillStatus() error {
 	flags := flag.NewFlagSet("skill status", flag.ContinueOnError)
-	dest := flags.String("dest", skillInstallDir(), "Directory the skills are installed in")
-	flags.Usage = cliDefaultUsage(flags, "skill status [--dest DIR]",
-		"Report whether the skills installed in DIR (default: $JSON2PPTX_SKILL_DIR, else the global ~/.claude/skills; pass the --dest the skill was installed to) match this binary: the generate-deck schema_version, and for every file the binary ships whether it is there, carries the current version stamp (Markdown) or has the shipped bytes (examples, images).")
+	dest := flags.String("dest", "", "Directory the skills are installed in; default $JSON2PPTX_SKILL_DIR, else every host's skills directory that holds them")
+	var hosts hostFlag
+	flags.Var(&hosts, "host", "Agent host to check: claude, codex, agents or all; repeatable")
+	flags.Usage = cliDefaultUsage(flags, "skill status [--dest DIR | --host claude|codex|agents|all ...]",
+		"Report whether the skills installed in DIR (default: $JSON2PPTX_SKILL_DIR, else the skills directory of every host that holds them; pass the --dest the skill was installed to) match this binary: the generate-deck schema_version, and for every file the binary ships whether it is there, carries the current version stamp (Markdown) or has the shipped bytes (examples, images).\nSeveral copies are reported as {\"dirs\": [...]}.")
 	if err := cliParse(flags, os.Args[1:]); err != nil {
 		return err
 	}
-	return cliPrintJSON(checkInstalledSkill(*dest))
+	dirs, err := skillTargets(*dest, hosts, installedSkillDirs())
+	if err != nil {
+		return err
+	}
+	if len(dirs) == 0 {
+		return cliPrintJSON(checkInstalledSkill(""))
+	}
+	if len(dirs) == 1 {
+		return cliPrintJSON(checkInstalledSkill(dirs[0]))
+	}
+	statuses := make([]skillStatus, 0, len(dirs))
+	for _, d := range dirs {
+		statuses = append(statuses, checkInstalledSkill(d))
+	}
+	return cliPrintJSON(map[string]any{"dirs": statuses})
 }
 
 // cliMapRow is one MCP tool and what a CLI caller runs instead.

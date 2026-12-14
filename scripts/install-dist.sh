@@ -6,6 +6,7 @@
 #   ./install.sh --prefix /usr/local   # Install to /usr/local (needs sudo)
 #   ./install.sh --skip-skill          # Binary only, no Claude skill
 #   ./install.sh --skip-mcp            # Skip MCP server config
+#   ./install.sh --template my.pptx    # Also install this template (repeatable)
 #
 # This script is POSIX sh compatible (no bashisms).
 
@@ -15,6 +16,8 @@ set -eu
 PREFIX="$HOME/.local"
 SKIP_SKILL=false
 SKIP_MCP=false
+# Extra templates, newline separated (POSIX sh has no arrays).
+EXTRA_TEMPLATES=""
 
 # Resolve the directory this script lives in
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -34,6 +37,12 @@ while [ $# -gt 0 ]; do
       SKIP_MCP=true
       shift
       ;;
+    --template)
+      if [ $# -lt 2 ]; then echo "--template needs a .pptx file" >&2; exit 1; fi
+      EXTRA_TEMPLATES="$EXTRA_TEMPLATES$2
+"
+      shift 2
+      ;;
     -h|--help)
       cat <<'USAGE'
 Usage: ./install.sh [OPTIONS]
@@ -42,13 +51,14 @@ Options:
   --prefix DIR    Install prefix (default: ~/.local)
   --skip-skill    Don't install Claude Code skill
   --skip-mcp      Don't install MCP server config
+  --template FILE Also install this template (repeatable; validated first)
   -h, --help      Show this help
 
 Installs:
   $PREFIX/bin/json2pptx-wiki               POSIX companion launcher (engine installed separately)
   $PREFIX/share/json2pptx                  Portable wiki source, schemas, deployment guide
   $PREFIX/bin/json2pptx                    CLI binary (also serves as MCP server)
-  ~/.claude/skills/*/                      Claude Code skills (unless --skip-skill)
+  every agent host's skills directory      Skills (unless --skip-skill; json2pptx skill install --host all)
   claude mcp add --scope user json2pptx    MCP server registration (unless --skip-mcp)
 USAGE
       exit 0
@@ -66,27 +76,57 @@ echo ""
 
 # --- Install binary ---
 
+# install_file SRC DEST MODE: replace DEST without writing into it. A running
+# json2pptx (an MCP client holds it open) makes cp into the file fail with
+# "Text file busy"; copying beside it and renaming over it works. Where the
+# rename is refused (Git Bash), the running file is moved aside to DEST.old,
+# which the next install removes.
+install_file() {
+  rm -f "$2.old" 2>/dev/null || true
+  tmp=$(mktemp "$2.XXXXXX") || return 1
+  if ! { cp "$1" "$tmp" && chmod "$3" "$tmp"; }; then
+    rm -f "$tmp"
+    return 1
+  fi
+  if ! mv -f "$tmp" "$2" 2>/dev/null; then
+    if mv -f "$2" "$2.old" 2>/dev/null && mv -f "$tmp" "$2"; then
+      return 0
+    fi
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
 echo "==> Installing binary..."
 mkdir -p -m 0755 "$PREFIX/bin"
 
 # Support both old (md2pptx) and new (json2pptx) binary names in archive
 if [ -f "$SCRIPT_DIR/bin/json2pptx" ]; then
-  cp "$SCRIPT_DIR/bin/json2pptx" "$PREFIX/bin/json2pptx"
+  BIN_SRC="$SCRIPT_DIR/bin/json2pptx"
 elif [ -f "$SCRIPT_DIR/bin/md2pptx" ]; then
-  cp "$SCRIPT_DIR/bin/md2pptx" "$PREFIX/bin/json2pptx"
+  BIN_SRC="$SCRIPT_DIR/bin/md2pptx"
 else
   echo "ERROR: No binary found in archive." >&2
   exit 1
 fi
-chmod +x "$PREFIX/bin/json2pptx"
+if ! install_file "$BIN_SRC" "$PREFIX/bin/json2pptx" 0755; then
+  echo "ERROR: could not replace $PREFIX/bin/json2pptx" >&2
+  exit 1
+fi
 echo "    $PREFIX/bin/json2pptx"
+
+# Where templates go is the binary's answer (`json2pptx paths`), so this
+# script, the MCP registration and `json2pptx skill install` agree: the
+# directory already in use (an existing ~/.json2pptx keeps its templates), else
+# the per-OS one. An older binary falls back to the pre-resolver directory.
+TEMPLATES_DIR=$("$PREFIX/bin/json2pptx" paths --kind templates --install-dir 2>/dev/null || true)
+TEMPLATES_DIR=${TEMPLATES_DIR:-"$HOME/.json2pptx/templates"}
 
 # --- Install the companion source bundle (the engine is installed separately) ---
 if [ -d "$SCRIPT_DIR/wiki-source" ]; then
   mkdir -p -m 0755 "$PREFIX/share"
   JSON2PPTX_WIKI_REPO="$SCRIPT_DIR/wiki-source" sh "$SCRIPT_DIR/wiki-source/scripts/stage-wiki.sh" "$PREFIX/share/json2pptx"
-  cp "$SCRIPT_DIR/wiki-source/scripts/wiki.sh" "$PREFIX/bin/json2pptx-wiki"
-  chmod 0755 "$PREFIX/bin/json2pptx-wiki"
+  install_file "$SCRIPT_DIR/wiki-source/scripts/wiki.sh" "$PREFIX/bin/json2pptx-wiki" 0755
   echo "    Wiki: $PREFIX/share/json2pptx (connect json2pptx-wiki serve after installing an llm-wiki engine, 0.5.x or 1.x)"
 fi
 
@@ -95,7 +135,6 @@ fi
 if [ -d "$SCRIPT_DIR/templates" ]; then
   echo ""
   echo "==> Installing templates..."
-  TEMPLATES_DIR="$HOME/.json2pptx/templates"
   mkdir -p "$TEMPLATES_DIR"
   cp "$SCRIPT_DIR/templates/"*.pptx "$TEMPLATES_DIR/"
   if [ -d "$SCRIPT_DIR/templates/previews" ]; then
@@ -105,6 +144,26 @@ if [ -d "$SCRIPT_DIR/templates" ]; then
   echo "    $TEMPLATES_DIR/ ($TEMPLATE_COUNT templates)"
 fi
 
+# Extra templates: a deployment's own .pptx, validated by the binary first.
+if [ -n "$EXTRA_TEMPLATES" ]; then
+  echo ""
+  echo "==> Installing extra templates..."
+  mkdir -p "$TEMPLATES_DIR"
+  printf '%s' "$EXTRA_TEMPLATES" | while IFS= read -r template; do
+    [ -n "$template" ] || continue
+    if [ ! -f "$template" ]; then
+      echo "ERROR: template not found: $template" >&2
+      exit 1
+    fi
+    if ! "$PREFIX/bin/json2pptx" validate-template "$template" >/dev/null; then
+      echo "ERROR: $template failed 'json2pptx validate-template'; not installed." >&2
+      exit 1
+    fi
+    cp "$template" "$TEMPLATES_DIR/"
+    echo "    $TEMPLATES_DIR/$(basename "$template")"
+  done
+fi
+
 # --- Install Claude Code skill ---
 
 if [ "$SKIP_SKILL" = false ]; then
@@ -112,22 +171,20 @@ if [ "$SKIP_SKILL" = false ]; then
   echo "==> Installing Claude Code skills..."
 
   # Clean up old skill name if present
-  OLD_SKILL_DIR="$HOME/.claude/skills/make-slides"
+  OLD_SKILL_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/make-slides"
   if [ -d "$OLD_SKILL_DIR" ]; then
     rm -rf "$OLD_SKILL_DIR"
     echo "    Removed old skill: $OLD_SKILL_DIR"
   fi
 
-  # The archive's skills/ tree was already staged by scripts/stage-skills.sh
-  # (every skill, references snapshot, rewritten links); install all of it.
-  for skill_src in "$SCRIPT_DIR"/skills/*/; do
-    [ -d "$skill_src" ] || continue
-    skill_name=$(basename "$skill_src")
-    SKILL_DIR="$HOME/.claude/skills/$skill_name"
-    mkdir -p "$SKILL_DIR"
-    cp -R "$skill_src". "$SKILL_DIR/"
-    echo "    $SKILL_DIR/"
-  done
+  # The binary installs the skills it carries (every skill, the references
+  # snapshot, version stamps) into the skills directory of every agent host it
+  # finds: claude, codex, agents ($CLAUDE_CONFIG_DIR and $CODEX_HOME honoured).
+  if "$PREFIX/bin/json2pptx" skill install --host all >/dev/null; then
+    echo "    Installed. Check with: $PREFIX/bin/json2pptx skill status"
+  else
+    echo "    WARNING: 'json2pptx skill install --host all' failed"
+  fi
 fi
 
 # --- Install MCP config ---
@@ -137,7 +194,6 @@ if [ "$SKIP_MCP" = false ]; then
   echo "==> Configuring MCP server..."
 
   BINARY_PATH="$PREFIX/bin/json2pptx"
-  TEMPLATES_DIR="$HOME/.json2pptx/templates"
 
   # Claude Code reads user-scope MCP servers from ~/.claude.json, managed by
   # `claude mcp add --scope user` (it does not read ~/.claude/mcp.json).
@@ -173,10 +229,10 @@ echo "==> Done!"
 echo ""
 echo "  Binary:    $PREFIX/bin/json2pptx"
 if [ -d "$SCRIPT_DIR/templates" ]; then
-  echo "  Templates: $HOME/.json2pptx/templates/"
+  echo "  Templates: $TEMPLATES_DIR/"
 fi
 if [ "$SKIP_SKILL" = false ]; then
-  echo "  Skills:    ~/.claude/skills/*/"
+  echo "  Skills:    every agent host's skills directory (json2pptx skill status)"
 fi
 if [ "$SKIP_MCP" = false ]; then
   echo "  MCP:       json2pptx (Claude Code user scope; see: claude mcp get json2pptx)"

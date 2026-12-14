@@ -7,6 +7,11 @@
 #   .\install.ps1 -SkipSkill             # Skip Claude Code skill
 #   .\install.ps1 -SkipMcp              # Skip MCP server config
 #   .\install.ps1 -SkipTemplates        # Skip template file installation
+#   .\install.ps1 -SkipWiki             # Skip the llm-wiki companion launcher + docs
+#   .\install.ps1 -Template a.pptx,b.pptx   # Also install these templates (validated first)
+#
+# Where things go is decided by the binary (`json2pptx paths`), the same answer
+# install.sh, make install, the MCP server and `json2pptx skill install` use.
 
 param(
     [string]$Prefix = "$env:LOCALAPPDATA\json2pptx",
@@ -14,6 +19,8 @@ param(
     [switch]$SkipSkill,
     [switch]$SkipMcp,
     [switch]$SkipTemplates,
+    [switch]$SkipWiki,
+    [string[]]$Template = @(),
     [switch]$Help
 )
 
@@ -29,12 +36,16 @@ Options:
   -SkipSkill       Don't install Claude Code skill
   -SkipMcp         Don't install MCP server config
   -SkipTemplates   Don't install template files
+  -SkipWiki        Don't install the llm-wiki companion launcher and docs
+  -Template FILES  Also install these templates (validated first)
   -Help            Show this help
 
 Installs:
   <Prefix>\bin\json2pptx.exe                CLI binary (also serves as MCP server)
-  %LOCALAPPDATA%\json2pptx\templates\       PPTX template files
-  ~\.claude\skills\*\                       Claude Code skill files (every skill under skills\)
+  <Prefix>\bin\json2pptx-wiki.ps1           llm-wiki companion launcher (engine installed separately)
+  <Prefix>\share\json2pptx\                 Wiki source, schemas, deployment guide
+  (json2pptx paths --kind templates)        PPTX template files, default %LOCALAPPDATA%\json2pptx\templates
+  every agent host's skills directory       Skill files (json2pptx skill install --host all)
   claude mcp add --scope user json2pptx     MCP server registration
 "@
     exit 0
@@ -133,14 +144,41 @@ Write-Host "==> Installing binaries to $Prefix\bin\"
 $InstallBinDir = Join-Path $Prefix "bin"
 New-Item -ItemType Directory -Force -Path $InstallBinDir | Out-Null
 
+# Install-File replaces Dest without failing on a running executable: an MCP
+# client holds json2pptx.exe open, and Windows refuses to overwrite it but does
+# allow renaming it. The running file is moved aside to <Dest>.old, which the
+# next install removes.
+function Install-File([string]$Src, [string]$Dest) {
+    $Old = "$Dest.old"
+    if (Test-Path $Old) { Remove-Item $Old -Force -ErrorAction SilentlyContinue }
+    try {
+        Copy-Item $Src $Dest -Force -ErrorAction Stop
+    } catch {
+        if (-not (Test-Path $Dest)) { throw }
+        Move-Item $Dest $Old -Force
+        Copy-Item $Src $Dest -Force
+    }
+}
+
 $InstallCmds = @("json2pptx", "svggen", "svggen-server", "svggen-mcp")
 foreach ($cmd in $InstallCmds) {
     $src = Join-Path $BinDir "$cmd.exe"
     if (Test-Path $src) {
-        Copy-Item $src (Join-Path $InstallBinDir "$cmd.exe") -Force
+        Install-File $src (Join-Path $InstallBinDir "$cmd.exe")
         Write-Host "    $InstallBinDir\$cmd.exe"
     }
 }
+
+# Where templates go is the binary's answer (`json2pptx paths`): the directory
+# already in use (an existing ~\.json2pptx keeps its templates), else the
+# per-OS one. An older binary falls back to the pre-resolver location.
+$InstalledExe = Join-Path $InstallBinDir "json2pptx.exe"
+$TemplatesDst = $null
+try {
+    $TemplatesDst = (& $InstalledExe paths --kind templates --install-dir 2>$null | Select-Object -First 1)
+    if ($LASTEXITCODE -ne 0) { $TemplatesDst = $null }
+} catch { $TemplatesDst = $null }
+if (-not $TemplatesDst) { $TemplatesDst = Join-Path $env:LOCALAPPDATA "json2pptx\templates" }
 
 # --- Install templates ---
 
@@ -148,7 +186,6 @@ if (-not $SkipTemplates) {
     Write-Host ""
     Write-Host "==> Installing templates..."
     $TemplatesSrc = Join-Path $ScriptDir "templates"
-    $TemplatesDst = Join-Path $env:LOCALAPPDATA "json2pptx\templates"
     New-Item -ItemType Directory -Force -Path $TemplatesDst | Out-Null
 
     # Only the templates embedded in the binary ship: read the list from the
@@ -181,6 +218,27 @@ if (-not $SkipTemplates) {
     }
 }
 
+# Extra templates: a deployment's own .pptx, installed beside the shipped ones
+# once `json2pptx validate-template` accepts it.
+if ($Template.Count -gt 0) {
+    Write-Host ""
+    Write-Host "==> Installing extra templates..."
+    New-Item -ItemType Directory -Force -Path $TemplatesDst | Out-Null
+    foreach ($File in $Template) {
+        if (-not (Test-Path $File -PathType Leaf)) {
+            Write-Host "ERROR: template not found: $File" -ForegroundColor Red
+            exit 1
+        }
+        & $InstalledExe validate-template $File *> $null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "ERROR: $File failed 'json2pptx validate-template'; not installed." -ForegroundColor Red
+            exit 1
+        }
+        Copy-Item $File $TemplatesDst -Force
+        Write-Host "    $TemplatesDst\$(Split-Path -Leaf $File)"
+    }
+}
+
 # --- Install Claude Code skill ---
 
 if (-not $SkipSkill) {
@@ -188,7 +246,8 @@ if (-not $SkipSkill) {
     Write-Host "==> Installing Claude Code skills..."
 
     # Clean up old skill name
-    $OldSkillDst = Join-Path $env:USERPROFILE ".claude\skills\make-slides"
+    $ClaudeRoot = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE ".claude" }
+    $OldSkillDst = Join-Path $ClaudeRoot "skills\make-slides"
     if (Test-Path $OldSkillDst) {
         Remove-Item -Recurse -Force $OldSkillDst
         Write-Host "    Removed old skill: $OldSkillDst"
@@ -196,15 +255,36 @@ if (-not $SkipSkill) {
 
     # The binary installs the skills it was built with: every skill under
     # skills\, the generate-deck\references\repository snapshot of the files
-    # they link to, and a version stamp on each Markdown file. This is what
-    # scripts/stage-skills.sh (make install) runs too.
-    $SkillsDst = Join-Path $env:USERPROFILE ".claude\skills"
-    & (Join-Path $BinDir "json2pptx.exe") skill install --dest $SkillsDst | Out-Null
+    # they link to, and a version stamp on each Markdown file, into the skills
+    # directory of every agent host it finds (claude, codex, agents;
+    # $env:CLAUDE_CONFIG_DIR and $env:CODEX_HOME are honoured). make install and
+    # install.sh run the same command.
+    & $InstalledExe skill install --host all | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "ERROR: json2pptx skill install failed." -ForegroundColor Red
         exit 1
     }
-    Write-Host "    $SkillsDst"
+    Write-Host "    Installed. Check with: json2pptx skill status"
+}
+
+# --- Install the llm-wiki companion (launcher + documentation source) ---
+
+if (-not $SkipWiki) {
+    Write-Host ""
+    Write-Host "==> Installing llm-wiki companion documentation..."
+    $WikiDst = Join-Path $Prefix "share\json2pptx"
+    if (Test-Path $WikiDst) { Remove-Item $WikiDst -Recurse -Force }
+    foreach ($Sub in @("docs", "scripts", "deploy")) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $WikiDst $Sub) | Out-Null
+    }
+    Copy-Item (Join-Path $ScriptDir "wiki.toml"), (Join-Path $ScriptDir "Dockerfile.wiki") $WikiDst
+    Copy-Item (Join-Path $ScriptDir "schemas") (Join-Path $WikiDst "schemas") -Recurse
+    Copy-Item (Join-Path $ScriptDir "docs\wiki") (Join-Path $WikiDst "docs\wiki") -Recurse
+    Copy-Item (Join-Path $ScriptDir "scripts\wiki.sh"), (Join-Path $ScriptDir "scripts\wiki.ps1"), (Join-Path $ScriptDir "scripts\stage-wiki.sh") (Join-Path $WikiDst "scripts")
+    Copy-Item (Join-Path $ScriptDir "deploy\README.md"), (Join-Path $ScriptDir "deploy\mcp.wiki.example.json"), (Join-Path $ScriptDir "deploy\docker-compose.wiki.yml") (Join-Path $WikiDst "deploy")
+    Install-File (Join-Path $ScriptDir "scripts\wiki.ps1") (Join-Path $InstallBinDir "json2pptx-wiki.ps1")
+    Write-Host "    $InstallBinDir\json2pptx-wiki.ps1"
+    Write-Host "    Install an llm-wiki engine (0.5.x or 1.x), then connect json2pptx-wiki.ps1 serve as a companion MCP."
 }
 
 # --- Install MCP config ---
@@ -217,7 +297,7 @@ if (-not $SkipMcp) {
     # `claude mcp add --scope user` (it does not read ~/.claude/mcp.json).
     # Use forward slashes in paths for cross-platform compatibility.
     $BinaryPath = (Join-Path $InstallBinDir "json2pptx.exe") -replace '\\', '/'
-    $TemplatesPath = (Join-Path $env:LOCALAPPDATA "json2pptx\templates") -replace '\\', '/'
+    $TemplatesPath = $TemplatesDst -replace '\\', '/'
     $McpArgs = @("mcp", "add", "--scope", "user", "json2pptx", "--", $BinaryPath, "mcp", "--templates-dir", $TemplatesPath, "--output", "./output")
     $McpManual = "claude mcp add --scope user json2pptx -- `"$BinaryPath`" mcp --templates-dir `"$TemplatesPath`" --output ./output"
 
@@ -255,10 +335,10 @@ Write-Host "==> Done!" -ForegroundColor Green
 Write-Host ""
 Write-Host "  Binaries:  $InstallBinDir\"
 if (-not $SkipTemplates) {
-    Write-Host "  Templates: $env:LOCALAPPDATA\json2pptx\templates\"
+    Write-Host "  Templates: $TemplatesDst\"
 }
 if (-not $SkipSkill) {
-    Write-Host "  Skills:    ~\.claude\skills\*\"
+    Write-Host "  Skills:    every agent host's skills directory (json2pptx skill status)"
 }
 if (-not $SkipMcp) {
     Write-Host "  MCP:       json2pptx (Claude Code user scope; see: claude mcp get json2pptx)"

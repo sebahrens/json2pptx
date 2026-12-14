@@ -45,7 +45,33 @@ if [ -n "$http_requested" ]; then
     fi
     rm -rf "$probe_dir"
 fi
-state_dir=${JSON2PPTX_WIKI_STATE_DIR:-"${XDG_STATE_HOME:-$HOME/.local/state}/json2pptx/wiki"}
+# State directory, first match wins: JSON2PPTX_WIKI_STATE_DIR, then
+# JSON2PPTX_STATE_DIR/wiki, then JSON2PPTX_HOME/state/wiki, then the per-OS
+# state directory of `json2pptx paths --kind state` plus /wiki (macOS
+# ~/Library/Application Support/json2pptx/state, Windows under Git Bash
+# %LOCALAPPDATA%/json2pptx/state, elsewhere $XDG_STATE_HOME or
+# ~/.local/state, then /json2pptx). A directory an earlier launcher already
+# used (the XDG path on macOS, ~/.json2pptx/wiki) is kept when the per-OS one is
+# not there yet, so existing state is never orphaned.
+if [ -n "${JSON2PPTX_WIKI_STATE_DIR:-}" ]; then
+    state_dir=$JSON2PPTX_WIKI_STATE_DIR
+elif [ -n "${JSON2PPTX_STATE_DIR:-}" ]; then
+    state_dir=$JSON2PPTX_STATE_DIR/wiki
+elif [ -n "${JSON2PPTX_HOME:-}" ]; then
+    state_dir=$JSON2PPTX_HOME/state/wiki
+else
+    xdg_state=${XDG_STATE_HOME:-"$HOME/.local/state"}/json2pptx/wiki
+    case "$(uname -s 2>/dev/null)" in
+        Darwin) state_dir="$HOME/Library/Application Support/json2pptx/state/wiki" ;;
+        MINGW*|MSYS*|CYGWIN*) state_dir=${LOCALAPPDATA:-"$HOME/AppData/Local"}/json2pptx/state/wiki ;;
+        *) state_dir=$xdg_state ;;
+    esac
+    if [ ! -d "$state_dir" ]; then
+        for previous in "$xdg_state" "$HOME/.json2pptx/wiki"; do
+            if [ -d "$previous" ]; then state_dir=$previous; break; fi
+        done
+    fi
+fi
 mkdir -p "$state_dir"
 state_dir=$(CDPATH='' cd -- "$state_dir" && pwd)
 repo_root="$state_dir/repository"
