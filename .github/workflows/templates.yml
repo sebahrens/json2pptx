@@ -50,10 +50,24 @@ jobs:
       - name: Build json2pptx
         run: go build -o ./bin/json2pptx ./cmd/json2pptx
 
+      # EXTRA_TEMPLATE_GATE_DIR (repository variable, optional) is a directory
+      # inside the checkout, relative to its root, whose *.pptx files take the
+      # same gate as templates/*.pptx: a downstream repository that keeps its
+      # own templates there gates them without editing this workflow.
       - name: Run examine-template gate over every template
         id: gate
+        env:
+          EXTRA_TEMPLATE_GATE_DIR: ${{ vars.EXTRA_TEMPLATE_GATE_DIR }}
         run: |
           mkdir -p examination
+          shopt -s nullglob
+          extra=()
+          if [ -n "${EXTRA_TEMPLATE_GATE_DIR}" ]; then
+            case "${EXTRA_TEMPLATE_GATE_DIR}" in
+              /* | *..*) echo "::error::EXTRA_TEMPLATE_GATE_DIR must be a relative path inside the checkout"; exit 1 ;;
+            esac
+            extra=("${EXTRA_TEMPLATE_GATE_DIR%/}"/*.pptx)
+          fi
           FAILED=0
 
           echo "## Template Gate Results" >> "$GITHUB_STEP_SUMMARY"
@@ -62,7 +76,7 @@ jobs:
           echo "|----------|---------|------------|" >> "$GITHUB_STEP_SUMMARY"
 
           shopt -s nullglob
-          for tpl in templates/*.pptx; do
+          for tpl in templates/*.pptx "${extra[@]}"; do
             name=$(basename "$tpl" .pptx)
             out="examination/${name}"
 

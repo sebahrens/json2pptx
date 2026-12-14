@@ -63,7 +63,11 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    timeout-minutes: 60
+    # Limits and the race flag come from repository variables (Settings >
+    # Secrets and variables > Actions > Variables), so a slower runner needs no
+    # edit to this file; unset, they are the values written after "||" below.
+    # docs/TESTING.md lists them.
+    timeout-minutes: ${{ fromJSON(vars.TEST_JOB_TIMEOUT_MINUTES || '60') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -101,16 +105,22 @@ jobs:
       # limits leave that much room and more: without the detector a shard
       # takes about two minutes on a developer laptop, the other packages too.
       - name: Test with coverage (cmd/json2pptx)
-        timeout-minutes: 30
+        timeout-minutes: ${{ fromJSON(vars.SHARD_STEP_TIMEOUT_MINUTES || '30') }}
         env:
-          SHARD_RACE: ""
-          SHARD_BUDGET_SECONDS: "1200"
+          # Empty runs without the race detector; set the variable SHARD_RACE
+          # to -race to run both test steps under it.
+          SHARD_RACE: ${{ vars.SHARD_RACE }}
+          SHARD_BUDGET_SECONDS: ${{ vars.SHARD_BUDGET_SECONDS || '1200' }}
           SHARD_BUDGET_ENFORCE: "1"
-          SHARD_TIMEOUT: "27m"
+          SHARD_TIMEOUT: ${{ vars.SHARD_TIMEOUT || '27m' }}
         run: scripts/ci_test_cmd_shards.sh 4 coverage-cmd.out
 
       - name: Test with coverage (other packages)
-        run: go test $(go list ./... | grep -v '/cmd/json2pptx$') -short -v -coverprofile=coverage-rest.out -covermode=atomic -timeout=20m
+        timeout-minutes: ${{ fromJSON(vars.OTHER_PACKAGES_STEP_TIMEOUT_MINUTES || '25') }}
+        env:
+          RACE_FLAG: ${{ vars.SHARD_RACE }}
+          OTHER_PACKAGES_TIMEOUT: ${{ vars.OTHER_PACKAGES_TIMEOUT || '20m' }}
+        run: go test $(go list ./... | grep -v '/cmd/json2pptx$') ${RACE_FLAG:+"$RACE_FLAG"} -short -v -coverprofile=coverage-rest.out -covermode=atomic -timeout="${OTHER_PACKAGES_TIMEOUT}"
 
       - name: Merge coverage profiles
         run: |
@@ -362,7 +372,7 @@ jobs:
           mkdir -p ./smoke
           ./bin/json2pptx generate \
             -json ./tests/palette_parity/deck.json \
-            -template midnight-blue \
+            -template "$(scripts/shipped-templates.sh --smoke-template)" \
             -templates-dir ./templates \
             -output ./smoke
 
@@ -425,7 +435,9 @@ jobs:
       - name: Generate PPTX from random test decks
         run: |
           mkdir -p ./test_output
-          TEMPLATES=("modern-template" "forest-green" "midnight-blue" "warm-coral")
+          # The core tier: the templates the test matrices and goldens cover
+          # (scripts/shipped-templates.sh reads internal/testutil/templates.go).
+          mapfile -t TEMPLATES < <(scripts/shipped-templates.sh --tier core)
 
           echo "## PPTX Generation Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -664,7 +676,7 @@ jobs:
           mkdir -p /tmp/render-test
           ./bin/json2pptx generate \
             -json examples/basic-deck.json \
-            -template midnight-blue \
+            -template "$(scripts/shipped-templates.sh --smoke-template)" \
             -templates-dir templates \
             -output /tmp/render-test
           # The render integration tests look for a fixed filename; normalise
