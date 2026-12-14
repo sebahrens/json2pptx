@@ -92,3 +92,46 @@ func TestGenerate_NotesMasterStrippedTemplateRegistersEveryCreatedPart(t *testin
 		t.Errorf("blocking finding under strict validation: %s", f.Error())
 	}
 }
+
+// TestGenerate_SharedSyntheticFilesNotMutatedByNotes is the cause of
+// go-slide-creator-xq3bo: a deck with speaker notes on a template without a
+// notes master wrote the synthesized master into the request's SyntheticFiles
+// map, which the caller reuses for every render of that template, so a later
+// deck WITHOUT notes shipped the master parts with no relationship or
+// [Content_Types].xml Override.
+func TestGenerate_SharedSyntheticFilesNotMutatedByNotes(t *testing.T) {
+	tpl := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
+	if _, err := os.Stat(tpl); err != nil {
+		t.Skip("template midnight-blue.pptx not found")
+	}
+	shared := map[string][]byte{}
+	render := func(notes string) string {
+		out := filepath.Join(t.TempDir(), "out.pptx")
+		req := GenerationRequest{
+			TemplatePath: tpl, OutputPath: out, ExcludeTemplateSlides: true, SyntheticFiles: shared,
+			Slides: []SlideSpec{{LayoutID: "slideLayout1", SpeakerNotes: notes,
+				Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "One"}}}},
+		}
+		if _, err := Generate(context.Background(), req); err != nil {
+			t.Fatalf("Generate: %v", err)
+		}
+		return out
+	}
+	render("Talk track.")
+	if len(shared) != 0 {
+		t.Fatalf("Generate mutated the caller's SyntheticFiles: %d entries", len(shared))
+	}
+	out := render("")
+	for _, name := range testutil.ZipEntryNames(t, out) {
+		if strings.Contains(name, "notesMaster") {
+			t.Errorf("deck without notes carries %s", name)
+		}
+	}
+	report, err := pptx.ValidateOutputFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range report.Blocking() {
+		t.Errorf("blocking finding: %s", f.Error())
+	}
+}

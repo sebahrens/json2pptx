@@ -3,6 +3,7 @@ package generator
 import (
 	"archive/zip"
 	"context"
+	"maps"
 	"os"
 	"strings"
 
@@ -331,8 +332,11 @@ func newSinglePassContext(outputPath string, slides []SlideSpec, allowedPaths []
 		},
 		ChartContext: ChartContext{},
 		OutputContext: OutputContext{
-			modifiedFiles:  make(map[string][]byte),
-			syntheticFiles: syntheticFiles,
+			modifiedFiles: make(map[string][]byte),
+			// A copy: generation adds parts (notes master, table styles,
+			// patched themes) and the request's map is shared by every
+			// render of a template (go-slide-creator-xq3bo).
+			syntheticFiles: maps.Clone(syntheticFiles),
 		},
 	}
 }
