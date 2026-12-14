@@ -40,7 +40,6 @@ var shortSensitiveTests = map[string]func(*testing.T){
 	"TestNativeDiagramReadabilityValidateGenerateParity":       TestNativeDiagramReadabilityValidateGenerateParity,
 	"TestDeckSpecAdviceNamesOnlyFieldsOfTheKind":               TestDeckSpecAdviceNamesOnlyFieldsOfTheKind,
 	"TestEveryDeckSpecFindingPathResolves":                     TestEveryDeckSpecFindingPathResolves,
-	"TestAgentJourneyDelights":                                 TestAgentJourneyDelights,
 	"TestLongListFindingsNameTheirField":                       TestLongListFindingsNameTheirField,
 	"TestEveryEmittedPatchClearsItsFinding":                    TestEveryEmittedPatchClearsItsFinding,
 	"TestDeckSpecReadabilityVerdictParityAllKindsAllTemplates": TestDeckSpecReadabilityVerdictParityAllKindsAllTemplates,

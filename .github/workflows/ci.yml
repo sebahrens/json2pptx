@@ -100,7 +100,9 @@ jobs:
       # long on a slow runner (one test: 382s, 505s and 580s on three runs), so
       # shards balanced at about 1900s hit the 47-minute kill twice. The step
       # is now killed at 60 minutes, a shard at 57, and the guard fires at
-      # 3000s; typical shards are well under that.
+      # 3000s; typical shards are well under that. The corpus leg, which took
+      # 34 and 41 minutes on two runs against a 40-minute test timeout, got
+      # the same room (55-minute test timeout, 60-minute job).
       - name: Test with coverage (cmd/json2pptx)
         timeout-minutes: 60
         env:
@@ -585,7 +587,7 @@ jobs:
     # Two legs share the selection 'Corpus|AcrossTemplates' so neither nears
     # the time limit: the tests named "Corpus", and the "AcrossTemplates"
     # tests that are not also named "Corpus" (go-slide-creator-efhg2).
-    timeout-minutes: 45
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -614,7 +616,7 @@ jobs:
           if ! command -v magick >/dev/null; then printf '#!/bin/sh\nexec convert "$@"\n' | sudo tee /usr/local/bin/magick >/dev/null; sudo chmod +x /usr/local/bin/magick; fi
 
       - name: Run corpus headless round-trip
-        run: go test -tags=integration ./cmd/json2pptx/... -run '${{ matrix.run }}' -skip '${{ matrix.skip }}' -count=1 -timeout=40m -v
+        run: go test -tags=integration ./cmd/json2pptx/... -run '${{ matrix.run }}' -skip '${{ matrix.skip }}' -count=1 -timeout=55m -v
 
   render-integration:
     needs: changes

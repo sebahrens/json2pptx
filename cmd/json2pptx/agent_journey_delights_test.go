@@ -96,11 +96,6 @@ var journeyDelights = []journeyDelight{
 }
 
 func TestAgentJourneyDelights(t *testing.T) {
-	if testing.Short() {
-		// Five to eight minutes under -race on the CI runner; the corpus job
-		// runs it in full (shortSensitiveTests).
-		t.Skip("runs in full in the integration corpus job")
-	}
 	raw, err := os.ReadFile(filepath.Join("..", "..", "tests", "quality", "results", "agent-journey-20261003", "report.json"))
 	if err != nil {
 		t.Fatal(err)
