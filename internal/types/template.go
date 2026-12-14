@@ -644,6 +644,10 @@ const (
 	PlaceholderRoleDisclosure    PlaceholderRole = "disclosure"
 	PlaceholderRoleEyebrow       PlaceholderRole = "eyebrow"
 	PlaceholderRoleSectionNumber PlaceholderRole = "section_number"
+	// PlaceholderRoleStat is a display numeral (a headline figure set in
+	// 90pt+ type) on a content layout: an ordinary fillable slot, unlike a
+	// divider's auto-filled section number (go-slide-creator-7gekr).
+	PlaceholderRoleStat PlaceholderRole = "stat"
 	PlaceholderRoleBody          PlaceholderRole = "body"
 	PlaceholderRoleImage         PlaceholderRole = "image"
 	PlaceholderRoleChart         PlaceholderRole = "chart"
