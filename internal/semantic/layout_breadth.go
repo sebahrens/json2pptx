@@ -152,6 +152,11 @@ func proposeLayouts(result *CompileResult, input *deckinput.PresentationInput, b
 		})
 		if !ok && drawnOnCanvas(&input.Slides[i]) {
 			name, ok = pick(menu.TitleOnly, func(string) bool { return true })
+			if !ok {
+				// A content layout takes a drawn slide too: the exhibit fills
+				// its content zone (go-slide-creator-jrfnd).
+				name, ok = pick(drawnLayoutNames(analysis, ""), func(string) bool { return true })
+			}
 		}
 		if ok {
 			out = append(out, breadthProposal{index: i, layout: name})
@@ -228,7 +233,7 @@ func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, u
 		Code:     string(diagnostics.CodeSemanticLayoutBreadthNarrow),
 		Severity: diagnostics.SeverityInfo,
 		Path:     ir.slideListPath(),
-		Message: fmt.Sprintf("a %d-slide deck sits on %d template layout(s) while the template has %d more content layouts unused; set `layout` on a slide to use one: %s",
+		Message: fmt.Sprintf("a %d-slide deck sits on %d template layout(s) while the template has %d more content layouts unused; set `layout` on a slide to use one: %s; meta.layout_map binds a kind to a layout for the whole deck",
 			bodySlides, len(used), unused, strings.Join(parts, "; ")),
 		Details: map[string]any{
 			"layouts_used":   len(used),
