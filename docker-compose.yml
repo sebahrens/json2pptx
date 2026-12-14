@@ -38,8 +38,8 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       # Template paths
-      - TEMPLATES_DIR=/app/templates
-      - OUTPUT_DIR=/app/output
+      - JSON2PPTX_TEMPLATES_DIR=/app/templates
+      - JSON2PPTX_OUTPUT_DIR=/app/output
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/v1/health"]
       interval: 30s

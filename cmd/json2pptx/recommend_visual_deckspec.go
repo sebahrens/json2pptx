@@ -425,7 +425,7 @@ func rawPatternSlide(reg *patterns.Registry, name string) (map[string]any, *patt
 // recipeSpec wraps one slide in a complete DeckSpec.
 func recipeSpec(label, templateName string, slide map[string]any) map[string]any {
 	if templateName == "" {
-		templateName = visualRecipeTemplate
+		templateName = recipeTemplate()
 	}
 	return map[string]any{
 		"meta":   map[string]any{"title": "Recommended " + label, "template": templateName},

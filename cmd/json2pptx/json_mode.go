@@ -146,6 +146,7 @@ func parseJSONInput(jsonPath, templateOverride, designModeOverride string, stric
 	if templateOverride != "" {
 		input.Template = strings.TrimSuffix(templateOverride, ".pptx")
 	}
+	applyConfiguredDefaultTemplate(&input)
 
 	if designModeOverride != "" {
 		input.DesignMode = designModeOverride
@@ -203,6 +204,7 @@ func parseJSONInput(jsonPath, templateOverride, designModeOverride string, stric
 // CLI overrides. An empty templatesDir/outputDir means the flag was not
 // explicitly set, so the config-file/env/default value is preserved.
 func loadRunConfig(configPath, templatesDir, outputDir string, chartPNG bool) (config.Config, error) {
+	setDeploymentConfigPath(configPath)
 	cfg, err := config.Load(configPath)
 	if err != nil {
 		return cfg, fmt.Errorf("failed to load config: %w", err)

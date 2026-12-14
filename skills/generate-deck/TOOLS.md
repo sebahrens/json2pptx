@@ -46,7 +46,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   render slides; without render tooling the artifact is unreviewed.
   `get_capabilities` returns schema version, features and runtime; `sections`
   adds `tools` (classification, core-profile membership), `vocabularies`
-  (`repair_fix_kind_params`), or `all`; and,
+  (`repair_fix_kind_params`), `deployment` (config, template dirs in effect), or `all`; and,
   with `output_schema:"<tool>"`, a result schema.
 - `list_templates` defaults to compact data and may write preview
   cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and

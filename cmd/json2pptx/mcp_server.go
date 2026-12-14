@@ -197,7 +197,8 @@ func newMCPServer(mc *mcpConfig, extra ...server.ServerOption) *server.MCPServer
 func runMCP() error {
 	fs := flag.NewFlagSet("mcp", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates")
+	templatesDir := repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates")
+	defaultTemplateFlag(fs)
 	outputDir := fs.String("output", "./output", "Output directory for generated PPTX files")
 	configPath := fs.String("config", "", "Path to config file (optional)")
 	toolsProfile := fs.String("tools", toolProfileDeckSpec, "Tool profile advertised in tools/list: deckspec (default; the DeckSpec authoring tools), core (alias raw; adds the raw-JSON path, flagged in_core_profile by get_capabilities) or all (full catalog minus folded aliases). Hidden tools stay callable by name. Env: "+toolProfileEnv)
@@ -245,6 +246,7 @@ func runMCP() error {
 
 	// Load configuration. config.Load is always called (even with an empty
 	// path) so environment overrides apply without --config.
+	setDeploymentConfigPath(*configPath)
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)

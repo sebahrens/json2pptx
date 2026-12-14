@@ -52,7 +52,7 @@ func attachComposeRecipe(c *patterns.VisualCandidate, templateName string, reg *
 		return
 	}
 	if templateName == "" {
-		templateName = visualRecipeTemplate
+		templateName = recipeTemplate()
 	}
 	label := composeRecipeLabel(comp)
 	slide := map[string]any{

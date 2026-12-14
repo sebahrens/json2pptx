@@ -93,6 +93,7 @@ func runServe() error {
 	)
 
 	// Load configuration
+	setDeploymentConfigPath(*configPath)
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)

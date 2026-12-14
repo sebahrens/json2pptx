@@ -17,7 +17,7 @@ import (
 func runCapabilities() error {
 	fs := flag.NewFlagSet("capabilities", flag.ContinueOnError)
 
-	templatesDir := fs.String("templates-dir", "./templates", "Directory containing templates (resolved and reported in the runtime block)")
+	templatesDir := repeatablePathFlag(fs, "templates-dir", "./templates", "Directory containing templates (resolved and reported in the runtime block)")
 	outputDir := fs.String("output", "./output", "Output directory reported in the runtime block")
 
 	fs.Usage = func() {

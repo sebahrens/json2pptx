@@ -17,6 +17,7 @@ func runGenerate() error {
 
 	templateName := fs.String("template", "", "Template name (without .pptx extension)")
 	templatesDir := templatesDirFlag(fs)
+	defaultTemplateFlag(fs)
 	metadataFlag(fs)
 	outputDir := fs.String("output", "./output", "Output directory for generated PPTX files (or a .pptx file path, e.g. /tmp/deck.pptx)")
 	configPath := fs.String("config", "", "Path to config file (optional)")

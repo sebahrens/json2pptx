@@ -185,8 +185,9 @@ type DeckIR struct {
 	DesignMode     string      `json:"design_mode,omitempty"`
 	ChartOutput    string      `json:"chart_output,omitempty"`
 	AccentStrategy string      `json:"accent_strategy,omitempty"`
-	// ArchetypeTemplate is the template the deck's archetype prefers (empty when
-	// no archetype is set or it has no preference). It is the lowest-priority
+	// ArchetypeTemplate is the template a deck defaults to when nothing pins one
+	// (DefaultTemplateFor): the operator's configured default, else the
+	// archetype's preference when this install has it; empty when neither. It is the lowest-priority
 	// template source: the spec's own Template wins, then a caller default, then
 	// this. Carried on the IR so compile and explain resolve it identically.
 	ArchetypeTemplate string `json:"archetype_template,omitempty"`
@@ -538,7 +539,8 @@ func Normalize(spec *DeckSpec) *DeckIR {
 	ir.LayoutMap = slices.Clone(spec.Meta.LayoutMap)
 
 	defaults := DefaultsFor(spec.Meta.Archetype)
-	ir.ArchetypeTemplate = defaults.Template
+	defaultTemplate := DefaultTemplateFor(spec.Meta.Archetype)
+	ir.ArchetypeTemplate = defaultTemplate
 	ir.Executive = defaults.Executive
 
 	sources := expandedSlides(spec)

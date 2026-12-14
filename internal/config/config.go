@@ -38,6 +38,11 @@ type Config struct {
 	// was found; neither is a YAML key.
 	File       string `yaml:"-"`
 	FileSource string `yaml:"-"`
+
+	// Sources says where each template setting came from ("templates.dirs",
+	// "templates.default", "templates.include_bundled": "env:NAME", "file:PATH");
+	// a key that is absent holds its built-in value. Not a YAML key.
+	Sources map[string]string `yaml:"-"`
 }
 
 // ValidationMode defines how template validation errors are handled.
@@ -73,9 +78,33 @@ type ServerConfig struct {
 
 // TemplatesConfig holds template directory configuration.
 type TemplatesConfig struct {
-	Dir            string         `yaml:"dir"`
+	// Dir is the effective explicit templates location: one directory or an
+	// OS path list (":" / ";" separated) searched in order. Load folds the
+	// file's dirs and dir, and JSON2PPTX_TEMPLATES_DIR, into it; "./templates"
+	// means nothing was configured.
+	Dir string `yaml:"dir"`
+	// Dirs are additional template directories searched in order before the
+	// per-OS user directories. ~, $VAR and %VAR% expand as in assets.roots; a
+	// relative entry is relative to the config file's directory.
+	Dirs           []string       `yaml:"dirs"`
 	CacheDir       string         `yaml:"cache_dir"`
 	ValidationMode ValidationMode `yaml:"validation_mode"`
+	// Default is the template a deck gets when it pins none and the call names
+	// none; it outranks an archetype's own preference. Any name the templates
+	// directories resolve may be used. JSON2PPTX_DEFAULT_TEMPLATE overrides it.
+	Default string `yaml:"default"`
+	// IncludeBundled false hides the templates embedded in the binary from
+	// every listing, lookup and default. Unset means true.
+	// JSON2PPTX_BUNDLED_TEMPLATES=0 overrides it.
+	IncludeBundled *bool `yaml:"include_bundled"`
+}
+
+// DefaultTemplatesDir is TemplatesConfig.Dir when nothing sets it.
+const DefaultTemplatesDir = "./templates"
+
+// BundledIncluded reports whether the embedded template set is offered.
+func (tc *TemplatesConfig) BundledIncluded() bool {
+	return tc.IncludeBundled == nil || *tc.IncludeBundled
 }
 
 // IsStrictValidation returns true if template validation is in strict mode.
@@ -106,7 +135,7 @@ func DefaultConfig() Config {
 			PprofBind:       "127.0.0.1",
 		},
 		Templates: TemplatesConfig{
-			Dir:            "./templates",
+			Dir:            DefaultTemplatesDir,
 			CacheDir:       "./cache/templates",
 			ValidationMode: ValidationModeSoft,
 		},
@@ -159,6 +188,7 @@ func Load(path string) (Config, error) {
 			configDir = filepath.Dir(path)
 			cfg.Assets.Roots = resolveRoots(cfg.Assets.Roots, filepath.Dir(path))
 			cfg.Fonts.Dirs = resolveFontDirs(cfg.Fonts.Dirs, filepath.Dir(path))
+			applyTemplatesFile(&cfg, path)
 		}
 	}
 
@@ -178,7 +208,7 @@ func isDir(path string) bool {
 // applyEnvOverrides applies environment variable overrides to the config.
 func applyEnvOverrides(cfg *Config) {
 	applyServerEnvOverrides(&cfg.Server)
-	applyTemplateEnvOverrides(&cfg.Templates)
+	applyTemplateEnvOverrides(cfg)
 	applyStorageEnvOverrides(&cfg.Storage)
 	applyImageEnvOverrides(&cfg.Images)
 	applySVGEnvOverrides(&cfg.SVG)
@@ -195,7 +225,7 @@ func applyServerEnvOverrides(cfg *ServerConfig) {
 	if v, ok := os.LookupEnv("JSON2PPTX_CORS_ALLOWED_ORIGINS"); ok {
 		cfg.CORSAllowedOrigins = splitOrigins(v)
 	}
-	if v := os.Getenv("PORT"); v != "" {
+	if v := envAlias("PORT"); v != "" {
 		if port, err := strconv.Atoi(v); err == nil {
 			cfg.Port = port
 		} else {
@@ -207,7 +237,7 @@ func applyServerEnvOverrides(cfg *ServerConfig) {
 
 // applyPprofEnvOverrides applies pprof debug server environment variable overrides.
 func applyPprofEnvOverrides(cfg *ServerConfig) {
-	if v := os.Getenv("PPROF_PORT"); v != "" {
+	if v := envAlias("PPROF_PORT"); v != "" {
 		if port, err := strconv.Atoi(v); err == nil && port >= 0 && port <= 65535 {
 			cfg.PprofPort = port
 		} else if err != nil {
@@ -216,32 +246,31 @@ func applyPprofEnvOverrides(cfg *ServerConfig) {
 			slog.Warn("ignoring out-of-range PPROF_PORT env var, using default", "value", v, "default", cfg.PprofPort)
 		}
 	}
-	if v := os.Getenv("PPROF_BIND"); v != "" {
+	if v := envAlias("PPROF_BIND"); v != "" {
 		cfg.PprofBind = v
 	}
 }
 
 // applyTemplateEnvOverrides applies template-related environment variable overrides.
-func applyTemplateEnvOverrides(cfg *TemplatesConfig) {
-	if v := os.Getenv("TEMPLATES_DIR"); v != "" {
-		cfg.Dir = v
-	}
-	if v := os.Getenv("TEMPLATE_VALIDATION_MODE"); v != "" {
+func applyTemplateEnvOverrides(cfg *Config) {
+	applyTemplateDirEnv(cfg)
+	applyTemplateDefaultEnv(cfg)
+	if v := envAlias("TEMPLATE_VALIDATION_MODE"); v != "" {
 		mode := ValidationMode(strings.ToLower(v))
 		if mode == ValidationModeStrict || mode == ValidationModeSoft {
-			cfg.ValidationMode = mode
+			cfg.Templates.ValidationMode = mode
 		} else {
-			slog.Warn("ignoring invalid TEMPLATE_VALIDATION_MODE env var, using default", "value", v, "valid", "strict, soft", "default", cfg.ValidationMode)
+			slog.Warn("ignoring invalid TEMPLATE_VALIDATION_MODE env var, using default", "value", v, "valid", "strict, soft", "default", cfg.Templates.ValidationMode)
 		}
 	}
 }
 
 // applyStorageEnvOverrides applies storage-related environment variable overrides.
 func applyStorageEnvOverrides(cfg *StorageConfig) {
-	if v := os.Getenv("OUTPUT_DIR"); v != "" {
+	if v := envAlias("OUTPUT_DIR"); v != "" {
 		cfg.OutputDir = v
 	}
-	if v := os.Getenv("TEMP_FILE_MAX_AGE"); v != "" {
+	if v := envAlias("TEMP_FILE_MAX_AGE"); v != "" {
 		if d, err := parseDurationOrSeconds(v); err == nil && d > 0 {
 			cfg.TempFileMaxAge = d
 		} else if err != nil {
@@ -250,7 +279,7 @@ func applyStorageEnvOverrides(cfg *StorageConfig) {
 			slog.Warn("ignoring non-positive TEMP_FILE_MAX_AGE env var, using default", "value", v, "default", cfg.TempFileMaxAge)
 		}
 	}
-	if v := os.Getenv("TEMP_CLEANUP_INTERVAL"); v != "" {
+	if v := envAlias("TEMP_CLEANUP_INTERVAL"); v != "" {
 		if d, err := parseDurationOrSeconds(v); err == nil && d > 0 {
 			cfg.CleanupInterval = d
 		} else if err != nil {
@@ -263,14 +292,14 @@ func applyStorageEnvOverrides(cfg *StorageConfig) {
 
 // applyImageEnvOverrides applies image-related environment variable overrides.
 func applyImageEnvOverrides(cfg *ImageConfig) {
-	if v := os.Getenv("ALLOWED_IMAGE_PATHS"); v != "" {
+	if v := envAlias("ALLOWED_IMAGE_PATHS"); v != "" {
 		cfg.AllowedBasePaths = parseCommaSeparated(v)
 	}
 }
 
 // applySVGEnvOverrides applies SVG-related environment variable overrides.
 func applySVGEnvOverrides(cfg *types.SVGConfig) {
-	if v := os.Getenv("SVG_STRATEGY"); v != "" {
+	if v := envAlias("SVG_STRATEGY"); v != "" {
 		strategy := types.SVGConversionStrategy(strings.ToLower(v))
 		if strategy == types.SVGStrategyPNG || strategy == types.SVGStrategyEMF || strategy == types.SVGStrategyNative {
 			cfg.Strategy = strategy
@@ -278,7 +307,7 @@ func applySVGEnvOverrides(cfg *types.SVGConfig) {
 			slog.Warn("ignoring invalid SVG_STRATEGY env var, using default", "value", v, "valid", "png, emf, native", "default", cfg.Strategy)
 		}
 	}
-	if v := os.Getenv("SVG_SCALE"); v != "" {
+	if v := envAlias("SVG_SCALE"); v != "" {
 		if scale, err := strconv.ParseFloat(v, 64); err == nil && scale > 0 {
 			cfg.Scale = scale
 		} else if err != nil {
@@ -287,7 +316,7 @@ func applySVGEnvOverrides(cfg *types.SVGConfig) {
 			slog.Warn("ignoring non-positive SVG_SCALE env var, using default", "value", v, "default", cfg.Scale)
 		}
 	}
-	if v := os.Getenv("SVG_NATIVE_COMPATIBILITY"); v != "" {
+	if v := envAlias("SVG_NATIVE_COMPATIBILITY"); v != "" {
 		compat := types.SVGNativeCompatibility(strings.ToLower(v))
 		switch compat {
 		case types.SVGCompatWarn, types.SVGCompatFallback, types.SVGCompatStrict, types.SVGCompatIgnore:
@@ -296,7 +325,7 @@ func applySVGEnvOverrides(cfg *types.SVGConfig) {
 			slog.Warn("ignoring invalid SVG_NATIVE_COMPATIBILITY env var, using default", "value", v, "valid", "warn, fallback, strict, ignore", "default", cfg.NativeCompatibility)
 		}
 	}
-	if v := os.Getenv("SVG_PNG_CONVERTER"); v != "" {
+	if v := envAlias("SVG_PNG_CONVERTER"); v != "" {
 		converter := strings.ToLower(v)
 		switch converter {
 		case types.PNGConverterAuto, types.PNGConverterRsvg, types.PNGConverterResvg:
@@ -305,7 +334,7 @@ func applySVGEnvOverrides(cfg *types.SVGConfig) {
 			slog.Warn("ignoring invalid SVG_PNG_CONVERTER env var, using default", "value", v, "valid", "auto, rsvg-convert, resvg", "default", cfg.PreferredPNGConverter)
 		}
 	}
-	if v := os.Getenv("MAX_PNG_WIDTH"); v != "" {
+	if v := envAlias("MAX_PNG_WIDTH"); v != "" {
 		if width, err := strconv.Atoi(v); err == nil && width >= 0 {
 			cfg.MaxPNGWidth = width
 		} else if err != nil {

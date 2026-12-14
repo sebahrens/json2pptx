@@ -182,7 +182,8 @@ func (c specTemplateChoice) evaluated(spec *semantic.DeckSpec) *semantic.DeckSpe
 // resolveSpecTemplate applies the DeckSpec template precedence and the deck
 // handle's binding rule. The call's template argument wins for that call;
 // then meta.template; then a template_path argument; then the template the
-// deck_id is bound to; then the archetype default.
+// deck_id is bound to; then the configured default template (templates.default),
+// then the archetype default.
 //
 // A template argument that differs from meta.template replaces it for the
 // call, and the response says so; the spec and the deck's binding keep the pin
@@ -232,6 +233,8 @@ func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src 
 	case bound != "":
 		c.Source = "deck_id"
 		c.Default = src.Template
+	case semantic.ConfiguredDefaultTemplate() != "":
+		c.Source = "configured default"
 	default:
 		c.Source = "archetype default"
 	}

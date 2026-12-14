@@ -18,6 +18,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -248,7 +249,7 @@ func (mc *mcpConfig) handleMakeDeck(ctx context.Context, request mcp.CallToolReq
 		return argRequired(request, "make_deck", "outline", "string", "Pitch our Series B for an AI infra company", nil), nil
 	}
 
-	templateName := defaultMakeDeckTemplate
+	templateName := cmp.Or(defaultTemplateName(mc.templatesDir), defaultMakeDeckTemplate)
 	if t, terr := request.RequireString("template"); terr == nil && t != "" {
 		templateName = t
 	}

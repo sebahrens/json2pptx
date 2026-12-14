@@ -1,6 +1,9 @@
 package semantic
 
-import "sort"
+import (
+	"sort"
+	"sync/atomic"
+)
 
 // Archetype names the overall purpose of a deck. It biases template choice,
 // default slide rhythm, and tone in later compiler phases.
@@ -70,6 +73,57 @@ var archetypeDefaults = map[Archetype]ArchetypeDefaults{
 func DefaultsFor(a Archetype) ArchetypeDefaults {
 	return archetypeDefaults[a]
 }
+
+// DeploymentTemplates is what an installation contributes to the choice of a
+// default template. The table above names bundled templates; a deployment that
+// registers its own (and may hide the bundled set) says which template its
+// decks default to, and which names exist on this install.
+type DeploymentTemplates struct {
+	// Default is the operator's default template (templates.default); "" = none.
+	Default string
+	// Available reports whether a template name resolves on this install; nil
+	// means every name does.
+	Available func(name string) bool
+}
+
+var deploymentTemplates atomic.Pointer[func() DeploymentTemplates]
+
+// SetDeploymentTemplates registers where DefaultTemplateFor reads the
+// installation's choices from; nil restores the built-in table alone. The
+// provider is called on every normalization, so it must be cheap.
+func SetDeploymentTemplates(provider func() DeploymentTemplates) {
+	if provider == nil {
+		deploymentTemplates.Store(nil)
+		return
+	}
+	deploymentTemplates.Store(&provider)
+}
+
+func currentDeploymentTemplates() DeploymentTemplates {
+	if p := deploymentTemplates.Load(); p != nil {
+		return (*p)()
+	}
+	return DeploymentTemplates{}
+}
+
+// DefaultTemplateFor is the template a deck gets when neither the call nor the
+// spec pins one: the operator's configured default, else the archetype's
+// preferred template when this install can resolve it (a name it cannot is
+// skipped silently), else "".
+func DefaultTemplateFor(a Archetype) string {
+	d := currentDeploymentTemplates()
+	if d.Default != "" {
+		return d.Default
+	}
+	name := archetypeDefaults[a].Template
+	if name != "" && d.Available != nil && !d.Available(name) {
+		return ""
+	}
+	return name
+}
+
+// ConfiguredDefaultTemplate is the operator's default template ("" when unset).
+func ConfiguredDefaultTemplate() string { return currentDeploymentTemplates().Default }
 
 // LookupArchetype returns the ArchetypeInfo and whether it is registered.
 func LookupArchetype(a Archetype) (ArchetypeInfo, bool) {

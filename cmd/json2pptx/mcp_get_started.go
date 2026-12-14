@@ -126,6 +126,9 @@ type getStartedRuntime struct {
 	OutputDir    string `json:"output_dir"`
 	// SettingsWriteEnabled reports whether the gated write tools are allowed.
 	SettingsWriteEnabled bool `json:"settings_write_enabled"`
+	// Deployment is one line: the config file, template directories and default
+	// template this server picked up (get_capabilities has the detail).
+	Deployment string `json:"deployment,omitempty"`
 }
 
 type completionProtocol struct {
@@ -622,13 +625,17 @@ func (mc *mcpConfig) getStartedRuntime() getStartedRuntime {
 	if mc != nil {
 		templatesDir, outputDir = resolveRuntimeDirs(mc.templatesDir, mc.outputDir)
 	}
-	return getStartedRuntime{
+	rt := getStartedRuntime{
 		RenderAvailable:      available,
 		MissingCommands:      missing,
 		TemplatesDir:         templatesDir,
 		OutputDir:            outputDir,
 		SettingsWriteEnabled: settingsWriteAllowed(),
 	}
+	if mc != nil && mc.templatesDir != "" {
+		rt.Deployment = deploymentSummary(deploymentForWire(mc.templatesDir))
+	}
+	return rt
 }
 
 // qualityWorkflowFor returns the prose workflow narrative only when the caller
