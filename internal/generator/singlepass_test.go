@@ -2143,8 +2143,6 @@ func TestProcessDiagramContent_TracksPositionForPicInsertion(t *testing.T) {
 
 // TestRemoveNativeSVGPlaceholders tests removal of placeholder shapes being replaced by SVG
 func TestRemoveNativeSVGPlaceholders(t *testing.T) {
-	ctx := newSinglePassContext("", nil, nil, false, nil)
-
 	tests := []struct {
 		name           string
 		slide          *slideXML
@@ -2207,7 +2205,11 @@ func TestRemoveNativeSVGPlaceholders(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := ctx.removeNativeSVGPlaceholders(tt.slide, tt.nativeSVGs)
+			idxs := map[int]bool{}
+			for _, svg := range tt.nativeSVGs {
+				idxs[svg.placeholderIdx] = true
+			}
+			result := removeShapesAt(tt.slide, idxs)
 
 			if len(result.CommonSlideData.ShapeTree.Shapes) != tt.wantShapeCount {
 				t.Errorf("got %d shapes, want %d", len(result.CommonSlideData.ShapeTree.Shapes), tt.wantShapeCount)
