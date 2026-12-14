@@ -229,7 +229,7 @@ func Calculate(p Params) (FitResult, error) {
 
 		totalHeight, raised := estimateTextHeightLeading(ff, p.Paragraphs, scaledFontPt, usableWidthPt, p.LineSpacing, p.WrappedLineSpacing, p.ExtraSpacingPt, fitSpacings, p.LeftMarginsPt, usableHeightPt, p.PlaceholderInsets)
 
-		if totalHeight <= usableHeightPt {
+		if totalHeight <= usableHeightPt || oneLineFitsBox(p, totalHeight, scaledFontPt, heightPt) {
 			readability := CheckReadability(p.FontSizeHPt, scalePct*1000, p.ViewingMode, p.TextRole)
 			if scalePct == 100 {
 				return FitResult{LineSpacingRaised: raised, Readable: readability.Readable, EffectiveHPt: readability.EffectiveHPt, PolicyMinHPt: readability.MinimumHPt, FontSubstituted: fontSubstituted}, nil
@@ -363,6 +363,19 @@ func estimateTextHeightLeading(ff *canvas.FontFamily, paragraphs []string, fontS
 	}
 
 	return totalHeight, raised
+}
+
+// oneLineFitsBox reports whether a placeholder's only paragraph, on one line,
+// fits a box that is at least one line high but not one line plus its default
+// insets. PowerPoint draws such a line at its own size (the box has no autofit
+// and the line overlaps the insets), so shrinking it, or refusing it as below
+// the readable minimum, contradicts what the box shows. A text that wraps
+// never takes this path (go-slide-creator-mbm0x).
+func oneLineFitsBox(p Params, totalHeightPt, fontPt, boxHeightPt float64) bool {
+	if !p.PlaceholderInsets || len(p.Paragraphs) != 1 {
+		return false
+	}
+	return totalHeightPt <= fontPt*p.LineSpacing+0.01 && totalHeightPt <= boxHeightPt+0.01
 }
 
 // MeasureHeight returns the estimated text height in EMU at 100% font scale
