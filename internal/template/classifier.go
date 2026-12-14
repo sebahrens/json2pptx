@@ -293,8 +293,8 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 		tags = append(tags, "title-only")
 	}
 
-	// Blank: No placeholders
-	if len(layout.Placeholders) == 0 {
+	// Blank: no placeholder but footer chrome, or declared type="blank"
+	if isBlankCanvas(layout) {
 		tags = append(tags, "blank")
 	}
 
@@ -549,6 +549,20 @@ func isCoverLayout(lm *types.LayoutMetadata, counts placeholderCounts) bool {
 	return layout.IsCoverName(lm.Name)
 }
 
+// isBlankCanvas reports a layout with no placeholder beyond date / footer /
+// slide-number / header chrome, or one declared <p:sldLayout type="blank">.
+func isBlankCanvas(layout *types.LayoutMetadata) bool {
+	if layout.SlideLayoutType == "blank" {
+		return true
+	}
+	for _, ph := range layout.Placeholders {
+		if ph.Type != types.PlaceholderOther {
+			return false
+		}
+	}
+	return true
+}
+
 // isBlankTitleByName checks if a layout name suggests a blank+title variant.
 // Matches names containing "blank" (e.g., "Blank", "Blank + Title", "Blank Layout").
 // Also matches synthesized blank-title layouts ("Blank + Title").
@@ -699,8 +713,9 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 	hasUsableBody := counts.usableBody > 0
 	hasAnyBody := counts.body > 0
 
-	// Blank: no placeholders at all. Highest possible structural confidence.
-	if len(layout.Placeholders) == 0 {
+	// Blank: no placeholder beyond date / footer / slide-number chrome, or a
+	// layout declared type="blank". Highest possible structural confidence.
+	if isBlankCanvas(layout) {
 		return CanonicalRoleBlank, signature, 1.0
 	}
 
@@ -722,16 +737,19 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 		return CanonicalRoleClosing, signature, 0.9
 	}
 
-	// Section Divider: name-based signal (or sldLayout type="secHead").
-	// Section dividers look like Title Slides structurally, so we rely on it.
-	if tagsSet["section-header"] || layout.SlideLayoutType == "secHead" {
+	// Section Divider: name-based signal, sldLayout type="secHead", or a title
+	// beside a section-number frame with no usable body (a divider by
+	// structure, whatever language its name is in).
+	if tagsSet["section-header"] || layout.SlideLayoutType == "secHead" ||
+		(counts.visibleTitle > 0 && !hasUsableBody && counts.image == 0 && hasSectionNumberPlaceholder(layout)) {
 		return CanonicalRoleSectionDivider, signature, 0.9
 	}
 
-	// Blank + Title: single visible title and nothing else, AND a name that
-	// suggests "blank". The strict structural test mirrors ClassifyLayout's
-	// "blank-title" tag.
-	if isBlankTitleStructure(counts) && isBlankTitleLayout(layout) {
+	// Blank + Title: single visible title and nothing else, AND a layout declared
+	// blank / title-only by name or type, or a Title Only canvas by structure
+	// (a title near the top and nothing else): not a Title Slide. The strict
+	// structural test mirrors ClassifyLayout's "blank-title" tag.
+	if isBlankTitleStructure(counts) && (isBlankTitleLayout(layout) || isStructuralTitleOnly(layout, counts, localTags)) {
 		return CanonicalRoleBlankTitle, signature, 0.9
 	}
 
