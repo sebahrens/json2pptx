@@ -2,6 +2,8 @@ package generator
 
 import (
 	"encoding/base64"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -147,5 +149,24 @@ func TestPanelIconDefaultFill(t *testing.T) {
 		if got := panelIconDefaultFill(m); got != "" {
 			t.Errorf("%s default fill = %q, want empty", m, got)
 		}
+	}
+}
+
+// An installed extra icon set resolves as a panel icon like a bundled name.
+func TestLookupBundledIconInstalledSet(t *testing.T) {
+	icons.ResetSets()
+	t.Cleanup(icons.ResetSets)
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "acme"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>`
+	if err := os.WriteFile(filepath.Join(root, "acme", "logo.svg"), []byte(svg), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(icons.IconsEnv, root)
+	b, skip := lookupBundledIcon("acme:logo", "")
+	if skip != "" || !strings.Contains(string(b), "<circle") {
+		t.Fatalf("lookupBundledIcon(acme:logo) = %q, skip %q", b, skip)
 	}
 }

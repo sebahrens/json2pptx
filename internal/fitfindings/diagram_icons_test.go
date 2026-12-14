@@ -2,6 +2,8 @@ package fitfindings
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -9,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/svggen/icons"
 )
 
 // panelIconDeck builds a one-slide deck whose panel_layout carries the given
@@ -120,3 +123,25 @@ func TestUnknownIconInAGridCellDiagram(t *testing.T) {
 }
 
 func strPtr(s string) *string { return &s }
+
+// A panel icon naming an installed extra set is not reported as unknown, and a
+// missing icon of that set still is.
+func TestDiagramIconInstalledSetIsKnown(t *testing.T) {
+	icons.ResetSets()
+	t.Cleanup(icons.ResetSets)
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "acme"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>`
+	if err := os.WriteFile(filepath.Join(root, "acme", "logo.svg"), []byte(svg), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(icons.IconsEnv, root)
+	if got := iconFindings(panelIconDeck("acme:logo")); len(got) != 0 {
+		t.Errorf("installed set icon flagged unknown: %v", got)
+	}
+	if got := iconFindings(panelIconDeck("acme:nope")); len(got) != 1 {
+		t.Errorf("missing icon of an installed set not flagged: %v", got)
+	}
+}
