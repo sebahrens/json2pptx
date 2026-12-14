@@ -327,9 +327,9 @@ func DetectTableDensity(table *jsonschema.TableInput, path string, frameWidth ..
 	// Measured native consulting matrices reserve a private 12pt floor and
 	// validate their complete table against the actual frame before expansion.
 	// The private floor cannot be supplied through JSON. Their bounded ten-row,
-	// ten-column (activity plus nine roles) contract uses physical fit, rather than the ordinary TDR
+	// thirteen-column (activity plus twelve roles) contract uses physical fit, rather than the ordinary TDR
 	// catalogue ceiling; renderer/preflight loss checks remain authoritative.
-	if table.MinimumFontSize >= 1200 && len(table.Rows) <= 10 && numCols <= 10 {
+	if table.MinimumFontSize >= 1200 && len(table.Rows) <= 10 && numCols <= 13 {
 		return nil
 	}
 

@@ -41,14 +41,17 @@ func suggestExhibit(path string, slide SlideSpec, s *semDiags) {
 		if !ok {
 			return
 		}
-		for _, detect := range []func(SlideSpec, exhibitGrid) *exhibitUpgrade{upgradeRACI, upgradeRiskHeatmap, upgradeOrg, upgradeSpectrum, upgradeIssueTreeTable, upgradeNumericTable} {
+		for _, detect := range []func(SlideSpec, exhibitGrid) *exhibitUpgrade{upgradeRACI, upgradeStatusBoard, upgradeRiskHeatmap, upgradeOrg, upgradeSpectrum, upgradeIssueTreeTable, upgradeNumericTable} {
 			if up = detect(slide, g); up != nil && exhibitValidates(up) {
 				break
 			}
 			up = nil
 		}
-	case KindExecutiveSummary:
-		if up = upgradeIssueTreeList(slide); up != nil && !exhibitValidates(up) {
+	case KindExecutiveSummary, KindPlainList:
+		for _, detect := range []func(SlideSpec) *exhibitUpgrade{upgradeIssueTreeList, upgradeStatusList, upgradeLevelSpectrum} {
+			if up = detect(slide); up != nil && exhibitValidates(up) {
+				break
+			}
 			up = nil
 		}
 	case KindPillars:
@@ -190,11 +193,11 @@ func blankCell(c string) bool {
 	return false
 }
 
-// upgradeRACI: one activity column, then 2–6 role columns holding only the
+// upgradeRACI: one activity column, then 2–12 role columns holding only the
 // letters R, A, C, I (or a blank / dash), with both an R and an A present.
 func upgradeRACI(slide SlideSpec, g exhibitGrid) *exhibitUpgrade {
 	roles := len(g.headers) - 1
-	if roles < 2 || roles > 6 || len(g.rows) < 3 || len(g.rows) > 10 {
+	if roles < 2 || roles > raciMaxRoles || len(g.rows) < 3 || len(g.rows) > 10 {
 		return nil
 	}
 	letters, hasR, hasA := 0, false, false
