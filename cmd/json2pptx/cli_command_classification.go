@@ -51,6 +51,8 @@ func cliCommandClassifications() map[string]cliCommandClass {
 		"mcp":     {AgentFacing: false},
 		"version": {AgentFacing: false},
 		"help":    {AgentFacing: false},
+		// Install/deployment diagnostic: where json2pptx reads config and data from.
+		"paths": {AgentFacing: false},
 
 		// --- Agent-facing commands with an MCP counterpart (parity via mcpToCLI) ---
 		"generate":               {AgentFacing: true},
