@@ -20,7 +20,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pipeline"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/resource"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -224,7 +223,7 @@ func loadRunConfig(configPath, templatesDir, outputDir string, chartPNG bool) (c
 // analyzeTemplateLayouts returns the shared, cached analysis or the original
 // template error. A broken template never becomes an empty layout universe.
 func analyzeTemplateLayouts(templatePath string) (*types.TemplateAnalysis, error) {
-	return template.Analyze(templatePath, nil, false)
+	return analyzeAndInstallFonts(templatePath, nil, false)
 }
 
 // runJSONModeDeck is runJSONMode returning the decoded deck beside the error
@@ -487,7 +486,7 @@ func runJSONModeInto(deck **PresentationInput, run jsonModeRun) error { //nolint
 
 	inputWarnings = append(inputWarnings, runRes.GridDiagWarnings...)
 	inputWarnings = append(inputWarnings, runRes.ThemeOverrideWarnings...)
-	inputWarnings = append(inputWarnings, themeFontSubstitutionWarnings(runRes.TemplateTheme)...)
+	inputWarnings = append(inputWarnings, themeFontSubstitutionWarnings(runRes.TemplateTheme, templateLayouts...)...)
 	// Pre-validate chart/diagram data structures via svggen Validate().
 	// Issues are collected as warnings so generation still proceeds.
 	inputWarnings = append(inputWarnings, validateSlidesChartData(input.Slides)...)

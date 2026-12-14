@@ -47,7 +47,7 @@ func balanceTitleLines(shape *shapeXML, params textfit.Params, result textfit.Fi
 	}
 	lines := func(s string, width int64) int {
 		m, err := textfit.MeasureRun(s, params.FontName, float64(sizeHPt)/100, width, 0)
-		if err != nil || (m.FontSubstituted && !arialMetric(params.FontName)) {
+		if err != nil || m.FontSubstituted {
 			return -1 // without the title's own metrics a margin could add a line
 		}
 		return m.Lines
@@ -71,15 +71,6 @@ func balanceTitleLines(shape *shapeXML, params textfit.Params, result textfit.Fi
 	}
 	props.MarR = &right
 	para.Properties = &props
-}
-
-// arialMetric reports fonts the Liberation Sans fallback measures faithfully.
-func arialMetric(font string) bool {
-	switch strings.ToLower(strings.TrimSpace(font)) {
-	case "arial", "helvetica", "liberation sans", "arimo":
-		return true
-	}
-	return false
 }
 
 var layoutTitlePhRegexp = regexp.MustCompile(`<p:ph\b[^>]*\btype="(?:title|ctrTitle)"`)
@@ -126,7 +117,7 @@ func PredictTitleWidow(in TitleFitInput, res textfit.FitResult) (widow, balanced
 	}
 	lines := func(s string, width int64) int {
 		m, err := textfit.MeasureRun(s, params.FontName, float64(sizeHPt)/100, width, 0)
-		if err != nil || (m.FontSubstituted && !arialMetric(params.FontName)) {
+		if err != nil || m.FontSubstituted {
 			return -1
 		}
 		return m.Lines

@@ -16,22 +16,45 @@ import (
 const AtomicTokenWidthPct = 80
 
 // FontSubstituted reports whether the measurer lacks the named face and would
-// measure it with a substitute. An unnamed face and Arial measure with the
-// embedded, metric-compatible Liberation Sans and are not substitutes.
+// measure it with a stand-in. An unnamed face is not a stand-in; a family with
+// an exact metric twin (Arial -> Liberation Sans, Calibri -> Carlito, in any
+// case) is measured exactly, so neither is substituted (go-slide-creator-98hz8).
 func FontSubstituted(name string) bool {
-	if name == "" || strings.EqualFold(name, "Arial") {
+	if strings.TrimSpace(name) == "" {
 		return false
 	}
 	_, _, substituted := fontcache.Resolve(name, "")
 	return substituted
 }
 
-// AtomicTokenWidthPt returns the width (points) a must-not-break token may be
-// measured against: widthPt itself for an available face, AtomicTokenWidthPct
-// of it for a substituted one.
-func AtomicTokenWidthPt(fontName string, widthPt float64) float64 {
-	if FontSubstituted(fontName) {
-		return widthPt * AtomicTokenWidthPct / 100
+// StandInMarginPct is the share (percent) of a title's width a measurement in a
+// stand-in face withholds: the substitute's metrics are a guess, and a guess a
+// few percent narrow puts the text on a second line. 10 for a sans family,
+// more for a monospace one, or the family's margin_pct (font_map).
+func StandInMarginPct(fontName string) int { return fontcache.StandInMarginPct(fontName) }
+
+// StandInTokenWidthPct is TokenWidthPct for a caller that has already decided
+// the face is a stand-in (it gates on fontcache.HostIndependent, whatever the
+// host happens to have installed).
+func StandInTokenWidthPct(fontName string) int {
+	return 100 - 2*fontcache.StandInMarginPct(fontName)
+}
+
+// TokenWidthPct is the share (percent) of an available width a must-not-break
+// token may occupy when measured in fontName: 100 for an exact face, else the
+// default AtomicTokenWidthPct narrowed or widened by the family's margin (twice
+// the width reserve a stand-in keeps; a monospace or margin_pct family keeps
+// more, go-slide-creator-a5aoi).
+func TokenWidthPct(fontName string) int {
+	if !FontSubstituted(fontName) {
+		return 100
 	}
-	return widthPt
+	return StandInTokenWidthPct(fontName)
+}
+
+// AtomicTokenWidthPt returns the width (points) a must-not-break token may be
+// measured against: widthPt itself for an available face, TokenWidthPct of it
+// for a substituted one.
+func AtomicTokenWidthPt(fontName string, widthPt float64) float64 {
+	return widthPt * float64(TokenWidthPct(fontName)) / 100
 }

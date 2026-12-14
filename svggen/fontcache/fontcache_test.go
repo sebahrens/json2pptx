@@ -57,7 +57,9 @@ func TestResolve_ArialUsesDeterministicEmbeddedMetrics(t *testing.T) {
 	if ff == nil {
 		t.Fatal("expected embedded Arial-compatible font")
 	}
-	if resolved != "Liberation Sans" || !substituted {
+	// Arial is measured with its metric twin: exact, not a substitution
+	// (go-slide-creator-98hz8).
+	if resolved != "Liberation Sans" || substituted {
 		t.Fatalf("Resolve(Arial) = (%q, substituted=%v), want embedded Liberation Sans", resolved, substituted)
 	}
 }

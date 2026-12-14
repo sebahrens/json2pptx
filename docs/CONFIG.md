@@ -42,6 +42,8 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | --- | --- |
 | `assets.roots` | image-pack root directories, searched in order; replaced by `JSON2PPTX_ASSETS` when that is set. Default when unset: the `assets` directory of each data location (`json2pptx paths --kind assets`) |
 
+| `font_map` | which open face stands in for a family the host may not have: family -> `{family, exact, class, margin_pct}`; overlays the built-in alias table (Calibri -> Carlito, Cambria -> Caladea, Times New Roman -> Liberation Serif, ...). `JSON2PPTX_FONT_MAP` (a JSON object of the same shape) replaces it; a template's metadata `font_map` wins over both. See `docs/FIT_FINDINGS.md`, "Font stand-ins" |
+
 Later features add their keys as new fields on `Config` (default template,
 font directories, tool paths, agent notes, ...); the loader and discovery do not
 change for them.

@@ -3208,6 +3208,18 @@ A placeholder box exactly one line high (an 18pt body in 276999 EMU = 0.30in, as
 
 The horizontal chrome clamp cuts a body, content or picture placeholder to the content frame, which excludes side artwork and the title column of a side-title layout. A box that keeps under a quarter of its width inside that frame was drawn in the reserved column itself, so it keeps the frame the template drew. `dstk-253` slideLayout102 puts a 22pt body (584200..6096000) under a title panel; the frame starts at 5717283, the clamp left a 378717 EMU (30pt) strip, and one word measured at 60% was refused as `TEXT_BELOW_READABLE_MIN` ("text renders at 10.8pt"). A box that keeps a quarter or more of its width is cut as before, and text that wraps or overflows its box still shrinks or refuses.
 
+## Font stand-ins: the alias map, `FONT_SUBSTITUTED` and the width margins (go-slide-creator-x5oj9, -98hz8, -a5aoi)
+
+Fit measurement needs the face a template renders in. A family the host lacks is measured with a stand-in, resolved in this order: the family itself on the host; its **alias** (built in, or from `font_map`); a face of the family's class (a serif with no twin is measured with Liberation Serif, Times New Roman or DejaVu Serif, a monospace with Liberation Mono, Courier New or DejaVu Sans Mono, never silently with a sans); then the embedded Liberation Sans.
+
+Built-in aliases (case- and whitespace-insensitive): Calibri -> Carlito (embedded, exact), Calibri Light -> Carlito (embedded, near match), Cambria -> Caladea, Times New Roman -> Liberation Serif, Courier New -> Liberation Mono (host fonts, exact), Georgia -> Gelasio (host font, near match), Arial / Helvetica / Arimo / Liberation Sans -> embedded Liberation Sans (exact). **A family is reported as substituted only when its face is a stand-in**: an exact metric twin, Arial in any case included, is not (`textfit.FontSubstituted`, `textfit.MeasureRun` and `fontcache.Resolve` agree, `fontcache.Exact` is the one predicate; `borderlineSubstitutedTitle`'s 1.03 tolerance and the second Arial list in title balancing are gone). Only the embedded twins (Calibri, Arial) measure the same on every host (`HostIndependent`); the others measure with whatever the host installed.
+
+`font_map` overrides and extends the table: family -> `{family, exact, class, margin_pct}`. `family` is the face to measure with, `exact: true` declares it a real metric twin (no `FONT_SUBSTITUTED`), `class` is `sans`, `serif` or `mono`, `margin_pct` (1-50) replaces the width reserve. Layers, nearest wins: the template's metadata `font_map` (embedded part or sidecar, applied per analysis), the deployment config's `font_map` (or `JSON2PPTX_FONT_MAP`, a JSON object of the same shape, which replaces the file's), the built-ins. The template layer is process-wide: a server measuring several templates sets it per render.
+
+**`FONT_SUBSTITUTED` lists every stand-in once**, not only the two theme fonts: the theme title/body fonts and each typeface a layout placeholder resolves to (`+mj-lt` / `+mn-lt` follow the theme), each family in its first spelling, with the face it is measured in.
+
+**Width margins follow the stand-in.** A measurement in a stand-in keeps a reserve because the real face's widths are a guess: a must-not-break token (a KPI value, a label word) may take `100 - 2*margin` percent of its width (`textfit.AtomicTokenWidthPt`, driver-tree and body-zone labels), a title reserves `margin` percent of its width in the body-zone reservation. The default margin is 10 (so tokens keep the former 80%); a family of class `mono` reserves 25 because a monospace face is far wider than the sans stand-in; `margin_pct` sets it per family. An exact face keeps no margin.
+
 <!-- BEGIN GENERATED: describe_finding reference -->
 
 ### `AMBIGUOUS_CANONICAL_ROLE`
@@ -3340,11 +3352,11 @@ An input file named on the command line could not be read.
 
 ### `FONT_SUBSTITUTED`
 
-A template theme font is not installed on this host.
+A template font is not installed on this host.
 
 - **Severity:** review
-- **When emitted:** Raw generation finds a theme title/body font that fit measurement must substitute; LibreOffice renders substitute their own fallback.
-- **Action:** Install the named font (or a metric-compatible one), or trust rendered images over fit findings for wrapping.
+- **When emitted:** Raw generation finds a theme or layout font that fit measurement must substitute; LibreOffice renders substitute their own fallback.
+- **Action:** Install the named font (or a metric-compatible one), map it with font_map (config or template metadata), or trust rendered images over fit findings for wrapping.
 
 ### `HEURISTIC_INSPECTION_FAILED`
 

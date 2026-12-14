@@ -77,6 +77,28 @@ type TemplateMetadata struct {
 	// count, gutter and title-to-body gap (go-slide-creator-5ms8c). Omitted
 	// keys take the engine defaults; see TemplateGrid.
 	Grid *TemplateGrid `json:"grid,omitempty"`
+
+	// FontMap says which open face stands for a family the template uses that
+	// the host may not have, keyed by family name (case-insensitive); it wins
+	// over the deployment config's font_map and the built-in table
+	// (go-slide-creator-x5oj9).
+	FontMap map[string]FontAlias `json:"font_map,omitempty"`
+}
+
+// FontAlias is one font_map entry (template metadata or deployment config): the
+// face measured in place of a family, whether it is a real metric twin, the
+// family's class and an optional width reserve. See fontcache.Alias.
+type FontAlias struct {
+	// Family is the face to measure with (an embedded face or a host family).
+	Family string `json:"family" yaml:"family"`
+	// Exact marks Family as a metric twin (identical advance widths): the
+	// family is then not reported as substituted.
+	Exact bool `json:"exact,omitempty" yaml:"exact,omitempty"`
+	// Class is "sans", "serif" or "mono" (picks a same-kind face when Family
+	// is not installed).
+	Class string `json:"class,omitempty" yaml:"class,omitempty"`
+	// MarginPct overrides the width reserve (percent, 1-50) a stand-in keeps.
+	MarginPct int `json:"margin_pct,omitempty" yaml:"margin_pct,omitempty"`
 }
 
 // LayoutHint provides additional metadata hints for a specific layout.

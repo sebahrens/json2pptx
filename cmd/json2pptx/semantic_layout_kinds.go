@@ -9,7 +9,6 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
-	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/templates"
 )
 
@@ -27,7 +26,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		return // generation reports the missing template
 	}
 	defer cleanup()
-	analysis, err := template.Analyze(path, opts.TemplateCache, false)
+	analysis, err := analyzeAndInstallFonts(path, opts.TemplateCache, false)
 	if err != nil || analysis == nil {
 		if err != nil {
 			slog.Debug("layout-native kinds skipped: template analysis failed", "err", err)

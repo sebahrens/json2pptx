@@ -23,6 +23,12 @@ type Config struct {
 	Images    ImageConfig     `yaml:"images"`
 	SVG       types.SVGConfig `yaml:"svg"`
 	Assets    AssetsConfig    `yaml:"assets"`
+	// FontMap says which open face stands for a family the host may not have
+	// (family -> {family, exact, class, margin_pct}); it overlays the built-in
+	// table (Calibri -> Carlito, Cambria -> Caladea, ...). JSON2PPTX_FONT_MAP
+	// (a JSON object of the same shape) replaces it. Load installs it for the
+	// text measurer (go-slide-creator-x5oj9).
+	FontMap map[string]types.FontAlias `yaml:"font_map"`
 
 	// File is the config file Load read ("" for defaults) and FileSource how it
 	// was found; neither is a YAML key.
@@ -150,6 +156,7 @@ func Load(path string) (Config, error) {
 	}
 
 	applyEnvOverrides(&cfg)
+	installFontMap(&cfg)
 
 	return cfg, nil
 }

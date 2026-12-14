@@ -46,9 +46,10 @@ type fontCache struct {
 //
 //  1. Resolve Lora to the embedded original faces, and Arial to embedded
 //     Liberation Sans for cross-platform metric stability.
-//  2. Try loading name as a system font, then its metric-compatible clone
-//     (Calibri -> Carlito, Cambria -> Caladea) from the system or from
-//     LibreOffice's bundled fonts; a clone is not reported as substituted.
+//  2. Try loading name as a system font, then its alias (Calibri -> Carlito,
+//     Cambria -> Caladea, Times New Roman -> Liberation Serif, ...; see
+//     Alias, SetConfigAliases and SetTemplateAliases); only an exact metric
+//     twin is not reported as substituted.
 //  3. If that fails and fallbackName is non-empty, try the fallback (using the
 //     embedded face when that fallback is Lora or Arial).
 //  4. If that fails, cycle through common system fallbacks (Arial, Helvetica, DejaVu Sans).
@@ -119,10 +120,10 @@ func loadFont(name string, fallbackName string) (*canvas.FontFamily, string, boo
 	// fontconfig may report a successful "Arial" lookup while silently returning
 	// DejaVu Sans, which changes text metrics and therefore chart geometry. The
 	// embedded Liberation Sans face is metrically compatible with Arial and is
-	// available in every build.
-	if name == "Arial" {
+	// available in every build, so Arial is its own exact face.
+	if pinnedEmbedded(name) {
 		if err := loadEmbeddedLiberation(ff); err == nil {
-			return ff, "Liberation Sans", true
+			return ff, "Liberation Sans", false
 		}
 	}
 
@@ -132,12 +133,18 @@ func loadFont(name string, fallbackName string) (*canvas.FontFamily, string, boo
 		return ff, name, false
 	}
 
-	// 1b. A metric-compatible clone (Calibri -> Carlito, Cambria -> Caladea)
-	// has the original's advance widths, so it measures exactly as the
-	// original renders; LibreOffice also renders with it. It is therefore
-	// not reported as a substitution (go-slide-creator-tl7vf).
-	if clone, ok := loadMetricClone(ff, name); ok {
-		return ff, clone, false
+	// 1b. The family's alias (Calibri -> Carlito, Cambria -> Caladea, Times New
+	// Roman -> Liberation Serif, ...): a metric twin has the original's advance
+	// widths, so it measures exactly as the original renders and is not
+	// reported as a substitution; a near match is (go-slide-creator-x5oj9).
+	if resolved, subst, ok := loadAlias(ff, name); ok {
+		return ff, resolved, subst
+	}
+
+	// 1c. A serif or monospace family with no twin installed is measured with
+	// a face of its own kind, never silently with a sans.
+	if resolved, ok := loadClassFallback(ff, name); ok {
+		return ff, resolved, true
 	}
 
 	// 2. Try the explicit fallback name.

@@ -14,7 +14,7 @@ func TestPhysicalLineWidthEMU(t *testing.T) {
 			ff, resolved, substituted := fontcache.Resolve(family, "Arial")
 			wantResolved, wantSubstituted := family, false
 			if family == "Arial" {
-				wantResolved, wantSubstituted = "Liberation Sans", true
+				wantResolved, wantSubstituted = "Liberation Sans", false // Arial is the exact metric twin (go-slide-creator-98hz8)
 			}
 			if ff == nil || substituted != wantSubstituted || resolved != wantResolved {
 				t.Fatalf("native font unavailable: resolved=%q substituted=%v", resolved, substituted)
