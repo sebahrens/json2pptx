@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/tools"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
 )
@@ -254,22 +255,21 @@ func (c *SVGConverter) RasterizeBytesToPNG(ctx context.Context, svgData []byte, 
 	return nil, lastErr
 }
 
-// findTools locates all SVG conversion tools in PATH.
+// findTools locates the SVG conversion tools through internal/tools: the
+// JSON2PPTX_RSVG / JSON2PPTX_RESVG / JSON2PPTX_INKSCAPE overrides, PATH, then
+// per-OS install locations. A tool that is not found stays empty.
 // Safe for concurrent use via sync.Once.
 func (c *SVGConverter) findTools() {
 	c.toolOnce.Do(func() {
-		// Look for rsvg-convert (librsvg) for PNG conversion
-		if path, err := exec.LookPath("rsvg-convert"); err == nil {
+		// rsvg-convert (librsvg) and resvg (Rust) for PNG conversion.
+		if path, err := tools.Find(tools.Rsvg); err == nil {
 			c.rsvgConvertPath = path
 		}
-
-		// Look for resvg (Rust-based alternative) for PNG conversion
-		if path, err := exec.LookPath("resvg"); err == nil {
+		if path, err := tools.Find(tools.Resvg); err == nil {
 			c.resvgPath = path
 		}
-
-		// Look for inkscape for EMF conversion
-		if path, err := exec.LookPath("inkscape"); err == nil {
+		// inkscape for EMF conversion.
+		if path, err := tools.Find(tools.Inkscape); err == nil {
 			c.inkscapePath = path
 		}
 	})

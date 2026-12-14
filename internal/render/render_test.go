@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/sebahrens/json2pptx/internal/tools"
 )
 
 func TestCheckDependencies(t *testing.T) {
@@ -575,6 +577,7 @@ func TestImageMagickCommandAcceptsConvert(t *testing.T) {
 
 // With neither name present, the report says so and names both.
 func TestImageMagickCommandMissing(t *testing.T) {
+	defer tools.SetWellKnown(false)()
 	t.Setenv("PATH", t.TempDir())
 	if _, err := ImageMagickCommand(); err == nil {
 		t.Fatal("expected an error with no ImageMagick on PATH")
@@ -585,5 +588,60 @@ func TestImageMagickCommandMissing(t *testing.T) {
 	}
 	if len(missing) != 2 {
 		t.Errorf("missing = %v, want both LibreOffice and ImageMagick", missing)
+	}
+}
+
+// The rasteriser is pdftoppm when present, even with ImageMagick also on PATH,
+// and the pages come out under the names every caller reads (slide-0.png...).
+func TestPdfToPNGsPrefersPdftoppm(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake rasterisers are POSIX shell scripts")
+	}
+	binDir := t.TempDir()
+	script := "#!/bin/sh\n" +
+		"# pdftoppm -r D -png PDF PREFIX: write two pages, 1-based\n" +
+		"for a; do prefix=$a; done\n" +
+		"printf png > \"$prefix-1.png\"; printf png > \"$prefix-2.png\"\n"
+	if err := os.WriteFile(filepath.Join(binDir, "pdftoppm"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// ImageMagick would fail loudly if it were chosen.
+	if err := os.WriteFile(filepath.Join(binDir, "magick"), []byte("#!/bin/sh\nexit 9\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir)
+	out := t.TempDir()
+	files, err := pdfToPNGs(context.Background(), filepath.Join(out, "x.pdf"), out, 72)
+	if err != nil {
+		t.Fatalf("pdfToPNGs: %v", err)
+	}
+	if len(files) != 2 || filepath.Base(files[0]) != "slide-0.png" || filepath.Base(files[1]) != "slide-1.png" {
+		t.Fatalf("files = %v, want slide-0.png and slide-1.png", files)
+	}
+}
+
+// DependencyStatus counts poppler alone as a working rasteriser.
+func TestDependencyStatusAcceptsPdftoppmWithoutImageMagick(t *testing.T) {
+	defer tools.SetWellKnown(false)()
+	binDir := t.TempDir()
+	writeFakeExecutable(t, filepath.Join(binDir, "soffice"))
+	writeFakeExecutable(t, filepath.Join(binDir, "pdftoppm"))
+	t.Setenv("PATH", binDir)
+	if available, missing := DependencyStatus(); !available {
+		t.Fatalf("DependencyStatus() missing %v with soffice + pdftoppm", missing)
+	}
+}
+
+// JSON2PPTX_SOFFICE pins LibreOffice when it is not on PATH.
+func TestOfficeCommandHonoursEnvOverride(t *testing.T) {
+	defer tools.SetWellKnown(false)()
+	dir := t.TempDir()
+	custom := filepath.Join(dir, "my-office")
+	writeFakeExecutable(t, custom)
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("JSON2PPTX_SOFFICE", custom)
+	got, err := OfficeCommand()
+	if err != nil || got != custom {
+		t.Fatalf("OfficeCommand() = %q, %v; want %q", got, err, custom)
 	}
 }

@@ -47,7 +47,11 @@ The integration tests skip when those binaries are absent:
 
 - `TestIntegrationRenderSlide`, `TestIntegrationRenderDeck`
   (`internal/render/render_test.go`) — gated by `CheckDependencies()` (needs
-  `libreoffice` and `magick` on `PATH`) **and** an input deck.
+  LibreOffice and a PDF rasteriser, found by `internal/tools`: `PATH`, the
+  `JSON2PPTX_SOFFICE` / `JSON2PPTX_MAGICK` / `JSON2PPTX_PDFTOPPM` overrides, or
+  the per-OS install locations; see the README) **and** an input deck. Tests that
+  simulate a machine without a tool call `tools.SetWellKnown(false)` as well as
+  emptying `PATH`, or a real Homebrew install would answer.
 
 The input deck is resolved by `integrationPPTXPath()`: it honours the
 `RENDER_TEST_PPTX` environment variable and otherwise falls back to

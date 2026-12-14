@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/libreoffice"
 	"github.com/sebahrens/json2pptx/internal/render"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -89,14 +90,10 @@ type Options struct {
 }
 
 func (o *Options) loProfileArgs() []string {
-	if o == nil || o.LibreOfficeProfileDir == "" {
+	if o == nil {
 		return nil
 	}
-	abs, err := filepath.Abs(o.LibreOfficeProfileDir)
-	if err != nil {
-		abs = o.LibreOfficeProfileDir
-	}
-	return []string{"-env:UserInstallation=file://" + filepath.ToSlash(abs)}
+	return libreoffice.ProfileArgs(o.LibreOfficeProfileDir)
 }
 
 func (o *Options) cacheDir() string {

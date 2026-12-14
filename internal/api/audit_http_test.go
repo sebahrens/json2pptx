@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/tools"
 )
 
 func auditServer(t *testing.T) *Server {
@@ -105,6 +106,7 @@ func TestHTTPAuditCORS(t *testing.T) {
 }
 
 func TestHTTPAuditReadiness(t *testing.T) {
+	defer tools.SetWellKnown(false)() // the developer's own install must not answer
 	toolsDir := t.TempDir()
 	t.Setenv("PATH", toolsDir)
 	for _, name := range []string{"soffice", "magick"} {

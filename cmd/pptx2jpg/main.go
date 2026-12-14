@@ -16,7 +16,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/libreoffice"
 	"github.com/sebahrens/json2pptx/internal/render"
+	"github.com/sebahrens/json2pptx/internal/tools"
 )
 
 // CommandRunner executes shell commands. This interface allows for mocking in tests.
@@ -92,15 +94,6 @@ var defaultRunner CommandRunner = &RealCommandRunner{
 // can simulate hosts with different toolchains installed.
 var lookPath = exec.LookPath
 
-// officeCandidates lists LibreOffice entry points in lookup order. Homebrew
-// cask and the macOS app bundle only ship `soffice`; Linux distros usually
-// provide `libreoffice` (and often `soffice` too).
-var officeCandidates = []string{
-	"libreoffice",
-	"soffice",
-	"/Applications/LibreOffice.app/Contents/MacOS/soffice",
-}
-
 // rasterizer identifies the PDF->JPG tool that was found.
 type rasterizer int
 
@@ -117,30 +110,32 @@ type toolchain struct {
 	rasterKind rasterizer
 }
 
-// resolveToolchain finds a LibreOffice binary and a PDF rasterizer.
-// pdftoppm is preferred because ImageMagick's PDF delegate needs Ghostscript,
-// which is frequently absent on macOS.
+// resolveToolchain finds a LibreOffice binary and a PDF rasterizer through
+// internal/tools: the JSON2PPTX_* overrides, PATH, then per-OS install
+// locations. pdftoppm is preferred because ImageMagick's PDF delegate needs
+// Ghostscript, which is frequently absent on macOS and Windows.
 func resolveToolchain() (toolchain, error) {
 	var tc toolchain
-	for _, c := range officeCandidates {
-		if p, err := lookPath(c); err == nil {
-			tc.office = p
-			break
-		}
+	finder := &tools.Finder{LookPath: lookPath}
+	office, err := finder.Find(tools.Soffice)
+	if err != nil {
+		return tc, fmt.Errorf("LibreOffice not found; install LibreOffice or set %s: %w", tools.Soffice.EnvVar(), err)
 	}
-	if tc.office == "" {
-		return tc, fmt.Errorf("LibreOffice not found (tried %s); install LibreOffice", strings.Join(officeCandidates, ", "))
+	tc.office = office
+	raster, kind, err := finder.PDFRasterizer()
+	if err != nil {
+		return tc, err
 	}
-	for _, r := range []struct {
-		name string
-		kind rasterizer
-	}{{"pdftoppm", rasterPdftoppm}, {"magick", rasterMagick}, {"convert", rasterConvert}} {
-		if p, err := lookPath(r.name); err == nil {
-			tc.raster, tc.rasterKind = p, r.kind
-			return tc, nil
-		}
+	tc.raster = raster
+	switch kind {
+	case tools.RasterPdftoppm:
+		tc.rasterKind = rasterPdftoppm
+	case tools.RasterMagick:
+		tc.rasterKind = rasterMagick
+	default:
+		tc.rasterKind = rasterConvert
 	}
-	return tc, fmt.Errorf("no PDF rasterizer found: install poppler (pdftoppm) or ImageMagick")
+	return tc, nil
 }
 
 // slideIndexFromName extracts the integer N from a filename matching
@@ -232,13 +227,12 @@ func convertPPTXToJPGWithRunner(pptxPath, outputDir string, density int, runner 
 	defer func() { _ = os.RemoveAll(profileDir) }()
 
 	fmt.Printf("Converting %s to PDF...\n", pptxPath)
-	err = runner.Run(tc.office,
-		"-env:UserInstallation=file://"+filepath.ToSlash(profileDir),
+	err = runner.Run(tc.office, append(libreoffice.ProfileArgs(profileDir),
 		"--headless",
 		"--convert-to", "pdf",
 		"--outdir", outputDir,
 		pptxPath,
-	)
+	)...)
 	if err != nil {
 		return fmt.Errorf("LibreOffice conversion failed: %w (is LibreOffice installed?)", err)
 	}

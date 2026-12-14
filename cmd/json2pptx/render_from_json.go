@@ -29,6 +29,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/render"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/tools"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
@@ -475,13 +476,16 @@ func extractMCPTextContent(result *mcp.CallToolResult) string {
 // is RENDER_FAILED.
 func renderErrorCode(err error) string {
 	var te *render.TimeoutError
+	var nf *tools.NotFoundError
 	switch {
 	case errors.As(err, &te):
 		return te.Code
-	case strings.Contains(err.Error(), "not found on PATH"):
-		if strings.Contains(err.Error(), "libreoffice") {
+	case errors.As(err, &nf):
+		if nf.Tool == tools.Soffice {
 			return "LIBREOFFICE_UNAVAILABLE"
 		}
+		return "IMAGEMAGICK_UNAVAILABLE"
+	case errors.Is(err, tools.ErrNoRasterizer):
 		return "IMAGEMAGICK_UNAVAILABLE"
 	}
 	return "RENDER_FAILED"

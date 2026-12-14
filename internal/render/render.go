@@ -20,7 +20,9 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/libreoffice"
 	"github.com/sebahrens/json2pptx/internal/pixelhash"
+	"github.com/sebahrens/json2pptx/internal/tools"
 )
 
 // pngIndexFromName extracts the integer N from a filename matching "slide-N.png".
@@ -123,19 +125,10 @@ func CleanupLibreOfficeProfile() {
 }
 
 // loProfileArg renders a profile directory as the -env:UserInstallation
-// argument LibreOffice expects. An empty dir yields no argument, which means
-// the shared default profile — only acceptable when a private one could not be
-// created at all.
-func loProfileArg(dir string) []string {
-	if dir == "" {
-		return nil
-	}
-	abs, err := filepath.Abs(dir)
-	if err != nil {
-		abs = dir
-	}
-	return []string{"-env:UserInstallation=file://" + filepath.ToSlash(abs)}
-}
+// argument LibreOffice expects (see libreoffice.ProfileArgs). An empty dir
+// yields no argument, which means the shared default profile — only acceptable
+// when a private one could not be created at all.
+func loProfileArg(dir string) []string { return libreoffice.ProfileArgs(dir) }
 
 // hashFile computes the SHA-256 hash of a file's contents.
 func hashFile(path string) (string, error) {
@@ -273,42 +266,29 @@ func checkDep(name string) error {
 	return nil
 }
 
-// officeCommand returns the LibreOffice-compatible binary available on PATH.
-// macOS Homebrew installs the CLI as soffice, while Linux packages commonly
-// expose libreoffice.
-func officeCommand() (string, error) {
-	for _, name := range []string{"libreoffice", "soffice"} {
-		if _, err := exec.LookPath(name); err == nil {
-			return name, nil
-		}
-	}
-	return "", fmt.Errorf("libreoffice/soffice not found on PATH: install LibreOffice to use render tools")
-}
+// officeCommand resolves LibreOffice through internal/tools: the
+// JSON2PPTX_SOFFICE override, PATH ("libreoffice" then "soffice"), then the
+// per-OS install locations.
+func officeCommand() (string, error) { return tools.Find(tools.Soffice) }
 
-// OfficeCommand returns the LibreOffice-compatible binary available on PATH —
-// "libreoffice" on most Linux packages, "soffice" on macOS Homebrew. Every
+// OfficeCommand returns the LibreOffice-compatible binary — "libreoffice" on
+// most Linux packages, "soffice" on macOS Homebrew and Windows. Every
 // render-dependent tool resolves through this rather than naming one of them,
 // because a tool that names one is dead on the machines that install the other
 // (go-slide-creator-rdql).
 func OfficeCommand() (string, error) { return officeCommand() }
 
-// ImageMagickCommand returns the ImageMagick binary available on PATH: the v7
-// "magick", or the v6 "convert" it replaced.
-func ImageMagickCommand() (string, error) {
-	for _, name := range []string{toolImageMagick, "convert"} {
-		if path, err := exec.LookPath(name); err == nil {
-			return path, nil
-		}
-	}
-	return "", fmt.Errorf("imagemagick not found on PATH (looked for %q and \"convert\"): install ImageMagick to use render tools", toolImageMagick)
-}
+// ImageMagickCommand returns the ImageMagick binary: the v7 "magick", or the v6
+// "convert" it replaced (never a bare convert on Windows, where that is the
+// disk converter). See internal/tools for the full search order.
+func ImageMagickCommand() (string, error) { return tools.Find(tools.Magick) }
 
-// CheckDependencies verifies LibreOffice and ImageMagick are available.
+// CheckDependencies verifies LibreOffice and a PDF rasteriser are available.
 func CheckDependencies() error {
 	if _, err := officeCommand(); err != nil {
 		return err
 	}
-	_, err := ImageMagickCommand()
+	_, _, err := tools.PDFRasterizer()
 	return err
 }
 
@@ -318,8 +298,8 @@ func DependencyStatus() (available bool, missing []string) {
 	if _, err := officeCommand(); err != nil {
 		missing = append(missing, "libreoffice/soffice")
 	}
-	if _, err := ImageMagickCommand(); err != nil {
-		missing = append(missing, "magick/convert")
+	if _, _, err := tools.PDFRasterizer(); err != nil {
+		missing = append(missing, "pdftoppm/magick")
 	}
 	return len(missing) == 0, missing
 }
@@ -496,18 +476,50 @@ func profileDescription(profile string, err error) string {
 	return profile
 }
 
-// pdfToPNGs converts a multi-page PDF to individual PNG files using ImageMagick.
-// Returns sorted list of generated PNG paths. The conversion is bounded by
-// imageMagickTimeout; a timeout returns a *TimeoutError.
+// pdfToPNGs converts a multi-page PDF to individual PNG files named
+// slide-0.png, slide-1.png, ... Returns the sorted list of generated paths. The
+// conversion is bounded by imageMagickTimeout; a timeout returns a
+// *TimeoutError.
+//
+// The rasteriser is resolved by internal/tools: poppler's pdftoppm first
+// (ImageMagick's PDF delegate needs Ghostscript, often missing on macOS and
+// Windows), then ImageMagick 7 "magick", then v6 "convert". DependencyStatus
+// reports the same resolution (go-slide-creator-rdql).
 func pdfToPNGs(ctx context.Context, pdfPath, outDir string, density int) ([]string, error) {
-	// v7 installs the CLI as "magick", v6 as "convert"; Ubuntu still ships v6.
-	// Resolving here rather than naming one keeps the rasteriser working on
-	// both, and keeps it honest with DependencyStatus, which reports the same
-	// resolution (go-slide-creator-rdql).
-	bin, err := ImageMagickCommand()
+	bin, kind, err := tools.PDFRasterizer()
 	if err != nil {
 		return nil, err
 	}
+	if kind == tools.RasterPdftoppm {
+		err = rasterizeWithPdftoppm(ctx, bin, pdfPath, outDir, density)
+	} else {
+		err = rasterizeWithImageMagick(ctx, bin, pdfPath, outDir, density)
+	}
+	if err != nil {
+		return nil, err
+	}
+	files, err := filepath.Glob(filepath.Join(outDir, "slide-*.png"))
+	if err != nil {
+		return nil, err
+	}
+	sortPNGsByIndex(files)
+	return files, nil
+}
+
+// rasterErr turns a failed rasteriser run into the error callers surface: a
+// structured timeout propagates verbatim, other failures carry stderr.
+func rasterErr(what string, err error, stderr string) error {
+	var te *TimeoutError
+	if errors.As(err, &te) {
+		return err
+	}
+	if stderr = strings.TrimSpace(stderr); stderr != "" {
+		return fmt.Errorf("%s conversion failed: %w: %s", what, err, stderr)
+	}
+	return fmt.Errorf("%s conversion failed: %w", what, err)
+}
+
+func rasterizeWithImageMagick(ctx context.Context, bin, pdfPath, outDir string, density int) error {
 	pattern := filepath.Join(outDir, "slide-%d.png")
 	_, stderr, err := runBounded(ctx, toolImageMagick, pdfPath, imageMagickTimeout,
 		bin,
@@ -524,22 +536,35 @@ func pdfToPNGs(ctx context.Context, pdfPath, outDir string, density int) ([]stri
 		pattern,
 	)
 	if err != nil {
-		var te *TimeoutError
-		if errors.As(err, &te) {
-			return nil, err // structured timeout; propagate verbatim
-		}
-		if stderr = strings.TrimSpace(stderr); stderr != "" {
-			return nil, fmt.Errorf("imagemagick conversion failed: %w: %s", err, stderr)
-		}
-		return nil, fmt.Errorf("imagemagick conversion failed: %w", err)
+		return rasterErr("imagemagick", err, stderr)
 	}
+	return nil
+}
 
-	files, err := filepath.Glob(filepath.Join(outDir, "slide-*.png"))
+// rasterizeWithPdftoppm writes page-N.png (1-based, padded to the page count)
+// and renames each to slide-<N-1>.png so callers see the same names the
+// ImageMagick path produces.
+func rasterizeWithPdftoppm(ctx context.Context, bin, pdfPath, outDir string, density int) error {
+	prefix := filepath.Join(outDir, "page")
+	_, stderr, err := runBounded(ctx, toolPdftoppm, pdfPath, imageMagickTimeout,
+		bin, "-r", fmt.Sprintf("%d", density), "-png", pdfPath, prefix)
 	if err != nil {
-		return nil, err
+		return rasterErr("pdftoppm", err, stderr)
 	}
-	sortPNGsByIndex(files)
-	return files, nil
+	pages, err := filepath.Glob(prefix + "-*.png")
+	if err != nil {
+		return err
+	}
+	for _, page := range pages {
+		n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(page), "page-"), ".png"))
+		if err != nil || n < 1 {
+			return fmt.Errorf("pdftoppm produced unexpected file %s", filepath.Base(page))
+		}
+		if err := os.Rename(page, filepath.Join(outDir, fmt.Sprintf("slide-%d.png", n-1))); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // readAsBase64 reads a file and returns its base64-encoded content.
