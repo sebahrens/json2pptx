@@ -1055,10 +1055,13 @@ func ReserveTakeawayBand(g GridGeometry, slide deckinput.SlideInput, layouts []t
 			besideEdge = edge
 		}
 	}
+	adjusted := *g.Zone
+	// A band under the zone: a block the fit pass leaves short hangs from the top.
+	adjusted.TakeawayBelow = !frame.TakeawayBeside
 	if g.Zone.FooterTop <= bandTop && besideEdge == 0 {
+		g.Zone = &adjusted
 		return g
 	}
-	adjusted := *g.Zone
 	adjusted.FooterTop = min(adjusted.FooterTop, bandTop)
 	if besideEdge > 0 {
 		adjusted.RightEdge = besideEdge

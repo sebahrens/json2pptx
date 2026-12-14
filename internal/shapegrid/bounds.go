@@ -63,6 +63,10 @@ type ContentZone struct {
 	// CanvasBands are the darkest and lightest tones of a gradient / picture
 	// layout background, top to bottom (nil when solid or not measurable).
 	CanvasBands []types.BackgroundBand
+	// TakeawayBelow is true when the slide's takeaway or source band sits under
+	// the zone (the zone ends where the band begins): the post-layout fit pass
+	// then keeps a block it does not fill at the top instead of centring it.
+	TakeawayBelow bool
 }
 
 // DefaultBoundsFromZone derives grid bounds from a ContentZone, applying a gap (in points)

@@ -11,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -166,6 +167,13 @@ func expandPatternAt(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.
 	// violations the agent had no way to remove (go-slide-creator-c3po).
 	if grid != nil {
 		stampPatternSource(grid, patternSourcePrefix+pat.Name(), 0)
+		// How far the post-layout fit pass may touch the block: what the pattern
+		// says, and nothing when the author placed it with bounds_override.
+		policy := patterns.FitPolicyOf(pat)
+		if b, _ := resolvePatternBounds(p); b != nil {
+			policy = shapegrid.FitNone
+		}
+		stampFitPolicy(grid, policy)
 	}
 
 	slog.Info("pattern expanded",
@@ -542,16 +550,7 @@ func stampFitPolicy(grid *jsonschema.ShapeGridInput, policy shapegrid.FitPolicy)
 // fitPolicyOfInput is the shapegrid.FitPolicy stamped on grid by
 // stampFitPolicy; an unstamped grid is FitFull.
 func fitPolicyOfInput(grid *jsonschema.ShapeGridInput) shapegrid.FitPolicy {
-	if grid == nil {
-		return shapegrid.FitFull
-	}
-	switch grid.FitPolicy {
-	case "type-only":
-		return shapegrid.FitTypeOnly
-	case "none":
-		return shapegrid.FitNone
-	}
-	return shapegrid.FitFull
+	return gridgeom.FitPolicyOfInput(grid)
 }
 
 func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandContext, parentBounds pptx.RectEmu, slideBlock bool) (map[[2]int]pptx.RectEmu, error) {
