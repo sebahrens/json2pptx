@@ -523,6 +523,9 @@ func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *Exe
 			return lay, true
 		}
 	}
+	if lay, ok := execSummaryWrittenGrow(ctx, vals, ovr, cols, numbered, steps, areaW, areaH, bottomPt); ok {
+		return lay, true
+	}
 	var lay execSummaryLayout
 	// The air between rows gives way before any text does: every step is
 	// tried at the default row gap, then again at the minimum gap.
@@ -538,6 +541,33 @@ func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *Exe
 		return l, true
 	}
 	return lay, false
+}
+
+// execSummaryWrittenGrow is the largest ladder step above the 12pt floor whose
+// rows fit the area by the writer's own measure, at the default row gap and
+// then the minimum one. Type grows into the room it was given before the air
+// between rows is spent (Wave 20, go-slide-creator-1hdn1): the sizing estimate
+// runs above what the writer stores, and the rows are sized to what they hold,
+// as the tightened pass does for the last resort. A compact deck takes none.
+func execSummaryWrittenGrow(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64, numbered bool, steps [][2]float64, areaW, areaH, bottomPt float64) (execSummaryLayout, bool) {
+	if !ctx.growsType() {
+		return execSummaryLayout{}, false
+	}
+	for _, st := range steps[:len(steps)-1] {
+		for _, gap := range []float64{ctx.Gap(execSummaryRowGapPt), ctx.Gap(execSummaryMinGapPt)} {
+			lay := measureExecSummary(ctx, vals, cols, numbered, st[0], st[1], areaW, gap, ovr.TakeawayEmphasis, bottomPt, 0)
+			if lay.natural() <= areaH {
+				return lay, true
+			}
+			if lay.writtenNatural() <= areaH {
+				for i, w := range lay.writtenPt {
+					lay.rowPt[i] = math.Ceil(w)
+				}
+				return lay, true
+			}
+		}
+	}
+	return execSummaryLayout{}, false
 }
 
 // execSummaryFeaturedFit is the summary at one of the featured lead sizes,

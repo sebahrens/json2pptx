@@ -88,7 +88,9 @@ func TestShortTableFillsMostOfItsCell(t *testing.T) {
 	if float64(res.Height) < 0.65*float64(cell) {
 		t.Errorf("table fills %.0f%% of its cell, want at least 65%%", 100*float64(res.Height)/float64(cell))
 	}
-	if !strings.Contains(res.XML, `sz="1400"`) {
+	// Wave 19 rule (type grows into the room it was given, go-slide-creator-1hdn1):
+	// a row may gain a line at the larger size, so the table may pass 14pt.
+	if !strings.Contains(res.XML, `sz="1600"`) && !strings.Contains(res.XML, `sz="1400"`) {
 		t.Error("table did not reach 14pt")
 	}
 }

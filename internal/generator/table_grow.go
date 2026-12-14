@@ -36,6 +36,9 @@ const (
 	// tableGrowTopShare is the share of the spare height left above a grown
 	// table: the optical centre, a little above the middle.
 	tableGrowTopShare = 0.45
+	// tableGrowWordSlack is the margin a grown step keeps over the measured
+	// width of a column's longest word (tableWordsFitColumns).
+	tableGrowWordSlack = 1.2
 )
 
 // tableGrowSteps are the body sizes (hundredths of a point) a table may grow to.
@@ -88,6 +91,10 @@ func planTableGrowth(table *types.TableSpec, config TableRenderConfig, colWidths
 		trial := config
 		trial.DefaultSize = size
 		widths, deficit := tableSpecColumnWidths(table, config.Bounds.Width, size, config.DefaultFont)
+		widths, fits := tableWordsFitColumns(table, widths, size, config.DefaultFont)
+		if !fits {
+			break
+		}
 		plan := planTableRows(table, widths, trial)
 		if deficit || plan.HiddenRows > 0 || float64(plan.TotalHeight) > tableGrowTypeFill*float64(height) ||
 			!tableGrowKeepsLines(base, plan, config.DefaultSize, size) {
@@ -105,18 +112,71 @@ func planTableGrowth(table *types.TableSpec, config TableRenderConfig, colWidths
 	return best, true
 }
 
+// tableWordsFitColumns returns the column widths a grown step draws with: the
+// longest word of every column (header included) must set on one line, with
+// the slack tableGrowWordSlack gives the measure (Wave 20,
+// go-slide-creator-1hdn1). A column short of it takes width from the columns
+// with the most to spare; false when the table has not the width, or the
+// author pinned the widths. Text that cannot be measured is let through.
+func tableWordsFitColumns(table *types.TableSpec, widths []int64, size int, font string) ([]int64, bool) {
+	_, minimum, _, ok := measureTableColumns(len(table.Headers), table.Headers, table.Rows, size, tableMeasureFont([]string{font}))
+	if !ok {
+		return widths, true
+	}
+	need := make([]int64, len(widths))
+	var short, spare int64
+	for i := range widths {
+		if i < len(minimum) {
+			need[i] = int64(float64(minimum[i]) * tableGrowWordSlack)
+		}
+		if need[i] > widths[i] {
+			short += need[i] - widths[i]
+		} else {
+			spare += widths[i] - need[i]
+		}
+	}
+	if short == 0 {
+		return widths, true
+	}
+	if short > spare || types.ResolveTableColumnWidths(table.ColumnWidths, len(table.Headers), 1<<30) != nil {
+		return nil, false
+	}
+	out := make([]int64, len(widths))
+	var given int64
+	widest := 0
+	for i, w := range widths {
+		if need[i] > w {
+			out[i] = need[i]
+			continue
+		}
+		cut := short * (w - need[i]) / spare
+		out[i] = w - cut
+		given += cut
+		if w-need[i] > widths[widest]-need[widest] {
+			widest = i
+		}
+	}
+	out[widest] -= short - given
+	return out, true
+}
+
 // tableGrowKeepsLines reports whether a table drawn at size has the lines it
 // had at the base size: a row stays one line if it was one, and a wrapped row
 // gains no line. Row heights are compared because they are measured from the
 // wrapped text.
 func tableGrowKeepsLines(base, grown tableRowPlan, baseSize, size int) bool {
 	scale := float64(size) / float64(baseSize)
+	// Wave 20 (go-slide-creator-1hdn1): type grows into the room it was given. A
+	// body row may take one more line at the larger size (tableGrowTypeFill
+	// already bounds the table to its cell); a header keeps its lines.
+	extraLine := float64(size) / 100 * 12700 * 1.2
 	fits := func(was, now int64, headerSize bool) bool {
 		floor := contentRowHeight(size)
 		if headerSize {
 			floor = contentRowHeight(size * engineDefaultHeaderFontSize / engineDefaultRowFontSize)
+			return float64(now) <= max(float64(floor), float64(was)*scale*1.03)
 		}
-		return float64(now) <= max(float64(floor), float64(was)*scale*1.03)
+		return float64(now) <= max(float64(floor), float64(was)*scale*1.03+extraLine)
 	}
 	if !fits(base.HeaderHeight, grown.HeaderHeight, true) || len(base.RowHeights) != len(grown.RowHeights) {
 		return false

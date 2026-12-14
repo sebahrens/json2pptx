@@ -21,7 +21,7 @@ const minGrowScale = 1.02
 // word breaks. It returns 1 and no paragraphs when the text does not grow.
 // The scale is the shape's OWN answer; peers share the smallest of theirs
 // (sharePeerGrowth).
-func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode string, wide bool, bodyPt float64) (float64, []scaleParagraph) {
+func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode string, wide bool, bodyPt float64, keepSizes bool) (float64, []scaleParagraph) {
 	if spec == nil || len(spec.Text) == 0 {
 		return 1, nil
 	}
@@ -57,12 +57,19 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 		return 1, nil
 	}
 	lo, hi := 1.0, maxScale
-	if scaleBlockFits(paras, width, availablePt*target, maxScale) {
+	// Grown text settles onto a scale step (snapShapeTextToScale) unless the
+	// grid keeps its sizes, so the fit is measured at the sizes it will be
+	// written at (Wave 20, go-slide-creator-1hdn1): a 14pt / 12pt pair that
+	// grows 8% lands on 14 / 12 whatever 15 / 13pt would have needed.
+	fits := func(scale float64) bool {
+		return scaleBlockFitsAt(paras, width, availablePt*target, scale, !keepSizes)
+	}
+	if fits(maxScale) {
 		lo = maxScale
 	} else {
 		for i := 0; i < 12; i++ {
 			mid := (lo + hi) / 2
-			if scaleBlockFits(paras, width, availablePt*target, mid) {
+			if fits(mid) {
 				lo = mid
 			} else {
 				hi = mid
@@ -218,6 +225,13 @@ func inferScaleRole(text string, fontPt float64, bold bool, paragraphCount int, 
 // stops at 14pt reads small on a wide slide.
 const wideGridEMU = 9601200
 
+// comfortableGrowFill is the share of a shape's room grown text may fill under
+// "comfortable". Wave 20 (go-slide-creator-1hdn1): 0.85, up from 0.70, because
+// grown text settles onto a scale step (snapShapeTextToScale) and peers share
+// the smallest growth: at 0.70 one cell whose 14pt text took a third line held
+// a whole row of pillars at 12pt.
+const comfortableGrowFill = 0.85
+
 // typeScalePolicy is the fill target and the per-role size caps of a scale
 // mode. On a wide grid the comfortable caps take the next scale step (body
 // 18pt, caption 14pt), the step presentation already allows on a narrow one.
@@ -233,7 +247,7 @@ func typeScalePolicy(mode string, wide bool, bodyPt float64) (float64, map[strin
 	// growth that the snap would take back.
 	case "comfortable":
 		body := tokens.GrowBodyCeilingPt(mode, wide, bodyPt)
-		return 0.70, map[string]float64{"body": body, "caption": tokens.GrowCaptionCeilingPt(body), "kpi-value": 40}
+		return comfortableGrowFill, map[string]float64{"body": body, "caption": tokens.GrowCaptionCeilingPt(body), "kpi-value": 40}
 	case "presentation":
 		body := tokens.GrowBodyCeilingPt(mode, wide, bodyPt)
 		return 0.80, map[string]float64{"body": body, "caption": tokens.GrowCaptionCeilingPt(body), "kpi-value": 48}
@@ -306,6 +320,12 @@ func scaledTextRect(bounds pptx.RectEmu, tb *pptx.TextBody, overlay [4]int64) (i
 }
 
 func scaleBlockFits(paras []scaleParagraph, width int64, targetHeightPt, scale float64) bool {
+	return scaleBlockFitsAt(paras, width, targetHeightPt, scale, false)
+}
+
+// scaleBlockFitsAt is scaleBlockFits with the grown sizes settled onto the type
+// scale when snap is set; a display figure keeps its size, as the snap leaves it.
+func scaleBlockFitsAt(paras []scaleParagraph, width int64, targetHeightPt, scale float64, snap bool) bool {
 	height := 0.0
 	for _, p := range paras {
 		usableWidth := width - p.marginL
@@ -313,6 +333,9 @@ func scaleBlockFits(paras []scaleParagraph, width int64, targetHeightPt, scale f
 			return false
 		}
 		pt := p.fontPt * scale
+		if snap && p.role != "kpi-value" && !isDisplayFigure(p.text) {
+			pt = float64(tokens.SnapTextHPt(int(math.Round(pt*100)))) / 100
+		}
 		m, err := textfit.MeasureRun(p.text, p.face, pt, usableWidth, 0)
 		if err != nil {
 			return false

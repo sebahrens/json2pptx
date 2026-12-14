@@ -46,7 +46,7 @@ values.columns/repeat-2	validate=VE {"pattern":"waterfall-bridge","path":"column
 values.columns/repeat-3	validate=ok expand=grid 0e7be0dad1bcd047 warnings=[]
 values.columns/repeat-5	validate=ok expand=grid 72b3a4ddd099665c warnings=[]
 values.columns/repeat-7	validate=ok expand=grid 4ae295e3baa69917 warnings=[]
-values.columns/repeat-9	validate=ok expand=grid d1884ca49c4e4549 warnings=[]
+values.columns/repeat-9	validate=ok expand=grid 7be7677d4c906539 warnings=[]
 values.columns/repeat-13	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 13 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
 values.columns/repeat-25	validate=VE {"pattern":"waterfall-bridge","path":"columns","code":"max_items","message":"waterfall-bridge: columns must contain at most 10 items, got 25 (hint: collapse minor deltas or split into two slides)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"columns"}}} src="" authored=false
 values.columns[0]/delete	validate=ok expand=grid 09f864f9c3c63a9f warnings=[]

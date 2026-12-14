@@ -272,6 +272,9 @@ const tableRowFlex = 8
 // table (rows, legend and gap) may take at the next body step.
 const tableGrowFill = 0.8
 
+// tableGrowFloorFill is the share of the frame the 14pt step may take.
+const tableGrowFloorFill = 0.95
+
 // growsTableType reports whether the table of this pattern may take a larger
 // body step than the 12pt floor when its rows leave room.
 func (c *consultingCanvas) growsTableType() bool {
@@ -455,7 +458,14 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 			if growCap > 0 && step > growCap {
 				continue
 			}
-			if bigger, err := measure(step); err == nil && bigger+44+c.ctx.Gap(8) <= tableGrowFill*c.h {
+			// The 14pt step is the readability target of the type pass (Wave 20,
+			// go-slide-creator-1hdn1): taken while the rows fit the frame with
+			// air to spare, the 18pt step only when they fill 80% of it.
+			limit := tableGrowFill
+			if step == scaleSubheadPt {
+				limit = tableGrowFloorFill
+			}
+			if bigger, err := measure(step); err == nil && bigger+44+c.ctx.Gap(8) <= limit*c.h {
 				pt, need = step, bigger
 				c.table.MinimumFontSize = int(pt * 100)
 				break
