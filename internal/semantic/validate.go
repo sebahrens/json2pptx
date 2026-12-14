@@ -1239,7 +1239,49 @@ func validateRoadmap(path string, slide SlideSpec, s *semDiags) {
 	}
 	if items := slides.RoadmapBudgetItems(slide.Body); len(items) > 0 {
 		s.degradeItems(path, items, "otherwise the slide degrades to a bullet list", "phase-roadmap", degradeToBullets)
+		return
 	}
+	suggestRoadmapDeliverables(path, slide, s)
+}
+
+// suggestRoadmapDeliverables notes a roadmap whose phases are one short
+// sentence each: it is drawn as a light strip, and the chevron-and-box design
+// needs deliverables per phase to fill its boxes. fix.params.value is the
+// phases array with an `items` list added to each phase.
+func suggestRoadmapDeliverables(path string, slide SlideSpec, s *semDiags) {
+	if !slides.RoadmapDrawnAsStrip(slide.Body) {
+		return
+	}
+	raw, _ := slide.Body["phases"].([]any)
+	phases := make([]any, 0, len(raw))
+	for _, e := range raw {
+		t, ok := e.(map[string]any)
+		if !ok {
+			phases = append(phases, e)
+			continue
+		}
+		ph := map[string]any{}
+		for k, v := range t {
+			ph[k] = v
+		}
+		name := "the phase"
+		for _, k := range []string{"name", "title", "label", "phase"} {
+			if v, ok := t[k].(string); ok && v != "" {
+				name = v
+				break
+			}
+		}
+		ph["items"] = []any{"First deliverable of " + name, "Second deliverable of " + name}
+		phases = append(phases, ph)
+	}
+	s.info(path+".phases", string(diagnostics.CodeSemanticExhibitAvailable),
+		"each roadmap phase is one short sentence, so it is drawn as a light strip; give each phase 2-4 deliverables in `items` (and a date_label) to earn the chevron-and-box design, or keep the strip. fix.params.value is the phases array with items added: replace the placeholder deliverables",
+		map[string]any{"from": "roadmap", "kind": "roadmap", "field": "items"})
+	s.out[len(s.out)-1].Fix = &diagnostics.Fix{Kind: "provide_value", Params: map[string]any{
+		"path":  path + ".phases",
+		"value": phases,
+		"hint":  "adds 2-4 deliverables per phase; the roadmap then draws boxes with rows",
+	}}
 }
 
 // roadmapTracksField is the key the roadmap's parallel tracks were authored

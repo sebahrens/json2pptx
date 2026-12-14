@@ -4072,7 +4072,7 @@ A market-analysis deck has no data-bearing evidence visual.
 A table or list has the structure of a kind that draws it; fix.params.value is that slide.
 
 - **Severity:** review
-- **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree). Fires only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
+- **When emitted:** semantic validation finds a table or list with a clear structural signature: R/A/C/I cells by role (raci), likelihood and impact columns (risk_heatmap), a reports-to column (org), two named poles with positions (spectrum), or a question over sub-questions (issue_tree); and a roadmap whose phases are one short sentence each (drawn as a light strip; fix.params.value adds `items` deliverables to earn the chevron-and-box design). Fires for the table and list signatures only when the replacement slide itself validates. Info only: never blocks, not promoted by strict validation.
 - **Action:** To draw it, replace the slide at the path with fix.params.value (edit the labels and title first). To keep the table or list, ignore the finding.
 
 ### `SEMANTIC_LAYOUT_BREADTH_NARROW`

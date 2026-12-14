@@ -438,9 +438,10 @@ const (
 	// phaseRoadmapFillFrac is the share of the content area the roadmap grows
 	// its panels to, and phaseRoadmapPanelStretch the most a panel grows over
 	// the height its text needs: equal columns under the band, not a strip in
-	// the middle of the slide and not a slab around one line.
+	// the middle of the slide and not a slab around a few lines: a panel's text
+	// fills at least half its inner height.
 	phaseRoadmapFillFrac     = 0.8
-	phaseRoadmapPanelStretch = 2.6
+	phaseRoadmapPanelStretch = 1.6
 	// phaseRoadmapTrackPointPt is the depth of a parallel track's point.
 	phaseRoadmapTrackPointPt = 10.0
 )
