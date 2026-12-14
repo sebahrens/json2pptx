@@ -1331,6 +1331,30 @@ const MinAccentContrastRatio = 3.0
 // like monochrome ramps have distances of 30-35.
 const MinAccentDistance = 55.0
 
+// MinAdjacentSeriesDeltaE returns the smallest CIE76 colour difference between
+// two neighbouring colours of an ordered series palette (hex strings; entries
+// that do not parse are skipped). It is +Inf when fewer than two colours parse,
+// so a palette of one is never "too close". Callers compare it with
+// MinSeriesDeltaE.
+func MinAdjacentSeriesDeltaE(hexes []string) float64 {
+	min := math.Inf(1)
+	var prev Color
+	havePrev := false
+	for _, hex := range hexes {
+		c, err := ParseColor(hex)
+		if err != nil {
+			continue
+		}
+		if havePrev {
+			if d := DeltaE76(prev, c); d < min {
+				min = d
+			}
+		}
+		prev, havePrev = c, true
+	}
+	return min
+}
+
 // colorDistanceRGB returns the euclidean distance between two colors in RGB space.
 // Range is 0 (identical) to ~441.67 (black vs white).
 func colorDistanceRGB(a, b Color) float64 {

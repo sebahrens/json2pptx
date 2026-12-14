@@ -1307,6 +1307,24 @@ Bar-family, line, area and waterfall charts start their value axis at zero whene
 }
 ```
 
+### `chart.palette_indistinguishable`
+
+**Action:** `info`
+**Pattern:** the chart type that drew it
+**Fix kind:** `review` (params: `reason`)
+
+A template's `data_palette` (or an authored `style.data_palette`) is drawn in its declared order when a chart uses every slot. When two neighbouring colours of that palette differ by less than `svggen.MinSeriesDeltaE` (25, CIE76 delta E) the series would read as one colour (two slate blues, near-identical greys), so a chart that draws every palette slot (as many series or pie / donut slices as the palette has colours) takes the tonal ladder of `accent1` instead, and this finding says so. Charts with fewer series are unaffected: svggen already reorders the slots so the series in use stay apart. `template-check` warns about such a palette once (`Metadata: data_palette neighbours distinguishable`); the cure is to reorder or replace `data_palette` in the template metadata. It never blocks generation.
+
+```json
+{
+  "code": "chart.palette_indistinguishable",
+  "field": "style.data_palette",
+  "message": "the template's data_palette has neighbouring series colours that differ by only 16 (CIE76 delta E, minimum 25), so the chart uses the tonal ladder of accent1 instead",
+  "fix": { "kind": "review", "params": { "reason": "template data_palette neighbours are not distinguishable" } },
+  "severity": "info"
+}
+```
+
 ### `chart.waterfall_total_mismatch`
 
 **Action:** `review`

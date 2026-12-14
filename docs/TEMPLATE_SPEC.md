@@ -463,6 +463,7 @@ The checker reports the checks below, one table row per check name in the report
 | `Theme: accent1 visible on lt1 (contrast >= 2:1)` | WARN | `accent1` has at least 2:1 contrast against `lt1`; it can still be intentional on a dark surface, but should not lead charts on the light canvas |
 | `Metadata: surface_tints and data_palette colors valid` | FAIL | `surface_tints` values are scheme names or hex; `data_palette` entries are theme slot names (see Template Conformance Check above) |
 | `Metadata: surface_tints defines all four roles` | WARN | `surface_tints`, when present, defines `subtle`, `paper`, `elevated`, `inverse` |
+| `Metadata: data_palette neighbours distinguishable` | WARN | Two neighbouring `data_palette` colours (resolved through the theme) differ by less than 25 CIE76 delta E; a chart that draws every slot then takes the tonal ladder of `accent1` and reports `chart.palette_indistinguishable` |
 | `Theme: all slide masters share one theme` | WARN | Two slide masters reference themes with different colours or fonts (identical copies are fine); each layout resolves against its own master's theme |
 | `Master color map is the identity (tx1=dk1, bg1=lt1)` | WARN | A slide master's `<p:clrMap>` remaps `tx1` / `bg1` / `tx2` / `bg2` (a dark master with `bg1="dk1" tx1="lt1"`); the remapped attributes are named so the author can confirm the dark master is intended |
 

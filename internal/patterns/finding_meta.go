@@ -1343,6 +1343,15 @@ var findingMetas = []FindingMeta{
 			"Set style.value_format.prefix to the intended symbol or code, such as $, €, £, or USD.",
 		},
 	},
+	{
+		Code:        "chart.palette_indistinguishable",
+		Summary:     "The template's data_palette has neighbouring series colours that are hard to tell apart, so the chart uses the tonal ladder of accent1.",
+		Severity:    "info",
+		WhenEmitted: "A chart on a template that declares data_palette (or an authored style.data_palette) has two neighbouring series colours that differ by less than 25 CIE76 delta E (two slate blues, near-identical greys); generation replaces the palette with the tonal ladder and says so.",
+		RemediationSteps: []string{
+			"Informational: the chart already draws with separable series colours. To keep the template's own colours, reorder or replace data_palette in the template metadata so neighbours differ, or pass explicit style.colors.",
+		},
+	},
 	{Code: "chart.flat_range", Summary: "A narrow line trend occupies less than 15% of the plotted axis.", Severity: "review", WhenEmitted: "A line chart has a nonconstant compressed range and a tighter axis bound preserves every value.", RemediationSteps: []string{"Consider setting fix.params.field (data.y_min or data.y_max) to fix.params.value; retain a zero baseline when the absolute comparison matters."}},
 	{
 		Code:        "chart.axis_not_zero",
