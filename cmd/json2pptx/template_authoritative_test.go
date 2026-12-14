@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestGraphicsAuditExplicitTemplateDirectory(t *testing.T) {
@@ -15,8 +17,8 @@ func TestGraphicsAuditExplicitTemplateDirectory(t *testing.T) {
 	if err := os.WriteFile(filepath.Join("templates", "local-only.pptx"), []byte("fixture"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("HOME", t.TempDir())
-	if err := os.MkdirAll(filepath.Join(os.Getenv("HOME"), userTemplatesDir), 0700); err != nil {
+	home := testutil.IsolateUserDirs(t).Home
+	if err := os.MkdirAll(filepath.Join(home, userTemplatesDir), 0700); err != nil {
 		t.Fatal(err)
 	}
 	explicit := t.TempDir()

@@ -2602,8 +2602,7 @@ func TestExpandAssetPath_TildeAndEnv(t *testing.T) {
 // hijacks HOME via t.Setenv so it can materialize a real SVG inside a temp
 // directory without touching the actual home tree.
 func TestResolveIconInputPath_TildeExpansion(t *testing.T) {
-	fakeHome := t.TempDir()
-	t.Setenv("HOME", fakeHome)
+	fakeHome := testutil.IsolateUserDirs(t).Home
 	iconDir := filepath.Join(fakeHome, "icons")
 	if err := os.MkdirAll(iconDir, 0755); err != nil {
 		t.Fatal(err)
@@ -2691,8 +2690,7 @@ func TestResolveIconInputPath_TraversalAfterExpansion(t *testing.T) {
 // paths the same way it does for icons, with ASSET_PATH_ENV_UNSET surfaced
 // per offending asset surface.
 func TestResolveLocalAssetPaths_TildeAndEnvExpansion(t *testing.T) {
-	fakeHome := t.TempDir()
-	t.Setenv("HOME", fakeHome)
+	fakeHome := testutil.IsolateUserDirs(t).Home
 	bgFile := filepath.Join(fakeHome, "bg.jpg")
 	if err := os.WriteFile(bgFile, []byte("x"), 0644); err != nil {
 		t.Fatal(err)
