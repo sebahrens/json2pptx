@@ -32,7 +32,7 @@ message is that number, "slide index N" is 0-based).
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. `evidence.caused_by` names the dropped key.
-- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + their explanation as `regions` (`remove`: slide absorbed); `SEMANTIC_TITLE_COUNT`: a title's count differs from its list.
+- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + their explanation as `regions` (`remove`: slide absorbed); `SEMANTIC_TITLE_COUNT`: title count differs from list.
 - `QUALITY_GATE` (error at `slides`) has no fix of its own:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and

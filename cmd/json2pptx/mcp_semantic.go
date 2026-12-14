@@ -2128,7 +2128,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"quote":             "Attributed quotes",
 	"raci":              "Who does what per activity (RACI)",
 	"raw_json2pptx":     "Raw slide payload",
-	"regions":           "Exhibit plus its meaning",
+	"regions":           "Exhibit and its meaning",
 	"risk_heatmap":      "Likelihood and impact, not a table",
 	"roadmap":           "Phases, dates, milestones",
 	"section":           "Chapter divider, its question",
