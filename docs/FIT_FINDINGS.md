@@ -3157,6 +3157,10 @@ Rule (go-slide-creator-rp0cu, u2xzy, tmd0n):
 
 A placeholder box exactly one line high (an 18pt body in 276999 EMU = 0.30in, as `sc037-37` slideLayout2 and `dstk-253` slideLayout102/117/214/215/232-237 draw it) has no room for its default 0.05in top and bottom insets. PowerPoint still draws a single line there at its own size (the box has no autofit; the line overlaps the insets), so the fit does the same: one paragraph that fits the box width on one line, in a box at least one line high, stays at the placeholder's size and raises no `TEXT_BELOW_READABLE_MIN`. A text that wraps to a second line, several paragraphs, or a box shorter than one line are unchanged and shrink or refuse as before. The slot budget `list_slide_kinds` states (`text <=N`) and the refusal therefore agree for these boxes.
 
+## A body drawn in the reserved column is not cut to a sliver (go-slide-creator-ywevq)
+
+The horizontal chrome clamp cuts a body, content or picture placeholder to the content frame, which excludes side artwork and the title column of a side-title layout. A box that keeps under a quarter of its width inside that frame was drawn in the reserved column itself, so it keeps the frame the template drew. `dstk-253` slideLayout102 puts a 22pt body (584200..6096000) under a title panel; the frame starts at 5717283, the clamp left a 378717 EMU (30pt) strip, and one word measured at 60% was refused as `TEXT_BELOW_READABLE_MIN` ("text renders at 10.8pt"). A box that keeps a quarter or more of its width is cut as before, and text that wraps or overflows its box still shrinks or refuses.
+
 <!-- BEGIN GENERATED: describe_finding reference -->
 
 ### `AMBIGUOUS_CANONICAL_ROLE`

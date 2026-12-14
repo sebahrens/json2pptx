@@ -236,11 +236,22 @@ func alignFooterWithInsetContent(positions map[string]*transformXML, frame templ
 	return out
 }
 
+// minKeptWidthDivisor is the share of a box's width (one over this) the content
+// frame must leave it for the horizontal clamp to apply.
+const minKeptWidthDivisor = 4
+
+// clampHorizontalToFrame cuts a box to the content frame's left and right
+// edges. A box that keeps under a quarter of its width inside the frame was
+// drawn in the column the frame reserves (a body under a side title, on a
+// layout whose title panel fills the left half): cutting it would leave a
+// sliver, 30pt wide on dstk-253 slideLayout102, that no text fits and the
+// readable floor refuses, so it keeps the frame the template drew
+// (go-slide-creator-ywevq).
 func clampHorizontalToFrame(x, width int64, content template.ChromeRect) (int64, int64) {
 	if width <= 0 || content.CX <= 0 {
 		return x, width
 	}
-	right := x + width
+	x0, right := x, x+width
 	if x < content.X && right > content.X {
 		x = content.X
 	}
@@ -248,8 +259,8 @@ func clampHorizontalToFrame(x, width int64, content template.ChromeRect) (int64,
 	if right > limit && x < limit {
 		right = limit
 	}
-	if right <= x {
-		return x, width
+	if right <= x || (right-x)*minKeptWidthDivisor < width {
+		return x0, width
 	}
 	return x, right - x
 }
