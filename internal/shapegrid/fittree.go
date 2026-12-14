@@ -38,7 +38,8 @@ type FitNode struct {
 // dimensionless ratios.
 type FitParams struct {
 	// Zone is the area the whole tree may occupy: the slide's content zone
-	// minus any band reserved for a takeaway below it.
+	// minus any band reserved for a takeaway below it. The root grid keeps
+	// its own X and CX; its Y and CY become the zone's.
 	Zone pptx.RectEmu
 	// BodySteps and HeadingSteps are the type ladders word text snaps onto,
 	// ascending. Figures (large numbers) are continuous up to FigureCapPt.
@@ -83,50 +84,7 @@ type FitResult struct {
 	Accepted bool
 	// Fill is the fraction of Zone height the tree occupies after the call.
 	Fill float64
-}
-
-// FitTree fits a resolved grid tree to p.Zone in one pass, replacing the
-// per-grid compose, zoom and grow mechanisms (design: fitdesign.md).
-//
-// Contract:
-//   - It runs after the root and every nested grid are resolved and before any
-//     XML is written; it edits the Res of each node in place (row heights,
-//     gaps, insets, child bounds, text sizes) and nothing else.
-//   - It is deterministic: fixed iteration counts, scales quantised to 1/64,
-//     children visited in ascending cell index, no map-order dependence.
-//   - It never produces body text below 12pt, body above BodyMaxPt, a heading
-//     below 1.25x its body peers, a broken token, or a block taller than Zone.
-//   - Grids whose Grid.FitPolicy is FitNone are left as resolved; FitTypeOnly
-//     grids keep their geometry. Pinned text (authored sizes) is not scaled.
-//   - If no scale above 1 fits, or the fill target is not reachable and the
-//     best scale is 1, it returns Accepted=false and leaves the tree as is.
-//
-// This is the phase-0 stub: it changes nothing and reports Scale 1,
-// Accepted false and the tree's current fill.
-func FitTree(root *FitNode, p FitParams) (FitResult, error) {
-	return FitResult{Scale: 1, Accepted: false, Fill: currentFill(root, p)}, nil
-}
-
-// currentFill is the fraction of p.Zone's height the root's resolved cells
-// span (0 for an empty tree or zone).
-func currentFill(root *FitNode, p FitParams) float64 {
-	if root == nil || root.Res == nil || p.Zone.CY <= 0 {
-		return 0
-	}
-	var top, bottom int64
-	first := true
-	for _, c := range root.Res.Cells {
-		y0, y1 := c.Bounds.Y, c.Bounds.Y+c.Bounds.CY
-		if first || y0 < top {
-			top = y0
-		}
-		if first || y1 > bottom {
-			bottom = y1
-		}
-		first = false
-	}
-	if first || bottom <= top {
-		return 0
-	}
-	return float64(bottom-top) / float64(p.Zone.CY)
+	// Resolves is the number of whole-tree resolves the search spent (at most
+	// fitMaxResolves).
+	Resolves int
 }
