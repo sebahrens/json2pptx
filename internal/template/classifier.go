@@ -556,11 +556,27 @@ func isBlankCanvas(layout *types.LayoutMetadata) bool {
 		return true
 	}
 	for _, ph := range layout.Placeholders {
-		if ph.Type != types.PlaceholderOther {
+		if ph.Type != types.PlaceholderOther || !isChromePlaceholder(ph, layout) {
 			return false
 		}
 	}
 	return true
+}
+
+// isChromePlaceholder reports a date, footer or slide-number placeholder. An
+// "other" placeholder the role classifier cannot place (a bare rectangle) is
+// not chrome: a layout carrying one is left unclassified for a person to
+// judge, not declared blank.
+func isChromePlaceholder(ph types.PlaceholderInfo, layout *types.LayoutMetadata) bool {
+	role := ph.Role
+	if role == "" {
+		role, _ = ClassifyPlaceholderRole(ph, layout)
+	}
+	switch role {
+	case types.PlaceholderRoleDate, types.PlaceholderRoleFooter, types.PlaceholderRolePageNumber:
+		return true
+	}
+	return false
 }
 
 // isBlankTitleByName checks if a layout name suggests a blank+title variant.
