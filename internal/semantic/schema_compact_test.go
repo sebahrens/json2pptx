@@ -1,9 +1,36 @@
 package semantic
 
 import (
+	"encoding/json"
 	"sort"
 	"testing"
 )
+
+// TestCompactSchemaDoesNotMutateTheClosedContract pins the isolation the
+// advertised listing relies on: folding aliases into the compact schema must
+// not leak into the closed per-kind schema (KindItemSchema), whatever ran
+// before. The detail line of an option_matrix option once grew an "aliases"
+// list on every compact call because its schema was shared.
+func TestCompactSchemaDoesNotMutateTheClosedContract(t *testing.T) {
+	before := mustJSON(t, KindItemSchema(KindOptionMatrix))
+	for i := 0; i < 3; i++ {
+		if KindItemSchemaCompact(KindOptionMatrix) == nil {
+			t.Fatal("no compact schema for option_matrix")
+		}
+	}
+	if after := mustJSON(t, KindItemSchema(KindOptionMatrix)); after != before {
+		t.Errorf("KindItemSchema changed after KindItemSchemaCompact calls:\nbefore %s\nafter  %s", before, after)
+	}
+}
+
+func mustJSON(t *testing.T, v any) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
 
 // propertyKeys returns the property names of a schema node, sorted.
 func propertyKeys(node map[string]any) []string {

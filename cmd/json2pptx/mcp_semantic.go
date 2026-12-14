@@ -1055,7 +1055,7 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 	return withSpecOrDeckIDChoice(mcp.NewTool("render_deck_spec", withToolOptions([]mcp.ToolOption{
 		mcp.WithDescription(`Compile a DeckSpec and render it to a .pptx — the recommended one-call path for a NEW deck. Returns {success, pptx_path, deterministic_ready, publishable, blocking_reasons[], quality_summary, diagnostics[], waivers[], explanation_summary}. success/ok mean the artifact was WRITTEN; deterministic_ready means no blocking diagnostic (severity error, blocking:true) remains, and deterministic_blocking_reasons names each by code and path. publishable also needs an approved all-slide visual verdict and is false on a fresh render: render every slide with render_deck_thumbnails, inspect the images, then record the verdict with submit_visual_review. diagnostics are validate_deck_spec's findings for the same spec and template, at JSON Pointer paths; quality_summary is an input heuristic (0-100, basis="input"; not a visual verdict). Parse/template errors use a finding envelope; other failures use success=false.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaRenderDeckSpec)),
-		deckSpecOrHandleArg("The DeckSpec to render: a JSON object ({meta:{…}, slides:[{kind, …}]}) or a YAML/JSON string. Sent again with the same title, template and slide ids, it is the next revision of its deck_id."),
+		deckSpecOrHandleArg("The DeckSpec to render: a JSON object ({meta:{…}, slides:[{kind, …}]}) or a YAML/JSON string. Resent with the same title, template and slide ids, it is the next revision of its deck_id."),
 	}, deckHandleToolParams("render_deck_spec"), []mcp.ToolOption{
 		mcp.WithBoolean("verbose",
 			mcp.Description("true: full summaries on a patch render (default: changed slides only)."),
@@ -1065,20 +1065,20 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template for this call; overrides meta.template (patch /meta/template to keep it). list_templates lists names. The first one named binds the deck_id."),
+			mcp.Description("Template for this call; overrides meta.template (patch /meta/template to keep it). list_templates lists names. The first named binds the deck_id."),
 		),
 		mcp.WithString("template_path",
-			mcp.Description("Local .pptx to render with (a template the server does not have); resolved against base_dir and MUST stay inside it. Not with template; meta.template wins over it. Run examine_template(template_path=...) first to check its layouts."),
+			mcp.Description("Local .pptx to render with (a template the server lacks); resolved against base_dir, MUST stay inside it. Not with template; meta.template wins. Check its layouts first with examine_template(template_path=...)."),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory that asset paths in the spec (image.path, photos, raw_json2pptx images / icons / backgrounds) and template_path resolve against and must stay inside. Defaults to the deck_id's last render root, else the server CWD."),
+			mcp.Description("Absolute directory that asset paths in the spec (image.path, photos, raw_json2pptx images / icons / backgrounds) and template_path resolve against, and must stay inside. Default: the deck_id's last render root, else the server CWD."),
 		),
 		mcp.WithString("output_validation",
 			mcp.Description("Post-generation output validation (default strict: refuses to emit a deck with text overflow)."),
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("output_filename",
-			mcp.Description("Filename for the rendered .pptx in the server's output directory (path components stripped, .pptx added). Omit it: the name derives from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
+			mcp.Description("Filename for the rendered .pptx in the output directory (path components stripped, .pptx added). Omit it: the name derives from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
 		),
 	})...))
 }
