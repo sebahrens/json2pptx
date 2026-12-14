@@ -163,6 +163,12 @@ func contentTitleBudget(ph *types.PlaceholderInfo, m measuredTextBudget) measure
 	}
 	m.MaxChars, m.Lines, m.PerLine = n, 2, (n+1)/2
 	m.Ordinary = fitfindings.TitleOrdinaryChars(ph)
+	// A one-line title strip holds one line: the total is the line width, and
+	// no second line is advertised (go-slide-creator-gpsyz).
+	if fitfindings.TitleLinesHeld(ph) < 2 {
+		m.Lines, m.PerLine = 1, n
+		return m
+	}
 	if l := fitfindings.TitleLineBudgetChars([]*types.PlaceholderInfo{ph}, m.PerLine); l > 0 && l < m.PerLine {
 		m.PerLine, m.MaxChars = l, min(n, 2*l)
 	}
