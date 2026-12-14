@@ -27,6 +27,10 @@ type Config struct {
 	// LayoutVocab extends the layout-name vocabulary (role -> words, see
 	// internal/layoutvocab and docs/CONFIG.md): "closing": ["abschlussfolie"].
 	LayoutVocab map[string][]string `yaml:"layout_vocab"`
+	// BriefVocab extends the plan_deck brief cues beyond the built-in English,
+	// German, French, Italian and Spanish ones: slide_nouns, audience_labels
+	// and comparison_cues, each a list of words (docs/CONFIG.md).
+	BriefVocab map[string][]string `yaml:"brief_vocab"`
 	// Language is the default BCP 47 text language of generated runs, footers
 	// and notes ("de-CH"); JSON2PPTX_LANG overrides it and a deck's own
 	// language field overrides both.

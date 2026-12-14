@@ -44,6 +44,7 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 
 | `layout_vocab` | extra layout-name words, `role: [words]` (e.g. `closing: [abschlussfolie]`; `=word` matches a whole word only); merged with `layout-vocab.json` in a config directory and the file named by `JSON2PPTX_LAYOUT_VOCAB`. See `docs/TEMPLATE_SPEC.md`, "Layout-name vocabulary" |
 
+| `brief_vocab` | extra `plan_deck` brief cue words, each a list: `slide_nouns` (what a count counts: `Charts`), `audience_labels` (`Adressaten`), `comparison_cues` (`Gegenüberstellung`). Built in: English, German, French, Italian and Spanish cues, read together, so a brief in any of them (or a mix) states its slide count, audience, talk length, template and agenda / divider asks and its comparisons |
 | `language` | default BCP 47 text language of generated runs, footers, notes and charts (`de-CH`); `JSON2PPTX_LANG` overrides it, a deck's own `language` overrides both; unset: the template's own language when it is not English, else `en-US` |
 
 Later features add their keys as new fields on `Config` (default template,

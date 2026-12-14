@@ -32,21 +32,27 @@ var comparisonCues = []string{
 	"option", "either ", "or buy", "before and after", "as-is", "to-be",
 }
 
-// comparisonClauseCount counts the clauses of a brief that propose a choice.
-// Clauses, not cue occurrences: "compare build vs buy" carries three cues but
-// is one comparison, and one comparison is one slide.
+// hasEnglishCue reports a clause that carries an English comparison cue.
+func hasEnglishCue(clause string) bool {
+	for _, cue := range comparisonCues {
+		if strings.Contains(clause, cue) {
+			return true
+		}
+	}
+	return false
+}
+
+// comparisonClauseCount counts the clauses of a brief that propose a choice
+// (English cues, then the German, French, Italian and Spanish ones and the
+// deployment's brief_vocab, go-slide-creator-8e4ei). Clauses, not cue
+// occurrences: "compare build vs buy" carries three cues but is one comparison,
+// and one comparison is one slide.
 func comparisonClauseCount(brief string) int {
 	n := 0
 	for _, raw := range factClauseSplit.Split(brief, -1) {
 		c := strings.ToLower(strings.TrimSpace(raw))
-		if c == "" {
-			continue
-		}
-		for _, cue := range comparisonCues {
-			if strings.Contains(c, cue) {
-				n++
-				break
-			}
+		if c != "" && (hasEnglishCue(c) || foreignCues().comparisonCue(c)) {
+			n++
 		}
 	}
 	return n
