@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 )
 
 func orgSpec(body map[string]any) *DeckSpec {
@@ -61,6 +62,35 @@ func TestOrgAcceptsSeveralRootsAndSixReports(t *testing.T) {
 	}
 	if input.Slides[0].Pattern == nil || input.Slides[0].Pattern.Name != "org-chart" {
 		t.Fatalf("not drawn: %+v", input.Slides[0])
+	}
+}
+
+// A board over a design authority over eight workstreams is drawn when each
+// label fits its box, and degrades to a list naming the limit when the labels
+// are too long for eight boxes side by side (go-slide-creator-wkvly).
+func TestOrgEightReportsDrawnWithinLabelBudget(t *testing.T) {
+	build := func(label string) map[string]any {
+		nodes := []any{
+			map[string]any{"id": "board", "name": "Programme Board"},
+			map[string]any{"id": "da", "name": "Design Authority", "parent": "board"},
+		}
+		for i := 0; i < 8; i++ {
+			nodes = append(nodes, map[string]any{"id": fmt.Sprintf("w%d", i), "name": label, "title": label, "parent": "da"})
+		}
+		return map[string]any{"title": "Board directs eight workstreams", "nodes": nodes}
+	}
+	if _, problem, _ := slides.OrgIssue(build(strings.Repeat("a", 40))); problem != "" {
+		t.Fatalf("40-char labels over 8 boxes should fit: %s", problem)
+	}
+	_, problem, hard := slides.OrgIssue(build(strings.Repeat("a", 41)))
+	if hard || !strings.Contains(problem, "40 characters") || !strings.Contains(problem, "8 boxes") {
+		t.Fatalf("problem = %q hard=%v", problem, hard)
+	}
+	// Five boxes keep the full 80.
+	body := build(strings.Repeat("a", 80))
+	body["nodes"] = body["nodes"].([]any)[:7]
+	if _, problem, _ := slides.OrgIssue(body); problem != "" {
+		t.Fatalf("5 boxes at 80 chars: %s", problem)
 	}
 }
 

@@ -28,6 +28,33 @@ const (
 	orgLabelMax    = 80
 )
 
+// leaves counts the nodes with no reports: each takes its own slot across the
+// slide, so their number sets the box width every label must fit.
+func (r orgResolution) leaves() int {
+	n := 0
+	for _, e := range r.entries {
+		if len(r.children[e.id]) == 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// orgLabelBudget is the name and title length that still fits a box when n
+// leaves share the slide width (measured with a name and a title of that length
+// on a 16:9 template; wider tiers shrink the box, never the type).
+func orgLabelBudget(n int) int {
+	switch {
+	case n <= 5:
+		return orgLabelMax
+	case n == 6:
+		return 60
+	case n == 7:
+		return 50
+	}
+	return 40
+}
+
 func resolveOrg(body map[string]any) orgResolution {
 	raw, ok := body["nodes"].([]any)
 	if !ok {
@@ -97,15 +124,16 @@ func resolveOrg(body map[string]any) orgResolution {
 		r.problem = "tree exceeds five reporting levels"
 		return r
 	}
+	labelMax := orgLabelBudget(r.leaves())
 	for i, e := range r.entries {
-		if utf8.RuneCountInString(e.name) > orgLabelMax {
+		if utf8.RuneCountInString(e.name) > labelMax {
 			r.path = fmt.Sprintf("nodes[%d].name", i)
-			r.problem = fmt.Sprintf("name exceeds %d characters", orgLabelMax)
+			r.problem = fmt.Sprintf("name exceeds %d characters (the limit with %d boxes side by side)", labelMax, r.leaves())
 			return r
 		}
-		if utf8.RuneCountInString(e.title) > orgLabelMax {
+		if utf8.RuneCountInString(e.title) > labelMax {
 			r.path = fmt.Sprintf("nodes[%d].title", i)
-			r.problem = fmt.Sprintf("title exceeds %d characters", orgLabelMax)
+			r.problem = fmt.Sprintf("title exceeds %d characters (the limit with %d boxes side by side)", labelMax, r.leaves())
 			return r
 		}
 		if len(r.children[e.id]) > orgMaxSiblings {

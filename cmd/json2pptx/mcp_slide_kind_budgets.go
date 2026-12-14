@@ -66,6 +66,9 @@ type slideKindBudgetBasis struct {
 // line (titles) and the line count the total assumes.
 type measuredTextBudget struct {
 	MaxChars, PerLine, Lines int
+	// Ordinary is a content title's length in ordinary words that still
+	// validates clean, above MaxChars, which holds for any wording.
+	Ordinary int
 }
 
 func (b measuredTextBudget) tighter(o measuredTextBudget) measuredTextBudget {
@@ -82,6 +85,9 @@ func (b measuredTextBudget) tighter(o measuredTextBudget) measuredTextBudget {
 	}
 	if o.Lines > 0 && (b.Lines == 0 || o.Lines < b.Lines) {
 		out.Lines = o.Lines
+	}
+	if o.Ordinary > 0 && (b.Ordinary == 0 || o.Ordinary < b.Ordinary) {
+		out.Ordinary = o.Ordinary
 	}
 	return out
 }
@@ -156,6 +162,7 @@ func contentTitleBudget(ph *types.PlaceholderInfo, m measuredTextBudget) measure
 		return m
 	}
 	m.MaxChars, m.Lines, m.PerLine = n, 2, (n+1)/2
+	m.Ordinary = fitfindings.TitleOrdinaryChars(ph)
 	if l := fitfindings.TitleLineBudgetChars([]*types.PlaceholderInfo{ph}, m.PerLine); l > 0 && l < m.PerLine {
 		m.PerLine, m.MaxChars = l, min(n, 2*l)
 	}
@@ -343,7 +350,16 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 	}
 	var out []slideKindBudget
 	if m := measured.Title[role]; reads["title"] && m.MaxChars > 0 {
-		out = append(out, applyBoundTitle(k, slideKindBudget{Field: "title", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine, MaxLines: m.Lines, Basis: "measured"}, measured))
+		tb := applyBoundTitle(k, slideKindBudget{Field: "title", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine, MaxLines: m.Lines, Basis: "measured"}, measured)
+		// MaxChars holds for any wording (wide, figure-led words included); the
+		// measured title_wraps check fires later for ordinary words.
+		if role == budgetRoleContent && m.Ordinary > tb.MaxChars {
+			if tb.Note != "" {
+				tb.Note += "; "
+			}
+			tb.Note += fmt.Sprintf("holds for any wording; ordinary words fit about %d before title_wraps", m.Ordinary)
+		}
+		out = append(out, tb)
 	}
 	if m := measured.Subtitle[role]; reads["subtitle"] && k != semantic.KindStat && m.MaxChars > 0 {
 		out = append(out, slideKindBudget{Field: "subtitle", MaxChars: m.MaxChars, Basis: "measured"})

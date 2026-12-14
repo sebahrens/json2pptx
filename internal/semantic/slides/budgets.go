@@ -74,8 +74,8 @@ var kindBudgets = map[string][]Budget{
 		{Field: "rails[]", MaxChars: archStackRailMax},
 	},
 	"org": {
-		{Field: "nodes", MaxItems: orgMaxNodes, Note: "up to 5 levels and 4 direct reports per node; a bigger tree degrades to an indented list"},
-		{Field: "nodes[].name", MaxChars: orgLabelMax, Note: "a node that cannot fit its box is refused by name, never truncated"},
+		{Field: "nodes", MaxItems: orgMaxNodes, Note: "up to 5 levels and 8 direct reports per node; a bigger tree degrades to an indented list"},
+		{Field: "nodes[].name", MaxChars: orgLabelMax, Note: "80 with up to 5 leaf nodes, 60 with 6, 50 with 7, 40 with 8; over it the tree degrades to an indented list"},
 		{Field: "nodes[].title", MaxChars: orgLabelMax, Note: "same limit as the name"},
 	},
 	"pillars": {
