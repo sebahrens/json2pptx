@@ -625,6 +625,9 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 	if totalLen == 0 {
 		return equalColumnWidths(numCols, availableWidth), false
 	}
+	if widths, ok := contentFitColumnWidths(numCols, availableWidth, headers, rows, fontSize, fonts...); ok {
+		return widths, false
+	}
 
 	widths := proportionalColumnWidths(maxLen, totalLen, availableWidth)
 

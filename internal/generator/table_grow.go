@@ -24,6 +24,10 @@ const (
 	tableGrowPitchFill = 0.9
 	// tableGrowMaxRowScale caps the row-pitch growth.
 	tableGrowMaxRowScale = 1.6
+	// tableGrowPlaceholderRowScale is the cap for a table in a template's own
+	// placeholder, which owns its whole cell: a few rows fill most of it
+	// instead of leaving half the body empty (go-slide-creator-bc3xs).
+	tableGrowPlaceholderRowScale = 2.0
 	// tableGrowPitchMaxRowScale is the cap for a table that opts in with
 	// TableSpec.GrowRowPitch: a four-row matrix with nine roles holds its type
 	// at the header's width and spends the rest of the frame on pitch
@@ -66,6 +70,9 @@ type tableGrowth struct {
 func planTableGrowth(table *types.TableSpec, config TableRenderConfig, colWidths []int64, base tableRowPlan) (tableGrowth, bool) {
 	height := config.Bounds.Height
 	belowFill, target, maxScale := tableGrowBelowFill, tableGrowTargetFill, tableGrowMaxRowScale
+	if config.growFromTop {
+		maxScale = tableGrowPlaceholderRowScale
+	}
 	if table.GrowRowPitch {
 		belowFill, target, maxScale = tableGrowPitchFill, tableGrowPitchFill, tableGrowPitchMaxRowScale
 	}

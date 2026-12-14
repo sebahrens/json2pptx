@@ -39,6 +39,18 @@ func drawReferenceLabel(b *SVGBuilder, label string, plot Rect, y float64, ink C
 			}
 		}
 	}
+	// Beside the line's end, outside the plot, when the layout left room.
+	if x := plot.X + plot.W + gap; x+width <= b.Width() {
+		box := Rect{X: x, Y: y - (size+3)/2, W: width, H: size + 3}
+		if !referenceLabelBlocked(b, box) {
+			b.Push()
+			b.SetTextColor(annotationLabelInk(style, ink))
+			b.SetFontSize(size)
+			b.DrawText(label, x, y+size/3, TextAlignLeft, TextBaselineAlphabetic)
+			b.Pop()
+			return
+		}
+	}
 	box := boxAt(plot.X+plot.W-gap-width, true)
 	drawReferenceLabelText(b, label, box, true, y, ink, true)
 }
