@@ -214,7 +214,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 		shape := &jsonschema.ShapeSpecInput{
 			Geometry: "trapezoid",
 			Fill:     fill,
-			Text:     boldCtrText(tier, bodySize, textColor),
+			Text:     markSparseSteps(boldCtrText(tier, bodySize, textColor)),
 		}
 		if pinned {
 			shape.TypeScale = peerTextTypeScale
@@ -262,14 +262,20 @@ func pyramidTierSize(ctx ExpandContext, tiers []string, cols []float64, written 
 	}
 	areaW := float64(w) / types.EMUPerPoint
 	rowH := (float64(h)/types.EMUPerPoint - ctx.Gap(pyramidRowGapPt)*float64(n-1)) / float64(n)
-	for _, size := range []float64{scaleLeadPt} {
+	// Largest first: a pyramid of short tier labels over a tall zone sets them
+	// at the heading step (24pt) before the lead step, so the exhibit's type
+	// grows into its tiers instead of leaving 14pt text in 70pt bands.
+	for _, size := range []float64{pyramidTierMaxPt, scaleLeadPt} {
 		if size <= written {
 			continue
 		}
 		fits := true
 		for i, tier := range tiers {
 			span := pyramidTopWidthPct + 2*float64(i)*cols[0]
-			if sizedBlockHeightPt(ctx, []sizedPara{{text: tier, sizePt: size, bold: true}}, areaW*span/100) > rowH*0.9 {
+			// The slanted sides take about one side column off the text; the
+			// band's own text margins are the row's padding.
+			textW := areaW * (span - cols[0]) / 100 * pyramidTierWidthShare
+			if textW <= 0 || sizedTextHeightPt(ctx.Theme.BodyFont, textW-2*defaultShapeInsetLRPt, textParagraph{text: tier, size: size, bold: true}) > rowH*pyramidTierFill {
 				fits = false
 				break
 			}
@@ -282,8 +288,16 @@ func pyramidTierSize(ctx ExpandContext, tiers []string, cols []float64, written 
 }
 
 const (
+	// pyramidTierMaxPt is the largest tier label size (the heading step the
+	// zoom ladder tops out at) and pyramidTierFill the share of a tier's row
+	// a label may take at that size.
+	pyramidTierMaxPt = 24.0
+	pyramidTierFill  = 0.92
+	// pyramidTierWidthShare keeps a label off the slanted edges of its tier:
+	// the trapezoid text rectangle is narrower than the band.
+	pyramidTierWidthShare = 0.92
 	// pyramidTopWidthPct is the share of the grid width the top tier spans.
-	pyramidTopWidthPct = 34.0
+	pyramidTopWidthPct = 40.0
 	// pyramidColGapPt is a hairline column gap: the pyramid's side columns
 	// are purely geometric, so real gaps would only distort the tier widths.
 	pyramidColGapPt = 0.01

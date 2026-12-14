@@ -51,7 +51,7 @@ slide's `headline`.
 
 `get_started(task:"brief", template)` returns `template.layout_map` to paste and
 `brand_risks` (text drawn on every slide). `examine_template` adds `kinds[]` per layout
-and `unreached_layouts[]`. `template.layout_labels` (numbered or repeated names, sheet PNG): look, send `examine_template layout_descriptions` once. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
+and `unreached_layouts[]`. `template.layout_labels` (look-alike layouts, sheet PNG, asked once): look, send `examine_template layout_descriptions`. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
 `onboard-template T --layout-map f.json` keeps the entries whose probe slide is
 clean (`stored_layout_map`), so decks need none. Slides of that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
@@ -107,10 +107,10 @@ without rendering, and `analyze_deck_rhythm` accepts the `deck_id`.
   content slides (`dominant_motif`); follow a dense slide (table, grid) with
   a light one (stat, quote, section; `SEMANTIC_RHYTHM_DENSITY` names the
   spot: `evidence.insert_before`).
-- Clear `analyze_deck_rhythm`'s narrative codes, run codes
-  (`break_run`, `break_motif_run`, `motif_dominant`,
+- Clear `analyze_deck_rhythm`'s narrative, run codes
+  (`break_run`, `break_motif_run`, `motif_dominant`, `component_repeated`,
   `continuation_interrupted`) and accent codes (`accent_heavy_slide`,
-  `strong_accent_run`) — RAW_PATH.md lists them.
+  `strong_accent_run`): see RAW_PATH.md.
 - `composition_score < 70` or `longest_run ≥ 3`: change the middle slide's kind,
   not its content.
 

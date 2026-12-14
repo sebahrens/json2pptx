@@ -357,6 +357,9 @@ type Unlabelled struct {
 	// Kind is a Why constant: generic, repeated or contradicted.
 	Kind  string
 	Facts Facts
+	// Primary marks a layout of the deck's own master family, the ones a deck
+	// routes onto.
+	Primary bool
 }
 
 // kindRank orders the defects: a name that misleads before one that says
@@ -378,8 +381,8 @@ func Detect(layouts []types.LayoutMetadata) []Unlabelled {
 			continue
 		}
 		if why, kind := ImproperKind(lm, repeated); why != "" {
-			u := Unlabelled{Layout: lm, Reason: why, Kind: kind, Facts: Measure(lm)}
-			if onPrimary(*lm) {
+			u := Unlabelled{Layout: lm, Reason: why, Kind: kind, Facts: Measure(lm), Primary: onPrimary(*lm)}
+			if u.Primary {
 				primary = append(primary, u)
 			} else {
 				rest = append(rest, u)
@@ -413,6 +416,7 @@ func usable(lm *types.LayoutMetadata) bool {
 // so every surface that reads a hint shows it and `layout` resolves the alias.
 func Apply(layouts []types.LayoutMetadata) {
 	repeated := RepeatedNames(layouts)
+	texts := measuredTexts(layouts, repeated)
 	used := map[string]bool{}
 	for i := range layouts {
 		used[normalName(layouts[i].ID)], used[normalName(layouts[i].Name)] = true, true
@@ -439,7 +443,11 @@ func Apply(layouts []types.LayoutMetadata) {
 			continue
 		}
 		if h.UseSource != SourceVision || h.IntendedUse == "" {
-			h.IntendedUse, h.UseSource = measuredText(lm, kind), SourceMeasured
+			text, ok := texts[lm.ID]
+			if !ok {
+				text = measuredText(lm, kind)
+			}
+			h.IntendedUse, h.UseSource = text, SourceMeasured
 		}
 		if len(h.Aliases) == 0 {
 			if a := Slug(h.IntendedUse, lm.ID, used); a != "" {

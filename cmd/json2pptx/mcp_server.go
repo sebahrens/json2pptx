@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -30,6 +31,10 @@ type mcpConfig struct {
 	cliCaller bool
 	cfg       config.Config
 	cache     *template.MemoryCache
+
+	// labelAskShown records the templates whose layout-labelling ask has gone
+	// out in this process: it is shown once (go-slide-creator-420xj).
+	labelAskShown sync.Map
 
 	// idempotency caches success responses for generate_presentation,
 	// auto_repair, and make_deck so transport-layer retries with the same
@@ -146,6 +151,9 @@ func newServerMCPConfig(cfg config.Config) *mcpConfig {
 // are appended.
 func newMCPServer(mc *mcpConfig, extra ...server.ServerOption) *server.MCPServer {
 	var s *server.MCPServer
+	// Layout descriptions stored in the output folder by an earlier session are
+	// read back from the start (go-slide-creator-420xj).
+	template.RegisterLabelsDir(mc.outputDir)
 	opts := []server.ServerOption{
 		server.WithToolCapabilities(false),
 		// A panicking tool handler becomes a tool error instead of killing the

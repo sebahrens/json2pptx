@@ -20,6 +20,9 @@ const (
 	CodeBreakMotifRun           = "break_motif_run"
 	CodeMotifDominant           = "motif_dominant"
 	CodeContinuationInterrupted = "continuation_interrupted"
+	// CodeComponentRepeated reports one drawn component used on three or more
+	// slides of a deck, adjacent or not (go-slide-creator-amj2v).
+	CodeComponentRepeated = "component_repeated"
 )
 
 const (
@@ -32,6 +35,11 @@ const (
 	// motifDominantMinContent is the fewest content slides a deck needs for a
 	// share to mean anything: two of three is a short deck, not a habit.
 	motifDominantMinContent = 4
+	// componentRepeatMin is the number of slides drawn by one pattern at which
+	// the audience sees the same component again; componentRepeatMinContent is
+	// the fewest content slides a deck needs for that to be a habit.
+	componentRepeatMin        = 3
+	componentRepeatMinContent = 6
 )
 
 // MotifRun is a run of consecutive content slides drawn in one motif. Len
@@ -279,6 +287,8 @@ func motifRecommendations(inputs []Slide, slides []motifSlide, runs []PatternRun
 		})
 	}
 
+	recs = append(recs, componentRepeatRecommendations(inputs, slides, dominant, total)...)
+
 	titles := make([]string, len(inputs))
 	for i, s := range inputs {
 		titles[i] = s.Title
@@ -353,4 +363,46 @@ func suggestMotifBreak(slide Slide) []string {
 	signals := textSignals(slide.Title + " " + slide.Text)
 	preferences := append(contentBreakPreferences(signals), breakPreferences(family)...)
 	return rankBreakPatterns(slide, family, motif, signals, preferences)
+}
+
+// componentRepeatRecommendations reports each pattern that draws three or more
+// slides of a deck whose slides are not already reported as one dominant motif.
+// The rows of an executive summary, a plan and a list are one component to the
+// audience: three of them in a ten-slide deck is the "same slide again" even
+// with other slides between them. The patch names patterns of a different
+// motif for the last slide that repeats it.
+func componentRepeatRecommendations(inputs []Slide, slides []motifSlide, dominant string, total int) []Recommendation {
+	if total < componentRepeatMinContent {
+		return nil
+	}
+	byPattern := map[string][]int{}
+	for i, s := range slides {
+		if !s.content || s.unit != i || inputs[i].PatternName == "" {
+			continue
+		}
+		byPattern[inputs[i].PatternName] = append(byPattern[inputs[i].PatternName], i)
+	}
+	names := make([]string, 0, len(byPattern))
+	for n, at := range byPattern {
+		if len(at) >= componentRepeatMin {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	var recs []Recommendation
+	for _, name := range names {
+		at := byPattern[name]
+		if dominant != "" && motifKey(slideMotif(inputs[at[0]])) == dominant {
+			continue // motif_dominant already says it
+		}
+		last := at[len(at)-1]
+		recs = append(recs, Recommendation{
+			Code:       CodeComponentRepeated,
+			SlideIndex: last,
+			Message: fmt.Sprintf("%d slides (%s) are drawn as the same component (%s) — the deck reads as one repeated slide; redraw slide %d as something else",
+				len(at), slideNumberList(at), name, last+1),
+			RecommendedBreak: suggestMotifBreak(inputs[last]),
+		})
+	}
+	return recs
 }

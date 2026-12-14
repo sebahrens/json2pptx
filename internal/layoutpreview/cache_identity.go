@@ -110,7 +110,7 @@ func currentPreviewCacheIdentityContext(templatePath string, analysis *types.Tem
 	if err != nil {
 		return "", err
 	}
-	rasterHash, err := previewToolIdentity(imageMagickBin())
+	rasterHash, err := previewToolIdentity(rasterizerBin())
 	if err != nil {
 		return "", err
 	}

@@ -187,3 +187,10 @@ func RunImageMagickBounded(ctx context.Context, path string, timeout time.Durati
 	_, stderr, err = runBounded(ctx, toolImageMagick, path, timeout, bin, args...)
 	return stderr, err
 }
+
+// RunPdftoppmBounded is RunImageMagickBounded for a poppler pdftoppm run, the
+// rasterizer to fall back on when ImageMagick cannot read the PDF.
+func RunPdftoppmBounded(ctx context.Context, path string, timeout time.Duration, bin string, args ...string) (stderr string, err error) {
+	_, stderr, err = runBounded(ctx, toolPdftoppm, path, timeout, bin, args...)
+	return stderr, err
+}

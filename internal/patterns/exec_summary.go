@@ -42,6 +42,10 @@ const (
 	execSummarySupportMax    = 200
 	execSummaryBottomLineMax = 160
 
+	execSummaryMarkerNumber = "number"
+	execSummaryMarkerDot    = "dot"
+	execSummaryDotGlyph     = "\u2022"
+
 	execSummaryNumColPct   = 5.0
 	execSummaryLeadColPct  = 45.0
 	execSummaryColGapPt    = 12.0
@@ -112,6 +116,10 @@ type ExecSummaryValues struct {
 type ExecSummaryOverrides struct {
 	TextOverrides
 	Numbered *bool `json:"numbered,omitempty"` // default true
+	// Marker is "number" (default) or "dot": an open list with an accent dot per
+	// point and no rules, which keeps a plain list from reading as the executive
+	// summary (go-slide-creator-amj2v).
+	Marker string `json:"marker,omitempty"`
 	// TakeawayEmphasis styles the bottom-line band: "" (the accent bar), "bar",
 	// "subtle" (5% neutral tint) or "strong" (solid accent).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
@@ -243,6 +251,7 @@ func (e *execSummary) Schema() *Schema {
 			"body_size":         NumberSchema(12, 40).WithDescription("Support text font size in points (default 14; 13 with 5 points)"),
 			"cell_accent_mode":  EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-point accent rotation for the numbers"),
 			"numbered":          BooleanSchema().WithDescription("Show the 1..N number column (default true)"),
+			"marker":            EnumSchema(execSummaryMarkerNumber, execSummaryMarkerDot).WithDescription("number (default) or dot: open list, accent dots, no rules"),
 			"takeaway_emphasis": TakeawayEmphasisSchema(),
 		},
 		nil,
@@ -283,6 +292,9 @@ func (e *execSummary) validate(values, overrides any, cellOverrides map[int]any)
 			if err := validateTakeawayEmphasis(name, ovr.TakeawayEmphasis); err != nil {
 				errs = append(errs, err)
 			}
+			if ovr.Marker != "" && ovr.Marker != execSummaryMarkerNumber && ovr.Marker != execSummaryMarkerDot {
+				errs = append(errs, fmt.Errorf("%s: overrides.marker %q must be %q or %q", name, ovr.Marker, execSummaryMarkerNumber, execSummaryMarkerDot))
+			}
 		}
 	}
 
@@ -308,7 +320,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	n := len(vals.Points)
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	numbered := ovr.Numbered == nil || *ovr.Numbered
-	leadInk := inkOnLight(ctx, "dk2", 4.5)
+	leadInk := execSummaryLeadInk(ctx)
 	areaW, _ := sizingAreaPt(ctx)
 	cols, lay := layoutExecSummary(ctx, vals, ovr)
 	leadSize, supportSize, numSize := lay.leadSize, lay.supportSize, lay.numSize
@@ -316,6 +328,10 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	rowCount := lay.rowCount()
 
 	ruleFill := fillTone{Color: "dk1", Alpha: 30}.fillJSON()
+	dots := ovr.Marker == execSummaryMarkerDot
+	if dots {
+		ruleFill = noFill
+	}
 	rows := make([]jsonschema.GridRowInput, 0, rowCount)
 	for i, p := range vals.Points {
 		if i > 0 {
@@ -341,7 +357,11 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		tallest := leadSize
 		if numbered {
 			tallest = numSize
-			cells = append(cells, execSummaryNumberCell(i, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
+			marker := strconv.Itoa(i + 1)
+			if dots {
+				marker = execSummaryDotGlyph
+			}
+			cells = append(cells, execSummaryNumberCell(marker, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
 		}
 		leadCell := execSummaryLeadCellFor(p, execSummaryStacked(vals), leadSize, supportSize, tallest, leadInk, lay.padPt)
 		applyCellOverride(leadCell, cellOverrides, i, accent, "left", 4)
@@ -416,7 +436,28 @@ func execSummaryOpenGap(ctx ExpandContext, grid *jsonschema.ShapeGridInput) floa
 // the pattern chose instead of a larger one the writer has to shrink below the
 // floor (go-slide-creator-k3eb3). Each step is a pair of scale steps, measured
 // at the size it renders (go-slide-creator-vmdfm).
-var execSummarySteps = [][2]float64{{scaleSubheadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}, {scaleBodyPt, scaleBodyPt}}
+var execSummarySteps = [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleLeadPt, scaleBodyPt}, {execSummaryTightLeadPt, scaleBodyPt}, {scaleSubheadPt, scaleBodyPt}}
+
+// execSummaryTightLeadPt is the lead of the last ladder step: 16pt over the
+// 12pt floor keeps the lead at 1.25x the support or more (go-slide-creator-amj2v),
+// where the old 14 / 12 and 12 / 12 steps set a bold lead barely above, or at,
+// the detail. Off the scale, so the lead is marked a figure (execSummaryLeadFigure).
+// The ladder's very last step, 14 / 12, is reached only when even this does not
+// fit the area: a summary set that tight is refused less often than shown.
+const execSummaryTightLeadPt = 16.0
+
+// execSummaryLadder is the step ladder for a point count and type scale: a
+// compact deck does not grow, so it starts at the tight step; five points skip
+// the largest step.
+func execSummaryLadder(ctx ExpandContext, points int) [][2]float64 {
+	steps := execSummarySteps
+	if !ctx.growsType() {
+		steps = steps[len(steps)-2:]
+	} else if points >= execSummaryMaxPoints {
+		steps = steps[1:]
+	}
+	return steps
+}
 
 // execSummaryGrowSteps are the steps above the ladder, tried largest first:
 // the lead at 18pt over a 14pt support (an 18pt support under presentation).
@@ -507,14 +548,13 @@ const execSummarySupportFeaturedPt = 16.0
 // steps, which the render keeps only for a run marked a figure.
 func execSummarySupportFigure(size float64) bool { return size > scaleSubheadPt && size < scaleLeadPt }
 
-func execSummaryLeadFigure(size float64) bool { return size > scaleLeadPt && size < scaleDisplayPt }
+func execSummaryLeadFigure(size float64) bool {
+	return size > scaleSubheadPt && size != scaleLeadPt && size < scaleDisplayPt
+}
 
 func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64, numbered bool, bottomPt float64) (execSummaryLayout, bool) {
 	areaW, areaH := sizingAreaPt(ctx)
-	steps := execSummarySteps
-	if len(vals.Points) >= execSummaryMaxPoints {
-		steps = steps[1:]
-	}
+	steps := execSummaryLadder(ctx, len(vals.Points))
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		steps = [][2]float64{{ResolveSize(ovr.HeaderSize, steps[0][0]), ResolveSize(ovr.BodySize, steps[0][1])}}
 	}
@@ -643,7 +683,7 @@ func execSummaryGrown(ctx ExpandContext, vals *ExecSummaryValues, cols []float64
 // type and tightest rows: what a refusal reports.
 func execSummaryLeastHeightPt(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64) float64 {
 	areaW, _ := sizingAreaPt(ctx)
-	st := execSummarySteps[len(execSummarySteps)-1]
+	st := execSummarySteps[len(execSummarySteps)-2]
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		st = [2]float64{ResolveSize(ovr.HeaderSize, st[0]), ResolveSize(ovr.BodySize, st[1])}
 	}
@@ -760,13 +800,28 @@ func execSummaryTextCell(paras []textPara, nudge, padPt float64) *jsonschema.Gri
 	}
 }
 
+// execSummaryLeadInk is the lead's colour: dk2 unless dk1 reads darker on the
+// ground, so a bold lead is never paler than the support under it.
+func execSummaryLeadInk(ctx ExpandContext) string {
+	lead := inkOnLight(ctx, "dk2", 4.5)
+	if lead == "dk1" {
+		return lead
+	}
+	r2, ok2 := schemeContrast(ctx, lead, "lt1")
+	r1, ok1 := schemeContrast(ctx, "dk1", "lt1")
+	if ok1 && ok2 && r1 > r2 {
+		return "dk1"
+	}
+	return lead
+}
+
 // execSummaryNumberCell, execSummaryLeadCell and execSummarySupportCell are
 // the row cells, shared by measureExecSummary and Expand so a row is sized on
 // exactly the text it is written with. tallest is the row's largest size,
 // which sets the baseline every cell is nudged to.
-func execSummaryNumberCell(i int, size float64, ink string, padPt float64) *jsonschema.GridCellInput {
+func execSummaryNumberCell(marker string, size float64, ink string, padPt float64) *jsonschema.GridCellInput {
 	return execSummaryTextCell([]textPara{
-		{Content: strconv.Itoa(i + 1), Size: size, Bold: true, Color: ink, Align: "l"},
+		{Content: marker, Size: size, Bold: true, Color: ink, Align: "l"},
 	}, 0, padPt)
 }
 
@@ -904,7 +959,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 		}
 		if numbered {
 			h = math.Max(h, lay.numSize*contentLineHeight+2*defaultShapeInsetTBPt-trim)
-			written = math.Max(written, writtenFitHeightPt(ctx.themeFonts(), execSummaryNumberCell(i, lay.numSize, "dk1", padPt).Shape.Text, colW(0), 0))
+			written = math.Max(written, writtenFitHeightPt(ctx.themeFonts(), execSummaryNumberCell(strconv.Itoa(i+1), lay.numSize, "dk1", padPt).Shape.Text, colW(0), 0))
 		}
 		lay.writtenPt[i] = written
 		lay.rowPt[i] = math.Ceil(math.Max(h, written))

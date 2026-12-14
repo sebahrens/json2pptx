@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/sebahrens/json2pptx/internal/layoutlabel"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -19,12 +21,15 @@ import (
 // (intended_use, intended_use_source, aliases) in the template's metadata
 // sidecar, never in the .pptx. A template that is not a user's file (a shipped
 // template extracted to a temporary folder, or a folder that cannot be
-// written) keeps them in the user cache folder, keyed by the template's hash.
+// written) keeps them in <output folder>/layout-labels, keyed by the template's
+// hash; only a caller with no output folder falls back to the user cache.
 
-// MetadataSourceLabels names the cache-folder source of stored descriptions.
+// MetadataSourceLabels names the output- or cache-folder source of stored
+// descriptions.
 const MetadataSourceLabels = "layout-labels-cache"
 
-// labelsCacheSub is the cache sub-folder holding <template>-<hash>.json files.
+// labelsCacheSub is the sub-folder (of the output or cache folder) holding
+// <template>-<hash>.json files.
 const labelsCacheSub = "layout-labels"
 
 // StoredDescription is one layout's description to store.
@@ -34,13 +39,48 @@ type StoredDescription struct {
 	Alias       string
 }
 
-// labelsCachePath is the cache file for a template, "" when none exists yet
-// (read) or when no cache folder resolves. create makes the path for writing.
-func labelsCachePath(templatePath string, create bool) string {
-	dir := userdirs.CacheSub(labelsCacheSub)
-	if dir == "" {
-		return ""
+// labelDirs are the output folders of this process (RegisterLabelsDir): the
+// descriptions of a template that cannot take a sidecar beside it are kept in
+// <output>/layout-labels, a folder the agent already writes to, and read back
+// from there.
+var labelDirs struct {
+	sync.Mutex
+	dirs []string
+}
+
+// RegisterLabelsDir names an output folder whose layout-labels sub-folder holds
+// descriptions for templates that cannot take a sidecar. Empty is ignored.
+func RegisterLabelsDir(outputDir string) {
+	if strings.TrimSpace(outputDir) == "" {
+		return
 	}
+	abs, err := filepath.Abs(outputDir)
+	if err != nil {
+		return
+	}
+	dir := filepath.Join(abs, labelsCacheSub)
+	labelDirs.Lock()
+	defer labelDirs.Unlock()
+	if !slices.Contains(labelDirs.dirs, dir) {
+		labelDirs.dirs = append(labelDirs.dirs, dir)
+	}
+}
+
+// labelsDirs lists the folders descriptions may live in: the registered output
+// folders, then the user cache folder.
+func labelsDirs() []string {
+	labelDirs.Lock()
+	out := append([]string(nil), labelDirs.dirs...)
+	labelDirs.Unlock()
+	if dir := userdirs.CacheSub(labelsCacheSub); dir != "" {
+		out = append(out, dir)
+	}
+	return out
+}
+
+// labelsFile is the description file of a template in dir, "" when none exists
+// yet (read) or the template cannot be hashed. create makes the path for writing.
+func labelsFile(dir, templatePath string, create bool) string {
 	stem := templateStem(templatePath)
 	if !create {
 		if matches, _ := filepath.Glob(filepath.Join(dir, stem+"-*.json")); len(matches) == 0 {
@@ -60,6 +100,17 @@ func labelsCachePath(templatePath string, create bool) string {
 	return p
 }
 
+// labelsFiles lists the stored description files of a template, nearest first.
+func labelsFiles(templatePath string) []string {
+	var out []string
+	for _, dir := range labelsDirs() {
+		if p := labelsFile(dir, templatePath, false); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // extractedEmbedded reports a template file the CLI extracted from the binary
 // to a throwaway folder (see resolveTemplatePath): nothing written beside it
 // survives the call.
@@ -72,10 +123,18 @@ func extractedEmbedded(templatePath string) bool {
 }
 
 // StoreLayoutDescriptions writes the descriptions into the sidecar beside the
-// template (or the cache folder, see above), merging them into any existing
+// template (or the output / cache folder, see above), merging them into any existing
 // layout_hints entry of the same layout and keeping every other key. It returns
 // the file written.
 func StoreLayoutDescriptions(templatePath string, descs []StoredDescription) (string, error) {
+	return StoreLayoutDescriptionsIn(templatePath, "", descs)
+}
+
+// StoreLayoutDescriptionsIn is StoreLayoutDescriptions with the folder to use
+// when no sidecar fits beside the template: <outputDir>/layout-labels, so the
+// descriptions land where the agent already writes. The user cache folder is the
+// last resort, used only when no output folder is given.
+func StoreLayoutDescriptionsIn(templatePath, outputDir string, descs []StoredDescription) (string, error) {
 	if len(descs) == 0 {
 		return "", nil
 	}
@@ -86,17 +145,29 @@ func StoreLayoutDescriptions(templatePath string, descs []StoredDescription) (st
 			return beside, nil
 		}
 	}
-	cache := labelsCachePath(templatePath, true)
-	if cache == "" {
-		return "", fmt.Errorf("no writable place for the descriptions: the folder beside the template cannot be written and no cache folder resolves")
+	RegisterLabelsDir(outputDir)
+	dir := userdirs.CacheSub(labelsCacheSub)
+	if strings.TrimSpace(outputDir) != "" {
+		abs, err := filepath.Abs(outputDir)
+		if err != nil {
+			return "", err
+		}
+		dir = filepath.Join(abs, labelsCacheSub)
 	}
-	if err := os.MkdirAll(filepath.Dir(cache), 0o755); err != nil {
+	if dir == "" {
+		return "", fmt.Errorf("no writable place for the descriptions: the folder beside the template cannot be written and no output or cache folder resolves")
+	}
+	file := labelsFile(dir, templatePath, true)
+	if file == "" {
+		return "", fmt.Errorf("cannot read the template to key its descriptions")
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	if err := mergeDescriptions(cache, descs); err != nil {
+	if err := mergeDescriptions(file, descs); err != nil {
 		return "", err
 	}
-	return cache, nil
+	return file, nil
 }
 
 // mergeDescriptions merges descs into the metadata document at path.

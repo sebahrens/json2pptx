@@ -142,8 +142,11 @@ const (
 	cycleNodesCounter       = "counter_clockwise"
 
 	cycleNodesLabelPt = scaleSubheadPt
-	cycleNodesBodyPt  = scaleBodyPt
-	cycleNodesFloorPt = scaleBodyPt
+	// cycleNodesGrownMaxPt is the heading step a template that grows type
+	// sets the outside labels at when the rows hold it.
+	cycleNodesGrownMaxPt = 24.0
+	cycleNodesBodyPt     = scaleBodyPt
+	cycleNodesFloorPt    = scaleBodyPt
 
 	// The ring square takes at most this share of the width, so the two label
 	// columns keep 30% each; the legend layout gives the ring a little more.
@@ -493,7 +496,14 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 	// size (14pt to the 12pt floor), then, in the legend, the ring's share of
 	// the width — before any row is left to the writer's autofit shrink.
 	lay.labelSize = shapegrid.EffectiveTextSizePt(ResolveSize(ovr.HeaderSize, cycleNodesLabelPt))
+	writtenLabel := lay.labelSize
 	sizes := []float64{lay.labelSize}
+	if cw, ch := expandContentSize(ctx); ovr.HeaderSize == 0 && ctx.growsType() && cw > 0 && ch > 0 {
+		// Short step labels beside a ring that leaves most of the slide to
+		// them take the lead and heading steps before the subhead step: the
+		// first at which every row still fits is kept.
+		sizes = []float64{cycleNodesGrownMaxPt, scaleLeadPt, lay.labelSize}
+	}
 	if ovr.HeaderSize == 0 && lay.labelSize > cycleNodesFloorPt {
 		sizes = append(sizes, cycleNodesFloorPt)
 	}
@@ -509,6 +519,9 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 			lay.arrange(frac)
 			if lay.mode != cycleNodesLabelsInside {
 				lay.placeRows(ctx, v)
+				if size > writtenLabel && !cycleNodesWordsHold(ctx, v, size, lay.textW-2*cycleNodesLabelInsetPt) {
+					continue
+				}
 			}
 			if over := lay.overflow(); over < bestOver-1e-9 {
 				best, bestOver = lay, over
@@ -553,6 +566,20 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 	}
 
 	return lay, nil
+}
+
+// cycleNodesWordsHold reports whether every word of every step label sets on
+// one line in a label column textW wide at size: a grown step must not break
+// a word that the written step kept whole.
+func cycleNodesWordsHold(ctx ExpandContext, v *CycleNodesValues, size, textW float64) bool {
+	for _, s := range v.Steps {
+		for _, word := range strings.Fields(cycleNodesPlain(s.Label)) {
+			if paragraphLinesIn(ctx.Theme.BodyFont, sizedPara{text: word, sizePt: size, bold: true}, textW) > 1 {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // overflow is how far the fullest side's rows outgrow the height they are
@@ -926,8 +953,8 @@ func (c *cycleNodes) Expand(ctx ExpandContext, values, overrides any, _ map[int]
 		// The number cue: only where the node does not already say it (an
 		// icon node, or a legend row away from its node).
 		if lay.cueW > 0 && (lay.mode == cycleNodesLabelsLegend || cycleNodesStepHasIcon(v.Steps[i])) {
-			places = append(places, ringPlacement{X0: r.cueX0, X1: r.cueX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt,
-				textPara{Content: strconv.Itoa(i + 1), Size: lay.labelSize, Bold: true, Color: paints[i].cueInk}))})
+			places = append(places, ringPlacement{X0: r.cueX0, X1: r.cueX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(markSparseSteps(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt,
+				textPara{Content: strconv.Itoa(i + 1), Size: lay.labelSize, Bold: true, Color: paints[i].cueInk})))})
 		}
 		places = append(places,
 			ringPlacement{X0: r.textX0, X1: r.textX1, Y0: r.y0, Y1: r.y1, Cell: cycleNodesTextCell(cycleNodesLabelText(v.Steps[i], align, lay.labelSize, lay.bodySize))},
@@ -996,7 +1023,7 @@ func cycleNodesLabelText(s CycleNodesStep, align string, labelSize, bodySize flo
 		paras[0].SpaceAfter = cycleNodesLabelSpacePt
 		paras = append(paras, textPara{Content: pptx.ConvertMarkdownEmphasis(d), Size: bodySize, Color: "dk1"})
 	}
-	return ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt, paras...)
+	return markSparseSteps(ringNodeTextJSON(align, "t", cycleNodesLabelInsetPt, paras...))
 }
 
 // cycleNodesTextCell is an unfilled, unoutlined text frame.

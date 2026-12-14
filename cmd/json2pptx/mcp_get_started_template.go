@@ -28,9 +28,10 @@ type getStartedTemplate struct {
 	BrandRisks     []template.BrandRisk `json:"brand_risks,omitempty"`
 	BrandRisksMore int                  `json:"brand_risks_more,omitempty"`
 	BrandRisksUse  string               `json:"brand_risks_use,omitempty"`
-	// LayoutLabels asks the agent to describe the layouts whose names cannot
-	// label them, from a contact sheet of just those layouts
-	// (go-slide-creator-dgxkb).
+	// LayoutLabels asks the agent to describe layouts that measurement cannot
+	// tell apart, from a contact sheet of just those layouts. It is present
+	// once per template and process, and only on a genuine ambiguity
+	// (go-slide-creator-dgxkb, go-slide-creator-420xj).
 	LayoutLabels *layoutLabelAsk `json:"layout_labels,omitempty"`
 }
 
@@ -41,6 +42,7 @@ func (mc *mcpConfig) templateBriefHints(name string) *getStartedTemplate {
 	if name == "" || mc == nil {
 		return nil
 	}
+	template.RegisterLabelsDir(mc.outputDir)
 	path, cleanup, err := resolveTemplatePath(name, mc.templatesDir)
 	if err != nil {
 		return nil
@@ -54,19 +56,38 @@ func (mc *mcpConfig) templateBriefHints(name string) *getStartedTemplate {
 	}
 	if cached, ok := templateHintsCache.Load(key); ok {
 		if h, isHints := cached.(*getStartedTemplate); isHints {
-			return h
+			return mc.askOnce(key, h)
 		}
 	}
-	hints := readTemplateBriefHints(name, path)
+	hints := readTemplateBriefHints(name, path, mc.outputDir)
 	templateHintsCache.Store(key, hints)
-	return hints
+	return mc.askOnce(key, hints)
+}
+
+// askOnce lets the layout-labelling ask through the first time a template's
+// hints are returned and strips it afterwards: an agent that resends a full
+// spec for every validate (a new deck each time) must not meet a 1 KB question
+// 16 times (go-slide-creator-420xj). A hints block left with nothing is nil.
+func (mc *mcpConfig) askOnce(key string, h *getStartedTemplate) *getStartedTemplate {
+	if h == nil || h.LayoutLabels == nil {
+		return h
+	}
+	if _, shown := mc.labelAskShown.LoadOrStore(key, true); !shown {
+		return h
+	}
+	rest := *h
+	rest.LayoutLabels = nil
+	if len(rest.LayoutMap) == 0 && len(rest.BrandRisks) == 0 {
+		return nil
+	}
+	return &rest
 }
 
 // templateHintsCache memoises templateBriefHints per template file version.
 var templateHintsCache sync.Map
 
 // readTemplateBriefHints analyses the template file for its get_started block.
-func readTemplateBriefHints(name, path string) *getStartedTemplate {
+func readTemplateBriefHints(name, path, outDir string) *getStartedTemplate {
 	analysis, err := analyzeAndInstallFonts(path, nil)
 	if err != nil || analysis == nil {
 		return nil
@@ -77,7 +98,7 @@ func readTemplateBriefHints(name, path string) *getStartedTemplate {
 		defer func() { _ = reader.Close() }()
 		fillBrandRiskHint(hints, reader, analysis.Layouts)
 	}
-	hints.LayoutLabels = buildLayoutLabelAsk(name, path, analysis)
+	hints.LayoutLabels = buildLayoutLabelAsk(name, path, outDir, analysis)
 	if len(hints.LayoutMap) == 0 && len(hints.BrandRisks) == 0 && hints.LayoutLabels == nil {
 		return nil
 	}
