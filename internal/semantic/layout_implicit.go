@@ -201,7 +201,7 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 		}
 		implicitLayoutBindings(lm, secondary, named, add)
 	}
-	cat = implicitContentBindings(analysis, subset, primary, cat)
+	cat = implicitContentBindings(analysis, subset, primary, named, cat)
 	cat = implicitClosingBindings(analysis, subset, cat)
 	withBandBottom(analysis, cat)
 	if cat != nil {

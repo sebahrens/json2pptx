@@ -78,7 +78,7 @@ func mainBodies(s implicitShape, n int) ([]types.PlaceholderInfo, bool) {
 // body frame, a chart on a two-body layout and a plain comparison on Two
 // Content render worse than their drawn patterns (docs/TEMPLATE_SPEC.md), so
 // they are not bound.
-func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary func(types.LayoutMetadata) bool, cat slides.KindLayouts) slides.KindLayouts {
+func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary func(types.LayoutMetadata) bool, named bool, cat slides.KindLayouts) slides.KindLayouts {
 	maxRight, maxBottom := layoutsExtent(analysis)
 	pick := func(canonical string, n int, titleBeside bool) (*types.LayoutMetadata, []types.PlaceholderInfo) {
 		return pickPageOfText(analysis, subset, maxRight, maxBottom, canonical, n, titleBeside)
@@ -154,6 +154,12 @@ func implicitContentBindings(analysis *types.TemplateAnalysis, subset, onPrimary
 		// executive_summary stays drawn: the exec-summary pattern sets the
 		// conclusions as numbered statements and a bottom-line band, where this
 		// layout would set them as one bullet list in the body placeholder.
+		// A layout an author names still takes them, and plain_list: the
+		// family listing reads this named catalog (go-slide-creator-0asdh).
+		if named {
+			add("executive_summary", l)
+			add("plain_list", l)
+		}
 		if al, abodies := pick("agenda", 1, true); al != nil {
 			add("agenda", text(entry(al), "body", abodies[0]))
 		} else {
