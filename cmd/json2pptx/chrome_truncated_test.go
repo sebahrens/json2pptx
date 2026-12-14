@@ -11,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-m2tlt: a footer line wider than the template's footer slot
@@ -125,11 +126,10 @@ func chromeTruncatedFindings(findings []patterns.FitFinding) []patterns.FitFindi
 // views of the footer to one another: what validation predicts, what the
 // render reports, and what the slide XML shows.
 func TestChromeTruncatedPreflightMatchesRender(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join("..", "..", "templates", "*.pptx"))
-	if err != nil || len(paths) == 0 {
-		t.Fatalf("no templates: %v", err)
+	paths := testutil.AllPaths()
+	if len(paths) == 0 {
+		t.Fatal("no templates")
 	}
-	sort.Strings(paths)
 	for _, path := range paths {
 		tpl := strings.TrimSuffix(filepath.Base(path), ".pptx")
 		t.Run(tpl, func(t *testing.T) {

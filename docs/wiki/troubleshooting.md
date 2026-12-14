@@ -54,7 +54,7 @@ Back to the [hub](README.md).
 | `TEXT_BELOW_READABLE_MIN` after shared autofit | One overflowing peer can shrink shorter cells at the same original size; the finding identifies the driver and the affected cell | Repair the reported source text or composition. With several drivers, shorten each or change the layout; a single-field character budget cannot promise to fix them all. Already undersized authored text needs its own font-size or layout correction. |
 | `diagram.region_overflow` on grouped values or a callout | Requested text cannot fit clear of other labels within the chart frame at readable size | Reduce series or categories, split the chart, shorten the callout or use fewer annotations, or give it a larger frame. Keep the labels and the chart's evidence legible. |
 | Removing a milestone made roadmap text smaller | Lane height depends on the milestone row | Keep a milestone row, or use the kind's `phases` with fewer deliverables. |
-| Second template: title wraps to three lines | Serif face / capitals eat the budget | Rewrite within `list_slide_kinds fields:["brief"] template:"p-style"` budgets. |
+| Second template: title wraps to three lines | Serif face / capitals eat the budget | Rewrite within `list_slide_kinds fields:["brief"] template:"<second template>"` budgets (a template that is not registered: `template_path`). |
 
 ## Tooling and discovery
 

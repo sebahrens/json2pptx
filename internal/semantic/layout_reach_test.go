@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -12,17 +13,12 @@ import (
 // by a kind, a plain text slide or a named layout; a layout nothing reaches is
 // one an agent can use only as raw JSON (go-slide-creator-5ncpx).
 func TestEveryContentLayoutOfShippedTemplatesIsReachable(t *testing.T) {
-	var paths []string
-	for _, glob := range []string{
-		filepath.Join("..", "..", "templates", "*.pptx"),
-		filepath.Join("..", "..", "tests", "quality", "fixtures", "portability", "templates", "*.pptx"),
-	} {
-		found, err := filepath.Glob(glob)
-		if err != nil {
-			t.Fatal(err)
-		}
-		paths = append(paths, found...)
+	paths := testutil.AllPaths()
+	portability, err := filepath.Glob(filepath.Join("..", "..", "tests", "quality", "fixtures", "portability", "templates", "*.pptx"))
+	if err != nil {
+		t.Fatal(err)
 	}
+	paths = append(paths, portability...)
 	if len(paths) < 12 {
 		t.Fatalf("found %d templates, want the nine shipped and four portability ones", len(paths))
 	}

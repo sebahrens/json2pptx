@@ -2,12 +2,13 @@ package template
 
 import (
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // specCheckNames reads the check names from the first column of the checks
@@ -78,9 +79,9 @@ var findingOnlyCheckNames = []string{
 // Each TEMPLATE_SPEC check row maps one-to-one to a check name the code emits
 // (go-slide-creator-vt3sm).
 func TestTemplateSpecChecksTableMatchesCode(t *testing.T) {
-	files, err := filepath.Glob("../../templates/*.pptx")
-	if err != nil || len(files) == 0 {
-		t.Fatalf("no templates found: %v", err)
+	files := testutil.AllPaths()
+	if len(files) == 0 {
+		t.Fatal("no templates found")
 	}
 	observed := map[string]bool{}
 	for _, f := range files {

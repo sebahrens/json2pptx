@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 805db18d9a52b121 warnings=[]
+exemplar	validate=ok expand=grid 6172780f982fd174 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 6172780f982fd174 warnings=[]
 zero-values	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values-nil/validate	ERR framework-grid: values must be *FrameworkGridValues, got <nil>
 values-nil/expand	expand-err ERR framework-grid: values must be *FrameworkGridValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR framework-grid: overrides must be *Framew
 overrides-struct/validate	ok
 overrides-struct/expand	expand-err ERR framework-grid: overrides must be *FrameworkGridOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid 805db18d9a52b121 warnings=[]
+overrides-typed-nil/expand	grid 6172780f982fd174 warnings=[]
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR framework-grid: overrides must be *FrameworkGridOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR framework-grid: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 805db18d9a52b121 warnings=[]
+cell-overrides-string/expand	grid 6172780f982fd174 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"framework-grid","path":"cell_overrides[0]","code":"unknown_key","message":"framework-grid: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 805db18d9a52b121 warnings=[]
+cell-overrides-struct/expand	grid 6172780f982fd174 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"framework-grid","path":"cell_overrides[999]","code":"out_of_range","message":"framework-grid: cell_overrides key 999 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 805db18d9a52b121 warnings=[]
+cell-overrides-far-index/expand	grid 6172780f982fd174 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"framework-grid","path":"cell_overrides[-1]","code":"out_of_range","message":"framework-grid: cell_overrides key -1 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 805db18d9a52b121 warnings=[]
+cell-overrides-neg-index/expand	grid 6172780f982fd174 warnings=[]
 values.rows/delete	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values.rows/null	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 0 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
 values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
@@ -42,14 +42,14 @@ values.rows/empty-array	validate=VE {"pattern":"framework-grid","path":"rows","c
 values.rows/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
 values.rows/bogus-enum	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type []patterns.FrameworkGridRow
 values.rows/repeat-1	validate=VE {"pattern":"framework-grid","path":"rows","code":"min_items","message":"framework-grid: rows must contain at least 2 items, got 1 (hint: a single row of cards is a card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"rows"}}} src="" authored=false
-values.rows/repeat-2	validate=ok expand=grid 303406f5a8cb7020 warnings=[]
-values.rows/repeat-3	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-values.rows/repeat-5	validate=ok expand=grid 6399c575dea95b47 warnings=[]
+values.rows/repeat-2	validate=ok expand=grid bb5f5cba10d648e5 warnings=[]
+values.rows/repeat-3	validate=ok expand=grid 6172780f982fd174 warnings=[]
+values.rows/repeat-5	validate=ok expand=grid 4f15538286539e09 warnings=[]
 values.rows/repeat-7	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 7 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-9	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 9 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-13	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 13 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"framework-grid","path":"rows","code":"max_items","message":"framework-grid: rows must contain at most 6 items, got 25 (hint: merge dimensions or split the framework across two slides)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"rows"}}} src="" authored=false
-values.rows[0]/delete	validate=ok expand=grid 139371c77a3f8a23 warnings=[]
+values.rows[0]/delete	validate=ok expand=grid 88382a32c90782f2 warnings=[]
 values.rows[0]/null	validate=VE {"pattern":"framework-grid","path":"rows[0].label","code":"required","message":"framework-grid: rows[0].label is required","fix":{"kind":"provide_value","params":{"path":"rows[0].label"}}} src="" authored=false || VE {"pattern":"framework-grid","path":"rows[0].cards","code":"min_items","message":"framework-grid: rows[0].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[0].cards"}}} src="" authored=false
 values.rows[0]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
 values.rows[0]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
@@ -127,7 +127,7 @@ values.rows[0].label/bool	decode: json: cannot unmarshal bool into Go struct fie
 values.rows[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridRow.rows.label of type string
 values.rows[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridRow.rows.label of type string
 values.rows[0].label/bogus-enum	validate=ok
-values.rows[1]/delete	validate=ok expand=grid 79a8923365025b20 warnings=[]
+values.rows[1]/delete	validate=ok expand=grid cf6394c532cbca45 warnings=[]
 values.rows[1]/null	validate=VE {"pattern":"framework-grid","path":"rows[1].label","code":"required","message":"framework-grid: rows[1].label is required","fix":{"kind":"provide_value","params":{"path":"rows[1].label"}}} src="" authored=false || VE {"pattern":"framework-grid","path":"rows[1].cards","code":"min_items","message":"framework-grid: rows[1].cards must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"rows[1].cards"}}} src="" authored=false
 values.rows[1]/empty-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
 values.rows[1]/blank-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridValues.rows of type patterns.FrameworkGridRow
@@ -244,9 +244,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid b799765d14d1fb3e warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 8216989235862cc4 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 6172780f982fd174 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid a7eccfca18c1e21e warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 439f6fc742867287 warnings=[]
 overrides.label_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.label_width_pct of type float64
 overrides.label_width_pct/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.label_width_pct of type float64
 overrides.label_width_pct/num-neg	validate=VE {"pattern":"framework-grid","path":"overrides.label_width_pct","code":"out_of_range","message":"framework-grid: overrides.label_width_pct must be 10–35, got -1","fix":{"kind":"replace_value","params":{"max":35,"min":10,"path":"overrides.label_width_pct"}}} src="" authored=false
@@ -273,9 +273,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 805db18d9a52b121 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 6172780f982fd174 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 6172780f982fd174 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 6172780f982fd174 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"framework-grid","path":"overrides.style","code":"invalid_enum","message":"framework-grid: overrides.style must be one of tabs, open, tiles; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"framework-grid","path":"overrides.style","code":"invalid_enum","message":"framework-grid: overrides.style must be one of tabs, open, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field FrameworkGridOverrides.style of type string
@@ -289,9 +289,9 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field F
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.style of type string
-overrides.style/enum-tabs	validate=ok expand=grid 805db18d9a52b121 warnings=[]
-overrides.style/enum-open	validate=ok expand=grid 504ce52404e97bd2 warnings=[]
-overrides.style/enum-tiles	validate=ok expand=grid ab940f1db5d2eb80 warnings=[]
+overrides.style/enum-tabs	validate=ok expand=grid 6172780f982fd174 warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 387e7aeb0bdbfeba warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid 73ae35d4777aef68 warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/num-neg	validate=VE {"pattern":"framework-grid","path":"overrides.title_size","code":"out_of_range","message":"framework-grid: overrides.title_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.title_size"}}} src="" authored=false
@@ -305,45 +305,45 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
-cell-expand.all[0]	validate=ok expand=grid fd17108ba2ca6d85 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 79b57feab5e4033e warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 26a279bfcf38eca7 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid b336c68cd17304ee warnings=[]
-cell-expand.all[4]	validate=ok expand=grid d7fdc90a056b0965 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 5ce1458998a91187 warnings=[]
-cell-expand.all[6]	validate=ok expand=grid 417415a086181854 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid b9c4647144a086ed warnings=[]
-cell-expand.all[8]	validate=ok expand=grid 30d09eb98fe67e3c warnings=[]
-cell-expand.all[9]	validate=ok expand=grid 8d7c03115b206321 warnings=[]
-cell-expand.all[10]	validate=ok expand=grid b3abe701bbb1866a warnings=[]
+cell-expand.all[0]	validate=ok expand=grid e67130d2f7e46fed warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 164b6a924a02d5ca warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 98f5c2df575d4944 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid b77ab07b60fdc309 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 8ce13770ce2ebd0d warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 68bc2d8c15cd6dba warnings=[]
+cell-expand.all[6]	validate=ok expand=grid 8c93c86963362057 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid f8211159ffafcfd2 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid 252feaa9ccb09713 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid b7855ff2f033f5fc warnings=[]
+cell-expand.all[10]	validate=ok expand=grid 1e456a492d001723 warnings=[]
 cell-expand.all[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 44766856c41a6382 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid a2f7c963711a9e4f warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 71e7a579fed9d2e6 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 08c5cb6028137dc9 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid dcce92e7b0d79a58 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 58fd2d81499e455c warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid c5226d09ad3d7d1c warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid 341980d10b105ee2 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid 993d869f6bd09b90 warnings=[]
-cell-expand.bar[9]	validate=ok expand=grid bf47b5dd2921a2a3 warnings=[]
-cell-expand.bar[10]	validate=ok expand=grid f6bcc1375683fcf2 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 175eef857d68cfbd warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 8afae5d9244f34fa warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 36da79f4d92c46eb warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 0e120aeb56882771 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 532031b0c0f5f0d6 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 7ab2484845087400 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 7d3b284d7e06c5e3 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 7f9888d8b9c13133 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 3212ab9631edc651 warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 46e86b50a577d4d5 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 52029a846e0b7c2d warnings=[]
 cell-expand.bar[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 915ba3ae3da87ce7 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid ae6a36dcfa828d2c warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 8dfafd7351c7ae12 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid bb2702dbf30a0978 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid 6bbea1f9a175959a warnings=[]
-cell-expand.text[5]	validate=ok expand=grid 033b9dd5c54d0b25 warnings=[]
-cell-expand.text[6]	validate=ok expand=grid 0b6affd8e6667ca5 warnings=[]
-cell-expand.text[7]	validate=ok expand=grid 89b7c2b13eea48f5 warnings=[]
-cell-expand.text[8]	validate=ok expand=grid 08b3ef63dc40d610 warnings=[]
-cell-expand.text[9]	validate=ok expand=grid 7b3d0c65791ff95a warnings=[]
-cell-expand.text[10]	validate=ok expand=grid 094bf85866115a86 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 7722ba676cc2baa9 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 52e1ca312ccccb39 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 3f3cd0fd9b05bef8 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 0ed4ec2885f92b44 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 07721d475d6c69aa warnings=[]
+cell-expand.text[5]	validate=ok expand=grid aec38d58e2a5c794 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid d6dc989fb0246a9e warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 6ef06182d90a2fc5 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid c3600c75a648566c warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 4eb214f2a69be7a0 warnings=[]
+cell-expand.text[10]	validate=ok expand=grid 7e63eada6bb53293 warnings=[]
 cell-expand.text[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.text[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.text[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false

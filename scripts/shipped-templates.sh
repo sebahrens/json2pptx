@@ -11,6 +11,15 @@
 #   scripts/shipped-templates.sh --stage <dir>   copy shipped .pptx + previews/<name> into <dir>
 #   scripts/shipped-templates.sh --check <dir>   fail if <dir> holds any template (or
 #                                                preview dir) not in the list, or lacks one
+#   scripts/shipped-templates.sh --tier core     print the templates the cross-template test
+#                                                matrices and the determinism goldens cover
+#                                                (also: smoke, all). CI steps, the rebaseline
+#                                                script and the Makefile read the list here;
+#                                                the classification itself is
+#                                                builtinTemplateCoverage in
+#                                                internal/testutil/templates.go, and a test
+#                                                keeps this output equal to it
+#   scripts/shipped-templates.sh --smoke-template  the one core template a CI smoke step renders
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,6 +30,24 @@ shipped_names() {
   names="$(awk '/^\/\/go:embed / { for (i = 2; i <= NF; i++) if ($i ~ /\.pptx$/) { sub(/\.pptx$/, "", $i); print $i } }' "$EMBED_GO" | sort -u)"
   if [[ -z "$names" ]]; then
     echo "ERROR: no .pptx entries found in the //go:embed directive of $EMBED_GO" >&2
+    exit 1
+  fi
+  printf '%s\n' "$names"
+}
+
+# tier_names prints the names of one coverage tier, from the classification in
+# internal/testutil/templates.go (lines of the form  "name": {tier: TierCore}).
+tier_names() {
+  local tier="$1" names
+  case "$tier" in
+    core)  tier=TierCore ;;
+    smoke) tier=TierSmoke ;;
+    all)   tier='Tier(Core|Smoke)' ;;
+    *)     echo "usage: $0 --tier core|smoke|all" >&2; exit 2 ;;
+  esac
+  names="$(sed -nE "s/^[[:space:]]*\"([a-z0-9-]+)\":[[:space:]]*\{tier: ${tier}[,}].*/\1/p" "$ROOT/internal/testutil/templates.go" | sort -u)"
+  if [[ -z "$names" ]]; then
+    echo "ERROR: no $tier entries found in internal/testutil/templates.go" >&2
     exit 1
   fi
   printf '%s\n' "$names"
@@ -85,7 +112,9 @@ SHIPPED="$(shipped_names)"
 
 case "${1:-}" in
   "")      printf '%s\n' "$SHIPPED" ;;
+  --tier)  tier_names "${2:?--tier needs core, smoke or all}" ;;
+  --smoke-template) echo midnight-blue ;;
   --stage) stage "${2:?--stage needs a destination dir}" ;;
   --check) check "${2:?--check needs a staging dir}" ;;
-  *)       echo "usage: $0 [--stage <dir> | --check <dir>]" >&2; exit 2 ;;
+  *)       echo "usage: $0 [--stage <dir> | --check <dir> | --tier core|smoke|all | --smoke-template]" >&2; exit 2 ;;
 esac

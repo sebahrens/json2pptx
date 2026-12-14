@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid c1364b00745a54c0
-exemplar+empty-overrides	validate=ok expand=grid c1364b00745a54c0
+exemplar	validate=ok expand=grid 395aef72668ae462
+exemplar+empty-overrides	validate=ok expand=grid 395aef72668ae462
 zero-values	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values': missing property 'employees'"} src="" authored=false
 values-nil/validate	ERR talent-nine-box: values must be an object
 values-nil/expand	expand-err ERR talent-nine-box: values must be an object
@@ -41,15 +41,15 @@ values.employees/bool	validate=VE {"pattern":"talent-nine-box","path":"values","
 values.employees/empty-array	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees': minItems: got 0, want 1"} src="" authored=false
 values.employees/empty-object	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees': got object, want array"} src="" authored=false
 values.employees/bogus-enum	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees': got string, want array"} src="" authored=false
-values.employees/repeat-1	validate=ok expand=grid 95b4c09d4f512a3c
-values.employees/repeat-2	validate=ok expand=grid c1364b00745a54c0
-values.employees/repeat-3	validate=ok expand=grid 14d6ab0d1b084ea3
-values.employees/repeat-5	validate=ok expand=grid 1353b4c8c9261f87
-values.employees/repeat-7	validate=ok expand=grid 5028d3a22a409915
-values.employees/repeat-9	validate=ok expand=grid ef7ddda75d78204b
+values.employees/repeat-1	validate=ok expand=grid f49e0260e482274e
+values.employees/repeat-2	validate=ok expand=grid 395aef72668ae462
+values.employees/repeat-3	validate=ok expand=grid a0d4063813adcb42
+values.employees/repeat-5	validate=ok expand=grid 4ba032410cb35d3c
+values.employees/repeat-7	validate=ok expand=grid 1dfb7b79bac3c110
+values.employees/repeat-9	validate=ok expand=grid c7c9f4f3a6a10cbf
 values.employees/repeat-13	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees': maxItems: got 13, want 12"} src="" authored=false
 values.employees/repeat-25	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees': maxItems: got 25, want 12"} src="" authored=false
-values.employees[0]/delete	validate=ok expand=grid 02d58427f8b99235
+values.employees[0]/delete	validate=ok expand=grid d74b4d3918bbc896
 values.employees[0]/null	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/0': got null, want object"} src="" authored=false
 values.employees[0]/empty-string	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/0': got string, want object"} src="" authored=false
 values.employees[0]/blank-string	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/0': got string, want object"} src="" authored=false
@@ -105,7 +105,7 @@ values.employees[0].potential/bool	validate=VE {"pattern":"talent-nine-box","pat
 values.employees[0].potential/empty-array	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/0/potential': got array, want string"} src="" authored=false
 values.employees[0].potential/empty-object	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/0/potential': got object, want string"} src="" authored=false
 values.employees[0].potential/bogus-enum	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/0/potential': value must be one of 'low', 'medium', 'high'"} src="" authored=false
-values.employees[1]/delete	validate=ok expand=grid 95b4c09d4f512a3c
+values.employees[1]/delete	validate=ok expand=grid f49e0260e482274e
 values.employees[1]/null	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/1': got null, want object"} src="" authored=false
 values.employees[1]/empty-string	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/1': got string, want object"} src="" authored=false
 values.employees[1]/blank-string	validate=VE {"pattern":"talent-nine-box","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/talent-nine-box#'\n- at '/values/employees/1': got string, want object"} src="" authored=false

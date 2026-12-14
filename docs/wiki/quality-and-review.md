@@ -114,7 +114,7 @@ use an intentional family change to serve the argument.
   capitals on `modern-template` / `blue-corporate`.
 - **A pale second series** on a line chart on some templates; check the data
   palette on the second render.
-- **Row highlight and column tint sharing a hue** on `p-style` status boards.
+- **Row highlight and column tint sharing a hue** on a template with close accents (status boards).
 - **Screenshot detail legibility.** Area share is measurable; the size of
   evidence inside the image still needs inspection.
 - **Unlabelled diagram shapes.** A `shape_grid` ellipse or diamond with no
@@ -136,8 +136,9 @@ use an intentional family change to serve the argument.
 
 ## The second-template pass
 
-Render the final `deck_id` with `template: "p-style"` (when present) or
-another shipped template without touching the content. What breaks is
+Render the final `deck_id` with a second template whose font, title width or
+accents differ from the first, without touching the content (its own budgets:
+`list_slide_kinds fields:["brief"] template:"<name>"`). What breaks is
 information: a title budget, a table that needed the compact pitch, chrome
 that no longer fits. Fix the spec so it holds on both; do not fork a
 per-template copy. Look at every slide again — the journey runs found a

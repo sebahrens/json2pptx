@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -45,13 +46,15 @@ func runSemanticKinds() error {
 	jsonOutput := fs.Bool("json", false, "Output as JSON")
 	templateName := fs.String("template", "", "Measure the title, subtitle and takeaway budgets on this template (default: the tightest across the shipped templates)")
 	templatesDir := fs.String("templates-dir", "", "Directory holding the template (default: the standard search path)")
+	templatePath := fs.String("template-path", "", "Measure the budgets on this local .pptx/.potx instead of a registered template (relative to the current directory); not with --template")
 	fs.Usage = func() {
 		out := fs.Output()
-		fmt.Fprintf(out, "Usage: json2pptx semantic kinds [<kind>] [--template <name>] [--format json]\n\n")
+		fmt.Fprintf(out, "Usage: json2pptx semantic kinds [<kind>] [--template <name> | --template-path <file>] [--format json]\n\n")
 		fmt.Fprintf(out, "List the DeckSpec slide kinds, or describe one.\n\n")
 		fmt.Fprintf(out, "  json2pptx semantic kinds                 every kind with a one-line summary (small: ~3 KB)\n")
 		fmt.Fprintf(out, "  json2pptx semantic kinds kpi_snapshot    fields, budgets and a copy-ready example (small: 2-5 KB)\n")
 		fmt.Fprintf(out, "  json2pptx semantic kinds closing --template midnight-blue   budgets measured on that template\n")
+		fmt.Fprintf(out, "  json2pptx semantic kinds closing --template-path ./brand.pptx   the same on a template that is not registered\n")
 		fmt.Fprintf(out, "  json2pptx semantic kinds kpi_snapshot --format json\n\n")
 		fmt.Fprintf(out, "Same catalogue as the list_slide_kinds MCP tool. The full JSON Schema is\n")
 		fmt.Fprintf(out, "'json2pptx semantic schema' (large: ~170 KB).\n\n")
@@ -77,8 +80,21 @@ func runSemanticKinds() error {
 	}
 	// The template is checked whether or not a kind is named: an unknown
 	// --template beside the bare catalogue is an error, not ignored.
+	if *templateName != "" && *templatePath != "" {
+		return cliInvalidArg("semantic kinds: --template and --template-path are exclusive: pass one")
+	}
 	if *templateName != "" {
 		args["template"] = *templateName
+	}
+	if *templatePath != "" {
+		abs, err := filepath.Abs(*templatePath)
+		if err != nil {
+			return cliInvalidArg("semantic kinds: --template-path %q: %v", *templatePath, err)
+		}
+		// The file is read from where it is: the MCP handler wants it inside
+		// its base_dir, so the directory of the file is the base.
+		args["template_path"] = filepath.Base(abs)
+		args["base_dir"] = filepath.Dir(abs)
 	}
 	result, err := (&mcpConfig{templatesDir: *templatesDir, cache: newBudgetTemplateCache()}).handleListSlideKinds(context.Background(), mcpRequestWithArgs(args))
 	if err != nil {

@@ -13,7 +13,7 @@ Proposals, pitches, commercial / operational due diligence, information
 memoranda, investment-committee papers, 100-day plans. The worked deck is a
 four-week commercial due diligence proposal to a private-equity fund:
 [`examples/semantic/playbooks/deals-cdd-proposal.yaml`](https://github.com/sebahrens/json2pptx/blob/main/examples/semantic/playbooks/deals-cdd-proposal.yaml)
-(12 slides, authored on `p-style`, cross-rendered on `blue-corporate`). Back to
+(12 slides, `midnight-blue`, cross-rendered on `blue-corporate`). Back to
 the [hub](README.md).
 
 ## Audience and the ask
@@ -117,9 +117,10 @@ the pyramid with the answer in slide 2.
 2. The recommended scope is visibly marked (badge or fill) on the matrix *and*
    named in the comparison title.
 3. Fees and days reconcile to the total row; the total appears in the title.
-4. Title length: p-style's serif face wraps at about 60 characters; a title
-   that fits on `p-style` may still wrap to two lines of capitals on
-   `blue-corporate` and crowd the body — check the second render.
+4. Title length: a title that fits on the first template may still wrap to
+   two lines of capitals on `blue-corporate` and crowd the body; read the
+   second template's title budget (`list_slide_kinds fields:["brief"]
+   template:"blue-corporate"`) and check the second render.
 5. Footer: client label + date fit on one line on both templates.
 
 ## Render

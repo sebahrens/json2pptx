@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 730eb9047658bea8 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 730eb9047658bea8 warnings=[]
+exemplar	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
 zero-values	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 0 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values-nil/validate	ERR capability-heatmap: values must be *CapabilityHeatmapValues, got <nil>
 values-nil/expand	expand-err ERR capability-heatmap: values must be *CapabilityHeatmapValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR capability-heatmap: overrides must be *Ca
 overrides-struct/validate	ok
 overrides-struct/expand	expand-err ERR capability-heatmap: overrides must be *CapabilityHeatmapOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid 730eb9047658bea8 warnings=[]
+overrides-typed-nil/expand	grid 9f9dab007b9e3aaf warnings=[]
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR capability-heatmap: overrides must be *CapabilityHeatmapOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR capability-heatmap: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 730eb9047658bea8 warnings=[]
+cell-overrides-string/expand	grid 9f9dab007b9e3aaf warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"capability-heatmap","path":"cell_overrides[0]","code":"unknown_key","message":"capability-heatmap: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 730eb9047658bea8 warnings=[]
+cell-overrides-struct/expand	grid 9f9dab007b9e3aaf warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"capability-heatmap","path":"cell_overrides[999]","code":"out_of_range","message":"capability-heatmap: cell_overrides key 999 out of range [0,14] (indices: headers 0..N-1, then each column's cells top to bottom)","fix":{"kind":"replace_value","params":{"max":14,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 730eb9047658bea8 warnings=[]
+cell-overrides-far-index/expand	grid 9f9dab007b9e3aaf warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"capability-heatmap","path":"cell_overrides[-1]","code":"out_of_range","message":"capability-heatmap: cell_overrides key -1 out of range [0,14] (indices: headers 0..N-1, then each column's cells top to bottom)","fix":{"kind":"replace_value","params":{"max":14,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 730eb9047658bea8 warnings=[]
+cell-overrides-neg-index/expand	grid 9f9dab007b9e3aaf warnings=[]
 values.columns/delete	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values.columns/null	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 0 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values.columns/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
@@ -43,13 +43,13 @@ values.columns/empty-object	decode: json: cannot unmarshal object into Go struct
 values.columns/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type []patterns.CapabilityHeatmapColumn
 values.columns/repeat-1	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 1 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
 values.columns/repeat-2	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"min_items","message":"capability-heatmap: columns must contain at least 3 items, got 2 (hint: use table-highlight or card-grid for fewer groups)","fix":{"kind":"add_items","params":{"min_items":3,"path":"columns"}}} src="" authored=false
-values.columns/repeat-3	validate=ok expand=grid 2262be2385b63c43 warnings=[]
-values.columns/repeat-5	validate=ok expand=grid b1651a8b897c69aa warnings=[]
-values.columns/repeat-7	validate=ok expand=grid e699f93716bfdc94 warnings=[]
+values.columns/repeat-3	validate=ok expand=grid 82ebc574a3cba08f warnings=[]
+values.columns/repeat-5	validate=ok expand=grid eb3291c44db0e77f warnings=[]
+values.columns/repeat-7	validate=ok expand=grid dbc5e019b1ab0a9d warnings=[]
 values.columns/repeat-9	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"max_items","message":"capability-heatmap: columns must contain at most 8 items, got 9 (hint: split the functions across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"columns"}}} src="" authored=false
 values.columns/repeat-13	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"max_items","message":"capability-heatmap: columns must contain at most 8 items, got 13 (hint: split the functions across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"columns"}}} src="" authored=false
 values.columns/repeat-25	validate=VE {"pattern":"capability-heatmap","path":"columns","code":"max_items","message":"capability-heatmap: columns must contain at most 8 items, got 25 (hint: split the functions across two slides)","fix":{"kind":"reduce_items","params":{"max_items":8,"path":"columns"}}} src="" authored=false
-values.columns[0]/delete	validate=ok expand=grid bc7d14abe6f3dcd1 warnings=[]
+values.columns[0]/delete	validate=ok expand=grid b955de9bef6d565d warnings=[]
 values.columns[0]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[0].header","code":"required","message":"capability-heatmap: columns[0].header is required","fix":{"kind":"provide_value","params":{"path":"columns[0].header"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells","code":"min_items","message":"capability-heatmap: columns[0].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[0].cells"}}} src="" authored=false
 values.columns[0]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
 values.columns[0]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
@@ -127,7 +127,7 @@ values.columns[0].header/bool	decode: json: cannot unmarshal bool into Go struct
 values.columns[0].header/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapColumn.columns.header of type string
 values.columns[0].header/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapColumn.columns.header of type string
 values.columns[0].header/bogus-enum	validate=ok
-values.columns[1]/delete	validate=ok expand=grid f627ab0511278b2e warnings=[]
+values.columns[1]/delete	validate=ok expand=grid 0e3e1e1389df3692 warnings=[]
 values.columns[1]/null	validate=VE {"pattern":"capability-heatmap","path":"columns[1].header","code":"required","message":"capability-heatmap: columns[1].header is required","fix":{"kind":"provide_value","params":{"path":"columns[1].header"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells","code":"min_items","message":"capability-heatmap: columns[1].cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"columns[1].cells"}}} src="" authored=false
 values.columns[1]/empty-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
 values.columns[1]/blank-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.columns of type patterns.CapabilityHeatmapColumn
@@ -221,7 +221,7 @@ values.tiers/empty-object	decode: json: cannot unmarshal object into Go struct f
 values.tiers/bogus-enum	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapValues.tiers of type []patterns.CapabilityHeatmapTier
 values.tiers/repeat-1	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"min_items","message":"capability-heatmap: tiers must contain at least 2 items, got 1 (hint: a single tier carries no rating — use card-grid)","fix":{"kind":"add_items","params":{"min_items":2,"path":"tiers"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[0].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[0].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[2].tier must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[0].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[1].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[2].tier must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[1].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[2].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[2].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[2].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[1].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[1].tier must be 0–0, got 1","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[3].cells[1].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[2].tier must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"columns[3].cells[2].tier"}}} src="" authored=false
 values.tiers/repeat-2	validate=VE {"pattern":"capability-heatmap","path":"columns[0].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[0].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[0].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[1].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[1].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[1].cells[2].tier"}}} src="" authored=false || VE {"pattern":"capability-heatmap","path":"columns[3].cells[2].tier","code":"out_of_range","message":"capability-heatmap: columns[3].cells[2].tier must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"columns[3].cells[2].tier"}}} src="" authored=false
-values.tiers/repeat-3	validate=ok expand=grid 730eb9047658bea8 warnings=[]
+values.tiers/repeat-3	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
 values.tiers/repeat-5	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 5 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
 values.tiers/repeat-7	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 7 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
 values.tiers/repeat-9	validate=VE {"pattern":"capability-heatmap","path":"tiers","code":"max_items","message":"capability-heatmap: tiers must contain at most 4 items, got 9 (hint: merge adjacent levels; more than four fills stop reading as a scale)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"tiers"}}} src="" authored=false
@@ -350,8 +350,8 @@ overrides.header_fill/false	decode: json: cannot unmarshal bool into Go struct f
 overrides.header_fill/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_fill of type string
 overrides.header_fill/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.header_fill of type string
 overrides.header_fill/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_fill of type string
-overrides.header_fill/enum-neutral	validate=ok expand=grid 730eb9047658bea8 warnings=[]
-overrides.header_fill/enum-accent	validate=ok expand=grid 6b37a010b6ac78d4 warnings=[]
+overrides.header_fill/enum-neutral	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
+overrides.header_fill/enum-accent	validate=ok expand=grid 15b5c74f62d8043b warnings=[]
 overrides.header_shape/bogus	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_shape","code":"invalid_enum","message":"capability-heatmap: overrides.header_shape must be one of homePlate, rect; got \"bogus\"","fix":{"kind":"use_one_of","params":{"allowed":["homePlate","rect"],"path":"overrides.header_shape"}}} src="" authored=false
 overrides.header_shape/long-string	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_shape","code":"invalid_enum","message":"capability-heatmap: overrides.header_shape must be one of homePlate, rect; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"","fix":{"kind":"use_one_of","params":{"allowed":["homePlate","rect"],"path":"overrides.header_shape"}}} src="" authored=false
 overrides.header_shape/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.header_shape of type string
@@ -365,8 +365,8 @@ overrides.header_shape/false	decode: json: cannot unmarshal bool into Go struct 
 overrides.header_shape/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_shape of type string
 overrides.header_shape/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.header_shape of type string
 overrides.header_shape/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.header_shape of type string
-overrides.header_shape/enum-homePlate	validate=ok expand=grid 730eb9047658bea8 warnings=[]
-overrides.header_shape/enum-rect	validate=ok expand=grid b56cbb80ab59c2ea warnings=[]
+overrides.header_shape/enum-homePlate	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
+overrides.header_shape/enum-rect	validate=ok expand=grid 2aa3693d718d40eb warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"capability-heatmap","path":"overrides.header_size","code":"out_of_range","message":"capability-heatmap: overrides.header_size must be 12–40, got -1","fix":{"kind":"replace_value","params":{"max":40,"min":12,"path":"overrides.header_size"}}} src="" authored=false
@@ -393,9 +393,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 730eb9047658bea8 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 730eb9047658bea8 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 730eb9047658bea8 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
 overrides.show_legend/bogus	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides.show_legend/long-string	decode: json: cannot unmarshal string into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides.show_legend/num-neg	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
@@ -409,48 +409,48 @@ overrides.show_legend/false	validate=ok
 overrides.show_legend/empty-array	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides.show_legend/empty-object	decode: json: cannot unmarshal object into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
-cell-expand.all[0]	validate=ok expand=grid 4d8964d22e90993b warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 7bb96e88024465d8 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid fdb0001a3b605d1d warnings=[]
-cell-expand.all[3]	validate=ok expand=grid be6f07cae9d9b4d6 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid b4680b0910fbc4b9 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 10b62e8f22b15767 warnings=[]
-cell-expand.all[6]	validate=ok expand=grid d5872946da4d4035 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid c9e8755fa1fe2675 warnings=[]
-cell-expand.all[8]	validate=ok expand=grid 469a0f1cf9bf07bd warnings=[]
-cell-expand.all[9]	validate=ok expand=grid 1f940ca65146892c warnings=[]
-cell-expand.all[10]	validate=ok expand=grid 12cc28d836eee000 warnings=[]
-cell-expand.all[11]	validate=ok expand=grid 862c311e4b68527f warnings=[]
-cell-expand.all[12]	validate=ok expand=grid d1dedfafc93e6fae warnings=[]
-cell-expand.all[13]	validate=ok expand=grid 8d2ebbe4efa95a76 warnings=[]
-cell-expand.bar[0]	validate=ok expand=grid ea48a174b8553dfe warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid a71d7a7c9003c04d warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 27d49ca8c5280b7e warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid baf28b1622b127b3 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid bb7b2b2fe852458b warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 2ffb242a88c619dd warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid b4959094616f2e28 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid 129927b003e80809 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid b1e57786d61fbb39 warnings=[]
-cell-expand.bar[9]	validate=ok expand=grid f6b4fd639f07fa16 warnings=[]
-cell-expand.bar[10]	validate=ok expand=grid 58c68e67377e6980 warnings=[]
-cell-expand.bar[11]	validate=ok expand=grid 83d41c279d4caec9 warnings=[]
-cell-expand.bar[12]	validate=ok expand=grid 3272e26496a69f8d warnings=[]
-cell-expand.bar[13]	validate=ok expand=grid 9d7a0801702d5616 warnings=[]
-cell-expand.text[0]	validate=ok expand=grid 11140a608d2fe064 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 8d0163ae0868bdcc warnings=[]
-cell-expand.text[2]	validate=ok expand=grid b6578a5dd71459fc warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 0e98779b52661b63 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid 94e33718f8e2e5e4 warnings=[]
-cell-expand.text[5]	validate=ok expand=grid 40bc472cc0d87cd0 warnings=[]
-cell-expand.text[6]	validate=ok expand=grid 5edc365de5038748 warnings=[]
-cell-expand.text[7]	validate=ok expand=grid ea46a23f7e34a9ae warnings=[]
-cell-expand.text[8]	validate=ok expand=grid 06e480b78550b17a warnings=[]
-cell-expand.text[9]	validate=ok expand=grid ba82ebecacb25a9b warnings=[]
-cell-expand.text[10]	validate=ok expand=grid 9bac04b15c44a101 warnings=[]
-cell-expand.text[11]	validate=ok expand=grid 674db6b5667b147c warnings=[]
-cell-expand.text[12]	validate=ok expand=grid 02708e43beb61778 warnings=[]
-cell-expand.text[13]	validate=ok expand=grid 081982ecd4556116 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 927ea57685308896 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 403926af57a39e9b warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 3c2ef8645bce9332 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid e9a376dd6e66a902 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 002e1b3d10f1ad32 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 85f1cc7e1c40873c warnings=[]
+cell-expand.all[6]	validate=ok expand=grid c85cd2f9df37d178 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 53d4d35a13615aa5 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid f3ec24bd52693293 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 42640d3d2cc6b3fb warnings=[]
+cell-expand.all[10]	validate=ok expand=grid c5e5a3616e95a513 warnings=[]
+cell-expand.all[11]	validate=ok expand=grid faa8873d484ff46e warnings=[]
+cell-expand.all[12]	validate=ok expand=grid 61bc49e6b4d798d6 warnings=[]
+cell-expand.all[13]	validate=ok expand=grid 5a74dc3d80824b64 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid c3553a02f21b6d3c warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 7229d1d5d170ea8d warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 24d17372a2fde4fd warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 45ff283304764c1f warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid eae0a5d1be06ba58 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 75d939a235068bdf warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 872c029b44725150 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 860bd66bca29cb88 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid d562b71c082c893c warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid 76176687a0575a22 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 0bed9eb05d9c40b4 warnings=[]
+cell-expand.bar[11]	validate=ok expand=grid e6bd2553bacec3ef warnings=[]
+cell-expand.bar[12]	validate=ok expand=grid af23320abba02da6 warnings=[]
+cell-expand.bar[13]	validate=ok expand=grid af353ad71033e330 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid bf01ea1f81a8d588 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 8afe529b978dab03 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid b08ae939f2582cdc warnings=[]
+cell-expand.text[3]	validate=ok expand=grid c13b81e71d98c8ac warnings=[]
+cell-expand.text[4]	validate=ok expand=grid a6ffe3f692608f04 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 884d90d9f0c5fc5f warnings=[]
+cell-expand.text[6]	validate=ok expand=grid c6b0e3925d317410 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 2c71e87dd6aa4bb0 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 750155a8a6ffa49e warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 1bc74ffc5462915a warnings=[]
+cell-expand.text[10]	validate=ok expand=grid 11c55342f8ab4778 warnings=[]
+cell-expand.text[11]	validate=ok expand=grid 4c9fab880e0cb111 warnings=[]
+cell-expand.text[12]	validate=ok expand=grid a8a59534a7951b0e warnings=[]
+cell-expand.text[13]	validate=ok expand=grid e5a5ed0bc7616c44 warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field CapabilityHeatmapOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.accent of type string
@@ -481,8 +481,8 @@ overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into 
 overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.semantic_accent of type string
-overrides-expand.show_legend/true	validate=ok expand=grid 730eb9047658bea8 warnings=[]
-overrides-expand.show_legend/false	validate=ok expand=grid d842117621f0b52c warnings=[]
+overrides-expand.show_legend/true	validate=ok expand=grid 9f9dab007b9e3aaf warnings=[]
+overrides-expand.show_legend/false	validate=ok expand=grid 9d1d9e141fb67c1c warnings=[]
 overrides-expand.show_legend/num-one	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides-expand.show_legend/num-two	decode: json: cannot unmarshal number into Go struct field CapabilityHeatmapOverrides.show_legend of type bool
 overrides-expand.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field CapabilityHeatmapOverrides.show_legend of type bool

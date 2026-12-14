@@ -436,6 +436,60 @@ it is validated field by field and patched by path.
   template and whether the rhythm checks expect a synthesis slide; see
   [deck-archetypes.md](deck-archetypes.md).
 
+## 6. Choosing a layout
+
+Two choices stack. The slide's *content* is picked first (a kind, then a
+pattern or a native form); the template's *layout* it lands on follows from
+that, and an author who knows the rule can predict it and override it.
+
+**The procedure.** State the message in one sentence. Look the sentence up in
+[visual-vocabulary.md](visual-vocabulary.md) for the kind, then read that
+kind's contract with `list_slide_kinds(kinds:["<kind>"], fields:["brief",
+"compositions"], template:"<name>")`: the budgets measured on that template,
+the compositions the `pattern:` / `layout:` override accepts, and, with a
+template named, `template_layouts` (the template's own layouts the kind binds
+to) and `title_only_layouts`. When two forms compete, `recommend_visual(intent,
+template, preview:true)` ranks them and returns a runnable `next_tool_call`.
+Then vary the deck: run `analyze_deck_rhythm` on the draft and change the kind
+of a slide whose neighbours draw the same structure.
+
+**How a template's layout is bound.** Generation resolves each canonical
+`layout_id` (`title`, `content`, `two-column`, `section`, `blank`, ...) against
+the template's own layouts (`layout.ResolveCanonicalLayout`), and
+`json2pptx template-check` reports the same layout per role, so what a check
+says is what a deck gets. Among the layouts that carry the role the choice is,
+in order:
+
+1. a layout whose metadata names the role, then the base layout before a
+   declared variant, then a name that matches the role;
+2. **a title above its body slots**: a title-at-bottom variant ("Title and
+   Content" with the title below the content) ranks after one with the title on
+   top, whatever its slot count;
+3. the fewest content slots beyond the title and chrome;
+4. the lowest layout number, so the choice never depends on the order of the
+   files in the package.
+
+`two-column` adds one rule: it takes a *plain pair of text columns* (a title,
+at least two body panes side by side, no picture, chart or table slot). A
+layout that merely has two side-by-side boxes, an agenda, a big-number or stat
+row, a team grid, an image grid, a quote or a statement, is skipped while a plain
+pair exists; a template with only such layouts still resolves to one of them.
+
+**Which layout a slide scores best on** (a slide that does not pin `layout_id`):
+the content decides. A plain content slide is penalised on a layout that gives
+it more text columns than it fills (one paragraph on "Three Content" leaves two
+thirds of the page empty) and on a layout whose widest body is under about
+55% of the template's body frame when the slide carries a table or prose.
+Two-column and comparison slides score full only on a plain text-column host.
+Slides that address columns on purpose (`regions`, bullet groups, slots) are not
+penalised for using them.
+
+**Overriding.** `layout: <name>` on any kind pins a layout the kind binds (the
+names are `template_layouts`); a pattern-drawn slide takes a title-only layout by
+name. A template whose own layout is better than the default choice should say
+so with a `layout_hints` entry (see `docs/TEMPLATE_SPEC.md`), not by renaming
+layouts around the rule above.
+
 ## Additional authoring controls
 
 Chart objects in `chart_insight` and chart regions accept `value_format` beside `type`, `title` and `data`. Use `{style: percent, input_scale: fraction, decimals: 1}` for 0.25 → 25.0%, `{style: currency, prefix: "€"}` for currency, or `{style: compact}` for short magnitudes. Value-axis ticks and data labels use the same notation. Log bar/grouped-bar charts keep reference lines and callouts; nonpositive coordinates and unsupported log trendlines produce explicit diagnostics.

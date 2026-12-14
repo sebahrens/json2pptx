@@ -7,21 +7,14 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
-	"os"
-	"path/filepath"
+	"slices"
 	"testing"
 )
 
 func OpenTemplateAnalysis(t testing.TB, name string) *types.TemplateAnalysis {
 	t.Helper()
-	path := filepath.Join(testutil.TemplatesDir(), name+".pptx")
-	if name == "p-style" {
-		if os.Getenv("JSON2PPTX_SKIP_LOCAL_TEMPLATES") == "1" {
-			t.Skip("optional local templates explicitly disabled")
-		}
-		if _, err := os.Stat(path); os.IsNotExist(err) {
-			t.Skip("optional local p-style template absent")
-		}
+	if !slices.Contains(testutil.AllBuiltinTemplateNames(), name) && !testutil.LocalTemplateAvailable(name) {
+		t.Skipf("optional local template %s absent or local templates disabled", name)
 	}
 	analysis, err := ReadTemplateAnalysis(name)
 	if err != nil {
@@ -32,7 +25,7 @@ func OpenTemplateAnalysis(t testing.TB, name string) *types.TemplateAnalysis {
 
 // ReadTemplateAnalysis also serves process-level fixture setup, before a testing.T exists.
 func ReadTemplateAnalysis(name string) (*types.TemplateAnalysis, error) {
-	path := filepath.Join(testutil.TemplatesDir(), name+".pptx")
+	path := testutil.TemplatePath(name)
 	reader, err := template.OpenTemplate(path)
 	if err != nil {
 		return nil, fmt.Errorf("required template %s: %w", name, err)

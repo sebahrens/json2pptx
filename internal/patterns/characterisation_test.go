@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -27,8 +27,8 @@ import (
 //
 //	CHARACTERISE_UPDATE=1 go test ./internal/patterns -run TestCharacterisation
 //
-// Expanded output depends on font metrics, so the test runs on macOS only (the
-// platform the goldens are recorded on).
+// The expanded-grid digest rounds floats (charStableJSON), so the goldens hold
+// on every platform and CPU the project builds for and the test runs in CI.
 
 type charLine struct{ key, val string }
 
@@ -229,8 +229,7 @@ func (e charEnv) expand(v, o any, cells map[int]any) string {
 		if err != nil {
 			return "expand-err " + charErrText(err)
 		}
-		b, _ := json.Marshal(g)
-		s := fmt.Sprintf("grid %x", sha256.Sum256(b))[:21]
+		s := fmt.Sprintf("grid %x", sha256.Sum256(charStableJSON(g)))[:21]
 		if w, ok := e.p.(PostExpandWarner); ok {
 			s += fmt.Sprintf(" warnings=%q", w.PostExpandWarnings(e.ctx, v, o))
 		}
@@ -245,6 +244,38 @@ func (e charEnv) both(v, o any, cells map[int]any) string {
 		s += " expand=" + e.expand(v, o, cells)
 	}
 	return s
+}
+
+// charStableJSON marshals v with every float rounded to four decimals. Geometry
+// is computed in float64, and the last bits depend on whether the compiler
+// fuses multiply-adds (arm64 does, amd64 without GOAMD64=v3 does not), so a hash
+// of the raw encoding recorded on one CPU differs on another. A tenth of a
+// thousandth of a point is far below anything a slide can show, so a real
+// geometry change still moves the hash while the instruction set cannot.
+func charStableJSON(v any) []byte {
+	raw, _ := json.Marshal(v)
+	var tree any
+	if err := json.Unmarshal(raw, &tree); err != nil {
+		return raw
+	}
+	out, _ := json.Marshal(charRoundFloats(tree))
+	return out
+}
+
+func charRoundFloats(v any) any {
+	switch x := v.(type) {
+	case float64:
+		return math.Round(x*1e4) / 1e4
+	case []any:
+		for i := range x {
+			x[i] = charRoundFloats(x[i])
+		}
+	case map[string]any:
+		for k := range x {
+			x[k] = charRoundFloats(x[k])
+		}
+	}
+	return v
 }
 
 func charPatternLines(p Pattern, ctx ExpandContext) []charLine {
@@ -421,9 +452,6 @@ func charPatternLines(p Pattern, ctx ExpandContext) []charLine {
 }
 
 func TestCharacterisation(t *testing.T) {
-	if runtime.GOOS != "darwin" {
-		t.Skip("goldens are recorded on macOS (font-metric dependent expanded output)")
-	}
 	update := os.Getenv("CHARACTERISE_UPDATE") != ""
 	dir := filepath.Join("testdata", "characterisation")
 	if update {

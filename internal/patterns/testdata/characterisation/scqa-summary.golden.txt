@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
+exemplar	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
 zero-values	validate=VE {"pattern":"scqa-summary","path":"situation","code":"min_items","message":"scqa-summary: situation must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"situation"}}} src="" authored=false || VE {"pattern":"scqa-summary","path":"complication","code":"min_items","message":"scqa-summary: complication must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"complication"}}} src="" authored=false || VE {"pattern":"scqa-summary","path":"questions","code":"min_items","message":"scqa-summary: questions must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"questions"}}} src="" authored=false || VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
 values-nil/validate	ERR scqa-summary: values must be *SCQASummaryValues, got <nil>
 values-nil/expand	expand-err ERR scqa-summary: values must be *SCQASummaryValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ERR scqa-summary: overrides must be *SCQASummaryOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR scqa-summary: overrides must be *SCQASummaryOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR scqa-summary: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 2f8e030fc78eee2d warnings=[]
+cell-overrides-string/expand	grid 89edd91b3142e1c7 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"scqa-summary","path":"cell_overrides[0]","code":"unknown_key","message":"scqa-summary: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 2f8e030fc78eee2d warnings=[]
+cell-overrides-struct/expand	grid 89edd91b3142e1c7 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"scqa-summary","path":"cell_overrides[999]","code":"out_of_range","message":"scqa-summary: cell_overrides key 999 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 2f8e030fc78eee2d warnings=[]
+cell-overrides-far-index/expand	grid 89edd91b3142e1c7 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"scqa-summary","path":"cell_overrides[-1]","code":"out_of_range","message":"scqa-summary: cell_overrides key -1 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 2f8e030fc78eee2d warnings=[]
+cell-overrides-neg-index/expand	grid 89edd91b3142e1c7 warnings=[]
 values.answer/delete	validate=VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
 values.answer/null	validate=VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
 values.answer/empty-string	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
@@ -41,15 +41,15 @@ values.answer/bool	decode: json: cannot unmarshal bool into Go struct field SCQA
 values.answer/empty-array	validate=VE {"pattern":"scqa-summary","path":"answer","code":"min_items","message":"scqa-summary: answer must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"answer"}}} src="" authored=false
 values.answer/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.answer of type []string
 values.answer/bogus-enum	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.answer of type []string
-values.answer/repeat-1	validate=ok expand=grid 591262c524b08594 warnings=[]
-values.answer/repeat-2	validate=ok expand=grid 4b77978fe998a18a warnings=[]
-values.answer/repeat-3	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
+values.answer/repeat-1	validate=ok expand=grid 2ca51c4ed7962185 warnings=[]
+values.answer/repeat-2	validate=ok expand=grid 9b4f9e98814d7712 warnings=[]
+values.answer/repeat-3	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
 values.answer/repeat-5	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
 values.answer/repeat-7	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
 values.answer/repeat-9	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
 values.answer/repeat-13	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
 values.answer/repeat-25	validate=VE {"pattern":"scqa-summary","path":"answer","code":"max_items","message":"scqa-summary: answer must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"answer"}}} src="" authored=false
-values.answer[0]/delete	validate=ok expand=grid be760c81376a33e5 warnings=[]
+values.answer[0]/delete	validate=ok expand=grid 5239c328257ad6a3 warnings=[]
 values.answer[0]/null	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"required","message":"scqa-summary: answer[0] is required","fix":{"kind":"provide_value","params":{"path":"answer[0]"}}} src="" authored=false
 values.answer[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"required","message":"scqa-summary: answer[0] is required","fix":{"kind":"provide_value","params":{"path":"answer[0]"}}} src="" authored=false
 values.answer[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"answer[0]","code":"required","message":"scqa-summary: answer[0] is required","fix":{"kind":"provide_value","params":{"path":"answer[0]"}}} src="" authored=false
@@ -63,7 +63,7 @@ values.answer[0]/bool	decode: json: cannot unmarshal bool into Go struct field S
 values.answer[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryValues.answer of type string
 values.answer[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.answer of type string
 values.answer[0]/bogus-enum	validate=ok
-values.answer[1]/delete	validate=ok expand=grid a5675ff3b13bb1f5 warnings=[]
+values.answer[1]/delete	validate=ok expand=grid fe809f0e672bd97a warnings=[]
 values.answer[1]/null	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"required","message":"scqa-summary: answer[1] is required","fix":{"kind":"provide_value","params":{"path":"answer[1]"}}} src="" authored=false
 values.answer[1]/empty-string	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"required","message":"scqa-summary: answer[1] is required","fix":{"kind":"provide_value","params":{"path":"answer[1]"}}} src="" authored=false
 values.answer[1]/blank-string	validate=VE {"pattern":"scqa-summary","path":"answer[1]","code":"required","message":"scqa-summary: answer[1] is required","fix":{"kind":"provide_value","params":{"path":"answer[1]"}}} src="" authored=false
@@ -91,15 +91,15 @@ values.complication/bool	decode: scqa-summary: situation/complication must be a 
 values.complication/empty-array	validate=VE {"pattern":"scqa-summary","path":"complication","code":"min_items","message":"scqa-summary: complication must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"complication"}}} src="" authored=false
 values.complication/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
 values.complication/bogus-enum	validate=ok
-values.complication/repeat-1	validate=ok expand=grid 10c40a0dad97266a warnings=[]
-values.complication/repeat-2	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
-values.complication/repeat-3	validate=ok expand=grid 51d4b1cea04ea184 warnings=[]
+values.complication/repeat-1	validate=ok expand=grid 5cc295b50ea1bef6 warnings=[]
+values.complication/repeat-2	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
+values.complication/repeat-3	validate=ok expand=grid 2d424f70965aacf6 warnings=[]
 values.complication/repeat-5	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
 values.complication/repeat-7	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
 values.complication/repeat-9	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
 values.complication/repeat-13	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
 values.complication/repeat-25	validate=VE {"pattern":"scqa-summary","path":"complication","code":"max_items","message":"scqa-summary: complication must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"complication"}}} src="" authored=false
-values.complication[0]/delete	validate=ok expand=grid 2b4381e0f7892ec9 warnings=[]
+values.complication[0]/delete	validate=ok expand=grid b5831cc2d5f816dc warnings=[]
 values.complication[0]/null	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
 values.complication[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
 values.complication[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"complication[0]","code":"required","message":"scqa-summary: complication[0] is required","fix":{"kind":"provide_value","params":{"path":"complication[0]"}}} src="" authored=false
@@ -113,7 +113,7 @@ values.complication[0]/bool	decode: scqa-summary: situation/complication must be
 values.complication[0]/empty-array	decode: scqa-summary: situation/complication must be a string or an array of strings
 values.complication[0]/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
 values.complication[0]/bogus-enum	validate=ok
-values.complication[1]/delete	validate=ok expand=grid 10c40a0dad97266a warnings=[]
+values.complication[1]/delete	validate=ok expand=grid 5cc295b50ea1bef6 warnings=[]
 values.complication[1]/null	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"required","message":"scqa-summary: complication[1] is required","fix":{"kind":"provide_value","params":{"path":"complication[1]"}}} src="" authored=false
 values.complication[1]/empty-string	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"required","message":"scqa-summary: complication[1] is required","fix":{"kind":"provide_value","params":{"path":"complication[1]"}}} src="" authored=false
 values.complication[1]/blank-string	validate=VE {"pattern":"scqa-summary","path":"complication[1]","code":"required","message":"scqa-summary: complication[1] is required","fix":{"kind":"provide_value","params":{"path":"complication[1]"}}} src="" authored=false
@@ -141,15 +141,15 @@ values.questions/bool	decode: json: cannot unmarshal bool into Go struct field S
 values.questions/empty-array	validate=VE {"pattern":"scqa-summary","path":"questions","code":"min_items","message":"scqa-summary: questions must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"questions"}}} src="" authored=false
 values.questions/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.questions of type []string
 values.questions/bogus-enum	decode: json: cannot unmarshal string into Go struct field SCQASummaryValues.questions of type []string
-values.questions/repeat-1	validate=ok expand=grid f5508cedf0f50716 warnings=[]
-values.questions/repeat-2	validate=ok expand=grid fca49cfde7a168a0 warnings=[]
-values.questions/repeat-3	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
+values.questions/repeat-1	validate=ok expand=grid dd02cb69e9cbfa67 warnings=[]
+values.questions/repeat-2	validate=ok expand=grid db1682ba0bdeba18 warnings=[]
+values.questions/repeat-3	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
 values.questions/repeat-5	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
 values.questions/repeat-7	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
 values.questions/repeat-9	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
 values.questions/repeat-13	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
 values.questions/repeat-25	validate=VE {"pattern":"scqa-summary","path":"questions","code":"max_items","message":"scqa-summary: questions must contain at most 4 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"questions"}}} src="" authored=false
-values.questions[0]/delete	validate=ok expand=grid f0066bf4bcdab2cd warnings=[]
+values.questions[0]/delete	validate=ok expand=grid bc1b9d8a26aac69b warnings=[]
 values.questions[0]/null	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"required","message":"scqa-summary: questions[0] is required","fix":{"kind":"provide_value","params":{"path":"questions[0]"}}} src="" authored=false
 values.questions[0]/empty-string	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"required","message":"scqa-summary: questions[0] is required","fix":{"kind":"provide_value","params":{"path":"questions[0]"}}} src="" authored=false
 values.questions[0]/blank-string	validate=VE {"pattern":"scqa-summary","path":"questions[0]","code":"required","message":"scqa-summary: questions[0] is required","fix":{"kind":"provide_value","params":{"path":"questions[0]"}}} src="" authored=false
@@ -163,7 +163,7 @@ values.questions[0]/bool	decode: json: cannot unmarshal bool into Go struct fiel
 values.questions[0]/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryValues.questions of type string
 values.questions[0]/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryValues.questions of type string
 values.questions[0]/bogus-enum	validate=ok
-values.questions[1]/delete	validate=ok expand=grid 7125e5a8ceb1279b warnings=[]
+values.questions[1]/delete	validate=ok expand=grid 066bd09d452c25f0 warnings=[]
 values.questions[1]/null	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"required","message":"scqa-summary: questions[1] is required","fix":{"kind":"provide_value","params":{"path":"questions[1]"}}} src="" authored=false
 values.questions[1]/empty-string	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"required","message":"scqa-summary: questions[1] is required","fix":{"kind":"provide_value","params":{"path":"questions[1]"}}} src="" authored=false
 values.questions[1]/blank-string	validate=VE {"pattern":"scqa-summary","path":"questions[1]","code":"required","message":"scqa-summary: questions[1] is required","fix":{"kind":"provide_value","params":{"path":"questions[1]"}}} src="" authored=false
@@ -191,9 +191,9 @@ values.situation/bool	decode: scqa-summary: situation/complication must be a str
 values.situation/empty-array	validate=VE {"pattern":"scqa-summary","path":"situation","code":"min_items","message":"scqa-summary: situation must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"situation"}}} src="" authored=false
 values.situation/empty-object	decode: scqa-summary: situation/complication must be a string or an array of strings
 values.situation/bogus-enum	validate=ok
-values.situation/repeat-1	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
-values.situation/repeat-2	validate=ok expand=grid dd15d17383fddc52 warnings=[]
-values.situation/repeat-3	validate=ok expand=grid f5f0df670e7c598f warnings=[]
+values.situation/repeat-1	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
+values.situation/repeat-2	validate=ok expand=grid ced6b31993ce9be9 warnings=[]
+values.situation/repeat-3	validate=ok expand=grid 745eccaab399e6dc warnings=[]
 values.situation/repeat-5	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
 values.situation/repeat-7	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
 values.situation/repeat-9	validate=VE {"pattern":"scqa-summary","path":"situation","code":"max_items","message":"scqa-summary: situation must contain at most 4 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"situation"}}} src="" authored=false
@@ -265,45 +265,45 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field SCQASummaryOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field SCQASummaryOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 2f8e030fc78eee2d warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 8774915da73aacf1 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 33bd298f068854e3 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid de50ec4277166bf9 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 5dc09fd58f0bfc95 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 403aa4ca98f34d65 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid b811cc6e151eae1e warnings=[]
-cell-expand.all[6]	validate=ok expand=grid fb8e080cb2a7279b warnings=[]
-cell-expand.all[7]	validate=ok expand=grid dc71685e28326f95 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 89edd91b3142e1c7 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 97abdfb1ab3c8e96 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 184fe0ced8b89f7e warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 781fed53d6b74bfa warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 8cc75f53588eb371 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 62aa7b72a285b91c warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 1eab2519df32475d warnings=[]
+cell-expand.all[6]	validate=ok expand=grid fdb8adce48d5424f warnings=[]
+cell-expand.all[7]	validate=ok expand=grid cc16d56804b33766 warnings=[]
 cell-expand.all[8]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[8]","code":"out_of_range","message":"scqa-summary: cell_overrides key 8 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
 cell-expand.all[9]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[9]","code":"out_of_range","message":"scqa-summary: cell_overrides key 9 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.all[10]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[10]","code":"out_of_range","message":"scqa-summary: cell_overrides key 10 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.all[11]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[11]","code":"out_of_range","message":"scqa-summary: cell_overrides key 11 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[12]","code":"out_of_range","message":"scqa-summary: cell_overrides key 12 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[13]","code":"out_of_range","message":"scqa-summary: cell_overrides key 13 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 457e2650dd77b122 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid d3f374b1fa92cff1 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 929c85e11c836386 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid b46ea4493fdd954b warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid daf241e72eb51446 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid b5c91968573814dd warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid ad777fb227372829 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid 66f8c328e11f399a warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 1ff5d7af3ae8ee08 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid fc0dc7b60173655d warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 67b966c34e880a81 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 004def60a0fb3033 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid d2f720a0d0f86b54 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 988d7214c5c5fdfa warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 4a65fdf9d9ef5aa5 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 9294d4eedb73d2bd warnings=[]
 cell-expand.bar[8]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[8]","code":"out_of_range","message":"scqa-summary: cell_overrides key 8 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
 cell-expand.bar[9]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[9]","code":"out_of_range","message":"scqa-summary: cell_overrides key 9 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.bar[10]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[10]","code":"out_of_range","message":"scqa-summary: cell_overrides key 10 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.bar[11]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[11]","code":"out_of_range","message":"scqa-summary: cell_overrides key 11 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[12]","code":"out_of_range","message":"scqa-summary: cell_overrides key 12 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[13]","code":"out_of_range","message":"scqa-summary: cell_overrides key 13 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid a0165932588f207d warnings=[]
-cell-expand.text[1]	validate=ok expand=grid b178970045f64fb1 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid db67ebe0855576eb warnings=[]
-cell-expand.text[3]	validate=ok expand=grid d2f52933158388a8 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid ac3845286c00219d warnings=[]
-cell-expand.text[5]	validate=ok expand=grid b0ec9e2b3040b92e warnings=[]
-cell-expand.text[6]	validate=ok expand=grid faf5f3fa236fa2e6 warnings=[]
-cell-expand.text[7]	validate=ok expand=grid 516b492fc8e543b4 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid a380f37e184f1b8a warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 76d1cd4c01f7cdfc warnings=[]
+cell-expand.text[2]	validate=ok expand=grid be090165aa6ede69 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 97b06e2e3a6cd44a warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 2c060fef04a773ec warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 95cdf472083daee1 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid e7cc446f9a1307c1 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid aa72552a853e9b64 warnings=[]
 cell-expand.text[8]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[8]","code":"out_of_range","message":"scqa-summary: cell_overrides key 8 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
 cell-expand.text[9]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[9]","code":"out_of_range","message":"scqa-summary: cell_overrides key 9 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.text[10]	validate=VE {"pattern":"scqa-summary","path":"cell_overrides[10]","code":"out_of_range","message":"scqa-summary: cell_overrides key 10 out of range [0,7] (0=Situation label, 1=Situation content, 2=Complication label, 3=Complication content, 4=Questions label, 5=Questions content, 6=Answer label, 7=Answer content)","fix":{"kind":"replace_value","params":{"max":7,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false

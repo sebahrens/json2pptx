@@ -30,8 +30,10 @@ GOLDEN_PATH="cmd/json2pptx/testdata/golden_hashes.json"
 EXAMPLE="examples/basic-deck.json"
 TEMPLATES_DIR="templates"
 
-# Must mirror determinismTemplates in cmd/json2pptx/determinism_corpus_test.go.
-TEMPLATES=(forest-green midnight-blue modern-template warm-coral)
+# The core tier is what determinismTemplates (cmd/json2pptx/determinism_corpus_test.go)
+# iterates; both read builtinTemplateCoverage in internal/testutil/templates.go.
+TEMPLATES=()
+while IFS= read -r name; do TEMPLATES+=("$name"); done < <(bash "$REPO_ROOT/scripts/shipped-templates.sh" --tier core)
 
 SCRATCH="$(mktemp -d)"
 trap 'rm -rf "$SCRATCH"' EXIT

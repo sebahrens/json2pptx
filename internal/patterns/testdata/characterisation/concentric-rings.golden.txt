@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
+exemplar	validate=ok expand=grid 63ff802995e05d48 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 63ff802995e05d48 warnings=[]
 zero-values	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
 values-nil/validate	ERR concentric-rings: values must be *ConcentricRingsValues, got <nil>
 values-nil/expand	expand-err ERR concentric-rings: values must be *ConcentricRingsValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR concentric-rings: overrides must be *Conc
 overrides-struct/validate	ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got *patterns.odd
 overrides-struct/expand	expand-err ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid cb34f7a07f1dff79 warnings=[]
+overrides-typed-nil/expand	grid 63ff802995e05d48 warnings=[]
 overrides-map/validate	ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR concentric-rings: overrides must be *ConcentricRingsOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR concentric-rings: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-string/expand	grid 63ff802995e05d48 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"concentric-rings","path":"cell_overrides[0]","code":"unknown_key","message":"concentric-rings: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-struct/expand	grid 63ff802995e05d48 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"concentric-rings","path":"cell_overrides[999]","code":"out_of_range","message":"concentric-rings: cell_overrides key 999 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-far-index/expand	grid 63ff802995e05d48 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"concentric-rings","path":"cell_overrides[-1]","code":"out_of_range","message":"concentric-rings: cell_overrides key -1 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid cb34f7a07f1dff79 warnings=[]
+cell-overrides-neg-index/expand	grid 63ff802995e05d48 warnings=[]
 values.layers/delete	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
 values.layers/null	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 0 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
 values.layers/empty-string	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
@@ -43,8 +43,8 @@ values.layers/empty-object	decode: json: cannot unmarshal object into Go struct 
 values.layers/bogus-enum	decode: json: cannot unmarshal string into Go struct field ConcentricRingsValues.layers of type []patterns.ConcentricRingsLayer
 values.layers/repeat-1	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 1 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
 values.layers/repeat-2	validate=VE {"pattern":"concentric-rings","path":"layers","code":"min_items","message":"concentric-rings: layers must contain at least 3 items, got 2 (hint: use before-after or comparison-2col for two levels)","fix":{"kind":"add_items","params":{"min_items":3,"path":"layers"}}} src="" authored=false
-values.layers/repeat-3	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
-values.layers/repeat-5	validate=ok expand=grid c6bfc3691db003ef warnings=[]
+values.layers/repeat-3	validate=ok expand=grid 63ff802995e05d48 warnings=[]
+values.layers/repeat-5	validate=ok expand=grid 99dad0bee12bb0cc warnings=[]
 values.layers/repeat-7	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 7 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
 values.layers/repeat-9	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 9 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
 values.layers/repeat-13	validate=VE {"pattern":"concentric-rings","path":"layers","code":"max_items","message":"concentric-rings: layers must contain at most 5 items, got 13 (hint: merge related layers, or use labeled-rows for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"layers"}}} src="" authored=false
@@ -172,9 +172,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 2e815e5f93858219 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 9d297b657f8830b5 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 63ff802995e05d48 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid ee93b89b4687a2b0 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid d2ca7e442918cbbf warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"concentric-rings","path":"overrides.header_size","code":"out_of_range","message":"concentric-rings: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -201,12 +201,12 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid cb34f7a07f1dff79 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 0de4fb96d57d3dc1 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 34ef271375523422 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid ed4f75f71f446b08 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 63ff802995e05d48 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 63ff802995e05d48 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 63ff802995e05d48 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 5e3b20c3ef452f91 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 1c73abb55830963f warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 562086db78ce65fd warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[3]","code":"out_of_range","message":"concentric-rings: cell_overrides key 3 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[4]","code":"out_of_range","message":"concentric-rings: cell_overrides key 4 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[5]","code":"out_of_range","message":"concentric-rings: cell_overrides key 5 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -218,9 +218,9 @@ cell-expand.all[10]	validate=VE {"pattern":"concentric-rings","path":"cell_overr
 cell-expand.all[11]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[11]","code":"out_of_range","message":"concentric-rings: cell_overrides key 11 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[12]","code":"out_of_range","message":"concentric-rings: cell_overrides key 12 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[13]","code":"out_of_range","message":"concentric-rings: cell_overrides key 13 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid a21a806d83b983d7 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 1e50c0102b69eae5 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 3fc9ed9ecb0a4e83 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid cfc74ca683d2a33b warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 6290c86a9671bc5c warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 937d3f3dcc267888 warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[3]","code":"out_of_range","message":"concentric-rings: cell_overrides key 3 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[4]","code":"out_of_range","message":"concentric-rings: cell_overrides key 4 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[5]","code":"out_of_range","message":"concentric-rings: cell_overrides key 5 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -232,9 +232,9 @@ cell-expand.bar[10]	validate=VE {"pattern":"concentric-rings","path":"cell_overr
 cell-expand.bar[11]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[11]","code":"out_of_range","message":"concentric-rings: cell_overrides key 11 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[12]","code":"out_of_range","message":"concentric-rings: cell_overrides key 12 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[13]","code":"out_of_range","message":"concentric-rings: cell_overrides key 13 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid b91e27b0569ee46b warnings=[]
-cell-expand.text[1]	validate=ok expand=grid e86389532cdf1eb3 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 8d3d0c1cd99c61e3 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid a62b0e4f73f39fda warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 05e42898f48d4192 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid acec62e0987557e2 warnings=[]
 cell-expand.text[3]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[3]","code":"out_of_range","message":"concentric-rings: cell_overrides key 3 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.text[4]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[4]","code":"out_of_range","message":"concentric-rings: cell_overrides key 4 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"concentric-rings","path":"cell_overrides[5]","code":"out_of_range","message":"concentric-rings: cell_overrides key 5 out of range [0,2] (index i restyles the ladder text of layers[i])","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

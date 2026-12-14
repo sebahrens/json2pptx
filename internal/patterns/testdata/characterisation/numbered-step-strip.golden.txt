@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
+exemplar	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
 zero-values	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values-nil/validate	ERR numbered-step-strip: values must be *NumberedStepStripValues, got <nil>
 values-nil/expand	expand-err ERR numbered-step-strip: values must be *NumberedStepStripValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR numbered-step-strip: overrides must be *NumberedStepStripOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR numbered-step-strip: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 90b04ef02db4b2ba warnings=[]
+cell-overrides-string/expand	grid 4d1cf6d6c35630a9 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"numbered-step-strip","path":"cell_overrides[0]","code":"unknown_key","message":"numbered-step-strip: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 90b04ef02db4b2ba warnings=[]
+cell-overrides-struct/expand	grid 4d1cf6d6c35630a9 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"numbered-step-strip","path":"cell_overrides[999]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 999 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 90b04ef02db4b2ba warnings=[]
+cell-overrides-far-index/expand	grid 4d1cf6d6c35630a9 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"numbered-step-strip","path":"cell_overrides[-1]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key -1 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 90b04ef02db4b2ba warnings=[]
+cell-overrides-neg-index/expand	grid 4d1cf6d6c35630a9 warnings=[]
 values.steps/delete	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values.steps/null	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 0","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values.steps/empty-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
@@ -43,13 +43,13 @@ values.steps/empty-object	decode: json: cannot unmarshal object into Go struct f
 values.steps/bogus-enum	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type []patterns.NumberedStepStripStep
 values.steps/repeat-1	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 1","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
 values.steps/repeat-2	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"min_items","message":"numbered-step-strip: steps must contain at least 3 items, got 2","fix":{"kind":"add_items","params":{"min_items":3,"path":"steps"}}} src="" authored=false
-values.steps/repeat-3	validate=ok expand=grid aea4fe4740837adc warnings=[]
-values.steps/repeat-5	validate=ok expand=grid 1802d52666345cde warnings=[]
-values.steps/repeat-7	validate=ok expand=grid 1f8f189cccd86ca1 warnings=["BODY_TOO_LONG: numbered-step-strip steps[0].body is 50 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[1].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[2].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[3].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[4].body is 50 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[5].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[6].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps"]
+values.steps/repeat-3	validate=ok expand=grid eb92ca0ff3ef3960 warnings=[]
+values.steps/repeat-5	validate=ok expand=grid 545225a99a6ba072 warnings=[]
+values.steps/repeat-7	validate=ok expand=grid 0c0464c1e90c98ea warnings=["BODY_TOO_LONG: numbered-step-strip steps[0].body is 50 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[1].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[2].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[3].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[4].body is 50 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[5].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps" "BODY_TOO_LONG: numbered-step-strip steps[6].body is 49 characters; 7 stacked-box rows hold a label and no readable body — drop the bodies or use fewer steps"]
 values.steps/repeat-9	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"max_items","message":"numbered-step-strip: steps must contain at most 7 items, got 9 (hint: split across two slides or use agenda for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"steps"}}} src="" authored=false
 values.steps/repeat-13	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"max_items","message":"numbered-step-strip: steps must contain at most 7 items, got 13 (hint: split across two slides or use agenda for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"steps"}}} src="" authored=false
 values.steps/repeat-25	validate=VE {"pattern":"numbered-step-strip","path":"steps","code":"max_items","message":"numbered-step-strip: steps must contain at most 7 items, got 25 (hint: split across two slides or use agenda for a longer list)","fix":{"kind":"reduce_items","params":{"max_items":7,"path":"steps"}}} src="" authored=false
-values.steps[0]/delete	validate=ok expand=grid 95377957874e4913 warnings=[]
+values.steps[0]/delete	validate=ok expand=grid fc2a46d8cf5d4389 warnings=[]
 values.steps[0]/null	validate=VE {"pattern":"numbered-step-strip","path":"steps[0].label","code":"required","message":"numbered-step-strip: steps[0].label is required","fix":{"kind":"provide_value","params":{"path":"steps[0].label"}}} src="" authored=false
 values.steps[0]/empty-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
 values.steps[0]/blank-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
@@ -91,7 +91,7 @@ values.steps[0].label/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.steps[0].label/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripStep.steps.label of type string
 values.steps[0].label/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripStep.steps.label of type string
 values.steps[0].label/bogus-enum	validate=ok
-values.steps[1]/delete	validate=ok expand=grid 976a93854ca22db6 warnings=[]
+values.steps[1]/delete	validate=ok expand=grid 3fda1510bd4a784b warnings=[]
 values.steps[1]/null	validate=VE {"pattern":"numbered-step-strip","path":"steps[1].label","code":"required","message":"numbered-step-strip: steps[1].label is required","fix":{"kind":"provide_value","params":{"path":"steps[1].label"}}} src="" authored=false
 values.steps[1]/empty-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
 values.steps[1]/blank-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripValues.steps of type patterns.NumberedStepStripStep
@@ -133,7 +133,7 @@ values.steps[1].label/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.steps[1].label/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripStep.steps.label of type string
 values.steps[1].label/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripStep.steps.label of type string
 values.steps[1].label/bogus-enum	validate=ok
-values.style/delete	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
+values.style/delete	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
 values.style/null	validate=ok
 values.style/empty-string	validate=ok
 values.style/blank-string	validate=VE {"pattern":"numbered-step-strip","path":"style","code":"UNKNOWN_ENUM","message":"numbered-step-strip: style must be \"chevron\", \"stacked-box\", or \"toc\", got \"   \"","fix":{"kind":"use_one_of","params":{"allowed":["chevron","stacked-box","toc"],"path":"style"}}} src="" authored=false
@@ -186,9 +186,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 3182dc2ad694b5d6 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid fbbf6f735a1ae2cd warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 1839f1dec719fb07 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 227f535339ad279c warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 627d9186e73c0b0e warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid c3df3566aa783648 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field NumberedStepStripOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"numbered-step-strip","path":"overrides.header_size","code":"out_of_range","message":"numbered-step-strip: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -215,9 +215,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"numbered-step-strip","path":"overrides.style","code":"invalid_enum","message":"numbered-step-strip: overrides.style must be one of badge, tinted, solid; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"numbered-step-strip","path":"overrides.style","code":"invalid_enum","message":"numbered-step-strip: overrides.style must be one of badge, tinted, solid; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field NumberedStepStripOverrides.style of type string
@@ -231,13 +231,13 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field N
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field NumberedStepStripOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field NumberedStepStripOverrides.style of type string
-overrides.style/enum-badge	validate=ok expand=grid 90b04ef02db4b2ba warnings=[]
-overrides.style/enum-tinted	validate=ok expand=grid af74faa20e07d471 warnings=[]
-overrides.style/enum-solid	validate=ok expand=grid 0cbc228da1f2b350 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid d7b8ce9fa99dc65e warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 58f9d867bcd0571d warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 5a49a00ae78ba165 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 20a2003ef117190a warnings=[]
+overrides.style/enum-badge	validate=ok expand=grid 4d1cf6d6c35630a9 warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid f0d313b643cc5750 warnings=[]
+overrides.style/enum-solid	validate=ok expand=grid 48018d133fec432e warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 3d8633cbb0244e7c warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 552157435ab70aac warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 3b603890c899583f warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 963f35a079fc8b9e warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[4]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[5]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[6]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -248,10 +248,10 @@ cell-expand.all[10]	validate=VE {"pattern":"numbered-step-strip","path":"cell_ov
 cell-expand.all[11]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[11]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[12]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[13]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 6bea1a27a4f5c3d5 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid c8a9cfca676b5006 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 06924896f9c08f89 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid abf270dc6835d50e warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 7a43c60b19a73ccd warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid cd0773749cc8116b warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid e6d349400604beb5 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 0a409fb0a37658de warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[4]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[5]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[6]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -262,10 +262,10 @@ cell-expand.bar[10]	validate=VE {"pattern":"numbered-step-strip","path":"cell_ov
 cell-expand.bar[11]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[11]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[12]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[13]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 738f62090967bf9c warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 4ab4a73e74159cc9 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid b716a65f1384a4e1 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid fdce64ebdfc7a73b warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 378675741c362949 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid ded2dee2774b44c0 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 08678620276ae29a warnings=[]
+cell-expand.text[3]	validate=ok expand=grid b1d33a4da32e71d9 warnings=[]
 cell-expand.text[4]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[4]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[5]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.text[6]	validate=VE {"pattern":"numbered-step-strip","path":"cell_overrides[6]","code":"out_of_range","message":"numbered-step-strip: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

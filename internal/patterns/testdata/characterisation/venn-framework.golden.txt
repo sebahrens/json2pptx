@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid d50bec18cec5d89e
-exemplar+empty-overrides	validate=ok expand=grid d50bec18cec5d89e
+exemplar	validate=ok expand=grid 2a874a918ed1954b
+exemplar+empty-overrides	validate=ok expand=grid 2a874a918ed1954b
 zero-values	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values': missing property 'circles'"} src="" authored=false
 values-nil/validate	ERR venn-framework: values must be an object
 values-nil/expand	expand-err ERR venn-framework: values must be an object
@@ -42,8 +42,8 @@ values.circles/empty-array	validate=VE {"pattern":"venn-framework","path":"value
 values.circles/empty-object	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values/circles': got object, want array"} src="" authored=false
 values.circles/bogus-enum	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values/circles': got string, want array"} src="" authored=false
 values.circles/repeat-1	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values/circles': minItems: got 1, want 2"} src="" authored=false
-values.circles/repeat-2	validate=ok expand=grid d50bec18cec5d89e
-values.circles/repeat-3	validate=ok expand=grid e38acfef7d10dbd4
+values.circles/repeat-2	validate=ok expand=grid 2a874a918ed1954b
+values.circles/repeat-3	validate=ok expand=grid a69f05b1b318fbcb
 values.circles/repeat-5	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values/circles': maxItems: got 5, want 3"} src="" authored=false
 values.circles/repeat-7	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values/circles': maxItems: got 7, want 3"} src="" authored=false
 values.circles/repeat-9	validate=VE {"pattern":"venn-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/venn-framework#'\n- at '/values/circles': maxItems: got 9, want 3"} src="" authored=false

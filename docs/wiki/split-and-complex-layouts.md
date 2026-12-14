@@ -90,7 +90,7 @@ Use `arrangement: columns` for two side-by-side regions.
 ```yaml
 meta:
   title: Project Falcon
-  template: p-style
+  template: blue-corporate
   date: October 2026
   source: Nordbolt management accounts 2023-2025
 slides:
@@ -209,7 +209,7 @@ slides:
 ```
 
 **One emphasis, not two.** `decisive_criterion` tints every body cell of its
-column; `recommended` tints whole rows. On `p-style` the two tints share a
+column; `recommended` tints whole rows. On a template whose two accents sit close together the two tints share a
 hue, so together they read as a cross. Use one: `recommended` when rows
 matter (breached metrics, the chosen option), `decisive_criterion` when one
 column decides a choice between options. On a RAG status board the dots
@@ -360,7 +360,7 @@ appendix table instead when the audience does not need every row
 ```yaml
 meta:
   title: Project Falcon
-  template: p-style
+  template: blue-corporate
   date: October 2026
   source: Nordbolt information memorandum; market model desk research, 2026
 slides:

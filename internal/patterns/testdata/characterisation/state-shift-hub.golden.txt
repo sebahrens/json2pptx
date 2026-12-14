@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid ae98621030c0ad70 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+exemplar	validate=ok expand=grid 59206044dce6857a warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 59206044dce6857a warnings=[]
 zero-values	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false || VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 0 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
 values-nil/validate	ERR state-shift-hub: values must be *StateShiftHubValues, got <nil>
 values-nil/expand	expand-err ERR state-shift-hub: values must be *StateShiftHubValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR state-shift-hub: overrides must be *State
 overrides-struct/validate	ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got *patterns.odd
 overrides-struct/expand	expand-err ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid ae98621030c0ad70 warnings=[]
+overrides-typed-nil/expand	grid 59206044dce6857a warnings=[]
 overrides-map/validate	ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR state-shift-hub: overrides must be *StateShiftHubOverrides, got map[string]interface {}
 cell-overrides-string/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-string/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-string/expand	grid 59206044dce6857a warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-struct/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-struct/expand	grid 59206044dce6857a warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-far-index/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-far-index/expand	grid 59206044dce6857a warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"state-shift-hub","path":"cell_overrides","code":"unknown_key","message":"state-shift-hub: cell_overrides are not supported (use overrides)","fix":{"kind":"remove_field","params":{"path":"cell_overrides"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid ae98621030c0ad70 warnings=[]
+cell-overrides-neg-index/expand	grid 59206044dce6857a warnings=[]
 values.hub_label/delete	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
 values.hub_label/null	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
 values.hub_label/empty-string	validate=VE {"pattern":"state-shift-hub","path":"hub_label","code":"required","message":"state-shift-hub: hub_label is required","fix":{"kind":"provide_value","params":{"path":"hub_label"}}} src="" authored=false
@@ -41,7 +41,7 @@ values.hub_label/bool	decode: json: cannot unmarshal bool into Go struct field S
 values.hub_label/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubValues.hub_label of type string
 values.hub_label/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubValues.hub_label of type string
 values.hub_label/bogus-enum	validate=ok
-values.left_header/delete	validate=ok expand=grid fd8947973188a24e warnings=[]
+values.left_header/delete	validate=ok expand=grid 4a7d53c2497d848a warnings=[]
 values.left_header/null	validate=ok
 values.left_header/empty-string	validate=ok
 values.left_header/blank-string	validate=ok
@@ -71,7 +71,7 @@ values.pairs/empty-object	decode: json: cannot unmarshal object into Go struct f
 values.pairs/bogus-enum	decode: json: cannot unmarshal string into Go struct field StateShiftHubValues.pairs of type []patterns.StateShiftPair
 values.pairs/repeat-1	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 1 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
 values.pairs/repeat-2	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"min_items","message":"state-shift-hub: pairs must contain at least 3 items, got 2 (hint: use before-after for a single today/future contrast)","fix":{"kind":"add_items","params":{"min_items":3,"path":"pairs"}}} src="" authored=false
-values.pairs/repeat-3	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+values.pairs/repeat-3	validate=ok expand=grid 59206044dce6857a warnings=[]
 values.pairs/repeat-5	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 5 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
 values.pairs/repeat-7	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 7 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
 values.pairs/repeat-9	validate=VE {"pattern":"state-shift-hub","path":"pairs","code":"max_items","message":"state-shift-hub: pairs must contain at most 4 items, got 9 (hint: merge related stages or split the shift across two slides)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"pairs"}}} src="" authored=false
@@ -189,7 +189,7 @@ values.pairs[1].title/bool	decode: json: cannot unmarshal bool into Go struct fi
 values.pairs[1].title/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftPair.pairs.title of type string
 values.pairs[1].title/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftPair.pairs.title of type string
 values.pairs[1].title/bogus-enum	validate=ok
-values.right_header/delete	validate=ok expand=grid 095f7802777860a6 warnings=[]
+values.right_header/delete	validate=ok expand=grid 1bd5b1062a8f276e warnings=[]
 values.right_header/null	validate=ok
 values.right_header/empty-string	validate=ok
 values.right_header/blank-string	validate=ok
@@ -255,9 +255,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field StateShiftHubOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field StateShiftHubOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid ae98621030c0ad70 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid ae98621030c0ad70 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid ae98621030c0ad70 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 59206044dce6857a warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 59206044dce6857a warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 59206044dce6857a warnings=[]
 overrides.title_size/bogus	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.title_size of type float64
 overrides.title_size/long-string	decode: json: cannot unmarshal string into Go struct field StateShiftHubOverrides.title_size of type float64
 overrides.title_size/num-neg	validate=VE {"pattern":"state-shift-hub","path":"overrides.title_size","code":"out_of_range","message":"state-shift-hub: overrides.title_size must be 12–28, got -1","fix":{"kind":"replace_value","params":{"max":28,"min":12,"path":"overrides.title_size"}}} src="" authored=false

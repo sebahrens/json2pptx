@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid d0c64089fef64e1f warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid d0c64089fef64e1f warnings=[]
+exemplar	validate=ok expand=grid 9798f715a92433fb warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 9798f715a92433fb warnings=[]
 zero-values	validate=VE {"pattern":"kpi-6up","path":"values","code":"count_mismatch","message":"kpi-6up: values must contain exactly 6 cells, got 0","fix":{"kind":"resize_list","params":{"count":6,"path":"values"}}} src="" authored=false
 values-nil/validate	ERR kpi-6up: values must be []KPICell, got <nil>
 values-nil/expand	expand-err ERR kpi-6up: values must be *[]KPICell, got <nil>
@@ -16,18 +16,18 @@ overrides-string/expand	expand-err ERR kpi-6up: overrides must be *KPIOverrides,
 overrides-struct/validate	ok
 overrides-struct/expand	expand-err ERR kpi-6up: overrides must be *KPIOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid d0c64089fef64e1f warnings=[]
+overrides-typed-nil/expand	grid 9798f715a92433fb warnings=[]
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR kpi-6up: overrides must be *KPIOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR kpi-6up: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid d0c64089fef64e1f warnings=[]
+cell-overrides-string/expand	grid 9798f715a92433fb warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"kpi-6up","path":"cell_overrides[0]","code":"unknown_key","message":"kpi-6up: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid d0c64089fef64e1f warnings=[]
+cell-overrides-struct/expand	grid 9798f715a92433fb warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"kpi-6up","path":"cell_overrides[999]","code":"out_of_range","message":"kpi-6up: cell_overrides key 999 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid d0c64089fef64e1f warnings=[]
+cell-overrides-far-index/expand	grid 9798f715a92433fb warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"kpi-6up","path":"cell_overrides[-1]","code":"out_of_range","message":"kpi-6up: cell_overrides key -1 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid d0c64089fef64e1f warnings=[]
-values[0]/delete	validate=ok expand=grid d0c64089fef64e1f warnings=[]
+cell-overrides-neg-index/expand	grid 9798f715a92433fb warnings=[]
+values[0]/delete	validate=ok expand=grid 9798f715a92433fb warnings=[]
 values[0]/null	decode: KPICell string must be "Big | Small", got ""
 values[0]/empty-string	decode: KPICell string must be "Big | Small", got ""
 values[0]/blank-string	decode: KPICell string must be "Big | Small", got "   "
@@ -69,7 +69,7 @@ values[0].small/bool	decode: KPICell must be a string "Big | Small" or an object
 values[0].small/empty-array	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal array into Go struct field .small of type string
 values[0].small/empty-object	decode: KPICell must be a string "Big | Small" or an object {big, small} (aliases value/number, label/caption, sub/delta/trend/change): json: cannot unmarshal object into Go struct field .small of type string
 values[0].small/bogus-enum	validate=ok
-values[1]/delete	validate=ok expand=grid d0c64089fef64e1f warnings=[]
+values[1]/delete	validate=ok expand=grid 9798f715a92433fb warnings=[]
 values[1]/null	decode: KPICell string must be "Big | Small", got ""
 values[1]/empty-string	decode: KPICell string must be "Big | Small", got ""
 values[1]/blank-string	decode: KPICell string must be "Big | Small", got "   "
@@ -150,9 +150,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid d0c64089fef64e1f warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid fc334ff5c8b2447c warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 7efb8a6bcb4c24f8 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 9798f715a92433fb warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 4b9fd6e575daa803 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid f6ef2c2b5816d948 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field KPIOverrides.semantic_accent of type string
@@ -166,9 +166,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 07f7873a888d4c0a warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 07f7873a888d4c0a warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 07f7873a888d4c0a warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 714aa62e493f4c8f warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 714aa62e493f4c8f warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 714aa62e493f4c8f warnings=[]
 overrides.small_size/bogus	decode: json: cannot unmarshal string into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/long-string	decode: json: cannot unmarshal string into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/num-neg	validate=VE {"pattern":"kpi-6up","path":"overrides.small_size","code":"out_of_range","message":"kpi-6up: overrides.small_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.small_size"}}} src="" authored=false
@@ -195,14 +195,14 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field K
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.style of type string
-overrides.style/enum-open	validate=ok expand=grid d0c64089fef64e1f warnings=[]
-overrides.style/enum-tiles	validate=ok expand=grid 07f7873a888d4c0a warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 4b4a8f3b12c9c563 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid c2cea7fa8bc30bed warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 8ba02d19ca0011b1 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 72173002cf381dae warnings=[]
-cell-expand.all[4]	validate=ok expand=grid a06067687784d36b warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 13813934eb0924fc warnings=[]
+overrides.style/enum-open	validate=ok expand=grid 9798f715a92433fb warnings=[]
+overrides.style/enum-tiles	validate=ok expand=grid 714aa62e493f4c8f warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 612c3d018916d4d7 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 585ee01c80ccc1b7 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 9b8e13c8d0008d1e warnings=[]
+cell-expand.all[3]	validate=ok expand=grid f119460675ded271 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 97f24792d56d1903 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 6b9981268a8ce864 warnings=[]
 cell-expand.all[6]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[6]","code":"out_of_range","message":"kpi-6up: cell_overrides key 6 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[7]","code":"out_of_range","message":"kpi-6up: cell_overrides key 7 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
 cell-expand.all[8]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[8]","code":"out_of_range","message":"kpi-6up: cell_overrides key 8 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
@@ -211,12 +211,12 @@ cell-expand.all[10]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[10]"
 cell-expand.all[11]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[11]","code":"out_of_range","message":"kpi-6up: cell_overrides key 11 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[12]","code":"out_of_range","message":"kpi-6up: cell_overrides key 12 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[13]","code":"out_of_range","message":"kpi-6up: cell_overrides key 13 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 5e5d00f988482474 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 4cb15cd59e389ad4 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 9b370ac4dae02296 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 8d08cdc6b3e076bf warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid de160aeb601729eb warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid f4f2454390d1e171 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 511c923695c22e75 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 134401acee7ba5f6 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid c1008736c98418da warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 314bf9eef909bb4f warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 0c573dbe57b745f8 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid cda0955c1a993176 warnings=[]
 cell-expand.bar[6]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[6]","code":"out_of_range","message":"kpi-6up: cell_overrides key 6 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[7]","code":"out_of_range","message":"kpi-6up: cell_overrides key 7 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
 cell-expand.bar[8]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[8]","code":"out_of_range","message":"kpi-6up: cell_overrides key 8 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
@@ -225,12 +225,12 @@ cell-expand.bar[10]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[10]"
 cell-expand.bar[11]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[11]","code":"out_of_range","message":"kpi-6up: cell_overrides key 11 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[12]","code":"out_of_range","message":"kpi-6up: cell_overrides key 12 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[13]","code":"out_of_range","message":"kpi-6up: cell_overrides key 13 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid edfc8ef4eb69f969 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid f6325cde88d6b357 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 90f8b16556827787 warnings=[]
-cell-expand.text[3]	validate=ok expand=grid c482e2542c12fe73 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid 2e05a8106d2d7054 warnings=[]
-cell-expand.text[5]	validate=ok expand=grid 933f2fda5a29d370 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid c9f93970859dcd8c warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 3369665e410a8c42 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 13d743b6bb401fe9 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 68a7c1ff56aea13d warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 3bc72607fb804a0d warnings=[]
+cell-expand.text[5]	validate=ok expand=grid d5923b2ec32a6df7 warnings=[]
 cell-expand.text[6]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[6]","code":"out_of_range","message":"kpi-6up: cell_overrides key 6 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.text[7]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[7]","code":"out_of_range","message":"kpi-6up: cell_overrides key 7 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
 cell-expand.text[8]	validate=VE {"pattern":"kpi-6up","path":"cell_overrides[8]","code":"out_of_range","message":"kpi-6up: cell_overrides key 8 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false

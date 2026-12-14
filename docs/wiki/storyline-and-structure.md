@@ -34,8 +34,8 @@ Each title is a full sentence with a verb and, where one exists, the number:
 
 Budgets: `list_slide_kinds fields:["brief"] template:"<yours>"` returns the
 measured `title` budget (about 67 characters, two lines, on the tightest
-template; longer titles wrap to three lines on p-style's serif face and crowd
-the content). A topic label ("Market overview", "Options comparison") is
+template; longer titles wrap to three lines on a template with a wide or serif face and
+crowd the content; ask for the second template's own number). A topic label ("Market overview", "Options comparison") is
 reported as `TITLE_NOT_ACTION`; the point then sits in the takeaway, which is
 backwards.
 

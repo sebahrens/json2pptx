@@ -23,8 +23,8 @@ validates against the current build with no error finding
 (`TestDocSemanticSnippetsValidateClean`); the four playbook decks under
 [`examples/semantic/playbooks/`](https://github.com/sebahrens/json2pptx/tree/main/examples/semantic/playbooks) validate
 the same way (`TestBundledSemanticExamplesValidateClean`) and are rendered
-across `midnight-blue`, `modern-template` and the local `p-style` by the
-cross-template tests in `cmd/json2pptx`. If a page and the engine disagree,
+across `midnight-blue`, `modern-template` and any local template that joined the
+test corpus (`docs/TESTING.md`) by the cross-template tests in `cmd/json2pptx`. If a page and the engine disagree,
 the engine is right and the page has a bug: fix it in the same change.
 
 ## Reading order

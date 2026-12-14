@@ -14,7 +14,7 @@ vendor selections, data-governance and AI-readiness proposals. The worked
 deck is a steering-committee business case to replace an on-premise warehouse
 with a cloud lakehouse:
 [`examples/semantic/playbooks/tech-data-platform-business-case.yaml`](https://github.com/sebahrens/json2pptx/blob/main/examples/semantic/playbooks/tech-data-platform-business-case.yaml)
-(12 slides, `modern-template`, cross-rendered on `p-style`). Back to the
+(12 slides, `modern-template`; the cross-template tests render it on the other templates). Back to the
 [hub](README.md).
 
 ## Audience and the ask
@@ -191,5 +191,5 @@ slides:
 4. KPI targets (slide 10) reappear in `next_steps` or the roadmap as the
    re-test point.
 5. `modern-template` sets titles in capitals: 60 characters already wrap to
-   two lines; keep titles tight and check the p-style render for the serif
-   wrap.
+   two lines; keep titles tight and check the second template's render (a
+   serif face wraps earlier still).

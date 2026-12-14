@@ -13,6 +13,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -51,7 +52,7 @@ func TestInheritedTextStyleDumpAll(t *testing.T) {
 	if dir == "" {
 		t.Skip("INHERITED_STYLE_DUMP_DIR not set")
 	}
-	paths, _ := filepath.Glob(filepath.Join("..", "..", "templates", "*.pptx"))
+	paths := testutil.AllPaths()
 	for _, p := range paths {
 		name := strings.TrimSuffix(filepath.Base(p), ".pptx")
 		r, s := dumpInheritedStyle(t, p, name)

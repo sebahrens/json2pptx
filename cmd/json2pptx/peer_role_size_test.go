@@ -41,9 +41,12 @@ import (
 // The size compared is the one the file holds: the run's sz times the autofit
 // scale stored on the shape.
 
-// peerRoleTemplates are the templates swept: the private p-style when present
-// (Arial, the widest face) and midnight-blue (Calibri).
-var peerRoleTemplates = []string{"midnight-blue", "p-style"}
+// peerRoleTemplates are the templates swept: midnight-blue (Calibri) and every
+// local template that joined the corpus (the widest face a designer template
+// brings), which is found through internal/testutil.
+func peerRoleTemplates() []string {
+	return append([]string{"midnight-blue"}, testutil.LocalTemplateNames()...)
+}
 
 // peerRoleTypeScales are the deck type scales swept: the raw default, and the
 // two grow-to-fill policies ("comfortable" is what every DeckSpec deck and the
@@ -636,7 +639,7 @@ func peerRoleSweep(t *testing.T, tpl, templatesDir, pattern, variant string, val
 func TestPatternPeersShareOneTypeSize(t *testing.T) {
 	t.Parallel()
 	templatesDir := testutil.TemplatesDir()
-	templates := peerRoleTemplates
+	templates := peerRoleTemplates()
 	var pats []patterns.Pattern
 	for _, p := range patterns.Default().List() {
 		if _, ok := p.(patterns.Exemplar); ok {

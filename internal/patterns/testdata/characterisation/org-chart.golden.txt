@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 12260eaf3817e8a5
-exemplar+empty-overrides	validate=ok expand=grid 12260eaf3817e8a5
+exemplar	validate=ok expand=grid f10bb787121fd2e6
+exemplar+empty-overrides	validate=ok expand=grid f10bb787121fd2e6
 zero-values	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values': missing property 'nodes'"} src="" authored=false
 values-nil/validate	ERR org-chart: values must be an object
 values-nil/expand	expand-err ERR org-chart: values must be an object
@@ -41,11 +41,11 @@ values.nodes/bool	validate=VE {"pattern":"org-chart","path":"values","code":"inv
 values.nodes/empty-array	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': minItems: got 0, want 1"} src="" authored=false
 values.nodes/empty-object	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': got object, want array"} src="" authored=false
 values.nodes/bogus-enum	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': got string, want array"} src="" authored=false
-values.nodes/repeat-1	validate=ok expand=grid fcdacb7884718050
-values.nodes/repeat-2	validate=ok expand=grid 8a212b1291e0a6f2
-values.nodes/repeat-3	validate=ok expand=grid b6bc80b08d0b26bb
-values.nodes/repeat-5	validate=ok expand=grid f85d561e1bc2c26a
-values.nodes/repeat-7	validate=ok expand=grid bb76cc2684ba3803
+values.nodes/repeat-1	validate=ok expand=grid b06c50b7c68a571a
+values.nodes/repeat-2	validate=ok expand=grid 77efe7bbee39e59e
+values.nodes/repeat-3	validate=ok expand=grid 411e30b63d03e4ae
+values.nodes/repeat-5	validate=ok expand=grid 9dee69112a63108d
+values.nodes/repeat-7	validate=ok expand=grid bd85e35cdc407f3a
 values.nodes/repeat-9	validate=ERR duplicate tree node id "steer"
 values.nodes/repeat-13	validate=ERR duplicate tree node id "steer"
 values.nodes/repeat-25	validate=VE {"pattern":"org-chart","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/org-chart#'\n- at '/values/nodes': maxItems: got 25, want 16"} src="" authored=false

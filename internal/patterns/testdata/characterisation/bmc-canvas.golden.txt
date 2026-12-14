@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 4431742e2e05a027 warnings=[]
+exemplar	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
 zero-values	validate=VE {"pattern":"bmc-canvas","path":"key_partners.header","code":"required","message":"bmc-canvas: key_partners.header is required","fix":{"kind":"provide_value","params":{"path":"key_partners.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.header","code":"required","message":"bmc-canvas: key_activities.header is required","fix":{"kind":"provide_value","params":{"path":"key_activities.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.header","code":"required","message":"bmc-canvas: key_resources.header is required","fix":{"kind":"provide_value","params":{"path":"key_resources.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.header","code":"required","message":"bmc-canvas: value_propositions.header is required","fix":{"kind":"provide_value","params":{"path":"value_propositions.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.header","code":"required","message":"bmc-canvas: customer_relations.header is required","fix":{"kind":"provide_value","params":{"path":"customer_relations.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.header","code":"required","message":"bmc-canvas: customer_segments.header is required","fix":{"kind":"provide_value","params":{"path":"customer_segments.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.header","code":"required","message":"bmc-canvas: cost_structure.header is required","fix":{"kind":"provide_value","params":{"path":"cost_structure.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.header","code":"required","message":"bmc-canvas: revenue_streams.header is required","fix":{"kind":"provide_value","params":{"path":"revenue_streams.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
 values-nil/validate	ERR bmc-canvas: values must be *BMCCanvasValues, got <nil>
 values-nil/expand	expand-err ERR bmc-canvas: values must be *BMCCanvasValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR bmc-canvas: overrides must be *BMCCanvasOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR bmc-canvas: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-string/expand	grid e7fb5878f4ffd41b warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"bmc-canvas","path":"cell_overrides[0]","code":"unknown_key","message":"bmc-canvas: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-struct/expand	grid e7fb5878f4ffd41b warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"bmc-canvas","path":"cell_overrides[999]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 999 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-far-index/expand	grid e7fb5878f4ffd41b warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"bmc-canvas","path":"cell_overrides[-1]","code":"out_of_range","message":"bmc-canvas: cell_overrides key -1 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 4431742e2e05a027 warnings=[]
+cell-overrides-neg-index/expand	grid e7fb5878f4ffd41b warnings=[]
 values.channels/delete	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
 values.channels/null	validate=VE {"pattern":"bmc-canvas","path":"channels.header","code":"required","message":"bmc-canvas: channels.header is required","fix":{"kind":"provide_value","params":{"path":"channels.header"}}} src="" authored=false || VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
 values.channels/empty-string	decode: json: cannot unmarshal string into Go struct field BMCCanvasValues.channels of type patterns.BMCCell
@@ -55,12 +55,12 @@ values.channels.bullets/bool	decode: json: cannot unmarshal bool into Go struct 
 values.channels.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"min_items","message":"bmc-canvas: channels.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"channels.bullets"}}} src="" authored=false
 values.channels.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.channels.bullets of type []string
 values.channels.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.channels.bullets of type []string
-values.channels.bullets/repeat-1	validate=ok expand=grid eec1e06b6a53d466 warnings=[]
-values.channels.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.channels.bullets/repeat-3	validate=ok expand=grid 894126f83ca6a443 warnings=[]
-values.channels.bullets/repeat-5	validate=ok expand=grid 115d7d2fbd4a85f8 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.channels.bullets/repeat-7	validate=ok expand=grid 318ba12b76b81184 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.channels.bullets/repeat-9	validate=ok expand=grid e61ac159d36cf855 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.channels.bullets/repeat-1	validate=ok expand=grid 0ba86d0c62a2ebdc warnings=[]
+values.channels.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.channels.bullets/repeat-3	validate=ok expand=grid 4f522dad6d02e77f warnings=[]
+values.channels.bullets/repeat-5	validate=ok expand=grid 4046309f8de80937 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.channels.bullets/repeat-7	validate=ok expand=grid d638163846afa81a warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.channels.bullets/repeat-9	validate=ok expand=grid 183ac6de269bf749 warnings=["BODY_TOO_LONG: bmc-canvas channels.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
 values.channels.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"max_items","message":"bmc-canvas: channels.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"channels.bullets"}}} src="" authored=false
 values.channels.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"channels.bullets","code":"max_items","message":"bmc-canvas: channels.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"channels.bullets"}}} src="" authored=false
 values.channels.bullets[0]/delete	validate=ok
@@ -133,12 +133,12 @@ values.cost_structure.bullets/bool	decode: json: cannot unmarshal bool into Go s
 values.cost_structure.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"min_items","message":"bmc-canvas: cost_structure.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"cost_structure.bullets"}}} src="" authored=false
 values.cost_structure.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.cost_structure.bullets of type []string
 values.cost_structure.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.cost_structure.bullets of type []string
-values.cost_structure.bullets/repeat-1	validate=ok expand=grid 1da5581b4af5de9d warnings=[]
-values.cost_structure.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.cost_structure.bullets/repeat-3	validate=ok expand=grid 9643e928c43cfd28 warnings=[]
-values.cost_structure.bullets/repeat-5	validate=ok expand=grid c59cc396794ec4a1 warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.cost_structure.bullets/repeat-7	validate=ok expand=grid aa972d4621152bdc warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.cost_structure.bullets/repeat-9	validate=ok expand=grid 1c7d7e28424f8e43 warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.cost_structure.bullets/repeat-1	validate=ok expand=grid d4068e0f7e89c5e4 warnings=[]
+values.cost_structure.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.cost_structure.bullets/repeat-3	validate=ok expand=grid 70fe26a6d4227835 warnings=[]
+values.cost_structure.bullets/repeat-5	validate=ok expand=grid 7cfc33d03d3b317f warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.cost_structure.bullets/repeat-7	validate=ok expand=grid c65d715e23c5484f warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.cost_structure.bullets/repeat-9	validate=ok expand=grid d43a3f53c92acd3b warnings=["BODY_TOO_LONG: bmc-canvas cost_structure.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
 values.cost_structure.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"max_items","message":"bmc-canvas: cost_structure.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"cost_structure.bullets"}}} src="" authored=false
 values.cost_structure.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"cost_structure.bullets","code":"max_items","message":"bmc-canvas: cost_structure.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"cost_structure.bullets"}}} src="" authored=false
 values.cost_structure.bullets[0]/delete	validate=ok
@@ -211,12 +211,12 @@ values.customer_relations.bullets/bool	decode: json: cannot unmarshal bool into 
 values.customer_relations.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"min_items","message":"bmc-canvas: customer_relations.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_relations.bullets"}}} src="" authored=false
 values.customer_relations.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_relations.bullets of type []string
 values.customer_relations.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_relations.bullets of type []string
-values.customer_relations.bullets/repeat-1	validate=ok expand=grid 8c048f6fefc47511 warnings=[]
-values.customer_relations.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.customer_relations.bullets/repeat-3	validate=ok expand=grid fca84d44763c67e5 warnings=[]
-values.customer_relations.bullets/repeat-5	validate=ok expand=grid b7b5c411644e8532 warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.customer_relations.bullets/repeat-7	validate=ok expand=grid 06abe89de9abbc5a warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.customer_relations.bullets/repeat-9	validate=ok expand=grid cd4cadf5b95bc344 warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.customer_relations.bullets/repeat-1	validate=ok expand=grid 5fb6dc6938c79140 warnings=[]
+values.customer_relations.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.customer_relations.bullets/repeat-3	validate=ok expand=grid bd33fc323eea4616 warnings=[]
+values.customer_relations.bullets/repeat-5	validate=ok expand=grid 5198db4e1a7daa7e warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.customer_relations.bullets/repeat-7	validate=ok expand=grid 610105360932624b warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.customer_relations.bullets/repeat-9	validate=ok expand=grid 8f411511417a4f09 warnings=["BODY_TOO_LONG: bmc-canvas customer_relations.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
 values.customer_relations.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"max_items","message":"bmc-canvas: customer_relations.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_relations.bullets"}}} src="" authored=false
 values.customer_relations.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"customer_relations.bullets","code":"max_items","message":"bmc-canvas: customer_relations.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_relations.bullets"}}} src="" authored=false
 values.customer_relations.bullets[0]/delete	validate=ok
@@ -289,12 +289,12 @@ values.customer_segments.bullets/bool	decode: json: cannot unmarshal bool into G
 values.customer_segments.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"min_items","message":"bmc-canvas: customer_segments.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"customer_segments.bullets"}}} src="" authored=false
 values.customer_segments.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.customer_segments.bullets of type []string
 values.customer_segments.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.customer_segments.bullets of type []string
-values.customer_segments.bullets/repeat-1	validate=ok expand=grid 1e8676feb1f1a4d7 warnings=[]
-values.customer_segments.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.customer_segments.bullets/repeat-3	validate=ok expand=grid d889b38ba4e14b64 warnings=[]
-values.customer_segments.bullets/repeat-5	validate=ok expand=grid 6888734843c248a0 warnings=[]
-values.customer_segments.bullets/repeat-7	validate=ok expand=grid 85c07e2a6485ded2 warnings=[]
-values.customer_segments.bullets/repeat-9	validate=ok expand=grid d1782f3527eba4e0 warnings=[]
+values.customer_segments.bullets/repeat-1	validate=ok expand=grid c55199e71fd0e6ab warnings=[]
+values.customer_segments.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.customer_segments.bullets/repeat-3	validate=ok expand=grid 144af92cd2a3f277 warnings=[]
+values.customer_segments.bullets/repeat-5	validate=ok expand=grid 026dfe0699913275 warnings=[]
+values.customer_segments.bullets/repeat-7	validate=ok expand=grid e3ff32cc024c36c0 warnings=[]
+values.customer_segments.bullets/repeat-9	validate=ok expand=grid 622122c55b0b1376 warnings=[]
 values.customer_segments.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"max_items","message":"bmc-canvas: customer_segments.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_segments.bullets"}}} src="" authored=false
 values.customer_segments.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"customer_segments.bullets","code":"max_items","message":"bmc-canvas: customer_segments.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"customer_segments.bullets"}}} src="" authored=false
 values.customer_segments.bullets[0]/delete	validate=ok
@@ -367,12 +367,12 @@ values.key_activities.bullets/bool	decode: json: cannot unmarshal bool into Go s
 values.key_activities.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"min_items","message":"bmc-canvas: key_activities.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_activities.bullets"}}} src="" authored=false
 values.key_activities.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_activities.bullets of type []string
 values.key_activities.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.key_activities.bullets of type []string
-values.key_activities.bullets/repeat-1	validate=ok expand=grid 2a230db97e5acd9c warnings=[]
-values.key_activities.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.key_activities.bullets/repeat-3	validate=ok expand=grid 0c7df6cfddda072a warnings=[]
-values.key_activities.bullets/repeat-5	validate=ok expand=grid 6bb37e4728f36f20 warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.key_activities.bullets/repeat-7	validate=ok expand=grid 057a8c2367a1c23e warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.key_activities.bullets/repeat-9	validate=ok expand=grid a62be4105d2ae1d1 warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_activities.bullets/repeat-1	validate=ok expand=grid d4dffae6cdc8788e warnings=[]
+values.key_activities.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.key_activities.bullets/repeat-3	validate=ok expand=grid c954a44b87e4692e warnings=[]
+values.key_activities.bullets/repeat-5	validate=ok expand=grid e36fbc1acb392eaf warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_activities.bullets/repeat-7	validate=ok expand=grid 33fb18ca4d8011e5 warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_activities.bullets/repeat-9	validate=ok expand=grid 4a9c25e3ed83812a warnings=["BODY_TOO_LONG: bmc-canvas key_activities.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
 values.key_activities.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"max_items","message":"bmc-canvas: key_activities.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_activities.bullets"}}} src="" authored=false
 values.key_activities.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"key_activities.bullets","code":"max_items","message":"bmc-canvas: key_activities.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_activities.bullets"}}} src="" authored=false
 values.key_activities.bullets[0]/delete	validate=ok
@@ -445,12 +445,12 @@ values.key_partners.bullets/bool	decode: json: cannot unmarshal bool into Go str
 values.key_partners.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"min_items","message":"bmc-canvas: key_partners.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_partners.bullets"}}} src="" authored=false
 values.key_partners.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_partners.bullets of type []string
 values.key_partners.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.key_partners.bullets of type []string
-values.key_partners.bullets/repeat-1	validate=ok expand=grid a9a782cc80f7371e warnings=[]
-values.key_partners.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.key_partners.bullets/repeat-3	validate=ok expand=grid 71f81d6cbb72d784 warnings=[]
-values.key_partners.bullets/repeat-5	validate=ok expand=grid 119ff3d8d97f83dd warnings=[]
-values.key_partners.bullets/repeat-7	validate=ok expand=grid 457af73deca2a552 warnings=[]
-values.key_partners.bullets/repeat-9	validate=ok expand=grid 8a86f6a68f2aadb1 warnings=[]
+values.key_partners.bullets/repeat-1	validate=ok expand=grid cd9d4d201019c9c1 warnings=[]
+values.key_partners.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.key_partners.bullets/repeat-3	validate=ok expand=grid b0de3a2f19dbb640 warnings=[]
+values.key_partners.bullets/repeat-5	validate=ok expand=grid 3b0d950a09080dac warnings=[]
+values.key_partners.bullets/repeat-7	validate=ok expand=grid 2d909db7d6be6df8 warnings=[]
+values.key_partners.bullets/repeat-9	validate=ok expand=grid ebcf40d2b2285c87 warnings=[]
 values.key_partners.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"max_items","message":"bmc-canvas: key_partners.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_partners.bullets"}}} src="" authored=false
 values.key_partners.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"key_partners.bullets","code":"max_items","message":"bmc-canvas: key_partners.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_partners.bullets"}}} src="" authored=false
 values.key_partners.bullets[0]/delete	validate=ok
@@ -523,12 +523,12 @@ values.key_resources.bullets/bool	decode: json: cannot unmarshal bool into Go st
 values.key_resources.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"min_items","message":"bmc-canvas: key_resources.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"key_resources.bullets"}}} src="" authored=false
 values.key_resources.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.key_resources.bullets of type []string
 values.key_resources.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.key_resources.bullets of type []string
-values.key_resources.bullets/repeat-1	validate=ok expand=grid 7c3b1ad1bc9d182c warnings=[]
-values.key_resources.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.key_resources.bullets/repeat-3	validate=ok expand=grid 1959c715531a1011 warnings=[]
-values.key_resources.bullets/repeat-5	validate=ok expand=grid 0623fb4bdeb943f6 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.key_resources.bullets/repeat-7	validate=ok expand=grid 6ea510f1edbd707b warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.key_resources.bullets/repeat-9	validate=ok expand=grid bd5555f2decdaad3 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_resources.bullets/repeat-1	validate=ok expand=grid e8c31762e2dcb202 warnings=[]
+values.key_resources.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.key_resources.bullets/repeat-3	validate=ok expand=grid 743f88ce9bbdd6dd warnings=[]
+values.key_resources.bullets/repeat-5	validate=ok expand=grid 3f266446d4c760c6 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_resources.bullets/repeat-7	validate=ok expand=grid 060d08e2486ec8c6 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.key_resources.bullets/repeat-9	validate=ok expand=grid dcf89d0f17727df0 warnings=["BODY_TOO_LONG: bmc-canvas key_resources.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
 values.key_resources.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"max_items","message":"bmc-canvas: key_resources.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_resources.bullets"}}} src="" authored=false
 values.key_resources.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"key_resources.bullets","code":"max_items","message":"bmc-canvas: key_resources.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"key_resources.bullets"}}} src="" authored=false
 values.key_resources.bullets[0]/delete	validate=ok
@@ -601,12 +601,12 @@ values.revenue_streams.bullets/bool	decode: json: cannot unmarshal bool into Go 
 values.revenue_streams.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"min_items","message":"bmc-canvas: revenue_streams.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"revenue_streams.bullets"}}} src="" authored=false
 values.revenue_streams.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.revenue_streams.bullets of type []string
 values.revenue_streams.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.revenue_streams.bullets of type []string
-values.revenue_streams.bullets/repeat-1	validate=ok expand=grid 6e0e1cdb6d3daf62 warnings=[]
-values.revenue_streams.bullets/repeat-2	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.revenue_streams.bullets/repeat-3	validate=ok expand=grid 033e12caf63ac563 warnings=[]
-values.revenue_streams.bullets/repeat-5	validate=ok expand=grid c09ace39cdac0a1f warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.revenue_streams.bullets/repeat-7	validate=ok expand=grid 36d5a6bd1d250e4e warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
-values.revenue_streams.bullets/repeat-9	validate=ok expand=grid ef404efe5a381dac warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.revenue_streams.bullets/repeat-1	validate=ok expand=grid fd477975e407b59b warnings=[]
+values.revenue_streams.bullets/repeat-2	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.revenue_streams.bullets/repeat-3	validate=ok expand=grid 4524f42f8c4308d9 warnings=[]
+values.revenue_streams.bullets/repeat-5	validate=ok expand=grid 5309eb51531b1426 warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 5 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.revenue_streams.bullets/repeat-7	validate=ok expand=grid 0392f4862f835132 warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 7 items; this cell holds at most 4 readable bullets — reduce the count"]
+values.revenue_streams.bullets/repeat-9	validate=ok expand=grid 823be2d953fff309 warnings=["BODY_TOO_LONG: bmc-canvas revenue_streams.bullets has 9 items; this cell holds at most 4 readable bullets — reduce the count"]
 values.revenue_streams.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"max_items","message":"bmc-canvas: revenue_streams.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"revenue_streams.bullets"}}} src="" authored=false
 values.revenue_streams.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"revenue_streams.bullets","code":"max_items","message":"bmc-canvas: revenue_streams.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"revenue_streams.bullets"}}} src="" authored=false
 values.revenue_streams.bullets[0]/delete	validate=ok
@@ -679,12 +679,12 @@ values.value_propositions.bullets/bool	decode: json: cannot unmarshal bool into 
 values.value_propositions.bullets/empty-array	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"min_items","message":"bmc-canvas: value_propositions.bullets must have at least 1 item (hint: use card-grid for cells without bullet lists)","fix":{"kind":"add_items","params":{"min_items":1,"path":"value_propositions.bullets"}}} src="" authored=false
 values.value_propositions.bullets/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCell.value_propositions.bullets of type []string
 values.value_propositions.bullets/bogus-enum	decode: json: cannot unmarshal string into Go struct field BMCCell.value_propositions.bullets of type []string
-values.value_propositions.bullets/repeat-1	validate=ok expand=grid 9aeef4673c3b04e0 warnings=[]
-values.value_propositions.bullets/repeat-2	validate=ok expand=grid 149018512668542a warnings=[]
-values.value_propositions.bullets/repeat-3	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-values.value_propositions.bullets/repeat-5	validate=ok expand=grid c4008ab80163a236 warnings=[]
-values.value_propositions.bullets/repeat-7	validate=ok expand=grid faba37381930fc84 warnings=[]
-values.value_propositions.bullets/repeat-9	validate=ok expand=grid 96898a2f1896d444 warnings=[]
+values.value_propositions.bullets/repeat-1	validate=ok expand=grid 5cccf3ae36e13209 warnings=[]
+values.value_propositions.bullets/repeat-2	validate=ok expand=grid 6ad7083309b34cc6 warnings=[]
+values.value_propositions.bullets/repeat-3	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+values.value_propositions.bullets/repeat-5	validate=ok expand=grid f0a038fcc5a0b70c warnings=[]
+values.value_propositions.bullets/repeat-7	validate=ok expand=grid d28bd0ff9e7868f6 warnings=[]
+values.value_propositions.bullets/repeat-9	validate=ok expand=grid 086e0f65099811e8 warnings=[]
 values.value_propositions.bullets/repeat-13	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"max_items","message":"bmc-canvas: value_propositions.bullets exceeds maximum 10 items (13 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"value_propositions.bullets"}}} src="" authored=false
 values.value_propositions.bullets/repeat-25	validate=VE {"pattern":"bmc-canvas","path":"value_propositions.bullets","code":"max_items","message":"bmc-canvas: value_propositions.bullets exceeds maximum 10 items (25 items)","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"value_propositions.bullets"}}} src="" authored=false
 values.value_propositions.bullets[0]/delete	validate=ok
@@ -781,46 +781,46 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field BMCCanvasOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field BMCCanvasOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4431742e2e05a027 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid fec1ca29a4595f28 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 4be136c1cac6e5fa warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 2b6e07432c39c19b warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 299ddbdc5eab2a36 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 1c2e713d917ae063 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 2fa5b64ac3d2008b warnings=[]
-cell-expand.all[6]	validate=ok expand=grid fc4c4dba0a384246 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid 6ffa42dc7675b25e warnings=[]
-cell-expand.all[8]	validate=ok expand=grid 0dea0dad2afb75e2 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid e7fb5878f4ffd41b warnings=[]
+cell-expand.all[0]	validate=ok expand=grid e27c0fb3e9e346d5 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 9cffbd1c9e65e7ab warnings=[]
+cell-expand.all[2]	validate=ok expand=grid b34a82e5d2218d0c warnings=[]
+cell-expand.all[3]	validate=ok expand=grid c0d51e143af48900 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid aafee11008748fc2 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 691df9d8f9f33fb8 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid c30a7bedeefd14d8 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 742dec84b5a379f2 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid f4cecb70a5ff9735 warnings=[]
 cell-expand.all[9]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[9]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 9 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.all[10]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[10]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 10 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.all[11]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[11]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 11 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[12]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 12 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[13]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 13 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid b5118540df3e5beb warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 058ff92c846f0e08 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid b74cf3b9bdab591e warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid ece3cefc58d0d779 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 114cb8d134d39661 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 62cd34a5fac085d5 warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid a1a7696776ebd265 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid e525cc7712ff1ea2 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid 821b9b9178f8bcf1 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 6815e1b2ec122cc5 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 695f1f9db57ea256 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 4cec933f59cb39a0 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 31f0ec4e5aaa23ad warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid fd84fe01c84fadc6 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 22412add5a0d62a1 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 2006ac9d4bce5580 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid ddef80c58802215e warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid e04a21f0cdf1f24d warnings=[]
 cell-expand.bar[9]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[9]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 9 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.bar[10]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[10]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 10 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.bar[11]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[11]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 11 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[12]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 12 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[13]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 13 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 365cbd881f440162 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 74f927ef63f9c769 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 632ea77eae8b931d warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 9df8d7b33c0cd214 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid 59d740710e99da43 warnings=[]
-cell-expand.text[5]	validate=ok expand=grid 3a401ead04efdbf8 warnings=[]
-cell-expand.text[6]	validate=ok expand=grid 42b51c9e7fd73266 warnings=[]
-cell-expand.text[7]	validate=ok expand=grid 5fba2f3ac508bfbd warnings=[]
-cell-expand.text[8]	validate=ok expand=grid 5750211bef275a83 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 6b5ab9550e04a8db warnings=[]
+cell-expand.text[1]	validate=ok expand=grid c2dc08085327530a warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 060d049feda4ec8d warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 6ce4380e12713547 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 9400e3ecdc3d06d0 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid fb97fcb2988308c0 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid f80fb4bbef81beb8 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid b69013327e8b7489 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid f7c4cc8aa721e859 warnings=[]
 cell-expand.text[9]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[9]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 9 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.text[10]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[10]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 10 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.text[11]	validate=VE {"pattern":"bmc-canvas","path":"cell_overrides[11]","code":"out_of_range","message":"bmc-canvas: cell_overrides key 11 out of range [0,8] (hint: 0=key_partners, 1=key_activities, 2=key_resources, 3=value_propositions, 4=customer_relations, 5=channels, 6=customer_segments, 7=cost_structure, 8=revenue_streams)","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false

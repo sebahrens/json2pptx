@@ -10,6 +10,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -36,7 +37,7 @@ func TestChromeInkDumpAll(t *testing.T) {
 	if dir == "" {
 		t.Skip("CHROME_INK_DUMP_DIR not set")
 	}
-	paths, _ := filepath.Glob(filepath.Join("..", "..", "templates", "*.pptx"))
+	paths := testutil.AllPaths()
 	for _, p := range paths {
 		name := strings.TrimSuffix(filepath.Base(p), ".pptx")
 		if err := os.WriteFile(filepath.Join(dir, name+".chrome.txt"), []byte(dumpChromeInk(t, p, name)), 0o644); err != nil {

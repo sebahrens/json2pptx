@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid e9de3870ed38d1a6
-exemplar+empty-overrides	validate=ok expand=grid e9de3870ed38d1a6
+exemplar	validate=ok expand=grid a6b6eb2c6246e2a0
+exemplar+empty-overrides	validate=ok expand=grid a6b6eb2c6246e2a0
 zero-values	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values': missing properties 'effect', 'categories'"} src="" authored=false
 values-nil/validate	ERR fishbone-framework: values must be an object
 values-nil/expand	expand-err ERR fishbone-framework: values must be an object
@@ -42,9 +42,9 @@ values.categories/empty-array	validate=VE {"pattern":"fishbone-framework","path"
 values.categories/empty-object	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values/categories': got object, want array"} src="" authored=false
 values.categories/bogus-enum	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values/categories': got string, want array"} src="" authored=false
 values.categories/repeat-1	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values/categories': minItems: got 1, want 2"} src="" authored=false
-values.categories/repeat-2	validate=ok expand=grid e9de3870ed38d1a6
-values.categories/repeat-3	validate=ok expand=grid 1683b42ec0262ac7
-values.categories/repeat-5	validate=ok expand=grid 9bcf26307148c5d1
+values.categories/repeat-2	validate=ok expand=grid a6b6eb2c6246e2a0
+values.categories/repeat-3	validate=ok expand=grid ebaaa6d625e3112b
+values.categories/repeat-5	validate=ok expand=grid ce45c52c7e54e582
 values.categories/repeat-7	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values/categories': maxItems: got 7, want 6"} src="" authored=false
 values.categories/repeat-9	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values/categories': maxItems: got 9, want 6"} src="" authored=false
 values.categories/repeat-13	validate=VE {"pattern":"fishbone-framework","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/fishbone-framework#'\n- at '/values/categories': maxItems: got 13, want 6"} src="" authored=false

@@ -97,24 +97,19 @@ func nativeCorpusPaths(t *testing.T) []string {
 		if !filepath.IsAbs(dir) {
 			t.Fatal("NATIVE_LAYOUT_TEMPLATE_DIR must be absolute")
 		}
-		expected := map[string]bool{}
+		// The directory adds templates to the corpus; it never replaces it.
+		have := map[string]bool{}
 		for _, path := range paths {
-			expected[filepath.Base(path)] = true
+			have[filepath.Base(path)] = true
 		}
-		var err error
-		paths, err = filepath.Glob(filepath.Join(dir, "*.pptx"))
-		if err != nil || len(paths) == 0 {
+		extra, err := filepath.Glob(filepath.Join(dir, "*.pptx"))
+		if err != nil || len(extra) == 0 {
 			t.Fatalf("explicit template corpus unavailable: %v", err)
 		}
-		for _, path := range paths {
-			name := filepath.Base(path)
-			if !expected[name] {
-				t.Fatalf("explicit corpus has unexpected template %s", name)
+		for _, path := range extra {
+			if !have[filepath.Base(path)] {
+				paths = append(paths, path)
 			}
-			delete(expected, name)
-		}
-		if len(expected) != 0 {
-			t.Fatalf("explicit corpus omits local templates: %v", expected)
 		}
 	}
 	fixtures, err := filepath.Glob(filepath.Join(testutil.RepoRoot(), "tests", "quality", "fixtures", "portability", "templates", "*.pptx"))
