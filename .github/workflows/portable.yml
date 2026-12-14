@@ -1,0 +1,103 @@
+name: Portability
+
+# Windows and macOS builds and a short test set, plus `go vet` for both targets.
+# The push CI runs on ubuntu-latest only, so install.ps1, the Windows-only
+# paths and the runtime.GOOS guards were never executed. These jobs run
+# nightly and on demand (workflow_dispatch), never on a push, so the push CI
+# time does not grow (go-slide-creator-v0k47). They do not gate a merge: a red
+# job here is a defect to triage, and `continue-on-error` keeps the run green
+# until the set is known to be stable on both systems. A night with no commit
+# on main in the last day does nothing.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  fresh:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.age.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: age
+        run: |
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$age" -lt 90000 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No commit in the last 25 hours: nothing new to check."
+          fi
+
+  # Compile and type-check the other targets from one cheap runner: catches a
+  # platform-specific file that stops building, including the test files.
+  vet-goos:
+    needs: fresh
+    if: needs.fresh.outputs.run == 'true'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        goos: [windows, darwin]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: go vet (root module)
+        env:
+          GOOS: ${{ matrix.goos }}
+        run: go vet ./...
+      - name: go vet (svggen)
+        env:
+          GOOS: ${{ matrix.goos }}
+        working-directory: svggen
+        run: go vet ./...
+
+  # Packages that need neither LibreOffice nor rsvg, and the commands that
+  # decide where files go on each OS (paths, config, skill install).
+  portable-smoke:
+    needs: fresh
+    if: needs.fresh.outputs.run == 'true'
+    timeout-minutes: 45
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    env:
+      JSON2PPTX_SKIP_LOCAL_TEMPLATES: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: go build ./...
+      - name: Test (portable packages)
+        run: >-
+          go test -short -count=1 -timeout=25m
+          ./internal/utils/... ./internal/template/... ./internal/generator/...
+          ./internal/patterns/... ./internal/semantic/... ./internal/userdirs/...
+          ./internal/config/... ./internal/tools/... ./internal/libreoffice/...
+          ./internal/testutil/...
+      - name: Test (commands that pick paths)
+        run: >-
+          go test -short -count=1 -timeout=25m ./cmd/json2pptx
+          -run '^Test(Paths|UserDirs|Config|SkillInstall|SkillStaging|InstalledSkill)'
+      - name: install.ps1 -SkipBuild
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          go build -o bin\json2pptx.exe ./cmd/json2pptx
+          $prefix = Join-Path $env:RUNNER_TEMP "json2pptx-install"
+          ./install.ps1 -SkipBuild -SkipMcp -SkipWiki -Prefix $prefix
+          & (Join-Path $prefix "bin\json2pptx.exe") paths

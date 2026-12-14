@@ -139,8 +139,9 @@ func TestSkillStagingRejectsCanonicalSources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	bash := testutil.RequireTool(t, "bash")
 	for _, args := range [][]string{nil, {""}, {filepath.Join(repo, "skills")}} {
-		cmd := exec.Command("bash", append([]string{filepath.Join(repo, "scripts", "stage-skills.sh")}, args...)...) // #nosec G204 -- repository script and hard-coded rejection cases only.
+		cmd := exec.Command(bash, append([]string{filepath.Join(repo, "scripts", "stage-skills.sh")}, args...)...) // #nosec G204 -- repository script and hard-coded rejection cases only.
 		if output, err := cmd.CombinedOutput(); err == nil {
 			t.Fatalf("invalid destination accepted: %v: %s", args, output)
 		}

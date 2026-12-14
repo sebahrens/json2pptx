@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // templatesDir is the canonical location of the shipped templates, relative
@@ -181,6 +182,7 @@ func loadAllowlist(t *testing.T) conformanceAllowlist {
 	if err := json.Unmarshal(data, &al); err != nil {
 		t.Fatalf("parse allow-list %s: %v", allowlistPath, err)
 	}
+	al.Exceptions = testutil.WithExtraAllowlist(t, testutil.AllowlistConformance, al.Exceptions)
 	return al
 }
 

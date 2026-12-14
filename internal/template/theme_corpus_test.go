@@ -1,8 +1,11 @@
 package template_test
 
 import (
+	"encoding/json"
+	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -50,29 +53,18 @@ var schemeAliasToTheme = map[string]string{
 	"tx2": "dk2",
 }
 
-// themeCorpusKnownBroken records template+gate pairs that are scheduled for
-// repair. Each entry logs its failures (so they remain visible in CI output)
-// without failing the test. Removing an entry re-enables the gate; an entry
-// that no longer fails produces a "stale allow-list" error pointing at the
-// entry, which catches drift after a repair lands.
+// themeCorpusAllowlistPath holds the (template, gate) pairs that are scheduled
+// for repair, keyed by the template's sha256 like the conformance allow-list
+// (go-slide-creator-x0zg8). Each entry logs its failures (so they remain
+// visible in CI output) without failing the test. Repairing the template
+// changes its sha256 and drops the entry; an entry whose gate now passes
+// produces a "stale" error pointing at it, and
+// TestThemeCorpus_AllowlistEntriesPointAtRealTemplates catches one that
+// matches no template.
 //
-// The category MUST match the string passed to reportTemplateFailures so a
-// template can be exempt from one gate without silencing the others.
-//
-// Templates listed here are also tracked in
-// testdata/conformance_allowlist.json under their respective vqad child
-// issues — when the layout repairs land, the theme defects exposed by these
-// gates are repaired in the same commit.
-var themeCorpusKnownBroken = []themeCorpusException{
-	{
-		// blue-corporate.pptx: explicit white text on accent6 (#60A2F5) light
-		// blue background falls below WCAG AA Large 3.0:1. Repair will adjust
-		// either the layout background or the text color.
-		Template: "blue-corporate.pptx",
-		Category: "layout contrast",
-		Tracking: "go-slide-creator-pxdp",
-	},
-}
+// The check names MUST match the category passed to reportTemplateFailures so
+// a template can be exempt from one gate without silencing the others.
+const themeCorpusAllowlistPath = "testdata/theme_corpus_allowlist.json"
 
 // The nine embedded templates promise authored palette intent. Local custom
 // templates (including the ignored p-style test fixture) may omit metadata.
@@ -103,23 +95,73 @@ func TestShippedTemplatesDeclarePaletteMetadata(t *testing.T) {
 	}
 }
 
-// themeCorpusException allow-lists a single (template, gate) pair.
-type themeCorpusException struct {
-	Template string
-	Category string
-	Tracking string
+// themeCorpusAllowlist is the on-disk schema of themeCorpusAllowlistPath.
+type themeCorpusAllowlist struct {
+	Exceptions []themeCorpusEntry `json:"exceptions"`
+}
+
+// themeCorpusEntry waives the named gates for the template with this sha256.
+type themeCorpusEntry struct {
+	Template      string   `json:"template"`
+	SHA256        string   `json:"sha256"`
+	TrackingIssue string   `json:"tracking_issue"`
+	Reason        string   `json:"reason"`
+	Checks        []string `json:"checks"`
+}
+
+func loadThemeCorpusAllowlist(t testing.TB) []themeCorpusEntry {
+	t.Helper()
+	data, err := os.ReadFile(themeCorpusAllowlistPath)
+	if err != nil {
+		t.Fatalf("read allow-list %s: %v", themeCorpusAllowlistPath, err)
+	}
+	var al themeCorpusAllowlist
+	if err := json.Unmarshal(data, &al); err != nil {
+		t.Fatalf("parse allow-list %s: %v", themeCorpusAllowlistPath, err)
+	}
+	return testutil.WithExtraAllowlist(t, testutil.AllowlistThemeCorpus, al.Exceptions)
 }
 
 // lookupException returns the tracking issue for a known-broken
 // (template, category) pair, or empty string if the pair is not on the
-// allow-list.
-func lookupException(template, category string) string {
-	for _, e := range themeCorpusKnownBroken {
-		if e.Template == template && e.Category == category {
-			return e.Tracking
+// allow-list. The template is matched by the sha256 of its file.
+func lookupException(t testing.TB, name, category string) string {
+	t.Helper()
+	entries := loadThemeCorpusAllowlist(t)
+	if len(entries) == 0 {
+		return ""
+	}
+	sum := strings.ToLower(testutil.FileSHA256(t, testutil.TemplatePath(strings.TrimSuffix(name, ".pptx"))))
+	for _, e := range entries {
+		if strings.ToLower(e.SHA256) == sum && slices.Contains(e.Checks, category) {
+			return e.TrackingIssue
 		}
 	}
 	return ""
+}
+
+// TestThemeCorpus_AllowlistEntriesPointAtRealTemplates makes sure every
+// theme-corpus allow-list entry is complete and matches a current template by
+// sha256: a stale entry (template repaired or removed) means the list is lying
+// about what is currently broken.
+func TestThemeCorpus_AllowlistEntriesPointAtRealTemplates(t *testing.T) {
+	hashes := map[string]string{}
+	for _, f := range shippedTemplates(t) {
+		hashes[strings.ToLower(testutil.FileSHA256(t, f))] = filepath.Base(f)
+	}
+	for _, e := range loadThemeCorpusAllowlist(t) {
+		if e.SHA256 == "" || e.TrackingIssue == "" || len(e.Checks) == 0 {
+			t.Errorf("allow-list entry for %s needs sha256, tracking_issue and checks: %+v", e.Template, e)
+			continue
+		}
+		got, ok := hashes[strings.ToLower(e.SHA256)]
+		switch {
+		case !ok:
+			t.Errorf("stale allow-list entry: %s (sha256 %s) does not match any current template; remove it from %s", e.Template, e.SHA256, themeCorpusAllowlistPath)
+		case got != e.Template:
+			t.Errorf("allow-list entry names %s but sha256 %s now belongs to %s; update %s", e.Template, e.SHA256, got, themeCorpusAllowlistPath)
+		}
+	}
 }
 
 // TestThemeCorpus_AllSchemeColorsResolveWithCorrectPolarity asserts that
@@ -371,14 +413,14 @@ func forEachTemplate(t *testing.T, fn func(t *testing.T, name string, reader *te
 }
 
 // reportTemplateFailures emits the collected per-template failure messages.
-// A (template, category) pair listed in themeCorpusKnownBroken logs its
+// A (template, category) pair listed in the theme-corpus allow-list logs its
 // failures (so they stay visible in CI output) without failing the test;
 // repair causes removal from the list, which re-enables enforcement. A
 // pair that no longer fails but is still allow-listed produces a stale-
 // entry error pointing at the entry to delete.
 func reportTemplateFailures(t *testing.T, name, category string, failures []string) {
 	t.Helper()
-	tracking := lookupException(name, category)
+	tracking := lookupException(t, name, category)
 	if tracking == "" {
 		// A template's own <name>.test-exceptions.json (internal/testutil) lists
 		// the gates it is known to fail, so downstream templates need no edit here.
@@ -391,7 +433,7 @@ func reportTemplateFailures(t *testing.T, name, category string, failures []stri
 	}
 	if tracking != "" {
 		if len(failures) == 0 {
-			t.Errorf("%s is on the theme-corpus allow-list for %s (tracking %s) but now passes — remove the matching entry from themeCorpusKnownBroken in theme_corpus_test.go",
+			t.Errorf("%s is on the theme-corpus allow-list for %s (tracking %s) but now passes — remove the matching entry from testdata/theme_corpus_allowlist.json",
 				name, category, tracking)
 			return
 		}
