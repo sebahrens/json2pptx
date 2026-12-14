@@ -37,15 +37,15 @@ it 180°.
 
 Do not invent font sizes. A deck uses one type scale; pick each size by role:
 
-| Role                  | Size    | Weight  | Notes                                                              |
+| Role | Size | Weight | Notes |
 |-----------------------|---------|---------|--------------------------------------------------------------------|
-| Display / title       | 28pt    | Regular | Display headings, divider titles; serif (major font) allowed       |
-| Lead / banner         | 18pt    | Bold    | Grid header band, lead line                                        |
-| Subhead / card title  | 14pt    | Bold    | Card titles (first line, separated by `\n`), column headers       |
-| Body / card body      | 12pt    | Regular | Default body copy; the floor in `present` decks                    |
-| Caption               | 10pt    | Regular | Only tables, dense matrices, legends and chart labels              |
-| KPI value             | 40-48pt | Bold    | Display figures; measured to fit                                   |
-| Source line           | 10pt    | Italic  | Engine-rendered from the slide `source` — never author it          |
+| Display / title | 28pt | Regular | Display headings, divider titles; serif (major font) allowed |
+| Lead / banner | 18pt | Bold | Grid header band, lead line |
+| Subhead / card title | 14pt | Bold | Card titles (first line, separated by `\n`), column headers |
+| Body / card body | 12pt | Regular | Default body copy; the floor in `present` decks |
+| Caption | 10pt | Regular | Only tables, dense matrices, legends and chart labels |
+| KPI value | 40-48pt | Bold | Display figures; measured to fit |
+| Source line | 10pt | Italic | Engine-rendered from the slide `source` — never author it |
 
 11pt is the body minimum; 10pt only in tables and dense matrices. Off-scale `shape_grid` sizes settle to the step below (16pt → 14pt); display figures and 28pt+ text stay as measured; the `viewing_mode` floor holds: in `present` (default) body / card text under 12pt and captions under 10pt are refused as `TEXT_BELOW_READABLE_MIN`. Out-of-range pattern text sizes are rejected. Bold ALL-CAPS labels get +7% tracking automatically: write caps, no added spaces. Titles, subtitles and eyebrows keep the case you write. Serif (major font) only for titles and display figures.
 
