@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/placeholderrole"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -81,7 +82,7 @@ func IsDisclosurePlaceholder(ph types.PlaceholderInfo) bool {
 	return types.IsDisclosurePlaceholder(ph)
 }
 
-func ClassifyPlaceholderRole(ph types.PlaceholderInfo, _ *types.LayoutMetadata) (types.PlaceholderRole, float64) {
+func ClassifyPlaceholderRole(ph types.PlaceholderInfo, layout *types.LayoutMetadata) (types.PlaceholderRole, float64) {
 	id := strings.ToLower(strings.TrimSpace(ph.ID))
 	if IsDisclosurePlaceholder(ph) {
 		return types.PlaceholderRoleDisclosure, 1.0
@@ -103,7 +104,10 @@ func ClassifyPlaceholderRole(ph types.PlaceholderInfo, _ *types.LayoutMetadata) 
 		}
 		return types.PlaceholderRoleTitle, 0.95
 	case types.PlaceholderBody, types.PlaceholderContent:
-		if conf, ok := sectionNumberConfidence(ph, id); ok {
+		if isFootStrip(ph) {
+			return types.PlaceholderRoleFooter, 0.7
+		}
+		if conf, ok := sectionNumberConfidence(ph, id); ok && !isLoneTextBox(ph, id, layout) {
 			return types.PlaceholderRoleSectionNumber, conf
 		}
 		if placeholderrole.ContainsAnyHint(id, placeholderrole.EyebrowHints) {
@@ -117,6 +121,53 @@ func ClassifyPlaceholderRole(ph types.PlaceholderInfo, _ *types.LayoutMetadata) 
 		return classifyChromeRole(id)
 	}
 	return types.PlaceholderRoleOther, 0.3
+}
+
+// numberFrameMaxChars is the largest text capacity of a section-number frame
+// (internal/layout uses the same figure): a box that holds more is text.
+const numberFrameMaxChars = 6
+
+// isLoneTextBox reports a body box that the layout's size alone would read as a
+// section number but that is the layout's only text box and holds a line of
+// text: a divider's own wording set in display type (glasgow's "5_divider uni
+// blue bg white text" has one 90pt body of 25 characters). A name or alias that
+// says number still wins (go-slide-creator-4md78).
+func isLoneTextBox(ph types.PlaceholderInfo, id string, layout *types.LayoutMetadata) bool {
+	if layout == nil || ph.MaxChars <= numberFrameMaxChars ||
+		placeholderrole.IsSectionNumberAlias(id) || strings.Contains(id, "number") {
+		return false
+	}
+	for i := range layout.Placeholders {
+		o := &layout.Placeholders[i]
+		if o.ID == ph.ID {
+			continue
+		}
+		switch o.Type {
+		case types.PlaceholderTitle, types.PlaceholderSubtitle, types.PlaceholderBody, types.PlaceholderContent:
+			if !IsDisclosurePlaceholder(*o) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// footStripMaxHeightHPt is the tallest a box can be, in hundredths of a point,
+// and still be too short for one line of text at the smallest readable body
+// size in any viewing mode.
+var footStripMaxHeightHPt = tokens.MinReadableHPt(tokens.ViewingModeReport, tokens.TextRoleBody)
+
+// isFootStrip reports a body box too short for a single line at the smallest
+// readable body size (asp-fonts' 8pt, 0.13in strips at the page foot): the
+// generator raises text in it to the floor and refuses it, so it is page
+// furniture the template draws, not a slot an author fills
+// (go-slide-creator-ti89n).
+func isFootStrip(ph types.PlaceholderInfo) bool {
+	if ph.Bounds.Height <= 0 || ph.Bounds.Width <= 0 {
+		return false
+	}
+	return ph.Bounds.Height < int64(footStripMaxHeightHPt)*types.EMUPerPoint/100 &&
+		(ph.FontSize == 0 || ph.FontSize < footStripMaxHeightHPt)
 }
 
 // sectionNumberConfidence reports whether a body/content placeholder is a

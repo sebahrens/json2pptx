@@ -623,6 +623,12 @@ func InjectSectionNumber(content []deckinput.ContentInput, layout *types.LayoutM
 // text items into one (template_2 style dividers).
 func sectionNumberHasSlot(l types.LayoutMetadata, _ []deckinput.ContentInput) bool {
 	for _, ph := range l.Placeholders {
+		// A body strip the template classes as footer furniture (too short for a
+		// line at the readable size) is no place for the number
+		// (go-slide-creator-ti89n).
+		if ph.Role == types.PlaceholderRoleFooter {
+			continue
+		}
 		if (ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent || ph.Role == types.PlaceholderRoleSectionNumber) && !types.IsDisclosurePlaceholder(ph) {
 			return true
 		}

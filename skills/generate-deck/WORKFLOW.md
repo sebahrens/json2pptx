@@ -10,8 +10,8 @@ applies to both paths.
 ## Phase 1: PLAN — storyline first
 
 1. **Ghost deck.** Write the action titles alone, in order, and read them as
-   the whole argument (QUALITY.md). Show them unless the user asked
-   for the finished deck.
+   the whole argument (QUALITY.md). Show them unless the user wants
+   the finished deck.
 2. **Draft the spec.** For more than four slides call `plan_deck` with
    `format: "deckspec"` (response fields: DECKSPEC.md → Plan the narrative;
    `structure` chapters for 8+ slides). Place every `unplaced_facts[]`
@@ -19,8 +19,8 @@ applies to both paths.
    fields from `list_slide_kinds`. Region clauses ("left a line
    chart; upper right a KPI") draft a `regions` slide whose slot lists each
    region's `path`, `role`, `kind` and clause; `unsupported_regions[]` names
-   what it could not draft.
-3. **Template.** `list_templates` gives names (`fields:"names"` suffices), `canonical_layout_ids` and `color_roles`. Set
+   what it could not.
+3. **Template.** `list_templates` gives names (`fields:"names"` suffices), `canonical_layout_ids`, and `color_roles`. Set
    `meta.template`; leave `meta.accent_strategy` at `primary` unless Phase 2
    → Accent monotony says otherwise. Fill with `color_roles.primary_fill`;
    text on an accent fill uses
@@ -53,13 +53,13 @@ slide's `headline`.
 `examine_template` lists `kinds[]` per layout and
 `unreached_layouts[]`: pages no kind reaches. `draft_layout_map` drafts one
 entry per such page from box positions. Look at the page, keep the entries
-that fit, fix the rest, set the list as `meta.layout_map`, or store it:
+that fit, fix the rest, set it as `meta.layout_map`, or store it:
 `onboard-template T --layout-map f.json` keeps the entries whose probe slide is
 clean (`stored_layout_map`), so decks need none. Slides of that kind then land there:
 `[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
 `slots` maps a slot of the kind (`list_slide_kinds(kinds:[k])` `layout_slots`) to a box id
-(`list_slide_kinds(kinds:["layout_page"], template)`); give it whole, or omit
-it to derive. An unknown layout, box or slot, or a box that cannot hold the
+(`list_slide_kinds(kinds:["layout_page"], template)`; `layout_pages_no_boxes`: static pages); whole, or
+omitted to derive. An unknown layout, box or slot, or a box that cannot hold the
 slot, is refused. A slide the layout cannot hold keeps its pattern with a
 `SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that count.
 
@@ -72,8 +72,7 @@ Prefer `kind: regions` (DECKSPEC.md). When its region kinds cannot express
 the slide (pattern panels, quotes, native diagrams), make only that slide
 `raw_json2pptx` and start from `list_slide_kinds` `kinds:["raw_json2pptx"]`
 → `composed_example` (line chart beside a `metric-list` KPI column above a
-`timeline-horizontal` footer; renders as returned — swap title, data,
-source).
+`timeline-horizontal` footer; swap title, data, source).
 
 | Need | Use |
 |------|-----|

@@ -79,6 +79,18 @@ func TestAutoMapPutsTitleInTheProminentCoverSlot(t *testing.T) {
 	}
 }
 
+// A body strip classed as footer furniture is not a slot for the number: the
+// divider with a title and only that strip skips the number instead of writing
+// it into a box the generator refuses (go-slide-creator-ti89n).
+func TestInjectSectionNumberSkipsFooterStrip(t *testing.T) {
+	strip := ph("body", types.PlaceholderBody, 800)
+	strip.Role = types.PlaceholderRoleFooter
+	layout := types.LayoutMetadata{Placeholders: []types.PlaceholderInfo{ph("title", types.PlaceholderTitle, 2800), strip}}
+	if got := InjectSectionNumber(titleContent(), &layout, "02"); len(got) != 1 {
+		t.Errorf("%d content items, want the number skipped", len(got))
+	}
+}
+
 // A body-only divider whose single body is classified as the section-number
 // frame (glasgow-39's divider) must address the number at that body, so the
 // converter merges it with the title; a virtual "section_number" ID the layout
