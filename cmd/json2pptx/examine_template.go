@@ -238,7 +238,7 @@ func writeExamination(reader *template.Reader, report *examine.Report, templateP
 // into layouts/<assetBase>.png. Returns the number of PNGs written; zero when
 // LibreOffice / ImageMagick are unavailable.
 func renderLayoutPNGs(reader *template.Reader, report *examine.Report, templatePath, outDir string, dpi int) int {
-	layouts, err := template.ParseLayouts(reader)
+	layouts, err := layoutpreview.ParseLayouts(reader)
 	if err != nil {
 		return 0
 	}
