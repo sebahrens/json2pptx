@@ -16,6 +16,8 @@ How to cut a release (tag, archives, container image) is described in
 
 ## [Unreleased]
 
+- `json2pptx paths [--json] [--kind ...]` prints the per-OS config, data, cache and state directories (new `internal/userdirs` resolver: feature variable, `JSON2PPTX_*_DIR`, `JSON2PPTX_HOME`, per-OS default, legacy `~/.json2pptx` fallback). Asset paths accept `~\` and, on Windows, `%VAR%`, `USERPROFILE`, `LOCALAPPDATA` and `APPDATA`; `HOME` falls back to the home directory when unset. Tests isolate user directories with `testutil.IsolateUserDirs`.
+
 - Wiki companion: the engine is found through `JSON2PPTX_WIKI_ENGINE` (path or command name, default `llm-wiki`) and may be any supported llm-wiki engine (0.5.x or 1.x); the version printed by `--version` is checked, not the binary name. **Breaking:** the previous branded binary name and environment variable are no longer read; set `JSON2PPTX_WIKI_ENGINE` or link the binary as `llm-wiki`. `ingest --full` is passed only where the engine supports it, and `serve --http` is refused on an engine that cannot enforce the bearer token. The container build installs the one built binary as `llm-wiki`, and the Compose build context must now be supplied through `LLM_WIKI_SOURCE`. `schemas/` now carries the public llm-wiki 1.2.0 schemas.
 
 - Require Go 1.26.12 and update `golang.org/x/net` (v0.64.0) and `github.com/andybalholm/brotli` (v1.2.7) for the net/http, mime/multipart and brotli fixes reported by govulncheck (GO-2026-7052, GO-2026-7051, GO-2026-7049, GO-2026-7039, GO-2026-7037, GO-2026-6888, GO-2026-6859).

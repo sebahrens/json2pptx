@@ -6,6 +6,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestDirExists(t *testing.T) {
@@ -50,8 +52,9 @@ func withClearedTemplateEnv(t *testing.T) {
 	for _, name := range []string{envTemplatesDir, envTemplatesDirLegacy} {
 		t.Setenv(name, "")
 	}
-	// Move HOME to an empty directory so user-templates lookups never hit a real path.
-	t.Setenv("HOME", t.TempDir())
+	// Move every user directory to an empty subtree so user-templates lookups
+	// never hit a real path, on any OS.
+	testutil.IsolateUserDirs(t)
 }
 
 func TestResolveTemplatesDir_FlagWins(t *testing.T) {

@@ -670,8 +670,7 @@ func TestAnalyzeTemplateForSkillInfo_ReadOnlyWritesNoFiles(t *testing.T) {
 	// Redirect the home dir so the default preview cache
 	// (~/.cache/json2pptx/layout-previews) would land somewhere we control and
 	// can inspect after the call. HOME governs os.UserHomeDir on darwin/linux.
-	tmpHome := t.TempDir()
-	t.Setenv("HOME", tmpHome)
+	tmpHome := testutil.IsolateUserDirs(t).Home
 
 	cache := template.NewMemoryCache(24 * time.Hour)
 	info, err := analyzeTemplateForSkillInfoOpts(

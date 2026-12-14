@@ -450,8 +450,7 @@ func TestListTemplates_DefaultProjectionReportsEffectiveBodySize(t *testing.T) {
 func TestListTemplates_ReadOnlySideEffects(t *testing.T) {
 	// Redirect HOME so any preview cache writes would be observable under a
 	// temp dir rather than the developer's real cache.
-	tmpHome := t.TempDir()
-	t.Setenv("HOME", tmpHome)
+	tmpHome := testutil.IsolateUserDirs(t).Home
 
 	mc := newTestMC(t)
 

@@ -399,6 +399,24 @@ cache directory when the skill directory is read-only);
 [--tools deckspec|core|all] [--format json|md]` prints the MCP-tool → CLI-command
 table, generated from the tool classifications.
 
+### Where json2pptx looks for files
+
+`json2pptx paths [--json] [--kind templates|assets|icons|fonts|config|cache|state]`
+prints every resolved user directory: the candidates in the order they are
+read, which one wins (the first that exists) and where an installer writes.
+Per kind, the order is the feature's own variable (`JSON2PPTX_TEMPLATES_DIR`,
+`JSON2PPTX_ASSETS`, `JSON2PPTX_ICONS`, `JSON2PPTX_FONT_DIRS`), then
+`JSON2PPTX_CONFIG_DIR` / `_DATA_DIR` / `_CACHE_DIR` / `_STATE_DIR`, then the
+umbrella `JSON2PPTX_HOME` (`config/`, `data/`, `cache/`, `state/`), then the
+per-OS directory (Windows `%APPDATA%\json2pptx` and `%LOCALAPPDATA%\json2pptx`,
+macOS `~/Library/Application Support/json2pptx` and `~/Library/Caches/json2pptx`,
+Linux `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_CACHE_HOME`, `$XDG_STATE_HOME`
+with the usual `~/.config`, `~/.local/share`, `~/.cache`, `~/.local/state`
+defaults), then the legacy `~/.json2pptx` and `~/.md2pptx`, which stay a read
+fallback and rank first when they already exist. The resolver lives in
+`internal/userdirs`; existing components move onto it in later changes, so today
+`paths` reports the plan and the components still read their current locations.
+
 ### MCP Server
 
 Start manually for debugging:
