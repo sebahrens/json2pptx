@@ -190,8 +190,12 @@ func CheckConformanceReader(reader *Reader, name string) (*ConformanceReport, er
 	checks = append(checks, checkConflictingLayoutTags(layouts)...)
 	checks = append(checks, checkTextPlaceholderOverlap(layouts)...)
 	checks = append(checks, checkImageTitleLayerOrder(layouts)...)
-	checks = append(checks, checkContentTitleGeometry(layouts)...)
-	checks = append(checks, checkContentTitleBodyHierarchy(layouts)...)
+	// Title geometry judges what auto-selection can pick: a declared variant
+	// and a layout the engine never picks itself are exempt
+	// (go-slide-creator-qqi2b).
+	autoCatalog := withoutUnselectedLayouts(reader, catalog)
+	checks = append(checks, checkContentTitleGeometry(autoCatalog)...)
+	checks = append(checks, checkContentTitleBodyHierarchy(autoCatalog)...)
 	staticText, err := checkLayoutStaticText(reader)
 	if err != nil {
 		return nil, fmt.Errorf("failed to check layout text: %w", err)
@@ -762,6 +766,24 @@ func withoutDeclaredVariants(reader *Reader, layouts []types.LayoutMetadata) []t
 	out := make([]types.LayoutMetadata, 0, len(layouts))
 	for _, l := range layouts {
 		if hint, ok := lookupLayoutHint(metadata.LayoutHints, l); ok && hint.VariantOf != "" {
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
+// withoutUnselectedLayouts returns layouts minus those whose layout_hints entry
+// sets selection to explicit-only or never: the engine never auto-selects them.
+func withoutUnselectedLayouts(reader *Reader, layouts []types.LayoutMetadata) []types.LayoutMetadata {
+	metadata, err := ParseMetadata(reader)
+	if err != nil || metadata == nil || len(metadata.LayoutHints) == 0 {
+		return layouts
+	}
+	out := make([]types.LayoutMetadata, 0, len(layouts))
+	for _, l := range layouts {
+		if hint, ok := lookupLayoutHint(metadata.LayoutHints, l); ok &&
+			(hint.Selection == types.LayoutSelectionExplicitOnly || hint.Selection == types.LayoutSelectionNever) {
 			continue
 		}
 		out = append(out, l)

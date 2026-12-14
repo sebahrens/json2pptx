@@ -101,7 +101,7 @@ func shapeOf(lm *types.LayoutMetadata) implicitShape {
 			s.table++
 		case ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent:
 			switch {
-			case isBadge(ph) && (ph.Role == "" || ph.Role == types.PlaceholderRoleBody || ph.Role == types.PlaceholderRoleSectionNumber):
+			case isBadge(ph) && (ph.Role == "" || ph.Role == types.PlaceholderRoleBody || ph.Role == types.PlaceholderRoleSectionNumber || ph.Role == types.PlaceholderRoleStat):
 				s.badges++
 			case ph.Role == "" || ph.Role == types.PlaceholderRoleBody:
 				s.bodies = append(s.bodies, ph)

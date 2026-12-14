@@ -108,6 +108,9 @@ func ClassifyPlaceholderRole(ph types.PlaceholderInfo, layout *types.LayoutMetad
 			return types.PlaceholderRoleFooter, 0.7
 		}
 		if conf, ok := sectionNumberConfidence(ph, id); ok && !isLoneTextBox(ph, id, layout) {
+			if isStatNumeral(ph, id, layout) {
+				return types.PlaceholderRoleStat, 0.8
+			}
 			return types.PlaceholderRoleSectionNumber, conf
 		}
 		if placeholderrole.ContainsAnyHint(id, placeholderrole.EyebrowHints) {
@@ -150,6 +153,29 @@ func isLoneTextBox(ph types.PlaceholderInfo, id string, layout *types.LayoutMeta
 		}
 	}
 	return true
+}
+
+// isStatNumeral reports a slot that only its size reads as a section number
+// but that sits on a content layout: no alias or "section number" name, and
+// either another usable text slot beside it or another large slot (a layout
+// has at most one section number, and only a divider, which has no usable
+// body, carries it). Such a slot is a display numeral to fill
+// (go-slide-creator-7gekr).
+func isStatNumeral(ph types.PlaceholderInfo, id string, layout *types.LayoutMetadata) bool {
+	if layout == nil || placeholderrole.IsSectionNumberAlias(id) || (strings.Contains(id, "section") && strings.Contains(id, "number")) {
+		return false
+	}
+	usable := geomOf(layout).usableBodyChars()
+	for i := range layout.Placeholders {
+		o := &layout.Placeholders[i]
+		if o.ID == ph.ID || (o.Type != types.PlaceholderBody && o.Type != types.PlaceholderContent) || IsDisclosurePlaceholder(*o) {
+			continue
+		}
+		if o.FontSize >= placeholderrole.SectionNumberMinFontSize || o.MaxChars >= usable {
+			return true
+		}
+	}
+	return false
 }
 
 // footStripMaxHeightHPt is the tallest a box can be, in hundredths of a point,
@@ -245,6 +271,7 @@ func scanCapabilities(layouts []types.LayoutMetadata) layoutCapabilities {
 	var c layoutCapabilities
 	for i := range layouts {
 		l := &layouts[i]
+		g := geomOf(l)
 		switch EffectiveCanonicalType(l) {
 		case types.CanonicalLayoutOneContent:
 			c.hasOneContent = true
@@ -263,11 +290,11 @@ func scanCapabilities(layouts []types.LayoutMetadata) layoutCapabilities {
 			case types.PlaceholderTitle:
 				c.hasTitleHolder = true
 			case types.PlaceholderBody, types.PlaceholderContent:
-				if ph.MaxChars == 0 || ph.MaxChars >= minUsableBodyChars {
+				if ph.MaxChars == 0 || ph.MaxChars >= g.usableBodyChars() {
 					c.hasBodyHolder = true
 				}
 			case types.PlaceholderImage:
-				if ph.Bounds.Width > emuLargeImageWidth && ph.Bounds.Height > emuLargeImageHeight {
+				if ph.Bounds.Width > g.largeImageW() && ph.Bounds.Height > g.largeImageH() {
 					c.hasLargeImage = true
 				}
 			}

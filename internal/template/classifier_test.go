@@ -524,7 +524,7 @@ func TestAreSideBySide(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := areSideBySide(tt.placeholders, tt.type1, tt.type2)
+			got := areSideBySide(tt.placeholders, tt.type1, tt.type2, geomOf(nil))
 			if got != tt.want {
 				t.Errorf("areSideBySide() = %v, want %v", got, tt.want)
 			}

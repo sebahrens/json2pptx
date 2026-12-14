@@ -55,6 +55,45 @@ type shapeRef struct {
 	y        int64
 }
 
+// columnSnapEMU is the x distance within which two placeholders share a column:
+// 0.25% of the 13.33 in reference slide width. Designers leave columns a few
+// thousand EMU apart; reading order must follow y inside one column
+// (go-slide-creator-ifxre).
+const columnSnapEMU = refSlideWidth / 400
+
+// sortRefsByColumn orders placeholders left to right by column and top to
+// bottom inside a column. Columns are runs of x offsets within columnSnapEMU of
+// the run's first offset.
+func sortRefsByColumn(refs []shapeRef) {
+	sort.SliceStable(refs, func(i, j int) bool { return refs[i].x < refs[j].x })
+	col := make([]int, len(refs))
+	for i := 1; i < len(refs); i++ {
+		col[i] = col[i-1]
+		start := i - 1
+		for start > 0 && col[start-1] == col[i-1] {
+			start--
+		}
+		if refs[i].x-refs[start].x > columnSnapEMU {
+			col[i]++
+		}
+	}
+	idx := make([]int, len(refs))
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.SliceStable(idx, func(a, b int) bool {
+		if col[idx[a]] != col[idx[b]] {
+			return col[idx[a]] < col[idx[b]]
+		}
+		return refs[idx[a]].y < refs[idx[b]].y
+	})
+	out := make([]shapeRef, len(refs))
+	for i, k := range idx {
+		out[i] = refs[k]
+	}
+	copy(refs, out)
+}
+
 // NormalizePlaceholderNames computes and applies canonical names to placeholder
 // shapes in-place. It also injects type="body" for implicit body placeholders
 // (those with no explicit type attribute).
@@ -71,7 +110,8 @@ type shapeRef struct {
 //	chart       - first chart placeholder (chart_2, ...)
 //	dt/ftr/sldNum/hdr - utility placeholders (preserved as-is)
 //
-// Visual order: sort by X offset (left-to-right), then Y offset (top-to-bottom).
+// Visual order: sort by column (X offsets within columnSnapEMU are one column),
+// left-to-right, then Y offset (top-to-bottom) inside a column.
 func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint:gocognit,gocyclo // one flat pass per placeholder naming rule
 	var result NormalizationResult
 
@@ -165,15 +205,8 @@ func NormalizePlaceholderNames(shapes []shapeXML) NormalizationResult { //nolint
 		}
 	}
 
-	// Phase 3: Sort by visual position (X primary, Y tiebreaker).
-	sortByPosition := func(refs []shapeRef) {
-		sort.Slice(refs, func(i, j int) bool {
-			if refs[i].x != refs[j].x {
-				return refs[i].x < refs[j].x
-			}
-			return refs[i].y < refs[j].y
-		})
-	}
+	// Phase 3: Sort by visual position (X column primary, Y tiebreaker).
+	sortByPosition := sortRefsByColumn
 
 	sortByPosition(bodies)
 	sortByPosition(images)

@@ -223,11 +223,12 @@ func TestClassifyCanonicalRole_BlankTitle(t *testing.T) {
 }
 
 func TestClassifyCanonicalRole_NoStructuralMatch(t *testing.T) {
-	// A layout with only utility placeholders is not a canonical role.
+	// A picture-only layout is not a canonical role. (A layout holding only
+	// footer chrome is Blank: go-slide-creator-l4a28.)
 	layout := &types.LayoutMetadata{
 		Name: "Utility",
 		Placeholders: []types.PlaceholderInfo{
-			{Type: types.PlaceholderOther, Bounds: types.BoundingBox{}},
+			{Type: types.PlaceholderImage, Bounds: types.BoundingBox{}},
 		},
 	}
 	role, _, conf := ClassifyCanonicalRole(layout)
