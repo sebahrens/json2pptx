@@ -144,7 +144,9 @@ func TestChecklistStateIsOptional(t *testing.T) {
 		}
 	}
 	out, err = expandVisual(t, "checklist", `{"items":[{"label":"Laptop ready","state":"done"},{"label":"Pass issued"},{"label":"Training booked"}]}`)
-	if err != nil || !strings.Contains(out, "Laptop ready — done") {
-		t.Fatalf("a stated item keeps its word: %v", err)
+	// The state word is a status column beside the label, not a trailing dash
+	// (go-slide-creator-m273o).
+	if err != nil || !strings.Contains(out, "done") || strings.Contains(out, "Laptop ready — done") {
+		t.Fatalf("a stated item keeps its word in a column of its own: %v", err)
 	}
 }
