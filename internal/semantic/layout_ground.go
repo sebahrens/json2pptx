@@ -54,11 +54,34 @@ func UnifyDeckGround(result *CompileResult, input *deckinput.PresentationInput, 
 	if result.IR.LayoutMap != nil && len(result.IR.LayoutMap) == 0 {
 		return 0 // meta.layout_map: [] opts out of the defaults
 	}
-	type slideAt struct {
-		i  int
-		lm *types.LayoutMetadata
+	body, votes := collectGroundBody(result, input, analysis)
+	target := winningGround(votes)
+	if target == "" {
+		return 0
 	}
-	var body []slideAt
+	moved := moveBodyToGround(body, target, input, analysis)
+	if moved > 0 {
+		result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
+			Code:     string(diagnostics.CodeSemanticLayoutRoute),
+			Path:     "/slides",
+			Severity: diagnostics.SeverityInfo,
+			Message: fmt.Sprintf("%d slide(s) moved to the same-named layout on the deck's page colour %s so the deck reads on one ground; a slide's `layout` keeps its own",
+				moved, target),
+			Details: map[string]any{"route": "ground-unified", "ground": target, "slides": moved},
+		})
+	}
+	return moved
+}
+
+type groundSlide struct {
+	i  int
+	lm *types.LayoutMetadata
+}
+
+// collectGroundBody lists the body slides eligible for unification and counts
+// their page colours.
+func collectGroundBody(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) ([]groundSlide, map[string]int) {
+	var body []groundSlide
 	votes := map[string]int{}
 	for i := range input.Slides {
 		sl := &input.Slides[i]
@@ -73,52 +96,55 @@ func UnifyDeckGround(result *CompileResult, input *deckinput.PresentationInput, 
 		if lm == nil || framingLayout(lm) {
 			continue
 		}
-		body = append(body, slideAt{i, lm})
+		body = append(body, groundSlide{i, lm})
 		if k := groundKey(lm); k != "" {
 			votes[k]++
 		}
 	}
+	return body, votes
+}
+
+// winningGround returns the most voted ground, ties broken by key order.
+func winningGround(votes map[string]int) string {
 	target, best := "", 0
 	for k, n := range votes {
 		if n > best || (n == best && k < target) {
 			target, best = k, n
 		}
 	}
-	if target == "" {
-		return 0
-	}
+	return target
+}
+
+// moveBodyToGround re-points off-ground slides at their same-named sibling
+// layout on the target ground and returns how many moved.
+func moveBodyToGround(body []groundSlide, target string, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
 	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	moved := 0
 	for _, b := range body {
 		if groundKey(b.lm) == target {
 			continue
 		}
-		sig, name := layoutSignature(b.lm), normalLayoutName(b.lm)
-		var sib *types.LayoutMetadata
-		for k := range analysis.Layouts {
-			c := &analysis.Layouts[k]
-			if c.Synthesized || groundKey(c) != target || layoutNeverChosen(c) || layoutSignature(c) != sig || normalLayoutName(c) != name {
-				continue
-			}
-			if sib == nil || (!onPrimary(*sib) && onPrimary(*c)) {
-				sib = c
-			}
-		}
+		sib := groundSibling(analysis, b.lm, target, onPrimary)
 		if sib == nil {
 			continue
 		}
 		input.Slides[b.i].LayoutID = sib.ID
 		moved++
 	}
-	if moved > 0 {
-		result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
-			Code:     string(diagnostics.CodeSemanticLayoutRoute),
-			Path:     "/slides",
-			Severity: diagnostics.SeverityInfo,
-			Message: fmt.Sprintf("%d slide(s) moved to the same-named layout on the deck's page colour %s so the deck reads on one ground; a slide's `layout` keeps its own",
-				moved, target),
-			Details: map[string]any{"route": "ground-unified", "ground": target, "slides": moved},
-		})
-	}
 	return moved
+}
+
+func groundSibling(analysis *types.TemplateAnalysis, lm *types.LayoutMetadata, target string, onPrimary func(types.LayoutMetadata) bool) *types.LayoutMetadata {
+	sig, name := layoutSignature(lm), normalLayoutName(lm)
+	var sib *types.LayoutMetadata
+	for k := range analysis.Layouts {
+		c := &analysis.Layouts[k]
+		if c.Synthesized || groundKey(c) != target || layoutNeverChosen(c) || layoutSignature(c) != sig || normalLayoutName(c) != name {
+			continue
+		}
+		if sib == nil || (!onPrimary(*sib) && onPrimary(*c)) {
+			sib = c
+		}
+	}
+	return sib
 }

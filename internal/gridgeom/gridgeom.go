@@ -917,32 +917,9 @@ func reserveGridCornerArt(g GridGeometry, slide deckinput.SlideInput, layouts []
 	changed := false
 	art := append(append([]types.DecorRegion{}, layout.PictureRegions...), layout.ArtRegions...)
 	for _, r := range art {
-		if r.Width <= 0 || r.Height <= 0 || r.Width*r.Height*100 > z.SlideWidth*z.SlideHeight*cornerArtMaxSharePct {
-			continue
+		if carveCornerArt(&z, r, gap) {
+			changed = true
 		}
-		ox := min(z.RightEdge, r.X+r.Width) - max(z.LeftMargin, r.X)
-		oy := min(z.FooterTop, r.Y+r.Height) - max(z.TitleBottom, r.Y)
-		if ox <= 0 || oy <= 0 {
-			continue
-		}
-		w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
-		rightCost, bottomCost := int64(-1), int64(-1)
-		if r.X >= z.LeftMargin+w/2 {
-			rightCost = (z.RightEdge - r.X + gap) * h
-		}
-		if r.Y >= z.TitleBottom+h/2 {
-			bottomCost = (z.FooterTop - r.Y + gap) * w
-		}
-		switch {
-		case rightCost >= 0 && (bottomCost < 0 || rightCost <= bottomCost):
-			z.RightEdge = r.X - gap
-			z.SideDecor = true
-		case bottomCost >= 0:
-			z.FooterTop = r.Y - gap
-		default:
-			continue
-		}
-		changed = true
 	}
 	if !changed || z.RightEdge-z.LeftMargin <= 0 || z.FooterTop-z.TitleBottom <= 0 {
 		return g
@@ -959,6 +936,37 @@ func reserveGridCornerArt(g GridGeometry, slide deckinput.SlideInput, layouts []
 		g.OverrideBounds = &b
 	}
 	return g
+}
+
+// carveCornerArt trims zone z by the cheaper edge strip when the small picture
+// r overlaps it; it reports whether the zone changed.
+func carveCornerArt(z *shapegrid.ContentZone, r types.DecorRegion, gap int64) bool {
+	if r.Width <= 0 || r.Height <= 0 || r.Width*r.Height*100 > z.SlideWidth*z.SlideHeight*cornerArtMaxSharePct {
+		return false
+	}
+	ox := min(z.RightEdge, r.X+r.Width) - max(z.LeftMargin, r.X)
+	oy := min(z.FooterTop, r.Y+r.Height) - max(z.TitleBottom, r.Y)
+	if ox <= 0 || oy <= 0 {
+		return false
+	}
+	w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
+	rightCost, bottomCost := int64(-1), int64(-1)
+	if r.X >= z.LeftMargin+w/2 {
+		rightCost = (z.RightEdge - r.X + gap) * h
+	}
+	if r.Y >= z.TitleBottom+h/2 {
+		bottomCost = (z.FooterTop - r.Y + gap) * w
+	}
+	switch {
+	case rightCost >= 0 && (bottomCost < 0 || rightCost <= bottomCost):
+		z.RightEdge = r.X - gap
+		z.SideDecor = true
+	case bottomCost >= 0:
+		z.FooterTop = r.Y - gap
+	default:
+		return false
+	}
+	return true
 }
 
 // reserveGridSideDecor applies the same master/layout side-art exclusion as
