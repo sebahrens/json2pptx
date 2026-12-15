@@ -26,6 +26,9 @@ type TitleMeasurement struct {
 	OK bool
 	// Overflow: the title cannot fit even at the minimum autofit size.
 	Overflow bool
+	// SideTitle marks a title standing in a side rail column, where wrapping onto
+	// several lines is the layout's norm: only an overflow is reported for it.
+	SideTitle bool
 	// Refuse marks a section title that cannot fit at the 28pt floor.
 	Refuse bool
 	// Shrinks: the title fits only below the comfort scale or with reduced
@@ -125,6 +128,23 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 	return MeasureTitleWithRoom(text, ph, generator.DefaultTitleGrowRoomEMU(), len(sectionTitle) > 0 && sectionTitle[0])
 }
 
+// MeasureTitleInLayout is MeasureTitleInPlaceholder for a title standing in
+// layout l: a title in a side rail grows down its own column, so it is
+// measured against that room (generator.SideTitleRoomEMU), as generation fits
+// it; every other title keeps the default room (go-slide-creator-40rym).
+func MeasureTitleInLayout(text string, ph *types.PlaceholderInfo, l *types.LayoutMetadata, sectionTitle ...bool) TitleMeasurement {
+	room := generator.DefaultTitleGrowRoomEMU()
+	side := false
+	if ph != nil && l != nil {
+		if r, ok := generator.SideTitleRoomEMU(l, ph.Bounds); ok {
+			room, side = r, true
+		}
+	}
+	m := MeasureTitleWithRoom(text, ph, room, len(sectionTitle) > 0 && sectionTitle[0])
+	m.SideTitle = side
+	return m
+}
+
 // MeasureTitleWithRoom is MeasureTitleInPlaceholder for a content title whose
 // box may grow downward by roomEMU (generator.TitleGrowRoomEMU). A divider
 // title is measured against its 28pt floor and never wraps into the gap.
@@ -202,6 +222,9 @@ func (m TitleMeasurement) FitFinding(path string) *patterns.FitFinding {
 		return generator.DetectSectionTitleFloor(path, m.input)
 	}
 	if !m.OK || (!m.Overflow && !m.Wrapped) {
+		return nil
+	}
+	if m.SideTitle && !m.Overflow {
 		return nil
 	}
 	if m.Legacy {
@@ -315,6 +338,7 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 			path := slidepath.ContentIndex(si, ci)
 			effectivePh := AuthoredTitlePlaceholder(ph, content)
 			m := MeasureTitleWithRoom(title, effectivePh, titleGrowRoomInLayout(predicted[si], ph), slideinfer.IsSectionSlideInput(*slide, layouts))
+			m.SideTitle = predicted[si] != nil && generator.IsSideTitle(predicted[si])
 			if m.OK {
 				measured[measuredTitleKey{slide: si, placeholder: content.PlaceholderID}] = true
 			}
@@ -322,7 +346,7 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 				findings = append(findings, *f)
 				continue
 			}
-			if f := titleNoticeFinding(slide, si, path, title, ph, effectivePh, m, layouts); f != nil {
+			if f := titleNoticeFinding(slide, si, path, title, ph, effectivePh, m, layouts, predicted[si]); f != nil {
 				findings = append(findings, *f)
 			}
 		}
@@ -334,15 +358,22 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 // found comfortable: TITLE_TOO_LONG for a content-slide headline that runs past
 // two lines at the size generation writes (go-slide-creator-d830i), otherwise
 // the informational title_wraps notice measured at that same size.
-func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m TitleMeasurement, layouts []types.LayoutMetadata) *patterns.FitFinding {
+func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m TitleMeasurement, layouts []types.LayoutMetadata, layout *types.LayoutMetadata) *patterns.FitFinding {
 	if generator.HiddenTitlePlaceholder(ph) {
 		return nil
 	}
 	renderedHPt := m.RenderedSizeHPt(effectivePh.FontSize)
-	if m.OK && SlideQualifiesForDuplicateTitleCheck(*slide) && SlideCarriesArgument(*slide, layouts...) {
+	// A title in a side rail sets on as many lines as the column holds: the
+	// two-line limit is for a band across the slide (go-slide-creator-40rym).
+	if m.OK && !generator.IsSideTitle(layout) && SlideQualifiesForDuplicateTitleCheck(*slide) && SlideCarriesArgument(*slide, layouts...) {
 		if f := TitleTooLongFinding(path, title, ph.FontFamily, effectivePh.TextCaps, renderedHPt, ph.Bounds.Width); f != nil {
 			return f
 		}
+	}
+	// The wrap notice is for a band title that wraps; a rail title wraps by
+	// design and only an overflow is reported for it.
+	if generator.IsSideTitle(layout) {
+		return nil
 	}
 	// Informational wrap notice: emitted once the slide's layout is known
 	// concretely, whether the author named it or the selector predicted it.
@@ -368,6 +399,10 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 func titleGrowRoomInLayout(l *types.LayoutMetadata, ph *types.PlaceholderInfo) int64 {
 	if l == nil || ph == nil {
 		return generator.DefaultTitleGrowRoomEMU()
+	}
+	// A rail title grows down its own column (go-slide-creator-40rym).
+	if room, ok := generator.SideTitleRoomEMU(l, ph.Bounds); ok {
+		return room
 	}
 	var tops []int64
 	var below []generator.TitleBelow

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	layoutpkg "github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -378,6 +379,9 @@ func chromeHorizontalSpan(layout, reference *types.LayoutMetadata, w, h, left, r
 	return left, right, basis
 }
 
+// sideTitleGapEMU is the clearance between a side-column title and the content, 0.2in.
+const sideTitleGapEMU int64 = 182880
+
 // reserveSideTitle narrows the column by a side-column title's box. A
 // side-column title reserves its column horizontally (the body column never
 // overlaps it); a bottom-band title is reserved below the content
@@ -385,6 +389,10 @@ func chromeHorizontalSpan(layout, reference *types.LayoutMetadata, w, h, left, r
 func reserveSideTitle(titleBox types.BoundingBox, titleEdge TitleEdge, gap, left, right int64) (int64, int64) {
 	switch titleEdge {
 	case TitleEdgeLeft:
+		// The column the headline fills is 0.2in from the content: the
+		// frame's band gap (0.7% of the height) is for bands, and left a rail
+		// template's content 38pt off its headline (go-slide-creator-40rym).
+		gap = min(gap, sideTitleGapEMU)
 		if l := titleBox.X + titleBox.Width + gap; l > left && l < right {
 			left = l
 		}
@@ -490,16 +498,10 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	left, right, top = excludeCornerArtFor(layout, reference, decorLayout, left, right, top, y, w, h)
 	top = excludeSheetTop(decorLayout, top, y, w, h)
 	frame.SideDecorInset = left != bareLeft || right != bareRight
-	// A template grid's margin_pct (go-slide-creator-5ms8c) narrows the
-	// content column — and with it placeholder charts, tables and bodies
-	// clamped to the frame, and the takeaway / source bands — to the declared
-	// outer margin. It never widens the column over template artwork.
-	if grid := frameTemplateGrid(layout, reference); grid != nil && grid.MarginPct > 0 {
-		margin := int64(grid.MarginPct / 100 * float64(w))
-		if l, r := max(left, margin), min(right, w-margin); r > l {
-			left, right = l, r
-		}
-	}
+	// A rail title's column is where the content starts: the template's outer
+	// margin does not push it further (go-slide-creator-40rym).
+	railTitle := hasTitle && titleEdge == TitleEdgeLeft && !frame.SideDecorInset
+	left, right = clampToGridMargin(layout, reference, w, left, right, railTitle)
 	if hasTakeaway {
 		frame.Takeaway.X, frame.Takeaway.CX = left, right-left
 	}
@@ -528,6 +530,23 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		}
 	}
 	return frame
+}
+
+// clampToGridMargin applies a template grid's margin_pct (go-slide-creator-5ms8c):
+// it narrows the content column — and with it placeholder charts, tables and
+// bodies clamped to the frame, and the takeaway / source bands — to the declared
+// outer margin. It never widens the column over template artwork, and skips a
+// column that starts beside a rail title (skip).
+func clampToGridMargin(layout, reference *types.LayoutMetadata, w, left, right int64, skip bool) (int64, int64) {
+	grid := frameTemplateGrid(layout, reference)
+	if skip || grid == nil || grid.MarginPct <= 0 {
+		return left, right
+	}
+	margin := int64(grid.MarginPct / 100 * float64(w))
+	if l, r := max(left, margin), min(right, w-margin); r > l {
+		return l, r
+	}
+	return left, right
 }
 
 func reserveDisclosureChromeBand(layout *types.LayoutMetadata, slideHeight, gap, top, bottom int64) (int64, int64) {
@@ -783,6 +802,12 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		if d.Y < slideHeight*8/10 && !footerBlockArt(layout, d, slideHeight) {
 			continue
 		}
+		// A mark standing in a full-height side rail (a wordmark at the foot of
+		// the rail) is the rail's, not a footer under the content beside it
+		// (go-slide-creator-40rym).
+		if insideSideRail(layout, d, slideHeight) {
+			continue
+		}
 		take(d.Y)
 	}
 	// A footer rule drawn above the footer placeholders (a hairline over the
@@ -795,6 +820,21 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		take(r.Y)
 	}
 	return top, found
+}
+
+// insideSideRail reports whether d lies wholly inside a full-height band of
+// artwork at the left edge of the slide (a rail: at least 90% of the slide tall,
+// at most half as wide as tall) that is not d itself.
+func insideSideRail(layout *types.LayoutMetadata, d types.DecorRegion, slideHeight int64) bool {
+	for _, r := range layout.DecorRegions {
+		if r == d || r.Width <= 0 || r.X > 0 || r.Height*10 < slideHeight*9 || r.Y > slideHeight/20 || r.Width*2 > r.Height {
+			continue
+		}
+		if d.X >= r.X && d.X+d.Width <= r.X+r.Width && d.Height < r.Height {
+			return true
+		}
+	}
+	return false
 }
 
 // footerRegionIsBand reports a dt/ftr/sldNum region that is a visible footer
@@ -1279,7 +1319,10 @@ func DefaultFooterTop(slideHeight int64) int64 {
 // AnnotateBodySpan records on every layout the horizontal extent of the
 // template's widest text-body column: the widest body or content placeholder
 // on a layout with a top title and no image, chart or table slot (a plain
-// text layout, not a photo variant or a divider). A layout without a body of
+// text layout, not a photo variant or a divider). A title in a side rail does
+// not count: its body column starts at the rail, left of where every title-above
+// layout of the template sits, and would pull a title-only layout's grid out
+// from under its own title (go-slide-creator-40rym). A layout without a body of
 // its own reads it through WidenTitleSpan (go-slide-creator-nlm6u).
 func AnnotateBodySpan(layouts []types.LayoutMetadata) {
 	var left, right int64
@@ -1303,6 +1346,9 @@ func AnnotateBodySpan(layouts []types.LayoutMetadata) {
 		if blocked || body == nil || title == nil || body.Bounds.Width <= 0 || EffectiveCanonicalType(l) != types.CanonicalLayoutOneContent {
 			continue
 		}
+		if !layoutpkg.TitleAcrossTop(*l) {
+			continue
+		}
 		if w := body.Bounds.Width; w > right-left {
 			left, right = body.Bounds.X, body.Bounds.X+w
 		}
@@ -1316,11 +1362,22 @@ func AnnotateBodySpan(layouts []types.LayoutMetadata) {
 // title column [left, right], widened to the template's body column when the
 // title is indented past it by more than a quarter inch (a logo or artwork
 // beside the title) and the body column contains the title's right edge.
-// Templates whose title and body share their margins are unchanged.
+// Templates whose title and body share their margins are unchanged, and a title
+// that starts on the body column but ends before it widens only to its right.
 func WidenTitleSpan(layout *types.LayoutMetadata, left, right int64) (int64, int64) {
 	const indent = 228600 // 0.25in
 	bl, br := layout.BodySpanLeft, layout.BodySpanRight
-	if br <= bl || left < bl+indent || right > br {
+	if br <= bl || right > br {
+		return left, right
+	}
+	if left < bl+indent {
+		// A title that starts on the body column's edge but stops short of
+		// its right edge (a disc or logo beside the title's end) leaves the
+		// body column's right edge to the content: the gap is the title's
+		// room, not the content's (go-slide-creator-40rym).
+		if left >= bl && right < br {
+			return left, br
+		}
 		return left, right
 	}
 	return bl, br

@@ -517,6 +517,35 @@ func preferPlainCanvas(candidates []types.LayoutMetadata) []types.LayoutMetadata
 	return plain
 }
 
+// Slide size the title-edge reading assumes: layouts carry no slide size, and
+// the classification only compares proportions.
+const (
+	titleEdgeSlideWidth  int64 = 12192000
+	titleEdgeSlideHeight int64 = 6858000
+)
+
+// TitleAcrossTop reports whether l's title is a band across the top of the
+// slide, or l has no title: not a side rail (a tall, narrow box, or one a body
+// column lies beside) and not a bottom band. It mirrors template.ClassifyTitle
+// and LayoutTitleEdge, which this package cannot import; a test in package
+// template holds the two together.
+func TitleAcrossTop(l types.LayoutMetadata) bool {
+	for _, ph := range l.Placeholders {
+		if ph.Type != types.PlaceholderTitle || ph.Bounds.Height <= 0 || ph.Bounds.Width <= 0 {
+			continue
+		}
+		b := ph.Bounds
+		switch {
+		case b.Height*2 >= titleEdgeSlideHeight && b.Width*100 <= titleEdgeSlideWidth*60:
+			return false
+		case b.Y >= titleEdgeSlideHeight/2:
+			return false
+		}
+		return l.TitleBeside == 0
+	}
+	return true
+}
+
 // titleStyle is a layout's title look: the colour and typeface its title
 // placeholder resolves to.
 func titleStyle(l types.LayoutMetadata) string {

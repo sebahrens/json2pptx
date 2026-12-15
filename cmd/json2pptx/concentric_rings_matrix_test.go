@@ -137,7 +137,10 @@ func crEllipses(t *testing.T, xml string) (rings, dots []crEllipse) {
 			spPr = sp[:i]
 		}
 		e.solidAccent = crSolidRe.MatchString(spPr)
-		if e.cx > 457200 {
+		// A leader dot is 5pt across (crDotPt); the core ring of a five-layer
+		// ladder in a narrow column is under 36pt, so the line between the two
+		// sits at 10pt, not at a fixed half inch (go-slide-creator-40rym).
+		if e.cx > 127000 {
 			rings = append(rings, e)
 		} else {
 			dots = append(dots, e)

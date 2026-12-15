@@ -259,7 +259,7 @@ func drawConsultingSources(c *consultingCanvas, v map[string]any) error {
 		if i < len(steps)-1 {
 			h = listGrowFill * c.h
 		}
-		if err = drawSourcesAt(c, v, pt, h); err == nil {
+		if err = drawSourcesAt(c, v, pt, h, i == len(steps)-1); err == nil {
 			return nil
 		}
 	}
@@ -279,9 +279,12 @@ const (
 // own column, the source beside it, one hairline between rows. The rows share
 // the spare height as breathing room (go-slide-creator-7aa56: the run-in block
 // of 10pt lines read as an empty slide with a smudge).
-func drawSourcesAt(c *consultingCanvas, v map[string]any, pt, h float64) error {
+func drawSourcesAt(c *consultingCanvas, v map[string]any, pt, h float64, last bool) error {
 	rows := c.layers
 	if err := drawSourceRows(c, v, pt, h); err != nil {
+		if !last {
+			return err // a smaller step may still hold the ruled rows
+		}
 		// A long list at the smallest step keeps the run-in block, which packs
 		// tighter than ruled rows: the content is never refused for the design.
 		c.layers = rows
@@ -354,6 +357,35 @@ func drawSourcesRunIn(c *consultingCanvas, v map[string]any, pt, h float64) erro
 	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, c.w-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
+	}
+	// Spare height opens the entries: one box per entry, the gap between
+	// them never past sourcesRowGapMaxPt, so the list reads as the slide's
+	// content on a tall zone (a rail layout) instead of a strip over an
+	// empty lower third.
+	if n := float64(len(lines)); n > 1 {
+		// Each entry's height is what it adds to the measured block, so the
+		// boxes together take the one measure of the run-in text.
+		heights := make([]float64, len(lines))
+		prev := 0.0
+		for i := range lines {
+			m := shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "t", lines[:i+1]...), c.w-2*defaultShapeInsetLRPt)
+			heights[i] = m - prev
+			prev = m
+		}
+		heights[0] += defaultShapeInsetTBPt
+		heights[len(heights)-1] += defaultShapeInsetTBPt
+		sum := need
+		gap := math.Min(math.Max((math.Min(h, 0.95*c.h)-sum)/n, 0), sourcesRowGapMaxPt)
+		if gap >= 1 && sum+gap*n <= c.h {
+			y := shapegrid.ComposeOpticalTop * (c.h - (sum + gap*n))
+			for i, line := range lines {
+				if err := c.shape(0, y, c.w, heights[i]+gap, "rect", "none", textOf("l", "t", line)); err != nil {
+					return err
+				}
+				y += heights[i] + gap
+			}
+			return nil
+		}
 	}
 	box := math.Min(c.h, need*1.06+4)
 	return c.shape(0, shapegrid.ComposeOpticalTop*(c.h-box), c.w, box, "rect", "none", raw)

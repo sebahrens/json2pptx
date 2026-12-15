@@ -50,7 +50,7 @@ func availablePlaceholderIDs(placeholders []types.PlaceholderInfo, requested str
 
 // measureTitleItem is shared by explicit and auto-selected layouts. Authored
 // styling is applied before both the capacity and overflow measurements.
-func measureTitleItem(item ContentInput, info *types.PlaceholderInfo, slide SlideInput, layouts []types.LayoutMetadata, i, j int) (bool, int, *diagnostics.Diagnostic) {
+func measureTitleItem(item ContentInput, info *types.PlaceholderInfo, layout *types.LayoutMetadata, slide SlideInput, layouts []types.LayoutMetadata, i, j int) (bool, int, *diagnostics.Diagnostic) {
 	if item.Type != "text" || info.Type != types.PlaceholderTitle {
 		return false, 0, nil
 	}
@@ -63,7 +63,7 @@ func measureTitleItem(item ContentInput, info *types.PlaceholderInfo, slide Slid
 		return false, 0, nil
 	}
 	effective := authoredTitlePlaceholder(info, &item)
-	m := measureTitleInPlaceholder(text, effective, isSectionSlideInput(slide, layouts))
+	m := measureTitleInLayout(text, effective, layout, isSectionSlideInput(slide, layouts))
 	return m.OK, generator.TitlePlaceholderCapacityChars(effective), m.Diagnostic(i, j)
 }
 
@@ -210,7 +210,7 @@ func validateContentPlaceholder(item ContentInput, slideInput SlideInput, i, j i
 	// auto-mapped during generation and cannot be checked against that layout.
 	if !verdictOnly && !layoutFound && slideInput.LayoutID == "" && item.PlaceholderID != "" {
 		if info := titlePlaceholderIn(predicted, item.PlaceholderID); info != nil {
-			_, capacity, d := measureTitleItem(item, info, slideInput, analysis.Layouts, i, j)
+			_, capacity, d := measureTitleItem(item, info, predicted, slideInput, analysis.Layouts, i, j)
 			if capacity > 0 {
 				ph.MaxChars = capacity
 			}
@@ -274,7 +274,7 @@ func validateLayoutPlaceholder(item ContentInput, slideInput SlideInput, i, j in
 	// chars for a Blank+Title box that renders 96 comfortably,
 	// so agents shortened titles to a number the renderer never
 	// used (go-slide-creator-jcph).
-	titleMeasured, _, d := measureTitleItem(item, &phInfo, slideInput, analysis.Layouts, i, j)
+	titleMeasured, _, d := measureTitleItem(item, &phInfo, &lm, slideInput, analysis.Layouts, i, j)
 	if d != nil {
 		ds = append(ds, *d)
 	}

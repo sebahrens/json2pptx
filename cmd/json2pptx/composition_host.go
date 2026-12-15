@@ -74,15 +74,23 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 			return resolved
 		}
 	}
-	cur := gridgeom.ContentZoneFromLayout(slideinfer.FindLayoutByID(layouts, resolved), 0, 0)
+	curLayout := slideinfer.FindLayoutByID(layouts, resolved)
+	cur := gridgeom.ContentZoneFromLayout(curLayout, 0, 0)
 	if cur == nil {
 		return resolved
 	}
 	curW, curH := cur.RightEdge-cur.LeftMargin, cur.FooterTop-cur.TitleBottom
+	// A title in a side rail wraps a headline into a column a seventh of the
+	// slide wide: a drawn composition prefers any title-above host the template
+	// offers, whatever it costs in area, and stays on the rail only when the
+	// template has none (go-slide-creator-40rym). A slide that named its layout
+	// never reaches here.
+	railHost := !gridgeom.LayoutTitleAbove(curLayout, 0, 0)
 	best, bestH := resolved, int64(float64(curH)*roomierHostHeightGain)
+	bestArea := int64(0)
 	for i := range layouts {
 		l := &layouts[i]
-		if l.ID == resolved || !plainContentHost(l) {
+		if l.ID == resolved || !plainContentHost(l) || !gridgeom.LayoutTitleAbove(l, 0, 0) {
 			continue
 		}
 		z := gridgeom.ContentZoneFromLayout(l, 0, 0)
@@ -90,6 +98,12 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 			continue
 		}
 		w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
+		if railHost {
+			if area := w * h; area > bestArea && gridgeom.TopTitleKeepsArea(l, curLayout, 0, 0) {
+				best, bestArea = l.ID, area
+			}
+			continue
+		}
 		if w >= curW && h > bestH {
 			best, bestH = l.ID, h
 		}
@@ -106,7 +120,7 @@ func plainContentHost(l *types.LayoutMetadata) bool {
 		switch tag {
 		case "content", "blank-title":
 			family = true
-		case "image-left", "image-right", "image-grid", "two-column", "comparison", "chart-capable", "title-slide", "section-header", "blank":
+		case "quote", "agenda", "image-left", "image-right", "image-grid", "two-column", "comparison", "chart-capable", "title-slide", "section-header", "blank":
 			return false
 		}
 	}

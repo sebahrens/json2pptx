@@ -62,6 +62,9 @@ const (
 	// metricListAutoMaxValuePct is how far the value column widens by itself
 	// so the longest value stays on one line at the size the list holds.
 	metricListAutoMaxValuePct = 40.0
+	// metricListNarrowHostPt is the area width under which the value column may
+	// widen to metricListMaxValuePct.
+	metricListNarrowHostPt = 300.0
 
 	// metricListColGapPt is near zero on purpose: a highlighted row tints both
 	// its cells, and a real column gap would show as a white seam through the
@@ -380,15 +383,21 @@ func layoutMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricList
 }
 
 // metricListValuePct returns the value column's share: the authored one, or
-// the default widened — up to metricListAutoMaxValuePct — until every value
-// fits on one line at valueSize.
+// the default widened — up to metricListAutoMaxValuePct, or on a narrow host
+// (a segment of a split slide, under metricListNarrowHostPt) up to the column's
+// maximum rather than break the number — until every value fits on one line at
+// valueSize (go-slide-creator-40rym).
 func metricListValuePct(ctx ExpandContext, vals *MetricListValues, ovr *MetricListOverrides, valueSize, areaW float64) float64 {
 	if ovr.ValueWidthPct > 0 {
 		return clampPt(ovr.ValueWidthPct, metricListMinValuePct, metricListMaxValuePct)
 	}
 	font := ctx.Theme.BodyFont
 	usableW := areaW - metricListColGapPt
-	for pct := metricListDefaultValuePct; pct < metricListAutoMaxValuePct; pct++ {
+	limit := metricListAutoMaxValuePct
+	if areaW < metricListNarrowHostPt {
+		limit = metricListMaxValuePct
+	}
+	for pct := metricListDefaultValuePct; pct < limit; pct++ {
 		textW := usableW*pct/100 - 2*defaultShapeInsetLRPt
 		fits := true
 		for _, it := range vals.Items {
@@ -401,7 +410,7 @@ func metricListValuePct(ctx ExpandContext, vals *MetricListValues, ovr *MetricLi
 			return pct
 		}
 	}
-	return metricListAutoMaxValuePct
+	return limit
 }
 
 func measureMetricList(ctx ExpandContext, vals *MetricListValues, ovr *MetricListOverrides, valueSize, labelSize, areaW float64, tight bool) metricListLayout {

@@ -493,7 +493,7 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	// (generator.TableGrowCeiling) instead of sitting at 12pt in a third of the
 	// slide. Compact keeps the written height.
 	tableMax := need
-	if c.name == "raci-matrix" && c.ctx.growsType() {
+	if (c.name == "raci-matrix" || c.name == "status-board") && c.ctx.growsType() {
 		tableMax = max(need, c.h-legendH-gap)
 		// The generator grows type first and row pitch only while type has
 		// room; a matrix already at its ceiling still spends the frame on
