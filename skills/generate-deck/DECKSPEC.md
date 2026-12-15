@@ -5,8 +5,8 @@ live catalogue (a line and required fields per kind); for a kind you
 use, `kinds:["<kind>"]` returns its full summary, typical fields and example,
 `fields:["brief"]` its field signatures and text budgets (`"item_schema"`:
 canonical fields and descriptions, `aliases` named once;
-`"compositions"`: pattern / layout overrides and, with `template`, the
-template layouts a kind takes by name; `"item_schema_full"`: closed schema).
+`"compositions"`: overrides and, with `template`, the layouts a kind
+takes by name; `"item_schema_full"`: closed schema).
 
 ## Plan the narrative
 
@@ -55,13 +55,13 @@ A `section` with `show_chapters: true` highlights the current chapter.
 numbers, section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before any ellipsis: `CHROME_TRUNCATED`
-(`dropped`, `max_chars`).
+(`dropped`, `max_chars`). Chrome fills the layout's own `ftr`/`dt`/`sldNum` placeholders (template position, style); a layout with none draws none if its master's others do.
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
 rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.language` (BCP 47) text language; `meta.navigator: false` drops the framework item strip; `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
 carry `notes` and `source` (10pt source line, beside
 a pattern's own attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
-`meta.type_scale`: `compact`, `comfortable` (default) or `presentation`, body
+`meta.type_scale`: `compact` (shrinks), `comfortable` (default), `presentation` (alone grows above template size), body
 bullets too (`TEXT_SIZE_OFF_TARGET` if unmet); `pattern` is a string.
 
 ## Validation and content budgets
@@ -70,7 +70,7 @@ The kind schema is closed: unknown fields are dropped and reported as
 `SEMANTIC_UNKNOWN_FIELD`; a wrong JSON type is `SEMANTIC_FIELD_TYPE`. Numbers in text
 positions render as plain decimals; quote literals such as `"1.10"`.
 `SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended`, `decisive_criterion`,
-`highlight_column` or agenda `current` matched nothing. Placeholder copy the product wrote (`__FILL__`, "Replace with …", an `<instruction>` value) is a
+`highlight_column` or agenda `current` matched nothing. Placeholder copy (`__FILL__`, "Replace with …", `<instruction>`) is a
 blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included.
 
 Visuals have content limits: an out-of-range visual degrades to bullets or

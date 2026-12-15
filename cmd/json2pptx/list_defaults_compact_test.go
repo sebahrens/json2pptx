@@ -70,9 +70,12 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 		t.Errorf("default %d B is not meaningfully smaller than full %d B", defSize, fullSize)
 	}
 	// Concrete canonical IDs add a small per-template map to the
-	// 10 KB list projection; keep the full all-template response under 16 KB.
-	if defSize > 16*1024+templateSlack(budgetPerTemplateCompact) {
-		t.Errorf("default payload is %d B, over the 16 KB budget", defSize)
+	// list projection; keep the full all-template response under 20 KB. The
+	// five shipped templates are the designer-grade ones (up to ~40 layouts
+	// each), so a template weighs ~3.9 KB here against ~1.7 KB for the nine
+	// plain ones this ceiling was first tuned on.
+	if defSize > 20*1024+templateSlack(budgetPerTemplateCompact) {
+		t.Errorf("default payload is %d B, over the 20 KB budget", defSize)
 	}
 }
 

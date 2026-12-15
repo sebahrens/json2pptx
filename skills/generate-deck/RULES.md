@@ -92,13 +92,13 @@ Section dividers are numbered `01`, `02`, … automatically; omit the `Section N
 
 | # | Rule | Rationale |
 |---|---|---|
-| 16 | The engine replaces low-contrast text (WCAG AA for its size: 3:1 only at ≥18pt / ≥14pt bold) with a template text color (`lt1`/`dk2`/`dk1`), one per fill per slide. A brand-coloured run (accent KPI value, stat) is judged at its OWN size: passing large accent text keeps the accent, failing text is darkened minimally in its hue. A pattern accent fill whose white label fails gets a minimal `shade` of that accent; only a pale accent or tint takes dark ink. Check `contrast_autofixed` (before/after ratios) before re-authoring colors: it is reported at the authored element (`/slides/N/shape_grid/rows/R/cells/C/shape/text`; under `/slides/N/pattern` on a pattern slide), the path `contrast_predicted` names at validate. `render_deck_spec` reports a swap once: `contrast_predicted` when validate forecast it, `contrast_autofixed` (same `semantic_path`) only when it did not | Fix: a darker accent fill, `dk1` text, or `"contrast_check": false` (last resort) |
+| 16 | The engine replaces low-contrast text (WCAG AA for its size: 3:1 only at ≥18pt / ≥14pt bold) with a template text color (`lt1`/`dk2`/`dk1`), one per fill per slide. A brand-coloured run is judged at its OWN size: passing large accent text keeps the accent, failing text is darkened minimally in its hue. A pattern accent fill whose white label fails gets a minimal `shade` of that accent; only a pale accent or tint takes dark ink. Check `contrast_autofixed` (before/after ratios) before re-authoring colors; it sits at the authored element (`/slides/N/shape_grid/rows/R/cells/C/shape/text`; `/slides/N/pattern` on a pattern slide), as `contrast_predicted` does at validate. A swap is reported once: `contrast_predicted` if validate forecast it, else `contrast_autofixed` | Fix: a darker accent fill, `dk1` text, or `"contrast_check": false` (last resort) |
 
 ## Icons (no emoji)
 
 | # | Rule | Rationale |
 |---|---|---|
-| 15a | **Never emit emoji codepoints anywhere in deck JSON.** Icon fields (`card-grid` cells, `icon-row` items, `hero-detail` icon, raw `shape_grid` cell `icon`) MUST be a bundled icon name (preferred) or a loadable user icon. Emoji (`🚀`, `📈`, `✅`, …) are rejected by pattern validators; plain symbols outside the emoji range (`→`, `•`, en-dash) are fine in text | Bundled SVG icons inherit theme colors and scale crisply; emoji fall back to inconsistent system fonts |
+| 15a | **Never emit emoji codepoints anywhere in deck JSON.** Icon fields (`card-grid` cells, `icon-row` items, `hero-detail` icon, raw `shape_grid` cell `icon`) MUST be a bundled icon name (preferred) or a loadable user icon. Pattern validators reject emoji (`🚀`, `📈`, `✅`); plain symbols (`→`, `•`, en-dash) are fine in text | Bundled SVG icons inherit theme colors and scale crisply; emoji fall back to inconsistent system fonts |
 
 `IconInput` takes exactly one of `name` (bundled or `<set>:<name>`), `path`, `url`, `svg_data`. Catalog: `list_icons` (MCP) or `json2pptx icons list` (CLI).
 
@@ -124,7 +124,7 @@ Input JSON is validated with `additionalProperties: false` at every level: unkno
 
 When TDR forces a split, say so ("N logical rows × M columns; per Rule 20 emitting split_slide") and never shrink fonts below 9pt to avoid it.
 
-**Default look.** Omit `style` to inherit defined template fills, borders, colours and boldness at 12pt body / 11pt headers. Empty definitions use the unfilled, hairline fallback. `header_background`, `borders`, `striped` and `highlight_column` override only their property; `use_table_style: true` leaves appearance to the style. `style_id` selects another GUID (case-insensitive), keeping text sizes.
+**Default look.** Omit `style` to inherit the template's fills, borders, colours and boldness at 12pt body / 11pt headers; empty definitions fall back to unfilled hairlines. `header_background`, `borders`, `striped` and `highlight_column` override only their property; `use_table_style: true` leaves appearance to the style. `style_id` selects another GUID (case-insensitive), keeping text sizes.
 
 `table_density_guide` (MCP) or `json2pptx tables guide` (CLI, `--json` for the envelope) gives font-size and row-count guidance; scope with `{template}` / `--template <name>`, and `style_id` (requires `template`) narrows to one of its `table_styles[]`.
 
@@ -134,13 +134,13 @@ When TDR forces a split, say so ("N logical rows × M columns; per Rule 20 emitt
 
 **Two tables in one grid.** Sibling tables in one `shape_grid` with `row_gap < 4pt` read as one broken table. Use `row_gap` ≥ 6 and a divider row — or better, one table per slide.
 
-**Sparse single-row flow** (`SPARSE_SINGLE_ROW_FLOW`, review). A one-row `process-flow` or `dots` `timeline-horizontal` of 3–6 short cells as the slide's only content leaves most of the slide empty. Give the sequence vertical mass: `numbered-step-strip` with per-step detail, `value-chain` for described steps, `phase-roadmap` for described phases, `process-grid-2row` for two tracks, or a second zone (`compose`). `process-flow` draws one path and no yes/no branches (`FLOW_DIAMOND_NO_CONTENT`): explain a decision in a second zone; keep `timeline-horizontal` for true calendar milestones. Pattern and accent monotony across slides: [WORKFLOW.md](WORKFLOW.md) → Phase 2.
+**Sparse single-row flow** (`SPARSE_SINGLE_ROW_FLOW`, review). A one-row `process-flow` or `dots` `timeline-horizontal` of 3–6 short cells as the slide's only content leaves most of the slide empty. Add vertical mass: `numbered-step-strip` with detail, `value-chain` or `phase-roadmap` for described steps/phases, `process-grid-2row` for two tracks, or a second zone (`compose`). `process-flow` draws one path and no yes/no branches (`FLOW_DIAMOND_NO_CONTENT`): explain a decision in a second zone; keep `timeline-horizontal` for true calendar milestones.
 
 ---
 
 ## Cell Accent Variety
 
-Grid-shaped patterns expose a `cell_accent_mode` override that walks from the slide's base accent (resolved by `accent_strategy`): `uniform` (default; every cell the base accent), `alternate` (base and base+1: paired comparisons, two-tier hierarchies) or `progressive` (base, base+1, base+2, …, wrapping accent6→accent1: 4+ ordered or graded cells only). Non-grid patterns do not expose it (`pyramid` does, per tier); check `show_pattern`. Do not use `progressive` on unordered peers (accent belongs on the one cell the title is about), and render-check `alternate` under `section-keyed` so it reads as one emphasis, not a rainbow.
+Grid-shaped patterns take a `cell_accent_mode` override walking from the slide's base accent (`accent_strategy`): `uniform` (default), `alternate` (base, base+1: paired comparisons, two-tier hierarchies) or `progressive` (base, base+1, …, wrapping accent6→accent1: 4+ ordered or graded cells only). Non-grid patterns lack it (`pyramid` has it per tier; check `show_pattern`). Never `progressive` on unordered peers (accent belongs on the one cell the title is about); render-check `alternate` under `section-keyed`: one emphasis, not a rainbow.
 
 **Only set overrides the schema lists.** `pyramid`, `process-flow` and `process-flow-compact` have no header text: `header_size` fails `unknown_key` (fix `remove_key`), so size labels with `body_size`; `process-flow-compact` rejects `rows` too. A numeric override outside its schema range is `out_of_range`.
 

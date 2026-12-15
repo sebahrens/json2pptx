@@ -60,6 +60,7 @@ clean (`stored_layout_map`), so decks need none. Slides of that kind then land t
 omitted to derive. An unknown layout, box or slot, or a box that cannot hold the
 slot, is refused. A slide the layout cannot hold keeps its pattern with a
 `SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that count.
+Fills inherit the layout's bold, alignment, size; bullets use the template glyph. Peer `regions` share body and heading size; text beside an exhibit is top-aligned. A named layout binds title/section/closing by its title frame; `plain_list`/`pillars`/process map item by item onto its text grids or icons; `team` folds role into bio without a role box.
 
 ### One slide or several: spatial planning
 

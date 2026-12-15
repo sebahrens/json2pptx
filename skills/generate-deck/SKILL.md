@@ -28,9 +28,9 @@ message → visual table. `score_deck` flags storyline faults
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; `annotation` marks a bar/line chart at `takeaway_anchor`. A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out). Use `bottom_line` on `executive_summary`, `recommendation` on `decision`, not a second `takeaway`.
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; `annotation` marks a bar/line chart at `takeaway_anchor`. A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
 
-**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip above the title (`meta.navigator: false` drops it).
+**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip above the title.
 
 ## Choose the authoring path
 
@@ -103,8 +103,7 @@ Worked decks:
 ## Operational boundaries
 
 Run `json2pptx mcp`; profiles: TOOLS.md. `--tools all` lists all tools;
-`get_capabilities(sections:["tools"])` `mcp_tools_available` lists callable ones. `list_templates`
-`read_only:true` skips cache writes. Template precedence: DECKSPEC.md.
+`get_capabilities(sections:["tools"])` `mcp_tools_available` lists callable ones. `list_templates` `read_only:true` skips cache writes. Templates: midnight-blue (default), warm-coral, studio-rail, atlas-multimaster, harbor-artwork; precedence: DECKSPEC.md.
 
 Schema 5 validation and CLI validate/dry-run expose `ok`, `summary`, `findings[]`
 at top level; `legacy_findings` keeps the prior envelope. Raw generation adds
