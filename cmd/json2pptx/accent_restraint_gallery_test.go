@@ -23,6 +23,7 @@ const solidAccentBlockMinEMU int64 = 457200
 // structure.
 var accentIsTheMessage = map[string]string{
 	"capability-heatmap": "tier fills encode the rating",
+	"cycle-ring":         "the ring segments are the cycle: solid theme-accent phases with page-colour badges (dvvzd)",
 	"risk-heatmap":       "band fills encode likelihood × impact",
 	"waterfall-bridge":   "total and subtotal bars are the data",
 }

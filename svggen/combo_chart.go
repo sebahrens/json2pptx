@@ -295,7 +295,7 @@ func (p *comboPlot) y(axis comboAxis, v float64) float64 {
 }
 
 // put draws text and records the rectangle it covers.
-func (p *comboPlot) put(text string, x, y float64, align TextAlign, weight int, color Color) Rect {
+func (p *comboPlot) put(text string, x, y float64, align TextAlign, weight int, color Color) {
 	b := p.b
 	b.SetFontSize(p.fs).SetFontWeight(weight).SetTextColor(color)
 	w, h := b.MeasureText(text)
@@ -309,7 +309,7 @@ func (p *comboPlot) put(text string, x, y float64, align TextAlign, weight int, 
 	b.DrawText(text, x, y, align, TextBaselineMiddle)
 	r := Rect{X: left, Y: y - h/2, W: w, H: h}
 	p.placed = append(p.placed, r)
-	return r
+
 }
 
 func (p *comboPlot) textWidth(text string, weight int) float64 {

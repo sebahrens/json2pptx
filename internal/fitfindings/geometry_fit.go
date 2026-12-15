@@ -576,7 +576,7 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		return
 	}
 	shapeArea, judged := sparseFillArea(cell, tw, th)
-	if !judged {
+	if !judged || carriesDisplayFigure(cell, txt) {
 		return
 	}
 	if a.SlideArea <= 0 || shapeArea <= float64(a.SlideArea)*sparseFillMinShapeSlideFrac {
@@ -585,6 +585,26 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	if frac := blockW * blockH / (shapeArea / (types.EMUPerPoint * types.EMUPerPoint)); frac < sparseFillMaxTextFrac {
 		a.sparse = append(a.sparse, sparseFillHit{path: cellPath + "/shape", textFrac: frac, areaFrac: shapeArea / float64(a.SlideArea)})
 	}
+}
+
+// sparseFillDisplayPt is the text size from which a filled shape is a card
+// framing a display figure (a KPI value): its air is the design, not a block
+// waiting for text.
+const sparseFillDisplayPt = 28.0
+
+// carriesDisplayFigure reports a filled shape whose text includes a figure
+// set at display size, so SPARSE_FILL does not judge its box by text area.
+func carriesDisplayFigure(cell shapegrid.ResolvedCell, txt geomText) bool {
+	scale := 1.0
+	if cell.AutofitScale > 0 && cell.AutofitScale < 1 {
+		scale = cell.AutofitScale
+	}
+	for _, p := range txt.Paragraphs {
+		if p.SizePt*scale/max(txt.Frame, 1) >= sparseFillDisplayPt && strings.TrimSpace(p.Text) != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // sparseFillArea is the area a filled shape's text is measured against for
