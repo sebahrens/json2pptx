@@ -22,6 +22,8 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -180,6 +182,11 @@ type CanonicalCoverage struct {
 	Family  string   `json:"family"`
 	Present bool     `json:"present"`
 	Layouts []string `json:"layouts"`
+	// DarkLayouts are the family's layouts drawn on one solid dark page, for
+	// the cover-family roles (title slide, section divider, closing): the
+	// pages `variant: dark` on a title, section or closing slide moves to
+	// (go-slide-creator-qcknr).
+	DarkLayouts []string `json:"dark_layouts,omitempty"`
 }
 
 // DerivableLayoutReport mirrors template.DerivableLayout for serialization.
@@ -529,9 +536,13 @@ func buildProfileReport(p *template.TemplateProfile) *ProfileReport {
 // TPL.LAYOUT.MISSING_ROLE finding for each absent content-bearing family.
 func buildCanonicalCoverage(layouts []types.LayoutMetadata) (map[string]CanonicalCoverage, []diagnostics.Diagnostic) {
 	byFamily := make(map[types.CanonicalLayoutFamily][]string)
+	darkBy := make(map[types.CanonicalLayoutFamily][]string)
 	for i := range layouts {
 		fam := template.EffectiveCanonicalType(&layouts[i]).Family()
 		byFamily[fam] = append(byFamily[fam], layouts[i].Name)
+		if coverFamilyRole(fam) && plainDarkGround(&layouts[i]) {
+			darkBy[fam] = append(darkBy[fam], layouts[i].Name)
+		}
 	}
 
 	coverage := make(map[string]CanonicalCoverage, len(canonicalFamilies))
@@ -542,7 +553,7 @@ func buildCanonicalCoverage(layouts []types.LayoutMetadata) (map[string]Canonica
 		coverage[string(fam)] = CanonicalCoverage{
 			Family:  string(fam),
 			Present: present,
-			Layouts: names,
+			Layouts: names, DarkLayouts: darkBy[fam],
 		}
 		if !present {
 			diags = append(diags, diagnostics.Diagnostic{
@@ -561,6 +572,26 @@ func buildCanonicalCoverage(layouts []types.LayoutMetadata) (map[string]Canonica
 		}
 	}
 	return coverage, diags
+}
+
+// coverFamilyRole reports the families whose slides take `variant: dark`.
+func coverFamilyRole(f types.CanonicalLayoutFamily) bool {
+	return f == types.LayoutFamilyTitleSlide || f == types.LayoutFamilySectionDivider || f == types.LayoutFamilyQAClosing
+}
+
+// plainDarkGround reports a layout whose page is one solid dark colour (the
+// measure `variant: dark` binds by: light text stays legible on it).
+func plainDarkGround(l *types.LayoutMetadata) bool {
+	if l.BackgroundUnknown || l.BusyBackground {
+		return false
+	}
+	hex := strings.TrimPrefix(strings.TrimSpace(l.BackgroundHex), "#")
+	v, err := strconv.ParseUint(hex, 16, 32)
+	if err != nil || len(hex) != 6 {
+		return false
+	}
+	r, g, b := float64(v>>16&0xff)/255, float64(v>>8&0xff)/255, float64(v&0xff)/255
+	return 0.2126*r+0.7152*g+0.0722*b <= 0.2
 }
 
 // buildLayoutReport projects a parsed layout into a LayoutReport, including its
