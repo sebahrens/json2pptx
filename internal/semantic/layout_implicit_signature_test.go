@@ -163,8 +163,9 @@ func TestNamedLayoutTakesDrawnByDefaultKinds(t *testing.T) {
 		t.Errorf("the deck's own catalogue binds a single text box a card: %+v", got)
 	}
 	kinds := LayoutKinds(a)["slideLayout5"]
-	if fmt.Sprint(kinds) != "[photo_grid team]" {
-		t.Errorf("kinds of the named layout = %v, want [photo_grid team]", kinds)
+	// process: a row of step boxes under the pictures (go-slide-creator-86moj).
+	if fmt.Sprint(kinds) != "[photo_grid process team]" {
+		t.Errorf("kinds of the named layout = %v, want [photo_grid process team]", kinds)
 	}
 }
 

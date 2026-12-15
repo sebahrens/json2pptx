@@ -376,11 +376,26 @@ func requestedTemplateLayout(si *SlideIR, kind string, cat slides.KindLayouts, a
 	if lm == nil {
 		return nil
 	}
-	layouts := NamedLayoutCatalog(analysis, lm)[kind]
+	layouts := groupEntriesOnly(kind, NamedLayoutCatalog(analysis, lm)[kind])
 	for i := range layouts {
 		// The layout answers to the spelling the author used: a display name
 		// may carry stray spaces the lookup ignores.
 		layouts[i].Names = append(layouts[i].Names, name)
 	}
 	return layouts
+}
+
+// groupEntriesOnly keeps, for a kind that binds item by item (a list, a
+// process), the layout entries that carry its groups: the plain content-layout
+// entry of a list is listed for the family catalogue but takes the slide as a
+// page of text (BindNamedLayouts), not slot by slot.
+func groupEntriesOnly(kind string, layouts []slides.KindLayout) []slides.KindLayout {
+	first := map[string]string{"plain_list": "item_1.title", "process": "step_1.label"}[kind]
+	if first == "" {
+		return layouts
+	}
+	return slices.DeleteFunc(slices.Clone(layouts), func(l slides.KindLayout) bool {
+		_, ok := l.Slots[first]
+		return !ok
+	})
 }

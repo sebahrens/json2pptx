@@ -35,8 +35,8 @@ const (
 // string is why not, "" when it can.
 func drawableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) (bool, string) {
 	s := shapeOf(lm)
-	if s.title != 1 || s.other > 0 || s.image+s.chart+s.table > 0 {
-		return false, "the layout holds a picture, chart, table or other placeholder the drawn slide would cover"
+	if why := coverageReason(s); why != "" {
+		return false, why
 	}
 	if len(s.bodies)+s.badges == 0 {
 		return true, ""
@@ -45,6 +45,36 @@ func drawableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) 
 		return false, "the layout's content zone is too small for the drawn slide"
 	}
 	return true, ""
+}
+
+// coverageReason says, truthfully, why a layout cannot take a slide drawn over
+// its content zone: what it holds (or lacks) that the drawn slide would cover
+// or could not title. "" when nothing of the kind is in the way. The old single
+// message blamed a picture, chart or table on layouts that hold none: a
+// layout with no placeholders at all, or no title, was refused for a "picture
+// placeholder" it did not have.
+func coverageReason(s implicitShape) string {
+	switch {
+	case s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0:
+		return "the layout has no placeholders: its text and artwork are fixed on the layout, so the slide's words have nowhere to go (layout_page takes it as it is)"
+	case s.title == 0:
+		return "the layout has no title placeholder, and the slide needs one"
+	case s.title > 1:
+		return fmt.Sprintf("the layout has %d title placeholders, and the slide has one title", s.title)
+	}
+	var held []string
+	for _, h := range []struct {
+		n    int
+		what string
+	}{{s.image, "picture"}, {s.chart, "chart"}, {s.table, "table"}, {s.other, "other"}} {
+		if h.n > 0 {
+			held = append(held, h.what)
+		}
+	}
+	if len(held) == 0 {
+		return ""
+	}
+	return "the layout holds a " + strings.Join(held, ", ") + " placeholder the drawn slide would cover"
 }
 
 // drawnZoneFits reports whether the zone the pattern is drawn in on lm (the one
