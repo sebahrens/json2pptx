@@ -20,7 +20,7 @@ import (
 // about 72% of the width; on a chart_insight the lead line of the insights
 // panel) or annotation (drawn on the chart, anchored by takeaway_anchor).
 // Unset, a chart_insight and an exhibit that narrows well (a table of up to 4
-// columns, a bridge, KPIs, a comparison, pillars, a matrix, a heat
+// columns, a bridge, a comparison, pillars, a matrix, a heat
 // map, an architecture) take beside, and every other kind the band, so a deck
 // mixes devices by default (go-slide-creator-gh5tj). band opts out.
 

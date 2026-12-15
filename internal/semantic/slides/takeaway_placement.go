@@ -349,7 +349,7 @@ var besideCapacity = map[string]struct {
 // the default keeps it comfortable. A kind not listed (a timeline, an org
 // chart, a roadmap, a process strip, a plain list) keeps the band by default.
 var besideDefault = map[string]int{
-	"table": 4, "bridge": 5, "kpi_snapshot": 4, "comparison": 3, "option_matrix": 3,
+	"table": 4, "bridge": 5, "comparison": 3, "option_matrix": 3,
 	"pillars": 3, "matrix_2x2": 0, "risk_heatmap": 0, "architecture": 0,
 }
 

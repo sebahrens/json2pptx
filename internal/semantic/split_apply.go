@@ -124,7 +124,7 @@ func autoSplitFor(slide SlideSpec) *splitUpgrade {
 	// region: a lead and its points beside the exhibit read as a designed
 	// panel, a sentence in a region leaves the slide half empty. The split
 	// is for the paragraph the panel cannot hold.
-	if placement, _ := TakeawayPlacement(slide); placement == slides.PlacementBeside {
+	if utf8.RuneCountInString(slide.String("takeaway")) <= slides.BesideMaxChars {
 		return nil
 	}
 	var up *splitUpgrade

@@ -105,6 +105,8 @@ func TestTakeawayBesideIsTheDefaultForExhibits(t *testing.T) {
 		{"takeaway over the side budget", KindTable, placementTable(map[string]any{"takeaway": long}), "band"},
 		{"timeline keeps its width", KindTimeline, map[string]any{"title": "Plan", "takeaway": "Ready by Q3.", "milestones": []any{map[string]any{"date": "Q1", "label": "Start"}, map[string]any{"date": "Q2", "label": "Build"}}}, "band"},
 		{"plain list is not an exhibit", KindPlainList, map[string]any{"title": "Points", "takeaway": "Ready by Q3.", "items": []any{"One", "Two"}}, "band"},
+		{"kpis keep the band by default", KindKPISnapshot, map[string]any{"title": "KPIs", "takeaway": "Ready by Q3.", "kpis": []any{map[string]any{"value": "1", "label": "A"}, map[string]any{"value": "2", "label": "B"}}}, "band"},
+		{"kpis take an authored beside", KindKPISnapshot, map[string]any{"title": "KPIs", "takeaway": "Ready by Q3.", "takeaway_placement": "beside", "kpis": []any{map[string]any{"value": "1", "label": "A"}, map[string]any{"value": "2", "label": "B"}}}, "beside"},
 		{"explicit band opts out", KindTable, placementTable(map[string]any{"takeaway_placement": "band"}), "band"},
 		{"no takeaway has nothing to place", KindTable, placementTable(map[string]any{"takeaway": ""}), "band"},
 	} {
