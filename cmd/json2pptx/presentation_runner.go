@@ -36,6 +36,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -104,9 +105,12 @@ type RenderResult struct {
 	OutputPath string
 	// Overwrote reports that a file already existed at OutputPath and this
 	// render replaced it (go-slide-creator-tngh).
-	Overwrote    bool
-	TemplatePath string
-	TemplateHash string
+	Overwrote bool
+	// TableContinuations lists the tables that did not fit their frame and
+	// continue on a slide of their own, in the order they were made.
+	TableContinuations []tableContinuation
+	TemplatePath       string
+	TemplateHash       string
 	// GenResult is the raw generator output (slide count, hash, warnings,
 	// media failures, fit findings, contrast swaps, validation errors).
 	GenResult *generator.GenerationResult
@@ -336,7 +340,6 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	// behaviour, so a canvas never loses a slide because of its framing
 	// (go-slide-creator-8gvch).
 	frameSteps := &frameStepLadder{layouts: templateLayouts, slideW: slideWidth, slideH: slideHeight}
-	strictBase := res.StrictFitFindings
 	strictFitNow := func() []patterns.FitFinding {
 		if strictFit == "off" {
 			return nil
@@ -349,6 +352,12 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		genErr      error
 		outputCheck outputValidationRun
 	)
+	// A retry after a generation that succeeded has already written the deck;
+	// when a later attempt is refused that file is not the deck the caller
+	// asked for, so the guard puts the destination back as it was
+	// (go-slide-creator-4ip3c).
+	guard := newOutputGuard(runnerOutputPath(input, opts))
+	defer guard.restoreOnError(&err)
 	for {
 		if ctxErr := ctxDone(ctx); ctxErr != nil {
 			return res, cleanup, ctxErr
@@ -360,7 +369,11 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		// The conversion's own refusal, when it made one, stays in the chain for
 		// the callers that read its type. Partial mode renders what it can
 		// instead, and reports each slide it skips.
-		if refusal := structuralRefusalUnlessPartial(input, templateLayouts, templateTheme, templateMetadata, slideWidth, slideHeight, convErr, opts.Partial); refusal != nil {
+		refusal := structuralRefusalUnlessPartial(input, templateLayouts, templateTheme, templateMetadata, slideWidth, slideHeight, convErr, opts.Partial)
+		if continueConvertedRefusal(input, refusal, convErr, frameSteps, &res) {
+			continue
+		}
+		if refusal != nil {
 			return res, cleanup, refusal
 		}
 		if convErr != nil {
@@ -398,7 +411,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		// path interleave and a caller gets a content_hash that matches nothing on
 		// disk — which makes submit_visual_review and the thumbnail cache
 		// unsatisfiable (go-slide-creator-tngh).
-		res.Overwrote = fileExists(outputPath)
+		res.Overwrote = guard.existed
 		// Output validation reads the finished temporary archive, before it is
 		// renamed onto the output path: a deck strict mode rejects never replaces
 		// a good deck there and is never left behind (go-slide-creator-kw2tq).
@@ -415,24 +428,82 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		if genErr == nil && frameSteps.retryBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
 			return runnerFrameFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme, strictFitNow(), gridVisualFindings, genResult)
 		}) {
+			guard.written = true
 			continue
 		}
 		break
 	}
+	// The text-fit findings were measured before the ladder moved a slide or a
+	// continuation was inserted; they describe the slides as now written.
 	if frameSteps.moved() {
-		// The text-fit findings were measured before the ladder moved a slide;
-		// they describe the slides as they are now written.
-		res.StrictFitFindings = append(append([]patterns.FitFinding(nil), strictBase[:0]...), strictFitNow()...)
+		res.StrictFitFindings = strictFitNow()
 	}
 	if genErr != nil {
 		return res, cleanup, outputCheck.failure(genErr, &res)
 	}
 	res.GenResult = genResult
-	if outputCheck.report != nil {
-		res.OutputValidationFindings = outputCheck.report.Findings
-	}
+	res.OutputValidationFindings = outputCheck.findings(res.OutputValidationFindings)
 
 	return res, cleanup, nil
+}
+
+// outputGuard remembers what was at the output path before a run, so a run
+// that ends refused leaves neither a deck of its own nor a lost earlier one.
+type outputGuard struct {
+	path    string
+	existed bool
+	prior   []byte
+	// written is set when an attempt committed a deck that a retry then
+	// replaced or a refusal followed.
+	written bool
+}
+
+func newOutputGuard(path string) *outputGuard {
+	g := &outputGuard{path: path}
+	if data, err := os.ReadFile(path); err == nil { // #nosec G304 -- the runner's own output path
+		g.existed, g.prior = true, data
+	}
+	return g
+}
+
+// restoreOnError restores the destination when the run ends in err.
+func (g *outputGuard) restoreOnError(err *error) {
+	if *err != nil {
+		g.restore()
+	}
+}
+
+// restore puts the destination back as it was when an attempt of this run
+// committed a deck: the earlier file is rewritten, or the new one removed.
+func (g *outputGuard) restore() {
+	if g == nil || !g.written {
+		return
+	}
+	if g.existed {
+		_ = os.WriteFile(g.path, g.prior, 0o644) // #nosec G306 -- a deck, as generation writes it
+		return
+	}
+	_ = os.Remove(g.path)
+}
+
+// continueConvertedRefusal answers a refusal the conversion step made (a table
+// the frame cannot hold, text below the floor) with a continuation slide
+// instead of failing the deck (go-slide-creator-vbs4p). It reports whether it
+// changed the deck, so the caller converts it again.
+func continueConvertedRefusal(input *PresentationInput, refusal, convErr error, ladder *frameStepLadder, res *RenderResult) bool {
+	cause := refusal
+	if cause == nil {
+		cause = convErr
+	}
+	if cause == nil {
+		return false
+	}
+	loss := generationRefusal(cause)
+	if loss == nil {
+		return false
+	}
+	idx := slidepath.SlideIndex(loss.Path)
+	return idx >= 0 && continueRefusedContent(input, idx, idx, loss, ladder, res)
 }
 
 // enumRefusalUnlessPartial is deckEnumRefusal, skipped in partial mode, which
@@ -472,6 +543,14 @@ type outputValidationRun struct {
 	report *pptx.Report
 	valErr error
 	reject *OutputValidationFailure
+}
+
+// findings is what output validation reported, else prior.
+func (o *outputValidationRun) findings(prior []pptx.Finding) []pptx.Finding {
+	if o.report == nil {
+		return prior
+	}
+	return o.report.Findings
 }
 
 // failure is the error RunPresentation returns for a failed generation: the

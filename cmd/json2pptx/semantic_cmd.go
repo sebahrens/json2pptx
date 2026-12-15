@@ -974,6 +974,13 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 		fit = append(fit, unpredictedContrastSwapFindings(
 			contrastSwapsToFindingsForTheme(rr.GenResult.ContrastSwaps, input, rr.TemplateLayouts, &rr.TemplateTheme), fit)...)
 	}
+	// A table that continued on a slide of its own: findings were measured on
+	// the deck as rendered; the DeckSpec knows the slides the author wrote.
+	continued := continuationWarnings(input)
+	if len(continued) > 0 {
+		fit = remapToAuthoredSlides(fit, input)
+		input = authoredView(input)
+	}
 	fit = collapseRotatedAccentFindings(dedupFitFindings(fit))
 	patterns.SortCanonical(fit, slidepath.SlideIndex)
 	diags = append(diags, finishFitDiagnostics(sm, ir, fit)...)
@@ -988,6 +995,7 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	gateFit := withoutNoLeverFindings(ir, policy.gateFindings(fit))
 
 	var warnings []string
+	warnings = append(warnings, continued...)
 	warnings = append(warnings, rr.GridDiagWarnings...)
 	if rr.GenResult != nil {
 		warnings = append(warnings, rr.GenResult.Warnings...)

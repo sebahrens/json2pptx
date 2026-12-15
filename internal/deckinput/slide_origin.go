@@ -29,6 +29,11 @@ type SlideOrigin struct {
 	Generated bool
 	Fields    map[string]string
 
+	// Continuation marks a slide the renderer added to carry the rows of a
+	// table that did not fit its frame (go-slide-creator-vbs4p). It has no
+	// authored counterpart; Pointer is the slide whose table it continues.
+	Continuation bool
+
 	// SplitPage marks a page of a split_slide. TableContent is the index of
 	// the content block whose table rows the pages window, TableField the
 	// authored key that holds the table ("table_value", or the legacy

@@ -7,9 +7,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Threshold constants for structural smell detection.
@@ -379,4 +381,46 @@ func extractFillColor(raw json.RawMessage) string {
 		return obj.Color
 	}
 	return ""
+}
+
+// DetectTableDensityIn is DetectTableDensity for a table whose frame is known.
+// The logical-row cap is a stand-in for "the rows do not fit"; once the frame
+// is measured the renderer's own row plan decides, so a table whose wrapped
+// rows all fit the frame at the readable floor is not blocked for having more
+// than TDRMaxRows logical rows (go-slide-creator-a0vmu). A table the plan
+// cannot hold keeps the finding, and table_rows_truncated names the loss.
+func DetectTableDensityIn(table *jsonschema.TableInput, path string, bounds types.BoundingBox, font string) []*patterns.ValidationError {
+	found := DetectTableDensity(table, path, bounds.Width)
+	if len(found) == 0 || bounds.Width <= 0 || bounds.Height <= 0 || tableRowsDoNotFit(table, path, bounds, font) {
+		return found
+	}
+	kept := found[:0:0]
+	for _, ve := range found {
+		if ve.Fix != nil && ve.Fix.Kind == "split_at_row" {
+			continue
+		}
+		kept = append(kept, ve)
+	}
+	return kept
+}
+
+// tableRowsDoNotFit reports whether the renderer's row plan hides rows of the
+// table in bounds.
+func tableRowsDoNotFit(table *jsonschema.TableInput, path string, bounds types.BoundingBox, font string) bool {
+	spec := table.ToTableSpec()
+	for _, f := range generator.DetectTablePreflight(generator.TablePreflightInput{
+		Path:            path,
+		Headers:         spec.Headers,
+		ColumnWidths:    spec.ColumnWidths,
+		MinimumFontSize: spec.MinimumFontSize,
+		Rows:            spec.Rows,
+		Style:           spec.Style,
+		Bounds:          bounds,
+		Font:            font,
+	}) {
+		if f.Code == patterns.ErrCodeTableRowsTruncated {
+			return true
+		}
+	}
+	return false
 }

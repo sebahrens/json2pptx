@@ -207,7 +207,7 @@ func MeasureTable(table *jsonschema.TableInput, pathPrefix, tablePath string, bo
 	// the same facts are also emitted by the validator, and hardcoding "review"
 	// here put one table's density in a single response as both a warning and an
 	// info (go-slide-creator-7xyy).
-	for _, ve := range pipeline.DetectTableDensity(table, pathPrefix, bounds.Width) {
+	for _, ve := range pipeline.DetectTableDensityIn(table, pathPrefix, bounds, "") {
 		findings = append(findings, fitFinding{
 			Code:    ve.Code,
 			Path:    ve.Path,

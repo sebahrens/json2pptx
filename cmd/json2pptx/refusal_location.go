@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
@@ -120,6 +121,9 @@ func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput
 		if ladder.fullFrame(genReq.Slides, specToInput, specIdx) || ladder.lower(genReq.Slides, specToInput, specIdx) {
 			return nil, errFrameRetry
 		}
+		if specIdx >= 0 && specIdx < len(specToInput) && continueRefusedContent(input, specToInput[specIdx], specIdx, loss, ladder, res) {
+			return nil, errFrameRetry
+		}
 		if !partial || len(genReq.Slides) <= 1 {
 			break
 		}
@@ -148,6 +152,91 @@ func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput
 		}
 	}
 	return nil, fmt.Errorf("failed to generate PPTX: %w", genErr)
+}
+
+// continueRefusedTable answers a table the frame cannot hold with a
+// continuation slide instead of a refusal: the rows that fit stay, the rest
+// move to the next slide with the header repeated, and the deck is converted
+// and generated again (go-slide-creator-vbs4p). The ladder's per-slide steps
+// follow their slides past the inserted one.
+func continueRefusedTable(input *PresentationInput, inputIdx, specIdx int, loss *patterns.ValidationError, ladder *frameStepLadder, res *RenderResult) bool {
+	if loss == nil || loss.Code != patterns.ErrCodeTableRowsTruncated || len(res.TableContinuations) >= maxTableContinuations {
+		return false
+	}
+	local := *loss
+	local.Path = slidepath.Slide(inputIdx) + strings.TrimPrefix(loss.Path, slidepath.Slide(specIdx))
+	moved, ok := continueTable(input, inputIdx, &local)
+	if !ok {
+		return false
+	}
+	ladder.insertedAfter(inputIdx)
+	res.TableContinuations = append(res.TableContinuations, moved)
+	return true
+}
+
+// continueRefusedContent is the one answer to a slide generation refuses for
+// content that does not fit: a table continues on the next slide, drawn text
+// that would render below the readable floor splits across two slides before
+// it is ever made smaller. Both leave the author's slide address intact.
+func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, loss *patterns.ValidationError, ladder *frameStepLadder, res *RenderResult) bool {
+	if continueRefusedTable(input, inputIdx, specIdx, loss, ladder, res) {
+		return true
+	}
+	if loss == nil || len(res.TableContinuations) >= maxTableContinuations {
+		return false
+	}
+	switch loss.Code {
+	case patterns.ErrCodeTextBelowReadableMin, patterns.ErrCodeTextTrimmed, patterns.ErrCodeReadabilityTrimmed:
+	default:
+		return false
+	}
+	if inputIdx < 0 || inputIdx >= len(input.Slides) {
+		return false
+	}
+	if s := &input.Slides[inputIdx]; s.ShapeGrid == nil && s.Pattern == nil {
+		return false
+	}
+	deckinput.KeepSlideAddresses(input.Slides)
+	address := input.Slides[inputIdx].Origin.Pointer
+	before := len(input.Slides)
+	fix := applySplitPattern(input, inputIdx, map[string]any{"title_part_2": "(cont.)"})
+	if !fix.Applied || len(input.Slides) != before+1 {
+		return false
+	}
+	input.Slides[inputIdx].Origin = &deckinput.SlideOrigin{Pointer: address}
+	input.Slides[inputIdx+1].Origin = &deckinput.SlideOrigin{Pointer: address, Generated: true, Continuation: true}
+	ladder.insertedAfter(inputIdx)
+	res.TableContinuations = append(res.TableContinuations, tableContinuation{Slide: address})
+	return true
+}
+
+// insertedAfter moves the per-slide ladder steps of the slides after idx up
+// by one: a continuation slide was inserted right behind idx.
+func (l *frameStepLadder) insertedAfter(idx int) {
+	if l == nil {
+		return
+	}
+	l.inserted++
+	if len(l.steps) > 0 {
+		moved := make(map[int]int, len(l.steps))
+		for i, step := range l.steps {
+			if i > idx {
+				i++
+			}
+			moved[i] = step
+		}
+		l.steps = moved
+	}
+	if len(l.full) > 0 {
+		moved := make(map[int]bool, len(l.full))
+		for i, v := range l.full {
+			if i > idx {
+				i++
+			}
+			moved[i] = v
+		}
+		l.full = moved
+	}
 }
 
 // relocateAlsoRefusals rewrites the paths of the other unreadable texts one
@@ -221,6 +310,8 @@ type frameStepLadder struct {
 	// layouts and the slide size tell which slides a carve applies to.
 	layouts        []types.LayoutMetadata
 	slideW, slideH int64
+	// inserted counts the continuation slides added behind authored ones.
+	inserted int
 }
 
 // carved reports whether spec's content frame is the carve to the rectangle its
@@ -250,7 +341,9 @@ func (l *frameStepLadder) fullFrame(specs []generator.SlideSpec, specToInput []i
 }
 
 // moved reports whether any slide left the full-scale carved frame.
-func (l *frameStepLadder) moved() bool { return l != nil && (len(l.steps) > 0 || len(l.full) > 0) }
+func (l *frameStepLadder) moved() bool {
+	return l != nil && (len(l.steps) > 0 || len(l.full) > 0 || l.inserted > 0)
+}
 
 // retryBlocked moves slides a finding blocks one step down the ladder, the full
 // frame first, and reports whether any moved. The findings are collected once.

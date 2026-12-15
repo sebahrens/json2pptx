@@ -48,3 +48,76 @@ func wideCompositionHost(slide SlideInput, resolved string, layouts []types.Layo
 	}
 	return hostID
 }
+
+// roomierHostHeightGain is how much taller than the layout it would replace a
+// content layout's body must be before a composition slide moves to it.
+const roomierHostHeightGain = 1.12
+
+// roomierCompositionHost is the layout a composition slide (pattern, compose or
+// shape_grid) lands on when the layout its canonical name resolved to leaves a
+// body frame shorter than another content layout of the same template does:
+// a tall title, a band or a corner logo can take a third of the body, and a
+// composition there is squeezed until its text falls below the readable floor
+// or its table loses rows (go-slide-creator-vbs4p). The frames are measured
+// (gridgeom.ContentZoneFromLayout, the zone generation lays the grid out in);
+// a candidate must be a plain title-above content layout - no image column, no
+// second text column, no title or section family - at least as wide as the
+// current one and roomierHostHeightGain times as tall. The roomiest wins; the
+// resolved layout stays when none qualifies, and a slide that carries body
+// content besides its title stays where its placeholders are.
+func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.LayoutMetadata) string {
+	if !slideinfer.HasPatternContent(slide) {
+		return resolved
+	}
+	for _, item := range slide.Content {
+		if !slideinfer.IsHeadlinePlaceholderID(item.PlaceholderID) {
+			return resolved
+		}
+	}
+	cur := gridgeom.ContentZoneFromLayout(slideinfer.FindLayoutByID(layouts, resolved), 0, 0)
+	if cur == nil {
+		return resolved
+	}
+	curW, curH := cur.RightEdge-cur.LeftMargin, cur.FooterTop-cur.TitleBottom
+	best, bestH := resolved, int64(float64(curH)*roomierHostHeightGain)
+	for i := range layouts {
+		l := &layouts[i]
+		if l.ID == resolved || !plainContentHost(l) {
+			continue
+		}
+		z := gridgeom.ContentZoneFromLayout(l, 0, 0)
+		if z == nil {
+			continue
+		}
+		w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
+		if w >= curW && h > bestH {
+			best, bestH = l.ID, h
+		}
+	}
+	return best
+}
+
+// plainContentHost reports a title-above layout a composition can fill: a
+// content or blank-title family layout with no image, chart or second text
+// column to leave empty.
+func plainContentHost(l *types.LayoutMetadata) bool {
+	family := false
+	for _, tag := range l.Tags {
+		switch tag {
+		case "content", "blank-title":
+			family = true
+		case "image-left", "image-right", "image-grid", "two-column", "comparison", "chart-capable", "title-slide", "section-header", "blank":
+			return false
+		}
+	}
+	if !family {
+		return false
+	}
+	bodies := 0
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
+			bodies++
+		}
+	}
+	return bodies <= 1
+}
