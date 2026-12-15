@@ -25,6 +25,7 @@ func equalizeSiblingBodySizes(slide *slideXML, content []ContentItem, layoutID s
 	resolver := newPlaceholderResolver(shapes, layoutID)
 	groups := map[siblingBodyKey][]int{}
 	sizes := map[int]int{}
+	inherited := map[int]bool{}
 	for _, item := range content {
 		idx, _, found := resolver.ResolveWithFallback(item.PlaceholderID)
 		if !found || sizes[idx] != 0 || !shouldNormalizeBodyTypography(&shapes[idx], item) {
@@ -32,7 +33,10 @@ func equalizeSiblingBodySizes(slide *slideXML, content []ContentItem, layoutID s
 		}
 		key, size, ok := siblingBodyKeyOf(&shapes[idx])
 		if !ok {
-			continue
+			if key, size, ok = inheritedBodyKeyOf(&shapes[idx]); !ok {
+				continue
+			}
+			inherited[idx] = true
 		}
 		sizes[idx] = size
 		groups[key] = append(groups[key], idx)
@@ -43,7 +47,11 @@ func equalizeSiblingBodySizes(slide *slideXML, content []ContentItem, layoutID s
 			smallest = min(smallest, sizes[idx])
 		}
 		for _, idx := range members {
-			if sizes[idx] != smallest {
+			switch {
+			case sizes[idx] == smallest:
+			case inherited[idx]:
+				applyFontSizeOverride(&shapes[idx], smallest)
+			default:
 				setPlainRunSizes(&shapes[idx], smallest)
 			}
 		}

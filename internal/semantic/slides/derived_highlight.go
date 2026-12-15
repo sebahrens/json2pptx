@@ -54,7 +54,7 @@ func derivedSingleName(text string, names []string) int {
 }
 
 func withDerivedTableHighlight(in Input) (map[string]any, bool) {
-	if len(tableHighlightRefs(in.Body)) > 0 || in.Body["highlight_column"] != nil {
+	if len(tableHighlightRefs(in.Body)) > 0 || in.Body["highlight_column"] != nil || authoredNoHighlight(in.Body) {
 		return nil, false
 	}
 	headers := tableHeaders(in.Body)
@@ -73,6 +73,13 @@ func withDerivedTableHighlight(in Input) (map[string]any, bool) {
 		return nil, false
 	}
 	return withBodyKey(in.Body, "highlight_rows", []any{float64(idx)}), true
+}
+
+// authoredNoHighlight reports an explicit empty highlight_rows: the author
+// asked for no highlighted row, so none is derived.
+func authoredNoHighlight(body map[string]any) bool {
+	refs, ok := body["highlight_rows"].([]any)
+	return ok && len(refs) == 0
 }
 
 func withDerivedChartHighlight(in Input) (map[string]any, bool) {
