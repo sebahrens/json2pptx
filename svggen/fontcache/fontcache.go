@@ -107,6 +107,13 @@ func loadFont(name string, fallbackName string) (*canvas.FontFamily, string, boo
 		return ff, "Poppins Light", false
 	}
 
+	if name == "Poppins" {
+		if err := loadEmbeddedPoppins(ff); err != nil {
+			return nil, "", false
+		}
+		return ff, "Poppins", false
+	}
+
 	// Resolve the native title family from the exact embedded original faces,
 	// so measurement never depends on host font installation or substitution.
 	if name == "Lora" {
@@ -151,7 +158,7 @@ func loadFont(name string, fallbackName string) (*canvas.FontFamily, string, boo
 
 	// 2. Try the explicit fallback name.
 	if fallbackName != "" && fallbackName != name {
-		if fallbackName == "Poppins Light" || fallbackName == "Lora" {
+		if fallbackName == "Poppins Light" || fallbackName == "Poppins" || fallbackName == "Lora" {
 			if err := loadEmbeddedNativeFallback(ff, fallbackName); err != nil {
 				return nil, "", false
 			}
@@ -183,8 +190,11 @@ func loadFont(name string, fallbackName string) (*canvas.FontFamily, string, boo
 }
 
 func loadEmbeddedNativeFallback(ff *canvas.FontFamily, name string) error {
-	if name == "Poppins Light" {
+	switch name {
+	case "Poppins Light":
 		return loadEmbeddedPoppinsLight(ff)
+	case "Poppins":
+		return loadEmbeddedPoppins(ff)
 	}
 	return loadEmbeddedLora(ff)
 }
@@ -198,6 +208,19 @@ func loadEmbeddedPoppinsLight(ff *canvas.FontFamily) error {
 	}
 	if err := ff.LoadFont(fonts.PoppinsLightItalic, 0, canvas.FontItalic); err != nil {
 		return fmt.Errorf("load embedded original Poppins Light Italic: %w", err)
+	}
+	return nil
+}
+
+func loadEmbeddedPoppins(ff *canvas.FontFamily) error {
+	if err := ff.LoadFont(fonts.PoppinsRegular, 0, canvas.FontRegular); err != nil {
+		return fmt.Errorf("load embedded Poppins Regular: %w", err)
+	}
+	if err := ff.LoadFont(fonts.PoppinsBold, 0, canvas.FontBold); err != nil {
+		return fmt.Errorf("load embedded Poppins Bold: %w", err)
+	}
+	if err := ff.LoadFont(fonts.PoppinsItalic, 0, canvas.FontItalic); err != nil {
+		return fmt.Errorf("load embedded Poppins Italic: %w", err)
 	}
 	return nil
 }

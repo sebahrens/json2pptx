@@ -60,8 +60,8 @@ func studioRail() dtDef {
 	base := light
 	base.Name = "studio-rail"
 	base.DisplayName = "Studio Rail"
-	base.Description = "Editorial template with a left-rail title column, a low-title cover, a rotated slide number and a dark companion master; Lora / Poppins Light"
-	base.MajorFont, base.MinorFont = "Lora", "Poppins Light"
+	base.Description = "Editorial template with a left-rail title column, a low-title cover, a rotated slide number and a dark companion master; Lora / Poppins"
+	base.MajorFont, base.MinorFont = "Lora", "Poppins"
 	base.SurfaceTints = map[string]string{"subtle": "lt2", "paper": "lt1", "elevated": "lt2", "inverse": "dk2"}
 	base.DataPalette = []string{"accent1", "accent2", "accent3", "accent4", "accent6", "accent5"}
 
@@ -296,8 +296,8 @@ func harborArtwork() dtDef {
 	base := light
 	base.Name = "harbor-artwork"
 	base.DisplayName = "Harbor Artwork"
-	base.Description = "Layout-borne artwork template: every content layout draws its own corner or edge piece inside the content zone; light and deep masters; Arial / Poppins Light"
-	base.MajorFont, base.MinorFont = "Arial", "Poppins Light"
+	base.Description = "Layout-borne artwork template: every content layout draws its own corner or edge piece inside the content zone; light and deep masters; Arial / Poppins"
+	base.MajorFont, base.MinorFont = "Arial", "Poppins"
 	base.SurfaceTints = map[string]string{"subtle": "lt2", "paper": "lt1", "elevated": "lt2", "inverse": "dk2"}
 	base.DataPalette = []string{"accent1", "accent2", "accent3", "accent5", "accent6", "accent4"}
 

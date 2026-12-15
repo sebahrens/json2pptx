@@ -140,7 +140,7 @@ func MetricClone(name string) string {
 // (go-slide-creator-ohhb2, go-slide-creator-26hrr).
 func HostIndependent(name string) bool {
 	switch strings.TrimSpace(name) {
-	case "Lora", "Poppins Light":
+	case "Lora", "Poppins Light", "Poppins":
 		return true
 	}
 	a, ok := LookupAlias(name)
@@ -172,7 +172,7 @@ func pinnedFace(name string, a Alias, hasAlias bool) bool {
 
 func embeddedFamily(family string) bool {
 	switch family {
-	case "Carlito", "Liberation Sans", "Lora", "Poppins Light":
+	case "Carlito", "Liberation Sans", "Lora", "Poppins Light", "Poppins":
 		return true
 	}
 	return false
@@ -242,6 +242,8 @@ func loadFamily(ff *canvas.FontFamily, family string) bool {
 		return loadEmbeddedLora(ff) == nil
 	case "Poppins Light":
 		return loadEmbeddedPoppinsLight(ff) == nil
+	case "Poppins":
+		return loadEmbeddedPoppins(ff) == nil
 	}
 	if ff.LoadSystemFont(family, canvas.FontRegular) != nil {
 		return false

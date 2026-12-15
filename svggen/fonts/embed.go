@@ -34,6 +34,19 @@ var PoppinsLight []byte
 //go:embed Poppins-LightItalic.ttf
 var PoppinsLightItalic []byte
 
+// Poppins Regular, Bold and Italic: the body family of the designer templates
+// whose theme minor font is "Poppins" (harbor-artwork, studio-rail). Unmodified
+// itfoundry Poppins 4.003 OpenType files; see Poppins-OFL.txt.
+//
+//go:embed Poppins-Regular.otf
+var PoppinsRegular []byte
+
+//go:embed Poppins-Bold.otf
+var PoppinsBold []byte
+
+//go:embed Poppins-Italic.otf
+var PoppinsItalic []byte
+
 // Carlito is the open, metric-compatible clone of Calibri (identical advance
 // widths) that LibreOffice renders with when Calibri is absent. Embedded so
 // Calibri templates measure the same on every host, with or without

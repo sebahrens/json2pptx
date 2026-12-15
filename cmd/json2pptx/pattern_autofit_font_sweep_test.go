@@ -217,8 +217,8 @@ func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 		return PresentationInput{Slides: []SlideInput{titledPatternSlide(fmt.Sprintf("kpi-%dup", len(values)), raw)}}
 	}
 
-	// studio-rail's face (Poppins Light) is a wide one. Six values of nine or ten
-	// characters fit one line at the 16pt floor and no larger.
+	// studio-rail's face (Poppins Regular, measured with its own embedded metrics)
+	// is a wide one. Six values of nine characters fit one line at the 16pt floor and no larger.
 	a := loadTemplateAnalysis(t, "studio-rail")
 	tooLong := func(deck *PresentationInput) []string {
 		var out []string
@@ -229,7 +229,7 @@ func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 		}
 		return out
 	}
-	fitted := kpis("EUR 48.2M", "$1,234.5k", "98.7% YoY", "12,345", "USD 19.8bn", "1,234 bps")
+	fitted := kpis("EUR 48.2M", "$1,234.5k", "98.7% YoY", "12,345", "USD 9.8bn", "1,234 bps")
 	sizes := slideRunSizes(t, generateForSweep(t, "studio-rail", fitted), "EUR 48.2M", "Net revenue retention")
 	if sizes[0] != 1600 || sizes[1] != 1200 {
 		t.Errorf("six values fitted at the floor on studio-rail: value %d over caption %d (hundredths of a point), want 1600 over 1200", sizes[0], sizes[1])
