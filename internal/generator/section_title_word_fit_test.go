@@ -167,8 +167,8 @@ func TestDetectSectionTitleFloorRefusesUnbreakableWord(t *testing.T) {
 	}
 	in.Title = "The Donaudampfschifffahrtsgesellschaft plan"
 	f := DetectSectionTitleFloor("/slides/0/content/0", in)
-	if f == nil || f.Code != patterns.ErrCodeTitleTruncated || f.Action != "refuse" {
-		t.Fatalf("a word wider than the divider at 28pt must be refused: %+v", f)
+	if f == nil || f.Code != patterns.ErrCodeTitleTruncated || f.Action != "shrink_or_split" {
+		t.Fatalf("a word wider than the divider at 28pt must be reported: %+v", f)
 	}
 	if !strings.Contains(f.Message, "DONAUDAMPFSCHIFFFAHRTSGESELLSCHAFT") {
 		t.Errorf("refusal must name the word that breaks: %q", f.Message)

@@ -65,10 +65,10 @@ func init() {
 	findingMetaRegistry[ErrCodeTitleTruncated] = FindingMeta{
 		Code:             ErrCodeTitleTruncated,
 		Summary:          "A section-divider title cannot fit at the 28pt readability floor without losing text.",
-		Severity:         "refuse",
-		WhenEmitted:      "Generation and title-fit preflight measure a section title against its divider box at a 28pt floor and normal line spacing.",
+		Severity:         "shrink_or_split",
+		WhenEmitted:      "A warning that never blocks. Generation and title-fit preflight measure a section title against its divider box at a 28pt floor and normal line spacing.",
 		RemediationSteps: []string{"Shorten the title to about fix.params.max_chars characters, or use a divider with a larger title box."},
-		ExampleBefore:    `{"code":"TITLE_TRUNCATED","action":"refuse","fix":{"kind":"shorten_title","params":{"max_chars":36,"min_font_pt":28}}}`,
+		ExampleBefore:    `{"code":"TITLE_TRUNCATED","action":"shrink_or_split","fix":{"kind":"shorten_title","params":{"max_chars":36,"min_font_pt":28}}}`,
 		ExampleAfter:     "Use a shorter section title that fits at 28pt or larger.",
 		RelatedCodes:     []string{ErrCodeTitleOverflow, ErrCodeTitleWraps},
 	}

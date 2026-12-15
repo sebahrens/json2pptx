@@ -51,7 +51,7 @@ func TestDividerSeparatedRolesFitOrRefuse(t *testing.T) {
 			}
 			refused := false
 			for _, f := range result.FitFindings {
-				if f.Code == patterns.ErrCodeTitleTruncated && f.Action == "refuse" {
+				if f.Code == patterns.ErrCodeTitleTruncated && f.Action == "shrink_or_split" {
 					refused = true
 				}
 			}
@@ -83,7 +83,7 @@ func TestDetectSectionTitleFloor(t *testing.T) {
 	}
 	base.Title = "Revenue grew 17% in Q3 while margins expanded globally and operating costs stayed flat across every region"
 	f := DetectSectionTitleFloor("/slides/0/content/0", base)
-	if f == nil || f.Code != patterns.ErrCodeTitleTruncated || f.Action != "refuse" {
+	if f == nil || f.Code != patterns.ErrCodeTitleTruncated || f.Action != "shrink_or_split" {
 		t.Fatalf("long divider title must be refused at floor: %+v", f)
 	}
 	if f.Fix == nil || f.Fix.Kind != "shorten_title" {
@@ -146,7 +146,7 @@ func TestDividerPreservesTitleAndFontFloor(t *testing.T) {
 			}
 			var refused bool
 			for _, f := range result.FitFindings {
-				if f.Code == patterns.ErrCodeTitleTruncated && f.Action == "refuse" {
+				if f.Code == patterns.ErrCodeTitleTruncated && f.Action == "shrink_or_split" {
 					refused = true
 				}
 			}

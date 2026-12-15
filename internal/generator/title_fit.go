@@ -219,7 +219,9 @@ func newSectionTitleFloorFinding(path, title string, p textfit.Params, brokenWor
 				"current_chars": len([]rune(title)), "max_chars": maxChars, "min_font_pt": 28,
 			}},
 		},
-		Action:  "refuse",
+		// A divider title never blocks (go-slide-creator-4qn3m): it is a
+		// warning that still renders in full.
+		Action:  "shrink_or_split",
 		Allowed: &patterns.Extent{WidthEMU: p.WidthEMU, HeightEMU: p.HeightEMU},
 	}
 }

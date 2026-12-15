@@ -843,11 +843,11 @@ The measurement no longer requires an explicit `layout_id`. A slide that gives o
 
 ### `TITLE_TRUNCATED`
 
-**Action:** `refuse`
+**Action:** `shrink_or_split` (a warning; never blocks, go-slide-creator-4qn3m)
 **Pattern:** `placeholder`
 **Fix kind:** `shorten_title`
 
-A section-divider title cannot fit its title box at 28pt or larger without losing text or compressing line spacing — or without breaking a single word across lines. Divider titles shrink until their longest word (all-caps, weight and letter spacing included, against the box's written insets, with the shape writer's word slack — 20% for a host-dependent face such as a theme's licensed display face) fits on one line; a word too wide even at 28pt raises this finding, naming the word, in validate and generate instead of rendering as `PERFORMAN / CE` (go-slide-creator-akues). The generator preserves the full title and reports `fix.params.max_chars` from the shared measured word-prefix estimator; strict fit refuses generation. Shorten the heading or choose a divider with a larger title box. Decorative section numbers are not subject to this title policy.
+A section-divider title cannot fit its title box at 28pt or larger without losing text or compressing line spacing — or without breaking a single word across lines. Divider titles shrink until their longest word (all-caps, weight and letter spacing included, against the box's written insets, with the shape writer's word slack — 20% for a host-dependent face such as a theme's licensed display face) fits on one line; a word too wide even at 28pt raises this finding, naming the word, in validate and generate instead of rendering as `PERFORMAN / CE` (go-slide-creator-akues). The generator preserves the full title and reports `fix.params.max_chars` from the shared measured word-prefix estimator; the title still renders in full. Shorten the heading or choose a divider with a larger title box. Decorative section numbers are not subject to this title policy.
 
 ### `TITLE_OVERFLOW`
 

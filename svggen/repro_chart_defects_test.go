@@ -378,3 +378,26 @@ func TestChartTitleWrapsInsteadOfEndingInAnEllipsis(t *testing.T) {
 		t.Errorf("wrapped title %q does not read as %q", joined, title)
 	}
 }
+
+// Thirteen horizontal bars in a short region name the collapse and do not
+// overprint their value labels (go-slide-creator-2b4uq).
+func TestHorizontalBarsInShortRegionDropValueLabelsNotOverprint(t *testing.T) {
+	v := make([]float64, 13)
+	for i := range v {
+		v[i] = float64(8 + i%5)
+	}
+	data := map[string]any{
+		"orientation": "horizontal",
+		"categories":  reproCats("Academic Affairs", "Business Affairs", "Central Admin.", "CEPS", "CHHS", "COLA", "COLSA", "Extension", "EOS", "Facilities", "IT", "Manchester", "Paul"),
+		"series":      []any{reproSeries("S", v...)},
+	}
+	_, out := reproTexts(t, reproRequest("bar_chart", "", data, 500, 150))
+	if findFindingByCode(out.Findings, FindingPlotAreaCollapsed) == nil {
+		t.Errorf("the squeeze is not reported: %+v", out.Findings)
+	}
+	for _, f := range out.Findings {
+		if strings.Contains(f.Code, "text_overlap") {
+			t.Errorf("drawn text overprints: %s %s", f.Code, f.Message)
+		}
+	}
+}

@@ -97,9 +97,15 @@ func SlideQualifiesForDuplicateTitleCheck(slide deckinput.SlideInput) bool {
 }
 
 // IsSplitContinuation reports whether a slide is a second or later page of a
-// split_slide table (its rows start past the first row of the split).
+// table: a split_slide page whose rows start past the first row of the split,
+// or a slide the renderer added for the rows a table frame could not hold
+// (go-slide-creator-d3o31). The engine made the page; its title, source and
+// share of the argument belong to the first page.
 func IsSplitContinuation(slide deckinput.SlideInput) bool {
-	return slide.Origin != nil && slide.Origin.SplitPage && slide.Origin.RowOffset > 0
+	if slide.Origin == nil {
+		return false
+	}
+	return slide.Origin.Continuation || (slide.Origin.SplitPage && slide.Origin.RowOffset > 0)
 }
 
 // makeDuplicateTitleFinding builds the FitFinding for a duplicate title at
