@@ -281,7 +281,7 @@ func TestSectionTitlePreflightUsesReadableFloor(t *testing.T) {
 			if (floor != nil) != tc.wantRefuse {
 				t.Fatalf("TITLE_TRUNCATED = %+v, wantRefuse=%v; all findings=%+v", floor, tc.wantRefuse, findings)
 			}
-			if floor != nil && (floor.Action != "refuse" || floor.Fix == nil || floor.Fix.Params["max_chars"] == nil) {
+			if floor != nil && (floor.Action != "shrink_or_split" || floor.Fix == nil || floor.Fix.Params["max_chars"] == nil) {
 				t.Errorf("floor finding lacks blocking action or max_chars: %+v", floor)
 			}
 		})
