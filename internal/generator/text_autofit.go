@@ -85,8 +85,14 @@ type autofitConfig struct {
 
 // contentTitleCfg configures the wrap regime for one content title.
 type contentTitleCfg struct {
-	// roomEMU is how far the title box may grow downward.
+	// roomEMU is how far the title box may grow downward into the gap under it.
 	roomEMU int64
+	// yieldEMU is how much further it may grow by pushing the body under it
+	// down, in a box drawn for one line (go-slide-creator-m92x9); yield is that
+	// body and slide the slide holding it.
+	yieldEMU int64
+	yield    bodyYield
+	slide    *slideXML
 	// record receives the fitted title so the deck can share one size.
 	record func(contentTitleRecord)
 	// shapeID and slideNum identify the title for that record.

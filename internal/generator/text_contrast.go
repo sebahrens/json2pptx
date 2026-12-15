@@ -419,8 +419,15 @@ func pickThemeTextColor(bg svggen.Color, themeColors []types.ThemeColor, thresho
 		cands = append(cands, themeTextCandidate{Scheme: scheme, Hex: strings.ToUpper(c.Hex()), Color: c})
 	}
 	add("lt1", resolveSchemeColorToHex("lt1", themeColors))
-	add("dk2", resolveSchemeColorToHex("dk2", themeColors))
-	add("dk1", resolveSchemeColorToHex("dk1", themeColors))
+	// A template whose dk2 is literal black but whose dk1 is a brand ink (a
+	// navy) is fixed to the brand ink, not to black (go-slide-creator-m92x9).
+	darks := []string{"dk2", "dk1"}
+	if isNeutralExtremeHex(resolveSchemeColorToHex("dk2", themeColors)) && !isNeutralExtremeHex(resolveSchemeColorToHex("dk1", themeColors)) && resolveSchemeColorToHex("dk1", themeColors) != "" {
+		darks = []string{"dk1", "dk2"}
+	}
+	for _, d := range darks {
+		add(d, resolveSchemeColorToHex(d, themeColors))
+	}
 	if len(cands) == 0 {
 		// No theme at all: fall back to pure extremes.
 		add("", "#FFFFFF")

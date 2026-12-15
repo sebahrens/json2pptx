@@ -370,6 +370,7 @@ func titleGrowRoomInLayout(l *types.LayoutMetadata, ph *types.PlaceholderInfo) i
 		return generator.DefaultTitleGrowRoomEMU()
 	}
 	var tops []int64
+	var below []generator.TitleBelow
 	for i := range l.Placeholders {
 		o := &l.Placeholders[i]
 		if o.Type == types.PlaceholderTitle || o.Type == types.PlaceholderOther {
@@ -378,7 +379,9 @@ func titleGrowRoomInLayout(l *types.LayoutMetadata, ph *types.PlaceholderInfo) i
 		b, t := o.Bounds, ph.Bounds
 		if b.Y >= t.Y && b.X < t.X+t.Width && b.X+b.Width > t.X {
 			tops = append(tops, b.Y)
+			below = append(below, generator.TitleBelow{Top: b.Y, Height: b.Height, Body: o.Type == types.PlaceholderBody})
 		}
 	}
-	return generator.TitleGrowRoomEMU(ph.Bounds.Y+ph.Bounds.Height, tops)
+	bottom := ph.Bounds.Y + ph.Bounds.Height
+	return generator.TitleRoomWithYield(generator.TitleGrowRoomEMU(bottom, tops), generator.TitleYieldRoomEMU(bottom, below), ph.Bounds.Height, ph.FontSize)
 }

@@ -53,6 +53,62 @@ func TitleGrowRoomEMU(titleBottomEMU int64, topsBelowEMU []int64) int64 {
 	return max(room, 0)
 }
 
+// titleYieldShare is the share of a stacked body box's height it may give up to
+// a title that grows past the gap: the body is top-anchored and its own fit
+// absorbs the lost height.
+const titleYieldShare = 0.30
+
+// TitleBelow is a content placeholder sitting under a title: where it starts,
+// how tall it is, and whether it is a text body.
+type TitleBelow struct {
+	Top, Height int64
+	Body        bool
+}
+
+// TitleYieldRoomEMU is how far the body stacked directly under a title may be
+// pushed down so the title grows past the gap (go-slide-creator-m92x9): the
+// designer drew a one-line title box and lets a longer title run on into the
+// body's free height. Only when every placeholder that starts within the gap
+// under the title is a text body; the smallest of them sets the room.
+func TitleYieldRoomEMU(titleBottomEMU int64, below []TitleBelow) int64 {
+	gap := int64(titleChromeGapPt * types.EMUPerPoint)
+	room := int64(-1)
+	for _, b := range below {
+		d := b.Top - titleBottomEMU
+		if d < 0 || d > gap {
+			continue
+		}
+		if !b.Body {
+			return 0
+		}
+		if r := int64(float64(b.Height) * titleYieldShare); room < 0 || r < room {
+			room = r
+		}
+	}
+	return max(room, 0)
+}
+
+// TitleYieldApplies reports whether a title box is drawn for about one line at
+// its size (less than a line and a half plus insets): the designer expects a
+// longer title to overflow it, so the body yields. A box of two or more lines
+// keeps the shrink regime.
+func TitleYieldApplies(boxHeightEMU int64, sizeHPt int) bool {
+	if boxHeightEMU <= 0 || sizeHPt <= 0 {
+		return false
+	}
+	limit := (1.5*1.2*float64(sizeHPt)/100 + 7.2) * types.EMUPerPoint
+	return float64(boxHeightEMU) < limit
+}
+
+// TitleRoomWithYield is the title's growth room in a box of boxHeightEMU at
+// sizeHPt: the gap room, plus the body's yield where the box is one line high.
+func TitleRoomWithYield(gapRoomEMU, yieldRoomEMU, boxHeightEMU int64, sizeHPt int) int64 {
+	if TitleYieldApplies(boxHeightEMU, sizeHPt) {
+		return gapRoomEMU + yieldRoomEMU
+	}
+	return gapRoomEMU
+}
+
 // ContentTitleFit is the verdict for one content title.
 type ContentTitleFit struct {
 	// Fit is the autofit result the title is written with: FontScale in
@@ -171,6 +227,8 @@ type contentTitleRecord struct {
 	sizeHPt  int
 	boxCY    int64 // the template box height, before any growth
 	room     int64
+	gapRoom  int64
+	yield    bodyYield
 	used     textfit.Params
 	wrapped  bool
 	overflow bool
@@ -191,6 +249,8 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 		return nil
 	}
 	var tops []int64
+	var below []TitleBelow
+	yield := bodyYield{}
 	for i := range slide.CommonSlideData.ShapeTree.Shapes {
 		other := &slide.CommonSlideData.ShapeTree.Shapes[i]
 		o := other.ShapeProperties.Transform
@@ -204,13 +264,44 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 		}
 		if o.Offset.Y >= t.Offset.Y && o.Offset.X < t.Offset.X+t.Extent.CX && o.Offset.X+o.Extent.CX > t.Offset.X {
 			tops = append(tops, o.Offset.Y)
+			below = append(below, TitleBelow{Top: o.Offset.Y, Height: o.Extent.CY, Body: op.Type == "body"})
+			if op.Type == "body" && o.Offset.Y >= t.Offset.Y+t.Extent.CY && yield.id == 0 {
+				yield = bodyYield{id: other.NonVisualProperties.ConnectionNonVisual.ID, y: o.Offset.Y, cy: o.Extent.CY}
+			}
 		}
 	}
+	bottom := t.Offset.Y + t.Extent.CY
 	return &contentTitleCfg{
-		roomEMU:  TitleGrowRoomEMU(t.Offset.Y+t.Extent.CY, tops),
+		roomEMU:  TitleGrowRoomEMU(bottom, tops),
+		yieldEMU: TitleYieldRoomEMU(bottom, below),
+		yield:    yield,
+		slide:    slide,
 		record:   ctx.recordContentTitle,
 		shapeID:  shape.NonVisualProperties.ConnectionNonVisual.ID,
 		slideNum: ctx.calculateStartingSlideNum() + slideIndex,
+	}
+}
+
+// bodyYield identifies the body placeholder under a title and its template
+// frame, so the body can be pushed down by what the title grew past the gap.
+type bodyYield struct {
+	id    uint32
+	y, cy int64
+}
+
+// apply moves the body's top edge down by push EMU from its template frame.
+func (b bodyYield) apply(slide *slideXML, push int64) {
+	if b.id == 0 || slide == nil {
+		return
+	}
+	for i := range slide.CommonSlideData.ShapeTree.Shapes {
+		sp := &slide.CommonSlideData.ShapeTree.Shapes[i]
+		if sp.NonVisualProperties.ConnectionNonVisual.ID != b.id || sp.ShapeProperties.Transform == nil {
+			continue
+		}
+		t := sp.ShapeProperties.Transform
+		t.Offset.Y, t.Extent.CY = b.y+push, b.cy-push
+		return
 	}
 }
 
@@ -240,7 +331,9 @@ func (ctx *singlePassContext) equalizeContentTitles() {
 			size = deck
 			setTitleRunSizes(shape, size)
 			if t := shape.ShapeProperties.Transform; t != nil {
-				t.Extent.CY = r.boxCY + titleGrowNeededEMU(r.used, r.boxCY, r.room, size)
+				grow := titleGrowNeededEMU(r.used, r.boxCY, r.room, size)
+				t.Extent.CY = r.boxCY + grow
+				r.yield.apply(ctx.templateSlideData[r.slideNum], max(grow-r.gapRoom, 0))
 			}
 		}
 		p := r.used
@@ -291,14 +384,25 @@ func setTitleRunSizes(shape *shapeXML, hpt int) {
 // falls back to the single-box fit.
 func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string, cfg *autofitConfig) bool {
 	cc := cfg.contentTitle
-	fit, err := FitContentTitle(params, cc.roomEMU)
+	room := cc.roomEMU
+	if t := shape.ShapeProperties.Transform; t != nil {
+		room = TitleRoomWithYield(cc.roomEMU, cc.yieldEMU, t.Extent.CY, params.FontSizeHPt)
+	}
+	fit, err := FitContentTitle(params, room)
 	if err != nil {
 		return false
+	}
+	if fit.Fit.Overflow && room > cc.roomEMU {
+		// Pushing the body down did not save the title: keep the body where it is.
+		room = cc.roomEMU
+		if fit, err = FitContentTitle(params, room); err != nil {
+			return false
+		}
 	}
 	result, brokenWord := capScaleForLongestWord(shape, fit.Params, fit.Fit, cfg)
 	if (result.Overflow || brokenWord != "") && !fit.Wrapped {
 		// A word wider than the comfort size allows needs the full wrap regime.
-		if fit, err = fitContentTitleWrapped(params, cc.roomEMU); err != nil {
+		if fit, err = fitContentTitleWrapped(params, room); err != nil {
 			return false
 		}
 		result, brokenWord = capScaleForLongestWord(shape, fit.Params, fit.Fit, cfg)
@@ -310,6 +414,7 @@ func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string
 	bp := shape.TextBody.BodyProperties
 	bakeTitleFit(shape, fit.Params, result)
 	growTitleBox(shape, fit.GrowEMU)
+	cc.yield.apply(cc.slide, max(fit.GrowEMU-cc.roomEMU, 0))
 	emitReadabilityFinding(cfg, shape, fit.Params, result, len(shape.TextBody.Paragraphs))
 	bp.Inner += `<a:normAutofit/>`
 
@@ -322,7 +427,7 @@ func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string
 		boxCY = t.Extent.CY - fit.GrowEMU
 	}
 	cc.record(contentTitleRecord{
-		slideNum: cc.slideNum, shapeID: cc.shapeID, sizeHPt: sizeHPt, boxCY: boxCY, room: cc.roomEMU,
+		slideNum: cc.slideNum, shapeID: cc.shapeID, sizeHPt: sizeHPt, boxCY: boxCY, room: room, gapRoom: cc.roomEMU, yield: cc.yield,
 		used: fit.Params, wrapped: fit.Wrapped, overflow: result.Overflow, cfg: *cfg,
 	})
 	return true
