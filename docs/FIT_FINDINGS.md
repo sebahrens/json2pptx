@@ -4223,7 +4223,6 @@ A slide's content proves one message with two views; fix.params.value is the reg
 
 - **Severity:** review
 - **When emitted:** semantic validation finds (a) a chart, bridge, kpi_snapshot or stat slide followed by a plain_list or executive_summary slide that quotes two or more of its figures; (b) a kpi_snapshot of one to three KPIs under a takeaway of 90 characters or more; (c) a plain_list that quotes two or more figures; (d) a table of three rows or fewer under a takeaway of 90 characters or more. Fires only when the replacement slide itself validates, and at most three times per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.
-- **Applied by default:** a table of up to three rows (at most 4 short columns) or one to three KPIs under a takeaway too long for the side panel (over 280 characters), with no field the regions slide would drop and no authored `takeaway_placement`, is drawn as the regions slide at compile; the finding is then `info` with `details.applied: true` and `details.opt_out` naming `takeaway_placement: "band"` (go-slide-creator-gh5tj). A shorter takeaway is drawn beside the exhibit instead.
 - **Action:** To draw the split, replace the slide at fix.params.path with fix.params.value (edit the stat label and the lines first); when fix.params.remove is set, delete that following slide, whose content the replacement carries. To keep the slides as they are, ignore the finding: a second conclusion belongs on its own slide.
 
 ### `SEMANTIC_TAKEAWAY_PLACEMENT`
