@@ -88,6 +88,11 @@ func TestChromeOverPhotoIsDrawnWhenAnInkClearsThePixels(t *testing.T) {
 	if inkOf(t, darkSlide) == inkOf(t, lightSlide) {
 		t.Errorf("same footer ink on a dark and a light photo: %s", inkOf(t, darkSlide))
 	}
+	// A footer filled into the layout's own placeholder carries the colour
+	// chosen against the photo as an explicit run fill (FOOTERPH).
+	if !strings.Contains(inkOf(t, darkSlide)+inkOf(t, lightSlide), "srgbClr") {
+		t.Errorf("neither footer carries an ink chosen against its photo: dark %q, light %q", inkOf(t, darkSlide), inkOf(t, lightSlide))
+	}
 
 	// A photo nothing clears still omits the chrome and says so.
 	slide, omitted := slideOn(writeBusyPNG(t, dir, "busy.png", 1600, 900))
@@ -112,6 +117,12 @@ func inkOf(t *testing.T, slide []byte) string {
 	}
 	i := strings.Index(sp, "<a:solidFill>")
 	if i < 0 {
+		// A filled layout placeholder inherits the colour the layout declares
+		// when that colour is the one that reads on the photo; the layout's
+		// own ink is then the footer's ink.
+		if strings.Contains(sp, `<p:ph type="ftr"`) {
+			return "inherited from the layout"
+		}
 		t.Fatalf("footer-left carries no fill:\n%s", sp)
 	}
 	return sp[i : i+strings.Index(sp[i:], "</a:solidFill>")]

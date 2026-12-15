@@ -182,9 +182,15 @@ func TestBandScaledFlowsClearTheLowerThird(t *testing.T) {
 			if !scalesToBand(expandSlidePatternGrid(&deck.Slides[0], 0, a.SlideWidth, a.SlideHeight, &a.Theme)) {
 				t.Errorf("%s: the %s exemplar is not band-scaled", tpl, name)
 			}
+			// The growth target is 20% under the block, but the steps stop at
+			// a 4:5 portrait card (composeBandCardAspect): on a narrow content
+			// column (studio-rail's rail leaves 9.1in) six steps reach the card
+			// limit first and the block ends higher, at 22.6%. What the rule
+			// asks is that the lower third is clear, so the ceiling is the
+			// rule's own limit, not the target.
 			collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
-				if u.LowerBand < 0.18 || u.LowerBand > 0.22 {
-					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 20%%", tpl, name, 100*u.LowerBand)
+				if u.LowerBand < 0.18 || u.LowerBand >= slideLowerBandMaxFrac {
+					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 20%% (at most %.0f%% where the card limit stops it)", tpl, name, 100*u.LowerBand, 100*slideLowerBandMaxFrac)
 				}
 			})
 		}

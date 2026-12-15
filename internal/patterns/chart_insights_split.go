@@ -859,17 +859,25 @@ func buildInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 	type candidate struct {
 		pct     float64
 		compact bool
+		gap     float64
 	}
-	candidates := []candidate{{chartPct, false}, {chartPct, true}}
+	candidates := []candidate{{chartPct, false, cisColumnRowGapPt}, {chartPct, true, cisColumnRowGapPt}}
+	last := chartPct
 	if v.Chart != nil && ovr.ChartWidthPct <= 0 {
 		for p := chartPct - 5; p >= cisMinChartPct; p -= 5 {
-			candidates = append(candidates, candidate{p, true})
+			candidates = append(candidates, candidate{p, true, cisColumnRowGapPt})
+			last = p
 		}
 	}
+	// Last resort on a short content area (a designer canvas whose footer
+	// line sits at 84% of the slide): the compact column at the narrowest
+	// chart with the rows set closer, before the insights shrink below the
+	// 12pt floor for want of a few points.
+	candidates = append(candidates, candidate{last, true, cisColumnTightRowGapPt})
 	var best *jsonschema.GridCellInput
 	bestPct, bestShort := chartPct, math.Inf(1)
 	for _, c := range candidates {
-		cell, short := stackInsightsColumn(ctx, v, ovr, insights, accent, c.pct, c.compact)
+		cell, short := stackInsightsColumn(ctx, v, ovr, insights, accent, c.pct, c.compact, c.gap)
 		if short <= 0 {
 			return cell, c.pct, 0
 		}
@@ -883,7 +891,7 @@ func buildInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 // stackInsightsColumn builds the stacked column for one chart width and type
 // step, reporting how many points the insights panel is short of beside the
 // pinned rows (0 or less when it fits).
-func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *ChartInsightsSplitOverrides, insights *jsonschema.GridCellInput, accent string, chartPct float64, compact bool) (*jsonschema.GridCellInput, float64) {
+func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *ChartInsightsSplitOverrides, insights *jsonschema.GridCellInput, accent string, chartPct float64, compact bool, rowGapPt float64) (*jsonschema.GridCellInput, float64) {
 	hasHeadline := v.Headline != nil && strings.TrimSpace(v.Headline.Value) != ""
 	hasSoWhat := strings.TrimSpace(v.SoWhat) != ""
 	areaW, areaH := sizingAreaPt(ctx)
@@ -933,8 +941,8 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 			spec.SizePt = scaleBodyPt
 		}
 		// The column is a nested grid already, so the band rides in one row.
-		h := takeawayNestedHeightPt(ctx, spec, colW, ctx.Gap(cisColumnRowGapPt))
-		row := TakeawayRow(ctx, spec, 1, colW, ctx.Gap(cisColumnRowGapPt))
+		h := takeawayNestedHeightPt(ctx, spec, colW, ctx.Gap(rowGapPt))
+		row := TakeawayRow(ctx, spec, 1, colW, ctx.Gap(rowGapPt))
 		if lead {
 			// At the head of the column the band needs no air above it;
 			// the air goes below, between the conclusion and its evidence.
@@ -959,10 +967,10 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 		}
 	}
 	rows = append(rows, soWhatRows...)
-	short := used + need + ctx.Gap(cisColumnRowGapPt)*float64(len(rows)-1) - colH
+	short := used + need + ctx.Gap(rowGapPt)*float64(len(rows)-1) - colH
 	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`1`),
-		RowGap:  ctx.Gap(cisColumnRowGapPt),
+		RowGap:  ctx.Gap(rowGapPt),
 		Rows:    rows,
 	}}, short
 }
@@ -980,6 +988,9 @@ func cisInsightsColumnPt(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 
 // cisColumnRowGapPt is the row gap of the stacked insights column.
 const cisColumnRowGapPt = 6.0
+
+// cisColumnTightRowGapPt is the row gap of the last-resort stacked column.
+const cisColumnTightRowGapPt = 3.0
 
 // cisLeadGapPt is the extra air under a so-what set at the head of the
 // column (overrides.so_what_lead), before the insights it concludes.

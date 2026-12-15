@@ -200,9 +200,21 @@ type footerTextFit func(line string) (text string, size int)
 // footerPlaceholderContent is the paragraph body of one footer placeholder, ""
 // when the slide has nothing to put there. The runs carry only the language:
 // size, colour, alignment and font are the layout's (the placeholder
-// inherits them).
-func footerPlaceholderContent(typ string, cfg *FooterConfig, hasDate bool, slideIndex int, fit footerTextFit) string {
-	const rPr = `<a:rPr lang="en-US" dirty="0"/>`
+// inherits them), except over a photo: inkHex, the colour chosen against the
+// pixels under the footer (chromeOverPictureInk), is then written on every
+// run, as the engine-drawn footer carries it. "" keeps the inherited colour.
+func footerPlaceholderContent(typ string, cfg *FooterConfig, hasDate bool, slideIndex int, fit footerTextFit, inkHex string) string {
+	fill := ""
+	if inkHex != "" {
+		fill = `<a:solidFill><a:srgbClr val="` + strings.TrimPrefix(inkHex, "#") + `"/></a:solidFill>`
+	}
+	rPrWith := func(attrs string) string {
+		if fill == "" {
+			return `<a:rPr lang="en-US"` + attrs + ` dirty="0"/>`
+		}
+		return `<a:rPr lang="en-US"` + attrs + ` dirty="0">` + fill + `</a:rPr>`
+	}
+	rPr := rPrWith("")
 	run := func(text string) string {
 		return `<a:r>` + rPr + `<a:t>` + escapeXMLText(text) + `</a:t></a:r>`
 	}
@@ -222,7 +234,7 @@ func footerPlaceholderContent(typ string, cfg *FooterConfig, hasDate bool, slide
 			// then is cut.
 			text, size := fit(line)
 			if size > 0 {
-				return `<a:r><a:rPr lang="en-US" sz="` + strconv.Itoa(size) + `" dirty="0"/><a:t>` + escapeXMLText(text) + `</a:t></a:r>`
+				return `<a:r>` + rPrWith(` sz="`+strconv.Itoa(size)+`"`) + `<a:t>` + escapeXMLText(text) + `</a:t></a:r>`
 			}
 			line = text
 		}
@@ -322,7 +334,7 @@ func (ctx *singlePassContext) insertFooterPlaceholders(slideNum int, slideData [
 		if !placement.filled[ref.typ] {
 			continue
 		}
-		content := footerPlaceholderContent(ref.typ, cfg, hasDate, slideIndex, ctx.footerTextFitFor(layoutID))
+		content := footerPlaceholderContent(ref.typ, cfg, hasDate, slideIndex, ctx.footerTextFitFor(layoutID), ctx.chromeOverPictureInk[slideNum])
 		if content == "" {
 			continue
 		}

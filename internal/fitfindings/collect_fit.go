@@ -2024,40 +2024,84 @@ func PlaceholderContrastPairs(input *PresentationInput, layouts []types.LayoutMe
 			if pairBackground == "" && !ph.FillGradient && !unresolved {
 				continue
 			}
+			var skip bool
+			pairBackground, pairSource, pairAuthorBackground, skip = placeholderBandBackground(layout, ph, themeColors, bgHex, pairBackground, pairSource, pairAuthorBackground, gradient != nil || ph.FillGradient || unresolved)
+			if skip {
+				continue
+			}
 			path := slidepath.ContentIndex(si, ci)
 			if ci >= len(slide.Content) {
 				path = slidepath.Content(si, ph.ID)
 			}
-			// One pair per list level the content's paragraphs sit on, each at
-			// that level's own colour and size — the render-time passes check
-			// exactly those (go-slide-creator-50xzk). Levels that would be
-			// judged the same way are one prediction, not several.
-			emitted := map[string]bool{}
-			for _, text := range placeholderLevelTexts(ph, contentListLevels(content, si, slideType, ph.BulletBaseLevel)) {
-				textPt := float64(text.FontSize) / 100.0
-				key := fmt.Sprintf("%s|%+v|%g|%t", text.Color, text.ColorMods, generator.ContrastThreshold(textPt, text.Bold), text.FromMaster)
-				if emitted[key] {
-					continue
-				}
-				emitted[key] = true
-				pairs = append(pairs, generator.ContrastPreflightPair{
-					Path:                 path,
-					Foreground:           text.Color,
-					ForegroundMods:       text.ColorMods,
-					Background:           pairBackground,
-					Backgrounds:          gradient,
-					Gradient:             ph.FillGradient,
-					UnresolvedBackground: unresolved,
-					Source:               pairSource,
-					TextPt:               textPt,
-					Bold:                 text.Bold,
-					AuthorBackground:     pairAuthorBackground,
-					Inherited:            text.FromMaster,
-				})
-			}
+			pairs = append(pairs, placeholderLevelPairs(ph, contentListLevels(content, si, slideType, ph.BulletBaseLevel), contrastPairSurface{
+				path: path, background: pairBackground, backgrounds: gradient, unresolved: unresolved,
+				source: pairSource, authorBackground: pairAuthorBackground,
+			})...)
 		}
 	}
 	return pairs
+}
+
+// contrastPairSurface is the surface a placeholder's text pairs are judged on.
+type contrastPairSurface struct {
+	path             string
+	background       string
+	backgrounds      []string
+	unresolved       bool
+	source           string
+	authorBackground bool
+}
+
+// placeholderLevelPairs is one pair per list level the content's paragraphs
+// sit on, each at that level's own colour and size — the render-time passes
+// check exactly those (go-slide-creator-50xzk). Levels that would be judged
+// the same way are one prediction, not several.
+func placeholderLevelPairs(ph *types.PlaceholderInfo, levels []int, on contrastPairSurface) []generator.ContrastPreflightPair {
+	var pairs []generator.ContrastPreflightPair
+	emitted := map[string]bool{}
+	for _, text := range placeholderLevelTexts(ph, levels) {
+		textPt := float64(text.FontSize) / 100.0
+		key := fmt.Sprintf("%s|%+v|%g|%t", text.Color, text.ColorMods, generator.ContrastThreshold(textPt, text.Bold), text.FromMaster)
+		if emitted[key] {
+			continue
+		}
+		emitted[key] = true
+		pairs = append(pairs, generator.ContrastPreflightPair{
+			Path:                 on.path,
+			Foreground:           text.Color,
+			ForegroundMods:       text.ColorMods,
+			Background:           on.background,
+			Backgrounds:          on.backgrounds,
+			Gradient:             ph.FillGradient,
+			UnresolvedBackground: on.unresolved,
+			Source:               on.source,
+			TextPt:               textPt,
+			Bold:                 text.Bold,
+			AuthorBackground:     on.authorBackground,
+			Inherited:            text.FromMaster,
+		})
+	}
+	return pairs
+}
+
+// placeholderBandBackground refines a placeholder's pair background with the
+// band the layout draws beneath a placeholder that has no fill of its own (a
+// rail, a title band): generation judges its text against that band, never the
+// slide background (go-slide-creator-dkqrg), so the prediction does too. A
+// picture or gradient band is left alone by both (skip). ownSurface is true
+// when the placeholder's own fill already decided the pair.
+func placeholderBandBackground(layout *types.LayoutMetadata, ph *types.PlaceholderInfo, themeColors []types.ThemeColor, canvas, background, source string, authorBackground, ownSurface bool) (string, string, bool, bool) {
+	if source == "placeholder_fill" || ownSurface {
+		return background, source, authorBackground, false
+	}
+	band, ok := generator.PredictBandUnderPlaceholder(layout, ph, themeColors, canvas)
+	if !ok || band == "" {
+		return background, source, authorBackground, false
+	}
+	if band == generator.BandPicture {
+		return background, source, authorBackground, true
+	}
+	return band, "placeholder_fill", false, false
 }
 
 // contentListLevels returns the list levels (0-based a:pPr lvl) the paragraphs

@@ -51,6 +51,9 @@ func parseBandRect(re *regexp.Regexp, s string) (bandRect, bool) {
 // the contrast pass leaves the placeholder's own text colour alone.
 const bandPicture = "picture"
 
+// BandPicture is bandPicture for PredictBandUnderPlaceholder's callers.
+const BandPicture = bandPicture
+
 // bandUnderPlaceholder is the fill of the topmost layout or master shape that
 // is drawn behind the placeholder's centre, "" when there is none.
 func bandUnderPlaceholder(styles *template.InheritedTextStyles, ph *placeholderXML, themeColors []types.ThemeColor, slideBackground string, override map[string]string) string {
@@ -208,4 +211,39 @@ func styleRefFill(sp string, themeColors []types.ThemeColor, slideBackground str
 		return applyShapeFillModifiers(base, fake, themeColors, canvasOf(slideBackground))
 	}
 	return ""
+}
+
+// PredictBandUnderPlaceholder is the band generation judges a placeholder's
+// text against (bandUnderPlaceholder), read from the template file the layout
+// came from, so the validate-time prediction and the render-time contrast
+// pass see the same surface: a title that sits on the rail a layout draws
+// beneath it is judged against the rail, not against the slide background.
+// canvas is the slide background the band's alpha modifiers composite over.
+// ok is false when the template cannot be read or the layout is not in it;
+// band is "" when nothing is drawn behind the placeholder and bandPicture
+// ("picture") when the surface is a picture or gradient, which generation
+// leaves alone.
+func PredictBandUnderPlaceholder(layout *types.LayoutMetadata, ph *types.PlaceholderInfo, themeColors []types.ThemeColor, canvas string) (band string, ok bool) {
+	if layout == nil || ph == nil || layout.TemplatePath == "" || layout.ID == "" {
+		return "", false
+	}
+	probe, closeProbe := openFooterProbe(layout.TemplatePath, layout.SlideWidth, layout.SlideHeight)
+	defer closeProbe()
+	if !probe.holdsLayout(layout.ID) {
+		return "", false
+	}
+	layoutData, err := probe.readLayoutFile(layout.ID)
+	if err != nil {
+		return "", false
+	}
+	masterData := probe.masterXMLForLayout(layout.ID)
+	styles := probe.inheritedTextStylesForLayout(layout.ID, layoutData)
+	override := template.EffectiveColorMap(layoutData, masterData)
+	// The slide placeholder carries the layout placeholder's own type and idx:
+	// a title is matched by type alone, any other by its idx.
+	if ph.Type == types.PlaceholderTitle {
+		return bandUnderPlaceholder(styles, &placeholderXML{Type: "title"}, themeColors, canvas, override), true
+	}
+	idx := ph.Index
+	return bandUnderPlaceholder(styles, &placeholderXML{Index: &idx}, themeColors, canvas, override), true
 }
