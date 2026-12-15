@@ -69,9 +69,10 @@ Set `gap` in points and `divider: false` to drop the default ruled seams; neithe
 - `size_pct` is 15–85. Unset values share what the set ones leave, weighted
   by kind (`stat` 2, `chart` and `cycle` 4, everything else 3), so a chart
   beside a stat with nothing set lands near 67/33.
-- All set: they must sum to 100 (±1). Set ones that leave an unset region
-  under 15% are refused; both cases are `SEMANTIC_DENSITY` at
-  `slides[N].regions` ("region sizes do not fit").
+- A share is a preference: all set but not summing to 100 (±1) are scaled to
+  100, and set ones that leave an unset region under 15% are scaled down to
+  make room. Only unset regions that cannot each hold 15% are refused
+  (`SEMANTIC_DENSITY` at `slides[N].regions`, "region sizes do not fit").
 - In a **vertical** group (`rows`, the stack of `main_left` / `main_right`,
   the band of `main_top` / `main_bottom`) unset shares are raised to readable
   minimums: `stat` 30% (35 with `context`), `kpis` 30%, `timeline` 45%,
