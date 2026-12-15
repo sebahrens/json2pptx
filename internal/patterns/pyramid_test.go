@@ -168,6 +168,36 @@ func TestPyramid_TrapezoidAdjAlignsSlopes(t *testing.T) {
 	}
 }
 
+// go-slide-creator-6u6ht: a long label on the apex was crammed into three
+// narrow lines and then shrunk to the smallest text on the slide. The apex is
+// widened until its label sets in two lines at the written size; a short label
+// keeps the default pyramid.
+func TestPyramid_ApexWidensForALongLabel(t *testing.T) {
+	ctx := testThemeCtx()
+	ctx.LayoutBounds = LayoutBounds{Width: 10100000, Height: 4000000}
+	long := []string{"10% Algorithms: Build new algorithms and the science behind them", "20% Technology and data", "70% People and processes"}
+	short := []string{"Algorithms", "Technology", "People"}
+	if got := pyramidApexWidthPct(ctx, short, scaleSubheadPt); got != pyramidTopWidthPct {
+		t.Errorf("a short apex label widened the pyramid to %.0f%%", got)
+	}
+	got := pyramidApexWidthPct(ctx, long, scaleSubheadPt)
+	if got <= pyramidTopWidthPct || got > pyramidApexMaxPct {
+		t.Fatalf("a long apex label gets %.0f%% of the width, want more than %.0f%% and at most %.0f%%", got, pyramidTopWidthPct, pyramidApexMaxPct)
+	}
+	p, _ := Default().Get("pyramid")
+	grid, err := p.Expand(ctx, &PyramidValues{Tiers: long}, &PyramidOverrides{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cols []float64
+	if err := json.Unmarshal(grid.Columns, &cols); err != nil {
+		t.Fatal(err)
+	}
+	if apex := cols[len(long)-1]; apex != got {
+		t.Errorf("the expanded apex column is %.0f%%, want the %.0f%% measured", apex, got)
+	}
+}
+
 func TestPyramid_ExpandBasic(t *testing.T) {
 	p, ok := Default().Get("pyramid")
 	if !ok {

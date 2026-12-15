@@ -1,6 +1,9 @@
 package slides
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
 
 func policyBody(arrangement string, regions ...map[string]any) map[string]any {
 	list := make([]any, len(regions))
@@ -84,18 +87,37 @@ func TestRegionsRowsKPIStripAboveCycleLeavesTheRestToTheDiagram(t *testing.T) {
 	}
 }
 
-// Beside an exhibit, a text column is centred on it: hung from the top it
-// floats over an empty band when it is the shorter pane. Text beside text
-// keeps its top line.
-func TestRegionsColumnsCentreAShortTextBesideAnExhibit(t *testing.T) {
+// Beside an exhibit, a text column hangs from the columns' shared top line
+// (go-slide-creator-6u6ht): centred on the exhibit it started lower or higher
+// than its neighbours' headings. Text beside text keeps its top line too.
+func TestRegionsColumnsHangATextBesideAnExhibitFromTheTopLine(t *testing.T) {
 	table := map[string]any{"kind": RegionTable, "headers": []any{"A", "B"}, "rows": []any{[]any{"1", "2"}}}
-	text := map[string]any{"kind": RegionText, "bullets": []any{"Pick B for speed"}}
+	text := map[string]any{"kind": RegionText, "heading": "Pick", "bullets": []any{"Pick B for speed"}}
 	got := regionAnchors(ArrangeColumns, []map[string]any{table, text})
-	if got[0] != "" || got[1] != regionAnchorCenter {
-		t.Errorf("anchors beside a table = %q, want the text centred", got)
+	if got[0] != "" || got[1] != regionAnchorTopLine {
+		t.Errorf("anchors beside a table = %q, want the text hung from the top line", got)
 	}
 	got = regionAnchors(ArrangeColumns, []map[string]any{text, text})
 	if got[0] != "" || got[1] != "" {
 		t.Errorf("text beside text = %q, want both left at the top", got)
+	}
+	// The compiled text box is anchored at the top, with only a thin inset.
+	slide, _, err := CompileRegions(Input{Body: policyBody(ArrangeColumns, table, text)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cell := slide.ShapeGrid.Rows[0].Cells[1]
+	if cell.Shape == nil {
+		t.Fatalf("a text beside an exhibit is one block: %+v", cell)
+	}
+	var tx struct {
+		VerticalAlign string  `json:"vertical_align"`
+		InsetTop      float64 `json:"inset_top"`
+	}
+	if err := json.Unmarshal(cell.Shape.Text, &tx); err != nil {
+		t.Fatal(err)
+	}
+	if tx.VerticalAlign != "t" || tx.InsetTop > 6 {
+		t.Errorf("text box anchor %q inset %.1f, want a top-anchored box with a thin inset", tx.VerticalAlign, tx.InsetTop)
 	}
 }

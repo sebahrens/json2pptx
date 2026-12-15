@@ -399,7 +399,28 @@ func regionChartMinPct(r map[string]any) float64 {
 		// heading over a chart on modern is 15%.
 		pct += 5
 	}
-	return pct
+	return math.Max(pct, regionBarCategoriesPct(kind, chart))
+}
+
+// regionBarPitchPt is the height one horizontal bar and its label are given,
+// and regionBarAreaPt the shortest content area they are measured on (the
+// 215pt the minimums above are in).
+const (
+	regionBarPitchPt = 16.0
+	regionBarAreaPt  = 215.0
+)
+
+// regionBarCategoriesPct is the share a horizontal bar chart needs for its
+// categories alone: a bar per label at a readable pitch. Thirteen bars in the
+// share a three-bar chart reads in were drawn about 8px each, with their
+// labels overlapping (go-slide-creator-6u6ht), so the chart asks for the
+// height its categories need before a text region keeps its own.
+func regionBarCategoriesPct(kind string, chart *types.DiagramSpec) float64 {
+	if (kind != "bar" && kind != "grouped_bar" && kind != "stacked_bar") || chart.Data["orientation"] != "horizontal" {
+		return 0
+	}
+	cats, _ := chart.Data["categories"].([]any)
+	return float64(len(cats)) * regionBarPitchPt / regionBarAreaPt * 100
 }
 
 // raiseToMinimums lifts every unset share below its minimum to it, taking
@@ -859,7 +880,7 @@ func compileRegionContent(in Input, idx int, kind string, r map[string]any) (reg
 	case RegionImage:
 		return regionImage(r)
 	case RegionText:
-		return regionText(r)
+		return regionTextUnder(r, RegionHeading(r) != "")
 	case RegionCycle:
 		return regionCycle(r)
 	case RegionOptionMatrix:
@@ -1091,6 +1112,9 @@ const (
 	regionAnchorCenter = "center"
 	regionAnchorBottom = "bottom"
 	regionAnchorTop    = "top"
+	// regionAnchorTopLine is a text column hung from the top line of the
+	// columns it stands in, beside an exhibit that is not a cycle.
+	regionAnchorTopLine = "top-line"
 )
 
 // regionAnchors is each region's anchor beside a cycle region ("" where the
@@ -1105,7 +1129,7 @@ const (
 func regionAnchors(arrangement string, regions []map[string]any) []string {
 	out := make([]string, len(regions))
 	switch {
-	case arrangement == ArrangeColumns && hasRegionKind(regions, RegionCycle):
+	case arrangement == ArrangeColumns && hasRegionCycle(regions):
 		for i, r := range regions {
 			if strField(r, "kind") != RegionCycle {
 				out[i] = regionAnchorCenter
@@ -1113,22 +1137,25 @@ func regionAnchors(arrangement string, regions []map[string]any) []string {
 		}
 	case cycleLeadsStack(arrangement, regions):
 		out[1], out[2] = regionAnchorBottom, regionAnchorTop
-	case arrangement == ArrangeColumns && hasRegionKind(regions, RegionText):
-		// A text column beside an exhibit that fills its column is centred on
-		// it: hung from the top it floats over an empty band when it is the
-		// shorter pane (go-slide-creator-2kee4). Text beside text keeps its
-		// top line.
+	}
+	// A text column beside an exhibit hangs from the same top line as the
+	// exhibit and its neighbours, wherever it ends: centred on the exhibit it
+	// started lower or higher than its peers' headings (go-slide-creator-6u6ht,
+	// which reverses the centring of go-slide-creator-2kee4). Only a cycle,
+	// which has no top edge, is a centre line to set a column on. Heading and
+	// text stay one block, so the heading grows with the text it names.
+	if arrangement == ArrangeColumns && len(regions) > 1 && !hasRegionCycle(regions) {
 		for i, r := range regions {
-			if strField(r, "kind") == RegionText && len(regions) > 1 && !allRegionsText(regions) {
-				out[i] = regionAnchorCenter
+			if strField(r, "kind") == RegionText && out[i] == "" && !textColumnsOnly(regions) {
+				out[i] = regionAnchorTopLine
 			}
 		}
 	}
 	return out
 }
 
-// allRegionsText reports whether every region is a text region.
-func allRegionsText(regions []map[string]any) bool {
+// textColumnsOnly reports whether every region is a text region.
+func textColumnsOnly(regions []map[string]any) bool {
 	for _, r := range regions {
 		if strField(r, "kind") != RegionText {
 			return false
@@ -1160,10 +1187,10 @@ func anchorPatternCell(cell *deckinput.GridCellInput, anchor string) error {
 	return nil
 }
 
-// hasRegionKind reports whether any region is of the given kind.
-func hasRegionKind(regions []map[string]any, kind string) bool {
+// hasRegionCycle reports whether any region is a cycle.
+func hasRegionCycle(regions []map[string]any) bool {
 	for _, r := range regions {
-		if strField(r, "kind") == kind {
+		if strField(r, "kind") == RegionCycle {
 			return true
 		}
 	}
@@ -1191,16 +1218,38 @@ func regionTextBesideCycle(r map[string]any, anchor string) (regionBuild, error)
 		vAlign = "b"
 	case regionAnchorTop:
 		vAlign = "t"
+	case regionAnchorTopLine:
+		inset := regionTextTopLineInsetPt
+		return regionBuild{cell: textCellInset(paras, "t", &inset), links: links}, nil
 	}
 	return regionBuild{cell: textCell(paras, vAlign), links: links}, nil
 }
 
-func regionText(r map[string]any) (regionBuild, error) {
+func regionText(r map[string]any) (regionBuild, error) { return regionTextUnder(r, false) }
+
+// regionTextHeadedInsetPt is the vertical inset of a text region's box under
+// its own heading row: the heading row and the row gap already separate the
+// two, and the default inset (a fifth of an inch) opened a band of air the
+// heading hung over, far from the text it names (go-slide-creator-6u6ht).
+const regionTextHeadedInsetPt = 2.0
+
+// regionTextTopLineInsetPt is the inset of a text column hung from the top
+// line beside an exhibit: its first line starts level with the heading line of
+// the chart or table beside it, whose heading row sits 4pt under its top.
+const regionTextTopLineInsetPt = 5.0
+
+// regionTextUnder is a text region's cell; under a heading its box keeps only
+// a thin vertical inset, so the heading sits tight to its body.
+func regionTextUnder(r map[string]any, headed bool) (regionBuild, error) {
 	paras, links, err := regionTextParagraphs(r)
 	if err != nil {
 		return regionBuild{}, err
 	}
-	return regionBuild{cell: textCell(paras, "t"), links: links}, nil
+	if !headed {
+		return regionBuild{cell: textCell(paras, "t"), links: links}, nil
+	}
+	inset := regionTextHeadedInsetPt
+	return regionBuild{cell: textCellInset(paras, "t", &inset), links: links}, nil
 }
 
 // regionTextParagraphs is a text region's body and bullets as paragraphs, with
