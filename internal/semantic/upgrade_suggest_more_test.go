@@ -68,3 +68,15 @@ func TestSuggestionsAreCappedPerDeck(t *testing.T) {
 		t.Errorf("%d exhibit suggestions on a five-table deck, want %d", n, suggestionsPerDeck)
 	}
 }
+
+// go-slide-creator-kf2yy: the upgrade keeps the authored letters; a lone
+// responsible role with no accountable one is not relabelled R/A.
+func TestRACIUpgradeKeepsAuthoredLetters(t *testing.T) {
+	scores := raciScores([]raciCell{{"Risk lead", "R"}, {"Second line", "C"}}, []string{"Risk lead", "Second line", "Audit"})
+	want := []any{"R", "C", "-"}
+	for i := range want {
+		if scores[i] != want[i] {
+			t.Fatalf("scores = %v, want %v", scores, want)
+		}
+	}
+}
