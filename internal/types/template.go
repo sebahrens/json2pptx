@@ -899,7 +899,10 @@ func (t ThemeInfo) ForLayout(l *LayoutMetadata) ThemeInfo {
 		return t
 	}
 	out := t
-	if len(l.Theme.Colors) != 0 && !sameThemeSlots(t, l.Theme) {
+	// A master on its own theme part names its own colour map even when the
+	// part repeats the primary's colours and fonts (four masters, one palette,
+	// bg1 mapped to dk1 on one and lt1 on another): the layout's map wins.
+	if len(l.Theme.Colors) != 0 && (!sameThemeSlots(t, l.Theme) || !sameColorMap(t.ColorMap, l.Theme.ColorMap)) {
 		out = l.Theme
 		out.SemanticAccents, out.SurfaceTints, out.Metadata = t.SemanticAccents, t.SurfaceTints, t.Metadata
 	}
