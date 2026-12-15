@@ -144,7 +144,7 @@ func (tc *TreemapChart) Draw(data TreemapData) error {
 	plotArea := tc.config.PlotArea()
 
 	// Adjust for title
-	headerHeight := chartHeaderHeight(style, tc.config.ShowTitle, data.Title, data.Subtitle)
+	headerHeight := chartHeaderHeight(style, tc.config.Width, tc.config.ShowTitle, data.Title, data.Subtitle)
 
 	plotArea.Y += headerHeight
 	plotArea.H -= headerHeight

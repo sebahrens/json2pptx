@@ -3,6 +3,7 @@ package svggen
 import (
 	"fmt"
 	"math"
+	"strings"
 )
 
 // =============================================================================
@@ -80,15 +81,67 @@ func exhibitHeader(showTitle bool, title, subtitle string) (string, string) {
 	return title, subtitle
 }
 
+// exhibitTitleMaxLines is the most lines an exhibit title wraps onto; a title
+// longer than that is cut with an ellipsis on its last line.
+const exhibitTitleMaxLines = 3
+
+// exhibitTitleLayout settles the exhibit title for a canvas of the given
+// width: the type size (shrunk toward the small step when that fits the title
+// on one line) and the lines it wraps onto. A title that does not fit one line
+// wraps at word boundaries instead of ending in an ellipsis
+// (go-slide-creator-ygrsz). The measure and the draw both come through here,
+// so the band reserved for the heading is the band drawn.
+func exhibitTitleLayout(style *StyleGuide, width float64, title string) (float64, []string) {
+	availW := width - 2*exhibitHeaderPad
+	if title == "" || availW <= 0 {
+		return style.Typography.SizeTitle, nil
+	}
+	b := NewSVGBuilder(math.Max(width, 1), 100).SetStyleGuide(style)
+	b.SetMinFontSize(math.Max(DefaultMinFontSize, style.Typography.ReadableFloor))
+	b.SetFontWeight(style.Typography.WeightBold)
+	size := b.ClampFontSize(title, availW, style.Typography.SizeTitle, style.Typography.SizeSmall)
+	b.SetFontSize(size)
+	if w, _ := b.MeasureText(title); w <= availW {
+		return size, []string{title}
+	}
+	// Wrap at the larger size when the one line only fits by shrinking below
+	// the title step: a two-line title at the title size reads better than a
+	// one-line title squeezed to the small step.
+	size = style.Typography.SizeTitle
+	b.SetFontSize(size)
+	block := b.WrapText(title, availW)
+	lines := make([]string, 0, len(block.Lines))
+	for _, l := range block.Lines {
+		lines = append(lines, l.Text)
+	}
+	if len(lines) == 0 {
+		return size, []string{b.TruncateToWidth(title, availW)}
+	}
+	if len(lines) > exhibitTitleMaxLines {
+		rest := strings.Join(lines[exhibitTitleMaxLines-1:], " ")
+		lines = append(lines[:exhibitTitleMaxLines-1], b.TruncateToWidth(rest, availW))
+	}
+	return size, lines
+}
+
+// exhibitTitleLineStep is the distance between the baselines of a wrapped
+// exhibit title.
+func exhibitTitleLineStep(size float64) float64 { return size * 1.15 }
+
 // exhibitHeaderRuleY returns the y of the rule under the heading block, or 0
-// when the chart has no heading.
-func exhibitHeaderRuleY(style *StyleGuide, title, subtitle string) float64 {
+// when the chart has no heading. titleLines is the number of lines the title
+// wraps onto (one when it fits).
+func exhibitHeaderRuleY(style *StyleGuide, title, subtitle string, titleLines int, titleSize float64) float64 {
 	y := exhibitHeaderPad
+	titleH := style.Typography.SizeTitle
+	if titleLines > 1 {
+		titleH = titleSize + float64(titleLines-1)*exhibitTitleLineStep(titleSize)
+	}
 	switch {
 	case title != "" && subtitle != "":
-		y += style.Typography.SizeTitle + style.Spacing.XS + style.Typography.SizeSubtitle
+		y += titleH + style.Spacing.XS + style.Typography.SizeSubtitle
 	case title != "":
-		y += style.Typography.SizeTitle
+		y += titleH
 	case subtitle != "":
 		y += style.Typography.SizeSubtitle
 	default:
@@ -110,9 +163,11 @@ func drawChartFootnote(b *SVGBuilder, width, height float64, text string, footer
 
 // chartHeaderHeight is the band a chart reserves above its plot for the
 // exhibit heading (measured from the top margin, like the title band before).
-func chartHeaderHeight(style *StyleGuide, showTitle bool, title, subtitle string) float64 {
+// width is the canvas width the title wraps to.
+func chartHeaderHeight(style *StyleGuide, width float64, showTitle bool, title, subtitle string) float64 {
 	title, subtitle = exhibitHeader(showTitle, title, subtitle)
-	ruleY := exhibitHeaderRuleY(style, title, subtitle)
+	size, lines := exhibitTitleLayout(style, width, title)
+	ruleY := exhibitHeaderRuleY(style, title, subtitle, len(lines), size)
 	if ruleY == 0 {
 		return 0
 	}
@@ -123,7 +178,8 @@ func chartHeaderHeight(style *StyleGuide, showTitle bool, title, subtitle string
 func drawChartHeader(b *SVGBuilder, width float64, showTitle bool, title, subtitle string) {
 	title, subtitle = exhibitHeader(showTitle, title, subtitle)
 	style := b.StyleGuide()
-	ruleY := exhibitHeaderRuleY(style, title, subtitle)
+	titleSize, titleLines := exhibitTitleLayout(style, width, title)
+	ruleY := exhibitHeaderRuleY(style, title, subtitle, len(titleLines), titleSize)
 	if ruleY == 0 {
 		return
 	}
@@ -135,12 +191,17 @@ func drawChartHeader(b *SVGBuilder, width float64, showTitle bool, title, subtit
 	b.Push()
 	y := exhibitHeaderPad
 	if title != "" {
-		size := b.ClampFontSize(title, availW, style.Typography.SizeTitle, style.Typography.SizeSmall)
 		b.SetTextColor(style.Palette.TextPrimary)
 		b.SetFontWeight(style.Typography.WeightBold)
-		b.SetFontSize(size)
-		b.DrawText(b.TruncateToWidth(title, availW), x, y+style.Typography.SizeTitle/2, TextAlignLeft, TextBaselineMiddle)
-		y += style.Typography.SizeTitle + style.Spacing.XS
+		b.SetFontSize(titleSize)
+		for i, line := range titleLines {
+			b.DrawText(line, x, y+style.Typography.SizeTitle/2+float64(i)*exhibitTitleLineStep(titleSize), TextAlignLeft, TextBaselineMiddle)
+		}
+		titleH := style.Typography.SizeTitle
+		if len(titleLines) > 1 {
+			titleH = titleSize + float64(len(titleLines)-1)*exhibitTitleLineStep(titleSize)
+		}
+		y += titleH + style.Spacing.XS
 	}
 	if subtitle != "" {
 		size := b.ClampFontSize(subtitle, availW, style.Typography.SizeSubtitle, style.Typography.SizeSmall)
@@ -154,7 +215,6 @@ func drawChartHeader(b *SVGBuilder, width float64, showTitle bool, title, subtit
 	b.Pop()
 }
 
-// Title renders chart titles and subtitles.
 type Title struct {
 	builder *SVGBuilder
 	config  TitleConfig
@@ -505,12 +565,13 @@ type LegendConfig struct {
 	BackgroundColor *Color
 }
 
-// legendTextWidthFactor multiplies measured text widths. The Go canvas
-// library's MeasureText underestimates text widths by ~2.5x relative to SVG
-// renderers (rsvg-convert, LibreOffice) due to internal font-size scaling in
-// the canvas library; this factor compensates so legend items are spaced
-// correctly in rendered output.
-const legendTextWidthFactor = 3.0
+// legendTextWidthFactor multiplies measured text widths, a safety margin for
+// renderers (LibreOffice, PowerPoint) that set a substituted font a little
+// wider than the canvas metrics. MeasureText agrees with the rendered width
+// to within a few percent; the old 3.0 made "General Admin" 317 units wide
+// when it draws 100, so a six-entry key took one row per entry and ate half
+// the chart (go-slide-creator-ygrsz).
+const legendTextWidthFactor = 1.15
 
 func (c LegendConfig) textWidthFactor() float64 {
 	if c.TextWidthFactor > 0 {

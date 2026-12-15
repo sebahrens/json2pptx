@@ -253,7 +253,7 @@ func (sm *smallMultiples) measure() smMetrics {
 	}
 	m.minPlotH = smallMultiplesMinPlotLines * m.labelFS
 
-	m.headerH = chartHeaderHeight(style, sm.showTitle, sm.data.Title, sm.data.Subtitle)
+	m.headerH = chartHeaderHeight(style, sm.config.Width, sm.showTitle, sm.data.Title, sm.data.Subtitle)
 	if sm.mode == YScaleIndependent {
 		m.noteH = typ.SizeCaption*1.4 + style.Spacing.SM
 	}

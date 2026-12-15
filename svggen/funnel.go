@@ -300,7 +300,7 @@ func (fc *FunnelChart) Draw(data FunnelData) error {
 	plotArea := fc.config.PlotArea()
 
 	// Adjust for title
-	headerHeight := chartHeaderHeight(style, fc.config.ShowTitle, data.Title, data.Subtitle)
+	headerHeight := chartHeaderHeight(style, fc.config.Width, fc.config.ShowTitle, data.Title, data.Subtitle)
 	if fc.config.Style != FunnelStyleTapered {
 		plotArea.Y += headerHeight
 		plotArea.H -= headerHeight

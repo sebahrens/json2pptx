@@ -54,6 +54,11 @@ type Annotation struct {
 	// X is the x-coordinate (category index) for callouts.
 	X float64
 
+	// XCategory is a callout's x given as a category name. It is resolved to
+	// the category's index (X) when the chart data is read; a name no
+	// category carries is a validation error, never index 0.
+	XCategory string
+
 	// Y is the y-coordinate value for callouts.
 	Y float64
 
