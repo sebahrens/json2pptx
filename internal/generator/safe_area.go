@@ -117,6 +117,7 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 		switch ph.Type {
 		case "title":
 			alignTitleWithInsetContent(xfrm, frame)
+			clipTitleBeforeArt(xfrm, frame)
 			continue
 		case "ctrTitle", "subTitle":
 			clipCenteredTextAboveFooterArt(xfrm, frame)
@@ -212,6 +213,31 @@ func alignTitleWithInsetContent(xfrm *transformXML, frame template.ChromeFrame) 
 		return
 	}
 	xfrm.Offset.X, xfrm.Extent.CX = newX, width
+}
+
+// clipTitleBeforeArt shortens a title frame that runs under a logo, badge or
+// corner mark the master or layout draws at its right: the frame ends one pad
+// before the mark. Only a mark whose vertical span overlaps the frame (the
+// frame is the title's text band: its text sits inside it), that starts in the
+// frame's right three quarters, and that leaves at least half the frame's
+// width counts; a mark at the title's left edge or one that would leave a
+// stub is the template's own composition and is left alone.
+func clipTitleBeforeArt(xfrm *transformXML, frame template.ChromeFrame) {
+	x, y, cx, cy := xfrm.Offset.X, xfrm.Offset.Y, xfrm.Extent.CX, xfrm.Extent.CY
+	if cx <= 0 || cy <= 0 {
+		return
+	}
+	pad := frame.Canvas.CX * 8 / 1000
+	limit := x + cx
+	for _, m := range frame.TitleArt {
+		if m.CX <= 0 || m.Y >= y+cy || m.Y+m.CY <= y || m.X <= x+cx/4 || m.X >= x+cx {
+			continue
+		}
+		limit = min(limit, m.X-pad)
+	}
+	if limit < x+cx && limit-x >= cx/2 {
+		xfrm.Extent.CX = limit - x
+	}
 }
 
 // alignFooterWithInsetContent returns footer positions whose left footer text

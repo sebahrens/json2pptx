@@ -129,5 +129,5 @@ func fillBrandRiskHint(h *getStartedTemplate, reader *template.Reader, layouts [
 		return
 	}
 	h.BrandRisks, h.BrandRisksMore = risks, more
-	h.BrandRisksUse = "The template draws these on every slide of its layouts whatever the deck says and the deck cannot remove them: tell the user, who decides whether they are theirs."
+	h.BrandRisksUse = "The template draws these on every slide of its layouts whatever the deck says and the deck cannot remove them. role template_mark is the template's own brand mark on its master, carried on every slide: mention it once as part of the template and do not ask the user to decide. Other entries (some layouts only) are worth one line to the user in case the name is not theirs."
 }

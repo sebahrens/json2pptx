@@ -49,8 +49,8 @@ func titleLst(algn string, sz int, clr string) string {
 
 // ---------------------------------------------------------------------------
 // studio-rail: left-rail title, low title, narrow body, rotated slide number,
-// date at the top, footer in the rail, a corner disc that intrudes into the
-// body, and a dark second master.
+// date at the top, footer in the rail, a corner disc above the
+// body frames, and a dark second master.
 // ---------------------------------------------------------------------------
 
 func studioRail() dtDef {
@@ -84,7 +84,7 @@ func studioRail() dtDef {
 		m.Art = []art{
 			{Name: "Rail Band", Prst: "rect", R: R(0, 0, 2.0, 7.5), Fill: "bg2"},
 			{Name: "Rail Rule", Prst: "rect", R: R(2.0, 0, 0.06, 7.5), Fill: "accent1"},
-			{Name: "Corner Disc", Prst: "ellipse", R: R(11.562, -1.2, 3.402, 3), Fill: disc},
+			{Name: "Corner Disc", Prst: "ellipse", R: R(11.9, -1.6, 2.6, 1.8), Fill: disc},
 			{Name: "Wordmark", Prst: "rect", R: R(0.5, 6.3, 1.5, 0.4), Fill: "accent1", Text: "STUDIO", Sz: 1000, TxtC: "#FFFFFF"},
 		}
 		return m
@@ -95,7 +95,7 @@ func studioRail() dtDef {
 	topTitle := R(3, 0.5, 8.392, 1)
 	coverArt := []art{
 		{Name: "Cover Bar", Prst: "rect", R: R(0, 0, 0.35, 7.5), Fill: "accent1"},
-		{Name: "Cover Arc", Prst: "blockArc", R: R(7.934, 3.2, 7.486, 6.6), Fill: "accent2", Adj: `<a:gd name="adj1" fmla="val 10800000"/><a:gd name="adj2" fmla="val 16200000"/><a:gd name="adj3" fmla="val 16000"/>`},
+		{Name: "Cover Arc", Prst: "blockArc", R: R(9.6, 3.2, 7.486, 6.6), Fill: "accent2", Adj: `<a:gd name="adj1" fmla="val 10800000"/><a:gd name="adj2" fmla="val 16200000"/><a:gd name="adj3" fmla="val 16000"/>`},
 		{Name: "Cover Disc", Prst: "ellipse", R: R(11.222, 5.2, 3.63, 3.2), Fill: "accent3@85"},
 	}
 	m1.Layouts = []lay{
@@ -158,8 +158,8 @@ func studioRail() dtDef {
 // ---------------------------------------------------------------------------
 // atlas-multimaster: four masters that disagree on background, text colour and
 // theme palette (paper, ink, signal, slate), 48 layouts including a layout that
-// overrides its master's colour map, a logo block that overlaps the title box,
-// edge bars that intrude into the body and footers stacked at the top.
+// overrides its master's colour map, a logo block clear of the title box,
+// edge bars beside the body and footers stacked at the top.
 // ---------------------------------------------------------------------------
 
 func atlasMultimaster() dtDef {
@@ -190,25 +190,24 @@ func atlasMultimaster() dtDef {
 			TitleSz: 3000, TitleAn: "b", TitleCl: titleCl, BodySz: 1800, BodyCl: "tx1", Bullet: "•", Art: arts,
 		}
 	}
-	// Master A: paper. Logo block overlaps the right end of the title box; a
-	// corner triangle intrudes into the bottom-left of the body.
-	a := mk("Atlas Paper", paper, solidBg("bg1"), lightMap, R(0.7, 0.4, 11.0, 1.0), "tx2", []art{
+	// Master A: paper. Logo block sits right of the title box; a
+	// corner triangle sits below the body.
+	a := mk("Atlas Paper", paper, solidBg("bg1"), lightMap, R(0.7, 0.4, 10.0, 1.0), "tx2", []art{
 		logo("accent1"),
-		{Name: "Corner Triangle", Prst: "rtTriangle", R: R(0, 6.4, 1.1, 1.1), Fill: "accent2", FlipV: true},
-		{Name: "Header Rule", Prst: "rect", R: R(0.7, 1.45, 11.9, 0.03), Fill: "accent1"},
+		{Name: "Corner Triangle", Prst: "rtTriangle", R: R(0, 6.95, 0.55, 0.55), Fill: "accent2", FlipV: true},
 	})
 	// Master B: ink, dark, inverted colour map and its own theme.
-	b := mk("Atlas Ink", ink, solidBg("bg1"), darkMap, R(0.7, 0.4, 11.0, 1.0), "tx1", []art{
+	b := mk("Atlas Ink", ink, solidBg("bg1"), darkMap, R(0.7, 0.4, 10.0, 1.0), "tx1", []art{
 		logo("accent2"),
-		{Name: "Edge Arc", Prst: "blockArc", R: R(10.4, 4.7, 4.6, 4.6), Fill: "accent1@70", Adj: `<a:gd name="adj1" fmla="val 10800000"/><a:gd name="adj2" fmla="val 16200000"/><a:gd name="adj3" fmla="val 14000"/>`},
+		{Name: "Edge Arc", Prst: "blockArc", R: R(12.7, 3.0, 2.4, 2.4), Fill: "accent1@70", Adj: `<a:gd name="adj1" fmla="val 10800000"/><a:gd name="adj2" fmla="val 16200000"/><a:gd name="adj3" fmla="val 14000"/>`},
 	})
 	// Master C: signal, a saturated accent background with light text.
-	c := mk("Atlas Signal", signal, solidBg("accent1"), darkMap, R(0.7, 0.5, 10.4, 1.2), "tx1", []art{
+	c := mk("Atlas Signal", signal, solidBg("accent1"), darkMap, R(0.7, 0.5, 10.0, 1.2), "tx1", []art{
 		{Name: "Signal Bar", Prst: "rect", R: R(0, 6.9, 13.333, 0.6), Fill: "bg1"},
 		logo("#1A0F0B"),
 	})
 	c.Date, c.Foot, c.Num = R(0.7, 6.97, 1.6, 0.3), R(2.5, 6.97, 6, 0.3), R(11.6, 6.97, 1.0, 0.3)
-	// Master D: slate, a left edge bar 0.9in wide that intrudes into the body,
+	// Master D: slate, a left edge bar 0.9in wide beside the body,
 	// and date/footer/slide number stacked in a row along the top edge.
 	d := mk("Atlas Slate", slate, solidBg("bg2"), lightMap, R(1.4, 0.65, 10.6, 1.0), "tx1", []art{
 		{Name: "Edge Bar", Prst: "rect", R: R(0, 0, 0.9, 7.5), Fill: "accent1"},
@@ -273,7 +272,7 @@ func atlasMultimaster() dtDef {
 	b.Layouts = append(b.Layouts, lay{Name: "Ink Section", Type: "secHead", Title: p(R(0.7, 2.4, 7.0, 2.2)), Num: p(R(8.2, 1.4, 4.4, 4.4)), NumClr: "accent3"},
 		lay{Name: "Ink Blank", Type: "blank", NoFoot: true})
 	// --- C layouts (signal) ---
-	c.Layouts = append(cover("Signal ", 0.7), content("Signal ", 0.7, 11.9, 10.4, nil)[:5]...)
+	c.Layouts = append(cover("Signal ", 0.7), content("Signal ", 0.7, 11.9, 10.0, nil)[:5]...)
 	c.Layouts = append(c.Layouts, lay{Name: "Signal Section", Type: "secHead", Title: p(R(0.7, 2.4, 7.0, 2.2)), Num: p(R(8.2, 1.4, 4.4, 4.4)), NumClr: "bg1"})
 	// --- D layouts (slate) ---
 	d.Layouts = append(cover("Slate ", 1.4), content("Slate ", 1.4, 11.2, 10.6, nil)[:9]...)
@@ -305,7 +304,7 @@ func harborArtwork() dtDef {
 	mk := func(name string, c templateDef, bg, clrMap, titleCl string) *mst {
 		return &mst{
 			Name: name, Colors: c, Bg: bg, ClrMap: clrMap,
-			Title: R(0.8, 0.5, 10.6, 1.1), Body: R(0.8, 1.9, 11.7, 4.6),
+			Title: R(0.8, 0.5, 9.9, 1.1), Body: R(0.8, 1.9, 11.7, 4.6),
 			Date: R(0.8, 6.9, 1.8, 0.3), Foot: R(4.4, 6.9, 4.5, 0.3), Num: R(10.4, 6.9, 1.4, 0.3),
 			DateAlg: "l", FootAlg: "ctr", NumAlg: "r",
 			TitleSz: 2800, TitleB: true, TitleAn: "ctr", TitleCl: titleCl, BodySz: 1600, BodyCl: "tx1", Bullet: "▸",
@@ -331,6 +330,8 @@ func harborArtwork() dtDef {
 	leftStripe := []art{{Name: "Left Stripe", Prst: "rect", R: R(0, 0, 0.45, 7.5), Fill: "accent3"}, {Name: "Left Stripe Cap", Prst: "rect", R: R(0, 0, 0.45, 1.6), Fill: "accent2"}}
 	topEdge := []art{{Name: "Top Edge", Prst: "rect", R: R(0, 0, 13.333, 0.45), Fill: "accent1"}, {Name: "Top Edge Notch", Prst: "parallelogram", R: R(9.8, 0, 2.4, 0.45), Fill: "accent2"}}
 	waves := []art{wave(9.4, 5.2, 4.8, "accent1@80"), wave(10.4, 5.9, 3.2, "accent3@85")}
+	// wavesLow hugs the bottom-right corner below the body frames of the layouts that use it.
+	wavesLow := []art{wave(10.8, 6.4, 3.6, "accent1@80"), wave(11.6, 7.0, 2.6, "accent3@85")}
 	brandBlock := []art{{Name: "Brand Block", Prst: "rect", R: R(11.0, 0.35, 1.9, 0.5), Fill: "accent2"}}
 
 	cl := func(name, typ string, title rect, arts []art, bodies ...rect) lay {
@@ -338,14 +339,14 @@ func harborArtwork() dtDef {
 	}
 	std := R(0.8, 0.5, 9.6, 1.1)
 	a.Layouts = []lay{
-		{Name: "Title Slide", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 8.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"), Sub: p(R(0.9, 4.4, 7.4, 1.0)), NoFoot: true,
+		{Name: "Title Slide", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 7.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"), Sub: p(R(0.9, 4.4, 6.5, 1.0)), NoFoot: true,
 			Art: append([]art{{Name: "Cover Band", Prst: "rect", R: R(9.6, 0, 3.733, 7.5), Fill: "accent1"}}, wave(7.6, 3.4, 6.4, "accent3@85"))},
 		{Name: "One Content", Type: "obj", Title: p(rect{}), Bodies: []rect{{}}},
 		{Name: "Two Content", Type: "twoObj", Title: p(rect{}), Bodies: []rect{R(0.8, 1.9, 5.3, 4.6), R(6.5, 1.9, 5.3, 4.6)}},
 		{Name: "Section Divider", Type: "secHead", Title: p(R(0.9, 2.5, 7.4, 2.4)), Num: p(R(8.4, 1.2, 3.8, 5.0)), NumClr: "accent2", Art: leftStripe},
 		{Name: "Blank", Type: "blank", NoFoot: true},
 		{Name: "Blank + Title", Type: "titleOnly", Title: p(rect{})},
-		{Name: "Closing", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 8.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"), Sub: p(R(0.9, 4.4, 7.4, 1.0)), NoFoot: true,
+		{Name: "Closing", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 7.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"), Sub: p(R(0.9, 4.4, 6.5, 1.0)), NoFoot: true,
 			Art: append([]art{{Name: "Cover Band", Prst: "rect", R: R(9.6, 0, 3.733, 7.5), Fill: "accent2"}}, wave(7.6, 3.4, 6.4, "accent3@85"))},
 
 		cl("Content Corner Bottom Right", "obj", std, brCorner, R(0.8, 1.9, 11.0, 4.6)),
@@ -353,31 +354,31 @@ func harborArtwork() dtDef {
 		cl("Content Right Band", "obj", std, rightBand, R(0.8, 1.9, 10.8, 4.6)),
 		cl("Content Left Stripe", "obj", R(0.9, 0.5, 9.5, 1.1), leftStripe, R(0.9, 1.9, 10.9, 4.6)),
 		cl("Content Top Edge", "obj", R(0.8, 0.8, 9.6, 1.1), topEdge, R(0.8, 2.1, 11.0, 4.4)),
-		cl("Content Waves", "obj", std, waves, R(0.8, 1.9, 11.0, 4.6)),
-		cl("Content Brand Overlap", "obj", R(0.8, 0.5, 11.4, 1.1), brandBlock, R(0.8, 1.9, 11.0, 4.6)),
+		cl("Content Waves", "obj", std, wavesLow, R(0.8, 1.9, 11.0, 4.6)),
+		cl("Content Brand Overlap", "obj", R(0.8, 0.5, 9.9, 1.1), brandBlock, R(0.8, 1.9, 11.0, 4.6)),
 		cl("Content Narrow Waves", "obj", std, waves, R(0.8, 1.9, 7.4, 4.6)),
-		cl("Content Low Title", "obj", R(0.8, 5.5, 9.6, 1.1), append(append([]art{}, brCorner...), art{Name: "Title Rule", Prst: "rect", R: R(0.8, 5.4, 4.0, 0.05), Fill: "accent2"}), R(0.8, 0.6, 11.0, 4.6)),
+		cl("Content Low Title", "obj", R(0.8, 5.5, 9.6, 1.1), append(append([]art{}, brCorner...), art{Name: "Title Rule", Prst: "rect", R: R(0.8, 5.4, 4.0, 0.05), Fill: "accent2"}), R(0.8, 1.0, 11.0, 4.2)),
 		cl("Two Content Right Band", "twoObj", std, rightBand, R(0.8, 1.9, 5.2, 4.6), R(6.3, 1.9, 5.2, 4.6)),
 		cl("Two Content Corner", "twoObj", std, brCorner, R(0.8, 1.9, 5.3, 4.6), R(6.4, 1.9, 5.4, 4.6)),
 		cl("Two Content Unequal", "twoObj", std, leftStripe, R(0.9, 1.9, 6.6, 4.6), R(7.8, 1.9, 4.0, 4.6)),
 		{Name: "Three Content Corner", Title: p(std), Art: brCorner, BodySz: 1400, Bodies: []rect{R(0.8, 1.9, 3.4, 4.6), R(4.5, 1.9, 3.4, 4.6), R(8.2, 1.9, 3.6, 4.6)}},
 		{Name: "Three Content Stripe", Title: p(R(0.9, 0.5, 9.5, 1.1)), Art: leftStripe, BodySz: 1400, Bodies: []rect{R(0.9, 1.9, 3.4, 4.6), R(4.6, 1.9, 3.4, 4.6), R(8.3, 1.9, 3.5, 4.6)}},
 		{Name: "Picture Right Corner", Title: p(std), Bodies: []rect{R(0.8, 1.9, 5.4, 4.6)}, Pics: []rect{R(6.6, 1.9, 6.2, 4.6)}},
-		{Name: "Picture Left Waves", Title: p(R(0.8, 0.5, 9.6, 1.1)), Art: waves, Pics: []rect{R(0.8, 1.9, 5.2, 4.6)}, Bodies: []rect{R(6.4, 1.9, 5.4, 4.6)}},
+		{Name: "Picture Left Waves", Title: p(R(0.8, 0.5, 9.6, 1.1)), Art: wavesLow, Pics: []rect{R(0.8, 1.9, 5.2, 4.6)}, Bodies: []rect{R(6.4, 1.9, 5.4, 4.6)}},
 		{Name: "Picture Bleed", Title: p(R(0.8, 0.5, 6.0, 1.1)), Pics: []rect{R(7.4, 0, 5.933, 7.5)}, Bodies: []rect{R(0.8, 1.9, 6.0, 4.6)}, Art: []art{{Name: "Bleed Bar", Prst: "rect", R: R(7.0, 0, 0.4, 7.5), Fill: "accent2"}}},
 		{Name: "Picture Trio", Title: p(std), Art: topEdge, Pics: []rect{R(0.8, 2.1, 3.5, 3.0), R(4.6, 2.1, 3.5, 3.0), R(8.4, 2.1, 3.4, 3.0)}, Bodies: []rect{R(0.8, 5.3, 3.5, 1.3), R(4.6, 5.3, 3.5, 1.3), R(8.4, 5.3, 3.4, 1.3)}, BodySz: 1200},
 		{Name: "Title Only Corner", Type: "titleOnly", Title: p(std), Art: brCorner},
-		{Name: "Title Only Band", Type: "titleOnly", Title: p(R(0.8, 0.5, 10.6, 1.1)), Art: rightBand},
+		{Name: "Title Only Band", Type: "titleOnly", Title: p(R(0.8, 0.5, 9.9, 1.1)), Art: rightBand},
 		{Name: "Cover Picture", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.4, 6.2, 2.2)), TitleAnc: "b", TitleLst: titleLst("l", 3600, "tx2"), Sub: p(R(0.9, 4.8, 6.0, 1.0)), NoFoot: true,
 			Pics: []rect{R(7.6, 0, 5.733, 7.5)}, Art: []art{{Name: "Cover Edge", Prst: "rect", R: R(0, 7.0, 7.6, 0.5), Fill: "accent1"}}},
 	}
 	// Deep master variants: same mechanisms, inverted colour map.
 	b.Layouts = []lay{
-		{Name: "Deep Cover", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 8.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx1"), Sub: p(R(0.9, 4.4, 7.4, 1.0)), NoFoot: true,
+		{Name: "Deep Cover", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 7.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx1"), Sub: p(R(0.9, 4.4, 6.5, 1.0)), NoFoot: true,
 			Art: append([]art{{Name: "Cover Band", Prst: "rect", R: R(9.6, 0, 3.733, 7.5), Fill: "accent1"}}, wave(7.6, 3.4, 6.4, "accent3@85"))},
 		cl("Deep Content", "obj", std, brCorner, R(0.8, 1.9, 11.0, 4.6)),
 		cl("Deep Content Band", "obj", std, rightBand, R(0.8, 1.9, 10.8, 4.6)),
-		cl("Deep Two Content", "twoObj", std, waves, R(0.8, 1.9, 5.3, 4.6), R(6.4, 1.9, 5.4, 4.6)),
+		cl("Deep Two Content", "twoObj", std, wavesLow, R(0.8, 1.9, 5.3, 4.6), R(6.4, 1.9, 5.4, 4.6)),
 		{Name: "Deep Section", Type: "secHead", Title: p(R(0.9, 2.5, 7.4, 2.4)), Num: p(R(8.4, 1.2, 3.8, 5.0)), NumClr: "accent4", Art: leftStripe},
 		{Name: "Deep Title Only", Type: "titleOnly", Title: p(std), Art: topEdge},
 		{Name: "Deep Blank", Type: "blank", NoFoot: true},

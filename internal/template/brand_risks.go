@@ -27,6 +27,11 @@ type BrandRisk struct {
 	// size.
 	Layouts int `json:"layouts"`
 	Of      int `json:"of"`
+	// Role is "template_mark" for text or a logo drawn by the template's own
+	// master: the template's brand mark, carried on every slide, nothing for
+	// the deck's owner to decide. Empty for text or a logo only some layouts
+	// draw, which can be a name that is not the owner's.
+	Role string `json:"role,omitempty"`
 }
 
 // maxBrandRisks is how many risks BrandRisks lists, most widespread first.
@@ -93,6 +98,9 @@ func BrandRisks(reader *Reader, layouts []types.LayoutMetadata) (risks []BrandRi
 		}
 	}
 	for _, k := range order {
+		if r := seen[k]; r.Where == "master" {
+			r.Role = "template_mark"
+		}
 		risks = append(risks, *seen[k])
 	}
 	sort.SliceStable(risks, func(i, j int) bool { return risks[i].Layouts > risks[j].Layouts })

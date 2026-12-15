@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/xml"
+	"math"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -125,5 +126,113 @@ func TestDesignerTemplatesMechanisms(t *testing.T) {
 	}
 	if maxLayouts < 40 {
 		t.Errorf("largest designer template has %d layouts, want at least 40", maxLayouts)
+	}
+}
+
+// artCovers reports whether the visible ink of a (not just its bounding box)
+// covers the point (x, y) in EMU. Arcs and triangles are mostly empty inside
+// their box, so a bounding-box test would flag a frame that is clear of them.
+func artCovers(a art, x, y float64) bool {
+	if x < float64(a.R.X) || x > float64(a.R.X+a.R.W) || y < float64(a.R.Y) || y > float64(a.R.Y+a.R.H) {
+		return false
+	}
+	u := (x - float64(a.R.X)) / float64(a.R.W)
+	v := (y - float64(a.R.Y)) / float64(a.R.H)
+	switch a.Prst {
+	case "ellipse":
+		return (2*u-1)*(2*u-1)+(2*v-1)*(2*v-1) <= 1
+	case "rtTriangle":
+		if a.FlipH {
+			u = 1 - u
+		}
+		if a.FlipV {
+			v = 1 - v
+		}
+		return u <= v
+	case "blockArc":
+		adj := func(name string, def float64) float64 {
+			m := regexp.MustCompile(`name="` + name + `" fmla="val (\d+)"`).FindStringSubmatch(a.Adj)
+			if m == nil {
+				return def
+			}
+			return float64(atoiSafe(m[1]))
+		}
+		start, end, thick := adj("adj1", 10800000)/60000, adj("adj2", 0)/60000, adj("adj3", 25000)
+		nx, ny := 2*u-1, 2*v-1
+		r := math.Hypot(nx, ny)
+		minSide := math.Min(float64(a.R.W), float64(a.R.H))
+		inner := 1 - (thick/100000*minSide)/(minSide/2)
+		ang := math.Mod(math.Atan2(ny, nx)*180/math.Pi+360, 360)
+		sweep := math.Mod(end-start+360, 360)
+		return r <= 1 && r >= inner && math.Mod(ang-start+360, 360) <= sweep
+	}
+	return true
+}
+
+// backdrop reports whether a is a flat panel the frame sits entirely on: a
+// title set on a rail band or a scrim is designed, not a collision.
+func backdrop(a art, r rect) bool {
+	return a.Prst == "rect" && r.X >= a.R.X && r.Y >= a.R.Y && r.X+r.W <= a.R.X+a.R.W && r.Y+r.H <= a.R.Y+a.R.H
+}
+
+// designerArtOverlaps lists every title or body placeholder whose frame is
+// touched by artwork drawn on the same slide: layout artwork always, master
+// artwork unless the layout hides master shapes. An inheriting placeholder
+// (empty rect) takes the master's frame.
+func designerArtOverlaps(d dtDef) (titles, bodies []string) {
+	for _, m := range d.Masters {
+		for _, l := range m.Layouts {
+			arts := append([]art{}, l.Art...)
+			if !l.Hide {
+				arts = append(arts, m.Art...)
+			}
+			frame := func(r rect, master rect) rect {
+				if r.inherit() {
+					return master
+				}
+				return r
+			}
+			check := func(kind, name string, r rect, out *[]string) {
+				for _, a := range arts {
+					if backdrop(a, r) {
+						continue
+					}
+					hit := false
+					const n = 24
+					for i := 0; i <= n && !hit; i++ {
+						for j := 0; j <= n && !hit; j++ {
+							hit = artCovers(a, float64(r.X)+float64(r.W)*float64(i)/n, float64(r.Y)+float64(r.H)*float64(j)/n)
+						}
+					}
+					if hit {
+						*out = append(*out, kind+" "+name+" of "+m.Name+"/"+l.Name+" overlaps "+a.Name)
+					}
+				}
+			}
+			if l.Title != nil {
+				check("title", "title", frame(*l.Title, m.Title), &titles)
+			}
+			if l.Sub != nil {
+				check("subtitle", "subtitle", frame(*l.Sub, m.Body), &bodies)
+			}
+			for i, b := range l.Bodies {
+				check("body", nameN("body", i), frame(b, m.Body), &bodies)
+			}
+		}
+	}
+	return titles, bodies
+}
+
+// A designer places the title and the body clear of the logo and the corner
+// art: no title or body placeholder of any master or layout may overlap
+// artwork on the slide (go-slide-creator-7gndv).
+func TestDesignerPlaceholdersClearOfArtwork(t *testing.T) {
+	for _, d := range designerTemplates() {
+		t.Run(d.Base.Name, func(t *testing.T) {
+			titles, bodies := designerArtOverlaps(d)
+			for _, s := range append(titles, bodies...) {
+				t.Error(s)
+			}
+		})
 	}
 }
