@@ -102,7 +102,7 @@ keep the DeckSpec path of the slide the author wrote (the continuation slide has
 The renderer also splits a drawn shape-grid slide whose text would render below the readable
 floor into two slides (`(cont.)`) before it ever shrinks it, when the grid has more than one row. An option matrix (`table-highlight`, DeckSpec `option_matrix`) never splits: its options are one comparison, so it keeps the refusal and its verified cut (remove a detail line). A pattern whose halves its own contract rejects (a 5-phase `phase-roadmap` would leave 3 + 2) does not split either.
 At most 24 continuations per deck; past that the refusal stands. Predicted
-`table_rows_truncated` from `validate` is unchanged: it still tells the author where a split would go.
+`table_rows_truncated` in the fit report is unchanged: it still tells the author where a split would go. The verdict follows the render: `validate`, `validate_input` and `generate -dry-run` do not refuse a table the render would continue, and keep the refusal (an error at the table) only for a table that cannot continue.
 
 **Measured fit, not logical rows (go-slide-creator-a0vmu).** `density_exceeded` for logical rows
 (`TDRMaxRows`) is dropped when the table's frame is known and the renderer's own row plan holds

@@ -58,7 +58,7 @@ func renderedSlideCount(deck any) int {
 	}
 	slides, _ := doc["slides"].([]any)
 	for _, s := range slides {
-		if m, _ := s.(map[string]any); m != nil && m["type"] == "split_slide" {
+		if m, _ := s.(map[string]any); m != nil && (m["type"] == "split_slide" || hasLongTable(m)) {
 			return 0
 		}
 	}
@@ -426,4 +426,19 @@ func TestExampleCorpusFindingPathsAreAuthoredPointers(t *testing.T) {
 	if checked == 0 {
 		t.Error("the examples produced no findings: the check ran on nothing")
 	}
+}
+
+// hasLongTable reports a slide with a table of more rows than a frame holds:
+// it continues on slides of its own, so the count of rendered slides is not
+// the count the deck names.
+func hasLongTable(slide map[string]any) bool {
+	content, _ := slide["content"].([]any)
+	for _, c := range content {
+		m, _ := c.(map[string]any)
+		table, _ := m["table_value"].(map[string]any)
+		if rows, _ := table["rows"].([]any); len(rows) > 12 {
+			return true
+		}
+	}
+	return false
 }
