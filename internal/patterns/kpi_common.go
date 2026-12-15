@@ -591,12 +591,33 @@ func kpiValueFits(value, font string, sizePt, widthPt float64) bool {
 // four KPIs on the shipped templates; five and six hold fewer on the
 // wide-faced ones (go-slide-creator-6xgxm).
 func KPIValueLineBudget(ctx ExpandContext, n int) int {
+	return kpiValueLineBudgetAt(ctx, n, ctx.Gap(kpiOpenGapPt))
+}
+
+// KPICardsValueLineBudget is KPIValueLineBudget for a row drawn as cards, the
+// style the kpi_snapshot kind compiles to: the cards sit a card gap apart, not
+// the open strip's hairline gap, so each is narrower and holds fewer digits at
+// five and six KPIs.
+func KPICardsValueLineBudget(ctx ExpandContext, n int) int {
+	return kpiValueLineBudgetAt(ctx, n, ctx.Gap(kpiCardGapPt))
+}
+
+func kpiValueLineBudgetAt(ctx ExpandContext, n int, gapPt float64) int {
 	if n < 1 {
 		n = 1
 	}
-	width := kpiCardGeometryWithGap(ctx, n, ctx.Gap(kpiOpenGapPt)).valueWidthPt(nil, "")
+	width := kpiCardGeometryWithGap(ctx, n, gapPt).valueWidthPt(nil, "")
+	// Digits are not equally wide in every face (Poppins): a row of the widest
+	// one is what the finding must never report at the stated count.
 	for k := kpiNupBigMaxChars; k > 1; k-- {
-		if kpiValueFits(strings.Repeat("0", k), ctx.Theme.BodyFont, kpiMinBigSize, width) {
+		fits := true
+		for _, d := range "0123456789" {
+			if !kpiValueFits(strings.Repeat(string(d), k), ctx.Theme.BodyFont, kpiMinBigSize, width) {
+				fits = false
+				break
+			}
+		}
+		if fits {
 			return k
 		}
 	}

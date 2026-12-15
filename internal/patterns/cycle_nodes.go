@@ -372,6 +372,7 @@ type cycleNodesLayout struct {
 	nodes      []ringNode
 	dia        float64 // node diameter, fraction of the square
 	labelSize  float64
+	grown      bool // the labels are set above the written step
 	bodySize   float64
 	numeralPt  float64
 	gap        float64 // node circle to its label block (legend: ring square to the list)
@@ -539,11 +540,12 @@ func cycleNodesSearchRows(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNode
 	for _, frac := range fracs {
 		for _, size := range sizes {
 			lay.labelSize = size
+			lay.grown = size > writtenLabel
 			lay.sideCap = 0
 			lay.arrange(frac)
 			if lay.mode != cycleNodesLabelsInside {
 				lay.placeRows(ctx, v)
-				if size > writtenLabel && !cycleNodesWordsHold(ctx, v, size, lay.textW-2*cycleNodesLabelInsetPt) {
+				if size > writtenLabel && (!cycleNodesWordsHold(ctx, v, size, lay.textW-2*cycleNodesLabelInsetPt)) {
 					continue
 				}
 			}
@@ -801,7 +803,14 @@ func (l *cycleNodesLayout) rowAt(r ringRow) cycleNodesRow {
 // layout's sizes in a text frame widthPt wide, plus a point of rounding slack.
 func cycleNodesRowNeedPt(ctx ExpandContext, s CycleNodesStep, lay cycleNodesLayout, widthPt float64) float64 {
 	text := cycleNodesLabelText(s, "l", lay.labelSize, lay.bodySize)
-	return math.Ceil(writtenFitHeightPt(ctx.themeFonts(), text, widthPt, 0)) + cycleNodesRowSlackPt
+	need := writtenFitHeightPt(ctx.themeFonts(), text, widthPt, 0)
+	if lay.grown {
+		// A grown label that sets on one line within a renderer's wider face
+		// of its frame wraps there and is shrunk while the row's number is
+		// not: the row holds the second line (shapegrid.RenderFaceSlack).
+		need = math.Max(need, writtenFitHeightPt(ctx.themeFonts(), text, widthPt/shapegrid.RenderFaceSlack, 0))
+	}
+	return math.Ceil(need) + cycleNodesRowSlackPt
 }
 
 // cycleNodesPlain strips inline markdown markers for measuring.

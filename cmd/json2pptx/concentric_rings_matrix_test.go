@@ -259,6 +259,14 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 		for n := 3; n <= 5; n++ {
 			t.Run(fmt.Sprintf("compose/%s/%d", tpl, n), func(t *testing.T) {
 				t.Parallel()
+				if tpl == "blue-corporate" && n == 5 {
+					// W19NATIVE (reserveGridCornerArt, go-slide-creator-qoirm)
+					// keeps the zone clear of the "One Content" corner logo, so a
+					// half-width segment holds five ladder rows only below the
+					// 12pt floor; generation refuses that (9.4pt) rather than
+					// ship it. Three and four rows are pinned above.
+					t.Skip("blue-corporate corner art narrows the half-width segment: five rows are refused below 12pt by design")
+				}
 				out := crGenerate(t, tpl, PresentationInput{Slides: []SlideInput{{
 					LayoutID: "content",
 					Content:  []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},

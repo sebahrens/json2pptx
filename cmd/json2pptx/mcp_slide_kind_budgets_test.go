@@ -338,8 +338,18 @@ func TestSlideKindBudgetsAgreeWithRenderFindings(t *testing.T) {
 			if tightestQuote > takeaway.MaxChars || tightestQuote < takeaway.MaxChars-takeawayBandSlack {
 				t.Errorf("the tightest takeaway finding quotes max_chars %d, list_slide_kinds reports %d", tightestQuote, takeaway.MaxChars)
 			}
-			if takeaways != 2 {
-				t.Errorf("%d takeaway findings, want one per content layout (the pattern slide and the bullet fallback): %+v", takeaways, past)
+			// W25BESIDE: a long takeaway on an exhibit is drawn beside it where a
+			// beside panel holds it, and the engine says so with
+			// SEMANTIC_SPLIT_AVAILABLE instead of overflowing the band. The
+			// pattern slide then reports no band overflow of its own.
+			wantTakeaways := 2
+			for _, d := range past {
+				if d.Code == "SEMANTIC_SPLIT_AVAILABLE" && d.Path == "/slides/0" {
+					wantTakeaways = 1
+				}
+			}
+			if takeaways != wantTakeaways {
+				t.Errorf("%d takeaway findings, want %d (one per content layout the band overflows on: the pattern slide unless it is drawn beside, and the bullet fallback): %+v", takeaways, wantTakeaways, past)
 			}
 			if !sawCombined {
 				t.Errorf("a stat past its combined budget was not reported: %+v", past)

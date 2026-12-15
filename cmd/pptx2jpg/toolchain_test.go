@@ -55,6 +55,10 @@ func TestResolveToolchain_SofficeOnlyWithPdftoppm(t *testing.T) {
 func TestResolveToolchain_MacAppBundleAndMagick(t *testing.T) {
 	bundle := "/Applications/LibreOffice.app/Contents/MacOS/soffice"
 	withLookPath(t, fakeLookPath(bundle, "magick"))
+	// The app-bundle path is only a candidate on darwin; simulate it so the
+	// test passes on Linux CI too.
+	toolGOOS = "darwin"
+	t.Cleanup(func() { toolGOOS = "" })
 	tc, err := resolveToolchain()
 	if err != nil {
 		t.Fatalf("resolveToolchain: %v", err)

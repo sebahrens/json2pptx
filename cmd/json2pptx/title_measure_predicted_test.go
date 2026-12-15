@@ -162,11 +162,11 @@ func TestPredictSlideLayouts(t *testing.T) {
 // TestValidateDeckSpecReportsMeasuredTitle covers the path the bead cares about
 // most: DeckSpec compilers emit slide_type and no layout_id. Both measured
 // verdicts are pinned, because they are what distinguishes a measurement from
-// a 60-character heuristic: a title that fits only when shrunk is
-// TITLE_WRAPS, and one that does not fit even at the minimum autofit size is
-// TITLE_OVERFLOW. The two are mutually exclusive — the stronger one replaces
-// the weaker (go-slide-creator-r87g) — so a test asserting both codes on one
-// title asserts a report that contradicts itself.
+// a 60-character heuristic. Since W24TITLE titles wrap before they shrink and
+// never block: a title that fits by wrapping draws no finding at all, and one
+// that only fits by shrinking is an informational TITLE_OVERFLOW saying it was
+// autofixed and at what size. The two are mutually exclusive — the stronger
+// one replaces the weaker (go-slide-creator-r87g).
 func TestValidateDeckSpecReportsMeasuredTitle(t *testing.T) {
 	if testing.Short() {
 		t.Skip("analyzes a template")
@@ -176,12 +176,12 @@ func TestValidateDeckSpecReportsMeasuredTitle(t *testing.T) {
 		title string
 		code  string
 		says  string
+		none  bool // the title draws no title-length finding
 	}{
 		{
-			name:  "shrinks to fit",
+			name:  "wraps to fit",
 			title: longTitle,
-			code:  "title_wraps",
-			says:  "only fits its title placeholder",
+			none:  true,
 		},
 		{
 			name: "does not fit at all",
@@ -190,8 +190,8 @@ func TestValidateDeckSpecReportsMeasuredTitle(t *testing.T) {
 			// threshold: with the fonts macOS resolves it just fits at the
 			// 60% floor, a title_wraps (go-slide-creator-ov8zk).
 			title: longTitle + " during the current fiscal year and the next, and in each of the three planning years that follow it, across every region, product line, channel and customer segment we serve today",
-			code:  "TITLE_OVERFLOW",
-			says:  "does not fit its",
+			code:  "FIT.TITLE_OVERFLOW",
+			says:  "was autofixed",
 		},
 	}
 	for _, tc := range cases {
@@ -212,10 +212,16 @@ func TestValidateDeckSpecReportsMeasuredTitle(t *testing.T) {
 				t.Fatalf("validate_deck_spec: %v", err)
 			}
 			b := structuredBytes(t, res)
-			if !strings.Contains(string(b), tc.code) {
+			if tc.none {
+				for _, code := range []string{"title_wraps", "TITLE_OVERFLOW"} {
+					if strings.Contains(string(b), code) {
+						t.Errorf("a title that fits by wrapping drew %s:\n%s", code, string(b))
+					}
+				}
+			} else if !strings.Contains(string(b), tc.code) {
 				t.Errorf("validate_deck_spec did not report %s:\n%s", tc.code, string(b))
 			}
-			if !strings.Contains(string(b), tc.says) {
+			if tc.says != "" && !strings.Contains(string(b), tc.says) {
 				t.Errorf("the finding is not the measured one (no %q):\n%s", tc.says, string(b))
 			}
 			if strings.Contains(string(b), "max 60") {
