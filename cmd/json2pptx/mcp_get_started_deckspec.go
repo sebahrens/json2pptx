@@ -109,6 +109,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 			deckSpecReviewStep(),
 		}
 		notes = []string{
+			"WHAT GOOD LOOKS LIKE: resources json2pptx://example/numbers and /concepts hold a full 8-9 slide deck each (+.png sheet); one memo page is 7-9 slides, not 12.",
 			"ONE SLIDE OR TWO? Views that prove the SAME title (a trend, its KPIs, the dated plan) may share a slide: kind regions. An unrelated conclusion gets its own slide.",
 			"CHROME AND SECTIONS: page numbers (title and closing skipped), the meta.date footer and, with sections, the tracker are on by default; meta.chrome {confidentiality, client_name, project_code, footer_date, section_crumb, tracker, page_numbers:{enabled, format, skip}} adjusts them. structure {cover, auto_agenda, sections:[{title, slides[]}], closing} instead of flat slides generates the agenda and sequential dividers. Every kind takes notes and source (meta.source: deck default).",
 			"Never ship placeholder copy (__FILL__, a recipe's \"Replace with …\"): it is a blocking SEMANTIC_WEAK_CONTENT.",

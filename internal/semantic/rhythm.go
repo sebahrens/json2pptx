@@ -74,6 +74,7 @@ func (ir *DeckIR) RhythmWarnings() []RhythmWarning {
 	out = append(out, ir.monotonyWarnings()...)
 	out = append(out, ir.densityWarnings()...)
 	out = append(out, ir.continuationWarnings()...)
+	out = append(out, ir.thinSlideWarnings()...)
 	if w, ok := ir.sectioningWarning(); ok {
 		out = append(out, w)
 	}

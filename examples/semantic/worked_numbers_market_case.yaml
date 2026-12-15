@@ -1,0 +1,183 @@
+# Worked example 1 of 2: a memo with numbers (a market and performance case).
+#
+# The input was a one-page memo from a strategy director: "Germany's home-battery
+# market will double by 2030, our solar installer base already sells batteries,
+# the case pays back in about three and a half years, and we need a decision on
+# how to enter." A good deck does not stretch that memo over a slide per
+# paragraph. It makes one claim per slide, proves it with an exhibit, and says
+# what the exhibit means beside it:
+#
+#   - slide 3, 6, 7 pair an exhibit (chart, bridge) with a "what it means" panel
+#     (kind: regions) so the number and its consequence are read together;
+#   - slide 4 is a KPI strip with a takeaway, slide 5 a chart with insights;
+#   - slide 8 is the decision with options and a recommendation; slide 9 the
+#     actions and the decisions requested;
+#   - no plain list, every title is a full sentence the slide proves.
+#
+# Everything is fictional. Validate: json2pptx semantic validate <this file>
+meta:
+  title: Entering the German home-battery market
+  subtitle: Investment case and entry decision
+  template: midnight-blue
+  audience: Solvik executive committee
+  date: December 2026
+  source: Solvik strategy model, December 2026; industry association market data
+  chrome:
+    page_numbers:
+      enabled: true
+
+slides:
+  - id: cover
+    kind: title
+    title: Entering the German home-battery market
+    subtitle: Investment case and entry decision
+
+  - id: summary
+    kind: executive_summary
+    title: A battery partner turns EUR 17M of funding into EUR 20M of EBITDA by 2030
+    points:
+      - lead: The market doubles to EUR 4.2bn by 2030.
+        support: Residential storage grows 16% a year from EUR 2.0bn in 2025, and no installer holds more than 17% of it.
+      - lead: Our solar base already sells batteries.
+        support: 14% of the 11,800 systems we installed in 2025 carried a battery, with no dedicated sales effort.
+      - lead: Storage adds EUR 20M of EBITDA, net of launch costs.
+        support: That is 20 of the EUR 32M group gain planned to 2030, at a peak funding need of EUR 17M.
+      - lead: A partner gets us to market fastest at the lowest capital.
+        support: Six months to first install, against 14 for a build and 3 for an acquisition that costs EUR 46M.
+    bottom_line: "Decision today: approve the partner-led entry and a EUR 17M funding envelope."
+
+  - id: market
+    kind: regions
+    title: The market doubles to EUR 4.2bn by 2030, so a 6% share matters
+    arrangement: main_left
+    regions:
+      - kind: chart
+        size_pct: 62
+        heading: German residential storage market
+        unit: EUR bn
+        chart:
+          type: bar
+          data:
+            categories: ["2025", "2026", "2027", "2028", "2029", "2030"]
+            series:
+              - name: Market size
+                values: [2.0, 2.4, 2.9, 3.4, 3.8, 4.2]
+      - kind: stat
+        size_pct: 42
+        value: 16%
+        label: yearly market growth, 2025 to 2030
+        context: Driven by feed-in tariff cuts and falling cell prices
+      - kind: text
+        size_pct: 58
+        heading: What it means for us
+        bullets:
+          - A 6% share is EUR 252M of revenue in 2030
+          - No installer holds over 17%, so a 6% share needs no price war
+    takeaway: We do not need to win the market to make the case; we need about a third of what the leader holds.
+    source: Industry association market data; Solvik strategy model
+
+  - id: attach
+    kind: regions
+    title: We already sell batteries to one in seven solar customers, with no dedicated team
+    arrangement: tiles_over_panels
+    regions:
+      - kind: kpis
+        size_pct: 45
+        kpis:
+          - value: "11,800"
+            label: Solar systems installed in 2025
+          - value: "14%"
+            label: Battery attach rate
+            comparator: Market average 9%
+          - value: "61"
+            label: Customer NPS after install
+            comparator: Peers 44
+          - value: "78%"
+            label: Install-crew utilisation
+      - kind: text
+        heading: What drives the attach rate
+        bullets:
+          - Crews offer a battery at the site visit, with no sales call
+          - Customers rate the install 17 points above peers
+      - kind: text
+        heading: What it means for the entry
+        bullets:
+          - Each extra point of attach rate is about 120 batteries a year
+          - Crews have room for about 400 more jobs before we hire
+    source: Solvik CRM and field-service data, FY2025
+
+  - id: entry
+    kind: decision
+    title: A partner reaches market in six months for a third of the acquisition price
+    options:
+      - label: Build in-house
+        detail: Peak funding EUR 24M and 14 months to first install; full margin, but we carry the supply and warranty risk.
+      - label: Partner with a battery manufacturer
+        detail: Peak funding EUR 17M and 6 months to first install; we share margin and keep the customer.
+        recommended: true
+      - label: Acquire an installer
+        detail: EUR 46M and 3 months to first install; fast, but integration pulls on the same crews as the core business.
+    recommendation: Approve the partner-led entry and release EUR 7M of the EUR 17M now.
+    source: Solvik strategy model; option costs from supplier quotes
+
+  - id: ebitda
+    kind: bridge
+    title: Storage adds EUR 20M of the EUR 32M EBITDA gain to 2030, after launch costs
+    caption: Group EBITDA, EUR M
+    unit: M
+    takeaway: "Without storage, group EBITDA reaches EUR 58M; with it, EUR 78M, after EUR 6M of launch costs."
+    source: Solvik strategy model, base case
+    columns:
+      - { label: "EBITDA 2026", type: total, value: 46 }
+      - { label: "Core growth", type: delta, value: 12 }
+      - { label: "Storage installs", type: delta, value: 19 }
+      - { label: "Service contracts", type: delta, value: 7 }
+      - { label: "Launch costs", type: delta, value: -6 }
+      - { label: "EBITDA 2030", type: total, value: 78 }
+
+  - id: payback
+    kind: regions
+    title: Peak funding is EUR 17M and the cumulative cash turns positive in month 40
+    arrangement: main_left
+    regions:
+      - kind: chart
+        size_pct: 62
+        heading: Cumulative net cash, partner-led entry
+        unit: EUR M
+        chart:
+          type: bar
+          data:
+            categories: ["2027", "2028", "2029", "2030"]
+            series:
+              - name: Cumulative cash
+                values: [-14, -17, -7, 12]
+      - kind: stat
+        size_pct: 42
+        value: 40 months
+        label: payback from first install
+        context: Base case; 49 months if installs run 20% below plan
+      - kind: text
+        size_pct: 58
+        heading: What it means for the decision
+        bullets:
+          - EUR 17M is the most the board can lose in the base case
+          - EUR 10M is released only after 1,000 installs
+    takeaway: The case survives a 20% volume miss; the exposure is capped by releasing funds in two stages.
+    source: Solvik strategy model, base and downside cases
+
+  - id: next
+    kind: next_steps
+    title: Three actions start the partner-led entry in January
+    actions:
+      - action: Sign the partner term sheet with the preferred manufacturer
+        owner: Strategy director
+        date: 15 Jan
+      - action: Hire the 12-person install crew from the 400-job capacity
+        owner: COO
+        date: 28 Feb
+      - action: Report the first 1,000 installs and the stage-two gate
+        owner: CFO
+        date: Q4 board
+    decisions:
+      - Approve the partner-led entry
+      - Release EUR 7M now and EUR 10M at the 1,000-install gate

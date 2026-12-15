@@ -231,8 +231,11 @@ const (
 	CodeSemanticRhythmSectioning        Code = "SEMANTIC_RHYTHM_SECTIONING"
 	CodeSemanticRhythmSynthesis         Code = "SEMANTIC_RHYTHM_SYNTHESIS"
 	CodeSemanticRhythmContinuationSplit Code = "SEMANTIC_RHYTHM_CONTINUATION_SPLIT"
-	CodeSemanticEvidenceVisualMissing   Code = "SEMANTIC_EVIDENCE_VISUAL_MISSING"
-	CodeSemanticVisualFamilyNarrow      Code = "SEMANTIC_VISUAL_FAMILY_NARROW"
+	// THIN_SLIDES advises merging adjacent thin slides that make one idea
+	// (go-slide-creator-nbnb0).
+	CodeSemanticRhythmThinSlides      Code = "SEMANTIC_RHYTHM_THIN_SLIDES"
+	CodeSemanticEvidenceVisualMissing Code = "SEMANTIC_EVIDENCE_VISUAL_MISSING"
+	CodeSemanticVisualFamilyNarrow    Code = "SEMANTIC_VISUAL_FAMILY_NARROW"
 	// CodeSemanticLayoutBreadthNarrow is the info finding saying a deck rests
 	// on one or two template layouts while the template has several unused
 	// ones that fit its slides (go-slide-creator-nkp17).
@@ -357,6 +360,7 @@ func AllCodes() []Code {
 		CodeSemanticRhythmSectioning,
 		CodeSemanticRhythmSynthesis,
 		CodeSemanticRhythmContinuationSplit,
+		CodeSemanticRhythmThinSlides,
 		CodeSemanticEvidenceVisualMissing,
 		CodeSemanticVisualFamilyNarrow,
 		CodeSemanticLayoutBreadthNarrow,

@@ -107,7 +107,10 @@ repairs from advice.
 - [../template-deck/TEMPLATE_GUIDE.md](../template-deck/TEMPLATE_GUIDE.md):
   native layouts and full-slide images.
 
-Examples: [semantic specs](../../examples/semantic/) and
+Worked decks:
+[numbers](../../examples/semantic/worked_numbers_market_case.yaml) and
+[concepts](../../examples/semantic/worked_concepts_operating_model.yaml)
+(resources `json2pptx://example/{numbers,concepts}`, +`.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. Examples: [semantic specs](../../examples/semantic/) and
 [raw skeletons](examples/skeletons/README.md). Explore capabilities with companion `llm-wiki` (`json2pptx-wiki`);
 content lives in `docs/wiki/`.
 
