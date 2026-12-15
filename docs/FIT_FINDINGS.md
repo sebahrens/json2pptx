@@ -244,7 +244,7 @@ The `ActionRank(action)` function returns these numeric ranks. Unknown actions r
   an envelope finding. Nothing reported as `warning` or `info` blocks.
 - A fit finding is an `error` exactly when the default quality gate blocks on
   it alone (`deterministic.BlocksGate`): action `refuse` or `shrink_or_split`;
-  a substantive `review` defect (`BODY_TOO_LONG`, `NODE_LABEL_TOO_LONG`, `SLIDE_NEARLY_EMPTY`,
+  a substantive `review` defect (`BODY_TOO_LONG` as a measured fit, not the 80-word count; `NODE_LABEL_TOO_LONG`, `SLIDE_NEARLY_EMPTY`,
   `LOW_CONTRAST_HIGHLIGHT`, and `TEXT_BELOW_READABLE_MIN` measured on authored
   or generated text); `takeaway_missing`; `accent_overload`;
   `NO_EXECUTIVE_SUMMARY` and `CLOSING_WITHOUT_NEXT_STEPS`. Every other fit
@@ -1840,7 +1840,7 @@ Mechanics:
 **Pattern:** content lint or pattern post-expand warning
 **Fix kind:** `reduce_text` for content lint; `rewrite_field` (advisory, `params.max_chars`) for a pattern warning that names one value and its budget; other pattern warnings may have no fix object
 
-Content lint emits this code when a single `text`, `bullets`, `body_and_bullets`, or `bullet_groups` block exceeds 80 whitespace-separated words. Bullet items are aggregated per content block, so a 10-bullet list of 10-word bullets trips the budget. Pattern post-expand checks also emit this code for geometry-specific budgets, which may be measured in characters, lines, or rendered fit. For `card-grid`, the character limit is the same template- and font-aware body-only number shown in `expand_pattern.cell_budgets[].max_chars`. Follow the finding's path, message, and unit; do not apply the 80-word limit to a pattern warning.
+Content lint emits this code when a single `text`, `bullets`, `body_and_bullets`, or `bullet_groups` block exceeds 80 whitespace-separated words. That word count is a proxy, not a measurement: the text still renders (wrapped and shrunk to the readable floor), so this instance is an `info` that never blocks and cannot lose text; it keeps its score weight (20) and says to split the slide (go-slide-creator-miavv). Where the text would be lost or unreadable, other findings block: `text_trimmed` (trailing paragraphs cut), `TEXT_BELOW_READABLE_MIN` measured on authored text, the 200-paragraph cap below. Bullet items are aggregated per content block, so a 10-bullet list of 10-word bullets trips the budget. Pattern post-expand checks also emit this code for geometry-specific budgets, which may be measured in characters, lines, or rendered fit. For `card-grid`, the character limit is the same template- and font-aware body-only number shown in `expand_pattern.cell_budgets[].max_chars`. Follow the finding's path, message, and unit; do not apply the 80-word limit to a pattern warning.
 
 ```json
 {

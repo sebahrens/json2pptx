@@ -175,11 +175,32 @@ func findingWeight(f patterns.FitFinding) int {
 	return SeverityWeight[f.Action]
 }
 
+// isWordCountProxy reports the content lint's BODY_TOO_LONG: a word budget
+// (max_words) applied to authored text without measuring any geometry. The
+// measured BODY_TOO_LONG emitters (labels, takeaway bands, patterns) carry
+// line or character budgets instead.
+func isWordCountProxy(f patterns.FitFinding) bool {
+	if f.Code != patterns.ErrCodeBodyTooLong || f.Fix == nil {
+		return false
+	}
+	_, ok := f.Fix.Params["max_words"]
+	_, cur := f.Fix.Params["current_words"]
+	return ok && cur
+}
+
 // IsSubstantiveReview identifies review findings that must block convergence.
 // Predicted autofit can overstate shrinkage on pattern cells, so unreadable
 // text blocks only when its effective size is authored or generated.
 func IsSubstantiveReview(f patterns.FitFinding) bool {
 	if f.Action != "review" || substantiveReviewWeight[f.Code] == 0 {
+		return false
+	}
+	// The word count is a proxy for "too much to read at a glance", not a
+	// measurement: the text still renders, wrapped and shrunk to the readable
+	// floor, and TEXT_BELOW_READABLE_MIN blocks where it would not stay
+	// readable. A long verbatim paragraph is advice to split, never a refusal
+	// (go-slide-creator-miavv). It keeps its score weight.
+	if isWordCountProxy(f) {
 		return false
 	}
 	if f.Code != patterns.ErrCodeTextBelowReadableMin {
@@ -732,6 +753,9 @@ func BlockingProfile(code, declaredAction string) (blocks, when string) {
 		return BlocksSometimes, "A review advisory for a run of four or five slides of one design; blocks (severity error) from six consecutive slides of one design, unless the run's charts or diagrams differ in type."
 	case patterns.ErrCodeTitleNotAction:
 		return BlocksSometimes, "Advice: an info on its slide that never blocks. Only a caller who sets max_topic_title_pct above 0 makes a share of topic titles fail the gate, unless meta.waivers names TITLE_NOT_ACTION."
+	}
+	if code == patterns.ErrCodeBodyTooLong {
+		return BlocksSometimes, "Blocks (severity error) when a pattern or a chrome band measured that the text cannot fit at its readable floor, and for more than 200 paragraphs in one placeholder. The content lint's 80-word count (fix reduce_text, max_words) is an info that never blocks: the text still renders, shrunk."
 	}
 	if substantiveReviewWeight[code] > 0 {
 		return BlocksSometimes, "Blocks (severity error) when emitted with action review, shrink_or_split or refuse; an instance emitted as info is an advisory."
