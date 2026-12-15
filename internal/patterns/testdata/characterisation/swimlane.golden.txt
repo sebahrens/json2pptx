@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
+exemplar	validate=ok expand=grid 1457fae494fac155 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 1457fae494fac155 warnings=[]
 zero-values	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 0","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false
 values-nil/validate	ERR swimlane: values must be *SwimlaneValues, got <nil>
 values-nil/expand	expand-err ERR swimlane: values must be *SwimlaneValues, got <nil>
@@ -20,14 +20,14 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR swimlane: overrides must be *SwimlaneOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR swimlane: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid e525c2f2ddfe304b warnings=[]
+cell-overrides-string/expand	grid 1457fae494fac155 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"swimlane","path":"cell_overrides[0]","code":"unknown_key","message":"swimlane: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid e525c2f2ddfe304b warnings=[]
+cell-overrides-struct/expand	grid 1457fae494fac155 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"swimlane","path":"cell_overrides[999]","code":"out_of_range","message":"swimlane: cell_overrides key 999 out of range [0,20]","fix":{"kind":"replace_value","params":{"max":20,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid e525c2f2ddfe304b warnings=[]
+cell-overrides-far-index/expand	grid 1457fae494fac155 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"swimlane","path":"cell_overrides[-1]","code":"out_of_range","message":"swimlane: cell_overrides key -1 out of range [0,20]","fix":{"kind":"replace_value","params":{"max":20,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid e525c2f2ddfe304b warnings=[]
-values.highlight/delete	validate=ok expand=grid 388b73fe8b1dedad warnings=[]
+cell-overrides-neg-index/expand	grid 1457fae494fac155 warnings=[]
+values.highlight/delete	validate=ok expand=grid 68e9dbb2397a8658 warnings=[]
 values.highlight/null	validate=ok
 values.highlight/empty-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
 values.highlight/blank-string	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
@@ -42,7 +42,7 @@ values.highlight/empty-array	validate=ok
 values.highlight/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneValues.highlight of type []int
 values.highlight/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.highlight of type []int
 values.highlight/repeat-1	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 1 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
-values.highlight/repeat-2	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
+values.highlight/repeat-2	validate=ok expand=grid 1457fae494fac155 warnings=[]
 values.highlight/repeat-3	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 3 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
 values.highlight/repeat-5	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 5 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
 values.highlight/repeat-7	validate=VE {"pattern":"swimlane","path":"highlight","code":"count_mismatch","message":"swimlane: highlight is one [lane, step] pair (both 0-based), got 7 numbers","fix":{"kind":"reshape_value","params":{"example":"[0, 0]","expected_shape":"[lane, step] of a non-empty step","path":"highlight"}}} src="" authored=false
@@ -93,8 +93,8 @@ values.lanes/empty-object	decode: json: cannot unmarshal object into Go struct f
 values.lanes/bogus-enum	decode: json: cannot unmarshal string into Go struct field SwimlaneValues.lanes of type []patterns.SwimlaneLane
 values.lanes/repeat-1	validate=VE {"pattern":"swimlane","path":"lanes","code":"min_items","message":"swimlane: lanes must contain at least 2 items, got 1","fix":{"kind":"add_items","params":{"min_items":2,"path":"lanes"}}} src="" authored=false || VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–0, got 2","fix":{"kind":"replace_value","params":{"max":0,"min":0,"path":"highlight[0]"}}} src="" authored=false
 values.lanes/repeat-2	validate=VE {"pattern":"swimlane","path":"highlight[0]","code":"out_of_range","message":"swimlane: highlight[0] must be 0–1, got 2","fix":{"kind":"replace_value","params":{"max":1,"min":0,"path":"highlight[0]"}}} src="" authored=false
-values.lanes/repeat-3	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-values.lanes/repeat-5	validate=ok expand=grid 577a91f0d37d5048 warnings=["SWIMLANE_FLOW_AMBIGUOUS: swimlane step column 0 holds a step in 2 lanes and values.flow is not set, so the arrows run down each column, top lane first, then on to the next column — which is the process only by accident; give every step its own column (empty strings elsewhere), or state the order in values.flow as [lane, step] pairs, e.g. [[0,0],[1,0],[1,1]]" "BODY_TOO_LONG: swimlane lanes[0].steps[0] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[0].steps[5] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[1].steps[1] is 33 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[3].steps[0] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[3].steps[5] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[4].steps[1] is 33 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes"]
+values.lanes/repeat-3	validate=ok expand=grid 1457fae494fac155 warnings=[]
+values.lanes/repeat-5	validate=ok expand=grid 7bb558422fc07096 warnings=["SWIMLANE_FLOW_AMBIGUOUS: swimlane step column 0 holds a step in 2 lanes and values.flow is not set, so the arrows run down each column, top lane first, then on to the next column — which is the process only by accident; give every step its own column (empty strings elsewhere), or state the order in values.flow as [lane, step] pairs, e.g. [[0,0],[1,0],[1,1]]" "BODY_TOO_LONG: swimlane lanes[0].steps[0] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[0].steps[5] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[1].steps[1] is 33 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[3].steps[0] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[3].steps[5] is 34 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes" "BODY_TOO_LONG: swimlane lanes[4].steps[1] is 33 characters; a 6-step x 5-lane grid holds about 30 per step before text shrinks below the readable minimum — shorten the step or use fewer columns/lanes"]
 values.lanes/repeat-7	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 7","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
 values.lanes/repeat-9	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
 values.lanes/repeat-13	validate=VE {"pattern":"swimlane","path":"lanes","code":"max_items","message":"swimlane: lanes must contain at most 6 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"lanes"}}} src="" authored=false
@@ -294,9 +294,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 1457fae494fac155 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 1457fae494fac155 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 1457fae494fac155 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field SwimlaneOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"swimlane","path":"overrides.header_size","code":"out_of_range","message":"swimlane: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -323,9 +323,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 1457fae494fac155 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 1457fae494fac155 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 1457fae494fac155 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"swimlane","path":"overrides.style","code":"invalid_enum","message":"swimlane: overrides.style must be one of bands, tiles; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"swimlane","path":"overrides.style","code":"invalid_enum","message":"swimlane: overrides.style must be one of bands, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.style of type string
@@ -339,50 +339,50 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field S
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field SwimlaneOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field SwimlaneOverrides.style of type string
-overrides.style/enum-bands	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
+overrides.style/enum-bands	validate=ok expand=grid 1457fae494fac155 warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid 6efdc444b55921c0 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 37ee795270cb6cfa warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 3af53684791b6049 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 315826a4e9537bf8 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 0c6ae477ec23b6b5 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 5b016e8a0c4a8fc8 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid b5454ca3577e7a92 warnings=[]
-cell-expand.all[6]	validate=ok expand=grid 7fdc04587b62d12f warnings=[]
-cell-expand.all[7]	validate=ok expand=grid 1276108df6f15242 warnings=[]
-cell-expand.all[8]	validate=ok expand=grid c59a091dc6c536be warnings=[]
-cell-expand.all[9]	validate=ok expand=grid a4006b1b1ec42514 warnings=[]
-cell-expand.all[10]	validate=ok expand=grid 445951f3f37fe83a warnings=[]
-cell-expand.all[11]	validate=ok expand=grid 4c03cb27ccc694b8 warnings=[]
-cell-expand.all[12]	validate=ok expand=grid c89d116017fb2211 warnings=[]
-cell-expand.all[13]	validate=ok expand=grid 4eb53f66f6f626fc warnings=[]
-cell-expand.bar[0]	validate=ok expand=grid 60894e6141b93d78 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid fe8f3279bab7bda9 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 315826a4e9537bf8 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 0c6ae477ec23b6b5 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 5b016e8a0c4a8fc8 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid b5454ca3577e7a92 warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid c9b10e3a693758f0 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid 0f528e1561664273 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid c59a091dc6c536be warnings=[]
-cell-expand.bar[9]	validate=ok expand=grid ae6067a0447ba0e4 warnings=[]
-cell-expand.bar[10]	validate=ok expand=grid 445951f3f37fe83a warnings=[]
-cell-expand.bar[11]	validate=ok expand=grid 4c03cb27ccc694b8 warnings=[]
-cell-expand.bar[12]	validate=ok expand=grid e102af209dfcab3e warnings=[]
-cell-expand.bar[13]	validate=ok expand=grid 4eb53f66f6f626fc warnings=[]
-cell-expand.text[0]	validate=ok expand=grid 72cca773ff2a972c warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 6738c188d22e74af warnings=[]
-cell-expand.text[2]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[3]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[4]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[5]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[6]	validate=ok expand=grid 4617e73fe3438d6b warnings=[]
-cell-expand.text[7]	validate=ok expand=grid 51b7be25e43b9811 warnings=[]
-cell-expand.text[8]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[9]	validate=ok expand=grid 740c248c34bf9af6 warnings=[]
-cell-expand.text[10]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[11]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
-cell-expand.text[12]	validate=ok expand=grid abaf14fad040ae05 warnings=[]
-cell-expand.text[13]	validate=ok expand=grid e525c2f2ddfe304b warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 521103e215d985b1 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 4294d1bc29c51184 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 778ebfbba6ea2b58 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 1fc56c59d3cc8666 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid a51b1a37a994d9ca warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 52e20b27b3a47fa8 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid e27c8115796b8c7a warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 10755757d7c8d1ac warnings=[]
+cell-expand.all[8]	validate=ok expand=grid 00e317bdd8d77d88 warnings=[]
+cell-expand.all[9]	validate=ok expand=grid 7b859d2cde012ac1 warnings=[]
+cell-expand.all[10]	validate=ok expand=grid ed1fe93795220db5 warnings=[]
+cell-expand.all[11]	validate=ok expand=grid a02ecf1262b84840 warnings=[]
+cell-expand.all[12]	validate=ok expand=grid a3a1f47bd0b1a662 warnings=[]
+cell-expand.all[13]	validate=ok expand=grid 7599cb60743948d8 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 8747310284bcca02 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 9cde1cb6f1f05ed6 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 778ebfbba6ea2b58 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 1fc56c59d3cc8666 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid a51b1a37a994d9ca warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 52e20b27b3a47fa8 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 1dc2f1d96bb5b5c8 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid 6bd60e497883e0e5 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 00e317bdd8d77d88 warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid f88dd28017437801 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid ed1fe93795220db5 warnings=[]
+cell-expand.bar[11]	validate=ok expand=grid a02ecf1262b84840 warnings=[]
+cell-expand.bar[12]	validate=ok expand=grid b843481e035e4c59 warnings=[]
+cell-expand.bar[13]	validate=ok expand=grid 7599cb60743948d8 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 1e95a114857b36fb warnings=[]
+cell-expand.text[1]	validate=ok expand=grid aa3c3260e9bfce40 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 7c61dbf0512c25c1 warnings=[]
+cell-expand.text[7]	validate=ok expand=grid cdfc0f9bebd2573a warnings=[]
+cell-expand.text[8]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[9]	validate=ok expand=grid 30e2d76cd258b5c4 warnings=[]
+cell-expand.text[10]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[11]	validate=ok expand=grid 1457fae494fac155 warnings=[]
+cell-expand.text[12]	validate=ok expand=grid c571612163af70d1 warnings=[]
+cell-expand.text[13]	validate=ok expand=grid 1457fae494fac155 warnings=[]
 overrides-expand.accent/true	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
 overrides-expand.accent/false	decode: json: cannot unmarshal bool into Go struct field SwimlaneOverrides.TextOverrides.accent of type string
 overrides-expand.accent/num-one	decode: json: cannot unmarshal number into Go struct field SwimlaneOverrides.TextOverrides.accent of type string

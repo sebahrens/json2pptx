@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 85c7ed7fcfa3d949
-exemplar+empty-overrides	validate=ok expand=grid 85c7ed7fcfa3d949
+exemplar	validate=ok expand=grid 515f8ab280a75057
+exemplar+empty-overrides	validate=ok expand=grid 515f8ab280a75057
 zero-values	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values': missing property 'entries'"} src="" authored=false
 values-nil/validate	ERR sources-list: values must be an object
 values-nil/expand	expand-err ERR sources-list: values must be an object
@@ -46,10 +46,10 @@ values.entries/repeat-2	validate=VE {"pattern":"sources-list","path":"values","c
 values.entries/repeat-3	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries': minItems: got 3, want 4"} src="" authored=false
 values.entries/repeat-5	validate=ok expand=grid 0fc5d0ce2265f953
 values.entries/repeat-7	validate=ok expand=grid 6c5c727c39e212e4
-values.entries/repeat-9	validate=ok expand=grid f8f8a494e7258a4a
-values.entries/repeat-13	validate=ok expand=grid 6461899654d26e74
+values.entries/repeat-9	validate=ok expand=grid 408269d9d5d5bc31
+values.entries/repeat-13	validate=ok expand=grid 2122043d94b220ac
 values.entries/repeat-25	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries': maxItems: got 25, want 16"} src="" authored=false
-values.entries[0]/delete	validate=ok expand=grid 0f3b8c905c07806c
+values.entries[0]/delete	validate=ok expand=grid ecb7379592ccbdad
 values.entries[0]/null	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/0': got null, want object"} src="" authored=false
 values.entries[0]/empty-string	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/0': got string, want object"} src="" authored=false
 values.entries[0]/blank-string	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/0': got string, want object"} src="" authored=false
@@ -77,7 +77,7 @@ values.entries[0].text/bool	validate=VE {"pattern":"sources-list","path":"values
 values.entries[0].text/empty-array	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/0/text': got array, want string"} src="" authored=false
 values.entries[0].text/empty-object	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/0/text': got object, want string"} src="" authored=false
 values.entries[0].text/bogus-enum	validate=ok
-values.entries[1]/delete	validate=ok expand=grid a2ce9f57a806be9c
+values.entries[1]/delete	validate=ok expand=grid dc8302aa0c934d6a
 values.entries[1]/null	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/1': got null, want object"} src="" authored=false
 values.entries[1]/empty-string	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/1': got string, want object"} src="" authored=false
 values.entries[1]/blank-string	validate=VE {"pattern":"sources-list","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/sources-list#'\n- at '/values/entries/1': got string, want object"} src="" authored=false

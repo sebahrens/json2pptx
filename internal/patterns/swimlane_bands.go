@@ -33,7 +33,7 @@ const (
 	// swimlaneBandTileShare is the share of its lane a step takes: the band
 	// already says which lane a step is in, so a step needs less air around
 	// it than a tile between two rules did.
-	swimlaneBandTileShare = 0.8
+	swimlaneBandTileShare = 0.88
 	// swimlaneTabPointPt is the depth of the actor tab's point.
 	swimlaneTabPointPt = 10.0
 	// A step's point is swimlaneStepPointFrac of the tile height, between

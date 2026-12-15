@@ -146,6 +146,11 @@ const (
 	cfeMinWidthPt  = 2*cfeMinSidePt + 2*(ringNumberColPt+cfeMinLabelPt)
 	cfeMinHeightPt = cfeMinSidePt
 
+	// A zone short for its width lets the lobes grow to cfeGrowFrac of its
+	// height by narrowing the label columns to cfeGrowLabelPt.
+	cfeGrowFrac    = 0.6
+	cfeGrowLabelPt = 110.0
+
 	// The crossing. An arm is as wide as the band. It starts cfeArmLapFrac
 	// of a side inside its segment (drawn under it, in the same fill) — or,
 	// when that segment has a colour of its own, cfeArmGapDeg of arc past its
@@ -441,9 +446,21 @@ func cfeMeasure(ctx ExpandContext, v *CycleFigureEightValues, ovr *CycleFigureEi
 	if full < cfeMinSidePt {
 		full = cfeMinSidePt
 	}
+	crv := &CycleRingValues{Phases: v.Phases}
+	// A zone much taller than wide (a rail layout) leaves the lobes a strip
+	// of its height. The label columns then give up to cfeGrowReservePt of
+	// their width for lobes that fill cfeGrowFrac of the height, when every
+	// label still holds its words whole at that width.
+	if full < cfeGrowFrac*h {
+		grown := math.Min(cfeGrowFrac*h, (w-2*(ringNumberColPt+cfeGrowLabelPt))/2)
+		if grown > full+1 {
+			if lay, err := cfePlace(ctx, v, ovr, base, grown); err == nil && cycleRingOutsideRows(ctx, crv, &lay.cycleRingLayout, sizes) {
+				return lay, nil
+			}
+		}
+	}
 	// When the label rows do not fit beside the lobes even at the 12pt floor,
 	// the lobes give up to cycleRingMaxShrink of their side to the columns.
-	crv := &CycleRingValues{Phases: v.Phases}
 	var first cfeLayout
 	var held *cfeLayout
 	for step := 0; step <= cycleRingShrinkSteps; step++ {

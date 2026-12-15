@@ -4,8 +4,8 @@
   "columns": 3,
   "rows": [
     {
-      "min_height": 86,
-      "max_height": 86,
+      "min_height": 100,
+      "max_height": 100,
       "cells": [
         {
           "fit": "contain",

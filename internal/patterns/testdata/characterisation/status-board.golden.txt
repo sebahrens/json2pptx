@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 4b18c1a236ee754d
-exemplar+empty-overrides	validate=ok expand=grid 4b18c1a236ee754d
+exemplar	validate=ok expand=grid b8a6ecad161a210b
+exemplar+empty-overrides	validate=ok expand=grid b8a6ecad161a210b
 zero-values	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values': missing properties 'columns', 'rows'"} src="" authored=false
 values-nil/validate	ERR status-board: values must be an object
 values-nil/expand	expand-err ERR status-board: values must be an object
@@ -43,7 +43,7 @@ values.columns/empty-object	validate=VE {"pattern":"status-board","path":"values
 values.columns/bogus-enum	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/columns': got string, want array"} src="" authored=false
 values.columns/repeat-1	validate=ERR status-board rows[0].statuses requires one status per column
 values.columns/repeat-2	validate=ERR status-board rows[0].statuses requires one status per column
-values.columns/repeat-3	validate=ok expand=grid 4b18c1a236ee754d
+values.columns/repeat-3	validate=ok expand=grid b8a6ecad161a210b
 values.columns/repeat-5	validate=ERR status-board rows[0].statuses requires one status per column
 values.columns/repeat-7	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/columns': maxItems: got 7, want 5"} src="" authored=false
 values.columns/repeat-9	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/columns': maxItems: got 9, want 5"} src="" authored=false
@@ -93,13 +93,13 @@ values.rows/empty-object	validate=VE {"pattern":"status-board","path":"values","
 values.rows/bogus-enum	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows': got string, want array"} src="" authored=false
 values.rows/repeat-1	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows': minItems: got 1, want 3"} src="" authored=false
 values.rows/repeat-2	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows': minItems: got 2, want 3"} src="" authored=false
-values.rows/repeat-3	validate=ok expand=grid 1bdda20fcda5d938
-values.rows/repeat-5	validate=ok expand=grid 1cf14bfe5c1c1ccd
-values.rows/repeat-7	validate=ok expand=grid 8bb44eac9e3c0acf
-values.rows/repeat-9	validate=ok expand=grid 135e888d021c61f4
+values.rows/repeat-3	validate=ok expand=grid 6a4f64b5cc223747
+values.rows/repeat-5	validate=ok expand=grid 7a74fee82d594ab2
+values.rows/repeat-7	validate=ok expand=grid 9051ce4558186df3
+values.rows/repeat-9	validate=ok expand=grid aaa7c4af79087b92
 values.rows/repeat-13	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows': maxItems: got 13, want 10"} src="" authored=false
 values.rows/repeat-25	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows': maxItems: got 25, want 10"} src="" authored=false
-values.rows[0]/delete	validate=ok expand=grid a13698f63f4d67f9
+values.rows[0]/delete	validate=ok expand=grid 123b802688dfa6ee
 values.rows[0]/null	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/0': got null, want object"} src="" authored=false
 values.rows[0]/empty-string	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/0': got string, want object"} src="" authored=false
 values.rows[0]/blank-string	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/0': got string, want object"} src="" authored=false
@@ -205,7 +205,7 @@ values.rows[0].workstream/bool	validate=VE {"pattern":"status-board","path":"val
 values.rows[0].workstream/empty-array	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/0/workstream': got array, want string"} src="" authored=false
 values.rows[0].workstream/empty-object	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/0/workstream': got object, want string"} src="" authored=false
 values.rows[0].workstream/bogus-enum	validate=ok
-values.rows[1]/delete	validate=ok expand=grid 6fac1e4d279c33b4
+values.rows[1]/delete	validate=ok expand=grid fff0c6a614bfe14d
 values.rows[1]/null	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/1': got null, want object"} src="" authored=false
 values.rows[1]/empty-string	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/1': got string, want object"} src="" authored=false
 values.rows[1]/blank-string	validate=VE {"pattern":"status-board","path":"values","code":"invalid_shape","message":"jsonschema validation failed with 'https://json2pptx.local/status-board#'\n- at '/values/rows/1': got string, want object"} src="" authored=false

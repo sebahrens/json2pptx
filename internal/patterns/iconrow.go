@@ -317,9 +317,9 @@ const (
 	// iconRowOpenIconFrac is the icon height's share of the content-area
 	// height, so the icons grow with the slide instead of staying a fixed
 	// small glyph; iconRowOpenIconMinPt / MaxPt bound it.
-	iconRowOpenIconFrac  = 0.26
+	iconRowOpenIconFrac  = 0.30
 	iconRowOpenIconMinPt = 40.0
-	iconRowOpenIconMaxPt = 88.0
+	iconRowOpenIconMaxPt = 112.0
 	// iconRowOpenIconWidthFrac keeps an icon inside its column on narrow rows.
 	iconRowOpenIconWidthFrac = 0.5
 	// iconRowOpenRowGapPt separates the icon row from the caption row; the
