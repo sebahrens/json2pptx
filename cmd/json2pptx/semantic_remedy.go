@@ -374,7 +374,6 @@ type remedyTarget struct {
 	editPath string // the field to rewrite when it is not path
 	raw      map[string]any
 	members  []diagMember
-	fallback []any
 	blocking bool
 	// fit says the finding measures the rendered slide.
 	fit bool
@@ -942,8 +941,6 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 		_, t.raw = findingFixParams(f.Remediation)
 		t.path, _ = f.Evidence["path"].(string)
 		t.editPath, _ = f.Evidence[editPathDetail].(string)
-		t.fallback, _ = f.Evidence[compositionPatchDetail].([]any)
-		delete(f.Evidence, compositionPatchDetail)
 		delete(f.Evidence, editPathDetail)
 		// The fit action is the raw surfaces' grading; here severity and blocking
 		// say whether the finding stops the deck.
@@ -952,9 +949,6 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 		if source != nil {
 			t.members = source.members
 			t.fit = t.fit || source.Action != ""
-			if len(t.fallback) == 0 {
-				t.fallback = source.fallbackPatch
-			}
 		}
 		if f.NextToolCall != nil && (t.code == string(diagnostics.CodeSemanticUnknownKind) || t.code == string(diagnostics.CodeTemplateNotFound)) {
 			// A discovery call the finding already names.
@@ -1023,7 +1017,7 @@ func (rc *remedyContext) remedyDiagnostics(ds []semanticDiagnostic) {
 	targets := make([]*remedyTarget, len(ds))
 	for i := range ds {
 		d := &ds[i]
-		t := &remedyTarget{code: d.Code, hintCode: d.Code, path: d.SemanticPath, members: d.members, fallback: d.fallbackPatch,
+		t := &remedyTarget{code: d.Code, hintCode: d.Code, path: d.SemanticPath, members: d.members,
 			blocking: diagnosticBlocks(*d), fit: d.Action != ""}
 		t.raw = map[string]any{}
 		if d.diag != nil {
@@ -1033,9 +1027,6 @@ func (rc *remedyContext) remedyDiagnostics(ds []semanticDiagnostic) {
 				}
 			}
 			t.editPath, _ = d.diag.Details[editPathDetail].(string)
-			if len(t.fallback) == 0 {
-				t.fallback, _ = d.diag.Details[compositionPatchDetail].([]any)
-			}
 		}
 		if d.RecommendedEdit != nil {
 			for k, v := range d.RecommendedEdit.Params {

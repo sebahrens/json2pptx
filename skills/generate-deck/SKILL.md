@@ -19,14 +19,13 @@ Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-temp
 **Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs to --output), then make one full-deck pass over the revision you ship.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
-titles first, full-sentence action titles (in title budget, with number),
+titles first, full-sentence action titles (two lines at most, with number),
 one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
-message → visual table. `score_deck`'s gate enforces the storyline
+message → visual table. `score_deck` flags storyline faults
 (`takeaway_missing`, `TITLE_NOT_ACTION`, `NO_EXECUTIVE_SUMMARY`,
 `CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`:
-[FINDINGS.md](FINDINGS.md)). A deck that passes every gate with topic titles
-is not finished. Back matter: `sections[].appendix: true` or raw
+[FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `sections[].appendix: true` or raw
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
@@ -46,12 +45,11 @@ Default for content-bearing decks: author real content as a DeckSpec; call `list
 
 A **DeckSpec** uses `meta` and `slides[].kind`, or chaptered `structure`.
 `get_started(task:"brief")` returns the `sequence` and callable `hidden_tools`. `plan_deck` with
-`format:"deckspec"` drafts the storyline. Use `list_deck_archetypes` and
-`explain_deck_spec` to plan its structure and check its rhythm.
-`list_slide_kinds` lists the kinds;
-`kinds:[chosen]` returns their copy-ready examples, `fields` their
-signatures and text budgets (DECKSPEC.md) and `preview: true` each example
-as a rendered image. Then call `validate_deck_spec`,
+`format:"deckspec"` drafts the storyline. `list_deck_archetypes` and
+`explain_deck_spec` plan its structure and check its rhythm.
+`list_slide_kinds` lists kinds; `kinds:[chosen]` returns copy-ready
+examples, `fields` signatures and text budgets (DECKSPEC.md), `preview: true`
+each example as an image. Then call `validate_deck_spec`,
 `render_deck_spec`, `render_deck_thumbnails`, and `submit_visual_review`.
 Edit the spec at a finding's `path`, send a `patch_verified` `next_tool_call`
 as given, and repeat ([FINDINGS.md](FINDINGS.md)). For a specific template page, kind `layout_page`; to steer kinds, `meta.layout_map` (`[]` keeps synthesized pages; WORKFLOW.md). For a visual no kind

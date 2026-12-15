@@ -96,10 +96,6 @@ func generatedCellSemanticPath(ir *semantic.DeckIR, f patterns.FitFinding) strin
 	return semanticFieldForText(ir, slidepath.SlideIndex(f.Path), text)
 }
 
-// compositionPatchDetail is the Details / evidence key a validate diagnostic
-// uses to hand semanticizeFinding its composition-switch fallback patch.
-const compositionPatchDetail = "composition_patch"
-
 // editPathDetail is the Details / evidence key naming the DeckSpec field the
 // repair edits when it differs from the field whose text is too small: in a
 // shared cell, shortening the body is what lifts a 12-char eyebrow back to
