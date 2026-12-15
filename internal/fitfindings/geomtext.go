@@ -62,7 +62,7 @@ func (m *GeomMeasurer) WidestWord(t GeomText) (string, float64, float64) {
 // text block's width (widest line) and height in points.
 func (m *GeomMeasurer) TextBlockPt(t GeomText, availPt float64) (float64, float64) {
 	var blockW, blockH float64
-	for _, p := range t.Paragraphs {
+	for i, p := range t.Paragraphs {
 		space := m.WidthPt(" ", p.SizePt, p.Bold)
 		lines, lineW := 1, 0.0
 		for _, w := range strings.Fields(p.Text) {
@@ -80,6 +80,9 @@ func (m *GeomMeasurer) TextBlockPt(t GeomText, availPt float64) (float64, float6
 		}
 		blockW = math.Max(blockW, math.Min(lineW, availPt))
 		blockH += float64(lines) * p.SizePt * GeometryLineHeight
+		if i < len(t.Paragraphs)-1 {
+			blockH += p.SpaceAfterPt
+		}
 	}
 	return blockW, blockH
 }
@@ -142,7 +145,7 @@ func ParseGeomText(raw json.RawMessage) GeomText {
 		// The writer's own resolution: uniform margin unless authored.
 		t.Body, t.Insets = tb, tb.Insets
 	}
-	add := func(content string, size float64, bold bool) {
+	add := func(content string, size float64, bold bool, spaceAfter float64) {
 		size = shapegrid.EffectiveTextSizePtAt(size, t.Frame)
 		if size <= 0 {
 			size = shapeDefaultTextPt * t.Frame
@@ -150,13 +153,13 @@ func ParseGeomText(raw json.RawMessage) GeomText {
 		for _, line := range strings.Split(content, "\n") {
 			line = strings.TrimSpace(inlineTagRe.ReplaceAllString(strings.NewReplacer("**", "", "__", "").Replace(line), ""))
 			if line != "" {
-				t.Paragraphs = append(t.Paragraphs, GeomParagraph{Text: line, SizePt: size, Bold: bold})
+				t.Paragraphs = append(t.Paragraphs, GeomParagraph{Text: line, SizePt: size, Bold: bold, SpaceAfterPt: spaceAfter})
 			}
 		}
 	}
 	var s string
 	if json.Unmarshal(raw, &s) == nil {
-		add(s, 0, false)
+		add(s, 0, false, 0)
 		return t
 	}
 	var obj struct {
@@ -167,9 +170,10 @@ func ParseGeomText(raw json.RawMessage) GeomText {
 		VerticalAlign string  `json:"vertical_align"`
 		Vert          string  `json:"vert"`
 		Paragraphs    []struct {
-			Content string  `json:"content"`
-			Size    float64 `json:"size"`
-			Bold    bool    `json:"bold"`
+			Content    string  `json:"content"`
+			Size       float64 `json:"size"`
+			Bold       bool    `json:"bold"`
+			SpaceAfter float64 `json:"space_after"`
 		} `json:"paragraphs"`
 	}
 	if json.Unmarshal(raw, &obj) != nil {
@@ -178,11 +182,11 @@ func ParseGeomText(raw json.RawMessage) GeomText {
 	t.Align, t.VAlign, t.Vert = obj.Align, obj.VerticalAlign, obj.Vert
 	if len(obj.Paragraphs) > 0 {
 		for _, p := range obj.Paragraphs {
-			add(p.Content, p.Size, p.Bold)
+			add(p.Content, p.Size, p.Bold, p.SpaceAfter)
 		}
 		return t
 	}
-	add(obj.Content, obj.Size, obj.Bold)
+	add(obj.Content, obj.Size, obj.Bold, 0)
 	return t
 }
 
@@ -231,6 +235,8 @@ type GeomParagraph struct {
 	Bold   bool
 	// TrackingPt is the letter spacing (spc) added after every character.
 	TrackingPt float64
+	// SpaceAfterPt is the space below the paragraph (space_after).
+	SpaceAfterPt float64
 }
 
 // GeomText is the parsed text of a shape cell.
