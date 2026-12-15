@@ -125,7 +125,7 @@ func TestKPIContainerKeptForIconsAndSemanticAccents(t *testing.T) {
 
 func TestKPIStyleIsValidated(t *testing.T) {
 	nup, _ := Default().Get("kpi-3up")
-	for style, ok := range map[string]bool{"": true, "open": true, "tiles": true, "tinted": false, "solid": false, "cards": false} {
+	for style, ok := range map[string]bool{"": true, "open": true, "tiles": true, "tinted": false, "solid": false, "pills": false} {
 		err := nup.Validate(plainKPIs(3), &KPIOverrides{Style: style}, nil)
 		if (err == nil) != ok {
 			t.Errorf("kpi-3up style %q: err = %v, want ok=%v", style, err, ok)

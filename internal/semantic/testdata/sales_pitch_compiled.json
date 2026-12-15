@@ -154,7 +154,8 @@
         ],
         "overrides": {
           "big_size": 44,
-          "small_size": 18
+          "small_size": 18,
+          "style": "cards"
         }
       },
       "source": "Illustrative — Acme customer benchmark, 2025 (n = 42 deployments)",

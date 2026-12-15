@@ -1,0 +1,91 @@
+package patterns
+
+import (
+	"encoding/json"
+	"math"
+	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
+)
+
+type kpiCardPara struct {
+	Content    string  `json:"content"`
+	Size       float64 `json:"size"`
+	SpaceAfter float64 `json:"space_after"`
+}
+
+func kpiCardParas(t *testing.T, cell *jsonschema.GridCellInput) ([]kpiCardPara, float64) {
+	t.Helper()
+	var txt struct {
+		Paragraphs []kpiCardPara `json:"paragraphs"`
+		InsetTop   float64       `json:"inset_top"`
+	}
+	if err := json.Unmarshal(cell.Shape.Text, &txt); err != nil {
+		t.Fatalf("cell text: %v", err)
+	}
+	return txt.Paragraphs, txt.InsetTop
+}
+
+// W23FILL2 decision B: a KPI row styled "cards" carries the content area. The
+// cards are taller than the hugging tiles, peers share one value offset (one
+// baseline), and a comparator is anchored to the card's foot by the air under
+// its caption; no line is set under the 12pt floor.
+func TestKPICardsCarryTheZone(t *testing.T) {
+	ctx := kpiThemeCtx()
+	cells := KPINupValues{
+		{Big: "Below EUR 0.90", Small: "Cost per line", Comparator: "FY25: EUR 1.21"},
+		{Big: "Above 97%", Small: "On-time dispatch for three consecutive months", Comparator: "FY25 network: 91.4%"},
+		{Big: "Zero", Small: "Lost-time incidents"},
+	}
+	tiles := expandFor(t, "kpi-3up", ctx, &cells, &KPIOverrides{Style: "tiles", BigSize: 44, SmallSize: 18})
+	cards := expandFor(t, "kpi-3up", ctx, &cells, &KPIOverrides{Style: "cards", BigSize: 44, SmallSize: 18})
+
+	if got, base := cards.Rows[0].MaxHeight, tiles.Rows[0].MaxHeight; got <= base*1.3 {
+		t.Fatalf("card row is %.0fpt, hugging tiles are %.0fpt: the cards do not carry the zone", got, base)
+	}
+	var tops []float64
+	for i, c := range cards.Rows[0].Cells {
+		paras, top := kpiCardParas(t, c)
+		tops = append(tops, top)
+		for _, p := range paras {
+			if p.Size < 12 {
+				t.Errorf("card %d: line %q is %.0fpt, under the 12pt floor", i, p.Content, p.Size)
+			}
+		}
+		last := paras[len(paras)-1]
+		hasContext := i < 2
+		if hasContext && last.Content == cells[i].Comparator {
+			if before := paras[len(paras)-2]; before.SpaceAfter <= 0 {
+				t.Errorf("card %d: the comparator is not anchored to the foot (no air under the caption)", i)
+			}
+		}
+		if !hasContext {
+			for _, p := range paras {
+				if p.SpaceAfter != 0 {
+					t.Errorf("card %d has no context line yet carries %.0fpt of air", i, p.SpaceAfter)
+				}
+			}
+		}
+	}
+	for i := 1; i < len(tops); i++ {
+		if math.Abs(tops[i]-tops[0]) > 0.01 {
+			t.Errorf("values start at different heights: %v", tops)
+		}
+	}
+	if tops[0] < 20 {
+		t.Errorf("the value starts %.0fpt down a %.0fpt card: not spread over it", tops[0], cards.Rows[0].MaxHeight)
+	}
+}
+
+// A cell with an icon keeps the hugging tiles: cards are for plain value and
+// caption cells.
+func TestKPICardsFallBackForIcons(t *testing.T) {
+	ctx := kpiThemeCtx()
+	cells := plainKPIs(3)
+	(*cells)[0].Icon = &IconRef{Name: "star"}
+	tiles := expandFor(t, "kpi-3up", ctx, cells, &KPIOverrides{Style: "tiles"})
+	cards := expandFor(t, "kpi-3up", ctx, cells, &KPIOverrides{Style: "cards"})
+	if cards.Rows[0].MaxHeight != tiles.Rows[0].MaxHeight {
+		t.Errorf("a row with an icon is %.0fpt as cards and %.0fpt as tiles", cards.Rows[0].MaxHeight, tiles.Rows[0].MaxHeight)
+	}
+}
