@@ -223,7 +223,7 @@ func kpiCells(body map[string]any) ([]kpiCell, string) {
 				small, comparator = caption, cmp
 			}
 		}
-		out = append(out,kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator})
+		out = append(out, kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator})
 	}
 	return out, field
 }
