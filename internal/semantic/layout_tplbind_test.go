@@ -63,6 +63,30 @@ func TestCoverRefusalNamesWhatTheLayoutLacks(t *testing.T) {
 	}
 }
 
+// A drawn kind may sit on a layout of artwork only when the author names it
+// (go-slide-creator-5qkqm): the table is drawn in the safe area and the title
+// becomes the canvas headline text box instead of being refused or dropped.
+func TestDrawnKindBindsPlaceholderlessLayoutWithHeadline(t *testing.T) {
+	a := coverFixture()
+	input, result := compileOne(t, KindTable, map[string]any{
+		"title": "Priorities by audience", "layout": "Intro Art Light",
+		"headers": []any{"Audience", "Priority"},
+		"rows":    []any{[]any{"Legislators", "High"}, []any{"Educators", "Medium"}},
+	})
+	if BindNamedLayouts(result, input, a) != 1 || input.Slides[0].LayoutID != "slideLayout3" {
+		t.Fatalf("table not on the named artwork layout: %q; %+v", input.Slides[0].LayoutID, result.Diagnostics)
+	}
+	sl := input.Slides[0]
+	if sl.Headline != "Priorities by audience" {
+		t.Errorf("headline = %q, want the slide title", sl.Headline)
+	}
+	for _, c := range sl.Content {
+		if c.PlaceholderID == "title" {
+			t.Errorf("a title placeholder item stays on a layout without one: %+v", c)
+		}
+	}
+}
+
 // image_case: the slide's story fits the body frame of a 50/50 layout; the
 // character estimate (40% of the frame's glyph capacity) must not refuse it.
 func TestImageCaseBindsFiftyFiftyLayoutByMeasuredFrame(t *testing.T) {

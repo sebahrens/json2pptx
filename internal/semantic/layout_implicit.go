@@ -748,6 +748,12 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		}
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
+		if !coverFamily(si.Kind) && template.IsTrueBlankLayout(lm) {
+			// A page of artwork with no placeholders: the title is the canvas
+			// headline text box and the kind draws below it (go-slide-creator-5qkqm).
+			sl.Headline = si.Title
+			sl.Content = withoutTitleContent(sl.Content)
+		}
 		if coverFamily(si.Kind) && titlePlaceholder(lm) == nil {
 			if dropped := placeCoverInStatics(sl, lm); len(dropped) > 0 {
 				result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
@@ -1052,6 +1058,11 @@ func hostableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, 
 		// Photos are optional: a picture placeholder the slide has no photo for
 		// is left empty (the generator drops it, the layout's art stays).
 		s.image = 0
+	}
+	if s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0 && !coverFamily(kind) {
+		// An author-named layout of artwork only: the kind draws everything on
+		// the slide's safe area (go-slide-creator-5qkqm).
+		return true, ""
 	}
 	if s.title == 0 && len(s.bodies)+s.badges > 0 && !slideHasTitle(sl) {
 		// A slide with no title does not need a title placeholder.
