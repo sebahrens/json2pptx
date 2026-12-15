@@ -26,6 +26,11 @@ var exampleTemplateOwnedCodes = map[string]bool{
 	"INPUT.SIBLING_SIZE_MISMATCH":       true,
 	"INPUT.contrast_autofixed":          true,
 	"INPUT.TEXT_SIZE_NORMALIZED_NOTICE": true,
+	// Announces that the template has its own layout for the kind's role (a
+	// quote card), the engine's default routing, not a defect of the example.
+	"INPUT.SEMANTIC_LAYOUT_ROUTE": true,
+	// Names the fonts this host lacks (a Mac without Gill Sans), not the slide.
+	"INPUT.FONT_SUBSTITUTED_IN_PREVIEW": true,
 }
 
 // TestListSlideKindsExamplesRaiseNoFindings holds every example list_slide_kinds

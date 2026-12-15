@@ -102,6 +102,9 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 		return 0, nil
 	}
 	effective := AuthoredTitlePlaceholder(ph, item)
+	// A rail title (a box taller than wide) holds a word or two per line, so a
+	// one-word last line is its ordinary shape, not an orphan to repair.
+	railTitle := ph.Bounds.Width > 0 && ph.Bounds.Height > ph.Bounds.Width
 	measurement := MeasureTitleInPlaceholder(text, effective)
 	size := float64(measurement.RenderedSizeHPt(effective.FontSize)) / 100
 	m := NewGeomMeasurer(&types.ThemeInfo{BodyFont: ph.FontFamily})
@@ -133,7 +136,7 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 			}
 		}
 	}
-	if reason == "" {
+	if reason == "" || (railTitle && reason == "A heading ends with one word on its final line") {
 		return size, nil
 	}
 	hint := reason + "; rewrite the title or keep number/unit pairs together with a non-breaking space."
