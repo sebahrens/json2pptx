@@ -14,6 +14,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
+	"github.com/sebahrens/json2pptx/internal/textfit"
 )
 
 // A divider title whose face is host-dependent (a designer template's Lora in
@@ -127,6 +128,31 @@ func TestRailDividerRenderedLineBoundaries(t *testing.T) {
 				t.Errorf("rendered divider lines do not keep %s on one line:\n%s", word, text)
 			}
 		})
+	}
+}
+
+// A renderer without the designer face (CI's LibreOffice has no Lora) draws the
+// divider title in a wider stand-in, up to 16% wider than its metrics: "before"
+// fitted the 1.6in rail by 1.5pt and wrapped as "befor" / "e". The floor holds
+// the size, so the title's side insets give the room: the written text area
+// must hold the widest word in Liberation Sans Bold with StandInWordFitSlack.
+func TestRailDividerTextAreaHoldsStandInWord(t *testing.T) {
+	out, _ := generateRailDivider(t, "Prove the model before scale")
+	slide := testutil.ReadZipEntryString(t, out, "ppt/slides/slide1.xml")
+	titleXML := slide[:strings.Index(slide, `name="Section Number"`)]
+	m := regexp.MustCompile(`<a:bodyPr[^>]*\blIns="(\d+)"[^>]*\brIns="(\d+)"`).FindStringSubmatch(titleXML)
+	if m == nil {
+		t.Fatalf("divider title keeps the default insets although the stand-in word needs more room:\n%s", titleXML)
+	}
+	l, _ := strconv.Atoi(m[1])
+	r, _ := strconv.Atoi(m[2])
+	raw, err := textfit.MeasureStyledLineWidth("before", "Liberation Sans", 28, true)
+	if err != nil {
+		t.Skip("no measurement font")
+	}
+	need := int(float64(raw) * pptx.StandInWordFitSlack)
+	if got := 1463040 - l - r; got < need {
+		t.Errorf("text area %d EMU < stand-in need %d EMU for \"before\"", got, need)
 	}
 }
 

@@ -345,9 +345,57 @@ func fitTitleShape(shape *shapeXML, params textfit.Params, result textfit.FitRes
 		// Keep the measured font size stable across renderers. A bare
 		// normAutofit can silently shrink below the floor on re-open.
 		bp.Inner += `<a:noAutofit/>`
+		widenInsetsForStandIn(shape, params, result, texts, cfg)
 	} else {
 		bp.Inner += `<a:normAutofit/>`
 	}
+}
+
+// widenInsetsForStandIn gives a divider title's widest word the room it needs
+// in the Liberation Sans stand-in. The word is measured in the template's own
+// face, but a renderer without that face (CI's LibreOffice has no Lora) draws a
+// wider one, and a word that just fits the narrow rail box in the face wrapped
+// as "befor" / "e" there. The size is already at its floor, so the side insets
+// give the room instead: both shrink, to nothing at most, until the stand-in
+// word plus StandInWordFitSlack fits one line (LibreOffice 24.2 draws it up to
+// 16% wider than its font metrics, hinted at a coarse reference). A box that already holds it is left
+// alone.
+func widenInsetsForStandIn(shape *shapeXML, p textfit.Params, res textfit.FitResult, texts []string, cfg *autofitConfig) {
+	bp := shape.TextBody.BodyProperties
+	if bp == nil || p.FontSizeHPt <= 0 || p.WidthEMU <= 0 {
+		return
+	}
+	hpt := p.FontSizeHPt
+	if res.FontScale > 0 {
+		hpt = scaleHPt(hpt, res.FontScale)
+	}
+	ws := sectionTitleWordStyleFor(shape, cfg)
+	text := strings.Join(texts, " ")
+	if ws.caps {
+		text = strings.ToUpper(text)
+	}
+	var need int64
+	for _, w := range wholeWords(text, ws) {
+		raw, err := textfit.MeasureStyledLineWidth(w, "Liberation Sans", float64(hpt)/100, ws.bold)
+		if err != nil {
+			continue
+		}
+		raw += int64(len([]rune(w))*max(ws.spcHPt, 0)) * 127
+		need = max(need, int64(math.Ceil(float64(raw)*pptx.StandInWordFitSlack)))
+	}
+	left, right := int64(91440), int64(91440)
+	if bp.LIns != nil {
+		left = *bp.LIns
+	}
+	if bp.RIns != nil {
+		right = *bp.RIns
+	}
+	if need <= 0 || p.WidthEMU-left-right >= need {
+		return
+	}
+	each := max((p.WidthEMU-need)/2, 0)
+	each = min(each, left, right)
+	bp.LIns, bp.RIns = &each, &each
 }
 
 // letterSpacingRegexp finds the first spc (character spacing) attribute in a
