@@ -129,7 +129,7 @@ one placeholder); `fix.params.options` lists the remedies (`split_slide`,
 `choose_layout`, `retarget_placeholder`, `merge_blocks`). `box_too_narrow`
 (a chip narrower than a word): the block moves to a box that holds it
 (`placeholder_remapped`), else a blocking warning. `no_picture_slot`: no
-picture layout (non-blocking; use `image_hero`/`image_case`). Words break only after
+picture layout (non-blocking; try `image_hero`). Words break only after
 `-` or `/`; one too wide at the floor is `placeholder_overflow`. Charts and
 diagrams share the native 12pt (`present`) floor at their placed size: a
 crowded diagram shows `diagram.text_overlap` instead of shrinking, and text
