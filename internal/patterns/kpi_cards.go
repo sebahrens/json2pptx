@@ -4,24 +4,24 @@ import "math"
 
 // KPI cards (overrides.style "cards"): the tiles of a row that is the slide's
 // whole exhibit. Each card carries the zone: it is as tall as the content area
-// allows (up to a portrait card), the value sits in the upper third, the
-// caption under it, and a delta / comparator line is anchored to the card's
-// foot. Peers share one top inset, so the values keep one baseline; the
-// context lines share the foot.
+// allows (up to a portrait card). The value, its caption and the delta /
+// comparator chip under it are one group centred on the card, so the card does
+// not float its text over empty slab. Peers share one top inset, so the values
+// keep one baseline, and the chips share one baseline under the tallest caption.
 const (
 	// kpiCardsAreaFrac is the share of the content area a card takes.
 	kpiCardsAreaFrac = 0.90
 	// kpiCardsAspect is the tallest a card is, as a multiple of its width: a
 	// 4:5 portrait card reads as a card, a taller one as a slab.
 	kpiCardsAspect = 1.25
-	// kpiCardsFootSafetyPt is the air kept under the last line so the stored
-	// text never overflows by rounding.
-	kpiCardsFootSafetyPt = 6.0
+	// kpiCardsChipGapPt is the air between the caption and the comparator
+	// chip under it.
+	kpiCardsChipGapPt = 8.0
 )
 
 // kpiCardsLayout is the geometry of a card row: the card height and, per cell,
-// the value's offset from the top and the air that pushes its context line to
-// the foot.
+// the value's offset from the top and the air that holds its chip under the
+// tallest caption of the row.
 type kpiCardsLayout struct {
 	heightPt float64
 	topPt    float64
@@ -54,10 +54,22 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 		return out, false
 	}
 	var top float64
+	heads := make([]float64, len(cells))
+	maxHead := 0.0
 	if annotated {
-		top = kpiCardsAnnotatedTop(ctx, cells, lay, h)
+		heads, maxHead = kpiCardsHeads(ctx, cells, lay)
+		// The value, the caption and the comparator chip under it are one
+		// group, centred on the card; chips share one baseline under the
+		// tallest caption (a shorter caption gets the difference as air).
+		group := 0.0
+		for i, c := range cells {
+			if c.Sub != "" || c.Comparator != "" {
+				group = math.Max(group, maxHead+kpiCardsChipGapPt+contents[i]-heads[i])
+			}
+		}
+		top = math.Max(insetPt, (h-group)/2)
 	} else {
-		// No foot line: the value and caption block sits in the card's centre.
+		// No chip: the value and caption block sits in the card's centre.
 		top = math.Max(insetPt, (h-maxContent)/2)
 	}
 	top = math.Min(top, insetPt+spare)
@@ -66,24 +78,23 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 		if c.Sub == "" && c.Comparator == "" {
 			continue
 		}
-		out.gapPt[i] = math.Max(0, math.Floor(h-top-insetPt-contents[i]-kpiCardsFootSafetyPt))
+		out.gapPt[i] = math.Ceil(maxHead - heads[i] + kpiCardsChipGapPt)
 	}
 	return out, true
 }
 
-// kpiCardsAnnotatedTop is the shared top offset of a row with foot lines: the
-// value and caption block (the tallest of the peers) is centred on the upper
-// third of the card, the foot line being anchored at the bottom.
-func kpiCardsAnnotatedTop(ctx ExpandContext, cells []KPICell, lay kpiRowLayout, h float64) float64 {
+// kpiCardsHeads is, per cell, the height of its value and caption block with
+// the delta / comparator line left out, and the tallest of them.
+func kpiCardsHeads(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (heads []float64, most float64) {
 	insetPt, width := defaultShapeInsetTBPt, lay.geo.wPt
-	head := 0.0
+	heads = make([]float64, len(cells))
 	for i := range cells {
 		t := kpiCardText(lay.texts[i])
 		t.sub, t.comparator = "", ""
-		need := writtenFitHeightPt(ctx.themeFonts(), t.cardJSON(insetPt, 0), width, 0)
-		head = math.Max(head, need-2*insetPt)
+		heads[i] = writtenFitHeightPt(ctx.themeFonts(), t.cardJSON(insetPt, 0), width, 0) - 2*insetPt
+		most = math.Max(most, heads[i])
 	}
-	return math.Max(insetPt, h/6-head/2)
+	return heads, most
 }
 
 // kpiCardText is cell text t as a card writes it: its context line is anchored

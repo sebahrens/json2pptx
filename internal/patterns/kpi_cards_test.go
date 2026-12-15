@@ -105,7 +105,9 @@ func TestKPICardsCentreTheirContent(t *testing.T) {
 	row = expandFor(t, "kpi-3up", ctx, &foot, &KPIOverrides{Style: "cards", BigSize: 44, SmallSize: 18})
 	h = row.Rows[0].MaxHeight
 	_, top = kpiCardParas(t, row.Rows[0].Cells[0])
-	if top > h/6 {
-		t.Errorf("foot line: value starts %.0fpt down a %.0fpt card, below the upper third's centre", top, h)
+	// The value, caption and chip are one group centred on the card (W25MARK):
+	// the group is about 120pt tall, so it starts a good way down the card.
+	if top < h/6 || top > h/2 {
+		t.Errorf("chip row: value starts %.0fpt down a %.0fpt card, so the value, caption and chip group is not centred", top, h)
 	}
 }
