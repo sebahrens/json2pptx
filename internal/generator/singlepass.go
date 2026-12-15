@@ -489,7 +489,7 @@ func (ctx *singlePassContext) registerSlideSpec(slideNum, startSlideNum int, sli
 		ctx.slideSources[slideNum] = slide.SourceNote
 	}
 	if slide.Takeaway != "" {
-		ctx.slideTakeaways[slideNum] = slide.Takeaway
+		ctx.slideTakeaways[slideNum] = takeawayPlainText(slide.Takeaway)
 	}
 	if slide.Stencil != nil {
 		if err := ctx.prepareStencil(slideNum, slide.Stencil); err != nil {

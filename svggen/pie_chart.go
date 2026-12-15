@@ -79,6 +79,9 @@ func DefaultDonutChartConfig(width, height float64) PieChartConfig {
 type PieChart struct {
 	builder *SVGBuilder
 	config  PieChartConfig
+	// compactLegend steps the key under the pie down to the body size with
+	// tighter gaps, when that is what keeps every entry on the canvas.
+	compactLegend bool
 }
 
 // NewPieChart creates a new pie chart renderer.
@@ -140,7 +143,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 
 	// Adjust for title
 	headerHeight := 0.0
-	headerHeight = chartHeaderHeight(style, pc.config.ShowTitle, data.Title, data.Subtitle)
+	headerHeight = chartHeaderHeight(style, pc.config.Width, pc.config.ShowTitle, data.Title, data.Subtitle)
 
 	// Adjust for footnote
 	footerHeight := 0.0
@@ -172,7 +175,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 	// have the whole width, instead of cutting the names.
 	sideFrac := pieSideLegendFrac
 	if landscapeLegend {
-		if sideFrac = pc.sideLegendFrac(labels, plotArea); sideFrac == 0 {
+		if sideFrac = pc.sideLegendFrac(values, labels, plotArea); sideFrac == 0 {
 			landscapeLegend = false
 		}
 	}
@@ -291,6 +294,7 @@ func (pc *PieChart) Draw(data ChartData) error {
 // bottomLegendHeight is the height the bottom legend takes under the pie,
 // capped so a long legend does not crowd the pie out.
 func (pc *PieChart) bottomLegendHeight(values []float64, labels []string, plotArea Rect) float64 {
+	pc.compactLegend = false
 	legendHeight := pc.measureLegendHeight(values, labels, plotArea.W)
 	// Dynamic cap: allow more legend space when there are many items.
 	// The cap prevents the legend from consuming too much vertical space,
@@ -306,20 +310,35 @@ func (pc *PieChart) bottomLegendHeight(values []float64, labels []string, plotAr
 		capFraction = 0.30
 	}
 	maxLegend := plotArea.H * capFraction
-	if legendHeight > maxLegend {
-		// Safety: never cap below the measured height if doing so would
-		// clip legend items. Allow up to 45% of plot height as an
-		// absolute ceiling to guarantee all items remain visible.
-		absoluteMax := plotArea.H * 0.45
-		if legendHeight <= absoluteMax {
-			// The measured height fits within the absolute ceiling —
-			// use it uncapped so all items are visible.
-			// (legendHeight stays as-is)
-		} else {
-			legendHeight = absoluteMax
-		}
+	if legendHeight <= maxLegend {
+		return legendHeight
 	}
-	return legendHeight
+	// Past the cap the key first steps down to the compact size (more
+	// entries to a row), and only then takes more of the pane: an entry
+	// dropped behind a "+N more" row names a slice nobody can identify
+	// (go-slide-creator-ygrsz). The legend may take up to 60% of the pane.
+	const absoluteShare = 0.60
+	if legendHeight > plotArea.H*absoluteShare {
+		pc.compactLegend = true
+		legendHeight = pc.measureLegendHeight(values, labels, plotArea.W)
+	}
+	return math.Min(legendHeight, plotArea.H*pieLegendMaxShare)
+}
+
+// pieLegendMaxShare is the most of its pane a pie's bottom legend may take;
+// a key that needs more than this drops its last entries and files
+// chart.legend_overflow_dropped.
+const pieLegendMaxShare = 0.75
+
+// bottomLegendConfig is the key's configuration under the pie.
+func (pc *PieChart) bottomLegendConfig() LegendConfig {
+	style := pc.builder.StyleGuide()
+	config := PresentationPieLegendConfig(style)
+	if pc.compactLegend {
+		config.Style = &TextStyle{FontSize: math.Max(style.Typography.SizeSmall, pc.builder.MinFontSize()), FontWeight: style.Typography.WeightNormal, Color: &style.Palette.TextPrimary}
+		config.MarkerSize, config.MarkerLabelGap, config.ItemGap, config.RowGap, config.Padding = 10, 4, 12, 2, 2
+	}
+	return config
 }
 
 // outsideLabelRadiusScale sizes the radius so the longest outside label fits
@@ -397,6 +416,18 @@ func (pc *PieChart) sliceLabelConfig(values []float64, total float64) ArcSeriesC
 	return labelConfig
 }
 
+// sideLegendHeight is the height the right-hand legend column needs for every
+// entry at one entry per row.
+func (pc *PieChart) sideLegendHeight(values []float64, labels []string, plotArea Rect, frac float64) float64 {
+	b := pc.builder
+	style := b.StyleGuide()
+	legendConfig := PresentationPieLegendConfig(style)
+	legendConfig.Layout = LegendLayoutVertical
+	legend := NewLegend(b, legendConfig)
+	legend.SetItems(pieLegendItems(values, labels, resolveColors(pc.config.Colors, style, len(values))))
+	return legend.Height(plotArea.W * frac)
+}
+
 // landscapeLegendLayout splits plotArea into the pie area and a right-hand
 // legend column.
 func (pc *PieChart) landscapeLegendLayout(values []float64, labels []string, plotArea Rect, frac float64) (pieArea, legendBounds Rect) {
@@ -456,8 +487,21 @@ const (
 )
 
 // sideLegendFrac is the share of the plot width the side legend takes, or 0
-// when the legend has to go under the pie.
-func (pc *PieChart) sideLegendFrac(labels []string, plotArea Rect) float64 {
+// when the legend has to go under the pie: when its widest name does not fit
+// beside a pie of useful size, or when its column of one name per row is taller
+// than the pane, which would drop the last entries behind a "+N more" row. Under
+// the pie the key flows across the whole width in as many rows as it needs, so
+// every slice keeps its name (go-slide-creator-ygrsz).
+func (pc *PieChart) sideLegendFrac(values []float64, labels []string, plotArea Rect) float64 {
+	frac := pc.sideLegendWidthFrac(labels, plotArea)
+	if frac == 0 || pc.sideLegendHeight(values, labels, plotArea, frac) > plotArea.H {
+		return 0
+	}
+	return frac
+}
+
+// sideLegendWidthFrac is sideLegendFrac by width alone.
+func (pc *PieChart) sideLegendWidthFrac(labels []string, plotArea Rect) float64 {
 	widest := pc.widestLegendItem(labels)
 	if widest <= plotArea.W*pieSideLegendFrac {
 		return pieSideLegendFrac
@@ -603,8 +647,7 @@ func (pc *PieChart) measureLegendHeight(values []float64, labels []string, avail
 	b := pc.builder
 	style := b.StyleGuide()
 
-	legendConfig := PresentationPieLegendConfig(style)
-	legend := NewLegend(b, legendConfig)
+	legend := NewLegend(b, pc.bottomLegendConfig())
 	legend.SetItems(pieLegendItems(values, labels, resolveColors(pc.config.Colors, style, len(values))))
 
 	return legend.Height(availableWidth) + style.Spacing.MD
@@ -615,9 +658,7 @@ func (pc *PieChart) drawLegend(values []float64, labels []string, colors []Color
 	b := pc.builder
 	style := b.StyleGuide()
 
-	legendConfig := PresentationPieLegendConfig(style)
-
-	legend := NewLegend(b, legendConfig)
+	legend := NewLegend(b, pc.bottomLegendConfig())
 	legend.SetItems(pieLegendItems(values, labels, colors))
 
 	// Add small gap between chart and legend for visual clarity

@@ -62,7 +62,7 @@ func ComputeCartesianLayout(config ChartConfig, style *StyleGuide, title, subtit
 	plotArea := config.PlotArea()
 
 	// Header: title + optional subtitle
-	headerHeight := chartHeaderHeight(style, config.ShowTitle, title, subtitle)
+	headerHeight := chartHeaderHeight(style, config.Width, config.ShowTitle, title, subtitle)
 
 	// Footer: footnote — reserve enough space for SizeCaption + padding.
 	footerHeight := 0.0
@@ -610,11 +610,17 @@ func AdaptXLabels(b *SVGBuilder, categories []string, plotWidth, baseFontSize fl
 	copy(cats, categories)
 
 	bandwidth := plotWidth / float64(numCats)
-	fontSize := baseFontSize
 	rotation := 0.0
 	extraBottom := 0.0
 
-	const fontFloor = 9.0 // Minimum readable font size
+	// The label is drawn no smaller than the builder's font floor (DrawText
+	// raises anything below it; a slide-placed chart raises the floor to the
+	// reading size), so the fit is measured at that size. Measuring at 12 or
+	// 9 pt while the labels are drawn at 16 let neighbouring labels overprint
+	// (go-slide-creator-ygrsz).
+	fontFloor := math.Max(9.0, b.MinFontSize()) // Minimum readable font size
+	baseFontSize = math.Max(baseFontSize, fontFloor)
+	fontSize := baseFontSize
 
 	// measureMaxLabel returns the widest label at the given font size,
 	// including a 1.1x safety factor for inter-character spacing variance.

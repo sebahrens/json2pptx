@@ -1329,9 +1329,9 @@ var codeMetas = []patterns.FindingMeta{
 	},
 	{
 		Code:        CodeSemanticSplitAvailable,
-		Summary:     "A slide's content proves one message with two views; fix.params.value is the regions slide that draws them together.",
+		Summary:     "A slide's content proves one message with two views; the compiler draws a table or KPI slide with a takeaway over 280 characters as a regions slide (details.applied), and offers the other cases as fix.params.value.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "semantic validation finds (a) a chart, bridge, kpi_snapshot or stat slide followed by a plain_list or executive_summary slide that quotes two or more of its figures; (b) a kpi_snapshot of one to three KPIs under a takeaway of 90 characters or more; (c) a plain_list that quotes two or more figures; (d) a table of three rows or fewer under a takeaway of 90 characters or more. Fires only when the replacement slide itself validates, and at most three times per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.",
+		WhenEmitted: "semantic validation finds (a) a chart, bridge, kpi_snapshot or stat slide followed by a plain_list or executive_summary slide that quotes two or more of its figures; (b) a kpi_snapshot of one to three KPIs under a takeaway of 90 characters or more; (c) a plain_list that quotes two or more figures; (d) a table of three rows or fewer under a takeaway of 90 characters or more. Cases (b) and (d) with a takeaway over 280 characters, a table of at most 4 columns and cells of at most 40 characters are applied by the compiler itself (details.applied true, details.opt_out: takeaway_placement band keeps the slide as written); the rest are offered. Offers fire only when the replacement slide itself validates, and at most three times per deck. Info only: never blocks, never lowers the score or the gate, not promoted by strict validation.",
 		RemediationSteps: []string{
 			"To draw the split, replace the slide at fix.params.path with fix.params.value (edit the stat label and the lines first); when fix.params.remove is set, delete that following slide, whose content the replacement carries.",
 			"To keep the slides as they are, ignore the finding: a second conclusion belongs on its own slide.",

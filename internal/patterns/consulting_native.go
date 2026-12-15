@@ -9,6 +9,7 @@ import (
 
 	validator "github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -219,7 +220,9 @@ func (c *consultingCanvas) rule(x, y, w, h float64, fill string) error {
 }
 
 func visualP(text string, size float64, bold bool) textPara {
-	return textPara{Content: text, Size: size, Bold: bold, Color: "dk1"}
+	// Inline **bold** and *italic* are markup on every text surface; the
+	// shape renderer reads the resulting tags (REPROTEXT).
+	return textPara{Content: pptx.ConvertMarkdownEmphasis(text), Size: size, Bold: bold, Color: "dk1"}
 }
 func visualRaw(s string) json.RawMessage { b, _ := json.Marshal(s); return b }
 func visualStr(m map[string]any, key string) string {

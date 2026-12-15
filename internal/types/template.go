@@ -858,6 +858,11 @@ type ThemeInfo struct {
 	// (nil = identity: bg1=lt1, tx1=dk1). Pattern ink resolves its scheme
 	// names through it (go-slide-creator-xuqbu); it is not an OOXML theme slot.
 	ColorMap map[string]string `json:"-" yaml:"-"`
+	// DefaultColorMap is the colour map of the template's first slide master
+	// (nil = unknown). A renderer that resolves unstyled table text without
+	// the slide's own master takes tx1 from it; when it disagrees with
+	// ColorMap on tx1, text that names no colour can draw in the wrong ink.
+	DefaultColorMap map[string]string `json:"-" yaml:"-"`
 }
 
 // ThemeColor represents a single color in the theme.

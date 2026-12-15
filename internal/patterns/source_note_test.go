@@ -21,6 +21,9 @@ func TestSourceNoteTextLabelsWithoutStuttering(t *testing.T) {
 		"  Company filings FY26  ":             "Source: Company filings FY26",
 		"":                                     "",
 		"   ":                                  "",
+		"Note: Materials prepared for VTA":     "Note: Materials prepared for VTA",
+		"NOTES: a; b":                          "NOTES: a; b",
+		"Sources: A, B":                        "Sources: A, B",
 	}
 	for in, want := range cases {
 		if got := SourceNoteText(in); got != want {

@@ -1,6 +1,17 @@
 package slides
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
+)
+
+// plainSpec is the cell's words and emphasis markup as the table renderer sees
+// them after ToTableSpec.
+func plainSpec(c jsonschema.TableCellInput) (plain, markup string) {
+	spec := (&jsonschema.TableInput{Headers: []string{"h"}, Rows: [][]jsonschema.TableCellInput{{c}}}).ToTableSpec()
+	return spec.Rows[0][0].Content, spec.Rows[0][0].Markup
+}
 
 // go-slide-creator-lz9rz: rows can be highlighted by index or cell text, a
 // cell object keeps bold / emphasis, and **bold** is not literal asterisks.
@@ -19,13 +30,18 @@ func TestTableRowHighlightBoldAndEmphasis(t *testing.T) {
 	}
 	table = compiledTable(t, body)
 	row := table.Rows[0]
-	if row[0].Content != "Enterprise" || !row[0].Bold {
-		t.Errorf("**bold** cell = %+v, want bold Enterprise without asterisks", row[0])
+	// The markers travel with the text; the renderer bolds only the marked
+	// span, so the cell itself is not flagged bold (REPROTEXT).
+	if row[0].Content != "**Enterprise**" || row[0].Bold != nil {
+		t.Errorf("**bold** cell = %+v, want the marked text and no whole-cell bold", row[0])
+	}
+	if plain, markup := plainSpec(row[0]); plain != "Enterprise" || markup != "<b>Enterprise</b>" {
+		t.Errorf("**bold** cell renders as %q / %q", plain, markup)
 	}
 	if row[1].Emphasis != "good" || row[1].Content != "$41.2M" {
 		t.Errorf("emphasis cell = %+v", row[1])
 	}
-	if !row[2].Bold || row[2].Conditional == nil || row[2].Conditional.Fill != "accent2" {
+	if row[2].Bold == nil || !*row[2].Bold || row[2].Conditional == nil || row[2].Conditional.Fill != "accent2" {
 		t.Errorf("bold+fill cell = %+v", row[2])
 	}
 }
