@@ -30,7 +30,7 @@ import (
 var shortSensitiveTests = map[string]func(*testing.T){
 	// A part of the matrix under -short.
 	"TestComposeExamplesRoundTrip":                             TestComposeExamplesRoundTrip,
-	"TestExemplarDeckUsesTheContentArea":                       TestExemplarDeckUsesTheContentArea,
+	"TestWorkedExamplesRender":                                 TestWorkedExamplesRender,
 	"TestSchemaMaximaStayReadable":                             TestSchemaMaximaStayReadable,
 	"TestConsultingSchemaMaximaAreMeasured":                    TestConsultingSchemaMaximaAreMeasured,
 	"TestSchemaMaximaMeasurementsMatchWrittenRuns":             TestSchemaMaximaMeasurementsMatchWrittenRuns,

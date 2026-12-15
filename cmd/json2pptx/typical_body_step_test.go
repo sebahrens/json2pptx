@@ -84,9 +84,14 @@ var typicalBodySteps = []typicalBodyStep{
 // its 758pt-wide body (drawn content starts right of the title rail since
 // RAILFIT 975a2429e / 2df6eecf8) holds the strip and five pillars at the body step; harbor-artwork's 320pt body is short, so five lanes of six steps
 // fall to the pattern's documented 12/11pt dense step and the strip and tiers
-// to the body step.
+// to the body step. Bold lane labels are measured bold since 0c25512e7, so
+// atlas's five lanes set at the 14pt actor step; warm-coral's five pillars read
+// at 24/18 once open panels are measured to their text (2fb299497); local-only
+// p-style sets the architecture tiers a step up.
 var typicalBodyStepOverrides = map[string]map[string][2]float64{
-	"atlas-multimaster": {"pillars of five": {24, 18}, "architecture": {24, 18}, "swimlane": {18, 18}},
+	"atlas-multimaster": {"pillars of five": {24, 18}, "architecture": {24, 18}, "swimlane": {18, 14}},
+	"warm-coral":        {"pillars of five": {24, 18}},
+	"p-style":           {"architecture": {24, 18}},
 	"studio-rail":       {"numbered-step-strip": {18, 14}, "architecture": {24, 18}, "swimlane": {18, 18}},
 	"harbor-artwork":    {"numbered-step-strip": {18, 14}, "architecture": {14, 14}, "swimlane": {12, 11}},
 }

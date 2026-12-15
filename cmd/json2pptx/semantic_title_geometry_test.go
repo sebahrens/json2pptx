@@ -153,7 +153,11 @@ func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
 			}
 			for i, slide := range slides[1:] {
 				layout, xfrm := effectiveTitle(t, parts, slide)
-				if layout != wantLayout || xfrm != wantXfrm {
+				// A table binds a designer template's native content frame
+				// (go-slide-creator-esqnl): another layout, whose title carries
+				// the same geometry and no style of its own.
+				sameLayout := layout == wantLayout || kinds[i] == "table"
+				if !sameLayout || xfrm != wantXfrm {
 					t.Errorf("%s slide: title on %s at %s, want %s at %s (as on the %s slide)",
 						kinds[i], layout, xfrm, wantLayout, wantXfrm, kinds[0])
 				}
