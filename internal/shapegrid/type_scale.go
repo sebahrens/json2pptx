@@ -33,7 +33,10 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 	if len(paras) == 0 {
 		return 1, nil
 	}
-	width, height := scaledTextRect(bounds, tb, overlay)
+	// Text grows inside the preset's own text rectangle: an ellipse holds it
+	// in the inscribed square, so a hub label grown against the whole circle
+	// broke a word that fitted at the size the pattern measured it at.
+	width, height := scaledTextRect(presetTextBounds(spec, bounds), tb, overlay)
 	if width <= 0 || height <= 0 {
 		return 1, nil
 	}
@@ -82,6 +85,24 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 		return 1, nil
 	}
 	return lo, paras
+}
+
+// presetTextBounds is bounds narrowed to the text rectangle of the shape's
+// preset geometry (bounds itself for a rectangle).
+func presetTextBounds(spec *ShapeSpec, bounds pptx.RectEmu) pptx.RectEmu {
+	switch spec.Geometry {
+	case "", "rect":
+		return bounds
+	}
+	adj := make(map[string]int64, len(spec.Adjustments))
+	for k, v := range spec.Adjustments {
+		adj[k] = v
+	}
+	w, h := pptx.PresetTextRect(spec.Geometry, adj, bounds)
+	if w <= 0 || h <= 0 || w > bounds.CX || h > bounds.CY {
+		return bounds
+	}
+	return pptx.RectEmu{X: bounds.X, Y: bounds.Y, CX: w, CY: h}
 }
 
 // writeGrownText returns a private copy of spec with every paragraph grown by

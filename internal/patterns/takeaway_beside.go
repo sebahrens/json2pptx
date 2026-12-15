@@ -74,10 +74,56 @@ func SplitBesideTakeaway(text string) (lead string, support []string) {
 	return parts[0], parts[1:]
 }
 
+// noSentenceEnd are words whose period does not end a sentence: titles, "e.g.",
+// "vs.", "no." and the like. A single letter or number ("b." "1." "J.") is an
+// enumerator or an initial and is handled by abbreviatedBefore.
+var noSentenceEnd = map[string]bool{
+	"e.g": true, "i.e": true, "vs": true, "no": true, "nos": true, "fig": true, "figs": true,
+	"dr": true, "mr": true, "mrs": true, "ms": true, "prof": true, "inc": true, "ltd": true,
+	"st": true, "cf": true, "approx": true, "vol": true, "pp": true, "al": true,
+}
+
+// abbreviatedBefore reports whether the period at s[dot] closes an enumerator,
+// an initial or an abbreviation rather than a sentence: the word before it is
+// one letter, a one- or two-digit number that opens the sentence ("1." is an
+// enumerator, "in 2024." is not), or a known abbreviation. from is where the
+// current sentence started.
+func abbreviatedBefore(s string, dot, from int) bool {
+	start := dot
+	for start > 0 && s[start-1] != ' ' && s[start-1] != '\t' && s[start-1] != '(' {
+		start--
+	}
+	word := strings.ToLower(strings.Trim(s[start:dot], "()\"'“”‘’"))
+	if word == "" {
+		return false
+	}
+	if noSentenceEnd[word] {
+		return true
+	}
+	if strings.Contains(word, ".") {
+		return true
+	}
+	if len([]rune(word)) == 1 {
+		return true
+	}
+	if len(word) > 2 || start != from {
+		return false
+	}
+	for _, r := range word {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 func splitSentences(s string) []string {
 	var out []string
 	last := 0
 	for _, m := range sentenceBreak.FindAllStringSubmatchIndex(s, -1) {
+		if s[m[2]:m[3]] == "." && abbreviatedBefore(s, m[2], last) {
+			continue
+		}
 		out = append(out, strings.TrimSpace(s[last:m[3]]))
 		last = m[4]
 	}

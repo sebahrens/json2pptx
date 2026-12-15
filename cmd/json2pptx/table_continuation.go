@@ -202,13 +202,17 @@ func contentTableAtPath(slide *SlideInput, path string) (int, *jsonschema.TableI
 // footer settings, and the remaining rows alone in the content frame.
 func continuationSlide(orig *SlideInput, rest *jsonschema.TableInput) SlideInput {
 	next := SlideInput{
-		LayoutID:          orig.LayoutID,
-		SlideType:         orig.SlideType,
-		Eyebrow:           orig.Eyebrow,
-		Headline:          continuedTitle(orig.Headline),
-		Source:            orig.Source,
-		NoSource:          orig.NoSource,
-		SourceLink:        orig.SourceLink,
+		LayoutID:   orig.LayoutID,
+		SlideType:  orig.SlideType,
+		Eyebrow:    orig.Eyebrow,
+		Headline:   continuedTitle(orig.Headline),
+		Source:     orig.Source,
+		NoSource:   orig.NoSource,
+		SourceLink: orig.SourceLink,
+		// The takeaway answers the whole exhibit: it stays on every part, in
+		// the same place, so the rows that continue keep their "so what".
+		Takeaway:          orig.Takeaway,
+		TakeawayPlacement: orig.TakeawayPlacement,
 		Transition:        orig.Transition,
 		TransitionSpeed:   orig.TransitionSpeed,
 		ContrastCheck:     orig.ContrastCheck,

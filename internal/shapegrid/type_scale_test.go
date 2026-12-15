@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func resolvedScaledShape(t *testing.T, mode, text string, widthPt, heightPt float64) *ShapeSpec {
@@ -166,5 +168,33 @@ func TestTypeScaleKeepTextSizesLeavesAuthoredSizes(t *testing.T) {
 	}
 	if got := firstScaledSize(t, resolved.Cells[0].ShapeSpec); got != 16 {
 		t.Errorf("free-mode authored size = %.2fpt, want 16pt kept", got)
+	}
+}
+
+// A circle's text sits in its inscribed square, so growth measures against
+// that square, not the whole circle: a hub label that fitted at 12pt grew to
+// 18pt and broke "Requirements" mid-word (go-slide-creator-drhlk).
+func TestTypeScaleGrowthStaysInsideACirclesTextSquare(t *testing.T) {
+	const circlePt = 141.0
+	inscribedPt := circlePt * 0.7071
+	for _, word := range []string{"Requirements", "Governance"} {
+		source := &ShapeSpec{Geometry: "ellipse", ThemeFonts: pptx.ThemeFonts{Major: "Poppins", Minor: "Poppins"}, Text: json.RawMessage(`{"content":"` + word + `","size":12,"bold":true}`)}
+		grid := &Grid{
+			Bounds:  pptx.RectEmu{CX: PtToEMU(circlePt), CY: PtToEMU(circlePt)},
+			Columns: []float64{100}, TypeScale: "presentation",
+			Rows: []Row{{Cells: []Cell{{Shape: source}}}},
+		}
+		resolved, err := Resolve(grid, pptx.NewShapeIDAllocator(nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		size := firstScaledSize(t, resolved.Cells[0].ShapeSpec)
+		w, err := textfit.MeasureStyledLineWidth(word, "Poppins", size, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := float64(w) / types.EMUPerPoint; got > inscribedPt {
+			t.Errorf("%q grew to %.0fpt (%.0fpt wide) but the circle's text square is %.0fpt wide", word, size, got, inscribedPt)
+		}
 	}
 }
