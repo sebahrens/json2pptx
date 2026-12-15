@@ -145,6 +145,46 @@ func PredictChromeContrast(backgroundHex, defaultHex string, themeColors []types
 	return chromeColorVerdict(backgroundHex, defaultHex, themeColors, slideIndex).swap
 }
 
+// PredictLayoutChromeContrast is PredictChromeContrast for a layout of a
+// readable template file, decided the way generation decides it: the colour
+// is judged against what the footer slot sits on (a band behind it, else the
+// page, as template.ResolveCanvasUnder resolves it), in the inks the layout's
+// own footer placeholders declare. A layout whose footer is its own
+// placeholders, or none, gets no engine chrome and so no prediction. ok is
+// false when the file cannot be read, and the caller keeps the page-level
+// PredictChromeContrast. The swap is reported for slide 0.
+func PredictLayoutChromeContrast(layout *types.LayoutMetadata, themeColors []types.ThemeColor) (swap *ContrastSwap, ok bool) {
+	if layout == nil || layout.TemplatePath == "" || layout.ID == "" {
+		return nil, false
+	}
+	probe, closeProbe := openFooterProbe(layout.TemplatePath, layout.SlideWidth, layout.SlideHeight)
+	defer closeProbe()
+	if !probe.holdsLayout(layout.ID) {
+		return nil, false
+	}
+	if probe.footerOwnsPlaceholders(layout.ID) {
+		return nil, true
+	}
+	layoutData, err := probe.readLayoutFile(layout.ID)
+	if err != nil {
+		return nil, false
+	}
+	positions := probe.getFooterPositionsForLayout(layout.ID)
+	verdict := chromeTextColorOver(layoutData, probe.masterXMLForLayout(layout.ID), themeColors, layout.SlideWidth, layout.SlideHeight, 0, footerInksOf(positions), footerSlotOf(positions))
+	return verdict.swap, true
+}
+
+// footerSlotOf is the footer slot chrome contrast is judged at: the footer
+// text box, else the date, else the slide number.
+func footerSlotOf(positions map[string]*transformXML) *transformXML {
+	for _, key := range []string{"type:ftr", "type:dt", "type:sldNum"} {
+		if slot := positions[key]; slot != nil {
+			return slot
+		}
+	}
+	return nil
+}
+
 func chromeColorVerdict(bgHex, defaultHex string, themeColors []types.ThemeColor, slideIndex int) chromeVerdict {
 	if bgHex == "" {
 		return chromeVerdict{} // unknown background: leave chrome alone rather than guess
@@ -230,13 +270,7 @@ func (ctx *singlePassContext) chromeVerdictForLayout(layoutID string, slideIndex
 			return chromeVerdict{}
 		}
 		positions := ctx.getFooterPositionsForLayout(layoutID)
-		var slot *transformXML
-		for _, key := range []string{"type:ftr", "type:dt", "type:sldNum"} {
-			if slot = positions[key]; slot != nil {
-				break
-			}
-		}
-		verdict = chromeTextColorOver(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex, footerInksOf(positions), slot)
+		verdict = chromeTextColorOver(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex, footerInksOf(positions), footerSlotOf(positions))
 		ctx.chromeColorCache[layoutID] = verdict
 	}
 	return verdict

@@ -900,6 +900,15 @@ func (ctx *singlePassContext) pruneFooterPlaceholders(slideNum int, slide *slide
 		skipFooterThisSlide = true
 	}
 	if ctx.footerConfig != nil && ctx.footerConfig.Enabled && !skipFooterThisSlide {
+		// A layout that declares the footer placeholders has them filled with
+		// the deck's chrome afterwards (insertFooterPlaceholders); remember
+		// which the slide carries before they leave the tree.
+		if spec, ok := ctx.slideContentMap[slideNum]; ok && ctx.footerPlacementForLayout(spec.LayoutID).mode == footerModeFill {
+			if ctx.footerPlaceholderRefs == nil {
+				ctx.footerPlaceholderRefs = map[int][]footerPlaceholderRef{}
+			}
+			ctx.footerPlaceholderRefs[slideNum] = footerPlaceholderRefsOf(slide)
+		}
 		slide = removeFooterPlaceholders(slide)
 	} else if ctx.footerConfig != nil && ctx.footerConfig.Enabled {
 		// The deck's own footer is suppressed on this slide (title/closing):
@@ -1025,9 +1034,25 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 
 	// Insert footer shapes if enabled and not skipped for this slide
 	if ctx.footerConfig != nil && ctx.footerConfig.Enabled && !lay.skipFooter {
-		slideData = ctx.insertSlideFooters(slideNum, slideData)
+		slideData = ctx.insertEngineFooters(slideNum, slideData)
 	}
 	return slideData, nil
+}
+
+// insertEngineFooters draws the engine's own footer boxes, for a layout that
+// leaves the footer to the engine. A layout that declares footer placeholders
+// has them filled in finishSlideXML, after the case pin (they inherit the
+// layout's capitalisation); one that declares none carries no footer chrome on
+// purpose.
+func (ctx *singlePassContext) insertEngineFooters(slideNum int, slideData []byte) []byte {
+	layoutID := ""
+	if spec, ok := ctx.slideContentMap[slideNum]; ok {
+		layoutID = spec.LayoutID
+	}
+	if ctx.footerOwnsPlaceholders(layoutID) {
+		return slideData
+	}
+	return ctx.insertSlideFooters(slideNum, slideData)
 }
 
 // insertGridRawShapes inserts the raw shape XML fragments the slide carries
@@ -1175,6 +1200,7 @@ func (ctx *singlePassContext) finishSlideXML(slideNum int, slideData []byte, lin
 	// Fix OOXML namespace prefixes for compatibility with LibreOffice/PowerPoint
 	slideData = fixOOXMLNamespaces(slideData)
 	slideData = pinAuthoredCase(slideData)
+	slideData = ctx.insertFooterPlaceholders(slideNum, slideData)
 
 	// Insert transition and build animation XML if present. This MUST run after
 	// fixOOXMLNamespaces: the insertion anchors (<p:clrMapOvr>, </p:cSld>,

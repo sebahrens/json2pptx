@@ -200,10 +200,12 @@ func longFooter(clientName string) *FooterConfig {
 // TestGenerateDropsFooterSegmentInsteadOfEllipsis renders a deck whose footer
 // line is too wide for the template and checks the slide XML: the project code
 // is gone, the client name is whole wherever the finding does not say the line
-// is still cut, and the result carries CHROME_TRUNCATED.
+// is still cut, and the result carries CHROME_TRUNCATED. Only templates that
+// declare no footer placeholders draw the engine footer this reads; the
+// designer templates fill their own ftr placeholder (FOOTERPH tests cover it).
 func TestGenerateDropsFooterSegmentInsteadOfEllipsis(t *testing.T) {
 	const client = "Meridian Capital Partners Infrastructure Fund Management Limited"
-	for _, name := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork", "p-style"} {
+	for _, name := range []string{"midnight-blue", "warm-coral", "p-style"} {
 		t.Run(name, func(t *testing.T) {
 			if name == "p-style" && os.Getenv("JSON2PPTX_SKIP_LOCAL_TEMPLATES") == "1" {
 				t.Skip("optional local templates disabled")

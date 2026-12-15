@@ -2,7 +2,6 @@ package generator
 
 import (
 	"context"
-	"encoding/xml"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"path/filepath"
 	"strings"
@@ -282,6 +281,9 @@ func TestResolveFooterPositions_PartialChrome(t *testing.T) {
 }
 
 func TestDatelessTemplateGeneratesLeftFooter(t *testing.T) {
+	// The template's layouts declare footer and slide-number placeholders but no
+	// date: the deck chrome fills them (the layout's own geometry and style)
+	// instead of drawing "Footer Left" / "Footer Right" boxes.
 	templatePath := withoutDatePlaceholder(t, "harbor-artwork")
 	output := filepath.Join(t.TempDir(), "dateless-footer.pptx")
 	_, err := Generate(context.Background(), GenerationRequest{
@@ -296,40 +298,15 @@ func TestDatelessTemplateGeneratesLeftFooter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("generate dateless template: %v", err)
 	}
-	data := testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml")
-	for _, want := range []string{"Footer Left", "Confidential - 22 Sep 2026", "Footer Right"} {
-		if !strings.Contains(string(data), want) {
+	data := string(testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml"))
+	for _, want := range []string{`type="ftr"`, "Confidential - 22 Sep 2026", `type="sldNum"`, `type="slidenum"`} {
+		if !strings.Contains(data, want) {
 			t.Errorf("generated slide missing %q", want)
 		}
 	}
-	var slide slideXML
-	if err := xml.Unmarshal(data, &slide); err != nil {
-		t.Fatalf("parse generated slide: %v", err)
-	}
-	var left, right *transformXML
-	for i := range slide.CommonSlideData.ShapeTree.Shapes {
-		shape := &slide.CommonSlideData.ShapeTree.Shapes[i]
-		switch shape.NonVisualProperties.ConnectionNonVisual.Name {
-		case "Footer Left":
-			left = shape.ShapeProperties.Transform
-		case "Footer Right":
-			right = shape.ShapeProperties.Transform
-		}
-	}
-	if left == nil || right == nil {
-		t.Fatalf("generated footer geometry missing: left=%+v right=%+v", left, right)
-	}
-	if left.Offset.X+left.Extent.CX > right.Offset.X {
-		t.Errorf("left footer overlaps page number: left=%+v right=%+v", left, right)
-	}
-	layoutData := testutil.ReadZipEntry(t, templatePath, "ppt/slideLayouts/slideLayout2.xml")
-	obstacles, err := parseFooterObstacles(layoutData, 12192000, 6858000)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, obstacle := range obstacles {
-		if footerBoxesOverlap(*left, obstacle.box) || footerBoxesOverlap(*right, obstacle.box) {
-			t.Errorf("footer overlaps inherited artwork %q: left=%+v right=%+v art=%+v", obstacle.name, left, right, obstacle.box)
+	for _, bad := range []string{"Footer Left", "Footer Right"} {
+		if strings.Contains(data, bad) {
+			t.Errorf("engine-drawn %q on a layout that declares footer placeholders", bad)
 		}
 	}
 }

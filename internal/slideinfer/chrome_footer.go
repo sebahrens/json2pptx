@@ -22,6 +22,7 @@ func ChromeToFooterConfig(chrome *deckinput.ChromeInput, totalSlides int, slides
 	cfg := &generator.FooterConfig{
 		Enabled:       true,
 		LeftText:      base,
+		DateText:      chrome.FooterDate,
 		TotalSlides:   totalSlides,
 		LeftFallbacks: chromeLineFallbacks(chrome, ""),
 		LeftTextPath:  "/chrome",

@@ -20,7 +20,7 @@ func TestTemplateFooterPromptsDoNotLeakIntoGeneratedSlides(t *testing.T) {
 				templatePath := filepath.Join(testutil.TemplatesDir(), tc.template+".pptx")
 				var footer *FooterConfig
 				if policy != "absent" {
-					footer = &FooterConfig{Enabled: policy != "disabled", LeftText: "Required configured footer"}
+					footer = &FooterConfig{Enabled: policy != "disabled", LeftText: "Footer note"}
 				}
 				output := filepath.Join(t.TempDir(), "footer.pptx")
 				_, _, err := generateSinglePass(context.Background(), GenerationRequest{
@@ -50,7 +50,7 @@ func TestTemplateFooterPromptsDoNotLeakIntoGeneratedSlides(t *testing.T) {
 				if policy == "enabled" {
 					wantFooter = 1
 				}
-				if got := strings.Count(joined, "Required configured footer"); got != wantFooter {
+				if got := strings.Count(joined, "Footer note"); got != wantFooter {
 					t.Errorf("configured footer occurs %d times; want %d", got, wantFooter)
 				}
 			})

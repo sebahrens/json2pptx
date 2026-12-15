@@ -45,8 +45,13 @@ func TestGenerate_FooterUsesLayoutPlaceholderPosition(t *testing.T) {
 	if sp == "" {
 		t.Fatalf("no slide number drawn:\n%s", slide)
 	}
-	if !strings.Contains(sp, `x="9000000" y="150000"`) {
-		t.Errorf("slide number not drawn at the layout position:\n%s", sp)
+	// The slide's placeholder inherits the layout's slot: it declares no
+	// geometry of its own, and the engine draws no second number elsewhere.
+	if !strings.Contains(sp, `type="sldNum"`) || !strings.Contains(sp, `<p:spPr/>`) || strings.Contains(sp, `<a:off`) {
+		t.Errorf("slide number is not the layout's inherited sldNum placeholder:\n%s", sp)
+	}
+	if strings.Contains(slide, "Footer Right") {
+		t.Errorf("engine-drawn page number on a layout that declares sldNum")
 	}
 
 	// The content frame reasons about the same slot the footer is drawn at.
