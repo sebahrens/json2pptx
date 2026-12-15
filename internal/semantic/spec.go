@@ -87,6 +87,10 @@ type DeckMeta struct {
 	// line and pie charts as editable PowerPoint chart parts. It is the
 	// compiled deck's top-level chart_output (go-slide-creator-lbbhn).
 	ChartOutput string `json:"chart_output,omitempty" yaml:"chart_output,omitempty"`
+	// Navigator is false to turn off the framework navigator: the small
+	// thumbnail of a pillars, cycle, process or framework slide that the later
+	// slides about its items carry above their title. On by default.
+	Navigator *bool `json:"navigator,omitempty" yaml:"navigator,omitempty"`
 	// RequiredLayouts constrains planning to cover these canonical template
 	// layout IDs without turning the list into a one-slide-per-layout outline.
 	RequiredLayouts []string `json:"required_layouts,omitempty" yaml:"required_layouts,omitempty"`

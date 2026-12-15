@@ -170,6 +170,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	} else if err != nil {
 		return slidePreparationResult{}, fmt.Errorf("slide %d: %w", input.slideIndex+1, err)
 	}
+	ctx.planNavigator(slide, input.slideSpec, input.slideNum)
 	coverWarnings := ctx.reserveSectionLine(slide, input.slideSpec, input.slideNum)
 	if len(input.slideSpec.Content) > 0 || input.slideSpec.Eyebrow != "" {
 		warnings = ctx.populateTextInSlide(slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex, input.slideSpec.Eyebrow)

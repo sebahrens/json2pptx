@@ -284,6 +284,14 @@ func (t *ThemeInput) ToThemeOverride() *types.ThemeOverride {
 }
 
 // SlideInput maps to generator.SlideSpec with full metadata.
+// NavigatorInput is a framework navigator: the item labels of the pillars,
+// cycle, process or framework slide a run of later slides elaborates, and the
+// index of the item this slide is about.
+type NavigatorInput struct {
+	Labels  []string
+	Current int
+}
+
 type SlideInput struct {
 	Sticker         string `json:"sticker,omitempty"`
 	StackedSplit    bool   `json:"-"`
@@ -306,6 +314,11 @@ type SlideInput struct {
 	// SemanticKind is the DeckSpec kind the slide was compiled from, however
 	// it is drawn (pattern or bound layout); empty on raw slides. Never serialized.
 	SemanticKind string `json:"-"`
+
+	// Navigator is the framework thumbnail the slide carries above its title:
+	// the items of the framework slide it follows, with the one this slide is
+	// about lit. Derived by the DeckSpec compiler; never serialized.
+	Navigator *NavigatorInput `json:"-"`
 
 	LayoutID string `json:"layout_id,omitempty"`
 	// ColumnLeftPercent preserves the requested asymmetric two-column variant

@@ -186,6 +186,11 @@ type DeckIR struct {
 	DesignMode     string      `json:"design_mode,omitempty"`
 	ChartOutput    string      `json:"chart_output,omitempty"`
 	AccentStrategy string      `json:"accent_strategy,omitempty"`
+	// NavigatorOff records meta.navigator: false, which turns the derived
+	// framework navigator off for the deck (go-slide-creator-4sud6).
+	NavigatorOff bool `json:"navigator_off,omitempty"`
+	// navigators caches planNavigators, keyed by slide SourceIndex.
+	navigators map[int]*deckinput.NavigatorInput
 	// ArchetypeTemplate is the template a deck defaults to when nothing pins one
 	// (DefaultTemplateFor): the operator's configured default, else the
 	// archetype's preference when this install has it; empty when neither. It is the lowest-priority
@@ -543,6 +548,7 @@ func Normalize(spec *DeckSpec) *DeckIR {
 	ir.TypeScale = spec.Meta.TypeScale
 	ir.DesignMode = spec.Meta.DesignMode
 	ir.ChartOutput = spec.Meta.ChartOutput
+	ir.NavigatorOff = spec.Meta.Navigator != nil && !*spec.Meta.Navigator
 	ir.AccentStrategy = spec.Meta.AccentStrategy
 	ir.Waivers = append([]FindingWaiver(nil), spec.Meta.Waivers...)
 	ir.LayoutMap = slices.Clone(spec.Meta.LayoutMap)

@@ -211,6 +211,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 // compiled either way reads the same.
 func finishCompiledSlide(ir *DeckIR, si *SlideIR, compiled *deckinput.SlideInput, links []slides.SourceLink, outputIndex int) {
 	compiled.SemanticKind = string(si.Kind)
+	compiled.Navigator = ir.navigatorFor(si)
 	if si.SourcePath != "" {
 		ir.SourceMap.SetSlidePath(outputIndex, si.SourcePath)
 	}
