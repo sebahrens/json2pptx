@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 
@@ -52,7 +53,47 @@ func headedGroups(bodies []types.PlaceholderInfo) [][2]types.PlaceholderInfo {
 		}
 		return ha.Bounds.X < hb.Bounds.X
 	})
+	// A grid the designer laid out down its columns (the layout lists a column's
+	// groups before the next column's) reads that way: item 2 is under item 1,
+	// as the layout's own slot order puts it.
+	if byLayout := slices.Clone(groups); len(columnsOf(bodies)) >= 2 {
+		pos := func(p types.PlaceholderInfo) int {
+			return slices.IndexFunc(bodies, func(b types.PlaceholderInfo) bool { return b.ID == p.ID })
+		}
+		sort.SliceStable(byLayout, func(a, b int) bool { return pos(byLayout[a][0]) < pos(byLayout[b][0]) })
+		if columnMajor(byLayout) {
+			return byLayout
+		}
+	}
 	return groups
+}
+
+// columnMajor reports whether groups, in order, run down each column before
+// moving to the next one to the right: the columns' left edges never step back
+// and, within one column, the headings only descend. A grid with one row (or a
+// single column) is not column-major: row-major reading is the same there.
+func columnMajor(groups [][2]types.PlaceholderInfo) bool {
+	if len(groups) < 4 {
+		return false
+	}
+	moved := false
+	for i := 1; i < len(groups); i++ {
+		prev, cur := groups[i-1][0], groups[i][0]
+		switch dx := cur.Bounds.X - prev.Bounds.X; {
+		case absEMU(dx) <= titleBoxToleranceEMU:
+			if cur.Bounds.Y <= prev.Bounds.Y {
+				return false
+			}
+			moved = true
+		case dx > 0:
+			if cur.Bounds.Y >= prev.Bounds.Y {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return moved
 }
 
 // headingOver reports whether head is the heading of text: a frame much shorter
@@ -91,7 +132,7 @@ func stepRow(bodies []types.PlaceholderInfo) []types.PlaceholderInfo {
 // the slide does not emit them, so the layout's own art shows.
 func groupBindings(s implicitShape, base slides.KindLayout) []kindBinding {
 	var out []kindBinding
-	if groups := headedGroups(s.bodies); len(groups) >= 2 && s.image+s.chart+s.table == 0 {
+	if groups := headedGroups(s.bodiesInLayoutOrder); len(groups) >= 2 && s.image+s.chart+s.table == 0 {
 		var list, pillars [][2]any
 		for i, g := range groups {
 			n := strconv.Itoa(i + 1)

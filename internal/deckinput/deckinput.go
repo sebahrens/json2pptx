@@ -593,6 +593,11 @@ type BodyAndBulletsInput struct {
 	Body         string   `json:"body"`
 	Bullets      []string `json:"bullets"`
 	TrailingBody string   `json:"trailing_body,omitempty"`
+	// InheritLead keeps the lead paragraph in the layout's own text style (no
+	// forced bold) and bullets it with the list glyph where the layout's level
+	// draws none: set where a slot or kind fills a template's placeholder, as a
+	// plain string slot would. Never read from JSON.
+	InheritLead bool `json:"-"`
 }
 
 // BodyAndLeadInput maps to generator.BodyAndLeadContent.

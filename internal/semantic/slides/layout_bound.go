@@ -89,13 +89,10 @@ func (l KindLayout) withoutFillGate() KindLayout {
 		boxes[slot] = b
 	}
 	l.Boxes = boxes
-	if l.Title != nil {
-		// The author named this layout: a headline of three lines is theirs to
-		// keep, only a title the render cannot fit is a miss.
-		t := *l.Title
-		t.MaxLines = 0
-		l.Title = &t
-	}
+	// The author named this layout: titles never block. The render wraps and
+	// shrinks the headline to its frame (and says so), so it is no reason to
+	// refuse the layout the author chose.
+	l.Title = nil
 	return l
 }
 
@@ -703,16 +700,8 @@ func pictureSlotMisfit(l KindLayout, binder kindBinder, fields []slotField) stri
 	if binder.coverImage && l.hasSlot("image") && !hasImageField(fields) {
 		return `the layout has a picture slot ("image") the slide has no picture for`
 	}
-	if l.Implicit && binder.optionalPictures {
-		// A layout derived from the placeholders is a photo layout: a
-		// frame the slide has no picture for would be dropped and leave
-		// the text stranded under a hole, which the drawn cards avoid.
-		for name := range l.Slots {
-			if strings.HasSuffix(name, ".photo") && !slices.ContainsFunc(fields, func(f slotField) bool { return l.placeholder(f.Slot) == l.placeholder(name) }) {
-				return fmt.Sprintf("the layout has a picture slot (%q) the slide has no photo for", name)
-			}
-		}
-	}
+	// Photos are optional (optionalPictures): a frame the slide has no picture
+	// for is left empty, and the generator drops it.
 	return ""
 }
 
@@ -1421,6 +1410,9 @@ func appendSlotField(slide *deckinput.SlideInput, in Input, l KindLayout, f slot
 		c, field = deckinput.ContentInput{PlaceholderID: id, Type: "bullet_groups", BulletGroupsValue: &deckinput.BulletGroupsInput{Groups: f.Groups}}, "bullet_groups_value"
 	case len(f.Bullets) > 0 && f.Text != "":
 		c, field = bodyAndBulletsContent(id, f.Text, f.Bullets), "body_and_bullets_value"
+		// A designer's placeholder keeps its own type for the lead: the layout
+		// decides its weight, as it does for a plain string slot.
+		c.BodyAndBulletsValue.InheritLead = true
 	case len(f.Bullets) > 0:
 		c, field = bulletsContent(id, f.Bullets), "bullets_value"
 	default:

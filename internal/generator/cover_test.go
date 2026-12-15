@@ -137,6 +137,15 @@ func TestCoverBylineAccentAndSectionLine(t *testing.T) {
 			}
 			line := coverShape(section, "Cover Byline")
 			if line == nil {
+				// A layout with its own lead placeholder under the title takes
+				// the question there rather than as a drawn box.
+				for i := range section {
+					if coverText(&section[i]) == "What must be true before go-live?" {
+						line = &section[i]
+					}
+				}
+			}
+			if line == nil {
 				t.Fatalf("section divider has no question line (warnings %v)", warnings)
 			}
 			if got := coverText(line); got != "What must be true before go-live?" {

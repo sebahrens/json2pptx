@@ -434,14 +434,7 @@ func (r *placeholderResolver) resolveBySemanticRole(placeholderID string) (int, 
 
 	// For subtitle, try a fallback chain rather than a single role lookup.
 	if targetRole == RoleSubtitle {
-		for _, fallback := range subtitleFallbackChain {
-			for idx, role := range roles {
-				if role == fallback {
-					return idx, true
-				}
-			}
-		}
-		return 0, false
+		return r.subtitleFallback(roles)
 	}
 
 	for idx, role := range roles {
@@ -450,6 +443,52 @@ func (r *placeholderResolver) resolveBySemanticRole(placeholderID string) (int, 
 		}
 	}
 
+	return 0, false
+}
+
+// subtitleFallback resolves "subtitle" on a layout with no subTitle placeholder
+// through the fallback chain. A body placeholder under the title is the
+// subtitle's; one above it (a date or kicker line) is not, whatever its size
+// ranks it, so those are only used when nothing sits under the title. Within a
+// role the topmost placeholder wins, not the first the map yields.
+func (r *placeholderResolver) subtitleFallback(roles map[int]PlaceholderSemanticRole) (int, bool) {
+	below := func(idx int) bool { return true }
+	for i := range r.shapes {
+		if roles[i] != RoleTitle || r.shapes[i].ShapeProperties.Transform == nil {
+			continue
+		}
+		tb := r.shapes[i].ShapeProperties.Transform
+		line := tb.Offset.Y + tb.Extent.CY/2
+		under := false
+		for j, role := range roles {
+			if role != RoleTitle && j != i && r.shapes[j].ShapeProperties.Transform != nil && r.shapes[j].ShapeProperties.Transform.Offset.Y >= line {
+				under = true
+				break
+			}
+		}
+		if under {
+			below = func(idx int) bool {
+				t := r.shapes[idx].ShapeProperties.Transform
+				return t != nil && t.Offset.Y >= line
+			}
+		}
+		break
+	}
+	for _, fallback := range subtitleFallbackChain {
+		pick, found := 0, false
+		for idx, role := range roles {
+			if role != fallback || (fallback != RoleSubtitle && !below(idx)) {
+				continue
+			}
+			if !found || shapeYPosition(&r.shapes[idx]) < shapeYPosition(&r.shapes[pick]) ||
+				(shapeYPosition(&r.shapes[idx]) == shapeYPosition(&r.shapes[pick]) && idx < pick) {
+				pick, found = idx, true
+			}
+		}
+		if found {
+			return pick, true
+		}
+	}
 	return 0, false
 }
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -171,6 +172,16 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		return slidePreparationResult{}, fmt.Errorf("slide %d: %w", input.slideIndex+1, err)
 	}
 	ctx.planNavigator(slide, input.slideSpec, input.slideNum)
+	if input.slideSpec.SectionLine != "" {
+		// The divider's own lead placeholder takes the question; the drawn line
+		// is only for a layout with none.
+		if id := sectionLeadSlot(slide.CommonSlideData.ShapeTree.Shapes); id != "" {
+			input.slideSpec.Content = append(slices.Clone(input.slideSpec.Content), ContentItem{PlaceholderID: id, Type: ContentText, Value: input.slideSpec.SectionLine})
+			input.slideSpec.SectionLine = ""
+			// Later passes read the slide's content from the context.
+			ctx.slideContentMap[input.slideNum] = input.slideSpec
+		}
+	}
 	coverWarnings := ctx.reserveSectionLine(slide, input.slideSpec, input.slideNum)
 	if len(input.slideSpec.Content) > 0 || input.slideSpec.Eyebrow != "" {
 		warnings = ctx.populateTextInSlide(slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex, input.slideSpec.Eyebrow)
@@ -990,7 +1001,7 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) []un
 			}
 			unfilled = append(unfilled, unfilledSlot{kind: ph.Type, name: shapeName, area: area})
 		}
-		if !populated[shapeName] && shape.TextBody != nil && len(shape.TextBody.Paragraphs) > 0 {
+		if !populated[shapeName] && !shape.textPlanned && shape.TextBody != nil && len(shape.TextBody.Paragraphs) > 0 {
 			// Clear text content by replacing with a single empty paragraph.
 			// This preserves the shape XML structure (needed for layout inheritance)
 			// while removing the template sample text and hasCustomPrompt content
