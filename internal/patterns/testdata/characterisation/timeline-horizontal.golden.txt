@@ -238,7 +238,7 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-dots	validate=ok expand=grid 2412f188d39c7796 warnings=[]
 overrides.style/enum-chevron	validate=ok expand=grid 96670475d41faadf warnings=[]
 overrides.style/enum-gantt	validate=ok expand=grid 5b70098dbd344794 warnings=["CONTENT_DROPPED: timeline-horizontal values[0].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[1].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[2].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body"]
-cell-expand.all[0]	validate=ok expand=grid 2b5024a363382dfc warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 17709bc21e4d7501 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid ced3c83d11934720 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid d39b9df2f8e84587 warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[3]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false

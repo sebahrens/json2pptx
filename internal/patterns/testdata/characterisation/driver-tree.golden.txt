@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
+exemplar	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
 zero-values	validate=VE {"pattern":"driver-tree","path":"root.label","code":"required","message":"driver-tree: root.label is required","fix":{"kind":"provide_value","params":{"path":"root.label"}}} src="" authored=false || VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
 values-nil/validate	ERR driver-tree: values must be *DriverTreeValues, got <nil>
 values-nil/expand	expand-err ERR driver-tree: values must be *DriverTreeValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR driver-tree: overrides must be *DriverTre
 overrides-struct/validate	ok
 overrides-struct/expand	expand-err ERR driver-tree: overrides must be *DriverTreeOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid 65dbe06e0297ce2c warnings=[]
+overrides-typed-nil/expand	grid 81a087cf81650bb5 warnings=[]
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR driver-tree: overrides must be *DriverTreeOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR driver-tree: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 65dbe06e0297ce2c warnings=[]
+cell-overrides-string/expand	grid 81a087cf81650bb5 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"driver-tree","path":"cell_overrides[0]","code":"unknown_key","message":"driver-tree: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 65dbe06e0297ce2c warnings=[]
+cell-overrides-struct/expand	grid 81a087cf81650bb5 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"driver-tree","path":"cell_overrides[999]","code":"out_of_range","message":"driver-tree: cell_overrides key 999 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 65dbe06e0297ce2c warnings=[]
+cell-overrides-far-index/expand	grid 81a087cf81650bb5 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"driver-tree","path":"cell_overrides[-1]","code":"out_of_range","message":"driver-tree: cell_overrides key -1 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 65dbe06e0297ce2c warnings=[]
+cell-overrides-neg-index/expand	grid 81a087cf81650bb5 warnings=[]
 values.branches/delete	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
 values.branches/null	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 0 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
 values.branches/empty-string	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
@@ -42,8 +42,8 @@ values.branches/empty-array	validate=VE {"pattern":"driver-tree","path":"branche
 values.branches/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
 values.branches/bogus-enum	decode: json: cannot unmarshal string into Go struct field DriverTreeValues.branches of type []patterns.DriverTreeBranch
 values.branches/repeat-1	validate=VE {"pattern":"driver-tree","path":"branches","code":"min_items","message":"driver-tree: branches must contain at least 2 items, got 1 (hint: use a labelled card-grid for a single branch)","fix":{"kind":"add_items","params":{"min_items":2,"path":"branches"}}} src="" authored=false
-values.branches/repeat-2	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
-values.branches/repeat-3	validate=ok expand=grid 031c81e2a5e749fc warnings=[]
+values.branches/repeat-2	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
+values.branches/repeat-3	validate=ok expand=grid 64d3e67e7619d0bb warnings=[]
 values.branches/repeat-5	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 5 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
 values.branches/repeat-7	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 7 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
 values.branches/repeat-9	validate=VE {"pattern":"driver-tree","path":"branches","code":"max_items","message":"driver-tree: branches must contain at most 4 items, got 9 (hint: split across two slides or aggregate sibling branches)","fix":{"kind":"reduce_items","params":{"max_items":4,"path":"branches"}}} src="" authored=false
@@ -289,7 +289,7 @@ values.root.label/bool	decode: json: cannot unmarshal bool into Go struct field 
 values.root.label/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeNode.root.label of type string
 values.root.label/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeNode.root.label of type string
 values.root.label/bogus-enum	validate=ok
-values.root.unit/delete	validate=ok expand=grid 5d98fa185cbd2b16 warnings=[]
+values.root.unit/delete	validate=ok expand=grid 778e739799106d3d warnings=[]
 values.root.unit/null	validate=ok
 values.root.unit/empty-string	validate=ok
 values.root.unit/blank-string	validate=ok
@@ -342,9 +342,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid d408bfb4ee066cdc warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid d408bfb4ee066cdc warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid 7eaa7752abb5f4c0 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid 7eaa7752abb5f4c0 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field DriverTreeOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"driver-tree","path":"overrides.header_size","code":"out_of_range","message":"driver-tree: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -371,9 +371,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"driver-tree","path":"overrides.style","code":"invalid_enum","message":"driver-tree: overrides.style must be one of nodes, slabs; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"driver-tree","path":"overrides.style","code":"invalid_enum","message":"driver-tree: overrides.style must be one of nodes, slabs; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field DriverTreeOverrides.style of type string
@@ -387,45 +387,45 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field D
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field DriverTreeOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string
-overrides.style/enum-nodes	validate=ok expand=grid 65dbe06e0297ce2c warnings=[]
+overrides.style/enum-nodes	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
 overrides.style/enum-slabs	validate=ok expand=grid ae7fdce92a402477 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 561b54173dbda90a warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 0a28c88efb3f3e94 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 5c9a9dc5f8c7f0fe warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 783dd77bdc6d7263 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 728e1036e1dde456 warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 9e0ffd65db2ee004 warnings=[]
-cell-expand.all[6]	validate=ok expand=grid 4658c8d6e55e833b warnings=[]
-cell-expand.all[7]	validate=ok expand=grid be0371658ce53a15 warnings=[]
-cell-expand.all[8]	validate=ok expand=grid ce01e5134429c377 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 78e4e5c99d4ee3e4 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid b4547859dee2264b warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 9fcca060e7078801 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 4fca96410a80a2ed warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 92702e799abf444f warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 47c7037ebc74473a warnings=[]
+cell-expand.all[6]	validate=ok expand=grid e95dc55e8865a0c9 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 33bd150c543bf2c9 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid ee7e996c707ac39e warnings=[]
 cell-expand.all[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.all[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.all[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[12]","code":"out_of_range","message":"driver-tree: cell_overrides key 12 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[13]","code":"out_of_range","message":"driver-tree: cell_overrides key 13 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid bfe48cfbee666da7 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 8fcbfb8520ca082e warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 95a5b52e5813f638 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 50c62ea983fe06a9 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 5cb6243c2ae98a60 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 11889d48f9af811a warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid 6e44cb6ff93d1fd2 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid 2a1cfd6b6cbdfda6 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid df245c1cb96d9ef2 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 19523d6eb28420cd warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid c480a3a947b77496 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid a22407e0bd713607 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 7cf0d37a0270ca0f warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 5fce656ca188da89 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid ca2a09b799994b59 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 99be17c0037a3179 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid dac3aab29abe851a warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid e526ec79e534abfa warnings=[]
 cell-expand.bar[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.bar[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.bar[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[12]","code":"out_of_range","message":"driver-tree: cell_overrides key 12 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[13]","code":"out_of_range","message":"driver-tree: cell_overrides key 13 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 4ebed6eb92010984 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid d98564b71e061860 warnings=[]
 cell-expand.text[1]	validate=ok expand=grid 8d200dced1387bf2 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid a0c8c107c1bb0d0d warnings=[]
-cell-expand.text[3]	validate=ok expand=grid 4d4f2aa683e5d315 warnings=[]
-cell-expand.text[4]	validate=ok expand=grid ca69691abd72af8b warnings=[]
-cell-expand.text[5]	validate=ok expand=grid 5a615ac326fe63e0 warnings=[]
-cell-expand.text[6]	validate=ok expand=grid b9eec99cc9f4b583 warnings=[]
-cell-expand.text[7]	validate=ok expand=grid 6cd85cd207fcfd8f warnings=[]
-cell-expand.text[8]	validate=ok expand=grid 0e1693ffff04e740 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid d0732fb834998791 warnings=[]
+cell-expand.text[3]	validate=ok expand=grid 003f113d13af6241 warnings=[]
+cell-expand.text[4]	validate=ok expand=grid 2113d573a0080be6 warnings=[]
+cell-expand.text[5]	validate=ok expand=grid f8cedfb3a3a0b06e warnings=[]
+cell-expand.text[6]	validate=ok expand=grid 76918e03f7d3673d warnings=[]
+cell-expand.text[7]	validate=ok expand=grid 60e73a52360b6363 warnings=[]
+cell-expand.text[8]	validate=ok expand=grid bdede1d0548a42cd warnings=[]
 cell-expand.text[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.text[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.text[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false

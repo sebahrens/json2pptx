@@ -1255,6 +1255,29 @@ func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInp
 	return ceilingUnderfilledFinding(ink, safe, slide, si, patternName, typeScale, bodyPt, renderedPt)
 }
 
+// figureFullWidthFrac is the share of the content width a figure's ink spans
+// for it to count as width-bound.
+const figureFullWidthFrac = 0.85
+
+// inkWidthFrac is the share of safe's width between the leftmost and the
+// rightmost ink inside it.
+func inkWidthFrac(ink []pptx.RectEmu, safe pptx.RectEmu) float64 {
+	if safe.CX <= 0 {
+		return 0
+	}
+	left, right := safe.X+safe.CX, safe.X
+	for _, r := range ink {
+		if r = intersectRect(r, safe); r.CX > 0 && r.CY > 0 {
+			left = min(left, r.X)
+			right = max(right, r.X+r.CX)
+		}
+	}
+	if right <= left {
+		return 0
+	}
+	return float64(right-left) / float64(safe.CX)
+}
+
 // ceilingUnderfilledFinding reports a slide whose content spans under
 // CeilingUnderfilledMaxFrac of the content area's height although its type has
 // been grown as far as the deck's type scale and the template's own body size
@@ -1280,6 +1303,12 @@ func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *Sli
 	}
 	span := float64(safe.Y+safe.CY-band-first) / float64(safe.CY)
 	if span >= CeilingUnderfilledMaxFrac {
+		return nil
+	}
+	// A circular figure that runs the content width is bound by its aspect,
+	// not underused: a figure eight in a narrow rail column is as tall as its
+	// width lets it be, and larger type or a larger figure cannot fill the rest.
+	if figureCellPatterns[patternName] && inkWidthFrac(ink, safe) >= figureFullWidthFrac {
 		return nil
 	}
 	// A pattern slide is placed and grown by the composition policy; only a

@@ -76,11 +76,13 @@ var circularFamily = []circularMember{
 			return `{"left_label":"Build","right_label":"Run",` + circularLabelObjects("phases", circularEightLabels[:n]) + "}"
 		},
 		labels: func(n int) []string { return circularEightLabels[:n] }},
+	// "Core hub", short words: a hub label of 8-letter words does not fit the
+	// 73pt hub of a 50% split in a wide face such as the studio-rail Poppins.
 	{pattern: "radial-hub", min: 4, max: 8, lobes: 1,
 		values: func(n int) string {
-			return `{"center":{"label":"Core platform"},` + circularLabelObjects("spokes", circularSpokeLabels[:n]) + "}"
+			return `{"center":{"label":"Core hub"},` + circularLabelObjects("spokes", circularSpokeLabels[:n]) + "}"
 		},
-		labels: func(n int) []string { return append([]string{"Core platform"}, circularSpokeLabels[:n]...) }},
+		labels: func(n int) []string { return append([]string{"Core hub"}, circularSpokeLabels[:n]...) }},
 	{pattern: "concentric-rings", min: 3, max: 5, lobes: 1,
 		values: func(n int) string { return "{" + circularLabelObjects("layers", circularLayerLabels[:n]) + "}" },
 		labels: func(n int) []string { return circularLayerLabels[:n] }},

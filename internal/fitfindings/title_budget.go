@@ -45,7 +45,7 @@ func titleLineBudgetFor(phs []*types.PlaceholderInfo, probe string, limit int) i
 		item := &deckinput.ContentInput{Type: "text", PlaceholderID: "title", TextValue: &text}
 		clean := true
 		for _, ph := range phs {
-			if _, f := nativeTitleLayoutReview(item, ph, ""); f != nil {
+			if _, f := nativeTitleLayoutReview(item, ph, "", false); f != nil {
 				clean = false
 				break
 			}

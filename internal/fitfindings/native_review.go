@@ -47,7 +47,7 @@ func nativeSlideLayoutReview(si int, slide deckinput.SlideInput, layout *types.L
 		}
 		path := slidepath.ContentIndex(si, ci)
 		if ph.Type == types.PlaceholderTitle || slideinfer.IsTitlePlaceholderID(item.PlaceholderID) {
-			size, finding := nativeTitleLayoutReview(item, ph, path)
+			size, finding := nativeTitleLayoutReview(item, ph, path, generator.IsSideTitle(layout))
 			stats.title = size
 			if finding != nil {
 				out = append(out, *finding)
@@ -96,7 +96,7 @@ func (s *nativeLayoutReviewStats) record(item *deckinput.ContentInput, ph *types
 	}
 }
 
-func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.PlaceholderInfo, path string) (float64, *patterns.FitFinding) {
+func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.PlaceholderInfo, path string, sideTitle bool) (float64, *patterns.FitFinding) {
 	text := strings.Join(ExtractContentParagraphs(item), " ")
 	if text == "" {
 		return 0, nil
@@ -132,6 +132,12 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 				reason = "A heading ends with one word on its final line"
 			}
 		}
+	}
+	// A title in a rail column wraps down it by design, a few words a line: a
+	// short last line there is the column's rhythm, not an orphan. A number
+	// parted from its unit still is one.
+	if sideTitle && reason == "A heading ends with one word on its final line" {
+		reason = ""
 	}
 	if reason == "" {
 		return size, nil

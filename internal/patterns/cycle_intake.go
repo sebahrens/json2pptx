@@ -191,7 +191,7 @@ var (
 // beside a three-step lane once there are four phases or more.
 func cycleIntakeLabelBudget(nIntake, nLoop int) int {
 	if nIntake >= 3 && nLoop >= 4 {
-		return 22
+		return 20
 	}
 	return cycleIntakeLabelMax
 }
@@ -241,7 +241,7 @@ func (p *cycleIntake) Schema() *Schema {
 	}, []string{"label"}).WithAdditionalProperties(false)
 
 	phase := ObjectSchema(map[string]*Schema{
-		"label":       StringSchema(cycleIntakeLabelMax).WithDescription("Phase name, bold beside its number. Budget: 26 characters; 22 (one line) with 3 intake steps and 4-8 phases"),
+		"label":       StringSchema(cycleIntakeLabelMax).WithDescription("Phase name, bold beside its number. Budget: 26 characters; 20 (one line) with 3 intake steps and 4-8 phases"),
 		"description": StringSchema(cycleIntakeDescMax).WithDescription("Optional muted line under the label. Budget by intake steps 1 / 2 / 3 — 3 phases: 70 / 70 / 70; 4: 70 / 70 / 65; 5: 70 / 60 / 45; 6-7: 40 / 30 / 22; 8: one line, drawn only where the content area is at least about 320pt tall. expand_pattern reports BODY_TOO_LONG past it or when the list leaves the descriptions off"),
 		"highlight":   BooleanSchema().WithDescription("Make this phase the one solid accent segment / node (at most one phase); the others stay neutral"),
 	}, []string{"label"}).WithAdditionalProperties(false)

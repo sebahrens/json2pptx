@@ -263,7 +263,10 @@ func TestStateShiftHubDenseDescriptionWarningReachesFitReportAcrossTemplates(t *
 func TestExecSummaryDenseSupportWarningReachesFitReportAcrossTemplates(t *testing.T) {
 	values := &patterns.ExecSummaryValues{BottomLine: "Act now"}
 	for i := 0; i < 5; i++ {
-		values.Points = append(values.Points, patterns.ExecSummaryPoint{Lead: "Conclusion", Support: strings.Repeat("S", 200)})
+		// Leads at the 90-character maximum as well: the designer templates'
+		// taller content areas hold five one-word leads over the 200-character
+		// supports, so the payload is dense on every template only this way.
+		values.Points = append(values.Points, patterns.ExecSummaryPoint{Lead: strings.TrimSpace(strings.Repeat("Conclusion ", 8)[:88]), Support: strings.Repeat("S", 200)})
 	}
 	// With the template's content area the warning is the measured fit, not the
 	// character average (go-slide-creator-n7q73).

@@ -44,8 +44,12 @@ var sparseFillCases = []sparseFillCase{
 		values:   `{"steps":[{"label":"Team files the change request with an impact assessment","type":"step"},{"label":"Security and architecture review the design","type":"step","highlight":true},{"label":"Change board approves a release window","type":"step"},{"label":"Release is deployed and monitored for a week","type":"step"}]}`,
 		minShare: 0.55, minSpanY: 0.55, maxAbove: 0.2, minTextPt: 14},
 	{name: "card-grid of two", pattern: "card-grid",
-		values:   `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Professional","body":"For growing teams that need more power"}]}`,
-		minShare: 0.6, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},
+		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Professional","body":"For growing teams that need more power"}]}`,
+		// Open cards are measured to their text (clipSlotPatterns, 1goi6): two
+		// content-sized cards hug their words and are never stretched (wntyw),
+		// so they cover a band, not 60% of the frame, while the whole slot once
+		// counted as ink.
+		minShare: 0.25, minSpanY: 0.3, maxAbove: 0.2, minTextPt: 14},
 	{name: "pillars of three", pattern: "stylish-panels",
 		values:   `[{"title":"Strategy","body":["Market analysis","Growth targets"]},{"title":"Execution","body":["Sprint planning","Risk management"]},{"title":"Measurement","body":["KPI tracking","Quarterly reviews"]}]`,
 		minShare: 0.55, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},

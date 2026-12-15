@@ -100,11 +100,11 @@ func TestCycleIntakeMeasuredBudgets(t *testing.T) {
 func TestCycleIntakeBudgetTable(t *testing.T) {
 	want := map[int][cycleIntakeMaxSteps][2]int{ // loop count -> by intake count 1, 2, 3
 		3: {{26, 70}, {26, 70}, {26, 70}},
-		4: {{26, 70}, {26, 70}, {22, 65}},
-		5: {{26, 70}, {26, 60}, {22, 45}},
-		6: {{26, 40}, {26, 30}, {22, 22}},
-		7: {{26, 40}, {26, 30}, {22, 22}},
-		8: {{26, 0}, {26, 0}, {22, 0}},
+		4: {{26, 70}, {26, 70}, {20, 65}},
+		5: {{26, 70}, {26, 60}, {20, 45}},
+		6: {{26, 40}, {26, 30}, {20, 22}},
+		7: {{26, 40}, {26, 30}, {20, 22}},
+		8: {{26, 0}, {26, 0}, {20, 0}},
 	}
 	for nL, row := range want {
 		for i, w := range row {
@@ -161,9 +161,9 @@ func TestCycleIntakeWarningsNameTheBindingContent(t *testing.T) {
 		t.Errorf("loop description warning = %v", w)
 	}
 
-	v = cycleIntakeBudgetValues(3, 7, 12, 0, 23, 0)
+	v = cycleIntakeBudgetValues(3, 7, 12, 0, 22, 0)
 	w = p.PostExpandWarnings(ctx, v, nil)
-	if len(w) != 7 || !strings.Contains(w[0], "loop[0].label is 23 characters; with 3 intake steps and 7 phases use about 22") {
+	if len(w) != 7 || !strings.Contains(w[0], "loop[0].label is 22 characters; with 3 intake steps and 7 phases use about 20") {
 		t.Errorf("loop label warnings = %v", w)
 	}
 

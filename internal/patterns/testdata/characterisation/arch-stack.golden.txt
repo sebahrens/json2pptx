@@ -27,7 +27,7 @@ cell-overrides-far-index/validate	VE {"pattern":"arch-stack","path":"cell_overri
 cell-overrides-far-index/expand	grid 62cc3cef3a6cb9b2 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"arch-stack","path":"cell_overrides[-1]","code":"out_of_range","message":"arch-stack: cell_overrides key -1 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
 cell-overrides-neg-index/expand	grid 62cc3cef3a6cb9b2 warnings=[]
-values.side_rails/delete	validate=ok expand=grid 4abda0a0e3cb45f5 warnings=[]
+values.side_rails/delete	validate=ok expand=grid d96c3b5e20056f84 warnings=[]
 values.side_rails/null	validate=ok
 values.side_rails/empty-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
 values.side_rails/blank-string	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
@@ -41,7 +41,7 @@ values.side_rails/bool	decode: json: cannot unmarshal bool into Go struct field 
 values.side_rails/empty-array	validate=ok
 values.side_rails/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackValues.side_rails of type []string
 values.side_rails/bogus-enum	decode: json: cannot unmarshal string into Go struct field ArchStackValues.side_rails of type []string
-values.side_rails/repeat-1	validate=ok expand=grid d7c5f784e30f8459 warnings=[]
+values.side_rails/repeat-1	validate=ok expand=grid d2b817ae0c4daca0 warnings=[]
 values.side_rails/repeat-2	validate=ok expand=grid 62cc3cef3a6cb9b2 warnings=[]
 values.side_rails/repeat-3	validate=ok expand=grid 3bc2c72a0c331e9b warnings=[]
 values.side_rails/repeat-5	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 5","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
@@ -49,7 +49,7 @@ values.side_rails/repeat-7	validate=VE {"pattern":"arch-stack","path":"side_rail
 values.side_rails/repeat-9	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 9","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
 values.side_rails/repeat-13	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
 values.side_rails/repeat-25	validate=VE {"pattern":"arch-stack","path":"side_rails","code":"max_items","message":"arch-stack: side_rails must contain at most 3 items, got 25","fix":{"kind":"reduce_items","params":{"max_items":3,"path":"side_rails"}}} src="" authored=false
-values.side_rails[0]/delete	validate=ok expand=grid 0afd14c1027021d3 warnings=[]
+values.side_rails[0]/delete	validate=ok expand=grid 7703787cab5cbc95 warnings=[]
 values.side_rails[0]/null	validate=VE {"pattern":"arch-stack","path":"side_rails[0]","code":"required","message":"arch-stack: side_rails[0] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[0]"}}} src="" authored=false
 values.side_rails[0]/empty-string	validate=VE {"pattern":"arch-stack","path":"side_rails[0]","code":"required","message":"arch-stack: side_rails[0] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[0]"}}} src="" authored=false
 values.side_rails[0]/blank-string	validate=ok
@@ -63,7 +63,7 @@ values.side_rails[0]/bool	decode: json: cannot unmarshal bool into Go struct fie
 values.side_rails[0]/empty-array	decode: json: cannot unmarshal array into Go struct field ArchStackValues.side_rails of type string
 values.side_rails[0]/empty-object	decode: json: cannot unmarshal object into Go struct field ArchStackValues.side_rails of type string
 values.side_rails[0]/bogus-enum	validate=ok
-values.side_rails[1]/delete	validate=ok expand=grid d7c5f784e30f8459 warnings=[]
+values.side_rails[1]/delete	validate=ok expand=grid d2b817ae0c4daca0 warnings=[]
 values.side_rails[1]/null	validate=VE {"pattern":"arch-stack","path":"side_rails[1]","code":"required","message":"arch-stack: side_rails[1] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[1]"}}} src="" authored=false
 values.side_rails[1]/empty-string	validate=VE {"pattern":"arch-stack","path":"side_rails[1]","code":"required","message":"arch-stack: side_rails[1] is required","fix":{"kind":"provide_value","params":{"path":"side_rails[1]"}}} src="" authored=false
 values.side_rails[1]/blank-string	validate=ok

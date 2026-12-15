@@ -43,3 +43,20 @@ func TestCeilingUnderfilledFinding(t *testing.T) {
 		t.Errorf("a hero statement is sparse by design: %s", f.Message)
 	}
 }
+
+// A circular figure that runs the content width is bound by its aspect: a
+// figure eight in a narrow rail column spans about half the height and larger
+// type cannot fill it, so it is not reported; a small figure alone still is.
+func TestCeilingUnderfilledSparesWidthBoundFigure(t *testing.T) {
+	safe := pptx.RectEmu{X: 0, Y: 1000000, CX: 7600000, CY: 4600000}
+	slide := &deckinput.SlideInput{}
+	// 52% of the height, 94% of the width.
+	wide := []pptx.RectEmu{{X: 230000, Y: 1000000 + 1100000, CX: 7140000, CY: 2400000}}
+	if f := ceilingUnderfilledFinding(wide, safe, slide, 0, "cycle-figure-eight", "comfortable", 20, 12); f != nil {
+		t.Errorf("a width-bound figure eight was reported: %s", f.Message)
+	}
+	narrow := []pptx.RectEmu{{X: 2000000, Y: 1000000 + 1100000, CX: 3600000, CY: 2400000}}
+	if f := ceilingUnderfilledFinding(narrow, safe, slide, 0, "cycle-figure-eight", "comfortable", 20, 12); f == nil {
+		t.Error("a small figure alone in a wide area must still report")
+	}
+}
