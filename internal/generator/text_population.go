@@ -504,7 +504,11 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 		case numbered:
 			applyTypedNumbering(pProps)
 		}
-		pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
+		if !numbered || numberStart == 1 {
+			// A typed-number paragraph asked for no glyph: marking it would
+			// put the template's bullet back beside the author's number.
+			pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
+		}
 
 		// Parse inline tag formatting and create runs
 		runs := createFormattedRuns(bullet, rProps)

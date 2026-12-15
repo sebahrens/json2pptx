@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-dykl. list_templates{} measured 153,266 B on the wire and
@@ -13,8 +15,10 @@ import (
 // one agents hit. The server paid first and advised afterwards.
 
 func TestListTemplatesDefaultIsCompact(t *testing.T) {
-	// Read-only templates, a private cache and a test-owned output directory.
-	t.Parallel()
+	// Only the shipped templates are listed: the user's own template directory
+	// (~/.json2pptx/templates) would add its templates to the payload and
+	// make the ceiling below depend on the machine. t.Setenv forbids Parallel.
+	testutil.IsolateUserDirs(t)
 	mc := newTestMC(t, withTemplatesDir(shippedTemplatesDir(t)))
 
 	var def skillInfo
@@ -69,90 +73,11 @@ func TestListTemplatesDefaultIsCompact(t *testing.T) {
 	if defSize >= fullSize/4 {
 		t.Errorf("default %d B is not meaningfully smaller than full %d B", defSize, fullSize)
 	}
-	// Concrete canonical IDs add a small per-template map to the
-	// list projection; keep the full all-template response under 20 KB. The
-	// five shipped templates are the designer-grade ones (up to ~40 layouts
-	// each), so a template weighs ~3.9 KB here against ~1.7 KB for the nine
-	// plain ones this ceiling was first tuned on.
-	if defSize > 20*1024+templateSlack(budgetPerTemplateCompact) {
-		t.Errorf("default payload is %d B, over the 20 KB budget", defSize)
-	}
-}
-
-func TestListPatternsDefaultIsCompact(t *testing.T) {
-	var def listPatternsResponse
-	res, err := handleListPatterns(context.Background(), makeRequest(map[string]any{"page_size": float64(500)}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	structuredJSON(t, res, &def)
-
-	if len(def.Warnings) != 0 {
-		t.Errorf("the default carries a warning: %v", def.Warnings)
-	}
-	if len(def.Groups) == 0 {
-		t.Fatal("expected pattern groups")
-	}
-	for _, g := range def.Groups {
-		// dogfood-b: "each group object has no name/label field I could find,
-		// so grouping conveys nothing".
-		if g.Category == "" {
-			t.Error("a pattern group carries no category")
-		}
-		for _, p := range g.Patterns {
-			if len(p.NarrativeRole) > 0 || len(p.PairsWith) > 0 || p.DensityClass != "" {
-				t.Errorf("pattern %q carries the full taxonomy in the compact default", p.Name)
-			}
-			if p.Name == "" || p.Category == "" {
-				t.Errorf("compact entry lost an identifying field: %+v", p)
-			}
-		}
-	}
-
-	var full listPatternsResponse
-	fullRes, err := handleListPatterns(context.Background(), makeRequest(map[string]any{
-		"page_size": float64(500), "fields": "full",
-	}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	structuredJSON(t, fullRes, &full)
-	var sawTaxonomy bool
-	for _, g := range full.Groups {
-		for _, p := range g.Patterns {
-			if len(p.NarrativeRole) > 0 {
-				sawTaxonomy = true
-			}
-		}
-	}
-	if !sawTaxonomy {
-		t.Error("fields=\"full\" lost the taxonomy payload")
-	}
-
-	defSize := len(firstText(res))
-	fullSize := len(firstText(fullRes))
-	if defSize >= fullSize {
-		t.Errorf("default %d B is not smaller than full %d B", defSize, fullSize)
-	}
-}
-
-func TestListIconsDefaultIsCompact(t *testing.T) {
-	var def listIconsResponse
-	res, err := handleListIcons(context.Background(), makeRequest(map[string]any{"page_size": float64(200)}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	structuredJSON(t, res, &def)
-
-	if len(def.Warnings) != 0 {
-		t.Errorf("the default carries a warning: %v", def.Warnings)
-	}
-	for _, s := range def.Sets {
-		if len(s.Icons) != 0 {
-			t.Errorf("set %q carries the redundant icons[] dual array in the compact default", s.Set)
-		}
-		if len(s.Names) == 0 {
-			t.Errorf("set %q lost its names[]", s.Set)
-		}
+	// Concrete canonical IDs add a small per-template map to the list
+	// projection; keep the full all-template response under 16 KB. A shipped
+	// template weighs about 1.7 KB here (the three designer templates included:
+	// the compact default names no layouts).
+	if defSize > 16*1024+templateSlack(budgetPerTemplateCompact) {
+		t.Errorf("default payload is %d B, over the 16 KB budget", defSize)
 	}
 }

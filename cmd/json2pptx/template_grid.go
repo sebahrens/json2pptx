@@ -354,7 +354,9 @@ func frameTakeawayFindings(frame contentFrame, si int, slide *SlideInput, layout
 		layoutID = layout.ID
 	}
 	chrome := slideChromeFrame(*slide, layoutID, layouts, frame.SlideWidth, frame.SlideHeight)
-	if !chrome.Fits || chrome.Takeaway.CX <= 0 {
+	if !chrome.Fits || chrome.Takeaway.CX <= 0 || chrome.TakeawayBeside {
+		// A side panel sits beside the exhibit by design: it is not a band
+		// that belongs on the content's left margin.
 		return nil
 	}
 	if f, ok := frameDeviation(frame, slidepath.SlideField(si, "takeaway"), "left_margin", chrome.Takeaway.X, frame.LeftX, frame.SlideWidth, frame.LeftTolerance); ok {
