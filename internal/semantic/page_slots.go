@@ -284,6 +284,9 @@ func (b *slotBinder) budget(slotPath string, c deckinput.ContentInput, ph *types
 	if b.maxChars != nil {
 		limit = b.maxChars(ph)
 	}
+	if ph.Type == types.PlaceholderTitle && ph.Bounds.Width > 0 && ph.Bounds.Height > ph.Bounds.Width {
+		limit = 0 // a rail title wraps down its column, whatever its length
+	}
 	n := 0
 	switch {
 	case c.TextValue != nil:

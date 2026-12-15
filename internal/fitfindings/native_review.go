@@ -47,7 +47,7 @@ func nativeSlideLayoutReview(si int, slide deckinput.SlideInput, layout *types.L
 		}
 		path := slidepath.ContentIndex(si, ci)
 		if ph.Type == types.PlaceholderTitle || slideinfer.IsTitlePlaceholderID(item.PlaceholderID) {
-			size, finding := nativeTitleLayoutReview(item, ph, path, generator.IsSideTitle(layout))
+			size, finding := nativeTitleLayoutReview(item, ph, path)
 			stats.title = size
 			if finding != nil {
 				out = append(out, *finding)
@@ -96,12 +96,15 @@ func (s *nativeLayoutReviewStats) record(item *deckinput.ContentInput, ph *types
 	}
 }
 
-func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.PlaceholderInfo, path string, sideTitle bool) (float64, *patterns.FitFinding) {
+func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.PlaceholderInfo, path string) (float64, *patterns.FitFinding) {
 	text := strings.Join(ExtractContentParagraphs(item), " ")
 	if text == "" {
 		return 0, nil
 	}
 	effective := AuthoredTitlePlaceholder(ph, item)
+	// A rail title (a box taller than wide) holds a word or two per line, so a
+	// one-word last line is its ordinary shape, not an orphan to repair.
+	railTitle := ph.Bounds.Width > 0 && ph.Bounds.Height > ph.Bounds.Width
 	measurement := MeasureTitleInPlaceholder(text, effective)
 	size := float64(measurement.RenderedSizeHPt(effective.FontSize)) / 100
 	m := NewGeomMeasurer(&types.ThemeInfo{BodyFont: ph.FontFamily})
@@ -133,13 +136,7 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 			}
 		}
 	}
-	// A title in a rail column wraps down it by design, a few words a line: a
-	// short last line there is the column's rhythm, not an orphan. A number
-	// parted from its unit still is one.
-	if sideTitle && reason == "A heading ends with one word on its final line" {
-		reason = ""
-	}
-	if reason == "" {
+	if reason == "" || (railTitle && reason == "A heading ends with one word on its final line") {
 		return size, nil
 	}
 	hint := reason + "; rewrite the title or keep number/unit pairs together with a non-breaking space."

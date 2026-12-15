@@ -85,7 +85,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindTimeline: {
 		"kind":  "timeline",
-		"title": "Wave 1 went live 15 months after mandate",
+		"title": "Wave 1 went live 15\u00a0months after mandate",
 		"milestones": []any{
 			map[string]any{"label": "Mandate published", "date": "Mar 2024", "body": "The regulator sets the T+1 date."},
 			map[string]any{"label": "Programme approved", "date": "Sep 2024", "body": "Board funds the first two waves."},

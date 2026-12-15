@@ -1857,7 +1857,7 @@ func slideKindEntry(k semantic.SlideKind, kindFilter, fieldFilter map[string]boo
 	if kindFilter == nil && len(fieldFilter) == 0 {
 		entry.Summary = catalogueKindSummary(k, info.Summary)
 		entry.TypicalFields = nil
-		entry.RequiredAliases = catalogueAliases(info.RequiredAliases)
+		entry.RequiredAliases = catalogueAliases(k, info.RequiredAliases)
 		return entry
 	}
 	// A named kind is for authoring; an explicit fields list returns what it
@@ -2251,8 +2251,8 @@ func catalogueKindSummary(kind semantic.SlideKind, summary string) string {
 
 // catalogueAliases keeps the first two accepted spellings of each required
 // field; kinds:[name] lists them all.
-func catalogueAliases(in map[string][]string) map[string][]string {
-	if in == nil {
+func catalogueAliases(k semantic.SlideKind, in map[string][]string) map[string][]string {
+	if in == nil || !catalogueAliasKinds[k] {
 		return nil
 	}
 	out := make(map[string][]string, len(in))
@@ -2264,6 +2264,13 @@ func catalogueAliases(in map[string][]string) map[string][]string {
 	}
 	return out
 }
+
+// catalogueAliasKinds are the kinds whose catalogue row names an alias: the
+// two where agents most often write the other spelling (steps for phases,
+// metrics for kpis). The default catalogue is held to a byte cap
+// (onboarding_slide_kinds_bytes), so every other kind's aliases come with
+// kinds:[name] or fields:["item_schema"].
+var catalogueAliasKinds = map[semantic.SlideKind]bool{semantic.KindCycle: true, semantic.KindKPISnapshot: true}
 
 // summarizeSeverities is the diagnostics_summary of a response: nil when the
 // response has no finding at all (the field stays out of a clean response).

@@ -730,6 +730,7 @@ func compactSchemaDefinitions(root map[string]any) {
 		}
 	}
 	hoistTakeawayPlacement(slide, defs)
+	hoistUniversalStrings(slide, defs)
 	for _, kind := range AllSlideKinds() {
 		variant, _ := defs[kindDefName(kind)].(map[string]any)
 		if variant == nil {
@@ -999,6 +1000,40 @@ func kindDescriptions() string {
 		}
 	}
 	return strings.TrimRight(b.String(), "\n")
+}
+
+// hoistUniversalStrings states the plain string fields every kind carries
+// (id, notes, sticker) once on the slide union instead of once per kind. A
+// name is hoisted only when each variant that lists it gives the bare
+// {"type":"string"} shape and every kind lists it, so the embedded schema
+// accepts and rejects exactly what it did before; it costs the embedded
+// schema about 4 KB less than sixty copies.
+func hoistUniversalStrings(slide, defs map[string]any) {
+	properties, _ := slide["properties"].(map[string]any)
+	if properties == nil {
+		return
+	}
+	for _, name := range []string{"id", "notes", "sticker"} {
+		var sites []map[string]any
+		ok := true
+		for _, kind := range AllSlideKinds() {
+			variant, _ := defs[kindDefName(kind)].(map[string]any)
+			variantProps, _ := variant["properties"].(map[string]any)
+			prop, _ := variantProps[name].(map[string]any)
+			if len(prop) != 1 || prop["type"] != "string" {
+				ok = false
+				break
+			}
+			sites = append(sites, variantProps)
+		}
+		if !ok || len(sites) == 0 {
+			continue
+		}
+		for _, variantProps := range sites {
+			delete(variantProps, name)
+		}
+		properties[name] = map[string]any{"type": "string"}
+	}
 }
 
 // hoistTakeawayPlacement states takeaway_placement once on the slide union
