@@ -167,20 +167,22 @@ const (
 	rhWordSlack     = 1.05 // a word must clear its circle's text width by this much
 	rhHubStep       = 0.02
 
-	rhLabelPt    = scaleSubheadPt // satellite label
-	rhBodyPt     = scaleBodyPt    // description, hub sublabel, text inside a satellite
-	rhHubPt      = 16.0           // hub label ceiling; steps down to the floor to fit the circle
-	rhSpokePt    = 1.5            // spoke stroke
-	rhSpokeHiPt  = 3.0            // the highlighted item's spoke
-	rhLabelGapPt = ringLabelGapPt // satellite disc (legend: ring square) to its label
-	rhRowGapPt   = 4.0            // least gap between two label rows
-	rhPoleGapPt  = 4.0            // ring square to the label above / below it
-	rhMinLabelPt = 110.0          // narrowest label column that still reads
-	rhKeyColPt   = 22.0           // legend key letter column
-	rhLegendFrac = 0.50           // ring's share of the width in legend mode
-	rhCircleInPt = 2.0            // text inset inside a circle (its text box is already the inscribed square)
-	rhSpokeTone  = 35             // dk1 coverage of the spokes that are not the highlighted one
-	rhLabelTitle = 1.0            // space after a label above its description
+	rhLabelPt         = scaleSubheadPt // satellite label
+	rhBodyPt          = scaleBodyPt    // description, hub sublabel, text inside a satellite
+	rhHubPt           = 16.0           // hub label ceiling; steps down to the floor to fit the circle
+	rhSpokePt         = 1.5            // spoke stroke
+	rhSpokeHiPt       = 3.0            // the highlighted item's spoke
+	rhLabelGapPt      = ringLabelGapPt // satellite disc (legend: ring square) to its label
+	rhRowGapPt        = 4.0            // least gap between two label rows
+	rhPoleGapPt       = 4.0            // ring square to the label above / below it
+	rhNarrowLabelPt   = 88.0           // narrowest label column for labels without descriptions
+	rhMinLabelPt      = 110.0          // narrowest label column that still reads
+	rhKeyColPt        = 22.0           // legend key letter column
+	rhLegendMinSidePt = 80.0           // smallest ring square the legend gives way to
+	rhLegendFrac      = 0.50           // ring's share of the width in legend mode
+	rhCircleInPt      = 2.0            // text inset inside a circle (its text box is already the inscribed square)
+	rhSpokeTone       = 35             // dk1 coverage of the spokes that are not the highlighted one
+	rhLabelTitle      = 1.0            // space after a label above its description
 	// A label cell is open text beside the ring: it keeps no side margin (the
 	// column gap separates it from the ring and its outer edge is the content
 	// edge) and a small one above and below, so eight rows fit a short body.
@@ -421,6 +423,16 @@ func rhMeasure(ctx ExpandContext, v *RadialHubValues, ovr *RadialHubOverrides) (
 	return lay, nil
 }
 
+// hasDescriptions reports whether any spoke carries a description.
+func (v *RadialHubValues) hasDescriptions() bool {
+	for _, s := range v.Spokes {
+		if s.Description != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // hasIcons reports whether any spoke carries an icon.
 func (v *RadialHubValues) hasIcons() bool {
 	for _, s := range v.Spokes {
@@ -482,11 +494,17 @@ func rhPlaceOutside(ctx ExpandContext, v *RadialHubValues, lay *rhLayout) bool {
 		return false
 	}
 	colGap, w, h := ctx.Gap(rhLabelGapPt), lay.width, lay.height
-	maxSide := w - 2*(rhMinLabelPt+colGap)
+	// Labels of a word or two keep to the label column their longest word
+	// needs, down to rhNarrowLabelPt; descriptions want the full column.
+	wordPt, minCol := rhSideWordPt(ctx, v, items, lay.labelSize), rhMinLabelPt
+	if !v.hasDescriptions() {
+		minCol = math.Max(math.Min(minCol, math.Ceil(wordPt)), rhNarrowLabelPt)
+	}
+	maxSide := w - 2*(minCol+colGap)
 	if math.Min(maxSide, h) < ringMinSidePt {
 		return false
 	}
-	if wordPt := rhSideWordPt(ctx, v, items, lay.labelSize); wordPt > rhMinLabelPt {
+	if wordPt > minCol {
 		maxSide = math.Max(w-2*(math.Ceil(wordPt)+colGap), ringMinSidePt)
 	}
 	// An item at a pole is labelled above / below the ring, in a cell as wide
@@ -607,49 +625,91 @@ func rhPlaceInside(ctx ExpandContext, v *RadialHubValues, lay *rhLayout) error {
 
 // rhPlaceLegend puts the ring square on the left and a keyed list on the
 // right: one row per item in ring order, the block of rows centred on the
-// ring.
+// ring. An area too narrow for its longest word beside the ring stacks the
+// list under the ring instead, and failing that sets the labels at the
+// readable floor and narrows the ring, so a word never breaks across lines
+// and the pattern degrades rather than fails.
 func rhPlaceLegend(ctx ExpandContext, v *RadialHubValues, lay *rhLayout) error {
 	spec, items, err := rhRingItems(len(v.Spokes), lay.satDia)
 	if err != nil {
 		return fmt.Errorf("radial-hub: %w", err)
 	}
 	w, h := lay.width, lay.height
-	side := math.Min(h, w*rhLegendFrac)
-	y0 := (h - side) / 2
-	lay.spec, lay.ring = spec, rhRect{0, side, y0, y0 + side}
 	colGap, gap := ctx.Gap(rhLabelGapPt), ctx.Gap(rhRowGapPt)
+	lay.spec = spec
 	lay.items = make([]rhItem, len(items))
 	for i, it := range items {
 		lay.items[i] = rhItem{ring: it, inside: true}
 	}
+	widest := func() float64 {
+		wordPt := 0.0
+		for _, s := range v.Spokes {
+			wordPt = math.Max(wordPt, ringLabelWordPt(ctx, s.Label, lay.labelSize))
+		}
+		return math.Ceil(wordPt)
+	}
+	side := math.Min(h, w*rhLegendFrac)
+	if room := w - side - colGap - rhKeyColPt; widest() > room {
+		if rhPlaceLegendStacked(ctx, v, lay, colGap, gap) {
+			return nil
+		}
+		for lay.labelSize > shapegrid.MinTextSizePt && widest() > w-side-colGap-rhKeyColPt {
+			lay.labelSize--
+		}
+		side = math.Min(side, math.Max(w-colGap-rhKeyColPt-widest(), rhLegendMinSidePt))
+	}
+	y0 := (h - side) / 2
+	lay.ring = rhRect{0, side, y0, y0 + side}
 	// One column of rows; two when one does not hold them and the area is
 	// wide enough for two readable columns.
 	legendX := side + colGap
-	if rhLegendColumn(ctx, v, lay, 0, len(items), legendX, w, gap) > h {
+	if rhLegendColumn(ctx, v, lay, 0, len(items), legendX, w, gap, 0, h) > h {
 		if colW := (w - legendX - colGap) / 2; colW-rhKeyColPt >= rhMinLabelPt {
 			first := (len(items) + 1) / 2
-			rhLegendColumn(ctx, v, lay, 0, first, legendX, legendX+colW, gap)
-			rhLegendColumn(ctx, v, lay, first, len(items), w-colW, w, gap)
+			rhLegendColumn(ctx, v, lay, 0, first, legendX, legendX+colW, gap, 0, h)
+			rhLegendColumn(ctx, v, lay, first, len(items), w-colW, w, gap, 0, h)
 		}
 	}
 	return nil
 }
 
+// rhPlaceLegendStacked sets the ring square across the top of the area and
+// the legend rows, as wide as the area, under it. It reports false (leaving
+// the layout to the side-by-side one) when the rows leave the ring less than
+// rhLegendMinSidePt.
+func rhPlaceLegendStacked(ctx ExpandContext, v *RadialHubValues, lay *rhLayout, colGap, gap float64) bool {
+	w, h := lay.width, lay.height
+	need := rhLegendColumn(ctx, v, lay, 0, len(lay.items), 0, w, gap, 0, math.Inf(1))
+	side := math.Min(w, h-need-colGap)
+	if side < rhLegendMinSidePt {
+		return false
+	}
+	// The ring and the rows are one block, centred on the area.
+	top := (h - side - colGap - need) / 2
+	x0 := (w - side) / 2
+	lay.ring = rhRect{x0, x0 + side, top, top + side}
+	rhLegendColumn(ctx, v, lay, 0, len(lay.items), 0, w, gap, top+side+colGap, top+side+colGap+need)
+	return true
+}
+
 // rhLegendColumn stacks the legend rows of items [from, to) in the column
-// x0..x1 (key letter column included), centred on the block's height, and
+// x0..x1 (key letter column included), centred in the band top..bottom, and
 // returns the height they need. Rows that do not fit take an equal share.
-func rhLegendColumn(ctx ExpandContext, v *RadialHubValues, lay *rhLayout, from, to int, x0, x1, gap float64) float64 {
+func rhLegendColumn(ctx ExpandContext, v *RadialHubValues, lay *rhLayout, from, to int, x0, x1, gap, top, bottom float64) float64 {
 	textX, n := x0+rhKeyColPt, float64(to-from)
 	need := (n - 1) * gap
 	for i := from; i < to; i++ {
-		lay.items[i].need = rhLabelNeedPt(ctx, *lay, v.Spokes[i], "l", true, x1-textX)
+		// A label no height holds (a word wider than the row) is measured as
+		// zero; it still takes one line, so its row never collapses.
+		lay.items[i].need = math.Max(rhLabelNeedPt(ctx, *lay, v.Spokes[i], "l", true, x1-textX), math.Ceil(lay.labelSize*contentLineHeight))
 		need += lay.items[i].need
 	}
+	avail := bottom - top
 	share, total := math.Inf(1), need
-	if need > lay.height {
-		share, total = math.Floor((lay.height-(n-1)*gap)/n), lay.height
+	if need > avail {
+		share, total = math.Floor((avail-(n-1)*gap)/n), avail
 	}
-	y := (lay.height - total) / 2
+	y := top + (avail-total)/2
 	for i := from; i < to; i++ {
 		rowH := math.Min(lay.items[i].need, share)
 		lay.items[i].text = rhRect{textX, x1, y, y + rowH}
