@@ -153,21 +153,32 @@ func fillBylineSlot(shapes []shapeXML, byline string) bool {
 		}
 		name := strings.ToLower(shape.NonVisualProperties.ConnectionNonVisual.Name)
 		for _, w := range bylineSlotWords {
-			if !strings.Contains(name, w) {
-				continue
+			if strings.Contains(name, w) {
+				writeBylineSlot(shape, byline)
+				return true
 			}
-			align := ""
-			if len(shape.TextBody.Paragraphs) > 0 && shape.TextBody.Paragraphs[0].Properties != nil {
-				align = shape.TextBody.Paragraphs[0].Properties.Algn
-			}
-			shape.TextBody.Paragraphs = []paragraphXML{{
-				Properties: &paragraphPropertiesXML{Algn: align, Inner: `<a:buNone/>`},
-				Runs:       []runXML{{Text: byline, RunProperties: &runPropertiesXML{Lang: "en-US"}}},
-			}}
-			return true
 		}
 	}
+	// A placeholder the layout itself prompts a date in takes it as well.
+	if shape := dateSlot(shapes); shape != nil {
+		writeBylineSlot(shape, byline)
+		return true
+	}
 	return false
+}
+
+// writeBylineSlot sets the byline as the only paragraph of the placeholder,
+// keeping the alignment the layout gave it.
+func writeBylineSlot(shape *shapeXML, byline string) {
+	align := ""
+	if len(shape.TextBody.Paragraphs) > 0 && shape.TextBody.Paragraphs[0].Properties != nil {
+		align = shape.TextBody.Paragraphs[0].Properties.Algn
+	}
+	shape.textPlanned = true
+	shape.TextBody.Paragraphs = []paragraphXML{{
+		Properties: &paragraphPropertiesXML{Algn: align, Inner: `<a:buNone/>`},
+		Runs:       []runXML{{Text: byline, RunProperties: &runPropertiesXML{Lang: "en-US"}}},
+	}}
 }
 
 // coverTextShape is the populated shape the byline stacks under: the subtitle

@@ -25,9 +25,11 @@ import (
 const (
 	SlotText    = "text"
 	SlotBullets = "bullets"
-	SlotImage   = "image"
-	SlotChart   = "chart"
-	SlotTable   = "table"
+	// SlotLeadBullets is {lead, bullets}: a lead paragraph over a list, in one box.
+	SlotLeadBullets = "lead_bullets"
+	SlotImage       = "image"
+	SlotChart       = "chart"
+	SlotTable       = "table"
 )
 
 // SlotValueKind classifies one slot value by its shape; "" when the value is
@@ -53,7 +55,11 @@ func slotObjectKind(m map[string]any) string {
 	_, headers := m["headers"]
 	_, rows := m["rows"]
 	_, data := m["data"]
+	_, lead := m["lead"]
+	_, bullets := m["bullets"]
 	switch {
+	case lead && bullets:
+		return SlotLeadBullets
 	case headers || rows:
 		return SlotTable
 	case data && strField(m, "type") != "":
@@ -161,6 +167,13 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 	case SlotBullets:
 		list, _ := stringList(map[string]any{"v": v}, "v")
 		return bulletsContent(id, list), "bullets_value", len(list) > 0
+	case SlotLeadBullets:
+		m, _ := v.(map[string]any)
+		list, _ := stringList(m, "bullets")
+		lead := strField(m, "lead")
+		c := bodyAndBulletsContent(id, lead, list)
+		c.BodyAndBulletsValue.InheritLead = true
+		return c, "body_and_bullets_value", lead != "" || len(list) > 0
 	case SlotImage:
 		m, _ := v.(map[string]any)
 		return slotImage(id, m)

@@ -598,7 +598,9 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 				if runs[i].RunProperties == nil {
 					runs[i].RunProperties = &runPropertiesXML{Lang: "en-US"}
 				}
-				runs[i].RunProperties.Bold = "1"
+				if !content.InheritLead {
+					runs[i].RunProperties.Bold = "1"
+				}
 			}
 			paragraphs = append(paragraphs, paragraphXML{
 				// Suppress bullet marker and hanging indent on body text.
@@ -612,6 +614,9 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 	for _, bullet := range content.Bullets {
 		depth, text := pptx.BulletIndentDepth(bullet)
 		pProps, rProps := getBulletStyleForLevel(templateStyles, bulletParagraphLevel(bulletLevel, depth))
+		// A list the author asked for shows the template's bullet where its
+		// level draws none (a designer layout set in plain paragraphs).
+		pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depth))
 		// Parse inline tag formatting and create runs
 		runs := createFormattedRuns(text, rProps)
 		paragraphs = append(paragraphs, paragraphXML{

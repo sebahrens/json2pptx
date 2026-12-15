@@ -717,6 +717,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 				Body:         input.Body,
 				Bullets:      input.Bullets,
 				TrailingBody: input.TrailingBody,
+				InheritLead:  input.InheritLead,
 			}
 
 		case "body_and_lead":
