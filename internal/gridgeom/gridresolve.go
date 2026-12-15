@@ -99,6 +99,9 @@ func NestedPeerScope(input *jsonschema.ShapeGridInput, cells []shapegrid.Resolve
 			measured = append(measured, res)
 		}
 	}
+	if strings.HasPrefix(input.Source, jsonschema.CompilerSourcePrefix+"regions") {
+		return shapegrid.NewRegionPeerScope(measured...)
+	}
 	return shapegrid.NewPeerScope(measured...)
 }
 

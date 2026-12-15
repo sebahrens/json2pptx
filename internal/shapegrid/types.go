@@ -551,6 +551,9 @@ type ResolvedCell struct {
 	peer     peerKey
 	peered   bool
 	peerGrow float64
+	// peerShrink is the stored shrink the cell's sibling regions share when
+	// the size they agreed on is under the renderer's floor.
+	peerShrink float64
 }
 
 // AutofitCause names a source cell whose own text requires shared shrink.

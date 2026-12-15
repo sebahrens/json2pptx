@@ -220,6 +220,17 @@ func recordPeerGrowth(cells []ResolvedCell, growth []peerGrowth) {
 // each group may take. It returns nil when no cell of any sibling would be
 // held below its own growth, so a caller can skip the second pass.
 func NewPeerScope(siblings ...*ResolveResult) *PeerScope {
+	return newPeerScope(false, siblings)
+}
+
+// NewRegionPeerScope is NewPeerScope for the regions of one slide: their
+// body text and their headings read at one size each, even when the text of
+// one region is already below the readable floor (go-slide-creator-6u6ht).
+func NewRegionPeerScope(siblings ...*ResolveResult) *PeerScope {
+	return newPeerScope(true, siblings)
+}
+
+func newPeerScope(sharedSizes bool, siblings []*ResolveResult) *PeerScope {
 	var cells []ResolvedCell
 	for _, sib := range siblings {
 		if sib == nil {
@@ -246,7 +257,7 @@ func NewPeerScope(siblings ...*ResolveResult) *PeerScope {
 			groupLeast[g] = cells[i].peerGrow
 		}
 	}
-	scope := &PeerScope{least: map[peerScopeKey]float64{}, bodySizes: siblingBodyTargets(siblings)}
+	scope := &PeerScope{least: map[peerScopeKey]float64{}, bodySizes: siblingBodyTargets(siblings, sharedSizes)}
 	held := false
 	for i := range cells {
 		least := groupLeast[set.find(i)]
