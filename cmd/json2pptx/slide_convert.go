@@ -267,6 +267,9 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 
 		OptionalPictureSlots: slide.OptionalPictureSlots,
 	}
+	if slide.Navigator != nil {
+		spec.Navigator = &generator.SlideNavigator{Labels: slide.Navigator.Labels, Current: slide.Navigator.Current}
+	}
 	if slide.Stencil != nil {
 		spec.Stencil = &generator.StencilInsert{ID: slide.Stencil.ID, Values: slide.Stencil.Values}
 	}

@@ -307,7 +307,7 @@ var topLevelMigrations = map[string]string{
 // DeckMeta's json tags and the schema's DeckMeta.additionalProperties:false, so
 // unknown meta keys are reported rather than silently dropped by the struct
 // decode of rawDeck.Meta.
-var knownMetaKeys = []string{"title", "subtitle", "archetype", "template", "audience", "author", "date", "source", "chrome", "viewing_mode", "type_scale", "accent_strategy", "design_mode", "chart_output", "required_layouts", "layout_map", "waivers"}
+var knownMetaKeys = []string{"title", "subtitle", "archetype", "template", "audience", "author", "date", "source", "chrome", "viewing_mode", "type_scale", "accent_strategy", "design_mode", "chart_output", "navigator", "required_layouts", "layout_map", "waivers"}
 
 var knownStructureKeys = []string{"cover", "auto_agenda", "sections", "closing"}
 var knownSectionKeys = []string{"title", "slides", "appendix"}
