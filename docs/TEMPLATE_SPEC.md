@@ -535,6 +535,7 @@ Portability follow-up (`go-slide-creator-a73sq`): removed the fixed "My Consulti
 Templates fall into two categories:
 
 - **Programmable** (regenerable from `cmd/mktemplate`): `forest-green`, `midnight-blue`, `warm-coral`.
+- **Designer-grade synthetic** (regenerable from `cmd/mktemplate`, `designer.go` / `designer_defs.go`; they reproduce the structural mechanisms of large designer files with original artwork): `atlas-multimaster`, `harbor-artwork`, `studio-rail`.
 - **Designer-owned** (must be repaired in place — `mktemplate` cannot reproduce embedded decorative assets, custom layout shapes, or intentional theme polarities): `abstract`, `blue-corporate`, `business-template`, `modern`, `modern-template`, `modern-yellow`.
 
 See [TEMPLATE_ANALYSIS.md](TEMPLATE_ANALYSIS.md) for the full per-template matrix, current conformance status, and the in-place repair workflow for designer templates.

@@ -7,7 +7,18 @@
       "sha256": "abc8b0a2ee7d57768367c2096723872de2c264daee5578db09957011373179fe",
       "tracking_issue": "go-slide-creator-pxdp",
       "reason": "explicit white text on accent6 (#60A2F5) light blue background falls below WCAG AA Large 3.0:1; repair will adjust the layout background or the text colour",
-      "checks": ["layout contrast"]
+      "checks": [
+        "layout contrast"
+      ]
+    },
+    {
+      "template": "atlas-multimaster.pptx",
+      "sha256": "cdde0c8cdc4b096734b8f6c43e9420c35470a75ff7d6db6c3b4acce021d48314",
+      "tracking_issue": "go-slide-creator-ot18w",
+      "reason": "Section Dark Override uses a layout-level clrMapOvr (bg2 maps to dk2, tx2 to lt2); the corpus gate resolves tx2 through the master map only and reports dark text on the dark fill that the override renders light",
+      "checks": [
+        "layout contrast"
+      ]
     }
   ]
 }
