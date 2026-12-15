@@ -1618,7 +1618,7 @@ func (mc *mcpConfig) slideKindBudgetSource(request mcp.CallToolRequest, budgetsF
 			return measured, nil, false, api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to measure the shipped templates: %v", err))
 		}
 		return tightest, &slideKindBudgetBasis{Templates: names,
-			Note: "measured budgets (title, subtitle, takeaway) are the tightest across these templates; pass template for one template's own."}, true, nil
+			Note: "measured budgets (title, subtitle, takeaway) are the tightest across these templates, a vertical title rail left out; pass template for one template's own."}, true, nil
 	}
 	path, cleanup, err := resolveTemplatePath(name, mc.templatesDir)
 	if err != nil {

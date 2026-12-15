@@ -109,6 +109,10 @@ type templateTextBudgets struct {
 	// count (2–6): the card narrows with the count and the theme face sets
 	// the digit width (go-slide-creator-6xgxm).
 	KPIValue map[int]int
+	// ContentRail marks a template whose canonical content title is a vertical
+	// rail (taller than wide): its budget is its own, and no other template's
+	// should be capped by it (go-slide-creator-1m99q).
+	ContentRail bool
 	// Bound is the title budget of the layouts the template binds to a kind, by
 	// kind; set only for a named template (go-slide-creator-e9p5o).
 	Bound map[string]boundTitleBudget
@@ -211,6 +215,7 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 				if role == budgetRoleContent {
 					m = contentTitleBudget(ph, m)
 					contentTitles = append(contentTitles, ph)
+					out.ContentRail = out.ContentRail || titleIsRail(ph)
 				}
 				out.Title[role] = out.Title[role].tighter(m)
 			case types.PlaceholderSubtitle:
@@ -249,6 +254,13 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 		out.KPIValue[n] = patterns.KPICardsValueLineBudget(ctx, n)
 	}
 	return out
+}
+
+// titleIsRail reports a title box taller than it is wide: a designer's vertical
+// title rail, which holds a word or two per line however long the slide's
+// headline is.
+func titleIsRail(ph *types.PlaceholderInfo) bool {
+	return ph.Bounds.Width > 0 && ph.Bounds.Height > ph.Bounds.Width
 }
 
 // budgetRoleLayout is a layout a title role is measured on.
@@ -451,6 +463,11 @@ func tightestShippedBudgets() (templateTextBudgets, []string, error) {
 				return
 			}
 			measured := measureTemplateBudgets(analysis)
+			if measured.ContentRail {
+				// A rail's own budget is shown for that template; the number
+				// for "any shipped template" is the other templates' tightest.
+				measured.Title[budgetRoleContent] = measuredTextBudget{}
+			}
 			if len(s.names) == 0 {
 				s.value = measured
 			} else {
@@ -473,11 +490,8 @@ func tightestShippedBudgets() (templateTextBudgets, []string, error) {
 func patternSlideBounds(analysis *types.TemplateAnalysis) patterns.LayoutBounds {
 	out := layoutBoundsFromLayouts(analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 	found := false
-	for _, rl := range budgetLayoutsByRole(analysis.Layouts) {
-		if rl.role != budgetRoleContent {
-			continue
-		}
-		probe := SlideInput{LayoutID: rl.layout.ID, Pattern: &PatternInput{Name: "kpi-6up"}}
+	for _, l := range patternHostLayouts(analysis.Layouts) {
+		probe := SlideInput{LayoutID: l.ID, Pattern: &PatternInput{Name: "kpi-6up"}}
 		rhythm := resolvedValidRhythmGrid(&PresentationInput{Slides: []SlideInput{probe}}, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 		_, b := patternExpansionGeometry(probe, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight, rhythm)
 		if b.CX <= 0 || b.CY <= 0 {
@@ -486,6 +500,27 @@ func patternSlideBounds(analysis *types.TemplateAnalysis) patterns.LayoutBounds 
 		if !found || b.CX < out.Width {
 			out = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
 			found = true
+		}
+	}
+	return out
+}
+
+// patternHostLayouts are the layouts a pattern-drawn kind is expanded on: the
+// "blank-title" layout every such slide compiles onto (a DeckSpec pattern slide
+// carries layout_id blank-title), not "content", which only native text kinds
+// bind. The narrower of the two (a designer template's rail-titled One Content)
+// would state a width the pattern never draws in. A template that resolves no
+// blank-title falls back to every content-role layout.
+func patternHostLayouts(layouts []types.LayoutMetadata) []*types.LayoutMetadata {
+	if id, ok := layout.ResolveCanonicalLayoutID("blank-title", layouts); ok {
+		if l := slideinfer.FindLayoutByID(layouts, id); l != nil {
+			return []*types.LayoutMetadata{l}
+		}
+	}
+	var out []*types.LayoutMetadata
+	for _, rl := range budgetLayoutsByRole(layouts) {
+		if rl.role == budgetRoleContent {
+			out = append(out, rl.layout)
 		}
 	}
 	return out

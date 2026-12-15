@@ -165,7 +165,11 @@ func titleBudgetCharsFor(ph *types.PlaceholderInfo, probe string) int {
 	clean := func(n int) (string, bool) {
 		text := strings.Join(words[:n], " ")
 		m := MeasureTitleInPlaceholder(text, ph)
-		if !m.OK || m.Flagged() {
+		// A title the wrap regime had to rescue (a grown box, a smaller shared
+		// size) draws TITLE_OVERFLOW as an autofix notice: it is past the budget
+		// even though no measurement is flagged (atlas-multimaster's 0.8in strip
+		// holds two lines only by shrinking).
+		if !m.OK || m.Flagged() || m.Wrapped {
 			return text, false
 		}
 		return text, TitleTooLongFinding("", text, ph.FontFamily, ph.TextCaps, m.RenderedSizeHPt(ph.FontSize), ph.Bounds.Width) == nil

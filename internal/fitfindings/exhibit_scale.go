@@ -22,7 +22,14 @@ const (
 	// exhibitFloatMaxSpan is the tallest share of the frame a floating
 	// exhibit's box may span; exhibitFloatMinBand is the least share of the
 	// frame's height empty above it and below it.
-	exhibitFloatMaxSpan = 0.45
+	// 0.46, not 0.45: a content-sized block has the same height in points on
+	// every template while the frame it is a share of runs from 4.0M EMU
+	// (harbor-artwork, whose footer line sits at 84% of the slide) to 5.0M
+	// (studio-rail). The same three-card strip spans 41.8% of midnight-blue's
+	// frame and 45.6% of harbor-artwork's, centred between two bands of 25%
+	// and 30%: the 45% limit sat inside that spread and left the shorter
+	// frame silent over an empty lower third.
+	exhibitFloatMaxSpan = 0.46
 	exhibitFloatMinBand = 0.18
 	// exhibitTextGrowth is how much larger than it is the room must let the
 	// exhibit's text become for it to be reported small.

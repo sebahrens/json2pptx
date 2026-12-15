@@ -168,7 +168,11 @@ func TestRawPatternReadabilityRefusalNamesValueAndText(t *testing.T) {
 // render.
 func TestRawPatternReadabilityReportsEveryHitAtOnce(t *testing.T) {
 	mc := newTestMC(t)
-	spec := rawContractSpec(rawPhaseRoadmapDenseSlide)
+	// The band holds the second line of a phase name, so the fixture's name no
+	// longer shrinks on its own; the milestone, at its schema limit, is the
+	// second independent cause beside the description.
+	longMilestone := "Milestone reached, signed off by the steering board and PMO"
+	spec := rawContractSpec(strings.Replace(rawPhaseRoadmapDenseSlide, "Milestone reached and signed off by the steering board ok", longMilestone, 1))
 	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "midnight-blue"}))
 	if err != nil {
 		t.Fatal(err)
@@ -189,7 +193,7 @@ func TestRawPatternReadabilityReportsEveryHitAtOnce(t *testing.T) {
 	// every affected peer (the other phase names inherit the first one's
 	// shrink). Both independent causes, the phase name and the description
 	// (quoted up to the evidence's own ellipsis), must be in the first response.
-	for _, want := range []string{"Mobilise programme office and partners", "Appoint the programme lead and confirm"} {
+	for _, want := range []string{longMilestone, "Appoint the programme lead and confirm"} {
 		found := false
 		for text := range texts {
 			found = found || strings.HasPrefix(text, want)

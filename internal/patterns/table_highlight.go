@@ -810,6 +810,9 @@ func newTHLayout(ctx ExpandContext, v *TableHighlightValues, ovr *TableHighlight
 	return l
 }
 
+// thHeaderMaxLines is the lines of a header label the header row is sized to hold.
+const thHeaderMaxLines = 2
+
 // thHeaderRenderSlack is how much wider a renderer's face may set a header
 // label than the face it was measured in (the same margin the
 // SIBLING_SIZE_MISMATCH check uses); a substituted template face gets the
@@ -858,6 +861,34 @@ func (l *thLayout) measure(headerSize, bodySize, detailSize float64) {
 		for j, c := range v.Criteria {
 			l.headerPt = math.Max(l.headerPt, sizedBlockHeightPt(ctx, []sizedPara{{text: c.Label, sizePt: headerSize, bold: true}}, thHeaderLineWidthPt(ctx, l.colW(j+1))))
 		}
+	}
+	// Both measures above can count a label that needs a second line as fitting
+	// a one-line row (the writer may shrink it; the stand-in face is narrower), so on a wide
+	// template (atlas-multimaster) "Commercial traction" was shrunk alone
+	// and the header read at two sizes. The row holds the lines a renderer
+	// may leave, unshrunk and in the bold face, at the size the writer writes
+	// (it lifts the default 11pt header to its 12pt floor), so a label that
+	// fits one line at 11pt but wraps at 12 gets its second line.
+	// (go-slide-creator-4fz04)
+	writtenPt := shapegrid.EffectiveTextSizePt(headerSize)
+	top := l.padPt
+	if l.headTrim {
+		top = thHeaderTrimTopPt
+	}
+	topIn, botIn := defaultShapeInsetTBPt, defaultShapeInsetTBPt
+	if t, b := rowPadInsets(l.padPt, top-l.padPt); t != nil {
+		topIn, botIn = *t, *b
+	}
+	labels := []string{l.corner}
+	for _, c := range v.Criteria {
+		labels = append(labels, c.Label)
+	}
+	for j, label := range labels {
+		textW := thHeaderLineWidthPt(ctx, l.colW(j)) - 2*defaultShapeInsetLRPt
+		// The row holds two lines; a label of a third (the schema maximum) is
+		// left to shrink, as it was, rather than push the body rows down.
+		lines := min(measuredLines(label, ctx.Theme.BodyFont, true, writtenPt, textW), thHeaderMaxLines)
+		l.headerPt = math.Max(l.headerPt, float64(lines)*writtenPt*contentLineHeight+topIn+botIn)
 	}
 	rowPt, hlPt := l.minRowPt(), 0.0
 	for i, o := range v.Options {
