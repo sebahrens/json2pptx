@@ -1203,7 +1203,7 @@ var composeExampleSlides = []skillComposeExample{
 	},
 	{
 		Title:       "Nested: dominant chart + KPI region + timeline footer",
-		Description: "Several supporting views proving ONE title: a vertical envelope whose top 65% nests a horizontal split (line chart 62% | metric-list 38%) above a full-width timeline footer (35%). The narrow KPI column holds 3 short metrics with no detail lines; the footer stops carry the month in the label (a separate date row needs a taller footer than this split leaves). This is the slide list_slide_kinds returns as raw_json2pptx composed_example.",
+		Description: "Several supporting views proving ONE title: a vertical envelope whose top 65% nests a horizontal split (line chart 66% | metric-list 34%) above a full-width timeline footer (35%). The narrow KPI column holds 3 short metrics with no detail lines; the footer stops carry the month in the label (a separate date row needs a taller footer than this split leaves). This is the slide list_slide_kinds returns as raw_json2pptx composed_example.",
 		JSON: json.RawMessage(`{
   "slide_type": "content",
   "layout_id": "blank-title",
@@ -1214,9 +1214,9 @@ var composeExampleSlides = []skillComposeExample{
     "gap": 6,
     "segments": [
       {"size_pct": 65, "compose": {"direction": "horizontal", "gap": 6, "segments": [
-        {"size_pct": 62, "diagram": {"type": "line", "title": "Quarterly revenue (€m)", "alt": "Quarterly revenue rises from €12m in Q1 to €21m in Q4",
+        {"size_pct": 66, "diagram": {"type": "line", "title": "Quarterly revenue (€m)", "alt": "Quarterly revenue rises from €12m in Q1 to €21m in Q4",
           "data": {"categories": ["Q1", "Q2", "Q3", "Q4"], "series": [{"name": "Revenue", "values": [12, 14, 17, 21]}]}}},
-        {"size_pct": 38, "pattern": {"name": "metric-list", "values": {"items": [
+        {"size_pct": 34, "pattern": {"name": "metric-list", "values": {"items": [
           {"value": "+75%", "label": "Revenue growth"},
           {"value": "32%", "label": "Gross margin"},
           {"value": "4", "label": "Markets live"}

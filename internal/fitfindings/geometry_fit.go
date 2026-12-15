@@ -690,6 +690,14 @@ var openColumnPatterns = map[string]bool{
 	// annotation. A hub of bare labels is the ring and six short words and
 	// still reports.
 	"radial-hub": true,
+	// People in content-sized rows: a name and title standing beside its
+	// initials disc, under a group heading and its full-width rule. The row
+	// is the unit, as in the agenda; counted by glyphs the exemplar covered
+	// 28.9% of a designer rail's 10in content area against the 29% threshold
+	// and reported its own example. The pattern grows its rows into the free
+	// height (two people under one heading span 94% of it), so counting the
+	// slot hides no sparse slide.
+	"contact-directory": true,
 	// The same for the rest of the circular family: a phase, node or layer
 	// label stands in a content-sized row beside the figure (outside columns,
 	// a keyed legend, the ladder of a nest of rings), on the row of the
@@ -1230,7 +1238,7 @@ func bandOrCeilingFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInp
 // executable only where a full-slide twin exists (withFullSlideSwap), so the
 // quality gate counts it only then.
 func ceilingUnderfilledFinding(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName, typeScale string, bodyPt, renderedPt float64) *patterns.FitFinding {
-	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] || typeScale == "compact" || (slide != nil && slide.Compose != nil) {
+	if safe.CY <= 0 || hasBodyPlaceholderContent(slide) || heroStatementPatterns[patternName] || smallTextByDesign[patternName] || typeScale == "compact" || (slide != nil && slide.Compose != nil) {
 		return nil
 	}
 	first, band := lowerBand(ink, safe)

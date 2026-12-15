@@ -248,8 +248,12 @@ func TestModifiedTemplateTextColorPredictionUsesVisibleForeground(t *testing.T) 
 	}}}
 	applyDefaults(input)
 	findings := contrastPredictions(collectContrastPreflightFindingsAt(input, analysis.Layouts, &types.ThemeInfo{Colors: analysis.Theme.Colors}, 0, 0))
-	if len(findings) != 2 {
-		t.Fatalf("modified title and retained section-number predictions = %+v, want two", findings)
+	// The title is cream (#F5EFE6) on the dark rail the layout draws beneath
+	// it: generation judges it against that band (go-slide-creator-dkqrg) and
+	// leaves it alone, so only the retained section number (#E3A72F on the
+	// white page) is predicted. The prediction reads the same band.
+	if len(findings) != 1 {
+		t.Fatalf("retained section-number prediction = %+v, want one (the title reads on its rail)", findings)
 	}
 	for _, finding := range findings {
 		if !strings.Contains(finding.Message, "→ #2A2433") {
@@ -275,7 +279,7 @@ func TestModifiedTemplateTextColorPredictionUsesVisibleForeground(t *testing.T) 
 		t.Fatalf("predicted %d swaps, rendered %d: predictions=%+v rendered=%+v", len(findings), len(rendered), findings, rendered)
 	}
 	for _, swap := range rendered {
-		if (swap.OriginalColor != "#F5EFE6" && swap.OriginalColor != "#E3A72F") || swap.ReplacedColor != "#2A2433" || swap.RatioAfter < 4.5 {
+		if swap.OriginalColor != "#E3A72F" || swap.ReplacedColor != "#2A2433" || swap.RatioAfter < 4.5 {
 			t.Errorf("rendered color disagrees with prediction: %+v", swap)
 		}
 	}
