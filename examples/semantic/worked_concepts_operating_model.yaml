@@ -1,0 +1,207 @@
+# Worked example 2 of 2: a conceptual memo (an operating model and its governance).
+#
+# The input was a one-page memo from a chief data officer: "Each function keeps
+# its own definitions and its own data fixes, the regulator asked who owns the
+# numbers we report, and we propose one operating model: four building blocks,
+# named owners, three decision forums, and a clear escalation path." There is no
+# chart to draw, which is exactly when decks turn into lists. A good deck still
+# gives every slide one claim and one visual that carries it:
+#
+#   - the model is a pillars exhibit; the owners are an org chart and a RACI;
+#   - the escalation path is a process drawn beside "what it means" (kind: regions);
+#   - the risk position is a heatmap beside what to do about it (kind: regions);
+#   - the plan is a roadmap and the ask is a next_steps slide with decisions;
+#   - no plain list anywhere, and every title is a full sentence the slide proves.
+#
+# Everything is fictional. Validate: json2pptx semantic validate <this file>
+meta:
+  title: A data governance operating model
+  subtitle: Proposal to the board risk committee
+  template: midnight-blue
+  audience: Castellan Mutual board risk committee
+  date: December 2026
+  source: Castellan Mutual data office, December 2026
+  chrome:
+    page_numbers:
+      enabled: true
+
+slides:
+  - id: cover
+    kind: title
+    title: A data governance operating model
+    subtitle: For the board risk committee
+
+  - id: summary
+    kind: executive_summary
+    title: Name one owner for every number we report, and settle disputes in a week
+    points:
+      - lead: Nobody can say who owns the numbers we report.
+        support: Claims, underwriting and finance each define a "policy in force" differently, and the regulator asked who is accountable.
+      - lead: Four building blocks fix it, each with a named owner.
+        support: Ownership, standards, quality controls and a decision forum, resting on one shared platform and a data culture.
+      - lead: Disputes reach a decision inside a week.
+        support: Every escalation step has a clock, and the Data Council can settle what a domain cannot.
+      - lead: The model costs little and starts in the first quarter.
+        support: It reuses existing roles; the first domain owners are named in January.
+    bottom_line: "Decision today: approve the operating model and appoint the Data Council."
+
+  - id: model
+    kind: pillars
+    title: Four building blocks, each with one owner, turn data governance into a working model
+    objective: Every reported number has one accountable owner and one definition
+    pillars:
+      - title: Ownership
+        body:
+          - One owner per data domain
+          - Owners sit in the business, not in IT
+      - title: Standards
+        body:
+          - One definition per measure
+          - A shared glossary the regulator can read
+      - title: Quality controls
+        body:
+          - Tests on the 40 critical reports
+          - Breaches logged and reviewed monthly
+      - title: Decision forum
+        body:
+          - A Data Council that settles disputes
+          - Reports to the board risk committee
+    foundation:
+      - One data platform for every domain
+      - - Skills
+        - Tooling
+        - Culture
+
+  - id: escalation
+    kind: regions
+    title: Every dispute has a clock, so it reaches a decision inside a week
+    arrangement: columns
+    regions:
+      - kind: table
+        size_pct: 60
+        heading: The escalation path
+        headers: [Step, Who decides, Clock]
+        rows:
+          - [1. Raise, Any analyst, Same day]
+          - [2. Resolve, Domain owner, 2 working days]
+          - [3. Escalate, Data Council, 5 working days]
+          - [4. Inform, Board committee, Next meeting]
+        column_widths: [28, 40, 32]
+      - kind: text
+        size_pct: 40
+        heading: What it means for the business
+        bullets:
+          - No dispute waits for a monthly meeting
+          - The board sees only what a council could not settle
+          - Raising early is expected, and nobody is criticised for it
+
+  - id: forums
+    kind: org
+    title: Three forums decide, and no one is more than two steps from an owner
+    takeaway: The Chief Data Officer chairs the Data Council; domain owners carry decisions back to their teams.
+    nodes:
+      - id: board
+        name: Board risk committee
+        title: Approves appetite
+      - id: council
+        name: Data Council
+        title: Chaired by the CDO
+        parent: board
+      - id: claims
+        name: Claims domain
+        title: Owner, claims director
+        parent: council
+      - id: uw
+        name: Underwriting domain
+        title: Owner, chief underwriter
+        parent: council
+      - id: fin
+        name: Finance domain
+        title: Owner, financial controller
+        parent: council
+      - id: cust
+        name: Customer domain
+        title: Owner, head of service
+        parent: council
+
+  - id: raci
+    kind: raci
+    title: Each activity has one accountable owner, and the data office never owns a business number
+    takeaway: The data office sets the rules and checks them; the business owns the numbers.
+    roles:
+      - Domain owner
+      - Data office
+      - CDO
+      - Internal audit
+    activities:
+      - activity: Define a measure
+        scores: [A, R, C, I]
+      - activity: Fix a quality breach
+        scores: [A, C, I, I]
+      - activity: Approve a regulatory report
+        scores: [R, C, A, I]
+      - activity: Test the critical controls
+        scores: [I, R, A, C]
+      - activity: Settle a cross-domain dispute
+        scores: [C, R, A, I]
+
+  - id: risks
+    kind: regions
+    title: Two data risks sit in the top corner, and both need an owner before March
+    arrangement: columns
+    regions:
+      - kind: risk_heatmap
+        size_pct: 55
+        heading: Data risk position today
+        items:
+          - { name: Clashing definitions, likelihood: high, impact: high }
+          - { name: Unowned reg. report, likelihood: high, impact: high }
+          - { name: Stale reference data, likelihood: medium, impact: medium }
+          - { name: Vendor data outage, likelihood: low, impact: high }
+          - { name: Shadow spreadsheets, likelihood: medium, impact: low }
+      - kind: text
+        size_pct: 45
+        heading: What it means for the plan
+        bullets:
+          - The two top risks are exactly what ownership and a single glossary remove
+          - We start with claims and finance, where both risks sit
+          - Vendor outage is covered by the existing continuity plan
+    takeaway: Appoint the claims and finance owners first; the other domains follow in the second quarter.
+
+  - id: plan
+    kind: roadmap
+    title: The model is live in four domains within three quarters
+    parallel_label: Alongside
+    parallel_tracks:
+      - Glossary and reporting on one data platform
+      - Training for the first 60 data stewards
+    phases:
+      - name: Appoint
+        date_label: Q1 2027
+        description: Council constituted; claims and finance owners named
+        milestone: First council meeting
+      - name: Embed
+        date_label: Q2 2027
+        description: Glossary live; 40 critical reports under test
+        milestone: First quality report
+      - name: Extend
+        date_label: Q3 2027
+        description: Underwriting and customer domains join the model
+        milestone: Board sees evidence
+
+  - id: ask
+    kind: next_steps
+    title: Two decisions today let the Data Council meet in January
+    actions:
+      - action: Constitute the Data Council and agree its charter
+        owner: Chief data officer
+        date: 15 Jan
+      - action: Name the claims and finance domain owners
+        owner: Chief executive
+        date: 31 Jan
+      - action: Publish the first glossary of 25 measures
+        owner: Data office
+        date: 31 Mar
+    decisions:
+      - Approve the operating model and its four building blocks
+      - Appoint the Data Council with the CDO as chair

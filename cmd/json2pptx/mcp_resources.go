@@ -52,6 +52,7 @@ const (
 // registerMCPResources registers the deck resource template and the static
 // catalogue resources on the server.
 func registerMCPResources(s *server.MCPServer, mc *mcpConfig) {
+	registerWorkedExampleResources(s)
 	s.AddResourceTemplate(
 		mcp.NewResourceTemplate(deckURIScheme+"{filename}", "Generated deck",
 			mcp.WithTemplateDescription("A .pptx this server generated, as a base64 blob. The URI is json2pptx://deck/<file name>, the name at the end of the pptx_path a generate / render response returns — so a host can offer the deck as a download without reaching into the server's filesystem."),
