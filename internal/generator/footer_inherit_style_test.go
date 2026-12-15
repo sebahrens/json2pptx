@@ -37,46 +37,37 @@ func TestFooterPlaceholderStylesReadsInkAndAlignment(t *testing.T) {
 	}
 }
 
-// go-slide-creator-ruub9: footer and page number take the colour and alignment
-// the layout's own footer placeholders declare, not tx1 and l / r.
+// go-slide-creator-ruub9 / 2ot9x: a layout that declares its own date and
+// slide-number placeholders has them filled and inherits their colour and
+// alignment; the engine adds neither a second box nor a run style.
 func TestFooterChromeFollowsLayoutFooterFormatting(t *testing.T) {
-	// The accent is read against midnight-blue's layout background; pick the
-	// colour that clears contrast so the verdict leaves it alone.
-	var left, right string
-	for _, ink := range []string{"FFFFFF", "000000"} {
-		tpl := templateWithLayout(t, map[string]func(string) string{
-			"ppt/slideLayouts/slideLayout2.xml": insertBeforeSpTreeEnd(
-				footerPH("dt", "Date Placeholder 5", 5,
-					`<a:lvl1pPr algn="ctr"><a:defRPr sz="1050"><a:solidFill><a:srgbClr val="`+ink+`"/></a:solidFill></a:defRPr></a:lvl1pPr>`) +
-					footerPH("sldNum", "Slide Number Placeholder 4", 4,
-						`<a:lvl1pPr algn="l"><a:defRPr sz="1050"><a:solidFill><a:srgbClr val="`+ink+`"/></a:solidFill></a:defRPr></a:lvl1pPr>`)),
-		})
-		out := filepath.Join(t.TempDir(), "out.pptx")
-		if _, err := Generate(context.Background(), GenerationRequest{
-			TemplatePath: tpl, OutputPath: out, ExcludeTemplateSlides: true,
-			Footer: &FooterConfig{Enabled: true, LeftText: "Acme | Confidential"},
-			Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "Results"}}}},
-		}); err != nil {
-			t.Fatal(err)
+	tpl := templateWithLayout(t, map[string]func(string) string{
+		"ppt/slideLayouts/slideLayout2.xml": insertBeforeSpTreeEnd(
+			footerPH("dt", "Date Placeholder 5", 5,
+				`<a:lvl1pPr algn="ctr"><a:defRPr sz="1050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:defRPr></a:lvl1pPr>`) +
+				footerPH("sldNum", "Slide Number Placeholder 4", 4,
+					`<a:lvl1pPr algn="l"><a:defRPr sz="1050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:defRPr></a:lvl1pPr>`)),
+	})
+	out := filepath.Join(t.TempDir(), "out.pptx")
+	if _, err := Generate(context.Background(), GenerationRequest{
+		TemplatePath: tpl, OutputPath: out, ExcludeTemplateSlides: true,
+		Footer: &FooterConfig{Enabled: true, LeftText: "Acme | May 2026", DateText: "May 2026"},
+		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "Results"}}}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	slide := testutil.SlideXML(t, out, 1)
+	dt, num := shapeNamed(slide, "Date Placeholder 5"), shapeNamed(slide, "Slide Number Placeholder 4")
+	if !strings.Contains(dt, "May 2026") || !strings.Contains(num, `type="slidenum"`) {
+		t.Fatalf("placeholders not filled:\ndt=%s\nnum=%s", dt, num)
+	}
+	for _, sp := range []string{dt, num} {
+		if strings.Contains(sp, "srgbClr") || strings.Contains(sp, "schemeClr") || strings.Contains(sp, "algn=") || strings.Contains(sp, "<a:off") {
+			t.Errorf("filled placeholder restates what the layout defines:\n%s", sp)
 		}
-		slide := testutil.SlideXML(t, out, 1)
-		l, r := shapeNamed(slide, "Footer Left"), shapeNamed(slide, "Footer Right")
-		if strings.Contains(l, `srgbClr val="`+ink+`"`) && strings.Contains(r, `srgbClr val="`+ink+`"`) {
-			left, right = l, r
-			break
-		}
 	}
-	if left == "" {
-		t.Fatalf("neither declared ink reached the footer shapes")
-	}
-	if !strings.Contains(left, `algn="ctr"`) {
-		t.Errorf("footer text ignores the layout's alignment:\n%s", left)
-	}
-	if !strings.Contains(right, `algn="l"`) {
-		t.Errorf("page number ignores the layout's alignment:\n%s", right)
-	}
-	if strings.Contains(left, `schemeClr val="tx1"`) || strings.Contains(right, `schemeClr val="tx1"`) {
-		t.Errorf("chrome still painted in the default tx1")
+	if strings.Contains(slide, "Footer Left") || strings.Contains(slide, "Footer Right") {
+		t.Errorf("engine-drawn footer boxes beside the layout's placeholders")
 	}
 }
 
