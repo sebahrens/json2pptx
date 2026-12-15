@@ -47,7 +47,7 @@ func TestTakeawayBesideNoFitFinding(t *testing.T) {
 	if got := codes("EMEA is now the cheapest region to serve.", "beside"); len(got) != 0 {
 		t.Errorf("a one-line takeaway beside the exhibit raised %v", got)
 	}
-	long := strings.Repeat("A conclusion that keeps going well past one line. ", 8)
+	long := strings.Repeat("A conclusion that keeps going well past one line. ", 24)
 	if got := codes(long, "beside"); len(got) == 0 || got[0] != patterns.ErrCodeTakeawayBesideNoFit {
 		t.Errorf("a takeaway too long for the side panel raised %v, want %s first", got, patterns.ErrCodeTakeawayBesideNoFit)
 	}

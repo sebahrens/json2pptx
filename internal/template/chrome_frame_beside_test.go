@@ -52,7 +52,7 @@ func TestChromeFrameBesideTakeaway(t *testing.T) {
 			}
 
 			// Too long for the panel: the band, as if beside had not been asked.
-			long := strings.Repeat("A conclusion that keeps going well past one line. ", 8)
+			long := strings.Repeat("A conclusion that keeps going well past one line. ", 24)
 			fallback := ResolveChromeFrameForPlacedTakeaway(ref, ref, p.SlideWidth, p.SlideHeight, long, patterns.TakeawayPlacementBeside, false)
 			want := ResolveChromeFrameForTakeaway(ref, ref, p.SlideWidth, p.SlideHeight, long, false)
 			if fallback.TakeawayBeside || fallback.Content != want.Content || fallback.Takeaway != want.Takeaway {
