@@ -111,6 +111,8 @@ func TestSplitKPIsWithProse(t *testing.T) {
 		"title":    "Q4 at a glance",
 		"kpis":     []any{map[string]any{"value": "$48M", "label": "Annual revenue", "delta": "+41%"}},
 		"takeaway": "Revenue grew 41% to $48M against a 30% plan, driven by enterprise bookings and the EMEA launch in Q3.",
+		// A slide that opts out of the default split is still offered it.
+		"takeaway_placement": "band",
 	}}
 	ds := splitFindings(slide)
 	if len(ds) != 1 {
@@ -146,6 +148,8 @@ func TestSplitTableWithProse(t *testing.T) {
 		"headers":  []any{"Bank", "Losses"},
 		"rows":     []any{[]any{"Harbour", "11.2"}, []any{"Peer", "8.4"}},
 		"takeaway": "Harbour loses a third more than the peer median, and the gap has widened every year since 2023 because of control gaps.",
+		// A slide that opts out of the default split is still offered it.
+		"takeaway_placement": "band",
 	}}
 	ds := splitFindings(slide)
 	if len(ds) != 1 {

@@ -253,6 +253,7 @@ func carveArtFree(frame *ChromeFrame, layout *types.LayoutMetadata, w, h int64) 
 // empty takeaway reserves no band. Preflight and generation both resolve the
 // frame here, so they reserve the same band.
 func ResolveChromeFrameForTakeaway(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeaway string, hasSource bool) ChromeFrame {
+	takeaway = patterns.FlattenTakeaway(takeaway)
 	if takeaway == "" {
 		return ResolveChromeFrameLines(layout, reference, slideWidth, slideHeight, 0, hasSource)
 	}
@@ -266,12 +267,12 @@ func ResolveChromeFrameForTakeaway(layout, reference *types.LayoutMetadata, slid
 // ResolveChromeFrameForPlacedTakeaway is ResolveChromeFrameForTakeaway with
 // the slide's takeaway_placement. "beside" keeps the exhibit on
 // patterns.TakeawayBesideExhibitPct of the content width and hands the rest,
-// less a gap, to the takeaway as a side panel the height of the content
-// (TakeawayBeside is set, and no band is reserved). The frame is the band's
+// less a gap, to the takeaway as a side panel in the height of the content
+// (the generator sizes it to its text; TakeawayBeside is set, and no band is reserved). The frame is the band's
 // when the placement is anything else, and also when the side panel cannot
 // hold the text: it would be narrower than patterns.TakeawayBesideMinPanelPt,
-// the text would run past patterns.TakeawayBesideMaxLines, or be taller than
-// the content area (go-slide-creator-7m8fu).
+// or its laid-out panel (LayoutBesidePanel) would be taller than the content
+// area (go-slide-creator-7m8fu).
 func ResolveChromeFrameForPlacedTakeaway(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeaway, placement string, hasSource bool) ChromeFrame {
 	if takeaway == "" || !strings.EqualFold(placement, patterns.TakeawayPlacementBeside) {
 		return ResolveChromeFrameForTakeaway(layout, reference, slideWidth, slideHeight, takeaway, hasSource)
@@ -283,8 +284,7 @@ func ResolveChromeFrameForPlacedTakeaway(layout, reference *types.LayoutMetadata
 	fits := frame.Fits && frame.Content.CY > 0 && panel >= int64(patterns.TakeawayBesideMinPanelPt*types.EMUPerPoint)
 	if fits {
 		k := takeawayFrameScale(slideWidth, slideHeight)
-		lines := TakeawayLinesAt(takeaway, FrameBodyFont(layout, reference), panel, takeawayWrapSlack, k)
-		fits = lines <= patterns.TakeawayBesideMaxLines && TakeawayTextHeightEMUAt(lines, k) <= frame.Content.CY
+		fits = LayoutBesidePanel(takeaway, FrameBodyFont(layout, reference), panel, k).HeightEMU <= frame.Content.CY
 	}
 	if !fits {
 		return ResolveChromeFrameForTakeaway(layout, reference, slideWidth, slideHeight, takeaway, hasSource)

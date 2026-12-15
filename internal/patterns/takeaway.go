@@ -72,12 +72,9 @@ const (
 	TakeawayBesideExhibitPct = 72
 	// TakeawayBesideGapPt separates the exhibit from the side takeaway.
 	TakeawayBesideGapPt = 20.0
-	// TakeawayBesideMinPanelPt is the narrowest side panel a 14pt bold
-	// takeaway reads in; below it the slide keeps the band.
+	// TakeawayBesideMinPanelPt is the narrowest side panel the lead sentence
+	// reads in; below it the slide keeps the band.
 	TakeawayBesideMinPanelPt = 130.0
-	// TakeawayBesideMaxLines is the longest side takeaway: past it the
-	// callout is a paragraph and the slide keeps the band.
-	TakeawayBesideMaxLines = 7
 )
 
 // Takeaway emphasis values. The empty string is the default: the bar, which

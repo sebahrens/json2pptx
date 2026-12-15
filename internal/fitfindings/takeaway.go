@@ -32,14 +32,14 @@ func TakeawayBandBudget(slide deckinput.SlideInput, layouts []types.LayoutMetada
 	// the written text rectangle grown by those defaults.
 	in := pptx.EffectiveTextInsets(&pptx.TextBody{
 		Insets:     pptx.ShapeTextInsets(),
-		Paragraphs: []pptx.Paragraph{{Runs: []pptx.Run{{Text: slide.Takeaway, FontSize: tokens.TypeScaleSubheadHPt}}}},
+		Paragraphs: []pptx.Paragraph{{Runs: []pptx.Run{{Text: patterns.FlattenTakeaway(slide.Takeaway), FontSize: tokens.TypeScaleSubheadHPt}}}},
 	}, pptx.RectEmu{CX: band.CX, CY: band.CY})
 	textWidth = band.CX - in[0] - in[2] + 2*91440
 	height := band.CY - in[1] - in[3] + 2*45720
 	budget = textcapacity.ForPlaceholder(types.PlaceholderInfo{
 		Bounds:   types.BoundingBox{Width: textWidth, Height: height},
 		FontSize: tokens.TypeScaleSubheadHPt,
-	}, slide.Takeaway)
+	}, patterns.FlattenTakeaway(slide.Takeaway))
 	// The frame's two-line band is sized for two lines of 14pt plus the band's
 	// own padding; the generic text budget above also takes a template inset
 	// off it and rounded a band that holds two lines down to one, refusing a
@@ -53,16 +53,17 @@ func TakeawayBandBudget(slide deckinput.SlideInput, layouts []types.LayoutMetada
 }
 
 // takeawayBesideNoFit says a slide asked for its takeaway beside the exhibit
-// and got the band: the side panel is too narrow on this layout, or the text
-// runs past patterns.TakeawayBesideMaxLines in it (go-slide-creator-7m8fu).
+// and got the band: the side panel is too narrow on this layout, or its
+// laid-out text (the lead and its support points) is taller than the content
+// area (go-slide-creator-7m8fu).
 func takeawayBesideNoFit(i int) patterns.FitFinding {
 	path := slidepath.SlideField(i, "takeaway_placement")
 	return patterns.FitFinding{
 		ValidationError: patterns.ValidationError{
 			Path: path,
 			Code: patterns.ErrCodeTakeawayBesideNoFit,
-			Message: fmt.Sprintf("slide %d: the takeaway does not fit beside the exhibit on this layout (the side panel holds %d lines of 14pt), so it is drawn as the band under the content; shorten the takeaway to keep it beside, or set takeaway_placement to \"band\"",
-				i+1, patterns.TakeawayBesideMaxLines),
+			Message: fmt.Sprintf("slide %d: the takeaway does not fit beside the exhibit on this layout (its side panel is too narrow or too short for the text), so it is drawn as the band under the content; shorten the takeaway to keep it beside, or set takeaway_placement to \"band\"",
+				i+1),
 			Fix: &patterns.FixSuggestion{Kind: "use_one_of", Params: map[string]any{
 				"path": path, "allowed": []string{patterns.TakeawayPlacementBand}, "requested": patterns.TakeawayPlacementBeside, "used": patterns.TakeawayPlacementBand,
 			}},
@@ -95,7 +96,7 @@ func CollectTakeawayFitFindings(input *deckinput.PresentationInput, layouts []ty
 		}
 		bandHeight, width, budget := TakeawayBandBudget(slide, layouts, slideWidth, slideHeight)
 		fontPt := float64(tokens.TypeScaleSubheadHPt) / 100
-		measured, err := textfit.MeasureRun(slide.Takeaway, "Liberation Sans", fontPt, width, budget.MaxLines)
+		measured, err := textfit.MeasureRun(patterns.FlattenTakeaway(slide.Takeaway), "Liberation Sans", fontPt, width, budget.MaxLines)
 		if err != nil || measured.Lines <= budget.MaxLines {
 			continue
 		}
