@@ -1,11 +1,11 @@
 # MCP tool routing
 
 Use the live `tools/list` descriptions and input schemas for signatures;
-`get_capabilities(sections:["tools"])` `mcp_tools_available` is the current searchable catalog.
+`get_capabilities(sections:["tools"])` `mcp_tools_available` is the searchable catalog.
 The default `deckspec` profile includes `list_deck_archetypes`,
 `explain_deck_spec` (storyline/rhythm) and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
-rest. Hidden tools stay callable by name. Folded aliases are never listed:
+rest. Hidden tools stay callable by name. Folded aliases are not listed:
 `recommend_pattern` → `recommend_visual`, `render_slide_image` →
 `render_deck_thumbnails` `slide_indices`, `repair_slides_batch` →
 `repair_slide`, `get_chart_capabilities` / `get_diagram_capabilities` →

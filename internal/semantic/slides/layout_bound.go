@@ -619,7 +619,7 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	}
 	fields, count, extracted := binder.extract(in)
 	if !extracted {
-		out.Reason = "the slide's content cannot be mapped onto slots"
+		out.Reason = UnmappedReason(kind, in.Body)
 		return out
 	}
 	if in.Title != "" {
@@ -1558,4 +1558,20 @@ func proseSlots(in Input) ([]slotField, int, bool) {
 		fs = append(fs, slotField{Slot: columnSlot(i), Sem: fmt.Sprintf(".columns[%d]", i), Groups: []deckinput.BulletGroupInput{{Header: heading, Body: strings.Join(paras, "\n")}}})
 	}
 	return fs, len(cols), true
+}
+
+// UnmappedReason says why a kind's content cannot go into a layout's boxes,
+// naming the field that lifts it where there is one (go-slide-creator-esqnl).
+func UnmappedReason(kind string, body map[string]any) string {
+	switch kind {
+	case "table":
+		if strField(body, "takeaway") != "" && RequestedTakeawayPlacement(body) != PlacementBand {
+			return "a takeaway beside the table keeps it drawn (takeaway_placement: band hosts it natively)"
+		}
+	case "checklist":
+		return "state marks (done/open) are drawn (items without state host natively)"
+	case "agenda":
+		return "the marked current section is drawn (no `current` hosts natively)"
+	}
+	return "its content cannot be mapped onto the layout's boxes"
 }

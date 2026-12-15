@@ -489,6 +489,25 @@ Two-column and comparison slides score full only on a plain text-column host.
 Slides that address columns on purpose (`regions`, bullet groups, slots) are not
 penalised for using them.
 
+**Which layout hosts each slide.** `validate_deck_spec` and `render_deck_spec`
+return `layouts[]`, one line per slide after the cover, from the same run that
+renders the deck (validate predicts what render writes). `3 table: One Content`
+means the table sits in that layout's own table box (editable, in the
+template's frame). `4 kpi_snapshot: drawn on Blank + Title (why; try layout:
+A | B)` means a pattern draws the content on that page; the reason is the
+binder's own refusal, shortened (a body far larger than the text, a title the
+layout's frame cannot hold, a takeaway beside a table: `takeaway_placement:
+band` hosts it natively, state marks on a checklist, `meta.chart_output:
+native` for a chart in a body), and `try layout:` names up to two layouts that
+differ in their boxes and that `layout` would take (the binder is run on a copy
+of the slide, fill gates included; a drawn slide may also be named onto a plain
+content layout, where the pattern is drawn in the body's zone). Naming one is
+the agent's choice: a layout with side artwork can collide with the exhibit, so
+look at the render. A table binds to a layout's body frame when the frame spans
+85% of the zone the drawn table takes (it was 95%: designer templates' own
+content frames are 87-92% and the native table, a tenth shorter, reads the
+same).
+
 **Overriding.** `layout: <name>` on any kind pins a layout the kind binds (the
 names are `template_layouts`); a pattern-drawn slide takes a title-only layout by
 name. A template whose own layout is better than the default choice should say

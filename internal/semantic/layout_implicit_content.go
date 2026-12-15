@@ -256,10 +256,13 @@ func pageOfTextCandidates(analysis *types.TemplateAnalysis, within func(types.La
 }
 
 // tableZoneShare is the share of the drawn grid's zone a body frame must span
-// (each way) for a table in it to reach the drawn table's type and height: a
-// midnight-blue One Content body is 98% of the zone and the native table is
-// within 2% of the drawn one; a body 86-88% of it leaves the table 12-17% short.
-const tableZoneShare = 0.95
+// (each way) for a table in it to stay close to the drawn table's type and
+// height. A midnight-blue One Content body is 98% of the zone; designer
+// templates' content frames are 87-92% (the native table is a tenth shorter,
+// still editable and in the template's own frame, which a render check showed
+// reads the same). A body 86% or less of it leaves the table 14-17% short and
+// stays drawn.
+const tableZoneShare = 0.85
 
 // bodyFillsDrawnZone reports whether the body placeholder is as large as the
 // zone a drawn grid takes (title bottom to footer top, less the chrome gap):
