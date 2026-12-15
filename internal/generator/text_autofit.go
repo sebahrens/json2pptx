@@ -261,7 +261,7 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 		return
 	}
 
-	if cfg.isTitle && cfg.contentTitle != nil && fitContentTitleShape(shape, params, texts, &cfg) {
+	if fitTitleBeforeSingleBox(shape, params, texts, &cfg) {
 		return
 	}
 
@@ -517,6 +517,50 @@ func growsOnOneLine(p textfit.Params) bool {
 	q.HeightEMU = vertical + int64(float64(p.FontSizeHPt)/100*spacing*1.33*types.EMUPerPoint)
 	res, err := textfit.Calculate(q)
 	return err == nil && !res.Overflow && res.FontScale == 0
+}
+
+// fitTitleBeforeSingleBox handles the titles the single-box fit must not
+// touch: one kept at the layout's size in a short box, and a content title in
+// the wrap regime. It reports whether the title is done.
+func fitTitleBeforeSingleBox(shape *shapeXML, params textfit.Params, texts []string, cfg *autofitConfig) bool {
+	if keepTitleInShortBox(shape, params, cfg) {
+		return true
+	}
+	return cfg.isTitle && cfg.contentTitle != nil && fitContentTitleShape(shape, params, texts, cfg)
+}
+
+// keepTitleInShortBox keeps a title that sets on one line at the layout's own
+// size in a box the designer drew shorter than that line: shrinking the one
+// line cannot give it fewer lines, only a smaller headline than the layout's.
+// noAutofit pins the size so a renderer's own shrink does not undo that
+// (go-slide-creator-it378). It reports whether it handled the title.
+func keepTitleInShortBox(shape *shapeXML, params textfit.Params, cfg *autofitConfig) bool {
+	if !cfg.isTitle || cfg.sectionTitle || !boxShorterThanOneLine(shape, params) || !growsOnOneLine(params) {
+		return false
+	}
+	shape.TextBody.BodyProperties.Inner += `<a:noAutofit/>`
+	return true
+}
+
+// boxShorterThanOneLine reports whether the shape's drawn box, less its
+// insets, is shorter than one line at the measured size: a box whose height
+// cannot be the fit's constraint because the designer's own sample text
+// overflows it the same way.
+func boxShorterThanOneLine(shape *shapeXML, p textfit.Params) bool {
+	t := shape.ShapeProperties.Transform
+	if t == nil || t.Extent.CY <= 0 || p.FontSizeHPt <= 0 {
+		return false
+	}
+	spacing := p.LineSpacing
+	if spacing <= 0 {
+		spacing = tokens.LineHeight
+	}
+	vertical := int64(2 * 45720)
+	if in := p.InsetsEMU; in != nil {
+		vertical = in[1] + in[3]
+	}
+	line := int64(float64(p.FontSizeHPt) / 100 * spacing * types.EMUPerPoint)
+	return t.Extent.CY-vertical < line
 }
 
 // declaredInsetsEMU is the left, top, right and bottom insets the bodyPr

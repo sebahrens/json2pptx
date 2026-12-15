@@ -59,3 +59,29 @@ func (ctx *singlePassContext) getFirstBulletLevelForLayout(layoutID string) int 
 	ctx.masterBulletLevelCache[masterPath] = bulletLevel
 	return bulletLevel
 }
+
+// masterBulletsForLayout returns the bullet-drawing bodyStyle levels of the
+// layout's slide master, or nil when the master cannot be read.
+func (ctx *singlePassContext) masterBulletsForLayout(layoutID string) map[int]template.MasterBulletLevel {
+	if ctx.templateReader == nil {
+		return nil
+	}
+	masterPath := ctx.masterPathForLayout(layoutID)
+	if masterPath == "" {
+		return nil
+	}
+	if levels, ok := ctx.masterBulletsCache[masterPath]; ok {
+		return levels
+	}
+	masterData, err := utils.ReadFileFromZipIndex(ctx.templateIndex, masterPath)
+	if err != nil {
+		ctx.masterBulletsCache[masterPath] = nil
+		return nil
+	}
+	levels := template.MasterBulletLevels(masterData)
+	if levels == nil {
+		levels = map[int]template.MasterBulletLevel{}
+	}
+	ctx.masterBulletsCache[masterPath] = levels
+	return levels
+}

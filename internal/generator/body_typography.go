@@ -192,17 +192,39 @@ func normalizeBodyTypography(shape *shapeXML, cfg *autofitConfig) {
 	}
 	shape.bodySourceHPt = cfg.bodySourceHPt
 	cfg.bodyBaseHPt, cfg.bodyPolicy = framedBodySize(cfg.bodySourceHPt, len(shape.TextBody.Paragraphs), cfg.typeScale, cfg.frame)
-	if cfg.bodyBaseHPt > cfg.bodySourceHPt && cfg.bodySourceHPt > 0 {
+	holds := templateSizeHolds(shape, cfg)
+	if holds {
+		// The designer's own size is kept wherever the text fits it: the
+		// density policy only steps in on measured overflow.
+		cfg.bodyBaseHPt = cfg.bodySourceHPt
+	} else if cfg.bodyBaseHPt > cfg.bodySourceHPt && cfg.bodySourceHPt > 0 {
 		// A box drawn for 11pt labels does not take them at 18pt: the largest
 		// size that holds stays, the template's own at worst
 		// (go-slide-creator-bliax, s1f4t, 2iod1).
 		cfg.bodyBaseHPt = raisedBodySize(shape, cfg)
 	}
-	if cfg.bodyBaseHPt != cfg.bodySourceHPt || bodyLevelSizeDiffers(shape, cfg.bodyPolicy) {
+	if cfg.bodyBaseHPt != cfg.bodySourceHPt || bodyLevelSizeDiffers(shape, cfg.bodyPolicy, holds) {
 		setBodyRunSizes(shape, cfg.bodyBaseHPt)
 	}
 	raiseBodyForScale(shape, cfg)
 	raiseSparseBody(shape, cfg)
+}
+
+// templateSizeHolds reports whether the body text fits its placeholder at the
+// size the template declares, measured in the font the layout uses with no
+// shrink: then that size is the one to render. A size that is not declared, or
+// a placeholder whose geometry is unknown, leaves the density policy in charge.
+func templateSizeHolds(shape *shapeXML, cfg *autofitConfig) bool {
+	if cfg.bodySourceHPt <= 0 || cfg.typeScale == bodyScaleCompact {
+		return false
+	}
+	widthEMU, heightEMU := getShapeDimensions(shape)
+	texts := collectParagraphTexts(shape.TextBody.Paragraphs)
+	if widthEMU <= 0 || heightEMU <= 0 || len(texts) == 0 {
+		return false
+	}
+	params := buildTextfitParams(shape, widthEMU, heightEMU, texts, cfg)
+	return TemplateSizeHolds(params, cfg.bodySourceHPt)
 }
 
 // raisedBodySize is the size the density policy's raise of the template's own
@@ -258,7 +280,23 @@ func RaisedBodySize(widthEMU, heightEMU int64, fontName string, paragraphs []str
 	if lineSpacingPct > 0 {
 		p.LineSpacing = baseLineSpacing * float64(lineSpacingPct) / 100.0
 	}
+	if sourceHPt > 0 && TemplateSizeHolds(p, sourceHPt) {
+		return sourceHPt
+	}
 	return SteppedBodyRaise(p, sourceHPt, raisedHPt, minHPt)
+}
+
+// TemplateSizeHolds reports whether params (a measured placeholder,
+// FontSizeHPt aside) hold the text at the template's own size with no shrink.
+// Then the render keeps that size and the density policy does not raise or
+// lower it.
+func TemplateSizeHolds(params textfit.Params, sourceHPt int) bool {
+	if sourceHPt <= 0 {
+		return false
+	}
+	params.FontSizeHPt = sourceHPt
+	res, err := textfit.Calculate(params)
+	return err == nil && !res.Overflow && res.FontScale <= 0 && res.LnSpcReduction <= 0
 }
 
 // framedBodySize is BodySizeForScale on a slide of frame scale k: the density
@@ -282,7 +320,7 @@ func framedBodySize(templateHPt, density int, scale string, k float64) (int, Bod
 // size the density policy measured. A level the layout leaves undeclared, or
 // declares outside the density range, then needs the sizes written
 // (go-slide-creator-jbugk).
-func bodyLevelSizeDiffers(shape *shapeXML, policy BodySizePolicy) bool {
+func bodyLevelSizeDiffers(shape *shapeXML, policy BodySizePolicy, templateHolds bool) bool {
 	levelOf := func(p paragraphXML) int {
 		if p.Properties != nil && p.Properties.Level != nil {
 			return *p.Properties.Level
@@ -298,8 +336,11 @@ func bodyLevelSizeDiffers(shape *shapeXML, policy BodySizePolicy) bool {
 		if shape.TextBody.ListStyle != nil {
 			declared = listStyleLevelSize(shape.TextBody.ListStyle.Inner, level)
 		}
-		// A size the layout declares for the level inside the density range is
-		// the template's own hierarchy and is kept.
+		// A size the layout declares for the level is the template's own
+		// hierarchy: kept when the text fits it, and inside the density range.
+		if declared > 0 && templateHolds {
+			continue
+		}
 		if declared < policy.MinHPt || declared > policy.MaxHPt {
 			return true
 		}
@@ -319,14 +360,20 @@ const (
 	sparseBodyHardCapHPt    = 2800
 )
 
-// SparseBodyCeilingHPt is the largest size a short list grows to: the top of
-// the body range or the template's own body size (up to 28pt), whichever is
-// larger. 0 means no growth (compact, or the raw default scale).
+// SparseBodyCeilingHPt is the largest size a short list grows to: under
+// presentation the top of the body range or the template's own body size (up to
+// 28pt), whichever is larger; under comfortable the template's own size. 0 means no growth (compact, or the raw default scale).
 func SparseBodyCeilingHPt(sourceHPt int, policy BodySizePolicy, scale string) int {
 	if scale != "comfortable" && scale != bodyScalePresentation {
 		return 0
 	}
-	return max(policy.MaxHPt, min(sourceHPt, sparseBodyHardCapHPt))
+	if scale == bodyScalePresentation {
+		return max(policy.MaxHPt, min(sourceHPt, sparseBodyHardCapHPt))
+	}
+	// The default scale never takes a list above the template's own body size:
+	// a designer's 14pt text box is not grown to 20pt to fill its frame
+	// (go-slide-creator-it378).
+	return min(sourceHPt, sparseBodyHardCapHPt)
 }
 
 // SparseBodySizeHPt is the size a list of at most sparseBodyMaxParagraphs

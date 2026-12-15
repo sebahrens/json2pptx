@@ -112,9 +112,12 @@ func TestNestedBulletsFollowUnmarkedParentOnShippedTemplates(t *testing.T) {
 					}
 				}
 			}
-			if name == "abstract.pptx" && !parentUnmarked {
-				t.Error("abstract's content body lvl1 should resolve to buNone (test premise)")
-			}
+			// abstract's content body switches lvl1 to buNone, but a bullets slot
+			// is a list: its items now take the template's own glyph, so the
+			// parent is marked and the nested items follow it
+			// (go-slide-creator-it378). The check above still holds for any
+			// template whose parent renders unmarked.
+			_ = parentUnmarked
 		})
 	}
 }

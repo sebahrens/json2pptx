@@ -2842,8 +2842,11 @@ An explicit pattern size that is off the type scale (`header_size` 20, `body_siz
 
 Generated placeholder body text uses a density-based nominal range: 16–20pt
 for up to six paragraphs, 14–18pt for seven to nine, and 12–16pt for ten or
-more. An out-of-range template size is normalised before autofit and produces
-an `info` finding in preflight and generation. If measured autofit still pushes the effective size outside
+more. A template size that holds the text without a shrink is kept as the layout
+declares it (a designer's 14pt or 24pt body is not re-sized, and a short list is
+not grown above it unless `type_scale: presentation` asks; go-slide-creator-it378).
+Only a template size that overflows is normalised, before autofit, with an
+`info` finding in preflight and generation. If measured autofit still pushes the effective size outside
 the range, the finding is `review` with a `reduce_text` suggestion; shorten or
 split the content. Explicit author font-size overrides and display placeholders
 above 40pt retain their requested size. A body size the template itself declares

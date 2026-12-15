@@ -182,15 +182,18 @@ func TestModernContentTypographySourceAndGeneration(t *testing.T) {
 									}
 								}
 								if item.PlaceholderID != "title" {
-									wantSize := "1800"
-									if row == 1 {
-										wantSize = "1600"
-										if paragraph.Properties == nil || paragraph.Properties.Level == nil || *paragraph.Properties.Level != 1 {
-											t.Error("authored child hierarchy lost")
-										}
+									if row == 1 && (paragraph.Properties == nil || paragraph.Properties.Level == nil || *paragraph.Properties.Level != 1) {
+										t.Error("authored child hierarchy lost")
 									}
-									if run.RunProperties == nil || run.RunProperties.FontSize != wantSize {
-										t.Errorf("reviewed native body size changed in %s row%d", item.PlaceholderID, row)
+									// The template's own body size (14pt, 12pt for the child
+									// level) fits this text, so it is the size rendered: not
+									// normalised to 18pt/16pt (go-slide-creator-it378).
+									wantSize := "1400"
+									if row == 1 {
+										wantSize = "1200"
+									}
+									if run.RunProperties != nil && run.RunProperties.FontSize != "" && run.RunProperties.FontSize != wantSize {
+										t.Errorf("native body size changed to %s in %s row%d, want %s", run.RunProperties.FontSize, item.PlaceholderID, row, wantSize)
 									}
 								}
 							}

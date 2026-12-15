@@ -81,6 +81,12 @@ func coversSlide(x canvasXfrmXML, slideW, slideH int64) bool {
 // ignored: a slide-size graphic is usually transparent artwork over <p:bg>. Zero slide dimensions disable
 // the search (BackgroundNone).
 func fullBleedCanvas(xmlData []byte, slideW, slideH int64, clrMap map[string]string) Canvas {
+	return canvasCovering(xmlData, slideW, slideH, clrMap, func(x canvasXfrmXML) bool { return coversSlide(x, slideW, slideH) })
+}
+
+// canvasCovering is fullBleedCanvas for any covered region: the topmost
+// non-placeholder shape whose frame the covers predicate accepts.
+func canvasCovering(xmlData []byte, slideW, slideH int64, clrMap map[string]string, covers func(canvasXfrmXML) bool) Canvas {
 	if slideW <= 0 || slideH <= 0 || !bytes.Contains(xmlData, []byte("<p:spTree")) {
 		return Canvas{}
 	}
@@ -110,7 +116,7 @@ func fullBleedCanvas(xmlData []byte, slideW, slideH int64, clrMap map[string]str
 				if dec.DecodeElement(&sp, &t) != nil {
 					return result
 				}
-				if c, ok := canvasFromShape(sp, slideW, slideH, clrMap); ok {
+				if c, ok := canvasFromShape(sp, covers, clrMap); ok {
 					result = c
 				}
 			default:
@@ -128,8 +134,8 @@ func fullBleedCanvas(xmlData []byte, slideW, slideH int64, clrMap map[string]str
 	}
 }
 
-func canvasFromShape(sp canvasShapeXML, slideW, slideH int64, clrMap map[string]string) (Canvas, bool) {
-	if sp.NvPr.Placeholder != nil || !coversSlide(sp.SpPr.Xfrm, slideW, slideH) {
+func canvasFromShape(sp canvasShapeXML, covers func(canvasXfrmXML) bool, clrMap map[string]string) (Canvas, bool) {
+	if sp.NvPr.Placeholder != nil || !covers(sp.SpPr.Xfrm) {
 		return Canvas{}, false
 	}
 	if sp.SpPr.Cust != nil || (sp.SpPr.Geom != nil && sp.SpPr.Geom.Prst != "rect") {
@@ -180,4 +186,28 @@ func ResolveCanvas(layoutXML, masterXML []byte, slideW, slideH int64) Canvas {
 		}
 	}
 	return Canvas{}
+}
+
+// ResolveCanvasUnder resolves what the region (x, y, cx, cy) of a slide sits
+// on: the topmost layout shape that covers the whole region (a footer band),
+// then the same in the master (unless the layout hides master shapes), and
+// otherwise the slide canvas (ResolveCanvas). A region over a band takes the
+// band's colour, not the page's.
+func ResolveCanvasUnder(layoutXML, masterXML []byte, slideW, slideH, x, y, cx, cy int64) Canvas {
+	if slideW > 0 && slideH > 0 && cx > 0 && cy > 0 {
+		clrMap := EffectiveColorMap(layoutXML, masterXML)
+		covers := func(f canvasXfrmXML) bool {
+			return f.Ext.CX > 0 && f.Ext.CY > 0 && f.Off.X <= x && f.Off.Y <= y &&
+				f.Off.X+f.Ext.CX >= x+cx && f.Off.Y+f.Ext.CY >= y+cy
+		}
+		if c := canvasCovering(layoutXML, slideW, slideH, clrMap, covers); c.Kind != BackgroundNone {
+			return c
+		}
+		if !layoutShowMasterSp.Match(layoutXML) {
+			if c := canvasCovering(masterXML, slideW, slideH, clrMap, covers); c.Kind != BackgroundNone {
+				return c
+			}
+		}
+	}
+	return ResolveCanvas(layoutXML, masterXML, slideW, slideH)
 }

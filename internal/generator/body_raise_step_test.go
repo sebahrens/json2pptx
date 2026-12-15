@@ -61,7 +61,14 @@ func TestBodySizeFindingReportsTheSizeWritten(t *testing.T) {
 		var findings []patterns.FitFinding
 		applySmartAutofitWithOptions(sh, withFindingsCollector(&findings, "/b"), withBodyTypography())
 		written := firstRunHPt(t, sh)
+		// The template's 1400 holds the text in every box tall enough for it, so
+		// it is the size written; a taller box does not raise it
+		// (go-slide-creator-it378). Only text that overflows at 1400 is
+		// normalised, and then to the policy's size.
 		if written > 1400 && written < 1800 {
+			t.Errorf("box %d EMU: runs written at %d, between the template's size and the policy's", h, written)
+		}
+		if written == 1400 {
 			stepped++
 		}
 		for _, f := range findings {
@@ -75,6 +82,6 @@ func TestBodySizeFindingReportsTheSizeWritten(t *testing.T) {
 		}
 	}
 	if stepped == 0 {
-		t.Error("no box height produced a stepped size between the template's and the raise")
+		t.Error("no box height kept the template's own size")
 	}
 }

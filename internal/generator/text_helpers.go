@@ -29,53 +29,6 @@ var spcPtsRegexp = regexp.MustCompile(`spcPts[^>]*val="(\d+)"`)
 // szRegexp matches sz="NNN" in OOXML attributes.
 var szRegexp = regexp.MustCompile(`sz="(\d+)"`)
 
-// defRPrBoldRegexp matches b="1" or b="true" attributes inside <a:defRPr> or <defRPr> elements.
-// Only matches bold-ON values; b="0" is intentionally preserved since it correctly
-// overrides inherited bold from the slide master's bodyStyle.
-var defRPrBoldRegexp = regexp.MustCompile(`(<(?:a:)?defRPr\b[^>]*?)\s+b="(?:1|true)"`)
-
-// defRPrTagRegexp matches any <a:defRPr ...> or <defRPr ...> opening/self-closing tag.
-// Used with ReplaceAllStringFunc to inject b="0" into tags missing any b= attribute.
-var defRPrTagRegexp = regexp.MustCompile(`<(?:a:)?defRPr\b[^>]*/?>`)
-
-// bAttrRegexp checks whether a matched defRPr tag already contains a b= attribute.
-var bAttrRegexp = regexp.MustCompile(`\bb="`)
-
-// defRPrNameRegexp finds the end of "defRPr" in a tag to know where to inject attributes.
-var defRPrNameRegexp = regexp.MustCompile(`defRPr`)
-
-// stripDefRPrBold replaces b="1" with b="0" in defRPr elements within an XML fragment,
-// and also injects b="0" into defRPr elements that don't have any b= attribute.
-// This prevents text from inheriting bold from template lstStyle or paragraph defaults,
-// ensuring that only explicit inline <b>bold</b> tags produce bold text.
-// Using b="0" (not removal) preserves the attribute so downstream renderers don't
-// fall back to master bodyStyle b="1" inheritance.
-//
-// Two cases are handled:
-//   - defRPr with b="1" -> replaced to b="0" (explicit bold in template)
-//   - defRPr without any b= -> inject b="0" (bold inherited from master bodyStyle)
-func stripDefRPrBold(xml string) string {
-	if xml == "" {
-		return xml
-	}
-	// Step 1: Replace explicit b="1" or b="true" with b="0"
-	result := defRPrBoldRegexp.ReplaceAllString(xml, `${1} b="0"`)
-	// Step 2: Inject b="0" into defRPr elements that don't have any b= attribute,
-	// preventing bold inheritance from the master bodyStyle.
-	result = defRPrTagRegexp.ReplaceAllStringFunc(result, func(tag string) string {
-		if bAttrRegexp.MatchString(tag) {
-			return tag // already has b= attribute, leave as-is
-		}
-		loc := defRPrNameRegexp.FindStringIndex(tag)
-		if loc == nil {
-			return tag
-		}
-		insertPos := loc[1] // right after "defRPr"
-		return tag[:insertPos] + ` b="0"` + tag[insertPos:]
-	})
-	return result
-}
-
 // defRPrCapsRegexp matches cap="all" or cap="small" attributes inside <a:defRPr>
 // or <defRPr> elements. These cause text to render in all-caps or small-caps,
 // which is undesirable for body content populated by the generator.
@@ -589,22 +542,4 @@ func floorLstStyleFontSize(shape *shapeXML, minSizeHPt int) {
 	}
 	replacement := fmt.Sprintf(`sz="%d"`, minSizeHPt)
 	shape.TextBody.ListStyle.Inner = szRegexp.ReplaceAllString(lstInner, replacement)
-}
-
-// stripLstStyleBold removes bold attributes from defRPr elements in the shape's lstStyle.
-// This prevents body text from inheriting bold from the template's lstStyle definitions.
-// Some templates may define b="1" in lstStyle defRPr which makes all text at that
-// level bold by default. Stripping it ensures only explicit inline <b>bold</b> produces bold.
-func stripLstStyleBold(shape *shapeXML) {
-	if shape.TextBody == nil || shape.TextBody.ListStyle == nil {
-		return
-	}
-	lstInner := shape.TextBody.ListStyle.Inner
-	if lstInner == "" {
-		return
-	}
-	stripped := stripDefRPrBold(lstInner)
-	if stripped != lstInner {
-		shape.TextBody.ListStyle.Inner = stripped
-	}
 }

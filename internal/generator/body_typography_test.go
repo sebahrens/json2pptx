@@ -35,48 +35,60 @@ func TestBodySizeForDensity(t *testing.T) {
 	}
 }
 
-func TestPopulatedBodyTypographyIsTemplateIndependent(t *testing.T) {
-	for _, source := range []int{1400, 2000, 3200} {
-		shape := &shapeXML{
-			NonVisualProperties: nonVisualPropertiesXML{NvPr: nvPrXML{Placeholder: &placeholderXML{Type: "body"}}},
-			ShapeProperties:     shapePropertiesXML{Transform: &transformXML{Extent: extentXML{CX: 9000000, CY: 4500000}}},
-			TextBody: &textBodyXML{BodyProperties: &bodyPropertiesXML{}, ListStyle: &listStyleXML{},
-				Paragraphs: []paragraphXML{emptyParagraph()}},
-		}
-		var findings []patterns.FitFinding
-		err := populateShapeText(shape, ContentItem{PlaceholderID: "body", Type: ContentBullets,
-			Value: []string{"Manual handoffs", "Five-day close", "Fragmented reporting", "Rework", "Delayed decisions"}}, 0, "Arial",
-			withInheritedTextStyle(template.InheritedTextStyle{SizeHPt: source}, "Arial"),
-			withFindingsCollector(&findings, "/slides/0/content/0"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := "1800"
-		if source == 2000 {
-			want = ""
-		}
-		for _, para := range shape.TextBody.Paragraphs {
-			for _, run := range para.Runs {
-				if got := run.RunProperties.FontSize; got != want {
-					t.Errorf("source=%d run size=%q, want %q", source, got, want)
+// A template's own body size is kept wherever the text fits it (a designer's
+// 14pt or 32pt is the brand); only text that overflows at that size is
+// normalised to the density policy's size (go-slide-creator-it378).
+func TestPopulatedBodyTypographyKeepsFittingTemplateSize(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		source   int
+		boxCY    int64
+		wantSize string
+		wantInfo bool
+	}{
+		{"small template fits", 1400, 4500000, "", false},
+		{"in range fits", 2000, 4500000, "", false},
+		{"large template fits", 3200, 4500000, "", false},
+		{"large template overflows", 3200, 1500000, "1800", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shape := &shapeXML{
+				NonVisualProperties: nonVisualPropertiesXML{NvPr: nvPrXML{Placeholder: &placeholderXML{Type: "body"}}},
+				ShapeProperties:     shapePropertiesXML{Transform: &transformXML{Extent: extentXML{CX: 9000000, CY: tc.boxCY}}},
+				TextBody: &textBodyXML{BodyProperties: &bodyPropertiesXML{}, ListStyle: &listStyleXML{},
+					Paragraphs: []paragraphXML{emptyParagraph()}},
+			}
+			var findings []patterns.FitFinding
+			err := populateShapeText(shape, ContentItem{PlaceholderID: "body", Type: ContentBullets,
+				Value: []string{"Manual handoffs", "Five-day close", "Fragmented reporting", "Rework", "Delayed decisions"}}, 0, "Arial",
+				withInheritedTextStyle(template.InheritedTextStyle{SizeHPt: tc.source}, "Arial"),
+				withFindingsCollector(&findings, "/slides/0/content/0"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, para := range shape.TextBody.Paragraphs {
+				for _, run := range para.Runs {
+					if got := run.RunProperties.FontSize; got != tc.wantSize {
+						t.Errorf("run size=%q, want %q", got, tc.wantSize)
+					}
 				}
 			}
-		}
-		found := false
-		for _, f := range findings {
-			if f.Code == patterns.ErrCodeTextSizeOffTarget {
-				found = true
-				if f.Action != "info" || f.Path != "/slides/0/content/0" {
-					t.Errorf("source=%d finding=%+v", source, f)
+			found := false
+			for _, f := range findings {
+				if f.Code == patterns.ErrCodeTextSizeOffTarget {
+					found = true
+					if f.Action != "info" || f.Path != "/slides/0/content/0" {
+						t.Errorf("finding=%+v", f)
+					}
 				}
 			}
-		}
-		if found != (source != 2000) {
-			t.Errorf("source=%d off-target finding=%v, want %v (%v)", source, found, source != 2000, findings)
-		}
-		if !strings.Contains(shape.TextBody.BodyProperties.Inner, "normAutofit") {
-			t.Errorf("source=%d missing autofit", source)
-		}
+			if found != tc.wantInfo {
+				t.Errorf("off-target finding=%v, want %v (%v)", found, tc.wantInfo, findings)
+			}
+			if !strings.Contains(shape.TextBody.BodyProperties.Inner, "normAutofit") {
+				t.Errorf("missing autofit")
+			}
+		})
 	}
 }
 
@@ -120,10 +132,16 @@ func TestBodyTypographyReportsAutofitBelowDensityTarget(t *testing.T) {
 }
 
 func TestBodyTypographyPreflightMatchesTemplateNormalization(t *testing.T) {
-	for _, source := range []int{1400, 2000, 3200} {
+	for _, tc := range []struct {
+		source   int
+		heightCY int64
+		wantInfo bool
+	}{
+		{1400, 4500000, false}, {2000, 4500000, false}, {3200, 4500000, false}, {3200, 1500000, true},
+	} {
 		findings := DetectTextAutofitPreflight(TextAutofitPreflightInput{
 			Path: "/slides/0/content/0", Paragraphs: []string{"Manual handoffs", "Five-day close", "Fragmented reporting", "Rework", "Delayed decisions"},
-			WidthEMU: 9000000, HeightEMU: 4500000, FontSizeHPt: source, FontName: "Arial", NormalizeBody: true,
+			WidthEMU: 9000000, HeightEMU: tc.heightCY, FontSizeHPt: tc.source, FontName: "Arial", NormalizeBody: true,
 		})
 		var found *patterns.FitFinding
 		for i := range findings {
@@ -131,12 +149,12 @@ func TestBodyTypographyPreflightMatchesTemplateNormalization(t *testing.T) {
 				found = &findings[i]
 			}
 		}
-		if source == 2000 {
+		if !tc.wantInfo {
 			if found != nil {
-				t.Errorf("in-range source %d unexpectedly reported: %+v", source, found)
+				t.Errorf("source %d (a size that holds) unexpectedly reported: %+v", tc.source, found)
 			}
 		} else if found == nil || found.Action != "info" || found.Path != "/slides/0/content/0" {
-			t.Errorf("source %d: expected info normalization finding, got %+v", source, findings)
+			t.Errorf("source %d: expected info normalization finding, got %+v", tc.source, findings)
 		}
 	}
 }
@@ -215,13 +233,14 @@ func TestGeneratedFiveBulletsUsePortableBodySize(t *testing.T) {
 			if runStart < 0 {
 				t.Fatal("first bullet is not in a text run")
 			}
-			effective, _ := BodySizeForDensity(templateHPt, 5)
 			got := parseSzAttr(slideXML[runStart:pos])
 			if got == 0 {
-				got = templateHPt // an in-range template size may remain inherited
+				got = templateHPt // the template's own size stays inherited
 			}
-			if got != effective || got < 1600 || got > 2000 {
-				t.Fatalf("first bullet size = %dpt/100 (template %d), want %d", got, templateHPt, effective)
+			// Five short bullets fit every shipped body at its own size, which
+			// is then the one rendered (go-slide-creator-it378).
+			if got != templateHPt {
+				t.Fatalf("first bullet size = %dpt/100, want the template's own %d", got, templateHPt)
 			}
 		})
 	}

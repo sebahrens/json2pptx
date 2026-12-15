@@ -6,9 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/placeholderrole"
 	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // populateShapeText sets text content in a shape based on the content item type.
@@ -179,22 +177,16 @@ func setTextParagraph(shape *shapeXML, placeholderID string, value interface{}, 
 	// Programmatic templates define bullet chars (buChar/buFont) in the body
 	// placeholder's lstStyle which get inherited even at level 0. We must add
 	// explicit buNone to suppress the bullet, similar to setBulletGroupsParagraphs.
-	textPProps := suppressBulletInParagraphProps(templatePProps)
-
-	// Display text follows native alignment, including explicit paragraph
-	// overrides. An absent override inherits the layout/list/master alignment.
-	// Ordinary body text retains the deliberate left-alignment policy above.
-	if maxFontSizeHPt == 0 || preservesNativeTextAlignment(shape, placeholderID) {
-		textPProps.Algn = ""
-		if templatePProps != nil {
-			textPProps.Algn = templatePProps.Algn
-		}
+	textPProps := templatePProps
+	if !isTitleShape(shape) && !isTitlePlaceholder(placeholderID) && shape.levelDrawsBullet(templatePProps, 0) {
+		textPProps = suppressBulletInParagraphProps(templatePProps)
 	}
 
-	// Strip inherited bold from paragraph defRPr so only inline <b>bold</b> renders bold.
-	// Some templates may define b="1" in defRPr which makes all body text bold.
+	// Alignment is never stated here: an explicit paragraph override of the
+	// template is kept, an absent one inherits the layout/list/master's own.
+
+	// Weight is inherited from the layout and master; only all-caps is stripped.
 	if textPProps != nil && textPProps.Inner != "" {
-		textPProps.Inner = stripDefRPrBold(textPProps.Inner)
 		textPProps.Inner = stripDefRPrCaps(textPProps.Inner)
 	}
 
@@ -223,8 +215,7 @@ func setTextParagraph(shape *shapeXML, placeholderID string, value interface{}, 
 	}
 	shape.TextBody.Paragraphs = paras
 
-	// Strip inherited bold and all-caps from lstStyle so only inline tag formatting applies.
-	stripLstStyleBold(shape)
+	// Strip inherited all-caps from lstStyle (weight stays the template's own).
 	stripLstStyleCaps(shape)
 
 	if classifyShapeRole(shape) != RoleDisclosure {
@@ -255,21 +246,6 @@ func setTextParagraph(shape *shapeXML, placeholderID string, value interface{}, 
 	applySmartAutofitWithOptions(shape, opts...)
 
 	return nil
-}
-
-func preservesNativeTextAlignment(shape *shapeXML, id string) bool {
-	if classifyShapeRole(shape) == RoleDisclosure || isTitleShape(shape) || isTitlePlaceholder(id) {
-		return true
-	}
-	canonical := strings.ToLower(strings.TrimSpace(id))
-	if canonical == "subtitle" || strings.HasPrefix(canonical, "subtitle_") ||
-		types.IsAutoFilledPlaceholder(id) || placeholderrole.IsSectionNumberAlias(id) ||
-		types.IsAutoFilledPlaceholder(shape.NonVisualProperties.ConnectionNonVisual.Name) {
-		return true
-	}
-	ph := shape.NonVisualProperties.NvPr.Placeholder
-	return ph != nil && (ph.Type == "subTitle" ||
-		(ph.Type == "body" && extractFontSizeFromShape(shape) >= placeholderrole.SectionNumberMinFontSize))
 }
 
 // fitSectionTitle establishes prominence before applying the final width cap.
@@ -517,6 +493,7 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 		case numbered:
 			applyTypedNumbering(pProps)
 		}
+		pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
 
 		// Parse inline tag formatting and create runs
 		runs := createFormattedRuns(bullet, rProps)
@@ -535,8 +512,7 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 	}
 	shape.TextBody.Paragraphs = paragraphs
 
-	// Strip inherited bold and all-caps from lstStyle so only inline tag formatting applies.
-	stripLstStyleBold(shape)
+	// Strip inherited all-caps from lstStyle (weight stays the template's own).
 	stripLstStyleCaps(shape)
 
 	// Set a minimum base font size so normAutofit scaling doesn't produce
@@ -669,8 +645,7 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 	unmarkNestedUnderUnmarkedBase(paragraphs, shape.TextBody.ListStyle, bulletLevel)
 	shape.TextBody.Paragraphs = paragraphs
 
-	// Strip inherited bold and all-caps from lstStyle so only inline tag formatting applies.
-	stripLstStyleBold(shape)
+	// Strip inherited all-caps from lstStyle (weight stays the template's own).
 	stripLstStyleCaps(shape)
 
 	// Set a minimum base font size for dense lists (see setBulletParagraphs).
@@ -765,8 +740,7 @@ func setBodyAndLeadParagraphs(shape *shapeXML, placeholderID string, value inter
 	unmarkNestedUnderUnmarkedBase(paragraphs, shape.TextBody.ListStyle, bulletLevel)
 	shape.TextBody.Paragraphs = paragraphs
 
-	// Strip inherited bold and all-caps from lstStyle
-	stripLstStyleBold(shape)
+	// Strip inherited all-caps from lstStyle
 	stripLstStyleCaps(shape)
 
 	// 12pt floor
@@ -873,8 +847,7 @@ func setBulletGroupsParagraphs(shape *shapeXML, placeholderID string, value inte
 
 	shape.TextBody.Paragraphs = paragraphs
 
-	// Strip inherited bold and all-caps from lstStyle so only inline tag formatting applies.
-	stripLstStyleBold(shape)
+	// Strip inherited all-caps from lstStyle (weight stays the template's own).
 	stripLstStyleCaps(shape)
 
 	floorLstStyleFontSize(shape, 1200) // 12pt min

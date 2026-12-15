@@ -31,11 +31,11 @@ func TestNativeDisplayTextPreservesTemplateAlignment(t *testing.T) {
 		{name: "large number alias", phType: "body", id: " LARGE_NUMBER ", listAlign: "r"},
 		{name: "number source name", phType: "body", id: "body", shapeName: "Section Number", paragraphAlign: "r", want: "r"},
 		{name: "display body threshold", phType: "body", id: "body", listAlign: "r", fontSize: "9000"},
-		{name: "body below threshold", phType: "body", id: "body", listAlign: "r", fontSize: "8999", want: "l"},
-		{name: "large ordinary object", phType: "obj", id: "body", listAlign: "r", fontSize: "9000", want: "l"},
-		{name: "ordinary subtitle-like word", phType: "body", id: "subtitlebody", listAlign: "r", want: "l"},
-		{name: "ordinary body remains left", phType: "body", id: "body", listAlign: "ctr", want: "l"},
-		{name: "ordinary body policy unchanged", phType: "body", id: "body", paragraphAlign: "ctr", want: "l"},
+		{name: "body below threshold", phType: "body", id: "body", listAlign: "r", fontSize: "8999"},
+		{name: "large ordinary object", phType: "obj", id: "body", listAlign: "r", fontSize: "9000"},
+		{name: "ordinary subtitle-like word", phType: "body", id: "subtitlebody", listAlign: "r"},
+		{name: "ordinary body inherits the list alignment", phType: "body", id: "body", listAlign: "ctr"},
+		{name: "ordinary body keeps an explicit paragraph alignment", phType: "body", id: "body", paragraphAlign: "ctr", want: "ctr"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			kind := tc.kind
@@ -69,7 +69,11 @@ func TestNativeDisplayTextPreservesTemplateAlignment(t *testing.T) {
 				t.Fatal("required paragraphs lost")
 			}
 			for _, para := range shape.TextBody.Paragraphs {
-				if para.Properties == nil || para.Properties.Algn != tc.want {
+				got := ""
+				if para.Properties != nil {
+					got = para.Properties.Algn
+				}
+				if got != tc.want {
 					t.Fatalf("paragraph properties=%+v; want alignment %q (empty inherits native list/master)", para.Properties, tc.want)
 				}
 			}

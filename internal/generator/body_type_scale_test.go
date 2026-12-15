@@ -135,11 +135,19 @@ func TestPreflightFollowsTheTypeScale(t *testing.T) {
 func TestSparseListGrowsAndCentres(t *testing.T) {
 	short := []string{"Revenue grew 18%", "Margin held at 32%", "Two partners signed"}
 	shape := scaleBodyShape(10515600, 3000000)
+	// Under comfortable a short list stays at the template's own size: a
+	// layout's 16pt is not grown to 20pt to fill its frame
+	// (go-slide-creator-it378). Presentation is the author asking for growth.
 	size, _ := scaleBodySize(t, shape, short, "comfortable")
-	if size != "2000" {
-		t.Errorf("a short list under comfortable is %s, want 2000", size)
+	if size != "" {
+		t.Errorf("a short list under comfortable is %s, want the template's own size kept", size)
 	}
-	if got := shape.TextBody.BodyProperties.Anchor; got != "ctr" {
+	grown := scaleBodyShape(10515600, 3000000)
+	size, _ = scaleBodySize(t, grown, short, "presentation")
+	if size != "2000" {
+		t.Errorf("a short list under presentation is %s, want 2000", size)
+	}
+	if got := grown.TextBody.BodyProperties.Anchor; got != "ctr" {
 		t.Errorf("a short list filling under half its placeholder has anchor %q, want ctr", got)
 	}
 

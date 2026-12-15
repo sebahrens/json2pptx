@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -793,6 +794,11 @@ type shapeXML struct {
 	// bodySourceHPt is the size the template drew the body text at, before the
 	// density policy raised it; peers are compared by it.
 	bodySourceHPt int `xml:"-"`
+
+	// masterBullets is the bodyStyle levels of the slide master that draw a
+	// bullet glyph; nil when unknown. A list slot on a layout whose own level
+	// says buNone takes the template's glyph from here.
+	masterBullets map[int]template.MasterBulletLevel `xml:"-"`
 }
 
 type nonVisualPropertiesXML struct {
