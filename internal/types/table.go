@@ -80,7 +80,14 @@ type TableCell struct {
 	IsMerged     bool               // True if this cell is part of a merge (not the origin)
 	Conditional  *ConditionalFormat // Optional conditional formatting rule
 	Bold         bool               // Render the cell's text bold
-	Emphasis     string             // "good", "bad" or "neutral": a tint from the template's semantic colours
+	// NotBold records an explicit bold:false: the engine-default label-column
+	// weight is not drawn on this cell.
+	NotBold bool
+	// Markup is Content with its inline **bold** / *italic* as <b>/<i> tags
+	// ("" when the text has no emphasis). Content stays the plain words, so
+	// measurement and matching never see markers.
+	Markup   string
+	Emphasis string // "good", "bad" or "neutral": a tint from the template's semantic colours
 }
 
 // CellMerge represents a merge region in the table.

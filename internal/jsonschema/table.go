@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -58,11 +59,14 @@ func (t *TableInput) ToTableSpec() *types.TableSpec {
 	for _, row := range t.Rows {
 		cells := make([]types.TableCell, len(row))
 		for j, cell := range row {
+			plain, markup := pptx.SplitEmphasis(cell.Content)
 			cells[j] = types.TableCell{
 				SourceColumn: j + 1,
-				Content:      cell.Content,
+				Content:      plain,
+				Markup:       markup,
 				TextColor:    cell.TextColor,
-				Bold:         cell.Bold,
+				Bold:         cell.Bold != nil && *cell.Bold,
+				NotBold:      cell.Bold != nil && !*cell.Bold,
 				Emphasis:     cell.Emphasis,
 				ColSpan:      cell.ColSpan,
 				RowSpan:      cell.RowSpan,
@@ -108,7 +112,9 @@ type TableCellInput struct {
 	Conditional *ConditionalFormatInput `json:"conditional,omitempty"`
 	// Bold renders the cell's text bold; Emphasis tints it good / bad / neutral
 	// from the template's semantic colours (go-slide-creator-lz9rz).
-	Bold     bool   `json:"bold,omitempty"`
+	// A nil Bold leaves the weight to the table's style; false switches the
+	// engine's label-column weight off for this cell.
+	Bold     *bool  `json:"bold,omitempty"`
 	Emphasis string `json:"emphasis,omitempty"`
 }
 

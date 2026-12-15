@@ -515,7 +515,10 @@ func collectDiagramCellFindings(cell shapegrid.ResolvedCell, slideIdx int, slide
 // themeColors are the template's theme colours: the highlight column is a
 // tint of the template's primary fill, as in a placeholder table
 // (go-slide-creator-290o9).
-func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []types.ThemeColor, colorMap map[string]string, resolvers ...generator.TableStyleResolver) ([]byte, []patterns.FitFinding, error) {
+// font is the template's body font: the table's text is measured and wrapped in
+// it, so a column is sized for the glyphs the slide is drawn in rather than for
+// the fallback family ("" keeps the fallback).
+func generateTableCell(font string, cell shapegrid.ResolvedCell, slideIdx int, themeColors []types.ThemeColor, colorMap map[string]string, resolvers ...generator.TableStyleResolver) ([]byte, []patterns.FitFinding, error) {
 	// A framed cell's table is written in the reference frame and scaled by
 	// the frame (frame_cells.go).
 	k := cellFrameScale(cell)
@@ -533,6 +536,7 @@ func generateTableCell(cell shapegrid.ResolvedCell, slideIdx int, themeColors []
 			Height: cell.Bounds.CY,
 		},
 		Style:            cell.TableSpec.Style,
+		DefaultFont:      font,
 		ColumnAlignments: cell.TableSpec.ColumnAlignments,
 		GrowMaxFont:      generator.TableGrowCeilingFor(cell.TypeScale, cell.BodyPt),
 	}
@@ -601,7 +605,11 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 		if diagCtx != nil {
 			resolver = diagCtx.TableStyleResolver
 		}
-		xml, findings, err := generateTableCell(cell, slideIdx, overlayThemeColors(diagCtx), overlayColorMap(diagCtx), resolver)
+		font := ""
+		if diagCtx != nil {
+			font = diagCtx.FontFamily
+		}
+		xml, findings, err := generateTableCell(font, cell, slideIdx, overlayThemeColors(diagCtx), overlayColorMap(diagCtx), resolver)
 		if err != nil {
 			return out, err
 		}
