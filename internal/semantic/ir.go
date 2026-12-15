@@ -399,13 +399,11 @@ func execSummaryPattern(body map[string]any) string {
 	return ""
 }
 
-// plainListPattern advertises exec-summary only when the list will draw as the
-// designed rows (3-5 items, one with support, inside the pattern's budgets).
+// plainListPattern advertises the list's drawn pattern (exec-summary rows or
+// cards, metric-list for figure-led items) only when it will draw as a designed
+// list (3-6 items, one with support, inside the budgets).
 func plainListPattern(body map[string]any) string {
-	if slides.PlainListDesigned(body) {
-		return "exec-summary"
-	}
-	return ""
+	return slides.PlainListPattern(body)
 }
 
 // architecturePattern advertises arch-stack only when the payload will actually

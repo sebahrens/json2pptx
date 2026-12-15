@@ -100,8 +100,11 @@ type TakeawaySpec struct {
 	Emphasis string
 	// SizePt overrides TakeawaySizePt (a narrow column may step down a point).
 	SizePt float64
-	// Italic sets the text italic; the band is always bold.
+	// Italic sets the text italic; the band is bold unless Regular.
 	Italic bool
+	// Regular sets the band in the regular weight: a band under bold leads of
+	// its own size must not outweigh them (go-slide-creator-hlzxw).
+	Regular bool
 }
 
 func (s TakeawaySpec) size() float64 {
@@ -150,7 +153,7 @@ func (s TakeawaySpec) textWidthPt(bandWidthPt float64) float64 {
 func TakeawayLines(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) int {
 	// paragraphLines subtracts the uniform side insets from the width it is
 	// handed; add them back so it wraps at the band's real text width.
-	return paragraphLines(ctx, sizedPara{text: s.Text, sizePt: s.size(), bold: true}, s.textWidthPt(bandWidthPt)+2*defaultShapeInsetLRPt)
+	return paragraphLines(ctx, sizedPara{text: s.Text, sizePt: s.size(), bold: !s.Regular}, s.textWidthPt(bandWidthPt)+2*defaultShapeInsetLRPt)
 }
 
 // TakeawayBandHeightPt is the band's height (without the air above it) for
@@ -295,7 +298,7 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	left := TakeawayTextInsetPt
 	text := textBox{
 		Paragraphs: []textPara{{
-			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
+			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "t",
 		InsetLeft: &left, InsetRight: &right, InsetTop: &pad, InsetBottom: &pad,
@@ -366,7 +369,7 @@ func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float6
 	pad, side := s.pad(), TakeawayTextInsetPt
 	text := textBox{
 		Paragraphs: []textPara{{
-			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
+			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "ctr",
 		InsetLeft: &side, InsetRight: &side, InsetTop: &pad, InsetBottom: &pad,

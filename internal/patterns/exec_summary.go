@@ -120,6 +120,9 @@ type ExecSummaryOverrides struct {
 	// point and no rules, which keeps a plain list from reading as the executive
 	// summary (go-slide-creator-amj2v).
 	Marker string `json:"marker,omitempty"`
+	// Layout is "rows" (default: numbered or dotted rows) or "cards" (4-5 short
+	// points as a card grid) (go-slide-creator-hlzxw).
+	Layout string `json:"layout,omitempty"`
 	// TakeawayEmphasis styles the bottom-line band: "" (the accent bar), "bar",
 	// "subtle" (5% neutral tint) or "strong" (solid accent).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
@@ -179,6 +182,9 @@ func (e *execSummary) PostExpandWarnings(ctx ExpandContext, values, overrides an
 	v := asPtr[ExecSummaryValues](values)
 	if v == nil {
 		return nil
+	}
+	if ovr := overridesOrZero[ExecSummaryOverrides](overrides); ovr.Layout == execSummaryLayoutCards && ctx.LayoutBounds.Width > 0 && ctx.LayoutBounds.Height > 0 {
+		return execSummaryCardsWarnings(ctx, v, ovr)
 	}
 	if len(v.Points) == 0 || ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 {
 		// Without the template's content area the measured character budgets
@@ -252,6 +258,7 @@ func (e *execSummary) Schema() *Schema {
 			"cell_accent_mode":  EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-point accent rotation for the numbers"),
 			"numbered":          BooleanSchema().WithDescription("Show the 1..N number column (default true)"),
 			"marker":            EnumSchema(execSummaryMarkerNumber, execSummaryMarkerDot).WithDescription("number (default) or dot: open list, accent dots, no rules"),
+			"layout":            EnumSchema(execSummaryLayoutRows, execSummaryLayoutCards).WithDescription("rows (default) or cards (4-5 short points as a card grid)"),
 			"takeaway_emphasis": TakeawayEmphasisSchema(),
 		},
 		nil,
@@ -292,6 +299,9 @@ func (e *execSummary) validate(values, overrides any, cellOverrides map[int]any)
 			if err := validateTakeawayEmphasis(name, ovr.TakeawayEmphasis); err != nil {
 				errs = append(errs, err)
 			}
+			if l := ovr.Layout; l != "" && l != execSummaryLayoutRows && l != execSummaryLayoutCards {
+				errs = append(errs, fmt.Errorf("%s: overrides.layout %q must be %q or %q", name, l, execSummaryLayoutRows, execSummaryLayoutCards))
+			}
 			if ovr.Marker != "" && ovr.Marker != execSummaryMarkerNumber && ovr.Marker != execSummaryMarkerDot {
 				errs = append(errs, fmt.Errorf("%s: overrides.marker %q must be %q or %q", name, ovr.Marker, execSummaryMarkerNumber, execSummaryMarkerDot))
 			}
@@ -317,6 +327,9 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		return nil, err
 	}
 
+	if ovr.Layout == execSummaryLayoutCards {
+		return expandExecSummaryCards(ctx, vals, ovr, cellOverrides), nil
+	}
 	n := len(vals.Points)
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	numbered := ovr.Numbered == nil || *ovr.Numbered
@@ -375,7 +388,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	if bottomPt > 0 {
 		// The ask is the shared takeaway component: a flush accent bar and
 		// bold dk1 text, no box, no outline (go-slide-creator-7b5o6).
-		rows = append(rows, TakeawayRows(ctx, execSummaryTakeaway(vals.BottomLine, baseAccent, ovr.TakeawayEmphasis, lay.bottomSize), len(cols), areaW, lay.rowGapPt)...)
+		rows = append(rows, TakeawayRows(ctx, execSummaryTakeaway(vals.BottomLine, baseAccent, ovr.TakeawayEmphasis, lay.bottomSize, lay.leadSize), len(cols), areaW, lay.rowGapPt)...)
 	}
 
 	colsJSON, _ := json.Marshal(cols)
@@ -512,7 +525,31 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 			break
 		}
 	}
-	return cols, lay
+	_, areaH := sizingAreaPt(ctx)
+	return cols, lay.evenRows(areaH)
+}
+
+// evenRows sets every point row at the tallest row's height when the summary
+// still fits the area, so the rows keep one pitch: a row whose lead wraps no
+// longer pushes its neighbours into rows of unequal air
+// (go-slide-creator-hlzxw). The written heights stay as measured.
+func (l execSummaryLayout) evenRows(areaH float64) execSummaryLayout {
+	if len(l.rowPt) < 2 {
+		return l
+	}
+	tall := 0.0
+	for _, h := range l.rowPt {
+		tall = math.Max(tall, h)
+	}
+	even := l
+	even.rowPt = make([]float64, len(l.rowPt))
+	for i := range even.rowPt {
+		even.rowPt[i] = tall
+	}
+	if even.natural() > areaH {
+		return l
+	}
+	return even
 }
 
 // execSummaryBottomPt is the bottom line's size: a prominent band, never
@@ -530,7 +567,9 @@ func execSummaryFeatured(ctx ExpandContext, points int) [][2]float64 {
 		return nil // the compact type scale does not grow
 	}
 	if points <= execSummaryStackedMax {
-		return [][2]float64{{scaleDisplayPt, scaleSubheadPt}, {24, scaleSubheadPt}, {22, scaleSubheadPt}, {20, scaleSubheadPt}}
+		// The support grows with the lead: a 28pt lead over 14pt detail is 2x and
+		// reads as fine print (go-slide-creator-hlzxw).
+		return [][2]float64{{scaleDisplayPt, scaleLeadPt}, {24, scaleLeadPt}, {22, execSummarySupportFeaturedPt}, {20, execSummarySupportFeaturedPt}, {scaleDisplayPt, scaleSubheadPt}, {24, scaleSubheadPt}, {22, scaleSubheadPt}, {20, scaleSubheadPt}}
 	}
 	// Four and five points set the support at 16pt first: at 14pt beside a 22pt
 	// lead it read as fine print (go-slide-creator-8n3ai).
@@ -714,15 +753,15 @@ func execSummaryColumns(numbered, support bool) []float64 {
 }
 
 // execSummaryLeadColNarrowPct are the narrower lead columns tried, narrowest
-// first, when every lead still sets on one line in them at the featured lead
-// size: a short lead beside a column sized for the longest one left a dead gap
-// before the support (go-slide-creator-8n3ai).
-var execSummaryLeadColNarrowPct = []float64{32, 36, 40}
+// first: the column is sized to the longest lead, not fixed wide, so a short
+// lead is not followed by a gutter before its support
+// (go-slide-creator-8n3ai, go-slide-creator-hlzxw).
+var execSummaryLeadColNarrowPct = []float64{26, 29, 32, 36, 40}
 
 // execSummaryColumnsFor is the column split for these points: the narrowest
-// lead column that keeps every lead on the line it takes at 45%.
+// lead column that keeps every lead on as many lines as it takes at 45%.
 func execSummaryColumnsFor(ctx ExpandContext, vals *ExecSummaryValues, numbered, support bool) []float64 {
-	if !support || len(execSummaryFeatured(ctx, len(vals.Points))) == 0 {
+	if !support || execSummaryStacked(vals) {
 		return execSummaryColumns(numbered, support)
 	}
 	areaW, _ := sizingAreaPt(ctx)
@@ -730,19 +769,29 @@ func execSummaryColumnsFor(ctx ExpandContext, vals *ExecSummaryValues, numbered,
 	if !numbered {
 		usable = areaW - ctx.Gap(execSummaryColGapPt)
 	}
-	const leadPt = 22.0
-	lines := func(pct float64) int {
+	// Measured at every lead size the summary can take, so a narrower column
+	// never wraps a lead onto more lines than the 45% column would at that size.
+	sizes := []float64{scaleLeadPt}
+	if len(execSummaryFeatured(ctx, len(vals.Points))) > 0 {
+		sizes = append(sizes, 22.0)
+	}
+	lines := func(pct, leadPt float64) int {
 		most := 0
 		for _, p := range vals.Points {
 			most = max(most, paragraphLines(ctx, sizedPara{text: p.Lead, sizePt: leadPt, bold: true}, usable*pct/100))
 		}
 		return most
 	}
-	if lines(execSummaryLeadColPct) > 1 {
-		return execSummaryColumns(numbered, support)
+	holds := func(pct float64) bool {
+		for _, pt := range sizes {
+			if lines(pct, pt) > lines(execSummaryLeadColPct, pt) {
+				return false
+			}
+		}
+		return true
 	}
 	for _, pct := range execSummaryLeadColNarrowPct {
-		if lines(pct) == 1 {
+		if holds(pct) {
 			return execSummaryColumnsAt(numbered, support, pct)
 		}
 	}
@@ -763,12 +812,17 @@ func execSummaryColumnsAt(numbered, support bool, leadPct float64) []float64 {
 }
 
 // execSummaryTakeaway is the bottom line as a takeaway band spec.
-func execSummaryTakeaway(bottomLine, accent, emphasis string, size float64) TakeawaySpec {
+//
+// The band never outweighs the leads above it: its size is at most the lead's
+// and, when the lead is no larger than the 18pt lead step, its weight is
+// regular where the leads are bold (go-slide-creator-hlzxw).
+func execSummaryTakeaway(bottomLine, accent, emphasis string, size, leadSize float64) TakeawaySpec {
+	size = math.Min(size, leadSize)
 	if emphasis == "" {
 		// A band, not a hairline: the 5% tint behind the ask.
 		emphasis = TakeawayEmphasisSubtle
 	}
-	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis, SizePt: size}
+	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis, SizePt: size, Regular: leadSize <= scaleLeadPt}
 }
 
 // execSummaryTextCell builds one unfilled row cell: paragraphs, a top
@@ -965,7 +1019,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 		lay.rowPt[i] = math.Ceil(math.Max(h, written))
 	}
 	if strings.TrimSpace(vals.BottomLine) != "" {
-		lay.bottomPt = TakeawayRowHeightPt(ctx, execSummaryTakeaway(vals.BottomLine, "", emphasis, bottomSize), areaW, rowGapPt)
+		lay.bottomPt = TakeawayRowHeightPt(ctx, execSummaryTakeaway(vals.BottomLine, "", emphasis, bottomSize, leadSize), areaW, rowGapPt)
 	}
 	return lay
 }

@@ -143,6 +143,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 		}
 	}
 	chapterIndex := 0
+	prevList := ""
 	for i := range ir.Slides {
 		si := &ir.Slides[i]
 		appendix, _ := si.Body["appendix"].(bool)
@@ -162,11 +163,13 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 			Layout:             si.Visual.Layout,
 			Body:               si.Body,
 			Override:           si.Override,
+			PrevList:           prevList,
 		}
 		compiled, links, err := compileSlide(si.Kind, in)
 		if err != nil {
 			return nil, result, fmt.Errorf("slide index %d (%s): %w", si.SourceIndex, si.Kind, err)
 		}
+		prevList = slides.ListTreatmentOf(compiled)
 		if requiredLayout := forcedLayouts[i]; requiredLayout != "" {
 			compiled.LayoutID = requiredLayout
 			if requiredLayout == "blank-canvas" {
