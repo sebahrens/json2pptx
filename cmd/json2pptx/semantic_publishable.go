@@ -63,26 +63,17 @@ func blockingDiagnosticReasons(diags []semanticDiagnostic) []string {
 // additionally requires an approved all-slide review of matching bytes.
 //
 // Every deterministic blocker is a finding (go-slide-creator-x9rhq): the
-// reasons name each blocking finding by code and path, and the quality gate's
-// verdict is carried by the findings that failed it (a per-finding blocker, or
-// a QUALITY_GATE finding for a criterion no single finding accounts for)
-// rather than by a sentence that names neither.
+// reasons name each blocking finding by code and path. The 0-100 quality gate
+// is advisory (go-slide-creator-kkjeo): its aggregate criteria (score floor,
+// problem-slide share, composition) are QUALITY_GATE warnings that carry the
+// score, and a deck they fault is still deterministic-ready when no finding
+// blocks.
 func semanticPublicationStatus(diags []semanticDiagnostic, q *QualityScore, currentHash string) facadeStatus {
 	reasons := blockingFindingReasons(diags)
-	gatePassed := q != nil && q.QualityGate != nil && q.QualityGate.Passed
 	if q == nil || q.QualityGate == nil {
 		reasons = append(reasons, "quality gate: missing")
-	} else if !q.QualityGate.Passed && len(reasons) == 0 {
-		// qualityGateDiagnostics guarantees a blocking finding for a failed
-		// gate; keep the gate's own words if a caller skipped it.
-		for _, r := range q.QualityGate.Reasons {
-			reasons = append(reasons, "quality gate: "+r)
-		}
-		if len(q.QualityGate.Reasons) == 0 {
-			reasons = append(reasons, "quality gate: failed")
-		}
 	}
-	gatePassed = gatePassed && len(reasons) == 0
+	gatePassed := q != nil && q.QualityGate != nil && len(reasons) == 0
 
 	evidenceComplete, outputValid, visuallyApproved := false, false, false
 	if q != nil && q.Evidence != nil {

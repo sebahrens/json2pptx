@@ -246,11 +246,12 @@ func TestSemanticPublicationStatusBlocksDiagnosticAndGateFailures(t *testing.T) 
 	if status := semanticPublicationStatus(refuse, q, hash); status.DeterministicReady || status.Publishable {
 		t.Errorf("refuse diagnostic did not block: %+v", status)
 	}
+	// The gate is advisory (go-slide-creator-soiwq): a failed gate keeps its
+	// score and never takes DeterministicReady away.
 	q.QualityGate = failedGate("1 P1 finding(s) exceeds max_p1_findings 0")
 	status := semanticPublicationStatus(nil, q, hash)
-	if status.DeterministicReady || status.Publishable || len(status.DeterministicBlockingReasons) != 1 ||
-		status.DeterministicBlockingReasons[0] != "quality gate: 1 P1 finding(s) exceeds max_p1_findings 0" {
-		t.Errorf("failed gate status = %+v", status)
+	if !status.DeterministicReady || len(status.DeterministicBlockingReasons) != 0 {
+		t.Errorf("a failed quality gate blocked the deck: %+v", status)
 	}
 	if status := semanticPublicationStatus(nil, nil, hash); status.DeterministicReady || status.Publishable {
 		t.Errorf("missing validation evidence did not block: %+v", status)
