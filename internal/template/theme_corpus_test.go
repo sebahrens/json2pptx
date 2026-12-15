@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -343,7 +344,10 @@ func TestThemeCorpus_LayoutContrastMeetsWCAGAALarge(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: list layouts: %v", name, err)
 		}
-		sort.Strings(layoutFiles)
+		// Numeric order, not lexical: slideLayout10 sorts before slideLayout2
+		// as a string, which paired layouts with the wrong file once a
+		// template carried ten or more.
+		sort.Slice(layoutFiles, func(a, b int) bool { return layoutNumber(layoutFiles[a]) < layoutNumber(layoutFiles[b]) })
 		if len(layoutFiles) != len(layouts) {
 			t.Fatalf("%s: layout count mismatch — files=%d layouts=%d", name, len(layoutFiles), len(layouts))
 		}
@@ -635,4 +639,11 @@ func pad2(n int) string {
 		return "0" + itoa(n)
 	}
 	return itoa(n)
+}
+
+// layoutNumber returns N of ".../slideLayoutN.xml" (0 when there is none).
+func layoutNumber(path string) int {
+	base := strings.TrimSuffix(filepath.Base(path), ".xml")
+	n, _ := strconv.Atoi(strings.TrimPrefix(base, "slideLayout"))
+	return n
 }
