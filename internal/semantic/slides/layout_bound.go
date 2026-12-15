@@ -1495,8 +1495,17 @@ func tableSlots(in Input) ([]slotField, int, bool) {
 	// A takeaway set beside the table is part of the drawn composition: on a
 	// placeholder layout it would sit outside the template frame
 	// (grid_violation), so the slide keeps its drawn table.
-	if RequestedTakeawayPlacement(in.Body) == PlacementBeside && strField(in.Body, "takeaway") != "" {
-		return nil, 0, false
+	// The default placement counts too: an exhibit that narrows well draws
+	// its takeaway beside unless the author chose the band.
+	if strField(in.Body, "takeaway") != "" {
+		switch RequestedTakeawayPlacement(in.Body) {
+		case PlacementBeside:
+			return nil, 0, false
+		case "":
+			if DefaultBesideProblem("table", in.Body) == "" && BesideProblem("table", in.Body) == "" {
+				return nil, 0, false
+			}
+		}
 	}
 	table := &deckinput.TableInput{Headers: headers, Rows: rows, ColumnWidths: TableColumnWidths(in.Body), Alt: visualAltText(in)}
 	if alignments := tableColumnAlignments(in.Body, len(headers)); len(alignments) > 0 {

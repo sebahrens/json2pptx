@@ -71,7 +71,7 @@ Do not invent font sizes. A deck uses one type scale; pick each size by role:
 
 | # | Rule | Rationale |
 |---|---|---|
-| 10b | A chart or matrix slide states its point in a sentence title; `slide.takeaway` is optional. | Topic title and no takeaway: `takeaway_missing`. 14pt bold, 3pt accent bar, above the source; `takeaway_placement: "beside"` sets it right of the exhibit (else `takeaway_beside_no_fit`). Two lines; no room: `chrome_band_no_fit`. |
+| 10b | A chart or matrix slide states its point in a sentence title; `slide.takeaway` is optional. | Topic title and no takeaway: `takeaway_missing`. Band: 14pt bold, 3pt accent bar, above the source; beside: right of the exhibit (no room: `takeaway_beside_no_fit`). Two lines; no room: `chrome_band_no_fit`. |
 
 ## Content and Layout
 

@@ -12,8 +12,7 @@ description: >-
 
 Call `get_started(skill_version:"5.7.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
-Without render tooling, deliver as **UNREVIEWED**. Use live schemas:
-`get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
+Without render tooling, deliver as **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
 Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-template` CLI.
 
 **Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs to --output), then make one full-deck pass over the revision you ship.
@@ -29,13 +28,9 @@ message → visual table. `score_deck` flags storyline faults
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** the action title carries the point; add
-`takeaway` only for a "so what" it lacks. `takeaway_placement`: `band`,
-`beside` the exhibit (`chart_insight` default), or `annotation` on a
-bar/line chart at `takeaway_anchor` (`SEMANTIC_TAKEAWAY_PLACEMENT`,
-`_FALLBACK`, `_REPETITIVE`). Use `bottom_line` on `executive_summary`,
-`recommendation` on `decision`, not a second `takeaway`
-(`SEMANTIC_DUPLICATE_CALLOUT`).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; `annotation` marks a bar/line chart at `takeaway_anchor`. A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out). Use `bottom_line` on `executive_summary`, `recommendation` on `decision`, not a second `takeaway`.
+
+**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip above the title (`meta.navigator: false` drops it).
 
 ## Choose the authoring path
 
@@ -51,12 +46,10 @@ A **DeckSpec** uses `meta` and `slides[].kind`, or chaptered `structure`.
 examples, `fields` signatures and text budgets (DECKSPEC.md), `preview: true`
 each example as an image. Then call `validate_deck_spec`,
 `render_deck_spec`, `render_deck_thumbnails`, and `submit_visual_review`.
-Edit the spec at a finding's `path`, send a `patch_verified` `next_tool_call`
-as given, and repeat ([FINDINGS.md](FINDINGS.md)). For a specific template page, kind `layout_page`; to steer kinds, `meta.layout_map` (`[]` keeps synthesized pages; WORKFLOW.md). For a visual no kind
+Edit the spec at a finding's `path` (or send a `patch_verified` `next_tool_call` as given); repeat ([FINDINGS.md](FINDINGS.md)). For a specific template page, kind `layout_page`; to steer kinds, `meta.layout_map` (`[]` keeps synthesized pages; WORKFLOW.md). For a visual no kind
 covers (gantt, swimlane, ...), a `recommend_visual` candidate carries
 `data_contract` and a runnable `next_tool_call` (`render_deck_spec` with a
 `raw_json2pptx` slide); rewrite its sample content first (TOOLS.md).
-Chart callouts avoid labels or refuse. Stakeholder maps protect axis labels.
 One measure across 2–6 groups, same periods: `small_multiples`
 (RULES.md 10i). Share a slide only for views proving one title.
 Prefer `kind: regions`; only when its region kinds cannot express the
@@ -73,7 +66,7 @@ unclear) → `list_patterns` / `show_pattern` → `expand_pattern` →
 `get_input_schema` has the raw fields. How patterns fit text and
 report `BODY_TOO_LONG` / `TEXT_EXCEEDS_SHAPE` is in [PATTERNS.md](PATTERNS.md);
 Read `segment_fit` placement constraints on recommendations (TOOLS.md).
-Shortlists keep scores, rationale and order; criteria comparisons use matrices.
+Criteria comparisons use matrices.
 Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 
 Both render tools return `deterministic_ready` (a precondition, not proof),
@@ -83,11 +76,7 @@ and `next_tool_call` (blocking fix, else `render_deck_thumbnails` →
 verdict only after inspecting each current image; it never clears
 blockers. A changed slide invalidates its verdict; image identity
 (`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an
-unchanged revision keeps earlier images valid. Layout review reports baseline, hierarchy, pane fill, exhibit size, gutter,
-number formatting, orphan, caption proximity, continuation and status-colour.
-Rhythm also checks repeated visual sides, low visual share, excessive
-variety and takeaway overuse. Inspect measured evidence; these
-are advisory. `describe_finding` explains a code;
+unchanged revision keeps earlier images valid. Layout-review and rhythm findings are advisory: inspect their measured evidence. `describe_finding` explains a code;
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` separates executable
 repairs from advice.
 
@@ -109,8 +98,7 @@ Worked decks:
 [numbers](../../examples/semantic/worked_numbers_market_case.yaml) and
 [concepts](../../examples/semantic/worked_concepts_operating_model.yaml)
 (resources `json2pptx://example/{numbers,concepts}`, +`.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. Examples: [semantic specs](../../examples/semantic/) and
-[raw skeletons](examples/skeletons/README.md). Explore capabilities with companion `llm-wiki` (`json2pptx-wiki`);
-content lives in `docs/wiki/`.
+[raw skeletons](examples/skeletons/README.md). Companion `llm-wiki` (`json2pptx-wiki`) reads `docs/wiki/`.
 
 ## Operational boundaries
 
@@ -128,7 +116,6 @@ JSON commands print one stdout document, including failures; stderr is logs.
 Generate refusals carry validate's findings, else `STRICT_FIT` / `GENERATION_FAILED`.
 Text args over 2 MiB fail. Raced `deck_id` patches return `STALE_REVISION`: reload.
 Render assets resolve against `base_dir`; URLs are fetched, missing assets fail.
-Stored template paths and base directories remain bound to the handle.
 
 Scale advice: edit authored chart data, then revalidate.
-Responses are always compact JSON; the server still advertises `experimental.compact_responses: {}` and still honours the client capability and the deprecated `MCP_COMPACT_RESPONSES=1` environment variable, but neither changes anything.
+Responses are always compact JSON (`MCP_COMPACT_RESPONSES` is a no-op).
