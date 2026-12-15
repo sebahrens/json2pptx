@@ -248,6 +248,9 @@
           "decisions": [
             "Approve the 90-day pilot and name an executive sponsor"
           ]
+        },
+        "overrides": {
+          "zones": "side"
         }
       }
     }

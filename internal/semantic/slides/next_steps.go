@@ -38,6 +38,8 @@ type nextStepsValues struct {
 // nextStepsOverrides is the next-steps pattern's overrides object.
 type nextStepsOverrides struct {
 	Lead string `json:"lead,omitempty"`
+	// Zones "side" sets decisions and actions side by side.
+	Zones string `json:"zones,omitempty"`
 }
 
 // nextStepsActionFields / nextStepsDecisionFields are the payload fields the
@@ -64,14 +66,15 @@ func CompileNextSteps(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return nil, nil, fmt.Errorf("marshal next-steps values: %w", err)
 	}
 	slide, links := patternSlide(in, "next-steps", encoded)
-	if NextStepsDecisionLed(in.Body) {
-		// The requested decisions are the slide; the actions, if any, sit
-		// beneath them (go-slide-creator-v1yc5).
-		overrides, err := json.Marshal(nextStepsOverrides{Lead: "decisions"})
+	if overrides := nextStepsOverridesFor(in.Body, values); overrides != (nextStepsOverrides{}) {
+		// The requested decisions are the slide when the payload is
+		// decision-led (go-slide-creator-v1yc5); a slide with both decisions and
+		// actions sets them in two zones side by side (go-slide-creator-n6k8h).
+		raw, err := json.Marshal(overrides)
 		if err != nil {
 			return nil, nil, fmt.Errorf("marshal next-steps overrides: %w", err)
 		}
-		slide.Pattern.Overrides = overrides
+		slide.Pattern.Overrides = raw
 	}
 	if len(values.Actions) > 0 {
 		links = append(links, SourceLink{
@@ -87,6 +90,18 @@ func CompileNextSteps(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// nextStepsOverridesFor is the pattern overrides a payload compiles with.
+func nextStepsOverridesFor(body map[string]any, v nextStepsValues) nextStepsOverrides {
+	var o nextStepsOverrides
+	if NextStepsDecisionLed(body) {
+		o.Lead = "decisions"
+	}
+	if len(v.Actions) > 0 && len(v.Decisions) > 0 {
+		o.Zones = "side"
+	}
+	return o
 }
 
 // compileNextStepsFallback lists the actions (with owner and date) and the
@@ -217,8 +232,8 @@ func NextStepsDegradeReason(body map[string]any) string {
 		return "the actions cannot be encoded as pattern values"
 	}
 	pattern := &deckinput.PatternInput{Name: "next-steps", Values: encoded}
-	if led {
-		pattern.Overrides, _ = json.Marshal(nextStepsOverrides{Lead: "decisions"})
+	if o := nextStepsOverridesFor(body, v); o != (nextStepsOverrides{}) {
+		pattern.Overrides, _ = json.Marshal(o)
 	}
 	if err := deckinput.ValidatePattern(pattern, patterns.Default()); err != nil {
 		first := strings.TrimSpace(strings.SplitN(err.Error(), "\n", 2)[0])
