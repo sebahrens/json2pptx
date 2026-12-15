@@ -61,8 +61,8 @@ func TestTakeawayPlacementDefaults(t *testing.T) {
 	if got, _ := TakeawayPlacement(SlideSpec{Kind: KindChartInsight, Body: placementChart(nil)}); got != "beside" {
 		t.Errorf("chart_insight default placement = %q, want beside", got)
 	}
-	if got, _ := TakeawayPlacement(SlideSpec{Kind: KindTable, Body: placementTable(nil)}); got != "band" {
-		t.Errorf("table default placement = %q, want band", got)
+	if got, _ := TakeawayPlacement(SlideSpec{Kind: KindTable, Body: placementTable(nil)}); got != "beside" {
+		t.Errorf("table default placement = %q, want beside (go-slide-creator-gh5tj)", got)
 	}
 
 	// chart_insight: the takeaway leads the insights panel; no bottom band.
@@ -74,10 +74,53 @@ func TestTakeawayPlacementDefaults(t *testing.T) {
 		t.Errorf("takeaway is not the lead line of the insights panel: %s", encoded)
 	}
 
-	// Every other kind: the band, as before.
+	// An exhibit with a takeaway draws it beside by default.
 	table, _ := compilePlaced(t, KindTable, placementTable(nil))
-	if table.Takeaway == "" || table.TakeawayPlacement != "" {
-		t.Errorf("table default: takeaway %q placement %q, want a band takeaway", table.Takeaway, table.TakeawayPlacement)
+	if table.Takeaway == "" || table.TakeawayPlacement != "beside" {
+		t.Errorf("table default: takeaway %q placement %q, want the takeaway beside", table.Takeaway, table.TakeawayPlacement)
+	}
+}
+
+// Beside is the default for an exhibit kind with a takeaway (the exhibit keeps
+// the width it reads at); everything else keeps the band, silently
+// (go-slide-creator-gh5tj).
+func TestTakeawayBesideIsTheDefaultForExhibits(t *testing.T) {
+	cells := func(n int) []any {
+		out := make([]any, n)
+		for i := range out {
+			out[i] = "Col"
+		}
+		return out
+	}
+	long := strings.Repeat("A long conclusion that runs on. ", 12)
+	for _, tc := range []struct {
+		name string
+		kind SlideKind
+		body map[string]any
+		want string
+	}{
+		{"table of 3 columns", KindTable, placementTable(nil), "beside"},
+		{"table of 4 columns", KindTable, placementTable(map[string]any{"headers": cells(4), "rows": []any{cells(4)}}), "beside"},
+		{"table of 5 columns is wide", KindTable, placementTable(map[string]any{"headers": cells(5), "rows": []any{cells(5)}}), "band"},
+		{"takeaway over the side budget", KindTable, placementTable(map[string]any{"takeaway": long}), "band"},
+		{"timeline keeps its width", KindTimeline, map[string]any{"title": "Plan", "takeaway": "Ready by Q3.", "milestones": []any{map[string]any{"date": "Q1", "label": "Start"}, map[string]any{"date": "Q2", "label": "Build"}}}, "band"},
+		{"plain list is not an exhibit", KindPlainList, map[string]any{"title": "Points", "takeaway": "Ready by Q3.", "items": []any{"One", "Two"}}, "band"},
+		{"explicit band opts out", KindTable, placementTable(map[string]any{"takeaway_placement": "band"}), "band"},
+		{"no takeaway has nothing to place", KindTable, placementTable(map[string]any{"takeaway": ""}), "band"},
+	} {
+		if got, reason := TakeawayPlacement(SlideSpec{Kind: tc.kind, Body: tc.body}); got != tc.want || reason != "" {
+			t.Errorf("%s: placement %q (%q), want %q with no reason", tc.name, got, reason, tc.want)
+		}
+	}
+	// The default giving way is not reported: only an authored beside is.
+	wide := placementTable(map[string]any{"headers": cells(5), "rows": []any{cells(5)}})
+	spec := &DeckSpec{Meta: DeckMeta{Title: "Deck", Template: "midnight-blue"}, Slides: []SlideSpec{{Kind: KindTable, Body: wide}}}
+	if hasCode(Validate(spec, StrictnessWarn), diagnostics.CodeSemanticTakeawayPlacementFallback) {
+		t.Error("the default placement gave way with a note")
+	}
+	opt, _ := compilePlaced(t, KindTable, placementTable(map[string]any{"takeaway_placement": "band"}))
+	if opt.Takeaway == "" || opt.TakeawayPlacement != "" {
+		t.Errorf("band opt-out: takeaway %q placement %q, want the band", opt.Takeaway, opt.TakeawayPlacement)
 	}
 }
 
@@ -238,7 +281,7 @@ func TestTakeawayPlacementBesideFallsBackToBand(t *testing.T) {
 	}
 
 	// A long takeaway does not fit a side panel either.
-	long := placementTable(map[string]any{"takeaway_placement": "beside", "takeaway": strings.Repeat("A long conclusion that runs on. ", 6)})
+	long := placementTable(map[string]any{"takeaway_placement": "beside", "takeaway": strings.Repeat("A long conclusion that runs on. ", 12)})
 	if used, reason := TakeawayPlacement(SlideSpec{Kind: KindTable, Body: long}); used != "band" || reason == "" {
 		t.Errorf("long beside takeaway resolved to %q (%q), want band with a reason", used, reason)
 	}
@@ -269,11 +312,11 @@ func TestChartTakeawayKeepsTheBandWhenThePanelIsFull(t *testing.T) {
 
 func TestTakeawayRepetitiveAdvisory(t *testing.T) {
 	process := func(title, takeaway string) SlideSpec {
-		body := map[string]any{"title": title, "steps": []any{"Scope", "Test", "Report"}}
+		body := map[string]any{"title": title, "items": []any{"Scope", "Test", "Report"}}
 		if takeaway != "" {
 			body["takeaway"] = takeaway
 		}
-		return SlideSpec{Kind: KindProcess, Body: body}
+		return SlideSpec{Kind: KindPlainList, Body: body}
 	}
 	count := func(slides ...SlideSpec) (int, diagnostics.Diagnostic) {
 		n := 0

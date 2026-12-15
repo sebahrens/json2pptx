@@ -314,13 +314,16 @@ func ApplyBesideTakeaway(slide *deckinput.SlideInput, rawSlide, semSlide string)
 }
 
 // BesideMaxChars is the longest takeaway set beside an exhibit: the side
-// panel is about a quarter of the content width, and a longer sentence is a
-// paragraph there. The template's own panel is measured at render.
-const BesideMaxChars = 120
+// panel is a "what it means" panel of a lead sentence and up to three short
+// support points (go-slide-creator-gh5tj), about a quarter of the content width
+// wide, and more text than that is a paragraph there. The template's own panel
+// is measured at render.
+const BesideMaxChars = 280
 
 // besideCapacity lists the kinds whose exhibit still reads on about 72% of
 // the content width, with the list that sets how wide it is and the most
-// entries it may hold there. A kind not listed needs its full width.
+// entries it may hold there when beside is asked for. A kind not listed needs
+// its full width.
 var besideCapacity = map[string]struct {
 	fields []string
 	max    int
@@ -337,6 +340,39 @@ var besideCapacity = map[string]struct {
 	"risk_heatmap":  {},
 	"architecture":  {},
 	"org":           {},
+}
+
+// besideDefault lists the exhibit kinds whose takeaway is drawn beside the
+// exhibit when the slide does not say (go-slide-creator-gh5tj), with the most
+// entries the exhibit holds and still reads on the narrowed column. Narrower
+// than besideCapacity: an authored beside may squeeze an exhibit to its limit,
+// the default keeps it comfortable. A kind not listed (a timeline, an org
+// chart, a roadmap, a plain list) keeps the band by default.
+var besideDefault = map[string]int{
+	"table": 4, "bridge": 6, "kpi_snapshot": 4, "comparison": 3, "option_matrix": 3,
+	"process": 4, "pillars": 3, "matrix_2x2": 0, "risk_heatmap": 0, "architecture": 0,
+}
+
+// DefaultBesideProblem says why a slide that did not ask for beside keeps the
+// band ("" when its takeaway is drawn beside by default): the kind is not an
+// exhibit that narrows well, or the exhibit is wide enough that the side panel
+// would squeeze it under its readable size. An explicit takeaway_placement of
+// band is the caller's.
+func DefaultBesideProblem(kind string, body map[string]any) string {
+	limit, ok := besideDefault[kind]
+	if !ok {
+		return fmt.Sprintf("a %s exhibit keeps its full width", kind)
+	}
+	capacity := besideCapacity[kind]
+	for _, field := range capacity.fields {
+		if list, isList := body[field].([]any); isList && len(list) > 0 {
+			if len(list) > limit {
+				return fmt.Sprintf("%d %s are too wide to narrow (default beside holds up to %d)", len(list), field, limit)
+			}
+			break
+		}
+	}
+	return ""
 }
 
 // BesideProblem says why a slide of this kind cannot set its takeaway beside

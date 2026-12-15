@@ -19,8 +19,10 @@ import (
 // line under the content), beside (a callout next to the exhibit, which keeps
 // about 72% of the width; on a chart_insight the lead line of the insights
 // panel) or annotation (drawn on the chart, anchored by takeaway_anchor).
-// Unset, a chart_insight takes beside and every other kind band, so a deck
-// mixes devices by default.
+// Unset, a chart_insight and an exhibit that narrows well (a table of up to 4
+// columns, a bridge, KPIs, a comparison, a process, pillars, a matrix, a heat
+// map, an architecture) take beside, and every other kind the band, so a deck
+// mixes devices by default (go-slide-creator-gh5tj). band opts out.
 
 func init() {
 	// Every kind that reads a takeaway reads its placement. This runs after
@@ -31,7 +33,7 @@ func init() {
 			continue
 		}
 		placements := []string{slides.PlacementBand, slides.PlacementBeside}
-		desc := "band (default) or beside the exhibit."
+		desc := "beside the exhibit (default for an exhibit it fits) or band."
 		if kind == KindChartInsight {
 			placements = slides.TakeawayPlacements
 			desc = "beside (default: leads the insights), annotation (on a bar/line chart) or band."
@@ -64,13 +66,21 @@ func TakeawayPlacement(slide SlideSpec) (placement, reason string) {
 	if slide.Kind == KindChartInsight {
 		return slides.ChartTakeawayPlacement(slide.Body)
 	}
-	if slides.RequestedTakeawayPlacement(slide.Body) != slides.PlacementBeside {
-		return slides.PlacementBand, ""
+	switch slides.RequestedTakeawayPlacement(slide.Body) {
+	case slides.PlacementBeside:
+		if why := slides.BesideProblem(string(slide.Kind), slide.Body); why != "" {
+			return slides.PlacementBand, why
+		}
+		return slides.PlacementBeside, ""
+	case "":
+		// Unset: an exhibit that narrows well draws its takeaway beside,
+		// any other kind (and an exhibit too wide for the side panel) keeps
+		// the band, without comment (go-slide-creator-gh5tj).
+		if slides.DefaultBesideProblem(string(slide.Kind), slide.Body) == "" && slides.BesideProblem(string(slide.Kind), slide.Body) == "" {
+			return slides.PlacementBeside, ""
+		}
 	}
-	if why := slides.BesideProblem(string(slide.Kind), slide.Body); why != "" {
-		return slides.PlacementBand, why
-	}
-	return slides.PlacementBeside, ""
+	return slides.PlacementBand, ""
 }
 
 // applyTakeawayPlacement sets a compiled slide's takeaway beside the exhibit
