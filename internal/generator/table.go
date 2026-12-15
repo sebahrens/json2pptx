@@ -69,6 +69,9 @@ type TableRenderConfig struct {
 	// compactTypography keeps the default type scale independent of appearance.
 	compactTypography bool
 	minimumFontSize   int
+	// headerWordCap is the largest header size (hundredths of a point) at
+	// which every header word fits its column; 0 leaves the header uncapped.
+	headerWordCap int
 	// renderRows is the number of emitted data rows (summary row included),
 	// so cell borders can tell the last row.
 	renderRows int
@@ -172,6 +175,8 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 		config.DefaultSize, colWidths, rowPlan, offsetY = grown.fontSize, grown.colWidth, grown.plan, grown.offsetY
 		config.Bounds.Y += offsetY
 	}
+
+	config.headerWordCap = headerWordCapFor(table.Headers, colWidths, config)
 
 	// Row heights come from the same content measurements used for capacity.
 	totalHeight := rowPlan.TotalHeight

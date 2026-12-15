@@ -905,6 +905,12 @@ func (t ThemeInfo) ForLayout(l *LayoutMetadata) ThemeInfo {
 	}
 	if l.HasColorMap {
 		out.ColorMap = l.ColorMap
+	} else if len(l.Theme.Colors) != 0 {
+		// A second master whose theme part repeats the primary's slots is not
+		// "different", but its own colour map (nil is the identity map) still governs
+		// the layout: a light master under a dark primary one must not inherit
+		// the dark map.
+		out.ColorMap = l.Theme.ColorMap
 	}
 	return out
 }

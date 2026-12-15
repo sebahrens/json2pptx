@@ -86,7 +86,8 @@ func (p *pyramid) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
 	}
 	var warnings []string
 	longest := 0
-	for _, word := range strings.Fields(v.Tiers[0]) {
+	apex, _, _ := pyramidSplitTier(v.Tiers[0])
+	for _, word := range strings.Fields(apex) {
 		longest = max(longest, runeLen(word))
 	}
 	if longest > budget {
@@ -94,7 +95,10 @@ func (p *pyramid) PostExpandWarnings(_ ExpandContext, values, _ any) []string {
 	}
 	if len(v.Tiers) >= 5 {
 		for i, tier := range v.Tiers {
-			if n := runeLen(tier); n > pyramidFiveTierBudget {
+			// A described tier ("Label: description") sets its description
+			// beside the tier when it does not fit inside: only the label counts.
+			label, _, _ := pyramidSplitTier(tier)
+			if n := runeLen(label); n > pyramidFiveTierBudget {
 				warnings = append(warnings, fmt.Sprintf("%s: pyramid tiers[%d] is %d characters; a %d-tier pyramid holds about %d readable characters per tier — shorten the label or use fewer tiers", ErrCodeBodyTooLong, i, n, len(v.Tiers), pyramidFiveTierBudget))
 			}
 		}
@@ -180,6 +184,16 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	// grid. The top tier keeps pyramidTopWidthPct of the width regardless of
 	// tier count.
 	cols := pyramidColumnsFor(n, pyramidApexWidthPct(ctx, vals.Tiers, bodySize))
+	// Descriptions that do not fit inside their tiers stand beside them; the
+	// tiers then carry the labels alone (go-slide-creator-8hraj).
+	tiers, descriptions := vals.Tiers, make([]string, n)
+	if pyramidDescriptionsBeside(ctx, vals.Tiers, cols) {
+		tiers = make([]string, n)
+		for i, t := range vals.Tiers {
+			tiers[i], descriptions[i], _ = pyramidSplitTier(t)
+		}
+		cols = pyramidBesideColumns(n, pyramidTopWidthPct)
+	}
 	colsJSON, _ := json.Marshal(cols)
 	adj := pyramidTrapezoidAdj(ctx, n, cols[0])
 	// Tiers are not peers to the grid's growth (each is a different width), so
@@ -188,11 +202,11 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	// and pins it (go-slide-creator-jbugk).
 	pinned := false
 	if ovr.BodySize == 0 && ctx.growsType() {
-		bodySize, pinned = pyramidTierSize(ctx, vals.Tiers, cols, bodySize)
+		bodySize, pinned = pyramidTierSize(ctx, tiers, cols, bodySize)
 	}
 
 	rows := make([]jsonschema.GridRowInput, 0, n)
-	for i, tier := range vals.Tiers {
+	for i, tier := range tiers {
 		// cell_accent_mode picks each tier's accent (go-slide-creator-s1uvj.41);
 		// the text colour below is chosen against that tier's own fill.
 		accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
@@ -237,6 +251,9 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 			rowCells = append(rowCells, &jsonschema.GridCellInput{})
 		}
 		rowCells = append(rowCells, cell)
+		if descriptions[i] != "" {
+			rowCells = append(rowCells, pyramidBesideCells(i, n, descriptions[i], "dk1")...)
+		}
 		rows = append(rows, jsonschema.GridRowInput{Cells: rowCells})
 	}
 

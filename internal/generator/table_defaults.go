@@ -105,6 +105,14 @@ func tableStriped(config TableRenderConfig) bool {
 // given body size: 11/12 of the body for compact typography (never below the
 // readability floor, never above the body), 110% of the body otherwise.
 func headerFontSize(config TableRenderConfig, bodySize int) int {
+	h := uncappedHeaderFontSize(config, bodySize)
+	if config.headerWordCap > 0 {
+		h = min(h, config.headerWordCap)
+	}
+	return h
+}
+
+func uncappedHeaderFontSize(config TableRenderConfig, bodySize int) int {
 	if !config.compactTypography {
 		return int(float64(bodySize) * 1.1)
 	}

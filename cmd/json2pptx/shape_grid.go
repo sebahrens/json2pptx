@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -79,7 +78,7 @@ func (c *GridDiagramContext) forLayout(layouts []types.LayoutMetadata, layoutID 
 	}
 	base := patternThemeFromDiag(c)
 	own := base.ForLayoutID(layouts, layoutID)
-	if slices.Equal(own.Colors, base.Colors) && own.BodyFont == base.BodyFont && own.TitleFont == base.TitleFont {
+	if base.SameRenderSlots(own) {
 		return c
 	}
 	if c.ThemeOverride != nil {
