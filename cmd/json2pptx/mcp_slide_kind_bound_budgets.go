@@ -7,6 +7,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -47,7 +48,7 @@ func measureBoundTitleBudgets(analysis *types.TemplateAnalysis) map[string]bound
 				m.Lines = max(1, m.MaxChars/m.PerLine)
 			}
 			if role == budgetRoleContent {
-				m = contentTitleBudget(&ph, m)
+				m = contentTitleBudget(&ph, slideinfer.FindLayoutByID(analysis.Layouts, l.LayoutID), m)
 			}
 			if m.MaxChars == 0 {
 				continue

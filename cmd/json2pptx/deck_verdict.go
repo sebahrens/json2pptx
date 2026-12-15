@@ -243,6 +243,11 @@ func generationRefusals(input *PresentationInput, analysis *types.TemplateAnalys
 		return nil
 	}
 	if loss := generationRefusal(err); loss != nil {
+		// A table the frame cannot hold continues on the next slide when the
+		// deck is rendered, so it is not lost (go-slide-creator-vbs4p).
+		if continuableTableRefusal(input, loss) {
+			return nil
+		}
 		if _, location := locateRefusal(input, specs, analysis.Layouts, nil, loss); location != "" {
 			loss.Message = location + ": " + loss.Message
 		}
@@ -257,6 +262,16 @@ func generationRefusals(input *PresentationInput, analysis *types.TemplateAnalys
 		Message:  "generation failed: " + err.Error(),
 		Severity: diagnostics.SeverityError,
 	}}
+}
+
+// continuableTableRefusal reports a table_rows_truncated refusal that
+// generation answers with a continuation slide instead of refusing the deck
+// (continueRefusedTable): validation reaches the verdict a render does.
+func continuableTableRefusal(input *PresentationInput, loss *patterns.ValidationError) bool {
+	if loss == nil || loss.Code != patterns.ErrCodeTableRowsTruncated {
+		return false
+	}
+	return canContinueTable(input, slidepath.SlideIndex(loss.Path), loss)
 }
 
 // conversionRefusalDiagnostics turns the error slide conversion refused slide
@@ -373,6 +388,9 @@ func slideConversionRefusals(input *PresentationInput, analysis *types.TemplateA
 	refused := 0
 	specs, _, _, _ = convertPresentationSlides(input.Slides, slideConversion{Layouts: analysis.Layouts, SlideWidth: analysis.SlideWidth, SlideHeight: analysis.SlideHeight, Metadata: analysis.Metadata, RhythmGrid: rhythmGrid, AccentStrategy: patterns.AccentStrategy(input.AccentStrategy), DiagCtx: diagCtx, Refused: func(slideIdx int, err error) bool {
 		refused++
+		if loss := generationRefusal(err); loss != nil && continuableTableRefusal(input, loss) {
+			return true
+		}
 		if keep == nil || keep(err) {
 			out[slideIdx] = conversionRefusalDiagnostics(slideIdx, err)
 		}

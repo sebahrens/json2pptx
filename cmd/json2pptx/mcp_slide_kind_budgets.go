@@ -160,7 +160,18 @@ var budgetLayoutRoles = map[types.CanonicalLayoutType]string{
 // width beside a total that is fitted by shrinking. A line width in the band
 // where a title wraps with a lone word on its last line is not clean: the
 // longest one that is is shown, and the total over two such lines.
-func contentTitleBudget(ph *types.PlaceholderInfo, m measuredTextBudget) measuredTextBudget {
+func contentTitleBudget(ph *types.PlaceholderInfo, l *types.LayoutMetadata, m measuredTextBudget) measuredTextBudget {
+	// A title in a side rail sets on as many lines as its column holds: the budget
+	// is where validation reports it, an overflow of that column.
+	if l != nil && generator.IsSideTitle(l) {
+		if n := fitfindings.SideTitleBudgetChars(ph, l); n > 0 {
+			width := max(1, generator.ReportedMaxCharsPerLine(ph))
+			m.MaxChars, m.Ordinary = n, n
+			m.Lines = max(1, (n+width-1)/width)
+			m.PerLine = (n + m.Lines - 1) / m.Lines
+			return m
+		}
+	}
 	n := fitfindings.TitleBudgetChars(ph)
 	if n == 0 {
 		return m
@@ -174,7 +185,10 @@ func contentTitleBudget(ph *types.PlaceholderInfo, m measuredTextBudget) measure
 		return m
 	}
 	if l := fitfindings.TitleLineBudgetChars([]*types.PlaceholderInfo{ph}, m.PerLine); l > 0 && l < m.PerLine {
-		m.PerLine, m.MaxChars = l, min(n, 2*l)
+		// The total is the line width over its lines, to the rounding that
+		// width leaves (a total of 2l-1 or 2l+1 wraps on lines of l): the
+		// longest of them that validates clean is shown.
+		m.PerLine, m.MaxChars = l, min(n, 2*l+m.Lines)
 	}
 	return m
 }
@@ -213,7 +227,7 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 					m.Lines = max(1, m.MaxChars/perLine)
 				}
 				if role == budgetRoleContent {
-					m = contentTitleBudget(ph, m)
+					m = contentTitleBudget(ph, layout, m)
 					contentTitles = append(contentTitles, ph)
 					out.ContentRail = out.ContentRail || titleIsRail(ph)
 				}

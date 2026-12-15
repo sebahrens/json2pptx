@@ -89,15 +89,28 @@ func keptRowsFor(loss *patterns.ValidationError, rows [][]jsonschema.TableCellIn
 	return kept
 }
 
-// continueTable moves the rows a table cannot hold onto a continuation slide
-// right after the table's own, repeating the header row, and trims the table
-// to the rows its frame holds. It reports false when the refusal is not a
-// table this can continue (a table that holds no row at all and is the whole
-// slide has nowhere to go). The authored slides keep their address: every
-// slide carries a SlideOrigin from here on.
-func continueTable(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (tableContinuation, bool) {
+// tableContinuationPlan is what continueTable would do for a refusal: the
+// table, the rows its frame keeps and where the rest goes.
+type tableContinuationPlan struct {
+	slide     *SlideInput
+	table     *jsonschema.TableInput
+	kept      int
+	gridCell  *jsonschema.GridCellInput
+	moveWhole bool
+	place     func(*jsonschema.TableInput)
+}
+
+// canContinueTable reports whether continueTable would continue the refused
+// table, without changing the deck. Validation uses it to give the verdict
+// generation reaches: a table that continues is not a table that is lost.
+func canContinueTable(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) bool {
+	_, ok := planTableContinuation(input, inputIdx, loss)
+	return ok
+}
+
+func planTableContinuation(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (tableContinuationPlan, bool) {
 	if input == nil || loss == nil || inputIdx < 0 || inputIdx >= len(input.Slides) || loss.Code != patterns.ErrCodeTableRowsTruncated {
-		return tableContinuation{}, false
+		return tableContinuationPlan{}, false
 	}
 	slide := &input.Slides[inputIdx]
 	var table *jsonschema.TableInput
@@ -111,13 +124,13 @@ func continueTable(input *PresentationInput, inputIdx int, loss *patterns.Valida
 	default:
 		idx, t := contentTableAtPath(slide, loss.Path)
 		if t == nil {
-			return tableContinuation{}, false
+			return tableContinuationPlan{}, false
 		}
 		table = t
 		place = func(t *jsonschema.TableInput) { slide.Content[idx].TableValue = t }
 	}
 	if len(table.Rows) < 1 {
-		return tableContinuation{}, false
+		return tableContinuationPlan{}, false
 	}
 	kept := keptRowsFor(loss, table.Rows)
 	// A frame that holds no row at all hands the whole table to the next slide
@@ -125,9 +138,23 @@ func continueTable(input *PresentationInput, inputIdx int, loss *patterns.Valida
 	// that is the whole slide has nowhere to go.
 	moveWhole := kept < 1 && gridCell != nil && gridCellCount(slide.ShapeGrid) > 1
 	if kept < 1 && !moveWhole {
+		return tableContinuationPlan{}, false
+	}
+	return tableContinuationPlan{slide: slide, table: table, kept: kept, gridCell: gridCell, moveWhole: moveWhole, place: place}, true
+}
+
+// continueTable moves the rows a table cannot hold onto a continuation slide
+// right after the table's own, repeating the header row, and trims the table
+// to the rows its frame holds. It reports false when the refusal is not a
+// table this can continue (a table that holds no row at all and is the whole
+// slide has nowhere to go). The authored slides keep their address: every
+// slide carries a SlideOrigin from here on.
+func continueTable(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (tableContinuation, bool) {
+	plan, ok := planTableContinuation(input, inputIdx, loss)
+	if !ok {
 		return tableContinuation{}, false
 	}
-
+	slide, table, kept, gridCell, moveWhole, place := plan.slide, plan.table, plan.kept, plan.gridCell, plan.moveWhole, plan.place
 	rest := *table
 	rest.Rows = append([][]jsonschema.TableCellInput(nil), table.Rows[kept:]...)
 	head := *table
