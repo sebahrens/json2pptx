@@ -157,12 +157,13 @@ type KPIOverrides struct {
 const (
 	kpiStyleOpen   = "open"
 	kpiStyleTiles  = "tiles"
+	kpiStyleCards  = "cards"  // tiles that carry the zone: full-height, content spread top to bottom
 	kpiStyleTinted = "tinted" // kpi-inline's name for tiles
 	kpiStyleSolid  = "solid"  // kpi-inline only
 )
 
 // kpiNupStyles are the overrides.style values kpi-Nup accepts.
-var kpiNupStyles = []string{kpiStyleOpen, kpiStyleTiles}
+var kpiNupStyles = []string{kpiStyleOpen, kpiStyleTiles, kpiStyleCards}
 
 // kpiDefaultOpen reports whether a KPI row with no authored style is drawn
 // open: plain value + caption cells in one accent. An icon, a semantic accent
@@ -332,6 +333,18 @@ const kpiBlankLine = " "
 // captions start on one line whatever their line counts. A centred block rode
 // up by half a line for every extra caption line (go-slide-creator-0cy3p).
 func (t kpiText) json() json.RawMessage {
+	paragraphs, _ := t.paragraphs()
+	var inset *float64
+	if t.tight {
+		tightPt := kpiTightInsetPt
+		inset = &tightPt
+	}
+	return textBox{Paragraphs: paragraphs, Align: "ctr", VerticalAlign: "t", InsetTop: inset, InsetBottom: inset}.json()
+}
+
+// paragraphs builds the cell's lines; annot is the index of the first
+// delta / comparator line (len(paragraphs) when the cell has none).
+func (t kpiText) paragraphs() (paras []textPara, annot int) {
 	line := func(content string, size float64) textPara {
 		return textPara{Content: content, Size: size, Color: t.ink, Align: "ctr"}
 	}
@@ -343,6 +356,7 @@ func (t kpiText) json() json.RawMessage {
 	for i := 0; i < t.padLines; i++ {
 		paragraphs = append(paragraphs, line(kpiBlankLine, t.smallSize))
 	}
+	annot = len(paragraphs)
 	sub := t.sub
 	comparator := t.comparator
 	if t.oneSlot {
@@ -366,13 +380,19 @@ func (t kpiText) json() json.RawMessage {
 	if comparator != "" {
 		paragraphs = append(paragraphs, line(comparator, kpiSubSize(t.smallSize)))
 	}
+	return paragraphs, annot
+}
 
-	var inset *float64
-	if t.tight {
-		tightPt := kpiTightInsetPt
-		inset = &tightPt
+// cardJSON is the text of a card that carries the zone: the value starts
+// topPt down the card and any delta / comparator line is pushed to the card's
+// foot by gapPt of air under the caption (the figure in the upper third, the
+// context line at the bottom).
+func (t kpiText) cardJSON(topPt, gapPt float64) json.RawMessage {
+	paragraphs, annot := t.paragraphs()
+	if gapPt > 0 && annot < len(paragraphs) {
+		paragraphs[annot-1].SpaceAfter = gapPt
 	}
-	return textBox{Paragraphs: paragraphs, Align: "ctr", VerticalAlign: "t", InsetTop: inset, InsetBottom: inset}.json()
+	return textBox{Paragraphs: paragraphs, Align: "ctr", VerticalAlign: "t", InsetTop: &topPt}.json()
 }
 
 // kpiCaptionPadMaxLines is the most blank caption lines a card takes so its

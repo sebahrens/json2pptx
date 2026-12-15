@@ -283,6 +283,21 @@ overrides.takeaway_emphasis/empty-object	decode: json: cannot unmarshal object i
 overrides.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid d46cc807ab633286 warnings=[]
 overrides.takeaway_emphasis/enum-band	validate=ok expand=grid acad41614c18627f warnings=[]
+overrides.zones/bogus	validate=VE {"pattern":"next-steps","path":"overrides.zones","code":"invalid_enum","message":"next-steps: overrides.zones must be stacked or side (omit for stacked); got \"bogus\""} src="" authored=false
+overrides.zones/long-string	validate=VE {"pattern":"next-steps","path":"overrides.zones","code":"invalid_enum","message":"next-steps: overrides.zones must be stacked or side (omit for stacked); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.zones/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/num-zero	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/num-one	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/num-two	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/num-big	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/num-frac	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/true	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/false	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string
+overrides.zones/enum-stacked	validate=ok expand=grid d46cc807ab633286 warnings=[]
+overrides.zones/enum-side	validate=ok expand=grid febe7505e7755fc6 warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 2f810ab1b8a1b09c warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 08ee629ca77c9091 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid fc5c544cf03a02a2 warnings=[]
@@ -350,3 +365,8 @@ overrides-expand.takeaway_emphasis/false	decode: json: cannot unmarshal bool int
 overrides-expand.takeaway_emphasis/num-one	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.takeaway_emphasis of type string
 overrides-expand.takeaway_emphasis/num-two	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.takeaway_emphasis of type string
 overrides-expand.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.takeaway_emphasis of type string
+overrides-expand.zones/true	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.zones of type string
+overrides-expand.zones/false	decode: json: cannot unmarshal bool into Go struct field NextStepsOverrides.zones of type string
+overrides-expand.zones/num-one	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides-expand.zones/num-two	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
+overrides-expand.zones/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string

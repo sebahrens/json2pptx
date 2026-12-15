@@ -182,8 +182,8 @@ overrides.small_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.small_size/empty-array	decode: json: cannot unmarshal array into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/empty-object	decode: json: cannot unmarshal object into Go struct field KPIOverrides.small_size of type float64
 overrides.small_size/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.small_size of type float64
-overrides.style/bogus	validate=VE {"pattern":"kpi-6up","path":"overrides.style","code":"invalid_enum","message":"kpi-6up: overrides.style must be one of open, tiles; got \"bogus\""} src="" authored=false
-overrides.style/long-string	validate=VE {"pattern":"kpi-6up","path":"overrides.style","code":"invalid_enum","message":"kpi-6up: overrides.style must be one of open, tiles; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
+overrides.style/bogus	validate=VE {"pattern":"kpi-6up","path":"overrides.style","code":"invalid_enum","message":"kpi-6up: overrides.style must be one of open, tiles, cards; got \"bogus\""} src="" authored=false
+overrides.style/long-string	validate=VE {"pattern":"kpi-6up","path":"overrides.style","code":"invalid_enum","message":"kpi-6up: overrides.style must be one of open, tiles, cards; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
 overrides.style/num-zero	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
 overrides.style/num-one	decode: json: cannot unmarshal number into Go struct field KPIOverrides.style of type string
@@ -197,6 +197,7 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid 9798f715a92433fb warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid 714aa62e493f4c8f warnings=[]
+overrides.style/enum-cards	validate=ok expand=grid 9f98a62bbc373fd8 warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 612c3d018916d4d7 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 585ee01c80ccc1b7 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid 9b8e13c8d0008d1e warnings=[]

@@ -62,7 +62,7 @@ func CompileKPISnapshot(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	// shrink a long value to avoid wrapping in a narrow 5–6-card row. 44 and
 	// the caption size are start sizes, not pins: under the post-layout fit
 	// pass (shapegrid.FitTree) they are scaled with the rest of the slide.
-	slide.Pattern.Overrides, err = json.Marshal(patterns.KPIOverrides{BigSize: 44, SmallSize: kpiCaptionPt(len(cells))})
+	slide.Pattern.Overrides, err = json.Marshal(patterns.KPIOverrides{BigSize: 44, SmallSize: kpiCaptionPt(len(cells)), Style: "cards"})
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal kpi design defaults: %w", err)
 	}

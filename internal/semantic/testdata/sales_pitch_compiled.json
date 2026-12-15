@@ -154,7 +154,8 @@
         ],
         "overrides": {
           "big_size": 44,
-          "small_size": 18
+          "small_size": 18,
+          "style": "cards"
         }
       },
       "source": "Illustrative — Acme customer benchmark, 2025 (n = 42 deployments)",
@@ -247,6 +248,9 @@
           "decisions": [
             "Approve the 90-day pilot and name an executive sponsor"
           ]
+        },
+        "overrides": {
+          "zones": "side"
         }
       }
     }

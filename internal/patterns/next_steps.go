@@ -153,6 +153,13 @@ type NextStepsOverrides struct {
 	// TakeawayEmphasis "band" draws the decision cards as dark neutral bands
 	// instead of the 5% tint ("bar", the default).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
+	// Zones "side" sets decisions and actions in two zones side by side
+	// (next_steps_zones.go); omit or "stacked" for one column.
+	Zones string `json:"zones,omitempty"`
+	// zoneCardMaxPt caps the decision cards' title size in a zone built by
+	// expandZones, so the cards stay within a step of the action table beside
+	// them; not part of the schema.
+	zoneCardMaxPt float64
 }
 
 // decisionLed reports the decision-led composition.
@@ -191,6 +198,7 @@ func (n *nextSteps) Schema() *Schema {
 			"semantic_accent":   semanticAccentSchema(),
 			"lead":              EnumSchema("actions", nextStepsLeadDecisions).WithDescription("decisions: the decision cards (title, optional supporting line) come first and the action table follows; omit for the table first"),
 			"action_size":       NumberSchema(12, 24).WithDescription("Action and decision text size in points, held instead of the default ladder (decisions default to 18pt or more, actions to 14); with action_size set, owner and date are 2pt smaller, never under 12"),
+			"zones":             nextStepsZonesSchema(),
 			"takeaway_emphasis": EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand).WithDescription("Decision card style: omit for the default, which bar names (5% neutral tint behind dk1 text); band is a dark neutral card"),
 		},
 		nil,
@@ -229,6 +237,12 @@ func (n *nextSteps) validate(values, overrides any, cellOverrides map[int]any) e
 				errs = append(errs, &ValidationError{
 					Pattern: name, Path: "overrides.lead", Code: "invalid_enum",
 					Message: fmt.Sprintf("%s: overrides.lead must be actions or decisions (omit for actions); got %q", name, l),
+				})
+			}
+			if z := ovr.Zones; z != "" && z != nextStepsZonesStack && z != nextStepsZonesSide {
+				errs = append(errs, &ValidationError{
+					Pattern: name, Path: "overrides.zones", Code: "invalid_enum",
+					Message: fmt.Sprintf("%s: overrides.zones must be stacked or side (omit for stacked); got %q", name, z),
 				})
 			}
 			if e := ovr.TakeawayEmphasis; e != TakeawayEmphasisNone && e != TakeawayEmphasisBar && e != TakeawayEmphasisBand {
@@ -460,6 +474,9 @@ func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextSteps
 	}
 	if !hasTable {
 		for _, c := range cards {
+			if ovr.zoneCardMaxPt > 0 && c > ovr.zoneCardMaxPt {
+				continue
+			}
 			out = append(out, nextStepsScale{number: c + 8, card: c, detail: scaleSubheadPt})
 		}
 		return out
@@ -838,6 +855,11 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	vals, ovr, err := expandTypedNonNil[NextStepsValues, NextStepsOverrides]("next-steps", values, overrides)
 	if err != nil {
 		return nil, err
+	}
+	if ovr.sidesZones() && len(vals.Actions) > 0 && len(nextStepsDecisions(vals)) > 0 {
+		if grid, ok := n.expandZones(ctx, vals, ovr, cellOverrides); ok {
+			return grid, nil
+		}
 	}
 	accent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	lay := layoutNextSteps(ctx, vals, ovr)

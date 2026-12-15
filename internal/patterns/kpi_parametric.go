@@ -104,7 +104,7 @@ func (k *kpiNup) Schema() *Schema {
 	return ObjectSchema(
 		map[string]*Schema{
 			"values":         ArraySchema(kpiCellSchema(kpiValueCharLimit(n), kpiComparatorMaxChars, kpiNupLabelMaxChars, kpiSubMaxChars), n, n).WithDescription(valuesDesc),
-			"overrides":      kpiOverridesSchema(EnumSchema(kpiNupStyles...).WithDescription("open: value and caption on the canvas between hairline dividers. tiles: each KPI in a tinted card under an accent rule. Default open for plain value + caption cells, tiles when a cell has an icon or the row sets semantic_accent or a non-uniform cell_accent_mode")),
+			"overrides":      kpiOverridesSchema(EnumSchema(kpiNupStyles...).WithDescription("open: value and caption on the canvas between hairline dividers. tiles: each KPI in a tinted card under an accent rule. cards: tiles grown to fill the content area (up to a 4:5 portrait), value in the upper third, delta and comparator at the foot; plain cells only. Default open for plain value + caption cells, tiles when a cell has an icon or the row sets semantic_accent or a non-uniform cell_accent_mode")),
 			"cell_overrides": CellOverridesSchema("cellOverride"),
 		},
 		[]string{"values"},
@@ -239,6 +239,14 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		return nil, errKPIRowTooTall(name, len(*cells), lay)
 	}
 
+	var cards *kpiCardsLayout
+	if ovr.Style == kpiStyleCards {
+		if cl, ok := kpiCardsFor(ctx, *cells, lay); ok {
+			cards = &cl
+			lay.rowPt = cl.heightPt
+		}
+	}
+
 	gridCells := make([]*jsonschema.GridCellInput, n)
 	for i, cell := range *cells {
 		accent := ctx.ResolveCellAccent(baseAccent, i, cellAccentMode)
@@ -254,6 +262,12 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 				Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
 				Text:     text.json(),
 			}}
+			if cards != nil {
+				// The card's text is spread by measured space: no type step may
+				// resize it after the spacing was computed.
+				gc.Shape.Text = kpiCardText(text).cardJSON(cards.topPt, cards.gapPt[i])
+				gc.Shape.TypeScale = peerTextTypeScale
+			}
 		}
 		shape := gc.Shape
 		if lay.pinned {
