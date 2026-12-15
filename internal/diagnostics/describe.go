@@ -1485,6 +1485,17 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes: []string{CodeSemanticRhythmMonotony, CodeSemanticDensity},
 	},
 	{
+		Code:        CodeSemanticRhythmThinSlides,
+		Summary:     "Adjacent thin slides make one idea and could be one slide.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "deck-rhythm analysis finds two or more adjacent text-led content slides that each carry under 40 words of body (title, source and notes excluded) and make one idea: the same kind, or a shared topic word in their titles. Covers, dividers, the ask, one-statement slides, charts, tables and slides that already compose several views never count. The message and evidence.run name the slides. A warning, never blocking, and the engine never merges slides. Promoted to an error under strict validation.",
+		RemediationSteps: []string{
+			"Merge the named slides into one `regions` slide: the exhibit wide, a 'what it means' text region narrow.",
+			"Or keep them apart only if each makes its own claim; then give each a fuller body.",
+		},
+		RelatedCodes: []string{CodeSemanticRhythmDensity, CodeSemanticSplitAvailable},
+	},
+	{
 		Code:        CodeSemanticRhythmSynthesis,
 		Summary:     "An executive deck carries no synthesis or decision slide.",
 		Severity:    describeSeverityReview,

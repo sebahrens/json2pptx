@@ -4217,6 +4217,14 @@ An executive deck carries no synthesis or decision slide.
 - **When emitted:** deck-rhythm analysis finds an executive-archetype deck (e.g. board_update, qbr, strategy_proposal) with no executive_summary or decision slide to land the message. Promoted to an error under strict validation.
 - **Action:** Add an `executive_summary` slide near the front or a `decision` slide near the end.
 
+### `SEMANTIC_RHYTHM_THIN_SLIDES`
+
+Adjacent thin slides make one idea and could be one slide.
+
+- **Severity:** review
+- **When emitted:** deck-rhythm analysis finds two or more adjacent text-led content slides that each carry under 40 words of body (title, source and notes excluded) and make one idea: the same kind, or a shared topic word in their titles. Covers, dividers, the ask, one-statement slides, charts, tables and slides that already compose several views never count. The message and evidence.run name the slides. A warning, never blocking, and the engine never merges slides. Promoted to an error under strict validation.
+- **Action:** Merge the named slides into one `regions` slide: the exhibit wide, a 'what it means' text region narrow. Or keep them apart only if each makes its own claim; then give each a fuller body.
+
 ### `SEMANTIC_SPLIT_AVAILABLE`
 
 A slide's content proves one message with two views; fix.params.value is the regions slide that draws them together.
