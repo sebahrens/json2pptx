@@ -967,11 +967,38 @@ func draftSlideFunc(req *regionRequest, title string) func(deckSpecSlotDef) map[
 		for k, v := range s.fields {
 			slide[k] = v
 		}
+		composeExhibit(slide, s)
 		if s.slot == "cover" {
 			slide["title"] = title
 			slide["subtitle"] = patterns.FillPlaceholder
 		}
 		return slide
+	}
+}
+
+// exhibitKinds are the kinds whose drafted slide carries a takeaway slot: the
+// engine draws a takeaway beside these exhibits by default, so the slot makes
+// the slide composed (go-slide-creator-a7drk).
+var exhibitKinds = map[string]bool{
+	"table": true, "chart_insight": true, "bridge": true, "comparison": true,
+	"pillars": true, "option_matrix": true, "matrix_2x2": true, "risk_heatmap": true,
+}
+
+// backMatterSlots are the appendix slots: reference tables carry no takeaway.
+var backMatterSlots = map[string]bool{"backup": true, "methodology": true}
+
+// composeExhibit gives an exhibit slide the slots that compose it: a takeaway
+// (drawn beside the exhibit) and, on a chart, the insights panel beside the
+// chart. Slots the brief already filled are kept.
+func composeExhibit(slide map[string]any, s deckSpecSlotDef) {
+	if !exhibitKinds[s.kind] || backMatterSlots[s.slot] {
+		return
+	}
+	if _, ok := slide["takeaway"]; !ok {
+		slide["takeaway"] = patterns.FillPlaceholder
+	}
+	if _, ok := slide["insights"]; !ok && s.kind == "chart_insight" {
+		slide["insights"] = []any{patterns.FillPlaceholder}
 	}
 }
 

@@ -38,6 +38,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		"recommended":        "Hub consolidation",
 		"decisive_criterion": "Payback",
 		"highlight_label":    "Recommended",
+		"takeaway":           "Consolidation pays back in four years and carries the least execution risk.",
 	},
 	KindTeam: {
 		"kind":  "team",
@@ -175,7 +176,8 @@ var kindExamples = map[SlideKind]map[string]any{
 			map[string]any{"label": "OpEx", "type": "delta", "value": -30},
 			map[string]any{"label": "EBITDA", "type": "total", "value": 45},
 		},
-		"source": "FY26 management accounts",
+		"source":   "FY26 management accounts",
+		"takeaway": "COGS and OpEx take $75M of $120M; EBITDA keeps $45M.",
 	},
 	KindPillars: {
 		// Four uneven pillars over a two-level foundation: the count and the
@@ -196,6 +198,7 @@ var kindExamples = map[SlideKind]map[string]any{
 			"One operating model across every market",
 			[]any{"People", "Data", "Controls"},
 		},
+		"takeaway": "Customer trust comes first; the other three pillars follow from it.",
 	},
 	KindOrg: {
 		"kind": "org", "title": "One steering group directs three leads",
@@ -236,9 +239,8 @@ var kindExamples = map[SlideKind]map[string]any{
 		"highlight_rows":    []any{"SMB"},
 		"totals_row":        true,
 		"source":            "Finance segment reporting, FY25-FY26",
-		"takeaway":          "Enterprise added $12.8M; SMB gave back $0.7M.",
-		// Beside the table: the conclusion next to the rows it reads off.
-		"takeaway_placement": "beside",
+		// Drawn beside the table by default; takeaway_placement "band" keeps it below.
+		"takeaway": "Enterprise added $12.8M; SMB gave back $0.7M.",
 	},
 	KindKPISnapshot: {
 		"kind":  "kpi_snapshot",
@@ -284,6 +286,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		// The column the comparison argues for carries the accent; a today →
 		// target shift would set connectors: true instead.
 		"highlight_column": "Buy",
+		"takeaway":         "Buy gets to market nine months sooner; the cost is a vendor-set roadmap.",
 	},
 	KindCycle: {
 		"kind":  "cycle",

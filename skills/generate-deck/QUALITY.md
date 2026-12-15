@@ -21,6 +21,7 @@ number when one exists, specific to this deck.
 | Options | Funding an SMB success pod is the cheapest way to protect retention |
 | Next Steps | Approve the pilot budget by 15 March to launch in Q3 |
 
+A slide that develops one item of a framework names that item in its title.
 Cover, section and closing may use labels; content needs action titles.
 A takeaway does not excuse a topic title such as "Monthly spend trend".
 
@@ -32,7 +33,7 @@ may prove one title. Cut generic or repeated bullets; order by importance.
 ## 4. Evidence slides say "so what"
 
 The action title carries the point. Add a `takeaway` only where the exhibit
-needs a "so what" the title lacks; vary `takeaway_placement`. Label the measure and unit on every chart (RULES.md 10a). Highlight
+needs a "so what" the title lacks. Label the measure and unit on every chart (RULES.md 10a). Highlight
 the one bar, row, cell, line or slice the title is about; leave the rest
 neutral (`data.highlight` — series names on line / area / grouped bar,
 slice names on pie / donut; RULES.md 10e–10f).

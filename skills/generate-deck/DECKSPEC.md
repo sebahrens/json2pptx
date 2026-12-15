@@ -57,7 +57,7 @@ the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before any ellipsis: `CHROME_TRUNCATED`
 (`dropped`, `max_chars`).
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
-rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.language` (BCP 47) text language; `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
+rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.language` (BCP 47) text language; `meta.navigator: false` drops the framework item strip; `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
 carry `notes` and `source` (10pt source line, beside
 a pattern's own attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
