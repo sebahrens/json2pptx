@@ -225,9 +225,25 @@ func (b *slotBinder) fit(sl *deckinput.SlideInput, lm *types.LayoutMetadata) {
 		boxes[ph.ID] = ph
 		ids = append(ids, ph.ID)
 	}
+	// The layout's own text boxes answer to a slot too: the engine moves the
+	// filled box onto the slide as a placeholder at the index given here.
+	statics := map[string]*types.StaticTextBox{}
+	for i := range lm.StaticText {
+		st := &lm.StaticText[i]
+		if boxes[st.Slot] != nil {
+			continue
+		}
+		ph := st.AsPlaceholder()
+		boxes[st.Slot] = &ph
+		statics[st.Slot] = st
+		ids = append(ids, st.Slot)
+	}
 	kept := sl.Content[:0]
 	for _, c := range sl.Content {
 		if b.holds(c, boxes, ids) {
+			if st := statics[c.PlaceholderID]; st != nil {
+				c.PlaceholderID = fmt.Sprintf("idx:%d", st.Index)
+			}
 			kept = append(kept, c)
 		}
 	}

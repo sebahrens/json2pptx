@@ -233,6 +233,11 @@ func validateLayoutPlaceholder(item ContentInput, slideInput SlideInput, i, j in
 		lookupID = slotID // metadata slot name (layout_hints slots)
 	}
 	phInfo, phFound := placeholderByID(lm.Placeholders, lookupID)
+	if st := lm.StaticTextAt(lookupID); !phFound && st != nil {
+		// A text box the layout draws itself, addressed by its index: the
+		// generator turns it into a placeholder (go-slide-creator-5va5s).
+		phInfo, phFound = st.AsPlaceholder(), true
+	}
 	if !phFound && lookupID == "title" {
 		// A divider with no title slot hands the title to its body slot
 		// (go-slide-creator-kg3mp); the conversion maps it the same way.

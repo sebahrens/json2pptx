@@ -306,6 +306,10 @@ func withFields(base map[string]payloadField, extra map[string]payloadField) map
 	return base
 }
 
+// variantField is the cover-family `variant` field: the template's dark twin of
+// the layout the slide would sit on (go-slide-creator-efyk9).
+var variantField = payloadField{typ: "string", desc: "dark: the template's dark cover, divider or closing layout.", enum: []string{"dark"}}
+
 // kindPayloadFields is the closed payload contract per kind.
 var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindTitle: withFields(map[string]payloadField{
@@ -315,12 +319,14 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"audience":  strField("Byline: who it is for."),
 		"presenter": strField("Byline: who presents."),
 		"date":      strField("Byline: date."),
+		"variant":   variantField,
 		"image":     {typ: "object", desc: "Optional cover picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},
 	}, universalFields()),
 	KindSection: withFields(map[string]payloadField{
 		"show_chapters": {typ: "boolean", desc: "Show the deck chapter list beside the current section, with the current chapter emphasized."},
 		"title":         strField("Section name. For supporting copy, use a content slide: section layouts reserve body slots for decorative numbering."),
 		"question":      strField("What this part answers, under the title."),
+		"variant":       variantField,
 		"appendix":      {typ: "boolean", desc: "true marks an appendix / backup divider: no chapter number, and later sections are not renumbered. Dividers titled Appendix, Backup, Annex, Q&A or Thank you are unnumbered automatically."},
 	}, universalFields()),
 	KindExecutiveSummary: withFields(withFields(map[string]payloadField{
@@ -670,6 +676,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"date":     strField("Byline: the next date (review, decision, deadline)."),
 		"bullets":  textList("Optional closing bullets (renders a content slide)."),
 		"points":   textList("Alias for bullets."),
+		"variant":  variantField,
 		"image":    {typ: "object", desc: "Optional picture: a path/url string or {path|url, alt}. Fills the layout's picture slot.", objectKeys: imageCaseImageKeys},
 	}, universalFields()),
 	KindRegions: withFields(map[string]payloadField{

@@ -1,6 +1,8 @@
 package semantic
 
 import (
+	"fmt"
+
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -46,6 +48,13 @@ func coverTextSlide(sl *deckinput.SlideInput, kind SlideKind) bool {
 // emit the ones it leaves empty (the layout's artwork stays).
 func coverHostable(lm *types.LayoutMetadata, _ *deckinput.SlideInput) (bool, string) {
 	s := shapeOf(lm)
+	if s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0 {
+		// An art layout with no placeholders: the headline goes in the
+		// layout's own headline-sized text box (go-slide-creator-tt9qx).
+		if titleLikeStatic(lm) != nil {
+			return true, ""
+		}
+	}
 	switch {
 	case s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0:
 		return false, coverageReason(s)
@@ -63,4 +72,58 @@ func coverHostable(lm *types.LayoutMetadata, _ *deckinput.SlideInput) (bool, str
 	// Titles never block: a long headline wraps and shrinks in the title frame
 	// (the render reports a title it must crush), it does not refuse the layout.
 	return true, ""
+}
+
+// titleLikeStatic is the static text box of a layout that carries a cover's
+// headline: the first headline-sized box in reading order, nil when the layout
+// has none.
+func titleLikeStatic(lm *types.LayoutMetadata) *types.StaticTextBox {
+	for i := range lm.StaticText {
+		if lm.StaticText[i].Role == types.StaticRoleTitle {
+			return &lm.StaticText[i]
+		}
+	}
+	return nil
+}
+
+// placeCoverInStatics addresses a cover-family slide's text to the layout's
+// static text boxes: the title to the headline-like box, the next text (the
+// subtitle, byline or asks) to the following boxes in reading order. A text
+// with no box left is dropped from the slide and named in the result.
+func placeCoverInStatics(sl *deckinput.SlideInput, lm *types.LayoutMetadata) (dropped []string) {
+	head := titleLikeStatic(lm)
+	if head == nil {
+		return nil
+	}
+	var rest []*types.StaticTextBox
+	for i := range lm.StaticText {
+		if st := &lm.StaticText[i]; st != head {
+			rest = append(rest, st)
+		}
+	}
+	kept := sl.Content[:0]
+	for _, c := range sl.Content {
+		switch {
+		case c.PlaceholderID == "title":
+			c.PlaceholderID = fmt.Sprintf("idx:%d", head.Index)
+		case len(rest) > 0:
+			c.PlaceholderID = fmt.Sprintf("idx:%d", rest[0].Index)
+			rest = rest[1:]
+		default:
+			dropped = append(dropped, c.PlaceholderID)
+			continue
+		}
+		kept = append(kept, c)
+	}
+	sl.Content = kept
+	return dropped
+}
+
+// staticSlotList names a layout's static text boxes for a message.
+func staticSlotList(lm *types.LayoutMetadata) string {
+	names := make([]string, len(lm.StaticText))
+	for i, st := range lm.StaticText {
+		names[i] = st.Slot
+	}
+	return joinQuoted(names)
 }

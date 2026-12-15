@@ -100,6 +100,7 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 
 	slideW, slideH := ParseSlideDimensions(reader)
 	AnnotateTitleBeside(layouts, slideW, slideH)
+	InheritTwinRoles(layouts)
 	return layouts, nil
 }
 
@@ -169,6 +170,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		SlideLayoutType:      xmlLayout.Type,
 		VerticalText:         hasVerticalTextPlaceholder(xmlLayout.CommonSlideData.ShapeTree.Shapes),
 		StaticGraphicFrames:  countStaticGraphicFrames(xmlLayout.CommonSlideData.ShapeTree.GraphicFrames),
+		StaticText:           StaticTextBoxes(data, placeholderIDSet(placeholders)),
 		FooterRegions:        resolveFooterRegions(xmlLayout.CommonSlideData.ShapeTree.Shapes, masterPositions, name),
 		BackgroundRef:        ResolveBackgroundRefMapped(data, colorMap),
 		BackgroundMods:       ResolveLayoutBackgroundModifiers(data),
