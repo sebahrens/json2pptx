@@ -17,7 +17,7 @@ geometry and readable-size constraints remain enforced by their builders.
 | `checklist` | `items` | 3–10 requirements, each with an optional done/open/blocked state (no state: a plain marker and no status text); `state_labels` `{done, open, blocked}` (≤16 chars) rename the state words and `show_state_words: false` drops them (the dot colour carries the state) and optional detail, at 12pt or refused when the frame is too short |
 | `decision-tree` | `nodes` | A left-rooted 2–4 level decision tree with one or more roots, branch labels written on the connectors and optional outcome values |
 | `fishbone-framework` | `effect`, `categories` | Cause-and-effect analysis with 2–6 named cause categories |
-| `image-hero` | `image`, `headline` | Cover-cropped image with a black 85% scrim band and measured white headline; top, bottom or left placement |
+| `image-hero` | `image`, `headline` | Cover-cropped image with a black 85% scrim band and measured white headline (an optional `title` is drawn above it unless it repeats the headline); top, bottom or left placement |
 | `ipo-flow` | `boxes` | Input → process → output: exactly three headed boxes, each with 2–5 bullets and native arrow connectors |
 | `issue-tree` | `nodes` | A left-rooted 2–4 level issue tree with explicit parent IDs, one or more roots and leaf hypothesis status |
 | `org-chart` | `nodes` | A top-down reporting tree of up to 16 named nodes over up to five levels; one or more roots, any number of reports (a wide tier shrinks the boxes, never the type), a single chain steps down the slide width |

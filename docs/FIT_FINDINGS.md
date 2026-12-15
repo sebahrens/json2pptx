@@ -2556,6 +2556,9 @@ A slide whose only content besides the title is one text / bullets body, in a bo
 ### `CONTENT_DROPPED`
 
 **Action:** `review`; `refuse` for hard drops (`fix.params.cause` `placeholder_not_found` / `placeholder_occupied`)
+
+`fix.params.cause: "no_picture_slot"` (`shrink_or_split`, a warning that does not block the quality gate or `validate`): a title or closing slide's picture on a layout with no picture placeholder; the message names the kinds that carry a picture (`image_hero`, `image_case`, `layout_page` on a picture layout). A `title` / `closing` slide with a picture and no `layout` is moved to the template's cover picture layout first (go-slide-creator-miywk).
+
 **Pattern:** *(none — shared content-drop diagnostic)*
 **Fix kind:** `review` (no deterministic auto-fix)
 

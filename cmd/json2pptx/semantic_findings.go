@@ -172,7 +172,7 @@ func fitFindingSeverity(f patterns.FitFinding) (string, bool) {
 	if deterministic.BlocksGate(f, deterministic.DefaultQualityGateCriteria()) {
 		return string(diagnostics.SeverityError), true
 	}
-	if f.Code == patterns.ErrCodeTitleOverflow && f.Severity() == string(diagnostics.SeverityWarning) {
+	if (f.Code == patterns.ErrCodeTitleOverflow || patterns.IsPictureNotShown(f)) && f.Severity() == string(diagnostics.SeverityWarning) {
 		return string(diagnostics.SeverityWarning), false
 	}
 	return string(diagnostics.SeverityInfo), false

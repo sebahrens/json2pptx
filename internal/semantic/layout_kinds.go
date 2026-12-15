@@ -189,6 +189,9 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 		if d, ok := layoutRedirectDiagnostic(si, kind, path, input.Slides[i].LayoutID, analysis); ok {
 			result.Diagnostics = append(result.Diagnostics, d)
 		}
+		if d, ok := mergedMetricsDiagnostic(kind, path, out.Folded, input.Slides[i].LayoutID, analysis); ok {
+			result.Diagnostics = append(result.Diagnostics, d)
+		}
 		// A bind that loses nothing is no finding: an info the author cannot
 		// act on keeps a repair journey from ending clean. Content a layout
 		// would drop is reported on the miss path above.
@@ -402,4 +405,25 @@ func groupEntriesOnly(kind string, layouts []slides.KindLayout) []slides.KindLay
 		_, ok := l.Slots[first]
 		return !ok
 	})
+}
+
+// mergedMetricsDiagnostic is the warning of an image_case slide whose result
+// metrics a bound layout took as plain lines of its text: the layout has no
+// figure slot, so the numbers lose their tiles (go-slide-creator-04z57). It
+// names the way out: the drawn kind without a pinned layout, or kpi_snapshot.
+func mergedMetricsDiagnostic(kind, path string, folded []string, landed string, analysis *types.TemplateAnalysis) (diagnostics.Diagnostic, bool) {
+	if kind != string(KindImageCase) || !slices.Contains(folded, "metrics") {
+		return diagnostics.Diagnostic{}, false
+	}
+	where := landed
+	if analysis != nil {
+		if lm := templateLayoutByID(analysis, landed); lm != nil && lm.Name != "" {
+			where = layoutRef(lm)
+		}
+	}
+	return diagnostics.Diagnostic{
+		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + ".metrics", Severity: diagnostics.SeverityWarning,
+		Message: fmt.Sprintf("image_case metrics are written as plain text lines on layout %q, which has no figure slot, so they lose their big-figure tiles; show the figures on a kpi_snapshot slide, or choose a layout with a metrics slot", where),
+		Details: map[string]any{"route": "layout", "folded": "metrics", "layout_id": landed},
+	}, true
 }

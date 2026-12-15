@@ -33,7 +33,7 @@ func coverTextSlide(sl *deckinput.SlideInput, kind SlideKind) bool {
 	}
 	for _, c := range sl.Content {
 		switch c.Type {
-		case "text", "bullets":
+		case "text", "bullets", "image":
 		default:
 			return false
 		}

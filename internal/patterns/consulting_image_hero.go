@@ -3,13 +3,14 @@ package patterns
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
 func init() {
 	image := visualObject(map[string]*Schema{"path": StringSchema(1000), "url": StringSchema(1000), "alt": StringSchema(300)}, nil...)
-	Default().Register(&consultingPattern{name: "image-hero", useWhen: "Prefer this for a full-slide photo opener with a protected headline; use image-text-split instead for a case study with substantial prose.", category: "narrative", keywords: []string{"image hero", "photo opener", "hero image"}, rationale: "Cover image and guaranteed-contrast headline scrim", description: "Cover-cropped image with a black 85% scrim band and measured white headline; top, bottom or left placement", valuesSchema: visualObject(map[string]*Schema{"image": image, "headline": visualString(160), "takeaway": StringSchema(200), "source": StringSchema(200), "eyebrow": StringSchema(60), "band": EnumSchema("top", "bottom", "left")}, "image", "headline"), example: map[string]any{"image": map[string]any{"path": "hero.jpg", "alt": "Project site"}, "headline": "A platform for the next stage", "eyebrow": "Strategy 2027", "band": "bottom"}, check: checkConsultingHero, draw: drawConsultingHero})
+	Default().Register(&consultingPattern{name: "image-hero", useWhen: "Prefer this for a full-slide photo opener with a protected headline; use image-text-split instead for a case study with substantial prose.", category: "narrative", keywords: []string{"image hero", "photo opener", "hero image"}, rationale: "Cover image and guaranteed-contrast headline scrim", description: "Cover-cropped image with a black 85% scrim band and measured white headline; top, bottom or left placement", valuesSchema: visualObject(map[string]*Schema{"image": image, "headline": visualString(160), "takeaway": StringSchema(200), "source": StringSchema(200), "eyebrow": StringSchema(60), "title": StringSchema(160), "band": EnumSchema("top", "bottom", "left")}, "image", "headline"), example: map[string]any{"image": map[string]any{"path": "hero.jpg", "alt": "Project site"}, "headline": "A platform for the next stage", "eyebrow": "Strategy 2027", "band": "bottom"}, check: checkConsultingHero, draw: drawConsultingHero})
 }
 func checkConsultingHero(v map[string]any) error {
 	raw, _ := json.Marshal(v["image"])
@@ -65,6 +66,12 @@ func drawConsultingHero(c *consultingCanvas, v map[string]any) error {
 	lines := []textPara{}
 	if eyebrow := visualStr(v, "eyebrow"); eyebrow != "" {
 		lines = append(lines, textPara{Content: eyebrow, Size: scaleBodyPt, Bold: true, Color: "#FFFFFF"})
+	}
+	// The slide's title is drawn too (a full-bleed photo has no title
+	// placeholder to carry it), unless it only repeats the headline
+	// (go-slide-creator-vgwnb).
+	if title := visualStr(v, "title"); title != "" && !strings.EqualFold(strings.TrimSpace(title), strings.TrimSpace(visualStr(v, "headline"))) {
+		lines = append(lines, textPara{Content: title, Size: scaleSubheadPt, Bold: true, Color: "#FFFFFF"})
 	}
 	lines = append(lines, textPara{Content: visualStr(v, "headline"), Size: scaleDisplayPt, Bold: true, Color: "#FFFFFF"})
 	if takeaway := visualStr(v, "takeaway"); takeaway != "" {
