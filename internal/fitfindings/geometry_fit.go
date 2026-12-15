@@ -575,8 +575,8 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		a.Ink = append(a.Ink, a.slotOr(cell, block))
 		return
 	}
-	shapeArea, judged := sparseFillArea(cell, tw, th)
-	if !judged || carriesDisplayFigure(cell, txt) {
+	shapeArea, judged := sparseFillArea(cell, txt, tw, th)
+	if !judged {
 		return
 	}
 	if a.SlideArea <= 0 || shapeArea <= float64(a.SlideArea)*sparseFillMinShapeSlideFrac {
@@ -609,7 +609,10 @@ func carriesDisplayFigure(cell shapegrid.ResolvedCell, txt geomText) bool {
 
 // sparseFillArea is the area a filled shape's text is measured against for
 // SPARSE_FILL, and whether the shape is judged at all.
-func sparseFillArea(cell shapegrid.ResolvedCell, tw, th int64) (area float64, judged bool) {
+func sparseFillArea(cell shapegrid.ResolvedCell, txt geomText, tw, th int64) (area float64, judged bool) {
+	if carriesDisplayFigure(cell, txt) {
+		return 0, false
+	}
 	area = float64(cell.Bounds.CX) * float64(cell.Bounds.CY)
 	switch pptx.PresetGeometry(cell.ShapeSpec.Geometry) {
 	case pptx.GeomUpArrow, pptx.GeomRightArrow, pptx.GeomLeftArrow:
