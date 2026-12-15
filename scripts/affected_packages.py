@@ -13,12 +13,12 @@ os.chdir(ROOT)
 ALL_EXACT = {"go.mod", "go.sum", "go.work", "go.work.sum", "Makefile",
              ".github/workflows/ci.yml", ".golangci-version",
              "scripts/affected_packages.sh", "scripts/affected_packages.py",
-             "scripts/ci_changed_paths.sh", "scripts/ci_test_cmd_shards.sh"}
+             "scripts/ci_changed_paths.sh", "scripts/ci_test_cmd_shards.sh", "scripts/ci_corpus_leg.sh"}
 ALL_PREFIX = (".golangci",)
 ALL_SUFFIX = ("/go.mod", "/go.sum")
 # Paths no test reads: bead export and the shard-balancing tables.
 INERT_PREFIX = ("beads/", ".beads/")
-INERT_EXACT = {"scripts/ci_test_durations.txt", "scripts/ci_test_affinity.txt",
+INERT_EXACT = {"scripts/ci_test_durations.txt", "scripts/ci_test_affinity.txt", "scripts/ci_corpus_durations.txt",
                "LICENSE", ".gitignore"}
 # Top-level directories that hold Go packages. A bare "internal/" token would
 # match nearly every test, so a non-Go file there is matched by its own

@@ -26,6 +26,10 @@ and the CI scripts. `--github-output` is what the CI `changes` job reads, `--exp
 says why each package was picked. `test_changed.sh [base]` (`make test-changed`) runs
 them with `-short -race` and the integration tag.
 
+### ci_test_cmd_shards.sh, ci_corpus_leg.sh
+
+Balance the cmd/json2pptx short suite (`--shard K/N`) and the corpus-headless tests (`K N`) over CI matrix jobs by measured duration (`ci_test_durations.txt`, `ci_corpus_durations.txt`).
+
 ### e2e_visual_test.sh
 
 End-to-end visual testing against all templates (random / stress decks).

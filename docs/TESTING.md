@@ -54,7 +54,7 @@ variables, Actions, Variables) so a slower or smaller runner needs no edit to
 | Variable | Controls | Default |
 | --- | --- | --- |
 | `SHARD_RACE` | race flag for the cmd shards and the other-packages step (set `-race` to enable) | empty (no race detector) |
-| `SHARD_BUDGET_SECONDS` | wall time one cmd shard may take | `1200` |
+| `SHARD_BUDGET_SECONDS` | wall time one cmd shard may take (one runner each) | `600` |
 | `SHARD_TIMEOUT` | `go test` timeout of one cmd shard | `27m` |
 | `SHARD_STEP_TIMEOUT_MINUTES` | step limit of the cmd shards | `30` |
 | `OTHER_PACKAGES_TIMEOUT` | `go test -timeout` of the other packages | `20m` |
@@ -72,7 +72,10 @@ base branch tip. The `test` job runs the selected packages (cmd/json2pptx runs o
 changed test files' tests when nothing else it links changed); `corpus-headless` and the
 render-truth step run when the change reaches generation (`--corpus`); `render-integration`
 runs the selected internal and svggen packages without `-short`. The coverage threshold is
-checked only by full runs. A full run happens nightly (`schedule`, skipped when main has no
+checked only by full runs. The `test` job is a gate over `test-cmd` (cmd/json2pptx in 8 matrix shards, one runner
+each, `scripts/ci_test_cmd_shards.sh --shard K/N`) and `test-other`; on a full run it merges their
+coverage profiles. `corpus-headless` is 10 legs balanced by `scripts/ci_corpus_durations.txt`
+(`scripts/ci_corpus_leg.sh K N`; a test the table lacks runs in the last leg). A full run happens nightly (`schedule`, skipped when main has no
 commit in 25 hours), on `workflow_dispatch`, and for any change to the files above, so an
 interaction the selection missed is caught within a day. Locally: `make test-changed
 BASE=origin/main`. `scripts/affected_packages.sh <base> HEAD --explain` says why each

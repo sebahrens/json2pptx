@@ -37,7 +37,7 @@ go=false svggen=false build=false
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
-    beads/*|.beads/*|scripts/ci_test_durations.txt|scripts/ci_test_affinity.txt|LICENSE|.gitignore)
+    beads/*|.beads/*|scripts/ci_test_durations.txt|scripts/ci_test_affinity.txt|scripts/ci_corpus_durations.txt|LICENSE|.gitignore)
       continue ;;
   esac
   build=true
