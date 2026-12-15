@@ -98,13 +98,13 @@ func crowdedHeatmapSpec(template string, more int) map[string]any {
 	}
 }
 
-// The bead's repro, on the template it was found on and on the local one
+// The bead's repro, on shipped templates and on the local one
 // (whose grid holds three risks in a cell, so it is given five): the crowded
 // cell's finding names the risk it is about in its sentence as in its path,
 // and gives no advice the kind cannot follow.
 func TestCrowdedHeatmapFindingNamesTheRisk(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	more := map[string]int{"modern-template": 0}
+	more := map[string]int{"midnight-blue": 0, "harbor-artwork": 0}
 	if slices.Contains(testutil.AllTestTemplateNames(), "p-style") {
 		more["p-style"] = 2
 	}
@@ -275,7 +275,7 @@ func wordingAuditDecks(t *testing.T) map[string][]byte {
 		}
 		decks["playbook/"+strings.TrimSuffix(filepath.Base(path), ".yaml")] = asJSON
 	}
-	crowded, _ := json.Marshal(crowdedHeatmapSpec("modern-template", 0))
+	crowded, _ := json.Marshal(crowdedHeatmapSpec("midnight-blue", 0))
 	decks["crowded-heatmap"] = crowded
 	return decks
 }
@@ -388,7 +388,7 @@ func TestPatternValueMentionsNameTheirSpecField(t *testing.T) {
 // The vocabulary of the crowded heat map: nothing of the pattern is renamed,
 // because the spec uses the pattern's own names.
 func TestKindVocabularyDoesNotPairAListWithACoincidence(t *testing.T) {
-	raw, _ := json.Marshal(crowdedHeatmapSpec("modern-template", 0))
+	raw, _ := json.Marshal(crowdedHeatmapSpec("midnight-blue", 0))
 	spec, _ := semantic.ParseJSON(raw)
 	input, cr, err := semantic.Compile(spec, semantic.CompileOptions{})
 	if err != nil {
@@ -472,7 +472,7 @@ func TestLongListFindingsNameTheirField(t *testing.T) {
 			var doc any
 			_ = json.Unmarshal(raw, &doc)
 			var out map[string]any
-			structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "modern-template"}).StructuredContent, &out)
+			structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "midnight-blue"}).StructuredContent, &out)
 			list, _ := out["findings"].([]any)
 			for _, entry := range list {
 				f := entry.(map[string]any)

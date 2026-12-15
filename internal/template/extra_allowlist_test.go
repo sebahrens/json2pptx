@@ -40,14 +40,14 @@ func TestExtraAllowlistReachesTheCorpusLists(t *testing.T) {
 	}
 }
 
-// The theme-corpus gate for blue-corporate is waived through its sha256 entry
+// The theme-corpus gate for atlas-multimaster is waived through its sha256 entry
 // (the list that was a Go slice keyed by file name).
 func TestThemeCorpusAllowlistKeysOnSHA256(t *testing.T) {
 	t.Setenv(testutil.AllowlistEnv, "")
-	if got := lookupException(t, "blue-corporate.pptx", "layout contrast"); got != "go-slide-creator-pxdp" {
-		t.Errorf("blue-corporate layout contrast tracking = %q", got)
+	if got := lookupException(t, "atlas-multimaster.pptx", "layout contrast"); got != "go-slide-creator-ot18w" {
+		t.Errorf("atlas-multimaster layout contrast tracking = %q", got)
 	}
-	if got := lookupException(t, "blue-corporate.pptx", "scheme colors"); got != "" {
+	if got := lookupException(t, "atlas-multimaster.pptx", "scheme colors"); got != "" {
 		t.Errorf("an entry waives only the gates it names: %q", got)
 	}
 	if got := lookupException(t, "midnight-blue.pptx", "layout contrast"); got != "" {

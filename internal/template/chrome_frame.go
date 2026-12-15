@@ -318,7 +318,7 @@ func chromeHorizontalSpan(layout, reference *types.LayoutMetadata, w, h, left, r
 		// A title-only layout's grid content spans the title column
 		// (titleOnlyContentZone); the takeaway / source bands share that
 		// left edge instead of the One Content layout's body edge, which
-		// sat 45px right of every pattern on abstract (go-slide-creator-svrpx).
+		// sat 45px right of every pattern on one template (go-slide-creator-svrpx).
 		left, right, basis = l, r, ChromeBasisLayoutTitle
 	} else if l, r, ok := contentSpan(reference, w); ok {
 		left, right, basis = l, r, ChromeBasisReferenceLayout
@@ -1000,7 +1000,7 @@ func titleColumnCap(l *types.LayoutMetadata, body types.BoundingBox, slideWidth 
 		slack := slideWidth / 100
 		sameEdges := abs64(body.X-left) <= slack && abs64(body.X+body.Width-right) <= slack
 		// A margin asymmetry under 5% of the slide is a designer's rounding
-		// (business-template), not a column of artwork.
+		// (seen in a business template), not a column of artwork.
 		if !sameEdges || left <= 0 || TitleColumnRight(left, right, slideWidth) <= right+slideWidth*5/100 {
 			return 0
 		}

@@ -201,14 +201,14 @@ func TestScoreCLIArgsResolveAssetsBesideTheDeck(t *testing.T) {
 // template-size note at one), each on the template that showed it.
 var shortScoreAuditDecks = map[string]string{
 	"diagrams/matrix_2x2.json": "midnight-blue",
-	"basic-deck.json":          "modern-template",
+	"basic-deck.json":          "warm-coral",
 }
 
 // TestExampleCorpusScoreListsEachFindingOnce scores every example deck and
 // holds the list score_deck computes from to one rule: no finding is there
 // twice — the same code and message at one path, or at a path and one of its
 // ancestors — and the answer lists exactly that list. The corpus job scores
-// every deck on midnight-blue, modern-template and the local p-style when
+// every deck on midnight-blue, warm-coral and the local p-style when
 // present; -short scores shortScoreAuditDecks.
 func TestExampleCorpusScoreListsEachFindingOnce(t *testing.T) {
 	mc := newTestMC(t)
@@ -224,7 +224,7 @@ func TestExampleCorpusScoreListsEachFindingOnce(t *testing.T) {
 		}
 		files = append(files, m...)
 	}
-	templates := []string{"midnight-blue", "modern-template"}
+	templates := []string{"midnight-blue", "warm-coral"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}

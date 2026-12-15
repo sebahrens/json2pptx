@@ -39,11 +39,11 @@ func codesAt(t *testing.T, tpl string, deck PresentationInput, path string) map[
 	return out
 }
 
-// lowerBandTemplates are the templates the rule is asserted on: the shortest
-// content area, the standard one and the local template when present.
+// lowerBandTemplates are the templates the rule is asserted on: every shipped
+// template (short and standard content areas) and the local one when present.
 func lowerBandTemplates(t *testing.T) []string {
 	t.Helper()
-	tpls := []string{"modern-template", "midnight-blue"}
+	tpls := []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		tpls = append(tpls, "p-style")
 	}

@@ -406,7 +406,7 @@ func scqaColumnWidthsPt(ctx ExpandContext, areaW, weight float64) (label, conten
 // fitSCQALabels returns the label size and column weight at which every row
 // label stays on one line. A label is one word, so a wrap is a mid-word break
 // ("Complicatio / n"): each word is measured bold against the atomic-token
-// width, which leaves a substituted template face (abstract's Tenorite) the
+// width, which leaves a substituted template face (a face the measurer only substitutes) the
 // margin it draws wider than its stand-in. Geometry gives way before type: at
 // each size, from sizePt down 1pt to the 12pt floor, the label column widens
 // up to 1.3 : 4 before the size steps down (go-slide-creator-n1muf).

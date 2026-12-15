@@ -31,10 +31,10 @@ func cycleNodesTestValues(n int) *CycleNodesValues {
 }
 
 // cycleNodesAreaCtx is an expand context whose content area is w × h points.
-// The content areas the pattern must hold in: the shortest shipped body
-// (abstract), the widest (the local p-style), and a compose half.
+// The content areas the pattern must hold in: a stress body shorter than any shipped one
+// (687 x 294pt), the widest (the local p-style), and a compose half.
 var cycleNodesAreas = []contentArea{
-	{"abstract", 687, 294},
+	{"stress-short", 687, 294},
 	{"p-style", 899, 360},
 	{"compose-half", 330, 290},
 }

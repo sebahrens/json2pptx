@@ -35,9 +35,9 @@ func withMode(t *testing.T, mode TextFallbackMode) {
 	t.Cleanup(func() { SetTextFallbackMode(TextFallbackAuto) })
 }
 
-func TestTextSummaryOnModernProtocol(t *testing.T) {
+func TestTextSummaryOnCurrentProtocol(t *testing.T) {
 	withMode(t, TextFallbackAuto)
-	ctx := ctxForSession("modern")
+	ctx := ctxForSession("current")
 	RecordProtocolVersion(ctx, "2025-06-18")
 	t.Cleanup(func() { ForgetProtocolVersion(ctx) })
 
@@ -46,10 +46,10 @@ func TestTextSummaryOnModernProtocol(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(res.Content) != 1 {
-		t.Fatalf("modern result content blocks = %d, want one summary", len(res.Content))
+		t.Fatalf("current result content blocks = %d, want one summary", len(res.Content))
 	}
 	if text := res.Content[0].(mcp.TextContent).Text; text != `{"key":"value"}` || len(text) > maxMCPTextSummaryBytes {
-		t.Errorf("modern text synopsis = %q", text)
+		t.Errorf("current text synopsis = %q", text)
 	}
 	if res.StructuredContent == nil {
 		t.Error("structuredContent must always be present")

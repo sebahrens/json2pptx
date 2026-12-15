@@ -8,9 +8,10 @@ func TestTitleAnchorResolution(t *testing.T) {
 	cases := []struct {
 		template, layout, want string
 	}{
-		{"blue-corporate.pptx", "slideLayout2", "t"},  // layout declares anchor="t"
+		{"studio-rail.pptx", "slideLayout2", "t"},     // inherited from a top-anchored master
 		{"midnight-blue.pptx", "slideLayout2", "ctr"}, // inherited from the master
-		{"modern-template.pptx", "slideLayout4", "b"}, // layout overrides a top-anchored master
+		{"midnight-blue.pptx", "slideLayout1", "b"},   // layout declares anchor="b" over a centred master
+		{"studio-rail.pptx", "slideLayout1", "b"},     // layout overrides a top-anchored master
 	}
 	for _, tc := range cases {
 		layouts := parseBundledLayouts(t, tc.template)

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"math"
 	"os"
@@ -558,8 +559,44 @@ func TestResolveGridBounds_MaxHeightPctUsesContentArea(t *testing.T) {
 	}
 }
 
-func TestModernYellowGridGeometryAvoidsMasterDisc(t *testing.T) {
-	r, err := template.OpenTemplate(filepath.Join("..", "..", "templates", "modern-yellow.pptx"))
+// masterShapeRight is the right edge of the named shape on the first master.
+func masterShapeRight(t *testing.T, reader *template.Reader, name string) int64 {
+	t.Helper()
+	data, err := reader.ReadFile("ppt/slideMasters/slideMaster1.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Shapes []struct {
+			Identity struct {
+				Name string `xml:"name,attr"`
+			} `xml:"nvSpPr>cNvPr"`
+			Transform struct {
+				Offset struct {
+					X int64 `xml:"x,attr"`
+				} `xml:"off"`
+				Extent struct {
+					Width int64 `xml:"cx,attr"`
+				} `xml:"ext"`
+			} `xml:"spPr>xfrm"`
+		} `xml:"cSld>spTree>sp"`
+	}
+	if err := xml.Unmarshal(data, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, shape := range doc.Shapes {
+		if shape.Identity.Name == name {
+			return shape.Transform.Offset.X + shape.Transform.Extent.Width
+		}
+	}
+	t.Fatalf("master has no shape %q", name)
+	return 0
+}
+
+// studio-rail paints a full-height rail down the left of every slide; a grid
+// must start to the right of it, not under it.
+func TestRailGridGeometryAvoidsMasterRail(t *testing.T) {
+	r, err := template.OpenTemplate(filepath.Join("..", "..", "templates", "studio-rail.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -568,21 +605,20 @@ func TestModernYellowGridGeometryAvoidsMasterDisc(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	discRight := yellowNativeDiscRight(t, r)
+	discRight := masterShapeRight(t, r, "Rail Rule")
 	for _, slide := range []SlideInput{
 		{ShapeGrid: &ShapeGridInput{}, SlideType: "blank"},
-		{ShapeGrid: &ShapeGridInput{Bounds: &GridBoundsInput{X: 7, Y: 21, Width: 86, Height: 68}}, LayoutID: "blank"},
 		{ShapeGrid: &ShapeGridInput{}, LayoutID: p.RoleBindings[types.CanonicalLayoutOneContent]},
 	} {
 		g := resolveGridGeometry(slide, p.Layouts, p.SlideWidth, p.SlideHeight)
 		if g.Zone == nil || g.Zone.LeftMargin < discRight {
-			t.Errorf("layout %q grid zone starts inside disc: %+v", slide.LayoutID, g.Zone)
+			t.Errorf("layout %q grid zone starts inside the rail: %+v", slide.LayoutID, g.Zone)
 		}
 		if g.OverrideBounds != nil && g.OverrideBounds.X < discRight {
-			t.Errorf("layout %q virtual bounds start inside disc: %+v", slide.LayoutID, g.OverrideBounds)
+			t.Errorf("layout %q virtual bounds start inside the rail: %+v", slide.LayoutID, g.OverrideBounds)
 		}
 		if bounds := resolveGridBounds(slide.ShapeGrid, g.OverrideBounds, g.Zone, p.SlideWidth, p.SlideHeight); bounds.X < discRight {
-			t.Errorf("layout %q resolved grid bounds start inside disc: %+v", slide.LayoutID, bounds)
+			t.Errorf("layout %q resolved grid bounds start inside the rail: %+v", slide.LayoutID, bounds)
 		}
 	}
 }

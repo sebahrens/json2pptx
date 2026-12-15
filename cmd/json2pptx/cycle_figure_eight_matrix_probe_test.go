@@ -39,7 +39,7 @@ func TestCycleFigureEightCrossingRendersFilled(t *testing.T) {
 	if err1 != nil || err2 != nil {
 		t.Skip("soffice and pdftoppm are required")
 	}
-	for _, tpl := range []string{"abstract", "midnight-blue"} {
+	for _, tpl := range []string{"warm-coral", "midnight-blue"} {
 		for _, n := range []int{4, 8} {
 			t.Run(fmt.Sprintf("%s/%d", tpl, n), func(t *testing.T) {
 				values := cycleFigureEightBudgetValues(n, 0)

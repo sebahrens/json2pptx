@@ -70,7 +70,7 @@ func (s *stateShiftHub) ExemplarValues() any {
 		Pairs: []StateShiftPair{
 			// Three pairs with column headers: four pairs plus headers leave a
 			// stage row too short for a title and a description at the 12pt
-			// floor on the shortest shipped content area (abstract, 294pt).
+			// floor on the 294pt stress content area (shorter than any shipped layout).
 			{Title: "Intake", Before: "Requests arrive by email and are triaged by hand", After: "Agents classify and route every request on arrival"},
 			{Title: "Research", Before: "Analysts spend days assembling context", After: "Agents draft a sourced brief in minutes"},
 			{Title: "Decision", Before: "Committees wait for weekly meetings", After: "Owners approve pre-analysed options same day"},

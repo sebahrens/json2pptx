@@ -473,7 +473,7 @@ func TestSlideIndexFromName(t *testing.T) {
 		{"generated-slide-11.jpg", 11},
 		// Template names contain dashes; the index is taken from the last marker.
 		{"midnight-blue-slide-7.jpg", 7},
-		{"forest-green-slide-12.jpg", 12},
+		{"warm-coral-slide-12.jpg", 12},
 		// Non-conforming names sort first (-1).
 		{"cover.jpg", -1},
 		{"generated-slide-.jpg", -1},

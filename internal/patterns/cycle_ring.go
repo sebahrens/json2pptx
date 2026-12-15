@@ -178,8 +178,8 @@ func cycleRingThicknessFrac(name string) float64 {
 	}
 }
 
-// Copy budgets per phase count (characters), measured on the smallest shipped
-// content area (abstract, 687 x 294pt) at default sizes: text inside them is
+// Copy budgets per phase count (characters), measured on the 687 x 294pt
+// stress area (shorter than any shipped content layout) at default sizes: text inside them is
 // written at 12pt or above on every shipped template
 // (TestCycleRingMeasuredBudgets). The schema maxima are the 4-phase budget; five
 // phases put three label rows on one side, like six.

@@ -704,15 +704,15 @@ func TestFigureEightRefusesNarrowArea(t *testing.T) {
 		w, h   float64
 		refuse bool
 	}{
-		{"abstract 50% segment", 337, 294, true},
-		{"abstract 60% segment", 405, 294, true},
+		{"stress 50% segment", 337, 294, true},
+		{"stress 60% segment", 405, 294, true},
 		{"p-style 50% segment", 443, 360, true},
 		{"just under the minimum width", 578, 300, true},
 		{"too short", 700, 130, true},
 		{"the minimum", 580, 140, false},
 		{"p-style 60% segment", 532, 360, true},
 		{"p-style 70% segment", 623, 360, false},
-		{"abstract full width, 70% height", 687, 205, false},
+		{"stress full width, 70% height", 687, 205, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := areaCtx(tc.w, tc.h)

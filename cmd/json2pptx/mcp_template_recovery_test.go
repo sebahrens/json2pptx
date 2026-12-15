@@ -121,7 +121,7 @@ func TestTemplateRetryPreservesStoredDeckAndRequest(t *testing.T) {
 }
 
 func TestTemplateSuggestionsStayWithinNameVocabulary(t *testing.T) {
-	available := []string{"midnight-blue", "forest-green", "corporate-blue"}
+	available := []string{"midnight-blue", "warm-coral", "corporate-blue"}
 	for _, name := range []string{"", "x", "unrelated-long-name", "../midnight-blu.pptx", "/tmp/midnight-blu.pptx"} {
 		if got := closestTemplateName(name, available); got != "" {
 			t.Errorf("%q guessed %q", name, got)

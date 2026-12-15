@@ -17,7 +17,7 @@ import (
 // The slide-number placeholder was widened to a flat 0.5in — "enough for three
 // digits" — and the page-number TEXT never went near the fitter that sizes the
 // left footer. With chrome.page_numbers.format "{current} / {total}" on
-// modern-template every page number rendered as "2 /" over "10": the string is
+// a template every page number rendered as "2 /" over "10": the string is
 // six characters, the box was sized for three.
 //
 // The box is now measured from the widest string the field can display (the

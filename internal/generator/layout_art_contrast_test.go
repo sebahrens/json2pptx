@@ -20,7 +20,7 @@ const layoutArtGroup = `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="90" name="Cover art"/
 // layout (the layout part and relationship chain stay real).
 func writeLayoutArtTemplate(t *testing.T, path string) {
 	t.Helper()
-	src := "../../templates/forest-green.pptx"
+	src := "../../templates/midnight-blue.pptx"
 	const layoutPart = "ppt/slideLayouts/slideLayout7.xml"
 	files := testutil.ReadZipPrefix(t, src, "ppt/slideLayouts/")
 	layout, ok := files[layoutPart]

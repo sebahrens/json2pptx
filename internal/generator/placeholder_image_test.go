@@ -59,7 +59,7 @@ func TestPlaceholderImagePNGMatchesFrameAspectAndTheme(t *testing.T) {
 // raster, uncropped (no IMAGE_HEAVY_CROP), with its own alt text, and the deck
 // is flagged with the refuse-class PLACEHOLDER_IMAGE at the authored field.
 func TestPlaceholderImageFillsPicturePlaceholderAndIsFlagged(t *testing.T) {
-	result, slide := generateImageDeck(t, "modern", nil, []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+	result, slide := generateImageDeck(t, "studio-rail", nil, []SlideSpec{{LayoutID: "slideLayout18", Content: []ContentItem{
 		{PlaceholderID: "title", Type: ContentText, Value: "A title"},
 		{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: "placeholder:photo"}},
 	}}})
@@ -88,7 +88,7 @@ func TestPlaceholderImageFillsPicturePlaceholderAndIsFlagged(t *testing.T) {
 }
 
 func TestPlaceholderImageMalformedValueIsRefused(t *testing.T) {
-	result, _ := generateImageDeck(t, "modern", nil, []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+	result, _ := generateImageDeck(t, "studio-rail", nil, []SlideSpec{{LayoutID: "slideLayout18", Content: []ContentItem{
 		{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: "placeholder:Not A Name"}},
 	}}})
 	if !hasFinding(result.FitFindings, patterns.ErrCodeImageAssetUnavailable, "") {

@@ -52,9 +52,10 @@ func TestRepairedContentLayoutsHaveVisibleHierarchy(t *testing.T) {
 		minTitle       int
 		maxBody        int
 	}{
-		{"blue-corporate.pptx", "slideLayout2", 2800, 2000},
-		{"blue-corporate.pptx", "slideLayout5", 2800, 1800},
-		{"business-template.pptx", "slideLayout3", 3200, 2200},
+		{"midnight-blue.pptx", "slideLayout2", 3200, 2200},
+		{"midnight-blue.pptx", "slideLayout3", 3200, 2200},
+		{"warm-coral.pptx", "slideLayout2", 3200, 2200},
+		{"warm-coral.pptx", "slideLayout3", 3200, 2200},
 	}
 	for _, tc := range tests {
 		t.Run(tc.file+"/"+tc.layoutID, func(t *testing.T) {
@@ -89,15 +90,6 @@ func TestRepairedContentLayoutsHaveVisibleHierarchy(t *testing.T) {
 				}
 				if title.Bounds.Y+title.Bounds.Height >= body.Bounds.Y {
 					t.Errorf("title box overlaps body: title=%+v body=%+v", title.Bounds, body.Bounds)
-				}
-				if tc.file == "business-template.pptx" {
-					xml, err := reader.ReadFile("ppt/slideLayouts/slideLayout3.xml")
-					if err != nil {
-						t.Fatal(err)
-					}
-					if !strings.Contains(string(xml), `<a:lvl2pPr><a:defRPr sz="2000"/></a:lvl2pPr>`) {
-						t.Error("nested body text still inherits the master 28pt size")
-					}
 				}
 				return
 			}

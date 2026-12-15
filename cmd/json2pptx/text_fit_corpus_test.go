@@ -182,7 +182,8 @@ func collectTextFitFailures(layouts []types.LayoutMetadata, templateName string,
 		layout := &layouts[li]
 		// A statement layout is a one-statement surface, not a paragraph
 		// surface: its body inherits display-sized type from the master (28pt
-		// on modern-yellow) precisely so a single line lands hard. Asking it to
+		// on one shipped Statement layout) precisely so a single line
+		// lands hard. Asking it to
 		// hold eight or twelve wrapped paragraphs measures nothing about the
 		// template (go-slide-creator-c8fxn).
 		maxLevel := 5
@@ -377,8 +378,8 @@ func loadTextFitAllowlist(t *testing.T) textFitAllowlist {
 // real defect and still fails — but P3 (eight paragraphs) and P4 (twelve) are
 // not what the surface is for, and P5 exists to overflow.
 //
-// Measured before choosing it (go-slide-creator-c8fxn): modern-yellow's
-// Statement body is 560x220pt at 28pt inherited type and classifies
+// Measured before choosing it (go-slide-creator-c8fxn): a former built-in template's
+// Statement body was 560x220pt at 28pt inherited type and classified
 // P0->P0, P1->P0, P2->P2, P3->P4, P4->P5. It holds a statement perfectly and
 // only misses when asked for paragraph density.
 const statementMaxLevel = 2

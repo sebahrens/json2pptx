@@ -44,11 +44,22 @@ func TestTableDensityGuide_NoArgs(t *testing.T) {
 	}
 }
 
+// midnightBlueWithTableStyle returns the directory of a midnight-blue copy
+// that declares one table style: no shipped template does, and a style listing
+// needs a template that has something to list.
+func midnightBlueWithTableStyle(t *testing.T) string {
+	t.Helper()
+	const id = "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"
+	return midnightBlueWithPatchedPart(t, "ppt/tableStyles.xml", `def="`+id+`"/>`,
+		`def="`+id+`"><a:tblStyle styleId="`+id+`" styleName="Medium Style 2 - Accent 1"/></a:tblStyleLst>`)
+}
+
 func TestTableDensityGuide_WithTemplate(t *testing.T) {
 	mc := newTestMC(t)
+	mc.templatesDir = midnightBlueWithTableStyle(t)
 
 	result, err := mc.handleTableDensityGuide(context.Background(), makeRequest(map[string]any{
-		"template": "modern-template",
+		"template": "midnight-blue",
 	}))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -63,11 +74,11 @@ func TestTableDensityGuide_WithTemplate(t *testing.T) {
 		t.Fatalf("failed to parse response: %v", err)
 	}
 
-	if resp.Template != "modern-template" {
-		t.Errorf("expected template=modern-template, got %q", resp.Template)
+	if resp.Template != "midnight-blue" {
+		t.Errorf("expected template=midnight-blue, got %q", resp.Template)
 	}
 	if len(resp.TableStyles) == 0 {
-		t.Error("expected table_styles for modern-template, got none")
+		t.Error("expected table_styles for midnight-blue, got none")
 	}
 	if len(resp.Tiers) == 0 {
 		t.Error("expected density tiers even with template")

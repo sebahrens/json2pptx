@@ -2,7 +2,6 @@ package generator
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -12,7 +11,7 @@ import (
 )
 
 // TestGenerate_ExcludeTemplateSlides_NoOrphanNotesRels verifies the fix for
-// go-slide-creator-0g9c. Several designer templates (abstract.pptx, modern.pptx)
+// go-slide-creator-0g9c. Several designer templates
 // ship with notesSlide{2..4}.xml plus matching _rels in ppt/notesSlides/, whose
 // rels target ppt/slides/slide{2..4}.xml. When ExcludeTemplateSlides=true those
 // template slide parts are dropped, but the notes-slide rels survived the copy
@@ -20,21 +19,21 @@ import (
 //
 // The fix skips template notes-slide files (and their .rels) tied to excluded
 // template slides, and strips the matching Override entries from
-// [Content_Types].xml. This test re-renders abstract.pptx and asserts that
+// [Content_Types].xml. This test re-renders such a package (a shipped template's deck with speaker
+// notes on four slides, used as the template) and asserts that
 // pptx.ValidateOutputBytes returns no OPC_DANGLING_REL findings whose path
 // points into ppt/notesSlides/.
 func TestGenerate_ExcludeTemplateSlides_NoOrphanNotesRels(t *testing.T) {
+	// No shipped template carries notes slides, so each package is a deck
+	// rendered with speaker notes on four slides.
 	templates := []string{
-		"abstract.pptx",
-		"modern.pptx",
+		"midnight-blue",
+		"atlas-multimaster",
 	}
 
 	for _, name := range templates {
 		t.Run(name, func(t *testing.T) {
-			templatePath := filepath.Join("..", "..", "templates", name)
-			if _, err := os.Stat(templatePath); os.IsNotExist(err) {
-				t.Skipf("template %s not found at %s", name, templatePath)
-			}
+			templatePath := deckWithSpeakerNotes(t, name, 4)
 
 			tmpDir := t.TempDir()
 			outputPath := filepath.Join(tmpDir, "out.pptx")

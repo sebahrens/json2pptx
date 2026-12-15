@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// A modern MCP client receives structuredContent for the complete result and
+// A current-protocol MCP client receives structuredContent for the complete result and
 // this small text synopsis for hosts that still display only content blocks.
 const maxMCPTextSummaryBytes = 1024
 

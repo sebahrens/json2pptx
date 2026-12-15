@@ -571,7 +571,7 @@ func recommendVisualEvalCases(t *testing.T) []struct {
 // recommendVisualEvalTemplates are the templates the evaluation renders on:
 // two tracked ones, plus the local p-style template when it is present.
 func recommendVisualEvalTemplates() []string {
-	out := []string{"midnight-blue", "forest-green"}
+	out := []string{"midnight-blue", "warm-coral"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		out = append(out, "p-style")
 	}
@@ -813,7 +813,7 @@ func assertSupportingRecipeContract(t *testing.T, c patterns.VisualCandidate) {
 	}
 }
 func TestSpectrumRecommendationHasRunnableSupportingArgument(t *testing.T) {
-	for _, templateName := range []string{"midnight-blue", "abstract", "warm-coral"} {
+	for _, templateName := range []string{"midnight-blue", "studio-rail", "warm-coral"} {
 		t.Run(templateName, func(t *testing.T) {
 			rec := patterns.RecommendVisualResult{Candidates: []patterns.VisualCandidate{{Category: patterns.VisualCategoryPattern, Name: "spectrum"}}}
 			attachVisualRecipes(&rec, templateName)

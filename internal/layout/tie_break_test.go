@@ -58,13 +58,13 @@ func TestScoreTieBreakPrefersMatchingRole(t *testing.T) {
 		slide    types.SlideType
 		want     string
 	}{
-		{"blue-corporate", types.SlideTypeContent, "slideLayout2"},
-		{"blue-corporate", types.SlideTypeSection, "slideLayout3"},
-		{"modern-template", types.SlideTypeSection, "slideLayout2"},
-		{"modern-yellow", types.SlideTypeContent, "slideLayout3"},
-		{"modern-yellow", types.SlideTypeSection, "slideLayout2"},
-		{"modern", types.SlideTypeSection, "slideLayout5"},
-		{"modern", types.SlideTypeImage, "slideLayout2"},
+		{"midnight-blue", types.SlideTypeContent, "slideLayout2"},
+		{"midnight-blue", types.SlideTypeSection, "slideLayout4"},
+		{"midnight-blue", types.SlideTypeImage, "slideLayout2"},
+		{"warm-coral", types.SlideTypeContent, "slideLayout2"},
+		{"warm-coral", types.SlideTypeSection, "slideLayout4"},
+		{"atlas-multimaster", types.SlideTypeSection, "slideLayout4"},
+		{"atlas-multimaster", types.SlideTypeImage, "slideLayout19"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.template+"/"+string(tc.slide), func(t *testing.T) {
@@ -172,9 +172,9 @@ func checkLayoutExpectations(t *testing.T, entries []layoutExpectation) []string
 // An expectation is keyed by sha256: it holds for the template that has it,
 // reports a different layout, and a hash no template has is stale.
 func TestLayoutExpectationsAreKeyedBySHA256(t *testing.T) {
-	path := testutil.TemplatePath("blue-corporate")
+	path := testutil.TemplatePath("midnight-blue")
 	sha := testutil.FileSHA256(t, path)
-	ok := layoutExpectation{Template: "blue-corporate.pptx", SHA256: sha, SlideType: "content", LayoutID: "slideLayout2"}
+	ok := layoutExpectation{Template: "midnight-blue.pptx", SHA256: sha, SlideType: "content", LayoutID: "slideLayout2"}
 	if p := checkLayoutExpectations(t, []layoutExpectation{ok}); len(p) != 0 {
 		t.Fatalf("a true expectation reported: %v", p)
 	}

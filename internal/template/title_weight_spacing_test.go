@@ -1,18 +1,45 @@
 package template
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// go-slide-creator-b7qqg.13: blue-corporate's title inherits spc="300" from the
-// Blank + Title layout lstStyle, which widens every line, so the measured title
-// band needs it. The master titleStyle's b="1" does NOT reach the render: the
-// layout's level 1 declares a defRPr and the generator writes b="0" over it
-// (stripLstStyleBold), so the measured weight is regular (go-slide-creator-7iznd).
+// go-slide-creator-b7qqg.13: a title that inherits spc="300" from the Blank +
+// Title layout lstStyle widens every line, so the measured title band needs it.
+// The master titleStyle's b="1" does NOT reach the render: the layout's level 1
+// declares a defRPr and the generator writes b="0" over it (stripLstStyleBold),
+// so the measured weight is regular (go-slide-creator-7iznd). No shipped
+// template combines the two, so a copy of midnight-blue is given a bold master
+// title style and a letter-spaced Blank + Title layout.
 func TestTitlePlaceholderInheritsBoldAndLetterSpacing(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/blue-corporate.pptx")
+	src, err := os.ReadFile("../../templates/midnight-blue.pptx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := rewriteZipEntry(t, src, "ppt/slideMasters/slideMaster1.xml", func(xml string) string {
+		const plain = `<a:defRPr sz="4400" kern="1200"><a:solidFill><a:schemeClr val="dk2"/>`
+		if strings.Count(xml, plain) != 1 {
+			t.Fatal("native master title style changed")
+		}
+		return strings.Replace(xml, plain, `<a:defRPr sz="4400" b="1" kern="1200"><a:solidFill><a:schemeClr val="dk2"/>`, 1)
+	})
+	data = rewriteZipEntry(t, data, "ppt/slideLayouts/slideLayout7.xml", func(xml string) string {
+		const plain = `<p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>`
+		if strings.Count(xml, plain) != 1 {
+			t.Fatal("native Blank + Title title changed")
+		}
+		return strings.Replace(xml, plain, `<p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr spc="300"/></a:lvl1pPr></a:lstStyle>`, 1)
+	})
+	path := filepath.Join(t.TempDir(), "spaced-title.pptx")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reader, err := OpenTemplate(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +62,7 @@ func TestTitlePlaceholderInheritsBoldAndLetterSpacing(t *testing.T) {
 			return
 		}
 	}
-	t.Fatal("blue-corporate Blank + Title title placeholder not found")
+	t.Fatal("Blank + Title title placeholder not found")
 }
 
 func TestInheritedFromLevelPropsReadsBoldAndSpc(t *testing.T) {

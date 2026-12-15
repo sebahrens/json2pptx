@@ -129,7 +129,7 @@ func splitRegionBoxes(t *testing.T, boxes []regionBox, headings ...string) (head
 // text grows into free height before another shrinks, and each heading sits
 // tight to the text it names (go-slide-creator-6u6ht).
 func TestRegionsTextRowsShareOneSizeAndSplitByNeed(t *testing.T) {
-	for _, template := range []string{"modern-template", "midnight-blue"} {
+	for _, template := range []string{"midnight-blue", "warm-coral"} {
 		t.Run(template, func(t *testing.T) {
 			xml := renderRegionsSlideXML(t, regionsTextRows(template))
 			heads, bodies := splitRegionBoxes(t, regionBoxes(xml), "The time to act", "Three plays", "Executing successfully")

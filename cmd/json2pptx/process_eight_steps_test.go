@@ -55,7 +55,7 @@ func eightStepProcessSlides(t *testing.T) []any {
 // when it is there).
 func TestEightStepProcessValidatesCleanOnOneSlide(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	templates := []string{"modern", "midnight-blue"}
+	templates := []string{"warm-coral", "midnight-blue"}
 	if !testing.Short() {
 		templates = shippedTemplateNames(t)
 	}

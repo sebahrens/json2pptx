@@ -14,7 +14,7 @@ import (
 // go-slide-creator-v74wv: narrow-region builders broke single words mid-word
 // with no finding — a pyramid apex in a compose column ("Stra / teg / y"), a
 // native value chain at 70% ("Inboun / d", "Sourcin / g") and timeline-
-// horizontal in a 33% column ("Desig / n", "Octob / er" on modern-yellow).
+// horizontal in a 33% column ("Desig / n", "Octob / er" on a template with a wide face).
 
 func narrowRegionSlide(title string, segments ...any) map[string]any {
 	return map[string]any{
@@ -62,7 +62,7 @@ func narrowRegionValueChain() map[string]any {
 }
 
 func narrowRegionTemplates() []string {
-	tpls := []string{"midnight-blue", "modern-yellow"}
+	tpls := []string{"midnight-blue", "warm-coral"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		tpls = append(tpls, "p-style")
 	}

@@ -22,8 +22,14 @@ var accentFillRE = regexp.MustCompile(`<a:solidFill><a:schemeClr val="accent[1-6
 // template, including the ignored local p-style fixture when present.
 func TestGenerateTableUsesTemplateDefaultStyle(t *testing.T) {
 	changedDefaults := 0
-	for _, templatePath := range testutil.TestTemplatePaths() {
+	// No shipped template changes the default, so portable fixtures do:
+	// one whose default is a real definition, one whose default is missing.
+	paths := append(testutil.TestTemplatePaths(), testutil.TableStyleTemplate(t, true), testutil.TableStyleTemplate(t, false))
+	for i, templatePath := range paths {
 		name := filepath.Base(templatePath)
+		if i >= len(paths)-2 {
+			name = map[bool]string{true: "fixture-defined", false: "fixture-undefined"}[i == len(paths)-2]
+		}
 		t.Run(name, func(t *testing.T) {
 			layoutID, wantGUID, defined := tableTestLayoutAndDefaultStyle(t, templatePath)
 			if wantGUID != types.DefaultTableStyleID {
@@ -86,7 +92,7 @@ func TestTemplateDefaultWithoutDefinitionRendersStyledHeader(t *testing.T) {
 		t.Skip("pixel comparison requires LibreOffice")
 	}
 	testutil.RequireRenderTools(t)
-	for _, name := range []string{"forest-green", "midnight-blue", "modern-yellow", "warm-coral"} {
+	for _, name := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"} {
 		t.Run(name, func(t *testing.T) {
 			templatePath := filepath.Join(testutil.TemplatesDir(), name+".pptx")
 			layoutID, _, defined := tableTestLayoutAndDefaultStyle(t, templatePath)
@@ -175,11 +181,11 @@ func longestRuleRun(img image.Image) int {
 }
 
 func TestGenerateExplicitStylePreservesTemplateDefinition(t *testing.T) {
-	templatePath := filepath.Join(testutil.TemplatesDir(), "modern-template.pptx")
-	// modern-template's default is a bare grid; its Medium Style 2 is a real
-	// definition with a header row.
+	// No shipped template defines a table style, so the fixture's default is a
+	// real definition with a header row.
+	templatePath := testutil.TableStyleTemplate(t, true)
 	layoutID, _, _ := tableTestLayoutAndDefaultStyle(t, templatePath)
-	guid := "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"
+	guid := testutil.BrandTableStyleID
 	spec := tableTestSpec("")
 	spec.Style.StyleID = guid
 	output := filepath.Join(t.TempDir(), "explicit-style.pptx")

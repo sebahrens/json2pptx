@@ -36,7 +36,7 @@ func textClaimedShapes(shapes []shapeXML, content []ContentItem, layoutID string
 //
 // Nine of ten shipped templates have no picture placeholder, so an image
 // authored as placeholder_id "image" would be CONTENT_DROPPED on any of
-// them; on modern the reverse ("body" on a picture-only layout) fails the
+// them; on a picture-only layout the reverse ("body" on a picture-only layout) fails the
 // same way without this fallback (go-slide-creator-f0l85).
 func imageFallbackShape(shapes []shapeXML, textClaims, visualClaims map[int]int) (int, bool) {
 	free := func(i int) bool {

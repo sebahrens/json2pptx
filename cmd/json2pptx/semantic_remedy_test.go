@@ -29,14 +29,14 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": decodeSpecObject(t, optionMatrixTightSpec)}))
 	f := findingAt(t, env, "BODY_TOO_LONG", "/slides/1")
-	// On modern-template the cheapest line whose removal clears it is the
-	// second option's detail, which wraps in that template's wider face even
-	// in the widest option column (go-slide-creator-dwha2).
+	// On the spec's template the cheapest line whose removal clears it is the
+	// second option's detail, which wraps in that template's face even in the
+	// widest option column (go-slide-creator-dwha2).
 	want := []any{map[string]any{"op": "remove", "path": "/slides/1/options/1/detail"}}
 	if got := patchOf(t, f.NextToolCall); !f.PatchVerified || fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("patch %v verified=%v, want the verified removal of one option's detail", got, f.PatchVerified)
 	}
-	if !strings.Contains(f.Message, "verified fix: removing /slides/1/options/1/detail (55 characters) clears this") {
+	if !strings.Contains(f.Message, "verified fix: removing /slides/1/options/1/detail (60 characters) clears this") {
 		t.Errorf("the message does not name the cut: %s", f.Message)
 	}
 	if text, quoted := f.Evidence["text"]; quoted {
@@ -95,7 +95,7 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 }
 
 // go-slide-creator-vg73u: five options with a detail each were refused on
-// modern-template with the instruction to shorten "RECOMMENDED", a badge the
+// a short template with the instruction to shorten "RECOMMENDED", a badge the
 // layout writes. The finding says whose text it is and what controls it.
 func TestRefusalNamesTextTheLayoutWrote(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
@@ -106,7 +106,7 @@ func TestRefusalNamesTextTheLayoutWrote(t *testing.T) {
 	spec := map[string]any{"meta": map[string]any{"title": "Probe"}, "slides": []any{map[string]any{
 		"kind": "decision", "title": "We recommend option two for the programme", "options": options, "recommendation": "Take option two.",
 	}}}
-	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "modern-template"}))
+	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "harbor-artwork"}))
 	// Inherited shrink now names its authored cause instead of the affected
 	// badge. The integration finding must offer that verified repair.
 	causal := false

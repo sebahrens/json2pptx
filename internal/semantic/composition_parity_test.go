@@ -90,7 +90,7 @@ func processOverrideSpec(override map[string]any, descriptions []string) *DeckSp
 	for k, v := range override {
 		body[k] = v
 	}
-	return &DeckSpec{Meta: DeckMeta{Title: "D", Template: "modern"}, Slides: []SlideSpec{{Kind: KindProcess, Body: body}}}
+	return &DeckSpec{Meta: DeckMeta{Title: "D", Template: "midnight-blue"}, Slides: []SlideSpec{{Kind: KindProcess, Body: body}}}
 }
 
 var (

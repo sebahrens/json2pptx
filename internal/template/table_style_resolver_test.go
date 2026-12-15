@@ -2,18 +2,21 @@ package template
 
 import (
 	"archive/zip"
-	"github.com/sebahrens/json2pptx/internal/testutil"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestBorrowOpenZIPCloseLeavesOwnerOpen(t *testing.T) {
-	z, err := zip.OpenReader("../../templates/modern-template.pptx")
+	z, err := zip.OpenReader("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer z.Close()
-	reader := BorrowOpenZIP("../../templates/modern-template.pptx", z)
+	reader := BorrowOpenZIP("../../templates/midnight-blue.pptx", z)
 	if got := reader.ResolveTableStyleID(TemplateDefaultSentinel); got == "" {
 		t.Fatal("borrowed reader did not resolve template style")
 	}
@@ -29,7 +32,7 @@ func TestBorrowOpenZIPCloseLeavesOwnerOpen(t *testing.T) {
 }
 
 func TestResolveTableStyleID_Empty(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/modern-template.pptx")
+	reader, err := OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatalf("OpenTemplate: %v", err)
 	}
@@ -43,7 +46,7 @@ func TestResolveTableStyleID_Empty(t *testing.T) {
 }
 
 func TestResolveTableStyleID_ExplicitGUID(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/modern-template.pptx")
+	reader, err := OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatalf("OpenTemplate: %v", err)
 	}
@@ -57,7 +60,7 @@ func TestResolveTableStyleID_ExplicitGUID(t *testing.T) {
 }
 
 func TestResolveTableStyleID_UnknownGUID(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/modern-template.pptx")
+	reader, err := OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatalf("OpenTemplate: %v", err)
 	}
@@ -71,7 +74,7 @@ func TestResolveTableStyleID_UnknownGUID(t *testing.T) {
 }
 
 func TestResolveTableStyleID_TemplateDefault(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/modern-template.pptx")
+	reader, err := OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatalf("OpenTemplate: %v", err)
 	}
@@ -90,7 +93,7 @@ func TestResolveTableStyleID_TemplateDefault(t *testing.T) {
 
 func TestResolveTableStyleID_Stable(t *testing.T) {
 	// Resolution must be deterministic across 100 calls.
-	reader, err := OpenTemplate("../../templates/modern-template.pptx")
+	reader, err := OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatalf("OpenTemplate: %v", err)
 	}
@@ -105,20 +108,43 @@ func TestResolveTableStyleID_Stable(t *testing.T) {
 	}
 }
 
+// twoDeclaredStylesTemplate copies midnight-blue with a tableStyles.xml that
+// declares two styles, the first the default and carrying formatting rules:
+// the shipped templates declare only an empty default stub.
+func twoDeclaredStylesTemplate(t *testing.T) string {
+	t.Helper()
+	src, err := os.ReadFile("../../templates/midnight-blue.pptx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const styles = `<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}">` +
+		`<a:tblStyle styleId="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}" styleName="Medium Style 2 - Accent 1"><a:firstRow><a:tcTxStyle b="on"/></a:firstRow></a:tblStyle>` +
+		`<a:tblStyle styleId="{5940675A-B579-460E-94D1-54222C63F5DA}" styleName="No Style, Table Grid"><a:wholeTbl><a:tcTxStyle/></a:wholeTbl></a:tblStyle>` +
+		`</a:tblStyleLst>`
+	path := filepath.Join(t.TempDir(), "two-styles.pptx")
+	data := rewriteZipEntry(t, src, "ppt/tableStyles.xml", func(string) string { return styles })
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
 func TestHasTableStyleDefinition(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		want bool
-	}{
-		{name: "forest-green", want: false},
-		{name: "midnight-blue", want: false},
-		{name: "modern-yellow", want: false},
-		{name: "warm-coral", want: false},
-		{name: "modern-template", want: true},
-		{name: "blue-corporate", want: true},
-	} {
+	declared := twoDeclaredStylesTemplate(t)
+	cases := []struct {
+		name, path string
+		want       bool
+	}{{name: "two declared styles", path: declared, want: true}}
+	for _, name := range testutil.AllBuiltinTemplateNames() {
+		// Every shipped template declares an empty default stub only.
+		cases = append(cases, struct {
+			name, path string
+			want       bool
+		}{name: name, path: "../../templates/" + name + ".pptx", want: false})
+	}
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			reader, err := OpenTemplate("../../templates/" + tc.name + ".pptx")
+			reader, err := OpenTemplate(tc.path)
 			if err != nil {
 				t.Fatal(err)
 			}

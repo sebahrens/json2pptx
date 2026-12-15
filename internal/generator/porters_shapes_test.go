@@ -373,8 +373,8 @@ func TestPorterIntensityColor_ThemeLightnessOrdering(t *testing.T) {
 	white := svggen.MustParseColor("#FFFFFF")
 	black := svggen.MustParseColor("#000000")
 	for name, hex := range map[string]string{
-		"forest-green": "#2E7D32", "midnight-blue": "#2E5090",
-		"modern-template": "#B5485A", "warm-coral": "#E64A19",
+		"studio-rail": "#1F7A78", "midnight-blue": "#2E5090", "harbor-artwork": "#0B7A9E",
+		"atlas-multimaster": "#0B5CAD", "warm-coral": "#E64A19",
 	} {
 		t.Run(name, func(t *testing.T) {
 			base := svggen.MustParseColor(hex)

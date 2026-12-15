@@ -1,6 +1,6 @@
 {
   "about": "e-revise E15: option-matrix column headers render at two font sizes while the score stayed 100. Slide 1 carries the long criteria of the journey and slide 2 the same matrix with labels that fit; both are good since the header row holds a wrapped label. Slide 3 is a hand-built grid whose header row does not.",
-  "template": "modern-yellow",
+  "template": "midnight-blue",
   "labels": {
     "1": {"label": "good"},
     "2": {"label": "good"},

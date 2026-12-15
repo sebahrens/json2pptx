@@ -35,7 +35,7 @@ func TestProse2ColPresentationScaleOutcome(t *testing.T) {
 	t.Parallel()
 	sparse := `[{"heading":"What changed","paragraphs":["Demand has shifted toward managed services."]},{"heading":"What follows","paragraphs":["Build delivery capacity before adding new markets."]}]`
 	full := `[{"heading":"What changed","paragraphs":["Demand has shifted toward managed services across every region we serve, led by the largest accounts.","Renewal rates for the managed tier now exceed the product tier by nine points.","Three competitors have announced similar bundles for the coming year."]},{"heading":"What follows","paragraphs":["Build delivery capacity before adding new markets, starting with the two regions that carry most of the demand.","Hire the first twelve engineers this quarter and move the pricing review forward.","Report progress against the renewal target at every monthly review."]}]`
-	for _, tpl := range []string{"midnight-blue", "modern-template"} {
+	for _, tpl := range []string{"midnight-blue", "warm-coral"} {
 		if got := prose2ColFindings(t, tpl, sparse); !strings.Contains(got, "SLIDE_UNDERUSED") {
 			t.Errorf("%s: two sentences cover a fifth of the slide at any size; the underused finding must stay", tpl)
 		}

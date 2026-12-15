@@ -10,9 +10,9 @@ import (
 )
 
 // loneRowTemplates are the templates the lone-row tests measure:
-// modern-template has the shortest content area, p-style (local, optional)
+// harbor-artwork has the shortest content area, p-style (local, optional)
 // the tallest.
-var loneRowTemplates = []string{"modern-template", "midnight-blue", "p-style"}
+var loneRowTemplates = []string{"harbor-artwork", "midnight-blue", "p-style"}
 
 const loneKPIValues = `[{"big":"$4.2M","small":"Annual revenue"},{"big":"98.7%","small":"Uptime SLA"},{"big":"1,247","small":"Active users"},{"big":"+12%","small":"Growth"},{"big":"42","small":"NPS"},{"big":"3.1x","small":"LTV / CAC"}]`
 

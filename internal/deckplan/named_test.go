@@ -295,11 +295,11 @@ func TestDeckSpecTitleIsNeverAnEllipsisedFragment(t *testing.T) {
 }
 
 func TestTemplateOnConstraint(t *testing.T) {
-	cleaned, cs := parseConstraints("Proposal. 10–12 slides on `p-style` when `$REPO/templates/p-style.pptx` exists, otherwise `blue-corporate`. Facts: revenue EUR 212M.")
+	cleaned, cs := parseConstraints("Proposal. 10–12 slides on `p-style` when `$REPO/templates/p-style.pptx` exists, otherwise `warm-coral`. Facts: revenue EUR 212M.")
 	if got := constraintValue(cs, ConstraintTemplate); got != "p-style" {
 		t.Errorf("template constraint = %q from %+v", got, cs)
 	}
-	if strings.Contains(cleaned, "p-style") || strings.Contains(cleaned, "blue-corporate") {
+	if strings.Contains(cleaned, "p-style") || strings.Contains(cleaned, "warm-coral") {
 		t.Errorf("template instruction left in the brief: %q", cleaned)
 	}
 	cleaned, cs = parseConstraints("Proposal. 10–12 slides on `midnight-blue`. Facts: revenue EUR 212M.")

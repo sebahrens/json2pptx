@@ -269,7 +269,7 @@ func TestLooksLikeTemplatePath(t *testing.T) {
 			t.Errorf("looksLikeTemplatePath(%q) = false, want true", p)
 		}
 	}
-	for _, n := range []string{"midnight-blue", "warm-coral", "modern-template", ""} {
+	for _, n := range []string{"midnight-blue", "warm-coral", "studio-rail", ""} {
 		if looksLikeTemplatePath(n) {
 			t.Errorf("looksLikeTemplatePath(%q) = true, want false", n)
 		}

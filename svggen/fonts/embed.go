@@ -14,7 +14,7 @@ var LiberationSansRegular []byte
 //go:embed LiberationSans-Bold.ttf
 var LiberationSansBold []byte
 
-// Lora is the original, unmodified native modern-template title family.
+// Lora is the original, unmodified native title family of the designer templates.
 // Upstream: cyrealtype/Lora-Cyrillic at 2d53b449b60e185b39f671b44fded83e0910ad30.
 // Copyright and SIL Open Font License are retained in Lora-OFL.txt and font metadata.
 //
@@ -24,7 +24,7 @@ var LoraRegular []byte
 //go:embed Lora-Bold.ttf
 var LoraBold []byte
 
-// Original native modern-template body family, pinned Google Fonts snapshot
+// Original native body family of the designer templates, pinned Google Fonts snapshot
 // 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5. The Light weight and original
 // Regular/Italic family metadata are retained; see Poppins-OFL.txt.
 //

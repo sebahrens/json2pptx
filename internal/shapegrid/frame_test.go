@@ -19,7 +19,7 @@ func TestFrameScaleForDerivation(t *testing.T) {
 		wantBody bool
 	}{
 		{"standard", 13.333, 7.5, 20, 1, 1, true, false},
-		{"business-template 14.7in", 14.7, 8.27, 32, 1, 1, true, false},
+		{"oversized 14.7in", 14.7, 8.27, 32, 1, 1, true, false},
 		{"20in export, body 14", 20, 11.25, 14, 1.49, 1.51, false, false},
 		{"20in export, body 28", 20, 11.25, 28, 1.5, 1.9, false, true},
 		{"no body falls back to height/540", 26.67, 15, 0, 1.99, 2.01, false, false},
@@ -42,7 +42,7 @@ func TestFrameScaleForDerivation(t *testing.T) {
 }
 
 func TestFrameScaleIsOneForShippedSizes(t *testing.T) {
-	// 13.33x7.5 (eight shipped templates) and 14.7x8.27 (business-template).
+	// 13.33x7.5 (every shipped template) and 14.7x8.27 (an oversized canvas).
 	// A 10x5.63in page is a smaller canvas and takes the scale (0o55f).
 	for _, s := range [][2]int64{{12192000, 6858000}, {13439775, 7559675}, {9144000, 6858000}} {
 		if k := FrameScaleFor(s[0], s[1], 20); k != 1 {

@@ -17,7 +17,7 @@ func TestCanvasScaleFor(t *testing.T) {
 		{"13.33in rounding", 12188952, 6858000, 1},
 		{"4:3 at the standard height", 9144000, 6858000, 1},
 		{"unknown", 0, 0, 1},
-		{"business-template 14.7 x 8.3in", 13442950, 7561263, 7561263.0 / float64(DefaultSlideHeightEMU)},
+		{"oversized 14.7 x 8.3in", 13442950, 7561263, 7561263.0 / float64(DefaultSlideHeightEMU)},
 		{"outsized", 4 * DefaultSlideWidthEMU, 4 * DefaultSlideHeightEMU, canvasScaleMax},
 	} {
 		if got := CanvasScaleFor(tc.w, tc.h); got < tc.want-1e-9 || got > tc.want+1e-9 {

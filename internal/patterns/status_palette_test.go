@@ -50,8 +50,8 @@ func TestStatusPaletteContrast(t *testing.T) {
 			}
 		}
 	}
-	if checked < 9 {
-		t.Errorf("measured %d templates, want the nine shipped ones", checked)
+	if checked < 5 {
+		t.Errorf("measured %d templates, want the five shipped ones", checked)
 	}
 }
 

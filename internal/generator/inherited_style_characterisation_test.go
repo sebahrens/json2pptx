@@ -32,8 +32,7 @@ import (
 // without touching the goldens.
 
 var shippedStyleTemplates = []string{
-	"abstract", "blue-corporate", "business-template", "forest-green",
-	"midnight-blue", "modern", "modern-template", "modern-yellow", "warm-coral",
+	"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork",
 }
 
 func TestInheritedTextStyleGoldens(t *testing.T) {

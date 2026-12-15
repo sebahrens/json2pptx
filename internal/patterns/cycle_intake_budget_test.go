@@ -67,7 +67,7 @@ func cycleIntakeClean(ctx ExpandContext, v *CycleIntakeValues, ovr *CycleIntakeO
 
 // The documented budgets per (intake, loop) combination. Text inside them is
 // laid out side by side at 12pt or above with every row as tall as its text
-// needs, on the smallest shipped content area (abstract, 687 x 294pt) and the
+// needs, on the 687 x 294pt stress area (shorter than any shipped content layout) and the
 // larger ones, in both loop styles.
 func TestCycleIntakeMeasuredBudgets(t *testing.T) {
 	p := &cycleIntake{}
@@ -126,16 +126,16 @@ func TestCycleIntakeEightPhaseDescriptionsNeedHeight(t *testing.T) {
 		t.Fatal(err)
 	}
 	if lay.list.showDesc {
-		t.Fatal("abstract: eight list rows with descriptions should not fit 294pt")
+		t.Fatal("stress: eight list rows with descriptions should not fit 294pt")
 	}
 	for i, row := range lay.list.rows {
 		if row.capped {
-			t.Errorf("abstract: loop[%d] label row is capped once the descriptions are left off", i)
+			t.Errorf("stress: loop[%d] label row is capped once the descriptions are left off", i)
 		}
 	}
 	w := p.PostExpandWarnings(areaCtx(687, 294), v, nil)
 	if len(w) != 1 || !strings.HasPrefix(w[0], ErrCodeBodyTooLong) || !strings.Contains(w[0], "loop[].description is left off") {
-		t.Errorf("abstract warnings = %v", w)
+		t.Errorf("stress warnings = %v", w)
 	}
 	for _, body := range cycleRingBodies[1:] {
 		if ok, why := cycleIntakeClean(areaCtx(body.w, body.h), v, &CycleIntakeOverrides{}); !ok {

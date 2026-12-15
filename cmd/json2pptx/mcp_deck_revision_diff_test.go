@@ -22,13 +22,13 @@ func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
 	id := validate(map[string]any{"spec": unpinned, "template": "midnight-blue"}).DeckID
 	// Revision 2 is validated on another template for that call; revision 3
 	// is back on the template the deck is bound to.
-	validate(map[string]any{"deck_id": id, "template": "forest-green", "patch": retitle("Costs fell 9%")})
+	validate(map[string]any{"deck_id": id, "template": "warm-coral", "patch": retitle("Costs fell 9%")})
 	validate(map[string]any{"deck_id": id, "patch": retitle("Costs fell 10%")})
 	h, _ := mc.deckHandles.Load(id)
 	if h.Template != "midnight-blue" || len(h.Revisions) != 3 {
 		t.Fatalf("handle: template=%q revisions=%d, want midnight-blue and 3", h.Template, len(h.Revisions))
 	}
-	for i, want := range []string{"midnight-blue", "forest-green", "midnight-blue"} {
+	for i, want := range []string{"midnight-blue", "warm-coral", "midnight-blue"} {
 		if got := h.Revisions[i].Template; got != want {
 			t.Errorf("revision %d records template %q, want %q", i+1, got, want)
 		}
@@ -38,8 +38,8 @@ func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
 		read, summary string
 		restyled      bool
 	}{
-		{"diff:1..2", "(template midnight-blue → forest-green)", true},
-		{"diff:2..3", "(template forest-green → midnight-blue)", true},
+		{"diff:1..2", "(template midnight-blue → warm-coral)", true},
+		{"diff:2..3", "(template warm-coral → midnight-blue)", true},
 		{"diff:1..3", "", false},
 	} {
 		got := validate(map[string]any{"deck_id": id, "read": tc.read})
@@ -63,11 +63,11 @@ func TestDeckRevisionDiffShowsATemplateArgumentChange(t *testing.T) {
 	}
 
 	// A later call on the same revision moves the record with it: revision 3
-	// is rendered on forest-green, so against revision 2 it is not
+	// is rendered on warm-coral, so against revision 2 it is not
 	// restyled.
-	validate(map[string]any{"deck_id": id, "template": "forest-green"})
+	validate(map[string]any{"deck_id": id, "template": "warm-coral"})
 	if got := validate(map[string]any{"deck_id": id, "read": "diff:2..3"}); changeOf(got.Diff.Changes, "s1") != "" || strings.Contains(got.Summary, "(template ") {
-		t.Errorf("diff:2..3 after re-validating revision 3 on forest-green: %+v %q", got.Diff.Changes, got.Summary)
+		t.Errorf("diff:2..3 after re-validating revision 3 on warm-coral: %+v %q", got.Diff.Changes, got.Summary)
 	}
 }
 

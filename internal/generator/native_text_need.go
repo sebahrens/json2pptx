@@ -105,7 +105,7 @@ func (b *nativeFitBudget) apply(f *patterns.FitFinding, diagramType string) {
 // Cutting native diagram cells by fixed ratios (a BMC top row of 60%, SWOT
 // headers of 18%, Porter's peripheral boxes of 25%) and letting the stored
 // autofit shrink whatever does not fit fails on a short content area
-// (abstract, modern): the shrink reaches 20-60%, four BMC bullets written at
+// (about 270pt tall): the shrink reaches 20-60%, four BMC bullets written at
 // 10pt and stored at 2pt, which generation correctly refuses. The layouts
 // below measure each cell's text with the writer's own estimator and hand the
 // space to the cells that need it, before any shrink is stored.
@@ -155,7 +155,7 @@ func nativeTextNeedEMU(tb pptx.TextBody, width, limit int64) int64 {
 // line that fits its box by a hair in the writer's measure wraps in a renderer
 // whose face runs wider — LibreOffice draws Segoe UI as Verdana — and the box
 // sized for three lines then holds four: LibreOffice shrank the one BMC cell
-// on modern-template whose longest bullet filled 98% of its line. The writer
+// on a template whose longest bullet filled 98% of its line. The writer
 // still measures the full width, so the room is never stored as a shrink.
 func nativeTextNeedAtMarginEMU(tb pptx.TextBody, width, limit int64) int64 {
 	return nativeTextNeed(tb, width, limit, true)

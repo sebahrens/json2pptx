@@ -24,7 +24,7 @@ func kpiParagraphsOf(t *testing.T, text json.RawMessage) []string {
 	return out
 }
 
-// A comparator floated under its card: six KPIs on modern-template wrap their
+// A comparator floated under its card: six KPIs on a narrow template wrap their
 // captions to two to four lines, every card was padded to the longest caption
 // so the annotation lines shared a baseline, and the one comparator in the row
 // ("SLA is 6 am") was written two blank lines below its two-line caption. In a

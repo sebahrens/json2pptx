@@ -281,10 +281,11 @@ func TestResolveFooterPositions_PartialChrome(t *testing.T) {
 	}
 }
 
-func TestBlueCorporateGeneratesLeftFooter(t *testing.T) {
-	output := filepath.Join(t.TempDir(), "blue-corporate-footer.pptx")
+func TestDatelessTemplateGeneratesLeftFooter(t *testing.T) {
+	templatePath := withoutDatePlaceholder(t, "harbor-artwork")
+	output := filepath.Join(t.TempDir(), "dateless-footer.pptx")
 	_, err := Generate(context.Background(), GenerationRequest{
-		TemplatePath:          "../../templates/blue-corporate.pptx",
+		TemplatePath:          templatePath,
 		OutputPath:            output,
 		ExcludeTemplateSlides: true,
 		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
@@ -293,7 +294,7 @@ func TestBlueCorporateGeneratesLeftFooter(t *testing.T) {
 		Footer: &FooterConfig{Enabled: true, LeftText: "Confidential - 22 Sep 2026"},
 	})
 	if err != nil {
-		t.Fatalf("generate blue-corporate: %v", err)
+		t.Fatalf("generate dateless template: %v", err)
 	}
 	data := testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml")
 	for _, want := range []string{"Footer Left", "Confidential - 22 Sep 2026", "Footer Right"} {
@@ -321,7 +322,7 @@ func TestBlueCorporateGeneratesLeftFooter(t *testing.T) {
 	if left.Offset.X+left.Extent.CX > right.Offset.X {
 		t.Errorf("left footer overlaps page number: left=%+v right=%+v", left, right)
 	}
-	layoutData := testutil.ReadZipEntry(t, "../../templates/blue-corporate.pptx", "ppt/slideLayouts/slideLayout2.xml")
+	layoutData := testutil.ReadZipEntry(t, templatePath, "ppt/slideLayouts/slideLayout2.xml")
 	obstacles, err := parseFooterObstacles(layoutData, 12192000, 6858000)
 	if err != nil {
 		t.Fatal(err)

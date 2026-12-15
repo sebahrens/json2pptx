@@ -19,7 +19,7 @@ import (
 // the drafted fields (keeping the arrangement and shares), and the slide
 // validates with no blocking finding on every shipped template — and on the
 // local p-style when present. A stat drafted under a timeline must not get
-// 40% of a modern stack and shrink below the 12pt floor.
+// 40% of a short stack and shrink below the 12pt floor.
 //
 // A chart stacked above a band holding a timeline cannot get the height its
 // axis and value labels need on most templates: it was drawn ~70pt tall with
@@ -44,10 +44,10 @@ func TestPlanDeckRegionsDraftsValidateOnEveryTemplate(t *testing.T) {
 	assertPlanDeckRegionsDraftsValidate(t, tpls)
 }
 
-// planDeckRegionsShortTemplates are the templates of the short run: modern,
-// on whose stack the drafted stat shrank below the floor, and midnight-blue,
-// one of the full-coverage templates.
-var planDeckRegionsShortTemplates = []string{"midnight-blue", "modern"}
+// planDeckRegionsShortTemplates are the templates of the short run: warm-coral,
+// a light template whose stack is short, and midnight-blue, the default
+// full-coverage template.
+var planDeckRegionsShortTemplates = []string{"midnight-blue", "warm-coral"}
 
 // assertPlanDeckRegionsDraftsValidate drafts each regions brief in both
 // formats and validates the filled draft on each of tpls.
@@ -90,7 +90,7 @@ func assertPlanDeckRegionsDraftsValidate(t *testing.T, tpls []string) {
 	for name, layout := range briefs {
 		brief := "Create a two-slide executive review. Slide 1 is the title. Slide 2 must divide the canvas into regions: " + layout + "."
 		for _, format := range []string{"deckspec", "raw"} {
-			res := mustCall(t, mc.handlePlanDeck, map[string]any{"brief": brief, "slide_budget": float64(3), "format": format, "template": "modern"})
+			res := mustCall(t, mc.handlePlanDeck, map[string]any{"brief": brief, "slide_budget": float64(3), "format": format, "template": "midnight-blue"})
 			if res.IsError {
 				t.Fatalf("%s/%s: plan_deck: %s", name, format, textContent(res))
 			}

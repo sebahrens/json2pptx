@@ -29,7 +29,7 @@ func chromeSwapPath(slideIndex int) string {
 //
 // Deck chrome — the footer line and the page number — is injected as literal
 // <a:schemeClr val="tx1"/>, which is wrong for a layout that inverts its color
-// map: modern-template's section divider paints its background with tx1 under
+// map: a designer template's section divider paints its background with tx1 under
 // <a:overrideClrMapping tx1="lt1" .../>, so background and chrome would both
 // resolve to lt1. The layout's override is therefore applied wherever a scheme
 // color is resolved, and the chrome color is chosen (and contrast-checked)

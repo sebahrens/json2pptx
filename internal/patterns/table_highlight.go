@@ -821,7 +821,7 @@ const thHeaderRenderSlack = shapegrid.RenderFaceSlack
 // the measured face goes wrong: "Commercial traction" is one line in the
 // stand-in for a wide template face, the renderer wraps it in a box one line
 // tall and shrinks that label alone, so the header reads at two sizes
-// (modern-yellow, abstract, blue-corporate). Measured at the width the
+// (a substituted Segoe UI or Tenorite face). Measured at the width the
 // renderer may leave, such a label counts as two lines and the row holds
 // them: every header keeps the one header size.
 func thHeaderLineWidthPt(ctx ExpandContext, colW float64) float64 {

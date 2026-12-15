@@ -8,8 +8,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func TestModernClosingPreservesSubtitleWithoutStrayRule(t *testing.T) {
-	r, err := OpenTemplate(filepath.Join("..", "..", "templates", "modern-template.pptx"))
+func TestClosingPreservesSubtitleWithoutStrayRule(t *testing.T) {
+	r, err := OpenTemplate(filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,16 +49,16 @@ func TestModernClosingPreservesSubtitleWithoutStrayRule(t *testing.T) {
 	if len(doc.Connectors) != 0 {
 		t.Fatal("Closing must not contain the isolated caret-like decorative rule")
 	}
-	// The reviewed composition repair groups the subtitle with the title and
-	// narrows its measure; retain native 18pt styling and editable placeholder.
-	want := types.BoundingBox{X: 1000000, Y: 3450000, Width: 4800000, Height: 1200000}
-	if subtitle.Bounds != want || subtitle.FontSize != 1800 {
-		t.Fatalf("native subtitle changed: bounds=%+v size=%d, want %+v at 18pt", subtitle.Bounds, subtitle.FontSize, want)
+	// The subtitle stays an editable native placeholder with its own 24pt
+	// styling, positioned under the title exactly as on the Title Slide.
+	want := types.BoundingBox{X: 1524000, Y: 3602038, Width: 9144000, Height: 1655762}
+	if subtitle.Bounds != want || subtitle.FontSize != 2400 {
+		t.Fatalf("native subtitle changed: bounds=%+v size=%d, want %+v at 24pt", subtitle.Bounds, subtitle.FontSize, want)
 	}
 }
 
 func TestClosingLayoutsCenterTitleSubtitleLikeTitleSlide(t *testing.T) {
-	for _, templateName := range []string{"midnight-blue", "forest-green"} {
+	for _, templateName := range []string{"midnight-blue"} {
 		t.Run(templateName, func(t *testing.T) {
 			reader, err := OpenTemplate(filepath.Join("..", "..", "templates", templateName+".pptx"))
 			if err != nil {

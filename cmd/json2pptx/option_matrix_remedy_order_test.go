@@ -51,11 +51,11 @@ func statusBoardSpec() map[string]any {
 
 // overfullStatusBoardSpec is the status board with a sixth row and a Harvey
 // rating, whose legend names what the balls mean and stays: a few points
-// taller than blue-corporate's content area under a takeaway and a source
+// taller than harbor-artwork's content area under a takeaway and a source
 // line with everything but its text given up (go-slide-creator-dwha2 made the
 // five-row board itself fit; the one-line takeaway band of
-// go-slide-creator-me53q left 17pt more, and on the five templates with
-// midnight-blue's 271pt area the six-row board now fits too).
+// go-slide-creator-me53q left 17pt more, and on the other four shipped
+// templates the six-row board now fits too).
 func overfullStatusBoardSpec() map[string]any {
 	spec := statusBoardSpec()
 	board := spec["slides"].([]any)[1].(map[string]any)
@@ -72,7 +72,7 @@ func overfullStatusBoardSpec() map[string]any {
 
 func TestOptionMatrixRemediesKeepTheVisual(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": overfullStatusBoardSpec(), "template": "blue-corporate"}))
+	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": overfullStatusBoardSpec(), "template": "harbor-artwork"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +118,7 @@ func TestOptionMatrixRemediesKeepTheVisual(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Fatal("a six-row board with details, a Harvey legend, a takeaway and a source line fits blue-corporate: nothing was remedied")
+		t.Fatal("a six-row board with details, a Harvey legend, a takeaway and a source line fits harbor-artwork: nothing was remedied")
 	}
 }
 
@@ -159,18 +159,18 @@ func appetiteBoardSpec() map[string]any {
 
 // A status board of five rows and three columns with a line of detail under
 // each name, a takeaway and a source line is readable on every template
-// (go-slide-creator-dwha2). Both boards were refused on the four templates the
-// runs used, 5pt and 35pt taller than the 253pt content area (94pt on
-// modern-template, whose face wrapped the details).
+// (go-slide-creator-dwha2). Both boards were refused on the templates the
+// runs used, 5pt and 35pt taller than the content area (and by more where the
+// face wrapped the details).
 //
-// The short race run measures both boards on modern-template, the template
-// that refused them by the most, and on modern, the shortest content area; the
+// The short race run measures both boards on studio-rail, a designer template with a side title
+// column, and on harbor-artwork, the shortest content area; the
 // integration corpus job measures every template (go-slide-creator-efhg2).
 func TestStatusBoardWithDetailsIsReadableOnEveryTemplate(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	templates := testutil.AllTestTemplateNames()
 	if testing.Short() {
-		templates = []string{"modern-template", "modern"}
+		templates = []string{"studio-rail", "harbor-artwork"}
 	}
 	for _, tmpl := range templates {
 		for name, spec := range map[string]map[string]any{"audit": statusBoardSpec(), "appetite": appetiteBoardSpec()} {

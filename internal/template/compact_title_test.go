@@ -10,7 +10,7 @@ import (
 // TestClassifyLayout_CompactTitle locks the firing rule for the "compact-title"
 // planning hint: a visible title placeholder that is BOTH positioned in the
 // lower half of the slide (title-at-bottom geometry) AND small enough to hold
-// only a short single-line title. This is the modern-yellow Section Divider
+// only a short single-line title. This is the Section Divider
 // hazard (go-slide-creator-plsd): a 48pt title slot squeezed beneath a 208pt
 // decorative "Section Number" frame.
 func TestClassifyLayout_CompactTitle(t *testing.T) {

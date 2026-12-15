@@ -18,7 +18,7 @@ Also required: the four-pillar operating model, the three-option decision with o
 1. Start the bridge with the default tool profile. Read `log/initialize.json` and `tools/list`; follow what the product tells you to do first.
 2. Plan, author, validate, repair, render.
 3. Render every slide, look at every image, repair what looks wrong (three rounds at most), finish the completion protocol.
-4. Render the final spec on `p-style` (when `$REPO/templates/p-style.pptx` exists, otherwise `forest-green`) and look at every slide again.
+4. Render the final spec on `p-style` (when `$REPO/templates/p-style.pptx` exists, otherwise `warm-coral`) and look at every slide again.
 5. Save every spec revision you sent as `$J/<persona>/spec-vN.json` (or .yaml); keep the final PPTX paths in `report.md`.
 
 ## Measure

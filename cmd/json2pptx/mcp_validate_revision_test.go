@@ -94,9 +94,9 @@ func TestValidateScratchRenderLeavesTheDeckStoreAlone(t *testing.T) {
 func TestOneOffTemplateRenderIsARestyleBothWays(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": validateRevisionSpec, "template": "midnight-blue"})
-	oneOff := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "forest-green"})
-	if oneOff.Template != "forest-green" || len(oneOff.ChangedSlides) != 4 || countChange(oneOff.SlideChanges, slideChangeRestyled) != 4 {
-		t.Errorf("one-off render: template=%q changed=%v changes=%+v, want forest-green and four restyled slides", oneOff.Template, oneOff.ChangedSlides, oneOff.SlideChanges)
+	oneOff := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "warm-coral"})
+	if oneOff.Template != "warm-coral" || len(oneOff.ChangedSlides) != 4 || countChange(oneOff.SlideChanges, slideChangeRestyled) != 4 {
+		t.Errorf("one-off render: template=%q changed=%v changes=%+v, want warm-coral and four restyled slides", oneOff.Template, oneOff.ChangedSlides, oneOff.SlideChanges)
 	}
 	if len(oneOff.Warnings) == 0 || !strings.Contains(oneOff.Warnings[0], "stays bound") {
 		t.Errorf("one-off render did not say the deck stays bound: %v", oneOff.Warnings)
@@ -121,19 +121,19 @@ func TestForkOntoASecondTemplateBindsTheForkOnly(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	first := renderDeckSpec(t, mc, map[string]any{"spec": validateRevisionSpec, "template": "midnight-blue"})
 	fork := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "fork": true,
-		"patch": []any{map[string]any{"op": "add", "path": "/meta/template", "value": "forest-green"}}})
-	if fork.DeckID == "" || fork.DeckID == first.DeckID || fork.Template != "forest-green" || !fork.Stored {
-		t.Fatalf("fork: deck_id=%q template=%q stored=%v, want a new stored deck on forest-green", fork.DeckID, fork.Template, fork.Stored)
+		"patch": []any{map[string]any{"op": "add", "path": "/meta/template", "value": "warm-coral"}}})
+	if fork.DeckID == "" || fork.DeckID == first.DeckID || fork.Template != "warm-coral" || !fork.Stored {
+		t.Fatalf("fork: deck_id=%q template=%q stored=%v, want a new stored deck on warm-coral", fork.DeckID, fork.Template, fork.Stored)
 	}
 	if h, _ := mc.deckHandles.Load(first.DeckID); h.Template != "midnight-blue" || h.Revision != 1 {
 		t.Errorf("fork changed its source: template=%q revision=%d", h.Template, h.Revision)
 	}
-	if h, _ := mc.deckHandles.Load(fork.DeckID); h.Template != "forest-green" {
-		t.Errorf("fork is bound to %q, want forest-green", h.Template)
+	if h, _ := mc.deckHandles.Load(fork.DeckID); h.Template != "warm-coral" {
+		t.Errorf("fork is bound to %q, want warm-coral", h.Template)
 	}
 	onFork := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": fork.DeckID}))
-	if onFork.Template != "forest-green" || onFork.TemplateSource != "meta.template" {
-		t.Errorf("validate on the fork measured %q (%s), want forest-green (meta.template)", onFork.Template, onFork.TemplateSource)
+	if onFork.Template != "warm-coral" || onFork.TemplateSource != "meta.template" {
+		t.Errorf("validate on the fork measured %q (%s), want warm-coral (meta.template)", onFork.Template, onFork.TemplateSource)
 	}
 	onSource := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": first.DeckID}))
 	if onSource.Template != "midnight-blue" {

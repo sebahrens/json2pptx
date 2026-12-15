@@ -42,11 +42,18 @@ func TestHandleGenerateRuntimeSourceLossRetainsStructuredRepair(t *testing.T) {
 					item = map[string]any{"placeholder_id": "body", "type": "bullets", "value": bullets}
 					code = patterns.ErrCodeTextTrimmed
 				}
+				tpl, layout := "midnight-blue", "slideLayout2"
 				if kind == "readability" {
 					item = map[string]any{"placeholder_id": "body", "type": "bullets", "value": readabilityBullets}
 					code = patterns.ErrCodeReadabilityTrimmed
+					// A paragraph is trimmed for readability only when the body
+					// shrinks under 62.5% yet stays above the readable floor: a
+					// window midnight-blue's 20pt body steps over (it refuses as
+					// TEXT_BELOW_READABLE_MIN instead), and atlas-multimaster's
+					// 18pt body falls inside.
+					tpl, layout = "atlas-multimaster", "content"
 				}
-				params := map[string]any{"output_filename": "deck.pptx", "presentation": map[string]any{"template": "abstract", "slides": []any{map[string]any{"layout_id": "slideLayout3", "content": []any{item}}}}}
+				params := map[string]any{"output_filename": "deck.pptx", "presentation": map[string]any{"template": tpl, "slides": []any{map[string]any{"layout_id": layout, "content": []any{item}}}}}
 				if mode != "" {
 					params["strict_fit"] = mode
 				}

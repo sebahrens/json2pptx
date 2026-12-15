@@ -8,9 +8,9 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// A tracked title (letter spacing spc, modern's 3pt) wraps earlier than its
+// A tracked title (letter spacing spc, a 3pt track) wraps earlier than its
 // bare glyph widths say: the one-word last line the plain measure reports is
-// not what the renderer draws (W14ORPHAN: modern's 63-character executive
+// not what the renderer draws (W14ORPHAN: a 63-character executive
 // summary title ends "recovers €9.6M", two words, though untracked it ends on
 // "€9.6M" alone).
 func TestHeadingOrphanHonoursLetterSpacing(t *testing.T) {

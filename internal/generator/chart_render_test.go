@@ -89,13 +89,26 @@ func TestOrgChartBackgroundTransparent(t *testing.T) {
 	}
 }
 
-func TestAbstractChartPaletteUsesVisibleFirstAccent(t *testing.T) {
-	reader, err := template.OpenTemplate("../../templates/abstract.pptx")
+// chartThemeWithPaleAccent is the studio-rail theme with accent2 pulled almost
+// onto the slide background, the palette a pale designer template ships.
+func chartThemeWithPaleAccent(t *testing.T) []types.ThemeColor {
+	t.Helper()
+	reader, err := template.OpenTemplate("../../templates/studio-rail.pptx")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = reader.Close() }()
 	theme := template.ParseTheme(reader).Colors
+	for i := range theme {
+		if theme[i].Name == "accent2" {
+			theme[i].RGB = "#F1EEE8"
+		}
+	}
+	return theme
+}
+
+func TestChartPaletteUsesVisibleFirstAccent(t *testing.T) {
+	theme := chartThemeWithPaleAccent(t)
 	spec := &types.DiagramSpec{Type: "bar_chart", Data: map[string]any{
 		"categories": []string{"A"},
 		"series":     []map[string]any{{"name": "Data", "values": []float64{1}}},
@@ -111,19 +124,19 @@ func TestAbstractChartPaletteUsesVisibleFirstAccent(t *testing.T) {
 			t.Errorf("automatic chart series %d uses near-background %s at %.2f:1", i+1, color.Hex(), ratio)
 		}
 	}
-	if got := guide.Palette.Accent1.Hex(); got != "#8E8172" {
-		t.Errorf("first chart color = %s, want abstract theme accent1 #8E8172", got)
+	if got := guide.Palette.Accent1.Hex(); got != "#1F7A78" {
+		t.Errorf("first chart color = %s, want studio-rail theme accent1 #1F7A78", got)
 	}
 	rendered, err := renderDiagramSpecFull(spec, theme, 0, true, "", "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	svg := strings.ToUpper(string(rendered.SVG))
-	if !strings.Contains(svg, "#8E8172") {
-		t.Error("rendered chart does not use abstract accent1")
+	if !strings.Contains(svg, "#1F7A78") {
+		t.Error("rendered chart does not use studio-rail accent1")
 	}
-	if strings.Contains(svg, "#E9E6DF") {
-		t.Error("rendered chart still contains near-background abstract accent1")
+	if strings.Contains(svg, "#F1EEE8") {
+		t.Error("rendered chart still contains near-background accent2")
 	}
 }
 
@@ -297,14 +310,14 @@ func TestPlaceholderDiagramReceivesTemplateSemanticAccents(t *testing.T) {
 func TestExplicitChartColorsRemainAuthorControlled(t *testing.T) {
 	theme := []types.ThemeColor{
 		{Name: "lt1", RGB: "#FFFFFF"},
-		{Name: "accent1", RGB: "#E9E6DF"},
+		{Name: "accent1", RGB: "#F1EEE8"},
 		{Name: "accent2", RGB: "#44546A"},
 	}
 	spec := &types.DiagramSpec{Type: "bar_chart", Style: &types.DiagramStyle{
-		Colors: []string{"#E9E6DF", "#44546A"},
+		Colors: []string{"#F1EEE8", "#44546A"},
 	}}
 	req := diagramSpecToSVGGen(spec, theme, 0, "")
-	if got := svggen.StyleGuideFromSpec(req.Style).Palette.Accent1.Hex(); got != "#E9E6DF" {
+	if got := svggen.StyleGuideFromSpec(req.Style).Palette.Accent1.Hex(); got != "#F1EEE8" {
 		t.Errorf("explicit chart color rewritten to %s", got)
 	}
 }

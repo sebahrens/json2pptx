@@ -43,7 +43,7 @@ func crMatrixValues(n int, descriptions bool) json.RawMessage {
 }
 
 // crMatrixTemplates is every template (p-style when present); -short keeps
-// the shortest content area, one mid-sized template and p-style.
+// one rail-layout designer template, the default template and p-style.
 func crMatrixTemplates() []string {
 	all := testutil.AllTestTemplateNames()
 	if !testing.Short() {
@@ -52,7 +52,7 @@ func crMatrixTemplates() []string {
 	var out []string
 	for _, name := range all {
 		switch name {
-		case "abstract", "midnight-blue", "p-style":
+		case "studio-rail", "midnight-blue", "p-style":
 			out = append(out, name)
 		}
 	}
@@ -101,8 +101,8 @@ func crGenerate(t *testing.T, tpl string, input PresentationInput) JSONOutput {
 var (
 	crShapeExtRe = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"/><a:ext cx="(\d+)" cy="(\d+)"/>`)
 	// A scheme colour with no modifier child, or one shaded toward black
-	// (<a:shade>): the template's primary fill (an accent, or dk2 on
-	// blue-corporate), which the pattern deepens through accentFillAndInk when
+	// (<a:shade>): the template's primary fill (an accent, or a dark
+	// theme colour), which the pattern deepens through accentFillAndInk when
 	// the raw accent cannot carry white ink at 4.5:1 (go-slide-creator-10knj).
 	// The tint ladder carries lumMod/lumOff instead, so it never matches.
 	crSolidRe = regexp.MustCompile(`<a:solidFill><a:schemeClr val="[a-z0-9]+"(?:/>|><a:shade val="\d+"/></a:schemeClr>)</a:solidFill>`)
@@ -259,14 +259,6 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 		for n := 3; n <= 5; n++ {
 			t.Run(fmt.Sprintf("compose/%s/%d", tpl, n), func(t *testing.T) {
 				t.Parallel()
-				if tpl == "blue-corporate" && n == 5 {
-					// W19NATIVE (reserveGridCornerArt, go-slide-creator-qoirm)
-					// keeps the zone clear of the "One Content" corner logo, so a
-					// half-width segment holds five ladder rows only below the
-					// 12pt floor; generation refuses that (9.4pt) rather than
-					// ship it. Three and four rows are pinned above.
-					t.Skip("blue-corporate corner art narrows the half-width segment: five rows are refused below 12pt by design")
-				}
 				out := crGenerate(t, tpl, PresentationInput{Slides: []SlideInput{{
 					LayoutID: "content",
 					Content:  []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},

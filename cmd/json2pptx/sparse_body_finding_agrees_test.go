@@ -16,7 +16,7 @@ func TestEngineCentredBulletsRaiseNoVerticalImbalance(t *testing.T) {
 	bullets := []string{"Review every change in pairs", "Release small and often", "Keep one source of truth",
 		"Retire what nobody uses each quarter", "Write down every decision and why"}
 	title := "Five habits keep the platform healthy"
-	for _, name := range []string{"midnight-blue", "modern-template", "warm-coral"} {
+	for _, name := range []string{"midnight-blue", "atlas-multimaster", "harbor-artwork", "warm-coral"} {
 		t.Run(name, func(t *testing.T) {
 			a := loadTemplateAnalysis(t, name)
 			imbalance := func(scale string, n int) int {
@@ -49,7 +49,7 @@ func TestEngineCentredBulletsRaiseNoVerticalImbalance(t *testing.T) {
 // A short table is grown by the engine's table pass; the default output of a
 // three-bullet list and of a short table raises no VERTICAL_IMBALANCE.
 func TestEngineDefaultShortBodiesRaiseNoVerticalImbalance(t *testing.T) {
-	for _, name := range []string{"midnight-blue", "modern-template"} {
+	for _, name := range []string{"midnight-blue", "studio-rail"} {
 		t.Run(name, func(t *testing.T) {
 			tctx, err := loadPreviewTemplate(filepath.Join("..", "..", "templates", name+".pptx"))
 			if err != nil {

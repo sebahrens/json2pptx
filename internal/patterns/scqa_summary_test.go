@@ -429,9 +429,8 @@ func TestSCQASummary_Golden_Default(t *testing.T) {
 	assertPatternGolden(t, grid, filepath.Join("testdata", "scqa-summary", "default.golden.json"))
 }
 
-// A row label is one word ("Complication") that must never break mid-word. On
-// abstract the body face is Tenorite, which the measurer only substitutes, and
-// LibreOffice drew "Complicatio / n" at 20pt in the 1/5 label column: the label
+// A row label is one word ("Complication") that must never break mid-word. With a body
+// face the measurer only substitutes (Tenorite), LibreOffice drew "Complicatio / n" at 20pt in the 1/5 label column: the label
 // was measured edge-to-edge in Liberation Sans. Every label word now fits the
 // atomic-token width (80% of the text width for a substituted face), the label
 // stepping down 1pt at a time (go-slide-creator-n1muf).
@@ -439,7 +438,7 @@ func TestSCQASummaryLabelsNeverBreakMidWord(t *testing.T) {
 	areas := []struct {
 		name string
 		w, h float64
-	}{{"abstract", 687, 294}, {"modern", 851, 311}, {"warm-coral", 828, 349}, {"p-style", 899, 360}}
+	}{{"stress-short", 687, 294}, {"atlas-multimaster", 857, 313}, {"warm-coral", 828, 349}, {"p-style", 899, 360}}
 	for _, font := range []string{"Tenorite", "Segoe UI", "Arial", ""} {
 		for _, a := range areas {
 			for _, header := range []float64{0, 28} {

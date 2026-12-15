@@ -24,8 +24,8 @@ func TestCheckContentTitleGeometry(t *testing.T) {
 	}{
 		{"identical", ref, "", false, nil},
 		{"within tolerance", box(838200+50000, 365125-50000, 10515600, 1325563), "t", false, nil},
-		// abstract's One Content title before go-slide-creator-kyk01.
-		{"abstract drift", box(1322317, 268360, 8724507, 2121177), "b", true, []string{"x 1.45in vs 0.92in", "anchor b vs t"}},
+		// A One Content title drifted right and bottom-anchored (go-slide-creator-kyk01).
+		{"drifted right and bottom anchored", box(1322317, 268360, 8724507, 2121177), "b", true, []string{"x 1.45in vs 0.92in", "anchor b vs t"}},
 		{"taller only", box(838200, 365125, 10515600, 1325563+200000), "", true, []string{"height"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

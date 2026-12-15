@@ -18,7 +18,7 @@ const mcpErrorSubcommand = "mcp"
 
 // MCPSuccessResult builds a CallToolResult with StructuredContent set to data
 // and a text block for hosts that read only Content. Legacy sessions receive
-// the complete compact JSON; modern sessions receive a bounded synopsis.
+// the complete compact JSON; current-protocol sessions receive a bounded synopsis.
 func MCPSuccessResult(ctx context.Context, data any) (*mcp.CallToolResult, error) {
 	res := &mcp.CallToolResult{StructuredContent: data}
 	textJSON, err := mcpResponseText(ctx, data)

@@ -173,7 +173,7 @@ func TestTemplateArgumentWinsOnCompileAndExplain(t *testing.T) {
 	for _, tc := range []struct {
 		arg, want string
 		warns     bool
-	}{{"", "midnight-blue", false}, {"forest-green", "forest-green", true}} {
+	}{{"", "midnight-blue", false}, {"warm-coral", "warm-coral", true}} {
 		args := map[string]any{"spec": spec}
 		if tc.arg != "" {
 			args["template"] = tc.arg
@@ -185,7 +185,7 @@ func TestTemplateArgumentWinsOnCompileAndExplain(t *testing.T) {
 		check("explain_deck_spec "+tc.arg, explained, tc.want, tc.warns)
 		// go-slide-creator-7kh6y: the MCP caller can patch, so its warning
 		// ends with the patch; the CLI's (below) and the HTTP surface's do not.
-		if tc.warns && !strings.Contains(explained.Warnings[0], `(patch [{"op":"replace","path":"/meta/template","value":"forest-green"}])`) {
+		if tc.warns && !strings.Contains(explained.Warnings[0], `(patch [{"op":"replace","path":"/meta/template","value":"warm-coral"}])`) {
 			t.Errorf("the MCP override warning lost its patch: %q", explained.Warnings[0])
 		}
 	}
@@ -215,12 +215,12 @@ func TestTemplateArgumentWinsOnCompileAndExplain(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, sub := range []string{"compile", "explain"} {
-		stdout, stderr, code := cliRun(t, nil, "semantic", sub, "--spec", path, "--template", "forest-green")
+		stdout, stderr, code := cliRun(t, nil, "semantic", sub, "--spec", path, "--template", "warm-coral")
 		var got answer
 		if err := json.Unmarshal([]byte(stdout), &got); err != nil || code != 0 {
 			t.Fatalf("semantic %s exited %d (%v): %s", sub, code, err, stderr)
 		}
-		if got.Template != "forest-green" || !strings.Contains(stderr, "overrides meta.template") || strings.Contains(stderr, "patch [") {
+		if got.Template != "warm-coral" || !strings.Contains(stderr, "overrides meta.template") || strings.Contains(stderr, "patch [") {
 			t.Errorf("semantic %s: template = %q, stderr %q", sub, got.Template, stderr)
 		}
 	}
@@ -228,12 +228,12 @@ func TestTemplateArgumentWinsOnCompileAndExplain(t *testing.T) {
 
 func TestTemplatePrecedenceWarning(t *testing.T) {
 	// A template argument replaces the pin for the call and says how to keep it.
-	over := resolveSpecTemplate("midnight-blue", "forest-green", "", specSource{})
-	if over.Override != "forest-green" || over.Bind != "midnight-blue" || len(over.Warnings) != 1 ||
-		!strings.Contains(over.Warnings[0], "forest-green") || !strings.Contains(over.Warnings[0], "set meta.template to it") || strings.Contains(over.Warnings[0], "patch [") {
+	over := resolveSpecTemplate("midnight-blue", "warm-coral", "", specSource{})
+	if over.Override != "warm-coral" || over.Bind != "midnight-blue" || len(over.Warnings) != 1 ||
+		!strings.Contains(over.Warnings[0], "warm-coral") || !strings.Contains(over.Warnings[0], "set meta.template to it") || strings.Contains(over.Warnings[0], "patch [") {
 		t.Errorf("override = %+v", over)
 	}
-	if mcpOver := resolveSpecTemplateMCP("midnight-blue", "forest-green", "", specSource{}); len(mcpOver.Warnings) != 1 ||
+	if mcpOver := resolveSpecTemplateMCP("midnight-blue", "warm-coral", "", specSource{}); len(mcpOver.Warnings) != 1 ||
 		!strings.HasPrefix(mcpOver.Warnings[0], over.Warnings[0]+" (patch [") || mcpOver.Override != over.Override || mcpOver.Bind != over.Bind {
 		t.Errorf("MCP override = %+v", mcpOver)
 	}
@@ -244,7 +244,7 @@ func TestTemplatePrecedenceWarning(t *testing.T) {
 	if same := resolveSpecTemplate("midnight-blue", "midnight-blue", "", specSource{}); same.Override != "" || len(same.Warnings) != 0 {
 		t.Errorf("same template: %+v", same)
 	}
-	if unpinned := resolveSpecTemplate("", "forest-green", "", specSource{}); unpinned.Override != "" || len(unpinned.Warnings) != 0 {
+	if unpinned := resolveSpecTemplate("", "warm-coral", "", specSource{}); unpinned.Override != "" || len(unpinned.Warnings) != 0 {
 		t.Errorf("unpinned spec: %+v", unpinned)
 	}
 	// A template file does not replace the pin.

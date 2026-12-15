@@ -35,11 +35,11 @@ func rhCtx(w, h float64) ExpandContext {
 }
 
 // The content areas the layout is checked on: the widest shipped body
-// (p-style), the smallest (abstract), a 50% compose segment and a square
+// (p-style), the 687x294 stress area, a 50% compose segment and a square
 // nested cell.
 var rhAreas = []contentArea{
 	{"p-style", 899, 360},
-	{"abstract", 687, 294},
+	{"stress-short", 687, 294},
 	{"half", 400, 330},
 	{"square", 300, 300},
 }

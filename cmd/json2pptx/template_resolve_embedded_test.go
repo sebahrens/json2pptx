@@ -47,7 +47,7 @@ func TestEmbeddedTemplateKeepsItsName(t *testing.T) {
 // TestEmbeddedTemplateCleanupRemovesTheDir: the temp dir must not leak.
 func TestEmbeddedTemplateCleanupRemovesTheDir(t *testing.T) {
 	withClearedTemplateEnv(t)
-	path, cleanup, err := resolveTemplatePath("forest-green", filepath.Join(t.TempDir(), "absent"))
+	path, cleanup, err := resolveTemplatePath("warm-coral", filepath.Join(t.TempDir(), "absent"))
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}

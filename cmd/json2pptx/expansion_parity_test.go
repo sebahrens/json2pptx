@@ -155,7 +155,7 @@ func parseExpansionParityDeck(t *testing.T) *PresentationInput {
 // metadata included, so the shapes it predicts are the shapes generation
 // writes.
 func TestValidateExpandsPatternsLikeGeneration(t *testing.T) {
-	templates := []string{"modern-template", "forest-green"}
+	templates := []string{"midnight-blue", "studio-rail"}
 	if !testing.Short() {
 		templates = testutil.AllTestTemplateNames()
 	}
@@ -180,12 +180,12 @@ func TestValidateExpandsPatternsLikeGeneration(t *testing.T) {
 // The read-only passes get the template's metadata with its theme: one parse
 // yields both, and a theme_override keeps them.
 func TestThemeCarriesTemplateMetadata(t *testing.T) {
-	_, theme, _, _ := fitReportGeometry("modern-template", testutil.TemplatesDir())
+	_, theme, _, _ := fitReportGeometry("midnight-blue", testutil.TemplatesDir())
 	if theme == nil || theme.Metadata == nil {
 		t.Fatalf("theme carries no template metadata: %+v", theme)
 	}
 	if len(theme.Metadata.SemanticAccents) == 0 || len(theme.SemanticAccents) == 0 {
-		t.Fatalf("modern-template declares semantic accents; theme has metadata %v, mirror %v", theme.Metadata.SemanticAccents, theme.SemanticAccents)
+		t.Fatalf("midnight-blue declares semantic accents; theme has metadata %v, mirror %v", theme.Metadata.SemanticAccents, theme.SemanticAccents)
 	}
 	overridden, _ := theme.ApplyOverride(&types.ThemeOverride{Colors: map[string]string{"accent1": "#123456"}})
 	if overridden.Metadata != theme.Metadata || len(overridden.SurfaceTints) != len(theme.SurfaceTints) {

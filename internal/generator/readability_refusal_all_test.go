@@ -27,7 +27,7 @@ func TestReadabilityRefusalNamesEveryUnreadableText(t *testing.T) {
 		}}
 	}
 	request := GenerationRequest{
-		TemplatePath:          filepath.Join(testutil.TemplatesDir(), "blue-corporate.pptx"),
+		TemplatePath:          filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx"),
 		OutputPath:            filepath.Join(t.TempDir(), "deck.pptx"),
 		ExcludeTemplateSlides: true,
 		Slides:                []SlideSpec{dense(), dense(), dense()},

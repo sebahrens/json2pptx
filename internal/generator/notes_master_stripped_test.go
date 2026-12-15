@@ -12,6 +12,24 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
+// deckWithSpeakerNotes renders n slides with speaker notes from a shipped
+// template and returns the package: a deck that carries a notes master and
+// notes slides, to be used as a template in its own right.
+func deckWithSpeakerNotes(t *testing.T, name string, n int) string {
+	t.Helper()
+	slides := make([]SlideSpec, n)
+	for i := range slides {
+		slides[i] = SlideSpec{LayoutID: "slideLayout1", SpeakerNotes: "Talk track.",
+			Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "Notes carrier"}}}
+	}
+	out := filepath.Join(t.TempDir(), "with-notes.pptx")
+	req := GenerationRequest{TemplatePath: filepath.Join("..", "..", "templates", name+".pptx"), OutputPath: out, ExcludeTemplateSlides: true, Slides: slides}
+	if _, err := Generate(context.Background(), req); err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+	return out
+}
+
 // TestGenerate_NotesMasterStrippedTemplateRegistersEveryCreatedPart covers
 // go-slide-creator-xq3bo: a template whose package has no notes master (a
 // designer package with several slide masters and themes) must still render a
@@ -20,10 +38,10 @@ import (
 // slides) is listed in [Content_Types].xml and the master is related from
 // presentation.xml.rels.
 func TestGenerate_NotesMasterStrippedTemplateRegistersEveryCreatedPart(t *testing.T) {
-	src := filepath.Join("..", "..", "templates", "modern.pptx")
-	if _, err := os.Stat(src); err != nil {
-		t.Skip("template modern.pptx not found")
-	}
+	// No shipped template carries a notes master, so one is created first: a
+	// deck rendered with speaker notes from the multi-master designer template
+	// is the package to strip.
+	src := deckWithSpeakerNotes(t, "atlas-multimaster", 1)
 	dir := t.TempDir()
 	stripped := filepath.Join(dir, "no-notes-master.pptx")
 

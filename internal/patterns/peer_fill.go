@@ -10,8 +10,8 @@ import (
 // dual-org-ladder coloured its two org headers accent1 and accent2;
 // process-grid-2row coloured its two rows accent1 and accent3. Templates pick
 // accent2 and accent3 for contrast with accent1, not kinship with it, so on
-// forest-green the pair came out green beside bright orange and green beside
-// bright blue; on midnight-blue, navy beside red.
+// atlas-multimaster the pair came out blue beside bright orange and blue beside
+// bright teal; on midnight-blue, navy beside red.
 //
 // Neither pair is a contrast failure — both are perfectly distinguishable. The
 // problem is that the two halves are PEERS (two organisations in one

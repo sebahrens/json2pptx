@@ -68,9 +68,9 @@ func TestListSlideKindsExamplesRaiseNoFindings(t *testing.T) {
 		}
 	}
 	if testing.Short() {
-		// Nine templates take minutes under -race; the short run keeps two
-		// (one dark, one light) and the corpus job runs all nine.
-		tpls = []string{"midnight-blue", "modern-template"}
+		// Every shipped template takes minutes under -race; the short run keeps two
+		// (midnight-blue and harbor-artwork) and the corpus job runs them all.
+		tpls = []string{"midnight-blue", "harbor-artwork"}
 	}
 	for _, k := range full.SlideKinds {
 		if k.Example == nil {

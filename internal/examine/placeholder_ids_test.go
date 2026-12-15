@@ -19,7 +19,7 @@ var portableNameRe = regexp.MustCompile(`(<p:cNvPr id="\d+" name=")(title|subtit
 // way a designer's PowerPoint file names them ("Picture Placeholder 2").
 func rawNamedTemplate(t *testing.T) string {
 	t.Helper()
-	zr, err := zip.OpenReader("../../templates/modern.pptx")
+	zr, err := zip.OpenReader("../../templates/studio-rail.pptx")
 	if err != nil {
 		t.Skipf("template not available: %v", err)
 	}
@@ -85,7 +85,9 @@ func TestExaminePlaceholderIDsAreTheOnesGenerationAccepts(t *testing.T) {
 	for _, l := range report.Layouts {
 		seen := map[string]bool{}
 		for _, ph := range l.Placeholders {
-			if strings.Contains(ph.ID, "Placeholder") {
+			// Date, footer and slide-number placeholders (type "other") have no
+			// portable id, so they legitimately keep their OOXML names.
+			if ph.Type != "other" && strings.Contains(ph.ID, "Placeholder") {
 				t.Errorf("layout %s lists the OOXML name %q, not the portable id", l.ID, ph.ID)
 			}
 			if ph.Type == "image" && ph.ID == "image" {

@@ -144,9 +144,9 @@ func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
 	if h.Template != "midnight-blue" || h.Filename != "authored.json" {
 		t.Errorf("omitted metadata was lost: template=%q filename=%q", h.Template, h.Filename)
 	}
-	mc.rememberDeckSource(id, h.Spec, []byte(unpinnedHandleSpec()), "renamed.yaml", deckTemplateSource{Template: "forest-green"})
+	mc.rememberDeckSource(id, h.Spec, []byte(unpinnedHandleSpec()), "renamed.yaml", deckTemplateSource{Template: "studio-rail"})
 	h, ok = mc.deckHandles.Load(id)
-	if !ok || h.Template != "forest-green" || h.Filename != "renamed.json" {
+	if !ok || h.Template != "studio-rail" || h.Filename != "renamed.json" {
 		t.Errorf("explicit metadata did not replace the old values: handle=%+v loaded=%v", h, ok)
 	}
 }
@@ -176,9 +176,9 @@ func TestPinnedTemplateOverridesRememberedOrRequestedTemplate(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	pinned := renderDeckSpec(t, mc, map[string]any{
 		"spec":     renderSpecWithTitle("Pinned template"),
-		"template": "forest-green",
+		"template": "studio-rail",
 	})
-	if pinned.Template != "forest-green" || pinned.Explanation == nil || pinned.Explanation.Template != "forest-green" {
+	if pinned.Template != "studio-rail" || pinned.Explanation == nil || pinned.Explanation.Template != "studio-rail" {
 		t.Errorf("the template argument did not render this call: template=%q explanation=%+v", pinned.Template, pinned.Explanation)
 	}
 	if len(pinned.Warnings) == 0 || !strings.Contains(pinned.Warnings[0], `overrides meta.template "midnight-blue" for this call only`) {
@@ -230,31 +230,31 @@ func TestExplainDeckSpecDoesNotBindTheHandle(t *testing.T) {
 		return strings.Contains(strings.Join(e.Warnings, "\n"), "explain_deck_spec is read-only and leaves the deck_id unbound")
 	}
 
-	first := explain(map[string]any{"spec": unpinnedHandleSpec(), "template": "forest-green"})
-	if first.DeckID == "" || first.Template != "forest-green" || !readOnly(first) {
+	first := explain(map[string]any{"spec": unpinnedHandleSpec(), "template": "studio-rail"})
+	if first.DeckID == "" || first.Template != "studio-rail" || !readOnly(first) {
 		t.Fatalf("explain on an unbound deck: deck_id=%q template=%q warnings=%v", first.DeckID, first.Template, first.Warnings)
 	}
 	if h, ok := mc.deckHandles.Load(first.DeckID); !ok || h.Template != "" || h.TemplatePath != "" {
 		t.Fatalf("explain bound the handle: %+v", h)
 	}
-	again := explain(map[string]any{"deck_id": first.DeckID, "template": "forest-green"})
+	again := explain(map[string]any{"deck_id": first.DeckID, "template": "studio-rail"})
 	if !readOnly(again) {
 		t.Errorf("explain on the still unbound deck_id does not say it is read-only: %v", again.Warnings)
 	}
-	if plain := explain(map[string]any{"deck_id": first.DeckID}); plain.Template == "forest-green" || readOnly(plain) {
+	if plain := explain(map[string]any{"deck_id": first.DeckID}); plain.Template == "studio-rail" || readOnly(plain) {
 		t.Errorf("explain without a template: template=%q warnings=%v", plain.Template, plain.Warnings)
 	}
 
 	// validate binds; from then on the notice is the bound deck's own.
-	deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": first.DeckID, "template": "forest-green"}))
-	if h, ok := mc.deckHandles.Load(first.DeckID); !ok || h.Template != "forest-green" {
+	deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": first.DeckID, "template": "studio-rail"}))
+	if h, ok := mc.deckHandles.Load(first.DeckID); !ok || h.Template != "studio-rail" {
 		t.Fatalf("validate_deck_spec did not bind the handle: %+v", h)
 	}
 	other := explain(map[string]any{"deck_id": first.DeckID, "template": "warm-coral"})
-	if other.Template != "warm-coral" || readOnly(other) || !strings.Contains(strings.Join(other.Warnings, "\n"), `stays bound to "forest-green"`) {
+	if other.Template != "warm-coral" || readOnly(other) || !strings.Contains(strings.Join(other.Warnings, "\n"), `stays bound to "studio-rail"`) {
 		t.Errorf("explain on a bound deck: template=%q warnings=%v", other.Template, other.Warnings)
 	}
-	if h, _ := mc.deckHandles.Load(first.DeckID); h.Template != "forest-green" {
+	if h, _ := mc.deckHandles.Load(first.DeckID); h.Template != "studio-rail" {
 		t.Errorf("explain rebound the handle to %q", h.Template)
 	}
 }
@@ -402,11 +402,11 @@ func TestSpecPatchOps(t *testing.T) {
 		},
 		{
 			name: "retarget the template",
-			ops:  []any{map[string]any{"op": "replace", "path": "/meta/template", "value": "forest-green"}},
+			ops:  []any{map[string]any{"op": "replace", "path": "/meta/template", "value": "studio-rail"}},
 			// A deck-level edit restyles every slide (go-slide-creator-6p9mm).
 			want:    []int{0, 1, 2, 3, 4},
 			slides:  5,
-			contain: "forest-green",
+			contain: "studio-rail",
 		},
 		{
 			name: "several ops apply in order",

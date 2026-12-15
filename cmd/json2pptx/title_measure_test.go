@@ -16,10 +16,9 @@ import (
 
 const (
 	// vjwnLongTitle is a title no content-title placeholder holds even at the
-	// comfort floor. The original 109-character wording now fits modern-template
-	// (45pt, 65% scale) because the floor was lowered from 32pt to 28pt
-	// (go-slide-creator-gpsyz, ae259b242), so it carries a long tail; the
-	// assertions are unchanged.
+	// comfort floor. The original 109-character wording fit a 45pt title
+	// once the floor was lowered from 32pt to 28pt (go-slide-creator-gpsyz,
+	// ae259b242), so it carries a long tail; the assertions are unchanged.
 	vjwnLongTitle  = "Procurement is fragmented across 14 business units, leaving an estimated $38-52M of annual savings uncaptured because no single owner negotiates supplier contracts, tracks compliance or consolidates spend across regions"
 	vjwnShortTitle = "Procurement savings of $38-52M are at risk" // ~40 chars
 )
@@ -39,16 +38,17 @@ func titleSlide(title string) SlideInput {
 	}
 }
 
-func TestTitlePlaceholderInheritsModernTemplateStyle(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+func TestTitlePlaceholderInheritsTemplateStyle(t *testing.T) {
+	a := loadTemplateAnalysis(t, "studio-rail")
 	for _, tc := range []struct {
 		layout  string
+		size    int
 		leading int
 	}{
-		{"content", 100}, // Canonical alias must use the content-layout override.
-		{"slideLayout3", 100},
-		{"slideLayout4", 100},
-		{"slideLayout5", 80}, // Unchanged Closing still inherits native master leading.
+		{"content", 2600, 95}, // Canonical alias must use the content-layout override.
+		{"slideLayout3", 2600, 95},
+		{"slideLayout4", 2600, 95},
+		{"title", 4400, 95}, // The cover layout carries its own larger size but the same leading.
 	} {
 		t.Run(tc.layout, func(t *testing.T) {
 			s := titleSlide(vjwnLongTitle)
@@ -57,23 +57,23 @@ func TestTitlePlaceholderInheritsModernTemplateStyle(t *testing.T) {
 			if ph == nil {
 				t.Fatal("native title placeholder not resolved")
 			}
-			if ph.FontSize != 4500 || ph.TextCaps || ph.LineSpacingPct != tc.leading || ph.FontFamily != "Lora" {
-				t.Errorf("title placeholder style = size %d caps %v lnSpc %d family %q, want 4500/false/%d/Lora", ph.FontSize, ph.TextCaps, ph.LineSpacingPct, ph.FontFamily, tc.leading)
+			if ph.FontSize != tc.size || ph.TextCaps || ph.LineSpacingPct != tc.leading || ph.FontFamily != "Lora" {
+				t.Errorf("title placeholder style = size %d caps %v lnSpc %d family %q, want %d/false/%d/Lora", ph.FontSize, ph.TextCaps, ph.LineSpacingPct, ph.FontFamily, tc.size, tc.leading)
 			}
 		})
 	}
 }
 
-func TestModernCoverTitleDoesNotClaimTruncationWhenMeasuredFitSucceeds(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+func TestStudioRailCoverTitleDoesNotClaimTruncationWhenMeasuredFitSucceeds(t *testing.T) {
+	a := loadTemplateAnalysis(t, "studio-rail")
 	title := "Entering DACH: A partner-led go-to-market for Northwind Analytics"
 	slide := SlideInput{LayoutID: "title", Content: []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr(title)}}}
 	ph := titlePlaceholderIn(layoutForSlideResolved(&slide, a.Layouts), "title")
 	if ph == nil {
-		t.Fatal("modern cover title placeholder was not resolved")
+		t.Fatal("studio-rail cover title placeholder was not resolved")
 	}
 	if ph.FontFamily != "Lora" {
-		t.Fatalf("modern cover title font = %q, want resolved Lora", ph.FontFamily)
+		t.Fatalf("studio-rail cover title font = %q, want resolved Lora", ph.FontFamily)
 	}
 	measurement := measureTitleInPlaceholder(title, ph)
 	if !measurement.OK || measurement.Flagged() {
@@ -89,9 +89,9 @@ func TestModernCoverTitleDoesNotClaimTruncationWhenMeasuredFitSucceeds(t *testin
 
 // go-slide-creator-vjwn: validate, quality score and fit report share one
 // measured title verdict. A ~40-char title passes all three; the 104-char
-// consulting title on modern-template is flagged by all three.
+// consulting title on midnight-blue is flagged by all three.
 func TestTitleChecksUnifiedOnMeasuredFit(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+	a := loadTemplateAnalysis(t, "midnight-blue")
 
 	type verdicts struct{ validate, quality, fit bool }
 	check := func(title string) verdicts {
@@ -130,12 +130,12 @@ func TestTitleChecksUnifiedOnMeasuredFit(t *testing.T) {
 	// The long title wraps and shrinks to fit: validate and the fit report say
 	// so (an info, autofixed), the score does not count it against the deck.
 	if v := check(vjwnLongTitle); !v.validate || v.quality || !v.fit {
-		t.Errorf("long title on modern-template should be reported by validate and fit, not scored, got %+v", v)
+		t.Errorf("long title on midnight-blue should be reported by validate and fit, not scored, got %+v", v)
 	}
 }
 
 func TestAuthoredTitleFontSizeChangesMeasuredVerdictAndCapacity(t *testing.T) {
-	analysis := loadTemplateAnalysis(t, "modern-template")
+	analysis := loadTemplateAnalysis(t, "midnight-blue")
 	title := vjwnShortTitle
 	baseline := titleSlide(title)
 	large := titleSlide(title)
@@ -215,7 +215,7 @@ func TestAuthoredTitleFontSizeChangesMeasuredVerdictAndCapacity(t *testing.T) {
 }
 
 func TestMeasuredTitleFindingsUseAuthoredContentIndex(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+	a := loadTemplateAnalysis(t, "midnight-blue")
 	slide := titleSlide(vjwnLongTitle)
 	slide.Content = append([]ContentInput{{PlaceholderID: "body", Type: "text", TextValue: strPtr("intro")}}, slide.Content...)
 	input := &PresentationInput{Slides: []SlideInput{slide}}
@@ -239,7 +239,7 @@ func TestMeasuredTitleFindingsUseAuthoredContentIndex(t *testing.T) {
 }
 
 func TestMeasureTitleFlaggedCarriesMaxChars(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+	a := loadTemplateAnalysis(t, "midnight-blue")
 	s := titleSlide(vjwnLongTitle)
 	overlong := strings.Repeat(vjwnLongTitle+" ", 4)
 	m := measureTitleInPlaceholder(overlong, titlePlaceholderIn(layoutForSlideResolved(&s, a.Layouts), "title"))
@@ -256,9 +256,9 @@ func TestMeasureTitleFlaggedCarriesMaxChars(t *testing.T) {
 }
 
 func TestSectionTitlePreflightUsesReadableFloor(t *testing.T) {
-	a := loadTemplateAnalysis(t, "business-template")
+	a := loadTemplateAnalysis(t, "atlas-multimaster")
 	short := "Revenue grew 17% in Q3 while margins expanded globally"
-	long := short + " and operating costs stayed flat across every region"
+	long := short + " and operating costs stayed flat across every region while headcount, capital spending and working capital were all held to plan for the full fiscal year"
 	for _, tc := range []struct {
 		title      string
 		wantRefuse bool
@@ -331,10 +331,10 @@ func TestUnmeasurableTitleFallsBackToWordCount(t *testing.T) {
 // a title that does not fit is reported once, by one code, and the word-count
 // lint stands down rather than adding a second differently-worded verdict.
 func TestMeasuredTitleReportedByExactlyOneCode(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+	a := loadTemplateAnalysis(t, "midnight-blue")
 	slides := []SlideInput{titleSlide(vjwnLongTitle)}
 	resolveCanonicalLayoutIDs(slides, a.Layouts)
-	in := &PresentationInput{Template: "modern-template", Slides: slides}
+	in := &PresentationInput{Template: "midnight-blue", Slides: slides}
 
 	var titleCodes []string
 	for _, f := range collectFitFindings(in, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme) {
@@ -375,7 +375,7 @@ func TestMeasuredTitleReportedByExactlyOneCode(t *testing.T) {
 // capacity at the resolved font, not estimateMaxChars' geometric guess (29 chars
 // for a box that renders 96) — go-slide-creator-jcph.
 func TestTitlePlaceholderMaxCharsIsMeasured(t *testing.T) {
-	a := loadTemplateAnalysis(t, "modern-template")
+	a := loadTemplateAnalysis(t, "midnight-blue")
 	slides := []SlideInput{titleSlide(vjwnShortTitle)}
 	resolveCanonicalLayoutIDs(slides, a.Layouts)
 
@@ -411,7 +411,7 @@ func TestTitlePlaceholderMaxCharsIsMeasured(t *testing.T) {
 }
 
 func TestTitleCapacityConsistentAcrossTemplateSurfaces(t *testing.T) {
-	a := loadTemplateAnalysis(t, "abstract")
+	a := loadTemplateAnalysis(t, "midnight-blue")
 	validated := buildLayoutsOutput(a.Layouts, true, nil)
 	full := buildFullLayoutInfos(a.Layouts, nil)
 	var sawSectionDivider bool
@@ -451,14 +451,14 @@ func TestTitleCapacityConsistentAcrossTemplateSurfaces(t *testing.T) {
 			}
 			if l.Name == "Section Divider" {
 				sawSectionDivider = true
-				t.Logf("abstract Section Divider title budget: total=%d per_line=%d (old area estimate=%d)", want, perLine, ph.MaxChars)
+				t.Logf("midnight-blue Section Divider title budget: total=%d per_line=%d (old area estimate=%d)", want, perLine, ph.MaxChars)
 				if want >= 126 || perLine >= 26 {
-					t.Errorf("abstract Section Divider repeats the misleading 126-char/26-char-line guidance: max_chars=%d per_line=%d", want, perLine)
+					t.Errorf("midnight-blue Section Divider repeats the misleading 126-char/26-char-line guidance: max_chars=%d per_line=%d", want, perLine)
 				}
 			}
 		}
 	}
 	if !sawSectionDivider {
-		t.Fatal("abstract Section Divider title was not checked")
+		t.Fatal("midnight-blue Section Divider title was not checked")
 	}
 }

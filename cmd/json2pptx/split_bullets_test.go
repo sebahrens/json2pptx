@@ -109,7 +109,7 @@ func TestRepairFindingsIncludeEveryContinuationAndExcludeSiblings(t *testing.T) 
 func TestRepairSlideReturnsUnsafeLaterBulletPageFindings(t *testing.T) {
 	bullets := []string{"Short source bullet", strings.Repeat("Required unresolved handoffs are not optional. ", 200), "Final source bullet"}
 	other := []string{strings.Repeat("Unrelated sibling source text. ", 200)}
-	input := PresentationInput{Template: "modern", Slides: []SlideInput{
+	input := PresentationInput{Template: "midnight-blue", Slides: []SlideInput{
 		{LayoutID: "slideLayout3", Content: []ContentInput{{Type: "bullets", PlaceholderID: "body", BulletsValue: &bullets}}},
 		{LayoutID: "slideLayout3", Content: []ContentInput{{Type: "bullets", PlaceholderID: "body", BulletsValue: &other}}},
 	}}

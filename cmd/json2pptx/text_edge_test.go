@@ -22,7 +22,7 @@ var (
 // starts on the title's text edge (title X + its lIns), and the takeaway band
 // shares the pattern's left edge.
 func TestPatternTextSharesTitleLeftEdge(t *testing.T) {
-	templates := []string{"abstract", "forest-green", "midnight-blue"}
+	templates := []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}

@@ -113,10 +113,10 @@ func nativeTitleLayoutReview(item *deckinput.ContentInput, ph *types.Placeholder
 	// generation writes: ph.TextBold is already regular where generation forces
 	// b="0" on the layout's lstStyle (template.applyInheritedTitleText), so
 	// the measure is the render's (go-slide-creator-io1nm, 7iznd: nine
-	// one-line iowa-32 titles were reported, a lone word on blue-corporate
+	// one-line iowa-32 titles were reported, a lone word on a bold tracked title
 	// was not).
 	width := float64(ph.Bounds.Width-2*ph.TextInsetLeftEMU) / types.EMUPerPoint
-	// The title's letter spacing (spc) widens every glyph: modern's 3pt tracking
+	// The title's letter spacing (spc) widens every glyph: a 3pt tracking
 	// moves a wrap that the bare face widths put a word later.
 	para := GeomParagraph{Text: text, SizePt: size, Bold: effective.TextBold, TrackingPt: float64(ph.CharSpacingHPt) / 100}
 	reason := HeadingOrphanReason(m, para, width)

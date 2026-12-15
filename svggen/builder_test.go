@@ -1069,8 +1069,8 @@ func TestRenderSVGFontFamilyFallbacks(t *testing.T) {
 }
 
 // TestRenderSVGMultiWordFontFallback is the regression for
-// go-slide-creator-w6um: multi-word families such as "Poppins Light" (the
-// modern-template theme font) used to slip past the single-word regex, so the
+// go-slide-creator-w6um: multi-word families such as "Poppins Light" (a
+// designer-template theme font) used to slip past the single-word regex, so the
 // SVG carried no generic fallback and LibreOffice rendered every chart label
 // in its serif default.
 func TestRenderSVGMultiWordFontFallback(t *testing.T) {

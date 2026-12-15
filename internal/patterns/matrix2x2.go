@@ -771,8 +771,8 @@ func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize flo
 }
 
 // matrix2x2XAxisMax fits even unbroken wide copy in the horizontal title box
-// at >=12pt with visual clearance from the arrow on the narrowest shipped
-// layout (abstract). The vertical axis retains its 60-character budget.
+// at >=12pt with visual clearance from the arrow on the narrowest 687pt
+// stress layout. The vertical axis retains its 60-character budget.
 const matrix2x2XAxisMax = 16
 
 // matrix2x2AxisEndMax bounds low/high labels for the narrow axis-end boxes.

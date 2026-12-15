@@ -63,7 +63,7 @@ func TestDirectGeneratorDoesNotPublishTinyNativeBody(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				request := GenerationRequest{TemplatePath: filepath.Join(testutil.TemplatesDir(), "blue-corporate.pptx"), OutputPath: output, StrictFit: mode, ExcludeTemplateSlides: true, Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+				request := GenerationRequest{TemplatePath: filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx"), OutputPath: output, StrictFit: mode, ExcludeTemplateSlides: true, Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
 					{PlaceholderID: "title", Type: ContentText, Value: "Required operating review"},
 					{PlaceholderID: "body", Type: ContentBullets, Value: bullets},
 				}}}}

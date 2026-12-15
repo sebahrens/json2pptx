@@ -203,7 +203,7 @@ func longFooter(clientName string) *FooterConfig {
 // is still cut, and the result carries CHROME_TRUNCATED.
 func TestGenerateDropsFooterSegmentInsteadOfEllipsis(t *testing.T) {
 	const client = "Meridian Capital Partners Infrastructure Fund Management Limited"
-	for _, name := range []string{"midnight-blue", "modern-template", "forest-green", "warm-coral", "p-style"} {
+	for _, name := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork", "p-style"} {
 		t.Run(name, func(t *testing.T) {
 			if name == "p-style" && os.Getenv("JSON2PPTX_SKIP_LOCAL_TEMPLATES") == "1" {
 				t.Skip("optional local templates disabled")

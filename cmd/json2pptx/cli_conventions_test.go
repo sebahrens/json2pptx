@@ -879,7 +879,7 @@ func TestCLITemplatesAndIconDiscoveryAreSmall(t *testing.T) {
 		t.Errorf("templates prints %d bytes, want under 2 KB", len(stdout))
 	}
 	lines := strings.Split(strings.TrimSpace(stdout), "\n")
-	for _, name := range []string{"forest-green", "midnight-blue", "modern-template", "warm-coral"} {
+	for _, name := range []string{"studio-rail", "midnight-blue", "atlas-multimaster", "warm-coral"} {
 		found := false
 		for _, line := range lines {
 			found = found || strings.HasPrefix(line, name+" ")

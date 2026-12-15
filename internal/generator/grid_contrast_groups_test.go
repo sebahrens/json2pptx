@@ -93,7 +93,7 @@ func TestGridSiblingsShareOneTextColor(t *testing.T) {
 	}
 }
 
-// The reported modern-yellow KPI row contains a bold 36pt value and an
+// The reported yellow-accent KPI row contains a bold 36pt value and an
 // unmarked 14pt caption in each cell. The caption needs 4.5:1 on every fill,
 // even where white already clears the 3:1 large-text threshold.
 func TestKPIGroupContrastUsesRegularCaptionThreshold(t *testing.T) {

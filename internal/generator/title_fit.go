@@ -288,7 +288,7 @@ const (
 // ascenders, a "Q" descender crossing the line above) and at 64% (lines
 // physically overlapping). The reduction is applied to the TEMPLATE's line
 // spacing rather than to 100%, so a template shipping tight leading compounds
-// it — modern-template's ~80% times a 20% reduction produced 64%, i.e. 17.3pt
+// it — a template's ~80% times a 20% reduction produced 64%, i.e. 17.3pt
 // of pitch for 27pt all-caps text (go-slide-creator-g5h7).
 //
 // Titles that no longer fit once the pitch is floored fall through to the
@@ -345,7 +345,7 @@ func TitleCapacityChars(in TitleFitInput, minScalePct int) int {
 	probe.Title = titleCapacityProbe
 	capacity := MaxTitleCharsAtScale(probe, minScalePct)
 	// Discovery budgets are writing guidance, not an invitation to fill every
-	// vertical inch of a divider with headline text. In the rendered abstract
+	// vertical inch of a divider with headline text. In a rendered narrow
 	// divider, the area-only 126-char budget allowed a 26-char phrase to break
 	// mid-word. A conservative three-line ceiling based on a wide capital also
 	// accounts for all-caps/tracked headings better than the average-word probe.
@@ -360,8 +360,8 @@ func TitleCapacityChars(in TitleFitInput, minScalePct int) int {
 // box width; actual fit still depends on the authored words and font.
 func TitleCapacityPerLine(in TitleFitInput, minScalePct int) int {
 	const insetEMU = 91440 // OOXML's default 0.1-inch left/right inset.
-	// Reserve another 10% for letter spacing declared by some templates (the
-	// abstract divider tracks capitals by 1.5pt) and font substitution drift.
+	// Reserve another 10% for letter spacing declared by some templates (one
+	// divider tracks capitals by 1.5pt) and font substitution drift.
 	usableWidth := (in.WidthEMU - 2*insetEMU) * 9 / 10
 	if usableWidth <= 0 || in.Style.SizeHPt <= 0 || minScalePct <= 0 {
 		return 0
@@ -576,7 +576,7 @@ func bakeTitleFit(shape *shapeXML, p textfit.Params, res textfit.FitResult) {
 		val := int(basePct*(1.0-float64(res.LnSpcReduction)/100000.0)*1000.0 + 0.5)
 		// Floor the pitch so lines cannot physically overlap. The reduction is
 		// applied to the TEMPLATE's own line spacing, so a template that
-		// already ships tight leading compounds it: modern-template's ~80%
+		// already ships tight leading compounds it: a template's ~80%
 		// times a 20% reduction wrote 64% — a 17.3pt line pitch for 27pt
 		// all-caps glyphs, which LibreOffice renders with the lines on top of
 		// each other (go-slide-creator-g5h7). Titles that still do not fit at

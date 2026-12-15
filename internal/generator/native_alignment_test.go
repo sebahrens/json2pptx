@@ -90,9 +90,11 @@ func TestNativeDisplayAlignmentInGeneratedPPTX(t *testing.T) {
 	for _, tc := range []struct {
 		name, layout, id, alignment string
 	}{
-		{"modern-yellow", "slideLayout8", "title", "ctr"},
-		{"modern-yellow", "slideLayout8", "subtitle", "ctr"},
-		{"forest-green", "slideLayout4", "Section Number", "r"},
+		{"midnight-blue", "slideLayout1", "title", "ctr"},
+		{"midnight-blue", "slideLayout1", "subtitle", "ctr"},
+		{"studio-rail", "slideLayout28", "title", "ctr"},
+		{"studio-rail", "slideLayout28", "subtitle", "ctr"},
+		{"midnight-blue", "slideLayout4", "Section Number", "r"},
 		{"p-style", "slideLayout4", "Section Number", "r"},
 	} {
 		t.Run(tc.name+"/"+tc.id, func(t *testing.T) {

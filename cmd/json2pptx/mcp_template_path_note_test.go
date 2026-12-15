@@ -13,7 +13,7 @@ func TestValidateDeckSpecNamesIgnoredTemplatePath(t *testing.T) {
 		"meta":   map[string]any{"title": "Deck"},
 		"slides": []any{map[string]any{"kind": "title", "title": "Pilot review", "subtitle": "Steering committee"}},
 	}
-	res, err := testValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "modern", "template_path": "/etc/nope.pptx"}))
+	res, err := testValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "midnight-blue", "template_path": "/etc/nope.pptx"}))
 	if err != nil {
 		t.Fatal(err)
 	}

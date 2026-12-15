@@ -5,7 +5,7 @@ import (
 )
 
 // shortChartRequest is a chart in a short, wide shape-grid cell: the 844x61pt
-// region a line chart got above a stat-and-timeline band in main_top on modern
+// region a line chart got above a stat-and-timeline band in main_top on a short content area
 // (go-slide-creator-qpd9c). svggen draws it on a 844x100 canvas and scales the
 // type to the 12pt floor at the placement, so every label is ~1.6x larger in
 // canvas units than the cell's height suggests.

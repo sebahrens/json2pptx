@@ -83,7 +83,7 @@ func TestCycleRingMatrixAtBudgetAcrossTemplates(t *testing.T) {
 	templates := testutil.AllTestTemplateNames()
 	counts := []int{4, 5, 6, 7, 8}
 	if testing.Short() {
-		templates, counts = []string{"abstract", "midnight-blue"}, []int{4, 8}
+		templates, counts = []string{"studio-rail", "midnight-blue"}, []int{4, 8}
 	}
 	for _, tpl := range templates {
 		for _, n := range counts {
@@ -143,7 +143,7 @@ func TestCycleRingStaysRoundInSplitLayoutsAcrossTemplates(t *testing.T) {
 	side := PatternInput{Name: "metric-list", Values: json.RawMessage(`{"items":[{"label":"Actions closed on time","value":"14 of 16"},{"label":"Forecast accuracy","value":"96%"},{"label":"Days to close","value":"4"}]}`)}
 	templates := testutil.AllTestTemplateNames()
 	if testing.Short() {
-		templates = []string{"abstract", "midnight-blue"}
+		templates = []string{"studio-rail", "midnight-blue"}
 	}
 	for _, tpl := range templates {
 		geom := loadSchemaMaximaGeometry(t, tpl)

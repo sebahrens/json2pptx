@@ -102,7 +102,7 @@ func renderRawAppendixDeck(t *testing.T, tpl string, input map[string]any) []str
 	return pageLabelSequence(t, filepath.Join(dir, "appendix.pptx"))
 }
 
-var appendixTemplates = []string{"midnight-blue", "forest-green"}
+var appendixTemplates = []string{"midnight-blue", "warm-coral"}
 
 // TestAppendixPageLabelsRawStructure: structure.sections[].appendix numbers its
 // slides A1, A2 while the main deck runs 1..N, and the closing slide after the

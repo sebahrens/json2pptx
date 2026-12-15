@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -11,16 +12,17 @@ import (
 	"github.com/sebahrens/json2pptx/internal/semantic"
 )
 
-// archOnModernSpec is list_slide_kinds' architecture example pinned to the
-// modern template, the review's reproduction: its first tier's items render
-// under the 12pt card-body floor (go-slide-creator-b7qqg.3/.4). It carries a
-// source line since go-slide-creator-me53q: a one-line takeaway reserves 17pt
-// less than it did, and without the source line the four tiers fit modern.
+// archOnShortSpec is list_slide_kinds' architecture example pinned to the
+// harbor-artwork template, the review's reproduction (made on a short
+// template): its first tier's items render under the 12pt card-body floor
+// (go-slide-creator-b7qqg.3/.4). It carries a source line since
+// go-slide-creator-me53q: a one-line takeaway reserves 17pt less than it did,
+// and without the source line the four tiers fit.
 // Since go-slide-creator-6h1fy a tier's items are drawn as component blocks,
 // which the example fits; the reproduction keeps the joined detail line by
 // giving the first tier an item past the 40-character component budget and
 // the second a description, so no tier has components.
-const archOnModernSpec = `{"meta":{"template":"modern","title":"Architecture validation mismatch"},"slides":[{"kind":"architecture","rails":["Security & compliance","Cost governance"],"source":"Platform architecture review","takeaway":"Every tier ships independently; the rails are owned centrally.","takeaway_placement":"band","tiers":[{"items":["Web console","Mobile approvals","Partner portal for resellers and distributors"],"label":"Experience"},{"description":"Orders, pricing, fulfilment, identity","label":"Services"},{"description":"Event stream, warehouse, feature store","label":"Data"},{"description":"Kubernetes, observability, secrets","label":"Platform"}],"title":"Four tiers, two concerns that cut across them"}]}`
+const archOnShortSpec = `{"meta":{"template":"harbor-artwork","title":"Architecture validation mismatch"},"slides":[{"kind":"architecture","rails":["Security & compliance","Cost governance"],"source":"Platform architecture review","takeaway":"Every tier ships independently; the rails are owned centrally.","takeaway_placement":"band","tiers":[{"items":["Web console","Mobile approvals","Partner portal for resellers and distributors"],"label":"Experience"},{"description":"Orders, pricing, fulfilment, identity","label":"Services"},{"description":"Event stream, warehouse, feature store","label":"Data"},{"description":"Kubernetes, observability, secrets","label":"Platform"}],"title":"Four tiers, two concerns that cut across them"}]}`
 
 // wantArchPatch is the fix both surfaces must hand back, tried on the spec
 // before it is offered: the smallest cut that clears the refused tier — its
@@ -62,7 +64,7 @@ func patchOf(t *testing.T, call any) []any {
 func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 	ctx := context.Background()
 	mc := newTestMC(t, withDeckHandles())
-	res, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": decodeSpecObject(t, archOnModernSpec)}))
+	res, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": decodeSpecObject(t, archOnShortSpec)}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +105,7 @@ func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 func TestRenderDeckSpecRefusalIsSourceAddressedAndRepairable(t *testing.T) {
 	ctx := context.Background()
 	mc := newTestMC(t, withDeckHandles())
-	res, err := mc.handleRenderDeckSpec(ctx, makeRequest(map[string]any{"spec": decodeSpecObject(t, archOnModernSpec)}))
+	res, err := mc.handleRenderDeckSpec(ctx, makeRequest(map[string]any{"spec": decodeSpecObject(t, archOnShortSpec)}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,8 +134,8 @@ func TestRenderDeckSpecRefusalIsSourceAddressedAndRepairable(t *testing.T) {
 	}
 	measured, _ := d.Evidence["measured"].(map[string]any)
 	allowed, _ := d.Evidence["allowed"].(map[string]any)
-	if measured["font_pt"] != 10.08 || allowed["min_font_pt"] != 12.0 {
-		t.Errorf("evidence = %+v, want measured 10.08pt against allowed 12pt", d.Evidence)
+	if measured["font_pt"] != 11.04 || allowed["min_font_pt"] != 12.0 {
+		t.Errorf("evidence = %+v, want measured 11.04pt (the first tier on harbor-artwork) against allowed 12pt", d.Evidence)
 	}
 	if d.Evidence["text"] != "Web console, Mobile approvals, Partner portal for resellers and distributors" {
 		t.Errorf("evidence.text = %v", d.Evidence["text"])
@@ -206,12 +208,12 @@ func TestDeckSpecReadabilityVerdictParityAllKindsAllTemplates(t *testing.T) {
 	}
 }
 
-// regionsTimelineOnModernSpec is the first regions kind example with its
+// regionsTimelineOnShortSpec is the first regions kind example with its
 // right-hand stack at 75/25, which leaves the dated timeline under its heading
-// too short on the modern template even trimmed: generation writes the
+// too short on midnight-blue even trimmed: generation writes the
 // milestone labels shrunk and refuses. (The example's own 40/60 stack reads
 // since the dots timeline trims its rows, go-slide-creator-wj8uz.)
-const regionsTimelineOnModernSpec = `{"meta":{"template":"modern","title":"Parity"},"slides":[{"kind":"regions","title":"Revenue growth funds the launch at a 32% gross margin","arrangement":"main_left","regions":[{"kind":"chart","size_pct":65,"heading":"Quarterly revenue","unit":"€m","chart":{"type":"line_chart","data":{"categories":["Q1","Q2","Q3","Q4"],"series":[{"name":"Revenue","values":[12,14,17,21]}]}}},{"kind":"stat","size_pct":75,"value":"32%","label":"Gross margin, Q4"},{"kind":"timeline","size_pct":25,"heading":"Launch plan","milestones":[{"label":"Design","date":"Oct"},{"label":"Pilot","date":"Nov"},{"label":"Rollout","date":"Dec"}]}],"source":"Finance ledger, FY26","takeaway":"Revenue nearly doubled in a year; the margin pays for the rollout."}]}`
+const regionsTimelineOnShortSpec = `{"meta":{"template":"midnight-blue","title":"Parity"},"slides":[{"kind":"regions","title":"Revenue growth funds the launch at a 32% gross margin","arrangement":"main_left","regions":[{"kind":"chart","size_pct":65,"heading":"Quarterly revenue","unit":"€m","chart":{"type":"line_chart","data":{"categories":["Q1","Q2","Q3","Q4"],"series":[{"name":"Revenue","values":[12,14,17,21]}]}}},{"kind":"stat","size_pct":75,"value":"32%","label":"Gross margin, Q4"},{"kind":"timeline","size_pct":25,"heading":"Launch plan","milestones":[{"label":"Design","date":"Oct"},{"label":"Pilot","date":"Nov"},{"label":"Rollout","date":"Dec"}]}],"source":"Finance ledger, FY26","takeaway":"Revenue nearly doubled in a year; the margin pays for the rollout."}]}`
 
 // go-slide-creator-fn2ka: text written by a pattern nested in a grid cell (a
 // regions slide's timeline) is measured by validate too. The readability check
@@ -219,7 +221,7 @@ const regionsTimelineOnModernSpec = `{"meta":{"template":"modern","title":"Parit
 func TestDeckSpecNestedPatternReadabilityParity(t *testing.T) {
 	ctx := context.Background()
 	mc := newTestMC(t, withDeckHandles())
-	spec := decodeSpecObject(t, regionsTimelineOnModernSpec)
+	spec := decodeSpecObject(t, regionsTimelineOnShortSpec)
 
 	vres, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"spec": spec}))
 	if err != nil {
@@ -237,8 +239,8 @@ func TestDeckSpecNestedPatternReadabilityParity(t *testing.T) {
 	if env.OK || refusal == nil {
 		t.Fatalf("validate must refuse the unreadable nested timeline: %+v", env.Findings)
 	}
-	if refusal.Path == nil || *refusal.Path != "/slides/0/regions/2" {
-		t.Errorf("refusal path = %v, want the timeline region /slides/0/regions/2", refusal.Path)
+	if !slices.Contains(refusal.Paths, "/slides/0/regions/2") {
+		t.Errorf("refusal paths = %v, want the timeline region /slides/0/regions/2 among them", refusal.Paths)
 	}
 
 	rres, err := mc.handleRenderDeckSpec(ctx, makeRequest(map[string]any{"spec": spec}))

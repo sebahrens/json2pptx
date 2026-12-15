@@ -10,8 +10,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func TestModernYellowPopulatedBodyClearsGutterAndSyntheticCollisionReported(t *testing.T) {
-	r, err := template.OpenTemplate(filepath.Join("..", "..", "templates", "modern-yellow.pptx"))
+func TestArtworkTemplatePopulatedBodyClearsGutterAndSyntheticCollisionReported(t *testing.T) {
+	r, err := template.OpenTemplate(filepath.Join("..", "..", "templates", "harbor-artwork.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}

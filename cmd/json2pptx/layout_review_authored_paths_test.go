@@ -50,7 +50,7 @@ func TestTemplateQAExhibitPathsResolveOnReportedTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, template := range []string{"midnight-blue", "modern-template"} {
+	for _, template := range []string{"midnight-blue", "warm-coral"} {
 		t.Run(template, func(t *testing.T) {
 			var input PresentationInput
 			if err := json.Unmarshal(raw, &input); err != nil {

@@ -184,7 +184,7 @@ func TestDryRunEndToEnd(t *testing.T) {
 	for i := range briefs {
 		briefs[i] = Brief{ID: "b" + string(rune('a'+i)), Category: []string{"KPI", "process", "chart"}[i%3], Prompt: "Brief"}
 	}
-	d := DryRun{Renderer: r, Briefs: briefs, Templates: []Template{{Name: "midnight-blue", Family: "corporate"}, {Name: "warm-coral", Family: "editorial"}, {Name: "business-template", Family: "seven-layout", HeldOut: true}}, OutputDir: filepath.Join(dir, "out"), ResultsDir: filepath.Join(dir, "results")}
+	d := DryRun{Renderer: r, Briefs: briefs, Templates: []Template{{Name: "midnight-blue", Family: "corporate"}, {Name: "warm-coral", Family: "editorial"}, {Name: "studio-rail", Family: "designer", HeldOut: true}}, OutputDir: filepath.Join(dir, "out"), ResultsDir: filepath.Join(dir, "results")}
 	r.Density = 20 // thumbnails only; keeps the 36 renders fast
 	report, path, err := d.Run(context.Background())
 	if err != nil {

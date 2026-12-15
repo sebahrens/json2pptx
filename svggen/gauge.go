@@ -612,7 +612,7 @@ func (gc *GaugeChart) applyThemeColors() {
 
 	// Use TextPrimary for the needle so it contrasts with the Accent1 value arc.
 	// Accent1.Darken(0.25) is nearly invisible against the Accent1 arc on
-	// templates like forest-green.
+	// templates with a saturated primary accent.
 	gc.config.NeedleStyle.Color = style.Palette.TextPrimary
 
 	// Unset zones progress from negative through neutral to positive.

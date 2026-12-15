@@ -32,7 +32,7 @@ import (
 
 // schemaMaximaTemplates are the bundled templates the measurement runs on: a
 // pattern tuned on one palette's geometry can still overflow on another.
-var schemaMaximaTemplates = []string{"midnight-blue", "warm-coral", "forest-green", "modern-template"}
+var schemaMaximaTemplates = []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"}
 
 // schemaMaximaTemplateNames includes the ignored local p-style template in
 // geometry-based tests when it is installed; CI works without that file.
@@ -64,7 +64,7 @@ func schemaMaximaTemplateNamesAt(path string) ([]string, error) {
 // schemaMaximaShortTemplates are the bundled templates the geometry-based
 // tests keep in a -short run: two of the full-coverage templates, the repo's
 // convention for a short matrix.
-var schemaMaximaShortTemplates = []string{"midnight-blue", "modern-template"}
+var schemaMaximaShortTemplates = []string{"midnight-blue", "harbor-artwork"}
 
 // schemaMaximaRunTemplateNames are the templates a geometry-based test whose
 // cost is its template matrix runs on: schemaMaximaTemplateNames, cut under
@@ -490,7 +490,7 @@ func schemaMaximumValues(pat patterns.Pattern) (any, string) {
 }
 
 // schemaMaximaShrinkPt pins, per pattern, the smallest size its schema-maximum
-// payload renders at, across ALL four bundled templates — 0 meaning every cell
+// payload renders at, across ALL five bundled templates — 0 meaning every cell
 // stays above the readable floor. The pins are measured, not chosen:
 // TestSchemaMaximaStayReadable fails both when a number gets worse and when it
 // improves without the pin following, so the ground a fix wins cannot be given
@@ -534,7 +534,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"venn-framework":     0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 
 	"agenda":                       7.8, // Rule-based agenda (go-slide-creator-r3gsw): wider item column; nested cells measured (bzh34).
-	"agenda-with-images":           5.8,
+	"agenda-with-images":           5.0,
 	"arch-stack":                   4.1,  // twelve 40-character component blocks per tier (go-slide-creator-6h1fy)
 	"before-after":                 5.5,  // rows floored at written fit (n1muf)
 	"before-after-compact":         10.8, // bullet hanging indent measured (vn35f, was 11.0); rows floored at written fit (n1muf); real bullets (zieyk); no 60% bounds box, the pinned rows share the whole area (yhzxt)
@@ -543,20 +543,20 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"card-grid":                    2.4,
 	"chart-insights-split":         2.4, // nested stacked-column cells measured (bzh34)
 	"comparison-2col":              4.5, // rows floored at written fit (n1muf)
-	"concentric-rings":             10.6,
-	"contact-directory":            3.8,  // Still refused by the generated-font floor; not a readable schema budget.
-	"cycle-figure-eight":           10.1, // 8 phases at the 3-per-lobe maxima (26 / 60) in W: four rows a side share the height
-	"cycle-intake":                 0,    // 3 intake + 8 phases at the maxima: the list leaves the descriptions off and every row holds 12pt
-	"cycle-ring":                   9.1,  // 8 phases at the 4-phase maxima (28 / 90): rows share the height
-	"cycle-nodes":                  10.6,
+	"concentric-rings":             9.8,
+	"contact-directory":            3.8, // Still refused by the generated-font floor; not a readable schema budget.
+	"cycle-figure-eight":           9.8, // 8 phases at the 3-per-lobe maxima (26 / 60) in W: four rows a side share the height
+	"cycle-intake":                 0,   // 3 intake + 8 phases at the maxima: the list leaves the descriptions off and every row holds 12pt
+	"cycle-ring":                   9.1, // 8 phases at the 4-phase maxima (28 / 90): rows share the height
+	"cycle-nodes":                  0,
 	"driver-tree":                  4.1,
 	"dual-org-ladder":              9.6,
-	"exec-summary":                 4.8,
+	"exec-summary":                 4.6,
 	"framework-grid":               2.9,
 	"hero-detail":                  7.0, // hero steps to its share, rows at written fit (n1muf)
 	"horizontal-bar-with-callouts": 3.8,
 	"icon-row":                     0.0,
-	"image-text-split":             6.2, // real bullets (zieyk); max-length metric labels reserve the lines they wrap to (ptnuz)
+	"image-text-split":             6.0, // real bullets (zieyk); max-length metric labels reserve the lines they wrap to (ptnuz)
 	"journey-maturity-model":       9.1,
 	"kpi-2up":                      0.0,
 	"kpi-3up":                      0.0,
@@ -564,11 +564,11 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"kpi-5up":                      0.0,
 	"kpi-6up":                      0.0,
 	"kpi-inline":                   0,
-	"labeled-rows":                 5.0,
-	"matrix-2x2":                   11.0,
-	"metric-list":                  7.6,
+	"labeled-rows":                 4.3,
+	"matrix-2x2":                   10.3,
+	"metric-list":                  7.4,
 	"next-steps":                   3.4, // six actions plus five 200-char decisions with details: the cards at their maxima exceed any content area; the pattern refuses it (BODY_TOO_LONG) rather than rendering it
-	"numbered-step-strip":          4.8,
+	"numbered-step-strip":          4.3,
 	"phase-roadmap":                6.5, // midnight-blue edge-art clearance narrows the column (oa0ru)
 	// Layout-aware standalone readability measurement exposed a schema-legal
 	// payload below the floor (go-slide-creator-tp23k); the step row / band now
@@ -583,7 +583,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	// fit, header / outcome rows never below theirs (n1muf): 6.5 -> 9.6.
 	// Lanes style: 4pt label margins inside the chevrons' own text
 	// rectangles and unfilled header / outcome lines (06bnr): 9.6 -> 11.5.
-	"process-grid-2row": 11.5,
+	"process-grid-2row": 10.8,
 	// A long italic quote is prose, not a KPI value. With the 12pt prose floor,
 	// the schema-maximum quote remains readable beside its optional headshot;
 	// genuine sub-12pt shrink still produces a finding (tp23k.2).
@@ -592,15 +592,15 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"quote-cluster":       6.2,
 	"radial-hub":          10.1,
 	"risk-heatmap":        3.4, // twenty 40-character names in one cell of a 5 × 5 (go-slide-creator-ec74l)
-	"roadmap-phased":      6.0, // twelve one-period bars per workstream, lanes share the height (go-slide-creator-4a0sm)
+	"roadmap-phased":      2.4, // twelve one-period bars per workstream, lanes share the height (go-slide-creator-4a0sm)
 	"scqa-summary":        5.5, // content-weighted rows (k3eb3)
 	"stat-hero":           0.0, // unit is a 40% suffix run, not display size (yn2pw)
 	"state-shift-hub":     5.8, // rows sized to written fit, hub gives way (k3eb3)
 	"strategy-house":      4.0, // six pillars (s83sk, was 5.0): the 5 x 120-character maximum over six columns measures 4.1pt; generation REFUSES it (TestCLIExtremeSchemaPatternsCannotPublishTinyText) and TestSixPillarHouseHasOneRuleForOneSize holds the budgets, so the pin records debt, not shipped text (tqis1)
 	"stylish-panels":      2.8,
-	"swimlane":            4.1, // lane bands: a zero-width edge column keeps the last step off the band end, 0.75pt per step column at 8 steps (go-slide-creator-vx7wk), was 4.3
-	"table-highlight":     7.9, // over-full rows keep their tightest padding (go-slide-creator-u8orh); the steps a table gives up before it is refused left more for the text (go-slide-creator-dwha2), was 6.7
-	"team-bios":           5.0,
+	"swimlane":            3.8, // lane bands: a zero-width edge column keeps the last step off the band end, 0.75pt per step column at 8 steps (go-slide-creator-vx7wk), was 4.3
+	"table-highlight":     7.4, // over-full rows keep their tightest padding (go-slide-creator-u8orh); the steps a table gives up before it is refused left more for the text (go-slide-creator-dwha2), was 6.7
+	"team-bios":           4.8,
 	"text-sidebar":        5.0, // Written spacing exposes existing shrink; CLI must refuse it.
 	"timeline-horizontal": 0,   // 8-10 stops cap a label at 40 and a date at 20 (ijhzk); the schema maximum now reads at the floor
 	"value-chain":         8.2,

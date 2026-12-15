@@ -170,7 +170,7 @@ const circularSmallestSidePt = 96.0
 func TestCircularSplitMatrixAcrossTemplates(t *testing.T) {
 	templates := testutil.AllTestTemplateNames()
 	if testing.Short() {
-		templates = []string{"abstract", "midnight-blue"}
+		templates = []string{"warm-coral", "midnight-blue"}
 	}
 	mc := newTestMC(t)
 	var (

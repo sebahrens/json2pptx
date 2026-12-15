@@ -11,10 +11,10 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
-// go-slide-creator-b7qqg.13: the copy-ready architecture example on
-// blue-corporate (bold, spc="300", all-caps title) and the matrix-2x2 example
-// on modern-yellow ("Segoe UI Semibold" 44pt, substituted when measured) both
-// render two-line titles. The body zone was reserved for ONE line, so the top
+// go-slide-creator-b7qqg.13: the copy-ready architecture example
+// on midnight-blue (44pt Calibri title) and the matrix-2x2 example on
+// warm-coral (44pt Gill Sans title, substituted when measured) both render
+// two-line titles. The body zone was reserved for ONE line, so the top
 // tier panel / the "Low effort" axis label were drawn into the second line.
 // Every pattern shape must now start below two title lines.
 func TestSemanticExamplesReserveTwoLineTitle(t *testing.T) {
@@ -30,8 +30,8 @@ func TestSemanticExamplesReserveTwoLineTitle(t *testing.T) {
 		pattern         map[string]any
 	}{
 		{
-			template: "blue-corporate", title: "Four tiers, two concerns that cut across them",
-			titleY: 841248, lineEMU: int64(28 * 1.2 * 0.9 * 12700),
+			template: "midnight-blue", title: "Four tiers, two concerns that cut across them and one more",
+			titleY: 365125, lineEMU: int64(44 * 1.2 * 0.9 * 12700),
 			pattern: map[string]any{"name": "arch-stack", "values": map[string]any{
 				"tiers": []any{
 					map[string]any{"label": "Experience", "description": "Web console, Mobile approvals, Partner portal"},
@@ -43,7 +43,7 @@ func TestSemanticExamplesReserveTwoLineTitle(t *testing.T) {
 			}},
 		},
 		{
-			template: "modern-yellow", title: "Where to spend the next two quarters",
+			template: "warm-coral", title: "Where to spend the next two quarters to cut settlement risk",
 			titleY: 365125, lineEMU: int64(44 * 1.2 * 0.9 * 12700),
 			pattern: map[string]any{"name": "matrix-2x2", "values": map[string]any{
 				"x_axis_label": "Delivery effort", "y_axis_label": "Impact on settlement risk",

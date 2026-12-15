@@ -46,11 +46,12 @@ tier_names() {
     *)     echo "usage: $0 --tier core|smoke|all" >&2; exit 2 ;;
   esac
   names="$(sed -nE "s/^[[:space:]]*\"([a-z0-9-]+)\":[[:space:]]*\{tier: ${tier}[,}].*/\1/p" "$ROOT/internal/testutil/templates.go" | sort -u)"
-  if [[ -z "$names" ]]; then
+  # The smoke tier may be empty (every shipped template is fully covered).
+  if [[ -z "$names" && "$tier" != TierSmoke ]]; then
     echo "ERROR: no $tier entries found in internal/testutil/templates.go" >&2
     exit 1
   fi
-  printf '%s\n' "$names"
+  [[ -z "$names" ]] || printf '%s\n' "$names"
 }
 
 is_shipped() {

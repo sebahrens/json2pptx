@@ -16,39 +16,52 @@ import (
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-// Keep the deliberately unsafe gradient as a test-only variant. A shipped
-// template repair must not remove coverage of preflight/refusal behavior.
-func unsafeModernGradientDir(t *testing.T) string {
+// gradientSubtitleDir returns a templates directory holding a copy of
+// midnight-blue whose Title Slide subtitle carries a three-stop gradient fill
+// under white text (no shipped template paints a gradient behind a
+// placeholder, so the property is built here). The unsafe variant has one stop
+// (orange) below 3:1 against white; the repaired one darkens it. Keeping the
+// unsafe variant as a test-only fixture means a template repair can never
+// remove coverage of the preflight/refusal behavior.
+func gradientSubtitleDir(t *testing.T, repaired bool) string {
 	t.Helper()
-	src := filepath.Join(testutil.TemplatesDir(), "modern.pptx")
-	const repaired = `<a:lumMod val="50000"/><a:lumOff val="0"/>`
-	const unsafe = `<a:lumMod val="97000"/><a:lumOff val="3000"/>`
-	replace := map[string][]byte{}
-	for _, part := range []string{"ppt/slideLayouts/slideLayout2.xml", "ppt/slideLayouts/slideLayout4.xml"} {
-		body := testutil.ReadZipEntry(t, src, part)
-		if bytes.Count(body, []byte(repaired)) != 1 {
-			t.Fatalf("%s no longer matches the reviewed repaired gradient", part)
-		}
-		replace[part] = bytes.Replace(body, []byte(repaired), []byte(unsafe), 1)
+	src := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
+	third := "E99A5B"
+	if repaired {
+		third = "8A4A1F"
 	}
+	const part = "ppt/slideLayouts/slideLayout1.xml"
+	body := testutil.ReadZipEntry(t, src, part)
+	const xfrm = `<a:xfrm><a:off x="1524000" y="3602038"/><a:ext cx="9144000" cy="1655762"/></a:xfrm></p:spPr>`
+	const defRPr = `<a:defRPr sz="2400"/>`
+	if bytes.Count(body, []byte(xfrm)) != 1 || bytes.Count(body, []byte(defRPr)) != 1 {
+		t.Fatalf("%s no longer has the subtitle shape this fixture rewrites", part)
+	}
+	gradient := `<a:gradFill flip="none" rotWithShape="1"><a:gsLst>` +
+		`<a:gs pos="0"><a:srgbClr val="00023A"/></a:gs>` +
+		`<a:gs pos="50000"><a:srgbClr val="A53F51"/></a:gs>` +
+		`<a:gs pos="100000"><a:srgbClr val="` + third + `"/></a:gs>` +
+		`</a:gsLst><a:lin ang="10200000" scaled="0"/><a:tileRect/></a:gradFill>`
+	body = bytes.Replace(body, []byte(xfrm), []byte(strings.Replace(xfrm, "</a:xfrm></p:spPr>", "</a:xfrm>"+gradient+"</p:spPr>", 1)), 1)
+	body = bytes.Replace(body, []byte(defRPr), []byte(`<a:defRPr sz="2400"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:defRPr>`), 1)
 	dir := t.TempDir()
-	testutil.RewriteZip(t, src, filepath.Join(dir, "modern.pptx"), replace, nil)
+	testutil.RewriteZip(t, src, filepath.Join(dir, "midnight-blue.pptx"), map[string][]byte{part: body}, nil)
 	return dir
 }
 
-func TestModernSubtitleGradientPreflightBlocksFalseContrastFix(t *testing.T) {
-	analysis, err := getOrAnalyzeTemplate(filepath.Join(unsafeModernGradientDir(t), "modern.pptx"), template.NewMemoryCache(0))
+func TestGradientSubtitlePreflightBlocksFalseContrastFix(t *testing.T) {
+	analysis, err := getOrAnalyzeTemplate(filepath.Join(gradientSubtitleDir(t, false), "midnight-blue.pptx"), template.NewMemoryCache(0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	input := &PresentationInput{Template: "modern", Slides: []SlideInput{{
-		SlideType: "title", LayoutID: "slideLayout2",
+	input := &PresentationInput{Template: "midnight-blue", Slides: []SlideInput{{
+		SlideType: "title", LayoutID: "slideLayout1",
 		Content: []ContentInput{{PlaceholderID: "subtitle", Type: "text", TextValue: strPtr("A subtitle")}},
 	}}}
 	applyDefaults(input)
 	pairs := placeholderContrastPairs(input, analysis.Layouts, analysis.Theme.Colors)
 	if len(pairs) != 1 || len(pairs[0].Backgrounds) != 3 || pairs[0].Source != "placeholder_fill" {
-		t.Fatalf("modern subtitle pair did not retain the visible gradient: %+v", pairs)
+		t.Fatalf("gradient subtitle pair did not retain the visible gradient: %+v", pairs)
 	}
 	white := svggen.MustParseColor("#FFFFFF")
 	wantColors := []string{"#00023A", "#A53F51", "#E99A5B"}
@@ -69,7 +82,7 @@ func TestModernSubtitleGradientPreflightBlocksFalseContrastFix(t *testing.T) {
 		}
 	}
 	if unresolved == nil || unresolved.Action != "refuse" || unresolved.Fix != nil {
-		t.Fatalf("modern subtitle must yield a blocking unresolved contrast finding: %+v", findings)
+		t.Fatalf("gradient subtitle must yield a blocking unresolved contrast finding: %+v", findings)
 	}
 	withoutFullReport := unresolvedPlaceholderContrastFindings(input, analysis.Layouts, analysis.Theme.Colors)
 	if len(withoutFullReport) != 1 || withoutFullReport[0].Code != patterns.ErrCodeContrastUnresolved {
@@ -77,9 +90,9 @@ func TestModernSubtitleGradientPreflightBlocksFalseContrastFix(t *testing.T) {
 	}
 }
 
-func TestGenerateWithoutFitReportStillReportsModernGradient(t *testing.T) {
-	mc := newTestMC(t, withTemplatesDir(unsafeModernGradientDir(t)), withCacheTTL(0))
-	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
+func TestGenerateWithoutFitReportStillReportsGradient(t *testing.T) {
+	mc := newTestMC(t, withTemplatesDir(gradientSubtitleDir(t, false)), withCacheTTL(0))
+	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"slide_type":"title","layout_id":"slideLayout1","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck, "strict_fit": "off", "fit_report": false,
 	}))
@@ -98,9 +111,9 @@ func TestGenerateWithoutFitReportStillReportsModernGradient(t *testing.T) {
 	t.Fatalf("generate response lost unresolved gradient without fit_report: %+v", out.FitFindings)
 }
 
-func TestStrictGenerateRefusesModernGradientContrast(t *testing.T) {
-	mc := newTestMC(t, withTemplatesDir(unsafeModernGradientDir(t)), withCacheTTL(0))
-	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
+func TestStrictGenerateRefusesGradientContrast(t *testing.T) {
+	mc := newTestMC(t, withTemplatesDir(gradientSubtitleDir(t, false)), withCacheTTL(0))
+	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"slide_type":"title","layout_id":"slideLayout1","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	result, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck, "strict_fit": "strict", "fit_report": false,
 	}))
@@ -109,9 +122,9 @@ func TestStrictGenerateRefusesModernGradientContrast(t *testing.T) {
 	}
 }
 
-func TestValidateModernGradientIsNotFalseGreen(t *testing.T) {
-	mc := newTestMC(t, withTemplatesDir(unsafeModernGradientDir(t)), withCacheTTL(0))
-	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
+func TestValidateGradientIsNotFalseGreen(t *testing.T) {
+	mc := newTestMC(t, withTemplatesDir(gradientSubtitleDir(t, false)), withCacheTTL(0))
+	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"slide_type":"title","layout_id":"slideLayout1","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	result, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{
 		"presentation": deck, "fit_report": true,
 	}))
@@ -129,9 +142,9 @@ func TestValidateModernGradientIsNotFalseGreen(t *testing.T) {
 	}
 }
 
-func TestRepairedModernGradientPassesValidateAndStrictGenerate(t *testing.T) {
-	mc := newTestMC(t, withTemplatesDir(testutil.TemplatesDir()), withCacheTTL(0))
-	deck := mustParseJSON(`{"template":"modern","slides":[{"slide_type":"title","layout_id":"slideLayout2","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
+func TestRepairedGradientPassesValidateAndStrictGenerate(t *testing.T) {
+	mc := newTestMC(t, withTemplatesDir(gradientSubtitleDir(t, true)), withCacheTTL(0))
+	deck := mustParseJSON(`{"template":"midnight-blue","slides":[{"slide_type":"title","layout_id":"slideLayout1","content":[{"placeholder_id":"subtitle","type":"text","text_value":"A subtitle"}]}]}`)
 	validated, err := mc.handleValidate(context.Background(), makeRequest(map[string]any{"presentation": deck, "fit_report": true}))
 	if err != nil || validated == nil {
 		t.Fatalf("validate failed: %v", err)

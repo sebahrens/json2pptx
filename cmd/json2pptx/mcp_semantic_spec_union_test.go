@@ -20,7 +20,7 @@ func TestDeckSpecToolSchemasAcceptDocumentedSpecForms(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	objectSpec := decodeSpecObject(t, archOnModernSpec)
+	objectSpec := decodeSpecObject(t, archOnShortSpec)
 	specTools := map[string]bool{"validate_deck_spec": true, "render_deck_spec": true, "compile_deck_spec": true, "explain_deck_spec": true}
 
 	for _, profile := range []string{toolProfileDeckSpec, toolProfileCore, toolProfileAll} {
@@ -56,7 +56,7 @@ func TestDeckSpecToolSchemasAcceptDocumentedSpecForms(t *testing.T) {
 				}
 			}
 			valid("YAML string spec (examples/semantic/qbr.yaml)", map[string]any{"spec": string(yamlSpec)})
-			valid("JSON text spec", map[string]any{"spec": archOnModernSpec})
+			valid("JSON text spec", map[string]any{"spec": archOnShortSpec})
 			valid("object spec", map[string]any{"spec": objectSpec})
 			invalid("numeric spec", map[string]any{"spec": 42})
 			invalid("empty string spec", map[string]any{"spec": ""})

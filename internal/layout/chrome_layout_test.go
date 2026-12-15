@@ -6,7 +6,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// go-slide-creator-ujya: on modern-template a two-column slide (a chart beside
+// go-slide-creator-ujya: on a designer template a two-column slide (a chart beside
 // eight insights) scored "Section Divider" 0.83 and "Title Slide" 0.82 over
 // "Two Content" 0.15 — the insights landed in the divider's "Section Number"
 // placeholder, rendered at ~54pt in four overlapping lines, and ran off the

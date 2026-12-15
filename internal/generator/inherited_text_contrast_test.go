@@ -20,7 +20,7 @@ func modernLikeTheme() []types.ThemeColor {
 	}
 }
 
-// invertedSectionLayout is modern-template's section divider, reduced to what
+// invertedSectionLayout is a designer template's section divider, reduced to what
 // matters: a color map override that swaps the light and dark slots, a
 // background painted with the (now light) tx1, a title that names its own color
 // and a body placeholder that names none.

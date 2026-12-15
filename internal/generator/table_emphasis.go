@@ -11,7 +11,7 @@ import (
 
 // Table cell emphasis (good / bad / neutral) must read as what it says on any
 // template. A template's positive / negative semantic accents are brand hues,
-// not status hues (forest-green's positive is pink-tinted, its negative
+// not status hues (a green theme's positive can be pink-tinted, its negative
 // peach), so the accent is used only when its resolved colour passes a hue
 // check; otherwise the status palette every status-bearing pattern draws with
 // (patterns.StatusColor) stands in (go-slide-creator-gdc01).

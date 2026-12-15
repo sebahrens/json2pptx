@@ -17,7 +17,7 @@ func TestPlaybookRenderContracts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"deals-cdd-proposal", "assurance-itgc-readout"} {
-		for _, template := range []string{"midnight-blue", "modern-template", "p-style"} {
+		for _, template := range []string{"midnight-blue", "warm-coral", "p-style"} {
 			t.Run(name+"/"+template, func(t *testing.T) {
 				if template == "p-style" {
 					if _, err := os.Stat("../../templates/p-style.pptx"); os.IsNotExist(err) {

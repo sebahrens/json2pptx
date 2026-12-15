@@ -153,7 +153,7 @@ func TestNativePublicationCompleteSourceRejectsMarkerOnly(t *testing.T) {
 }
 
 func TestNativePublicationKeepsAcceptedAndRefusedEvidence(t *testing.T) {
-	path := filepath.Join(testutil.TemplatesDir(), "abstract.pptx")
+	path := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
 	rows := make([][]types.TableCell, 80)
 	for i := range rows {
 		rows[i] = []types.TableCell{{Content: fmt.Sprintf("REQUIRED-R%02d", i)}, {Content: "Owner"}, {Content: "Status"}}

@@ -81,10 +81,8 @@ func TestDerivedTwoColumnSlidesAcrossTemplateCorpus(t *testing.T) {
 						t.Errorf("slide %d left share = %.3f%%, want %d%%", slideNum+1, gotPercent, wantPercent)
 					}
 				} else {
-					if name == "abstract.pptx" || name == "forest-green.pptx" || name == "midnight-blue.pptx" || name == "warm-coral.pptx" {
-						if gap < minTwoColumnGutterEMU {
-							t.Errorf("native Two Content gap = %d EMU, want >= %d", gap, minTwoColumnGutterEMU)
-						}
+					if gap < minTwoColumnGutterEMU {
+						t.Errorf("native Two Content gap = %d EMU, want >= %d", gap, minTwoColumnGutterEMU)
 					}
 				}
 			}

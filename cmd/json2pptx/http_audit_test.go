@@ -33,7 +33,7 @@ func TestHTTPAuditValidationMatchesRenderRefusal(t *testing.T) {
 	if err := json.Unmarshal(raw, &deck); err != nil {
 		t.Fatal(err)
 	}
-	spec := fmt.Sprintf(`{"meta":{"title":"Canvas","template":"modern"},"slides":[{"kind":"title","title":"Canvas"},{"kind":"raw_json2pptx","slide":%s}]}`, deck.Slides[1])
+	spec := fmt.Sprintf(`{"meta":{"title":"Canvas","template":"harbor-artwork"},"slides":[{"kind":"title","title":"Canvas"},{"kind":"raw_json2pptx","slide":%s}]}`, deck.Slides[1])
 	out, err := newHTTPSemanticValidator(cfg)(context.Background(), []byte(spec), "spec.json", semantic.StrictnessWarn, "")
 	if err != nil {
 		t.Fatal(err)
@@ -64,7 +64,7 @@ func TestHTTPAuditKindsAndThumbnails(t *testing.T) {
 	cfg := semanticRenderTestConfig(t)
 	server := api.NewServer(api.ServerConfig{TemplatesDir: cfg.Templates.Dir, OutputDir: cfg.Storage.OutputDir, Cache: template.NewMemoryCache(time.Hour), SemanticKinds: newHTTPSemanticKinds(cfg, template.NewMemoryCache(time.Hour))})
 	w := httptest.NewRecorder()
-	server.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/semantic/kinds?kinds=title&fields=budgets&template=modern", nil))
+	server.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/semantic/kinds?kinds=title&fields=budgets&template=midnight-blue", nil))
 	var catalogue semanticKindsResult
 	if err := json.Unmarshal(w.Body.Bytes(), &catalogue); err != nil {
 		t.Fatal(err)
@@ -81,7 +81,7 @@ func TestHTTPAuditKindsAndThumbnails(t *testing.T) {
 		t.Skipf("catalogue verified; thumbnail render tools unavailable: %v", err)
 	}
 	name := strings.Repeat("a", 32) + ".pptx"
-	source := filepath.Join(testTemplatesDir, "modern.pptx")
+	source := filepath.Join(testTemplatesDir, "midnight-blue.pptx")
 	data, err := os.ReadFile(source)
 	if err != nil {
 		t.Fatal(err)

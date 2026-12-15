@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/testutil/templatefixture"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +15,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // exemplarDeck is one titled slide per registered pattern, at its exemplar
@@ -55,34 +59,31 @@ func buildExemplarDeck() (PresentationInput, error) {
 	return deck, nil
 }
 
-// The patterns' points are designed on the 13.33 x 7.5in slide. On
-// business-template's 14.7 x 8.3in slide the same points left eleven
-// exemplars underused and scqa-summary lopsided; the grids now follow the
-// canvas (shapegrid.Grid.CanvasScale), so every full-slide exhibit uses the
-// larger content area as it uses the standard one (go-slide-creator-ttpae).
-// midnight-blue holds the standard slide to the same bar.
+// The patterns' points are designed on the 13.33 x 7.5in slide. On a
+// 14.7 x 8.3in slide the same points left eleven exemplars underused and
+// scqa-summary lopsided; the grids now follow the canvas
+// (shapegrid.Grid.CanvasScale), so every full-slide exhibit uses a larger
+// content area as it uses the standard one (go-slide-creator-ttpae; the
+// canvas factor itself is pinned by TestGridCanvasScale on a widened copy of
+// midnight-blue, since every shipped template is the standard slide).
+// midnight-blue holds the standard slide to the exemplar bar.
 func TestExemplarDeckUsesTheContentArea(t *testing.T) {
 	balance := map[string]bool{
 		patterns.ErrCodeSlideUnderused:      true,
 		patterns.ErrCodeHorizontalImbalance: true,
 		patterns.ErrCodeVerticalImbalance:   true,
 	}
-	templates := []string{"business-template", "midnight-blue"}
-	if testing.Short() {
-		templates = templates[:1]
-	}
-	for _, tpl := range templates {
-		for _, f := range exemplarDeckFitFindings(t, tpl) {
-			if balance[f.Code] && supportingBandPatterns[f.Pattern] == "" {
-				t.Errorf("%s: %s exemplar: %s: %s", tpl, f.Pattern, f.Code, f.Message)
-			}
+	const tpl = "midnight-blue"
+	for _, f := range exemplarDeckFitFindings(t, tpl) {
+		if balance[f.Code] && supportingBandPatterns[f.Pattern] == "" {
+			t.Errorf("%s: %s exemplar: %s: %s", tpl, f.Pattern, f.Code, f.Message)
 		}
 	}
 }
 
 // exemplarDeckFitFindings is the fit report of the exemplar deck on a
 // template, collected once per test binary: the two tests below both read
-// business-template's, and one collection is every exemplar expanded and
+// midnight-blue's, and one collection is every exemplar expanded and
 // measured (go-slide-creator-efhg2). The findings are shared; read them only.
 func exemplarDeckFitFindings(t *testing.T, tpl string) []patterns.FitFinding {
 	t.Helper()
@@ -121,9 +122,9 @@ type exemplarFitEntry struct {
 var exemplarFitFindings sync.Map
 
 // underusedSweepTemplates are the templates the exemplar sweep measures:
-// -short takes the two whose exemplars sat nearest their thresholds
-// (business-template's larger slide, modern-template's light Poppins).
-var underusedSweepTemplates = []string{"business-template", "modern-template", "midnight-blue", "warm-coral", "forest-green", "modern", "modern-yellow", "blue-corporate", "abstract", "p-style"}
+// -short takes the first two (the designer templates, whose faces and rail
+// layouts move the exemplars' coverage the most).
+var underusedSweepTemplates = []string{"studio-rail", "harbor-artwork", "atlas-multimaster", "midnight-blue", "warm-coral", "p-style"}
 
 // exemplarUnderusedMargin is how far over its SLIDE_UNDERUSED threshold every
 // full-slide exemplar must sit, as a share of the content area.
@@ -243,10 +244,32 @@ var bareOpenColumnFixtures = map[string]string{
 	"timeline-horizontal": `[{"label":"Discovery"},{"label":"Pilot"},{"label":"Scale-up"},{"label":"Run"}]`,
 }
 
+// wideCanvasAnalysis analyses a copy of midnight-blue whose slide is widened
+// to 14.7 x 8.3in. Every shipped template is the standard 13.33 x 7.5in
+// slide, so the larger canvas is built here; only the slide size differs.
+func wideCanvasAnalysis(t *testing.T) *types.TemplateAnalysis {
+	t.Helper()
+	src := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
+	const part = "ppt/presentation.xml"
+	body := testutil.ReadZipEntry(t, src, part)
+	const standard = `<p:sldSz cx="12192000" cy="6858000"/>`
+	if bytes.Count(body, []byte(standard)) != 1 {
+		t.Fatalf("%s no longer declares the standard slide size", part)
+	}
+	body = bytes.Replace(body, []byte(standard), []byte(`<p:sldSz cx="13441680" cy="7589520"/>`), 1)
+	dst := filepath.Join(t.TempDir(), "midnight-blue.pptx")
+	testutil.RewriteZip(t, src, dst, map[string][]byte{part: body}, nil)
+	a, err := getOrAnalyzeTemplate(dst, template.NewMemoryCache(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+
 // A pattern grid, and the sub-grids the pattern nested in its cells, resolve
 // at the slide's canvas scale; an authored grid keeps its points.
 func TestGridCanvasScale(t *testing.T) {
-	a := loadTemplateAnalysis(t, "business-template")
+	a := wideCanvasAnalysis(t)
 	p, _ := patterns.Default().Get("image-text-split")
 	values, err := json.Marshal(p.(patterns.Exemplar).ExemplarValues())
 	if err != nil {
@@ -272,7 +295,7 @@ func TestGridCanvasScale(t *testing.T) {
 		t.Fatal("image-text-split no longer nests a grid: pick another pattern for this test")
 	}
 	if got := gridCanvasScale(grid, a.SlideWidth, a.SlideHeight); got < 1.09 || got > 1.11 {
-		t.Errorf("pattern grid on business-template: canvas scale %v, want ~1.10", got)
+		t.Errorf("pattern grid on the 14.7in slide: canvas scale %v, want ~1.10", got)
 	}
 	if got := gridCanvasScale(grid, 12192000, 6858000); got != 1 {
 		t.Errorf("pattern grid on the standard slide: canvas scale %v, want 1", got)
@@ -285,7 +308,7 @@ func TestGridCanvasScale(t *testing.T) {
 	// the grids it nests (a region under its heading) carry the compiler's
 	// stamp and follow the canvas too (go-slide-creator-o9n8u).
 	spec := map[string]any{
-		"meta": map[string]any{"title": "Deck", "template": "business-template"},
+		"meta": map[string]any{"title": "Deck", "template": "midnight-blue"},
 		"slides": []any{map[string]any{
 			"kind": "regions", "title": "Two regions", "arrangement": "columns",
 			"regions": []any{

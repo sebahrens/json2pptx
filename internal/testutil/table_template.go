@@ -14,7 +14,7 @@ const BrandTableStyleID = "{B56CA0EE-1E45-4AA6-A82B-0F5650326712}"
 // from the engine's built-in style. No private template is needed in CI.
 func TableStyleTemplate(t testing.TB, defined bool) string {
 	t.Helper()
-	source, err := zip.OpenReader(filepath.Join(TemplatesDir(), "modern-template.pptx"))
+	source, err := zip.OpenReader(filepath.Join(TemplatesDir(), "midnight-blue.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}

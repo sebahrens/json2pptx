@@ -298,13 +298,13 @@ func ResolveShares(shares, weights []float64) ([]float64, error) {
 // regionMinHeightPct is the least share of a vertical group — the rows of a
 // rows arrangement, a main_left / main_right stack, the main row and the
 // band beneath or above it in main_top / main_bottom — a region reads in on
-// the shortest shipped content area (modern: about 215pt under a title and
-// takeaway). The values are measured with validate_deck_spec on every
+// the shortest shipped content area (atlas-multimaster's Tall Title: about
+// 217pt under a title and takeaway). The values are measured with validate_deck_spec on every
 // shipped template (go-slide-creator-umev3): a stat needs 30% (35% with a
 // context line), a three-stop timeline 45%, a table 15% per line including
 // the header, a chart what its decoration leaves room for
 // (regionChartMinPct), and a heading row another 10%. A stat weighted under a
-// timeline or table must still clear these on modern.
+// timeline or table must still clear these on that layout.
 //
 // With chartFloor a chart asks only the 30% floor it had before its
 // decoration was counted: shares are raised to the floors first, and a chart
@@ -322,7 +322,7 @@ func regionMinHeightPct(r map[string]any, chartFloor bool) float64 {
 			pct = 35
 		}
 	case RegionTimeline:
-		// On modern a three-stop timeline reads from 35% of a rows or
+		// On the shortest area a three-stop timeline reads from 35% of a rows or
 		// main_left stack (40% as a main_top band), and under a heading from
 		// 50% (55% as a band); the other templates need 5–10% less. It
 		// needed 55% while its fixed 47pt date row and inset stop text left
@@ -358,8 +358,8 @@ func regionMinHeightPct(r map[string]any, chartFloor bool) float64 {
 // value axis and legend take a fixed height that does not shrink with its
 // region, and svggen reports chart.plot_area_collapsed under it (fewer than
 // two label lines of labelled plot, or three ticks 1.6 lines apart on a value
-// axis). The steps are measured with validate_deck_spec on modern, the
-// shortest shipped content area (go-slide-creator-9re9p, go-slide-creator-
+// axis). The steps are measured with validate_deck_spec on the
+// shortest shipped content area (atlas-multimaster's Tall Title) (go-slide-creator-9re9p, go-slide-creator-
 // qpd9c): a single labelled bar series reads at 45%, a labelled line (its
 // markers add headroom) 50%, a value axis adds 15% and a legend — a stacked
 // chart, or more series than direct labels name — another 20%. A chart title
@@ -396,7 +396,7 @@ func regionChartMinPct(r map[string]any) float64 {
 	}
 	if RegionHeading(r) != "" {
 		// On top of the 10% every heading adds: the measured cost of a
-		// heading over a chart on modern is 15%.
+		// heading over a chart on the shortest area is 15%.
 		pct += 5
 	}
 	return math.Max(pct, regionBarCategoriesPct(kind, chart))

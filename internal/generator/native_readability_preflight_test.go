@@ -12,11 +12,13 @@ import (
 )
 
 // smallDiagramBounds are the shortest content areas the shipped templates give
-// a diagram placeholder (abstract, modern): the ones the native renderers used
-// to shrink to 2-6pt (go-slide-creator-zbo58).
+// a diagram placeholder (the two with the least height), plus a deliberately
+// short 687 x 268pt area: the sizes the native renderers used to shrink to
+// 2-6pt (go-slide-creator-zbo58).
 var smallDiagramBounds = map[string]types.BoundingBox{
-	"abstract": {Width: 8724423, Height: 3407051},
-	"modern":   {Width: 10803850, Height: 3474720},
+	"harbor-artwork": {Width: 10693400, Height: 4203700},
+	"midnight-blue":  {Width: 10109200, Height: 4343400},
+	"short":          {Width: 8724423, Height: 3407051},
 }
 
 func exampleDiagramSpec(t *testing.T, name string) *types.DiagramSpec {
@@ -64,7 +66,7 @@ func TestNativeDiagramExamplesStayReadableOnSmallContentAreas(t *testing.T) {
 
 func TestNativeDiagramReadabilityPreflightReportsRefusal(t *testing.T) {
 	// Four two-line bullets in every stacked BMC cell cannot be set above the
-	// 7pt floor on abstract's 268pt-tall placeholder.
+	// 7pt floor on a 268pt-tall placeholder.
 	items := []any{"Cloud providers (AWS, GCP)", "Data warehouse partners", "Dedicated CSM for enterprise", "Website & product-led growth"}
 	data := map[string]any{}
 	for _, key := range bmcSectionOrder {
@@ -72,7 +74,7 @@ func TestNativeDiagramReadabilityPreflightReportsRefusal(t *testing.T) {
 	}
 	spec := &types.DiagramSpec{Type: "business_model_canvas", Data: data}
 	path := "/slides/3/content/1/diagram_value"
-	got := NativeDiagramReadabilityPreflight(spec, smallDiagramBounds["abstract"], "Arial", nil, tokens.ViewingModePresentation, path)
+	got := NativeDiagramReadabilityPreflight(spec, smallDiagramBounds["short"], "Arial", nil, tokens.ViewingModePresentation, path)
 	if len(got) != 1 {
 		t.Fatalf("findings = %+v, want one refusal", got)
 	}

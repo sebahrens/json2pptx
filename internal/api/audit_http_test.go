@@ -150,7 +150,7 @@ func TestHTTPAuditTrialValidationTransport(t *testing.T) {
 	calls := 0
 	validator := func(ctx context.Context, data []byte, filename string, strict semantic.Strictness, templateName string) (SemanticValidationOutcome, error) {
 		calls++
-		if templateName != "modern" || strict != semantic.StrictnessStrict || filename != "spec.json" || len(data) == 0 {
+		if templateName != "warm-coral" || strict != semantic.StrictnessStrict || filename != "spec.json" || len(data) == 0 {
 			t.Error("validator arguments lost")
 		}
 		if _, ok := ctx.Deadline(); !ok {
@@ -159,7 +159,7 @@ func TestHTTPAuditTrialValidationTransport(t *testing.T) {
 		return SemanticValidationOutcome{ValidationScope: "render", Valid: false, Findings: diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{}, []diagnostics.Diagnostic{{Code: "FIT", Severity: diagnostics.SeverityError, Message: "refused"}})}, nil
 	}
 	h := semanticValidateHandler(validator, sem)
-	w := postSemantic(t, h, "/api/v1/semantic/validate?strict=strict&template=modern", "application/json", validDeckSpecJSON)
+	w := postSemantic(t, h, "/api/v1/semantic/validate?strict=strict&template=warm-coral", "application/json", validDeckSpecJSON)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"valid":false`) || calls != 1 || len(sem) != 0 {
 		t.Fatalf("trial response: %d %s", w.Code, w.Body)
 	}
@@ -169,7 +169,7 @@ func TestHTTPAuditTrialValidationTransport(t *testing.T) {
 		t.Fatal("trial validator must respect shared semaphore")
 	}
 	<-sem
-	w = postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate?template=modern", "application/json", validDeckSpecJSON)
+	w = postSemantic(t, semanticValidateHandler(nil, nil), "/api/v1/semantic/validate?template=warm-coral", "application/json", validDeckSpecJSON)
 	if w.Code != 400 {
 		t.Fatal("schema-only handler must not silently ignore template")
 	}

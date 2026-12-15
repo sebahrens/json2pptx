@@ -267,8 +267,8 @@ const tableZoneShare = 0.95
 // primary master, where a drawn table slide is placed. The layout's title must
 // also be set at the size that title-only layout sets it, or the table slide
 // would carry a different title treatment from the drawn slides around it
-// (abstract's One Content title is 28pt and letter-spaced, its title-only
-// layout's 44pt).
+// (a template's One Content title can be 28pt and letter-spaced where its
+// title-only layout's is 44pt).
 func bodyFillsDrawnZone(analysis *types.TemplateAnalysis, lm *types.LayoutMetadata, body types.PlaceholderInfo, onPrimary func(types.LayoutMetadata) bool) bool {
 	var width, height int64
 	measure := func(zone *shapegrid.ContentZone) bool {

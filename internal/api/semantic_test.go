@@ -160,7 +160,7 @@ func TestSemanticCompileHandler_TemplateOverridesMetaTemplate(t *testing.T) {
 	}{
 		{"", "midnight-blue", 0},
 		{"?template=midnight-blue", "midnight-blue", 0},
-		{"?template=forest-green", "forest-green", 1},
+		{"?template=warm-coral", "warm-coral", 1},
 	} {
 		w := postSemantic(t, SemanticCompileHandler(), "/api/v1/semantic/compile"+tc.query, "application/json", pinned)
 		var resp semanticCompileResponse
@@ -172,7 +172,7 @@ func TestSemanticCompileHandler_TemplateOverridesMetaTemplate(t *testing.T) {
 		}
 		// One source for the words, shared with MCP, the CLI and the render
 		// endpoint (go-slide-creator-075py).
-		if want := semantic.TemplateOverrideWarning("midnight-blue", "forest-green"); tc.warnings == 1 && len(resp.Warnings) == 1 && resp.Warnings[0] != want {
+		if want := semantic.TemplateOverrideWarning("midnight-blue", "warm-coral"); tc.warnings == 1 && len(resp.Warnings) == 1 && resp.Warnings[0] != want {
 			t.Errorf("%q: warning = %q, want %q", tc.query, resp.Warnings[0], want)
 		}
 		// An HTTP caller has no patch call (go-slide-creator-7kh6y).

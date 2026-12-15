@@ -64,7 +64,7 @@ func encodePNG(t *testing.T, dir, name string, img image.Image) string {
 func TestChromeOverPhotoIsDrawnWhenAnInkClearsThePixels(t *testing.T) {
 	footer := &FooterConfig{Enabled: true, LeftText: "Acme Corp | Strictly Confidential"}
 	slideOn := func(img string) ([]byte, bool) {
-		result, slide := generateImageDeck(t, "modern", footer, []SlideSpec{{LayoutID: "slideLayout1", Content: []ContentItem{
+		result, slide := generateImageDeck(t, "studio-rail", footer, []SlideSpec{{LayoutID: "slideLayout22", Content: []ContentItem{
 			{PlaceholderID: "title", Type: ContentText, Value: "Full-bleed photo"},
 			{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: img, Alt: "photo"}},
 		}}})

@@ -655,7 +655,7 @@ func (mc *mcpConfig) templateResults(ctx context.Context, request mcp.CallToolRe
 	list, ok := raw.([]any)
 	if !ok || len(list) == 0 {
 		return nil, argInvalidValue("validate_deck_spec", diagnostics.CodeInvalidParameter, "templates",
-			`templates must be a non-empty list of template names, or ["all"]`, "array", []any{"midnight-blue", "modern"}, nil)
+			`templates must be a non-empty list of template names, or ["all"]`, "array", []any{"midnight-blue", "warm-coral"}, nil)
 	}
 	var names []string
 	for _, v := range list {
@@ -663,7 +663,7 @@ func (mc *mcpConfig) templateResults(ctx context.Context, request mcp.CallToolRe
 		name = strings.TrimSpace(name)
 		if !isText || name == "" {
 			return nil, argInvalidValue("validate_deck_spec", diagnostics.CodeInvalidParameter, "templates",
-				`templates must be a non-empty list of template names, or ["all"]`, "array", []any{"midnight-blue", "modern"}, nil)
+				`templates must be a non-empty list of template names, or ["all"]`, "array", []any{"midnight-blue", "warm-coral"}, nil)
 		}
 		if name == "all" {
 			names = append(names, embeddedTemplateNames()...)

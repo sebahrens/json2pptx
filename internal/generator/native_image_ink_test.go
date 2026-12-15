@@ -41,8 +41,8 @@ func writeTwoToneTestPNG(t *testing.T, left, right color.RGBA) string {
 func generateTitleOverPhoto(t *testing.T, imagePath string) *GenerationResult {
 	t.Helper()
 	result, _, err := generateSinglePass(context.Background(), GenerationRequest{
-		TemplatePath: "../../templates/modern.pptx", OutputPath: filepath.Join(t.TempDir(), "native.pptx"), ExcludeTemplateSlides: true,
-		Slides: []SlideSpec{{LayoutID: "slideLayout1", Content: []ContentItem{
+		TemplatePath: "../../templates/studio-rail.pptx", OutputPath: filepath.Join(t.TempDir(), "native.pptx"), ExcludeTemplateSlides: true,
+		Slides: []SlideSpec{{LayoutID: "slideLayout22", Content: []ContentItem{
 			{PlaceholderID: "title", Type: ContentText, Value: "Service performance"},
 			{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: imagePath}},
 		}}},

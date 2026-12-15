@@ -502,9 +502,9 @@ func TestArchetypeTemplateFillsWhenUnpinned(t *testing.T) {
 	}
 
 	// A pinned template wins over the archetype default.
-	spec.Meta.Template = "forest-green"
-	if got := ExplainSpec(spec).Template; got != "forest-green" {
-		t.Errorf("explained template = %q, want forest-green (spec pin wins)", got)
+	spec.Meta.Template = "studio-rail"
+	if got := ExplainSpec(spec).Template; got != "studio-rail" {
+		t.Errorf("explained template = %q, want studio-rail (spec pin wins)", got)
 	}
 }
 
@@ -536,12 +536,12 @@ func TestCompileTemplatePrecedence(t *testing.T) {
 
 	// The spec pin beats everything.
 	spec := base()
-	spec.Meta.Template = "forest-green"
+	spec.Meta.Template = "studio-rail"
 	in, _, err = Compile(spec, CompileOptions{DefaultTemplate: "midnight-blue"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if in.Template != "forest-green" {
-		t.Errorf("Template = %q, want forest-green (spec pin wins)", in.Template)
+	if in.Template != "studio-rail" {
+		t.Errorf("Template = %q, want studio-rail (spec pin wins)", in.Template)
 	}
 }

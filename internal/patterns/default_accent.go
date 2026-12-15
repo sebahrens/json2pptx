@@ -12,8 +12,7 @@ import (
 // template's primary fill, the same slot list_templates reports as
 // color_roles.primary_fill (go-slide-creator-2mia4). On templates whose
 // accent1 carries white text it is accent1 and nothing changes; on templates
-// where white fails on accent1 (warm-coral, business-template,
-// blue-corporate) patterns default to the first slot that can carry it.
+// where white fails on accent1 (warm-coral) patterns default to the first slot that can carry it.
 
 // PrimaryFillCandidates lists the theme slots that can carry white text, best
 // first: accents passing 4.5:1 against white, then accents passing 3:1, then

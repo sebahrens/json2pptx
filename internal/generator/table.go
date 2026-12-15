@@ -1540,7 +1540,7 @@ type cellBorderOverrides struct {
 
 // highlightColumnFillXML is the fill of a highlight_column body cell: the
 // template's primary fill at a 20% tint, not a fixed accent3, which is an
-// unrelated hue on most themes — blue (#1565C0) on forest-green
+// unrelated hue on most themes — blue (#1565C0) on a green theme
 // (go-slide-creator-290o9). The slot is the one patterns default
 // to and list_templates reports as color_roles.primary_fill. The renderer that
 // knows the template sets it on Style.HighlightAccent; a config carrying a

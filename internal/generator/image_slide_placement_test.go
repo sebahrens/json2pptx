@@ -21,12 +21,20 @@ func writeTestPNG(t *testing.T, dir, name string, w, h int) string {
 	return path
 }
 
+// templatePathFor resolves a shipped template name, or passes a fixture path through.
+func templatePathFor(nameOrPath string) string {
+	if filepath.IsAbs(nameOrPath) {
+		return nameOrPath
+	}
+	return "../../templates/" + nameOrPath + ".pptx"
+}
+
 func generateImageDeck(t *testing.T, templateName string, footer *FooterConfig, slides []SlideSpec) (*GenerationResult, []byte) {
 	t.Helper()
 	tmp := t.TempDir()
 	out := filepath.Join(tmp, "deck.pptx")
 	result, err := Generate(context.Background(), GenerationRequest{
-		TemplatePath:          "../../templates/" + templateName + ".pptx",
+		TemplatePath:          templatePathFor(templateName),
 		OutputPath:            out,
 		AllowedImagePaths:     []string{os.TempDir(), tmp},
 		ExcludeTemplateSlides: true,
@@ -37,6 +45,23 @@ func generateImageDeck(t *testing.T, templateName string, footer *FooterConfig, 
 		t.Fatal(err)
 	}
 	return result, testutil.ReadZipEntry(t, out, testutil.SlidePath(1))
+}
+
+// titleLessBodyTemplate returns a copy of midnight-blue whose One Content
+// layout (slideLayout2) has lost its title placeholder, leaving the body as
+// the layout's only text shape: a title-less layout like a designer's
+// "Statement" slide. No shipped template carries one.
+func titleLessBodyTemplate(t *testing.T) string {
+	t.Helper()
+	src := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
+	layout := string(testutil.ReadZipEntry(t, src, "ppt/slideLayouts/slideLayout2.xml"))
+	title := regexp.MustCompile(`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/>.*?</p:sp>`)
+	if !title.MatchString(layout) {
+		t.Fatal("fixture: the One Content layout has no title shape to remove")
+	}
+	dst := filepath.Join(t.TempDir(), "title-less.pptx")
+	testutil.RewriteZip(t, src, dst, map[string][]byte{"ppt/slideLayouts/slideLayout2.xml": []byte(title.ReplaceAllString(layout, ""))}, nil)
+	return dst
 }
 
 func hasFinding(findings []patterns.FitFinding, code, path string) bool {
@@ -131,7 +156,7 @@ func TestImagePlaceholderFallsBackToBody(t *testing.T) {
 // title block, never silently.
 func TestTitleReplacedByImageIsReported(t *testing.T) {
 	img := writeTestPNG(t, t.TempDir(), "portrait.png", 600, 900)
-	result, _ := generateImageDeck(t, "modern-yellow", nil, []SlideSpec{{LayoutID: "slideLayout4", Content: []ContentItem{
+	result, _ := generateImageDeck(t, titleLessBodyTemplate(t), nil, []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
 		{PlaceholderID: "title", Type: ContentText, Value: "Portrait photo on an image slide"},
 		{PlaceholderID: "body", Type: ContentImage, Value: ImageContent{Path: img, Alt: "portrait"}},
 	}}})
@@ -140,8 +165,7 @@ func TestTitleReplacedByImageIsReported(t *testing.T) {
 	}
 }
 
-// TestFullBleedPictureSuppressesFooterChrome pins go-slide-creator-3bph8: on
-// modern's full-bleed picture layout the footer text and page number would
+// TestFullBleedPictureSuppressesFooterChrome pins go-slide-creator-3bph8: // a full-bleed picture layout the footer text and page number would
 // sit on the photo, so they are omitted and CHROME_OVER_IMAGE is reported.
 func TestFullBleedPictureSuppressesFooterChrome(t *testing.T) {
 	img := writeTestPNG(t, t.TempDir(), "landscape.png", 1600, 900)
@@ -149,7 +173,7 @@ func TestFullBleedPictureSuppressesFooterChrome(t *testing.T) {
 	// colour reads on keeps its chrome).
 	busy := writeBusyPNG(t, t.TempDir(), "busy.png", 1600, 900)
 	footer := &FooterConfig{Enabled: true, LeftText: "Acme Corp | Strictly Confidential"}
-	result, slide := generateImageDeck(t, "modern", footer, []SlideSpec{{LayoutID: "slideLayout1", Content: []ContentItem{
+	result, slide := generateImageDeck(t, "studio-rail", footer, []SlideSpec{{LayoutID: "slideLayout22", Content: []ContentItem{
 		{PlaceholderID: "title", Type: ContentText, Value: "Full-bleed photo"},
 		{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: busy, Alt: "photo"}},
 	}}})

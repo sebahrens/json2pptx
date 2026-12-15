@@ -30,7 +30,7 @@ func TestDirectStrictGeneratorDoesNotPublishParagraphLoss(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				request := GenerationRequest{TemplatePath: filepath.Join(testutil.RepoRoot(), "templates", "abstract.pptx"), OutputPath: output, StrictFit: mode, ExcludeTemplateSlides: true, Slides: []SlideSpec{{LayoutID: "slideLayout3", Content: []ContentItem{{PlaceholderID: "body", Type: ContentBullets, Value: bullets}}}}}
+				request := GenerationRequest{TemplatePath: filepath.Join(testutil.RepoRoot(), "templates", "midnight-blue.pptx"), OutputPath: output, StrictFit: mode, ExcludeTemplateSlides: true, Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{{PlaceholderID: "body", Type: ContentBullets, Value: bullets}}}}}
 				before, err := json.Marshal(request.Slides)
 				if err != nil {
 					t.Fatal(err)

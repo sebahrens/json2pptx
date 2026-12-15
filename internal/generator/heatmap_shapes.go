@@ -366,7 +366,7 @@ func (t heatmapTone) fill() pptx.Fill {
 // light text on a saturated tile, dark text on a pale one.
 //
 // A fixed dk1 would be near-black on the darkest tile of a sequential scale
-// (dark green on forest-green, dark blue on midnight-blue), and the diagram's
+// (dark teal on studio-rail, dark blue on midnight-blue), and the diagram's
 // own text never passes through the contrast pass, which only sees placeholder
 // and shape-grid text.
 //

@@ -18,8 +18,8 @@ func TestThemeColorsReachChart(t *testing.T) {
 		path      string
 		expectHex string // First accent color hex that should appear in SVG
 	}{
-		{"warm-coral", "../../templates/warm-coral.pptx", "E64A19"},     // warm-coral red-orange
-		{"forest-green", "../../templates/forest-green.pptx", "2E7D32"}, // forest-green green
+		{"warm-coral", "../../templates/warm-coral.pptx", "E64A19"},       // warm-coral red-orange
+		{"midnight-blue", "../../templates/midnight-blue.pptx", "2E5090"}, // midnight-blue accent1 blue
 	}
 
 	for _, tt := range templates {

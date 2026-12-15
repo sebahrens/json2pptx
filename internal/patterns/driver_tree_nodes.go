@@ -81,7 +81,7 @@ var driverTreeMinColFrac = [4]float64{0.14, 0.16, 0.18, 0.14}
 // Tenorite) is measured on textfit.AtomicTokenWidthPct of each candidate's
 // text width, the margin every must-not-wrap label keeps for such a face:
 // at the 15% slack alone LibreOffice wrapped arch-stack's "Domain services"
-// on blue-corporate and modern-yellow and shrank that one label beside its
+// on templates with a substituted face and shrank that one label beside its
 // siblings (go-slide-creator-5x4w4).
 func labelFitWidthPt(fonts pptx.ThemeFonts, text json.RawMessage, minPt, maxPt float64) float64 {
 	if minPt >= maxPt {

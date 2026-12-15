@@ -29,7 +29,7 @@ func cycleNodesBudgetValues(n, labelLen, descLen int) *patterns.CycleNodesValues
 // cycleNodesBudgets are the copy budgets pinned per step count: label and
 // description characters every step can carry at once, written unshrunk at
 // 12pt or above on every shipped template and on the local p-style
-// (TestCycleNodesBudgetProbe measures them; abstract's 687 × 294pt body is
+// (TestCycleNodesBudgetProbe measures them; the smallest shipped body is
 // the binding one).
 var cycleNodesBudgets = map[int]struct{ label, description int }{
 	3: {28, 70},

@@ -33,16 +33,16 @@ func TestTableHighlight_FitsShortContentArea(t *testing.T) {
 		t.Errorf("unexpected warning: %s", w)
 	}
 
-	// modern's shorter area holds three two-line options, the tag line and a
+	// a shorter (311pt) area holds three two-line options, the tag line and a
 	// legend at 12pt once the rows give up padding (go-slide-creator-vg73u):
 	// the text keeps its size and the rows are tighter.
-	modern := ExpandContext{LayoutBounds: LayoutBounds{Width: 10831550, Height: 3340690}}
-	lm := newTHLayout(modern, v, &TableHighlightOverrides{})
+	shortCtx := ExpandContext{LayoutBounds: LayoutBounds{Width: 10831550, Height: 3340690}}
+	lm := newTHLayout(shortCtx, v, &TableHighlightOverrides{})
 	lm.fit()
 	if lm.padPt <= 0 || lm.total() > lm.areaH || lm.bodySize < scaleBodyPt {
 		t.Fatalf("table should fit %.1fpt with tighter rows at 12pt: pad=%v total=%.1f body=%v", lm.areaH, lm.padPt, lm.total(), lm.bodySize)
 	}
-	for _, w := range (&tableHighlight{}).PostExpandWarnings(modern, v, nil) {
+	for _, w := range (&tableHighlight{}).PostExpandWarnings(shortCtx, v, nil) {
 		t.Errorf("unexpected warning: %s", w)
 	}
 

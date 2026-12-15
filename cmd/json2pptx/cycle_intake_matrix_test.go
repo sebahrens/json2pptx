@@ -17,7 +17,7 @@ import (
 // cycleIntakeBudgets are the loop copy budgets pinned per (intake, loop)
 // combination: label and description characters every phase can carry at once,
 // written unshrunk at 12pt or above on every shipped template and on the local
-// p-style (abstract's 687 x 294pt body is the binding one). Description 0 =
+// p-style (the smallest shipped body is the binding one). Description 0 =
 // labels only (eight phases: the list holds a description line only where the
 // body is about 320pt tall or more). The intake's budgets are its schema
 // maxima at every count: label 24 (words of about nine letters with three steps), description
@@ -80,14 +80,14 @@ func cycleIntakePattern(t *testing.T, v *patterns.CycleIntakeValues, style strin
 }
 
 // cycleIntakeMatrixTemplates is every shipped template plus the local p-style;
-// -short keeps the smallest body, a typical one and p-style.
+// -short keeps a rail-layout designer template, the default and p-style.
 func cycleIntakeMatrixTemplates() []string {
 	names := testutil.AllTestTemplateNames()
 	if !testing.Short() {
 		return names
 	}
 	return slices.DeleteFunc(names, func(name string) bool {
-		return name != "abstract" && name != "midnight-blue" && name != "p-style"
+		return name != "studio-rail" && name != "midnight-blue" && name != "p-style"
 	})
 }
 
@@ -110,7 +110,7 @@ func assertCycleIntakeClean(t *testing.T, input *PresentationInput, geom schemaM
 
 // TestCycleIntakeMatrixAcrossTemplates is the intake x loop x template wall:
 // every combination at its pinned copy budget, in both loop styles, renders on
-// every template (abstract's smallest body and the local p-style included)
+// every template (the smallest shipped body and the local p-style included)
 // with no readability finding, no run written below its role floor, no refusal
 // and no pattern warning. 3 intake steps x 8 phases is the hard requirement.
 func TestCycleIntakeMatrixAcrossTemplates(t *testing.T) {
@@ -353,7 +353,7 @@ func TestCycleIntakeSplitLayoutsAcrossTemplates(t *testing.T) {
 // row on the shortest body: the pattern says so (the documented fallback)
 // instead of shrinking silently.
 func TestCycleIntakeShortSegmentReportsTheRowsItCannotHold(t *testing.T) {
-	geom := loadSchemaMaximaGeometry(t, "abstract")
+	geom := loadSchemaMaximaGeometry(t, "midnight-blue")
 	kpi := PatternInput{Name: "kpi-inline", Values: json.RawMessage(`["71% | Revenue retained","112% | Net retention","1 in 5 | Refer a peer"]`)}
 	ci := cycleIntakePattern(t, cycleIntakeSplitValues(3, 8), "")
 	input := &PresentationInput{Template: geom.name, Slides: []SlideInput{{SlideType: "content", LayoutID: "blank-title",
@@ -365,7 +365,7 @@ func TestCycleIntakeShortSegmentReportsTheRowsItCannotHold(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Error("eight list rows in a 45% vertical segment on abstract: want BODY_TOO_LONG naming the list rows")
+		t.Error("eight list rows in a 45% vertical segment on midnight-blue: want BODY_TOO_LONG naming the list rows")
 	}
 }
 

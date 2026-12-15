@@ -18,18 +18,18 @@ import (
 // message and remediation instead.
 
 // optionMatrixTightSpec is an option matrix one line too tall for
-// modern-template under a takeaway and a source line: five options by three
-// criteria, a detail under each name, and one detail that wraps in that
-// template's wider face even in the widest option column, which makes every
-// row a line taller (rows are uniform). The e-revise journey's matrix, three
+// harbor-artwork, the shortest content area, under a takeaway and a source
+// line: five options by three criteria, a detail under each name, and one
+// detail (the 60-character budget's limit) that wraps even in the widest
+// option column, which makes every row a line taller (rows are uniform). The e-revise journey's matrix, three
 // options by four criteria refused with the option's name quoted as the text
 // to shorten, fits since the rows give up padding before text
 // (go-slide-creator-vg73u) and the table everything but its text
 // (go-slide-creator-dwha2).
-const optionMatrixTightSpec = `{"meta":{"title":"Tidewater Carbon investor update","template":"modern-template","source":"Management assessment"},"slides":[
+const optionMatrixTightSpec = `{"meta":{"title":"Tidewater Carbon investor update","template":"harbor-artwork","source":"Management assessment"},"slides":[
  {"kind":"title","title":"Tidewater Carbon investor update","subtitle":"October 2026"},
  {"kind":"option_matrix","title":"We lead four competitors on cost and deployment speed","criteria":["Cost per tonne","Energy use","Deployment speed"],
-  "options":[{"name":"Tidewater Carbon","detail":"Modular units, pilot plant in Q1 2027","scores":[4,3,4]},{"name":"Northgate Capture","detail":"Large fixed plants with long build times and high capex","scores":[2,2,1]},{"name":"Helio Sorbents","detail":"Low energy use, pre-revenue","scores":[2,4,2]},{"name":"Carbonline","detail":"Pipeline access, no capture unit","scores":[1,2,2]},{"name":"Arden Minerals","detail":"Mineralisation, early trials","scores":[2,1,1]}],
+  "options":[{"name":"Tidewater Carbon","detail":"Modular units, pilot plant in Q1 2027","scores":[4,3,4]},{"name":"Northgate Capture","detail":"Large fixed plants with long build times and very high capex","scores":[2,2,1]},{"name":"Helio Sorbents","detail":"Low energy use, pre-revenue","scores":[2,4,2]},{"name":"Carbonline","detail":"Pipeline access, no capture unit","scores":[1,2,2]},{"name":"Arden Minerals","detail":"Mineralisation, early trials","scores":[2,1,1]}],
   "recommended":"Tidewater Carbon","highlight_label":"Us","decisive_criterion":"Cost per tonne","scale":"harvey","corner_label":"Company","source":"Illustrative management assessment, October 2026","takeaway":"We win on cost and speed; traction is the gap the partners close.","takeaway_placement":"band"}]}`
 
 // timelineStyleSpec is the cold-start journey's probe: a key the kind does not
@@ -50,14 +50,14 @@ func patchHarnessCorpus(t *testing.T) map[string]map[string]any {
 	corpus := map[string]map[string]any{
 		// The four cases of the review.
 		"unknown key on a list entry":       deck(decodeSpecObject(t, journeyRT3Spec), "midnight-blue"),
-		"over-full summary":                 deck(decodeSpecObject(t, overfullExecSummarySpec), "modern"),
+		"over-full summary":                 deck(decodeSpecObject(t, overfullExecSummarySpec), overfullTemplate),
 		"option matrix with a detail line":  deck(decodeSpecObject(t, optionMatrixTightSpec), ""),
 		"unknown key and an undrawn body":   deck(decodeSpecObject(t, timelineStyleSpec), ""),
-		"architecture tier":                 deck(decodeSpecObject(t, archOnModernSpec), ""),
+		"architecture tier":                 deck(decodeSpecObject(t, archOnShortSpec), ""),
 		"topic titles":                      deck(decodeSpecObject(t, topicTitleSpec), "midnight-blue"),
 		"pitch":                             deck(decodeSpecObject(t, pitchSpec("")), "midnight-blue"),
-		"nested timeline":                   deck(decodeSpecObject(t, regionsTimelineOnModernSpec), ""),
-		"twelve flaws (nothing is stored)":  deck(twelveFlawDraft(t), "modern"),
+		"nested timeline":                   deck(decodeSpecObject(t, regionsTimelineOnShortSpec), ""),
+		"twelve flaws (nothing is stored)":  deck(twelveFlawDraft(t), overfullTemplate),
 		"missing template with a near name": deck(decodeSpecObject(t, strings.Replace(pitchSpec(""), `"meta":{`, `"meta":{"template":"midnight-blu",`, 1)), ""),
 	}
 	// One slide past each kind's documented count, and each kind at its
@@ -74,7 +74,7 @@ func patchHarnessCorpus(t *testing.T) map[string]map[string]any {
 			corpus[fmt.Sprintf("%s %s", label, c.kind)] = deck(map[string]any{
 				"meta":   map[string]any{"title": "Counts", "source": "Illustrative"},
 				"slides": []any{map[string]any{"kind": "title", "title": "Counts every kind documents", "subtitle": "October 2026"}, slide},
-			}, "modern-template")
+			}, "midnight-blue")
 		}
 	}
 	return corpus

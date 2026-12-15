@@ -1521,8 +1521,8 @@ func BodyAnchorTop(layout *types.LayoutMetadata, title *types.PlaceholderInfo, l
 // body line anchor, but never below GridChromeGapPt under the title box — the
 // zone every pattern's schema maxima are sized and pinned for
 // (TestSchemaMaximaStayReadable). Where a template's body placeholder sits
-// further below its title box (p-style ~11pt, modern-yellow ~19pt,
-// business-template ~28pt), starting there would shrink that zone and push
+// further below its title box (p-style ~11pt, designer templates up to
+// ~28pt), starting there would shrink that zone and push
 // dense content under the readable floor, so those templates start full-area
 // grids at the title-box line and only content-sized blocks hang from the
 // body line. A measured short title (ReserveMeasuredTitle) lifts only the
@@ -1578,7 +1578,7 @@ func MeasuredTitleBottom(title *types.PlaceholderInfo, text string, titleGapPt f
 	bold, width := title.TextBold, title.Bounds.Width
 	if textfit.FontSubstituted(title.FontFamily) {
 		// The template's title face is not available to the measurer, and the
-		// renderer's substitute is unknown too (modern-yellow's "Segoe UI
+		// renderer's substitute is unknown too (a designer template's "Segoe UI
 		// Semibold" measures as regular Arial here but wraps "quarters" onto a
 		// second line in LibreOffice). The reservation errs toward the extra
 		// line: a heavy-weight family measures bold, and every substituted
@@ -1596,7 +1596,7 @@ func MeasuredTitleBottom(title *types.PlaceholderInfo, text string, titleGapPt f
 		// A wrapped mixed-case title is written at the wrapped-title leading
 		// floor when the template's is tighter (go-slide-creator-vxnfu).
 		WrappedLineSpacing: generator.WrappedTitleLineSpacing(title.TextCaps),
-		// A bold, tracked title (blue-corporate: b="1", spc="300", all caps)
+		// A bold, tracked title (a corporate template: b="1", spc="300", all caps)
 		// wraps well before the regular untracked face says it does
 		// (go-slide-creator-b7qqg.13).
 		Bold:            bold,

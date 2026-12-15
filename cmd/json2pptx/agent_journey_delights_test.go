@@ -352,12 +352,12 @@ func delightGoodDefaults(t *testing.T) {
 // An over-full slide is refused with the field to cut, not shrunk until it
 // fits.
 func delightRefusesUnreadable(t *testing.T) {
-	// The validate of the over-full summary on modern that the test binary
+	// The validate of the over-full summary on overfullTemplate that the test binary
 	// asks once.
-	answer := overfullOnModernVerdicts(t)
+	answer := overfullOnShortVerdicts(t)
 	env := answer.Validate
 	if env.OK {
-		t.Fatal("the over-full executive summary validates on modern")
+		t.Fatal("the over-full executive summary validates on overfullTemplate")
 	}
 	if under := errorsUnder(env, "/slides/1"); len(under) == 0 {
 		t.Errorf("no blocking finding on the over-full slide: %+v", env.Findings)
@@ -584,7 +584,7 @@ func delightSameSpecAcrossTemplates(t *testing.T) {
 	if !coldStart.validate.OK {
 		t.Errorf("%s: %s", delightTemplate, coldStart.validate.Summary)
 	}
-	for _, tpl := range []string{"forest-green", "warm-coral"} {
+	for _, tpl := range []string{"studio-rail", "warm-coral"} {
 		env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": coldStartSpec(t), "template": tpl}))
 		if !env.OK {
 			t.Errorf("%s: %s: %v", tpl, env.Summary, errorsUnder(env, "/"))
@@ -646,7 +646,7 @@ func delightTemplatesEmbedded(t *testing.T) {
 			names[strings.TrimSuffix(e.Name(), ".pptx")] = true
 		}
 	}
-	if len(names) < 9 || !names["midnight-blue"] || !names["forest-green"] {
+	if len(names) < 5 || !names["midnight-blue"] || !names["warm-coral"] {
 		t.Errorf("embedded templates: %v", names)
 	}
 }
@@ -688,12 +688,12 @@ func delightTemplateSwitch(t *testing.T) {
 	spec := coldStartSpec(t)
 	spec["meta"].(map[string]any)["template"] = delightTemplate
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
-	args := map[string]any{"deck_id": env.DeckID, "patch": []any{map[string]any{"op": "replace", "path": "/meta/template", "value": "forest-green"}}}
+	args := map[string]any{"deck_id": env.DeckID, "patch": []any{map[string]any{"op": "replace", "path": "/meta/template", "value": "warm-coral"}}}
 	if sent, _ := json.Marshal(args); len(sent) > 200 {
 		t.Errorf("the template switch is a %d-byte request", len(sent))
 	}
 	render := renderDeckSpecCall(t, mc, args)
-	if !render.Success || render.Template != "forest-green" || render.SlideCount != 7 {
+	if !render.Success || render.Template != "warm-coral" || render.SlideCount != 7 {
 		t.Errorf("after the switch: success=%v template=%q slides=%d %q", render.Success, render.Template, render.SlideCount, render.Error)
 	}
 	if len(render.ChangedSlides) != 7 {

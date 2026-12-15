@@ -280,7 +280,7 @@ func ringCentreFit(ctx ExpandContext, spec ringSpec, sidePt float64, label, subl
 		return size, false
 	}
 	// The model's line count is not the writer's: a face set wider than the
-	// theme font's metrics (abstract's Tenorite, where it is substituted)
+	// theme font's metrics (a face the measurer only substitutes)
 	// broke a one-word label in a small hole — "Monthl / y" in a 50% region
 	// (go-slide-creator-t5ndl). The label keeps the largest size at which the
 	// writer needs no more lines than the model counted and every word has

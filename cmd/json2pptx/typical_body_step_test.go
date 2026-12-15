@@ -76,6 +76,13 @@ var typicalBodySteps = []typicalBodyStep{
 	},
 }
 
+// typicalBodyStepOverrides are the cells where a template's content area is
+// wide enough for a larger step than the table above (measured): atlas-multimaster's
+// 857pt body sets five short pillars at 24pt over 18pt bullets.
+var typicalBodyStepOverrides = map[string]map[string][2]float64{
+	"atlas-multimaster": {"pillars of five": {24, 18}},
+}
+
 // The body of a typical (not dense) slide reaches the template's body step
 // instead of stopping at 12-14pt under a 40pt title: each pattern's own
 // ladder tries the larger step with the air giving way first, and the grid's
@@ -83,7 +90,7 @@ var typicalBodySteps = []typicalBodyStep{
 // (tokens.GrowBodyCeilingPt: a 20pt body ceilings at the 18pt step, the
 // ladder has no 20pt step).
 func TestTypicalPayloadBodyReachesTheTemplateBodyStep(t *testing.T) {
-	templates := []string{"midnight-blue", "forest-green", "warm-coral", "p-style"}
+	templates := []string{"midnight-blue", "atlas-multimaster", "warm-coral", "p-style"}
 	if testing.Short() {
 		templates = templates[:2]
 	}
@@ -116,8 +123,12 @@ func TestTypicalPayloadBodyReachesTheTemplateBodyStep(t *testing.T) {
 					largest, smallest = math.Max(largest, pt), math.Min(smallest, pt)
 				}
 			}
-			if largest != ex.largestPt || smallest != ex.smallestPt {
-				t.Errorf("%s on %s: type is %v / %vpt, want %v / %vpt", ex.name, tpl, largest, smallest, ex.largestPt, ex.smallestPt)
+			wantLargest, wantSmallest := ex.largestPt, ex.smallestPt
+			if o, ok := typicalBodyStepOverrides[tpl][ex.name]; ok {
+				wantLargest, wantSmallest = o[0], o[1]
+			}
+			if largest != wantLargest || smallest != wantSmallest {
+				t.Errorf("%s on %s: type is %v / %vpt, want %v / %vpt", ex.name, tpl, largest, smallest, wantLargest, wantSmallest)
 			}
 		}
 	}

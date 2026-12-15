@@ -295,7 +295,7 @@ func DefaultPalette() *Palette {
 	}
 }
 
-// VibrantPalette returns a vibrant, modern color palette.
+// VibrantPalette returns a vibrant, contemporary color palette.
 func VibrantPalette() *Palette {
 	return &Palette{
 		Name:      "vibrant",

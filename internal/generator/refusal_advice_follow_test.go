@@ -13,7 +13,7 @@ import (
 )
 
 // adviceBullets are the nine-sentence bullets of the reviewer's repro
-// (go-slide-creator-avsad), in the two-column layout of modern-template.
+// (go-slide-creator-avsad), in the two-column layout of studio-rail.
 var adviceBullets = []string{
 	"Revenue in the northern region grew by nine percent while the southern region stayed flat for the third quarter in a row",
 	"Customer churn fell to four percent after the loyalty programme relaunch in March across all eleven markets we serve",
@@ -29,7 +29,7 @@ var adviceBullets = []string{
 func generateAdviceDeck(t *testing.T, bullets []string) error {
 	t.Helper()
 	_, err := Generate(context.Background(), GenerationRequest{
-		TemplatePath:          filepath.Join(testutil.TemplatesDir(), "modern-template.pptx"),
+		TemplatePath:          filepath.Join(testutil.TemplatesDir(), "studio-rail.pptx"),
 		OutputPath:            filepath.Join(t.TempDir(), "deck.pptx"),
 		ExcludeTemplateSlides: true,
 		Slides: []SlideSpec{{LayoutID: "slideLayout3", Content: []ContentItem{
@@ -81,22 +81,31 @@ func TestRefusalAdviceBudgetHoldsWhenFollowed(t *testing.T) {
 	budget := regexp.MustCompile(`at most (\d+) characters`)
 	box := regexp.MustCompile(`\[box ([0-9.]+) x ([0-9.]+)in`)
 	bigger := regexp.MustCompile(`text box at least ([0-9.]+) x ([0-9.]+)in`)
-	for _, n := range []int{9, 6} { // the refused deck and the borderline one
-		bullets := adviceBullets[:n]
+	total := 0
+	for _, b := range adviceBullets {
+		total += len([]rune(b))
+	}
+	// The refused deck and a borderline one: the same nine bullets cut by a
+	// tenth, still too long for the narrow column.
+	for _, n := range []int{100, 90} { // percent of the text kept
+		bullets := adviceBullets
+		if n < 100 {
+			bullets = shortenEvenly(adviceBullets, total*n/100)
+		}
 		err := generateAdviceDeck(t, bullets)
 		var refusal *ReadabilityRefusal
 		if !errors.As(err, &refusal) {
-			t.Fatalf("%d bullets: want a refusal, got %v", n, err)
+			t.Fatalf("%d%% of the text: want a refusal, got %v", n, err)
 		}
 		msg := refusal.Loss.Message
 		m := budget.FindStringSubmatch(msg)
 		if m == nil {
-			t.Fatalf("%d bullets: no character budget in %q", n, msg)
+			t.Fatalf("%d%% of the text: no character budget in %q", n, msg)
 		}
 		fits, _ := strconv.Atoi(m[1])
 		for name, cut := range map[string][]string{"trailing": shortenTrailing(bullets, fits), "evenly": shortenEvenly(bullets, fits)} {
 			if err := generateAdviceDeck(t, cut); err != nil {
-				t.Errorf("%d bullets cut %s to the advised %d characters is still refused: %v", n, name, fits, err)
+				t.Errorf("%d%% of the text cut %s to the advised %d characters is still refused: %v", n, name, fits, err)
 			}
 		}
 		if b, c := box.FindStringSubmatch(msg), bigger.FindStringSubmatch(msg); b != nil && c != nil {
@@ -105,7 +114,7 @@ func TestRefusalAdviceBudgetHoldsWhenFollowed(t *testing.T) {
 			cw, _ := strconv.ParseFloat(c[1], 64)
 			ch, _ := strconv.ParseFloat(c[2], 64)
 			if cw < bw || ch <= bh {
-				t.Errorf("%d bullets: advises a box %.1f x %.1f, not larger than the refused %.2f x %.2f", n, cw, ch, bw, bh)
+				t.Errorf("%d%% of the text: advises a box %.1f x %.1f, not larger than the refused %.2f x %.2f", n, cw, ch, bw, bh)
 			}
 		}
 	}

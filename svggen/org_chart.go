@@ -1141,7 +1141,7 @@ func (oc *OrgChartRenderer) levelFill(style *StyleGuide, depth int) Color {
 // getColors returns the per-level colours an author or a rotating accent
 // strategy asked for, or nil for the default tonal roles (levelFill). Taking
 // accent1, accent2, ... per level by default painted the second level red on
-// midnight-blue and a foreign blue on abstract, a colour nothing else in a
+// midnight-blue and a foreign blue on another template, a colour nothing else in a
 // primary-accent deck uses (go-slide-creator-libnz).
 func (oc *OrgChartRenderer) getColors(style *StyleGuide) []Color {
 	if len(oc.config.Colors) > 0 {

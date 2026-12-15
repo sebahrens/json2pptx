@@ -105,7 +105,7 @@ func TestMCPPlanDeck_WithTemplate_AnnotatesSupport(t *testing.T) {
 // this also documents the common-case expectation.
 func TestMCPPlanDeck_WithTemplate_NoUnsupportedRecommendation(t *testing.T) {
 	mc := newTestMC(t)
-	for _, tmpl := range []string{"midnight-blue", "forest-green", "warm-coral", "modern-template"} {
+	for _, tmpl := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"} {
 		plan := callPlanDeck(t, mc, map[string]any{
 			"brief":        "product strategy update with metrics and roadmap",
 			"slide_budget": 12.0,

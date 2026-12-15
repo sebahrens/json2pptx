@@ -46,11 +46,11 @@ func generateTitleSlide(t *testing.T, templateName, layoutID, subtitle string) (
 }
 
 // TestClosingSubtitleWidenedToTitleSpan pins go-slide-creator-9bmaz on
-// modern-template's Closing layout: its ~4.3in subtitle wrapped "Next steering
+// studio-rail's Closing layout, whose subtitle is narrower than its title: it wrapped "Next steering
 // committee: 15 November 2026" to an orphaned "2026". The subtitle now spans
 // the title and stays on one line.
 func TestClosingSubtitleWidenedToTitleSpan(t *testing.T) {
-	result, slide := generateTitleSlide(t, "modern-template", "slideLayout5", "Next steering committee: 15 November 2026")
+	result, slide := generateTitleSlide(t, "studio-rail", "slideLayout7", "Next steering committee: 15 November 2026")
 	sub, title := subtitleXfrmRE.FindSubmatch(slide), titleOffRE.FindSubmatch(slide)
 	if sub == nil || title == nil {
 		t.Fatalf("title / subtitle transforms not found in slide XML")
@@ -72,11 +72,11 @@ func TestClosingSubtitleWidenedToTitleSpan(t *testing.T) {
 	}
 }
 
-// TestNarrowCoverSubtitleReportsWrap pins the advisory on abstract's Title
-// Slide, whose title is as narrow as its subtitle: nothing to widen into, so
+// TestNarrowCoverSubtitleReportsWrap pins the advisory on studio-rail's Cover Photo
+// layout, whose title is as narrow as its subtitle: nothing to widen into, so
 // the wrap is reported and the date stays whole.
 func TestNarrowCoverSubtitleReportsWrap(t *testing.T) {
-	result, slide := generateTitleSlide(t, "abstract", "slideLayout1", "Steering committee read-out | 1 October 2026")
+	result, slide := generateTitleSlide(t, "studio-rail", "slideLayout27", "Steering committee read-out | 1 October 2026")
 	if !bytes.Contains(slide, []byte("1"+nbsp+"October"+nbsp+"2026")) {
 		t.Error("date token not joined with non-breaking spaces")
 	}

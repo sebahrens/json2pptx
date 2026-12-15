@@ -22,7 +22,7 @@ func TestAspectRatio(t *testing.T) {
 		{"classic 8x6", 8, 6, "4:3"},
 		{"ultrawide 17.5x7.5", 17.5, 7.5, "21:9"},
 		{"16:10 16x10", 16, 10, "16:10"},
-		{"business-template 14.698x8.267", 14.698, 8.267, "16:9"},
+		{"widescreen 14.698x8.267", 14.698, 8.267, "16:9"},
 		{"square is neither", 8, 8, "1.000:1"},
 		{"portrait", 7.5, 10, "0.750:1"},
 	}

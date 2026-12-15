@@ -35,18 +35,22 @@ func TestCheckThemeWarnsOnNearBackgroundAccent1(t *testing.T) {
 	}
 }
 
-func TestAbstractTemplateAccentIsVisibleOnLightCanvas(t *testing.T) {
-	report, err := CheckConformance("../../templates/abstract.pptx")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, check := range report.Checks {
-		if check.Category == "theme" && strings.Contains(check.Check, "accent1 visible") {
-			if check.Status != ConformanceStatusPass {
-				t.Errorf("abstract accent1 check = %s, want PASS: %s", check.Status, check.Detail)
+func TestShippedLightTemplateAccentIsVisibleOnLightCanvas(t *testing.T) {
+	for _, name := range []string{"warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"} {
+		t.Run(name, func(t *testing.T) {
+			report, err := CheckConformance("../../templates/" + name + ".pptx")
+			if err != nil {
+				t.Fatal(err)
 			}
-			return
-		}
+			for _, check := range report.Checks {
+				if check.Category == "theme" && strings.Contains(check.Check, "accent1 visible") {
+					if check.Status != ConformanceStatusPass {
+						t.Errorf("%s accent1 check = %s, want PASS: %s", name, check.Status, check.Detail)
+					}
+					return
+				}
+			}
+			t.Fatalf("%s has no accent1 visibility check", name)
+		})
 	}
-	t.Fatal("abstract template has no accent1 visibility check")
 }

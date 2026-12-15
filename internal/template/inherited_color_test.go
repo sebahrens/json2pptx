@@ -1,6 +1,9 @@
 package template
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -21,16 +24,37 @@ func TestInheritedFontColorIsResolvedForAMasterStyledPlaceholder(t *testing.T) {
 	}
 }
 
+// The shipped templates declare no luminance-modified text colour, so the
+// Section Number of a copy of midnight-blue's Section Divider is given one.
 func TestLayoutTextColorKeepsLuminanceModifierForPreflight(t *testing.T) {
-	layouts := parseBundledLayouts(t, "blue-corporate.pptx")
-	title := placeholderOn(t, layouts, "slideLayout3", "title")
-	if title.FontColor != "bg1" {
-		t.Fatalf("blue-corporate title color = %q, want bg1", title.FontColor)
+	src, err := os.ReadFile("../../templates/midnight-blue.pptx")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !title.FontColorMods.HasLumMod || title.FontColorMods.LumMod != 95000 {
-		t.Fatalf("blue-corporate title lost its 95%% luminance modifier: %+v", title.FontColorMods)
+	data := rewriteZipEntry(t, src, "ppt/slideLayouts/slideLayout4.xml", func(xml string) string {
+		const plain = `<a:defRPr sz="13600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr>`
+		if strings.Count(xml, plain) != 1 {
+			t.Fatal("native Section Number colour declaration changed")
+		}
+		return strings.Replace(xml, plain, `<a:defRPr sz="13600"><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="95000"/></a:schemeClr></a:solidFill></a:defRPr>`, 1)
+	})
+	path := filepath.Join(t.TempDir(), "lummod.pptx")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
 	}
-	number := placeholderOn(t, layouts, "slideLayout3", "Section Number")
+	r, err := OpenTemplate(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = r.Close() }()
+	layouts, err := ParseLayouts(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	number := placeholderOn(t, layouts, "slideLayout4", "Section Number")
+	if number.FontColor != "accent1" {
+		t.Fatalf("section number color = %q, want accent1", number.FontColor)
+	}
 	if !number.FontColorMods.HasLumMod || number.FontColorMods.LumMod != 95000 {
 		t.Fatalf("section number lost its modified color: %+v", number)
 	}
@@ -55,8 +79,8 @@ func TestFontColorStillMeansTheLayoutDeclaredIt(t *testing.T) {
 	}
 }
 
-// The colour map is the part that cannot be skipped: modern-template's Section
-// Divider maps tx1 -> lt1, so resolving against the theme alone would predict
+// The colour map is the part that cannot be skipped: a layout such as
+// atlas-multimaster's Section Dark Override maps tx1 -> lt1, so resolving against the theme alone would predict
 // the opposite of what renders.
 func TestColorMapOverrideIsApplied(t *testing.T) {
 	override := map[string]string{"tx1": "lt1", "bg1": "dk1"}
@@ -120,10 +144,10 @@ func TestSubtitleInheritsMasterBodyColorAndModifiers(t *testing.T) {
 // The parser must read the same element internal/generator reads, or the
 // preflight and the render disagree about an inverted layout.
 func TestParseLayoutColorMapOverrideReadsAnInvertedLayout(t *testing.T) {
-	layouts := parseBundledLayouts(t, "modern-template.pptx")
+	layouts := parseBundledLayouts(t, "atlas-multimaster.pptx")
 	var sectionTitle string
 	for i := range layouts {
-		if layouts[i].ID != "slideLayout2" {
+		if layouts[i].ID != "slideLayout23" {
 			continue
 		}
 		for pi := range layouts[i].Placeholders {
@@ -132,11 +156,11 @@ func TestParseLayoutColorMapOverrideReadsAnInvertedLayout(t *testing.T) {
 			}
 		}
 	}
-	// modern-template's Section Divider declares overrideClrMapping tx1="lt1".
-	// Whatever the master states, the resolved value must not come back as a
-	// tx/dk slot the override renames away from.
-	if sectionTitle == "tx1" {
-		t.Error("inherited colour came back as tx1; the layout's clrMapOvr renames it to lt1")
+	// atlas-multimaster's Section Dark Override declares overrideClrMapping
+	// tx1="lt1". Whatever the master states, the resolved value must not come
+	// back as a tx/dk slot the override renames away from.
+	if sectionTitle == "tx1" || sectionTitle == "" {
+		t.Errorf("inherited colour = %q; the layout's clrMapOvr renames tx1 to lt1", sectionTitle)
 	}
 }
 

@@ -1,6 +1,9 @@
 package template
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -60,8 +63,27 @@ func TestResolveLayoutBackgroundHexAppliesOtherModifiers(t *testing.T) {
 	}
 }
 
-func TestBlueCorporateClosingBackgroundIsDarkAfterLumMod(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/blue-corporate.pptx")
+// A layout background that darkens a scheme colour with lumMod must reach the
+// parsed layout as dark (so inherited white text stays readable). The shipped
+// templates declare no lumMod backgrounds, so the Closing layout of a copy of
+// midnight-blue is given one.
+func TestClosingBackgroundIsDarkAfterLumMod(t *testing.T) {
+	src, err := os.ReadFile("../../templates/midnight-blue.pptx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := rewriteZipEntry(t, src, "ppt/slideLayouts/slideLayout5.xml", func(xml string) string {
+		const open = `<p:cSld name="Closing">`
+		if strings.Count(xml, open) != 1 || strings.Contains(xml, "<p:bg>") {
+			t.Fatal("native Closing layout changed shape")
+		}
+		return strings.Replace(xml, open, open+`<p:bg><p:bgPr><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr></a:solidFill><a:effectLst/></p:bgPr></p:bg>`, 1)
+	})
+	path := filepath.Join(t.TempDir(), "closing-lummod.pptx")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reader, err := OpenTemplate(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,10 +93,10 @@ func TestBlueCorporateClosingBackgroundIsDarkAfterLumMod(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, layout := range layouts {
-		if layout.ID != "slideLayout4" {
+		if layout.ID != "slideLayout5" {
 			continue
 		}
-		if layout.BackgroundRef != "accent6" || layout.BackgroundMods.LumMod != 50000 {
+		if layout.BackgroundRef != "accent1" || layout.BackgroundMods.LumMod != 50000 {
 			t.Fatalf("closing background ref/modifiers = %q / %+v", layout.BackgroundRef, layout.BackgroundMods)
 		}
 		if ratio := svggen.MustParseColor(layout.BackgroundHex).ContrastWith(svggen.MustParseColor("#FFFFFF")); ratio < 4.5 {
@@ -82,7 +104,7 @@ func TestBlueCorporateClosingBackgroundIsDarkAfterLumMod(t *testing.T) {
 		}
 		return
 	}
-	t.Fatal("blue-corporate closing layout missing")
+	t.Fatal("closing layout missing")
 }
 
 func TestResolveLayoutBackgroundHexAppliesColorMapOverride(t *testing.T) {
@@ -101,7 +123,7 @@ func TestResolveLayoutBackgroundHexAppliesColorMapOverride(t *testing.T) {
 }
 
 func TestParseLayoutsCarriesEffectiveBackground(t *testing.T) {
-	reader, err := OpenTemplate("../../templates/modern-template.pptx")
+	reader, err := OpenTemplate("../../templates/warm-coral.pptx")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,5 +140,5 @@ func TestParseLayoutsCarriesEffectiveBackground(t *testing.T) {
 			return
 		}
 	}
-	t.Fatal("modern-template slideLayout2 missing")
+	t.Fatal("warm-coral slideLayout2 missing")
 }

@@ -26,7 +26,8 @@ func budgetCycleRing(n, labelLen, descLen int) *CycleRingValues {
 
 // The documented budgets per phase count. Text inside them is laid out at
 // 12pt or above with every label row as tall as its text needs, on the
-// smallest shipped content area (abstract, 687 x 294pt) and the larger ones.
+// 687 x 294pt stress area (shorter than any shipped content layout) and the
+// larger ones.
 func TestCycleRingMeasuredBudgets(t *testing.T) {
 	want := map[int][2]int{4: {28, 90}, 5: {28, 70}, 6: {28, 70}, 7: {24, 50}, 8: {24, 50}}
 	p := &cycleRing{}

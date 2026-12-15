@@ -7,7 +7,7 @@ import (
 
 // footerPositions builds a master-style footer position set: a left date box, a
 // footer box beside it, and a narrow slide-number box against the right edge —
-// the geometry modern-template ships and the bug reproduced on.
+// the geometry a shipped template used when the bug reproduced.
 func footerPositions(sldNumWidth int64) map[string]*transformXML {
 	const slideRight = 12192000
 	box := func(x, cx int64) *transformXML {

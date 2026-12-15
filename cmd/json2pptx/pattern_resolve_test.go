@@ -58,7 +58,7 @@ func TestRotatingPatternAccentIsReadableAndStableAfterInsertion(t *testing.T) {
 }
 
 func TestRotateSubstitutionSurfacesInGeneratedFitFindings(t *testing.T) {
-	layouts, _, sw, sh := fitReportGeometry("modern-template", testutil.TemplatesDir())
+	layouts, _, sw, sh := fitReportGeometry("midnight-blue", testutil.TemplatesDir())
 	p := &PatternInput{Name: "icon-row",
 		Values: json.RawMessage(`[{"icon":"rocket","caption":"Launch"},{"icon":"rocket","caption":"Build"},{"icon":"rocket","caption":"Measure"}]`),
 	}
@@ -95,7 +95,7 @@ func TestRotateNegativeAccentParityBetweenPreflightAndGenerate(t *testing.T) {
 	reserved := base.Rows[0].Cells[0].AccentBar.Color // peer cards carry the accent as their rule
 	theme := types.ThemeInfo{Colors: colors, SemanticAccents: map[string]string{"negative": reserved}}
 	input := &PresentationInput{AccentStrategy: "rotate", Slides: []SlideInput{{SlideType: "content", Pattern: p}}}
-	layouts, _, sw, sh := fitReportGeometry("modern-template", testutil.TemplatesDir())
+	layouts, _, sw, sh := fitReportGeometry("midnight-blue", testutil.TemplatesDir())
 	preflight := collectFitFindings(input, layouts, sw, sh, &theme)
 	_, _, generated, err := convertPresentationSlides(input.Slides, slideConversion{Layouts: layouts, SlideWidth: sw, SlideHeight: sh, Metadata: &types.TemplateMetadata{SemanticAccents: theme.SemanticAccents}, AccentStrategy: patterns.AccentStrategyRotate, DiagCtx: &GridDiagramContext{ThemeColors: colors}})
 	if err != nil {

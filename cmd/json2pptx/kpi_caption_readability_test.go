@@ -16,7 +16,7 @@ import (
 // stat box now fits without shrink at this HEAD; the generator unit test
 // (TestUnreadableAutofitHonoursGridRoles) pins the stored-autofit case.
 const kpiCaptionSpec = `{"meta": {"title": "Northstar operations review", "archetype": "board_update",
-  "template": "modern", "date": "3 October 2026", "audience": "Board of directors",
+  "template": "midnight-blue", "date": "3 October 2026", "audience": "Board of directors",
   "source": "Illustrative management accounts, FY26", "viewing_mode": "present", "type_scale": "comfortable",
   "chrome": {"confidentiality": "Illustrative case", "page_numbers": {"enabled": true}}},
  "slides": [{"kind": "regions", "title": "FY26's 17% EBIT margin supports a staged FY27 pilot",

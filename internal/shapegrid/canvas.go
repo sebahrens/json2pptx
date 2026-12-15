@@ -13,7 +13,7 @@ import (
 //
 // Patterns are designed in points on the standard 13.33 x 7.5in slide: row
 // heights, gaps and the type scale are point values. A template with a larger
-// slide (business-template, 14.7 x 8.3in) shows every point about 10% smaller
+// slide (a 14.7 x 8.3in template) shows every point about 10% smaller
 // on the same screen, so the same pattern read as small type in a mostly empty
 // content area. A pattern grid now carries the slide's size relative to the
 // standard one (Grid.CanvasScale, CanvasScaleFor) and Resolve applies it:
@@ -377,7 +377,7 @@ func canvasAutofit(cell *ResolvedCell) float64 {
 // that takes no more of its line than before holds it as before. The
 // Liberation Sans stand-in must not refuse every token past its 80% margin,
 // which would hold back swimlane step text, kpi-5up / kpi-6up values and
-// contact-directory initials on business-template (go-slide-creator-5x4w4).
+// contact-directory initials on a larger-canvas template (go-slide-creator-5x4w4).
 func canvasBreaksLine(p scaleParagraph, level, lineA, lineB float64) bool {
 	text := strings.TrimSpace(p.text)
 	toks := strings.Fields(text)
