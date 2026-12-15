@@ -42,6 +42,7 @@ func (ctx *singlePassContext) prepareSlides() error {
 		return err
 	}
 
+	ctx.promoteStaticText()
 	nextRelID := ctx.findMaxPresentationRelID() + 1
 	nextSlideNum := ctx.calculateStartingSlideNum()
 	masterPositionsCache := make(map[string]map[string]*transformXML)
@@ -366,6 +367,11 @@ func (ctx *singlePassContext) adjustShapesForLogoZone(slide *slideXML, zone *Log
 		}
 		// After normalization, ctrTitle → title and implicit body (type="") → type="body".
 		if ph.Type != "title" && ph.Type != "body" {
+			continue
+		}
+		// A text box the designer placed on the layout (promoted to a
+		// placeholder) is where the design wants it.
+		if ph.Index != nil && *ph.Index >= types.StaticIndexBase {
 			continue
 		}
 
@@ -965,6 +971,11 @@ func clearSlideUnmappedPlaceholders(slide *slideXML, content []ContentItem) []un
 			continue // Not a placeholder — decorative shape, skip
 		}
 
+		// A layout's own text box the engine turned into a placeholder keeps
+		// the words the layout drew in it on a slide that does not fill it.
+		if ph.Index != nil && *ph.Index >= types.StaticIndexBase {
+			continue
+		}
 		// Determine if this placeholder should be cleared when unmapped.
 		shouldClear := false
 		switch ph.Type {

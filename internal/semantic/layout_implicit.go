@@ -748,6 +748,14 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		}
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
+		if coverFamily(si.Kind) && titlePlaceholder(lm) == nil {
+			if dropped := placeCoverInStatics(sl, lm); len(dropped) > 0 {
+				result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
+					Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityWarning,
+					Message: fmt.Sprintf("layout %q has no text box for %s, so that text is DROPPED; its text boxes are %s", layoutRef(lm), strings.Join(dropped, ", "), staticSlotList(lm)),
+				})
+			}
+		}
 		if coverFamily(si.Kind) && shapeOf(lm).image > 0 {
 			sl.OptionalPictureSlots = true
 		}

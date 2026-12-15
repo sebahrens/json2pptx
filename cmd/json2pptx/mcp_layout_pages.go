@@ -116,7 +116,35 @@ func layoutPageSlots(lm *types.LayoutMetadata) orderedSlots {
 		slots.names = append(slots.names, ph.ID)
 		slots.takes[ph.ID] = takes
 	}
+	// The layout's own text boxes (a headline, tagline or label drawn on the
+	// layout) take a slot too: filling one replaces the layout's sample words
+	// (go-slide-creator-5va5s).
+	for i := range lm.StaticText {
+		st := &lm.StaticText[i]
+		if slots.takes[st.Slot] != "" {
+			continue
+		}
+		takes := "text"
+		if n := generator.ReportedMaxChars(&types.PlaceholderInfo{Type: types.PlaceholderBody, Bounds: st.Bounds, FontSize: st.FontSize, MaxChars: st.AsPlaceholder().MaxChars}); n > 0 {
+			takes += fmt.Sprintf(" ≤%d", n)
+		}
+		if st.FontSize > 0 {
+			takes += fmt.Sprintf(" %gpt", float64(st.FontSize)/100)
+		}
+		takes += fmt.Sprintf(", layout text box (%s) now reading %q", st.Role, truncateRunes(st.Text, 24))
+		slots.names = append(slots.names, st.Slot)
+		slots.takes[st.Slot] = takes
+	}
 	return slots
+}
+
+// truncateRunes cuts s to n runes with an ellipsis.
+func truncateRunes(s string, n int) string {
+	r := []rune(strings.Join(strings.Fields(s), " "))
+	if len(r) > n {
+		return string(r[:n]) + "…"
+	}
+	return string(r)
 }
 
 // layoutPageBoxTakes names what a placeholder type takes; "" for a box no slot

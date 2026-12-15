@@ -365,6 +365,14 @@ type LayoutMetadata struct {
 	// (go-slide-creator-mjyw4).
 	TitleColumnCap int64 `json:"-"`
 
+	// StaticText lists the layout's own text boxes (p:sp that are not
+	// placeholders and carry words), in reading order: designer art layouts
+	// keep their headline, tagline or labels there. A layout_page slot or a
+	// cover kind can fill one; the engine then moves the box onto the slide so
+	// the layout's sample words do not show through (go-slide-creator-5va5s,
+	// -tt9qx).
+	StaticText []StaticTextBox `json:"-"`
+
 	// Hint is the layout's template-metadata hint (aliases, kind, slots,
 	// family, selection policy); nil when the template declares none.
 	Hint *LayoutHint `json:"-"`

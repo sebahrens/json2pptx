@@ -111,6 +111,9 @@ func clampContentPlaceholdersToChrome(slide *slideXML, frame template.ChromeFram
 		if ph == nil || xfrm == nil {
 			continue
 		}
+		if ph.Index != nil && *ph.Index >= types.StaticIndexBase {
+			continue // a text box the designer placed on the layout stays where it is
+		}
 		switch ph.Type {
 		case "title":
 			alignTitleWithInsetContent(xfrm, frame)
