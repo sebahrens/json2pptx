@@ -214,6 +214,7 @@ Every template's theme (`ppt/theme/theme1.xml`) must define:
 - Common **16:9** canvas: 12,192,000 × 6,858,000 EMU
 - Also supported: **4:3** (9,144,000 × 6,858,000 EMU)
 - The actual canvas comes from `p:sldSz` in `ppt/presentation.xml`, including non-standard ratios. Do not infer it from a layout name or the optional metadata file.
+- **Layouts drawn for a smaller canvas.** A template whose masters and layouts fill a standard design canvas (10 × 5.625, 10 × 6.25, 10 × 7.5, 13.33 × 7.5 or 13.33 × 8.33 in) that is at most 60% of `p:sldSz` wide and 80% high (10in layouts on a 20in slide, a default deck whose slide size was changed) is opened with its master and layout geometry (`a:off`, `a:ext`, indents) scaled to the slide (x and y separately) and their text sizes by the smaller factor, in the analysis and in the written deck; the file is not changed and analysis carries `TEMPLATE_CANVAS_RESCALED` (review). Art that merely sits in part of a full-size slide is not a small canvas. Pictures inside layouts scale with their frame and may stretch; re-save the template at its declared size to avoid it (go-slide-creator-mo1hc).
 
 ### Frame scale (poster, oversize and very small canvases)
 

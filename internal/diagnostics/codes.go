@@ -54,6 +54,9 @@ const (
 	// but is ignored (it describes another version of the file, or cannot be
 	// read), so the never-list and stored layout map are not in force.
 	CodeTemplateLayoutmapStale Code = "TEMPLATE_LAYOUTMAP_STALE"
+	// CodeTemplateCanvasRescaled: the template's masters and layouts were drawn
+	// for a canvas far smaller than its slide size and were scaled to the slide.
+	CodeTemplateCanvasRescaled Code = "TEMPLATE_CANVAS_RESCALED"
 )
 
 // Resource family — file and asset lookup failures.
@@ -280,6 +283,7 @@ func AllCodes() []Code {
 		CodeTemplateGridInvalid,
 		CodeTemplateSectionNumberNaming,
 		CodeTemplateLayoutmapStale,
+		CodeTemplateCanvasRescaled,
 		// Resource
 		CodeFileNotFound,
 		CodeStyleNotFound,

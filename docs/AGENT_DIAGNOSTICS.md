@@ -740,6 +740,7 @@ go test ./cmd/json2pptx -run TestFindingCatalogCodesAreDocumented -update-diag-a
 | `STYLE_NOT_FOUND` | refuse | A referenced named style is not defined. |
 | `TEMPLATES_DIR` | refuse | The templates directory is missing or unreadable. |
 | `TEMPLATE_ASPECT_RATIO_INVALID` | review | The metadata aspect_ratio is not in WIDTH:HEIGHT form. |
+| `TEMPLATE_CANVAS_RESCALED` | review | The template's masters and layouts were drawn for a canvas far smaller than its slide size (10 x 7.5 in on a 20 x 11.25 in slide) and were scaled to the slide, in memory and in the written deck. |
 | `TEMPLATE_GRID_INVALID` | review | A template metadata `grid` value (margin_pct, columns, gutter_pt, title_gap_pt) is out of range; the engine ignores it and applies its default. |
 | `TEMPLATE_LAYOUT_HINT_INVALID` | review | A layout hint in the metadata is malformed or contradicts the template's layouts. |
 | `TEMPLATE_LAYOUTMAP_STALE` | review | A layout-map sidecar exists for the template but is ignored (it was verified against other layouts, or is unreadable): its never-list and stored map are not in force. |

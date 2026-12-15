@@ -104,7 +104,8 @@ func (ctx *singlePassContext) planTemplateParts() {
 	}
 	macros := ctx.macroTemplateParts()
 	if !ctx.excludeTemplateSlides {
-		ctx.dropParts = macros
+		rootRels := ctx.readTemplateRels("")
+		ctx.dropParts = mergeDropSets(macros, ctx.strayTemplateParts(ctx.reachableTemplateParts(map[string]bool{}, rootRels)))
 		return
 	}
 
@@ -121,10 +122,59 @@ func (ctx *singlePassContext) planTemplateParts() {
 			drop[name] = true
 		}
 	}
-	for name := range macros {
-		drop[name] = true
+	ctx.dropParts = mergeDropSets(drop, macros, ctx.strayTemplateParts(reachable))
+}
+
+// mergeDropSets unions drop sets into one; nil when all are empty.
+func mergeDropSets(sets ...map[string]bool) map[string]bool {
+	var out map[string]bool
+	for _, set := range sets {
+		for name := range set {
+			if out == nil {
+				out = make(map[string]bool)
+			}
+			out[name] = true
+		}
 	}
-	ctx.dropParts = drop
+	return out
+}
+
+// strayTemplateParts returns template parts the generator never reaches and
+// that the package cannot type: everything under "[trash]/" (a design-tool
+// export's leftovers) and any unreachable part with neither an Override nor a
+// Default content type. Copied verbatim they fail strict output validation
+// (OPC_MISSING_CONTENT_TYPE_OVERRIDE) and make PowerPoint offer a repair; no
+// relationship reaches them, so dropping them changes nothing the deck uses
+// (go-slide-creator-9ptir).
+func (ctx *singlePassContext) strayTemplateParts(reachable map[string]bool) map[string]bool {
+	var ct *pptx.ContentTypes
+	if data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, PathContentTypes); err == nil {
+		ct, _ = pptx.ParseContentTypes(data)
+	}
+	stray := make(map[string]bool)
+	for name := range ctx.templateIndex {
+		subject := name
+		if owner, isRels := relsOwner(name); isRels {
+			subject = owner
+		}
+		if name == PathContentTypes || strings.HasSuffix(name, "/") || reachable[subject] {
+			continue
+		}
+		if strings.HasPrefix(subject, "[trash]/") || (ct != nil && !partHasContentType(ct, name)) {
+			stray[name] = true
+		}
+	}
+	return stray
+}
+
+// partHasContentType reports whether [Content_Types].xml types the part by an
+// Override or by a Default for its extension.
+func partHasContentType(ct *pptx.ContentTypes, name string) bool {
+	if ct.HasOverride("/" + name) {
+		return true
+	}
+	ext := strings.TrimPrefix(strings.ToLower(path.Ext(name)), ".")
+	return ext != "" && ct.HasDefault(ext)
 }
 
 // cutTemplateEdges returns the parts whose incoming edges are cut (slide

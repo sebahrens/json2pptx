@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layoutlabel"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -63,6 +64,9 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 	}
 	if w := layoutMapSidecarWarning(path); w != nil {
 		analysis.Warnings = append(analysis.Warnings, *w)
+	}
+	if c := reader.CanvasRescale(); c != nil {
+		analysis.Warnings = append(analysis.Warnings, types.TemplateWarning{Code: string(diagnostics.CodeTemplateCanvasRescaled), Message: c.Message()})
 	}
 	for _, d := range validation.Diagnostics {
 		analysis.Warnings = append(analysis.Warnings, types.TemplateWarning{Code: d.Code, Message: d.Message})
