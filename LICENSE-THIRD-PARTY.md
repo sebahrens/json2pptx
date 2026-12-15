@@ -66,7 +66,7 @@ SIL Open Font License 1.1, whose full text ships next to the font files.
 |------|-------|---------|---------|--------------|----------|
 | Liberation Sans | `LiberationSans-Regular.ttf`, `LiberationSans-Bold.ttf` | 2.1.5 | SIL Open Font License 1.1 | `svggen/fonts/LiberationSans-OFL.txt` | https://github.com/liberationfonts/liberation-fonts |
 | Lora | `Lora-Regular.ttf`, `Lora-Bold.ttf` | upstream commit 2d53b449 | SIL Open Font License 1.1 | `svggen/fonts/Lora-OFL.txt` | https://github.com/cyrealtype/Lora-Cyrillic |
-| Poppins | `Poppins-Light.ttf`, `Poppins-LightItalic.ttf` | Google Fonts snapshot 8b0a1d0f | SIL Open Font License 1.1 | `svggen/fonts/Poppins-OFL.txt` | https://github.com/itfoundry/Poppins |
+| Poppins | `Poppins-Light.ttf`, `Poppins-LightItalic.ttf` (Google Fonts snapshot 8b0a1d0f); `Poppins-Regular.otf`, `Poppins-Bold.otf`, `Poppins-Italic.otf` (4.003) | see files | SIL Open Font License 1.1 | `svggen/fonts/Poppins-OFL.txt` | https://github.com/itfoundry/Poppins |
 
 Liberation Sans is metric-compatible with Arial, ensuring accurate text
 measurement on headless/Docker environments where Arial is not installed.
