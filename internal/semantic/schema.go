@@ -111,6 +111,10 @@ func deckMetaSchema() map[string]any {
 				"description": "\"native\" makes bar, line and pie charts editable in PowerPoint; \"picture\" (default) draws SVG pictures.",
 				"enum":        []any{"picture", "native"},
 			},
+			"allow_placeholder_text": map[string]any{
+				"type":        "boolean",
+				"description": "true: lorem ipsum and sample copy are review findings, not refusals. For a template's sample deck or a round trip, never a shipped deck.",
+			},
 			"navigator": map[string]any{
 				"type":        "boolean",
 				"description": "false turns off the framework navigator drawn above the titles of slides about a pillars, cycle, process or framework item.",

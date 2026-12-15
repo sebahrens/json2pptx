@@ -17,49 +17,47 @@ guidance and routed facts, `unplaced_facts` every clause no slot holds, and
 `constraints[]` the deck instructions ("8 slides", "with an agenda"). A
 sentence naming a kind (bridge, heat map, loop, team, options, roadmap, a series)
 becomes that kind, in brief order, facts in its fields. "Ask:" is the one closer; the cover title is the brief's deck name.
-A `##` memo is read by section; a brief listing slides gets one per item; `budget_note`
-says how the budget went (no agenda or dividers under 12 slides unless
-asked).
-Send `spec` (a JSON object or YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
+A `##` memo is read by section; a brief listing slides gets one each; `budget_note`
+says how the budget went (no agenda or dividers under 12 slides unless asked).
+Send `spec` (JSON object or YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
 `structure: {cover, auto_agenda, sections:[{title, slides:[]}], closing}`,
 never both. Chapters add numbered dividers;
 `meta.chrome.section_crumb: true` puts the section in the footer,
-`meta.chrome.tracker: true` above each content title (`false` declines
+`meta.chrome.tracker: true` above content titles (`false` declines
 chapters and `SEMANTIC_RHYTHM_SECTIONING`, from 13 body slides). A section (or `section` slide) with
-`appendix: true` is back matter: an unnumbered divider (later chapters keep
+`appendix: true` is back matter: an unnumbered divider (chapters keep
 their numbers), outside `auto_agenda`, crumb "Appendix: <title>"; dividers
-titled Appendix, Backup, Annex, Q&A or Thank you need no flag. Appendix
-slides skip the rhythm run checks and number A1, A2, …; `{total}` counts the
+titled Appendix, Backup, Annex, Q&A, Thank you need no flag. Appendix
+slides skip rhythm run checks and number A1, A2, …; `{total}` counts the
 main deck only.
 
-When asked to exercise native layouts, put canonical
+To exercise native layouts, put canonical
 layout IDs in `meta.required_layouts` (not `recommend_visual`'s
 `required_layout`, a capability label). Check
 `explain_deck_spec.layout_coverage.{requested,assigned,missing}` and add a
-compatible *narrative* slide per missing layout, never an empty one. Template precedence is the same on every DeckSpec tool
+compatible *narrative* slide per missing layout (never empty). Template precedence is the same on every DeckSpec tool
 (CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
-bound > archetype default. `template_path` + `base_dir` work on every tool here. A `template` that differs from
+bound > archetype default. `template_path` + `base_dir` work on every tool. A `template` differing from
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans without binding; validate /
-render bind it. With
-no template and no `meta.archetype`, validate and render fail
+render bind it. With no template and no `meta.archetype`, validate and render fail
 `TEMPLATE_NOT_FOUND` at `/meta/template` (name one).
 `meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
 `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
 
-`meta.chrome.sticker` (≤20 chars), or slide `sticker`, adds a title-safe tag.
+`meta.chrome.sticker` (≤20 chars) or slide `sticker` adds a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter. `variant: dark` (title/section/closing) takes the template's dark layout; none: kept, warned.
 `meta.chrome` sets confidentiality, client/project labels, date, page
 numbers, section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
-`project_code`, then the date, before any ellipsis: `CHROME_TRUNCATED`
+`project_code`, then the date, before an ellipsis: `CHROME_TRUNCATED`
 (`dropped`, `max_chars`).
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
-rhythm (enums; others `SEMANTIC_REQUIRED`); `meta.language` (BCP 47); `meta.navigator: false` drops the framework item strip; `meta.chart_output: native` = chart_insight bar/line/pie editable. Every kind can
-carry `notes` and `source` (10pt source line, beside
-a pattern's own attribution; `meta.source` is the default,
+rhythm (enums, else `SEMANTIC_REQUIRED`); `meta.language` (BCP 47); `meta.navigator: false` drops the framework strip; `meta.chart_output: native`: chart_insight bar/line/pie editable. `meta.allow_placeholder_text` (sample decks): lorem ok. Every kind can
+carry `notes` and `source` (10pt source line beside
+a pattern's attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact` (shrinks), `comfortable` (default), `presentation` (alone grows above template size), body
 bullets too (`TEXT_SIZE_OFF_TARGET` if unmet); `pattern` is a string.
@@ -70,7 +68,7 @@ The kind schema is closed: unknown fields are dropped and reported as
 `SEMANTIC_UNKNOWN_FIELD`; a wrong JSON type is `SEMANTIC_FIELD_TYPE`. Numbers in text
 positions render as plain decimals; quote literals such as `"1.10"`.
 `SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended`, `decisive_criterion`, `highlight_column` or agenda `current` matched nothing. Placeholder copy (`__FILL__`, "Replace with …", `<instruction>`) is a
-blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included.
+blocking `SEMANTIC_WEAK_CONTENT` anywhere (`meta` too).
 
 An out-of-range visual degrades to bullets or
 another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at

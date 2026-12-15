@@ -65,20 +65,24 @@ type PresentationInput struct {
 	// name (go-slide-creator-ydbk). Mutually exclusive with Template. On the
 	// MCP surface it is resolved against the call's base_dir and must stay
 	// inside it; on the CLI it resolves against the input JSON's directory.
-	TemplatePath   string          `json:"template_path,omitempty"`
-	OutputFilename string          `json:"output_filename,omitempty"`
-	DesignMode     string          `json:"design_mode,omitempty"`     // "constrained" (default) or "free"
-	AccentStrategy string          `json:"accent_strategy,omitempty"` // "primary" (default), "rotate", or "section-keyed"
-	ViewingMode    string          `json:"viewing_mode,omitempty"`    // "present" (default: projected, 12pt body / 10pt caption floor) or "read"
-	Language       string          `json:"language,omitempty"`        // BCP 47 text language ("de-CH"); default: JSON2PPTX_LANG, the config file, the template's own, then en-US
-	TypeScale      string          `json:"type_scale,omitempty"`      // "compact", "comfortable", or "presentation"; raw default is compact
-	ChartOutput    string          `json:"chart_output,omitempty"`    // "picture" (default: SVG picture with PNG fallback) or "native" (editable chart part for bar, line and pie charts)
-	Footer         *JSONFooter     `json:"footer,omitempty"`
-	Chrome         *ChromeInput    `json:"chrome,omitempty"`
-	ThemeOverride  *ThemeInput     `json:"theme_override,omitempty"`
-	Defaults       *DefaultsInput  `json:"defaults,omitempty"`
-	Grid           *GridConfig     `json:"grid,omitempty"`
-	Structure      *StructureInput `json:"structure,omitempty"`
+	TemplatePath   string `json:"template_path,omitempty"`
+	OutputFilename string `json:"output_filename,omitempty"`
+	DesignMode     string `json:"design_mode,omitempty"`     // "constrained" (default) or "free"
+	AccentStrategy string `json:"accent_strategy,omitempty"` // "primary" (default), "rotate", or "section-keyed"
+	ViewingMode    string `json:"viewing_mode,omitempty"`    // "present" (default: projected, 12pt body / 10pt caption floor) or "read"
+	Language       string `json:"language,omitempty"`        // BCP 47 text language ("de-CH"); default: JSON2PPTX_LANG, the config file, the template's own, then en-US
+	TypeScale      string `json:"type_scale,omitempty"`      // "compact", "comfortable", or "presentation"; raw default is compact
+	ChartOutput    string `json:"chart_output,omitempty"`    // "picture" (default: SVG picture with PNG fallback) or "native" (editable chart part for bar, line and pie charts)
+	// AllowPlaceholderText downgrades WEAK_CONTENT (lorem ipsum, "Click to add
+	// title") from refuse to review, for a template's sample deck or a round
+	// trip. Never for a shipped deck (go-slide-creator-en10b).
+	AllowPlaceholderText bool            `json:"allow_placeholder_text,omitempty"`
+	Footer               *JSONFooter     `json:"footer,omitempty"`
+	Chrome               *ChromeInput    `json:"chrome,omitempty"`
+	ThemeOverride        *ThemeInput     `json:"theme_override,omitempty"`
+	Defaults             *DefaultsInput  `json:"defaults,omitempty"`
+	Grid                 *GridConfig     `json:"grid,omitempty"`
+	Structure            *StructureInput `json:"structure,omitempty"`
 	// Source is the deck-level default source line: every data slide (chart,
 	// table of figures, KPI / stat pattern) that cites no source of its own
 	// renders this one in its source zone, so a deck built from one data set

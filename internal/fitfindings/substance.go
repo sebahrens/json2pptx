@@ -128,7 +128,13 @@ func CollectSubstanceFindings(input *deckinput.PresentationInput, layouts ...typ
 		return nil
 	}
 	var findings []patterns.FitFinding
-	findings = append(findings, collectPlaceholderContentFindings(input)...)
+	weak := collectPlaceholderContentFindings(input)
+	if input.AllowPlaceholderText {
+		for i := range weak {
+			weak[i].Action = "review"
+		}
+	}
+	findings = append(findings, weak...)
 	findings = append(findings, CollectSlideSubstanceFindings(input, layouts...)...)
 	findings = append(findings, CollectMonotonyFindings(input, layouts...)...)
 	findings = append(findings, CollectChartLegibilityFindings(input)...)

@@ -87,6 +87,10 @@ type DeckMeta struct {
 	// line and pie charts as editable PowerPoint chart parts. It is the
 	// compiled deck's top-level chart_output (go-slide-creator-lbbhn).
 	ChartOutput string `json:"chart_output,omitempty" yaml:"chart_output,omitempty"`
+	// AllowPlaceholderText turns the refusal of placeholder copy (lorem ipsum)
+	// into a review finding, for a template's sample deck or a round trip. It
+	// is not for a deck that ships (go-slide-creator-en10b).
+	AllowPlaceholderText bool `json:"allow_placeholder_text,omitempty" yaml:"allow_placeholder_text,omitempty"`
 	// Navigator is false to turn off the framework navigator: the small
 	// thumbnail of a pillars, cycle, process or framework slide that the later
 	// slides about its items carry above their title. On by default.
