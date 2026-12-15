@@ -26,7 +26,8 @@ type Reader struct {
 	zip       *zip.ReadCloser
 	borrowed  bool // caller owns the ZIP; Close must not close it
 	closed    bool
-	tblStyles *tableStyleIndex // lazy; created on first ResolveTableStyleID call
+	tblStyles *tableStyleIndex    // lazy; created on first ResolveTableStyleID call
+	canvas    *pptx.CanvasRescale // set when masters/layouts were rescaled to the slide
 
 	// overlay holds parts that replace or extend the ZIP's (a synthesized
 	// layout and its relationships); see WithOverlay.
@@ -145,8 +146,38 @@ func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 			return nil, err
 		}
 	}
+	if err := reader.rescaleCanvas(); err != nil {
+		_ = reader.zip.Close()
+		return nil, err
+	}
 
 	return reader, nil
+}
+
+// CanvasRescale reports the rescale applied to the template's masters and
+// layouts because they were drawn for a canvas far smaller than its slide size
+// (go-slide-creator-mo1hc); nil when the layouts fill the slide.
+func (r *Reader) CanvasRescale() *pptx.CanvasRescale { return r.canvas }
+
+// rescaleCanvas swaps the reader's package for one whose masters and layouts
+// are scaled to the slide size when they were drawn for a much smaller canvas.
+// The generator opens the same template through the same rule, so analysis and
+// output see one geometry.
+func (r *Reader) rescaleCanvas() error {
+	data, info, err := pptx.RescaleCanvasPackage(&r.zip.Reader)
+	if err != nil {
+		return fmt.Errorf("rescale template canvas: %w", err)
+	}
+	if data == nil {
+		return nil
+	}
+	rescaled, err := pptx.OpenPackageBytes(data)
+	if err != nil {
+		return fmt.Errorf("rescale template canvas: %w", err)
+	}
+	_ = r.zip.Close()
+	r.zip, r.canvas = rescaled, info
+	return nil
 }
 
 // validateSlideSize refuses a template whose presentation.xml declares a

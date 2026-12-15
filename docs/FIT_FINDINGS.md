@@ -4459,6 +4459,14 @@ The metadata aspect_ratio is not in WIDTH:HEIGHT form.
 - **When emitted:** validate-template finds an aspect_ratio that does not match a numeric WIDTH:HEIGHT pattern (e.g. "16:9"). The default 16:9 is used instead.
 - **Action:** Set aspect_ratio to a numeric ratio like "16:9" or "4:3" in the template metadata.
 
+### `TEMPLATE_CANVAS_RESCALED`
+
+The template's layouts were drawn for a canvas far smaller than its slide size and were scaled to the slide.
+
+- **Severity:** review
+- **When emitted:** Template analysis finds masters and layouts whose shapes fill a standard design canvas (for example 10 x 7.5 in) that is at most 60% of the slide's width and 80% of its height (p:sldSz, for example 20 x 11.25 in). Read as authored, every frame the engine builds content in would sit in the slide's top-left corner; the engine scales the layouts' geometry, indents and text sizes to the slide instead, in memory and in the written deck (the template file is not changed).
+- **Action:** No action is needed to render: content fills the slide. Check the first render for pictures in layouts, which are scaled with the layout and may be stretched. To remove the finding, re-save the template in its design tool at the slide size it declares, or set the slide size to the layouts' canvas.
+
 ### `TEMPLATE_ERROR`
 
 The template could not be parsed or is structurally invalid.
