@@ -1323,9 +1323,9 @@ func buildDataFormatHints() map[string]skillDataFormat {
 			Description:  "segments: 2–8 {name, width, parts:[{name, value}]}; width is a positive finite segment weight. Each segment has the same ordered 2–6 part names with finite nonnegative values and a positive total. Widths determine horizontal share; each segment's parts sum to 100% vertically.",
 		},
 		"combo_chart": {
-			RequiredKeys: []string{"categories", "bars", "lines", "bar_unit", "line_unit"},
-			OptionalKeys: []string{"secondary_axis", "highlight"},
-			Description:  "categories: 2–12 shared labels; bars: 1–3 and lines: 1–2 {name, values:number[]} series, one finite nonnegative value per category. bar_unit / line_unit are explicit strings (empty means unitless). secondary_axis:true puts lines on a labeled right scale; different units require it. highlight names one bar series.",
+			RequiredKeys: []string{"categories"},
+			OptionalKeys: []string{"series", "bars", "lines", "secondary_axis", "bar_unit", "line_unit", "highlight", "data_labels"},
+			Description:  "categories: 2–12 shared labels. Series, one finite value per category: series: [{name, values:number[], type?:\"bar\"|\"line\"}] (1–3 bars, 1–2 lines), or the older bars / lines lists; not both. bar_unit / line_unit label the axes; secondary_axis:true puts lines on a right scale (required when the units differ). highlight names one bar series.",
 		},
 		"bar": {
 			RequiredKeys: []string{"categories", "series"},

@@ -51,6 +51,7 @@ var RenderingPackageDirs = []string{
 	"internal/imagepack",
 	"internal/jsonschema",
 	"internal/layout",
+	"internal/layoutlabel",
 	"internal/layoutmapstore",
 	"internal/layoutpreview",
 	"internal/layoutvocab",
