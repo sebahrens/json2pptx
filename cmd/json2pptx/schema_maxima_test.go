@@ -533,7 +533,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"timeline-vertical":  0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 	"venn-framework":     0, // Extreme payload is measured/refused; see TestConsultingSchemaMaximaAreMeasured.
 
-	"agenda":                       7.8, // Rule-based agenda (go-slide-creator-r3gsw): wider item column; nested cells measured (bzh34).
+	"agenda":                       7.6, // Rule-based agenda (go-slide-creator-r3gsw): wider item column; nested cells measured (bzh34); 7.6 on the 604pt rail content column of studio-rail (was 7.8 before RAILFIT).
 	"agenda-with-images":           5.0,
 	"arch-stack":                   4.1,  // twelve 40-character component blocks per tier (go-slide-creator-6h1fy)
 	"before-after":                 5.5,  // rows floored at written fit (n1muf)
@@ -561,6 +561,8 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"kpi-2up":                      0.0,
 	"kpi-3up":                      0.0,
 	"kpi-4up":                      0.0,
+	"iceberg":                      0.0, // EXHIBITS: drawn exhibit, no cell drops below the floor at the schema maximum.
+	"layer-flow":                   0.0, // EXHIBITS: as iceberg.
 	"kpi-5up":                      0.0,
 	"kpi-6up":                      0.0,
 	"kpi-inline":                   0,
