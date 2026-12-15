@@ -18,7 +18,7 @@ import (
 // slide of a bindable kind, or a template that binds none, is left untouched
 // and the template is not even opened.
 func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions) {
-	if input == nil || cr == nil || cr.IR == nil || !(hasBindableKind(cr.IR) || hasNamedLayout(cr.IR) || len(cr.IR.LayoutMap) > 0 || len(cr.IR.Slides) >= semantic.LayoutBreadthMinSlides || hasDrawnInput(input)) {
+	if input == nil || cr == nil || cr.IR == nil || !(hasBindableKind(cr.IR) || hasNamedLayout(cr.IR) || len(cr.IR.LayoutMap) > 0 || len(cr.IR.Slides) >= semantic.LayoutBreadthMinSlides || hasDrawnInput(input) || hasCoverPicture(cr.IR, input)) {
 		return
 	}
 	path, cleanup, err := runnerTemplatePath(input.Template, opts)
@@ -38,6 +38,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	catalog := semantic.ApplyLayoutMap(cr, semantic.KindLayoutCatalogFor(analysis), analysis)
 	semantic.BindKindLayoutsOn(cr, input, catalog, analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)
+	semantic.BindCoverPictures(cr, input, analysis)
 	semantic.BindDefaultNativeLayouts(cr, input, analysis)
 	semantic.UnifyDeckGround(cr, input, analysis)
 	semantic.BindDarkStatements(cr, input, analysis)
@@ -55,6 +56,25 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	// the deck-level source default is applied to it here: a native table or
 	// chart cites meta.source like the drawn exhibit it stands in for.
 	applyDeckSourceDefault(input)
+}
+
+// hasCoverPicture reports a title or closing slide that carries a picture: it
+// may need a cover layout with a picture slot (go-slide-creator-miywk).
+func hasCoverPicture(ir *semantic.DeckIR, input *PresentationInput) bool {
+	if len(ir.Slides) != len(input.Slides) {
+		return false
+	}
+	for i := range ir.Slides {
+		if k := ir.Slides[i].Kind; k != semantic.KindTitle && k != semantic.KindClosing {
+			continue
+		}
+		for _, c := range input.Slides[i].Content {
+			if c.Type == "image" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // hasDrawnInput reports a slide a pattern, shape grid or composition draws.

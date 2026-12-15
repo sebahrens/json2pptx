@@ -110,8 +110,10 @@ func TestImageCaseFoldsExtrasIntoTheBodySlot(t *testing.T) {
 	if got.Body != "Cost per line is the highest.\nMilton Keynes DC" || len(got.Bullets) != 2 || got.Bullets[0] != "Manual picking" || got.Bullets[1] != "EUR 1.21 cost per line" {
 		t.Errorf("body = %q bullets = %q", got.Body, got.Bullets)
 	}
-	if d := routeFinding(result); d != nil {
-		t.Fatalf("a clean bind raises no route finding, got %+v", d)
+	// The bind is otherwise clean: the one finding is the warning that the
+	// metrics became text lines (go-slide-creator-04z57).
+	if d := routeFinding(result); d == nil || d.Severity != diagnostics.SeverityWarning || d.Path != "slides[0].metrics" {
+		t.Fatalf("want one metrics-merged warning, got %+v", d)
 	}
 	// The folded body element traces back to a field the author wrote.
 	bodyIdx := slices.IndexFunc(slide.Content, func(c deckinput.ContentInput) bool { return c.PlaceholderID == "body" })

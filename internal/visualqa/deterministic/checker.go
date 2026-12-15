@@ -440,7 +440,7 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 		case "refuse":
 			p0++
 		case "shrink_or_split":
-			if f.Code != patterns.ErrCodeTitleOverflow {
+			if f.Code != patterns.ErrCodeTitleOverflow && !patterns.IsPictureNotShown(f) {
 				p1++
 			}
 		}
@@ -660,7 +660,7 @@ func advisoryOnlySingleSlide(ds *DeckScore, findings []patterns.FitFinding, crit
 // criteria (score floor, action-title share, composition floor, problem-slide
 // share) have no single finding behind them and stay with the gate's reasons.
 func BlocksGate(f patterns.FitFinding, criteria QualityGateCriteria) bool {
-	if f.Code == patterns.ErrCodeTitleOverflow {
+	if f.Code == patterns.ErrCodeTitleOverflow || patterns.IsPictureNotShown(f) {
 		return false // a title wraps and shrinks; one that overflows even so is a warning
 	}
 	switch f.Action {

@@ -222,6 +222,20 @@ func IsHardContentDrop(f FitFinding) bool {
 	return cause == CausePlaceholderNotFound || cause == CausePlaceholderOccupied
 }
 
+// CauseNoPictureSlot is the Fix.Params["cause"] of the CONTENT_DROPPED warning
+// for a cover picture the layout has no slot for (go-slide-creator-miywk).
+const CauseNoPictureSlot = "no_picture_slot"
+
+// IsPictureNotShown reports that warning: the slide keeps its text and says
+// the picture is gone. It is a warning that does not block the quality gate.
+func IsPictureNotShown(f FitFinding) bool {
+	if f.Code != ErrCodeContentDropped || f.Fix == nil {
+		return false
+	}
+	cause, _ := f.Fix.Params["cause"].(string)
+	return cause == CauseNoPictureSlot
+}
+
 // SparseSingleRowFlow builds a SPARSE_SINGLE_ROW_FLOW fit finding for a
 // slide-level single-row sequence pattern (process-flow or the single-row
 // "dots" style of timeline-horizontal) that carries sparse per-cell text and

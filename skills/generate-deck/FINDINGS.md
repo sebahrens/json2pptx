@@ -73,17 +73,15 @@ apply `fix` (`remove_key` `labels`: labels move outside).
   Repair the source and validate again; a written artifact is not success.
 - `shrink_or_split`: the content needs more room or less text. Preserve facts;
   split the slide or rewrite copy, never truncate blindly.
-- `review` / `info`: a judgment for the author; inspect the render
-  and decide. `fit_overflow` at `info` (one
-  per slide): a `shape_grid` cell fits only through a stored autofit scale,
-  so its size differs between renderers. Apply `fix`
-  (`reduce_cell_text`: `cell_path`, `max_chars`; `cells` lists every
-  affected cell) or give the cells height.
+- `review` / `info`: a judgment for the author; inspect the render.
+  `fit_overflow` at `info` (one per slide): a `shape_grid` cell fits only
+  through a stored autofit scale, so its size differs between renderers.
+  Apply `fix` (`reduce_cell_text`: `cell_path`, `max_chars`; `cells` lists
+  every affected cell) or give the cells height.
 
-`score_deck` classifies a finding as `pattern_choice` (a
-different visual family), `rendering` (fit, geometry or contrast repair) or
-`content` (e.g. `TITLE_NOT_ACTION`, `TITLE_TOO_LONG`: a better title,
-evidence, labels or copy). `DATA_WITHOUT_SOURCE` (review: unsourced
+`score_deck` classifies a finding as `pattern_choice` (a different visual
+family), `rendering` (fit, geometry or contrast repair) or `content` (e.g.
+`TITLE_NOT_ACTION`, `TITLE_TOO_LONG`: better title, evidence, labels, copy). `DATA_WITHOUT_SOURCE` (review: unsourced
 chart, KPI / stat or figures table / matrix / comparison) is one:
 set `slides[N].source` (`fix.params.field: "source"`), a chart `footnote` or
 a deck default (QUALITY.md §5); never invent one.
@@ -101,22 +99,22 @@ and `advisory[]`. The
 vocabularies are
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` (params in
 `repair_fix_kind_params`) and `advisory_fix_kinds`. `repair_slide` applies
-one slide's executable directives. For a
-`fix.kind` that needs human judgment
-`repair_slide` returns `advisory_fix_kind` with alternatives.
+one slide's executable directives. A
+`fix.kind` needing human judgment makes
+`repair_slide` return `advisory_fix_kind` with alternatives.
 
 Text-reduction fixes refuse with `semantic_review_required` if they would
-erase a number, unit, negation, or qualifier. A fix aimed at the wrong structure returns
-`wrong_kind_for_target` and a `next_tool_call` with a suitable kind/path.
-A finding on a pattern or `compose` cell is at the value behind it
-(`…/pattern/values/2/small`); `repair_slide` takes it as `cell_path`. A split must leave **both** halves valid under
-that pattern's minimum counts.
+erase a number, unit, negation, or qualifier. A fix aimed at the wrong
+structure returns `wrong_kind_for_target` and a `next_tool_call` with a
+suitable kind/path. A finding on a pattern or `compose` cell is at the value
+behind it (`…/pattern/values/2/small`); `repair_slide` takes it as
+`cell_path`. A split must leave **both** halves valid.
 
 `validate_input`, `generate -dry-run`, `generate_presentation` and CLI
-`generate` give one verdict: what one refuses all refuse, with the same code
-at the same path, before a file is written. `INVALID_SLIDE` names the field (`/slides/N/overlays/K`,
-`…/content/M/link`, `…/source_link`); a chart or diagram that cannot render
-is `diagram_render_failed`.
+`generate` give one verdict: what one refuses all refuse, same code and
+path, before a file is written. `INVALID_SLIDE` names the field
+(`/slides/N/overlays/K`, `…/content/M/link`, `…/source_link`); a chart or
+diagram that cannot render is `diagram_render_failed`.
 
 A generation refusal for unreadable or lost text (`TEXT_BELOW_READABLE_MIN`
 et al.) names the slide (1-based), its pattern or diagram and the authored
@@ -130,7 +128,8 @@ that `validate_input` reports and generation refuses on) only for
 one placeholder); `fix.params.options` lists the remedies (`split_slide`,
 `choose_layout`, `retarget_placeholder`, `merge_blocks`). `box_too_narrow`
 (a chip narrower than a word): the block moves to a box that holds it
-(`placeholder_remapped`), else a blocking warning. Words break only after
+(`placeholder_remapped`), else a blocking warning. `no_picture_slot`: no
+picture layout (non-blocking; use `image_hero`/`image_case`). Words break only after
 `-` or `/`; one too wide at the floor is `placeholder_overflow`. Charts and
 diagrams share the native 12pt (`present`) floor at their placed size: a
 crowded diagram shows `diagram.text_overlap` instead of shrinking, and text
