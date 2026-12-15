@@ -633,19 +633,22 @@ func treeExtent(n *FitNode) (top, bottom int64, ok bool) {
 			if !kok {
 				continue
 			}
-			top, bottom, ok = joinSpan(top, bottom, ok, t, b)
+			top, bottom = joinSpan(top, bottom, ok, t, b)
+			ok = true
 			continue
 		}
-		top, bottom, ok = joinSpan(top, bottom, ok, c.Bounds.Y, c.Bounds.Y+c.Bounds.CY)
+		top, bottom = joinSpan(top, bottom, ok, c.Bounds.Y, c.Bounds.Y+c.Bounds.CY)
+		ok = true
 	}
 	return top, bottom, ok
 }
 
-func joinSpan(top, bottom int64, ok bool, t, b int64) (int64, int64, bool) {
+// joinSpan widens the span [top, bottom] (valid when ok) to take in [t, b].
+func joinSpan(top, bottom int64, ok bool, t, b int64) (int64, int64) {
 	if !ok {
-		return t, b, true
+		return t, b
 	}
-	return min(top, t), max(bottom, b), true
+	return min(top, t), max(bottom, b)
 }
 
 // shiftTree moves every shape of the tree down by dy EMU.

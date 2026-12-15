@@ -707,19 +707,14 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 	}
 	var top int64
 	found := false
+	take := func(y int64) {
+		if !found || y < top {
+			top, found = y, true
+		}
+	}
 	for _, r := range layout.FooterRegions {
-		if r.Height <= 0 || r.Y < slideHeight/2 || r.Y+r.Height > slideHeight {
-			continue
-		}
-		// A footer rotated into a side strip is not a band under the content.
-		if r.Width > 0 && r.Height > 2*r.Width {
-			continue
-		}
-		if footerParkedMidPage(layout, r, slideHeight) {
-			continue
-		}
-		if !found || r.Y < top {
-			top, found = r.Y, true
+		if footerRegionIsBand(layout, r, slideHeight) {
+			take(r.Y)
 		}
 	}
 	// Filled artwork in the bottom fifth of the slide (a footer band, a logo
@@ -732,9 +727,7 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		if d.Y < slideHeight*8/10 && !footerBlockArt(layout, d, slideHeight) {
 			continue
 		}
-		if !found || d.Y < top {
-			top, found = d.Y, true
-		}
+		take(d.Y)
 	}
 	// A footer rule drawn above the footer placeholders (a hairline over the
 	// date / footer / number row) is the footer's top edge: content that ends
@@ -743,11 +736,23 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		if r.Y < slideHeight*85/100 || r.Y >= slideHeight || r.Width < slideHeight || r.Height > r.Width/20 {
 			continue
 		}
-		if !found || r.Y < top {
-			top, found = r.Y, true
-		}
+		take(r.Y)
 	}
 	return top, found
+}
+
+// footerRegionIsBand reports a dt/ftr/sldNum region that is a visible footer
+// band: in the lower half, fully on the canvas, not a rotated side strip and
+// not parked mid-page.
+func footerRegionIsBand(layout *types.LayoutMetadata, r types.ChromeRegion, slideHeight int64) bool {
+	if r.Height <= 0 || r.Y < slideHeight/2 || r.Y+r.Height > slideHeight {
+		return false
+	}
+	// A footer rotated into a side strip is not a band under the content.
+	if r.Width > 0 && r.Height > 2*r.Width {
+		return false
+	}
+	return !footerParkedMidPage(layout, r, slideHeight)
 }
 
 // footerParkedMidPage reports a dt/ftr/sldNum region that is not a footer

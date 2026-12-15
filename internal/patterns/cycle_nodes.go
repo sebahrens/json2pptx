@@ -491,6 +491,30 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 	}
 	lay.nodes = nodes
 
+	lay = cycleNodesSearchRows(ctx, v, ovr, lay)
+	diaPt := lay.dia * lay.side
+	lay.numeralPt = cycleNodesNumeralPt(diaPt)
+
+	inward := lay.dia / 2
+	if lay.mode == cycleNodesLabelsInside {
+		lay.badgeDia = math.Min(math.Max(cycleNodesBadgeFrac, cycleNodesBadgeMinPt/lay.side), lay.dia/2)
+		inward += lay.badgeDia / 2
+		cycleNodesFitInsideLabels(ctx, v, &lay, diaPt)
+	}
+	lay.centreFr = ringNodeCentreFrame(lay.spec, inward, cycleNodesCentreMargin)
+	lay.centrePt, lay.centreFits = cycleNodesFloorPt, true
+	if v.Center != nil && strings.TrimSpace(v.Center.Label) != "" {
+		lay.centrePt, lay.centreFits = ringFitCircleLabel(ctx, cycleNodesPlain(v.Center.Label),
+			[]float64{scaleSubheadPt, scaleBodyPt}, lay.centreFr.W*lay.side, cycleNodesCentreInsetPt, cycleNodesCentreLines)
+	}
+
+	return lay, nil
+}
+
+// cycleNodesSearchRows steps the label size and the ring's width share until
+// the label rows fit. When nothing fits it keeps the arrangement whose rows
+// overflow least; PostExpandWarnings names the steps that outgrow their row.
+func cycleNodesSearchRows(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOverrides, lay cycleNodesLayout) cycleNodesLayout {
 	// Label rows are sized to their written height. When they do not fit, the
 	// layout gives way in order — the row gap (inside placeRows), the label
 	// size (14pt to the 12pt floor), then, in the legend, the ring's share of
@@ -534,38 +558,24 @@ func cycleNodesMeasure(ctx ExpandContext, v *CycleNodesValues, ovr *CycleNodesOv
 			break
 		}
 	}
-	// Nothing fits: keep the arrangement whose rows overflow least;
-	// PostExpandWarnings names the steps that outgrow their row.
-	lay = best
-	diaPt := lay.dia * lay.side
-	lay.numeralPt = cycleNodesNumeralPt(diaPt)
+	return best
+}
 
-	inward := lay.dia / 2
-	if lay.mode == cycleNodesLabelsInside {
-		lay.badgeDia = math.Min(math.Max(cycleNodesBadgeFrac, cycleNodesBadgeMinPt/lay.side), lay.dia/2)
-		inward += lay.badgeDia / 2
-		// One size for every node: the subhead step when all labels hold
-		// there, else the floor, where nodeFits says which do not.
-		for _, size := range []float64{scaleSubheadPt, cycleNodesFloorPt} {
-			lay.nodePt, lay.nodeFits = size, make([]bool, n)
-			all := true
-			for i, s := range v.Steps {
-				_, lay.nodeFits[i] = ringFitCircleLabel(ctx, cycleNodesPlain(s.Label), []float64{size}, diaPt, cycleNodesNodeInsetPt, cycleNodesInsideLines)
-				all = all && lay.nodeFits[i]
-			}
-			if all {
-				break
-			}
+// cycleNodesFitInsideLabels picks one label size for every node of the inside
+// layout: the subhead step when all labels hold there, else the floor, where
+// nodeFits says which do not.
+func cycleNodesFitInsideLabels(ctx ExpandContext, v *CycleNodesValues, lay *cycleNodesLayout, diaPt float64) {
+	for _, size := range []float64{scaleSubheadPt, cycleNodesFloorPt} {
+		lay.nodePt, lay.nodeFits = size, make([]bool, len(v.Steps))
+		all := true
+		for i, s := range v.Steps {
+			_, lay.nodeFits[i] = ringFitCircleLabel(ctx, cycleNodesPlain(s.Label), []float64{size}, diaPt, cycleNodesNodeInsetPt, cycleNodesInsideLines)
+			all = all && lay.nodeFits[i]
+		}
+		if all {
+			break
 		}
 	}
-	lay.centreFr = ringNodeCentreFrame(lay.spec, inward, cycleNodesCentreMargin)
-	lay.centrePt, lay.centreFits = cycleNodesFloorPt, true
-	if v.Center != nil && strings.TrimSpace(v.Center.Label) != "" {
-		lay.centrePt, lay.centreFits = ringFitCircleLabel(ctx, cycleNodesPlain(v.Center.Label),
-			[]float64{scaleSubheadPt, scaleBodyPt}, lay.centreFr.W*lay.side, cycleNodesCentreInsetPt, cycleNodesCentreLines)
-	}
-
-	return lay, nil
 }
 
 // cycleNodesWordsHold reports whether every word of every step label sets on

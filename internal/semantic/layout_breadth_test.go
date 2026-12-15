@@ -36,10 +36,10 @@ func onLightGround(a *types.TemplateAnalysis) {
 	}
 }
 
-// slidesOn puts every slide of the deck on the layout.
-func slidesOn(input *deckinput.PresentationInput, id string) {
+// slidesOnLayout10 puts every slide of the deck on slideLayout10.
+func slidesOnLayout10(input *deckinput.PresentationInput) {
 	for i := range input.Slides {
-		input.Slides[i].LayoutID = id
+		input.Slides[i].LayoutID = "slideLayout10"
 	}
 }
 
@@ -62,7 +62,7 @@ func TestLayoutBreadthNamesUnusedLayoutsForANarrowDeck(t *testing.T) {
 	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], titleOnlyLayout("slideLayout10", "Title Only"), titleOnlyLayout("slideLayout11", "Title Only Brand"))
 	onLightGround(a)
 	input, result := breadthDeck(t, 8)
-	slidesOn(input, "slideLayout10")
+	slidesOnLayout10(input)
 	NoteNarrowLayoutBreadth(result, input, a)
 	got := breadthFindings(result)
 	if len(got) != 1 {
@@ -135,7 +135,7 @@ func TestLayoutBreadthDoesNotOfferPictureBackgroundLayouts(t *testing.T) {
 	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], plain, photo, busy)
 	onLightGround(a)
 	input, result := breadthDeck(t, 8)
-	slidesOn(input, "slideLayout10")
+	slidesOnLayout10(input)
 	NoteNarrowLayoutBreadth(result, input, a)
 	if len(breadthFindings(result)) != 1 {
 		t.Fatalf("want the finding on the plain layouts, got %+v", result.Diagnostics)

@@ -161,12 +161,12 @@ func pctOf(pt, total float64) float64 {
 	return math.Round(pt/total*1000) / 10
 }
 
-// schemeContrast returns the WCAG contrast ratio between two colours (scheme
-// names or hex) resolved against the expand context's theme; ok is false when
-// either colour cannot be resolved.
-func schemeContrast(ctx ExpandContext, fg, bg string) (float64, bool) {
+// schemeContrast returns the WCAG contrast ratio between a colour (scheme name
+// or hex) and the lt1 surface, resolved against the expand context's theme; ok
+// is false when either cannot be resolved.
+func schemeContrast(ctx ExpandContext, fg string) (float64, bool) {
 	f, fok := resolveThemeColor(ctx, fg)
-	b, bok := resolveThemeColor(ctx, bg)
+	b, bok := resolveThemeColor(ctx, "lt1")
 	if !fok || !bok {
 		return 0, false
 	}
@@ -199,7 +199,7 @@ func readableDimAlpha(ctx ExpandContext, ink string, want, minRatio float64) flo
 // colour where they can.
 func accentInkOnLight(ctx ExpandContext, accent string, minRatio float64) string {
 	for _, ink := range []string{accent, "dk2"} {
-		if ratio, ok := schemeContrast(ctx, ink, "lt1"); !ok || ratio >= minRatio {
+		if ratio, ok := schemeContrast(ctx, ink); !ok || ratio >= minRatio {
 			return ink
 		}
 	}
@@ -207,7 +207,7 @@ func accentInkOnLight(ctx ExpandContext, accent string, minRatio float64) string
 }
 
 func inkOnLight(ctx ExpandContext, preferred string, minRatio float64) string {
-	ratio, ok := schemeContrast(ctx, preferred, "lt1")
+	ratio, ok := schemeContrast(ctx, preferred)
 	if !ok || ratio >= minRatio {
 		return preferred
 	}

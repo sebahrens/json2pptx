@@ -53,7 +53,7 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 	if spare < 0 {
 		return out, false
 	}
-	top := insetPt
+	var top float64
 	if annotated {
 		top = kpiCardsAnnotatedTop(ctx, cells, lay, h)
 	} else {
