@@ -1234,7 +1234,7 @@ func dataPaletteSeparationChecks(md *types.TemplateMetadata, theme types.ThemeIn
 	const checkName = "Metadata: data_palette neighbours distinguishable"
 	if d := svggen.MinAdjacentSeriesDeltaE(palette); d < svggen.MinSeriesDeltaE {
 		return []ConformanceCheck{{Category: "metadata", Check: checkName, Status: ConformanceStatusWarn,
-			Detail: fmt.Sprintf("data_palette %s has neighbouring colours that differ by only %.0f (CIE76 delta E, minimum %.0f): charts fall back to the tonal ladder of accent1 (chart.palette_indistinguishable); reorder data_palette or pick slots that differ",
+			Detail: fmt.Sprintf("data_palette %s has neighbouring colours that differ by only %.0f (CIE76 delta E, minimum %.0f): charts fall back to the accent series palette (svggen AccentSeriesPalette: the theme accents, shaded and separated) (chart.palette_indistinguishable); reorder data_palette or pick slots that differ",
 				strings.Join(md.DataPalette, ", "), d, svggen.MinSeriesDeltaE)}}
 	}
 	return nil

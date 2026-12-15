@@ -342,7 +342,7 @@ func applyDiagramStyleSpec(style *svggen.StyleSpec, specStyle *types.DiagramStyl
 
 // swapIndistinguishablePalette replaces a declared series palette whose
 // neighbouring colours sit closer than svggen.MinSeriesDeltaE (two slate
-// blues, near-identical greys) with the tonal ladder of accent1, and records
+// blues, near-identical greys) with the accent series palette, and records
 // the swap on style for the chart.palette_indistinguishable finding.
 //
 // It applies only to a chart that draws every palette slot: with fewer series
@@ -391,7 +391,7 @@ func chartSeriesCount(spec *types.DiagramSpec) int {
 
 // ChartPaletteFindings reports the series-palette decision recorded on req:
 // the chart.palette_indistinguishable info finding when generation swapped a
-// declared palette for the tonal ladder.
+// declared palette for the accent series palette.
 func ChartPaletteFindings(req *svggen.RequestEnvelope) []svggen.Finding {
 	if req == nil || !req.Style.DataPaletteSwapped {
 		return nil
@@ -411,7 +411,7 @@ func applyChartPalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contras
 	// chart background. Diagrams retain their native theme-accent mapping.
 	//
 	// A template that declares a data_palette chose its series colours and
-	// their order; one that does not gets the tonal ladder of accent1
+	// their order; one that does not gets the accent series palette
 	// (go-slide-creator-7bsbd) rather than its raw accent slots, which on a
 	// single-hue brand theme are three oranges and three pale greys.
 	if len(style.ThemeColors) > 0 && isSVGChartType(spec.Type) &&

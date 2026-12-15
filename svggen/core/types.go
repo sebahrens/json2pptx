@@ -219,7 +219,7 @@ type StyleSpec struct {
 	DataPaletteFixed bool `json:"-" yaml:"-"`
 
 	// DataPaletteSwapped is set by the PPTX generator when it replaced a
-	// declared DataPalette with the tonal ladder because two neighbouring series
+	// declared DataPalette with the accent series palette because two neighbouring series
 	// colours differ by less than MinSeriesDeltaE; DataPaletteSwapDistance holds
 	// that smallest difference. Both feed the chart.palette_indistinguishable
 	// finding. Internal.

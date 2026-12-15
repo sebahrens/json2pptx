@@ -51,7 +51,7 @@ unknown key is an error. Existing keys: `server`, `templates` (`dir`,
 | `templates.dirs` | template directories searched in order, first hit wins (`~`, `$VAR` expand; a relative entry is relative to the config file). A company share and a personal directory can both be listed. Replaced by `JSON2PPTX_TEMPLATES_DIR` (an OS path list: `:` on Unix, `;` on Windows) and by `--templates-dir` (repeatable, or one path list) |
 | `templates.dir` | the older single-directory key; searched after `dirs` |
 | `templates.default` | the template a deck gets when it pins none and the call names none. Any name the template directories resolve. Overridden by `JSON2PPTX_DEFAULT_TEMPLATE` and `--default-template` (`generate`, `mcp`, `semantic`) |
-| `templates.include_bundled` | `false` hides the nine templates embedded in the binary from `templates`, `list_templates`, `get_started`, error suggestions and archetype defaults. Overridden by `JSON2PPTX_BUNDLED_TEMPLATES=0\|1`. Default `true` |
+| `templates.include_bundled` | `false` hides the five templates embedded in the binary from `templates`, `list_templates`, `get_started`, error suggestions and archetype defaults. Overridden by `JSON2PPTX_BUNDLED_TEMPLATES=0\|1`. Default `true` |
 
 Later features add their keys as new fields on `Config` (font directories,
 tool paths, agent notes, ...); the loader and discovery do not change for them.

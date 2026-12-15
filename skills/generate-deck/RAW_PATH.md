@@ -24,9 +24,7 @@ Use `design_mode:"free"` only when explicit hex colors or absolute sizing
 are intentional.
 
 Two raw-only patterns cover pages DeckSpec kinds do not: `contact-directory`
-(key contacts / "who to call": grouped rows of circular headshots, names and
-titles, up to 24 people) and `text-sidebar` (prose introduction or foreword
-beside one large key-message panel). Prefer `comparison-2col` /
+("who to call": grouped rows of circular headshots, names, titles; ≤24 people) and `text-sidebar` (prose beside one large key-message panel). Prefer `comparison-2col` /
 `before-after` to `slide_type: "comparison"` (`COMPARISON_PREFER_PATTERN`).
 
 For a reusable deck use canonical `layout_id` values from

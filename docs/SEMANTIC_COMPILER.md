@@ -252,7 +252,7 @@ template.
   `semantic validate` and `semantic render` exit 0 exactly when no blocking
   finding remains (render: and the deck was written), whatever
   `--output-validation` is; `ok` in the printed result agrees with the exit
-  status. A deck with blocking findings is still written.
+  status. A deck with blocking findings is still written when generation succeeds; a refused render writes no deck.
 - **Raw slides.** A `raw_json2pptx` slide's pattern values and chart / diagram
   data are checked against the contracts generation enforces, and each failure
   is reported inside the raw slide, e.g.

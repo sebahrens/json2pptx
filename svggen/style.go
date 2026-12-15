@@ -102,7 +102,7 @@ type Palette struct {
 	ExtraAccents []Color
 
 	// SeriesFixed marks the accent slots as a designed series sequence (the
-	// tonal ladder, go-slide-creator-7bsbd): its neighbours are separated by
+	// accent series palette, go-slide-creator-7bsbd): its neighbours are separated by
 	// luminance, so automatic series colours take it in order instead of
 	// reordering it for hue distance.
 	SeriesFixed bool

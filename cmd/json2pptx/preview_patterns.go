@@ -20,7 +20,7 @@ import (
 // recommend_visual(preview:true), so a gallery tile is the generated slide,
 // not a separate drawing of the pattern.
 //
-// The gallery is not committed: 51 patterns on nine templates is several
+// The gallery is not committed: the patterns on five templates is several
 // hundred images that go stale with every layout change. Agents get the same
 // picture on demand, as an MCP image, through the render cache.
 func runPreviewPatterns() error {

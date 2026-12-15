@@ -49,7 +49,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   with `output_schema:"<tool>"`, a result schema.
 - `list_templates` defaults to compact data and may write preview
   cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
-  `list_patterns`, `list_icons` filter, paginate and project compact/full.
+  `list_patterns`, `list_icons` filter, paginate, project compact/full.
   Big template: `examine_template` returns a summary (kind routing,
   `unreached_layouts`, `draft_layout_map`); `fields:"index"`
   (`layout_index`: id, name, tags, placeholders) or `"full"`;
@@ -80,7 +80,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   rendered verbatim is blocked (`SEMANTIC_WEAK_CONTENT`,
   `exemplar_content`). `also_as[] {form, name, differs}` names the other
   forms of the same visual; `differs_by` is one line on candidates within
-  0.02 of another — read it before picking between near ties.
+  0.02 of another: read it before choosing between them.
   A same-slide brief ("line chart left 65%, KPI upper-right, timeline
   lower-right"; "a waterfall taking two thirds, a short narrative on the
   remaining third"; X beside / next to / alongside Y) returns the `regions`
@@ -89,12 +89,11 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   `data {points}`) plus a `text` region. A `compose` candidate carries
   `composition {direction, regions[]}`, each region with a `data_contract`.
   `compose:<a>+<b>` (`chart:<type>` / `diagram:<type>`) works in
-  `candidates`. A status board (risk appetite, RAG
-  by domain: metric / limit / status rows) ranks `table-highlight`
-  (`option_matrix`, `scale: rag`) first; one finding as what we found / why
-  it matters / action / owner / due date ranks `labeled-rows`; parts
-  summing to 100% rank pie / stacked bar; the visual an intent names (a
-  swimlane, a chart type, an annotated screenshot) ranks first.
+  `candidates`. A status board (RAG by domain:
+  metric / limit / status rows) ranks `table-highlight` (`option_matrix`,
+  `scale: rag`) first; one finding (found / why it matters / action /
+  owner / due) ranks `labeled-rows`; parts summing to 100% rank pie /
+  stacked bar; a visual the intent names ranks first.
 - `validate_deck_spec` `templates: [...]` (or `["all"]`, at most 16) adds
   `template_results[{template, ok, summary, findings}]` — the spec's errors
   and warnings on each — without changing the deck's template. Its `read`
