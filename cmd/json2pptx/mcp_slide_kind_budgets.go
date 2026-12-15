@@ -465,16 +465,19 @@ func tightestShippedBudgets() (templateTextBudgets, []string, error) {
 // patternSlideBounds is the rectangle a drawn kind's pattern expands in: the
 // render's own geometry for a pattern slide (the layout's content zone under
 // the deck's rhythm grid, less side art and corner art), not the template's
-// virtual layout, which is wider on templates with margin decoration. A kind
-// binds any content layout, so the narrowest zone among them is the measure.
+// virtual layout, which is wider on templates with margin decoration. A drawn
+// kind compiles onto the canonical content layouts (budgetCanonicalLayouts),
+// so the narrowest zone among those is the measure; a designer template's
+// three-column or picture layouts are never a KPI row's home and must not
+// set it.
 func patternSlideBounds(analysis *types.TemplateAnalysis) patterns.LayoutBounds {
 	out := layoutBoundsFromLayouts(analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 	found := false
-	for i := range analysis.Layouts {
-		if budgetLayoutRoles[template.EffectiveCanonicalType(&analysis.Layouts[i])] != budgetRoleContent {
+	for _, rl := range budgetLayoutsByRole(analysis.Layouts) {
+		if rl.role != budgetRoleContent {
 			continue
 		}
-		probe := SlideInput{LayoutID: analysis.Layouts[i].ID, Pattern: &PatternInput{Name: "kpi-6up"}}
+		probe := SlideInput{LayoutID: rl.layout.ID, Pattern: &PatternInput{Name: "kpi-6up"}}
 		rhythm := resolvedValidRhythmGrid(&PresentationInput{Slides: []SlideInput{probe}}, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 		_, b := patternExpansionGeometry(probe, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight, rhythm)
 		if b.CX <= 0 || b.CY <= 0 {
