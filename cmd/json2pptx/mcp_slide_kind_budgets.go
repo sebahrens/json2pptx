@@ -236,16 +236,17 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 	}
 	out.Title[budgetRoleContent] = cleanOnEveryLayout(out.Title[budgetRoleContent], contentTitles)
 	// A KPI value is fitted to its card's width in the theme's body face: the
-	// measure the BODY_TOO_LONG finding applies to it.
+	// measure the BODY_TOO_LONG finding applies to it. kpi_snapshot draws
+	// cards (W23FILL2), a card gap apart.
 	ctx := patterns.ExpandContext{
 		Theme:        analysis.Theme,
 		SlideWidth:   analysis.SlideWidth,
 		SlideHeight:  analysis.SlideHeight,
-		LayoutBounds: layoutBoundsFromLayouts(analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight),
+		LayoutBounds: patternSlideBounds(analysis),
 	}
 	out.KPIValue = map[int]int{}
 	for _, n := range kpiBudgetCounts {
-		out.KPIValue[n] = patterns.KPIValueLineBudget(ctx, n)
+		out.KPIValue[n] = patterns.KPICardsValueLineBudget(ctx, n)
 	}
 	return out
 }
@@ -459,4 +460,30 @@ func tightestShippedBudgets() (templateTextBudgets, []string, error) {
 		}
 	})
 	return s.value, s.names, s.failed
+}
+
+// patternSlideBounds is the rectangle a drawn kind's pattern expands in: the
+// render's own geometry for a pattern slide (the layout's content zone under
+// the deck's rhythm grid, less side art and corner art), not the template's
+// virtual layout, which is wider on templates with margin decoration. A kind
+// binds any content layout, so the narrowest zone among them is the measure.
+func patternSlideBounds(analysis *types.TemplateAnalysis) patterns.LayoutBounds {
+	out := layoutBoundsFromLayouts(analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
+	found := false
+	for i := range analysis.Layouts {
+		if budgetLayoutRoles[template.EffectiveCanonicalType(&analysis.Layouts[i])] != budgetRoleContent {
+			continue
+		}
+		probe := SlideInput{LayoutID: analysis.Layouts[i].ID, Pattern: &PatternInput{Name: "kpi-6up"}}
+		rhythm := resolvedValidRhythmGrid(&PresentationInput{Slides: []SlideInput{probe}}, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
+		_, b := patternExpansionGeometry(probe, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight, rhythm)
+		if b.CX <= 0 || b.CY <= 0 {
+			continue
+		}
+		if !found || b.CX < out.Width {
+			out = patterns.LayoutBounds{X: b.X, Y: b.Y, Width: b.CX, Height: b.CY}
+			found = true
+		}
+	}
+	return out
 }
