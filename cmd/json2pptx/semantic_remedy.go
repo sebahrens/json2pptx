@@ -820,22 +820,8 @@ func (rc *remedyContext) searchCut(t *remedyTarget) {
 			continue
 		}
 		t.ops, t.verified, t.note = c.ops, true, c.note
-		// The switch to the kind's own text layout loses no words; say so when
-		// it works too, so the author can choose.
-		if rc.clears(subject, t.fallback) {
-			t.note += " (or keep every word and give up the visual: " + layoutSwitchPhrase(t.fallback) + ")"
-		}
 		return
 	}
-}
-
-// layoutSwitchPhrase words the fallback patch: `set /slides/1/layout to "content"`.
-func layoutSwitchPhrase(fallback []any) string {
-	if len(fallback) == 0 {
-		return ""
-	}
-	op, _ := fallback[0].(map[string]any)
-	return fmt.Sprintf("set %v to %q", op["path"], op["value"])
 }
 
 // cutClearsSlide compares a slide validated alone before and after a removal:
@@ -892,20 +878,6 @@ func (rc *remedyContext) resolve(targets []*remedyTarget) {
 		// it clears this one too.
 		if cut != nil && rc.clears([]trialFinding{t.subject()}, cut.ops) {
 			t.ops, t.verified, t.note = cut.ops, true, cut.note
-		}
-	}
-	// Last, the switch to the kind's native layout: it keeps every word and
-	// gives up the visual, so a cut that keeps the visual comes first.
-	for _, t := range targets {
-		if len(t.ops) > 0 || len(t.fallback) == 0 {
-			continue
-		}
-		switch {
-		case rc.run == nil:
-			t.ops = t.fallback
-		case rc.clears([]trialFinding{t.subject()}, t.fallback):
-			t.ops, t.verified = t.fallback, true
-			t.note = layoutSwitchPhrase(t.fallback) + ": the slide keeps every word and gives up the visual for the template's own text layout"
 		}
 	}
 }

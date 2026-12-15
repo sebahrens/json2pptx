@@ -1268,7 +1268,7 @@ func semanticDiagFromFitField(sm *semantic.SourceMap, ir *semantic.DeckIR, f pat
 		if d.SemanticPath != "" {
 			d.diag.Path = d.SemanticPath
 		}
-		decorateReadabilityRefusal(d.diag, ir, sm, f)
+		decorateReadabilityRefusal(d.diag, ir, f)
 	}
 	narrowWrapBoxPaths(&d, ir, f)
 	locateScaleAdvice(&d, sm, ir, f)

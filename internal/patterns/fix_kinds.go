@@ -209,7 +209,7 @@ var fixKindRegistry = map[string]FixKindInfo{
 	"restore_visual": {
 		Kind:         "restore_visual",
 		Class:        FixClassAdvisory,
-		Guidance:     "The slide's content will not fit the visual its kind promised, so it renders as bullets (or a plain content slide) instead. params.to says what you get and params.reason why; bring the count into range or shorten the over-budget text to keep params.from, or accept the fallback.",
+		Guidance:     "The slide's content will not fit the visual its kind promised, so it renders as bullets (or a plain content slide) instead. params.to says what you get and params.reason why; bring the count into range shorten the over-budget text or split the slide to keep params.from.",
 		Alternatives: []string{"reduce_items", "add_items", "reduce_text", "split_pattern"},
 	},
 	"shorten_or_restructure": {

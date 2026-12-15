@@ -32,7 +32,7 @@ func init() {
 // (go-slide-creator-vp9ll). It is emitted once per deck, at path, naming the
 // layout and the first slide on it.
 func ContentOverBusyBackground(path string, slideNum int, layoutName string) FitFinding {
-	hint := "use a plainer layout of the same template for content slides (a flat background, artwork at the edges only), or accept that text and exhibits sit on the artwork"
+	hint := "choose a layout of the same template whose artwork sits at the edges only, or accept that text and exhibits sit on the artwork"
 	params := map[string]any{
 		"path":   path,
 		"layout": layoutName,
@@ -57,7 +57,7 @@ func ContentOverBusyBackground(path string, slideNum int, layoutName string) Fit
 // frame is free of it (go-slide-creator-hnp68). It replaces the review finding
 // ContentOverBusyBackground: the text is legible, only the artwork is covered.
 func ContentOnScrim(path string, slideNum int, layoutName string) FitFinding {
-	hint := "accept the panel, or use a plainer layout of the same template (a flat background, artwork at the edges only)"
+	hint := "accept the panel, or choose a layout of the same template whose artwork sits at the edges only"
 	params := map[string]any{
 		"path":   path,
 		"layout": layoutName,
