@@ -720,19 +720,41 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 	}, nil
 }
 
+// rhmLegendLabelWidthPt is a legend label's column: its one-line width and the
+// nested grid's inset; slack adds 6% when the legend has been moved left for
+// lack of room, so the renderer's wider face does not store an autofit shrink.
+func rhmLegendLabelWidthPt(ctx ExpandContext, label string, slack bool) float64 {
+	w := rhmOneLineWidthPt(ctx, label, 60, 260)
+	if slack {
+		w *= 1.06
+	}
+	return w + 2*SubGridInsetPt
+}
+
 // rhmLegendCell is the band legend: [swatch, label] pairs low → high in one
 // line on the left under the grid, spanning it.
 func rhmLegendCell(ctx ExpandContext, l rhmLayout, accent string) *jsonschema.GridCellInput {
 	areaW, _ := contentAreaPt(ctx)
 	// The legend starts where the cells do, under the first likelihood column.
 	lead := l.colsPct[0] + l.colsPct[1]
+	// The legend's own width: a swatch and a label per band. On a narrow host
+	// it does not fit beside the lead, so it moves left, under the axis labels,
+	// rather than shrink its text below the floor (go-slide-creator-40rym).
+	var legendPct float64
+	for _, label := range l.tierLabels {
+		legendPct += pctOf(rhmLegendSwatchW, areaW) + pctOf(rhmLegendLabelWidthPt(ctx, label, false), areaW)
+	}
+	slack := false
+	if lead+legendPct > 100 {
+		lead, slack = math.Max(100-legendPct, 0), true
+	}
 	cells := []*jsonschema.GridCellInput{{}}
 	cols := []float64{lead}
 	used := lead
 	for i, label := range l.tierLabels {
 		// The nested grid is inset inside its cell, so a column is a little
 		// narrower than its share of the content width: leave that room.
-		labelW := rhmOneLineWidthPt(ctx, label, 60, 260) + 2*SubGridInsetPt
+		labelW := rhmLegendLabelWidthPt(ctx, label, slack)
 		cells = append(cells,
 			&jsonschema.GridCellInput{MaxHeight: rhmLegendSwatchW, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: rhmTierTone(accent, i).fillJSON(), Line: noLine}},
 			&jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine,

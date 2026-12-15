@@ -2249,6 +2249,8 @@ Body text means `text`, `bullets`, `body_and_bullets`, `body_and_lead` and `bull
 
 A content slide's title fits its placeholder but renders on three or more lines at the size generation writes. A headline over two lines stops reading as one claim. It replaces the `title_wraps` notice for that title; titles that do not fit comfortably are still `title_wraps` (`shrink_or_split`) or `TITLE_OVERFLOW`. Cover and section titles are exempt (go-slide-creator-d830i). `fix.params`: `current_chars`, `rendered_lines`, `max_lines` (2) and `max_chars` — the longest word prefix that fits in two lines.
 
+**Rail titles (go-slide-creator-40rym).** A title that stands in a side rail column (a left-edge title beside the content) wraps by design and grows down its own column. For it `TITLE_TOO_LONG` and the `title_wraps` notice are not emitted; only an overflow (`TITLE_OVERFLOW`) is reported. It shrinks down to 11pt before a word would break mid-word, and a title-role `TEXT_BELOW_READABLE_MIN` never blocks the deck (titles never block).
+
 ### `TEXT_EXCEEDS_SHAPE`
 
 **Action:** `review` for predicted overflow below 2×; **`shrink_or_split` (blocking)** for predicted overflow at least 2× or a measured pattern failure

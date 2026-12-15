@@ -26,6 +26,9 @@ type TitleMeasurement struct {
 	OK bool
 	// Overflow: the title cannot fit even at the minimum autofit size.
 	Overflow bool
+	// SideTitle marks a title standing in a side rail column, where wrapping onto
+	// several lines is the layout's norm: only an overflow is reported for it.
+	SideTitle bool
 	// Refuse marks a section title that cannot fit at the 28pt floor.
 	Refuse bool
 	// Shrinks: the title fits only below the comfort scale or with reduced
@@ -131,12 +134,15 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 // it; every other title keeps the default room (go-slide-creator-40rym).
 func MeasureTitleInLayout(text string, ph *types.PlaceholderInfo, l *types.LayoutMetadata, sectionTitle ...bool) TitleMeasurement {
 	room := generator.DefaultTitleGrowRoomEMU()
+	side := false
 	if ph != nil && l != nil {
 		if r, ok := generator.SideTitleRoomEMU(l, ph.Bounds); ok {
-			room = r
+			room, side = r, true
 		}
 	}
-	return MeasureTitleWithRoom(text, ph, room, len(sectionTitle) > 0 && sectionTitle[0])
+	m := MeasureTitleWithRoom(text, ph, room, len(sectionTitle) > 0 && sectionTitle[0])
+	m.SideTitle = side
+	return m
 }
 
 // MeasureTitleWithRoom is MeasureTitleInPlaceholder for a content title whose
@@ -216,6 +222,9 @@ func (m TitleMeasurement) FitFinding(path string) *patterns.FitFinding {
 		return generator.DetectSectionTitleFloor(path, m.input)
 	}
 	if !m.OK || (!m.Overflow && !m.Wrapped) {
+		return nil
+	}
+	if m.SideTitle && !m.Overflow {
 		return nil
 	}
 	if m.Legacy {
@@ -329,6 +338,7 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 			path := slidepath.ContentIndex(si, ci)
 			effectivePh := AuthoredTitlePlaceholder(ph, content)
 			m := MeasureTitleWithRoom(title, effectivePh, titleGrowRoomInLayout(predicted[si], ph), slideinfer.IsSectionSlideInput(*slide, layouts))
+			m.SideTitle = predicted[si] != nil && generator.IsSideTitle(predicted[si])
 			if m.OK {
 				measured[measuredTitleKey{slide: si, placeholder: content.PlaceholderID}] = true
 			}
@@ -359,6 +369,11 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 		if f := TitleTooLongFinding(path, title, ph.FontFamily, effectivePh.TextCaps, renderedHPt, ph.Bounds.Width); f != nil {
 			return f
 		}
+	}
+	// The wrap notice is for a band title that wraps; a rail title wraps by
+	// design and only an overflow is reported for it.
+	if generator.IsSideTitle(layout) {
+		return nil
 	}
 	// Informational wrap notice: emitted once the slide's layout is known
 	// concretely, whether the author named it or the selector predicted it.

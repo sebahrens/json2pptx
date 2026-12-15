@@ -31,8 +31,8 @@ const (
 	// the readable floor for titles in the default viewing mode.
 	TitleWrapFloorHPt = 2000
 	// TitleSideWordFloorHPt is how far a title in a side rail shrinks, below
-	// the floor, so that its longest word stays whole: 14pt.
-	TitleSideWordFloorHPt = 1400
+	// the floor, so that its longest word stays whole: 11pt.
+	TitleSideWordFloorHPt = 1100
 	// titleChromeGapPt mirrors gridgeom.GridChromeGapPt (generator cannot import
 	// it): the gap a drawn content zone leaves under the title box.
 	titleChromeGapPt = 9.0
@@ -469,7 +469,7 @@ func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string
 	}
 	if brokenWord != "" && cc.sideTitle {
 		// A rail title is a narrow column: a word that does not fit it at the
-		// floor shrinks the title on, down to TitleSideWordFloorHPt, instead of
+		// floor shrinks the title on, down to TitleSideWordFloorHPt (11pt), instead of
 		// breaking inside the word (go-slide-creator-40rym).
 		lowered := fit.Params
 		lowered.MinFontScalePct = max(int(math.Ceil(float64(TitleSideWordFloorHPt)/float64(max(lowered.FontSizeHPt, 1))*100)), 1)
@@ -479,14 +479,18 @@ func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string
 		}
 	}
 	fit.Fit = result
-	if cfg.findings != nil && fit.Wrapped {
+	if cfg.findings != nil && fit.Wrapped && !(cc.sideTitle && !result.Overflow && brokenWord == "") {
 		*cfg.findings = append(*cfg.findings, NewWrappedTitleFinding(cfg.findingPath, strings.Join(texts, " "), fit, brokenWord))
 	}
 	bp := shape.TextBody.BodyProperties
 	bakeTitleFit(shape, fit.Params, result)
 	growTitleBox(shape, fit.GrowEMU)
 	cc.yield.apply(cc.slide, max(fit.GrowEMU-cc.roomEMU, 0))
-	emitReadabilityFinding(cfg, shape, fit.Params, result, len(shape.TextBody.Paragraphs))
+	if !cc.sideTitle {
+		// A rail title is a narrow column set at its own size: advice to shorten
+		// it is TITLE_OVERFLOW's, not a readability floor's.
+		emitReadabilityFinding(cfg, shape, fit.Params, result, len(shape.TextBody.Paragraphs))
+	}
 	bp.Inner += `<a:normAutofit/>`
 
 	sizeHPt := fit.Params.FontSizeHPt

@@ -48,7 +48,7 @@ const (
 
 	execSummaryNumColPct = 5.0
 	// execSummaryNumColMinPt is the least width the number column keeps.
-	execSummaryNumColMinPt = 40.0
+	execSummaryNumColMinPt = 32.0
 	execSummaryLeadColPct  = 45.0
 	execSummaryColGapPt    = 12.0
 	execSummaryRowGapPt    = 7.0

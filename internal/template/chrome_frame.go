@@ -327,6 +327,9 @@ func chromeHorizontalSpan(layout, reference *types.LayoutMetadata, w, h, left, r
 	return left, right, basis
 }
 
+// sideTitleGapEMU is the clearance between a side-column title and the content, 0.2in.
+const sideTitleGapEMU int64 = 182880
+
 // reserveSideTitle narrows the column by a side-column title's box. A
 // side-column title reserves its column horizontally (the body column never
 // overlaps it); a bottom-band title is reserved below the content
@@ -334,6 +337,10 @@ func chromeHorizontalSpan(layout, reference *types.LayoutMetadata, w, h, left, r
 func reserveSideTitle(titleBox types.BoundingBox, titleEdge TitleEdge, gap, left, right int64) (int64, int64) {
 	switch titleEdge {
 	case TitleEdgeLeft:
+		// The column the headline fills is 0.2in from the content: the
+		// frame's band gap (0.7% of the height) is for bands, and left a rail
+		// template's content 38pt off its headline (go-slide-creator-40rym).
+		gap = min(gap, sideTitleGapEMU)
 		if l := titleBox.X + titleBox.Width + gap; l > left && l < right {
 			left = l
 		}
@@ -439,16 +446,10 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	left, right, top = excludeCornerArtFor(layout, reference, decorLayout, left, right, top, y, w, h)
 	top = excludeSheetTop(decorLayout, top, y, w, h)
 	frame.SideDecorInset = left != bareLeft || right != bareRight
-	// A template grid's margin_pct (go-slide-creator-5ms8c) narrows the
-	// content column — and with it placeholder charts, tables and bodies
-	// clamped to the frame, and the takeaway / source bands — to the declared
-	// outer margin. It never widens the column over template artwork.
-	if grid := frameTemplateGrid(layout, reference); grid != nil && grid.MarginPct > 0 {
-		margin := int64(grid.MarginPct / 100 * float64(w))
-		if l, r := max(left, margin), min(right, w-margin); r > l {
-			left, right = l, r
-		}
-	}
+	// A rail title's column is where the content starts: the template's outer
+	// margin does not push it further (go-slide-creator-40rym).
+	railTitle := hasTitle && titleEdge == TitleEdgeLeft && !frame.SideDecorInset
+	left, right = clampToGridMargin(layout, reference, w, left, right, railTitle)
 	if hasTakeaway {
 		frame.Takeaway.X, frame.Takeaway.CX = left, right-left
 	}
@@ -473,6 +474,23 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		}
 	}
 	return frame
+}
+
+// clampToGridMargin applies a template grid's margin_pct (go-slide-creator-5ms8c):
+// it narrows the content column — and with it placeholder charts, tables and
+// bodies clamped to the frame, and the takeaway / source bands — to the declared
+// outer margin. It never widens the column over template artwork, and skips a
+// column that starts beside a rail title (skip).
+func clampToGridMargin(layout, reference *types.LayoutMetadata, w, left, right int64, skip bool) (int64, int64) {
+	grid := frameTemplateGrid(layout, reference)
+	if skip || grid == nil || grid.MarginPct <= 0 {
+		return left, right
+	}
+	margin := int64(grid.MarginPct / 100 * float64(w))
+	if l, r := max(left, margin), min(right, w-margin); r > l {
+		return l, r
+	}
+	return left, right
 }
 
 func reserveDisclosureChromeBand(layout *types.LayoutMetadata, slideHeight, gap, top, bottom int64) (int64, int64) {

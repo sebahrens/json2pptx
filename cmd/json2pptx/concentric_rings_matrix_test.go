@@ -137,7 +137,10 @@ func crEllipses(t *testing.T, xml string) (rings, dots []crEllipse) {
 			spPr = sp[:i]
 		}
 		e.solidAccent = crSolidRe.MatchString(spPr)
-		if e.cx > 457200 {
+		// A leader dot is 5pt across (crDotPt); the core ring of a five-layer
+		// ladder in a narrow column is under 36pt, so the line between the two
+		// sits at 10pt, not at a fixed half inch (go-slide-creator-40rym).
+		if e.cx > 127000 {
 			rings = append(rings, e)
 		} else {
 			dots = append(dots, e)
@@ -259,16 +262,6 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 		for n := 3; n <= 5; n++ {
 			t.Run(fmt.Sprintf("compose/%s/%d", tpl, n), func(t *testing.T) {
 				t.Parallel()
-				// studio-rail's content column is 319pt wide in a half segment
-				// (the rail art takes the left seventh of the slide, which the
-				// grid used to spill over): five layers need a ladder row of
-				// 58pt at the 12pt floor and the square keeps 120pt, which that
-				// column cannot hold, so the slide is refused instead of
-				// shrunk. Three and four layers in the same segment are
-				// asserted (go-slide-creator-40rym).
-				if tpl == "studio-rail" && n == 5 {
-					t.Skip("five layers do not fit a half segment of the rail template's content column at the 12pt floor")
-				}
 				out := crGenerate(t, tpl, PresentationInput{Slides: []SlideInput{{
 					LayoutID: "content",
 					Content:  []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},

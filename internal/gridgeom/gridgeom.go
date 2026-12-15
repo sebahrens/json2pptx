@@ -782,11 +782,8 @@ func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 	if blank != nil && blankTitle != nil {
 		above, blankAbove := LayoutTitleAbove(blankTitle, slideWidth, slideHeight), LayoutTitleAbove(blank, slideWidth, slideHeight)
 		swap := blankTitle.CanvasUnfitness() < blank.CanvasUnfitness()
-		switch {
-		case above && !blankAbove:
-			swap = TopTitleKeepsArea(blankTitle, blank, slideWidth, slideHeight)
-		case !above && blankAbove:
-			swap = !TopTitleKeepsArea(blank, blankTitle, slideWidth, slideHeight)
+		if above != blankAbove {
+			swap = above
 		}
 		if swap {
 			candidates[0], candidates[1] = blankTitle, blank // a top title, else a plainer canvas, first
@@ -998,7 +995,7 @@ func carveCornerArt(z *shapegrid.ContentZone, r types.DecorRegion, gap int64) bo
 // column's right edge: a grid there sat 4pt from the headline and under the rail
 // band the master paints on every layout that shows it, and its text began left
 // of the takeaway and source bands (go-slide-creator-40rym).
-func reserveSideTitleColumn(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) GridGeometry {
+func reserveSideTitleColumn(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata) GridGeometry {
 	if g.Zone == nil || slide.FullFrame {
 		return g
 	}
@@ -1271,7 +1268,7 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 	g = ReserveTakeawayBand(g, slide, layouts)
 	g = reserveCanvasHeadline(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveGridSideDecor(g, slide, layouts, slideWidth, slideHeight)
-	g = reserveSideTitleColumn(g, slide, layouts, slideWidth, slideHeight)
+	g = reserveSideTitleColumn(g, slide, layouts)
 	g = reserveGridCornerArt(g, slide, layouts)
 	return reserveTitleTextEdge(g, slide, layouts)
 }
@@ -1369,7 +1366,9 @@ func TopTitleKeepsArea(top, rail *types.LayoutMetadata, slideWidth, slideHeight 
 	if tz == nil || rz == nil {
 		return true
 	}
-	area := func(z *shapegrid.ContentZone) int64 { return (z.RightEdge - z.LeftMargin) * (z.FooterTop - z.TitleBottom) }
+	area := func(z *shapegrid.ContentZone) int64 {
+		return (z.RightEdge - z.LeftMargin) * (z.FooterTop - z.TitleBottom)
+	}
 	return area(tz)*100 >= area(rz)*topTitleKeepAreaPct
 }
 
@@ -1385,10 +1384,7 @@ func betterBaseLayout(cand, cur *types.LayoutMetadata, onPrimary func(types.Layo
 	// A title across the top beats a side-rail title when it keeps most of the
 	// area (go-slide-creator-40rym).
 	if ca, ba := LayoutTitleAbove(cand, slideWidth, slideHeight), LayoutTitleAbove(cur, slideWidth, slideHeight); ca != ba {
-		if ca {
-			return TopTitleKeepsArea(cand, cur, slideWidth, slideHeight)
-		}
-		return !TopTitleKeepsArea(cur, cand, slideWidth, slideHeight)
+		return ca
 	}
 	cu, bu := cand.CanvasUnfitness(), cur.CanvasUnfitness()
 	if cu != bu {
