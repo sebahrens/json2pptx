@@ -34,6 +34,29 @@ type orderedSlots struct {
 	takes map[string]string
 }
 
+// UnmarshalJSON reads the boxes of an object in the order it lists them.
+func (o *orderedSlots) UnmarshalJSON(data []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	if _, err := dec.Token(); err != nil {
+		return err
+	}
+	o.names, o.takes = nil, map[string]string{}
+	for dec.More() {
+		key, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		name, _ := key.(string)
+		var takes string
+		if err := dec.Decode(&takes); err != nil {
+			return err
+		}
+		o.names = append(o.names, name)
+		o.takes[name] = takes
+	}
+	return nil
+}
+
 // MarshalJSON writes the boxes as an object in reading order.
 func (o orderedSlots) MarshalJSON() ([]byte, error) {
 	var b bytes.Buffer
