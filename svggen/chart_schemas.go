@@ -169,7 +169,7 @@ func withSeriesHighlight(fields map[string]*DataSchema) map[string]*DataSchema {
 // (go-slide-creator-ihlsr).
 func pieSortFieldSchema() *DataSchema {
 	return EnumDataSchema(
-		"Slice order clockwise from 12 o'clock: \"desc\" (default — largest first), \"asc\", or \"none\" (the authored order, for slices with a natural sequence).",
+		"Slice order clockwise from 12 o'clock: \"none\" (default — the authored order), \"desc\" (largest first) or \"asc\".",
 		SortDesc, SortAsc, SortNone)
 }
 

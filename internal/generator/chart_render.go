@@ -398,7 +398,7 @@ func ChartPaletteFindings(req *svggen.RequestEnvelope) []svggen.Finding {
 	}
 	return []svggen.Finding{{
 		Field: "style.data_palette", Code: "chart.palette_indistinguishable", Severity: "info",
-		Message: fmt.Sprintf("the template's data_palette has neighbouring series colours that differ by only %.0f (CIE76 delta E, minimum %.0f), so the chart uses the tonal ladder of accent1 instead", req.Style.DataPaletteSwapDistance, svggen.MinSeriesDeltaE),
+		Message: fmt.Sprintf("the template's data_palette has neighbouring series colours that differ by only %.0f (CIE76 delta E, minimum %.0f), so the chart uses a palette derived from the theme accents instead", req.Style.DataPaletteSwapDistance, svggen.MinSeriesDeltaE),
 		Fix:     &svggen.FixSuggestion{Kind: "review", Params: map[string]any{"reason": "template data_palette neighbours are not distinguishable"}},
 	}}
 }
@@ -649,43 +649,34 @@ func visibleChartPalette(theme []svggen.ThemeColorInput, preferred []string, bac
 	return visible
 }
 
-// tonalChartPalette returns the tonal series ladder (svggen.TonalSeriesLadder)
-// of the theme's accent1 on the chart background: the solid accent, neutral
-// greys and the accent's own tint and shade, neighbours a clear luminance
-// step apart. It returns nil when the theme has no usable accent1, so the
-// caller falls back to the visible accent slots.
+// tonalChartPalette returns the series palette derived from the theme's
+// accents on the chart background (svggen.AccentSeriesPalette): accent1..6 in
+// theme order, shaded to the fill contrast and, where two are too close to
+// tell apart, replaced by shades of the accents. It never builds a grey ramp
+// while the theme has an accent. It returns nil when the theme has no usable
+// accent, so the caller falls back to the visible accent slots.
 func tonalChartPalette(theme []svggen.ThemeColorInput, backgroundHex string) []string {
 	background, err := svggen.ParseColor(backgroundHex)
 	if err != nil {
 		background = svggen.MustParseColor("#FFFFFF")
 	}
-	var accent, ink svggen.Color
-	for _, tc := range theme {
-		c, err := svggen.ParseColor(tc.RGB)
-		if err != nil {
-			continue
-		}
-		switch tc.Name {
-		case "accent1":
-			accent = c
-		case "dk1":
-			ink = c
+	var accents []svggen.Color
+	for _, name := range []string{"accent1", "accent2", "accent3", "accent4", "accent5", "accent6"} {
+		for _, tc := range theme {
+			if tc.Name != name {
+				continue
+			}
+			if c, err := svggen.ParseColor(tc.RGB); err == nil {
+				accents = append(accents, c)
+			}
 		}
 	}
-	if accent.A == 0 {
+	palette := svggen.AccentSeriesPalette(accents, background)
+	if len(palette) == 0 {
 		return nil
 	}
-	if ink.A == 0 {
-		ink = svggen.Color{A: 1}
-	}
-	// The first series must not vanish because accent1 is nearly the canvas
-	// colour: the ladder is built on its visible shade.
-	if accent = visibleShade(accent, background); accent.A == 0 {
-		return nil
-	}
-	ladder := svggen.TonalSeriesLadder(accent, background, ink)
-	out := make([]string, len(ladder))
-	for i, c := range ladder {
+	out := make([]string, len(palette))
+	for i, c := range palette {
 		out[i] = strings.ToUpper(c.Hex())
 	}
 	return out

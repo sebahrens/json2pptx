@@ -23,6 +23,13 @@ func chartTypeForDiagramType(t string) (ChartType, bool) {
 	return ct, ok
 }
 
+// IsChartDiagramType reports whether a DiagramSpec type names a data chart
+// (the short "bar" or the svggen "bar_chart" form alike).
+func IsChartDiagramType(t string) bool {
+	_, ok := chartTypeForDiagramType(t)
+	return ok
+}
+
 // isFlatNumericMap reports whether every value in data is a JSON number —
 // the {label: value} shorthand chart_value accepts (examples/charts.json).
 func isFlatNumericMap(data map[string]any) bool {

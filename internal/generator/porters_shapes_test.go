@@ -243,7 +243,7 @@ func TestGeneratePortersFiveGroupXML_Basic(t *testing.T) {
 	if !strings.Contains(result, `val="accent1"`) {
 		t.Error("should contain accent1 fill")
 	}
-	for _, tint := range []string{`lumMod val="50000"`, `lumMod val="20000"`, `lumMod val="10000"`} {
+	for _, tint := range []string{`lumMod val="54000"`, `lumMod val="20000"`, `lumMod val="10000"`} {
 		if !strings.Contains(result, tint) {
 			t.Errorf("should contain intensity tint %q", tint)
 		}
@@ -349,8 +349,8 @@ func TestPorterIntensityColor(t *testing.T) {
 		{0.34, 20000, 80000}, // Medium: Lighter 80%
 		{0.50, 20000, 80000}, // Medium
 		{0.66, 20000, 80000}, // Medium boundary
-		{0.67, 50000, 50000}, // High: Lighter 50%
-		{1.0, 50000, 50000},  // High
+		{0.67, 54000, 46000}, // High: Lighter 46%
+		{1.0, 54000, 46000},  // High
 	}
 
 	for _, tt := range tests {

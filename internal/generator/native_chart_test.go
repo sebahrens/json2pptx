@@ -205,3 +205,47 @@ func TestGenerate_PictureChartOutputIsUnchanged(t *testing.T) {
 		}
 	}
 }
+
+// A chart written with the short type name ("bar", "pie", "line") is the same
+// chart as bar_chart: native output must honour chart_output for it (the
+// semantic compiler's chart slots write the short form), and a chart native
+// output cannot draw (donut) must say it stays a picture, not be ignored.
+func TestNativeChart_ShortTypeNamesAndUncoveredWarning(t *testing.T) {
+	for _, typ := range []string{"bar", "grouped_bar", "line", "pie"} {
+		spec := &types.DiagramSpec{Type: typ, Data: map[string]any{
+			"categories": []string{"A", "B"},
+			"series":     []map[string]any{{"name": "v", "values": []float64{1, 2}}},
+		}}
+		if typ == "pie" {
+			spec.Data = map[string]any{"categories": []string{"A", "B"}, "values": []float64{3, 4}}
+		}
+		if c, reason, ok := nativeChartFromSpec(spec); !ok || c == nil {
+			t.Errorf("%s: not written natively (ok=%v reason=%q)", typ, ok, reason)
+		}
+	}
+
+	path := filepath.Join(t.TempDir(), "deck.pptx")
+	res, err := Generate(context.Background(), GenerationRequest{
+		TemplatePath: testutil.StandardTemplatePath(t),
+		OutputPath:   path,
+		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+			{PlaceholderID: "title", Type: ContentText, Value: "Share"},
+			{PlaceholderID: "body", Type: ContentDiagram, Value: &types.DiagramSpec{Type: "donut", Data: map[string]any{
+				"categories": []string{"A", "B"}, "values": []float64{60, 40}}}},
+		}}},
+		ExcludeTemplateSlides: true,
+		ChartOutput:           ChartOutputNative,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, f := range res.FitFindings {
+		if f.Code == patterns.ErrCodeChartNativeFallback && strings.Contains(f.Message, "donut") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("a donut under chart_output native raised no %s finding: %+v", patterns.ErrCodeChartNativeFallback, res.FitFindings)
+	}
+}

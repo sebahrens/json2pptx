@@ -522,7 +522,7 @@ func pyramidLevelTone(levelIndex, numLevels int) heatmapTone {
 // nothing to measure and the index rule stands.
 func pyramidLevelTextColor(levelIndex, numLevels int, themeColors []types.ThemeColor) pptx.Fill {
 	if len(themeColors) > 0 {
-		return pptx.SchemeFill(heatmapValueColor(pyramidLevelTone(levelIndex, numLevels), themeColors))
+		return valueInkFill(heatmapValueColor(pyramidLevelTone(levelIndex, numLevels), themeColors))
 	}
 	if numLevels <= 1 {
 		return pptx.SchemeFill("lt1")

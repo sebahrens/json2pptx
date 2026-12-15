@@ -65,7 +65,12 @@ func TestHeatmapValueContrastOnEveryTheme(t *testing.T) {
 
 					base := schemeHex(t, tone.scheme, colors)
 					cell := patterns.EffectiveColorMods(base, diagramTintMods(tone.lumMod, tone.lumOff), white)
-					text := schemeHex(t, textScheme, colors)
+					var text svggen.Color
+					if strings.HasPrefix(textScheme, "#") {
+						text = svggen.MustParseColor(textScheme)
+					} else {
+						text = schemeHex(t, textScheme, colors)
+					}
 
 					if ratio := text.ContrastWith(cell); ratio < svggen.WCAGAANormal {
 						t.Errorf("%s %s value %.0f: %s on %s reads at %.2f:1, want >= %.1f",
