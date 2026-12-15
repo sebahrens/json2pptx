@@ -94,6 +94,10 @@ var defaultRunner CommandRunner = &RealCommandRunner{
 // can simulate hosts with different toolchains installed.
 var lookPath = exec.LookPath
 
+// toolGOOS overrides the OS the tool finder searches well-known locations for;
+// empty means the host's. Tests set it to simulate another OS.
+var toolGOOS string
+
 // rasterizer identifies the PDF->JPG tool that was found.
 type rasterizer int
 
@@ -116,7 +120,7 @@ type toolchain struct {
 // Ghostscript, which is frequently absent on macOS and Windows.
 func resolveToolchain() (toolchain, error) {
 	var tc toolchain
-	finder := &tools.Finder{LookPath: lookPath}
+	finder := &tools.Finder{LookPath: lookPath, GOOS: toolGOOS}
 	office, err := finder.Find(tools.Soffice)
 	if err != nil {
 		return tc, fmt.Errorf("LibreOffice not found; install LibreOffice or set %s: %w", tools.Soffice.EnvVar(), err)
