@@ -145,6 +145,19 @@ func appendContent(slide *deckinput.SlideInput, c deckinput.ContentInput) int {
 	return idx
 }
 
+// emphasisMarkup turns an author's **bold** and *italic* markers into the
+// inline tags native text writes as runs; without it a body, bullet or list
+// lead prints the asterisks literally (go-slide-creator-w780u).
+func emphasisMarkup(s string) string { return pptx.ConvertMarkdownEmphasis(s) }
+
+func emphasisMarkupAll(in []string) []string {
+	out := make([]string, len(in))
+	for i, s := range in {
+		out[i] = emphasisMarkup(s)
+	}
+	return out
+}
+
 // textContent builds a text content item bound to a placeholder.
 func textContent(placeholderID, text string) deckinput.ContentInput {
 	v := text

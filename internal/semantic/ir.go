@@ -643,12 +643,40 @@ func normalizeSlide(index int, slide SlideSpec) SlideIR {
 	}
 	ir.Visual = VisualPlan{
 		Family:       plan.family,
-		Density:      plan.density,
+		Density:      measuredDensity(slide, plan.density),
 		Pattern:      pattern,
 		Layout:       plan.layout,
 		Alternatives: alternatives,
 	}
 	return ir
+}
+
+// sparseTableCells is the most cells (header included) a table can hold and
+// still read as a light exhibit: a four-column table of four rows is read at a
+// glance and must not be counted as a dense slide.
+const sparseTableCells = 20
+
+// measuredDensity refines a kind's nominal density by what the slide actually
+// holds. A table counts as heavy by kind, but a small one is a medium slide, so
+// three sparse financial exhibits followed by their recommendation are not
+// reported as a dense run the author is told to reorder
+// (go-slide-creator-3o5om). A table without rows keeps its nominal density.
+func measuredDensity(slide SlideSpec, nominal Density) Density {
+	if slide.Kind != KindTable || nominal != DensityHeavy {
+		return nominal
+	}
+	rows, _ := slide.Body["rows"].([]any)
+	if len(rows) == 0 {
+		return nominal
+	}
+	cols, _ := slide.Body["columns"].([]any)
+	if len(cols) == 0 {
+		return nominal
+	}
+	if (len(rows)+1)*len(cols) <= sparseTableCells {
+		return DensityMedium
+	}
+	return nominal
 }
 
 // requestedComposition resolves the slide's pattern / layout override against
