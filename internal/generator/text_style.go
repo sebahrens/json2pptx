@@ -112,17 +112,14 @@ func suppressBulletInParagraphProps(props *paragraphPropertiesXML) *paragraphPro
 		return &paragraphPropertiesXML{
 			MarL:   &zeroMarL,
 			Indent: &zeroIndent,
-			Algn:   "l",
 			Inner:  buNoneXML,
 		}
 	}
-	// Clone and ensure buNone + zero margins + explicit left alignment.
-	// Explicit algn="l" prevents inheriting center alignment from the
-	// slide master's bodyStyle (some templates define algn="ctr" in lvl1pPr).
+	// Clone and ensure buNone + zero margins. Alignment is not stated: the
+	// layout's and master's own (a designer's centred text stays centred).
 	cloned := *props
 	cloned.MarL = &zeroMarL
 	cloned.Indent = &zeroIndent
-	cloned.Algn = "l"
 	if !hasBulletsDisabled(&cloned) {
 		cloned.Inner += buNoneXML
 	}
@@ -139,7 +136,6 @@ func noBulletParagraphProps(extraInner string) *paragraphPropertiesXML {
 	return &paragraphPropertiesXML{
 		MarL:   &zeroMarL,
 		Indent: &zeroIndent,
-		Algn:   "l",
 		Inner:  extraInner + `<a:buNone/>`,
 	}
 }

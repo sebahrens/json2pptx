@@ -135,8 +135,10 @@ func TestBodyTypographyPreflightUsesAuthoredPlaceholderAndOverride(t *testing.T)
 				}
 			}
 		}
-		if found != (source != 2000) {
-			t.Errorf("source %d finding=%v, want %v", source, found, source != 2000)
+		// A template size that holds the text is kept, so none of these sizes
+		// is normalised in this roomy box (go-slide-creator-it378).
+		if found {
+			t.Errorf("source %d: a size that holds the text was reported as normalised", source)
 		}
 		if source == 1400 {
 			authorPt := 24.0

@@ -574,6 +574,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 			warnings = append(warnings, warning)
 			continue
 		}
+		shape.masterBullets = ctx.masterBulletsForLayout(layoutID)
 		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeForLayout(layoutID).bodyFont, autofitOpts...); err != nil {
 			warnings = append(warnings, err.Error())
 		} else {

@@ -78,7 +78,27 @@ func chromeTextColor(layoutXML, masterXML []byte, themeColors []types.ThemeColor
 // chrome will be drawn in are the ones checked, not the default tx1. The first
 // declared ink that fails decides; no declared ink checks the default.
 func chromeTextColorInks(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slideIndex int, inks []footerInk) chromeVerdict {
-	bgHex := inheritedTemplateBackgroundHex(layoutXML, masterXML, themeColors, slideW, slideH)
+	return chromeTextColorOver(layoutXML, masterXML, themeColors, slideW, slideH, slideIndex, inks, nil)
+}
+
+// chromeBackgroundHex is the colour the footer slot sits on: the band or shape
+// the layout or master draws behind its frame when there is one (a black
+// footer strip on a white page), else the page canvas. "" when unknown.
+func chromeBackgroundHex(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slot *transformXML) string {
+	if slot == nil || slot.Extent.CX <= 0 {
+		return inheritedTemplateBackgroundHex(layoutXML, masterXML, themeColors, slideW, slideH)
+	}
+	canvas := template.ResolveCanvasUnder(layoutXML, masterXML, slideW, slideH, slot.Offset.X, slot.Offset.Y, slot.Extent.CX, slot.Extent.CY)
+	if canvas.Kind == template.BackgroundSolid {
+		return template.ResolveBackgroundRefHexWithMods(canvas.Ref, canvas.Mods, themeColors)
+	}
+	return ""
+}
+
+// chromeTextColorOver is chromeTextColorInks judged against what the slot sits
+// on (a band behind the footer), not the page behind it.
+func chromeTextColorOver(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slideIndex int, inks []footerInk, slot *transformXML) chromeVerdict {
+	bgHex := chromeBackgroundHex(layoutXML, masterXML, themeColors, slideW, slideH, slot)
 	override := template.ParseLayoutColorMapOverride(layoutXML)
 	if len(inks) == 0 {
 		inks = []footerInk{{}}
@@ -209,7 +229,14 @@ func (ctx *singlePassContext) chromeVerdictForLayout(layoutID string, slideIndex
 			ctx.chromeColorCache[layoutID] = chromeVerdict{}
 			return chromeVerdict{}
 		}
-		verdict = chromeTextColorInks(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex, footerInksOf(ctx.getFooterPositionsForLayout(layoutID)))
+		positions := ctx.getFooterPositionsForLayout(layoutID)
+		var slot *transformXML
+		for _, key := range []string{"type:ftr", "type:dt", "type:sldNum"} {
+			if slot = positions[key]; slot != nil {
+				break
+			}
+		}
+		verdict = chromeTextColorOver(layoutData, ctx.masterXMLForLayout(layoutID), ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight, slideIndex, footerInksOf(positions), slot)
 		ctx.chromeColorCache[layoutID] = verdict
 	}
 	return verdict

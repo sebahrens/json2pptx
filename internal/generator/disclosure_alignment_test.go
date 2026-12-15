@@ -56,9 +56,9 @@ func TestDisclosureAlignmentExceptionRequiresExplicitTextRole(t *testing.T) {
 		name, id, phType string
 		wantFont         int
 	}{
-		{"ordinary body", "body", "body", 1800},
-		{"legal notes", "legal notes", "body", 1800},
-		{"legal_disclosures", "legal_disclosure", "obj", 1800},
+		{"ordinary body", "body", "body", 1200},
+		{"legal notes", "legal notes", "body", 1200},
+		{"legal_disclosures", "legal_disclosure", "obj", 1200},
 		{"legal_disclosure", "legal_disclosure", "pic", 1200},
 		{"legal_disclosure", "legal_disclosure", "chart", 1200},
 	} {
@@ -72,8 +72,10 @@ func TestDisclosureAlignmentExceptionRequiresExplicitTextRole(t *testing.T) {
 			if err := populateShapeText(&shape, ContentItem{PlaceholderID: tc.id, Type: ContentText, Value: "Required ordinary source"}, -1, ""); err != nil {
 				t.Fatal(err)
 			}
-			if p := shape.TextBody.Paragraphs[0].Properties; p == nil || p.Algn != "l" {
-				t.Fatalf("ordinary left alignment changed: %+v", p)
+			// Ordinary text keeps the native paragraph's own alignment: the
+			// engine states none of its own.
+			if p := shape.TextBody.Paragraphs[0].Properties; p == nil || p.Algn != "ctr" {
+				t.Fatalf("native paragraph alignment changed: %+v", p)
 			}
 			if got := extractFontSizeFromShape(&shape); got != tc.wantFont {
 				t.Fatalf("ordinary type size=%d; want %d", got, tc.wantFont)

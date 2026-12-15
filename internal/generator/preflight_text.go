@@ -139,13 +139,7 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 	}
 
 	params := preflightFitParams(input, baseHPt, minFontScalePct)
-	if baseHPt > input.FontSizeHPt && input.FontSizeHPt > 0 {
-		// A density raise never leaves text smaller than the template's own
-		// size: it steps down to the largest size that holds without a shrink,
-		// the template's own at worst, as at render time (raisedBodySize).
-		baseHPt = SteppedBodyRaise(params, input.FontSizeHPt, baseHPt, bodyPolicy.MinHPt)
-		params.FontSizeHPt = baseHPt
-	}
+	baseHPt, params = preflightBodySize(input, baseHPt, params, bodyPolicy)
 
 	result, err := textfit.Calculate(params)
 	if err != nil {
@@ -190,6 +184,20 @@ func DetectTextAutofitPreflight(input TextAutofitPreflightInput) []patterns.FitF
 	}
 
 	return findings
+}
+
+// preflightBodySize is the size the render writes: the template's own when it
+// holds the text, else the density raise stepped down to the largest size that
+// holds without a shrink (the template's own at worst), as at render time.
+func preflightBodySize(input TextAutofitPreflightInput, baseHPt int, params textfit.Params, bodyPolicy BodySizePolicy) (int, textfit.Params) {
+	if input.NormalizeBody && input.TypeScale != bodyScaleCompact && input.FontSizeHPt > 0 && input.FontSizeHPt <= 4000 && TemplateSizeHolds(params, input.FontSizeHPt) {
+		baseHPt = input.FontSizeHPt
+		params.FontSizeHPt = baseHPt
+	} else if baseHPt > input.FontSizeHPt && input.FontSizeHPt > 0 {
+		baseHPt = SteppedBodyRaise(params, input.FontSizeHPt, baseHPt, bodyPolicy.MinHPt)
+		params.FontSizeHPt = baseHPt
+	}
+	return baseHPt, params
 }
 
 // preflightBodyTooNarrow reports whether a body box is so narrow that the render

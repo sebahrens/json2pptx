@@ -49,33 +49,34 @@ type LogoZone struct {
 // Responsible for managing existing and new slides.
 type SlideContext struct {
 	existingSlides          int
-	excludeTemplateSlides   bool                                // When true, template slides are excluded from output
-	slideWidth              int64                               // Slide width in EMU (from presentation.xml <p:sldSz>)
-	slideHeight             int64                               // Slide height in EMU (from presentation.xml <p:sldSz>)
-	templateSlideData       map[int]*slideXML                   // existing slides that might need modification
-	contentTitles           []contentTitleRecord                // fitted content titles, equalized after the last slide (title_wrap.go)
-	newSlideData            map[int][]byte                      // newly created slides
-	slideSpecs              []SlideSpec                         // specs for new slides
-	slideContentMap         map[int]SlideSpec                   // slideNum -> content
-	shapeGridBackgrounds    map[int]string                      // slideNum -> effective canvas for transparent grid cells
-	coverPlans              map[int]*coverPlan                  // slideNum -> accent band and byline drawn on a title slide
-	navigatorPlans          map[int]*navigatorPlan              // slideNum -> framework navigator drawn above the title
-	slideRelIDs             map[int]string                      // slideNum -> relationship ID (e.g., "rId15")
-	masterBulletLevelCache  map[string]int                      // masterPath -> first bullet level (cached)
-	slideNotes              map[int]string                      // slideNum -> speaker notes text (only for slides with notes)
-	slideSources            map[int]string                      // slideNum -> source attribution text (only for slides with source)
-	slideTakeaways          map[int]string                      // slideNum -> takeaway / "so what" headline (only for slides with takeaway)
-	tableInserts            map[int][]tableInsert               // slideNum -> table XML inserts (replaces placeholder shapes)
-	panelShapeInserts       map[int][]panelShapeInsert          // slideNum -> native panel shape inserts (replaces placeholder shapes)
-	nativeShapeSources      []nativeShapeSource                 // shape-id ranges of native diagram groups, for refusal paths
-	logoZones               map[string]*LogoZone                // per-layout logo zones (key = layout basename, e.g. "slideLayout1"); nil if no logos detected
-	footerConfig            *FooterConfig                       // Footer configuration (nil = disabled)
-	footerLineResolved      bool                                // resolveFooterLineForDeck has run
-	footerPositionsByLayout map[string]map[string]*transformXML // layoutID -> ("dt"/"ftr"/"sldNum" -> position)
-	footerObstaclesByLayout map[string][]footerObstacle         // layoutID -> inherited visible artwork
-	slideBgMedia            map[int]mediaRel                    // slideNum -> background image media relationship
-	themeFontName           string                              // Theme body font (e.g. "Franklin Gothic Book") for text fitting
-	profile                 *template.TemplateProfile           // Template profile (per-layout chrome geometry); nil when the template could not be profiled
+	excludeTemplateSlides   bool                                          // When true, template slides are excluded from output
+	slideWidth              int64                                         // Slide width in EMU (from presentation.xml <p:sldSz>)
+	slideHeight             int64                                         // Slide height in EMU (from presentation.xml <p:sldSz>)
+	templateSlideData       map[int]*slideXML                             // existing slides that might need modification
+	contentTitles           []contentTitleRecord                          // fitted content titles, equalized after the last slide (title_wrap.go)
+	newSlideData            map[int][]byte                                // newly created slides
+	slideSpecs              []SlideSpec                                   // specs for new slides
+	slideContentMap         map[int]SlideSpec                             // slideNum -> content
+	shapeGridBackgrounds    map[int]string                                // slideNum -> effective canvas for transparent grid cells
+	coverPlans              map[int]*coverPlan                            // slideNum -> accent band and byline drawn on a title slide
+	navigatorPlans          map[int]*navigatorPlan                        // slideNum -> framework navigator drawn above the title
+	slideRelIDs             map[int]string                                // slideNum -> relationship ID (e.g., "rId15")
+	masterBulletLevelCache  map[string]int                                // masterPath -> first bullet level (cached)
+	masterBulletsCache      map[string]map[int]template.MasterBulletLevel // masterPath -> bullet-drawing bodyStyle levels (cached)
+	slideNotes              map[int]string                                // slideNum -> speaker notes text (only for slides with notes)
+	slideSources            map[int]string                                // slideNum -> source attribution text (only for slides with source)
+	slideTakeaways          map[int]string                                // slideNum -> takeaway / "so what" headline (only for slides with takeaway)
+	tableInserts            map[int][]tableInsert                         // slideNum -> table XML inserts (replaces placeholder shapes)
+	panelShapeInserts       map[int][]panelShapeInsert                    // slideNum -> native panel shape inserts (replaces placeholder shapes)
+	nativeShapeSources      []nativeShapeSource                           // shape-id ranges of native diagram groups, for refusal paths
+	logoZones               map[string]*LogoZone                          // per-layout logo zones (key = layout basename, e.g. "slideLayout1"); nil if no logos detected
+	footerConfig            *FooterConfig                                 // Footer configuration (nil = disabled)
+	footerLineResolved      bool                                          // resolveFooterLineForDeck has run
+	footerPositionsByLayout map[string]map[string]*transformXML           // layoutID -> ("dt"/"ftr"/"sldNum" -> position)
+	footerObstaclesByLayout map[string][]footerObstacle                   // layoutID -> inherited visible artwork
+	slideBgMedia            map[int]mediaRel                              // slideNum -> background image media relationship
+	themeFontName           string                                        // Theme body font (e.g. "Franklin Gothic Book") for text fitting
+	profile                 *template.TemplateProfile                     // Template profile (per-layout chrome geometry); nil when the template could not be profiled
 }
 
 // tableInsert tracks a table that replaces a placeholder shape.
@@ -313,6 +314,7 @@ func newSinglePassContext(outputPath string, slides []SlideSpec, allowedPaths []
 			shapeGridBackgrounds:   make(map[int]string),
 			slideRelIDs:            make(map[int]string),
 			masterBulletLevelCache: make(map[string]int),
+			masterBulletsCache:     make(map[string]map[int]template.MasterBulletLevel),
 			slideNotes:             make(map[int]string),
 			slideSources:           make(map[int]string),
 			slideTakeaways:         make(map[int]string),

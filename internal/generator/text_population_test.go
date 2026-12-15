@@ -2150,7 +2150,7 @@ func TestSectionTitlePreservesLstStyleAlignment(t *testing.T) {
 		}
 	})
 
-	t.Run("regular body text still gets left alignment", func(t *testing.T) {
+	t.Run("regular body text inherits its alignment", func(t *testing.T) {
 		shape := makeCenteredSectionTitle()
 		err := populateShapeText(shape, ContentItem{
 			PlaceholderID: "body",
@@ -2161,15 +2161,11 @@ func TestSectionTitlePreservesLstStyleAlignment(t *testing.T) {
 			t.Fatalf("populateShapeText() error = %v", err)
 		}
 
-		// Regular body text (ContentText) should still get explicit algn="l"
-		// to prevent inheriting unexpected alignment from the slide master.
+		// Regular body text (ContentText) states no alignment of its own: the
+		// layout's and master's apply (go-slide-creator-it378).
 		for _, p := range shape.TextBody.Paragraphs {
-			if p.Properties == nil || p.Properties.Algn != "l" {
-				algn := ""
-				if p.Properties != nil {
-					algn = p.Properties.Algn
-				}
-				t.Errorf("body text paragraph algn=%q; want %q", algn, "l")
+			if p.Properties != nil && p.Properties.Algn != "" {
+				t.Errorf("body text paragraph algn=%q; want it inherited", p.Properties.Algn)
 			}
 		}
 	})

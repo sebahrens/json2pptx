@@ -207,3 +207,22 @@ func TestFooterConfigLeftTextForNilSafe(t *testing.T) {
 		t.Errorf("nil config = %q, want empty", got)
 	}
 }
+
+// A footer whose placeholder is white sits on a black strip the layout draws
+// over a white page: it is judged against the strip, not the page, so the
+// designer's white is kept (go-slide-creator-it378).
+func TestChromeTextColorIsJudgedAgainstTheBandBehindIt(t *testing.T) {
+	const w, h = 12192000, 6858000
+	layout := `<p:sldLayout><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></p:bgPr></p:bg><p:spTree>` +
+		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="Band"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+		`<p:spPr><a:xfrm><a:off x="0" y="6400000"/><a:ext cx="12192000" cy="458000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
+		`<a:solidFill><a:srgbClr val="000000"/></a:solidFill></p:spPr></p:sp></p:spTree></p:cSld></p:sldLayout>`
+	slot := &transformXML{Offset: offsetXML{X: 1000000, Y: 6450000}, Extent: extentXML{CX: 6000000, CY: 300000}}
+	white := []footerInk{{hex: "FFFFFF"}}
+	if v := chromeTextColorOver([]byte(layout), nil, modernThemeColors(), w, h, 0, white, slot); v.hex != "" || v.swap != nil || v.unfixable {
+		t.Errorf("white footer text on a black strip was recoloured: %+v", v)
+	}
+	if v := chromeTextColorOver([]byte(layout), nil, modernThemeColors(), w, h, 0, white, nil); v.swap == nil && v.hex == "" {
+		t.Errorf("premise: judged against the white page the white ink must fail, got %+v", v)
+	}
+}

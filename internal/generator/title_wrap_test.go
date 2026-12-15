@@ -120,7 +120,7 @@ func TestContentTitlesShareTheSmallestSize(t *testing.T) {
 				ConnectionNonVisual: connectionNonVisualXML{ID: 10, Name: "title"},
 				NvPr:                nvPrXML{Placeholder: &placeholderXML{Type: "title"}},
 			},
-			ShapeProperties: shapePropertiesXML{Transform: &transformXML{Offset: offsetXML{X: 671173, Y: 596385}, Extent: extentXML{CX: 7312874, CY: 653005}}},
+			ShapeProperties: shapePropertiesXML{Transform: &transformXML{Offset: offsetXML{X: 671173, Y: 596385}, Extent: extentXML{CX: 7312874, CY: 1100000}}},
 			TextBody: &textBodyXML{
 				BodyProperties: &bodyPropertiesXML{},
 				ListStyle:      &listStyleXML{Inner: `<a:lvl1pPr><a:defRPr sz="5000"/></a:lvl1pPr>`},

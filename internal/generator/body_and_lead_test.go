@@ -30,17 +30,14 @@ func TestBodyAndLeadUsesDensityPolicy(t *testing.T) {
 		if len(paras) != 5 {
 			t.Fatalf("paragraphs = %d, want 5", len(paras))
 		}
-		bulletHPt := source
-		if bulletHPt < 1600 || bulletHPt > 2000 {
-			bulletHPt = 1800
-		}
+		bulletHPt := source // the template's own size holds this text
 		for i, p := range paras {
 			for _, r := range p.Runs {
 				got := r.RunProperties.FontSize
 				switch {
 				case i == 0:
-					if got != strconv.Itoa(bulletHPt+LeadStepHPt) || r.RunProperties.Bold != "1" {
-						t.Errorf("source=%d lead sz=%q b=%q, want %d bold", source, got, r.RunProperties.Bold, bulletHPt+LeadStepHPt)
+					if got != strconv.Itoa(LeadSizeFor(bulletHPt)) || r.RunProperties.Bold != "1" {
+						t.Errorf("source=%d lead sz=%q b=%q, want %d bold", source, got, r.RunProperties.Bold, LeadSizeFor(bulletHPt))
 					}
 				case got == "1200":
 					t.Errorf("source=%d bullet %d hardcoded at 12pt", source, i)
