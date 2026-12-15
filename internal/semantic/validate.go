@@ -2099,7 +2099,7 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 	// occupies N+1 of the budget.
 	if logical := rows + 1; logical > slides.TableMaxRows {
 		s.advisory(path+".rows", diagnostics.CodeSemanticDensity,
-			fmt.Sprintf("table has %d rows including the header; the renderer lays out at most %d — split it across two slides", logical, slides.TableMaxRows))
+			fmt.Sprintf("table has %d rows including the header; the renderer lays out about %d per slide and continues the rest on following slides (title + \"(cont.)\", header repeated); to choose where the break falls, split it across two slides yourself", logical, slides.TableMaxRows))
 	}
 
 	if slides.TableTotalsRowUnmatched(slide.Body) {

@@ -275,6 +275,7 @@ func CollectFitFindings(input *PresentationInput, layouts []types.LayoutMetadata
 	// structural pass both emit the same diagnostic for one cell — the
 	// post-compose check on the merged grid should not double-surface.
 	findings = DedupFitFindings(findings)
+	findings = dropEmptinessEchoesOfContinuation(findings)
 
 	// Canonical findings order: (severity desc, slide_index asc, code asc).
 	// See patterns.SortCanonical and docs/FIT_FINDINGS.md "Sort invariant".
@@ -2369,4 +2370,28 @@ func ContrastSwapsToFindingsForTheme(swaps []generator.ContrastSwap, input *Pres
 		}
 		return th.Colors, th.ColorMap
 	})
+}
+
+// dropEmptinessEchoesOfContinuation removes SLIDE_UNDERUSED and
+// VERTICAL_IMBALANCE from a slide that already carries
+// CONTINUATION_UNDERFILLED: the short last page of a continued table is one
+// cause, and one finding names it (go-slide-creator-d3o31).
+func dropEmptinessEchoesOfContinuation(in []patterns.FitFinding) []patterns.FitFinding {
+	underfilled := map[int]bool{}
+	for _, f := range in {
+		if f.Code == patterns.ErrCodeContinuationUnderfilled {
+			underfilled[slidepath.SlideIndex(f.Path)] = true
+		}
+	}
+	if len(underfilled) == 0 {
+		return in
+	}
+	out := in[:0:0]
+	for _, f := range in {
+		if (f.Code == patterns.ErrCodeSlideUnderused || f.Code == patterns.ErrCodeVerticalImbalance) && underfilled[slidepath.SlideIndex(f.Path)] {
+			continue
+		}
+		out = append(out, f)
+	}
+	return out
 }
