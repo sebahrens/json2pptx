@@ -347,10 +347,10 @@ var besideCapacity = map[string]struct {
 // entries the exhibit holds and still reads on the narrowed column. Narrower
 // than besideCapacity: an authored beside may squeeze an exhibit to its limit,
 // the default keeps it comfortable. A kind not listed (a timeline, an org
-// chart, a roadmap, a plain list) keeps the band by default.
+// chart, a roadmap, a process strip, a plain list) keeps the band by default.
 var besideDefault = map[string]int{
 	"table": 4, "bridge": 5, "kpi_snapshot": 4, "comparison": 3, "option_matrix": 3,
-	"process": 4, "pillars": 3, "matrix_2x2": 0, "risk_heatmap": 0, "architecture": 0,
+	"pillars": 3, "matrix_2x2": 0, "risk_heatmap": 0, "architecture": 0,
 }
 
 // DefaultBesideProblem says why a slide that did not ask for beside keeps the
