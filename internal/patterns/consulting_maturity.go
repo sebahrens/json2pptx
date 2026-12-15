@@ -187,12 +187,17 @@ func (c *consultingCanvas) maturityLegend(x, y float64, solid, reached, pale fil
 		fill   fillTone
 		dashed bool
 	}{{"Current level", solid, false}, {"Reached", reached, false}, {"Target", pale, true}}
+	// The three keys share the room right of the label column: 150pt apart on
+	// a wide frame, closer on a narrow one (a rail layout's content column)
+	// so the last key's text stays inside the frame.
+	pitch := min(150, (c.w-x)/float64(len(items)))
+	textW := min(120, pitch-swatch-4)
 	for i, item := range items {
-		ix := x + float64(i)*150
+		ix := x + float64(i)*pitch
 		if err := c.maturityCell(maturityCell{x: ix, y: y + (maturityLegendH-swatch)/2, w: swatch, h: swatch, fill: item.fill.fillJSON(), dashed: item.dashed, ink: "dk1"}); err != nil {
 			return err
 		}
-		if err := c.textTight(ix+swatch+4, y, 120, maturityLegendH, []textPara{visualP(item.word, 12, false)}); err != nil {
+		if err := c.textTight(ix+swatch+4, y, textW, maturityLegendH, []textPara{visualP(item.word, 12, false)}); err != nil {
 			return err
 		}
 	}

@@ -17,13 +17,16 @@ func TestExecSummarySupportTakesTheLargerStepWhenWrittenRowsFit(t *testing.T) {
 		},
 		BottomLine: "We ask the committee to approve the framework, the level-1 taxonomy and the appetite statements for board adoption.",
 	}
-	_, lay := layoutExecSummary(areaCtx(824, 380), vals, &ExecSummaryOverrides{})
+	// 384pt: the writer measures the bold leads in the bold face (TITLES,
+	// go-slide-creator-lbr7u), so 16 / 12 holds from 384pt; at 380pt the leads
+	// wrap in the renderer and the honest step is the 14 / 12 floor.
+	_, lay := layoutExecSummary(areaCtx(824, 384), vals, &ExecSummaryOverrides{})
 	// The lead stays 1.25x the support (go-slide-creator-amj2v): the 14 / 14 step
 	// that once won this area is no longer a step; 18 / 12 or 16 / 12 is.
 	if lay.leadSize < 1.25*lay.supportSize || lay.supportSize < scaleBodyPt {
 		t.Errorf("lead/support = %v/%vpt, want a lead of at least 1.25x a support of at least %vpt", lay.leadSize, lay.supportSize, scaleBodyPt)
 	}
-	ctx := areaCtx(824, 380)
+	ctx := areaCtx(824, 384)
 	ctx.TypeScale = typeScaleCompact
 	if _, lay := layoutExecSummary(ctx, vals, &ExecSummaryOverrides{}); lay.supportSize > scaleBodyPt {
 		t.Errorf("a compact deck grew its support to %vpt", lay.supportSize)

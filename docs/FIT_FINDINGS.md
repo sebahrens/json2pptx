@@ -2440,6 +2440,8 @@ On the DeckSpec surfaces the finding carries the same advice in both tools: `val
 }
 ```
 
+A circular figure (`cycle-ring`, `cycle-nodes`, `cycle-intake`, `cycle-figure-eight`, `radial-hub`, `concentric-rings`) whose ink runs 85% of the content width is bound by its aspect: its ceiling (55% of the height) finding is not reported, since larger type or a larger figure would not fill the rest.
+
 ### `grid_violation`
 
 **Action:** `info` by default; `review` when the deck sets a top-level `grid`
@@ -3136,6 +3138,8 @@ the finding carries it: `fix.params.suggested_title` (a DeckSpec finding:
 `remediation.primary.params.suggested_title`) is the heading with that space in
 place, so an agent applies the repair by setting the title to it. Not offered
 for all-caps titles or a multi-paragraph heading, where the agent rewrites.
+A title in a side column (a rail layout) wraps down the column by design, so a
+short last line there is not reported; a number parted from its unit still is.
 
 ### `DETACHED_LABEL`
 

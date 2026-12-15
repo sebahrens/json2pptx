@@ -82,7 +82,10 @@ func (a *GeomAccumulator) layoutReviewFindings(safe pptx.RectEmu) []patterns.Fit
 		}
 	}
 	for _, text := range a.ReviewText {
-		if LayoutReviewIsHeading(text) {
+		// A heading cell a pattern draws (a pyramid tier label) is the
+		// pattern's text to set, not a title the agent can respace: the finding
+		// carries no suggested_title and nothing in the agent's input to edit.
+		if LayoutReviewIsHeading(text) && text.Pattern == "" {
 			if reason := headingOrphanReason(a.M, text.Paragraphs[0], text.widthPt); reason != "" {
 				out = append(out, LayoutReviewFinding(patterns.ErrCodeTitleOrphan, text.Path+"/shape/text", "info", reason+"; rewrite the heading or use a non-breaking space between a number and its unit.", nil))
 			}

@@ -26,8 +26,11 @@ func timelineVerticalExemplar() map[string]any {
 		map[string]any{"date": "July", "title": "Resolve readiness gaps", "detail": "Close the critical assurance findings, train the service teams and confirm the capacity needed to support a dependable launch across the priority markets."},
 		map[string]any{"date": "October", "title": "Scale with evidence", "detail": "Release investment in stages, monitor the agreed service measures and use customer feedback to adjust the rollout before extending the model further."}}}
 }
+
+// sourcesListExemplar is ten appendix sources: twelve of this length need more
+// than a rail layout's content column holds at the 10pt appendix size.
 func sourcesListExemplar() map[string]any {
-	labels := []string{"Management interviews with business sponsors and service owners", "Finance planning baseline and approved investment assumptions", "Customer research on service quality and unresolved handovers", "Operations incident review and recovery exercise observations", "Risk and controls assessment of the proposed delivery model", "Workforce capacity forecast for specialist delivery teams", "Pilot performance dashboard and agreed service target definitions", "Market demand assessment for the priority customer segments", "Independent assurance review of launch readiness evidence", "Steering group decisions and accountable owner sign-offs", "Technology dependency map and platform release calendar", "Benefits tracking methodology and quarterly reporting baseline"}
+	labels := []string{"Management interviews with business sponsors and service owners", "Finance planning baseline and approved investment assumptions", "Customer research on service quality and unresolved handovers", "Operations incident review and recovery exercise observations", "Risk and controls assessment of the proposed delivery model", "Workforce capacity forecast for specialist delivery teams", "Pilot performance dashboard and agreed service target definitions", "Market demand assessment for the priority customer segments", "Independent assurance review of launch readiness evidence", "Steering group decisions and accountable owner sign-offs"}
 	entries := make([]any, len(labels))
 	for i, label := range labels {
 		entries[i] = map[string]any{"text": label + "; programme evidence pack, September 2027."}
