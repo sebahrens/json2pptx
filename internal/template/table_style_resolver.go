@@ -2,12 +2,13 @@ package template
 
 import (
 	"regexp"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // TableStyleHeader describes the header row (firstRow) a table style draws.
-// Fill and Text are plain scheme colour names ("accent1", "lt1"); a value that
+// Fill and Text are plain scheme colour names ("accent1", "lt1") or a literal "#RRGGBB"; a value that
 // carries colour modifiers or is not a scheme colour is left empty, so a
 // caller only reasons about colours it can resolve exactly.
 type TableStyleHeader struct {
@@ -27,10 +28,13 @@ type TableStyleHeader struct {
 var (
 	styleFirstRowRe = regexp.MustCompile(`(?s)<a:firstRow>(.*?)</a:firstRow>`)
 	styleLastRowRe  = regexp.MustCompile(`(?s)<a:lastRow>(.*?)</a:lastRow>`)
-	styleTextRe     = regexp.MustCompile(`(?s)<a:tcTxStyle[^>]*>.*?</a:fontRef>\s*<a:schemeClr val="([A-Za-z0-9]+)"\s*/>`)
+	styleTxStyleRe  = regexp.MustCompile(`(?s)<a:tcTxStyle\b[^>]*>(.*?)</a:tcTxStyle>`)
+	styleTxFontRe   = regexp.MustCompile(`(?s)<a:fontRef\b.*?</a:fontRef>|<a:font>.*?</a:font>`)
+	styleTxColorRe  = regexp.MustCompile(`<a:(schemeClr|srgbClr) val="([A-Za-z0-9]+)"\s*/?>`)
 	styleWholeRe    = regexp.MustCompile(`(?s)<a:wholeTbl>(.*?)</a:wholeTbl>`)
 	styleBand1HRe   = regexp.MustCompile(`(?s)<a:band1H>(.*?)</a:band1H>`)
 	styleSolidRe    = regexp.MustCompile(`(?s)<a:fill>\s*(<a:solidFill>.*?</a:solidFill>)\s*</a:fill>`)
+	styleFillSrgbRe = regexp.MustCompile(`(?s)<a:fill>\s*<a:solidFill>\s*<a:srgbClr val="([0-9A-Fa-f]{6})"\s*/>\s*</a:solidFill>`)
 	styleFillRe     = regexp.MustCompile(`(?s)<a:fill>\s*<a:solidFill>\s*<a:schemeClr val="([A-Za-z0-9]+)"\s*/>\s*</a:solidFill>`)
 )
 
@@ -53,9 +57,7 @@ func parseTableStyleHeader(inner string) TableStyleHeader {
 // rows (the whole-table fill and the first band) of a style.
 func styleBodyColors(inner string) (text string, fills []string) {
 	if w := styleWholeRe.FindStringSubmatch(inner); w != nil {
-		if t := styleTextRe.FindStringSubmatch(w[1]); t != nil {
-			text = t[1]
-		}
+		text = styleTextColor(w[1])
 		if f := styleSolidRe.FindStringSubmatch(w[1]); f != nil {
 			fills = append(fills, f[1])
 		}
@@ -68,13 +70,31 @@ func styleBodyColors(inner string) (text string, fills []string) {
 	return text, fills
 }
 
+// styleTextColor reads the text colour of a style part's tcTxStyle: a scheme
+// name, or "#RRGGBB" for a literal. The colour follows the font declaration,
+// written as a fontRef (Office) or a font element (design-tool exports).
+func styleTextColor(part string) string {
+	t := styleTxStyleRe.FindStringSubmatch(part)
+	if t == nil {
+		return ""
+	}
+	c := styleTxColorRe.FindStringSubmatch(styleTxFontRe.ReplaceAllString(t[1], ""))
+	switch {
+	case c == nil:
+		return ""
+	case c[1] == "srgbClr":
+		return "#" + strings.ToUpper(c[2])
+	}
+	return c[2]
+}
+
 // styleRowColors reads the plain scheme fill and text colour of one banded row.
 func styleRowColors(row string) (fill, text string) {
-	if t := styleTextRe.FindStringSubmatch(row); t != nil {
-		text = t[1]
-	}
+	text = styleTextColor(row)
 	if f := styleFillRe.FindStringSubmatch(row); f != nil {
 		fill = f[1]
+	} else if f := styleFillSrgbRe.FindStringSubmatch(row); f != nil {
+		fill = "#" + strings.ToUpper(f[1])
 	}
 	return fill, text
 }

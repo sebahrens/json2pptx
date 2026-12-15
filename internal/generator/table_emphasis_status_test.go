@@ -93,3 +93,24 @@ func TestTemplateHeaderTextOverrideOnLowContrast(t *testing.T) {
 		t.Errorf("white on navy already contrasts: override = %q, want none", got)
 	}
 }
+
+// go-slide-creator-0t19l: a repaired style ink is reported as a contrast
+// autofix once per role, and a literal-colour fill is judged like a scheme one.
+func TestTemplateStyleInkSwapIsRecordedOnce(t *testing.T) {
+	theme := &types.ThemeInfo{Colors: []types.ThemeColor{
+		{Name: "lt1", RGB: "#B9DC0C"}, {Name: "dk1", RGB: "#2A2A2A"}, {Name: "accent3", RGB: "#E47452"},
+	}}
+	cfg := TableRenderConfig{Theme: theme, styleHeaderFill: "#E47452", styleHeaderText: "lt1", contrastSink: &tableContrastSink{}}
+	for range 3 {
+		if got := templateHeaderTextOverride(cfg); got == "" {
+			t.Fatal("lime on coral must be replaced")
+		}
+	}
+	if n := len(cfg.contrastSink.swaps); n != 1 {
+		t.Fatalf("recorded %d swaps for one role, want 1", n)
+	}
+	sw := cfg.contrastSink.swaps[0]
+	if sw.OriginalColor != "#B9DC0C" || sw.BackgroundColor != "#E47452" || sw.RatioAfter < 4.5 || sw.RatioBefore >= 3 {
+		t.Errorf("swap = %+v", sw)
+	}
+}

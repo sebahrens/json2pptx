@@ -113,3 +113,28 @@ func replaceOnce(s, old, repl string) string {
 	}
 	return s[:i] + repl + s[i+len(old):]
 }
+
+// A picture the layout draws straight into its shape tree, slide-sized and
+// carrying the empty <a:alphaModFix/> design-tool exports write on every
+// picture, is the slide's artwork (go-slide-creator-xznqg).
+func TestLayoutArtDirectFullBleedPictureIsMeasured(t *testing.T) {
+	pic := `<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:cSld><p:spTree>` +
+		`<p:pic><p:nvPicPr><p:cNvPr id="9" name="Photo"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"><a:alphaModFix/></a:blip><a:stretch/></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="6858000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>` +
+		`</p:spTree></p:cSld></p:sldLayout>`
+	art := newArt(t, pic)
+	if !art.HasArt() {
+		t.Fatal("a slide-sized picture is the layout's artwork")
+	}
+	tone, ok := art.ToneUnder(1_000_000, 500_000, 4_000_000, 500_000)
+	if !ok {
+		t.Fatal("a frame over the picture must resolve to its tone")
+	}
+	if l := tone.Mean.Luminance(); l < 0.1 || l > 0.4 {
+		t.Errorf("mean luminance %.2f, want the mid-grey picture", l)
+	}
+	// A translucent picture is still not measured.
+	translucent := strings.Replace(pic, "<a:alphaModFix/>", `<a:alphaModFix amt="40000"/>`, 1)
+	if _, ok := newArt(t, translucent).ToneUnder(1_000_000, 500_000, 4_000_000, 500_000); ok {
+		t.Error("a see-through picture must stay unknown")
+	}
+}

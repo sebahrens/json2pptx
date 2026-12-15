@@ -31,7 +31,34 @@ type tableTextContrastNote struct {
 // tableContrastSink collects the notes of one GenerateTableXML call. It is a
 // pointer in TableRenderConfig so the cell writers, which take the config by
 // value, share it.
-type tableContrastSink struct{ notes []tableTextContrastNote }
+type tableContrastSink struct {
+	notes []tableTextContrastNote
+	// swaps are the style inks the engine replaced because the table style's
+	// own text colour cannot be read on the style's own fill
+	// (go-slide-creator-0t19l), one per role (header, totals, body).
+	swaps []ContrastSwap
+}
+
+// tableStyleSwapSource labels the contrast swaps made on a table style's ink.
+const tableStyleSwapSource = "table style"
+
+// noteStyleSwap records that a table style's text colour was replaced on its
+// fill. It reports once per role however many cells the ink is written for.
+func (s *tableContrastSink) noteStyleSwap(role string, from, to, fill svggen.Color) {
+	if s == nil {
+		return
+	}
+	for _, sw := range s.swaps {
+		if sw.Path == role {
+			return
+		}
+	}
+	s.swaps = append(s.swaps, ContrastSwap{
+		OriginalColor: from.Hex(), ReplacedColor: to.Hex(), BackgroundColor: fill.Hex(),
+		RatioBefore: math.Round(from.ContrastWith(fill)*100) / 100, RatioAfter: math.Round(to.ContrastWith(fill)*100) / 100,
+		Path: role,
+	})
+}
 
 // noteAuthoredCellInk judges the authored ink of one written cell against its
 // surface and records a note when it fails.

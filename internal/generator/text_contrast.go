@@ -1216,6 +1216,9 @@ type contrastEnv struct {
 // inkKept reports whether a foreground already meets the bar against the
 // background and, over a picture region, reads across all of it.
 func inkKept(fg svggen.Color, ratio, threshold float64, region *inkRegion) bool {
+	if region != nil && region.templateOwn {
+		return ratio >= threshold*artInkTolerance
+	}
 	return ratio >= threshold && (region == nil || region.reads(fg))
 }
 
