@@ -596,6 +596,19 @@ func TestSetTitleSlideTitle_OverflowProtection(t *testing.T) {
 		}
 	})
 
+	t.Run("subtitle that autofit can draw in full is not ellipsized", func(t *testing.T) {
+		// Over three lines at 24pt, within three lines at the autofit floor:
+		// the text stays whole and autofit shrinks it (go-slide-creator-ssrus).
+		sub := "High-growth emerging economies and the companies that serve them across three regions"
+		shape := titleShape(4*914400, 914400, "2400", "Click to edit subtitle")
+		if err := setTitleSlideTitle(shape, "subtitle", sub, ""); err != nil {
+			t.Fatalf("setTitleSlideTitle: %v", err)
+		}
+		if got := renderedText(shape); got != sub {
+			t.Errorf("subtitle = %q, want full text (autofit shrinks, no ellipsis)", got)
+		}
+	})
+
 	t.Run("short subtitle is not truncated", func(t *testing.T) {
 		shape := titleShape(9*914400, 914400, "2400", "Click to edit subtitle")
 		if err := setTitleSlideTitle(shape, "subtitle", "A short subtitle", ""); err != nil {
