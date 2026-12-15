@@ -72,7 +72,7 @@ func TestKPICardsCarryTheZone(t *testing.T) {
 			t.Errorf("values start at different heights: %v", tops)
 		}
 	}
-	if tops[0] < 20 {
+	if tops[0] < 10 {
 		t.Errorf("the value starts %.0fpt down a %.0fpt card: not spread over it", tops[0], cards.Rows[0].MaxHeight)
 	}
 }
@@ -87,5 +87,25 @@ func TestKPICardsFallBackForIcons(t *testing.T) {
 	cards := expandFor(t, "kpi-3up", ctx, cells, &KPIOverrides{Style: "cards"})
 	if cards.Rows[0].MaxHeight != tiles.Rows[0].MaxHeight {
 		t.Errorf("a row with an icon is %.0fpt as cards and %.0fpt as tiles", cards.Rows[0].MaxHeight, tiles.Rows[0].MaxHeight)
+	}
+}
+
+// A card row with no foot line centres the value and caption block in the
+// card; with foot lines the block is centred on the card's upper third.
+func TestKPICardsCentreTheirContent(t *testing.T) {
+	ctx := kpiThemeCtx()
+	plain := KPINupValues{{Big: "EUR 410m", Small: "Addressable market"}, {Big: "7.5%", Small: "Annual growth"}, {Big: "6.3%", Small: "Over-80s share"}}
+	row := expandFor(t, "kpi-3up", ctx, &plain, &KPIOverrides{Style: "cards", BigSize: 44, SmallSize: 18})
+	h := row.Rows[0].MaxHeight
+	_, top := kpiCardParas(t, row.Rows[0].Cells[0])
+	if block := 80.0; top < (h-block)/2 {
+		t.Errorf("no foot line: value starts %.0fpt down a %.0fpt card, not centred", top, h)
+	}
+	foot := KPINupValues{{Big: "A", Small: "a", Comparator: "FY25: 1"}, {Big: "B", Small: "b"}, {Big: "C", Small: "c"}}
+	row = expandFor(t, "kpi-3up", ctx, &foot, &KPIOverrides{Style: "cards", BigSize: 44, SmallSize: 18})
+	h = row.Rows[0].MaxHeight
+	_, top = kpiCardParas(t, row.Rows[0].Cells[0])
+	if top > h/6 {
+		t.Errorf("foot line: value starts %.0fpt down a %.0fpt card, below the upper third's centre", top, h)
 	}
 }

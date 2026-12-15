@@ -14,11 +14,6 @@ const (
 	// kpiCardsAspect is the tallest a card is, as a multiple of its width: a
 	// 4:5 portrait card reads as a card, a taller one as a slab.
 	kpiCardsAspect = 1.25
-	// kpiCardsTopFrac is where the value starts in a card that has a context
-	// line to anchor at the foot, as a share of the card's height.
-	kpiCardsTopFrac = 0.16
-	// kpiCardsTopMaxPt caps that offset.
-	kpiCardsTopMaxPt = 48.0
 	// kpiCardsFootSafetyPt is the air kept under the last line so the stored
 	// text never overflows by rounding.
 	kpiCardsFootSafetyPt = 6.0
@@ -60,9 +55,10 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 	}
 	top := insetPt
 	if annotated {
-		top = clampPt(kpiCardsTopFrac*h, insetPt, kpiCardsTopMaxPt)
+		top = kpiCardsAnnotatedTop(ctx, cells, lay, h)
 	} else {
-		top = math.Max(insetPt, 0.42*(h-maxContent))
+		// No foot line: the value and caption block sits in the card's centre.
+		top = math.Max(insetPt, (h-maxContent)/2)
 	}
 	top = math.Min(top, insetPt+spare)
 	out = kpiCardsLayout{heightPt: math.Round(h), topPt: top, gapPt: make([]float64, len(cells))}
@@ -73,6 +69,21 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 		out.gapPt[i] = math.Max(0, math.Floor(h-top-insetPt-contents[i]-kpiCardsFootSafetyPt))
 	}
 	return out, true
+}
+
+// kpiCardsAnnotatedTop is the shared top offset of a row with foot lines: the
+// value and caption block (the tallest of the peers) is centred on the upper
+// third of the card, the foot line being anchored at the bottom.
+func kpiCardsAnnotatedTop(ctx ExpandContext, cells []KPICell, lay kpiRowLayout, h float64) float64 {
+	insetPt, width := defaultShapeInsetTBPt, lay.geo.wPt
+	head := 0.0
+	for i := range cells {
+		t := kpiCardText(lay.texts[i])
+		t.sub, t.comparator = "", ""
+		need := writtenFitHeightPt(ctx.themeFonts(), t.cardJSON(insetPt, 0), width, 0)
+		head = math.Max(head, need-2*insetPt)
+	}
+	return math.Max(insetPt, h/6-head/2)
 }
 
 // kpiCardText is cell text t as a card writes it: its context line is anchored
