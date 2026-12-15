@@ -79,13 +79,13 @@ var typicalBodySteps = []typicalBodyStep{
 // typicalBodyStepOverrides are the cells where a template's content area is
 // wide or tall enough for a larger step than the table above, or too short
 // for it (measured, on the blank-title layout a pattern slide compiles onto):
-// atlas-multimaster's 857pt body sets five short pillars at 24pt over 18pt
-// bullets; studio-rail's 427pt-tall body sets the pillars, tiers and lanes a
+// atlas-multimaster's 857pt body (its corner piece now sits below the body
+// frame) sets five short pillars, the tiers and the lanes a step up; studio-rail's 427pt-tall body sets the pillars, tiers and lanes a
 // step up; harbor-artwork's 320pt body is short, so five lanes of six steps
 // fall to the pattern's documented 12/11pt dense step and the strip and tiers
 // to the body step.
 var typicalBodyStepOverrides = map[string]map[string][2]float64{
-	"atlas-multimaster": {"pillars of five": {24, 18}},
+	"atlas-multimaster": {"pillars of five": {24, 18}, "architecture": {24, 18}, "swimlane": {18, 18}},
 	"studio-rail":       {"pillars of five": {24, 18}, "architecture": {24, 18}, "swimlane": {18, 18}},
 	"harbor-artwork":    {"numbered-step-strip": {18, 14}, "architecture": {14, 14}, "swimlane": {12, 11}},
 }

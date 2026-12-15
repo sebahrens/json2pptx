@@ -88,6 +88,58 @@ type ChromeFrame struct {
 	// Content is the largest rectangle of the frame that art leaves free: the
 	// deck-level busy-background finding is then moot.
 	ArtFree bool `json:"-"`
+	// TitleArt are the small filled marks the layout and its master draw (a
+	// logo block, a badge, a corner piece), each under TitleArtMaxPct of the
+	// slide. A title frame that runs under one is shortened to end before it
+	// (clipTitleBeforeArt in the generator).
+	// A fixed array keeps ChromeFrame comparable; an empty slot has CX 0.
+	TitleArt [TitleArtSlots]ChromeRect `json:"-"`
+}
+
+// TitleArtMaxPct is the largest share of the slide, in percent, a filled shape
+// may cover and still count as a logo or badge a title must stay clear of; a
+// larger shape is a panel or backdrop the title sits on.
+const TitleArtMaxPct = 6
+
+// TitleArtSlots is how many marks a frame records.
+const TitleArtSlots = 4
+
+// clearBandOfMarks shortens a band (the source line) from the side of a small
+// mark that overlaps it, so a wrapped second line ends before a corner piece
+// instead of running into it. A mark that would leave under half the band is
+// left to the template's own composition.
+func clearBandOfMarks(b ChromeRect, marks [TitleArtSlots]ChromeRect, pad int64) ChromeRect {
+	for _, m := range marks {
+		if m.CX <= 0 || b.CX <= 0 || m.Y >= b.Y+b.CY || m.Y+m.CY <= b.Y || m.X+m.CX <= b.X || m.X >= b.X+b.CX {
+			continue
+		}
+		if m.X+m.CX/2 <= b.X+b.CX/2 {
+			if nx := m.X + m.CX + pad; b.X+b.CX-nx >= b.CX/2 {
+				b.CX, b.X = b.X+b.CX-nx, nx
+			}
+		} else if nr := m.X - pad; nr-b.X >= b.CX/2 {
+			b.CX = nr - b.X
+		}
+	}
+	return b
+}
+
+// titleArtMarks lists the small filled shapes of the layout and its master.
+func titleArtMarks(layout *types.LayoutMetadata, w, h int64) (marks [TitleArtSlots]ChromeRect) {
+	if layout == nil {
+		return marks
+	}
+	n := 0
+	for _, d := range layout.DecorRegions {
+		if d.Width <= 0 || d.Height <= 0 || d.Width*d.Height*100 >= w*h*TitleArtMaxPct {
+			continue
+		}
+		if n < TitleArtSlots {
+			marks[n] = ChromeRect{X: d.X, Y: d.Y, CX: d.Width, CY: d.Height}
+			n++
+		}
+	}
+	return marks
 }
 
 // sourceBandClearance is the minimum gap, in EMU, between the source/footnote
@@ -460,6 +512,10 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		frame.Content = ChromeRect{X: left, Y: top, CX: right - left, CY: y - top}
 	}
 	carveArtFree(&frame, decorLayout, w, h)
+	frame.TitleArt = titleArtMarks(decorLayout, w, h)
+	if hasSource {
+		frame.Source = clearBandOfMarks(frame.Source, frame.TitleArt, w*8/1000)
+	}
 	frame.Fits = true
 	if hasTakeaway || hasSource {
 		// The band stack must never climb into the title. When the layout

@@ -75,7 +75,7 @@ func TestGetStartedBriefReportsBrandRisks(t *testing.T) {
 	for _, r := range gs.Template.BrandRisks {
 		found = found || (r.Where == "master" && strings.Contains(r.Text, "Acme Corp"))
 	}
-	if !found || !strings.Contains(gs.Template.BrandRisksUse, "tell the user") {
+	if !found || !strings.Contains(gs.Template.BrandRisksUse, "do not ask the user to decide") {
 		t.Errorf("master text not reported or no instruction: %+v", gs.Template)
 	}
 }

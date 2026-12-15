@@ -368,3 +368,43 @@ func TestTakeawayLinesReservesTheSecondLineNearTheEdge(t *testing.T) {
 		t.Errorf("text heights = %d / %d EMU, want 23pt / 40pt", TakeawayTextHeightEMU(1), TakeawayTextHeightEMU(2))
 	}
 }
+
+// A badge the master draws at the title's right end is a mark the frame
+// reports for the generator's title clamp; a full-width band is a backdrop
+// and is not (go-slide-creator-7gndv).
+func TestResolveChromeFrameReportsSmallTitleArt(t *testing.T) {
+	layout := &types.LayoutMetadata{
+		Placeholders: []types.PlaceholderInfo{
+			{Type: types.PlaceholderTitle, Bounds: types.BoundingBox{X: 731520, Y: 457200, Width: 9692640, Height: 1005840}},
+			{Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 731520, Y: 1737360, Width: 10728960, Height: 4206240}},
+		},
+		DecorRegions: []types.DecorRegion{
+			{Source: "master", Name: "Badge", X: 10058400, Y: 320040, Width: 1737360, Height: 457200},
+			{Source: "master", Name: "Top Band", X: 0, Y: 0, Width: 12192000, Height: 411480},
+		},
+	}
+	frame := ResolveChromeFrame(layout, nil, 12192000, 6858000, false, false)
+	if frame.TitleArt[0].X != 10058400 || frame.TitleArt[1].CX != 0 {
+		t.Fatalf("TitleArt = %+v, want only the badge", frame.TitleArt)
+	}
+}
+
+// A source band whose left end sits on a corner piece starts after it; a mark
+// that would leave a stub, or one clear of the band, changes nothing
+// (go-slide-creator-7gndv).
+func TestClearBandOfMarks(t *testing.T) {
+	band := ChromeRect{X: 640080, Y: 6400000, CX: 10900000, CY: 200000}
+	corner := [TitleArtSlots]ChromeRect{{X: 0, Y: 6300000, CX: 1000000, CY: 558000}}
+	got := clearBandOfMarks(band, corner, 97536)
+	if got.X != 1097536 || got.X+got.CX != band.X+band.CX {
+		t.Errorf("band = %+v, want it to start at 1097536 and keep its right edge", got)
+	}
+	clear := [TitleArtSlots]ChromeRect{{X: 0, Y: 6800000, CX: 1000000, CY: 50000}}
+	if got := clearBandOfMarks(band, clear, 97536); got != band {
+		t.Errorf("a mark below the band moved it: %+v", got)
+	}
+	wide := [TitleArtSlots]ChromeRect{{X: 0, Y: 6300000, CX: 9000000, CY: 558000}}
+	if got := clearBandOfMarks(band, wide, 97536); got != band {
+		t.Errorf("a mark that would leave a stub moved the band: %+v", got)
+	}
+}

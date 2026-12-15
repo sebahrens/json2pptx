@@ -159,3 +159,33 @@ func TestGeneratorChromeFrameUsesTemplateProfile(t *testing.T) {
 		t.Errorf("no-profile basis = %q, want slide_fallback", got.Basis)
 	}
 }
+
+// A title frame that runs under a badge at the slide's top right ends before
+// it; a badge at the title's left edge, one in another band, or one that would
+// leave a stub leave the frame alone (go-slide-creator-7gndv).
+func TestClipTitleBeforeArt(t *testing.T) {
+	canvas := template.ChromeRect{CX: 12192000, CY: 6858000}
+	badge := template.ChromeRect{X: 10058400, Y: 320040, CX: 1737360, CY: 457200}
+	cases := []struct {
+		name   string
+		x, y   int64
+		cx, cy int64
+		art    template.ChromeRect
+		wantCX int64
+	}{
+		{"under the badge", 731520, 457200, 10424160, 1005840, badge, 10058400 - 97536 - 731520},
+		{"badge in another band", 731520, 1500000, 10424160, 1005840, badge, 10424160},
+		{"badge at the left edge", 731520, 457200, 10424160, 1005840, template.ChromeRect{X: 731520, Y: 320040, CX: 800000, CY: 457200}, 10424160},
+		{"would leave a stub", 9000000, 457200, 2800000, 1005840, badge, 2800000},
+		{"clear of the badge", 731520, 457200, 9000000, 1005840, badge, 9000000},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			xfrm := &transformXML{Offset: offsetXML{X: c.x, Y: c.y}, Extent: extentXML{CX: c.cx, CY: c.cy}}
+			clipTitleBeforeArt(xfrm, template.ChromeFrame{Canvas: canvas, TitleArt: [template.TitleArtSlots]template.ChromeRect{c.art}})
+			if xfrm.Extent.CX != c.wantCX {
+				t.Errorf("title width = %d, want %d", xfrm.Extent.CX, c.wantCX)
+			}
+		})
+	}
+}
