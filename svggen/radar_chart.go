@@ -80,7 +80,7 @@ func (rc *RadarChart) Draw(data ChartData) error {
 
 	// Adjust for title
 	headerHeight := 0.0
-	headerHeight = chartHeaderHeight(style, rc.config.ShowTitle, data.Title, data.Subtitle)
+	headerHeight = chartHeaderHeight(style, rc.config.Width, rc.config.ShowTitle, data.Title, data.Subtitle)
 
 	// Adjust for footnote
 	footerHeight := 0.0
