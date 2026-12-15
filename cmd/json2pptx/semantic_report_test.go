@@ -382,11 +382,44 @@ func TestFallbackFindingsAreSymptomsOfTheirCause(t *testing.T) {
 		t.Fatalf("no count finding on the summary: %+v", v.Validate.Findings)
 	}
 	symptoms, _ := cause.Evidence[symptomsDetail].([]any)
-	if len(symptoms) == 0 || cause.Severity != diagnostics.SeverityError || !strings.Contains(cause.Message, "see symptoms") {
-		t.Errorf("the cause does not carry its symptoms as a blocker: %+v", *cause)
+	// The fallback's symptoms here are the 80-word count (an info that never
+	// blocks, go-slide-creator-miavv) and the density review: neither blocks,
+	// so the cause carries them as symptoms without becoming a blocker. A
+	// symptom that does block makes the cause block: see
+	// TestBlockingFallbackSymptomBlocksItsCause.
+	if len(symptoms) == 0 || cause.Severity == diagnostics.SeverityError || strings.Contains(cause.Message, "see symptoms") {
+		t.Errorf("the cause must carry its non-blocking symptoms without blocking: %+v", *cause)
 	}
 	if n, _ := cause.Remediation.Primary.Params["max_items"].(float64); n != 5 {
 		t.Errorf("the count finding does not name the limit: %+v", cause.Remediation.Primary.Params)
+	}
+}
+
+// A symptom that blocks (text the fallback cannot hold at a readable size)
+// makes the cause the blocker, with the symptoms listed under it.
+func TestBlockingFallbackSymptomBlocksItsCause(t *testing.T) {
+	cause := semanticDiagnostic{
+		Code: diagnostics.CodeSemanticPatternDegraded, Severity: "warning",
+		SemanticPath: "slides[1].points", Message: "executive summary has 6 points",
+	}
+	symptom := semanticDiagnostic{
+		Code: patterns.ErrCodeTextBelowReadableMin, Severity: "error", Blocking: true, Action: "refuse",
+		SemanticPath: "slides[1].points[0]", Message: "text renders at 9pt",
+	}
+	out := foldFallbackSymptoms([]semanticDiagnostic{cause, symptom})
+	if len(out) != 1 {
+		t.Fatalf("the symptom stands beside its cause: %+v", out)
+	}
+	got := out[0]
+	if !diagnosticBlocks(got) || !strings.Contains(got.Message, "see symptoms") || len(got.Symptoms) != 1 {
+		t.Errorf("a blocking symptom must make the cause block: %+v", got)
+	}
+
+	soft := symptom
+	soft.Severity, soft.Blocking, soft.Action = "info", false, "info"
+	out = foldFallbackSymptoms([]semanticDiagnostic{cause, soft})
+	if len(out) != 1 || diagnosticBlocks(out[0]) || len(out[0].Symptoms) != 1 {
+		t.Errorf("a non-blocking symptom must not block its cause: %+v", out)
 	}
 }
 

@@ -49,6 +49,20 @@ func autoRepairDeck(n int) string {
 	return string(b)
 }
 
+// autoRepairSubstantiveDeck is one slide carrying a MEASURED substantive
+// review defect with an executable repair: a cycle-nodes label that cannot fit
+// its circle (NODE_LABEL_TOO_LONG, fix remove_key overrides.labels). The
+// 80-word BODY_TOO_LONG count of autoRepairDeck is an advisory proxy that
+// never blocks (go-slide-creator-miavv), so it no longer exercises the
+// "numeric gate passes, substantive review defect still needs a repair pass"
+// contract.
+func autoRepairSubstantiveDeck() string {
+	return `{"template":"midnight-blue","slides":[{"layout_id":"slideLayout2","source":"Illustrative",
+  "content":[{"placeholder_id":"title","type":"text","text_value":"The agent repeats five moves until the task is done"}],
+  "pattern":{"name":"cycle-nodes","overrides":{"labels":"inside","arrows":"curved"},
+    "values":{"steps":[{"label":"Sense"},{"label":"WWWWWWWWWWWWWW"},{"label":"Act"},{"label":"Learn"},{"label":"Share"}]}}}]}`
+}
+
 // TestAutoRepair_ConvergesWithinMaxPasses asserts the loop drives a deck with
 // BODY_TOO_LONG findings into gate-passing state and returns a trace whose
 // score is monotonically improving.
@@ -145,7 +159,7 @@ func TestAutoRepair_ConvergesWithinMaxPasses(t *testing.T) {
 func TestAutoRepair_RepairsSubstantiveReviewFindings(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
-		"presentation": mustParseJSON(autoRepairDeck(1)),
+		"presentation": mustParseJSON(autoRepairSubstantiveDeck()),
 		"gate": map[string]any{
 			"min_score":                  float64(0),
 			"max_p0_findings":            float64(100),
@@ -179,7 +193,7 @@ func TestAutoRepair_RepairsSubstantiveReviewFindings(t *testing.T) {
 func TestAutoRepair_DoesNotConvergeWithUnrepairedSubstantiveReview(t *testing.T) {
 	mc := newTestMC(t, withLoopSessions())
 	result, err := mc.handleAutoRepair(context.Background(), makeRequest(map[string]any{
-		"presentation": mustParseJSON(autoRepairDeck(1)),
+		"presentation": mustParseJSON(autoRepairSubstantiveDeck()),
 		"gate": map[string]any{
 			"min_score":                  float64(0),
 			"max_p0_findings":            float64(100),

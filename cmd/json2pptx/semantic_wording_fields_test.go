@@ -183,6 +183,17 @@ func findingOwnPointers(f map[string]any) []string {
 		}
 	}
 	patch(f["next_tool_call"])
+	// An editorial cut carries no patch (go-slide-creator-0njvv): it deletes
+	// authored text, so the message describes it — "editorial cut, not a
+	// repair …: removing /slides/1/takeaway clears this" — and names its
+	// target. That sentence is the finding's own remedy, so the pointers
+	// after the marker are its own address too; any other pointer stays
+	// foreign.
+	if message, _ := f["message"].(string); message != "" {
+		if _, tail, ok := strings.Cut(message, "editorial cut, not a repair"); ok {
+			own = append(own, messagePointerRE.FindAllString(tail, -1)...)
+		}
+	}
 	return own
 }
 
