@@ -55,20 +55,20 @@ func titleLst(algn string, sz int, clr string) string {
 
 func studioRail() dtDef {
 	acc := [6]string{"1F7A78", "C8553D", "E3A72F", "3D5A80", "7B5EA7", "6E8B3D"}
-	light := colours("211C18", "FBF7F0", "3A2F4B", "EBE2D3", acc, "1F7A78", "7B5EA7")
+	light := colours("211C18", "FAF9F6", "3A2F4B", "EBE2D3", acc, "1F7A78", "7B5EA7")
 	night := colours("15121C", "F5EFE6", "2A2433", "D9CFC0", acc, "5CC2BE", "B7A1DE")
 	base := light
 	base.Name = "studio-rail"
 	base.DisplayName = "Studio Rail"
-	base.Description = "Editorial template with a left-rail title column, a low-title cover, a rotated slide number and a dark companion master; Trebuchet MS / Verdana"
-	base.MajorFont, base.MinorFont = "Trebuchet MS", "Verdana"
+	base.Description = "Editorial template with a left-rail title column, a low-title cover, a rotated slide number and a dark companion master; Lora / Poppins Light"
+	base.MajorFont, base.MinorFont = "Lora", "Poppins Light"
 	base.SurfaceTints = map[string]string{"subtle": "lt2", "paper": "lt1", "elevated": "lt2", "inverse": "dk2"}
 	base.DataPalette = []string{"accent1", "accent2", "accent3", "accent4", "accent6", "accent5"}
 
 	rail := func(dark bool) *mst {
 		m := &mst{
-			Title: R(0.4, 0.7, 1.9, 2.6), Body: R(3, 0.8, 9.3, 5.6),
-			Date: R(8.728, 0.12, 2.722, 0.3), Foot: R(0.4, 6.85, 1.9, 0.35), Num: R(12.577, 3, 0.48, 1.6),
+			Title: R(0.3, 0.7, 1.6, 2.6), Body: R(2.5, 0.8, 10.2, 5.6),
+			Date: R(8.728, 0.12, 2.722, 0.3), Foot: R(0.3, 6.85, 1.6, 0.35), Num: R(12.7, 3, 0.42, 1.6),
 			NumVert: true, DateAlg: "r", FootAlg: "l", NumAlg: "ctr",
 			TitleSz: 2600, TitleB: true, TitleAn: "t", TitleCl: "tx2",
 			BodySz: 1600, BodyCl: "tx1", Bullet: "–",
@@ -82,8 +82,8 @@ func studioRail() dtDef {
 			m.Name, m.Colors, m.Bg, m.ClrMap = "Studio Rail", light, solidBg("bg1"), lightMap
 		}
 		m.Art = []art{
-			{Name: "Rail Band", Prst: "rect", R: R(0, 0, 2.5, 7.5), Fill: "bg2"},
-			{Name: "Rail Rule", Prst: "rect", R: R(2.5, 0, 0.06, 7.5), Fill: "accent1"},
+			{Name: "Rail Band", Prst: "rect", R: R(0, 0, 2.0, 7.5), Fill: "bg2"},
+			{Name: "Rail Rule", Prst: "rect", R: R(2.0, 0, 0.06, 7.5), Fill: "accent1"},
 			{Name: "Corner Disc", Prst: "ellipse", R: R(11.562, -1.2, 3.402, 3), Fill: disc},
 			{Name: "Wordmark", Prst: "rect", R: R(0.5, 6.3, 1.5, 0.4), Fill: "accent1", Text: "STUDIO", Sz: 1000, TxtC: "#FFFFFF"},
 		}
@@ -91,7 +91,7 @@ func studioRail() dtDef {
 	}
 
 	m1 := rail(false)
-	titleRail, bodyRail := R(0.4, 0.7, 1.9, 2.6), R(3, 0.8, 9.3, 5.6)
+	titleRail, bodyRail := R(0.3, 0.7, 1.6, 2.6), R(2.5, 0.8, 10.2, 5.6)
 	topTitle := R(3, 0.5, 8.392, 1)
 	coverArt := []art{
 		{Name: "Cover Bar", Prst: "rect", R: R(0, 0, 0.35, 7.5), Fill: "accent1"},
@@ -103,9 +103,9 @@ func studioRail() dtDef {
 			TitleLst: titleLst("l", 4400, "tx2"), Sub: p(R(0.9, 5.8, 7, 0.9)), SubLst: `<a:lvl1pPr marL="0" indent="0"><a:buNone/><a:defRPr sz="1800"/></a:lvl1pPr>`, Art: coverArt, NoFoot: true},
 		{Name: "One Content", Type: "obj", Title: p(rect{}), Bodies: []rect{{}}},
 		{Name: "Two Content", Type: "twoObj", Title: p(rect{}), Bodies: []rect{R(3, 0.8, 4.48, 5.6), R(7.82, 0.8, 4.48, 5.6)}},
-		{Name: "Section Divider", Type: "secHead", Title: p(R(0.4, 2.6, 1.9, 2)), Num: p(R(6.3, 1, 6, 4.8)), NumClr: "accent1"},
+		{Name: "Section Divider", Type: "secHead", Title: p(R(0.3, 1.4, 1.6, 4.4)), Num: p(R(6.3, 1, 6, 4.8)), NumClr: "accent1"},
 		{Name: "Blank", Type: "blank", NoFoot: true},
-		{Name: "Blank + Title", Type: "titleOnly", Title: p(topTitle)},
+		{Name: "Blank + Title", Type: "titleOnly", Hide: true, Title: p(rect{})},
 		{Name: "Closing", Hide: true, Cover: true, Title: p(R(0.9, 3.7, 8.4, 1.9)), TitleAnc: "b", TitleLst: titleLst("l", 4400, "tx2"),
 			Sub: p(R(0.9, 5.8, 7, 0.9)), Art: coverArt, NoFoot: true},
 
@@ -114,22 +114,22 @@ func studioRail() dtDef {
 		{Name: "Content Narrow", Type: "obj", Title: p(titleRail), Bodies: []rect{R(3, 0.8, 5.898, 5.6)}},
 		{Name: "Content Narrow Centred", Type: "obj", Title: p(titleRail), Bodies: []rect{R(4.532, 0.8, 6.352, 5.6)}},
 		{Name: "Content Margin Note", Type: "twoObj", Title: p(titleRail), Bodies: []rect{R(3, 0.8, 6.01, 5.6), R(9.408, 0.8, 2.892, 5.6)}},
-		{Name: "Content Tall Rail", Type: "obj", Title: p(R(0.4, 0.7, 1.9, 4.6)), Bodies: []rect{bodyRail}},
+		{Name: "Content Tall Rail", Type: "obj", Title: p(R(0.3, 0.7, 1.6, 4.6)), Bodies: []rect{bodyRail}},
 		{Name: "Two Content Unequal", Type: "twoObj", Title: p(titleRail), Bodies: []rect{R(3, 0.8, 5.558, 5.6), R(8.898, 0.8, 3.402, 5.6)}},
 		{Name: "Two Content Top Title", Type: "twoObj", Title: p(topTitle), Bodies: []rect{R(3, 1.7, 4.48, 4.7), R(7.82, 1.7, 4.48, 4.7)}},
 		{Name: "Three Content", Type: "", Title: p(titleRail), Bodies: []rect{R(3, 0.8, 2.948, 5.6), R(6.232, 0.8, 2.948, 5.6), R(9.464, 0.8, 2.836, 5.6)}, BodySz: 1400},
 		{Name: "Four Content", Type: "", Title: p(titleRail), Bodies: []rect{R(3, 0.8, 4.48, 2.7), R(7.82, 0.8, 4.48, 2.7), R(3, 3.7, 4.48, 2.7), R(7.82, 3.7, 4.48, 2.7)}, BodySz: 1400},
 		{Name: "Content and Picture", Type: "", Title: p(titleRail), Bodies: []rect{R(3, 0.8, 4.764, 5.6)}, Pics: []rect{R(8.046, 0.8, 4.254, 5.6)}},
 		{Name: "Picture and Content", Type: "", Title: p(R(3, 0.5, 8.392, 1)), Pics: []rect{R(3, 1.7, 4.424, 4.7)}, Bodies: []rect{R(7.706, 1.7, 4.594, 4.7)}},
-		{Name: "Picture Rail", Type: "picTx", Title: p(R(0.4, 4, 1.9, 2)), Pics: []rect{R(0, 0, 2.5, 3.7)}, Bodies: []rect{R(3, 0.8, 9.3, 5.6)}},
+		{Name: "Picture Rail", Type: "picTx", Title: p(R(0.3, 4, 1.6, 2)), Pics: []rect{R(0, 0, 2.0, 3.7)}, Bodies: []rect{R(3, 0.8, 9.3, 5.6)}},
 		{Name: "Picture Triptych", Type: "", Title: p(titleRail), Pics: []rect{R(3, 0.8, 2.948, 3.4), R(6.232, 0.8, 2.948, 3.4), R(9.464, 0.8, 2.836, 3.4)}, Bodies: []rect{R(3, 4.4, 2.948, 2), R(6.232, 4.4, 2.948, 2), R(9.464, 4.4, 2.836, 2)}, BodySz: 1200},
 		{Name: "Full Picture", Type: "", Hide: true, Title: p(R(0.9, 5.4, 8, 1.3)), TitleAnc: "b", TitleLst: titleLst("l", 3600, "lt1"), Pics: []rect{R(0, 0, 13.333, 7.5)}, NoFoot: true,
 			Art: []art{{Name: "Picture Scrim", Prst: "rect", R: R(0, 4.9, 13.333, 2.6), Fill: "#000000@45"}}},
 		{Name: "Title Only", Type: "titleOnly", Title: p(topTitle)},
 		{Name: "Title Only Rail", Type: "titleOnly", Title: p(titleRail)},
-		{Name: "Quote", Type: "", Title: p(R(0.4, 0.7, 1.9, 1.2)), Bodies: []rect{R(3.396, 1.6, 8.392, 3.6)}, BodySz: 2400,
+		{Name: "Quote", Type: "", Title: p(R(0.3, 0.7, 1.6, 1.2)), Bodies: []rect{R(3.396, 1.6, 8.392, 3.6)}, BodySz: 2400,
 			Art: []art{{Name: "Quote Bar", Prst: "rect", R: R(3, 1.6, 0.114, 3.6), Fill: "accent2"}}},
-		{Name: "Agenda", Type: "", Title: p(R(0.4, 0.7, 1.9, 1.4)), Bodies: []rect{R(3, 0.8, 9.3, 5.6)}, BodySz: 2000},
+		{Name: "Agenda", Type: "", Title: p(R(0.3, 0.7, 1.6, 1.4)), Bodies: []rect{R(3, 0.8, 9.3, 5.6)}, BodySz: 2000},
 		{Name: "Cover Photo", Type: "title", Hide: true, Cover: true, Title: p(R(0.8, 3, 6.2, 2.2)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"),
 			Sub: p(R(0.8, 5.4, 6, 0.9)), Pics: []rect{R(7.4, 0, 5.933, 7.5)}, NoFoot: true,
 			Art: []art{{Name: "Cover Strip", Prst: "rect", R: R(0, 0, 0.35, 7.5), Fill: "accent2"}}},
@@ -145,7 +145,7 @@ func studioRail() dtDef {
 			Sub: p(R(0.9, 5.8, 7, 0.9)), Art: coverArt, NoFoot: true},
 		{Name: "Night Content", Type: "obj", Title: p(rect{}), Bodies: []rect{{}}},
 		{Name: "Night Two Content", Type: "twoObj", Title: p(rect{}), Bodies: []rect{R(3, 0.8, 4.48, 5.6), R(7.82, 0.8, 4.48, 5.6)}},
-		{Name: "Night Section", Type: "secHead", Title: p(R(0.4, 2.6, 1.9, 2)), Num: p(R(6.3, 1, 6, 4.8)), NumClr: "accent3"},
+		{Name: "Night Section", Type: "secHead", Title: p(R(0.3, 1.4, 1.6, 4.4)), Num: p(R(6.3, 1, 6, 4.8)), NumClr: "accent3"},
 		{Name: "Night Title Only", Type: "titleOnly", Title: p(topTitle)},
 		{Name: "Night Blank", Type: "blank", NoFoot: true},
 		{Name: "Night Picture and Content", Type: "", Title: p(titleRail), Pics: []rect{R(3, 0.8, 4.424, 5.6)}, Bodies: []rect{R(7.706, 0.8, 4.594, 5.6)}},
@@ -173,8 +173,8 @@ func atlasMultimaster() dtDef {
 	base := paper
 	base.Name = "atlas-multimaster"
 	base.DisplayName = "Atlas Multimaster"
-	base.Description = "Four-master editorial template (paper, ink, signal, slate) whose masters disagree on background and text colour; Georgia / Tahoma"
-	base.MajorFont, base.MinorFont = "Georgia", "Tahoma"
+	base.Description = "Four-master editorial template (paper, ink, signal, slate) whose masters disagree on background and text colour; Lora / Arial"
+	base.MajorFont, base.MinorFont = "Lora", "Arial"
 	base.SurfaceTints = map[string]string{"subtle": "lt2", "paper": "lt1", "elevated": "lt2", "inverse": "dk2"}
 	base.DataPalette = []string{"accent1", "accent2", "accent3", "accent4", "accent5", "accent6"}
 
@@ -292,13 +292,13 @@ func atlasMultimaster() dtDef {
 
 func harborArtwork() dtDef {
 	acc := [6]string{"0B7A9E", "F26B38", "2BB3A3", "FFC145", "5B6CCB", "B8405E"}
-	light := colours("0F2230", "F4FAFB", "0B3C5D", "DCEBF0", acc, "0B7A9E", "5B6CCB")
+	light := colours("0F2230", "F8FAFA", "0B3C5D", "DCEBF0", acc, "0B7A9E", "5B6CCB")
 	deep := colours("07161F", "EAF5F8", "0B3C5D", "BFD9E2", acc, "6FD0E6", "A9B2F0")
 	base := light
 	base.Name = "harbor-artwork"
 	base.DisplayName = "Harbor Artwork"
-	base.Description = "Layout-borne artwork template: every content layout draws its own corner or edge piece inside the content zone; light and deep masters; Verdana / Trebuchet MS"
-	base.MajorFont, base.MinorFont = "Verdana", "Trebuchet MS"
+	base.Description = "Layout-borne artwork template: every content layout draws its own corner or edge piece inside the content zone; light and deep masters; Arial / Poppins Light"
+	base.MajorFont, base.MinorFont = "Arial", "Poppins Light"
 	base.SurfaceTints = map[string]string{"subtle": "lt2", "paper": "lt1", "elevated": "lt2", "inverse": "dk2"}
 	base.DataPalette = []string{"accent1", "accent2", "accent3", "accent5", "accent6", "accent4"}
 

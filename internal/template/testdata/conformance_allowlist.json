@@ -4,7 +4,7 @@
   "exceptions": [
     {
       "template": "atlas-multimaster.pptx",
-      "sha256": "cdde0c8cdc4b096734b8f6c43e9420c35470a75ff7d6db6c3b4acce021d48314",
+      "sha256": "0e2969b04a3366f4b26da5c8092cd31c3e847737032c8f7b36c57755f28a7f30",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "synthetic designer template: near-duplicate content layouts differ in title geometry by design, and four masters use their own themes and inverted colour maps",
       "checks": [
@@ -15,7 +15,7 @@
     },
     {
       "template": "harbor-artwork.pptx",
-      "sha256": "b9baef1eb07b32666c579d2be6f3cbc94760acfab5a7d37342b81ca400cd9dab",
+      "sha256": "6f94f5593748fbc5f693f53384d8ad084c6b9488e605fc3d9ee999157e3241d0",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "synthetic designer template: layout-borne artwork moves titles between layouts by design, and the deep master uses its own theme and an inverted colour map",
       "checks": [
@@ -26,7 +26,7 @@
     },
     {
       "template": "studio-rail.pptx",
-      "sha256": "63737648e516665810f45a31032b99c72643f3ed0910a806d2a4378a58520668",
+      "sha256": "f73ee4e518ec359993d714c65ff921ec51ec324c2634d0107b86d0bcde324818",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "synthetic designer template: left-rail and low titles differ from One Content by design, and the dark master uses its own theme and an inverted colour map",
       "checks": [

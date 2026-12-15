@@ -535,7 +535,7 @@ Portability follow-up (`go-slide-creator-a73sq`): removed the fixed "My Consulti
 Templates fall into two categories:
 
 - **Programmable** (regenerable from `cmd/mktemplate`): `forest-green`, `midnight-blue`, `warm-coral`.
-- **Designer-grade synthetic** (regenerable from `cmd/mktemplate`, `designer.go` / `designer_defs.go`; they reproduce the structural mechanisms of large designer files with original artwork): `atlas-multimaster`, `harbor-artwork`, `studio-rail`.
+- **Designer-grade synthetic** (regenerable from `cmd/mktemplate`, `designer.go` / `designer_defs.go`; they reproduce the structural mechanisms of large designer files with original artwork): `atlas-multimaster`, `harbor-artwork`, `studio-rail`. Their theme faces are ones the engine embeds metrics for, so every host (macOS, the Linux CI image with only Liberation, DejaVu and Carlito) measures and wraps them identically: Lora (a serif display major) and Poppins Light (a face wider than Calibri) plus Arial; a face the host merely happens to install (Georgia, Verdana, Trebuchet MS) would measure differently per machine and break the sha-keyed corpus allow-lists.
 - **Designer-owned** (must be repaired in place — `mktemplate` cannot reproduce embedded decorative assets, custom layout shapes, or intentional theme polarities): `abstract`, `blue-corporate`, `business-template`, `modern`, `modern-template`, `modern-yellow`.
 
 See [TEMPLATE_ANALYSIS.md](TEMPLATE_ANALYSIS.md) for the full per-template matrix, current conformance status, and the in-place repair workflow for designer templates.
