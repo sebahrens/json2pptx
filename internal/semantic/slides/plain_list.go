@@ -74,7 +74,7 @@ func CompilePlainList(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	links := titleLink(slide, in)
 	groups := make([]deckinput.BulletGroupInput, len(items))
 	for i, it := range items {
-		groups[i] = deckinput.BulletGroupInput{Header: it.Lead, Body: it.Support, Bullets: []string{}}
+		groups[i] = deckinput.BulletGroupInput{Header: emphasisMarkup(it.Lead), Body: emphasisMarkup(it.Support), Bullets: []string{}}
 	}
 	idx := appendContent(slide, deckinput.ContentInput{
 		PlaceholderID: "body", Type: "bullet_groups",

@@ -21,6 +21,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -144,9 +145,22 @@ func appendContent(slide *deckinput.SlideInput, c deckinput.ContentInput) int {
 	return idx
 }
 
+// emphasisMarkup turns an author's **bold** and *italic* markers into the
+// inline tags native text writes as runs; without it a body, bullet or list
+// lead prints the asterisks literally (go-slide-creator-w780u).
+func emphasisMarkup(s string) string { return pptx.ConvertMarkdownEmphasis(s) }
+
+func emphasisMarkupAll(in []string) []string {
+	out := make([]string, len(in))
+	for i, s := range in {
+		out[i] = emphasisMarkup(s)
+	}
+	return out
+}
+
 // textContent builds a text content item bound to a placeholder.
 func textContent(placeholderID, text string) deckinput.ContentInput {
-	v := text
+	v := emphasisMarkup(text)
 	return deckinput.ContentInput{
 		PlaceholderID: placeholderID,
 		Type:          "text",
@@ -156,7 +170,7 @@ func textContent(placeholderID, text string) deckinput.ContentInput {
 
 // bulletsContent builds a bullets content item bound to a placeholder.
 func bulletsContent(placeholderID string, bullets []string) deckinput.ContentInput {
-	b := append([]string(nil), bullets...)
+	b := emphasisMarkupAll(bullets)
 	return deckinput.ContentInput{
 		PlaceholderID: placeholderID,
 		Type:          "bullets",
@@ -171,8 +185,8 @@ func bodyAndBulletsContent(placeholderID, body string, bullets []string) deckinp
 		PlaceholderID: placeholderID,
 		Type:          "body_and_bullets",
 		BodyAndBulletsValue: &deckinput.BodyAndBulletsInput{
-			Body:    body,
-			Bullets: append([]string(nil), bullets...),
+			Body:    emphasisMarkup(body),
+			Bullets: emphasisMarkupAll(bullets),
 		},
 	}
 }
