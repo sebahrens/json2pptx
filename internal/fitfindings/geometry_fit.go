@@ -110,7 +110,7 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		if result == nil {
 			continue
 		}
-		acc := &GeomAccumulator{M: m, SlideArea: slideWidth * slideHeight, SlideWidth: slideWidth, SlideHeight: slideHeight, slotInk: openColumnPatterns[patternName]}
+		acc := &GeomAccumulator{M: m, SlideArea: slideWidth * slideHeight, SlideWidth: slideWidth, SlideHeight: slideHeight, slotInk: openColumnPatterns[patternName], slotClip: clipSlotPatterns[patternName]}
 		acc.Walk(grid, result, basePath, 0)
 		explicitPatternBounds := slide.Pattern != nil && slide.Pattern.Bounds != nil
 		findings = append(findings, acc.Findings(patternName, explicitPatternBounds)...)
@@ -220,7 +220,7 @@ func (c balanceContext) expandedAccumulator(acc *GeomAccumulator, slide SlideInp
 	if res == nil {
 		return nil
 	}
-	measured := &GeomAccumulator{M: acc.M, SlideArea: c.slideWidth * c.slideHeight, SlideWidth: c.slideWidth, SlideHeight: c.slideHeight, slotInk: openColumnPatterns[patternName]}
+	measured := &GeomAccumulator{M: acc.M, SlideArea: c.slideWidth * c.slideHeight, SlideWidth: c.slideWidth, SlideHeight: c.slideHeight, slotInk: openColumnPatterns[patternName], slotClip: clipSlotPatterns[patternName]}
 	measured.Walk(expanded, res, basePath, 0)
 	return measured
 }
@@ -288,8 +288,10 @@ type GeomAccumulator struct {
 	// slotInk counts an unfilled text cell (and a standalone icon) by its
 	// content-sized grid slot instead of its glyph block (openColumnPatterns).
 	slotInk bool
-	Exceeds []TextExceedsHit
-	sparse  []sparseFillHit
+	// slotClip counts such a slot only down to its text (clipSlotPatterns).
+	slotClip bool
+	Exceeds  []TextExceedsHit
+	sparse   []sparseFillHit
 	// narrow lists the boxes whose text wraps into a tall column of very
 	// short lines (TEXT_WRAPS_NARROW).
 	narrow []narrowWrapHit
@@ -373,9 +375,10 @@ func (a *GeomAccumulator) Walk(input *ShapeGridInput, result *shapegrid.ResolveR
 	// per segment): its own pattern decides how its cells count, and the
 	// enclosing grid's rule is restored once it has been walked.
 	if input != nil && strings.HasPrefix(input.Source, patternSourcePrefix) {
-		outer := a.slotInk
-		a.slotInk = openColumnPatterns[strings.TrimPrefix(input.Source, patternSourcePrefix)]
-		defer func() { a.slotInk = outer }()
+		outer, outerClip := a.slotInk, a.slotClip
+		name := strings.TrimPrefix(input.Source, patternSourcePrefix)
+		a.slotInk, a.slotClip = openColumnPatterns[name], clipSlotPatterns[name]
+		defer func() { a.slotInk, a.slotClip = outer, outerClip }()
 	}
 	ruled := input != nil && ruledColumnPatterns[strings.TrimPrefix(input.Source, patternSourcePrefix)]
 	if input != nil && figureCellPatterns[strings.TrimPrefix(input.Source, patternSourcePrefix)] {
@@ -777,9 +780,39 @@ var ruledColumnPatterns = map[string]bool{
 // slot, else rect.
 func (a *GeomAccumulator) slotOr(cell shapegrid.ResolvedCell, rect pptx.RectEmu) pptx.RectEmu {
 	if a.slotInk && cell.CellBounds.CX > 0 && cell.CellBounds.CY > 0 {
+		if a.slotClip {
+			return slotToText(cell.CellBounds, rect)
+		}
 		return cell.CellBounds
 	}
 	return rect
+}
+
+// clipSlotPatterns are the open-column patterns whose slot counts as ink only
+// down to the text in it (slotToText): the ones agents reach through the
+// comparison, pillars and cards kinds, whose columns grow taller than their
+// top-anchored text. before-after, icon-row and the rest still count the whole
+// slot: measured to their text the studio-rail exemplars report a band their
+// patterns have yet to grow into (go-slide-creator-1goi6, follow-up bead).
+var clipSlotPatterns = map[string]bool{
+	"stylish-panels": true,
+	"card-grid":      true,
+}
+
+// slotToText is the part of an open column's slot that is drawn: the slot from
+// its top to the bottom of the text standing in it. An open column has no tile,
+// so a slot grown taller than its text is a band the eye reads as empty, not as
+// the column's body (go-slide-creator-1goi6: four columns of three short
+// bullets stopped at 60% of the page and counted as 100%). A cell without
+// text (an icon) keeps its slot.
+func slotToText(slot, block pptx.RectEmu) pptx.RectEmu {
+	if block.CX <= 0 || block.CY <= 0 || block.Y+block.CY <= slot.Y {
+		return slot
+	}
+	if bottom := block.Y + block.CY - slot.Y; bottom < slot.CY {
+		slot.CY = bottom
+	}
+	return slot
 }
 
 // Findings converts the accumulated hits into (at most) one

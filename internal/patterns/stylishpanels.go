@@ -353,6 +353,12 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 	// fit their written height in the content area (go-slide-creator-n1muf).
 	fit := stylishPanelsFit(ctx, *items, ovr)
 	headerSize, bodySize := fit.headerSize, fit.bodySize
+	bulletGap := 0.0
+	if !ovr.Fill {
+		// Pillars hug their text on tiles of their own; open columns and ribbon
+		// panels spend the rest of the area on air between bullets.
+		bulletGap = stylishBulletGap(ctx, *items, &fit)
+	}
 	cellAccentMode := ovr.CellAccentMode
 
 	n := len(*items)
@@ -408,7 +414,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 				Geometry: "rect",
 				Fill:     bodyFill,
 				Line:     noLine,
-				Text:     buildStylishBodyText(item.Body, bodySize),
+				Text:     buildStylishBodyText(item.Body, bodySize, bulletGap),
 			},
 		}
 
@@ -538,20 +544,36 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 			if st.header == scaleLeadPt || st.body > scaleLeadPt {
 				r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW/shapegrid.RenderFaceSlack))
 			}
-			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body), colW))
+			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body, 0), colW))
 		}
 		r.totalPt = r.headerPt + ctx.Gap(stylishPanelsGapPt) + r.bodyPt
 		r.fits = r.totalPt <= areaH
 		return r
 	}
-	for _, st := range steps {
-		r := measure(st)
-		if stylishStepSkipped(ctx, st, r.totalPt, areaH, titles, colW) {
-			continue
+	// A title that would end on a lone word skips its step (TITLE_ORPHAN is a
+	// cosmetic note), unless the panels the ladder then settles on stand on
+	// under stylishPanelsOrphanOKBelow of the area: a band of empty page costs
+	// more than a short last line (go-slide-creator-1goi6).
+	pick := func(orphanOK bool) (stylishPanelsFitResult, bool) {
+		for _, st := range steps {
+			r := measure(st)
+			if stylishStepSkipped(ctx, st, r.totalPt, areaH, titles, colW, orphanOK) {
+				continue
+			}
+			if r.fits {
+				return r, true
+			}
 		}
-		if r.fits {
+		return stylishPanelsFitResult{}, false
+	}
+	if r, ok := pick(false); ok {
+		if r.totalPt >= areaH*stylishPanelsOrphanOKBelow {
 			return r
 		}
+		if r2, ok2 := pick(true); ok2 {
+			return r2
+		}
+		return r
 	}
 	// Nothing fits: keep the default (or authored) sizes, so an overflowing
 	// payload is not also set smaller before it is shrunk. This is the step
@@ -559,6 +581,44 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 	// prepended, and an overflowing payload set at the largest of them
 	// overflows further and is never refused for tiny text.
 	return measure(stylishDefaultStep(ovr))
+}
+
+// stylishBulletGapMaxPt and stylishBulletGapEm cap the air between bullets: a
+// readable rhythm, not a column of islands.
+const (
+	stylishBulletGapMaxPt = 18.0
+	stylishBulletGapEm    = 1.0
+)
+
+// stylishBulletGap is the space after each bullet that lets panels the type
+// ladder could not grow any further (the next step would not fit) stand on
+// stylishPanelsFillTarget of the content area instead of stopping at mid-page
+// (go-slide-creator-1goi6). Type grows first; this only spends what is left,
+// never more than stylishBulletGapEm of the body size, and updates fit so the
+// body row is as tall as the spaced text. It is 0 for panels that do not fit,
+// for single-bullet panels and for a compact deck.
+func stylishBulletGap(ctx ExpandContext, items []StylishPanelsItem, fit *stylishPanelsFitResult) float64 {
+	maxBullets := 0
+	for _, it := range items {
+		maxBullets = max(maxBullets, len(it.Body))
+	}
+	if !fit.fits || maxBullets < 2 || !ctx.growsType() {
+		return 0
+	}
+	areaW, areaH := sizingAreaPt(ctx)
+	colW := equalColumnWidthPt(areaW, len(items), ctx.Gap(stylishPanelsGapPt))
+	for gap := math.Min(stylishBulletGapMaxPt, math.Round(stylishBulletGapEm*fit.bodySize)); gap >= 2; gap -= 2 {
+		need := 0.0
+		for _, it := range items {
+			need = math.Max(need, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(it.Body, fit.bodySize, gap), colW))
+		}
+		total := fit.headerPt + ctx.Gap(stylishPanelsGapPt) + need
+		if total <= areaH*stylishPanelsFillTarget {
+			fit.bodyPt, fit.totalPt = math.Max(fit.bodyPt, need), total
+			return gap
+		}
+	}
+	return 0
 }
 
 // stylishDefaultStep is the authored or default size pair the ladder starts
@@ -628,7 +688,7 @@ func keepHierarchySteps(steps []stylishStep) []stylishStep {
 // stylishStepSkipped reports whether a type step is passed over: its panels
 // would need too much of the area for a step that exists to use whitespace, or
 // its titles do not hold their lines.
-func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float64, titles []string, colW float64) bool {
+func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float64, titles []string, colW float64, orphanOK bool) bool {
 	textW := colW - 2*defaultShapeInsetLRPt
 	if st.header == scaleLeadPt && st.body == scaleLeadPt && totalPt > areaH*stylishPanelsLeadBodyMaxFill {
 		return true
@@ -638,7 +698,7 @@ func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float6
 	}
 	// The intermediate step is not drawn when a heading would end on a lone
 	// word at it: it must not add a TITLE_ORPHAN the 18pt step did not have.
-	if st == (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && stylishTitlesOrphan(ctx, titles, st.header, textW) {
+	if st == (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && !orphanOK && stylishTitlesOrphan(ctx, titles, st.header, textW) {
 		return true
 	}
 	if st.header == sparseHeadPt && st.body == scaleLeadPt && (totalPt > areaH*stylishPanelsLeadBodyMaxFill || !stylishTitlesHoldIn(ctx, titles, st.header, textW, stylishPanelsSparseTitleLines)) {
@@ -674,6 +734,9 @@ const (
 )
 
 const (
+	// stylishPanelsOrphanOKBelow is the share of the area under which panels
+	// accept a heading orphan to take the next type step.
+	stylishPanelsOrphanOKBelow = 0.7
 	stylishPanelsTileGrowMinPt = 140.0
 	stylishPanelsTileGrowMax   = 1.3
 	stylishPanelsFillTarget    = 0.85
@@ -753,7 +816,7 @@ func stylishTitlesHoldIn(ctx ExpandContext, titles []string, size, textW float64
 }
 
 // buildStylishBodyText creates bullet-list text on a light background.
-func buildStylishBodyText(bullets []string, bodySize float64) json.RawMessage {
+func buildStylishBodyText(bullets []string, bodySize, gapPt float64) json.RawMessage {
 	paras := make([]textPara, len(bullets))
 	figure := isSparseStepPt(bodySize)
 	for i, b := range bullets {
@@ -766,6 +829,9 @@ func buildStylishBodyText(bullets []string, bodySize float64) json.RawMessage {
 			Color:   "dk1",
 			Align:   "l",
 			Figure:  figure,
+		}
+		if i < len(bullets)-1 {
+			paras[i].SpaceAfter = gapPt
 		}
 	}
 	return textOf("l", "t", paras...)
