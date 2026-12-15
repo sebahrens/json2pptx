@@ -8,6 +8,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/testutil"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func TestDerivedTwoColumnSlidesAcrossTemplateCorpus(t *testing.T) {
@@ -24,9 +25,27 @@ func TestDerivedTwoColumnSlidesAcrossTemplateCorpus(t *testing.T) {
 				t.Fatal(err)
 			}
 			layoutID := ""
+			// nativeGap is the gutter the template's own Two Content layout
+			// draws between its two bodies; -1 when it cannot be read.
+			nativeGap := int64(-1)
 			for _, candidate := range layouts {
 				if role, _, _ := template.ClassifyCanonicalRole(&candidate); role == template.CanonicalRoleTwoContent {
 					layoutID = candidate.ID
+					var first, second *types.BoundingBox
+					for i := range candidate.Placeholders {
+						switch candidate.Placeholders[i].ID {
+						case "body":
+							first = &candidate.Placeholders[i].Bounds
+						case "body_2":
+							second = &candidate.Placeholders[i].Bounds
+						}
+					}
+					if first != nil && second != nil {
+						if first.X > second.X {
+							first, second = second, first
+						}
+						nativeGap = second.X - (first.X + first.Width)
+					}
 					break
 				}
 			}
@@ -81,8 +100,16 @@ func TestDerivedTwoColumnSlidesAcrossTemplateCorpus(t *testing.T) {
 						t.Errorf("slide %d left share = %.3f%%, want %d%%", slideNum+1, gotPercent, wantPercent)
 					}
 				} else {
-					if gap < minTwoColumnGutterEMU {
-						t.Errorf("native Two Content gap = %d EMU, want >= %d", gap, minTwoColumnGutterEMU)
+					// A slide that sets no split keeps the designer's own Two
+					// Content geometry. The minimum gutter is a floor for the
+					// splits the engine derives above, not a rule that
+					// rewrites a template's native layout: a designer's
+					// 20pt gutter (p-style, 254000 EMU) stays 20pt.
+					if nativeGap >= 0 && gap != nativeGap {
+						t.Errorf("native Two Content gap = %d EMU, the layout's own is %d", gap, nativeGap)
+					}
+					if gap <= 0 {
+						t.Errorf("native Two Content columns touch or overlap: gap = %d EMU", gap)
 					}
 				}
 			}

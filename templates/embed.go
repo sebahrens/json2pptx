@@ -11,5 +11,5 @@ import "embed"
 // silently become part of the shipped binary or change built-in discovery.
 // TestBuiltinTemplateCoverage checks it against tracked template files.
 //
-//go:embed atlas-multimaster.pptx harbor-artwork.pptx midnight-blue.pptx studio-rail.pptx warm-coral.pptx previews/midnight-blue previews/warm-coral
+//go:embed atlas-multimaster.pptx harbor-artwork.pptx midnight-blue.pptx studio-rail.pptx warm-coral.pptx previews/atlas-multimaster previews/harbor-artwork previews/midnight-blue previews/studio-rail previews/warm-coral
 var Embedded embed.FS

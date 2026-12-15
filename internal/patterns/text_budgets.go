@@ -22,8 +22,8 @@ const (
 	// KPICardsValueFiveMax / KPICardsValueSixMax are the same counts for a row
 	// drawn as cards, what the kpi_snapshot kind compiles to: the cards sit a
 	// card gap apart, so each is narrower (KPICardsValueLineBudget).
-	KPICardsValueFiveMax = 12
-	KPICardsValueSixMax  = 9
+	KPICardsValueFiveMax = 11
+	KPICardsValueSixMax  = 8
 	KPILabelMax          = kpiNupLabelMaxChars
 	KPIDeltaMax          = kpiSubMaxChars
 	KPIComparatorMax     = kpiComparatorMaxChars

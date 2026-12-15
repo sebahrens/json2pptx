@@ -1,0 +1,1619 @@
+{
+  "schema_version": 1,
+  "recipe": "native-layout-thumbnail-v2",
+  "template_sha256": "31919e6b37f1341e0b6cb9be79399c87fa51ac65ced90ba4edae5317eb35e3b4",
+  "rendering_source_sha256": "92d095a44f5a2336df79e88fc40826e0d902ca47bd74ca8ab45ec2fb8d835010",
+  "render_cache_identity": "6776f50557ebcb0037a6d40a658a6cbbd4fd3f83bfd0c24e94f5594b122fb0b9",
+  "width": 320,
+  "dpi": 60,
+  "png_sha256": {
+    "slideLayout1": "2716536dd696760501b9e38ded261b85f9204777a4d3739cc5b4a6cc6e75c919",
+    "slideLayout10": "fba74d6077a080ace106a19e8651c7058518d57132bdc280dde184c59ea573af",
+    "slideLayout11": "86e0ace54f447d7c5fc2006d66a3b708ae4306724258cf6ac05d98a4872eea5a",
+    "slideLayout12": "50edacfcd3faa907d867ab985b6224471a8aab3b8a3f6bb0c136ed55a3c6ecf1",
+    "slideLayout13": "a9619c8a876a372297fa218a89c78ac9b15dae0dcdc68145f4af4150de109747",
+    "slideLayout14": "bf34797fbb2b5617e81cf46b209e6a3a299c7b2a27d3098104bbec094c404956",
+    "slideLayout15": "3961d231e0f3476733ff0657f35985a8c520c7fbc373ddf3510a1151d4fec457",
+    "slideLayout16": "2994fab45d3a370f40f37d15c38ce655453dcba2588ee2e2ec9dd4adb81b49ab",
+    "slideLayout17": "7d05ac328f2a4e02f13d2f6bf23e61bec91217a531b76963dbea1ada9ab33cc9",
+    "slideLayout18": "2e56bc1fc2acfc97e7fa01cb717dcae180ca7bbaabf7d6511d06d736f25a54f7",
+    "slideLayout19": "1ed5eb9d0d3c5ffcdaa2ea7248859178c40789f6f148cb25e461e92625237f06",
+    "slideLayout2": "0d7bd1a9f60f2919c6e79d891981427279d04484c4640aab8a82fb8d779c465b",
+    "slideLayout20": "8b89d6f32158f716d8c45f0e3b63a8339b3c9dfce658f745d2d9910b203966bf",
+    "slideLayout21": "6d953e0f16f6432b932b69c639189f29ddf9d3e6cfac6c127b32c6723129c966",
+    "slideLayout22": "81bdb45ce7abbd0724a16b50d7e5f074de1ceb9f20608de97b68fe1c61772d92",
+    "slideLayout23": "d40aadb98ba7ae2ec87d428358e19a3e01647bc1876238fa4acce0b1f55e5902",
+    "slideLayout24": "69abf2c5bb2d3c8c65bcabde9c619083af6940f9a3e85f079372e4c8ff4c3ba6",
+    "slideLayout25": "e3dfa1f7736234fa3429deed0fd72c10635d69c9d093aa86bcc98678d39abd3b",
+    "slideLayout26": "ced398b05bcefd3c7f8002c5e40c77c70a58641d815bf5ca1024130f90a995a7",
+    "slideLayout27": "2cd3a760c673c75756350f5d1af3bf8fec004d672a217e168a3772a8b31f689c",
+    "slideLayout28": "c7988b4f973a581b0b668e720d312530a20d4841359001a1ade4baff157abd81",
+    "slideLayout29": "1e54e2e23a1c67cf2fa0c976fbb5d44e53b499404f359fd2e63a7d45a1eb19c4",
+    "slideLayout3": "d3c8f52887471492f8b661f02b001159f902adbddb2cc8cf18e80773da9ab961",
+    "slideLayout30": "a22e1c503671f960508ecbfe40ab6b997929e90d6fee605cf3c4fa91d7122189",
+    "slideLayout31": "c4b024ce07b3d12076d269ab860c658a4d7304d4495a975f578e006c61dd8688",
+    "slideLayout32": "50fbb73e1d43330be0624354dc5d9196b85fc54057d277dcfc9b8eea027cf27f",
+    "slideLayout33": "3dc2eb98fa46adfdf79939524887f893a51ab0d720037b0eabe2b7a51a627c62",
+    "slideLayout34": "0277a8bdb923a1d42209fa0eef961197f06e048b64713e67a681a878c20f1b9a",
+    "slideLayout35": "b5bef8dc86b7e93de7c8faee5f1abee71d26111d23faa170af14c293dac7b30c",
+    "slideLayout36": "7d4ca4f3abb0f3c4293d7b75aa8cd7ed70a06d2983e3787fe353d2b59be6fd27",
+    "slideLayout37": "32e7408e05e1eefec9c29ce9c1dc586c9a77e3cf273393d1743130e57299c9d6",
+    "slideLayout38": "18d87aaa1ec330a054169b0e9adc0249dd24f58c716c12c308f1a3def9185e3f",
+    "slideLayout39": "ed618ad72e97807372d0b1c8e3badbfd1460d7c1281c3f0a4e1e3957d0247f54",
+    "slideLayout4": "b58f837e8f92f37adee1e90b60b02975fe1213211dedc60713b6e72ceefea27f",
+    "slideLayout40": "2b879f27e019af4de4ad67b0e41286f5fa1d9fcc8704f73d3b26e658a62f3a67",
+    "slideLayout41": "4726e80987e9589d3a940fa4d3286ceff6e2437f5cf7433aa2f4ec14f5b5da0c",
+    "slideLayout42": "e64cc3d6ca3bf766f3cf510e0a49fe928e7425c9ba3f063948a53bd28f9f8229",
+    "slideLayout43": "27b945b9af554fdee46f1da78abb768ff32d68c2e7230a1874dce0476d96e330",
+    "slideLayout44": "ce6fa816e03e4cdb072e756c89bb26cdbe75bb02eebd5a3dcc6bca87d5841ace",
+    "slideLayout45": "82651d63f960debc4ec2592e69b158dd58aa6d68d0b8eacfab030ba56c0ef6d4",
+    "slideLayout46": "ec14105f8ca09cad9be916fff1656c36333a90b8af7a7b021c88d016d1a39a48",
+    "slideLayout47": "ed446905d7b248e6b6ff15b13466f78eaac3e22bdee88d5040775b3b360f770b",
+    "slideLayout48": "34a4c6f6cdf29fc707138dfbe7be0df3691d2db50b5ab8ae9acbf22b4b05775c",
+    "slideLayout49": "20ef3167f9d7b54d292daeef3ea8fc46d813bbe1afe9affd3529459c7be3f47e",
+    "slideLayout5": "6693b74b88b749aae8bc998a96a9f78596510fc83c38014bcf385c9399a1a61f",
+    "slideLayout50": "e297f30c96266d55916a43465caea52e2a07e9c3a831b1cd0b831625e2194162",
+    "slideLayout51": "446a752add01243a5e08c8a05bac822ca1e0e4b0e717cc48c550a4d9d7cc5523",
+    "slideLayout52": "44733768c28fe172873ea1a6a7939d8989a3cd9280aa4ab1a3eaaa32b0b75fee",
+    "slideLayout6": "454017a079c7c455d79e24782c77296d65ae47768c836365f28ff333f748bc56",
+    "slideLayout7": "09f1cd88981ad84854f6634b81019e97078b5bd1fbb57655566b899984039f67",
+    "slideLayout8": "d1dce24406152f792816cea6ebf2e7492344040c16307e1f455e0834dd367471",
+    "slideLayout9": "a20973cd14587e9670b87653588a22c108efb6927350e7ebfcd5b990aa7df4a2"
+  },
+  "source_content": {
+    "slideLayout1": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Title Slide",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "subtitle",
+        "Type": "text",
+        "Value": "Subtitle placeholder",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout10": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Short Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout11": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout12": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Right Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout13": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Inset",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout14": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Side Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout15": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Two Content Equal",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout16": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Two Content Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout17": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Two Content Sidebar",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout18": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Three Content",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_3",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout19": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Picture and Content",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout2": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "One Content",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout20": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content and Picture",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout21": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Title Only Short",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout22": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Quote Card",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout23": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Section",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "Section Number",
+        "Type": "text",
+        "Value": "01",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout24": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Title Slide",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "subtitle",
+        "Type": "text",
+        "Value": "Subtitle placeholder",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout25": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Wide Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout26": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Tall Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout27": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Short Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout28": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout29": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Right Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout3": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Two Content",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout30": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Inset",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout31": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Ink Content Side Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout32": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Section",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "Section Number",
+        "Type": "text",
+        "Value": "01",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout33": null,
+    "slideLayout34": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Signal Title Slide",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "subtitle",
+        "Type": "text",
+        "Value": "Subtitle placeholder",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout35": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Signal Content Wide Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout36": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Signal Content Tall Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout37": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Signal Content Short Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout38": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Signal Content Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout39": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Signal Content Right Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout4": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Section",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "Section Number",
+        "Type": "text",
+        "Value": "01",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout40": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Section",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "Section Number",
+        "Type": "text",
+        "Value": "01",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout41": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Title Slide",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "subtitle",
+        "Type": "text",
+        "Value": "Subtitle placeholder",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout42": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Wide Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout43": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Tall Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout44": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Short Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout45": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout46": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Right Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout47": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Inset",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout48": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Content Side Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout49": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Two Content Equal",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout5": null,
+    "slideLayout50": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Two Content Narrow",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body_2",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout51": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Section",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "Section Number",
+        "Type": "text",
+        "Value": "01",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout52": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Slate Closing",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "subtitle",
+        "Type": "text",
+        "Value": "Subtitle placeholder",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout6": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Blank + Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout7": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Closing",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "subtitle",
+        "Type": "text",
+        "Value": "Subtitle placeholder",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout8": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Wide Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ],
+    "slideLayout9": [
+      {
+        "Heading": "",
+        "PlaceholderID": "title",
+        "Type": "text",
+        "Value": "Content Tall Title",
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      },
+      {
+        "Heading": "",
+        "PlaceholderID": "body",
+        "Type": "bullets",
+        "Value": [
+          "First bullet point",
+          "Second bullet point",
+          "Third bullet point"
+        ],
+        "FontSize": 0,
+        "ParagraphSpace": 0,
+        "VerticalAlign": "",
+        "TextColor": "",
+        "Link": null,
+        "ColumnHeader": false
+      }
+    ]
+  }
+}

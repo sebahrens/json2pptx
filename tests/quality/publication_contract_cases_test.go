@@ -61,6 +61,8 @@ func TestPublicationContractRejectsFalseApprovals(t *testing.T) {
 		t.Fatal("second helper must fail")
 	}
 	input := "tests/quality/fixtures/dense-table-16x6.json"
+	expectedSourceRefusals[input] = denseTableRefusal
+	t.Cleanup(func() { delete(expectedSourceRefusals, input) })
 	source, err := os.ReadFile(filepath.Join(findProjectRoot(t), filepath.FromSlash(input)))
 	if err != nil {
 		t.Fatal(err)

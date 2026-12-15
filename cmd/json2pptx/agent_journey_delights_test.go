@@ -383,8 +383,10 @@ func delightTemplateNames(t *testing.T) {
 		} `json:"templates"`
 	}
 	structuredInto(t, res.StructuredContent, &listing)
-	if len(listing.Templates) < 9 {
-		t.Fatalf("%d templates listed, want the 9 shipped", len(listing.Templates))
+	// The shipped set was cut to the five designer-grade templates (owner
+	// decision of 2026-12-15); the listing must carry every embedded one.
+	if want := len(embeddedTemplateNames()); len(listing.Templates) < want {
+		t.Fatalf("%d templates listed, want the %d shipped", len(listing.Templates), want)
 	}
 	for _, tpl := range listing.Templates {
 		if tpl.Name == "" || tpl.TitleFont == "" || tpl.BodyFont == "" {
