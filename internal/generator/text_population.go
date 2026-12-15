@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/textfit"
 )
 
 // populateShapeText sets text content in a shape based on the content item type.
@@ -264,7 +265,9 @@ func fitSectionTitle(shape *shapeXML, text string, isTitle bool) {
 	// The shipped divider layouts reserve the other column for a large section
 	// number. When the full heading fits at the 32pt readability floor, keep it
 	// on one line so LibreOffice does not shift that adjacent number off-slide.
-	if singleLine := maxFontForSingleLineFit(text, widthEMU); singleLine >= 3200 && singleLine < safeMax {
+	// A heading that measures one line at the layout's size keeps that size: the
+	// cap is for a heading that would wrap (go-slide-creator-tru6j).
+	if singleLine := maxFontForSingleLineFit(text, widthEMU); singleLine >= 3200 && singleLine < safeMax && !sectionTitleFitsOneLine(shape, text, widthEMU, fontSizeHPt) {
 		safeMax = singleLine
 	}
 	if isTitle && safeMax < SectionTitleMinHPt {
@@ -279,6 +282,14 @@ func fitSectionTitle(shape *shapeXML, text string, isTitle bool) {
 		slog.Int("capped_hpt", safeMax),
 		slog.Int64("width_emu", widthEMU))
 	capLstStyleFontSize(shape, safeMax)
+}
+
+// sectionTitleFitsOneLine reports whether text sets on one line at fontSizeHPt
+// in the shape's width, measured: the single-line cap below is a character-count
+// estimate and must not shrink a heading that really fits the layout's size.
+func sectionTitleFitsOneLine(shape *shapeXML, text string, widthEMU int64, fontSizeHPt int) bool {
+	m, err := textfit.MeasureRun(text, extractFontNameFromShape(shape), float64(fontSizeHPt)/100, widthEMU-2*91440, 0)
+	return err == nil && m.Lines == 1
 }
 
 // setTitleSlideTitle replaces the text in a title slide's title/ctrTitle or
