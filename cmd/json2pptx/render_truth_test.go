@@ -37,7 +37,7 @@ import (
 // It needs LibreOffice and the template's faces, takes about a minute per
 // template, and so runs only where it is asked for:
 //
-//	RENDER_TRUTH_TEMPLATES="midnight-blue forest-green" go test ./cmd/json2pptx -run TestRenderTruthExemplars -count=1 -v
+//	RENDER_TRUTH_TEMPLATES="midnight-blue" go test ./cmd/json2pptx -run TestRenderTruthExemplars -count=1 -v
 //
 // CI's render-integration job runs it on the Calibri templates, which
 // LibreOffice draws in the metric-compatible Carlito (fonts-crosextra-carlito).
