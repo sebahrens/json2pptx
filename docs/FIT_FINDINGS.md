@@ -4239,6 +4239,7 @@ Three or more consecutive slides are content-dense.
 - **Severity:** review
 - **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent heavy-density slides, which fatigues the audience. The message and evidence.run name the slides of the run; evidence.insert_before is the slide to break it in front of (the run's third). Promoted to an error under strict validation.
 - **Action:** Insert a lighter slide (a section divider, a single statistic, or a pull quote) before the slide evidence.insert_before names, or move a lighter slide there. Split a dense slide's content across two slides so each carries less.
+- **Evidence sequences:** a run whose slides are all evidence (tables, charts, regions), the last possibly the recommendation they support, is one argument: the message says to keep the order and lighten the heaviest exhibit, and carries no `evidence.insert_before`. A table of at most 20 cells (header included) counts as a medium slide, not a heavy one (go-slide-creator-3o5om).
 
 ### `SEMANTIC_RHYTHM_MONOTONY`
 
