@@ -337,7 +337,12 @@ func setTitleSlideTitle(shape *shapeXML, placeholderID string, value interface{}
 		if fontSizeHPt == 0 {
 			fontSizeHPt = 2400 // 24pt typical subtitle default
 		}
-		truncated := truncateTextToMaxLines(text, widthEMU, fontSizeHPt, themeFontName)
+		// The autofit pass below shrinks the subtitle down to its floor, so cut
+		// words only when the text would not fit the line budget even there;
+		// an ellipsis on a subtitle that autofit could have drawn in full is
+		// silent content loss (go-slide-creator-ssrus).
+		floorHPt := fontSizeHPt * textfit.DefaultMinFontScalePct / 100
+		truncated := truncateTextToMaxLines(text, widthEMU, floorHPt, themeFontName)
 		if truncated != text {
 			slog.Info("truncated long title-slide subtitle to fit max lines",
 				slog.String("placeholder", placeholderID),
