@@ -92,7 +92,7 @@ words, stock label, no verb/number, or `topic_label`: a ≤4-word label over a
 `takeaway`; `fix.params.reason`) is advice
 (`max_topic_title_pct`, default 0, scores it); `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 `CLOSING_WITHOUT_NEXT_STEPS` ("Thank you" closer, no ask) → require_storyline.
-`SLIDE_TEXT_DENSE` (>6 bullets, >80 words) and an 80-word `BODY_TOO_LONG` cost score, never block.
+`SLIDE_TEXT_DENSE` (>6 bullets, >80 words), 80-word `BODY_TOO_LONG` cost score, never block.
 
 On raw decks, `propose_repairs` turns findings into executable `directives`
 and `advisory[]`. The
