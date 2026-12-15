@@ -46,12 +46,31 @@ func renderReviewFixture(t *testing.T) (string, string, []string) {
 	return out, art.SHA256, imgs
 }
 
+// isolateShownImages swaps the package-global shownImages registry for an empty
+// one for the duration of the test. The fixture deck is deterministic up to a
+// timestamp, so tests rendering in the same second share an artifact sha256 and
+// images recorded by one test would otherwise verify in another.
+func isolateShownImages(t *testing.T) {
+	t.Helper()
+	m := &shownImages
+	m.mu.Lock()
+	prevEntries, prevOrder := m.entries, m.order
+	m.entries, m.order = map[string]map[int][]string{}, nil
+	m.mu.Unlock()
+	t.Cleanup(func() {
+		m.mu.Lock()
+		m.entries, m.order = prevEntries, prevOrder
+		m.mu.Unlock()
+	})
+}
+
 // stubRenderCache makes verifyReviewImages see imgs as this artifact's own
 // rendered slides: index i renders to the bytes of imgs[i]. Real verification
 // reads the render cache, which needs LibreOffice to populate — the seam keeps
 // these tests hermetic (go-slide-creator-jltp).
 func stubRenderCache(t *testing.T, imgs []string) {
 	t.Helper()
+	isolateShownImages(t)
 	byIndex := map[int][]string{}
 	for i, p := range imgs {
 		data, err := os.ReadFile(p)
@@ -66,6 +85,7 @@ func stubRenderCache(t *testing.T, imgs []string) {
 // stubRenderCacheHashes installs an explicit index→hashes render set.
 func stubRenderCacheHashes(t *testing.T, byIndex map[int][]string) {
 	t.Helper()
+	isolateShownImages(t)
 	prev := cachedSlideHashes
 	cachedSlideHashes = func(string) map[int][]string { return byIndex }
 	t.Cleanup(func() { cachedSlideHashes = prev })
