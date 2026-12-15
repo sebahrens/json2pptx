@@ -465,7 +465,7 @@ func TestStatementLayoutsAreStillRare(t *testing.T) {
 		}
 		_ = reader.Close()
 	}
-	if len(found) != 1 {
-		t.Errorf("statement layouts with a measurable body = %v; the exemption was justified by measuring the single known case, so re-measure before widening", found)
+	if len(found) != 0 {
+		t.Errorf("statement layouts with a measurable body = %v; the exemption was justified by measuring a single case that no shipped template has any more, so re-measure before relying on it", found)
 	}
 }

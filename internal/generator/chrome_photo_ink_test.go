@@ -62,9 +62,9 @@ func encodePNG(t *testing.T, dir, name string, img image.Image) string {
 // go-slide-creator-ruub9: a picture under the footer no longer costs the slide
 // its footer and page number when a text colour reads on its pixels.
 func TestChromeOverPhotoIsDrawnWhenAnInkClearsThePixels(t *testing.T) {
-	footer := &FooterConfig{Enabled: true, LeftText: "Acme Corp | Strictly Confidential"}
+	footer := &FooterConfig{Enabled: true, LeftText: "Strictly Confidential"}
 	slideOn := func(img string) ([]byte, bool) {
-		result, slide := generateImageDeck(t, "studio-rail", footer, []SlideSpec{{LayoutID: "slideLayout22", Content: []ContentItem{
+		result, slide := generateImageDeck(t, "harbor-artwork", footer, []SlideSpec{{LayoutID: "slideLayout24", Content: []ContentItem{
 			{PlaceholderID: "title", Type: ContentText, Value: "Full-bleed photo"},
 			{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: img, Alt: "photo"}},
 		}}})
@@ -101,6 +101,15 @@ func TestChromeOverPhotoIsDrawnWhenAnInkClearsThePixels(t *testing.T) {
 func inkOf(t *testing.T, slide []byte) string {
 	t.Helper()
 	sp := shapeNamed(string(slide), "Footer Left")
+	if sp == "" {
+		// A layout that declares a footer placeholder is filled in place: the
+		// shape carrying the footer text is the footer.
+		for _, part := range strings.Split(string(slide), "<p:sp>") {
+			if strings.Contains(part, "Strictly Confidential") {
+				sp = part
+			}
+		}
+	}
 	i := strings.Index(sp, "<a:solidFill>")
 	if i < 0 {
 		t.Fatalf("footer-left carries no fill:\n%s", sp)

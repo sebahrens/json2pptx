@@ -42,12 +42,12 @@ func darkProbeParts(t *testing.T, pptx string) map[string]string {
 
 // The dark-page colour rules (go-slide-creator-0q0io) must leave every shipped
 // template byte-identical: the probe deck (one slide of each of the 57 kinds)
-// is rendered on each of the twelve embedded templates with the rules off
+// is rendered on each of the five embedded templates with the rules off
 // (JSON2PPTX_DARK_PAGE=off) and on, and every slide part must match.
 func TestDarkPageRulesLeaveShippedTemplatesByteIdentical(t *testing.T) {
 	entries, err := fs.Glob(templates.Embedded, "*.pptx")
-	if err != nil || len(entries) != 12 {
-		t.Fatalf("want the twelve embedded templates, got %v (%v)", entries, err)
+	if err != nil || len(entries) != 5 {
+		t.Fatalf("want the five embedded templates, got %v (%v)", entries, err)
 	}
 	spec, err := filepath.Abs("testdata/dark_page_probe.yaml")
 	if err != nil {
