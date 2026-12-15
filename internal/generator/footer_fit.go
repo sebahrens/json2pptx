@@ -43,6 +43,9 @@ type footerLineBox struct {
 	// fontName is the body font of the slide's layout theme (go-slide-creator-m6wue);
 	// empty measures in the deck font resolveFooterLine is given.
 	fontName string
+	// dateless measures the line without its date: the slide's layout has a
+	// date placeholder of its own, so the date is not part of the line.
+	dateless bool
 }
 
 // footerLineOutcome is one way the line fell short of the full line, and the
@@ -168,8 +171,15 @@ func resolveFooterLine(cfg *FooterConfig, boxes []footerLineBox, fontName string
 		return fit
 	}
 	last := len(cfg.LeftFallbacks)
-	fitsAt := func(level int, b footerLineBox) bool {
+	lineAt := func(level int, b footerLineBox) string {
 		text := cfg.leftTextAt(level, b.slideIndex)
+		if b.dateless {
+			text = leftLineWithoutDate(text, cfg.DateText)
+		}
+		return text
+	}
+	fitsAt := func(level int, b footerLineBox) bool {
+		text := lineAt(level, b)
 		m := measureFor(b)
 		return text == "" || m == nil || m(text, b.widthEMU, footerMinFontSize)
 	}
@@ -198,7 +208,7 @@ func resolveFooterLine(cfg *FooterConfig, boxes []footerLineBox, fontName string
 		if level > slotLevel[b.widthEMU] {
 			slotLevel[b.widthEMU] = level
 		}
-		full := cfg.leftTextAt(0, b.slideIndex)
+		full := lineAt(0, b)
 		n := fittingRunes(full, b.widthEMU, fits)
 		if tight, seen := slotTight[b.widthEMU]; !seen || n < tight.maxChars {
 			slotTight[b.widthEMU] = slotBudget{line: full, maxChars: n}
@@ -362,6 +372,16 @@ func (ctx *singlePassContext) resolveFooterLineForDeck() {
 		if spec.SkipFooter || cfg.LeftTextFor(i) == "" {
 			continue
 		}
+		// A layout with its own footer placeholders is filled where the
+		// designer put them: its footer text is measured against the footer
+		// placeholder, without the date a date placeholder carries. A layout
+		// without any draws nothing.
+		if ctx.footerOwnsPlaceholders(spec.LayoutID) {
+			if width, dateless, ok := ctx.filledFooterBox(spec.LayoutID); ok {
+				boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: width, fontName: ctx.themeForLayout(spec.LayoutID).bodyFont, dateless: dateless})
+			}
+			continue
+		}
 		positions := alignFooterWithInsetContent(ctx.getFooterPositionsForLayout(spec.LayoutID), ctx.chromeFrameForLayout(spec.LayoutID, "", false))
 		if len(positions) == 0 {
 			continue
@@ -426,6 +446,16 @@ func PredictFooterTruncation(in FooterLineInput) []patterns.FitFinding {
 		var positions map[string]*transformXML
 		var obstacles []footerObstacle
 		if probe.holdsLayout(s.LayoutID) {
+			if probe.footerOwnsPlaceholders(s.LayoutID) {
+				if width, dateless, ok := probe.filledFooterBox(s.LayoutID); ok {
+					font := s.FontName
+					if font == "" {
+						font = in.FontName
+					}
+					boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: width, fontName: font, dateless: dateless})
+				}
+				continue
+			}
 			positions = probe.getFooterPositionsForLayout(s.LayoutID)
 			obstacles = probe.footerObstaclesForLayout(s.LayoutID)
 		} else {

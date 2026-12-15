@@ -240,11 +240,12 @@ func TestChromeTruncatedPreflightMatchesRender(t *testing.T) {
 	}
 }
 
-// footerLeftLine returns the text of a slide's "Footer Left" shape, "" when it
-// has none.
+// footerLeftLine returns the text of a slide's "Footer Left" shape, or of the
+// footer placeholder a layout that declares one has filled; "" when it has
+// neither.
 func footerLeftLine(xml string) string {
 	for _, chunk := range strings.Split(xml, "<p:sp>") {
-		if !strings.Contains(chunk, `name="Footer Left"`) {
+		if !strings.Contains(chunk, `name="Footer Left"`) && !strings.Contains(chunk, `<p:ph type="ftr"`) {
 			continue
 		}
 		var text strings.Builder

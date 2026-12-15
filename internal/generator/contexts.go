@@ -72,6 +72,9 @@ type SlideContext struct {
 	logoZones               map[string]*LogoZone                          // per-layout logo zones (key = layout basename, e.g. "slideLayout1"); nil if no logos detected
 	footerConfig            *FooterConfig                                 // Footer configuration (nil = disabled)
 	footerLineResolved      bool                                          // resolveFooterLineForDeck has run
+	footerPlacementCache    map[string]footerPlacement                    // layoutID -> how its footer chrome is produced
+	masterDeclaresFooters   map[string]bool                               // masterPath -> some layout on it declares a footer placeholder
+	footerPlaceholderRefs   map[int][]footerPlaceholderRef                // slideNum -> footer placeholders the slide carries from a filling layout
 	footerPositionsByLayout map[string]map[string]*transformXML           // layoutID -> ("dt"/"ftr"/"sldNum" -> position)
 	footerObstaclesByLayout map[string][]footerObstacle                   // layoutID -> inherited visible artwork
 	slideBgMedia            map[int]mediaRel                              // slideNum -> background image media relationship

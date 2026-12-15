@@ -1881,13 +1881,35 @@ func collectChromeContrastFindings(input *PresentationInput, layouts []types.Lay
 		if input.Chrome != nil {
 			applyChromeSkip(specs, input.Chrome, layouts)
 		}
+		// One verdict per layout: it reads the template file.
+		type layoutVerdict struct {
+			swap *generator.ContrastSwap
+			ok   bool
+		}
+		verdicts := map[string]layoutVerdict{}
 		for si, layout := range predictedLayouts {
-			if layout == nil || specs[si].SkipFooter || layout.ChromeBackgroundRef == "" {
+			if layout == nil || specs[si].SkipFooter {
 				continue
 			}
-			bg := template.ResolveBackgroundRefHexWithMods(layout.ChromeBackgroundRef, layout.ChromeBackgroundMods, themeColors)
-			fg := template.ResolveBackgroundRefHex(layout.ChromeTextRef, themeColors)
-			if swap := generator.PredictChromeContrast(bg, fg, themeColors, si); swap != nil {
+			v, seen := verdicts[layout.ID]
+			if !seen {
+				v.swap, v.ok = generator.PredictLayoutChromeContrast(layout, themeColors)
+				verdicts[layout.ID] = v
+			}
+			var swap *generator.ContrastSwap
+			if v.ok {
+				// Decided against the band behind the footer slot, as generation does.
+				if v.swap != nil {
+					s := *v.swap
+					s.SlideIndex, s.Path = si, slidepath.SlideField(si, "chrome")
+					swap = &s
+				}
+			} else if layout.ChromeBackgroundRef != "" {
+				bg := template.ResolveBackgroundRefHexWithMods(layout.ChromeBackgroundRef, layout.ChromeBackgroundMods, themeColors)
+				fg := template.ResolveBackgroundRefHex(layout.ChromeTextRef, themeColors)
+				swap = generator.PredictChromeContrast(bg, fg, themeColors, si)
+			}
+			if swap != nil {
 				findings = append(findings, generator.CompiledGridSwapFinding(*swap, swap.Path, "", "chrome", themeColors))
 			}
 		}

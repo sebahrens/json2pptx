@@ -1,0 +1,341 @@
+package generator
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/pptx"
+)
+
+// Layout footer placeholders (go-slide-creator-2ot9x).
+//
+// PowerPoint shows a footer, a date or a slide number on a slide only when the
+// slide carries the placeholder, and a slide can carry it only when its layout
+// declares it. A designer who leaves them off a cover, a section divider or an
+// art layout has decided that slide has no footer chrome. The engine therefore
+// follows the layout:
+//
+//   - a layout that declares ftr / dt / sldNum placeholders gets exactly those
+//     filled, each with its own content (footer text, date, slide-number
+//     field), and inherits their position and type from the layout;
+//   - a layout that declares none while other layouts on its master do draws
+//     no footer chrome at all;
+//   - a template none of whose layouts on a master declares the placeholders
+//     (the authoring tool simply left them off) falls back to the
+//     engine-drawn footer at the master's footer slots, as before.
+
+// footerMode says how a layout's footer chrome is produced.
+type footerMode int
+
+const (
+	// footerModeEngine draws the engine's own footer boxes at the master's
+	// slots: the template never declared the placeholders on any layout.
+	footerModeEngine footerMode = iota
+	// footerModeFill fills the footer placeholders the layout declares.
+	footerModeFill
+	// footerModeNone draws nothing: the layout deliberately has no footer.
+	footerModeNone
+)
+
+// footerPlaceholderRef is a footer placeholder a slide carries from its layout.
+type footerPlaceholderRef struct {
+	typ  string // dt, ftr or sldNum
+	idx  *int
+	name string
+}
+
+// footerPlacement is the resolved footer mode of a layout and, in fill mode,
+// the placeholder types that are filled (a type the layout declares but its
+// <p:hf> switches off is not listed).
+type footerPlacement struct {
+	mode   footerMode
+	filled map[string]bool
+}
+
+// layoutFooterPlaceholderTypes lists the footer placeholder types a layout
+// part declares.
+func layoutFooterPlaceholderTypes(layoutData []byte) map[string]bool {
+	out := map[string]bool{}
+	for _, sp := range pptx.ShapeElementRE.FindAll(layoutData, -1) {
+		if m := regexFooterPH.FindSubmatch(sp); m != nil {
+			out[string(m[1])] = true
+		}
+	}
+	return out
+}
+
+// footerPlacementForLayout resolves a layout's footer mode, cached per layout.
+func (ctx *singlePassContext) footerPlacementForLayout(layoutID string) footerPlacement {
+	if p, ok := ctx.footerPlacementCache[layoutID]; ok {
+		return p
+	}
+	p := ctx.resolveFooterPlacement(layoutID)
+	if ctx.footerPlacementCache == nil {
+		ctx.footerPlacementCache = map[string]footerPlacement{}
+	}
+	ctx.footerPlacementCache[layoutID] = p
+	return p
+}
+
+func (ctx *singlePassContext) resolveFooterPlacement(layoutID string) footerPlacement {
+	layoutData, err := ctx.readFileWithSyntheticFallback(fmt.Sprintf(PatternSlideLayoutXML, layoutID))
+	if err != nil {
+		return footerPlacement{mode: footerModeEngine}
+	}
+	declared := layoutFooterPlaceholderTypes(layoutData)
+	if len(declared) == 0 {
+		if ctx.masterLayoutsDeclareFooters(ctx.masterPathForLayout(layoutID)) {
+			return footerPlacement{mode: footerModeNone}
+		}
+		return footerPlacement{mode: footerModeEngine}
+	}
+	hidePageNumber, hideLeftFooter := footerHiddenByLayout(layoutData)
+	if hidePageNumber || artworkDrawsPageNumber(layoutData) {
+		delete(declared, "sldNum")
+	}
+	if hideLeftFooter {
+		delete(declared, "dt")
+		delete(declared, "ftr")
+	}
+	return footerPlacement{mode: footerModeFill, filled: declared}
+}
+
+// masterLayoutsDeclareFooters reports whether any layout on the master
+// declares a footer placeholder: a template that does so for some layouts and
+// not others chose which slides carry chrome.
+func (ctx *singlePassContext) masterLayoutsDeclareFooters(masterPath string) bool {
+	if masterPath == "" {
+		return false
+	}
+	if v, ok := ctx.masterDeclaresFooters[masterPath]; ok {
+		return v
+	}
+	found := false
+	for name := range ctx.templateIndex {
+		if !strings.HasPrefix(name, "ppt/slideLayouts/slideLayout") || !strings.HasSuffix(name, ".xml") {
+			continue
+		}
+		id := strings.TrimSuffix(strings.TrimPrefix(name, "ppt/slideLayouts/"), ".xml")
+		if ctx.masterPathForLayout(id) != masterPath {
+			continue
+		}
+		data, err := ctx.readFileWithSyntheticFallback(name)
+		if err == nil && len(layoutFooterPlaceholderTypes(data)) > 0 {
+			found = true
+			break
+		}
+	}
+	if ctx.masterDeclaresFooters == nil {
+		ctx.masterDeclaresFooters = map[string]bool{}
+	}
+	ctx.masterDeclaresFooters[masterPath] = found
+	return found
+}
+
+// footerOwnsPlaceholders reports whether the layout's footer chrome is the
+// layout's own placeholders (filled) or nothing, so the engine draws no boxes.
+func (ctx *singlePassContext) footerOwnsPlaceholders(layoutID string) bool {
+	return ctx.footerPlacementForLayout(layoutID).mode != footerModeEngine
+}
+
+// filledFooterBox is the box the footer text of a filling layout is drawn
+// into: its footer placeholder. dateless reports that the layout's date
+// placeholder carries the date, so the line is measured without it. ok is
+// false when the layout fills no footer placeholder.
+func (ctx *singlePassContext) filledFooterBox(layoutID string) (widthEMU int64, dateless, ok bool) {
+	placement := ctx.footerPlacementForLayout(layoutID)
+	if placement.mode != footerModeFill || !placement.filled["ftr"] {
+		return 0, false, false
+	}
+	ftr := ctx.getFooterPositionsForLayout(layoutID)["type:ftr"]
+	if ftr == nil || ftr.Extent.CX <= 0 {
+		return 0, false, false
+	}
+	return ftr.Extent.CX, placement.filled["dt"], true
+}
+
+// leftLineWithoutDate is the footer line with the date segment removed: the
+// line "Client | Date" becomes "Client". A line that does not carry the date
+// is returned unchanged.
+func leftLineWithoutDate(line, date string) string {
+	if date == "" || line == "" {
+		return line
+	}
+	if line == date {
+		return ""
+	}
+	for _, sep := range []string{" | ", " — "} {
+		if strings.HasSuffix(line, sep+date) {
+			return strings.TrimSuffix(line, sep+date)
+		}
+		if i := strings.Index(line, sep+date+" | "); i >= 0 {
+			return line[:i] + " | " + line[i+len(sep+date+" | "):]
+		}
+	}
+	if strings.HasPrefix(line, date+" | ") {
+		return strings.TrimPrefix(line, date+" | ")
+	}
+	return line
+}
+
+// footerPlaceholderRefsOf lists the footer placeholders a slide carries.
+func footerPlaceholderRefsOf(slide *slideXML) []footerPlaceholderRef {
+	var refs []footerPlaceholderRef
+	for _, shape := range slide.CommonSlideData.ShapeTree.Shapes {
+		ph := shape.NonVisualProperties.NvPr.Placeholder
+		if ph == nil || !footerPlaceholderTypes[ph.Type] {
+			continue
+		}
+		refs = append(refs, footerPlaceholderRef{typ: ph.Type, idx: ph.Index, name: shape.NonVisualProperties.ConnectionNonVisual.Name})
+	}
+	return refs
+}
+
+// footerTextFit fits a footer line to its placeholder: the text to write and,
+// when the placeholder's own size does not fit it, the smaller size in
+// hundredths of a point (0 keeps the inherited size).
+type footerTextFit func(line string) (text string, size int)
+
+// footerPlaceholderContent is the paragraph body of one footer placeholder, ""
+// when the slide has nothing to put there. The runs carry only the language:
+// size, colour, alignment and font are the layout's (the placeholder
+// inherits them).
+func footerPlaceholderContent(typ string, cfg *FooterConfig, hasDate bool, slideIndex int, fit footerTextFit) string {
+	const rPr = `<a:rPr lang="en-US" dirty="0"/>`
+	run := func(text string) string {
+		return `<a:r>` + rPr + `<a:t>` + escapeXMLText(text) + `</a:t></a:r>`
+	}
+	field := `<a:fld id="` + slideNumFieldID + `" type="slidenum">` + rPr + `<a:t>` + "‹#›" + `</a:t></a:fld>`
+	switch typ {
+	case "ftr":
+		line := cfg.LeftTextFor(slideIndex)
+		if hasDate {
+			line = leftLineWithoutDate(line, cfg.DateText)
+		}
+		if line == "" {
+			return ""
+		}
+		if fit != nil {
+			// Last resort of the footer fit: a line the placeholder cannot
+			// hold on one line at its own size shrinks to the footer floor,
+			// then is cut.
+			text, size := fit(line)
+			if size > 0 {
+				return `<a:r><a:rPr lang="en-US" sz="` + strconv.Itoa(size) + `" dirty="0"/><a:t>` + escapeXMLText(text) + `</a:t></a:r>`
+			}
+			line = text
+		}
+		return run(line)
+	case "dt":
+		if cfg.DateText == "" {
+			return ""
+		}
+		return run(cfg.DateText)
+	case "sldNum":
+		if cfg.pageNumberHiddenFor(slideIndex) {
+			return ""
+		}
+		if label := cfg.PageLabelFor(slideIndex); label != "" {
+			return run(literalPageNumberText(cfg.PageNumberFormat, label))
+		}
+		if cfg.PageNumberFormat == "" {
+			return field
+		}
+		var b strings.Builder
+		for _, r := range buildPageNumberRuns(cfg.PageNumberFormat, cfg.TotalSlides, 0, "", footerInk{}) {
+			if r.FieldType != "" {
+				b.WriteString(field)
+			} else {
+				b.WriteString(run(r.Text))
+			}
+		}
+		return b.String()
+	}
+	return ""
+}
+
+// footerTextFitFor fits a line to the layout's footer placeholder, or nil when
+// there is no box to measure.
+func (ctx *singlePassContext) footerTextFitFor(layoutID string) footerTextFit {
+	ftr := ctx.getFooterPositionsForLayout(layoutID)["type:ftr"]
+	if ftr == nil || ftr.Extent.CX <= 0 {
+		return nil
+	}
+	font := ctx.themeForLayout(layoutID).bodyFont
+	start := ftr.footerSize()
+	return func(line string) (string, int) {
+		text, size := fitFooterTextFrom(line, ftr.Extent.CX, font, start)
+		if size == start {
+			return text, 0
+		}
+		return text, size
+	}
+}
+
+// footerPlaceholderShape is the slide's own <p:sp> for a footer placeholder:
+// it names the layout's placeholder (type and idx) and nothing else, so its
+// position, size and text style are inherited from the layout.
+func footerPlaceholderShape(id uint32, ref footerPlaceholderRef, content string) string {
+	idx := ""
+	if ref.idx != nil {
+		idx = fmt.Sprintf(` idx="%d"`, *ref.idx)
+	}
+	name := ref.name
+	if name == "" {
+		name = "Footer Placeholder"
+	}
+	return fmt.Sprintf(`<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="%s"%s/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p>%s</a:p></p:txBody></p:sp>`,
+		id, escapeXMLAttrValue(name), ref.typ, idx, content)
+}
+
+// insertFooterPlaceholders writes the filled footer placeholders of a slide
+// whose layout declares them. Types the layout does not declare, or whose
+// content is empty, are left out: PowerPoint shows nothing for them either.
+func (ctx *singlePassContext) insertFooterPlaceholders(slideNum int, slideData []byte) []byte {
+	refs := ctx.footerPlaceholderRefs[slideNum]
+	if len(refs) == 0 || ctx.footerConfig == nil {
+		return slideData
+	}
+	layoutID := ""
+	if spec, ok := ctx.slideContentMap[slideNum]; ok {
+		layoutID = spec.LayoutID
+	}
+	placement := ctx.footerPlacementForLayout(layoutID)
+	slideIndex := slideNum - ctx.calculateStartingSlideNum()
+	hasDate := false
+	for _, r := range refs {
+		hasDate = hasDate || (r.typ == "dt" && placement.filled["dt"])
+	}
+	cfg := ctx.footerWithoutLayoutDuplicate(layoutID, slideIndex)
+	if line := cfg.LeftTextFor(slideIndex); !placement.filled["ftr"] && line != "" {
+		if placement.filled["dt"] {
+			line = leftLineWithoutDate(line, cfg.DateText)
+		}
+		if line != "" {
+			ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: layout %s declares no footer placeholder: the footer text is not drawn on it", slideNum, layoutID))
+		}
+	}
+	nextID := findMaxShapeID(slideData) + 1
+	var shapes []string
+	for _, ref := range refs {
+		if !placement.filled[ref.typ] {
+			continue
+		}
+		content := footerPlaceholderContent(ref.typ, cfg, hasDate, slideIndex, ctx.footerTextFitFor(layoutID))
+		if content == "" {
+			continue
+		}
+		shapes = append(shapes, footerPlaceholderShape(nextID, ref, content))
+		nextID++
+	}
+	if len(shapes) == 0 {
+		return slideData
+	}
+	out, err := pptx.InsertIntoSpTree(slideData, []byte(strings.Join(shapes, "\n")), pptx.InsertAtEnd)
+	if err != nil {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("failed to insert footer placeholders for slide %d: %v", slideNum, err))
+		return slideData
+	}
+	return out
+}

@@ -26,8 +26,13 @@ import (
 //   - Center: auto-populated with each slide's title text
 //   - Right: auto-incremented slide number
 type FooterConfig struct {
-	Enabled          bool   // Master switch — when false, no footers are injected
-	LeftText         string // Left footer text (e.g., "Acme Corp | Confidential")
+	Enabled  bool   // Master switch — when false, no footers are injected
+	LeftText string // Left footer text (e.g., "Acme Corp | Confidential")
+	// DateText is the date the left line already carries (chrome.footer_date).
+	// A layout that declares its own date placeholder gets it there, apart
+	// from the footer text, and the line is written without it; a layout with
+	// no date placeholder keeps the date inside the line.
+	DateText         string
 	PageNumberFormat string // Slide number format (e.g., "{current} / {total}"); empty = plain slide number field
 	// HidePageNumber suppresses the slide number while keeping the left
 	// footer text. It is separate from PageNumberFormat because "" already
