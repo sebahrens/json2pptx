@@ -113,7 +113,7 @@ func computeQualityScoreWithLayouts(slides []SlideInput, warnings []string, layo
 					// fallback, so an unmeasurable title scores clean rather than
 					// against a number nothing renders (go-slide-creator-jcph).
 					if text, isText := resolved.(string); isText {
-						m := measureTitleInPlaceholder(text, authoredTitlePlaceholder(titlePlaceholderIn(predictedLayouts[i], item.PlaceholderID), &item), isSectionSlideInput(slide, layouts))
+						m := measureTitleInLayout(text, authoredTitlePlaceholder(titlePlaceholderIn(predictedLayouts[i], item.PlaceholderID), &item), predictedLayouts[i], isSectionSlideInput(slide, layouts))
 						if m.Flagged() {
 							penalty := 0.15
 							if m.Overflow || m.Refuse {

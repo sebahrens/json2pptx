@@ -55,6 +55,10 @@ const (
 	labeledRowsDefaultLabelPct = 22.0
 	labeledRowsMinLabelPct     = 12.0
 	labeledRowsMaxLabelPct     = 40.0
+	// The label column widens on its own up to this share, in these steps,
+	// when a keyword does not fit it at the smallest label size.
+	labeledRowsAutoLabelMaxPct  = 32.0
+	labeledRowsAutoLabelStepPct = 2.0
 
 	labeledRowsColGapPt    = 14.0
 	labeledRowsRowGapPt    = 4.0
@@ -284,6 +288,15 @@ func layoutLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, ovr *LabeledR
 	var lay labeledRowsLayout
 	for _, sc := range scales {
 		lay = measureLabeledRows(ctx, vals, cols, filled, sc[0], sc[1], areaW)
+		// A keyword that breaks mid-word even at the floor asks for a wider
+		// label column: a pattern on a narrow host (half a title-above
+		// layout) widens the column a step at a time, within
+		// labeledRowsAutoLabelMaxPct, before it reports the keyword. An
+		// authored label_width_pct is the author's.
+		for pct := labelPct; ovr.LabelWidthPct <= 0 && len(lay.unfitLabels) > 0 && pct < labeledRowsAutoLabelMaxPct; {
+			pct = math.Min(pct+labeledRowsAutoLabelStepPct, labeledRowsAutoLabelMaxPct)
+			lay = measureLabeledRows(ctx, vals, []float64{pct, 100 - pct}, filled, sc[0], sc[1], areaW)
+		}
 		lay.areaH = areaH
 		if lay.natural() <= areaH {
 			break

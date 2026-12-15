@@ -85,6 +85,7 @@ var (
 	titleTooLongFinding                    = fitfindings.TitleTooLongFinding
 	authoredTitlePlaceholder               = fitfindings.AuthoredTitlePlaceholder
 	measureTitleInPlaceholder              = fitfindings.MeasureTitleInPlaceholder
+	measureTitleInLayout                   = fitfindings.MeasureTitleInLayout
 	layoutForSlideResolved                 = fitfindings.LayoutForSlideResolved
 	titlePlaceholderIn                     = fitfindings.TitlePlaceholderIn
 	collectTitleFitFindings                = fitfindings.CollectTitleFitFindings

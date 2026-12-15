@@ -557,10 +557,23 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 
 	titleBottom := content.Y
 	footerTop, _ := GridFooterTop(layout, sh)
+	sideTitle := false
 	for _, ph := range layout.Placeholders {
-		if ph.Type == types.PlaceholderTitle && template.LayoutTitleEdge(layout, ph.Bounds, sw, sh) == template.TitleEdgeTop {
-			titleBottom = ph.Bounds.Y + ph.Bounds.Height
+		if ph.Type != types.PlaceholderTitle {
+			continue
 		}
+		switch template.LayoutTitleEdge(layout, ph.Bounds, sw, sh) {
+		case template.TitleEdgeTop:
+			titleBottom = ph.Bounds.Y + ph.Bounds.Height
+		case template.TitleEdgeLeft, template.TitleEdgeRight:
+			sideTitle = true
+		}
+	}
+	// A side title leaves nothing above the body to keep a gap from: the grid
+	// starts on the body's own top line, where its native text starts
+	// (go-slide-creator-40rym).
+	if sideTitle && titleBottom == content.Y {
+		titleBottom = max(content.Y-int64(GridChromeGapPt*types.EMUPerPoint), 0)
 	}
 
 	zone := shapegrid.ContentZone{
@@ -766,8 +779,15 @@ func PatternExpansionGeometry(slide deckinput.SlideInput, layouts []types.Layout
 // Both place the grid between the title and the footer with a 9pt gap.
 func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideHeight int64) *virtualLayoutResult {
 	candidates := []*types.LayoutMetadata{blank, blankTitle}
-	if blank != nil && blankTitle != nil && blankTitle.CanvasUnfitness() < blank.CanvasUnfitness() {
-		candidates[0], candidates[1] = blankTitle, blank // a plainer canvas first
+	if blank != nil && blankTitle != nil {
+		above, blankAbove := LayoutTitleAbove(blankTitle, slideWidth, slideHeight), LayoutTitleAbove(blank, slideWidth, slideHeight)
+		swap := blankTitle.CanvasUnfitness() < blank.CanvasUnfitness()
+		if above != blankAbove {
+			swap = above
+		}
+		if swap {
+			candidates[0], candidates[1] = blankTitle, blank // a top title, else a plainer canvas, first
+		}
 	}
 	for _, layout := range candidates {
 		if layout == nil {
@@ -967,6 +987,45 @@ func carveCornerArt(z *shapegrid.ContentZone, r types.DecorRegion, gap int64) bo
 		return false
 	}
 	return true
+}
+
+// reserveSideTitleColumn starts the content zone of a layout whose title stands
+// in a left rail where the template's body column starts (the chrome frame's
+// content edge, which also clears the master's rail art), not at the title
+// column's right edge: a grid there sat 4pt from the headline and under the rail
+// band the master paints on every layout that shows it, and its text began left
+// of the takeaway and source bands (go-slide-creator-40rym).
+func reserveSideTitleColumn(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) GridGeometry {
+	if g.Zone == nil || slide.FullFrame {
+		return g
+	}
+	id := g.LayoutID
+	if id == "" {
+		id = slideinfer.CanonicalGridLayoutID(slide.LayoutID, layouts)
+	}
+	layout := slideinfer.FindLayoutByID(layouts, id)
+	if layout == nil || slideinfer.IsBlankCanvasLayout(id, layouts) {
+		return g
+	}
+	if _, edge, ok := template.LayoutTitle(layout, g.Zone.SlideWidth, g.Zone.SlideHeight); !ok || edge != template.TitleEdgeLeft {
+		return g
+	}
+	left := SlideChromeFrame(slide, id, layouts, g.Zone.SlideWidth, g.Zone.SlideHeight).Content.X
+	if left <= g.Zone.LeftMargin || left >= g.Zone.RightEdge {
+		return g
+	}
+	zone := *g.Zone
+	zone.LeftMargin = left
+	g.Zone = &zone
+	if g.OverrideBounds != nil {
+		b := *g.OverrideBounds
+		if b.X < left && b.X+b.CX > left {
+			b.CX -= left - b.X
+			b.X = left
+			g.OverrideBounds = &b
+		}
+	}
+	return g
 }
 
 // reserveGridSideDecor applies the same master/layout side-art exclusion as
@@ -1209,6 +1268,7 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 	g = ReserveTakeawayBand(g, slide, layouts)
 	g = reserveCanvasHeadline(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveGridSideDecor(g, slide, layouts, slideWidth, slideHeight)
+	g = reserveSideTitleColumn(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveGridCornerArt(g, slide, layouts)
 	return reserveTitleTextEdge(g, slide, layouts)
 }
@@ -1234,14 +1294,14 @@ func ResolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeigh
 		switch template.EffectiveCanonicalType(&layouts[i]) {
 		case types.CanonicalLayoutBlankTitle:
 			// The plainest canvas wins; among equals the last one, as before.
-			if betterBaseLayout(&layouts[i], blankTitleLayout, onPrimary) {
+			if betterBaseLayout(&layouts[i], blankTitleLayout, onPrimary, slideWidth, slideHeight) {
 				blankTitleLayout = &layouts[i]
 			}
 		case types.CanonicalLayoutBlank:
 			// Check if it has a title placeholder
 			for _, ph := range layouts[i].Placeholders {
 				if ph.Type == types.PlaceholderTitle {
-					if betterBaseLayout(&layouts[i], blankLayout, onPrimary) {
+					if betterBaseLayout(&layouts[i], blankLayout, onPrimary, slideWidth, slideHeight) {
 						blankLayout = &layouts[i]
 					}
 					break
@@ -1277,14 +1337,33 @@ func ResolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeigh
 	return nil
 }
 
+// LayoutTitleAbove reports whether layout's title is a band across the top (or
+// the layout has none): the position a drawn composition is laid out under. A
+// left or right rail title, or a bottom band, is not. Slide dimensions of 0
+// fall back to the default 16:9 slide.
+func LayoutTitleAbove(layout *types.LayoutMetadata, slideWidth, slideHeight int64) bool {
+	if slideWidth <= 0 {
+		slideWidth = shapegrid.DefaultSlideWidthEMU
+	}
+	if slideHeight <= 0 {
+		slideHeight = shapegrid.DefaultSlideHeightEMU
+	}
+	_, edge, ok := template.LayoutTitle(layout, slideWidth, slideHeight)
+	return !ok || edge == template.TitleEdgeTop
+}
+
 // betterBaseLayout reports whether cand replaces cur as the base layout: a
-// plainer canvas wins; among equally plain ones the template's primary master
-// wins over a companion master (a dark one's Title Only must not take over
+// top title first, then a plainer canvas wins; among equally plain ones the
+// template's primary master wins over a companion master (a dark one's Title Only must not take over
 // the page of a light deck's blank slides), and otherwise the later layout
 // does, as before.
-func betterBaseLayout(cand, cur *types.LayoutMetadata, onPrimary func(types.LayoutMetadata) bool) bool {
+func betterBaseLayout(cand, cur *types.LayoutMetadata, onPrimary func(types.LayoutMetadata) bool, slideWidth, slideHeight int64) bool {
 	if cur == nil {
 		return true
+	}
+	// A title across the top beats a side-rail title (go-slide-creator-40rym).
+	if ca, ba := LayoutTitleAbove(cand, slideWidth, slideHeight), LayoutTitleAbove(cur, slideWidth, slideHeight); ca != ba {
+		return ca
 	}
 	cu, bu := cand.CanvasUnfitness(), cur.CanvasUnfitness()
 	if cu != bu {
@@ -1846,6 +1925,11 @@ func reserveTitleTextEdge(g GridGeometry, slide deckinput.SlideInput, layouts []
 	}
 	x := title.Bounds.X
 	if g.Zone.SideDecor && g.Zone.LeftMargin > x {
+		x = g.Zone.LeftMargin
+	}
+	// A title in a side rail is no text line to align to: the grid's text
+	// follows the body column it starts (go-slide-creator-40rym).
+	if _, edge, ok := template.LayoutTitle(layout, g.Zone.SlideWidth, g.Zone.SlideHeight); ok && edge != template.TitleEdgeTop && edge != template.TitleEdgeBottom {
 		x = g.Zone.LeftMargin
 	}
 	zone := *g.Zone

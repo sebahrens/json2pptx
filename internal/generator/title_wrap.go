@@ -53,6 +53,55 @@ func TitleGrowRoomEMU(titleBottomEMU int64, topsBelowEMU []int64) int64 {
 	return max(room, 0)
 }
 
+// sideTitleSlide is the slide size a layout's title edge is classified at when
+// the caller has none: the classification compares proportions only.
+const (
+	sideTitleSlideWidth  int64 = 12192000
+	sideTitleSlideHeight int64 = 6858000
+)
+
+// IsSideTitle reports whether layout's title stands in a column at the left or
+// right of the slide (a rail), not in a band across the top or bottom.
+func IsSideTitle(layout *types.LayoutMetadata) bool {
+	_, edge, ok := template.LayoutTitle(layout, sideTitleSlideWidth, sideTitleSlideHeight)
+	return ok && (edge == template.TitleEdgeLeft || edge == template.TitleEdgeRight)
+}
+
+// SideTitleRoomEMU is how far a title in a side column may grow downward: down
+// to the nearest thing under it in its own column (a placeholder, a footer, a
+// mark in the rail) less the usual gap, or to the footer line when nothing is
+// there. The body sits beside such a title, not under it, so the gap rule
+// (TitleGrowRoomEMU) would leave a headline of seven lines six points of room
+// in a column built for them. A title that does not stand in a side column
+// reports false.
+func SideTitleRoomEMU(layout *types.LayoutMetadata, title types.BoundingBox) (int64, bool) {
+	if !IsSideTitle(layout) {
+		return 0, false
+	}
+	bottom := title.Y + title.Height
+	limit := sideTitleSlideHeight - sideTitleSlideHeight*290/10000
+	if ft, ok := template.FooterTop(layout, sideTitleSlideHeight); ok && ft > bottom {
+		limit = min(limit, ft)
+	}
+	under := func(x, y, cx int64) {
+		if y >= bottom && x < title.X+title.Width && x+cx > title.X {
+			limit = min(limit, y)
+		}
+	}
+	for i := range layout.Placeholders {
+		o := &layout.Placeholders[i]
+		if o.Type == types.PlaceholderTitle || o.Bounds.Width <= 0 {
+			continue
+		}
+		under(o.Bounds.X, o.Bounds.Y, o.Bounds.Width)
+	}
+	for _, d := range layout.DecorRegions {
+		under(d.X, d.Y, d.Width)
+	}
+	room := limit - bottom - int64(titleChromeGapPt*types.EMUPerPoint)
+	return max(room, 0), true
+}
+
 // titleYieldShare is the share of a stacked body box's height it may give up to
 // a title that grows past the gap: the body is top-anchored and its own fit
 // absorbs the lost height.
@@ -271,9 +320,14 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 		}
 	}
 	bottom := t.Offset.Y + t.Extent.CY
+	roomEMU, yieldEMU := TitleGrowRoomEMU(bottom, tops), TitleYieldRoomEMU(bottom, below)
+	// A rail title grows down its own column (go-slide-creator-40rym).
+	if room, ok := SideTitleRoomEMU(ctx.profile.Layout(layoutID), types.BoundingBox{X: t.Offset.X, Y: t.Offset.Y, Width: t.Extent.CX, Height: t.Extent.CY}); ok {
+		roomEMU, yieldEMU = room, 0
+	}
 	return &contentTitleCfg{
-		roomEMU:  TitleGrowRoomEMU(bottom, tops),
-		yieldEMU: TitleYieldRoomEMU(bottom, below),
+		roomEMU:  roomEMU,
+		yieldEMU: yieldEMU,
 		yield:    yield,
 		slide:    slide,
 		record:   ctx.recordContentTitle,
