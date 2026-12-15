@@ -106,9 +106,6 @@ func (ctx *singlePassContext) reserveSectionLine(slide *slideXML, spec SlideSpec
 		}
 		h := int64(lines)*int64(size)*127*12/10 + 2*45720
 		gap := int64(8 * types.EMUPerPoint)
-		if box.Extent.CY < 2*(h+gap) {
-			return []string{"section line dropped: the divider's title box is too short to share"}
-		}
 		color := ""
 		if hex := ctx.chromeTextColorForLayout(spec.LayoutID, 0); hex != "" {
 			color = strings.TrimPrefix(hex, "#")
@@ -117,6 +114,20 @@ func (ctx *singlePassContext) reserveSectionLine(slide *slideXML, spec SlideSpec
 			rect: pptx.RectEmu{X: box.Offset.X, Y: box.Offset.Y + box.Extent.CY - h, CX: box.Extent.CX, CY: h},
 			text: spec.SectionLine, sizeHPt: size, colorHex: color, insetL: 91440, insetR: 91440,
 			align: eyebrowAlignment(title, ctx.masterXMLForLayout(spec.LayoutID)),
+		}
+		if box.Extent.CY < 2*(h+gap) {
+			// A title box too short to share keeps its height and the question
+			// is drawn in a text box right under it, when the slide has room
+			// there (a design-tool export's divider holds only a title).
+			line.rect.Y = box.Offset.Y + box.Extent.CY + gap
+			if line.rect.Y+h > ctx.slideHeight-int64(24*types.EMUPerPoint) {
+				return []string{"section line dropped: the divider's title box is too short to share and the slide has no room under it"}
+			}
+			if ctx.coverPlans == nil {
+				ctx.coverPlans = map[int]*coverPlan{}
+			}
+			ctx.coverPlans[slideNum] = &coverPlan{byline: line}
+			return nil
 		}
 		box.Extent.CY -= h + gap
 		title.ShapeProperties.Transform = &box
