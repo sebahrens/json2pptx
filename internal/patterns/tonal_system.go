@@ -110,7 +110,21 @@ func tonalNeutralStep(pct int) int {
 
 // tonalInk is the ink of text on a tonal fill, chosen by measurement.
 func tonalInk(ctx ExpandContext, tone fillTone) string {
-	return readableTextOn(ctx, tone, "dk1")
+	ink := readableTextOn(ctx, tone, "dk1")
+	if ink != "dk2" {
+		return ink
+	}
+	// A mid-tone dk2 (a blue-grey) passes AA on a pale tint yet reads grey
+	// beside the page's dk1 text: on a light fill dk1 takes over when dk2
+	// misses AAA and dk1 clears it.
+	fill, okF := effectiveFillColor(ctx, tone)
+	dk2, ok2 := resolveThemeColor(ctx, "dk2")
+	dk1, ok1 := resolveThemeColor(ctx, "dk1")
+	if okF && ok1 && ok2 && fill.Luminance() > 0.5 &&
+		dk2.ContrastWith(fill) < svggen.WCAGAAANormal && dk1.ContrastWith(fill) >= svggen.WCAGAAANormal {
+		return "dk1"
+	}
+	return ink
 }
 
 // tonalPanel is the fill of a panel or backdrop: the lightest neutral step,

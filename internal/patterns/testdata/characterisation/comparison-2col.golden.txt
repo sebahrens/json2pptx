@@ -264,8 +264,8 @@ overrides.highlight_column/false	decode: json: cannot unmarshal bool into Go str
 overrides.highlight_column/empty-array	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.highlight_column of type string
 overrides.highlight_column/empty-object	decode: json: cannot unmarshal object into Go struct field Comparison2colOverrides.highlight_column of type string
 overrides.highlight_column/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.highlight_column of type string
-overrides.highlight_column/enum-left	validate=ok expand=grid 3a86e962c728cee2 warnings=[]
-overrides.highlight_column/enum-right	validate=ok expand=grid 3c4f03844108b0e8 warnings=[]
+overrides.highlight_column/enum-left	validate=ok expand=grid 0697957836facf0b warnings=[]
+overrides.highlight_column/enum-right	validate=ok expand=grid 8a5f5bf6e38155bd warnings=[]
 overrides.markers/bogus	validate=VE {"pattern":"comparison-2col","path":"overrides.markers","code":"invalid_enum","message":"comparison-2col: overrides.markers must be one of tick-cross; got \"bogus\""} src="" authored=false
 overrides.markers/long-string	validate=VE {"pattern":"comparison-2col","path":"overrides.markers","code":"invalid_enum","message":"comparison-2col: overrides.markers must be one of tick-cross; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.markers/num-neg	decode: json: cannot unmarshal number into Go struct field Comparison2colOverrides.markers of type string

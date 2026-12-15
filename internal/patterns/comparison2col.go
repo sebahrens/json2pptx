@@ -917,7 +917,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 			rightCell.Shape.Line = nil
 		}
 		if open {
-			openComparisonEmphasis(leftCell, rightCell, row, ovr.HighlightColumn, bodySize, rightTintJSON, rightTextColor)
+			openComparisonEmphasis(leftCell, rightCell, row, ovr.HighlightColumn, bodySize, rightTintJSON, strongestReadableInk(ctx, rightTint, "dk1"))
 		}
 		applyCellOverride(rightCell, cellOverrides, cellIdx, baseAccent, "left", 4)
 		cellIdx++
@@ -1001,11 +1001,11 @@ func openComparisonHeader(ctx ExpandContext, cell *jsonschema.GridCellInput, tex
 func openComparisonEmphasis(left, right *jsonschema.GridCellInput, row Comparison2colRow, column string, bodySize float64, tint json.RawMessage, ink string) {
 	if row.Highlight || column == "left" {
 		left.Shape.Fill = tint
-		left.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, false, ink, "l")
+		left.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Left), bodySize, true, ink, "l")
 	}
 	if row.Highlight || column == "right" {
 		right.Shape.Fill = tint
-		right.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, false, ink, "l")
+		right.Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(row.Right), bodySize, true, ink, "l")
 	}
 }
 

@@ -226,7 +226,7 @@ func (p *cycleRing) Schema() *Schema {
 	overrides := textOverridesSchema()
 	overrides.raw.Properties["header_size"] = NumberSchema(12, 28).WithDescription("Phase label size in points (default 14, stepping down to 12 when the rows need it)")
 	overrides.raw.Properties["body_size"] = NumberSchema(12, 20).WithDescription("Description size in points (default 12)")
-	overrides.raw.Properties["cell_accent_mode"] = EnumSchema("uniform", "alternate", "progressive").WithDescription("uniform (default): accent-tint segments, dark badges. alternate / progressive: each segment takes a light tint of its own accent").WithDefault("uniform")
+	overrides.raw.Properties["cell_accent_mode"] = EnumSchema("uniform", "alternate", "progressive").WithDescription("uniform (default): accent segments, light badges. alternate / progressive: each segment takes a light tint of its own accent").WithDefault("uniform")
 	overrides.raw.Properties["style"] = EnumSchema(cycleRingStyles...).WithDescription("segments (default): ring segments. arrows: each phase is a curved arrow chasing the next").WithDefault(cycleRingStyleSegments)
 	overrides.raw.Properties["direction"] = EnumSchema(cycleRingDirections...).WithDescription("Direction of travel from phase 1 at 12 o'clock").WithDefault("clockwise")
 	overrides.raw.Properties["thickness"] = EnumSchema(cycleRingThicknesses...).WithDescription("Band width: thin, regular or thick (14% / 20% / 28% of the ring's diameter)").WithDefault("regular")
@@ -787,6 +787,7 @@ func (p *cycleRing) Expand(ctx ExpandContext, values, overrides any, _ map[int]a
 		}
 	}
 
+	paint.Solid = !paint.Tinted && paint.Highlight < 0
 	layers := [][]jsonschema.LayerInput{
 		ringSegmentLayers(ctx, lay.spec, lay.items, paint),
 		ringBadgeLayers(ctx, lay.spec, lay.items, paint),

@@ -226,6 +226,18 @@ func paleAccentTone(accent string) fillTone {
 	return fillTone{Color: accent, Tint: 12000}
 }
 
+// strongestReadableInk returns dk1, the ink every unemphasised cell uses, when
+// it clears WCAG AA on the tone, so an emphasised cell is never set in a
+// weaker ink than its unemphasised neighbours; otherwise the fixer's order.
+func strongestReadableInk(ctx ExpandContext, tone fillTone, fallback string) string {
+	if fill, ok := effectiveFillColor(ctx, tone); ok {
+		if c, cok := resolveThemeColor(ctx, "dk1"); cok && c.ContrastWith(fill) >= svggen.WCAGAANormal {
+			return "dk1"
+		}
+	}
+	return readableTextOn(ctx, tone, fallback)
+}
+
 // readableInkOn returns the first theme ink that clears minContrast against the
 // fill, in the fixer's order. When none clears it, the highest-contrast of the
 // candidates wins, so the answer is never worse than the fixer's own.
