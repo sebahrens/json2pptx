@@ -51,8 +51,11 @@ func SourceNoteText(sourceText string) string {
 	if trimmed == "" {
 		return ""
 	}
-	if strings.HasPrefix(strings.ToLower(trimmed), "source:") {
-		return trimmed
+	lower := strings.ToLower(trimmed)
+	for _, label := range []string{"source:", "sources:", "note:", "notes:"} {
+		if strings.HasPrefix(lower, label) {
+			return trimmed
+		}
 	}
 	return "Source: " + trimmed
 }

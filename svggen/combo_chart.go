@@ -284,7 +284,8 @@ type comboPlot struct {
 	left, right, top, bot float64
 	lineH                 float64
 	fs                    float64
-	placed                []Rect // labels drawn so far
+	xl                    XLabelLayout // category labels: wrapped or rotated, never cut
+	placed                []Rect       // labels drawn so far
 	lAxis                 comboAxis
 	rAxis                 *comboAxis
 	barColors, lineColors []Color
@@ -402,10 +403,40 @@ func (p *comboPlot) layout(req *RequestEnvelope) error {
 	if p.rAxis != nil {
 		p.right -= p.tickWidth(*p.rAxis, comboFormatter(p.spec.lines)) + 8
 	}
+	// The category labels keep their full text: they wrap onto lines or tilt
+	// when one line per column does not fit, instead of ending in an
+	// ellipsis ("201…" for 2014; go-slide-creator-ygrsz).
+	p.xl = AdaptXLabels(b, p.spec.cats, p.right-p.left, p.fs, b.Width() < 500)
+	CapXLabelBand(b, &p.xl, p.bot-p.top, p.spec.cats)
+	p.bot -= p.xl.ExtraBottomMargin
 	if p.right-p.left < 160 || p.bot-p.top < 100 {
 		return consultingChartError("combo plot is too small")
 	}
 	return nil
+}
+
+// drawCategory writes the name of column i under the plot, wrapped or tilted
+// as the label layout settled.
+func (p *comboPlot) drawCategory(i int, cx float64) {
+	b := p.b
+	label := p.spec.cats[i]
+	if len(p.xl.DisplayLabels) == len(p.spec.cats) {
+		label = p.xl.DisplayLabels[i]
+	}
+	fs := math.Max(p.xl.FontSize, p.fs)
+	if p.xl.Rotation != 0 {
+		gap := 4 / math.Sqrt2
+		lx, ly := cx-gap, p.bot+4
+		b.Push()
+		b.SetFontSize(fs).SetFontWeight(400).SetTextColor(b.style.Palette.TextPrimary)
+		b.RotateAround(p.xl.Rotation, lx, ly)
+		b.DrawText(label, lx, ly, TextAlignRight, TextBaselineTop)
+		b.Pop()
+		return
+	}
+	for k, line := range strings.Split(label, "\n") {
+		p.put(line, cx, p.bot+8+p.lineH/2+float64(k)*fs*xLabelLineHeight, TextAlignCenter, 400, b.style.Palette.TextPrimary)
+	}
 }
 
 func (p *comboPlot) tickWidth(a comboAxis, vf *ValueFormatter) float64 {
@@ -540,16 +571,16 @@ func (p *comboPlot) drawBars(pts [][]Point) {
 	barW := groupW / float64(nb)
 	vf := comboFormatter(p.spec.bars)
 	zero := p.y(p.lAxis, 0)
-	for i, cat := range p.spec.cats {
+	for i := range p.spec.cats {
 		cx := p.left + (float64(i)+0.5)*band
-		p.put(comboFit(p, cat, band-4), cx, p.bot+8+p.lineH/2, TextAlignCenter, 400, b.style.Palette.TextPrimary)
+		p.drawCategory(i, cx)
 		for j, s := range p.spec.bars {
 			x := cx - groupW/2 + float64(j)*barW
 			yv := p.y(p.lAxis, s.values[i])
 			top, h := math.Min(yv, zero), math.Abs(zero-yv)
 			b.SetFillColor(p.barColors[j]).DrawRect(Rect{X: x, Y: top, W: barW - 1, H: math.Max(h, 0.5)})
 			if p.spec.labels {
-				p.barLabel(vf.WithDecimals(comboDecimals(s.values)).Format(s.values[i]), x+(barW-1)/2, yv, s.values[i] < 0, h, p.barColors[j])
+				p.barLabel(vf.WithDecimals(comboDecimals(s.values)).Format(s.values[i]), x+(barW-1)/2, yv, s.values[i] < 0, h, barW-1, p.barColors[j])
 			}
 		}
 	}
@@ -568,7 +599,7 @@ func comboDecimals(values []float64) int {
 
 // barLabel prints a column's value at its end, outside it when that place is
 // free and inside it (in the background colour) when it is not.
-func (p *comboPlot) barLabel(text string, x, yEnd float64, negative bool, barH float64, fill Color) {
+func (p *comboPlot) barLabel(text string, x, yEnd float64, negative bool, barH, barW float64, fill Color) {
 	b := p.b
 	text = TrueMinus(text)
 	w := p.textWidth(text, 600)
@@ -579,12 +610,19 @@ func (p *comboPlot) barLabel(text string, x, yEnd float64, negative bool, barH f
 	if !negative {
 		dir = -1
 	}
-	outside := yEnd + dir*(4+p.lineH/2)
-	if r := (Rect{X: x - w/2, Y: outside - p.lineH/2, W: w, H: p.lineH}); p.free(r) && r.Y >= p.top-p.lineH {
-		p.put(text, x, outside, TextAlignCenter, 600, b.style.Palette.TextPrimary)
-		return
+	// Outside the column end first, then a line or two further out when a
+	// line marker or another label holds that place.
+	for step := 0.0; step <= 2; step++ {
+		outside := yEnd + dir*(4+p.lineH/2+step*p.lineH)
+		if r := (Rect{X: x - w/2, Y: outside - p.lineH/2, W: w, H: p.lineH}); p.free(r) && r.Y >= p.top-p.lineH {
+			p.put(text, x, outside, TextAlignCenter, 600, b.style.Palette.TextPrimary)
+			return
+		}
 	}
-	if barH < p.lineH+8 {
+	// Inside only when the whole text sits on the column: a label wider than
+	// its column would run half over the bar edge and half over the plot, in
+	// a colour that is unreadable on one of the two (go-slide-creator-ygrsz).
+	if barH < p.lineH+8 || w > barW-2 {
 		return
 	}
 	inside := yEnd - dir*(4+p.lineH/2)
@@ -599,16 +637,6 @@ func readableOn(fill Color, p *Palette) Color {
 		return p.TextPrimary
 	}
 	return p.Background
-}
-
-// comboFit shortens a category name with an ellipsis until it fits maxW.
-func comboFit(p *comboPlot, text string, maxW float64) string {
-	runes := []rune(text)
-	for len(runes) > 1 && p.textWidth(string(runes), 400) > maxW {
-		runes = runes[:len(runes)-1]
-		text = strings.TrimSpace(string(runes)) + "…"
-	}
-	return text
 }
 
 // drawLines draws the lines over the columns with a marker and, where it is

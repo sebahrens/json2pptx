@@ -3,6 +3,7 @@ package svggen
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/svggen/core"
 )
@@ -444,14 +445,11 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 
 	minFont := b.MinFontSize()
 	labelFontSize := math.Max(minFont, style.Typography.SizeSmall)
-	maxLabelChars := 20
 	switch {
 	case len(labels) >= scatterCrowdedLabels:
 		labelFontSize = minFont
-		maxLabelChars = 15
 	case len(labels) >= scatterDenseLabels:
 		labelFontSize = math.Max(minFont, labelFontSize-0.5)
-		maxLabelChars = 18
 	}
 
 	b.Push()
@@ -461,22 +459,44 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 	b.SetTextColor(style.Palette.TextPrimary)
 
 	p := &scatterLabelPlacer{b: b, labels: labels, area: sc.labelArea, font: labelFontSize, labelH: labelFontSize * 1.3}
-	skipped := 0
+	// A long label wraps onto lines of about a quarter of the plot instead of
+	// being cut to a stub ("Other consumer te…"); only a label that needs more
+	// than scatterLabelMaxLines lines is shortened, and that is reported.
+	wrapW := math.Max(labelFontSize*scatterLabelMinEm*4, sc.labelArea.W*scatterLabelWrapShare)
+	skipped, truncated, leadered := 0, 0, 0
 	for li, lab := range labels {
-		lbl := lab.text
-		if len([]rune(lbl)) > maxLabelChars {
-			lbl = string([]rune(lbl)[:maxLabelChars-1]) + "\u2026"
-		}
-		labelW, _ := b.MeasureText(lbl)
-		labelW *= 1.1 // safety margin
 		offset := math.Max(lab.radius, sc.config.PointSize/2) + 3
-		if sc.config.VariableSize && p.placeInside(lab, lbl, labelW) {
-			continue
+		done, cutAny := false, false
+		// A label that finds no room at the usual width is tried again on
+		// narrower, taller lines before it is given up.
+		for _, share := range []float64{1, 0.65, 0.45} {
+			lines, cut := p.wrapLabel(lab.text, math.Max(wrapW*share, labelFontSize*scatterLabelMinEm*2))
+			cutAny = cutAny || cut
+			labelW := 0.0
+			for _, l := range lines {
+				w, _ := b.MeasureText(l)
+				labelW = math.Max(labelW, w*1.1) // safety margin
+			}
+			if sc.config.VariableSize && p.placeInside(lab, lines, labelW) {
+				done = true
+				break
+			}
+			placed, led := p.placeBeside(li, lab, lines, labelW, offset)
+			if placed {
+				done = true
+				if led {
+					leadered++
+				}
+				break
+			}
 		}
-		if !p.placeBeside(li, lab, lbl, labelW, offset) {
+		if !done {
 			skipped++
+		} else if cutAny {
+			truncated++
 		}
 	}
+	_ = leadered
 
 	// One finding for the whole chart: a finding per skipped label flooded the
 	// report and was then truncated, which told the agent nothing.
@@ -484,7 +504,7 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 		b.AddFinding(Finding{
 			Field:    "series[].labels",
 			Code:     FindingScatterLabelSkipped,
-			Message:  fmt.Sprintf("%d of %d point labels skipped — every position around the point overlapped a label or a marker, or left the plot", skipped, len(labels)),
+			Message:  fmt.Sprintf("%d of %d point labels skipped — every position around the point, leader lines included, overlapped a label or a marker, or left the plot; shorten the labels, label fewer points or give the chart more room", skipped, len(labels)),
 			Severity: "info",
 			Fix: &FixSuggestion{
 				// A collision is a room problem: a wider canvas fits the same
@@ -495,6 +515,57 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 			},
 		})
 	}
+	if truncated > 0 {
+		b.AddFinding(Finding{
+			Field:    "series[].labels",
+			Code:     FindingLabelTruncated,
+			Message:  fmt.Sprintf("%d of %d point labels run past %d lines and end in an ellipsis; shorten them", truncated, len(labels), scatterLabelMaxLines),
+			Severity: "warning",
+			Fix: &FixSuggestion{
+				Kind:   FixKindShortenLabels,
+				Params: map[string]any{"truncated": truncated, "labelled_points": len(labels)},
+			},
+		})
+	}
+}
+
+const (
+	// scatterLabelMaxLines is the most lines a point label wraps onto.
+	scatterLabelMaxLines = 3
+	// scatterLabelWrapShare is the share of the plot width a label line may
+	// take before the label wraps.
+	scatterLabelWrapShare = 0.35
+)
+
+// wrapLabel breaks text at word boundaries into lines no wider than maxW (a
+// single word wider than that keeps its own line). More than
+// scatterLabelMaxLines lines end in an ellipsis; cut reports that.
+func (p *scatterLabelPlacer) wrapLabel(text string, maxW float64) (lines []string, cut bool) {
+	if w, _ := p.b.MeasureText(text); w*1.1 <= maxW {
+		return []string{text}, false
+	}
+	cur := ""
+	for _, word := range strings.Fields(text) {
+		next := word
+		if cur != "" {
+			next = cur + " " + word
+		}
+		if w, _ := p.b.MeasureText(next); w*1.1 > maxW && cur != "" {
+			lines = append(lines, cur)
+			cur = word
+			continue
+		}
+		cur = next
+	}
+	if cur != "" {
+		lines = append(lines, cur)
+	}
+	if len(lines) > scatterLabelMaxLines {
+		last := strings.Join(lines[scatterLabelMaxLines-1:], " ")
+		lines = append(lines[:scatterLabelMaxLines-1], p.b.TruncateToWidth(last, maxW/1.1))
+		cut = true
+	}
+	return lines, cut
 }
 
 // cornerRect builds a Rect from its top-left and bottom-right corners.
@@ -504,7 +575,7 @@ func cornerRect(x1, y1, x2, y2 float64) Rect {
 
 // scatterLabelSpot is one place a label can go beside its point.
 type scatterLabelSpot struct {
-	x, y  float64
+	x     float64
 	align TextAlign
 	rect  Rect
 }
@@ -566,35 +637,35 @@ func (p *scatterLabelPlacer) free(r Rect, self int) bool {
 	return p.inArea(r) && !p.overlaps(r) && !p.onMarker(r, self)
 }
 
-// placeInside sets a bubble's label on the bubble when the bubble is wide
-// enough for it: the label then cannot be read as belonging to a neighbour.
-func (p *scatterLabelPlacer) placeInside(lab scatterLabel, text string, w float64) bool {
+// placeInside sets a bubble's label on the bubble when the whole label, every
+// line of it, lies inside the bubble: the label then cannot be read as
+// belonging to a neighbour.
+func (p *scatterLabelPlacer) placeInside(lab scatterLabel, lines []string, w float64) bool {
 	if lab.radius <= 0 {
 		return false
 	}
-	half := math.Sqrt(math.Max(0, lab.radius*lab.radius-(p.labelH/2)*(p.labelH/2)))
-	r := cornerRect(lab.x-w/2, lab.y-p.labelH/2, lab.x+w/2, lab.y+p.labelH/2)
-	if w/2+scatterLabelPad > half || p.overlaps(r) {
+	h := p.labelH * float64(len(lines))
+	r := cornerRect(lab.x-w/2, lab.y-h/2, lab.x+w/2, lab.y+h/2)
+	if math.Hypot(w/2, h/2)+scatterLabelPad > lab.radius || p.overlaps(r) {
 		return false
 	}
 	p.b.Push()
 	p.b.SetTextColor(lab.fill.TextColorFor())
-	p.b.DrawText(text, lab.x, lab.y, TextAlignCenter, TextBaselineMiddle)
+	p.drawLines(lines, lab.x, TextAlignCenter, r)
 	p.b.Pop()
 	p.placed = append(p.placed, r)
 	return true
 }
 
-// spots lists the places a label of width w can take beside its point, in
-// order of preference: right, above, left, below, then the four diagonals,
-// which in a crowded or narrow plot are often the only free ones.
-func (p *scatterLabelPlacer) spots(px, py, w, offset float64) []scatterLabelSpot {
-	h := p.labelH
+// spots lists the places a label of width w and height h can take beside its
+// point, in order of preference: right, above, left, below, then the four
+// diagonals, which in a crowded or narrow plot are often the only free ones.
+func (p *scatterLabelPlacer) spots(px, py, w, h, offset float64) []scatterLabelSpot {
 	out := []scatterLabelSpot{
-		{x: px + offset, y: py - h/4, align: TextAlignLeft, rect: cornerRect(px+offset, py-h, px+offset+w, py)},
-		{x: px, y: py - offset - 2, align: TextAlignCenter, rect: cornerRect(px-w/2, py-offset-h-2, px+w/2, py-offset-2)},
-		{x: px - offset, y: py - h/4, align: TextAlignRight, rect: cornerRect(px-offset-w, py-h, px-offset, py)},
-		{x: px, y: py + offset + h, align: TextAlignCenter, rect: cornerRect(px-w/2, py+offset, px+w/2, py+offset+h)},
+		{x: px + offset, align: TextAlignLeft, rect: cornerRect(px+offset, py-h, px+offset+w, py)},
+		{x: px, align: TextAlignCenter, rect: cornerRect(px-w/2, py-offset-h-2, px+w/2, py-offset-2)},
+		{x: px - offset, align: TextAlignRight, rect: cornerRect(px-offset-w, py-h, px-offset, py)},
+		{x: px, align: TextAlignCenter, rect: cornerRect(px-w/2, py+offset, px+w/2, py+offset+h)},
 	}
 	diag := offset * 0.72
 	for _, d := range [][2]float64{{1, -1}, {1, 1}, {-1, -1}, {-1, 1}} {
@@ -608,47 +679,94 @@ func (p *scatterLabelPlacer) spots(px, py, w, offset float64) []scatterLabelSpot
 		if d[1] > 0 {
 			y2 = py + diag + h
 		}
-		spot.y = y2 - h/4
 		spot.rect = cornerRect(x1, y2-h, x1+w, y2)
 		out = append(out, spot)
 	}
 	return out
 }
 
+// drawLines writes the lines of a label top to bottom inside r, anchored at x.
+func (p *scatterLabelPlacer) drawLines(lines []string, x float64, align TextAlign, r Rect) {
+	lineH := p.labelH
+	for k, l := range lines {
+		p.b.DrawText(l, x, r.Y+float64(k+1)*lineH-lineH*0.25, align, TextBaselineBottom)
+	}
+}
+
 // placeBeside sets a label in the first free spot beside its point. When no
-// spot holds the whole label it is shortened into the roomier of the two
-// horizontal sides rather than dropped; it reports false when even that
-// cannot be placed.
-func (p *scatterLabelPlacer) placeBeside(self int, lab scatterLabel, text string, w, offset float64) bool {
-	spots := p.spots(lab.x, lab.y, w, offset)
-	for _, s := range spots {
+// spot beside the point holds the whole label it goes to the nearest free
+// place further out and is tied to its point with a leader line; it reports
+// false when there is none. led reports the leader case.
+func (p *scatterLabelPlacer) placeBeside(self int, lab scatterLabel, lines []string, w, offset float64) (placed, led bool) {
+	h := p.labelH * float64(len(lines))
+	for _, s := range p.spots(lab.x, lab.y, w, h, offset) {
 		if p.free(s.rect, self) {
-			p.b.DrawText(text, s.x, s.y, s.align, TextBaselineBottom)
+			p.drawLines(lines, s.x, s.align, s.rect)
 			p.placed = append(p.placed, s.rect)
-			return true
+			return true, false
 		}
 	}
-	if p.area.W <= 0 {
-		return false
+	// Leader lines: rings of candidate places around the point, nearest
+	// first, 16 directions each.
+	for _, ring := range []float64{1.2, 2.2, 3.4, 5, 7, 9} {
+		d := offset + ring*math.Max(h, p.labelH*1.5)
+		for k := 0; k < 24; k++ {
+			a := float64(k) * math.Pi / 12
+			cx, cy := lab.x+math.Cos(a)*(d+w/2*math.Abs(math.Cos(a))), lab.y+math.Sin(a)*(d+h/2*math.Abs(math.Sin(a)))
+			r := cornerRect(cx-w/2, cy-h/2, cx+w/2, cy+h/2)
+			if !p.free(r, self) || p.leaderCrosses(self, lab, r) {
+				continue
+			}
+			p.drawLeader(lab, r)
+			p.drawLines(lines, cx, TextAlignCenter, r)
+			p.placed = append(p.placed, r)
+			return true, true
+		}
 	}
-	side, avail := spots[0], p.area.X+p.area.W-spots[0].rect.X
-	if left := (spots[2].rect.X + spots[2].rect.W) - p.area.X; left > avail {
-		side, avail = spots[2], left
+	return false, false
+}
+
+// leaderEnds is where a leader line leaves the point's edge and where it meets
+// the label's box.
+func leaderEnds(lab scatterLabel, r Rect) (from, to Point) {
+	to = Point{X: clampF(lab.x, r.X, r.X+r.W), Y: clampF(lab.y, r.Y, r.Y+r.H)}
+	dx, dy := to.X-lab.x, to.Y-lab.y
+	dist := math.Hypot(dx, dy)
+	if dist == 0 {
+		return Point{X: lab.x, Y: lab.y}, to
 	}
-	short := p.b.TruncateToWidth(text, avail/1.1)
-	if avail < p.font*scatterLabelMinEm || short == "" || short == text {
-		return false
+	edge := math.Min(lab.radius, dist)
+	return Point{X: lab.x + dx/dist*edge, Y: lab.y + dy/dist*edge}, to
+}
+
+// leaderCrosses reports whether the leader to r would run through a label
+// already placed or across another point's marker.
+func (p *scatterLabelPlacer) leaderCrosses(self int, lab scatterLabel, r Rect) bool {
+	from, to := leaderEnds(lab, r)
+	const samples = 24
+	for i := 1; i < samples; i++ {
+		t := float64(i) / samples
+		x, y := from.X+(to.X-from.X)*t, from.Y+(to.Y-from.Y)*t
+		for _, o := range p.placed {
+			if x >= o.X && x <= o.X+o.W && y >= o.Y && y <= o.Y+o.H {
+				return true
+			}
+		}
+		for j, other := range p.labels {
+			if j != self && other.radius > 0 && math.Hypot(x-other.x, y-other.y) < other.radius {
+				return true
+			}
+		}
 	}
-	sw, _ := p.b.MeasureText(short)
-	sw *= 1.1
-	r := Rect{X: side.rect.X, Y: side.rect.Y, W: sw, H: side.rect.H}
-	if side.align == TextAlignRight {
-		r.X = side.rect.X + side.rect.W - sw
-	}
-	if !p.free(r, self) {
-		return false
-	}
-	p.b.DrawText(short, side.x, side.y, side.align, TextBaselineBottom)
-	p.placed = append(p.placed, r)
-	return true
+	return false
+}
+
+// drawLeader draws the thin line from a point to its label.
+func (p *scatterLabelPlacer) drawLeader(lab scatterLabel, r Rect) {
+	from, to := leaderEnds(lab, r)
+	style := p.b.StyleGuide()
+	p.b.Push()
+	p.b.SetStrokeColor(style.Palette.TextSecondary).SetStrokeWidth(style.Strokes.WidthThin)
+	p.b.DrawLine(from.X, from.Y, to.X, to.Y)
+	p.b.Pop()
 }

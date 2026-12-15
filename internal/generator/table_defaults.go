@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -84,6 +85,7 @@ func applyDefaultTableStyling(table *types.TableSpec, config *TableRenderConfig)
 	if !config.templateStyle && IsEngineDefaultTableStyle(config.Style) {
 		config.engineDefault = true
 	}
+	config.labelColumn = firstColumnIsLabels(table)
 	if len(config.Style.ColumnTypes) == 0 {
 		config.Style.ColumnTypes = inferColumnTypes(table, config.ColumnAlignments)
 	}
@@ -431,4 +433,31 @@ func contentRowHeight(fontSizeHPt int) int64 {
 // (go-slide-creator-plg7r); rows whose text wraps still grow past it.
 func compactRowHeight(fontSizeHPt int) int64 {
 	return int64(float64(fontSizeHPt)/100.0*1.2*types.EMUPerPoint) + cellMargin*2
+}
+
+// firstColumnLabelMaxRunes is the longest first-column cell still read as a
+// row label; longer text is a sentence, not a label.
+const firstColumnLabelMaxRunes = 48
+
+// firstColumnIsLabels reports whether a table's first column holds row labels:
+// every filled cell is short, single-line and not a bulleted list. Only such a
+// column takes the engine's bold row-label weight (STYLE_DEFAULTS, "First
+// column"); a column of lists or sentences stays regular.
+func firstColumnIsLabels(table *types.TableSpec) bool {
+	for _, row := range table.Rows {
+		if len(row) == 0 {
+			continue
+		}
+		text := strings.TrimSpace(row[0].Content)
+		if text == "" {
+			continue
+		}
+		if strings.ContainsAny(text, "\r\n") || utf8.RuneCountInString(text) > firstColumnLabelMaxRunes {
+			return false
+		}
+		if strings.HasPrefix(text, "•") || strings.HasPrefix(text, "- ") {
+			return false
+		}
+	}
+	return true
 }

@@ -64,6 +64,8 @@ type hbarLayout struct {
 	// that holds the value labels of bars ending at the plot's left edge.
 	negValueColumn float64
 	displayNames   [][]string
+	// labelStep draws every labelStep-th category name (1 = all).
+	labelStep int
 }
 
 // drawHorizontal renders the chart with categories down the left and bars
@@ -139,8 +141,11 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 
 	drawChartHeader(b, bc.config.Width, bc.config.ShowTitle, data.Title, data.Subtitle)
 	if lay.legend > 0 {
+		// The key spans the canvas, not the narrower plot: its entries flow
+		// across the full width in as few rows as they fit.
 		bc.drawHorizontalLegend(data, colors, Rect{
-			X: plot.X, Y: plot.Y + plot.H + lay.axisH + style.Spacing.SM, W: plot.W, H: lay.legend,
+			X: bc.config.MarginLeft, Y: plot.Y + plot.H + lay.axisH + style.Spacing.SM,
+			W: math.Max(0, bc.config.Width-bc.config.MarginLeft-bc.config.MarginRight), H: lay.legend,
 		})
 	}
 	if data.Footnote != "" {
@@ -160,7 +165,7 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled, valueLabels bool,
 	if valueLabels {
 		lay.valueFont = labelledValueFont(style)
 	}
-	lay.header = chartHeaderHeight(style, bc.config.ShowTitle, data.Title, data.Subtitle)
+	lay.header = chartHeaderHeight(style, bc.config.Width, bc.config.ShowTitle, data.Title, data.Subtitle)
 	if data.Footnote != "" {
 		lay.footer = FootnoteReservedHeight(style)
 	}
@@ -168,7 +173,6 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled, valueLabels bool,
 		lay.axisH = style.Typography.SizeSmall*xLabelGlyphEm + 8
 	}
 
-	width := bc.config.Width - bc.config.MarginLeft - bc.config.MarginRight
 	// Category names: as wide as the widest name, capped, wrapping to two
 	// lines past the cap.
 	b.Push()
@@ -209,21 +213,6 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled, valueLabels bool,
 	b.Pop()
 	lay.labelColumn = math.Min(col, maxCol)
 
-	legendItems := 0
-	if len(data.Series) > 1 || bc.config.ForceLegendSingleSeries {
-		legendItems = len(data.Series)
-	}
-	if legendItems > 0 {
-		legendConfig := PresentationLegendConfig(style)
-		legend := NewLegend(b, legendConfig)
-		items := make([]LegendItem, len(data.Series))
-		for i, s := range data.Series {
-			items[i] = LegendItem{Label: s.Name}
-		}
-		legend.SetItems(items)
-		lay.legend = legend.Height(width)
-	}
-
 	// The most negative bar ends at the plot's left edge and its label sits
 	// left of that, so the label gets its own column between the category
 	// names and the plot; anchoring the names to the plot edge put the two
@@ -231,6 +220,19 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled, valueLabels bool,
 	lay.negValueColumn = leftReserve
 	left := bc.config.MarginLeft + lay.labelColumn + hbarLabelGapPt + leftReserve
 	right := bc.config.MarginRight + rightReserve
+
+	// The key flows across the canvas width, as many entries to a row as fit.
+	if len(data.Series) > 1 || bc.config.ForceLegendSingleSeries {
+		items := make([]LegendItem, len(data.Series))
+		for i, s := range data.Series {
+			items[i] = LegendItem{Label: s.Name}
+		}
+		legendW := math.Max(0, bc.config.Width-bc.config.MarginLeft-bc.config.MarginRight)
+		legend := NewLegend(b, FitLegendConfig(b, style, items, legendW))
+		legend.SetItems(items)
+		lay.legend = legend.Height(legendW)
+	}
+
 	top := bc.config.MarginTop + lay.header + refBand
 	bottom := bc.config.MarginBottom + lay.footer + lay.axisH
 	if lay.legend > 0 {
@@ -242,7 +244,75 @@ func (bc *BarChart) horizontalLayout(data ChartData, labelled, valueLabels bool,
 		W: math.Max(0, bc.config.Width-left-right),
 		H: math.Max(0, bc.config.Height-top-bottom),
 	}
+	bc.fitHorizontalCategoryNames(&lay, data)
 	return lay
+}
+
+// fitHorizontalCategoryNames keeps the category names of a horizontal chart
+// from printing over one another. A name needs a line of its own (two when
+// wrapped); when the plot is too short for that at the label size, the type
+// steps down toward the builder's floor, and when even that does not fit the
+// names are thinned to every nth and the chart files the plot-collapsed
+// finding the vertical chart files for the same squeeze, rather than
+// overprinting 13 names in 100 points (go-slide-creator-ygrsz).
+func (bc *BarChart) fitHorizontalCategoryNames(lay *hbarLayout, data ChartData) {
+	n := len(data.Categories)
+	lay.labelStep = 1
+	if n == 0 {
+		return
+	}
+	b := bc.builder
+	maxLines := 1
+	for _, lines := range lay.displayNames {
+		maxLines = max(maxLines, len(lines))
+	}
+	pitch := lay.plot.H / float64(n)
+	need := func(font float64) float64 { return font * xLabelLineHeight * float64(maxLines) }
+	if pitch >= need(lay.labelFont) {
+		return
+	}
+	floor := b.MinFontSize()
+	if fitted := math.Max(floor, pitch/(xLabelLineHeight*float64(maxLines))); fitted < lay.labelFont {
+		lay.labelFont = fitted
+	}
+	if pitch >= need(lay.labelFont) {
+		return
+	}
+	lay.labelStep = int(math.Ceil(need(lay.labelFont) / math.Max(pitch, 1)))
+	b.AddFinding(Finding{
+		Field: "categories",
+		Code:  FindingPlotAreaCollapsed,
+		Message: fmt.Sprintf(
+			"%d horizontal bars leave %.0fpx per bar, and a category name needs %.0fpx at the smallest legible size; only every %d%s name is drawn. Shorten the category names, show fewer bars or split the slide",
+			n, pitch, need(lay.labelFont), lay.labelStep, ordinalSuffix(lay.labelStep)),
+		Severity: "warning",
+		Fix: &FixSuggestion{
+			Kind: FixKindShortenLabels,
+			Params: map[string]any{
+				"needed_px":           math.Round(need(lay.labelFont) * float64(n)),
+				"capped_px":           math.Round(lay.plot.H),
+				"total_categories":    n,
+				"longest_label_len":   longestLabelLen(data.Categories),
+				"recommended_pattern": "horizontal-bar-with-callouts",
+				"alternative":         "split_slide",
+			},
+		},
+	})
+}
+
+// ordinalSuffix is the English suffix of n: 2 -> "nd".
+func ordinalSuffix(n int) string {
+	switch {
+	case n%100 >= 11 && n%100 <= 13:
+		return "th"
+	case n%10 == 1:
+		return "st"
+	case n%10 == 2:
+		return "nd"
+	case n%10 == 3:
+		return "rd"
+	}
+	return "th"
 }
 
 // hbarLabelValues are the numbers the value labels print: each bar, or the
@@ -297,6 +367,9 @@ func (bc *BarChart) drawHorizontalCategoryNames(data ChartData, cScale *Categori
 	x := math.Min(lay.plot.X, zeroX) - lay.negValueColumn - hbarLabelGapPt
 	lineH := lay.labelFont * 1.2
 	for i, c := range data.Categories {
+		if lay.labelStep > 1 && i%lay.labelStep != 0 {
+			continue
+		}
 		lines := lay.displayNames[i]
 		cy := cScale.Scale(c)
 		y0 := cy - lineH*float64(len(lines)-1)/2
@@ -445,7 +518,6 @@ func (bc *BarChart) drawHorizontalValueLabel(v, endX, cy float64, bold, leftward
 // drawHorizontalLegend draws the series legend under the plot.
 func (bc *BarChart) drawHorizontalLegend(data ChartData, colors []Color, bounds Rect) {
 	style := bc.builder.StyleGuide()
-	legend := NewLegend(bc.builder, PresentationLegendConfig(style))
 	items := make([]LegendItem, len(data.Series))
 	for i, s := range data.Series {
 		items[i] = LegendItem{Label: s.Name, Color: colors[i%len(colors)]}
@@ -453,6 +525,7 @@ func (bc *BarChart) drawHorizontalLegend(data ChartData, colors []Color, bounds 
 			items[i].Color = *s.Color
 		}
 	}
+	legend := NewLegend(bc.builder, FitLegendConfig(bc.builder, style, items, bounds.W))
 	legend.SetItems(items)
 	legend.Draw(bounds)
 }

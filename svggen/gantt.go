@@ -213,7 +213,7 @@ func (gc *GanttChart) Draw(data GanttData) error {
 
 	// Adjust for title
 	headerHeight := 0.0
-	headerHeight = chartHeaderHeight(style, gc.config.ShowTitle, data.Title, data.Subtitle)
+	headerHeight = chartHeaderHeight(style, gc.config.Width, gc.config.ShowTitle, data.Title, data.Subtitle)
 
 	// Adjust for footnote
 	footerHeight := 0.0

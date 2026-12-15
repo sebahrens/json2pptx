@@ -56,6 +56,11 @@ type BarChart struct {
 	// (nil when labels are drawn verbatim).
 	xDisplayLabels []string
 
+	// xExtraLabelH is the height the wrapped or rotated category labels take
+	// below the one line the axis budgets, so the legend and the axis title
+	// are drawn under them and not through them.
+	xExtraLabelH float64
+
 	// xAxisCfg is the x-axis configuration drawAxes actually drew with. The
 	// legend is placed below everything that config draws, so the two cannot
 	// overprint (go-slide-creator-jp5d).
@@ -121,6 +126,7 @@ func (bc *BarChart) drawLabelledAxes(plotArea Rect, xScale *CategoricalScale, yS
 	xAxisConfig.LabelRotation = xLabelRotation
 	xAxisConfig.LabelStep = labelStep
 	xAxisConfig.DisplayLabels = bc.xDisplayLabels
+	xAxisConfig.ExtraLabelHeight = bc.xExtraLabelH
 	xAxisConfig.HideAxisLine = true
 	xAxisConfig.HideTicks = true
 	bc.xAxisCfg = xAxisConfig
@@ -198,6 +204,7 @@ func (bc *BarChart) planLayout(data ChartData) barPlan {
 	prelimPlotH := ComputeCartesianLayout(bc.config.ChartConfig, style, data.Title, data.Subtitle, data.Footnote, len(data.Series)).PlotArea.H
 	p.xLayout = adaptCategoryLabels(b, bc.config.ChartConfig, data.Categories, prelimPlotW, prelimPlotH)
 	bc.xDisplayLabels = p.xLayout.DisplayLabels
+	bc.xExtraLabelH = p.xLayout.ExtraBottomMargin
 	if p.xLayout.ExtraBottomMargin > 0 {
 		bc.config.MarginBottom += p.xLayout.ExtraBottomMargin
 	}
@@ -369,7 +376,7 @@ func (bc *BarChart) drawLogBody(data, displayData ChartData, p barPlan, xScale *
 // bar chart.
 func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScale *CategoricalScale) error {
 	plotArea := p.plotArea
-	yScale := barLinearYScale(p.yMin, p.yMax, plotArea.H, barNegativeLabelClearance(bc.builder, p.style, bc.config, p.yMin))
+	yScale := barLinearYScaleFor(p.yMin, p.yMax, plotArea.H, barNegativeLabelClearance(bc.builder, p.style, bc.config, p.yMin), data.Axis.Max != nil)
 	bc.yScaleForLabels = yScale
 
 	bc.drawLinearGridAndAxes(plotArea, xScale, yScale, p.xLayout.FontSize, p.xLayout.Rotation, p.xLayout.LabelStep)
@@ -619,7 +626,7 @@ func barDirectLabelGeometry(b *SVGBuilder, style *StyleGuide, data ChartData, pl
 		yMin = 0
 	}
 	yMin, yMax = data.Axis.apply(yMin, yMax)
-	yScale := barLinearYScale(yMin, yMax, plotArea.H, barNegativeLabelClearance(b, style, cfg, yMin))
+	yScale := barLinearYScaleFor(yMin, yMax, plotArea.H, barNegativeLabelClearance(b, style, cfg, yMin), data.Axis.Max != nil)
 	baseY := plotArea.Y + yScale.Scale(0)
 	fontSize := style.Typography.SizeSmall
 
@@ -828,7 +835,18 @@ func withBarTopHeadroom(yMax float64) float64 {
 // Every bar y-scale is built here so the drawn bars, their labels, the axes
 // and the direct-label geometry share one domain.
 func barLinearYScale(yMin, yMax, plotH, lowerClearance float64) *LinearScale {
+	return barLinearYScaleFor(yMin, yMax, plotH, lowerClearance, false)
+}
+
+// barLinearYScaleFor is barLinearYScale for a chart whose maximum may be the
+// author's: an authored data.y_max is the top of the axis, so it takes no
+// label headroom (y_max 100 on a 100% stack drew to 120;
+// go-slide-creator-ygrsz).
+func barLinearYScaleFor(yMin, yMax, plotH, lowerClearance float64, authoredMax bool) *LinearScale {
 	lo, hi := yMin, withBarTopHeadroom(yMax)
+	if authoredMax {
+		hi = yMax
+	}
 	var s *LinearScale
 	// Nice() may widen the domain again after the floor moves, which shrinks
 	// the room in points; re-check a few times rather than solve in closed form.
@@ -965,6 +983,7 @@ func (bc *BarChart) drawLogAxes(plotArea Rect, xScale *CategoricalScale, axisFon
 	xAxisConfig.LabelRotation = xLabelRotation
 	xAxisConfig.LabelStep = labelStep
 	xAxisConfig.DisplayLabels = bc.xDisplayLabels
+	xAxisConfig.ExtraLabelHeight = bc.xExtraLabelH
 
 	xAxis := NewAxis(b, xAxisConfig)
 	xAxis.DrawCategoricalAxis(xScale, plotArea.X, plotArea.Y+plotArea.H)
@@ -991,6 +1010,7 @@ func (bc *BarChart) drawAxes(plotArea Rect, xScale *CategoricalScale, yScale *Li
 	xAxisConfig.LabelRotation = xLabelRotation
 	xAxisConfig.LabelStep = labelStep
 	xAxisConfig.DisplayLabels = bc.xDisplayLabels
+	xAxisConfig.ExtraLabelHeight = bc.xExtraLabelH
 	bc.xAxisCfg = xAxisConfig
 
 	xAxis := NewAxis(b, xAxisConfig)

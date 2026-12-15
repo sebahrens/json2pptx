@@ -172,7 +172,7 @@ func (gc *GaugeChart) Draw(data GaugeData) error {
 
 	// Calculate plot area, adjusted for the title.
 	plotArea := gc.config.PlotArea()
-	headerHeight := chartHeaderHeight(style, gc.config.ShowTitle, data.Title, data.Subtitle)
+	headerHeight := chartHeaderHeight(style, gc.config.Width, gc.config.ShowTitle, data.Title, data.Subtitle)
 	plotArea.Y += headerHeight
 	plotArea.H -= headerHeight
 	if gc.config.Style != GaugeStyleDial {

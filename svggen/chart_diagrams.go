@@ -113,7 +113,11 @@ func validateBarScale(req *RequestEnvelope, stacked bool) error {
 			return &ValidationError{Field: "style.scale", Code: ErrCodeInvalidValue, Message: "log scale is not supported for stacked bar charts"}
 		}
 		categories, _ := toStringSlice(req.Data["categories"])
-		return validateLogAnnotations(extractAnnotations(req.Data), len(categories))
+		annotations := extractAnnotations(req.Data)
+		if err := resolveCalloutCategories(annotations, categories); err != nil {
+			return err
+		}
+		return validateLogAnnotations(annotations, len(categories))
 	default:
 		return &ValidationError{Field: "style.scale", Code: ErrCodeInvalidValue, Message: "bar chart scale must be 'linear' or 'log'", Value: req.Style.Scale}
 	}
@@ -974,6 +978,9 @@ func extractChartData(req *RequestEnvelope) (ChartData, error) {
 
 	// Extract annotations
 	chartData.Annotations = extractAnnotations(data)
+	if err := resolveCalloutCategories(chartData.Annotations, chartData.Categories); err != nil {
+		return chartData, err
+	}
 
 	// Extract data label config
 	chartData.DataLabels = extractDataLabels(data)
@@ -1056,6 +1063,8 @@ func extractAnnotations(data map[string]any) []Annotation {
 		opt(m, "method", &ann.Method)
 		if x, ok := toFloat64(m["x"]); ok {
 			ann.X = x
+		} else if name, ok := m["x"].(string); ok {
+			ann.XCategory = name
 		}
 		if y, ok := toFloat64(m["y"]); ok {
 			ann.Y = y
@@ -1069,6 +1078,45 @@ func extractAnnotations(data map[string]any) []Annotation {
 	}
 
 	return annotations
+}
+
+// resolveCalloutCategories turns a callout's x given as a category name into
+// the index of that category (exact match first, then ignoring case and
+// surrounding space). A name that matches no category is a validation error:
+// coercing it to index 0 anchored the callout on the wrong bar with no
+// finding (go-slide-creator-ygrsz).
+func resolveCalloutCategories(annotations []Annotation, categories []string) error {
+	for i := range annotations {
+		ann := &annotations[i]
+		if ann.Kind != AnnotationCallout || ann.XCategory == "" {
+			continue
+		}
+		idx := -1
+		for k, c := range categories {
+			if c == ann.XCategory {
+				idx = k
+				break
+			}
+		}
+		if idx < 0 {
+			for k, c := range categories {
+				if strings.EqualFold(strings.TrimSpace(c), strings.TrimSpace(ann.XCategory)) {
+					idx = k
+					break
+				}
+			}
+		}
+		if idx < 0 {
+			return &ValidationError{
+				Field:   fmt.Sprintf("data.annotations[%d].x", i),
+				Code:    ErrCodeInvalidValue,
+				Message: fmt.Sprintf("callout x %q matches no category; use a category name as listed in data.categories or its 0-based index", ann.XCategory),
+				Value:   ann.XCategory,
+			}
+		}
+		ann.X = float64(idx)
+	}
+	return nil
 }
 
 // extractDataLabels extracts data label configuration from the data map.

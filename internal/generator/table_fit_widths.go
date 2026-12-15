@@ -90,12 +90,14 @@ func measureTableColumns(numCols int, headers []string, rows [][]types.TableCell
 			return nil, nil, nil, false
 		}
 	}
+	// Measure the first column bold only when it will be drawn bold.
+	labelColumn := firstColumnIsLabels(&types.TableSpec{Rows: rows})
 	for _, row := range rows {
 		for i, cell := range row {
 			if i >= numCols || cell.IsMerged {
 				continue
 			}
-			if !take(i, cell.Content, fontSize, i == 0) {
+			if !take(i, cell.Content, fontSize, cell.Bold || (i == 0 && labelColumn && !cell.NotBold)) {
 				return nil, nil, nil, false
 			}
 			if strings.TrimSpace(cell.Content) != "" && !numericTableCell(cell.Content) {
@@ -158,3 +160,63 @@ func shrinkToWidth(natural, minimum []int64, room int64) []int64 {
 	widths[widest] += room - given
 	return widths
 }
+
+// widenToWordMinimums keeps authored column widths from breaking a word: a
+// column narrower than its longest word (header or body, at the size it is
+// set) is widened to that word, the extra taken from the columns with room to
+// spare in proportion to their slack, so a narrow header never wraps
+// mid-word or strands its comma. Widths already holding every word, and
+// tables whose minimums cannot all be met, are returned unchanged.
+func widenToWordMinimums(widths []int64, table *types.TableSpec, fontSize int, fonts ...string) []int64 {
+	numCols := len(widths)
+	if numCols < 2 || numCols != len(table.Headers) {
+		return widths
+	}
+	_, minimum, _, ok := measureTableColumns(numCols, table.Headers, table.Rows, fontSize, tableMeasureFont(fonts))
+	if !ok {
+		return widths
+	}
+	out := append([]int64(nil), widths...)
+	var deficit, slack int64
+	for i := range out {
+		need := minimum[i] * wordWidthSlackPct / 100
+		minimum[i] = need
+		if out[i] < need {
+			deficit += need - out[i]
+		} else {
+			slack += out[i] - need
+		}
+	}
+	if deficit == 0 || deficit > slack {
+		return widths
+	}
+	var taken int64
+	for i := range out {
+		switch {
+		case out[i] < minimum[i]:
+			out[i] = minimum[i]
+		default:
+			cut := deficit * (out[i] - minimum[i]) / slack
+			out[i] -= cut
+			taken += cut
+		}
+	}
+	// Integer division leaves a remainder: take it from the widest column.
+	if rest := deficit - taken; rest > 0 {
+		widest := 0
+		for i := range out {
+			if out[i] > out[widest] {
+				widest = i
+			}
+		}
+		out[widest] -= rest
+	}
+	return out
+}
+
+// wordWidthSlackPct pads a longest-word measurement when widening an authored
+// column. A renderer that draws the template font with a wider stand-in (Lato
+// for Calibri on a host without Carlito) sets a bold 11pt "Population," about
+// 14% wider than it measures; a column that holds the measured word exactly
+// would strand its comma on a line of its own.
+const wordWidthSlackPct = 115

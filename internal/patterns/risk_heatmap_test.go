@@ -214,3 +214,41 @@ func TestRiskHeatmap_CrowdedCellIsReportedNotShrunk(t *testing.T) {
 		t.Errorf("twenty risks in one cell: warnings = %v", w)
 	}
 }
+
+// The band legend reads "Low / Medium / High risk": it is drawn for likelihood
+// and impact axes, never under a grid whose axes are something else (priority
+// against effort), unless the author asks for it (REPROTEXT, r9).
+func TestRiskHeatmapLegendOnlyForRiskAxes(t *testing.T) {
+	p := riskHeatmapPattern(t)
+	legend := func(v *RiskHeatmapValues, ovr *RiskHeatmapOverrides) bool {
+		var o any
+		if ovr != nil {
+			o = ovr
+		}
+		grid := mustExpand(t, p, ExpandContext{}, v, o)
+		b, _ := json.Marshal(grid)
+		return strings.Contains(string(b), "Low risk")
+	}
+	if !legend(journeyRisks(), nil) {
+		t.Error("default likelihood x impact axes lost their legend")
+	}
+	other := journeyRisks()
+	other.LikelihoodLabel, other.ImpactLabel = "Complexity / Effort", "Priority"
+	if legend(other, nil) {
+		t.Error("a Complexity / Priority grid drew a Low / Medium / High risk legend")
+	}
+	on := true
+	if !legend(other, &RiskHeatmapOverrides{ShowLegend: &on}) {
+		t.Error("show_legend: true must draw the legend on any axes")
+	}
+	renamed := journeyRisks()
+	renamed.LikelihoodLabel, renamed.ImpactLabel = "Probability of default", "Financial impact"
+	if !legend(renamed, nil) {
+		t.Error("renamed risk axes lost their legend")
+	}
+	named := journeyRisks()
+	named.LikelihoodLabel, named.ImpactLabel, named.TierLabels = "Effort", "Priority", []string{"Quick win", "Transitional", "Strategic"}
+	if b, _ := json.Marshal(mustExpand(t, p, ExpandContext{}, named, nil)); !strings.Contains(string(b), "Transitional") {
+		t.Error("authored tier_labels ask for the legend on any axes")
+	}
+}

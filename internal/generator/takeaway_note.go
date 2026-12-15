@@ -341,3 +341,12 @@ func (ctx *singlePassContext) takeawayInkOverBands(layoutID string, themeColors 
 	}
 	return bestHex
 }
+
+// takeawayPlainText is the slide takeaway without markdown emphasis markers.
+// The band and the beside panel set the whole line bold, so a **marked** span
+// has nothing to add and its asterisks must not print; a footnote star after
+// a marked span ("**X***") keeps its star.
+func takeawayPlainText(text string) string {
+	plain, _ := pptx.SplitEmphasis(text)
+	return plain
+}
