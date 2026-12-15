@@ -1,11 +1,7 @@
 package semantic
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/sebahrens/json2pptx/internal/deckinput"
-	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -45,10 +41,10 @@ func coverTextSlide(sl *deckinput.SlideInput, kind SlideKind) bool {
 
 // coverHostable reports whether a cover-family slide can sit on the layout, and
 // why not when it cannot: no title placeholder, a chart or table in the way, or
-// a headline that does not fit the title frame at the layout's own size and its
-// autofit floor. Picture placeholders are not in the way: the slide does not
+// a title placeholder the layout hides. A long headline never blocks: it wraps
+// and shrinks to its frame. Picture placeholders are not in the way: the slide does not
 // emit the ones it leaves empty (the layout's artwork stays).
-func coverHostable(lm *types.LayoutMetadata, sl *deckinput.SlideInput) (bool, string) {
+func coverHostable(lm *types.LayoutMetadata, _ *deckinput.SlideInput) (bool, string) {
 	s := shapeOf(lm)
 	switch {
 	case s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0:
@@ -64,33 +60,7 @@ func coverHostable(lm *types.LayoutMetadata, sl *deckinput.SlideInput) (bool, st
 	if ph == nil || hiddenTitle(lm) {
 		return false, "the layout hides its title placeholder"
 	}
-	if why := headlineMisfit(ph, slideTitleText(sl)); why != "" {
-		return false, why
-	}
+	// Titles never block: a long headline wraps and shrinks in the title frame
+	// (the render reports a title it must crush), it does not refuse the layout.
 	return true, ""
-}
-
-// slideTitleText is the headline a compiled slide puts in its title placeholder.
-func slideTitleText(sl *deckinput.SlideInput) string {
-	for _, c := range sl.Content {
-		if c.PlaceholderID == "title" && c.TextValue != nil {
-			return strings.TrimSpace(*c.TextValue)
-		}
-	}
-	return ""
-}
-
-// headlineMisfit says why a headline does not fit a title placeholder even
-// after the render's fit pass: measured in the placeholder's own frame, type
-// size and face. A headline that wraps or shrinks fits; one that overflows at
-// the smallest size does not.
-func headlineMisfit(ph *types.PlaceholderInfo, title string) string {
-	if title == "" || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
-		return ""
-	}
-	res, err := generator.MeasureTitleFit(generator.TitleFitInputForPlaceholder(title, ph))
-	if err != nil || !res.Overflow {
-		return ""
-	}
-	return fmt.Sprintf("the headline (%d chars) does not fit the layout's %.1fin wide title placeholder even at its smallest size", len([]rune(title)), float64(ph.Bounds.Width)/types.EMUPerInch)
 }

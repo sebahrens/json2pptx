@@ -34,7 +34,12 @@ const (
 // body placeholders) a content zone of the size drawnZoneFits asks for. The
 // string is why not, "" when it can.
 func drawableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) (bool, string) {
-	s := shapeOf(lm)
+	return drawableShape(lm, analysis, shapeOf(lm))
+}
+
+// drawableShape is drawableLayout for the placeholder shape s the caller has
+// read from lm (and may have adjusted to what the slide needs).
+func drawableShape(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, s implicitShape) (bool, string) {
 	if why := coverageReason(s); why != "" {
 		return false, why
 	}

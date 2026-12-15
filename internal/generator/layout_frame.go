@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // layoutFrame is the layout-authored look of a placeholder's frame that the
@@ -84,6 +85,7 @@ func parseLayoutFrame(inner string) *layoutFrame {
 // attachLayoutFrames records each placeholder's layout frame on its slide
 // shape (matched by shape id).
 func attachLayoutFrames(shapes []shapeXML, layoutData []byte) {
+	markDatePrompts(shapes, layoutData)
 	frames := extractLayoutFrames(layoutData)
 	if len(frames) == 0 {
 		return
@@ -129,4 +131,36 @@ func pictureOriginFor(shape *shapeXML) pictureOrigin {
 		o.GeometryXML, o.LineXML = f.GeometryXML, f.LineXML
 	}
 	return o
+}
+
+// markDatePrompts flags the slide shapes whose layout placeholder is prompted
+// with a date field (a:fld type="datetime..."): the layout says a date goes
+// there, whatever its placeholder type is.
+func markDatePrompts(shapes []shapeXML, layoutData []byte) {
+	var doc struct {
+		Shapes []struct {
+			NvPr struct {
+				CNvPr struct {
+					ID uint32 `xml:"id,attr"`
+				} `xml:"cNvPr"`
+			} `xml:"nvSpPr"`
+			Body struct {
+				Inner string `xml:",innerxml"`
+			} `xml:"txBody"`
+		} `xml:"cSld>spTree>sp"`
+	}
+	if !bytes.Contains(layoutData, []byte(`type="datetime`)) || xml.Unmarshal(layoutData, &doc) != nil {
+		return
+	}
+	dates := map[uint32]bool{}
+	for _, sp := range doc.Shapes {
+		if strings.Contains(sp.Body.Inner, `type="datetime`) {
+			dates[sp.NvPr.CNvPr.ID] = true
+		}
+	}
+	for i := range shapes {
+		if shapes[i].NonVisualProperties.NvPr.Placeholder != nil && dates[shapes[i].NonVisualProperties.ConnectionNonVisual.ID] {
+			shapes[i].promptsDate = true
+		}
+	}
 }

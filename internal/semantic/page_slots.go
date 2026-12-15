@@ -35,7 +35,7 @@ func layoutPageFamily(body map[string]any) VisualFamily {
 			return FamilyTable
 		case slides.SlotImage:
 			images++
-		case slides.SlotText, slides.SlotBullets:
+		case slides.SlotText, slides.SlotBullets, slides.SlotLeadBullets:
 			family = FamilyText
 		}
 	}
@@ -46,7 +46,7 @@ func layoutPageFamily(body map[string]any) VisualFamily {
 }
 
 // layoutPageSlotShapes are the value shapes a slot takes, named for a message.
-const layoutPageSlotShapes = "a string (text), a list of strings (bullets), {path|url, alt} (picture), {type, data, alt} (chart) or {headers, rows, alt} (table)"
+const layoutPageSlotShapes = "a string (text), a list of strings (bullets), {lead, bullets} (lead paragraph over a list), {path|url, alt} (picture), {type, data, alt} (chart) or {headers, rows, alt} (table)"
 
 // validateLayoutPage reports a slot whose value has none of the five shapes,
 // and a title given twice. The layout and the slot names are checked against
@@ -75,7 +75,7 @@ func validateLayoutPage(path string, slide SlideSpec, s *semDiags) {
 // slotShapeName names a slot value kind for a message.
 func slotShapeName(kind string) string {
 	switch kind {
-	case slides.SlotBullets:
+	case slides.SlotBullets, slides.SlotLeadBullets:
 		return "a list"
 	case slides.SlotImage:
 		return "a picture"
@@ -274,6 +274,11 @@ func (b *slotBinder) budget(slotPath string, c deckinput.ContentInput, ph *types
 		n = len([]rune(*c.TextValue))
 	case c.BulletsValue != nil:
 		for _, s := range *c.BulletsValue {
+			n += len([]rune(s))
+		}
+	case c.BodyAndBulletsValue != nil:
+		n = len([]rune(c.BodyAndBulletsValue.Body))
+		for _, s := range c.BodyAndBulletsValue.Bullets {
 			n += len([]rune(s))
 		}
 	}

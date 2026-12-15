@@ -365,7 +365,10 @@ func (b SlotBox) ListPlan(paragraphs []string) (raisePt, spacePt float64) {
 	if !fits {
 		return 0, 0
 	}
-	if pt > bodySizeForDensity(b.Pt, n)+0.01 {
+	// Only a size at the layout's own is named: one below it is the render's to
+	// choose (it keeps the designer's size where the text fits and shrinks it
+	// where it does not), as for a slot filled by name.
+	if pt > bodySizeForDensity(b.Pt, n)+0.01 && pt >= b.Pt-0.01 {
 		raisePt = pt
 	}
 	return raisePt, space

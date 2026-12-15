@@ -375,6 +375,8 @@ type BodyAndBulletsContent struct {
 	Body         string   // Body text paragraph before bullets (no bullet marker)
 	Bullets      []string // Bullet points (with bullet markers)
 	TrailingBody string   // Body text paragraph after bullets (no bullet marker)
+	// InheritLead keeps Body in the placeholder's own weight instead of bold.
+	InheritLead bool
 }
 
 // BodyAndLeadContent represents a lead-in paragraph (thesis statement)
@@ -791,6 +793,14 @@ type shapeXML struct {
 	// it never marshals (the slide inherits it) and feeds pictures that fill
 	// the placeholder.
 	layoutFrame *layoutFrame `xml:"-"`
+
+	// promptsDate records that the layout prompts a date field in this
+	// placeholder (a body placeholder the designer set aside for the date).
+	promptsDate bool `xml:"-"`
+
+	// textPlanned records that a planning step (the cover byline) wrote this
+	// placeholder's text: the sweep for unmapped placeholders leaves it.
+	textPlanned bool `xml:"-"`
 
 	// growsWithText records that the layout's bodyPr was spAutoFit (the box
 	// grows with its text) before the element was stripped for fitting.

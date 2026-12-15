@@ -60,7 +60,10 @@ var implicitKinds = map[string]bool{
 type implicitShape struct {
 	title, image, chart, table int
 	bodies                     []types.PlaceholderInfo
-	other                      int
+	// bodiesInLayoutOrder is bodies as the layout lists them (the designer's
+	// own slot order), before bodies is sorted by placeholder index.
+	bodiesInLayoutOrder []types.PlaceholderInfo
+	other               int
 	// badges counts the placeholders that hold a character or two (a numbered
 	// badge, an icon glyph): decoration beside the text, not a text column.
 	// Unfilled, the generator drops them (go-slide-creator-5ncpx).
@@ -114,6 +117,7 @@ func shapeOf(lm *types.LayoutMetadata) implicitShape {
 			s.other++
 		}
 	}
+	s.bodiesInLayoutOrder = slices.Clone(s.bodies)
 	sort.SliceStable(s.bodies, func(a, b int) bool { return s.bodies[a].Index < s.bodies[b].Index })
 	return s
 }
@@ -1035,5 +1039,28 @@ func hostableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, 
 	if coverFamily(kind) {
 		return coverHostable(lm, sl)
 	}
-	return drawableLayout(lm, analysis)
+	s := shapeOf(lm)
+	if kind == KindTeam {
+		// Photos are optional: a picture placeholder the slide has no photo for
+		// is left empty (the generator drops it, the layout's art stays).
+		s.image = 0
+	}
+	if s.title == 0 && len(s.bodies)+s.badges > 0 && !slideHasTitle(sl) {
+		// A slide with no title does not need a title placeholder.
+		s.title = 1
+	}
+	return drawableShape(lm, analysis, s)
+}
+
+// slideHasTitle reports a compiled slide that carries a title.
+func slideHasTitle(sl *deckinput.SlideInput) bool {
+	if sl == nil {
+		return true
+	}
+	for _, c := range sl.Content {
+		if c.PlaceholderID == "title" && c.TextValue != nil && strings.TrimSpace(*c.TextValue) != "" {
+			return true
+		}
+	}
+	return false
 }
