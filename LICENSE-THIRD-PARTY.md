@@ -71,7 +71,7 @@ SIL Open Font License 1.1, whose full text ships next to the font files.
 Liberation Sans is metric-compatible with Arial, ensuring accurate text
 measurement on headless/Docker environments where Arial is not installed.
 Lora and Poppins are the native title and body families of the
-`modern-template` template, embedded so its text is measured with the real
+`studio-rail` template, embedded so its text is measured with the real
 font metrics.
 
 ## License Notes

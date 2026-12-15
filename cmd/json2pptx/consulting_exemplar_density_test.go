@@ -9,7 +9,7 @@ import (
 )
 
 func TestConsultingExemplarsUseContentArea(t *testing.T) {
-	for _, tpl := range []string{"business-template", "modern-template", "midnight-blue", "p-style"} {
+	for _, tpl := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork", "p-style"} {
 		t.Run(tpl, func(t *testing.T) {
 			if _, err := os.Stat(filepath.Join("..", "..", "templates", tpl+".pptx")); err != nil {
 				t.Skipf("template not installed: %v", err)

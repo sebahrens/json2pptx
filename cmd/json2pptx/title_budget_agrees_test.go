@@ -92,7 +92,7 @@ func TestTitleBudgetShownEqualsWhatValidationEnforces(t *testing.T) {
 		}
 	}
 	if testing.Short() {
-		names = []string{"modern", "business-template"}
+		names = []string{"midnight-blue", "studio-rail"}
 	}
 	mc := newTestMC(t, withDeckHandles(), withTemplatesDir(dir))
 	for _, name := range names {
@@ -152,14 +152,14 @@ func titleSpecJSON(t *testing.T, v any) string {
 func TestTitleBudgetHoldsForFigureLedHeadlines(t *testing.T) {
 	const filler = "Revenue grew 12% to $50M in FY26 as EMEA demand doubled, margin held at 31% and churn fell to 2% a month by June this year "
 	dir := t.TempDir()
-	for _, n := range []string{"midnight-blue", "forest-green", "modern-template", "warm-coral"} {
+	for _, n := range []string{"midnight-blue", "studio-rail", "atlas-multimaster", "harbor-artwork", "warm-coral"} {
 		src, _ := filepath.Abs(filepath.Join("..", "..", "templates", n+".pptx"))
 		if err := os.Symlink(src, filepath.Join(dir, n+".pptx")); err != nil {
 			t.Fatal(err)
 		}
 	}
 	mc := newTestMC(t, withDeckHandles(), withTemplatesDir(dir))
-	for _, name := range []string{"midnight-blue", "forest-green", "modern-template", "warm-coral"} {
+	for _, name := range []string{"midnight-blue", "studio-rail", "atlas-multimaster", "harbor-artwork", "warm-coral"} {
 		t.Run(name, func(t *testing.T) {
 			res, err := mc.handleListSlideKinds(context.Background(), makeRequest(map[string]any{"template": name, "fields": []any{"budgets"}}))
 			if err != nil || res.IsError {

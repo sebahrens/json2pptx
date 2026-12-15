@@ -12,8 +12,10 @@ import (
 // --apply refuses to embed a draft whose entries still need review, and
 // --accept-unreviewed embeds it with a warning (go-slide-creator-xw59c);
 // --output leaves the input untouched (go-slide-creator-v5y2n).
+// The draft of studio-rail has entries needing review (so does harbor-artwork);
+// midnight-blue, warm-coral and atlas-multimaster onboard without any.
 func TestOnboardTemplateApplyRefusesUnreviewedAndWritesOutput(t *testing.T) {
-	tpl := copyTemplateForOnboard(t, "modern")
+	tpl := copyTemplateForOnboard(t, "studio-rail")
 	out := filepath.Join(t.TempDir(), "onb")
 	before, _ := os.ReadFile(tpl)
 	branded := filepath.Join(t.TempDir(), "branded.pptx")

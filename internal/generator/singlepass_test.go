@@ -3765,11 +3765,11 @@ func TestDetectLogoZones_NonLogoTemplates(t *testing.T) {
 	// fixtures were never tracked, so every subtest skipped
 	// (go-slide-creator-gdi5r).
 	templates := []string{
-		"forest-green.pptx",
 		"midnight-blue.pptx",
 		"warm-coral.pptx",
-		"business-template.pptx",
-		"modern-yellow.pptx",
+		"studio-rail.pptx",
+		"atlas-multimaster.pptx",
+		"harbor-artwork.pptx",
 	}
 
 	for _, tmpl := range templates {

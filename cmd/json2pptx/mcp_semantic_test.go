@@ -112,24 +112,26 @@ func TestSemanticMCP_ValidateTemplateMatchesRenderAndHandle(t *testing.T) {
 func TestSemanticMCP_ValidateSelectedTemplateUsesRotatedAccent(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
 	const spec = `{"meta":{"title":"Review","archetype":"strategy_proposal","accent_strategy":"section-keyed"},"slides":[{"kind":"title","title":"Review"},{"kind":"section","title":"Results"},{"kind":"kpi_snapshot","title":"Results at a glance","kpis":[{"value":"42%","label":"Growth"},{"value":"1.2M","label":"ARR"}]}]}`
-	var forest deckSpecEnvelopeResponse
+	var harbor deckSpecEnvelopeResponse
 	structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{
-		"spec": spec, "template": "forest-green",
-	}).StructuredContent, &forest)
+		"spec": spec, "template": "harbor-artwork",
+	}).StructuredContent, &harbor)
 	var midnight deckSpecEnvelopeResponse
 	structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{
 		"spec": spec, "template": "midnight-blue",
 	}).StructuredContent, &midnight)
-	// forest-green's rotated accent2 (#FF8F00) is light; the KPI keeps that
+	// harbor-artwork's rotated accent2 (#F26B38) is light; the KPI keeps that
 	// fill and writes a readable dark ink, so no contrast repair is predicted.
-	for _, finding := range forest.Findings {
-		if strings.Contains(finding.Message, "#FF8F00") && strings.HasSuffix(finding.Code, "contrast_predicted") {
-			t.Fatalf("forest-green KPI text on accent2 should be written readably: %+v", finding)
+	for _, finding := range harbor.Findings {
+		// The section divider's number is set in the same accent and is
+		// legitimately repaired; the assertion is about the KPI slide (s3).
+		if finding.Evidence["slide_id"] == "s3" && strings.Contains(finding.Message, "#F26B38") && strings.HasSuffix(finding.Code, "contrast_predicted") {
+			t.Fatalf("harbor-artwork KPI text on accent2 should be written readably: %+v", finding)
 		}
 	}
 	for _, finding := range midnight.Findings {
-		if strings.Contains(finding.Message, "#FF8F00") {
-			t.Fatalf("midnight-blue validation leaked forest-green accent: %+v", finding)
+		if strings.Contains(finding.Message, "#F26B38") {
+			t.Fatalf("midnight-blue validation leaked harbor-artwork accent: %+v", finding)
 		}
 	}
 }

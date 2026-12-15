@@ -179,8 +179,8 @@ var (
 	cycleIntakeStyles = []string{cycleIntakeStyleSegments, cycleIntakeStyleNodes}
 )
 
-// Copy budgets (characters), measured on the smallest shipped content area
-// (abstract, 687 x 294pt) at default sizes: text inside them is written at
+// Copy budgets (characters), measured on the 687 x 294pt stress area
+// (shorter than any shipped content layout) at default sizes: text inside them is written at
 // 12pt or above with every row as tall as its text needs on every shipped
 // template (TestCycleIntakeMeasuredBudgets). The intake's budgets are its
 // schema maxima at every count (24 / 60: an arrow grows with its label, and

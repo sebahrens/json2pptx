@@ -8,7 +8,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// go-slide-creator-hln7. modern-template's section divider is the shape that
+// go-slide-creator-hln7. a designer template's section divider is the shape that
 // broke chrome: it fills its background with schemeClr tx1 under a color map
 // override that renames tx1 to lt1, so the background renders white -- and the
 // footer, emitted as literal schemeClr tx1, rendered white on it.

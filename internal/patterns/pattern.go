@@ -246,7 +246,7 @@ func (c ExpandContext) ResolveSurface(role, defaultColor string) string {
 // whatever the palette — as opposed to a fill that just needs to be
 // distinguishable from its neighbour. Hardcoding a literal for a semantic role
 // puts the wrong colour on any template whose palette disagrees: waterfall
-// bridges painted negative bars accent2, which on modern-template is a cool
+// bridges painted negative bars accent2, which on a warm-palette template can be a cool
 // blue, while the template's declared negative colour sat unused
 // (go-slide-creator-noa7).
 func (c ExpandContext) SemanticAccentOr(role, defaultColor string) string {

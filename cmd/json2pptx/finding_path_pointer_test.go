@@ -342,9 +342,9 @@ func TestValidateInputTemplatePathNamesWhatTheCallerWrote(t *testing.T) {
 // table cells, split_slide pages, slide chrome.
 var shortExampleDecks = map[string]string{
 	"patterns-smoke.json":             "midnight-blue",
-	"table-style-demo.json":           "modern-template",
+	"table-style-demo.json":           "warm-coral",
 	"split-slide-vendor-matrix.json":  "midnight-blue",
-	"basic-deck.json":                 "modern-template",
+	"basic-deck.json":                 "warm-coral",
 	"comparison-2col-connectors.json": "midnight-blue",
 }
 
@@ -368,7 +368,7 @@ func TestExampleCorpusFindingPathsAreAuthoredPointers(t *testing.T) {
 	}
 	checked, decks := 0, 0
 	for _, file := range files {
-		templates := []string{"midnight-blue", "modern-template"}
+		templates := []string{"midnight-blue", "warm-coral"}
 		if testing.Short() {
 			tmpl, ok := shortExampleDecks[filepath.Base(file)]
 			if !ok {

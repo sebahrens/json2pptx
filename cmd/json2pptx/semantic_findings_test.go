@@ -23,12 +23,13 @@ import (
 // of go-slide-creator-x9rhq, -oh3qr, -2dit4, -3rn3s and -uon4b.
 
 // overfullExecSummarySpec is the agent-journey A2 / C5 deck: an executive
-// summary whose five points need more height than the "modern" template's
-// content area. Generation refuses it, and the cause is the pattern's height
+// summary whose five points need more height than harbor-artwork's
+// content area, the shortest of the shipped templates. Generation refuses it, and the cause is the pattern's height
 // deficit, not any one of the ten shrunk fields. The journey's own copy (five
-// two-line supports) fits modern since the rows give up padding before text
-// (go-slide-creator-vg73u), so two supports here run to a third line: 327pt
-// against modern's 311pt, inside the 347-360pt of the standard templates.
+// two-line supports) fits harbor-artwork since the rows give up padding before text
+// (go-slide-creator-vg73u), so two supports here run to a third line: more
+// than harbor-artwork's content area gives, yet within the other four
+// shipped templates'.
 const overfullExecSummarySpec = `{"meta":{"title":"Cost programme","archetype":"strategy_proposal"},"slides":[
  {"kind":"title","title":"Cost programme delivers EUR 40m by 2027","subtitle":"Steering committee, October 2026"},
  {"kind":"executive_summary","title":"Three levers deliver EUR 40m of savings by 2027","points":[
@@ -57,16 +58,16 @@ const sevenSlidePitchSpec = `{"meta":{"title":"Tidewater seed round"%s},"slides"
 func pitchSpec(meta string) string { return strings.Replace(sevenSlidePitchSpec, "%s", meta, 1) }
 
 // templateSensitiveSpec is overfullExecSummarySpec read as the deck that
-// depends on its template: it fits the standard templates and not "modern",
-// whose content area is 311pt against 347-360pt there. This is agent-journey
-// C5: validated without a template, then rendered on modern.
+// depends on its template: it fits the other shipped templates and not harbor-artwork,
+// whose content area is the shortest. This is agent-journey
+// C5: validated without a template, then rendered on harbor-artwork.
 func templateSensitiveSpec(t *testing.T) map[string]any {
 	t.Helper()
 	return decodeSpecObject(t, overfullExecSummarySpec)
 }
 
-// overfullOnModernVerdicts is what validate_deck_spec and render_deck_spec
-// answer for overfullExecSummarySpec on "modern", from a config of their own,
+// overfullOnShortVerdicts is what validate_deck_spec and render_deck_spec
+// answer for overfullExecSummarySpec on "harbor-artwork", from a config of their own,
 // asked once per test binary. The pair is a search for the cut that clears the
 // slide, in each tool, more than a minute under -race, and four tests read
 // the answer to the same request: the parity corpus, the root cause and its
@@ -74,22 +75,22 @@ func templateSensitiveSpec(t *testing.T) map[string]any {
 // slide is refused (go-slide-creator-efhg2). An answer is kept only when the
 // asking test had not failed by then, so every test that asks reports a
 // broken one; read it only.
-func overfullOnModernVerdicts(t *testing.T) deckSpecVerdict {
+func overfullOnShortVerdicts(t *testing.T) deckSpecVerdict {
 	t.Helper()
-	overfullOnModern.mu.Lock()
-	defer overfullOnModern.mu.Unlock()
-	if overfullOnModern.have {
-		return overfullOnModern.verdicts
+	overfullOnShort.mu.Lock()
+	defer overfullOnShort.mu.Unlock()
+	if overfullOnShort.have {
+		return overfullOnShort.verdicts
 	}
 	failedBefore := t.Failed()
 	v := deckSpecVerdicts(t, newTestMC(t, withDeckHandles()), map[string]any{"spec": decodeSpecObject(t, overfullExecSummarySpec), "template": overfullTemplate})
 	if !failedBefore && !t.Failed() {
-		overfullOnModern.verdicts, overfullOnModern.have = v, true
+		overfullOnShort.verdicts, overfullOnShort.have = v, true
 	}
 	return v
 }
 
-var overfullOnModern struct {
+var overfullOnShort struct {
 	mu       sync.Mutex
 	have     bool
 	verdicts deckSpecVerdict
@@ -98,7 +99,7 @@ var overfullOnModern struct {
 // overfullTemplate is the template that refuses overfullExecSummarySpec, and
 // overfullCorpusName the spec's name in parityCorpus.
 const (
-	overfullTemplate   = "modern"
+	overfullTemplate   = "harbor-artwork"
 	overfullCorpusName = "overfull-exec-summary"
 )
 
@@ -334,7 +335,7 @@ func formatKeys(keys []findingKey) string {
 func shippedTemplateNames(t *testing.T) []string {
 	t.Helper()
 	names := testutil.AllTestTemplateNames()
-	if len(names) < 9 {
+	if len(names) < len(testutil.AllBuiltinTemplateNames()) {
 		t.Fatalf("shipped templates: %v", names)
 	}
 	return names
@@ -376,7 +377,7 @@ func parityCorpus(t *testing.T) map[string]map[string]any {
 	 {"kind":"regions","title":"Gross margin holds at 32% while the launch stays on plan","arrangement":"main_top","regions":[
 	  {"kind":"stat","size_pct":50,"value":"32%","label":"Gross margin, Q4"},
 	  {"kind":"timeline","size_pct":50,"heading":"Launch plan","milestones":[{"label":"Design","date":"Oct"},{"label":"Pilot","date":"Nov"}]}]}]}`)
-	corpus["matrix-refusal"] = decodeSpecObject(t, strings.Replace(regionsTimelineOnModernSpec, `"template":"modern",`, "", 1))
+	corpus["matrix-refusal"] = decodeSpecObject(t, strings.Replace(regionsTimelineOnShortSpec, `"template":"harbor-artwork",`, "", 1))
 	for _, c := range rawContractSlides {
 		corpus["raw/"+c.name] = rawContractSpec(c.slide)
 	}
@@ -417,7 +418,7 @@ func runParityCorpus(t *testing.T, mc *mcpConfig, templates []string, corpus map
 			var v deckSpecVerdict
 			if name == overfullCorpusName && tpl == overfullTemplate {
 				// The same request as the shared answer's.
-				v = overfullOnModernVerdicts(t)
+				v = overfullOnShortVerdicts(t)
 			} else {
 				v = deckSpecVerdicts(t, mc, map[string]any{"spec": corpus[name], "template": tpl})
 			}
@@ -453,7 +454,7 @@ var shortParity struct {
 }
 
 // shortParityTemplate is the template of the short run's parity corpus.
-const shortParityTemplate = "modern"
+const shortParityTemplate = "harbor-artwork"
 
 // TestDeckSpecFindingParityCorpus is the go-slide-creator-3rn3s / -2dit4
 // acceptance test: over a corpus of specs and every shipped template,
@@ -650,10 +651,10 @@ func TestDeckSpecStorylineWaivers(t *testing.T) {
 // go-slide-creator-3rn3s: the root cause carries the blocking severity and its
 // symptoms are grouped beneath it, identically in both tools.
 func TestDeckSpecRootCauseCarriesSymptoms(t *testing.T) {
-	v := overfullOnModernVerdicts(t)
+	v := overfullOnShortVerdicts(t)
 	assertFindingParity(t, "overfull", v)
 	if v.Render.OK {
-		t.Fatal("fixture no longer refused on modern")
+		t.Fatal("fixture no longer refused on harbor-artwork")
 	}
 	var root *semanticDiagnostic
 	for i, d := range v.Render.Diagnostics {
@@ -708,26 +709,26 @@ func TestValidateDeckSpecEchoesAndWarnsAboutTemplate(t *testing.T) {
 	spec := templateSensitiveSpec(t)
 
 	// The journey case: the same spec is clean on the archetype default and
-	// over-full on modern. Validate must say what it measured on.
+	// over-full on harbor-artwork. Validate must say what it measured on.
 	def := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
-	if !def.OK || def.Template != "forest-green" || def.TemplateSource != "archetype default" {
+	if !def.OK || def.Template != "midnight-blue" || def.TemplateSource != "archetype default" {
 		t.Errorf("unpinned validate: ok=%v template %q source %q", def.OK, def.Template, def.TemplateSource)
 	}
-	if len(def.Warnings) != 1 || !strings.Contains(def.Warnings[0], "pins no template") || !strings.Contains(def.Warnings[0], "forest-green") {
+	if len(def.Warnings) != 1 || !strings.Contains(def.Warnings[0], "pins no template") || !strings.Contains(def.Warnings[0], "midnight-blue") {
 		t.Errorf("unpinned validate did not warn: %v", def.Warnings)
 	}
 	// One validate of the over-full deck serves the echo and the parity with
 	// its render: each is a search for the cut that clears it
 	// (go-slide-creator-q7cpq). templateSensitiveSpec is the over-full deck,
 	// so the pair is the one the test binary asks once.
-	onModern := overfullOnModernVerdicts(t)
-	modern := onModern.Validate
-	if modern.Template != "modern" || modern.TemplateSource != "template argument" || modern.OK {
-		t.Errorf("template=modern: template %q source %q ok=%v", modern.Template, modern.TemplateSource, modern.OK)
+	onShort := overfullOnShortVerdicts(t)
+	short := onShort.Validate
+	if short.Template != "harbor-artwork" || short.TemplateSource != "template argument" || short.OK {
+		t.Errorf("template=harbor-artwork: template %q source %q ok=%v", short.Template, short.TemplateSource, short.OK)
 	}
 
-	// The render on modern says what that validate said.
-	assertFindingParity(t, "modern", onModern)
+	// The render on harbor-artwork says what that validate said.
+	assertFindingParity(t, "harbor-artwork", onShort)
 
 	// A pinned spec needs no warning, and an argument it overrides is called out.
 	pinned := templateSensitiveSpec(t)
@@ -738,9 +739,9 @@ func TestValidateDeckSpecEchoesAndWarnsAboutTemplate(t *testing.T) {
 	}
 	// go-slide-creator-ifkxs: the call's template replaces the spec's pin for
 	// that call, and the response says so; the deck stays bound to the pin.
-	pinnedOnModern := deckSpecVerdicts(t, mc, map[string]any{"spec": pinned, "template": "modern"})
-	over := pinnedOnModern.Validate
-	if over.Template != "modern" || over.TemplateSource != "template argument" || over.OK {
+	pinnedOnShort := deckSpecVerdicts(t, mc, map[string]any{"spec": pinned, "template": "harbor-artwork"})
+	over := pinnedOnShort.Validate
+	if over.Template != "harbor-artwork" || over.TemplateSource != "template argument" || over.OK {
 		t.Errorf("template argument beside a pin: template %q source %q ok=%v", over.Template, over.TemplateSource, over.OK)
 	}
 	if len(over.Warnings) != 1 || !strings.Contains(over.Warnings[0], `overrides meta.template "midnight-blue" for this call only`) {
@@ -749,7 +750,7 @@ func TestValidateDeckSpecEchoesAndWarnsAboutTemplate(t *testing.T) {
 	if h, ok := mc.deckHandles.Load(over.DeckID); !ok || h.Template != "midnight-blue" {
 		t.Errorf("the deck is no longer bound to its pinned template: %+v", h)
 	}
-	assertFindingParity(t, "pinned, rendered on modern", pinnedOnModern)
+	assertFindingParity(t, "pinned, rendered on harbor-artwork", pinnedOnShort)
 	again := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": over.DeckID}))
 	if again.Template != "midnight-blue" || !again.OK {
 		t.Errorf("the next call without the argument is not back on the pin: template %q ok=%v", again.Template, again.OK)
@@ -763,32 +764,32 @@ func TestValidateDeckSpecAcrossTemplates(t *testing.T) {
 	spec := templateSensitiveSpec(t)
 	spec["meta"].(map[string]any)["template"] = "midnight-blue"
 
-	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "templates": []any{"midnight-blue", "modern"}}))
+	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "templates": []any{"midnight-blue", "harbor-artwork"}}))
 	if env.Template != "midnight-blue" || !env.OK || len(env.TemplateResults) != 2 {
 		t.Fatalf("template %q ok=%v results %+v", env.Template, env.OK, env.TemplateResults)
 	}
-	own, modern := env.TemplateResults[0], env.TemplateResults[1]
+	own, short := env.TemplateResults[0], env.TemplateResults[1]
 	if own.Template != "midnight-blue" || !own.OK || len(own.Findings) != 0 {
 		t.Errorf("the spec's own template is not reported clean: %+v", own)
 	}
-	if modern.Template != "modern" || modern.OK || len(modern.Findings) == 0 {
-		t.Fatalf("modern is not reported as refusing the spec: %+v", modern)
+	if short.Template != "harbor-artwork" || short.OK || len(short.Findings) == 0 {
+		t.Fatalf("harbor-artwork is not reported as refusing the spec: %+v", short)
 	}
-	alone := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "modern"}))
+	alone := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "harbor-artwork"}))
 	want := map[string]bool{}
 	for _, f := range alone.Findings {
 		if f.Severity != diagnostics.SeverityInfo {
 			want[f.Code+" "+*f.Path] = true
 		}
 	}
-	for _, f := range modern.Findings {
+	for _, f := range short.Findings {
 		if !want[f.Code+" "+f.Path] || f.Message == "" || !strings.HasPrefix(f.Path, "/") {
-			t.Errorf("modern's entry lists a finding a validate on modern does not report: %+v", f)
+			t.Errorf("harbor-artwork's entry lists a finding a validate on harbor-artwork does not report: %+v", f)
 		}
 		delete(want, f.Code+" "+f.Path)
 	}
 	if len(want) != 0 {
-		t.Errorf("modern's entry leaves out blocking findings or warnings: %v", want)
+		t.Errorf("harbor-artwork's entry leaves out blocking findings or warnings: %v", want)
 	}
 	if h, ok := mc.deckHandles.Load(env.DeckID); !ok || h.Template != "midnight-blue" {
 		t.Errorf("checking other templates rebound the deck: %+v", h)
@@ -844,8 +845,8 @@ func TestDeckHandleTemplateChangesOnlyByPatch(t *testing.T) {
 	}
 
 	// A one-off render on another template.
-	other := renderDeckSpecCall(t, mc, map[string]any{"deck_id": first.DeckID, "template": "forest-green"})
-	if !other.Success || other.Template != "forest-green" {
+	other := renderDeckSpecCall(t, mc, map[string]any{"deck_id": first.DeckID, "template": "warm-coral"})
+	if !other.Success || other.Template != "warm-coral" {
 		t.Fatalf("one-off render: %s (template %q)", other.Error, other.Template)
 	}
 	if len(other.Warnings) == 0 || !strings.Contains(other.Warnings[0], "stays bound") {
@@ -864,9 +865,9 @@ func TestDeckHandleTemplateChangesOnlyByPatch(t *testing.T) {
 	// The explicit patch changes it.
 	patched := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{
 		"deck_id": first.DeckID,
-		"patch":   []any{map[string]any{"op": "add", "path": "/meta/template", "value": "forest-green"}},
+		"patch":   []any{map[string]any{"op": "add", "path": "/meta/template", "value": "warm-coral"}},
 	}))
-	if patched.Template != "forest-green" || patched.TemplateSource != "meta.template" || bound() != "forest-green" {
+	if patched.Template != "warm-coral" || patched.TemplateSource != "meta.template" || bound() != "warm-coral" {
 		t.Errorf("patching /meta/template: template %q source %q handle %q", patched.Template, patched.TemplateSource, bound())
 	}
 }
@@ -958,7 +959,7 @@ func TestSemanticValidateCLITemplateFlag(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := writeSpec(t, "sensitive.json", string(raw))
-	for tpl, wantOK := range map[string]bool{"midnight-blue": true, "modern": false} {
+	for tpl, wantOK := range map[string]bool{"midnight-blue": true, "harbor-artwork": false} {
 		out, err := runSemanticArgs(t, "validate", "--spec", path, "--template", tpl, "--templates-dir", testTemplatesDir)
 		var env semanticValidateEnvelope
 		if jerr := json.Unmarshal([]byte(out), &env); jerr != nil {

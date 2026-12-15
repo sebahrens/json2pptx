@@ -254,9 +254,9 @@ func TestListTemplates_FieldsCompact(t *testing.T) {
 		if shipped[tmpl.Name] && len(tmpl.CanonicalLayoutIDs) == 0 {
 			t.Errorf("template %q: compact discovery omitted concrete canonical layout IDs", tmpl.Name)
 		}
-		if tmpl.Name == "modern" {
-			if tmpl.CanonicalLayoutIDs["image-right"] != "slideLayout2" {
-				t.Errorf("modern compact image-right binding = %q", tmpl.CanonicalLayoutIDs["image-right"])
+		if tmpl.Name == "midnight-blue" {
+			if tmpl.CanonicalLayoutIDs["image-right"] != "slideLayout3" {
+				t.Errorf("midnight-blue compact image-right binding = %q", tmpl.CanonicalLayoutIDs["image-right"])
 			}
 		}
 	}
@@ -367,7 +367,7 @@ func TestListTemplates_FieldsFullCanonicalMetadata(t *testing.T) {
 	mc := newTestMC(t)
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
 		"fields":    "full",
-		"filter":    "modern-yellow",
+		"filter":    "midnight-blue",
 		"page_size": float64(50),
 	}))
 	if err != nil || res.IsError {
@@ -379,7 +379,7 @@ func TestListTemplates_FieldsFullCanonicalMetadata(t *testing.T) {
 		t.Fatalf("failed to parse response: %v", err)
 	}
 	if len(resp.Templates) == 0 {
-		t.Fatal("expected modern-yellow template in response")
+		t.Fatal("expected midnight-blue template in response")
 	}
 	tmpl := resp.Templates[0]
 
@@ -421,9 +421,15 @@ func TestListTemplates_FieldsFullCanonicalMetadata(t *testing.T) {
 }
 
 func TestListTemplates_DefaultProjectionReportsEffectiveBodySize(t *testing.T) {
+	// No shipped template sets a body size outside the density policy's
+	// 16-20pt range, so the fixture is midnight-blue with its master's first
+	// body level at 14pt: the listing must report the 18pt the engine sets.
+	dir := midnightBlueWithPatchedPart(t, "ppt/slideMasters/slideMaster1.xml",
+		`<a:defRPr sz="2000" kern="1200">`, `<a:defRPr sz="1400" kern="1200">`)
 	mc := newTestMC(t)
+	mc.templatesDir = dir
 	res, err := mc.handleListTemplates(context.Background(), makeRequest(map[string]any{
-		"filter": "modern-template", "read_only": true,
+		"filter": "midnight-blue", "read_only": true,
 	}))
 	if err != nil || res.IsError {
 		t.Fatalf("list_templates failed: err=%v result=%+v", err, res)
@@ -438,9 +444,9 @@ func TestListTemplates_DefaultProjectionReportsEffectiveBodySize(t *testing.T) {
 	if err := json.Unmarshal([]byte(firstText(res)), &wire); err != nil {
 		t.Fatal(err)
 	}
-	if len(wire.Templates) != 1 || wire.Templates[0].Name != "modern-template" ||
+	if len(wire.Templates) != 1 || wire.Templates[0].Name != "midnight-blue" ||
 		wire.Templates[0].BodyFontSizePt != 18 || wire.Templates[0].TemplateBodyFontSizePt != 14 {
-		t.Errorf("default listing body sizes = %+v, want modern-template 14pt → 18pt", wire.Templates)
+		t.Errorf("default listing body sizes = %+v, want midnight-blue 14pt → 18pt", wire.Templates)
 	}
 }
 

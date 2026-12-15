@@ -109,7 +109,7 @@ func TestSynthesizedBlankTitleInheritsBaseDecor(t *testing.T) {
 // a logo that sits beside that layout's title (above the content under it) must
 // not carve a column out of the frame: the unknown-layout frame is as wide as
 // the reference layout's own, which is the layout the slide then lands on
-// (blue-corporate quoted a 78-character takeaway band beside the 102 of its
+// (a template once quoted a 78-character takeaway band beside the 102 of its
 // One Content layout).
 func TestChromeFrameUnknownLayoutIgnoresLogoBesideReferenceTitle(t *testing.T) {
 	const w, h = 12192000, 6858000

@@ -77,7 +77,7 @@ func TestGridSVGImageDeckMedia(t *testing.T) {
 			t.Run(strategy+"/"+fit, func(t *testing.T) {
 				output := filepath.Join(t.TempDir(), "grid-svg.pptx")
 				_, err := Generate(context.Background(), GenerationRequest{
-					TemplatePath: "../../templates/modern.pptx", OutputPath: output,
+					TemplatePath: "../../templates/midnight-blue.pptx", OutputPath: output,
 					AllowedImagePaths: []string{filepath.Dir(path)}, ExcludeTemplateSlides: true, SVGStrategy: strategy,
 					Slides: []SlideSpec{{LayoutID: "slideLayout2", ImageInserts: []ImageInsert{{Path: path, Alt: "SVG frame test", Fit: fit, Geometry: "ellipse", OffsetX: 100, OffsetY: 200, ExtentCX: 6096000, ExtentCY: 6096000}}}},
 				})

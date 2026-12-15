@@ -470,7 +470,7 @@ func TestRingSquareSide(t *testing.T) {
 		w, h, left, right float64
 		want              float64
 	}{
-		{"abstract body, 150pt label columns", 687, 294, 150, 150, 294},
+		{"stress body, 150pt label columns", 687, 294, 150, 150, 294},
 		{"p-style body", 899, 360, 200, 200, 360},
 		{"width-limited", 600, 400, 150, 150, 300},
 		{"50% compose segment: the reserves give way", 340, 294, 150, 150, ringMinSidePt},

@@ -2273,7 +2273,7 @@ func TestIsLayoutSuitable_ChartRejectsSectionAndClosing(t *testing.T) {
 
 // TestIsLayoutSuitable_ChartRejectsTinyPlaceholder verifies that chart/diagram
 // slides reject layouts with body placeholders too short for visual content.
-// Regression test for pptx-coa: modern-template slide 16 bar chart rendered at
+// Regression test for pptx-coa: a designer template slide 16 bar chart rendered at
 // thumbnail scale because a layout with a thin text-strip body placeholder
 // (height < 2 inches) was selected.
 func TestIsLayoutSuitable_ChartRejectsTinyPlaceholder(t *testing.T) {
@@ -2337,7 +2337,7 @@ func TestIsLayoutSuitable_ChartRejectsTinyPlaceholder(t *testing.T) {
 // TestIsLayoutSuitable_ChartRejectsTwoColumnLayout verifies that chart and
 // diagram slides are rejected for two-column layouts. Two-column layouts have
 // narrower body placeholders (40-60% of slide width) that produce thumbnail-sized
-// charts. Regression test for pptx-fa0: modern-template slide 16 bar chart
+// charts. Regression test for pptx-fa0: a designer template slide 16 bar chart
 // rendered as tiny thumbnail because variety scoring selected a two-column layout.
 func TestIsLayoutSuitable_ChartRejectsTwoColumnLayout(t *testing.T) {
 	twoColLayout := types.LayoutMetadata{
@@ -3469,7 +3469,7 @@ func TestSelectLayout_LastSlideVisualContentRejectsClosingLayout(t *testing.T) {
 // layout, even on templates whose Closing layout precedes Title Slide in
 // master order (ties are won by layout order).
 func TestSelectLayout_CoverSlideRejectsClosingLayout(t *testing.T) {
-	// Mirrors business-template: slideLayout1 = Closing, slideLayout4 = Title Slide.
+	// Mirrors a template whose Closing layout leads: slideLayout1 = Closing, slideLayout4 = Title Slide.
 	closingFirst := types.LayoutMetadata{
 		ID:    "slideLayout1",
 		Name:  "Closing",

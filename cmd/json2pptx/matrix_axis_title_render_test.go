@@ -69,8 +69,8 @@ func TestMatrixAxisTitleClearsArrow(t *testing.T) {
 			}
 			// Some preview renderers ignore OOXML fontScale and draw long
 			// unbroken text beyond its box. Reserve 10% of the title width even
-			// at the declared font size; 20 wide glyphs crossed the arrow on
-			// abstract despite storing a nominally readable fontScale.
+			// at the declared font size; 20 wide glyphs crossed the arrow on a
+			// shipped template despite storing a nominally readable fontScale.
 			glyphWidth, err := textfit.MeasureLineWidth(axisTitle, "Liberation Serif", float64(matrixTitleDeclaredHPt(t, titleShape))/100)
 			if err != nil {
 				t.Fatal(err)

@@ -29,9 +29,9 @@ import (
 // written_pt to the XML.
 
 // siblingSizeTemplates are the templates the example decks are swept on:
-// two shipped ones whose faces differ in width, and the local p-style when it
+// two shipped ones whose faces differ in width (Calibri and Gill Sans), and the local p-style when it
 // is present.
-var siblingSizeTemplates = []string{"midnight-blue", "modern-template", "p-style"}
+var siblingSizeTemplates = []string{"midnight-blue", "warm-coral", "p-style"}
 
 // exampleDeckForFindings loads an example deck the way the CLI does for a
 // -json file, set on tpl. A semantic example (.yaml) is compiled for tpl
@@ -251,16 +251,16 @@ func TestSiblingSizeFindingReportsTheWrittenSize(t *testing.T) {
 // sizes are the file's. Four slides reported one:
 //
 //   - examples/comparison-2col-connectors slide 2 (midnight-blue) and the
-//     deals playbook's option cards (modern-template): the sparse block's
+//     deals playbook's option cards (on a short template): the sparse block's
 //     type step set a label at 18pt on one line of a row one line tall,
 //     within 12% of the box, where a renderer's wider face wraps and shrinks
 //     it. A stepped label that close to its box now gets a row with room for
 //     its second line (shapegrid stepFit), or the block keeps its type.
-//   - the risk playbook's six-row comparison (modern-template): the rows did
+//   - the risk playbook's six-row comparison (on a short template): the rows did
 //     not fit, the default 14pt was kept and the writer shrank one row to
 //     13.4pt. The comparison takes the first step at which every row is
 //     written whole (12pt here).
-//   - the risk playbook's next steps (modern-template): "Executive
+//   - the risk playbook's next steps (on a short template): "Executive
 //     committee" filled the 22% owner column; the column now holds its
 //     longest label with the render slack to spare.
 func TestExamplesRowsReadAtOneSizeAcrossTemplates(t *testing.T) {
@@ -343,9 +343,11 @@ func TestComparisonRowsHoldARendererWrap(t *testing.T) {
 
 // A comparison whose rows fit at no step is written at one size
 // (go-slide-creator-bhoo3). Six rows under headers do not fit
-// modern-template's content area at full margins; the default 14pt was kept
-// and the writer shrank the one crowded row to 13.4pt beside five at 14pt.
-// The comparison now takes the first step every cell is written whole at.
+// harbor-artwork's content area at full margins (the shipped templates
+// otherwise hold them at the default 14pt); the default 14pt was kept and the
+// writer shrank the one crowded row to 13.4pt beside five at 14pt. The
+// comparison now takes the first step every cell is written whole at (12pt
+// here).
 func TestOverflowingComparisonIsWrittenAtOneSize(t *testing.T) {
 	rows := []map[string]string{
 		{"left": "1st line: 1,200 control owners self-assess their controls", "right": "1st line: 1,200 owners trained, controls tested quarterly"},
@@ -359,7 +361,7 @@ func TestOverflowingComparisonIsWrittenAtOneSize(t *testing.T) {
 	slide := titledPatternSlide("comparison-2col", values)
 	takeaway := "Same three lines; the 2nd line grows and the reporting becomes one view."
 	slide.Takeaway = takeaway
-	deck := generateForSweep(t, "modern-template", PresentationInput{Slides: []SlideInput{slide}})
+	deck := generateForSweep(t, "harbor-artwork", PresentationInput{Slides: []SlideInput{slide}})
 	if scales, err := storedFontScales(deck); err != nil || len(scales) > 0 {
 		t.Errorf("stored autofit shrinks: %v (%v)", scales, err)
 	}

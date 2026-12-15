@@ -20,7 +20,7 @@ func TestWorkedExamplesRender(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, ex := range workedExamples {
-		for _, template := range []string{"midnight-blue", "modern-template"} {
+		for _, template := range []string{"midnight-blue", "warm-coral"} {
 			t.Run(ex.name+"/"+template, func(t *testing.T) {
 				raw, err := os.ReadFile(filepath.Join("..", "..", ex.file))
 				if err != nil {

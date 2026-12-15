@@ -21,8 +21,8 @@ import (
 // The fills are a neutral tint ladder, lightest outside, with one solid
 // accent ring (the core unless `highlight` names another).
 //
-// The labels never go inside the bands. A band of five rings on the shortest
-// shipped content area (abstract, 294pt) is 29pt wide and the chord across
+// The labels never go inside the bands. A band of five rings on the 294pt
+// stress content area (shorter than any shipped one) is 29pt wide and the chord across
 // an inner ring's crest is shorter than a 20-character label at 12pt, so
 // in-band text would fit on some rings and not on others. Every label
 // therefore sits on a ladder to the right of the rings, one row per ring,

@@ -24,12 +24,12 @@ import (
 // with both can have. A one-line takeaway leaves 17pt more
 // (go-slide-creator-me53q), so a board that fits here fits there.
 var thShippedAreasPt = map[string][2]float64{
-	"midnight-blue":   {796.8, 253.1},
-	"forest-green":    {828.0, 253.1},
-	"blue-corporate":  {827.5, 248.7},
-	"modern-template": {824.4, 239.3},
-	"modern":          {852.9, 214.8},
-	"p-style":         {899.3, 263.7},
+	"midnight-blue":     {796.8, 253.1},
+	"warm-coral":        {828.0, 253.1},
+	"studio-rail":       {670.0, 228.0},
+	"atlas-multimaster": {857.0, 217.0},
+	"harbor-artwork":    {792.0, 221.0},
+	"p-style":           {899.3, 263.7},
 }
 
 func thAreaCtx(area [2]float64) ExpandContext {

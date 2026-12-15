@@ -24,7 +24,7 @@ func TestNativeBodyRuntimeDiagnosticsAcrossCallers(t *testing.T) {
 					bullets[i] = fmt.Sprintf("C1-B%02d Service owner confirms the reporting deadline and documents unresolved handoffs before the monthly close. Café teams review résumé details and regional delivery constraints.", i)
 				}
 				bullets[1] = "\t" + bullets[1]
-				deck := map[string]any{"template": "blue-corporate", "output_filename": "deck.pptx", "slides": []any{map[string]any{"layout_id": "slideLayout2", "content": []any{map[string]any{"placeholder_id": "body", "type": "bullets", "value": bullets}}}}}
+				deck := map[string]any{"template": "midnight-blue", "output_filename": "deck.pptx", "slides": []any{map[string]any{"layout_id": "slideLayout2", "content": []any{map[string]any{"placeholder_id": "body", "type": "bullets", "value": bullets}}}}}
 				before, err := json.Marshal(deck)
 				if err != nil {
 					t.Fatal(err)

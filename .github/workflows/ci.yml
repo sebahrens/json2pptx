@@ -713,7 +713,7 @@ jobs:
       # metrics, so a shrink is the engine's and not a font substitution's.
       - name: Render-truth check (LibreOffice re-fit read-back)
         env:
-          RENDER_TRUTH_TEMPLATES: midnight-blue forest-green
+          RENDER_TRUTH_TEMPLATES: midnight-blue
         run: |
           matched=$(fc-match Calibri)
           echo "Calibri resolves to: $matched"

@@ -12,8 +12,8 @@ import (
 // text keeps a readable size, and a list that fits at the uniform margin is
 // left exactly as it was.
 
-// shortAreaCtx is modern's blank-title content area under a takeaway band,
-// the shortest area a shipped template gives a pattern.
+// shortAreaCtx is a 311pt-tall blank-title content area under a takeaway band,
+// about the shortest area a shipped template gives a pattern.
 var shortAreaCtx = ExpandContext{LayoutBounds: LayoutBounds{Width: 10831550, Height: 3073400}}
 
 // rowPadInsetOf returns the inset_top / inset_bottom a cell's text is written
@@ -40,7 +40,7 @@ func TestNextStepsSixActionsFitAShortArea(t *testing.T) {
 	}
 	p := &nextSteps{}
 	for name, ctx := range map[string]ExpandContext{
-		"modern (311pt)":        {LayoutBounds: LayoutBounds{Width: 10831550, Height: 3949700}},
+		"short (311pt)":         {LayoutBounds: LayoutBounds{Width: 10831550, Height: 3949700}},
 		"midnight-blue (349pt)": {LayoutBounds: LayoutBounds{Width: 10515600, Height: 4432300}},
 	} {
 		if w := p.PostExpandWarnings(ctx, vals, nil); len(w) != 0 {

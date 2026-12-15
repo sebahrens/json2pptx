@@ -160,16 +160,16 @@ func TestDeckSpecAdviceNamesOnlyFieldsOfTheKind(t *testing.T) {
 	corpus := patchHarnessCorpus(t)
 	for name, spec := range addressCorpus(t) {
 		if !strings.HasPrefix(name, "raw/") {
-			corpus["address/"+name] = map[string]any{"spec": spec, "template": "modern"}
+			corpus["address/"+name] = map[string]any{"spec": spec, "template": "warm-coral"}
 		}
 	}
 	// Every kind's own example, on each template of the long run.
-	corpus["every kind"] = map[string]any{"spec": parityCorpus(t)["all-kinds"], "template": "modern"}
+	corpus["every kind"] = map[string]any{"spec": parityCorpus(t)["all-kinds"], "template": "warm-coral"}
 	// go-slide-creator-d6wvb, -d0g2j: a row of bare steps or milestones alone
 	// on its slide draws SPARSE_SINGLE_ROW_FLOW, whose pattern-level remedy
 	// named numbered-step-strip, process-grid-2row, phase-roadmap and compose.
 	for name, slide := range sparseFlowSlides {
-		corpus[name] = map[string]any{"template": "modern", "spec": decodeSpecObject(t,
+		corpus[name] = map[string]any{"template": "warm-coral", "spec": decodeSpecObject(t,
 			`{"meta":{"title":"Flow","source":"Illustrative"},"slides":[{"kind":"title","title":"A flow that states its claim","subtitle":"October 2026"},`+slide+`]}`)}
 	}
 	ownPatterns := kindPatterns(corpus)
@@ -196,7 +196,7 @@ func TestDeckSpecAdviceNamesOnlyFieldsOfTheKind(t *testing.T) {
 	if testing.Short() {
 		firstValidate = shortPatchHarnessRun(t).FirstValidate
 	} else {
-		templates = []string{"", "midnight-blue", "modern-template"}
+		templates = []string{"", "midnight-blue", "warm-coral"}
 		tools["render"] = mc.handleRenderDeckSpec
 		wantChecked = 150
 	}
@@ -292,7 +292,7 @@ func TestDeckSpecAdviceNamesOnlyFieldsOfTheKind(t *testing.T) {
 	// its sentence states clears it.
 	sparse := func(slide string) bool {
 		spec := decodeSpecObject(t, `{"meta":{"title":"Flow","source":"Illustrative"},"slides":[{"kind":"title","title":"A flow that states its claim","subtitle":"October 2026"},`+slide+`]}`)
-		res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "modern"}))
+		res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec, "template": "warm-coral"}))
 		if err != nil {
 			t.Fatal(err)
 		}

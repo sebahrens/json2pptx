@@ -24,11 +24,11 @@ func TestExtremePayloadsWriteAboveFloorOrWarn(t *testing.T) {
 		name string
 		w, h float64
 	}{
-		{"abstract-short", 687, 294},
-		{"modern", 851, 311},
+		{"stress-short", 687, 294},
+		{"atlas-multimaster", 857, 313},
 		{"warm-coral", 828, 349},
 		{"midnight-blue", 797, 349},
-		{"modern-template", 824, 336},
+		{"studio-rail", 670, 324},
 		{"p-style", 899, 360},
 	}
 	for _, tc := range rowFitExtremeCases() {

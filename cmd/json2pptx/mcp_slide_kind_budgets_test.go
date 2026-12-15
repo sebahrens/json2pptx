@@ -229,9 +229,10 @@ func wordsWithin(n int) string {
 // reported combined budget.
 //
 // Each template is two renders and a catalogue measured on it. The short race
-// run takes the two templates at the ends of the range the budgets cover —
-// modern, the shortest content area, and business-template, the largest slide
-// — and the integration corpus job every template (go-slide-creator-efhg2).
+// run takes two templates at the ends of the range the budgets cover —
+// midnight-blue, the shortest content area, and studio-rail, whose rail
+// layouts give the narrowest column — and the integration corpus job every
+// template (go-slide-creator-efhg2).
 // takeawayBandSlack is how many characters narrower a takeaway band may be on
 // a template's own column layout than on the pattern slides the budget is
 // measured on.
@@ -241,7 +242,7 @@ func TestSlideKindBudgetsAgreeWithRenderFindings(t *testing.T) {
 	titleCodes := map[string]bool{"title_wraps": true, "TITLE_OVERFLOW": true, "TITLE_TRUNCATED": true, "TITLE_WRAPS_DENSE": true}
 	templates := budgetTemplates(t)
 	if testing.Short() {
-		templates = []string{"modern", "business-template"}
+		templates = []string{"midnight-blue", "studio-rail"}
 	}
 	for _, name := range templates {
 		t.Run(name, func(t *testing.T) {

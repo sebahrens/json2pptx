@@ -59,7 +59,7 @@ func TestNativeDiagramReadabilityValidateGenerateParity(t *testing.T) {
 		// two directions the test needs. Every template runs without -short
 		// and in the integration corpus job's TestShortReducedMatricesCorpus
 		// (go-slide-creator-q7cpq).
-		templates = []string{"modern", "midnight-blue"}
+		templates = []string{"harbor-artwork", "midnight-blue"}
 	}
 	refusedAnywhere, publishedDense := false, false
 	for _, deck := range nativeReadabilityDecks {
@@ -100,9 +100,9 @@ func TestReadabilityRefusalNamesSlideAndPartialSkipsIt(t *testing.T) {
 	dir := t.TempDir()
 
 	report := filepath.Join(dir, "refused.json")
-	_, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, JSONOutputPath: report, TemplatesDir: testTemplatesDir, OutputDir: filepath.Join(dir, "refused"), TemplateOverride: "modern", StrictFit: "warn", OutputValidation: "strict"})
+	_, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, JSONOutputPath: report, TemplatesDir: testTemplatesDir, OutputDir: filepath.Join(dir, "refused"), TemplateOverride: "harbor-artwork", StrictFit: "warn", OutputValidation: "strict"})
 	if err == nil {
-		t.Fatal("dense canvas generated on modern")
+		t.Fatal("dense canvas generated on harbor-artwork")
 	}
 	for _, want := range []string{"slide 2 (layout ", `diagram "business_model_canvas"`, "at /slides/1/content/1/diagram_value", "unreadable generated text"} {
 		if !strings.Contains(err.Error(), want) {
@@ -117,7 +117,7 @@ func TestReadabilityRefusalNamesSlideAndPartialSkipsIt(t *testing.T) {
 	}
 
 	report = filepath.Join(dir, "partial.json")
-	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, JSONOutputPath: report, TemplatesDir: testTemplatesDir, OutputDir: filepath.Join(dir, "partial"), TemplateOverride: "modern", StrictFit: "warn", Partial: true, OutputValidation: "strict"}); err != nil {
+	if _, err := runJSONModeDeck(jsonModeRun{JSONPath: deck, JSONOutputPath: report, TemplatesDir: testTemplatesDir, OutputDir: filepath.Join(dir, "partial"), TemplateOverride: "harbor-artwork", StrictFit: "warn", Partial: true, OutputValidation: "strict"}); err != nil {
 		t.Fatalf("partial generation failed: %v", err)
 	}
 	var partial JSONOutput
@@ -146,7 +146,7 @@ func TestPartialGenerationRetainsMultipleLocatedOmissions(t *testing.T) {
 	var input PresentationInput
 	readJSONFile(t, filepath.Join("testdata", "native_readability", "bmc_dense.json"), &input)
 	applyDefaults(&input)
-	input.Template = "modern"
+	input.Template = "harbor-artwork"
 	input.Slides = []SlideInput{
 		input.Slides[0],
 		{SlideType: "content", Pattern: &PatternInput{Name: "nonexistent-partial-test-pattern"}},

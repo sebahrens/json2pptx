@@ -21,7 +21,7 @@ var shapeOffYRegexp = regexp.MustCompile(`<a:off x="-?\d+" y="(\d+)"`)
 // area — and raises neither SLIDE_UNDERUSED, VERTICAL_IMBALANCE nor a
 // content-top grid_violation; a dense block keeps its sizes and its place.
 func TestSparsePatternBlockIsComposed(t *testing.T) {
-	templates := []string{"midnight-blue", "modern-template"}
+	templates := []string{"midnight-blue", "warm-coral"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}
@@ -99,7 +99,7 @@ func TestSparsePatternBlockIsComposed(t *testing.T) {
 // placeholder top), not hard under the title. The default placement composes
 // a sparse block instead (TestSparsePatternBlockIsComposed).
 func TestShortPatternStartsAtBodyPlaceholderTop(t *testing.T) {
-	templates := []string{"abstract", "forest-green", "modern-template"}
+	templates := []string{"midnight-blue", "warm-coral", "atlas-multimaster"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}
@@ -157,7 +157,7 @@ func TestShortPatternStartsAtBodyPlaceholderTop(t *testing.T) {
 // the schema-maxima pins need, so those templates start full-area grids at
 // the title-box line (bodyStartTop).
 func TestStretchPatternStartsAtBodyLine(t *testing.T) {
-	templates := []string{"abstract", "blue-corporate", "business-template", "forest-green", "midnight-blue", "modern", "modern-template", "modern-yellow", "warm-coral"}
+	templates := testutil.AllBuiltinTemplateNames()
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}
@@ -214,7 +214,7 @@ func TestStretchPatternStartsAtBodyLine(t *testing.T) {
 				if d := float64(top-want) / 12700; d < -2 {
 					t.Errorf("pattern starts %.1fpt above its start line (body line %.1fpt, start line %.1fpt)", -d, float64(anchor)/12700, float64(want)/12700)
 				}
-				if name == "abstract" || name == "forest-green" || name == "modern-template" {
+				if anchor <= titlePH.Bounds.Y+titlePH.Bounds.Height+int64(gridChromeGapPt*12700) {
 					if d := float64(top-anchor) / 12700; d < -6 || d > 6 {
 						t.Errorf("pattern starts %.1fpt from the body placeholder top (want within 6pt)", d)
 					}
@@ -233,7 +233,7 @@ func TestStretchPatternStartsAtBodyLine(t *testing.T) {
 // go-slide-creator-yhzxt), and placed with vertical_align "top" they hang
 // from the body line: their content tops agree within ~10pt on blank-title.
 func TestKindDefaultsHangFromBodyLine(t *testing.T) {
-	templates := []string{"abstract", "midnight-blue"}
+	templates := []string{"warm-coral", "midnight-blue"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}

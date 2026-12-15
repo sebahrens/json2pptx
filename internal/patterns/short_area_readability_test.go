@@ -12,7 +12,7 @@ import (
 
 // Patterns that size their own rows must never hand the writer a row shorter
 // than the written fit of its text: on the short content areas of the shipped
-// templates (abstract 687×294pt, modern 851×311pt) their exemplars were stored
+// templates (a 687×294pt stress area, atlas-multimaster 857×313pt) their exemplars were stored
 // with normAutofit shrinks that took 12–14pt runs to 9–11.8pt, below the 12pt
 // presentation floor, and generation refused them (go-slide-creator-k3eb3).
 // The pattern must either lay the content out readably — row gaps, hub width,
@@ -22,8 +22,8 @@ func TestShortContentAreaExemplarsStayAboveFloor(t *testing.T) {
 		name string
 		w, h float64
 	}{
-		{"abstract", 687, 294},
-		{"modern", 851, 311},
+		{"stress-short", 687, 294},
+		{"atlas-multimaster", 857, 313},
 		{"warm-coral", 828, 349},
 	}
 	for _, name := range []string{"state-shift-hub", "agenda-with-images", "exec-summary", "metric-list", "next-steps", "scqa-summary", "bmc-canvas"} {

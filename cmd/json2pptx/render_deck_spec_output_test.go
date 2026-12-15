@@ -265,7 +265,7 @@ func TestRenderDeckSpecPreservesSecondTemplateArtifacts(t *testing.T) {
 	mc := newTestMC(t)
 	mc.deckHandles = newDeckHandleStore()
 	first := renderDeckSpec(t, mc, map[string]any{"spec": renderSpecWithTitle("Second template review")})
-	second := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "modern-template"})
+	second := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "template": "warm-coral"})
 	retry := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID})
 	if first.PptxPath == second.PptxPath || second.Overwrote {
 		t.Fatalf("second-template review replaced primary artifact: first=%s second=%s overwrote=%v", first.PptxPath, second.PptxPath, second.Overwrote)

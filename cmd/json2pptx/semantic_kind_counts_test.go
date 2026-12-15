@@ -93,12 +93,12 @@ func knownCountRefusal(kind semantic.SlideKind, n int, template string) bool {
 // go-slide-creator-vg73u: every kind renders at the smallest and the largest
 // item count it documents, with its example's copy, on every shipped template
 // — or the refusal is one of knownCountRefusals. The decision kind documents
-// 3-6 options and refused five of them on modern-template because the layout's
+// 3-6 options and refused five of them on a short template because the layout's
 // own "RECOMMENDED" badge shrank below the readable floor, and the finding
 // told the author to shorten that badge: no refusal may ask an author to
 // shorten text the layout wrote.
 func TestEveryKindRendersAtItsDocumentedCounts(t *testing.T) {
-	templates := []string{"modern-template"}
+	templates := []string{"harbor-artwork"}
 	if !testing.Short() {
 		templates = shippedTemplateNames(t)
 	}

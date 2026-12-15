@@ -185,13 +185,13 @@ func TestCanonicalLayoutNotFoundError(t *testing.T) {
 
 func TestGenerateUnavailableCanonicalLayoutUsesCanonicalError(t *testing.T) {
 	_, err := Generate(context.Background(), GenerationRequest{
-		TemplatePath:          "../../templates/modern.pptx",
+		TemplatePath:          "../../templates/midnight-blue.pptx",
 		OutputPath:            filepath.Join(t.TempDir(), "unavailable.pptx"),
 		ExcludeTemplateSlides: true,
 		Slides:                []SlideSpec{{LayoutID: "image-left"}},
 	})
 	if err == nil {
-		t.Fatal("modern has image-right, not image-left")
+		t.Fatal("midnight-blue has no image-left layout")
 	}
 	msg := err.Error()
 	for _, want := range []string{"canonical_layout_ids", `did_you_mean: "image-right"`} {

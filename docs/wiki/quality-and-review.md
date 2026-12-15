@@ -111,7 +111,7 @@ use an intentional family change to serve the argument.
   (`go-slide-creator-m2tlt`) — a review finding that never blocks. Decide
   whether the dropped field matters, and check the second template.
 - **Titles that wrap to three lines** on the serif template, or to two lines of
-  capitals on `modern-template` / `blue-corporate`.
+  capitals on a template that sets titles in capitals.
 - **A pale second series** on a line chart on some templates; check the data
   palette on the second render.
 - **Row highlight and column tint sharing a hue** on a template with close accents (status boards).

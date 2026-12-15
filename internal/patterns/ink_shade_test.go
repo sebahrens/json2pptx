@@ -54,14 +54,16 @@ func TestKPIPeerCardsKeepAccentFigure(t *testing.T) {
 	}
 }
 
-// Mid-tone primary accents of the shipped templates on which white 12-13pt
-// labels miss WCAG AA (go-slide-creator-v9tup review table).
+// Mid-tone accents (warm-coral's primary, p-style's primary and the designer
+// templates' teal and orange slots) on which white 12-13pt labels miss WCAG AA
+// (go-slide-creator-v9tup review table).
 var midToneAccents = map[string]string{
-	"abstract":          "#8E8172",
-	"warm-coral":        "#E64A19",
-	"blue-corporate":    "#55BC7E",
-	"business-template": "#AD84C6",
-	"p-style":           "#FD5108",
+	"warm-coral":                "#E64A19",
+	"p-style":                   "#FD5108",
+	"atlas-multimaster/accent3": "#17A398",
+	"harbor-artwork/accent3":    "#2BB3A3",
+	"harbor-artwork/accent2":    "#F26B38",
+	"atlas-multimaster/accent2": "#E4572E",
 }
 
 func ctxWithAccent1(rgb string) ExpandContext {

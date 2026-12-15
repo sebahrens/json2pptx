@@ -282,7 +282,7 @@ func TestBuildTemplateFindings_EnvelopeShape(t *testing.T) {
 // TestBuildTemplateFindings_CleanTemplate asserts a template with no issues
 // produces an OK envelope with an empty (non-nil) findings list.
 func TestBuildTemplateFindings_CleanTemplate(t *testing.T) {
-	env := buildTemplateFindings("forest-green.pptx", nil, nil)
+	env := buildTemplateFindings("warm-coral.pptx", nil, nil)
 	if !env.OK {
 		t.Error("ok = false, want true for a clean template")
 	}

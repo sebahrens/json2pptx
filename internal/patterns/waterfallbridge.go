@@ -830,7 +830,7 @@ func nextLowerScaleStep(pt float64) float64 {
 // Measure at the size the writer emits: a 10pt label is raised to the 12pt
 // shape-text floor, and a bar sized for 10pt stored the 12pt label at 90%
 // autofit, below the floor (go-slide-creator-n1muf). The +6 margin covers the
-// column-area estimate running a little above the written bar height (modern
+// column-area estimate running a little above the written bar height (a short area
 // stored a 21.1pt bar's label at 96%).
 func wbLabelBandPt(size float64) float64 {
 	return shapegrid.EffectiveTextSizePt(size)*1.5 + 6

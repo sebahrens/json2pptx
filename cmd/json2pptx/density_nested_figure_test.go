@@ -26,7 +26,7 @@ var densityCodes = map[string]bool{
 func densityTemplates(t *testing.T) []string {
 	t.Helper()
 	if testing.Short() {
-		return []string{"business-template", "midnight-blue"}
+		return []string{"midnight-blue", "warm-coral"}
 	}
 	return testutil.AllTestTemplateNames()
 }
@@ -200,7 +200,7 @@ func TestSmallRingAloneStillReportsUnderused(t *testing.T) {
 		"hub beside a figure": `"compose":{"direction":"horizontal","segments":[{"size_pct":30,"pattern":{"name":"radial-hub","overrides":{"labels":"inside"},"values":` + hub + `}},` +
 			`{"size_pct":70,"pattern":{"name":"stat-hero","values":{"value":"4","label":"steps"}}}]}`,
 	}
-	for _, tpl := range []string{"business-template", "midnight-blue"} {
+	for _, tpl := range []string{"midnight-blue", "warm-coral"} {
 		for name, body := range cases {
 			t.Run(tpl+"/"+name, func(t *testing.T) {
 				density, _ := densityFindings(t, tpl, densitySlide(t, body))

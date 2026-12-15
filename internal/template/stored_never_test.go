@@ -55,7 +55,7 @@ func TestAnalyzeAppliesStoredNeverList(t *testing.T) {
 	}
 	// A template whose layouts are other than the ones the sidecar was verified
 	// against ignores it.
-	other, err := os.ReadFile("../../templates/modern.pptx")
+	other, err := os.ReadFile("../../templates/studio-rail.pptx")
 	if err != nil {
 		t.Fatal(err)
 	}

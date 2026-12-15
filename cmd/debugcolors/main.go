@@ -106,9 +106,8 @@ func main() {
 		name string
 		path string
 	}{
-		{"modern-template", "templates/modern-template.pptx"},
-		{"forest-green", "testdata/templates/forest-green.pptx"},
-		{"warm-coral", "testdata/templates/warm-coral.pptx"},
+		{"midnight-blue", "templates/midnight-blue.pptx"},
+		{"warm-coral", "templates/warm-coral.pptx"},
 	}
 
 	// Filter templates if -template flag is set

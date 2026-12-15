@@ -7,8 +7,7 @@ package patterns
 //
 // The values are fixed hex, not the template's semantic accents, on purpose.
 // A template's positive / negative accents are brand hues, not status hues
-// (forest-green's positive is purple and its negative orange, warm-coral's
-// negative is brown, modern's positive is orange), and p-style declares none,
+// (warm-coral's negative is brown), and p-style declares none,
 // so routing red / amber / green through them would not read as red / amber /
 // green on every template. risk-heatmap can ramp the negative accent because
 // intensity, not hue, carries its meaning; a RAG dot cannot.

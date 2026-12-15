@@ -26,8 +26,8 @@ var writtenFitAreas = []struct {
 	name, font string
 	w, h       float64
 }{
-	{"abstract", "Tenorite", 687, 294},
-	{"modern", "Calibri", 851, 311},
+	{"stress-short", "Calibri", 687, 294},
+	{"atlas-multimaster", "Arial", 857, 313},
 	{"midnight-blue", "Calibri", 797, 349},
 	{"warm-coral", "Calibri", 828, 349},
 	{"p-style", "Arial", 899, 360},

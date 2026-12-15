@@ -437,7 +437,7 @@ func TestCompilingSlidesAreCheckedBesideSpecErrors(t *testing.T) {
 	spec["slides"] = append(spec["slides"].([]any), map[string]any{
 		"kind": "funnel", "title": "Savings funnel", "stages": []any{map[string]any{"label": "Identified", "value": "€14.2M"}},
 	})
-	v := deckSpecVerdicts(t, mc, map[string]any{"spec": spec, "template": "modern"})
+	v := deckSpecVerdicts(t, mc, map[string]any{"spec": spec, "template": "harbor-artwork"})
 	assertFindingParity(t, "error beside an over-full slide", v)
 	codes := map[string]string{}
 	for _, f := range v.Validate.Findings {

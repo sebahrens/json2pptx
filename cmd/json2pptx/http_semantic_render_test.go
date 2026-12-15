@@ -262,7 +262,7 @@ func TestHTTPSemanticRender_BYOTemplate(t *testing.T) {
 	cfg.Templates.Dir = t.TempDir() // nothing registered on disk
 	ts := newSemanticRenderTestServer(t, cfg)
 
-	tplPath := filepath.Join(testTemplatesDir, "forest-green.pptx")
+	tplPath := filepath.Join(testTemplatesDir, "warm-coral.pptx")
 	tpl, err := os.ReadFile(tplPath)
 	if err != nil {
 		t.Fatal(err)
@@ -414,7 +414,7 @@ func TestHTTPSemanticRender_ReadableTextRefusal(t *testing.T) {
 	if err := json.Unmarshal(raw, &deck); err != nil {
 		t.Fatal(err)
 	}
-	spec := fmt.Sprintf(`{"meta": {"title": "Canvas", "template": "modern"},
+	spec := fmt.Sprintf(`{"meta": {"title": "Canvas", "template": "harbor-artwork"},
   "slides": [{"kind": "title", "title": "Canvas"}, {"kind": "raw_json2pptx", "slide": %s}]}`, deck.Slides[1])
 
 	ts := newSemanticRenderTestServer(t, semanticRenderTestConfig(t))

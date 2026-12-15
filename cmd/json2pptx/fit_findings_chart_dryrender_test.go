@@ -350,7 +350,7 @@ func TestVennDroppedItemsDependsOnBundledTemplateFrame(t *testing.T) {
 		layoutID    string
 		wantDropped bool
 	}{
-		{name: "modern-yellow", layoutID: "slideLayout4", wantDropped: true},
+		{name: "studio-rail", layoutID: "slideLayout3", wantDropped: true},
 		{name: "midnight-blue", layoutID: "slideLayout2", wantDropped: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

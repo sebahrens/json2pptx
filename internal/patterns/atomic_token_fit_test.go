@@ -9,7 +9,7 @@ import (
 )
 
 // substitutedFontCtx is a 16:9 content area whose theme body font is not
-// embedded ("Segoe UI", as on modern-yellow), so every atomic token is
+// embedded ("Segoe UI"), so every atomic token is
 // measured against textfit.AtomicTokenWidthPct of its width wherever the host
 // lacks the face.
 func substitutedFontCtx() ExpandContext {

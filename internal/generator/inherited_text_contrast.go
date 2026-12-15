@@ -16,7 +16,7 @@ import (
 //
 // The contrast pass rewrote scheme colors it found in the SLIDE's own XML. Text
 // that names no color at all was invisible to it, because there was nothing to
-// rewrite: examples/basic-deck.json on modern-template put five white bullets on
+// rewrite: examples/basic-deck.json on a template with an inverted section divider put five white bullets on
 // a white section divider and the pass emitted neither a fix nor a finding. The
 // color came from the master's bodyStyle (schemeClr tx1) through the layout's
 // clrMapOvr (tx1 -> lt1), two files the pass never opened.

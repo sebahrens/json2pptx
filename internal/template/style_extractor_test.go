@@ -266,9 +266,10 @@ func TestExtractListStyle(t *testing.T) {
 
 // --- tableStyleIndex tests ---
 
-func TestTableStyleIndex_WithRealTemplate_ModernTemplate(t *testing.T) {
-	// modern-template has two declared styles
-	templatePath := filepath.Join("..", "..", "templates", "modern-template.pptx")
+func TestTableStyleIndex_WithDeclaredStyles(t *testing.T) {
+	// A midnight-blue copy with two declared styles (the shipped templates
+	// declare none).
+	templatePath := twoDeclaredStylesTemplate(t)
 	reader, err := OpenTemplate(templatePath)
 	if err != nil {
 		t.Fatalf("Failed to open template: %v", err)
@@ -346,7 +347,7 @@ func TestTableStyleIndex_AllBundledTemplates(t *testing.T) {
 }
 
 func TestTableStyleIndex_ParseOnce(t *testing.T) {
-	templatePath := filepath.Join("..", "..", "templates", "modern-template.pptx")
+	templatePath := twoDeclaredStylesTemplate(t)
 	reader, err := OpenTemplate(templatePath)
 	if err != nil {
 		t.Fatalf("Failed to open template: %v", err)
@@ -390,8 +391,8 @@ func TestTableStyleIndex_EmptyStyleListTestdata(t *testing.T) {
 	}
 }
 
-func TestTableStyleIndex_DeclaredDefault_ModernTemplate(t *testing.T) {
-	templatePath := filepath.Join("..", "..", "templates", "modern-template.pptx")
+func TestTableStyleIndex_DeclaredDefault_DeclaredStyles(t *testing.T) {
+	templatePath := twoDeclaredStylesTemplate(t)
 	reader, err := OpenTemplate(templatePath)
 	if err != nil {
 		t.Fatalf("Failed to open template: %v", err)
@@ -401,7 +402,7 @@ func TestTableStyleIndex_DeclaredDefault_ModernTemplate(t *testing.T) {
 	idx := newTableStyleIndex(reader)
 	guid, ok := idx.declaredDefault()
 	if !ok {
-		t.Fatal("expected declaredDefault to succeed for modern-template")
+		t.Fatal("expected declaredDefault to succeed for a template with declared styles")
 	}
 	if guid == "" {
 		t.Fatal("expected non-empty default GUID")

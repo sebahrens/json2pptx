@@ -694,7 +694,7 @@ var openColumnPatterns = map[string]bool{
 	// label stands in a content-sized row beside the figure (outside columns,
 	// a keyed legend, the ladder of a nest of rings), on the row of the
 	// segment it names. With the labels at their glyphs a ring at half the
-	// slide beside three labelled rows covered 28–29% of business-template's
+	// slide beside three labelled rows covered 28–29% of a shipped template's
 	// larger content area and reported its own showcase slide
 	// (go-slide-creator-2ym44). The figure itself counts as figureCellPatterns
 	// says.
@@ -758,7 +758,7 @@ func FigureCellBounds(cells []shapegrid.ResolvedCell) []pptx.RectEmu {
 // (go-slide-creator-19pp9), so a ruled cell counts as its slot — the same
 // reasoning as openColumnPatterns, applied to the ruled cells only: the hero
 // figure above them still counts by its glyphs. Counted by glyphs, the
-// exemplar sat at 29.1% of business-template's larger content area against
+// exemplar sat at 29.1% of a shipped template's larger content area against
 // the 29% threshold (go-slide-creator-0e0en); a hero over two bare titles is
 // still a small block and still reports.
 var ruledColumnPatterns = map[string]bool{

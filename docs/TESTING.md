@@ -79,7 +79,7 @@ tests. Required standard-template guards now fail a corrupted/partial checkout v
 
 `internal/render` drives LibreOffice + ImageMagick. Some LibreOffice builds
 (e.g. 24.2 on Linux) do not load fonts embedded in the deck, so templates that
-ship their own faces (`modern-template`: Lora titles, Poppins body) render in a
+ship their own faces (`studio-rail`: Lora titles, Poppins Light body) render in a
 fallback sans such as DejaVu Sans while fit measurement uses the real metrics.
 Check `pdffonts` on the intermediate PDF before judging typeface or line breaks,
 and install `svggen/fonts/*.ttf` system-wide (fontconfig) for faithful renders.
@@ -120,7 +120,7 @@ faces — a face the host substitutes with a wider one reports shrinks that are
 the host's:
 
 ```bash
-RENDER_TRUTH_TEMPLATES="midnight-blue forest-green" \
+RENDER_TRUTH_TEMPLATES="midnight-blue" \
   go test ./cmd/json2pptx -run TestRenderTruthExemplars -count=1 -v
 ```
 
@@ -128,7 +128,7 @@ RENDER_TRUTH_TEMPLATES="midnight-blue forest-green" \
 
 **CI:** the `render-integration` job installs `fonts-crosextra-carlito`
 (LibreOffice draws Calibri in it), checks that Calibri resolves to it, and runs
-the sweep on `midnight-blue` and `forest-green`.
+the sweep on `midnight-blue`.
 
 ## 3. Tool-gated SVG-conversion tier
 
@@ -188,7 +188,7 @@ and the slowest tests. Nightly the budget is a warning only.
   group in `scripts/ci_test_affinity.txt` and land in one shard, so the
   fixture is computed once (the agent-journey group: the short parity corpus,
   the short patch harness, the twelve-flaw journey, the over-full summary's
-  answer on modern; the two `semantic kinds <kind>` tests; the two exemplar
+  answer on one template; the two `semantic kinds <kind>` tests; the two exemplar
   deck tests). Before a test asks the tools for an answer another test of the
   package already asks for — the same spec, template and arguments — give
   both one fixture and one group.
@@ -396,9 +396,9 @@ Exemplar findings use one `sync.Once` per template. Selected exemplar tests warm
 their shared template/font/fit state in `TestMain` before individual test timers;
 `-list` and unrelated focused selections do not pay that cost. Setup time remains
 part of shard wall time and its enforced budget. The short exemplar area test
-uses business-template; the full corpus retains midnight-blue as well. Compose
+uses one template; the full corpus retains midnight-blue as well. Compose
 examples still receive fit validation on every template under `-short`, while
-PPTX writing uses modern-template; corpus-headless writes the full matrix.
+PPTX writing uses one template; corpus-headless writes the full matrix.
 
 `scripts/ci_test_durations.sh` records the measured top-level inventory count
 alongside its deliberately sparse (at least one second) table. The shard runner

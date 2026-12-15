@@ -420,7 +420,7 @@ func fgMeasureAt(ctx ExpandContext, v *FrameworkGridValues, ovr *FrameworkGridOv
 		}
 		h = math.Round(math.Max(h+2*defaultShapeInsetTBPt+2*padPt, fgMinRowPt))
 		// Cards must also fit by the writer's own measure at their unstretched
-		// inset: sized by the theme-font model alone, abstract's cards were
+		// inset: sized by the theme-font model alone, short-area cards were
 		// stored at 92% autofit, below the body floor (go-slide-creator-n1muf).
 		// So must the label band, whose long labels wrap in the narrow column.
 		labelText := fgLabelTextJSON(row.Label, l.titlePt, "dk2")
@@ -453,7 +453,7 @@ func fgMeasureAt(ctx ExpandContext, v *FrameworkGridValues, ovr *FrameworkGridOv
 		l.rowHPt = math.Round(clampPt(per, l.contentHPt, l.contentHPt*fgMaxStretch))
 		// Never stretch past the content area itself: the grid would scale
 		// every row back down while the card inset kept the stretched value,
-		// storing abstract's cards at 92% autofit (go-slide-creator-n1muf).
+		// storing short-area cards at 92% autofit (go-slide-creator-n1muf).
 		if fit := math.Floor((contentH - gaps) / n); l.rowHPt > fit {
 			l.rowHPt = math.Max(l.contentHPt, fit)
 		}

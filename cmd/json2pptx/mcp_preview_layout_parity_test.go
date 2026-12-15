@@ -138,7 +138,7 @@ func TestPreviewNormalizesRealTemplatePlaceholderNames(t *testing.T) {
 }
 
 func TestPreviewDerivedColumnsMatchGeneratedPPTX(t *testing.T) {
-	for _, templateName := range []string{"abstract", "modern-yellow"} {
+	for _, templateName := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"} {
 		for _, alias := range []string{"two-column-wide-narrow", "two-column-narrow-wide"} {
 			t.Run(templateName+"/"+alias, func(t *testing.T) {
 				templatePath := filepath.Join(testutil.TemplatesDir(), templateName+".pptx")
@@ -191,7 +191,7 @@ func TestPreviewDerivedColumnsMatchGeneratedPPTX(t *testing.T) {
 }
 
 func TestPreviewThemeMatchesGenerationForFontSensitivePatterns(t *testing.T) {
-	tctx, err := loadPreviewTemplate(filepath.Join("..", "..", "templates", "modern-yellow.pptx"))
+	tctx, err := loadPreviewTemplate(filepath.Join("..", "..", "templates", "midnight-blue.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}

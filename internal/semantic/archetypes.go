@@ -63,9 +63,9 @@ var archetypeDefaults = map[Archetype]ArchetypeDefaults{
 	ArchetypeBoardUpdate:      {Template: "midnight-blue", Executive: true},
 	ArchetypeQBR:              {Template: "midnight-blue", Executive: true},
 	ArchetypeSalesPitch:       {Template: "warm-coral", Executive: false},
-	ArchetypeStrategyProposal: {Template: "forest-green", Executive: true},
-	ArchetypeProjectRoadmap:   {Template: "modern-template", Executive: false},
-	ArchetypeMarketAnalysis:   {Template: "forest-green", Executive: false},
+	ArchetypeStrategyProposal: {Template: "midnight-blue", Executive: true},
+	ArchetypeProjectRoadmap:   {Template: "warm-coral", Executive: false},
+	ArchetypeMarketAnalysis:   {Template: "midnight-blue", Executive: false},
 }
 
 // DefaultsFor returns the archetype's deterministic defaults. An unknown or

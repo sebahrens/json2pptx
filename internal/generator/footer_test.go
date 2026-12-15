@@ -280,13 +280,14 @@ func TestResolveFooterPositions_PartialChrome(t *testing.T) {
 	}
 }
 
-func TestBlueCorporateGeneratesLeftFooter(t *testing.T) {
-	// blue-corporate's layouts declare footer and slide-number placeholders:
-	// the deck chrome fills them (the layout's own geometry and style) instead
-	// of drawing "Footer Left" / "Footer Right" boxes.
-	output := filepath.Join(t.TempDir(), "blue-corporate-footer.pptx")
+func TestDatelessTemplateGeneratesLeftFooter(t *testing.T) {
+	// The template's layouts declare footer and slide-number placeholders but no
+	// date: the deck chrome fills them (the layout's own geometry and style)
+	// instead of drawing "Footer Left" / "Footer Right" boxes.
+	templatePath := withoutDatePlaceholder(t, "harbor-artwork")
+	output := filepath.Join(t.TempDir(), "dateless-footer.pptx")
 	_, err := Generate(context.Background(), GenerationRequest{
-		TemplatePath:          "../../templates/blue-corporate.pptx",
+		TemplatePath:          templatePath,
 		OutputPath:            output,
 		ExcludeTemplateSlides: true,
 		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
@@ -295,7 +296,7 @@ func TestBlueCorporateGeneratesLeftFooter(t *testing.T) {
 		Footer: &FooterConfig{Enabled: true, LeftText: "Confidential - 22 Sep 2026"},
 	})
 	if err != nil {
-		t.Fatalf("generate blue-corporate: %v", err)
+		t.Fatalf("generate dateless template: %v", err)
 	}
 	data := string(testutil.ReadZipEntry(t, output, "ppt/slides/slide1.xml"))
 	for _, want := range []string{`type="ftr"`, "Confidential - 22 Sep 2026", `type="sldNum"`, `type="slidenum"`} {

@@ -112,7 +112,7 @@ func TestDisclosureNativeAlignmentInGeneratedPPTX(t *testing.T) {
 
 func writeDisclosureAlignmentTemplate(t *testing.T, path, fixture string, layoutRelationships ...string) {
 	t.Helper()
-	src := "../../templates/forest-green.pptx"
+	src := "../../templates/midnight-blue.pptx"
 	const layoutPart = "ppt/slideLayouts/slideLayout7.xml"
 	const relsPart = "ppt/slideLayouts/_rels/slideLayout7.xml.rels"
 	files := testutil.ReadZipPrefix(t, src, "ppt/slideLayouts/")

@@ -201,7 +201,7 @@ func TestTemplatePlaceholderContrastRepairsOnlyVisibleText(t *testing.T) {
 		template, layoutID, background, original string
 		wantSwaps                                int
 	}{
-		{"business-template", "slideLayout1", "#000000", "#000000", 1},
+		{"midnight-blue", "slideLayout1", "#000000", "#1B2A4A", 1},
 	} {
 		t.Run(tc.template, func(t *testing.T) {
 			input := &PresentationInput{Template: tc.template, OutputFilename: "placeholder-contrast.pptx",
@@ -238,12 +238,12 @@ func TestTemplatePlaceholderContrastRepairsOnlyVisibleText(t *testing.T) {
 }
 
 func TestModifiedTemplateTextColorPredictionUsesVisibleForeground(t *testing.T) {
-	analysis, err := getOrAnalyzeTemplate(filepath.Join(testutil.TemplatesDir(), "blue-corporate.pptx"), template.NewMemoryCache(0))
+	analysis, err := getOrAnalyzeTemplate(filepath.Join(testutil.TemplatesDir(), "studio-rail.pptx"), template.NewMemoryCache(0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	input := &PresentationInput{Template: "blue-corporate", Slides: []SlideInput{{
-		SlideType: "title", LayoutID: "slideLayout3", Background: &BackgroundInput{Color: "#FFFFFF"},
+	input := &PresentationInput{Template: "studio-rail", Slides: []SlideInput{{
+		SlideType: "title", LayoutID: "slideLayout33", Background: &BackgroundInput{Color: "#FFFFFF"},
 		Content: []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: strPtr("Contrast test")}},
 	}}}
 	applyDefaults(input)
@@ -252,7 +252,7 @@ func TestModifiedTemplateTextColorPredictionUsesVisibleForeground(t *testing.T) 
 		t.Fatalf("modified title and retained section-number predictions = %+v, want two", findings)
 	}
 	for _, finding := range findings {
-		if !strings.Contains(finding.Message, "#F2F2F2 → #44546A") {
+		if !strings.Contains(finding.Message, "→ #2A2433") {
 			t.Errorf("prediction lost visible foreground: %+v", finding)
 		}
 	}
@@ -275,7 +275,7 @@ func TestModifiedTemplateTextColorPredictionUsesVisibleForeground(t *testing.T) 
 		t.Fatalf("predicted %d swaps, rendered %d: predictions=%+v rendered=%+v", len(findings), len(rendered), findings, rendered)
 	}
 	for _, swap := range rendered {
-		if swap.OriginalColor != "#F2F2F2" || swap.ReplacedColor != "#44546A" || swap.RatioAfter < 4.5 {
+		if (swap.OriginalColor != "#F5EFE6" && swap.OriginalColor != "#E3A72F") || swap.ReplacedColor != "#2A2433" || swap.RatioAfter < 4.5 {
 			t.Errorf("rendered color disagrees with prediction: %+v", swap)
 		}
 	}

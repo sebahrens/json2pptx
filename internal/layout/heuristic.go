@@ -321,7 +321,7 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	total -= narrowPenalty
 
 	// A divider or title layout is chrome: it has no place to put content, and
-	// on modern-template a two-column slide landed on "Section Divider" whose
+	// on a designer template a two-column slide landed on "Section Divider" whose
 	// "Section Number" placeholder then held eight insights at 54pt, running
 	// off the slide (go-slide-creator-ujya). Capacity metadata cannot express
 	// that — the divider's looser bullet ceiling actually scored BETTER than the
@@ -1006,7 +1006,7 @@ func scoreCapacity(layout types.LayoutMetadata, slide types.SlideDefinition) flo
 	// Structural sufficiency comes first: a layout with fewer content
 	// placeholders than the slide needs cannot host it at all, and no amount of
 	// bullet-capacity credit should let it outrank one that can. On
-	// modern-template a two-column slide (diagram + 8 bullets) scored Two
+	// a designer template a two-column slide (diagram + 8 bullets) scored Two
 	// Content at 0.15 — LAST, because 8 bullets overflow its 3-per-column
 	// capacity — while Section Divider (one body) scored 0.68 and Title Slide
 	// (no body at all) 0.82, so the insights landed in a "Section Number"

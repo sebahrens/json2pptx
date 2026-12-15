@@ -12,8 +12,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
-func TestModernClosingPreservesNativeContentWithoutStrayConnector(t *testing.T) {
-	path := filepath.Join(testutil.RepoRoot(), "templates", "modern-template.pptx")
+func TestClosingPreservesNativeContentWithoutStrayConnector(t *testing.T) {
+	path := filepath.Join(testutil.RepoRoot(), "templates", "midnight-blue.pptx")
 	reader, err := template.OpenTemplate(path)
 	if err != nil {
 		t.Fatal(err)
@@ -30,13 +30,13 @@ func TestModernClosingPreservesNativeContentWithoutStrayConnector(t *testing.T) 
 	if bytes.Contains(body, []byte("<p:cxnSp>")) {
 		t.Fatal("Closing must not inherit the isolated caret-like connector")
 	}
-	for _, required := range []string{`name="Closing"`, `name="title"`, `name="subtitle"`, `type="ctrTitle"`, `type="subTitle"`, `<a:defRPr sz="4500">`, `<a:defRPr sz="1800"/>`} {
+	for _, required := range []string{`name="Closing"`, `name="title"`, `name="subtitle"`, `type="ctrTitle"`, `type="subTitle"`, `<a:defRPr sz="6600">`, `<a:defRPr sz="2400"/>`} {
 		if !bytes.Contains(body, []byte(required)) {
 			t.Fatalf("native Closing content/style lost: %s", required)
 		}
 	}
-	if bytes.Count(body, []byte("<p:sp>")) != 2 || bytes.Count(body, []byte("<p:pic>")) != 1 {
-		t.Fatal("native title, subtitle or artwork inventory changed")
+	if bytes.Count(body, []byte("<p:sp>")) != 2 || bytes.Count(body, []byte("<p:pic>")) != 0 {
+		t.Fatal("native title and subtitle inventory changed")
 	}
 	foundClosing := false
 	for _, layout := range layouts {

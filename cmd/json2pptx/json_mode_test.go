@@ -1579,7 +1579,7 @@ func TestSectionSlideSharedPlaceholderMerge(t *testing.T) {
 // TestInjectSectionNumber verifies the auto-assigned section number is routed to
 // the layout's decorative section_number placeholder when one exists, and falls
 // back to the body/tagline slot otherwise. Regression for go-slide-creator-5mf7
-// (modern-template injected "01" into the 14pt body tagline, leaving the 96pt
+// (a template with a Section Number frame injected "01" into the 14pt body tagline, leaving the 96pt
 // Section Number frame blank).
 func TestInjectSectionNumber(t *testing.T) {
 	bodyOnly := types.LayoutMetadata{

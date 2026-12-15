@@ -1098,7 +1098,7 @@ func validateImageCaseCallouts(path string, slide SlideSpec, s *semDiags) {
 
 // closingTitleBudget is the closing title length that stays on one or two
 // lines of a template's closing layout: those layouts set the title as display
-// type (letter-spaced capitals on abstract), and a 60-character action title
+// type (letter-spaced capitals on some templates), and a 60-character action title
 // wrapped to four lines there and collided on p-style (go-slide-creator-maq6l).
 //
 // Validation has no template, so this is the length that is safe on the

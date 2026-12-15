@@ -3,15 +3,6 @@
   "comment": "Allow-list for the internal/template theme-corpus gates (theme_corpus_test.go). An entry is keyed by the template's sha256 and waives only the gates named in 'checks' (the category string passed to reportTemplateFailures, e.g. 'layout contrast'); the failures stay in the log. An entry whose gate now passes, or whose sha256 matches no template, is reported as stale. Same schema as conformance_allowlist.json; downstream entries go in a file named by JSON2PPTX_TEST_ALLOWLIST (docs/TESTING.md).",
   "exceptions": [
     {
-      "template": "blue-corporate.pptx",
-      "sha256": "abc8b0a2ee7d57768367c2096723872de2c264daee5578db09957011373179fe",
-      "tracking_issue": "go-slide-creator-pxdp",
-      "reason": "explicit white text on accent6 (#60A2F5) light blue background falls below WCAG AA Large 3.0:1; repair will adjust the layout background or the text colour",
-      "checks": [
-        "layout contrast"
-      ]
-    },
-    {
       "template": "atlas-multimaster.pptx",
       "sha256": "0e2969b04a3366f4b26da5c8092cd31c3e847737032c8f7b36c57755f28a7f30",
       "tracking_issue": "go-slide-creator-ot18w",

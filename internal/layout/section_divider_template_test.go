@@ -8,8 +8,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func TestModernTemplateAutomaticNumberUsesNumberFrame(t *testing.T) {
-	reader, err := template.OpenTemplate("../../templates/modern-template.pptx")
+func TestMidnightBlueAutomaticNumberUsesNumberFrame(t *testing.T) {
+	reader, err := template.OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,6 @@ func TestModernTemplateAutomaticNumberUsesNumberFrame(t *testing.T) {
 		want      string
 	}{
 		{"automatic number", true, "Section Number"},
-		{"authored tagline", false, "body"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			slide := types.SlideDefinition{Type: types.SlideTypeSection, Title: "Strategy", AutoSectionNumber: tc.automatic, Content: types.SlideContent{Body: "01"}}
@@ -32,7 +31,7 @@ func TestModernTemplateAutomaticNumberUsesNumberFrame(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if result.LayoutID != "slideLayout2" {
+			if result.LayoutID != "slideLayout4" {
 				t.Fatalf("selected %s, want divider", result.LayoutID)
 			}
 			for _, mapping := range result.Mappings {
@@ -48,8 +47,8 @@ func TestModernTemplateAutomaticNumberUsesNumberFrame(t *testing.T) {
 	}
 }
 
-func TestModernTemplateSelectsDividerOnlyForSections(t *testing.T) {
-	reader, err := template.OpenTemplate("../../templates/modern-template.pptx")
+func TestMidnightBlueSelectsDividerOnlyForSections(t *testing.T) {
+	reader, err := template.OpenTemplate("../../templates/midnight-blue.pptx")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +74,7 @@ func TestModernTemplateSelectsDividerOnlyForSections(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := result.LayoutID == "slideLayout2"; got != tc.wantDivider {
+			if got := result.LayoutID == "slideLayout4"; got != tc.wantDivider {
 				t.Errorf("selected %s; divider = %v, want %v", result.LayoutID, got, tc.wantDivider)
 			}
 		})

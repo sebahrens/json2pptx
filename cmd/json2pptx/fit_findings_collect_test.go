@@ -1131,7 +1131,7 @@ func TestCollectFitFindings_RunsStructuralOnComposeMergedGrid(t *testing.T) {
 }
 
 // flippedGeometryLayouts builds a single-layout slice whose body/content
-// placeholder sits ABOVE the title placeholder — the modern-yellow-class
+// placeholder sits ABOVE the title placeholder — the designer-template-class
 // "title at bottom, roles flipped" geometry. resolveVirtualLayout's priority-3
 // branch then hands generation (and preflight) override bounds anchored to the
 // body placeholder, so the grid renders intruding into the title band. The

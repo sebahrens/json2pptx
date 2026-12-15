@@ -295,29 +295,29 @@ func TestRunPresentationGridContrastOptOutHasNoSwap(t *testing.T) {
 }
 
 // Six members, not one: a lone member's role grows to 18pt regular, which is
-// large text (3:1 holds for #C06B3F on white, 3.88), so neither preflight nor
+// large text (3:1 holds for #0097A7 on white, 3.51), so neither preflight nor
 // render has anything to correct. Six keep the role at the small sizes the
 // 4.5:1 rule applies to (Wave 19 to 21 type growth, W22LEGACY).
 func TestTeamBiosTransparentRoleContrastMatchesPreflight(t *testing.T) {
 	input := &PresentationInput{
-		Template: "modern-template", OutputFilename: "team-bios-contrast.pptx",
+		Template: "warm-coral", OutputFilename: "team-bios-contrast.pptx",
 		Slides: []SlideInput{{
 			SlideType: "blank",
 			Pattern: &PatternInput{
 				Name:      "team-bios",
 				Values:    json.RawMessage(`{"members":[{"name":"Ada Lovelace","role":"Lead analyst","bio":"Data strategy"},{"name":"Ben Okoro","role":"Lead analyst","bio":"Data strategy"},{"name":"Cy Young","role":"Lead analyst","bio":"Data strategy"},{"name":"Di Prince","role":"Lead analyst","bio":"Data strategy"},{"name":"Ed Nash","role":"Lead analyst","bio":"Data strategy"},{"name":"Fay Lane","role":"Lead analyst","bio":"Data strategy"}]}`),
-				Overrides: json.RawMessage(`{"accent":"accent5"}`),
+				Overrides: json.RawMessage(`{"accent":"accent4"}`),
 			},
 		}},
 	}
 	applyDefaults(input)
 	layouts, theme, width, height := fitReportGeometry(input.Template, testutil.TemplatesDir())
 	if theme == nil {
-		t.Fatal("modern-template theme not loaded")
+		t.Fatal("warm-coral theme not loaded")
 	}
 	var predicted bool
 	for _, finding := range contrastPredictions(collectFitFindings(input, layouts, width, height, theme)) {
-		if strings.Contains(finding.Message, "#C06B3F") && strings.Contains(finding.Message, "on #FFFFFF") {
+		if strings.Contains(finding.Message, "#0097A7") && strings.Contains(finding.Message, "on #FFFFFF") {
 			if finding.Fix != nil {
 				t.Errorf("derived team-bios grid must not offer a raw shape_grid repair: %+v", finding.Fix)
 			}
@@ -325,7 +325,7 @@ func TestTeamBiosTransparentRoleContrastMatchesPreflight(t *testing.T) {
 		}
 	}
 	if !predicted {
-		t.Error("fit preflight did not flag accent5 role text on the transparent card")
+		t.Error("fit preflight did not flag accent4 role text on the transparent card")
 	}
 	result, cleanup, err := RunPresentation(context.Background(), input, RenderOptions{
 		OutputDir: t.TempDir(), TemplatesDir: testutil.TemplatesDir(), StrictFit: "off", OutputValidation: "strict",
@@ -339,9 +339,9 @@ func TestTeamBiosTransparentRoleContrastMatchesPreflight(t *testing.T) {
 	for _, swap := range result.GenResult.ContrastSwaps {
 		// Peers resolve as a group: the six roles share one corrected ink, so the
 		// swap is sourced shape_grid_group (internal/generator/grid_contrast_groups.go).
-		if (swap.Source == "shape_grid" || swap.Source == "shape_grid_group") && swap.OriginalColor == "#C06B3F" && swap.BackgroundColor == "#FFFFFF" {
+		if (swap.Source == "shape_grid" || swap.Source == "shape_grid_group") && swap.OriginalColor == "#0097A7" && swap.BackgroundColor == "#FFFFFF" {
 			return
 		}
 	}
-	t.Errorf("render did not correct accent5 role text on the transparent card: %+v", result.GenResult.ContrastSwaps)
+	t.Errorf("render did not correct accent4 role text on the transparent card: %+v", result.GenResult.ContrastSwaps)
 }

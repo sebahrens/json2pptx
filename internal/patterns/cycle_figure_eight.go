@@ -190,8 +190,8 @@ const cfeDescFourMax = 40
 // of its lobe, so the budget follows the fuller lobe, not the phase count:
 // up to three rows hold the schema maximum; four rows (7-8 phases, or six
 // split 2 + 4) hold 40 before the lobes start giving their width to the
-// label columns. Measured on the smallest shipped content area (abstract,
-// 687 x 294pt) at default sizes with labels at their maximum
+// label columns. Measured on the 687 x 294pt stress area
+// (shorter than any shipped content layout) at default sizes with labels at their maximum
 // (TestCycleFigureEightMeasuredBudgets); the label budget is the schema
 // maximum at every count.
 func cfeDescBudget(busiest int) int {

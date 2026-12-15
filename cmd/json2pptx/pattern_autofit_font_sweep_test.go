@@ -17,9 +17,9 @@ import (
 
 // patternAutofitSweepTemplates are the templates whose theme body font is
 // Calibri — measured by pattern sizing as its metric clone Carlito — plus the
-// local p-style (Arial) when present. -short sweeps the first two: modern
-// (Calibri Light headings) and midnight-blue (Calibri throughout).
-var patternAutofitSweepTemplates = []string{"modern", "midnight-blue", "business-template", "forest-green", "p-style"}
+// local p-style (Arial) when present. -short sweeps the first two: midnight-blue
+// (Calibri throughout) and warm-coral (Gill Sans headings, Calibri body).
+var patternAutofitSweepTemplates = []string{"midnight-blue", "warm-coral", "p-style"}
 
 var storedFontScaleRe = regexp.MustCompile(`<a:normAutofit fontScale="(\d+)"`)
 
@@ -217,9 +217,9 @@ func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 		return PresentationInput{Slides: []SlideInput{titledPatternSlide(fmt.Sprintf("kpi-%dup", len(values)), raw)}}
 	}
 
-	// modern-yellow's face is the widest shipped. Six values of nine or ten
+	// studio-rail's face (Poppins Light) is a wide one. Six values of nine or ten
 	// characters fit one line at the 16pt floor and no larger.
-	a := loadTemplateAnalysis(t, "modern-yellow")
+	a := loadTemplateAnalysis(t, "studio-rail")
 	tooLong := func(deck *PresentationInput) []string {
 		var out []string
 		for _, f := range collectFitFindings(deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme) {
@@ -229,10 +229,10 @@ func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 		}
 		return out
 	}
-	fitted := kpis("EUR 48.2M", "$1,234.5k", "98.7% YoY", "12,345", "USD 9.8bn", "1,234 bps")
-	sizes := slideRunSizes(t, generateForSweep(t, "modern-yellow", fitted), "EUR 48.2M", "Net revenue retention")
+	fitted := kpis("EUR 48.2M", "$1,234.5k", "98.7% YoY", "12,345", "USD 19.8bn", "1,234 bps")
+	sizes := slideRunSizes(t, generateForSweep(t, "studio-rail", fitted), "EUR 48.2M", "Net revenue retention")
 	if sizes[0] != 1600 || sizes[1] != 1200 {
-		t.Errorf("six values fitted at the floor on modern-yellow: value %d over caption %d (hundredths of a point), want 1600 over 1200", sizes[0], sizes[1])
+		t.Errorf("six values fitted at the floor on studio-rail: value %d over caption %d (hundredths of a point), want 1600 over 1200", sizes[0], sizes[1])
 	}
 	if msgs := tooLong(&fitted); len(msgs) > 0 {
 		t.Errorf("values that fit at 16pt are reported: %v", msgs)
@@ -241,13 +241,13 @@ func TestKPIValuesAreWrittenAtTheirFittedSize(t *testing.T) {
 	// Six 12-character values do not fit one line at the floor: the row is
 	// written at 14pt and the finding says so.
 	long := kpis("EUR 1,234.5M", "$12,345,678M", "98.765% YoYs", "123,456 FTEs", "USD 98.76bns", "12,345.6 bps")
-	sizes = slideRunSizes(t, generateForSweep(t, "modern-yellow", long), "EUR 1,234.5M", "Net revenue retention")
+	sizes = slideRunSizes(t, generateForSweep(t, "studio-rail", long), "EUR 1,234.5M", "Net revenue retention")
 	if sizes[0] != 1400 || sizes[1] != 1200 {
-		t.Errorf("six values too long for the floor on modern-yellow: value %d over caption %d (hundredths of a point), want 1400 over 1200", sizes[0], sizes[1])
+		t.Errorf("six values too long for the floor on studio-rail: value %d over caption %d (hundredths of a point), want 1400 over 1200", sizes[0], sizes[1])
 	}
 	msgs := tooLong(&long)
 	if len(msgs) == 0 {
-		t.Error("fixture: six 12-character values on modern-yellow no longer report a value that cannot fit; pick longer values")
+		t.Error("fixture: six 12-character values on studio-rail no longer report a value that cannot fit; pick longer values")
 	}
 	for _, msg := range msgs {
 		if !strings.Contains(msg, "at the 16pt minimum") || !strings.Contains(msg, fmt.Sprintf("written at %dpt", sizes[0]/100)) {
@@ -286,7 +286,7 @@ func TestAuthoredLoneCellStoresNoAutofitShrink(t *testing.T) {
 		Content:   []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},
 		ShapeGrid: &sg,
 	}}}
-	deck := generateForSweep(t, "warm-coral", input)
+	deck := generateForSweep(t, "harbor-artwork", input)
 	if scales, err := storedFontScales(deck); err != nil || len(scales) > 0 {
 		t.Errorf("lone cell stores autofit shrink(s) %v (err %v), want its fitted size written", scales, err)
 	}

@@ -24,7 +24,7 @@ const longTitle = "Enterprise revenue expansion continued to outpace our interna
 
 // wrappedTitle is the title the slide_type vs layout_id tests use. The comfort
 // floor of a display title was lowered from 32pt to 28pt (go-slide-creator-gpsyz,
-// ae259b242), so longTitle (112 chars) now fits modern-template's 45pt title
+// ae259b242), so longTitle (112 chars) now fits midnight-blue's title
 // box comfortably on two lines and is rightly not flagged. This 189-char one
 // only fits at 60% of the starting size, which both paths must report as a
 // measured title_wraps verdict (and the score must charge for).
@@ -57,7 +57,7 @@ func predictedTitleSlide(extra func(*SlideInput)) SlideInput {
 // TestTitleFitMeasuredWithoutLayoutID is the bead's VERIFY: the same title with
 // slide_type only and with layout_id must produce the same title findings.
 func TestTitleFitMeasuredWithoutLayoutID(t *testing.T) {
-	layouts := predictedTestLayouts(t, "modern-template")
+	layouts := predictedTestLayouts(t, "midnight-blue")
 
 	withID := &PresentationInput{Slides: []SlideInput{predictedTitleSlide(func(s *SlideInput) { s.LayoutID = "content" })}}
 	withType := &PresentationInput{Slides: []SlideInput{predictedTitleSlide(func(s *SlideInput) { s.SlideType = "content" })}}
@@ -108,7 +108,7 @@ func TestCollectTitleFitFindingsIgnoresComfortableTwoLineTitle(t *testing.T) {
 // slide_type path scored 70 with the character heuristic while layout_id scored
 // 85 with the measurement.
 func TestQualityScoreUsesTheMeasuredTitleWithoutLayoutID(t *testing.T) {
-	layouts := predictedTestLayouts(t, "modern-template")
+	layouts := predictedTestLayouts(t, "midnight-blue")
 
 	withID := computeQualityScoreWithLayouts([]SlideInput{predictedTitleSlide(func(s *SlideInput) { s.LayoutID = "content" })}, nil, layouts)
 	withType := computeQualityScoreWithLayouts([]SlideInput{predictedTitleSlide(func(s *SlideInput) { s.SlideType = "content" })}, nil, layouts)
@@ -127,7 +127,7 @@ func TestQualityScoreUsesTheMeasuredTitleWithoutLayoutID(t *testing.T) {
 }
 
 func TestPredictSlideLayouts(t *testing.T) {
-	layouts := predictedTestLayouts(t, "modern-template")
+	layouts := predictedTestLayouts(t, "midnight-blue")
 
 	input := &PresentationInput{Slides: []SlideInput{
 		predictedTitleSlide(func(s *SlideInput) { s.LayoutID = "content" }),
@@ -197,7 +197,7 @@ func TestValidateDeckSpecReportsMeasuredTitle(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			spec := map[string]any{
-				"meta": map[string]any{"title": "T", "template": "modern-template"},
+				"meta": map[string]any{"title": "T", "template": "midnight-blue"},
 				"slides": []any{
 					map[string]any{"kind": "title", "title": "T"},
 					map[string]any{

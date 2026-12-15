@@ -29,7 +29,7 @@ func (ctx *singlePassContext) footerBandTop(slideNum int) int64 {
 // pictureCoversFooterBand reports whether an inserted content picture reaches
 // into the footer band. Chrome contrast is resolved against the layout
 // background only, so footer text drawn there lands on unverified photo
-// pixels (modern's full-bleed Title Only layout).
+// pixels (a full-bleed picture layout).
 func (ctx *singlePassContext) pictureCoversFooterBand(slideNum int) bool {
 	frames := ctx.pictureFrames[slideNum]
 	if len(frames) == 0 || ctx.slideHeight <= 0 {

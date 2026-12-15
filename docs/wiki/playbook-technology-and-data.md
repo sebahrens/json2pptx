@@ -14,7 +14,7 @@ vendor selections, data-governance and AI-readiness proposals. The worked
 deck is a steering-committee business case to replace an on-premise warehouse
 with a cloud lakehouse:
 [`examples/semantic/playbooks/tech-data-platform-business-case.yaml`](https://github.com/sebahrens/json2pptx/blob/main/examples/semantic/playbooks/tech-data-platform-business-case.yaml)
-(12 slides, `modern-template`; the cross-template tests render it on the other templates). Back to the
+(12 slides, `midnight-blue`; the cross-template tests render it on the other templates). Back to the
 [hub](README.md).
 
 ## Audience and the ask
@@ -56,7 +56,7 @@ Pain (3–4) → target (5) → choice (6) → money (7–8) → plan (9) → ou
 | 6 | `option_matrix` | 3 vendors × 4 criteria (harvey), `recommended`, `decisive_criterion: Migration risk`, a `detail` per vendor | Scores 0–4; the recommended row is badged. |
 | 7 | `regions` `main_left` | 2-series bar (current vs target, 5 years) + `stat` (saving) + 3-row `table` (TCO) | Table region ≤ 4 columns, ≤ 5 rows. |
 | 8 | `chart_insight` | Donut of cost drivers + 3 `insights` | Four slices, named; percentages in the labels. |
-| 9 | `roadmap` | Foundation / Migrate / Optimise as `phases` with `milestone`s, `parallel_tracks` for literacy and FinOps, a `takeaway` | Tracks are one-line bars; on `modern-template` — the shortest content area — the rows give up padding, never type size, so three phases, milestones, two tracks and the takeaway all fit. Keep descriptions to two lines (about 70 characters at three phases). |
+| 9 | `roadmap` | Foundation / Migrate / Optimise as `phases` with `milestone`s, `parallel_tracks` for literacy and FinOps, a `takeaway` | Tracks are one-line bars; on a template with a short content area — the rows give up padding, never type size, so three phases, milestones, two tracks and the takeaway all fit. Keep descriptions to two lines (about 70 characters at three phases). |
 | 10 | `comparison` | Two columns, four aligned rows, `connectors: true`, `highlight_column: right` | The improvement is visible as a chevron per row and a filled target column. |
 | 11 | `decision` | Do nothing / lakehouse / alternatives, one `recommended: true`, `recommendation` with the amount | Always include "do nothing" with its cost. |
 | 12 | `next_steps` | Contract, landing zone, pilot sources, literacy programme — owner and date each | Dates before the Foundation phase starts. |
@@ -73,7 +73,7 @@ put the concern that spans every layer in `rails`, never as a bottom tier.
 ```yaml
 meta:
   title: Atlas Retail data platform
-  template: modern-template
+  template: midnight-blue
   date: October 2026
   source: Atlas Retail data operations logs; target KPIs from the business case model
 slides:
@@ -114,7 +114,7 @@ width, so use `style: ring` in a half-width region. Name the hand-over phase in
 ```yaml
 meta:
   title: Atlas Retail data platform
-  template: modern-template
+  template: midnight-blue
   date: October 2026
 slides:
   - kind: cycle
@@ -190,6 +190,6 @@ slides:
 3. The "do nothing" option is on the decision slide with its run-rate cost.
 4. KPI targets (slide 10) reappear in `next_steps` or the roadmap as the
    re-test point.
-5. `modern-template` sets titles in capitals: 60 characters already wrap to
+5. A template that sets titles in capitals wraps sooner: 60 characters can wrap to
    two lines; keep titles tight and check the second template's render (a
    serif face wraps earlier still).

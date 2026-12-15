@@ -17,7 +17,7 @@ import (
 
 const longConsultingTitle = "Procurement is fragmented across 14 business units, leaving an estimated $38-52M of annual savings uncaptured"
 
-func TestModernDividerSeparatedRolesFitOrRefuse(t *testing.T) {
+func TestDividerSeparatedRolesFitOrRefuse(t *testing.T) {
 	for _, tc := range []struct {
 		name, title string
 		refuse      bool
@@ -31,11 +31,10 @@ func TestModernDividerSeparatedRolesFitOrRefuse(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			out := filepath.Join(t.TempDir(), "section.pptx")
 			result, _, err := generateSinglePass(context.Background(), GenerationRequest{
-				TemplatePath: "../../templates/modern-template.pptx", OutputPath: out, ExcludeTemplateSlides: true,
-				Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+				TemplatePath: "../../templates/midnight-blue.pptx", OutputPath: out, ExcludeTemplateSlides: true,
+				Slides: []SlideSpec{{LayoutID: "slideLayout4", Content: []ContentItem{
 					{PlaceholderID: "title", Type: ContentSectionTitle, Value: tc.title},
 					{PlaceholderID: "Section Number", Type: ContentText, Value: "88"},
-					{PlaceholderID: "body", Type: ContentText, Value: "Delivery overview"},
 				}}},
 			})
 			if err != nil {
@@ -47,8 +46,8 @@ func TestModernDividerSeparatedRolesFitOrRefuse(t *testing.T) {
 					t.Fatal("authored title lost text")
 				}
 			}
-			if !strings.Contains(slide, ">88</a:t>") || !strings.Contains(slide, "Delivery overview") {
-				t.Fatal("number/tagline lost")
+			if !strings.Contains(slide, ">88</a:t>") {
+				t.Fatal("section number lost")
 			}
 			refused := false
 			for _, f := range result.FitFindings {
@@ -59,7 +58,7 @@ func TestModernDividerSeparatedRolesFitOrRefuse(t *testing.T) {
 			if refused != tc.refuse {
 				t.Fatalf("refused=%v, want=%v; findings=%+v", refused, tc.refuse, result.FitFindings)
 			}
-			titleXML := slide[:strings.Index(slide, `name="body"`)]
+			titleXML := slide[:strings.Index(slide, `name="Section Number"`)]
 			for _, match := range regexp.MustCompile(`<a:rPr[^>]*\bsz="(\d+)"`).FindAllStringSubmatch(titleXML, -1) {
 				size, err := strconv.Atoi(match[1])
 				if err != nil {
@@ -101,10 +100,10 @@ func TestDetectSectionTitleFloor(t *testing.T) {
 	}
 }
 
-func TestBusinessDividerPreservesTitleAndFontFloor(t *testing.T) {
-	tpl := "../../templates/business-template.pptx"
+func TestDividerPreservesTitleAndFontFloor(t *testing.T) {
+	tpl := "../../templates/warm-coral.pptx"
 	if _, err := os.Stat(tpl); err != nil {
-		t.Skipf("business-template not found: %v", err)
+		t.Skipf("warm-coral not found: %v", err)
 	}
 	for _, tc := range []struct {
 		name, title string
@@ -112,13 +111,13 @@ func TestBusinessDividerPreservesTitleAndFontFloor(t *testing.T) {
 	}{
 		{"short", "Revenue", false},
 		{"fits", "Revenue grew 17% in Q3 while margins expanded globally", false},
-		{"too_long", "Revenue grew 17% in Q3 while margins expanded globally and operating costs stayed flat across every region", true},
+		{"too_long", strings.Repeat("Revenue grew 17% in Q3 while margins expanded globally and operating costs stayed flat across every region. ", 3), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			out := filepath.Join(t.TempDir(), "divider.pptx")
 			result, _, err := generateSinglePass(context.Background(), GenerationRequest{
 				TemplatePath: tpl, OutputPath: out, ExcludeTemplateSlides: true,
-				Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+				Slides: []SlideSpec{{LayoutID: "slideLayout4", Content: []ContentItem{
 					{PlaceholderID: "title", Type: ContentSectionTitle, Value: tc.title},
 					{PlaceholderID: "section_number", Type: ContentSectionTitle, Value: "01"},
 				}}},
@@ -158,28 +157,44 @@ func TestBusinessDividerPreservesTitleAndFontFloor(t *testing.T) {
 	}
 }
 
-func TestParseMasterTitleStyle_ModernTemplate(t *testing.T) {
-	tpl := "../../templates/modern-template.pptx"
-	if _, err := os.Stat(tpl); err != nil {
-		t.Skip("modern-template not found")
-	}
-	st := template.ParseMasterTitleStyle([]byte(testutil.ReadZipEntryString(t, tpl, "ppt/slideMasters/slideMaster1.xml")))
-	if st.SizeHPt != 4500 || st.CapsAll || st.LineSpacingPct != 80 {
-		t.Errorf("modern-template title style = %+v, want 45pt, caps not measured (authored case), 80%% line spacing", st)
-	}
-	if st.Typeface != "+mj-lt" {
-		t.Errorf("typeface = %q, want +mj-lt", st.Typeface)
+func TestParseMasterTitleStyle_ShippedTemplates(t *testing.T) {
+	for _, want := range []struct {
+		name     string
+		sizeHPt  int
+		lineSpc  int
+		bold     bool
+		typeface string
+	}{
+		{"midnight-blue", 4400, 90, false, "+mj-lt"},
+		{"warm-coral", 4400, 90, false, "+mj-lt"},
+		{"studio-rail", 2600, 95, true, "+mj-lt"},
+		{"atlas-multimaster", 3000, 95, false, "+mj-lt"},
+		{"harbor-artwork", 2800, 95, true, "+mj-lt"},
+	} {
+		t.Run(want.name, func(t *testing.T) {
+			tpl := "../../templates/" + want.name + ".pptx"
+			if _, err := os.Stat(tpl); err != nil {
+				t.Skipf("%s not found", want.name)
+			}
+			st := template.ParseMasterTitleStyle([]byte(testutil.ReadZipEntryString(t, tpl, "ppt/slideMasters/slideMaster1.xml")))
+			if st.SizeHPt != want.sizeHPt || st.CapsAll || st.LineSpacingPct != want.lineSpc || st.Bold != want.bold {
+				t.Errorf("%s title style = %+v, want %.0fpt, caps not measured (authored case), %d%% line spacing, bold=%v", want.name, st, float64(want.sizeHPt)/100, want.lineSpc, want.bold)
+			}
+			if st.Typeface != want.typeface {
+				t.Errorf("typeface = %q, want %s", st.Typeface, want.typeface)
+			}
+		})
 	}
 }
 
-// go-slide-creator-6cjs: a 104-char title on modern-template (title geometry
-// and 45pt all-caps style inherited from layout/master) must get a real
+// go-slide-creator-6cjs: a 104-char title on midnight-blue (title geometry
+// and 44pt style inherited from layout/master) must get a real
 // measured fit — a baked-in smaller size — or a TITLE_OVERFLOW finding, not a
 // bare normAutofit that renderers squash.
 func TestTitleInheritedStyle_LongTitleMeasured(t *testing.T) {
-	tpl := "../../templates/modern-template.pptx"
+	tpl := "../../templates/midnight-blue.pptx"
 	if _, err := os.Stat(tpl); err != nil {
-		t.Skip("modern-template not found")
+		t.Skip("midnight-blue not found")
 	}
 	out := filepath.Join(t.TempDir(), "out.pptx")
 	req := GenerationRequest{
@@ -187,7 +202,7 @@ func TestTitleInheritedStyle_LongTitleMeasured(t *testing.T) {
 		OutputPath:            out,
 		ExcludeTemplateSlides: true,
 		Slides: []SlideSpec{{
-			LayoutID: "slideLayout4",
+			LayoutID: "slideLayout2",
 			Content: []ContentItem{
 				{PlaceholderID: "title", Type: ContentText, Value: longConsultingTitle},
 				{PlaceholderID: "body", Type: ContentBullets, Value: []string{"one", "two"}},
@@ -214,10 +229,10 @@ func TestTitleInheritedStyle_LongTitleMeasured(t *testing.T) {
 	scaled := false
 	if m != nil {
 		sz, _ := strconv.Atoi(m[1])
-		scaled = sz > 0 && sz < 4500
+		scaled = sz > 0 && sz < 4400
 	}
 	if !scaled && !overflow {
-		t.Fatalf("long title got neither a measured (baked) size below 45pt nor TITLE_OVERFLOW; title XML: %s", titleSp)
+		t.Fatalf("long title got neither a measured (baked) size below 44pt nor TITLE_OVERFLOW; title XML: %s", titleSp)
 	}
 	if strings.Contains(titleSp, "fontScale=") {
 		t.Errorf("title fit should be baked into run sizes, not left as fontScale: %s", titleSp)
@@ -225,9 +240,9 @@ func TestTitleInheritedStyle_LongTitleMeasured(t *testing.T) {
 }
 
 func TestTitleShortStaysAtTemplateSize(t *testing.T) {
-	tpl := "../../templates/modern-template.pptx"
+	tpl := "../../templates/midnight-blue.pptx"
 	if _, err := os.Stat(tpl); err != nil {
-		t.Skip("modern-template not found")
+		t.Skip("midnight-blue not found")
 	}
 	out := filepath.Join(t.TempDir(), "out.pptx")
 	req := GenerationRequest{
@@ -235,7 +250,7 @@ func TestTitleShortStaysAtTemplateSize(t *testing.T) {
 		OutputPath:            out,
 		ExcludeTemplateSlides: true,
 		Slides: []SlideSpec{{
-			LayoutID: "slideLayout4",
+			LayoutID: "slideLayout2",
 			Content:  []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "Revenue grew 12%"}},
 		}},
 	}

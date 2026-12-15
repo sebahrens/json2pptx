@@ -117,12 +117,12 @@ func effectiveTitle(t *testing.T, parts map[string][]byte, slide string) (layout
 // go-slide-creator-ngbnf: every DeckSpec content kind renders under one title
 // treatment. Table and org already rode in a one-cell grid on blank-title; SWOT
 // and five forces were pinned to the content layout because their native shapes
-// needed a body placeholder, so on abstract the title jumped to a smaller,
-// letter-spaced treatment on those slides. Now the native framework shapes
+// needed a body placeholder, so on some templates the title jumped to a
+// smaller, letter-spaced treatment on those slides. Now the native framework shapes
 // render in a grid cell too, and every non-cover slide shares one layout and
 // one title xfrm — with every authored framework item still on the slide.
 func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
-	templates := []string{"abstract"}
+	templates := []string{"studio-rail"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}

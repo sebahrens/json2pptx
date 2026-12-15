@@ -354,7 +354,7 @@ func TestConcentricRingsLadderEngagesWhenBandTooThin(t *testing.T) {
 	v := crValues(5)
 	lay := crMeasure(ctx, v, &ConcentricRingsOverrides{})
 	if !lay.fits() {
-		t.Fatalf("five layers with one-line descriptions overflow by %.1fpt on abstract", lay.overflowPt())
+		t.Fatalf("five layers with one-line descriptions overflow by %.1fpt on the stress area", lay.overflowPt())
 	}
 	designed := 1 / (5 + 4*crBaseStepFrac)
 	if lay.crest <= designed {

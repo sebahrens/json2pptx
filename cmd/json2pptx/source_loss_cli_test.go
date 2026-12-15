@@ -97,7 +97,7 @@ func TestCLIActualSourceLossRetainsRepairWithoutPublishing(t *testing.T) {
 					item = map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}
 					code = patterns.ErrCodeTextTrimmed
 				}
-				deck := map[string]any{"template": "abstract", "output_filename": "deck.pptx", "slides": []any{map[string]any{"layout_id": "slideLayout3", "content": []any{item}}}}
+				deck := map[string]any{"template": "midnight-blue", "output_filename": "deck.pptx", "slides": []any{map[string]any{"layout_id": "slideLayout2", "content": []any{item}}}}
 				data, err := json.Marshal(deck)
 				if err != nil {
 					t.Fatal(err)
@@ -154,7 +154,7 @@ func TestCLIFittingParagraphsStillPublishCompleteSource(t *testing.T) {
 		t.Run("mode="+mode, func(t *testing.T) {
 			dir := t.TempDir()
 			bullets := []string{"Owner confirms reporting deadlines.", "Reviewer resolves outstanding handoffs."}
-			deck := map[string]any{"template": "abstract", "output_filename": "complete.pptx", "slides": []any{map[string]any{"layout_id": "slideLayout3", "content": []any{map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
+			deck := map[string]any{"template": "midnight-blue", "output_filename": "complete.pptx", "slides": []any{map[string]any{"layout_id": "slideLayout2", "content": []any{map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
 			data, err := json.Marshal(deck)
 			if err != nil {
 				t.Fatal(err)

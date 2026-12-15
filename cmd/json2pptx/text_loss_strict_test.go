@@ -53,7 +53,7 @@ func TestNativeParagraphLossStrictGenerateRefusesBeforeWriting(t *testing.T) {
 	for i := range bullets {
 		bullets[i] = fmt.Sprintf("P%02d %s", i, strings.Repeat("Required service owner confirms reporting deadlines and unresolved handoffs. ", 12))
 	}
-	deck := map[string]any{"template": "abstract", "slides": []any{map[string]any{"layout_id": "content", "content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Required source evidence"}, map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
+	deck := map[string]any{"template": "warm-coral", "slides": []any{map[string]any{"layout_id": "content", "content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Required source evidence"}, map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
 	before, err := json.Marshal(deck)
 	if err != nil {
 		t.Fatal(err)
@@ -106,7 +106,7 @@ func TestNativeFittingParagraphsGenerateWithoutChangingSource(t *testing.T) {
 		t.Run(fmt.Sprintf("mode=%q", mode), func(t *testing.T) {
 			output := t.TempDir()
 			mc := newTestMC(t, withOutputDir(output))
-			deck := map[string]any{"template": "abstract", "slides": []any{map[string]any{"layout_id": "content", "content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Complete source evidence"}, map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
+			deck := map[string]any{"template": "warm-coral", "slides": []any{map[string]any{"layout_id": "content", "content": []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Complete source evidence"}, map[string]any{"placeholder_id": "body", "type": "bullets", "bullets_value": bullets}}}}}
 			params := map[string]any{"presentation": deck, "output_filename": "complete.pptx"}
 			if mode != "" {
 				params["strict_fit"] = mode

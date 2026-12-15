@@ -267,8 +267,8 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	}
 
 	// Image-left or Image-right: a picture beside a body, subtitle, or
-	// title. Some real image/text layouts have no body placeholder (modern's
-	// title + subtitle + picture); require horizontal separation so a
+	// title. Some real image/text layouts have no body placeholder (a
+	// title + subtitle + picture, as in some designer templates); require horizontal separation so a
 	// full-bleed picture with text overlaid on it is not misclassified.
 	imageTags, imageBesideText := classifyImageTags(layout, counts)
 	tags = append(tags, imageTags...)
@@ -318,7 +318,7 @@ func ClassifyLayout(layout *types.LayoutMetadata) { //nolint:gocyclo // one flat
 	// the slide (title-at-bottom geometry) AND small enough to hold only a short
 	// single-line title. This marks the specific truncation hazard where a
 	// descriptive section title is squeezed into a small slot beneath a large
-	// decorative element (e.g. modern-yellow's Section Divider, where a 208pt
+	// decorative element (e.g. a Section Divider where a 208pt
 	// "Section Number" frame sits above a 48pt title slot). Planners should keep
 	// titles on these layouts terse; per-layout MaxChars carries the raw budget.
 	// Gating on title-at-bottom keeps the hint targeted: ordinary content/title

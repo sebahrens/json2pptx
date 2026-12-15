@@ -14,14 +14,10 @@ import (
 // carries white text keep accent1, so their pattern output is unchanged; the
 // others default to the first slot that does (go-slide-creator-2mia4).
 var wantPrimaryFill = map[string]string{
-	"abstract":          "accent1", // 3:1 large-text safe, no body-safe accent
-	"blue-corporate":    "dk2",     // every accent is a pastel
-	"business-template": "accent3",
-	"forest-green":      "accent1",
+	"studio-rail":       "accent1",
+	"atlas-multimaster": "accent1",
+	"harbor-artwork":    "accent1",
 	"midnight-blue":     "accent1",
-	"modern":            "accent1",
-	"modern-template":   "accent1",
-	"modern-yellow":     "accent1",
 	"warm-coral":        "accent2",
 	"p-style":           "accent1", // 3:1 large-text safe, no body-safe accent
 }

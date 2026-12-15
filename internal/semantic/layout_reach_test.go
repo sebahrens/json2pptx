@@ -19,8 +19,8 @@ func TestEveryContentLayoutOfShippedTemplatesIsReachable(t *testing.T) {
 		t.Fatal(err)
 	}
 	paths = append(paths, portability...)
-	if len(paths) < 12 {
-		t.Fatalf("found %d templates, want the nine shipped and four portability ones", len(paths))
+	if len(paths) < 9 {
+		t.Fatalf("found %d templates, want the five shipped and four portability ones", len(paths))
 	}
 	for _, path := range paths {
 		t.Run(filepath.Base(path), func(t *testing.T) {

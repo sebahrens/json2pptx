@@ -187,7 +187,7 @@ slides:
 ```yaml
 meta:
   title: Atlas Retail data platform
-  template: modern-template
+  template: midnight-blue
   date: October 2026
   source: Atlas Retail ops console, September 2026
 slides:
@@ -363,7 +363,7 @@ side.
 ```yaml
 meta:
   title: Control cycle
-  template: forest-green
+  template: warm-coral
   date: October 2026
   source: Cobalt Insurance Internal Audit, FY26
 slides:

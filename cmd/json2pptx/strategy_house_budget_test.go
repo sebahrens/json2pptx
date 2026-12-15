@@ -32,7 +32,7 @@ func houseDeckJSON(pillars, bullets, chars int, roof bool) string {
 	if roof {
 		badges = `,"roof_badges":["Growth","Trust"]`
 	}
-	return `{"template":"modern-template","slides":[{"layout_id":"blank-title","content":[{"placeholder_id":"title","type":"text","text_value":"Six pillars carry the strategy"}],"pattern":{"name":"strategy-house","values":{"objective":"Become the most trusted partner in Europe by 2030","pillars":[` + strings.Join(ps, ",") + `],"foundation":"People, data and a common operating model"` + badges + `}}}]}`
+	return `{"template":"midnight-blue","slides":[{"layout_id":"blank-title","content":[{"placeholder_id":"title","type":"text","text_value":"Six pillars carry the strategy"}],"pattern":{"name":"strategy-house","values":{"objective":"Become the most trusted partner in Europe by 2030","pillars":[` + strings.Join(ps, ",") + `],"foundation":"People, data and a common operating model"` + badges + `}}}]}`
 }
 
 func renderHouse(t *testing.T, deck string) error {

@@ -108,7 +108,7 @@ func TestChromePatchListsOnlyTheSlidesThatRenderDifferently(t *testing.T) {
 			}
 
 			// A template switch still restyles every slide.
-			other := "forest-green"
+			other := "warm-coral"
 			restyled := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID, "patch": []any{
 				map[string]any{"op": "replace", "path": "/meta/template", "value": other},
 			}})
@@ -176,7 +176,7 @@ func TestResentSpecContinuesItsDeck(t *testing.T) {
 				"another title": {"spec": chromeDeckSpec(t, template, func(doc map[string]any) {
 					doc["meta"].(map[string]any)["title"] = "Project Kestrel"
 				})},
-				"another template": {"spec": chromeDeckSpec(t, "forest-green", nil)},
+				"another template": {"spec": chromeDeckSpec(t, "warm-coral", nil)},
 				"slides without ids": {"spec": chromeDeckSpec(t, template, func(doc map[string]any) {
 					for _, s := range doc["slides"].([]any) {
 						delete(s.(map[string]any), "id")

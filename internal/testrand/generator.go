@@ -129,10 +129,11 @@ type ImageInput struct {
 
 // templates available in the templates/ directory.
 var templates = []string{
-	"modern-template",
-	"forest-green",
 	"midnight-blue",
 	"warm-coral",
+	"studio-rail",
+	"atlas-multimaster",
+	"harbor-artwork",
 }
 
 // slideTypes weighted by approximate real-world usage.

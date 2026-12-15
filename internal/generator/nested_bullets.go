@@ -66,7 +66,7 @@ func baseLevelUnmarked(paras []paragraphXML, listStyle *listStyleXML, baseLevel 
 
 // unmarkNestedUnderUnmarkedBase keeps marker use consistent across levels
 // (go-slide-creator-yjl8d). A layout may disable bullets on its first body
-// level (abstract's content layout sets lvl1 buNone); a nested item then
+// level (a content layout that sets lvl1 buNone); a nested item then
 // inherits the master's next-level glyph and deep margin, so marked children
 // sit under unmarked parents and the hierarchy reads inverted. When the base
 // level renders unmarked, deeper paragraphs are unmarked too and indented a

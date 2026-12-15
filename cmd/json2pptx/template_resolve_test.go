@@ -237,10 +237,10 @@ func TestListAvailableTemplates_IncludesEmbedded(t *testing.T) {
 	names := listAvailableTemplates(t.TempDir())
 	// Embedded set must include the bundled templates.
 	want := map[string]bool{
-		"midnight-blue":   false,
-		"forest-green":    false,
-		"warm-coral":      false,
-		"modern-template": false,
+		"midnight-blue":     false,
+		"studio-rail":       false,
+		"warm-coral":        false,
+		"atlas-multimaster": false,
 	}
 	for _, n := range names {
 		if _, ok := want[n]; ok {

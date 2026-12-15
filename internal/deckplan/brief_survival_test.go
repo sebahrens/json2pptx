@@ -81,9 +81,9 @@ var survivalCorpus = []survivalBrief{
 	},
 	{
 		name:        "labelled outline with a template",
-		brief:       "Sales kickoff deck for the EMEA team. Slides: agenda, FY26 results (bookings €31m, +22%), win stories, 2027 territories, comp plan changes, next steps. Use the forest-green template.",
+		brief:       "Sales kickoff deck for the EMEA team. Slides: agenda, FY26 results (bookings €31m, +22%), win stories, 2027 territories, comp plan changes, next steps. Use the warm-coral template.",
 		must:        []string{"win stories", "comp plan changes", "territories", "bookings"},
-		constraints: []string{"template=forest-green"}, wantBudget: 10,
+		constraints: []string{"template=warm-coral"}, wantBudget: 10,
 		outline: []string{"agenda", "kpi_snapshot", "pillars", "pillars", "pillars", "next_steps"},
 	},
 	{
@@ -616,7 +616,7 @@ func TestParseConstraints(t *testing.T) {
 		{"7-slide investor pitch deck: problem, solution", []string{"slide_count=7"}, "investor pitch deck: problem, solution"},
 		{"Strategy review in ten slides for the board", []string{"slide_count=ten"}, "Strategy review for the board"},
 		{"QBR. Use the warm-coral template. Revenue grew 12%.", []string{"template=warm-coral"}, "QBR. Revenue grew 12%."},
-		{"QBR, template: modern. Revenue grew 12%.", []string{"template=modern"}, "QBR. Revenue grew 12%."},
+		{"QBR, template: midnight-blue. Revenue grew 12%.", []string{"template=midnight-blue"}, "QBR. Revenue grew 12%."},
 		{"QBR. Audience: the executive committee. Revenue grew 12%.", []string{"audience=the executive committee"}, "QBR. Revenue grew 12%."},
 		{"A 15-minute pitch on pricing. Churn is 4%.", []string{"duration=15"}, "on pricing. Churn is 4%."},
 		{"Kickoff deck with an agenda and section dividers. Scope is 14 depots.", []string{"structure=agenda, dividers"}, "Kickoff deck. Scope is 14 depots."},

@@ -7,7 +7,7 @@ import (
 )
 
 // statementLayout is a title-less layout whose only placeholder is a body —
-// modern-yellow's "Statement" layout.
+// a designer template's "Statement" layout.
 func statementLayout() types.LayoutMetadata {
 	return types.LayoutMetadata{
 		ID:   "layout-statement",

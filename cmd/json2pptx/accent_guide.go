@@ -22,8 +22,8 @@ var guideAccents = []string{"accent1", "accent2", "accent3", "accent4", "accent5
 // buildInkOnAccent picks, per accent, the text colour a fill of that accent
 // can carry: lt1 (white type) when it passes 4.5:1, else dk2 then dk1 when
 // they do, else whichever of the three contrasts most. Patterns default to
-// accent1, which fails white text on abstract, warm-coral, blue-corporate,
-// business-template and p-style; this map tells an agent what ink to set.
+// accent1, which fails white text on warm-coral and p-style among others;
+// this map tells an agent what ink to set.
 func buildInkOnAccent(colors []types.ThemeColor) map[string]skillInk {
 	out := make(map[string]skillInk, len(guideAccents))
 	for _, name := range guideAccents {

@@ -10,7 +10,7 @@ import (
 
 // ApplyReadableInk keeps a pattern on the template's own accents. Patterns
 // write light (lt1) text on accent fills; on templates whose accents are
-// mid-tone (p-style's orange, abstract's taupe, warm-coral's E64A19) that text
+// mid-tone (p-style's orange, warm-coral's E64A19) that text
 // misses WCAG AA. Swapping the FILL for dk2 / black would make every card
 // black, and swapping the text for dk1 puts bold black type on a saturated
 // box. Instead the accent fill is first deepened by the smallest a:shade at

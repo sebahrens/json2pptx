@@ -47,9 +47,9 @@ func TestExhibitScaleFindingsAreMeasured(t *testing.T) {
 // The product's own exemplar of every pattern is a well-filled exhibit: none
 // floats and none reads small.
 func TestExemplarsDoNotFloatOrReadSmall(t *testing.T) {
-	templates := []string{"midnight-blue", "business-template"}
+	templates := []string{"midnight-blue", "studio-rail"}
 	if !testing.Short() {
-		templates = []string{"midnight-blue", "business-template", "modern-template", "warm-coral", "forest-green"}
+		templates = []string{"midnight-blue", "studio-rail", "warm-coral", "atlas-multimaster", "harbor-artwork"}
 	}
 	for _, tpl := range templates {
 		for _, f := range exemplarDeckFitFindings(t, tpl) {

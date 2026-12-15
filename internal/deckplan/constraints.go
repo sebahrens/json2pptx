@@ -54,13 +54,13 @@ var (
 		constraintCount + `(?:\s*(?:-|–|—|to|or)\s*` + constraintCount + `)?[- ]?(?:slides?|pages?)\b(?:\s+(?:max(?:imum)?|or (?:less|fewer)|total|in total|at most))?`)
 
 	// cueTemplateNamed matches "use the warm-coral template", "template:
-	// midnight-blue" and "the forest-green template".
+	// midnight-blue" and "the midnight-blue template".
 	cueTemplateNamed = regexp.MustCompile(`(?i)\b(?:(?:please\s+)?(?:use|using|with|in|on|apply|applying)\s+)?(?:the\s+|our\s+)?([a-z0-9]+(?:-[a-z0-9]+)+)\s+template\b` +
 		`|\b(?:please\s+)?(?:use|using|apply|applying)\s+(?:the\s+|our\s+)?([a-z0-9]+)\s+template\b` +
 		`|\b(?:(?:please\s+)?(?:use|using|with)\s+)?(?:the\s+)?template\s*[:=]\s*["']?([a-z0-9]+(?:-[a-z0-9]+)*)["']?`)
 
 	// cueTemplateOn matches "10–12 slides on `midnight-blue`" and "on
-	// `p-style` when `…/p-style.pptx` exists, otherwise `blue-corporate`": a
+	// `p-style` when `…/p-style.pptx` exists, otherwise `warm-coral`": a
 	// backticked / quoted hyphenated name, or one right after "slides on"
 	// (go-slide-creator-xbwlt).
 	cueTemplateOn       = regexp.MustCompile("(?i)\\bon\\s+(?:[`\"']([a-z0-9]+(?:-[a-z0-9]+)+)[`\"']|([a-z0-9]+(?:-[a-z0-9]+)+)\\b)(?:\\s+when\\s+[^;]*?\\bexists,?\\s+otherwise\\s+[`\"']?([a-z0-9]+(?:-[a-z0-9]+)*)[`\"']?)?")

@@ -14,15 +14,16 @@ import (
 // "compact-title" layout tag emitted by ClassifyLayout. The tag flags the
 // specific truncation hazard from go-slide-creator-plsd: a small title slot
 // placed low on the slide (title-at-bottom geometry) beneath a large decorative
-// element. modern-yellow's Section Divider is the canonical example — a 48pt
-// title squeezed below a 208pt "Section Number" frame.
+// element. A Section Divider with a 48pt title squeezed below a 208pt "Section
+// Number" frame is the canonical example; studio-rail's Picture Rail is the
+// shipped instance.
 //
 // Invariants asserted across the corpus:
 //   - "compact-title" is always emitted alongside "title-at-bottom" (it is a
 //     capacity refinement of that geometry tag, never a standalone signal).
 //   - Any compact-title layout has a visible title placeholder whose capacity is
 //     below the single-line ceiling, confirming the tag tracks real capacity.
-//   - modern-yellow's Section Divider IS tagged compact-title; roomy section
+//   - studio-rail's Picture Rail IS tagged compact-title; roomy section
 //     dividers (title in the upper half with ample capacity) are NOT.
 func TestCompactTitleCorpus(t *testing.T) {
 	files := shippedTemplates(t)
@@ -33,7 +34,7 @@ func TestCompactTitleCorpus(t *testing.T) {
 	const compactTitleCeiling = 35
 
 	totalCompact := 0
-	modernYellowSectionTagged := false
+	pictureRailTagged := false
 
 	for _, file := range files {
 		file := file
@@ -69,8 +70,8 @@ func TestCompactTitleCorpus(t *testing.T) {
 						layout.Name, name, compactTitleCeiling, layout.Tags)
 				}
 
-				if name == "modern-yellow.pptx" && strings.EqualFold(layout.Name, "Section Divider") {
-					modernYellowSectionTagged = true
+				if name == "studio-rail.pptx" && strings.EqualFold(layout.Name, "Picture Rail") {
+					pictureRailTagged = true
 				}
 			}
 		})
@@ -79,8 +80,8 @@ func TestCompactTitleCorpus(t *testing.T) {
 	if totalCompact == 0 {
 		t.Fatalf("no layout tagged compact-title across %d templates — corpus test is vacuous", len(files))
 	}
-	if !modernYellowSectionTagged {
-		t.Errorf("modern-yellow Section Divider was not tagged compact-title; it is the canonical small-title-at-bottom layout (go-slide-creator-plsd)")
+	if !pictureRailTagged {
+		t.Errorf("studio-rail Picture Rail was not tagged compact-title; it is the shipped small-title-at-bottom layout (go-slide-creator-plsd)")
 	}
 }
 

@@ -52,7 +52,7 @@ func TestTemplateTableStyleResolverMissingTemplateFails(t *testing.T) {
 
 func TestTemplateTableStyleResolverIsReused(t *testing.T) {
 	ctx := newSinglePassContext("", nil, nil, false, nil)
-	ctx.templatePath = "../../templates/modern.pptx"
+	ctx.templatePath = "../../templates/midnight-blue.pptx"
 	var err error
 	ctx.templateReader, err = zip.OpenReader(ctx.templatePath)
 	if err != nil {

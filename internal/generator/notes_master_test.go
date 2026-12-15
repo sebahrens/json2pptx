@@ -16,13 +16,11 @@ import (
 // TestGenerate_NotesSlidesRelateToNotesMaster is the regression test for
 // go-slide-creator-s1uvj.28. ECMA-376 requires every notesSlide to carry a
 // relationship to a notesMaster; notes slides were written with only the
-// slide back-reference. Templates that ship a notes master (modern) must be
-// related to it; templates without one (midnight-blue, forest-green,
-// warm-coral) get a synthesized notes master with its own theme part,
-// content-type overrides, a presentation relationship and a
-// notesMasterIdLst entry.
+// slide back-reference. No shipped template carries a notes master, so every
+// one gets a synthesized notes master with its own theme part, content-type
+// overrides, a presentation relationship and a notesMasterIdLst entry.
 func TestGenerate_NotesSlidesRelateToNotesMaster(t *testing.T) {
-	for _, name := range []string{"midnight-blue.pptx", "modern.pptx", "warm-coral.pptx"} {
+	for _, name := range []string{"midnight-blue.pptx", "warm-coral.pptx", "studio-rail.pptx", "atlas-multimaster.pptx", "harbor-artwork.pptx"} {
 		t.Run(name, func(t *testing.T) {
 			templatePath := filepath.Join("..", "..", "templates", name)
 			if _, err := os.Stat(templatePath); err != nil {

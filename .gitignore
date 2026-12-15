@@ -76,15 +76,7 @@ Thumbs.db
 /templates/*
 !/templates/embed.go
 !/templates/midnight-blue.pptx
-!/templates/forest-green.pptx
 !/templates/warm-coral.pptx
-!/templates/modern-template.pptx
-!/templates/abstract.pptx
-!/templates/blue-corporate.pptx
-!/templates/modern.pptx
-!/templates/modern-yellow.pptx
-!/templates/business-template.pptx
-!/templates/business-template.metadata.json
 !/templates/studio-rail.pptx
 !/templates/atlas-multimaster.pptx
 !/templates/harbor-artwork.pptx

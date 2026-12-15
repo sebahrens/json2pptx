@@ -68,7 +68,7 @@ const WordFitSlack = 1.05
 // Sans stand-in because its own face is host-dependent (autofitMeasureFace).
 // The face the renderer substitutes can be far wider: LibreOffice draws Segoe
 // UI as Verdana, whose bold is 16–21% wider, and broke "Octob / er" on
-// modern-yellow.
+// a designer template.
 const StandInWordFitSlack = 1.2
 
 // wordFitSlackFor is the slack the clamp gives tb's widest word.

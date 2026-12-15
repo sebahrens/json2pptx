@@ -14,17 +14,21 @@ import (
 // cells in tints of accent1 (sequential) or accent1/accent2 (diverging), so
 // those and the two text roles are what decide legibility.
 var heatmapThemes = map[string][]types.ThemeColor{
-	"forest-green": {
-		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
-		{Name: "accent1", RGB: "2E7D32"}, {Name: "accent2", RGB: "FF8F00"},
-	},
 	"midnight-blue": {
 		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
 		{Name: "accent1", RGB: "2E5090"}, {Name: "accent2", RGB: "D4463A"},
 	},
-	"modern-template": {
-		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
-		{Name: "accent1", RGB: "B5485A"}, {Name: "accent2", RGB: "4A7AB5"},
+	"studio-rail": {
+		{Name: "dk1", RGB: "211C18"}, {Name: "lt1", RGB: "FAF9F6"},
+		{Name: "accent1", RGB: "1F7A78"}, {Name: "accent2", RGB: "C8553D"},
+	},
+	"atlas-multimaster": {
+		{Name: "dk1", RGB: "14171C"}, {Name: "lt1", RGB: "FFFFFF"},
+		{Name: "accent1", RGB: "0B5CAD"}, {Name: "accent2", RGB: "E4572E"},
+	},
+	"harbor-artwork": {
+		{Name: "dk1", RGB: "0F2230"}, {Name: "lt1", RGB: "F8FAFA"},
+		{Name: "accent1", RGB: "0B7A9E"}, {Name: "accent2", RGB: "F26B38"},
 	},
 	"warm-coral": {
 		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
@@ -77,7 +81,7 @@ func TestHeatmapValueContrastOnEveryTheme(t *testing.T) {
 // stay dark: a rule that answered "lt1" everywhere would pass the ratio check
 // above while making the light tiles unreadable.
 func TestHeatmapValueColorFlipsWithTheTint(t *testing.T) {
-	colors := heatmapThemes["forest-green"]
+	colors := heatmapThemes["midnight-blue"]
 	darkest := heatmapCellFill(92, 12, 92, "sequential")
 	palest := heatmapCellFill(12, 12, 92, "sequential")
 
@@ -98,7 +102,7 @@ func TestHeatmapValueColorWithoutTheme(t *testing.T) {
 }
 
 func TestHeatmapRedScaleUsesFixedRedRampAndReadableValues(t *testing.T) {
-	colors := heatmapThemes["forest-green"]
+	colors := heatmapThemes["midnight-blue"]
 	white := svggen.Color{R: 255, G: 255, B: 255, A: 1}
 	base, err := svggen.ParseColor("#B91C1C")
 	if err != nil {

@@ -13,11 +13,11 @@ type contentArea struct {
 	w, h float64
 }
 
-// shippedAreas are the content areas of the smallest shipped template
-// (abstract), a typical one (midnight-blue) and the local p-style, in points.
+// shippedAreas are a 687 x 294pt stress area (shorter than any shipped
+// content layout), a typical shipped one (midnight-blue) and the local p-style, in points.
 // Per-family tables extend it with their own areas.
 var shippedAreas = []contentArea{
-	{"abstract", 687, 294},
+	{"stress-short", 687, 294},
 	{"midnight-blue", 828, 349},
 	{"p-style", 899, 360},
 }

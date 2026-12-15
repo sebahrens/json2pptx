@@ -18,7 +18,7 @@ import (
 // silence at validate time.
 //
 // The resolution has to go through the layout's <p:clrMapOvr>, not just the
-// theme: modern-template's Section Divider maps tx1 -> lt1, so a master colour
+// theme: a Section Divider that maps tx1 -> lt1 (atlas-multimaster's Section Dark Override), so a master colour
 // of tx1 renders LIGHT there. Resolving it against the theme alone would
 // predict the exact opposite of what renders.
 

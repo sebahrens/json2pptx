@@ -94,7 +94,7 @@ func TestCLIGridAxisMarkerIsNotKPIButLoneFigureIs(t *testing.T) {
 	}
 	// The marker is the slide's only 24pt run. On the deck's own template it
 	// publishes; on every test template (including local p-style) no refusal
-	// may name it. Other cells are judged on their own roles: on the modern
+	// may name it. Other cells are judged on their own roles: on some
 	// templates the 13pt bold column headers are independently refused.
 	for _, name := range testutil.AllTestTemplateNames() {
 		t.Run(name, func(t *testing.T) {

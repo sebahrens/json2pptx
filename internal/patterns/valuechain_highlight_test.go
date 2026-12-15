@@ -9,19 +9,12 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-// bundledThemeColors are the four bundled templates' theme palettes, read from
+// bundledThemeColors are the bundled templates' theme palettes, read from
 // templates/*.pptx. They are duplicated here because internal/patterns has no
 // template reader; TestValueChainHighlightOnRealTemplates in cmd/json2pptx
 // runs the same rule against the real files, so a drift between the two shows
 // up there rather than silently here.
 var bundledThemeColors = map[string][]types.ThemeColor{
-	"forest-green": {
-		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
-		{Name: "dk2", RGB: "1A3C34"}, {Name: "lt2", RGB: "EDF5F0"},
-		{Name: "accent1", RGB: "2E7D32"}, {Name: "accent2", RGB: "FF8F00"},
-		{Name: "accent3", RGB: "1565C0"}, {Name: "accent4", RGB: "6A1B9A"},
-		{Name: "accent5", RGB: "00838F"}, {Name: "accent6", RGB: "C62828"},
-	},
 	"midnight-blue": {
 		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
 		{Name: "dk2", RGB: "1B2A4A"}, {Name: "lt2", RGB: "E8ECF1"},
@@ -29,12 +22,26 @@ var bundledThemeColors = map[string][]types.ThemeColor{
 		{Name: "accent3", RGB: "E8A838"}, {Name: "accent4", RGB: "43A047"},
 		{Name: "accent5", RGB: "5C6BC0"}, {Name: "accent6", RGB: "26A69A"},
 	},
-	"modern-template": {
-		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},
-		{Name: "dk2", RGB: "2C3932"}, {Name: "lt2", RGB: "FDF6EA"},
-		{Name: "accent1", RGB: "B5485A"}, {Name: "accent2", RGB: "4A7AB5"},
-		{Name: "accent3", RGB: "3A7D5C"}, {Name: "accent4", RGB: "6B5B8D"},
-		{Name: "accent5", RGB: "C06B3F"}, {Name: "accent6", RGB: "9E8520"},
+	"studio-rail": {
+		{Name: "dk1", RGB: "211C18"}, {Name: "lt1", RGB: "FAF9F6"},
+		{Name: "dk2", RGB: "3A2F4B"}, {Name: "lt2", RGB: "EBE2D3"},
+		{Name: "accent1", RGB: "1F7A78"}, {Name: "accent2", RGB: "C8553D"},
+		{Name: "accent3", RGB: "E3A72F"}, {Name: "accent4", RGB: "3D5A80"},
+		{Name: "accent5", RGB: "7B5EA7"}, {Name: "accent6", RGB: "6E8B3D"},
+	},
+	"atlas-multimaster": {
+		{Name: "dk1", RGB: "14171C"}, {Name: "lt1", RGB: "FFFFFF"},
+		{Name: "dk2", RGB: "1D2B45"}, {Name: "lt2", RGB: "EDEFF3"},
+		{Name: "accent1", RGB: "0B5CAD"}, {Name: "accent2", RGB: "E4572E"},
+		{Name: "accent3", RGB: "17A398"}, {Name: "accent4", RGB: "F2A93B"},
+		{Name: "accent5", RGB: "6A4C93"}, {Name: "accent6", RGB: "7C8B99"},
+	},
+	"harbor-artwork": {
+		{Name: "dk1", RGB: "0F2230"}, {Name: "lt1", RGB: "F8FAFA"},
+		{Name: "dk2", RGB: "0B3C5D"}, {Name: "lt2", RGB: "DCEBF0"},
+		{Name: "accent1", RGB: "0B7A9E"}, {Name: "accent2", RGB: "F26B38"},
+		{Name: "accent3", RGB: "2BB3A3"}, {Name: "accent4", RGB: "FFC145"},
+		{Name: "accent5", RGB: "5B6CCB"}, {Name: "accent6", RGB: "B8405E"},
 	},
 	"warm-coral": {
 		{Name: "dk1", RGB: "000000"}, {Name: "lt1", RGB: "FFFFFF"},

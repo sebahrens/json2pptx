@@ -15,7 +15,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/render"
 )
 
-func TestModernFullBleedImageLeavesTitleVisible(t *testing.T) {
+func TestFullBleedImageLeavesTitleVisible(t *testing.T) {
 	tmp := t.TempDir()
 	imagePath := filepath.Join(tmp, "solid.png")
 	solid := image.NewRGBA(image.Rect(0, 0, 1200, 675))
@@ -34,15 +34,15 @@ func TestModernFullBleedImageLeavesTitleVisible(t *testing.T) {
 	imageItem := ContentItem{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: imagePath, Alt: "solid blue background"}}
 	output := filepath.Join(tmp, "image-title.pptx")
 	_, err = Generate(context.Background(), GenerationRequest{
-		TemplatePath:          "../../templates/modern.pptx",
+		TemplatePath:          "../../templates/studio-rail.pptx",
 		OutputPath:            output,
 		AllowedImagePaths:     []string{tmp},
 		ExcludeTemplateSlides: true,
 		Slides: []SlideSpec{
-			{LayoutID: "slideLayout1", Content: []ContentItem{imageItem}},
-			{LayoutID: "slideLayout1", Content: []ContentItem{{PlaceholderID: "title", Type: ContentTitleSlideTitle, Value: "VISIBLE COVER"}, imageItem}},
-			{LayoutID: "slideLayout6", Content: []ContentItem{imageItem}},
-			{LayoutID: "slideLayout6", Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "VISIBLE CLOSING"}, {PlaceholderID: "subtitle", Type: ContentText, Value: "Readable subtitle"}, imageItem}},
+			{LayoutID: "slideLayout22", Content: []ContentItem{imageItem}},
+			{LayoutID: "slideLayout22", Content: []ContentItem{{PlaceholderID: "title", Type: ContentTitleSlideTitle, Value: "VISIBLE COVER"}, imageItem}},
+			{LayoutID: "slideLayout27", Content: []ContentItem{imageItem}},
+			{LayoutID: "slideLayout27", Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "VISIBLE CLOSING"}, {PlaceholderID: "subtitle", Type: ContentText, Value: "Readable subtitle"}, imageItem}},
 		},
 	})
 	if err != nil {
@@ -84,8 +84,8 @@ func TestModernFullBleedImageLeavesTitleVisible(t *testing.T) {
 		control, text int
 		yMin, yMax    float64
 	}{
-		{"cover", 0, 1, 0.30, 0.70},
-		{"closing", 2, 3, 0.05, 0.47},
+		{"cover", 0, 1, 0.65, 0.95},
+		{"closing", 2, 3, 0.35, 0.90},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			before := decodePNGFile(t, pngs[tc.control])
@@ -142,7 +142,7 @@ func TestNativeSVGImageBelowTextAndGridIconAbove(t *testing.T) {
 	}
 }
 
-func TestModernNativeSVGImageBelowTitle(t *testing.T) {
+func TestNativeSVGImageBelowTitleOnFullBleed(t *testing.T) {
 	tmp := t.TempDir()
 	imagePath := filepath.Join(tmp, "solid.svg")
 	svg := []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675"><rect width="1200" height="675" fill="#134E96"/></svg>`)
@@ -151,13 +151,13 @@ func TestModernNativeSVGImageBelowTitle(t *testing.T) {
 	}
 	output := filepath.Join(tmp, "native-image-title.pptx")
 	_, err := Generate(context.Background(), GenerationRequest{
-		TemplatePath:          "../../templates/modern.pptx",
+		TemplatePath:          "../../templates/studio-rail.pptx",
 		OutputPath:            output,
 		AllowedImagePaths:     []string{tmp},
 		ExcludeTemplateSlides: true,
 		SVGStrategy:           "native",
 		Slides: []SlideSpec{{
-			LayoutID: "slideLayout1",
+			LayoutID: "slideLayout22",
 			Content: []ContentItem{
 				{PlaceholderID: "title", Type: ContentTitleSlideTitle, Value: "VISIBLE SVG COVER"},
 				{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: imagePath, Alt: "solid blue background"}},

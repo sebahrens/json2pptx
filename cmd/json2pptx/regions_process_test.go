@@ -9,7 +9,7 @@ import (
 )
 
 func TestSixStepProcessRegionsExpandAtTemplateGeometry(t *testing.T) {
-	for _, templateName := range []string{"modern", "midnight-blue"} {
+	for _, templateName := range []string{"harbor-artwork", "midnight-blue"} {
 		t.Run(templateName, func(t *testing.T) {
 			layouts, width, height := schemaMaximaLayouts(t, templateName)
 			for _, arrangement := range []string{slides.ArrangeColumns, slides.ArrangeRows, slides.ArrangeMainLeft, slides.ArrangeMainRight, slides.ArrangeMainTop, slides.ArrangeMainBottom} {
@@ -39,12 +39,12 @@ func TestSixStepProcessRegionsExpandAtTemplateGeometry(t *testing.T) {
 }
 
 func TestProcessRegionRefusesDenseNativeLayers(t *testing.T) {
-	layouts, width, height := schemaMaximaLayouts(t, "modern")
+	layouts, width, height := schemaMaximaLayouts(t, "harbor-artwork")
 	steps := []any{}
 	for i := 0; i < 6; i++ {
 		steps = append(steps, map[string]any{"label": strings.Repeat("word ", 8), "description": strings.Repeat("word ", 16)})
 	}
-	spec := &semantic.DeckSpec{Meta: semantic.DeckMeta{Title: "Dense process", Template: "modern"}, Slides: []semantic.SlideSpec{{Kind: semantic.KindRegions, Body: map[string]any{
+	spec := &semantic.DeckSpec{Meta: semantic.DeckMeta{Title: "Dense process", Template: "harbor-artwork"}, Slides: []semantic.SlideSpec{{Kind: semantic.KindRegions, Body: map[string]any{
 		"title": "Every step has a named owner", "takeaway": "Keep each step concise.", "arrangement": "columns",
 		"regions": []any{map[string]any{"kind": "process", "steps": steps}, map[string]any{"kind": "stat", "value": "32%", "label": "Resolved"}, map[string]any{"kind": "text", "body": "One owner per case."}},
 	}}}}

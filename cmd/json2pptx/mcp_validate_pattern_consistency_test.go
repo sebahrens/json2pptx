@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // go-slide-creator-66qpf: validate_pattern never says a pattern is too tall
@@ -28,7 +29,7 @@ func TestValidatePatternNeverContradictsItself(t *testing.T) {
 	for i := range crowded.Columns {
 		crowded.Columns[i].Cells = append(crowded.Columns[i].Cells, patterns.CapabilityHeatmapCell{Text: "Extra activity", Tier: 1})
 	}
-	for _, tmpl := range []string{"modern-template", "modern", "midnight-blue", "warm-coral", "forest-green", "abstract"} {
+	for _, tmpl := range testutil.AllBuiltinTemplateNames() {
 		for name, values := range map[string]any{"example": ex.ExemplarValues(), "crowded": crowded} {
 			t.Run(tmpl+"/"+name, func(t *testing.T) {
 				mc := newTestMC(t, withBareConfig())

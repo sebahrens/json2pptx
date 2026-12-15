@@ -459,7 +459,7 @@ func chmLegendTextPt(ctx ExpandContext, v *CapabilityHeatmapValues, contentW flo
 	h = math.Round(math.Max(h, chmLegendSwatchPt) + 2*defaultShapeInsetTBPt)
 	// The legend labels must also fit by the writer's measure: sized by the
 	// theme-font model alone they were stored at 72% autofit (8.6pt, below
-	// the caption floor) on the abstract template (go-slide-creator-n1muf).
+	// the caption floor) on a 294pt content area (go-slide-creator-n1muf).
 	for i, t := range v.Tiers {
 		h = math.Max(h, writtenFitHeightPt(ctx.themeFonts(), chmLegendTextJSON(t), contentW*textPct[i]/100, h))
 	}

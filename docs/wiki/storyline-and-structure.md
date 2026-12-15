@@ -135,7 +135,7 @@ template.
 ```yaml
 meta:
   title: FY26 IT General Controls Review
-  template: forest-green
+  template: midnight-blue
   date: October 2026
   source: Cobalt Insurance Internal Audit, FY26 ITGC review
   chrome:

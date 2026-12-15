@@ -13,9 +13,9 @@ import (
 )
 
 // composeExampleTemplates are the templates the advertised compose examples
-// must survive: the four fully covered tracked templates plus the local
+// must survive: the five fully covered tracked templates plus the local
 // p-style template when it is present (it is gitignored, so CI runs without
-// it). modern-template has the shortest content area, so it is the one that
+// it). harbor-artwork has the tightest content area, so it is the one that
 // catches a region sized for the roomier templates.
 func composeExampleTemplates() []string { return testutil.CoreTemplateNames() }
 
@@ -95,7 +95,7 @@ func TestComposeExamplesRoundTrip(t *testing.T) {
 					t.Errorf("validate_input(fit_report) findings on the example:\n  %s", strings.Join(bad, "\n  "))
 				}
 
-				if testing.Short() && tpl != "modern-template" {
+				if testing.Short() && tpl != "harbor-artwork" {
 					return
 				}
 				gen, err := mc.handleGenerate(context.Background(), makeRequest(map[string]any{"presentation": deck}))

@@ -85,8 +85,8 @@ func TestDarkDiagramThemeSwapsInkOnADarkMapOnly(t *testing.T) {
 // that are dark (title / section art) are named, so a new one is a decision.
 func TestShippedTemplatesAreNeverDarkOnContentLayouts(t *testing.T) {
 	entries, err := fs.Glob(templates.Embedded, "*.pptx")
-	if err != nil || len(entries) != 12 {
-		t.Fatalf("want the twelve embedded templates, got %v (%v)", entries, err)
+	if err != nil || len(entries) != 5 {
+		t.Fatalf("want the five embedded templates, got %v (%v)", entries, err)
 	}
 	layoutRE := regexp.MustCompile(`^ppt/slideLayouts/slideLayout\d+\.xml$`)
 	for _, name := range entries {

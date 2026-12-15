@@ -260,8 +260,8 @@ title costs 27pt of the region, a row of tick labels 20pt more.
 
 Cell labels and names are 12pt. A cell lists its names in one column when they
 fit; a cell that holds more sets them in two or three columns, filled column
-by column, and only when every name stays on one line in its column. On the
-shortest shipped content area (273pt, `modern`) a cell holds two lines of
+by column, and only when every name stays on one line in its column. On a
+short content area (273pt) a cell holds two lines of
 names: four names of about 15 characters in two columns. A grid that still does not fit tightens the top and bottom
 padding of its cells (10 / 7 / 5pt) before any text is shrunk; one that needs
 a shrink reports `TEXT_BELOW_READABLE_MIN` with

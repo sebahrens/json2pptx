@@ -74,7 +74,7 @@ func TestCycleFigureEightMatrixAtBudgetAcrossTemplates(t *testing.T) {
 	templates := testutil.AllTestTemplateNames()
 	counts := []int{4, 5, 6, 7, 8}
 	if testing.Short() {
-		templates, counts = []string{"abstract", "midnight-blue"}, []int{4, 8}
+		templates, counts = []string{"harbor-artwork", "midnight-blue"}, []int{4, 8}
 	}
 	for _, tpl := range templates {
 		for _, n := range counts {
@@ -135,7 +135,7 @@ func cycleFigureEightComposeDeck(tpl, direction string, figurePct float64) map[s
 func TestCycleFigureEightComposeSegmentsAcrossTemplates(t *testing.T) {
 	templates := testutil.AllTestTemplateNames()
 	if testing.Short() {
-		templates = []string{"abstract", "midnight-blue"}
+		templates = []string{"harbor-artwork", "midnight-blue"}
 	}
 	mc := newTestMC(t)
 	const wantSentence = "two lobes with a label column either side need a content area at least 580pt wide and 140pt tall"
@@ -219,7 +219,7 @@ func TestCycleFigureEightLobesStayRound(t *testing.T) {
 		w, h float64
 	}{
 		{"full slide", 828, 349},
-		{"abstract", 687, 294},
+		{"short content area", 687, 294},
 		{"short band", 828, 200},
 		{"70% segment", 630, 352},
 	} {

@@ -4,21 +4,16 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/svggen"
 )
 
-func TestReviewedTemplateSubtitlesHaveNormalTextContrast(t *testing.T) {
-	for _, tc := range []struct {
-		template, layout string
-		gradient         bool
-	}{
-		{"business-template", "slideLayout3", false},
-		{"modern", "slideLayout2", true},
-		{"modern", "slideLayout4", true},
-	} {
-		t.Run(tc.template+"/"+tc.layout, func(t *testing.T) {
-			r, err := OpenTemplate(filepath.Join("..", "..", "templates", tc.template+".pptx"))
+// Every subtitle placeholder a shipped layout styles itself must read against
+// that layout's resolved background at normal-text contrast (4.5:1).
+func TestShippedTemplateSubtitlesHaveNormalTextContrast(t *testing.T) {
+	for _, name := range testutil.AllBuiltinTemplateNames() {
+		t.Run(name, func(t *testing.T) {
+			r, err := OpenTemplate(filepath.Join("..", "..", "templates", name+".pptx"))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -28,52 +23,36 @@ func TestReviewedTemplateSubtitlesHaveNormalTextContrast(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			var subtitle *types.PlaceholderInfo
+			checked := 0
 			for _, layout := range layouts {
-				if layout.ID != tc.layout {
+				if layout.BackgroundHex == "" {
 					continue
 				}
-				for i := range layout.Placeholders {
-					if layout.Placeholders[i].Type == types.PlaceholderSubtitle {
-						subtitle = &layout.Placeholders[i]
+				background, err := svggen.ParseColor(layout.BackgroundHex)
+				if err != nil {
+					t.Fatalf("%s: unresolved background %q: %v", layout.ID, layout.BackgroundHex, err)
+				}
+				for _, ph := range layout.Placeholders {
+					// The layout's colour map is applied to the inherited colour
+					// (a dark layout maps tx1 to lt1), not to FontColor.
+					if ph.Type != "subtitle" || ph.FontColor == "" || ph.InheritedFontColor == "" {
+						continue
 					}
-				}
-			}
-			if subtitle == nil {
-				t.Fatal("subtitle missing")
-			}
-			foregroundHex := ResolveBackgroundRefHexWithMods(subtitle.FontColor, subtitle.FontColorMods, theme.Colors)
-			foreground, err := svggen.ParseColor(foregroundHex)
-			if err != nil {
-				t.Fatal("unresolved subtitle foreground:", foregroundHex, err)
-			}
-			background := svggen.MustParseColor("#FFFFFF")
-			if tc.gradient {
-				if !subtitle.FillGradient || len(subtitle.FillStops) != 3 {
-					t.Fatal("original three-stop gradient lost")
-				}
-				if foreground.Hex() != "#FFFFFF" {
-					t.Fatal("original white subtitle was changed")
-				}
-				// The brightest per-channel envelope is at least as luminous as
-				// every stop and every RGB interpolation between them. White text
-				// passing against it therefore also passes across the whole band.
-				background = svggen.Color{A: 1}
-				for _, stop := range subtitle.FillStops {
-					hex := ResolveBackgroundRefHexWithMods(stop.Ref, stop.Mods, theme.Colors)
-					color, err := svggen.ParseColor(hex)
+					foregroundHex := ResolveBackgroundRefHexWithMods(ph.InheritedFontColor, ph.InheritedFontColorMods, theme.Colors)
+					foreground, err := svggen.ParseColor(foregroundHex)
 					if err != nil {
-						t.Fatal("unresolved gradient stop:", hex, err)
+						t.Fatalf("%s: unresolved subtitle foreground %q: %v", layout.ID, foregroundHex, err)
 					}
-					background.R = max(background.R, color.R)
-					background.G = max(background.G, color.G)
-					background.B = max(background.B, color.B)
+					checked++
+					ratio := foreground.ContrastWith(background)
+					t.Logf("%s %q foreground=%s background=%s contrast=%.2f:1", layout.ID, layout.Name, foreground.Hex(), background.Hex(), ratio)
+					if ratio < 4.5 {
+						t.Errorf("%s %q subtitle contrast %.2f:1 is below 4.5:1", layout.ID, layout.Name, ratio)
+					}
 				}
 			}
-			ratio := foreground.ContrastWith(background)
-			t.Logf("foreground=%s worst background=%s contrast=%.2f:1", foreground.Hex(), background.Hex(), ratio)
-			if ratio < 4.5 {
-				t.Fatalf("subtitle contrast %.2f:1 is below4.5:1", ratio)
+			if checked == 0 {
+				t.Skip("no layout-styled subtitle in this template")
 			}
 		})
 	}

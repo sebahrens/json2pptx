@@ -359,12 +359,12 @@ func TestDeckRevisionsRestoreAndFork(t *testing.T) {
 
 	// Fork: the approved deck stays as it is while a copy is restyled (A14).
 	fork := renderDeckSpec(t, mc, map[string]any{"deck_id": id, "fork": true,
-		"patch": []any{map[string]any{"op": "replace", "path": "/meta/template", "value": "forest-green"}}})
-	if fork.DeckID == "" || fork.DeckID == id || fork.Template != "forest-green" || fork.Revision != 1 {
+		"patch": []any{map[string]any{"op": "replace", "path": "/meta/template", "value": "warm-coral"}}})
+	if fork.DeckID == "" || fork.DeckID == id || fork.Template != "warm-coral" || fork.Revision != 1 {
 		t.Fatalf("fork: deck_id=%q (source %q) template=%q revision=%d", fork.DeckID, id, fork.Template, fork.Revision)
 	}
 	source, _ := mc.deckHandles.Load(id)
-	if source.Revision != 4 || strings.Contains(string(source.Spec), "forest-green") {
+	if source.Revision != 4 || strings.Contains(string(source.Spec), "warm-coral") {
 		t.Errorf("fork changed its source (revision %d)", source.Revision)
 	}
 	// A fork keeps the slide ids and can start from an older revision.

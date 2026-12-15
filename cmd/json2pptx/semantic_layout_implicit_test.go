@@ -55,7 +55,7 @@ func renderOnShipped(t *testing.T, name string, slide semantic.SlideSpec) (*bigP
 }
 
 func TestExecutiveSummaryLandsInTheShippedTwoContentLayout(t *testing.T) {
-	for _, name := range []string{"midnight-blue", "forest-green", "modern-template", "warm-coral"} {
+	for _, name := range []string{"midnight-blue", "studio-rail", "atlas-multimaster", "warm-coral"} {
 		t.Run(name, func(t *testing.T) {
 			pkg, cr := renderOnShipped(t, name, twoPointSummary())
 			// A clean bind on the layout raises no route finding (nothing for

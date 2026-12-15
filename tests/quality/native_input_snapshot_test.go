@@ -13,7 +13,7 @@ import (
 )
 
 func TestNativeEvidenceFreezesAuthoredChartBeforeGeneration(t *testing.T) {
-	path := filepath.Join(testutil.TemplatesDir(), "modern-yellow.pptx")
+	path := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
 	r, err := template.OpenTemplate(path)
 	if err != nil {
 		t.Fatal(err)
@@ -25,7 +25,7 @@ func TestNativeEvidenceFreezesAuthoredChartBeforeGeneration(t *testing.T) {
 	}
 	var probe nativeProbe
 	for _, layout := range layouts {
-		if layout.ID == "slideLayout3" {
+		if layout.ID == "slideLayout2" {
 			for _, p := range makeNativeProbes(layout, nativeReferenceImage()) {
 				if p.Profile == "chart" {
 					probe = p

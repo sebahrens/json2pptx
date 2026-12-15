@@ -92,7 +92,7 @@ Every generation (and every dry-run) emits structured **fit findings** (`code`, 
 ## Features
 
 - **JSON-to-PPTX conversion** -- structured slide definitions become polished PowerPoint files
-- **Bundled templates** -- `forest-green`, `midnight-blue`, `modern-template` and `warm-coral` receive full cross-template test coverage, alongside `abstract`, `blue-corporate`, `business-template`, `modern` and `modern-yellow`. A local gitignored `templates/p-style.pptx` joins cross-template tests when present but is not bundled. Call `list_templates` (or `json2pptx skill-info`) for the live list; any `.pptx` works as a template
+- **Bundled templates** -- `midnight-blue`, `warm-coral`, `studio-rail`, `atlas-multimaster` and `harbor-artwork` all receive full cross-template test coverage. A local gitignored `templates/p-style.pptx` joins cross-template tests when present but is not bundled. Call `list_templates` (or `json2pptx skill-info`) for the live list; any `.pptx` works as a template
 - **Template-aware layout selection** -- picks the right layout based on your content; synthesizes missing standard layouts
 - **19 chart types** -- bar, grouped_bar, stacked_bar, line, small_multiples, area, stacked_area, pie, donut, scatter, bubble, radar, waterfall, funnel, gauge, treemap, mekko_chart, combo_chart, butterfly_chart
 - **21 diagram types** -- SWOT, timeline, process flow, pyramid, venn, org chart, Gantt, KPI dashboard, heatmap, fishbone, PESTEL, Porter's Five Forces, value chain, Business Model Canvas, nine box talent, house diagram, panel layout, icon columns/rows, stat cards, matrix 2x2
@@ -339,7 +339,7 @@ json2pptx generate -dry-run -json examples/varied-pitch-deck.json
 cat examples/varied-pitch-deck.json | json2pptx generate -json - -json-output-report result.json
 
 # Override the template specified inside the JSON
-json2pptx generate -json examples/varied-pitch-deck.json -template forest-green -output ./output
+json2pptx generate -json examples/varied-pitch-deck.json -template warm-coral -output ./output
 
 # Override the deck's design_mode for one run (allow raw hex colors / absolute sizes)
 json2pptx generate --design-mode=free -json examples/business-model-canvas.json -output ./output
@@ -670,9 +670,7 @@ The content types, chart types, diagram types, and named patterns are summarized
 
 | Template | Description |
 |----------|-------------|
-| `forest-green` | Clean green corporate theme |
 | `midnight-blue` | Professional dark blue theme |
-| `modern-template` | Modern layout with contemporary styling |
 | `warm-coral` | Warm coral accent theme |
 | `studio-rail` | Designer-grade synthetic: left-rail titles, dark companion master, rotated slide number (37 layouts) |
 | `atlas-multimaster` | Designer-grade synthetic: four masters (paper, ink, signal, slate), 52 layouts |

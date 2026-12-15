@@ -20,15 +20,11 @@ var diagramPlaceholders = []struct {
 	w, h     int64
 	font     string
 }{
-	{"abstract", 828, 342, "Tenorite"},
-	{"blue-corporate", 825, 328, "Aptos Light"},
-	{"business-template", 951, 369, "Calibri"},
-	{"forest-green", 828, 342, "Calibri"},
 	{"midnight-blue", 796, 342, "Calibri"},
-	{"modern", 850, 273, "Calibri"},
-	{"modern-template", 824, 282, "Poppins Light"},
-	{"modern-yellow", 863, 290, "Segoe UI"},
 	{"warm-coral", 828, 342, "Calibri"},
+	{"studio-rail", 734, 403, "Poppins Light"},
+	{"atlas-multimaster", 857, 356, "Arial"},
+	{"harbor-artwork", 842, 331, "Poppins Light"},
 	{"p-style", 899, 315, "Arial"},
 }
 
@@ -59,7 +55,7 @@ func nativeGroupFor(t *testing.T, spec *types.DiagramSpec, bounds types.Bounding
 // The shipped native-diagram examples are written at the 12pt body step or
 // above, with no stored shrink, in every shipped template's diagram
 // placeholder. Porter's factors were 10pt under a 9pt intensity line and
-// nine-box names 10pt, both stored at 88-96% on the three short templates;
+// nine-box names 10pt, both stored at 88-96% on the shortest placeholders;
 // the BMC, value chain and pyramid wrote 10pt and 9pt with no shrink for any
 // check to see (go-slide-creator-6ne1m, go-slide-creator-35rsq).
 func TestNativeDiagramExamplesAreWrittenAtBodySize(t *testing.T) {
@@ -129,7 +125,7 @@ func porterTestSpec(factors int, factor string) *types.DiagramSpec {
 // margin and a hanging indent. With no margin the bullet sat against its text
 // and a wrapped line started under the glyph (go-slide-creator-6ne1m).
 func TestPorterFactorBulletsHang(t *testing.T) {
-	group, _ := nativeGroupFor(t, exampleDiagramSpec(t, "porters_five_forces"), ptBounds(824, 282), "Poppins Light")
+	group, _ := nativeGroupFor(t, exampleDiagramSpec(t, "porters_five_forces"), ptBounds(842, 331), "Poppins Light")
 	bullets := 0
 	for _, para := range regexp.MustCompile(`(?s)<a:p>.*?</a:p>`).FindAllString(group, -1) {
 		if !strings.Contains(para, "<a:buChar") {

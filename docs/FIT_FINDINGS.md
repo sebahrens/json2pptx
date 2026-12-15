@@ -618,7 +618,7 @@ On the DeckSpec path the finding is addressed to the callout that was authored: 
 **Fix kind:** `review`
 **Emitted at:** render (generate / render_deck_spec / score_deck)
 
-An inserted content picture reaches into the footer band (typically a full-bleed picture layout such as modern's Title Only). Chrome text colour is resolved against the layout background, so the engine samples the photo's own pixels under the footer slots (go-slide-creator-ruub9): when the layout's footer ink (or a theme text colour) clears WCAG AA against their mean and keeps 3:1 against the lightest or darkest tenth, the footer text and page number are drawn in it and no finding is emitted. Only when no ink clears the photo, or its pixels cannot be read (SVG pictures, grid images), the engine omits the footer text, page number and date on that slide — as it does on title and closing slides — instead of drawing them unverified (go-slide-creator-3bph8). A picture that stays above the footer band keeps the chrome.
+An inserted content picture reaches into the footer band (typically a full-bleed picture layout such as a designer template's Title Only). Chrome text colour is resolved against the layout background, so the engine samples the photo's own pixels under the footer slots (go-slide-creator-ruub9): when the layout's footer ink (or a theme text colour) clears WCAG AA against their mean and keeps 3:1 against the lightest or darkest tenth, the footer text and page number are drawn in it and no finding is emitted. Only when no ink clears the photo, or its pixels cannot be read (SVG pictures, grid images), the engine omits the footer text, page number and date on that slide — as it does on title and closing slides — instead of drawing them unverified (go-slide-creator-3bph8). A picture that stays above the footer band keeps the chrome.
 
 ```json
 {
@@ -665,7 +665,7 @@ Drawn content on the finished slide — a pattern's or `shape_grid`'s shapes, a 
 **Fix kind:** `rewrite_field` (advisory)
 **Emitted at:** preflight (validate / validate_input / validate_deck_spec / score_deck) and render (generate / render_deck_spec), as one finding
 
-The left footer line — `chrome.confidentiality`, `project_code`, `client_name`, `footer_date`, an enabled `footer.left_text` and any `section_crumb` — is one line of text in the template's footer slot (from the date placeholder across the footer placeholder, short of the page number and of any template artwork in the band). The line is measured with the theme body font at the 8pt footer floor against the slot of every slide that carries it. It used to be ellipsized from the right, so a proposal rendered "Confidential — Project Falcon | Meridian Capital…" on every slide, the date gone and the client's name cut, with no finding (go-slide-creator-m2tlt).
+The left footer line — `chrome.confidentiality`, `project_code`, `client_name`, `footer_date`, an enabled `footer.left_text` and any `section_crumb` — is one line of text in the template's footer slot (the footer placeholder, short of the page number and of any template artwork in the band; where the layout declares a date placeholder the date is separate and the line is measured against the footer placeholder without it; a template declaring no footer placeholders keeps the engine footer, from the date slot across the footer slot). The line is measured with the theme body font at the 8pt footer floor against the slot of every slide that carries it. It used to be ellipsized from the right, so a proposal rendered "Confidential — Project Falcon | Meridian Capital…" on every slide, the date gone and the client's name cut, with no finding (go-slide-creator-m2tlt).
 
 A line that does not fit now gives up fields by priority before anything is cut:
 
@@ -840,7 +840,7 @@ A section-divider title cannot fit its title box at 28pt or larger without losin
 
 The older measurement (60% floor, comfort scale, leading squeeze) described next applies to the shapes above that keep the shrink-only fit.
 
-The title does not fit its title placeholder even at the minimum autofit size (60% font scale, or the readability floor if higher, plus the maximum 20% line-spacing reduction). Title placeholders on generated slides usually inherit their geometry from the layout and their font size, all-caps and line spacing from the slide master's `titleStyle`; the measurement resolves all of these (e.g. modern-template: 45pt, `cap="all"`, 80% line spacing) and measures with exact glyph widths.
+The title does not fit its title placeholder even at the minimum autofit size (60% font scale, or the readability floor if higher, plus the maximum 20% line-spacing reduction). Title placeholders on generated slides usually inherit their geometry from the layout and their font size, all-caps and line spacing from the slide master's `titleStyle`; the measurement resolves all of these (e.g. a template with 45pt, `cap="all"`, 80% line spacing) and measures with exact glyph widths.
 
 Emitted at render time (generate) and predicted by preflight (`validate --fit-report`, `validate_input`, preview), which share the same measurement. When the title fits by shrinking, the generator writes the reduced size (and any line-spacing reduction) explicitly into the title runs instead of relying on `<a:normAutofit fontScale>` — LibreOffice ignores the stored scale and re-shrinks by compressing line spacing, which made long title lines collide.
 
@@ -2400,7 +2400,7 @@ What keeps a full-slide pattern clear of it (`TestExemplarsClearTheUnderusedThre
 }
 ```
 
-The measure is the same on every slide size because a pattern's point sizes follow the canvas (`shapegrid.Grid.CanvasScale`, see [PATTERNS.md](PATTERNS.md)): on business-template's 14.7 x 8.3in slide the exemplar of every full-slide pattern is free of this finding and of the imbalance findings, as on the standard slide (`TestExemplarDeckUsesTheContentArea`). `process-flow-compact` alone on a slide still reports: it is a supporting band.
+The measure is the same on every slide size because a pattern's point sizes follow the canvas (`shapegrid.Grid.CanvasScale`, see [PATTERNS.md](PATTERNS.md)): on a 14.7 x 8.3in designer slide the exemplar of every full-slide pattern is free of this finding and of the imbalance findings, as on the standard slide (`TestExemplarDeckUsesTheContentArea`). `process-flow-compact` alone on a slide still reports: it is a supporting band.
 
 On the DeckSpec surfaces the finding carries the same advice in both tools: `validate_deck_spec` / `semantic validate` report it with `remediation.primary` `{action: "add_detail_or_merge", params: {hint}}`, the kind and hint `render_deck` gives as `recommended_edit` (go-slide-creator-le9d0). `SPARSE_FILL` does the same.
 
@@ -2431,7 +2431,7 @@ A slide on a layout with **no body placeholder** (Title Only) that draws a `shap
 
 A sparse content-sized pattern block that the placement policy composed at the optical centre of the content area (see [PATTERNS.md](PATTERNS.md#content-sized-heights-and-vertical-centring-authoring-contract)) is not checked for `content_top`: its top is off the body line on purpose. Its left edge is still checked.
 
-Typical hits: a slide on a layout whose body placeholder sits off the reference layout's body line; an explicit `bounds` box; full-area patterns on templates whose body placeholder sits more than 9pt below the title box (business-template ~28pt, modern-yellow ~19pt) — they start at the title-box line so dense patterns keep their height (see `vertical_align` in [INPUT_FORMAT.md](INPUT_FORMAT.md)).
+Typical hits: a slide on a layout whose body placeholder sits off the reference layout's body line; an explicit `bounds` box; full-area patterns on templates whose body placeholder sits more than 9pt below the title box (some designer files sit 19-28pt below it) — they start at the title-box line so dense patterns keep their height (see `vertical_align` in [INPUT_FORMAT.md](INPUT_FORMAT.md)).
 
 ### `VERTICAL_IMBALANCE`
 
@@ -2710,7 +2710,7 @@ When footer/page-number chrome is enabled, preflight also checks its default `tx
 **Pattern:** *(none — placeholder-fill preflight)*
 **Fix kind:** *(none — a text-color replacement is not guaranteed to work)*
 
-The placeholder's own fill cannot be verified or auto-fixed safely. A gradient may have a stop or interpolated color where inherited text fails WCAG AA, or a gradient stop may be unresolvable. A translucent solid fill over an unmeasurable canvas also cannot produce a trustworthy ratio. For example, the modern title-slide subtitle is white on a gradient from navy to orange: dark text would fix the orange end but fail on navy. Where gradient colors are available, the finding names the worst color and ratio; it never offers a `replace_color` fix. Add a sufficiently opaque backdrop behind the text or change the whole gradient, then inspect a rendered slide. It is included in generation findings even without the optional full fit report.
+The placeholder's own fill cannot be verified or auto-fixed safely. A gradient may have a stop or interpolated color where inherited text fails WCAG AA, or a gradient stop may be unresolvable. A translucent solid fill over an unmeasurable canvas also cannot produce a trustworthy ratio. For example, a title-slide subtitle is white on a gradient from navy to orange: dark text would fix the orange end but fail on navy. Where gradient colors are available, the finding names the worst color and ratio; it never offers a `replace_color` fix. Add a sufficiently opaque backdrop behind the text or change the whole gradient, then inspect a rendered slide. It is included in generation findings even without the optional full fit report.
 
 When the auto-fix leaves text below 3:1 against its surface (no theme ink reads there), a `contrast_unresolved` finding at action `review` accompanies the `contrast_autofixed` record and counts at composition-fault weight (25) in the deck score (go-slide-creator-0q0io). On a dark page (a master mapping `bg1` to `dk1`/`dk2`, or a measured dark canvas) patterns re-ink text against the canvas and replace neutral surfaces with tints of it; see docs/PATTERNS.md.
 
@@ -2733,7 +2733,7 @@ The last two are INHERITED text (go-slide-creator-ucmgr): a placeholder whose ru
 
 A background the AUTHOR set — `background.color`, or a scrim opaque enough to decide what the text sits on — changes how the swap is chosen rather than whether one happens: the template's text colour was chosen against the template's background, so on the author's background there is no hue intent to preserve and the fix snaps to the palette (go-slide-creator-s7wmh). Template backgrounds are unaffected; `shape_grid` cells always snap to the palette (go-slide-creator-z668n).
 
-Chrome is injected as `schemeClr tx1`, so a layout that inverts its color map (`<a:overrideClrMapping tx1="lt1">`, as modern-template's section divider does) would otherwise draw the footer in the slide's own background color. Scheme colors are now resolved through the layout's override wherever the engine reasons about them — the background, the slide's text, and chrome alike — and chrome is pinned to an explicit palette color when the default would fall below WCAG AA (go-slide-creator-hln7). When nothing in the template's palette reads better than the default, no swap is claimed: the response carries a warning naming the layout and the ratio instead.
+Chrome is injected as `schemeClr tx1`, so a layout that inverts its color map (`<a:overrideClrMapping tx1="lt1">`, as a designer section divider does) would otherwise draw the footer in the slide's own background color. Scheme colors are now resolved through the layout's override wherever the engine reasons about them — the background, the slide's text, and chrome alike — and chrome is pinned to an explicit palette color when the default would fall below WCAG AA (go-slide-creator-hln7). When nothing in the template's palette reads better than the default, no swap is claimed: the response carries a warning naming the layout and the ratio instead.
 
 ```json
 {
@@ -3101,7 +3101,7 @@ layout title's own width, size and font, and not reported when generation's
 line balancing (a right margin on the title) already repairs it. When the
 template's title font is not installed on the host, the measure is a
 substituted face and the coarser check applies; that check adds the title's
-own letter spacing (`spc`, e.g. modern's 3pt) to every glyph, since a tracked
+own letter spacing (`spc`, e.g. 3pt) to every glyph, since a tracked
 title wraps earlier than its bare glyph widths say. When a non-breaking space
 between the last two words (or between a number and its unit) repairs the wrap,
 the finding carries it: `fix.params.suggested_title` (a DeckSpec finding:

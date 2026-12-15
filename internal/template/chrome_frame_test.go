@@ -3,7 +3,6 @@ package template
 import (
 	"archive/zip"
 	"bytes"
-	"encoding/xml"
 	"io"
 	"os"
 	"path/filepath"
@@ -15,11 +14,10 @@ import (
 )
 
 // TestChromeFrameGoldenGeometryBundledTemplates is the golden geometry check
-// for go-slide-creator-7m9v: on every bundled mktemplate-family template and
-// modern-template, the takeaway band starts at the body placeholder's x (±1
+// for go-slide-creator-7m9v: on every bundled template, the takeaway band starts at the body placeholder's x (±1
 // EMU), spans the body column, and never overlaps the footer placeholders.
 func TestChromeFrameGoldenGeometryBundledTemplates(t *testing.T) {
-	for _, name := range []string{"midnight-blue", "warm-coral", "forest-green", "modern-template"} {
+	for _, name := range testutil.AllBuiltinTemplateNames() {
 		t.Run(name, func(t *testing.T) {
 			r, err := OpenTemplate(filepath.Join("..", "..", "templates", name+".pptx"))
 			if err != nil {
@@ -48,9 +46,15 @@ func TestChromeFrameGoldenGeometryBundledTemplates(t *testing.T) {
 			// midnight-blue's full-height accent bar and stripe sit inside the
 			// left margin: the column clears them by the right-hand margin
 			// (stripe end 396000 + 838200), go-slide-creator-oa0ru.
+			// studio-rail's full-height side rail (band 0..1828800 plus a
+			// 54864 rule) is cleared the same way: rule end 1883664 plus the
+			// 579120 right-hand margin.
 			wantLeft := body.Bounds.X
-			if name == "midnight-blue" {
+			switch name {
+			case "midnight-blue":
 				wantLeft = 1234200
+			case "studio-rail":
+				wantLeft = 2462784
 			}
 			if d := frame.Takeaway.X - wantLeft; d < -1 || d > 1 {
 				t.Errorf("takeaway x = %d, want %d (±1)", frame.Takeaway.X, wantLeft)
@@ -78,58 +82,6 @@ func TestChromeFrameGoldenGeometryBundledTemplates(t *testing.T) {
 				t.Errorf("content %+v overlaps takeaway %+v", frame.Content, frame.Takeaway)
 			}
 		})
-	}
-}
-
-func TestModernYellowMasterDiscExcludedFromContent(t *testing.T) {
-	r, err := OpenTemplate(filepath.Join("..", "..", "templates", "modern-yellow.pptx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = r.Close() }()
-	p, err := BuildProfile(r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Read the artwork independently of the profile's opaque-obstacle filter.
-	// The repaired disc is translucent, but its geometry must still clear text.
-	master, err := r.ReadFile("ppt/slideMasters/slideMaster1.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var doc decorDocument
-	if err := xml.Unmarshal(master, &doc); err != nil {
-		t.Fatal(err)
-	}
-	var disc *types.DecorRegion
-	for _, shape := range doc.Shapes {
-		if shape.NV.CNV.Name != "Freeform 3" {
-			continue
-		}
-		if disc != nil || shape.Properties.Xfrm == nil || shape.Properties.Xfrm.Off == nil || shape.Properties.Xfrm.Ext == nil {
-			t.Fatal("missing or duplicate native disc geometry")
-		}
-		x := shape.Properties.Xfrm
-		disc = &types.DecorRegion{X: x.Off.X, Y: x.Off.Y, Width: x.Ext.CX, Height: x.Ext.CY}
-	}
-	if disc == nil || disc.Width <= 0 || disc.Height <= 0 || disc.X+disc.Width != 300000 {
-		t.Fatalf("native gutter disc geometry drifted: %+v", disc)
-	}
-	for _, role := range []types.CanonicalLayoutType{types.CanonicalLayoutOneContent, types.CanonicalLayoutTwoContent} {
-		id := p.RoleBindings[role]
-		layout := p.Layout(id)
-		if layout == nil {
-			t.Fatalf("missing layout for %s", role)
-		}
-		for _, bands := range []bool{false, true} {
-			frame := p.ChromeFrame(id, bands, bands)
-			if frame.Content.X < disc.X+disc.Width {
-				t.Errorf("%s bands=%v: content starts %d inside disc ending %d", role, bands, frame.Content.X, disc.X+disc.Width)
-			}
-			if bands && frame.Takeaway.X < disc.X+disc.Width {
-				t.Errorf("%s takeaway starts inside disc", role)
-			}
-		}
 	}
 }
 
@@ -311,7 +263,7 @@ func rewriteZipEntry(t *testing.T, data []byte, name string, edit func(string) s
 
 func findBody(l *types.LayoutMetadata) *types.PlaceholderInfo {
 	for i := range l.Placeholders {
-		if l.Placeholders[i].Type == types.PlaceholderBody {
+		if t := l.Placeholders[i].Type; t == types.PlaceholderBody || t == types.PlaceholderContent {
 			return &l.Placeholders[i]
 		}
 	}

@@ -27,8 +27,8 @@ func cfeBusiest(n, left int) int {
 // The documented budgets: labels at the schema maximum at every count,
 // descriptions 60 while each lobe holds at most three phases and 40 once a
 // lobe holds four. Text inside them is laid out at 12pt or above with every
-// label row as tall as its text needs, on the smallest shipped content area
-// (abstract, 687 x 294pt) and the larger ones, for every split.
+// label row as tall as its text needs, on the 687 x 294pt stress area
+// (shorter than any shipped content layout) and the larger ones, for every split.
 func TestCycleFigureEightMeasuredBudgets(t *testing.T) {
 	wantDesc := map[int]int{2: 60, 3: 60, 4: 40}
 	p := &cycleFigureEight{}

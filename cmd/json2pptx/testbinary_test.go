@@ -46,9 +46,9 @@ func TestMain(m *testing.M) {
 	flag.Parse()
 	if flag.Lookup("test.list").Value.String() == "" && needsExemplarSetup(flag.Lookup("test.run").Value.String()) {
 		started := time.Now()
-		names := []string{"business-template", "midnight-blue"}
+		names := []string{"midnight-blue", "warm-coral"}
 		if testing.Short() {
-			names = []string{"business-template", "modern-template"}
+			names = []string{"midnight-blue"}
 		}
 		for _, name := range names {
 			if _, err := cachedExemplarFindings(name); err != nil {
@@ -111,7 +111,7 @@ func TestExemplarSetupSelection(t *testing.T) {
 		pattern string
 		want    bool
 	}{
-		{"", true}, {"^TestExemplarDeckUsesTheContentArea$", true}, {"^TestExemplarsClearTheUnderusedThreshold$/business-template", true},
+		{"", true}, {"^TestExemplarDeckUsesTheContentArea$", true}, {"^TestExemplarsClearTheUnderusedThreshold$/midnight-blue", true},
 		{"^TestSomethingElse$", false}, {"[", false},
 	} {
 		if got := needsExemplarSetup(tc.pattern); got != tc.want {

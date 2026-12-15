@@ -65,7 +65,7 @@ KPI value's 12 characters are the hard maximum: `kpi-5up` holds about 11
 digits and `kpi-6up` about 9 on the narrowest templates.
 
 **Placement.** Patterns follow the slide size: on a larger slide
-(business-template, 14.7 × 8.3in) pattern text and row heights render about
+(14.7 × 8.3in) pattern text and row heights render about
 10% larger (12 → 13pt, 14 → 15pt); authored `shape_grid` sizes are kept.
 `card-grid` auto dimensions use copy and aspect; authored rows/columns stand.
 Box patterns are content-sized: `kpi-Nup` cards, `card-grid`

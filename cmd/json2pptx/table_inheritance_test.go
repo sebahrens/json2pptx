@@ -50,7 +50,7 @@ func TestTemplateTableInheritanceAcrossGenerationSurfaces(t *testing.T) {
 			if err != nil {
 				t.Fatalf("runner: %v", err)
 			}
-			assertBrandTableOutput(t, result.OutputPath, 9)
+			assertBrandTableOutput(t, result.OutputPath, 9, tc.name)
 			var deck map[string]any
 			if err := json.Unmarshal([]byte(raw), &deck); err != nil {
 				t.Fatal(err)
@@ -68,12 +68,12 @@ func TestTemplateTableInheritanceAcrossGenerationSurfaces(t *testing.T) {
 			if err := json.Unmarshal([]byte(textContent(answer)), &output); err != nil {
 				t.Fatal(err)
 			}
-			assertBrandTableOutput(t, output.OutputPath, 9)
+			assertBrandTableOutput(t, output.OutputPath, 9, tc.name)
 		})
 	}
 }
 
-func assertBrandTableOutput(t *testing.T, path string, wantRows int) {
+func assertBrandTableOutput(t *testing.T, path string, wantRows int, surface string) {
 	t.Helper()
 	parts := map[string]string{
 		"ppt/slides/slide1.xml": testutil.SlideXML(t, path, 1),
@@ -94,8 +94,14 @@ func assertBrandTableOutput(t *testing.T, path string, wantRows int) {
 			t.Errorf("style masked by %s", masked)
 		}
 	}
-	if !strings.Contains(frame, `sz="1200"`) || !strings.Contains(frame, `sz="1100"`) {
-		t.Error("table typography changed")
+	// A table in a body placeholder follows the source template's 20pt body
+	// face (20pt cells, 18.33pt headers); a grid cell keeps the compact 12/11.
+	headerSz, cellSz := `sz="1100"`, `sz="1200"`
+	if strings.Contains(surface, "placeholder") || strings.Contains(surface, "brand") {
+		headerSz, cellSz = `sz="1833"`, `sz="2000"`
+	}
+	if !strings.Contains(frame, cellSz) || !strings.Contains(frame, headerSz) {
+		t.Errorf("%s: table typography changed (want %s and %s)", surface, cellSz, headerSz)
 	}
 	if strings.Count(frame, "<a:tr ") != wantRows {
 		t.Errorf("table lost rows: %d", strings.Count(frame, "<a:tr "))

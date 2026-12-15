@@ -16,25 +16,27 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
-// Abstract's divider titles split ordinary words — BOTTLENEC / K AND,
-// COMMITTIN / G TO SCALE — at 43.5pt: the longest-word guard measured the
-// Tenorite title in its Liberation Sans stand-in with a 3% margin
-// (go-slide-creator-akues).
-var abstractDividerTitles = map[string]string{
-	"Diagnose the bottleneck and choose the model": "bottleneck",
-	"Prove the model before committing to scale":   "committing",
+// A divider title whose face is host-dependent (a designer template's Lora in
+// its narrow rail box) split ordinary words mid-word, as BOTTLENEC / K AND and
+// COMMITTIN / G TO SCALE did at 43.5pt: the longest-word guard measured the
+// title in its Liberation Sans stand-in with a 3% margin
+// (go-slide-creator-akues). studio-rail's divider is a 1.6in rail, the
+// narrowest shipped title box, so only short words fit at the 28pt floor.
+var dividerTitles = map[string]string{
+	"Test the plan and scale it up": "scale",
+	"Prove the model before scale":  "before",
 }
 
-func generateAbstractDivider(t *testing.T, title string) (string, []patterns.FitFinding) {
+func generateRailDivider(t *testing.T, title string) (string, []patterns.FitFinding) {
 	t.Helper()
-	tpl := "../../templates/abstract.pptx"
+	tpl := "../../templates/studio-rail.pptx"
 	if _, err := os.Stat(tpl); err != nil {
-		t.Skipf("abstract template not found: %v", err)
+		t.Skipf("studio-rail template not found: %v", err)
 	}
 	out := filepath.Join(t.TempDir(), "divider.pptx")
 	result, _, err := generateSinglePass(context.Background(), GenerationRequest{
 		TemplatePath: tpl, OutputPath: out, ExcludeTemplateSlides: true,
-		Slides: []SlideSpec{{LayoutID: "slideLayout2", Content: []ContentItem{
+		Slides: []SlideSpec{{LayoutID: "slideLayout4", Content: []ContentItem{
 			{PlaceholderID: "title", Type: ContentSectionTitle, Value: title},
 			{PlaceholderID: "section_number", Type: ContentSectionTitle, Value: "01"},
 		}}},
@@ -45,12 +47,12 @@ func generateAbstractDivider(t *testing.T, title string) (string, []patterns.Fit
 	return out, result.FitFindings
 }
 
-func TestAbstractDividerKeepsLongestWordWhole(t *testing.T) {
+func TestRailDividerKeepsLongestWordWhole(t *testing.T) {
 	sizeRE := regexp.MustCompile(`<a:rPr[^>]*\bsz="(\d+)"`)
 	lstSizeRE := regexp.MustCompile(`<a:defRPr[^>]*\bsz="(\d+)"`)
-	for title, word := range abstractDividerTitles {
+	for title, word := range dividerTitles {
 		t.Run(word, func(t *testing.T) {
-			out, findings := generateAbstractDivider(t, title)
+			out, findings := generateRailDivider(t, title)
 			for _, f := range findings {
 				if f.Code == patterns.ErrCodeTitleTruncated {
 					t.Fatalf("divider title refused, want it to fit at >= 28pt: %+v", f)
@@ -74,8 +76,8 @@ func TestAbstractDividerKeepsLongestWordWhole(t *testing.T) {
 			// The line width the box gives its text (default insets, no
 			// margins) must hold the authored-case, tracked word with the
 			// renderer slack the shape writer leaves a host-dependent face.
-			const boxW, insets = 4179570, 2 * 91440
-			need, ok := pptx.WordLineNeedEMU(word, "Tenorite", float64(sz)/100, false, 150)
+			const boxW, insets = 1463040, 2 * 91440
+			need, ok := pptx.WordLineNeedEMU(word, "Lora", float64(sz)/100, false, 150)
 			if !ok {
 				t.Skip("no measurement font")
 			}
@@ -86,10 +88,10 @@ func TestAbstractDividerKeepsLongestWordWhole(t *testing.T) {
 	}
 }
 
-// TestAbstractDividerRenderedLineBoundaries renders the divider and checks
+// TestRailDividerRenderedLineBoundaries renders the divider and checks
 // that the rendered lines keep BOTTLENECK and COMMITTING whole, rather than
 // trusting the written font size.
-func TestAbstractDividerRenderedLineBoundaries(t *testing.T) {
+func TestRailDividerRenderedLineBoundaries(t *testing.T) {
 	if testing.Short() {
 		t.Skip("renders with LibreOffice")
 	}
@@ -101,9 +103,9 @@ func TestAbstractDividerRenderedLineBoundaries(t *testing.T) {
 	if err != nil {
 		t.Skip("pdftotext not installed")
 	}
-	for title, word := range abstractDividerTitles {
+	for title, word := range dividerTitles {
 		t.Run(word, func(t *testing.T) {
-			out, _ := generateAbstractDivider(t, title)
+			out, _ := generateRailDivider(t, title)
 			dir := filepath.Dir(out)
 			cmd := exec.Command(soffice, "-env:UserInstallation=file://"+filepath.Join(dir, "lo"), "--headless", "--convert-to", "pdf", "--outdir", dir, out) // #nosec G204 -- soffice from PATH converting a test-owned temp file.
 			if b, err := cmd.CombinedOutput(); err != nil {
@@ -130,7 +132,7 @@ func TestAbstractDividerRenderedLineBoundaries(t *testing.T) {
 
 func TestDetectSectionTitleFloorRefusesUnbreakableWord(t *testing.T) {
 	in := TitleFitInput{
-		WidthEMU: 4179570, HeightEMU: 3377354, FontName: "Tenorite",
+		WidthEMU: 4179570, HeightEMU: 3377354, FontName: "Lora",
 		Style: template.InheritedTextStyle{SizeHPt: 5400, CapsAll: true, SpcHPt: 150},
 	}
 	in.Title = "Diagnose the bottleneck and choose the model"

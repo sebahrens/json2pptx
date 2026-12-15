@@ -118,8 +118,7 @@ func (c ExpandContext) rotatedAccent() (chosen, reason string) {
 		return chosen, reason
 	}
 	// If no theme accent qualifies, prefer the template's own dark brand colour
-	// (dk2, a.k.a. tx2) over a literal: pastel-accent templates such as
-	// blue-corporate otherwise paint every accent fill jet black
+	// (dk2, a.k.a. tx2) over a literal: pastel-accent templates otherwise paint every accent fill jet black
 	// (go-slide-creator-csclk.93).
 	if dk2, ok := resolveThemeColor(c, "dk2"); ok && dk2.ContrastWith(ink) >= svggen.WCAGAANormal {
 		return "dk2", "no theme accent is safe for lt1 body text; selected dk2"
@@ -157,7 +156,7 @@ func (c ExpandContext) safeRotatingAccent(candidate string, ink svggen.Color) bo
 	if !found {
 		return false
 	}
-	// A grey theme slot (p-style's accent4 #A1A8B3, abstract's #A5A5A5) is a
+	// A grey theme slot (p-style's accent4 #A1A8B3, atlas-multimaster's accent6 #7C8B99) is a
 	// neutral, not an accent: rotating onto it paints the slide's one
 	// emphasised element grey (go-slide-creator-8xsj3).
 	if _, sat, _ := toHSL(fill); sat < minAccentSaturation {

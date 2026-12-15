@@ -48,8 +48,7 @@ var (
 	nbLvlRegexp  = regexp.MustCompile(`<a:pPr[^>]*\blvl="(\d+)"`)
 )
 
-// go-slide-creator-yjl8d: on a template whose content body lvl1 is buNone
-// (abstract), no nested bullet paragraph carries a buChar while its parent
+// go-slide-creator-yjl8d: on a template whose content body lvl1 is buNone, no nested bullet paragraph carries a buChar while its parent
 // level resolves to buNone.
 func TestNestedBulletsFollowUnmarkedParentOnShippedTemplates(t *testing.T) {
 	for _, templatePath := range testutil.TestTemplatePaths() {
@@ -112,7 +111,7 @@ func TestNestedBulletsFollowUnmarkedParentOnShippedTemplates(t *testing.T) {
 					}
 				}
 			}
-			// abstract's content body switches lvl1 to buNone, but a bullets slot
+			// A content body that switches lvl1 to buNone, but a bullets slot
 			// is a list: its items now take the template's own glyph, so the
 			// parent is marked and the nested items follow it
 			// (go-slide-creator-it378). The check above still holds for any

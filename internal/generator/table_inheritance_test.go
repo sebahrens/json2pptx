@@ -137,7 +137,8 @@ func TestTableStyleCannotHideActualOverflow(t *testing.T) {
 }
 
 func TestExplicitStyleSelectionAndMissingDefinitionFallback(t *testing.T) {
-	reader, err := template.OpenTemplate("../../templates/modern-template.pptx")
+	// No shipped template defines a table style, so the fixture does.
+	reader, err := template.OpenTemplate(testutil.TableStyleTemplate(t, true))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,7 +147,7 @@ func TestExplicitStyleSelectionAndMissingDefinitionFallback(t *testing.T) {
 		name, id string
 		defined  bool
 	}{
-		{"explicit built-in is respected", types.DefaultTableStyleID, true},
+		{"explicit defined style is respected", testutil.BrandTableStyleID, true},
 		{"unknown GUID gets readable fallback", "{00000000-0000-0000-0000-000000000001}", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

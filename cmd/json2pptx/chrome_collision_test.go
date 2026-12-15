@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/xml"
 	"path/filepath"
 	"testing"
 
@@ -10,8 +9,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
-func TestModernYellowPopulatedBodyClearsGutterAndSyntheticCollisionReported(t *testing.T) {
-	r, err := template.OpenTemplate(filepath.Join("..", "..", "templates", "modern-yellow.pptx"))
+func TestArtworkTemplatePopulatedBodyClearsGutterAndSyntheticCollisionReported(t *testing.T) {
+	r, err := template.OpenTemplate(filepath.Join("..", "..", "templates", "harbor-artwork.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,42 +73,4 @@ func TestSideArtworkOverlapRequiresSubstantialEdgeIntersection(t *testing.T) {
 			}
 		})
 	}
-}
-
-func yellowNativeDiscRight(t *testing.T, reader *template.Reader) int64 {
-	t.Helper()
-	data, err := reader.ReadFile("ppt/slideMasters/slideMaster1.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var doc struct {
-		Shapes []struct {
-			Identity struct {
-				Name string `xml:"name,attr"`
-			} `xml:"nvSpPr>cNvPr"`
-			Transform struct {
-				Offset struct {
-					X int64 `xml:"x,attr"`
-				} `xml:"off"`
-				Extent struct {
-					Width int64 `xml:"cx,attr"`
-				} `xml:"ext"`
-			} `xml:"spPr>xfrm"`
-		} `xml:"cSld>spTree>sp"`
-	}
-	if err := xml.Unmarshal(data, &doc); err != nil {
-		t.Fatal(err)
-	}
-	found := 0
-	var right int64
-	for _, shape := range doc.Shapes {
-		if shape.Identity.Name == "Freeform 3" {
-			found++
-			right = shape.Transform.Offset.X + shape.Transform.Extent.Width
-		}
-	}
-	if found != 1 || right != 300000 {
-		t.Fatalf("actual native gutter disc geometry drifted: count=%d right=%d", found, right)
-	}
-	return right
 }

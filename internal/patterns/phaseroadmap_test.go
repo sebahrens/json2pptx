@@ -541,8 +541,8 @@ func TestPhaseRoadmap_ParallelTracks_Expand(t *testing.T) {
 // Carlito metric clone, narrower than the writer's autofit font, so short
 // descriptions that wrap one line more in the writer's measure were written
 // shrunk below the 12pt floor and generation refused them: examples/
-// phase-roadmap.json slide 3 on modern (11.5pt) and patterns-smoke slide 10 on
-// business-template (11.0pt). The rows must hold the writer's own fit.
+// phase-roadmap.json slide 3 (11.5pt) and patterns-smoke slide 10
+// (11.0pt). The rows must hold the writer's own fit.
 func TestPhaseRoadmapWrittenFitOnShortAreas(t *testing.T) {
 	threePhase := &PhaseRoadmapValues{Phases: []PhaseRoadmapPhase{
 		{Name: "Discovery", DateLabel: "Q1", Description: "Stakeholder interviews and current-state mapping."},

@@ -64,23 +64,6 @@ var templates = []templateDef{
 		HideChromeOnTitle: true,
 	},
 	{
-		Name:        "forest-green",
-		DisplayName: "Forest Green",
-		Description: "Clean analytical template with green accent, suited for data-heavy presentations",
-		Dark1:       "000000", Light1: "FFFFFF",
-		Dark2: "1A3C34", Light2: "EDF5F0",
-		Accent1: "2E7D32", Accent2: "FF8F00",
-		Accent3: "1565C0", Accent4: "6A1B9A",
-		Accent5: "00838F", Accent6: "C62828",
-		Hlink: "1565C0", FolHlink: "7986CB",
-		MajorFont: "Calibri", MinorFont: "Calibri",
-		BarSchemeClr:      "accent1",
-		BulletChar:        "\u2022",
-		SurfaceTints:      map[string]string{"subtle": "lt2", "paper": "lt1", "elevated": "lt2", "inverse": "dk2"},
-		DataPalette:       []string{"accent1", "accent3", "accent2", "accent5", "accent4", "accent6"},
-		HideChromeOnTitle: true,
-	},
-	{
 		Name:        "warm-coral",
 		DisplayName: "Warm Coral",
 		Description: "Modern creative template with warm coral tones for engaging visual presentations",
@@ -553,7 +536,7 @@ func slideMaster(def templateDef) string {
 
 // hideMasterChromeAttr returns ` showMasterSp="0"` when the theme opts out of
 // master decorations on this layout (used for Title Slide and Closing on
-// forest-green so the underline/brand mark stay on content slides only).
+// midnight-blue so the accent bars stay on content slides only).
 // Returns "" for themes that keep chrome everywhere, preserving the existing
 // XML byte-for-byte.
 func hideMasterChromeAttr(def templateDef) string {
@@ -564,16 +547,12 @@ func hideMasterChromeAttr(def templateDef) string {
 }
 
 // chromeShapes returns the theme-specific decorative master shapes that sit
-// alongside the title/body/footer placeholders. Forest Green ships an
-// analytical, data-heavy look (thin accent1 title underline + small accent3
-// corner brand mark). Warm Coral wears a full-width accent1 top bar above
+// alongside the title/body/footer placeholders. Warm Coral wears a full-width accent1 top bar above
 // the title. Midnight Blue carries paired vertical left-edge bars (blue
 // accent1 + 0.5cm gap + thin yellow stripe). Every other theme keeps the
 // legacy left-edge accent bar.
 func chromeShapes(def templateDef) string {
 	switch def.Name {
-	case "forest-green":
-		return forestGreenChrome()
 	case "warm-coral":
 		return warmCoralChrome()
 	case "midnight-blue":
@@ -595,52 +574,6 @@ func legacyAccentBarChrome(def templateDef) string {
 			`<a:ln><a:noFill/></a:ln></p:spPr>`+
 			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`,
 		def.BarSchemeClr)
-}
-
-// forestGreenChrome emits Option A for forest-green per go-slide-creator-4bxi:
-//   - a 2pt accent1 horizontal underline spanning the full title content width,
-//     positioned ~1pt below the master title placeholder.
-//   - a 24pt × 24pt accent3 right-angled triangle in the bottom-right corner
-//     as a quiet brand mark (flipped so the right angle hugs the corner).
-//
-// Both shapes live on the slide master; titleSlideLayout and closingLayout set
-// showMasterSp="0" via def.HideChromeOnTitle to suppress them on cover / closer.
-func forestGreenChrome() string {
-	// Master title placeholder lives at x=838200..11353800, y=365125..1690688.
-	// Place a 2pt-thick (25400 EMU) underline 1pt (12700 EMU) below the title,
-	// matching the title's content width for clean visual alignment.
-	const (
-		underlineX = 838200
-		underlineY = 365125 + 1325563 + 12700 // 1703388
-		underlineW = 10515600
-		underlineH = 25400 // 2pt
-	)
-	// Brand mark: 24pt = 304800 EMU, flush against the bottom-right corner of
-	// the 12192000 × 6858000 slide. flipH="1" rotates the rtTriangle so the
-	// right angle is in the bottom-right.
-	const (
-		triSize = 304800
-		triX    = 12192000 - triSize // 11887200
-		triY    = 6858000 - triSize  // 6553200
-	)
-	var b strings.Builder
-	fmt.Fprintf(&b,
-		`<p:sp><p:nvSpPr><p:cNvPr id="7" name="Title Underline"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>`+
-			`<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>`+
-			`<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>`+
-			`<a:solidFill><a:schemeClr val="accent1"/></a:solidFill>`+
-			`<a:ln><a:noFill/></a:ln></p:spPr>`+
-			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`,
-		underlineX, underlineY, underlineW, underlineH)
-	fmt.Fprintf(&b,
-		`<p:sp><p:nvSpPr><p:cNvPr id="8" name="Corner Mark"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>`+
-			`<p:spPr><a:xfrm flipH="1"><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>`+
-			`<a:prstGeom prst="rtTriangle"><a:avLst/></a:prstGeom>`+
-			`<a:solidFill><a:schemeClr val="accent3"/></a:solidFill>`+
-			`<a:ln><a:noFill/></a:ln></p:spPr>`+
-			`<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`,
-		triX, triY, triSize, triSize)
-	return b.String()
 }
 
 // warmCoralChrome emits the warm-coral theme's signature chrome per
@@ -849,12 +782,6 @@ func twoColumnLayout(def templateDef) string {
 }
 
 func sectionLayout(def templateDef) string {
-	// Forest's inherited underline sits above the section composition. Match
-	// the title's vertical centring so the large numeral clears that rule.
-	numberAnchor := ""
-	if def.Name == "forest-green" {
-		numberAnchor = ` anchor="ctr"`
-	}
 	return layoutXML(` preserve="1" userDrawn="1"`, "Section Divider",
 		// Section title placeholder (left side)
 		`<p:sp><p:nvSpPr><p:cNvPr id="2" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
@@ -867,14 +794,14 @@ func sectionLayout(def templateDef) string {
 			`<p:sp><p:nvSpPr><p:cNvPr id="3" name="Section Number"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>`+
 			`<p:nvPr><p:ph type="body" sz="quarter" idx="1" hasCustomPrompt="1"/></p:nvPr></p:nvSpPr>`+
 			`<p:spPr><a:xfrm><a:off x="7886700" y="1268413"/><a:ext cx="3182938" cy="3417887"/></a:xfrm></p:spPr>`+
-			`<p:txBody><a:bodyPr`+numberAnchor+`/><a:lstStyle><a:lvl1pPr marL="11113" indent="-11113" algn="r"><a:buNone/><a:defRPr sz="13600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>`+
+			`<p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr marL="11113" indent="-11113" algn="r"><a:buNone/><a:defRPr sz="13600"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>`+
 			`<a:p><a:pPr lvl="0"/><a:r><a:rPr lang="en-US"/><a:t>#</a:t></a:r></a:p></p:txBody></p:sp>`)
 }
 
 func closingLayout(def templateDef) string {
 	titleFrame := `<a:off x="1485900" y="685800"/><a:ext cx="9486900" cy="1851025"/>`
 	subtitleFrame := `<a:off x="1485900" y="2667000"/><a:ext cx="9486900" cy="1371600"/>`
-	if def.Name == "forest-green" || def.Name == "midnight-blue" {
+	if def.Name == "midnight-blue" {
 		// Keep the previously reviewed title-slide geometry when regenerating.
 		titleFrame = `<a:off x="1524000" y="1122363"/><a:ext cx="9144000" cy="2387600"/>`
 		subtitleFrame = `<a:off x="1524000" y="3602038"/><a:ext cx="9144000" cy="1655762"/>`

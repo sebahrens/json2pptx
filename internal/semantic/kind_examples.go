@@ -323,7 +323,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		// The work that runs alongside every phase: bars under the phases,
 		// not a phase of their own. (A phases[].milestone marker on top of the
 		// tracks squeezes the phase row below readable on the shortest
-		// content area, modern-template; the example carries the tracks.)
+		// content area; the example carries the tracks.)
 		"parallel_tracks": []any{"Data and reporting platform", "Training for 1,200 control owners"},
 	},
 	KindDecision: {

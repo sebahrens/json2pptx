@@ -13,7 +13,7 @@ Internal-audit and controls readouts: IT general controls (ITGC), SOX /
 ICFR, third-party assurance (SOC reports), control-design reviews, audit
 plans. The worked deck is an FY26 ITGC readout to an audit committee:
 [`examples/semantic/playbooks/assurance-itgc-readout.yaml`](https://github.com/sebahrens/json2pptx/blob/main/examples/semantic/playbooks/assurance-itgc-readout.yaml)
-(13 slides plus appendix, `forest-green`; the cross-template tests render it on the other templates). Back to
+(13 slides plus appendix, `midnight-blue`; the cross-template tests render it on the other templates). Back to
 the [hub](README.md).
 
 ## Audience and the ask
@@ -69,7 +69,7 @@ evidence in the back (A1).
 ```yaml
 meta:
   title: FY26 IT General Controls Review
-  template: forest-green
+  template: midnight-blue
   date: October 2026
   source: Cobalt Insurance Internal Audit, FY26 ITGC review
 slides:

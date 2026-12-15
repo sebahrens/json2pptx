@@ -389,21 +389,26 @@ func TestBuildColorRoles_NoSafeAccents(t *testing.T) {
 	}
 }
 
-func TestBuildColorRoles_AbstractThemeUsesVisibleFirstAccent(t *testing.T) {
-	cache := template.NewMemoryCache(24 * time.Hour)
-	info, err := analyzeTemplateForSkillInfoOpts("../../templates/abstract.pptx", cache, "compact", skillInfoOptions{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	roles := info.ColorRoles
+// A muted first accent that is large-text safe but not body-text safe stays the
+// primary fill and is not advertised as safe for body text; a pale accent that
+// fades into the white background is reported as near-background. The theme is
+// a synthetic Office-derived one (no shipped template has this shape).
+func TestBuildColorRoles_MutedFirstAccentIsVisibleButNotBodySafe(t *testing.T) {
+	roles := buildColorRoles([]types.ThemeColor{
+		{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"},
+		{Name: "dk2", RGB: "#44546A"}, {Name: "lt2", RGB: "#E7E6E6"},
+		{Name: "accent1", RGB: "#8E8172"}, {Name: "accent2", RGB: "#ED7D31"},
+		{Name: "accent3", RGB: "#A5A5A5"}, {Name: "accent4", RGB: "#FFC000"},
+		{Name: "accent5", RGB: "#5B9BD5"}, {Name: "accent6", RGB: "#70AD47"},
+	})
 	if roles.PrimaryFill != "accent1" {
-		t.Errorf("abstract primary_fill = %q, want its visible first accent", roles.PrimaryFill)
+		t.Errorf("primary_fill = %q, want its visible first accent", roles.PrimaryFill)
 	}
 	if slices.Contains(roles.WhiteTextSafeBody, roles.PrimaryFill) {
-		t.Errorf("abstract %s must not be advertised as body-text safe", roles.PrimaryFill)
+		t.Errorf("%s must not be advertised as body-text safe", roles.PrimaryFill)
 	}
 	if !slices.Equal(roles.NearBackgroundAccents, []string{"accent4"}) {
-		t.Errorf("abstract near_background_accents = %v, want only accent4", roles.NearBackgroundAccents)
+		t.Errorf("near_background_accents = %v, want only accent4", roles.NearBackgroundAccents)
 	}
 }
 
@@ -539,13 +544,14 @@ func TestAnalyzeTemplateForSkillInfo_TableStylesAllTemplates(t *testing.T) {
 		})
 	}
 
-	// modern-template should have at least 1 table style.
-	info, err := analyzeTemplateForSkillInfoOpts("../../templates/modern-template.pptx", cache, "compact", skillInfoOptions{})
+	// No shipped template declares a table style, so a midnight-blue copy that
+	// declares one must list it.
+	info, err := analyzeTemplateForSkillInfoOpts(filepath.Join(midnightBlueWithTableStyle(t), "midnight-blue.pptx"), cache, "compact", skillInfoOptions{})
 	if err != nil {
-		t.Fatalf("modern-template: %v", err)
+		t.Fatalf("midnight-blue with a table style: %v", err)
 	}
 	if len(info.TableStyles) == 0 {
-		t.Error("modern-template should have at least one table style")
+		t.Error("a template declaring a table style should list at least one")
 	}
 	for _, ts := range info.TableStyles {
 		if ts.ID == "" {
@@ -876,8 +882,9 @@ func TestAnalyzeTemplateForSkillInfo_CanonicalMetadataFull(t *testing.T) {
 // Every layout_id a template's skill info advertises as derivable resolves to
 // a layout the template has. A full analysis of a template is seconds under
 // -race, so the short race run takes two templates — midnight-blue, whose
-// seven layouts and three addresses are what most templates have, and modern,
-// the one with nine layouts and a fourth address — and the integration corpus
+// seven layouts and three addresses are the smallest shipped set, and
+// atlas-multimaster, a designer template with many layouts over several
+// masters — and the integration corpus
 // job every one (go-slide-creator-efhg2).
 func TestDerivableLayoutAddressesExistInLocalCorpus(t *testing.T) {
 	cache := template.NewMemoryCache(24 * time.Hour)
@@ -885,7 +892,7 @@ func TestDerivableLayoutAddressesExistInLocalCorpus(t *testing.T) {
 	if testing.Short() {
 		files = []string{
 			filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx"),
-			filepath.Join(testutil.TemplatesDir(), "modern.pptx"),
+			filepath.Join(testutil.TemplatesDir(), "atlas-multimaster.pptx"),
 		}
 	}
 	for _, file := range files {
@@ -999,7 +1006,11 @@ func TestAnalyzeTemplateForSkillInfo_ListModeKeepsSmallPaletteFields(t *testing.
 
 func TestTemplateListReportsBodyTypographyAcrossTemplates(t *testing.T) {
 	cache := template.NewMemoryCache(time.Minute)
-	for _, name := range []string{"modern-template", "business-template", "p-style"} {
+	// The canonical content layout's body size each shipped template declares.
+	wantTemplateBody := map[string]float64{
+		"midnight-blue": 20, "warm-coral": 20, "studio-rail": 16, "atlas-multimaster": 18, "harbor-artwork": 16,
+	}
+	for _, name := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork", "p-style"} {
 		path := filepath.Join("..", "..", "templates", name+".pptx")
 		if name == "p-style" {
 			if _, err := os.Stat(path); os.IsNotExist(err) {
@@ -1017,11 +1028,8 @@ func TestTemplateListReportsBodyTypographyAcrossTemplates(t *testing.T) {
 			if info.BodyFontSizePt < 16 || info.BodyFontSizePt > 20 {
 				t.Errorf("five-bullet body size %gpt outside 16–20pt", info.BodyFontSizePt)
 			}
-			if name == "modern-template" && info.TemplateBodyFontSizePt != 14 {
-				t.Errorf("modern template body size = %g, want 14pt", info.TemplateBodyFontSizePt)
-			}
-			if name == "business-template" && info.TemplateBodyFontSizePt != 22 {
-				t.Errorf("business canonical content body size = %g, want 22pt", info.TemplateBodyFontSizePt)
+			if want, ok := wantTemplateBody[name]; ok && info.TemplateBodyFontSizePt != want {
+				t.Errorf("%s canonical content body size = %g, want %gpt", name, info.TemplateBodyFontSizePt, want)
 			}
 		})
 	}
@@ -1034,7 +1042,7 @@ func TestTemplateListReportsBodyTypographyAcrossTemplates(t *testing.T) {
 func TestAnalyzeTemplateForSkillInfo_UsesLogicalName(t *testing.T) {
 	// Copy a bundled template to a temp path whose base name is NOT its logical
 	// name, mirroring what resolveTemplatePath does for embedded templates.
-	src := filepath.Join("..", "..", "templates", "modern-template.pptx")
+	src := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
 	data, err := os.ReadFile(src)
 	if err != nil {
 		t.Skipf("bundled template not readable: %v", err)
@@ -1047,12 +1055,12 @@ func TestAnalyzeTemplateForSkillInfo_UsesLogicalName(t *testing.T) {
 	cache := template.NewMemoryCache(time.Minute)
 
 	withName, err := analyzeTemplateForSkillInfoOpts(tmp, cache, "compact",
-		skillInfoOptions{NoPreview: true, LogicalName: "modern-template"})
+		skillInfoOptions{NoPreview: true, LogicalName: "midnight-blue"})
 	if err != nil {
 		t.Fatalf("analyze with logical name: %v", err)
 	}
-	if withName.Name != "modern-template" {
-		t.Errorf("name = %q, want the logical name %q", withName.Name, "modern-template")
+	if withName.Name != "midnight-blue" {
+		t.Errorf("name = %q, want the logical name %q", withName.Name, "midnight-blue")
 	}
 
 	// With no logical name the file's base name is still used — correct for a
@@ -1070,20 +1078,20 @@ func TestAnalyzeTemplateForSkillInfo_UsesLogicalName(t *testing.T) {
 // go-slide-creator-r9nn: the compact projection must carry the real slide size
 // next to the aspect ratio.
 func TestAnalyzeTemplateForSkillInfo_ReportsSlideDimensions(t *testing.T) {
-	src := filepath.Join("..", "..", "templates", "modern-template.pptx")
+	src := filepath.Join("..", "..", "templates", "midnight-blue.pptx")
 	if _, err := os.Stat(src); err != nil {
 		t.Skipf("bundled template not present: %v", err)
 	}
 
 	info, err := analyzeTemplateForSkillInfoOpts(src, template.NewMemoryCache(time.Minute), "compact",
-		skillInfoOptions{NoPreview: true, LogicalName: "modern-template"})
+		skillInfoOptions{NoPreview: true, LogicalName: "midnight-blue"})
 	if err != nil {
 		t.Fatalf("analyze: %v", err)
 	}
 	if info.SlideWidthIn <= 0 || info.SlideHeightIn <= 0 {
 		t.Fatalf("slide dimensions missing: %gin x %gin", info.SlideWidthIn, info.SlideHeightIn)
 	}
-	// modern-template is a standard 13.333 x 7.5in widescreen deck.
+	// midnight-blue is a standard 13.333 x 7.5in widescreen deck.
 	if info.SlideWidthIn != 13.333 || info.SlideHeightIn != 7.5 {
 		t.Errorf("slide size = %gin x %gin, want 13.333 x 7.5", info.SlideWidthIn, info.SlideHeightIn)
 	}
@@ -1196,7 +1204,7 @@ func TestTemplateInfoCanonicalLayoutAvailability(t *testing.T) {
 	cache := template.NewMemoryCache(time.Hour)
 	for _, mode := range []string{"list", "compact"} {
 		t.Run(mode, func(t *testing.T) {
-			info, err := analyzeTemplateForSkillInfoOpts("../../templates/modern.pptx", cache, mode, skillInfoOptions{NoPreview: true})
+			info, err := analyzeTemplateForSkillInfoOpts("../../templates/midnight-blue.pptx", cache, mode, skillInfoOptions{NoPreview: true})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1206,7 +1214,7 @@ func TestTemplateInfoCanonicalLayoutAvailability(t *testing.T) {
 			available := info.CanonicalLayoutAvailability.Available
 			unavailable := info.CanonicalLayoutAvailability.Unavailable
 			if !slices.Contains(available, "image-right") {
-				t.Errorf("modern's picture beside subtitle should resolve image-right: %v", available)
+				t.Errorf("midnight-blue's picture beside subtitle should resolve image-right: %v", available)
 			}
 			if !slices.Contains(available, "image-left") || info.CanonicalLayoutIDs["image-left"] == "" {
 				t.Errorf("portable image-left fallback must be available with a concrete host: %v %v", available, info.CanonicalLayoutIDs)
@@ -1216,8 +1224,8 @@ func TestTemplateInfoCanonicalLayoutAvailability(t *testing.T) {
 					t.Errorf("%s incorrectly advertised as available: %v", name, unavailable)
 				}
 			}
-			if info.CanonicalLayoutIDs["image-right"] != "slideLayout2" {
-				t.Errorf("image-right binding = %q, want slideLayout2", info.CanonicalLayoutIDs["image-right"])
+			if info.CanonicalLayoutIDs["image-right"] != "slideLayout3" {
+				t.Errorf("image-right binding = %q, want slideLayout3 (Two Content)", info.CanonicalLayoutIDs["image-right"])
 			}
 		})
 	}

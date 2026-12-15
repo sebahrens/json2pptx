@@ -14,19 +14,19 @@ import (
 // content areas (go-slide-creator-n1muf). Sized by the theme-font model and
 // character budgets measured on the 828×349pt blank-title area alone,
 // stylish-panels bullets were written at 44-84% autofit (6.2-11.8pt) on the
-// abstract / modern / modern-template content layouts, and two-row team-bios
+// short content layouts (687x294pt stress area, atlas-multimaster, studio-rail), and two-row team-bios
 // cards at 68-96%, with no finding to say so. The contract every payload must
 // meet: either every run at or above the 12pt floor is written unshrunk, or
 // the pattern reports BODY_TOO_LONG against the area it was given.
 
 // panelAuditAreas are the content areas of the shipped templates the audit
-// renders against: the shortest (abstract, modern, modern-template content
-// layouts), the common ~828×345pt and the local p-style geometry.
+// renders against: the shortest (a 687x294pt stress area shorter than any shipped
+// layout, then the shortest shipped content layouts), the common ~828×345pt and the local p-style geometry.
 var panelAuditAreas = []contentArea{
-	{"abstract", 687, 294},
-	{"modern", 851, 311},
-	{"modern-template", 824, 325},
-	{"blue-corporate", 825, 345},
+	{"stress-short", 687, 294},
+	{"atlas-multimaster", 857, 313},
+	{"studio-rail", 734, 403},
+	{"harbor-artwork", 792, 317},
 	{"warm-coral", 828, 349},
 	{"p-style", 899, 360},
 }
@@ -247,7 +247,7 @@ func TestPanelPatternsReadableOrReportedOnShortAreas(t *testing.T) {
 // unshrunk with no finding. Before n1muf each was written with an autofit
 // shrink (stylish-panels bullets at 14pt × 86-88%), below the floor
 // (team-bios, framework-grid), or reported although it fits (the
-// contact-directory and framework-grid exemplars on abstract).
+// contact-directory and framework-grid exemplars on the stress area).
 func TestPanelPatternsGiveWayBeforeReporting(t *testing.T) {
 	t.Parallel()
 	stylish := func(panels, bullets, chars int) *StylishPanelsValues {
@@ -284,19 +284,19 @@ func TestPanelPatternsGiveWayBeforeReporting(t *testing.T) {
 		w, h          float64
 		values        any
 	}{
-		// 80-character bullets: 14pt holds about 55 on abstract, 12pt 80. It
+		// 80-character bullets: 14pt holds about 55 on the stress area, 12pt 80. It
 		// was 90 of 95 while the writer's measure wrapped a bullet at the full
 		// text width; with the hanging indent off the line a 121pt bullet
 		// column holds a line less (go-slide-creator-vn35f).
-		{"stylish-panels 4×3 bullets on abstract", "stylish-panels", 687, 294, stylish(4, 3, 80)},
-		{"stylish-panels 3×3 bullets on modern", "stylish-panels", 851, 311, stylish(3, 3, 160)},
+		{"stylish-panels 4×3 bullets on stress area", "stylish-panels", 687, 294, stylish(4, 3, 80)},
+		{"stylish-panels 3×3 bullets on atlas-multimaster", "stylish-panels", 851, 311, stylish(3, 3, 160)},
 		// The headshots give way to a full bio.
-		{"team-bios 4 members on abstract", "team-bios", 687, 294, team(4, 180)},
+		{"team-bios 4 members on stress area", "team-bios", 687, 294, team(4, 180)},
 		// Card padding and row gaps tighten.
-		{"framework-grid 4×2 on abstract", "framework-grid", 687, 294, framework(4, 2, 26)},
-		{"framework-grid exemplar on abstract", "framework-grid", 687, 294, (&frameworkGrid{}).ExemplarValues()},
+		{"framework-grid 4×2 on stress area", "framework-grid", 687, 294, framework(4, 2, 26)},
+		{"framework-grid exemplar on stress area", "framework-grid", 687, 294, (&frameworkGrid{}).ExemplarValues()},
 		// Row gaps and the group gap tighten.
-		{"contact-directory exemplar on abstract", "contact-directory", 687, 294, (&contactDirectory{}).ExemplarValues()},
+		{"contact-directory exemplar on stress area", "contact-directory", 687, 294, (&contactDirectory{}).ExemplarValues()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, _ := Default().Get(tc.pattern)

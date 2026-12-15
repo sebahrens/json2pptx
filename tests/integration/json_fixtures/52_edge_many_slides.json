@@ -1,5 +1,5 @@
 {
-  "template": "modern-template",
+  "template": "midnight-blue",
   "output_filename": "52_edge_many_slides.pptx",
   "slides": [
     {"slide_type": "title", "content": [{"placeholder_id": "title", "type": "text", "text_value": "Slide 1"}]},

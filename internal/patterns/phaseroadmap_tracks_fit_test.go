@@ -10,7 +10,7 @@ import (
 // rows; the phase-box row was a percentage. On a content area a takeaway band
 // had shortened, the pinned rows (two 47pt track bars among them) used the
 // whole grid, the percentage rows were scaled down with the over-commitment,
-// and the phase names were written at 8.1pt on modern-template — the roadmap
+// and the phase names were written at 8.1pt on a short content area — the roadmap
 // kind refused a three-phase plan with two tracks (go-slide-creator-x1124).
 
 // phaseRoadmapTakeawayAreas are content areas of the shipped templates and of
@@ -20,11 +20,11 @@ var phaseRoadmapTakeawayAreas = []struct {
 	name, font string
 	w, h       float64
 }{
-	{"modern", "Calibri", 851, 215},
-	{"modern-template", "Calibri", 800, 239},
+	{"atlas-multimaster", "Arial", 857, 217},
+	{"studio-rail", "Poppins Light", 670, 228},
 	{"midnight-blue", "Calibri", 797, 253},
 	{"p-style", "Arial", 899, 264},
-	{"business-template", "Calibri", 850, 305},
+	{"harbor-artwork", "Poppins Light", 792, 221},
 }
 
 func x1124Roadmap(milestones bool) *PhaseRoadmapValues {

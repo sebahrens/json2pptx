@@ -57,7 +57,7 @@ var chartPaletteFixtures = []chartPaletteFixture{
 //     from DataPalette[0] when the template's first series color is too light.
 //
 // Templates without metadata are skipped, so unstamped designer templates
-// (abstract.pptx, modern.pptx, ...) don't break the corpus before they have
+// (a designer template that has not been stamped yet) don't break the corpus before they have
 // been outfitted with data_palette.
 //
 // Failure messages name the scheme color so a regression is immediately

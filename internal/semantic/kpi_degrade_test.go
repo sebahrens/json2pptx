@@ -14,7 +14,7 @@ func kpiSpec(values ...string) *DeckSpec {
 		kpis[i] = map[string]any{"value": v, "label": "Metric"}
 	}
 	return &DeckSpec{
-		Meta: DeckMeta{Title: "Deck", Template: "forest-green"},
+		Meta: DeckMeta{Title: "Deck", Template: "warm-coral"},
 		Slides: []SlideSpec{{
 			Kind: KindKPISnapshot,
 			Body: map[string]any{"title": "Results", "takeaway": "Growth held", "kpis": kpis},

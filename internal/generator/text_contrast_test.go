@@ -719,7 +719,7 @@ func TestFixShapeXMLContrast_GoodContrastUnchanged(t *testing.T) {
 }
 
 func TestEnforceShapeGridContrast_FixesBothFillTypes(t *testing.T) {
-	// Use a theme where accent1 is a light color (like modern-template's light pink)
+	// Use a theme where accent1 is a light color (like a pale pink)
 	lightTheme := []types.ThemeColor{
 		{Name: "dk1", RGB: "#000000"},
 		{Name: "lt1", RGB: "#FFFFFF"},

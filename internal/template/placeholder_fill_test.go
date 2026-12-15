@@ -5,12 +5,19 @@ import (
 	"testing"
 )
 
-func TestModernSubtitleRetainsGradientStopsForPreflight(t *testing.T) {
-	layouts := parseBundledLayouts(t, "modern.pptx")
-	subtitle := placeholderOn(t, layouts, "slideLayout2", "subtitle")
-	stops := subtitle.FillStops
+func TestPlaceholderGradientRetainsStopsForPreflight(t *testing.T) {
+	var shape shapeXML
+	err := xml.Unmarshal([]byte(`<p:sp xmlns:p="p" xmlns:a="a"><p:spPr><a:gradFill><a:gsLst>`+
+		`<a:gs pos="0"><a:schemeClr val="accent5"/></a:gs>`+
+		`<a:gs pos="50000"><a:schemeClr val="accent1"/></a:gs>`+
+		`<a:gs pos="100000"><a:schemeClr val="accent2"><a:lumMod val="50000"/></a:schemeClr></a:gs>`+
+		`</a:gsLst></a:gradFill></p:spPr></p:sp>`), &shape)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stops := placeholderFillStops(&shape, nil)
 	if len(stops) != 3 {
-		t.Fatalf("modern subtitle gradient stops = %+v, want three", stops)
+		t.Fatalf("gradient stops = %+v, want three", stops)
 	}
 	wantRefs := []string{"accent5", "accent1", "accent2"}
 	wantPositions := []int{0, 50000, 100000}
@@ -20,7 +27,7 @@ func TestModernSubtitleRetainsGradientStopsForPreflight(t *testing.T) {
 		}
 	}
 	if !stops[2].Mods.HasLumMod || stops[2].Mods.LumMod != 50000 || stops[2].Mods.LumOff != 0 {
-		t.Errorf("orange stop lost its luminance modifiers: %+v", stops[2].Mods)
+		t.Errorf("last stop lost its luminance modifiers: %+v", stops[2].Mods)
 	}
 }
 

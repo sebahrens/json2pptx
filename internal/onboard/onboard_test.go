@@ -256,8 +256,12 @@ func openLayouts(t *testing.T, path string) (*template.Reader, []types.LayoutMet
 	return r, ls, authored
 }
 
+// studio-rail is not in the list: its 37 layouts include a "Night" variant of
+// each base layout, which the draft marks explicit-only (so the "every layout
+// stays auto-selectable" and "selection is unchanged" checks below do not hold
+// for it, and the title-only role gains a layout).
 func TestShippedTemplatesDraftValidatesAndKeepsSelection(t *testing.T) {
-	for _, name := range []string{"midnight-blue", "modern-template"} {
+	for _, name := range []string{"midnight-blue", "warm-coral", "atlas-multimaster", "harbor-artwork"} {
 		t.Run(name, func(t *testing.T) {
 			src := filepath.Join(testutil.TemplatesDir(), name+".pptx")
 			_, ls, authored := openLayouts(t, src)
@@ -330,7 +334,7 @@ var cSldName = regexp.MustCompile(`(<p:cSld name=")[^"]*(")`)
 // family-shaped names, written to a temp dir.
 func largeTemplate(t *testing.T, order []int) (path string, names []string) {
 	t.Helper()
-	src := filepath.Join(testutil.TemplatesDir(), "modern-template.pptx")
+	src := filepath.Join(testutil.TemplatesDir(), "midnight-blue.pptx")
 	zr, err := zip.OpenReader(src)
 	if err != nil {
 		t.Fatal(err)

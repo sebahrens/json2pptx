@@ -19,7 +19,7 @@ import (
 // counter from the template's example-slide rels (which are always excluded
 // from output) while the notes and background allocators count only the
 // rels a new slide actually gets: on templates whose slide1 carries extra
-// rels (modern) a chart slide with speaker notes would write rId4 twice. Every
+// rels a chart slide with speaker notes would write rId4 twice. Every
 // shipped template must produce unique rIds for a chart combined with notes,
 // an image, and a background image.
 func TestNewSlideRelIDsUniqueAcrossTemplates(t *testing.T) {

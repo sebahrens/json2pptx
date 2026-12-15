@@ -185,9 +185,6 @@ func TestDisplayPlaceholderKeepsDeclaredSize(t *testing.T) {
 func TestGeneratedFiveBulletsUsePortableBodySize(t *testing.T) {
 	for _, templatePath := range testutil.TestTemplatePaths() {
 		name := filepath.Base(templatePath)
-		if name != "modern-template.pptx" && name != "business-template.pptx" && name != "p-style.pptx" {
-			continue
-		}
 		t.Run(name, func(t *testing.T) {
 			reader, err := template.OpenTemplate(templatePath)
 			if err != nil {

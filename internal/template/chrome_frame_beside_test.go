@@ -6,13 +6,14 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // A takeaway placed beside the exhibit takes a side panel and leaves the
 // exhibit about 72% of the content width; one that does not fit the panel
 // gets the band (go-slide-creator-7m8fu).
 func TestChromeFrameBesideTakeaway(t *testing.T) {
-	for _, name := range []string{"midnight-blue", "warm-coral", "forest-green", "modern-template"} {
+	for _, name := range testutil.AllBuiltinTemplateNames() {
 		t.Run(name, func(t *testing.T) {
 			r, err := OpenTemplate(filepath.Join("..", "..", "templates", name+".pptx"))
 			if err != nil {

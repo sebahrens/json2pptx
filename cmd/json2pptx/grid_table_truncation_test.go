@@ -93,7 +93,7 @@ func TestGridTableTruncationRefusedAndPredicted(t *testing.T) {
 }
 
 // A grid table's highlight column is a tint of the template's primary fill,
-// like a placeholder table's — not accent3, which is blue on forest-green
+// like a placeholder table's — not accent3, which can be an unrelated blue next to a warm primary
 // (go-slide-creator-290o9).
 func TestGenerateTableCell_HighlightColumnUsesTemplatePrimaryFill(t *testing.T) {
 	spec := &types.TableSpec{

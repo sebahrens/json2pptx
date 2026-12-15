@@ -181,7 +181,7 @@ func TestPlanDeckJourneyBriefs(t *testing.T) {
 			name: "E1/E2 investor update",
 			args: map[string]any{
 				"brief":  "Investor update for a fictional climate-tech company, 8 slides: headline results, ARR grew from $6.1m to $9.4m in 12 months, burn fell from $1.1m to $0.7m a month, 18 months runway, three product milestones (pilot plant Q1 2027, first commercial unit Q3 2027, series B Q4 2027), main risk is permitting delay, ask is introductions to two strategic partners.",
-				"format": "deckspec", "slide_budget": float64(8), "audience": "investors", "template": "modern-yellow",
+				"format": "deckspec", "slide_budget": float64(8), "audience": "investors", "template": "midnight-blue",
 			},
 			kinds:      []string{"title", "executive_summary", "chart_insight", "chart_insight", "stat", "timeline", "table", "next_steps"},
 			facts:      []string{"main risk is permitting delay", "ask is introductions to two strategic partners", "18 months runway"},

@@ -173,7 +173,7 @@ func TestApplyDeckPatch_ReplaceField(t *testing.T) {
 
 	// Replacing a top-level scalar (template) works too.
 	out2 := applyPatchOK(t, mc, threeSlideDeck(), []any{
-		map[string]any{"op": "replace_field", "path": "/template", "value": "forest-green"},
+		map[string]any{"op": "replace_field", "path": "/template", "value": "warm-coral"},
 	})
 	var deck struct {
 		Template string `json:"template"`
@@ -181,8 +181,8 @@ func TestApplyDeckPatch_ReplaceField(t *testing.T) {
 	if err := json.Unmarshal(out2.PatchedDeck, &deck); err != nil {
 		t.Fatalf("parse patched_deck: %v", err)
 	}
-	if deck.Template != "forest-green" {
-		t.Errorf("replace_field /template = %q, want %q", deck.Template, "forest-green")
+	if deck.Template != "warm-coral" {
+		t.Errorf("replace_field /template = %q, want %q", deck.Template, "warm-coral")
 	}
 }
 

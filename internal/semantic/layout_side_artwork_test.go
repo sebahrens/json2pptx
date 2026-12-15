@@ -8,7 +8,7 @@ import (
 
 // A kind is not bound onto a layout whose body placeholder sits under narrow
 // side artwork: the CHROME_COLLISION it would raise is one the author cannot
-// clear, because the kind picked the layout (blue-corporate "One Content").
+// clear, because the kind picked the layout (a template's "One Content").
 func TestBodyUnderSideArtwork(t *testing.T) {
 	const slideW int64 = 12192000
 	body := types.PlaceholderInfo{ID: "body", Type: types.PlaceholderBody, Bounds: types.BoundingBox{X: 600000, Y: 1600000, Width: 11000000, Height: 4400000}}

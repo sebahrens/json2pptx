@@ -15,7 +15,7 @@ const (
 
 // headingWidthPt is the rendered width of text at the paragraph's size, with
 // the title's own letter spacing (spc) added per character: a tracked title
-// (modern's 3pt) wraps earlier than the bare glyph widths say.
+// (a 3pt track) wraps earlier than the bare glyph widths say.
 func headingWidthPt(m *GeomMeasurer, text string, p GeomParagraph) float64 {
 	return m.WidthPt(text, p.SizePt, p.Bold) + p.TrackingPt*float64(len([]rune(text)))
 }

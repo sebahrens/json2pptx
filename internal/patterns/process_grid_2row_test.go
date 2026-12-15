@@ -291,7 +291,7 @@ func TestProcessGrid2Row_Expand_DefaultColorsAreAccent1Accent3(t *testing.T) {
 	}
 	// go-slide-creator-at7ij: row 2 defaults to the SAME accent, darker. The two
 	// rows are parallel tracks of one process; accent3 is a second brand hue
-	// (green beside bright blue on forest-green).
+	// (blue beside bright teal on atlas-multimaster).
 	for i := 1; i < len(grid.Rows[1].Cells); i++ {
 		got := string(grid.Rows[1].Cells[i].Shape.Fill)
 		if !strings.Contains(got, "accent1") {

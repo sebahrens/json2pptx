@@ -6,9 +6,13 @@ import (
 	"testing"
 )
 
+// disputeTemplate is a shipped template whose process slide is too narrow for
+// the numbered strip's four described points.
+const disputeTemplate = "midnight-blue"
+
 // disputeProcessSlide is the consulting benchmark's process slide
 // (go-slide-creator-vj549): four described control points whose default
-// numbered strip renders below the readable floor on the modern template.
+// numbered strip renders below the readable floor on the template named by disputeTemplate.
 func disputeProcessSlide(override map[string]any) map[string]any {
 	slide := map[string]any{
 		"kind":  "process",
@@ -42,7 +46,7 @@ var disputeDescriptions = []string{
 func renderDisputeProcess(t *testing.T, mc *mcpConfig, override map[string]any) renderDeckSpecResponse {
 	t.Helper()
 	spec := map[string]any{
-		"meta":   map[string]any{"template": "modern", "title": "Dispute control"},
+		"meta":   map[string]any{"template": disputeTemplate, "title": "Dispute control"},
 		"slides": []any{disputeProcessSlide(override)},
 	}
 	res, err := mc.handleRenderDeckSpec(context.Background(), makeRequest(map[string]any{"spec": spec}))
@@ -54,7 +58,7 @@ func renderDisputeProcess(t *testing.T, mc *mcpConfig, override map[string]any) 
 	return render
 }
 
-// The default strip fails on modern; the advertised layout:content alternative
+// The default strip fails on disputeTemplate; the advertised layout:content alternative
 // then renders as native bullets with no pattern, keeps all four descriptions,
 // and the explanation says exactly that. Before the fix the explanation said
 // layout content while the render was still the refused strip.
@@ -66,7 +70,7 @@ func TestProcessContentOverrideRendersWhatItReports(t *testing.T) {
 
 	refused := renderDisputeProcess(t, mc, nil)
 	if refused.OK {
-		t.Fatal("the default numbered strip was expected to be refused on modern; the regression no longer exercises the alternative")
+		t.Fatal("the default numbered strip was expected to be refused on " + disputeTemplate + "; the regression no longer exercises the alternative")
 	}
 	if !strings.Contains(refused.Error, "numbered-step-strip") {
 		t.Errorf("refusal does not name the default strip: %s", refused.Error)

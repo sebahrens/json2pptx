@@ -12,8 +12,8 @@ import (
 // writtenFloorAreas are the short content areas of the shipped templates
 // (TestShortContentAreaExemplarsStayAboveFloor) plus the local p-style area.
 var writtenFloorAreas = []contentArea{
-	{"abstract", 687, 294},
-	{"modern", 851, 311},
+	{"stress-short", 687, 294},
+	{"atlas-multimaster", 857, 313},
 	{"warm-coral", 828, 349},
 	{"p-style", 899, 360},
 }

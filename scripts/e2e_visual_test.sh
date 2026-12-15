@@ -25,7 +25,7 @@
 #   TEST_MODE=all ./scripts/e2e_visual_test.sh
 #
 #   # Test specific template
-#   TEST_MODE=forest-green.pptx ./scripts/e2e_visual_test.sh
+#   TEST_MODE=warm-coral.pptx ./scripts/e2e_visual_test.sh
 #
 #   # Auto-create Beads issues for failures
 #   CREATE_BEADS_ISSUES=true ./scripts/e2e_visual_test.sh

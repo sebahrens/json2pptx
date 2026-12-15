@@ -2222,7 +2222,7 @@ func TestGenerateTableXML_HighlightColumn(t *testing.T) {
 }
 
 // The highlight column was an accent3 tint on every template, and accent3 is
-// an unrelated hue on most themes: blue (#1565C0) on forest-green
+// an unrelated hue on most themes: blue (#1565C0) on a green theme
 // (go-slide-creator-290o9). It is the template's primary fill — the slot
 // patterns default to — so it stays in the template's palette.
 func TestGenerateTableXML_HighlightColumnUsesTemplatePrimaryFill(t *testing.T) {
@@ -2237,7 +2237,7 @@ func TestGenerateTableXML_HighlightColumnUsesTemplatePrimaryFill(t *testing.T) {
 		colors []types.ThemeColor
 		want   string
 	}{
-		// forest-green: accent1 green carries white text; accent3 is blue.
+		// A green theme: accent1 green carries white text; accent3 is blue.
 		"accent1 carries white text": {[]types.ThemeColor{
 			{Name: "accent1", RGB: "#2E7D32"}, {Name: "accent2", RGB: "#F9A825"}, {Name: "accent3", RGB: "#1565C0"},
 		}, "accent1"},

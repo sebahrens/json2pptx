@@ -548,8 +548,7 @@ func swimlaneRowGap(lanes int) float64 {
 const swimlaneTileMinPt = 44.0
 
 // A step tile takes swimlaneTileLaneShare of its lane's height, so the flow
-// fills a tall lane (two or three lanes, or the larger business-template
-// slide) the way it fills a short one, and no more than
+// fills a tall lane (two or three lanes, or a larger slide) the way it fills a short one, and no more than
 // swimlaneTileMaxAspect of its own width, so a tile stays a landscape box.
 // The fixed 44pt tile covered a quarter of a three-lane slide and needed a
 // SLIDE_UNDERUSED threshold of its own (go-slide-creator-0e0en).

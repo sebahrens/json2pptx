@@ -191,7 +191,7 @@ func TestDualOrgLadder_Expand_HeaderCellsUseAccentFill(t *testing.T) {
 	}
 	// go-slide-creator-at7ij: the right header is the SAME accent, darker — the
 	// two orgs are peers and accent2 is a second brand hue (green beside bright
-	// orange on forest-green).
+	// orange on atlas-multimaster).
 	rightFill := string(header.Cells[1].Shape.Fill)
 	if !strings.Contains(rightFill, "accent1") {
 		t.Errorf("right header should default to a tone of accent1, got %q", rightFill)

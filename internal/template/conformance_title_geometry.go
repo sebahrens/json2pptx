@@ -18,7 +18,7 @@ const titleGeometryCheck = "Content title geometry consistent"
 // Two Content and Blank + Title layouts to share one offset, size and
 // vertical anchor (±0.1in). A deck mixes bullet slides (One Content), side by
 // side slides (Two Content) and pattern canvases (Blank + Title); when their
-// titles differ the headline jumps from slide to slide — abstract's One
+// titles differ the headline jumps from slide to slide — a template's One
 // Content title sat 0.5in right and ~1in lower than the other two. The
 // reference is the first One Content layout. Layouts without a measurable
 // title are skipped.

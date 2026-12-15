@@ -221,18 +221,6 @@ curl http://localhost:8080/api/v1/templates
       "layout_count": 6
     },
     {
-      "name": "forest-green",
-      "display_name": "Forest Green",
-      "aspect_ratio": "16:9",
-      "layout_count": 6
-    },
-    {
-      "name": "modern-template",
-      "display_name": "Modern Template",
-      "aspect_ratio": "16:9",
-      "layout_count": 6
-    },
-    {
       "name": "warm-coral",
       "display_name": "Warm Coral",
       "aspect_ratio": "16:9",

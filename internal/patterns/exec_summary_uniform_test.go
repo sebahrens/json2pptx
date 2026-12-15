@@ -27,7 +27,7 @@ func TestExecSummaryRowsShareOneSizePerColumn(t *testing.T) {
 		name string
 		w, h float64
 	}{
-		{"abstract", 687, 294},
+		{"stress-short", 687, 294},
 		{"midnight-blue", 796, 330},
 		{"p-style", 899, 370},
 	}

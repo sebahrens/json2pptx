@@ -35,7 +35,7 @@ var defaultContentTypesByExt = map[string]string{
 // package carries but [Content_Types].xml does not cover: OPC gives every part
 // a content type, and a template written by LibreOffice 5.1 declares each part
 // (relationship parts included) by Override only, while the generator writes
-// new .rels parts of its own; modern-template ships a .json metadata part with
+// new .rels parts of its own; a designer template can ship a .json metadata part with
 // no declaration (go-slide-creator-2u7m6, ryotw). The relationships Default is
 // always ensured. An extension with no known content type is left alone.
 func ensureContentTypeDefaults(ctData []byte, parts []string) ([]byte, error) {

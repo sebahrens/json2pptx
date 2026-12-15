@@ -20,8 +20,8 @@ domain playbooks go one level deeper.
 **Engine archetypes.** `meta.archetype` takes `board_update`, `qbr`,
 `sales_pitch`, `strategy_proposal`, `project_roadmap` or `market_analysis`
 (`list_deck_archetypes`, in the default profile). It sets a default template
-(`midnight-blue`, `midnight-blue`, `warm-coral`, `forest-green`,
-`modern-template`, `forest-green`) and, for the first four, marks the deck
+(`midnight-blue`, `midnight-blue`, `warm-coral`, `warm-coral`,
+`midnight-blue`, `warm-coral`) and, for the first four, marks the deck
 *executive*: the rhythm checks then expect a synthesis slide
 (`executive_summary` or `decision`). The nine skeletons below map onto those
 six as noted; `plan_deck(brief, audience, slide_budget, format:"deckspec")`

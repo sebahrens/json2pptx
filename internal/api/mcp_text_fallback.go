@@ -25,12 +25,12 @@ import (
 type TextFallbackMode string
 
 const (
-	// TextFallbackAuto sends a synopsis on modern sessions and the complete
+	// TextFallbackAuto sends a synopsis on current-protocol sessions and the complete
 	// JSON fallback on older or unrecognized sessions. This is the default.
 	TextFallbackAuto TextFallbackMode = "auto"
 	// TextFallbackAlways keeps the text copy for every client — the pre-
 	// go-slide-creator-vxre behaviour, for a client that reads content[0].text
-	// even though it negotiated a modern protocol.
+	// even though it negotiated a current protocol.
 	TextFallbackAlways TextFallbackMode = "always"
 	// TextFallbackNever uses a synopsis unconditionally (never a full copy).
 	TextFallbackNever TextFallbackMode = "never"

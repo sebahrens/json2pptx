@@ -115,7 +115,7 @@ Use the **canonical ID** in `layout_id`:
 | Content | `content` | `title`, `body` |
 | Two-column | `two-column` | `title`, `body`, `body_2` |
 | Section divider | `section` | `title`, `body` |
-| Image slide | `slide_type: "image"` (no `layout_id`) | Only `modern` ships picture layouts (`image-left` / `image-right` / full-image); on the other templates an image slide lands on the full-width One Content layout and the picture fills its `body` whole (top-left anchored, never cropped). Author the picture as `placeholder_id` `image` or `body` — a missing one is remapped (info `placeholder_remapped`). Never a column of Two Content or a title-less layout |
+| Image slide | `slide_type: "image"` (no `layout_id`) | Only designer templates ship picture layouts (`image-left` / `image-right` / full-image); elsewhere an image slide lands on the full-width One Content layout and the picture fills its `body` whole (top-left anchored, never cropped). Author the picture as `placeholder_id` `image` or `body` — a missing one is remapped (info `placeholder_remapped`). Never a column of Two Content or a title-less layout |
 | Comparison | `slide_type: "comparison"` | `title`, `body`, `body_2` on Two Content; the first bullet of each column renders as a bold column header (the option name). No divider or verdict — prefer the `comparison-2col` / `before-after` pattern (info `COMPARISON_PREFER_PATTERN`) |
 | Chart slide | `content` | `title`, `body` (charts render as SVG in body) |
 | Closing | `closing` | `title`, `subtitle` |
@@ -368,8 +368,7 @@ faithful editable diagram alongside the complete original. Never silently add
 pages to a fixed-count deck.
 
 The [tested two-page example](../../tests/quality/evidence/connectors/midnight-blue/source-aware-evidence-route.json)
-uses `modern` layouts `slideLayout4` and `slideLayout1`; these IDs are specific to
-that template. Discover appropriate native text/full-image layouts for another
+uses `studio-rail` layouts `slideLayout1` and `slideLayout22`; IDs are template-specific. Discover appropriate native text/full-image layouts for another
 template rather than copying the IDs or assuming a full-image alias exists.
 This is an explicit authoring choice, not an automatic repair or approval of
 the original overlaid/half-width composition. Do not dim the source, add a scrim,

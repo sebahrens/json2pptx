@@ -47,8 +47,8 @@ func TestNativeImageContrastGenerationReportsOverlaidTitle(t *testing.T) {
 		t.Fatal(err)
 	}
 	result, _, err := generateSinglePass(context.Background(), GenerationRequest{
-		TemplatePath: "../../templates/modern.pptx", OutputPath: filepath.Join(t.TempDir(), "native.pptx"), ExcludeTemplateSlides: true,
-		Slides: []SlideSpec{{LayoutID: "slideLayout1", Content: []ContentItem{
+		TemplatePath: "../../templates/studio-rail.pptx", OutputPath: filepath.Join(t.TempDir(), "native.pptx"), ExcludeTemplateSlides: true,
+		Slides: []SlideSpec{{LayoutID: "slideLayout22", Content: []ContentItem{
 			{PlaceholderID: "title", Type: ContentText, Value: "Service performance"},
 			{PlaceholderID: "image", Type: ContentImage, Value: ImageContent{Path: imagePath, Fit: "contain"}},
 		}}},
@@ -118,7 +118,7 @@ func TestNativeImageContrastUsesResolvedFramesAndExplicitBounds(t *testing.T) {
 			}
 			slide.CommonSlideData.ShapeTree.Shapes = append(slide.CommonSlideData.ShapeTree.Shapes, picture)
 			ctx := newSinglePassContext("", nil, nil, false, nil)
-			spec := SlideSpec{LayoutID: "slideLayout1", Content: []ContentItem{
+			spec := SlideSpec{LayoutID: "slideLayout22", Content: []ContentItem{
 				{PlaceholderID: tc.textID, Type: ContentText, Value: "Visible"},
 				{PlaceholderID: "Picture", Type: ContentImage, Value: ImageContent{Path: "source.png", Bounds: tc.bounds}},
 			}}

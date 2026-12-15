@@ -26,8 +26,8 @@ type sparseExhibit struct {
 // second line the grown row did not hold; quote-cluster, whose one-paragraph
 // cell held the type at 14pt; and agenda, which already sets itself at 18pt.
 //
-// The card copy stays within what the widest shipped face (abstract's
-// Tenorite) holds on one line at the stepped size: a body within a renderer's
+// The card copy stays within what the widest shipped face (the
+// widest of the five) holds on one line at the stepped size: a body within a renderer's
 // slack of its column, or a bold heading that is more than 80% of a four-up
 // card's line, keeps the smaller step on purpose (the guard the zoom's fit
 // test exists for), and is not what this test is about.
@@ -58,7 +58,7 @@ var sparseExhibits = []sparseExhibit{
 // the body: the engine zoom (shapegrid.Grid.ComposeZoom) takes its type step
 // on each of these, on every template.
 func TestSparseExhibitsTakeTheZoomTypeStepAcrossTemplates(t *testing.T) {
-	templates := []string{"midnight-blue", "p-style", "abstract", "warm-coral"}
+	templates := []string{"midnight-blue", "p-style", "studio-rail", "warm-coral", "atlas-multimaster", "harbor-artwork"}
 	if testing.Short() {
 		templates = templates[:2]
 	}
@@ -99,9 +99,10 @@ func TestSparseExhibitsTakeTheZoomTypeStepAcrossTemplates(t *testing.T) {
 			}
 			// A card-grid panel row may take the 28pt heading where it fits its
 			// cards; the 24pt zoom step is the floor of the sparse step.
-			// abstract's wide face does not hold the three quotes at the stepped
-			// size, so quote-cluster keeps its 18 / 14pt base there on purpose.
-			if tpl == "abstract" && ex.pattern == "quote-cluster" && largest == 18 && smallest == 14 {
+			// Poppins Light (studio-rail's and harbor-artwork's body face) is wide:
+			// it does not hold the three quotes at the stepped size, so
+			// quote-cluster keeps its 18 / 14pt base there on purpose.
+			if (tpl == "studio-rail" || tpl == "harbor-artwork") && ex.pattern == "quote-cluster" && largest == 18 && smallest == 14 {
 				continue
 			}
 			if headOK := largest == ex.headPt || (ex.pattern == "card-grid" && largest == 28); !headOK || smallest != ex.bodyPt {

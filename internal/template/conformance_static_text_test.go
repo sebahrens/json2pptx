@@ -3,6 +3,8 @@ package template
 import (
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 func TestStaticTextShapes(t *testing.T) {
@@ -54,31 +56,30 @@ func TestStaticTextShapes(t *testing.T) {
 	}
 }
 
-func TestBusinessTemplateHasNoFixedBranding(t *testing.T) {
-	report, err := CheckConformance("../../templates/business-template.pptx")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// The palette order lives in templates/business-template.metadata.json
-	// (go-slide-creator-mo6sm), so no WARN is excused here.
-	if report.FailCount() != 0 || report.WarnCount() != 0 {
-		t.Fatalf("conformance: %d FAIL, %d WARN: %#v", report.FailCount(), report.WarnCount(), report.Checks)
-	}
-	reader, err := OpenTemplate("../../templates/business-template.pptx")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer reader.Close()
-	for _, name := range []string{"ppt/slideLayouts/slideLayout1.xml", "ppt/slideLayouts/slideLayout3.xml"} {
-		data, err := reader.ReadFile(name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if strings.Contains(string(data), "My Consulting Company") {
-			t.Errorf("%s retains sample company name", name)
-		}
-	}
-	if reader.hasFile("ppt/media/image1.emf") {
-		t.Error("orphaned sample logo remains in template")
+func TestShippedTemplatesHaveNoFixedBranding(t *testing.T) {
+	for _, name := range testutil.AllBuiltinTemplateNames() {
+		t.Run(name, func(t *testing.T) {
+			path := "../../templates/" + name + ".pptx"
+			report, err := CheckConformance(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The two single-master templates are warning-free; the designer
+			// templates deliberately ship warnings (multi-master themes,
+			// per-layout title geometry).
+			if report.FailCount() != 0 || ((name == "midnight-blue" || name == "warm-coral") && report.WarnCount() != 0) {
+				t.Fatalf("conformance: %d FAIL, %d WARN: %#v", report.FailCount(), report.WarnCount(), report.Checks)
+			}
+			for part, data := range testutil.ReadZipFiles(t, path) {
+				if strings.HasPrefix(part, "ppt/slideLayouts/slideLayout") || strings.HasPrefix(part, "ppt/slideMasters/slideMaster") {
+					if strings.Contains(string(data), "My Consulting Company") {
+						t.Errorf("%s retains sample company name", part)
+					}
+				}
+				if strings.HasPrefix(part, "ppt/media/") && strings.HasSuffix(part, ".emf") {
+					t.Errorf("%s: orphaned sample logo remains in template", part)
+				}
+			}
+		})
 	}
 }

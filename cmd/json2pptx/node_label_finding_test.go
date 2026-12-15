@@ -29,7 +29,7 @@ const nodeLabelHubSlide = `{"layout_id": "blank-title", "content": [
       {"label": "Service"}, {"label": "Finance"}, {"label": "Risk"}, {"label": "Product"}]}}}`
 
 func nodeLabelDeck() map[string]any {
-	return map[string]any{"template": "abstract", "slides": []any{
+	return map[string]any{"template": "midnight-blue", "slides": []any{
 		verdictJSON(verdictCover), verdictJSON(nodeLabelLoopSlide), verdictJSON(nodeLabelHubSlide),
 	}}
 }

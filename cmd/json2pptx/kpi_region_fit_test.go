@@ -23,7 +23,7 @@ func kpiRegionSpec(pct int, heading string) map[string]any {
 		kpis["heading"] = heading
 	}
 	return map[string]any{
-		"meta": map[string]any{"template": "modern-template", "title": "KPI region", "source": "Finance ledger, FY26"},
+		"meta": map[string]any{"template": "midnight-blue", "title": "KPI region", "source": "Finance ledger, FY26"},
 		"slides": []any{map[string]any{
 			"kind": "regions", "title": "Four KPIs over the revenue trend", "arrangement": "rows",
 			"takeaway": "Growth held through the year.",

@@ -4,16 +4,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 )
 
 // Test-only temporary templates exercise real layout/master parsing without
-// restoring side artwork to blue-corporate or its logo-free portability copy.
+// adding side artwork to a shipped template.
 // These are collision-geometry controls, not visual approval of a new design.
 func TestSyntheticSideArtworkProfileAcrossCanvases(t *testing.T) {
-	source, err := os.ReadFile(filepath.Join("..", "..", "templates", "modern-template.pptx"))
+	source, err := os.ReadFile(filepath.Join("..", "..", "templates", "warm-coral.pptx"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +42,7 @@ func TestSyntheticSideArtworkProfileAcrossCanvases(t *testing.T) {
 					}
 					baseline := buildProfileAt(t, path)
 					base := baseline.ChromeFrame("slideLayout5", false, false)
-					width := canvas.w / 5
+					width := canvas.w / 6
 					x := base.Content.X
 					if side == "right" {
 						x = base.Content.X + base.Content.CX - width
@@ -60,21 +59,11 @@ func TestSyntheticSideArtworkProfileAcrossCanvases(t *testing.T) {
 						})
 					} else {
 						data = rewriteZipEntry(t, data, "ppt/slideLayouts/slideLayout5.xml", func(xml string) string {
-							pictures := regexp.MustCompile(`(?s)<p:pic>.*?</p:pic>`)
-							if len(pictures.FindAllString(xml, -1)) != 1 {
-								t.Fatal("expected one existing native Closing image")
+							if strings.Contains(xml, "<p:pic>") || strings.Count(xml, "</p:spTree>") != 1 {
+								t.Fatal("native Closing layout changed shape")
 							}
-							return pictures.ReplaceAllStringFunc(xml, func(pic string) string {
-								if strings.Count(pic, `name="Picture 7"`) != 1 {
-									t.Fatal("existing native picture identity changed")
-								}
-								pic = strings.Replace(pic, `name="Picture 7"`, `name="`+name+`"`, 1)
-								xfrm := regexp.MustCompile(`(?s)<a:xfrm[^>]*>.*?</a:xfrm>`)
-								if len(xfrm.FindAllString(pic, -1)) != 1 {
-									t.Fatal("native picture transform missing or duplicated")
-								}
-								return xfrm.ReplaceAllString(pic, transform)
-							})
+							pic := `<p:pic><p:nvPicPr><p:cNvPr id="9002" name="` + name + `"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>` + transform + `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`
+							return strings.Replace(xml, "</p:spTree>", pic+"</p:spTree>", 1)
 						})
 					}
 					if err := os.WriteFile(path, data, 0600); err != nil {

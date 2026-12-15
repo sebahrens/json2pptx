@@ -33,7 +33,7 @@ func cycleNodesFullSlideBudget(n int) (label, description int) {
 }
 
 // TestCycleNodesBudgets pins the copy budgets: on a full content area — the
-// shortest shipped one (abstract, 687 × 294pt) and the local p-style — every
+// 687 × 294pt stress area (shorter than any shipped one) and the local p-style — every
 // step of every count carries a label and a description at its budget
 // without a warning, in the default measuring face (wider than most theme
 // faces). The cross-template wall with the real theme fonts is cmd/json2pptx

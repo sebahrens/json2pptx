@@ -89,7 +89,7 @@ func TestTableHighlight_HeaderRowHoldsARendererWrap(t *testing.T) {
 	areas := append(writtenFitAreas[:len(writtenFitAreas):len(writtenFitAreas)], struct {
 		name, font string
 		w, h       float64
-	}{"modern-yellow", "Segoe UI", 851, 311})
+	}{"short-segoe-ui", "Segoe UI", 851, 311})
 	for _, area := range areas {
 		for nCrit := 2; nCrit <= 6; nCrit++ {
 			v := &TableHighlightValues{Scale: "harvey"}

@@ -13,7 +13,7 @@ These pattern-rich decks are the best entry points for AI agents building new de
 | File | Description | Template |
 |------|-------------|----------|
 | `varied-pitch-deck.json` | Investor pitch deck demonstrating pattern variety: icon-row, stat-hero, kpi-3up, before-after, process-flow, card-grid, timeline-horizontal, pyramid, comparison-2col, pull-quote | midnight-blue |
-| `board-deck.json` | Executive board update using stat-hero, kpi-4up, matrix-2x2, pull-quote, arch-stack, before-after, kpi-2up, swimlane | forest-green |
+| `board-deck.json` | Executive board update using stat-hero, kpi-4up, matrix-2x2, pull-quote, arch-stack, before-after, kpi-2up, swimlane | warm-coral |
 
 ### Pattern-first examples
 
@@ -39,7 +39,7 @@ These pattern-rich decks are the best entry points for AI agents building new de
 | File | Description | Template |
 |------|-------------|----------|
 | `basic-deck.json` | Text and bullet slides: title, agenda, content, two-column, section divider, closing | midnight-blue |
-| `charts.json` | Chart types: bar, line, pie, donut, area, funnel | forest-green |
+| `charts.json` | Chart types: bar, line, pie, donut, area, funnel | warm-coral |
 | `diagrams.json` | Advanced chart types: waterfall, radar, gauge, treemap, stacked bar | warm-coral |
 | `full-showcase.json` | All content types combined in a product launch strategy deck | midnight-blue |
 
@@ -113,7 +113,7 @@ json2pptx semantic validate --spec examples/semantic/qbr.yaml
 
 ### Available templates
 
-The bundled templates are `abstract`, `blue-corporate`, `business-template`, `forest-green`, `midnight-blue`, `modern`, `modern-template`, `modern-yellow`, and `warm-coral` (all embedded in the binary).
+The bundled templates are `midnight-blue`, `warm-coral`, `studio-rail`, `atlas-multimaster` and `harbor-artwork` (all embedded in the binary).
 
 List all available templates (including any installed locally):
 

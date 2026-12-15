@@ -20,11 +20,11 @@ func TestNumberedStepRowsReadableOrReportedUnderChromeBands(t *testing.T) {
 		name string
 		w, h float64
 	}{
-		{"forest-green", 828, 349},
-		{"forest-green/takeaway", 828, 281},
-		{"forest-green/takeaway+source", 828, 253},
-		{"modern/takeaway+source", 851, 215},
-		{"modern-template/takeaway+source", 824, 239},
+		{"warm-coral", 828, 349},
+		{"warm-coral/takeaway", 828, 281},
+		{"warm-coral/takeaway+source", 828, 253},
+		{"atlas-multimaster/takeaway+source", 857, 217},
+		{"studio-rail/takeaway+source", 670, 228},
 		{"p-style/takeaway+source", 899, 264},
 	}
 	cases := []struct {

@@ -31,7 +31,7 @@ const bzh34ChartInsights = `{
 
 func TestChartInsightsStackedColumnReadableOnEveryTemplate(t *testing.T) {
 	title := "Production adoption more than doubled in two years"
-	for _, tpl := range []string{"abstract", "blue-corporate", "business-template", "forest-green", "midnight-blue", "modern", "modern-template", "modern-yellow", "warm-coral"} {
+	for _, tpl := range []string{"midnight-blue", "warm-coral", "studio-rail", "atlas-multimaster", "harbor-artwork"} {
 		t.Run(tpl, func(t *testing.T) {
 			a := loadTemplateAnalysis(t, tpl)
 			in := &PresentationInput{Slides: []SlideInput{{

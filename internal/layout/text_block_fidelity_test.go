@@ -7,8 +7,8 @@ import (
 )
 
 // go-slide-creator-k3lyz: a content slide with a title and bullets was routed
-// to a title-less Statement layout (modern-yellow) and a title slide with a
-// subtitle to a title-only "Blank + Title" layout (modern), so the renderer
+// to a title-less Statement layout (a designer template) and a title slide with a
+// subtitle to a title-only "Blank + Title" layout (a designer template), so the renderer
 // dropped a block. Layouts that host every text block must win when one exists.
 func TestSelectLayout_PrefersLayoutHostingEveryTextBlock(t *testing.T) {
 	statement := types.LayoutMetadata{

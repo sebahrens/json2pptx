@@ -567,7 +567,7 @@ func TestNativeLayoutRenderedCorpus(t *testing.T) {
 		for _, layout := range layouts {
 			e.NativeLayouts = append(e.NativeLayouts, layout.ID)
 			for _, p := range makeNativeProbes(layout, imagePath) {
-				if photoBackdrop && name == "modern" && (layout.ID == "slideLayout1" || layout.ID == "slideLayout6") {
+				if photoBackdrop && name == "midnight-blue" && (layout.ID == "slideLayout1" || layout.ID == "slideLayout6") && nativeImageItems(p) == 1 {
 					if err := authorNativePhotoBackdrop(&p); err != nil {
 						t.Fatal(err)
 					}
@@ -771,4 +771,16 @@ func TestNativeLayoutRenderedCorpus(t *testing.T) {
 			}
 		}
 	}
+}
+
+// nativeImageItems counts the native image items a probe authors; the
+// photo-backdrop pass only rewrites probes that carry exactly one.
+func nativeImageItems(p nativeProbe) int {
+	n := 0
+	for _, c := range p.Slide.Content {
+		if c.Type == generator.ContentImage {
+			n++
+		}
+	}
+	return n
 }

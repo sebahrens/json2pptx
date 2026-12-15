@@ -20,7 +20,7 @@ import (
 // extraction) the pattern's resolved bounds intruded into the title band and the
 // raw shapes — inserted at the end of the spTree — painted on top of the title
 // placeholder, producing the "oversized title clipped and covered" defect on
-// modern-template. This test asserts the integrated outcome end-to-end through
+// a shipped template. This test asserts the integrated outcome end-to-end through
 // runJSONMode across every bundled template:
 //
 //  1. the title placeholder's bottom edge sits at or above the topmost pattern

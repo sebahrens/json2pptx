@@ -76,7 +76,7 @@ func TestRawPatternReadabilityRefusalNamesValueAndText(t *testing.T) {
 		chrome, optional      bool
 	}{
 		{"phase-roadmap name and description at the schema limits (g-A5)", "midnight-blue", rawPhaseRoadmapDenseSlide, false, false},
-		{"phase-roadmap phase (h-A6)", "modern-template", rawPhaseRoadmapSlide, true, true},
+		{"phase-roadmap phase (h-A6)", "warm-coral", rawPhaseRoadmapSlide, true, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
