@@ -99,6 +99,17 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 	bc.reportAxisNotZero(data)
 	lay := bc.horizontalLayout(data, labelled, valueLabels, refLabelBand(b, refs))
 	plot := lay.plot
+	// Bars thinner than a line of value text cannot carry their labels without
+	// overprinting one another: the value axis stands in for them, and the
+	// plot-collapsed finding already tells the author to show fewer bars
+	// (go-slide-creator-2b4uq).
+	// Clustered groups keep their labels: the grouped-label check below
+	// refuses a frame that cannot hold them.
+	oneBarPerCategory := bc.config.Stacked || len(data.Series) <= 1
+	if valueLabels && oneBarPerCategory && len(data.Categories) > 0 && lay.valueFont > 0 &&
+		plot.H/float64(len(data.Categories)) < lay.valueFont*xLabelLineHeight {
+		valueLabels, labelled = false, false
+	}
 
 	vScale := NewLinearScale(lo, hi)
 	vScale.SetRangeLinear(0, plot.W)
