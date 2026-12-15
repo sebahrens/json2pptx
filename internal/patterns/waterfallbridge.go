@@ -751,7 +751,9 @@ func waterfallLabelRowPct(ctx ExpandContext, cols []resolvedColumn, labelSize fl
 	need := 0.0
 	size := shapegrid.EffectiveTextSizePt(labelSize)
 	for _, c := range cols {
-		need = math.Max(need, sizedBlockHeightPt(ctx, []sizedPara{{text: c.label, sizePt: size}}, colPt))
+		// A label that sets on one line within a renderer's wider face of its
+		// column wraps there: the band holds the second line.
+		need = math.Max(need, sizedBlockHeightPt(ctx, []sizedPara{{text: c.label, sizePt: size}}, colPt/shapegrid.RenderFaceSlack))
 	}
 	pct := need / (float64(h) / types.EMUPerPoint) * 100
 	return math.Min(math.Max(wbLabelRowPct, math.Ceil(pct)), wbLabelRowMaxPct)

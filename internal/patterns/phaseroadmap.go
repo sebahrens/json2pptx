@@ -517,6 +517,14 @@ func (b phaseRoadmapBuild) bandRow(fit phaseRoadmapFit) jsonschema.GridRowInput 
 		applyCellOverride(cells[i], b.cellOverrides, b.phaseIdx0+i, accent, "top", 4)
 	}
 	h := chev.rowHeightPt(ctx.themeFonts(), cells)
+	// A name that sets on one line within a renderer's wider face of its shape
+	// wraps there and is shrunk while its siblings are not: the band holds the
+	// second line for it (shapegrid.RenderFaceSlack).
+	for i, c := range cells {
+		if c != nil && c.Shape != nil {
+			h = math.Max(h, math.Ceil(writtenFitHeightPt(ctx.themeFonts(), c.Shape.Text, chev.textRectPt(i)/shapegrid.RenderFaceSlack, 0)))
+		}
+	}
 	for i, c := range cells {
 		short := math.Min(chev.colW(i)+b.bandBleedPt(chev, i), h)
 		if short <= 0 {
