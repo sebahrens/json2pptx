@@ -52,6 +52,16 @@ func (ctx *singlePassContext) colorMapForLayout(layoutID string) map[string]stri
 	return template.EffectiveColorMap(layoutData, ctx.masterXMLForLayout(layoutID))
 }
 
+// firstMasterColorMap is the colour map of the template's first slide master,
+// nil when the template has none.
+func (ctx *singlePassContext) firstMasterColorMap() map[string]string {
+	data, err := utils.ReadFileFromZipIndex(ctx.templateIndex, "ppt/slideMasters/slideMaster1.xml")
+	if err != nil {
+		return nil
+	}
+	return template.ParseMasterColorMap(data)
+}
+
 // DarkDiagramTheme is the theme a chart or diagram is drawn with on a page
 // whose colour map is dark: dk1 / dk2 (the ink the renderer draws text in)
 // swap with lt1 / lt2, so labels are light and the canvas colour is dark. A

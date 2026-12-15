@@ -1250,13 +1250,38 @@ func dataCellInkXML(cell types.TableCell, isTotalsRow bool, config TableRenderCo
 			return c
 		}
 	}
-	if !config.templateStyle && !config.Style.UseTableStyle {
-		return ""
+	var ink string
+	switch {
+	case !config.templateStyle && !config.Style.UseTableStyle:
+	case isTotalsRow:
+		ink = templateTotalTextOverride(config)
+	default:
+		ink = templateBodyTextOverride(config)
 	}
-	if isTotalsRow {
-		return templateTotalTextOverride(config)
+	if ink == "" && config.inheritedInkAmbiguous() {
+		return `<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`
 	}
-	return templateBodyTextOverride(config)
+	return ink
+}
+
+// inheritedInkAmbiguous reports whether text that names no colour can draw in
+// the wrong ink: the template's first slide master maps tx1 to another theme
+// slot than the layout's master does, and a renderer that resolves unstyled
+// table text without the slide's own master (LibreOffice) takes the first
+// master's. A multi-master designer template with a dark first master then
+// draws white body text on a white page (go-slide-creator-zy8rl). Naming tx1
+// on the run pins it through the slide's own map.
+func (c TableRenderConfig) inheritedInkAmbiguous() bool {
+	if c.Theme == nil || c.Theme.DefaultColorMap == nil {
+		return false
+	}
+	slot := func(m map[string]string) string {
+		if v := m["tx1"]; v != "" {
+			return v
+		}
+		return "dk1"
+	}
+	return slot(c.Theme.DefaultColorMap) != slot(c.Theme.ColorMap)
 }
 
 // tableRunPropertiesXML overrides only the authored run properties, preserving
