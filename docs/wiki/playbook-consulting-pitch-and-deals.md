@@ -13,7 +13,7 @@ Proposals, pitches, commercial / operational due diligence, information
 memoranda, investment-committee papers, 100-day plans. The worked deck is a
 four-week commercial due diligence proposal to a private-equity fund:
 [`examples/semantic/playbooks/deals-cdd-proposal.yaml`](https://github.com/sebahrens/json2pptx/blob/main/examples/semantic/playbooks/deals-cdd-proposal.yaml)
-(12 slides, `midnight-blue`, cross-rendered on `blue-corporate`). Back to
+(12 slides, `midnight-blue`, cross-rendered on `warm-coral`). Back to
 the [hub](README.md).
 
 ## Audience and the ask
@@ -118,9 +118,9 @@ the pyramid with the answer in slide 2.
    named in the comparison title.
 3. Fees and days reconcile to the total row; the total appears in the title.
 4. Title length: a title that fits on the first template may still wrap to
-   two lines of capitals on `blue-corporate` and crowd the body; read the
+   two lines on `warm-coral` and crowd the body; read the
    second template's title budget (`list_slide_kinds fields:["brief"]
-   template:"blue-corporate"`) and check the second render.
+   template:"warm-coral"`) and check the second render.
 5. Footer: client label + date fit on one line on both templates.
 
 ## Render
@@ -128,5 +128,5 @@ the pyramid with the answer in slide 2.
 ```bash
 json2pptx semantic validate examples/semantic/playbooks/deals-cdd-proposal.yaml --templates-dir templates
 json2pptx semantic render   examples/semantic/playbooks/deals-cdd-proposal.yaml --templates-dir templates --out /tmp/falcon.pptx
-json2pptx semantic render   examples/semantic/playbooks/deals-cdd-proposal.yaml --templates-dir templates --template blue-corporate --out /tmp/falcon-bc.pptx
+json2pptx semantic render   examples/semantic/playbooks/deals-cdd-proposal.yaml --templates-dir templates --template warm-coral --out /tmp/falcon-wc.pptx
 ```

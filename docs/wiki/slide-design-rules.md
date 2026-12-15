@@ -137,7 +137,7 @@ checks and the `{total}`.
 ```yaml
 meta:
   title: Design-rule example
-  template: forest-green
+  template: warm-coral
   date: October 2026
   source: Regulator's 2025 review; management information 2023-2025
 slides:

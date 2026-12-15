@@ -331,7 +331,7 @@ A raw-only pattern inside a DeckSpec:
 ```yaml
 meta:
   title: Vendor selection
-  template: forest-green
+  template: warm-coral
   date: October 2026
   source: Atlas Retail RFP scoring, September 2026
 slides:

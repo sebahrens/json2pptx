@@ -132,7 +132,7 @@ Instructions about the deck itself are lifted out of the brief before any fact i
 | `kind` | Matches | `value` | What the planner does with it |
 |---|---|---|---|
 | `slide_count` | `8 slides`, `9-10 slides`, `7-slide`, `in ten slides`, `max 12 pages` (the first count in the brief) | `"8"`, `"9-10"` | Sets the budget when `slide_budget` is not passed (the upper end of a range) |
-| `template` | `use the warm-coral template`, `template: modern` | the name | Reported only — pass it as the `template` argument |
+| `template` | `use the warm-coral template`, `template: midnight-blue` | the name | Reported only — pass it as the `template` argument |
 | `audience` | `audience: investors`, `to be presented to the board`, `aimed at …` | who | Fills `meta.audience` (deckspec) and steers pattern scores when `audience` is not passed. `for the board` inside the topic is left in the topic |
 | `duration` | `a 20-minute presentation` | minutes | Reported only |
 | `structure` | `with an agenda`, `include section dividers`, `no agenda` | `agenda`, `dividers`, `no agenda`, `no dividers` (comma-separated) | Permits or rules out an agenda and dividers (see [Budget](#budget)) |

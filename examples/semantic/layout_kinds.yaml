@@ -3,7 +3,7 @@
 # they render into that layout's placeholders; on every other template they
 # draw a shape grid. The title and closing kinds bind the same way and take an
 # optional `image` (a cover / closing picture) when the template has a layout
-# with a picture slot, e.g. modern's closing layout:
+# with a picture slot, e.g. a designer template's closing layout:
 #   - kind: closing
 #     title: Thank you
 #     image: ../images/site-photo-sample.png

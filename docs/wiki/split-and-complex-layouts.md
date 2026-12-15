@@ -90,7 +90,7 @@ Use `arrangement: columns` for two side-by-side regions.
 ```yaml
 meta:
   title: Project Falcon
-  template: blue-corporate
+  template: warm-coral
   date: October 2026
   source: Nordbolt management accounts 2023-2025
 slides:
@@ -137,7 +137,7 @@ the three-line table that derives it. A table region holds up to 4 columns and
 ```yaml
 meta:
   title: Atlas Retail data platform
-  template: modern-template
+  template: midnight-blue
   date: October 2026
   source: Atlas Retail five-year TCO model, September 2026
 slides:
@@ -282,7 +282,7 @@ over the `body`; up to 5 `bullets` and 3 `metrics`.
 ```yaml
 meta:
   title: Atlas Retail data platform
-  template: modern-template
+  template: midnight-blue
   date: October 2026
   source: Atlas Retail ops console screenshot, September 2026
 slides:
@@ -323,7 +323,7 @@ One rail over tiers that carry no components is drawn as a bar across the top.
 ```yaml
 meta:
   title: Atlas Retail data platform
-  template: modern-template
+  template: midnight-blue
   date: October 2026
   source: Atlas Retail target architecture, September 2026
 slides:
@@ -360,7 +360,7 @@ appendix table instead when the audience does not need every row
 ```yaml
 meta:
   title: Project Falcon
-  template: blue-corporate
+  template: warm-coral
   date: October 2026
   source: Nordbolt information memorandum; market model desk research, 2026
 slides:
@@ -394,7 +394,7 @@ is honoured, and the slide still takes `source` and `notes`. Get the fields from
 ```yaml
 meta:
   title: FY26 IT General Controls Review
-  template: forest-green
+  template: midnight-blue
   date: October 2026
   source: Cobalt Insurance Internal Audit, FY26 ITGC review
 slides:
@@ -474,7 +474,7 @@ workstreams that run alongside every phase. `phases` are 3–6
 `{name ≤40, date_label ≤30, description ≤160, milestone?}`; `parallel_tracks`
 0–4 strings ≤90; `parallel_label` renames the bar label. Each track is a bar
 one line tall. When the phases, milestones, tracks and a `takeaway` band do
-not fit at full padding (the shortest area is `modern-template`'s), the rows
+not fit at full padding (a short content area), the rows
 give up padding first and the phase names step down no further than 12pt;
 three phases with milestones, two tracks and a takeaway fit on every shipped
 template. What still cannot fit is reported as `BODY_TOO_LONG` on each

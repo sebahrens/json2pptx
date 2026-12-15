@@ -24,7 +24,7 @@ Back to the [wiki hub](README.md). The contract behind this page is
 
 ```
 get_started(task:"brief")                 what to call, render_available, hidden_tools
-list_templates(fields:"names")            pick an installed template (midnight-blue, forest-green, …)
+list_templates(fields:"names")            pick an installed template (midnight-blue, warm-coral, …)
 list_slide_kinds()                        one line per kind
 list_slide_kinds(kinds:[…])               copy-ready example per kind you will use
 list_slide_kinds(fields:["brief"], template) title / takeaway budgets measured on your template
@@ -210,12 +210,12 @@ than loop.
 image_sha256 | path, verdict, findings[]}]}` must cover every slide of the
 current revision with the image you were sent for it; `status:
 "visually_reviewed_current_revision"` is the completion signal. Then render the
-same `deck_id` with `template: "forest-green"` (or the client's `template_path` via
+same `deck_id` with `template: "warm-coral"` (or the client's `template_path` via
 `examine_template` first; `template_path` is also accepted by `validate_deck_spec` and `explain_deck_spec` (with `base_dir`) and by `plan_deck`, `recommend_visual` and `list_slide_kinds` (resolved against the server's working directory), so a file is measured before it is rendered): the response forks a new `deck_id`; look at every
 slide again — titles that fit on one template wrap on another, and chrome that
 fit may truncate. Do not restyle content for the second template; fix the
-spec so it holds on both. `validate_deck_spec(deck_id, templates: ["forest-green",
-"modern-template"])` (or `["all"]`) measures the stored spec on several
+spec so it holds on both. `validate_deck_spec(deck_id, templates: ["midnight-blue",
+"warm-coral"])` (or `["all"]`) measures the stored spec on several
 templates in one call and returns `template_results[] {template, ok,
 summary, findings}` — run it before the second render so the budget breaks
 are known in advance.
