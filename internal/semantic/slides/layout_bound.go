@@ -941,6 +941,8 @@ func foldMissingSlots(l KindLayout, kind string, fields []slotField) ([]slotFiel
 		f.foldKPI()
 	case "title":
 		f.foldTitle()
+	case "team":
+		f.foldMemberRoles()
 	case "image_case":
 		f.foldImageCase()
 	case "executive_summary":
@@ -1001,6 +1003,30 @@ func (f *slotFolder) foldIntoLead(src, dst string) {
 	if c := f.at(src); c >= 0 && !f.l.hasSlot(src) && f.at(dst) >= 0 {
 		f.appendTo(c, f.at(dst))
 		f.folded = append(f.folded, src)
+	}
+}
+
+// foldMemberRoles puts a member's role on the first line of the member's bio
+// on an implicit layout that has a name box and a text box per person but none
+// for the role (a name bar over a bio, the shape of most designer team pages):
+// the role is kept, set over the text it describes, not dropped or refused.
+func (f *slotFolder) foldMemberRoles() {
+	if !f.l.Implicit {
+		return // an author's hinted layout keeps the near-miss warning
+	}
+	for n := 1; n <= len(f.fields); n++ {
+		p := "member_" + strconv.Itoa(n)
+		role := f.at(p + ".role")
+		if role < 0 || f.l.hasSlot(p+".role") {
+			continue
+		}
+		bio := f.at(p + ".bio")
+		if bio < 0 || !f.l.hasSlot(p+".bio") {
+			continue
+		}
+		f.fields[bio].Text = strings.TrimSpace(f.fields[role].Text + "\n" + f.fields[bio].Text)
+		f.into(role, f.at(p+".bio"))
+		f.folded = append(f.folded, "role")
 	}
 }
 

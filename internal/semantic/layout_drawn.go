@@ -35,7 +35,7 @@ const (
 // string is why not, "" when it can.
 func drawableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) (bool, string) {
 	s := shapeOf(lm)
-	if why := coverageReason(lm, s); why != "" {
+	if why := coverageReason(s); why != "" {
 		return false, why
 	}
 	if len(s.bodies)+s.badges == 0 {
@@ -53,7 +53,7 @@ func drawableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) 
 // message blamed a picture, chart or table on layouts that hold none: a
 // layout with no placeholders at all, or no title, was refused for a "picture
 // placeholder" it did not have.
-func coverageReason(lm *types.LayoutMetadata, s implicitShape) string {
+func coverageReason(s implicitShape) string {
 	switch {
 	case s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0:
 		return "the layout has no placeholders: its text and artwork are fixed on the layout, so the slide's words have nowhere to go (layout_page takes it as it is)"

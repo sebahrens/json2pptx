@@ -89,7 +89,7 @@ func stepRow(bodies []types.PlaceholderInfo) []types.PlaceholderInfo {
 // placeholders make: plain_list (and pillars) on heading-over-text groups,
 // process on a row of step boxes. The pictures of an icon row stay unfilled:
 // the slide does not emit them, so the layout's own art shows.
-func groupBindings(lm *types.LayoutMetadata, s implicitShape, base slides.KindLayout) []kindBinding {
+func groupBindings(s implicitShape, base slides.KindLayout) []kindBinding {
 	var out []kindBinding
 	if groups := headedGroups(s.bodies); len(groups) >= 2 && s.image+s.chart+s.table == 0 {
 		var list, pillars [][2]any

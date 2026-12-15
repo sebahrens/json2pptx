@@ -473,6 +473,12 @@ func isChromePlaceholder(ph types.PlaceholderInfo, layout *types.LayoutMetadata)
 	return false
 }
 
+// isBlankByName reports a layout whose name says it is blank, so a closing
+// word in it ("Blank - end") does not make it a closing page.
+func isBlankByName(layout *types.LayoutMetadata) bool {
+	return vocabOf(layout).Match(layoutvocab.RoleBlank, layout.Name)
+}
+
 // isBlankTitleByName checks if a layout name suggests a blank+title variant.
 // Matches names containing "blank" (e.g., "Blank", "Blank + Title", "Blank Layout").
 // Also matches synthesized blank-title layouts ("Blank + Title").
@@ -617,6 +623,15 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 
 	hasUsableBody := counts.usableBody > 0
 
+	// Closing by name beats blank: a "Thank You Slide" the designer drew as
+	// artwork alone (no placeholder) is still the template's closing page, and
+	// the template must not be reported as having none
+	// (go-slide-creator-qcknr). Resolution that needs a text box to carry the
+	// closing's title (layout.HasHeadingSlot) still skips such a layout.
+	if (tagsSet["closing"] || tagsSet["thank-you"]) && !isBlankByName(layout) {
+		return CanonicalRoleClosing, signature, 0.9
+	}
+
 	// Blank: no placeholder beyond date / footer / slide-number chrome, or a
 	// layout declared type="blank". Highest possible structural confidence.
 	if isBlankCanvas(layout) {
@@ -664,6 +679,14 @@ func ClassifyCanonicalRole(layout *types.LayoutMetadata) (canonicalRole, signatu
 		if counts.subtitle > 0 {
 			return CanonicalRoleTitleSlide, signature, 0.95
 		}
+		return CanonicalRoleTitleSlide, signature, 0.85
+	}
+
+	// A cover that carries a text box besides its title (a byline strip, a
+	// date line) is no Title Slide by the strict fingerprint above, but is one
+	// by its type or name: "Title Slide" layouts of a designer template, whatever
+	// their colour (go-slide-creator-qcknr).
+	if isCoverLayout(layout, counts) {
 		return CanonicalRoleTitleSlide, signature, 0.85
 	}
 

@@ -25,20 +25,38 @@ func coverFamily(kind SlideKind) bool {
 	return kind == KindTitle || kind == KindSection || kind == KindClosing
 }
 
+// coverTextSlide reports a cover-family slide made of text only (a title and
+// its subtitle, byline or asks): it moves to a named layout like a plain page of
+// text, whatever placeholders it fills (textPageSlide admits only title and
+// body, and a cover's subtitle goes to the layout's subtitle or body box).
+func coverTextSlide(sl *deckinput.SlideInput, kind SlideKind) bool {
+	if !coverFamily(kind) || sl.Pattern != nil || sl.ShapeGrid != nil || sl.Compose != nil || sl.Stencil != nil || len(sl.Content) == 0 {
+		return false
+	}
+	for _, c := range sl.Content {
+		switch c.Type {
+		case "text", "bullets":
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 // coverHostable reports whether a cover-family slide can sit on the layout, and
 // why not when it cannot: no title placeholder, a chart or table in the way, or
 // a headline that does not fit the title frame at the layout's own size and its
 // autofit floor. Picture placeholders are not in the way: the slide does not
 // emit the ones it leaves empty (the layout's artwork stays).
-func coverHostable(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, sl *deckinput.SlideInput) (bool, string) {
+func coverHostable(lm *types.LayoutMetadata, sl *deckinput.SlideInput) (bool, string) {
 	s := shapeOf(lm)
 	switch {
 	case s.title == 0 && s.image+s.chart+s.table+s.other+len(s.bodies)+s.badges == 0:
-		return false, coverageReason(lm, s)
+		return false, coverageReason(s)
 	case s.title == 0:
 		return false, "the layout has no title placeholder to carry the headline"
 	case s.title > 1:
-		return false, coverageReason(lm, s)
+		return false, coverageReason(s)
 	case s.chart+s.table > 0:
 		return false, "the layout holds a chart or table placeholder, which a cover does not fill"
 	}

@@ -260,7 +260,7 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add
 			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
 			Variant: variantName(lm) || secondary, Implicit: true,
 		}
-		for _, gb := range groupBindings(lm, s, base) {
+		for _, gb := range groupBindings(s, base) {
 			add(gb.kind, gb.layout)
 		}
 	}
@@ -726,7 +726,7 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		name, _ := si.Body[field].(string)
 		name = strings.TrimSpace(name)
 		sl := &input.Slides[i]
-		if name == "" || !(drawnSlide(sl) || textPageSlide(sl)) || layout.IsCanonicalName(strings.ToLower(name)) {
+		if name == "" || !(drawnSlide(sl) || textPageSlide(sl) || coverTextSlide(sl, si.Kind)) || layout.IsCanonicalName(strings.ToLower(name)) {
 			continue
 		}
 		lm := namedLayoutPreferPrimary(analysis, name)
@@ -812,7 +812,7 @@ func layoutsThatCanHost(d diagnostics.Diagnostic, ir *DeckIR, i int, input *deck
 	kind := string(si.Kind)
 	name, _ := si.Body["layout"].(string)
 	var fits []string
-	if sl := &input.Slides[i]; drawnSlide(sl) || textPageSlide(sl) {
+	if sl := &input.Slides[i]; drawnSlide(sl) || textPageSlide(sl) || coverTextSlide(sl, si.Kind) {
 		fits = drawnLayoutNames(analysis, "")
 		if len(fits) > drawnFitNamed {
 			fits = fits[:drawnFitNamed]
@@ -1033,7 +1033,7 @@ func ruleCrosses(rules []types.DecorRegion, y int64) bool {
 // or text slide by the content zone it is drawn in (drawableLayout).
 func hostableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, kind SlideKind, sl *deckinput.SlideInput) (bool, string) {
 	if coverFamily(kind) {
-		return coverHostable(lm, analysis, sl)
+		return coverHostable(lm, sl)
 	}
 	return drawableLayout(lm, analysis)
 }
