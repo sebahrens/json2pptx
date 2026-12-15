@@ -368,6 +368,15 @@ func (ctx *singlePassContext) processTableContent(slideNum, contentIdx int, item
 		ctx.fitFindings = append(ctx.fitFindings, result.Findings[i])
 	}
 
+	// A style ink the engine had to replace is a contrast autofix like any
+	// other: contrast_autofixed names the table and the role.
+	for _, sw := range result.ContrastSwaps {
+		role := sw.Path
+		sw.SlideIndex, sw.Path = slideNum-1, slidepath.ContentIndex(slideNum-1, contentIdx)
+		sw.Source = tableStyleSwapSource + " " + role
+		ctx.contrastSwaps = append(ctx.contrastSwaps, sw)
+	}
+
 	// Track the resolved style GUID so writeOutput can synthesize a
 	// populated ppt/tableStyles.xml. Without this, the template's stub
 	// <a:tblStyleLst def="{GUID}"/> ships unchanged and strict OOXML readers

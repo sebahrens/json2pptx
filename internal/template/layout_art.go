@@ -445,10 +445,14 @@ func (w *artWalker) addPicture(pic artPicXML, tf artAffine) {
 		return
 	}
 	fx, fy, fcx, fcy := tf.rect(x.canvasXfrmXML)
-	p := artPaint{x: fx, y: fy, cx: fcx, cy: fcy, covering: w.inSlideGroup, part: w.part}
+	// A picture drawn straight into the layout that spans the slide is the
+	// slide's artwork like one inside a slide-sized group (go-slide-creator-xznqg).
+	tolW, tolH := w.slideW*fullBleedTolerance, w.slideH*fullBleedTolerance
+	spans := fx <= tolW && fy <= tolH && fx+fcx >= w.slideW-tolW && fy+fcy >= w.slideH-tolH
+	p := artPaint{x: fx, y: fy, cx: fcx, cy: fcy, covering: w.inSlideGroup || spans, part: w.part}
 	w.pictureFill(pic.BlipFill.Inner, &p)
 	notRect := pic.SpPr.Cust != nil || (pic.SpPr.Geom != nil && pic.SpPr.Geom.Prst != "rect")
-	if x.Rot != 0 || notRect || artPictureUnmodelledRE.Match(pic.BlipFill.Inner) {
+	if x.Rot != 0 || notRect || artPictureUnmodelledRE.Match(artOpaqueAlphaRE.ReplaceAll(pic.BlipFill.Inner, nil)) {
 		p.kind = artUnknown
 	}
 	w.add(p)
@@ -470,6 +474,9 @@ var (
 	artPtRE      = regexp.MustCompile(`<a:pt x="(-?\d+)" y="(-?\d+)"`)
 	artCmdRE     = regexp.MustCompile(`<a:(moveTo|lnTo|close|cubicBezTo|quadBezTo|arcTo)\b`)
 	artLinRE     = regexp.MustCompile(`<a:lin\b[^>]*\bang="(-?\d+)"`)
+	// <a:alphaModFix/> with no amount (or the full amount) leaves the picture
+	// fully opaque; Google Slides exports write it on every picture.
+	artOpaqueAlphaRE = regexp.MustCompile(`<a:alphaModFix\b(?:\s+amt="100000")?\s*/>`)
 	// A picture painted through a tile, or made see-through, is not read.
 	artPictureUnmodelledRE = regexp.MustCompile(`<a:(tile|alphaModFix|alphaMod|alphaBiLevel|alphaCeiling|alphaFloor|alphaInv|alphaOutset|alphaRepl)\b`)
 )

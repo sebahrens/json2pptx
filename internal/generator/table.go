@@ -82,12 +82,16 @@ type TableRenderConfig struct {
 
 // TableRenderResult contains the generated table XML.
 type TableRenderResult struct {
-	XML             string                // Complete graphicFrame XML
-	Width           int64                 // Actual width used (EMUs)
-	Height          int64                 // Actual height used (EMUs)
-	OffsetY         int64                 // Distance of the frame below Bounds.Y (a grown table sits at the optical centre)
-	Findings        []patterns.FitFinding // Render-time fit findings (truncation, scaling)
-	ResolvedStyleID string                // The post-resolution table style GUID written into <a:tableStyleId>, empty if no style was applied
+	XML      string                // Complete graphicFrame XML
+	Width    int64                 // Actual width used (EMUs)
+	Height   int64                 // Actual height used (EMUs)
+	OffsetY  int64                 // Distance of the frame below Bounds.Y (a grown table sits at the optical centre)
+	Findings []patterns.FitFinding // Render-time fit findings (truncation, scaling)
+	// ContrastSwaps are the table style inks replaced because they cannot be
+	// read on the style's fills; Path holds the role (header, totals, body) until
+	// the caller stamps the table's location.
+	ContrastSwaps   []ContrastSwap
+	ResolvedStyleID string // The post-resolution table style GUID written into <a:tableStyleId>, empty if no style was applied
 }
 
 const (
@@ -203,6 +207,7 @@ func GenerateTableXML(table *types.TableSpec, config TableRenderConfig) (*TableR
 		Height:          totalHeight,
 		OffsetY:         offsetY,
 		Findings:        findings,
+		ContrastSwaps:   config.contrastSink.swaps,
 		ResolvedStyleID: emittedTableStyleID(config.Style.StyleID),
 	}, nil
 }

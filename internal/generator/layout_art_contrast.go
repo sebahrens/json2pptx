@@ -47,7 +47,7 @@ func (ctx *singlePassContext) layoutArtForLayout(layoutID string) *template.Layo
 // shape whose frame lies on layout artwork the page colour does not describe:
 // the shape is judged against the artwork's mean colour. Placeholders are the
 // template's own text on its own artwork and are left alone.
-func (ctx *singlePassContext) judgeTextOverLayoutArt(slide *slideXML, layoutID string, excluded map[int]bool, judged map[int]svggen.Color) {
+func (ctx *singlePassContext) judgeTextOverLayoutArt(slide *slideXML, layoutID string, slideNum int, excluded map[int]bool, judged map[int]svggen.Color) {
 	art := ctx.layoutArtForLayout(layoutID)
 	if art == nil {
 		return
@@ -56,7 +56,14 @@ func (ctx *singlePassContext) judgeTextOverLayoutArt(slide *slideXML, layoutID s
 	colors := ctx.themeForLayout(layoutID).colors
 	for i := range shapes {
 		shape := &shapes[i]
-		if excluded[i] || shape.NonVisualProperties.NvPr.Placeholder != nil || shape.ShapeProperties.Transform == nil || !shapeHasText(shape) {
+		if excluded[i] || !shapeHasText(shape) {
+			continue
+		}
+		if shape.NonVisualProperties.NvPr.Placeholder != nil {
+			ctx.judgePlaceholderOverArt(art, shape, i, layoutID, slideNum, colors, excluded, judged)
+			continue
+		}
+		if shape.ShapeProperties.Transform == nil {
 			continue
 		}
 		t := shape.ShapeProperties.Transform
@@ -67,6 +74,44 @@ func (ctx *singlePassContext) judgeTextOverLayoutArt(slide *slideXML, layoutID s
 		judged[i] = tone.Mean
 		excluded[i] = true
 	}
+}
+
+// judgePlaceholderOverArt judges a placeholder's own text against the layout
+// artwork under its frame instead of the page colour, which a layout that
+// draws a photo behind its title does not describe (go-slide-creator-xznqg):
+// white-on-sky is legible, and was recoloured grey because the frame was
+// measured against white. The ink the template chose is kept when it reads
+// across the artwork and repaired against it when it does not; a frame whose
+// artwork no ink reads across is left alone, never judged against the page.
+func (ctx *singlePassContext) judgePlaceholderOverArt(art *template.LayoutArt, shape *shapeXML, index int, layoutID string, slideNum int, colors []types.ThemeColor, excluded map[int]bool, judged map[int]svggen.Color) {
+	b := getPlaceholderBounds(shape, nil)
+	if b.Width <= 0 || b.Height <= 0 {
+		if layout := ctx.profile.Layout(layoutID); layout != nil {
+			name := shape.NonVisualProperties.ConnectionNonVisual.Name
+			for _, m := range layout.Placeholders {
+				if m.ID == name {
+					b = m.Bounds
+					break
+				}
+			}
+		}
+	}
+	tone, ok := art.ToneUnder(b.X, b.Y, b.Width, b.Height)
+	if !ok {
+		return
+	}
+	excluded[index] = true
+	if !artToneReadable(tone, colors) {
+		return
+	}
+	judged[index] = tone.Mean
+	if ctx.pictureInk == nil {
+		ctx.pictureInk = map[int]map[int]*inkRegion{}
+	}
+	if ctx.pictureInk[slideNum] == nil {
+		ctx.pictureInk[slideNum] = map[int]*inkRegion{}
+	}
+	ctx.pictureInk[slideNum][index] = &inkRegion{imageRegion: imageRegion{Mean: tone.Mean, DarkLum: tone.DarkLum, LightLum: tone.LightLum}, templateOwn: true}
 }
 
 // fixGridTextOverLayoutArt repairs the text of shape-grid cells that have no

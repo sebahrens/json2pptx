@@ -201,7 +201,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 	// Skip when the slide opts out via contrast_check: false.
 	if input.slideSpec.ContrastCheck == nil || *input.slideSpec.ContrastCheck {
 		imageExclusions, imageJudged := ctx.nativeImageContrastExclusions(slide, input.slideSpec, input.slideIndex, layoutTheme.colors)
-		ctx.judgeTextOverLayoutArt(slide, input.slideSpec.LayoutID, imageExclusions, imageJudged)
+		ctx.judgeTextOverLayoutArt(slide, input.slideSpec.LayoutID, input.slideIndex+ctx.calculateStartingSlideNum(), imageExclusions, imageJudged)
 		// A slide that sets its own background — a dark statement fill, or a
 		// scrim over a photo — decides what its text sits on; the layout's fill
 		// is underneath it and not what the audience sees

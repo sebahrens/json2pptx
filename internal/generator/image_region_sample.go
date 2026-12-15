@@ -125,7 +125,17 @@ const scrimReadMargin = 0.3
 type inkRegion struct {
 	imageRegion
 	margin float64
+	// templateOwn marks a placeholder's text over the layout's own artwork: the
+	// template chose that ink for that picture, so it is kept while it is
+	// legible against the artwork's mean (artInkTolerance of the bar) instead of
+	// having to clear the bar across every pixel (go-slide-creator-xznqg).
+	templateOwn bool
 }
+
+// artInkTolerance is the share of the WCAG bar the template's own ink over its
+// own artwork must still reach: white on a mid-tone photo at 2.99 against a 3.0
+// bar is the design, not a defect.
+const artInkTolerance = 0.9
 
 // reads reports whether one ink reads across the whole region.
 func (r *inkRegion) reads(ink svggen.Color) bool {

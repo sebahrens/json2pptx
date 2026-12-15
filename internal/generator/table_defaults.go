@@ -312,13 +312,13 @@ const styleInkFloor = 3.0
 // styleInkFloor against the style's header fill. It returns "" (defer to the style) when the style's colours are
 // unknown, are not plain scheme colours, or already contrast.
 func templateHeaderTextOverride(config TableRenderConfig) string {
-	return styleTextOverride(config, config.styleHeaderFill, config.styleHeaderText)
+	return styleTextOverride(config, "header", config.styleHeaderFill, config.styleHeaderText)
 }
 
 // templateTotalTextOverride is templateHeaderTextOverride for the style's
 // totals row (lastRow), which draws the same light text on an accent fill.
 func templateTotalTextOverride(config TableRenderConfig) string {
-	return styleTextOverride(config, config.styleTotalFill, config.styleTotalText)
+	return styleTextOverride(config, "totals", config.styleTotalFill, config.styleTotalText)
 }
 
 // templateBodyTextOverride returns an explicit body text colour when the
@@ -330,13 +330,19 @@ func templateBodyTextOverride(config TableRenderConfig) string {
 		return ""
 	}
 	colors, colorMap := config.Theme.Colors, config.Theme.ColorMap
-	ink, err := svggen.ParseColor(resolveSchemeColorMapped(config.styleBodyText, colorMap, colors))
+	inkHex := config.styleBodyText
+	if !strings.HasPrefix(inkHex, "#") {
+		inkHex = resolveSchemeColorMapped(inkHex, colorMap, colors)
+	}
+	ink, err := svggen.ParseColor(inkHex)
 	if err != nil {
 		return ""
 	}
 	page := canvasOf(resolveSchemeColorMapped("bg1", colorMap, colors))
 	var fills []svggen.Color
 	failing := false
+	worstFill := svggen.Color{}
+	worstRatio := 1000.0
 	for _, block := range config.styleBodyFills {
 		fake := []byte(block)
 		hex := ""
@@ -350,8 +356,11 @@ func templateBodyTextOverride(config TableRenderConfig) string {
 			return ""
 		}
 		fills = append(fills, fill)
-		if ink.ContrastWith(fill) < styleInkFloor {
+		if r := ink.ContrastWith(fill); r < styleInkFloor {
 			failing = true
+			if r < worstRatio {
+				worstRatio, worstFill = r, fill
+			}
 		}
 	}
 	if !failing {
@@ -370,13 +379,14 @@ func templateBodyTextOverride(config TableRenderConfig) string {
 			best, bestMin = cand, worst
 		}
 	}
+	config.contrastSink.noteStyleSwap("body", ink, best.Color, worstFill)
 	if best.Scheme != "" {
 		return `<a:solidFill><a:schemeClr val="` + best.Scheme + `"/></a:solidFill>`
 	}
 	return `<a:solidFill><a:srgbClr val="` + strings.TrimPrefix(best.Hex, "#") + `"/></a:solidFill>`
 }
 
-func styleTextOverride(config TableRenderConfig, fillRef, textRef string) string {
+func styleTextOverride(config TableRenderConfig, role, fillRef, textRef string) string {
 	if config.Theme == nil || fillRef == "" || textRef == "" {
 		return ""
 	}
@@ -396,10 +406,12 @@ func styleTextOverride(config TableRenderConfig, fillRef, textRef string) string
 	if c, ok := headerFillColor("lt1", config.Theme); ok {
 		white = c
 	}
+	repl, replXML := black, `<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`
 	if fill.ContrastWith(white) >= fill.ContrastWith(black) {
-		return `<a:solidFill><a:schemeClr val="lt1"/></a:solidFill>`
+		repl, replXML = white, `<a:solidFill><a:schemeClr val="lt1"/></a:solidFill>`
 	}
-	return `<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>`
+	config.contrastSink.noteStyleSwap(role, text, repl, fill)
+	return replXML
 }
 
 // headerFillColor resolves a header_background value (hex or scheme name)
