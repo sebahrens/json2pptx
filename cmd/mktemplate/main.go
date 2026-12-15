@@ -103,6 +103,7 @@ var deterministicTime = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 func main() {
 	nameFlag := flag.String("name", "", "Template name to generate (e.g. midnight-blue)")
 	allFlag := flag.Bool("all", false, "Generate all templates")
+	designerFlag := flag.Bool("designer", false, "Generate the designer-grade templates (studio-rail, atlas-multimaster, harbor-artwork) into -outdir")
 	outFlag := flag.String("out", "", "Output file path (for single template)")
 	outdirFlag := flag.String("outdir", "templates", "Output directory (for -all)")
 	variantFlag := flag.String("variant", "", "Portability variant for -name: 4x3, 21x9, two-master, side-logo")
@@ -116,13 +117,17 @@ func main() {
 		return
 	}
 
-	if !*allFlag && *nameFlag == "" {
+	if !*allFlag && !*designerFlag && *nameFlag == "" {
 		fmt.Println("Available templates:")
 		for _, t := range templates {
 			fmt.Printf("  %-20s %s\n", t.Name, t.Description)
 		}
+		for _, d := range designerTemplates() {
+			fmt.Printf("  %-20s %s\n", d.Base.Name, d.Base.Description)
+		}
 		fmt.Println("\nUsage: mktemplate -name <name> -out <path>")
 		fmt.Println("       mktemplate -all -outdir <dir>")
+		fmt.Println("       mktemplate -designer -outdir <dir>")
 		os.Exit(0)
 	}
 
@@ -134,6 +139,29 @@ func main() {
 			}
 			fmt.Printf("Generated: %s\n", outPath)
 		}
+		return
+	}
+
+	if *designerFlag {
+		for _, d := range designerTemplates() {
+			outPath := filepath.Join(*outdirFlag, d.Base.Name+".pptx")
+			if err := generateDesigner(d, outPath); err != nil {
+				log.Fatalf("Error generating %s: %v", d.Base.Name, err)
+			}
+			fmt.Printf("Generated: %s\n", outPath)
+		}
+		return
+	}
+
+	if d, ok := findDesigner(*nameFlag); ok {
+		outPath := *outFlag
+		if outPath == "" {
+			outPath = d.Base.Name + ".pptx"
+		}
+		if err := generateDesigner(d, outPath); err != nil {
+			log.Fatalf("Error: %v", err)
+		}
+		fmt.Printf("Generated: %s\n", outPath)
 		return
 	}
 

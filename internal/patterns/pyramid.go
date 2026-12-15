@@ -179,7 +179,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 	// it — widths grow linearly top→bottom and the bottom tier spans the full
 	// grid. The top tier keeps pyramidTopWidthPct of the width regardless of
 	// tier count.
-	cols := pyramidColumns(n)
+	cols := pyramidColumnsFor(n, pyramidApexWidthPct(ctx, vals.Tiers, bodySize))
 	colsJSON, _ := json.Marshal(cols)
 	adj := pyramidTrapezoidAdj(ctx, n, cols[0])
 	// Tiers are not peers to the grid's growth (each is a different width), so
@@ -271,7 +271,7 @@ func pyramidTierSize(ctx ExpandContext, tiers []string, cols []float64, written 
 		}
 		fits := true
 		for i, tier := range tiers {
-			span := pyramidTopWidthPct + 2*float64(i)*cols[0]
+			span := cols[n-1] + 2*float64(i)*cols[0]
 			// The slanted sides take about one side column off the text; the
 			// band's own text margins are the row's padding.
 			textW := areaW * (span - cols[0]) / 100 * pyramidTierWidthShare
@@ -296,8 +296,12 @@ const (
 	// pyramidTierWidthShare keeps a label off the slanted edges of its tier:
 	// the trapezoid text rectangle is narrower than the band.
 	pyramidTierWidthShare = 0.92
-	// pyramidTopWidthPct is the share of the grid width the top tier spans.
+	// pyramidTopWidthPct is the share of the grid width the top tier spans;
+	// pyramidApexMaxPct the widest the apex is drawn to hold its label in
+	// pyramidApexLines lines.
 	pyramidTopWidthPct = 40.0
+	pyramidApexMaxPct  = 60.0
+	pyramidApexLines   = 2
 	// pyramidColGapPt is a hairline column gap: the pyramid's side columns
 	// are purely geometric, so real gaps would only distort the tier widths.
 	pyramidColGapPt = 0.01
@@ -306,20 +310,49 @@ const (
 )
 
 // pyramidColumns returns the 2n-1 column percentages for an n-tier pyramid.
-func pyramidColumns(n int) []float64 {
+func pyramidColumns(n int) []float64 { return pyramidColumnsFor(n, pyramidTopWidthPct) }
+
+// pyramidColumnsFor is pyramidColumns for an apex spanning top percent of the
+// width.
+func pyramidColumnsFor(n int, top float64) []float64 {
 	if n <= 1 {
 		return []float64{100}
 	}
-	side := (100 - pyramidTopWidthPct) / float64(2*(n-1))
+	side := (100 - top) / float64(2*(n-1))
 	var cols []float64
 	for k := 0; k < n-1; k++ {
 		cols = append(cols, side)
 	}
-	cols = append(cols, pyramidTopWidthPct)
+	cols = append(cols, top)
 	for k := 0; k < n-1; k++ {
 		cols = append(cols, side)
 	}
 	return cols
+}
+
+// pyramidApexWidthPct is the share of the width the apex spans: the default,
+// widened until its label sets in two lines at the written size. A narrow apex
+// kept its label in a few words per line, which the writer then shrank to the
+// smallest tier text on the slide (go-slide-creator-6u6ht); the tiers below
+// stay one side column wider each, so the shape is shallower, not different.
+func pyramidApexWidthPct(ctx ExpandContext, tiers []string, size float64) float64 {
+	w, _ := expandContentSize(ctx)
+	n := len(tiers)
+	if w <= 0 || n < 3 {
+		return pyramidTopWidthPct
+	}
+	areaW := float64(w) / types.EMUPerPoint
+	for top := pyramidTopWidthPct; top < pyramidApexMaxPct; top += 2 {
+		side := (100 - top) / float64(2*(n-1))
+		textW := areaW * (top - side) / 100 * pyramidTierWidthShare
+		if textW-2*defaultShapeInsetLRPt <= 0 {
+			continue
+		}
+		if sizedTextHeightPt(ctx.Theme.BodyFont, textW-2*defaultShapeInsetLRPt, textParagraph{text: tiers[0], size: size, bold: true}) <= pyramidApexLines*size*1.25 {
+			return top
+		}
+	}
+	return pyramidApexMaxPct
 }
 
 // pyramidTrapezoidAdj returns the trapezoid "adj" value that makes each

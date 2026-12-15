@@ -81,7 +81,7 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 		regionsStackBoundsHook(bounds)
 	}
 	textRows, visualRows, pctBase, total, ok := classifyStackRows(grid)
-	if !ok || len(textRows) == 0 || len(visualRows) == 0 {
+	if !ok || len(textRows) == 0 || len(visualRows) == 0 && len(textRows) != len(grid.Rows) {
 		return
 	}
 
@@ -99,6 +99,10 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 	}
 	texts, desired, desiredSum, ok := measureStackTexts(grid, textRows, widthPt, availPt, pctBase, float64(bounds.CX))
 	if !ok {
+		return
+	}
+	if len(visualRows) == 0 {
+		splitTextOnlyStack(grid, textRows, texts, availPt, pctBase, total)
 		return
 	}
 	visualMin, ok := stackVisualMin(grid, visualRows, pctBase, availPt)
@@ -125,6 +129,37 @@ func rebalanceRegionsStack(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandC
 		applyStackShares(grid, textRows, visualRows, desired)
 	}
 	balanceStackSlack(grid, bounds, k, textRows, visualRows, texts)
+}
+
+// regionsStackTextFloorPct is the least share of a text-only stack a row keeps
+// whatever its text measures, so a one-line region does not collapse.
+const regionsStackTextFloorPct = 12.0
+
+// splitTextOnlyStack splits a stack of text regions alone by what each text
+// measures (go-slide-creator-6u6ht). Equal shares left a short region's
+// share empty and a long one's text shrunk to fit: three rows of bullets were
+// written at 66%, 68% and 76% with a band of air under each heading. Each row
+// takes its measured need, and the slack (or the squeeze) is shared in
+// proportion to it, so a text grows into free height before any shrinks and
+// every row is filled to the same degree: peers then read at one size.
+func splitTextOnlyStack(grid *jsonschema.ShapeGridInput, textRows []int, texts []regionTextMeasure, availPt, pctBase, total float64) {
+	needs := make([]float64, len(texts))
+	sum := 0.0
+	for n, m := range texts {
+		needs[n] = m.needPt + regionsStackTextSlackPt
+		sum += needs[n]
+	}
+	if sum <= 0 || availPt <= 0 {
+		return
+	}
+	shares := make([]float64, len(texts))
+	for n := range needs {
+		shares[n] = math.Max(needs[n]/sum*total, regionsStackTextFloorPct*total/pctBase)
+	}
+	scale := total / composeSharesSum(shares)
+	for n, i := range textRows {
+		grid.Rows[i].Height = math.Floor(shares[n]*scale*10) / 10
+	}
 }
 
 // isRegionsStack reports whether grid is a regions stack of at least two rows

@@ -42,12 +42,12 @@ func darkProbeParts(t *testing.T, pptx string) map[string]string {
 
 // The dark-page colour rules (go-slide-creator-0q0io) must leave every shipped
 // template byte-identical: the probe deck (one slide of each of the 57 kinds)
-// is rendered on each of the nine embedded templates with the rules off
+// is rendered on each of the twelve embedded templates with the rules off
 // (JSON2PPTX_DARK_PAGE=off) and on, and every slide part must match.
 func TestDarkPageRulesLeaveShippedTemplatesByteIdentical(t *testing.T) {
 	entries, err := fs.Glob(templates.Embedded, "*.pptx")
-	if err != nil || len(entries) != 9 {
-		t.Fatalf("want the nine embedded templates, got %v (%v)", entries, err)
+	if err != nil || len(entries) != 12 {
+		t.Fatalf("want the twelve embedded templates, got %v (%v)", entries, err)
 	}
 	spec, err := filepath.Abs("testdata/dark_page_probe.yaml")
 	if err != nil {
@@ -56,6 +56,13 @@ func TestDarkPageRulesLeaveShippedTemplatesByteIdentical(t *testing.T) {
 	for _, e := range entries {
 		name := strings.TrimSuffix(e, ".pptx")
 		t.Run(name, func(t *testing.T) {
+			// The designer-grade synthetic templates carry dark masters, which
+			// is what the dark-page rules exist for: their slide parts are
+			// meant to differ with the rules on (go-slide-creator-ot18w).
+			switch name {
+			case "studio-rail", "atlas-multimaster", "harbor-artwork":
+				t.Skip("carries a dark master; the byte-identity claim is for light-master templates")
+			}
 			t.Parallel()
 			render := func(env string) (map[string]string, string, int) {
 				out := filepath.Join(t.TempDir(), "r.pptx")

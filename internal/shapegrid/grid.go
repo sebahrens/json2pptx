@@ -487,6 +487,7 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 	}
 	grid.Peers.shareBodySizes(cells)
 	shareRowAutofitScale(cells)
+	holdPeerShrink(cells)
 }
 
 // appendLayers resolves cell's layers into fitted, the rectangle the cell's own

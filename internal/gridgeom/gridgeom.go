@@ -1229,18 +1229,19 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 func ResolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeight int64) *virtualLayoutResult {
 	// Priority 1 & 2: find blank or blank-title layout with title placeholder
 	var blankLayout, blankTitleLayout *types.LayoutMetadata
+	onPrimary := types.DeckPrimaryTest(layouts)
 	for i := range layouts {
 		switch template.EffectiveCanonicalType(&layouts[i]) {
 		case types.CanonicalLayoutBlankTitle:
 			// The plainest canvas wins; among equals the last one, as before.
-			if blankTitleLayout == nil || layouts[i].CanvasUnfitness() <= blankTitleLayout.CanvasUnfitness() {
+			if betterBaseLayout(&layouts[i], blankTitleLayout, onPrimary) {
 				blankTitleLayout = &layouts[i]
 			}
 		case types.CanonicalLayoutBlank:
 			// Check if it has a title placeholder
 			for _, ph := range layouts[i].Placeholders {
 				if ph.Type == types.PlaceholderTitle {
-					if blankLayout == nil || layouts[i].CanvasUnfitness() <= blankLayout.CanvasUnfitness() {
+					if betterBaseLayout(&layouts[i], blankLayout, onPrimary) {
 						blankLayout = &layouts[i]
 					}
 					break
@@ -1274,6 +1275,22 @@ func ResolveVirtualLayout(layouts []types.LayoutMetadata, slideWidth, slideHeigh
 	}
 
 	return nil
+}
+
+// betterBaseLayout reports whether cand replaces cur as the base layout: a
+// plainer canvas wins; among equally plain ones the template's primary master
+// wins over a companion master (a dark one's Title Only must not take over
+// the page of a light deck's blank slides), and otherwise the later layout
+// does, as before.
+func betterBaseLayout(cand, cur *types.LayoutMetadata, onPrimary func(types.LayoutMetadata) bool) bool {
+	if cur == nil {
+		return true
+	}
+	cu, bu := cand.CanvasUnfitness(), cur.CanvasUnfitness()
+	if cu != bu {
+		return cu < bu
+	}
+	return onPrimary(*cand) || !onPrimary(*cur)
 }
 
 // SlideChromeFrame resolves the layout-derived chrome frame (takeaway/source

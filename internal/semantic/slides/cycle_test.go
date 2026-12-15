@@ -348,7 +348,7 @@ func TestTextRegionBesideACycleIsCentred(t *testing.T) {
 		t.Errorf("a text region on its own is no longer top-anchored: %s", plain.cell.Shape.Text)
 	}
 	loop := map[string]any{"kind": "cycle", "phases": []any{"Plan", "Do", "Check", "Act"}}
-	if !hasRegionKind([]map[string]any{loop, text}, RegionCycle) || hasRegionKind([]map[string]any{text}, RegionCycle) {
-		t.Error("hasRegionKind misreads the regions")
+	if !hasRegionCycle([]map[string]any{loop, text}) || hasRegionCycle([]map[string]any{text}) {
+		t.Error("hasRegionCycle misreads the regions")
 	}
 }

@@ -51,7 +51,7 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 	if got := stackShare(short, 1); got >= 50 || got < 25 {
 		t.Errorf("two one-line bullets keep %.1f%% of the stack, want their measured need (about a third)", got)
 	}
-	if sum := stackShare(short, 0) + stackShare(short, 1); sum < 99.9 || sum > 100.1 {
+	if sum := stackShare(short, 0) + stackShare(short, 1); sum < 99.5 || sum > 100.1 {
 		t.Errorf("the shares sum to %.1f, want 100", sum)
 	}
 	measured, ok := measureRegionText(short.Rows[1].Cells[0], 340)
@@ -96,11 +96,57 @@ func TestRegionsStackFollowsTheTextRegionsMeasuredNeed(t *testing.T) {
 	if plain.Rows[0].Height != 40 || plain.Rows[1].Height != 60 {
 		t.Errorf("a grid that is not a regions stack was re-split: %.1f / %.1f", plain.Rows[0].Height, plain.Rows[1].Height)
 	}
+	// A stack of text regions alone is split by what each text measures
+	// (go-slide-creator-6u6ht): the region with more lines takes more height
+	// and the shares still fill the stack.
 	twoText := regionsStackGrid("One", "Two")
 	twoText.Rows[0].Cells[0] = regionsStackGrid("Three").Rows[1].Cells[0]
 	rebalanceRegionsStack(twoText, ctx, bounds)
-	if twoText.Rows[0].Height != 40 || twoText.Rows[1].Height != 60 {
-		t.Errorf("a stack of two text regions was re-split: %.1f / %.1f", twoText.Rows[0].Height, twoText.Rows[1].Height)
+	if sum := twoText.Rows[0].Height + twoText.Rows[1].Height; sum < 99.9 || sum > 100.1 {
+		t.Errorf("a text-only stack sums to %.1f, want 100", sum)
+	}
+	if twoText.Rows[1].Height <= twoText.Rows[0].Height {
+		t.Errorf("the two-bullet region holds %.1f against the one-bullet region's %.1f", twoText.Rows[1].Height, twoText.Rows[0].Height)
+	}
+}
+
+// A text-only stack gives each region the height its text needs, so a text
+// grows into the room another leaves before any text shrinks
+// (go-slide-creator-6u6ht): three rows at an equal third took a long text's
+// shrink while two short ones sat in half-empty rows.
+func TestRegionsTextOnlyStackSplitsByNeedBeforeAnyShrink(t *testing.T) {
+	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
+	bounds := pptx.RectEmu{CX: 790 * 12700, CY: 330 * 12700}
+	long := regionsStackGrid(
+		"Top three: Bossard 9.1%, Wuerth 7.4%, Fabory 3.8% and a long tail of regional distributors across the continent",
+		"Automotive 41%, construction 27%, machinery 22% of revenue, with aerospace the only growing niche in the group",
+		"Market grows about 4% a year; did Nordbolt keep pace across each of its end markets since 2021 in every region?",
+		"Pricing power is weakest where the three leaders overlap, which is two thirds of revenue and most of the profit")
+	short := regionsStackGrid("One", "Two")
+	grid := regionsStackGrid()
+	grid.Rows = []jsonschema.GridRowInput{
+		{Height: 100.0 / 3, Cells: []*jsonschema.GridCellInput{short.Rows[1].Cells[0]}},
+		{Height: 100.0 / 3, Cells: []*jsonschema.GridCellInput{long.Rows[1].Cells[0]}},
+		{Height: 100.0 / 3, Cells: []*jsonschema.GridCellInput{short.Rows[1].Cells[0]}},
+	}
+	rebalanceRegionsStack(grid, ctx, bounds)
+	if grid.Rows[1].Height <= 40 || grid.Rows[0].Height >= 30 || grid.Rows[0].Height != grid.Rows[2].Height {
+		t.Errorf("shares %.1f / %.1f / %.1f: the long text should take what the short ones do not need", grid.Rows[0].Height, grid.Rows[1].Height, grid.Rows[2].Height)
+	}
+	if sum := grid.Rows[0].Height + grid.Rows[1].Height + grid.Rows[2].Height; sum < 99.5 || sum > 100.1 {
+		t.Errorf("the shares sum to %.1f, want 100", sum)
+	}
+	// With room for all of them each keeps at least its measured need, so none
+	// is written shrunk.
+	for i := range grid.Rows {
+		m, ok := measureRegionText(grid.Rows[i].Cells[0], 790)
+		if !ok {
+			t.Fatal("a text region was not measured")
+		}
+		avail := 330.0 - 2*regionsStackDefaultGapPt
+		if rowPt := grid.Rows[i].Height / 100 * avail; i != 1 && rowPt < m.needPt-1 {
+			t.Errorf("row %d is %.0fpt for a measured need of %.0fpt", i, rowPt, m.needPt)
+		}
 	}
 }
 

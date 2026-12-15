@@ -674,6 +674,9 @@ The content types, chart types, diagram types, and named patterns are summarized
 | `midnight-blue` | Professional dark blue theme |
 | `modern-template` | Modern layout with contemporary styling |
 | `warm-coral` | Warm coral accent theme |
+| `studio-rail` | Designer-grade synthetic: left-rail titles, dark companion master, rotated slide number (37 layouts) |
+| `atlas-multimaster` | Designer-grade synthetic: four masters (paper, ink, signal, slate), 52 layouts |
+| `harbor-artwork` | Designer-grade synthetic: layout-borne corner and edge artwork, light and deep masters (35 layouts) |
 
 Each template provides standard layouts: Title Slide, One Content, Two Content, Section Divider, Closing, and Blank. Missing standard layouts are synthesized at load time.
 

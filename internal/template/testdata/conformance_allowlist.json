@@ -1,5 +1,39 @@
 {
   "$schema_version": 1,
   "comment": "Allow-list for internal/template/conformance_corpus_test.go. A template whose sha256 appears in 'exceptions' waives only the checks named in the entry's 'checks' list (exact check names); any other FAIL or WARN still fails. Each entry MUST cite a tracking issue and SHOULD be removed once the template is repaired (the sha256 will then no longer match, restoring the gate). Use `json2pptx template-check --json <file>` to read the sha256. The list MUST be empty once go-slide-creator-vqad and its children land.",
-  "exceptions": []
+  "exceptions": [
+    {
+      "template": "atlas-multimaster.pptx",
+      "sha256": "0e2969b04a3366f4b26da5c8092cd31c3e847737032c8f7b36c57755f28a7f30",
+      "tracking_issue": "go-slide-creator-ot18w",
+      "reason": "synthetic designer template: near-duplicate content layouts differ in title geometry by design, and four masters use their own themes and inverted colour maps",
+      "checks": [
+        "Content title geometry consistent",
+        "Theme: all slide masters share one theme",
+        "Master color map is the identity (tx1=dk1, bg1=lt1)"
+      ]
+    },
+    {
+      "template": "harbor-artwork.pptx",
+      "sha256": "6f94f5593748fbc5f693f53384d8ad084c6b9488e605fc3d9ee999157e3241d0",
+      "tracking_issue": "go-slide-creator-ot18w",
+      "reason": "synthetic designer template: layout-borne artwork moves titles between layouts by design, and the deep master uses its own theme and an inverted colour map",
+      "checks": [
+        "Content title geometry consistent",
+        "Theme: all slide masters share one theme",
+        "Master color map is the identity (tx1=dk1, bg1=lt1)"
+      ]
+    },
+    {
+      "template": "studio-rail.pptx",
+      "sha256": "f73ee4e518ec359993d714c65ff921ec51ec324c2634d0107b86d0bcde324818",
+      "tracking_issue": "go-slide-creator-ot18w",
+      "reason": "synthetic designer template: left-rail and low titles differ from One Content by design, and the dark master uses its own theme and an inverted colour map",
+      "checks": [
+        "Content title geometry consistent",
+        "Theme: all slide masters share one theme",
+        "Master color map is the identity (tx1=dk1, bg1=lt1)"
+      ]
+    }
+  ]
 }
