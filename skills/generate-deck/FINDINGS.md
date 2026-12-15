@@ -27,16 +27,19 @@ message is that number, "slide index N" is 0-based).
   the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
-  fallback does not fit either. `SEMANTIC_UNKNOWN_KIND` /
+  fallback does not fit either; fixes shorten or split. `SEMANTIC_UNKNOWN_KIND` /
   `SEMANTIC_UNKNOWN_FIELD` carry `did_you_mean` (with `hosted_type`, the name
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. `evidence.caused_by` names the dropped key.
 - `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, status_board, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + explanation as `regions` (`remove`: absorbed slide); `SEMANTIC_REFERENCE_LINE_AVAILABLE`: target unplotted; `SEMANTIC_TITLE_COUNT`: count.
-- `QUALITY_GATE` (error at `slides`) has no fix of its own:
+- `QUALITY_GATE` (warning at `slides`, advisory: keeps the score, never blocks) has no fix:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
   `evidence.counted[] {code, path}` name the advisories to clear.
+- `TITLE_OVERFLOW` never blocks: long titles wrap, the box grows down, content
+  titles share one size (floor 20pt). Info (autofixed); a `shorten_title`
+  warning only below the floor.
 - Composition faults cost 25 points on their slide and count toward
   `max_problem_slides_pct` (decks under 12 slides need 5 problem slides to fail it); an approved `submit_visual_review` clears judgement blockers (TYPE_HIERARCHY_FLAT, TITLE_*, SPARSE_*, DECK_MONOTONY).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.

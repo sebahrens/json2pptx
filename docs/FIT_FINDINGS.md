@@ -232,7 +232,7 @@ The `ActionRank(action)` function returns these numeric ranks. Unknown actions r
   `generate_presentation`, `score_deck`) keep the action-derived severity.
 - A gate criterion that no single finding accounts for — the score floor, the
   action-title share, the composition floor, the problem-slide share — is
-  reported as one [`QUALITY_GATE`](#quality_gate) error at `slides`.
+  reported as one advisory [`QUALITY_GATE`](#quality_gate) warning at `slides`.
 - `deterministic_blocking_reasons` names each blocking finding as
   `CODE at path` (`CODE at a, b, c (+N more)` when one code blocks in several
   places), `path` being the finding's JSON Pointer; `deterministic_ready` is
@@ -832,6 +832,13 @@ A section-divider title cannot fit its title box at 28pt or larger without losin
 **Action:** `shrink_or_split`
 **Pattern:** `placeholder`
 **Fix kind:** `shorten_title`
+
+**Titles never block (go-slide-creator-soiwq).** A content-slide title longer than its placeholder holds is wrapped, not refused: it takes two lines, the title box grows downward into the gap above the content when that zone has room (about 6pt, never into a placeholder that starts inside the box), and the type then shrinks as far as the 20pt floor (`TitleWrapFloorHPt`) at the placeholder's real insets, with no line-spacing squeeze. Every content title of the deck is then set at the smallest size any of them needed, so the titles of one deck share one size; a deck whose titles all fit is untouched. A title with an authored `font_size`, a non-title placeholder and the cover, divider, closing and blank layouts keep the older shrink-only fit.
+
+- **Info, `action: info`, no fix:** the title was autofixed (wrap, growth, shared size). The message gives the lines, the size and the template size.
+- **Warning, `action: shrink_or_split`, `fix.kind: shorten_title`:** the title overflows even wrapped at the 20pt floor. It still renders and never blocks the deck (not `BlocksGate`, not a validate error); `fix.params.max_chars` is the longest word-prefix that fits at the floor.
+
+The older measurement (60% floor, comfort scale, leading squeeze) described next applies to the shapes above that keep the shrink-only fit.
 
 The title does not fit its title placeholder even at the minimum autofit size (60% font scale, or the readability floor if higher, plus the maximum 20% line-spacing reduction). Title placeholders on generated slides usually inherit their geometry from the layout and their font size, all-caps and line spacing from the slide master's `titleStyle`; the measurement resolves all of these (e.g. modern-template: 45pt, `cap="all"`, 80% line spacing) and measures with exact glyph widths.
 
@@ -2116,7 +2123,7 @@ A slide shows data but cites no source (go-slide-creator-cuszt). Data means a `c
 
 ### `QUALITY_GATE`
 
-**Severity:** `error` (always blocking)
+**Severity:** `warning` (advisory: keeps its score, never blocks)
 **Emitted at:** `validate_deck_spec`, `render_deck_spec`, `semantic validate`, `semantic render`; reported on `slides`
 
 Not a fit finding. The DeckSpec surfaces report it when the quality gate fails
@@ -2135,8 +2142,8 @@ the gate.
 ```json
 {
   "code": "QUALITY_GATE",
-  "severity": "error",
-  "blocking": true,
+  "severity": "warning",
+  "blocking": false,
   "path": "/slides",
   "message": "quality gate: 2 of 5 slides lack an action title (40%, TITLE_NOT_ACTION) — exceeds max_topic_title_pct 25 — advisories counted: TITLE_NOT_ACTION at /slides/1/title, TITLE_NOT_ACTION at /slides/3/title",
   "evidence": {
