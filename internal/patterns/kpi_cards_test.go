@@ -67,10 +67,10 @@ func TestKPICardsCarryTheZone(t *testing.T) {
 			}
 		}
 	}
-	for i := 1; i < len(tops); i++ {
-		if math.Abs(tops[i]-tops[0]) > 0.01 {
-			t.Errorf("values start at different heights: %v", tops)
-		}
+	// The two cards with a chip share one top (their chips share a baseline);
+	// the bare card centres its own value and caption.
+	if math.Abs(tops[1]-tops[0]) > 0.01 {
+		t.Errorf("cards with a chip start their values at different heights: %v", tops)
 	}
 	if tops[0] < 10 {
 		t.Errorf("the value starts %.0fpt down a %.0fpt card: not spread over it", tops[0], cards.Rows[0].MaxHeight)
@@ -105,7 +105,50 @@ func TestKPICardsCentreTheirContent(t *testing.T) {
 	row = expandFor(t, "kpi-3up", ctx, &foot, &KPIOverrides{Style: "cards", BigSize: 44, SmallSize: 18})
 	h = row.Rows[0].MaxHeight
 	_, top = kpiCardParas(t, row.Rows[0].Cells[0])
-	if top > h/6 {
-		t.Errorf("foot line: value starts %.0fpt down a %.0fpt card, below the upper third's centre", top, h)
+	// The value, caption and chip are one group centred on the card (W25MARK):
+	// the group is about 120pt tall, so it starts a good way down the card.
+	if top < h/6 || top > h/2 {
+		t.Errorf("chip row: value starts %.0fpt down a %.0fpt card, so the value, caption and chip group is not centred", top, h)
+	}
+}
+
+// Every card of a row has its text block centred: the space above the value
+// and the space below the last line (the caption or the chip) differ by no
+// more than a tenth of the card, whether or not the card carries a chip. The
+// first version of this check read only the chip cards and passed while the
+// bare cards of a mixed row sat in the top half of their slab (W25MARK).
+func TestKPICardsEveryCardIsCentredAboveAndBelow(t *testing.T) {
+	ctx := kpiThemeCtx()
+	rows := map[string]KPINupValues{
+		"chip and bare": {
+			{Big: "Below EUR 0.90", Small: "Cost per line at Milton Keynes", Comparator: "FY25: EUR 1.21"},
+			{Big: "Above 97%", Small: "On-time dispatch for three consecutive months", Comparator: "FY25 network: 91.4%"},
+			{Big: "Zero", Small: "Lost-time incidents attributable to the system"},
+		},
+		"one chip of four": {
+			{Big: "EUR 410m", Small: "Addressable market, 2026"},
+			{Big: "7.5%", Small: "Annual growth to 2030"},
+			{Big: "6.3%", Small: "Share of over-80s by 2030", Comparator: "\u2191 from 5.1%"},
+			{Big: "61%", Small: "Of spend through municipal framework tenders"},
+		},
+		"all bare": *plainKPIs(3),
+	}
+	for name, cells := range rows {
+		name, cells := name, cells
+		t.Run(name, func(t *testing.T) {
+			p, _ := Default().Get("kpi-" + string(rune('0'+len(cells))) + "up")
+			ovr := &KPIOverrides{Style: "cards", BigSize: 44, SmallSize: 18}
+			grid := expandFor(t, p.Name(), ctx, &cells, ovr)
+			lay, _ := p.(*kpiNup).layout(ctx, cells, ovr)
+			h := grid.Rows[0].MaxHeight
+			for i, c := range grid.Rows[0].Cells {
+				_, top := kpiCardParas(t, c)
+				need := writtenFitHeightPt(ctx.themeFonts(), c.Shape.Text, lay.geo.wPt, 0)
+				below := h - need + defaultShapeInsetTBPt // the bottom inset is air, not text
+				if math.Abs(top-below) > 0.10*h {
+					t.Errorf("card %d: %.0fpt above its text and %.0fpt below it on a %.0fpt card", i, top, below, h)
+				}
+			}
+		})
 	}
 }

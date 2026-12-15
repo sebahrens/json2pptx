@@ -356,6 +356,9 @@ func newPhaseRoadmapBuild(ctx ExpandContext, vals *PhaseRoadmapValues, ovr *Phas
 	if ovr == nil {
 		ovr = &PhaseRoadmapOverrides{}
 	}
+	derived, derivedEnd := withDerivedDeadlineMilestones(vals)
+	markDerived := derived != vals
+	vals = derived
 	n := len(vals.Phases)
 	hasMilestones, hasPanels, hasDescriptions := false, false, false
 	for _, p := range vals.Phases {
@@ -387,6 +390,8 @@ func newPhaseRoadmapBuild(ctx ExpandContext, vals *PhaseRoadmapValues, ovr *Phas
 		bodySize:        ResolveSize(ovr.BodySize, scaleCaptionPt),
 		bodyAuthored:    ovr.BodySize > 0,
 		hasMilestones:   hasMilestones,
+		derivedMarks:    markDerived,
+		derivedEnd:      derivedEnd,
 		hasPanels:       hasPanels,
 		hasDescriptions: hasDescriptions,
 		phaseIdx0:       0, dateIdx0: n + 1, milestoneIdx0: 2*n + 1, descIdx0: descIdx0,
@@ -402,6 +407,12 @@ type phaseRoadmapBuild struct {
 	headerSize    float64
 	bodySize      float64
 	hasMilestones bool
+	// derivedMarks: the milestones are the engine's own, so they
+	// take the panels' text size rather than the caption step.
+	derivedMarks bool
+	// derivedEnd: phase indices whose derived mark stands at the phase's end
+	// (the boundary with the next phase), not at its start.
+	derivedEnd map[int]bool
 	// hasPanels: some phase carries a date range or a description, so the
 	// panel row is drawn.
 	hasPanels bool
@@ -694,7 +705,7 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 	// line and the marker sits directly on the band; a wrapping label
 	// carries the row padding, so a tightened row gives up only air.
 	floor := 0.0
-	for _, p := range vals.Phases {
+	for i, p := range vals.Phases {
 		if p.Milestone == "" {
 			continue
 		}
@@ -703,7 +714,7 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 			floor = math.Max(floor, writtenFitHeightPt(ctx.themeFonts(), withRowPad(phaseRoadmapMilestoneText(label, milestoneSize, ink), fit.rowPad), colW, 0))
 			continue
 		}
-		floor = math.Max(floor, phaseRoadmapMarkerRowPt(ctx, phaseRoadmapMilestoneCell(colW, label, milestoneSize, accent, ink), colW, msH))
+		floor = math.Max(floor, phaseRoadmapMarkerRowPt(ctx, phaseRoadmapMilestoneCell(colW, label, milestoneSize, accent, ink, b.derivedEnd[i]), colW, msH))
 	}
 	if wraps {
 		msH = math.Max(msH-rowPadTrimPt(fit.rowPad), math.Ceil(floor))
@@ -728,11 +739,11 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 				Shape: &jsonschema.ShapeSpecInput{
 					Geometry: "rect",
 					Fill:     noFill,
-					Text:     withRowPad(withVerticalAlign(phaseRoadmapMilestoneText(label, milestoneSize, ink), "b"), fit.rowPad),
+					Text:     withRowPad(withVerticalAlign(phaseRoadmapMilestoneTextAligned(label, milestoneSize, ink, b.markAlign(i)), "b"), fit.rowPad),
 				},
 			}
 		default:
-			milestoneCells[i] = phaseRoadmapMilestoneCell(colW, label, milestoneSize, accent, ink)
+			milestoneCells[i] = phaseRoadmapMilestoneCell(colW, label, milestoneSize, accent, ink, b.derivedEnd[i])
 		}
 		applyCellOverride(milestoneCells[i], cellOverrides, milestoneIdx0+i, accent, "top", 4)
 	}
@@ -867,7 +878,21 @@ func phaseRoadmapMilestoneRowPt(size float64) float64 {
 // phaseRoadmapMilestoneText is a milestone label: bold, left-aligned,
 // centred in its row.
 func phaseRoadmapMilestoneText(label string, size float64, ink string) json.RawMessage {
-	return withVerticalAlign(buildPhaseRoadmapPlainText(label, size, true, ink, "l"), "ctr")
+	return phaseRoadmapMilestoneTextAligned(label, size, ink, "l")
+}
+
+// phaseRoadmapMilestoneTextAligned is phaseRoadmapMilestoneText with the
+// label's horizontal alignment: "r" for a mark at its phase's end.
+func phaseRoadmapMilestoneTextAligned(label string, size float64, ink, align string) json.RawMessage {
+	return withVerticalAlign(buildPhaseRoadmapPlainText(label, size, true, ink, align), "ctr")
+}
+
+// markAlign is the alignment of phase i's milestone label.
+func (b phaseRoadmapBuild) markAlign(i int) string {
+	if b.derivedEnd[i] {
+		return "r"
+	}
+	return "l"
 }
 
 // phaseRoadmapMarkerPct is the milestone marker column's share of a
@@ -884,12 +909,18 @@ func phaseRoadmapMarkerPct(subW float64) float64 {
 // The label has no margin of its own, so the row is its line plus the inset
 // the renderer gives a nested grid.
 func phaseRoadmapMarkerRowPt(ctx ExpandContext, cell *jsonschema.GridCellInput, colW, maxPt float64) float64 {
-	label := cell.Grid.Rows[0].Cells[1].Shape.Text
 	var cols []float64
 	if json.Unmarshal(cell.Grid.Columns, &cols) != nil || len(cols) != 2 {
 		return maxPt
 	}
-	labelW := (colW - 2*SubGridInsetPt - phaseRoadmapMilestoneGapPt) * cols[1] / 100
+	// The label is the cell with text: second for a mark at its phase's
+	// start, first for one at its end.
+	labelAt := 1
+	if cell.Grid.Rows[0].Cells[0].Shape != nil && len(cell.Grid.Rows[0].Cells[0].Shape.Text) > 0 {
+		labelAt = 0
+	}
+	label := cell.Grid.Rows[0].Cells[labelAt].Shape.Text
+	labelW := (colW - 2*SubGridInsetPt - phaseRoadmapMilestoneGapPt) * cols[labelAt] / 100
 	for h := math.Ceil(largestTextRunPt(label) * contentLineHeight); h+2*SubGridInsetPt < maxPt; h++ {
 		if writtenFitsAt(ctx.themeFonts(), label, labelW, h) {
 			return h + 2*SubGridInsetPt
@@ -909,37 +940,46 @@ func largestTextRunPt(text json.RawMessage) float64 {
 }
 
 // phaseRoadmapMilestoneCell is one milestone marker in a colW-wide column: an
-// accent diamond beside a one-line bold label with no fill.
-func phaseRoadmapMilestoneCell(colW float64, label string, size float64, accent, ink string) *jsonschema.GridCellInput {
+// accent diamond beside a one-line bold label with no fill. atEnd stands the
+// diamond at the column's right end, label right-aligned before it: the mark
+// of a date the phase works toward, on its boundary with the next phase.
+func phaseRoadmapMilestoneCell(colW float64, label string, size float64, accent, ink string, atEnd bool) *jsonschema.GridCellInput {
 	markerPct := phaseRoadmapMarkerPct(colW - 2*SubGridInsetPt)
 	// The unfilled label needs no margin of its own: the marker column
 	// supplies the left one, and the sub-grid inset and the column gap
 	// separate it from its neighbours. Explicit margins are not clamped
 	// in a squeezed row, so any would starve the text.
-	text := withTextInsets(phaseRoadmapMilestoneText(label, size, ink), 0)
-	cols, _ := json.Marshal([]float64{markerPct, 100 - markerPct})
+	align := "l"
+	if atEnd {
+		align = "r"
+	}
+	text := withTextInsets(phaseRoadmapMilestoneTextAligned(label, size, ink, align), 0)
+	diamond := &jsonschema.GridCellInput{
+		MaxHeight: phaseRoadmapMilestoneMarkerPt,
+		Fit:       "contain",
+		Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "diamond",
+			Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
+			Line:     noLine,
+		},
+	}
+	name := &jsonschema.GridCellInput{
+		Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     noFill,
+			Text:     text,
+		},
+	}
+	pcts, cells := []float64{markerPct, 100 - markerPct}, []*jsonschema.GridCellInput{diamond, name}
+	if atEnd {
+		pcts, cells = []float64{100 - markerPct, markerPct}, []*jsonschema.GridCellInput{name, diamond}
+	}
+	cols, _ := json.Marshal(pcts)
 	return &jsonschema.GridCellInput{
 		Grid: &jsonschema.ShapeGridInput{
 			Columns: json.RawMessage(cols),
 			ColGap:  phaseRoadmapMilestoneGapPt,
-			Rows: []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{
-				{
-					MaxHeight: phaseRoadmapMilestoneMarkerPt,
-					Fit:       "contain",
-					Shape: &jsonschema.ShapeSpecInput{
-						Geometry: "diamond",
-						Fill:     json.RawMessage(fmt.Sprintf(`"%s"`, accent)),
-						Line:     noLine,
-					},
-				},
-				{
-					Shape: &jsonschema.ShapeSpecInput{
-						Geometry: "rect",
-						Fill:     noFill,
-						Text:     text,
-					},
-				},
-			}}},
+			Rows:    []jsonschema.GridRowInput{{Cells: cells}},
 		},
 	}
 }
@@ -1114,7 +1154,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	t := phaseRoadmapLaid{fit: fit, areaPt: areaH - 1, descPt: descSize}
 	var rows []jsonschema.GridRowInput
 	if b.hasMilestones {
-		rows = append(rows, b.milestoneRow(fit, b.bodySize))
+		rows = append(rows, b.milestoneRow(fit, b.milestoneSize(descSize)))
 	}
 	rows = append(rows, b.bandRow(fit))
 	panelIdx := -1
@@ -1269,4 +1309,59 @@ func withRowPad(text json.RawMessage, padPt float64) json.RawMessage {
 		return text
 	}
 	return setTextFields(text, map[string]any{"inset_top": *top, "inset_bottom": *bottom})
+}
+
+// phaseRoadmapDerivedMarksMax is the most deadline marks a roadmap derives:
+// one date the plan turns on, and a second at most.
+const phaseRoadmapDerivedMarksMax = 2
+
+// withDerivedDeadlineMilestones marks the phase whose description names a
+// dated freeze, deadline, decision, go-live or gate with that date as its
+// milestone, so the plan's turning point stands on the band without being
+// authored. A roadmap with any milestone of its own is left as written; the
+// values are copied, never edited in place.
+func withDerivedDeadlineMilestones(vals *PhaseRoadmapValues) (*PhaseRoadmapValues, map[int]bool) {
+	for _, p := range vals.Phases {
+		if p.Milestone != "" {
+			return vals, nil
+		}
+	}
+	var phases []PhaseRoadmapPhase
+	var ends map[int]bool
+	marks := 0
+	for i, p := range vals.Phases {
+		if marks == phaseRoadmapDerivedMarksMax {
+			break
+		}
+		label, ok := deadlineMarkLabel(p.Description)
+		if !ok || len([]rune(label)) > PhaseRoadmapMilestoneMax {
+			continue
+		}
+		if phases == nil {
+			phases = append([]PhaseRoadmapPhase(nil), vals.Phases...)
+			ends = map[int]bool{}
+		}
+		phases[i].Milestone = label
+		// The date the phase works toward ("go-live before the 1 October
+		// freeze") falls at its end; one it follows ("after the freeze")
+		// at its start.
+		ends[i] = !deadlineMarkAfter(p.Description)
+		marks++
+	}
+	if phases == nil {
+		return vals, nil
+	}
+	out := *vals
+	out.Phases = phases
+	return &out, ends
+}
+
+// milestoneSize is the milestone label's size: the caption step an author's
+// milestone has always had, or, for a mark the engine derived, the size of
+// the panel text under it, so a drawn mark reads like the rest of the slide.
+func (b phaseRoadmapBuild) milestoneSize(descSize float64) float64 {
+	if b.derivedMarks {
+		return math.Max(math.Max(b.bodySize, scaleBodyPt), descSize)
+	}
+	return b.bodySize
 }

@@ -287,7 +287,7 @@ func withoutTitleContent(content []deckinput.ContentInput) []deckinput.ContentIn
 // to the generic content compiler for kinds without one.
 func compileSlide(kind SlideKind, in slides.Input) (*deckinput.SlideInput, []slides.SourceLink, error) {
 	if spec := kindSpecs[kind]; spec.compile != nil {
-		return spec.compile(in)
+		return spec.compile(slides.WithDerivedHighlights(string(kind), in))
 	}
 	return slides.CompileFallback(in)
 }

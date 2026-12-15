@@ -80,6 +80,7 @@ func timelineScaledPositions(stops []TimelineStop) (pos []float64, ok bool) {
 			return nil, false
 		}
 	}
+	timelineSpreadSharedPeriods(stops, ts)
 	span := ts[len(ts)-1] - ts[0]
 	if span <= 0 {
 		return nil, false
@@ -89,6 +90,32 @@ func timelineScaledPositions(stops []TimelineStop) (pos []float64, ok bool) {
 		pos[i] = (t - ts[0]) / span
 	}
 	return pos, true
+}
+
+// timelineSpreadSharedPeriods moves stops that name the same period ("2027",
+// "2027") apart inside it, in the order written, so a coarse date does not
+// stack two stops on one dot: the year is the one thing the spec says, and
+// the weeks within it are not. Only stops with no end_date move, and a run
+// never leaves the period its date names. ts are unix seconds, edited in place.
+func timelineSpreadSharedPeriods(stops []TimelineStop, ts []float64) {
+	for i := 0; i < len(stops); {
+		j := i + 1
+		for j < len(stops) && stops[j].EndDate == "" && stops[i].EndDate == "" && strings.EqualFold(strings.TrimSpace(stops[j].Date), strings.TrimSpace(stops[i].Date)) {
+			j++
+		}
+		if k := j - i; k > 1 {
+			if per, ok := parseTimelinePeriod(stops[i].Date); ok {
+				from, to := float64(per.start.Unix()), float64(per.end.Unix())
+				for m := range k {
+					ts[i+m] = from + (float64(m)+0.5)/float64(k)*(to-from)
+					if i+m > 0 {
+						ts[i+m] = math.Max(ts[i+m], ts[i+m-1])
+					}
+				}
+			}
+		}
+		i = j
+	}
 }
 
 // timelineSpacingUneven reports whether the gaps between the positions differ
@@ -211,7 +238,9 @@ const timelineScaledRelaxLevels = 3
 // then up to half a box, at which two neighbours stand on opposite sides of the
 // axis and every third one clear of the first.
 func timelineScaledMinGap(level int, widest float64) float64 {
-	half := (widest + timelineScaledBoxGapPt) / 2
+	// A point over the half box: the track is renormalised after easing, and a
+	// stop a unit short of the half stands in the lane of the box before it.
+	half := (widest+timelineScaledBoxGapPt)/2 + 1
 	near := timelineScaledDotPt + 14
 	switch level {
 	case 1:

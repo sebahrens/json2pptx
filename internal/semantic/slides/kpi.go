@@ -218,6 +218,11 @@ func kpiCells(body map[string]any) ([]kpiCell, string) {
 			continue
 		}
 		comparator := firstNonEmpty(strField(o, "comparator"), strField(o, "vs"))
+		if comparator == "" && sub == "" {
+			if caption, cmp, ok := deriveKPIComparator(small); ok {
+				small, comparator = caption, cmp
+			}
+		}
 		out = append(out, kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator})
 	}
 	return out, field

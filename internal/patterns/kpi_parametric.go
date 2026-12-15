@@ -265,7 +265,7 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 			if cards != nil {
 				// The card's text is spread by measured space: no type step may
 				// resize it after the spacing was computed.
-				gc.Shape.Text = kpiCardText(text).cardJSON(cards.topPt, cards.gapPt[i])
+				gc.Shape.Text = kpiCardText(text).cardJSON(cards.topPt[i], cards.gapPt[i])
 				gc.Shape.TypeScale = peerTextTypeScale
 			}
 		}
