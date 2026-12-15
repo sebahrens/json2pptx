@@ -426,6 +426,41 @@ func DefaultQualityGateCriteria() QualityGateCriteria {
 	}
 }
 
+// gateCounts is the per-criterion tally of the findings a quality gate weighs.
+type gateCounts struct {
+	p0, p1, substantiveReviews, takeawayMissing, accentOverload, topicTitles int
+	storyline                                                                map[string]int
+}
+
+// countGateFindings tallies findings once per occurrence for EvaluateQualityGate.
+func countGateFindings(findings []patterns.FitFinding) gateCounts {
+	c := gateCounts{storyline: map[string]int{}}
+	for _, f := range findings {
+		switch f.Action {
+		case "refuse":
+			c.p0++
+		case "shrink_or_split":
+			if f.Code != patterns.ErrCodeTitleOverflow && f.Code != patterns.ErrCodeTitleTruncated && !patterns.IsPictureNotShown(f) {
+				c.p1++
+			}
+		}
+		if IsSubstantiveReview(f) {
+			c.substantiveReviews++
+		}
+		switch f.Code {
+		case patterns.ErrCodeTakeawayMissing:
+			c.takeawayMissing++
+		case patterns.ErrCodeAccentOverload:
+			c.accentOverload++
+		case patterns.ErrCodeTitleNotAction:
+			c.topicTitles++
+		case patterns.ErrCodeNoExecutiveSummary, patterns.ErrCodeClosingWithoutNextSteps:
+			c.storyline[f.Code]++
+		}
+	}
+	return c
+}
+
 // EvaluateQualityGate computes a QualityGate verdict against the given score
 // and findings using the supplied criteria. Reason order is deterministic:
 // score → P0 → P1 → substantive review → takeaway → action titles → storyline
@@ -453,32 +488,9 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 		lostOn = ""
 	}
 
-	var p0, p1, substantiveReviews, takeawayMissing, accentOverload int
-	var topicTitles int
-	storyline := map[string]int{}
-	for _, f := range findings {
-		switch f.Action {
-		case "refuse":
-			p0++
-		case "shrink_or_split":
-			if f.Code != patterns.ErrCodeTitleOverflow && f.Code != patterns.ErrCodeTitleTruncated && !patterns.IsPictureNotShown(f) {
-				p1++
-			}
-		}
-		if IsSubstantiveReview(f) {
-			substantiveReviews++
-		}
-		switch f.Code {
-		case patterns.ErrCodeTakeawayMissing:
-			takeawayMissing++
-		case patterns.ErrCodeAccentOverload:
-			accentOverload++
-		case patterns.ErrCodeTitleNotAction:
-			topicTitles++
-		case patterns.ErrCodeNoExecutiveSummary, patterns.ErrCodeClosingWithoutNextSteps:
-			storyline[f.Code]++
-		}
-	}
+	c := countGateFindings(findings)
+	p0, p1, substantiveReviews, takeawayMissing, accentOverload := c.p0, c.p1, c.substantiveReviews, c.takeawayMissing, c.accentOverload
+	topicTitles, storyline := c.topicTitles, c.storyline
 
 	if p0 > criteria.MaxP0Findings {
 		gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d P0 (refuse) finding(s) exceeds max_p0_findings %d%s", p0, criteria.MaxP0Findings, gateActionCodes(findings, "refuse")))
