@@ -54,13 +54,32 @@ variables, Actions, Variables) so a slower or smaller runner needs no edit to
 | Variable | Controls | Default |
 | --- | --- | --- |
 | `SHARD_RACE` | race flag for the cmd shards and the other-packages step (set `-race` to enable) | empty (no race detector) |
-| `SHARD_BUDGET_SECONDS` | wall time one cmd shard may take | `1200` |
+| `SHARD_BUDGET_SECONDS` | wall time one cmd shard may take (one runner each) | `600` |
 | `SHARD_TIMEOUT` | `go test` timeout of one cmd shard | `27m` |
 | `SHARD_STEP_TIMEOUT_MINUTES` | step limit of the cmd shards | `30` |
 | `OTHER_PACKAGES_TIMEOUT` | `go test -timeout` of the other packages | `20m` |
 | `OTHER_PACKAGES_STEP_TIMEOUT_MINUTES` | step limit of the other packages | `25` |
 | `TEST_JOB_TIMEOUT_MINUTES` | limit of the whole job | `60` |
 | `EXTRA_TEMPLATE_GATE_DIR` | relative directory whose `*.pptx` also take the Template Gate (`templates.yml`) | unset |
+
+A push or pull request runs only what it affects: `scripts/affected_packages.sh <base>
+[head]` maps the changed files to Go packages (both modules), adds every package whose
+test binary links one of them, maps non-Go files to the packages that embed them or
+name them in Go source, and answers `ALL` for go.mod, go.sum, the workflows, the Makefile
+and the CI scripts. For a push the base is the last commit of main whose CI run passed
+(a commit whose run failed is selected again by the next push), for a pull request the
+base branch tip. The `test` job runs the selected packages (cmd/json2pptx runs only its
+changed test files' tests when nothing else it links changed); `corpus-headless` and the
+render-truth step run when the change reaches generation (`--corpus`); `render-integration`
+runs the selected internal and svggen packages without `-short`. The coverage threshold is
+checked only by full runs. The `test` job is a gate over `test-cmd` (cmd/json2pptx in 8 matrix shards, one runner
+each, `scripts/ci_test_cmd_shards.sh --shard K/N`) and `test-other`; on a full run it merges their
+coverage profiles. `corpus-headless` is 10 legs balanced by `scripts/ci_corpus_durations.txt`
+(`scripts/ci_corpus_leg.sh K N`; a test the table lacks runs in the last leg). A full run happens nightly (`schedule`, skipped when main has no
+commit in 25 hours), on `workflow_dispatch`, and for any change to the files above, so an
+interaction the selection missed is caught within a day. Locally: `make test-changed
+BASE=origin/main`. `scripts/affected_packages.sh <base> HEAD --explain` says why each
+package was selected.
 
 The template names CI and the rebaseline script use come from
 `scripts/shipped-templates.sh --tier core` (and `--smoke-template` for the one a

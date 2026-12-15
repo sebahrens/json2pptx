@@ -26,7 +26,13 @@
 # then fails with the slowest tests named while it still has room under its
 # hard time limit, instead of timing out some weeks later.
 #
-# Usage: scripts/ci_test_cmd_shards.sh [shards] [coverprofile]
+# Usage: scripts/ci_test_cmd_shards.sh [--shard K/N] [shards] [coverprofile]
+#
+# --shard K/N runs only shard K (0-based) of N, the share of one CI matrix
+# job: every job computes the same deterministic assignment and keeps its own
+# part, and the profile it writes holds only that shard's blocks (the CI job
+# that merges them is the one that concatenates the N profiles). With
+# SHARD_PLAN_ONLY=1 it prints only that shard's tests.
 #
 # Environment:
 #   SHARD_TIMEOUT            go test timeout of one shard (default 47m)
@@ -47,8 +53,19 @@
 set -euo pipefail
 export LC_ALL=C # one sort order on every machine: the assignment is deterministic
 
-SHARDS="${1:-3}"
+ONLY=""
+if [ "${1:-}" = "--shard" ]; then
+  case "${2:-}" in
+    [0-9]*/[1-9]*) ONLY="${2%/*}"; SHARDS="${2#*/}" ;;
+    *) echo "usage: --shard K/N" >&2; exit 2 ;;
+  esac
+  if [ "$ONLY" -ge "$SHARDS" ]; then echo "shard $ONLY of $SHARDS does not exist" >&2; exit 2; fi
+  shift 2
+else
+  SHARDS="${1:-3}"
+fi
 PROFILE="${2:-coverage-cmd.out}"
+if [ -n "$ONLY" ]; then PROFILE="${1:-coverage-cmd.out}"; fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PKG_DIR="$ROOT/cmd/json2pptx"
 TIMEOUT="${SHARD_TIMEOUT:-47m}"
@@ -165,12 +182,15 @@ while read -r s n predicted; do
   echo "  shard $s: $n tests, predicted ${predicted}s"
 done <"$LOGDIR/plan.txt"
 if [ "${SHARD_PLAN_ONLY:-0}" = "1" ]; then
-  cat "$LOGDIR/assign.txt"
+  if [ -n "$ONLY" ]; then awk -v s="$ONLY" '$1 == s' "$LOGDIR/assign.txt"; else cat "$LOGDIR/assign.txt"; fi
   exit 0
 fi
 
-pids=()
-for ((s = 0; s < SHARDS; s++)); do
+# The shards this run executes: all of them, or the one --shard names.
+if [ -n "$ONLY" ]; then SEL="$ONLY"; else SEL="$(seq 0 $((SHARDS - 1)))"; fi
+
+pid_of=()
+for s in $SEL; do
   pattern="^($(awk -v s="$s" '$1 == s { print $2 }' "$LOGDIR/assign.txt" | paste -s -d '|' -))\$"
   (
     cd "$PKG_DIR"
@@ -187,12 +207,12 @@ for ((s = 0; s < SHARDS; s++)); do
     echo "$(($(date +%s) - started))" >"$LOGDIR/seconds-$s"
     exit "$rc"
   ) &
-  pids+=("$!")
+  pid_of[$s]="$!"
 done
 
 failed=0
-for ((s = 0; s < SHARDS; s++)); do
-  if ! wait "${pids[s]}"; then
+for s in $SEL; do
+  if ! wait "${pid_of[$s]}"; then
     failed=1
     echo "::group::shard $s FAILED"
   else
@@ -211,7 +231,7 @@ fi
 # One profile: the mode line once, then every shard's blocks. A block counted
 # by several shards is summed by `go tool cover`.
 echo "mode: atomic" >"$PROFILE"
-for ((s = 0; s < SHARDS; s++)); do
+for s in $SEL; do
   tail -n +2 "$LOGDIR/cover-$s.out" >>"$PROFILE"
 done
 
@@ -220,6 +240,7 @@ over=""
 sum=0
 slowest=0
 while read -r s n predicted; do
+  if [ -n "$ONLY" ] && [ "$s" != "$ONLY" ]; then continue; fi
   took="$(cat "$LOGDIR/seconds-$s")"
   coverage="$(grep -h '^coverage:' "$LOGDIR/shard-$s.log" | tail -1 || true)"
   echo "shard $s: $n tests, predicted ${predicted}s, took ${took}s; $coverage"
@@ -229,7 +250,7 @@ while read -r s n predicted; do
 done <"$LOGDIR/plan.txt"
 echo "slowest shard ${slowest}s of a ${BUDGET}s budget; ${sum} shard-seconds in all"
 echo "slowest tests (seconds, as scripts/ci_test_durations.sh weighs them):"
-for ((s = 0; s < SHARDS; s++)); do
+for s in $SEL; do
   echo "::group::shard $s"
   cat "$LOGDIR/shard-$s.log"
   echo "::endgroup::"
