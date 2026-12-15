@@ -66,10 +66,18 @@ func (ctx *singlePassContext) planCover(slide *slideXML, spec SlideSpec, slideNu
 			plan.accent = ctx.coverAccentRect(shapes, spec)
 		}
 	}
-	if spec.Byline != "" && !fillBylineSlot(shapes, spec.Byline) {
-		var ok bool
-		if plan.byline, ok = ctx.bylineBelowSubtitle(shapes, spec); !ok {
-			warnings = append(warnings, "cover byline dropped: no room below the subtitle")
+	if spec.Byline != "" {
+		if slot := fillBylineSlotShape(shapes, spec.Byline); slot != nil {
+			if w := ctx.bylineSlotClearOfSubtitle(shapes, slot, spec); w != "" {
+				warnings = append(warnings, w)
+			}
+		} else {
+			var ok bool
+			if plan.byline, ok = ctx.bylineBelowSubtitle(shapes, spec); !ok {
+				warnings = append(warnings, "cover byline dropped: no room below the subtitle")
+			} else if plan.byline = ctx.bylineClearOfSiblings(shapes, plan.byline); plan.byline == nil {
+				warnings = append(warnings, "cover byline dropped: it would overprint another text box of the layout")
+			}
 		}
 	}
 	if plan.accent == nil && plan.rule == nil && plan.byline == nil {
@@ -152,6 +160,12 @@ func (ctx *singlePassContext) reserveSectionLine(slide *slideXML, spec SlideSpec
 // fillBylineSlot writes the byline into a layout placeholder named for it. It
 // reports whether a slot took the text.
 func fillBylineSlot(shapes []shapeXML, byline string) bool {
+	return fillBylineSlotShape(shapes, byline) != nil
+}
+
+// fillBylineSlotShape is fillBylineSlot returning the slot that took the text,
+// nil when none did.
+func fillBylineSlotShape(shapes []shapeXML, byline string) *shapeXML {
 	for i := range shapes {
 		shape := &shapes[i]
 		ph := shape.NonVisualProperties.NvPr.Placeholder
@@ -166,16 +180,91 @@ func fillBylineSlot(shapes []shapeXML, byline string) bool {
 		for _, w := range bylineSlotWords {
 			if strings.Contains(name, w) {
 				writeBylineSlot(shape, byline)
-				return true
+				return shape
 			}
 		}
 	}
 	// A placeholder the layout itself prompts a date in takes it as well.
 	if shape := dateSlot(shapes); shape != nil {
 		writeBylineSlot(shape, byline)
-		return true
+		return shape
 	}
-	return false
+	return nil
+}
+
+// coverTextGapPt is the air kept between a cover's subtitle text and a byline
+// slot or box set under it.
+const coverTextGapPt = 6.0
+
+// bylineSlotClearOfSubtitle moves a byline slot that sits under the subtitle
+// down when the subtitle's wrapped text (or the box the accent rule pushed down)
+// reaches into it, so the two lines never overprint (go-slide-creator-4gpoz).
+// A slot with no room to move keeps its place, with a warning. A slot above the
+// subtitle, or one the subtitle's text does not reach, is left alone.
+func (ctx *singlePassContext) bylineSlotClearOfSubtitle(shapes []shapeXML, slot *shapeXML, spec SlideSpec) string {
+	sub, text, isTitle := coverTextShape(shapes)
+	if sub == nil || isTitle || sub == slot || slot.ShapeProperties.Transform == nil || sub.TextBody == nil {
+		return ""
+	}
+	font := ctx.themeForLayout(spec.LayoutID).bodyFont
+	subTop, subBottom := subtitleTextExtentFree(sub, text, font, 12)
+	box := *slot.ShapeProperties.Transform
+	sb := *sub.ShapeProperties.Transform
+	if box.Offset.X >= sb.Offset.X+sb.Extent.CX || sb.Offset.X >= box.Offset.X+box.Extent.CX {
+		return "" // side by side
+	}
+	if box.Offset.Y+box.Extent.CY/2 < subTop {
+		return "" // the slot is above the subtitle
+	}
+	gap := int64(coverTextGapPt * types.EMUPerPoint)
+	if box.Offset.Y >= subBottom+gap {
+		return ""
+	}
+	box.Offset.Y = subBottom + gap
+	r := ctx.bylineClearOfArtwork(pptx.RectEmu{X: box.Offset.X, Y: box.Offset.Y, CX: box.Extent.CX, CY: box.Extent.CY}, spec.LayoutID)
+	if r.Y+r.CY > ctx.slideHeight-ctx.slideHeight/20 {
+		return "cover byline overprints the subtitle: the layout's byline slot has no room to move below it"
+	}
+	box.Offset.X, box.Offset.Y, box.Extent.CX = r.X, r.Y, r.CX
+	slot.ShapeProperties.Transform = &box
+	return ""
+}
+
+// bylineClearOfSiblings moves a byline textbox below any other text placeholder
+// of the slide it would overprint, nil when it then no longer fits above the
+// bottom margin (go-slide-creator-4gpoz).
+func (ctx *singlePassContext) bylineClearOfSiblings(shapes []shapeXML, b *coverByline) *coverByline {
+	anchor, _, _ := coverTextShape(shapes)
+	gap := int64(coverTextGapPt * types.EMUPerPoint)
+	for range shapes {
+		moved := false
+		for i := range shapes {
+			s := &shapes[i]
+			t := s.ShapeProperties.Transform
+			ph := s.NonVisualProperties.NvPr.Placeholder
+			if s == anchor || t == nil || ph == nil || s.TextBody == nil || isTitleShape(s) || shapePlainText(s) == "" {
+				continue
+			}
+			switch ph.Type {
+			case "dt", "ftr", "sldNum", "pic":
+				continue
+			}
+			ox := min(b.rect.X+b.rect.CX, t.Offset.X+t.Extent.CX) - max(b.rect.X, t.Offset.X)
+			oy := min(b.rect.Y+b.rect.CY, t.Offset.Y+t.Extent.CY) - max(b.rect.Y, t.Offset.Y)
+			if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
+				continue
+			}
+			b.rect.Y = t.Offset.Y + t.Extent.CY + gap
+			moved = true
+		}
+		if !moved {
+			break
+		}
+	}
+	if b.rect.Y+b.rect.CY > ctx.slideHeight-ctx.slideHeight/20 {
+		return nil
+	}
+	return b
 }
 
 // writeBylineSlot sets the byline as the only paragraph of the placeholder,
@@ -303,6 +392,9 @@ func (ctx *singlePassContext) bylineBelowSubtitle(shapes []shapeXML, spec SlideS
 // measured line count, the font size and the box's vertical anchor.
 func subtitleTextBottom(shape *shapeXML, text, font string) int64 {
 	_, bottom := subtitleTextExtent(shape, text, font, 12)
+	if _, free := subtitleTextExtentFree(shape, text, font, 12); free > bottom {
+		return free // wrapped text that outgrows its box ends where it ends
+	}
 	return bottom
 }
 
@@ -311,6 +403,25 @@ func subtitleTextBottom(shape *shapeXML, text, font string) int64 {
 // is the line height in tenths of the font size (12 for body text, 11 for the
 // tighter leading a title is set with).
 func subtitleTextExtent(shape *shapeXML, text, font string, lineTenths int64) (top, bottom int64) {
+	top, bottom = subtitleTextExtentFree(shape, text, font, lineTenths)
+	if boxBottom := shape.ShapeProperties.Transform.Offset.Y + shape.ShapeProperties.Transform.Extent.CY; bottom > boxBottom && shape.anchoredTop() {
+		bottom = boxBottom
+	}
+	return top, bottom
+}
+
+// anchoredTop reports a text box whose text starts at the top and so grows
+// downward out of the box when it wraps long.
+func (s *shapeXML) anchoredTop() bool {
+	if s.TextBody == nil || s.TextBody.BodyProperties == nil {
+		return true
+	}
+	return s.TextBody.BodyProperties.Anchor != "b" && s.TextBody.BodyProperties.Anchor != "ctr"
+}
+
+// subtitleTextExtentFree is subtitleTextExtent without the box as a limit: the
+// text of a top-anchored box may end below it.
+func subtitleTextExtentFree(shape *shapeXML, text, font string, lineTenths int64) (top, bottom int64) {
 	size := extractFontSizeFromShape(shape)
 	if size <= 0 {
 		size = 2400
@@ -338,7 +449,7 @@ func subtitleTextExtent(shape *shapeXML, text, font string, lineTenths int64) (t
 		return top, top + textH
 	}
 	top = box.Offset.Y + tIns
-	return top, min(top+textH, boxBottom)
+	return top, top + textH
 }
 
 // coverRulePt is the rule's thickness; coverRuleMinGapPt the least air it needs
