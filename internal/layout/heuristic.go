@@ -340,6 +340,9 @@ func scoreLayout(layout *types.LayoutMetadata, req SelectionRequest) scoredLayou
 	// text the slide puts on it (go-slide-creator-1mvzr).
 	total -= penalizeBusyContentCanvas(*layout, req.Slide)
 
+	// ... and a title frame that would draw the title on a third line.
+	total -= penalizeUnholdableTitle(*layout, req.Slide)
+
 	// Clamp total to [0, 1]
 	if total < 0.0 {
 		total = 0.0
