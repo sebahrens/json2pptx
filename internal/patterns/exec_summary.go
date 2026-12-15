@@ -46,7 +46,9 @@ const (
 	execSummaryMarkerDot    = "dot"
 	execSummaryDotGlyph     = "\u2022"
 
-	execSummaryNumColPct   = 5.0
+	execSummaryNumColPct = 5.0
+	// execSummaryNumColMinPt is the least width the number column keeps.
+	execSummaryNumColMinPt = 40.0
 	execSummaryLeadColPct  = 45.0
 	execSummaryColGapPt    = 12.0
 	execSummaryRowGapPt    = 7.0
@@ -517,6 +519,14 @@ const execSummaryStackGapPt = 4.0
 func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides) ([]float64, execSummaryLayout) {
 	numbered := ovr.Numbered == nil || *ovr.Numbered
 	cols := execSummaryColumnsFor(ctx, vals, numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
+	// The number column keeps room for its numeral inside the default insets:
+	// on a narrow content column 5% is too thin, the renderer clamps the inset
+	// and the numeral starts left of the title's text edge (go-slide-creator-40rym).
+	if w, _ := sizingAreaPt(ctx); numbered && w > 0 && len(cols) > 1 && cols[0]*w/100 < execSummaryNumColMinPt {
+		pct := math.Ceil(execSummaryNumColMinPt/w*1000) / 10
+		cols[len(cols)-1] -= pct - cols[0]
+		cols[0] = pct
+	}
 	var lay execSummaryLayout
 	for _, bottomPt := range []float64{execSummaryBottomPt, TakeawaySizePt} {
 		var ok bool

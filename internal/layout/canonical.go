@@ -421,7 +421,7 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		return "", false
 	}
 	if isDrawnContentBase(canonical) {
-		candidates = preferDeckTitleStyle(preferPlainCanvas(preferTopTitle(candidates)), layouts)
+		candidates = preferDeckTitleStyle(preferPlainCanvas(candidates), layouts)
 	}
 	candidates = preferPrimaryMaster(candidates, layouts)
 	if slices.Contains(rule.requireTags, "two-column") {
@@ -544,23 +544,6 @@ func TitleAcrossTop(l types.LayoutMetadata) bool {
 		return l.TitleBeside == 0
 	}
 	return true
-}
-
-// preferTopTitle keeps the candidates whose title runs across the top: a drawn
-// exhibit hosted under a side-rail title gets a narrow column for a headline and
-// a content zone cut beside it (go-slide-creator-40rym). When none has one, or
-// all do, every candidate stays.
-func preferTopTitle(candidates []types.LayoutMetadata) []types.LayoutMetadata {
-	var top []types.LayoutMetadata
-	for _, c := range candidates {
-		if TitleAcrossTop(c) {
-			top = append(top, c)
-		}
-	}
-	if len(top) == 0 {
-		return candidates
-	}
-	return top
 }
 
 // titleStyle is a layout's title look: the colour and typeface its title

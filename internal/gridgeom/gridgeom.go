@@ -782,8 +782,11 @@ func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 	if blank != nil && blankTitle != nil {
 		above, blankAbove := LayoutTitleAbove(blankTitle, slideWidth, slideHeight), LayoutTitleAbove(blank, slideWidth, slideHeight)
 		swap := blankTitle.CanvasUnfitness() < blank.CanvasUnfitness()
-		if above != blankAbove {
-			swap = above
+		switch {
+		case above && !blankAbove:
+			swap = TopTitleKeepsArea(blankTitle, blank, slideWidth, slideHeight)
+		case !above && blankAbove:
+			swap = !TopTitleKeepsArea(blank, blankTitle, slideWidth, slideHeight)
 		}
 		if swap {
 			candidates[0], candidates[1] = blankTitle, blank // a top title, else a plainer canvas, first
@@ -1352,6 +1355,24 @@ func LayoutTitleAbove(layout *types.LayoutMetadata, slideWidth, slideHeight int6
 	return !ok || edge == template.TitleEdgeTop
 }
 
+// topTitleKeepAreaPct is the share of a side-title layout's content area a
+// title-above layout must keep to be preferred over it: a top title costs the
+// height of a title band, and a dense exhibit that fits beside a rail title is
+// refused for being cramped under a top one.
+const topTitleKeepAreaPct = 85
+
+// TopTitleKeepsArea reports whether the content zone of the title-above layout
+// top holds at least topTitleKeepAreaPct of the side-title layout rail's zone.
+// Layouts without a zone keep the preference (true).
+func TopTitleKeepsArea(top, rail *types.LayoutMetadata, slideWidth, slideHeight int64) bool {
+	tz, rz := ContentZoneFromLayout(top, slideWidth, slideHeight), ContentZoneFromLayout(rail, slideWidth, slideHeight)
+	if tz == nil || rz == nil {
+		return true
+	}
+	area := func(z *shapegrid.ContentZone) int64 { return (z.RightEdge - z.LeftMargin) * (z.FooterTop - z.TitleBottom) }
+	return area(tz)*100 >= area(rz)*topTitleKeepAreaPct
+}
+
 // betterBaseLayout reports whether cand replaces cur as the base layout: a
 // top title first, then a plainer canvas wins; among equally plain ones the
 // template's primary master wins over a companion master (a dark one's Title Only must not take over
@@ -1361,9 +1382,13 @@ func betterBaseLayout(cand, cur *types.LayoutMetadata, onPrimary func(types.Layo
 	if cur == nil {
 		return true
 	}
-	// A title across the top beats a side-rail title (go-slide-creator-40rym).
+	// A title across the top beats a side-rail title when it keeps most of the
+	// area (go-slide-creator-40rym).
 	if ca, ba := LayoutTitleAbove(cand, slideWidth, slideHeight), LayoutTitleAbove(cur, slideWidth, slideHeight); ca != ba {
-		return ca
+		if ca {
+			return TopTitleKeepsArea(cand, cur, slideWidth, slideHeight)
+		}
+		return !TopTitleKeepsArea(cur, cand, slideWidth, slideHeight)
 	}
 	cu, bu := cand.CanvasUnfitness(), cur.CanvasUnfitness()
 	if cu != bu {

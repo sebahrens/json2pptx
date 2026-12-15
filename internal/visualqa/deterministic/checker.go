@@ -188,6 +188,11 @@ func IsSubstantiveReview(f patterns.FitFinding) bool {
 	if f.Fix == nil {
 		return false
 	}
+	// Titles never block: a long title wraps and shrinks, and the size it ends
+	// on is advice to shorten it, not a refusal (go-slide-creator-40rym).
+	if role, _ := f.Fix.Params["role"].(string); role == "title" {
+		return false
+	}
 	source, _ := f.Fix.Params["measurement_source"].(string)
 	return source == "authored" || source == "generated"
 }

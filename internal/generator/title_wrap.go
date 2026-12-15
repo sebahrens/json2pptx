@@ -30,6 +30,9 @@ const (
 	// TitleWrapFloorHPt is the smallest size a content title is set at: 20pt,
 	// the readable floor for titles in the default viewing mode.
 	TitleWrapFloorHPt = 2000
+	// TitleSideWordFloorHPt is how far a title in a side rail shrinks, below
+	// the floor, so that its longest word stays whole: 14pt.
+	TitleSideWordFloorHPt = 1400
 	// titleChromeGapPt mirrors gridgeom.GridChromeGapPt (generator cannot import
 	// it): the gap a drawn content zone leaves under the title box.
 	titleChromeGapPt = 9.0
@@ -299,6 +302,7 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 	}
 	var tops []int64
 	var below []TitleBelow
+	sideTitle := false
 	yield := bodyYield{}
 	for i := range slide.CommonSlideData.ShapeTree.Shapes {
 		other := &slide.CommonSlideData.ShapeTree.Shapes[i]
@@ -324,15 +328,17 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 	// A rail title grows down its own column (go-slide-creator-40rym).
 	if room, ok := SideTitleRoomEMU(ctx.profile.Layout(layoutID), types.BoundingBox{X: t.Offset.X, Y: t.Offset.Y, Width: t.Extent.CX, Height: t.Extent.CY}); ok {
 		roomEMU, yieldEMU = room, 0
+		sideTitle = true
 	}
 	return &contentTitleCfg{
-		roomEMU:  roomEMU,
-		yieldEMU: yieldEMU,
-		yield:    yield,
-		slide:    slide,
-		record:   ctx.recordContentTitle,
-		shapeID:  shape.NonVisualProperties.ConnectionNonVisual.ID,
-		slideNum: ctx.calculateStartingSlideNum() + slideIndex,
+		sideTitle: sideTitle,
+		roomEMU:   roomEMU,
+		yieldEMU:  yieldEMU,
+		yield:     yield,
+		slide:     slide,
+		record:    ctx.recordContentTitle,
+		shapeID:   shape.NonVisualProperties.ConnectionNonVisual.ID,
+		slideNum:  ctx.calculateStartingSlideNum() + slideIndex,
 	}
 }
 
@@ -460,6 +466,17 @@ func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string
 			return false
 		}
 		result, brokenWord = capScaleForLongestWord(shape, fit.Params, fit.Fit, cfg)
+	}
+	if brokenWord != "" && cc.sideTitle {
+		// A rail title is a narrow column: a word that does not fit it at the
+		// floor shrinks the title on, down to TitleSideWordFloorHPt, instead of
+		// breaking inside the word (go-slide-creator-40rym).
+		lowered := fit.Params
+		lowered.MinFontScalePct = max(int(math.Ceil(float64(TitleSideWordFloorHPt)/float64(max(lowered.FontSizeHPt, 1))*100)), 1)
+		if r, w := capScaleForLongestWord(shape, lowered, fit.Fit, cfg); w == "" {
+			result, brokenWord = r, w
+			fit.Wrapped = true
+		}
 	}
 	fit.Fit = result
 	if cfg.findings != nil && fit.Wrapped {

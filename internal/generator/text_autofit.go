@@ -85,6 +85,8 @@ type autofitConfig struct {
 
 // contentTitleCfg configures the wrap regime for one content title.
 type contentTitleCfg struct {
+	// sideTitle marks a title standing in a side rail column.
+	sideTitle bool
 	// roomEMU is how far the title box may grow downward into the gap under it.
 	roomEMU int64
 	// yieldEMU is how much further it may grow by pushing the body under it

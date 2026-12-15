@@ -99,7 +99,7 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 		}
 		w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
 		if railHost {
-			if area := w * h; area > bestArea {
+			if area := w * h; area > bestArea && gridgeom.TopTitleKeepsArea(l, curLayout, 0, 0) {
 				best, bestArea = l.ID, area
 			}
 			continue
