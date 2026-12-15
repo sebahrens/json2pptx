@@ -78,6 +78,10 @@ func largeTemplateFixture(t *testing.T) string {
 	})
 	add("ppt/media/sampleimage.png", "\x89PNG-sample")
 
+	// A design-tool export's leftovers: no relationship, no content type.
+	add("[trash]/0000.dat", "TRASH")
+	add("ppt/orphan.xyz", "ORPHAN")
+
 	// Thumbnail and document metadata.
 	add("docProps/thumbnail.jpeg", "JPEGTEMPLATECOVER")
 	edit("_rels/.rels", func(s string) string {
@@ -183,7 +187,7 @@ func TestGenerate_LargeTemplateParts(t *testing.T) {
 					t.Errorf("%s keeps a slide relationship", name)
 				}
 			}
-			for _, gone := range []string{"docProps/thumbnail.jpeg", "ppt/authors.xml", "ppt/media/sampleimage.png"} {
+			for _, gone := range []string{"docProps/thumbnail.jpeg", "ppt/authors.xml", "ppt/media/sampleimage.png", "[trash]/0000.dat", "ppt/orphan.xyz"} {
 				if _, ok := parts[gone]; ok {
 					t.Errorf("%s survived", gone)
 				}
