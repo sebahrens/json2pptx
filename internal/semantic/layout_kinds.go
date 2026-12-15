@@ -136,6 +136,7 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 			slideCat[kind] = requested
 		}
 		if !ok {
+			result.noteLayoutMiss(i, "a chart in a layout's body needs meta.chart_output: native")
 			continue
 		}
 		in := slides.Input{
@@ -164,6 +165,9 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 			path = fmt.Sprintf("slides[%d]", si.SourceIndex)
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityInfo}
+		if out.Slide == nil {
+			result.noteLayoutMiss(i, outcomeReason(out))
+		}
 		if out.Slide == nil && named == "" && onlyImplicit(slideCat[kind]) {
 			// Only layouts derived without a hint were tried: the author did
 			// nothing wrong and cannot act on a miss, so the pattern stays silent.

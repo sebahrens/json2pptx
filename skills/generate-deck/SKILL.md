@@ -12,7 +12,7 @@ description: >-
 
 Call `get_started(skill_version:"5.7.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
-Without render tooling, deliver as **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema; `tools/list` is abridged.
+Without render tooling, deliver as **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema (`tools/list` is abridged).
 Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-template` CLI.
 
 **Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs to --output), then make one full-deck pass over the revision you ship.
@@ -23,14 +23,13 @@ one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
 message → visual table. `score_deck` flags storyline faults
 (`takeaway_missing`, `TITLE_NOT_ACTION`, `NO_EXECUTIVE_SUMMARY`,
-`CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`:
-[FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `sections[].appendix: true` or raw
+`CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`: [FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `sections[].appendix: true` or raw
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
 **Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
 
-**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip above the title.
+**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip.
 
 ## Choose the authoring path
 
@@ -46,7 +45,7 @@ A **DeckSpec** uses `meta` and `slides[].kind`, or chaptered `structure`.
 examples, `fields` signatures and text budgets (DECKSPEC.md), `preview: true`
 each example as an image. Then call `validate_deck_spec`,
 `render_deck_spec`, `render_deck_thumbnails`, and `submit_visual_review`.
-Edit the spec at a finding's `path` (or send a `patch_verified` `next_tool_call` as given); repeat ([FINDINGS.md](FINDINGS.md)). For a specific template page, kind `layout_page`; to steer kinds, `meta.layout_map` (`[]` keeps synthesized pages; WORKFLOW.md). For a visual no kind
+Edit the spec at a finding's `path` (or send a `patch_verified` `next_tool_call` as given); repeat ([FINDINGS.md](FINDINGS.md)). `layouts[]` (validate, render): each slide's layout, or why it is drawn and `try layout:` names for `layout`. Template page: kind `layout_page`; steer kinds: `meta.layout_map` (`[]` keeps synthesized pages; WORKFLOW.md). For a visual no kind
 covers (gantt, swimlane, ...), a `recommend_visual` candidate carries
 `data_contract` and a runnable `next_tool_call` (`render_deck_spec` with a
 `raw_json2pptx` slide); rewrite its sample content first (TOOLS.md).
@@ -60,12 +59,12 @@ degradation, required-layout coverage, handles, and revision rules.
 Use raw `PresentationInput` only for a feature the semantic schema cannot
 express, a targeted low-level repair, or an existing raw deck. Read
 [RAW_PATH.md](RAW_PATH.md) first; its preconditions are **not** universal
-DeckSpec requirements. The raw path is `recommend_visual` (visual choice
+DeckSpec requirements. The raw path is `recommend_visual` (visual
 unclear) → `list_patterns` / `show_pattern` → `expand_pattern` →
 `validate_input` → `generate_presentation` → render and inspect;
 `get_input_schema` has the raw fields. How patterns fit text and
 report `BODY_TOO_LONG` / `TEXT_EXCEEDS_SHAPE` is in [PATTERNS.md](PATTERNS.md);
-Read `segment_fit` placement constraints on recommendations (TOOLS.md).
+Read `segment_fit` constraints on recommendations (TOOLS.md).
 Criteria comparisons use matrices.
 Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 
@@ -75,21 +74,20 @@ and `next_tool_call` (blocking fix, else `render_deck_thumbnails` →
 `submit_visual_review` as `review_contract` shows; CLI: `review`). Submit a
 verdict only after inspecting each current image; it never clears
 blockers. A changed slide invalidates its verdict; image identity
-(`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an
-unchanged revision keeps earlier images valid. Layout-review and rhythm findings are advisory: inspect their measured evidence. `describe_finding` explains a code;
+(`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an unchanged revision keeps images valid. Layout-review and rhythm findings are advisory: inspect their evidence. `describe_finding` explains a code;
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` separates executable
 repairs from advice.
 
-## References, loaded only when relevant
+## References, load when relevant
 
-- [QUALITY.md](QUALITY.md): storyline and visual choice (always read).
+- [QUALITY.md](QUALITY.md): storyline and visual choice.
 - [DECKSPEC.md](DECKSPEC.md): kinds, budgets, chapters, chrome, revisions.
-- [WORKFLOW.md](WORKFLOW.md): Plan → Vary → Render → Repair; visual rubric.
+- [WORKFLOW.md](WORKFLOW.md): Plan, Vary, Render, Repair; visual rubric.
 - [RAW_PATH.md](RAW_PATH.md): raw validation, rhythm, assets and repair.
 - [TOOLS.md](TOOLS.md): MCP discovery and composition recipes.
 - [RULES.md](RULES.md): grid, chart, table and contrast rules.
 - [PATTERNS.md](PATTERNS.md): pattern placement and capacity; live schemas:
-  `list_patterns` / `show_pattern`. Hero examples are illustrative; supply your image.
+  `list_patterns` / `show_pattern`. Hero examples are illustrative: supply your image.
 - [FINDINGS.md](FINDINGS.md): finding paths, actions and repairs.
 - [../template-deck/TEMPLATE_GUIDE.md](../template-deck/TEMPLATE_GUIDE.md):
   native layouts and full-slide images.
@@ -97,7 +95,7 @@ repairs from advice.
 Worked decks:
 [numbers](../../examples/semantic/worked_numbers_market_case.yaml) and
 [concepts](../../examples/semantic/worked_concepts_operating_model.yaml)
-(resources `json2pptx://example/{numbers,concepts}`, +`.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. Examples: [semantic specs](../../examples/semantic/) and
+(resources `json2pptx://example/{numbers,concepts}`, `.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. Examples: [semantic specs](../../examples/semantic/) and
 [raw skeletons](examples/skeletons/README.md). Companion `llm-wiki` (`json2pptx-wiki`) reads `docs/wiki/`.
 
 ## Operational boundaries

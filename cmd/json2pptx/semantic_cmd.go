@@ -521,7 +521,10 @@ type semanticRenderResult struct {
 	// or by its archetype, and how many findings each one turned into an
 	// advisory (go-slide-creator-oh3qr).
 	Waivers []findingWaiver `json:"waivers,omitempty"`
-	Error   string          `json:"error,omitempty"`
+	// Layouts says per slide which template layout hosts it, or that a
+	// pattern draws it and why no layout does (go-slide-creator-esqnl).
+	Layouts []string `json:"layouts,omitempty"`
+	Error   string   `json:"error,omitempty"`
 }
 
 // semanticDiagnostic is one compact finding in a render result. SemanticPath
@@ -1010,6 +1013,7 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 		Warnings:   warnings,
 		Quality:    semanticQualityScorePtr(input, gateFit, warnings, rr.TemplateLayouts),
 		Waivers:    policy.recorded(),
+		Layouts:    cr.LayoutHostLines(),
 	}
 	// A gate criterion no single finding accounts for is reported as one
 	// deck-level error, so the gate never fails without a finding to name.

@@ -473,6 +473,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		TemplateSource:     eval.TemplateSource,
 		Warnings:           eval.Warnings,
 		Waivers:            eval.Waivers,
+		Layouts:            eval.Layouts,
 		TemplateResults:    templateResults,
 		DeckID:             outcome.DeckID,
 		Stored:             outcome.Stored,
@@ -529,6 +530,7 @@ type specEvaluation struct {
 	BaseDir      string
 	Warnings     []string
 	Waivers      []findingWaiver
+	Layouts      []string
 	Choice       specTemplateChoice
 	// CompileFailed reports that the spec did not compile: Diagnostics are the
 	// compile diagnostics and nothing was rendered.
@@ -615,6 +617,7 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 	}
 	eval.Diagnostics = run.Result.Diagnostics
 	eval.Waivers = run.Result.Waivers
+	eval.Layouts = run.Result.Layouts
 	eval.RunFailed = !run.Result.OK
 	if spec.Meta.Template == "" && choice.Source != "deck_id" {
 		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning(eval.Template, choice.Source))
@@ -760,6 +763,8 @@ type deckSpecEnvelopeResponse struct {
 	Warnings []string `json:"warnings,omitempty"`
 	// Waivers records the storyline findings the deck waived.
 	Waivers []findingWaiver `json:"waivers,omitempty"`
+	// Layouts is each slide's host layout, or why a pattern draws it.
+	Layouts []string `json:"layouts,omitempty"`
 	// TemplateResults is the spec's verdict on each template the call listed in
 	// templates (go-slide-creator-ifkxs).
 	TemplateResults []templateResult `json:"template_results,omitempty"`

@@ -60,6 +60,11 @@ type CompileResult struct {
 	IR          *DeckIR
 	SourceMap   *SourceMap
 	Diagnostics []diagnostics.Diagnostic
+	// Hosts says, per slide, the template layout that hosts it or why none does
+	// (NoteLayoutHosts). Empty until the render step has bound layouts.
+	Hosts []LayoutHost
+	// layoutMiss is why no layout took slide i, as the binder saw it.
+	layoutMiss map[int]string
 }
 
 // Compile validates and compiles a semantic DeckSpec into a raw

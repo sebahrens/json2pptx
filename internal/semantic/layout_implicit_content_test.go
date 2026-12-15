@@ -188,6 +188,12 @@ func TestImplicitTableBindsToABodyFrameAsLargeAsTheDrawnZone(t *testing.T) {
 	if short := ImplicitKindCatalog(bodyH(300)); len(short["table"]) != 0 {
 		t.Errorf("a body 300pt of a 430pt zone took a table: %+v", short["table"])
 	}
+	// Designer templates' own content frames run 87-92% of the drawn zone: the
+	// table sits in them, editable, within a tenth of the drawn height
+	// (go-slide-creator-esqnl). The same reach keeps the 300pt frame out.
+	if near := ImplicitKindCatalog(bodyH(385)); len(near["table"]) != 1 {
+		t.Errorf("a body 385pt of a 430pt zone (90%%) kept the table drawn: %+v", near["table"])
+	}
 }
 
 // A table whose takeaway sits beside it is a drawn composition: on the body
