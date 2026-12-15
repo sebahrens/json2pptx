@@ -18,10 +18,9 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 		map[string]any{
 			"placeholder_id": "title",
 			"type":           "text",
-			// A tail keeps the title past the 28pt comfort floor, which
-			// go-slide-creator-gpsyz (ae259b242) lowered from 32pt: the original
-			// 134-character wording now fits on two lines and is not flagged.
-			"text_value": "Revenue expansion in EMEA improved margins through focused pricing and disciplined channel execution across every region this quarter and every major market segment we serve",
+			// Titles wrap before they overflow (go-slide-creator-soiwq): only one
+			// that overflows even at the 20pt floor carries a shorten_title fix.
+			"text_value": strings.Repeat("Revenue expansion in EMEA improved margins through focused pricing and disciplined channel execution across every region this quarter and every major market segment we serve. ", 3),
 		},
 		map[string]any{
 			"placeholder_id": "body",
@@ -58,7 +57,7 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 	seenTitleFit := false
 	for _, item := range findings {
 		finding, ok := item.(map[string]any)
-		if ok && finding["code"] == "INPUT.title_wraps" {
+		if ok && finding["code"] == "FIT.TITLE_OVERFLOW" {
 			seenTitleFit = true
 		}
 	}
@@ -77,7 +76,7 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, unmapped := range out.Unmapped {
-		if unmapped.Code == "INPUT.title_wraps" {
+		if unmapped.Code == "FIT.TITLE_OVERFLOW" {
 			t.Fatalf("title fit finding from validate_input was unmapped: %+v", unmapped)
 		}
 	}
@@ -85,7 +84,7 @@ func TestProposeRepairsConsumesRealValidateFindings(t *testing.T) {
 		t.Fatalf("title fit finding was not routed to slide 0: %+v", out.Slides)
 	}
 	for _, directive := range out.Slides[0].Directives {
-		if directive.Source.Code == "INPUT.title_wraps" {
+		if directive.Source.Code == "FIT.TITLE_OVERFLOW" {
 			if directive.Kind != "shorten_title" || directive.ToolCall == nil || directive.ToolCall.Tool != "repair_slide" {
 				t.Fatalf("validate title fit did not produce replayable shorten_title: %+v", directive)
 			}

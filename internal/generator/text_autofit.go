@@ -77,6 +77,25 @@ type autofitConfig struct {
 	// leadParagraphs is the number of leading body_and_lead lead paragraphs
 	// sized one scale step above the bullets (go-slide-creator-q4zjj).
 	leadParagraphs int
+	// contentTitle, when set, fits a content-slide title in the wrap regime:
+	// second line, a little downward growth, then a smaller size to the 20pt
+	// floor, never a block (go-slide-creator-soiwq).
+	contentTitle *contentTitleCfg
+}
+
+// contentTitleCfg configures the wrap regime for one content title.
+type contentTitleCfg struct {
+	// roomEMU is how far the title box may grow downward.
+	roomEMU int64
+	// record receives the fitted title so the deck can share one size.
+	record func(contentTitleRecord)
+	// shapeID and slideNum identify the title for that record.
+	shapeID  uint32
+	slideNum int
+}
+
+func withContentTitleWrap(c *contentTitleCfg) autofitOption {
+	return func(cfg *autofitConfig) { cfg.contentTitle = c }
 }
 
 func withLeadParagraphs(n int) autofitOption {
@@ -169,6 +188,14 @@ func applyAuthoredTypography(shape *shapeXML, cfg *autofitConfig) {
 	}
 }
 
+// applySectionTitleFloor raises a divider title's minimum scale to its 28pt
+// readability floor.
+func applySectionTitleFloor(params *textfit.Params, cfg *autofitConfig) {
+	if cfg.sectionTitle && params.FontSizeHPt > 0 {
+		params.MinFontScalePct = int(math.Ceil(float64(SectionTitleMinHPt) / float64(params.FontSizeHPt) * 100))
+	}
+}
+
 func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	cfg := autofitConfig{
 		readabilityMinScale: 62500, // 62.5% default
@@ -223,9 +250,7 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 	params := buildTextfitParams(shape, widthEMU, heightEMU, texts, &cfg)
 	params.ViewingMode = cfg.viewingMode
 	params.TextRole = cfg.textRole
-	if cfg.sectionTitle && params.FontSizeHPt > 0 {
-		params.MinFontScalePct = int(math.Ceil(float64(SectionTitleMinHPt) / float64(params.FontSizeHPt) * 100))
-	}
+	applySectionTitleFloor(&params, &cfg)
 
 	if shape.growsWithText && !cfg.isTitle && growsOnOneLine(params) {
 		// The layout's box grows with its text (spAutoFit) and this is one line:
@@ -233,6 +258,10 @@ func applySmartAutofitWithOptions(shape *shapeXML, opts ...autofitOption) {
 		// the layout drew (go-slide-creator-29tf7).
 		bp.Inner += `<a:spAutoFit/>`
 		emitBodySizeFinding(&cfg, 100000)
+		return
+	}
+
+	if cfg.isTitle && cfg.contentTitle != nil && fitContentTitleShape(shape, params, texts, &cfg) {
 		return
 	}
 

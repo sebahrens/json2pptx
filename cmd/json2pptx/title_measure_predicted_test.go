@@ -120,8 +120,9 @@ func TestQualityScoreUsesTheMeasuredTitleWithoutLayoutID(t *testing.T) {
 	if strings.Contains(issues, "max 60") {
 		t.Errorf("slide_type path still uses the 60-character heuristic: %q", issues)
 	}
-	if !strings.Contains(issues, "only fits its title placeholder") {
-		t.Errorf("slide_type path did not report the measured verdict: %q", issues)
+	// A title that wraps is autofixed, not a score issue (go-slide-creator-soiwq).
+	if strings.Contains(issues, "title placeholder") {
+		t.Errorf("a wrapped title is not a quality issue: %q", issues)
 	}
 }
 

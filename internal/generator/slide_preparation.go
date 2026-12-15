@@ -72,6 +72,7 @@ func (ctx *singlePassContext) prepareSlides() error {
 		nextRelID++
 	}
 
+	ctx.equalizeContentTitles()
 	ctx.updatePresentationSlideList(presentationData, newSlideEntries)
 	return nil
 }
@@ -560,6 +561,7 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 		if isTitleShape(shape) {
 			autofitOpts = append(autofitOpts, ctx.titleAutofitOptions(layoutID)...)
 			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleTitle))
+			autofitOpts = append(autofitOpts, ctx.contentTitleWrapOptions(slide, shape, item, layoutID, slideIndex)...)
 		} else {
 			autofitOpts = append(autofitOpts, ctx.bodyAutofitOptions(layoutID, shape)...)
 			autofitOpts = append(autofitOpts, withReadabilityPolicy(ctx.viewingMode, tokens.TextRoleBody), withBodyTypeScale(ctx.typeScale), withFrameScale(ctx.slideFrameScale()))

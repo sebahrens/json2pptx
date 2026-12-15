@@ -51,11 +51,11 @@ func init() {
 
 	findingMetaRegistry[ErrCodeTitleOverflow] = FindingMeta{
 		Code:        ErrCodeTitleOverflow,
-		Summary:     "The title does not fit its title placeholder even at the minimum autofit size; lines collide or spill below the title band.",
+		Summary:     "A content-slide title is longer than its placeholder holds at the template size. Info when it was autofixed (wrapped to two lines, the box grown down where the content zone has room, the type shrunk to one size shared by the deck's titles); a non-blocking warning when it still overflows at the 20pt floor.",
 		Severity:    "shrink_or_split",
-		WhenEmitted: "Generation and validate --fit-report measure the title with the template's inherited title style (master font size, all-caps, line spacing) inside the resolved title placeholder, and the text still overflows at the minimum font scale with maximum line-spacing reduction.",
+		WhenEmitted: "Generation and validate --fit-report measure the title with the template's inherited title style (master font size, all-caps) in the resolved placeholder. A title that wraps and fits is reported as an info with no fix. One that overflows even at the 20pt floor is a warning; it never blocks the deck.",
 		RemediationSteps: []string{
-			"Shorten the title (repair_slide kind=shorten_title); fix.params.max_chars estimates a length that fits.",
+			"Only for the warning: shorten the title (repair_slide kind=shorten_title); fix.params.max_chars estimates a length that fits at the floor.",
 			"Move supporting detail into the body or a takeaway line.",
 		},
 		ExampleBefore: `{"code":"TITLE_OVERFLOW","path":"/slides/1/content/title","fix":{"kind":"shorten_title","params":{"current_chars":104,"max_chars":70,"font_pt":45,"min_font_pt":27}}}`,
