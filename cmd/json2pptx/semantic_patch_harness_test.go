@@ -30,7 +30,7 @@ const optionMatrixTightSpec = `{"meta":{"title":"Tidewater Carbon investor updat
  {"kind":"title","title":"Tidewater Carbon investor update","subtitle":"October 2026"},
  {"kind":"option_matrix","title":"We lead four competitors on cost and deployment speed","criteria":["Cost per tonne","Energy use","Deployment speed"],
   "options":[{"name":"Tidewater Carbon","detail":"Modular units, pilot plant in Q1 2027","scores":[4,3,4]},{"name":"Northgate Capture","detail":"Large fixed plants with long build times and high capex","scores":[2,2,1]},{"name":"Helio Sorbents","detail":"Low energy use, pre-revenue","scores":[2,4,2]},{"name":"Carbonline","detail":"Pipeline access, no capture unit","scores":[1,2,2]},{"name":"Arden Minerals","detail":"Mineralisation, early trials","scores":[2,1,1]}],
-  "recommended":"Tidewater Carbon","highlight_label":"Us","decisive_criterion":"Cost per tonne","scale":"harvey","corner_label":"Company","source":"Illustrative management assessment, October 2026","takeaway":"We win on cost and speed; traction is the gap the partners close."}]}`
+  "recommended":"Tidewater Carbon","highlight_label":"Us","decisive_criterion":"Cost per tonne","scale":"harvey","corner_label":"Company","source":"Illustrative management assessment, October 2026","takeaway":"We win on cost and speed; traction is the gap the partners close.","takeaway_placement":"band"}]}`
 
 // timelineStyleSpec is the cold-start journey's probe: a key the kind does not
 // read, and a body on a milestone of a timeline that has an end date.
