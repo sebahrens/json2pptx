@@ -7,8 +7,6 @@ import (
 	"github.com/sebahrens/json2pptx/internal/template"
 )
 
-func intp(n int) *int { return &n }
-
 // go-slide-creator-ufkrg: an authored list's bullet hangs inside its box
 // whatever the layout or master states, and carries a glyph.
 func TestHangListParagraph(t *testing.T) {

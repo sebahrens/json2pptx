@@ -186,17 +186,23 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 		if named != "" {
 			boundPaths = append(boundPaths, path)
 		}
-		if d, ok := layoutRedirectDiagnostic(si, kind, path, input.Slides[i].LayoutID, analysis); ok {
-			result.Diagnostics = append(result.Diagnostics, d)
-		}
-		if d, ok := mergedMetricsDiagnostic(kind, path, out.Folded, input.Slides[i].LayoutID, analysis); ok {
-			result.Diagnostics = append(result.Diagnostics, d)
-		}
+		appendBindNotes(result, si, kind, path, out.Folded, input.Slides[i].LayoutID, analysis)
 		// A bind that loses nothing is no finding: an info the author cannot
 		// act on keeps a repair journey from ending clean. Content a layout
 		// would drop is reported on the miss path above.
 	}
 	return moved
+}
+
+// appendBindNotes adds the redirect and merged-metrics findings of a slide a
+// template layout took.
+func appendBindNotes(result *CompileResult, si *SlideIR, kind, path string, folded []string, landed string, analysis *types.TemplateAnalysis) {
+	if d, ok := layoutRedirectDiagnostic(si, kind, path, landed, analysis); ok {
+		result.Diagnostics = append(result.Diagnostics, d)
+	}
+	if d, ok := mergedMetricsDiagnostic(kind, path, folded, landed, analysis); ok {
+		result.Diagnostics = append(result.Diagnostics, d)
+	}
 }
 
 // dropDegradeOnBoundSlides removes SEMANTIC_PATTERN_DEGRADED from the slides a
