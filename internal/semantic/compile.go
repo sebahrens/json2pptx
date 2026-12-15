@@ -76,7 +76,11 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 		strict = StrictnessWarn
 	}
 
-	diags := Validate(spec, strict)
+	// The splits that lose nothing are applied before the deck is planned, so
+	// the plan, the layouts and the source map are those of the slides drawn
+	// (go-slide-creator-gh5tj).
+	spec, splitNotes := autoSplit(spec, strict)
+	diags := append(validateSpec(spec, strict), splitNotes...)
 	ir := Normalize(spec)
 	// Deck-rhythm advisories are deck-level (read from the normalized IR), so they
 	// are gathered here rather than in the per-slide Validate pass. Under strict

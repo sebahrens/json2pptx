@@ -354,6 +354,14 @@ func Validate(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 	default:
 		strict = StrictnessWarn
 	}
+	// The splits the compiler applies by default are validated as drawn, and
+	// reported (go-slide-creator-gh5tj).
+	applied, notes := autoSplit(spec, strict)
+	return append(validateSpec(applied, strict), notes...)
+}
+
+// validateSpec is Validate on a spec whose default splits are already applied.
+func validateSpec(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 	s := &semDiags{strict: strict}
 	if spec == nil {
 		s.hard("", diagnostics.CodeSemanticRequired, "semantic deck spec is empty")
