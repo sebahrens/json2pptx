@@ -17,6 +17,15 @@ Automated development loop runner.
 
 ## Testing
 
+### affected_packages.sh, test_changed.sh
+
+`affected_packages.sh <base> [head]` lists the Go packages (both modules) a change
+affects: the changed packages plus everything whose test binary links them, non-Go
+files mapped to the packages that embed or name them; `ALL` for go.mod, the workflows
+and the CI scripts. `--github-output` is what the CI `changes` job reads, `--explain`
+says why each package was picked. `test_changed.sh [base]` (`make test-changed`) runs
+them with `-short -race` and the integration tag.
+
 ### e2e_visual_test.sh
 
 End-to-end visual testing against all templates (random / stress decks).

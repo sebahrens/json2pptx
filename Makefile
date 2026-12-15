@@ -97,7 +97,7 @@ TEMPLATES_DIR_SH = _tdir=$$($(J2P_BIN) paths --kind templates --install-dir 2>/d
         build-cross build-darwin-amd64 build-darwin-arm64 \
         build-linux-amd64 build-linux-arm64 build-windows-amd64 \
         ensure-templates dist-linux dist-windows release-check release \
-        check test test-svg-stress \
+        check test test-changed test-svg-stress \
         template-check install-git-hooks \
         lint vulncheck security fmt fmt-check \
         preview-patterns portability-fixtures template-previews \
@@ -377,6 +377,14 @@ check: build
 test:
 	go test $(TESTFLAGS) ./...
 	cd svggen && go test $(TESTFLAGS) ./...
+
+# Only what a change affects: the packages that changed since BASE (default
+# origin/main), uncommitted work included, and everything that imports them,
+# with -short -race and the integration tag (scripts/affected_packages.sh).
+# The push CI makes the same selection.
+BASE ?= origin/main
+test-changed:
+	scripts/test_changed.sh $(BASE)
 
 test-svg-stress: build
 	./bin/testrand svg-stress --seed=$${SEED:-0}

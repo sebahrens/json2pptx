@@ -264,6 +264,11 @@ go test ./... -cover -coverprofile=coverage.out
 
 # View coverage report
 go tool cover -html=coverage.out
+
+# Only what your change affects (changed packages and their importers, -short -race
+# plus the integration tag); the push CI selects the same way, and the full suite
+# runs nightly: make test-changed BASE=origin/main
+make test-changed
 ```
 
 ### The Agent-Journey Check

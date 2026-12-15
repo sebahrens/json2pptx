@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # The whole suite, nightly and on demand: a push or pull request runs only
+  # what it affects (scripts/affected_packages.sh), so this is what catches an
+  # interaction that selection missed and checks the coverage threshold.
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -14,12 +20,28 @@ jobs:
   # push that did not touch a job's inputs skips it. A skipped job counts as
   # passed for a required check.
   changes:
-    timeout-minutes: 5
+    timeout-minutes: 10
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the last successful run on main, for the base below
     outputs:
       go: ${{ steps.paths.outputs.go }}
       svggen: ${{ steps.paths.outputs.svggen }}
       build: ${{ steps.paths.outputs.build }}
+      # What the change affects (scripts/affected_packages.sh): "all" is true
+      # for a scheduled or manual run and whenever the change reaches
+      # everything or the selection failed; otherwise the other outputs say
+      # what the test and render jobs run.
+      all: ${{ steps.affected.outputs.all }}
+      packages: ${{ steps.affected.outputs.packages }}
+      cmd: ${{ steps.affected.outputs.cmd }}
+      cmd_run: ${{ steps.affected.outputs.cmd_run }}
+      svggen_packages: ${{ steps.affected.outputs.svggen }}
+      internal: ${{ steps.affected.outputs.internal }}
+      corpus: ${{ steps.affected.outputs.corpus }}
+      render_truth: ${{ steps.affected.outputs.render_truth }}
+      render: ${{ steps.affected.outputs.render }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -27,8 +49,52 @@ jobs:
       - id: paths
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
         run: |
-          scripts/ci_changed_paths.sh "$BASE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+          # A scheduled run with no commit in the last 25 hours has nothing
+          # new to check (the race workflow does the same).
+          if [ "$EVENT" = schedule ] && [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -ge 90000 ]; then
+            echo "No commit in the last 25 hours: nothing new to check."
+            printf 'go=false\nsvggen=false\nbuild=false\n' | tee -a "$GITHUB_OUTPUT"
+          else
+            scripts/ci_changed_paths.sh "$BASE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      # The base of the affected-package selection: for a pull request the
+      # base branch tip (the checkout is the merge, so the diff is the pull
+      # request's own); for a push to main the head of the last run of this
+      # workflow that passed, not just the previous commit, so a commit whose
+      # run failed is selected again by the next push. No such commit, or one
+      # that is not an ancestor (a force push): everything.
+      - id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=""
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push)
+              for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=30" \
+                  --jq '.workflow_runs[].head_sha' 2>/dev/null); do
+                if [ "$sha" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null; then
+                  base="$sha"; break
+                fi
+              done ;;
+          esac
+          if [ -z "$base" ]; then
+            echo "No base to compare with ($EVENT): running everything."
+            out="$(printf 'all=true\npackages=\ncmd=true\nsvggen=true\ninternal=\ncorpus=true\nrender_truth=true\ncmd_run=')"
+          else
+            echo "Selecting tests for $base..$GITHUB_SHA"
+            out="$(scripts/affected_packages.sh "$base" "$GITHUB_SHA" --github-output --explain)"
+          fi
+          render=false
+          if echo "$out" | grep -qE '^(all=true|internal=.+|svggen=.+|render_truth=true)$'; then render=true; fi
+          { echo "$out"; echo "render=$render"; } | tee -a "$GITHUB_OUTPUT"
 
   template-portability-rendered:
     needs: changes
@@ -69,6 +135,16 @@ jobs:
     # docs/TESTING.md lists them.
     timeout-minutes: ${{ fromJSON(vars.TEST_JOB_TIMEOUT_MINUTES || '60') }}
     runs-on: ubuntu-latest
+    # A push or pull request runs the packages it affects
+    # (scripts/affected_packages.sh; the changes job explains the selection).
+    # The nightly and manual runs, and a change to go.mod, the workflows or
+    # the CI scripts, run everything and check the coverage threshold: a
+    # partial run has no total to compare with it.
+    env:
+      ALL: ${{ needs.changes.outputs.all }}
+      PACKAGES: ${{ needs.changes.outputs.packages }}
+      CMD: ${{ needs.changes.outputs.cmd }}
+      CMD_RUN: ${{ needs.changes.outputs.cmd_run }}
     steps:
       - uses: actions/checkout@v5
 
@@ -78,6 +154,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install fonts and SVG tools for rendering
+        if: env.ALL == 'true' || env.CMD == 'true' || env.PACKAGES != ''
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-liberation fonts-dejavu-core librsvg2-bin
@@ -105,6 +182,7 @@ jobs:
       # limits leave that much room and more: without the detector a shard
       # takes about two minutes on a developer laptop, the other packages too.
       - name: Test with coverage (cmd/json2pptx)
+        if: env.ALL == 'true' || env.CMD == 'true'
         timeout-minutes: ${{ fromJSON(vars.SHARD_STEP_TIMEOUT_MINUTES || '30') }}
         env:
           # Empty runs without the race detector; set the variable SHARD_RACE
@@ -113,21 +191,34 @@ jobs:
           SHARD_BUDGET_SECONDS: ${{ vars.SHARD_BUDGET_SECONDS || '1200' }}
           SHARD_BUDGET_ENFORCE: "1"
           SHARD_TIMEOUT: ${{ vars.SHARD_TIMEOUT || '27m' }}
-        run: scripts/ci_test_cmd_shards.sh 4 coverage-cmd.out
+        run: |
+          # Only the tests of the package's own test files that changed, when
+          # that is all that changed in it (cmd_run, from the changes job).
+          if [ "$ALL" != "true" ] && [ -n "$CMD_RUN" ]; then export SHARD_TESTS="$CMD_RUN"; fi
+          scripts/ci_test_cmd_shards.sh 4 coverage-cmd.out
 
       - name: Test with coverage (other packages)
+        if: env.ALL == 'true' || env.PACKAGES != ''
         timeout-minutes: ${{ fromJSON(vars.OTHER_PACKAGES_STEP_TIMEOUT_MINUTES || '25') }}
         env:
           RACE_FLAG: ${{ vars.SHARD_RACE }}
           OTHER_PACKAGES_TIMEOUT: ${{ vars.OTHER_PACKAGES_TIMEOUT || '20m' }}
-        run: go test $(go list ./... | grep -v '/cmd/json2pptx$') ${RACE_FLAG:+"$RACE_FLAG"} -short -v -coverprofile=coverage-rest.out -covermode=atomic -timeout="${OTHER_PACKAGES_TIMEOUT}"
+        run: |
+          # shellcheck disable=SC2046,SC2086 # word lists on purpose
+          if [ "$ALL" = "true" ]; then
+            go test $(go list ./... | grep -v '/cmd/json2pptx$') ${RACE_FLAG:+"$RACE_FLAG"} -short -v -coverprofile=coverage-rest.out -covermode=atomic -timeout="${OTHER_PACKAGES_TIMEOUT}"
+          else
+            go test $PACKAGES ${RACE_FLAG:+"$RACE_FLAG"} -short -v -timeout="${OTHER_PACKAGES_TIMEOUT}"
+          fi
 
       - name: Merge coverage profiles
+        if: env.ALL == 'true'
         run: |
           cp coverage-rest.out coverage.out
           tail -n +2 coverage-cmd.out >> coverage.out
 
       - name: Check coverage threshold
+        if: env.ALL == 'true'
         run: |
           # The summary line only: a function with "total" in its name is a
           # second match, the comparison below is then a syntax error and the
@@ -146,6 +237,7 @@ jobs:
           echo "✓ Coverage ${COVERAGE}% meets threshold ${THRESHOLD}%"
 
       - name: Generate coverage report
+        if: env.ALL == 'true'
         run: |
           go tool cover -html=coverage.out -o coverage.html
           echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
@@ -157,6 +249,7 @@ jobs:
           go tool cover -func=coverage.out | tail -1 | awk '{printf "**Total: %s**\n", $3}' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload coverage artifact
+        if: env.ALL == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: coverage
@@ -578,7 +671,10 @@ jobs:
 
   corpus-headless:
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    # Generation is what these tests read: they rerun when the change reaches
+    # the engine, the templates, the examples or cmd/json2pptx's own tests
+    # that are named for them (scripts/affected_packages.sh --corpus).
+    if: needs.changes.outputs.build == 'true' && (needs.changes.outputs.all == 'true' || needs.changes.outputs.corpus == 'true')
     # Generates every examples/*.json against every bundled template and
     # round-trips each output through headless LibreOffice. Asserts that
     # soffice emits no repair/corruption/invalid/malformed warnings — the
@@ -641,7 +737,14 @@ jobs:
 
   render-integration:
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    # Only the packages the change affects, as in the test job; the render
+    # truth check reruns when the change reaches generation.
+    if: needs.changes.outputs.build == 'true' && needs.changes.outputs.render == 'true'
+    env:
+      ALL: ${{ needs.changes.outputs.all }}
+      INTERNAL: ${{ needs.changes.outputs.internal }}
+      SVGGEN_PKGS: ${{ needs.changes.outputs.svggen_packages }}
+      RENDER_TRUTH: ${{ needs.changes.outputs.render_truth }}
     # Exercises the tool-gated render and SVG-conversion tests that skip by
     # default when LibreOffice/ImageMagick/rsvg-convert are absent. Without this
     # job the internal/render integration tests (TestIntegrationRenderSlide,
@@ -691,8 +794,10 @@ jobs:
         env:
           RENDER_TEST_PPTX: /tmp/render-test/basic-deck.pptx
         run: |
-          go test ./internal/render/... -run Integration -count=1 -v -timeout=10m
-          go test ./internal/generator/... -run 'SVGConverter|SVG_' -count=1 -v -timeout=10m
+          # shellcheck disable=SC2086
+          sel() { [ "$ALL" = "true" ] || echo " $INTERNAL " | grep -qE " github.com/sebahrens/json2pptx/internal/$1[/ ]"; }
+          if sel render; then go test ./internal/render/... -run Integration -count=1 -v -timeout=10m; fi
+          if sel generator; then go test ./internal/generator/... -run 'SVGConverter|SVG_' -count=1 -v -timeout=10m; fi
 
       # The test job runs every package under -short, so a test that skips or
       # does less under -short ran nowhere: the SVG stress generators of
@@ -702,8 +807,14 @@ jobs:
       # is left out: corpus-headless runs its short-sensitive tests.
       - name: Run the internal and svggen tests without -short
         run: |
-          go test ./internal/... -count=1 -timeout=10m
-          (cd svggen && go test ./... -count=1 -timeout=5m)
+          # shellcheck disable=SC2086 # package lists on purpose
+          if [ "$ALL" = "true" ]; then
+            go test ./internal/... -count=1 -timeout=10m
+            (cd svggen && go test ./... -count=1 -timeout=5m)
+          else
+            if [ -n "$INTERNAL" ]; then go test $INTERNAL -count=1 -timeout=10m; fi
+            if [ -n "$SVGGEN_PKGS" ]; then (cd svggen && go test $SVGGEN_PKGS -count=1 -timeout=5m); fi
+          fi
 
       # Render truth (go-slide-creator-bhbtk): generate every pattern exemplar,
       # convert the deck pptx -> pptx through LibreOffice and read back the
@@ -712,6 +823,7 @@ jobs:
       # own measure says. Calibri templates only: Carlito has Calibri's
       # metrics, so a shrink is the engine's and not a font substitution's.
       - name: Render-truth check (LibreOffice re-fit read-back)
+        if: env.ALL == 'true' || env.RENDER_TRUTH == 'true'
         env:
           RENDER_TRUTH_TEMPLATES: midnight-blue
         run: |

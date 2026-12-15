@@ -62,6 +62,22 @@ variables, Actions, Variables) so a slower or smaller runner needs no edit to
 | `TEST_JOB_TIMEOUT_MINUTES` | limit of the whole job | `60` |
 | `EXTRA_TEMPLATE_GATE_DIR` | relative directory whose `*.pptx` also take the Template Gate (`templates.yml`) | unset |
 
+A push or pull request runs only what it affects: `scripts/affected_packages.sh <base>
+[head]` maps the changed files to Go packages (both modules), adds every package whose
+test binary links one of them, maps non-Go files to the packages that embed them or
+name them in Go source, and answers `ALL` for go.mod, go.sum, the workflows, the Makefile
+and the CI scripts. For a push the base is the last commit of main whose CI run passed
+(a commit whose run failed is selected again by the next push), for a pull request the
+base branch tip. The `test` job runs the selected packages (cmd/json2pptx runs only its
+changed test files' tests when nothing else it links changed); `corpus-headless` and the
+render-truth step run when the change reaches generation (`--corpus`); `render-integration`
+runs the selected internal and svggen packages without `-short`. The coverage threshold is
+checked only by full runs. A full run happens nightly (`schedule`, skipped when main has no
+commit in 25 hours), on `workflow_dispatch`, and for any change to the files above, so an
+interaction the selection missed is caught within a day. Locally: `make test-changed
+BASE=origin/main`. `scripts/affected_packages.sh <base> HEAD --explain` says why each
+package was selected.
+
 The template names CI and the rebaseline script use come from
 `scripts/shipped-templates.sh --tier core` (and `--smoke-template` for the one a
 smoke step renders), which reads `builtinTemplateCoverage` in
