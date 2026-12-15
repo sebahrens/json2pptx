@@ -3158,7 +3158,9 @@ toward the reported parent; params give the measured gap and threshold.
 **Action:** `review`. An identified table continuation uses under half its
 content frame, measured with the renderer's real row plan. Rebalance or
 merge pages while retaining merged row groups. `split_slide` balances
-unmerged continuations where legal and preserves source row offsets.
+unmerged continuations where legal and preserves source row offsets. The
+message names the page size that spreads the rows evenly over the existing
+pages, and `fix.params.split_at_row` carries it (go-slide-creator-d3o31).
 
 ### `STATUS_COLORS_INDISTINCT`
 
