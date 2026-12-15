@@ -1,0 +1,156 @@
+package semantic
+
+import (
+	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// rotationFixture is a template whose own title-only pages differ: a plain one,
+// one with an accent band, a dark one, a twin of the plain one, and a page that
+// carries a designer's sample chart. Blank + Title is a synthesized copy.
+func rotationFixture() *types.TemplateAnalysis {
+	title := types.PlaceholderInfo{ID: "title", Type: types.PlaceholderTitle, FontSize: 3200, Bounds: types.BoundingBox{X: 40 * emu, Y: 30 * emu, Width: 880 * emu, Height: 60 * emu}}
+	page := func(id, name, bg string, tags []string, decor ...types.DecorRegion) types.LayoutMetadata {
+		return types.LayoutMetadata{ID: id, Name: name, Tags: tags, BackgroundHex: bg, Placeholders: []types.PlaceholderInfo{title}, DecorRegions: decor, SlideWidth: 960 * emu, SlideHeight: 540 * emu}
+	}
+	band := types.DecorRegion{Source: "layout", Name: "band", X: 0, Y: 0, Width: 960 * emu, Height: 12 * emu}
+	synth := page("slideLayout1", "Blank + Title", "#FFFFFF", []string{"blank-title"})
+	synth.Synthesized, synth.CanonicalType = true, types.CanonicalLayoutBlankTitle
+	chart := page("slideLayout6", "Charts", "#FFFFFF", []string{"title-only"})
+	chart.StaticGraphicFrames = 2
+	// A diagonal across the content zone, and a text page with a body and a band of its
+	// own: pages a drawn exhibit does not rotate onto.
+	diagonal := page("slideLayout7", "Title Only Diagonal", "#FFFFFF", []string{"title-only"})
+	diagonal.RuleRegions = []types.DecorRegion{{Source: "layout", Name: "diagonal", X: 100 * emu, Y: 0, Width: 700 * emu, Height: 540 * emu}}
+	text := page("slideLayout8", "Text Band", "#FFFFFF", []string{"content"}, types.DecorRegion{Source: "layout", Name: "band", X: 0, Y: 520 * emu, Width: 960 * emu, Height: 10 * emu})
+	text.Placeholders = append(text.Placeholders, types.PlaceholderInfo{ID: "body", Type: types.PlaceholderBody, Index: 1, FontSize: 2400, Bounds: types.BoundingBox{X: 40 * emu, Y: 110 * emu, Width: 880 * emu, Height: 360 * emu}})
+	return &types.TemplateAnalysis{SlideWidth: 960 * emu, SlideHeight: 540 * emu, Layouts: []types.LayoutMetadata{
+		synth,
+		page("slideLayout2", "Title Only", "#FFFFFF", []string{"title-only"}),
+		page("slideLayout3", "Title Only Band", "#FFFFFF", []string{"title-only"}, band),
+		page("slideLayout4", "Title Only Dark", "#0A1F5C", []string{"title-only"}),
+		page("slideLayout5", "Title Only Twin", "#FFFFFF", []string{"title-only"}),
+		chart, diagonal, text,
+	}}
+}
+
+func drawnDeck(kinds []SlideKind, families []VisualFamily) (*CompileResult, *deckinput.PresentationInput) {
+	res := &CompileResult{IR: &DeckIR{}}
+	in := &deckinput.PresentationInput{}
+	for i, k := range kinds {
+		res.IR.Slides = append(res.IR.Slides, SlideIR{Kind: k, Visual: VisualPlan{Family: families[i]}})
+		sl := deckinput.SlideInput{LayoutID: "blank-title", Pattern: &deckinput.PatternInput{Name: "x"}}
+		switch k {
+		case KindTitle:
+			sl = deckinput.SlideInput{LayoutID: "title", SlideType: "title"}
+		case KindSection:
+			sl = deckinput.SlideInput{LayoutID: "section", SlideType: "section"}
+		}
+		in.Slides = append(in.Slides, sl)
+	}
+	return res, in
+}
+
+// Two title-only pages that paint the same page are one look: the pages a drawn
+// slide can alternate between differ to the eye. A page with a designer's sample
+// chart and a dark page are never among them (a table drawn over chart artwork
+// is the defect this guards).
+func TestDrawnCanvasLooksAreDistinctPlainPages(t *testing.T) {
+	looks := DrawnCanvasLooks(rotationFixture())
+	var ids []string
+	for _, lm := range looks {
+		ids = append(ids, lm.ID)
+	}
+	if len(ids) != 2 || ids[0] != "slideLayout2" || ids[1] != "slideLayout3" {
+		t.Fatalf("looks = %v, want [slideLayout2 slideLayout3]: the plain page, then the banded one (no twin, no chart page, no dark page, no diagonal, no text page)", ids)
+	}
+}
+
+// Text sits on the plain page; exhibits rotate over the other looks; slides with
+// a layout of their own or no drawing are left alone.
+func TestBindDefaultNativeRotatesExhibitsOverLooks(t *testing.T) {
+	a := rotationFixture()
+	res, in := drawnDeck(
+		[]SlideKind{KindTitle, KindPlainList, KindTable, KindKPISnapshot, KindPlainList},
+		[]VisualFamily{FamilyStructural, FamilyText, FamilyTable, FamilyKPI, FamilyText})
+	if n := BindDefaultNativeLayouts(res, in, a); n != 5-1 {
+		t.Fatalf("moved = %d, want 4 (every drawn slide; the cover is not drawn)", n)
+	}
+	want := []string{"title", "slideLayout2", "slideLayout3", "slideLayout3", "slideLayout2"}
+	for i, w := range want {
+		if got := in.Slides[i].LayoutID; got != w {
+			t.Errorf("slide %d layout = %q, want %q", i+1, got, w)
+		}
+	}
+	// meta.layout_map: [] keeps the synthesized canvas.
+	res2, in2 := drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
+	res2.IR.LayoutMap = []LayoutMapEntry{}
+	if n := BindDefaultNativeLayouts(res2, in2, a); n != 0 || in2.Slides[0].LayoutID != "blank-title" {
+		t.Errorf("moved %d slides with an empty layout_map", n)
+	}
+}
+
+// A template whose own Blank + Title is a plain page and that paints no second
+// plain page is left alone; one that paints a second page rotates exhibits onto
+// it and keeps its own Blank + Title for text.
+func TestBindDefaultNativeKeepsOwnBlankTitleForText(t *testing.T) {
+	a := rotationFixture()
+	a.Layouts[0].Synthesized = false
+	res, in := drawnDeck([]SlideKind{KindPlainList, KindTable}, []VisualFamily{FamilyText, FamilyTable})
+	n := BindDefaultNativeLayouts(res, in, a)
+	if n != 1 || in.Slides[0].LayoutID != "blank-title" || in.Slides[1].LayoutID != "slideLayout3" {
+		t.Errorf("moved %d: layouts %q, %q; want text on its own Blank + Title and the table on the banded page",
+			n, in.Slides[0].LayoutID, in.Slides[1].LayoutID)
+	}
+	one := rotationFixture()
+	one.Layouts[0].Synthesized = false
+	one.Layouts = []types.LayoutMetadata{one.Layouts[0], one.Layouts[1], one.Layouts[4]}
+	res, in = drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
+	if n := BindDefaultNativeLayouts(res, in, one); n != 0 {
+		t.Errorf("moved %d slides on a template with one plain page", n)
+	}
+}
+
+// A lone statement turns the ground over: it takes the template's dark page, never
+// beside a cover, a divider or another dark page, and at most one in four slides.
+func TestBindDarkStatementsKeepsTheRhythm(t *testing.T) {
+	a := rotationFixture()
+	kinds := []SlideKind{KindTitle, KindStat, KindTable, KindQuote, KindTable, KindBigStatement, KindSection, KindTable, KindStat, KindTable}
+	fam := []VisualFamily{FamilyStructural, FamilyKPI, FamilyTable, FamilyText, FamilyTable, FamilyText, FamilyStructural, FamilyTable, FamilyKPI, FamilyTable}
+	res, in := drawnDeck(kinds, fam)
+	BindDefaultNativeLayouts(res, in, a)
+	n := BindDarkStatements(res, in, a)
+	var dark []int
+	for i, sl := range in.Slides {
+		if sl.LayoutID == "slideLayout4" {
+			dark = append(dark, i)
+		}
+	}
+	// Slide 2 touches the cover, slide 6 is within three of slide 4 and beside a divider: the
+	// quote at 4 goes dark, the statement at 6 is refused, the stat at 9 is next
+	// to nothing framing and four slides on.
+	if n != len(dark) || len(dark) != 2 || dark[0] != 3 || dark[1] != 8 {
+		t.Fatalf("dark slides (0-based) = %v (moved %d), want [3 8]", dark, n)
+	}
+	for _, i := range dark {
+		for _, j := range []int{i - 1, i + 1} {
+			if k := kinds[j]; k == KindTitle || k == KindSection || in.Slides[j].LayoutID == "slideLayout4" {
+				t.Errorf("dark slide %d sits beside %s on %q", i+1, k, in.Slides[j].LayoutID)
+			}
+		}
+	}
+	// No dark page offered, or an empty layout_map: nothing moves.
+	res, in = drawnDeck(kinds, fam)
+	res.IR.LayoutMap = []LayoutMapEntry{}
+	if n := BindDarkStatements(res, in, a); n != 0 {
+		t.Errorf("moved %d with an empty layout_map", n)
+	}
+	noDark := rotationFixture()
+	noDark.Layouts = append(noDark.Layouts[:3], noDark.Layouts[4:]...)
+	res, in = drawnDeck(kinds, fam)
+	if n := BindDarkStatements(res, in, noDark); n != 0 {
+		t.Errorf("moved %d on a template with no dark page", n)
+	}
+}

@@ -40,6 +40,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	semantic.BindNamedLayouts(cr, input, analysis)
 	semantic.BindDefaultNativeLayouts(cr, input, analysis)
 	semantic.UnifyDeckGround(cr, input, analysis)
+	semantic.BindDarkStatements(cr, input, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	semantic.NoteRoleLayouts(cr, input, analysis)
 	// The breadth note is for a template the caller brought: on a shipped

@@ -161,12 +161,14 @@ func bareCoverLayout(l types.LayoutMetadata) bool {
 }
 
 // coverAlternatives are the title-type layouts rule (b) allows, most artwork
-// first, then lowest layout number.
+// first, then lowest layout number. They may draw from any palette the template
+// ships: a cover on a dark or branded page of its own master is the template's
+// own opening (owner decision 2026-12-14, replacing the same-palette limit).
 func coverAlternatives(primary types.LayoutMetadata, layouts []types.LayoutMetadata) []types.LayoutMetadata {
 	var out []types.LayoutMetadata
 	for _, l := range layouts {
 		if l.ID != primary.ID && l.AutoSelectable() && isTitleSlideLayout(l) &&
-			layoutArtwork(l) > 0 && coverSlots(l) == coverSlots(primary) && samePalette(l.Theme, primary.Theme) {
+			layoutArtwork(l) > 0 && coverSlots(l) == coverSlots(primary) {
 			out = append(out, l)
 		}
 	}

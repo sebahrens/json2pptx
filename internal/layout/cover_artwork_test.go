@@ -221,12 +221,13 @@ func TestCoverAvoidsAnEmptyPictureFrame(t *testing.T) {
 	}
 }
 
-// The artwork rule moves a bare cover only onto a layout of the body's palette: a
-// title layout whose master draws from another theme clashes with the pages.
-func TestBareCoverStaysOffAnotherPalette(t *testing.T) {
+// The artwork rule moves a bare cover onto a title layout of any palette the
+// template ships (owner decision 2026-12-14): a dark or branded opening on
+// another master is the template's own cover.
+func TestBareCoverMovesToArtworkOfAnotherPalette(t *testing.T) {
 	layouts := artLayouts()
 	layouts[1].Theme = types.ThemeInfo{TitleFont: "Other", Colors: []types.ThemeColor{{Name: "accent1", RGB: "#00AA00"}}}
-	if got := coverID(t, layouts, shortCover); got != "slideLayout1" {
-		t.Errorf("cover = %q, want slideLayout1: the artwork layout is on another theme", got)
+	if got := coverID(t, layouts, shortCover); got != "slideLayout2" {
+		t.Errorf("cover = %q, want slideLayout2: the artwork layout on another theme", got)
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -38,18 +39,17 @@ func groundIsPlainLight(lm *types.LayoutMetadata) bool {
 	return ok && l >= plainLightMinLuminance
 }
 
-// defaultNativeCanvas is the template's own layout a drawn slide sits on by
-// default, or nil when none qualifies: not synthesized, a title and a content
-// zone that fits, a plain light page with no artwork over the zone, and not a
-// cover, divider or closing. The title-only layouts go first, then the primary
-// master's layouts, the least artwork and the lowest layout number.
-func defaultNativeCanvas(analysis *types.TemplateAnalysis) *types.LayoutMetadata {
-	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+// nativeCanvasCandidates are the template's own layouts a drawn slide can sit
+// on by default: not synthesized, a title and a content zone that fits, a plain
+// light page with no artwork over the zone, and not a cover, divider or
+// closing. A page with a picture, a gradient or a designer's sample chart or
+// table is never one: the exhibit would be drawn over that artwork.
+func nativeCanvasCandidates(analysis *types.TemplateAnalysis, ground func(*types.LayoutMetadata) bool) []*types.LayoutMetadata {
 	var cands []*types.LayoutMetadata
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
 		if lm.Synthesized || !lm.AutoSelectable() || layoutNeverChosen(lm) || framingLayout(lm) || purposeLayout(lm) ||
-			bodyUnderSideArtwork(lm, analysis.SlideWidth) || !groundIsPlainLight(lm) || lm.CanvasUnfitness() != types.CanvasClean {
+			bodyUnderSideArtwork(lm, analysis.SlideWidth) || !ground(lm) || lm.CanvasUnfitness() != types.CanvasClean {
 			continue
 		}
 		if ok, _ := drawableLayout(lm, analysis); !ok || !hasVisibleTitleBox(lm) {
@@ -57,12 +57,15 @@ func defaultNativeCanvas(analysis *types.TemplateAnalysis) *types.LayoutMetadata
 		}
 		cands = append(cands, lm)
 	}
-	if len(cands) == 0 {
-		return nil
-	}
-	// The layout the synthesized canvas would have been cloned from comes
-	// first: the template's own page the deck is closest to (its logo, its
-	// rules), so the native canvas keeps the brand the clone carried.
+	return cands
+}
+
+// rankedCanvases orders candidates best first: the layout the synthesized
+// canvas would have been cloned from (the template's own page the deck is
+// closest to: its logo, its rules), then the title-only layouts, the primary
+// master's layouts, the least artwork and the lowest layout number.
+func rankedCanvases(analysis *types.TemplateAnalysis, cands []*types.LayoutMetadata) []*types.LayoutMetadata {
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	baseID := ""
 	if analysis.Synthesis != nil {
 		baseID = analysis.Synthesis.BaseLayoutID
@@ -81,7 +84,8 @@ func defaultNativeCanvas(analysis *types.TemplateAnalysis) *types.LayoutMetadata
 		}
 		return r
 	}
-	best := slices.MinFunc(cands, func(a, b *types.LayoutMetadata) int {
+	out := slices.Clone(cands)
+	slices.SortStableFunc(out, func(a, b *types.LayoutMetadata) int {
 		ra, rb := rank(a), rank(b)
 		for i := range ra {
 			if c := cmp.Compare(ra[i], rb[i]); c != 0 {
@@ -90,7 +94,60 @@ func defaultNativeCanvas(analysis *types.TemplateAnalysis) *types.LayoutMetadata
 		}
 		return strings.Compare(a.ID, b.ID)
 	})
-	return best
+	return out
+}
+
+// defaultNativeCanvas is the template's own layout a drawn slide sits on by
+// default, or nil when none qualifies (nativeCanvasCandidates, best first).
+func defaultNativeCanvas(analysis *types.TemplateAnalysis) *types.LayoutMetadata {
+	ranked := rankedCanvases(analysis, nativeCanvasCandidates(analysis, groundIsPlainLight))
+	if len(ranked) == 0 {
+		return nil
+	}
+	return ranked[0]
+}
+
+// canvasLook names what a reader sees of a layout's page apart from its
+// placeholders: the page colour and the artwork the layout and its master paint
+// (rules, bands, panels), each at a tenth of an inch. Two layouts with one look
+// are one page to the eye, whatever they are called.
+func canvasLook(lm *types.LayoutMetadata) string {
+	const tenthInch = 91440
+	parts := []string{strings.ToLower(lm.BackgroundHex)}
+	for _, regions := range [][]types.DecorRegion{lm.DecorRegions, lm.RuleRegions} {
+		for _, r := range regions {
+			parts = append(parts, fmt.Sprintf("%d:%d:%d:%d", r.X/tenthInch, r.Y/tenthInch, r.Width/tenthInch, r.Height/tenthInch))
+		}
+	}
+	slices.Sort(parts[1:])
+	return strings.Join(parts, "|")
+}
+
+// DrawnCanvasLooks are the pages the template's own layouts offer a drawn slide
+// (nativeCanvasCandidates), one layout per distinct look, on the ground of the
+// best one (the default canvas leads, pages with other accent bands follow in
+// rank order). A template whose title-only layouts all paint one page offers one.
+func DrawnCanvasLooks(analysis *types.TemplateAnalysis) []*types.LayoutMetadata {
+	if analysis == nil {
+		return nil
+	}
+	return canvasLooks(analysis, rankedCanvases(analysis, nativeCanvasCandidates(analysis, groundIsPlainLight)))
+}
+
+func canvasLooks(analysis *types.TemplateAnalysis, ranked []*types.LayoutMetadata) []*types.LayoutMetadata {
+	if len(ranked) == 0 {
+		return nil
+	}
+	ground, seen := groundKey(ranked[0]), map[string]bool{}
+	var looks []*types.LayoutMetadata
+	for _, lm := range ranked {
+		if groundKey(lm) != ground || seen[canvasLook(lm)] || (len(looks) > 0 && !rotationPage(lm, analysis)) {
+			continue
+		}
+		seen[canvasLook(lm)] = true
+		looks = append(looks, lm)
+	}
+	return looks
 }
 
 func hasVisibleTitleBox(lm *types.LayoutMetadata) bool {
@@ -110,10 +167,14 @@ func layoutNumberOf(id string) int {
 	return n
 }
 
-// BindDefaultNativeLayouts moves the slides a pattern, shape grid or
-// composition draws, and that name no layout, from the synthesized Blank +
-// Title onto the template's own canvas (defaultNativeCanvas). It returns how
-// many slides moved. A template whose Blank + Title is its own is untouched.
+// BindDefaultNativeLayouts puts the slides a pattern, shape grid or composition
+// draws, and that name no layout, on the template's own pages instead of the
+// synthesized Blank + Title: the default canvas (defaultNativeCanvas) for text
+// and, when the template paints more than one plain page (DrawnCanvasLooks: the
+// same title-only layout with another accent band), the other pages for
+// exhibits, rotated across the deck. It returns how many slides moved. A
+// template whose Blank + Title is its own plain page, and paints no second one,
+// is untouched.
 func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
 	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
 		return 0
@@ -126,14 +187,19 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 		return 0
 	}
 	synth := templateLayoutByID(analysis, synthID)
-	if synth == nil || !(synth.Synthesized || !groundIsPlainLight(synth)) {
-		return 0 // the template's own canvas is a plain light page already
-	}
-	native := defaultNativeCanvas(analysis)
-	if native == nil {
+	if synth == nil {
 		return 0
 	}
-	moved := 0
+	looks := DrawnCanvasLooks(analysis)
+	if !synth.Synthesized && groundIsPlainLight(synth) {
+		// The template's own canvas is a plain light page already: it stays the
+		// default, and only the other plain pages of its ground rotate in.
+		looks = looksLedBy(analysis, synth, looks)
+	}
+	if len(looks) == 0 || (len(looks) == 1 && looks[0].ID == synthID) {
+		return 0
+	}
+	moved, exhibits := 0, 0
 	for i := range result.IR.Slides {
 		si, sl := &result.IR.Slides[i], &input.Slides[i]
 		if name, _ := si.Body["layout"].(string); strings.TrimSpace(name) != "" {
@@ -146,10 +212,175 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 		if id, ok := layout.ResolveCanonicalLayoutID(sl.LayoutID, analysis.Layouts); !ok || id != synthID {
 			continue
 		}
-		sl.LayoutID = native.ID
+		pick := looks[0]
+		if len(looks) > 1 && !textLikeFamily(si.Visual.Family) {
+			pick = looks[1+exhibits%(len(looks)-1)]
+			exhibits++
+		}
+		if pick.ID == synthID {
+			continue
+		}
+		sl.LayoutID = pick.ID
 		moved++
 	}
 	// No finding: the move is a default the agent did not choose and cannot act
 	// on, so naming it only adds noise (go-slide-creator-qslw4).
 	return moved
+}
+
+// looksLedBy is looks with the layout lead first, standing for its own look: the
+// other looks follow when lead is a clean page on their ground. Without any
+// candidate the template's own page is the only one.
+func looksLedBy(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, looks []*types.LayoutMetadata) []*types.LayoutMetadata {
+	out := []*types.LayoutMetadata{lead}
+	if len(looks) == 0 || groundKey(lead) != groundKey(looks[0]) || lead.CanvasUnfitness() != types.CanvasClean {
+		return out
+	}
+	for _, lm := range looks {
+		if canvasLook(lm) != canvasLook(lead) && rotationPage(lm, analysis) {
+			out = append(out, lm)
+		}
+	}
+	return out
+}
+
+// textLikeFamily reports a slide family that reads as text on the plain page:
+// prose, a list, a card grid. The other families are exhibits.
+func textLikeFamily(f VisualFamily) bool {
+	return f == FamilyText || f == FamilyList || f == FamilyCards
+}
+
+// plainDarkMaxLuminance is the highest relative luminance of a solid page the
+// deck calls plain and dark: light text stays legible on it.
+const plainDarkMaxLuminance = 0.2
+
+// groundIsPlainDark reports a layout whose rendered page is one solid dark
+// colour (the counterpart of groundIsPlainLight).
+func groundIsPlainDark(lm *types.LayoutMetadata) bool {
+	if lm.BackgroundUnknown || lm.BusyBackground || lm.BackgroundHex == "" {
+		return false
+	}
+	l, ok := hexLuminance(lm.BackgroundHex)
+	return ok && l <= plainDarkMaxLuminance
+}
+
+// DarkStatementCanvases are the template's own dark pages a lone statement can
+// be drawn on (the candidates of nativeCanvasCandidates on a plain dark ground),
+// best first.
+func DarkStatementCanvases(analysis *types.TemplateAnalysis) []*types.LayoutMetadata {
+	if analysis == nil {
+		return nil
+	}
+	var clear []*types.LayoutMetadata
+	for _, lm := range nativeCanvasCandidates(analysis, groundIsPlainDark) {
+		if !rulesCrossContent(lm, analysis) {
+			clear = append(clear, lm)
+		}
+	}
+	return rankedCanvases(analysis, clear)
+}
+
+// BindDarkStatements puts a lone statement (a big statement, a quote or a single
+// stat that a pattern draws, naming no layout) on the template's own dark page
+// when it has one a drawn slide can sit on (DarkStatementCanvases): the deck then
+// has one page that turns the ground over for the line that carries the story.
+// The rhythm rule: never two dark pages in a row, never beside a cover, divider
+// or closing (which may be dark), and at most one dark page in four slides. It
+// returns how many slides moved.
+func BindDarkStatements(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
+	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
+		return 0
+	}
+	if result.IR.LayoutMap != nil && len(result.IR.LayoutMap) == 0 {
+		return 0 // meta.layout_map: [] opts out of the defaults
+	}
+	dark := DarkStatementCanvases(analysis)
+	if len(dark) == 0 {
+		return 0
+	}
+	synthID, ok := layout.ResolveCanonicalLayoutID("blank-title", analysis.Layouts)
+	if !ok {
+		return 0
+	}
+	n := len(input.Slides)
+	isDark := make([]bool, n)
+	moved := 0
+	for i := range result.IR.Slides {
+		si, sl := &result.IR.Slides[i], &input.Slides[i]
+		if !statementKind(si.Kind) || !drawnSlide(sl) || sl.Stencil != nil || strings.TrimSpace(layoutNameOf(si)) != "" {
+			continue
+		}
+		if id, ok := layout.ResolveCanonicalLayoutID(sl.LayoutID, analysis.Layouts); !ok || id != synthID && !onDefaultCanvas(sl.LayoutID, analysis) {
+			continue
+		}
+		if !darkRhythmAllows(result.IR, isDark, i) {
+			continue
+		}
+		sl.LayoutID = dark[0].ID
+		isDark[i] = true
+		moved++
+	}
+	return moved
+}
+
+// statementKind reports the kinds that carry one line or one figure.
+func statementKind(k SlideKind) bool {
+	return k == KindBigStatement || k == KindQuote || k == KindStat
+}
+
+func layoutNameOf(si *SlideIR) string {
+	name, _ := si.Body["layout"].(string)
+	return name
+}
+
+// onDefaultCanvas reports a slide id that is the layout the default binder
+// chose (a layout, not a canonical name).
+func onDefaultCanvas(id string, analysis *types.TemplateAnalysis) bool {
+	return id != "" && templateLayoutByID(analysis, id) != nil && slices.ContainsFunc(DrawnCanvasLooks(analysis), func(lm *types.LayoutMetadata) bool { return lm.ID == id })
+}
+
+// darkRhythmAllows reports whether slide i may turn dark: no dark neighbour, no
+// framing neighbour (a cover, divider or closing may be dark), and at most one
+// dark page in any four slides.
+func darkRhythmAllows(ir *DeckIR, isDark []bool, i int) bool {
+	for j := max(0, i-3); j <= min(len(isDark)-1, i+3); j++ {
+		if isDark[j] {
+			return false
+		}
+	}
+	for _, j := range []int{i - 1, i + 1} {
+		if j < 0 || j >= len(ir.Slides) {
+			return false // the first and last slide are covers and closings
+		}
+		switch ir.Slides[j].Kind {
+		case KindTitle, KindSection, KindClosing:
+			return false
+		}
+	}
+	return true
+}
+
+// rulesCrossContent reports a layout whose thin lines (the rules and diagonals
+// the layout and its master draw) run through the middle of the content zone: an
+// exhibit drawn there would have them across its text. A rule along the title's
+// foot or the footer's head does not count.
+func rulesCrossContent(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) bool {
+	z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
+	if z == nil || z.FooterTop <= z.TitleBottom {
+		return false
+	}
+	inset := (z.FooterTop - z.TitleBottom) / 10
+	top, bottom := z.TitleBottom+inset, z.FooterTop-inset
+	return slices.ContainsFunc(lm.RuleRegions, func(r types.DecorRegion) bool {
+		return r.Y < bottom && r.Y+r.Height > top && r.X < z.RightEdge && r.X+r.Width > z.LeftMargin
+	})
+}
+
+// rotationPage reports a layout a drawn exhibit may be moved onto from the
+// default canvas: a title-only page (the designer left its whole body free for
+// content; a text layout's artwork is set around its text box, and the analysis
+// does not see every freeform) whose thin lines keep out of the content zone.
+func rotationPage(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) bool {
+	s := shapeOf(lm)
+	return len(s.bodies)+s.badges == 0 && !rulesCrossContent(lm, analysis)
 }
