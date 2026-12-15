@@ -340,11 +340,7 @@ func assertCircularCell(t *testing.T, mc *mcpConfig, tpl *circularTemplate, deck
 			// The circle inscribed in the layer's square, not the square: a
 			// label that follows the curve stands inside the ring's bounding
 			// box, a constant gap from the circle itself.
-			// A text frame carries at least 3.6pt of inset each side, so its
-			// ink stays clear when a corner of the frame dips this far: the
-			// outside labels of cycle-nodes grew a step in W21FILL3 and the
-			// taller frame of a pole label reaches 1-2pt in on two templates.
-			if over := circularDiscOverlapPt(a.bounds, c.Bounds); over > 2.5 {
+			if over := circularDiscOverlapPt(a.bounds, c.Bounds); over > 1.0 {
 				t.Errorf("text %q (%s) reaches %.1fpt into the circle of the %s layer %q (%s)", a.text, circularRectPt(a.bounds), over, c.ShapeSpec.Geometry, c.LayerName, circularRectPt(c.Bounds))
 				break
 			}
