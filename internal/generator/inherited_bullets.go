@@ -3,6 +3,7 @@ package generator
 import (
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 )
 
@@ -57,6 +58,88 @@ func (s *shapeXML) masterBulletFor(level int) (template.MasterBulletLevel, bool)
 // inheritance would draw none. Paragraphs that already inherit or state a
 // bullet are returned unchanged.
 func markListParagraph(shape *shapeXML, pProps *paragraphPropertiesXML, level int) *paragraphPropertiesXML {
+	return hangListParagraph(shape, markListGlyph(shape, pProps, level), level)
+}
+
+// listDefaultHangEMU is the hanging width (0.3125in) a list level gets when its
+// template gives none usable: the glyph at the box edge, the text one step in.
+const listDefaultHangEMU = 285750
+
+// hangListParagraph makes a list paragraph's bullet hang inside its box
+// (go-slide-creator-ufkrg). Layouts and masters of public decks carry
+// marL/indent pairs with no hanging indent (marL=228600 indent=0: the glyph
+// and every wrapped line start at the same x), pairs that put the glyph left
+// of the box (marL=0 indent=-285750), and body styles with no glyph at all, so
+// a list reads as plain unmarked lines. Where the effective pair does not
+// hang, the paragraph states one that does, keeping the template's own text
+// edge where it has one; a level with no glyph anywhere gets a round one.
+// Auto-numbered paragraphs are left to hangAutoNumbering.
+func hangListParagraph(shape *shapeXML, pProps *paragraphPropertiesXML, level int) *paragraphPropertiesXML {
+	if pProps != nil && strings.Contains(pProps.Inner, "<a:buAutoNum") {
+		return pProps
+	}
+	var cloned paragraphPropertiesXML
+	if pProps != nil {
+		cloned = *pProps
+	}
+	glyphAdded := false
+	if !shape.levelDrawsBullet(&cloned, level) {
+		if _, hasMaster := shape.masterBulletFor(level); hasMaster || shape.masterBullets == nil {
+			return pProps // markListGlyph's choice (or an unknown master) stands
+		}
+		cloned.Inner = insertBulletMarkers(bulletMarkerElemRegexp.ReplaceAllString(cloned.Inner, ""),
+			`<a:buFont typeface="`+pptx.DefaultBulletFont+`"/><a:buChar char="`+pptx.DefaultBulletChar+`"/>`)
+		glyphAdded = true
+	}
+	block := ""
+	if shape.TextBody != nil && shape.TextBody.ListStyle != nil {
+		block = listStyleLevelBlock(shape.TextBody.ListStyle.Inner, level)
+	}
+	marL, haveMarL := effectiveEMU(cloned.MarL, lvlMarginRe, block)
+	indent, haveIndent := effectiveEMU(cloned.Indent, lvlIndentRe, block)
+	if m, ok := shape.masterBullets[level]; ok {
+		if !haveMarL && m.MarL != nil {
+			marL, haveMarL = *m.MarL, true
+		}
+		if !haveIndent && m.Indent != nil {
+			indent, haveIndent = *m.Indent, true
+		}
+	}
+	if !haveMarL && !haveIndent && !glyphAdded {
+		return pProps // nothing is stated anywhere: the template's own default stands
+	}
+	if indent < 0 && marL >= -indent {
+		if !glyphAdded {
+			return pProps // already a hanging pair inside the box
+		}
+		cloned.MarL, cloned.Indent = &marL, &indent
+		cloned.Level = levelOr(cloned.Level, level)
+		return &cloned
+	}
+	hang := listDefaultHangEMU
+	switch {
+	case indent < 0:
+		hang = -indent // the glyph hung left of the box: keep the width, move the text in
+	case marL > 0 && marL < hang:
+		hang = marL // text edge already set: hang the glyph into it
+	}
+	marL = max(marL, hang)
+	indent = -hang
+	cloned.MarL, cloned.Indent = &marL, &indent
+	cloned.Level = levelOr(cloned.Level, level)
+	return &cloned
+}
+
+func levelOr(l *int, level int) *int {
+	if l != nil {
+		return l
+	}
+	return &level
+}
+
+// markListGlyph is the glyph step of markListParagraph: the template's bullet
+// where inheritance would draw none.
+func markListGlyph(shape *shapeXML, pProps *paragraphPropertiesXML, level int) *paragraphPropertiesXML {
 	if shape.levelDrawsBullet(pProps, level) {
 		return pProps
 	}

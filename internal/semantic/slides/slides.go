@@ -21,6 +21,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -147,6 +148,9 @@ func appendContent(slide *deckinput.SlideInput, c deckinput.ContentInput) int {
 // textContent builds a text content item bound to a placeholder.
 func textContent(placeholderID, text string) deckinput.ContentInput {
 	v := text
+	if !strings.HasPrefix(placeholderID, "title") && !strings.HasPrefix(placeholderID, "subtitle") {
+		v = pptx.ConvertMarkdownEmphasis(v)
+	}
 	return deckinput.ContentInput{
 		PlaceholderID: placeholderID,
 		Type:          "text",
@@ -156,7 +160,7 @@ func textContent(placeholderID, text string) deckinput.ContentInput {
 
 // bulletsContent builds a bullets content item bound to a placeholder.
 func bulletsContent(placeholderID string, bullets []string) deckinput.ContentInput {
-	b := append([]string(nil), bullets...)
+	b := emphasisAll(bullets)
 	return deckinput.ContentInput{
 		PlaceholderID: placeholderID,
 		Type:          "bullets",
@@ -171,10 +175,22 @@ func bodyAndBulletsContent(placeholderID, body string, bullets []string) deckinp
 		PlaceholderID: placeholderID,
 		Type:          "body_and_bullets",
 		BodyAndBulletsValue: &deckinput.BodyAndBulletsInput{
-			Body:    body,
-			Bullets: append([]string(nil), bullets...),
+			Body:    pptx.ConvertMarkdownEmphasis(body),
+			Bullets: emphasisAll(bullets),
 		},
 	}
+}
+
+// emphasisAll copies a list of authored lines with their inline markdown
+// emphasis (**bold**, *italic*) turned into the inline tags a body placeholder
+// renders as runs: in a body box the asterisks otherwise print literally
+// (go-slide-creator-woreu).
+func emphasisAll(lines []string) []string {
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i] = pptx.ConvertMarkdownEmphasis(l)
+	}
+	return out
 }
 
 // strField returns the trimmed string value of a payload field, or "" when it

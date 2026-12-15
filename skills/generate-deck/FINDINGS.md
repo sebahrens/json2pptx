@@ -60,7 +60,7 @@ deck you sent (`/template`, `/slides/1/content/1/table_value/rows/0/2/conditiona
 field to add has its future pointer. `slide_number` is the
 rendered slide, 1-based; a tool's `slide_index` = `slide_number - 1`.
 A pattern text-budget warning (`BODY_TOO_LONG`, `HEADLINE_TOO_LONG`,
-`TEXT_EXCEEDS_SHAPE`) that names one value has that value's pointer as
+`TEXT_EXCEEDS_SHAPE`) naming one value has its pointer as
 `path` (`/slides/N/pattern/values/2/big`, `…/values/steps/3/label`) and,
 when it states a budget, `fix: {kind: "rewrite_field", params: {path,
 max_chars, pattern}}`: rewrite that field yourself within `max_chars`.
@@ -92,7 +92,7 @@ words, stock label, no verb/number, or `topic_label`: a ≤4-word label over a
 `takeaway`; `fix.params.reason`) is advice
 (`max_topic_title_pct`, default 0, scores it); `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 `CLOSING_WITHOUT_NEXT_STEPS` ("Thank you" closer, no ask) → require_storyline.
-`SLIDE_TEXT_DENSE` (>6 bullets, >80 words) costs score.
+`SLIDE_TEXT_DENSE` (>6 bullets, >80 words) and an 80-word `BODY_TOO_LONG` cost score, never block.
 
 On raw decks, `propose_repairs` turns findings into executable `directives`
 and `advisory[]`. The

@@ -709,7 +709,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"layout":   strField("Template layout, by name or id as examine_template lists it."),
 		"title":    strField("Fills the layout's title box; slots.title overrides it."),
 		"takeaway": strField("Optional so-what line."),
-		"slots":    {typ: "object", desc: "Boxes by placeholder id (examine_template; list_slide_kinds template shows type and budget): text string, list = bullets, {lead, bullets}, {path|url, alt} picture, {type, data} chart, {headers, rows} table."},
+		"slots":    {typ: "object", desc: "Boxes by placeholder id (examine_template; list_slide_kinds template shows type and budget): text string (**bold** renders), list = bullets (a list inside = sub-bullets), {lead, bullets}, {path|url, alt} picture, {type, data} chart, {headers, rows} table."},
 	}),
 	KindStencil: withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
