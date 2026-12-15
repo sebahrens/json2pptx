@@ -39,16 +39,66 @@ func SlotValueKind(v any) string {
 	case string, float64, int, int64:
 		return SlotText
 	case []any:
-		for _, e := range t {
-			if _, ok := scalarText(e); !ok {
-				return ""
-			}
+		if !slotListShaped(t) {
+			return ""
 		}
 		return SlotBullets
 	case map[string]any:
 		return slotObjectKind(t)
 	}
 	return ""
+}
+
+// slotListShaped reports whether a list holds only strings and numbers, or
+// lists of them: a list inside a list is the sub-bullets of the item before it
+// (one level; deeper lists flatten into it).
+func slotListShaped(list []any) bool {
+	for _, e := range list {
+		if sub, ok := e.([]any); ok {
+			if !slotListShaped(sub) {
+				return false
+			}
+			continue
+		}
+		if _, ok := scalarText(e); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// slotBulletLines flattens a slot's list into the bullet strings the renderer
+// reads: a nested list becomes sub-bullets, marked by the two leading spaces
+// that mean one level in a bullet string (pptx.BulletIndentDepth). Blank items
+// are dropped. A value that is no list yields nil.
+func slotBulletLines(v any) []string {
+	list, ok := v.([]any)
+	if !ok {
+		return nil
+	}
+	var out []string
+	var walk func(items []any, nested bool)
+	walk = func(items []any, nested bool) {
+		for _, e := range items {
+			if sub, ok := e.([]any); ok {
+				walk(sub, true)
+				continue
+			}
+			text, _ := scalarText(e)
+			if m, isObj := e.(map[string]any); isObj {
+				text = objectText(m)
+			}
+			if text == "" {
+				continue
+			}
+			if nested && len(out) > 0 {
+				text = "  " + text
+			}
+			out = append(out, text)
+		}
+	}
+	walk(list, false)
+	return out
 }
 
 func slotObjectKind(m map[string]any) string {
@@ -165,11 +215,11 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 		text, _ := scalarText(v)
 		return textContent(id, text), "text_value", text != ""
 	case SlotBullets:
-		list, _ := stringList(map[string]any{"v": v}, "v")
+		list := slotBulletLines(v)
 		return bulletsContent(id, list), "bullets_value", len(list) > 0
 	case SlotLeadBullets:
 		m, _ := v.(map[string]any)
-		list, _ := stringList(m, "bullets")
+		list := slotBulletLines(m["bullets"])
 		lead := strField(m, "lead")
 		c := bodyAndBulletsContent(id, lead, list)
 		c.BodyAndBulletsValue.InheritLead = true
