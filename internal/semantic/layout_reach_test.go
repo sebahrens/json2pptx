@@ -42,7 +42,8 @@ func TestUnreachedLayoutsListsOnlyTheLayoutsNoKindTakes(t *testing.T) {
 		return sigPH(id, types.PlaceholderBody, idx, x, 160, 200, 300, 400)
 	}
 	odd := types.LayoutMetadata{ID: "slideLayout20", Name: " Odd four ", Placeholders: []types.PlaceholderInfo{sigTitle(),
-		bodyAt("a", 1, 32), bodyAt("b", 2, 250), bodyAt("c", 3, 470), bodyAt("d", 4, 690),
+		bodyAt("a", 1, 32), bodyAt("b", 2, 250), bodyAt("c", 3, 470), sigPH("d", types.PlaceholderBody, 4, 690, 420, 200, 300, 400), // staggered: not a row of steps
+
 		sigPH("pic", types.PlaceholderImage, 5, 32, 60, 100, 60, 0)}}
 	plain := types.LayoutMetadata{ID: "slideLayout21", Name: "One Content", Placeholders: []types.PlaceholderInfo{sigTitle(), bodyAt("a", 1, 32)}}
 	vertical := types.LayoutMetadata{ID: "slideLayout22", Name: "Title and Vertical Text", VerticalText: true, Placeholders: []types.PlaceholderInfo{sigTitle(), bodyAt("a", 1, 32), bodyAt("b", 2, 250)}}

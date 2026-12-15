@@ -253,6 +253,17 @@ func implicitLayoutBindings(lm *types.LayoutMetadata, secondary, named bool, add
 		return
 	}
 	add = withTitleBox(lm, add)
+	if named && !titleOutOfPlace(lm) {
+		// The repeated groups of a grid or icon-row layout: only a layout the
+		// author names takes a list or a process item by item.
+		base := slides.KindLayout{
+			LayoutID: lm.ID, Slots: map[string]int{"title": 0}, Names: layoutNames(lm),
+			Variant: variantName(lm) || secondary, Implicit: true,
+		}
+		for _, gb := range groupBindings(lm, s, base) {
+			add(gb.kind, gb.layout)
+		}
+	}
 	if titleOutOfPlace(lm) && !named {
 		// A layout that hides its title or sets it at the foot of the slide is
 		// built for a quote or a statement, not for a headline over content
@@ -296,6 +307,7 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		if len(bodies) == 1 {
 			l.Slots["body"] = bodies[0].MaxChars
 			l.Actual = map[string]string{"body": bodies[0].ID}
+			l = withMeasuredBody(l, "body", bodies[0])
 		}
 		l = actualSlot(l, "chart", firstID(lm, types.PlaceholderChart))
 		return []string{"chart_insight"}, l
@@ -323,6 +335,7 @@ func implicitBinding(lm *types.LayoutMetadata, s implicitShape) ([]string, slide
 		l := with("image", "body")
 		l.Slots["body"] = s.bodies[0].MaxChars
 		l.Actual = map[string]string{"body": s.bodies[0].ID}
+		l = withMeasuredBody(l, "body", s.bodies[0])
 		l = actualSlot(l, "image", firstID(lm, types.PlaceholderImage))
 		return []string{"image_case"}, l
 	case isHeadedColumnsShape(lm, s):
@@ -430,6 +443,30 @@ func withColumnBox(l slides.KindLayout, slot string, ph types.PlaceholderInfo) s
 		l.Boxes[slot] = box
 		l.Slots[slot] = 0
 	}
+	return l
+}
+
+// withMeasuredBody measures a text slot against its placeholder's frame, in the
+// type size and face the layout gives it, instead of by the character estimate
+// (template.estimateMaxChars keeps 40% of the frame's glyph capacity as a
+// safety margin: it said a 6.1in x 4.4in body at 24pt holds 161 characters
+// where it holds about 300 and the designer's own copy runs to 250). Unlike a
+// column box it asks for no minimum fill: a short story in a tall frame is the
+// designer's own proportion. A frame or type size the file does not state
+// keeps the estimate.
+func withMeasuredBody(l slides.KindLayout, slot string, ph types.PlaceholderInfo) slides.KindLayout {
+	box, ok := slides.NewSlotBox(ph, false)
+	if !ok {
+		return l
+	}
+	box.ParaGap, box.BulletIndentEMU, box.DensityPt = 0.4, bulletIndentEMU, true
+	boxes := make(map[string]slides.SlotBox, len(l.Boxes)+1)
+	for k, b := range l.Boxes {
+		boxes[k] = b
+	}
+	boxes[slot] = box
+	l.Boxes = boxes
+	l.Slots[slot] = 0
 	return l
 }
 
@@ -701,12 +738,15 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 			path = "slides[" + strconv.Itoa(si.SourceIndex) + "]"
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + "." + field, Severity: diagnostics.SeverityInfo}
-		if ok, why := drawableLayout(lm, analysis); !ok {
+		if ok, why := hostableLayout(lm, analysis, si.Kind, sl); !ok {
 			result.Diagnostics = append(result.Diagnostics, refusedDrawnLayout(d, string(si.Kind), lm, why, analysis))
 			continue
 		}
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
+		if coverFamily(si.Kind) && shapeOf(lm).image > 0 {
+			sl.OptionalPictureSlots = true
+		}
 		moved++
 		d.Message = string(si.Kind) + " slide drawn on template layout " + strconv.Quote(layoutRef(lm))
 		d.Details = map[string]any{"route": "layout", "layout_id": lm.ID}
@@ -789,7 +829,7 @@ func layoutsThatCanHost(d diagnostics.Diagnostic, ir *DeckIR, i int, input *deck
 	why := "no template layout has that name"
 	if lm := namedLayoutPreferPrimary(analysis, name); lm != nil {
 		why = "that layout cannot host the slide"
-		if ok, reason := drawableLayout(lm, analysis); !ok {
+		if ok, reason := hostableLayout(lm, analysis, SlideKind(kind), &input.Slides[i]); !ok {
 			why = reason
 		}
 	}
@@ -986,4 +1026,14 @@ func ruleCrosses(rules []types.DecorRegion, y int64) bool {
 	return slices.ContainsFunc(rules, func(r types.DecorRegion) bool {
 		return r.Y < y && r.Y+r.Height > y
 	})
+}
+
+// hostableLayout is the check a slide's kind needs of a layout it names: the
+// cover family is judged by its title frame (coverHostable), every other drawn
+// or text slide by the content zone it is drawn in (drawableLayout).
+func hostableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, kind SlideKind, sl *deckinput.SlideInput) (bool, string) {
+	if coverFamily(kind) {
+		return coverHostable(lm, analysis, sl)
+	}
+	return drawableLayout(lm, analysis)
 }

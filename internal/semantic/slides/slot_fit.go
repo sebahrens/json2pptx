@@ -50,6 +50,11 @@ type SlotBox struct {
 	// SpaceToFill lets a short list be spaced (paragraph_space) to fill its
 	// frame; a column of lead and support lines keeps its own spacing.
 	SpaceToFill bool
+	// Insets are the left, top, right and bottom text insets the layout's own
+	// bodyPr declares (nil: the 0.1in / 0.05in defaults). A heading frame cut to
+	// one line is drawn for insets of zero: measuring it with the defaults
+	// refuses the designer's own copy (go-slide-creator-86moj).
+	Insets *[4]int64
 }
 
 const (
@@ -73,7 +78,7 @@ func NewSlotBox(ph types.PlaceholderInfo, singleLine bool) (SlotBox, bool) {
 	if ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
 		return SlotBox{}, false
 	}
-	return SlotBox{WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, YEMU: ph.Bounds.Y, Font: ph.FontFamily, Pt: float64(ph.FontSize) / 100, SingleLine: singleLine}, true
+	return SlotBox{WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, YEMU: ph.Bounds.Y, Font: ph.FontFamily, Pt: float64(ph.FontSize) / 100, SingleLine: singleLine, Insets: ph.InsetsEMU}, true
 }
 
 // Fits reports whether the paragraphs fit the box at a size between the
@@ -202,18 +207,34 @@ func groupGapFor(n int) func(float64) float64 {
 }
 
 func (b SlotBox) measure() int64 {
-	return int64(float64(b.WidthEMU-2*slotInsetXEMU-b.BulletIndentEMU) * slotWidthSlack)
+	return int64(float64(b.WidthEMU-b.insetX()-b.BulletIndentEMU) * slotWidthSlack)
+}
+
+// insetX and insetY are the box's left plus right and top plus bottom text
+// insets: the layout's own where it declares them, else the defaults.
+func (b SlotBox) insetX() int64 {
+	if b.Insets != nil {
+		return b.Insets[0] + b.Insets[2]
+	}
+	return 2 * slotInsetXEMU
+}
+
+func (b SlotBox) insetY() int64 {
+	if b.Insets != nil {
+		return b.Insets[1] + b.Insets[3]
+	}
+	return 2 * slotInsetYEMU
 }
 
 func (b SlotBox) fillHeightPt() float64 {
 	if b.FillEMU > 0 {
-		return float64(b.FillEMU-2*slotInsetYEMU) / types.EMUPerPoint
+		return float64(b.FillEMU-b.insetY()) / types.EMUPerPoint
 	}
 	return b.heightPt()
 }
 
 func (b SlotBox) heightPt() float64 {
-	return float64(b.HeightEMU-2*slotInsetYEMU) / types.EMUPerPoint
+	return float64(b.HeightEMU-b.insetY()) / types.EMUPerPoint
 }
 
 // lineExtent is the width in EMU the text takes: the measure when it wraps,

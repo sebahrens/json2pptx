@@ -64,7 +64,7 @@ func TestRefusedLayoutNamesTheLayoutsThatCanHostTheSlide(t *testing.T) {
 	if got == nil {
 		t.Fatalf("advisory dropped for a layout that was refused: %+v", result.Diagnostics)
 	}
-	for _, want := range []string{`"Picture and text"`, "picture, chart, table", `"Wide Content"`} {
+	for _, want := range []string{`"Picture and text"`, "holds a picture placeholder", `"Wide Content"`} {
 		if !strings.Contains(got.Message, want) {
 			t.Errorf("advisory %q does not mention %s", got.Message, want)
 		}
