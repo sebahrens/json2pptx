@@ -356,6 +356,9 @@ func newPhaseRoadmapBuild(ctx ExpandContext, vals *PhaseRoadmapValues, ovr *Phas
 	if ovr == nil {
 		ovr = &PhaseRoadmapOverrides{}
 	}
+	derived := withDerivedDeadlineMilestones(vals)
+	markDerived := derived != vals
+	vals = derived
 	n := len(vals.Phases)
 	hasMilestones, hasPanels, hasDescriptions := false, false, false
 	for _, p := range vals.Phases {
@@ -387,6 +390,7 @@ func newPhaseRoadmapBuild(ctx ExpandContext, vals *PhaseRoadmapValues, ovr *Phas
 		bodySize:        ResolveSize(ovr.BodySize, scaleCaptionPt),
 		bodyAuthored:    ovr.BodySize > 0,
 		hasMilestones:   hasMilestones,
+		derivedMarks:    markDerived,
 		hasPanels:       hasPanels,
 		hasDescriptions: hasDescriptions,
 		phaseIdx0:       0, dateIdx0: n + 1, milestoneIdx0: 2*n + 1, descIdx0: descIdx0,
@@ -402,6 +406,9 @@ type phaseRoadmapBuild struct {
 	headerSize    float64
 	bodySize      float64
 	hasMilestones bool
+	// derivedMarks: the milestones are the engine's own, so they
+	// take the panels' text size rather than the caption step.
+	derivedMarks bool
 	// hasPanels: some phase carries a date range or a description, so the
 	// panel row is drawn.
 	hasPanels bool
@@ -1114,7 +1121,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	t := phaseRoadmapLaid{fit: fit, areaPt: areaH - 1, descPt: descSize}
 	var rows []jsonschema.GridRowInput
 	if b.hasMilestones {
-		rows = append(rows, b.milestoneRow(fit, b.bodySize))
+		rows = append(rows, b.milestoneRow(fit, b.milestoneSize(descSize)))
 	}
 	rows = append(rows, b.bandRow(fit))
 	panelIdx := -1
@@ -1269,4 +1276,53 @@ func withRowPad(text json.RawMessage, padPt float64) json.RawMessage {
 		return text
 	}
 	return setTextFields(text, map[string]any{"inset_top": *top, "inset_bottom": *bottom})
+}
+
+// phaseRoadmapDerivedMarksMax is the most deadline marks a roadmap derives:
+// one date the plan turns on, and a second at most.
+const phaseRoadmapDerivedMarksMax = 2
+
+// withDerivedDeadlineMilestones marks the phase whose description names a
+// dated freeze, deadline, decision, go-live or gate with that date as its
+// milestone, so the plan's turning point stands on the band without being
+// authored. A roadmap with any milestone of its own is left as written; the
+// values are copied, never edited in place.
+func withDerivedDeadlineMilestones(vals *PhaseRoadmapValues) *PhaseRoadmapValues {
+	for _, p := range vals.Phases {
+		if p.Milestone != "" {
+			return vals
+		}
+	}
+	var phases []PhaseRoadmapPhase
+	marks := 0
+	for i, p := range vals.Phases {
+		if marks == phaseRoadmapDerivedMarksMax {
+			break
+		}
+		label, ok := deadlineMarkLabel(p.Description)
+		if !ok || len([]rune(label)) > PhaseRoadmapMilestoneMax {
+			continue
+		}
+		if phases == nil {
+			phases = append([]PhaseRoadmapPhase(nil), vals.Phases...)
+		}
+		phases[i].Milestone = label
+		marks++
+	}
+	if phases == nil {
+		return vals
+	}
+	out := *vals
+	out.Phases = phases
+	return &out
+}
+
+// milestoneSize is the milestone label's size: the caption step an author's
+// milestone has always had, or, for a mark the engine derived, the size of
+// the panel text under it, so a drawn mark reads like the rest of the slide.
+func (b phaseRoadmapBuild) milestoneSize(descSize float64) float64 {
+	if b.derivedMarks {
+		return math.Max(math.Max(b.bodySize, scaleBodyPt), descSize)
+	}
+	return b.bodySize
 }
