@@ -202,14 +202,7 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 	moved, exhibits := 0, 0
 	for i := range result.IR.Slides {
 		si, sl := &result.IR.Slides[i], &input.Slides[i]
-		if name, _ := si.Body["layout"].(string); strings.TrimSpace(name) != "" {
-			continue
-		}
-		if !drawnSlide(sl) || sl.Stencil != nil || sl.SlideType == "title" || sl.SlideType == "section" ||
-			(sl.LayoutID != "" && !layout.IsCanonicalName(strings.ToLower(sl.LayoutID))) {
-			continue
-		}
-		if id, ok := layout.ResolveCanonicalLayoutID(sl.LayoutID, analysis.Layouts); !ok || id != synthID {
+		if !defaultNativeCandidate(si, sl, analysis, synthID) {
 			continue
 		}
 		pick := looks[0]
@@ -226,6 +219,20 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 	// No finding: the move is a default the agent did not choose and cannot act
 	// on, so naming it only adds noise (go-slide-creator-qslw4).
 	return moved
+}
+
+// defaultNativeCandidate reports a slide BindDefaultNativeLayouts may move: a
+// drawn slide that names no layout and sits on the synthesized canvas.
+func defaultNativeCandidate(si *SlideIR, sl *deckinput.SlideInput, analysis *types.TemplateAnalysis, synthID string) bool {
+	if name, _ := si.Body["layout"].(string); strings.TrimSpace(name) != "" {
+		return false
+	}
+	if !drawnSlide(sl) || sl.Stencil != nil || sl.SlideType == "title" || sl.SlideType == "section" ||
+		(sl.LayoutID != "" && !layout.IsCanonicalName(strings.ToLower(sl.LayoutID))) {
+		return false
+	}
+	id, ok := layout.ResolveCanonicalLayoutID(sl.LayoutID, analysis.Layouts)
+	return ok && id == synthID
 }
 
 // looksLedBy is looks with the layout lead first, standing for its own look: the

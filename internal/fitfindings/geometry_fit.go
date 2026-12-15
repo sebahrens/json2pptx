@@ -575,7 +575,7 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 		a.Ink = append(a.Ink, a.slotOr(cell, block))
 		return
 	}
-	shapeArea, judged := sparseFillArea(cell, tw, th)
+	shapeArea, judged := sparseFillArea(cell, txt, tw, th)
 	if !judged {
 		return
 	}
@@ -587,9 +587,32 @@ func (a *GeomAccumulator) shapeCell(cell shapegrid.ResolvedCell, cellPath string
 	}
 }
 
+// sparseFillDisplayPt is the text size from which a filled shape is a card
+// framing a display figure (a KPI value): its air is the design, not a block
+// waiting for text.
+const sparseFillDisplayPt = 28.0
+
+// carriesDisplayFigure reports a filled shape whose text includes a figure
+// set at display size, so SPARSE_FILL does not judge its box by text area.
+func carriesDisplayFigure(cell shapegrid.ResolvedCell, txt geomText) bool {
+	scale := 1.0
+	if cell.AutofitScale > 0 && cell.AutofitScale < 1 {
+		scale = cell.AutofitScale
+	}
+	for _, p := range txt.Paragraphs {
+		if p.SizePt*scale/max(txt.Frame, 1) >= sparseFillDisplayPt && strings.TrimSpace(p.Text) != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // sparseFillArea is the area a filled shape's text is measured against for
 // SPARSE_FILL, and whether the shape is judged at all.
-func sparseFillArea(cell shapegrid.ResolvedCell, tw, th int64) (area float64, judged bool) {
+func sparseFillArea(cell shapegrid.ResolvedCell, txt geomText, tw, th int64) (area float64, judged bool) {
+	if carriesDisplayFigure(cell, txt) {
+		return 0, false
+	}
 	area = float64(cell.Bounds.CX) * float64(cell.Bounds.CY)
 	switch pptx.PresetGeometry(cell.ShapeSpec.Geometry) {
 	case pptx.GeomUpArrow, pptx.GeomRightArrow, pptx.GeomLeftArrow:

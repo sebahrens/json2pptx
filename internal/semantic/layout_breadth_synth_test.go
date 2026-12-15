@@ -29,7 +29,7 @@ func TestLayoutBreadthNeverProposesASynthesisedLayout(t *testing.T) {
 	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], synth, titleOnlyLayout("slideLayout10", "Title Only"))
 	onLightGround(a)
 	input, result := breadthDeck(t, 8)
-	slidesOn(input, "slideLayout10")
+	slidesOnLayout10(input)
 	NoteNarrowLayoutBreadth(result, input, a)
 	if len(breadthFindings(result)) != 1 {
 		t.Fatalf("want the finding on a template with native title-only layouts, got %+v", result.Diagnostics)

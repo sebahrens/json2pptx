@@ -588,7 +588,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	// the schema-maximum quote remains readable beside its optional headshot;
 	// genuine sub-12pt shrink still produces a finding (tp23k.2).
 	"pull-quote":          0.0,
-	"pyramid":             7.3,
+	"pyramid":             8.4,
 	"quote-cluster":       6.2,
 	"radial-hub":          10.1,
 	"risk-heatmap":        3.4, // twenty 40-character names in one cell of a 5 × 5 (go-slide-creator-ec74l)

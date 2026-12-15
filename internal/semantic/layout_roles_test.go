@@ -164,7 +164,7 @@ func TestLayoutBreadthOffersNoDarkGroundsAndNoTwins(t *testing.T) {
 	onLightGround(a)
 	a.Layouts[len(a.Layouts)-2].BackgroundHex = "#1F2A44" // onLightGround leaves a set ground alone
 	input, result := breadthDeck(t, 8)
-	slidesOn(input, "slideLayout10")
+	slidesOnLayout10(input)
 	NoteNarrowLayoutBreadth(result, input, a)
 	names := namedBreadthLayouts(result)
 	if len(names) == 0 {

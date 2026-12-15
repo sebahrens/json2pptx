@@ -765,7 +765,7 @@ func sshNodeLineJSON(accent string) json.RawMessage {
 // accent is trusted.
 func sshAccentInk(ctx ExpandContext, accent string) string {
 	for _, candidate := range []string{accent, "dk2"} {
-		ratio, ok := schemeContrast(ctx, candidate, "lt1")
+		ratio, ok := schemeContrast(ctx, candidate)
 		if !ok || ratio >= sshInkContrastMin {
 			return candidate
 		}

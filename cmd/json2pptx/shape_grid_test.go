@@ -429,8 +429,8 @@ func TestResolveVirtualLayout_ContentFallback(t *testing.T) {
 	if got := result.Zone.TitleBottom; got != 274638+461963 {
 		t.Errorf("expected TitleBottom=%d, got %d", 274638+461963, got)
 	}
-	// No footer placeholder → FooterTop = slide height - minimum bottom margin.
-	wantFooterTop := shapegrid.DefaultSlideHeightEMU - shapegrid.MinBottomMarginEMU
+	// No footer placeholder → FooterTop = the generator's default footer chrome top (go-slide-creator-dvvzd).
+	wantFooterTop := shapegrid.DefaultSlideHeightEMU - 198000 - 228600
 	if got := result.Zone.FooterTop; got != wantFooterTop {
 		t.Errorf("expected FooterTop=%d, got %d", wantFooterTop, got)
 	}
@@ -469,7 +469,7 @@ func TestResolveVirtualLayout_ContentFallbackBodyOnly(t *testing.T) {
 	if got := result.Zone.TitleBottom; got != 914400 {
 		t.Errorf("expected TitleBottom to fall back to content top 914400, got %d", got)
 	}
-	wantFooterTop := shapegrid.DefaultSlideHeightEMU - shapegrid.MinBottomMarginEMU
+	wantFooterTop := shapegrid.DefaultSlideHeightEMU - 198000 - 228600
 	if got := result.Zone.FooterTop; got != wantFooterTop {
 		t.Errorf("expected FooterTop=%d, got %d", wantFooterTop, got)
 	}
@@ -751,8 +751,8 @@ func TestContentZoneFromLayout_TitleOnly(t *testing.T) {
 	if got, want := zone.RightEdge, shapegrid.DefaultSlideWidthEMU-int64(titleX); got != want {
 		t.Errorf("RightEdge = %d, want %d (symmetric margin)", got, want)
 	}
-	// No footer placeholder → FooterTop = slide height - minimum bottom margin.
-	if got, want := zone.FooterTop, shapegrid.DefaultSlideHeightEMU-shapegrid.MinBottomMarginEMU; got != want {
+	// No footer placeholder → FooterTop = the generator's default footer chrome top (go-slide-creator-dvvzd).
+	if got, want := zone.FooterTop, shapegrid.DefaultSlideHeightEMU-198000-228600; got != want {
 		t.Errorf("FooterTop = %d, want %d", got, want)
 	}
 }

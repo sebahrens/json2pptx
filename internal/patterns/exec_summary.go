@@ -861,8 +861,8 @@ func execSummaryLeadInk(ctx ExpandContext) string {
 	if lead == "dk1" {
 		return lead
 	}
-	r2, ok2 := schemeContrast(ctx, lead, "lt1")
-	r1, ok1 := schemeContrast(ctx, "dk1", "lt1")
+	r2, ok2 := schemeContrast(ctx, lead)
+	r1, ok1 := schemeContrast(ctx, "dk1")
 	if ok1 && ok2 && r1 > r2 {
 		return "dk1"
 	}
