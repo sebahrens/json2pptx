@@ -61,20 +61,27 @@ func TestHandleGenerateRuntimeSourceLossRetainsStructuredRepair(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				if kind == "table" {
+					// Since go-slide-creator-vbs4p (62169d1cb) a table the frame cannot
+					// hold continues on "(cont.)" slides and loses no row (only strict
+					// fit refuses it; TestMCPGenerateStrictFit covers that).
+					if result.IsError {
+						t.Fatalf("a long table must continue, not refuse: %s", firstText(result))
+					}
+					slideXML := readZipText(t, output, "ppt/slides/slide")
+					for i := range rows {
+						if !strings.Contains(slideXML, fmt.Sprintf("REQUIRED-R%02d", i)) {
+							t.Fatalf("row %d was lost from the continued table", i)
+						}
+					}
+					return
+				}
 				requireStructuredError(t, result, code)
 				envelope := structuredErrorEnvelope(t, result)
 				if len(envelope.Diagnostics) != 1 || envelope.Diagnostics[0].Path != "/slides/0/content/0" || envelope.Diagnostics[0].Fix == nil {
 					t.Fatalf("source-loss repair/path missing: %+v", envelope.Diagnostics)
 				}
-				if kind == "table" {
-					if envelope.Diagnostics[0].Fix.Kind != string(diagnostics.ActionSplitSlide) {
-						t.Fatalf("table refusal missing split action: %+v", envelope.Diagnostics[0].Fix)
-					}
-					if params := envelope.Diagnostics[0].Fix.Params; params["split_at_row"] != float64(9) || params["row"] != float64(9) || params["visible_rows"] != float64(13) || params["hidden_rows"] != float64(67) {
-						t.Fatalf("source-loss repair parameters missing: %+v", params)
-					}
-				}
-				if kind != "table" && (envelope.Diagnostics[0].Fix.Kind != string(diagnostics.ActionSplitSlide) || envelope.Diagnostics[0].Fix.Params["kind"] != "split_bullets" || envelope.Diagnostics[0].Fix.Params["max_items"] != float64(1)) {
+				if envelope.Diagnostics[0].Fix.Kind != string(diagnostics.ActionSplitSlide) || envelope.Diagnostics[0].Fix.Params["kind"] != "split_bullets" || envelope.Diagnostics[0].Fix.Params["max_items"] != float64(1) {
 					t.Fatalf("MCP lost source-preserving paragraph repair: %+v", envelope.Diagnostics[0].Fix)
 				}
 				data, err := os.ReadFile(output)

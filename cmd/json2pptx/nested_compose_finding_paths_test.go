@@ -188,17 +188,18 @@ func TestNestedGridTableTruncationPathMatchesValidate(t *testing.T) {
 		t.Fatalf("validate did not predict %s at %s: %v", patterns.ErrCodeTableRowsTruncated, want, predicted)
 	}
 
-	_, cleanup, err := RunPresentation(context.Background(), in, RenderOptions{
+	res, cleanup, err := RunPresentation(context.Background(), in, RenderOptions{
 		OutputDir: t.TempDir(), TemplatesDir: testutil.TemplatesDir(), StrictFit: "off", OutputValidation: "strict",
 	})
 	if cleanup != nil {
 		defer cleanup()
 	}
-	loss := generationRefusal(err)
-	if loss == nil || loss.Code != patterns.ErrCodeTableRowsTruncated {
-		t.Fatalf("generation must refuse the dropped rows, got err=%v", err)
+	// Since go-slide-creator-vbs4p (62169d1cb) the dropped rows of a nested grid
+	// table continue on a "(cont.)" slide of the slide validate predicted them on.
+	if err != nil {
+		t.Fatalf("generation must continue the table, not refuse it: %v", err)
 	}
-	if loss.Path != want {
-		t.Errorf("refusal path = %q, validate predicted %q", loss.Path, want)
+	if len(res.TableContinuations) == 0 || res.TableContinuations[0].Slide != "/slides/0" {
+		t.Fatalf("want a continuation of /slides/0, got %+v", res.TableContinuations)
 	}
 }

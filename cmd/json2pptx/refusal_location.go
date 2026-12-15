@@ -195,6 +195,12 @@ func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, los
 	}
 	if s := &input.Slides[inputIdx]; s.ShapeGrid == nil && s.Pattern == nil {
 		return false
+	} else if s.Pattern != nil && s.Pattern.Name == "table-highlight" {
+		// An option matrix is one comparison: its options read against each
+		// other on one slide, and a 3 + 2 split leaves neither page a matrix
+		// (and the half-matrix budgets then flag copy the whole fits). The refusal
+		// stands, with its cut that keeps the board (remove a detail).
+		return false
 	}
 	deckinput.KeepSlideAddresses(input.Slides)
 	address := input.Slides[inputIdx].Origin.Pointer

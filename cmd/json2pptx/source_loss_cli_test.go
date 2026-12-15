@@ -107,7 +107,27 @@ func TestCLIActualSourceLossRetainsRepairWithoutPublishing(t *testing.T) {
 					t.Fatal(err)
 				}
 				report := filepath.Join(dir, "result.json")
-				if _, err := runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: report, TemplatesDir: testutil.TemplatesDir(), OutputDir: outputDir, StrictFit: mode, OutputValidation: "strict"}); err == nil {
+				_, runErr := runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: report, TemplatesDir: testutil.TemplatesDir(), OutputDir: outputDir, StrictFit: mode, OutputValidation: "strict"})
+				if kind == "table" && mode != "strict" {
+					// Since go-slide-creator-vbs4p (62169d1cb) a table the frame cannot
+					// hold continues on "(cont.)" slides and loses no row; only strict
+					// fit still refuses it (checked by the other mode below).
+					if runErr != nil {
+						t.Fatalf("a long table must continue, not refuse: %v", runErr)
+					}
+					slideXML := readZipText(t, destination, "ppt/slides/slide")
+					for i := range rows {
+						if !strings.Contains(slideXML, fmt.Sprintf("Required-R%02d", i)) {
+							t.Fatalf("row %d was lost from the continued table", i)
+						}
+					}
+					after, err := os.ReadFile(input)
+					if err != nil || string(after) != string(data) {
+						t.Fatal("authored input changed")
+					}
+					return
+				}
+				if runErr == nil {
 					t.Fatal("source-loss input unexpectedly published")
 				}
 				reportData, err := os.ReadFile(report)
@@ -124,9 +144,6 @@ func TestCLIActualSourceLossRetainsRepairWithoutPublishing(t *testing.T) {
 				finding := firstFindingCode(result.FitFindings, code)
 				if finding == nil || finding.Path != "/slides/0/content/0" || finding.Action != "refuse" || finding.Fix == nil {
 					t.Fatalf("CLI source-loss repair lost: %+v", result)
-				}
-				if kind == "table" && (finding.Fix.Params["split_at_row"] != float64(9) || finding.Fix.Params["row"] != float64(9) || finding.Fix.Params["hidden_rows"] != float64(67)) {
-					t.Fatalf("table split parameters lost: %+v", finding)
 				}
 				if kind == "bullets" && (finding.Fix.Kind != "split_bullets" || finding.Fix.Params["max_items"] != float64(1)) {
 					t.Fatalf("CLI lost source-preserving paragraph repair: %+v", finding)

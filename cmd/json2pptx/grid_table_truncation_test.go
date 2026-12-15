@@ -80,15 +80,20 @@ func TestGridTableTruncationRefusedAndPredicted(t *testing.T) {
 		t.Error("validate did not predict the truncated grid table")
 	}
 
-	_, cleanup, err := RunPresentation(context.Background(), &input, RenderOptions{
+	res, cleanup, err := RunPresentation(context.Background(), &input, RenderOptions{
 		OutputDir: t.TempDir(), TemplatesDir: testutil.TemplatesDir(), StrictFit: "off", OutputValidation: "strict",
 	})
 	if cleanup != nil {
 		defer cleanup()
 	}
-	loss := generationRefusal(err)
-	if loss == nil || loss.Code != patterns.ErrCodeTableRowsTruncated || loss.Path != "/slides/0/shape_grid/rows/0/cells/0/table" {
-		t.Fatalf("generation must refuse the dropped rows, got err=%v", err)
+	// Since go-slide-creator-vbs4p (62169d1cb) generation answers the dropped
+	// rows with a continuation slide instead of a refusal: validate still
+	// predicts the cut, and the render keeps every row on a "(cont.)" slide.
+	if err != nil {
+		t.Fatalf("generation must continue the table, not refuse it: %v", err)
+	}
+	if len(res.TableContinuations) == 0 || res.TableContinuations[0].Slide != "/slides/0" || res.GenResult.SlideCount < 2 {
+		t.Fatalf("want a continuation slide of /slides/0, got continuations=%+v slides=%d", res.TableContinuations, res.GenResult.SlideCount)
 	}
 }
 

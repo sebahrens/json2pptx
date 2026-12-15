@@ -100,7 +100,7 @@ a table that is the whole slide and holds no row stays a refusal. The result's `
 say `slide N: the table did not fit its frame ... N row(s) continue on slide N+1`; findings
 keep the DeckSpec path of the slide the author wrote (the continuation slide has no path of its own).
 The renderer also splits a drawn shape-grid slide whose text would render below the readable
-floor into two slides (`(cont.)`) before it ever shrinks it, when the grid has more than one row.
+floor into two slides (`(cont.)`) before it ever shrinks it, when the grid has more than one row. An option matrix (`table-highlight`, DeckSpec `option_matrix`) never splits: its options are one comparison, so it keeps the refusal and its verified cut (remove a detail line). A pattern whose halves its own contract rejects (a 5-phase `phase-roadmap` would leave 3 + 2) does not split either.
 At most 24 continuations per deck; past that the refusal stands. Predicted
 `table_rows_truncated` from `validate` is unchanged: it still tells the author where a split would go.
 

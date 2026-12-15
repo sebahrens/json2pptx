@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -58,7 +60,18 @@ func TestCLIExtremeSchemaPatternsCannotPublishTinyText(t *testing.T) {
 					t.Fatal(err)
 				}
 				if _, err := runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: report, TemplatesDir: testutil.TemplatesDir(), OutputDir: outputDir, StrictFit: "off", OutputValidation: "strict"}); err == nil {
-					t.Fatal("extreme schema pattern published")
+					// Since go-slide-creator-4ip3c (62169d1cb) and the rail/pattern-growth
+					// work (RAILFIT) a pattern grows into the free height of its host, so
+					// contact-directory's maxima fit at a readable size (12pt, not the
+					// 2.4-6pt this test was written against). Publishing is allowed only
+					// when no run on any slide is under the 10pt readable floor.
+					slideXML := readZipText(t, output, "ppt/slides/slide")
+					for _, m := range regexp.MustCompile(`\bsz="(\d+)"`).FindAllStringSubmatch(slideXML, -1) {
+						if sz, _ := strconv.Atoi(m[1]); sz < 1000 {
+							t.Fatalf("extreme schema pattern published a %d/100pt run, below the readable floor", sz)
+						}
+					}
+					return
 				}
 				data, err := os.ReadFile(report)
 				if err != nil {

@@ -34,8 +34,13 @@ func TestTableDensityUsesResolvedFrameWidths(t *testing.T) {
 	for _, width := range []int64{11000000, 8229600} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
 			wantDense := width == 8229600
-			bounds := types.BoundingBox{Width: width, Height: 4500000}
-			analysis := &types.TemplateAnalysis{SlideWidth: width, SlideHeight: 5500000, Layouts: []types.LayoutMetadata{{ID: "content", Name: "Content", Tags: []string{"content"}, Placeholders: []types.PlaceholderInfo{{ID: "body", Type: types.PlaceholderContent, Bounds: bounds}}}}}
+			// Since go-slide-creator-a0vmu (62169d1cb) logical-row density yields to
+			// the renderer's row plan when the frame holds every row at the readable
+			// floor. The 3.0M EMU body (and 3.4M slide, which sets the grid zone) is
+			// short enough that the narrow glossary no longer fits while the wide
+			// one still does, so the width still decides.
+			bounds := types.BoundingBox{Width: width, Height: 3000000}
+			analysis := &types.TemplateAnalysis{SlideWidth: width, SlideHeight: 3400000, Layouts: []types.LayoutMetadata{{ID: "content", Name: "Content", Tags: []string{"content"}, Placeholders: []types.PlaceholderInfo{{ID: "body", Type: types.PlaceholderContent, Bounds: bounds}}}}}
 			grid := &ShapeGridInput{Columns: json.RawMessage(`[100]`), Rows: []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{{Table: table}}}}}
 			for _, nested := range []bool{false, true} {
 				candidate := grid
@@ -61,7 +66,7 @@ func TestTableDensityUsesResolvedFrameWidths(t *testing.T) {
 						t.Errorf("nested=%t slide%d density=%d want dense=%t", nested, si, count, wantDense)
 					}
 				}
-				ctx := patterns.ExpandContext{SlideWidth: width, SlideHeight: 5500000, LayoutBounds: patterns.LayoutBounds{Width: width, Height: 4500000}}
+				ctx := patterns.ExpandContext{SlideWidth: width, SlideHeight: 5500000, LayoutBounds: patterns.LayoutBounds{Width: width, Height: 3000000}}
 				warnings := collectGridDensityWarnings(candidate, ctx)
 				if (len(warnings) > 0) != wantDense {
 					t.Errorf("nested=%t MCP density=%v want dense=%t", nested, warnings, wantDense)
@@ -82,7 +87,7 @@ func TestTableDensityUsesResolvedFrameWidths(t *testing.T) {
 				if !dense {
 					t.Error("half-width nested table region must report density")
 				}
-				ctx := patterns.ExpandContext{SlideWidth: width, SlideHeight: 5500000, LayoutBounds: patterns.LayoutBounds{Width: width, Height: 4500000}}
+				ctx := patterns.ExpandContext{SlideWidth: width, SlideHeight: 5500000, LayoutBounds: patterns.LayoutBounds{Width: width, Height: 3000000}}
 				if len(collectGridDensityWarnings(region, ctx)) == 0 {
 					t.Error("MCP must measure nested table region at half width")
 				}

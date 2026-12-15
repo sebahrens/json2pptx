@@ -135,8 +135,16 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 	// variety and misleading layout names cannot select a section or closing
 	// layout. Templates without a canonical blank-title layout fall back to the
 	// regular compatibility-scored diagram path.
+	autoComposeHost := false
 	if hasComposition && slide.LayoutID == "" && len(layouts) > 0 {
-		if resolved, ok := layout.ResolveCanonicalLayoutID("blank-title", layouts); ok {
+		// The canvas validate predicts on is the virtual layout resolution
+		// (gridgeom.ResolveVirtualLayout, which prefers a title-above host over
+		// a side-rail title); bind that same layout so generation expands the
+		// pattern in the frame validate expanded it in.
+		if vl := gridgeom.ResolveVirtualLayout(layouts, slideWidth, slideHeight); vl != nil && vl.LayoutID != "" {
+			slide.LayoutID = vl.LayoutID
+			autoComposeHost = true
+		} else if resolved, ok := layout.ResolveCanonicalLayoutID("blank-title", layouts); ok {
 			slide.LayoutID = resolved
 		}
 	}
@@ -327,7 +335,14 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 	// Resolve the content rectangle before expanding patterns. Content-sized
 	// patterns must size themselves against the same rectangle the grid renderer
 	// will use, including the rhythm grid and reserved takeaway/source band.
-	geom, contentBounds := patternExpansionGeometry(slide, layouts, slideWidth, slideHeight, rhythmGrid)
+	// A canvas bound above from the virtual resolution is measured the way
+	// validate measures it (no layout named, virtual zone), not as a concrete
+	// layout whose zone can be wider than the virtual one.
+	geomSlide := slide
+	if autoComposeHost {
+		geomSlide.LayoutID = ""
+	}
+	geom, contentBounds := patternExpansionGeometry(geomSlide, layouts, slideWidth, slideHeight, rhythmGrid)
 	patternBounds := patterns.LayoutBounds{X: contentBounds.X, Y: contentBounds.Y, Width: contentBounds.CX, Height: contentBounds.CY}
 	// One context for the slide's pattern, its compose envelope and the
 	// patterns nested in its cells — the context validate predicts them in.
