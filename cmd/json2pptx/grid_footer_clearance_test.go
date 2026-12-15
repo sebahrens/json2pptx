@@ -47,13 +47,15 @@ func TestGridFooterTopUsesTheResolvedFooter(t *testing.T) {
 		}
 	})
 
-	t.Run("no footer at all keeps the bottom margin", func(t *testing.T) {
+	t.Run("no footer at all stops above the generator's own footer chrome", func(t *testing.T) {
 		got, ok := gridFooterTop(&types.LayoutMetadata{ID: "x"}, slideH)
 		if ok {
 			t.Error("a layout with no footer should report ok=false")
 		}
-		if want := slideH - 365760; got != want {
-			t.Errorf("gridFooterTop = %d, want the %d bottom margin", got, want)
+		// The old fallback (a 0.4in bottom margin, 6492240) sat inside the
+		// footer box the generator draws on such a layout (5.5 mm up, 6294875).
+		if want := slideH - 198000 - 228600; got != want {
+			t.Errorf("gridFooterTop = %d, want the default footer chrome top %d", got, want)
 		}
 	})
 }

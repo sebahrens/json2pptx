@@ -394,7 +394,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		// confidentiality, page number) is still drawn at the generator's
 		// default footer position, one text line above the edge margin. The
 		// bands stop above it, not on it (go-slide-creator-oxf9v).
-		frame.FooterTop = h - edgeMargin - defaultFooterTextClearEMU
+		frame.FooterTop = DefaultFooterTop(h)
 		bottom = frame.FooterTop
 	}
 
@@ -734,6 +734,17 @@ func FooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool) {
 		}
 		if !found || d.Y < top {
 			top, found = d.Y, true
+		}
+	}
+	// A footer rule drawn above the footer placeholders (a hairline over the
+	// date / footer / number row) is the footer's top edge: content that ends
+	// on the placeholders' top crosses it.
+	for _, r := range layout.RuleRegions {
+		if r.Y < slideHeight*85/100 || r.Y >= slideHeight || r.Width < slideHeight || r.Height > r.Width/20 {
+			continue
+		}
+		if !found || r.Y < top {
+			top, found = r.Y, true
 		}
 	}
 	return top, found
@@ -1190,6 +1201,19 @@ func frameTemplateGrid(layout, reference *types.LayoutMetadata) *types.TemplateG
 // footer chrome (10.5pt text in its box) that the bands keep clear on a
 // template with no footer slot.
 const defaultFooterTextClearEMU int64 = 228600
+
+// defaultFooterMarginEMU is the gap the generator leaves under its own footer
+// chrome on a template with no footer slot: 5.5 mm, absolute (not a share of
+// the slide height), as internal/generator/footer.go draws it.
+const defaultFooterMarginEMU int64 = 198000
+
+// DefaultFooterTop is the top of the footer text line the generator draws on a
+// template with no footer slot anywhere. Content stops above it: measured as a
+// share of the slide height, the margin ended 0.05in too low on a 10 x 5.63in
+// slide and a last row sat on the page number.
+func DefaultFooterTop(slideHeight int64) int64 {
+	return slideHeight - defaultFooterMarginEMU - defaultFooterTextClearEMU
+}
 
 // AnnotateBodySpan records on every layout the horizontal extent of the
 // template's widest text-body column: the widest body or content placeholder

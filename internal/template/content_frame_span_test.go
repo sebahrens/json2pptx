@@ -110,3 +110,32 @@ func TestChromeFrameKeepsBandsClearOfDefaultFooterChrome(t *testing.T) {
 		t.Errorf("takeaway band %+v overlaps the source band %+v", frame.Takeaway, frame.Source)
 	}
 }
+
+// A footer rule drawn above the date / footer / number row is the footer's top
+// edge: content ends above the rule, not on the placeholders under it.
+func TestFooterTopCountsAFooterRuleAbovePlaceholders(t *testing.T) {
+	l := &types.LayoutMetadata{
+		FooterRegions: []types.ChromeRegion{{Y: 6356350, Height: 365125, Width: 1371600}},
+		RuleRegions: []types.DecorRegion{
+			{Source: "master", Name: "rule", X: 838200, Y: 6266656, Width: spanSlideW - 2*838200, Height: 12700},
+			{Source: "master", Name: "short rule", X: 838200, Y: 6100000, Width: 1000000, Height: 12700},
+			{Source: "master", Name: "column rule", X: 838200, Y: 3000000, Width: spanSlideW - 2*838200, Height: 12700},
+		},
+	}
+	if top, ok := FooterTop(l, spanSlideH); !ok || top != 6266656 {
+		t.Fatalf("FooterTop = %d, %v; want the footer rule's Y 6266656 (short and mid-page rules ignored)", top, ok)
+	}
+}
+
+// With no footer slot anywhere the default footer chrome is 5.5 mm from the
+// bottom edge whatever the slide height; a 10 x 5.63in slide used to measure
+// the margin as a share of its height and end content on the page number.
+func TestDefaultFooterTopIsAbsoluteInTheSlideHeight(t *testing.T) {
+	const small, tall = int64(5143500), int64(6858000)
+	if got, want := DefaultFooterTop(small), small-198000-defaultFooterTextClearEMU; got != want {
+		t.Errorf("DefaultFooterTop(10in deck) = %d, want %d", got, want)
+	}
+	if DefaultFooterTop(tall)-DefaultFooterTop(small) != tall-small {
+		t.Errorf("the footer margin must not scale with the slide height")
+	}
+}
