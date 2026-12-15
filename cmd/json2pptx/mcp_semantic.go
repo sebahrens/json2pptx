@@ -1732,7 +1732,8 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 		result["detail"] = "kinds:[name] returns contracts and examples; fields:[\"brief\"] or [\"item_schema\"] give field detail."
 	}
 	if withBudgets {
-		takeaway["note"] = budgetBasis.Note
+		// budget_basis carries what the measured numbers are the tightest of.
+		takeaway["note"] = "BODY_TOO_LONG past max_chars; budget_basis says what it was measured on."
 		if measured.Takeaway.MaxChars > 0 {
 			takeaway["max_chars"] = measured.Takeaway.MaxChars
 		}
