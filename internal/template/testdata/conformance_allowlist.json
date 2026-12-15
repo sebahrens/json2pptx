@@ -15,7 +15,7 @@
     },
     {
       "template": "harbor-artwork.pptx",
-      "sha256": "e0f3591cf395ce3d3f62c5a052c13cdd654397b46065816275200832a767be6e",
+      "sha256": "53d14f326cac7b29e3ccb3394ce5ffd968876e49e4aab3f1f3922798ad8051fe",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "synthetic designer template: layout-borne artwork moves titles between layouts by design, and the deep master uses its own theme and an inverted colour map",
       "checks": [

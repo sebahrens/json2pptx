@@ -328,7 +328,7 @@ func harborArtwork() dtDef {
 	tlCorner := []art{{Name: "Top Left Tri", Prst: "rtTriangle", R: R(0, 0, 1.6, 1.6), Fill: "accent2", FlipH: true, FlipV: true}}
 	rightBand := []art{{Name: "Right Band", Prst: "rect", R: R(11.9, 0, 1.433, 7.5), Fill: "accent1"}, {Name: "Band Cap", Prst: "ellipse", R: R(11.9, 6.2, 1.433, 1.433), Fill: "accent2"}}
 	leftStripe := []art{{Name: "Left Stripe", Prst: "rect", R: R(0, 0, 0.45, 7.5), Fill: "accent3"}, {Name: "Left Stripe Cap", Prst: "rect", R: R(0, 0, 0.45, 1.6), Fill: "accent2"}}
-	topEdge := []art{{Name: "Top Edge", Prst: "rect", R: R(0, 0, 13.333, 0.45), Fill: "accent1"}, {Name: "Top Edge Notch", Prst: "parallelogram", R: R(9.8, 0, 2.4, 0.45), Fill: "accent2"}}
+	topEdge := []art{{Name: "Top Edge", Prst: "rect", R: R(0, 0, 13.333, 0.45), Fill: "accent1"}, {Name: "Top Edge Notch", Prst: "parallelogram", R: R(7.7, 0, 2.4, 0.45), Fill: "accent2"}}
 	waves := []art{wave(9.4, 5.2, 4.8, "accent1@80"), wave(10.4, 5.9, 3.2, "accent3@85")}
 	// wavesLow hugs the bottom-right corner below the body frames of the layouts that use it.
 	wavesLow := []art{wave(10.8, 6.4, 3.6, "accent1@80"), wave(11.6, 7.0, 2.6, "accent3@85")}
