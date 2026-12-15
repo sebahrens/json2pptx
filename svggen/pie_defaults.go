@@ -44,7 +44,7 @@ func preparePieData(req *RequestEnvelope, chart *ChartData) error {
 	}
 	chart.Highlight, chart.HighlightSet = highlight, set
 
-	mode := SortDesc
+	mode := SortNone
 	if raw, ok := req.Data["sort"]; ok && raw != nil {
 		m, isString := raw.(string)
 		switch {

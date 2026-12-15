@@ -237,7 +237,7 @@ func TestPieChart_Defaults(t *testing.T) {
 		t.Errorf("small-slice grouping = %s %v", got, chart.Series[0].Values)
 	}
 	chart = ChartData{Categories: []string{"x", "us", "y"}, Series: []ChartSeries{{Values: []float64{30, 50, 20}}}}
-	if err := preparePieData(&RequestEnvelope{Data: map[string]any{"highlight": []any{"us"}}}, &chart); err != nil {
+	if err := preparePieData(&RequestEnvelope{Data: map[string]any{"highlight": []any{"us"}, "sort": "desc"}}, &chart); err != nil {
 		t.Fatal(err)
 	}
 	if chart.Categories[0] != "us" || len(chart.Highlight) != 1 || chart.Highlight[0] != 0 {
@@ -247,6 +247,28 @@ func TestPieChart_Defaults(t *testing.T) {
 	colors := pieHighlightColors(p, p.Accent1, 3, chart.Highlight)
 	if colors[0] != p.Accent1 || colors[1] == p.Accent1 || colors[1] == colors[2] {
 		t.Errorf("highlight colours: %v", colors)
+	}
+}
+
+// The authored slice order is kept unless data.sort asks for a sort: a donut
+// whose slices have a natural sequence (quarters, stages) must not be
+// re-sorted by size (go-slide-creator-6eakk).
+func TestPieChart_KeepsAuthoredOrderByDefault(t *testing.T) {
+	for _, typ := range []string{"pie_chart", "donut_chart"} {
+		chart := ChartData{Categories: []string{"1st Qtr", "2nd Qtr", "3rd Qtr", "4th Qtr"}, Series: []ChartSeries{{Values: []float64{30, 20, 10, 40}}}}
+		if err := preparePieData(&RequestEnvelope{Type: typ, Data: map[string]any{}}, &chart); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(chart.Categories, ","); got != "1st Qtr,2nd Qtr,3rd Qtr,4th Qtr" {
+			t.Errorf("%s default order = %s, want the authored order", typ, got)
+		}
+		chart = ChartData{Categories: []string{"a", "b", "c"}, Series: []ChartSeries{{Values: []float64{1, 3, 2}}}}
+		if err := preparePieData(&RequestEnvelope{Type: typ, Data: map[string]any{"sort": "desc"}}, &chart); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(chart.Categories, ","); got != "b,c,a" {
+			t.Errorf("%s sort desc = %s, want b,c,a", typ, got)
+		}
 	}
 }
 

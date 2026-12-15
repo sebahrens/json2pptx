@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"math"
 	"strconv"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -240,7 +241,7 @@ func generateHeatmapGroupXML(panels []nativePanelData, bounds types.BoundingBox,
 			shapeIdx++
 			cellXML := generateHeatmapCellXML(
 				panel.title, cellX, cellY, cellW, cellH,
-				shapeIDBase+shapeIdx, tone.fill(), pptx.SchemeFill(heatmapValueColor(tone, themeColors)),
+				shapeIDBase+shapeIdx, tone.fill(), valueInkFill(heatmapValueColor(tone, themeColors)),
 				showValues, cellFontSize,
 			)
 			children = append(children, []byte(cellXML))
@@ -393,10 +394,26 @@ func heatmapValueColor(tone heatmapTone, themeColors []types.ThemeColor) string 
 	}
 
 	cell := patterns.EffectiveColorMods(base, diagramTintMods(tone.lumMod, tone.lumOff), white)
+	ink, scheme := dark, "dk1"
 	if lightText.ContrastWith(cell) > dark.ContrastWith(cell) {
-		return "lt1"
+		ink, scheme = lightText, "lt1"
 	}
-	return "dk1"
+	// A mid-tone tint can leave both theme inks just under AA (dk1 on a 85%
+	// teal reads 4.3:1). Then the ink is nudged along its own direction to
+	// AA as a literal colour; the theme roles stay for every cell they serve.
+	if ink.ContrastWith(cell) < svggen.WCAGAANormal {
+		return "#" + strings.ToUpper(strings.TrimPrefix(svggen.EnsureContrast(ink, cell, svggen.WCAGAANormal).Hex(), "#"))
+	}
+	return scheme
+}
+
+// valueInkFill is the text fill for a colour named by heatmapValueColor: a
+// scheme role, or a literal "#RRGGBB" when no theme ink reached AA.
+func valueInkFill(ink string) pptx.Fill {
+	if strings.HasPrefix(ink, "#") {
+		return pptx.SolidFill(strings.TrimPrefix(ink, "#"))
+	}
+	return pptx.SchemeFill(ink)
 }
 
 // generateHeatmapCellXML produces a single rect cell shape for the heatmap grid.

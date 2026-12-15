@@ -37,7 +37,7 @@ import (
 //                 └───────────────┘
 //
 // Color strategy: one accent. Rivalry is solid; a scored force takes the
-// accent's Lighter 50% (high), 80% (medium) or 90% (low) swatch, an unscored
+// accent's Lighter 46% (high), 80% (medium) or 90% (low) swatch, an unscored
 // force the neutral surface.
 
 // Porter EMU constants.
@@ -165,10 +165,10 @@ const porterNeutralScheme = patterns.NeutralSurfaceColor
 // connectors.
 const porterAccent = "accent1"
 
-// porterHighLighter is the swatch of a high-intensity force: Lighter 50%, a
+// porterHighLighter is the swatch of a high-intensity force: Lighter 46%, a
 // step deeper than the tonal system's Lighter 60% so that high and low stay
 // apart on a dark accent too, and still light enough for dark text.
-const porterHighLighter = 50
+const porterHighLighter = 46
 
 // porterIntensityColor maps ordinal intensity to three "Lighter N%" swatches
 // of the same template accent, the rungs of the patterns' tonal system. An unstated intensity takes the neutral surface:
@@ -180,7 +180,7 @@ func porterIntensityColor(intensity *float64) (scheme string, lumMod, lumOff int
 	}
 	switch {
 	case *intensity >= 0.67:
-		return porterAccent, (100 - porterHighLighter) * 1000, porterHighLighter * 1000 // Lighter 50%
+		return porterAccent, (100 - porterHighLighter) * 1000, porterHighLighter * 1000 // Lighter 46%
 	case *intensity >= 0.34:
 		return porterAccent, (100 - patterns.TonalLighterContent) * 1000, patterns.TonalLighterContent * 1000 // Lighter 80%
 	default:

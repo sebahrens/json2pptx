@@ -149,6 +149,16 @@ func TestPyramidLevelTextColorIsMeasured(t *testing.T) {
 				}
 				fill := patterns.EffectiveColorMods(base, diagramTintMods(tone.lumMod, tone.lumOff), white)
 				got := heatmapValueColor(tone, colors)
+				if strings.HasPrefix(got, "#") {
+					// No theme ink reached AA on this tier: a literal ink does.
+					if c := svggen.MustParseColor(got); c.ContrastWith(fill) < svggen.WCAGAANormal {
+						t.Errorf("%s: level %d of %d: literal ink %s measures %.2f:1", name, i+1, levels, got, c.ContrastWith(fill))
+					}
+					if f := pyramidLevelTextColor(i, levels, colors); !reflect.DeepEqual(f, valueInkFill(got)) {
+						t.Errorf("%s: level %d of %d: pyramidLevelTextColor = %+v, want literal %s", name, i+1, levels, f, got)
+					}
+					continue
+				}
 				other := "dk1"
 				if got == "dk1" {
 					other = "lt1"

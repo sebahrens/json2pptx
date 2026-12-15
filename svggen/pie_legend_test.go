@@ -14,6 +14,7 @@ func pieLegendReq(width, height int) *RequestEnvelope {
 		Data: map[string]any{
 			"categories": []any{"Largest competitor", "Second-largest competitor", "40+ local distributors"},
 			"values":     []any{34.0, 22.0, 44.0},
+			"sort":       "desc",
 		},
 		Output: OutputSpec{Width: width, Height: height},
 	}

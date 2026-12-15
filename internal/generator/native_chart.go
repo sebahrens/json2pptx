@@ -77,6 +77,13 @@ var nativeChartTypes = map[string]pptx.NativeChartType{
 	"grouped_bar_chart": pptx.NativeChartColumn,
 	"line_chart":        pptx.NativeChartLine,
 	"pie_chart":         pptx.NativeChartPie,
+	// The short names deck authors and the semantic compiler's chart slots
+	// write; svggen resolves them to the _chart forms, so native output must
+	// too. Without these a "bar" chart was silently drawn as a picture.
+	"bar":         pptx.NativeChartColumn,
+	"grouped_bar": pptx.NativeChartColumn,
+	"line":        pptx.NativeChartLine,
+	"pie":         pptx.NativeChartPie,
 }
 
 // nativeChartDataKeys are the data keys the native writer expresses, per type.
@@ -374,6 +381,20 @@ func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, i
 	}
 	chart, reason, covered := nativeChartFromSpec(spec)
 	if !covered {
+		// A chart native output cannot draw (donut, waterfall, stacked, area
+		// ...) stays a picture; say so rather than ignore chart_output.
+		if types.IsChartDiagramType(spec.Type) {
+			const why = "native charts cover bar, grouped bar, line and pie only"
+			ctx.emitFitFinding(patterns.FitFinding{
+				ValidationError: patterns.ValidationError{
+					Path:    contentPath,
+					Code:    patterns.ErrCodeChartNativeFallback,
+					Message: fmt.Sprintf("chart_output native: this %s stays a picture: %s", spec.Type, why),
+					Fix:     &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"chart_type": spec.Type, "reason": why}},
+				},
+				Action: "info",
+			})
+		}
 		return false
 	}
 	if chart == nil {
