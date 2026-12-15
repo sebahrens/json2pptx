@@ -111,6 +111,10 @@ func deckMetaSchema() map[string]any {
 				"description": "\"native\" makes bar, line and pie charts editable in PowerPoint; \"picture\" (default) draws SVG pictures.",
 				"enum":        []any{"picture", "native"},
 			},
+			"navigator": map[string]any{
+				"type":        "boolean",
+				"description": "false turns off the framework navigator drawn above the titles of slides about a pillars, cycle, process or framework item.",
+			},
 			"chrome": chromeSchema(),
 			"required_layouts": map[string]any{
 				"type": "array", "uniqueItems": true,

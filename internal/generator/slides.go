@@ -179,6 +179,12 @@ type BackgroundOverlay struct {
 	Alpha float64 // 0.0-1.0
 }
 
+// SlideNavigator is a framework thumbnail: the item labels and the lit index.
+type SlideNavigator struct {
+	Labels  []string
+	Current int
+}
+
 // SlideSpec defines a single slide to create.
 type SlideSpec struct {
 	StackedSplit      bool
@@ -198,7 +204,11 @@ type SlideSpec struct {
 	// Tracker is chrome.tracker's running section name, set above the title
 	// in 9pt letter-spaced accent caps (go-slide-creator-r3gsw). An authored
 	// Eyebrow wins: both occupy the same band above the title.
-	Tracker      string
+	Tracker string
+	// Navigator is the framework thumbnail drawn in the band above the title:
+	// a strip of the framework's items with the current one lit. It is drawn
+	// only where the band has room and nothing else is in the way.
+	Navigator    *SlideNavigator
 	Background   *BackgroundImage // Slide background image (nil = no background image)
 	SpeakerNotes string           // Speaker notes text (written to notesSlide XML)
 	SourceNote   string           // Source attribution text (rendered as small text at slide bottom)

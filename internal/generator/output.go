@@ -989,6 +989,11 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 		return nil, err
 	}
 
+	slideData, err = ctx.insertNavigator(slideNum, slideData)
+	if err != nil {
+		return nil, err
+	}
+
 	// Insert native SVG icon pics AFTER raw shapes so icons render on top
 	// of the accent-colored shape_grid cells (later in spTree = higher z-order)
 	if lay.hasNativeSVG {
