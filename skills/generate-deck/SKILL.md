@@ -28,7 +28,7 @@ message → visual table. `score_deck` flags storyline faults
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; `annotation` marks a bar/line chart at `takeaway_anchor`. A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
 
 **Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip above the title.
 
@@ -117,4 +117,4 @@ Text args over 2 MiB fail. Raced `deck_id` patches return `STALE_REVISION`: relo
 Render assets resolve against `base_dir`; URLs are fetched, missing assets fail.
 
 Scale advice: edit authored chart data, then revalidate.
-Responses are always compact JSON (`MCP_COMPACT_RESPONSES` is a no-op).
+Responses are always compact JSON; the server still advertises `experimental.compact_responses: {}` and still honours the client capability and the deprecated `MCP_COMPACT_RESPONSES=1` environment variable, but neither changes anything.

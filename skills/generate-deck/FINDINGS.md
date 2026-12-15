@@ -24,7 +24,7 @@ message is that number, "slide index N" is 0-based).
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
   `recommended_edit`) — and `next_tool_call` the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
-  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds. `describe_finding` is offered only on a remedy-less blocker.
+  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
   fallback does not fit either; fixes shorten or split. `SEMANTIC_UNKNOWN_KIND` /

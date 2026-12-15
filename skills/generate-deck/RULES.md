@@ -92,7 +92,7 @@ Section dividers are numbered `01`, `02`, … automatically; omit the `Section N
 
 | # | Rule | Rationale |
 |---|---|---|
-| 16 | The engine replaces low-contrast text (WCAG AA for its size: 3:1 only at ≥18pt / ≥14pt bold) with a template text color (`lt1`/`dk2`/`dk1`), one per fill per slide. A brand-coloured run is judged at its OWN size: passing large accent text keeps the accent, failing text is darkened minimally in its hue. A pattern accent fill whose white label fails gets a minimal `shade` of that accent; only a pale accent or tint takes dark ink. Check `contrast_autofixed` (before/after ratios) before re-authoring colors; it sits at the authored element (`/slides/N/shape_grid/rows/R/cells/C/shape/text`; `/slides/N/pattern` on a pattern slide), as `contrast_predicted` does at validate. A swap is reported once: `contrast_predicted` if validate forecast it, else `contrast_autofixed` | Fix: a darker accent fill, `dk1` text, or `"contrast_check": false` (last resort) |
+| 16 | The engine replaces low-contrast text (WCAG AA for its size: 3:1 only at ≥18pt / ≥14pt bold) with a template text color (`lt1`/`dk2`/`dk1`), one per fill per slide. A brand-coloured run is judged at its OWN size: passing large accent text keeps the accent, failing text is darkened minimally in its hue. A pattern accent fill whose white label fails gets a minimal `shade` of that accent; only a pale accent or tint takes dark ink. Check `contrast_autofixed` before re-authoring colors; it sits at the authored element (`/slides/N/shape_grid/rows/R/cells/C/shape/text`; `/slides/N/pattern` on a pattern slide), as `contrast_predicted` does at validate. A swap is reported once: `contrast_predicted` if validate forecast it, else `contrast_autofixed` | Fix: a darker accent fill, `dk1` text, or `"contrast_check": false` (last resort) |
 
 ## Icons (no emoji)
 
@@ -134,7 +134,7 @@ When TDR forces a split, say so ("N logical rows × M columns; per Rule 20 emitt
 
 **Two tables in one grid.** Sibling tables in one `shape_grid` with `row_gap < 4pt` read as one broken table. Use `row_gap` ≥ 6 and a divider row — or better, one table per slide.
 
-**Sparse single-row flow** (`SPARSE_SINGLE_ROW_FLOW`, review). A one-row `process-flow` or `dots` `timeline-horizontal` of 3–6 short cells as the slide's only content leaves most of the slide empty. Add vertical mass: `numbered-step-strip` with detail, `value-chain` or `phase-roadmap` for described steps/phases, `process-grid-2row` for two tracks, or a second zone (`compose`). `process-flow` draws one path and no yes/no branches (`FLOW_DIAMOND_NO_CONTENT`): explain a decision in a second zone; keep `timeline-horizontal` for true calendar milestones.
+**Sparse single-row flow** (`SPARSE_SINGLE_ROW_FLOW`, review). A one-row `process-flow` or `dots` `timeline-horizontal` of 3–6 short cells as the slide's only content leaves most of the slide empty. Add vertical mass: `numbered-step-strip` with detail, `value-chain` or `phase-roadmap` for described steps/phases, `process-grid-2row` for two tracks, or a second zone (`compose`). `process-flow` draws one path and no yes/no branches (`FLOW_DIAMOND_NO_CONTENT`): explain a decision in a second zone.
 
 ---
 
