@@ -399,6 +399,7 @@ func validateSpec(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 		validateSlideAt(source.SourcePath, source.Slide, s)
 	}
 	validateTakeawayRepetition(sources, s)
+	validateRepeatedLead(sources, s)
 	suggestSplits(sources, s)
 	suggestReferenceLines(sources, s)
 	capSuggestions(s)

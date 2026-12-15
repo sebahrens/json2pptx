@@ -4128,6 +4128,7 @@ The takeaway competes with this slide's own conclusion band.
 
 - **Severity:** review
 - **When emitted:** An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band.
+- **Also emitted across slides:** a slide whose takeaway or title repeats the takeaway (or bottom_line) of the slide right before it (a summary restated on the next page); the path is the repeating field. Say it once and let the next slide add what follows (go-slide-creator-uczkh).
 - **Action:** Drop the takeaway: the bottom line or recommendation is the slide's conclusion. Or merge what the takeaway adds into the bottom line / recommendation.
 
 ### `SEMANTIC_EVIDENCE_VISUAL_MISSING`
