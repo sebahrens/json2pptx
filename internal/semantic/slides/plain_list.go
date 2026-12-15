@@ -1,11 +1,9 @@
 package slides
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
-	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
 // The plain_list kind (go-slide-creator-4r14g): 3–8 items set at body size on
@@ -90,57 +88,55 @@ func CompilePlainList(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	return slide, links, nil
 }
 
-// PlainListDesigned reports whether a plain_list payload draws as the designed
-// list rather than native bullet groups: three to five items, at least one
-// with support, each inside the exec-summary pattern's budgets.
+// PlainListDesigned reports whether a plain_list payload draws as a designed
+// list rather than native bullet groups: three to six items, at least one with
+// support, inside a treatment's budgets.
 func PlainListDesigned(body map[string]any) bool {
+	return PlainListPattern(body) != ""
+}
+
+// PlainListPattern names the pattern a plain_list payload draws as: the
+// metric-list for figure-led items, the exec-summary rows or cards otherwise,
+// "" when it stays native bullet groups.
+func PlainListPattern(body map[string]any) string {
 	items := PlainListItems(body)
 	supported := false
 	for _, it := range items {
 		supported = supported || it.Support != ""
 	}
 	if !supported {
-		return false
+		return ""
 	}
-	_, ok := plainListValues(items)
-	return ok
+	choice, ok := chooseList(plainListPoints(items), "", true, "")
+	if !ok {
+		return ""
+	}
+	return choice.Pattern
 }
 
-func plainListValues(items []PlainListItem) (json.RawMessage, bool) {
-	if len(items) < execSummaryMinPoints || len(items) > execSummaryMaxPoints {
-		return nil, false
-	}
-	values := execSummaryValues{Points: make([]execSummaryPoint, len(items))}
+func plainListPoints(items []PlainListItem) []execSummaryPoint {
+	points := make([]execSummaryPoint, len(items))
 	for i, it := range items {
-		values.Points[i] = execSummaryPoint(it)
+		points[i] = execSummaryPoint(it)
 	}
-	encoded, err := json.Marshal(values)
-	if err != nil {
-		return nil, false
-	}
-	if deckinput.ValidatePattern(&deckinput.PatternInput{Name: execSummaryPattern, Values: encoded}, patterns.Default()) != nil {
-		return nil, false
-	}
-	return encoded, true
+	return points
 }
 
-// compilePlainListDesigned draws three to five lead-and-support items as the
-// exec-summary visual (go-slide-creator-7aa56): an accent number column, the
-// lead in bold at the row's own size, the support beside it and a thin rule
-// between rows, with the slide's height shared among the rows. The unstyled
+// compilePlainListDesigned draws three to six lead-and-support items as one of
+// the list treatments (list_treatment.go): a stat-led list for figure-led
+// items, a card grid for four to six short ones, the exec-summary rows
+// otherwise (go-slide-creator-7aa56, go-slide-creator-hlzxw). The unstyled
 // run-in list this kind used to draw read as a raw dump on round 2's s2. It
-// reports false past the pattern's bounds (six to eight items, an over-long
+// reports false past a treatment's bounds (seven or eight items, an over-long
 // lead or support), where the bullet-group list stays.
 func compilePlainListDesigned(in Input, items []PlainListItem) (*deckinput.SlideInput, []SourceLink, bool) {
-	encoded, ok := plainListValues(items)
+	choice, ok := chooseList(plainListPoints(items), "", true, in.PrevList)
 	if !ok {
 		return nil, nil, false
 	}
-	slide, links := patternSlide(in, execSummaryPattern, encoded)
-	// An open list: accent dots, no numbers and no rules, so a plain list does
-	// not read as the numbered executive summary (go-slide-creator-amj2v).
-	slide.Pattern.Overrides = json.RawMessage(`{"marker":"dot"}`)
-	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values.points", SemanticPath: in.semSlide() + ".items"})
+	slide, links := patternSlide(in, choice.Pattern, choice.Values)
+	slide.Pattern.Overrides = choice.Overrides
+	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values." + choice.Field, SemanticPath: in.semSlide() + ".items"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, true
 }

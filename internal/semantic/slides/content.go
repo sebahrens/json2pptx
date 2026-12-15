@@ -40,17 +40,18 @@ func CompileExecutiveSummary(in Input) (*deckinput.SlideInput, []SourceLink, err
 	var dropped string
 	values.BottomLine, dropped = SplitConclusion(values.BottomLine, firstNonEmpty(in.Takeaway, strField(in.Body, "takeaway")))
 
-	encoded, err := json.Marshal(values)
-	if err != nil {
-		return nil, nil, fmt.Errorf("marshal exec-summary values: %w", err)
-	}
-	if deckinput.ValidatePattern(&deckinput.PatternInput{Name: execSummaryPattern, Values: encoded}, patterns.Default()) != nil {
+	// The treatment follows the points (list_treatment.go): rows by default,
+	// a card grid for four or five short points, a stat-led list for figure-led
+	// ones, and never the previous slide's treatment when another one fits.
+	choice, ok := chooseList(values.Points, values.BottomLine, false, in.PrevList)
+	if !ok {
 		// A point can be valid semantically yet over the pattern's char budget.
 		// Bullets always validate, so degrade rather than emit JSON the renderer
 		// will refuse. ExecSummaryPatternFeasible applies the same test, so
 		// validation warns about the degradation before it happens.
 		return compileExecutiveSummaryFallback(in)
 	}
+	encoded := choice.Values
 
 	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
 	var links []SourceLink
@@ -63,10 +64,10 @@ func CompileExecutiveSummary(in Input) (*deckinput.SlideInput, []SourceLink, err
 		})
 	}
 
-	slide.Pattern = &deckinput.PatternInput{Name: execSummaryPattern, Values: encoded}
+	slide.Pattern = &deckinput.PatternInput{Name: choice.Pattern, Values: encoded, Overrides: choice.Overrides}
 	for i := range values.Points {
 		links = append(links, SourceLink{
-			RawPath:      fmt.Sprintf("%s.pattern.values.points[%d]", in.rawSlide(), i),
+			RawPath:      fmt.Sprintf("%s.pattern.values.%s[%d]", in.rawSlide(), choice.Field, i),
 			SemanticPath: fmt.Sprintf("%s.%s[%d]", in.semSlide(), srcField, i),
 		})
 	}
