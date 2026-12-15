@@ -360,6 +360,12 @@ func fitTitleShape(shape *shapeXML, params textfit.Params, result textfit.FitRes
 // word plus StandInWordFitSlack fits one line (LibreOffice 24.2 draws it up to
 // 16% wider than its font metrics, hinted at a coarse reference). A box that already holds it is left
 // alone.
+//
+// Liberation Sans is only the measure. CI's LibreOffice has no Lora, so
+// fontconfig hands the title to DejaVu Sans Bold, whose "before" is 20.0% wider
+// than Liberation's: exactly StandInWordFitSlack, so the word filled the line
+// to the point and wrapped as "befor" / "e". dividerStandInMargin keeps a word
+// clear of that face's widths too.
 func widenInsetsForStandIn(shape *shapeXML, p textfit.Params, res textfit.FitResult, texts []string, cfg *autofitConfig) {
 	bp := shape.TextBody.BodyProperties
 	if bp == nil || p.FontSizeHPt <= 0 || p.WidthEMU <= 0 {
@@ -381,7 +387,7 @@ func widenInsetsForStandIn(shape *shapeXML, p textfit.Params, res textfit.FitRes
 			continue
 		}
 		raw += int64(len([]rune(w))*max(ws.spcHPt, 0)) * 127
-		need = max(need, int64(math.Ceil(float64(raw)*pptx.StandInWordFitSlack)))
+		need = max(need, int64(math.Ceil(float64(raw)*pptx.StandInWordFitSlack*dividerStandInMargin)))
 	}
 	left, right := int64(91440), int64(91440)
 	if bp.LIns != nil {
@@ -397,6 +403,11 @@ func widenInsetsForStandIn(shape *shapeXML, p textfit.Params, res textfit.FitRes
 	each = min(each, left, right)
 	bp.LIns, bp.RIns = &each, &each
 }
+
+// dividerStandInMargin is the extra room, over StandInWordFitSlack, a divider
+// title's widest word keeps so DejaVu Sans Bold (the fallback fontconfig picks
+// for a missing designer face on a host with fonts-dejavu-core) still holds it.
+const dividerStandInMargin = 1.06
 
 // letterSpacingRegexp finds the first spc (character spacing) attribute in a
 // list style.
