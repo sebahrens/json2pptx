@@ -186,10 +186,7 @@ func collectTextFitFailures(layouts []types.LayoutMetadata, templateName string,
 		// lands hard. Asking it to
 		// hold eight or twelve wrapped paragraphs measures nothing about the
 		// template (go-slide-creator-c8fxn).
-		maxLevel := 5
-		if isStatementLayout(layout) {
-			maxLevel = statementMaxLevel
-		}
+		maxLevel := textFitLayoutMaxLevel(layout)
 		for pi := range layout.Placeholders {
 			ph := &layout.Placeholders[pi]
 			if !isMeasurableBody(ph) {
@@ -468,4 +465,50 @@ func TestStatementLayoutsAreStillRare(t *testing.T) {
 	if len(found) != 0 {
 		t.Errorf("statement layouts with a measurable body = %v; the exemption was justified by measuring a single case that no shipped template has any more, so re-measure before relying on it", found)
 	}
+}
+
+// Designer layouts declare their own copy surface in their tags and cell
+// count, the same declared-intent reading as the statement tag
+// (go-slide-creator-nmfco):
+//
+//   - quote: the body is one pull quote, so it is held to P3 (a paragraph of
+//     eight lines, not twelve).
+//   - image-grid: the "bodies" are captions under or beside a row of pictures,
+//     so only a caption (P0, P1) is asked of them.
+//   - four or more body cells in one layout are card copy, held to P2.
+//
+// Every other layout, including every plain content, two-column and
+// three-column layout of the designer templates, is still held to P5.
+const (
+	quoteMaxLevel     = 3
+	imageGridMaxLevel = 1
+	multiUpMaxLevel   = 2
+	multiUpMinCells   = 4
+)
+
+// textFitLayoutMaxLevel is the densest fixture level a layout's body
+// placeholders are asked to hold.
+func textFitLayoutMaxLevel(layout *types.LayoutMetadata) int {
+	if isStatementLayout(layout) {
+		return statementMaxLevel
+	}
+	maxLevel := 5
+	bodies := 0
+	for i := range layout.Placeholders {
+		if isMeasurableBody(&layout.Placeholders[i]) {
+			bodies++
+		}
+	}
+	for _, tag := range layout.Tags {
+		switch tag {
+		case "quote":
+			maxLevel = min(maxLevel, quoteMaxLevel)
+		case "image-grid":
+			maxLevel = min(maxLevel, imageGridMaxLevel)
+		}
+	}
+	if bodies >= multiUpMinCells {
+		maxLevel = min(maxLevel, multiUpMaxLevel)
+	}
+	return maxLevel
 }

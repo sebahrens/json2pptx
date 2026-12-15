@@ -77,10 +77,17 @@ var typicalBodySteps = []typicalBodyStep{
 }
 
 // typicalBodyStepOverrides are the cells where a template's content area is
-// wide enough for a larger step than the table above (measured): atlas-multimaster's
-// 857pt body sets five short pillars at 24pt over 18pt bullets.
+// wide or tall enough for a larger step than the table above, or too short
+// for it (measured, on the blank-title layout a pattern slide compiles onto):
+// atlas-multimaster's 857pt body sets five short pillars at 24pt over 18pt
+// bullets; studio-rail's 427pt-tall body sets the pillars, tiers and lanes a
+// step up; harbor-artwork's 320pt body is short, so five lanes of six steps
+// fall to the pattern's documented 12/11pt dense step and the strip and tiers
+// to the body step.
 var typicalBodyStepOverrides = map[string]map[string][2]float64{
 	"atlas-multimaster": {"pillars of five": {24, 18}},
+	"studio-rail":       {"pillars of five": {24, 18}, "architecture": {24, 18}, "swimlane": {18, 18}},
+	"harbor-artwork":    {"numbered-step-strip": {18, 14}, "architecture": {14, 14}, "swimlane": {12, 11}},
 }
 
 // The body of a typical (not dense) slide reaches the template's body step
@@ -90,9 +97,9 @@ var typicalBodyStepOverrides = map[string]map[string][2]float64{
 // (tokens.GrowBodyCeilingPt: a 20pt body ceilings at the 18pt step, the
 // ladder has no 20pt step).
 func TestTypicalPayloadBodyReachesTheTemplateBodyStep(t *testing.T) {
-	templates := []string{"midnight-blue", "atlas-multimaster", "warm-coral", "p-style"}
+	templates := []string{"midnight-blue", "atlas-multimaster", "warm-coral", "studio-rail", "harbor-artwork", "p-style"}
 	if testing.Short() {
-		templates = templates[:2]
+		templates = templates[:5] // the five shipped templates, not the local p-style
 	}
 	for _, tpl := range templates {
 		if _, err := os.Stat(filepath.Join("..", "..", "templates", tpl+".pptx")); err != nil {
@@ -102,6 +109,10 @@ func TestTypicalPayloadBodyReachesTheTemplateBodyStep(t *testing.T) {
 		a := loadTemplateAnalysis(t, tpl)
 		for _, ex := range typicalBodySteps {
 			slide := titledPatternSlide(ex.pattern, json.RawMessage(ex.values))
+			// A pattern-drawn DeckSpec slide compiles onto blank-title, not
+			// content: a designer template's One Content carries a narrower
+			// rail title and is never the pattern's home.
+			slide.LayoutID = "blank-title"
 			// Expanded at the measured content area, as generation does.
 			geom := resolveGridGeometry(slide, a.Layouts, a.SlideWidth, a.SlideHeight)
 			area := resolveGridBounds(&ShapeGridInput{}, geom.OverrideBounds, geom.Zone, a.SlideWidth, a.SlideHeight)

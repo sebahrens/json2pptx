@@ -109,13 +109,21 @@ func TestListSlideKindsBudgetsAreOptIn(t *testing.T) {
 	}
 	// The numbers the pattern schema and the kpis field description state for
 	// five and six KPIs are the tightest shipped template's (go-slide-creator-6xgxm).
-	wantNote := fmt.Sprintf("%d with 5 KPIs, %d with 6 KPIs", patterns.KPICardsValueFiveMax, patterns.KPICardsValueSixMax)
+	// (five KPIs hold the full maximum on every shipped template since the
+	// canonical blank-title measure, so only six is stated as tighter.)
+	wantNote := fmt.Sprintf("%d with 6 KPIs", patterns.KPICardsValueSixMax)
 	if got := tightest.budget(t, "kpi_snapshot", "kpis[].value"); got.Basis != "measured" || got.MaxChars != patterns.KPIValueMax || !strings.Contains(got.Note, wantNote) {
 		t.Errorf("kpis[].value across the shipped templates = %+v, want %d and %q", got, patterns.KPIValueMax, wantNote)
 	}
 	for _, name := range embeddedTemplateNames() {
 		own := listSlideKindBudgets(t, map[string]any{"template": name})
+		// A vertical title rail (studio-rail) states its own title budget; the
+		// shipped-template number leaves it out (go-slide-creator-1m99q).
+		railOwn := own.budget(t, "kpi_snapshot", "title").MaxCharsPerLine < 10
 		for _, probe := range [][2]string{{"title", "title"}, {"section", "title"}, {"closing", "title"}, {"closing", "subtitle"}, {"kpi_snapshot", "title"}, {"kpi_snapshot", "takeaway"}} {
+			if railOwn && probe[0] == "kpi_snapshot" && probe[1] == "title" {
+				continue
+			}
 			tight, mine := tightest.budget(t, probe[0], probe[1]), own.budget(t, probe[0], probe[1])
 			if tight.MaxChars > mine.MaxChars || (mine.MaxCharsPerLine > 0 && tight.MaxCharsPerLine > mine.MaxCharsPerLine) {
 				t.Errorf("%s.%s: the tightest budget %+v is looser than %s's own %+v", probe[0], probe[1], tight, name, mine)
