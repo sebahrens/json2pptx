@@ -37,13 +37,18 @@ func houseDeckJSON(pillars, bullets, chars int, roof bool) string {
 
 func renderHouse(t *testing.T, deck string) error {
 	t.Helper()
+	_, err := renderHouseDeck(t, deck)
+	return err
+}
+
+func renderHouseDeck(t *testing.T, deck string) (*PresentationInput, error) {
+	t.Helper()
 	dir := t.TempDir()
 	input := filepath.Join(dir, "in.json")
 	if err := os.WriteFile(input, []byte(deck), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: filepath.Join(dir, "r.json"), TemplatesDir: testutil.TemplatesDir(), OutputDir: dir, StrictFit: "off", OutputValidation: "strict"})
-	return err
+	return runJSONModeDeck(jsonModeRun{JSONPath: input, JSONOutputPath: filepath.Join(dir, "r.json"), TemplatesDir: testutil.TemplatesDir(), OutputDir: dir, StrictFit: "off", OutputValidation: "strict"})
 }
 
 // TestSixPillarHouseHasOneRuleForOneSize covers go-slide-creator-tqis1: a
@@ -52,11 +57,18 @@ func renderHouse(t *testing.T, deck string) error {
 // and the budgets keep the copy they accept at the readable floor.
 func TestSixPillarHouseHasOneRuleForOneSize(t *testing.T) {
 	t.Parallel()
-	// The reviewer's pair: 40 and 44 characters in five bullets shrink to the
-	// same 10.3pt; both are refused.
+	// The reviewer's pair: 40 and 44 characters in five bullets would shrink
+	// to the same 10.3pt on one slide. Since REFUSALS (62169d1cb) content that
+	// does not fit at a readable size continues on a "(cont.)" slide instead of
+	// being refused: one rule for both sizes, nothing dropped, nothing below the
+	// floor. Refusal or continuation both hold it; one shrunk slide does not.
 	for _, chars := range []int{40, 44} {
-		if err := renderHouse(t, houseDeckJSON(6, 5, chars, false)); err == nil {
-			t.Errorf("six pillars of 5 x %d characters were published below the readable floor", chars)
+		deck, err := renderHouseDeck(t, houseDeckJSON(6, 5, chars, false))
+		if err != nil {
+			continue
+		}
+		if len(deck.Slides) < 2 || !isContinuationSlide(&deck.Slides[len(deck.Slides)-1]) {
+			t.Errorf("six pillars of 5 x %d characters were published on %d slide(s) without a continuation: shrunk below the readable floor", chars, len(deck.Slides))
 		}
 	}
 	// Copy within the budget is written at the floor: not refused.

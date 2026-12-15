@@ -27,16 +27,26 @@ type generationReport struct {
 // 24 data cells and every line present, with no TABLE_ROWS_TRUNCATED,
 // TEXT_TRIMMED or READABILITY_TRIMMED finding; classifyPublication's success
 // path still rejects any such loss, so it is guarded as an ordinary deck.
-var expectedSourceRefusals = map[string]struct {
+var expectedSourceRefusals = map[string]sourceRefusal{}
+
+// sourceRefusal pins one adverse input the engine must refuse.
+type sourceRefusal struct {
 	SHA             string
 	Visible, Hidden int
 	// SplitAt is the rows-per-page the finding proposes: the balanced split
 	// patterns.TableSplitRow shares with density_exceeded (16 rows -> 8 + 8),
 	// no longer the number of rows the frame happened to hold (ltphp).
 	SplitAt int
-}{
-	"tests/quality/fixtures/dense-table-16x6.json": {"c9379a66122bb5ca3e525d93293800f088e714d158f0e40f2af22cebb329dae6", 13, 3, 8},
 }
+
+// denseTableRefusal is the refusal the engine used to give
+// tests/quality/fixtures/dense-table-16x6.json: 13 of 16 rows fit, 3 would have
+// been dropped. Since REFUSALS (62169d1cb, "tables continue on (cont.) slides")
+// the engine continues such a table on a second slide with every row present,
+// so the fixture is an ordinary deck to the metrics run and nothing is pinned
+// as refused. The contract cases still need a source-loss refusal to check the
+// classifier against, so they register this one for their own duration.
+var denseTableRefusal = sourceRefusal{"c9379a66122bb5ca3e525d93293800f088e714d158f0e40f2af22cebb329dae6", 13, 3, 8}
 
 func classifyPublication(input string, source []byte, report generationReport, runErr error, outputDir string) (string, error) {
 	if report.Success == nil {

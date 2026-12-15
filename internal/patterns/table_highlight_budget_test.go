@@ -26,8 +26,9 @@ func TestTableHighlightDensePairedCopyWarning(t *testing.T) {
 	dense := tableHighlightBudgetValues(3, 6, 40, 60)
 	warnings := pat.PostExpandWarnings(ctx, dense, nil)
 	if len(warnings) == 0 || !strings.Contains(warnings[0], ErrCodeBodyTooLong) ||
-		!strings.Contains(warnings[0], "options[0].name/detail") ||
-		!strings.Contains(warnings[0], "about 30 characters each") {
+		!strings.Contains(warnings[0], "options[0].detail has 60 characters beside a 40-character name") ||
+		!strings.Contains(warnings[0], "it holds about 20 characters beside that") ||
+		!strings.Contains(warnings[0], "pairs about 30 each") {
 		t.Fatalf("dense matrix warning: %v", warnings)
 	}
 	readable := tableHighlightBudgetValues(3, 6, 30, 30)

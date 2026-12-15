@@ -8,7 +8,9 @@ import "testing"
 func TestFontSubstitutedAgreesAcrossAPIs(t *testing.T) {
 	for name, want := range map[string]bool{
 		"Arial": false, "arial": false, " ARIAL ": false, "Liberation Sans": false, "Calibri": false, "": false,
-		"Segoe UI": true, "Aptos": true,
+		// A face no machine has: Aptos is installed on some dev Macs, where it
+		// measures exactly, so it cannot stand for "a stand-in" here.
+		"Segoe UI": true, "Zzyzx Unknown Sans": true,
 	} {
 		if got := FontSubstituted(name); got != want {
 			t.Errorf("FontSubstituted(%q) = %v, want %v", name, got, want)

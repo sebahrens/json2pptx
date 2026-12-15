@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -510,7 +512,7 @@ func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	floorFlexRowsAtNeeds(rows[1:], lay.needs[:], lay.availPt)
 
 	grid := &jsonschema.ShapeGridInput{
-		Columns: json.RawMessage(`[12, 44, 44]`),
+		Columns: matrix2x2TileColumns(ctx, yLow, yHigh, labelSize),
 		Gap:     ctx.Gap(matrix2x2GapPt),
 		Rows:    rows,
 	}
@@ -518,7 +520,41 @@ func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	return grid, nil
 }
 
+// matrix2x2TileColumns is the tiles style's column split [y axis | left |
+// right]. The y-axis column holds the two end labels on one line each; it is
+// 12 percent of the width unless a wide face (a designer template's body font)
+// needs more for the longer end, up to matrix2x2YColMaxPct, so a word such as
+// "Underserved" is never wrapped and shrunk below the floor on a narrow
+// content area.
+func matrix2x2TileColumns(ctx ExpandContext, yLow, yHigh string, labelSize float64) json.RawMessage {
+	pct := 12.0
+	if areaW, _ := contentAreaPt(ctx); areaW > 0 {
+		endSize := math.Max(labelSize-3, 9)
+		need := 0.0
+		for _, end := range []string{yLow, yHigh} {
+			if w, err := textfit.MeasureLineWidth(end, ctx.Theme.BodyFont, endSize); err == nil {
+				need = math.Max(need, float64(w)/types.EMUPerPoint*100/float64(textfit.TokenWidthPct(ctx.Theme.BodyFont)))
+			}
+		}
+		// A stand-in face keeps only part of its measured width for a word
+		// (TokenWidthPct); the end cell's text box and its sub-grid keep their
+		// insets.
+		need += 2*matrix2x2EndInsetPt + 2*SubGridInsetPt + matrix2x2EndSlackPt
+		pct = math.Min(math.Max(pct, need/(areaW-2*ctx.Gap(matrix2x2GapPt))*100), matrix2x2YColMaxPct)
+	}
+	quad := (100 - pct) / 2
+	b, _ := json.Marshal([]float64{pct, quad, quad})
+	return b
+}
+
 const (
+	// matrix2x2EndInsetPt is the text inset an axis end label's box keeps on
+	// each side; matrix2x2YColMaxPct caps the y-axis column's share.
+	matrix2x2EndInsetPt = 7.2
+	matrix2x2YColMaxPct = 18.0
+	// matrix2x2EndSlackPt is the margin the writer's own fit keeps beside a
+	// word (found by sweep: 9.6pt stored on studio-rail without it).
+	matrix2x2EndSlackPt = 12.0
 	// matrix2x2GapPt is the grid gap between the axis column, the axis row
 	// and the quadrants.
 	matrix2x2GapPt = 6.0

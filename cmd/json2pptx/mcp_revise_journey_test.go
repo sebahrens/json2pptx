@@ -47,13 +47,39 @@ func journeyCalls(t *testing.T) map[int]map[string]any {
 			t.Fatalf("decode journey log row: %v", err)
 		}
 		if row.Method == "tools/call" {
-			out[row.N] = row.Params.Arguments
+			// The journey ran on built-ins cut since (docs/SCHEMA_CHANGELOG.md,
+			// built-in templates cut to five): replay it on kept ones.
+			out[row.N] = replaceJourneyTemplate(row.Params.Arguments).(map[string]any)
 		}
 	}
 	if err := sc.Err(); err != nil {
 		t.Fatalf("read journey log: %v", err)
 	}
 	return out
+}
+
+// journeyTemplates maps the built-in templates the journey used (cut on
+// 2026-12-15) to the kept ones the replay runs on: the start template, and the
+// one turn 6 switches to, which must differ from it.
+var journeyTemplates = map[string]string{"modern-yellow": "midnight-blue", "abstract": "warm-coral"}
+
+// replaceJourneyTemplate rewrites every cut template name in a recorded call.
+func replaceJourneyTemplate(v any) any {
+	switch x := v.(type) {
+	case string:
+		if kept, ok := journeyTemplates[x]; ok {
+			return kept
+		}
+	case map[string]any:
+		for k, e := range x {
+			x[k] = replaceJourneyTemplate(e)
+		}
+	case []any:
+		for i, e := range x {
+			x[i] = replaceJourneyTemplate(e)
+		}
+	}
+	return v
 }
 
 // journeyServer is one MCP server in the default tool profile, as the journey

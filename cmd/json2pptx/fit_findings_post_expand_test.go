@@ -226,7 +226,7 @@ func TestTableHighlightPairedCopyWarningReachesFitReportAcrossTemplates(t *testi
 		}
 		values.Options = append(values.Options, option)
 	}
-	assertBudgetFindingAcrossTemplates(t, "table-highlight", values, "options[0].name/detail", "about 30 characters each")
+	assertBudgetFindingAcrossTemplates(t, "table-highlight", values, "options[0].detail has 60 characters beside a 40-character name", "pairs about 30 each")
 }
 
 func TestQuoteClusterCombinedCopyWarningReachesFitReportAcrossTemplates(t *testing.T) {

@@ -390,9 +390,17 @@ func (p *tableHighlight) PostExpandWarnings(ctx ExpandContext, values, overrides
 		return warnings
 	}
 	for i, option := range v.Options {
-		// The two paragraphs share a row.
-		if runeLen(option.Name)+runeLen(option.Detail) > 2*budget {
-			warnings = append(warnings, fmt.Sprintf("%s: table-highlight options[%d].name/detail use %d/%d characters; a %d-option x %d-criterion matrix holds about %d characters each when both are populated — shorten the option copy, hide the legend, or split the table", ErrCodeBodyTooLong, i, runeLen(option.Name), runeLen(option.Detail), len(v.Options), len(v.Criteria), budget))
+		// The two paragraphs share a row. The warning names the longer field
+		// first with the length it can keep beside the other, so shortening
+		// that one field clears it (a patch on the name alone could not clear
+		// a 60-character detail).
+		nameLen, detailLen := runeLen(option.Name), runeLen(option.Detail)
+		if nameLen+detailLen > 2*budget {
+			first, firstLen, other, otherLen := "name", nameLen, "detail", detailLen
+			if detailLen > nameLen {
+				first, firstLen, other, otherLen = "detail", detailLen, "name", nameLen
+			}
+			warnings = append(warnings, fmt.Sprintf("%s: table-highlight options[%d].%s has %d characters beside a %d-character %s; it holds about %d characters beside that (a %d-option x %d-criterion matrix pairs about %d each when both are populated) — shorten the option's %s, hide the legend, or split the table", ErrCodeBodyTooLong, i, first, firstLen, otherLen, other, 2*budget-otherLen, len(v.Options), len(v.Criteria), budget, first))
 		}
 	}
 	return warnings
