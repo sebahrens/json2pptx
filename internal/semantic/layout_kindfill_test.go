@@ -187,3 +187,42 @@ func TestBoundListKeepsTheLayoutSizeWhereTheRenderFitsIt(t *testing.T) {
 		}
 	}
 }
+
+// layout_page takes its own subtitle line (go-slide-creator-woreu): it fills the
+// layout's subtitle box, slots.subtitle wins over it, and a layout with no such
+// box drops it with a warning rather than an error.
+func TestLayoutPageSubtitleFillsTheSubtitleBox(t *testing.T) {
+	a := &types.TemplateAnalysis{Layouts: []types.LayoutMetadata{{ID: "slideLayout2", Name: "Sub", Placeholders: []types.PlaceholderInfo{
+		{ID: "title", Index: 0, Type: types.PlaceholderTitle},
+		{ID: "subtitle", Index: 1, Type: types.PlaceholderSubtitle},
+		{ID: "body", Index: 2, Type: types.PlaceholderBody},
+	}}, {ID: "slideLayout3", Name: "Plain", Placeholders: []types.PlaceholderInfo{
+		{ID: "title", Index: 0, Type: types.PlaceholderTitle},
+		{ID: "body", Index: 1, Type: types.PlaceholderBody},
+	}}}}
+	input, result := compileOne(t, KindLayoutPage, map[string]any{
+		"layout": "Sub", "title": "T", "subtitle": "Under the title", "slots": map[string]any{"body": "x"},
+	})
+	if BindLayoutPages(result, input, a, nil) != 1 {
+		t.Fatalf("not placed: %+v", result.Diagnostics)
+	}
+	if got := contentText(&input.Slides[0], "subtitle"); got != "Under the title" {
+		t.Errorf("subtitle = %q", got)
+	}
+	input, result = compileOne(t, KindLayoutPage, map[string]any{
+		"layout": "Plain", "title": "T", "subtitle": "Under the title", "slots": map[string]any{"body": "x"},
+	})
+	BindLayoutPages(result, input, a, nil)
+	var warned bool
+	for _, d := range result.Diagnostics {
+		if d.Path == "slides[0].subtitle" || strings.HasSuffix(d.Path, ".subtitle") {
+			warned = d.Severity == "warning"
+		}
+		if d.Severity == "error" {
+			t.Errorf("error for a subtitle on a layout without one: %+v", d)
+		}
+	}
+	if !warned {
+		t.Errorf("no subtitle warning: %+v", result.Diagnostics)
+	}
+}

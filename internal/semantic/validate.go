@@ -143,7 +143,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"team": shapeArray, "takeaway": shapeString,
 	},
 	KindStencil:    {"title": shapeString, "stencil": shapeString, "values": shapeObject, "takeaway": shapeString},
-	KindLayoutPage: {"title": shapeString, "layout": shapeString, "slots": shapeObject, "takeaway": shapeString},
+	KindLayoutPage: {"title": shapeString, "subtitle": shapeString, "layout": shapeString, "slots": shapeObject, "takeaway": shapeString},
 	KindBigStatement: {
 		"title": shapeString, "statement": shapeString, "context": shapeString, "takeaway": shapeString,
 		"image": shapeStringOrObject,

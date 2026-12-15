@@ -203,6 +203,17 @@ func CompileLayoutPage(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 			SemanticPath: in.semSlide() + ".slots." + name,
 		})
 	}
+	// The page's own subtitle line (go-slide-creator-woreu) fills the layout's
+	// subtitle box unless slots names one.
+	if _, own := slots["subtitle"]; !own {
+		if sub := strField(in.Body, "subtitle"); sub != "" {
+			idx := appendContent(slide, textContent("subtitle", sub))
+			links = append(links, SourceLink{
+				RawPath:      fmt.Sprintf("%s.content[%d].text_value", in.rawSlide(), idx),
+				SemanticPath: in.semSlide() + ".subtitle",
+			})
+		}
+	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
 }
