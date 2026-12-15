@@ -662,7 +662,7 @@ func GridFooterTop(layout *types.LayoutMetadata, slideHeight int64) (int64, bool
 			}
 		}
 	}
-	return sh - shapegrid.MinBottomMarginEMU, false
+	return template.DefaultFooterTop(sh), false
 }
 
 // isFooterBand reports whether a utility placeholder box can be a footer line

@@ -2,7 +2,6 @@ package patterns
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -193,13 +192,34 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	case wordy:
 		c.tableLegend = "Each rating is shown by colour and by word"
 	default:
-		grey := ""
-		if statusBoardUsesGrey(v) {
-			grey = "   ● Grey: not assessed"
-		}
-		c.tableLegend = "● Red: off track   ● Amber: at risk   ● Green: on track" + grey + "   ↑ Improving  → Stable  ↓ Deteriorating"
+		c.tableLegend = statusBoardLegend(v, trend)
 	}
 	return nil
+}
+
+// statusBoardLegend names only the ratings and trend arrows the board
+// draws: a legend entry for an unused colour or arrow is noise.
+func statusBoardLegend(v map[string]any, trend bool) string {
+	used := map[string]bool{}
+	for _, raw := range visualItems(v, "rows") {
+		for _, s := range visualStrings(visualObj(raw), "statuses") {
+			used[s] = true
+		}
+	}
+	var parts []string
+	for _, e := range [][2]string{{"red", "● Red: off track"}, {"amber", "● Amber: at risk"}, {"green", "● Green: on track"}, {"grey", "● Grey: not assessed"}} {
+		if used[e[0]] {
+			parts = append(parts, e[1])
+		}
+	}
+	if len(parts) == 0 {
+		parts = []string{"● Red: off track", "● Amber: at risk", "● Green: on track"}
+	}
+	legend := strings.Join(parts, "   ")
+	if trend {
+		legend += "   ↑ Improving  → Stable  ↓ Deteriorating"
+	}
+	return legend
 }
 
 // statusBoardRow is one workstream's table row: its name, optional value,
@@ -249,17 +269,6 @@ func statusBoardRow(c *consultingCanvas, v, row, words map[string]any, wordy boo
 		}
 	}
 	return cells, nil
-}
-
-// statusBoardUsesGrey reports whether any row rates a column grey (not
-// assessed), which the unworded legend then names.
-func statusBoardUsesGrey(v map[string]any) bool {
-	for _, raw := range visualItems(v, "rows") {
-		if slices.Contains(visualStrings(visualObj(raw), "statuses"), "grey") {
-			return true
-		}
-	}
-	return false
 }
 
 // statusSeverity orders the ratings for an emphasised row's tint: red worst,

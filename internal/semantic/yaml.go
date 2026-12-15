@@ -338,6 +338,7 @@ var metaMigrations = map[string]string{
 func buildDeckSpec(raw rawDeck, top map[string]any) (*DeckSpec, Diagnostics) {
 	var ds Diagnostics
 
+	normalizeDeckText(&raw)
 	checkUnknownTopLevel(top, &ds)
 	checkUnknownMeta(top, &ds)
 	checkUnknownStructure(top, &ds)

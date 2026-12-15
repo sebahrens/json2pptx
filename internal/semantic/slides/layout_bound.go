@@ -220,6 +220,9 @@ type kindBinder struct {
 	// columns marks a kind whose entries fill the layout's body, body_2,
 	// body_3 … placeholders in order (column text layouts).
 	columns bool
+	// peerColumns marks columns that are peers (a comparison's two sides):
+	// they share one text size.
+	peerColumns bool
 	// optionalPictures drops a picture slot the slide has no picture for
 	// (a team member without a photo) without a PLACEHOLDER_UNFILLED note.
 	optionalPictures bool
@@ -241,8 +244,8 @@ var kindBinders = map[string]kindBinder{
 	"closing":       {extract: closingSlots, slideType: "title", coverImage: true},
 	"chart_insight": {extract: chartSlots},
 	"table":         {extract: tableSlots},
-	"comparison":    {columns: true, extract: comparisonSlots},
-	"prose_2col":    {columns: true, extract: proseSlots},
+	"comparison":    {columns: true, peerColumns: true, extract: comparisonSlots},
+	"prose_2col":    {columns: true, peerColumns: true, extract: proseSlots},
 	"next_steps":    {extract: nextStepsSlots, drawnHolds: nextStepsDrawnHolds},
 	"agenda":        {extract: agendaSlots},
 	// agenda_subtitled is a subtitled agenda the drawn rows cannot hold, on
@@ -773,6 +776,7 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 		}
 	}
 	figures.apply(slide)
+	figures.applyColumns(slide)
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links
 }
@@ -800,6 +804,9 @@ func alignBoundField(last *deckinput.ContentInput, binder kindBinder, l KindLayo
 // sizeBoundField sizes the slide's last content item against its slot box.
 func sizeBoundField(slide *deckinput.SlideInput, figures *figureSizes, binder kindBinder, f slotField, box SlotBox) {
 	figures.size(slide, f, box)
+	if binder.peerColumns && !box.SingleLine && (f.Slot == "body" || strings.HasPrefix(f.Slot, "body_")) {
+		figures.noteColumn(slide, box)
+	}
 	if binder.indexed == "item" || binder.indexed == "member" {
 		// A card's text keeps the layout's own size: the generator's body
 		// policy would normalise it up (14pt to 20pt) past its heading's
@@ -818,6 +825,43 @@ func sizeBoundField(slide *deckinput.SlideInput, figures *figureSizes, binder ki
 type figureSizes struct {
 	items      []int
 	pt, fromPt float64
+	// columns are the text columns of a column layout and the size each was
+	// planned at: peers share one size, the smallest any of them needs.
+	columns   []int
+	columnPts []float64
+}
+
+// noteColumn records the slide's last content item as a column planned at the
+// size it carries, else the box's own.
+func (z *figureSizes) noteColumn(slide *deckinput.SlideInput, box SlotBox) {
+	last := len(slide.Content) - 1
+	pt := box.Pt
+	if fs := slide.Content[last].FontSize; fs != nil {
+		pt = *fs
+	}
+	if pt > 0 {
+		z.columns = append(z.columns, last)
+		z.columnPts = append(z.columnPts, pt)
+	}
+}
+
+// applyColumns sets every column to the smallest planned size when they differ:
+// two columns autofit apart read as two styles.
+func (z *figureSizes) applyColumns(slide *deckinput.SlideInput) {
+	if len(z.columns) < 2 {
+		return
+	}
+	lo, hi := z.columnPts[0], z.columnPts[0]
+	for _, pt := range z.columnPts {
+		lo, hi = min(lo, pt), max(hi, pt)
+	}
+	if hi-lo < 0.01 {
+		return
+	}
+	for _, i := range z.columns {
+		pt := lo
+		slide.Content[i].FontSize = &pt
+	}
 }
 
 // size sizes the slide's last content item, the field f in box: a single-line

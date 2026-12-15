@@ -352,22 +352,24 @@ func cycleRingSolidAccents(ring *jsonschema.GridCellInput, prefix string) []stri
 	return out
 }
 
-// By default no segment is a solid accent; a highlighted phase is the only
-// one, on every style, and its badge flips to the page colour. The other
-// badges are the neutral dark, so none of them is a second solid accent; only
-// a cell accent mode gives each badge its item's accent.
+// A ring with no highlight and no cell accent mode draws every segment in the
+// solid theme accent (a pale tint of a dark accent read as a colour the
+// template lacks); a highlighted phase is then the only solid accent among
+// tinted segments, on every style, and its badge flips to the page colour. A
+// cell accent mode tints each segment with its own accent.
 func TestCycleRingHighlightIsTheOnlySolidAccent(t *testing.T) {
 	for _, style := range cycleRingStyles {
 		for _, mode := range []string{"", "alternate", "progressive"} {
 			ovr := &CycleRingOverrides{Style: style, TextOverrides: TextOverrides{CellAccentMode: mode}}
 			ring := soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, cycleRingValues(8), ovr))
-			if got := cycleRingSolidAccents(ring, "segment-"); len(got) != 0 {
-				t.Errorf("style %s mode %q: solid accent segments without a highlight: %v", style, mode, got)
+			got := cycleRingSolidAccents(ring, "segment-")
+			if wantAll := mode == ""; wantAll != (len(got) == 8) || (!wantAll && len(got) != 0) {
+				t.Errorf("style %s mode %q: solid accent segments without a highlight: %v (all eight only in the plain ring)", style, mode, got)
 			}
 			v := cycleRingValues(8)
 			v.Phases[5].Highlight = true
 			ring = soleLayerCell(t, mustExpandTyped(t, &cycleRing{}, ExpandContext{}, v, ovr))
-			got := cycleRingSolidAccents(ring, "segment-")
+			got = cycleRingSolidAccents(ring, "segment-")
 			if len(got) != 1 || !strings.HasPrefix(got[0], "segment-6=") {
 				t.Errorf("style %s mode %q: solid accent segments = %v, want only segment-6", style, mode, got)
 			}
@@ -418,8 +420,8 @@ func TestCycleRing_ExpandStyling(t *testing.T) {
 		t.Error("accent override not applied everywhere")
 	}
 
-	// cell_accent_mode x base accent: uniform sets every segment in the base
-	// accent's Lighter 80% swatch under neutral-dark badges; alternate uses two
+	// cell_accent_mode x base accent: uniform sets every segment in the solid
+	// base accent under page-colour badges; alternate uses two
 	// accents; progressive walks them. The non-uniform modes tint each segment
 	// with its own accent and give each badge that accent.
 	for _, base := range []string{"accent1", "accent3"} {
@@ -433,7 +435,7 @@ func TestCycleRing_ExpandStyling(t *testing.T) {
 				badgeFills[fill] = true
 				want := ResolveCellAccent(base, i, mode)
 				if mode == "uniform" {
-					want = "dk2"
+					want = "lt1"
 				}
 				if fill != want {
 					t.Errorf("%s/%s badge %d fill = %s, want %s", base, mode, i+1, fill, want)
@@ -446,8 +448,8 @@ func TestCycleRing_ExpandStyling(t *testing.T) {
 			for i, s := range layersNamed(ring, "segment-") {
 				fill := string(s.Shape.Fill)
 				if mode == "uniform" {
-					if want := `{"color":"` + base + `","lumMod":20000,"lumOff":80000}`; fill != want {
-						t.Errorf("%s/uniform segment %d fill = %s, want the accent's Lighter 80%% %s", base, i+1, fill, want)
+					if want := `"` + base + `"`; fill != want {
+						t.Errorf("%s/uniform segment %d fill = %s, want the solid accent %s", base, i+1, fill, want)
 					}
 					continue
 				}

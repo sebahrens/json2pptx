@@ -74,6 +74,10 @@ type ringPaint struct {
 	// Tinted fills a segment with the light tint of its own accent
 	// (cell_accent_mode alternate / progressive) instead of the neutral step.
 	Tinted bool
+	// Solid fills every segment with its theme accent (a ring with no
+	// highlight and no cell accent mode): a pale tint of a dark accent reads as
+	// a colour the template does not have.
+	Solid bool
 	// Highlight is the position in items of the one solid-accent segment;
 	// negative = none.
 	Highlight int
@@ -145,7 +149,7 @@ func ringBadgeDia(thickness, sidePt float64) float64 {
 // Lighter 80% (of the item's own accent under a cell accent mode).
 func ringSegmentTone(ctx ExpandContext, p ringPaint, i int) fillTone {
 	switch {
-	case i == p.Highlight:
+	case i == p.Highlight, p.Solid:
 		return fillTone{Color: p.accent(ctx, i)}
 	case p.Tinted:
 		return inactiveTintTone(p.accent(ctx, i))
@@ -222,7 +226,7 @@ func ringBadgeLayers(ctx ExpandContext, spec ringSpec, items []ringItem, p ringP
 			fill = fillTone{Color: accent}
 			ink = readableTextOn(ctx, fill, "lt1")
 		}
-		if i == p.Highlight {
+		if i == p.Highlight || p.Solid {
 			fill = fillTone{Color: "lt1"}
 			ink = accentInkOnTone(ctx, accent, fill, ringInkContrastMin)
 		}
