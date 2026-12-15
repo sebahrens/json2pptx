@@ -191,7 +191,7 @@ var journeyMetricSpecs = []journeyMetricSpec{
 	{Name: "parity_disagreements", Limit: 0,
 		Get: func(m journeyMetrics) int { return len(m.Parity.Problems) }},
 
-	{Name: "patches_offered", HigherIsBetter: true, Limit: 8, ToleranceAbs: 3,
+	{Name: "patches_offered", HigherIsBetter: true, Limit: 6, ToleranceAbs: 3, // editorial cuts are no longer offered patches (go-slide-creator-0njvv): 8 before
 		Get: func(m journeyMetrics) int { return m.Patches.Patches }},
 	{Name: "patches_server_verified", HigherIsBetter: true, Limit: 3, ToleranceAbs: 3,
 		Get: func(m journeyMetrics) int { return m.Patches.Verified }},

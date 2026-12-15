@@ -386,6 +386,19 @@ type remedyTarget struct {
 	template   bool
 	verified   bool
 	note       string
+	// editorial marks ops that remove authored text. They clear the finding
+	// but are not a repair: they are described in the message, never offered
+	// as a patch or marked patch_verified (go-slide-creator-0njvv).
+	editorial bool
+}
+
+// executable returns the patch a finding offers: the repairs that keep every
+// fact, never an editorial cut.
+func (t *remedyTarget) executable() []any {
+	if t.editorial {
+		return nil
+	}
+	return t.ops
 }
 
 func (t *remedyTarget) subject() trialFinding {
@@ -591,7 +604,16 @@ func removal(path string, cost int, entry bool, note string) cutCandidate {
 // lineRemoval is the candidate that removes one line of text.
 func lineRemoval(path, text string) cutCandidate {
 	n := utf8.RuneCountInString(text)
-	return removal(path, n, false, fmt.Sprintf("removing %s (%d characters) clears this; the rest fits as written", path, n))
+	return removal(path, n, false, fmt.Sprintf("removing %s (%d characters: %q) would clear this; the rest fits as written", path, n, excerpt(text, 60)))
+}
+
+// excerpt shortens text to n runes for a message, with an ellipsis.
+func excerpt(text string, n int) string {
+	r := []rune(text)
+	if len(r) <= n {
+		return text
+	}
+	return string(r[:n]) + "…"
 }
 
 func byCost(list []cutCandidate) {
@@ -644,14 +666,14 @@ func (c *slideCuts) addList(base, key string, list []any, lastEntry bool) {
 			// are each a line too tall fits without its detail lines, and
 			// keeps every option (go-slide-creator-u8orh).
 			c.lists = append(c.lists, cutCandidate{ops: ops, cost: chars,
-				note: fmt.Sprintf("removing the %d %s lines under %s (%d characters) clears this and keeps every entry", len(ops), dk, base, chars)})
+				note: fmt.Sprintf("removing the %d %s lines under %s (%d characters) would clear this and keeps every entry", len(ops), dk, base, chars)})
 		}
 	}
 	if lastEntry {
 		last := len(list) - 1
 		path := fmt.Sprintf("%s/%d", base, last)
 		c.entries = append(c.entries, removal(path, textLength(list[last])+1, true,
-			fmt.Sprintf("the limit here is the number of %s: %d fit, so removing %s clears this", key, last, path)))
+			fmt.Sprintf("the limit here is the number of %s: %d fit, so removing %s would clear this", key, last, path)))
 	}
 }
 
@@ -818,7 +840,7 @@ func (rc *remedyContext) searchCut(t *remedyTarget) {
 		if !cutClearsSlide(base, after, t.code) || !rc.clears(subject, c.ops) {
 			continue
 		}
-		t.ops, t.verified, t.note = c.ops, true, c.note
+		t.ops, t.verified, t.note, t.editorial = c.ops, true, c.note, true
 		return
 	}
 }
@@ -876,7 +898,7 @@ func (rc *remedyContext) resolve(targets []*remedyTarget) {
 		// Another finding on a slide whose cut is known: the same removal, when
 		// it clears this one too.
 		if cut != nil && rc.clears([]trialFinding{t.subject()}, cut.ops) {
-			t.ops, t.verified, t.note = cut.ops, true, cut.note
+			t.ops, t.verified, t.note, t.editorial = cut.ops, true, cut.note, true
 		}
 	}
 }
@@ -896,7 +918,7 @@ func (t *remedyTarget) remedy(deckID string) (*diagnostics.RemediationAction, *p
 	var call *patterns.ToolCallSuggestion
 	action := ""
 	switch {
-	case len(t.ops) > 0 && !t.template:
+	case len(t.executable()) > 0 && !t.template:
 		action = diagnostics.ActionApplyPatch
 	case has("max_chars", "max_words"):
 		action = diagnostics.ActionShortenText
@@ -904,11 +926,11 @@ func (t *remedyTarget) remedy(deckID string) (*diagnostics.RemediationAction, *p
 		action = diagnostics.ActionReduceItems
 	case has("max_rows", "row"):
 		action = diagnostics.ActionSplitSlide
-	case len(facts) > 0 || len(t.ops) > 0 || t.choose:
+	case len(facts) > 0 || len(t.executable()) > 0 || t.choose:
 		action = diagnostics.ActionReplaceValue
 	}
-	if len(t.ops) > 0 {
-		call = semanticPatchSuggestion(deckID, t.ops)
+	if ops := t.executable(); len(ops) > 0 {
+		call = semanticPatchSuggestion(deckID, ops)
 	}
 	if action == "" {
 		return nil, call
@@ -920,6 +942,9 @@ func (t *remedyTarget) remedy(deckID string) (*diagnostics.RemediationAction, *p
 func (t *remedyTarget) verifiedNote() string {
 	if t.note == "" {
 		return ""
+	}
+	if t.editorial {
+		return " — editorial cut, not a repair (it deletes authored text; your decision, not applied): " + t.note
 	}
 	return " — verified fix: " + t.note
 }
@@ -986,7 +1011,7 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 		if call == nil {
 			f.NextToolCall = kept[i]
 		}
-		f.PatchVerified = t.verified
+		f.PatchVerified = t.verified && !t.editorial
 		f.Message += t.verifiedNote()
 		if f.NextToolCall == nil && f.Remediation == nil && t.blocking && !rc.cli {
 			// Nothing else says what to do: the code's own page does.
@@ -1041,7 +1066,7 @@ func (rc *remedyContext) remedyDiagnostics(ds []semanticDiagnostic) {
 		d, t := &ds[i], targets[i]
 		action, call := t.remedy(rc.deckID)
 		d.NextToolCall = call
-		d.patchVerified = t.verified
+		d.patchVerified = t.verified && !t.editorial
 		d.Message += t.verifiedNote()
 		if d.RecommendedEdit != nil {
 			edit := *d.RecommendedEdit

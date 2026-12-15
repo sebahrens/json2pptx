@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/testutil"
@@ -54,4 +55,29 @@ func TestSemanticKindsMeasuresBudgetsOnTemplatePath(t *testing.T) {
 type slideKindsDetail struct {
 	SlideKind   slideKindListEntry    `json:"slide_kind"`
 	BudgetBasis *slideKindBudgetBasis `json:"budget_basis"`
+}
+
+// `semantic kinds layout_page --template` lists each layout's slot ids and what
+// they take, so an author need not read them from examine-template output
+// (go-slide-creator-ibrzj).
+func TestSemanticKindsLayoutPageListsSlotIDs(t *testing.T) {
+	stdout, stderr, code := cliRun(t, nil, "semantic", "kinds", "layout_page", "--template", "midnight-blue")
+	if code != 0 {
+		t.Fatalf("exited %d: %s", code, stderr)
+	}
+	for _, want := range []string{"Template layouts and their slot ids", "    title: text", "    body: text"} {
+		if !strings.Contains(stdout, want) {
+			t.Errorf("output lacks %q", want)
+		}
+	}
+	jsonOut, _, code := cliRun(t, nil, "semantic", "kinds", "layout_page", "--template", "midnight-blue", "--format", "json")
+	if code != 0 {
+		t.Fatalf("json exited %d", code)
+	}
+	var d struct {
+		LayoutPages []layoutPageEntry `json:"layout_pages"`
+	}
+	if err := json.Unmarshal([]byte(jsonOut), &d); err != nil || len(d.LayoutPages) == 0 || len(d.LayoutPages[0].Slots.names) == 0 {
+		t.Fatalf("layout_pages missing from --format json: %v %s", err, jsonOut)
+	}
 }

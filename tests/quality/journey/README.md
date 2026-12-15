@@ -127,7 +127,7 @@ Append one line to `results.jsonl`:
 | `twelve_flaw_first_response_bytes`, `_findings` | The first validate response to that draft | 8 KiB, 16 findings |
 | `clean_spec_validate_round_trips`, `clean_spec_calls_to_ready_render` | The cold-start fixture sent as a first draft | 1 validate, 2 calls |
 | `parity_pairs_compared`, `parity_disagreements` | `validate_deck_spec` against `render_deck_spec` over the short corpus | At least 10 pairs, no disagreement |
-| `patches_offered`, `patches_server_verified`, `patches_not_clearing` | Every patch a response offers, applied | At least 8 and 3; none that fails to clear its finding |
+| `patches_offered`, `patches_server_verified`, `patches_not_clearing` | Every patch a response offers, applied | At least 6 and 3; none that fails to clear its finding |
 
 Each number is held to its limit and compared with the last row the test recorded. Against that row, bytes may grow 5%, counts that follow text measurement (findings, patches) have a slack of 2-3 because font metrics differ between macOS and the Linux CI, and structural counts (round-trips, disagreements) have none. The measuring code is shared with the acceptance test of each piece (`TestOnboardingPayloadBudgets`, `TestTwelveFlawDraftCleanInThreeRoundTrips`, `TestTwelveFlawDraftFirstResponse`, `TestDeckSpecFindingParityCorpus`, `TestEveryEmittedPatchClearsItsFinding`).
 

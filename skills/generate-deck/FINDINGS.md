@@ -1,21 +1,21 @@
 # Findings and repair decisions
 
-Never load a catalog: `describe_finding` explains an unknown code. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
+Never load a catalog: `describe_finding` explains a code. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
 
 ## DeckSpec findings (`validate_deck_spec`, `render_deck_spec`)
 
 Each finding has `code`, `severity`, `blocking` (true exactly when severity
-is `error`), `path` — a JSON Pointer (0-based) into your spec, the
+is `error`), `path` — a 0-based JSON Pointer into your spec, the
 string a patch takes — `missing_path` when the field is absent
 (`path` is then the parent) and `slide_number` (1-based; "slide N" in any
-message is that number, "slide index N" is 0-based).
+message is that number, "slide index N" 0-based).
 
 - **One entry per cause.** `occurrences` + `paths` stand for several
   findings: fix every pointer; `evidence.measured` / `allowed` / `text` and a
   budget in `params` are lists in that order if they differ.
-  `TEXT_BELOW_READABLE_MIN` is per slide, `evidence.text` the measured text;
+  `TEXT_BELOW_READABLE_MIN` is per slide, `evidence.text` the text measured;
   on a `raw_json2pptx` slide `path` is the pattern value
-  (`…/slide/pattern/values/…`). `symptoms[]` (codes only) follow from the entry.
+  (`…/slide/pattern/values/…`). `symptoms[]` (codes) follow from the entry.
 - **One remedy.** `message` says what to do in the fields of your spec,
   `remediation.primary` is the action: `apply_patch`, `shorten_text`
   (`max_chars` / `max_words`), `reduce_items` (`max_items`, `min_items`),
@@ -24,7 +24,7 @@ message is that number, "slide index N" is 0-based).
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
   `recommended_edit`) — and `next_tool_call` the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
-  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message ends `— verified fix: …`; a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds.
+  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message may end `— editorial cut, not a repair: …` (your text; never patched); a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
   fallback does not fit either; fixes shorten or split. `SEMANTIC_UNKNOWN_KIND` /
@@ -33,22 +33,22 @@ message is that number, "slide index N" is 0-based).
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. `evidence.caused_by` names the dropped key.
 - `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, status_board, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + explanation as `regions` (`remove`: absorbed slide); `SEMANTIC_REFERENCE_LINE_AVAILABLE`: target unplotted.
-- `QUALITY_GATE` (warning at `slides`, advisory: keeps the score, never blocks) has no fix:
+- `QUALITY_GATE` (warning at `slides`, advisory: scores, never blocks) has no fix:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
-  `evidence.counted[] {code, path}` name the advisories to clear.
+  `evidence.counted[] {code, path}` name advisories to clear.
 - `TITLE_OVERFLOW` never blocks: long titles wrap and share one size
   (floor 20pt): info (autofixed), a `shorten_title` warning only below it.
 - Composition faults cost 25 points on their slide and count toward
   `max_problem_slides_pct` (decks under 12 slides need 5 problem slides to fail it); an approved `submit_visual_review` clears judgement blockers (TYPE_HIERARCHY_FLAT, TITLE_*, SPARSE_*, DECK_MONOTONY).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
   `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny area): `swap_layout` `blank-title`.
-  `CONTENT_OVER_CHROME`: content crosses footer/logo/page art; `set_max_height_pct`.
+  `CONTENT_OVER_CHROME`: content crosses footer/logo/art; `set_max_height_pct`.
   `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words: cut boxes to
   `max_words` or keep ≤`max_boxes` per row.
   `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
   `rendered_pt` a renderer's): shorten the longest or use fewer.
-  `EXHIBIT_FLOATING` / `EXHIBIT_TEXT_SMALL`: exhibit between empty bands / text far under its room: fill the frame or merge.
+  `EXHIBIT_FLOATING` / `EXHIBIT_TEXT_SMALL`: exhibit between empty bands / text far under its room: fill or merge.
 
 ## Raw-deck findings
 

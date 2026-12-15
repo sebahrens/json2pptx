@@ -25,6 +25,10 @@ type semanticKindsResult struct {
 	TakeawayBudget map[string]any        `json:"takeaway_budget,omitempty"`
 	BudgetBasis    *slideKindBudgetBasis `json:"budget_basis,omitempty"`
 	TitleOnly      []string              `json:"title_only_layouts,omitempty"`
+	// LayoutPages and LayoutPagesNoBoxes are the template's layouts with the
+	// slot ids a layout_page slide fills (go-slide-creator-ibrzj).
+	LayoutPages        []layoutPageEntry `json:"layout_pages,omitempty"`
+	LayoutPagesNoBoxes []string          `json:"layout_pages_no_boxes,omitempty"`
 }
 
 // semanticKindSummary is one row of `semantic kinds --format json`: the
@@ -118,9 +122,10 @@ func runSemanticKinds() error {
 				"takeaway_budget":    catalogue.TakeawayBudget,
 				"budget_basis":       catalogue.BudgetBasis,
 				"title_only_layouts": catalogue.TitleOnly,
+				"layout_pages":       catalogue.LayoutPages,
 			})
 		}
-		return writeSemanticKindDetail(os.Stdout, catalogue.SlideKinds[0], catalogue.TakeawayBudget, catalogue.BudgetBasis, catalogue.TitleOnly)
+		return writeSemanticKindDetail(os.Stdout, catalogue.SlideKinds[0], catalogue.TakeawayBudget, catalogue.BudgetBasis, catalogue.TitleOnly, catalogue)
 	}
 
 	if *jsonOutput {
@@ -213,7 +218,7 @@ var danglingWords = map[string]bool{
 // text: what it is for, each field with its type and budget, the compositions
 // its pattern/layout override accepts, and an example slide to paste under
 // `slides:`.
-func writeSemanticKindDetail(w io.Writer, k slideKindListEntry, takeawayBudget map[string]any, basis *slideKindBudgetBasis, titleOnly []string) error {
+func writeSemanticKindDetail(w io.Writer, k slideKindListEntry, takeawayBudget map[string]any, basis *slideKindBudgetBasis, titleOnly []string, pages semanticKindsResult) error {
 	fmt.Fprintf(w, "%s — %s\n\n", k.Kind, k.Summary)
 	if len(k.RequiredFields) > 0 {
 		fmt.Fprintf(w, "Required: %s\n", strings.Join(k.RequiredFields, ", "))
@@ -288,12 +293,34 @@ func writeSemanticKindDetail(w io.Writer, k slideKindListEntry, takeawayBudget m
 	if len(titleOnly) > 0 {
 		fmt.Fprintf(w, "\nTemplate title-only layouts (any pattern-drawn slide takes one by name in layout):\n  %s\n", strings.Join(titleOnly, ", "))
 	}
+	if err := writeLayoutPages(w, pages.LayoutPages, pages.LayoutPagesNoBoxes); err != nil {
+		return err
+	}
 
 	example, err := semanticKindExampleYAML(k.Example)
 	if err != nil {
 		return err
 	}
 	fmt.Fprintf(w, "\nExample (paste under `slides:` in a DeckSpec; validates with zero findings):\n\n%s", example)
+	return nil
+}
+
+// writeLayoutPages lists the template's layouts with the slot ids a layout_page
+// slide fills, and what each slot takes (go-slide-creator-ibrzj).
+func writeLayoutPages(w io.Writer, pages []layoutPageEntry, noBoxes []string) error {
+	if len(pages) == 0 && len(noBoxes) == 0 {
+		return nil
+	}
+	fmt.Fprintf(w, "\nTemplate layouts and their slot ids (layout: name or id; slots: id: what it takes):\n")
+	for _, p := range pages {
+		fmt.Fprintf(w, "  %s (%s)\n", p.Layout, p.ID)
+		for _, n := range p.Slots.names {
+			fmt.Fprintf(w, "    %s: %s\n", n, p.Slots.takes[n])
+		}
+	}
+	if len(noBoxes) > 0 {
+		fmt.Fprintf(w, "  no slots (static pages; slots: {}): %s\n", strings.Join(noBoxes, ", "))
+	}
 	return nil
 }
 

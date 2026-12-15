@@ -407,10 +407,15 @@ facts. The patches:
   on the slide alone (at most 8, the cheapest list-wide cut and entry always
   among them, on at most two slides per response) and the one that clears it
   is validated in the deck.
-  The message then ends `— verified fix: removing /slides/7/options/0/detail
-  (37 characters) clears this; the rest fits as written`, or, when the limit
-  is the number of rows, `the limit here is the number of points: 4 fit, so
-  removing /slides/1/points/4 clears this`;
+  Every one of these deletes authored text, so none is a repair: the message
+  ends `— editorial cut, not a repair (it deletes authored text; your decision,
+  not applied): removing /slides/7/options/0/detail (37 characters: "…") would
+  clear this; the rest fits as written`, or, when the limit is the number of
+  rows, `the limit here is the number of points: 4 fit, so removing
+  /slides/1/points/4 would clear this`. No `next_tool_call` patch and no
+  `patch_verified` is attached: a verified patch keeps every quantity,
+  qualification, comparator, alternative, commitment and source
+  (go-slide-creator-0njvv);
 - last, the switch to the kind's own text layout (`add /slides/i/layout`),
   which keeps every word and gives up the visual. When a cut was found and
   the switch works too, the message names it as the alternative.

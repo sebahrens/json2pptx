@@ -179,13 +179,15 @@ type DeckIR struct {
 	Source string `json:"source,omitempty"`
 	// Chrome, ViewingMode and AccentStrategy are deck-level passthroughs to the
 	// raw model (go-slide-creator-zmjs).
-	Chrome         *ChromeSpec `json:"chrome,omitempty"`
-	ViewingMode    string      `json:"viewing_mode,omitempty"`
-	Language       string      `json:"language,omitempty"`
-	TypeScale      string      `json:"type_scale,omitempty"`
-	DesignMode     string      `json:"design_mode,omitempty"`
-	ChartOutput    string      `json:"chart_output,omitempty"`
-	AccentStrategy string      `json:"accent_strategy,omitempty"`
+	Chrome      *ChromeSpec `json:"chrome,omitempty"`
+	ViewingMode string      `json:"viewing_mode,omitempty"`
+	Language    string      `json:"language,omitempty"`
+	TypeScale   string      `json:"type_scale,omitempty"`
+	DesignMode  string      `json:"design_mode,omitempty"`
+	ChartOutput string      `json:"chart_output,omitempty"`
+	// AllowPlaceholderText is meta.allow_placeholder_text.
+	AllowPlaceholderText bool   `json:"allow_placeholder_text,omitempty"`
+	AccentStrategy       string `json:"accent_strategy,omitempty"`
 	// NavigatorOff records meta.navigator: false, which turns the derived
 	// framework navigator off for the deck (go-slide-creator-4sud6).
 	NavigatorOff bool `json:"navigator_off,omitempty"`
@@ -548,6 +550,7 @@ func Normalize(spec *DeckSpec) *DeckIR {
 	ir.TypeScale = spec.Meta.TypeScale
 	ir.DesignMode = spec.Meta.DesignMode
 	ir.ChartOutput = spec.Meta.ChartOutput
+	ir.AllowPlaceholderText = spec.Meta.AllowPlaceholderText
 	ir.NavigatorOff = spec.Meta.Navigator != nil && !*spec.Meta.Navigator
 	ir.AccentStrategy = spec.Meta.AccentStrategy
 	ir.Waivers = append([]FindingWaiver(nil), spec.Meta.Waivers...)

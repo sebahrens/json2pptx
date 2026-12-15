@@ -133,6 +133,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 	if ir.ChartOutput != "" {
 		input.ChartOutput = ir.ChartOutput
 	}
+	input.AllowPlaceholderText = ir.AllowPlaceholderText
 	input.Chrome = compileChrome(ir)
 	// The footer line is a deck-level field: CHROME_TRUNCATED lands on the
 	// raw chrome block and maps back to the spec's (go-slide-creator-m2tlt).

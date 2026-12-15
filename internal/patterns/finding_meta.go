@@ -735,7 +735,7 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodeWeakContent,
 		Summary:     "A slide still carries exemplar copy instead of the deck's content.",
 		Severity:    "refuse",
-		WhenEmitted: "A slide's text matches known placeholder copy — lorem ipsum, \"Click to add title\", \"Presentation Title\", a masked number like \"XX%\" or \"$X.XM\", a whole value of \"TBD\" / \"N/A\" outside a table or matrix cell (where n/a, na, none, a dash and x are answers), or a pattern's own exemplar label (\"Card 1\", \"Description 2\"). Structural strings (placeholder IDs, geometry names) are exempt. It is the raw-deck twin of the semantic compiler's SEMANTIC_WEAK_CONTENT, which only ever saw DeckSpec input.",
+		WhenEmitted: "A slide's text matches known placeholder copy — lorem ipsum, \"Click to add title\", \"Presentation Title\", a masked number like \"XX%\" or \"$X.XM\", a whole value of \"TBD\" / \"N/A\" outside a table or matrix cell (where n/a, na, none, a dash and x are answers), or a pattern's own exemplar label (\"Card 1\", \"Description 2\"). Structural strings (placeholder IDs, geometry names) are exempt. A template sample deck or round trip sets allow_placeholder_text (DeckSpec meta.allow_placeholder_text) to make it a review finding; never for a shipped deck. It is the raw-deck twin of the semantic compiler's SEMANTIC_WEAK_CONTENT, which only ever saw DeckSpec input.",
 		RemediationSteps: []string{
 			"Replace the named strings with the deck's real message — the finding lists up to three samples per slide.",
 			"A make_deck skeleton is exemplar by design: fill it in with repair_slide before shipping (it reports content_status: exemplar_skeleton for the same reason).",
