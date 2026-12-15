@@ -67,10 +67,10 @@ func TestKPICardsCarryTheZone(t *testing.T) {
 			}
 		}
 	}
-	// The two cards with a chip share one top (their chips share a baseline);
-	// the bare card centres its own value and caption.
-	if math.Abs(tops[1]-tops[0]) > 0.01 {
-		t.Errorf("cards with a chip start their values at different heights: %v", tops)
+	// Every card of the row, bare or not, starts its value at one top: the
+	// values share one baseline and the row band is centred (W25MARK2).
+	if math.Abs(tops[1]-tops[0]) > 0.01 || math.Abs(tops[2]-tops[0]) > 0.01 {
+		t.Errorf("cards start their values at different heights: %v", tops)
 	}
 	if tops[0] < 10 {
 		t.Errorf("the value starts %.0fpt down a %.0fpt card: not spread over it", tops[0], cards.Rows[0].MaxHeight)
@@ -114,7 +114,9 @@ func TestKPICardsCentreTheirContent(t *testing.T) {
 
 // Every card of a row has its text block centred: the space above the value
 // and the space below the last line (the caption or the chip) differ by no
-// more than a tenth of the card, whether or not the card carries a chip. The
+// more than 12% of the card, whether or not the card carries a chip (the row
+// band is centred, so a bare card only leaves its chip slot empty), and every
+// value shares one top. The
 // first version of this check read only the chip cards and passed while the
 // bare cards of a mixed row sat in the top half of their slab (W25MARK).
 func TestKPICardsEveryCardIsCentredAboveAndBelow(t *testing.T) {
@@ -141,11 +143,15 @@ func TestKPICardsEveryCardIsCentredAboveAndBelow(t *testing.T) {
 			grid := expandFor(t, p.Name(), ctx, &cells, ovr)
 			lay, _ := p.(*kpiNup).layout(ctx, cells, ovr)
 			h := grid.Rows[0].MaxHeight
+			_, top0 := kpiCardParas(t, grid.Rows[0].Cells[0])
 			for i, c := range grid.Rows[0].Cells {
 				_, top := kpiCardParas(t, c)
+				if math.Abs(top-top0) > 0.01 {
+					t.Errorf("card %d starts its value at %.1fpt, card 0 at %.1fpt: no shared baseline", i, top, top0)
+				}
 				need := writtenFitHeightPt(ctx.themeFonts(), c.Shape.Text, lay.geo.wPt, 0)
 				below := h - need + defaultShapeInsetTBPt // the bottom inset is air, not text
-				if math.Abs(top-below) > 0.10*h {
+				if math.Abs(top-below) > 0.12*h {
 					t.Errorf("card %d: %.0fpt above its text and %.0fpt below it on a %.0fpt card", i, top, below, h)
 				}
 			}

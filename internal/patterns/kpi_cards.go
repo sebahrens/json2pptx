@@ -58,24 +58,24 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 	gaps := make([]float64, len(cells))
 	if annotated {
 		heads, maxHead := kpiCardsHeads(ctx, cells, lay)
-		// A card with a chip: the value, the caption and the chip under it
-		// are one group centred on the card, the chips sharing one baseline
-		// under the tallest caption (a shorter caption gets the difference
-		// as air). A card without one centres its own value and caption, so
-		// no card carries its text in the top half over an empty lower one.
-		group := 0.0
+		// The values share one top. A card with a chip is value, caption and
+		// the chip under the tallest caption (a shorter caption gets the
+		// difference as air); a bare card is its value and caption alone.
+		// The top balances the card with the most text against the one with
+		// the least: each is off centre by half their difference, no card by
+		// more.
+		lo, hi := math.Inf(1), 0.0
 		for i, c := range cells {
+			own := heads[i]
 			if c.Sub != "" || c.Comparator != "" {
-				group = math.Max(group, maxHead+kpiCardsChipGapPt+contents[i]-heads[i])
-			}
-		}
-		for i, c := range cells {
-			if c.Sub != "" || c.Comparator != "" {
-				tops[i] = math.Max(insetPt, (h-group)/2)
 				gaps[i] = math.Ceil(maxHead - heads[i] + kpiCardsChipGapPt)
-				continue
+				own = contents[i] + gaps[i]
 			}
-			tops[i] = math.Max(insetPt, (h-heads[i])/2)
+			lo, hi = math.Min(lo, own), math.Max(hi, own)
+		}
+		top := math.Max(insetPt, math.Min((h-(lo+hi)/2)/2, h-insetPt-hi))
+		for i := range tops {
+			tops[i] = top
 		}
 	} else {
 		// No chip: the value and caption block sits in the card's centre.
