@@ -205,11 +205,13 @@ func leadChartTakeaway(in *Input, vals *chartInsightsValues, placement string) (
 // no stated implication, and the deck was refused with takeaway_missing for a
 // takeaway the author had written (go-slide-creator-5ba5m).
 //
-// Asked for as two-column there is nothing to put beside the chart: the items
-// stay empty, the chart takes the slide and the takeaway stays its takeaway.
+// Asked for as two-column, or with takeaway_placement band, there is nothing
+// to put beside the chart: the items stay empty, the chart takes the slide and
+// the takeaway stays its band (go-slide-creator-tx871).
 func chartInsightItems(in Input) ([]string, string) {
 	insights, field := chartInsights(in.Body)
-	if len(insights) == 0 && in.Takeaway != "" && chartSpec(in.Body) != nil && in.Override.Layout != "two-column" {
+	if len(insights) == 0 && in.Takeaway != "" && chartSpec(in.Body) != nil && in.Override.Layout != "two-column" &&
+		RequestedTakeawayPlacement(in.Body) != PlacementBand {
 		return []string{in.Takeaway}, "takeaway"
 	}
 	return insights, field

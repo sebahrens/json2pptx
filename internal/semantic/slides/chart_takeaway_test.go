@@ -150,3 +150,27 @@ func TestCompileChartInsightDoesNotRepeatScalarAliasInMultiBulletFooter(t *testi
 		t.Errorf("expected two evidence bullets and no duplicate callout, got %+v", vals)
 	}
 }
+
+// takeaway_placement band with no insight bullets keeps the takeaway in its
+// band under the chart: it neither stands in as a so-what callout nor adds a
+// "Key Insights" panel beside the chart (go-slide-creator-tx871).
+func TestChartInsightBandTakeawayWithoutInsightsStaysInBand(t *testing.T) {
+	const line = "Momentum supports the H2 targets"
+	chart := map[string]any{
+		"type": "bar",
+		"data": map[string]any{"categories": []any{"Q1", "Q2"}, "series": []any{map[string]any{"name": "Revenue", "values": []any{1.0, 2.0}}}},
+	}
+	slide, _, err := CompileChartInsight(Input{
+		Takeaway: line,
+		Body:     map[string]any{"title": "Revenue", "chart": chart, "takeaway": line, "takeaway_placement": "band"},
+	})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	if slide.Pattern != nil {
+		t.Errorf("a band takeaway built a chart-insights-split pattern: %+v", slide.Pattern)
+	}
+	if slide.Takeaway != line {
+		t.Errorf("takeaway = %q, want it kept in the band", slide.Takeaway)
+	}
+}
