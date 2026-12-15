@@ -21,7 +21,7 @@ geometry and readable-size constraints remain enforced by their builders.
 | `ipo-flow` | `boxes` | Input → process → output: exactly three headed boxes, each with 2–5 bullets and native arrow connectors |
 | `issue-tree` | `nodes` | A left-rooted 2–4 level issue tree with explicit parent IDs, one or more roots and leaf hypothesis status |
 | `org-chart` | `nodes` | A top-down reporting tree of up to 16 named nodes over up to five levels; one or more roots, any number of reports (a wide tier shrinks the boxes, never the type), a single chain steps down the slide width |
-| `numeric-heatmap` | `row_labels`, `col_labels`, `values`, `direction`, `column_directions`, `scale`, `highlight_rows` | Labeled rectangular numeric heatmap with at most 8 rows and columns |
+| `numeric-heatmap` | `row_labels`, `col_labels`, `values`, `direction`, `column_directions`, `scale`, `highlight_rows`, `decimals` | Labeled rectangular numeric heatmap with at most 8 rows and columns |
 | `pestel-framework` | `political`, `economic`, `social`, `technological`, `environmental`, `legal` | All six PESTEL dimensions with 1–5 explicit implications each |
 | `progress-list` | `rows` | 3–8 KPI rows with actual bars, explicit target ticks and units; 12pt labels with measured refusal |
 | `prose-2col` | `columns` | Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor |

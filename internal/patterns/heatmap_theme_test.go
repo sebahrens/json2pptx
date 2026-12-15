@@ -161,3 +161,31 @@ func TestHeatmapRejectsAnUnknownDirection(t *testing.T) {
 		t.Error("an unknown direction should be refused")
 	}
 }
+
+// A higher_is_better grid must not claim "Darker = worse" without saying the
+// dark cells are the low ones, and `decimals` keeps a source's trailing zeros
+// (go-slide-creator-gjvom).
+func TestHeatmapLegendFollowsDirectionAndDecimalsKeepPrecision(t *testing.T) {
+	cases := map[string]string{
+		heatmapHigherBetter: "Darker = lower",
+		heatmapHigherWorse:  "Darker = worse",
+		heatmapNeutral:      "Darker = higher",
+	}
+	for dir, want := range cases {
+		if got := heatmapLegend([]string{dir}); got != want {
+			t.Errorf("legend(%s) = %q, want %q", dir, got, want)
+		}
+	}
+	v := map[string]any{
+		"row_labels": []any{"X", "Y"}, "col_labels": []any{"A", "B"},
+		"values":    []any{[]any{0.75, 0.5}, []any{0.25, 1.0}},
+		"direction": heatmapHigherBetter, "decimals": 3.0,
+	}
+	cells, _ := heatmapCells(t, v)
+	want := []string{"0.750", "0.500", "0.250", "1.000"}
+	for i, c := range cells {
+		if c.text != want[i] {
+			t.Errorf("cell %d = %q, want %q", i, c.text, want[i])
+		}
+	}
+}

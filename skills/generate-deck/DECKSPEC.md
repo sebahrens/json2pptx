@@ -125,7 +125,7 @@ Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` 3–5 wi
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
 `pyramid`. They refuse
 text that cannot fit at the readable floor; `sources` permits 10pt appendix
-copy. `heatmap` takes `direction`, `highlight_rows`.
+copy. `heatmap`: `direction`, `highlight_rows`, `decimals`.
 
 ## Several visuals on one slide
 

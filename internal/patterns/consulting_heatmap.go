@@ -2,6 +2,8 @@ package patterns
 
 import (
 	"math"
+	"strconv"
+	"strings"
 )
 
 // Heatmap value directions: which end of a metric is the problem. The
@@ -35,6 +37,7 @@ func heatmapProps() map[string]*Schema {
 		"column_directions": visualArray(EnumSchema(heatmapHigherBetter, heatmapHigherWorse, heatmapNeutral), 1, 8),
 		"scale":             EnumSchema(heatmapScaleGrid, heatmapScaleColumn),
 		"highlight_rows":    visualArray(IntegerSchema(0, 7), 0, 8),
+		"decimals":          IntegerSchema(0, labelMaxDecimals).WithDescription("Decimals in every cell (0.750 keeps three); unset: the fewest that show each value exactly"),
 	}
 }
 
@@ -115,7 +118,7 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 			return err
 		}
 	}
-	if err := drawHeatmapCells(c, rows, values, directions, los, his, labelW, headerH, cellW, cellH); err != nil {
+	if err := drawHeatmapCells(c, rows, values, directions, los, his, labelW, headerH, cellW, cellH, v); err != nil {
 		return err
 	}
 	return drawHeatmapHighlights(c, v, len(rows), headerH, cellH)
@@ -148,7 +151,7 @@ func heatmapRanges(values []any, ncols int, scale string) (los, his []float64) {
 }
 
 // drawHeatmapCells draws each row's label and its tinted value cells.
-func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directions []string, los, his []float64, labelW, headerH, cellW, cellH float64) error {
+func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directions []string, los, his []float64, labelW, headerH, cellW, cellH float64, v map[string]any) error {
 	var all []float64
 	for _, raw := range values {
 		nums, _ := raw.([]any)
@@ -157,7 +160,10 @@ func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directio
 			all = append(all, n)
 		}
 	}
-	cellDecimals := exactLabelDecimals(all)
+	cellDecimals, fixed := exactLabelDecimals(all), false
+	if d, ok := v["decimals"].(float64); ok && d >= 0 {
+		cellDecimals, fixed = min(int(d), labelMaxDecimals), true
+	}
 	for i, label := range rows {
 		y := headerH + float64(i)*cellH
 		if err := c.textTight(0, y, labelW, cellH, []textPara{visualP(label, 12, true)}); err != nil {
@@ -172,7 +178,11 @@ func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directio
 			if err := c.shapeFill(x, y, cellW-1, cellH-1, "rect", tone.fillJSON(), nil); err != nil {
 				return err
 			}
-			value := visualP(FormatMagnitudeLabelDecimals(n, "", false, cellDecimals), 10, false)
+			text := FormatMagnitudeLabelDecimals(n, "", false, cellDecimals)
+			if fixed {
+				text = heatmapFixedDecimals(n, cellDecimals)
+			}
+			value := visualP(text, 10, false)
 			value.Color = heatmapInk(c.ctx, tone, intensity)
 			if err := c.textTight(x, y, cellW-1, cellH-1, []textPara{value}); err != nil {
 				return err
@@ -206,17 +216,39 @@ func drawHeatmapHighlights(c *consultingCanvas, v map[string]any, nrows int, hea
 	return nil
 }
 
-// heatmapLegend names what the strongest tint marks.
+// heatmapFixedDecimals prints n with exactly d decimals (trailing zeros kept),
+// thousands grouped, for a source that states its figures to a fixed precision.
+func heatmapFixedDecimals(n float64, d int) string {
+	out := groupThousands(strconv.FormatFloat(math.Abs(n), 'f', d, 64))
+	if n < 0 && strings.Trim(out, "0.") != "" {
+		return "−" + out
+	}
+	return out
+}
+
+// heatmapLegend names what the strongest tint marks. The strongest tint is
+// always the worse end, so for higher_is_better columns the key says the dark
+// cells are the low values instead of leaving "worse" unexplained.
 func heatmapLegend(directions []string) string {
-	worse, higher := false, false
+	var worseHigh, worseLow, higher bool
 	for _, d := range directions {
-		worse = worse || d != heatmapNeutral
-		higher = higher || d == heatmapNeutral
+		switch d {
+		case heatmapHigherBetter:
+			worseLow = true
+		case heatmapHigherWorse:
+			worseHigh = true
+		default:
+			higher = true
+		}
 	}
 	switch {
-	case worse && higher:
+	case worseLow && (worseHigh || higher):
+		return "Darker = worse"
+	case worseLow:
+		return "Darker = lower"
+	case worseHigh && higher:
 		return "Darker = worse (or higher)"
-	case worse:
+	case worseHigh:
 		return "Darker = worse"
 	}
 	return "Darker = higher"
