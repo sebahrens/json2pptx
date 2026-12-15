@@ -277,14 +277,20 @@ type contentTitleRecord struct {
 	slideNum int
 	shapeID  uint32
 	sizeHPt  int
-	boxCY    int64 // the template box height, before any growth
-	room     int64
-	gapRoom  int64
-	yield    bodyYield
-	used     textfit.Params
-	wrapped  bool
-	overflow bool
-	cfg      autofitConfig
+	// startHPt is the size the layout declares for the title; titles with the
+	// same start size are one family and share a size (go-slide-creator-0amle).
+	startHPt int
+	// sideTitle marks a rail title: its column is its own geometry, so it is
+	// outside every family.
+	sideTitle bool
+	boxCY     int64 // the template box height, before any growth
+	room      int64
+	gapRoom   int64
+	yield     bodyYield
+	used      textfit.Params
+	wrapped   bool
+	overflow  bool
+	cfg       autofitConfig
 }
 
 // contentTitleWrapConfig is the wrap-regime configuration of the content title
@@ -370,16 +376,30 @@ func (ctx *singlePassContext) recordContentTitle(rec contentTitleRecord) {
 	ctx.contentTitles = append(ctx.contentTitles, rec)
 }
 
-// equalizeContentTitles sets every content title at the smallest size any of
-// them was fitted to, when at least one title needed the wrap regime, and then
-// balances the lines of each at its final size. Titles that fitted comfortably in
-// a deck where none wrapped keep their own sizes.
+// equalizeContentTitles sets the content titles of one family (the same
+// layout title size) at the smallest size any of them was fitted to, when at
+// least one of them shrank or needed the wrap regime, and then balances the
+// lines of each at its final size. A family whose titles all fitted at the
+// layout size keeps it. The shared size is the largest size every title of the
+// family fits at, and no title was fitted below the floor, so none goes under
+// it. Rail titles stay out: their column is their own geometry.
 func (ctx *singlePassContext) equalizeContentTitles() {
-	engaged := false
-	deck := math.MaxInt
+	type family struct {
+		engaged bool
+		size    int
+	}
+	families := map[int]*family{}
 	for _, r := range ctx.contentTitles {
-		engaged = engaged || r.wrapped
-		deck = min(deck, r.sizeHPt)
+		if r.sideTitle {
+			continue
+		}
+		f := families[r.startHPt]
+		if f == nil {
+			f = &family{size: math.MaxInt}
+			families[r.startHPt] = f
+		}
+		f.engaged = f.engaged || r.wrapped || r.sizeHPt < r.startHPt
+		f.size = min(f.size, r.sizeHPt)
 	}
 	for _, r := range ctx.contentTitles {
 		shape := ctx.contentTitleShape(r)
@@ -387,8 +407,8 @@ func (ctx *singlePassContext) equalizeContentTitles() {
 			continue
 		}
 		size := r.sizeHPt
-		if engaged && deck < size {
-			size = deck
+		if f := families[r.startHPt]; !r.sideTitle && f != nil && f.engaged && f.size < size {
+			size = f.size
 			setTitleRunSizes(shape, size)
 			if t := shape.ShapeProperties.Transform; t != nil {
 				grow := titleGrowNeededEMU(r.used, r.boxCY, r.room, size)
@@ -502,7 +522,7 @@ func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string
 		boxCY = t.Extent.CY - fit.GrowEMU
 	}
 	cc.record(contentTitleRecord{
-		slideNum: cc.slideNum, shapeID: cc.shapeID, sizeHPt: sizeHPt, boxCY: boxCY, room: room, gapRoom: cc.roomEMU, yield: cc.yield,
+		slideNum: cc.slideNum, shapeID: cc.shapeID, sizeHPt: sizeHPt, startHPt: fit.Params.FontSizeHPt, sideTitle: cc.sideTitle, boxCY: boxCY, room: room, gapRoom: cc.roomEMU, yield: cc.yield,
 		used: fit.Params, wrapped: fit.Wrapped, overflow: result.Overflow, cfg: *cfg,
 	})
 	return true

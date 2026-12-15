@@ -39,6 +39,11 @@ type AutofitParagraph struct {
 	// more line, and LibreOffice then shrank that one cell of a business
 	// model canvas (go-slide-creator-vn35f).
 	IndentEMU int64
+	// Bold measures the paragraph in the bold face. Bold glyphs are wider, so a
+	// bold line the regular face just holds wraps onto one more line in the
+	// renderer, and a box measured as full-but-fitting is refitted alone
+	// there (go-slide-creator-lbr7u).
+	Bold bool
 }
 
 // AutofitOptions tunes the scale search.
@@ -115,7 +120,16 @@ func autofitFitsAt(paras []AutofitParagraph, widthEMU int64, availableHeightPt f
 		if lineW <= 0 {
 			lineW = widthEMU
 		}
-		m, err := MeasureRun(p.Text, opts.FontName, pt, lineW, 0)
+		var m RunMeasurement
+		var err error
+		if p.Bold {
+			m, err = MeasureStyledRuns(StyledMeasureParams{
+				Runs: []StyledRun{{Text: p.Text, Bold: true}}, FontName: opts.FontName, FontPt: pt, WidthEMU: lineW,
+				InsetsPt: [4]float64{7.2, 0, 7.2, 0},
+			})
+		} else {
+			m, err = MeasureRun(p.Text, opts.FontName, pt, lineW, 0)
+		}
 		if err != nil {
 			return true // cannot measure: do not invent an overflow
 		}

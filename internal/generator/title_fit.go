@@ -604,3 +604,6 @@ func scaleHPt(hpt, fontScale int) int {
 	scaled := float64(hpt) * float64(fontScale) / 100000.0
 	return int(scaled/50.0) * 50
 }
+
+// ScaleHPt is scaleHPt for callers that predict the size generation writes.
+func ScaleHPt(hpt, fontScale int) int { return scaleHPt(hpt, fontScale) }
