@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -74,7 +75,7 @@ func (m TitleMeasurement) RenderedSizeHPt(startHPt int) int {
 	if !m.OK || m.result.Overflow || m.result.FontScale <= 0 || m.result.FontScale >= 100000 {
 		return startHPt
 	}
-	return startHPt * m.result.FontScale / 100000
+	return generator.ScaleHPt(startHPt, m.result.FontScale)
 }
 
 // Flagged reports whether the title should be shortened.
@@ -302,6 +303,16 @@ func TitlePlaceholderIn(l *types.LayoutMetadata, placeholderID string) *types.Pl
 	return ph
 }
 
+// titleEntry is one measured title awaiting its findings.
+type titleEntry struct {
+	si, ci      int
+	slide       *deckinput.SlideInput
+	title, path string
+	ph, eff     *types.PlaceholderInfo
+	m           TitleMeasurement
+	famHPt      int
+}
+
 // CollectTitleFitFindings measures every title against its resolved title
 // placeholder: section titles use the 28pt floor and TITLE_TRUNCATED refusal;
 // ordinary titles use TITLE_OVERFLOW or the comfort-scale title_wraps finding.
@@ -309,7 +320,28 @@ func TitlePlaceholderIn(l *types.LayoutMetadata, placeholderID string) *types.Pl
 // The second return value names every title this measurement covered, so the
 // word-count content lint stands down for them (go-slide-creator-jcph).
 func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) ([]patterns.FitFinding, MeasuredTitleSet) {
-	var findings []patterns.FitFinding
+	entries, measured, predicted := measureTitleEntries(input, layouts)
+	return titleEntryFindings(entries, layouts, predicted), measured
+}
+
+// PredictedTitleSizesHPt is the size, in hundredths of a point, that
+// generation writes for each content title that takes part in a layout
+// family's shared size, keyed by slide index: the smallest rendered size any
+// title of its family needs (go-slide-creator-0amle).
+func PredictedTitleSizesHPt(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) map[int]int {
+	entries, _, _ := measureTitleEntries(input, layouts)
+	family := titleFamilySizes(entries)
+	out := map[int]int{}
+	for _, e := range entries {
+		if e.famHPt > 0 {
+			out[e.si] = min(e.famHPt, family[e.eff.FontSize])
+		}
+	}
+	return out
+}
+
+// measureTitleEntries is pass one of CollectTitleFitFindings.
+func measureTitleEntries(input *deckinput.PresentationInput, layouts []types.LayoutMetadata) ([]titleEntry, MeasuredTitleSet, []*types.LayoutMetadata) {
 	measured := make(MeasuredTitleSet)
 	// A slide without an explicit layout_id still lands on a layout — the one
 	// the heuristic selector picks. Measuring against it is the whole point of
@@ -317,6 +349,11 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 	// layout_id, fell back to a 60-character rule of thumb
 	// (go-slide-creator-t64e).
 	predicted := PredictSlideLayouts(input, layouts)
+	// Pass one measures every title; generation then sets the content titles
+	// that share a layout title size at one deck-level size (the smallest any
+	// of them was fitted to), so pass two reports each at that size
+	// (go-slide-creator-0amle).
+	var entries []titleEntry
 	for si := range input.Slides {
 		slide := &input.Slides[si]
 		for ci := range slide.Content {
@@ -335,34 +372,71 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 			if title == "" {
 				continue
 			}
-			path := slidepath.ContentIndex(si, ci)
 			effectivePh := AuthoredTitlePlaceholder(ph, content)
-			m := MeasureTitleWithRoom(title, effectivePh, titleGrowRoomInLayout(predicted[si], ph), slideinfer.IsSectionSlideInput(*slide, layouts))
+			isSection := slideinfer.IsSectionSlideInput(*slide, layouts)
+			m := MeasureTitleWithRoom(title, effectivePh, titleGrowRoomInLayout(predicted[si], ph), isSection)
 			m.SideTitle = predicted[si] != nil && generator.IsSideTitle(predicted[si])
 			if m.OK {
 				measured[measuredTitleKey{slide: si, placeholder: content.PlaceholderID}] = true
 			}
-			if f := m.FitFinding(path); f != nil {
-				findings = append(findings, *f)
-				continue
+			e := titleEntry{si: si, ci: ci, slide: slide, title: title, path: slidepath.ContentIndex(si, ci), ph: ph, eff: effectivePh, m: m}
+			if m.OK && !m.Overflow && !m.SideTitle && !isSection && !effectivePh.AuthoredSize &&
+				generator.ContentTitleLayoutEligible(template.EffectiveCanonicalType(predicted[si])) {
+				e.famHPt = m.RenderedSizeHPt(effectivePh.FontSize)
 			}
-			if f := titleNoticeFinding(slide, si, path, title, ph, effectivePh, m, layouts, predicted[si]); f != nil {
-				findings = append(findings, *f)
+			entries = append(entries, e)
+		}
+	}
+	return entries, measured, predicted
+}
+
+// titleFamilySizes is the smallest rendered size per layout title size.
+func titleFamilySizes(entries []titleEntry) map[int]int {
+	family := map[int]int{}
+	for _, e := range entries {
+		if e.famHPt > 0 {
+			if cur, ok := family[e.eff.FontSize]; !ok || e.famHPt < cur {
+				family[e.eff.FontSize] = e.famHPt
 			}
 		}
 	}
-	return findings, measured
+	return family
+}
+
+// titleEntryFindings reports each measured title at the size generation
+// writes: content titles that share a layout title size take the smallest
+// rendered size of their family.
+func titleEntryFindings(entries []titleEntry, layouts []types.LayoutMetadata, predicted []*types.LayoutMetadata) []patterns.FitFinding {
+	var findings []patterns.FitFinding
+	family := titleFamilySizes(entries)
+	for _, e := range entries {
+		if f := e.m.FitFinding(e.path); f != nil {
+			findings = append(findings, *f)
+			continue
+		}
+		shared := 0
+		if e.famHPt > 0 {
+			shared = family[e.eff.FontSize]
+		}
+		if f := titleNoticeFinding(e.slide, e.si, e.path, e.title, e.ph, e.eff, e.m, shared, layouts, predicted[e.si]); f != nil {
+			findings = append(findings, *f)
+		}
+	}
+	return findings
 }
 
 // titleNoticeFinding is the advisory verdict for a title the measured check
 // found comfortable: TITLE_TOO_LONG for a content-slide headline that runs past
 // two lines at the size generation writes (go-slide-creator-d830i), otherwise
 // the informational title_wraps notice measured at that same size.
-func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m TitleMeasurement, layouts []types.LayoutMetadata, layout *types.LayoutMetadata) *patterns.FitFinding {
+func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string, ph, effectivePh *types.PlaceholderInfo, m TitleMeasurement, sharedHPt int, layouts []types.LayoutMetadata, layout *types.LayoutMetadata) *patterns.FitFinding {
 	if generator.HiddenTitlePlaceholder(ph) {
 		return nil
 	}
 	renderedHPt := m.RenderedSizeHPt(effectivePh.FontSize)
+	if sharedHPt > 0 && sharedHPt < renderedHPt {
+		renderedHPt = sharedHPt // the deck-level size of this title's family
+	}
 	// A title in a side rail sets on as many lines as the column holds: the
 	// two-line limit is for a band across the slide (go-slide-creator-40rym).
 	if m.OK && !generator.IsSideTitle(layout) && SlideQualifiesForDuplicateTitleCheck(*slide) && SlideCarriesArgument(*slide, layouts...) {

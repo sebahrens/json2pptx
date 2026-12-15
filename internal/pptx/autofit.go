@@ -236,6 +236,7 @@ func autofitMeasureInput(tb *TextBody, bounds RectEmu) (autofitInput, bool) {
 			FontPt:       pt,
 			SpaceAfterPt: float64(p.SpaceAfter) / 100.0,
 			IndentEMU:    hangingIndentEMU(p),
+			Bold:         paragraphBold(p),
 		})
 	}
 	if len(paras) == 0 {
