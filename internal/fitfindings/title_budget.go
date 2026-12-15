@@ -2,6 +2,7 @@ package fitfindings
 
 import (
 	"strings"
+	"sync"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -75,7 +76,7 @@ func TitleOrdinaryChars(ph *types.PlaceholderInfo) int {
 	if ph == nil || ph.FontSize <= 0 || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
 		return 0
 	}
-	return titleBudgetCharsFor(ph, titleBudgetProbes[0])
+	return titleBudgetCharsCached(ph, 0)
 }
 
 // TitleBudgetChars is the title budget an agent is shown for a content slide
@@ -92,8 +93,8 @@ func TitleBudgetChars(ph *types.PlaceholderInfo) int {
 		return 0
 	}
 	budget := 0
-	for _, probe := range titleBudgetProbes {
-		n := titleBudgetCharsFor(ph, probe)
+	for i := range titleBudgetProbes {
+		n := titleBudgetCharsCached(ph, i)
 		if n == 0 {
 			return 0
 		}
@@ -118,6 +119,43 @@ func TitleLinesHeld(ph *types.PlaceholderInfo) int {
 	pitch := floorPt * 1.2 * 0.9 * emuPerPt
 	lines := int((float64(ph.Bounds.Height) - insetsEMU + pitch*0.1) / pitch)
 	return max(1, lines)
+}
+
+// titleBudgetKey is every field of a placeholder the title measurement reads
+// (MeasureTitleInPlaceholder, TitleTooLongFinding) and the probe it is run on.
+type titleBudgetKey struct {
+	probe          int
+	bounds         types.BoundingBox
+	fontSize       int
+	fontFamily     string
+	textCaps       bool
+	lineSpacingPct int
+	bold           bool
+	charSpacing    int
+	authoredSize   bool
+	phType         types.PlaceholderType
+}
+
+// titleBudgetCache memoizes titleBudgetCharsFor: it is a pure function of the
+// key, and a deck's slides share a handful of layouts, so the binary search
+// (about eight text wraps per probe) would otherwise rerun for every slide of
+// every validation (CollectTitleNotActionFindings asks once a slide).
+var titleBudgetCache sync.Map // titleBudgetKey -> int
+
+func titleBudgetCharsCached(ph *types.PlaceholderInfo, probe int) int {
+	key := titleBudgetKey{
+		probe: probe, bounds: ph.Bounds, fontSize: ph.FontSize, fontFamily: ph.FontFamily,
+		textCaps: ph.TextCaps, lineSpacingPct: ph.LineSpacingPct, bold: ph.TextBold,
+		charSpacing: ph.CharSpacingHPt, authoredSize: ph.AuthoredSize, phType: ph.Type,
+	}
+	if v, ok := titleBudgetCache.Load(key); ok {
+		if n, isInt := v.(int); isInt {
+			return n
+		}
+	}
+	n := titleBudgetCharsFor(ph, titleBudgetProbes[probe])
+	titleBudgetCache.Store(key, n)
+	return n
 }
 
 // titleBudgetCharsFor is the longest run of words of probe the title checks
