@@ -110,12 +110,12 @@ slides:
     kind: decision
     title: A partner reaches market in six months for a third of the acquisition price
     options:
-      - label: Build our own battery line
+      - label: Build in-house
         detail: Peak funding EUR 24M and 14 months to first install; full margin, but we carry the supply and warranty risk.
       - label: Partner with a battery manufacturer
         detail: Peak funding EUR 17M and 6 months to first install; we share margin and keep the customer.
         recommended: true
-      - label: Acquire a regional installer
+      - label: Acquire an installer
         detail: EUR 46M and 3 months to first install; fast, but integration pulls on the same crews as the core business.
     recommendation: Approve the partner-led entry and release EUR 7M of the EUR 17M now.
     source: Solvik strategy model; option costs from supplier quotes
