@@ -367,7 +367,7 @@ func validateTableContent(item ContentInput, i, j int, densityLayout *types.Layo
 	if table != nil {
 		tablePath := slidepath.ContentIndex(i, j)
 		bounds := tablePlaceholderBounds(item.PlaceholderID, densityLayout)
-		densityWarnings := pipeline.DetectTableDensity(table, tablePath, bounds.Width)
+		densityWarnings := pipeline.DetectTableDensityIn(table, tablePath, bounds, "")
 		ds = append(ds, diagnostics.FromValidationWarnings(densityWarnings)...)
 
 		// Warn when both header_background and style_id are explicitly authored.

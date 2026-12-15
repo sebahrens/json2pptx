@@ -89,6 +89,26 @@ Actual row loss blocks publication in every fit mode; refusal preserves an exist
 destination and removes the temporary output. Predicted findings are useful repair
 guidance, but do not replace the renderer's actual-content check.
 
+**Continuation before refusal (go-slide-creator-vbs4p).** A render (CLI `semantic render`,
+MCP `render_deck_spec`, HTTP, `generate`) that would refuse a table because its frame holds
+too few rows (a tall title, a band or a corner logo shortened the body) continues the
+table instead: the rows the frame holds stay, the rest move to an automatic continuation slide
+right after it (title + ` (cont.)`, header row repeated, same layout, source and footer), and
+no row is lost. A frame that holds no row at all hands the whole table to the next slide and
+leaves "Table continues on the next slide." in its cell, when something else shares the slide;
+a table that is the whole slide and holds no row stays a refusal. The result's `warnings`
+say `slide N: the table did not fit its frame ... N row(s) continue on slide N+1`; findings
+keep the DeckSpec path of the slide the author wrote (the continuation slide has no path of its own).
+The renderer also splits a drawn shape-grid slide whose text would render below the readable
+floor into two slides (`(cont.)`) before it ever shrinks it, when the grid has more than one row.
+At most 24 continuations per deck; past that the refusal stands. Predicted
+`table_rows_truncated` from `validate` is unchanged: it still tells the author where a split would go.
+
+**Measured fit, not logical rows (go-slide-creator-a0vmu).** `density_exceeded` for logical rows
+(`TDRMaxRows`) is dropped when the table's frame is known and the renderer's own row plan holds
+every row at the readable floor: wrapped cells in a narrower body no longer block a table that
+renders readably. A table the plan cannot hold keeps the finding.
+
 **Compact pitch before truncation.** Before any row is hidden, the renderer
 re-measures the table at the compact row pitch — the text's own line height plus
 the cell insets, about 0.3in at the 12pt engine default — instead of the 0.4in
