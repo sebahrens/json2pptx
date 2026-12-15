@@ -28,7 +28,7 @@ message → visual table. `score_deck` flags storyline faults
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; `annotation` marks a bar/line chart at `takeaway_anchor`. A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out). Use `bottom_line` on `executive_summary`, `recommendation` on `decision`, not a second `takeaway` (`SEMANTIC_DUPLICATE_CALLOUT`).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; `annotation` marks a bar/line chart at `takeaway_anchor`. A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out). Use `bottom_line` on `executive_summary`, `recommendation` on `decision`, not a second `takeaway`.
 
 **Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip above the title (`meta.navigator: false` drops it).
 
@@ -66,7 +66,7 @@ unclear) → `list_patterns` / `show_pattern` → `expand_pattern` →
 `get_input_schema` has the raw fields. How patterns fit text and
 report `BODY_TOO_LONG` / `TEXT_EXCEEDS_SHAPE` is in [PATTERNS.md](PATTERNS.md);
 Read `segment_fit` placement constraints on recommendations (TOOLS.md).
-Shortlists keep scores, rationale and order; criteria comparisons use matrices.
+Criteria comparisons use matrices.
 Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 
 Both render tools return `deterministic_ready` (a precondition, not proof),
