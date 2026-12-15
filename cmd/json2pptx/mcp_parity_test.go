@@ -640,9 +640,23 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 				if mode != "" {
 					params["strict_fit"] = mode
 				}
+				params["output_filename"] = "continued.pptx"
 				result, err := mc.handleGenerate(context.Background(), makeRequest(params))
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
+				}
+				if mode != "strict" {
+					// Since go-slide-creator-vbs4p (62169d1cb) a table the frame
+					// cannot hold continues on "(cont.)" slides and loses no row;
+					// only strict fit still refuses it.
+					if result.IsError {
+						t.Fatalf("a long table must continue, not refuse: %s", firstText(result))
+					}
+					slideXML := readZipText(t, filepath.Join(mc.outputDir, "continued.pptx"), "ppt/slides/slide")
+					if got := strings.Count(slideXML, "<a:tr "); got < 42 {
+						t.Fatalf("continued table has %d rows, want the 41 authored plus a header", got)
+					}
+					return
 				}
 				requireStructuredError(t, result, patterns.ErrCodeTableRowsTruncated)
 				envelope := structuredErrorEnvelope(t, result)
@@ -816,13 +830,17 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 		cellText   string
 		wantToolEr bool
 		wantCode   string
+		// wantContinues: the table continues on automatic slides, nothing refused.
+		wantContinues bool
 	}{
 		{
 			// Keep the original adverse input: warning mode must not publish
-			// an incomplete deck even when fit_report is absent.
+			// an incomplete deck even when fit_report is absent. Since
+			// go-slide-creator-vbs4p (62169d1cb) it publishes the complete table
+			// on "(cont.)" slides instead of refusing it.
 			name: "default warn refuses actual table loss without fit_report", title: "Warn Test",
-			cellText: "This is a very long cell that overflows ",
-			wantCode: patterns.ErrCodeTableRowsTruncated,
+			cellText:      "This is a very long cell that overflows ",
+			wantContinues: true,
 		},
 		{
 			// 10 cols forces font scaling down; the 41 rows exceed the TDR
@@ -838,9 +856,22 @@ func TestMCPGenerateStrictFit(t *testing.T) {
 			for k, v := range tc.args {
 				args[k] = v
 			}
+			if tc.wantContinues {
+				args["output_filename"] = "warn-continued.pptx"
+			}
 			result, err := mc.handleGenerate(context.Background(), makeRequest(args))
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
+			}
+			if tc.wantContinues {
+				if result.IsError {
+					t.Fatalf("a long table must continue, not refuse: %s", firstText(result))
+				}
+				slideXML := readZipText(t, filepath.Join(mc.outputDir, "warn-continued.pptx"), "ppt/slides/slide")
+				if got := strings.Count(slideXML, "<a:tr "); got < 42 {
+					t.Fatalf("continued table has %d rows, want the 41 authored plus a header", got)
+				}
+				return
 			}
 			if tc.wantToolEr && !result.IsError {
 				// A strict-fit refusal that stops happening is the regression this
