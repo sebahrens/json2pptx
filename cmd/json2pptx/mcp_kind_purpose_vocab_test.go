@@ -29,7 +29,7 @@ func TestCatalogueKindPurposesUseMemoVocabulary(t *testing.T) {
 	// past what it was before the "when to use / what it beats" rewrite
 	// (go-slide-creator-zbsi4); the six kinds above gave up their own byte pin
 	// so spectrum, risk_heatmap and the other kinds can say what they beat.
-	const catalogueBytes = 1162
+	const catalogueBytes = 1162 + 100 // +100: the four drawn-exhibit kinds (go-slide-creator-kqxee)
 	all := 0
 	for _, purpose := range catalogueKindPurposes {
 		all += len(purpose)

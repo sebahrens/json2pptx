@@ -67,7 +67,10 @@ func (jm *journeyMaturity) ExemplarValues() any {
 // number badge, a short label, a 1-3 line description, and an optional
 // `current` flag that marks the stage as the present state.
 type JourneyMaturityStage struct {
-	Number      int    `json:"number,omitempty"`
+	Number int `json:"number,omitempty"`
+	// Metric is a figure the stage carries (a share of companies, a score:
+	// "~40%"); it is set in the numeral's place on the step.
+	Metric      string `json:"metric,omitempty"`
 	Label       string `json:"label"`
 	Description string `json:"description,omitempty"`
 	Current     bool   `json:"current,omitempty"`
@@ -118,6 +121,7 @@ func (jm *journeyMaturity) Schema() *Schema {
 	stageSchema := ObjectSchema(
 		map[string]*Schema{
 			"number":      IntegerSchema(1, 9).WithDescription("Optional stage number (defaults to 1..N by position)"),
+			"metric":      StringSchema(8).WithDescription("Optional figure for the stage (a share or score such as ~40%), set big on the step in place of the stage numeral"),
 			"label":       StringSchema(40).WithDescription("Short stage label (1-3 words); at 6 stages keep unbroken runs near 34 characters"),
 			"description": StringSchema(180).WithDescription("1-3 line description rendered below the label; about 162 readable characters at 5 stages and 122 at 6; at 4/5/6 stages keep wide unbroken runs near 146/115/95 characters or add word breaks"),
 			"current":     BooleanSchema().WithDescription("When true, marks this stage as the present state: it takes the solid accent and a 'We are here' marker (set it on one stage)"),
@@ -173,6 +177,7 @@ func (jm *journeyMaturity) validate(values, overrides any, cellOverrides map[int
 	for i, stage := range vals.Stages {
 		labelPath := fmt.Sprintf("stages[%d].label", i)
 		checkText(&errs, name, labelPath, stage.Label, 40, textRequiredTrimmed)
+		checkText(&errs, name, fmt.Sprintf("stages[%d].metric", i), stage.Metric, 8, textOptional)
 		checkText(&errs, name, fmt.Sprintf("stages[%d].description", i), stage.Description, 180, textOptional)
 		if stage.Number < 0 || stage.Number > 9 {
 			// 0 is "unset" (numbered by position); the badge holds one digit.

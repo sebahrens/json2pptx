@@ -628,7 +628,7 @@ var rules = slices.Concat(kpiNupRules(), []rule{
 	// Horizontal bar with callouts — ranked horizontal bars with per-bar insight
 	{
 		pattern:   "horizontal-bar-with-callouts",
-		keywords:  []string{"ranked horizontal", "horizontal bars", "vendor scoring", "vendor scorecard", "weighted scorecard", "weighted scoring", "weighted criteria", "opportunity sizing", "driver list", "ranked drivers", "ranked vendors", "bar with insight", "bars with callouts", "per-bar callout", "per-bar insight"},
+		keywords:  []string{"ranked horizontal", "horizontal bars", "vendor scoring", "vendor scorecard", "weighted scorecard", "weighted scoring", "weighted criteria", "opportunity sizing", "driver list", "ranked drivers", "ranked vendors", "bar with insight", "bars with callouts", "per-bar callout", "per-bar insight", "share of effort", "bars sized by share", "proportional bars", "stepped bars", "share bars", "split of effort"},
 		baseScore: 0.92,
 		rationale: "Ranked horizontal bars (3-8) with one accent-anchored insight callout per bar — the refined consulting layout for weighted scorecards and ranked comparisons",
 		itemMin:   3,
@@ -643,6 +643,17 @@ var rules = slices.Concat(kpiNupRules(), []rule{
 		keywords:  []string{"ranked", "vendor", "opportunity", "driver", "scorecard", "ranking", "weighted", "rated", "rating", "scored", "bars"},
 		baseScore: 0.82,
 		rationale: "Horizontal bar comparison pattern with per-item insights, preferred over card-grid for ranked or weighted-scoring content",
+	},
+	{
+		// A share split that needs a label and a line of meaning per segment
+		// (10 / 20 / 70): below the pie and donut charts, which stay first for
+		// the bare question (go-slide-creator-kqxee).
+		pattern:   "horizontal-bar-with-callouts",
+		keywords:  []string{"share by segment", "share per segment", "split by segment"},
+		baseScore: 0.6,
+		rationale: "Bars sized by each segment's share, one labelled callout per bar, when every segment needs a line of meaning",
+		itemMin:   3,
+		itemMax:   8,
 	},
 
 	// Journey maturity model — N-stage horizontal maturity ladder with current-state marker

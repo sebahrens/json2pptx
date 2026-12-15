@@ -1,8 +1,8 @@
 # Semantic DeckSpec authoring
 
 Read to author or revise a DeckSpec. `list_slide_kinds` is the
-live catalogue (a line, required fields per kind); for a kind you
-use, `kinds:["<kind>"]` returns its full summary, typical fields and example,
+live catalogue; for a kind you use, `kinds:["<kind>"]` returns its summary,
+typical fields and example,
 `fields:["brief"]` its field signatures and text budgets (`"item_schema"`:
 canonical fields and descriptions, `aliases` named once;
 `"compositions"`: overrides and, with `template`, the layouts a kind
@@ -37,9 +37,9 @@ layout IDs in `meta.required_layouts` (not `recommend_visual`'s
 `required_layout`, a capability label). Check
 `explain_deck_spec.layout_coverage.{requested,assigned,missing}` and add a
 compatible *narrative* slide per missing layout, never an empty one. Template precedence is the same on every DeckSpec tool
-(validate, render, compile, explain; CLI `semantic … --template`): the
+(CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
-bound > archetype default. `template_path` + `base_dir` work on every tool here (CLI: `semantic … --template-path`). A `template` that differs from
+bound > archetype default. `template_path` + `base_dir` work on every tool here. A `template` that differs from
 `meta.template` replaces it for that call only (`warnings[]` says so);
 patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans without binding; validate /
@@ -75,8 +75,7 @@ blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included.
 An out-of-range visual degrades to bullets or
 another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
 each over-budget item with the budget in `remediation.primary.params`
-(`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY` advises; the visual stays. Shorten, split or change the count; never truncate facts. `explanation_summary.pattern` confirms the
-visual landed.
+(`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY` advises; the visual stays. Shorten, split or change the count; never truncate facts.
 
 Text budgets are live: `list_slide_kinds` `fields:["budgets"]` (or
 `["brief"]`) returns `budgets[]` (`field`, `max_chars`, `max_lines`, `min_items`,
@@ -91,11 +90,11 @@ numbers do not say:
 | Kind | Authoring consequence |
 |---|---|
 | `executive_summary` | 3–5 points `{lead, support}`; a plain string spans the width. Conclusion band: `bottom_line`. Over budget: bullets. |
-| `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. On the narrowest template six hold ~8 digits. |
+| `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. |
 | `chart_insight` | One implication: `insights[]` (1–6), `insight`, else `takeaway` (18pt so-what). Each series: one unquoted number per category (`CHART_*` findings). `chart.value_format` {style, decimals 0–3, input_scale}. `chart.data` takes `highlight`, `sort`, `orientation`, `data_labels`, `annotations` (`reference_line` {value, label}; callout `x`: category or 0-based index, else error); `regions` charts share order. `series[]` `type:"line"` adds a line on a rate axis (combo). |
 | `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns (or an unbalanced pair) are panels; 6–12 cards; beyond that, bullets. `pros`/`cons` draw ✓/✗. Two columns take `connectors: true` (a today → target badge per row), `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text), not both; panels ignore them. |
 | `table` | ≤6 headers × 9 body rows; `column_widths: [1, 3]` gives relative widths; `totals_row` is boolean; `highlight_rows` (index or cell text; `[]` none, unset: the row the title names), `**bold**` marks a span (also prose_2col, cards, bullets, takeaways); cell `bold: false` opts out. A row that cannot fit is `table_rows_truncated` (error): split at `split_at_row`. |
-| `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. 6 options need ~271pt. Never split: the verified cut is the remedy. |
+| `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. Never split: the verified cut is the remedy. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
 | `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No picture yet: `placeholder:photo` (`PLACEHOLDER_IMAGE`) or omit (`SEMANTIC_IMAGE_MISSING`); both block. |
@@ -118,9 +117,13 @@ numbers do not say:
 
 Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` 3–5 with support: rows/cards; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
-`maturity`, `issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Framework hosts:
+`maturity`, `issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Drawn:
+`maturity_stages` 3–6 `stages` `{label, metric?, description?, current?}`;
+`iceberg` 1–4 `visible`, 2–7 `hidden` `{label, detail?}`, `hidden_share`;
+`layer_flow` 2–5 `layers` `{label, rows:[{name?, text}] | text}`, `lead` `{label, items}`;
+`share_bars` 3–8 `bars` `{label, value, callout?}` (length = value). Framework hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
-`pyramid` (a long tier description sits beside its label). They refuse
+`pyramid`. They refuse
 text that cannot fit at the readable floor; `sources` permits 10pt appendix
 copy. `heatmap` takes `direction`, `highlight_rows`.
 
@@ -157,8 +160,7 @@ instead of `spec` (never both), with an optional ordered
 `patch:[{op, path, value | from}]` (`replace`, `add`, `remove`, `move`,
 `copy`; all apply or none). A slide is addressed by index or by its `id`
 (`/slides/s4/title`; a stored deck gives id-less slides `s1`, `s2`, …; CLI `semantic render` does too, recording `slide_ids` in
-`<deck>.pptx.authoring.json` unless `--no-manifest`, so `render-slide --slide-id s3`
-and `render-thumbnails --slides s4,0` work).
+`<deck>.pptx.authoring.json` unless `--no-manifest`, so `render-slide --slide-id s3` works).
 `changed_slides` lists the 0-based slides that LOOK different (on render, since
 the last), so re-render those; `slide_changes[]`
 classifies every affected slide (`edited | inserted | restyled | moved |
@@ -170,7 +172,7 @@ it was validated or rendered on), finds or replaces text
 (`find`, `replace`), restores a revision and its template (`restore: N`) and forks
 (`fork: true`). A whole spec sent again is the next revision of its
 `deck_id` when its title, template and slide `id`s match a stored deck
-(`fork: true`: new deck). Handles are process-local and expire after an hour; keep
+(`fork: true`: new deck). Handles are process-local, expire after an hour; keep
 the source spec. An explicit `output_filename` may overwrite an earlier file
 (check `overwrote`).
 

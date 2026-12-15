@@ -633,7 +633,7 @@ slides:
 | Exhibit + number + bullets proving one title | `regions` `main_left` (§1) |
 | KPI strip over the exhibit and its explanation | `regions` `main_top` ([segments](slide-estate-and-segments.md) §2) |
 | Picture beside the number and two lines | `regions` `main_right` with an `image` region ([segments](slide-estate-and-segments.md) §2) |
-| Ranked bars, each with its own insight | raw `horizontal-bar-with-callouts` ([catalog](layout-catalog.md) §3) |
+| Ranked bars, each with its own insight | `share_bars` = `horizontal-bar-with-callouts` ([catalog](layout-catalog.md) §3) |
 | A full-width visual (figure eight, two-row flow) with a band under it | raw vertical `compose` ([segments](slide-estate-and-segments.md) §3) |
 | Bridge / walk + its implication | `regions` `columns`, waterfall chart (§2) |
 | Series + saving + the table behind it | `regions` `main_left`, chart + stat + table (§3) |

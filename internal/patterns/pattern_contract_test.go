@@ -147,6 +147,8 @@ var pinnedPatternVersions = map[string]int{
 	"scqa-summary":                 1,
 	"sources-list":                 1,
 	"spectrum":                     1,
+	"iceberg":                      1,
+	"layer-flow":                   1,
 	"stakeholder-map":              1,
 	"stat-hero":                    1,
 	"state-shift-hub":              1,
