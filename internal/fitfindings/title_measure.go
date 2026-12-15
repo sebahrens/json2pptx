@@ -45,8 +45,21 @@ type TitleMeasurement struct {
 	// floor (it refuses the title); "" otherwise.
 	BrokenWord string
 
+	// Legacy marks a title with an authored font_size: it is fitted by shrinking
+	// alone (no wrap regime), so a warning reads as before.
+	Legacy bool
+
+	// Wrapped: the title overran its box and the wrap regime fitted it (a second
+	// line, a little growth, a smaller size to the 20pt floor): TITLE_OVERFLOW as
+	// an info, the title is autofixed (go-slide-creator-soiwq).
+	Wrapped bool
+	// Lines is how many lines the title sets on at the size it is written.
+	Lines int
+
 	input  generator.TitleFitInput
 	result textfit.FitResult
+	fit    generator.ContentTitleFit
+	room   int64
 }
 
 // renderedSizeHPt is the title size generation actually writes: the measured
@@ -62,7 +75,36 @@ func (m TitleMeasurement) RenderedSizeHPt(startHPt int) int {
 }
 
 // Flagged reports whether the title should be shortened.
-func (m TitleMeasurement) Flagged() bool { return m.OK && (m.Refuse || m.Overflow || m.Shrinks) }
+func (m TitleMeasurement) Flagged() bool { return m.OK && (m.Refuse || m.Overflow) }
+
+// measureContentTitle measures a content-slide title in the wrap regime: it is
+// flagged only when it overflows even wrapped at the 20pt floor.
+func measureContentTitle(in generator.TitleFitInput, ph *types.PlaceholderInfo, roomEMU int64) TitleMeasurement {
+	fit, err := generator.FitContentTitleInput(in, roomEMU)
+	if err != nil {
+		return TitleMeasurement{}
+	}
+	m := TitleMeasurement{
+		OK:       true,
+		Overflow: fit.Fit.Overflow,
+		Wrapped:  fit.Wrapped && !fit.Fit.Overflow,
+		Lines:    fit.Lines,
+		ScalePct: 100,
+		FontPt:   float64(ph.FontSize) / 100.0,
+		Chars:    len([]rune(in.Title)),
+		input:    in,
+		result:   fit.Fit,
+		fit:      fit,
+		room:     roomEMU,
+	}
+	if fit.Fit.FontScale > 0 {
+		m.ScalePct = fit.Fit.FontScale / 1000
+	}
+	if m.Overflow {
+		m.MaxChars = generator.MaxTitleCharsWrapped(in, roomEMU)
+	}
+	return m
+}
 
 // AuthoredTitlePlaceholder returns the title style generation will measure:
 // an explicit content font_size replaces the inherited template size, while
@@ -73,19 +115,29 @@ func AuthoredTitlePlaceholder(ph *types.PlaceholderInfo, content *deckinput.Cont
 	}
 	withSize := *ph
 	withSize.FontSize = int(*content.FontSize * 100)
+	withSize.AuthoredSize = true
 	return &withSize
 }
 
 // MeasureTitleInPlaceholder measures title text against a title placeholder's
 // resolved bounds and inherited style (size, caps, line spacing).
 func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTitle ...bool) TitleMeasurement {
+	return MeasureTitleWithRoom(text, ph, generator.DefaultTitleGrowRoomEMU(), len(sectionTitle) > 0 && sectionTitle[0])
+}
+
+// MeasureTitleWithRoom is MeasureTitleInPlaceholder for a content title whose
+// box may grow downward by roomEMU (generator.TitleGrowRoomEMU). A divider
+// title is measured against its 28pt floor and never wraps into the gap.
+func MeasureTitleWithRoom(text string, ph *types.PlaceholderInfo, roomEMU int64, isSection bool) TitleMeasurement {
 	if ph == nil || text == "" || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 || generator.HiddenTitlePlaceholder(ph) {
 		// A title placeholder off the slide is fitted to nothing
 		// (go-slide-creator-du959).
 		return TitleMeasurement{}
 	}
 	in := generator.TitleFitInputForPlaceholder(text, ph)
-	isSection := len(sectionTitle) > 0 && sectionTitle[0]
+	if !isSection && !ph.AuthoredSize {
+		return measureContentTitle(in, ph, roomEMU)
+	}
 	if isSection {
 		in.MinFontHPt = generator.SectionTitleMinHPt
 		if in.Style.SizeHPt < 3200 {
@@ -104,8 +156,8 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 		OK:         true,
 		Overflow:   res.Overflow,
 		Refuse:     isSection && (res.Overflow || res.LnSpcReduction > 0 || brokenWord != ""),
+		Legacy:     !isSection,
 		BrokenWord: brokenWord,
-		Shrinks:    !isSection && generator.TitleNeedsShortening(res, ph.FontSize),
 		ScalePct:   100,
 		FontPt:     float64(ph.FontSize) / 100.0,
 		Chars:      len([]rune(text)),
@@ -121,15 +173,6 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 			m.MaxChars = generator.MaxTitleCharsAtScale(in, minScalePct)
 		} else {
 			m.MaxChars = generator.MaxTitleCharsAtScale(in, generator.TitleComfortScalePct(ph.FontSize))
-			// The fit search steps its scale (…80%, 70%), so a title that
-			// fits at exactly the comfort scale (73% for 44pt) can report
-			// 70%. When the whole title fits at the comfort scale it is
-			// comfortable: "shorten to ≤ N chars" with N = its own length
-			// is not actionable.
-			if m.Shrinks && !m.Overflow && m.result.LnSpcReduction == 0 && m.MaxChars >= m.Chars {
-				m.Shrinks = false
-				m.MaxChars = 0
-			}
 		}
 	}
 	return m
@@ -143,52 +186,33 @@ func (m TitleMeasurement) Describe() string {
 	if m.Refuse {
 		return fmt.Sprintf("section title (%d chars) cannot fit its divider at the 28pt floor; shorten to about %d chars", m.Chars, m.MaxChars)
 	}
-	if m.Overflow {
-		return fmt.Sprintf("title (%d chars) does not fit its title placeholder even at the minimum autofit size (starting %.0fpt); shorten to ≤ %d chars",
-			m.Chars, m.FontPt, m.MaxChars)
+	if m.Legacy {
+		return fmt.Sprintf("title (%d chars) does not fit its title placeholder even at the minimum autofit size (starting %.0fpt); shorten to ≤ %d chars", m.Chars, m.FontPt, m.MaxChars)
 	}
-	return fmt.Sprintf("title (%d chars) only fits its title placeholder at %d%% of the starting %.0fpt size; shorten to ≤ %d chars",
-		m.Chars, m.ScalePct, m.FontPt, m.MaxChars)
+	return generator.NewWrappedTitleFinding("", m.input.Title, m.fit, "").Message
 }
 
-// FitFinding converts a flagged measurement into a fit-report finding:
-// TITLE_TRUNCATED for section-floor failure, TITLE_OVERFLOW for ordinary
-// overflow, or an escalated title_wraps for uncomfortable ordinary fit.
+// FitFinding converts a measurement into a fit-report finding: TITLE_TRUNCATED
+// for a divider that fails its 28pt floor, otherwise TITLE_OVERFLOW for a
+// content title the wrap regime had to fit (an info) or could not fit even at
+// the 20pt floor (a warning). Nothing for a title that sets as the template
+// drew it.
 func (m TitleMeasurement) FitFinding(path string) *patterns.FitFinding {
-	if !m.Flagged() {
-		return nil
-	}
-	if m.Refuse {
+	if m.OK && m.Refuse {
 		return generator.DetectSectionTitleFloor(path, m.input)
 	}
-	if m.Overflow {
+	if !m.OK || (!m.Overflow && !m.Wrapped) {
+		return nil
+	}
+	if m.Legacy {
 		f := generator.DetectTitleOverflow(path, m.input)
-		// One budget for one title: the shorten_title target is the length
-		// title_wraps accepts (the comfort scale), not the longest prefix that
-		// still fits at the autofit floor, which lands in title_wraps next
-		// (go-slide-creator-b6u59).
 		if f != nil && f.Fix != nil && m.MaxChars > 0 {
 			f.Fix.Params["max_chars"] = m.MaxChars
 		}
 		return f
 	}
-	return &patterns.FitFinding{
-		ValidationError: patterns.ValidationError{
-			Pattern: "placeholder",
-			Path:    path,
-			Code:    patterns.ErrCodeTitleWraps,
-			Message: m.Describe(),
-			Fix: &patterns.FixSuggestion{
-				Kind: "shorten_title",
-				Params: map[string]any{
-					"current_chars": m.Chars,
-					"max_chars":     m.MaxChars,
-					"fit_scale_pct": m.ScalePct,
-				},
-			},
-		},
-		Action: "shrink_or_split",
-	}
+	f := generator.NewWrappedTitleFinding(path, m.input.Title, m.fit, "")
+	return &f
 }
 
 // diagnostic is the validate-time form of the measured verdict: the very same
@@ -290,7 +314,7 @@ func CollectTitleFitFindings(input *deckinput.PresentationInput, layouts []types
 			}
 			path := slidepath.ContentIndex(si, ci)
 			effectivePh := AuthoredTitlePlaceholder(ph, content)
-			m := MeasureTitleInPlaceholder(title, effectivePh, slideinfer.IsSectionSlideInput(*slide, layouts))
+			m := MeasureTitleWithRoom(title, effectivePh, titleGrowRoomInLayout(predicted[si], ph), slideinfer.IsSectionSlideInput(*slide, layouts))
 			if m.OK {
 				measured[measuredTitleKey{slide: si, placeholder: content.PlaceholderID}] = true
 			}
@@ -336,4 +360,25 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 		FontSizeHPt: renderedHPt,
 		FontName:    ph.FontFamily,
 	})
+}
+
+// titleGrowRoomInLayout is how far the title placeholder ph of layout l may
+// grow downward: the same rule generation applies to the slide's shapes
+// (generator.TitleGrowRoomEMU) over the layout's content placeholders.
+func titleGrowRoomInLayout(l *types.LayoutMetadata, ph *types.PlaceholderInfo) int64 {
+	if l == nil || ph == nil {
+		return generator.DefaultTitleGrowRoomEMU()
+	}
+	var tops []int64
+	for i := range l.Placeholders {
+		o := &l.Placeholders[i]
+		if o.Type == types.PlaceholderTitle || o.Type == types.PlaceholderOther {
+			continue
+		}
+		b, t := o.Bounds, ph.Bounds
+		if b.Y >= t.Y && b.X < t.X+t.Width && b.X+b.Width > t.X {
+			tops = append(tops, b.Y)
+		}
+	}
+	return generator.TitleGrowRoomEMU(ph.Bounds.Y+ph.Bounds.Height, tops)
 }

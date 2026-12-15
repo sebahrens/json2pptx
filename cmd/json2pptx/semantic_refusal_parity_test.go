@@ -28,7 +28,9 @@ const archOnModernSpec = `{"meta":{"template":"modern","title":"Architecture val
 // the kind's native-bullets composition, is named beside it.
 var wantArchPatch = []any{map[string]any{"op": "remove", "path": "/slides/0/tiers/0/items/2"}}
 
-const wantArchAlternative = `set /slides/0/layout to "content"`
+// wantArchAlternative: the finding never advises the kind's plain text layout
+// (go-slide-creator-kkjeo); it names the cut it verified instead.
+const wantArchAlternative = "verified fix: removing /slides/0/tiers/0/items/2"
 
 func decodeSpecObject(t *testing.T, raw string) map[string]any {
 	t.Helper()
@@ -90,8 +92,8 @@ func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 	if patch := patchOf(t, found.NextToolCall); !reflect.DeepEqual(patch, wantArchPatch) {
 		t.Errorf("patch = %v, want %v", patch, wantArchPatch)
 	}
-	if !found.PatchVerified || !strings.Contains(found.Message, "verified fix") || !strings.Contains(found.Message, wantArchAlternative) {
-		t.Errorf("the patch is not marked verified, or the finding does not name the layout that keeps every word: verified=%v %s", found.PatchVerified, found.Message)
+	if !found.PatchVerified || !strings.Contains(found.Message, wantArchAlternative) || strings.Contains(found.Message, "layout to") {
+		t.Errorf("the patch is not marked verified, or the finding names no verified cut (or advises a layout switch): verified=%v %s", found.PatchVerified, found.Message)
 	}
 	if found.Remediation == nil || found.Remediation.Primary.Action != diagnostics.ActionApplyPatch {
 		t.Errorf("remediation = %+v, want apply_patch", found.Remediation)

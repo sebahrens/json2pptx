@@ -165,10 +165,15 @@ func (p *findingPolicy) recorded() []findingWaiver {
 }
 
 // fitFindingSeverity is the DeckSpec severity of a fit finding: error exactly
-// when the default quality gate blocks on it, info otherwise.
+// when the default quality gate blocks on it; a finding that warns without
+// blocking (a title that overflows even wrapped at the floor) is a warning;
+// info otherwise.
 func fitFindingSeverity(f patterns.FitFinding) (string, bool) {
 	if deterministic.BlocksGate(f, deterministic.DefaultQualityGateCriteria()) {
 		return string(diagnostics.SeverityError), true
+	}
+	if f.Code == patterns.ErrCodeTitleOverflow && f.Severity() == string(diagnostics.SeverityWarning) {
+		return string(diagnostics.SeverityWarning), false
 	}
 	return string(diagnostics.SeverityInfo), false
 }
@@ -211,7 +216,7 @@ func qualityGateDiagnostics(gate *deterministic.QualityGate, diags []semanticDia
 		// The evidence rides in Details for the validate envelope and in
 		// Evidence for the render verdict: both report the same facts.
 		evidence := gateReasonEvidence(r, counted)
-		d := diagnostics.Diagnostic{Code: codeQualityGate, Path: "slides", Message: msg, Severity: diagnostics.SeverityError, Details: evidence}
+		d := diagnostics.Diagnostic{Code: codeQualityGate, Path: "slides", Message: msg, Severity: diagnostics.SeverityWarning, Details: evidence}
 		sd := semanticDiagFromCompile(d)
 		sd.Evidence = evidence
 		out = append(out, sd)

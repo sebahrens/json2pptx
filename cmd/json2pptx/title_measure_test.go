@@ -127,8 +127,10 @@ func TestTitleChecksUnifiedOnMeasuredFit(t *testing.T) {
 	if v := check(vjwnShortTitle); v.validate || v.quality || v.fit {
 		t.Errorf("40-char title should pass all checks, got %+v", v)
 	}
-	if v := check(vjwnLongTitle); !v.validate || !v.quality || !v.fit {
-		t.Errorf("long title on modern-template should be flagged by all three, got %+v", v)
+	// The long title wraps and shrinks to fit: validate and the fit report say
+	// so (an info, autofixed), the score does not count it against the deck.
+	if v := check(vjwnLongTitle); !v.validate || v.quality || !v.fit {
+		t.Errorf("long title on modern-template should be reported by validate and fit, not scored, got %+v", v)
 	}
 }
 
@@ -239,7 +241,8 @@ func TestMeasuredTitleFindingsUseAuthoredContentIndex(t *testing.T) {
 func TestMeasureTitleFlaggedCarriesMaxChars(t *testing.T) {
 	a := loadTemplateAnalysis(t, "modern-template")
 	s := titleSlide(vjwnLongTitle)
-	m := measureTitleInPlaceholder(vjwnLongTitle, titlePlaceholderIn(layoutForSlideResolved(&s, a.Layouts), "title"))
+	overlong := strings.Repeat(vjwnLongTitle+" ", 4)
+	m := measureTitleInPlaceholder(overlong, titlePlaceholderIn(layoutForSlideResolved(&s, a.Layouts), "title"))
 	if !m.Flagged() {
 		t.Fatalf("expected flagged measurement, got %+v", m)
 	}

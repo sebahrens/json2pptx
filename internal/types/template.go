@@ -580,6 +580,9 @@ type PlaceholderInfo struct {
 	Index    int             // Placeholder index for population
 	Bounds   BoundingBox     // Position and size in EMUs
 	MaxChars int             // Estimated character capacity
+	// AuthoredSize marks a copy whose FontSize the author set (content font_size):
+	// title fitting leaves such a title to the legacy shrink-only fit.
+	AuthoredSize bool
 
 	// Font properties (resolved from placeholder, layout, master, or theme)
 	FontFamily string // Font family name (e.g., "Arial", "Calibri")

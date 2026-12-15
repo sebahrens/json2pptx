@@ -435,7 +435,9 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 		case "refuse":
 			p0++
 		case "shrink_or_split":
-			p1++
+			if f.Code != patterns.ErrCodeTitleOverflow {
+				p1++
+			}
 		}
 		if IsSubstantiveReview(f) {
 			substantiveReviews++
@@ -653,6 +655,9 @@ func advisoryOnlySingleSlide(ds *DeckScore, findings []patterns.FitFinding, crit
 // criteria (score floor, action-title share, composition floor, problem-slide
 // share) have no single finding behind them and stay with the gate's reasons.
 func BlocksGate(f patterns.FitFinding, criteria QualityGateCriteria) bool {
+	if f.Code == patterns.ErrCodeTitleOverflow {
+		return false // a title wraps and shrinks; one that overflows even so is a warning
+	}
 	switch f.Action {
 	case "refuse":
 		return criteria.MaxP0Findings <= 0
@@ -695,6 +700,12 @@ func BlockingProfile(code, declaredAction string) (blocks, when string) {
 	case "SEMANTIC_FIELD_TYPE":
 		return BlocksSometimes, "Blocks (severity error) when the kind's own check rejects the value, and under strict validation; the generic notice that a wrong-typed field is dropped is a warning."
 	}
+	if code == patterns.ErrCodeTitleOverflow {
+		return BlocksNever, "Never blocks. An info (autofixed) when the title wrapped and shrank to fit; a warning when it overflows even at the 20pt floor. The title is still drawn in full."
+	}
+	if code == patterns.ErrCodeQualityGate {
+		return BlocksNever, "Advisory: a warning that keeps the 0-100 score and names the findings counted; it never blocks validate, render or publication."
+	}
 	switch declaredAction {
 	case "refuse", "shrink_or_split":
 		return BlocksAlways, "Always blocks: reported with severity error and blocking:true."
@@ -720,7 +731,7 @@ func BlockingProfile(code, declaredAction string) (blocks, when string) {
 	if substantiveReviewWeight[code] > 0 {
 		return BlocksSometimes, "Blocks (severity error) when emitted with action review, shrink_or_split or refuse; an instance emitted as info is an advisory."
 	}
-	return BlocksNever, "Advisory: never blocks by itself. Review-level advisories cost score points; a deck whose score or share of affected slides fails the gate reports one QUALITY_GATE error naming them."
+	return BlocksNever, "Advisory: never blocks by itself. Review-level advisories cost score points; a deck whose score or share of affected slides fails the gate reports one QUALITY_GATE warning naming them."
 }
 
 // AggregateGateReasons returns the gate reasons that no single finding

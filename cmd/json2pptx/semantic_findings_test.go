@@ -981,7 +981,7 @@ func TestDescribeFindingStatesBlockingProfile(t *testing.T) {
 		"CLOSING_WITHOUT_NEXT_STEPS": "sometimes",
 		"TEXT_BELOW_READABLE_MIN":    "sometimes",
 		"BODY_TOO_LONG":              "sometimes",
-		"QUALITY_GATE":               "always",
+		"QUALITY_GATE":               "never",
 		"SLIDE_UNDERUSED":            "never",
 		"TITLE_NOT_ACTION":           "sometimes",
 	}

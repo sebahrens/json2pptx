@@ -1,0 +1,409 @@
+package generator
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/template"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
+)
+
+// Content titles wrap, they never block (go-slide-creator-soiwq).
+//
+// A content-slide title that overruns its template's title box takes, in this
+// order: a second line, a few points of height downward into the gap the
+// content zone leaves under the title, then a smaller type size, down to a
+// 20pt floor. Every content title in the deck then shares the smallest size any
+// of them needed (equalizeContentTitles), so the headlines read as one system.
+// Only a title that overflows even at the floor is reported, as a warning; the
+// text is still drawn in full.
+//
+// Generation and the validate-time measurement (fitfindings.TitleMeasurement)
+// both call FitContentTitle, so the finding a title gets is the fit it is
+// written with.
+
+const (
+	// TitleWrapFloorHPt is the smallest size a content title is set at: 20pt,
+	// the readable floor for titles in the default viewing mode.
+	TitleWrapFloorHPt = 2000
+	// titleChromeGapPt mirrors gridgeom.GridChromeGapPt (generator cannot import
+	// it): the gap a drawn content zone leaves under the title box.
+	titleChromeGapPt = 9.0
+	// titleGrowReservePt is the part of that gap a grown title box leaves clear.
+	titleGrowReservePt = 3.0
+)
+
+// TitleGrowRoomEMU is how far a title box may grow downward: the gap the
+// content zone leaves under it (9pt, or less where a content placeholder starts
+// closer), minus a small reserve. topsBelowEMU holds the top edge of every
+// content placeholder that overlaps the title horizontally and starts at or
+// below the title's own top; one starting inside the title box leaves no room.
+func TitleGrowRoomEMU(titleBottomEMU int64, topsBelowEMU []int64) int64 {
+	gap := int64(titleChromeGapPt * types.EMUPerPoint)
+	for _, top := range topsBelowEMU {
+		if d := top - titleBottomEMU; d < gap {
+			gap = d
+		}
+	}
+	room := gap - int64(titleGrowReservePt*types.EMUPerPoint)
+	return max(room, 0)
+}
+
+// ContentTitleFit is the verdict for one content title.
+type ContentTitleFit struct {
+	// Fit is the autofit result the title is written with: FontScale in
+	// thousandths of a percent (0 = the template size), Overflow when it does not
+	// fit even at the floor.
+	Fit textfit.FitResult
+	// Params are the params Fit was measured with (the wrap params when the title
+	// needed them).
+	Params textfit.Params
+	// GrowEMU is how much taller than the template's box the title box is drawn.
+	GrowEMU int64
+	// Wrapped is true when the single-box fit would have flagged the title (it
+	// overflowed or fell below the comfort size) and the wrap regime fitted it:
+	// the title is autofixed.
+	Wrapped bool
+	// Lines is the number of lines the title sets on at the size it is written.
+	Lines int
+}
+
+// titleWrapParams is p in the wrap regime: real placeholder insets, the box
+// extended by room, and the 20pt floor in place of the comfort size.
+func titleWrapParams(p textfit.Params, roomEMU int64) textfit.Params {
+	p.PlaceholderInsets = true
+	p.HeightEMU += roomEMU
+	p.MinFontScalePct = 100
+	if p.FontSizeHPt > TitleWrapFloorHPt {
+		p.MinFontScalePct = int(math.Ceil(float64(TitleWrapFloorHPt) / float64(p.FontSizeHPt) * 100))
+	}
+	return p
+}
+
+// FitContentTitle fits a content title. A title the single-box fit leaves
+// comfortable keeps exactly that fit, so every title that reads well today is
+// untouched. Otherwise the wrap regime applies: the largest size, down to the
+// floor, at which the title sets in the box plus roomEMU of growth, without
+// squeezing the leading.
+func FitContentTitle(p textfit.Params, roomEMU int64) (ContentTitleFit, error) {
+	orig, err := textfit.Calculate(p)
+	if err != nil {
+		return ContentTitleFit{}, err
+	}
+	if !orig.Overflow && !TitleNeedsShortening(orig, p.FontSizeHPt) {
+		return ContentTitleFit{Fit: orig, Params: p, Lines: titleLines(p, orig)}, nil
+	}
+	return fitContentTitleWrapped(p, roomEMU)
+}
+
+// fitContentTitleWrapped is the wrap regime of FitContentTitle.
+func fitContentTitleWrapped(p textfit.Params, roomEMU int64) (ContentTitleFit, error) {
+	w := titleWrapParams(p, roomEMU)
+	res, err := textfit.Calculate(w)
+	if err != nil {
+		return ContentTitleFit{}, err
+	}
+	if res.LnSpcReduction > 0 {
+		res.Overflow = true // a title squeezed into its lines is not a fit
+	}
+	fit := ContentTitleFit{Fit: res, Params: w, Wrapped: true}
+	if res.Overflow {
+		fit.GrowEMU = roomEMU
+	} else {
+		fit.GrowEMU = titleGrowNeededEMU(w, p.HeightEMU, roomEMU, scaleHPt(w.FontSizeHPt, res.FontScale))
+	}
+	fit.Lines = titleLines(w, res)
+	return fit, nil
+}
+
+// titleGrowNeededEMU is the height the title box must gain to hold the title at
+// sizeHPt (0 = the params' own size), within roomEMU.
+func titleGrowNeededEMU(p textfit.Params, boxHeightEMU, roomEMU int64, sizeHPt int) int64 {
+	if sizeHPt > 0 {
+		p.FontSizeHPt = sizeHPt
+	}
+	h, err := textfit.MeasureHeight(p)
+	if err != nil || h <= 0 {
+		return 0
+	}
+	vInsets := int64(2 * 45720)
+	if in := p.InsetsEMU; in != nil {
+		vInsets = in[1] + in[3]
+	}
+	return min(max(h+vInsets-boxHeightEMU, 0), roomEMU)
+}
+
+// titleLines is how many lines the title sets on at the size res fits it to.
+func titleLines(p textfit.Params, res textfit.FitResult) int {
+	if len(p.Paragraphs) == 0 {
+		return 0
+	}
+	hpt := p.FontSizeHPt
+	if res.FontScale > 0 {
+		hpt = scaleHPt(hpt, res.FontScale)
+	}
+	m, err := textfit.MeasureRun(p.Paragraphs[0], p.FontName, float64(hpt)/100, p.WidthEMU, 0)
+	if err != nil {
+		return 0
+	}
+	return m.Lines
+}
+
+// MaxTitleCharsWrapped is the longest word-prefix of the title that still fits
+// in the wrap regime: the shorten_title target for a title that overflows even
+// at the floor.
+func MaxTitleCharsWrapped(in TitleFitInput, roomEMU int64) int {
+	w := titleWrapParams(titleFitParams(in), roomEMU)
+	return longestFittingPrefix(w, func(r textfit.FitResult) bool {
+		return !r.Overflow && r.LnSpcReduction == 0
+	})
+}
+
+// contentTitleRecord is one fitted content title, kept so every title in the
+// deck can be set at the same size once all are fitted.
+type contentTitleRecord struct {
+	slideNum int
+	shapeID  uint32
+	sizeHPt  int
+	boxCY    int64 // the template box height, before any growth
+	room     int64
+	used     textfit.Params
+	wrapped  bool
+	overflow bool
+	cfg      autofitConfig
+}
+
+// contentTitleWrapConfig is the wrap-regime configuration of the content title
+// item is written to, or nil when the title is not a content-slide title: a
+// cover, divider or closing title, a title with an authored size, a text that
+// is not a title, or a layout the template tags as one of those.
+func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *shapeXML, item ContentItem, layoutID string, slideIndex int) *contentTitleCfg {
+	ph := shape.NonVisualProperties.NvPr.Placeholder
+	t := shape.ShapeProperties.Transform
+	if item.Type != ContentText || item.FontSize > 0 || ph == nil || ph.Type != "title" || t == nil || t.Extent.CY <= 0 || hiddenTitleShape(shape) {
+		return nil
+	}
+	if !ContentTitleLayoutEligible(template.EffectiveCanonicalType(ctx.profile.Layout(layoutID))) {
+		return nil
+	}
+	var tops []int64
+	for i := range slide.CommonSlideData.ShapeTree.Shapes {
+		other := &slide.CommonSlideData.ShapeTree.Shapes[i]
+		o := other.ShapeProperties.Transform
+		op := other.NonVisualProperties.NvPr.Placeholder
+		if other == shape || o == nil || op == nil || isTitleShape(other) {
+			continue
+		}
+		switch op.Type {
+		case "ftr", "dt", "sldNum":
+			continue
+		}
+		if o.Offset.Y >= t.Offset.Y && o.Offset.X < t.Offset.X+t.Extent.CX && o.Offset.X+o.Extent.CX > t.Offset.X {
+			tops = append(tops, o.Offset.Y)
+		}
+	}
+	return &contentTitleCfg{
+		roomEMU:  TitleGrowRoomEMU(t.Offset.Y+t.Extent.CY, tops),
+		record:   ctx.recordContentTitle,
+		shapeID:  shape.NonVisualProperties.ConnectionNonVisual.ID,
+		slideNum: ctx.calculateStartingSlideNum() + slideIndex,
+	}
+}
+
+// recordContentTitle remembers a fitted content title for equalizeContentTitles.
+func (ctx *singlePassContext) recordContentTitle(rec contentTitleRecord) {
+	ctx.contentTitles = append(ctx.contentTitles, rec)
+}
+
+// equalizeContentTitles sets every content title at the smallest size any of
+// them was fitted to, when at least one title needed the wrap regime, and then
+// balances the lines of each at its final size. Titles that fitted comfortably in
+// a deck where none wrapped keep their own sizes.
+func (ctx *singlePassContext) equalizeContentTitles() {
+	engaged := false
+	deck := math.MaxInt
+	for _, r := range ctx.contentTitles {
+		engaged = engaged || r.wrapped
+		deck = min(deck, r.sizeHPt)
+	}
+	for _, r := range ctx.contentTitles {
+		shape := ctx.contentTitleShape(r)
+		if shape == nil {
+			continue
+		}
+		size := r.sizeHPt
+		if engaged && deck < size {
+			size = deck
+			setTitleRunSizes(shape, size)
+			if t := shape.ShapeProperties.Transform; t != nil {
+				t.Extent.CY = r.boxCY + titleGrowNeededEMU(r.used, r.boxCY, r.room, size)
+			}
+		}
+		p := r.used
+		p.FontSizeHPt = size
+		cfg := r.cfg
+		balanceTitleLines(shape, p, textfit.FitResult{Overflow: r.overflow}, &cfg)
+	}
+}
+
+// contentTitleShape finds the title shape a record stands for.
+func (ctx *singlePassContext) contentTitleShape(r contentTitleRecord) *shapeXML {
+	slide := ctx.templateSlideData[r.slideNum]
+	if slide == nil {
+		return nil
+	}
+	for i := range slide.CommonSlideData.ShapeTree.Shapes {
+		shape := &slide.CommonSlideData.ShapeTree.Shapes[i]
+		if shape.NonVisualProperties.ConnectionNonVisual.ID == r.shapeID && isTitleShape(shape) {
+			return shape
+		}
+	}
+	return nil
+}
+
+// setTitleRunSizes writes one size on every run of a title.
+func setTitleRunSizes(shape *shapeXML, hpt int) {
+	if shape.TextBody == nil {
+		return
+	}
+	sz := strconv.Itoa(hpt)
+	for i := range shape.TextBody.Paragraphs {
+		para := &shape.TextBody.Paragraphs[i]
+		for j := range para.Runs {
+			run := &para.Runs[j]
+			if run.RunProperties == nil {
+				run.RunProperties = &runPropertiesXML{Lang: "en-US"}
+			} else {
+				rp := *run.RunProperties // copy: rPr pointers may be shared
+				run.RunProperties = &rp
+			}
+			run.RunProperties.FontSize = sz
+		}
+	}
+}
+
+// fitContentTitleShape fits a content title in the wrap regime and bakes the
+// result. It reports false when the title could not be measured, so the caller
+// falls back to the single-box fit.
+func fitContentTitleShape(shape *shapeXML, params textfit.Params, texts []string, cfg *autofitConfig) bool {
+	cc := cfg.contentTitle
+	fit, err := FitContentTitle(params, cc.roomEMU)
+	if err != nil {
+		return false
+	}
+	result, brokenWord := capScaleForLongestWord(shape, fit.Params, fit.Fit, cfg)
+	if (result.Overflow || brokenWord != "") && !fit.Wrapped {
+		// A word wider than the comfort size allows needs the full wrap regime.
+		if fit, err = fitContentTitleWrapped(params, cc.roomEMU); err != nil {
+			return false
+		}
+		result, brokenWord = capScaleForLongestWord(shape, fit.Params, fit.Fit, cfg)
+	}
+	fit.Fit = result
+	if cfg.findings != nil && fit.Wrapped {
+		*cfg.findings = append(*cfg.findings, NewWrappedTitleFinding(cfg.findingPath, strings.Join(texts, " "), fit, brokenWord))
+	}
+	bp := shape.TextBody.BodyProperties
+	bakeTitleFit(shape, fit.Params, result)
+	growTitleBox(shape, fit.GrowEMU)
+	emitReadabilityFinding(cfg, shape, fit.Params, result, len(shape.TextBody.Paragraphs))
+	bp.Inner += `<a:normAutofit/>`
+
+	sizeHPt := fit.Params.FontSizeHPt
+	if result.FontScale > 0 {
+		sizeHPt = scaleHPt(sizeHPt, result.FontScale)
+	}
+	boxCY := int64(0)
+	if t := shape.ShapeProperties.Transform; t != nil {
+		boxCY = t.Extent.CY - fit.GrowEMU
+	}
+	cc.record(contentTitleRecord{
+		slideNum: cc.slideNum, shapeID: cc.shapeID, sizeHPt: sizeHPt, boxCY: boxCY, room: cc.roomEMU,
+		used: fit.Params, wrapped: fit.Wrapped, overflow: result.Overflow, cfg: *cfg,
+	})
+	return true
+}
+
+// NewWrappedTitleFinding is the TITLE_OVERFLOW finding of a title the single-box
+// fit flagged: an info when the wrap regime fitted it (autofixed), a warning when
+// even the floor overflows or a word is wider than the box. The warning's fix
+// shortens the title; it never recommends another kind.
+func NewWrappedTitleFinding(path, title string, fit ContentTitleFit, brokenWord string) patterns.FitFinding {
+	p := fit.Params
+	startPt := float64(p.FontSizeHPt) / 100
+	sizePt := startPt
+	if fit.Fit.FontScale > 0 {
+		sizePt = float64(scaleHPt(p.FontSizeHPt, fit.Fit.FontScale)) / 100
+	}
+	current := len([]rune(title))
+	f := patterns.FitFinding{
+		ValidationError: patterns.ValidationError{
+			Pattern: "placeholder",
+			Path:    path,
+			Code:    patterns.ErrCodeTitleOverflow,
+		},
+		Action:  "info",
+		Allowed: &patterns.Extent{WidthEMU: p.WidthEMU, HeightEMU: p.HeightEMU},
+	}
+	if !fit.Fit.Overflow && brokenWord == "" {
+		f.Message = fmt.Sprintf("title (%d chars) was autofixed: it wraps to %d lines at %gpt (template size %gpt) and shares that size with the deck's other content titles",
+			current, fit.Lines, sizePt, startPt)
+		return f
+	}
+	maxChars := longestFittingPrefix(p, func(r textfit.FitResult) bool { return !r.Overflow && r.LnSpcReduction == 0 })
+	f.Action = "shrink_or_split"
+	f.Message = fmt.Sprintf("title (%d chars) does not fit its %.1f\"x%.1f\" title placeholder even wrapped at the %gpt floor (template size %gpt); it is still drawn in full, shorten it to about %d chars",
+		current, float64(p.WidthEMU)/types.EMUPerInch, float64(p.HeightEMU)/types.EMUPerInch, math.Min(sizePt, TitleWrapFloorHPt/100), startPt, maxChars)
+	if brokenWord != "" {
+		f.Message = fmt.Sprintf("title word %q is wider than its title placeholder at the %.0fpt floor; use a shorter word", brokenWord, float64(TitleWrapFloorHPt)/100)
+	}
+	f.Fix = &patterns.FixSuggestion{Kind: "shorten_title", Params: map[string]any{
+		"current_chars": current, "max_chars": maxChars, "font_pt": startPt, "min_font_pt": float64(TitleWrapFloorHPt) / 100,
+	}}
+	return f
+}
+
+// growTitleBox draws the title box growEMU taller than the template's.
+func growTitleBox(shape *shapeXML, growEMU int64) {
+	if t := shape.ShapeProperties.Transform; t != nil && growEMU > 0 {
+		t.Extent.CY += growEMU
+	}
+}
+
+// FitContentTitleInput fits a content title measured as in against a box,
+// as the validate-time preflight does: the single-box params of in, then the
+// wrap regime with roomEMU of downward growth.
+func FitContentTitleInput(in TitleFitInput, roomEMU int64) (ContentTitleFit, error) {
+	if in.Title == "" || in.WidthEMU <= 0 || in.HeightEMU <= 0 {
+		return ContentTitleFit{}, nil
+	}
+	return FitContentTitle(titleFitParams(in), roomEMU)
+}
+
+// DefaultTitleGrowRoomEMU is the growth room of a title with no content
+// placeholder beneath it: what a drawn content zone leaves.
+func DefaultTitleGrowRoomEMU() int64 { return TitleGrowRoomEMU(0, nil) }
+
+// ContentTitleLayoutEligible reports whether a layout of the given canonical
+// type carries content-slide titles: not a cover, divider, closing or blank.
+func ContentTitleLayoutEligible(ct types.CanonicalLayoutType) bool {
+	switch ct {
+	case types.CanonicalLayoutTitleSlide, types.CanonicalLayoutSectionDivider, types.CanonicalLayoutClosing, types.CanonicalLayoutBlank:
+		return false
+	}
+	return true
+}
+
+// contentTitleWrapOptions is the autofit option that puts a content title in
+// the wrap regime, or nothing when the title is out of it.
+func (ctx *singlePassContext) contentTitleWrapOptions(slide *slideXML, shape *shapeXML, item ContentItem, layoutID string, slideIndex int) []autofitOption {
+	cc := ctx.contentTitleWrapConfig(slide, shape, item, layoutID, slideIndex)
+	if cc == nil {
+		return nil
+	}
+	return []autofitOption{withContentTitleWrap(cc)}
+}

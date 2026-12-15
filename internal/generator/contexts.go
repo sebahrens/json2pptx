@@ -53,6 +53,7 @@ type SlideContext struct {
 	slideWidth              int64                               // Slide width in EMU (from presentation.xml <p:sldSz>)
 	slideHeight             int64                               // Slide height in EMU (from presentation.xml <p:sldSz>)
 	templateSlideData       map[int]*slideXML                   // existing slides that might need modification
+	contentTitles           []contentTitleRecord                // fitted content titles, equalized after the last slide (title_wrap.go)
 	newSlideData            map[int][]byte                      // newly created slides
 	slideSpecs              []SlideSpec                         // specs for new slides
 	slideContentMap         map[int]SlideSpec                   // slideNum -> content

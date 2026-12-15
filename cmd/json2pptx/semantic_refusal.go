@@ -66,7 +66,7 @@ func semanticRefusalDiagnostic(cr *semantic.CompileResult, err error) *semanticD
 	if d.RecommendedEdit == nil {
 		d.RecommendedEdit = &semantic.SemanticEdit{
 			Kind: semantic.EditShortenText,
-			Hint: "Preserve the meaning at a readable size: shorten this field, move detail to another slide, or switch the slide to a composition with more room (list_slide_kinds lists each kind's compositions).",
+			Hint: "Preserve the meaning at a readable size: shorten this field, move detail to another slide, or choose another composition of this kind with more room (list_slide_kinds lists each kind's compositions).",
 		}
 	}
 	if evidence.MinPt > 0 {
@@ -81,7 +81,6 @@ func semanticRefusalDiagnostic(cr *semantic.CompileResult, err error) *semanticD
 		edit.Params = params
 		d.RecommendedEdit = &edit
 	}
-	d.fallbackPatch = compositionSwitchPatch(ir, rawIdx, slideSemanticPath(sm, rawIdx))
 	return &d
 }
 
@@ -133,7 +132,7 @@ func evidenceText(text string) string {
 // the same evidence and fallback a render refusal carries: measured against
 // allowed size, and the composition switch to suggest when the authored field
 // is a list no single rewrite can fix.
-func decorateReadabilityRefusal(d *diagnostics.Diagnostic, ir *semantic.DeckIR, sm *semantic.SourceMap, f patterns.FitFinding) {
+func decorateReadabilityRefusal(d *diagnostics.Diagnostic, ir *semantic.DeckIR, f patterns.FitFinding) {
 	if ir == nil || f.Code != patterns.ErrCodeTextBelowReadableMin || f.Action != "refuse" {
 		return
 	}
@@ -160,9 +159,6 @@ func decorateReadabilityRefusal(d *diagnostics.Diagnostic, ir *semantic.DeckIR, 
 				d.Details[editPathDetail] = field
 			}
 		}
-	}
-	if patch := compositionSwitchPatch(ir, rawIdx, slideSemanticPath(sm, rawIdx)); patch != nil {
-		d.Details[compositionPatchDetail] = patch
 	}
 }
 
@@ -199,26 +195,6 @@ func slideSemanticPath(sm *semantic.SourceMap, rawIdx int) string {
 		return ""
 	}
 	return sm.SlidePath(rawIdx)
-}
-
-// compositionSwitchPatch returns the DeckSpec patch that moves slide rawIdx
-// off its generated pattern onto the kind's native-layout alternative, which
-// lays the same source out as template text instead of fixed grid cells. It
-// is the source-preserving fallback when the refused text lives in a list and
-// no single field can be rewritten. nil when the kind offers no such layout.
-func compositionSwitchPatch(ir *semantic.DeckIR, rawIdx int, slidePath string) []any {
-	if ir == nil || rawIdx < 0 || rawIdx >= len(ir.Slides) || slidePath == "" {
-		return nil
-	}
-	layout := semantic.NativeLayoutAlternative(ir.Slides[rawIdx])
-	if layout == "" {
-		return nil
-	}
-	pointer, ok := semanticPointer(slidePath)
-	if !ok {
-		return nil
-	}
-	return []any{map[string]any{"op": "add", "path": pointer + "/layout", "value": layout}}
 }
 
 // minTextMatchRunes is the shortest authored string matched by containment;

@@ -35,13 +35,21 @@ func rawCompletionStatus(fit []patterns.FitFinding, slideCount int, outputFindin
 	reasons := blockingDiagnosticReasons(diags)
 	gatePassed := len(reasons) == 0
 	gate := deterministic.EvaluateQualityGate(deterministic.ScoreFromFindings(fit, slideCount), fit, deterministic.DefaultQualityGateCriteria())
-	if gate == nil || !gate.Passed {
+	// The 0-100 gate is advisory (go-slide-creator-kkjeo): its aggregate
+	// criteria (score floor, problem-slide share, composition) are reported in
+	// the response and never withhold deterministic_ready; a criterion that
+	// traces to a finding (a refusal, a missing takeaway) still does.
+	if gate == nil {
 		gatePassed = false
-		if gate == nil || len(gate.Reasons) == 0 {
-			reasons = append(reasons, "quality gate: failed")
+		reasons = append(reasons, "quality gate: failed")
+	} else if !gate.Passed {
+		advisory := map[string]bool{}
+		for _, r := range deterministic.AggregateGateReasons(gate) {
+			advisory[r] = true
 		}
-		if gate != nil {
-			for _, r := range gate.Reasons {
+		for _, r := range gate.Reasons {
+			if !advisory[r] {
+				gatePassed = false
 				reasons = append(reasons, "quality gate: "+r)
 			}
 		}
