@@ -15,8 +15,10 @@ import (
 // A weak author never takes the SEMANTIC_SPLIT_AVAILABLE patch (the finding
 // was raised for 16 decks and acted on rarely), so the compiler applies the
 // ones that cannot lose anything: a table of up to three rows, or one to three
-// KPIs, under a takeaway that is a paragraph becomes the regions slide the
-// finding offers, the exhibit on the wide side and the paragraph beside it. The
+// KPIs, under a takeaway that is a paragraph too long for the side panel
+// (BesideMaxChars; a shorter one is drawn in the panel, which reads better
+// than a sentence in a text region) becomes the regions slide the finding
+// offers, the exhibit on the wide side and the paragraph beside it. The
 // slide keeps its place in the deck, so every path an author knows still
 // points at it. The compile reports it as an info finding that says what was
 // done and how to opt out: takeaway_placement "band" keeps the slide as
@@ -117,6 +119,13 @@ func autoSplitFor(slide SlideSpec) *splitUpgrade {
 		if !known[k] {
 			return nil
 		}
+	}
+	// A takeaway the side panel holds is better placed there than in a text
+	// region: a lead and its points beside the exhibit read as a designed
+	// panel, a sentence in a region leaves the slide half empty. The split
+	// is for the paragraph the panel cannot hold.
+	if placement, _ := TakeawayPlacement(slide); placement == slides.PlacementBeside {
+		return nil
 	}
 	var up *splitUpgrade
 	switch slide.Kind {

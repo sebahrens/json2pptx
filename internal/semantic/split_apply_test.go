@@ -12,7 +12,9 @@ import (
 // reported as an info finding that says how to opt out
 // (go-slide-creator-gh5tj).
 
-const splitProse = "Harbour loses a third more than the peer median, and the gap has widened every year since 2023 because of control gaps."
+const splitProse = "Harbour loses a third more than the peer median, and the gap has widened every year since 2023 because of control gaps. " +
+	"The shortfall comes from three places: self-assessed controls that nobody tests, incident reporting that stops at the business unit, and an owner list that no one has reconciled since the last reorganisation. " +
+	"Closing the first two would recover most of the gap within a year."
 
 func splitTable(overlay map[string]any) SlideSpec {
 	body := map[string]any{
@@ -30,9 +32,11 @@ func splitTable(overlay map[string]any) SlideSpec {
 
 func splitKPIs(overlay map[string]any) SlideSpec {
 	body := map[string]any{
-		"title":    "Q4 at a glance",
-		"kpis":     []any{map[string]any{"value": "$48M", "label": "Annual revenue", "delta": "+41%"}},
-		"takeaway": "Revenue grew 41% to $48M against a 30% plan, driven by enterprise bookings and the EMEA launch in Q3.",
+		"title": "Q4 at a glance",
+		"kpis":  []any{map[string]any{"value": "$48M", "label": "Annual revenue", "delta": "+41%"}},
+		"takeaway": "Revenue grew 41% to $48M against a 30% plan, driven by enterprise bookings and the EMEA launch in Q3. " +
+			"Net retention held at 118% and the pipeline for Q1 is already 2.4 times the target, so the plan for next year is a conservative one. " +
+			"The one soft spot is the mid-market segment, where win rates fell for the second quarter running.",
 	}
 	for k, v := range overlay {
 		body[k] = v
