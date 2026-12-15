@@ -30,10 +30,18 @@ func TestPhaseRoadmapDerivesDeadlineMilestone(t *testing.T) {
 		{Name: "Build", DateLabel: "Q2", Description: "Go-live before the 1 October freeze"},
 		{Name: "Run", DateLabel: "Q3", Description: "Full run-rate"},
 	}}
-	got := withDerivedDeadlineMilestones(vals)
+	got, ends := withDerivedDeadlineMilestones(vals)
 	if got == vals || got.Phases[1].Milestone != "1 October freeze" {
 		t.Fatalf("milestone not derived on the naming phase: %+v", got.Phases)
 	}
+	if !ends[1] {
+		t.Error("a date the phase works toward is not anchored at its end")
+	}
+	vals.Phases[1].Description = "Run after the 1 October freeze"
+	if _, ends := withDerivedDeadlineMilestones(vals); ends[1] {
+		t.Error("a date the phase follows is anchored at its end")
+	}
+	vals.Phases[1].Description = "Go-live before the 1 October freeze"
 	if vals.Phases[1].Milestone != "" {
 		t.Error("the caller's values were edited in place")
 	}
@@ -41,7 +49,7 @@ func TestPhaseRoadmapDerivesDeadlineMilestone(t *testing.T) {
 		t.Error("a phase that names no date got a mark")
 	}
 	vals.Phases[0].Milestone = "Kick-off"
-	if withDerivedDeadlineMilestones(vals) != vals {
+	if again, _ := withDerivedDeadlineMilestones(vals); again != vals {
 		t.Error("an authored milestone did not win")
 	}
 }

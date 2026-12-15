@@ -39,3 +39,11 @@ func deadlineMarkLabel(text string) (string, bool) {
 	}
 	return "", false
 }
+
+// markAfterRE is "after the 1 October freeze": the text follows the date
+// rather than working toward it.
+var markAfterRE = regexp.MustCompile(`(?i)\bafter\b[^.;,]{0,25}(?:` + markDate + `|` + markWord + `)`)
+
+// deadlineMarkAfter reports whether the text places itself after the date it
+// names, so its mark belongs at the start of the phase, not the end.
+func deadlineMarkAfter(text string) bool { return markAfterRE.MatchString(text) }

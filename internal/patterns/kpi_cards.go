@@ -6,8 +6,8 @@ import "math"
 // whole exhibit. Each card carries the zone: it is as tall as the content area
 // allows (up to a portrait card). The value, its caption and the delta /
 // comparator chip under it are one group centred on the card, so the card does
-// not float its text over empty slab. Peers share one top inset, so the values
-// keep one baseline, and the chips share one baseline under the tallest caption.
+// not float its text over empty slab. The chips share one baseline under the
+// tallest caption; a card with no chip centres its own value and caption.
 const (
 	// kpiCardsAreaFrac is the share of the content area a card takes.
 	kpiCardsAreaFrac = 0.90
@@ -24,8 +24,9 @@ const (
 // tallest caption of the row.
 type kpiCardsLayout struct {
 	heightPt float64
-	topPt    float64
-	gapPt    []float64
+	// topPt is each cell's offset of its value from the card's top.
+	topPt []float64
+	gapPt []float64
 }
 
 // kpiCardsFor lays a card row out over the measured row lay. ok is false when
@@ -53,34 +54,37 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 	if spare < 0 {
 		return out, false
 	}
-	var top float64
-	heads := make([]float64, len(cells))
-	maxHead := 0.0
+	tops := make([]float64, len(cells))
+	gaps := make([]float64, len(cells))
 	if annotated {
-		heads, maxHead = kpiCardsHeads(ctx, cells, lay)
-		// The value, the caption and the comparator chip under it are one
-		// group, centred on the card; chips share one baseline under the
-		// tallest caption (a shorter caption gets the difference as air).
+		heads, maxHead := kpiCardsHeads(ctx, cells, lay)
+		// A card with a chip: the value, the caption and the chip under it
+		// are one group centred on the card, the chips sharing one baseline
+		// under the tallest caption (a shorter caption gets the difference
+		// as air). A card without one centres its own value and caption, so
+		// no card carries its text in the top half over an empty lower one.
 		group := 0.0
 		for i, c := range cells {
 			if c.Sub != "" || c.Comparator != "" {
 				group = math.Max(group, maxHead+kpiCardsChipGapPt+contents[i]-heads[i])
 			}
 		}
-		top = math.Max(insetPt, (h-group)/2)
+		for i, c := range cells {
+			if c.Sub != "" || c.Comparator != "" {
+				tops[i] = math.Max(insetPt, (h-group)/2)
+				gaps[i] = math.Ceil(maxHead - heads[i] + kpiCardsChipGapPt)
+				continue
+			}
+			tops[i] = math.Max(insetPt, (h-heads[i])/2)
+		}
 	} else {
 		// No chip: the value and caption block sits in the card's centre.
-		top = math.Max(insetPt, (h-maxContent)/2)
-	}
-	top = math.Min(top, insetPt+spare)
-	out = kpiCardsLayout{heightPt: math.Round(h), topPt: top, gapPt: make([]float64, len(cells))}
-	for i, c := range cells {
-		if c.Sub == "" && c.Comparator == "" {
-			continue
+		top := math.Min(math.Max(insetPt, (h-maxContent)/2), insetPt+spare)
+		for i := range tops {
+			tops[i] = top
 		}
-		out.gapPt[i] = math.Ceil(maxHead - heads[i] + kpiCardsChipGapPt)
 	}
-	return out, true
+	return kpiCardsLayout{heightPt: math.Round(h), topPt: tops, gapPt: gaps}, true
 }
 
 // kpiCardsHeads is, per cell, the height of its value and caption block with
