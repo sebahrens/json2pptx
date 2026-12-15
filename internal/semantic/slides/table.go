@@ -10,6 +10,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
 // table -> a native table content slide (go-slide-creator-e4h1).
@@ -176,13 +177,15 @@ var TableEmphases = []string{"good", "bad", "neutral"}
 // (the markers are not text), and the emphasis keys of a cell object.
 func tableCell(v any) jsonschema.TableCellInput {
 	cell := jsonschema.TableCellInput{}
-	cell.Content, cell.Bold = stripInlineBold(tableCellText(v))
+	// The author's text keeps its **bold** markers: the table renderer sets
+	// the marked span bold and nothing else (types.TableCell.Markup).
+	cell.Content = tableCellText(v)
 	m, ok := v.(map[string]any)
 	if !ok {
 		return cell
 	}
-	if b, ok := m["bold"].(bool); ok && b {
-		cell.Bold = true
+	if b, ok := m["bold"].(bool); ok {
+		cell.Bold = &b
 	}
 	if e := strings.ToLower(strField(m, "emphasis")); slices.Contains(TableEmphases, e) {
 		cell.Emphasis = e
@@ -201,14 +204,11 @@ func tableCell(v any) jsonschema.TableCellInput {
 	return cell
 }
 
-// stripInlineBold removes markdown **bold** markers and reports whether the
-// cell carried a pair. The renderer sets one weight per cell, so a cell with a
-// bold span renders bold throughout.
-func stripInlineBold(s string) (string, bool) {
-	if strings.Count(s, "**") < 2 {
-		return s, false
-	}
-	return strings.TrimSpace(strings.ReplaceAll(s, "**", "")), true
+// plainCellText is a cell's words without its emphasis markers, for matching
+// a row by label or reading a total.
+func plainCellText(c jsonschema.TableCellInput) string {
+	plain, _ := pptx.SplitEmphasis(c.Content)
+	return plain
 }
 
 // tableCellText renders one cell value. Numbers keep the author's own literal
@@ -313,7 +313,7 @@ var tableTotalLabel = regexp.MustCompile(`^(?:grand\s+|net\s+|overall\s+)?(?:tot
 // such row wins), the row totals_row marks.
 func tableTotalRow(rows [][]jsonschema.TableCellInput) (int, bool) {
 	for i := len(rows) - 1; i >= 0; i-- {
-		if len(rows[i]) > 0 && tableTotalLabel.MatchString(strings.ToLower(strings.TrimSpace(rows[i][0].Content))) {
+		if len(rows[i]) > 0 && tableTotalLabel.MatchString(strings.ToLower(strings.TrimSpace(plainCellText(rows[i][0])))) {
 			return i, true
 		}
 	}
@@ -385,7 +385,7 @@ func tableRowRef(ref any, rows [][]jsonschema.TableCellInput) (int, bool) {
 		for i, row := range rows {
 			if col < len(row) {
 				more = true
-				if strings.EqualFold(row[col].Content, label) {
+				if strings.EqualFold(plainCellText(row[col]), label) {
 					return i, true
 				}
 			}

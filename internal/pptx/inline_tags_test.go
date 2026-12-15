@@ -264,3 +264,21 @@ func TestRun_BaselineInXML(t *testing.T) {
 		t.Errorf("plain run should not carry a baseline attribute: %s", got)
 	}
 }
+
+// A bold span followed by a footnote star ("**X***") is a bold X and a literal
+// "*"; a lone star beside a space never opens emphasis (REPROTEXT, r14, r6).
+func TestConvertMarkdownEmphasis_FootnoteStarAfterBold(t *testing.T) {
+	cases := map[string]string{
+		"**Enrollment: FTFT Yield***":          "<b>Enrollment: FTFT Yield</b>*",
+		"a **X*** b":                           "a <b>X</b>* b",
+		"**X** *":                              "<b>X</b> *",
+		"~1.1x* driven by growth; * Not incl*": "~1.1x* driven by growth; * Not incl*",
+		"***both***":                           "<b><i>both</i></b>",
+		"**a** and **b**":                      "<b>a</b> and <b>b</b>",
+	}
+	for in, want := range cases {
+		if got := ConvertMarkdownEmphasis(in); got != want {
+			t.Errorf("ConvertMarkdownEmphasis(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

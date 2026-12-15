@@ -194,8 +194,12 @@ func ConvertMarkdownEmphasis(text string) string {
 			stars = 3
 		}
 
-		// Look for matching closing delimiter
-		closeStart := findMatchingClose(text, i+totalStars, stars)
+		// Look for matching closing delimiter. An opener followed by white
+		// space is a literal star (a footnote mark), never emphasis.
+		closeStart := -1
+		if next := i + totalStars; next < len(text) && text[next] != ' ' && text[next] != '\t' && text[next] != '\n' {
+			closeStart = findMatchingClose(text, next, stars)
+		}
 		if closeStart < 0 {
 			// No match — emit all stars as literal text
 			for k := 0; k < totalStars; k++ {
@@ -262,7 +266,9 @@ func findMatchingClose(text string, pos, n int) int {
 			count++
 		}
 
-		if count == n {
+		// A bold close may be followed by a footnote star: "**X***" is a bold
+		// X and a literal "*", the closer being the first two stars of the run.
+		if count == n || (n == 2 && count == 3) {
 			// Right-flanking check: character before closing delimiter must not
 			// be whitespace (and must exist — j > pos guarantees content).
 			if j > pos && text[j-1] != ' ' && text[j-1] != '\t' {
@@ -274,4 +280,20 @@ func findMatchingClose(text string, pos, n int) int {
 		j += count - 1
 	}
 	return -1
+}
+
+// SplitEmphasis separates markdown emphasis from a text's words: plain is the
+// text with its **bold** and *italic* markers removed, markup is the same text
+// with the emphasis as <b>/<i> tags for SplitInlineTags, and markup is empty
+// when the text carries no emphasis. A footnote star ("**X***") keeps its
+// star in both.
+func SplitEmphasis(text string) (plain, markup string) {
+	if !strings.Contains(text, "*") {
+		return text, ""
+	}
+	converted := ConvertMarkdownEmphasis(text)
+	if converted == text {
+		return text, ""
+	}
+	return strings.NewReplacer("<b>", "", "</b>", "", "<i>", "", "</i>", "").Replace(converted), converted
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -212,7 +213,7 @@ func (p *riskHeatmap) Schema() *Schema {
 		"accent":          StringSchema(0).WithDescription("Scheme color the bands are a ramp of (default: the template's negative accent)"),
 		"semantic_accent": semanticAccentSchema().WithDefault("negative"),
 		"item_size":       NumberSchema(rhmMinItemPt, rhmMaxItemPt).WithDescription("Risk name size in points (default 14, stepping to 12 when a cell is crowded)"),
-		"show_legend":     BooleanSchema().WithDescription("Band legend under the grid (default true)"),
+		"show_legend":     BooleanSchema().WithDescription("Band legend under the grid (default: drawn for likelihood / impact axes, off for other axis titles)"),
 	}, nil).WithAdditionalProperties(false)
 
 	return ObjectSchema(map[string]*Schema{
@@ -548,7 +549,7 @@ func rhmMeasure(ctx ExpandContext, v *RiskHeatmapValues, ovr *RiskHeatmapOverrid
 	}
 	l.xTitleHPt = rhmLabelNeedPt(ctx, l.xTitle, scaleSubheadPt, true, l.cellWPt*float64(size))
 	fixed := l.xLevelHPt + l.xTitleHPt + float64(size+1)*gap
-	if ovr.ShowLegend == nil || *ovr.ShowLegend {
+	if rhmWantsLegend(v, ovr, l.xTitle, l.yTitle) {
 		l.tierLabels = rhmDefaultTierLabels
 		if len(v.TierLabels) == rhmTierCount {
 			l.tierLabels = v.TierLabels
@@ -791,4 +792,21 @@ func (p *riskHeatmap) PostExpandWarnings(ctx ExpandContext, values, overrides an
 			ErrCodeBodyTooLong, l.firstItem[row][col], strings.ToLower(l.xLevels[col]), strings.ToLower(l.yLevels[l.size-1-row]), most-1, l.size, total, l.itemPt, l.availPt))
 	}
 	return out
+}
+
+// rhmRiskAxisRe reads an axis title as a likelihood or an impact axis.
+var rhmRiskAxisRe = regexp.MustCompile(`(?i)likelihood|probabilit|chance|frequen|impact|consequence|severity|exposure|magnitude`)
+
+// rhmWantsLegend reports whether the band legend is drawn: an explicit
+// show_legend wins, authored tier_labels ask for it, and otherwise it is drawn
+// only when both axes read as risk axes. A grid of priority against effort has
+// no "low / medium / high risk" to explain (REPROTEXT, r9).
+func rhmWantsLegend(v *RiskHeatmapValues, ovr *RiskHeatmapOverrides, xTitle, yTitle string) bool {
+	if ovr != nil && ovr.ShowLegend != nil {
+		return *ovr.ShowLegend
+	}
+	if len(v.TierLabels) == rhmTierCount {
+		return true
+	}
+	return rhmRiskAxisRe.MatchString(xTitle) && rhmRiskAxisRe.MatchString(yTitle)
 }

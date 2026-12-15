@@ -68,6 +68,30 @@ func TestProse2ColSparseContentReachesBodySize(t *testing.T) {
 	}
 }
 
+// Inline **bold** is markup on every text surface, prose_2col included: the
+// marked span is bold and no asterisk is printed, a bold span followed by a
+// footnote star keeps the star (REPROTEXT, r6, r14).
+func TestProse2ColParsesInlineBold(t *testing.T) {
+	p, _ := Default().Get("prose-2col")
+	values := p.NewValues()
+	_ = json.Unmarshal([]byte(`{"columns":[{"paragraphs":["**Lead one.** Plain tail ~1.1x*"]},{"paragraphs":["Ends bold **ONEBOLD*** here"]}]}`), values)
+	ctx := ExpandContext{LayoutBounds: LayoutBounds{Width: 9000000, Height: 4300000}}
+	grid := mustExpand(t, p, ctx, values, nil)
+	b, _ := json.Marshal(grid)
+	got := strings.NewReplacer(`\u003c`, "<", `\u003e`, ">").Replace(string(b))
+	for _, bad := range []string{"**", "ONEBOLD***"} {
+		if strings.Contains(got, bad) {
+			t.Fatalf("literal %q survives in prose text: %s", bad, got)
+		}
+	}
+	if !strings.Contains(got, "<b>Lead one.</b>") || !strings.Contains(got, "<b>ONEBOLD</b>*") {
+		t.Fatalf("bold spans not marked up: %s", got)
+	}
+	if !strings.Contains(got, "~1.1x*") {
+		t.Fatalf("lone footnote star was eaten: %s", got)
+	}
+}
+
 func TestConsultingTreesRejectCyclesAndDeepTrees(t *testing.T) {
 	p, _ := Default().Get("issue-tree")
 	for _, raw := range []string{

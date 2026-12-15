@@ -50,6 +50,10 @@ type TableRenderConfig struct {
 	// PopulateTableInShape when use_table_style falls back because the
 	// template defines no formatting for its table style.
 	engineDefault bool
+	// labelColumn is set when the table's first column holds row labels (short
+	// single-line text): only then does the engine default bold it. A column
+	// of lists or sentences is body text and keeps its weight.
+	labelColumn bool
 	// templateStyle leaves unauthored appearance properties to a defined style.
 	templateStyle bool
 	// styleHeaderFill and styleHeaderText are the scheme colours the resolved
@@ -1205,7 +1209,7 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 	fontSize := config.DefaultSize
 	bold := "0"
 	// Totals rows are bold; so is the engine-default first (label) column.
-	if !config.Style.UseTableStyle && (isTotalsRow || cell.Bold || (config.engineDefault && colIdx == 0)) {
+	if !config.Style.UseTableStyle && (isTotalsRow || cell.Bold || (config.engineDefault && config.labelColumn && colIdx == 0 && !cell.NotBold)) {
 		bold = "1"
 	}
 
@@ -1222,7 +1226,24 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 	}
 
 	fontColorXML := dataCellInkXML(cell, isTotalsRow, config, colIdx)
-	rPr := tableRunPropertiesXML(fontSize, bold, fontColorXML, (config.templateStyle || config.Style.UseTableStyle) && bold == "0")
+	inheritBold := (config.templateStyle || config.Style.UseTableStyle) && bold == "0"
+	rPr := tableRunPropertiesXML(fontSize, bold, fontColorXML, inheritBold)
+	runs := cellRunsXML(rPr, cell.Content)
+	if cell.Markup != "" {
+		// Inline emphasis sets the marked span bold or italic and nothing
+		// else; the rest of the cell keeps the cell's own weight.
+		runs = cellMarkupRunsXML(cell.Markup, func(spanBold, spanItalic bool) string {
+			b, inherit := bold, inheritBold
+			if spanBold {
+				b, inherit = "1", false
+			}
+			x := tableRunPropertiesXML(fontSize, b, fontColorXML, inherit)
+			if spanItalic {
+				x = strings.Replace(x, `<a:rPr `, `<a:rPr i="1" `, 1)
+			}
+			return x
+		})
+	}
 
 	return fmt.Sprintf(
 		`<a:txBody>`+
@@ -1232,8 +1253,26 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 			`<a:lstStyle/>`+
 			`<a:p><a:pPr algn="%s"/>%s</a:p></a:txBody>`,
 		cellMargin, cellMargin, cellMargin/2, cellMargin/2,
-		algn, cellRunsXML(rPr, cell.Content),
+		algn, runs,
 	)
+}
+
+// cellMarkupRunsXML renders cell text carrying <b>/<i> emphasis tags as runs,
+// one per styled span, with newlines as line breaks like cellRunsXML.
+func cellMarkupRunsXML(markup string, rPrFor func(bold, italic bool) string) string {
+	var b strings.Builder
+	for _, run := range pptx.SplitInlineTags(pptx.Run{Text: strings.ReplaceAll(markup, "\r\n", "\n")}) {
+		rPr := rPrFor(run.Bold, run.Italic)
+		for i, line := range strings.Split(run.Text, "\n") {
+			if i > 0 {
+				b.WriteString(`<a:br>` + rPr + `</a:br>`)
+			}
+			if line != "" {
+				b.WriteString(`<a:r>` + rPr + `<a:t>` + escapeXMLText(line) + `</a:t></a:r>`)
+			}
+		}
+	}
+	return b.String()
 }
 
 // dataCellInkXML is the fill XML of a data cell's text colour, empty when the
@@ -1786,7 +1825,7 @@ func measureTableCellsFit(table *types.TableSpec, config TableRenderConfig) erro
 // tableSpecColumnWidths is shared by strict fit and rendering.
 func tableSpecColumnWidths(table *types.TableSpec, width int64, fontSize int, fonts ...string) ([]int64, bool) {
 	if widths := types.ResolveTableColumnWidths(table.ColumnWidths, len(table.Headers), width); widths != nil {
-		return widths, false
+		return widenToWordMinimums(widths, table, fontSize, fonts...), false
 	}
 	return calculateColumnWidthsWithDiag(len(table.Headers), width, table.Headers, table.Rows, fontSize, fonts...)
 }
