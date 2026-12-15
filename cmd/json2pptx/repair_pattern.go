@@ -120,6 +120,11 @@ func applySplitPattern(input *PresentationInput, slideIdx int, params map[string
 
 	// Walk rows, accumulating cells until we reach the split point.
 	splitRow := findSplitRow(grid, firstN)
+	if len(grid.Rows) == 1 {
+		// One row cannot divide between rows: its cells divide between the
+		// slides instead (go-slide-creator-vbs4p).
+		return splitSingleRowGrid(input, slideIdx, firstN, titlePart2)
+	}
 	if splitRow <= 0 || splitRow >= len(grid.Rows) {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: "cannot determine a valid row split point"}
 	}
@@ -153,6 +158,62 @@ func applySplitPattern(input *PresentationInput, slideIdx int, params map[string
 		Applied: true,
 		Message: fmt.Sprintf("split into 2 slides (%d + %d cells)", cells1, cells2),
 	}
+}
+
+// splitSingleRowGrid splits a one-row grid (a strip of panels or cards) across
+// two slides by cells: the first firstN cells stay, the rest continue on the
+// next slide with the title suffixed. Each half is a row of its own cells, so
+// its columns follow the cell count. A grid whose cells span columns, or whose
+// columns are not a plain count or one width per cell, has no cell boundary to
+// split at and is left as it is.
+func splitSingleRowGrid(input *PresentationInput, slideIdx, firstN int, titlePart2 string) appliedFix {
+	refuse := func(msg string) appliedFix {
+		return appliedFix{Kind: "split_pattern", Applied: false, Message: msg}
+	}
+	slide := input.Slides[slideIdx]
+	grid := slide.ShapeGrid
+	cells := grid.Rows[0].Cells
+	if len(cells) < 2 {
+		return refuse("a one-row grid with a single cell has nothing to move to a second slide")
+	}
+	for _, c := range cells {
+		if c != nil && (c.ColSpan > 1 || c.RowSpan > 1) {
+			return refuse("a one-row grid with spanning cells cannot be split between cells")
+		}
+	}
+	firstN = min(max(firstN, 1), len(cells)-1)
+	var widths []float64
+	if len(grid.Columns) > 0 {
+		var n int
+		if err := json.Unmarshal(grid.Columns, &n); err != nil {
+			if err := json.Unmarshal(grid.Columns, &widths); err != nil || len(widths) != len(cells) {
+				return refuse("the grid's columns are neither a count nor one width per cell")
+			}
+		} else if n != len(cells) {
+			return refuse("the grid's column count differs from its cell count")
+		}
+	}
+	half := func(from, to int) SlideInput {
+		row := grid.Rows[0]
+		row.Cells = append([]*GridCellInput(nil), cells[from:to]...)
+		out := cloneSlideForSplit(slide, []GridRowInput{row}, grid)
+		if widths != nil {
+			out.ShapeGrid.Columns, _ = json.Marshal(widths[from:to])
+		} else {
+			out.ShapeGrid.Columns, _ = json.Marshal(to - from)
+		}
+		return out
+	}
+	slide1, slide2 := half(0, firstN), half(firstN, len(cells))
+	appendTitleSuffix(slide2.Content, " "+titlePart2)
+	slide2.SpeakerNotes = ""
+	slide2.Source = ""
+	newSlides := make([]SlideInput, 0, len(input.Slides)+1)
+	newSlides = append(newSlides, input.Slides[:slideIdx]...)
+	newSlides = append(newSlides, slide1, slide2)
+	newSlides = append(newSlides, input.Slides[slideIdx+1:]...)
+	input.Slides = newSlides
+	return appliedFix{Kind: "split_pattern", Applied: true, Message: fmt.Sprintf("split into 2 slides (%d + %d cells)", firstN, len(cells)-firstN)}
 }
 
 // longestPatternValuesArray returns the key of the array field in a pattern's

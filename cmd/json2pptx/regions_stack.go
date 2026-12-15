@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -56,6 +57,12 @@ const (
 	regionsStackTextMaxShare = 0.40
 	// regionsStackMinChangePct is the smallest change of share worth making.
 	regionsStackMinChangePct = 1.0
+	// regionsStackRefFramePt is the stack height the percentage floors above
+	// were measured on (the shortest shipped content area), and
+	// regionsStackChartMaxMinPct the most a chart's floor grows to on a
+	// shorter one.
+	regionsStackRefFramePt     = 215.0
+	regionsStackChartMaxMinPct = 70.0
 	// regionsStackDefaultGapPt is the shape grid's default row gap.
 	regionsStackDefaultGapPt = 8.0
 )
@@ -271,9 +278,50 @@ func stackVisualMin(grid *jsonschema.ShapeGridInput, visualRows []int, pctBase, 
 			slog.Warn("cannot rebalance malformed region pattern", "error", err)
 			return 0, false
 		}
+		if regionCellIsChart(grid.Rows[j].Cells[0]) {
+			minPct = chartFrameMinPct(grid.Rows[j].Cells[0], minPct, availPt)
+		}
 		visualMin += math.Min(grid.Rows[j].Height, minPct*pctBase/100)
 	}
 	return visualMin, true
+}
+
+// chartFrameMinPct makes a chart's floor frame-aware: its plot needs a height
+// in points (the share slides.RegionChartSpecMinPct measures on the 215pt
+// reference frame), not a share of whatever frame the layout leaves, so on a
+// short stack it takes the larger share before the text does
+// (go-slide-creator-vbs4p). A taller stack keeps the percentage floor.
+func chartFrameMinPct(cell *jsonschema.GridCellInput, minPct, availPt float64) float64 {
+	chart := regionChartSpecOf(cell)
+	if chart == nil || availPt <= 0 {
+		return minPct
+	}
+	headed := cell.Diagram == nil
+	need := slides.RegionChartSpecMinPct(chart, headed)
+	if headed {
+		need += regionsStackHeadingPct
+	}
+	need = need * slides.RegionReferenceFramePt / availPt
+	return math.Min(math.Max(minPct, need), regionsStackChartMaxMinPct)
+}
+
+// regionChartSpecOf is the chart a region's cell draws, directly or under its
+// heading row.
+func regionChartSpecOf(cell *jsonschema.GridCellInput) *types.DiagramSpec {
+	if cell.Diagram != nil {
+		return cell.Diagram
+	}
+	if cell.Grid == nil {
+		return nil
+	}
+	for _, row := range cell.Grid.Rows {
+		for _, c := range row.Cells {
+			if c != nil && c.Diagram != nil {
+				return c.Diagram
+			}
+		}
+	}
+	return nil
 }
 
 // classifyStackRows sorts the rows of a regions stack into text rows and

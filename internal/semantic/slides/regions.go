@@ -417,7 +417,15 @@ func regionMinHeightPct(r map[string]any, chartFloor bool) float64 {
 // adds a header line, and a region heading costs a chart 15% rather than 10%.
 // Other charts keep the 30% they read in.
 func regionChartMinPct(r map[string]any) float64 {
-	chart := chartSpec(r)
+	return RegionChartSpecMinPct(chartSpec(r), RegionHeading(r) != "")
+}
+
+// RegionChartSpecMinPct is regionChartMinPct for a chart already in a grid
+// cell: the share of the 215pt reference area (RegionReferenceFramePt) its plot
+// reads in, with the heading's extra cost when the region has one. The engine
+// converts it to points to give a chart in a short body its height first
+// (go-slide-creator-vbs4p).
+func RegionChartSpecMinPct(chart *types.DiagramSpec, headed bool) float64 {
 	if chart == nil {
 		return 30
 	}
@@ -445,7 +453,7 @@ func regionChartMinPct(r map[string]any) float64 {
 	if chart.Title != "" {
 		pct += 10
 	}
-	if RegionHeading(r) != "" {
+	if headed {
 		// On top of the 10% every heading adds: the measured cost of a
 		// heading over a chart on the shortest area is 15%.
 		pct += 5
@@ -459,6 +467,9 @@ func regionChartMinPct(r map[string]any) float64 {
 const (
 	regionBarPitchPt = 16.0
 	regionBarAreaPt  = 215.0
+	// RegionReferenceFramePt is the content-area height the percentage
+	// minimums are measured on.
+	RegionReferenceFramePt = regionBarAreaPt
 )
 
 // regionBarCategoriesPct is the share a horizontal bar chart needs for its
