@@ -100,14 +100,14 @@ func TestOptionMatrixRemediesKeepTheVisual(t *testing.T) {
 			continue
 		}
 		found = true
-		if !f.PatchVerified || len(f.NextToolCall.ArgsTemplate.Patch) == 0 {
-			t.Fatalf("the capacity finding offers no verified patch: %s", f.Message)
+		// Removing the detail lines clears it, but they are authored text: the
+		// finding says so, and offers neither a patch nor patch_verified
+		// (go-slide-creator-0njvv).
+		if f.PatchVerified || len(f.NextToolCall.ArgsTemplate.Patch) != 0 {
+			t.Fatalf("a cut that deletes authored text was offered as a repair: %s", f.Message)
 		}
-		for _, op := range f.NextToolCall.ArgsTemplate.Patch {
-			path, _ := op["path"].(string)
-			if op["op"] != "remove" || !strings.HasSuffix(path, "/detail") {
-				t.Errorf("verified patch op %v: want the removal of an option's detail line, which keeps the board and every option", op)
-			}
+		if !strings.Contains(f.Message, "editorial cut, not a repair") || !strings.Contains(f.Message, "removing the 6 detail lines under /slides/1/options") || !strings.Contains(f.Message, "keeps every entry") {
+			t.Errorf("the editorial cut that keeps the board and every option is not described: %s", f.Message)
 		}
 		if !strings.Contains(f.Message, "shorten the option details, drop them or the slide's takeaway, or use fewer options or criteria") {
 			t.Errorf("remedies are not in order of what they keep: %s", f.Message)

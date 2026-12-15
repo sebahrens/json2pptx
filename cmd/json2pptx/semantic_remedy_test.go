@@ -32,12 +32,14 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 	// On the spec's template the cheapest line whose removal clears it is the
 	// second option's detail, which wraps in that template's face even in the
 	// widest option column (go-slide-creator-dwha2).
-	want := []any{map[string]any{"op": "remove", "path": "/slides/1/options/1/detail"}}
-	if got := patchOf(t, f.NextToolCall); !f.PatchVerified || fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("patch %v verified=%v, want the verified removal of one option's detail", got, f.PatchVerified)
+	//
+	// The removal deletes authored text, so it is described, never offered as a
+	// patch or marked patch_verified (go-slide-creator-0njvv).
+	if f.PatchVerified || f.NextToolCall != nil && f.NextToolCall.Tool == "validate_deck_spec" {
+		t.Errorf("a cut that deletes a detail line was offered as a repair: verified=%v call=%+v", f.PatchVerified, f.NextToolCall)
 	}
-	if !strings.Contains(f.Message, "verified fix: removing /slides/1/options/1/detail (60 characters) clears this") {
-		t.Errorf("the message does not name the cut: %s", f.Message)
+	if !strings.Contains(f.Message, "editorial cut, not a repair") || !strings.Contains(f.Message, "removing /slides/1/options/1/detail (60 characters: ") || !strings.Contains(f.Message, ") would clear this") {
+		t.Errorf("the message does not name the cut and the text it deletes: %s", f.Message)
 	}
 	if text, quoted := f.Evidence["text"]; quoted {
 		t.Errorf("the finding quotes one symptom's text as if it were the cause: %v", text)
@@ -55,8 +57,8 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 	for _, d := range render.Diagnostics {
 		if d.Code == "BODY_TOO_LONG" && strings.Contains(d.Message, "needs about") {
 			seen = true
-			if got := patchOf(t, d.NextToolCall); !d.patchVerified || fmt.Sprint(got) != fmt.Sprint(want) {
-				t.Errorf("render: patch %v verified=%v", got, d.patchVerified)
+			if d.patchVerified || d.NextToolCall != nil && d.NextToolCall.Tool == "validate_deck_spec" {
+				t.Errorf("render: an editorial cut was offered as a repair: verified=%v call=%+v", d.patchVerified, d.NextToolCall)
 			}
 		}
 	}
@@ -89,7 +91,7 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 		},
 	}
 	counted := findingAt(t, deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": list, "template": "midnight-blue"})), "BODY_TOO_LONG", "/slides/1")
-	if !counted.PatchVerified || !strings.Contains(counted.Message, "the limit here is the number of actions: 5 fit") {
+	if counted.PatchVerified || !strings.Contains(counted.Message, "the limit here is the number of actions: 5 fit") {
 		t.Errorf("the finding does not say how many actions fit: verified=%v %s", counted.PatchVerified, counted.Message)
 	}
 }
@@ -114,12 +116,12 @@ func TestRefusalNamesTextTheLayoutWrote(t *testing.T) {
 		if strings.Contains(f.Message, "shorten the text") {
 			t.Errorf("the finding asks to shorten text without saying whose: %s", f.Message)
 		}
-		if f.PatchVerified && strings.Contains(f.Message, "/options/0/detail") {
+		if !f.PatchVerified && strings.Contains(f.Message, "editorial cut") && strings.Contains(f.Message, "/options/0/detail") {
 			causal = true
 		}
 	}
 	if !env.OK && !causal {
-		t.Errorf("no verified repair names the authored cause: %+v", env.Findings)
+		t.Errorf("no finding names the authored cause as an editorial cut: %+v", env.Findings)
 	}
 	// Preserve the original wording contract independently of which paragraph
 	// happens to shrink most on this template version.
@@ -205,5 +207,38 @@ func TestCompileDeckSpecIsNotOKBesideABlockingDiagnostic(t *testing.T) {
 	structuredInto(t, clean.StructuredContent, &ok)
 	if !ok.OK || ok.Error != "" {
 		t.Errorf("a clean spec no longer compiles ok: %+v", ok)
+	}
+}
+
+// go-slide-creator-0njvv: an over-full options slide whose shortest detail is
+// a condition ("Only if funding is approved") keeps that condition and every
+// option after every executable patch: the cheapest removal clears the slide
+// but deletes a qualification, so it is described as an editorial cut, never
+// offered as a patch or marked patch_verified.
+func TestExecutablePatchesKeepQualificationsAndOptions(t *testing.T) {
+	mc := newTestMC(t, withDeckHandles())
+	spec := decodeSpecObject(t, optionMatrixTightSpec)
+	const condition = "Only if funding is approved; long builds and very high capex"
+	options := spec["slides"].([]any)[1].(map[string]any)["options"].([]any)
+	options[1].(map[string]any)["detail"] = condition
+	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec}))
+	for _, f := range env.Findings {
+		if f.NextToolCall == nil || f.NextToolCall.Tool != "validate_deck_spec" {
+			if f.PatchVerified {
+				t.Errorf("%s: patch_verified without a patch", f.Code)
+			}
+			continue
+		}
+		for _, op := range patchOf(t, f.NextToolCall) {
+			m, _ := op.(map[string]any)
+			path, _ := m["path"].(string)
+			if m["op"] == "remove" && (strings.Contains(path, "/options/") || strings.HasSuffix(path, "/detail")) && !strings.Contains(f.Message, "CONTENT_DROPPED") && strings.HasPrefix(f.Code, "INPUT.") && strings.HasSuffix(f.Code, "BODY_TOO_LONG") {
+				t.Errorf("%s offers the removal of authored option text %s as a patch: %s", f.Code, path, f.Message)
+			}
+		}
+	}
+	f := findingAt(t, env, "BODY_TOO_LONG", "/slides/1")
+	if f.PatchVerified || !strings.Contains(f.Message, "editorial cut, not a repair") {
+		t.Errorf("the cut that deletes a condition is not editorial: verified=%v %s", f.PatchVerified, f.Message)
 	}
 }

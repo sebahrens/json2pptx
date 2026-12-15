@@ -164,10 +164,10 @@ var shortPatchHarness struct {
 }
 
 func TestEveryEmittedPatchClearsItsFinding(t *testing.T) {
-	wantPatches, wantVerified := 12, 4
+	wantPatches, wantVerified := 9, 4
 	var run patchHarnessRun
 	if testing.Short() {
-		run, wantPatches, wantVerified = shortPatchHarnessRun(t), 8, 3
+		run, wantPatches, wantVerified = shortPatchHarnessRun(t), 6, 3
 	} else {
 		run = runPatchHarness(t, func(string) bool { return true })
 	}

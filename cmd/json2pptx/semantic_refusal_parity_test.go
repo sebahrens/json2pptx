@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -24,15 +23,15 @@ import (
 // the second a description, so no tier has components.
 const archOnShortSpec = `{"meta":{"template":"harbor-artwork","title":"Architecture validation mismatch"},"slides":[{"kind":"architecture","rails":["Security & compliance","Cost governance"],"source":"Platform architecture review","takeaway":"Every tier ships independently; the rails are owned centrally.","takeaway_placement":"band","tiers":[{"items":["Web console","Mobile approvals","Partner portal for resellers and distributors"],"label":"Experience"},{"description":"Orders, pricing, fulfilment, identity","label":"Services"},{"description":"Event stream, warehouse, feature store","label":"Data"},{"description":"Kubernetes, observability, secrets","label":"Platform"}],"title":"Four tiers, two concerns that cut across them"}]}`
 
-// wantArchPatch is the fix both surfaces must hand back, tried on the spec
-// before it is offered: the smallest cut that clears the refused tier — its
-// longest item (go-slide-creator-4mmvb). The source-preserving alternative,
-// the kind's native-bullets composition, is named beside it.
+// wantArchPatch is the cut both surfaces must describe, tried on the spec
+// before it is described: the smallest cut that clears the refused tier — its
+// longest item (go-slide-creator-4mmvb). It deletes authored text, so it is an
+// editorial cut in the message, not an offered patch (go-slide-creator-0njvv).
 var wantArchPatch = []any{map[string]any{"op": "remove", "path": "/slides/0/tiers/0/items/2"}}
 
 // wantArchAlternative: the finding never advises the kind's plain text layout
 // (go-slide-creator-kkjeo); it names the cut it verified instead.
-const wantArchAlternative = "verified fix: removing /slides/0/tiers/0/items/2"
+const wantArchAlternative = "editorial cut, not a repair (it deletes authored text; your decision, not applied): removing /slides/0/tiers/0/items/2"
 
 func decodeSpecObject(t *testing.T, raw string) map[string]any {
 	t.Helper()
@@ -88,14 +87,14 @@ func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 	if found.Evidence["measured"] == nil || found.Evidence["allowed"] == nil {
 		t.Errorf("finding lacks measured/allowed evidence: %+v", found.Evidence)
 	}
-	if patch := patchOf(t, found.NextToolCall); !reflect.DeepEqual(patch, wantArchPatch) {
-		t.Errorf("patch = %v, want %v", patch, wantArchPatch)
+	if found.PatchVerified || (found.NextToolCall != nil && found.NextToolCall.Tool == "validate_deck_spec") {
+		t.Errorf("a cut that deletes an item was offered as a patch: verified=%v call=%+v", found.PatchVerified, found.NextToolCall)
 	}
-	if !found.PatchVerified || !strings.Contains(found.Message, wantArchAlternative) || strings.Contains(found.Message, "layout to") {
-		t.Errorf("the patch is not marked verified, or the finding names no verified cut (or advises a layout switch): verified=%v %s", found.PatchVerified, found.Message)
+	if !strings.Contains(found.Message, wantArchAlternative) || strings.Contains(found.Message, "layout to") {
+		t.Errorf("the finding names no editorial cut (or advises a layout switch): %s", found.Message)
 	}
-	if found.Remediation == nil || found.Remediation.Primary.Action != diagnostics.ActionApplyPatch {
-		t.Errorf("remediation = %+v, want apply_patch", found.Remediation)
+	if found.Remediation != nil && found.Remediation.Primary.Action == diagnostics.ActionApplyPatch {
+		t.Errorf("remediation = %+v, want no apply_patch for a cut that deletes text", found.Remediation)
 	}
 }
 
@@ -140,18 +139,16 @@ func TestRenderDeckSpecRefusalIsSourceAddressedAndRepairable(t *testing.T) {
 	if d.Evidence["text"] != "Web console, Mobile approvals, Partner portal for resellers and distributors" {
 		t.Errorf("evidence.text = %v", d.Evidence["text"])
 	}
-	patch := patchOf(t, d.NextToolCall)
-	if !reflect.DeepEqual(patch, wantArchPatch) {
-		t.Fatalf("patch = %v, want %v", patch, wantArchPatch)
+	if d.patchVerified || (d.NextToolCall != nil && d.NextToolCall.Tool == "validate_deck_spec") {
+		t.Fatalf("a cut that deletes an item was offered as a patch: verified=%v call=%+v", d.patchVerified, d.NextToolCall)
 	}
-	if !reflect.DeepEqual(render.NextToolCall, d.NextToolCall) {
-		t.Errorf("top-level next_tool_call = %+v, want the refusal's patch", render.NextToolCall)
-	}
-	if !d.patchVerified || !strings.Contains(d.Message, wantArchAlternative) {
-		t.Errorf("the refusal's patch is not marked verified, or the alternative is not named: verified=%v %s", d.patchVerified, d.Message)
+	if !strings.Contains(d.Message, wantArchAlternative) {
+		t.Errorf("the refusal names no editorial cut: %s", d.Message)
 	}
 
-	// The follow-up is executable: apply it, then render the stored deck.
+	// The author decides to take the cut the message describes: apply it, then
+	// render the stored deck.
+	patch := wantArchPatch
 	vres, err := mc.handleValidateDeckSpec(ctx, makeRequest(map[string]any{"deck_id": render.DeckID, "patch": patch}))
 	if err != nil {
 		t.Fatal(err)
