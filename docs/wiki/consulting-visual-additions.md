@@ -35,6 +35,10 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 | `sources` → `sources-list` | `entries` 4–16 `{text, url?}`; numbered appendix references, measured at 10pt. |
 | `timeline_vertical` → `timeline-vertical` | `stops` 3–8 `{date, title, detail?}`; optional `alternating`, `highlight`. A timeline region also accepts `orientation: vertical` with 3–7 dated milestones and no ranges. |
 | `maturity` → `maturity-ladder` | `rows` 3–8 `{label ≤60, current 1–5, target? 1–5}`, optional `levels` (five names ≤16): reached levels in grey, the current level dark, the target level outlined in the accent; a target at or below current keeps the grey under its outline. |
+| `maturity_stages` → `journey-maturity-model` | `stages` 3–6 `{label, description?, metric?, current?}`: a staircase that climbs, one step per stage; `metric` (a share or score such as ~40%) is set in the numeral's place. |
+| `iceberg` → `iceberg` | `visible` 1–4, `hidden` 2–7 `{label, detail?}`, optional `hidden_share` (percent, written in the mass): the tip above the waterline against the larger mass below it. |
+| `layer_flow` → `layer-flow` | `layers` 2–5 `{label, rows? [{name?, text}], text?}`, optional `lead` `{label, items}`: blocks with an arrow from each to the next; the lead feeds the whole stack. |
+| `share_bars` → `horizontal-bar-with-callouts` | `bars` 3–8 `{label, value, callout?}`: bar length is the share, one callout per bar. |
 | `spectrum` → `spectrum` | `left_label`, `right_label`, 2–6 `markers` `{label, position?}`; position 0–1 on every marker or on none (none spaces them evenly in the order written), optional highlight. |
 | `issue_tree` → `issue-tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one or more roots, parent before child, 2–4 levels; branch label on the connector; status confirmed/rejected/open is written as a word. |
 | `decision_tree` → `decision-tree` | Same explicit node contract, 2–4 levels, labelled branches and optional outcome value; a layout that does not fit names the node. |

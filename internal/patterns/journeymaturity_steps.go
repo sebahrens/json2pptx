@@ -238,7 +238,7 @@ func journeyMaturitySteps(ctx ExpandContext, vals *JourneyMaturityValues, ovr *J
 		if number <= 0 {
 			number = i + 1
 		}
-		stepTexts[i] = buildJourneyMaturityStepText(number, pptx.ConvertMarkdownEmphasis(stage.Label), numeralSize, nameSize, inks[i])
+		stepTexts[i] = buildJourneyMaturityStepText(journeyMaturityNumeral(number, stage.Metric), pptx.ConvertMarkdownEmphasis(stage.Label), numeralSize, nameSize, inks[i])
 		if co, ok := cellOverrides[i].(*CellOverride); ok && co != nil {
 			stepTexts[i] = applyCellTextOverrideToText(stepTexts[i], co)
 			accentBars[i] = co.AccentBar
@@ -325,10 +325,19 @@ func journeyMaturitySteps(ctx ExpandContext, vals *JourneyMaturityValues, ovr *J
 
 // buildJourneyMaturityStepText is a step's tread: the stage numeral over the
 // bold stage name, both at the step's left text edge.
-func buildJourneyMaturityStepText(number int, label string, numeralSize, nameSize float64, ink string) json.RawMessage {
+func buildJourneyMaturityStepText(numeral string, label string, numeralSize, nameSize float64, ink string) json.RawMessage {
 	return textOf("l", "t",
-		textPara{Content: fmt.Sprintf("%02d", number), Size: numeralSize, Color: ink, Align: "l"},
+		textPara{Content: numeral, Size: numeralSize, Color: ink, Align: "l"},
 		textPara{Content: label, Size: nameSize, Bold: true, Color: ink, Align: "l"})
+}
+
+// journeyMaturityNumeral is the big figure on a step: the stage's own metric
+// when it has one, else its two-digit number.
+func journeyMaturityNumeral(number int, metric string) string {
+	if m := strings.TrimSpace(metric); m != "" {
+		return m
+	}
+	return fmt.Sprintf("%02d", number)
 }
 
 // buildJourneyMaturityStepDescription is the unboxed description under a step,

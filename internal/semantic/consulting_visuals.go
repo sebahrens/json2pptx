@@ -33,9 +33,15 @@ const (
 	KindIssueTree        SlideKind = "issue_tree"
 	KindDecisionTree     SlideKind = "decision_tree"
 	KindMaturity         SlideKind = "maturity"
+	// The drawn exhibits of go-slide-creator-kqxee: a staircase of stages, an
+	// iceberg, stacked blocks with an arrow, bars sized by share.
+	KindMaturityStages SlideKind = "maturity_stages"
+	KindIceberg        SlideKind = "iceberg"
+	KindLayerFlow      SlideKind = "layer_flow"
+	KindShareBars      SlideKind = "share_bars"
 )
 
-var consultingVisualKinds = map[SlideKind]string{KindStakeholderMap: "stakeholder-map", KindVenn: "venn-framework", KindFishbone: "fishbone-framework", KindPESTEL: "pestel-framework", KindNineBoxTalent: "talent-nine-box", KindHeatmap: "numeric-heatmap", KindValueChain: "value-chain", KindPyramid: "pyramid", KindBulletChart: "progress-list", KindImageHero: "image-hero", KindRACI: "raci-matrix", KindStatusBoard: "status-board", KindProse2Col: "prose-2col", KindIPOFlow: "ipo-flow", KindThreeHorizons: "three-horizons", KindSources: "sources-list", KindChecklist: "checklist", KindTimelineVertical: "timeline-vertical", KindSpectrum: "spectrum", KindIssueTree: "issue-tree", KindDecisionTree: "decision-tree", KindMaturity: "maturity-ladder"}
+var consultingVisualKinds = map[SlideKind]string{KindStakeholderMap: "stakeholder-map", KindVenn: "venn-framework", KindFishbone: "fishbone-framework", KindPESTEL: "pestel-framework", KindNineBoxTalent: "talent-nine-box", KindHeatmap: "numeric-heatmap", KindValueChain: "value-chain", KindPyramid: "pyramid", KindBulletChart: "progress-list", KindImageHero: "image-hero", KindRACI: "raci-matrix", KindStatusBoard: "status-board", KindProse2Col: "prose-2col", KindIPOFlow: "ipo-flow", KindThreeHorizons: "three-horizons", KindSources: "sources-list", KindChecklist: "checklist", KindTimelineVertical: "timeline-vertical", KindSpectrum: "spectrum", KindIssueTree: "issue-tree", KindDecisionTree: "decision-tree", KindMaturity: "maturity-ladder", KindMaturityStages: "journey-maturity-model", KindIceberg: "iceberg", KindLayerFlow: "layer-flow", KindShareBars: "horizontal-bar-with-callouts"}
 
 func init() {
 	for kind, name := range consultingVisualKinds {
@@ -123,6 +129,21 @@ func registerConsultingVisualKind(kind SlideKind, name string) {
 		example["environmental"] = []any{"Investors now ask for the footprint of the data centres", "Cloud migration lowers the energy used per trade"}
 		example["legal"] = []any{"New reporting rules apply from the first day of wave 2", "Cross-border custody contracts need rewriting"}
 		example["takeaway"] = "Regulation and technology move first; the market follows within a year."
+	case KindMaturityStages:
+		example["stages"] = []any{
+			map[string]any{"metric": "~40%", "label": "No action yet", "description": "Companies that have not started and lack the capability to execute."},
+			map[string]any{"metric": "~50%", "label": "Piloting", "description": "Companies running a few focused pilots to test the value.", "current": true},
+			map[string]any{"metric": "~10%", "label": "Scaling", "description": "Companies scaling one or more applications across functions."},
+		}
+	case KindShareBars:
+		example["unit"] = "%"
+		example["source"] = "Illustrative effort split"
+		example["highlight"] = []any{"People"}
+		example["bars"] = []any{
+			map[string]any{"label": "Algorithms", "value": 10.0, "callout": "Build the models and the science behind them."},
+			map[string]any{"label": "Technology", "value": 20.0, "callout": "Deploy the stack and feed it the right data."},
+			map[string]any{"label": "People", "value": 70.0, "callout": "Drive the change management that makes it stick."},
+		}
 	case KindSpectrum:
 		example["markers"] = []any{
 			map[string]any{"label": "Today", "position": 0.15}, map[string]any{"label": "Hubs", "position": 0.4},
@@ -212,7 +233,7 @@ func consultingVisualPlan(kind SlideKind) kindPlan {
 }
 
 func consultingVisualTitle(kind SlideKind) string {
-	titles := map[SlideKind]string{KindRACI: "Every activity has one accountable owner", KindStatusBoard: "Controls need a recovery owner", KindProse2Col: "Capacity must grow before market entry", KindIPOFlow: "Three stages turn evidence into action", KindThreeHorizons: "Growth requires three investment horizons", KindSources: "Four sources support the decision", KindChecklist: "Approval remains the final blocker", KindTimelineVertical: "Three milestones lead to scale", KindSpectrum: "The target shifts decision rights outward", KindIssueTree: "Two hypotheses explain delivery gaps", KindDecisionTree: "Two branches define the next decision", KindImageHero: "A platform supports the next stage", KindBulletChart: "Three KPIs remain below target", KindVenn: "Customer needs overlap our strengths", KindFishbone: "Two causes drive delivery delays", KindPESTEL: "Six forces shape the market outlook", KindNineBoxTalent: "Two teams have high growth potential", KindHeatmap: "The south leads in both quarters", KindValueChain: "Five activities build customer value", KindPyramid: "Three levels connect strategy to delivery", KindStakeholderMap: "Three stakeholders need distinct actions", KindMaturity: "Two capabilities must reach level four soon"}
+	titles := map[SlideKind]string{KindRACI: "Every activity has one accountable owner", KindStatusBoard: "Controls need a recovery owner", KindProse2Col: "Capacity must grow before market entry", KindIPOFlow: "Three stages turn evidence into action", KindThreeHorizons: "Growth requires three investment horizons", KindSources: "Four sources support the decision", KindChecklist: "Approval remains the final blocker", KindTimelineVertical: "Three milestones lead to scale", KindSpectrum: "The target shifts decision rights outward", KindIssueTree: "Two hypotheses explain delivery gaps", KindDecisionTree: "Two branches define the next decision", KindImageHero: "A platform supports the next stage", KindBulletChart: "Three KPIs remain below target", KindVenn: "Customer needs overlap our strengths", KindFishbone: "Two causes drive delivery delays", KindPESTEL: "Six forces shape the market outlook", KindNineBoxTalent: "Two teams have high growth potential", KindHeatmap: "The south leads in both quarters", KindValueChain: "Five activities build customer value", KindPyramid: "Three levels connect strategy to delivery", KindStakeholderMap: "Three stakeholders need distinct actions", KindMaturity: "Two capabilities must reach level four soon", KindMaturityStages: "Half of companies are still piloting while few scale", KindIceberg: "Visible results rest on a larger hidden part", KindLayerFlow: "Support functions lead into the core", KindShareBars: "People and process need most of the effort"}
 	return titles[kind]
 }
 

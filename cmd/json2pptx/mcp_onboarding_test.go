@@ -288,7 +288,7 @@ func TestOnboardingPayloadBudgets(t *testing.T) {
 		{"initialize instructions", p.Instructions, 1536, 1355},
 		{"tools/list", p.ToolsList, deckSpecToolListByteBudget, 40628},
 		{"get_started(brief)", p.GetStarted, 5632, 12066},
-		{"list_slide_kinds catalogue", p.SlideKinds, 6 * 1024, 21661},
+		{"list_slide_kinds catalogue", p.SlideKinds, 6*1024 + 400, 21661}, // +400: the four drawn-exhibit kinds (go-slide-creator-kqxee)
 		{"list_templates fields:names", p.TemplateNames, 2*1024 + templateSlack(budgetPerTemplateNames), 14652},
 		{"list_templates compact", p.TemplatesCompact, 15*1024 + templateSlack(budgetPerTemplateCompact), 14652},
 	} {

@@ -98,6 +98,10 @@ Additional kinds use measured fit refusals rather than degrading to bullets.
 | `sources` | `entries` 4–16 `{text, url?}`; numbered appendix references, measured at 10pt. | `sources-list` | Measured fit refusal; preserve required content |
 | `timeline_vertical` | `stops` 3–8 `{date, title, detail?}`; optional `alternating`, `highlight`. A timeline region also accepts `orientation: vertical` with 3–7 dated milestones and no ranges. | `timeline-vertical` | Measured fit refusal; preserve required content |
 | `maturity` | `rows` 3–8 `{label ≤60, current 1–5, target? 1–5}`, optional `levels` (five names ≤16 chars) | `maturity-ladder` | Measured fit refusal; preserve required content |
+| `maturity_stages` | `stages` 3–6 `{label ≤40, description ≤180, metric? ≤8, current?}`; a staircase of solid steps, `metric` ("~40%") set big in the numeral's place, "We are here" over the `current` step. | `journey-maturity-model` | Measured fit warnings; preserve required content |
+| `iceberg` | `visible` 1–4 and `hidden` 2–7 `{label ≤60, detail? ≤140}`, `visible_label`, `hidden_label`, `hidden_share` 1–99 (written in the mass); a small tip above the waterline, a larger mass below it, a leader from each callout to the ice. | `iceberg` | Measured fit refusal; preserve required content |
+| `layer_flow` | `layers` 2–5 `{label ≤32, rows 1–4 {name? ≤40, text ≤150} or text ≤170}`, optional `lead` `{label ≤30, items 1–4 ≤90}`; stacked blocks with a down arrow from each to the next, the last block in the accent, the lead a pentagon pointing into the stack. | `layer-flow` | Measured fit refusal; preserve required content |
+| `share_bars` | `bars` 3–8 `{label, value, callout?}`, optional `unit`, `highlight`; bar length is value over the largest, one callout per bar. | `horizontal-bar-with-callouts` | Measured fit warnings; preserve required content |
 | `spectrum` | `left_label`, `right_label`, 2–6 `markers` `{label, position?}`; position 0–1 on every marker or on none (none spaces them evenly in the order written: an ordinal scale), optional highlight. | `spectrum` | Measured fit refusal; preserve required content |
 | `issue_tree` | `nodes` 3–15 `{id, parent?, label, edge?, status?, value?}`; one or more roots, parent before child, 2–4 levels; branch label on the connector; status confirmed/rejected/open is written as a word. | `issue-tree` | Measured fit refusal; preserve required content |
 | `decision_tree` | Same explicit node contract, 2–4 levels, labelled branches and optional outcome value; a layout that does not fit names the node. | `decision-tree` | Measured fit refusal; preserve required content |
@@ -254,7 +258,7 @@ the one-line descriptions with every override are in the repository's
 | `hero-detail` | raw | one dominant metric (`hero {value, label}`) over 2–4 `details[] {title, body}` cards; `values.detail_title_color: dk1` keeps the headings neutral |
 | `metric-list` | raw | vertical "by the numbers": 3–7 `items[] {label, value, detail}`, right-aligned accent values, one `highlight` row, takeaway band |
 | `chart-insights-split` | `chart_insight` | chart panel + insights column with optional headline number and so-what |
-| `horizontal-bar-with-callouts` | raw | 3–8 ranked `bars[] {label, value, callout}` with a per-bar insight callout column (`unit`, `max_value`); the callout column drops when none is given |
+| `horizontal-bar-with-callouts` | `share_bars` | 3–8 ranked `bars[] {label, value, callout}` with a per-bar insight callout column (`unit`, `max_value`); the callout column drops when none is given |
 | `waterfall-bridge` | `bridge` | floating delta bars with computed subtotals |
 
 **Comparison and decision**
@@ -297,7 +301,8 @@ the one-line descriptions with every override are in the repository's
 | `timeline-horizontal` | `timeline` | dots, chevron or `gantt` style on a labelled axis |
 | `phase-roadmap` | `roadmap` | one band of phase chevrons over date / description panels, milestones, parallel tracks |
 | `roadmap-phased` | raw | workstream rows with `bars` from `start` to `end` on a shared time axis, lanes for overlaps, `milestone` markers, `current_phase` |
-| `journey-maturity-model` | raw | ascending staircase of 3–6 stages in a tonal ladder, the `current` stage solid with a "We are here" pointer |
+| `journey-maturity-model` | `maturity_stages` | ascending staircase of 3–6 stages in a tonal ladder, the `current` stage solid with a "We are here" pointer; a stage `metric` replaces its numeral |
+| `layer-flow` | `layer_flow` | 2–5 stacked blocks (label tab + rows), a down arrow between blocks, optional lead column pointing into the stack |
 
 **Loops and hubs**
 
@@ -324,8 +329,8 @@ the one-line descriptions with every override are in the repository's
 
 Raw-only patterns: `before-after`, `before-after-compact`,
 `capability-heatmap`, `contact-directory`, `driver-tree`, `dual-org-ladder`,
-`framework-grid`, `hero-detail`, `horizontal-bar-with-callouts`, `icon-row`,
-`journey-maturity-model`, `kpi-inline`, `labeled-rows`, `metric-list`,
+`framework-grid`, `hero-detail`, `icon-row`,
+`kpi-inline`, `labeled-rows`, `metric-list`,
 `process-grid-2row`, `roadmap-phased`, `scqa-summary`,
 `state-shift-hub`, `swimlane`, `text-sidebar`.
 

@@ -131,7 +131,7 @@ slides:
 | Target operating model | `pillars` with `objective` and `foundation` (the house) | "Four pillars take risk governance from 'needs improvement' to effective" |
 | Delivery options | `decision` (advisory / co-delivery / outsource) | "Co-delivery at EUR 2.1M balances speed, cost and capability transfer" |
 | Programme plan with parallel tracks | `roadmap` with `parallel_tracks` | "Four phases and two parallel tracks finish before the deadline" |
-| Control maturity by domain | `chart_insight` grouped horizontal bar (today vs target) or raw `journey-maturity-model` for one ladder | "Access and third-party controls must climb two maturity levels by FY28" |
+| Control maturity by domain | `chart_insight` grouped horizontal bar (today vs target) or `maturity_stages` for one staircase | "Access and third-party controls must climb two maturity levels by FY28" |
 
 ## Technology and data
 

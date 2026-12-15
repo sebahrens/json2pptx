@@ -106,8 +106,8 @@ checks and the `{total}`.
 - **Chart by the comparison the message makes** (Zelazny): *component* —
   "share of", "almost half" → `donut` / `pie` (≤6 slices) or `stacked_bar`;
   *item* — "larger than", "ranks" → horizontal `bar`
-  (`data.orientation: horizontal`), or raw `horizontal-bar-with-callouts`
-  when each bar needs its own insight; *time series* — "grew", "declined" →
+  (`data.orientation: horizontal`), or `share_bars` (or `ranked` raw
+  `horizontal-bar-with-callouts`) when each bar needs its own insight; *time series* — "grew", "declined" →
   `bar` for a few periods, `line` for many, `small_multiples` for one measure
   across 2–6 groups; *frequency* — "in the range", "most are" → columns;
   *correlation* — "varies with" → `scatter` (8+ items; fewer is a table);
@@ -118,7 +118,7 @@ checks and the `{total}`.
   "downtime hours"): 6.6 → 0.9 reads as a seven-fold fall, 93.4 → 99.1 reads
   as nothing. If the measure must stay as it is, zoom with `data.y_min` and
   put the axis start in the chart title ("Fully right, % (axis from 90)").
-  Raw `horizontal-bar-with-callouts` scales bars to `max_value` and has no
+  `share_bars` (`horizontal-bar-with-callouts`) scales bars to `max_value` and has no
   minimum, so it cannot zoom; use a `chart` (or a `chart` region) with
   `data.orientation: horizontal` and `y_min`.
 - **Direct labelling.** One series labelled on the chart needs no legend;
@@ -130,8 +130,9 @@ checks and the `{total}`.
   high ends, four named quadrants, the recommended one `highlight`ed);
   driver tree → raw `driver-tree` (root metric left, MECE branches, unit on
   every node); heat map → `risk_heatmap` (bands fixed by likelihood ×
-  impact, never hand-coloured); maturity ladder → raw
-  `journey-maturity-model`; marimekko is not drawn — use a `stacked_bar`
+  impact, never hand-coloured); maturity staircase →
+  `maturity_stages`; hidden against visible → `iceberg`; stacked blocks with an
+  arrow (support to core, setup then deploy) → `layer_flow`; marimekko is not drawn — use a `stacked_bar`
   with the segment sizes in the labels, or a `table`.
 
 ```yaml
