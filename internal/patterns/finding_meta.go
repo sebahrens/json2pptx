@@ -1367,9 +1367,9 @@ var findingMetas = []FindingMeta{
 	},
 	{
 		Code:        "chart.palette_indistinguishable",
-		Summary:     "The template's data_palette has neighbouring series colours that are hard to tell apart, so the chart uses the tonal ladder of accent1.",
+		Summary:     "The template's data_palette has neighbouring series colours that are hard to tell apart, so the chart uses the accent series palette (the theme accents, shaded and separated).",
 		Severity:    "info",
-		WhenEmitted: "A chart on a template that declares data_palette (or an authored style.data_palette) has two neighbouring series colours that differ by less than 25 CIE76 delta E (two slate blues, near-identical greys); generation replaces the palette with the tonal ladder and says so.",
+		WhenEmitted: "A chart on a template that declares data_palette (or an authored style.data_palette) has two neighbouring series colours that differ by less than 25 CIE76 delta E (two slate blues, near-identical greys); generation replaces the palette with the accent series palette and says so.",
 		RemediationSteps: []string{
 			"Informational: the chart already draws with separable series colours. To keep the template's own colours, reorder or replace data_palette in the template metadata so neighbours differ, or pass explicit style.colors.",
 		},

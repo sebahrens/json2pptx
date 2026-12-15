@@ -845,7 +845,7 @@ The measurement no longer requires an explicit `layout_id`. A slide that gives o
 **Pattern:** `placeholder`
 **Fix kind:** `shorten_title`
 
-A section-divider title cannot fit its title box at 28pt or larger without losing text or compressing line spacing — or without breaking a single word across lines. Divider titles shrink until their longest word (all-caps, weight and letter spacing included, against the box's written insets, with the shape writer's word slack — 20% for a host-dependent face such as Abstract's Tenorite) fits on one line; a word too wide even at 28pt raises this finding, naming the word, in validate and generate instead of rendering as `PERFORMAN / CE` (go-slide-creator-akues). The generator preserves the full title and reports `fix.params.max_chars` from the shared measured word-prefix estimator; strict fit refuses generation. Shorten the heading or choose a divider with a larger title box. Decorative section numbers are not subject to this title policy.
+A section-divider title cannot fit its title box at 28pt or larger without losing text or compressing line spacing — or without breaking a single word across lines. Divider titles shrink until their longest word (all-caps, weight and letter spacing included, against the box's written insets, with the shape writer's word slack — 20% for a host-dependent face such as a theme's licensed display face) fits on one line; a word too wide even at 28pt raises this finding, naming the word, in validate and generate instead of rendering as `PERFORMAN / CE` (go-slide-creator-akues). The generator preserves the full title and reports `fix.params.max_chars` from the shared measured word-prefix estimator; strict fit refuses generation. Shorten the heading or choose a divider with a larger title box. Decorative section numbers are not subject to this title policy.
 
 ### `TITLE_OVERFLOW`
 
@@ -853,7 +853,7 @@ A section-divider title cannot fit its title box at 28pt or larger without losin
 **Pattern:** `placeholder`
 **Fix kind:** `shorten_title`
 
-**Titles never block (go-slide-creator-soiwq).** A content-slide title longer than its placeholder holds is wrapped, not refused: it takes two lines, the title box grows downward into the gap above the content when that zone has room (about 6pt, never into a placeholder that starts inside the box), and the type then shrinks as far as the 20pt floor (`TitleWrapFloorHPt`) at the placeholder's real insets, with no line-spacing squeeze. Every content title of the deck is then set at the smallest size any of them needed, so the titles of one deck share one size; a deck whose titles all fit is untouched. A title with an authored `font_size`, a non-title placeholder and the cover, divider, closing and blank layouts keep the older shrink-only fit.
+**Titles never block (go-slide-creator-soiwq).** In a one-line title box the stacked body below yields up to 30% of its height, so a long title wraps at the layout size before it shrinks (`validate` measures the same box). A content-slide title longer than its placeholder holds is wrapped, not refused: it takes two lines, the title box grows downward into the gap above the content when that zone has room (about 6pt, never into a placeholder that starts inside the box), and the type then shrinks as far as the 20pt floor (`TitleWrapFloorHPt`) at the placeholder's real insets, with no line-spacing squeeze. Every content title of the deck is then set at the smallest size any of them needed, so the titles of one deck share one size; a deck whose titles all fit is untouched. A title with an authored `font_size`, a non-title placeholder and the cover, divider, closing and blank layouts keep the older shrink-only fit.
 
 - **Info, `action: info`, no fix:** the title was autofixed (wrap, growth, shared size). The message gives the lines, the size and the template size.
 - **Warning, `action: shrink_or_split`, `fix.kind: shorten_title`:** the title overflows even wrapped at the 20pt floor. It still renders and never blocks the deck (not `BlocksGate`, not a validate error); `fix.params.max_chars` is the longest word-prefix that fits at the floor.
@@ -1372,7 +1372,7 @@ A template's `data_palette` (or an authored `style.data_palette`) is drawn in it
 {
   "code": "chart.palette_indistinguishable",
   "field": "style.data_palette",
-  "message": "the template's data_palette has neighbouring series colours that differ by only 16 (CIE76 delta E, minimum 25), so the chart uses the tonal ladder of accent1 instead",
+  "message": "the template's data_palette has neighbouring series colours that differ by only 16 (CIE76 delta E, minimum 25), so the chart uses a palette derived from the theme accents instead",
   "fix": { "kind": "review", "params": { "reason": "template data_palette neighbours are not distinguishable" } },
   "severity": "info"
 }

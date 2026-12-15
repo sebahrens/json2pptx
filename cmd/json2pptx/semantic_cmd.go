@@ -618,8 +618,8 @@ func runSemanticRender() error {
 		fmt.Fprintf(os.Stderr, "Exit status: 0 when the deck was written and no blocking finding remains (\"ok\":\n")
 		fmt.Fprintf(os.Stderr, "true); 1 otherwise. A finding blocks exactly when its severity is error; warnings\n")
 		fmt.Fprintf(os.Stderr, "and infos never change the exit status. A deck with blocking findings is still\n")
-		fmt.Fprintf(os.Stderr, "written, and the result names each one in deterministic_blocking_reasons. A\n")
-		fmt.Fprintf(os.Stderr, "storyline finding the brief rules out can be waived in meta.waivers.\n\n")
+		fmt.Fprintf(os.Stderr, "written when generation succeeds (each one named in deterministic_blocking_reasons);\n")
+		fmt.Fprintf(os.Stderr, "a refused render writes no deck. A storyline finding the brief rules out can be waived in meta.waivers.\n\n")
 		fmt.Fprintf(os.Stderr, "Options:\n")
 		printDoubleDashUsage(fs)
 	}

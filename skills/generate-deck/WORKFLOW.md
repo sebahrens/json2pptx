@@ -31,8 +31,9 @@ applies to both paths.
    sections) instead of hand-made dividers; the engine numbers them.
 5. **Chrome.** Page numbers and the date are on by default; set `meta.date`;
    add confidentiality / client in `meta.chrome`.
+   Chrome fills the layout's own `ftr`/`dt`/`sldNum` placeholders (template position, style); a layout with none draws none if its master's others do.
 
-The outline to show the user:
+Outline to show the user:
 
 ```
 Deck: [title] · Template: [name]
@@ -44,8 +45,7 @@ Deck: [title] · Template: [name]
 
 When the brief asks to showcase layouts, plan the argument first, then
 set `meta.required_layouts` and resolve `layout_coverage.missing`
-(DECKSPEC.md). A `blank-canvas` content slide carries its title into the raw
-slide's `headline`.
+(DECKSPEC.md). A `blank-canvas` slide's title goes in the raw `headline`.
 
 ### A template you bring: steer the layouts once
 
