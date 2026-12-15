@@ -48,7 +48,6 @@ no template and no `meta.archetype`, validate and render fail
 `TEMPLATE_NOT_FOUND` at `/meta/template` (name one).
 `meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
 `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
-Archetypes: `list_deck_archetypes`.
 
 `meta.chrome.sticker` (≤20 chars), or slide `sticker`, adds a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter.
@@ -71,10 +70,8 @@ The kind schema is closed: unknown fields are dropped and reported as
 `SEMANTIC_UNKNOWN_FIELD`; a wrong JSON type is `SEMANTIC_FIELD_TYPE`. Numbers in text
 positions render as plain decimals; quote literals such as `"1.10"`.
 `SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended`, `decisive_criterion`,
-`highlight_column` or agenda `current` matched nothing. Placeholder copy the
-product wrote (`__FILL__`, "Replace with …", an `<instruction>` value) is a
-blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included. Run
-`validate_deck_spec` before rendering and fix findings at their `path`.
+`highlight_column` or agenda `current` matched nothing. Placeholder copy the product wrote (`__FILL__`, "Replace with …", an `<instruction>` value) is a
+blocking `SEMANTIC_WEAK_CONTENT` anywhere, `meta` included.
 
 Visuals have content limits: an out-of-range visual degrades to bullets or
 another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
@@ -99,7 +96,7 @@ numbers do not say:
 | `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. Narrow templates: five hold ~11 digits, six ~9. |
 | `chart_insight` | One implication: `insights[]` (1–6), `insight`, else `takeaway` (18pt so-what). Each series: one unquoted number per category (`CHART_*` findings). `chart.value_format` {style, decimals 0–3, input_scale}. `chart.data` takes `highlight`, `sort`, `orientation`, `data_labels`, `annotations` (`reference_line` {value, label}); `regions` charts share order. `series[]` `type:"line"` adds a line on a rate axis (combo). |
 | `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns (or an unbalanced pair) are panels; 6–12 cards; beyond that, bullets. `pros`/`cons` draw ✓/✗. Two columns take `connectors: true` (a today → target badge per row), `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text), not both; panels ignore them. |
-| `table` | ≤6 headers × 9 body rows; `column_widths: [1, 3]` gives relative widths; `highlight_rows` (index or cell text), `**bold**` cells. A row that cannot fit is `table_rows_truncated` (error): split at `split_at_row`. |
+| `table` | ≤6 headers × 9 body rows; `column_widths: [1, 3]` gives relative widths; `totals_row` is boolean; `highlight_rows` (index or cell text), `**bold**` cells. A row that cannot fit is `table_rows_truncated` (error): split at `split_at_row`. |
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. 6 options need ~271pt. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
@@ -111,7 +108,7 @@ numbers do not say:
 | `layout_page` | `layout` + `slots` by id: `"text"`, `["bullet"]`, `{path,alt}`, chart `{type,data,alt}`, table `{headers,rows,alt}`; a `content` item holds `text_value`, `bullets_value`, `image_value`, `diagram_value` (chart), `table_value`. `list_slide_kinds(kinds:["layout_page"], template)` lists boxes in reading order. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
-| `agenda` | 2–10 sections; `current` bolds one, dims the rest. |
+| `agenda` | 2–10 sections; `current` (1-based integer or section title) bolds one, dims the rest. |
 | `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns; 4: 2 × 2); no names: bullets. |
 | `bridge` | 3–10 columns; a total off the running sum by >0.5% is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
 | `pillars` | 3–12 titles, `body` optional (6–12 cards; house ≤6). A house needs `objective`+`foundation` (a string or 1–3 levels of a band or 2–5 cells), takes `beam`; else panels. |
@@ -125,11 +122,9 @@ Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` 3–5 wi
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
 `maturity`, `issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Framework hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
-`pyramid`. Query their closed schemas/examples before authoring. They refuse
+`pyramid`. They refuse
 text that cannot fit at the readable floor; `sources` permits 10pt appendix
 copy. `heatmap` takes `direction`, `highlight_rows`.
-
-Prefer `list_slide_kinds` canonical field names over the `aliases` it lists.
 
 ## Several visuals on one slide
 
@@ -144,11 +139,11 @@ beside, not above.
 ## Render and revise
 
 Use `validate_deck_spec` → `render_deck_spec`. `success: true` means a file
-was written; `deterministic_ready` that diagnostics, output validation and
-the quality gate cleared; `publishable` stays false until a current
+was written; `deterministic_ready` that no diagnostic blocks and output
+validation cleared; `publishable` stays false until a current
 all-slide visual verdict is approved. The CLI exits 0 for a clean,
 unreviewed render, not for a strict-mode blocker. Resolve `diagnostics[]`,
-`deterministic_blocking_reasons[]` and the gate before review (a verdict
+`deterministic_blocking_reasons[]` before review (a verdict
 never clears blockers). Edit the spec at a diagnostic's `path`
 (a JSON Pointer; the string a patch takes) and keep the DeckSpec as the
 source of truth. Validate and render report the same findings for one spec
@@ -193,7 +188,4 @@ take reports `SEMANTIC_PATTERN_NOT_AVAILABLE`. Use a minimal raw slide
 (also for a multi-region slide: WORKFLOW.md → spatial planning), not a
 lowered deck.
 
-Compiler architecture and schema:
-[docs/SEMANTIC_COMPILER.md](../../docs/SEMANTIC_COMPILER.md).
-
-`table.totals_row` is boolean; agenda `current` is a 1-based integer or a section title.
+Compiler and schema: [docs/SEMANTIC_COMPILER.md](../../docs/SEMANTIC_COMPILER.md).

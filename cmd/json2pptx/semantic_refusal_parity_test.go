@@ -86,9 +86,6 @@ func TestValidateDeckSpecRefusesUnreadableGridTextLikeRender(t *testing.T) {
 	if found.Evidence["measured"] == nil || found.Evidence["allowed"] == nil {
 		t.Errorf("finding lacks measured/allowed evidence: %+v", found.Evidence)
 	}
-	if _, leaked := found.Evidence[compositionPatchDetail]; leaked {
-		t.Error("internal composition_patch detail leaked into evidence")
-	}
 	if patch := patchOf(t, found.NextToolCall); !reflect.DeepEqual(patch, wantArchPatch) {
 		t.Errorf("patch = %v, want %v", patch, wantArchPatch)
 	}

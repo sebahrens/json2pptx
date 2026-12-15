@@ -565,9 +565,6 @@ type semanticDiagnostic struct {
 	// with its path already semantic. validate_deck_spec renders its envelope
 	// from it, so both tools report one finding set from one collection.
 	diag *diagnostics.Diagnostic
-	// fallbackPatch is the DeckSpec patch to suggest when the semantic path
-	// names no single rewritable field (a refused list switches composition).
-	fallbackPatch []any
 	// members are the findings this one stands for when several with the same
 	// code, slide and cause were folded into it (go-slide-creator-c2j5b); the
 	// first member is the finding itself. memberPaths are their authored

@@ -393,9 +393,6 @@ func groupCapacityCauses(diags []semanticDiagnostic) []semanticDiagnostic {
 			continue
 		}
 		root := &diags[rootAt]
-		if len(root.Symptoms) == 0 {
-			adoptSymptomRepair(root, d)
-		}
 		adoptRefusalMeasurement(root, d)
 		root.Symptoms = append(root.Symptoms, findingSymptom{Code: d.Code, Path: cmp.Or(d.SemanticPath, d.RawPath), Message: d.Message})
 		drop[i] = true
@@ -470,31 +467,6 @@ func symptomSlideIndex(d semanticDiagnostic) int {
 	return -1
 }
 
-// adoptSymptomRepair gives a root cause the first symptom's source-preserving
-// repair (the composition switch) when it has none of its own: the root is
-// reported on the slide, which no scalar patch can rewrite.
-func adoptSymptomRepair(root *semanticDiagnostic, symptom semanticDiagnostic) {
-	if len(root.fallbackPatch) == 0 {
-		root.fallbackPatch = symptom.fallbackPatch
-	}
-	if root.diag == nil || symptom.diag == nil || symptom.diag.Details == nil {
-		return
-	}
-	if patch, ok := symptom.diag.Details[compositionPatchDetail]; ok {
-		if root.diag.Details == nil {
-			root.diag.Details = map[string]any{}
-		}
-		if _, has := root.diag.Details[compositionPatchDetail]; !has {
-			root.diag.Details[compositionPatchDetail] = patch
-		}
-	}
-	if len(root.fallbackPatch) == 0 {
-		if patch, ok := symptom.diag.Details[compositionPatchDetail].([]any); ok {
-			root.fallbackPatch = patch
-		}
-	}
-}
-
 // finishFitDiagnostics maps a render's fit findings onto DeckSpec diagnostics
 // with the deck's one severity model applied.
 func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []patterns.FitFinding) []semanticDiagnostic {
@@ -508,11 +480,6 @@ func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []pat
 			d.SemanticPath = "meta.accent_strategy"
 			if d.diag != nil {
 				d.diag.Path = d.SemanticPath
-			}
-		}
-		if len(d.fallbackPatch) == 0 && d.diag != nil && d.diag.Details != nil {
-			if patch, ok := d.diag.Details[compositionPatchDetail].([]any); ok {
-				d.fallbackPatch = patch
 			}
 		}
 		out = append(out, d)
@@ -1000,9 +967,6 @@ func mergeRefusalEvidence(details map[string]any, d semanticDiagnostic) map[stri
 				out[k] = v
 			}
 		}
-	}
-	if _, has := out[compositionPatchDetail]; !has && len(d.fallbackPatch) > 0 {
-		out[compositionPatchDetail] = d.fallbackPatch
 	}
 	return out
 }

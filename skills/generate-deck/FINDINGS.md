@@ -37,9 +37,8 @@ message is that number, "slide index N" is 0-based).
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
   `evidence.counted[] {code, path}` name the advisories to clear.
-- `TITLE_OVERFLOW` never blocks: long titles wrap, the box grows down, content
-  titles share one size (floor 20pt). Info (autofixed); a `shorten_title`
-  warning only below the floor.
+- `TITLE_OVERFLOW` never blocks: long titles wrap and share one size
+  (floor 20pt): info (autofixed), a `shorten_title` warning only below it.
 - Composition faults cost 25 points on their slide and count toward
   `max_problem_slides_pct` (decks under 12 slides need 5 problem slides to fail it); an approved `submit_visual_review` clears judgement blockers (TYPE_HIERARCHY_FLAT, TITLE_*, SPARSE_*, DECK_MONOTONY).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
@@ -93,7 +92,7 @@ Storyline gate (`score_deck`):
 `takeaway_missing` → require_takeaway_on_charts; `TITLE_NOT_ACTION` (over 15
 words, stock label, no verb/number, or `topic_label`: a ≤4-word label over a
 `takeaway`; `fix.params.reason`) is advice
-(max_topic_title_pct, default 0, gates it); `NO_EXECUTIVE_SUMMARY` (6+ slides) and
+(`max_topic_title_pct`, default 0, scores it); `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 `CLOSING_WITHOUT_NEXT_STEPS` ("Thank you" closer, no ask) → require_storyline.
 `SLIDE_TEXT_DENSE` (>6 bullets, >80 words) costs score.
 

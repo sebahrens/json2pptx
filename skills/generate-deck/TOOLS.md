@@ -3,9 +3,9 @@
 Use the live `tools/list` descriptions and input schemas for signatures;
 `get_capabilities(sections:["tools"])` `mcp_tools_available` is the current searchable catalog.
 The default `deckspec` profile includes `list_deck_archetypes`,
-`explain_deck_spec` (storyline/rhythm), and `show_pattern`;
+`explain_deck_spec` (storyline/rhythm) and `show_pattern`;
 `--tools core` (alias `raw`) adds the raw-JSON path and `--tools all` the
-rest. `validate_deck_spec {deck_id, read:"spec"}` returns the stored spec. Hidden tools stay callable by name. Folded aliases are never listed:
+rest. Hidden tools stay callable by name. Folded aliases are never listed:
 `recommend_pattern` → `recommend_visual`, `render_slide_image` →
 `render_deck_thumbnails` `slide_indices`, `repair_slides_batch` →
 `repair_slide`, `get_chart_capabilities` / `get_diagram_capabilities` →
@@ -64,7 +64,7 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   candidate (max 4; name them in `candidates`). `previews[] {name,
   template, image_content_index, content_hash, error}` maps names to
   images; an entry with `error` has none. Without it `recommend_visual`
-  returns `preview_call`. No pattern preview is a file path.
+  returns `preview_call`.
 - `recommend_visual` `content_hints` / `recent_patterns` / `candidates` and
   `plan_deck` `must_include` are type-checked (`INVALID_PARAMETER` names a
   malformed argument). Every candidate — pattern, layout, chart, diagram,
@@ -100,8 +100,8 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
   and warnings on each — without changing the deck's template. Its `read`
   argument reads a stored deck instead of validating (DECKSPEC.md).
 - `get_input_schema` and `get_data_format_hints` support digest reuse.
-  `list_slide_kinds` (DECKSPEC.md lists its `fields`), `show_pattern` and
-  `describe_finding` are the live kind, pattern and finding catalogs.
+  `list_slide_kinds`, `show_pattern` and `describe_finding` are the live
+  kind, pattern and finding catalogs.
 - `preview_slide_wireframe` is structural-only and cannot prove visual fit.
   `render_deck_thumbnails` returns JPEG blocks (`image_mime_type`, top
   level) beside full-resolution PNG `slides[].path`; `sheet:true` is one
