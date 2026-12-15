@@ -176,8 +176,8 @@ func readRACIPillars(raw []any) (titles []string, grid [][]raciCell, roleOrder [
 	return titles, grid, roleOrder, true
 }
 
-// raciScores lays one activity's cells over the role columns. One accountable
-// role per activity: a lone responsible role carries it.
+// raciScores lays one activity's cells over the role columns, keeping the
+// authored letters: a missing A is the RACI validator's finding, not filled in.
 func raciScores(cells []raciCell, roleOrder []string) []any {
 	scores := make([]any, len(roleOrder))
 	for j := range scores {
@@ -189,16 +189,6 @@ func raciScores(cells []raciCell, roleOrder []string) []any {
 				scores[j] = c.letter
 			}
 		}
-	}
-	hasA, rIdx, rCount := false, -1, 0
-	for j, sc := range scores {
-		hasA = hasA || sc == "A"
-		if sc == "R" {
-			rIdx, rCount = j, rCount+1
-		}
-	}
-	if !hasA && rCount == 1 {
-		scores[rIdx] = "R/A"
 	}
 	return scores
 }

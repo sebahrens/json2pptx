@@ -83,11 +83,18 @@ func exhibitValidates(up *exhibitUpgrade) bool {
 	probe := &semDiags{strict: StrictnessWarn}
 	validateSlideAt("probe", SlideSpec{Kind: up.kind, Body: up.body}, probe)
 	for _, d := range probe.out {
-		if d.Severity != diagnostics.SeverityInfo {
+		if d.Severity != diagnostics.SeverityInfo && !authoredGap(up, d) {
 			return false
 		}
 	}
 	return true
+}
+
+// authoredGap reports a finding about the organisation the author described, not
+// about the replacement: a RACI activity with no accountable party stays as
+// written and keeps its own finding (go-slide-creator-kf2yy).
+func authoredGap(up *exhibitUpgrade, d diagnostics.Diagnostic) bool {
+	return up.kind == KindRACI && d.Code == diagnostics.CodeSemanticDensity && strings.Contains(d.Message, "no accountable party")
 }
 
 // exhibitGrid is a table payload as trimmed text.
