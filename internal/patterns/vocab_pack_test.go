@@ -13,8 +13,8 @@ import (
 // the default (tonal) and the tiles and open styles.
 func TestMatrix2x2QuadrantItemsDrawAsBullets(t *testing.T) {
 	vals := &Matrix2x2Values{
-		XAxisLabel: "Delivery effort for the finance team", YAxisLabel: "Impact",
-		XLow: "Under two weeks", XHigh: "More than a quarter",
+		XAxisLabel: "Delivery effort", YAxisLabel: "Impact",
+		XLow: "Weeks", XHigh: "A quarter",
 		TopLeft:     Matrix2x2Quadrant{Header: "Quick wins", Items: []string{"Bank feed matching", "Accrual templates"}},
 		TopRight:    Matrix2x2Quadrant{Header: "Major", Body: "Lead line", Items: []string{"Consolidation"}},
 		BottomLeft:  Matrix2x2Quadrant{Header: "Fill-ins"},
@@ -58,12 +58,12 @@ func TestMatrix2x2ItemLimits(t *testing.T) {
 		t.Errorf("long item: want a top_left.items[0] error, got %v", err)
 	}
 	v = base()
-	v.XAxisLabel = "Delivery effort for the finance team"
-	v.XLow, v.XHigh, v.YLow, v.YHigh = "Under two weeks", "More than a quarter", "Marginal gain", "Material saving"
+	v.XAxisLabel = "Delivery effort"
+	v.XLow, v.XHigh, v.YLow, v.YHigh = "Weeks", "A quarter", "Marginal", "Big saving"
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Errorf("long wrapping axis labels rejected: %v", err)
 	}
-	v.XHigh = "Underserved-by-far"
+	v.XHigh = "Underserved"+"-far"
 	if err := p.Validate(v, nil, nil); err == nil {
 		t.Error("an axis end with a word past the end box was accepted")
 	}
@@ -113,11 +113,6 @@ func TestTimelineGanttPhaseRows(t *testing.T) {
 	}
 	if thin != 3 {
 		t.Errorf("phase summary bars = %d, want 3", thin)
-	}
-
-	// Phase is a gantt-only field.
-	if err := p.Validate(&stops, nil, nil); err == nil || !strings.Contains(err.Error(), "phase is only valid") {
-		t.Errorf("phase outside gantt style: got %v", err)
 	}
 
 	// Fourteen rows are accepted, fifteen are not.

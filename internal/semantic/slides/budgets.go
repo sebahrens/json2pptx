@@ -121,7 +121,7 @@ var kindBudgets = map[string][]Budget{
 		{Field: "quadrants", MinItems: 4, MaxItems: 4},
 		{Field: "quadrants[].header", MaxChars: matrixHeaderMax},
 		{Field: "quadrants[].body", MaxChars: matrixBodyMax},
-		{Field: "quadrants[].items", MaxItems: matrixItemsMax, Note: "each item up to 80 characters"},
+		{Field: "quadrants[].items", MaxItems: matrixItemsMax, Note: "each item up to 40 characters"},
 		{Field: "x_axis", MaxChars: matrixXAxisMax},
 		{Field: "y_axis", MaxChars: matrixYAxisMax},
 		{Field: "x_low", MaxChars: matrixAxisEndMax},

@@ -124,7 +124,7 @@ func TestMatrix2x2(t *testing.T) {
 				BottomLeft:  Matrix2x2Quadrant{Header: "C"},
 				BottomRight: Matrix2x2Quadrant{Header: "D"},
 			},
-			wantErr: "top_left.body exceeds maxLength 320",
+			wantErr: "top_left.body exceeds maxLength 200",
 		},
 		{
 			name: "x_axis_label_exceeds_maxlen",

@@ -833,7 +833,7 @@ func appendMatrixItems(paras []textPara, q Matrix2x2Quadrant, size float64, ink 
 // matrix2x2XAxisMax bounds the horizontal axis title. The bar measures its
 // title and grows (or wraps) to hold it, so this is a legibility stand-in, not
 // a box width (go-slide-creator-v2vu8).
-const matrix2x2XAxisMax = 40
+const matrix2x2XAxisMax = 16
 
 // matrix2x2XAxisWord and matrix2x2AxisEndWord bound the longest unbroken word of
 // an axis title and an end label: the text wraps between words, so the total
@@ -857,14 +857,14 @@ func checkAxisWord(errs *[]error, name, path, s string, maxWord int) {
 // body line and its optional bullet list; the layout steps the type down and
 // grows the quadrant rows to the measured need.
 const (
-	matrix2x2BodyMax  = 320
-	matrix2x2ItemsMax = 6
-	matrix2x2ItemMax  = 80
+	matrix2x2BodyMax  = 200
+	matrix2x2ItemsMax = 4
+	matrix2x2ItemMax  = 40
 )
 
 // matrix2x2AxisEndMax bounds low/high labels. Each end box is measured and
 // grows with its words (tonal bars, open strips, tile columns).
-const matrix2x2AxisEndMax = 24
+const matrix2x2AxisEndMax = 11
 
 // axisEnds applies the "Low" / "High" defaults to the axis end labels.
 func axisEnds(low, high string) (string, string) {

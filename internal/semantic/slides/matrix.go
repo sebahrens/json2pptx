@@ -21,13 +21,13 @@ const (
 	matrixQuadrantCount = 4
 	// matrixXAxisMax / matrixYAxisMax / matrixAxisEndMax / matrixHeaderMax / matrixBodyMax mirror
 	// the pattern's own string budgets.
-	matrixXAxisMax   = 40
+	matrixXAxisMax   = 16
 	matrixYAxisMax   = 60
-	matrixAxisEndMax = 24
+	matrixAxisEndMax = 11
 	matrixHeaderMax  = 80
-	matrixBodyMax    = 320
-	matrixItemsMax   = 6
-	matrixItemMax    = 80
+	matrixBodyMax    = 200
+	matrixItemsMax   = 4
+	matrixItemMax    = 40
 	// matrixXAxisWord / matrixAxisEndWord bound the longest unbroken word of an
 	// axis title or end label: they wrap between words, so a single word is what
 	// must fit.

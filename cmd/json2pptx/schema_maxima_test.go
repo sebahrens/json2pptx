@@ -567,7 +567,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"kpi-6up":                      0.0,
 	"kpi-inline":                   0,
 	"labeled-rows":                 4.3,
-	"matrix-2x2":                   10.3,
+	"matrix-2x2":                   8.9,
 	"metric-list":                  7.4,
 	"next-steps":                   3.4, // six actions plus five 200-char decisions with details: the cards at their maxima exceed any content area; the pattern refuses it (BODY_TOO_LONG) rather than rendering it
 	"numbered-step-strip":          4.3,

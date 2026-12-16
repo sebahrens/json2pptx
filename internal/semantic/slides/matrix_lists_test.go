@@ -10,9 +10,9 @@ import (
 // labels that wrap between words stay on the matrix.
 func TestMatrixQuadrantListsAndLongAxisLabels(t *testing.T) {
 	body := matrixBody(map[string]any{
-		"x_axis": "Delivery effort for the finance team",
-		"x_low":  "Under two weeks",
-		"y_high": "Material saving",
+		"x_axis": "Delivery effort",
+		"x_low":  "Weeks",
+		"y_high": "Big saving",
 		"quadrants": []any{
 			map[string]any{"header": "Quick wins", "items": []any{"Bank feed matching", "Accrual templates"}},
 			map[string]any{"header": "Major projects", "bullets": []any{"Consolidation", "Single chart of accounts"}, "highlight": true},

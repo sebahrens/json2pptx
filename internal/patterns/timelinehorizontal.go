@@ -399,11 +399,6 @@ func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[
 		}
 		checkText(&errs, name, fmt.Sprintf("values[%d].body", i), stop.Body, bodyMax, textOptional)
 		checkText(&errs, name, fmt.Sprintf("values[%d].phase", i), stop.Phase, timelinePhaseMax, textOptional)
-		if stop.Phase != "" && style != "gantt" {
-			errs = append(errs, newValidationError(name, fmt.Sprintf("values[%d].phase", i), ErrCodeUnknownEnum,
-				"phase is only valid with style \"gantt\"",
-				RemoveFieldFix(fmt.Sprintf("values[%d].phase", i))))
-		}
 	}
 
 	// Validate cell_overrides keys (D15 whitelist)

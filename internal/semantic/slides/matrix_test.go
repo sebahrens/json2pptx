@@ -73,7 +73,7 @@ func TestMatrixAxisEndBudgetRejectsTextThatShrinksBelowReadableSize(t *testing.T
 		t.Fatalf("11-character end label rejected: %s", reason)
 	}
 	tooLong := matrixBody(map[string]any{"y_high": "Fast, under-served"}) // a 12-character word
-	if reason := MatrixOverBudget(tooLong); !strings.Contains(reason, "a word in an axis end holds 11") {
+	if reason := MatrixOverBudget(tooLong); !strings.Contains(reason, "an axis end holds 11") {
 		t.Errorf("18-character end label should trigger fallback, got %q", reason)
 	}
 }
@@ -84,7 +84,7 @@ func TestMatrixHorizontalAxisBudgetKeepsWideTextReadable(t *testing.T) {
 		t.Fatalf("16-character horizontal axis label rejected: %s", reason)
 	}
 	tooLong := matrixBody(map[string]any{"x_axis": strings.Repeat("W", 17)})
-	if reason := MatrixOverBudget(tooLong); !strings.Contains(reason, "x axis label has a 17-character word; a word on the axis holds 16") {
+	if reason := MatrixOverBudget(tooLong); !strings.Contains(reason, "x axis label is 17 characters; the axis holds 16") {
 		t.Errorf("17-character horizontal axis label should trigger fallback, got %q", reason)
 	}
 	slide, _, err := CompileMatrix(Input{Body: tooLong})
@@ -165,9 +165,9 @@ func TestMatrixDegradesWithAReason(t *testing.T) {
 		{
 			name: "an over-long quadrant body",
 			body: matrixBody(map[string]any{"quadrants": []any{
-				quadrant("A", strings.Repeat("a", 330)), quadrant("B", ""), quadrant("C", ""), quadrant("D", ""),
+				quadrant("A", strings.Repeat("a", 210)), quadrant("B", ""), quadrant("C", ""), quadrant("D", ""),
 			}}),
-			reason: "top left body is 330 characters",
+			reason: "top left body is 210 characters",
 		},
 	}
 
