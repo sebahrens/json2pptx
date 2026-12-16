@@ -227,6 +227,7 @@ type briefSignals struct {
 	options   bool // the brief weighs options against criteria
 	compare   bool // the brief asks outright to compare two alternatives
 	decision  bool // the brief asks for a decision
+	approvals bool // the brief asks for a package of approvals, not a choice
 	problem   bool // the brief names a problem
 	shipped   bool // the brief reports delivered work
 	plan      bool // the brief carries a plan or priorities
@@ -241,6 +242,7 @@ type briefSignals struct {
 var (
 	cueOptions   = regexp.MustCompile(`(?i)\b(?:two|three|four|five|\d)\s+(?:options|alternatives|scenarios|paths)\b|\b(?:options|alternatives|scenarios)\b[^.;]*\b(?:evaluated|assessed|scored|compared|against|criteria)\b|\bbuild,?\s+(?:vs\.?\s+|or\s+)?buy\b`)
 	cueDecision  = regexp.MustCompile(`(?i)\b(?:approve|approval|decide|decision|recommend\w*|propos\w*|go/no-go|sign[- ]off|green[- ]light|funding request|asks?\s+(?:the|for))\b`)
+	cueApprovals = regexp.MustCompile(`(?i)\b(?:resolutions?|approvals? (?:requested|sought|required|needed)|approve (?:all|each|both|these|the following|the package))\b`)
 	cueShould    = regexp.MustCompile(`\b[Ss]hould (?:we|[A-Z][a-z]+)\b`)
 	cueProblem   = regexp.MustCompile(`(?i)\b(?:problem|issues?|declin\w*|dropp?\w*|fell|falling|rose|rising|at risk|slipp?\w*|missed|missing|behind|gaps?|challeng\w*|churn|loss\w*|threat\w*|pressure|shortfall|underperform\w*|why)\b`)
 	cueShipped   = regexp.MustCompile(`(?i)\b(?:shipped|launched|released|delivered|introduced|went live|rolled out|now available|new features?)\b`)
@@ -272,7 +274,7 @@ func briefComparesAlternatives(brief string) bool {
 func readBriefSignals(brief, audience string, facts []briefFact) briefSignals {
 	s := briefSignals{
 		compare:  briefComparesAlternatives(brief),
-		decision: cueDecision.MatchString(brief) || cueShould.MatchString(brief),
+		decision: cueDecision.MatchString(brief) || cueShould.MatchString(brief) || cueApprovals.MatchString(brief),
 		problem:  cueProblem.MatchString(brief),
 		shipped:  cueShipped.MatchString(brief),
 		plan:     cuePlan.MatchString(brief),
@@ -283,6 +285,9 @@ func readBriefSignals(brief, audience string, facts []briefFact) briefSignals {
 		method:   cueMethod.MatchString(brief),
 	}
 	s.options = s.compare || cueOptions.MatchString(brief) || briefHasComparisonMatrix(brief)
+	// Weighing alternatives wins over a request for approvals: a package has
+	// no winner, a choice does (go-slide-creator-uc919).
+	s.approvals = cueApprovals.MatchString(brief) && !s.options
 	// A customer-facing deck is one whose audience — or opening clause — names
 	// customers; "churn among SMB customers" in a board brief is not.
 	head := brief
@@ -489,7 +494,11 @@ func addPlanSlots(add func(int, deckSpecSlotDef), sig briefSignals, cover namedC
 	// closer), the ask is on the closer and the recommendation on the options:
 	// no third slide. Otherwise the ask keeps its decision slide.
 	if sig.decision && !(cover.any("decision", "option_matrix") && hasCloser) {
-		add(2, deckSpecSlotDef{slot: "ask", kind: "decision", guidance: guideDecision, capacity: 2, chapter: chapterPlan})
+		guidance := guideDecision
+		if sig.approvals {
+			guidance = guideApprovals
+		}
+		add(2, deckSpecSlotDef{slot: "ask", kind: "decision", guidance: guidance, capacity: 2, chapter: chapterPlan})
 	}
 }
 

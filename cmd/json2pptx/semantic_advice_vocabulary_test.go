@@ -95,7 +95,7 @@ var adviceWords = func() map[string]bool {
 		"list_slide_kinds": true, "validate_deck_spec": true, "render_deck_spec": true, "describe_finding": true,
 		"list_templates": true, "deck_id": true, "raw_json2pptx": true,
 		"min_score": true, "max_topic_title_pct": true, "max_problem_slide_pct": true, "min_composition_score": true,
-		"did_you_mean": true, "accent_strategy": true, "type_scale": true, "required_layouts": true,
+		"did_you_mean": true, "accent_strategy": true, "type_scale": true, "viewing_mode": true, "required_layouts": true,
 		// A region's own share field, and the 1-based number responses carry beside a 0-based path.
 		"size_pct": true, "slide_number": true,
 	}
