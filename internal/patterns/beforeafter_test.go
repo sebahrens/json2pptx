@@ -65,9 +65,10 @@ func TestBeforeAfterFullPanelsHugContent(t *testing.T) {
 	grid := mustExpand(t, pat, themeCtx(), vals, &BeforeAfterOverrides{Style: "panels"})
 	_, zoneH := sizingAreaPt(themeCtx())
 	// Content-sized (go-slide-creator-wntyw): two bullets per side must not
-	// be stretched into tall panels.
-	if got := grid.Rows[0].MaxHeight + grid.Rows[1].MaxHeight + grid.Gap; got > zoneH*0.45 {
-		t.Errorf("before-after block %.1fpt stretches past 45%% of the %.1fpt zone for two bullets", got, zoneH)
+	// be stretched into tall panels; the grown type step (24 over 20pt) is why
+	// the block takes up to 60% of the zone (go-slide-creator-9j2tw).
+	if got := grid.Rows[0].MaxHeight + grid.Rows[1].MaxHeight + grid.Gap; got > zoneH*0.75 {
+		t.Errorf("before-after block %.1fpt stretches past 75%% of the %.1fpt zone for two bullets", got, zoneH)
 	}
 	// Compact transition chevron (go-slide-creator-7z5we), not a full-height block.
 	if got := grid.Rows[0].Cells[1]; got.RowSpan != 2 || got.Shape.Geometry != "chevron" || len(got.Shape.Text) != 0 ||

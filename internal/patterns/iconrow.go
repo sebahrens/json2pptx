@@ -354,8 +354,47 @@ func iconRowOpenCaptionSize(ovr *IconRowOverrides) float64 {
 // column, so every icon sits on one line and every caption starts on one
 // baseline whatever its neighbours' length.
 func expandIconRowOpen(ctx ExpandContext, items IconRowValues, ovr *IconRowOverrides, cellOverrides map[int]any, baseAccent string) *jsonschema.ShapeGridInput {
+	captionSize, descSize := iconRowOpenCaptionSize(ovr), scaleBodyPt
+	std := expandIconRowOpenAt(ctx, items, ovr, cellOverrides, baseAccent, captionSize, descSize)
+	if ovr.CaptionSize != 0 || !ctx.growsType() {
+		return std
+	}
+	// Free height goes to type before anything else (go-slide-creator-9j2tw):
+	// the captions and descriptions take the deck's next type step while the
+	// icon row and its captions need at most iconRowOpenGrowFillFrac of the
+	// area, no caption wraps further than at the standard size and no
+	// description wraps past two lines.
+	areaW, areaH := sizingAreaPt(ctx)
+	textW := equalColumnWidthPt(areaW, len(items), ctx.Gap(iconRowOpenGapPt)) - 2*defaultShapeInsetLRPt
+	font := ctx.Theme.BodyFont
+	for _, st := range ctx.growSteps() {
+		held := true
+		for _, item := range items {
+			d := strings.TrimSpace(item.Description)
+			if measuredLines(item.Caption, font, true, st.lead, textW) > measuredLines(item.Caption, font, true, captionSize, textW) ||
+				(d != "" && measuredLines(d, font, false, st.body, textW) > 2) {
+				held = false
+			}
+		}
+		if !held {
+			continue
+		}
+		grown := expandIconRowOpenAt(ctx, items, ovr, cellOverrides, baseAccent, st.lead, st.body)
+		if grown.Rows[0].MaxHeight+grown.RowGap+grown.Rows[1].MaxHeight <= areaH*iconRowOpenGrowFillFrac {
+			return grown
+		}
+	}
+	return std
+}
+
+// iconRowOpenGrowFillFrac is the share of the content area the open row may
+// need at a grown type step.
+const iconRowOpenGrowFillFrac = 0.8
+
+// expandIconRowOpenAt is expandIconRowOpen at one caption and description
+// size.
+func expandIconRowOpenAt(ctx ExpandContext, items IconRowValues, ovr *IconRowOverrides, cellOverrides map[int]any, baseAccent string, captionSize, descSize float64) *jsonschema.ShapeGridInput {
 	n := len(items)
-	captionSize := iconRowOpenCaptionSize(ovr)
 	areaW, _ := sizingAreaPt(ctx)
 	colW := equalColumnWidthPt(areaW, n, ctx.Gap(iconRowOpenGapPt))
 
@@ -373,7 +412,7 @@ func expandIconRowOpen(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 			Geometry: "rect",
 			Fill:     noFill,
 			Line:     noLine,
-			Text:     buildIconRowOpenText(item, captionSize),
+			Text:     buildIconRowOpenText(item, captionSize, descSize),
 		}}
 		applyCellOverride(captionCells[i], cellOverrides, i, accent, "top", peerRuleWidthPt)
 		captionPt = math.Max(captionPt, rowTextNeedPt(ctx.themeFonts(), captionCells[i].Shape.Text, colW))
@@ -403,11 +442,11 @@ func iconRowOpenNeedPt(ctx ExpandContext, items IconRowValues, ovr *IconRowOverr
 
 // buildIconRowOpenText is the open style's caption cell: a bold centred
 // caption and, when given, a description line in the body size.
-func buildIconRowOpenText(item IconRowItem, captionSize float64) json.RawMessage {
+func buildIconRowOpenText(item IconRowItem, captionSize, descSize float64) json.RawMessage {
 	paras := []textPara{{Content: item.Caption, Size: captionSize, Bold: true, Color: "dk1", Align: "ctr"}}
 	if d := strings.TrimSpace(item.Description); d != "" {
 		paras[0].SpaceAfter = 2
-		paras = append(paras, textPara{Content: d, Size: scaleBodyPt, Color: "dk1", Align: "ctr"})
+		paras = append(paras, textPara{Content: d, Size: descSize, Color: "dk1", Align: "ctr"})
 	}
 	return textOf("ctr", "t", paras...)
 }

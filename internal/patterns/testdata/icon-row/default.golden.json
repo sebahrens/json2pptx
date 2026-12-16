@@ -31,8 +31,8 @@
       ]
     },
     {
-      "min_height": 46,
-      "max_height": 46,
+      "min_height": 62,
+      "max_height": 62,
       "cells": [
         {
           "shape": {
@@ -43,7 +43,7 @@
               "paragraphs": [
                 {
                   "content": "Launch",
-                  "size": 14,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "ctr"
@@ -63,7 +63,7 @@
               "paragraphs": [
                 {
                   "content": "Growth",
-                  "size": 14,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "ctr"
@@ -83,7 +83,7 @@
               "paragraphs": [
                 {
                   "content": "Revenue",
-                  "size": 14,
+                  "size": 28,
                   "bold": true,
                   "color": "dk1",
                   "align": "ctr"

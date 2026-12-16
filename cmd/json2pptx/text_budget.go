@@ -33,7 +33,10 @@ func computeTextBudgetGuide(pat patterns.Pattern) *textcapacity.TextBudgetGuide 
 		CY: 4229100,
 	}
 
+	// The guide states the budgets at the pattern's standard sizes: a compact
+	// scale takes no growth step, which would move them with the content.
 	expandCtx := patterns.ExpandContext{
+		TypeScale:   "compact",
 		SlideWidth:  slideWidth,
 		SlideHeight: slideHeight,
 		LayoutBounds: patterns.LayoutBounds{
