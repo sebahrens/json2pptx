@@ -418,6 +418,7 @@ func validateSpec(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 	}
 	validateTakeawayRepetition(sources, s)
 	validateRepeatedLead(sources, s)
+	validateRepeatedItems(sources, s)
 	validateClaims(sources, s)
 	suggestSplits(sources, s)
 	suggestReferenceLines(sources, s)

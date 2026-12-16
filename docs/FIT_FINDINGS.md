@@ -4166,7 +4166,7 @@ A figure cited in a title, takeaway or insight disagrees with the exhibit data b
 The takeaway competes with this slide's own conclusion band.
 
 - **Severity:** review
-- **When emitted:** An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band. Also emitted across slides: a slide whose takeaway or title repeats the takeaway (or bottom_line) of the slide right before it; the path is the repeating field.
+- **When emitted:** An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band. Also emitted across slides: a slide whose takeaway or title repeats the takeaway (or bottom_line) of the slide right before it; the path is the repeating field. Also emitted when a content slide's list (items, points or bullets) shares two or more lines, or at least 60% of its words, with the list of the slide right before it (a plain list that restates the executive summary); details.patch removes the later slide.
 - **Action:** Drop the takeaway: the bottom line or recommendation is the slide's conclusion. Or merge what the takeaway adds into the bottom line / recommendation.
 
 ### `SEMANTIC_EVIDENCE_VISUAL_MISSING`
