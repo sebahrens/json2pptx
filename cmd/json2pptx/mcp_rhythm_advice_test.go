@@ -139,15 +139,17 @@ func TestDensityAdviceCarriesAnInsertPosition(t *testing.T) {
 			continue
 		}
 		found = true
-		if got := f.Evidence["insert_before"]; got != "/slides/3" {
-			t.Errorf("evidence.insert_before = %v, want /slides/3", got)
+		// Four exhibits in a row are one argument (go-slide-creator-3o5om): the
+		// advice names the run and says to lighten it, and gives no place to break it.
+		if got, has := f.Evidence["insert_before"]; has {
+			t.Errorf("evidence.insert_before = %v, want none for an evidence run", got)
 		}
 		var run []string
 		structuredInto(t, f.Evidence["run"], &run)
 		if len(run) != 4 || run[0] != "/slides/1" || run[3] != "/slides/4" {
 			t.Errorf("evidence.run = %v, want /slides/1 … /slides/4", run)
 		}
-		for _, want := range []string{"/slides/1 to /slides/4", "before /slides/3"} {
+		for _, want := range []string{"/slides/1 to /slides/4", "keep their order"} {
 			if !strings.Contains(f.Message, want) {
 				t.Errorf("message %q should contain %q", f.Message, want)
 			}

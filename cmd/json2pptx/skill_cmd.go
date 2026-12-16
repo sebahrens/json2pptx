@@ -288,13 +288,13 @@ func checkSkillStamp(dir string) skillStatus {
 	root := filepath.Join(dir, "generate-deck")
 	var manifest skillManifest
 	hasManifest := false
-	if body, err := os.ReadFile(filepath.Join(root, skillManifestName)); err == nil { //nolint:gosec // the skill directory the user configured
+	if body, err := os.ReadFile(filepath.Join(root, skillManifestName)); err == nil { //nolint:gosec,nolintlint // the skill directory the user configured
 		hasManifest = json.Unmarshal(body, &manifest) == nil && manifest.SchemaVersion != ""
 	}
 	if hasManifest {
 		status.InstalledVersion = manifest.SchemaVersion
 	} else {
-		body, err := os.ReadFile(filepath.Join(root, "SKILL.md")) //nolint:gosec // the skill directory the user configured
+		body, err := os.ReadFile(filepath.Join(root, "SKILL.md")) //nolint:gosec,nolintlint // the skill directory the user configured
 		if err != nil {
 			return status
 		}
