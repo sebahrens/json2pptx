@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -528,9 +529,17 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 		cols[0] = pct
 	}
 	var lay execSummaryLayout
-	for _, bottomPt := range []float64{execSummaryBottomPt, TakeawaySizePt} {
+	// The support keeps the 14pt subhead step before the bottom line keeps its
+	// 18pt: a short band under readable detail beats a large band over 12pt
+	// detail on a short content area (go-slide-creator-7fn58). Only the pass
+	// that allows any support size may fail the summary.
+	attempts := []struct{ bottomPt, minSupportPt float64 }{
+		{execSummaryBottomPt, scaleSubheadPt}, {TakeawaySizePt, scaleSubheadPt},
+		{execSummaryBottomPt, 0}, {TakeawaySizePt, 0},
+	}
+	for _, at := range attempts {
 		var ok bool
-		lay, ok = layoutExecSummarySized(ctx, vals, ovr, cols, numbered, bottomPt)
+		lay, ok = layoutExecSummarySized(ctx, vals, ovr, cols, numbered, at.bottomPt, at.minSupportPt)
 		if ok {
 			break
 		}
@@ -601,11 +610,16 @@ func execSummaryLeadFigure(size float64) bool {
 	return size > scaleSubheadPt && size != scaleLeadPt && size < scaleDisplayPt
 }
 
-func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64, numbered bool, bottomPt float64) (execSummaryLayout, bool) {
+func layoutExecSummarySized(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64, numbered bool, bottomPt, minSupportPt float64) (execSummaryLayout, bool) {
 	areaW, areaH := sizingAreaPt(ctx)
 	steps := execSummaryLadder(ctx, len(vals.Points))
 	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
 		steps = [][2]float64{{ResolveSize(ovr.HeaderSize, steps[0][0]), ResolveSize(ovr.BodySize, steps[0][1])}}
+	} else if minSupportPt > 0 {
+		steps = slices.DeleteFunc(slices.Clone(steps), func(st [2]float64) bool { return st[1] < minSupportPt })
+		if len(steps) == 0 {
+			return execSummaryLayout{}, false
+		}
 	}
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 {
 		if lay, ok := execSummaryFeaturedFit(ctx, vals, cols, numbered, areaW, areaH, ovr.TakeawayEmphasis, bottomPt); ok {

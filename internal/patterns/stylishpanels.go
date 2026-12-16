@@ -541,7 +541,7 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
 		for _, item := range items {
 			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW))
-			if st.header == scaleLeadPt || st.body > scaleLeadPt {
+			if st.header == scaleLeadPt || st.header == sparseHeadPt || st.body > scaleLeadPt {
 				r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW/shapegrid.RenderFaceSlack))
 			}
 			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body, 0), colW))
@@ -718,7 +718,7 @@ func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float6
 	// slacked width, so a title that wraps once more in a wider face still
 	// sits inside its row and no sibling shrinks alone
 	// (go-slide-creator-umknm).
-	return st.header > scaleSubheadPt && st.header != scaleLeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, textW)
+	return st.header > scaleSubheadPt && st.header != scaleLeadPt && st.header != sparseHeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, textW)
 }
 
 // The intermediate pillar step: 20pt headings over 16pt bullets (the 1.25x
