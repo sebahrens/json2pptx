@@ -72,7 +72,7 @@ blocking `SEMANTIC_WEAK_CONTENT` anywhere (`meta` too).
 An out-of-range visual degrades to bullets or
 another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
 each over-budget item with the budget in `remediation.primary.params`
-(`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY` advises; the visual stays. Shorten, split or change the count; never truncate facts.
+(`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY` warns, even in `regions`; it renders. Shorten, split or change the count; never truncate facts.
 
 Text budgets are live: `list_slide_kinds` `fields:["budgets"]` (or `["brief"]`) returns `budgets[]` (`field`, `max_chars`, `max_lines`, `min_items`,
 `max_items`, `basis`, `note`). `basis: "measured"` budgets

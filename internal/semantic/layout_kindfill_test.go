@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -120,6 +121,17 @@ func TestNamedLayoutIsNotRefusedOverTheTitle(t *testing.T) {
 	input, result := compileOne(t, KindImageCase, body)
 	if BindKindLayoutsOn(result, input, KindLayoutCatalogFor(a), a) != 1 {
 		t.Fatalf("the named layout was refused over its title: %+v", result.Diagnostics)
+	}
+	// go-slide-creator-i2z5m: the slide stays, and an advisory says the title
+	// does not fit the frame it wraps and shrinks in.
+	var note *diagnostics.Diagnostic
+	for i := range result.Diagnostics {
+		if d := &result.Diagnostics[i]; d.Path == "slides[0].title" && d.Code == string(diagnostics.CodeSemanticLayoutRoute) {
+			note = d
+		}
+	}
+	if note == nil || note.Severity != diagnostics.SeverityInfo || !strings.Contains(note.Message, "title") {
+		t.Errorf("want an advisory about the title on the named layout, got %+v", result.Diagnostics)
 	}
 }
 

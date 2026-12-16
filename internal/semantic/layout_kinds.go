@@ -187,6 +187,13 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 			boundPaths = append(boundPaths, path)
 		}
 		appendBindNotes(result, si, kind, path, out.Folded, input.Slides[i].LayoutID, analysis)
+		if out.TitleNote != "" {
+			result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
+				Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + ".title", Severity: diagnostics.SeverityInfo,
+				Message: fmt.Sprintf("%s: the slide stays on the layout you chose, and the title wraps or shrinks to fit it; a shorter title or a layout with a wider title frame reads better", out.TitleNote),
+				Details: map[string]any{"route": "layout", "layout_id": input.Slides[i].LayoutID},
+			})
+		}
 		// A bind that loses nothing is no finding: an info the author cannot
 		// act on keeps a repair journey from ending clean. Content a layout
 		// would drop is reported on the miss path above.

@@ -47,10 +47,29 @@ func drawableShape(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, s
 		return true, ""
 	}
 	if !drawnZoneFits(lm, analysis.SlideWidth, analysis.SlideHeight) {
-		return false, "the layout's content zone is too small for the drawn slide"
+		return false, zoneTooSmallReason(lm, analysis)
 	}
 	return true, ""
 }
+
+// zoneTooSmallReason is the refusal of a layout whose content zone spans less
+// than a drawn exhibit is designed for, with the zone it measured against the
+// least it asks (go-slide-creator-i2z5m).
+func zoneTooSmallReason(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) string {
+	z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
+	if z == nil || z.SlideWidth <= 0 || z.SlideHeight <= 0 {
+		return zoneTooSmallPrefix + " (it has none)"
+	}
+	w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
+	return fmt.Sprintf("%s: %.1fin x %.1fin, %d%% x %d%% of the slide, where %d%% x %d%% is the least a drawn slide asks",
+		zoneTooSmallPrefix, float64(w)/types.EMUPerInch, float64(h)/types.EMUPerInch,
+		w*100/z.SlideWidth, h*100/z.SlideHeight, drawnZoneMinWidthPct, drawnZoneMinHeightPct)
+}
+
+// zoneTooSmallPrefix starts every zone-size reason; an author-named layout
+// whose only fault is this one is used anyway, because the fitters measure the
+// slide into the zone it has and only text below the readable floor refuses.
+const zoneTooSmallPrefix = "the layout's content zone is too small for the drawn slide"
 
 // coverageReason says, truthfully, why a layout cannot take a slide drawn over
 // its content zone: what it holds (or lacks) that the drawn slide would cover
