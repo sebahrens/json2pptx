@@ -869,6 +869,12 @@ func layoutsThatCanHost(d diagnostics.Diagnostic, ir *DeckIR, i int, input *deck
 		why = "that layout cannot host the slide"
 		if ok, reason := hostableLayout(lm, analysis, SlideKind(kind), &input.Slides[i]); !ok {
 			why = reason
+			if kind == string(KindImageCase) && strings.Contains(reason, coverWouldCover) {
+				// A slot-bound kind (image_case ...) fills the layout's own
+				// placeholders: the drawn check would blame the very picture
+				// frame it needs (go-slide-creator-i2z5m).
+				why = boundKindMissReason(kind, lm, analysis)
+			}
 		}
 	}
 	if !strings.Contains(d.Message, "did you mean") {

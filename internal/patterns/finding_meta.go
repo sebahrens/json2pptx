@@ -354,7 +354,7 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodeLayoutTextDuplicated,
 		Summary:     "Authored text repeats a static text the slide's layout already prints, so the slide shows it twice.",
 		Severity:    "info",
-		WhenEmitted: "Generation finds a text content block whose normalised text (case and whitespace folded) equals a non-placeholder text shape of the slide's layout or of the master the layout shows: a closing layout that prints the company web address, a brand mark beside the footer. The block is drawn anyway; clear the field to show the text once. The same equality on footer.left_text is resolved without a finding: the footer line is not drawn a second time.",
+		WhenEmitted: "Generation finds a text content block whose normalised text (case and whitespace folded) equals a non-placeholder text shape of the slide's layout or of the master the layout shows: a closing layout that prints the company web address, a brand mark beside the footer. The block is drawn anyway; clear the field to show the text once. The same equality on footer.left_text is resolved without a finding: the footer line is not drawn a second time. A title-slide byline that states a date the cover layout already prints (\"March 2026\" baked into the artwork) is resolved by leaving that date out of the byline, with this finding (fix.params.path is the slide's byline, text the date).",
 		RemediationSteps: []string{
 			"Clear the content block (fix.params.placeholder_id) so the layout's own text is the only copy.",
 			"Or keep the block and choose a layout that does not print the same words.",
@@ -384,6 +384,17 @@ var findingMetas = []FindingMeta{
 			"Shorten the subtitle to one line (a dateline such as \"Steering committee | 1 October 2026\").",
 		},
 		RelatedCodes: []string{ErrCodeTitleWraps},
+	},
+	{
+		Code:        ErrCodeCoverBylineNotPlaced,
+		Summary:     "A title-slide byline was dropped, or left overprinting the subtitle, because the layout has no clear room for it.",
+		Severity:    "review",
+		WhenEmitted: "Generation places the slide's byline in the layout's byline slot or in a text box under the subtitle. It reports this code when there is no room under the subtitle (fix.params.cause no_room_below_subtitle), when the text box would overprint another text placeholder of the layout (overprints_sibling), or when the layout's byline slot sits under a wrapped subtitle and has no room to move (overprints_subtitle; the byline is kept in place). The first two drop the byline.",
+		RemediationSteps: []string{
+			"Shorten the subtitle so the byline fits below it, or put the byline text into the subtitle.",
+			"Or choose a title layout with a byline slot or more room under the subtitle.",
+		},
+		RelatedCodes: []string{ErrCodeSubtitleWraps, ErrCodeLayoutTextDuplicated},
 	},
 	{
 		Code:        ErrCodeComparisonPreferPattern,

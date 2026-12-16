@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -53,11 +55,25 @@ var bylineSlotWords = []string{"presenter", "author", "speaker", "byline", "date
 
 // planCover decides the byline and accent of a title slide and records the
 // plan for the insertion step. It returns warnings for what could not be drawn.
-func (ctx *singlePassContext) planCover(slide *slideXML, spec SlideSpec, slideNum int) []string {
+func (ctx *singlePassContext) planCover(slide *slideXML, spec SlideSpec, slideNum, slideIndex int) []string {
 	if spec.Byline == "" && !spec.CoverAccent {
 		return nil
 	}
 	var warnings []string
+	bylinePath := slidepath.SlideField(slideIndex, "byline")
+	notPlaced := func(cause string) {
+		ctx.emitFitFinding(patterns.CoverBylineNotPlaced(bylinePath, slideIndex+1, cause))
+	}
+	if spec.Byline != "" {
+		// A date the cover layout already prints is not stated twice.
+		if rest, removed := ctx.bylineWithoutLayoutDate(spec.LayoutID, spec.Byline); len(removed) > 0 {
+			ctx.emitFitFinding(patterns.BylineDateDuplicated(bylinePath, slideIndex+1, strings.Join(removed, ", "), spec.LayoutID, rest))
+			spec.Byline = rest
+			if spec.Byline == "" && !spec.CoverAccent {
+				return nil
+			}
+		}
+	}
 	plan := &coverPlan{}
 	shapes := slide.CommonSlideData.ShapeTree.Shapes
 	if spec.CoverAccent {
@@ -72,13 +88,16 @@ func (ctx *singlePassContext) planCover(slide *slideXML, spec SlideSpec, slideNu
 		if slot := fillBylineSlotShape(shapes, spec.Byline); slot != nil {
 			if w := ctx.bylineSlotClearOfSubtitle(shapes, slot, spec); w != "" {
 				warnings = append(warnings, w)
+				notPlaced("overprints_subtitle")
 			}
 		} else {
 			var ok bool
 			if plan.byline, ok = ctx.bylineBelowSubtitle(shapes, spec); !ok {
 				warnings = append(warnings, "cover byline dropped: no room below the subtitle")
+				notPlaced("no_room_below_subtitle")
 			} else if plan.byline = ctx.bylineClearOfSiblings(shapes, plan.byline); plan.byline == nil {
 				warnings = append(warnings, "cover byline dropped: it would overprint another text box of the layout")
+				notPlaced("overprints_sibling")
 			}
 		}
 	}

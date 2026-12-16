@@ -791,6 +791,60 @@ func LayoutTextDuplicated(path string, slideNum int, placeholderID, layoutID, te
 	}
 }
 
+// BylineDateDuplicated builds the LAYOUT_TEXT_DUPLICATED info finding for a
+// title-slide byline that states a date the cover layout already prints; the
+// date is left out of the byline (go-slide-creator-4gpoz). kept is what the
+// byline still says ("" when the date was all of it).
+func BylineDateDuplicated(path string, slideNum int, date, layoutID, kept string) FitFinding {
+	consequence := fmt.Sprintf("the byline now reads %q", kept)
+	if kept == "" {
+		consequence = "the byline was left out"
+	}
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path:    path,
+			Code:    ErrCodeLayoutTextDuplicated,
+			Message: fmt.Sprintf("slide %d: the byline's date %q is already printed by layout %q, so it is left out of the byline (%s)", slideNum, date, layoutID, consequence),
+			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
+				"path":      path,
+				"layout_id": layoutID,
+				"text":      date,
+				"hint":      "state the date once: keep it in the layout's artwork, or choose a cover layout that does not print one",
+			}},
+		},
+		Action: "info",
+	}
+}
+
+// CoverBylineNotPlaced builds the COVER_BYLINE_NOT_PLACED review finding.
+// cause is no_room_below_subtitle, overprints_sibling (the byline is dropped)
+// or overprints_subtitle (the layout's byline slot is kept where it is)
+// (go-slide-creator-4gpoz).
+func CoverBylineNotPlaced(path string, slideNum int, cause string) FitFinding {
+	var msg string
+	switch cause {
+	case "no_room_below_subtitle":
+		msg = "there is no room below the subtitle, so the byline was dropped"
+	case "overprints_sibling":
+		msg = "it would overprint another text box of the layout, so the byline was dropped"
+	default:
+		msg = "the layout's byline slot has no room to move below a wrapped subtitle, so the two overprint"
+	}
+	return FitFinding{
+		ValidationError: ValidationError{
+			Path:    path,
+			Code:    ErrCodeCoverBylineNotPlaced,
+			Message: fmt.Sprintf("slide %d: cover byline not placed: %s", slideNum, msg),
+			Fix: &FixSuggestion{Kind: "review", Params: map[string]any{
+				"path":  path,
+				"cause": cause,
+				"hint":  "shorten the subtitle, move the byline text into the subtitle, or choose a title layout with room for a byline",
+			}},
+		},
+		Action: "review",
+	}
+}
+
 // CausePlaceholderIsChrome is the Fix.Params["cause"] value of a
 // CONTENT_DROPPED finding for text addressed to a footer, slide-number or date
 // placeholder while the deck footer is on: the footer block owns those slots
