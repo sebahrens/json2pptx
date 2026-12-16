@@ -466,6 +466,17 @@ type ImageText struct {
 	Frame float64
 }
 
+// TypeScalePeer is the shape-level type_scale a pattern sets on a run of peer
+// text (go-slide-creator-3871a). The per-cell growth mechanisms hold it at its
+// authored size exactly as "compact" does, so peers stay one size; FitTree
+// scales it with the rest of the tree, one size for every peer, unless the
+// grid itself is "compact" (the author's pin).
+const TypeScalePeer = "peer"
+
+// holdsTextSizes reports whether a shape-level type scale keeps the text at
+// its authored size under the per-cell growth mechanisms.
+func holdsTextSizes(mode string) bool { return mode == "compact" || mode == TypeScalePeer }
+
 // ShapeSpec defines a preset geometry shape with fill, line, and text.
 type ShapeSpec struct {
 	Geometry    string

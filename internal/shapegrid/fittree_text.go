@@ -109,17 +109,27 @@ func rewriteFitParagraphs(obj map[string]json.RawMessage, rawParas json.RawMessa
 	return out, err == nil
 }
 
+// fitSteppable is steppable for the fit pass: text a pattern marked
+// TypeScalePeer takes part in it, at the grid's own mode (a deck pinned to
+// "compact" keeps it).
+func fitSteppable(spec *ShapeSpec, grid *Grid) bool {
+	if spec != nil && spec.TypeScale == TypeScalePeer {
+		return len(spec.Text) > 0 && grid.TypeScale != "compact"
+	}
+	return steppable(spec, grid)
+}
+
 // fitSpecs lists the shapes of a cell whose text the pass may scale: its own,
 // its composite's and its layers'. Compact text is not read.
 func fitSpecs(c Cell, grid *Grid) []*ShapeSpec {
 	var out []*ShapeSpec
 	for _, spec := range []*ShapeSpec{c.Shape, compositeText(c.Composite)} {
-		if steppable(spec, grid) {
+		if fitSteppable(spec, grid) {
 			out = append(out, spec)
 		}
 	}
 	for _, l := range c.Layers {
-		if steppable(l.Shape, grid) {
+		if fitSteppable(l.Shape, grid) {
 			out = append(out, l.Shape)
 		}
 	}

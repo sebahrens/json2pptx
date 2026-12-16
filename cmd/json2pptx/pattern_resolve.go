@@ -117,7 +117,6 @@ func expandPatternAt(p *PatternInput, ctx patterns.ExpandContext, reg *patterns.
 	// leaving the lower half of the slide empty. A pattern may opt out by
 	// setting vertical_align itself ("top" / "stretch").
 	patterns.ApplyGridDefaults(grid)
-	patterns.ReleasePeerPins(expandCtx, p.Name, grid)
 	patterns.PinAuthoredSizes(expandCtx, overrides, grid)
 	applyPatternVerticalAlign(p, grid)
 	// Peer cards on light accents become a tint + accent rule instead of a
@@ -211,11 +210,11 @@ func stampPatternTypeScale(grid *jsonschema.ShapeGridInput, mode string) {
 			if cell == nil {
 				continue
 			}
-			if cell.Shape != nil && cell.Shape.TypeScale == "" {
+			if cell.Shape != nil && (cell.Shape.TypeScale == "" || mode == "compact" && cell.Shape.TypeScale == shapegrid.TypeScalePeer) {
 				cell.Shape.TypeScale = mode
 			}
 			for _, layer := range cell.Layers {
-				if layer.Shape != nil && layer.Shape.TypeScale == "" {
+				if layer.Shape != nil && (layer.Shape.TypeScale == "" || mode == "compact" && layer.Shape.TypeScale == shapegrid.TypeScalePeer) {
 					layer.Shape.TypeScale = mode
 				}
 			}

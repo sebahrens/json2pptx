@@ -22,10 +22,11 @@ const solidAccentBlockMinEMU int64 = 457200
 // more than one solid-accent block: the fill IS the data rather than
 // structure.
 var accentIsTheMessage = map[string]string{
-	"capability-heatmap": "tier fills encode the rating",
-	"cycle-ring":         "the ring segments are the cycle: solid theme-accent phases with page-colour badges (dvvzd)",
-	"risk-heatmap":       "band fills encode likelihood × impact",
-	"waterfall-bridge":   "total and subtotal bars are the data",
+	"capability-heatmap":  "tier fills encode the rating",
+	"cycle-ring":          "the ring segments are the cycle: solid theme-accent phases with page-colour badges (dvvzd)",
+	"risk-heatmap":        "band fills encode likelihood × impact",
+	"timeline-horizontal": "the sparse timeline's 48pt dots mark the stops on one axis: markers on a line, not a wall of colour (9j2tw)",
+	"waterfall-bridge":    "total and subtotal bars are the data",
 }
 
 // accentRestraintPending lists patterns that still default to a row of solid

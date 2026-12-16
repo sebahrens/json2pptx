@@ -1,6 +1,6 @@
 {
   "col_gap": 16,
-  "row_gap": 21,
+  "row_gap": 14,
   "columns": 3,
   "rows": [
     {
@@ -67,11 +67,11 @@
       ]
     },
     {
-      "min_height": 34,
-      "max_height": 34,
+      "min_height": 48,
+      "max_height": 48,
       "cells": [
         {
-          "max_height": 34,
+          "max_height": 48,
           "fit": "contain",
           "shape": {
             "geometry": "ellipse",
@@ -80,7 +80,7 @@
           }
         },
         {
-          "max_height": 34,
+          "max_height": 48,
           "fit": "contain",
           "shape": {
             "geometry": "ellipse",
@@ -89,7 +89,7 @@
           }
         },
         {
-          "max_height": 34,
+          "max_height": 48,
           "fit": "contain",
           "shape": {
             "geometry": "ellipse",

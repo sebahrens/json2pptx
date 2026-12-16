@@ -197,7 +197,7 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field KPIOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid b4edb8147ca1a59b warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid 0696314a535baa85 warnings=[]
-overrides.style/enum-cards	validate=ok expand=grid 5bbb7d523ec4716b warnings=[]
+overrides.style/enum-cards	validate=ok expand=grid 72184a97928c2694 warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 516e51608eed68dd warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 718e4ec64bca82d4 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid f6a522c5e65dedce warnings=[]
