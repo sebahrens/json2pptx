@@ -297,7 +297,7 @@ overrides.zones/empty-array	decode: json: cannot unmarshal array into Go struct 
 overrides.zones/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.zones of type string
 overrides.zones/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string
 overrides.zones/enum-stacked	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-overrides.zones/enum-side	validate=ok expand=grid 3b0758288bc49cae warnings=[]
+overrides.zones/enum-side	validate=ok expand=grid 924912a5b1917a11 warnings=[]
 cell-expand.all[0]	validate=ok expand=grid e7a419f44d7c5517 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 77ff69e9a7fb3892 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid cf81817d97a3edd9 warnings=[]
