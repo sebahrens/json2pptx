@@ -16,15 +16,14 @@ import (
 // going back, so it returns to the page it was moved to and the deck renders a
 // last time. The render returned is the last one made.
 func revertWrappedMoves(ctx context.Context, input *PresentationInput, opts RenderOptions, font string, moved map[int]string, bad []int,
-	runRes RenderResult, cleanup func()) (RenderResult, func(), error) {
+	cleanup func()) (RenderResult, func(), error) {
 	target := map[int]string{}
 	for _, i := range bad {
 		target[i] = input.Slides[i].LayoutID
 		input.Slides[i].LayoutID = moved[i]
 	}
 	cleanup()
-	var err error
-	runRes, cleanup, err = RunPresentation(ctx, input, opts)
+	runRes, cleanup, err := RunPresentation(ctx, input, opts)
 	if err != nil {
 		return runRes, cleanup, err
 	}
