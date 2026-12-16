@@ -604,8 +604,12 @@ const (
 	// chevronGrowHeightFrac is the chevron row's cap in a grown strip, and
 	// chevronGrowFillFrac the share of the area the chevrons and their
 	// descriptions may need there.
-	chevronGrowHeightFrac = 0.42
-	chevronGrowFillFrac   = 0.80
+	chevronGrowHeightFrac = 0.50
+	chevronGrowFillFrac   = 0.84
+	// chevronGrowAspectH is the grown strip's cap on chevron height as a share
+	// of its width: a few wide steps take a taller arrow instead of a band
+	// over empty space (go-slide-creator-v0q2z).
+	chevronGrowAspectH = 0.64
 	// chevronMinHeightPt keeps a two-line (number + label) chevron legible:
 	// an 11pt number and a 13pt label at 1.2 line height plus the uniform
 	// top and bottom shape margin.
@@ -629,7 +633,7 @@ type chevronGeometry struct {
 // at the largest step at which every label stays on one line and the chevrons
 // with their descriptions need at most chevronGrowFillFrac of the area.
 func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedStepStripValues, count int) (chevronGeometry, float64, float64, bool) {
-	geo := chevronStripGeometryAt(ctx, count, chevronGrowHeightFrac)
+	geo := chevronStripGeometryAt(ctx, count, chevronGrowHeightFrac, chevronGrowAspectH)
 	for _, st := range ctx.growSteps() {
 		if fit := fitChevronLabels(ctx, vals, geo, st.lead); fit.labelPt < st.lead || len(fit.unfit) > 0 {
 			continue
@@ -661,12 +665,12 @@ func chevronDescLines(ctx ExpandContext, text string, sizePt, widthPt float64) i
 // chevronStripGeometry estimates chevron sizes from the content area so the
 // row height, notch depth and text insets can be fixed at expand time.
 func chevronStripGeometry(ctx ExpandContext, count int) chevronGeometry {
-	return chevronStripGeometryAt(ctx, count, chevronMaxHeightFrac)
+	return chevronStripGeometryAt(ctx, count, chevronMaxHeightFrac, chevronMaxAspectH)
 }
 
 // chevronStripGeometryAt is chevronStripGeometry with the chevron row capped at
-// heightFrac of the content height.
-func chevronStripGeometryAt(ctx ExpandContext, count int, heightFrac float64) chevronGeometry {
+// heightFrac of the content height and aspect times its width.
+func chevronStripGeometryAt(ctx ExpandContext, count int, heightFrac, aspect float64) chevronGeometry {
 	w, h := expandContentSize(ctx)
 	if w <= 0 || h <= 0 {
 		db := shapegrid.DefaultBounds(12192000, 6858000)
@@ -679,9 +683,9 @@ func chevronStripGeometryAt(ctx ExpandContext, count int, heightFrac float64) ch
 	// what one chevron actually gets, not its share of the content area.
 	stepW := (float64(w)/types.EMUPerPoint - ctx.Gap(chevronColGapPt)*float64(count-1)) / float64(count)
 	contentH := float64(h) / types.EMUPerPoint
-	chevH := math.Min(stepW*chevronMaxAspectH, contentH*heightFrac)
+	chevH := math.Min(stepW*aspect, contentH*heightFrac)
 	if chevH < chevronMinHeightPt {
-		chevH = math.Min(chevronMinHeightPt, stepW*chevronMaxAspectH)
+		chevH = math.Min(chevronMinHeightPt, stepW*aspect)
 	}
 	// OOXML chevron: notch/point depth = adj × min(w, h); h is the minimum
 	// because of the aspect cap above.
