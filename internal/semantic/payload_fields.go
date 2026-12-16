@@ -347,7 +347,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindKPISnapshot: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?, image?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤40 (with 6 KPIs a value holds about 8 digits on one line on the narrowest template). comparator (alias vs, ≤40 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\". image: a path/url string or {path|url, alt} per card (fills a layout's picture slot, else drawn as a picture row).", itemKeys: kpiItemKeys, itemKeySchemas: map[string]any{"image": itemPictureSchema}},
+		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?, image?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤40 (with 6 KPIs a value holds about 8 digits on one line on the narrowest template). comparator (alias vs, ≤40 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys, itemKeySchemas: map[string]any{"image": itemPictureSchema}},
 		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys, itemKeySchemas: map[string]any{"image": itemPictureSchema}},
 	}, compositionFields()), universalFields()),
 	KindChartInsight: withFields(withFields(map[string]payloadField{
@@ -469,7 +469,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindPillars: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
-		"pillars":   {typ: "array", desc: "3–12 named elements; each {title ≤60 chars, body?: [string] — an array, never one string; ≤5 items of ≤120 chars, image? path/url string or {path|url, alt}: fills a layout's picture slot, else a picture row is drawn}; a bare name is fine, no filler; one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}, "image": itemPictureSchema}},
+		"pillars":   {typ: "array", desc: "3–12 named elements; each {title ≤60 chars, body?: [string] — an array, never one string; ≤5 items of ≤120 chars, image?}; a bare name is fine, no filler; one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}, "image": itemPictureSchema}},
 		"objective": strField("Strategy-house objective (≤140 chars), drawn in the gabled roof; supply with foundation."),
 		"beam":      strField("Optional cross-cutting band between the roof and the pillars of a strategy house (something every pillar shares)."),
 		"foundation": {typ: "string", schema: pillarsFoundationSchema,
@@ -612,7 +612,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"steps": {
 			typ: "array",
-			desc: "Steps: strings or {label, description?, type?, image?} (image: path/url string or {path|url, alt}; one per step fills the layout's picture slots, else a picture row is drawn). A step with a description renders as a chevron with its detail under it (3–4 short ones) or a numbered row (5–6; label ≤60 chars, description ≤180, about 100 at six); " +
+			desc: "Steps: strings or {label, description?, type?, image?}. A step with a description renders as a chevron with its detail under it (3–4 short ones) or a numbered row (5–6; label ≤60 chars, description ≤180, about 100 at six); " +
 				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label). " +
 				"lane (the actor) on EVERY step draws a swimlane instead: 2–6 lanes, 2–8 steps, one column each, no decisions.",
 			itemStrings: true,

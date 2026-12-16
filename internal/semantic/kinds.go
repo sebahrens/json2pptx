@@ -331,7 +331,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindPanelBars: {
 		Kind:           KindPanelBars,
-		Summary:        "2–5 panels side by side over 2–6 shared rows, each panel its own measure, unit and zero-based scale, a delta pill under it (+8pp, 2.3x, -6wks): the comparison of one set of groups across several metrics. Never put different units on one chart axis (use chart_insight for one measure; small_multiples is lines only).",
+		Summary:        "2–5 panels over 2–6 shared rows, each its own measure and zero-based scale, a delta pill under it (+8pp, 2.3x). One set of groups across measures in different units; never one chart axis.",
 		RequiredFields: []string{"categories", "panels"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},
