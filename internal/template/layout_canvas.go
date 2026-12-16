@@ -27,6 +27,31 @@ type Canvas struct {
 	Kind BackgroundDeclaration
 	Ref  string
 	Mods types.BackgroundColorModifiers
+
+	// translucent marks a solid shape fill with alpha below 100% that has not
+	// yet been settled against the ground beneath it (see settleTranslucent).
+	translucent bool
+}
+
+// plainPageSlot reports the plain lt1 page: the ground a translucent fill
+// composites over in ResolveBackgroundRefHexWithMods.
+func plainPageSlot(ref string, m types.BackgroundColorModifiers) bool {
+	return (ref == "lt1" || ref == "bg1") && !m.HasLumMod && !m.HasAlpha && m.Tint == 0 && m.Shade == 0
+}
+
+// settleTranslucent turns a translucent solid shape into a solid canvas when
+// the ground beneath it is the plain lt1 page: the blend is then the colour
+// the existing alpha resolution computes. Any other ground (a dark page, a
+// picture, a gradient, another shape) stays BackgroundUnknown, as before.
+func settleTranslucent(c Canvas, below func() Canvas) Canvas {
+	if !c.translucent {
+		return c
+	}
+	c.translucent = false
+	if g := below(); g.Kind == BackgroundSolid && plainPageSlot(g.Ref, g.Mods) {
+		return c
+	}
+	return Canvas{Kind: BackgroundUnknown}
 }
 
 var layoutShowMasterSp = regexp.MustCompile(`<p:sldLayout\b[^>]*\sshowMasterSp="(0|false)"`)
@@ -117,6 +142,9 @@ func canvasCovering(xmlData []byte, slideW, slideH int64, clrMap map[string]stri
 					return result
 				}
 				if c, ok := canvasFromShape(sp, covers, clrMap); ok {
+					if c.translucent && result.Kind != BackgroundNone {
+						c = Canvas{Kind: BackgroundUnknown} // stacked over another shape: unmeasurable
+					}
 					result = c
 				}
 			default:
@@ -150,8 +178,11 @@ func canvasFromShape(sp canvasShapeXML, covers func(canvasXfrmXML) bool, clrMap 
 	case f.SolidFill != nil:
 		mods := parseColorModifiers(f.SolidFill.Inner)
 		ref := refFromFillXML(f.SolidFill.Inner, clrMap)
-		if ref == "" || (mods.HasAlpha && mods.Alpha < 100000) {
+		if ref == "" || (mods.HasAlpha && mods.Alpha <= 0) {
 			return Canvas{Kind: BackgroundUnknown}, true
+		}
+		if mods.HasAlpha && mods.Alpha < 100000 {
+			return Canvas{Kind: BackgroundSolid, Ref: ref, Mods: mods, translucent: true}, true
 		}
 		return Canvas{Kind: BackgroundSolid, Ref: ref, Mods: mods}, true
 	case sp.Style != nil:
@@ -169,14 +200,28 @@ func canvasFromShape(sp canvasShapeXML, covers func(canvasXfrmXML) bool, clrMap 
 // through to a colour underneath. Zero slide dimensions skip the shape search.
 func ResolveCanvas(layoutXML, masterXML []byte, slideW, slideH int64) Canvas {
 	clrMap := EffectiveColorMap(layoutXML, masterXML)
-	if c := fullBleedCanvas(layoutXML, slideW, slideH, clrMap); c.Kind != BackgroundNone {
-		return c
-	}
-	if !layoutShowMasterSp.Match(layoutXML) {
-		if c := fullBleedCanvas(masterXML, slideW, slideH, clrMap); c.Kind != BackgroundNone {
-			return c
+	masterShape := func() Canvas {
+		if !layoutShowMasterSp.Match(layoutXML) {
+			return fullBleedCanvas(masterXML, slideW, slideH, clrMap)
 		}
+		return Canvas{}
 	}
+	if c := fullBleedCanvas(layoutXML, slideW, slideH, clrMap); c.Kind != BackgroundNone {
+		return settleTranslucent(c, func() Canvas {
+			if m := masterShape(); m.Kind != BackgroundNone {
+				return m
+			}
+			return pageBackground(layoutXML, masterXML, clrMap)
+		})
+	}
+	if c := masterShape(); c.Kind != BackgroundNone {
+		return settleTranslucent(c, func() Canvas { return pageBackground(layoutXML, masterXML, clrMap) })
+	}
+	return pageBackground(layoutXML, masterXML, clrMap)
+}
+
+// pageBackground is the layout's <p:bg>, else the master's.
+func pageBackground(layoutXML, masterXML []byte, clrMap map[string]string) Canvas {
 	for _, data := range [][]byte{layoutXML, masterXML} {
 		switch LayoutBackgroundDeclaration(data) {
 		case BackgroundUnknown:
@@ -200,12 +245,13 @@ func ResolveCanvasUnder(layoutXML, masterXML []byte, slideW, slideH, x, y, cx, c
 			return f.Ext.CX > 0 && f.Ext.CY > 0 && f.Off.X <= x && f.Off.Y <= y &&
 				f.Off.X+f.Ext.CX >= x+cx && f.Off.Y+f.Ext.CY >= y+cy
 		}
+		below := func() Canvas { return ResolveCanvas(layoutXML, masterXML, slideW, slideH) }
 		if c := canvasCovering(layoutXML, slideW, slideH, clrMap, covers); c.Kind != BackgroundNone {
-			return c
+			return settleTranslucent(c, below)
 		}
 		if !layoutShowMasterSp.Match(layoutXML) {
 			if c := canvasCovering(masterXML, slideW, slideH, clrMap, covers); c.Kind != BackgroundNone {
-				return c
+				return settleTranslucent(c, below)
 			}
 		}
 	}
