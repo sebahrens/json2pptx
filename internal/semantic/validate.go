@@ -2114,9 +2114,9 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 	if !s.requireUsableContent(path, slide.Kind, "rows", slide.Body, rows) {
 		return
 	}
-	if columns > slides.TableMaxColumns {
+	if columns > slides.TableWideColumns {
 		s.advisory(path+"."+headersField, diagnostics.CodeSemanticDensity,
-			fmt.Sprintf("table has %d columns; the renderer lays out at most %d before the text is unreadable — drop a column or split the table across two slides", columns, slides.TableMaxColumns))
+			fmt.Sprintf("table has %d columns; the renderer lays out at most %d before the text is unreadable — drop a column or split the table across two slides", columns, slides.TableWideColumns))
 	}
 	// The density rule counts the header row too, so a table of N data rows
 	// occupies N+1 of the budget.

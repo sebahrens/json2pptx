@@ -26,12 +26,21 @@ const (
 	matrixAxisEndMax = 11
 	matrixHeaderMax  = 80
 	matrixBodyMax    = 200
+	matrixItemsMax   = 4
+	matrixItemMax    = 40
+	// matrixXAxisWord / matrixAxisEndWord bound the longest unbroken word of an
+	// axis title or end label: they wrap between words, so a single word is what
+	// must fit.
+	matrixXAxisWord   = 16
+	matrixAxisEndWord = 11
 )
 
 // matrixQuadrant is one resolved quadrant, in the pattern's own field names.
 type matrixQuadrant struct {
-	Header string `json:"header"`
-	Body   string `json:"body,omitempty"`
+	Header    string   `json:"header"`
+	Body      string   `json:"body,omitempty"`
+	Items     []string `json:"items,omitempty"`
+	Highlight bool     `json:"highlight,omitempty"`
 }
 
 // matrixValues is the matrix-2x2 pattern's values object.
@@ -200,11 +209,23 @@ func matrixQuadrantFrom(v any) (matrixQuadrant, bool) {
 			return matrixQuadrant{}, false
 		}
 		return matrixQuadrant{
-			Header: header,
-			Body:   firstNonEmpty(strField(t, "body"), strField(t, "description"), strField(t, "detail"), strField(t, "summary")),
+			Header:    header,
+			Body:      firstNonEmpty(strField(t, "body"), strField(t, "description"), strField(t, "detail"), strField(t, "summary")),
+			Items:     matrixItems(t),
+			Highlight: t["highlight"] == true,
 		}, true
 	}
 	return matrixQuadrant{}, false
+}
+
+// matrixItems reads a quadrant's list: items, bullets or list, as strings.
+func matrixItems(q map[string]any) []string {
+	for _, key := range []string{"items", "bullets", "list", "body"} {
+		if list, ok := stringList(q, key); ok {
+			return list
+		}
+	}
+	return nil
 }
 
 // matrixAxes resolves the two axis labels.
@@ -240,6 +261,8 @@ func MatrixOverBudget(body map[string]any) string {
 		return "is missing an axis label; a 2x2 whose axes are unnamed says nothing about why a quadrant is where it is"
 	case runeLen(x) > matrixXAxisMax:
 		return fmt.Sprintf("x axis label is %d characters; the axis holds %d", runeLen(x), matrixXAxisMax)
+	case longestWord(x) > matrixXAxisWord:
+		return fmt.Sprintf("x axis label has a %d-character word; a word on the axis holds %d", longestWord(x), matrixXAxisWord)
 	case runeLen(y) > matrixYAxisMax:
 		return fmt.Sprintf("y axis label is %d characters; the axis holds %d", runeLen(y), matrixYAxisMax)
 	}
@@ -250,6 +273,9 @@ func MatrixOverBudget(body map[string]any) string {
 		if runeLen(end.value) > matrixAxisEndMax {
 			return fmt.Sprintf("%s is %d characters; an axis end holds %d", end.name, runeLen(end.value), matrixAxisEndMax)
 		}
+		if longestWord(end.value) > matrixAxisEndWord {
+			return fmt.Sprintf("%s has a %d-character word; a word in an axis end holds %d", end.name, longestWord(end.value), matrixAxisEndWord)
+		}
 	}
 	for _, pos := range matrixPositions {
 		q := quads[pos]
@@ -258,9 +284,29 @@ func MatrixOverBudget(body map[string]any) string {
 			return fmt.Sprintf("the %s header is %d characters; a quadrant holds %d", strings.ToLower(matrixPositionLabels[pos]), runeLen(q.Header), matrixHeaderMax)
 		case runeLen(q.Body) > matrixBodyMax:
 			return fmt.Sprintf("the %s body is %d characters; a quadrant holds %d", strings.ToLower(matrixPositionLabels[pos]), runeLen(q.Body), matrixBodyMax)
+		case len(q.Items) > matrixItemsMax:
+			return fmt.Sprintf("the %s list has %d items; a quadrant holds %d", strings.ToLower(matrixPositionLabels[pos]), len(q.Items), matrixItemsMax)
+		case longestItem(q.Items) > matrixItemMax:
+			return fmt.Sprintf("the %s list has an item of %d characters; an item holds %d", strings.ToLower(matrixPositionLabels[pos]), longestItem(q.Items), matrixItemMax)
 		}
 	}
 	return ""
+}
+
+func longestWord(s string) int {
+	n := 0
+	for _, w := range strings.Fields(s) {
+		n = max(n, runeLen(w))
+	}
+	return n
+}
+
+func longestItem(items []string) int {
+	n := 0
+	for _, it := range items {
+		n = max(n, runeLen(it))
+	}
+	return n
 }
 
 // MatrixPattern returns the pattern a 2x2 payload compiles to, or "" when it

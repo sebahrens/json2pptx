@@ -126,13 +126,13 @@ When TDR forces a split, say so ("N logical rows × M columns; per Rule 20 emitt
 
 **Default look.** Omit `style` to inherit the template's fills, borders, colours and boldness at 12pt body / 11pt headers; empty definitions fall back to unfilled hairlines. `header_background`, `borders`, `striped` and `highlight_column` override only their property; `use_table_style: true` leaves appearance to the style. `style_id` selects another GUID (case-insensitive), keeping text sizes.
 
-`table_density_guide` (MCP) or `json2pptx tables guide` (CLI, `--json` for the envelope) gives font-size and row-count guidance; scope with `{template}` / `--template <name>`, and `style_id` (requires `template`) narrows to one of its `table_styles[]`.
+`table_density_guide` (MCP) or `json2pptx tables guide` (CLI) gives font-size and row-count guidance; scope with `{template}` / `--template <name>`, and `style_id` (requires `template`) narrows to one of its `table_styles[]`.
 
 ---
 
 ## Anti-patterns
 
-**Two tables in one grid.** Sibling tables in one `shape_grid` with `row_gap < 4pt` read as one broken table. Use `row_gap` ≥ 6 and a divider row — or better, one table per slide.
+**Two tables in one grid.** Sibling tables in a `shape_grid` with `row_gap < 4pt` read as one broken table. Use `row_gap` ≥ 6 and a divider row, or one table per slide.
 
 **Sparse single-row flow** (`SPARSE_SINGLE_ROW_FLOW`, review). A one-row `process-flow` or `dots` `timeline-horizontal` of 3–6 short cells as the slide's only content leaves most of the slide empty. Add vertical mass: `numbered-step-strip` with detail, `value-chain` or `phase-roadmap` for described steps/phases, `process-grid-2row` for two tracks, or a second zone (`compose`). `process-flow` draws one path and no yes/no branches (`FLOW_DIAMOND_NO_CONTENT`): explain a decision in a second zone.
 

@@ -158,6 +158,7 @@ func matrix2x2TonalContent(q Matrix2x2Quadrant, headerSize, bodySize float64, in
 	if q.Body != "" {
 		paras = append(paras, textPara{Content: q.Body, Size: bodySize, Color: ink, Align: "l"})
 	}
+	paras = appendMatrixItems(paras, q, bodySize, ink)
 	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t"}.json()
 }
 

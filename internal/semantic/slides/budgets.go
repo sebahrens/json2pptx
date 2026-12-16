@@ -111,7 +111,8 @@ var kindBudgets = map[string][]Budget{
 		{Field: "label+context+source", MaxChars: patterns.StatHeroStackBudget, Note: "combined: the stack beneath the number"},
 	},
 	"timeline": {
-		{Field: "milestones", MinItems: timelineMinStops, MaxItems: timelineMaxStops},
+		{Field: "milestones", MinItems: timelineMinStops, MaxItems: timelineMaxStops, Note: "up to 14 when any has an end_date or phase (a gantt)"},
+		{Field: "milestones[].phase", MaxChars: timelinePhaseMax},
 		{Field: "milestones[].label", MaxChars: timelineLabelMax},
 		{Field: "milestones[].date", MaxChars: timelineDateMax},
 		{Field: "milestones[].body", MaxChars: timelineBodyMax},
@@ -120,6 +121,7 @@ var kindBudgets = map[string][]Budget{
 		{Field: "quadrants", MinItems: 4, MaxItems: 4},
 		{Field: "quadrants[].header", MaxChars: matrixHeaderMax},
 		{Field: "quadrants[].body", MaxChars: matrixBodyMax},
+		{Field: "quadrants[].items", MaxItems: matrixItemsMax, Note: "each item up to 40 characters"},
 		{Field: "x_axis", MaxChars: matrixXAxisMax},
 		{Field: "y_axis", MaxChars: matrixYAxisMax},
 		{Field: "x_low", MaxChars: matrixAxisEndMax},

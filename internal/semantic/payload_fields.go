@@ -117,13 +117,19 @@ var timelineStopKeys = keyGroups(
 	[]string{"label", "title", "name", "milestone", "event"},
 	[]string{"date", "date_label", "when", "start", "start_date"},
 	[]string{"end_date", "end", "until"},
+	[]string{"phase", "group", "workstream"},
 	[]string{"body", "description", "detail", "summary"},
 )
+
+// tableHeaderGroupKeys are the keys a table header group may carry.
+var tableHeaderGroupKeys = keyGroups([]string{"label", "title", "name"}, []string{"span"})
 
 // matrixQuadrantKeys are the keys a 2x2 quadrant object may carry.
 var matrixQuadrantKeys = keyGroups(
 	[]string{"header", "title", "label", "name"},
 	[]string{"body", "description", "detail", "summary"},
+	[]string{"items", "bullets", "list"},
+	[]string{"highlight"},
 )
 
 // imageCaseMetricKeys are the keys a result-metric object may carry.
@@ -405,6 +411,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 			typ:  "array",
 			desc: "Data rows (up to 9; 10 logical rows with the header). A row is a list of cell values, or an object keyed by header label. A cell is text (**bold** renders bold) or {content, bold?, emphasis?: good|bad|neutral, text_color?, fill?}. Short rows render blank cells.",
 		},
+		"header_groups":     {typ: "array", itemStrings: true, itemKeys: tableHeaderGroupKeys, desc: "A group header row above headers: {label, span?} cells whose spans add up to the header count (a bare label spans one column; an empty label is a blank cell). Repeats on every page of a continued table."},
+		"column_groups":     {typ: "array", desc: "Alias for header_groups.", itemStrings: true, itemKeys: tableHeaderGroupKeys},
 		"column_widths":     {typ: "array", schema: tableColumnWidthsSchema, desc: "Positive relative widths, one per header; e.g. [1,3] for term/meaning."},
 		"column_alignments": textList("Per-column alignment: left / center / right (the engine's l / ctr / r are accepted too). Right-align numeric columns."),
 		"column_types":      textList("Per-column type hint for the renderer's number formatting, e.g. text / number / currency / percent."),
@@ -518,7 +526,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"milestones": {
 			typ:         "array",
-			desc:        "3–10 milestones: strings (a bare label) or {label, date?, end_date?, body?}. Label ≤60 chars, date ≤30, body ≤200; 8–10 are label ≤40 and date ≤20 only, 3–7 take a body. A milestone with an end_date spans a period, which draws the whole line as range bars (3–7).",
+			desc:        "3–10 milestones: strings (a bare label) or {label, date?, end_date?, phase?, body?}. Label ≤60 chars, date ≤30, body ≤200; 8–10 are label ≤40 and date ≤20 only, 3–7 take a body. An end_date draws the whole line as a Gantt: range bars (milestones without one are diamonds), up to 14 rows; consecutive milestones sharing a phase (≤40) sit under a phase row with a summary bar.",
 			itemStrings: true,
 			itemKeys:    timelineStopKeys,
 		},
@@ -547,7 +555,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"quadrants": {
 			typ:         "array",
-			desc:        "Exactly 4, CLOCKWISE: top-left, top-right, bottom-right, bottom-left (or use the corner fields): strings (\"Header\" or \"Header: body\") or {header, body?}. Header ≤80 chars, body ≤200.",
+			desc:        "Exactly 4, CLOCKWISE: top-left, top-right, bottom-right, bottom-left (or use the corner fields): strings (\"Header\" or \"Header: body\") or {header, body?}. Header ≤80, body ≤200, items ≤4 × ≤40 (bullets).",
 			itemStrings: true,
 			itemKeys:    matrixQuadrantKeys,
 		},

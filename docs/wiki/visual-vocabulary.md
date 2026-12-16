@@ -100,7 +100,7 @@ slides:
 | "What a stakeholder said" | `quote` (1 → pull quote, 2–8 → cluster) | Two voices use paired columns; missing names degrade to bullets. |
 | "Look at this" | `image_case` (picture + body + `callouts`) | For a comparable, a screenshot, a site. |
 | "Use this complete SVG or PNG as the slide" | Raw `PresentationInput`: `blank` + one-cell `shape_grid` | Explicit bounds `0, 0, 100, 100`; nested `image.fit: "contain"`; leave cell `fit` unset. [Full-slide recipe](slide-estate-and-segments.md#7-a-complete-slide-supplied-as-svg-or-png). |
-| "The numbers in full" | `table` (≤ 6 columns, ≤ 9 data rows) | Right-align numbers; `column_widths: [1, 3]` gives glossary definitions more room; `totals_row: true`; backup detail to an appendix. |
+| "The numbers in full" | `table` (≤ 8 columns, ≤ 9 data rows; `header_groups` for spanning column headers) | Right-align numbers; `column_widths: [1, 3]` gives glossary definitions more room; `totals_row: true`; backup detail to an appendix. |
 | "The walk from A to B" | `bridge` (3–10 columns) or a waterfall `chart` region beside text | Totals must sum (0.5% tolerance). |
 | "Where things sit on two axes" | `matrix_2x2` | Four named quadrants; both axes labelled. |
 | "The deck's chapters" | `structure.sections` + `auto_agenda` (12+ slides) | Never hand-number dividers. |

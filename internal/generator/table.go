@@ -433,11 +433,18 @@ func writeTableProperties(xml *strings.Builder, config TableRenderConfig) {
 
 // writeTableRows writes the header row, the data rows and the summary row.
 func writeTableRows(xml *strings.Builder, table *types.TableSpec, renderRows [][]types.TableCell, summaryRowIdx int, rowPlan tableRowPlan, numCols int, config TableRenderConfig) {
-	// Header row
+	// Group header row, then the header row
+	headerHeight := rowPlan.HeaderHeight
+	if len(table.HeaderGroups) > 0 && rowPlan.GroupHeight > 0 {
+		groupConfig := config
+		groupConfig.ColumnAlignments = centeredAlignments(numCols)
+		xml.WriteString(generateHeaderRowWithMerges(table.HeaderGroups, rowPlan.GroupHeight, groupConfig))
+		headerHeight -= rowPlan.GroupHeight
+	}
 	if len(table.HeaderCells) > 0 {
-		xml.WriteString(generateHeaderRowWithMerges(table.HeaderCells, rowPlan.HeaderHeight, config))
+		xml.WriteString(generateHeaderRowWithMerges(table.HeaderCells, headerHeight, config))
 	} else {
-		xml.WriteString(generateHeaderRow(table.Headers, rowPlan.HeaderHeight, config))
+		xml.WriteString(generateHeaderRow(table.Headers, headerHeight, config))
 	}
 
 	// Data rows
@@ -462,10 +469,13 @@ func writeTableRows(xml *strings.Builder, table *types.TableSpec, renderRows [][
 // HiddenRows is non-zero, one final summary-row height.
 type tableRowPlan struct {
 	HeaderHeight int64
-	RowHeights   []int64
-	KeptRows     int
-	HiddenRows   int
-	TotalHeight  int64
+	// GroupHeight is the part of HeaderHeight that belongs to the group header
+	// row above the column headers (0 without header_groups).
+	GroupHeight int64
+	RowHeights  []int64
+	KeptRows    int
+	HiddenRows  int
+	TotalHeight int64
 	// Compacted is set when the rows only fit at the compact pitch
 	// (compactRowHeight) rather than the 0.4in floor. A truncated plan is
 	// never Compacted: it already says the rows did not fit.
@@ -502,6 +512,11 @@ func planTableRowsAt(table *types.TableSpec, colWidths []int64, config TableRend
 	}
 
 	headerHeight := measureTableRowHeight(headerCells, colWidths, config, true, compact)
+	var groupHeight int64
+	if len(table.HeaderGroups) > 0 {
+		groupHeight = measureTableRowHeight(table.HeaderGroups, colWidths, config, true, compact)
+		headerHeight += groupHeight
+	}
 	allHeights := make([]int64, len(table.Rows))
 	totalHeight := headerHeight
 	for i, row := range table.Rows {
@@ -512,6 +527,7 @@ func planTableRowsAt(table *types.TableSpec, colWidths []int64, config TableRend
 	if config.Bounds.Height <= 0 || totalHeight <= config.Bounds.Height {
 		return tableRowPlan{
 			HeaderHeight: headerHeight,
+			GroupHeight:  groupHeight,
 			RowHeights:   allHeights,
 			KeptRows:     len(table.Rows),
 			TotalHeight:  totalHeight,
@@ -542,6 +558,7 @@ func planTableRowsAt(table *types.TableSpec, colWidths []int64, config TableRend
 	rowHeights = append(rowHeights, summaryHeight)
 	return tableRowPlan{
 		HeaderHeight: headerHeight,
+		GroupHeight:  groupHeight,
 		RowHeights:   rowHeights,
 		KeptRows:     kept,
 		HiddenRows:   hidden,
@@ -1845,4 +1862,14 @@ func tableMeasureFont(fonts []string) string {
 		return fonts[0]
 	}
 	return defaultFontFamily
+}
+
+// centeredAlignments is n "center" column alignments: a group header label
+// sits over the middle of the columns it spans.
+func centeredAlignments(n int) []string {
+	out := make([]string, n)
+	for i := range out {
+		out[i] = "center"
+	}
+	return out
 }

@@ -41,6 +41,8 @@ const (
 	// two-year axis is still visible).
 	timelineGanttMarkerPt = 14.0
 	timelineGanttMinBarPt = 6.0
+	// timelineGanttPhaseBarPt is the thickness of a phase rows summary bar.
+	timelineGanttPhaseBarPt = 5.0
 	// timelineGanttSnapPt: a bar edge this close to a tick or another edge
 	// shares its column boundary instead of adding a sliver column.
 	timelineGanttSnapPt = 2.0
@@ -294,7 +296,14 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 	}
 
 	chain := timelineGradientChain(ctx, accent, n)
+	phaseRowPt := math.Ceil(labelSize*contentLineHeight + 2*defaultShapeInsetTBPt)
+	phase := ""
 	for i, stop := range stops {
+		if stop.Phase != "" && stop.Phase != phase {
+			lay.rows = append(lay.rows, timelineGanttPhaseRow(stops, i, extents, segs, at, labelSize, phaseRowPt, accent))
+			lay.fixedPt += phaseRowPt
+		}
+		phase = stop.Phase
 		labelCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     noFill,
@@ -373,7 +382,7 @@ func timelineGanttRowFit(ctx ExpandContext, lay timelineGanttLayout, labelPct fl
 	fit := timelineGanttFit{
 		labelPct: labelPct,
 		needs:    make([]float64, len(lay.rows)),
-		availPt:  contentH - float64(max(len(lay.rows)-1, 0))*ctx.Gap(timelineGanttGapPt),
+		availPt:  contentH - float64(max(len(lay.rows)-1, 0))*timelineGanttRowGap(ctx, len(lay.rows)),
 		totalPt:  lay.fixedPt,
 	}
 	for _, r := range lay.stopRow {
@@ -432,7 +441,7 @@ func (th *timelineHorizontal) expandGantt(ctx ExpandContext, stops *TimelineHori
 	return &jsonschema.ShapeGridInput{
 		Columns:       cols,
 		ColGap:        timelineGanttColGapPt,
-		RowGap:        ctx.Gap(timelineGanttGapPt),
+		RowGap:        timelineGanttRowGap(ctx, len(lay.rows)),
 		Rows:          lay.rows,
 		VerticalAlign: GridVerticalAlignDefault,
 	}, nil
@@ -451,4 +460,51 @@ func timelineGanttDateWarnings(style string, stops []TimelineStop) []string {
 	}
 	return []string{fmt.Sprintf("%s: timeline-horizontal gantt draws no bar for a stop whose dates it cannot place on the time axis (%s) — write dates as 2026-03-15, 2026-03, Mar 2026, Q1 2026, H1 2026 or 2026 (every stop with a year, or every stop without), or use dots style for stops that are not dated",
 		ErrCodeTimelineDateUnparseable, strings.Join(problems, "; "))}
+}
+
+// timelineGanttPhaseRow is the heading row of the phase that starts at stop
+// first: its name in the label column and, over the track, a thin summary bar
+// from the earliest start to the latest end of the phase's placed stops. The
+// bar is a bracket in the accent, so a phase reads as a span that its task
+// bars sit inside.
+func timelineGanttPhaseRow(stops []TimelineStop, first int, extents []timelineGanttExtent, segs int, at func(float64) int, labelSize, rowPt float64, accent string) jsonschema.GridRowInput {
+	label := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
+		Geometry: "rect",
+		Fill:     noFill,
+		Text:     timelineGanttText(stops[first].Phase, labelSize, accent, "left", true, false),
+	}}
+	cells := []*jsonschema.GridCellInput{label}
+	from, to, placed := segs, 0, false
+	for k := first; k < len(stops) && stops[k].Phase == stops[first].Phase; k++ {
+		if ext := extents[k]; ext.b > ext.a {
+			from, to, placed = min(from, at(ext.a)), max(to, at(ext.b)), true
+		}
+	}
+	if !placed || to <= from {
+		cells = append(cells, &jsonschema.GridCellInput{ColSpan: segs})
+	} else {
+		if from > 0 {
+			cells = append(cells, &jsonschema.GridCellInput{ColSpan: from})
+		}
+		cells = append(cells, &jsonschema.GridCellInput{
+			ColSpan: to - from, MaxHeight: timelineGanttPhaseBarPt,
+			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: accent}.fillJSON(), Line: noLine},
+		})
+		if to < segs {
+			cells = append(cells, &jsonschema.GridCellInput{ColSpan: segs - to})
+		}
+	}
+	return jsonschema.GridRowInput{Cells: cells, MinHeight: rowPt, MaxHeight: rowPt}
+}
+
+// timelineGanttRowGap is the gap between rows of a gantt of rows rows (the
+// axis, phase and task rows): the full gap up to 9 rows, then 1pt less per
+// extra row down to 2pt, so a long schedule keeps its rows readable instead of
+// spending the height on air.
+func timelineGanttRowGap(ctx ExpandContext, rows int) float64 {
+	pt := timelineGanttGapPt
+	if rows > 9 {
+		pt = math.Max(timelineGanttGapPt-float64(rows-9), 2)
+	}
+	return ctx.Gap(pt)
 }

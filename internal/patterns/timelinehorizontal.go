@@ -63,7 +63,10 @@ type TimelineStop struct {
 	Label   string `json:"label"`
 	Date    string `json:"date,omitempty"`
 	EndDate string `json:"end_date,omitempty"` // Only used in gantt style: the bar ends at the end of this period
-	Body    string `json:"body,omitempty"`
+	// Phase groups gantt rows: consecutive stops with one phase sit under a phase
+	// row carrying its name and a summary bar over their dates. Gantt only.
+	Phase string `json:"phase,omitempty"`
+	Body  string `json:"body,omitempty"`
 }
 
 // TimelineHorizontalValues is the values type: 3–10 timeline stops.
@@ -118,6 +121,10 @@ var timelineBodyBudgetBands = map[string]map[int][]timelineBudgetBand{
 const (
 	timelineMaxStopCount  = 10
 	timelineWideStopCount = 7
+	// timelineGanttStopCount is the most rows a gantt draws: one row per task or
+	// milestone, measured against the content area (go-slide-creator-v2vu8).
+	timelineGanttStopCount = 14
+	timelinePhaseMax       = 40
 	// Past timelineWideStopCount stops a stop is a label and a date.
 	timelineWideLabelMax = 40
 	timelineWideDateMax  = 20
@@ -129,6 +136,9 @@ const (
 
 // timelineStopLimit is the most stops a style draws.
 func timelineStopLimit(style string) int {
+	if style == "gantt" {
+		return timelineGanttStopCount
+	}
 	if style == "" || style == "dots" {
 		return timelineMaxStopCount
 	}
@@ -307,6 +317,7 @@ func (th *timelineHorizontal) Schema() *Schema {
 		map[string]*Schema{
 			"label":    StringSchema(60).WithDescription("Stop label (e.g. \"Q1 2025\", \"Launch\"); about 36 readable characters in gantt style"),
 			"date":     StringSchema(30).WithDescription("Optional date or time annotation. Chevron dates have a one-line row at the effective font size (12pt minimum); BODY_TOO_LONG reports wrapping for the chosen template width. Dots and gantt retain the 30-character schema limit."),
+			"phase":    StringSchema(timelinePhaseMax).WithDescription("Gantt only: groups consecutive rows under a phase row with a summary bar over their dates"),
 			"end_date": StringSchema(30).WithDescription("End date for gantt style: the bar runs from the start of date to the end of end_date on a shared time axis (a stop without end_date is a diamond marker at its date). Write both as 2026-03-15, 2026-03, Mar 2026, Q1 2026, H1 2026 or 2026 — every stop with a year, or every stop without; a value that is not a date gets no bar and reports TIMELINE_DATE_UNPARSEABLE. date and end_date together hold about 32 readable characters"),
 			"body":     StringSchema(200).WithDescription("Optional body for dots and chevron stops; gantt does not render body and emits CONTENT_DROPPED if set. Dots readable chars for short/long labels by stop count: 3: 200/161, 4: 150/77, 5: 101/40, 6: 75/40, 7: 52/0 (a 7-stop label over 50 characters leaves no body); 8-10 stops hold no body. Chevron body capacity is measured from its actual width, height, label wrapping, and font sizes; BODY_TOO_LONG reports the line limit for the chosen layout. Shorten descriptions or use fewer stops when warned."),
 		},
@@ -373,7 +384,7 @@ func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[
 	for i, stop := range *stops {
 		labelPath := fmt.Sprintf("values[%d].label", i)
 		labelMax, dateMax, bodyMax := 60, 30, 200
-		if len(*stops) > timelineWideStopCount {
+		if len(*stops) > timelineWideStopCount && style != "gantt" {
 			// Past seven stops a column is under 90pt wide: a label and a
 			// date, no body (go-slide-creator-ijhzk).
 			labelMax, dateMax, bodyMax = timelineWideLabelMax, timelineWideDateMax, 0
@@ -387,6 +398,7 @@ func (th *timelineHorizontal) validate(values, overrides any, cellOverrides map[
 				RemoveFieldFix(fmt.Sprintf("values[%d].end_date", i))))
 		}
 		checkText(&errs, name, fmt.Sprintf("values[%d].body", i), stop.Body, bodyMax, textOptional)
+		checkText(&errs, name, fmt.Sprintf("values[%d].phase", i), stop.Phase, timelinePhaseMax, textOptional)
 	}
 
 	// Validate cell_overrides keys (D15 whitelist)

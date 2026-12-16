@@ -202,6 +202,7 @@ func growTableRowPitch(plan tableRowPlan, height int64, target, maxScale float64
 	}
 	out := plan
 	out.HeaderHeight = int64(float64(plan.HeaderHeight) * scale)
+	out.GroupHeight = int64(float64(plan.GroupHeight) * scale)
 	out.RowHeights = make([]int64, len(plan.RowHeights))
 	total := out.HeaderHeight
 	for i, h := range plan.RowHeights {

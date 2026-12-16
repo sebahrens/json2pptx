@@ -72,7 +72,7 @@ func TestMatrixAxisEndBudgetRejectsTextThatShrinksBelowReadableSize(t *testing.T
 	if reason := MatrixOverBudget(fit); reason != "" {
 		t.Fatalf("11-character end label rejected: %s", reason)
 	}
-	tooLong := matrixBody(map[string]any{"y_high": "Fast, under-served"})
+	tooLong := matrixBody(map[string]any{"y_high": "Fast, under-served"}) // a 12-character word
 	if reason := MatrixOverBudget(tooLong); !strings.Contains(reason, "an axis end holds 11") {
 		t.Errorf("18-character end label should trigger fallback, got %q", reason)
 	}

@@ -1579,6 +1579,7 @@ func tableSlots(in Input) ([]slotField, int, bool) {
 	if style := tableStyle(in.Body, headers); style != nil {
 		table.Style = style
 	}
+	table.HeaderGroups = tableHeaderGroups(in.Body)
 	fs := []slotField{{Slot: "table", Sem: ".rows", Table: table, ExtraSem: []string{"." + tableHeadersField(in.Body)}}}
 	return fs, 0, true
 }

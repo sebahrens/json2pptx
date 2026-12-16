@@ -14,6 +14,7 @@ type TableSpec struct {
 	ColumnWidths     []float64     // Optional positive relative column weights, one per header.
 	Headers          []string      // Column headers (expanded: merged cells have empty strings)
 	HeaderCells      []TableCell   // Header cells with colspan/rowspan info (nil if no merges in header)
+	HeaderGroups     []TableCell   // Group header row above Headers: spanning cells expanded to the grid (nil when the table has none)
 	Rows             [][]TableCell // Data rows (each row is a slice of cells)
 	Style            TableStyle    // Table styling options
 	Merges           []CellMerge   // List of merge regions

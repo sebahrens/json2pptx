@@ -61,7 +61,7 @@ Section dividers (`layout_id: "section"` / `slide_type: "section"`) target a tem
 
 These layouts carry the `title-at-bottom` classification tag, and when the bottom title slot only fits a short single-line title they additionally carry `compact-title` (see the layout-tag tables in the template guide). When you see either tag, keep the section title to a short, single line (the reported per-layout `max_chars` on a title is the measured capacity of the box, which is not the same signal). Long, multi-line section titles overflow the slot. The decorative number is supplied by the template, not by your JSON. Unnumbered and relabelled dividers, continued exhibits and appendix page numbers: [INPUT_FORMAT_ADVANCED.md](INPUT_FORMAT_ADVANCED.md#deck-structure-details).
 
-Tables accept `column_widths: [1, 3]`: positive relative weights, one per column. This example reserves one quarter for a term and three quarters for its definition. Omit the field to keep the existing automatic widths. The same weights work in `table_value`, `shape_grid` table cells, DeckSpec `kind: table` and table regions; logical-row density and fit checks use the resulting widths.
+Tables accept `header_groups: [{"label": "H1", "span": 2}]` (spanning labels over the column headers; spans left to right, blanks pad, the row repeats on continuation pages) and `column_widths: [1, 3]`: positive relative weights, one per column. This example reserves one quarter for a term and three quarters for its definition. Omit the field to keep the existing automatic widths. The same weights work in `table_value`, `shape_grid` table cells, DeckSpec `kind: table` and table regions; logical-row density and fit checks use the resulting widths.
 
 ## Inline formatting
 
