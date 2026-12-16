@@ -1275,7 +1275,7 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticDuplicateCallout,
 		Summary:     "The takeaway competes with this slide's own conclusion band.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band.",
+		WhenEmitted: "An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band. Also emitted across slides: a slide whose takeaway or title repeats the takeaway (or bottom_line) of the slide right before it; the path is the repeating field.",
 		RemediationSteps: []string{
 			"Drop the takeaway: the bottom line or recommendation is the slide's conclusion.",
 			"Or merge what the takeaway adds into the bottom line / recommendation.",
@@ -1455,7 +1455,7 @@ var codeMetas = []patterns.FindingMeta{
 		Code:        CodeSemanticRhythmDensity,
 		Summary:     "Three or more consecutive slides are content-dense.",
 		Severity:    describeSeverityReview,
-		WhenEmitted: "deck-rhythm analysis finds a run of 3+ adjacent heavy-density slides, which fatigues the audience. The message and evidence.run name the slides of the run; evidence.insert_before is the slide to break it in front of (the run's third). Promoted to an error under strict validation.",
+		WhenEmitted: "deck-rhythm analysis finds a run of 3+ adjacent heavy-density slides, which fatigues the audience. The message and evidence.run name the slides of the run; evidence.insert_before is the slide to break it in front of (the run's third). A run whose slides are all evidence (tables, charts, regions), the last possibly the recommendation they support, is one argument: the message says to keep the order and lighten the heaviest exhibit and carries no evidence.insert_before. A table of at most 20 cells (header included) counts as medium, not heavy. Promoted to an error under strict validation.",
 		RemediationSteps: []string{
 			"Insert a lighter slide (a section divider, a single statistic, or a pull quote) before the slide evidence.insert_before names, or move a lighter slide there.",
 			"Split a dense slide's content across two slides so each carries less.",
