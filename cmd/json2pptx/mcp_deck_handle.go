@@ -359,7 +359,7 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		// The revision comes back on the template it was bound to. A
 		// template the restored spec pins, or one this call patches in or
 		// names, still takes precedence in resolveSpecTemplate.
-		if b := rev.Bound; (b.Template != "" || b.TemplatePath != "") && b.sameBinding(handle.binding()) == false {
+		if b := rev.Bound; (b.Template != "" || b.TemplatePath != "") && !b.sameBinding(handle.binding()) {
 			src.Template, src.TemplatePath, src.BaseDir, src.Rebound = b.Template, b.TemplatePath, b.BaseDir, true
 		}
 		mc.noteTemplateChange(&src, rev.Bound, src.Restore)

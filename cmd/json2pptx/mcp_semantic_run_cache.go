@@ -159,15 +159,15 @@ func localAssetStamp(deck []byte, baseDir string) []byte {
 	sort.Strings(names)
 	h := sha256.New()
 	for _, s := range names {
-		p := s
+		p := filepath.Clean(s)
 		if !filepath.IsAbs(p) && baseDir != "" {
 			p = filepath.Join(baseDir, p)
 		}
-		info, err := os.Stat(p)
+		info, err := os.Stat(p) //nolint:gosec,nolintlint // read-only stat of a path the deck names, only fingerprinted
 		if err != nil || info.IsDir() || info.Size() > 64<<20 {
 			continue
 		}
-		data, err := os.ReadFile(p) // #nosec G304 -- a path the deck itself names, read to fingerprint it
+		data, err := os.ReadFile(p) //nolint:gosec,nolintlint // a path the deck itself names, read only to fingerprint it
 		if err != nil {
 			continue
 		}
@@ -197,6 +197,7 @@ func (mc *mcpConfig) keepValidatedRun(key string, res semanticRenderResult) {
 // result is returned with that path. ok=false means generate afresh.
 func (mc *mcpConfig) promoteValidatedRun(key, outputPath string, start time.Time) (semanticRenderResult, bool) {
 	var res semanticRenderResult
+	outputPath = filepath.Clean(outputPath)
 	e := mc.validatedRuns.get(key)
 	if e == nil || json.Unmarshal(e.result, &res) != nil {
 		return res, false

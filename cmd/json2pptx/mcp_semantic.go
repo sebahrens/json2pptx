@@ -1096,6 +1096,24 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 	})...))
 }
 
+// renderOutputValidationArg reads render_deck_spec's output_validation
+// argument; it defaults to strict.
+func renderOutputValidationArg(request mcp.CallToolRequest) (string, *mcp.CallToolResult) {
+	v, present, errRes := semanticOptionalString("render_deck_spec", "output_validation", request)
+	if errRes != nil {
+		return "", errRes
+	}
+	if !present || v == "" {
+		return "strict", nil
+	}
+	parsed, perr := parseOutputValidation(v)
+	if perr != nil {
+		return "", argInvalidValue("render_deck_spec", "INVALID_PARAMETER", "output_validation",
+			fmt.Sprintf("invalid output_validation %q: must be off, warn, or strict", v), "string", "strict", nil)
+	}
+	return parsed, nil
+}
+
 func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	src, errRes := mc.resolveSpecSource("render_deck_spec", request)
 	if errRes != nil {
@@ -1128,16 +1146,9 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		return errRes, nil
 	}
 
-	outputValidation := "strict"
-	if v, present, errRes := semanticOptionalString("render_deck_spec", "output_validation", request); errRes != nil {
+	outputValidation, errRes := renderOutputValidationArg(request)
+	if errRes != nil {
 		return errRes, nil
-	} else if present && v != "" {
-		parsed, perr := parseOutputValidation(v)
-		if perr != nil {
-			return argInvalidValue("render_deck_spec", "INVALID_PARAMETER", "output_validation",
-				fmt.Sprintf("invalid output_validation %q: must be off, warn, or strict", v), "string", "strict", nil), nil
-		}
-		outputValidation = parsed
 	}
 
 	startTime := time.Now()
