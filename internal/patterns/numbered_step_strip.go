@@ -463,7 +463,10 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 	grown := false
 	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && withBody {
 		if g, lp, dp, ok := n.growChevronStrip(ctx, vals, count); ok {
-			geo, labelSize, descSize, grown = g, lp, dp, true
+			geo, descSize, grown = g, dp, true
+			if lp > 0 {
+				labelSize = lp
+			}
 		}
 	}
 	fit := fitChevronLabels(ctx, vals, geo, labelSize)
@@ -634,7 +637,11 @@ type chevronGeometry struct {
 // with their descriptions need at most chevronGrowFillFrac of the area.
 func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedStepStripValues, count int) (chevronGeometry, float64, float64, bool) {
 	geo := chevronStripGeometryAt(ctx, count, chevronGrowHeightFrac, chevronGrowAspectH)
-	for _, st := range ctx.growSteps() {
+	// The label takes the largest lead step at which every label stays on one
+	// line; the descriptions then take the largest body step the room allows,
+	// independently of the label (a long label no longer holds the
+	// descriptions at the step beside its own).
+	for _, st := range chevronGrowSteps(ctx) {
 		if fit := fitChevronLabels(ctx, vals, geo, st.lead); fit.labelPt < st.lead || len(fit.unfit) > 0 {
 			continue
 		}
@@ -642,18 +649,67 @@ func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedSt
 		if geo.chevHPt < (2*st.lead-2)*chevronLineHeight+2*defaultShapeInsetTBPt {
 			continue
 		}
-		lines := 0
-		for _, step := range vals.Steps {
-			if body := strings.TrimSpace(step.Body); body != "" {
-				lines = max(lines, chevronDescLines(ctx, body, st.body, geo.stepWPt-2*chevronDescInsetPt))
+		for _, body := range chevronBodySteps(st) {
+			lines := 0
+			for _, step := range vals.Steps {
+				if text := strings.TrimSpace(step.Body); text != "" {
+					lines = max(lines, chevronDescLines(ctx, text, body, geo.stepWPt-2*chevronDescInsetPt))
+				}
+			}
+			descH := float64(lines)*body*chevronLineHeight + 2*chevronDescInsetPt
+			if geo.chevHPt+ctx.Gap(chevronRowGapPt)+descH <= geo.contentHPt*chevronGrowFillFrac {
+				return geo, st.lead, body, true
 			}
 		}
-		descH := float64(lines)*st.body*chevronLineHeight + 2*chevronDescInsetPt
+	}
+	return n.growChevronDescriptions(ctx, vals, count)
+}
+
+// growChevronDescriptions is the fallback when no label step above the default
+// stays on one line: the labels and the chevron row keep their defaults and
+// only the descriptions take the 14pt step when it fits (never above the label, so the hierarchy holds).
+func (n *numberedStepStrip) growChevronDescriptions(ctx ExpandContext, vals *NumberedStepStripValues, count int) (chevronGeometry, float64, float64, bool) {
+	geo := chevronStripGeometry(ctx, count)
+	if len(ctx.growSteps()) == 0 {
+		return geo, 0, 0, false
+	}
+	for _, body := range []float64{scaleSubheadPt} {
+		lines := 0
+		for _, step := range vals.Steps {
+			if text := strings.TrimSpace(step.Body); text != "" {
+				lines = max(lines, chevronDescLines(ctx, text, body, geo.stepWPt-2*chevronDescInsetPt))
+			}
+		}
+		descH := float64(lines)*body*chevronLineHeight + 2*chevronDescInsetPt
 		if geo.chevHPt+ctx.Gap(chevronRowGapPt)+descH <= geo.contentHPt*chevronGrowFillFrac {
-			return geo, st.lead, st.body, true
+			return geo, 0, body, true
 		}
 	}
 	return geo, 0, 0, false
+}
+
+// chevronGrowSteps are the deck's growth steps with a 24pt-label step between
+// the display and the lead step when the scale allows growth at all.
+func chevronGrowSteps(ctx ExpandContext) []growStep {
+	steps := ctx.growSteps()
+	if len(steps) < 2 {
+		return steps
+	}
+	out := []growStep{steps[0], {24, scaleLeadPt}}
+	return append(out, steps[1:]...)
+}
+
+// chevronBodySteps are the description sizes a strip may take under a label
+// step, largest first: up to the label's own size (never above 24pt), down to
+// the step's own body size.
+func chevronBodySteps(st growStep) []float64 {
+	var out []float64
+	for _, pt := range []float64{24, 18, 16} {
+		if pt < st.lead && pt > st.body {
+			out = append(out, pt)
+		}
+	}
+	return append(out, st.body)
 }
 
 // chevronDescLines is the lines a description wraps to at sizePt in widthPt:
