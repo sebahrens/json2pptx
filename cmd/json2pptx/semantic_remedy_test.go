@@ -67,8 +67,10 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 	}
 
 	// When the limit is the number of rows, the finding says so and gives the
-	// count that fits: six two-line actions and a decision on a standard
-	// content area, where no single line's removal clears it. (Five one-line
+	// count that fits: six two-line actions and a decision on a short content
+	// area (warm-coral: midnight-blue and studio-rail continue the list on a
+	// second slide instead of refusing), where no single line's removal clears
+	// it. (Five one-line
 	// points on the shortest area were the case here until they fitted,
 	// go-slide-creator-vg73u.)
 	var actions []any
@@ -90,7 +92,7 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 				"decisions": []any{"Approve the €1.2M pod budget for FY27"}},
 		},
 	}
-	counted := findingAt(t, deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": list, "template": "midnight-blue"})), "BODY_TOO_LONG", "/slides/1")
+	counted := findingAt(t, deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": list, "template": "warm-coral"})), "BODY_TOO_LONG", "/slides/1")
 	if counted.PatchVerified || !strings.Contains(counted.Message, "the limit here is the number of actions: 5 fit") {
 		t.Errorf("the finding does not say how many actions fit: verified=%v %s", counted.PatchVerified, counted.Message)
 	}
