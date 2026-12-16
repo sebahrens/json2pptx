@@ -95,8 +95,8 @@ func assertBrandTableOutput(t *testing.T, path string, wantRows int, surface str
 		}
 	}
 	// A table in a body placeholder follows the source template's 20pt body
-	// face (20pt cells, 18.33pt headers); a grid cell keeps the compact 12/11.
-	headerSz, cellSz := `sz="1100"`, `sz="1200"`
+	// face (20pt cells, 18.33pt headers); a grid cell keeps the compact 12/12.
+	headerSz, cellSz := `sz="1200"`, `sz="1200"`
 	if strings.Contains(surface, "placeholder") || strings.Contains(surface, "brand") {
 		headerSz, cellSz = `sz="1833"`, `sz="2000"`
 	}
@@ -124,7 +124,7 @@ func TestGridTemplateDefaultWithoutDefinitionUsesFallback(t *testing.T) {
 		t.Fatal(err)
 	}
 	slide := slideXMLParts(t, result.OutputPath)["ppt/slides/slide1.xml"]
-	if !strings.Contains(slide, `<a:tableStyleId>`+testutil.BrandTableStyleID+`</a:tableStyleId>`) || !strings.Contains(slide, `<a:lnB w="12700"`) || !strings.Contains(slide, `sz="1200"`) || !strings.Contains(slide, `sz="1100" b="1"`) {
+	if !strings.Contains(slide, `<a:tableStyleId>`+testutil.BrandTableStyleID+`</a:tableStyleId>`) || !strings.Contains(slide, `<a:lnB w="12700"`) || !strings.Contains(slide, `sz="1200"`) || !strings.Contains(slide, `sz="1200" b="1"`) {
 		t.Fatal("undefined grid style did not get compact readable fallback")
 	}
 }

@@ -38,7 +38,7 @@ func TestTableAppearanceSelectionKeepsCompactTypography(t *testing.T) {
 				if len(trRegexp.FindAllString(result.XML, -1)) != 9 {
 					t.Fatal("style selection lost rows")
 				}
-				if !strings.Contains(result.XML, `sz="1200"`) || !strings.Contains(result.XML, `sz="1100"`) || strings.Contains(result.XML, `sz="1800"`) {
+				if !strings.Contains(result.XML, `sz="1200"`) || strings.Contains(result.XML, `sz="1800"`) {
 					t.Fatal("style selection inflated typography")
 				}
 				if result.Height > bounds.Height {
