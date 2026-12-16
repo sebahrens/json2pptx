@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -102,6 +103,24 @@ func BrandRisks(reader *Reader, layouts []types.LayoutMetadata) (risks []BrandRi
 	}
 	// Masters the family does not sit on draw nothing on a slide, yet their
 	// text and logos ship in the file (go-slide-creator-uczkh).
+	noteUnusedMasters(reader, masterText, masterPart, note)
+	for _, k := range order {
+		if r := seen[k]; r.Where == "master" {
+			r.Role = "template_mark"
+		}
+		risks = append(risks, *seen[k])
+	}
+	sort.SliceStable(risks, func(i, j int) bool { return risks[i].Layouts > risks[j].Layouts })
+	if len(risks) > maxBrandRisks {
+		more = len(risks) - maxBrandRisks
+		risks = risks[:maxBrandRisks]
+	}
+	return risks, more, nil
+}
+
+// noteUnusedMasters notes the text and logos of every master other than the
+// family's: they draw nothing on a slide, yet ship in the file.
+func noteUnusedMasters(reader *Reader, masterText map[string][]StaticTextShape, masterPart string, note func(kind, text, where string, n int)) {
 	var unused []string
 	for part := range masterText {
 		if part != masterPart {
@@ -119,18 +138,6 @@ func BrandRisks(reader *Reader, layouts []types.LayoutMetadata) (risks []BrandRi
 			note("logo", name, "unused_master", 0)
 		}
 	}
-	for _, k := range order {
-		if r := seen[k]; r.Where == "master" {
-			r.Role = "template_mark"
-		}
-		risks = append(risks, *seen[k])
-	}
-	sort.SliceStable(risks, func(i, j int) bool { return risks[i].Layouts > risks[j].Layouts })
-	if len(risks) > maxBrandRisks {
-		more = len(risks) - maxBrandRisks
-		risks = risks[:maxBrandRisks]
-	}
-	return risks, more, nil
 }
 
 // familyMasterPart is the part path of the master the family's layouts sit on.
@@ -176,10 +183,9 @@ func smallPicture(pic string) bool {
 	if m == nil {
 		return false
 	}
-	var cx, cy float64
-	fmt.Sscanf(m[1], "%g", &cx)
-	fmt.Sscanf(m[2], "%g", &cy)
-	return cx > 0 && cy > 0 && cx*cy < maxLogoAreaEMU2
+	cx, errX := strconv.ParseFloat(m[1], 64)
+	cy, errY := strconv.ParseFloat(m[2], 64)
+	return errX == nil && errY == nil && cx > 0 && cy > 0 && cx*cy < maxLogoAreaEMU2
 }
 
 func hasLetterOrDigit(s string) bool {
