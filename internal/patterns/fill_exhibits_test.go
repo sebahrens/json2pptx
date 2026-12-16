@@ -53,19 +53,18 @@ func TestSparseQuotesTakeTheLeadStep(t *testing.T) {
 		{Text: "My nurses are ready. They want to know someone stands next to them at three in the morning.", Name: "Lead surgical matron"},
 		{Text: "I will not sign until I have watched a discharge go from the ward to the robot.", Name: "Chief pharmacist"},
 	}}
-	// quoteSize is the quote's own size: the smallest paragraph of its cell
-	// (the mark line above it is set larger).
+	// quoteSize is the size of the paragraph that holds the quote's words, not
+	// the mark above it or the attribution under it.
 	quoteSize := func(ctx ExpandContext) float64 {
 		grid := mustExpand(t, p, ctx, vals, &QuoteClusterOverrides{Style: "open"})
 		for _, row := range grid.Rows {
 			for _, c := range row.Cells {
 				if c != nil && c.Shape != nil && strings.Contains(string(c.Shape.Text), "nurses") {
-					sizes := paragraphSizesOf(t, c.Shape.Text)
-					best := sizes[0]
-					for _, s := range sizes {
-						best = min(best, s)
+					for _, para := range quoteCellParas(t, c).Paragraphs {
+						if strings.Contains(para.Content, "nurses") {
+							return para.Size
+						}
 					}
-					return best
 				}
 			}
 		}

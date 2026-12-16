@@ -45,11 +45,10 @@ func quoteOpenRows(t *testing.T, grid *jsonschema.ShapeGridInput) []quoteOpenRow
 			content = append(content, row)
 		}
 	}
-	if len(content)%2 != 0 {
-		t.Fatalf("open cluster has %d content rows; want quote and attribution rows in pairs", len(content))
-	}
-	for i := 0; i < len(content); i += 2 {
-		rows = append(rows, quoteOpenRow{quotes: content[i].Cells, attributions: content[i+1].Cells})
+	// A quote and its attribution are one cell (go-slide-creator-7aa56), so
+	// both lists are the same cells.
+	for _, row := range content {
+		rows = append(rows, quoteOpenRow{quotes: row.Cells, attributions: row.Cells})
 	}
 	return rows
 }
@@ -83,7 +82,7 @@ func TestQuoteClusterOpenDefault(t *testing.T) {
 					}
 				}
 				obj := quoteCellParas(t, cell)
-				if len(obj.Paragraphs) != 2 || obj.Paragraphs[0].Content != quoteClusterMark || !obj.Paragraphs[1].Italic {
+				if len(obj.Paragraphs) != 4 || obj.Paragraphs[0].Content != quoteClusterMark || !obj.Paragraphs[1].Italic {
 					t.Fatalf("n=%d: want mark and italic quote; got %+v", n, obj.Paragraphs)
 				}
 				if obj.Paragraphs[0].Color != "accent1" || obj.Paragraphs[1].Color != "dk1" {
@@ -95,8 +94,8 @@ func TestQuoteClusterOpenDefault(t *testing.T) {
 				if obj.VerticalAlign != "t" {
 					t.Errorf("n=%d: open quotes are top-anchored so the marks line up", n)
 				}
-				attr := quoteCellParas(t, attribution)
-				if len(attr.Paragraphs) != 2 || attr.Paragraphs[0].Content != quoteClusterOpenRule {
+				attr := quoteParas{Paragraphs: obj.Paragraphs[2:]}
+				if attr.Paragraphs[0].Content != quoteClusterOpenRule {
 					t.Fatalf("n=%d: want a rule and the attribution under it; got %+v", n, attr.Paragraphs)
 				}
 				if !strings.HasPrefix(attr.Paragraphs[1].Content, "<b>") || !strings.Contains(attr.Paragraphs[1].Content, "</b>, ") {
@@ -138,9 +137,6 @@ func TestQuoteClusterHighlightIsTheOnlyAccent(t *testing.T) {
 			filled := string(cell.Shape.Fill) != `"none"`
 			if filled != (idx == 4) || string(attribution.Shape.Fill) != string(cell.Shape.Fill) {
 				t.Errorf("quote %d filled = %t (attribution fill %s)", idx, filled, attribution.Shape.Fill)
-			}
-			if lapped := attribution.BleedTop > 0; lapped != (idx == 4) {
-				t.Errorf("quote %d: attribution laps its quote = %t", idx, lapped)
 			}
 			mark := obj.Paragraphs[0]
 			if idx == 4 && mark.Alpha != 0 {
@@ -220,5 +216,36 @@ func TestQuoteClusterTileHighlight(t *testing.T) {
 		if got := strings.Contains(string(cell.Shape.Fill), "accent1"); got != (i == 2) {
 			t.Errorf("tile %d accent fill = %t", i, got)
 		}
+	}
+}
+
+// go-slide-creator-7aa56: an open quote's attribution is the foot of its own
+// cell, so it stands directly under that quote's last line. A separate
+// attribution row sat at the tallest quote's foot, and the attribution of a
+// shorter quote floated away from it.
+func TestQuoteClusterAttributionIsTiedToItsQuote(t *testing.T) {
+	p := &quoteCluster{}
+	v := &QuoteClusterValues{Quotes: []QuoteClusterItem{
+		{Text: "Short.", Name: "A. One", Title: "CFO"},
+		{Text: "A much longer quote that runs over several lines in a narrow column so the row grows tall.", Name: "B. Two", Title: "COO"},
+		{Text: "Medium length quote here.", Name: "C. Three", Title: "CIO"},
+	}}
+	grid := mustExpand(t, p, testThemeCtx(), v, &QuoteClusterOverrides{Style: "open"})
+	rows := quoteOpenRows(t, grid)
+	if len(rows) != 1 {
+		t.Fatalf("one row of three quotes, got %d rows", len(rows))
+	}
+	for ci, cell := range rows[0].quotes {
+		obj := quoteCellParas(t, cell)
+		last := obj.Paragraphs[len(obj.Paragraphs)-1].Content
+		if !strings.HasPrefix(last, "<b>"+v.Quotes[ci].Name+"</b>") {
+			t.Errorf("quote %d: the cell's last paragraph is %q, want its own attribution", ci, last)
+		}
+		if obj.VerticalAlign != "t" {
+			t.Errorf("quote %d: vertical_align %q, want t so the attribution follows the text", ci, obj.VerticalAlign)
+		}
+	}
+	if got := len(grid.Rows); got != 1 {
+		t.Errorf("a row of quotes is %d grid rows, want 1 (no separate attribution row)", got)
 	}
 }
