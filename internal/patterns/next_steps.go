@@ -67,8 +67,11 @@ const (
 	nextStepsDateMaxPct    = 34.0
 	nextStepsMinFillFrac   = 0.72
 	nextStepsHeaderAlpha   = 60.0
-	nextStepsNumberFont    = "+mj-lt"
-	nextStepsHeaderSizePt  = tokens.TypeScaleSubheadPt
+	// nextStepsOwnerAlpha sets the owner a shade under the action text: a
+	// column of its own, so its smaller step is a role of its own too.
+	nextStepsOwnerAlpha   = 85.0
+	nextStepsNumberFont   = "+mj-lt"
+	nextStepsHeaderSizePt = tokens.TypeScaleSubheadPt
 )
 
 // nextStepsScales steps numeral / action / meta sizes down only when the
@@ -358,6 +361,12 @@ func nextStepsCardSteps(withTable bool) []float64 {
 // nextStepsTableSteps is the action table ladder: numeral / action / meta.
 var nextStepsTableSteps = nextStepsScales
 
+// nextStepsCompactSteps is the ladder of a deck that keeps its type compact: no
+// step sets the owner and date at the action's size. A column of its own reads
+// a step under the actions, so it is one role in both scales and the grown deck
+// (18pt actions over 14pt owners) steps up each role together.
+var nextStepsCompactSteps = nextStepsScales[1:]
+
 // nextStepsRoomySteps are the table steps tried before the ladder when the
 // deck grows type: the actions at 18pt with 14pt owner / date when the area
 // has the room (go-slide-creator-8n3ai: a closing list left at 14pt over a
@@ -484,7 +493,11 @@ func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextSteps
 		if ctx.growsType() {
 			out = append(out, nextStepsScale{scaleDisplayPt, scaleLeadPt, scaleLeadPt, 0, 0})
 		}
-		for _, st := range nextStepsTableSteps {
+		ladder := nextStepsTableSteps
+		if !ctx.growsType() {
+			ladder = nextStepsCompactSteps
+		}
+		for _, st := range ladder {
 			out = append(out, nextStepsScale{st[0], st[1], st[2], 0, 0})
 		}
 		return out
@@ -506,6 +519,9 @@ func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextSteps
 	}
 	for _, c := range cards {
 		table, first := nextStepsTableSteps, 0
+		if !ctx.growsType() {
+			table = nextStepsCompactSteps
+		}
 		if ctx.growsType() && c >= 20 {
 			table = append(append([][3]float64{}, nextStepsRoomySteps...), table...)
 			first = len(nextStepsRoomySteps)
@@ -720,7 +736,7 @@ func nextStepsActionSized(a NextStepsAction, size, _ float64) []sizedPara {
 }
 
 func nextStepsOwnerCell(owner string, size, padPt float64) *jsonschema.GridCellInput {
-	return nextStepsTextCell("ctr", padPt, textPara{Content: owner, Size: size, Color: "dk1"})
+	return nextStepsTextCell("ctr", padPt, textPara{Content: owner, Size: size, Color: "dk1", Alpha: nextStepsOwnerAlpha})
 }
 
 func nextStepsDateCell(date string, size, padPt float64) *jsonschema.GridCellInput {

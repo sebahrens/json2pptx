@@ -214,8 +214,9 @@ func textPage(a *types.TemplateAnalysis, id string, titleX, titleW, bodyX, bodyW
 }
 
 // A second content page joins the rotation when it reads as another page (its
-// title sits elsewhere) and keeps most of the first page's zone; one that only
-// boxes its title a little differently, or shrinks the exhibit, does not.
+// own colour or artwork) and keeps most of the first page's zone and the title
+// geometry of the deck's pages; one that moves its title, only boxes it a
+// little differently, or shrinks the exhibit, does not.
 func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 	ids := func(a *types.TemplateAnalysis) []string {
 		var out []string
@@ -226,10 +227,13 @@ func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 	}
 	a := rotationFixture()
 	a.Layouts[0].Synthesized = false
+	banded := textPage(a, "slideLayout9", 40, 880, 40, 880) // the title where it is, another look
+	banded.DecorRegions = []types.DecorRegion{{Source: "layout", Name: "band", X: 0, Y: 0, Width: 960 * emu, Height: 12 * emu}}
 	a.Layouts = append(a.Layouts,
-		textPage(a, "slideLayout9", 140, 780, 140, 780),  // title moved 100pt, zone 89% of the first page's
+		banded,
 		textPage(a, "slideLayout10", 40, 880, 40, 880),   // the plain canvas again
 		textPage(a, "slideLayout11", 300, 620, 300, 620), // title moved, zone 70%: the exhibit would shrink
+		textPage(a, "slideLayout12", 140, 780, 140, 780), // title moved 100pt: it would jump between slides
 	)
 	if got := ids(a); len(got) != 2 || got[0] != "slideLayout8" || got[1] != "slideLayout9" {
 		t.Errorf("rotation pages = %v, want [slideLayout8 slideLayout9]", got)
