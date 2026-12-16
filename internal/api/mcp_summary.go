@@ -286,33 +286,7 @@ func fitMCPTextSummary(summary map[string]any, object map[string]json.RawMessage
 	// If a result contains every optional field, preserve its status and the
 	// first actionable finding before dropping lower-priority detail.
 	for len(encoded) > maxMCPTextSummaryBytes {
-		if findings, ok := summary["findings"].([]map[string]any); ok && len(findings) > 1 {
-			summary["findings"] = findings[:len(findings)-1]
-		} else if findings, ok := summary["diagnostics"].([]map[string]any); ok && len(findings) > 1 {
-			summary["diagnostics"] = findings[:len(findings)-1]
-		} else if findings, ok := summary["fit_findings"].([]map[string]any); ok && len(findings) > 1 {
-			summary["fit_findings"] = findings[:len(findings)-1]
-		} else if reasons, ok := summary["blocking_reasons"].([]string); ok && len(reasons) > 1 {
-			summary["blocking_reasons"] = reasons[:len(reasons)-1]
-		} else if failed, ok := summary["failed_fixes"].([]map[string]any); ok && len(failed) > 1 {
-			summary["failed_fixes"] = failed[:len(failed)-1]
-		} else if _, ok := summary["costliest"]; ok {
-			delete(summary, "costliest")
-		} else if _, ok := summary["next_tools"]; ok {
-			delete(summary, "next_tools")
-		} else if _, ok := summary["message"]; ok {
-			delete(summary, "message")
-		} else if _, ok := summary["template_conflict"]; ok && len(encoded) > maxMCPTextSummaryBytes+200 {
-			delete(summary, "template_conflict")
-		} else if _, ok := summary["deck_id"]; ok {
-			delete(summary, "deck_id")
-		} else if names, ok := summary["slide_kinds_names"].([]string); ok && len(names) > 3 {
-			summary["slide_kinds_names"] = names[:len(names)-1]
-		} else if names, ok := summary["templates_names"].([]string); ok && len(names) > 3 {
-			summary["templates_names"] = names[:len(names)-1]
-		} else if names, ok := summary["patterns_names"].([]string); ok && len(names) > 3 {
-			summary["patterns_names"] = names[:len(names)-1]
-		} else {
+		if !trimOneSummaryPart(summary, len(encoded)) {
 			return minimalMCPTextSummary(object, summary)
 		}
 		encoded, err = json.Marshal(summary)
@@ -321,6 +295,41 @@ func fitMCPTextSummary(summary map[string]any, object map[string]json.RawMessage
 		}
 	}
 	return encoded, nil
+}
+
+// trimOneSummaryPart drops or shortens the lowest-priority part of the summary
+// and reports false when nothing is left to trim.
+func trimOneSummaryPart(summary map[string]any, encodedLen int) bool {
+	if findings, ok := summary["findings"].([]map[string]any); ok && len(findings) > 1 {
+		summary["findings"] = findings[:len(findings)-1]
+	} else if findings, ok := summary["diagnostics"].([]map[string]any); ok && len(findings) > 1 {
+		summary["diagnostics"] = findings[:len(findings)-1]
+	} else if findings, ok := summary["fit_findings"].([]map[string]any); ok && len(findings) > 1 {
+		summary["fit_findings"] = findings[:len(findings)-1]
+	} else if reasons, ok := summary["blocking_reasons"].([]string); ok && len(reasons) > 1 {
+		summary["blocking_reasons"] = reasons[:len(reasons)-1]
+	} else if failed, ok := summary["failed_fixes"].([]map[string]any); ok && len(failed) > 1 {
+		summary["failed_fixes"] = failed[:len(failed)-1]
+	} else if _, ok := summary["costliest"]; ok {
+		delete(summary, "costliest")
+	} else if _, ok := summary["next_tools"]; ok {
+		delete(summary, "next_tools")
+	} else if _, ok := summary["message"]; ok {
+		delete(summary, "message")
+	} else if _, ok := summary["template_conflict"]; ok && encodedLen > maxMCPTextSummaryBytes+200 {
+		delete(summary, "template_conflict")
+	} else if _, ok := summary["deck_id"]; ok {
+		delete(summary, "deck_id")
+	} else if names, ok := summary["slide_kinds_names"].([]string); ok && len(names) > 3 {
+		summary["slide_kinds_names"] = names[:len(names)-1]
+	} else if names, ok := summary["templates_names"].([]string); ok && len(names) > 3 {
+		summary["templates_names"] = names[:len(names)-1]
+	} else if names, ok := summary["patterns_names"].([]string); ok && len(names) > 3 {
+		summary["patterns_names"] = names[:len(names)-1]
+	} else {
+		return false
+	}
+	return true
 }
 
 // The last-resort synopsis still preserves status and a usable recovery clue.

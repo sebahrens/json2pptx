@@ -130,7 +130,7 @@ func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *seman
 			font = a.Theme.BodyFont
 		}
 		if bad := movedSlidesWithWrappedFigures(runRes.OutputPath, font, moved, len(input.Slides)); len(bad) > 0 {
-			runRes, cleanup, renderErr = revertWrappedMoves(ctx, input, opts, font, moved, bad, runRes, cleanup)
+			runRes, cleanup, renderErr = revertWrappedMoves(ctx, input, opts, font, moved, bad, cleanup)
 		}
 	}
 	defer cleanup()

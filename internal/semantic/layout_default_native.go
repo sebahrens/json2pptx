@@ -208,28 +208,9 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 	if result.IR.LayoutMap != nil && len(result.IR.LayoutMap) == 0 {
 		return 0 // meta.layout_map: [] keeps the synthesized canvas
 	}
-	synthID, ok := layout.ResolveCanonicalLayoutID("blank-title", analysis.Layouts)
+	synthID, looks, pages, ok := defaultNativeLooks(analysis)
 	if !ok {
 		return 0
-	}
-	synth := templateLayoutByID(analysis, synthID)
-	if synth == nil {
-		return 0
-	}
-	looks := DrawnCanvasLooks(analysis)
-	if !synth.Synthesized && groundIsPlainLight(synth) {
-		// The template's own canvas is a plain light page already: it stays the
-		// default, and only the other plain pages of its ground rotate in.
-		looks = looksLedBy(analysis, synth, looks)
-	}
-	pages := 0
-	if !synth.Synthesized && groundIsPlainLight(synth) {
-		// The template's own content pages (a title and one text box, clean
-		// ground) take the drawn slides too, when their zone is as big as the
-		// canvas's: the deck then rests on the designer's pages, not on one.
-		extra := contentRotationPages(analysis, synth, looks)
-		looks = append(looks, extra...)
-		pages = len(extra)
 	}
 	if len(looks) == 0 || (len(looks) == 1 && looks[0].ID == synthID) {
 		return 0
@@ -269,6 +250,36 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 	// No finding: the move is a default the agent did not choose and cannot act
 	// on, so naming it only adds noise (go-slide-creator-qslw4).
 	return moved
+}
+
+// defaultNativeLooks returns the synthesized canvas id, the pages a drawn slide
+// may rest on (the canvas look first) and how many of them are the template's own
+// content pages. ok is false when there is no canvas to move slides from.
+func defaultNativeLooks(analysis *types.TemplateAnalysis) (synthID string, looks []*types.LayoutMetadata, pages int, ok bool) {
+	synthID, ok = layout.ResolveCanonicalLayoutID("blank-title", analysis.Layouts)
+	if !ok {
+		return "", nil, 0, false
+	}
+	synth := templateLayoutByID(analysis, synthID)
+	if synth == nil {
+		return "", nil, 0, false
+	}
+	looks = DrawnCanvasLooks(analysis)
+	if !synth.Synthesized && groundIsPlainLight(synth) {
+		// The template's own canvas is a plain light page already: it stays the
+		// default, and only the other plain pages of its ground rotate in.
+		looks = looksLedBy(analysis, synth, looks)
+	}
+	pages = 0
+	if !synth.Synthesized && groundIsPlainLight(synth) {
+		// The template's own content pages (a title and one text box, clean
+		// ground) take the drawn slides too, when their zone is as big as the
+		// canvas's: the deck then rests on the designer's pages, not on one.
+		extra := contentRotationPages(analysis, synth, looks)
+		looks = append(looks, extra...)
+		pages = len(extra)
+	}
+	return synthID, looks, pages, true
 }
 
 // defaultNativeCandidate reports a slide BindDefaultNativeLayouts may move: a
