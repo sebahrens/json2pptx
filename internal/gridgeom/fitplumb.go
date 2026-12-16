@@ -83,6 +83,7 @@ func FitStructural(grid *jsonschema.ShapeGridInput, sgGrid *shapegrid.Grid, resu
 	if !shapegrid.FitBeatsLegacy(root, legacyStructuralTree(grid, sgGrid, slideWidth, slideHeight), sgGrid.Bounds.CY) {
 		return false
 	}
+	FillDefaultFitImages(result, DefaultFitImageSpecs(grid.Rows, sgGrid.Rows))
 	for _, k := range kids {
 		k.register()
 	}
@@ -119,6 +120,10 @@ func (k fittedKid) register() {
 	if k.cell < 0 || k.cell >= len(k.parent.Res.Cells) {
 		return
 	}
+	// The fit pass re-resolved the grid, so the image cells that set no fit are
+	// back at shapegrid's centred square; let them fill their cell again, as
+	// the generator and the unfitted structural resolve do.
+	FillDefaultFitImages(k.node.Res, DefaultFitImageSpecs(k.input.Rows, k.node.Grid.Rows))
 	storeFitted(k.input, SubGridBounds(k.parent.Res.Cells[k.cell].Bounds), k.node.Res)
 }
 
