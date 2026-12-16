@@ -119,6 +119,8 @@ var offScaleLadderReasons = map[string]string{
 	"execSummaryTightLeadPt": "exec-summary's last ladder step: a 16pt lead over the 12pt floor keeps lead >= 1.25x support; marked figure so the snap keeps it (go-slide-creator-amj2v)",
 	"cycleNodesGrownMaxPt":   "cycle-nodes outside labels at the heading step while every row and word holds; marked figure so the snap keeps it (go-slide-creator-7fn58)",
 	"pyramidTierMaxPt":       "pyramid tier labels at the heading step while every tier holds them; marked figure so the snap keeps it (go-slide-creator-7fn58)",
+	"stylishMidHeadPt":       "stylish-panels / card-grid tile step between the 18pt lead and 24pt sparse steps; the fit pass settles it onto the scale (go-slide-creator-m273o)",
+	"stylishMidBodyPt":       "stylish-panels / card-grid tile step between the 14pt subhead and 18pt lead body steps; the fit pass settles it onto the scale (go-slide-creator-m273o)",
 	"sparseHeadPt":           "sparse-exhibit heading step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 }
 

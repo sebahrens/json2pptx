@@ -681,12 +681,12 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 		return nil
 	}
 	for _, cell := range vals.Cells {
-		if cell.Icon != nil || cell.Secondary != nil || cell.Recommended {
+		if cell.Icon != nil || cell.Secondary != nil {
 			return nil
 		}
 	}
 	_, areaH := sizingAreaPt(ctx)
-	scales := [][2]float64{{sparseHeadPt, sparseBodyMidPt}, {scaleLeadPt, scaleSubheadPt}}
+	scales := [][2]float64{{sparseHeadPt, sparseBodyMidPt}, {stylishMidHeadPt, stylishMidBodyPt}, {scaleLeadPt, scaleSubheadPt}}
 	if ctx.wide() {
 		scales = append([][2]float64{{scaleDisplayPt, scaleLeadPt}}, scales...)
 	}
