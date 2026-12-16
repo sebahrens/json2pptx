@@ -12,10 +12,10 @@ description: >-
 
 Call `get_started(skill_version:"5.7.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
-Without render tooling, deliver as **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema (`tools/list` is abridged).
+No render tooling: deliver **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema (`tools/list` is abridged).
 Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-template` CLI.
 
-**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs to --output), then make one full-deck pass over the revision you ship.
+**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs), then pass the whole shipped revision once.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
 titles first, full-sentence action titles (two lines at most, with number),
@@ -27,9 +27,9 @@ message → visual table. `score_deck` flags storyline faults
 `section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; A table or KPI takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
 
-**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip.
+**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip. `icon` (`list_icons` name) on a pillars/kpi/process item draws a glyph disc.
 
 ## Choose the authoring path
 

@@ -306,6 +306,9 @@ type footerSlideLayout struct {
 	box     *transformXML
 	pageNum *pageNumberSizing
 	label   string
+	// dateBox is the engine-drawn date box, or nil when the date stays in the
+	// left line (go-slide-creator-0zvip). box is already narrowed to clear it.
+	dateBox *transformXML
 }
 
 // layoutFooterSlide resolves a slide's footer geometry. It is the one place
@@ -347,7 +350,40 @@ func layoutFooterSlide(positions map[string]*transformXML, config *FooterConfig,
 			out.pageNum.box = clearFooterRules(out.pageNum.box, obstacles)
 		}
 	}
+	out.splitDateBox(positions["type:dt"], config, fontName)
 	return out
+}
+
+// splitDateBox gives the date a box of its own at the right end of the left
+// footer region, next to the page number, on a master with no footer
+// placeholders at all. The line then stops short of the date instead of
+// carrying it, so a long client name no longer costs the date
+// (go-slide-creator-0zvip). The box is cut from the span the obstacle clearing
+// already left clear, so it avoids the logo and artwork the line avoids, and it
+// takes the line's own size, ink and font. Nothing is split when the template
+// declares a footer slot of its own, the date is empty, or the line would be
+// left under minLeftFooterWidth.
+func (out *footerSlideLayout) splitDateBox(dt *transformXML, config *FooterConfig, fontName string) {
+	if out.box == nil || dt == nil || !dt.defaulted || config == nil || config.DateText == "" {
+		return
+	}
+	size := out.box.footerSize()
+	need := footerTextWidthEMU(config.DateText, size, fontName)
+	if need <= 0 {
+		// No font metrics: a generous estimate of an average glyph.
+		need = int64(utf8.RuneCountInString(config.DateText)) * int64(size) * 127 * 6 / 10
+	}
+	width := need + need/20 + 2*91440
+	left := out.box.Extent.CX - width - footerBoxGap
+	if left < minLeftFooterWidth {
+		return
+	}
+	date := *out.box
+	date.Offset.X = out.box.Offset.X + out.box.Extent.CX - width
+	date.Extent.CX = width
+	narrowed := *out.box
+	narrowed.Extent.CX = left
+	out.box, out.dateBox = &narrowed, &date
 }
 
 // resolveFooterLineForDeck fits the left footer line against every slide that
@@ -390,7 +426,7 @@ func (ctx *singlePassContext) resolveFooterLineForDeck() {
 		if lay.box == nil {
 			continue
 		}
-		boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: lay.box.Extent.CX, fontName: ctx.themeForLayout(spec.LayoutID).bodyFont})
+		boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: lay.box.Extent.CX, fontName: ctx.themeForLayout(spec.LayoutID).bodyFont, dateless: lay.dateBox != nil})
 	}
 	fit := resolveFooterLine(cfg, boxes, ctx.themeFontName)
 	for _, f := range fit.findings(cfg) {
@@ -477,7 +513,7 @@ func PredictFooterTruncation(in FooterLineInput) []patterns.FitFinding {
 		if lay.box == nil {
 			continue
 		}
-		boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: lay.box.Extent.CX, fontName: font})
+		boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: lay.box.Extent.CX, fontName: font, dateless: lay.dateBox != nil})
 	}
 	return resolveFooterLine(cfg, boxes, in.FontName).findings(cfg)
 }

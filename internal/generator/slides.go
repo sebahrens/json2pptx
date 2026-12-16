@@ -870,6 +870,11 @@ type transformXML struct {
 	// (go-slide-creator-ruub9).
 	ink   footerInk
 	align string
+
+	// defaulted marks a footer slot the engine computed because the master and
+	// layout declare no footer placeholders at all (computeDefaultFooterPositions).
+	// Only such a slot gets an engine-drawn date box (go-slide-creator-0zvip).
+	defaulted bool
 }
 
 // offsetXML represents position offset using x and y attributes.
