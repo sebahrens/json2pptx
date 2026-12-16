@@ -105,7 +105,19 @@ func ComparisonPanelHighlight(body map[string]any) (idx int, ok bool) {
 	case "right":
 		return len(cols) - 1, true
 	}
-	return -1, false
+	// A leading word or words of exactly one header name it too: "Buy"
+	// names "Buy a platform".
+	match := -1
+	for i, col := range cols {
+		h := strings.ToLower(strings.TrimSpace(columnHeader(col)))
+		if strings.HasPrefix(h, strings.ToLower(ref)+" ") {
+			if match >= 0 {
+				return -1, false
+			}
+			match = i
+		}
+	}
+	return match, match >= 0
 }
 
 // ComparisonHighlightRow resolves highlight_row to a 0-based row index: the

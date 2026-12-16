@@ -383,10 +383,10 @@ const cardGridContractDescription = "columns: 2–12 titled cards {header, items
 const regionsContractDescription = "2–4 typed regions; each may set heading, source, size_pct. " +
 	"arrangement: columns | rows (2–3); main_left | main_right | main_top | main_bottom (3: first main, two beside); " +
 	"quad (4); main_left_3 | main_top_3 (4: first main, three beside); tiles_over_panels (3: first kpis, two below). " +
-	"gap: nonnegative points; divider: boolean. Region kinds: chart {chart {type,data}, unit?}; stat {value,label,unit?,context?}; " +
-	"kpis {kpis:2–4}; table {headers:≤4, rows:≤5, column_widths?:positive relative weights, one per header}; " +
+	"gap: points; divider: bool. Region kinds: chart {chart {type,data}, unit?}; stat {value,label,unit?,context?}; " +
+	"kpis {kpis:2–4}; table {headers:≤4, rows:≤5, column_widths?:weights per header}; " +
 	"timeline {milestones, orientation?:horizontal|vertical}; image {image,caption?}; text {body?,bullets?}; " +
-	"cycle {phases,style?}; process {steps:3–6 ordered {label,description?}}; option_matrix {criteria,options}; risk_heatmap {items}; bridge {columns}. Fit is measured; shorten or split if refused."
+	"cycle {phases,style?}; process {steps:3–6 ordered {label,description?}}; option_matrix {criteria,options}; risk_heatmap {items}; bridge {columns}."
 
 // rawPatternSlide hosts a pattern's exemplar values on a Blank + Title slide.
 func rawPatternSlide(reg *patterns.Registry, name string) (map[string]any, *patterns.VisualDataContract, error) {

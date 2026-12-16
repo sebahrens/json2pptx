@@ -122,7 +122,11 @@ func (c *exhibitRenderCache) get(key string) *svggen.RenderOutput {
 		return nil
 	}
 	c.order.MoveToFront(el)
-	return cloneRenderOutput(el.Value.(*exhibitEntry).out)
+	e, ok := el.Value.(*exhibitEntry)
+	if !ok {
+		return nil
+	}
+	return cloneRenderOutput(e.out)
 }
 
 func (c *exhibitRenderCache) put(key string, out *svggen.RenderOutput) {
@@ -134,7 +138,9 @@ func (c *exhibitRenderCache) put(key string, out *svggen.RenderOutput) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if el, ok := c.items[key]; ok {
-		c.bytes -= el.Value.(*exhibitEntry).size
+		if old, isEntry := el.Value.(*exhibitEntry); isEntry {
+			c.bytes -= old.size
+		}
 		c.order.Remove(el)
 		delete(c.items, key)
 	}
@@ -142,10 +148,11 @@ func (c *exhibitRenderCache) put(key string, out *svggen.RenderOutput) {
 	c.bytes += size
 	for c.order.Len() > exhibitCacheEntries || c.bytes > exhibitCacheMaxBytes {
 		last := c.order.Back()
-		e := last.Value.(*exhibitEntry)
 		c.order.Remove(last)
-		delete(c.items, e.key)
-		c.bytes -= e.size
+		if e, isEntry := last.Value.(*exhibitEntry); isEntry {
+			delete(c.items, e.key)
+			c.bytes -= e.size
+		}
 	}
 }
 
