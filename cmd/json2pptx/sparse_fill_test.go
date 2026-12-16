@@ -21,6 +21,8 @@ type sparseFillCase struct {
 	name, pattern, values string
 	// overrides is the pattern's overrides block, when the kind sets one.
 	overrides string
+	// callout is the takeaway text drawn under the exhibit, when the case has one.
+	callout string
 	// minShare is the least share of the frame's area the ink's bounding box
 	// takes, minSpanY the least share of its height, maxAbove the most empty
 	// above it (as a share of the frame height).
@@ -123,6 +125,9 @@ func measureSparseFill(t *testing.T, tpl string, c sparseFillCase) sparseFillMea
 	if c.overrides != "" {
 		deck.Slides[0].Pattern.Overrides = json.RawMessage(c.overrides)
 	}
+	if c.callout != "" {
+		deck.Slides[0].Pattern.Callout = &patterns.PatternCallout{Text: c.callout}
+	}
 	// The ink is what the engine's own findings measure: the visible
 	// rectangles (a text block, not the tall cell around it), so a hairline
 	// axis in a tall cell does not count as filled.
@@ -191,6 +196,26 @@ func TestSparseExhibitsUseTheFrame(t *testing.T) {
 			if m.floating > 0 || m.small > 0 {
 				t.Errorf("%s on %s: EXHIBIT_FLOATING x%d, EXHIBIT_TEXT_SMALL x%d on the engine's own output", c.name, tpl, m.floating, m.small)
 			}
+		}
+	}
+}
+
+// Three short steps under a takeaway, on the designer templates, fill the
+// frame at body size or more (a guard on the pattern's own growth; the
+// content-sized box path is TestContentSizedBoxFitsInTheFreeZone and the
+// shapegrid fit-zone tests, go-slide-creator-3871a).
+func TestNumberedStepStripFillsTheFreeZone(t *testing.T) {
+	for _, tpl := range []string{"harbor-artwork", "studio-rail", "atlas-multimaster"} {
+		c := sparseFillCase{name: "numbered-step-strip of three short steps", pattern: "numbered-step-strip",
+			values: `{"steps":[{"label":"Risk owner","body":"Same day."},{"label":"Executive Risk Committee","body":"Within the week."},{"label":"Board Risk Committee","body":"Next meeting, or sooner if the chair asks."}]}`}
+		c.callout = "Nobody is criticised for escalating early."
+		m := measureSparseFill(t, tpl, c)
+		t.Logf("FILL %-18s share=%3.0f%% spanY=%3.0f%% above=%3.0f%% below=%3.0f%% minPt=%4.1f", tpl, 100*m.share, 100*m.spanY, 100*m.above, 100*m.below, m.minPt)
+		if m.spanY < 0.55 {
+			t.Errorf("%s: the strip spans %.0f%% of the frame's height, want at least 55%%", tpl, 100*m.spanY)
+		}
+		if m.minPt < 14 {
+			t.Errorf("%s: the smallest text is %.1fpt, want at least 14pt", tpl, m.minPt)
 		}
 	}
 }

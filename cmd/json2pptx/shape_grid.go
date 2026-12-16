@@ -379,6 +379,7 @@ func prepareShapeGrid(input *ShapeGridInput, overrideBounds *pptx.RectEmu, zone 
 	grid.FitPolicy = fitPolicyOfInput(input)
 	if zone != nil {
 		grid.TakeawayBelow = zone.TakeawayBelow
+		grid.FitZone = gridgeom.FitZoneOf(input, vAlign, bounds, contentRelativeBoundsBase(overrideBounds, zone, slideWidth, slideHeight))
 	}
 	grid.KeepTextSizes = input.KeepTextSizes
 	setGridScale(grid, input, slideWidth, slideHeight)

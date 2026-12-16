@@ -23,6 +23,22 @@ const fitMaxScale = 3.0
 // card rows) hang from the body line at their content height.
 const fitPadsGeometry = false
 
+// fitHugSlack is how far below its floor (the panel floor, or the fill the
+// panels began at when that was lower) a panel's text fill may fall before
+// hugPanels takes the geometry back: type moves in steps (14 to 18pt is 1.29x)
+// while the geometry follows the scale, so a block that grew with its type
+// reads a few points emptier than it began without being padded. Geometry that
+// grew with the type stays grown (within the zone) rather than snapping back to
+// scale 1 over that difference.
+const fitHugSlack = 0.85
+
+// hugFloor is the least text fill hugPanels accepts in a painted panel: the
+// panel floor, or the fill the panels began at when that was lower, less
+// fitHugSlack.
+func hugFloor(panelFloor, panelBase float64) float64 {
+	return math.Min(panelFloor, panelBase) * fitHugSlack
+}
+
 // fitPanelHug is the share of a painted panel row's height its text fills
 // after the normalising step.
 const fitPanelHug = 0.55
@@ -79,8 +95,11 @@ func FitTree(root *FitNode, p FitParams) (FitResult, error) {
 	if best == base {
 		return out, nil
 	}
-	// No re-placement: the block stays where its own alignment and body line put it.
+	// No re-placement: the block stays where its own alignment and body line put
+	// it, except a content-sized box fitted in the slide's free zone, which sits
+	// at the zone's optical centre instead of hanging from the title.
 	_ = run.place
+	run.centerBox(best)
 	centerOpenRows(best.tree)
 	if err := applyFit(root, best.tree); err != nil {
 		return out, err
@@ -168,6 +187,9 @@ func buildFitWork(n *FitNode, parent FitPolicy) (*fitWork, error) {
 	w.grid = n.Grid
 	if w.pol == FitFull {
 		w.grid = hugPanelRows(n.Grid, n.Res)
+	}
+	if hasWiderZone(n.Grid) {
+		w.grid = freezeBoxRows(w.grid, n.Res)
 	}
 	for _, i := range sortedChildKeys(n.Children) {
 		if i < 0 || i >= len(n.Res.Cells) {
@@ -357,7 +379,7 @@ func (r *fitRun) fillZone(best *fitCand) *fitCand {
 // painted panels' text fills PanelFloor of them (or as much as they did at
 // scale 1), keeping the first candidate that fits.
 func (r *fitRun) hugPanels(best *fitCand) *fitCand {
-	floor := math.Min(r.p.PanelFloor, r.panelBase)
+	floor := hugFloor(r.p.PanelFloor, r.panelBase)
 	if best.panelMin >= floor {
 		return best
 	}

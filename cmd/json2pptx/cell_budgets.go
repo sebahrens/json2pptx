@@ -194,6 +194,7 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		FitTree:           gridgeom.FitTreeForced(),
 		FitPolicy:         fitPolicyOfInput(grid),
 	}
+	sgGrid.FitZone = gridgeom.FitZoneOf(grid, vAlign, bounds, pptx.RectEmu{X: ctx.LayoutBounds.X, Y: ctx.LayoutBounds.Y, CX: ctx.LayoutBounds.Width, CY: ctx.LayoutBounds.Height})
 	setGridScale(sgGrid, grid, ctx.SlideWidth, ctx.SlideHeight)
 
 	// Validate before resolving

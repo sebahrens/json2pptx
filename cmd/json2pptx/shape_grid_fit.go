@@ -45,7 +45,7 @@ func resolveFittedShapeGrid(p *preparedGrid, result *shapegrid.ResolveResult, al
 		return nil, false, err
 	}
 	node := root.fitNode()
-	if !gridgeom.RunFitTree(node, p.grid.Bounds).Accepted {
+	if !gridgeom.RunFitTree(node, p.grid.FitFrame()).Accepted {
 		return nil, false, nil
 	}
 	// The pass owns the slide only where it beats the per-grid mechanisms.
@@ -53,7 +53,7 @@ func resolveFittedShapeGrid(p *preparedGrid, result *shapegrid.ResolveResult, al
 	if err != nil {
 		return nil, false, err
 	}
-	if !shapegrid.FitBeatsLegacy(node, legacy, p.grid.Bounds.CY) {
+	if !shapegrid.FitBeatsLegacy(node, legacy, p.grid.FitFrame().CY) {
 		return nil, false, nil
 	}
 	root.adopt(node)
