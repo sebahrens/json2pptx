@@ -68,7 +68,7 @@ const (
 	nextStepsMinFillFrac   = 0.72
 	nextStepsHeaderAlpha   = 60.0
 	nextStepsNumberFont    = "+mj-lt"
-	nextStepsHeaderSizePt  = tokens.TypeScaleBodyPt
+	nextStepsHeaderSizePt  = tokens.TypeScaleSubheadPt
 )
 
 // nextStepsScales steps numeral / action / meta sizes down only when the
@@ -358,6 +358,13 @@ func nextStepsCardSteps(withTable bool) []float64 {
 // nextStepsTableSteps is the action table ladder: numeral / action / meta.
 var nextStepsTableSteps = nextStepsScales
 
+// nextStepsRoomySteps are the table steps tried before the ladder when the
+// deck grows type: the actions at 18pt with 14pt owner / date when the area
+// has the room (go-slide-creator-8n3ai: a closing list left at 14pt over a
+// half-empty slide). Under decision cards they pair with 20pt+ card titles
+// only, so the decisions stay the larger type.
+var nextStepsRoomySteps = [][3]float64{{scaleLeadPt, scaleLeadPt, scaleSubheadPt}}
+
 // nextStepsLeadFigure reports a card title size between the 18pt and display
 // steps, which the render keeps only when the run is marked a figure.
 func nextStepsLeadFigure(size float64) bool { return size > scaleLeadPt && size < scaleDisplayPt }
@@ -367,7 +374,7 @@ const (
 	nextStepsCardGapPt  = 6.0
 	nextStepsCardPadPt  = 6.0
 	nextStepsCardTint   = 5.0
-	nextStepsLabelRowPt = 18.0
+	nextStepsLabelRowPt = 22.0
 	// nextStepsCardsFillFrac / nextStepsCardsStretch let decision cards with no
 	// table beside them take the area: up to this share of it, each card up to
 	// this multiple of its natural height.
@@ -481,9 +488,14 @@ func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextSteps
 		}
 		return out
 	}
-	table := nextStepsTableSteps
 	for _, c := range cards {
+		table, first := nextStepsTableSteps, 0
+		if ctx.growsType() && c >= 20 {
+			table = append(append([][3]float64{}, nextStepsRoomySteps...), table...)
+			first = len(nextStepsRoomySteps)
+		}
 		for ti, st := range table {
+			ti -= first
 			// The larger cards pair with the larger table only; a 14pt card is
 			// the last resort and takes the whole ladder.
 			if c >= scaleLeadPt && ti > 0 && c > scaleLeadPt {

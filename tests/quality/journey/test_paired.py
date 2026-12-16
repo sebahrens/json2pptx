@@ -217,5 +217,202 @@ class Frozen(unittest.TestCase):
         self.assertIn("render failed", err.getvalue())
 
 
+def tiny_pptx(path, slide_layouts):
+    """A minimal pptx whose slides are bound to the named layouts (one layout part per distinct name)."""
+    import zipfile
+    names = sorted(set(slide_layouts))
+    ns = ('xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+          'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"')
+    rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("ppt/presentation.xml", '<p:presentation %s><p:sldIdLst>%s</p:sldIdLst><p:sldSz cx="9144000" cy="5143500"/></p:presentation>' % (
+            ns, "".join('<p:sldId id="%d" r:id="rId%d"/>' % (256 + i, i + 1) for i in range(len(slide_layouts)))))
+        z.writestr("ppt/_rels/presentation.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">%s</Relationships>' % "".join(
+            '<Relationship Id="rId%d" Type="%sslide" Target="slides/slide%d.xml"/>' % (i + 1, rel, i + 1) for i in range(len(slide_layouts))))
+        for i, name in enumerate(slide_layouts):
+            z.writestr("ppt/slides/slide%d.xml" % (i + 1), "<p:sld %s><p:cSld><p:spTree/></p:cSld></p:sld>" % ns)
+            z.writestr("ppt/slides/_rels/slide%d.xml.rels" % (i + 1), '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                       '<Relationship Id="rId1" Type="%sslideLayout" Target="../slideLayouts/slideLayout%d.xml"/></Relationships>' % (rel, names.index(name) + 1))
+        for j, name in enumerate(names):
+            z.writestr("ppt/slideLayouts/slideLayout%d.xml" % (j + 1), '<p:sldLayout %s><p:cSld name="%s"><p:spTree/></p:cSld></p:sldLayout>' % (ns, name))
+
+
+class LayoutUsage(unittest.TestCase):
+    def test_layouts_per_deck_and_top_share_from_slide_rels(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "deck.pptx")
+            tiny_pptx(path, ["Blank + Title"] * 7 + ["Cover", "Two Content", "Blank + Title"])
+            u = P.M.layout_usage(path)
+        self.assertEqual(u["layouts_per_deck"], 3)
+        self.assertEqual(u["top_layout"], "Blank + Title")
+        self.assertEqual(u["top_layout_share"], 0.8)
+        self.assertEqual(u["layout_counts"]["Cover"], 1)
+
+    def test_result_row_carries_the_layout_fields(self):
+        with tempfile.TemporaryDirectory() as d:
+            slides = [{"kind": "title", "title": "T"}, {"kind": "table", "title": "A"}, {"kind": "table", "title": "B"}]
+            write_run(d, [(slides, True)], True, slides)
+            os.makedirs(os.path.join(d, "out"))
+            tiny_pptx(os.path.join(d, "out", "deck.pptx"), ["Cover", "Text", "Text"])
+            row = P.collect_row(d, cell(), "head", "abc1234567", "haiku")
+        self.assertEqual((row["layouts_per_deck"], row["top_layout"], row["top_layout_share"]), (2, "Text", 0.667))
+
+
+class Packs(unittest.TestCase):
+    def test_every_pack_file_exists_for_every_persona(self):
+        man = P.load_manifest()
+        for c in P.cells(man, packs=list(man["pack_files"])):
+            for f in P.pack_files(man, c):
+                self.assertTrue(os.path.exists(f), f)
+        self.assertEqual(P.pack_files(man, dict(cell(), pack="default")), [])
+
+    def test_unknown_pack_is_an_error(self):
+        with self.assertRaises(SystemExit):
+            P.pack_files(P.load_manifest(), dict(cell(), pack="nope"))
+
+    def test_every_asset_a_persona_names_ships(self):
+        import re
+        pdir = os.path.join(P.HERE, "personas")
+        man = P.load_manifest()
+        wanted = set()
+        for pair in man["pairs"]:
+            for btype in ("numeric", "conceptual"):
+                text = open(P.M.find_persona(pair[btype]["persona"])).read()
+                wanted |= set(re.findall(r"\$J/assets/([A-Za-z0-9._-]+)", text))
+        self.assertTrue(wanted)
+        for name in wanted:
+            self.assertTrue(os.path.exists(os.path.join(P.ASSETS_DIR, name)), name)
+
+    def test_stage_inputs_and_prompt_name_the_pack(self):
+        man = P.load_manifest()
+        with tempfile.TemporaryDirectory() as d:
+            c = dict(cell(persona="f-deals-pitch"), pack="rich")
+            src = P.stage_inputs(d, man, c)
+            self.assertTrue(os.path.exists(os.path.join(d, "assets", "site-photo.png")))
+            self.assertEqual([os.path.basename(x) for x in src], ["f-deals-pitch.md"])
+            self.assertTrue(os.path.exists(src[0]))
+            self.assertIn("Source pack rich", P.prompt_for(c, "/r", "/s", d, "/b", "haiku", src))
+            self.assertIn("the brief above is the only source", P.prompt_for(dict(c, pack="default"), "/r", "/s", d, "/b", "haiku"))
+
+
+def pack_rows(engine=2.0, pack=1.0, interaction=0.0, n=6):
+    """kinds_count rows over n setups x {default, rich} x {base, head}: engine adds `engine` on default, rich adds `pack`
+    on base and `pack + interaction` extra on head."""
+    rows = []
+    for i in range(n):
+        for p in ("default", "rich"):
+            for b in ("base", "head"):
+                v = 4 + (pack if p == "rich" else 0) + (engine if b == "head" else 0) + (interaction if p == "rich" and b == "head" else 0)
+                rows.append({"cell": "pr|numeric|t%d|%s|r1" % (i, p), "build": b, "commit": b + "0000000000", "model": "haiku",
+                             "template": "t%d" % i, "brief_type": "numeric", "pack": p, "kinds_count": v})
+    return rows
+
+
+class PackCrossing(unittest.TestCase):
+    def test_pack_effect_is_separate_from_engine_effect(self):
+        rep = P.build_report(pack_rows(engine=2.0, pack=1.0, interaction=0.5))
+        by_pack = rep["by_pack"]
+        self.assertEqual(by_pack["default"]["kinds_count"]["mean"], 2.0)   # engine effect under the old pack
+        self.assertEqual(by_pack["rich"]["kinds_count"]["mean"], 2.5)      # engine effect under the rich pack
+        eff = rep["source_pack_effect"]["rich"]
+        self.assertEqual(eff["base"]["kinds_count"]["mean"], 1.0)          # pack effect, engine held at base
+        self.assertEqual(eff["head"]["kinds_count"]["mean"], 1.5)          # pack effect, engine held at head
+        self.assertEqual(rep["pack_interaction"]["rich"]["kinds_count"]["mean"], 0.5)
+        text = P.format_report(rep)
+        self.assertIn("SOURCE-PACK EFFECT", text)
+        self.assertIn("ENGINE x PACK", text)
+
+    def test_overall_delta_pools_both_packs_and_a_single_pack_run_has_no_crossing(self):
+        self.assertEqual(P.build_report(pack_rows())["overall"]["kinds_count"]["n"], 12)
+        rows = [r for r in pack_rows() if r["pack"] == "default"]
+        rep = P.build_report(rows)
+        self.assertEqual(rep["source_pack_effect"], {})
+        self.assertNotIn("SOURCE-PACK EFFECT", P.format_report(rep))
+
+
+class AuthoringRepeats(unittest.TestCase):
+    def rows(self):
+        # three setups x 3 repeats; the head-base delta varies by repeat (1, 3, 2) so the delta sd is 1.0
+        out = []
+        for i in range(3):
+            for r, (base, head) in enumerate(((4, 5), (4, 7), (5, 7)), 1):
+                for b, v in (("base", base), ("head", head)):
+                    out.append({"cell": "p|numeric|t%d|default|r%d" % (i, r), "build": b, "commit": b + "0000000000", "model": "haiku",
+                                "template": "t%d" % i, "brief_type": "numeric", "pack": "default", "kinds_count": v, "judge_scores": [5, 5.5]})
+        return out
+
+    def test_authoring_sd_per_build_and_for_the_delta(self):
+        rep = P.build_report(self.rows())
+        self.assertEqual(rep["authoring_repeats"], {"setups": 3, "with_repeats": 3, "max_repeats": 3})
+        self.assertEqual(rep["authoring_repeat_sd"]["kinds_count"], {"base": 0.577, "head": 1.155})
+        self.assertEqual(rep["authoring_delta_sd"]["kinds_count"], 1.0)
+        self.assertEqual(rep["judge_repeat_sd"], 0.354)
+        self.assertEqual(rep["overall"]["kinds_count"]["mean"], 2.0)
+        self.assertFalse(rep["overall"]["kinds_count"]["inside_authoring_noise"])
+
+    def test_small_delta_is_called_inside_the_noise(self):
+        rows = self.rows()
+        for r in rows:
+            if r["build"] == "head":
+                r["kinds_count"] -= 1.9
+        rep = P.build_report(rows)
+        self.assertTrue(rep["overall"]["kinds_count"]["inside_authoring_noise"])
+        text = P.format_report(rep)
+        self.assertIn("AUTHORING REPEATS", text)
+        self.assertIn("inside authoring noise", text)
+        self.assertIn("JUDGE REPEATS", text)
+
+    def test_single_repeat_says_so(self):
+        rows = [r for r in self.rows() if r["cell"].endswith("r1")]
+        rep = P.build_report(rows)
+        self.assertEqual(rep["authoring_repeat_sd"], {})
+        self.assertIn("every cell ran once", P.format_report(rep))
+
+
+class FrozenRun(unittest.TestCase):
+    def test_whole_run_directory_is_rendered_with_both_binaries_and_aggregated(self):
+        base = {"slide_count": 2, "content_hash": "a", "layouts": ["1 title: drawn on Blank + Title", "2 pillars: drawn on Blank + Title"],
+                "diagnostics": [{"code": "FIT_X", "path": "/slides/1/body"}]}
+        head = {"slide_count": 2, "content_hash": "b", "layouts": ["1 title: drawn on Cover", "2 pillars: drawn on Text (try layout: Y)"],
+                "diagnostics": [{"code": "GRID_Y", "path": "/slides/1"}]}
+        with tempfile.TemporaryDirectory() as d:
+            fake_binary(os.path.join(d, "base"), base)
+            fake_binary(os.path.join(d, "head"), head)
+            run = os.path.join(d, "run")
+            for name in ("pa_numeric_tplA_default_r1", "pb_conceptual_tplB_default_r1", "pc_numeric_tplA_default_r1"):
+                os.makedirs(os.path.join(run, name))
+            json.dump({"slides": []}, open(os.path.join(run, "pa_numeric_tplA_default_r1", "final-spec.json"), "w"))
+            json.dump({"slides": []}, open(os.path.join(run, "pb_conceptual_tplB_default_r1", "spec-v2.json"), "w"))
+            # pc has no spec: skipped
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = P.main(["frozen-run", "--run-dir", run, "--base-bin", os.path.join(d, "base"), "--head-bin", os.path.join(d, "head"),
+                             "--out", os.path.join(d, "o"), "--json", "--jobs", "2"])
+        self.assertEqual(rc, 0)
+        res = json.loads(out.getvalue())
+        agg = res["aggregate"]
+        self.assertEqual((agg["decks"], agg["decks_failed"], agg["slides"], agg["slides_changed"]), (2, 0, 4, 4))
+        self.assertEqual(agg["layout_changes"], 4)
+        self.assertEqual(agg["findings_added"], {"GRID_Y": 2})
+        self.assertEqual(agg["findings_removed"], {"FIT_X": 2})
+        self.assertEqual(agg["layouts_per_deck_mean"], {"base": 1, "head": 2})
+        self.assertEqual(agg["top_layout_share_mean"], {"base": 1.0, "head": 0.5})
+        self.assertEqual({d["template"] for d in res["decks"]}, {"tplA", "tplB"})
+
+    def test_a_failed_deck_is_counted_and_the_exit_code_says_so(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = os.path.join(d, "bad")
+            open(bad, "w").write("#!/bin/sh\necho boom >&2\nexit 1\n")
+            os.chmod(bad, 0o755)
+            run = os.path.join(d, "run", "p_numeric_t_default_r1")
+            os.makedirs(run)
+            json.dump({"slides": []}, open(os.path.join(run, "final-spec.json"), "w"))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = P.main(["frozen-run", "--run-dir", os.path.join(d, "run"), "--base-bin", bad, "--head-bin", bad, "--out", os.path.join(d, "o")])
+        self.assertEqual(rc, 1)
+        self.assertIn("FAILED", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -95,6 +95,8 @@ func ListTreatmentOf(slide *deckinput.SlideInput) string {
 	switch slide.Pattern.Name {
 	case metricListName:
 		return listStat
+	case cardGridName:
+		return listCards
 	case execSummaryPattern:
 		var ovr struct {
 			Layout string `json:"layout"`

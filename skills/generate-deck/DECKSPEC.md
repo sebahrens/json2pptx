@@ -108,7 +108,7 @@ numbers do not say:
 | `process` | `image` per step, KPI or pillar: picture slots take it, else a picture row; `icon` (`list_icons` name) draws a glyph disc instead; `image` wins; unknown: `ICON_BUNDLED_NAME_UNKNOWN`. Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
 | `next_steps` | The closer: 2–6 numbered `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for Q&A. |
 
-Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` 3–5 with support: rows/cards; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
+Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` support draws rows/cards; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
 `maturity`, `issue_tree`, `decision_tree`, `bullet_chart`, `image_hero`. Drawn:
 `maturity_stages` 3–6 `stages` `{label, metric?, description?, current?}`;

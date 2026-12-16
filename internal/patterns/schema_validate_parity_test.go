@@ -268,7 +268,7 @@ const (
 // named in the commit that introduced this test.
 var parityKnownMismatches = map[string]string{
 	"agenda overrides.highlight maximum=10":                                      parityIndexBound,
-	"arch-stack values.tiers.[].description maxLength=120":                       parityTierExclusive,
+	"arch-stack values.tiers.[].description maxLength=240":                       parityTierExclusive,
 	"capability-heatmap values.columns.[].cells.[].tier maximum=3":               parityIndexesList,
 	"card-grid values.cells maxItems=25":                                         parityGridCapacity,
 	"card-grid values.columns minimum=1":                                         parityZeroUnset,

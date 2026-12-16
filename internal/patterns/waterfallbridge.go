@@ -596,7 +596,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 	for i, col := range resolved {
 		labelValues[i] = col.value
 	}
-	labelDecimals := LabelDecimals(labelValues)
+	labelDecimals := bridgeLabelDecimals(labelValues)
 
 	for i, col := range resolved {
 		tone, accented := waterfallColumnTone(ctx, col, i, decreaseAccent, ovr.SubtotalAccent, baseAccent, ovr.CellAccentMode)
@@ -795,7 +795,7 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 	for i, col := range resolved {
 		values[i] = col.value
 	}
-	decimals := LabelDecimals(values)
+	decimals := bridgeLabelDecimals(values)
 	for pt := ctx.bodyCeilingPt(); pt > scaleBodyPt; pt = nextLowerScaleStep(pt) {
 		oneLine := sizedBlockHeightPt(ctx, []sizedPara{{text: "0", sizePt: pt}}, barW)
 		fits := true
@@ -1097,4 +1097,21 @@ func wbRowPart(r jsonschema.GridRowInput, kind string, height float64, upper, sp
 		part.Cells = append(part.Cells, &cc)
 	}
 	return part
+}
+
+// bridgeLabelDecimals is the label precision of a bridge: the shared precision
+// that keeps small deltas and distinct totals apart (LabelDecimals), raised to
+// the most decimals any authored value carries, so 12.34 is not printed as
+// 12.3 (go-slide-creator-7aa56). Capped at labelMaxDecimals.
+func bridgeLabelDecimals(values []float64) int {
+	d := LabelDecimals(values)
+	for _, v := range values {
+		for k := d + 1; k <= labelMaxDecimals; k++ {
+			p := math.Pow(10, float64(k-1))
+			if math.Abs(v*p-math.Round(v*p)) > 1e-7*math.Max(1, math.Abs(v*p)) {
+				d = k
+			}
+		}
+	}
+	return d
 }
