@@ -274,6 +274,14 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	if len(arr) < 2 || firstN >= len(arr) {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: fmt.Sprintf("%q has %d items; nothing to move to a second slide", path, len(arr))}
 	}
+	if minN := patternArrayMinItems(slide.Pattern.Name, path); firstN < minN || len(arr)-firstN < minN {
+		return appliedFix{
+			Kind:    "split_pattern",
+			Applied: false,
+			Code:    "semantic_review_required",
+			Message: fmt.Sprintf("splitting %q at %d leaves values this pattern rejects: it needs at least %d items on each slide — split at a different point, or move items to a new slide yourself", path, firstN, minN),
+		}
+	}
 	titlePart2 := stringParam(params, "title_part_2", "(continued)")
 
 	slide1, err := patternSplitHalf(&slide, valuesMap, path, arr[:firstN])
@@ -313,6 +321,36 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	newSlides = append(newSlides, input.Slides[slideIdx+1:]...)
 	input.Slides = newSlides
 	return appliedFix{Kind: "split_pattern", Applied: true, Message: fmt.Sprintf("split %q into 2 slides (%d + %d items)", path, firstN, len(arr)-firstN)}
+}
+
+// patternArrayMinItems is the fewest items the pattern's schema allows in the
+// array at values[path] (0 when the pattern or the field sets no minimum). A
+// split must leave each slide at least that many: a venn of two circles cannot
+// become two slides of one.
+func patternArrayMinItems(name, path string) int {
+	pat, ok := patterns.Default().Get(name)
+	if !ok {
+		return 0
+	}
+	raw, err := json.Marshal(pat.Schema())
+	if err != nil {
+		return 0
+	}
+	var schema struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	if json.Unmarshal(raw, &schema) != nil {
+		return 0
+	}
+	var values struct {
+		Properties map[string]struct {
+			MinItems int `json:"minItems"`
+		} `json:"properties"`
+	}
+	if json.Unmarshal(schema.Properties["values"], &values) != nil {
+		return 0
+	}
+	return values.Properties[path].MinItems
 }
 
 // splitProseColumns splits a prose-2col slide into two by reading order: the
