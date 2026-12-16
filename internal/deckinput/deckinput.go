@@ -319,6 +319,12 @@ type SlideInput struct {
 	// it is drawn (pattern or bound layout); empty on raw slides. Never serialized.
 	SemanticKind string `json:"-"`
 
+	// TwoColumnFrom is the slide as authored while it is redrawn as two
+	// columns before a spill (go-slide-creator-eclv2); TwoColumnTried marks a
+	// slide that was tried and went back. Never serialized.
+	TwoColumnFrom  *SlideInput `json:"-"`
+	TwoColumnTried bool        `json:"-"`
+
 	// Navigator is the framework thumbnail the slide carries above its title:
 	// the items of the framework slide it follows, with the one this slide is
 	// about lit. Derived by the DeckSpec compiler; never serialized.
@@ -453,6 +459,10 @@ type ContentInput struct {
 	// points (0-36): a short list in a tall placeholder spaced to fill it.
 	// Unset keeps the template's own spacing.
 	ParagraphSpace *float64 `json:"paragraph_space,omitempty"`
+
+	// PlainList writes a bullets item with no glyph and no hanging indent (a
+	// slot list marked plain: true). Never read from JSON.
+	PlainList bool `json:"-"`
 
 	// VerticalAlign anchors a text-based item's text in its placeholder: "top",
 	// "center" or "bottom". Unset keeps the template's own anchor; it is the
@@ -609,6 +619,9 @@ type BodyAndBulletsInput struct {
 	// draws none: set where a slot or kind fills a template's placeholder, as a
 	// plain string slot would. Never read from JSON.
 	InheritLead bool `json:"-"`
+	// Plain writes the bullets with no glyph and no hanging indent (a slot
+	// list the author marked plain: true). Never read from JSON.
+	Plain bool `json:"-"`
 }
 
 // BodyAndLeadInput maps to generator.BodyAndLeadContent.
@@ -622,6 +635,8 @@ type BulletGroupsInput struct {
 	Body         string             `json:"body,omitempty"`
 	Groups       []BulletGroupInput `json:"groups"`
 	TrailingBody string             `json:"trailing_body,omitempty"`
+	// Stacked keeps header over body at any group count. Never read from JSON.
+	Stacked bool `json:"-"`
 }
 
 // BulletGroupInput maps to generator.BulletGroup.

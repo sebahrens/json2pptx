@@ -330,7 +330,10 @@ type ContentItem struct {
 	// "comparison" slide: its first line always renders as the column header
 	// (go-slide-creator-gndpw), not only when the header heuristic agrees.
 	ColumnHeader bool
-	linkMarker   string // Temporary run relationship marker, resolved during slide writing
+	// Plain writes a bullets / body_and_bullets list without template glyphs
+	// or hanging indent (the author's plain: true, go-slide-creator-woreu).
+	Plain      bool
+	linkMarker string // Temporary run relationship marker, resolved during slide writing
 	// subtitleFrom is the 1-based index of the first paragraph of a subtitle
 	// folded into this title (foldSubtitleIntoTitle); 0 for none.
 	subtitleFrom int
@@ -384,6 +387,8 @@ type BodyAndBulletsContent struct {
 	TrailingBody string   // Body text paragraph after bullets (no bullet marker)
 	// InheritLead keeps Body in the placeholder's own weight instead of bold.
 	InheritLead bool
+	// Plain writes the bullets without glyph or hanging indent.
+	Plain bool
 }
 
 // BodyAndLeadContent represents a lead-in paragraph (thesis statement)
@@ -403,6 +408,9 @@ type BulletGroupsContent struct {
 	Body         string        // Optional intro paragraph before the first group
 	Groups       []BulletGroup // Ordered list of bullet groups
 	TrailingBody string        // Optional concluding paragraph after the last group
+	// Stacked keeps each group's header over its body whatever the count,
+	// where three or more groups would run header and body in together.
+	Stacked bool
 }
 
 // BulletGroup is an alias for types.BulletGroup.

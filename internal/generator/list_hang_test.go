@@ -74,3 +74,40 @@ func TestSingleLineSlotListGetsNoGlyph(t *testing.T) {
 		t.Errorf("a two-line list lost its glyph: %+v", p)
 	}
 }
+
+// go-slide-creator-woreu: plain: true writes a multi-line list without glyph
+// or hanging indent, numbered-looking lines included, nested lines stepping in.
+func TestPlainListWritesNoGlyphOrHang(t *testing.T) {
+	glyph := template.MasterBulletLevel{Markers: `<a:buChar char="•"/>`}
+	mk := func() *shapeXML {
+		return &shapeXML{TextBody: &textBodyXML{ListStyle: &listStyleXML{Inner: `<a:lvl1pPr marL="285750" indent="-285750"><a:buChar char="•"/></a:lvl1pPr>`}}, masterBullets: map[int]template.MasterBulletLevel{0: glyph}}
+	}
+	shape := mk()
+	if err := setBulletParagraphs(shape, "body", plainBullets{Bullets: []string{"1. One", "Two", "  Sub"}}, 0); err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range shape.TextBody.Paragraphs {
+		pp := p.Properties
+		if pp == nil || !strings.Contains(pp.Inner, "<a:buNone/>") || strings.Contains(pp.Inner, "buChar") || strings.Contains(pp.Inner, "buAutoNum") {
+			t.Errorf("paragraph %d carries a glyph: %+v", i, pp)
+			continue
+		}
+		if pp.Indent == nil || *pp.Indent != 0 {
+			t.Errorf("paragraph %d keeps a hanging indent: %+v", i, pp)
+		}
+	}
+	if got := shape.TextBody.Paragraphs[0].Runs[0].Text; got != "1. One" {
+		t.Errorf("typed number rewritten: %q", got)
+	}
+	if m := shape.TextBody.Paragraphs[2].Properties.MarL; m == nil || *m == 0 {
+		t.Errorf("sub-line does not step in")
+	}
+	// The default is unchanged: the same lines without the switch keep the glyph.
+	def := mk()
+	if err := setBulletParagraphs(def, "body", []string{"One", "Two"}, 0); err != nil {
+		t.Fatal(err)
+	}
+	if p := def.TextBody.Paragraphs[0].Properties; p == nil || strings.Contains(p.Inner, "buNone") {
+		t.Errorf("default list lost its glyph: %+v", p)
+	}
+}

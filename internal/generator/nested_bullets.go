@@ -103,3 +103,20 @@ func insertBuNone(inner string) string {
 	}
 	return inner[:pos] + `<a:buNone/>` + inner[pos:]
 }
+
+// plainBullets is a bullets value written without glyphs (plain: true).
+type plainBullets struct{ Bullets []string }
+
+// plainListParagraph is a list line with no glyph and no hanging indent: the
+// template's marker elements give way to buNone and marL/indent go to zero,
+// a sub-line stepping in by nestedUnmarkedIndentEMU per level.
+func plainListParagraph(pProps *paragraphPropertiesXML, depth int) *paragraphPropertiesXML {
+	var cloned paragraphPropertiesXML
+	if pProps != nil {
+		cloned = *pProps
+	}
+	marL, indent := depth*nestedUnmarkedIndentEMU, 0
+	cloned.MarL, cloned.Indent = &marL, &indent
+	cloned.Inner = insertBuNone(bulletMarkerElemRegexp.ReplaceAllString(cloned.Inner, ""))
+	return &cloned
+}

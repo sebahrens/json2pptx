@@ -206,6 +206,13 @@ func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, los
 	if loss == nil || len(res.TableContinuations) >= maxTableContinuations {
 		return false
 	}
+	// A projected dense summary is first tried as two columns on one slide.
+	if twoColumnBeforeSpill(input, inputIdx, loss, res.TemplateLayouts) {
+		if ladder != nil {
+			ladder.rewritten++
+		}
+		return true
+	}
 	address, why, ok := splitRefusedTextWhy(input, inputIdx, loss)
 	if !ok {
 		// The refusal stands; it says why the slide could not continue.
@@ -361,6 +368,9 @@ type frameStepLadder struct {
 	// layouts and the slide size tell which slides a carve applies to.
 	layouts        []types.LayoutMetadata
 	slideW, slideH int64
+	// rewritten counts the slides redrawn in place (two columns before a
+	// spill); their findings were measured before the rewrite.
+	rewritten int
 	// inserted counts the continuation slides added behind authored ones.
 	inserted int
 }
@@ -393,7 +403,7 @@ func (l *frameStepLadder) fullFrame(specs []generator.SlideSpec, specToInput []i
 
 // moved reports whether any slide left the full-scale carved frame.
 func (l *frameStepLadder) moved() bool {
-	return l != nil && (len(l.steps) > 0 || len(l.full) > 0 || l.inserted > 0)
+	return l != nil && (len(l.steps) > 0 || len(l.full) > 0 || l.inserted > 0 || l.rewritten > 0)
 }
 
 // retryBlocked moves slides a finding blocks one step down the ladder, the full

@@ -46,7 +46,11 @@ func populateShapeText(shape *shapeXML, item ContentItem, masterBulletLevel int,
 	case ContentTitleSlideTitle:
 		err = setTitleSlideTitle(shape, item.PlaceholderID, item.Value, themeFontName, autofitOpts...) // preserve template styling, add overflow protection
 	case ContentBullets:
-		err = setBulletParagraphs(shape, item.PlaceholderID, item.Value, masterBulletLevel, autofitOpts...)
+		value := item.Value
+		if lines, isList := value.([]string); isList && item.Plain {
+			value = plainBullets{Bullets: lines}
+		}
+		err = setBulletParagraphs(shape, item.PlaceholderID, value, masterBulletLevel, autofitOpts...)
 	case ContentBodyAndBullets:
 		err = setBodyAndBulletsParagraphs(shape, item.PlaceholderID, item.Value, masterBulletLevel, autofitOpts...)
 	case ContentBodyAndLead:
@@ -452,6 +456,10 @@ func bulletParagraphLevel(baseLevel, depth int) int {
 // masterBulletLevel specifies the first level with bullets from the slide master (-1 to auto-detect).
 func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{}, masterBulletLevel int, autofitOpts ...autofitOption) error {
 	header := ""
+	plain := false
+	if p, isPlain := value.(plainBullets); isPlain {
+		plain, value = true, p.Bullets
+	}
 	if headed, isHeaded := value.(columnHeaderBullets); isHeaded {
 		header, value = headed.Header, headed.Bullets
 	}
@@ -493,6 +501,10 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 	// slide) keeps its typed numbers and drops the layout's glyph instead
 	// (go-slide-creator-zdzk2).
 	texts, numberStart, numbered := NumberedListStart(stripped)
+	if plain {
+		// plain: true asks for the lines as typed, with no glyph or number.
+		numbered = false
+	}
 	if !numbered || numberStart != 1 {
 		texts = stripped
 	}
@@ -514,7 +526,9 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 		// level draws no glyph the line stays plain, as the layout set it
 		// (go-slide-creator-woreu).
 		singleLine := len(texts) == 1 && depths[i] == 0 && header == ""
-		if (!numbered || numberStart == 1) && !(singleLine && !shape.levelDrawsBullet(pProps, lvl)) {
+		if plain {
+			pProps = plainListParagraph(pProps, depths[i])
+		} else if (!numbered || numberStart == 1) && !(singleLine && !shape.levelDrawsBullet(pProps, lvl)) {
 			// A typed-number paragraph asked for no glyph: marking it would
 			// put the template's bullet back beside the author's number.
 			pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
@@ -640,8 +654,13 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 		depth, text := pptx.BulletIndentDepth(bullet)
 		pProps, rProps := getBulletStyleForLevel(templateStyles, bulletParagraphLevel(bulletLevel, depth))
 		// A list the author asked for shows the template's bullet where its
-		// level draws none (a designer layout set in plain paragraphs).
-		pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depth))
+		// level draws none (a designer layout set in plain paragraphs);
+		// plain: true keeps the lines glyph-free.
+		if content.Plain {
+			pProps = plainListParagraph(pProps, depth)
+		} else {
+			pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depth))
+		}
 		// Parse inline tag formatting and create runs
 		runs := createFormattedRuns(text, rProps)
 		paragraphs = append(paragraphs, paragraphXML{
@@ -821,7 +840,7 @@ func setBulletGroupsParagraphs(shape *shapeXML, placeholderID string, value inte
 	// paragraph count and prevent excessive font scaling. Spacing is explicit
 	// on every group paragraph (go-slide-creator-b1vkj) so groups read by
 	// proximity whatever the master declares: see bulletGroupSpacingFor.
-	denseGroups := len(content.Groups) >= 3
+	denseGroups := len(content.Groups) >= 3 && !content.Stacked
 	spacing := bulletGroupSpacingFor(len(content.Groups))
 	// An authored paragraph_space widens the space before each group, so a
 	// short summary in a tall placeholder fills it (go-slide-creator-rb3e5).
