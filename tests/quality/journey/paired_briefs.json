@@ -1,0 +1,19 @@
+{
+  "comment": "Brief set for paired runs. Each pair holds one numeric brief and one conceptual (number-less) brief; the harness always runs both halves of a pair. memo is relative to this directory.",
+  "pairs": [
+    {"id": "deals-vs-operating-model",
+     "numeric":    {"persona": "f-deals-pitch"},
+     "conceptual": {"persona": "k-operating-model", "memo": "fixtures/numberless-operating-model.md"}},
+    {"id": "risk-vs-framework",
+     "numeric":    {"persona": "g-risk-consulting"},
+     "conceptual": {"persona": "l-risk-framework", "memo": "fixtures/numberless-risk-framework.md"}},
+    {"id": "techdata-vs-architecture",
+     "numeric":    {"persona": "h-tech-data"},
+     "conceptual": {"persona": "p-target-architecture", "memo": "fixtures/numberless-target-architecture.md"}},
+    {"id": "assurance-vs-process",
+     "numeric":    {"persona": "i-risk-assurance"},
+     "conceptual": {"persona": "q-process-handbook", "memo": "fixtures/numberless-process-handbook.md"}}
+  ],
+  "templates": ["atlas-multimaster", "harbor-artwork", "studio-rail"],
+  "source_packs": ["default"]
+}

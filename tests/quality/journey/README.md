@@ -36,6 +36,7 @@ A first-time agent's path through json2pptx (first contact, plan, author, valida
 | `personas/r-purpose-and-values.md` | A purpose, values and behaviours deck with no figures: the purpose as one large statement, the voices as quotes, purpose, values and behaviours as tiers on their foundation, the four values as one figure, looks-like against does-not-look-like, the from-to shifts, the say-do-recognise-learn loop, the sequence of next steps |
 | `fixtures/numberless-*.md` | The memos personas k to r work from, one each; none holds a figure |
 | `fixtures/coldstart-board-update.json` | The deck the cold-start run of 2026-10-04 finished with; the tests send it as a first draft |
+| `paired.py`, `paired_briefs.json` | Paired old-vs-new engine runs and the delta report (see Paired runs) |
 | `results.jsonl` | The trend: one JSON row per recorded run |
 
 ## Running an agent journey
@@ -115,6 +116,30 @@ Append one line to `results.jsonl`:
 ```
 
 `date`, `commit` and `source` are required; rows stay in date order. A row carries `personas` (an agent run), `metrics` (the test) or both (the baseline).
+
+## Paired runs: the same briefs on two engine builds
+
+`paired.py` separates engine effects from brief and judge effects (bead go-slide-creator-pd6u0). It runs every cell (brief, designer template, source pack, repeat) on a base build and a head build with one agent command and model (Haiku, the baseline), and reports head minus base per cell. `paired_briefs.json` pairs each numeric brief (f to i) with a number-less one (k, l, p, q) so a gain on charts cannot hide a loss on conceptual decks. Templates default to the three shipped designer templates. The harness itself calls no model: the agent is whatever `--agent-cmd` starts, and the optional judge is whatever `--judge-cmd` starts.
+
+```bash
+# 1. Dry run: prints the matrix, builds and runs nothing (free)
+python3 tests/quality/journey/paired.py plan --base <old-sha> --head <new-sha> --repeats 2
+
+# 2. The paid run (the coordinator's step). Resumable: rerun the same command and finished runs are skipped.
+python3 tests/quality/journey/paired.py run --base <old-sha> --head <new-sha> --repeats 2 --model haiku \
+  --out /tmp/jj-paired --templates-dir $PWD/templates \
+  --agent-cmd 'cd {J} && claude -p --model {model} --permission-mode bypassPermissions "$(cat {prompt_file})"' \
+  [--judge-cmd '<cmd printing {"score": n} for the deck {pptx}>' --judge-repeats 3]
+
+# 3. Paired deltas
+python3 tests/quality/journey/paired.py report --results /tmp/jj-paired/paired-results.jsonl [--json]
+```
+
+`run` builds both refs into throwaway git worktrees under `--out`, starts one `mcpd.py` bridge per run (the prompt names its socket), runs the agent, then writes one row per run to `<out>/paired-results.jsonl` (never to the trend file `results.jsonl`). Base and head alternate which goes first, cell by cell. The agent must save `final-spec.json` (or `spec-vN.json`) and its final pptx under the run directory. Narrow a run with `--pairs`, `--templates`, `--packs`; `--no-bridge` lets an agent write its own `log/`.
+
+Row fields: `kinds_used`, `kinds_count`, `exhibits_drawn` / `exhibits_expected` (conceptual briefs only), `refusals` (render calls the server turned down), `repairs` (spec revisions sent after a failing validate, plus `repair_slide` calls), `fill` (1 minus `empty_body_share`), `min_body_pt`, `gate` (`ready` / `pass` / `blocked` / `none`) and `gate_pass`, and `judge_scores` / `judge_mean` when a judge ran.
+
+The report gives per metric the mean and median delta, a seeded bootstrap 95% CI of the mean, up/down counts and an exact two-sided sign test, over all cells and split by brief type, template and source pack. It lists template regressions, then two noise floors kept apart: authoring repeat sd (the same build on the same cell, repeated) and judge repeat sd (one deck scored again). Read a delta as real only when its CI excludes 0 and the sign test agrees; the sign test cannot reach p < 0.05 on fewer than 6 non-tied cells. Not built: the frozen-spec render comparison (render one saved spec with both binaries) and a real old-versus-rich source-pack crossing (`--packs` only labels the cell). `python3 -m unittest tests/quality/journey/test_paired.py` runs the tests on a fake agent transcript.
 
 ## The deterministic metrics
 
