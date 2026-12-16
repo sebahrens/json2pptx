@@ -4,8 +4,37 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
+
+// A page that fills some of the layout's own text boxes and leaves another says
+// the other still shows its sample words (go-slide-creator-5va5s).
+func TestLayoutPageReportsUnfilledStaticBoxes(t *testing.T) {
+	a := artLayoutFixture()
+	input, result := compileOne(t, KindLayoutPage, map[string]any{
+		"layout": "Hub art", "slots": map[string]any{"big_word": "Welcome aboard"},
+	})
+	BindLayoutPages(result, input, a, nil)
+	var note *diagnostics.Diagnostic
+	for i := range result.Diagnostics {
+		if d := &result.Diagnostics[i]; d.Code == string(diagnostics.CodeSemanticLayoutRoute) && strings.Contains(d.Message, "sample words") {
+			note = d
+		}
+	}
+	if note == nil || note.Severity != diagnostics.SeverityWarning || !strings.Contains(note.Message, "tagline") || !strings.Contains(note.Message, "Stand for it.") || strings.Contains(note.Message, "big_word") {
+		t.Fatalf("want a warning naming only the unfilled tagline, got %+v", result.Diagnostics)
+	}
+	input, result = compileOne(t, KindLayoutPage, map[string]any{
+		"layout": "Hub art", "slots": map[string]any{"big_word": "Welcome aboard", "tagline": "Built together"},
+	})
+	BindLayoutPages(result, input, a, nil)
+	for _, d := range result.Diagnostics {
+		if strings.Contains(d.Message, "sample words") {
+			t.Errorf("fully filled page reported unfilled boxes: %+v", d)
+		}
+	}
+}
 
 // artLayoutFixture is an art layout with no placeholders: a headline-sized
 // box and a tagline drawn on the layout (go-slide-creator-5va5s).

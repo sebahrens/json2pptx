@@ -248,6 +248,57 @@ func (b *slotBinder) fit(sl *deckinput.SlideInput, lm *types.LayoutMetadata) {
 		}
 	}
 	sl.Content = kept
+	b.reportUnfilledStatic(lm, statics, kept)
+}
+
+// shortStaticText is a layout text box's words on one line, cut to n runes.
+func shortStaticText(s string, n int) string {
+	r := []rune(strings.Join(strings.Fields(s), " "))
+	if len(r) > n {
+		return string(r[:n]) + "…"
+	}
+	return string(r)
+}
+
+// reportUnfilledStatic says which of the layout's own text boxes the page
+// leaves alone, so they keep showing the layout's sample words
+// (go-slide-creator-5va5s). It is a warning when the page filled some of the
+// boxes (a half-filled infographic) and an info when it filled none (the
+// words may be the layout's brand text).
+func (b *slotBinder) reportUnfilledStatic(lm *types.LayoutMetadata, statics map[string]*types.StaticTextBox, kept []deckinput.ContentInput) {
+	if len(statics) == 0 {
+		return
+	}
+	filled := map[string]bool{}
+	for _, c := range kept {
+		filled[c.PlaceholderID] = true
+	}
+	var left, names []string
+	anyFilled := false
+	for i := range lm.StaticText {
+		st := &lm.StaticText[i]
+		if statics[st.Slot] == nil {
+			continue
+		}
+		if filled[fmt.Sprintf("idx:%d", st.Index)] {
+			anyFilled = true
+			continue
+		}
+		left = append(left, fmt.Sprintf("%q reads %q", st.Slot, shortStaticText(st.Text, 30)))
+		names = append(names, st.Slot)
+	}
+	if len(left) == 0 {
+		return
+	}
+	sev := diagnostics.SeverityInfo
+	if anyFilled {
+		sev = diagnostics.SeverityWarning
+	}
+	b.out = append(b.out, diagnostics.Diagnostic{
+		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: b.path + ".slots", Severity: sev,
+		Message: fmt.Sprintf("the layout's own text boxes still show their sample words on this slide: %s; fill each in slots (or accept the words as the layout's own)", strings.Join(left, "; ")),
+		Details: map[string]any{"route": "layout_page", "unfilled_text_boxes": names},
+	})
 }
 
 // holds reports whether the layout has a box that takes the item, and says
