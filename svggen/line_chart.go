@@ -476,7 +476,7 @@ func lineEndLabels(data ChartData, plotArea Rect, xScale Scale, yScale *LinearSc
 		found := false
 		for idx, v := range series.Values {
 			x, ok := lineLabelPointX(series, data, idx, plotArea, xScale)
-			if !ok {
+			if !ok || math.IsNaN(v) {
 				continue
 			}
 			// A stacked band is named at its own middle, not on its upper
@@ -588,11 +588,13 @@ func (lc *LineChart) calculateYDomain(data ChartData) (min, max float64) {
 		return 0, 1
 	}
 
-	min = data.Series[0].Values[0]
-	max = data.Series[0].Values[0]
+	min, max = math.Inf(1), math.Inf(-1)
 
 	for _, series := range data.Series {
 		for _, v := range series.Values {
+			if math.IsNaN(v) {
+				continue // a null: the line has a gap here
+			}
 			if v < min {
 				min = v
 			}
@@ -806,6 +808,7 @@ func (lc *LineChart) seriesLineConfig(data ChartData, series ChartSeries, series
 	lineConfig.ValueFormat = lineValueFormat
 	lineConfig.ValueFmt = lc.config.ValueFmt
 
+	lineConfig.DashPattern = lineStylePattern(series.LineStyle)
 	if series.Color != nil {
 		lineConfig.Color = *series.Color
 		lineConfig.FillColor = *series.Color

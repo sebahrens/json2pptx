@@ -43,6 +43,9 @@ type WaterfallDataPoint struct {
 
 	// Color overrides the default color for this bar.
 	Color *Color
+
+	// Segments split the bar into named parts that sum to |Value|.
+	Segments []WaterfallSegment
 }
 
 // WaterfallChartConfig holds configuration for waterfall charts.
@@ -135,6 +138,9 @@ type WaterfallData struct {
 	// Unset, the axis starts at zero whenever no running total is negative
 	// (go-slide-creator-929jm).
 	Axis AxisBounds
+
+	// Annotations are reference lines, brackets and markers over the bars.
+	Annotations []Annotation
 }
 
 // Draw renders the waterfall chart.
@@ -197,6 +203,9 @@ func (wc *WaterfallChart) Draw(data WaterfallData) error {
 	wc.config.ResolveValueFormatter(waterfallValues(data.Points), true)
 
 	yMin, yMax := wc.calculateDomain(data.Points, data.Axis)
+	if waterfallHasBracket(data.Annotations) && data.Axis.Max == nil && yMax > 0 {
+		yMax *= bracketHeadroom
+	}
 	wc.reportAxisNotZero(data)
 	// Every bar carries its value, so the value axis and gridlines only repeat
 	// the labels. A zoomed axis (an authored y_min above zero) keeps its
@@ -239,6 +248,7 @@ func (wc *WaterfallChart) Draw(data WaterfallData) error {
 
 	// Draw bars and connectors
 	wc.drawBarsAndConnectors(data.Points, plotArea, xScale, yScale, isNarrow, labelled)
+	wc.drawAnnotations(data, plotArea, xScale, yScale)
 
 	// Draw title
 	drawChartHeader(b, wc.config.Width, wc.config.ShowTitle, data.Title, data.Subtitle)
@@ -494,14 +504,18 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 			H: barHeight,
 		}
 
-		b.Push()
-		b.SetFillColor(color)
-		if wc.config.BarCornerRadius > 0 {
-			b.DrawRoundedRect(rect, wc.config.BarCornerRadius)
+		if len(p.Segments) > 0 {
+			wc.fillSegments(p, rect, color)
 		} else {
-			b.FillRect(rect)
+			b.Push()
+			b.SetFillColor(color)
+			if wc.config.BarCornerRadius > 0 {
+				b.DrawRoundedRect(rect, wc.config.BarCornerRadius)
+			} else {
+				b.FillRect(rect)
+			}
+			b.Pop()
 		}
-		b.Pop()
 
 		// Draw value label (with density-adaptive thinning)
 		if wc.config.ShowValues {
@@ -941,9 +955,14 @@ func (d *WaterfallDiagram) DataSchema() *DataSchema {
 			"value": NumberDataSchema("Delta (or total) value"),
 			"type":  EnumDataSchema("Bar kind (default: inferred)", "increase", "decrease", "total", "subtotal"),
 			"color": StringDataSchema("Hex color override"),
+			"segments": ArrayDataSchema("Split the bar into named parts that sum to its value; the first part is drawn at the bottom in the bar colour, later parts in lighter tints", ObjectDataSchema("A part", map[string]*DataSchema{
+				"name":  StringDataSchema("Part name, written inside the part when it is tall enough"),
+				"value": NumberDataSchema("Part size (>= 0)"),
+			}, []string{"value"}), 1),
 		}, []string{"label", "value"}), 1),
-		"labels": stringListSchema("Bar labels (with values, instead of points)"),
-		"values": ArrayDataSchema("Bar values (with labels)", NumberDataSchema("Value"), 0),
+		"annotations": annotationsFieldSchema(),
+		"labels":      stringListSchema("Bar labels (with values, instead of points)"),
+		"values":      ArrayDataSchema("Bar values (with labels)", NumberDataSchema("Value"), 0),
 		"colors": ObjectDataSchema("Colors by bar kind", map[string]*DataSchema{
 			"increase": StringDataSchema("Increase color"),
 			"decrease": StringDataSchema("Decrease color"),
@@ -1007,6 +1026,11 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 			point.Type = typ
 		}
 		optColorPtr(p, &point.Color)
+		segs, err := parseWaterfallSegments(p, i, label, value)
+		if err != nil {
+			return data, err
+		}
+		point.Segments = segs
 
 		if point.Type == "" {
 			point.Type = inferWaterfallPointType(point.Label, point.Value)
@@ -1028,6 +1052,15 @@ func parseWaterfallData(req *RequestEnvelope) (WaterfallData, error) {
 
 	// Parse footnote
 	opt(req.Data, "footnote", &data.Footnote)
+
+	data.Annotations = extractAnnotations(req.Data)
+	labels := make([]string, len(data.Points))
+	for i, p := range data.Points {
+		labels[i] = p.Label
+	}
+	if err := resolveCalloutCategories(data.Annotations, labels); err != nil {
+		return data, err
+	}
 
 	// Authored value-axis bounds: they may zoom the axis but never cut a bar,
 	// so y_min must sit at or below the lowest running total and y_max at or

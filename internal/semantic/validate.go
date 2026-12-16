@@ -1461,8 +1461,10 @@ func describeJSONKind(v any) string {
 // validate and generate back in disagreement.
 func validateChartSeriesAlignment(dataPath string, data map[string]any, chartType string, s *semDiags) {
 	// A null in a bar-family chart is a gap (no bar, no segment); svggen reads
-	// it as 0 (go-slide-creator-zsmnw). Every other chart type refuses it.
-	nullGap := slices.Contains([]string{"bar", "stacked_bar", "grouped_bar"}, strings.TrimSuffix(chartType, "_chart"))
+	// it as 0 (go-slide-creator-zsmnw); in a line chart it breaks the line
+	// (a forecast that starts later, go-slide-creator-a9jid). Every other
+	// chart type refuses it.
+	nullGap := slices.Contains([]string{"bar", "stacked_bar", "grouped_bar", "line"}, strings.TrimSuffix(chartType, "_chart"))
 	catCount, hasCats := chartCategoryCount(data)
 	series, ok := data["series"].([]any)
 	if !ok {

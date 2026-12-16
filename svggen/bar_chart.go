@@ -258,14 +258,16 @@ func (bc *BarChart) Draw(data ChartData) error {
 	if len(data.Series) == 0 || len(data.Categories) == 0 {
 		return fmt.Errorf("bar chart requires at least one series and categories")
 	}
+	data.stackedTops = bc.config.Stacked
 	bc.groupedValueBoxes = nil
 	bc.groupedTextStart = len(bc.builder.textBoxes)
 	// Scale preparation can reserve an axis gutter or enable value labels for
 	// this render. Do not leak either override into a later Draw on the same
 	// chart instance (for example, a wide-range chart followed by a narrow one).
 	showValues, marginLeft, groupPadding := bc.config.ShowValues, bc.config.MarginLeft, bc.config.GroupPadding
-	marginRight := bc.config.MarginRight
+	marginRight, marginBottom := bc.config.MarginRight, bc.config.MarginBottom
 	defer func() {
+		bc.config.MarginBottom = marginBottom
 		bc.config.ShowValues = showValues
 		bc.config.MarginLeft = marginLeft
 		bc.config.MarginRight = marginRight
@@ -281,6 +283,10 @@ func (bc *BarChart) Draw(data ChartData) error {
 	}
 	bc.applyLabelledMode(data)
 	bc.config.MarginRight += referenceLabelRightMargin(bc.builder, data, bc.config.Stacked)
+	bc.config.MarginBottom += dataRowsHeight(bc.builder, data.DataRows)
+	if len(data.DataRows) > 0 {
+		bc.config.MarginLeft = math.Max(bc.config.MarginLeft, dataRowsLeftMargin(bc.builder, data.DataRows, bc.config.Width))
+	}
 
 	b := bc.builder
 	p := bc.planLayout(data)
@@ -379,7 +385,9 @@ func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScal
 	yScale := barLinearYScaleFor(p.yMin, p.yMax, plotArea.H, barNegativeLabelClearance(bc.builder, p.style, bc.config, p.yMin), data.Axis.Max != nil)
 	bc.yScaleForLabels = yScale
 
+	textStart := len(bc.builder.textBoxes)
 	bc.drawLinearGridAndAxes(plotArea, xScale, yScale, p.xLayout.FontSize, p.xLayout.Rotation, p.xLayout.LabelStep)
+	drawDataRows(bc.builder, data.DataRows, plotArea, xScale, axisLabelsBottom(bc.builder, textStart, plotArea.Y+plotArea.H))
 
 	DrawAnnotationBands(bc.builder, data.Annotations, plotArea, xScale, yScale)
 
@@ -778,6 +786,9 @@ func (bc *BarChart) calculateDomain(data ChartData) (min, max float64) {
 		min = 0
 	}
 
+	if hasBracket(data.Annotations) && data.Axis.Max == nil {
+		max *= bracketHeadroom // room for the bracket and its label
+	}
 	// Authored data.y_min / data.y_max win; extractChartData has already
 	// rejected bounds that would cut a bar (go-slide-creator-929jm).
 	return data.Axis.apply(min, max)
@@ -1067,8 +1078,9 @@ func (bc *BarChart) drawBars(data ChartData, plotArea Rect, xScale *CategoricalS
 		barConfig.ValueFmt = bc.config.ValueFmt
 		barConfig.SeriesIndex = seriesIdx
 		barConfig.SeriesCount = numSeries
-		barConfig.PointColors = pointColors
+		barConfig.PointColors = seriesPointFills(b.StyleGuide().Palette, series, barConfig.Color, pointColors, len(series.Values))
 		barConfig.PointBold = pointBold
+		barConfig.ForceLabels = seriesForcedLabels(series, len(series.Values))
 		if data.SeriesHighlightSet && seriesHighlighted(data, seriesIdx) {
 			barConfig.PointBold = make([]bool, len(series.Values))
 			for i := range barConfig.PointBold {
@@ -1132,6 +1144,45 @@ func (bc *BarChart) drawBars(data ChartData, plotArea Rect, xScale *CategoricalS
 		}
 		_ = barWidth
 	}
+}
+
+// seriesPointFills lays a series' authored point_colors over the fills the bars
+// would have (the series colour, or the highlight split), per point. It
+// returns base unchanged when the series sets none.
+func seriesPointFills(p *Palette, series ChartSeries, seriesColor Color, base []Color, n int) []Color {
+	if len(series.PointColors) == 0 {
+		return base
+	}
+	out := make([]Color, n)
+	for i := range out {
+		out[i] = seriesColor
+		if len(base) == n {
+			out[i] = base[i]
+		}
+		if i >= len(series.PointColors) || series.PointColors[i] == "" {
+			continue
+		}
+		if c, err := ParseColor(series.PointColors[i]); err == nil {
+			out[i] = c
+		} else if c, ok := chartSchemeColor(series.PointColors[i], p, nil); ok {
+			out[i] = c
+		}
+	}
+	return out
+}
+
+// seriesForcedLabels marks the points a series labels although labels are off.
+func seriesForcedLabels(series ChartSeries, n int) []bool {
+	if len(series.LabelPoints) == 0 {
+		return nil
+	}
+	out := make([]bool, n)
+	for _, i := range series.LabelPoints {
+		if i >= 0 && i < n {
+			out[i] = true
+		}
+	}
+	return out
 }
 
 // highlightFills returns the per-bar fills of a single-series, non-stacked

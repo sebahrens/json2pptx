@@ -91,13 +91,21 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 
 	lo, hi := bc.calculateDomain(data)
 	refs := bc.horizontalReferenceLines(data)
+	if len(data.DataRows) > 0 {
+		bc.reportHorizontalAnnotationDropped("data.data_rows", "data rows are", "use a vertical bar chart, or put the figures in the category names")
+	}
 	for _, r := range refs {
 		if data.Axis.Max == nil && r.Value > hi {
 			hi = r.Value
 		}
 	}
+	for _, band := range horizontalBandsOf(data, AnnotationReferenceBand) {
+		if band.Axis != "x" && data.Axis.Max == nil && math.Max(band.From, band.To) > hi {
+			hi = math.Max(band.From, band.To)
+		}
+	}
 	bc.reportAxisNotZero(data)
-	lay := bc.horizontalLayout(data, labelled, valueLabels, refLabelBand(b, refs))
+	lay := bc.horizontalLayout(data, labelled, valueLabels, refLabelBand(b, append(append([]Annotation{}, refs...), horizontalBandsOf(data, AnnotationReferenceBand)...)))
 	plot := lay.plot
 	// Bars thinner than a line of value text cannot carry their labels without
 	// overprinting one another: the value axis stands in for them, and the
@@ -136,6 +144,7 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 	for _, r := range refs {
 		bc.hbarRuleXs = append(bc.hbarRuleXs, plot.X+vScale.Scale(r.Value))
 	}
+	bc.drawHorizontalBands(horizontalBandsOf(data, AnnotationReferenceBand), plot, cScale, vScale)
 	bc.drawHorizontalCategoryNames(data, cScale, lay, zeroX)
 	if bc.config.Stacked {
 		bc.drawHorizontalStacks(data, plot, cScale, vScale, baseV, colors, valueLabels, lay.valueFont)
@@ -143,6 +152,8 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 		bc.drawHorizontalBars(data, plot, cScale, vScale, baseV, colors, valueLabels, lay.valueFont)
 	}
 	bc.drawHorizontalAnnotations(refs, plot, vScale)
+	bc.drawHorizontalBandLabels(horizontalBandsOf(data, AnnotationReferenceBand), plot, cScale, vScale)
+	bc.drawHorizontalMarkers(horizontalBandsOf(data, AnnotationMarker), plot, cScale, vScale)
 
 	// Zero baseline over the bars' roots.
 	b.Push()
@@ -430,14 +441,16 @@ func (bc *BarChart) drawHorizontalBars(data ChartData, plot Rect, cScale *Catego
 		if s.Color != nil {
 			fill = *s.Color
 		}
+		fills := seriesPointFills(style.Palette, s, fill, pointColors, len(s.Values))
+		forced := seriesForcedLabels(s, len(s.Values))
 		for i, c := range data.Categories {
 			if i >= len(s.Values) {
 				continue
 			}
 			v := s.Values[i]
 			barFill := fill
-			if len(pointColors) == len(s.Values) {
-				barFill = pointColors[i]
+			if len(fills) == len(s.Values) {
+				barFill = fills[i]
 			}
 			y := cScale.ScaleStart(c) + band*float64(si)
 			x0, x1 := plot.X+vScale.Scale(baseV), plot.X+vScale.Scale(v)
@@ -445,7 +458,7 @@ func (bc *BarChart) drawHorizontalBars(data ChartData, plot Rect, cScale *Catego
 			b.SetFillColor(barFill).SetStrokeWidth(0)
 			b.FillRect(Rect{X: math.Min(x0, x1), Y: y, W: math.Abs(x1 - x0), H: band * 0.92})
 			b.Pop()
-			if !labelled {
+			if !labelled && (forced == nil || !forced[i]) {
 				continue
 			}
 			bold := (len(pointBold) == len(s.Values) && pointBold[i]) || (data.SeriesHighlightSet && seriesHighlighted(data, si))

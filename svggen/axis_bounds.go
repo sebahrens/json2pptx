@@ -195,6 +195,9 @@ func seriesValueRange(data ChartData, stacked bool) (lo, hi float64, ok bool) {
 	}
 	for _, s := range data.Series {
 		for _, v := range s.Values {
+			if math.IsNaN(v) {
+				continue
+			}
 			lo, hi, ok = math.Min(lo, v), math.Max(hi, v), true
 		}
 	}

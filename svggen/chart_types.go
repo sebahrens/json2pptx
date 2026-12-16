@@ -47,6 +47,13 @@ type ChartData struct {
 	// SeriesHighlightSet is true when data.highlight named series.
 	SeriesHighlight    []int
 	SeriesHighlightSet bool
+
+	// DataRows are figures printed under the category axis (vertical bars).
+	DataRows []DataRow
+
+	// stackedTops marks a chart whose bars stack: a category's top is the
+	// sum of its positive segments (set by the bar chart, read by brackets).
+	stackedTops bool
 }
 
 // ChartSeries represents a single data series.
@@ -77,6 +84,18 @@ type ChartSeries struct {
 
 	// Labels are optional labels for each data point.
 	Labels []string
+
+	// PointColors are per-bar fills ("#hex" or a scheme name; "" keeps the
+	// default), aligned to Values (go-slide-creator-a9jid).
+	PointColors []string
+
+	// LabelPoints are the 0-based points whose value label is drawn even when
+	// the chart shows no value labels.
+	LabelPoints []int
+
+	// LineStyle is the stroke of a line series: "", "solid", "dashed" or
+	// "dotted" (go-slide-creator-a9jid).
+	LineStyle string
 
 	// labelValues, when set, are the numbers the value labels show in place
 	// of Values. A stacked area plots each band at its cumulative boundary,

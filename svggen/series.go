@@ -166,6 +166,9 @@ type BarSeriesConfig struct {
 	// PointBold marks the bars whose value label is drawn bold.
 	PointBold []bool
 
+	// ForceLabels marks the bars labelled although ShowValues is off.
+	ForceLabels []bool
+
 	// LabelOffsets shifts colliding grouped labels away from the baseline.
 	LabelOffsets []float64
 
@@ -257,13 +260,16 @@ func (bs *BarSeries) DrawCategorical(points []DataPoint, xScale *CategoricalScal
 	}
 
 	// Draw value labels if enabled
-	if bs.config.ShowValues {
+	if bs.config.ShowValues || len(bs.config.ForceLabels) == len(points) {
 		labelSize := style.Typography.SizeSmall
 		if bs.config.LabelFontSize > 0 {
 			labelSize = bs.config.LabelFontSize
 		}
 		b.SetFontSize(labelSize).SetFontWeight(style.Typography.WeightNormal)
 		for i, point := range points {
+			if !bs.config.ShowValues && !bs.config.ForceLabels[i] {
+				continue
+			}
 			x := xScale.Scale(point.XCategory)
 			y := yScale.Scale(point.Y)
 
@@ -574,8 +580,51 @@ func (ls *LineSeries) DrawLinear(points []DataPoint, xScale, yScale *LinearScale
 	return ls
 }
 
-// draw draws the line with optional area fill and markers.
+// draw draws the line with optional area fill and markers. A null point (NaN
+// value) is a gap: the line is drawn as one run per stretch of real values.
 func (ls *LineSeries) draw(coords []Point, baseY float64, points []DataPoint) {
+	hasGap := false
+	for _, p := range points {
+		if math.IsNaN(p.Y) {
+			hasGap = true
+			break
+		}
+	}
+	if !hasGap {
+		ls.drawRun(coords, baseY, points)
+		return
+	}
+	start := -1
+	for i := 0; i <= len(points); i++ {
+		real := i < len(points) && !math.IsNaN(points[i].Y)
+		switch {
+		case real && start < 0:
+			start = i
+		case !real && start >= 0:
+			ls.drawRun(coords[start:i], baseY, points[start:i])
+			start = -1
+		}
+	}
+}
+
+// lineStylePattern is the dash pattern of a series' authored style.
+func lineStylePattern(style string) []float64 {
+	switch style {
+	case "dashed":
+		return []float64{6, 4}
+	case "dotted":
+		return []float64{2, 4}
+	}
+	return nil
+}
+
+// drawRun draws one unbroken stretch of the line.
+func (ls *LineSeries) drawRun(coords []Point, baseY float64, points []DataPoint) {
+	if len(coords) == 1 {
+		// An isolated point between gaps would vanish: mark it.
+		ls.drawMarker(coords[0].X, coords[0].Y)
+		return
+	}
 	b := ls.builder
 	style := b.StyleGuide()
 
@@ -601,6 +650,7 @@ func (ls *LineSeries) draw(coords []Point, baseY float64, points []DataPoint) {
 	} else {
 		b.DrawPolyline(coords)
 	}
+	b.SetDashes() // markers and labels are never dashed
 
 	// Dense marker halos interrupt the stroke and make a continuous series
 	// read as dashed. Keep markers only when consecutive plotted points have
