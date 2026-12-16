@@ -380,7 +380,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 			return res, cleanup, fmt.Errorf("invalid slide specification: %w", convErr)
 		}
 		res.SlideSpecs = slideSpecs
-		res.GridDiagWarnings = gridDiagWarnings
+		res.GridDiagWarnings = append(gridDiagWarnings, twoColumnNotes(input)...)
 		res.GridVisualFindings = gridVisualFindings
 
 		// Determine output filename — sanitize to prevent path traversal.

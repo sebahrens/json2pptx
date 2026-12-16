@@ -408,6 +408,9 @@ type BulletGroupsContent struct {
 	Body         string        // Optional intro paragraph before the first group
 	Groups       []BulletGroup // Ordered list of bullet groups
 	TrailingBody string        // Optional concluding paragraph after the last group
+	// Stacked keeps each group's header over its body whatever the count,
+	// where three or more groups would run header and body in together.
+	Stacked bool
 }
 
 // BulletGroup is an alias for types.BulletGroup.

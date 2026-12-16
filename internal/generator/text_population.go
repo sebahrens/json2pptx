@@ -840,7 +840,7 @@ func setBulletGroupsParagraphs(shape *shapeXML, placeholderID string, value inte
 	// paragraph count and prevent excessive font scaling. Spacing is explicit
 	// on every group paragraph (go-slide-creator-b1vkj) so groups read by
 	// proximity whatever the master declares: see bulletGroupSpacingFor.
-	denseGroups := len(content.Groups) >= 3
+	denseGroups := len(content.Groups) >= 3 && !content.Stacked
 	spacing := bulletGroupSpacingFor(len(content.Groups))
 	// An authored paragraph_space widens the space before each group, so a
 	// short summary in a tall placeholder fills it (go-slide-creator-rb3e5).

@@ -319,6 +319,12 @@ type SlideInput struct {
 	// it is drawn (pattern or bound layout); empty on raw slides. Never serialized.
 	SemanticKind string `json:"-"`
 
+	// TwoColumnFrom is the slide as authored while it is redrawn as two
+	// columns before a spill (go-slide-creator-eclv2); TwoColumnTried marks a
+	// slide that was tried and went back. Never serialized.
+	TwoColumnFrom  *SlideInput `json:"-"`
+	TwoColumnTried bool        `json:"-"`
+
 	// Navigator is the framework thumbnail the slide carries above its title:
 	// the items of the framework slide it follows, with the one this slide is
 	// about lit. Derived by the DeckSpec compiler; never serialized.
@@ -629,6 +635,8 @@ type BulletGroupsInput struct {
 	Body         string             `json:"body,omitempty"`
 	Groups       []BulletGroupInput `json:"groups"`
 	TrailingBody string             `json:"trailing_body,omitempty"`
+	// Stacked keeps header over body at any group count. Never read from JSON.
+	Stacked bool `json:"-"`
 }
 
 // BulletGroupInput maps to generator.BulletGroup.

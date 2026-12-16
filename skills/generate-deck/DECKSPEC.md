@@ -49,9 +49,9 @@ numbers, section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before an ellipsis: `CHROME_TRUNCATED`. No footer placeholders: the date gets its own box.
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
-rhythm (enums); `meta.language` (BCP 47); `meta.navigator: false` drops the framework strip; `meta.chart_output: native`: chart_insight bar/line/pie editable. `meta.allow_placeholder_text` (sample decks): lorem ok. Every kind can
+rhythm (enums); `meta.language` (BCP 47); `meta.navigator: false` drops the framework strip; `meta.chart_output: native`: chart_insight bar/line/pie editable. `meta.allow_placeholder_text`: lorem ok. Every kind can
 carry `notes` and `source` (10pt source line beside
-a pattern's attribution; `meta.source` is the default,
+a pattern's attribution; `meta.source` defaults it,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact` (shrinks), `comfortable` (default), `presentation` (alone grows above template size), body
 bullets too (else `TEXT_SIZE_OFF_TARGET`); `pattern` is a string.
@@ -60,7 +60,7 @@ bullets too (else `TEXT_SIZE_OFF_TARGET`); `pattern` is a string.
 
 The kind schema is closed: unknown fields are dropped and reported as
 `SEMANTIC_UNKNOWN_FIELD`; a wrong JSON type is `SEMANTIC_FIELD_TYPE`. Numbers in text
-positions render as plain decimals; quote literals such as `"1.10"`.
+positions render as plain decimals; quote `"1.10"`.
 `SEMANTIC_REFERENCE_UNRESOLVED`: a `recommended`, `decisive_criterion`, `highlight_column` or agenda `current` matched nothing. Placeholder copy (`__FILL__`, "Replace with …", `<instruction>`) is a
 blocking `SEMANTIC_WEAK_CONTENT` anywhere (`meta` too).
 
@@ -80,7 +80,7 @@ numbers do not say:
 
 | Kind | Authoring consequence |
 |---|---|
-| `executive_summary` | 3–5 points `{lead, support}`; a plain string spans the width. Conclusion band: `bottom_line`. |
+| `executive_summary` | 3–5 points `{lead, support}` (a string spans the width), a `bottom_line` band; too dense to read at one column on a projected deck: two columns. |
 | `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. |
 | `chart_insight` | `insights[]` (1–6), `insight`, else `takeaway`. Series: one unquoted number per category (`CHART_*`). `chart.value_format` {style, decimals 0–3, input_scale}. `chart.data` takes `highlight`, `sort`, `orientation`, `data_labels`, `data_rows`, `annotations` (`reference_line` {value, label}; `reference_band` {axis y|x, from, to, label}; `marker` {x, y, label}; `bracket` {from, to, label}; callout `x`: category or 0-based index); stacked_bar/area `normalize:"percent"` = 100% stack; series names keep colour deck-wide. `series[]` `type:"line"` = a rate-axis line (combo); line `style:"dashed"`, null = gap. |
 | `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns (or unbalanced) are panels; 6–12 cards; else bullets. `pros`/`cons` draw ✓/✗. Two columns take `connectors: true`, `highlight_column` (`left` / `right` / a header; panels: a header) or `highlight_row` (0-based index or cell text), not both. |

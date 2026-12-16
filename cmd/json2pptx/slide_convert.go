@@ -999,5 +999,6 @@ func convertBulletGroupsInput(input *BulletGroupsInput) generator.BulletGroupsCo
 		Body:         input.Body,
 		Groups:       groups,
 		TrailingBody: input.TrailingBody,
+		Stacked:      input.Stacked,
 	}
 }
