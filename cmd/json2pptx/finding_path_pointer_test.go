@@ -58,7 +58,7 @@ func renderedSlideCount(deck any) int {
 	}
 	slides, _ := doc["slides"].([]any)
 	for _, s := range slides {
-		if m, _ := s.(map[string]any); m != nil && (m["type"] == "split_slide" || hasLongTable(m)) {
+		if m, _ := s.(map[string]any); m != nil && (m["type"] == "split_slide" || hasLongTable(m) || hasLongGridText(m)) {
 			return 0
 		}
 	}
@@ -438,6 +438,26 @@ func hasLongTable(slide map[string]any) bool {
 		table, _ := m["table_value"].(map[string]any)
 		if rows, _ := table["rows"].([]any); len(rows) > 12 {
 			return true
+		}
+	}
+	return false
+}
+
+// hasLongGridText reports a slide whose shape grid draws a cell of text too
+// long for its frame at the readable floor: generation splits the grid across
+// two slides, so the count of rendered slides is not the count the deck names.
+func hasLongGridText(slide map[string]any) bool {
+	grid, _ := slide["shape_grid"].(map[string]any)
+	rows, _ := grid["rows"].([]any)
+	for _, r := range rows {
+		row, _ := r.(map[string]any)
+		cells, _ := row["cells"].([]any)
+		for _, c := range cells {
+			cell, _ := c.(map[string]any)
+			shape, _ := cell["shape"].(map[string]any)
+			if text, _ := shape["text"].(string); len(text) > 600 {
+				return true
+			}
 		}
 	}
 	return false

@@ -185,35 +185,48 @@ func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, los
 	if loss == nil || len(res.TableContinuations) >= maxTableContinuations {
 		return false
 	}
+	address, ok := splitRefusedText(input, inputIdx, loss)
+	if !ok {
+		return false
+	}
+	ladder.insertedAfter(inputIdx)
+	res.TableContinuations = append(res.TableContinuations, tableContinuation{Slide: address})
+	return true
+}
+
+// splitRefusedText splits the grid or pattern slide inputIdx across two slides
+// when loss is drawn text below the readable floor, marking the second a
+// continuation of the authored slide. It returns the authored slide's address,
+// and false (leaving the deck as it was) when the refusal is another code or
+// the slide has no cell boundary to split at.
+func splitRefusedText(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (string, bool) {
 	switch loss.Code {
 	case patterns.ErrCodeTextBelowReadableMin, patterns.ErrCodeTextTrimmed, patterns.ErrCodeReadabilityTrimmed:
 	default:
-		return false
+		return "", false
 	}
 	if inputIdx < 0 || inputIdx >= len(input.Slides) {
-		return false
+		return "", false
 	}
 	if s := &input.Slides[inputIdx]; s.ShapeGrid == nil && s.Pattern == nil {
-		return false
+		return "", false
 	} else if s.Pattern != nil && s.Pattern.Name == "table-highlight" {
 		// An option matrix is one comparison: its options read against each
 		// other on one slide, and a 3 + 2 split leaves neither page a matrix
 		// (and the half-matrix budgets then flag copy the whole fits). The refusal
 		// stands, with its cut that keeps the board (remove a detail).
-		return false
+		return "", false
 	}
 	deckinput.KeepSlideAddresses(input.Slides)
 	address := input.Slides[inputIdx].Origin.Pointer
 	before := len(input.Slides)
 	fix := applySplitPattern(input, inputIdx, map[string]any{"title_part_2": "(cont.)"})
 	if !fix.Applied || len(input.Slides) != before+1 {
-		return false
+		return "", false
 	}
 	input.Slides[inputIdx].Origin = &deckinput.SlideOrigin{Pointer: address}
 	input.Slides[inputIdx+1].Origin = &deckinput.SlideOrigin{Pointer: address, Generated: true, Continuation: true}
-	ladder.insertedAfter(inputIdx)
-	res.TableContinuations = append(res.TableContinuations, tableContinuation{Slide: address})
-	return true
+	return address, true
 }
 
 // insertedAfter moves the per-slide ladder steps of the slides after idx up
