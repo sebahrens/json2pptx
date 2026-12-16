@@ -631,7 +631,8 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
 				Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
-				Text:     labelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize, false, "dk1", "ctr"),
+				Text: holdFigureOnLine(ctx.themeFonts(), col.label,
+					labelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize, false, "dk1", "ctr"), waterfallColumnWidthPt(ctx, n)),
 			},
 		}
 		applyCellOverride(labelCell, cellOverrides, i, baseAccent, "left", 2)
@@ -802,7 +803,7 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 		for ci, col := range resolved {
 			text := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, ci), col.labelSigned(), decimals)
 			if sizedBlockHeightPt(ctx, []sizedPara{{text: text, sizePt: pt, bold: true}}, barW) > oneLine+0.5 ||
-				wbLabelLines(ctx, col.label, pt, colW) > wbLabelMaxLines ||
+				wbLabelLines(ctx, col.label, pt, colW) > wbLabelMaxLines || !wbFigureLabelHolds(ctx, col.label, pt, colW) ||
 				sizedBlockHeightPt(ctx, []sizedPara{{text: pptx.ConvertMarkdownEmphasis(col.label), sizePt: pt}}, colW) > math.Min(bandPt, 2*oneLine) {
 				fits = false
 				break
@@ -813,6 +814,17 @@ func waterfallGrownSize(ctx ExpandContext, ovr *WaterfallBridgeOverrides, vals *
 		}
 	}
 	return 0
+}
+
+// wbFigureLabelHolds reports whether a figure label ("2023 EBITDA") stays on
+// one line at pt in a column colW wide with the narrowed side margin: a grown
+// step that would break it is not taken.
+func wbFigureLabelHolds(ctx ExpandContext, label string, pt, colW float64) bool {
+	if !isFigureLabel(label) {
+		return true
+	}
+	text := withTextInsetSides(labelText(pptx.ConvertMarkdownEmphasis(label), pt, false, "dk1", "ctr"), figureLabelInsetPt, "inset_left", "inset_right")
+	return figureHoldsLine(ctx.themeFonts(), text, colW, figureLabelInsetPt)
 }
 
 // nextLowerScaleStep is the type-scale step below pt (18 -> 14 -> 12).

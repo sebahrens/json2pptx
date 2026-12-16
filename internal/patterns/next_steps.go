@@ -64,7 +64,7 @@ const (
 	nextStepsOwnerPct      = 22.0
 	nextStepsDatePct       = 15.0
 	nextStepsOwnerMaxPct   = 30.0
-	nextStepsDateMaxPct    = 20.0
+	nextStepsDateMaxPct    = 34.0
 	nextStepsMinFillFrac   = 0.72
 	nextStepsHeaderAlpha   = 60.0
 	nextStepsNumberFont    = "+mj-lt"
@@ -456,6 +456,22 @@ func nextStepsMetaHoldsLine(ctx ExpandContext, vals *NextStepsValues, lay nextSt
 	return true
 }
 
+// nextStepsDatesHoldLine reports whether every date figure ("Dec 2026") sets on
+// one line in its column at the layout's meta size; a longer date ("Q3 2027 to
+// Q2 2028") wraps at its spaces and the row is sized for it.
+func nextStepsDatesHoldLine(ctx ExpandContext, vals *NextStepsValues, lay nextStepsLayout) bool {
+	if !lay.hasDate {
+		return true
+	}
+	areaW, _ := sizingAreaPt(ctx)
+	for _, a := range vals.Actions {
+		if isFigureLabel(a.Date) && !labelHoldsLine(ctx.themeFonts(), nextStepsDateCell(a.Date, lay.metaSize, 0).Shape.Text, areaW*lay.cols[lay.dateCol]/100) {
+			return false
+		}
+	}
+	return true
+}
+
 // nextStepsScalesFor lists the scales to try, in order of preference.
 func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) []nextStepsScale {
 	hasTable, hasCards := len(vals.Actions) > 0, len(nextStepsDecisions(vals)) > 0
@@ -512,21 +528,28 @@ func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOve
 	scales := nextStepsScalesFor(ctx, vals, ovr)
 	pads := append([]float64{0}, rowPadStepsPt...)
 	// The air gives way before the type does: each scale is tried at the
-	// uniform margin and then at the tightened ones.
-	for _, sc := range scales {
-		for _, pad := range pads {
-			for _, gap := range []float64{ctx.Gap(nextStepsBandGapPt), ctx.Gap(nextStepsMinBandGapPt)} {
-				lay := measureNextSteps(ctx, vals, ovr, sc, pad, gap)
-				if lay.natural() > areaH {
-					continue
+	// uniform margin and then at the tightened ones. A date is a figure label
+	// that must not break, so the first pass takes only a scale whose dates sit
+	// on one line; the second, a scale that merely fits.
+	for _, datesOnOneLine := range []bool{true, false} {
+		for _, sc := range scales {
+			for _, pad := range pads {
+				for _, gap := range []float64{ctx.Gap(nextStepsBandGapPt), ctx.Gap(nextStepsMinBandGapPt)} {
+					lay := measureNextSteps(ctx, vals, ovr, sc, pad, gap)
+					if lay.natural() > areaH {
+						continue
+					}
+					if sc.number >= scaleDisplayPt && !nextStepsMetaHoldsLine(ctx, vals, lay) {
+						continue
+					}
+					if datesOnOneLine && !nextStepsDatesHoldLine(ctx, vals, lay) {
+						continue
+					}
+					if pad > 0 && len(lay.rowPt) > 0 && len(lay.cardPt) == 0 {
+						spreadRowSlack(lay.rowPt, lay.natural(), areaH)
+					}
+					return lay
 				}
-				if sc.number >= scaleDisplayPt && !nextStepsMetaHoldsLine(ctx, vals, lay) {
-					continue
-				}
-				if pad > 0 && len(lay.rowPt) > 0 && len(lay.cardPt) == 0 {
-					spreadRowSlack(lay.rowPt, lay.natural(), areaH)
-				}
-				return lay
 			}
 		}
 	}
@@ -585,7 +608,7 @@ func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOv
 		actionPct -= ownerPct
 	}
 	if lay.hasDate {
-		datePct = nextStepsMetaColPct(ctx, areaW, nextStepsDatePct, nextStepsDateMaxPct, dates, func(s string) *jsonschema.GridCellInput { return nextStepsDateCell(s, sc.meta, padPt) })
+		datePct = nextStepsMetaColPct(ctx, areaW, nextStepsDatePct, nextStepsDateMaxPct, figureLabels(dates), func(s string) *jsonschema.GridCellInput { return nextStepsDateCell(s, sc.meta, padPt) })
 		actionPct -= datePct
 	}
 	lay.cols = append(lay.cols, actionPct)
