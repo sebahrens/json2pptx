@@ -601,6 +601,7 @@ func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, 
 	}
 
 	applyDeterministicGate(out, artifact.SHA256)
+	out.Notes = append(out.Notes, emptyFindingNotes(in.Slides)...)
 
 	// An unverified review never becomes durable evidence in the manifest.
 	if manifest != nil && !verification.verified() {
@@ -664,6 +665,21 @@ func appendReviewSlides(record *visualqa.ReviewRecord, slides []visualReviewSlid
 		}
 	}
 	return nil
+}
+
+// emptyFindingNotes names each submitted finding that carries no description:
+// it is stored, but a finding with no text cannot be repaired or read back, so
+// the response says which ones to complete instead of accepting them silently.
+func emptyFindingNotes(slides []visualReviewSlideInput) []string {
+	var notes []string
+	for i, s := range slides {
+		for j, f := range s.Findings {
+			if strings.TrimSpace(f.Description) == "" {
+				notes = append(notes, fmt.Sprintf("slides[%d].findings[%d] has no description: it was stored with an empty text; resubmit it with description (what is wrong) and location so the repair can target it", i, j))
+			}
+		}
+	}
+	return notes
 }
 
 func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {

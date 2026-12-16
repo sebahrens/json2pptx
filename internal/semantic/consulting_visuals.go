@@ -164,6 +164,14 @@ func consultingVisualValues(kind SlideKind, body map[string]any) map[string]any 
 			values[key] = v
 		}
 	}
+	if kind == KindRACI {
+		values = raciWithDashMarks(values)
+	}
+	if _, set := body["unit"]; kind == KindShareBars && !set {
+		// Shares are percentages: a bar labelled 62 with no unit read as a
+		// score (BENCH friction); an explicit unit, even "", is kept.
+		values["unit"] = "%"
+	}
 	if kind == KindImageHero {
 		if img, ok := values["image"].(string); ok {
 			img = strings.TrimSpace(img)
@@ -176,6 +184,45 @@ func consultingVisualValues(kind SlideKind, body map[string]any) map[string]any 
 	}
 	return values
 }
+
+// raciWithDashMarks reads an en or em dash score as the empty no-role mark: the
+// matrix draws a blank cell as an en dash, so an agent that writes what it sees
+// must not be rejected for it. The caller's body is left untouched.
+func raciWithDashMarks(values map[string]any) map[string]any {
+	rows, _ := values["activities"].([]any)
+	if rows == nil {
+		return values
+	}
+	out := make([]any, len(rows))
+	for i, raw := range rows {
+		row, ok := raw.(map[string]any)
+		if !ok {
+			out[i] = raw
+			continue
+		}
+		cells, _ := row["scores"].([]any)
+		fixed := make([]any, len(cells))
+		for j, c := range cells {
+			fixed[j] = c
+			if s, _ := c.(string); s == "–" || s == "—" {
+				fixed[j] = ""
+			}
+		}
+		nr := make(map[string]any, len(row))
+		for k, v := range row {
+			nr[k] = v
+		}
+		nr["scores"] = fixed
+		out[i] = nr
+	}
+	nv := make(map[string]any, len(values))
+	for k, v := range values {
+		nv[k] = v
+	}
+	nv["activities"] = out
+	return nv
+}
+
 func validateConsultingVisual(path string, slide SlideSpec, s *semDiags) bool {
 	name, known := consultingVisualKinds[slide.Kind]
 	if !known {

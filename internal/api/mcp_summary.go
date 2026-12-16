@@ -104,11 +104,29 @@ func addSummaryWorkflow(summary map[string]any, object map[string]json.RawMessag
 	}
 }
 
+// addSummaryTemplateConflict keeps the warning that a template argument
+// overrode the spec's own meta.template: it sat only in structuredContent, so a
+// host that shows the text block validated and rendered on the other template
+// without a word.
+func addSummaryTemplateConflict(summary map[string]any, object map[string]json.RawMessage) {
+	var warnings []string
+	if json.Unmarshal(object["warnings"], &warnings) != nil {
+		return
+	}
+	for _, w := range warnings {
+		if strings.Contains(w, "overrides meta.template") {
+			summary["template_conflict"] = summaryString(w, 260)
+			return
+		}
+	}
+}
+
 // addSummaryLoop keeps the fields a render/repair loop needs to take its next
 // step on hosts that show only the text block: why the deck is not done, which
 // slides to re-pull, and which fixes did not apply (go-slide-creator-z3pbp).
 // content_hash (the submit_visual_review pptx_revision) is a scalar above.
 func addSummaryLoop(summary map[string]any, object map[string]json.RawMessage) {
+	addSummaryTemplateConflict(summary, object)
 	var reasons []string
 	if json.Unmarshal(object["blocking_reasons"], &reasons) == nil && len(reasons) > 0 {
 		if len(reasons) > 3 {
@@ -284,6 +302,8 @@ func fitMCPTextSummary(summary map[string]any, object map[string]json.RawMessage
 			delete(summary, "next_tools")
 		} else if _, ok := summary["message"]; ok {
 			delete(summary, "message")
+		} else if _, ok := summary["template_conflict"]; ok && len(encoded) > maxMCPTextSummaryBytes+200 {
+			delete(summary, "template_conflict")
 		} else if _, ok := summary["deck_id"]; ok {
 			delete(summary, "deck_id")
 		} else if names, ok := summary["slide_kinds_names"].([]string); ok && len(names) > 3 {

@@ -54,3 +54,47 @@ func TestRACIToleratesGapsAndWarnsOnMissingAccountable(t *testing.T) {
 		t.Fatal("two accountable parties in one row must stay an error")
 	}
 }
+
+// A responsibility matrix drawn with the en dash as its no-role mark is read
+// back as that mark, not rejected as an unknown letter (BENCH friction).
+func TestRACIAcceptsTheEnDashItDrawsAsNoRole(t *testing.T) {
+	for _, mark := range []string{"–", "—"} {
+		body := map[string]any{
+			"title": "Every activity has one accountable owner",
+			"roles": []any{"Board", "CRO", "Divisions"},
+			"activities": []any{
+				map[string]any{"activity": "Set appetite", "scores": []any{"A", "R", mark}},
+				map[string]any{"activity": "Monitor limits", "scores": []any{mark, "R/A", "C"}},
+				map[string]any{"activity": "Escalate breaches", "scores": []any{"I", "A", mark}},
+			},
+		}
+		spec := &DeckSpec{Meta: DeckMeta{Title: "Risk"}, Slides: []SlideSpec{{Kind: KindRACI, Body: body}}}
+		for _, d := range Validate(spec, StrictnessWarn) {
+			if d.Severity == diagnostics.SeverityError {
+				t.Fatalf("mark %q rejected: %+v", mark, d)
+			}
+		}
+		if _, res, err := Compile(spec, CompileOptions{}); err != nil {
+			t.Fatalf("mark %q compile: %v %+v", mark, err, res.Diagnostics)
+		}
+	}
+}
+
+// share_bars with no unit draws its values as percentages; a written unit,
+// even an empty one, is kept (BENCH friction).
+func TestShareBarsDefaultToPercent(t *testing.T) {
+	bars := []any{
+		map[string]any{"label": "People", "value": 70.0},
+		map[string]any{"label": "Technology", "value": 20.0},
+		map[string]any{"label": "Algorithms", "value": 10.0},
+	}
+	if got := consultingVisualValues(KindShareBars, map[string]any{"bars": bars})["unit"]; got != "%" {
+		t.Fatalf("no unit: got %v, want %%", got)
+	}
+	if got := consultingVisualValues(KindShareBars, map[string]any{"bars": bars, "unit": "M"})["unit"]; got != "M" {
+		t.Fatalf("unit M: got %v", got)
+	}
+	if got := consultingVisualValues(KindShareBars, map[string]any{"bars": bars, "unit": ""})["unit"]; got != "" {
+		t.Fatalf("explicit empty unit: got %v", got)
+	}
+}

@@ -88,6 +88,11 @@ func (a *archStack) NewValues() any       { return &ArchStackValues{} }
 func (a *archStack) NewOverrides() any    { return &ArchStackOverrides{} }
 func (a *archStack) NewCellOverride() any { return &CellOverride{} }
 
+// archStackDescriptionMaxLen is the longest description a tier takes. Past the
+// readable budget below it wraps (the tiers are content-sized) and a warning
+// says so; only this ceiling refuses (go-slide-creator-7aa56).
+const archStackDescriptionMaxLen = 240
+
 // archStackDescriptionBudgets returns the worded and unbroken-word budgets
 // for every tier description, measured against the written size (no run
 // stored below its role floor) on every shipped template with all tiers
@@ -96,7 +101,9 @@ func (a *archStack) NewCellOverride() any { return &CellOverride{} }
 func archStackDescriptionBudgets(tiers, _ int) (words, wide int) {
 	switch {
 	case tiers <= 4:
-		return 120, 120
+		// Two lines of description: the tiers are content-sized, and four
+		// tiers with three rails hold 200 characters at the 12pt floor.
+		return 200, 120
 	case tiers == 5:
 		return 100, 100
 	default:
@@ -161,7 +168,7 @@ func (a *archStack) Schema() *Schema {
 	tierSchema := ObjectSchema(
 		map[string]*Schema{
 			"label":       StringSchema(60).WithDescription("Tier/layer name"),
-			"description": StringSchema(120).WithDescription("Technologies or details for this tier as one line of text; about 120 readable characters with 3-4 tiers, 100 with 5 tiers, 90 with 6 (one line). Use components instead when the tier is a set of named parts"),
+			"description": StringSchema(archStackDescriptionMaxLen).WithDescription("Technologies or details for this tier as one line of text; about 200 readable characters with 3-4 tiers (two lines), 100 with 5 tiers, 90 with 6 (one line). Use components instead when the tier is a set of named parts"),
 			"components":  ArraySchema(StringSchema(archStackComponentMaxLen), 1, archStackMaxComponents).WithDescription("The tier's parts, drawn as one block each beside the tier's label tab (1-12; 7 or more wrap to two rows of blocks). Not together with description. When any tier has components the whole stack takes the lane layout: labels on tabs at the left, a description-only tier shows its text in place of blocks"),
 		},
 		[]string{"label"},
@@ -214,7 +221,7 @@ func (a *archStack) validate(values, overrides any, cellOverrides map[int]any) e
 	for i, tier := range vals.Tiers {
 		path := fmt.Sprintf("tiers[%d].label", i)
 		checkText(&errs, name, path, tier.Label, 60, textRequired)
-		checkText(&errs, name, fmt.Sprintf("tiers[%d].description", i), tier.Description, 120, textOptional)
+		checkText(&errs, name, fmt.Sprintf("tiers[%d].description", i), tier.Description, archStackDescriptionMaxLen, textOptional)
 		compPath := fmt.Sprintf("tiers[%d].components", i)
 		checkMaxItems(&errs, name, compPath, archStackMaxComponents, len(tier.Components), "(hint: group related components, or split the tier in two)")
 		if len(tier.Components) > 0 && strings.TrimSpace(tier.Description) != "" {

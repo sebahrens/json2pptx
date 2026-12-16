@@ -78,6 +78,27 @@ func TestSubmitVisualReview_FindingsOnOneSlideDefaultItToChangesRequested(t *tes
 	}
 }
 
+// A finding with no description is stored, and the response says which one to
+// complete rather than accepting it without a word (BENCH friction).
+func TestSubmitVisualReview_EmptyFindingTextIsReported(t *testing.T) {
+	pptx, _, imgs := renderReviewFixture(t)
+	stubRenderCache(t, imgs)
+	res := submitReview(t, map[string]any{
+		"pptx_path": pptx, "approve_all": true,
+		"slides": []any{map[string]any{"index": 1, "findings": []any{
+			map[string]any{"severity": "P1", "category": "text_overflow", "description": "title runs off the slide"},
+			map[string]any{"severity": "P2", "category": "contrast", "description": "  "},
+		}}},
+	})
+	text := resultText(res)
+	if res.IsError || !strings.Contains(text, "slides[0].findings[1] has no description") {
+		t.Fatalf("an empty finding text must be reported in notes: %.900s", text)
+	}
+	if strings.Contains(text, "slides[0].findings[0] has no description") {
+		t.Fatalf("a described finding must not be reported: %.900s", text)
+	}
+}
+
 // A rejection echoes the call corrected from what was sent.
 func TestSubmitVisualReview_RejectionEchoesCorrectedCall(t *testing.T) {
 	pptx, sha, imgs := renderReviewFixture(t)
