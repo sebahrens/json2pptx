@@ -245,7 +245,8 @@ func layoutOwnFrame(frame contentFrame, slide *SlideInput, layout *types.LayoutM
 // slide builds without the layout's body, starts anywhere inside the zone, and
 // only one above it or left of it is off the grid.
 func ownDrawnZone(own *contentFrame, frame contentFrame, slide *SlideInput, layouts []types.LayoutMetadata) {
-	if slide.ShapeGrid == nil {
+	// A pattern or composition is a drawn block too: it expands into the zone.
+	if slide.ShapeGrid == nil && slide.Pattern == nil && slide.Compose == nil {
 		return
 	}
 	zone := resolveGridGeometry(*slide, layouts, frame.SlideWidth, frame.SlideHeight).Zone
@@ -254,6 +255,12 @@ func ownDrawnZone(own *contentFrame, frame contentFrame, slide *SlideInput, layo
 	}
 	b := shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt)
 	if abs(b.Y-frame.ContentTopY) <= frame.TopTolerance {
+		// The zone starts on the deck's line. A block the engine places (no
+		// authored bounds) may still sit lower in a tall zone, as on a page
+		// that sets its title in a rail: inside the zone is on the grid.
+		if slide.ShapeGrid == nil || slide.ShapeGrid.Bounds == nil {
+			own.ZoneTopY = b.Y
+		}
 		return
 	}
 	own.ContentTopY, own.ZoneTopY, own.LeftX = b.Y, b.Y, b.X
