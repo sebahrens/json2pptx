@@ -738,6 +738,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 				return nil, cliSlideErrorAt(slidepath.ContentIndex(slideNum-1, j), "slide %d, content %d: bullets resolved to %T, want []string", slideNum, j+1, resolved)
 			}
 			item.Value = bullets
+			item.Plain = ci.PlainList
 			// A comparison slide's columns open with the option names: render
 			// them as bold column headers (go-slide-creator-gndpw).
 			item.ColumnHeader = slideType == types.SlideTypeComparison
@@ -753,6 +754,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 				Bullets:      input.Bullets,
 				TrailingBody: input.TrailingBody,
 				InheritLead:  input.InheritLead,
+				Plain:        input.Plain,
 			}
 
 		case "body_and_lead":

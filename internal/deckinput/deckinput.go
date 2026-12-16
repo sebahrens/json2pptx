@@ -454,6 +454,10 @@ type ContentInput struct {
 	// Unset keeps the template's own spacing.
 	ParagraphSpace *float64 `json:"paragraph_space,omitempty"`
 
+	// PlainList writes a bullets item with no glyph and no hanging indent (a
+	// slot list marked plain: true). Never read from JSON.
+	PlainList bool `json:"-"`
+
 	// VerticalAlign anchors a text-based item's text in its placeholder: "top",
 	// "center" or "bottom". Unset keeps the template's own anchor; it is the
 	// edit SPARSE_PLACEHOLDER offers for a short list in a tall body.
@@ -609,6 +613,9 @@ type BodyAndBulletsInput struct {
 	// draws none: set where a slot or kind fills a template's placeholder, as a
 	// plain string slot would. Never read from JSON.
 	InheritLead bool `json:"-"`
+	// Plain writes the bullets with no glyph and no hanging indent (a slot
+	// list the author marked plain: true). Never read from JSON.
+	Plain bool `json:"-"`
 }
 
 // BodyAndLeadInput maps to generator.BodyAndLeadContent.

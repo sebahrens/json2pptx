@@ -26,6 +26,7 @@ const (
 	SlotText    = "text"
 	SlotBullets = "bullets"
 	// SlotLeadBullets is {lead, bullets}: a lead paragraph over a list, in one box.
+	// Either object form takes plain: true (no glyphs, no hanging indent).
 	SlotLeadBullets = "lead_bullets"
 	SlotImage       = "image"
 	SlotChart       = "chart"
@@ -101,6 +102,18 @@ func slotBulletLines(v any) []string {
 	return out
 }
 
+func isList(v any) bool {
+	_, ok := v.([]any)
+	return ok
+}
+
+// slotPlain reports whether a list slot says plain: true: the lines are
+// written with no glyph and no hanging indent (go-slide-creator-woreu).
+func slotPlain(m map[string]any) bool {
+	b, _ := m["plain"].(bool)
+	return b
+}
+
 func slotObjectKind(m map[string]any) string {
 	_, headers := m["headers"]
 	_, rows := m["rows"]
@@ -110,6 +123,9 @@ func slotObjectKind(m map[string]any) string {
 	switch {
 	case lead && bullets:
 		return SlotLeadBullets
+	case bullets && !lead && isList(m["bullets"]):
+		// {bullets, plain}: a list that can say plain: true.
+		return SlotBullets
 	case headers || rows:
 		return SlotTable
 	case data && strField(m, "type") != "":
@@ -226,6 +242,13 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 		text, _ := scalarText(v)
 		return textContent(id, text), "text_value", text != ""
 	case SlotBullets:
+		m, isObj := v.(map[string]any)
+		if isObj {
+			list := slotBulletLines(m["bullets"])
+			c := bulletsContent(id, list)
+			c.PlainList = slotPlain(m)
+			return c, "bullets_value", len(list) > 0
+		}
 		list := slotBulletLines(v)
 		return bulletsContent(id, list), "bullets_value", len(list) > 0
 	case SlotLeadBullets:
@@ -234,6 +257,7 @@ func slotContent(id string, v any) (c deckinput.ContentInput, field string, ok b
 		lead := strField(m, "lead")
 		c := bodyAndBulletsContent(id, lead, list)
 		c.BodyAndBulletsValue.InheritLead = true
+		c.BodyAndBulletsValue.Plain = slotPlain(m)
 		return c, "body_and_bullets_value", lead != "" || len(list) > 0
 	case SlotImage:
 		m, _ := v.(map[string]any)
