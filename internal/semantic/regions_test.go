@@ -208,7 +208,6 @@ func TestValidateRegions_ChildPaths(t *testing.T) {
 		}, diagnostics.CodeSemanticDensity, "slides[0].regions[2].milestones"},
 		{"unknown region kind", func(b map[string]any) { region(b, 1)["kind"] = "gauge" }, diagnostics.CodeSemanticUnknownKind, "slides[0].regions[1].kind"},
 		{"size out of range", func(b map[string]any) { region(b, 0)["size_pct"] = 90 }, diagnostics.CodeSemanticDensity, "slides[0].regions[0].size_pct"},
-		{"stack shares do not sum", func(b map[string]any) { region(b, 2)["size_pct"] = 70 }, diagnostics.CodeSemanticDensity, "slides[0].regions"},
 		{"main arrangement needs two or three", func(b map[string]any) { b["regions"] = b["regions"].([]any)[:1] }, diagnostics.CodeSemanticDensity, "slides[0].regions"},
 		{"unknown arrangement", func(b map[string]any) { b["arrangement"] = "grid" }, diagnostics.CodeSemanticFieldType, "slides[0].arrangement"},
 		{"unknown slide field", func(b map[string]any) { b["compose"] = map[string]any{} }, diagnostics.CodeSemanticUnknownField, "slides[0].compose"},

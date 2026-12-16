@@ -2,8 +2,29 @@ package slides
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 )
+
+// Authored shares are preferences: inconsistent ones are scaled, not refused
+// (go-slide-creator-wod11).
+func TestResolveShares_RecoversInconsistentShares(t *testing.T) {
+	sum := func(v []float64) float64 {
+		s := 0.0
+		for _, x := range v {
+			s += x
+		}
+		return s
+	}
+	got, err := ResolveShares([]float64{30, 26, 20}, nil)
+	if err != nil || math.Abs(sum(got)-100) > 0.1 {
+		t.Fatalf("76 total: %v %v", got, err)
+	}
+	got, err = ResolveShares([]float64{80, 80, 0}, nil)
+	if err != nil || math.Abs(sum(got)-100) > 0.1 || got[2] < RegionMinSizePct {
+		t.Fatalf("over-full with one unset: %v %v", got, err)
+	}
+}
 
 func regionsBody(t *testing.T, raw string) map[string]any {
 	t.Helper()

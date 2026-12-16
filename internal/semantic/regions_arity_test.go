@@ -55,11 +55,34 @@ func TestValidateRegions_ArityAndShareMessagesGuide(t *testing.T) {
 	if m := msgAt(body); !strings.Contains(m, "columns") || !strings.Contains(m, "size_pct") || !strings.Contains(m, "exactly 4") {
 		t.Fatalf("two regions in a four-region arrangement should point to columns + size_pct: %q", m)
 	}
-	body = chartStatTimeline()
-	region(body, 1)["size_pct"] = 40
-	region(body, 2)["size_pct"] = 40
-	m := msgAt(body)
-	if !strings.Contains(m, "regions[1..]") || !strings.Contains(m, "regions[0]") {
-		t.Fatalf("a stack sum message must say which regions it counts: %q", m)
+}
+
+// Authored shares are preferences (go-slide-creator-wod11): a stack that does
+// not sum to 100, or set shares that leave an unset region too little, are
+// scaled rather than refused, and the slide still compiles.
+func TestValidateRegions_InconsistentSharesRecover(t *testing.T) {
+	for name, edit := range map[string]func(map[string]any){
+		"stack sums to 80": func(b map[string]any) {
+			region(b, 1)["size_pct"] = 40
+			region(b, 2)["size_pct"] = 40
+		},
+		"stack leaves 5": func(b map[string]any) {
+			region(b, 1)["size_pct"] = 80
+			delete(region(b, 2), "size_pct")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			body := chartStatTimeline()
+			edit(body)
+			spec := regionsSpec(body)
+			for _, d := range Validate(spec, StrictnessWarn) {
+				if d.Path == "slides[0].regions" && d.Severity == diagnostics.SeverityError {
+					t.Fatalf("inconsistent shares must recover: %v", d)
+				}
+			}
+			if _, _, err := Compile(spec, CompileOptions{}); err != nil {
+				t.Fatalf("compile: %v", err)
+			}
+		})
 	}
 }

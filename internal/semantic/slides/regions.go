@@ -257,9 +257,11 @@ func regionTextLongestLine(r map[string]any) int {
 }
 
 // ResolveShares fills unset shares (0) with what the set ones leave, split in
-// proportion to weights (nil: equally), so the group sums to 100. It reports
-// an error when an unset share would fall under RegionMinSizePct or, with
-// every share set, the shares do not sum to 100 (±1 for rounding).
+// proportion to weights (nil: equally), so the group sums to 100. Authored
+// shares are preferences: shares that do not sum to 100 are scaled to it, and
+// set shares that leave an unset region under RegionMinSizePct are scaled down
+// to make room (go-slide-creator-wod11). It errors only when the unset regions
+// cannot each hold RegionMinSizePct.
 func ResolveShares(shares, weights []float64) ([]float64, error) {
 	out := append([]float64(nil), shares...)
 	sum, unsetWeight := 0.0, 0.0
@@ -278,11 +280,38 @@ func ResolveShares(shares, weights []float64) ([]float64, error) {
 	}
 	if unsetWeight == 0 {
 		if math.Abs(sum-100) > 1 {
-			return nil, fmt.Errorf("the size_pct values sum to %g; they must sum to 100", sum)
+			// An authored share is a preference: shares that do not sum to
+			// 100 are scaled to it, each kept inside its bounds
+			// (go-slide-creator-wod11).
+			return normaliseShares(out), nil
 		}
 		return out, nil
 	}
 	rest := 100 - sum
+	unsetCount := 0
+	for i := range out {
+		if out[i] <= 0 {
+			unsetCount++
+		}
+	}
+	if rest < float64(unsetCount)*RegionMinSizePct {
+		// The set shares leave the unset regions less than a readable
+		// share: scale the set ones down to make room for them.
+		keep := 100 - float64(unsetCount)*RegionMinSizePct*1.5
+		if keep <= 0 || sum <= 0 {
+			return nil, fmt.Errorf("%d regions without a size_pct cannot each hold %d%%", unsetCount, RegionMinSizePct)
+		}
+		for i := range out {
+			if out[i] > 0 {
+				out[i] = math.Round(math.Max(out[i]*keep/sum, RegionMinSizePct)*100) / 100
+			}
+		}
+		sum = 0
+		for _, v := range out {
+			sum += v
+		}
+		rest = 100 - sum
+	}
 	for i := range out {
 		if out[i] > 0 {
 			continue
@@ -293,6 +322,28 @@ func ResolveShares(shares, weights []float64) ([]float64, error) {
 		}
 	}
 	return out, nil
+}
+
+// normaliseShares scales fully authored shares to sum to 100 and keeps each
+// inside RegionMinSizePct..RegionMaxSizePct.
+func normaliseShares(shares []float64) []float64 {
+	out := append([]float64(nil), shares...)
+	for range 4 {
+		sum := 0.0
+		for _, v := range out {
+			sum += v
+		}
+		if sum <= 0 {
+			return out
+		}
+		for i := range out {
+			out[i] = math.Min(math.Max(out[i]*100/sum, RegionMinSizePct), RegionMaxSizePct)
+		}
+	}
+	for i := range out {
+		out[i] = math.Round(out[i]*100) / 100
+	}
+	return out
 }
 
 // regionMinHeightPct is the least share of a vertical group — the rows of a
@@ -366,7 +417,15 @@ func regionMinHeightPct(r map[string]any, chartFloor bool) float64 {
 // adds a header line, and a region heading costs a chart 15% rather than 10%.
 // Other charts keep the 30% they read in.
 func regionChartMinPct(r map[string]any) float64 {
-	chart := chartSpec(r)
+	return RegionChartSpecMinPct(chartSpec(r), RegionHeading(r) != "")
+}
+
+// RegionChartSpecMinPct is regionChartMinPct for a chart already in a grid
+// cell: the share of the 215pt reference area (RegionReferenceFramePt) its plot
+// reads in, with the heading's extra cost when the region has one. The engine
+// converts it to points to give a chart in a short body its height first
+// (go-slide-creator-vbs4p).
+func RegionChartSpecMinPct(chart *types.DiagramSpec, headed bool) float64 {
 	if chart == nil {
 		return 30
 	}
@@ -394,7 +453,7 @@ func regionChartMinPct(r map[string]any) float64 {
 	if chart.Title != "" {
 		pct += 10
 	}
-	if RegionHeading(r) != "" {
+	if headed {
 		// On top of the 10% every heading adds: the measured cost of a
 		// heading over a chart on the shortest area is 15%.
 		pct += 5
@@ -408,6 +467,9 @@ func regionChartMinPct(r map[string]any) float64 {
 const (
 	regionBarPitchPt = 16.0
 	regionBarAreaPt  = 215.0
+	// RegionReferenceFramePt is the content-area height the percentage
+	// minimums are measured on.
+	RegionReferenceFramePt = regionBarAreaPt
 )
 
 // regionBarCategoriesPct is the share a horizontal bar chart needs for its
