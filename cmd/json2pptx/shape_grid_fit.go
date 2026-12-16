@@ -34,16 +34,49 @@ type fitKid struct {
 
 // resolveFittedShapeGrid resolves the slide block p (already resolved to
 // result) with every nested grid, fits the tree, and writes it.
-func resolveFittedShapeGrid(p *preparedGrid, result *shapegrid.ResolveResult, alloc *pptx.ShapeIDAllocator, slideWidth, slideHeight int64) (*ShapeGridResult, error) {
+//
+// The second result is false when the pass declined the tree (nothing above
+// the as-resolved sizes fits): nothing is written then and the caller resolves
+// the grid as the per-grid mechanisms leave it.
+func resolveFittedShapeGrid(p *preparedGrid, result *shapegrid.ResolveResult, alloc *pptx.ShapeIDAllocator, slideWidth, slideHeight int64) (*ShapeGridResult, bool, error) {
 	p.fillImages(result)
 	root := &fitPlan{prep: p, result: result, authored: authoredCellPaths(p.input, p.slideIdx())}
 	if err := root.resolveKids(slideWidth, slideHeight); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	node := root.fitNode()
-	gridgeom.RunFitTree(node, p.grid.Bounds)
+	if !gridgeom.RunFitTree(node, p.grid.Bounds).Accepted {
+		return nil, false, nil
+	}
+	// The pass owns the slide only where it beats the per-grid mechanisms.
+	legacy, err := legacyFitNode(p, slideWidth, slideHeight)
+	if err != nil {
+		return nil, false, err
+	}
+	if !shapegrid.FitBeatsLegacy(node, legacy, p.grid.Bounds.CY) {
+		return nil, false, nil
+	}
 	root.adopt(node)
-	return root.emit(alloc)
+	out, err := root.emit(alloc)
+	return out, err == nil, err
+}
+
+// legacyFitNode is the tree of p resolved with the fit pass off: the root by the
+// per-grid mechanisms and its nested grids in the cells that gives them.
+func legacyFitNode(p *preparedGrid, slideWidth, slideHeight int64) (*shapegrid.FitNode, error) {
+	g := *p.grid
+	g.FitTree = false
+	result, err := shapegrid.Resolve(&g, pptx.NewShapeIDAllocator(nil))
+	if err != nil || result == nil {
+		return nil, err
+	}
+	lp := *p
+	lp.grid = &g
+	plan := &fitPlan{prep: &lp, result: result, authored: authoredCellPaths(p.input, p.slideIdx())}
+	if err := plan.resolveKids(slideWidth, slideHeight); err != nil {
+		return nil, err
+	}
+	return plan.fitNode(), nil
 }
 
 // resolveKids resolves the grids nested in the plan's sub-grid cells, under

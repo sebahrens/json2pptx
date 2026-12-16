@@ -211,7 +211,13 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		// The budgets read the grid as the fit pass leaves it, as generation
 		// writes it.
 		peers := shapegrid.MergePeerScopes(sgGrid.Peers, nestedPeerScope(grid, result.Cells, ctx.SlideWidth, ctx.SlideHeight))
-		gridgeom.FitStructural(grid, sgGrid, result, peers, ctx.SlideWidth, ctx.SlideHeight)
+		if !gridgeom.FitStructural(grid, sgGrid, result, peers, ctx.SlideWidth, ctx.SlideHeight) {
+			// Declined: generation falls back to the per-grid mechanisms.
+			sgGrid.FitTree = false
+			if legacy, err := shapegrid.Resolve(sgGrid, pptx.NewShapeIDAllocator(nil)); err == nil && legacy != nil {
+				result = legacy
+			}
+		}
 	}
 	return result, bounds
 }

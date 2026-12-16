@@ -50,6 +50,8 @@ func compactGrid() *jsonschema.ShapeGridInput {
 }
 
 func TestReleasePeerPinsOnlyUnderFitTree(t *testing.T) {
+	deferToFit = true
+	t.Cleanup(func() { deferToFit = false })
 	g := compactGrid()
 	ReleasePeerPins(ExpandContext{}, "exec-summary", g)
 	if g.Rows[0].Cells[0].Shape.TypeScale != "compact" {
@@ -95,6 +97,8 @@ func TestPinAuthoredSizes(t *testing.T) {
 }
 
 func TestFitTreeKeepsStylishTilesContentSized(t *testing.T) {
+	deferToFit = true
+	t.Cleanup(func() { deferToFit = false })
 	// A sparse-but-real set whose tile the grown path takes toward the area.
 	vals := StylishPanelsValues{
 		{Title: "Pricing", Body: []string{"+EUR 14m from list-price reset across the five largest regions", "3 of 5 regions repriced in 2027 with a floor", "Contract renewals reset on the new list"}},

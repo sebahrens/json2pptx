@@ -105,7 +105,9 @@ func TestGeneratePatternUsesTemplateContentHeight(t *testing.T) {
 		t.Fatal("preflight did not expand KPI pattern")
 	}
 	preflightHeight := preflight.Slides[0].ShapeGrid.Rows[0].MaxHeight
-	if diff := float64(maxHeight)/12700 - preflightHeight; diff < -1 || diff > 1 {
+	// The fit pass scales type and geometry together, so the row may be taller
+	// than the pattern's authored cap, never shorter and never past 1.5x.
+	if gen := float64(maxHeight) / 12700; gen < preflightHeight-1 || gen > 1.5*preflightHeight {
 		t.Errorf("preflight KPI height %.1fpt disagrees with generated shape %.1fpt", preflightHeight, float64(maxHeight)/12700)
 	}
 	// Content-sized (go-slide-creator-wntyw): a value + caption card hugs

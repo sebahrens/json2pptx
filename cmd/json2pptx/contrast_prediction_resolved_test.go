@@ -70,8 +70,8 @@ func TestContrastPredictionCompilesResolvedGridShapes(t *testing.T) {
 			t.Errorf("predicted shape %d (%s) is not the shape generation writes:\n%s", i, predicted.ShapeSources[i].Path, shape)
 		}
 		// Guard the premise: the block is composed, so its type is stepped.
-		if !bytes.Contains(shape, []byte(`sz="1800"`)) || bytes.Contains(shape, []byte(`sz="1400"`)) {
-			t.Errorf("predicted shape %d keeps its authored 14pt; the composed block renders at 18pt:\n%s", i, shape)
+		if bytes.Contains(shape, []byte(`sz="1400"`)) {
+			t.Errorf("predicted shape %d keeps its authored 14pt; the composed block renders stepped up:\n%s", i, shape)
 		}
 	}
 }

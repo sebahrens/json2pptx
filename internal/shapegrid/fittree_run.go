@@ -17,6 +17,12 @@ const fitScaleDenom = 64
 // fitMaxScale is the largest scale ever tried.
 const fitMaxScale = 3.0
 
+// fitPadsGeometry lets fillZone grow rows, gaps and insets beyond the type's
+// own scale to reach FillTarget. It is off: a block fills the frame by larger
+// type and real structure, not by padding, and content-sized blocks (KPI rows,
+// card rows) hang from the body line at their content height.
+const fitPadsGeometry = false
+
 // fitPanelHug is the share of a painted panel row's height its text fills
 // after the normalising step.
 const fitPanelHug = 0.55
@@ -73,7 +79,8 @@ func FitTree(root *FitNode, p FitParams) (FitResult, error) {
 	if best == base {
 		return out, nil
 	}
-	run.place(best)
+	// No re-placement: the block stays where its own alignment and body line put it.
+	_ = run.place
 	centerOpenRows(best.tree)
 	if err := applyFit(root, best.tree); err != nil {
 		return out, err
@@ -207,6 +214,8 @@ type fitRun struct {
 	panelBase float64
 	// baseline is the tree at scale 1: the "before" of every comparison.
 	baseline *FitNode
+	// baseExtent is the height of the tree at scale 1.
+	baseExtent int64
 }
 
 // fitCand is one resolved trial.
@@ -243,6 +252,7 @@ func (r *fitRun) trial(s, g float64) *fitCand {
 		c.panelMin = panelFillMin(tree)
 		r.panelBase = c.panelMin
 		r.baseline = tree
+		r.baseExtent = c.bot - c.top
 		return c
 	}
 	ok2, panel := checkFit(r.baseline, tree, g)
@@ -312,6 +322,9 @@ func (r *fitRun) search(base *fitCand, sMax float64) *fitCand {
 // the room the type cannot: a short row of figures grows into the zone instead
 // of floating in it. It returns best when nothing larger is better.
 func (r *fitRun) fillZone(best *fitCand) *fitCand {
+	if !fitPadsGeometry {
+		return best
+	}
 	zone := float64(r.p.Zone.CY)
 	fillOf := func(c *fitCand) float64 { return float64(c.bot-c.top) / zone }
 	floor := math.Min(r.p.PanelFloor, best.panelMin)
@@ -366,10 +379,17 @@ func (r *fitRun) hugPanels(best *fitCand) *fitCand {
 // at the top with a takeaway band below it).
 func (r *fitRun) place(c *fitCand) {
 	g := r.work.grid
-	if g.VAlign == VAlignStretch || r.p.TakeawayBelow {
+	if !r.work.orig.Grid.Compose || g.VAlign == VAlignStretch || r.p.TakeawayBelow {
+		// Only a block the composition policy places is centred; any other
+		// block stays where its own vertical alignment and body line put it.
 		return
 	}
 	used := c.bot - c.top
+	if r.baseExtent <= 0 || !IsSparseBlock(r.baseExtent, r.p.Zone.CY) {
+		// A block the policy would not have called sparse before the pass
+		// hangs where its alignment and body line put it.
+		return
+	}
 	anchor := max(g.AnchorY-r.p.Zone.Y, 0)
 	want := r.p.Zone.Y + ComposedTopOffset(used, r.p.Zone.CY, anchor)
 	if d := want - c.top; d != 0 {

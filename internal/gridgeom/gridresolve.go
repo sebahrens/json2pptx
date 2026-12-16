@@ -124,17 +124,34 @@ func ResolveGridForStructural(grid *jsonschema.ShapeGridInput, overrideBounds *p
 			return res
 		}
 	}
-	sgGrid, result := resolveStructural(grid, overrideBounds, zone, slideWidth, slideHeight, peers...)
-	if result != nil && sgGrid.FitTree {
-		FitStructural(grid, sgGrid, result, result.SubGridPeers, slideWidth, slideHeight)
+	// A slide block is read by a dozen preflight collectors in turn, and the
+	// fit pass is the dearest part of reading it: the fitted result is kept
+	// per grid content.
+	memo := zone != nil && len(peers) == 0 && FitTreeForced()
+	var key string
+	if memo {
+		if key = fittedBlockKey(grid, overrideBounds, zone, slideWidth, slideHeight); key != "" {
+			if res, ok := fittedBlockGet(key); ok {
+				return res
+			}
+		}
+	}
+	sgGrid, result := resolveStructural(grid, overrideBounds, zone, slideWidth, slideHeight, FitTreeForced(), peers...)
+	if result != nil && sgGrid.FitTree && !FitStructural(grid, sgGrid, result, result.SubGridPeers, slideWidth, slideHeight) {
+		// The fit pass declined: the grid is read as the per-grid
+		// mechanisms leave it, as generation writes it.
+		_, result = resolveStructural(grid, overrideBounds, zone, slideWidth, slideHeight, false, peers...)
+	}
+	if memo && key != "" && result != nil {
+		fittedBlockPut(key, result)
 	}
 	return result
 }
 
 // resolveStructural is ResolveGridForStructural's resolution: the grid it ran
 // on and the result, both nil when the DTO does not make a valid grid.
-func resolveStructural(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, peers ...*shapegrid.PeerScope) (*shapegrid.Grid, *shapegrid.ResolveResult) {
-	sgGrid := StructuralGrid(grid, overrideBounds, zone, slideWidth, slideHeight)
+func resolveStructural(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, fit bool, peers ...*shapegrid.PeerScope) (*shapegrid.Grid, *shapegrid.ResolveResult) {
+	sgGrid := structuralGrid(grid, overrideBounds, zone, slideWidth, slideHeight, fit)
 	if sgGrid == nil {
 		return nil, nil
 	}
@@ -153,6 +170,12 @@ func resolveStructural(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.Rec
 // StructuralGrid builds the shapegrid.Grid ResolveGridForStructural resolves,
 // or nil when the DTO does not make a valid grid.
 func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64) *shapegrid.Grid {
+	return structuralGrid(grid, overrideBounds, zone, slideWidth, slideHeight, FitTreeForced())
+}
+
+// structuralGrid is StructuralGrid with the fit pass stated: fit false builds
+// the grid the per-grid mechanisms resolve (the fallback of a declined pass).
+func structuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, fit bool) *shapegrid.Grid {
 	if zone != nil {
 		grid = grid.WithBodyPt(zone.BodyPt) // on a copy: the caller's grid stays as parsed
 	}
@@ -202,7 +225,7 @@ func StructuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		sgGrid.ComposeBand = ScalesToBand(grid)
 		sgGrid.ComposeBandSquare = sgGrid.ComposeBand && BandScalesToSquare(grid)
 		sgGrid.ComposeZoom = ZoomsSlideBlock(grid)
-		sgGrid.FitTree = FitTreeForced()
+		sgGrid.FitTree = fit
 		sgGrid.TakeawayBelow = zone.TakeawayBelow
 	}
 	sgGrid.FitPolicy = FitPolicyOfInput(grid)

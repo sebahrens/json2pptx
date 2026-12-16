@@ -247,15 +247,30 @@ func resolveShapeGridAs(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, ove
 	}
 
 	// Resolve grid into cells with absolute coordinates
+	saved := *alloc
 	result, err := shapegrid.Resolve(p.grid, alloc)
 	if err != nil {
 		return nil, err
 	}
 
 	// A slide block under the post-layout fit pass is resolved together with
-	// its nested grids, fitted as one tree, and only then written.
+	// its nested grids, fitted as one tree, and only then written. A tree the
+	// pass declines is resolved again by the per-grid mechanisms.
 	if p.grid.FitTree {
-		return resolveFittedShapeGrid(p, result, alloc, slideWidth, slideHeight)
+		out, fitted, err := resolveFittedShapeGrid(p, result, alloc, slideWidth, slideHeight)
+		if fitted || err != nil {
+			return out, err
+		}
+		*alloc = saved
+		// A fresh grid: the declined attempt may have written into the shared
+		// cell specs.
+		if p, err = prepareShapeGrid(input, overrideBounds, zone, slideWidth, slideHeight, diagCtx, slideBlock, peers...); p == nil || err != nil {
+			return nil, err
+		}
+		p.grid.FitTree = false
+		if result, err = shapegrid.Resolve(p.grid, alloc); err != nil {
+			return nil, err
+		}
 	}
 
 	out, authored, err := p.emit(result, alloc)

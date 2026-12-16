@@ -1,0 +1,148 @@
+package shapegrid
+
+import (
+	"math"
+	"sort"
+	"strings"
+)
+
+// fitTypeStats are the text a resolved tree sets: the character-weighted
+// median and the least rendered size, in points, over every shape's runs.
+type fitTypeStats struct {
+	median, least float64
+}
+
+// treeTypeStats reads the sizes of the text of every cell of the tree (a cell
+// that hosts a nested grid counts through that grid). Text it cannot read is
+// skipped; a tree with no text has median 0.
+func treeTypeStats(n *FitNode) fitTypeStats {
+	type sized struct {
+		pt    float64
+		chars int
+	}
+	var all []sized
+	var walk func(n *FitNode)
+	walk = func(n *FitNode) {
+		for i, c := range n.Res.Cells {
+			if _, nested := n.Children[i]; nested || c.Layer || c.Kind != CellKindShape || c.ShapeSpec == nil || !hasNonEmptyText(c.ShapeSpec.Text) {
+				continue
+			}
+			tb, err := ResolveTextInput(c.ShapeSpec.Text)
+			if err != nil || tb == nil {
+				continue
+			}
+			for _, p := range tb.Paragraphs {
+				for _, r := range p.Runs {
+					if k := len([]rune(strings.TrimSpace(r.Text))); k > 0 && r.FontSize > 0 {
+						all = append(all, sized{float64(r.FontSize) / 100, k})
+					}
+				}
+			}
+		}
+		for _, i := range sortedChildKeys(n.Children) {
+			walk(n.Children[i])
+		}
+	}
+	walk(n)
+	if len(all) == 0 {
+		return fitTypeStats{}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].pt < all[j].pt })
+	total := 0
+	for _, s := range all {
+		total += s.chars
+	}
+	st := fitTypeStats{least: all[0].pt}
+	acc := 0
+	for _, s := range all {
+		acc += s.chars
+		if 2*acc >= total {
+			st.median = s.pt
+			break
+		}
+	}
+	return st
+}
+
+// FitBeatsLegacy reports whether the fitted tree is at least as good as legacy,
+// the same grid resolved by the per-grid mechanisms (compose, zoom, per-cell
+// growth) with the fit pass off, in a zone of the given height. The pass owns
+// a slide only where it sets larger body type than the per-grid mechanisms did
+// without leaving more of the zone empty, or fills the zone as well at the same
+// type; where it would set smaller type, or leave the slide emptier, the
+// legacy result stands.
+func FitBeatsLegacy(fit, legacy *FitNode, zoneCY int64) bool {
+	if fit == nil || fit.Res == nil {
+		return false
+	}
+	if legacy == nil || legacy.Res == nil || zoneCY <= 0 {
+		return true
+	}
+	// No cell may be left tighter than the per-grid result left it: text that
+	// the writer would have to shrink below the readable floor is refused.
+	if !sameShape(legacy, fit) {
+		return false
+	}
+	if ok, _ := checkFit(legacy, fit, 1); !ok {
+		return false
+	}
+	// And no text may be set smaller than the per-grid mechanisms set it.
+	smaller, larger := false, false
+	// Peers the per-grid mechanisms set at one size stay at one size.
+	seen := map[float64]float64{}
+	walkFit(legacy, fit, func(l, f ResolvedCell) {
+		if l.ShapeSpec != nil && f.ShapeSpec != nil && cellMaxPt(l) > 0 {
+			if prev, ok := seen[cellMaxPt(l)]; ok && math.Abs(prev-cellMaxPt(f)) > 0.01 {
+				smaller = true
+			}
+			seen[cellMaxPt(l)] = cellMaxPt(f)
+		}
+		if l.ShapeSpec != nil && f.ShapeSpec != nil && cellMaxPt(f) > cellMaxPt(l)+0.01 {
+			larger = true
+		}
+		if l.ShapeSpec != nil && f.ShapeSpec != nil && cellMaxPt(f) < cellMaxPt(l)-0.01 {
+			smaller = true
+		}
+		// A size off the whole points is a shrink, not a step of the type
+		// scale: the writer would read it as a squeezed larger size.
+		if fm := cellMaxPt(f); fm != math.Round(fm) && cellMaxPt(l) == math.Round(cellMaxPt(l)) {
+			smaller = true
+		}
+	})
+	if smaller || !larger {
+		// The pass earns a slide by setting some text larger; geometry alone
+		// is padding, and boxes a point shorter only squeeze the text.
+		return false
+	}
+	fs, ls := treeTypeStats(fit), treeTypeStats(legacy)
+	if fs.median < ls.median-0.01 || fs.least < math.Min(ls.least, 12)-0.01 {
+		return false
+	}
+	fillOf := func(n *FitNode) float64 {
+		top, bottom, ok := treeExtent(n)
+		if !ok {
+			return 0
+		}
+		return float64(bottom-top) / float64(zoneCY)
+	}
+	ff, lf := fillOf(fit), fillOf(legacy)
+	return ff >= lf-0.03 || fs.median >= 1.15*ls.median
+}
+
+// cellMaxPt is the largest run size of the cell's shape text (0 when none).
+func cellMaxPt(c ResolvedCell) float64 {
+	if c.ShapeSpec == nil || !hasNonEmptyText(c.ShapeSpec.Text) {
+		return 0
+	}
+	tb, err := ResolveTextInput(c.ShapeSpec.Text)
+	if err != nil || tb == nil {
+		return 0
+	}
+	best := 0.0
+	for _, p := range tb.Paragraphs {
+		for _, r := range p.Runs {
+			best = math.Max(best, float64(r.FontSize)/100)
+		}
+	}
+	return best
+}
