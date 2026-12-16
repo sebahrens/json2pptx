@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
@@ -503,6 +504,9 @@ func CompileProcess(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		return compileStepBulletsFallback(in)
 	}
 	steps := ProcessStepDetails(in.Body)
+	if row := processIconRow(steps); row != nil && in.Override.Pattern == "" {
+		return compileIconRow(in, row, "steps", "process")
+	}
 	pattern := ProcessPattern(in.Body)
 	if in.Override.Pattern != "" && ProcessCompositionProblem(in.Body, in.Override.Pattern) == "" {
 		pattern = in.Override.Pattern
@@ -567,6 +571,9 @@ func ProcessCompositionProblem(body map[string]any, pattern string) string {
 // rows, the flow diagram, a swimlane, or bullets. validate reports it
 // (go-slide-creator-b0nc2).
 func ProcessShape(slide *deckinput.SlideInput) string {
+	if slide != nil && slide.ShapeGrid != nil && slide.ShapeGrid.Source == jsonschema.CompilerSourcePrefix+"process" {
+		return "picture row"
+	}
 	if slide == nil || slide.Pattern == nil {
 		return "bullets"
 	}
@@ -738,7 +745,8 @@ type processStepDetail struct {
 	Label       string
 	Description string
 	Type        string
-	Lane        string // the actor who performs the step, when the process has lanes
+	Lane        string          // the actor who performs the step, when the process has lanes
+	Image       *imageCaseImage // the step's own picture (go-slide-creator-gusih)
 }
 
 // stepText is the step's label with its description appended.
@@ -794,7 +802,7 @@ func ProcessStepDetails(body map[string]any) []processStepDetail {
 			if description == label {
 				description = ""
 			}
-			steps = append(steps, processStepDetail{Label: label, Description: description, Type: strField(t, "type"), Lane: strings.TrimSpace(firstNonEmpty(strField(t, "lane"), strField(t, "actor")))})
+			steps = append(steps, processStepDetail{Label: label, Description: description, Type: strField(t, "type"), Lane: strings.TrimSpace(firstNonEmpty(strField(t, "lane"), strField(t, "actor"))), Image: imageCaseImageFrom(t)})
 		}
 	}
 	return steps

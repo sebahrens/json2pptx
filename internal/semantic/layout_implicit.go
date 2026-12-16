@@ -59,7 +59,9 @@ var implicitKinds = map[string]bool{
 // implicitShape counts the content placeholders of one layout.
 type implicitShape struct {
 	title, image, chart, table int
-	bodies                     []types.PlaceholderInfo
+	// images are the picture placeholders, as the layout lists them.
+	images []types.PlaceholderInfo
+	bodies []types.PlaceholderInfo
 	// bodiesInLayoutOrder is bodies as the layout lists them (the designer's
 	// own slot order), before bodies is sorted by placeholder index.
 	bodiesInLayoutOrder []types.PlaceholderInfo
@@ -100,6 +102,7 @@ func shapeOf(lm *types.LayoutMetadata) implicitShape {
 			s.title++
 		case ph.Type == types.PlaceholderImage || ph.Role == types.PlaceholderRoleImage:
 			s.image++
+			s.images = append(s.images, ph)
 		case ph.Type == types.PlaceholderChart || ph.Role == types.PlaceholderRoleChart:
 			s.chart++
 		case ph.Type == types.PlaceholderTable:
@@ -527,7 +530,7 @@ func implicitTaggedBindings(lm *types.LayoutMetadata, s implicitShape) []kindBin
 	case isBigNumberShape(lm, s, 2, 3):
 		out = append(out, kindBinding{"stat", layoutOf(statPairs(s.bodies)...)})
 	case isBigNumberShape(lm, s, 4, len(s.bodies)):
-		if kb, ok := kpiSnapshotBinding(s.bodies, layoutOf); ok {
+		if kb, ok := kpiSnapshotBinding(s.bodies, s.images, layoutOf); ok {
 			out = append(out, kb)
 		}
 	}
@@ -554,13 +557,19 @@ func isBigNumberShape(lm *types.LayoutMetadata, s implicitShape, lo, hi int) boo
 // kpiSnapshotBinding reads the KPI figures from geometry (a heading, value,
 // label and description per column, plus a strip); a plain even count falls
 // back to value and label pairs in placeholder order.
-func kpiSnapshotBinding(bodies []types.PlaceholderInfo, layoutOf func(...[2]any) slides.KindLayout) (kindBinding, bool) {
+func kpiSnapshotBinding(bodies, images []types.PlaceholderInfo, layoutOf func(...[2]any) slides.KindLayout) (kindBinding, bool) {
 	pairs := geometricKPIPairs(bodies)
 	if pairs == nil && len(bodies)%2 == 0 {
 		pairs = kpiPairs(bodies)
 	}
 	if pairs == nil {
 		return kindBinding{}, false
+	}
+	// One picture per figure takes the KPI's own image (go-slide-creator-gusih).
+	if n := len(slotsWithSuffix(pairs, ".value")); n >= 2 && len(images) == n {
+		for i, pic := range sortedByXThenY(images) {
+			pairs = append(pairs, [2]any{"kpi_" + strconv.Itoa(i+1) + ".image", pic})
+		}
 	}
 	l := layoutOf(pairs...)
 	// A column's description body left empty leaves it half empty.

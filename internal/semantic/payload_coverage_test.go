@@ -358,6 +358,16 @@ var payloadFieldCoverage = map[SlideKind]map[string]fieldProbe{
 			return b
 		}, rendered: true},
 	},
+	KindPanelBars: {
+		"categories": {inject: func(s string) map[string]any { b := covPanelBars(); b["categories"].([]any)[0] = s; return b }, rendered: true},
+		"panels": {inject: func(s string) map[string]any {
+			b := covPanelBars()
+			b["panels"].([]any)[0].(map[string]any)["title"] = s
+			return b
+		}, rendered: true},
+		"title":    {inject: func(s string) map[string]any { b := covPanelBars(); b["title"] = s; return b }, rendered: true},
+		"takeaway": {inject: func(s string) map[string]any { b := covPanelBars(); b["takeaway"] = s; return b }, rendered: true},
+	},
 	KindOrg: {
 		"nodes": {inject: func(s string) map[string]any {
 			b := orgCoverageBody()
@@ -867,4 +877,15 @@ func covPhotoGrid(first map[string]any) map[string]any {
 		a[k] = v
 	}
 	return map[string]any{"items": []any{a, map[string]any{"image": "/tmp/b.png", "heading": "Austin"}}}
+}
+
+// covPanelBars is a minimal drawable panel_bars body.
+func covPanelBars() map[string]any {
+	return map[string]any{
+		"categories": []any{"Alpha", "Beta"},
+		"panels": []any{
+			map[string]any{"title": "Speed", "values": []any{3, 5}, "delta": "+2"},
+			map[string]any{"title": "Cost", "values": []any{7, 4}},
+		},
+	}
 }

@@ -381,6 +381,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 	KindLayoutPage:   {role: RolePassthrough, family: FamilyText, density: DensityMedium, layout: ""},
 	KindBigStatement: {role: RoleEvidence, family: FamilyText, density: DensityLight, layout: "blank-title", pattern: slides.BigStatementPattern},
 	KindPhotoGrid:    {role: RoleEvidence, family: FamilyCards, density: DensityMedium, layout: "blank-title"},
+	KindPanelBars:    {role: RoleEvidence, family: FamilyChart, density: DensityHeavy, layout: "blank-title"},
 }
 
 // passthroughPlan is the fallback for unknown or raw escape-hatch slides.

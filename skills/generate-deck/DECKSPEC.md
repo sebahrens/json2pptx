@@ -1,6 +1,6 @@
 # Semantic DeckSpec authoring
 
-Read to author or revise a DeckSpec. `list_slide_kinds` is the
+`list_slide_kinds` is the
 live catalogue; for a kind you use, `kinds:["<kind>"]` returns its summary,
 typical fields and example,
 `fields:["brief"]` its field signatures and text budgets (`"item_schema"`:
@@ -47,20 +47,19 @@ render bind it. With no template and no `meta.archetype`, validate and render fa
 `meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
 `CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
 
-`meta.chrome.sticker` (≤20 chars) or slide `sticker` adds a title-safe tag.
+`meta.chrome.sticker` (≤20 chars) or slide `sticker`: a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter. `variant: dark` (title/section/closing) takes the template's dark layout; none: kept, warned.
 `meta.chrome` sets confidentiality, client/project labels, date, page
 numbers, section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
-`project_code`, then the date, before an ellipsis: `CHROME_TRUNCATED`
-(`dropped`, `max_chars`).
+`project_code`, then the date, before an ellipsis: `CHROME_TRUNCATED`.
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
 rhythm (enums, else `SEMANTIC_REQUIRED`); `meta.language` (BCP 47); `meta.navigator: false` drops the framework strip; `meta.chart_output: native`: chart_insight bar/line/pie editable. `meta.allow_placeholder_text` (sample decks): lorem ok. Every kind can
 carry `notes` and `source` (10pt source line beside
 a pattern's attribution; `meta.source` is the default,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).
 `meta.type_scale`: `compact` (shrinks), `comfortable` (default), `presentation` (alone grows above template size), body
-bullets too (`TEXT_SIZE_OFF_TARGET` if unmet); `pattern` is a string.
+bullets too (else `TEXT_SIZE_OFF_TARGET`); `pattern` is a string.
 
 ## Validation and content budgets
 
@@ -75,8 +74,7 @@ another content layout, reported as `SEMANTIC_PATTERN_DEGRADED` at
 each over-budget item with the budget in `remediation.primary.params`
 (`max_chars`, or `min_items` / `max_items`). `SEMANTIC_DENSITY` advises; the visual stays. Shorten, split or change the count; never truncate facts.
 
-Text budgets are live: `list_slide_kinds` `fields:["budgets"]` (or
-`["brief"]`) returns `budgets[]` (`field`, `max_chars`, `max_lines`, `min_items`,
+Text budgets are live: `list_slide_kinds` `fields:["budgets"]` (or `["brief"]`) returns `budgets[]` (`field`, `max_chars`, `max_lines`, `min_items`,
 `max_items`, `basis`, `note`). `basis: "measured"` budgets
 (`title`, `subtitle`, `takeaway`) are measured on `template`, else the
 tightest shipped template (`budget_basis.templates`); `basis: "fixed"`
@@ -87,19 +85,20 @@ numbers do not say:
 
 | Kind | Authoring consequence |
 |---|---|
-| `executive_summary` | 3–5 points `{lead, support}`; a plain string spans the width. Conclusion band: `bottom_line`. Over budget: bullets. |
+| `executive_summary` | 3–5 points `{lead, support}`; a plain string spans the width. Conclusion band: `bottom_line`. |
 | `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. |
 | `chart_insight` | One implication: `insights[]` (1–6), `insight`, else `takeaway` (18pt so-what). Each series: one unquoted number per category (`CHART_*` findings). `chart.value_format` {style, decimals 0–3, input_scale}. `chart.data` takes `highlight`, `sort`, `orientation`, `data_labels`, `annotations` (`reference_line` {value, label}; callout `x`: category or 0-based index, else error); `regions` charts share order. `series[]` `type:"line"` adds a line on a rate axis (combo). |
 | `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns (or an unbalanced pair) are panels; 6–12 cards; beyond that, bullets. `pros`/`cons` draw ✓/✗. Two columns take `connectors: true` (a today → target badge per row), `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text), not both; panels ignore them. |
 | `table` | ≤6 headers × 9 body rows; `column_widths: [1, 3]` gives relative widths; `totals_row` is boolean; `highlight_rows` (index or cell text; `[]` none, unset: the row the title names), `**bold**` marks a span (also prose_2col, cards, bullets, takeaways); cell `bold: false` opts out. Rows that do not fit continue on the next slide; `split_at_row` sets the break. |
-| `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival is `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. Never split: the verified cut is the remedy. |
-| `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. The ask goes in `recommendation`. |
+| `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival: `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. |
+| `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
 | `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60 (default 45). No picture yet: `placeholder:photo` (`PLACEHOLDER_IMAGE`) or omit (`SEMANTIC_IMAGE_MISSING`); both block. |
 | `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
+| `panel_bars` | 2–6 `categories` × 2–5 `panels` `{title, values, unit?, suffix?, delta?}`: a bar per category, each panel its own zero-based scale (values ≥0), `delta` ≤10 (`+8pp`) a pill under it. Never mix units on one chart axis. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90 each): bars under the phases. |
-| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A layout from `layout_hints`, its placeholders, or `meta.layout_map` (WORKFLOW.md) takes what fits, or `layout` (a pattern: title + wide body): `SEMANTIC_LAYOUT_ROUTE` kept the pattern; `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. `quality.native`: placeholder share. |
+| `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A layout from `layout_hints`, its placeholders, or `meta.layout_map` (WORKFLOW.md) takes what fits, or `layout` (a pattern: title + wide body): `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. |
 | `layout_page` | `layout` + `slots` by id: `"text"` or `["bullet", ["sub"]]` (`**bold**` ok), `{path,alt}`, chart `{type,data,alt}`, table `{headers,rows,alt}`, `{lead,bullets}`, or a layout text box (fill replaces its sample words); a raw `content` item holds `text_value`, `bullets_value`, `image_value`, `diagram_value`, `table_value`. `list_slide_kinds(kinds:["layout_page"], template)` lists boxes. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. Slots are fit-checked (`fit_overflow`, `STENCIL_LOW_CONTRAST`). |
 | `stat` | One value; `unit` at 40% size on the baseline. |
@@ -110,8 +109,8 @@ numbers do not say:
 | `org` | ≤16 nodes, 5 levels, ≤8 reports each; labels ≤80 (≤40 at 8 leaves); more degrades to bullets. |
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters each) are drawn one block each, a `description` as one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned` (planned: dashed outline). |
-| `process` | Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
-| `next_steps` | The closer: 2–6 numbered `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for Q&A; its title budget depends on the template. |
+| `process` | `image` per step, KPI or pillar: a layout's picture slots take it, else a picture row is drawn. Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
+| `next_steps` | The closer: 2–6 numbered `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for Q&A. |
 
 Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` 3–5 with support: rows/cards; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
@@ -121,17 +120,13 @@ Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` 3–5 wi
 `layer_flow` 2–5 `layers` `{label, rows:[{name?, text}] | text}`, `lead` `{label, items}`;
 `share_bars` 3–8 `bars` `{label, value, callout?}` (length = value). Framework hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
-`pyramid`. They refuse
-text that cannot fit at the readable floor; `sources` permits 10pt appendix
-copy. `heatmap`: `direction`, `highlight_rows`, `decimals`.
+`pyramid`. They refuse text that cannot fit at the readable floor; `sources` permits 10pt appendix copy. `heatmap`: `direction`, `highlight_rows`, `decimals`.
 
 ## Several visuals on one slide
 
 Use `kind: regions` for 2–4 related chart / stat / kpis / table / timeline /
 image / text / cycle / process / option_matrix / risk_heatmap / bridge regions, with bounded `size_pct` shares. Budgets: `list_slide_kinds`;
-example: `examples/semantic/regions.yaml`. A stacked region holds one visual's worth; leave its
-share unset (raised to what its kind reads in; text stacked with a stat /
-kpis / timeline takes what it needs). On a readability refusal
+example: `examples/semantic/regions.yaml`. A stacked region holds one visual's worth; leave its share unset (raised to what its kind reads in). On a readability refusal
 raise `size_pct` or cut; on `chart.plot_area_collapsed` put the chart
 beside, not above.
 

@@ -18,6 +18,9 @@ type kpiCell struct {
 	Small      string `json:"small"`
 	Sub        string `json:"sub,omitempty"`
 	Comparator string `json:"comparator,omitempty"`
+	// Image is the figure's own picture (go-slide-creator-gusih); the pattern
+	// has no place for it, so it stays out of the values.
+	Image *imageCaseImage `json:"-"`
 }
 
 // CompileKPISnapshot compiles a KPI-snapshot slide. With 2–6 metrics it emits a
@@ -33,6 +36,9 @@ func CompileKPISnapshot(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	// so up front rather than promising a visual this function will not emit
 	// (go-slide-creator-5ok4).
 	patternName, _ := kpiPatternPlan(in.Body)
+	if row := kpiIconRow(cells); row != nil && !in.wantsContent() && in.Override.Pattern == "" {
+		return compileIconRow(in, row, srcField, "kpi_snapshot")
+	}
 	if patternName == "" || in.wantsContent() {
 		return compileKPIFallback(in, cells, srcField)
 	}
@@ -223,7 +229,7 @@ func kpiCells(body map[string]any) ([]kpiCell, string) {
 				small, comparator = caption, cmp
 			}
 		}
-		out = append(out, kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator})
+		out = append(out, kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator, Image: imageCaseImageFrom(o)})
 	}
 	return out, field
 }

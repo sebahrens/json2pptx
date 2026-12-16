@@ -86,6 +86,9 @@ const (
 	KindBigStatement SlideKind = "big_statement"
 	// KindPhotoGrid is two to four pictures, each with a heading and a line.
 	KindPhotoGrid SlideKind = "photo_grid"
+	// KindPanelBars is panels side by side over shared rows, each its own
+	// measure with a pill under it (go-slide-creator-566v3).
+	KindPanelBars SlideKind = "panel_bars"
 	// KindLayoutPage places a slide on a named template layout and fills its
 	// boxes by slot name (go-slide-creator-jeehr).
 	KindLayoutPage SlideKind = "layout_page"
@@ -324,6 +327,12 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 		Kind:           KindPhotoGrid,
 		Summary:        "2–4 pictures, each with a heading and a short line beneath. Each item needs image (path or url); the bundled example omits them and is a draft: SEMANTIC_IMAGE_MISSING blocks readiness until they are supplied.",
 		RequiredFields: []string{"items"},
+		TypicalFields:  []string{"title", "takeaway"},
+	},
+	KindPanelBars: {
+		Kind:           KindPanelBars,
+		Summary:        "2–5 panels side by side over 2–6 shared rows, each panel its own measure, unit and zero-based scale, a delta pill under it (+8pp, 2.3x, -6wks): the comparison of one set of groups across several metrics. Never put different units on one chart axis (use chart_insight for one measure; small_multiples is lines only).",
+		RequiredFields: []string{"categories", "panels"},
 		TypicalFields:  []string{"title", "takeaway"},
 	},
 	KindLayoutPage: {

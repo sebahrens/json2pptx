@@ -41,7 +41,9 @@ func processSlots(in Input) ([]slotField, int, bool) {
 		if s.Lane != "" {
 			return nil, 0, false
 		}
-		fs = addText(fs, "step_"+strconv.Itoa(i+1)+".label", fmt.Sprintf(".steps[%d]", i), s.stepText())
+		n, sem := "step_"+strconv.Itoa(i+1), fmt.Sprintf(".steps[%d]", i)
+		fs = addText(fs, n+".label", sem, s.stepText())
+		fs = addImage(fs, n+".image", sem+".image", s.Image, s.Label)
 	}
 	return fs, len(steps), true
 }

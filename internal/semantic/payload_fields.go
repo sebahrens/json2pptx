@@ -72,6 +72,7 @@ var kpiItemKeys = keyGroups(
 	// trend is not an alias: beside a delta it is appended to it.
 	[]string{"delta", "sub", "change"}, []string{"trend"},
 	[]string{"comparator", "vs"},
+	[]string{"image"},
 )
 
 // riskHeatmapItemKeys are the keys riskHeatmapPayload reads from a risk.
@@ -108,7 +109,7 @@ var comparisonColumnKeys = keyGroups([]string{"header", "title", "label", "name"
 
 // processStepKeys are the keys processSteps reads from a step object.
 var processStepKeys = keyGroups(
-	[]string{"label", "title", "name", "step", "text"}, []string{"description", "detail", "summary"}, []string{"type"}, []string{"lane", "actor"},
+	[]string{"label", "title", "name", "step", "text"}, []string{"description", "detail", "summary"}, []string{"type"}, []string{"lane", "actor"}, []string{"image"},
 )
 
 // timelineStopKeys are the keys a timeline milestone object may carry.
@@ -163,7 +164,8 @@ var agendaSectionKeys = keyGroups(
 
 var quoteItemKeys = keyGroups([]string{"text", "quote"}, []string{"name", "attribution", "speaker", "author"}, []string{"role", "title"})
 var bridgeColumnKeys = []string{"label", "value", "type"}
-var pillarItemKeys = []string{"title", "body"}
+var panelBarsPanelKeys = []string{"title", "values", "unit", "suffix", "delta"}
+var pillarItemKeys = []string{"title", "body", "image"}
 var orgNodeKeys = []string{"id", "name", "title", "parent"}
 
 var archTierKeys = keyGroups(
@@ -345,8 +347,8 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindKPISnapshot: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
-		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤40 (with 6 KPIs a value holds about 8 digits on one line on the narrowest template). comparator (alias vs, ≤40 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\".", itemKeys: kpiItemKeys},
-		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys},
+		"kpis":     {typ: "array", desc: "2–6 KPI objects {value, label, delta?, comparator?, image?}; value ≤16 chars with 2–3 KPIs (measured fit at ≥18pt), ≤12 with 4–6; label ≤80; delta ≤40 (with 6 KPIs a value holds about 8 digits on one line on the narrowest template). comparator (alias vs, ≤40 chars) is the reference the number is read against, e.g. \"vs plan +4 pts\". image: a path/url string or {path|url, alt} per card (fills a layout's picture slot, else drawn as a picture row).", itemKeys: kpiItemKeys, itemKeySchemas: map[string]any{"image": itemPictureSchema}},
+		"metrics":  {typ: "array", desc: "Alias for kpis.", itemKeys: kpiItemKeys, itemKeySchemas: map[string]any{"image": itemPictureSchema}},
 	}, compositionFields()), universalFields()),
 	KindChartInsight: withFields(withFields(map[string]payloadField{
 		"title":    strField("Slide title."),
@@ -467,7 +469,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindPillars: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
-		"pillars":   {typ: "array", desc: "3–12 named elements; each {title ≤60 chars, body?: [string] — an array, never one string; ≤5 items of ≤120 chars}; a bare name is fine, no filler; one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
+		"pillars":   {typ: "array", desc: "3–12 named elements; each {title ≤60 chars, body?: [string] — an array, never one string; ≤5 items of ≤120 chars, image? path/url string or {path|url, alt}: fills a layout's picture slot, else a picture row is drawn}; a bare name is fine, no filler; one pillar per independent theme.", itemKeys: pillarItemKeys, itemRequired: []string{"title"}, itemKeySchemas: map[string]any{"body": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}, "image": itemPictureSchema}},
 		"objective": strField("Strategy-house objective (≤140 chars), drawn in the gabled roof; supply with foundation."),
 		"beam":      strField("Optional cross-cutting band between the roof and the pillars of a strategy house (something every pillar shares)."),
 		"foundation": {typ: "string", schema: pillarsFoundationSchema,
@@ -610,11 +612,11 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"steps": {
 			typ: "array",
-			desc: "Steps: strings or {label, description?, type?}. A step with a description renders as a chevron with its detail under it (3–4 short ones) or a numbered row (5–6; label ≤60 chars, description ≤180, about 100 at six); " +
+			desc: "Steps: strings or {label, description?, type?, image?} (image: path/url string or {path|url, alt}; one per step fills the layout's picture slots, else a picture row is drawn). A step with a description renders as a chevron with its detail under it (3–4 short ones) or a numbered row (5–6; label ≤60 chars, description ≤180, about 100 at six); " +
 				"bare labels and branching steps (type: decision) render as the flow diagram (3–8 steps, ≤80 chars per box — a description there is appended to the label). " +
 				"lane (the actor) on EVERY step draws a swimlane instead: 2–6 lanes, 2–8 steps, one column each, no decisions.",
 			itemStrings: true,
-			itemKeys:    processStepKeys,
+			itemKeys:    processStepKeys, itemKeySchemas: map[string]any{"image": itemPictureSchema},
 		},
 		"lanes": {typ: "array", itemStrings: true,
 			desc: "Optional actors in drawing order (swimlane, 2–6). A role that only supports steps owns none, so name it here and it is still drawn as an empty lane."},
@@ -704,6 +706,14 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 			desc:     "2–4 entries {image, heading, body?}: image is a path/url string or {path|url, alt}; heading ≤60 chars, body ≤160.",
 			itemKeys: photoGridItemKeys,
 		},
+	}, universalFields()),
+	KindPanelBars: withFields(map[string]payloadField{
+		"title":      strField("Slide title."),
+		"takeaway":   strField("Optional so-what line."),
+		"categories": {typ: "array", itemStrings: true, desc: "2–6 row names shared by every panel (≤40 chars), drawn once down the left; each row keeps one colour across the panels."},
+		"panels": {typ: "array", desc: "2–5 panels {title (the measure, ≤40), values (one number ≥0 per category, in order; bars start at zero on the panel's own scale), unit? (≤30, under the title), suffix? (≤8, on each value, e.g. \"%\"), delta? (≤10, the pill: \"+8pp\", \"2.3x\")}.",
+			itemKeys: panelBarsPanelKeys, itemRequired: []string{"title", "values"},
+			itemKeySchemas: map[string]any{"values": map[string]any{"type": "array", "items": map[string]any{"type": "number", "minimum": 0}}}},
 	}, universalFields()),
 	KindLayoutPage: withFields(withFields(map[string]payloadField{}, universalFields()), map[string]payloadField{
 		"layout":   strField("Template layout, by name or id as examine_template lists it."),
@@ -911,6 +921,11 @@ func pillarsFoundationSchema() map[string]any {
 func agendaCurrentSchema() map[string]any {
 	return map[string]any{"type": []any{"string", "integer"}, "minimum": 1}
 }
+
+// itemPictureSchema is the compact schema of a per-item picture (a step,
+// pillar or KPI): a path / url string or a {path|url, alt, fit, focal_point}
+// object. It stays open, to keep the repeated item schemas small.
+var itemPictureSchema = map[string]any{"type": []any{"string", "object"}}
 
 func imageCasePictureSchema() map[string]any {
 	props := objectKeySchemas(imageCaseImageKeys)

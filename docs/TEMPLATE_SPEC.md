@@ -379,7 +379,9 @@ A layout whose hint sets `kind` to one of the kinds below, with `slots` naming t
 | `kind` | Slot names (indexed entries count from 1) | One layout per |
 |--------|-------------------------------------------|----------------|
 | `team` | `title`, `member_N.name` / `.role` / `.bio` / `.photo` (or `member_N.text`: name, role and bio, one per line) | member count (a 3-person and a 4-person layout) |
-| `kpi_snapshot` (`kpi`) | `title`, `kpi_N.value` / `.label` / `.delta` / `.comparator` (or `kpi_N.text`) | KPI count |
+| `kpi_snapshot` (`kpi`) | `title`, `kpi_N.value` / `.label` / `.delta` / `.comparator` / `.image` (or `kpi_N.text`) | KPI count |
+| `pillars` | `title`, `pillar_N.title` / `.body` / `.image` | pillar count |
+| `process` | `title`, `step_N.label` / `.image` | step count |
 | `stat` | `title`, `value`, `label`, `context` | - |
 | `quote` | `title`, `quote`, `attribution`, `role` | one quote |
 | `image_case` (`image-text`) | `title`, `image`, `eyebrow`, `heading`, `body`, `bullets`, `metrics`, `caption` | - |
