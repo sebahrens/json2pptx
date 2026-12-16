@@ -238,3 +238,29 @@ func TestLayoutPageSubtitleFillsTheSubtitleBox(t *testing.T) {
 		t.Errorf("no subtitle warning: %+v", result.Diagnostics)
 	}
 }
+
+// A measured mid-word break on a layout the author named is a warning that
+// names a wider layout able to host the slide (go-slide-creator-i2z5m).
+func TestNamedLayoutMidWordBreakWarnsAndNamesAWiderLayout(t *testing.T) {
+	pic := types.PlaceholderInfo{ID: "picture", Index: 3, Type: types.PlaceholderImage}
+	text := types.PlaceholderInfo{ID: "body", Index: 1, Type: types.PlaceholderBody, MaxChars: 400}
+	mk := func(id, name string, w int64) types.LayoutMetadata {
+		return titled(id, name, w, inch/2, 4000,
+			framed(pic, 5*inch, inch, 7*inch, 5*inch), framed(text, inch/2, 2*inch, 4*inch, 4*inch))
+	}
+	a := &types.TemplateAnalysis{Layouts: []types.LayoutMetadata{mk("slideLayout2", "Photo narrow", inch), mk("slideLayout3", "Photo wide", 11*inch)}}
+	body := map[string]any{"title": "Interoperability standardisation", "image": "photo.png", "bullets": []any{"Twelve vendors became one"}, "layout": "Photo narrow"}
+	input, result := compileOne(t, KindImageCase, body)
+	if BindKindLayoutsOn(result, input, KindLayoutCatalogFor(a), a) != 1 || input.Slides[0].LayoutID != "slideLayout2" {
+		t.Fatalf("the named layout was not kept: %+v", result.Diagnostics)
+	}
+	var note *diagnostics.Diagnostic
+	for i := range result.Diagnostics {
+		if d := &result.Diagnostics[i]; d.Path == "slides[0].title" && d.Code == string(diagnostics.CodeSemanticLayoutRoute) {
+			note = d
+		}
+	}
+	if note == nil || note.Severity != diagnostics.SeverityWarning || !strings.Contains(note.Message, "mid-word") || !strings.Contains(note.Message, "Photo wide") {
+		t.Errorf("want a mid-word warning naming the wider layout, got %+v", result.Diagnostics)
+	}
+}

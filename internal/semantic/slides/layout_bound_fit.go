@@ -64,6 +64,37 @@ func (b *TitleBox) titleMisfit(title string) string {
 	return ""
 }
 
+// titleBreaksWord reports a measured mid-word break: at the size the render
+// fits the title to, its longest word is wider than the title frame, so the
+// renderer breaks it across lines (go-slide-creator-i2z5m).
+func (b *TitleBox) titleBreaksWord(title string) bool {
+	title = strings.TrimSpace(title)
+	if b == nil || title == "" {
+		return false
+	}
+	ph := b.Ph
+	res, err := generator.MeasureTitleFit(generator.TitleFitInputForPlaceholder(title, &ph))
+	if err != nil {
+		return false
+	}
+	size := ph.FontSize
+	if res.FontScale > 0 && res.FontScale < 100000 {
+		size = size * res.FontScale / 100000
+	}
+	if size <= 0 || ph.Bounds.Width <= 0 {
+		return false
+	}
+	for _, w := range strings.Fields(title) {
+		if ph.TextCaps {
+			w = strings.ToUpper(w)
+		}
+		if m, err := textfit.MeasureRun(w, ph.FontFamily, float64(size)/100, ph.Bounds.Width, 0); err == nil && m.Lines > 1 {
+			return true
+		}
+	}
+	return false
+}
+
 // tableMisfit says why a table of the slide does not fit the frame at the size
 // the renderer writes it: the table's own preflight predicts rows it would drop
 // (table_rows_truncated) or columns it cannot give their content
