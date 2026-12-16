@@ -1,5 +1,7 @@
 package svggen
 
+import "math"
+
 // referenceLabelRightMargin is the width a vertical bar chart gives its right
 // edge so a reference line's label can sit beside the line's end: needed only
 // when every bar is taller than the line, so no gap above, below or between
@@ -21,7 +23,7 @@ func referenceLabelRightMargin(b *SVGBuilder, data ChartData, stacked bool) floa
 	for i := range data.Categories {
 		top := 0.0
 		for _, s := range data.Series {
-			if i < len(s.Values) {
+			if i < len(s.Values) && !math.IsNaN(s.Values[i]) {
 				top = max(top, s.Values[i])
 			}
 		}

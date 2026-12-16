@@ -224,7 +224,11 @@ func chartDataValues(data ChartData) []float64 {
 			out = append(out, s.labelValues...)
 			continue
 		}
-		out = append(out, s.Values...)
+		for _, v := range s.Values {
+			if !math.IsNaN(v) {
+				out = append(out, v)
+			}
+		}
 	}
 	return out
 }

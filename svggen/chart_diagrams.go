@@ -966,10 +966,13 @@ func extractChartData(req *RequestEnvelope) (ChartData, error) {
 			opt(s, "name", &cs.Name)
 
 			if values, ok := s["values"]; ok {
-				if valSlice, ok := toFloat64Slice(values); ok {
+				if valSlice, ok := toFloat64SliceNullable(values); ok {
 					cs.Values = valSlice
 				}
 			}
+			opt(s, "style", &cs.LineStyle)
+			cs.PointColors = seriesPointColors(s)
+			cs.LabelPoints = seriesLabelPoints(s, chartData.Categories)
 
 			// Extract time_strings for time-series support
 			if timeStrings, ok := s["time_strings"]; ok {
@@ -1111,7 +1114,7 @@ func extractAnnotations(data map[string]any) []Annotation {
 func resolveCalloutCategories(annotations []Annotation, categories []string) error {
 	for i := range annotations {
 		ann := &annotations[i]
-		if ann.Kind == AnnotationReferenceBand && ann.Axis == "x" {
+		if (ann.Kind == AnnotationReferenceBand && ann.Axis == "x") || ann.Kind == AnnotationBracket {
 			for key, name := range map[string]string{"from": ann.FromCategory, "to": ann.ToCategory} {
 				if name == "" {
 					continue
@@ -1120,7 +1123,7 @@ func resolveCalloutCategories(annotations []Annotation, categories []string) err
 					return &ValidationError{
 						Field:   fmt.Sprintf("data.annotations[%d].%s", i, key),
 						Code:    ErrCodeInvalidValue,
-						Message: fmt.Sprintf("reference_band %s %q matches no category; use a category name as listed in data.categories or its 0-based index", key, name),
+						Message: fmt.Sprintf("%s %s %q matches no category; use a category name as listed in data.categories or its 0-based index", ann.Kind, key, name),
 						Value:   name,
 					}
 				}
@@ -1302,6 +1305,59 @@ func toFloat64Slice(v any) ([]float64, bool) {
 		return result, true
 	}
 	return nil, false
+}
+
+// seriesPointColors reads series.point_colors: one entry per value, a colour
+// ("#C00000" or a scheme name such as "accent2") or empty/null for the default.
+func seriesPointColors(s map[string]any) []string {
+	raw, ok := toAnySlice(s["point_colors"])
+	if !ok {
+		return nil
+	}
+	out := make([]string, len(raw))
+	for i, v := range raw {
+		out[i], _ = v.(string)
+	}
+	return out
+}
+
+// seriesLabelPoints reads series.label_points: categories (names) or 0-based
+// indices whose value labels are drawn although labels are off.
+func seriesLabelPoints(s map[string]any, categories []string) []int {
+	raw, ok := toAnySlice(s["label_points"])
+	if !ok {
+		return nil
+	}
+	var out []int
+	for _, e := range raw {
+		if i, ok := highlightIndex(e, categories); ok {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// toFloat64SliceNullable is toFloat64Slice that also accepts null entries,
+// which become NaN: a gap in a line (go-slide-creator-a9jid). Charts other
+// than the line chart refuse a null in their validators before they draw.
+func toFloat64SliceNullable(v any) ([]float64, bool) {
+	arr, ok := v.([]any)
+	if !ok {
+		return toFloat64Slice(v)
+	}
+	out := make([]float64, len(arr))
+	for i, item := range arr {
+		if item == nil {
+			out[i] = math.NaN()
+			continue
+		}
+		one, ok := toFloat64Slice([]any{item})
+		if !ok {
+			return nil, false
+		}
+		out[i] = one[0]
+	}
+	return out, true
 }
 
 // toAnySlice converts various typed slices to []any.
@@ -1969,6 +2025,10 @@ func (d *StackedAreaChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGB
 		if err != nil {
 			return err
 		}
+		percentStack, err := normalizeStackToPercent(req.Data, &chartData)
+		if err != nil {
+			return err
+		}
 		if err := checkChartAxisBounds(chartData, true); err != nil {
 			return err
 		}
@@ -1985,6 +2045,9 @@ func (d *StackedAreaChartDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGB
 		config.Stacked = true
 
 		applyCartesianBase(&config.ChartConfig, req, builder)
+		if percentStack && config.ValueFormat == "%.0f" && config.ValueFormatSpec == nil {
+			config.ValueFormat = "%.0f%%"
+		}
 
 		chart := NewStackedAreaChart(builder, config)
 		if err := chart.Draw(chartData); err != nil {

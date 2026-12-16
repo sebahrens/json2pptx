@@ -16,6 +16,19 @@ var seriesItemSchema = ObjectDataSchema("A data series", map[string]*DataSchema{
 	"time_values":  ArrayDataSchema("Time-axis Unix timestamps", NumberDataSchema("Unix timestamp"), 1),
 }, nil) // no required — name is optional, values or time_* is validated elsewhere
 
+// lineSeriesItemSchema is a line chart's series: the shared series plus the
+// stroke style (a dashed forecast) (go-slide-creator-a9jid). A null in values
+// leaves a gap in the line.
+func lineSeriesItemSchema() *DataSchema {
+	props := map[string]*DataSchema{}
+	for k, v := range seriesItemSchema.Properties {
+		props[k] = v
+	}
+	props["values"] = ArrayDataSchema("Numeric values; null leaves a gap in the line (an actual series that stops, a forecast that starts later)", NumberDataSchema("Value or null"), 1)
+	props["style"] = EnumDataSchema("Stroke of this series: \"dashed\" or \"dotted\" marks a forecast or plan; default solid", "solid", "dashed", "dotted")
+	return ObjectDataSchema("A data series", props, nil)
+}
+
 // commonChartFields returns the fields shared by most category+series charts:
 // categories, labels, x_labels, series, colors, footnote, axis titles.
 func commonChartFields() map[string]*DataSchema {
@@ -47,11 +60,12 @@ func commonChartFields() map[string]*DataSchema {
 //   - reference_line: axis ("x" | "y", default "y"), value, label, style, color
 //   - reference_band: axis ("x" | "y", default "y"), from, to, label, color (a shaded range behind the data)
 //   - marker:         x, y, label, color (a ring around one data point)
+//   - bracket:        from, to (categories), label (a bracket over two bars with a multiplier or delta, "2.4x")
 //   - trendline:      series, method ("linear"), label, style, color
 //   - callout:        x, y, text, label, color
 func annotationsFieldSchema() *DataSchema {
 	kind := StringDataSchema("Annotation kind")
-	kind.Enum = []string{"reference_line", "reference_band", "trendline", "callout", "marker"}
+	kind.Enum = []string{"reference_line", "reference_band", "trendline", "callout", "marker", "bracket"}
 
 	axis := StringDataSchema("Axis a reference_line is drawn against (default \"y\")")
 	axis.Enum = []string{"x", "y"}
@@ -114,6 +128,18 @@ func (d *BarChartDiagram) DataSchema() *DataSchema {
 	)
 }
 
+// barSeriesItemSchema is a bar chart's series with per-point fills and forced
+// labels (go-slide-creator-a9jid).
+func barSeriesItemSchema(base *DataSchema) *DataSchema {
+	props := map[string]*DataSchema{}
+	for k, v := range base.Properties {
+		props[k] = v
+	}
+	props["point_colors"] = ArrayDataSchema("Per-bar fill, one entry per value: a hex colour or scheme name (\"accent2\"), \"\" or null for the default", StringDataSchema("Colour"), 0)
+	props["label_points"] = ArrayDataSchema("Bars whose value label is drawn although labels are off: category names or 0-based indices", StringDataSchema("Category or index"), 0)
+	return ObjectDataSchema("A data series", props, nil)
+}
+
 // comboSeriesItemSchema is a bar chart's series with the optional type that
 // makes it a line (go-slide-creator-pe5c2).
 func comboSeriesItemSchema() *DataSchema {
@@ -122,7 +148,7 @@ func comboSeriesItemSchema() *DataSchema {
 		props[k] = v
 	}
 	props["type"] = EnumDataSchema("\"line\" draws the series as a line over the columns; omitted or \"bar\" draws columns", "bar", "line")
-	return ObjectDataSchema("A data series", props, nil)
+	return barSeriesItemSchema(ObjectDataSchema("A data series", props, nil))
 }
 
 // barFamilyFields are the shared fields of grouped / stacked bar charts.
@@ -199,9 +225,11 @@ func highlightFieldSchema() *DataSchema {
 
 // DataSchema returns the JSON Schema for line_chart data.
 func (d *LineChartDiagram) DataSchema() *DataSchema {
+	fields := withSeriesHighlight(axisBoundsFieldSchemas(commonChartFields()))
+	fields["series"] = ArrayDataSchema("Data series array; a series with style \"dashed\" is drawn dashed, a null value leaves a gap", lineSeriesItemSchema(), 1)
 	return ObjectDataSchema(
 		"Line chart data with categories and series. Supports time-series via time_strings/time_values in series objects.",
-		withSeriesHighlight(axisBoundsFieldSchemas(commonChartFields())),
+		fields,
 		nil, // categories not always required (time-series mode)
 	)
 }
@@ -269,6 +297,7 @@ func (d *StackedBarChartDiagram) DataSchema() *DataSchema {
 // DataSchema returns the JSON Schema for grouped_bar_chart data.
 func (d *GroupedBarChartDiagram) DataSchema() *DataSchema {
 	fields := barFamilyFields()
+	fields["series"] = ArrayDataSchema("Data series array", barSeriesItemSchema(seriesItemSchema), 1)
 	fields["highlight"].Description += " Highlighted value labels are bold. Entries that do not match series can name categories instead; those categories have bold value labels while preserving the series colours and legend. Series names and indices take precedence."
 	return ObjectDataSchema(
 		"Grouped bar chart data with categories and series.",
@@ -279,9 +308,11 @@ func (d *GroupedBarChartDiagram) DataSchema() *DataSchema {
 
 // DataSchema returns the JSON Schema for stacked_area_chart data.
 func (d *StackedAreaChartDiagram) DataSchema() *DataSchema {
+	fields := axisBoundsFieldSchemas(commonChartFields())
+	fields["normalize"] = EnumDataSchema("\"percent\" draws a 100% stacked area: each category's bands become their share of that category's total (axis 0-100%). Values must be >= 0.", "percent")
 	return ObjectDataSchema(
 		"Stacked area chart data with categories and series.",
-		axisBoundsFieldSchemas(commonChartFields()),
+		fields,
 		[]string{"categories", "series"},
 	)
 }

@@ -209,6 +209,7 @@ var structuralKeys = map[string]bool{
 	"variant": true, "direction": true, "shape": true, "marker": true,
 	"format": true, "unit_position": true, "viewing_mode": true,
 	"design_mode": true, "accent_strategy": true, "archetype": true,
+	"axis": true, // an annotation's axis: "x" is not exemplar copy (go-slide-creator-a9jid)
 }
 
 // isStructuralPath reports whether a walked string is a structural identifier

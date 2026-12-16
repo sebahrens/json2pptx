@@ -128,6 +128,8 @@ func DrawAnnotations(b *SVGBuilder, annotations []Annotation, plotArea Rect,
 			}
 		case AnnotationMarker:
 			drawMarker(b, ann, plotArea, xScale, yScale)
+		case AnnotationBracket:
+			drawBracket(b, ann, plotArea, xScale, yScale, data)
 		}
 	}
 	return nil
@@ -213,6 +215,11 @@ func drawTrendline(b *SVGBuilder, ann Annotation, plotArea Rect,
 	}
 
 	values := data.Series[seriesIdx].Values
+	for _, v := range values {
+		if math.IsNaN(v) {
+			return // a regression needs every point; a gap has none
+		}
+	}
 	n := len(values)
 
 	// Linear regression: y = slope*x + intercept
@@ -423,15 +430,20 @@ func lineCalloutSegments(plotArea Rect, xScale *CategoricalScale, yScale Numeric
 	var out [][2]Point
 	for _, series := range data.Series {
 		var prev Point
+		gap := false
 		for i, v := range series.Values {
 			if i >= len(data.Categories) || xScale.indexOf(data.Categories[i]) < 0 {
 				break
 			}
+			if math.IsNaN(v) {
+				prev, gap = Point{}, true
+				continue
+			}
 			p := Point{X: plotArea.X + xScale.Scale(data.Categories[i]), Y: plotArea.Y + yScale.Scale(v)}
-			if i > 0 {
+			if i > 0 && !gap {
 				out = append(out, [2]Point{prev, p})
 			}
-			prev = p
+			prev, gap = p, false
 		}
 	}
 	return out

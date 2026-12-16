@@ -40,7 +40,11 @@ func validateSeriesValues(seriesSlice []map[string]any, categoryCount int, chart
 		if !has {
 			continue // the per-chart validators own the "values is required" case
 		}
-		nums, ok := toFloat64Slice(raw)
+		parse := toFloat64Slice
+		if chartType == "line_chart" {
+			parse = toFloat64SliceNullable // a null leaves a gap in the line
+		}
+		nums, ok := parse(raw)
 		if !ok {
 			typeIssues = append(typeIssues, fmt.Sprintf("%s: %s", seriesName(s, i), describeNonNumeric(raw)))
 			continue
