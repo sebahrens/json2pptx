@@ -73,6 +73,10 @@ type Annotation struct {
 	// category indices (or FromCategory / ToCategory names) on axis "x".
 	From, To                 float64
 	FromCategory, ToCategory string
+
+	// Number, when > 0, makes a marker a numbered badge (a filled disc with
+	// the number) that the slide's notes refer to, instead of a ring.
+	Number int
 }
 
 // =============================================================================

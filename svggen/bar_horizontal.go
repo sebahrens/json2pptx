@@ -91,6 +91,9 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 
 	lo, hi := bc.calculateDomain(data)
 	refs := bc.horizontalReferenceLines(data)
+	if len(data.DataRows) > 0 {
+		bc.reportHorizontalAnnotationDropped("data.data_rows", "data rows are", "use a vertical bar chart, or put the figures in the category names")
+	}
 	for _, r := range refs {
 		if data.Axis.Max == nil && r.Value > hi {
 			hi = r.Value

@@ -265,8 +265,9 @@ func (bc *BarChart) Draw(data ChartData) error {
 	// this render. Do not leak either override into a later Draw on the same
 	// chart instance (for example, a wide-range chart followed by a narrow one).
 	showValues, marginLeft, groupPadding := bc.config.ShowValues, bc.config.MarginLeft, bc.config.GroupPadding
-	marginRight := bc.config.MarginRight
+	marginRight, marginBottom := bc.config.MarginRight, bc.config.MarginBottom
 	defer func() {
+		bc.config.MarginBottom = marginBottom
 		bc.config.ShowValues = showValues
 		bc.config.MarginLeft = marginLeft
 		bc.config.MarginRight = marginRight
@@ -282,6 +283,10 @@ func (bc *BarChart) Draw(data ChartData) error {
 	}
 	bc.applyLabelledMode(data)
 	bc.config.MarginRight += referenceLabelRightMargin(bc.builder, data, bc.config.Stacked)
+	bc.config.MarginBottom += dataRowsHeight(bc.builder, data.DataRows)
+	if len(data.DataRows) > 0 {
+		bc.config.MarginLeft = math.Max(bc.config.MarginLeft, dataRowsLeftMargin(bc.builder, data.DataRows, bc.config.Width))
+	}
 
 	b := bc.builder
 	p := bc.planLayout(data)
@@ -380,7 +385,9 @@ func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScal
 	yScale := barLinearYScaleFor(p.yMin, p.yMax, plotArea.H, barNegativeLabelClearance(bc.builder, p.style, bc.config, p.yMin), data.Axis.Max != nil)
 	bc.yScaleForLabels = yScale
 
+	textStart := len(bc.builder.textBoxes)
 	bc.drawLinearGridAndAxes(plotArea, xScale, yScale, p.xLayout.FontSize, p.xLayout.Rotation, p.xLayout.LabelStep)
+	drawDataRows(bc.builder, data.DataRows, plotArea, xScale, axisLabelsBottom(bc.builder, textStart, plotArea.Y+plotArea.H))
 
 	DrawAnnotationBands(bc.builder, data.Annotations, plotArea, xScale, yScale)
 

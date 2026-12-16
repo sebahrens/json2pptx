@@ -992,6 +992,12 @@ func extractChartData(req *RequestEnvelope) (ChartData, error) {
 		}
 	}
 
+	rows, err := extractDataRows(data, len(chartData.Categories))
+	if err != nil {
+		return chartData, err
+	}
+	chartData.DataRows = rows
+
 	// Extract annotations
 	chartData.Annotations = extractAnnotations(data)
 	if err := resolveCalloutCategories(chartData.Annotations, chartData.Categories); err != nil {
@@ -1096,6 +1102,9 @@ func extractAnnotations(data map[string]any) []Annotation {
 			ann.ToCategory = name
 		}
 		opt(m, "text", &ann.Text)
+		if n, ok := toFloat64(m["number"]); ok && n >= 1 && n == math.Trunc(n) {
+			ann.Number = int(n)
+		}
 		if emphasis, ok := m["emphasis"].(bool); ok {
 			ann.Emphasis = emphasis
 		}

@@ -190,6 +190,15 @@ func (bc *BarChart) drawHorizontalMarkers(markers []Annotation, plot Rect, cScal
 		if ann.Color != nil {
 			ink = *ann.Color
 		}
+		if ann.Number > 0 {
+			reach := 8.0
+			if bc.config.ShowValues {
+				w, _ := b.MeasureText(bc.config.ValueFmt.FormatOr(ann.Y, bc.config.ValueFormat))
+				reach += w + 6
+			}
+			drawNumberBadge(b, ann.Number, tip+reach+numberBadgeRadius, cy, ink)
+			continue
+		}
 		half := math.Max(cScale.Bandwidth()/2+3, 10)
 		// The value label sits past the tip: the ring encloses both.
 		reach := 0.0

@@ -55,19 +55,27 @@ func drawBracket(b *SVGBuilder, ann Annotation, plotArea Rect, xScale Scale, ySc
 	if !okF || !okT || from == to {
 		return
 	}
-	style := b.StyleGuide()
-	small := style.Typography.SizeSmall
 	x0 := plotArea.X + cs.Scale(cats[from])
 	x1 := plotArea.X + cs.Scale(cats[to])
-	if x0 > x1 {
-		x0, x1 = x1, x0
+	if from > to {
 		from, to = to, from
 	}
-	// Clear of the taller end's value label above its bar.
-	top := math.Min(plotArea.Y+yScale.Scale(categoryTop(data, from)), plotArea.Y+yScale.Scale(categoryTop(data, to)))
+	top := math.Inf(1)
 	for i := from; i <= to; i++ {
 		top = math.Min(top, plotArea.Y+yScale.Scale(categoryTop(data, i)))
 	}
+	drawBracketAt(b, ann, x0, x1, top, plotArea)
+}
+
+// drawBracketAt draws the bracket over bars whose highest top edge is at
+// screen y top, from x0 to x1.
+func drawBracketAt(b *SVGBuilder, ann Annotation, x0, x1, top float64, plotArea Rect) {
+	style := b.StyleGuide()
+	small := style.Typography.SizeSmall
+	if x0 > x1 {
+		x0, x1 = x1, x0
+	}
+	// Clear of the taller end's value label above its bar.
 	level := math.Max(top-small*2-6, plotArea.Y+small+8)
 	ink := style.Palette.TextPrimary
 	if ann.Color != nil {

@@ -48,6 +48,9 @@ type ChartData struct {
 	SeriesHighlight    []int
 	SeriesHighlightSet bool
 
+	// DataRows are figures printed under the category axis (vertical bars).
+	DataRows []DataRow
+
 	// stackedTops marks a chart whose bars stack: a category's top is the
 	// sum of its positive segments (set by the bar chart, read by brackets).
 	stackedTops bool

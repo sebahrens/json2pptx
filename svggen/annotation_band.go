@@ -2,6 +2,7 @@ package svggen
 
 import (
 	"math"
+	"strconv"
 	"strings"
 )
 
@@ -96,6 +97,29 @@ func DrawAnnotationBands(b *SVGBuilder, annotations []Annotation, plotArea Rect,
 	}
 }
 
+// numberBadgeRadius is the radius of a numbered marker badge.
+const numberBadgeRadius = 10.0
+
+// numberBadgeLift raises a badge clear of the value label above a bar.
+func numberBadgeLift(b *SVGBuilder) float64 {
+	if len(b.calloutObstacles) > 0 {
+		return numberBadgeRadius + b.StyleGuide().Typography.SizeSmall + 8
+	}
+	return numberBadgeRadius + 6
+}
+
+// drawNumberBadge draws a filled disc carrying a number.
+func drawNumberBadge(b *SVGBuilder, n int, cx, cy float64, ink Color) {
+	style := b.StyleGuide()
+	b.Push()
+	b.SetFillColor(ink).SetStrokeWidth(0)
+	b.DrawCircle(cx, cy, numberBadgeRadius)
+	b.SetTextColor(ink.TextColorFor())
+	b.SetFontSize(style.Typography.SizeSmall).SetFontWeight(style.Typography.WeightBold)
+	b.DrawText(strconv.Itoa(n), cx, cy, TextAlignCenter, TextBaselineMiddle)
+	b.Pop()
+}
+
 // drawMarker rings one data point and labels it.
 func drawMarker(b *SVGBuilder, ann Annotation, plotArea Rect, xScale Scale, yScale NumericScale) {
 	style := b.StyleGuide()
@@ -113,6 +137,10 @@ func drawMarker(b *SVGBuilder, ann Annotation, plotArea Rect, xScale Scale, ySca
 	ink := style.Palette.TextPrimary
 	if ann.Color != nil {
 		ink = *ann.Color
+	}
+	if ann.Number > 0 {
+		drawNumberBadge(b, ann.Number, cx, cy-numberBadgeLift(b), ink)
+		return
 	}
 	radius := 11.0
 	// Bars carry their value label just above the top: ring both, so the

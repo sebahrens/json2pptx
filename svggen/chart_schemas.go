@@ -91,6 +91,7 @@ func annotationsFieldSchema() *DataSchema {
 			"from":     &DataSchema{Description: "reference_band: the band's start: value-axis units on axis \"y\", a category name or 0-based index on axis \"x\""},
 			"to":       &DataSchema{Description: "reference_band: the band's end (inclusive on axis \"x\")"},
 			"y":        NumberDataSchema("callout / marker: y position, in value-axis units"),
+			"number":   NumberDataSchema("marker: draw a numbered badge (1, 2, ...) instead of a ring, for notes that refer to it"),
 			"text":     StringDataSchema("callout: the callout body text; wraps when wider than 45% of the plot"),
 			"emphasis": BooleanDataSchema("callout: set the text bold at the subtitle size, for the chart's stated conclusion"),
 		},
@@ -121,11 +122,21 @@ func (d *BarChartDiagram) DataSchema() *DataSchema {
 	fields["highlight"] = highlightFieldSchema()
 	fields["sort"] = sortFieldSchema(true)
 	fields["orientation"] = orientationFieldSchema()
+	fields["data_rows"] = dataRowsFieldSchema()
 	return ObjectDataSchema(
 		"Bar chart data with categories and series. orientation \"horizontal\" draws ranked horizontal bars; sort orders the bars (default descending for non-time, non-ordinal single-series categories).",
 		fields,
 		[]string{"categories", "series"},
 	)
+}
+
+// dataRowsFieldSchema describes data.data_rows (go-slide-creator-a9jid).
+func dataRowsFieldSchema() *DataSchema {
+	row := ObjectDataSchema("One row of figures", map[string]*DataSchema{
+		"label":  StringDataSchema("Row name, printed left of the axis"),
+		"values": ArrayDataSchema("One text or number per category, null for a blank cell", StringDataSchema("Cell"), 1),
+	}, []string{"values"})
+	return ArrayDataSchema("Rows of figures printed under the category axis, aligned with the categories (a margin %, a headcount); vertical bars only", row, 1)
 }
 
 // barSeriesItemSchema is a bar chart's series with per-point fills and forced
@@ -157,6 +168,7 @@ func barFamilyFields() map[string]*DataSchema {
 	fields["sort"] = sortFieldSchema(false)
 	fields["orientation"] = orientationFieldSchema()
 	fields["highlight"] = seriesHighlightFieldSchema()
+	fields["data_rows"] = dataRowsFieldSchema()
 	return fields
 }
 
