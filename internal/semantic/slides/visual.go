@@ -83,6 +83,31 @@ func ComparisonHighlightColumn(body map[string]any) (side string, ok bool) {
 	return "", false
 }
 
+// ComparisonPanelHighlight resolves highlight_column on a 3–5 column comparison
+// (the stylish-panels visual) to the 0-based index of the column to emphasise:
+// a column header matched case-insensitively, or "left" / "right" for the first
+// and last column. ok is false when the field is set and names no column; idx
+// is -1 when it is unset (go-slide-creator-z6929).
+func ComparisonPanelHighlight(body map[string]any) (idx int, ok bool) {
+	ref := strings.TrimSpace(strField(body, "highlight_column"))
+	if ref == "" {
+		return -1, true
+	}
+	cols := mapList(body, "columns")
+	for i, col := range cols {
+		if strings.EqualFold(strings.TrimSpace(columnHeader(col)), ref) {
+			return i, true
+		}
+	}
+	switch strings.ToLower(ref) {
+	case "left":
+		return 0, true
+	case "right":
+		return len(cols) - 1, true
+	}
+	return -1, false
+}
+
 // ComparisonHighlightRow resolves highlight_row to a 0-based row index: the
 // index itself, or the text of a cell in either column matched
 // case-insensitively. ok is false when the field is set and matches no row;
@@ -128,8 +153,9 @@ func comparisonOverrides(body map[string]any) *comparison2colOverrides {
 // stylishPanelsItem mirrors patterns.StylishPanelsItem for emission: a panel
 // title over its own bullet list.
 type stylishPanelsItem struct {
-	Title string   `json:"title"`
-	Body  []string `json:"body"`
+	Title     string   `json:"title"`
+	Body      []string `json:"body"`
+	Highlight bool     `json:"highlight,omitempty"`
 }
 
 // cardGridCell mirrors patterns.CardGridCell for emission.
@@ -310,6 +336,9 @@ func comparisonPanels(body map[string]any) ([]stylishPanelsItem, bool) {
 		}
 		panels = append(panels, stylishPanelsItem{Title: header, Body: items})
 	}
+	if idx, ok := ComparisonPanelHighlight(body); ok && idx >= 0 && idx < len(panels) {
+		panels[idx].Highlight = true
+	}
 	return panels, true
 }
 
@@ -409,6 +438,17 @@ func comparisonRows(body map[string]any) (headers []string, rows []comparison2co
 }
 
 // columnHeader extracts a comparison column's header label.
+// ComparisonColumnHeaders lists the non-empty column headers of a comparison.
+func ComparisonColumnHeaders(body map[string]any) []string {
+	var out []string
+	for _, col := range mapList(body, "columns") {
+		if h := strings.TrimSpace(columnHeader(col)); h != "" {
+			out = append(out, h)
+		}
+	}
+	return out
+}
+
 func columnHeader(col map[string]any) string {
 	return firstNonEmpty(strField(col, "header"), strField(col, "title"), strField(col, "label"), strField(col, "name"))
 }

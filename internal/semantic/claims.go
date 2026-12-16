@@ -25,7 +25,10 @@ import (
 // left alone (it may come from outside the deck). Years, bare counts and page
 // numbers carry no unit and are never claims. Info only: it never blocks, is
 // not promoted by strict validation, and the reviewer decides which side is
-// wrong. Rankings and thresholds are not read.
+// wrong. Executive-summary points and bullets are claim sources; bridge
+// columns and option-matrix details are evidence (claims_payload.go); a
+// highest/lowest/best/worst claim is checked against a single labelled chart
+// series (claims_rank.go). Thresholds are not read.
 
 type claimUnit string
 
@@ -64,6 +67,7 @@ type claimSlide struct {
 	fields []claimField
 	series []string // stems of series names and chart titles
 	nSer   int
+	charts []claimChart
 }
 
 type claimField struct {
@@ -356,8 +360,11 @@ func periodCompatible(a, b string, strict bool) bool {
 }
 
 // claimFieldTexts lists the strings of a slide that state a conclusion.
-func claimFieldTexts(path string, body map[string]any) []claimField {
+func claimFieldTexts(kind SlideKind, path string, body map[string]any) []claimField {
 	var out []claimField
+	if kind == KindExecutiveSummary {
+		out = append(out, summaryPointFields(path, body)...)
+	}
 	for _, k := range []string{"title", "subtitle", "takeaway", "bottom_line", "recommendation", "insight"} {
 		if s, ok := body[k].(string); ok && strings.TrimSpace(s) != "" {
 			out = append(out, claimField{path + "." + k, s})
@@ -402,6 +409,8 @@ func collectClaimFacts(path string, v any, cs *claimSlide) {
 		}
 		collectTileFacts(path, t, cs)
 		collectTableFacts(path, t, cs)
+		collectBridgeFacts(path, t, cs)
+		collectOptionFacts(path, t, cs)
 		keys := make([]string, 0, len(t))
 		for k := range t {
 			keys = append(keys, k)
@@ -564,6 +573,7 @@ func collectChartFacts(path string, chart, data map[string]any, cs *claimSlide) 
 	}
 	years := chartYears(data)
 	list, _ := data["series"].([]any)
+	cs.charts = append(cs.charts, claimChart{path: path, chart: chart, data: data})
 	for si, e := range list {
 		s, ok := e.(map[string]any)
 		if !ok {
@@ -676,7 +686,7 @@ func validateClaims(sources []sourcedSlide, s *semDiags) {
 	for i, src := range sources {
 		cs := &claimSlide{path: src.SourcePath}
 		collectClaimFacts("", src.Slide.Body, cs)
-		cs.fields = claimFieldTexts(src.SourcePath, src.Slide.Body)
+		cs.fields = claimFieldTexts(src.Slide.Kind, src.SourcePath, src.Slide.Body)
 		slides[i] = cs
 		for _, f := range cs.fields {
 			for _, fig := range extractFigures(f.text) {
@@ -705,6 +715,17 @@ func validateClaims(sources []sourcedSlide, s *semDiags) {
 			details["period"] = c.fig.period
 		}
 		s.info(c.field.path, string(diagnostics.CodeSemanticClaimMismatch), msg, details)
+	}
+	for _, rf := range rankingFindings(slides) {
+		if reported >= maxClaimFindings {
+			break
+		}
+		if seen[rf.path] {
+			continue
+		}
+		seen[rf.path] = true
+		reported++
+		s.info(rf.path, string(diagnostics.CodeSemanticClaimMismatch), rf.msg, rf.details)
 	}
 }
 

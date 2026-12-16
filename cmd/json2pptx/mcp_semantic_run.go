@@ -128,15 +128,20 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	}
 
 	// A render of the deck validate just generated promotes that file instead of
-	// generating it again (go-slide-creator-ubbkl).
-	var cacheKey string
+	// generating it again, and one that differs only in speaker notes patches
+	// them into the kept deck (go-slide-creator-ubbkl).
+	var fp runFingerprint
 	if tool == "render_deck_spec" || (tool == "validate_deck_spec" && keepsValidatedRun(ctx)) {
-		cacheKey = mc.validatedRunFingerprint(input, compileResult.Diagnostics, out.TemplateHash, baseDir, opts)
+		fp = mc.runFingerprints(input, compileResult.Diagnostics, out.TemplateHash, baseDir, opts)
 	}
-	if tool == "render_deck_spec" && cacheKey != "" {
+	if tool == "render_deck_spec" && fp.key != "" {
 		target := filepath.Join(opts.OutputDir, sanitizeOutputFilename(cmp.Or(opts.OutputFilename, input.OutputFilename)))
-		if promoted, ok := mc.promoteValidatedRun(cacheKey, target, opts.Start); ok {
+		if promoted, ok := mc.promoteValidatedRun(fp.key, target, opts.Start); ok {
 			out.Result = promoted
+			return out
+		}
+		if patched, ok := mc.patchKeptNotes(fp, target, opts.Start); ok {
+			out.Result = patched
 			return out
 		}
 	}
@@ -153,8 +158,8 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
 	}), assets, opts.Start)
 	out.Result = res
-	if tool == "validate_deck_spec" && cacheKey != "" {
-		mc.keepValidatedRun(cacheKey, res)
+	if fp.key != "" && (tool == "validate_deck_spec" || tool == "render_deck_spec") {
+		mc.keepValidatedRun(fp, res)
 	}
 	return out
 }

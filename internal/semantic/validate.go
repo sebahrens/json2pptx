@@ -418,6 +418,7 @@ func validateSpec(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 	}
 	validateTakeawayRepetition(sources, s)
 	validateRepeatedLead(sources, s)
+	validateRepeatedItems(sources, s)
 	validateClaims(sources, s)
 	suggestSplits(sources, s)
 	suggestReferenceLines(sources, s)
@@ -1666,6 +1667,10 @@ func validateComparisonOverrides(path string, slide SlideSpec, s *semDiags) {
 			if _, set := body[field]; !set {
 				continue
 			}
+			if field == "highlight_column" && pattern == "stylish-panels" {
+				validatePanelHighlight(path, body, s)
+				continue
+			}
 			s.advisory(path+"."+field, diagnostics.CodeSemanticPatternNotAvailable,
 				fmt.Sprintf("%s applies to the two-column comparison-2col visual (2 balanced columns of up to %d rows); this payload has %d columns, so %s and %s is ignored",
 					field, slides.ComparisonMaxRows, slides.UsableComparisonColumnCount(body), outcome, field))
@@ -1705,6 +1710,17 @@ func validateComparisonOverrides(path string, slide SlideSpec, s *semDiags) {
 		s.hard(path+".highlight_row", diagnostics.CodeSemanticFieldType,
 			"highlight_row and highlight_column together: comparison-2col tints a row or a column, not both — keep the one the comparison turns on")
 	}
+}
+
+// validatePanelHighlight checks highlight_column on a 3–5 column comparison:
+// the column to emphasise must be named by its header.
+func validatePanelHighlight(path string, body map[string]any, s *semDiags) {
+	if _, ok := slides.ComparisonPanelHighlight(body); ok {
+		return
+	}
+	choices := slides.ComparisonColumnHeaders(body)
+	s.hard(path+".highlight_column", diagnostics.CodeSemanticReferenceUnresolved,
+		fmt.Sprintf("highlight_column %v names no column; use a column header (%s)", body["highlight_column"], joinQuoted(choices)))
 }
 
 // firstNonEmptyString returns the first of keys that carries a non-empty

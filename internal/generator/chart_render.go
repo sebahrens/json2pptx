@@ -92,7 +92,7 @@ func renderDiagramSpecFull(spec *types.DiagramSpec, themeColors []types.ThemeCol
 		formats = []string{"svg", "png"}
 	}
 
-	output, err := svggen.RenderMultiFormatWithFindings(req, formats...)
+	output, err := renderExhibit(req, formats...)
 	if err != nil {
 		return nil, fmt.Errorf("svggen render failed: %w", err)
 	}

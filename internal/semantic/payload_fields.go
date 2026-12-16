@@ -372,7 +372,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"columns":          {typ: "array", desc: "Exactly 2 balanced columns {header, items[]} (or {header, pros[], cons[]}) for the row-aligned comparison-2col; 3–5 columns are panels, 6–12 cards.", itemKeys: comparisonColumnKeys},
 		"markers":          {typ: "string", enum: []string{"tick-cross"}, desc: "Two-column comparison: ticks on the left, crosses on the right. By meaning: use pros / cons."},
 		"connectors":       {typ: "boolean", desc: "Per-row accent connector badge between the columns (today → target). Two columns only."},
-		"highlight_column": strField("The column the comparison argues for: \"left\", \"right\" or a header; solid accent header, tinted rows. Two columns only; not with highlight_row."),
+		"highlight_column": strField("The column the comparison argues for: \"left\", \"right\" or a header; solid accent header, tinted rows (3–5 columns: the panel header takes the accent). Not with highlight_row."),
 		"highlight_row": {typ: "string", schema: rowRefSchema,
 			desc: "The row the comparison turns on (0-based index or a cell's text); tinted. Two columns only; not with highlight_column."},
 	}, compositionFields()), universalFields()),

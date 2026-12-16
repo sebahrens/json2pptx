@@ -15,6 +15,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/config"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/resource"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/visualqa"
@@ -140,6 +141,9 @@ func imageAllowList(configured []string, extra ...string) []string {
 // It wires the idempotency cache so idempotency_key works in real MCP server
 // use (not just the CLI/test helper path) and the long-lived template cache.
 func newServerMCPConfig(cfg config.Config) *mcpConfig {
+	// A long-lived server regenerates a deck per revision: the exhibits a
+	// revision did not touch are not rendered again (go-slide-creator-ubbkl).
+	generator.EnableExhibitCache(true)
 	return &mcpConfig{
 		templatesDir:      cfg.Templates.Dir,
 		outputDir:         cfg.Storage.OutputDir,
