@@ -227,6 +227,7 @@ func structuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		sgGrid.ComposeZoom = ZoomsSlideBlock(grid)
 		sgGrid.FitTree = fit
 		sgGrid.TakeawayBelow = zone.TakeawayBelow
+		sgGrid.FitZone = FitZoneOf(grid, vAlign, bounds, ContentRelativeBoundsBase(overrideBounds, zone, slideWidth, slideHeight))
 	}
 	sgGrid.FitPolicy = FitPolicyOfInput(grid)
 	sgGrid.KeepTextSizes = grid.KeepTextSizes

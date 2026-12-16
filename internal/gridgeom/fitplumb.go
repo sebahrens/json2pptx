@@ -76,11 +76,11 @@ func FitStructural(grid *jsonschema.ShapeGridInput, sgGrid *shapegrid.Grid, resu
 	root := &shapegrid.FitNode{Grid: sgGrid, Res: result}
 	var kids []fittedKid
 	buildStructuralKids(grid, root, peers, slideWidth, slideHeight, 0, &kids)
-	if !RunFitTree(root, sgGrid.Bounds).Accepted {
+	if !RunFitTree(root, sgGrid.FitFrame()).Accepted {
 		return false
 	}
 	// The pass owns the slide only where it beats the per-grid mechanisms.
-	if !shapegrid.FitBeatsLegacy(root, legacyStructuralTree(grid, sgGrid, slideWidth, slideHeight), sgGrid.Bounds.CY) {
+	if !shapegrid.FitBeatsLegacy(root, legacyStructuralTree(grid, sgGrid, slideWidth, slideHeight), sgGrid.FitFrame().CY) {
 		return false
 	}
 	FillDefaultFitImages(result, DefaultFitImageSpecs(grid.Rows, sgGrid.Rows))

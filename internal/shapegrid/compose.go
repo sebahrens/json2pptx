@@ -657,6 +657,9 @@ func scaledGrid(grid *Grid, k float64) *Grid {
 			row.MinHeight *= k
 			row.MaxHeight *= k
 		}
+		if row.ScaleCap > 0 {
+			row.MinHeight, row.MaxHeight = min(row.MinHeight, row.ScaleCap), min(row.MaxHeight, row.ScaleCap)
+		}
 		cells := make([]Cell, len(row.Cells))
 		for j, c := range row.Cells {
 			if c.MaxHeight >= composeHairlinePt {

@@ -225,6 +225,12 @@ type Grid struct {
 	// grid was resolved in: a block the pass does not fit stays top-aligned
 	// rather than optically centred (FitParams.TakeawayBelow).
 	TakeawayBelow bool `json:"-"`
+	// FitZone is the slide's free vertical zone (the content area, less the
+	// title and any takeaway band) when Bounds is a content-sized box inside
+	// it, as a pattern's own height-capped box is. FitTree fits to this zone,
+	// not to the box, so the block can grow into the free room and be placed
+	// in it; the zero value means the box is the zone (FitFrame).
+	FitZone pptx.RectEmu `json:"-"`
 	// fitKeep is the set of off-scale sizes the FitTree pass wrote (24pt) that
 	// snapShapeTextToScale must leave as written; set on the copies the pass
 	// resolves.
@@ -260,8 +266,12 @@ type Row struct {
 	// Grow is the row's share of the height left over once every row has its
 	// natural size (0 = the row takes no slack). GrowMax caps the row's height
 	// after growing, in points (0 = no cap). See distributeGrow.
-	Grow      float64
-	GrowMax   float64
+	Grow    float64
+	GrowMax float64
+	// ScaleCap, in points, stops scaledGrid growing the row's MinHeight and
+	// MaxHeight past it (0 = no cap): the fit pass holds a row of chevrons to
+	// the aspect it was designed at while the rows around it grow.
+	ScaleCap  float64
 	Cells     []Cell         // Cells in this row
 	Connector *ConnectorSpec // Optional connector between adjacent cells in this row
 	// Rule draws a full-width hairline (RowRulePt, dk1 at 30%) in the middle

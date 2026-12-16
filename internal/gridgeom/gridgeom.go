@@ -467,6 +467,19 @@ func CanvasHeadlineBounds(slideWidth, slideHeight int64) pptx.RectEmu {
 	}
 }
 
+// FitZoneOf is the free zone a height-capped pattern box sits in, for the fit
+// pass: the content area, at the box's own X and width. It is the zero rect
+// when the grid has no such box: no bounds, bounds that are the slide's (not
+// the content area's) or that a user placed (vertical_align "stretch"), or a
+// box as tall as the area.
+func FitZoneOf(input *jsonschema.ShapeGridInput, align shapegrid.VerticalAlign, box, content pptx.RectEmu) pptx.RectEmu {
+	if input == nil || input.Bounds == nil || !input.BoundsRelativeToContentArea || align == shapegrid.VAlignStretch ||
+		content.CY <= 0 || box.CY <= 0 || box.CY >= content.CY {
+		return pptx.RectEmu{}
+	}
+	return pptx.RectEmu{X: box.X, Y: content.Y, CX: box.CX, CY: content.CY}
+}
+
 func ContentRelativeBoundsBase(overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64) pptx.RectEmu {
 	switch {
 	case zone != nil:
