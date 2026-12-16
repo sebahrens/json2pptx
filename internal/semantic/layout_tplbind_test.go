@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -102,5 +103,30 @@ func TestImageCaseBindsFiftyFiftyLayoutByMeasuredFrame(t *testing.T) {
 	cat := KindLayoutCatalogFor(a)
 	if BindKindLayoutsOn(result, input, cat, a) != 1 || input.Slides[0].LayoutID != "slideLayout4" {
 		t.Fatalf("image_case not on the 50/50 layout: %q; %+v", input.Slides[0].LayoutID, result.Diagnostics)
+	}
+}
+
+// A titled drawn slide binds a layout the author names that has a body but no
+// title placeholder: the title becomes the headline text box (go-slide-creator-i2z5m).
+func TestDrawnKindBindsBodyOnlyLayoutWithHeadline(t *testing.T) {
+	a := coverFixture()
+	a.Layouts = append(a.Layouts, types.LayoutMetadata{ID: "slideLayout6", Name: "Wide Body Only", Placeholders: []types.PlaceholderInfo{
+		drawnBody("body", 1, drawnBox(450000, 1300000, 8200000, 3300000))}})
+	input, result := compileOne(t, KindPillars, map[string]any{
+		"title": "Three pillars carry the programme", "layout": "Wide Body Only",
+		"pillars": []any{
+			map[string]any{"title": "People", "body": []any{"Hire two leads"}},
+			map[string]any{"title": "Platform", "body": []any{"One data layer"}},
+			map[string]any{"title": "Places", "body": []any{"Three hubs"}},
+		},
+	})
+	if BindNamedLayouts(result, input, a) != 1 || input.Slides[0].LayoutID != "slideLayout6" {
+		t.Fatalf("pillars not on the body-only layout: %q; %+v", input.Slides[0].LayoutID, result.Diagnostics)
+	}
+	if got := input.Slides[0].Headline; got != "Three pillars carry the programme" {
+		t.Errorf("headline = %q, want the slide title", got)
+	}
+	if !slideinfer.HeadlineLayout("slideLayout6", a.Layouts) || slideinfer.HeadlineLayout("slideLayout5", a.Layouts) {
+		t.Error("HeadlineLayout must hold for the body-only layout and not for a titled one")
 	}
 }

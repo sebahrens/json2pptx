@@ -379,10 +379,10 @@ func CollectSlideSubstanceFindings(input *deckinput.PresentationInput, layouts .
 		if !SlideCarriesArgument(slide, layouts...) {
 			continue
 		}
-		headlineRenders := strings.TrimSpace(slide.Headline) != "" && slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts)
+		headlineRenders := strings.TrimSpace(slide.Headline) != "" && slideinfer.HeadlineLayout(slide.LayoutID, layouts)
 		if _, title := slideinfer.ExtractTitleText(slide); title == "" && patternTitleValue(slide) == "" && !headlineRenders && !titleSlotAbsent(slide, layouts) && !pageLayoutHasNoTitle(slide, layouts) {
 			fixPath := "title"
-			if slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
+			if slideinfer.HeadlineLayout(slide.LayoutID, layouts) {
 				fixPath = "headline"
 			}
 			out = append(out, patterns.FitFinding{
