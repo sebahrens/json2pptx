@@ -199,3 +199,62 @@ func TestBindDarkStatementsKeepsTheRhythm(t *testing.T) {
 		t.Errorf("moved %d on a template with no dark page", n)
 	}
 }
+
+// textPage is rotationFixture's text page copied under another id with its body
+// and title placed as given: a clean page on the plain ground, no band.
+func textPage(a *types.TemplateAnalysis, id string, titleX, titleW, bodyX, bodyW int64) types.LayoutMetadata {
+	lm := a.Layouts[7]
+	lm.ID, lm.Name = id, id
+	lm.DecorRegions = nil
+	lm.Placeholders = []types.PlaceholderInfo{
+		{ID: "title", Type: types.PlaceholderTitle, FontSize: 3200, Bounds: types.BoundingBox{X: titleX * emu, Y: 30 * emu, Width: titleW * emu, Height: 60 * emu}},
+		{ID: "body", Type: types.PlaceholderBody, Index: 1, FontSize: 2400, Bounds: types.BoundingBox{X: bodyX * emu, Y: 110 * emu, Width: bodyW * emu, Height: 360 * emu}},
+	}
+	return lm
+}
+
+// A second content page joins the rotation when it reads as another page (its
+// title sits elsewhere) and keeps most of the first page's zone; one that only
+// boxes its title a little differently, or shrinks the exhibit, does not.
+func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
+	ids := func(a *types.TemplateAnalysis) []string {
+		var out []string
+		for _, lm := range contentRotationPages(a, &a.Layouts[0], nil) {
+			out = append(out, lm.ID)
+		}
+		return out
+	}
+	a := rotationFixture()
+	a.Layouts[0].Synthesized = false
+	a.Layouts = append(a.Layouts,
+		textPage(a, "slideLayout9", 140, 780, 140, 780),  // title moved 100pt, zone 89% of the first page's
+		textPage(a, "slideLayout10", 40, 880, 40, 880),   // the plain canvas again
+		textPage(a, "slideLayout11", 300, 620, 300, 620), // title moved, zone 70%: the exhibit would shrink
+	)
+	if got := ids(a); len(got) != 2 || got[0] != "slideLayout8" || got[1] != "slideLayout9" {
+		t.Errorf("rotation pages = %v, want [slideLayout8 slideLayout9]", got)
+	}
+	// A deck then alternates the two pages across consecutive drawn slides.
+	res, in := drawnDeck([]SlideKind{KindTable, KindTable, KindTable, KindTable}, []VisualFamily{FamilyTable, FamilyTable, FamilyTable, FamilyTable})
+	BindDefaultNativeLayoutsFit(res, in, a, nil)
+	for i := 1; i < len(in.Slides); i++ {
+		if in.Slides[i].LayoutID == in.Slides[i-1].LayoutID {
+			t.Errorf("slides %d and %d share %q, want them alternated", i, i+1, in.Slides[i].LayoutID)
+		}
+	}
+}
+
+// A footer rule on the master is no brand mark: a stripe laid across it leaves
+// the page a host, a block over the master's logo still does not.
+func TestArtworkSpoilsPageIgnoresThinMasterRules(t *testing.T) {
+	a := rotationFixture()
+	a.Layouts[7].DecorRegions = []types.DecorRegion{{Source: "master", Name: "Base Line", X: 0, Y: 515 * emu, Width: 960 * emu, Height: 6 * emu}}
+	a.Layouts[7].ShapeRegions = []types.DecorRegion{{Source: "layout", Name: "Stripe", X: 0, Y: 0, Width: 30 * emu, Height: 540 * emu}}
+	if artworkSpoilsPage(&a.Layouts[7], a) {
+		t.Error("a stripe across a footer rule spoils the page")
+	}
+	a.Layouts[7].DecorRegions = append(a.Layouts[7].DecorRegions, types.DecorRegion{Source: "master", Name: "Brand", X: 0, Y: 10 * emu, Width: 100 * emu, Height: 40 * emu})
+	if !artworkSpoilsPage(&a.Layouts[7], a) {
+		t.Error("a stripe over the master's logo does not spoil the page")
+	}
+}

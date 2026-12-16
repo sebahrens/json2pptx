@@ -36,8 +36,12 @@ type contentFrame struct {
 	TitleBottomY int64
 	ContentTopY  int64
 	LeftX        int64
-	SlideWidth   int64
-	SlideHeight  int64
+	// ZoneTopY is set for a drawn block on a layout with no body line: the top
+	// of the layout's content zone. A block starts anywhere inside the zone (a
+	// pattern insets or centres itself); only one above it is off the grid.
+	ZoneTopY    int64
+	SlideWidth  int64
+	SlideHeight int64
 	// Source names the frame in messages and fix params: "template" (the
 	// template's reference one-content layout + metadata grid) or
 	// "deck_grid" (the deck's own grid config).
@@ -223,6 +227,7 @@ func layoutOwnFrame(frame contentFrame, slide *SlideInput, layout *types.LayoutM
 			own.ContentTopY = shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt).Y
 		}
 	}
+	ownDrawnZone(&own, frame, slide, layouts)
 	// Generation clamps content into the chrome frame's column, so that is
 	// where the layout's content starts (as framePlaceholderFindings measures).
 	if chrome := slideChromeFrame(*slide, layout.ID, layouts, frame.SlideWidth, frame.SlideHeight); chrome.Content.CX > 0 {
@@ -232,6 +237,26 @@ func layoutOwnFrame(frame contentFrame, slide *SlideInput, layout *types.LayoutM
 		own.LeftX = max(own.LeftX, int64(grid.MarginPct/100*float64(frame.SlideWidth)))
 	}
 	return own
+}
+
+// ownDrawnZone gives a drawn block on a page with a grid of its own (a content
+// zone whose top is not the reference frame's body line: a corner block or
+// rail moves it) that page's zone as its line: the block, which a drawn
+// slide builds without the layout's body, starts anywhere inside the zone, and
+// only one above it or left of it is off the grid.
+func ownDrawnZone(own *contentFrame, frame contentFrame, slide *SlideInput, layouts []types.LayoutMetadata) {
+	if slide.ShapeGrid == nil {
+		return
+	}
+	zone := resolveGridGeometry(*slide, layouts, frame.SlideWidth, frame.SlideHeight).Zone
+	if zone == nil {
+		return
+	}
+	b := shapegrid.DefaultBoundsFromZone(*zone, gridgeom.GridChromeGapPt)
+	if abs(b.Y-frame.ContentTopY) <= frame.TopTolerance {
+		return
+	}
+	own.ContentTopY, own.ZoneTopY, own.LeftX = b.Y, b.Y, b.X
 }
 
 // frameExemptSlide reports slides that position content on purpose.
@@ -316,10 +341,11 @@ func frameGridFindings(frame contentFrame, si int, slide *SlideInput, layouts []
 	// content area on purpose (go-slide-creator-yhzxt); its top is not held
 	// to the frame's content line. Its left edge still is.
 	composed := res.Composed || boxBlockComposed(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, frame.SlideWidth, frame.SlideHeight)
-	if f, ok := frameDeviation(frame, path, "content_top", block.Y, frame.ContentTopY, frame.SlideHeight, frame.TopTolerance); ok && !composed {
+	inZone := frame.ZoneTopY > 0 && block.Y >= frame.ZoneTopY-frame.TopTolerance
+	if f, ok := frameDeviation(frame, path, "content_top", block.Y, frame.ContentTopY, frame.SlideHeight, frame.TopTolerance); ok && !composed && !inZone {
 		out = append(out, f)
 	}
-	if f, ok := frameDeviation(frame, path, "left_margin", block.X, frame.LeftX, frame.SlideWidth, frame.LeftTolerance); ok {
+	if f, ok := frameDeviation(frame, path, "left_margin", block.X, frame.LeftX, frame.SlideWidth, frame.LeftTolerance); ok && !(frame.ZoneTopY > 0 && block.X >= frame.LeftX) {
 		out = append(out, f)
 	}
 	return out

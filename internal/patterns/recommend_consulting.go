@@ -83,7 +83,9 @@ func intentIsRiskMatrix(words []string) bool {
 // vendors on five criteria", "score the options against cost and risk".
 func intentIsOptionMatrix(words []string) bool {
 	if !intentHasAny(words, "criteria", "criterion", "dimensions") {
-		return false
+		// "compare three platform options on cost, risk and lock-in".
+		return intentHasAny(words, "compare", "comparing", "comparison") && intentHasAny(words, "options", "vendors", "suppliers", "alternatives", "platforms", "candidates") &&
+			intentHasAny(words, "on", "across")
 	}
 	return intentHasAny(words, "option", "vendor", "supplier", "provider", "alternative", "candidate", "solution",
 		"platform", "tool", "bidder", "partner", "compare", "comparison", "evaluate", "evaluation", "assess",
@@ -484,6 +486,8 @@ func adjustConsultingIntentScores(all []VisualCandidate, intentLower string, hin
 	cs.adjustWaveIntents(words, intentLower, hints)
 	cs.adjustExhibitIntents(words)
 	switch {
+	case intentNamesAnExhibit(words):
+		// adjustExhibitIntents already ranked the exhibit the intent names.
 	case intentIsRiskMatrix(words):
 		cs.makeTop(cs.find(VisualCategoryPattern, "risk-heatmap"), "risks rated on likelihood and impact need a cell per level, not four quadrants or a numeric matrix")
 	case intentIsStatusBoard(words) && !intentIsRiskMatrix(words) && !intentIsWorkstreamStatus(words):
