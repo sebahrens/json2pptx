@@ -200,7 +200,7 @@ func deckSpecFullSchemaArg(desc string) mcp.ToolOption {
 
 // deckSpecSchemaNote is the tail of the description on the tool that carries the
 // full schema.
-const deckSpecSchemaNote = " Closed schema; list_slide_kinds has field prose and examples. Unknown fields: SEMANTIC_UNKNOWN_FIELD."
+const deckSpecSchemaNote = " Closed schema; unknown fields: SEMANTIC_UNKNOWN_FIELD. Prose: list_slide_kinds."
 
 // deckSpecOutlineNote is the tail everywhere else: the shape is declared, the
 // per-kind contract is one call away, and the contract still binds.
@@ -325,7 +325,7 @@ func mcpValidateDeckSpecTool() mcp.Tool {
 	return withSpecOrDeckIDChoice(mcp.NewTool("validate_deck_spec", withToolOptions([]mcp.ToolOption{
 		mcp.WithDescription(`Validate a DeckSpec by running its render into a scratch directory: the same findings render_deck_spec reports for that spec and template. template echoes the template measured on. A finding blocks only when severity is error (blocking:true); ok=false means one does. patch_verified:true: the finding's next_tool_call patch was tried and clears it. Also reads a stored deck (read, find).`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaValidateDeckSpec)),
-		deckSpecFullSchemaArg("The DeckSpec to validate: a JSON object ({meta:{…}, slides:[{kind, …}]}) or a YAML/JSON string."),
+		deckSpecFullSchemaArg("The DeckSpec: a JSON object ({meta, slides:[{kind, …}]}) or a YAML/JSON string."),
 	}, deckHandleToolParams("validate_deck_spec"), []mcp.ToolOption{
 		mcp.WithString("read",
 			mcp.Description(`Return the stored deck instead of validating: "spec", "history", "diff:2..5", or a slide id / index.`),
