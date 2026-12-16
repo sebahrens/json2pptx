@@ -61,6 +61,19 @@ func tableAtGridPath(slide *SlideInput, path string) *jsonschema.GridCellInput {
 	return cell
 }
 
+// balancedPageRows is the rows the first page keeps when total rows continue
+// over pages that each hold at most fit: the pages are made equal, so a 14-row
+// table on a 12-row frame draws 7 + 7 and not 12 + 2 (a last page of two rows
+// reads as an accident). It never exceeds fit, so the balanced page still
+// fits the frame that held fit rows.
+func balancedPageRows(total, fit int) int {
+	if fit < 1 || total <= fit {
+		return fit
+	}
+	pages := (total + fit - 1) / fit
+	return (total + pages - 1) / pages
+}
+
 // keptRowsFor is how many rows the frame holds, from the refusal's own
 // guidance, backed up to a row boundary no row_span crosses.
 func keptRowsFor(loss *patterns.ValidationError, rows [][]jsonschema.TableCellInput) int {
@@ -72,6 +85,7 @@ func keptRowsFor(loss *patterns.ValidationError, rows [][]jsonschema.TableCellIn
 	if kept < 0 {
 		kept = 0
 	}
+	kept = balancedPageRows(len(rows), kept)
 	for ; kept > 0; kept-- {
 		crossed := false
 		for r := 0; r < kept && !crossed; r++ {
@@ -97,7 +111,10 @@ type tableContinuationPlan struct {
 	kept      int
 	gridCell  *jsonschema.GridCellInput
 	moveWhole bool
-	place     func(*jsonschema.TableInput)
+	// splitRow is set when the frame holds no whole row and the first row is
+	// a stack of lines (a bulleted cell): its lines are dealt over two pages.
+	splitRow bool
+	place    func(*jsonschema.TableInput)
 }
 
 // canContinueTable reports whether continueTable would continue the refused
@@ -137,10 +154,46 @@ func planTableContinuation(input *PresentationInput, inputIdx int, loss *pattern
 	// and says so in its place, when something else shares the slide; a table
 	// that is the whole slide has nowhere to go.
 	moveWhole := kept < 1 && gridCell != nil && gridCellCount(slide.ShapeGrid) > 1
-	if kept < 1 && !moveWhole {
+	splitRow := kept < 1 && !moveWhole && splittableRow(table.Rows[0])
+	if kept < 1 && !moveWhole && !splitRow {
 		return tableContinuationPlan{}, false
 	}
-	return tableContinuationPlan{slide: slide, table: table, kept: kept, gridCell: gridCell, moveWhole: moveWhole, place: place}, true
+	return tableContinuationPlan{slide: slide, table: table, kept: kept, gridCell: gridCell, moveWhole: moveWhole, splitRow: splitRow, place: place}, true
+}
+
+// tableCellLines is the lines of a cell that are separate paragraphs.
+func tableCellLines(c jsonschema.TableCellInput) []string {
+	return strings.Split(c.Content, "\n")
+}
+
+// splittableRow reports whether a row can be dealt over two pages by its
+// lines: some cell holds at least two, and no cell spans rows or columns that
+// a cut would tear.
+func splittableRow(row []jsonschema.TableCellInput) bool {
+	multi := false
+	for _, c := range row {
+		if c.RowSpan > 1 || c.ColSpan > 1 {
+			return false
+		}
+		multi = multi || len(tableCellLines(c)) >= 2
+	}
+	return multi
+}
+
+// splitRowLines deals a row's lines over two rows, each cell cut at the middle
+// of its own lines, so a row too tall for any page continues on the next one
+// with every line kept and in order. A cell of one line stays on the first.
+func splitRowLines(row []jsonschema.TableCellInput) (top, bottom []jsonschema.TableCellInput) {
+	top = make([]jsonschema.TableCellInput, len(row))
+	bottom = make([]jsonschema.TableCellInput, len(row))
+	for i, c := range row {
+		lines := tableCellLines(c)
+		cut := (len(lines) + 1) / 2
+		top[i], bottom[i] = c, c
+		top[i].Content = strings.Join(lines[:cut], "\n")
+		bottom[i].Content = strings.Join(lines[cut:], "\n")
+	}
+	return top, bottom
 }
 
 // continueTable moves the rows a table cannot hold onto a continuation slide
@@ -159,6 +212,11 @@ func continueTable(input *PresentationInput, inputIdx int, loss *patterns.Valida
 	rest.Rows = append([][]jsonschema.TableCellInput(nil), table.Rows[kept:]...)
 	head := *table
 	head.Rows = append([][]jsonschema.TableCellInput(nil), table.Rows[:kept]...)
+	if plan.splitRow {
+		top, bottom := splitRowLines(table.Rows[0])
+		head.Rows = [][]jsonschema.TableCellInput{top}
+		rest.Rows = append([][]jsonschema.TableCellInput{bottom}, table.Rows[1:]...)
+	}
 
 	next := continuationSlide(slide, &rest)
 	deckinput.KeepSlideAddresses(input.Slides)

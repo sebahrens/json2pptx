@@ -500,6 +500,10 @@ func continueConvertedRefusal(input *PresentationInput, refusal, convErr error, 
 	}
 	loss := generationRefusal(cause)
 	if loss == nil {
+		loss = patternBodyRefusal(cause)
+	}
+
+	if loss == nil {
 		return false
 	}
 	idx := slidepath.SlideIndex(loss.Path)

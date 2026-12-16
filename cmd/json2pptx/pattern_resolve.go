@@ -472,6 +472,9 @@ func expandNestedCellPatternsInBounds(grid *jsonschema.ShapeGridInput, ctx patte
 	if grid.FrameStep > ctx.FrameStep {
 		ctx.FrameStep = grid.FrameStep
 	}
+	if slideBlock {
+		flipShallowRowsToColumns(grid, ctx, parentBounds)
+	}
 	rebalanceRegionsStack(grid, ctx, parentBounds)
 	rebalanceRegionsColumns(grid, ctx, parentBounds)
 	cellBounds, err := nestedPatternCellBounds(grid, ctx, parentBounds, slideBlock)

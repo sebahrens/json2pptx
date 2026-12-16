@@ -86,6 +86,9 @@ func applySplitPattern(input *PresentationInput, slideIdx int, params map[string
 	slide := input.Slides[slideIdx]
 	grid := slide.ShapeGrid
 	if (grid == nil || len(grid.Rows) == 0) && slide.Pattern != nil {
+		if slide.Pattern.Name == "prose-2col" {
+			return splitProseColumns(input, slideIdx, params)
+		}
 		if stringParam(params, "path", "") == "" {
 			// Findings on a pattern slide describe the problem (12 filled
 			// slots, recommended max 9), not the field to split, so every
@@ -310,6 +313,71 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	newSlides = append(newSlides, input.Slides[slideIdx+1:]...)
 	input.Slides = newSlides
 	return appliedFix{Kind: "split_pattern", Applied: true, Message: fmt.Sprintf("split %q into 2 slides (%d + %d items)", path, firstN, len(arr)-firstN)}
+}
+
+// splitProseColumns splits a prose-2col slide into two by reading order: the
+// paragraphs of both columns in sequence are halved, and each half is dealt
+// back into two columns (the pattern requires exactly two, so splitting the
+// columns array itself is never legal). No paragraph is dropped or reordered;
+// the second slide carries the title suffix (go-slide-creator-vbs4p).
+func splitProseColumns(input *PresentationInput, slideIdx int, params map[string]any) appliedFix {
+	fail := func(msg string) appliedFix { return appliedFix{Kind: "split_pattern", Applied: false, Message: msg} }
+	slide := input.Slides[slideIdx]
+	var valuesMap struct {
+		Columns []map[string]any `json:"columns"`
+	}
+	if err := json.Unmarshal(slide.Pattern.Values, &valuesMap); err != nil || len(valuesMap.Columns) != 2 {
+		return fail("prose-2col values hold no two columns to split")
+	}
+	var paras []any
+	for _, col := range valuesMap.Columns {
+		p, _ := col["paragraphs"].([]any)
+		paras = append(paras, p...)
+	}
+	if len(paras) < 4 {
+		return fail(fmt.Sprintf("prose-2col has %d paragraphs; two slides of two columns need at least 4", len(paras)))
+	}
+	firstN := (len(paras) + 1) / 2
+	half := func(items []any) (SlideInput, error) {
+		cut := (len(items) + 1) / 2
+		cols := make([]map[string]any, 2)
+		for i, part := range [][]any{items[:cut], items[cut:]} {
+			col := make(map[string]any, len(valuesMap.Columns[i]))
+			for k, v := range valuesMap.Columns[i] {
+				col[k] = v
+			}
+			col["paragraphs"] = part
+			cols[i] = col
+		}
+		encoded, err := json.Marshal(map[string]any{"columns": cols})
+		if err != nil {
+			return SlideInput{}, err
+		}
+		out := slide
+		pat := *slide.Pattern
+		pat.Values = encoded
+		out.Pattern = &pat
+		out.Content = append([]ContentInput(nil), slide.Content...)
+		return out, nil
+	}
+	slide1, err1 := half(paras[:firstN])
+	slide2, err2 := half(paras[firstN:])
+	if err1 != nil || err2 != nil {
+		return fail("failed to marshal the split columns")
+	}
+	appendTitleSuffix(slide2.Content, " "+stringParam(params, "title_part_2", "(continued)"))
+	slide2.SpeakerNotes, slide2.Source = "", ""
+	for i, h := range []SlideInput{slide1, slide2} {
+		if err := validatePatternHalf(&h, slideIdx+i); err != nil {
+			return fail(fmt.Sprintf("splitting prose-2col leaves values the pattern rejects: %v", err))
+		}
+	}
+	newSlides := make([]SlideInput, 0, len(input.Slides)+1)
+	newSlides = append(newSlides, input.Slides[:slideIdx]...)
+	newSlides = append(newSlides, slide1, slide2)
+	newSlides = append(newSlides, input.Slides[slideIdx+1:]...)
+	input.Slides = newSlides
+	return appliedFix{Kind: "split_pattern", Applied: true, Message: fmt.Sprintf("split prose-2col into 2 slides (%d + %d paragraphs)", firstN, len(paras)-firstN)}
 }
 
 // patternSplitHalf builds one half of a split: the slide's pattern with the

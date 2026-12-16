@@ -42,6 +42,27 @@ func generationRefusal(err error) *patterns.ValidationError {
 	return nil
 }
 
+// patternBodyRefusal returns the BODY_TOO_LONG refusal a pattern makes when its
+// text needs more height than its frame allocates at the written readable
+// size, or nil for any other error. It is not a generation refusal: the
+// pattern refuses at expansion, and the answer is the same as for text below
+// the floor, a continuation slide (go-slide-creator-vbs4p).
+func patternBodyRefusal(err error) *patterns.ValidationError {
+	var spe *slidePatternError
+	if !errors.As(err, &spe) {
+		return nil
+	}
+	idx := spe.slideIdx
+	for _, ve := range patternValidationFindings(spe.err) {
+		if ve != nil && ve.Code == patterns.ErrCodeBodyTooLong {
+			loss := *ve
+			loss.Path = slidepath.Slide(idx)
+			return &loss
+		}
+	}
+	return nil
+}
+
 // locateRefusal rewrites loss.Path from the generator's slide index to the
 // authored one (specToInput maps the first to the second; nil is the
 // identity), fills loss.Pattern from the authored slide when the generator did
@@ -201,7 +222,7 @@ func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, los
 // the slide has no cell boundary to split at.
 func splitRefusedText(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (string, bool) {
 	switch loss.Code {
-	case patterns.ErrCodeTextBelowReadableMin, patterns.ErrCodeTextTrimmed, patterns.ErrCodeReadabilityTrimmed:
+	case patterns.ErrCodeTextBelowReadableMin, patterns.ErrCodeTextTrimmed, patterns.ErrCodeReadabilityTrimmed, patterns.ErrCodeBodyTooLong:
 	default:
 		return "", false
 	}
