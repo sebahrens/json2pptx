@@ -63,6 +63,21 @@ func normalizeVisualReviewArgs(args map[string]any, path string) (map[string]any
 		}
 	}
 
+	// A revision sent as a bare number (an agent reading "revision 2" off a
+	// render) would fail the string typing before it could be compared; it is
+	// read as its text so the rejection names the revision to send instead
+	// (go-slide-creator-uczkh).
+	for _, k := range []string{"revision", "pptx_revision"} {
+		switch n := out[k].(type) {
+		case float64:
+			out[k] = strconv.FormatFloat(n, 'f', -1, 64)
+			notes = append(notes, k+" was a number; it was read as the text "+fmt.Sprint(out[k])+".")
+		case int:
+			out[k] = strconv.Itoa(n)
+			notes = append(notes, k+" was a number; it was read as the text "+fmt.Sprint(out[k])+".")
+		}
+	}
+
 	art, artErr := describeArtifact(path, "pptx")
 	if rev, _ := out["pptx_revision"].(string); rev == "" && artErr == nil {
 		out["pptx_revision"] = art.SHA256

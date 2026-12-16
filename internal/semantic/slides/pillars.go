@@ -296,14 +296,22 @@ func (r pillarsResolution) cardBudgetIssue() pillarsResolution {
 	return pillarsResolution{}
 }
 
-// panelBudgetIssue is the first budget a house or panel layout exceeds.
+// panelBudgetIssue reports every budget a house or panel layout exceeds in one
+// issue, so an author fixes them in one round instead of one per validate
+// (go-slide-creator-uczkh). The path is the first offender's; the problem lists
+// each.
 func (r pillarsResolution) panelBudgetIssue(house bool, objective string) pillarsResolution {
+	var paths, problems []string
+	add := func(path, problem string) {
+		paths = append(paths, path)
+		problems = append(problems, problem)
+	}
 	if house {
 		if utf8.RuneCountInString(objective) > houseBandMaxChars {
-			return pillarsResolution{path: "objective", problem: "objective exceeds 140 characters"}
+			add("objective", "objective exceeds 140 characters")
 		}
 		if field, problem := houseBudget(r); problem != "" {
-			return pillarsResolution{path: field, problem: problem}
+			add(field, problem)
 		}
 	}
 	titleMax, bodyMax, bulletMax := pillarPanelTitleMax, pillarPanelBodyMax, pillarPanelBulletMax
@@ -312,10 +320,20 @@ func (r pillarsResolution) panelBudgetIssue(house bool, objective string) pillar
 	}
 	for i, item := range r.items {
 		if field, problem := pillarBudget(item, i, titleMax, bodyMax, bulletMax, !house); problem != "" {
-			return pillarsResolution{path: field, problem: problem}
+			add(field, problem)
 		}
 	}
-	return pillarsResolution{}
+	switch len(problems) {
+	case 0:
+		return pillarsResolution{}
+	case 1:
+		return pillarsResolution{path: paths[0], problem: problems[0]}
+	}
+	parts := make([]string, len(problems))
+	for i := range problems {
+		parts[i] = paths[i] + ": " + problems[i]
+	}
+	return pillarsResolution{path: paths[0], problem: fmt.Sprintf("%d limits exceeded: %s", len(problems), strings.Join(parts, "; "))}
 }
 
 func parseRoofBadges(v any) ([]string, pillarsResolution) {
