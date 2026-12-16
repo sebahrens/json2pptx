@@ -1043,6 +1043,13 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 // render-time refusal findings, mapping the latter back to semantic source
 // paths where the source map allows it.
 func buildSemanticRenderFailure(cr *semantic.CompileResult, err error) semanticRenderResult {
+	return buildSemanticRenderFailureOn(cr, err, nil)
+}
+
+// buildSemanticRenderFailureOn is buildSemanticRenderFailure for a run that
+// left input behind, so a refusal on a continuation slide is reported at the
+// authored slide.
+func buildSemanticRenderFailureOn(cr *semantic.CompileResult, err error, input *PresentationInput) semanticRenderResult {
 	res := semanticRenderResult{OK: false, Error: err.Error()}
 
 	var sm *semantic.SourceMap
@@ -1068,7 +1075,7 @@ func buildSemanticRenderFailure(cr *semantic.CompileResult, err error) semanticR
 	// A generation refusal (unreadable or lost text) carries its code, path
 	// and measurement; keep them as a source-addressed diagnostic rather than
 	// leaving the error string as the only diagnosis (go-slide-creator-b7qqg.4).
-	if d := semanticRefusalDiagnostic(cr, err); d != nil {
+	if d := semanticRefusalDiagnostic(cr, err, input); d != nil {
 		res.Diagnostics = append(res.Diagnostics, *d)
 	}
 	// A pattern that refused the area it was given (a kpis region too short

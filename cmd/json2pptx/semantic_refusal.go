@@ -26,10 +26,21 @@ import (
 
 // semanticRefusalDiagnostic converts a generation refusal carried by err into
 // a semantic diagnostic, or returns nil when err is not a refusal.
-func semanticRefusalDiagnostic(cr *semantic.CompileResult, err error) *semanticDiagnostic {
+//
+// input is the deck as the run left it, or nil. A refusal measured on a
+// continuation slide (text that split across two slides and still did not
+// read) names the slide the author wrote, as the findings of a render that
+// succeeded do (remapToAuthoredSlides): the DeckSpec has no slide behind the
+// continuation's index.
+func semanticRefusalDiagnostic(cr *semantic.CompileResult, err error, input *PresentationInput) *semanticDiagnostic {
 	loss := generationRefusal(err)
 	if loss == nil {
 		return nil
+	}
+	if input != nil {
+		onAuthored := *loss
+		onAuthored.Path = remapToAuthoredSlides([]patterns.FitFinding{{ValidationError: onAuthored}}, input)[0].Path
+		loss = &onAuthored
 	}
 	var sm *semantic.SourceMap
 	var ir *semantic.DeckIR

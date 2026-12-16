@@ -54,73 +54,34 @@ func SplitInlineTags(base Run) []Run {
 		return []Run{base}
 	}
 
-	var state formatState
+	b := &runBuilder{base: base}
 	if base.Bold {
-		state.bold = 1
+		b.state.bold = 1
 	}
 	if base.Italic {
-		state.italic = 1
+		b.state.italic = 1
 	}
 	if base.Underline {
-		state.underline = 1
+		b.state.underline = 1
 	}
 
-	var runs []Run
-	// accented[i] says runs[i] is an accent run: Fill is not comparable, so the
-	// merge test below keeps the flag beside the runs.
-	var accented []bool
 	pos := 0
-
-	emit := func(s string) {
-		if s == "" {
-			return
-		}
-		r := base
-		r.Text = s
-		r.Bold = state.bold > 0
-		r.Italic = state.italic > 0
-		r.Underline = state.underline > 0
-		switch {
-		case state.superscript > 0:
-			r.Baseline = BaselineSuperscript
-		case state.subscript > 0:
-			r.Baseline = BaselineSubscript
-		default:
-			r.Baseline = base.Baseline
-		}
-
-		// Merge with previous run if formatting matches
-		accent := state.accent > 0
-		if accent {
-			r.Color = SchemeFill(AccentScheme)
-		}
-		if len(runs) > 0 {
-			last := &runs[len(runs)-1]
-			if last.Bold == r.Bold && last.Italic == r.Italic && last.Underline == r.Underline && last.Baseline == r.Baseline && accented[len(accented)-1] == accent {
-				last.Text += s
-				return
-			}
-		}
-		runs = append(runs, r)
-		accented = append(accented, accent)
-	}
-
 	for pos < len(text) {
 		tagStart := strings.IndexByte(text[pos:], '<')
 		if tagStart == -1 {
-			emit(text[pos:])
+			b.emit(text[pos:])
 			break
 		}
 		tagStart += pos
 
 		// Emit text before tag
 		if tagStart > pos {
-			emit(text[pos:tagStart])
+			b.emit(text[pos:tagStart])
 		}
 
 		tagEnd := strings.IndexByte(text[tagStart:], '>')
 		if tagEnd == -1 {
-			emit(text[tagStart:])
+			b.emit(text[tagStart:])
 			break
 		}
 		tagEnd += tagStart
@@ -130,37 +91,89 @@ func SplitInlineTags(base Run) []Run {
 		// next byte so a real tag after it is not swallowed
 		// (go-slide-creator-s1uvj.25).
 		if strings.IndexByte(text[tagStart+1:tagEnd], '<') != -1 {
-			emit("<")
+			b.emit("<")
 			pos = tagStart + 1
 			continue
 		}
 
 		tag := strings.ToLower(strings.TrimSpace(text[tagStart+1 : tagEnd]))
-
-		if counter := state.counterFor(tag); counter != nil {
-			if strings.HasPrefix(tag, "/") {
-				if *counter > 0 {
-					*counter--
-				}
-			} else {
-				*counter++
-			}
-		} else {
+		if !b.state.apply(tag) {
 			// Unknown tag — preserve as literal text
-			emit(text[tagStart : tagEnd+1])
+			b.emit(text[tagStart : tagEnd+1])
 		}
 
 		pos = tagEnd + 1
 	}
 
-	if len(runs) == 0 {
+	if len(b.runs) == 0 {
 		// All tags, no text content — return empty run
 		r := base
 		r.Text = ""
 		return []Run{r}
 	}
 
-	return runs
+	return b.runs
+}
+
+// apply opens or closes the tag in the state; false when the tag is unknown.
+func (s *formatState) apply(tag string) bool {
+	counter := s.counterFor(tag)
+	if counter == nil {
+		return false
+	}
+	if strings.HasPrefix(tag, "/") {
+		if *counter > 0 {
+			*counter--
+		}
+	} else {
+		*counter++
+	}
+	return true
+}
+
+// runBuilder accumulates the runs SplitInlineTags writes.
+type runBuilder struct {
+	base  Run
+	state formatState
+	runs  []Run
+	// accented[i] says runs[i] is an accent run: Fill is not comparable, so the
+	// merge test keeps the flag beside the runs.
+	accented []bool
+}
+
+func (b *runBuilder) emit(s string) {
+	if s == "" {
+		return
+	}
+	state := b.state
+	r := b.base
+	r.Text = s
+	r.Bold = state.bold > 0
+	r.Italic = state.italic > 0
+	r.Underline = state.underline > 0
+	switch {
+	case state.superscript > 0:
+		r.Baseline = BaselineSuperscript
+	case state.subscript > 0:
+		r.Baseline = BaselineSubscript
+	default:
+		r.Baseline = b.base.Baseline
+	}
+
+	// Merge with previous run if formatting matches
+	accent := state.accent > 0
+	if accent {
+		r.Color = SchemeFill(AccentScheme)
+	}
+	if len(b.runs) > 0 {
+		last := &b.runs[len(b.runs)-1]
+		if last.Bold == r.Bold && last.Italic == r.Italic && last.Underline == r.Underline && last.Baseline == r.Baseline && b.accented[len(b.accented)-1] == accent {
+			last.Text += s
+			return
+		}
+	}
+	b.runs = append(b.runs, r)
+	b.accented = append(b.accented, accent)
 }
 
 // ConvertAccentMarkup converts ==phrase== to <accent>phrase</accent>, the span

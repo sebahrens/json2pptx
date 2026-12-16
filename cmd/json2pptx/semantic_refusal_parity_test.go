@@ -236,8 +236,12 @@ func TestDeckSpecNestedPatternReadabilityParity(t *testing.T) {
 	if env.OK || refusal == nil {
 		t.Fatalf("validate must refuse the unreadable nested timeline: %+v", env.Findings)
 	}
-	if !slices.Contains(refusal.Paths, "/slides/0/regions/2") {
-		t.Errorf("refusal paths = %v, want the timeline region /slides/0/regions/2 among them", refusal.Paths)
+	at := append([]string{}, refusal.Paths...)
+	if refusal.Path != nil {
+		at = append(at, *refusal.Path)
+	}
+	if !slices.ContainsFunc(at, func(p string) bool { return p == "/slides/0/regions/2" || strings.HasPrefix(p, "/slides/0/regions/2/") }) {
+		t.Errorf("refusal address %v, want the timeline region /slides/0/regions/2 or a field of it", at)
 	}
 
 	rres, err := mc.handleRenderDeckSpec(ctx, makeRequest(map[string]any{"spec": spec}))
