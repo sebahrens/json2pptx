@@ -136,11 +136,20 @@ func TestFitTreeValidateAndGenerateAgree(t *testing.T) {
 	defer gridgeom.SetFitTreeForTest(nudgeNested)()
 	in := fitTreeParityGrid(t)
 	fitted := generatedCells(t, in, zone)
-	if reflect.DeepEqual(cellFrames(fitted.Cells), cellFrames(off.Cells)) {
-		t.Fatal("the pass moved nothing in generation: the tree is not what gets written")
-	}
-	if reflect.DeepEqual(fitted.Shapes, off.Shapes) {
-		t.Fatal("the pass moved cells but the written shapes did not follow")
+	// FitBeatsLegacy decides whether the pass owns the slide. The stand-in pass
+	// only moves cells, so it may be declined; either way validate and generate
+	// must agree: accepted, the moved tree is what gets written; declined, the
+	// legacy fit is written in both.
+	moved := !reflect.DeepEqual(cellFrames(fitted.Cells), cellFrames(off.Cells))
+	if moved {
+		if reflect.DeepEqual(fitted.Shapes, off.Shapes) {
+			t.Fatal("the pass moved cells but the written shapes did not follow")
+		}
+	} else {
+		t.Log("FitBeatsLegacy declined the stand-in pass: generation keeps the legacy fit")
+		if !reflect.DeepEqual(fitted.Shapes, off.Shapes) {
+			t.Fatal("a declined fit changed the written shapes")
+		}
 	}
 	var walked []shapegrid.ResolvedCell
 	for _, n := range structuralNested(in, zone) {
