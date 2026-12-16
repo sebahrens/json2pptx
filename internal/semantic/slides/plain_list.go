@@ -1,6 +1,7 @@
 package slides
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -107,11 +108,33 @@ func PlainListPattern(body map[string]any) string {
 	if !supported {
 		return ""
 	}
-	choice, ok := chooseList(plainListPoints(items), "", true, "")
+	choice, ok := plainListDraw(items, "")
 	if !ok {
 		return ""
 	}
 	return choice.Pattern
+}
+
+// plainListDraw picks how a plain list is drawn, apart from the executive
+// summary's ruled rows: a stat-led list for figure-led items, else a card grid
+// for three to eight short items (unless the previous slide drew cards), else
+// the list treatments' rows or cards for longer ones (go-slide-creator-hlzxw).
+func plainListDraw(items []PlainListItem, prev string) (listChoice, bool) {
+	points := plainListPoints(items)
+	if c, ok := statChoice(points); ok {
+		if prev == "" || listFamily(prev) != listStat {
+			return c, true
+		}
+	}
+	if prev == "" || listFamily(prev) != listCards {
+		if c, ok := plainListCardGrid(items); ok {
+			return c, true
+		}
+	}
+	if c, ok := chooseList(points, "", true, prev); ok {
+		return c, true
+	}
+	return plainListCardGrid(items)
 }
 
 func plainListPoints(items []PlainListItem) []execSummaryPoint {
@@ -130,7 +153,7 @@ func plainListPoints(items []PlainListItem) []execSummaryPoint {
 // reports false past a treatment's bounds (seven or eight items, an over-long
 // lead or support), where the bullet-group list stays.
 func compilePlainListDesigned(in Input, items []PlainListItem) (*deckinput.SlideInput, []SourceLink, bool) {
-	choice, ok := chooseList(plainListPoints(items), "", true, in.PrevList)
+	choice, ok := plainListDraw(items, in.PrevList)
 	if !ok {
 		return nil, nil, false
 	}
@@ -139,4 +162,27 @@ func compilePlainListDesigned(in Input, items []PlainListItem) (*deckinput.Slide
 	links = append(links, SourceLink{RawPath: in.rawSlide() + ".pattern.values." + choice.Field, SemanticPath: in.semSlide() + ".items"})
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, true
+}
+
+// cardGridName is the card-grid pattern.
+const cardGridName = "card-grid"
+
+// plainListCardGrid draws three to eight short lead-and-support items as a card
+// grid, the count the exec-summary rows and cards (three to five) do not hold:
+// seven items used to be the bullet-group list, a dot, a bold lead and a 12pt
+// detail down the page (go-slide-creator-hlzxw). It reports false when an item
+// has no support or is long, where the bullet groups stay.
+func plainListCardGrid(items []PlainListItem) (listChoice, bool) {
+	if len(items) < statMinItems || len(items) > PlainListMaxItems || !shortItems(plainListPoints(items)) {
+		return listChoice{}, false
+	}
+	cells := make([]cardGridCell, len(items))
+	for i, it := range items {
+		cells[i] = cardGridCell{Header: emphasisMarkup(it.Lead), Body: emphasisMarkup(it.Support)}
+	}
+	values, err := json.Marshal(cardGridValues{Cells: cells})
+	if err != nil || !valid(cardGridName, values, nil) {
+		return listChoice{}, false
+	}
+	return listChoice{Treatment: listCards, Pattern: cardGridName, Field: "cells", Values: values}, true
 }

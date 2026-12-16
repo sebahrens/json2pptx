@@ -86,3 +86,26 @@ func TestWaterfallBridge_CrossingZeroDrawsAZeroLine(t *testing.T) {
 		}
 	}
 }
+
+// Bridge labels keep the precision the author wrote: 12.34 is not rounded to
+// 12.3 because the other values need one decimal (go-slide-creator-7aa56).
+func TestWaterfallBridge_LabelsKeepAuthoredPrecision(t *testing.T) {
+	p, _ := Default().Get("waterfall-bridge")
+	ctx := ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
+	vals := &WaterfallBridgeValues{
+		Unit: "m",
+		Columns: []WaterfallBridgeColumn{
+			{Label: "Start", Type: wbTypeTotal, Value: 100},
+			{Label: "Price", Type: wbTypeDelta, Value: 12.34},
+			{Label: "Volume", Type: wbTypeDelta, Value: -4.5},
+			{Label: "End", Type: wbTypeTotal, Value: 107.84},
+		},
+	}
+	grid := mustExpand(t, p, ctx, vals, nil)
+	for col, want := range map[int]string{1: "12.34", 3: "107.84"} {
+		texts := wbColumnTexts(t, grid, col)
+		if len(texts) != 1 || !strings.Contains(texts[0], want) {
+			t.Errorf("column %d labels = %v, want one containing %q", col, texts, want)
+		}
+	}
+}

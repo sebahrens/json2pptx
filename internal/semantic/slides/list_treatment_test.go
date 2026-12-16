@@ -2,6 +2,7 @@ package slides
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -42,15 +43,16 @@ func compiledOverrides(t *testing.T, in Input) (name, layout string) {
 }
 
 func TestPlainListTreatmentFollowsCountAndLength(t *testing.T) {
-	// Four or five short items: a card grid.
-	for _, n := range []int{4, 5} {
-		if name, layout := compiledOverrides(t, Input{Body: shortList(n)}); name != "exec-summary" || layout != "cards" {
-			t.Errorf("%d short items: got %s/%s, want exec-summary cards", n, name, layout)
+	// Three to five short items: a card grid, a component the executive
+	// summary's ruled rows are not (go-slide-creator-hlzxw).
+	for _, n := range []int{3, 4, 5} {
+		if name, _ := compiledOverrides(t, Input{Body: shortList(n)}); name != "card-grid" {
+			t.Errorf("%d short items: got %s, want card-grid", n, name)
 		}
 	}
-	// Three items: stacked rows, not cards.
-	if name, layout := compiledOverrides(t, Input{Body: shortList(3)}); name != "exec-summary" || layout != "" {
-		t.Errorf("three items: got %s/%s, want exec-summary rows", name, layout)
+	// After a card slide, short items fall back to the dotted rows.
+	if name, layout := compiledOverrides(t, Input{Body: shortList(3), PrevList: listCards}); name != "exec-summary" || layout != "" {
+		t.Errorf("three items after cards: got %s/%s, want exec-summary rows", name, layout)
 	}
 	// Four long items: rows.
 	long := listBody(
@@ -59,10 +61,17 @@ func TestPlainListTreatmentFollowsCountAndLength(t *testing.T) {
 	if _, layout := compiledOverrides(t, Input{Body: long}); layout != "" {
 		t.Errorf("a long lead must stay rows, got layout %q", layout)
 	}
-	// Six items and more are past the cards: native bullet groups.
-	slide, _, _ := CompilePlainList(Input{Body: shortList(6)})
-	if slide.Pattern != nil {
-		t.Errorf("six items must stay native bullet groups, got pattern %s", slide.Pattern.Name)
+	// Six items and more are past the rows and cards: short ones draw as a
+	// card grid (go-slide-creator-hlzxw), long ones stay native bullet groups.
+	if slide, _, _ := CompilePlainList(Input{Body: shortList(6)}); slide.Pattern == nil || slide.Pattern.Name != "card-grid" {
+		t.Errorf("six short items must draw as a card grid, got %+v", slide.Pattern)
+	}
+	var wordy []map[string]any
+	for i := 0; i < 6; i++ {
+		wordy = append(wordy, map[string]any{"lead": "L", "support": strings.Repeat("a long support ", 12)})
+	}
+	if slide, _, _ := CompilePlainList(Input{Body: listBody(wordy...)}); slide.Pattern != nil {
+		t.Errorf("six long items must stay native bullet groups, got pattern %s", slide.Pattern.Name)
 	}
 }
 
@@ -113,9 +122,9 @@ func TestListNeverRepeatsThePreviousTreatment(t *testing.T) {
 		t.Errorf("a list after rows = %q, want cards", got)
 	}
 	// Content that fits one treatment only keeps it, repeated or not.
-	only, _, _ := CompilePlainList(Input{Body: shortList(3), PrevList: listRows})
+	only, _, _ := CompilePlainList(Input{Body: shortList(3), PrevList: listCards})
 	if got := ListTreatmentOf(only); got != listRows {
-		t.Errorf("three items after rows = %q, want rows (nothing else fits)", got)
+		t.Errorf("three items after cards = %q, want rows (nothing else fits)", got)
 	}
 }
 

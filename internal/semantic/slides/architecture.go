@@ -18,7 +18,8 @@ import (
 // compiler maps it onto the arch-stack pattern.
 //
 // The pattern's budgets are real: 3–6 tiers, a 60-character label, a
-// 120-character description, at most 3 side rails. A payload outside them
+// 240-character description (wrapped, with a warning, past the ~120 a line
+// holds), at most 3 side rails. A payload outside them
 // degrades to a bullet list rather than being truncated into the pattern —
 // losing a tier's second half to a maxLength is worse than rendering the whole
 // thing as text.
@@ -29,7 +30,7 @@ const (
 	archStackMaxTiers = 6
 	// archStackLabelMax and archStackDescMax mirror the pattern's string budgets.
 	archStackLabelMax = 60
-	archStackDescMax  = 120
+	archStackDescMax  = 240
 	// archStackMaxRails is how many cross-cutting rails the pattern draws.
 	archStackMaxRails = 3
 	// archStackMaxComponents and archStackComponentMax mirror the pattern's

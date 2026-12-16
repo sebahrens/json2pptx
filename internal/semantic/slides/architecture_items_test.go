@@ -8,7 +8,7 @@ import (
 // Every over-budget tier and rail is named at its own field in one pass, not
 // the whole tiers array (go-slide-creator-zlrli).
 func TestArchitectureBudgetItemsNamesEachOffender(t *testing.T) {
-	long := strings.Repeat("x", 130)
+	long := strings.Repeat("x", archStackDescMax+10)
 	body := map[string]any{
 		"tiers": []any{
 			map[string]any{"label": "Experience", "description": long},
