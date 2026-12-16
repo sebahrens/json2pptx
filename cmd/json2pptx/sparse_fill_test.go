@@ -38,14 +38,16 @@ var sparseFillCases = []sparseFillCase{
 		values:   `{"left_label":"Centralised","right_label":"Distributed","markers":[{"label":"Today","position":0.25},{"label":"Target","position":0.75}],"highlight":"Target"}`,
 		minShare: 0.15, minSpanY: 0.8, maxAbove: 0.15, minTextPt: 18},
 	{name: "timeline of four stops", pattern: "timeline-horizontal",
-		values:   `[{"label":"Discovery","date":"Q1"},{"label":"Pilot","date":"Q2"},{"label":"Scale-up","date":"Q3"},{"label":"Handover","date":"Q4"}]`,
-		minShare: 0.48, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+		values: `[{"label":"Discovery","date":"Q1"},{"label":"Pilot","date":"Q2"},{"label":"Scale-up","date":"Q3"},{"label":"Handover","date":"Q4"}]`,
+		// Measured to its text since go-slide-creator-9j2tw (47%; 48% when
+		// whole slots counted): the timeline has yet to grow into the frame.
+		minShare: 0.46, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
 	{name: "process-flow of four long labels", pattern: "process-flow",
 		values:   `{"steps":[{"label":"Team files the change request with an impact assessment","type":"step"},{"label":"Security and architecture review the design","type":"step","highlight":true},{"label":"Change board approves a release window","type":"step"},{"label":"Release is deployed and monitored for a week","type":"step"}]}`,
 		minShare: 0.55, minSpanY: 0.55, maxAbove: 0.2, minTextPt: 14},
 	{name: "card-grid of two", pattern: "card-grid",
 		values: `{"cells":[{"header":"Starter","body":"For individuals and small teams starting out"},{"header":"Professional","body":"For growing teams that need more power"}]}`,
-		// Open cards are measured to their text (clipSlotPatterns, 1goi6): two
+		// Open cards are measured to their text (slotToText, 1goi6): two
 		// content-sized cards hug their words and are never stretched (wntyw),
 		// so they cover a band, not 60% of the frame, while the whole slot once
 		// counted as ink.

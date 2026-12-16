@@ -200,9 +200,9 @@ overrides.border/false	decode: json: cannot unmarshal bool into Go struct field 
 overrides.border/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.border of type string
 overrides.border/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.border of type string
 overrides.border/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.border of type string
-overrides.border/enum-none	validate=ok expand=grid c17f511d8dfe9bbc warnings=[]
-overrides.border/enum-subtle	validate=ok expand=grid cee39aefb16931a6 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
-overrides.border/enum-accent	validate=ok expand=grid 9ce794bb14e04dc0 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
+overrides.border/enum-none	validate=ok expand=grid 47cf9cdd3ec2abbb warnings=[]
+overrides.border/enum-subtle	validate=ok expand=grid 44904e2166ae3343 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
+overrides.border/enum-accent	validate=ok expand=grid eb0101c00f770b94 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
 overrides.card_fill/bogus	validate=VE {"pattern":"card-grid","path":"overrides.card_fill","code":"invalid_color","message":"card-grid: overrides.card_fill must be a hex color (e.g. \"#FFF5ED\") or scheme color name; got \"bogus\""} src="" authored=false
 overrides.card_fill/long-string	validate=VE {"pattern":"card-grid","path":"overrides.card_fill","code":"invalid_color","message":"card-grid: overrides.card_fill must be a hex color (e.g. \"#FFF5ED\") or scheme color name; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.card_fill/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.card_fill of type string
@@ -316,12 +316,12 @@ overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct 
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid 604001ebfdb3d932 warnings=[]
-overrides.style/enum-filled	validate=ok expand=grid 79aa1af0483f9798 warnings=[]
-overrides.style/enum-accent-stripe	validate=ok expand=grid d1e622c938353a1a warnings=[]
-overrides.style/enum-numbered-badge	validate=ok expand=grid 40aff916864e0361 warnings=[]
+overrides.style/enum-filled	validate=ok expand=grid 91740be5c3e7897d warnings=[]
+overrides.style/enum-accent-stripe	validate=ok expand=grid d2dad5c7ca78af19 warnings=[]
+overrides.style/enum-numbered-badge	validate=ok expand=grid 61e8b7c188a37f11 warnings=[]
 overrides.style/enum-icon-card	validate=ok expand=grid 6ee7ba9042872e50 warnings=[]
-overrides.style/enum-tinted	validate=ok expand=grid 2dbd12e581e152b6 warnings=[]
-overrides.style/enum-soft-card	validate=ok expand=grid 5633fddf7f7c41e1 warnings=[]
+overrides.style/enum-tinted	validate=ok expand=grid ce28f119d472f3c1 warnings=[]
+overrides.style/enum-soft-card	validate=ok expand=grid 0ca2d263b11cbb2d warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 8719a1cfb5c4d38e warnings=[]
 cell-expand.all[1]	validate=ok expand=grid 68dd4907feeb54f8 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid 46944eec8fc76545 warnings=[]
@@ -406,8 +406,8 @@ overrides-expand.line_color/num-two	decode: json: cannot unmarshal number into G
 overrides-expand.line_color/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.line_color of type string
 overrides-expand.line_width/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.line_width of type float64
 overrides-expand.line_width/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.line_width of type float64
-overrides-expand.line_width/num-one	validate=ok expand=grid a5dc021de91009a6 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
-overrides-expand.line_width/num-two	validate=ok expand=grid 27d92aa0a3bd5cb2 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
+overrides-expand.line_width/num-one	validate=ok expand=grid 9356ce35a4aad753 warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
+overrides-expand.line_width/num-two	validate=ok expand=grid 11f45586e12e6b9f warnings=["FILLED_SHAPE_OUTLINED: card-grid overrides draw a border (border / line_color / line_width) round filled cards; drop it — the grid gap and neutral card tints already separate the cards"]
 overrides-expand.line_width/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.line_width of type float64
 overrides-expand.semantic_accent/true	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string

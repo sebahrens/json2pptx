@@ -220,7 +220,9 @@ func TestFullPatternsOccupyContentZone(t *testing.T) {
 		// the content-sized row is a little taller for it, not stretched.
 		{"kpi-4up", 0, 0.65},
 		{"process-flow", 0, 0.30},
-		{"before-after", 0, 0.50},
+		// before-after sets short pairs at the sparse type step (24 over 20pt,
+		// go-slide-creator-9j2tw): type, not a stretch, takes the height.
+		{"before-after", 0, 0.75},
 		{"agenda", 0.59, 1},
 		{"exec-summary", 0.40, 1},
 		// Wave 19 fill rule: a drawn slide block grows its type and spacing until

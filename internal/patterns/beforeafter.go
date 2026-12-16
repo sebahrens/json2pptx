@@ -407,6 +407,9 @@ func readableNeedPhrase(needPt float64) string {
 // when the content area is known).
 func beforeAfterLayout(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, cellOverrides map[int]any, v beforeAfterVariant) beforeAfterPlan {
 	headerSize := ResolveSize(ovr.HeaderSize, v.headerSize)
+	if grown, ok := beforeAfterGrown(ctx, vals, ovr, cellOverrides, v, headerSize); ok {
+		return grown
+	}
 	type step struct{ header, gap, pct float64 }
 	steps := []step{{headerSize, ctx.Gap(v.gapPt), v.heightPct}, {headerSize, ctx.Gap(beforeAfterMinRowGapPt), v.heightPct}}
 	if v.growHeight {
@@ -428,11 +431,60 @@ func beforeAfterLayout(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAf
 	return first
 }
 
+// The full variant's growth into free height (go-slide-creator-9j2tw): a
+// short before / after pair (three bullets a side) set at 12pt bullets over a
+// 16pt heading is a strip with a third of the page empty below it. The
+// renderer grows its type to the deck's ceiling, but the block stays short, so
+// the pattern takes the sparse type step (24pt headings over 20pt bullets,
+// 20pt bullets) and spaces the
+// bullets, while the block needs at most beforeAfterGrowFillFrac of the area
+// and no heading wraps further than at its standard size.
+const (
+	beforeAfterGrowFillFrac = 0.75
+	beforeAfterBulletGapMax = 24.0
+)
+
+// beforeAfterGrown is the full variant set at a grown step, or false when it
+// keeps its standard sizes: an authored header_size or body_size, the compact
+// variant, a compact deck type scale, and content too long for the larger
+// step all keep them.
+func beforeAfterGrown(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, cellOverrides map[int]any, v beforeAfterVariant, headerSize float64) (beforeAfterPlan, bool) {
+	if v.growHeight || ovr.HeaderSize != 0 || ovr.BodySize != 0 || !ctx.growsType() {
+		return beforeAfterPlan{}, false
+	}
+	areaW, _ := sizingAreaPt(ctx)
+	colW := (areaW - 2*ctx.Gap(v.gapPt)) * 0.45
+	font := ctx.Theme.BodyFont
+	for _, st := range []growStep{{scaleDisplayPt, sparseBodyTopPt}, {sparseHeadPt, sparseBodyMidPt}} {
+		held := true
+		for _, h := range []string{vals.Before.Header, vals.After.Header} {
+			if measuredLines(h, font, true, st.lead, colW) > measuredLines(h, font, true, headerSize, colW) {
+				held = false
+			}
+		}
+		if !held {
+			continue
+		}
+		gap := math.Min(beforeAfterBulletGapMax, math.Round(st.body))
+		plan := measureBeforeAfterAt(ctx, vals, ovr, cellOverrides, v, st.lead, st.body, gap, ctx.Gap(v.gapPt), v.heightPct)
+		if plan.fits && plan.need <= plan.avail*beforeAfterGrowFillFrac {
+			return plan, true
+		}
+	}
+	return beforeAfterPlan{}, false
+}
+
 // measureBeforeAfter builds the cells at one header size and measures the
 // rows: the theme-font model the variants always used, floored at the written
 // fit of every header and bullet list at the real column width.
 func measureBeforeAfter(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, cellOverrides map[int]any, v beforeAfterVariant, headerSize, rowGap, heightPct float64) beforeAfterPlan {
-	cells := buildBeforeAfterCells(ctx, vals, ovr, cellOverrides, headerSize, ResolveSize(ovr.BodySize, v.bodySize))
+	return measureBeforeAfterAt(ctx, vals, ovr, cellOverrides, v, headerSize, ResolveSize(ovr.BodySize, v.bodySize), 0, rowGap, heightPct)
+}
+
+// measureBeforeAfterAt is measureBeforeAfter at an explicit body size and
+// space after each bullet.
+func measureBeforeAfterAt(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, cellOverrides map[int]any, v beforeAfterVariant, headerSize, bodySize, bulletGap, rowGap, heightPct float64) beforeAfterPlan {
+	cells := buildBeforeAfterCells(ctx, vals, ovr, cellOverrides, headerSize, bodySize, bulletGap)
 	headerPt, bodyPt := beforeAfterFullRowHeights(ctx, cells.beforeHeader.Shape.Text, cells.afterHeader.Shape.Text, cells.beforeBody.Shape.Text, cells.afterBody.Shape.Text, ctx.Gap(v.gapPt))
 	areaW, areaH := sizingAreaPt(ctx)
 	colW := (areaW - 2*ctx.Gap(v.gapPt)) * 0.45
@@ -493,7 +545,7 @@ func beforeAfterAreaWarning(ctx ExpandContext, vals *BeforeAfterValues, override
 
 // buildBeforeAfterCells builds the header, chevron and body cells of either
 // variant and applies the cell overrides.
-func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, cellOverrides map[int]any, headerSize, bodySize float64) beforeAfterCells {
+func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *BeforeAfterOverrides, cellOverrides map[int]any, headerSize, bodySize, bulletGap float64) beforeAfterCells {
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	cellAccentMode := ovr.CellAccentMode
 
@@ -528,7 +580,7 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     beforeAfterPanelTone().fillJSON(),
-			Text:     buildBeforeAfterBulletContent(vals.Before.Items, bodySize),
+			Text:     buildBeforeAfterBulletContent(vals.Before.Items, bodySize, bulletGap),
 		},
 	}
 
@@ -536,7 +588,7 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
 			Fill:     beforeAfterPanelTone().fillJSON(),
-			Text:     buildBeforeAfterBulletContent(vals.After.Items, bodySize),
+			Text:     buildBeforeAfterBulletContent(vals.After.Items, bodySize, bulletGap),
 		},
 	}
 	if beforeAfterOpen(ovr) {
@@ -546,6 +598,9 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	applyCellOverride(c.afterHeader, cellOverrides, 2, afterAccent, "left", 4)
 	applyCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent, "left", 4)
 	applyCellOverride(c.afterBody, cellOverrides, 4, afterAccent, "left", 4)
+	for _, cell := range []*jsonschema.GridCellInput{c.beforeHeader, c.afterHeader, c.beforeBody, c.afterBody} {
+		cell.Shape.Text = markSparseSteps(cell.Shape.Text)
+	}
 	return c
 }
 
@@ -628,8 +683,9 @@ func beforeAfterPanelTone() fillTone {
 	return neutralTone(NeutralTint4)
 }
 
-func buildBeforeAfterBulletContent(items []string, size float64) json.RawMessage {
+func buildBeforeAfterBulletContent(items []string, size, gapPt float64) json.RawMessage {
 	paras := make([]textPara, len(items))
+	figure := isSparseStepPt(size)
 	for i, item := range items {
 		paras[i] = textPara{
 			Bullet:  true,
@@ -637,6 +693,10 @@ func buildBeforeAfterBulletContent(items []string, size float64) json.RawMessage
 			Size:    size,
 			Color:   "dk1",
 			Align:   "l",
+			Figure:  figure,
+		}
+		if i < len(items)-1 {
+			paras[i].SpaceAfter = gapPt
 		}
 	}
 

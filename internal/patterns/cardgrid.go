@@ -572,7 +572,6 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 	headerSize := ResolveSize(ovr.HeaderSize, sizeHeaderPt)
 	bodySize := ResolveSize(ovr.BodySize, scaleBodyPt)
 	style := cardGridStyle(vals, ovr)
-	cellAccentMode := ovr.CellAccentMode
 
 	columns, gridRows, ok := vals.Shape()
 	if !ok {
@@ -605,6 +604,22 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 		return c.expandOpen(ctx, vals, ovr, cellOverrides, columns, gridRows, span, centred, baseAccent, headerSize, bodySize), nil
 	}
 
+	build := func(headerSize, bodySize float64) *jsonschema.ShapeGridInput {
+		return c.tileGrid(ctx, vals, ovr, cellOverrides, style, columns, gridRows, span, centred, nameOnly, baseAccent, headerSize, bodySize)
+	}
+	grid := build(headerSize, bodySize)
+	// No stretch-to-fill (go-slide-creator-wntyw): rows keep their
+	// content-sized max_height and the block is middle-anchored in the body
+	// zone, so a sparse card never becomes a mostly empty panel.
+	if grown := c.growTiles(ctx, vals, ovr, style, columns, nameOnly, build); grown != nil {
+		return grown, nil
+	}
+	return grid, nil
+}
+
+// tileGrid lays the tile styles' cards out at one heading and body size, a
+// row of content-sized cards per grid row.
+func (c *cardGrid) tileGrid(ctx ExpandContext, vals *CardGridValues, ovr *CardGridOverrides, cellOverrides map[int]any, style string, columns, gridRows, span int, centred, nameOnly bool, baseAccent string, headerSize, bodySize float64) *jsonschema.ShapeGridInput {
 	var rows []jsonschema.GridRowInput
 	cellIdx := 0
 
@@ -613,11 +628,14 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 		gridCells := make([]*jsonschema.GridCellInput, inRow)
 		for col := 0; col < inRow; col++ {
 			cell := vals.Cells[cellIdx]
-			accent := ctx.ResolveCellAccent(baseAccent, cellIdx, cellAccentMode)
+			accent := ctx.ResolveCellAccent(baseAccent, cellIdx, ovr.CellAccentMode)
 			gc := c.expandCell(ctx, cell, cellIdx, style, accent, headerSize, bodySize, ovr)
 
 			// Apply cell overrides
 			applyCellOverride(gc, cellOverrides, cellIdx, accent, "top", 4)
+			if gc.Shape != nil {
+				gc.Shape.Text = markSparseSteps(gc.Shape.Text)
+			}
 
 			gridCells[col] = gc
 			cellIdx++
@@ -632,17 +650,73 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 		rows = append(rows, row)
 	}
 
-	grid := &jsonschema.ShapeGridInput{
+	return &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(fmt.Sprintf(`%d`, columns*span)),
 		Gap:           ctx.Gap(10),
 		Rows:          rows,
 		VerticalAlign: GridVerticalAlignDefault,
 	}
-	// No stretch-to-fill (go-slide-creator-wntyw): rows keep their
-	// content-sized max_height and the block is middle-anchored in the body
-	// zone, so a sparse card never becomes a mostly empty panel.
+}
 
-	return grid, nil
+// cardGridTileGrowFillFrac is the share of the content area a tile grid may
+// need at a grown type step.
+const cardGridTileGrowFillFrac = 0.8
+
+// growTiles sets a tile grid whose short cards would stand in an empty page at
+// the next type step instead (go-slide-creator-z6929): a card with one short
+// line was drawn at its 16 / 12pt measure and grown by the renderer into a
+// card too tall for it, text on top and the rest of the tile empty. The cards
+// are measured at the grown size, so they hug it. It returns nil when the
+// sizes are authored, the deck's scale is compact, a card carries an icon, a
+// chart or a badge, or no step holds: the heading wraps further, a line sits
+// at its column edge, or the grid needs more than cardGridTileGrowFillFrac of
+// the area.
+func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardGridOverrides, style string, columns int, nameOnly bool, build func(headerSize, bodySize float64) *jsonschema.ShapeGridInput) *jsonschema.ShapeGridInput {
+	if ovr.HeaderSize != 0 || ovr.BodySize != 0 || nameOnly || !ctx.growsType() || ctx.LayoutBounds.Width <= 0 {
+		return nil
+	}
+	switch style {
+	case "filled", "accent-stripe", "tinted", "soft-card":
+	default:
+		return nil
+	}
+	for _, cell := range vals.Cells {
+		if cell.Icon != nil || cell.Secondary != nil || cell.Recommended {
+			return nil
+		}
+	}
+	_, areaH := sizingAreaPt(ctx)
+	scales := [][2]float64{{sparseHeadPt, sparseBodyMidPt}, {scaleLeadPt, scaleSubheadPt}}
+	if ctx.wide() {
+		scales = append([][2]float64{{scaleDisplayPt, scaleLeadPt}}, scales...)
+	}
+	for _, sc := range scales {
+		grid := build(sc[0], sc[1])
+		need := 0.0
+		for i, row := range grid.Rows {
+			if row.MaxHeight <= 0 {
+				return nil
+			}
+			need += row.MaxHeight
+			if i > 0 {
+				need += grid.Gap
+			}
+		}
+		if need <= areaH*cardGridTileGrowFillFrac && !c.openLinesTight(ctx, vals, columns, sc[0], sc[1]) {
+			// The composition policy may still scale a sparse grid's rows
+			// (shapegrid zoom): text centred in its tile keeps a taller tile
+			// a card with its text in the middle, not a box open below.
+			for _, row := range grid.Rows {
+				for _, gc := range row.Cells {
+					if gc != nil && gc.Shape != nil && len(gc.Shape.Text) > 0 {
+						gc.Shape.Text = withVerticalAlign(gc.Shape.Text, "ctr")
+					}
+				}
+			}
+			return grid
+		}
+	}
+	return nil
 }
 
 // cardGridNameOnly reports whether no card carries a body, an icon or a

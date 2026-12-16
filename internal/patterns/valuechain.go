@@ -187,18 +187,93 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	if err != nil {
 		return nil, err
 	}
+	std := vc.expandAt(ctx, vals, ovr, cellOverrides, ResolveSize(ovr.BodySize, sizeDenseCaptionPt), ResolveSize(ovr.HeaderSize, scaleSubheadPt))
+	if ovr.BodySize != 0 || ovr.HeaderSize != 0 || !ctx.growsType() {
+		return std, nil
+	}
+	// Free height goes to the descriptions' type before anything else
+	// (go-slide-creator-9j2tw): a chain of short steps set at the 12pt floor
+	// is a thin band, so the descriptions take the deck's next body step
+	// while the chain needs at most valueChainGrowFillFrac of the area and no
+	// description wraps past valueChainGrowMaxLines lines or to fragments.
+	_, areaH := sizingAreaPt(ctx)
+	for _, st := range ctx.growSteps() {
+		grown := vc.expandAt(ctx, vals, ovr, cellOverrides, st.body, ResolveSize(ovr.HeaderSize, scaleSubheadPt))
+		if len(grown.Rows) != 2 {
+			continue
+		}
+		need := grown.Rows[0].MaxHeight + grown.RowGap + grown.Rows[1].MaxHeight
+		if need <= areaH*valueChainGrowFillFrac && valueChainDescHolds(ctx, grown) {
+			return valueChainSpaced(ctx, grown, areaH, need), nil
+		}
+	}
+	return std, nil
+}
 
+// valueChainSpaced opens the gap between the step row and its descriptions by
+// valueChainGrowRowGapPt (scaled with the template's gutter) when the grown
+// chain then still needs at most valueChainGrowTargetFrac of the area: the
+// descriptions stand clear of the chevrons they belong to instead of crowding
+// them.
+func valueChainSpaced(ctx ExpandContext, grid *jsonschema.ShapeGridInput, areaH, need float64) *jsonschema.ShapeGridInput {
+	if extra := ctx.Gap(valueChainGrowRowGapPt); need+extra <= areaH*valueChainGrowTargetFrac {
+		grid.RowGap += extra
+	}
+	return grid
+}
+
+const (
+	// valueChainGrowFillFrac is the share of the content area the chain may
+	// need at a grown description step.
+	valueChainGrowFillFrac = 0.8
+	// valueChainGrowMaxLines is the most lines a grown description wraps to.
+	valueChainGrowMaxLines = 5
+	// valueChainGrowMinWordsPerLine keeps a grown description from breaking
+	// into a word or two a line (TEXT_WRAPS_NARROW).
+	valueChainGrowMinWordsPerLine = 1.2
+	// valueChainGrowTargetFrac is the share of the area a grown chain may
+	// reach by opening the gap under the step row by valueChainGrowRowGapPt.
+	valueChainGrowTargetFrac = 0.62
+	valueChainGrowRowGapPt   = 16.0
+)
+
+// valueChainDescHolds reports whether every description of the grid sets in
+// at most valueChainGrowMaxLines lines in its column and averages at least
+// valueChainGrowMinWordsPerLine words on a line: a column of fragments is not
+// the larger step's.
+func valueChainDescHolds(ctx ExpandContext, grid *jsonschema.ShapeGridInput) bool {
+	contentW, _ := contentAreaPt(ctx)
+	colW := equalColumnWidthPt(contentW, len(grid.Rows[1].Cells), grid.Gap) - 2*defaultShapeInsetLRPt
+	for _, c := range grid.Rows[1].Cells {
+		if c == nil || c.Shape == nil || len(c.Shape.Text) == 0 {
+			continue
+		}
+		var box textBox
+		if json.Unmarshal(c.Shape.Text, &box) != nil || len(box.Paragraphs) == 0 || box.Paragraphs[0].Size <= 0 {
+			continue
+		}
+		para := box.Paragraphs[0]
+		lines := measuredLines(para.Content, ctx.Theme.BodyFont, para.Bold, para.Size, math.Max(colW, 1))
+		if lines > valueChainGrowMaxLines || float64(len(strings.Fields(para.Content))) < valueChainGrowMinWordsPerLine*float64(lines) {
+			return false
+		}
+	}
+	return true
+}
+
+// expandAt is Expand with the descriptions set at descSize and the step
+// labels fitted from headerSize.
+func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *ValueChainOverrides, cellOverrides map[int]any, descSize, headerSize float64) *jsonschema.ShapeGridInput {
 	baseAccent := ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent)
 	arrows := ovr.Style != valueChainStyleBoxes
 	var arrowFit valueChainArrowFit
 	var labelSize float64
 	if arrows {
-		arrowFit = fitValueChainArrows(ctx, vals.Steps, ResolveSize(ovr.HeaderSize, scaleSubheadPt))
+		arrowFit = fitValueChainArrows(ctx, vals.Steps, headerSize)
 		labelSize = arrowFit.labelPt
 	} else {
-		labelSize, _ = fitValueChainLabels(ctx, vals.Steps, ResolveSize(ovr.HeaderSize, scaleSubheadPt))
+		labelSize, _ = fitValueChainLabels(ctx, vals.Steps, headerSize)
 	}
-	descSize := ResolveSize(ovr.BodySize, sizeDenseCaptionPt)
 	cellAccentMode := ovr.CellAccentMode
 
 	highlightColor := resolveValueChainHighlight(ctx, vals.HighlightColor, baseAccent)
@@ -307,7 +382,7 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 		VerticalAlign: GridVerticalAlignDefault,
 	}
 
-	return grid, nil
+	return grid
 }
 
 // valueChainDescriptionMax is the schema maximum for a step description.
