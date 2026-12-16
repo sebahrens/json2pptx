@@ -319,7 +319,7 @@ func (sh *strategyHouse) PostExpandWarnings(ctx ExpandContext, values, overrides
 	}
 	warnings = append(warnings, strategyHouseShapeWarnings(v)...)
 	if w := strategyHouseBulletWarning(v); w != "" {
-		return append(warnings, w)
+		warnings = append(warnings, w)
 	}
 	// The table above is the budget of the classic three-level house. Extra
 	// levels take their height from the pillars, so a house the table passes
