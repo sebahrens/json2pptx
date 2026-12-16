@@ -192,14 +192,20 @@ func (ir *DeckIR) densityWarnings() []RhythmWarning {
 			// (go-slide-creator-th6o9).
 			at := paths[maxConsecutiveDense]
 			if ir.evidenceSequence(runStart, runLen) {
+				heaviestPath, heaviestWords := paths[0], 0
+				for i := runStart; i < runStart+runLen; i++ {
+					if w := readingLoadWords(ir.Slides[i].Body); w > heaviestWords {
+						heaviestPath, heaviestWords = ir.slidePath(i), w
+					}
+				}
 				// The run is one argument (exhibits, then what they support): a
 				// divider or a lighter slide in the middle splits it, so the
 				// advice is to lighten the exhibits, never to reorder them
 				// (go-slide-creator-3o5om).
 				out = append(out, RhythmWarning{
 					Code: string(diagnostics.CodeSemanticRhythmDensity),
-					Message: fmt.Sprintf("%d consecutive dense slides (%s to %s) carry one argument, so keep their order; lighten the heaviest exhibit (fewer rows or columns, or fold it into the next slide's takeaway) rather than splitting the sequence (%s)",
-						runLen, paths[0], paths[len(paths)-1], pathBaseNote),
+					Message: fmt.Sprintf("%d consecutive dense slides (%s to %s) carry one argument, so keep their order; lighten the heaviest exhibit (%s, about %d words to read: fewer rows or columns, or fold it into the next slide's takeaway) rather than splitting the sequence (%s)",
+						runLen, paths[0], paths[len(paths)-1], heaviestPath, heaviestWords, pathBaseNote),
 					Path: ir.slidePath(runStart),
 					Run:  paths,
 				})

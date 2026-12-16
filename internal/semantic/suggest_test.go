@@ -26,6 +26,7 @@ func TestSuggestKind(t *testing.T) {
 		{"exec-summary", "executive_summary", "", ""},
 		{"snapshot", "kpi_snapshot", "", ""},
 		{"Timeline ", "timeline", "", ""},
+		{"panel_layout", "pillars", "panel_layout", "diagram"},
 		{"zzz", "", "", ""},
 		{"", "", "", ""},
 	}

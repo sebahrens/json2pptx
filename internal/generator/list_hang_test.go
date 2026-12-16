@@ -54,3 +54,23 @@ func TestHangListParagraph(t *testing.T) {
 		t.Fatalf("no glyph written for a list on a template without one: %+v", got)
 	}
 }
+
+// go-slide-creator-woreu: a single flat line on a level that draws no glyph
+// stays unmarked; a two-line list gets the template's glyph.
+func TestSingleLineSlotListGetsNoGlyph(t *testing.T) {
+	glyph := template.MasterBulletLevel{Markers: `<a:buChar char="•"/>`}
+	shape := &shapeXML{TextBody: &textBodyXML{ListStyle: &listStyleXML{Inner: `<a:lvl1pPr marL="0" indent="0"><a:buNone/></a:lvl1pPr>`}}, masterBullets: map[int]template.MasterBulletLevel{0: glyph}}
+	if err := setBulletParagraphs(shape, "body", []string{"Role line"}, 0); err != nil {
+		t.Fatal(err)
+	}
+	if p := shape.TextBody.Paragraphs[0].Properties; p != nil && strings.Contains(p.Inner, "buChar") {
+		t.Errorf("single line got a glyph: %s", p.Inner)
+	}
+	shape2 := &shapeXML{TextBody: &textBodyXML{ListStyle: &listStyleXML{Inner: `<a:lvl1pPr marL="0" indent="0"><a:buNone/></a:lvl1pPr>`}}, masterBullets: map[int]template.MasterBulletLevel{0: glyph}}
+	if err := setBulletParagraphs(shape2, "body", []string{"One", "Two"}, 0); err != nil {
+		t.Fatal(err)
+	}
+	if p := shape2.TextBody.Paragraphs[0].Properties; p == nil || !strings.Contains(p.Inner, "buChar") {
+		t.Errorf("a two-line list lost its glyph: %+v", p)
+	}
+}

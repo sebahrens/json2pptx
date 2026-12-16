@@ -85,7 +85,7 @@ func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 		})
 	}
 
-	vals := chartInsightsValues{Insights: insights}
+	vals := chartInsightsValues{Insights: insights, InsightsTitle: strField(in.Body, "insights_title")}
 	if insightsField == "insight" || insightsField == "takeaway" {
 		// A single implication is a callout, not a one-item list headed
 		// "Key Insights". The pattern accepts callout-only content.

@@ -15,6 +15,7 @@ package semantic
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
@@ -660,13 +661,64 @@ func normalizeSlide(index int, slide SlideSpec) SlideIR {
 // glance and must not be counted as a dense slide.
 const sparseTableCells = 20
 
+// Reading-load bounds below which a regions or option_matrix slide is read at
+// a glance (go-slide-creator-3o5om): the words an audience must read, counted
+// over every string the body carries.
+const (
+	sparseRegionsWords      = 70
+	sparseOptionMatrixCells = 12
+	sparseOptionMatrixWords = 80
+)
+
+// readingLoadWords counts the words in every string value of a body: the
+// measured reading load of an exhibit.
+func readingLoadWords(v any) int {
+	switch t := v.(type) {
+	case string:
+		return len(strings.Fields(t))
+	case []any:
+		n := 0
+		for _, e := range t {
+			n += readingLoadWords(e)
+		}
+		return n
+	case map[string]any:
+		n := 0
+		for k, e := range t {
+			if k == "alt" || k == "kind" || k == "type" {
+				continue
+			}
+			n += readingLoadWords(e)
+		}
+		return n
+	}
+	return 0
+}
+
 // measuredDensity refines a kind's nominal density by what the slide actually
 // holds. A table counts as heavy by kind, but a small one is a medium slide, so
 // three sparse financial exhibits followed by their recommendation are not
 // reported as a dense run the author is told to reorder
 // (go-slide-creator-3o5om). A table without rows keeps its nominal density.
 func measuredDensity(slide SlideSpec, nominal Density) Density {
-	if slide.Kind != KindTable || nominal != DensityHeavy {
+	if nominal != DensityHeavy {
+		return nominal
+	}
+	switch slide.Kind {
+	case KindRegions:
+		if len(slides.RegionList(slide.Body)) > 0 && readingLoadWords(slide.Body) <= sparseRegionsWords {
+			return DensityMedium
+		}
+		return nominal
+	case KindOptionMatrix:
+		opts, _ := slide.Body["options"].([]any)
+		crit, _ := slide.Body["criteria"].([]any)
+		if len(opts) > 0 && len(crit) > 0 && len(opts)*len(crit) <= sparseOptionMatrixCells && readingLoadWords(slide.Body) <= sparseOptionMatrixWords {
+			return DensityMedium
+		}
+		return nominal
+	case KindTable:
+	default:
 		return nominal
 	}
 	rows, _ := slide.Body["rows"].([]any)

@@ -20,8 +20,10 @@ type BrandRisk struct {
 	Kind string `json:"kind"`
 	// Text is the drawn text, or the logo picture's shape name.
 	Text string `json:"text"`
-	// Where is "master" (drawn behind every layout of the deck's family) or
-	// "layouts" (drawn by some of them).
+	// Where is "master" (drawn behind every layout of the deck's family),
+	// "layouts" (drawn by some of them) or "unused_master" (on a master no
+	// layout of the deck's family sits on: it draws nothing on slides, but the
+	// file carries third-party text or a logo the owner may not want to ship).
 	Where string `json:"where"`
 	// Layouts is how many of the family's layouts show it; Of is the family's
 	// size.
@@ -41,6 +43,7 @@ var (
 	picElementRe = regexp.MustCompile(`(?s)<p:pic>.*?</p:pic>`)
 	picNameRe    = regexp.MustCompile(`<p:cNvPr[^>]*\sname="([^"]*)"`)
 	logoNameRe   = regexp.MustCompile(`(?i)logo|wordmark|crest|\bseal\b|brand`)
+	picExtRe     = regexp.MustCompile(`<a:ext\s+cx="(\d+)"\s+cy="(\d+)"`)
 )
 
 // BrandRisks lists the static text and logo pictures the deck's layout family
@@ -97,6 +100,25 @@ func BrandRisks(reader *Reader, layouts []types.LayoutMetadata) (risks []BrandRi
 			note("logo", name, "layouts", 1)
 		}
 	}
+	// Masters the family does not sit on draw nothing on a slide, yet their
+	// text and logos ship in the file (go-slide-creator-uczkh).
+	var unused []string
+	for part := range masterText {
+		if part != masterPart {
+			unused = append(unused, part)
+		}
+	}
+	sort.Strings(unused)
+	for _, part := range unused {
+		for _, sh := range masterText[part] {
+			if hasLetterOrDigit(sh.Text) {
+				note("static_text", sh.Text, "unused_master", 0)
+			}
+		}
+		for _, name := range pictureLogoNames(reader, part) {
+			note("logo", name, "unused_master", 0)
+		}
+	}
 	for _, k := range order {
 		if r := seen[k]; r.Where == "master" {
 			r.Role = "template_mark"
@@ -135,11 +157,29 @@ func pictureLogoNames(reader *Reader, part string) []string {
 		if strings.Contains(pic, "<p:ph") {
 			continue
 		}
-		if m := picNameRe.FindStringSubmatch(pic); m != nil && logoNameRe.MatchString(m[1]) && !slices.Contains(names, m[1]) {
+		if m := picNameRe.FindStringSubmatch(pic); m != nil && (logoNameRe.MatchString(m[1]) || smallPicture(pic)) && !slices.Contains(names, m[1]) {
 			names = append(names, m[1])
 		}
 	}
 	return names
+}
+
+// maxLogoAreaEMU2 is the largest picture area, in square EMU, that a picture
+// with no logo-like name still reads as a mark: under 5% of a 16:9 slide.
+// Larger pictures are artwork.
+const maxLogoAreaEMU2 = 12192000 * 6858000 / 20
+
+// smallPicture reports whether a picture element is small enough to be a
+// corner mark: a foreign logo is often named "Picture 7".
+func smallPicture(pic string) bool {
+	m := picExtRe.FindStringSubmatch(pic)
+	if m == nil {
+		return false
+	}
+	var cx, cy float64
+	fmt.Sscanf(m[1], "%g", &cx)
+	fmt.Sscanf(m[2], "%g", &cy)
+	return cx > 0 && cy > 0 && cx*cy < maxLogoAreaEMU2
 }
 
 func hasLetterOrDigit(s string) bool {
@@ -156,6 +196,9 @@ func (r BrandRisk) String() string {
 	where := fmt.Sprintf("%d of %d layouts", r.Layouts, r.Of)
 	if r.Where == "master" {
 		where = "every layout"
+	}
+	if r.Where == "unused_master" {
+		where = "a master no layout of the deck uses"
 	}
 	if r.Kind == "logo" {
 		return fmt.Sprintf("logo picture %q on %s", r.Text, where)

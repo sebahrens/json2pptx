@@ -509,7 +509,12 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 		case numbered:
 			applyTypedNumbering(pProps)
 		}
-		if !numbered || numberStart == 1 {
+		lvl := bulletParagraphLevel(bulletLevel, depths[i])
+		// One flat line is not a list the author asked for: where its layout
+		// level draws no glyph the line stays plain, as the layout set it
+		// (go-slide-creator-woreu).
+		singleLine := len(texts) == 1 && depths[i] == 0 && header == ""
+		if (!numbered || numberStart == 1) && !(singleLine && !shape.levelDrawsBullet(pProps, lvl)) {
 			// A typed-number paragraph asked for no glyph: marking it would
 			// put the template's bullet back beside the author's number.
 			pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
