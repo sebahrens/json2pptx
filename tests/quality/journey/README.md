@@ -128,14 +128,14 @@ python3 tests/quality/journey/paired.py plan --base <old-sha> --head <new-sha> -
 # 2. The paid run (the coordinator's step). Resumable: rerun the same command and finished runs are skipped.
 python3 tests/quality/journey/paired.py run --base <old-sha> --head <new-sha> --repeats 2 --model haiku \
   --out /tmp/jj-paired --templates-dir $PWD/templates \
-  --agent-cmd 'cd {J} && claude -p --model {model} --allowedTools "Bash(python3:*)" Read Write Edit "$(cat {prompt_file})"' \
+  --agent-cmd 'cd {J} && env -u ANTHROPIC_API_KEY claude -p --model {model} --allowedTools "Bash(python3:*),Read,Write,Edit" -- "$(cat {prompt_file})"' \
   [--judge-cmd '<cmd printing {"score": n} for the deck {pptx}>' --judge-repeats 3]
 
 # 3. Paired deltas
 python3 tests/quality/journey/paired.py report --results /tmp/jj-paired/paired-results.jsonl [--json]
 ```
 
-`run` builds both refs into throwaway git worktrees under `--out`, starts one `mcpd.py` bridge per run (the prompt names its socket), runs the agent, then writes one row per run to `<out>/paired-results.jsonl` (never to the trend file `results.jsonl`). Base and head alternate which goes first, cell by cell. The agent reaches the server through the bridge (`python3 mcpd.py call`), so it needs `python3` in the shell plus file reads and writes in its run directory; the example allows exactly those, with permission checks left on. The agent must save `final-spec.json` (or `spec-vN.json`) and its final pptx under the run directory. Narrow a run with `--pairs`, `--templates`, `--packs`; `--no-bridge` lets an agent write its own `log/`.
+`run` builds both refs into throwaway git worktrees under `--out`, starts one `mcpd.py` bridge per run (the prompt names its socket), runs the agent, then writes one row per run to `<out>/paired-results.jsonl` (never to the trend file `results.jsonl`). Base and head alternate which goes first, cell by cell. The agent reaches the server through the bridge (`python3 mcpd.py call`), so it needs `python3` in the shell plus file reads and writes in its run directory; the example allows exactly those, with permission checks left on. `--allowedTools` takes one comma-separated value and `--` ends it before the prompt. `env -u ANTHROPIC_API_KEY` lets the child use the claude.ai login when the parent shell carries an API key the child should not use. The agent must save `final-spec.json` (or `spec-vN.json`) and its final pptx under the run directory. Narrow a run with `--pairs`, `--templates`, `--packs`; `--no-bridge` lets an agent write its own `log/`.
 
 Row fields: `kinds_used`, `kinds_count`, `exhibits_drawn` / `exhibits_expected` (conceptual briefs only), `refusals` (render calls the server turned down), `repairs` (spec revisions sent after a failing validate, plus `repair_slide` calls), `fill` (1 minus `empty_body_share`), `min_body_pt`, `gate` (`ready` / `pass` / `blocked` / `none`) and `gate_pass`, and `judge_scores` / `judge_mean` when a judge ran.
 
