@@ -61,6 +61,9 @@ type GridDiagramContext struct {
 	ViewingMode        tokens.ViewingMode           // Deck-level readability policy for embedded SVG text
 	ThemeOverride      *types.ThemeOverride         // Deck theme_override, applied to a layout's own theme by forLayout
 	SlideNum           int                          // 1-based slide number for warning messages
+	// SeriesSlots pins each series name that recurs across the deck's charts to
+	// one palette slot (go-slide-creator-th1xq); nil when none recurs.
+	SeriesSlots *generator.DeckSeriesSlots
 	// ShapesOnly asks for the grid's shape list without its media: diagram
 	// cells are not rendered to images and icons are not resolved. Neither
 	// contributes a shape, so Shapes and ShapeSources are exactly what
@@ -881,6 +884,9 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 	// call; persisting injected state between calls is hidden, surprising
 	// behavior at the MCP boundary (go-slide-creator-zg8q.7).
 	diagramSpec := cloneDiagramSpecForCell(cell.DiagramSpec)
+	if diagCtx != nil {
+		diagramSpec = diagCtx.SeriesSlots.Apply(diagramSpec)
+	}
 
 	// Inject theme colors if diagram doesn't have explicit Colors set,
 	// mirroring the placeholder-based diagram path in processDiagramContent.

@@ -226,6 +226,14 @@ type StyleSpec struct {
 	DataPaletteSwapped      bool    `json:"-" yaml:"-"`
 	DataPaletteSwapDistance float64 `json:"-" yaml:"-"`
 
+	// SeriesSlots gives each series of a multi-series chart the deck-wide
+	// palette slot of its name, and SeriesSlotCount is how many slots the deck
+	// uses: a series that recurs across charts keeps one colour wherever it
+	// sits (go-slide-creator-th1xq). Set by the PPTX generator; ignored when
+	// the chart carries its own colours.
+	SeriesSlots     []int `json:"series_slots,omitempty" yaml:"series_slots,omitempty"`
+	SeriesSlotCount int   `json:"series_slot_count,omitempty" yaml:"series_slot_count,omitempty"`
+
 	// ShowLegend enables the legend display.
 	ShowLegend bool `json:"show_legend,omitempty" yaml:"show_legend,omitempty"`
 

@@ -381,6 +381,8 @@ func (bc *BarChart) drawLinearBody(data, displayData ChartData, p barPlan, xScal
 
 	bc.drawLinearGridAndAxes(plotArea, xScale, yScale, p.xLayout.FontSize, p.xLayout.Rotation, p.xLayout.LabelStep)
 
+	DrawAnnotationBands(bc.builder, data.Annotations, plotArea, xScale, yScale)
+
 	// Draw bars
 	if bc.config.Stacked {
 		bc.drawStackedBars(displayData, plotArea, yScale, p.colors)

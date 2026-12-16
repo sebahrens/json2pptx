@@ -49,6 +49,12 @@ func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]gen
 	layouts, slideWidth, slideHeight, metadata := conv.Layouts, conv.SlideWidth, conv.SlideHeight, conv.Metadata
 	rhythmGrid, accentStrategy, diagCtx, partial, refused := conv.RhythmGrid, conv.AccentStrategy, conv.DiagCtx, conv.Partial, conv.Refused
 	specs := make([]generator.SlideSpec, 0, len(slides))
+	seriesSlots := deckSeriesSlots(slides)
+	if diagCtx != nil && seriesSlots != nil {
+		withSlots := *diagCtx
+		withSlots.SeriesSlots = seriesSlots
+		diagCtx = &withSlots
+	}
 	var gridWarnings []string
 	var gridFitFindings []patterns.FitFinding
 
@@ -97,6 +103,7 @@ func convertPresentationSlides(slides []SlideInput, conv slideConversion) ([]gen
 			continue
 		}
 		applyDiagramAccentStrategy(&spec, accentStrategy)
+		applyDeckSeriesSlots(&spec, seriesSlots)
 		specs = append(specs, spec)
 	}
 
@@ -437,6 +444,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 				TitleFont:          diagCtx.TitleFont,
 				ViewingMode:        diagCtx.ViewingMode,
 				SlideNum:           i + 1,
+				SeriesSlots:        diagCtx.SeriesSlots,
 			}
 		}
 		gridResult, err := resolveShapeGrid(slide.ShapeGrid, alloc, overrideBounds, contentZone, slideWidth, slideHeight, slideDiagCtx)

@@ -241,6 +241,12 @@ type DiagramSpec struct {
 	// the alt text (go-slide-creator-9nk6a). Internal use.
 	TitleOnSlide bool `json:"-" yaml:"-"`
 
+	// SeriesSlots and SeriesSlotCount carry the deck-wide palette slot of each
+	// series name, so a series that recurs across charts keeps one colour
+	// (go-slide-creator-th1xq). Set by the deck pass; internal use.
+	SeriesSlots     []int `json:"-" yaml:"-"`
+	SeriesSlotCount int   `json:"-" yaml:"-"`
+
 	// Alt is the description a screen reader announces for this diagram. Write one
 	// sentence saying what it shows; the engine derives a fallback from the
 	// data (type, title, counts and range) when it is absent; that fallback

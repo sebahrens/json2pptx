@@ -204,6 +204,8 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 		}
 	}
 
+	style.SeriesSlots, style.SeriesSlotCount = spec.SeriesSlots, spec.SeriesSlotCount
+
 	output := diagramOutputSpec(spec, maxPNGWidth, strictFit)
 
 	title := spec.Title
