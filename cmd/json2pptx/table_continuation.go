@@ -61,6 +61,19 @@ func tableAtGridPath(slide *SlideInput, path string) *jsonschema.GridCellInput {
 	return cell
 }
 
+// balancedPageRows is the rows the first page keeps when total rows continue
+// over pages that each hold at most fit: the pages are made equal, so a 14-row
+// table on a 12-row frame draws 7 + 7 and not 12 + 2 (a last page of two rows
+// reads as an accident). It never exceeds fit, so the balanced page still
+// fits the frame that held fit rows.
+func balancedPageRows(total, fit int) int {
+	if fit < 1 || total <= fit {
+		return fit
+	}
+	pages := (total + fit - 1) / fit
+	return (total + pages - 1) / pages
+}
+
 // keptRowsFor is how many rows the frame holds, from the refusal's own
 // guidance, backed up to a row boundary no row_span crosses.
 func keptRowsFor(loss *patterns.ValidationError, rows [][]jsonschema.TableCellInput) int {
@@ -72,6 +85,7 @@ func keptRowsFor(loss *patterns.ValidationError, rows [][]jsonschema.TableCellIn
 	if kept < 0 {
 		kept = 0
 	}
+	kept = balancedPageRows(len(rows), kept)
 	for ; kept > 0; kept-- {
 		crossed := false
 		for r := 0; r < kept && !crossed; r++ {
