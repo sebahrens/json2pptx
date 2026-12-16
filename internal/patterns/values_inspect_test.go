@@ -136,7 +136,7 @@ func TestInspectPatternInput_WrapperObjectNamesTheKeyToUnwrap(t *testing.T) {
 		{"kpi-3up", `{"items":[{"label":"Revenue","value":"$1.2M"},{"label":"Growth","value":"+15%"},{"label":"Users","value":"4.3K"}]}`, "items"},
 	}
 	wantPhrase := map[string]string{
-		"timeline-horizontal": "an array of objects {label, body?, date?, end_date?}",
+		"timeline-horizontal": "an array of objects {label, body?, date?, end_date?, phase?}",
 		"kpi-3up":             "an array where each item is a string or an object {big, small, comparator?, icon?, sub?}",
 	}
 	for _, tt := range tests {

@@ -30,15 +30,13 @@ titled Appendix, Backup, Annex, Q&A, Thank you need no flag. Appendix
 slides skip rhythm checks and number A1, A2, …; `{total}` counts the main deck.
 
 To exercise native layouts, list canonical
-layout IDs in `meta.required_layouts` (not `recommend_visual`'s
-`required_layout`, a capability label). Check
+layout IDs in `meta.required_layouts`. Check
 `explain_deck_spec.layout_coverage.{requested,assigned,missing}` and add a
-compatible *narrative* slide per missing layout (never empty). Template precedence is the same on every DeckSpec tool
+*narrative* slide per missing layout (never empty). Template precedence is the same on every DeckSpec tool
 (CLI `semantic … --template`): the
 call's `template` > `meta.template` > `template_path` > the `deck_id`'s
 bound > archetype default. `template_path` + `base_dir` work on every tool. A `template` differing from
-`meta.template` replaces it for that call only (`warnings[]` says so);
-patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
+`meta.template` replaces it for that call only; patch `/meta/template` to keep it. `explain_deck_spec` is read-only: with
 `template` on an unbound `deck_id` it plans unbound; validate / render bind it. With no template and no `meta.archetype`, validate and render fail
 `TEMPLATE_NOT_FOUND` at `/meta/template` (name one).
 `meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
@@ -86,22 +84,22 @@ numbers do not say:
 | `kpi_snapshot` | 2–6 KPIs with a `comparator` (alias `vs`, e.g. "vs plan +4 pts"). 2–3 accept ≤16 characters if they fit at ≥18pt; 4–6 accept ≤12. |
 | `chart_insight` | `insights[]` (1–6), `insight`, else `takeaway`. Series: one unquoted number per category (`CHART_*`). `chart.value_format` {style, decimals 0–3, input_scale}. `chart.data` takes `highlight`, `sort`, `orientation`, `data_labels`, `data_rows`, `annotations` (`reference_line` {value, label}; `reference_band` {axis y|x, from, to, label}; `marker` {x, y, label}; `bracket` {from, to, label}; callout `x`: category or 0-based index); stacked_bar/area `normalize:"percent"` = 100% stack; series names keep colour deck-wide. `series[]` `type:"line"` = a rate-axis line (combo); line `style:"dashed"`, null = gap. |
 | `comparison` | 2 balanced columns of ≤10 rows compare; 3–5 columns (or an unbalanced pair) are panels; 6–12 cards; beyond that, bullets. `pros`/`cons` draw ✓/✗. Two columns take `connectors: true`, `highlight_column` (`left` / `right` / a header) or `highlight_row` (0-based index or cell text), not both. |
-| `table` | ≤6 headers × 9 body rows; `column_widths: [1, 3]`; `totals_row` is boolean; `highlight_rows` (index or cell text; `[]` none, unset: the row the title names), `**bold**` marks a span; cell `bold: false` opts out. Rows that do not fit continue on the next slide; `split_at_row` sets the break. |
+| `table` | ≤8 headers × 9 body rows; `header_groups: [{label, span}]` puts a group row over the headers; `column_widths: [1, 3]`; `totals_row` is boolean; `highlight_rows` (index or cell text; `[]` none, unset: the row the title names), `**bold**` marks a span; cell `bold: false` opts out. Rows that do not fit continue on the next slide (group row, header, widths repeat); `split_at_row` sets the break. |
 | `option_matrix` | 2–6 criteria × 2–6 options; `scale` per criterion (`{label, scale}`: `harvey` 0–4, `rag`, `text`). `recommended` takes one option (name or index) or a list; a higher-scoring rival: `SEMANTIC_RECOMMENDATION_OUTSCORED`. A long `text` score wraps; past 26–48 characters a native table marks the recommended row. |
 | `decision` | 3–6 options are numbered boxes; exactly 2, or 7–12, each with a detail, are cards. Mark the recommended option `recommended: true` (or name it in slide-level `recommended`); two or more read "Recommended: A and B" when no `recommendation` is written. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
 | `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60. No picture yet: `placeholder:photo` (`PLACEHOLDER_IMAGE`) or omit (`SEMANTIC_IMAGE_MISSING`); both block. |
-| `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. |
+| `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. A quadrant takes `items` (≤6), `highlight`; axis ends ≤24 chars. |
 | `panel_bars` | 2–6 `categories` × 2–5 `panels` `{title, values, unit?, suffix?, delta?}`: a bar per category, each panel its own zero-based scale (values ≥0), `delta` ≤10 (`+8pp`) a pill under it. Never mix units on one chart axis. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
-| `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` makes bars to scale (≤7). A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90): bars under the phases. |
+| `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` or `phase` makes a Gantt (≤14 rows): bars to scale, no end = diamond, a `phase` run sits under a summary bar. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90): bars under the phases. |
 | `big_statement`, `photo_grid` | `statement` ≤220 + `context` ≤140; 2–4 `items` `{image, heading, body?}`. A layout from `layout_hints`, its placeholders, or `meta.layout_map` (WORKFLOW.md) takes what fits, or `layout`: `SEMANTIC_LAYOUT_ROUTE` kept the pattern; `SEMANTIC_LAYOUT_BREADTH_NARROW` names slides to try. |
 | `layout_page` | `layout` + `slots` by id (+ `subtitle`): `"text"` or `["bullet", ["sub"]]` (`**bold**` ok), `{path,alt}`, chart `{type,data,alt}`, table `{headers,rows,alt}`, `{lead,bullets}`, or a layout text box (fill replaces its sample words); a raw `content` item holds `text_value`, `bullets_value`, `image_value`, `diagram_value`, `table_value`. |
 | `stencil` | `stencil` id + `values` by slot path, from `list_slide_kinds(kinds:["stencil"], template)`. |
 | content kinds | `subtitle` (≤140): lead line in the layout's subtitle box, else under the title, taking body height. `==phrase==`: accent run. |
 | `stat` | One value; `unit` at 40% size. |
 | `agenda` | 2–10 sections; `current` (1-based integer or section title) bolds one, dims the rest. |
-| `quote` | One named speaker is a pull quote; 2–8 a cluster (two paired columns; 4: 2 × 2); no names: bullets. |
+| `quote` | One named speaker is a pull quote; 2–8 a cluster (two columns; 4: 2 × 2); no names: bullets. |
 | `bridge` | 3–10 columns; a total >0.5% off the running sum is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
 | `pillars` | 3–12 titles, `body` optional (6–12 cards; house ≤6). A house needs `objective`+`foundation` (a string or 1–3 levels of a band or 2–5 cells), takes `beam`; else panels. |
 | `org` | ≤16 nodes, 5 levels, ≤8 reports each; labels ≤80 (≤40 at 8 leaves); more: bullets. |
@@ -132,8 +130,7 @@ raise `size_pct` or cut; on `chart.plot_area_collapsed` put the chart beside.
 Use `validate_deck_spec` → `render_deck_spec`. `success: true` means a file
 was written; `deterministic_ready` that no diagnostic blocks and output
 validation cleared; `publishable` stays false until a current
-all-slide visual verdict is approved. The CLI exits 0 for a clean,
-unreviewed render, not for a strict-mode blocker. Resolve `diagnostics[]`,
+all-slide visual verdict is approved. Resolve `diagnostics[]`,
 `deterministic_blocking_reasons[]` before review (a verdict
 never clears blockers). Edit the spec at a diagnostic's `path`
 (a JSON Pointer) and keep the DeckSpec the source of truth. Validate and render report the same findings for one spec
@@ -149,7 +146,7 @@ Validation, explain, and render return a `deck_id` handle. Send `deck_id`
 instead of `spec` (never both), with an optional ordered
 `patch:[{op, path, value | from}]` (`replace`, `add`, `remove`, `move`,
 `copy`; all apply or none). A slide is addressed by index or by its `id`
-(`/slides/s4/title`; a stored deck gives id-less slides `s1`, `s2`, …; CLI `semantic render` does too, recording `slide_ids` in
+(`/slides/s4/title`; id-less slides get `s1`, `s2`, …; CLI `semantic render` does too, recording `slide_ids` in
 `<deck>.pptx.authoring.json` unless `--no-manifest`, so `render-slide --slide-id s3` works).
 `changed_slides` lists the 0-based slides that LOOK different (on render, since
 the last), so re-render those; `slide_changes[]`
@@ -162,8 +159,7 @@ it was validated or rendered on), finds or replaces text
 (`find`, `replace`), restores a revision and its template (`restore: N`) and forks
 (`fork: true`). A whole spec sent again is the next revision of its
 `deck_id` when its title, template and slide `id`s match a stored deck
-(`fork: true`: new deck). Handles are process-local, expire after an hour; keep
-the source spec. An explicit `output_filename` may overwrite an earlier file
+(`fork: true`: new deck). Handles are process-local and expire after an hour. An explicit `output_filename` may overwrite an earlier file
 (check `overwrote`).
 
 `raw_json2pptx` is an escape hatch inside a DeckSpec. Its

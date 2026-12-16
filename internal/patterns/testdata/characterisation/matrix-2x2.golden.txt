@@ -45,8 +45,8 @@ values.bottom_left.body/delete	validate=ok expand=grid f9390244c885f66b warnings
 values.bottom_left.body/null	validate=ok
 values.bottom_left.body/empty-string	validate=ok
 values.bottom_left.body/blank-string	validate=ok
-values.bottom_left.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.body","code":"max_length","message":"matrix-2x2: bottom_left.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_left.body"}}} src="" authored=false
-values.bottom_left.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.body","code":"max_length","message":"matrix-2x2: bottom_left.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_left.body"}}} src="" authored=false
+values.bottom_left.body/long-string	validate=ok expand=grid 8b02c024fb36adf9 warnings=["BODY_TOO_LONG: matrix-2x2 bottom_left.header/body contain 4/300-character unbroken runs; this header leaves about 163 wide characters for its body — add word breaks or shorten the paired copy"]
+values.bottom_left.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_left.body","code":"max_length","message":"matrix-2x2: bottom_left.body exceeds maxLength 320 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":320,"path":"bottom_left.body"}}} src="" authored=false
 values.bottom_left.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.bottom_left.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.bottom_left.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
@@ -87,8 +87,8 @@ values.bottom_right.body/delete	validate=ok expand=grid dea9f2eba497b1f7 warning
 values.bottom_right.body/null	validate=ok
 values.bottom_right.body/empty-string	validate=ok
 values.bottom_right.body/blank-string	validate=ok
-values.bottom_right.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.body","code":"max_length","message":"matrix-2x2: bottom_right.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_right.body"}}} src="" authored=false
-values.bottom_right.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.body","code":"max_length","message":"matrix-2x2: bottom_right.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"bottom_right.body"}}} src="" authored=false
+values.bottom_right.body/long-string	validate=ok expand=grid c14d36ac29b36452 warnings=["BODY_TOO_LONG: matrix-2x2 bottom_right.header/body contain 4/300-character unbroken runs; this header leaves about 163 wide characters for its body — add word breaks or shorten the paired copy"]
+values.bottom_right.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"bottom_right.body","code":"max_length","message":"matrix-2x2: bottom_right.body exceeds maxLength 320 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":320,"path":"bottom_right.body"}}} src="" authored=false
 values.bottom_right.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.bottom_right.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.bottom_right.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
@@ -129,8 +129,8 @@ values.top_left.body/delete	validate=ok expand=grid 4dde7e78c1b12aa3 warnings=[]
 values.top_left.body/null	validate=ok
 values.top_left.body/empty-string	validate=ok
 values.top_left.body/blank-string	validate=ok
-values.top_left.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.body","code":"max_length","message":"matrix-2x2: top_left.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_left.body"}}} src="" authored=false
-values.top_left.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.body","code":"max_length","message":"matrix-2x2: top_left.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_left.body"}}} src="" authored=false
+values.top_left.body/long-string	validate=ok expand=grid c648e6590a0ce192 warnings=["BODY_TOO_LONG: matrix-2x2 top_left.header/body contain 5/300-character unbroken runs; this header leaves about 163 wide characters for its body — add word breaks or shorten the paired copy"]
+values.top_left.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_left.body","code":"max_length","message":"matrix-2x2: top_left.body exceeds maxLength 320 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":320,"path":"top_left.body"}}} src="" authored=false
 values.top_left.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.top_left.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.top_left.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
@@ -171,8 +171,8 @@ values.top_right.body/delete	validate=ok expand=grid f1b0fcc87773c4d2 warnings=[
 values.top_right.body/null	validate=ok
 values.top_right.body/empty-string	validate=ok
 values.top_right.body/blank-string	validate=ok
-values.top_right.body/long-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.body","code":"max_length","message":"matrix-2x2: top_right.body exceeds maxLength 200 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_right.body"}}} src="" authored=false
-values.top_right.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.body","code":"max_length","message":"matrix-2x2: top_right.body exceeds maxLength 200 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":200,"path":"top_right.body"}}} src="" authored=false
+values.top_right.body/long-string	validate=ok expand=grid 4f291a3c8d5b43ac warnings=["BODY_TOO_LONG: matrix-2x2 top_right.header/body contain 8/300-character unbroken runs; this header leaves about 163 wide characters for its body — add word breaks or shorten the paired copy"]
+values.top_right.body/huge-string	validate=VE {"pattern":"matrix-2x2","path":"top_right.body","code":"max_length","message":"matrix-2x2: top_right.body exceeds maxLength 320 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":320,"path":"top_right.body"}}} src="" authored=false
 values.top_right.body/num-neg	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.top_right.body/num-zero	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
 values.top_right.body/num-big	decode: Matrix2x2Values: Matrix2x2Quadrant must be string or {header, body}: json: cannot unmarshal number into Go struct field alias.body of type string
@@ -199,8 +199,8 @@ values.x_axis_label/delete	validate=VE {"pattern":"matrix-2x2","path":"x_axis_la
 values.x_axis_label/null	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"required","message":"matrix-2x2: x_axis_label is required","fix":{"kind":"provide_value","params":{"path":"x_axis_label"}}} src="" authored=false
 values.x_axis_label/empty-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"required","message":"matrix-2x2: x_axis_label is required","fix":{"kind":"provide_value","params":{"path":"x_axis_label"}}} src="" authored=false
 values.x_axis_label/blank-string	validate=ok
-values.x_axis_label/long-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 16 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"x_axis_label"}}} src="" authored=false
-values.x_axis_label/huge-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 16 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/long-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 40 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"x_axis_label"}}} src="" authored=false || VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 16 (300 chars)","fix":{"kind":"reduce_text","params":{"max_length":16,"path":"x_axis_label"}}} src="" authored=false
+values.x_axis_label/huge-string	validate=VE {"pattern":"matrix-2x2","path":"x_axis_label","code":"max_length","message":"matrix-2x2: x_axis_label exceeds maxLength 40 (2000 chars)","fix":{"kind":"reduce_text","params":{"max_length":40,"path":"x_axis_label"}}} src="" authored=false
 values.x_axis_label/num-neg	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string
 values.x_axis_label/num-zero	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string
 values.x_axis_label/num-big	decode: Matrix2x2Values: json: cannot unmarshal number into Go struct field alias.x_axis_label of type string

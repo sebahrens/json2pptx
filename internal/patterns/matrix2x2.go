@@ -64,9 +64,12 @@ func (m *matrix2x2) ExemplarValues() any {
 
 // Matrix2x2Quadrant is a single quadrant cell with a header and body.
 type Matrix2x2Quadrant struct {
-	Header string   `json:"header"`
-	Body   string   `json:"body,omitempty"`
-	Icon   *IconRef `json:"icon,omitempty"` // Icon: bundled-name string shorthand or {name|path|url|svg_data, fill?, alt?, position?} object
+	Header string `json:"header"`
+	Body   string `json:"body,omitempty"`
+	// Items is a list under the header (up to matrix2x2ItemsMax, each up to
+	// matrix2x2ItemMax characters), drawn as bullets; Body stays a lead line.
+	Items []string `json:"items,omitempty"`
+	Icon  *IconRef `json:"icon,omitempty"` // Icon: bundled-name string shorthand or {name|path|url|svg_data, fill?, alt?, position?} object
 	// Highlight marks the quadrant the slide is about (at most one): the
 	// solid accent field of the tonal matrix, the only tinted area of the
 	// open one.
@@ -272,7 +275,8 @@ func (m *matrix2x2) Schema() *Schema {
 	quadrantObjSchema := ObjectSchema(
 		map[string]*Schema{
 			"header":    StringSchema(80).WithDescription("Quadrant header text"),
-			"body":      StringSchema(200).WithDescription("Quadrant body text; keep unbroken runs near 163 characters (126 beside a long header; 40 and at most 40 characters of copy beside a header with an unbroken run over 47) or add word breaks"),
+			"body":      StringSchema(matrix2x2BodyMax).WithDescription("Quadrant body text; keep unbroken runs near 163 characters (126 beside a long header; 40 and at most 40 characters of copy beside a header with an unbroken run over 47) or add word breaks"),
+			"items":     ArraySchema(StringSchema(matrix2x2ItemMax), 0, matrix2x2ItemsMax).WithDescription("A list under the header, drawn as bullets (body stays a lead line)"),
 			"icon":      IconRefSchema(""),
 			"highlight": BooleanSchema().WithDescription("The quadrant the slide is about (at most one): drawn in the solid accent"),
 		},
@@ -359,12 +363,14 @@ func (m *matrix2x2) validate(values, overrides any, cellOverrides map[int]any) e
 
 	// Axis labels required
 	checkText(&errs, name, "x_axis_label", vals.XAxisLabel, matrix2x2XAxisMax, textRequired)
+	checkAxisWord(&errs, name, "x_axis_label", vals.XAxisLabel, matrix2x2XAxisWord)
 	checkText(&errs, name, "y_axis_label", vals.YAxisLabel, 60, textRequired)
 
 	for _, end := range []struct{ path, v string }{
 		{"x_low", vals.XLow}, {"x_high", vals.XHigh}, {"y_low", vals.YLow}, {"y_high", vals.YHigh},
 	} {
 		checkText(&errs, name, end.path, end.v, matrix2x2AxisEndMax, textOptional)
+		checkAxisWord(&errs, name, end.path, end.v, matrix2x2AxisEndWord)
 	}
 
 	// A positional quadrants array must map one-to-one onto the four slots;
@@ -391,7 +397,13 @@ func (m *matrix2x2) validate(values, overrides any, cellOverrides map[int]any) e
 	for _, qd := range quads {
 		headerPath := qd.name + ".header"
 		checkText(&errs, name, headerPath, qd.q.Header, 80, textRequired)
-		checkText(&errs, name, qd.name+".body", qd.q.Body, 200, textOptional)
+		checkText(&errs, name, qd.name+".body", qd.q.Body, matrix2x2BodyMax, textOptional)
+		if len(qd.q.Items) > matrix2x2ItemsMax {
+			errs = append(errs, errMaxItems(name, qd.name+".items", matrix2x2ItemsMax, len(qd.q.Items), "(hint: keep the list short, or split the matrix)"))
+		}
+		for i, item := range qd.q.Items {
+			checkText(&errs, name, fmt.Sprintf("%s.items[%d]", qd.name, i), item, matrix2x2ItemMax, textRequiredTrimmed)
+		}
 		if qd.q.Icon != nil {
 			errs = append(errs, validateIconRef(name, qd.name+".icon", *qd.q.Icon)...)
 		}
@@ -799,6 +811,10 @@ func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize flo
 	if q.Body != "" {
 		paras = append(paras, textPara{Content: q.Body, Size: bodySize, Color: "dk1", Align: "ctr"})
 	}
+	paras = appendMatrixItems(paras, q, bodySize, "dk1")
+	if len(q.Items) > 0 {
+		return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.json()
+	}
 	return textBox{
 		Paragraphs:    paras,
 		Align:         "ctr",
@@ -806,15 +822,49 @@ func buildMatrix2x2QuadrantContent(q Matrix2x2Quadrant, headerSize, bodySize flo
 	}.json()
 }
 
-// matrix2x2XAxisMax fits even unbroken wide copy in the horizontal title box
-// at >=12pt with visual clearance from the arrow on the narrowest 687pt
-// stress layout. The vertical axis retains its 60-character budget.
-const matrix2x2XAxisMax = 16
+// appendMatrixItems adds a quadrant's list as bullet paragraphs.
+func appendMatrixItems(paras []textPara, q Matrix2x2Quadrant, size float64, ink string) []textPara {
+	for _, item := range q.Items {
+		paras = append(paras, textPara{Content: item, Size: size, Color: ink, Align: "l", Bullet: true})
+	}
+	return paras
+}
 
-// matrix2x2AxisEndMax bounds low/high labels for the narrow axis-end boxes.
-// Eighteen characters rendered at 8.4pt after autofit in a 1.25in box; eleven
-// keeps ordinary end labels at 12pt without narrowing the quadrants.
-const matrix2x2AxisEndMax = 11
+// matrix2x2XAxisMax bounds the horizontal axis title. The bar measures its
+// title and grows (or wraps) to hold it, so this is a legibility stand-in, not
+// a box width (go-slide-creator-v2vu8).
+const matrix2x2XAxisMax = 40
+
+// matrix2x2XAxisWord and matrix2x2AxisEndWord bound the longest unbroken word of
+// an axis title and an end label: the text wraps between words, so the total
+// length may grow but a single word must still fit its box.
+const (
+	matrix2x2XAxisWord   = 16
+	matrix2x2AxisEndWord = 11
+)
+
+// checkAxisWord reports a word of s longer than maxWord.
+func checkAxisWord(errs *[]error, name, path, s string, maxWord int) {
+	for _, word := range strings.Fields(s) {
+		if runeLen(word) > maxWord {
+			*errs = append(*errs, errMaxLength(name, path, maxWord, runeLen(word)))
+			return
+		}
+	}
+}
+
+// matrix2x2BodyMax, matrix2x2ItemsMax and matrix2x2ItemMax bound a quadrant
+// body line and its optional bullet list; the layout steps the type down and
+// grows the quadrant rows to the measured need.
+const (
+	matrix2x2BodyMax  = 320
+	matrix2x2ItemsMax = 6
+	matrix2x2ItemMax  = 80
+)
+
+// matrix2x2AxisEndMax bounds low/high labels. Each end box is measured and
+// grows with its words (tonal bars, open strips, tile columns).
+const matrix2x2AxisEndMax = 24
 
 // axisEnds applies the "Low" / "High" defaults to the axis end labels.
 func axisEnds(low, high string) (string, string) {

@@ -326,6 +326,9 @@ func DetectTableDensity(table *jsonschema.TableInput, path string, frameWidth ..
 		width = frameWidth[0]
 	}
 	logicalRows := table.LogicalRowCountAtWidth(width)
+	if len(table.HeaderGroups) > 0 {
+		logicalRows++
+	}
 	// Measured native consulting matrices reserve a private 12pt floor and
 	// validate their complete table against the actual frame before expansion.
 	// The private floor cannot be supplied through JSON. Their bounded ten-row,
@@ -389,14 +392,21 @@ func extractFillColor(raw json.RawMessage) string {
 // rows all fit the frame at the readable floor is not blocked for having more
 // than TDRMaxRows logical rows (go-slide-creator-a0vmu). A table the plan
 // cannot hold keeps the finding, and table_rows_truncated names the loss.
+// The column cap is the same kind of stand-in: up to TDRWideCols columns whose
+// content-aware widths fit the frame (no column_width_deficit) are not flagged,
+// so a 13 x 7 reading table is drawn, not refused (go-slide-creator-v2vu8).
 func DetectTableDensityIn(table *jsonschema.TableInput, path string, bounds types.BoundingBox, font string) []*patterns.ValidationError {
 	found := DetectTableDensity(table, path, bounds.Width)
-	if len(found) == 0 || bounds.Width <= 0 || bounds.Height <= 0 || tableRowsDoNotFit(table, path, bounds, font) {
+	if len(found) == 0 || bounds.Width <= 0 || bounds.Height <= 0 {
 		return found
 	}
+	rowsOverflow, widthDeficit := tablePreflightLoss(table, path, bounds, font)
 	kept := found[:0:0]
 	for _, ve := range found {
-		if ve.Fix != nil && ve.Fix.Kind == "split_at_row" {
+		if ve.Fix != nil && ve.Fix.Kind == "split_at_row" && !rowsOverflow {
+			continue
+		}
+		if ve.Fix != nil && ve.Fix.Kind == "reduce_columns" && !widthDeficit && len(table.Headers) <= jsonschema.TDRWideCols {
 			continue
 		}
 		kept = append(kept, ve)
@@ -404,23 +414,27 @@ func DetectTableDensityIn(table *jsonschema.TableInput, path string, bounds type
 	return kept
 }
 
-// tableRowsDoNotFit reports whether the renderer's row plan hides rows of the
-// table in bounds.
-func tableRowsDoNotFit(table *jsonschema.TableInput, path string, bounds types.BoundingBox, font string) bool {
+// tablePreflightLoss reports whether the renderer's row plan hides rows of the
+// table in bounds, and whether its columns cannot all hold their content.
+func tablePreflightLoss(table *jsonschema.TableInput, path string, bounds types.BoundingBox, font string) (rowsOverflow, widthDeficit bool) {
 	spec := table.ToTableSpec()
 	for _, f := range generator.DetectTablePreflight(generator.TablePreflightInput{
 		Path:            path,
 		Headers:         spec.Headers,
 		ColumnWidths:    spec.ColumnWidths,
 		MinimumFontSize: spec.MinimumFontSize,
+		HeaderGroups:    spec.HeaderGroups,
 		Rows:            spec.Rows,
 		Style:           spec.Style,
 		Bounds:          bounds,
 		Font:            font,
 	}) {
-		if f.Code == patterns.ErrCodeTableRowsTruncated {
-			return true
+		switch f.Code {
+		case patterns.ErrCodeTableRowsTruncated:
+			rowsOverflow = true
+		case patterns.ErrCodeColumnWidthDeficit:
+			widthDeficit = true
 		}
 	}
-	return false
+	return rowsOverflow, widthDeficit
 }

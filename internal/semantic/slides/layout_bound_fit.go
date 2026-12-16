@@ -105,7 +105,7 @@ func (b SlotBox) tableMisfit(spec *types.TableSpec) string {
 		return ""
 	}
 	findings := generator.DetectTablePreflight(generator.TablePreflightInput{
-		Headers: spec.Headers, Rows: spec.Rows, ColumnWidths: spec.ColumnWidths,
+		Headers: spec.Headers, Rows: spec.Rows, HeaderGroups: spec.HeaderGroups, ColumnWidths: spec.ColumnWidths,
 		MinimumFontSize: spec.MinimumFontSize,
 		Bounds:          types.BoundingBox{Width: b.WidthEMU, Height: b.HeightEMU},
 	})

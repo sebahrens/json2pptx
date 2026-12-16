@@ -20,6 +20,10 @@ const (
 	// timelineMinStops / timelineMaxStops mirror the pattern's stop count.
 	timelineMinStops = 3
 	timelineMaxStops = 10
+	// timelineMaxGanttRows is the most rows a gantt (a timeline with ranges or
+	// phases) draws; timelinePhaseMax bounds a phase name.
+	timelineMaxGanttRows = 14
+	timelinePhaseMax     = 40
 	// timelineWideStops is the most stops that carry a body, a date range or
 	// a place in a region; eight to ten are label-and-date dots with tight
 	// side margins (go-slide-creator-ijhzk).
@@ -39,6 +43,7 @@ type timelineStop struct {
 	Label   string `json:"label"`
 	Date    string `json:"date,omitempty"`
 	EndDate string `json:"end_date,omitempty"`
+	Phase   string `json:"phase,omitempty"`
 	Body    string `json:"body,omitempty"`
 }
 
@@ -137,6 +142,7 @@ func TimelineStops(body map[string]any) []timelineStop {
 				Label:   label,
 				Date:    firstNonEmpty(strField(t, "date"), strField(t, "date_label"), strField(t, "when"), strField(t, "start"), strField(t, "start_date")),
 				EndDate: firstNonEmpty(strField(t, "end_date"), strField(t, "end"), strField(t, "until")),
+				Phase:   firstNonEmpty(strField(t, "phase"), strField(t, "group"), strField(t, "workstream")),
 				Body:    firstNonEmpty(strField(t, "body"), strField(t, "description"), strField(t, "detail"), strField(t, "summary")),
 			})
 		}
@@ -155,10 +161,10 @@ func timelineStopsField(body map[string]any) string {
 }
 
 // timelineHasRanges reports whether any stop spans a period rather than marking
-// a point.
+// a point, or sits in a phase: both are gantt rows.
 func timelineHasRanges(stops []timelineStop) bool {
 	for _, st := range stops {
-		if st.EndDate != "" {
+		if st.EndDate != "" || st.Phase != "" {
 			return true
 		}
 	}
@@ -168,14 +174,15 @@ func timelineHasRanges(stops []timelineStop) bool {
 // timelineFits reports whether the milestones fit the pattern: 3–10 stops, each
 // inside its text budgets.
 func timelineFits(stops []timelineStop) bool {
-	if len(stops) < timelineMinStops || len(stops) > timelineMaxStops {
+	if len(stops) < timelineMinStops || len(stops) > timelineStopCap(stops) {
 		return false
 	}
 	if len(stops) > timelineWideStops && timelineWideIssue(stops) != "" {
 		return false
 	}
 	for _, st := range stops {
-		if runeLen(st.Label) > timelineLabelMax ||
+		if runeLen(st.Phase) > timelinePhaseMax ||
+			runeLen(st.Label) > timelineLabelMax ||
 			runeLen(st.Date) > timelineDateMax ||
 			runeLen(st.EndDate) > timelineDateMax ||
 			runeLen(st.Body) > timelineBodyMax {
@@ -185,10 +192,23 @@ func timelineFits(stops []timelineStop) bool {
 	return true
 }
 
+// timelineStopCap is the most stops the payload may carry: a gantt (ranges or
+// phases) holds more rows than a line of dots holds columns.
+func timelineStopCap(stops []timelineStop) int {
+	if timelineHasRanges(stops) {
+		return timelineMaxGanttRows
+	}
+	return timelineMaxStops
+}
+
 // timelineWideIssue says why eight to ten stops cannot be drawn, or "". Past
 // seven the stop columns are under 90pt wide: a stop is a label and a date,
 // with no body and no range bar.
 func timelineWideIssue(stops []timelineStop) string {
+	if timelineHasRanges(stops) {
+		// Gantt rows are a label and a date range, never a column.
+		return ""
+	}
 	for i, st := range stops {
 		switch {
 		case st.Body != "":
@@ -222,8 +242,8 @@ func TimelineOverBudget(body map[string]any) string {
 		return ""
 	case len(stops) < timelineMinStops:
 		return fmt.Sprintf("has %d milestones; a timeline needs at least %d (two dates are a comparison, not a line)", len(stops), timelineMinStops)
-	case len(stops) > timelineMaxStops:
-		return fmt.Sprintf("has %d milestones; the line holds at most %d", len(stops), timelineMaxStops)
+	case len(stops) > timelineStopCap(stops):
+		return fmt.Sprintf("has %d milestones; the line holds at most %d", len(stops), timelineStopCap(stops))
 	}
 	if len(stops) > timelineWideStops {
 		if issue := timelineWideIssue(stops); issue != "" {
@@ -232,6 +252,8 @@ func TimelineOverBudget(body map[string]any) string {
 	}
 	for i, st := range stops {
 		switch {
+		case runeLen(st.Phase) > timelinePhaseMax:
+			return fmt.Sprintf("milestone %d's phase is %d characters; a phase name holds %d", i+1, runeLen(st.Phase), timelinePhaseMax)
 		case runeLen(st.Label) > timelineLabelMax:
 			return fmt.Sprintf("milestone %d's label is %d characters; a stop holds %d", i+1, runeLen(st.Label), timelineLabelMax)
 		case runeLen(st.Date) > timelineDateMax:

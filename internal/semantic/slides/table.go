@@ -25,6 +25,10 @@ import (
 // table before the render, not after.
 const TableMaxColumns = jsonschema.TDRMaxCols
 
+// TableWideColumns is the widest table validation accepts without advice: a
+// frame that holds every column's content draws up to this many.
+const TableWideColumns = jsonschema.TDRWideCols
+
 // TableMaxRows is the tallest table (header included) before the same applies.
 const TableMaxRows = jsonschema.TDRMaxRows
 
@@ -48,6 +52,7 @@ func CompileTable(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if style := tableStyle(in.Body, headers); style != nil {
 		table.Style = style
 	}
+	table.HeaderGroups = tableHeaderGroups(in.Body)
 
 	// The table rides in a one-cell grid on blank-title, the layout every other
 	// content kind uses, so the title does not jump (go-slide-creator-ngbnf).
@@ -84,6 +89,32 @@ func TableFeasible(body map[string]any) bool {
 func UsableTableCounts(body map[string]any) (columns, rows int) {
 	headers := tableHeaders(body)
 	return len(headers), len(tableRows(body, len(headers)))
+}
+
+// tableHeaderGroups reads the group header row: header_groups (aliases groups,
+// column_groups), each a {label, span?} object or a bare label spanning one
+// column.
+func tableHeaderGroups(body map[string]any) []jsonschema.TableHeaderGroupInput {
+	raw, ok := firstList(body, "header_groups", "column_groups", "groups")
+	if !ok {
+		return nil
+	}
+	var out []jsonschema.TableHeaderGroupInput
+	for _, e := range raw {
+		switch t := e.(type) {
+		case string:
+			out = append(out, jsonschema.TableHeaderGroupInput{Label: strings.TrimSpace(t), Span: 1})
+		case map[string]any:
+			span := 1
+			if n, isNum := t["span"].(float64); isNum && n >= 1 {
+				span = int(n)
+			} else if n, isInt := t["span"].(int); isInt && n >= 1 {
+				span = n
+			}
+			out = append(out, jsonschema.TableHeaderGroupInput{Label: firstNonEmpty(strField(t, "label"), strField(t, "title"), strField(t, "name")), Span: span})
+		}
+	}
+	return out
 }
 
 // tableHeadersField names the payload key the header row came from.

@@ -110,6 +110,7 @@ At most 24 continuations per deck; past that the refusal stands. Predicted
 every row at the readable floor: wrapped cells in a narrower body no longer block a table that
 renders readably. A table the plan cannot hold keeps the finding.
 
+The same measured test applies to width (go-slide-creator-v2vu8): up to `TDRWideCols` (8) columns whose words fit their widths drop the `reduce_columns` finding, and a `header_groups` row counts as one logical row.
 **Compact pitch before truncation.** Before any row is hidden, the renderer
 re-measures the table at the compact row pitch — the text's own line height plus
 the cell insets, about 0.3in at the 12pt engine default — instead of the 0.4in

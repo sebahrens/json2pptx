@@ -1612,6 +1612,7 @@ func collectTablePreflightFindings(input *PresentationInput, layouts []types.Lay
 				Headers:         spec.Headers,
 				ColumnWidths:    spec.ColumnWidths,
 				MinimumFontSize: spec.MinimumFontSize,
+				HeaderGroups:    spec.HeaderGroups,
 				Rows:            spec.Rows,
 				Style:           spec.Style,
 				Bounds:          bounds,
@@ -1670,6 +1671,7 @@ func CollectGridTablePreflightResolved(grid *ShapeGridInput, result *shapegrid.R
 				Headers:         spec.Headers,
 				ColumnWidths:    spec.ColumnWidths,
 				MinimumFontSize: spec.MinimumFontSize,
+				HeaderGroups:    spec.HeaderGroups,
 				Rows:            spec.Rows,
 				Style:           spec.Style,
 				Bounds: types.BoundingBox{

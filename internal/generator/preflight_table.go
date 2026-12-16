@@ -27,6 +27,8 @@ type TablePreflightInput struct {
 	Headers []string
 	// Rows is the data rows (each row is a slice of cells).
 	Rows [][]types.TableCell
+	// HeaderGroups is the group header row above Headers (spec.HeaderGroups).
+	HeaderGroups []types.TableCell
 	// Bounds is the allocated bounding box for the table in EMU. When
 	// Bounds.Width is 0, only column-count scaling is predicted (row-count
 	// truncation requires a height to compute capacity from).
@@ -63,6 +65,9 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 
 	numCols := len(input.Headers)
 	numRows := len(input.Rows) + 1 // +1 for header
+	if len(input.HeaderGroups) > 0 {
+		numRows++
+	}
 
 	fontSize := input.DefaultSize
 	if fontSize <= 0 {
@@ -140,7 +145,7 @@ func DetectTablePreflight(input TablePreflightInput) []patterns.FitFinding {
 		// Truncation uses the renderer's measured wrapped-row geometry so
 		// preflight and the generated <a:tr h> values cannot disagree.
 		colWidths, _ := tableSpecColumnWidths(&types.TableSpec{Headers: input.Headers, Rows: input.Rows, ColumnWidths: input.ColumnWidths}, input.Bounds.Width, fontSize, input.Font)
-		plan := planTableRows(&types.TableSpec{Headers: input.Headers, Rows: input.Rows}, colWidths, TableRenderConfig{
+		plan := planTableRows(&types.TableSpec{Headers: input.Headers, Rows: input.Rows, HeaderGroups: input.HeaderGroups}, colWidths, TableRenderConfig{
 			Bounds:            input.Bounds,
 			DefaultFont:       tableMeasureFont([]string{input.Font}),
 			DefaultSize:       fontSize,

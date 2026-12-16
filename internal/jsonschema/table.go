@@ -18,8 +18,11 @@ import (
 // band; the renderer's measured row plan (table_rows_truncated) is the real
 // guard above and below it (go-slide-creator-plg7r).
 const (
-	TDRMaxRows   = 10
-	TDRMaxCols   = 6
+	TDRMaxRows = 10
+	TDRMaxCols = 6
+	// TDRWideCols is the widest table a measured frame may hold: up to it,
+	// columns that fit their content are not flagged.
+	TDRWideCols  = 8
 	TDRMinFontPt = 9
 )
 
@@ -40,6 +43,18 @@ type TableInput struct {
 	// sentence saying what it shows; without it the engine derives one from
 	// the table's shape and column names (go-slide-creator-6e8h).
 	Alt string `json:"alt,omitempty"`
+	// HeaderGroups is a second header row above Headers: each group labels
+	// Span consecutive columns. The spans cover the columns once; a shortfall is
+	// left blank, an excess is clipped. The group row repeats with the header
+	// when a long table continues.
+	HeaderGroups []TableHeaderGroupInput `json:"header_groups,omitempty"`
+}
+
+// TableHeaderGroupInput is one label spanning Span columns (default 1) of a
+// table's group header row; an empty Label is a blank cell.
+type TableHeaderGroupInput struct {
+	Label string `json:"label"`
+	Span  int    `json:"span,omitempty"`
 }
 
 // ToTableSpec converts TableInput to types.TableSpec.
@@ -83,6 +98,7 @@ func (t *TableInput) ToTableSpec() *types.TableSpec {
 		spec.Rows = append(spec.Rows, cells)
 	}
 	spec.Rows = expandCellSpans(spec.Rows, len(t.Headers))
+	spec.HeaderGroups = headerGroupCells(t.HeaderGroups, len(t.Headers))
 	if t.Style != nil {
 		spec.Style = types.TableStyle{
 			Borders:         t.Style.Borders,
@@ -415,4 +431,30 @@ func (t *TableInput) LogicalRowCountAtWidth(width int64) int {
 		total += rowLines(row)
 	}
 	return total
+}
+
+// headerGroupCells expands a group header row to the table's grid: each group
+// is one origin cell with its ColSpan followed by merged continuations, the
+// shape the renderer's merged header row writes. Columns the groups do not
+// reach are blank cells; spans past the last column are clipped.
+func headerGroupCells(groups []TableHeaderGroupInput, columns int) []types.TableCell {
+	if len(groups) == 0 || columns == 0 {
+		return nil
+	}
+	cells := make([]types.TableCell, 0, columns)
+	for _, g := range groups {
+		span := max(g.Span, 1)
+		span = min(span, columns-len(cells))
+		if span <= 0 {
+			break
+		}
+		cells = append(cells, types.TableCell{Content: g.Label, ColSpan: span, RowSpan: 1})
+		for i := 1; i < span; i++ {
+			cells = append(cells, types.TableCell{IsMerged: true, ColSpan: 0, RowSpan: 1})
+		}
+	}
+	for len(cells) < columns {
+		cells = append(cells, types.TableCell{ColSpan: 1, RowSpan: 1})
+	}
+	return cells
 }

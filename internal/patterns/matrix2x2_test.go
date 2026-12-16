@@ -119,12 +119,12 @@ func TestMatrix2x2(t *testing.T) {
 			values: Matrix2x2Values{
 				XAxisLabel:  "X",
 				YAxisLabel:  "Y",
-				TopLeft:     Matrix2x2Quadrant{Header: "A", Body: strings.Repeat("x", 201)},
+				TopLeft:     Matrix2x2Quadrant{Header: "A", Body: strings.Repeat("x", 321)},
 				TopRight:    Matrix2x2Quadrant{Header: "B"},
 				BottomLeft:  Matrix2x2Quadrant{Header: "C"},
 				BottomRight: Matrix2x2Quadrant{Header: "D"},
 			},
-			wantErr: "top_left.body exceeds maxLength 200",
+			wantErr: "top_left.body exceeds maxLength 320",
 		},
 		{
 			name: "x_axis_label_exceeds_maxlen",
