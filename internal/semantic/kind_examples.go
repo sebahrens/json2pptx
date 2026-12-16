@@ -380,12 +380,12 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindPanelBars: {
-		"kind": "panel_bars", "title": "Outperformers lead on every measure except speed, where lower is better",
+		"kind": "panel_bars", "title": "Outperformers lead on two of three measures",
 		"categories": []any{"Outperformers", "Non-outperformers", "High income"},
 		"panels": []any{
-			map[string]any{"title": "Sales from new products", "unit": "% of sales", "suffix": "%", "values": []any{56, 51, 48}, "delta": "+8pp"},
-			map[string]any{"title": "Global expansion", "unit": "% prioritising abroad", "suffix": "%", "values": []any{74, 60, 47}, "delta": "+27pp"},
-			map[string]any{"title": "Average investment speed", "unit": "Number of weeks", "values": []any{13, 11, 19}, "delta": "-6wks"},
+			map[string]any{"title": "Innovation", "unit": "% of sales", "suffix": "%", "values": []any{56, 51, 48}, "delta": "+8pp"},
+			map[string]any{"title": "Expansion", "unit": "% prioritising abroad", "suffix": "%", "values": []any{74, 60, 47}, "delta": "+27pp"},
+			map[string]any{"title": "Speed", "unit": "Number of weeks", "values": []any{13, 11, 19}, "delta": "-6wks"},
 		},
 		"takeaway": "Each panel has its own scale; read the pill for the gap to the high-income group.",
 	},
