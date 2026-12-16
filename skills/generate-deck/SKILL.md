@@ -23,10 +23,10 @@ one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
 message → visual table. `score_deck` flags storyline faults
 (`takeaway_missing`, `TITLE_NOT_ACTION`, `NO_EXECUTIVE_SUMMARY`,
-`CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`: [FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `appendix: true` (raw `section_number`). Keep `accent_weight: "strong"` patterns
+`CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`: [FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `appendix: true`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; a table or KPI takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; a table or KPI takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`; `band` opts out).
 
 **Lead and accent:** `subtitle` on a content kind is a lead line (≤140) in the layout's subtitle box, else under the title. `==phrase==` in a title, bullet or body sets it in the template accent; `**bold**` stays.
 

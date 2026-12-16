@@ -224,6 +224,10 @@ const (
 	// CodeSemanticTitleCount is the info finding saying a count word in a
 	// title differs from the length of the slide list it names.
 	CodeSemanticTitleCount Code = "SEMANTIC_TITLE_COUNT"
+	// CodeSemanticClaimMismatch is the info finding saying a figure cited in a
+	// title, takeaway or insight disagrees with the exhibit data beside it or a
+	// labelled figure elsewhere in the deck (go-slide-creator-atrj6).
+	CodeSemanticClaimMismatch Code = "SEMANTIC_CLAIM_MISMATCH"
 	// Deck-rhythm advisories — emitted by internal/semantic rhythm analysis over
 	// the normalized DeckIR (not per-slide authoring rules). They flag monotony
 	// and missing narrative structure before a deck is rendered.
@@ -359,6 +363,7 @@ func AllCodes() []Code {
 		CodeSemanticSplitAvailable,
 		CodeSemanticReferenceLineAvailable,
 		CodeSemanticTitleCount,
+		CodeSemanticClaimMismatch,
 		CodeSemanticRhythmMonotony,
 		CodeSemanticRhythmDensity,
 		CodeSemanticRhythmSectioning,

@@ -536,7 +536,7 @@ var classifyMap = func() map[string]Namespace {
 		CodeSemanticTakeawayPlacement, CodeSemanticTakeawayPlacementFallback, CodeSemanticTakeawayRepetitive, CodeSemanticDensity, CodeSemanticPatternDegraded,
 		CodeSemanticWeakContent, CodeSemanticDuplicateCallout,
 		CodeSemanticFieldType, CodeSemanticPatternNotAvailable, CodeSemanticReferenceUnresolved,
-		CodeSemanticRecommendationOutscored, CodeSemanticImageMissing, CodeSemanticLayoutRoute, CodeSemanticExhibitAvailable, CodeSemanticSplitAvailable, CodeSemanticTitleCount,
+		CodeSemanticRecommendationOutscored, CodeSemanticImageMissing, CodeSemanticLayoutRoute, CodeSemanticExhibitAvailable, CodeSemanticSplitAvailable, CodeSemanticTitleCount, CodeSemanticClaimMismatch,
 		CodeChartSeriesLengthMismatch, CodeChartValueNotNumeric,
 		CodeSemanticBridgeTotalMismatch,
 		CodeSemanticRhythmMonotony, CodeSemanticRhythmDensity,

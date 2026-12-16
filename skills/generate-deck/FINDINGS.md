@@ -22,9 +22,9 @@ message is that number, "slide index N" 0-based).
   `split_slide` (`max_rows`, `row`), `replace_value` (`did_you_mean`,
   `available`, `expected_shape`, `example`), `add_detail_or_merge` (`hint`;
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
-  `recommended_edit`) — and `next_tool_call` the patch.
+  `recommended_edit`); `next_tool_call` is the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
-  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message may end `— editorial cut, not a repair: …` (your text; never patched); a label the layout writes ("RECOMMENDED") is never yours: cut what the slide holds.
+  the finding is gone; send it unchanged. Without the flag a patch holds an `<instruction>`: write your own words. An over-full slide's message may end `— editorial cut, not a repair: …`; a layout-written label ("RECOMMENDED") is never yours.
 - `SEMANTIC_PATTERN_DEGRADED`: per over-budget item (`params.max_chars`;
   `from` = the pattern whose budget was missed); an `error` when the
   fallback does not fit either; fixes shorten or split. `SEMANTIC_UNKNOWN_KIND` /
@@ -32,7 +32,7 @@ message is that number, "slide index N" 0-based).
   was a chart or diagram type and `did_you_mean` is the kind that hosts it:
   `funnel` → `chart_insight`); the patch moves an unknown key to it, or
   removes it. `evidence.caused_by` names the dropped key.
-- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, status_board, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + explanation as `regions` (`remove`: absorbed slide); `SEMANTIC_REFERENCE_LINE_AVAILABLE`: target unplotted.
+- `SEMANTIC_EXHIBIT_AVAILABLE` (info): table/list/roadmap shaped like raci, status_board, risk_heatmap, org, spectrum, issue_tree (`fix.params.value` is the slide); `SEMANTIC_SPLIT_AVAILABLE`: figures + explanation as `regions` (`remove`: absorbed slide); `SEMANTIC_REFERENCE_LINE_AVAILABLE`: target unplotted; `SEMANTIC_CLAIM_MISMATCH`: text figure differs from chart/tile/table (`details.evidence_path`).
 - `QUALITY_GATE` (warning at `slides`, advisory: scores, never blocks) has no fix:
   `evidence.criterion` (`min_score` | `max_topic_title_pct` |
   `min_composition_score` | `max_problem_slides_pct`) and
