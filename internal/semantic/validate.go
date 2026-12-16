@@ -143,7 +143,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"team": shapeArray, "takeaway": shapeString,
 	},
 	KindStencil:    {"title": shapeString, "stencil": shapeString, "values": shapeObject, "takeaway": shapeString},
-	KindLayoutPage: {"title": shapeString, "layout": shapeString, "slots": shapeObject, "takeaway": shapeString},
+	KindLayoutPage: {"title": shapeString, "subtitle": shapeString, "layout": shapeString, "slots": shapeObject, "takeaway": shapeString},
 	KindBigStatement: {
 		"title": shapeString, "statement": shapeString, "context": shapeString, "takeaway": shapeString,
 		"image": shapeStringOrObject,
@@ -399,6 +399,7 @@ func validateSpec(spec *DeckSpec, strict Strictness) []diagnostics.Diagnostic {
 		validateSlideAt(source.SourcePath, source.Slide, s)
 	}
 	validateTakeawayRepetition(sources, s)
+	validateRepeatedLead(sources, s)
 	suggestSplits(sources, s)
 	suggestReferenceLines(sources, s)
 	capSuggestions(s)
@@ -2099,7 +2100,7 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 	// occupies N+1 of the budget.
 	if logical := rows + 1; logical > slides.TableMaxRows {
 		s.advisory(path+".rows", diagnostics.CodeSemanticDensity,
-			fmt.Sprintf("table has %d rows including the header; the renderer lays out about %d per slide and continues the rest on following slides (title + \"(cont.)\", header repeated); to choose where the break falls, split it across two slides yourself", logical, slides.TableMaxRows))
+			fmt.Sprintf("table has %d rows including the header; the renderer lays out about %d per slide (a few more where the template frame is tall) and continues the rest on following slides (title + \"(cont.)\", header repeated); to choose where the break falls and balance the pages, split it across two slides yourself", logical, slides.TableMaxRows))
 	}
 
 	if slides.TableTotalsRowUnmatched(slide.Body) {

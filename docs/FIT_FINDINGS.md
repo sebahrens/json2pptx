@@ -3158,7 +3158,9 @@ toward the reported parent; params give the measured gap and threshold.
 **Action:** `review`. An identified table continuation uses under half its
 content frame, measured with the renderer's real row plan. Rebalance or
 merge pages while retaining merged row groups. `split_slide` balances
-unmerged continuations where legal and preserves source row offsets.
+unmerged continuations where legal and preserves source row offsets. The
+message names the page size that spreads the rows evenly over the existing
+pages, and `fix.params.split_at_row` carries it (go-slide-creator-d3o31).
 
 ### `STATUS_COLORS_INDISTINCT`
 
@@ -4125,7 +4127,7 @@ A bridge total contradicts the running sum of the columns before it.
 The takeaway competes with this slide's own conclusion band.
 
 - **Severity:** review
-- **When emitted:** An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band.
+- **When emitted:** An executive_summary takeaway sits beside bottom_line (or recommendation), or a decision takeaway beside recommendation. A slide has one conclusion band: a repeated takeaway is shown once, and on the exec-summary / numbered-option visuals a distinct takeaway is moved to the speaker notes instead of rendering as a second stacked band. Also emitted across slides: a slide whose takeaway or title repeats the takeaway (or bottom_line) of the slide right before it; the path is the repeating field.
 - **Action:** Drop the takeaway: the bottom line or recommendation is the slide's conclusion. Or merge what the takeaway adds into the bottom line / recommendation.
 
 ### `SEMANTIC_EVIDENCE_VISUAL_MISSING`
@@ -4237,7 +4239,7 @@ Another slide sits between the parts of a continued exhibit.
 Three or more consecutive slides are content-dense.
 
 - **Severity:** review
-- **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent heavy-density slides, which fatigues the audience. The message and evidence.run name the slides of the run; evidence.insert_before is the slide to break it in front of (the run's third). Promoted to an error under strict validation.
+- **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent heavy-density slides, which fatigues the audience. The message and evidence.run name the slides of the run; evidence.insert_before is the slide to break it in front of (the run's third). A run whose slides are all evidence (tables, charts, regions), the last possibly the recommendation they support, is one argument: the message says to keep the order and lighten the heaviest exhibit and carries no evidence.insert_before. A table of at most 20 cells (header included) counts as medium, not heavy. Promoted to an error under strict validation.
 - **Action:** Insert a lighter slide (a section divider, a single statistic, or a pull quote) before the slide evidence.insert_before names, or move a lighter slide there. Split a dense slide's content across two slides so each carries less.
 
 ### `SEMANTIC_RHYTHM_MONOTONY`

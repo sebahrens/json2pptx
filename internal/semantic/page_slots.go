@@ -259,6 +259,15 @@ func (b *slotBinder) holds(c deckinput.ContentInput, boxes map[string]*types.Pla
 		// The slide's own title fills the box, so that is where a finding sits.
 		slotPath = b.path + ".title"
 	}
+	if ph == nil && c.PlaceholderID == "subtitle" && b.kind.Body["subtitle"] != nil {
+		if slots, _ := b.kind.Body["slots"].(map[string]any); slots["subtitle"] == nil {
+			// The page's own subtitle line, on a layout with no subtitle box: the
+			// line is dropped, which costs the slide nothing else.
+			b.add(b.path+".subtitle", string(diagnostics.CodeSemanticUnknownField), diagnostics.SeverityWarning,
+				fmt.Sprintf("this layout has no subtitle box, so the subtitle is DROPPED; its boxes are %s", joinQuoted(ids)), nil)
+			return false
+		}
+	}
 	if ph == nil {
 		msg := fmt.Sprintf("this layout has no box %q, so its content is DROPPED; its boxes are %s", c.PlaceholderID, joinQuoted(ids))
 		var fix *diagnostics.Fix

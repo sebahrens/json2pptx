@@ -191,6 +191,20 @@ func (ir *DeckIR) densityWarnings() []RhythmWarning {
 			// slides were all required content had nothing to act on
 			// (go-slide-creator-th6o9).
 			at := paths[maxConsecutiveDense]
+			if ir.evidenceSequence(runStart, runLen) {
+				// The run is one argument (exhibits, then what they support): a
+				// divider or a lighter slide in the middle splits it, so the
+				// advice is to lighten the exhibits, never to reorder them
+				// (go-slide-creator-3o5om).
+				out = append(out, RhythmWarning{
+					Code: string(diagnostics.CodeSemanticRhythmDensity),
+					Message: fmt.Sprintf("%d consecutive dense slides (%s to %s) carry one argument, so keep their order; lighten the heaviest exhibit (fewer rows or columns, or fold it into the next slide's takeaway) rather than splitting the sequence (%s)",
+						runLen, paths[0], paths[len(paths)-1], pathBaseNote),
+					Path: ir.slidePath(runStart),
+					Run:  paths,
+				})
+				return
+			}
 			out = append(out, RhythmWarning{
 				Code: string(diagnostics.CodeSemanticRhythmDensity),
 				Message: fmt.Sprintf("%d consecutive dense slides (%s to %s) fatigue the audience; insert a section divider or a lighter slide before %s, or move a lighter slide there (%s)",
@@ -214,6 +228,24 @@ func (ir *DeckIR) densityWarnings() []RhythmWarning {
 	}
 	flush()
 	return out
+}
+
+// evidenceSequence reports whether the run of n slides from start is one
+// argument: every slide is evidence, the last may be the recommendation or
+// decision the exhibits support, so they belong in the order they are read.
+func (ir *DeckIR) evidenceSequence(start, n int) bool {
+	for i := start; i < start+n; i++ {
+		switch ir.Slides[i].Role {
+		case RoleEvidence:
+		case RoleRecommendation:
+			if i != start+n-1 {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // sectioningWarning flags a long deck that carries no section divider. An

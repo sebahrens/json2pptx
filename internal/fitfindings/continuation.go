@@ -57,13 +57,20 @@ func CollectContinuationUnderfilledFindings(input *deckinput.PresentationInput, 
 				fontSize = int(*content.FontSize * 100)
 			}
 			if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
+				addBalancedSplit(f, continuationPageRows(input.Slides, si, table))
 				findings = append(findings, *f)
 			}
 		}
 		if slide.ShapeGrid != nil {
 			geom, _ := gridgeom.PatternExpansionGeometry(slide, layouts, slideWidth, slideHeight, grid)
 			if result := gridgeom.ResolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight); result != nil {
+				from := len(findings)
 				findings = append(findings, continuationGridTableFindings(slide.ShapeGrid, result, slidepath.ShapeGrid(si), font, 0)...)
+				if t := slideTable(slide); t != nil {
+					for i := from; i < len(findings); i++ {
+						addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t))
+					}
+				}
 			}
 		}
 	}
@@ -82,6 +89,74 @@ func ContinuationTableUnderfilled(table *jsonschema.TableInput, bounds types.Bou
 	return &patterns.FitFinding{ValidationError: patterns.ValidationError{Path: path, Code: patterns.ErrCodeContinuationUnderfilled,
 		Message: fmt.Sprintf("continuation table uses %.0f%% of its available height (%.0f of %.0fpt); merge or rebalance its pages while preserving merged row groups", share, float64(height)/types.EMUPerPoint, float64(bounds.Height)/types.EMUPerPoint),
 		Fix:     &patterns.FixSuggestion{Kind: "review_layout", Params: map[string]any{"suggestion": "merge or rebalance continuation rows", "used_height_pct": share, "preserve_row_spans": true}}}, Action: "review", Measured: &patterns.Extent{HeightEMU: height}, Allowed: &patterns.Extent{HeightEMU: bounds.Height}}
+}
+
+// continuationPageRows lists the data-row counts of the pages of the table
+// that slide si continues, first page first and slide si last: the consecutive
+// slides before it that carry a table, back to the first page.
+func continuationPageRows(all []deckinput.SlideInput, si int, last *jsonschema.TableInput) []int {
+	rows := []int{len(last.Rows)}
+	for i := si - 1; i >= 0; i-- {
+		t := slideTable(all[i])
+		if t == nil {
+			break
+		}
+		rows = append([]int{len(t.Rows)}, rows...)
+		if !slideIsContinuation(all[i]) {
+			break
+		}
+	}
+	return rows
+}
+
+// slideTable is the first table a slide carries: a content item's, or a
+// top-level shape-grid cell's (a table drawn on a blank layout).
+func slideTable(s deckinput.SlideInput) *jsonschema.TableInput {
+	for i := range s.Content {
+		if s.Content[i].Type == "table" {
+			return gridgeom.ResolveTableFromContent(&s.Content[i])
+		}
+	}
+	if s.ShapeGrid != nil {
+		for _, row := range s.ShapeGrid.Rows {
+			for _, cell := range row.Cells {
+				if cell != nil && cell.Table != nil {
+					return cell.Table
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func slideIsContinuation(s deckinput.SlideInput) bool {
+	_, title := slideinfer.ExtractTitleText(s)
+	if title == "" {
+		title = s.Headline
+	}
+	_, marked := rhythm.ParseContinuation(title)
+	return marked || (s.Origin != nil && s.Origin.SplitPage)
+}
+
+// addBalancedSplit names the page size that spreads the table evenly over the
+// pages it already has, so the last page is no stub: an author sets it as the
+// table's split_at_row (go-slide-creator-d3o31).
+func addBalancedSplit(f *patterns.FitFinding, pages []int) {
+	if len(pages) < 2 {
+		return
+	}
+	total := 0
+	for _, n := range pages {
+		total += n
+	}
+	per := (total + len(pages) - 1) / len(pages)
+	if per <= 0 || per >= pages[0] {
+		return
+	}
+	f.Message += fmt.Sprintf("; %d data rows over %d pages balance at %d rows a page (split_at_row: %d)", total, len(pages), per, per)
+	if f.Fix != nil {
+		f.Fix.Params["split_at_row"] = per
+	}
 }
 
 func continuationGridTableFindings(grid *jsonschema.ShapeGridInput, result *shapegrid.ResolveResult, base, font string, depth int) []patterns.FitFinding {
