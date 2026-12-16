@@ -3,7 +3,7 @@
 ## Pattern Library
 
 Named patterns expand into validated `shape_grid` structures. Choose from
-the live `list_patterns` catalog (not enumerated here); `show_pattern` gives
+the live `list_patterns` catalog; `show_pattern` gives
 a candidate's `use_when`, `not_when`, value schema, example and text budget.
 `recommend_visual` ranks them against layouts, charts and diagrams. Use
 a diagram, not a text grid, for data-driven or topologically complex graphics.

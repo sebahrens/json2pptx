@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -49,7 +50,7 @@ func expandedSlides(spec *DeckSpec) []sourcedSlide {
 	for sectionIndex, section := range st.Sections {
 		sectionPath := fmt.Sprintf("structure.sections[%d]", sectionIndex)
 		body := map[string]any{"title": section.Title}
-		crumb := section.Title
+		crumb := pptx.StripAccentMarkup(section.Title)
 		if section.Appendix {
 			body["appendix"] = true
 			crumb = types.AppendixSectionLabel(section.Title)

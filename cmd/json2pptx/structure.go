@@ -6,6 +6,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -102,7 +103,7 @@ func expandStructure(s *StructureInput) ([]SlideInput, error) {
 		divider.Origin = &deckinput.SlideOrigin{Pointer: section, Generated: true, Fields: map[string]string{
 			"/content/0": section + "/title",
 		}}
-		crumb := sec.Title
+		crumb := pptx.StripAccentMarkup(sec.Title)
 		if sec.Appendix {
 			// Back matter: no chapter number, later sections keep theirs, and
 			// the running section says "Appendix" (go-slide-creator-deb2h).

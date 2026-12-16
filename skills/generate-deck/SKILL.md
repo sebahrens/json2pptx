@@ -15,7 +15,7 @@ run `json2pptx skill install`.
 Without render tooling, deliver as **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema (`tools/list` is abridged).
 Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-template` CLI.
 
-**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs to --output), then make one full-deck pass over the revision you ship.
+**Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices`, then make one full-deck pass over the revision you ship.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
 titles first, full-sentence action titles (two lines at most, with number),
@@ -23,11 +23,12 @@ one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
 message → visual table. `score_deck` flags storyline faults
 (`takeaway_missing`, `TITLE_NOT_ACTION`, `NO_EXECUTIVE_SUMMARY`,
-`CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`: [FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `sections[].appendix: true` or raw
-`section_number: false|"A"`. Keep `accent_weight: "strong"` patterns
+`CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`: [FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `appendix: true` (raw `section_number`). Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; A table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; a table or KPI slide with a takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`, `details.applied`; `band` opts out).
+
+**Lead and accent:** `subtitle` on a content kind is a lead line (≤140) in the layout's subtitle box, else under the title, taking its height from the body. `==phrase==` in a title, bullet or body sets it in the template accent; `**bold**` stays.
 
 **Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip.
 
@@ -65,7 +66,6 @@ unclear) → `list_patterns` / `show_pattern` → `expand_pattern` →
 `get_input_schema` has the raw fields. How patterns fit text and
 report `BODY_TOO_LONG` / `TEXT_EXCEEDS_SHAPE` is in [PATTERNS.md](PATTERNS.md);
 Read `segment_fit` constraints on recommendations (TOOLS.md).
-Criteria comparisons use matrices.
 Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 
 Both render tools return `deterministic_ready` (a precondition, not proof),
@@ -87,7 +87,7 @@ repairs from advice.
 - [TOOLS.md](TOOLS.md): MCP discovery and composition recipes.
 - [RULES.md](RULES.md): grid, chart, table and contrast rules.
 - [PATTERNS.md](PATTERNS.md): pattern placement and capacity; live schemas:
-  `list_patterns` / `show_pattern`. Hero examples are illustrative: supply your image.
+  `list_patterns` / `show_pattern`.
 - [FINDINGS.md](FINDINGS.md): finding paths, actions and repairs.
 - [../template-deck/TEMPLATE_GUIDE.md](../template-deck/TEMPLATE_GUIDE.md):
   native layouts and full-slide images.

@@ -478,13 +478,13 @@ func statusForDensity(pct int) Status {
 // plain-text representation. Uses pptx.ConvertMarkdownEmphasis to strip
 // markers, then removes the resulting XML tags.
 func stripMarkdown(text string) string {
-	if !strings.Contains(text, "*") {
+	if !strings.Contains(text, "*") && !strings.Contains(text, "==") {
 		return text
 	}
 	// ConvertMarkdownEmphasis turns **bold** → <b>bold</b>, *italic* → <i>italic</i>.
 	// We strip the resulting tags to get the plain-text length.
 	converted := pptx.ConvertMarkdownEmphasis(text)
 	// Remove <b>, </b>, <i>, </i> tags.
-	r := strings.NewReplacer("<b>", "", "</b>", "", "<i>", "", "</i>", "")
+	r := strings.NewReplacer("<b>", "", "</b>", "", "<i>", "", "</i>", "", "<accent>", "", "</accent>", "")
 	return r.Replace(converted)
 }

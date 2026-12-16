@@ -313,6 +313,9 @@ func createFormattedRuns(text string, templateRProps *runPropertiesXML) []runXML
 		if tr.Baseline != 0 {
 			rProps.Baseline = strconv.Itoa(tr.Baseline)
 		}
+		if tr.Accent {
+			rProps.Inner = withRunFill(rProps.Inner, `<a:solidFill><a:schemeClr val="`+pptx.AccentScheme+`"/></a:solidFill>`)
+		}
 
 		runs[i] = runXML{
 			RunProperties: rProps,
@@ -352,4 +355,22 @@ func splitRunsAtLineBreaks(runs []runXML) []runXML {
 		}
 	}
 	return out
+}
+
+// runFillBefore lists the rPr children that follow the fill in the schema's
+// sequence (a:ln, then the fill, then effects, highlight, underline, fonts and
+// hyperlinks): the fill goes in front of the first one present.
+var runFillBefore = regexp.MustCompile(`<a:(?:effectLst|effectDag|highlight|uLnTx|uLn|uFillTx|uFill|latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b`)
+
+var runFillExisting = regexp.MustCompile(`(?s)<a:(?:solidFill|gradFill|noFill|pattFill|blipFill|grpFill)\b[^>]*?(?:/>|>.*?</a:(?:solidFill|gradFill|pattFill|blipFill)>)`)
+
+// withRunFill returns run-property children inner with fill as the run's fill:
+// a fill the template's prompt run already carried is replaced, so the run
+// never holds two.
+func withRunFill(inner, fill string) string {
+	inner = runFillExisting.ReplaceAllString(inner, "")
+	if loc := runFillBefore.FindStringIndex(inner); loc != nil {
+		return inner[:loc[0]] + fill + inner[loc[0]:]
+	}
+	return inner + fill
 }

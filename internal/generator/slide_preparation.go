@@ -183,6 +183,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 			ctx.slideContentMap[input.slideNum] = input.slideSpec
 		}
 	}
+	ctx.placeLead(slide, input.slideSpec, input.slideNum)
 	coverWarnings := ctx.reserveSectionLine(slide, input.slideSpec, input.slideNum)
 	if len(input.slideSpec.Content) > 0 || input.slideSpec.Eyebrow != "" {
 		warnings = ctx.populateTextInSlide(slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex, input.slideSpec.Eyebrow)
