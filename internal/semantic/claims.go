@@ -188,71 +188,94 @@ func rangeAdjacent(text string, numStart, numEnd int) bool {
 func extractFigures(text string) []claimFigure {
 	var out []claimFigure
 	for _, m := range claimNumRe.FindAllStringSubmatchIndex(text, -1) {
-		cur, signS, numS, unitS := claimGroup(text, m, 1), claimGroup(text, m, 2), claimGroup(text, m, 3), claimGroup(text, m, 4)
-		start, end := m[0], m[1]
-		numStart := m[6]
-		// Part of a word ("Q3", "FY26") or of a range: not a figure.
-		if numStart > 0 && signS == "" && isAlnumByte(text[numStart-1]) {
-			continue
+		if f, ok := parseFigure(text, m); ok {
+			out = append(out, f)
 		}
-		if rangeAdjacent(text, numStart, m[7]) {
-			continue
-		}
-		v, err := strconv.ParseFloat(strings.ReplaceAll(numS, ",", ""), 64)
-		if err != nil {
-			continue
-		}
-		f := claimFigure{value: v, text: strings.TrimSpace(text[start:end])}
-		if i := strings.Index(numS, "."); i >= 0 {
-			f.decimals = len(numS) - i - 1
-		}
-		switch signS {
-		case "+":
-			f.sign = 1
-		case "-", "−":
-			f.sign = -1
-		}
-		ul := strings.ToLower(unitS)
-		switch {
-		case ul == "%" || strings.HasPrefix(ul, "percent") || ul == "per cent":
-			f.unit = unitPct
-		case ul == "pp" || ul == "pts" || strings.HasPrefix(ul, "percentage"):
-			f.unit = unitPP
-		case ul == "x" || ul == "×":
-			f.unit = unitMult
-		case cur != "":
-			f.unit = unitMoney
-			if mag := claimMagnitude(ul); mag > 0 {
-				f.value *= mag
-				f.decimals -= int(math.Log10(mag))
-			}
-		default:
-			continue
-		}
-		left, right := text[:start], text[end:]
-		if idx := claimCutRe.FindAllStringIndex(left, -1); len(idx) > 0 {
-			left = left[idx[len(idx)-1][0]+1:]
-		}
-		if loc := claimCutRe.FindStringIndex(right); loc != nil {
-			right = right[:loc[0]]
-		}
-		left, right = lastWords(left, 5), firstWords(right, 5)
-		lw, ld, lg := claimWords(left)
-		rw, rd, rg := claimWords(right)
-		f.window = append(lw, rw...)
-		f.growth = lg || rg || f.sign != 0
-		if f.sign == 0 {
-			switch {
-			case ld != 0 && (rd == 0 || rd == ld):
-				f.sign = ld
-			case rd != 0 && ld == 0:
-				f.sign = rd
-			}
-		}
-		f.period = periodOf(left + " " + right)
-		out = append(out, f)
 	}
 	return out
+}
+
+// parseFigure builds the figure of one number match; ok is false when the
+// match is part of a word or a range, or carries no unit.
+func parseFigure(text string, m []int) (claimFigure, bool) {
+	cur, signS, numS, unitS := claimGroup(text, m, 1), claimGroup(text, m, 2), claimGroup(text, m, 3), claimGroup(text, m, 4)
+	start, end := m[0], m[1]
+	numStart := m[6]
+	// Part of a word ("Q3", "FY26") or of a range: not a figure.
+	if numStart > 0 && signS == "" && isAlnumByte(text[numStart-1]) {
+		return claimFigure{}, false
+	}
+	if rangeAdjacent(text, numStart, m[7]) {
+		return claimFigure{}, false
+	}
+	v, err := strconv.ParseFloat(strings.ReplaceAll(numS, ",", ""), 64)
+	if err != nil {
+		return claimFigure{}, false
+	}
+	f := claimFigure{value: v, text: strings.TrimSpace(text[start:end])}
+	if i := strings.Index(numS, "."); i >= 0 {
+		f.decimals = len(numS) - i - 1
+	}
+	switch signS {
+	case "+":
+		f.sign = 1
+	case "-", "−":
+		f.sign = -1
+	}
+	if !f.setUnit(cur, unitS) {
+		return claimFigure{}, false
+	}
+	f.setContext(text, start, end)
+	return f, true
+}
+
+// setUnit assigns the figure's unit from its currency and unit text; false
+// when it has none.
+func (f *claimFigure) setUnit(cur, unitS string) bool {
+	ul := strings.ToLower(unitS)
+	switch {
+	case ul == "%" || strings.HasPrefix(ul, "percent") || ul == "per cent":
+		f.unit = unitPct
+	case ul == "pp" || ul == "pts" || strings.HasPrefix(ul, "percentage"):
+		f.unit = unitPP
+	case ul == "x" || ul == "×":
+		f.unit = unitMult
+	case cur != "":
+		f.unit = unitMoney
+		if mag := claimMagnitude(ul); mag > 0 {
+			f.value *= mag
+			f.decimals -= int(math.Log10(mag))
+		}
+	default:
+		return false
+	}
+	return true
+}
+
+// setContext fills the figure's word window, growth flag, implied sign and
+// period from the words around text[start:end].
+func (f *claimFigure) setContext(text string, start, end int) {
+	left, right := text[:start], text[end:]
+	if idx := claimCutRe.FindAllStringIndex(left, -1); len(idx) > 0 {
+		left = left[idx[len(idx)-1][0]+1:]
+	}
+	if loc := claimCutRe.FindStringIndex(right); loc != nil {
+		right = right[:loc[0]]
+	}
+	left, right = lastWords(left, 5), firstWords(right, 5)
+	lw, ld, lg := claimWords(left)
+	rw, rd, rg := claimWords(right)
+	f.window = append(lw, rw...)
+	f.growth = lg || rg || f.sign != 0
+	if f.sign == 0 {
+		switch {
+		case ld != 0 && (rd == 0 || rd == ld):
+			f.sign = ld
+		case rd != 0 && ld == 0:
+			f.sign = rd
+		}
+	}
+	f.period = periodOf(left + " " + right)
 }
 
 func periodOf(text string) string {
@@ -539,17 +562,7 @@ func collectChartFacts(path string, chart, data map[string]any, cs *claimSlide) 
 			cs.series = append(cs.series, w...)
 		}
 	}
-	var years []float64
-	if cats, ok := data["categories"].([]any); ok {
-		for _, c := range cats {
-			n, err := strconv.Atoi(strings.TrimSpace(scalarText(c)))
-			if err != nil || n < 1900 || n > 2200 {
-				years = nil
-				break
-			}
-			years = append(years, float64(n))
-		}
-	}
+	years := chartYears(data)
 	list, _ := data["series"].([]any)
 	for si, e := range list {
 		s, ok := e.(map[string]any)
@@ -572,36 +585,74 @@ func collectChartFacts(path string, chart, data map[string]any, cs *claimSlide) 
 		add := func(f claimFigure, derived bool, desc string) {
 			cs.facts = append(cs.facts, claimFact{claimFigure: f, label: nw, path: fpath, derived: derived, what: desc})
 		}
-		for _, v := range vals {
-			add(claimFigure{value: v, decimals: decimalsOf(v), unit: unitAny}, false, fmt.Sprintf("%s value %g", what, v))
-			if scale > 0 {
-				add(claimFigure{value: v * scale, decimals: decimalsOf(v) - int(math.Log10(scale)), unit: unitMoney}, false, fmt.Sprintf("%s value %g", what, v))
-			}
+		addSeriesValueFacts(vals, scale, what, add)
+		addSeriesChangeFacts(vals, scale, what, add)
+		addSeriesCAGRFact(vals, years, what, add)
+	}
+}
+
+// chartYears reads the chart's categories as years; nil unless all are.
+func chartYears(data map[string]any) []float64 {
+	var years []float64
+	cats, ok := data["categories"].([]any)
+	if !ok {
+		return nil
+	}
+	for _, c := range cats {
+		n, err := strconv.Atoi(strings.TrimSpace(scalarText(c)))
+		if err != nil || n < 1900 || n > 2200 {
+			return nil
 		}
-		for i := 0; i < len(vals); i++ {
-			for j := i + 1; j < len(vals); j++ {
-				if vals[i] != 0 {
-					ch := (vals[j] - vals[i]) / math.Abs(vals[i]) * 100
-					add(claimFigure{value: ch, decimals: 1, unit: unitPct, sign: sgn(ch), growth: true}, true,
-						fmt.Sprintf("%s changes %+.1f%% from %g to %g", what, ch, vals[i], vals[j]))
-					add(claimFigure{value: vals[j] / vals[i], decimals: 1, unit: unitMult, growth: true}, true,
-						fmt.Sprintf("%s is %.1fx from %g to %g", what, vals[j]/vals[i], vals[i], vals[j]))
-				}
-				d := vals[j] - vals[i]
-				add(claimFigure{value: d, decimals: decimalsOf(d), unit: unitPP, sign: sgn(d), growth: true}, true,
-					fmt.Sprintf("%s changes %+g from %g to %g", what, d, vals[i], vals[j]))
-				if scale > 0 {
-					add(claimFigure{value: d * scale, decimals: decimalsOf(d) - int(math.Log10(scale)), unit: unitMoney, sign: sgn(d), growth: true}, true,
-						fmt.Sprintf("%s changes %+g from %g to %g", what, d, vals[i], vals[j]))
-				}
-			}
-		}
-		if n := len(vals); len(years) == n && n >= 3 && vals[0] > 0 && vals[n-1] > 0 && years[n-1] > years[0] {
-			cagr := (math.Pow(vals[n-1]/vals[0], 1/(years[n-1]-years[0])) - 1) * 100
-			add(claimFigure{value: cagr, decimals: 1, unit: unitPct, sign: sgn(cagr), growth: true}, true,
-				fmt.Sprintf("%s compounds at %.1f%% a year", what, cagr))
+		years = append(years, float64(n))
+	}
+	return years
+}
+
+type claimAdder func(f claimFigure, derived bool, desc string)
+
+// addSeriesValueFacts adds each plotted value, plain and scaled to money.
+func addSeriesValueFacts(vals []float64, scale float64, what string, add claimAdder) {
+	for _, v := range vals {
+		add(claimFigure{value: v, decimals: decimalsOf(v), unit: unitAny}, false, fmt.Sprintf("%s value %g", what, v))
+		if scale > 0 {
+			add(claimFigure{value: v * scale, decimals: decimalsOf(v) - int(math.Log10(scale)), unit: unitMoney}, false, fmt.Sprintf("%s value %g", what, v))
 		}
 	}
+}
+
+// addSeriesChangeFacts adds the change, multiple and difference between
+// every pair of points.
+func addSeriesChangeFacts(vals []float64, scale float64, what string, add claimAdder) {
+	for i := 0; i < len(vals); i++ {
+		for j := i + 1; j < len(vals); j++ {
+			if vals[i] != 0 {
+				ch := (vals[j] - vals[i]) / math.Abs(vals[i]) * 100
+				add(claimFigure{value: ch, decimals: 1, unit: unitPct, sign: sgn(ch), growth: true}, true,
+					fmt.Sprintf("%s changes %+.1f%% from %g to %g", what, ch, vals[i], vals[j]))
+				add(claimFigure{value: vals[j] / vals[i], decimals: 1, unit: unitMult, growth: true}, true,
+					fmt.Sprintf("%s is %.1fx from %g to %g", what, vals[j]/vals[i], vals[i], vals[j]))
+			}
+			d := vals[j] - vals[i]
+			add(claimFigure{value: d, decimals: decimalsOf(d), unit: unitPP, sign: sgn(d), growth: true}, true,
+				fmt.Sprintf("%s changes %+g from %g to %g", what, d, vals[i], vals[j]))
+			if scale > 0 {
+				add(claimFigure{value: d * scale, decimals: decimalsOf(d) - int(math.Log10(scale)), unit: unitMoney, sign: sgn(d), growth: true}, true,
+					fmt.Sprintf("%s changes %+g from %g to %g", what, d, vals[i], vals[j]))
+			}
+		}
+	}
+}
+
+// addSeriesCAGRFact adds the compound annual growth when the categories are
+// years.
+func addSeriesCAGRFact(vals, years []float64, what string, add claimAdder) {
+	n := len(vals)
+	if len(years) != n || n < 3 || vals[0] <= 0 || vals[n-1] <= 0 || years[n-1] <= years[0] {
+		return
+	}
+	cagr := (math.Pow(vals[n-1]/vals[0], 1/(years[n-1]-years[0])) - 1) * 100
+	add(claimFigure{value: cagr, decimals: 1, unit: unitPct, sign: sgn(cagr), growth: true}, true,
+		fmt.Sprintf("%s compounds at %.1f%% a year", what, cagr))
 }
 
 type claimRef struct {
@@ -665,14 +716,8 @@ func claimVerdict(c claimRef, ci int, claims []claimRef, slides []*claimSlide) (
 		}
 	}
 	// 2. a labelled figure on the slide that the claim names, with another number.
-	for _, f := range c.cs.facts {
-		if f.derived || f.unit == unitAny || f.unit != c.fig.unit || f.growth != c.fig.growth {
-			continue
-		}
-		if claimCovered(f.label, c.fig.window) && periodCompatible(c.fig.period, f.period, false) {
-			return fmt.Sprintf("the text says %s, but %s on this slide shows %s: align the two figures", c.fig.text, f.what, f.text),
-				map[string]any{"scope": "slide", "evidence_path": c.cs.path + "." + f.path, "evidence": f.what, "evidence_value": f.text}
-		}
+	if msg, d := slideLabelVerdict(c); msg != "" {
+		return msg, d
 	}
 	// 3. a change the claim states about a chart the slide draws.
 	if c.fig.growth && c.cs.nSer > 0 && claimNamesChart(c, c.cs) {
@@ -693,6 +738,27 @@ func claimVerdict(c claimRef, ci int, claims []claimRef, slides []*claimSlide) (
 		return fmt.Sprintf("the text says %s, but %s on %s shows %s: align the two figures", c.fig.text, f.what, f.cs.path, f.text),
 			map[string]any{"scope": "deck", "evidence_path": f.cs.path + "." + f.path, "evidence": f.what, "evidence_value": f.text}
 	}
+	return repeatedClaimVerdict(c, ci, claims)
+}
+
+// slideLabelVerdict finds a labelled figure on the claim's own slide that the
+// claim names but states differently.
+func slideLabelVerdict(c claimRef) (string, map[string]any) {
+	for _, f := range c.cs.facts {
+		if f.derived || f.unit == unitAny || f.unit != c.fig.unit || f.growth != c.fig.growth {
+			continue
+		}
+		if claimCovered(f.label, c.fig.window) && periodCompatible(c.fig.period, f.period, false) {
+			return fmt.Sprintf("the text says %s, but %s on this slide shows %s: align the two figures", c.fig.text, f.what, f.text),
+				map[string]any{"scope": "slide", "evidence_path": c.cs.path + "." + f.path, "evidence": f.what, "evidence_value": f.text}
+		}
+	}
+	return "", nil
+}
+
+// repeatedClaimVerdict compares the claim with an earlier claim of the same
+// kind on another slide.
+func repeatedClaimVerdict(c claimRef, ci int, claims []claimRef) (string, map[string]any) {
 	for oi, o := range claims {
 		if oi >= ci || o.slide == c.slide || o.fig.unit != c.fig.unit || o.fig.growth != c.fig.growth || o.fig.period != c.fig.period {
 			continue

@@ -1124,39 +1124,15 @@ func resolveCalloutCategories(annotations []Annotation, categories []string) err
 	for i := range annotations {
 		ann := &annotations[i]
 		if (ann.Kind == AnnotationReferenceBand && ann.Axis == "x") || ann.Kind == AnnotationBracket {
-			for key, name := range map[string]string{"from": ann.FromCategory, "to": ann.ToCategory} {
-				if name == "" {
-					continue
-				}
-				if _, ok := bandCategoryIndex(name, 0, categories); !ok {
-					return &ValidationError{
-						Field:   fmt.Sprintf("data.annotations[%d].%s", i, key),
-						Code:    ErrCodeInvalidValue,
-						Message: fmt.Sprintf("%s %s %q matches no category; use a category name as listed in data.categories or its 0-based index", ann.Kind, key, name),
-						Value:   name,
-					}
-				}
+			if err := checkRangeCategories(i, ann, categories); err != nil {
+				return err
 			}
 			continue
 		}
 		if (ann.Kind != AnnotationCallout && ann.Kind != AnnotationMarker) || ann.XCategory == "" {
 			continue
 		}
-		idx := -1
-		for k, c := range categories {
-			if c == ann.XCategory {
-				idx = k
-				break
-			}
-		}
-		if idx < 0 {
-			for k, c := range categories {
-				if strings.EqualFold(strings.TrimSpace(c), strings.TrimSpace(ann.XCategory)) {
-					idx = k
-					break
-				}
-			}
-		}
+		idx := calloutCategoryIndex(ann.XCategory, categories)
 		if idx < 0 {
 			return &ValidationError{
 				Field:   fmt.Sprintf("data.annotations[%d].x", i),
@@ -1168,6 +1144,41 @@ func resolveCalloutCategories(annotations []Annotation, categories []string) err
 		ann.X = float64(idx)
 	}
 	return nil
+}
+
+// checkRangeCategories validates the from/to category names of a band or
+// bracket annotation.
+func checkRangeCategories(i int, ann *Annotation, categories []string) error {
+	for key, name := range map[string]string{"from": ann.FromCategory, "to": ann.ToCategory} {
+		if name == "" {
+			continue
+		}
+		if _, ok := bandCategoryIndex(name, 0, categories); !ok {
+			return &ValidationError{
+				Field:   fmt.Sprintf("data.annotations[%d].%s", i, key),
+				Code:    ErrCodeInvalidValue,
+				Message: fmt.Sprintf("%s %s %q matches no category; use a category name as listed in data.categories or its 0-based index", ann.Kind, key, name),
+				Value:   name,
+			}
+		}
+	}
+	return nil
+}
+
+// calloutCategoryIndex is the index of the named category (exact match first,
+// then ignoring case and surrounding space), or -1.
+func calloutCategoryIndex(name string, categories []string) int {
+	for k, c := range categories {
+		if c == name {
+			return k
+		}
+	}
+	for k, c := range categories {
+		if strings.EqualFold(strings.TrimSpace(c), strings.TrimSpace(name)) {
+			return k
+		}
+	}
+	return -1
 }
 
 // extractDataLabels extracts data label configuration from the data map.
