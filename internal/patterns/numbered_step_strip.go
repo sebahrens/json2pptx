@@ -1623,7 +1623,7 @@ func buildNumberedStepStackedBody(label string, labelSize float64, body string, 
 
 func buildNumberedStepRecommendedBody(label string, labelSize float64, body string, bodySize float64, ink string) json.RawMessage {
 	paras := []textPara{
-		{Content: "RECOMMENDED", Size: sizeBadgePt, Bold: true, Color: ink, Align: "l"},
+		{Content: "RECOMMENDED", Size: math.Max(sizeBadgePt, bodySize), Bold: true, Color: ink, Align: "l"},
 		{Content: label, Size: labelSize, Bold: true, Color: ink, Align: "l"},
 	}
 	if body != "" {
