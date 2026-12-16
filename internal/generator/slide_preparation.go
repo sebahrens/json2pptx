@@ -189,6 +189,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		warnings = ctx.populateTextInSlide(slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex, input.slideSpec.Eyebrow)
 	}
 	warnings = append(warnings, coverWarnings...)
+	ctx.stepCoverSubtitle(slide, input.slideSpec, layoutData)
 	warnings = append(warnings, ctx.planCover(slide, input.slideSpec, input.slideNum, input.slideIndex)...)
 	// Contrast findings must describe visible output, not template prompts that
 	// the final cleanup removes. Preserve mapped shapes and native utility text.

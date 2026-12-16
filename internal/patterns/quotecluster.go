@@ -429,12 +429,9 @@ const (
 	// quotes: no rule line, the margins and the band at these values.
 	quoteClusterDenseMarginPt  = 3.0
 	quoteClusterDenseBandGapPt = 6.0
-	// quoteClusterOpenRowGapPt joins a quote and its attribution, and
-	// quoteClusterOpenPanelLapPt is how far the highlighted attribution's
-	// tint laps over its quote's: the panel is two cells and must read as
-	// one, without a seam where they meet.
-	quoteClusterOpenRowGapPt   = 0.01
-	quoteClusterOpenPanelLapPt = 0.5
+	// quoteClusterOpenRowGapPt is the grid's row gap: the quote and its
+	// attribution are one cell, so only the bands separate rows.
+	quoteClusterOpenRowGapPt = 0.01
 )
 
 // quoteClusterOpenScale is one type setting of the open cluster.
@@ -515,13 +512,12 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 	totalRows := (len(v.Quotes) + columns - 1) / columns
 	var rows []jsonschema.GridRowInput
 	for r := 0; r < totalRows; r++ {
-		quotes := make([]*jsonschema.GridCellInput, columns)
-		attrs := make([]*jsonschema.GridCellInput, columns)
-		quoteH, attrH := 0.0, 0.0
+		cells := make([]*jsonschema.GridCellInput, columns)
+		rowH := 0.0
 		for c := 0; c < columns; c++ {
 			idx := r*columns + c
 			if idx >= len(v.Quotes) {
-				quotes[c], attrs[c] = buildQuoteClusterEmptyCell(), buildQuoteClusterEmptyCell()
+				cells[c] = buildQuoteClusterEmptyCell()
 				continue
 			}
 			qt := v.Quotes[idx]
@@ -531,21 +527,20 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 				fill = surface.fillJSON()
 				ink = readableTextOn(ctx, surface, "dk1")
 			}
-			quote := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
+			// The attribution is the last paragraphs of its quote's own cell,
+			// so it stands directly under the quote's last line however long
+			// the other quotes of the row run (go-slide-creator-7aa56): a
+			// separate attribution row sat at the tallest quote's foot and
+			// left a short quote's attribution floating below a gap.
+			quote := quoteClusterOpenQuoteText(ctx, qt, sc, accent, surface, ink, anyHighlight)
+			attr := quoteClusterOpenAttributionText(qt, sc, ink)
+			cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect", Fill: fill, Line: noLine,
-				Text: quoteClusterOpenQuoteText(ctx, qt, sc, accent, surface, ink, anyHighlight),
+				Text: quoteClusterJoinOpen(quote, attr),
 			}}
-			attr := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect", Fill: fill, Line: noLine,
-				Text: quoteClusterOpenAttributionText(qt, sc, ink),
-			}}
-			if qt.Highlight {
-				attr.BleedTop = quoteClusterOpenPanelLapPt
-			}
-			applyCellOverride(quote, cellOverrides, idx, accent, "left", 3)
-			quoteH = math.Max(quoteH, rowTextNeedPt(fonts, quote.Shape.Text, colW))
-			attrH = math.Max(attrH, rowTextNeedPt(fonts, attr.Shape.Text, colW))
-			quotes[c], attrs[c] = quote, attr
+			applyCellOverride(cell, cellOverrides, idx, accent, "left", 3)
+			rowH = math.Max(rowH, rowTextNeedPt(fonts, cell.Shape.Text, colW))
+			cells[c] = cell
 		}
 
 		if r > 0 {
@@ -558,10 +553,7 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 				MinHeight: band, MaxHeight: band,
 			})
 		}
-		rows = append(rows,
-			jsonschema.GridRowInput{Cells: quotes, MaxHeight: math.Ceil(quoteH)},
-			jsonschema.GridRowInput{Cells: attrs, MaxHeight: math.Ceil(attrH)},
-		)
+		rows = append(rows, jsonschema.GridRowInput{Cells: cells, MaxHeight: math.Ceil(rowH)})
 	}
 	return &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(fmt.Sprintf(`%d`, columns)),
@@ -576,7 +568,7 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 // top-anchored so the marks of a row share a line. Every mark takes the
 // accent unless one quote is highlighted: then only that quote keeps it (on
 // its accent tint panel) and the other marks go neutral.
-func quoteClusterOpenQuoteText(ctx ExpandContext, qt QuoteClusterItem, sc quoteClusterOpenScale, accent string, surface fillTone, ink string, anyHighlight bool) json.RawMessage {
+func quoteClusterOpenQuoteText(ctx ExpandContext, qt QuoteClusterItem, sc quoteClusterOpenScale, accent string, surface fillTone, ink string, anyHighlight bool) textBox {
 	quote := qt.Text
 	if sc.mark <= 0 {
 		// No room for the mark's own line: the quotation marks move into
@@ -597,13 +589,26 @@ func quoteClusterOpenQuoteText(ctx ExpandContext, qt QuoteClusterItem, sc quoteC
 	if sc.mark <= 0 {
 		box.InsetTop, box.InsetBottom = ptr(quoteClusterDenseMarginPt), ptr(0.01)
 	}
-	return box.json()
+	return box
+}
+
+// quoteClusterJoinOpen is the quote's box with the attribution's paragraphs
+// appended: the quote's top inset and the attribution's bottom inset bound the
+// cell, and the quote's bottom inset becomes the space before the rule.
+func quoteClusterJoinOpen(quote, attr textBox) json.RawMessage {
+	paras := slices.Clone(quote.Paragraphs)
+	if gap := quote.InsetBottom; gap != nil && len(paras) > 0 {
+		paras[len(paras)-1].SpaceAfter += *gap
+	}
+	quote.Paragraphs = append(paras, attr.Paragraphs...)
+	quote.InsetBottom = attr.InsetBottom
+	return quote.json()
 }
 
 // quoteClusterOpenAttributionText is the rule and the attribution under it:
 // the bold name, then the title, on one line where they fit. The densest
 // setting has no rule line.
-func quoteClusterOpenAttributionText(qt QuoteClusterItem, sc quoteClusterOpenScale, ink string) json.RawMessage {
+func quoteClusterOpenAttributionText(qt QuoteClusterItem, sc quoteClusterOpenScale, ink string) textBox {
 	size := sc.attribution
 	attribution := "<b>" + qt.Name + "</b>"
 	if title := strings.TrimSpace(qt.Title); title != "" {
@@ -615,7 +620,7 @@ func quoteClusterOpenAttributionText(qt QuoteClusterItem, sc quoteClusterOpenSca
 		paras = append([]textPara{{Content: quoteClusterOpenRule, Size: size, Color: ink, Align: "l", SpaceAfter: quoteClusterOpenRuleGapPt}}, paras...)
 		bottom = quoteClusterOpenAttrBottomPt
 	}
-	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: ptr(0.01), InsetBottom: ptr(bottom)}.json()
+	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "t", InsetTop: ptr(0.01), InsetBottom: ptr(bottom)}
 }
 
 // Bubble style: a speech bubble holds the quote and its tail points at the
