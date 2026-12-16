@@ -18,12 +18,19 @@ import (
 // slide of a bindable kind, or a template that binds none, is left untouched
 // and the template is not even opened.
 func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions) {
+	bindSemanticKindLayoutsMoved(input, cr, opts)
+}
+
+// bindSemanticKindLayoutsMoved is bindSemanticKindLayouts that also returns the
+// slides the default native binder moved (0-based index to the layout each was
+// on), so a render the move makes fail can put them back.
+func bindSemanticKindLayoutsMoved(input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions) map[int]string {
 	if input == nil || cr == nil || cr.IR == nil || !(hasBindableKind(cr.IR) || hasNamedLayout(cr.IR) || len(cr.IR.LayoutMap) > 0 || len(cr.IR.Slides) >= semantic.LayoutBreadthMinSlides || hasDrawnInput(input) || hasCoverPicture(cr.IR, input)) {
-		return
+		return nil
 	}
 	path, cleanup, err := runnerTemplatePath(input.Template, opts)
 	if err != nil {
-		return // generation reports the missing template
+		return nil // generation reports the missing template
 	}
 	defer cleanup()
 	analysis, err := analyzeAndInstallFonts(path, opts.TemplateCache)
@@ -31,7 +38,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 		if err != nil {
 			slog.Debug("layout-native kinds skipped: template analysis failed", "err", err)
 		}
-		return
+		return nil
 	}
 	semantic.BindLayoutPages(cr, input, analysis, generator.ReportedMaxChars)
 	semantic.ApplyStoredLayoutMap(cr, path)
@@ -39,7 +46,17 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	semantic.BindKindLayoutsOn(cr, input, catalog, analysis)
 	semantic.BindNamedLayouts(cr, input, analysis)
 	semantic.BindCoverPictures(cr, input, analysis)
-	semantic.BindDefaultNativeLayouts(cr, input, analysis)
+	before := make([]string, len(input.Slides))
+	for i := range input.Slides {
+		before[i] = input.Slides[i].LayoutID
+	}
+	semantic.BindDefaultNativeLayoutsFit(cr, input, analysis, nativePageFit(input, analysis))
+	moved := map[int]string{}
+	for i := range input.Slides {
+		if input.Slides[i].LayoutID != before[i] {
+			moved[i] = before[i]
+		}
+	}
 	semantic.UnifyDeckGround(cr, input, analysis)
 	semantic.BindDarkStatements(cr, input, analysis)
 	semantic.BindCoverVariants(cr, input, analysis)
@@ -56,6 +73,7 @@ func bindSemanticKindLayouts(input *PresentationInput, cr *semantic.CompileResul
 	// the deck-level source default is applied to it here: a native table or
 	// chart cites meta.source like the drawn exhibit it stands in for.
 	applyDeckSourceDefault(input)
+	return moved
 }
 
 // hasCoverPicture reports a title or closing slide that carries a picture: it

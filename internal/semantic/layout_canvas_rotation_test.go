@@ -92,22 +92,45 @@ func TestBindDefaultNativeRotatesExhibitsOverLooks(t *testing.T) {
 	}
 }
 
-// A template whose own Blank + Title is a plain page and that paints no second
-// plain page is left alone; one that paints a second page rotates exhibits onto
-// it and keeps its own Blank + Title for text.
-func TestBindDefaultNativeKeepsOwnBlankTitleForText(t *testing.T) {
+// A template whose own Blank + Title is a plain page rotates its drawn slides
+// over the pages it paints besides: the banded title-only page and the text
+// page with a body of its own (the unused text box is dropped). Statements keep
+// the canvas, and a slide that no page fits stays on it.
+func TestBindDefaultNativeRotatesOverContentPages(t *testing.T) {
 	a := rotationFixture()
 	a.Layouts[0].Synthesized = false
-	res, in := drawnDeck([]SlideKind{KindPlainList, KindTable}, []VisualFamily{FamilyText, FamilyTable})
-	n := BindDefaultNativeLayouts(res, in, a)
-	if n != 1 || in.Slides[0].LayoutID != "blank-title" || in.Slides[1].LayoutID != "slideLayout3" {
-		t.Errorf("moved %d: layouts %q, %q; want text on its own Blank + Title and the table on the banded page",
-			n, in.Slides[0].LayoutID, in.Slides[1].LayoutID)
+	res, in := drawnDeck([]SlideKind{KindPlainList, KindTable, KindStat}, []VisualFamily{FamilyText, FamilyTable, FamilyKPI})
+	n := BindDefaultNativeLayoutsFit(res, in, a, nil)
+	got := []string{in.Slides[0].LayoutID, in.Slides[1].LayoutID, in.Slides[2].LayoutID}
+	if n != 3 || got[0] != "slideLayout3" || got[1] != "slideLayout8" || got[2] != "slideLayout3" {
+		t.Errorf("moved %d: layouts %q; want the list on the banded page, the table on the text page, the stat on the banded page (a statement never takes a text page)", n, got)
 	}
+	// The fit check keeps a slide off a page it does not fit.
+	res, in = drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
+	noText := func(_ int, lm *types.LayoutMetadata) bool { return lm.ID != "slideLayout8" }
+	if n := BindDefaultNativeLayoutsFit(res, in, a, noText); n != 1 || in.Slides[0].LayoutID != "slideLayout3" {
+		t.Errorf("moved %d to %q with the text page refused, want the banded page", n, in.Slides[0].LayoutID)
+	}
+	res, in = drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
+	none := func(int, *types.LayoutMetadata) bool { return false }
+	if n := BindDefaultNativeLayoutsFit(res, in, a, none); n != 0 || in.Slides[0].LayoutID != "blank-title" {
+		t.Errorf("moved %d to %q with every page refused, want it left on the canvas", n, in.Slides[0].LayoutID)
+	}
+	// A content page whose zone is smaller than the canvas's is no host.
+	small := rotationFixture()
+	small.Layouts[0].Synthesized = false
+	small.Layouts[7].Placeholders[1].Bounds = types.BoundingBox{X: 600 * emu, Y: 300 * emu, Width: 300 * emu, Height: 200 * emu}
+	if pages := contentRotationPages(small, &small.Layouts[0], nil); len(pages) != 0 {
+		t.Errorf("content pages with a short zone = %d, want none", len(pages))
+	}
+}
+
+// A template with one plain page of its own and no other is left alone.
+func TestBindDefaultNativeLeavesATemplateWithOnePlainPage(t *testing.T) {
 	one := rotationFixture()
 	one.Layouts[0].Synthesized = false
 	one.Layouts = []types.LayoutMetadata{one.Layouts[0], one.Layouts[1], one.Layouts[4]}
-	res, in = drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
+	res, in := drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
 	if n := BindDefaultNativeLayouts(res, in, one); n != 0 {
 		t.Errorf("moved %d slides on a template with one plain page", n)
 	}

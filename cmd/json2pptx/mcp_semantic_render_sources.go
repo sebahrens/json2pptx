@@ -3,6 +3,9 @@ package main
 import (
 	"context"
 	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -97,10 +100,29 @@ func (mc *mcpConfig) newSemanticAssetPrep(input *PresentationInput, baseDir stri
 // result with OK=false plus the runner's error (a caller that must tell a
 // cancelled context apart checks it); runRes is valid in both cases.
 func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions, prep *semanticAssetPrep, start time.Time) (semanticRenderResult, RenderResult, error) {
-	bindSemanticKindLayouts(input, cr, opts)
+	moved := bindSemanticKindLayoutsMoved(input, cr, opts)
 	opts.AllowedImagePaths = prep.allowed
 	opts.PreConvert = prep.preConvert(input)
 	runRes, cleanup, renderErr := RunPresentation(ctx, input, opts)
+	// A slide the default binder moved onto a page of the template that the
+	// generator then refuses (text below the readable floor in the smaller
+	// zone) goes back to the page it was on: the move may never make a deck
+	// worse. Each retry restores the slides the refusal names.
+	for try := 0; try < len(moved) && renderErr != nil; try++ {
+		back := false
+		for _, i := range refusedSlides(renderErr) {
+			if prev, ok := moved[i]; ok {
+				input.Slides[i].LayoutID = prev
+				delete(moved, i)
+				back = true
+			}
+		}
+		if !back {
+			break
+		}
+		cleanup()
+		runRes, cleanup, renderErr = RunPresentation(ctx, input, opts)
+	}
 	defer cleanup()
 	if renderErr != nil {
 		return buildSemanticRunFailure(input, cr, runRes, renderErr, prep.semanticDiagnostics(cr)...), runRes, renderErr
@@ -108,6 +130,36 @@ func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *seman
 	res := buildSemanticRenderSuccess(input, cr, runRes, start)
 	res.Warnings = append(res.Warnings, prep.warnings...)
 	return res, runRes, nil
+}
+
+// refusedSlideRe finds the slide a refusal names ("slide 10 (layout ...", "slide
+// 11: ...") and refusedPathRe the one a located path names ("/slides/9/...").
+var (
+	refusedSlideRe = regexp.MustCompile(`\bslide (\d+)\b`)
+	refusedPathRe  = regexp.MustCompile(`/slides/(\d+)\b`)
+)
+
+// refusedSlides are the 0-based indices of the slides a failed run's error
+// names, in order and without repeats.
+func refusedSlides(err error) []int {
+	var out []int
+	add := func(i int) {
+		if i >= 0 && !slices.Contains(out, i) {
+			out = append(out, i)
+		}
+	}
+	msg := err.Error()
+	for _, m := range refusedSlideRe.FindAllStringSubmatch(msg, -1) {
+		if n, e := strconv.Atoi(m[1]); e == nil {
+			add(n - 1)
+		}
+	}
+	for _, m := range refusedPathRe.FindAllStringSubmatch(msg, -1) {
+		if n, e := strconv.Atoi(m[1]); e == nil {
+			add(n)
+		}
+	}
+	return out
 }
 
 // preConvert is the RunPresentation PreConvert hook: it runs at the point the
