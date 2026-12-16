@@ -4,6 +4,7 @@
   paired.py plan    --base <ref> --head <ref> [options]     the run matrix; builds and runs nothing (dry run)
   paired.py run     --base <ref> --head <ref> --agent-cmd '<cmd>' [options]
   paired.py report  --results <paired-results.jsonl> [--judge-repeats]
+  paired.py frozen  --spec <deck.yaml|json> --base-bin <binary> --head-bin <binary> [options]   no agent, no cost
 
 Standard library only. See README.md ("Paired runs") for the exact command and for what each field means.
 
@@ -20,7 +21,7 @@ delta and an exact two-sided sign test, overall and split by brief type and by t
 (spread of one build's cells over repeats) and judge repeats (spread of one deck's judge scores) are reported
 separately, so a judge's noise is never read as authoring variance.
 """
-import argparse, json, math, os, random, shlex, shutil, statistics, subprocess, sys, time
+import argparse, hashlib, json, math, os, random, shlex, shutil, statistics, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -444,6 +445,145 @@ def cmd_report(args):
     return 0
 
 
+# ---------------------------------------------------------------- frozen-spec render comparison
+
+def _slide_of(path):
+    """0-based slide index from a diagnostic path such as /slides/3/..., else None (a deck-level finding)."""
+    parts = (path or "").split("/")
+    if len(parts) > 2 and parts[1] == "slides" and parts[2].isdigit():
+        return int(parts[2])
+    return None
+
+
+def _pdf_slide_hashes(pptx, workdir):
+    """sha1 of each slide's rendered PNG (soffice, then pdftoppm); None when the tools are missing or fail."""
+    if not (shutil.which("soffice") and shutil.which("pdftoppm")):
+        return None
+    os.makedirs(workdir, exist_ok=True)
+    prof = "file://" + os.path.abspath(os.path.join(workdir, "lo-profile"))
+    try:
+        subprocess.run(["soffice", "-env:UserInstallation=" + prof, "--headless", "--convert-to", "pdf", "--outdir", workdir, pptx],
+                       check=True, capture_output=True, timeout=300)
+        pdf = os.path.join(workdir, os.path.splitext(os.path.basename(pptx))[0] + ".pdf")
+        subprocess.run(["pdftoppm", "-r", "50", "-png", pdf, os.path.join(workdir, "s")], check=True, capture_output=True, timeout=300)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    pngs = sorted((f for f in os.listdir(workdir) if f.startswith("s-") and f.endswith(".png")),
+                  key=lambda f: int(f[2:-4]))
+    return [hashlib.sha1(open(os.path.join(workdir, f), "rb").read()).hexdigest() for f in pngs]
+
+
+def render_frozen(binary, spec, outdir, template=None, templates_dir=None, images=False):
+    """Render one saved spec with one binary; returns per-slide findings, layout, fill, min pt and image hash."""
+    os.makedirs(outdir, exist_ok=True)
+    pptx = os.path.join(outdir, "deck.pptx")
+    cmd = [binary, "semantic", "render", spec, "--out", pptx, "--no-manifest"]
+    if template:
+        cmd += ["--template", template]
+    if templates_dir:
+        cmd += ["--templates-dir", templates_dir]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    out = proc.stdout
+    try:
+        env = json.loads(out[out.index("{"):])
+    except ValueError:
+        env = None
+    if env is None or not os.path.exists(pptx):
+        return {"ok": False, "error": (proc.stderr or out)[-400:].strip(), "slides": []}
+    findings = {}
+    deck_level = []
+    for d in env.get("diagnostics", []):
+        si = _slide_of(d.get("path"))
+        (deck_level if si is None else findings.setdefault(si, [])).append(d.get("code"))
+    layouts = {}
+    for entry in env.get("layouts", []):
+        head, _, rest = str(entry).partition(" ")
+        if head.isdigit():
+            layouts[int(head) - 1] = rest.partition(":")[2].split("(")[0].strip().replace("drawn on ", "", 1) or rest
+    stats = []
+    try:
+        M.pptx_metrics(pptx, None, per_slide=stats)
+    except Exception:  # an unreadable deck still compares on findings
+        stats = []
+    by_index = {s["index"]: s for s in stats}
+    hashes = _pdf_slide_hashes(pptx, os.path.join(outdir, "img")) if images else None
+    slides = []
+    for i in range(env.get("slide_count") or 0):
+        st = by_index.get(i, {})
+        slides.append({"index": i, "findings": sorted(findings.get(i, [])), "layout": layouts.get(i),
+                       "fill": st.get("fill"), "min_pt": st.get("min_pt"),
+                       "image": hashes[i] if hashes and i < len(hashes) else None})
+    return {"ok": True, "slides": slides, "deck_findings": sorted(deck_level),
+            "deterministic_ready": env.get("deterministic_ready"), "content_hash": env.get("content_hash")}
+
+
+def _delta(a, b):
+    return None if a is None or b is None else round(b - a, 3)
+
+
+def compare_frozen(base, head):
+    """Per-slide head-versus-base differences for two render_frozen results."""
+    rows = []
+    for i in range(max(len(base["slides"]), len(head["slides"]))):
+        a = base["slides"][i] if i < len(base["slides"]) else None
+        b = head["slides"][i] if i < len(head["slides"]) else None
+        if a is None or b is None:
+            rows.append({"index": i, "missing": "base" if a is None else "head"})
+            continue
+        row = {"index": i,
+               "findings_added": sorted(set(b["findings"]) - set(a["findings"])),
+               "findings_removed": sorted(set(a["findings"]) - set(b["findings"])),
+               "layout": [a["layout"], b["layout"]] if a["layout"] != b["layout"] else None,
+               "fill_delta": _delta(a["fill"], b["fill"]), "min_pt_delta": _delta(a["min_pt"], b["min_pt"]),
+               "image_changed": None if a["image"] is None or b["image"] is None else a["image"] != b["image"]}
+        row["changed"] = bool(row["findings_added"] or row["findings_removed"] or row["layout"] or row["fill_delta"]
+                              or row["min_pt_delta"] or row["image_changed"])
+        rows.append(row)
+    return {"slides": rows, "changed_slides": [r["index"] for r in rows if r.get("changed") or r.get("missing")],
+            "deck_findings_added": sorted(set(head["deck_findings"]) - set(base["deck_findings"])),
+            "deck_findings_removed": sorted(set(base["deck_findings"]) - set(head["deck_findings"])),
+            "identical_content": base.get("content_hash") is not None and base.get("content_hash") == head.get("content_hash")}
+
+
+def format_frozen(cmp_):
+    lines = ["frozen-spec comparison (head vs base): %d slide(s) differ%s" % (
+        len(cmp_["changed_slides"]), "; content hash identical" if cmp_["identical_content"] else "")]
+    for r in cmp_["slides"]:
+        if r.get("missing"):
+            lines.append("  slide %d: missing in %s" % (r["index"] + 1, r["missing"]))
+        elif r["changed"]:
+            bits = []
+            if r["layout"]:
+                bits.append("layout %s -> %s" % tuple(r["layout"]))
+            if r["findings_added"]:
+                bits.append("+findings " + ",".join(r["findings_added"]))
+            if r["findings_removed"]:
+                bits.append("-findings " + ",".join(r["findings_removed"]))
+            if r["fill_delta"]:
+                bits.append("fill %+.3f" % r["fill_delta"])
+            if r["min_pt_delta"]:
+                bits.append("min pt %+.1f" % r["min_pt_delta"])
+            if r["image_changed"]:
+                bits.append("image differs")
+            lines.append("  slide %d: %s" % (r["index"] + 1, "; ".join(bits)))
+    for key, sign in (("deck_findings_added", "+"), ("deck_findings_removed", "-")):
+        if cmp_[key]:
+            lines.append("  deck %sfindings %s" % (sign, ",".join(cmp_[key])))
+    return "\n".join(lines)
+
+
+def cmd_frozen(args):
+    results = {}
+    for name, binary in (("base", args.base_bin), ("head", args.head_bin)):
+        results[name] = render_frozen(binary, args.spec, os.path.join(args.out, name), args.template, args.templates_dir, args.images)
+        if not results[name]["ok"]:
+            print("%s render failed: %s" % (name, results[name]["error"]), file=sys.stderr)
+            return 1
+    cmp_ = compare_frozen(results["base"], results["head"])
+    print(json.dumps(cmp_, indent=1) if args.json else format_frozen(cmp_))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -464,6 +604,16 @@ def main(argv=None):
     q.add_argument("--results", required=True)
     q.add_argument("--json", action="store_true")
     q.set_defaults(fn=cmd_report)
+    f = sub.add_parser("frozen", help="render one saved spec with a base and a head binary; per-slide diffs (no agent)")
+    f.add_argument("--spec", required=True)
+    f.add_argument("--base-bin", required=True)
+    f.add_argument("--head-bin", required=True)
+    f.add_argument("--template")
+    f.add_argument("--templates-dir")
+    f.add_argument("--out", default="frozen-out")
+    f.add_argument("--images", action="store_true", help="also hash each rendered slide image (needs soffice and pdftoppm)")
+    f.add_argument("--json", action="store_true")
+    f.set_defaults(fn=cmd_frozen)
     args = ap.parse_args(argv)
     return args.fn(args)
 

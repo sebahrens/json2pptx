@@ -27,7 +27,8 @@ func TestResolveCanvasFullBleedShape(t *testing.T) {
 		{"dims unknown keeps bg", rect(dark, w, h, ""), 0, 0, BackgroundSolid, "bg1"},
 		{"partial rect ignored", rect(dark, w/2, h, ""), w, h, BackgroundSolid, "bg1"},
 		{"placeholder ignored", rect(dark, w, h, `<p:ph type="body"/>`), w, h, BackgroundSolid, "bg1"},
-		{"alpha is unknown", rect(`<a:solidFill><a:srgbClr val="101820"><a:alpha val="50000"/></a:srgbClr></a:solidFill>`, w, h, ""), w, h, BackgroundUnknown, ""},
+		{"alpha over plain page is solid", rect(`<a:solidFill><a:srgbClr val="101820"><a:alpha val="50000"/></a:srgbClr></a:solidFill>`, w, h, ""), w, h, BackgroundSolid, "#101820"},
+		{"zero alpha is unknown", rect(`<a:solidFill><a:srgbClr val="101820"><a:alpha val="0"/></a:srgbClr></a:solidFill>`, w, h, ""), w, h, BackgroundUnknown, ""},
 		{"gradient is unknown", rect(`<a:gradFill/>`, w, h, ""), w, h, BackgroundUnknown, ""},
 		{"picture fill is unknown", rect(`<a:blipFill/>`, w, h, ""), w, h, BackgroundUnknown, ""},
 	}
@@ -38,5 +39,18 @@ func TestResolveCanvasFullBleedShape(t *testing.T) {
 				t.Errorf("got kind=%v ref=%q, want kind=%v ref=%q", got.Kind, got.Ref, tc.kind, tc.ref)
 			}
 		})
+	}
+}
+
+func TestTranslucentCanvasNeedsPlainGround(t *testing.T) {
+	const w, h = 12192000, 6858000
+	shape := `<p:sp><p:nvSpPr><p:cNvPr id="2" name="r"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="6858000"/></a:xfrm><a:prstGeom prst="rect"/><a:solidFill><a:schemeClr val="accent1"><a:alpha val="10000"/></a:schemeClr></a:solidFill></p:spPr></p:sp>`
+	dark := []byte(`<p:sldLayout xmlns:a="a" xmlns:p="p"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="101820"/></a:solidFill></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr/><p:grpSpPr/>` + shape + `</p:spTree></p:cSld></p:sldLayout>`)
+	if got := ResolveCanvas(dark, nil, w, h); got.Kind != BackgroundUnknown {
+		t.Errorf("tint over a dark page: kind=%v, want unknown", got.Kind)
+	}
+	got := ResolveCanvas(canvasLayout(shape), nil, w, h)
+	if got.Kind != BackgroundSolid || got.Ref != "accent1" || !got.Mods.HasAlpha {
+		t.Errorf("tint over bg1: %+v, want solid accent1 with alpha", got)
 	}
 }
