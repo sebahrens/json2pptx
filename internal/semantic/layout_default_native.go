@@ -330,8 +330,9 @@ const (
 // in both directions. Pages that look and place their title as one already in
 // looks are left out. Once one page qualifies, further pages that read as
 // another page (visiblyDistinctPage) and keep at least contentRotationAltMinPct
-// of its zone follow, so a deck can alternate between them (a rail title and a
-// top title, a corner block and a plain page). The unused text box is dropped
+// of its zone follow, so a deck can alternate between them (a corner block and
+// a plain page). Every page keeps the lead's title geometry (sameTitleGeometry):
+// the title of the deck's content slides never jumps. The unused text box is dropped
 // when the slide is built.
 func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, looks []*types.LayoutMetadata) []*types.LayoutMetadata {
 	lz := gridgeom.ContentZoneFromLayout(lead, analysis.SlideWidth, analysis.SlideHeight)
@@ -345,7 +346,7 @@ func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMe
 	same := func(lm *types.LayoutMetadata) bool { return groundKey(lm) == groundKey(lead) }
 	var out []*types.LayoutMetadata
 	for _, lm := range rankedCanvases(analysis, nativeCanvasCandidates(analysis, same)) {
-		if !rotationContentPage(lm, analysis, lz, contentRotationMinPct) || seen[pageSignature(lm)] {
+		if !rotationContentPage(lm, analysis, lz, contentRotationMinPct) || seen[pageSignature(lm)] || !sameTitleGeometry(lead, lm) {
 			continue
 		}
 		seen[pageSignature(lm)] = true
@@ -357,7 +358,7 @@ func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMe
 	first := gridgeom.ContentZoneFromLayout(out[0], analysis.SlideWidth, analysis.SlideHeight)
 	prior := slices.Concat([]*types.LayoutMetadata{lead}, looks, out)
 	for _, lm := range rankedCanvases(analysis, canvasCandidates(analysis, same, true)) {
-		if !rotationContentPage(lm, analysis, first, contentRotationAltMinPct) || slices.ContainsFunc(prior, func(o *types.LayoutMetadata) bool { return !visiblyDistinctPage(lm, o) }) {
+		if !rotationContentPage(lm, analysis, first, contentRotationAltMinPct) || !sameTitleGeometry(lead, lm) || slices.ContainsFunc(prior, func(o *types.LayoutMetadata) bool { return !visiblyDistinctPage(lm, o) }) {
 			continue
 		}
 		prior = append(prior, lm)
@@ -391,6 +392,19 @@ func visiblyDistinctPage(a, b *types.LayoutMetadata) bool {
 	const halfInch = 457200
 	ta, tb := pageTitleBox(a), pageTitleBox(b)
 	return absEMU(ta.X-tb.X) >= halfInch || absEMU(ta.Y-tb.Y) >= halfInch || absEMU(ta.Width-tb.Width)*4 >= max(ta.Width, tb.Width)
+}
+
+// sameTitleGeometry reports a page b whose title sits where a's does and holds
+// at least what a's holds: a corner within a quarter inch, and a box no narrower
+// or shorter than a tenth under a's. The content slides of a deck keep one title
+// position (a title that jumps from a rail to the top of the page reads as an
+// error) and the title budget shown for the canvas stays true on the page the
+// slide moves to (a narrower or shorter box wraps a title the canvas holds).
+func sameTitleGeometry(a, b *types.LayoutMetadata) bool {
+	const quarterInch = 228600
+	ta, tb := pageTitleBox(a), pageTitleBox(b)
+	return absEMU(ta.X-tb.X) <= quarterInch && absEMU(ta.Y-tb.Y) <= quarterInch &&
+		tb.Width*100 >= ta.Width*98 && tb.Height*100 >= ta.Height*98
 }
 
 func pageTitleBox(lm *types.LayoutMetadata) types.BoundingBox {
