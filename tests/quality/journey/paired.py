@@ -5,6 +5,7 @@
   paired.py run     --base <ref> --head <ref> --agent-cmd '<cmd>' [options]
   paired.py report  --results <paired-results.jsonl> [--judge-repeats]
   paired.py frozen  --spec <deck.yaml|json> --base-bin <binary> --head-bin <binary> [options]   no agent, no cost
+  paired.py frozen-run --run-dir <out>/head --base-bin <binary> --head-bin <binary> [options]    every spec of a run
 
 Standard library only. See README.md ("Paired runs") for the exact command and for what each field means.
 
@@ -21,7 +22,7 @@ delta and an exact two-sided sign test, overall and split by brief type and by t
 (spread of one build's cells over repeats) and judge repeats (spread of one deck's judge scores) are reported
 separately, so a judge's noise is never read as authoring variance.
 """
-import argparse, hashlib, json, math, os, random, shlex, shutil, statistics, subprocess, sys, time
+import argparse, collections, concurrent.futures, hashlib, json, math, os, random, shlex, shutil, statistics, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -30,7 +31,8 @@ import metrics as M  # noqa: E402
 DEFAULT_MODEL = "haiku"
 # (field, True when higher is better). gate_pass is 1/0; judge_mean only exists when a judge ran.
 METRICS = [("kinds_count", True), ("exhibits_drawn", True), ("refusals", False), ("repairs", False),
-           ("fill", True), ("min_body_pt", True), ("gate_pass", True), ("judge_mean", True)]
+           ("fill", True), ("min_body_pt", True), ("layouts_per_deck", True), ("top_layout_share", False),
+           ("gate_pass", True), ("judge_mean", True)]
 BUILDS = ("base", "head")
 
 
@@ -162,7 +164,7 @@ def collect_row(rundir, cell, build, commit, model, judge_scores=None):
     spec = latest_spec(rundir)
     if spec is None:
         row.update(kinds_used=[], kinds_count=0, exhibits_drawn=None, exhibits_expected=None, fill=None,
-                   min_body_pt=None, no_spec=True)
+                   min_body_pt=None, layouts_per_deck=None, top_layout=None, top_layout_share=None, no_spec=True)
     else:
         ns = argparse.Namespace(persona=cell["persona"], spec=spec, pptx=find_pptx(rundir),
                                 memo=os.path.join(HERE, cell["memo"]) if cell.get("memo") else None, log=None)
@@ -170,7 +172,8 @@ def collect_row(rundir, cell, build, commit, model, judge_scores=None):
         share = m.get("empty_body_share")
         row.update(kinds_used=m["kinds_used"], kinds_count=m["kinds_count"], exhibits_drawn=m["exhibits_drawn"],
                    exhibits_expected=m["exhibits_expected"], fill=None if share is None else round(1 - share, 3),
-                   min_body_pt=m["min_body_pt"], slides=m["slides"],
+                   min_body_pt=m["min_body_pt"], slides=m["slides"], layouts_per_deck=m.get("layouts_per_deck"),
+                   top_layout=m.get("top_layout"), top_layout_share=m.get("top_layout_share"),
                    owners_dates_not_in_memo=m["fidelity"]["owners_dates_not_in_memo"])
     if judge_scores:
         row["judge_scores"] = judge_scores
@@ -194,14 +197,45 @@ def build_engine(repo, ref, dest):
     return dest, commit
 
 
-def prompt_for(cell, repo, sock, rundir, binary, model):
+ASSETS_DIR = os.path.join(HERE, "fixtures", "assets")
+
+
+def pack_files(manifest, cell):
+    """Source-pack files (absolute paths) for a cell. 'default' is the brief alone and has none; a pack lists
+    paths relative to this directory, with {persona} and {pair} filled in. A pack the manifest does not define is an error."""
+    defs = manifest.get("pack_files", {})
+    if cell["pack"] != "default" and cell["pack"] not in defs:
+        raise SystemExit("unknown source pack %r: define it under pack_files in the manifest" % cell["pack"])
+    return [os.path.join(HERE, f.format(persona=cell["persona"], pair=cell["pair"])) for f in defs.get(cell["pack"], [])]
+
+
+def stage_inputs(rundir, manifest, cell):
+    """Copy what the brief points at into the run directory: placeholder images to <J>/assets/ (so a brief naming
+    $J/assets/<file> never hits a missing image) and the cell's source-pack files to <J>/sources/. Returns the
+    staged source files."""
+    if os.path.isdir(ASSETS_DIR):
+        shutil.copytree(ASSETS_DIR, os.path.join(rundir, "assets"), dirs_exist_ok=True)
+    staged = []
+    for src in pack_files(manifest, cell):
+        dst = os.path.join(rundir, "sources", os.path.basename(src))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        staged.append(dst)
+    return staged
+
+
+def prompt_for(cell, repo, sock, rundir, binary, model, sources=()):
     brief = open(os.path.join(HERE, "BRIEF.md")).read()
     persona = open(M.find_persona(cell["persona"])).read()
-    return ("%s\n\n---\n\n%s\n\n---\nRun parameters: J=%s (work only in %s), BIN=%s, REPO=%s, template=%s, source pack=%s.\n"
+    pack = ("Source pack %s: besides the brief, read these files in full before authoring; they are source material, so "
+            "the brief's no-invention rule covers them too: %s." % (cell["pack"], ", ".join(sources))
+            if sources else "Source pack %s: the brief above is the only source." % cell["pack"])
+    return ("%s\n\n---\n\n%s\n\n---\nRun parameters: J=%s (work only in %s), BIN=%s, REPO=%s, template=%s.\n%s\n"
+            "Images the brief names under $J/assets/ are placeholders already in place.\n"
             "The MCP bridge is already running on %s (use mcpd.py call/list on that socket). Use the template named above "
             "wherever the brief names a template. Save every spec revision as spec-vN.json and the final one as "
             "final-spec.json in %s.\n"
-            % (brief, persona, rundir, rundir, binary, repo, cell["template"], cell["pack"], sock, rundir))
+            % (brief, persona, rundir, rundir, binary, repo, cell["template"], pack, sock, rundir))
 
 
 def run_cell(cell, build, binary, commit, args, run_root, repo):
@@ -217,9 +251,10 @@ def run_cell(cell, build, binary, commit, args, run_root, repo):
             if os.path.exists(sock):
                 break
             time.sleep(0.1)
+    sources = stage_inputs(rundir, load_manifest(getattr(args, "manifest", None)), cell)
     pf = os.path.join(rundir, "prompt.md")
     with open(pf, "w") as f:
-        f.write(prompt_for(cell, repo, sock, rundir, binary, args.model))
+        f.write(prompt_for(cell, repo, sock, rundir, binary, args.model, sources))
     cmd = args.agent_cmd.format(prompt_file=pf, J=rundir, BIN=binary, REPO=repo, template=cell["template"],
                                 model=args.model, sock=sock, templates_dir=args.templates_dir)
     try:
@@ -383,6 +418,61 @@ def spread(rows, metric, build):
     return round(statistics.mean(sds), 3) if sds else None
 
 
+def group_key(cell):
+    """A cell without its repeat suffix: the repeats of one authoring setup share it."""
+    return cell.rsplit("|r", 1)[0]
+
+
+def delta_spread(rows, metric):
+    """Authoring noise of the engine effect: sd of head - base over the repeats of one setup, averaged over setups
+    with >= 2 paired repeats. A mean delta smaller than this is inside what a single repeat can do by chance."""
+    groups = {}
+    for cell, d in paired_deltas(rows, metric):
+        groups.setdefault(group_key(cell), []).append(d)
+    sds = [statistics.stdev(g) for g in groups.values() if len(g) >= 2]
+    return round(statistics.mean(sds), 3) if sds else None
+
+
+def repeat_counts(rows):
+    """{cells (setups), with_repeats, max_repeats} over one build's rows."""
+    groups = {}
+    for r in rows:
+        if r["build"] == "base":
+            groups[group_key(r["cell"])] = groups.get(group_key(r["cell"]), 0) + 1
+    return {"setups": len(groups), "with_repeats": sum(1 for n in groups.values() if n >= 2), "max_repeats": max(groups.values(), default=0)}
+
+
+def without_pack(cell):
+    """cell key with the pack field removed (pair|type|template|pack|rN -> pair|type|template|rN), None for other shapes."""
+    parts = cell.split("|")
+    return "|".join(parts[:3] + parts[4:]) if len(parts) == 5 else None
+
+
+def pack_value_table(rows, metric):
+    """{(cell without pack, build): {pack: value}} for numeric values."""
+    out = {}
+    for r in rows:
+        k = without_pack(r["cell"])
+        v = r.get(metric)
+        if k and isinstance(v, (int, float)) and not isinstance(v, bool):
+            out.setdefault((k, r["build"]), {})[r.get("pack", "default")] = v
+    return out
+
+
+def pack_effects(rows, metric, pack, base_pack="default"):
+    """Source-pack effect per build: the same cell on the same build with `pack` minus with `base_pack`, as
+    [(cell, delta)] per build; and the interaction, (head - base) under `pack` minus (head - base) under `base_pack`."""
+    t = pack_value_table(rows, metric)
+    eff = {b: sorted((k, v[pack] - v[base_pack]) for (k, build), v in t.items() if build == b and pack in v and base_pack in v)
+           for b in BUILDS}
+    inter = []
+    for k in sorted({k for k, _ in t}):
+        vals = [t.get((k, b), {}) for b in BUILDS]
+        if all(pack in v and base_pack in v for v in vals):
+            inter.append((k, (vals[1][pack] - vals[0][pack]) - (vals[1][base_pack] - vals[0][base_pack])))
+    return eff, inter
+
+
 def judge_spread(rows):
     """Judge noise: sd of the judge's repeated scores of one deck, averaged over decks that have >= 2 scores."""
     sds = [statistics.stdev(r["judge_scores"]) for r in rows if len(r.get("judge_scores") or []) >= 2]
@@ -392,7 +482,8 @@ def judge_spread(rows):
 def build_report(rows):
     rep = {"runs": len(rows), "builds": {b: sorted({r["commit"][:10] for r in rows if r["build"] == b}) for b in BUILDS},
            "models": sorted({r.get("model", "?") for r in rows}), "overall": {}, "by_brief_type": {}, "by_template": {},
-           "by_pack": {}, "template_regressions": [], "authoring_repeat_sd": {}, "judge_repeat_sd": judge_spread(rows)}
+           "by_pack": {}, "template_regressions": [], "authoring_repeats": repeat_counts(rows), "authoring_repeat_sd": {},
+           "authoring_delta_sd": {}, "judge_repeat_sd": judge_spread(rows), "source_pack_effect": {}, "pack_interaction": {}}
     for metric, higher in METRICS:
         s = summarize(paired_deltas(rows, metric))
         if s:
@@ -407,6 +498,21 @@ def build_report(rows):
         sd = {b: spread(rows, metric, b) for b in BUILDS}
         if any(v is not None for v in sd.values()):
             rep["authoring_repeat_sd"][metric] = sd
+        dsd = delta_spread(rows, metric)
+        if dsd is not None:
+            rep["authoring_delta_sd"][metric] = dsd
+            if metric in rep["overall"]:
+                rep["overall"][metric]["inside_authoring_noise"] = abs(rep["overall"][metric]["mean"]) <= dsd
+    for pack in sorted({r.get("pack", "default") for r in rows} - {"default"}):
+        for metric, _ in METRICS:
+            eff, inter = pack_effects(rows, metric, pack)
+            for b in BUILDS:
+                s = summarize(eff[b])
+                if s:
+                    rep["source_pack_effect"].setdefault(pack, {}).setdefault(b, {})[metric] = s
+            s = summarize(inter)
+            if s:
+                rep["pack_interaction"].setdefault(pack, {})[metric] = s
     return rep
 
 
@@ -431,9 +537,35 @@ def format_report(rep):
                 table("%s = %s" % (dim, val), block)
     L.append("Template regressions (mean worse on head and more cells worse than better): " +
              (", ".join("%s/%s %+.3f" % (r["template"], r["metric"], r["mean_delta"]) for r in rep["template_regressions"]) or "none"))
-    L.append("Authoring repeat sd (same build, same cell, repeated): " + (json.dumps(rep["authoring_repeat_sd"]) or "n/a"))
-    L.append("Judge repeat sd (same deck, scored again): %s" % (rep["judge_repeat_sd"] if rep["judge_repeat_sd"] is not None else "n/a (no judge or one score per deck)"))
+    rc = rep["authoring_repeats"]
+    L.append("AUTHORING REPEATS (the agent run again on the same cell; kept apart from judge repeats): %d setups, %d with repeats, max %d" % (
+        rc["setups"], rc["with_repeats"], rc["max_repeats"]))
+    if rep["authoring_repeat_sd"]:
+        L.append("%-18s %10s %10s %12s  %s" % ("metric", "sd base", "sd head", "sd head-base", "overall delta vs that noise"))
+        for metric, _ in METRICS:
+            sd = rep["authoring_repeat_sd"].get(metric)
+            if sd:
+                dsd = rep["authoring_delta_sd"].get(metric)
+                ov = rep["overall"].get(metric)
+                verdict = "" if ov is None or dsd is None else ("inside authoring noise" if ov.get("inside_authoring_noise") else "above authoring noise")
+                L.append("%-18s %10s %10s %12s  %s" % (metric, sd.get("base") if sd.get("base") is not None else "n/a",
+                                                         sd.get("head") if sd.get("head") is not None else "n/a",
+                                                         dsd if dsd is not None else "n/a", verdict))
+    else:
+        L.append("  n/a: every cell ran once (--repeats 1), so a delta cannot be compared with run-to-run noise")
+    L.append("JUDGE REPEATS (one deck scored again): %s" % (rep["judge_repeat_sd"] if rep["judge_repeat_sd"] is not None else "n/a (no judge or one score per deck)"))
     L.append("")
+    if rep["source_pack_effect"]:
+        L.append("SOURCE-PACK EFFECT (same build, same cell: pack minus default; the engine is held fixed)")
+        for pack, byb in rep["source_pack_effect"].items():
+            for b in BUILDS:
+                if b in byb:
+                    table("pack %s - default, on the %s build" % (pack, b), byb[b])
+        L.append("ENGINE x PACK (head-base under the pack minus head-base under default; near 0 means the engine effect does not depend on the pack)")
+        for pack, block in rep["pack_interaction"].items():
+            table("pack %s" % pack, block)
+        L.append("Engine effect inside each pack is the 'source pack = ...' tables above.")
+        L.append("")
     L.append("Read a delta as real only when its CI excludes 0 and the sign test agrees; authoring sd is the noise floor of a single run.")
     return "\n".join(L)
 
@@ -584,6 +716,124 @@ def cmd_frozen(args):
     return 0
 
 
+# ---------------------------------------------------------------- frozen-spec comparison over a whole run directory
+
+def run_dirs(root):
+    """[(name, spec path, template or None)] for every run directory under `root` that holds a spec.
+
+    The template is the third field of the directory name (pair_type_template_pack_rN, as `run` names them)."""
+    out = []
+    for name in sorted(os.listdir(root)):
+        d = os.path.join(root, name)
+        if not os.path.isdir(d):
+            continue
+        spec = latest_spec(d)
+        if spec is None:
+            continue
+        parts = name.split("_")
+        out.append((name, spec, parts[2] if len(parts) == 5 else None))
+    return out
+
+
+def _layout_stats(render):
+    names = [sl["layout"] for sl in render["slides"] if sl.get("layout")]
+    if not names:
+        return None, None
+    top = collections.Counter(names).most_common(1)[0][1]
+    return len(set(names)), round(top / len(names), 3)
+
+
+def frozen_deck(name, spec, template, args):
+    """Render one saved spec with both binaries; {name, template, ok, error | comparison + layout stats}."""
+    res = {}
+    for build, binary in (("base", args.base_bin), ("head", args.head_bin)):
+        res[build] = render_frozen(binary, spec, os.path.join(args.out, name, build), args.template or template,
+                                   args.templates_dir, args.images)
+        if not res[build]["ok"]:
+            return {"name": name, "template": args.template or template, "ok": False,
+                    "error": "%s render failed: %s" % (build, res[build]["error"])}
+    cmp_ = compare_frozen(res["base"], res["head"])
+    bl, bs = _layout_stats(res["base"])
+    hl, hs = _layout_stats(res["head"])
+    cmp_.update(name=name, template=args.template or template, ok=True, slides_total=len(res["base"]["slides"]),
+                layouts_per_deck={"base": bl, "head": hl}, top_layout_share={"base": bs, "head": hs})
+    return cmp_
+
+
+def aggregate_frozen(decks):
+    """Totals over the decks that rendered: slides changed, layout changes, mean fill and min-pt deltas, findings
+    added and removed by code, layouts per deck and the share on the busiest layout on each build."""
+    ok = [d for d in decks if d["ok"]]
+    rows = [r for d in ok for r in d["slides"] if "missing" not in r]
+    fills = [r["fill_delta"] for r in rows if r["fill_delta"] is not None]
+    pts = [r["min_pt_delta"] for r in rows if r["min_pt_delta"] is not None]
+    added, removed = collections.Counter(), collections.Counter()
+    for r in rows:
+        added.update(r["findings_added"])
+        removed.update(r["findings_removed"])
+    for d in ok:
+        added.update(d["deck_findings_added"])
+        removed.update(d["deck_findings_removed"])
+
+    def mean(key, build):
+        v = [d[key][build] for d in ok if d[key][build] is not None]
+        return round(statistics.mean(v), 3) if v else None
+
+    return {"decks": len(decks), "decks_failed": len(decks) - len(ok), "slides": sum(d["slides_total"] for d in ok),
+            "slides_changed": sum(len(d["changed_slides"]) for d in ok),
+            "decks_unchanged": sum(1 for d in ok if not d["changed_slides"] and not d["deck_findings_added"] and not d["deck_findings_removed"]),
+            "decks_identical_content": sum(1 for d in ok if d["identical_content"]),
+            "layout_changes": sum(1 for r in rows if r["layout"]),
+            "fill_delta": {"slides": len(fills), "mean": round(statistics.mean(fills), 4) if fills else None,
+                           "up": sum(f > 0 for f in fills), "down": sum(f < 0 for f in fills)},
+            "min_pt_delta": {"slides": len(pts), "mean": round(statistics.mean(pts), 3) if pts else None,
+                             "up": sum(f > 0 for f in pts), "down": sum(f < 0 for f in pts)},
+            "findings_added": dict(sorted(added.items())), "findings_removed": dict(sorted(removed.items())),
+            "layouts_per_deck_mean": {b: mean("layouts_per_deck", b) for b in BUILDS},
+            "top_layout_share_mean": {b: mean("top_layout_share", b) for b in BUILDS}}
+
+
+def format_frozen_run(decks, agg):
+    L = ["frozen-spec comparison over a run directory (head vs base): %d deck(s), %d failed, %d slides, %d changed (%d deck(s) unchanged, %d with identical content)" % (
+        agg["decks"], agg["decks_failed"], agg["slides"], agg["slides_changed"], agg["decks_unchanged"], agg["decks_identical_content"]),
+        "  layout changes: %d" % agg["layout_changes"],
+        "  fill delta: mean %s over %d slides (%d up, %d down)" % (agg["fill_delta"]["mean"], agg["fill_delta"]["slides"], agg["fill_delta"]["up"], agg["fill_delta"]["down"]),
+        "  min pt delta: mean %s over %d slides (%d up, %d down)" % (agg["min_pt_delta"]["mean"], agg["min_pt_delta"]["slides"], agg["min_pt_delta"]["up"], agg["min_pt_delta"]["down"]),
+        "  findings added: %s" % (json.dumps(agg["findings_added"]) if agg["findings_added"] else "none"),
+        "  findings removed: %s" % (json.dumps(agg["findings_removed"]) if agg["findings_removed"] else "none"),
+        "  layouts per deck (mean): base %s, head %s; share of slides on the busiest layout (mean): base %s, head %s" % (
+            agg["layouts_per_deck_mean"]["base"], agg["layouts_per_deck_mean"]["head"],
+            agg["top_layout_share_mean"]["base"], agg["top_layout_share_mean"]["head"]), "", "per deck:"]
+    for d in decks:
+        if not d["ok"]:
+            L.append("  %s: FAILED %s" % (d["name"], d["error"].splitlines()[0] if d["error"] else ""))
+            continue
+        L.append("  %s: %d/%d slides changed%s" % (d["name"], len(d["changed_slides"]), d["slides_total"],
+                                                  ("; layouts %s -> %s" % (d["layouts_per_deck"]["base"], d["layouts_per_deck"]["head"])
+                                                   if d["layouts_per_deck"]["base"] != d["layouts_per_deck"]["head"] else "")))
+    return "\n".join(L)
+
+
+def cmd_frozen_run(args):
+    if args.stage_assets:  # runs made before the placeholder assets shipped: a spec naming $J/assets/<file> cannot render
+        for name, spec, _ in run_dirs(args.run_dir):
+            target = os.path.join(args.run_dir, name, "assets")
+            if os.path.isdir(ASSETS_DIR):
+                shutil.copytree(ASSETS_DIR, target, dirs_exist_ok=True)
+    todo = [t for t in run_dirs(args.run_dir) if not args.only or any(o in t[0] for o in args.only.split(","))]
+    if not todo:
+        print("no run directory with a spec under %s" % args.run_dir, file=sys.stderr)
+        return 1
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
+        decks = list(ex.map(lambda t: frozen_deck(t[0], t[1], t[2], args), todo))
+    agg = aggregate_frozen(decks)
+    if args.json:
+        print(json.dumps({"aggregate": agg, "decks": decks}, indent=1))
+    else:
+        print(format_frozen_run(decks, agg))
+    return 1 if agg["decks_failed"] else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -614,6 +864,20 @@ def main(argv=None):
     f.add_argument("--images", action="store_true", help="also hash each rendered slide image (needs soffice and pdftoppm)")
     f.add_argument("--json", action="store_true")
     f.set_defaults(fn=cmd_frozen)
+    fr = sub.add_parser("frozen-run", help="frozen-spec comparison over every run directory of a finished run (no agent, no cost)")
+    fr.add_argument("--run-dir", required=True, help="a build's run directory, e.g. <out>/head: one subdirectory per cell")
+    fr.add_argument("--base-bin", required=True)
+    fr.add_argument("--head-bin", required=True)
+    fr.add_argument("--template", help="override the template read from each directory name")
+    fr.add_argument("--templates-dir")
+    fr.add_argument("--out", default="frozen-run-out")
+    fr.add_argument("--only", help="comma list of substrings; keep run directories whose name contains one")
+    fr.add_argument("--jobs", type=int, default=4, help="decks rendered in parallel")
+    fr.add_argument("--stage-assets", action="store_true",
+                    help="copy the placeholder images into each run directory's assets/ first (only for runs made without them)")
+    fr.add_argument("--images", action="store_true", help="also hash each rendered slide image (needs soffice and pdftoppm)")
+    fr.add_argument("--json", action="store_true")
+    fr.set_defaults(fn=cmd_frozen_run)
     args = ap.parse_args(argv)
     return args.fn(args)
 

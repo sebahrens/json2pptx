@@ -11,6 +11,8 @@ Prints one JSON object (standard library only; see README.md beside it):
                              the persona's machine-readable "exhibits" block against the spec
   empty_body_share           share of content slides whose body leaves > 35% of its height empty
   min_body_pt                smallest body type size in the pptx (null without --pptx)
+  layouts_per_deck / top_layout / top_layout_share
+                             distinct layouts the slides use, the busiest one, and its share of all slides
   fidelity                   owners/dates absent from the memo, all-RECOMMENDED asks, rewritten tables
 """
 import argparse, glob, json, math, os, re, sys, zipfile
@@ -292,6 +294,32 @@ def pptx_metrics(path, spec_slides, per_slide=None):
     return (round(empties / content, 3) if content else None), min_pt, content
 
 
+def layout_usage(path):
+    """Layouts the slides of a pptx are bound to, read from slide -> slideLayout relationships.
+
+    Returns {layouts_per_deck, top_layout, top_layout_share, layout_counts}; top_layout_share is the share of
+    ALL slides (covers and closers included) on the most-used layout. None values when the pptx has no slides."""
+    z = zipfile.ZipFile(path)
+    pres = ET.fromstring(z.read("ppt/presentation.xml"))
+    prels = _rels(z, "ppt/presentation.xml")
+    counts = {}
+    total = 0
+    for sid in pres.iter(_q("p:sldId")):
+        part = prels[sid.get(_q("r:id"))][1]
+        lay = next((t for rt, t in _rels(z, part).values() if rt == "slideLayout"), None)
+        name = lay
+        if lay and lay in z.namelist():
+            cs = ET.fromstring(z.read(lay)).find("p:cSld", NS)
+            name = (cs.get("name") if cs is not None else None) or lay
+        counts[name or "?"] = counts.get(name or "?", 0) + 1
+        total += 1
+    if not total:
+        return {"layouts_per_deck": None, "top_layout": None, "top_layout_share": None, "layout_counts": {}}
+    top = max(sorted(counts), key=lambda k: counts[k])
+    return {"layouts_per_deck": len(counts), "top_layout": top, "top_layout_share": round(counts[top] / total, 3),
+            "layout_counts": counts}
+
+
 # ---------------------------------------------------------------- fidelity
 
 def _norm(s):
@@ -402,8 +430,10 @@ def compute(args):
     if args.pptx:
         share, mn, n = pptx_metrics(args.pptx, slides)
         out.update(empty_body_share=share, min_body_pt=mn, content_slides=n)
+        out.update(layout_usage(args.pptx))
     else:
-        out.update(empty_body_share=None, min_body_pt=None)
+        out.update(empty_body_share=None, min_body_pt=None, layouts_per_deck=None, top_layout=None,
+                   top_layout_share=None, layout_counts={})
     fid = {"owners_dates_not_in_memo": None, "asks_all_recommended": len(all_recommended(slides)),
            "tables_rewritten_after_gate_failure": None}
     if args.memo:

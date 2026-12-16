@@ -15,5 +15,7 @@
      "conceptual": {"persona": "q-process-handbook", "memo": "fixtures/numberless-process-handbook.md"}}
   ],
   "templates": ["atlas-multimaster", "harbor-artwork", "studio-rail"],
-  "source_packs": ["default"]
+  "source_packs": ["default"],
+  "pack_files_comment": "source_packs is the default run set. A pack lists files (relative to this directory; {persona} and {pair} are filled in) that are copied to <run>/sources/ and named in the prompt; default has none, so it is the brief alone. Cross them with --packs default,rich.",
+  "pack_files": {"default": [], "rich": ["fixtures/packs/rich/{persona}.md"]}
 }
