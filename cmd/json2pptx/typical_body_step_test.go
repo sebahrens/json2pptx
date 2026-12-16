@@ -23,7 +23,7 @@ import (
 // tiers read at 24pt, the next-steps rows at 20pt, the numbered labels at 24pt
 // over 18pt text and the pillars at 28pt over 20pt. The floor and the hierarchy
 // are asserted below: nothing under 12pt, and wherever a heading sits over body
-// text it is at least 1.25x the body (five pillars: 18pt over 14pt).
+// text it is at least 1.25x the body (five pillars: 20pt over 16pt).
 type typicalBodyStep struct {
 	name, pattern, values string
 	largestPt, smallestPt float64
@@ -39,8 +39,10 @@ var typicalBodySteps = []typicalBodyStep{
 		values: `{"tiers":["Better decisions faster","Shared metrics and models","One governed data platform","Clean sources owned at the edge"]}`,
 	},
 	{
-		// The 12pt smallest is the column header row (Action / Owner / Date).
-		name: "next-steps", pattern: "next-steps", largestPt: 20, smallestPt: 12,
+		// The 14pt smallest is the owner and date columns and the column header
+		// row (Action / Owner / Date): a closing list with room steps up from
+		// the 12pt floor to 18pt actions over 14pt meta (go-slide-creator-8n3ai).
+		name: "next-steps", pattern: "next-steps", largestPt: 20, smallestPt: 14,
 		values: `{"actions":[{"action":"Appoint the programme lead and sponsor","owner":"CFO","date":"15 Jan"},{"action":"Confirm the funding envelope for year one","owner":"Board","date":"1 Feb"},{"action":"Launch the first delivery wave","owner":"COO","date":"1 Mar"},{"action":"Agree the reporting rhythm with the board","owner":"CEO","date":"15 Mar"},{"action":"Review progress at the first checkpoint","owner":"CFO","date":"1 Apr"}],"decisions":["Approve the year-one budget"]}`,
 	},
 	{
@@ -53,9 +55,10 @@ var typicalBodySteps = []typicalBodyStep{
 		values: `[{"title":"People","body":["Hire a lead","Train the teams"]},{"title":"Process","body":["Standardise intake","Automate checks"]},{"title":"Data","body":["One golden source","Clear ownership"]},{"title":"Controls","body":["Test quarterly","Report to the board"]}]`,
 	},
 	{
-		// Five pillars with one short bullet each: the lead heading over 18pt
-		// bullets (go-slide-creator-umknm).
-		name: "pillars of five", pattern: "stylish-panels", largestPt: 18, smallestPt: 14,
+		// Five pillars with one short bullet each: the 20pt heading over 16pt
+		// bullets, the ladder's mid step that settles with slack
+		// (go-slide-creator-umknm, v0q2z). 20/16 holds the 1.25x hierarchy.
+		name: "pillars of five", pattern: "stylish-panels", largestPt: 20, smallestPt: 16,
 		values: `[{"title":"One process, one owner","body":["One global owner per process"]},{"title":"Partner close, process remote","body":["Partnering stays with the business"]},{"title":"Standardise before automating","body":["No automating four variants"]},{"title":"Decide once, at the lowest level","body":["Decisions where the trade-off is seen"]},{"title":"Controls built in","body":["Controls designed into processes"]}]`,
 	},
 	{
@@ -80,17 +83,16 @@ var typicalBodySteps = []typicalBodyStep{
 // wide or tall enough for a larger step than the table above, or too short
 // for it (measured, on the blank-title layout a pattern slide compiles onto):
 // atlas-multimaster's 857pt body (its corner piece now sits below the body
-// frame) sets five short pillars, the tiers and the lanes a step up; studio-rail's 427pt-tall body sets the tiers and lanes a step up, but
+// frame) sets the tiers and the lanes a step up; studio-rail's 427pt-tall body sets the tiers and lanes a step up, but
 // its 758pt-wide body (drawn content starts right of the title rail since
-// RAILFIT 975a2429e / 2df6eecf8) holds the strip and five pillars at the body step; harbor-artwork's 320pt body is short, so five lanes of six steps
+// RAILFIT 975a2429e / 2df6eecf8) holds the strip at the body step; harbor-artwork's 320pt body is short, so five lanes of six steps
 // fall to the pattern's documented 12/11pt dense step and the strip and tiers
 // to the body step. Bold lane labels are measured bold since 0c25512e7, so
-// atlas's five lanes set at the 14pt actor step; warm-coral's five pillars read
-// at 24/18 once open panels are measured to their text (2fb299497); local-only
+// atlas's five lanes set at the 14pt actor step; the five pillars read the same 20/16 on every
+// shipped template since the 182c5133a ladder; local-only
 // p-style sets the architecture tiers a step up.
 var typicalBodyStepOverrides = map[string]map[string][2]float64{
-	"atlas-multimaster": {"pillars of five": {24, 18}, "architecture": {24, 18}, "swimlane": {18, 14}},
-	"warm-coral":        {"pillars of five": {24, 18}},
+	"atlas-multimaster": {"architecture": {24, 18}, "swimlane": {18, 14}},
 	"p-style":           {"architecture": {24, 18}},
 	"studio-rail":       {"numbered-step-strip": {18, 14}, "architecture": {24, 18}, "swimlane": {18, 18}},
 	"harbor-artwork":    {"numbered-step-strip": {18, 14}, "architecture": {14, 14}, "swimlane": {12, 11}},

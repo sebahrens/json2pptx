@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 98fb54a38adc730a warnings=[]
+exemplar	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
 zero-values	validate=VE {"pattern":"next-steps","path":"actions","code":"min_items","message":"next-steps: actions must contain at least 2 items, got 0 (hint: a single action belongs in the takeaway of the previous slide)","fix":{"kind":"add_items","params":{"min_items":2,"path":"actions"}}} src="" authored=false
 values-nil/validate	ERR next-steps: values must be *NextStepsValues, got <nil>
 values-nil/expand	expand-err ERR next-steps: values must be *NextStepsValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ERR next-steps: overrides must be *NextStepsOverrides, got map[string]interface {}
 overrides-map/expand	expand-err ERR next-steps: overrides must be *NextStepsOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR next-steps: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid 98fb54a38adc730a warnings=[]
+cell-overrides-string/expand	grid df4da9eb2b738e5a warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"next-steps","path":"cell_overrides[0]","code":"unknown_key","message":"next-steps: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid 98fb54a38adc730a warnings=[]
+cell-overrides-struct/expand	grid df4da9eb2b738e5a warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"next-steps","path":"cell_overrides[999]","code":"out_of_range","message":"next-steps: cell_overrides key 999 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid 98fb54a38adc730a warnings=[]
+cell-overrides-far-index/expand	grid df4da9eb2b738e5a warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"next-steps","path":"cell_overrides[-1]","code":"out_of_range","message":"next-steps: cell_overrides key -1 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid 98fb54a38adc730a warnings=[]
+cell-overrides-neg-index/expand	grid df4da9eb2b738e5a warnings=[]
 values.actions/delete	validate=VE {"pattern":"next-steps","path":"actions","code":"min_items","message":"next-steps: actions must contain at least 2 items, got 0 (hint: a single action belongs in the takeaway of the previous slide)","fix":{"kind":"add_items","params":{"min_items":2,"path":"actions"}}} src="" authored=false
 values.actions/null	validate=VE {"pattern":"next-steps","path":"actions","code":"min_items","message":"next-steps: actions must contain at least 2 items, got 0 (hint: a single action belongs in the takeaway of the previous slide)","fix":{"kind":"add_items","params":{"min_items":2,"path":"actions"}}} src="" authored=false
 values.actions/empty-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.actions of type []patterns.NextStepsAction
@@ -42,14 +42,14 @@ values.actions/empty-array	validate=VE {"pattern":"next-steps","path":"actions",
 values.actions/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsValues.actions of type []patterns.NextStepsAction
 values.actions/bogus-enum	decode: json: cannot unmarshal string into Go struct field NextStepsValues.actions of type []patterns.NextStepsAction
 values.actions/repeat-1	validate=VE {"pattern":"next-steps","path":"actions","code":"min_items","message":"next-steps: actions must contain at least 2 items, got 1 (hint: a single action belongs in the takeaway of the previous slide)","fix":{"kind":"add_items","params":{"min_items":2,"path":"actions"}}} src="" authored=false
-values.actions/repeat-2	validate=ok expand=grid 99c63d482edaa96a warnings=[]
-values.actions/repeat-3	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-values.actions/repeat-5	validate=ok expand=grid 9616c270ef71026a warnings=[]
+values.actions/repeat-2	validate=ok expand=grid 18519327481ad02a warnings=[]
+values.actions/repeat-3	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+values.actions/repeat-5	validate=ok expand=grid 48107d97d9f0c901 warnings=[]
 values.actions/repeat-7	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 7 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
 values.actions/repeat-9	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 9 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
 values.actions/repeat-13	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 13 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
 values.actions/repeat-25	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 25 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
-values.actions[0]/delete	validate=ok expand=grid 4c46371d9a0dbed7 warnings=[]
+values.actions[0]/delete	validate=ok expand=grid 61b1dc342e81e298 warnings=[]
 values.actions[0]/null	validate=VE {"pattern":"next-steps","path":"actions[0].action","code":"required","message":"next-steps: actions[0].action is required","fix":{"kind":"provide_value","params":{"path":"actions[0].action"}}} src="" authored=false
 values.actions[0]/empty-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.actions of type patterns.NextStepsAction
 values.actions[0]/blank-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.actions of type patterns.NextStepsAction
@@ -105,7 +105,7 @@ values.actions[0].owner/bool	decode: json: cannot unmarshal bool into Go struct 
 values.actions[0].owner/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsAction.actions.owner of type string
 values.actions[0].owner/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsAction.actions.owner of type string
 values.actions[0].owner/bogus-enum	validate=ok
-values.actions[1]/delete	validate=ok expand=grid b6c97e261a65e2c2 warnings=[]
+values.actions[1]/delete	validate=ok expand=grid 9ef1dcbad6532b9e warnings=[]
 values.actions[1]/null	validate=VE {"pattern":"next-steps","path":"actions[1].action","code":"required","message":"next-steps: actions[1].action is required","fix":{"kind":"provide_value","params":{"path":"actions[1].action"}}} src="" authored=false
 values.actions[1]/empty-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.actions of type patterns.NextStepsAction
 values.actions[1]/blank-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.actions of type patterns.NextStepsAction
@@ -161,7 +161,7 @@ values.actions[1].owner/bool	decode: json: cannot unmarshal bool into Go struct 
 values.actions[1].owner/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsAction.actions.owner of type string
 values.actions[1].owner/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsAction.actions.owner of type string
 values.actions[1].owner/bogus-enum	validate=ok
-values.decisions/delete	validate=ok expand=grid 8a21af4d059ee588 warnings=[]
+values.decisions/delete	validate=ok expand=grid ddd5201d66d0b621 warnings=[]
 values.decisions/null	validate=ok
 values.decisions/empty-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.decisions of type []string
 values.decisions/blank-string	decode: json: cannot unmarshal string into Go struct field NextStepsValues.decisions of type []string
@@ -175,15 +175,15 @@ values.decisions/bool	decode: json: cannot unmarshal bool into Go struct field N
 values.decisions/empty-array	validate=ok
 values.decisions/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsValues.decisions of type []string
 values.decisions/bogus-enum	decode: json: cannot unmarshal string into Go struct field NextStepsValues.decisions of type []string
-values.decisions/repeat-1	validate=ok expand=grid 10833fb5df064982 warnings=[]
-values.decisions/repeat-2	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-values.decisions/repeat-3	validate=ok expand=grid 7a75e5696d1a70cd warnings=[]
-values.decisions/repeat-5	validate=ok expand=grid 7ea0e05cb5b931d5 warnings=["BODY_TOO_LONG: next-steps needs 396pt at the smallest type scale and its tightest rows but the content area holds about 370pt — shorten the actions to one line each, drop to the decisions that block the first action, or use fewer actions"]
+values.decisions/repeat-1	validate=ok expand=grid d2940492042d696b warnings=[]
+values.decisions/repeat-2	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+values.decisions/repeat-3	validate=ok expand=grid fd7bce805435d572 warnings=[]
+values.decisions/repeat-5	validate=ok expand=grid 64ecbbae80800d94 warnings=["BODY_TOO_LONG: next-steps needs 396pt at the smallest type scale and its tightest rows but the content area holds about 370pt — shorten the actions to one line each, drop to the decisions that block the first action, or use fewer actions"]
 values.decisions/repeat-7	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 7 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
 values.decisions/repeat-9	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 9 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
 values.decisions/repeat-13	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 13 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
 values.decisions/repeat-25	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 25 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
-values.decisions[0]/delete	validate=ok expand=grid 57675685c35031aa warnings=[]
+values.decisions[0]/delete	validate=ok expand=grid 0f856083018889a0 warnings=[]
 values.decisions[0]/null	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"required","message":"next-steps: decisions[0] is required","fix":{"kind":"provide_value","params":{"path":"decisions[0]"}}} src="" authored=false
 values.decisions[0]/empty-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"required","message":"next-steps: decisions[0] is required","fix":{"kind":"provide_value","params":{"path":"decisions[0]"}}} src="" authored=false
 values.decisions[0]/blank-string	validate=VE {"pattern":"next-steps","path":"decisions[0]","code":"required","message":"next-steps: decisions[0] is required","fix":{"kind":"provide_value","params":{"path":"decisions[0]"}}} src="" authored=false
@@ -197,7 +197,7 @@ values.decisions[0]/bool	decode: json: cannot unmarshal bool into Go struct fiel
 values.decisions[0]/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsValues.decisions of type string
 values.decisions[0]/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsValues.decisions of type string
 values.decisions[0]/bogus-enum	validate=ok
-values.decisions[1]/delete	validate=ok expand=grid 10833fb5df064982 warnings=[]
+values.decisions[1]/delete	validate=ok expand=grid d2940492042d696b warnings=[]
 values.decisions[1]/null	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"required","message":"next-steps: decisions[1] is required","fix":{"kind":"provide_value","params":{"path":"decisions[1]"}}} src="" authored=false
 values.decisions[1]/empty-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"required","message":"next-steps: decisions[1] is required","fix":{"kind":"provide_value","params":{"path":"decisions[1]"}}} src="" authored=false
 values.decisions[1]/blank-string	validate=VE {"pattern":"next-steps","path":"decisions[1]","code":"required","message":"next-steps: decisions[1] is required","fix":{"kind":"provide_value","params":{"path":"decisions[1]"}}} src="" authored=false
@@ -250,8 +250,8 @@ overrides.lead/false	decode: json: cannot unmarshal bool into Go struct field Ne
 overrides.lead/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.lead of type string
 overrides.lead/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.lead of type string
 overrides.lead/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.lead of type string
-overrides.lead/enum-actions	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-overrides.lead/enum-decisions	validate=ok expand=grid da49035e99ad0cd0 warnings=[]
+overrides.lead/enum-actions	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+overrides.lead/enum-decisions	validate=ok expand=grid feac9de8a37b7a18 warnings=[]
 overrides.semantic_accent/bogus	validate=ok
 overrides.semantic_accent/long-string	validate=ok
 overrides.semantic_accent/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.semantic_accent of type string
@@ -265,9 +265,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 98fb54a38adc730a warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
 overrides.takeaway_emphasis/bogus	validate=VE {"pattern":"next-steps","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"next-steps: overrides.takeaway_emphasis must be bar or band (omit for the default bar); got \"bogus\""} src="" authored=false
 overrides.takeaway_emphasis/long-string	validate=VE {"pattern":"next-steps","path":"overrides.takeaway_emphasis","code":"invalid_enum","message":"next-steps: overrides.takeaway_emphasis must be bar or band (omit for the default bar); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.takeaway_emphasis/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.takeaway_emphasis of type string
@@ -281,8 +281,8 @@ overrides.takeaway_emphasis/false	decode: json: cannot unmarshal bool into Go st
 overrides.takeaway_emphasis/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.takeaway_emphasis of type string
 overrides.takeaway_emphasis/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.takeaway_emphasis of type string
-overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-overrides.takeaway_emphasis/enum-band	validate=ok expand=grid 94d388c93632d44a warnings=[]
+overrides.takeaway_emphasis/enum-bar	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+overrides.takeaway_emphasis/enum-band	validate=ok expand=grid e4cda9a39092f9c6 warnings=[]
 overrides.zones/bogus	validate=VE {"pattern":"next-steps","path":"overrides.zones","code":"invalid_enum","message":"next-steps: overrides.zones must be stacked or side (omit for stacked); got \"bogus\""} src="" authored=false
 overrides.zones/long-string	validate=VE {"pattern":"next-steps","path":"overrides.zones","code":"invalid_enum","message":"next-steps: overrides.zones must be stacked or side (omit for stacked); got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.zones/num-neg	decode: json: cannot unmarshal number into Go struct field NextStepsOverrides.zones of type string
@@ -296,11 +296,11 @@ overrides.zones/false	decode: json: cannot unmarshal bool into Go struct field N
 overrides.zones/empty-array	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string
 overrides.zones/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.zones of type string
 overrides.zones/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string
-overrides.zones/enum-stacked	validate=ok expand=grid 98fb54a38adc730a warnings=[]
-overrides.zones/enum-side	validate=ok expand=grid 924912a5b1917a11 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid e7a419f44d7c5517 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 77ff69e9a7fb3892 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid cf81817d97a3edd9 warnings=[]
+overrides.zones/enum-stacked	validate=ok expand=grid df4da9eb2b738e5a warnings=[]
+overrides.zones/enum-side	validate=ok expand=grid 9d3cf99c48191645 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid f26e26fef1ad6672 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid ed84edc75c2b1cd4 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 30f0a152543a211c warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"next-steps","path":"cell_overrides[3]","code":"out_of_range","message":"next-steps: cell_overrides key 3 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"next-steps","path":"cell_overrides[4]","code":"out_of_range","message":"next-steps: cell_overrides key 4 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"next-steps","path":"cell_overrides[5]","code":"out_of_range","message":"next-steps: cell_overrides key 5 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -312,9 +312,9 @@ cell-expand.all[10]	validate=VE {"pattern":"next-steps","path":"cell_overrides[1
 cell-expand.all[11]	validate=VE {"pattern":"next-steps","path":"cell_overrides[11]","code":"out_of_range","message":"next-steps: cell_overrides key 11 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"next-steps","path":"cell_overrides[12]","code":"out_of_range","message":"next-steps: cell_overrides key 12 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"next-steps","path":"cell_overrides[13]","code":"out_of_range","message":"next-steps: cell_overrides key 13 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 1b8943fe529b7b77 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid d3779963845691ca warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid cc28ca9585681a21 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 02b91e92cce4a3d6 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 20156436c0fe4822 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid ec3936691426a0db warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"next-steps","path":"cell_overrides[3]","code":"out_of_range","message":"next-steps: cell_overrides key 3 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"next-steps","path":"cell_overrides[4]","code":"out_of_range","message":"next-steps: cell_overrides key 4 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"next-steps","path":"cell_overrides[5]","code":"out_of_range","message":"next-steps: cell_overrides key 5 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -326,9 +326,9 @@ cell-expand.bar[10]	validate=VE {"pattern":"next-steps","path":"cell_overrides[1
 cell-expand.bar[11]	validate=VE {"pattern":"next-steps","path":"cell_overrides[11]","code":"out_of_range","message":"next-steps: cell_overrides key 11 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"next-steps","path":"cell_overrides[12]","code":"out_of_range","message":"next-steps: cell_overrides key 12 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"next-steps","path":"cell_overrides[13]","code":"out_of_range","message":"next-steps: cell_overrides key 13 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid be4f5b5d6e32e439 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid 623b0366d54220f3 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid 41deba8d11ae799f warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 1ed8b4f051dece06 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid 43e39c49223e1c4e warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 1562b4126a19d17e warnings=[]
 cell-expand.text[3]	validate=VE {"pattern":"next-steps","path":"cell_overrides[3]","code":"out_of_range","message":"next-steps: cell_overrides key 3 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.text[4]	validate=VE {"pattern":"next-steps","path":"cell_overrides[4]","code":"out_of_range","message":"next-steps: cell_overrides key 4 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.text[5]	validate=VE {"pattern":"next-steps","path":"cell_overrides[5]","code":"out_of_range","message":"next-steps: cell_overrides key 5 out of range [0,2] (index = action)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
