@@ -439,6 +439,11 @@ type LayoutMetadata struct {
 	// exclusions from content; a takeaway band or source line drawn across
 	// one is a collision the binder avoids.
 	RuleRegions []DecorRegion `json:"-"`
+	// ShapeRegions are the boxes of every placed, non-placeholder shape and
+	// picture the layout itself draws, whatever its fill (a translucent wave, a
+	// freeform): unlike DecorRegions they include the artwork that is not an
+	// opaque panel, and leave out the master's.
+	ShapeRegions []DecorRegion `json:"-"`
 	// ArtShare is the share of the slide the layout's artwork covers: pictures,
 	// picture or gradient backgrounds and graphic blocks, not a plain page
 	// colour and not logo-sized marks (template.LayoutArt.ArtworkShare). It

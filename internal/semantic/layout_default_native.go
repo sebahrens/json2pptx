@@ -291,7 +291,7 @@ func looksLedBy(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, lo
 // contentRotationMinPct is the least a content page's zone may span of the
 // canvas's (width and height each, in percent) for a drawn slide to move onto
 // it: below it the exhibit would be fitted smaller than on the canvas.
-const contentRotationMinPct = 90
+const contentRotationMinPct = 92
 
 // contentRotationPages are the template's own content pages (a title and one
 // text box) a drawn slide may sit on in place of the plain canvas lead: the
@@ -315,7 +315,7 @@ func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMe
 	for _, lm := range rankedCanvases(analysis, nativeCanvasCandidates(analysis, same)) {
 		s := shapeOf(lm)
 		if len(s.bodies) != 1 || s.badges > 0 || s.image+s.chart+s.table+s.other > 0 || !onPrimary(*lm) ||
-			rulesCrossContent(lm, analysis) || seen[pageSignature(lm)] {
+			rulesCrossContent(lm, analysis) || artworkSpoilsPage(lm, analysis) || seen[pageSignature(lm)] {
 			continue
 		}
 		z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
@@ -327,6 +327,50 @@ func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMe
 	}
 	return out
 }
+
+// artworkSpoilsPage reports a layout whose own shapes (translucent waves and
+// freeforms included: ShapeRegions) reach the title, the date, footer or slide
+// number boxes, or a real part of the content zone, or that touch the master's
+// own artwork (a block painted over the master's brand mark hides it).
+func artworkSpoilsPage(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) bool {
+	overlap := func(a, b types.DecorRegion) int64 {
+		w := min(a.X+a.Width, b.X+b.Width) - max(a.X, b.X)
+		h := min(a.Y+a.Height, b.Y+b.Height) - max(a.Y, b.Y)
+		if w <= 0 || h <= 0 {
+			return 0
+		}
+		return w * h
+	}
+	var zone *types.DecorRegion
+	if z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight); z != nil && z.RightEdge > z.LeftMargin && z.FooterTop > z.TitleBottom {
+		zone = &types.DecorRegion{X: z.LeftMargin, Y: z.TitleBottom, Width: z.RightEdge - z.LeftMargin, Height: z.FooterTop - z.TitleBottom}
+	}
+	for _, art := range lm.ShapeRegions {
+		for _, ph := range lm.Placeholders {
+			text := ph.Type == types.PlaceholderTitle || ph.Role == types.PlaceholderRoleTitle || ph.Role == types.PlaceholderRoleFooter ||
+				ph.Role == types.PlaceholderRolePageNumber || ph.Role == types.PlaceholderRoleDate
+			box := types.DecorRegion{X: ph.Bounds.X, Y: ph.Bounds.Y, Width: ph.Bounds.Width, Height: ph.Bounds.Height}
+			if text && overlap(art, box) > 0 {
+				return true
+			}
+		}
+		if zone != nil && overlap(art, *zone)*100 > zone.Width*zone.Height*artworkZoneMaxPct {
+			return true
+		}
+		for _, m := range lm.DecorRegions {
+			if m.Source == "master" && m.Width > 0 && m.Height > 0 && overlap(art, m) > 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+const (
+	// artworkZoneMaxPct is the most of the content zone a layout's own shapes
+	// may cover (percent).
+	artworkZoneMaxPct = 3
+)
 
 // pageSignature is canvasLook plus where the layout puts its title, each at a
 // tenth of an inch: two pages with one signature read as one.

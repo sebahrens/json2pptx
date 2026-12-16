@@ -125,6 +125,28 @@ func TestBindDefaultNativeRotatesOverContentPages(t *testing.T) {
 	}
 }
 
+// A content page whose own shapes (a translucent wave included) reach the page
+// number, or cover the master's brand mark, is no host: the analysis's decor
+// regions skip translucent shapes, ShapeRegions do not.
+func TestContentRotationRejectsArtworkOverTextAndMasterMarks(t *testing.T) {
+	for name, art := range map[string][]types.DecorRegion{
+		"over the page number": {{Source: "layout", Name: "Wave", X: 820 * emu, Y: 480 * emu, Width: 140 * emu, Height: 60 * emu}},
+		"over a master mark":   {{Source: "layout", Name: "Block", X: 800 * emu, Y: 10 * emu, Width: 150 * emu, Height: 40 * emu}},
+	} {
+		a := rotationFixture()
+		a.Layouts[0].Synthesized = false
+		a.Layouts[7].Placeholders = append(a.Layouts[7].Placeholders, types.PlaceholderInfo{ID: "num", Type: types.PlaceholderOther, Role: types.PlaceholderRolePageNumber, Bounds: types.BoundingBox{X: 840 * emu, Y: 500 * emu, Width: 100 * emu, Height: 30 * emu}})
+		a.Layouts[7].DecorRegions = append(a.Layouts[7].DecorRegions, types.DecorRegion{Source: "master", Name: "Brand", X: 810 * emu, Y: 15 * emu, Width: 130 * emu, Height: 30 * emu})
+		if pages := contentRotationPages(a, &a.Layouts[0], nil); len(pages) != 1 {
+			t.Fatalf("%s: clean text page not offered (%d pages)", name, len(pages))
+		}
+		a.Layouts[7].ShapeRegions = art
+		if pages := contentRotationPages(a, &a.Layouts[0], nil); len(pages) != 0 {
+			t.Errorf("text page with artwork %s offered, want none", name)
+		}
+	}
+}
+
 // A template with one plain page of its own and no other is left alone.
 func TestBindDefaultNativeLeavesATemplateWithOnePlainPage(t *testing.T) {
 	one := rotationFixture()

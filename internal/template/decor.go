@@ -274,3 +274,42 @@ func mapDecorGroupBox(x, y, cx, cy int64, g *decorGroupXfrm) (int64, int64, int6
 		cx * g.Ext.CX / g.ChExt.CX,
 		cy * g.Ext.CY / g.ChExt.CY
 }
+
+// parseShapeRegions returns the box of every placed, non-placeholder shape and
+// picture in the part, whatever its fill or geometry, groups mapped to the slide.
+func parseShapeRegions(data []byte, source string) ([]types.DecorRegion, error) {
+	var doc decorDocument
+	if err := xml.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("parse %s shapes: %w", source, err)
+	}
+	var regions []types.DecorRegion
+	collectShapeRegions(decorTree(doc), nil, source, &regions)
+	return regions, nil
+}
+
+func collectShapeRegions(tree decorTree, parents []*decorGroupXfrm, source string, regions *[]types.DecorRegion) {
+	add := func(name string, x, y, cx, cy int64) {
+		for i := len(parents) - 1; i >= 0; i-- {
+			x, y, cx, cy = mapDecorGroupBox(x, y, cx, cy, parents[i])
+		}
+		if cx > 0 && cy > 0 {
+			*regions = append(*regions, types.DecorRegion{Source: source, Name: name, X: x, Y: y, Width: cx, Height: cy})
+		}
+	}
+	for _, shape := range tree.Shapes {
+		p := shape.Properties
+		if shape.NV.NVP.PH != nil || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
+			continue
+		}
+		add(shape.NV.CNV.Name, p.Xfrm.Off.X, p.Xfrm.Off.Y, p.Xfrm.Ext.CX, p.Xfrm.Ext.CY)
+	}
+	for _, picture := range tree.Pictures {
+		if x := picture.Properties.Xfrm; picture.NV.NVP.PH == nil && x != nil && x.Offset != nil && x.Extents != nil {
+			add(picture.NV.CNV.Name, x.Offset.X, x.Offset.Y, x.Extents.CX, x.Extents.CY)
+		}
+	}
+	for _, group := range tree.Groups {
+		chain := append(append([]*decorGroupXfrm(nil), parents...), group.Properties.Xfrm)
+		collectShapeRegions(group.decorTree, chain, source, regions)
+	}
+}
