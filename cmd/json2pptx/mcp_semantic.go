@@ -402,7 +402,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	// spec-level errors is still evaluated, with the errors set aside
 	// (go-slide-creator-ipahe).
 	eval, ds := evaluateSpecFindings(filename, data, strictness, func(spec *semantic.DeckSpec, _ []byte) specEvaluation {
-		return mc.evaluateDeckSpec(ctx, request, src, spec, strictness, argTemplate, rawTemplatePath)
+		return mc.evaluateDeckSpec(withKeepValidatedRun(ctx), request, src, spec, strictness, argTemplate, rawTemplatePath)
 	})
 	envelope := diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{
 		Subcommand:  "validate_deck_spec",
@@ -505,10 +505,14 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 // unbound deck_id: the named template, or the bring-your-own file a
 // template_path argument measured on.
 func validateBinding(eval specEvaluation, rawTemplatePath string) deckTemplateSource {
-	if rawTemplatePath != "" && eval.TemplatePath != "" && !eval.Choice.OneOff && eval.Choice.Bind == "" {
-		return deckTemplateSource{TemplatePath: eval.TemplatePath, BaseDir: eval.BaseDir}
+	hash := eval.TemplateHash
+	if eval.Choice.OneOff {
+		hash = ""
 	}
-	return deckTemplateSource{Template: eval.Choice.Bind, BaseDir: eval.BaseDir}
+	if rawTemplatePath != "" && eval.TemplatePath != "" && !eval.Choice.OneOff && eval.Choice.Bind == "" {
+		return deckTemplateSource{TemplatePath: eval.TemplatePath, BaseDir: eval.BaseDir, Hash: hash}
+	}
+	return deckTemplateSource{Template: eval.Choice.Bind, BaseDir: eval.BaseDir, Hash: hash}
 }
 
 // specEvaluation is what validate_deck_spec learned by running the spec.
@@ -528,6 +532,9 @@ type specEvaluation struct {
 	// vetted in, for the deck handle.
 	TemplatePath string
 	BaseDir      string
+	// TemplateHash is the digest of the template file the run used
+	// (go-slide-creator-qhhgv).
+	TemplateHash string
 	Warnings     []string
 	Waivers      []findingWaiver
 	Layouts      []string
@@ -598,6 +605,7 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 		OutputValidation: "strict",
 		Start:            time.Now(),
 	})
+	eval.TemplateHash = run.TemplateHash
 	if run.TemplatePath != "" {
 		eval.Template, eval.Identity = filepath.Base(run.TemplatePath), byoTemplateIdentity(run.TemplatePath)
 		eval.TemplatePath, eval.BaseDir = run.TemplatePath, run.BaseDir
@@ -1136,13 +1144,16 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	var choice specTemplateChoice
 	// byoTemplatePath / assetBaseDir are what this render resolved, stored on
 	// the handle so a deck_id-only follow-up keeps them (go-slide-creator-b7qqg.8).
-	var byoTemplatePath, assetBaseDir string
+	var byoTemplatePath, assetBaseDir, templateHash string
 	finish := func(res renderDeckSpecResponse) (*mcp.CallToolResult, error) {
 		// The handle keeps the template it is bound to; only the first call
 		// that names one binds it (go-slide-creator-2dit4).
 		stored := deckTemplateSource{Template: choice.Bind, BaseDir: assetBaseDir}
 		if byoTemplatePath != "" && !choice.OneOff && choice.Bind == "" {
 			stored = deckTemplateSource{TemplatePath: byoTemplatePath, BaseDir: assetBaseDir}
+		}
+		if !choice.OneOff {
+			stored.Hash = templateHash
 		}
 		if choice.OneOff && src.TemplatePath != "" {
 			// A bound bring-your-own template was vetted against its own root.
@@ -1244,7 +1255,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		OutputValidation:  outputValidation,
 		Start:             startTime,
 	})
-	assetBaseDir, byoTemplatePath = run.BaseDir, run.TemplatePath
+	assetBaseDir, byoTemplatePath, templateHash = run.BaseDir, run.TemplatePath, run.TemplateHash
 	if run.Early != nil {
 		return run.Early, nil
 	}

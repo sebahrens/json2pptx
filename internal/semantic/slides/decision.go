@@ -90,7 +90,7 @@ type decisionCardOverrides struct {
 // Whichever visual it reaches, the recommendation takes the callout band
 // beneath it.
 func CompileDecision(in Input) (*deckinput.SlideInput, []SourceLink, error) {
-	options := DecisionOptions(in.Body)
+	options := decisionOptionsFor(in)
 	if in.wantsContent() {
 		return compileDecisionContent(in)
 	}
@@ -163,7 +163,7 @@ func decisionPatternSlide(in Input, pattern string, values, overrides json.RawMe
 	if rec == "" {
 		// A combined recommendation with no authored ask still says, in one
 		// line, that the marked options go together (go-slide-creator-3hcw6).
-		rec, field = CombinedRecommendation(decisionRecommendedLabels(DecisionOptions(in.Body))), "options"
+		rec, field = CombinedRecommendation(decisionRecommendedLabels(decisionOptionsFor(in))), "options"
 	}
 	if rec != "" {
 		slide.Pattern.Callout = &patterns.PatternCallout{Text: rec, Emphasis: "bold"}
@@ -195,7 +195,7 @@ func compileDecisionContent(in Input) (*deckinput.SlideInput, []SourceLink, erro
 	}
 
 	recommendation := strField(in.Body, "recommendation")
-	options := decisionOptionLines(decisionTaggable(DecisionOptions(in.Body)))
+	options := decisionOptionLines(decisionTaggable(decisionOptionsFor(in)))
 
 	switch {
 	case recommendation != "" && len(options) > 0:

@@ -59,12 +59,13 @@ type outlineRule struct {
 
 // Slot guidance shared with the storyline.
 const (
-	guideAnswer   = "The whole answer up front: 3-5 points, each a conclusion a later slide proves; the title is the single-sentence answer."
-	guideClosing  = "Close on next steps, not \"Thank you\": 2-6 actions, each with an owner and a date, and the decisions requested. A plain closing kind stays available for a Q&A page."
-	guideDecision = "The decision needed now: the options, the recommended one, and the ask with owner and date."
-	guideOptions  = "The options scored against the same criteria, with the recommended option highlighted; the title names the winner and why."
-	guideEvidence = "One chart that proves one claim: the title states the claim with its number; set takeaway and source; never invent data."
-	guideRisks    = "What could go wrong: one row per risk with its impact and its mitigation; the title names the risk that matters most."
+	guideAnswer    = "The whole answer up front: 3-5 points, each a conclusion a later slide proves; the title is the single-sentence answer."
+	guideClosing   = "Close on next steps, not \"Thank you\": 2-6 actions, each with an owner and a date, and the decisions requested. A plain closing kind stays available for a Q&A page."
+	guideDecision  = "The decision needed now: the options, the recommended one, and the ask with owner and date."
+	guideApprovals = "The approvals requested: each resolution as an option with what it commits, all required together and none recommended over another; the ask names the package."
+	guideOptions   = "The options scored against the same criteria, with the recommended option highlighted; the title names the winner and why."
+	guideEvidence  = "One chart that proves one claim: the title states the claim with its number; set takeaway and source; never invent data."
+	guideRisks     = "What could go wrong: one row per risk with its impact and its mitigation; the title names the risk that matters most."
 )
 
 // Outline slide definitions, by what the item names.

@@ -136,7 +136,7 @@ func (s *deckHandleStore) Continued(c deckCommit) (string, *deckHandle) {
 	if title == "" || len(ids) == 0 {
 		return "", nil
 	}
-	template := cmp.Or(c.Template.TemplatePath, c.Template.Template, pinned)
+	template := cmp.Or(c.Template.identity(), pinned)
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -219,7 +219,7 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 func (mc *mcpConfig) storeCommit(c deckCommit) (string, bool) {
 	source := c.Src.Handle
 	h := newDeckHandleFor(c.Spec, c.Filename, c.Template.Template)
-	h.TemplatePath, h.BaseDir = c.Template.TemplatePath, c.Template.BaseDir
+	h.TemplatePath, h.BaseDir, h.TemplateHash = c.Template.TemplatePath, c.Template.BaseDir, c.Template.Hash
 	if h.TemplatePath != "" {
 		h.Template = ""
 	}
@@ -275,10 +275,7 @@ func (c deckCommit) unstoredState() *deckState {
 		next = source.NextSlideID
 	}
 	canonical, _ = withSlideIDs(canonical, next)
-	identity := c.Template.TemplatePath
-	if identity == "" {
-		identity = c.Template.Template
-	}
+	identity := c.Template.identity()
 	if identity == "" && source != nil {
 		identity = source.templateIdentity()
 	}

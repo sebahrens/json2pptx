@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -56,6 +57,9 @@ type specRunOutcome struct {
 	// file the run resolved, for the deck handle.
 	BaseDir      string
 	TemplatePath string
+	// TemplateHash is the digest of the template file the run generated on
+	// (go-slide-creator-qhhgv).
+	TemplateHash string
 }
 
 // runCompiledDeckSpec renders a compiled DeckSpec through the shared runner:
@@ -84,7 +88,11 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		out.Result.Diagnostics = append(out.Result.Diagnostics, semanticDiagFromCompile(*d))
 		return out
 	}
-	if resolvedTemplatePath == "" {
+	// A restore after the template file changed renders on the kept copy of the
+	// file the revision was made on (go-slide-creator-qhhgv).
+	pinned := src.pinnedSnapshot(spec.Meta.Template, opts.ArgTemplate, opts.RawTemplatePath)
+	templateFile := cmp.Or(pinned, resolvedTemplatePath)
+	if templateFile == "" {
 		path, templateCleanup, err := resolveTemplatePath(input.Template, mc.templatesDir)
 		if err != nil {
 			out.EarlyDiagnostics = []diagnostics.Diagnostic{
@@ -93,8 +101,13 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 			out.Early = api.MCPDiagnosticsError(out.EarlyDiagnostics)
 			return out
 		}
-		resolvedTemplatePath = path
+		templateFile = path
 		defer templateCleanup()
+	}
+	templateHash, templateBytes, hashErr := readTemplateFile(templateFile)
+	if hashErr == nil {
+		out.TemplateHash = templateHash
+		mc.templateSnapshots.keep(templateHash, templateBytes)
 	}
 	if opts.OutputFilename == "" && opts.DefaultOutputSpec != nil {
 		opts.OutputFilename = deckSpecOutputFilename(spec.Meta.Title, opts.DefaultOutputSpec,
@@ -114,17 +127,35 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		return out
 	}
 
+	// A render of the deck validate just generated promotes that file instead of
+	// generating it again (go-slide-creator-ubbkl).
+	var cacheKey string
+	if tool == "render_deck_spec" || (tool == "validate_deck_spec" && keepsValidatedRun(ctx)) {
+		cacheKey = mc.validatedRunFingerprint(input, compileResult.Diagnostics, out.TemplateHash, baseDir, opts)
+	}
+	if tool == "render_deck_spec" && cacheKey != "" {
+		target := filepath.Join(opts.OutputDir, sanitizeOutputFilename(cmp.Or(opts.OutputFilename, input.OutputFilename)))
+		if promoted, ok := mc.promoteValidatedRun(cacheKey, target, opts.Start); ok {
+			out.Result = promoted
+			return out
+		}
+	}
+
 	// SVG knobs come from the server's effective config, as for
 	// generate_presentation (go-slide-creator-b7qqg.11).
+	generationRuns.Add(1)
 	res, _, _ := renderCompiledSpec(ctx, input, compileResult, mc.withServerSVGConfig(RenderOptions{
 		OutputDir:            opts.OutputDir,
 		OutputFilename:       opts.OutputFilename,
 		TemplatesDir:         mc.templatesDir,
-		ResolvedTemplatePath: resolvedTemplatePath,
+		ResolvedTemplatePath: templateFile,
 		OutputValidation:     opts.OutputValidation,
 		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
 	}), assets, opts.Start)
 	out.Result = res
+	if tool == "validate_deck_spec" && cacheKey != "" {
+		mc.keepValidatedRun(cacheKey, res)
+	}
 	return out
 }
 
@@ -257,6 +288,9 @@ func resolveSpecTemplateMCP(metaTemplate, argTemplate, argTemplatePath string, s
 	if c.Override != "" {
 		c.Warnings = []string{semantic.TemplateOverridePatchWarning(metaTemplate, c.Override)}
 		c.addPathNote()
+	}
+	if src.TemplateNote != "" {
+		c.Warnings = append(c.Warnings, src.TemplateNote)
 	}
 	return c
 }
