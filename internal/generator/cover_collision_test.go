@@ -7,8 +7,8 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
-func coverPH(typ, name string, x, y, w, h int64, text string) shapeXML {
-	t := transformXML{Offset: offsetXML{X: x, Y: y}, Extent: extentXML{CX: w, CY: h}}
+func coverPH(typ, name string, y, h int64, text string) shapeXML {
+	t := transformXML{Offset: offsetXML{X: 381000, Y: y}, Extent: extentXML{CX: 5000000, CY: h}}
 	s := shapeXML{
 		NonVisualProperties: nonVisualPropertiesXML{NvPr: nvPrXML{Placeholder: &placeholderXML{Type: typ}}},
 		ShapeProperties:     shapePropertiesXML{Transform: &t},
@@ -25,9 +25,9 @@ func TestBylineSlotMovesBelowWrappedSubtitle(t *testing.T) {
 	long := strings.Repeat("A programme board paper on the readiness of every workstream ", 4)
 	slotTop := int64(2500000)
 	shapes := []shapeXML{
-		coverPH("title", "Title 1", 381000, 1000000, 5000000, 1200000, "Decision on the plan"),
-		coverPH("subTitle", "Subtitle 2", 381000, 2200000, 5000000, 300000, long),
-		coverPH("body", "Presenter and date", 381000, slotTop, 5000000, 400000, "Click to add text"),
+		coverPH("title", "Title 1", 1000000, 1200000, "Decision on the plan"),
+		coverPH("subTitle", "Subtitle 2", 2200000, 300000, long),
+		coverPH("body", "Presenter and date", slotTop, 400000, "Click to add text"),
 	}
 	ctx := &singlePassContext{SlideContext: SlideContext{slideWidth: 12192000, slideHeight: 6858000}}
 	spec := SlideSpec{Byline: "Steering committee · 14 January 2027"}
@@ -47,9 +47,9 @@ func TestBylineSlotMovesBelowWrappedSubtitle(t *testing.T) {
 // A byline slot the subtitle does not reach stays where the layout put it.
 func TestBylineSlotStaysWhenSubtitleIsShort(t *testing.T) {
 	shapes := []shapeXML{
-		coverPH("title", "Title 1", 381000, 1000000, 5000000, 1200000, "Decision"),
-		coverPH("subTitle", "Subtitle 2", 381000, 2200000, 5000000, 600000, "Programme board"),
-		coverPH("body", "Presenter", 381000, 4000000, 5000000, 400000, "x"),
+		coverPH("title", "Title 1", 1000000, 1200000, "Decision"),
+		coverPH("subTitle", "Subtitle 2", 2200000, 600000, "Programme board"),
+		coverPH("body", "Presenter", 4000000, 400000, "x"),
 	}
 	ctx := &singlePassContext{SlideContext: SlideContext{slideWidth: 12192000, slideHeight: 6858000}}
 	slot := fillBylineSlotShape(shapes, "Jane")
@@ -63,9 +63,9 @@ func TestBylineSlotStaysWhenSubtitleIsShort(t *testing.T) {
 // and is dropped when nothing is left below.
 func TestBylineBoxClearsSiblingPlaceholder(t *testing.T) {
 	shapes := []shapeXML{
-		coverPH("title", "Title 1", 381000, 1000000, 5000000, 1200000, "Decision"),
-		coverPH("subTitle", "Subtitle 2", 381000, 2200000, 5000000, 600000, "Programme board"),
-		coverPH("body", "Text Placeholder 3", 381000, 2900000, 5000000, 800000, "Agenda note"),
+		coverPH("title", "Title 1", 1000000, 1200000, "Decision"),
+		coverPH("subTitle", "Subtitle 2", 2200000, 600000, "Programme board"),
+		coverPH("body", "Text Placeholder 3", 2900000, 800000, "Agenda note"),
 	}
 	ctx := &singlePassContext{SlideContext: SlideContext{slideWidth: 12192000, slideHeight: 6858000}}
 	b := &coverByline{rect: pptx.RectEmu{X: 381000, Y: 3000000, CX: 5000000, CY: 300000}}
@@ -73,7 +73,7 @@ func TestBylineBoxClearsSiblingPlaceholder(t *testing.T) {
 	if got == nil || got.rect.Y < 3700000 {
 		t.Fatalf("byline not moved below the sibling: %+v", got)
 	}
-	shapes[2] = coverPH("body", "Text Placeholder 3", 381000, 2900000, 5000000, 3600000, "Tall note")
+	shapes[2] = coverPH("body", "Text Placeholder 3", 2900000, 3600000, "Tall note")
 	if ctx.bylineClearOfSiblings(shapes, &coverByline{rect: pptx.RectEmu{X: 381000, Y: 3000000, CX: 5000000, CY: 300000}}) != nil {
 		t.Error("byline kept although nothing is left below the sibling")
 	}

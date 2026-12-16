@@ -10,8 +10,8 @@ import (
 // (go-slide-creator-gusih): a layout with picture slots takes them, else a row
 // of pictures over captions is drawn.
 
-func pictured(n int, key string, extra map[string]any) []any {
-	out := make([]any, n)
+func pictured(key string, extra map[string]any) []any {
+	out := make([]any, 3)
 	for i := range out {
 		item := map[string]any{key: string(rune('A' + i)), "image": string(rune('a'+i)) + ".png"}
 		for k, v := range extra {
@@ -43,9 +43,9 @@ func TestItemImagesDrawnAsPictureRow(t *testing.T) {
 		kind SlideKind
 		body map[string]any
 	}{
-		{"process", KindProcess, map[string]any{"title": "How it runs", "steps": pictured(3, "label", map[string]any{"description": "Does a thing."})}},
-		{"pillars", KindPillars, map[string]any{"title": "Pillars", "pillars": pictured(3, "title", map[string]any{"body": []any{"One."}})}},
-		{"kpi", KindKPISnapshot, map[string]any{"title": "Figures", "kpis": pictured(3, "label", map[string]any{"value": "42"})}},
+		{"process", KindProcess, map[string]any{"title": "How it runs", "steps": pictured("label", map[string]any{"description": "Does a thing."})}},
+		{"pillars", KindPillars, map[string]any{"title": "Pillars", "pillars": pictured("title", map[string]any{"body": []any{"One."}})}},
+		{"kpi", KindKPISnapshot, map[string]any{"title": "Figures", "kpis": pictured("label", map[string]any{"value": "42"})}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -69,7 +69,7 @@ func TestItemsWithoutImagesKeepPatterns(t *testing.T) {
 		t.Errorf("a process with no pictures must keep its pattern: %+v", input.Slides[0].ShapeGrid)
 	}
 	// A branching process stays a flow diagram: pictures are not drawn on it.
-	steps := pictured(3, "label", map[string]any{"type": "decision"})
+	steps := pictured("label", map[string]any{"type": "decision"})
 	input, _ = compileOne(t, KindProcess, map[string]any{"title": "Flow", "steps": steps})
 	if input.Slides[0].ShapeGrid != nil {
 		t.Errorf("a branching process drew a picture row")
@@ -84,9 +84,9 @@ func TestItemImagesBindToPictureSlots(t *testing.T) {
 		prefix string
 		text   string
 	}{
-		{"process", KindProcess, map[string]any{"title": "How", "steps": pictured(3, "label", nil)}, "step_", "label"},
-		{"pillars", KindPillars, map[string]any{"title": "P", "pillars": pictured(3, "title", nil)}, "pillar_", "title"},
-		{"kpi", KindKPISnapshot, map[string]any{"title": "K", "kpis": pictured(3, "label", map[string]any{"value": "7"})}, "kpi_", "label"},
+		{"process", KindProcess, map[string]any{"title": "How", "steps": pictured("label", nil)}, "step_", "label"},
+		{"pillars", KindPillars, map[string]any{"title": "P", "pillars": pictured("title", nil)}, "pillar_", "title"},
+		{"kpi", KindKPISnapshot, map[string]any{"title": "K", "kpis": pictured("label", map[string]any{"value": "7"})}, "kpi_", "label"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -110,7 +110,7 @@ func TestItemImagesBindToPictureSlots(t *testing.T) {
 // A layout with no picture slot cannot take a slide that carries pictures: it
 // keeps the drawn row rather than dropping them.
 func TestItemImagesNeverDroppedByPictureLessLayout(t *testing.T) {
-	input, result := compileOne(t, KindProcess, map[string]any{"title": "How", "steps": pictured(3, "label", nil)})
+	input, result := compileOne(t, KindProcess, map[string]any{"title": "How", "steps": pictured("label", nil)})
 	cat := nil2catalog("step_", map[string]int{"title": 0, "step_1.label": 0, "step_2.label": 0, "step_3.label": 0})
 	if BindKindLayouts(result, input, cat) != 0 || input.Slides[0].ShapeGrid == nil {
 		t.Errorf("pictures were dropped by a layout with no picture slot: %v", contentSlots(&input.Slides[0]))

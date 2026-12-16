@@ -30,48 +30,61 @@ func CollectContinuationUnderfilledFindings(input *deckinput.PresentationInput, 
 	grid := gridgeom.ResolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
 	findings := []patterns.FitFinding{}
 	for si, slide := range input.Slides {
-		_, title := slideinfer.ExtractTitleText(slide)
-		if title == "" {
-			title = slide.Headline
-		}
-		_, marked := rhythm.ParseContinuation(title)
-		if !marked && (slide.Origin == nil || !slide.Origin.SplitPage) {
+		if !slideIsContinuation(slide) {
 			continue
 		}
 		var layout *types.LayoutMetadata
 		if si < len(fittedLayouts) {
 			layout = fittedLayouts[si]
 		}
-		for ci, content := range slide.Content {
-			if content.Type != "table" {
-				continue
-			}
-			table := gridgeom.ResolveTableFromContent(&content)
-			if table == nil {
-				continue
-			}
-			bounds := gridgeom.TablePlaceholderBounds(content.PlaceholderID, layout)
-			bounds = continuationTableBounds(bounds, slide, layout, layouts, slideWidth, slideHeight)
-			fontSize := 0
-			if content.FontSize != nil {
-				fontSize = int(*content.FontSize * 100)
-			}
-			if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
-				addBalancedSplit(f, continuationPageRows(input.Slides, si, table))
-				findings = append(findings, *f)
-			}
-		}
+		findings = append(findings, continuationContentTableFindings(input, si, layout, layouts, slideWidth, slideHeight, font)...)
 		if slide.ShapeGrid != nil {
-			geom, _ := gridgeom.PatternExpansionGeometry(slide, layouts, slideWidth, slideHeight, grid)
-			if result := gridgeom.ResolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight); result != nil {
-				from := len(findings)
-				findings = append(findings, continuationGridTableFindings(slide.ShapeGrid, result, slidepath.ShapeGrid(si), font, 0)...)
-				if t := slideTable(slide); t != nil {
-					for i := from; i < len(findings); i++ {
-						addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t))
-					}
-				}
-			}
+			findings = append(findings, continuationShapeGridFindings(input, si, layouts, slideWidth, slideHeight, grid, font)...)
+		}
+	}
+	return findings
+}
+
+// continuationContentTableFindings measures the native content tables of
+// continuation slide si.
+func continuationContentTableFindings(input *deckinput.PresentationInput, si int, layout *types.LayoutMetadata, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, font string) []patterns.FitFinding {
+	var findings []patterns.FitFinding
+	slide := input.Slides[si]
+	for ci, content := range slide.Content {
+		if content.Type != "table" {
+			continue
+		}
+		table := gridgeom.ResolveTableFromContent(&content)
+		if table == nil {
+			continue
+		}
+		bounds := gridgeom.TablePlaceholderBounds(content.PlaceholderID, layout)
+		bounds = continuationTableBounds(bounds, slide, layout, layouts, slideWidth, slideHeight)
+		fontSize := 0
+		if content.FontSize != nil {
+			fontSize = int(*content.FontSize * 100)
+		}
+		if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
+			addBalancedSplit(f, continuationPageRows(input.Slides, si, table))
+			findings = append(findings, *f)
+		}
+	}
+	return findings
+}
+
+// continuationShapeGridFindings measures the shape-grid tables of
+// continuation slide si.
+func continuationShapeGridFindings(input *deckinput.PresentationInput, si int, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, grid *gridgeom.ResolvedGrid, font string) []patterns.FitFinding {
+	slide := input.Slides[si]
+	geom, _ := gridgeom.PatternExpansionGeometry(slide, layouts, slideWidth, slideHeight, grid)
+	result := gridgeom.ResolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
+	if result == nil {
+		return nil
+	}
+	findings := continuationGridTableFindings(slide.ShapeGrid, result, slidepath.ShapeGrid(si), font, 0)
+	if t := slideTable(slide); t != nil {
+		for i := range findings {
+			addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t))
 		}
 	}
 	return findings

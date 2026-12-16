@@ -128,6 +128,11 @@ func runOnboardTemplate() error {
 	}
 	o.TemplatePath = fs.Arg(0)
 	o.Apply = o.Apply || *apply2
+	return dispatchOnboard(o)
+}
+
+// dispatchOnboard checks the flag combination and runs the mode it selects.
+func dispatchOnboard(o onboardOptions) error {
 	if o.Check && o.Apply {
 		return cliInvalidArg("onboard-template: --check writes nothing and cannot be combined with --apply")
 	}

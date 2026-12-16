@@ -241,21 +241,29 @@ func slideSizeOf(parts map[string]*zip.File) (cx, cy int64) {
 	return cx, cy
 }
 
+// brandSlideReader is the walk state of readBrandSlide.
+type brandSlideReader struct {
+	s      brandSlide
+	area   float64
+	stack  []string
+	run    *brandRun
+	spExt  [2]int64
+	spFill string
+	inSp   int
+}
+
+// parent is the n-th ancestor element name of the current element.
+func (r *brandSlideReader) parent(n int) string {
+	if len(r.stack) > n {
+		return r.stack[len(r.stack)-1-n]
+	}
+	return ""
+}
+
 // readBrandSlide collects a slide's ground, runs and shape fills.
 func readBrandSlide(raw []byte, area float64) brandSlide {
-	var s brandSlide
+	r := &brandSlideReader{area: area}
 	dec := xml.NewDecoder(bytes.NewReader(raw))
-	var stack []string
-	var run *brandRun
-	var spExt [2]int64
-	var spFill string
-	inSp := 0
-	parent := func(n int) string {
-		if len(stack) > n {
-			return stack[len(stack)-1-n]
-		}
-		return ""
-	}
 	for {
 		tok, err := dec.Token()
 		if err != nil {
@@ -263,109 +271,130 @@ func readBrandSlide(raw []byte, area float64) brandSlide {
 		}
 		switch t := tok.(type) {
 		case xml.StartElement:
-			name := t.Name.Local
-			switch name {
-			case "sp", "pic":
-				inSp++
-				spExt, spFill = [2]int64{}, ""
-			case "r":
-				run = &brandRun{}
-			case "rPr":
-				if run != nil {
-					for _, a := range t.Attr {
-						if a.Name.Local == "sz" {
-							run.sz, _ = strconv.Atoi(a.Value)
-						}
-					}
-				}
-			case "latin":
-				if run != nil && parent(0) == "rPr" {
-					for _, a := range t.Attr {
-						if a.Name.Local == "typeface" && !strings.HasPrefix(a.Value, "+") {
-							run.font = a.Value
-						}
-					}
-				}
-			case "ext":
-				if inSp > 0 && parent(0) == "xfrm" && parent(1) == "spPr" {
-					for _, a := range t.Attr {
-						v, _ := strconv.ParseInt(a.Value, 10, 64)
-						switch a.Name.Local {
-						case "cx":
-							spExt[0] = v
-						case "cy":
-							spExt[1] = v
-						}
-					}
-				}
-			case "srgbClr":
-				hex := ""
-				for _, a := range t.Attr {
-					if a.Name.Local == "val" {
-						hex = strings.ToUpper(a.Value)
-					}
-				}
-				if len(hex) != 6 || parent(0) != "solidFill" {
-					break
-				}
-				switch parent(1) {
-				case "bgPr":
-					if s.bg == "" {
-						s.bg = hex
-					}
-				case "rPr":
-					if run != nil {
-						run.color = hex
-					}
-				case "spPr":
-					if inSp > 0 && spFill == "" {
-						spFill = hex
-					}
-				}
-			case "blipFill":
-				if parent(0) == "bgPr" {
-					s.pictBg = true
-				}
-			case "gradFill", "pattFill":
-				if parent(0) == "bgPr" {
-					s.otherBg = true
-				}
-			}
-			stack = append(stack, name)
+			r.start(t)
+			r.stack = append(r.stack, t.Name.Local)
 		case xml.CharData:
-			if run != nil && parent(0) == "t" {
-				for _, r := range strings.TrimSpace(string(t)) {
-					run.chars++
-					if r < 0x250 {
-						run.latin++
-					}
-				}
-			}
+			r.chars(t)
 		case xml.EndElement:
-			if len(stack) > 0 {
-				stack = stack[:len(stack)-1]
+			if len(r.stack) > 0 {
+				r.stack = r.stack[:len(r.stack)-1]
 			}
-			switch t.Name.Local {
-			case "r":
-				if run != nil && run.chars > 0 {
-					s.runs = append(s.runs, *run)
+			r.end(t.Name.Local)
+		}
+	}
+	return r.s
+}
+
+func (r *brandSlideReader) start(t xml.StartElement) {
+	switch t.Name.Local {
+	case "sp", "pic":
+		r.inSp++
+		r.spExt, r.spFill = [2]int64{}, ""
+	case "r":
+		r.run = &brandRun{}
+	case "rPr":
+		if r.run != nil {
+			for _, a := range t.Attr {
+				if a.Name.Local == "sz" {
+					r.run.sz, _ = strconv.Atoi(a.Value)
 				}
-				run = nil
-			case "sp", "pic":
-				if inSp > 0 {
-					inSp--
+			}
+		}
+	case "latin":
+		if r.run != nil && r.parent(0) == "rPr" {
+			for _, a := range t.Attr {
+				if a.Name.Local == "typeface" && !strings.HasPrefix(a.Value, "+") {
+					r.run.font = a.Value
 				}
-				if t.Name.Local == "pic" && area > 0 && float64(spExt[0])*float64(spExt[1])/area >= brandFullBleed {
-					s.pictFull = true
-				}
-				if spFill != "" && spExt[0] > 0 && spExt[1] > 0 && area > 0 {
-					s.fills = append(s.fills, brandFill{hex: spFill, area: float64(spExt[0]) * float64(spExt[1]) / area})
-				}
-				spFill = ""
+			}
+		}
+	case "ext":
+		r.startExt(t)
+	case "srgbClr":
+		r.startSrgb(t)
+	case "blipFill":
+		if r.parent(0) == "bgPr" {
+			r.s.pictBg = true
+		}
+	case "gradFill", "pattFill":
+		if r.parent(0) == "bgPr" {
+			r.s.otherBg = true
+		}
+	}
+}
+
+// startExt records a shape's extent from its xfrm.
+func (r *brandSlideReader) startExt(t xml.StartElement) {
+	if r.inSp > 0 && r.parent(0) == "xfrm" && r.parent(1) == "spPr" {
+		for _, a := range t.Attr {
+			v, _ := strconv.ParseInt(a.Value, 10, 64)
+			switch a.Name.Local {
+			case "cx":
+				r.spExt[0] = v
+			case "cy":
+				r.spExt[1] = v
 			}
 		}
 	}
-	return s
+}
+
+// startSrgb routes an sRGB colour to the ground, run or shape fill it sets.
+func (r *brandSlideReader) startSrgb(t xml.StartElement) {
+	hex := ""
+	for _, a := range t.Attr {
+		if a.Name.Local == "val" {
+			hex = strings.ToUpper(a.Value)
+		}
+	}
+	if len(hex) != 6 || r.parent(0) != "solidFill" {
+		return
+	}
+	switch r.parent(1) {
+	case "bgPr":
+		if r.s.bg == "" {
+			r.s.bg = hex
+		}
+	case "rPr":
+		if r.run != nil {
+			r.run.color = hex
+		}
+	case "spPr":
+		if r.inSp > 0 && r.spFill == "" {
+			r.spFill = hex
+		}
+	}
+}
+
+func (r *brandSlideReader) chars(t xml.CharData) {
+	if r.run != nil && r.parent(0) == "t" {
+		for _, c := range strings.TrimSpace(string(t)) {
+			r.run.chars++
+			if c < 0x250 {
+				r.run.latin++
+			}
+		}
+	}
+}
+
+func (r *brandSlideReader) end(name string) {
+	switch name {
+	case "r":
+		if r.run != nil && r.run.chars > 0 {
+			r.s.runs = append(r.s.runs, *r.run)
+		}
+		r.run = nil
+	case "sp", "pic":
+		if r.inSp > 0 {
+			r.inSp--
+		}
+		if name == "pic" && r.area > 0 && float64(r.spExt[0])*float64(r.spExt[1])/r.area >= brandFullBleed {
+			r.s.pictFull = true
+		}
+		if r.spFill != "" && r.spExt[0] > 0 && r.spExt[1] > 0 && r.area > 0 {
+			r.s.fills = append(r.s.fills, brandFill{hex: r.spFill, area: float64(r.spExt[0]) * float64(r.spExt[1]) / r.area})
+		}
+		r.spFill = ""
+	}
 }
 
 // themeIsStock reports a theme whose fonts are the Office ones and whose first
@@ -526,8 +555,50 @@ func sortWeighted(l []weighted) {
 }
 
 func (b *Brand) derive(slides []brandSlide, scale float64) {
-	// Grounds: the page colour of each slide; a slide with no p:bg shows the
-	// stock white.
+	grounds := b.deriveGrounds(slides)
+	g1 := grounds[0].hex
+	b.coverGround = slides[0].ground()
+	if b.coverGround == "" {
+		b.coverGround = g1
+	}
+
+	b.deriveFonts(slides, scale)
+	t1 := mainTextColour(slides, g1)
+	accents := pickAccents(slides, grounds, g1, t1)
+	for _, a := range accents {
+		b.Accents = append(b.Accents, BrandColor{Hex: a.hex, Weight: math.Round(a.w*100) / 100})
+	}
+	hexes := accentHexes(accents, g1, t1)
+
+	// The second ground (any other page colour) is the theme's second surface.
+	bg2 := mixHex(g1, t1, 0.06)
+	for _, g := range grounds[1:] {
+		if colourDistance(g.hex, g1) >= brandNearDistance {
+			bg2 = g.hex
+			break
+		}
+	}
+	tx2 := mixHex(t1, g1, 0.25)
+	dark := relLum(g1) < 0.18
+	b.Theme.Dark = dark
+	colors := map[string]string{}
+	if dark {
+		colors["dk1"], colors["lt1"], colors["dk2"], colors["lt2"] = g1, t1, bg2, tx2
+	} else {
+		colors["lt1"], colors["dk1"], colors["lt2"], colors["dk2"] = g1, t1, bg2, tx2
+	}
+	for i, h := range hexes {
+		colors["accent"+strconv.Itoa(i+1)] = h
+	}
+	colors["hlink"], colors["folHlink"] = hexes[0], hexes[min(1, len(hexes)-1)]
+	b.Theme.Colors = colors
+
+	b.assignLayoutGrounds(grounds, g1)
+}
+
+// deriveGrounds is the page colour of each slide, weighted by slide count and
+// heaviest first; a slide with no p:bg shows the stock white.
+func (b *Brand) deriveGrounds(slides []brandSlide) []weighted {
 	var grounds []weighted
 	for _, s := range slides {
 		g := s.ground()
@@ -547,13 +618,12 @@ func (b *Brand) derive(slides []brandSlide, scale float64) {
 		grounds = []weighted{{defaultBrandGround, 0}}
 	}
 	sortWeighted(grounds)
-	g1 := grounds[0].hex
-	b.coverGround = slides[0].ground()
-	if b.coverGround == "" {
-		b.coverGround = g1
-	}
+	return grounds
+}
 
-	// Typefaces: heading from the large runs, body from the small ones.
+// deriveFonts sets the typefaces: heading from the large runs, body from the
+// small ones.
+func (b *Brand) deriveFonts(slides []brandSlide, scale float64) {
 	headChars, bodyChars := map[string]int{}, map[string]int{}
 	total := 0
 	allFonts := map[string]int{}
@@ -584,8 +654,10 @@ func (b *Brand) derive(slides []brandSlide, scale float64) {
 	}
 	b.Theme.HeadingFont, b.Theme.BodyFont = head, body
 	b.Fonts = rankedKeys(allFonts)
+}
 
-	// Text colour: the most used run colour that reads on the main ground.
+// mainTextColour is the most used run colour that reads on the main ground g1.
+func mainTextColour(slides []brandSlide, g1 string) string {
 	var texts []weighted
 	for _, s := range slides {
 		for _, r := range s.runs {
@@ -595,22 +667,21 @@ func (b *Brand) derive(slides []brandSlide, scale float64) {
 		}
 	}
 	sortWeighted(texts)
-	t1 := ""
 	for _, c := range texts {
 		if contrastOf(c.hex, g1) >= brandMinContrast {
-			t1 = c.hex
-			break
+			return c.hex
 		}
 	}
-	if t1 == "" {
-		t1 = "000000"
-		if relLum(g1) < 0.4 {
-			t1 = "FFFFFF"
-		}
+	if relLum(g1) < 0.4 {
+		return "FFFFFF"
 	}
+	return "000000"
+}
 
-	// Accents: chromatic shape fills and run colours (area and characters),
-	// the other grounds, then neutrals; never the main ground or text colour.
+// pickAccents chooses the accents: chromatic shape fills and run colours (area
+// and characters), the other grounds, then neutrals; never the main ground g1
+// or text colour t1.
+func pickAccents(slides []brandSlide, grounds []weighted, g1, t1 string) []weighted {
 	var cand []weighted
 	for _, s := range slides {
 		for _, f := range s.fills {
@@ -643,20 +714,27 @@ func (b *Brand) derive(slides []brandSlide, scale float64) {
 			if len(accents) == brandAccentSlots {
 				break
 			}
-			dup := false
-			for _, a := range accents {
-				if colourDistance(a.hex, c.hex) < brandNearDistance {
-					dup = true
-				}
-			}
-			if !dup {
+			if !nearAnyAccent(accents, c.hex) {
 				accents = append(accents, c)
 			}
 		}
 	}
+	return accents
+}
+
+// nearAnyAccent reports a colour too close to one already picked.
+func nearAnyAccent(accents []weighted, hex string) bool {
 	for _, a := range accents {
-		b.Accents = append(b.Accents, BrandColor{Hex: a.hex, Weight: math.Round(a.w*100) / 100})
+		if colourDistance(a.hex, hex) < brandNearDistance {
+			return true
+		}
 	}
+	return false
+}
+
+// accentHexes fills the theme's accent slots: the picked accents, then tints
+// and shades of them (or mixes of text and ground when none were found).
+func accentHexes(accents []weighted, g1, t1 string) []string {
 	hexes := make([]string, 0, brandAccentSlots)
 	for _, a := range accents {
 		hexes = append(hexes, a.hex)
@@ -673,32 +751,12 @@ func (b *Brand) derive(slides []brandSlide, scale float64) {
 			hexes = append(hexes, mixHex(base, "000000", 0.35))
 		}
 	}
+	return hexes
+}
 
-	// The second ground (any other page colour) is the theme's second surface.
-	bg2 := mixHex(g1, t1, 0.06)
-	for _, g := range grounds[1:] {
-		if colourDistance(g.hex, g1) >= brandNearDistance {
-			bg2 = g.hex
-			break
-		}
-	}
-	tx2 := mixHex(t1, g1, 0.25)
-	dark := relLum(g1) < 0.18
-	b.Theme.Dark = dark
-	colors := map[string]string{}
-	if dark {
-		colors["dk1"], colors["lt1"], colors["dk2"], colors["lt2"] = g1, t1, bg2, tx2
-	} else {
-		colors["lt1"], colors["dk1"], colors["lt2"], colors["dk2"] = g1, t1, bg2, tx2
-	}
-	for i, h := range hexes {
-		colors["accent"+strconv.Itoa(i+1)] = h
-	}
-	colors["hlink"], colors["folHlink"] = hexes[0], hexes[min(1, len(hexes)-1)]
-	b.Theme.Colors = colors
-
-	// Which layout takes which ground: the title slide the first slide's, the
-	// section header the most common other ground.
+// assignLayoutGrounds records which layout takes which ground: the title slide
+// the first slide's, the section header the most common other ground.
+func (b *Brand) assignLayoutGrounds(grounds []weighted, g1 string) {
 	b.sectGround = ""
 	for _, g := range grounds[1:] {
 		b.sectGround = g.hex
