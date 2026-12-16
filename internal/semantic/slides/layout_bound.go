@@ -622,6 +622,9 @@ type BindOutcome struct {
 	// TitleNote says why the slide's title does not fit the title frame of the
 	// layout the author chose, which took the slide anyway ("" when it fits).
 	TitleNote string
+	// TitleBreaks is true when the title has a word the chosen layout's title
+	// frame is too narrow for even at the fitted size: a measured mid-word break.
+	TitleBreaks bool
 }
 
 // CompileOnLayout compiles a slide of the kind onto the first layout in the
@@ -697,7 +700,7 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 		}
 		bestUnused = unused
 		slide, links := bindSlide(binder, in, l, fields)
-		fit = BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded, TitleNote: l.titleAdvisory.titleMisfit(in.Title)}
+		fit = BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded, TitleNote: l.titleAdvisory.titleMisfit(in.Title), TitleBreaks: l.titleAdvisory.titleBreaksWord(in.Title)}
 	}
 	if fit.Slide != nil {
 		return fit

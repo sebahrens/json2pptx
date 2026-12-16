@@ -188,11 +188,7 @@ func BindKindLayoutsOn(result *CompileResult, input *deckinput.PresentationInput
 		}
 		appendBindNotes(result, si, kind, path, out.Folded, input.Slides[i].LayoutID, analysis)
 		if out.TitleNote != "" {
-			result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
-				Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + ".title", Severity: diagnostics.SeverityInfo,
-				Message: fmt.Sprintf("%s: the slide stays on the layout you chose, and the title wraps or shrinks to fit it; a shorter title or a layout with a wider title frame reads better", out.TitleNote),
-				Details: map[string]any{"route": "layout", "layout_id": input.Slides[i].LayoutID},
-			})
+			result.Diagnostics = append(result.Diagnostics, titleNoteDiagnostic(kind, in, cat, analysis, out, path, input.Slides[i].LayoutID))
 		}
 		// A bind that loses nothing is no finding: an info the author cannot
 		// act on keeps a repair journey from ending clean. Content a layout
@@ -439,4 +435,50 @@ func mergedMetricsDiagnostic(kind, path string, folded []string, landed string, 
 		Message: fmt.Sprintf("image_case metrics are written as plain text lines on layout %q, which has no figure slot, so they lose their big-figure tiles; show the figures on a kpi_snapshot slide, or choose a layout with a metrics slot", where),
 		Details: map[string]any{"route": "layout", "folded": "metrics", "layout_id": landed},
 	}, true
+}
+
+// titleNoteDiagnostic reports that the title does not fit the title frame of
+// the layout the author chose, which took the slide anyway. A measured
+// mid-word break is a warning that names a layout with a wider title frame
+// that can host the slide (go-slide-creator-i2z5m); a title that only wraps or
+// shrinks stays an info.
+func titleNoteDiagnostic(kind string, in slides.Input, cat slides.KindLayouts, analysis *types.TemplateAnalysis, out slides.BindOutcome, path, landed string) diagnostics.Diagnostic {
+	d := diagnostics.Diagnostic{
+		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + ".title", Severity: diagnostics.SeverityInfo,
+		Message: fmt.Sprintf("%s: the slide stays on the layout you chose, and the title wraps or shrinks to fit it; a shorter title or a layout with a wider title frame reads better", out.TitleNote),
+		Details: map[string]any{"route": "layout", "layout_id": landed},
+	}
+	if !out.TitleBreaks {
+		return d
+	}
+	d.Severity = diagnostics.SeverityWarning
+	d.Message = fmt.Sprintf("%s: a word of the title is wider than that frame, so the renderer breaks it mid-word; the slide stays on the layout you chose", out.TitleNote)
+	if alt := widerTitleLayout(kind, in, cat, analysis, landed); alt != nil {
+		d.Message += fmt.Sprintf("; layout %q has a wider title frame and can host this slide (set `layout` to %q)", layoutRef(alt), layoutRef(alt))
+		d.Details["suggested_layout_id"] = alt.ID
+	} else {
+		d.Message += "; shorten the long word or pick a layout with a wider title frame"
+	}
+	return d
+}
+
+// widerTitleLayout is a layout of the kind's catalog, other than the one the
+// slide landed on, that takes the slide with its title unbroken (nil when
+// none does).
+func widerTitleLayout(kind string, in slides.Input, cat slides.KindLayouts, analysis *types.TemplateAnalysis, landed string) *types.LayoutMetadata {
+	if analysis == nil {
+		return nil
+	}
+	for _, l := range cat[kind] {
+		if l.LayoutID == landed {
+			continue
+		}
+		o := slides.BindOnLayout(kind, in, cat, l.LayoutID)
+		if o.Slide != nil && !o.TitleBreaks && o.TitleNote == "" {
+			if lm := templateLayoutByID(analysis, l.LayoutID); lm != nil {
+				return lm
+			}
+		}
+	}
+	return nil
 }
