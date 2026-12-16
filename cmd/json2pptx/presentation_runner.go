@@ -504,6 +504,11 @@ func continueConvertedRefusal(input *PresentationInput, refusal, convErr error, 
 	}
 
 	if loss == nil {
+		// A chart with no room for its plot on a short frame gets a slide of
+		// its own.
+		if idx, path, ok := chartTooSmallRefusal(refusal, convErr); ok {
+			return continueChartAlone(input, idx, path, ladder, res)
+		}
 		return false
 	}
 	idx := slidepath.SlideIndex(loss.Path)

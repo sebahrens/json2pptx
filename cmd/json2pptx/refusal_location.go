@@ -206,8 +206,12 @@ func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, los
 	if loss == nil || len(res.TableContinuations) >= maxTableContinuations {
 		return false
 	}
-	address, ok := splitRefusedText(input, inputIdx, loss)
+	address, why, ok := splitRefusedTextWhy(input, inputIdx, loss)
 	if !ok {
+		// The refusal stands; it says why the slide could not continue.
+		if why != "" && !strings.Contains(loss.Message, why) {
+			loss.Message += " (it cannot continue on a second slide: " + why + ")"
+		}
 		return false
 	}
 	ladder.insertedAfter(inputIdx)
@@ -221,33 +225,40 @@ func continueRefusedContent(input *PresentationInput, inputIdx, specIdx int, los
 // and false (leaving the deck as it was) when the refusal is another code or
 // the slide has no cell boundary to split at.
 func splitRefusedText(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (string, bool) {
+	address, _, ok := splitRefusedTextWhy(input, inputIdx, loss)
+	return address, ok
+}
+
+// splitRefusedTextWhy is splitRefusedText with the reason the split was not
+// made, when the slide is one it would split but has no legal cut.
+func splitRefusedTextWhy(input *PresentationInput, inputIdx int, loss *patterns.ValidationError) (address, why string, ok bool) {
 	switch loss.Code {
 	case patterns.ErrCodeTextBelowReadableMin, patterns.ErrCodeTextTrimmed, patterns.ErrCodeReadabilityTrimmed, patterns.ErrCodeBodyTooLong:
 	default:
-		return "", false
+		return "", "", false
 	}
 	if inputIdx < 0 || inputIdx >= len(input.Slides) {
-		return "", false
+		return "", "", false
 	}
 	if s := &input.Slides[inputIdx]; s.ShapeGrid == nil && s.Pattern == nil {
-		return "", false
+		return "", "", false
 	} else if s.Pattern != nil && s.Pattern.Name == "table-highlight" {
 		// An option matrix is one comparison: its options read against each
 		// other on one slide, and a 3 + 2 split leaves neither page a matrix
 		// (and the half-matrix budgets then flag copy the whole fits). The refusal
 		// stands, with its cut that keeps the board (remove a detail).
-		return "", false
+		return "", "", false
 	}
 	deckinput.KeepSlideAddresses(input.Slides)
-	address := input.Slides[inputIdx].Origin.Pointer
+	address = input.Slides[inputIdx].Origin.Pointer
 	before := len(input.Slides)
 	fix := applySplitPattern(input, inputIdx, map[string]any{"title_part_2": "(cont.)"})
 	if !fix.Applied || len(input.Slides) != before+1 {
-		return "", false
+		return "", fix.Message, false
 	}
 	input.Slides[inputIdx].Origin = &deckinput.SlideOrigin{Pointer: address}
 	input.Slides[inputIdx+1].Origin = &deckinput.SlideOrigin{Pointer: address, Generated: true, Continuation: true}
-	return address, true
+	return address, "", true
 }
 
 // insertedAfter moves the per-slide ladder steps of the slides after idx up
