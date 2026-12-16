@@ -451,6 +451,61 @@ func bulletParagraphLevel(baseLevel, depth int) int {
 	return level
 }
 
+// resolveBulletLevel picks the level bullets are written at:
+//  1. masterBulletLevel when valid (>=0), from the slide master;
+//  2. otherwise the first bullet-enabled level of the layout's styles;
+//  3. otherwise level 0.
+func resolveBulletLevel(templateStyles []bulletLevelStyle, masterBulletLevel int) int {
+	bulletLevel := masterBulletLevel
+	if bulletLevel < 0 {
+		bulletLevel = findFirstBulletLevel(templateStyles)
+	}
+	if bulletLevel < 0 {
+		bulletLevel = 0
+	}
+	return bulletLevel
+}
+
+// bulletListParagraphs builds one paragraph per bullet text at the level its
+// indent depth asks for, with auto/typed numbering or plain-list handling
+// applied as setBulletParagraphs decided.
+func bulletListParagraphs(shape *shapeXML, texts []string, depths []int, templateStyles []bulletLevelStyle, bulletLevel int, hasHeader, plain, numbered bool, numberStart int) []paragraphXML {
+	paragraphs := make([]paragraphXML, len(texts))
+	for i, bullet := range texts {
+		// Each bullet renders at the level its indent asks for, so a nested
+		// bullet picks up the master's smaller size and secondary glyph
+		// instead of the parent's.
+		pProps, rProps := getBulletStyleForLevel(templateStyles, bulletParagraphLevel(bulletLevel, depths[i]))
+		switch {
+		case numbered && numberStart == 1:
+			applyAutoNumbering(pProps)
+		case numbered:
+			applyTypedNumbering(pProps)
+		}
+		lvl := bulletParagraphLevel(bulletLevel, depths[i])
+		// One flat line is not a list the author asked for: where its layout
+		// level draws no glyph the line stays plain, as the layout set it
+		// (go-slide-creator-woreu).
+		singleLine := len(texts) == 1 && depths[i] == 0 && !hasHeader
+		if plain {
+			pProps = plainListParagraph(pProps, depths[i])
+		} else if (!numbered || numberStart == 1) && !(singleLine && !shape.levelDrawsBullet(pProps, lvl)) {
+			// A typed-number paragraph asked for no glyph: marking it would
+			// put the template's bullet back beside the author's number.
+			pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
+		}
+
+		// Parse inline tag formatting and create runs
+		runs := createFormattedRuns(bullet, rProps)
+
+		paragraphs[i] = paragraphXML{
+			Properties: pProps,
+			Runs:       runs,
+		}
+	}
+	return paragraphs
+}
+
 // setBulletParagraphs sets multiple bullet paragraphs in the shape.
 // It preserves paragraph and run properties from the layout template.
 // masterBulletLevel specifies the first level with bullets from the slide master (-1 to auto-detect).
@@ -475,17 +530,7 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 	// Extract template styling from existing paragraphs (one per level)
 	templateStyles := extractBulletTemplateStyles(shape.TextBody.Paragraphs)
 
-	// Determine the bullet level to use:
-	// 1. If masterBulletLevel is valid (>=0), use it (from slide master)
-	// 2. Otherwise try to detect from layout template styles
-	// 3. Fall back to level 0
-	bulletLevel := masterBulletLevel
-	if bulletLevel < 0 {
-		bulletLevel = findFirstBulletLevel(templateStyles)
-	}
-	if bulletLevel < 0 {
-		bulletLevel = 0
-	}
+	bulletLevel := resolveBulletLevel(templateStyles, masterBulletLevel)
 
 	// Leading whitespace is the author asking for a sub-bullet. Read the depth
 	// and strip the whitespace BEFORE anything else looks at the text, so the
@@ -509,39 +554,7 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 		texts = stripped
 	}
 
-	paragraphs := make([]paragraphXML, len(texts))
-	for i, bullet := range texts {
-		// Each bullet renders at the level its indent asks for, so a nested
-		// bullet picks up the master's smaller size and secondary glyph
-		// instead of the parent's.
-		pProps, rProps := getBulletStyleForLevel(templateStyles, bulletParagraphLevel(bulletLevel, depths[i]))
-		switch {
-		case numbered && numberStart == 1:
-			applyAutoNumbering(pProps)
-		case numbered:
-			applyTypedNumbering(pProps)
-		}
-		lvl := bulletParagraphLevel(bulletLevel, depths[i])
-		// One flat line is not a list the author asked for: where its layout
-		// level draws no glyph the line stays plain, as the layout set it
-		// (go-slide-creator-woreu).
-		singleLine := len(texts) == 1 && depths[i] == 0 && header == ""
-		if plain {
-			pProps = plainListParagraph(pProps, depths[i])
-		} else if (!numbered || numberStart == 1) && !(singleLine && !shape.levelDrawsBullet(pProps, lvl)) {
-			// A typed-number paragraph asked for no glyph: marking it would
-			// put the template's bullet back beside the author's number.
-			pProps = markListParagraph(shape, pProps, bulletParagraphLevel(bulletLevel, depths[i]))
-		}
-
-		// Parse inline tag formatting and create runs
-		runs := createFormattedRuns(bullet, rProps)
-
-		paragraphs[i] = paragraphXML{
-			Properties: pProps,
-			Runs:       runs,
-		}
-	}
+	paragraphs := bulletListParagraphs(shape, texts, depths, templateStyles, bulletLevel, header != "", plain, numbered, numberStart)
 	if numbered && numberStart == 1 {
 		hangAutoNumbering(paragraphs, shape.TextBody.ListStyle)
 	}
@@ -590,34 +603,10 @@ func setBulletParagraphs(shape *shapeXML, placeholderID string, value interface{
 	return nil
 }
 
-// setBodyAndBulletsParagraphs sets a body paragraph followed by bullet paragraphs.
-// The body text appears without a bullet marker, followed by bullet points.
-// It preserves paragraph and run properties from the layout template.
-// masterBulletLevel specifies the first level with bullets from the slide master (-1 to auto-detect).
-func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value interface{}, masterBulletLevel int, autofitOpts ...autofitOption) error {
-	content, ok := value.(BodyAndBulletsContent)
-	if !ok {
-		return fmt.Errorf("invalid body_and_bullets value for placeholder %s", placeholderID)
-	}
-
-	// Extract template styling from existing paragraphs
-	templateStyles := extractBulletTemplateStyles(shape.TextBody.Paragraphs)
-
-	// Determine the bullet level to use:
-	// 1. If masterBulletLevel is valid (>=0), use it (from slide master)
-	// 2. Otherwise try to detect from layout template styles
-	// 3. Fall back to level 0
-	bulletLevel := masterBulletLevel
-	if bulletLevel < 0 {
-		bulletLevel = findFirstBulletLevel(templateStyles)
-	}
-	if bulletLevel < 0 {
-		// No bullet-enabled level found, use level 0 as fallback
-		bulletLevel = 0
-	}
-
+// bodyParagraphs renders the lead body text of a body_and_bullets value as
+// bold paragraphs without a bullet marker.
+func bodyParagraphs(content BodyAndBulletsContent, templateStyles []bulletLevelStyle) []paragraphXML {
 	var paragraphs []paragraphXML
-
 	// Add body text as paragraph(s) (using level 0 style without bullet).
 	// Body may contain multiple paragraphs separated by "\n" (from blank lines
 	// in the source markdown). Each is rendered as a separate OOXML paragraph.
@@ -648,7 +637,13 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 			})
 		}
 	}
+	return paragraphs
+}
 
+// bodyBulletParagraphs renders the bullets of a body_and_bullets value, each at
+// the level its own indent asks for.
+func bodyBulletParagraphs(shape *shapeXML, content BodyAndBulletsContent, templateStyles []bulletLevelStyle, bulletLevel int) []paragraphXML {
+	var paragraphs []paragraphXML
 	// Add bullet paragraphs, each at the level its own indent asks for.
 	for _, bullet := range content.Bullets {
 		depth, text := pptx.BulletIndentDepth(bullet)
@@ -668,11 +663,17 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 			Runs:       runs,
 		})
 	}
+	return paragraphs
+}
 
+// trailingBodyParagraphs renders the text after the bullets of a
+// body_and_bullets value as paragraphs without a bullet marker.
+func trailingBodyParagraphs(trailing string, templateStyles []bulletLevelStyle) []paragraphXML {
+	var paragraphs []paragraphXML
 	// Add trailing body text after bullets (using level 0 style without bullet).
 	// TrailingBody may contain multiple paragraphs separated by "\n".
-	if content.TrailingBody != "" {
-		for j, trailingPara := range strings.Split(content.TrailingBody, "\n") {
+	if trailing != "" {
+		for j, trailingPara := range strings.Split(trailing, "\n") {
 			if trailingPara == "" {
 				continue
 			}
@@ -690,6 +691,27 @@ func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value in
 			})
 		}
 	}
+	return paragraphs
+}
+
+// setBodyAndBulletsParagraphs sets a body paragraph followed by bullet paragraphs.
+// The body text appears without a bullet marker, followed by bullet points.
+// It preserves paragraph and run properties from the layout template.
+// masterBulletLevel specifies the first level with bullets from the slide master (-1 to auto-detect).
+func setBodyAndBulletsParagraphs(shape *shapeXML, placeholderID string, value interface{}, masterBulletLevel int, autofitOpts ...autofitOption) error {
+	content, ok := value.(BodyAndBulletsContent)
+	if !ok {
+		return fmt.Errorf("invalid body_and_bullets value for placeholder %s", placeholderID)
+	}
+
+	// Extract template styling from existing paragraphs
+	templateStyles := extractBulletTemplateStyles(shape.TextBody.Paragraphs)
+
+	bulletLevel := resolveBulletLevel(templateStyles, masterBulletLevel)
+
+	paragraphs := bodyParagraphs(content, templateStyles)
+	paragraphs = append(paragraphs, bodyBulletParagraphs(shape, content, templateStyles, bulletLevel)...)
+	paragraphs = append(paragraphs, trailingBodyParagraphs(content.TrailingBody, templateStyles)...)
 
 	unmarkNestedUnderUnmarkedBase(paragraphs, shape.TextBody.ListStyle, bulletLevel)
 	shape.TextBody.Paragraphs = paragraphs
@@ -822,17 +844,7 @@ func setBulletGroupsParagraphs(shape *shapeXML, placeholderID string, value inte
 	// Extract template styling from existing paragraphs
 	templateStyles := extractBulletTemplateStyles(shape.TextBody.Paragraphs)
 
-	// Determine the bullet level to use:
-	// 1. If masterBulletLevel is valid (>=0), use it (from slide master)
-	// 2. Otherwise try to detect from layout template styles
-	// 3. Fall back to level 0
-	bulletLevel := masterBulletLevel
-	if bulletLevel < 0 {
-		bulletLevel = findFirstBulletLevel(templateStyles)
-	}
-	if bulletLevel < 0 {
-		bulletLevel = 0
-	}
+	bulletLevel := resolveBulletLevel(templateStyles, masterBulletLevel)
 
 	var paragraphs []paragraphXML
 

@@ -362,12 +362,12 @@ func delightRefusesUnreadable(t *testing.T) {
 	if under := errorsUnder(env, "/slides/1"); len(under) == 0 {
 		t.Errorf("no blocking finding on the over-full slide: %+v", env.Findings)
 	}
-	// The readable minimum, and a field of the slide to cut.
+	// The readable minimum (the fixture is a read deck: 9 pt), and a field of the slide to cut.
 	raw, err := json.Marshal(answer.ValidateStructured)
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantAll(t, "the response", string(raw), `"min_font_pt":12`, "/slides/1/points/")
+	wantAll(t, "the response", string(raw), `"min_font_pt":9`, "/slides/1/points/")
 }
 
 // The template listing an agent picks a name from is one small row each.
