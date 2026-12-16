@@ -738,7 +738,7 @@ Remedy: shorten the fields until the line is at most `max_chars` characters and 
 **Fix kind:** `review`
 **Emitted at:** render (generate / render_deck_spec / score_deck)
 
-A text content block repeats a text the slide's layout already prints (go-slide-creator-pew5q): a closing layout whose static text box reads `corp.com` while the slide's subtitle also says `corp.com`, so the page shows it twice. The comparison is against the non-placeholder text shapes of the layout and of the master it shows, folded for case and whitespace; a slide keeps only a layout's placeholder shapes, so the static text never appears on the slide to be compared. The block is drawn anyway. `fix.params` carries `placeholder_id`, `layout_id`, `text` and a `hint` (clear the block). The same equality on `footer.left_text` is resolved without a finding: the footer line is not drawn a second time (a generation warning says so).
+A text content block repeats a text the slide's layout already prints (go-slide-creator-pew5q): a closing layout whose static text box reads `corp.com` while the slide's subtitle also says `corp.com`, so the page shows it twice. The comparison is against the non-placeholder text shapes of the layout and of the master it shows, folded for case and whitespace; a slide keeps only a layout's placeholder shapes, so the static text never appears on the slide to be compared. The block is drawn anyway. `fix.params` carries `placeholder_id`, `layout_id`, `text` and a `hint` (clear the block). The same equality on `footer.left_text` is resolved without a finding: the footer line is not drawn a second time (a generation warning says so). A title-slide `byline` that states a date the cover layout already prints (`March 2026` baked into the artwork; `15 March 2026` and `March 15, 2026` match it, matched by month and year) is resolved the same way: that date is left out of the byline (`Jane Doe | 15 March 2026` becomes `Jane Doe`), the finding's `path` is the slide's `/byline` and `text` is the date (go-slide-creator-4gpoz).
 
 ```json
 {
@@ -769,6 +769,24 @@ A title-slide or closing subtitle still needs more than one line after the engin
 ```
 
 The finding states the size and width it measured: a renderer that shrinks text to its box (LibreOffice honours `normAutofit` on open; PowerPoint applies it on edit) can show the subtitle on one line even so, which is why it is an `info` that costs nothing and carries the concrete one-line wording (`fix.params.max_chars`, `fits_on_one_line`) instead of only the fact that it wraps (go-slide-creator-y5u85).
+
+### `COVER_BYLINE_NOT_PLACED`
+
+**Action:** `review`
+**Fix kind:** `review`
+**Emitted at:** render (generate / render_deck_spec / score_deck)
+
+A title-slide `byline` could not be set clear of the layout (go-slide-creator-4gpoz). The engine puts the byline in the layout's byline slot, else in a text box under the subtitle, and moves it clear of a wrapped subtitle and of the layout's other text placeholders. `fix.params.cause` says what happened: `no_room_below_subtitle` (no space under the subtitle before the bottom margin) and `overprints_sibling` (the text box would overprint another text placeholder) both drop the byline; `overprints_subtitle` keeps the layout's byline slot in place under a wrapped subtitle it has no room to move below, so the two overprint. Fix: shorten the subtitle, put the byline text into the subtitle, or choose a title layout with room for a byline.
+
+```json
+{
+  "path": "/slides/0/byline",
+  "code": "COVER_BYLINE_NOT_PLACED",
+  "message": "slide 1: cover byline not placed: there is no room below the subtitle, so the byline was dropped",
+  "fix": { "kind": "review", "params": { "path": "/slides/0/byline", "cause": "no_room_below_subtitle", "hint": "shorten the subtitle, move the byline text into the subtitle, or choose a title layout with room for a byline" } },
+  "action": "review"
+}
+```
 
 ### `COMPARISON_PREFER_PATTERN`
 

@@ -314,6 +314,12 @@ const (
 	// (go-slide-creator-9bmaz). Advisory.
 	ErrCodeSubtitleWraps = "SUBTITLE_WRAPS"
 
+	// ErrCodeCoverBylineNotPlaced marks a title-slide byline the engine could
+	// not set clear of the layout: it was dropped (no room under the subtitle,
+	// or it would overprint another text box) or left overprinting the
+	// subtitle (go-slide-creator-4gpoz). Review.
+	ErrCodeCoverBylineNotPlaced = "COVER_BYLINE_NOT_PLACED"
+
 	// ErrCodeComparisonPreferPattern points a slide_type "comparison" slide
 	// at the designed comparison patterns: the slide type renders two plain
 	// bullet columns under bold option headers (go-slide-creator-gndpw). Info.
@@ -408,6 +414,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeChromeTruncated, "footer line does not fit the template's footer slot"},
 	{ErrCodeContentOverChrome, "drawn content crosses the template's footer band, logo or other artwork"},
 	{ErrCodeSubtitleWraps, "title-slide subtitle wraps onto a second line"},
+	{ErrCodeCoverBylineNotPlaced, "cover byline dropped or left overprinting the subtitle"},
 	{ErrCodeComparisonPreferPattern, "slide_type comparison renders plain columns; a comparison pattern is designed for it"},
 	{ErrCodeDiagramAspectMismatch, "diagram cell aspect differs from rendered SVG aspect"},
 	{ErrCodeVerticalImbalance, "slide content leaves a large empty band on one side"},

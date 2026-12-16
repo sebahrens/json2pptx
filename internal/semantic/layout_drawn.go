@@ -98,8 +98,12 @@ func coverageReason(s implicitShape) string {
 	if len(held) == 0 {
 		return ""
 	}
-	return "the layout holds a " + strings.Join(held, ", ") + " placeholder the drawn slide would cover"
+	return "the layout holds a " + strings.Join(held, ", ") + " placeholder" + coverWouldCover
 }
+
+// coverWouldCover ends the reason of a layout whose picture, chart, table or
+// other placeholder a drawn slide would cover.
+const coverWouldCover = " the drawn slide would cover"
 
 // drawnZoneFits reports whether the zone the pattern is drawn in on lm (the one
 // the generator resolves) spans enough of the slide.
@@ -214,6 +218,31 @@ func dropDeclinedLayoutRoutes(result *CompileResult, path string) {
 		kept = append(kept, d)
 	}
 	result.Diagnostics = kept
+}
+
+// boundKindMissReason says, truthfully, why a template layout the author named
+// cannot host a slide of a kind that binds slot by slot (image_case, big
+// statement, ...). The drawn-slide check (coverageReason) is the wrong one for
+// such a slide: it blames a "picture placeholder the drawn slide would cover"
+// on a layout that is the very frame an image_case slide fills
+// (go-slide-creator-i2z5m).
+func boundKindMissReason(kind string, lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) string {
+	s := shapeOf(lm)
+	switch {
+	case s.title == 0:
+		return "the layout has no title placeholder, and a " + kind + " slide fills one"
+	case kind == string(KindImageCase) && s.image == 0:
+		return "the layout has no picture placeholder, and an image_case slide fills one"
+	case kind == string(KindImageCase) && s.image > 1:
+		return fmt.Sprintf("the layout has %d picture placeholders, and an image_case slide has one picture", s.image)
+	case len(s.bodies)+s.badges == 0:
+		return "the layout has no text placeholder for a " + kind + " slide's words"
+	}
+	why := fmt.Sprintf("the layout's placeholders do not match the slots a %s slide fills", kind)
+	if kinds := NamedLayoutKinds(analysis, lm); len(kinds) > 0 {
+		why += "; it hosts " + strings.Join(kinds, ", ") + " slides"
+	}
+	return why
 }
 
 // drawnSlide reports a slide a pattern, shape grid or composition draws.
