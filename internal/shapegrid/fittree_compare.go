@@ -97,7 +97,41 @@ func FitBeatsLegacy(fit, legacy *FitNode, zoneCY int64) bool {
 	if fs.median < ls.median-0.01 || fs.least < math.Min(ls.least, 12)-0.01 {
 		return false
 	}
+	if panelBlocksShrink(legacy, fit) && fs.median < 1.15*ls.median {
+		// Hugged panels that end up shorter than the per-grid result left
+		// them are a smaller block, however much of the zone the whole tree
+		// still spans (a tall track row can hold the extent up).
+		return false
+	}
 	return fillHoldsOrTypeGrows(fit, legacy, zoneCY, fs, ls)
+}
+
+// fitPanelShrinkTolerance is the share of the painted text panels' total
+// height the fit may take away relative to the per-grid result.
+const fitPanelShrinkTolerance = 0.9
+
+// panelBlocksHeight sums the heights of the painted text panels of the tree.
+func panelBlocksHeight(n *FitNode) int64 {
+	var sum int64
+	for i, c := range n.Res.Cells {
+		if _, nested := n.Children[i]; nested || c.Layer || c.Kind != CellKindShape || c.ShapeSpec == nil {
+			continue
+		}
+		if isPaintedFill(c.ShapeSpec.Fill) && hasNonEmptyText(c.ShapeSpec.Text) {
+			sum += c.CellBounds.CY
+		}
+	}
+	for _, i := range sortedChildKeys(n.Children) {
+		sum += panelBlocksHeight(n.Children[i])
+	}
+	return sum
+}
+
+// panelBlocksShrink reports whether the fit's painted text panels are
+// together shorter than fitPanelShrinkTolerance of the per-grid result's.
+func panelBlocksShrink(legacy, fit *FitNode) bool {
+	l := panelBlocksHeight(legacy)
+	return l > 0 && float64(panelBlocksHeight(fit)) < fitPanelShrinkTolerance*float64(l)
 }
 
 // compareCellSizes reports whether the fit sets any cell's text smaller than
