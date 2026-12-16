@@ -9,7 +9,7 @@ package patterns
 
 // intentIsRACI reports a who-does-what grid in RACI terms.
 func intentIsRACI(words []string) bool {
-	if intentHasAny(words, "raci", "raci matrix", "responsibility matrix", "responsibility assignment") {
+	if intentHasAny(words, "raci", "raci matrix", "responsibility matrix", "responsibility assignment", "who does what", "who decides what", "who owns what", "one accountable owner") {
 		return true
 	}
 	n := 0
@@ -28,6 +28,29 @@ func intentIsLevelSpectrum(words []string) bool {
 		return true
 	}
 	return intentHasAny(words, "appetite") && intentHasAny(words, "levels", "level", "from", "ranges", "runs")
+}
+
+// intentIsLinesOfDefence reports the three lines model: first, second and third
+// lines as stacked tiers (the architecture kind), not a grid of cards.
+func intentIsLinesOfDefence(words []string) bool {
+	return intentHasAny(words, "lines of defence", "lines of defense", "three lines", "three lines model", "first line", "second line", "third line")
+}
+
+// intentIsEscalationPath reports an escalation chain with a timetable or a
+// destination: steps in order (a process), even when the words "outside
+// appetite" would make it a status board. Governance forums keep their tree.
+func intentIsEscalationPath(words []string) bool {
+	if intentIsGovernanceTree(words) {
+		return false
+	}
+	return intentHasAny(words, "escalate", "escalates", "escalation", "escalated") &&
+		intentHasAny(words, "same day", "timetable", "chain", "path", "ladder", "reaching", "up to", "within", "hours", "days", "steps")
+}
+
+// intentNamesAnExhibit reports an intent one of the exhibit rules above names:
+// the later status and option-matrix rules do not outrank it.
+func intentNamesAnExhibit(words []string) bool {
+	return intentIsRACI(words) || intentIsLevelSpectrum(words) || intentIsLinesOfDefence(words) || intentIsEscalationPath(words)
 }
 
 // intentIsWorkstreamStatus reports workstreams or projects rated red, amber or
@@ -56,7 +79,8 @@ func intentIsTileGrid(words []string) bool {
 // the org tree, not a table of owners or a team grid.
 func intentIsGovernanceTree(words []string) bool {
 	return intentHasAny(words, "governance structure", "governance forums", "governance set-up", "governance setup", "governance and team set-up",
-		"governance and team setup", "forums from the board", "from the board down", "board down to", "committee structure", "steering committee structure")
+		"governance and team setup", "forums from the board", "from the board down", "board down to", "committee structure", "steering committee structure",
+		"up to the board", "owners up to the board")
 }
 
 // intentNamesOwnersOfRisks reports a risk register's owner column: several
@@ -90,6 +114,10 @@ func exhibitRoutingCandidates(all []VisualCandidate, words []string, addMissing 
 	switch {
 	case intentIsRACI(words):
 		ensure("raci-matrix", 0.97, "Who does what per activity: a RACI grid of activities by roles with R / A / C / I cells, the raci kind, not a table of letters")
+	case intentIsLinesOfDefence(words):
+		ensure("arch-stack", 0.95, "Lines of defence are stacked tiers, each with a role: the architecture kind (arch-stack), not a grid of cards")
+	case intentIsEscalationPath(words):
+		ensure("process-flow", 0.95, "An escalation runs in steps with a destination and a timetable: the process kind, not a rated table")
 	case intentIsLevelSpectrum(words):
 		ensure("spectrum", 0.95, "Ordered stances or appetite levels on one axis with named endpoints: the spectrum kind, not bullet columns or a pyramid of tiers")
 	case intentIsWorkstreamStatus(words):
@@ -106,6 +134,11 @@ func (cs candidateSet) adjustExhibitIntents(words []string) {
 	switch {
 	case intentIsRACI(words):
 		cs.makeTop(cs.find(VisualCategoryPattern, "raci-matrix"), "who is responsible, accountable, consulted or informed per activity is a RACI grid")
+	case intentIsLinesOfDefence(words):
+		cs.makeTop(cs.find(VisualCategoryPattern, "arch-stack"), "three lines of defence are stacked tiers with a role each")
+	case intentIsEscalationPath(words):
+		cs.demote(VisualCategoryPattern, "table-highlight", "an escalation chain is a sequence of steps, not a rated table")
+		cs.makeTop(cs.find(VisualCategoryPattern, "process-flow"), "an escalation with a destination and a timetable is a process")
 	case intentIsLevelSpectrum(words):
 		cs.demote(VisualCategoryPattern, "pyramid", "levels of appetite are positions on one axis, not tiers of a pyramid")
 		cs.demote(VisualCategoryDiagram, "pyramid", "levels of appetite are positions on one axis, not tiers of a pyramid")

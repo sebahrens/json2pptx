@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -45,11 +46,23 @@ func groundIsPlainLight(lm *types.LayoutMetadata) bool {
 // closing. A page with a picture, a gradient or a designer's sample chart or
 // table is never one: the exhibit would be drawn over that artwork.
 func nativeCanvasCandidates(analysis *types.TemplateAnalysis, ground func(*types.LayoutMetadata) bool) []*types.LayoutMetadata {
+	return canvasCandidates(analysis, ground, false)
+}
+
+// canvasCandidates is nativeCanvasCandidates; sideArtOK also admits a page whose
+// artwork (a rail, a corner block) is laid beside the content zone and never
+// over it (artworkClearsZone), which CanvasUnfitness counts as artwork all the
+// same.
+func canvasCandidates(analysis *types.TemplateAnalysis, ground func(*types.LayoutMetadata) bool, sideArtOK bool) []*types.LayoutMetadata {
 	var cands []*types.LayoutMetadata
 	for i := range analysis.Layouts {
 		lm := &analysis.Layouts[i]
+		tier := lm.CanvasUnfitness()
+		if tier != types.CanvasClean && !(sideArtOK && tier == types.CanvasArtwork && artworkClearsZone(lm, analysis)) {
+			continue
+		}
 		if lm.Synthesized || !lm.AutoSelectable() || layoutNeverChosen(lm) || framingLayout(lm) || purposeLayout(lm) ||
-			bodyUnderSideArtwork(lm, analysis.SlideWidth) || !ground(lm) || lm.CanvasUnfitness() != types.CanvasClean {
+			bodyUnderSideArtwork(lm, analysis.SlideWidth) || !ground(lm) {
 			continue
 		}
 		if ok, _ := drawableLayout(lm, analysis); !ok || !hasVisibleTitleBox(lm) {
@@ -291,21 +304,29 @@ func looksLedBy(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, lo
 // contentRotationMinPct is the least a content page's zone may span of the
 // canvas's (width and height each, in percent) for a drawn slide to move onto
 // it: below it the exhibit would be fitted smaller than on the canvas.
-const contentRotationMinPct = 92
+// contentRotationAltMinPct is the least a further page, one that looks and
+// places its title differently from the pages before it, may span of the first
+// content page's zone: the exhibit stays near the size it has there.
+const (
+	contentRotationMinPct    = 92
+	contentRotationAltMinPct = 85
+)
 
 // contentRotationPages are the template's own content pages (a title and one
 // text box) a drawn slide may sit on in place of the plain canvas lead: the
 // same plain ground, the primary master, a clean page with no thin line across
 // the zone, and a content zone at least contentRotationMinPct of the canvas's
 // in both directions. Pages that look and place their title as one already in
-// looks are left out. The unused text box is dropped when the slide is built.
+// looks are left out. Once one page qualifies, further pages that read as
+// another page (visiblyDistinctPage) and keep at least contentRotationAltMinPct
+// of its zone follow, so a deck can alternate between them (a rail title and a
+// top title, a corner block and a plain page). The unused text box is dropped
+// when the slide is built.
 func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, looks []*types.LayoutMetadata) []*types.LayoutMetadata {
 	lz := gridgeom.ContentZoneFromLayout(lead, analysis.SlideWidth, analysis.SlideHeight)
 	if lz == nil || lz.RightEdge <= lz.LeftMargin || lz.FooterTop <= lz.TitleBottom {
 		return nil
 	}
-	leadW, leadH := lz.RightEdge-lz.LeftMargin, lz.FooterTop-lz.TitleBottom
-	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
 	seen := map[string]bool{pageSignature(lead): true}
 	for _, lm := range looks {
 		seen[pageSignature(lm)] = true
@@ -313,19 +334,79 @@ func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMe
 	same := func(lm *types.LayoutMetadata) bool { return groundKey(lm) == groundKey(lead) }
 	var out []*types.LayoutMetadata
 	for _, lm := range rankedCanvases(analysis, nativeCanvasCandidates(analysis, same)) {
-		s := shapeOf(lm)
-		if len(s.bodies) != 1 || s.badges > 0 || s.image+s.chart+s.table+s.other > 0 || !onPrimary(*lm) ||
-			rulesCrossContent(lm, analysis) || artworkSpoilsPage(lm, analysis) || seen[pageSignature(lm)] {
-			continue
-		}
-		z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
-		if z == nil || (z.RightEdge-z.LeftMargin)*100 < leadW*contentRotationMinPct || (z.FooterTop-z.TitleBottom)*100 < leadH*contentRotationMinPct {
+		if !rotationContentPage(lm, analysis, lz, contentRotationMinPct) || seen[pageSignature(lm)] {
 			continue
 		}
 		seen[pageSignature(lm)] = true
 		out = append(out, lm)
 	}
+	if len(out) == 0 {
+		return nil
+	}
+	first := gridgeom.ContentZoneFromLayout(out[0], analysis.SlideWidth, analysis.SlideHeight)
+	prior := slices.Concat([]*types.LayoutMetadata{lead}, looks, out)
+	for _, lm := range rankedCanvases(analysis, canvasCandidates(analysis, same, true)) {
+		if !rotationContentPage(lm, analysis, first, contentRotationAltMinPct) || slices.ContainsFunc(prior, func(o *types.LayoutMetadata) bool { return !visiblyDistinctPage(lm, o) }) {
+			continue
+		}
+		prior = append(prior, lm)
+		out = append(out, lm)
+	}
 	return out
+}
+
+// rotationContentPage reports a content page a drawn slide may rest on: one text
+// box and nothing else to cover, on the primary master, clear of thin lines and
+// artwork over the zone, and with a zone of at least minPct of ref's in width and
+// height.
+func rotationContentPage(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, ref *shapegrid.ContentZone, minPct int64) bool {
+	s := shapeOf(lm)
+	if len(s.bodies) != 1 || s.badges > 0 || s.image+s.chart+s.table+s.other > 0 || !layout.PrimaryMasterTest(analysis.Layouts)(*lm) ||
+		rulesCrossContent(lm, analysis) || artworkSpoilsPage(lm, analysis) {
+		return false
+	}
+	z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
+	return z != nil && (z.RightEdge-z.LeftMargin)*100 >= (ref.RightEdge-ref.LeftMargin)*minPct && (z.FooterTop-z.TitleBottom)*100 >= (ref.FooterTop-ref.TitleBottom)*minPct
+}
+
+// visiblyDistinctPage reports two pages a reader tells apart: another page
+// colour or artwork (canvasLook), or a title moved by half an inch or boxed a
+// quarter wider or narrower. A title box a tenth of an inch taller is not a
+// page.
+func visiblyDistinctPage(a, b *types.LayoutMetadata) bool {
+	if canvasLook(a) != canvasLook(b) {
+		return true
+	}
+	const halfInch = 457200
+	ta, tb := pageTitleBox(a), pageTitleBox(b)
+	return absEMU(ta.X-tb.X) >= halfInch || absEMU(ta.Y-tb.Y) >= halfInch || absEMU(ta.Width-tb.Width)*4 >= max(ta.Width, tb.Width)
+}
+
+func pageTitleBox(lm *types.LayoutMetadata) types.BoundingBox {
+	for _, ph := range lm.Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			return ph.Bounds
+		}
+	}
+	return types.BoundingBox{}
+}
+
+// artworkClearsZone reports a layout whose pictures, art and decor panels leave
+// the content zone free: each covers at most artworkZoneMaxPct of it. The zone
+// is where the engine places the exhibit, so a rail the zone steps around is no
+// artwork under the slide.
+func artworkClearsZone(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) bool {
+	z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
+	if z == nil || z.RightEdge <= z.LeftMargin || z.FooterTop <= z.TitleBottom {
+		return false
+	}
+	zone := types.DecorRegion{X: z.LeftMargin, Y: z.TitleBottom, Width: z.RightEdge - z.LeftMargin, Height: z.FooterTop - z.TitleBottom}
+	regions := slices.Concat(lm.PictureRegions, lm.ArtRegions, lm.DecorRegions)
+	return !slices.ContainsFunc(regions, func(r types.DecorRegion) bool {
+		w := min(r.X+r.Width, zone.X+zone.Width) - max(r.X, zone.X)
+		h := min(r.Y+r.Height, zone.Y+zone.Height) - max(r.Y, zone.Y)
+		return w > 0 && h > 0 && w*h*100 > zone.Width*zone.Height*artworkZoneMaxPct
+	})
 }
 
 // artworkSpoilsPage reports a layout whose own shapes (translucent waves and
@@ -358,12 +439,20 @@ func artworkSpoilsPage(lm *types.LayoutMetadata, analysis *types.TemplateAnalysi
 			return true
 		}
 		for _, m := range lm.DecorRegions {
-			if m.Source == "master" && m.Width > 0 && m.Height > 0 && overlap(art, m) > 0 {
+			if m.Source == "master" && m.Width > 0 && m.Height > 0 && !thinRule(m, analysis.SlideWidth) && overlap(art, m) > 0 {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// thinRule reports a master line (a footer rule): at most a fifth of an inch
+// thick and a quarter of the slide wide. A stripe crossing it leaves it showing;
+// a block over a brand mark does not.
+func thinRule(r types.DecorRegion, slideWidth int64) bool {
+	const fifthInch = 182880
+	return (r.Height <= fifthInch || r.Width <= fifthInch) && max(r.Width, r.Height)*4 >= slideWidth
 }
 
 const (

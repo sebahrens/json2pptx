@@ -123,6 +123,16 @@ func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *seman
 		cleanup()
 		runRes, cleanup, renderErr = RunPresentation(ctx, input, opts)
 	}
+	// A moved slide whose figures now wrap ("9.5 / h") goes back too.
+	if renderErr == nil && len(moved) > 0 {
+		font := ""
+		if a, err := analyzeAndInstallFonts(runRes.TemplatePath, opts.TemplateCache); err == nil && a != nil {
+			font = a.Theme.BodyFont
+		}
+		if bad := movedSlidesWithWrappedFigures(runRes.OutputPath, font, moved, len(input.Slides)); len(bad) > 0 {
+			runRes, cleanup, renderErr = revertWrappedMoves(ctx, input, opts, font, moved, bad, runRes, cleanup)
+		}
+	}
 	defer cleanup()
 	if renderErr != nil {
 		return buildSemanticRunFailure(input, cr, runRes, renderErr, prep.semanticDiagnostics(cr)...), runRes, renderErr
