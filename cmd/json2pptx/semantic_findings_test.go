@@ -29,8 +29,11 @@ import (
 // two-line supports) fits harbor-artwork since the rows give up padding before text
 // (go-slide-creator-vg73u), so two supports here run to a third line: more
 // than harbor-artwork's content area gives, yet within the other four
-// shipped templates'.
-const overfullExecSummarySpec = `{"meta":{"title":"Cost programme","archetype":"strategy_proposal"},"slides":[
+// shipped templates'. The deck is read (meta.viewing_mode), not presented: a
+// projected summary is first redrawn as two columns (go-slide-creator-eclv2),
+// which holds even with every support at its cap, and these tests are about
+// the refusal, not that layout. The read floor is 9 pt.
+const overfullExecSummarySpec = `{"meta":{"title":"Cost programme","archetype":"strategy_proposal","viewing_mode":"read"},"slides":[
  {"kind":"title","title":"Cost programme delivers EUR 40m by 2027","subtitle":"Steering committee, October 2026"},
  {"kind":"executive_summary","title":"Three levers deliver EUR 40m of savings by 2027","points":[
    {"lead":"Procurement consolidation saves EUR 18m","support":"Moving from 14 regional contracts to three frame agreements cuts unit prices by 9 percent across categories, and the first two agreements are already signed with incumbent suppliers."},
