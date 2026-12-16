@@ -87,28 +87,7 @@ func FitBeatsLegacy(fit, legacy *FitNode, zoneCY int64) bool {
 		return false
 	}
 	// And no text may be set smaller than the per-grid mechanisms set it.
-	smaller, larger := false, false
-	// Peers the per-grid mechanisms set at one size stay at one size.
-	seen := map[float64]float64{}
-	walkFit(legacy, fit, func(l, f ResolvedCell) {
-		if l.ShapeSpec != nil && f.ShapeSpec != nil && cellMaxPt(l) > 0 {
-			if prev, ok := seen[cellMaxPt(l)]; ok && math.Abs(prev-cellMaxPt(f)) > 0.01 {
-				smaller = true
-			}
-			seen[cellMaxPt(l)] = cellMaxPt(f)
-		}
-		if l.ShapeSpec != nil && f.ShapeSpec != nil && cellMaxPt(f) > cellMaxPt(l)+0.01 {
-			larger = true
-		}
-		if l.ShapeSpec != nil && f.ShapeSpec != nil && cellMaxPt(f) < cellMaxPt(l)-0.01 {
-			smaller = true
-		}
-		// A size off the whole points is a shrink, not a step of the type
-		// scale: the writer would read it as a squeezed larger size.
-		if fm := cellMaxPt(f); fm != math.Round(fm) && cellMaxPt(l) == math.Round(cellMaxPt(l)) {
-			smaller = true
-		}
-	})
+	smaller, larger := compareCellSizes(legacy, fit)
 	if smaller || !larger {
 		// The pass earns a slide by setting some text larger; geometry alone
 		// is padding, and boxes a point shorter only squeeze the text.
@@ -118,6 +97,44 @@ func FitBeatsLegacy(fit, legacy *FitNode, zoneCY int64) bool {
 	if fs.median < ls.median-0.01 || fs.least < math.Min(ls.least, 12)-0.01 {
 		return false
 	}
+	return fillHoldsOrTypeGrows(fit, legacy, zoneCY, fs, ls)
+}
+
+// compareCellSizes reports whether the fit sets any cell's text smaller than
+// legacy did (including splitting peers legacy kept at one size, or an off-scale
+// size) and whether it sets any cell's text larger.
+func compareCellSizes(legacy, fit *FitNode) (smaller, larger bool) {
+	// Peers the per-grid mechanisms set at one size stay at one size.
+	seen := map[float64]float64{}
+	walkFit(legacy, fit, func(l, f ResolvedCell) {
+		if l.ShapeSpec == nil || f.ShapeSpec == nil {
+			return // cellMaxPt is 0 for both: nothing to compare
+		}
+		lm, fm := cellMaxPt(l), cellMaxPt(f)
+		if lm > 0 {
+			if prev, ok := seen[lm]; ok && math.Abs(prev-fm) > 0.01 {
+				smaller = true
+			}
+			seen[lm] = fm
+		}
+		if fm > lm+0.01 {
+			larger = true
+		}
+		if fm < lm-0.01 {
+			smaller = true
+		}
+		// A size off the whole points is a shrink, not a step of the type
+		// scale: the writer would read it as a squeezed larger size.
+		if fm != math.Round(fm) && lm == math.Round(lm) {
+			smaller = true
+		}
+	})
+	return smaller, larger
+}
+
+// fillHoldsOrTypeGrows reports whether the fitted tree fills the zone about as
+// well as legacy, or sets the median type at least 15% larger.
+func fillHoldsOrTypeGrows(fit, legacy *FitNode, zoneCY int64, fs, ls fitTypeStats) bool {
 	fillOf := func(n *FitNode) float64 {
 		top, bottom, ok := treeExtent(n)
 		if !ok {
