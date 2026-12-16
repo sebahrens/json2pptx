@@ -741,8 +741,27 @@ func init() {
 		if _, has := fields["layout"]; !has && kind != KindRawJSON2pptx {
 			fields["layout"] = strField("Layout override: a template layout name or id (examine_template). Else SEMANTIC_PATTERN_NOT_AVAILABLE.")
 		}
+		// A content kind (one with a takeaway and no subtitle of its own) takes
+		// the lead line under its title (go-slide-creator-f99vp).
+		if _, has := fields["takeaway"]; has && kind != KindStencil {
+			if _, own := fields["subtitle"]; !own {
+				fields["subtitle"] = leadLineField
+				leadLineKinds[kind] = true
+				if shapes := kindFieldShapes[kind]; shapes != nil {
+					shapes["subtitle"] = shapeString
+				}
+			}
+		}
 	}
 }
+
+// leadLineField is the `subtitle` of a content kind: the lead line, drawn in
+// the layout's subtitle box when it has one, else under the title.
+var leadLineField = strField("Optional lead line under the title: one sentence or unit line (≤140 chars). Fills the layout's subtitle box, else is drawn under the title and takes its height from the body.")
+
+// leadLineKinds are the kinds whose `subtitle` is the lead line (set by init):
+// the others (title, section, closing, layout_page) already read their own.
+var leadLineKinds = map[SlideKind]bool{}
 
 // PayloadFieldNames returns the sorted payload keys a kind's compiler reads
 // (excluding the "kind" discriminator), or nil for an unknown kind.

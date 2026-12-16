@@ -381,6 +381,13 @@ type SlideInput struct {
 	// engine sets it on the divider of a structure.sections[] entry marked
 	// appendix: true and on a DeckSpec section kind with appendix: true.
 	Appendix bool `json:"appendix,omitempty"`
+
+	// Subtitle is the lead line under a content slide's title
+	// (go-slide-creator-f99vp): it fills the layout's subtitle box when it has
+	// one, else it is drawn under the title and takes its height from the body.
+	// A cover's subtitle is a content item on the layout's subtitle placeholder,
+	// not this field.
+	Subtitle string `json:"subtitle,omitempty"`
 }
 
 // StencilInput selects a stencil from the template's stencil pack

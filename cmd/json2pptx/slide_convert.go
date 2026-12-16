@@ -244,6 +244,8 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 		}
 	}
 
+	slide = bindLeadToSubtitleBox(slide, layouts)
+
 	contentItems, err := convertPresentationContent(slide.Content, i+1, inferSlideType(slide, layouts...))
 	if err != nil {
 		return generator.SlideSpec{}, nil, nil, err
@@ -281,6 +283,16 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 		ContrastCheck:     slide.ContrastCheck,
 
 		OptionalPictureSlots: slide.OptionalPictureSlots,
+	}
+	if slide.Subtitle != "" {
+		// A layout without a subtitle box: the lead line is drawn under the
+		// title and the grid zone has already given up its height.
+		if g := gridgeom.ResolveGridGeometry(slide, layouts, slideWidth, slideHeight); g.Lead != nil {
+			spec.Lead, spec.LeadRect = slide.Subtitle, g.Lead
+		} else {
+			spec.SpeakerNotes = strings.TrimSpace(spec.SpeakerNotes + "\n\nSubtitle: " + slide.Subtitle)
+			warnings = append(warnings, fmt.Sprintf("slide %d: the subtitle could not be drawn under the title (the layout's title is not a band above the body); it is in the speaker notes", i+1))
+		}
 	}
 	if slide.Navigator != nil {
 		spec.Navigator = &generator.SlideNavigator{Labels: slide.Navigator.Labels, Current: slide.Navigator.Current}

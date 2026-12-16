@@ -11,6 +11,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/placeholderrole"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -970,7 +971,9 @@ func IsHeadlinePlaceholderID(id string) bool {
 // when no title text is present.
 func ExtractTitleText(slide deckinput.SlideInput) (string, string) {
 	id, text, _ := ExtractTitleTextAt(slide)
-	return id, text
+	// The title as plain words: an accent phrase's markers are not text
+	// (go-slide-creator-f2bzu).
+	return id, pptx.StripAccentMarkup(text)
 }
 
 // ExtractTitleTextAt also returns the exact authored content index. This

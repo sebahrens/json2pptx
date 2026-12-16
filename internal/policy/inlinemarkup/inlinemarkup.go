@@ -20,7 +20,7 @@ import (
 
 // SupportedTags is the inline markup the run builder renders. It must stay in
 // step with pptx.SplitInlineTags and with the supports_inline_markup capability.
-var SupportedTags = []string{"b", "i", "u", "sup", "sub"}
+var SupportedTags = []string{"b", "i", "u", "sup", "sub", "accent"}
 
 var supported = func() map[string]bool {
 	m := make(map[string]bool, len(SupportedTags)*2)

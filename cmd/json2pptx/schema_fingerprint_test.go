@@ -162,7 +162,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// (go-slide-creator-zbsi4) restamped it from 293435c25d5ead69.
 	// The raw top-level field `allow_placeholder_text` (go-slide-creator-en10b)
 	// restamped it from b89bc7169469039c.
-	const wantFingerprint = "d3188623948a1a7e"
+	// The raw slide field `subtitle` (go-slide-creator-f99vp) restamped it from
+	// d3188623948a1a7e.
+	const wantFingerprint = "2405f34d29169895"
 
 	got := schemaFingerprint()
 
