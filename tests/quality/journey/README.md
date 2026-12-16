@@ -128,7 +128,7 @@ python3 tests/quality/journey/paired.py plan --base <old-sha> --head <new-sha> -
 # 2. The paid run (the coordinator's step). Resumable: rerun the same command and finished runs are skipped.
 python3 tests/quality/journey/paired.py run --base <old-sha> --head <new-sha> --repeats 2 --model haiku \
   --out /tmp/jj-paired --templates-dir $PWD/templates \
-  --agent-cmd 'cd {J} && claude -p --model {model} --permission-mode bypassPermissions "$(cat {prompt_file})"' \
+  --agent-cmd 'cd {J} && claude -p --model {model} --allowedTools mcp__json2pptx "$(cat {prompt_file})"' \
   [--judge-cmd '<cmd printing {"score": n} for the deck {pptx}>' --judge-repeats 3]
 
 # 3. Paired deltas
