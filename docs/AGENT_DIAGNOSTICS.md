@@ -522,7 +522,7 @@ template should cover:
 
 Utility layouts (`Blank`, `Blank + Title`) map to the `other` family and are not
 required. `examine-template` reports `canonical_coverage` keyed by family
-(`present` + the layout names that provide it) and emits a
+(`present` + the layout names that provide it; for `title-slide`, `section-divider` and `qa-closing` also `dark_layouts`, the ones drawn on one solid dark page that `variant: dark` moves a slide to) and emits a
 `TPL.LAYOUT.MISSING_ROLE` finding for each of the four families that is absent.
 
 `derivable_layouts` is the complementary view: higher-level layouts the engine

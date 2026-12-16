@@ -43,6 +43,10 @@ type onboardOptions struct {
 	// (go-slide-creator-bmuwc).
 	LayoutMap      string
 	LayoutMapDraft string
+	// DeriveBrand harvests the typefaces, palette and grounds a deck carries on
+	// its slides into a derived theme written to Output
+	// (go-slide-creator-2lzcn).
+	DeriveBrand bool
 }
 
 // onboardResult is the JSON shape of a run.
@@ -72,6 +76,9 @@ type onboardResult struct {
 	// layout vocabulary, any language); a wrong one is fixed with layout_keywords
 	// or layout_hints (go-slide-creator-d6d1i).
 	NameTags []onboardNameTags `json:"name_tags,omitempty"`
+	// BrandOnSlides is set when the template's fonts, colours and grounds live
+	// on its slides under a stock theme: --derive-brand harvests them.
+	BrandOnSlides string `json:"brand_on_slides,omitempty"`
 }
 
 // onboardNameTags is one layout's name-inferred tags.
@@ -108,6 +115,7 @@ func runOnboardTemplate() error {
 	fs.BoolVar(&o.JSON, "json", false, "Output the run summary as JSON")
 	fs.StringVar(&o.LayoutMap, "layout-map", "", "Verify the kind-to-layout entries of this JSON file with one probe slide each and store the clean ones beside the template (<template>.layoutmap.json)")
 	fs.StringVar(&o.LayoutMapDraft, "layout-map-draft", "", "Write the drafted layout map (what examine_template drafts) to this file as a starting point for --layout-map")
+	fs.BoolVar(&o.DeriveBrand, "derive-brand", false, "For a template whose brand lives on its slides (stock theme, blank layouts): harvest the slides' typefaces, palette and page colours into a derived theme and write the template to --output; nothing else is drafted")
 	fs.Usage = cliDefaultUsage(fs, "onboard-template [options] <template.pptx>",
 		"Draft the layout_hints catalog of a template (aliases, families, variants, slot labels, selection) and render a labelled contact sheet for review. "+
 			"Nothing in the template changes unless --apply is given; entries marked \"reviewed\": true in <out>/"+onboardSidecarName+" are kept on every re-run.")
@@ -122,6 +130,15 @@ func runOnboardTemplate() error {
 	o.Apply = o.Apply || *apply2
 	if o.Check && o.Apply {
 		return cliInvalidArg("onboard-template: --check writes nothing and cannot be combined with --apply")
+	}
+	if o.DeriveBrand {
+		if o.Apply || o.Check || o.Sidecar || o.AcceptUnreviewed || o.LayoutMap != "" || o.LayoutMapDraft != "" {
+			return cliInvalidArg("onboard-template: --derive-brand stands alone; it combines with --output and --json only")
+		}
+		if o.Output == "" {
+			return cliInvalidArg("onboard-template: --derive-brand writes the derived template to --output (the original stays untouched)")
+		}
+		return runOnboardBrand(o, os.Stdout)
 	}
 	if (o.Output != "" || o.AcceptUnreviewed || o.Sidecar) && !o.Apply {
 		return cliInvalidArg("onboard-template: --output, --accept-unreviewed and --sidecar apply to --apply only")
@@ -167,6 +184,9 @@ func runOnboard(o onboardOptions, stdout io.Writer) error {
 	}
 
 	res := onboardResult{Template: o.TemplatePath, Layouts: len(layouts), NameTags: nameTagsOf(layouts)}
+	if brand, err := onboard.DeriveBrand(o.TemplatePath); err == nil && brand.Eligible {
+		res.BrandOnSlides = brand.Reason
+	}
 	if o.Check {
 		c := onboard.Check(layouts, md)
 		res.Check = &c
@@ -422,6 +442,9 @@ func printOnboard(w io.Writer, o onboardOptions, res *onboardResult, _ *onboard.
 	}
 	if res.PreviewNote != "" {
 		fmt.Fprintf(&b, "  note: %s\n", res.PreviewNote)
+	}
+	if res.BrandOnSlides != "" {
+		fmt.Fprintf(&b, "  brand on the slides: %s. Run onboard-template --derive-brand --output <derived.pptx> to carry it into the theme.\n", res.BrandOnSlides)
 	}
 	if !res.Drift.Empty() {
 		fmt.Fprintf(&b, "  drift since the last run: %d added, %d removed, %d changed\n", len(res.Drift.Added), len(res.Drift.Removed), len(res.Drift.Changed))

@@ -430,14 +430,20 @@ const maxCoverBodies = 3
 // says cover or title slide, with a visible title, at most a few short text
 // slots, no picture, chart or table, and no section-divider name.
 func isCoverLayout(lm *types.LayoutMetadata, counts placeholderCounts) bool {
-	if counts.visibleTitle == 0 || counts.body > maxCoverBodies || counts.image > 0 || counts.chart > 0 || counts.table > 0 {
+	if counts.visibleTitle == 0 || counts.body > maxCoverBodies || counts.chart > 0 || counts.table > 0 {
 		return false
 	}
 	if lm.SlideLayoutType == "secHead" || lm.SlideLayoutType == "titleOnly" {
 		return false
 	}
+	// A layout the template declares type="title" is its cover even with one
+	// picture slot (a design-tool export's TITLE layout holds a title, a
+	// subtitle and a picture), not a picture layout (go-slide-creator-2lzcn).
 	if lm.SlideLayoutType == "title" {
-		return true
+		return counts.image <= 1
+	}
+	if counts.image > 0 {
+		return false
 	}
 	v := vocabOf(lm)
 	return !v.Match(layoutvocab.RoleNotCover, lm.Name) && v.Match(layoutvocab.RoleCover, lm.Name)
