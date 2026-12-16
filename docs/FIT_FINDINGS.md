@@ -4151,6 +4151,14 @@ A bridge total contradicts the running sum of the columns before it.
 - **When emitted:** semantic validation walks a bridge's columns and finds a "total" column after deltas whose value differs from the running sum by more than rounding (0.5% of the larger magnitude). The waterfall draws the authored total, so the walk visibly does not add up. Promoted to an error under strict validation.
 - **Action:** Correct the total at path, or the deltas before it, so the walk adds up. Use a "subtotal" column with no value to have the engine compute the running total.
 
+### `SEMANTIC_CLAIM_MISMATCH`
+
+A figure cited in a title, takeaway or insight disagrees with the exhibit data beside it, or with a labelled figure elsewhere in the deck.
+
+- **Severity:** review
+- **When emitted:** semantic validation reads the figures with a unit (percent, points, multiples, money) from a slide's title, subtitle, takeaway, insight(s), bottom_line and recommendation, and finds one that (a) names a KPI tile, stat or table figure of the same slide, or a chart's own change (growth between two points, compound annual growth, multiple), and states a different number; or (b) names a labelled figure of another slide for the same period, or repeats another slide's claim with a different number. Rounding is tolerated (the less precise figure's last digit plus 2%). Years, bare counts and page numbers carry no unit and are never read; a figure that names nothing the deck shows is left alone. details.claim, details.evidence_path, details.evidence and details.evidence_value point at both sides; details.scope is slide or deck. At most 8 per deck. Info only: never blocks, not promoted by strict validation.
+- **Action:** Check the claim against details.evidence_path and correct whichever side is wrong: the number in the text, or the data. If the two figures measure different things (another basis or period), say so in the text or relabel the exhibit, then ignore the finding.
+
 ### `SEMANTIC_DUPLICATE_CALLOUT`
 
 The takeaway competes with this slide's own conclusion band.
