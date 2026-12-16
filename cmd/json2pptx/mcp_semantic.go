@@ -402,7 +402,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	// spec-level errors is still evaluated, with the errors set aside
 	// (go-slide-creator-ipahe).
 	eval, ds := evaluateSpecFindings(filename, data, strictness, func(spec *semantic.DeckSpec, _ []byte) specEvaluation {
-		return mc.evaluateDeckSpec(ctx, request, src, spec, strictness, argTemplate, rawTemplatePath)
+		return mc.evaluateDeckSpec(withKeepValidatedRun(ctx), request, src, spec, strictness, argTemplate, rawTemplatePath)
 	})
 	envelope := diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{
 		Subcommand:  "validate_deck_spec",

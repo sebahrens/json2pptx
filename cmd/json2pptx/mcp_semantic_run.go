@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -114,8 +115,23 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		return out
 	}
 
+	// A render of the deck validate just generated promotes that file instead of
+	// generating it again (go-slide-creator-ubbkl).
+	var cacheKey string
+	if tool == "render_deck_spec" || (tool == "validate_deck_spec" && keepsValidatedRun(ctx)) {
+		cacheKey = mc.validatedRunFingerprint(input, compileResult.Diagnostics, resolvedTemplatePath, baseDir, opts)
+	}
+	if tool == "render_deck_spec" && cacheKey != "" {
+		target := filepath.Join(opts.OutputDir, sanitizeOutputFilename(cmp.Or(opts.OutputFilename, input.OutputFilename)))
+		if promoted, ok := mc.promoteValidatedRun(cacheKey, target, opts.Start); ok {
+			out.Result = promoted
+			return out
+		}
+	}
+
 	// SVG knobs come from the server's effective config, as for
 	// generate_presentation (go-slide-creator-b7qqg.11).
+	generationRuns.Add(1)
 	res, _, _ := renderCompiledSpec(ctx, input, compileResult, mc.withServerSVGConfig(RenderOptions{
 		OutputDir:            opts.OutputDir,
 		OutputFilename:       opts.OutputFilename,
@@ -125,6 +141,9 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
 	}), assets, opts.Start)
 	out.Result = res
+	if tool == "validate_deck_spec" && cacheKey != "" {
+		mc.keepValidatedRun(cacheKey, res)
+	}
 	return out
 }
 
