@@ -63,7 +63,7 @@ func TestMatrix2x2ItemLimits(t *testing.T) {
 	if err := p.Validate(v, nil, nil); err != nil {
 		t.Errorf("long wrapping axis labels rejected: %v", err)
 	}
-	v.XHigh = "Underserved"+"-far"
+	v.XHigh = "Underserved" + "-far"
 	if err := p.Validate(v, nil, nil); err == nil {
 		t.Error("an axis end with a word past the end box was accepted")
 	}
