@@ -63,6 +63,9 @@ type deckHandle struct {
 	// (go-slide-creator-b7qqg.8). A handle holds a Template OR a TemplatePath.
 	TemplatePath string
 	BaseDir      string
+	// TemplateHash is the digest of the bound template file's bytes at the
+	// last call that ran on it (go-slide-creator-qhhgv).
+	TemplateHash string
 
 	// Revision is the number of the stored spec revision, starting at 1, and
 	// Revisions the kept history (go-slide-creator-rq1z9). NextSlideID is the
@@ -183,6 +186,9 @@ func (s *deckHandleStore) Update(id string, base []byte, h *deckHandle) bool {
 	if h.BaseDir == "" {
 		h.BaseDir = entry.handle.BaseDir
 	}
+	if h.TemplateHash == "" && h.Template == entry.handle.Template && h.TemplatePath == entry.handle.TemplatePath {
+		h.TemplateHash = entry.handle.TemplateHash
+	}
 	if h.Filename == "" {
 		h.Filename = entry.handle.Filename
 	}
@@ -276,6 +282,13 @@ type specSource struct {
 	// template on: Template / TemplatePath / BaseDir are then that revision's
 	// binding, which storing the call puts back (go-slide-creator-dmiz6).
 	Rebound bool
+	// Snapshot is the kept copy of the template a restored revision was made
+	// on, when the file has changed since; SnapshotFor is the registered name
+	// it stands for. TemplateNote is what the call tells the caller about a
+	// template that changed (go-slide-creator-qhhgv).
+	Snapshot     string
+	SnapshotFor  string
+	TemplateNote string
 	// BaseSpec is the stored spec the call loaded before patching; storing
 	// the result compares against it so concurrent patches cannot be lost.
 	BaseSpec []byte
@@ -346,9 +359,12 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		// The revision comes back on the template it was bound to. A
 		// template the restored spec pins, or one this call patches in or
 		// names, still takes precedence in resolveSpecTemplate.
-		if b := rev.Bound; (b.Template != "" || b.TemplatePath != "") && b != handle.binding() {
+		if b := rev.Bound; (b.Template != "" || b.TemplatePath != "") && b.sameBinding(handle.binding()) == false {
 			src.Template, src.TemplatePath, src.BaseDir, src.Rebound = b.Template, b.TemplatePath, b.BaseDir, true
 		}
+		mc.noteTemplateChange(&src, rev.Bound, src.Restore)
+	} else {
+		mc.noteTemplateChange(&src, handle.binding(), handle.Revision)
 	}
 	if src.Data, src.RawPatch, src.MovedIDs, errRes = applySpecPatchArg(tool, request, start, handle.NextSlideID); errRes != nil {
 		return specSource{}, errRes
@@ -953,6 +969,27 @@ type deckTemplateSource struct {
 	Template     string
 	TemplatePath string
 	BaseDir      string
+	// Hash is the digest of the template file's bytes the call ran on, so a
+	// revision names the exact template it was made on
+	// (go-slide-creator-qhhgv).
+	Hash string
+}
+
+// sameBinding reports whether two bindings name the same template and root,
+// whatever bytes the file held when each was recorded.
+func (s deckTemplateSource) sameBinding(o deckTemplateSource) bool {
+	s.Hash, o.Hash = "", ""
+	return s == o
+}
+
+// identity is the template in the one form a deck's change tracking, its
+// continuation lookup and its history compare: a registered name, or a
+// bring-your-own file's path with a digest of its bytes.
+func (s deckTemplateSource) identity() string {
+	if s.TemplatePath != "" {
+		return byoTemplateIdentity(s.TemplatePath)
+	}
+	return s.Template
 }
 
 // staleDeckSpecResult reports a deck_id patch that lost a race with another

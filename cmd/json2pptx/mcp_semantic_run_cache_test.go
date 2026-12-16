@@ -85,6 +85,15 @@ func TestValidatedRunNotReusedAcrossDifferentInputs(t *testing.T) {
 	}
 }
 
+func tplHash(t *testing.T, path string) string {
+	t.Helper()
+	h, _, err := readTemplateFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+
 // The fingerprint names the template's and every local asset's bytes.
 func TestValidatedRunFingerprintTracksTemplateAndAssetBytes(t *testing.T) {
 	dir := t.TempDir()
@@ -100,7 +109,7 @@ func TestValidatedRunFingerprintTracksTemplateAndAssetBytes(t *testing.T) {
 	mc.validatedRuns = newValidatedRunStore()
 	input := &PresentationInput{Template: "x", Slides: []SlideInput{{LayoutID: "pic.png"}}}
 	opts := specRunOptions{OutputValidation: "strict"}
-	fp := func() string { return mc.validatedRunFingerprint(input, nil, tpl, dir, opts) }
+	fp := func() string { return mc.validatedRunFingerprint(input, nil, tplHash(t, tpl), dir, opts) }
 	base := fp()
 	if base == "" || base != fp() {
 		t.Fatalf("fingerprint must be stable and non-empty, got %q", base)

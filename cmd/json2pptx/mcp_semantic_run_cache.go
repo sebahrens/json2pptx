@@ -101,8 +101,8 @@ func keepsValidatedRun(ctx context.Context) bool {
 // diagnostics, the template file's bytes, the bytes of every local file the
 // deck names, and the options generation reads. "" means the generation cannot
 // be fingerprinted (a URL asset, an unreadable template) and is never cached.
-func (mc *mcpConfig) validatedRunFingerprint(input *PresentationInput, diags any, templatePath, baseDir string, opts specRunOptions) string {
-	if mc.validatedRuns == nil || hasURLReferences(input.Slides) {
+func (mc *mcpConfig) validatedRunFingerprint(input *PresentationInput, diags any, templateHash, baseDir string, opts specRunOptions) string {
+	if mc.validatedRuns == nil || templateHash == "" || hasURLReferences(input.Slides) {
 		return ""
 	}
 	deck, err := json.Marshal(input)
@@ -113,18 +113,13 @@ func (mc *mcpConfig) validatedRunFingerprint(input *PresentationInput, diags any
 	if err != nil {
 		return ""
 	}
-	tpl, err := os.ReadFile(templatePath) // #nosec G304 -- the template file this run resolved
-	if err != nil {
-		return ""
-	}
 	h := sha256.New()
-	tplSum := sha256.Sum256(tpl)
 	fmt.Fprintf(h, "deck=%d\n", len(deck))
 	h.Write(deck)
 	fmt.Fprintf(h, "\ndiags=%d\n", len(diagJSON))
 	h.Write(diagJSON)
 	fmt.Fprintf(h, "\ntemplate=%s\nbase=%s\nvalidation=%s\nsvg=%s/%v/%s/%d\naccent=%s\nallow=%v\n",
-		hex.EncodeToString(tplSum[:]), baseDir, opts.OutputValidation,
+		templateHash, baseDir, opts.OutputValidation,
 		mc.cfg.SVG.Strategy, mc.cfg.SVG.Scale, mc.cfg.SVG.NativeCompatibility, mc.cfg.SVG.MaxPNGWidth,
 		input.AccentStrategy, mc.cfg.Images.AllowedBasePaths)
 	h.Write(localAssetStamp(deck, baseDir))

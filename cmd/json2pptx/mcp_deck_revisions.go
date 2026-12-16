@@ -594,7 +594,7 @@ func (h *deckHandle) inherit(old *deckHandle, tool, note string, now time.Time) 
 
 // binding is the template the handle is bound to.
 func (h *deckHandle) binding() deckTemplateSource {
-	return deckTemplateSource{Template: h.Template, TemplatePath: h.TemplatePath, BaseDir: h.BaseDir}
+	return deckTemplateSource{Template: h.Template, TemplatePath: h.TemplatePath, BaseDir: h.BaseDir, Hash: h.TemplateHash}
 }
 
 // reevaluatedOn records that the current revision was validated or rendered

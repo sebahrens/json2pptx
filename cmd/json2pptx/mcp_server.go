@@ -61,6 +61,11 @@ type mcpConfig struct {
 	// again (go-slide-creator-ubbkl). Nil disables the reuse.
 	validatedRuns *validatedRunStore
 
+	// templateSnapshots keeps the bytes of the template files decks ran on, by
+	// digest, so a restore after the file changed can use the original
+	// (go-slide-creator-qhhgv). Nil keeps none.
+	templateSnapshots *templateSnapshotStore
+
 	// resolverOpts customizes the URL resource resolver used by
 	// handleGenerate / handleValidate. Production leaves this zero-valued
 	// (SSRF-safe defaults). Tests inject a custom HTTPClient so they can
@@ -136,14 +141,15 @@ func imageAllowList(configured []string, extra ...string) []string {
 // use (not just the CLI/test helper path) and the long-lived template cache.
 func newServerMCPConfig(cfg config.Config) *mcpConfig {
 	return &mcpConfig{
-		templatesDir:  cfg.Templates.Dir,
-		outputDir:     cfg.Storage.OutputDir,
-		cfg:           cfg,
-		cache:         template.NewMemoryCache(24 * time.Hour),
-		idempotency:   newIdempotencyCache(idempotencyCacheTTL),
-		loopSessions:  newLoopSessionStore(),
-		deckHandles:   newDeckHandleStore(),
-		validatedRuns: newValidatedRunStore(),
+		templatesDir:      cfg.Templates.Dir,
+		outputDir:         cfg.Storage.OutputDir,
+		cfg:               cfg,
+		cache:             template.NewMemoryCache(24 * time.Hour),
+		idempotency:       newIdempotencyCache(idempotencyCacheTTL),
+		loopSessions:      newLoopSessionStore(),
+		deckHandles:       newDeckHandleStore(),
+		validatedRuns:     newValidatedRunStore(),
+		templateSnapshots: newTemplateSnapshotStore(),
 	}
 }
 
