@@ -455,10 +455,10 @@ func (t *fitTrial) scaleCell(c *Cell, grid *Grid, sizes map[float64]float64, s f
 		return
 	}
 	keep := grid.KeepTextSizes
-	if steppable(c.Shape, grid) {
+	if fitSteppable(c.Shape, grid) {
 		c.Shape = scaleFitText(c.Shape, keep, sizes, s, t.p.FigureCapPt)
 	}
-	if c.Composite != nil && steppable(c.Composite.Text, grid) {
+	if c.Composite != nil && fitSteppable(c.Composite.Text, grid) {
 		comp := *c.Composite
 		comp.Text = scaleFitText(comp.Text, keep, sizes, s, t.p.FigureCapPt)
 		c.Composite = &comp
@@ -467,7 +467,7 @@ func (t *fitTrial) scaleCell(c *Cell, grid *Grid, sizes map[float64]float64, s f
 		layers := make([]Layer, len(c.Layers))
 		copy(layers, c.Layers)
 		for i := range layers {
-			if steppable(layers[i].Shape, grid) {
+			if fitSteppable(layers[i].Shape, grid) {
 				layers[i].Shape = scaleFitText(layers[i].Shape, keep, sizes, s, t.p.FigureCapPt)
 			}
 		}

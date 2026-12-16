@@ -35,43 +35,9 @@ func (b *beforeAfterCompact) FitPolicy() shapegrid.FitPolicy { return shapegrid.
 // FitPolicy: alone on a slide the flow's labels are the slide.
 func (p *processFlowCompact) FitPolicy() shapegrid.FitPolicy { return shapegrid.FitFull }
 
-// peerPinnedPatterns are the patterns that pinned a run of peer text with
-// TypeScale "compact" only to keep the peers at one size (the per-cell grow
-// would have sized each on its own spare height). Under FitTree one global
-// scale keeps peers equal, so the pin becomes a preferred start size.
-var peerPinnedPatterns = map[string]bool{
-	"exec-summary": true, "next-steps": true, "phase-roadmap": true,
-	"kpi-2up": true, "kpi-3up": true, "kpi-4up": true, "kpi-5up": true, "kpi-6up": true,
-	"table-highlight": true, "arch-stack": true, "strategy-house": true,
-}
-
-// ReleasePeerPins drops the peer-uniformity "compact" pin from every shape of
-// grid (and its nested grids) when the grid is fitted by FitTree. A compact the
-// author asked for (overrides.type_scale or meta.type_scale) stays; with
-// FitTree off nothing changes.
-func ReleasePeerPins(ctx ExpandContext, name string, grid *jsonschema.ShapeGridInput) {
-	if !ctx.FitTree || !deferToFit || ctx.TypeScale == "compact" || !peerPinnedPatterns[name] {
-		return
-	}
-	releasePeerPins(grid, 0)
-}
-
-func releasePeerPins(grid *jsonschema.ShapeGridInput, depth int) {
-	if grid == nil || depth > 8 {
-		return
-	}
-	for ri := range grid.Rows {
-		for _, cell := range grid.Rows[ri].Cells {
-			if cell == nil {
-				continue
-			}
-			if cell.Shape != nil && cell.Shape.TypeScale == "compact" {
-				cell.Shape.TypeScale = ""
-			}
-			releasePeerPins(cell.Grid, depth+1)
-		}
-	}
-}
+// Peer text a pattern keeps at one size is marked with the peer type scale
+// (peerGroupTypeScale): the per-cell growth mechanisms hold it, and the fit
+// pass scales every peer together, one size for the group.
 
 // PinAuthoredSizes marks as pinned ("pin": true on the paragraph, which the
 // fit pass never scales) every paragraph of grid set at a size the author

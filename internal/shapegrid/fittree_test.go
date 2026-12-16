@@ -378,3 +378,51 @@ func TestFitTreeKeepsTheBlockInsideTheZone(t *testing.T) {
 		t.Errorf("block %d..%d outside zone %d..%d", top, bottom, z.Y, z.Y+z.CY)
 	}
 }
+
+// A shape marked TypeScalePeer is held at its authored size by the per-cell
+// growth mechanisms, as "compact" is, and scaled by FitTree like any other
+// text, every peer to one size (go-slide-creator-3871a).
+func TestFitTreePeerMarkerScalesTogether(t *testing.T) {
+	mk := func(mode string) *FitNode {
+		cells := []Cell{plain(fitText(para("A short point", 12))), plain(fitText(para("Another one", 12))), plain(fitText(para("A third point", 12)))}
+		for i := range cells {
+			cells[i].Shape.TypeScale = mode
+		}
+		return buildTree(t, fitGrid([]float64{33, 33, 34}, Row{MaxHeight: 60, Cells: cells}), nil)
+	}
+	root := mk(TypeScalePeer)
+	res := fitAndCheck(t, root)
+	if !res.Accepted {
+		t.Fatalf("peer text was not scaled: %+v", res)
+	}
+	sizes := sizesOfTree(root)
+	if sizes[0] <= 12 || sizes[0] != sizes[1] || sizes[1] != sizes[2] {
+		t.Errorf("peers must grow to one size above 12pt, got %v", sizes)
+	}
+	// "compact" stays put under FitTree.
+	root = mk("compact")
+	want := treeJSON(t, root)
+	if res := fitAndCheck(t, root); res.Accepted && treeJSON(t, root) != want {
+		t.Errorf("compact text moved: %+v", res)
+	}
+	// A deck pinned to compact keeps the peers too.
+	peers := mk(TypeScalePeer)
+	peers.Grid.TypeScale = "compact"
+	want = treeJSON(t, peers)
+	if res := fitAndCheck(t, peers); res.Accepted && treeJSON(t, peers) != want {
+		t.Errorf("a compact grid scaled its peers: %+v", res)
+	}
+}
+
+func TestPeerMarkerHoldsUnderPerCellGrowth(t *testing.T) {
+	for _, mode := range []string{"compact", TypeScalePeer} {
+		if !holdsTextSizes(mode) {
+			t.Errorf("%q must hold its text sizes under the per-cell mechanisms", mode)
+		}
+	}
+	for _, mode := range []string{"", "comfortable", "presentation"} {
+		if holdsTextSizes(mode) {
+			t.Errorf("%q must not hold its text sizes", mode)
+		}
+	}
+}

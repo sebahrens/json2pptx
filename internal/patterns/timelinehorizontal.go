@@ -1184,7 +1184,7 @@ func buildChevronTextContent(stop TimelineStop, labelSize, bodySize float64, tex
 const (
 	// timelineSparseDotPt is the dot diameter of a sparse timeline: a few
 	// short stops set the axis as the slide's figure, not a hairline.
-	timelineSparseDotPt = 34.0
+	timelineSparseDotPt = 48.0
 	// timelineSparseFillFrac is the share of the content height a sparse
 	// timeline's block (dates, axis, stops, and the air between them) takes.
 	timelineSparseFillFrac = 0.55

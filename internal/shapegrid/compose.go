@@ -769,7 +769,7 @@ func steppable(spec *ShapeSpec, grid *Grid) bool {
 	if mode == "" {
 		mode = grid.TypeScale
 	}
-	return mode != "compact"
+	return !holdsTextSizes(mode)
 }
 
 // nextWordStep is the type-scale step above a rendered word size, up to the

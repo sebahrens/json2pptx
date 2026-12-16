@@ -456,14 +456,14 @@ func growPeerText(grid *Grid, cells []ResolvedCell, plan *composePlan) {
 			if mode == "" {
 				mode = grid.TypeScale
 			}
-			if plan != nil && len(plan.sizes) > 0 && mode != "compact" {
+			if plan != nil && len(plan.sizes) > 0 && !holdsTextSizes(mode) {
 				stepped := stepShapeText(cell.ShapeSpec, plan.sizes, grid.KeepTextSizes, plan.figureGrowth(), plan.figureCap())
 				stepFit(plan, cell.ShapeSpec, stepped, cell.Bounds, cell.TextInsets)
 				cell.ShapeSpec = stepped
 			}
 			// Under FitTree the pass owns growth: one global scale, not a
 			// per-cell answer.
-			if mode != "" && mode != "compact" && !grid.FitTree {
+			if mode != "" && !holdsTextSizes(mode) && !grid.FitTree {
 				growth[i].scale, growth[i].paras = shapeGrowScale(cell.ShapeSpec, cell.Bounds, cell.TextInsets, mode, grid.Bounds.CX >= wideGridEMU, grid.BodyPt, grid.KeepTextSizes)
 			}
 		}

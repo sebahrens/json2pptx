@@ -39,9 +39,9 @@ var sparseFillCases = []sparseFillCase{
 		minShare: 0.15, minSpanY: 0.8, maxAbove: 0.15, minTextPt: 18},
 	{name: "timeline of four stops", pattern: "timeline-horizontal",
 		values: `[{"label":"Discovery","date":"Q1"},{"label":"Pilot","date":"Q2"},{"label":"Scale-up","date":"Q3"},{"label":"Handover","date":"Q4"}]`,
-		// Measured to its text since go-slide-creator-9j2tw (47%; 48% when
-		// whole slots counted): the timeline has yet to grow into the frame.
-		minShare: 0.46, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
+		// Measured to its text since go-slide-creator-9j2tw: the sparse
+		// timeline's 48pt dots and 28pt stops cover 49-51% of the frame.
+		minShare: 0.48, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 18},
 	{name: "process-flow of four long labels", pattern: "process-flow",
 		values:   `{"steps":[{"label":"Team files the change request with an impact assessment","type":"step"},{"label":"Security and architecture review the design","type":"step","highlight":true},{"label":"Change board approves a release window","type":"step"},{"label":"Release is deployed and monitored for a week","type":"step"}]}`,
 		minShare: 0.55, minSpanY: 0.55, maxAbove: 0.2, minTextPt: 14},

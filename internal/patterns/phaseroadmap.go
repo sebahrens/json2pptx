@@ -1024,6 +1024,12 @@ func buildPhaseRoadmapPlainText(content string, size float64, bold bool, color, 
 // (go-slide-creator-n83ml).
 const peerTextTypeScale = "compact"
 
+// peerGroupTypeScale marks a run of peers the fit pass may scale: the per-cell
+// mechanisms keep them at the authored size (as peerTextTypeScale does), and
+// FitTree grows them together, one size for the group
+// (go-slide-creator-3871a).
+const peerGroupTypeScale = shapegrid.TypeScalePeer
+
 // phaseRoadmapBulletIndentPt is the hanging indent a "- " description line
 // takes as a native bullet (pptx.BulletMarginLeft, 14pt).
 const phaseRoadmapBulletIndentPt = float64(pptx.BulletMarginLeft) / types.EMUPerPoint

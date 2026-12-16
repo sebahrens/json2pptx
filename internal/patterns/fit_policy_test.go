@@ -40,40 +40,6 @@ func TestFitPolicyTable(t *testing.T) {
 	}
 }
 
-func compactGrid() *jsonschema.ShapeGridInput {
-	cell := func() *jsonschema.GridCellInput {
-		return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{TypeScale: "compact"}}
-	}
-	return &jsonschema.ShapeGridInput{Rows: []jsonschema.GridRowInput{
-		{Cells: []*jsonschema.GridCellInput{cell(), {Grid: &jsonschema.ShapeGridInput{Rows: []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{cell()}}}}}}},
-	}}
-}
-
-func TestReleasePeerPinsOnlyUnderFitTree(t *testing.T) {
-	deferToFit = true
-	t.Cleanup(func() { deferToFit = false })
-	g := compactGrid()
-	ReleasePeerPins(ExpandContext{}, "exec-summary", g)
-	if g.Rows[0].Cells[0].Shape.TypeScale != "compact" {
-		t.Fatal("FitTree off: the peer pin must stay (byte-identical output)")
-	}
-	g = compactGrid()
-	ReleasePeerPins(ExpandContext{FitTree: true}, "exec-summary", g)
-	if g.Rows[0].Cells[0].Shape.TypeScale != "" || g.Rows[0].Cells[1].Grid.Rows[0].Cells[0].Shape.TypeScale != "" {
-		t.Error("FitTree on: the peer pin becomes a preferred size, nested grids included")
-	}
-	g = compactGrid()
-	ReleasePeerPins(ExpandContext{FitTree: true, TypeScale: "compact"}, "exec-summary", g)
-	if g.Rows[0].Cells[0].Shape.TypeScale != "compact" {
-		t.Error("an authored compact keeps its meaning under FitTree")
-	}
-	g = compactGrid()
-	ReleasePeerPins(ExpandContext{FitTree: true}, "pyramid", g)
-	if g.Rows[0].Cells[0].Shape.TypeScale != "compact" {
-		t.Error("a pattern outside the peer-pinned set is untouched")
-	}
-}
-
 func TestPinAuthoredSizes(t *testing.T) {
 	text := textBox{Paragraphs: []textPara{{Content: "a", Size: 20}, {Content: "b", Size: 14}}}.json()
 	grid := func() *jsonschema.ShapeGridInput {
