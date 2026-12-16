@@ -77,7 +77,7 @@ const badgeMaxChars = 3
 
 // badgeMaxAspect is the widest a badge frame is against its height: a badge is
 // a disc or a square holding a glyph, a figure box is a field a value runs
-// along (purdue's stat columns hold a 60pt value in a frame 4.7 times as wide
+// along (a public round-trip deck's stat columns hold a 60pt value in a frame 4.7 times as wide
 // as it is high, and the file reckons it a capacity of 3 characters).
 const badgeMaxAspect = 2
 
