@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recipe": "native-layout-thumbnail-v2",
   "template_sha256": "e8019a81eb4a903963f78661cf99e1d491dd2d33532e481951b7209bbd06711a",
-  "rendering_source_sha256": "e05becd0b09e9c1ff4120b9359ed0024d21bf3826455f5d2ad7356964782e116",
+  "rendering_source_sha256": "8d1dbcb6886ab5b03b5a01b3c164a5f39a702770459688ca28d7b432e0905e46",
   "render_cache_identity": "737236ef3c8ff196f837862f796a32bc33dea4dd0b8af63a654bbb11b9e66059",
   "width": 320,
   "dpi": 60,
@@ -34,7 +34,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -46,7 +47,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout10": [
@@ -60,7 +62,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -76,7 +79,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -92,7 +96,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout11": [
@@ -106,7 +111,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -118,7 +124,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout12": [
@@ -132,7 +139,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -144,7 +152,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout13": null,
@@ -159,7 +168,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout2": [
@@ -173,7 +183,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -189,7 +200,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout3": [
@@ -203,7 +215,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -219,7 +232,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -235,7 +249,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout4": [
@@ -249,7 +264,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -261,7 +277,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout5": [
@@ -275,7 +292,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -287,7 +305,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout6": null,
@@ -302,7 +321,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout8": [
@@ -316,7 +336,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -328,7 +349,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ],
     "slideLayout9": [
@@ -342,7 +364,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       },
       {
         "Heading": "",
@@ -358,7 +381,8 @@
         "VerticalAlign": "",
         "TextColor": "",
         "Link": null,
-        "ColumnHeader": false
+        "ColumnHeader": false,
+        "Plain": false
       }
     ]
   }
