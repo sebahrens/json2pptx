@@ -380,11 +380,11 @@ const cardGridContractDescription = "columns: 2–12 titled cards {header, items
 
 // regionsContractDescription is the regions kind's shape in one paragraph;
 // the kind's own summary runs to several.
-const regionsContractDescription = "2–4 typed regions; each may set heading, source, size_pct. " +
+const regionsContractDescription = "2–4 typed regions (heading?, source?, size_pct?). " +
 	"arrangement: columns | rows (2–3); main_left | main_right | main_top | main_bottom (3: first main, two beside); " +
 	"quad (4); main_left_3 | main_top_3 (4: first main, three beside); tiles_over_panels (3: first kpis, two below). " +
 	"gap: points; divider: bool. Region kinds: chart {chart {type,data}, unit?}; stat {value,label,unit?,context?}; " +
-	"kpis {kpis:2–4}; table {headers:≤4, rows:≤5, column_widths?:weights per header}; " +
+	"kpis {kpis:2–4}; table {headers:≤4, rows:≤5, column_widths?:positive relative weights, one per header}; " +
 	"timeline {milestones, orientation?:horizontal|vertical}; image {image,caption?}; text {body?,bullets?}; " +
 	"cycle {phases,style?}; process {steps:3–6 ordered {label,description?}}; option_matrix {criteria,options}; risk_heatmap {items}; bridge {columns}."
 
