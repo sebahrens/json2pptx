@@ -818,7 +818,10 @@ func stylishTitlesHoldIn(ctx ExpandContext, titles []string, size, textW float64
 // buildStylishBodyText creates bullet-list text on a light background.
 func buildStylishBodyText(bullets []string, bodySize, gapPt float64) json.RawMessage {
 	paras := make([]textPara, len(bullets))
-	figure := isSparseStepPt(bodySize)
+	// The mid step's 16pt sits between the 14 and 18pt scale steps: unmarked,
+	// the render snaps it down to 14pt while the fit measured 16 (4-column
+	// panels drew 14pt over a quarter of an empty area).
+	figure := isSparseStepPt(bodySize) || bodySize == stylishMidBodyPt
 	for i, b := range bullets {
 		paras[i] = textPara{
 			// A line that opens with a tick or a cross is marked already
