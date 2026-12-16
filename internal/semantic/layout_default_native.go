@@ -176,6 +176,19 @@ func layoutNumberOf(id string) int {
 // template whose Blank + Title is its own plain page, and paints no second one,
 // is untouched.
 func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
+	return BindDefaultNativeLayoutsFit(result, input, analysis, nil)
+}
+
+// NativePageFit reports whether slide i (0-based) draws as well on the template
+// layout lm as on the plain canvas: the caller expands the slide's pattern in lm's
+// content zone and finds no refusal the canvas does not also have.
+type NativePageFit func(i int, lm *types.LayoutMetadata) bool
+
+// BindDefaultNativeLayoutsFit is BindDefaultNativeLayouts with a fit check: a
+// slide moves onto one of the template's own content pages only when fits
+// accepts it there (nil accepts every page); a slide no such page fits stays on
+// the canvas.
+func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis, fits NativePageFit) int {
 	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
 		return 0
 	}
@@ -196,18 +209,42 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 		// default, and only the other plain pages of its ground rotate in.
 		looks = looksLedBy(analysis, synth, looks)
 	}
+	pages := 0
+	if !synth.Synthesized && groundIsPlainLight(synth) {
+		// The template's own content pages (a title and one text box, clean
+		// ground) take the drawn slides too, when their zone is as big as the
+		// canvas's: the deck then rests on the designer's pages, not on one.
+		extra := contentRotationPages(analysis, synth, looks)
+		looks = append(looks, extra...)
+		pages = len(extra)
+	}
 	if len(looks) == 0 || (len(looks) == 1 && looks[0].ID == synthID) {
 		return 0
 	}
-	moved, exhibits := 0, 0
+	moved, exhibits, texts := 0, 0, 0
+	plainLooks := len(looks) - pages
 	for i := range result.IR.Slides {
 		si, sl := &result.IR.Slides[i], &input.Slides[i]
 		if !defaultNativeCandidate(si, sl, analysis, synthID) {
 			continue
 		}
 		pick := looks[0]
-		if len(looks) > 1 && !textLikeFamily(si.Visual.Family) {
-			pick = looks[1+exhibits%(len(looks)-1)]
+		switch {
+		case pages > 0 && !statementKind(si.Kind):
+			// Every drawn slide rests on a page of the template's own, rotated
+			// so no two neighbours share one when there is a choice; the first
+			// page from the turn on that the slide fits is the one it takes.
+			pick = looks[0]
+			for k := 0; k < len(looks)-1; k++ {
+				lm := looks[1+(exhibits+texts+k)%(len(looks)-1)]
+				if fits == nil || fits(i, lm) {
+					pick = lm
+					texts += k + 1
+					break
+				}
+			}
+		case plainLooks > 1 && !textLikeFamily(si.Visual.Family):
+			pick = looks[1+exhibits%(plainLooks-1)]
 			exhibits++
 		}
 		if pick.ID == synthID {
@@ -249,6 +286,105 @@ func looksLedBy(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, lo
 		}
 	}
 	return out
+}
+
+// contentRotationMinPct is the least a content page's zone may span of the
+// canvas's (width and height each, in percent) for a drawn slide to move onto
+// it: below it the exhibit would be fitted smaller than on the canvas.
+const contentRotationMinPct = 92
+
+// contentRotationPages are the template's own content pages (a title and one
+// text box) a drawn slide may sit on in place of the plain canvas lead: the
+// same plain ground, the primary master, a clean page with no thin line across
+// the zone, and a content zone at least contentRotationMinPct of the canvas's
+// in both directions. Pages that look and place their title as one already in
+// looks are left out. The unused text box is dropped when the slide is built.
+func contentRotationPages(analysis *types.TemplateAnalysis, lead *types.LayoutMetadata, looks []*types.LayoutMetadata) []*types.LayoutMetadata {
+	lz := gridgeom.ContentZoneFromLayout(lead, analysis.SlideWidth, analysis.SlideHeight)
+	if lz == nil || lz.RightEdge <= lz.LeftMargin || lz.FooterTop <= lz.TitleBottom {
+		return nil
+	}
+	leadW, leadH := lz.RightEdge-lz.LeftMargin, lz.FooterTop-lz.TitleBottom
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	seen := map[string]bool{pageSignature(lead): true}
+	for _, lm := range looks {
+		seen[pageSignature(lm)] = true
+	}
+	same := func(lm *types.LayoutMetadata) bool { return groundKey(lm) == groundKey(lead) }
+	var out []*types.LayoutMetadata
+	for _, lm := range rankedCanvases(analysis, nativeCanvasCandidates(analysis, same)) {
+		s := shapeOf(lm)
+		if len(s.bodies) != 1 || s.badges > 0 || s.image+s.chart+s.table+s.other > 0 || !onPrimary(*lm) ||
+			rulesCrossContent(lm, analysis) || artworkSpoilsPage(lm, analysis) || seen[pageSignature(lm)] {
+			continue
+		}
+		z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight)
+		if z == nil || (z.RightEdge-z.LeftMargin)*100 < leadW*contentRotationMinPct || (z.FooterTop-z.TitleBottom)*100 < leadH*contentRotationMinPct {
+			continue
+		}
+		seen[pageSignature(lm)] = true
+		out = append(out, lm)
+	}
+	return out
+}
+
+// artworkSpoilsPage reports a layout whose own shapes (translucent waves and
+// freeforms included: ShapeRegions) reach the title, the date, footer or slide
+// number boxes, or a real part of the content zone, or that touch the master's
+// own artwork (a block painted over the master's brand mark hides it).
+func artworkSpoilsPage(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis) bool {
+	overlap := func(a, b types.DecorRegion) int64 {
+		w := min(a.X+a.Width, b.X+b.Width) - max(a.X, b.X)
+		h := min(a.Y+a.Height, b.Y+b.Height) - max(a.Y, b.Y)
+		if w <= 0 || h <= 0 {
+			return 0
+		}
+		return w * h
+	}
+	var zone *types.DecorRegion
+	if z := gridgeom.ContentZoneFromLayout(lm, analysis.SlideWidth, analysis.SlideHeight); z != nil && z.RightEdge > z.LeftMargin && z.FooterTop > z.TitleBottom {
+		zone = &types.DecorRegion{X: z.LeftMargin, Y: z.TitleBottom, Width: z.RightEdge - z.LeftMargin, Height: z.FooterTop - z.TitleBottom}
+	}
+	for _, art := range lm.ShapeRegions {
+		for _, ph := range lm.Placeholders {
+			text := ph.Type == types.PlaceholderTitle || ph.Role == types.PlaceholderRoleTitle || ph.Role == types.PlaceholderRoleFooter ||
+				ph.Role == types.PlaceholderRolePageNumber || ph.Role == types.PlaceholderRoleDate
+			box := types.DecorRegion{X: ph.Bounds.X, Y: ph.Bounds.Y, Width: ph.Bounds.Width, Height: ph.Bounds.Height}
+			if text && overlap(art, box) > 0 {
+				return true
+			}
+		}
+		if zone != nil && overlap(art, *zone)*100 > zone.Width*zone.Height*artworkZoneMaxPct {
+			return true
+		}
+		for _, m := range lm.DecorRegions {
+			if m.Source == "master" && m.Width > 0 && m.Height > 0 && overlap(art, m) > 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+const (
+	// artworkZoneMaxPct is the most of the content zone a layout's own shapes
+	// may cover (percent).
+	artworkZoneMaxPct = 3
+)
+
+// pageSignature is canvasLook plus where the layout puts its title, each at a
+// tenth of an inch: two pages with one signature read as one.
+func pageSignature(lm *types.LayoutMetadata) string {
+	const tenthInch = 91440
+	sig := canvasLook(lm)
+	for _, ph := range lm.Placeholders {
+		if ph.Type == types.PlaceholderTitle {
+			b := ph.Bounds
+			sig += fmt.Sprintf("|t%d:%d:%d:%d", b.X/tenthInch, b.Y/tenthInch, b.Width/tenthInch, b.Height/tenthInch)
+			break
+		}
+	}
+	return sig
 }
 
 // textLikeFamily reports a slide family that reads as text on the plain page:

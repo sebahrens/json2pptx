@@ -186,6 +186,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		return types.LayoutMetadata{}, err
 	}
 	layoutMeta.RuleRegions, _ = parseRuleRegions(data, "layout")
+	layoutMeta.ShapeRegions, _ = parseShapeRegions(data, "layout")
 	layoutMeta.PictureRegions = layoutPictureRegions(reader, layoutID, data, xmlLayout.ShowMasterShapes)
 	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" && xmlLayout.ShowMasterShapes != "0" && !strings.EqualFold(xmlLayout.ShowMasterShapes, "false") {
 		masterData, readErr := reader.ReadFile(masterPath)
