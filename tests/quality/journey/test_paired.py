@@ -164,5 +164,58 @@ class Stats(unittest.TestCase):
         self.assertIsNone(rep["judge_repeat_sd"])
 
 
+FAKE_BIN = """#!/usr/bin/env python3
+import json, sys
+out = sys.argv[sys.argv.index("--out") + 1]
+open(out, "wb").write(b"not a real pptx")
+print("2026/12/16 WARN something on stderr-ish stdout noise")
+print(json.dumps(%s))
+"""
+
+
+def fake_binary(path, env):
+    with open(path, "w") as f:
+        f.write(FAKE_BIN % json.dumps(env))
+    os.chmod(path, 0o755)
+
+
+class Frozen(unittest.TestCase):
+    def test_per_slide_diffs_between_two_binaries(self):
+        base = {"slide_count": 2, "content_hash": "a", "layouts": ["1 title: drawn on Blank + Title", "2 pillars: drawn on Blank + Title"],
+                "diagnostics": [{"code": "FIT_X", "path": "/slides/1/body"}]}
+        head = {"slide_count": 2, "content_hash": "b", "layouts": ["1 title: drawn on Blank + Title", "2 pillars: drawn on Text (try layout: Y)"],
+                "diagnostics": [{"code": "GRID_Y", "path": "/slides/1"}, {"code": "DECK_Z", "path": "/slides"}]}
+        with tempfile.TemporaryDirectory() as d:
+            fake_binary(os.path.join(d, "base"), base)
+            fake_binary(os.path.join(d, "head"), head)
+            spec = os.path.join(d, "spec.yaml")
+            open(spec, "w").write("slides: []\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = P.main(["frozen", "--spec", spec, "--base-bin", os.path.join(d, "base"), "--head-bin", os.path.join(d, "head"),
+                             "--out", os.path.join(d, "o"), "--json"])
+        self.assertEqual(rc, 0)
+        res = json.loads(out.getvalue())
+        self.assertEqual(res["changed_slides"], [1])
+        s1 = res["slides"][1]
+        self.assertEqual(s1["layout"], ["Blank + Title", "Text"])
+        self.assertEqual(s1["findings_added"], ["GRID_Y"])
+        self.assertEqual(s1["findings_removed"], ["FIT_X"])
+        self.assertFalse(res["slides"][0]["changed"])
+        self.assertEqual(res["deck_findings_added"], ["DECK_Z"])
+        self.assertFalse(res["identical_content"])
+
+    def test_failed_render_reports_and_exits_nonzero(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = os.path.join(d, "bad")
+            open(bad, "w").write("#!/bin/sh\necho boom >&2\nexit 1\n")
+            os.chmod(bad, 0o755)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                rc = P.main(["frozen", "--spec", "x.yaml", "--base-bin", bad, "--head-bin", bad, "--out", os.path.join(d, "o")])
+        self.assertEqual(rc, 1)
+        self.assertIn("render failed", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

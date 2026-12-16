@@ -186,7 +186,7 @@ def _text_height_pt(sp, width_pt):
     return total + 7.2
 
 
-def pptx_metrics(path, spec_slides):
+def pptx_metrics(path, spec_slides, per_slide=None):
     """empty_body_share and min_body_pt, approximated from shape extents.
 
     Approximation (documented, not rendered): for each slide, title_bottom is the bottom of the
@@ -200,7 +200,10 @@ def pptx_metrics(path, spec_slides):
     slides except title/section/closing (by spec kind when the slide counts agree, otherwise by
     title-placeholder type). Body type size = smallest explicit run size (sz) in shapes below the
     title and above the footer zone (footnotes, source lines and page numbers live there); inherited sizes are not
-    resolved, so a deck that relies on template defaults reports only its explicit runs."""
+    resolved, so a deck that relies on template defaults reports only its explicit runs.
+
+    per_slide, when a list, receives one dict per content slide: index (0-based), empty, fill (share of the
+    body area drawn on, 0..1) and min_pt."""
     z = zipfile.ZipFile(path)
     pres = ET.fromstring(z.read("ppt/presentation.xml"))
     sz = pres.find("p:sldSz", NS)
@@ -257,6 +260,7 @@ def pptx_metrics(path, spec_slides):
             title_bottom = int(H * 0.15)
         body_bottom = min(foot_top, int(H * FOOT_ZONE)) if foot_top and foot_top > title_bottom else int(H * FOOT_ZONE)
         content_bottom = title_bottom
+        slide_min = None
         for el, box, ph in shapes:
             x, y, cx, cy = box
             if cx >= 0.95 * W and cy >= 0.95 * H:
@@ -277,10 +281,14 @@ def pptx_metrics(path, spec_slides):
                     if rp.get("sz"):
                         v = int(rp.get("sz")) / 100.0
                         min_pt = v if min_pt is None else min(min_pt, v)
+                        slide_min = v if slide_min is None else min(slide_min, v)
         content += 1
         avail = max(1, body_bottom - title_bottom)
-        if (body_bottom - min(content_bottom, body_bottom)) / avail > EMPTY_LIMIT:
+        gap = (body_bottom - min(content_bottom, body_bottom)) / avail
+        if gap > EMPTY_LIMIT:
             empties += 1
+        if per_slide is not None:
+            per_slide.append({"index": si, "empty": gap > EMPTY_LIMIT, "fill": round(1 - gap, 3), "min_pt": slide_min})
     return (round(empties / content, 3) if content else None), min_pt, content
 
 
