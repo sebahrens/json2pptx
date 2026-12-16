@@ -80,12 +80,13 @@ func TestStylishPanels_HeaderBand(t *testing.T) {
 	res, _ := resolvePatternForTest(t, "stylish-panels", `[{"title":"Grow the core","body":["Defend share in top 5 markets","Lift price realisation 3 pts"]},{"title":"Add adjacencies","body":["Launch services offering"]},{"title":"Fund the journey","body":["$340M cost programme"]}]`)
 	// One title line plus the uniform 0.5 cm top and bottom text margin; a few
 	// short panels on a wide slide take the 28pt display heading
-	// (go-slide-creator-ivzyl), one line of it is 62pt with the margin. Every
+	// (go-slide-creator-ivzyl), one line of it is 62pt with the margin; the 32pt
+	// top step may set a title in two lines (about 106pt with the margin). Every
 	// title sits clear of the renderer-face slack of its column: a bold title
 	// within 12% of the column width is measured bold now (go-slide-creator-lbr7u)
 	// and its ribbon keeps room for a second line.
-	if h := maxCellHeight(rowCells(res.Cells, 0)); h > 80*pt {
-		t.Errorf("ribbon header %.0fpt, want <= 80pt (was 20%% of the area)", float64(h)/pt)
+	if h := maxCellHeight(rowCells(res.Cells, 0)); h > 110*pt {
+		t.Errorf("ribbon header %.0fpt, want <= 110pt (was 20%% of the area)", float64(h)/pt)
 	}
 	if h := maxCellHeight(rowCells(res.Cells, 1)); float64(h) > 0.4*float64(contentRect.CY) {
 		t.Errorf("panel body %.0fpt should hug two bullets", float64(h)/pt)

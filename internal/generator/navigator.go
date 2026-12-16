@@ -19,8 +19,8 @@ import (
 const (
 	navigatorMinItems   = 3
 	navigatorMaxItems   = 7
-	navigatorLabelHPt   = 800 // 8pt: the smallest text the deck carries
-	navigatorBandHPt    = 9   // the band's height, as the tracker's
+	navigatorLabelHPt   = 1000 // 10pt: the label floor
+	navigatorBandHPt    = 9    // the band's height, as the tracker's
 	navigatorSegHPt     = 4
 	navigatorSegWidePt  = 18
 	navigatorSegNarrow  = 10

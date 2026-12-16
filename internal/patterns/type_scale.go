@@ -121,6 +121,7 @@ var offScaleLadderReasons = map[string]string{
 	"pyramidTierMaxPt":       "pyramid tier labels at the heading step while every tier holds them; marked figure so the snap keeps it (go-slide-creator-7fn58)",
 	"stylishMidHeadPt":       "stylish-panels / card-grid tile step between the 18pt lead and 24pt sparse steps; the fit pass settles it onto the scale (go-slide-creator-m273o)",
 	"stylishMidBodyPt":       "stylish-panels / card-grid tile step between the 14pt subhead and 18pt lead body steps; the fit pass settles it onto the scale (go-slide-creator-m273o)",
+	"stylishDisplayTopPt":    "stylish-panels heading above the 28pt display step for three or fewer short panels over the 24pt body cap; marked figure so the snap keeps it",
 	"sparseHeadPt":           "sparse-exhibit heading step between the 18pt lead and 28pt display steps; marked figure so the snap keeps it (go-slide-creator-m273o)",
 }
 
@@ -135,8 +136,10 @@ const (
 	sparseHeadPt    = 24.0
 )
 
-// isSparseStepPt reports whether pt is a sparse step (20 or 24pt).
-func isSparseStepPt(pt float64) bool { return pt == sparseBodyMidPt || pt == sparseBodyTopPt }
+// isSparseStepPt reports whether pt is a sparse step (20, 24 or 32pt).
+func isSparseStepPt(pt float64) bool {
+	return pt == sparseBodyMidPt || pt == sparseBodyTopPt || pt == stylishDisplayTopPt
+}
 
 // markSparseSteps returns text with every paragraph set at a sparse step marked
 // "figure", so the render snap keeps it. Text with no such paragraph, and text
