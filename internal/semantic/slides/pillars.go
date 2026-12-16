@@ -16,6 +16,8 @@ type pillarItem struct {
 	// Image is the pillar's own picture (go-slide-creator-gusih); no pattern
 	// takes it, so it never rides in the values.
 	Image *imageCaseImage `json:"-"`
+	// Icon is a bundled icon name drawn when there is no Image.
+	Icon string `json:"-"`
 }
 
 // strategyHouseValues is the strategy-house pattern's values. Foundation is a
@@ -348,7 +350,7 @@ func parsePillar(entry any, i int) (pillarItem, string, string, bool) {
 	if !ok || strings.TrimSpace(title) == "" {
 		return pillarItem{}, path + ".title", "title must be a non-empty string", true
 	}
-	item := pillarItem{Title: strings.TrimSpace(title), Image: imageCaseImageFrom(obj)}
+	item := pillarItem{Title: strings.TrimSpace(title), Image: imageCaseImageFrom(obj), Icon: itemIconFrom(obj)}
 	if v, present := obj["body"]; present {
 		raw, ok := v.([]any)
 		if !ok {

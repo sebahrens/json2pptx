@@ -648,6 +648,7 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 	// Flag payload keys the compiler never reads (typos, invented fields, chart
 	// data in the wrong place) instead of silently dropping their content.
 	validateUnknownFields(path, slide, s)
+	validateItemIcons(path, slide, s)
 
 	validateKindRules(path, slide, s)
 	suggestExhibit(path, slide, s)

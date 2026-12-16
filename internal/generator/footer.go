@@ -62,16 +62,19 @@ func computeDefaultFooterPositionsOnSlide(slideWidth, slideHeight int64) map[str
 	scale := func(v int64) int64 { return v * slideWidth / defaultFooterRefWidth }
 	return map[string]*transformXML{
 		"type:dt": {
-			Offset: offsetXML{X: scale(457200), Y: fallbackY},
-			Extent: extentXML{CX: scale(3200400), CY: defaultFooterCY},
+			Offset:    offsetXML{X: scale(457200), Y: fallbackY},
+			Extent:    extentXML{CX: scale(3200400), CY: defaultFooterCY},
+			defaulted: true,
 		},
 		"type:ftr": {
-			Offset: offsetXML{X: scale(4038600), Y: fallbackY},
-			Extent: extentXML{CX: scale(4114800), CY: defaultFooterCY},
+			Offset:    offsetXML{X: scale(4038600), Y: fallbackY},
+			Extent:    extentXML{CX: scale(4114800), CY: defaultFooterCY},
+			defaulted: true,
 		},
 		"type:sldNum": {
-			Offset: offsetXML{X: scale(8610600), Y: fallbackY},
-			Extent: extentXML{CX: scale(3200400), CY: defaultFooterCY},
+			Offset:    offsetXML{X: scale(8610600), Y: fallbackY},
+			Extent:    extentXML{CX: scale(3200400), CY: defaultFooterCY},
+			defaulted: true,
 		},
 	}
 }
@@ -215,9 +218,20 @@ func generateFooterShapesAvoiding(positions map[string]*transformXML, config *Fo
 	// vary per slide when a section crumb is enabled. The deck-wide fitter
 	// (resolveFooterLineForDeck) has already dropped the segments that do not
 	// fit; the ellipsis below is the reported last resort.
-	if box != nil && config.LeftTextFor(slideIndex) != "" {
-		text, size := fitFooterTextFrom(config.LeftTextFor(slideIndex), box.Extent.CX, fontName, box.footerSize())
+	leftLine := config.LeftTextFor(slideIndex)
+	if lay.dateBox != nil {
+		leftLine = leftLineWithoutDate(leftLine, config.DateText)
+	}
+	if box != nil && leftLine != "" {
+		text, size := fitFooterTextFrom(leftLine, box.Extent.CX, fontName, box.footerSize())
 		shapes = append(shapes, generateFooterShapeSized(nextID, "Footer Left", box, text, "l", size, colorHex))
+		nextID++
+	}
+
+	// The date, in a box of its own beside the page number, where the template
+	// has no date placeholder to hold it (go-slide-creator-0zvip).
+	if lay.dateBox != nil {
+		shapes = append(shapes, generateFooterShapeSized(nextID, "Footer Date", lay.dateBox, config.DateText, "r", lay.dateBox.footerSize(), colorHex))
 		nextID++
 	}
 

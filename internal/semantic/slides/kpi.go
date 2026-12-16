@@ -21,6 +21,7 @@ type kpiCell struct {
 	// Image is the figure's own picture (go-slide-creator-gusih); the pattern
 	// has no place for it, so it stays out of the values.
 	Image *imageCaseImage `json:"-"`
+	Icon  string          `json:"-"`
 }
 
 // CompileKPISnapshot compiles a KPI-snapshot slide. With 2–6 metrics it emits a
@@ -229,7 +230,7 @@ func kpiCells(body map[string]any) ([]kpiCell, string) {
 				small, comparator = caption, cmp
 			}
 		}
-		out = append(out, kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator, Image: imageCaseImageFrom(o)})
+		out = append(out, kpiCell{Big: big, Small: small, Sub: sub, Comparator: comparator, Image: imageCaseImageFrom(o), Icon: itemIconFrom(o)})
 	}
 	return out, field
 }

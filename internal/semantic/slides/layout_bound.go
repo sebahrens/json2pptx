@@ -394,6 +394,16 @@ func addImage(fs []slotField, slot, sem string, img *imageCaseImage, alt string)
 	return append(fs, slotField{Slot: slot, Sem: sem, Image: img, Text: alt})
 }
 
+// addItemIcon marks an item whose bundled icon no picture slot can take: the
+// field names a slot no layout declares, so the layout does not bind and the
+// drawn row keeps the icon rather than dropping it (go-slide-creator-46x5y).
+func addItemIcon(fs []slotField, slot, sem, icon string, img *imageCaseImage) []slotField {
+	if icon == "" || img != nil {
+		return fs
+	}
+	return append(fs, slotField{Slot: slot, Sem: sem, Text: icon})
+}
+
 func titleSlots(in Input) ([]slotField, int, bool) {
 	var fs []slotField
 	fs = addText(fs, "subtitle", ".subtitle", strField(in.Body, "subtitle"))
@@ -478,6 +488,7 @@ func kpiSlots(in Input) ([]slotField, int, bool) {
 		fs = addText(fs, p+".delta", sem+".delta", c.Sub)
 		fs = addText(fs, p+".comparator", sem+".comparator", c.Comparator)
 		fs = addImage(fs, p+".image", sem+".image", c.Image, c.Small)
+		fs = addItemIcon(fs, p+".icon", sem+".icon", c.Icon, c.Image)
 	}
 	return fs, len(cells), true
 }

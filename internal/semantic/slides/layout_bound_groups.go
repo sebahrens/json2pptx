@@ -44,6 +44,7 @@ func processSlots(in Input) ([]slotField, int, bool) {
 		n, sem := "step_"+strconv.Itoa(i+1), fmt.Sprintf(".steps[%d]", i)
 		fs = addText(fs, n+".label", sem, s.stepText())
 		fs = addImage(fs, n+".image", sem+".image", s.Image, s.Label)
+		fs = addItemIcon(fs, n+".icon", sem+".icon", s.Icon, s.Image)
 	}
 	return fs, len(steps), true
 }
