@@ -86,6 +86,7 @@ Initial slide kinds:
 - `stencil`
 - `big_statement`
 - `photo_grid`
+- `panel_bars`
 - `raw_json2pptx`
 
 ### Slide kind → compiled visual
@@ -94,12 +95,13 @@ Each content-bearing kind compiles to the named pattern its plan advertises (the
 
 | Kind | Pattern | Payload | Fits the visual when |
 |------|---------|---------|----------------------|
-| `kpi_snapshot` | `kpi-2up`…`kpi-6up` | `kpis: [{value,label,delta?,comparator?}]` | 2–6 KPIs; `value` ≤12 chars is a hard maximum — on one line five KPIs hold the full 12 digits and six about 9 on the narrowest shipped template (`list_slide_kinds` budgets measures `kpis[].value` per template and count; a longer value is `BODY_TOO_LONG` with `max_chars`); `label` ≤80 chars (past 40 it wraps in its card); `delta` and `comparator` (alias `vs`, "vs plan +4 pts") ≤40 chars each renders as its own line under the caption |
+| `kpi_snapshot` | `kpi-2up`…`kpi-6up` | `kpis: [{value,label,delta?,comparator?,image?}]` | 2–6 KPIs; `value` ≤12 chars is a hard maximum — on one line five KPIs hold the full 12 digits and six about 9 on the narrowest shipped template (`list_slide_kinds` budgets measures `kpis[].value` per template and count; a longer value is `BODY_TOO_LONG` with `max_chars`); `label` ≤80 chars (past 40 it wraps in its card); `delta` and `comparator` (alias `vs`, "vs plan +4 pts") ≤40 chars each renders as its own line under the caption |
 | `chart_insight` | `chart-insights-split` | `chart: {type,data,value_format?}`, `insights: [string]`, `insight?: string` | 1–6 bullets or one scalar `insight` rendered as a so-what callout; a usable chart with neither takes the `takeaway` as that so-what callout (the band does not repeat it), so the chart is never silently dropped and the slide is not reported `takeaway_missing` |
 | `comparison` | `comparison-2col` | `columns: [{title, items:[string]}, …]`, `connectors?`, `highlight_column?` (`left` / `right` / a header), `highlight_row?` (0-based index or cell text) | exactly 2 columns with equal, non-empty item counts (≤10 rows); `connectors` and `highlight_column` compile to the pattern's `overrides`, `highlight_row` to `rows[i].highlight` (a row or a column, not both); on 3+ columns the three are `SEMANTIC_PATTERN_NOT_AVAILABLE` |
 | `stencil` | *no pattern: a raw slide's `stencil` block (docs/STENCILS.md)* | `stencil` (id), `values?` (slot paths), `title?`, `takeaway?` | the pack lives beside the template, so slots are checked at validate / render by the fit report (`INVALID_SLIDE` for a slot the stencil lacks, `fit_overflow`, `STENCIL_LOW_CONTRAST`), not by the compiler; plan layout `blank-title`, passthrough rhythm |
 | `big_statement` | a one-cell shape grid (statement in bold display type, 40pt down to 28pt by length and centred vertically, `context` as a plain 18–20pt line under it; never a pull-quote, which would read as a person's attribution) | `statement`, `context?`, `image?`, `title?`, `takeaway?` | statement ≤220 chars, context ≤140; else bullets (`SEMANTIC_PATTERN_DEGRADED`) |
 | `photo_grid` | *one shape grid: a row of pictures over a row of captions* | `items: [{image, heading, body?}]`, `title?`, `takeaway?` | 2–4 items, heading ≤60 chars, body ≤160; a missing picture is a pale block and `SEMANTIC_IMAGE_MISSING` |
+| `panel_bars` | *one shape grid: a label column, a heading per panel, a row per category with a native bar and value label in every panel's cell (each panel scaled to its own maximum), a pill per panel under its last row* | `categories: [string]`, `panels: [{title, values, unit?, suffix?, delta?}]`, `title?`, `takeaway?` | 2–6 categories (≤40 chars), 2–5 panels (title ≤40, unit ≤30, delta ≤10, suffix ≤8), one finite value ≥0 per category; else one bullet per panel keeping every value (`SEMANTIC_PATTERN_DEGRADED`). The bars are layers of one grid, so rows line up across panels and each bar is an editable shape |
 | `stat` | `stat-hero` | `value`, `label` (+ `unit?`, `context?`, `source?`) | the number ≤20 chars, label ≤80, unit ≤10, context ≤120, source ≤80 |
 | `timeline` | `timeline-horizontal` | `milestones: [{label, date?, end_date?, body?}]` | 3–10 milestones; label ≤60 chars, date ≤30, body ≤200 (8–10 milestones: label ≤40, date ≤20, no body, no `end_date`); with any `end_date` the dates must be readable as dates (`2026-03`, `Mar 2026`, `Q1 2026`, …) to be drawn to scale |
 | `matrix_2x2` | `matrix-2x2` | `x_axis`, `y_axis`, `quadrants: [{header, body?}] x4` | exactly 4 headed quadrants and both axes named; header ≤80 chars, body ≤200, x axis ≤16, y axis ≤60, axis end ≤11 |

@@ -379,6 +379,16 @@ var kindExamples = map[SlideKind]map[string]any{
 			map[string]any{"heading": "Austin", "body": "Product engineering"},
 		},
 	},
+	KindPanelBars: {
+		"kind": "panel_bars", "title": "Outperformers lead on every measure except speed, where lower is better",
+		"categories": []any{"Outperformers", "Non-outperformers", "High income"},
+		"panels": []any{
+			map[string]any{"title": "Sales from new products", "unit": "% of sales", "suffix": "%", "values": []any{56, 51, 48}, "delta": "+8pp"},
+			map[string]any{"title": "Global expansion", "unit": "% prioritising abroad", "suffix": "%", "values": []any{74, 60, 47}, "delta": "+27pp"},
+			map[string]any{"title": "Average investment speed", "unit": "Number of weeks", "values": []any{13, 11, 19}, "delta": "-6wks"},
+		},
+		"takeaway": "Each panel has its own scale; read the pill for the gap to the high-income group.",
+	},
 	KindLayoutPage: {
 		"kind": "layout_page", "layout": "One Content", "title": "Three depot upgrades are on schedule",
 		"slots": map[string]any{

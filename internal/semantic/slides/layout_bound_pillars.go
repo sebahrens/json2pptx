@@ -22,6 +22,7 @@ func pillarSlots(in Input) ([]slotField, int, bool) {
 		}
 		p, sem := "pillar_"+strconv.Itoa(i+1), fmt.Sprintf(".pillars[%d]", i)
 		fs = addText(fs, p+".title", sem+".title", item.Title)
+		fs = addImage(fs, p+".image", sem+".image", item.Image, item.Title)
 		if len(item.Body) > 0 {
 			fs = append(fs, slotField{Slot: p + ".body", Sem: sem + ".body", Bullets: item.Body})
 		}

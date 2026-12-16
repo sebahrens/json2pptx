@@ -232,11 +232,11 @@ var kindBinders = map[string]kindBinder{
 	"team":          {indexed: "member", extract: teamSlots, optionalPictures: true},
 	"stat":          {extract: statSlots},
 	"quote":         {extract: quoteSlots},
-	"kpi_snapshot":  {indexed: "kpi", extract: kpiSlots},
+	"kpi_snapshot":  {indexed: "kpi", extract: kpiSlots, optionalPictures: true},
 	"image_case":    {extract: imageCaseSlots},
 	"big_statement": {extract: bigStatementSlots},
 	"photo_grid":    {indexed: "item", extract: photoGridSlots},
-	"pillars":       {indexed: "pillar", extract: pillarSlots},
+	"pillars":       {indexed: "pillar", extract: pillarSlots, optionalPictures: true},
 	"plain_list":    {indexed: "item", extract: plainListSlots},
 	"process":       {indexed: "step", extract: processSlots, optionalPictures: true},
 	"title":         {extract: titleSlots, slideType: "title", coverImage: true},
@@ -316,13 +316,13 @@ var kindSlotVocabulary = map[string]string{
 	"team":          "title, member_N.name|role|bio|photo (or member_N.text)",
 	"stat":          "title, value, label, context",
 	"quote":         "title, quote, attribution, role",
-	"kpi_snapshot":  "title, kpi_N.value|label|delta|comparator (or kpi_N.text)",
+	"kpi_snapshot":  "title, kpi_N.value|label|delta|comparator|image (or kpi_N.text)",
 	"image_case":    "title, image, eyebrow, heading, body, bullets, metrics, caption",
 	"big_statement": "title, statement, context, image",
 	"photo_grid":    "title, item_N.image|heading|body (or item_N.text)",
-	"pillars":       "title, pillar_N.title|body",
+	"pillars":       "title, pillar_N.title|body|image",
 	"plain_list":    "title, item_N.title|body",
-	"process":       "title, step_N.label",
+	"process":       "title, step_N.label|image",
 	"title":         "title, subtitle, eyebrow, image",
 	"closing":       "title, subtitle, bullets, image",
 	"chart_insight": "title, chart, body (the insights)",
@@ -383,6 +383,15 @@ func addText(fs []slotField, slot, sem, text string) []slotField {
 		fs = append(fs, f)
 	}
 	return fs
+}
+
+// addImage appends an item's picture slot (alt is the picture's fallback
+// description); nothing for an item with no picture.
+func addImage(fs []slotField, slot, sem string, img *imageCaseImage, alt string) []slotField {
+	if img == nil {
+		return fs
+	}
+	return append(fs, slotField{Slot: slot, Sem: sem, Image: img, Text: alt})
 }
 
 func titleSlots(in Input) ([]slotField, int, bool) {
@@ -468,6 +477,7 @@ func kpiSlots(in Input) ([]slotField, int, bool) {
 		fs = addText(fs, p+".label", sem+".label", c.Small)
 		fs = addText(fs, p+".delta", sem+".delta", c.Sub)
 		fs = addText(fs, p+".comparator", sem+".comparator", c.Comparator)
+		fs = addImage(fs, p+".image", sem+".image", c.Image, c.Small)
 	}
 	return fs, len(cells), true
 }

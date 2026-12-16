@@ -64,6 +64,7 @@ Pick the DeckSpec kind that matches what the title claims, then confirm with
 | a plan over time | `roadmap` (phases) or `timeline` (dated milestones) |
 | a positioning on two dimensions | `matrix_2x2` |
 | exact figures: financials, P&L, pricing, a segment split | `table` (`totals_row` styles the Total row, units in the header) |
+| the same groups across measures in different units (+8pp, 2.3x) | `panel_bars` |
 | where risks sit by likelihood × impact | `risk_heatmap` (a "medium" has its own cell) |
 | the risks and how they are mitigated | `table` (Risk · Likelihood · Impact · Mitigation · Owner), not a card per risk |
 | a reporting or governance structure | `org` |

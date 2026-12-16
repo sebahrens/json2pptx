@@ -132,14 +132,23 @@ func stepRow(bodies []types.PlaceholderInfo) []types.PlaceholderInfo {
 // the slide does not emit them, so the layout's own art shows.
 func groupBindings(s implicitShape, base slides.KindLayout) []kindBinding {
 	var out []kindBinding
-	if groups := headedGroups(s.bodiesInLayoutOrder); len(groups) >= 2 && s.image+s.chart+s.table == 0 {
+	groups := headedGroups(s.bodiesInLayoutOrder)
+	// An icon grid holds one picture per group: the pillars take them
+	// (go-slide-creator-gusih); a list leaves them to the layout's own art.
+	pics := groupPictures(s.images, len(groups))
+	if len(groups) >= 2 && s.chart+s.table == 0 && (s.image == 0 || pics != nil) {
 		var list, pillars [][2]any
 		for i, g := range groups {
 			n := strconv.Itoa(i + 1)
 			list = append(list, [2]any{"item_" + n + ".title", g[0]}, [2]any{"item_" + n + ".body", g[1]})
 			pillars = append(pillars, [2]any{"pillar_" + n + ".title", g[0]}, [2]any{"pillar_" + n + ".body", g[1]})
+			if pics != nil {
+				pillars = append(pillars, [2]any{"pillar_" + n + ".image", pics[i]})
+			}
 		}
-		out = append(out, kindBinding{"plain_list", taggedKindLayout(base, list)})
+		if s.image == 0 {
+			out = append(out, kindBinding{"plain_list", taggedKindLayout(base, list)})
+		}
 		if headerPairs(s.bodies) == nil && len(groups) >= minPillars {
 			out = append(out, kindBinding{"pillars", taggedKindLayout(base, pillars)})
 		}
@@ -149,7 +158,36 @@ func groupBindings(s implicitShape, base slides.KindLayout) []kindBinding {
 		for i, ph := range row {
 			steps = append(steps, [2]any{"step_" + strconv.Itoa(i+1) + ".label", ph})
 		}
+		// One picture per step (an icon over each label) takes the step's image.
+		for i, pic := range stepPictures(s.images, len(row)) {
+			steps = append(steps, [2]any{"step_" + strconv.Itoa(i+1) + ".image", pic})
+		}
 		out = append(out, kindBinding{"process", taggedKindLayout(base, steps)})
 	}
 	return out
+}
+
+// groupPictures is the picture placeholders in the groups' reading order (row
+// by row, left to right), or nil unless there is exactly one per group.
+func groupPictures(images []types.PlaceholderInfo, groups int) []types.PlaceholderInfo {
+	if groups < 2 || len(images) != groups {
+		return nil
+	}
+	out := slices.Clone(images)
+	sort.SliceStable(out, func(a, b int) bool {
+		if d := out[a].Bounds.Y - out[b].Bounds.Y; absEMU(d) > titleBoxToleranceEMU {
+			return d < 0
+		}
+		return out[a].Bounds.X < out[b].Bounds.X
+	})
+	return out
+}
+
+// stepPictures is the picture placeholders left to right, or nil unless there
+// is exactly one per step.
+func stepPictures(images []types.PlaceholderInfo, steps int) []types.PlaceholderInfo {
+	if len(images) != steps {
+		return nil
+	}
+	return sortedByXThenY(images)
 }

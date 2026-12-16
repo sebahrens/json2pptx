@@ -282,6 +282,13 @@ func init() {
 				return []CompositionCandidate{{Layout: "blank-title", Reason: "2-4 pictures, each over a heading and a short line"}}
 			},
 		},
+		KindPanelBars: {
+			compile:  slides.CompilePanelBars,
+			validate: validatePanelBars,
+			candidates: func(string) []CompositionCandidate {
+				return []CompositionCandidate{{Layout: "blank-title", Reason: "panels over shared rows, one measure per panel, a delta pill under each"}}
+			},
+		},
 		KindRawJSON2pptx: {
 			compile: slides.CompileRaw,
 			// The escape hatch carries a verbatim raw slide; validate it structurally

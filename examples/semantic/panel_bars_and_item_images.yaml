@@ -1,0 +1,77 @@
+# panel_bars: panels side by side over shared rows, each its own measure and
+# scale, a delta pill under each (go-slide-creator-566v3); and a per-item
+# `image` on process, pillars and kpi_snapshot (go-slide-creator-gusih): a
+# template layout with picture slots (step_N.image, pillar_N.image,
+# kpi_N.image) takes the pictures, else a row of pictures over captions is drawn.
+# Validate:  json2pptx semantic validate --spec examples/semantic/panel_bars_and_item_images.yaml
+# Render:    json2pptx semantic render --spec examples/semantic/panel_bars_and_item_images.yaml --output panel_bars.pptx
+meta:
+  title: Emerging-economy firms
+  template: midnight-blue
+slides:
+  - kind: panel_bars
+    title: Outperformers lead on new products and expansion, and invest faster
+    categories:
+      - Outperformers
+      - Non-outperformers
+      - High income
+    panels:
+      - title: Sales from new products
+        unit: "% of sales"
+        suffix: "%"
+        values: [56, 51, 48]
+        delta: "+8pp"
+      - title: Global expansion
+        unit: "% prioritising abroad"
+        suffix: "%"
+        values: [74, 60, 47]
+        delta: "+27pp"
+      - title: Digital disruption
+        unit: Percentage points
+        values: [58, 19, 25]
+        delta: 2.3x
+      - title: Investment speed
+        unit: Number of weeks
+        values: [13, 11, 19]
+        delta: "-6wks"
+    takeaway: Each panel has its own scale; the pill is the gap to the high-income group.
+
+  - kind: process
+    title: Three steps take a request from intake to a decision
+    steps:
+      - label: Intake
+        description: One form, one owner
+        image: ../images/ops-console.png
+      - label: Review
+        description: Two reviewers in parallel
+        image: ../images/site-photo-sample.png
+      - label: Decide
+        description: A named approver signs
+        image: ../images/headshot-sample.png
+
+  - kind: pillars
+    title: Three pillars carry the programme
+    pillars:
+      - title: People
+        body: [Hire two leads, Train every team]
+        image: ../images/headshot-sample.png
+      - title: Platform
+        body: [One data layer, One release train]
+        image: ../images/ops-console.png
+      - title: Places
+        body: [Three delivery hubs]
+        image: ../images/site-photo-sample.png
+
+  - kind: kpi_snapshot
+    title: Each hub now delivers on its own
+    kpis:
+      - value: "42"
+        label: Releases a month
+        delta: "+9"
+        image: ../images/ops-console.png
+      - value: "99.2%"
+        label: Uptime
+        image: ../images/site-photo-sample.png
+      - value: "3 days"
+        label: Lead time
+        image: ../images/headshot-sample.png

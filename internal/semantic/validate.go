@@ -149,6 +149,7 @@ var kindFieldShapes = map[SlideKind]map[string]shapeKind{
 		"image": shapeStringOrObject,
 	},
 	KindPhotoGrid: {"title": shapeString, "items": shapeArray, "takeaway": shapeString},
+	KindPanelBars: {"title": shapeString, "categories": shapeArray, "panels": shapeArray, "takeaway": shapeString},
 	KindStat: {
 		"title": shapeString, "value": shapeString, "stat": shapeString, "number": shapeString,
 		"metric": shapeString, "label": shapeString, "caption": shapeString, "subtitle": shapeString,
@@ -2417,6 +2418,27 @@ func validateBigStatement(path string, slide SlideSpec, s *semDiags) {
 			fmt.Sprintf("big statement %s (otherwise it degrades to a content slide)", over),
 			"big-statement", degradeToContent, degradeBudgetExceeded)
 	}
+}
+
+// validatePanelBars reports a panel set the grid cannot draw: it degrades to
+// one bullet per panel that keeps every value (go-slide-creator-566v3).
+func validatePanelBars(path string, slide SlideSpec, s *semDiags) {
+	field, why := slides.PanelBarsProblem(slide.Body)
+	if field == "" {
+		return
+	}
+	msg := fmt.Sprintf("panel_bars %s (otherwise it degrades to a content slide)", why)
+	if field == "categories" || field == "panels" {
+		min, max := slides.PanelBarsMinCategories, slides.PanelBarsMaxCategories
+		if field == "panels" {
+			min, max = slides.PanelBarsMinPanels, slides.PanelBarsMaxPanels
+		}
+		if _, listed := slide.Body[field].([]any); listed {
+			s.degradeCount(path+"."+field, msg, "panel-bars", degradeToContent, min, max)
+			return
+		}
+	}
+	s.degrade(path+"."+field, msg, "panel-bars", degradeToContent, degradeBudgetExceeded)
 }
 
 // validatePhotoGrid reports items the grid cannot draw and pictures still

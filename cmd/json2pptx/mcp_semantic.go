@@ -2214,6 +2214,7 @@ var catalogueKindPurposes = map[semantic.SlideKind]string{
 	"option_matrix":     "Score options by criteria",
 	"org":               "Reporting lines, governance",
 	"pestel":            "Six external forces",
+	"panel_bars":        "Panels of bars, one measure each",
 	"photo_grid":        "2–4 captioned photos",
 	"pillars":           "Pillars and foundation",
 	"process":           "Steps or decisions",
