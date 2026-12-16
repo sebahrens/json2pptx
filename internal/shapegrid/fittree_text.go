@@ -12,12 +12,22 @@ type fitPara struct {
 	pt     float64 // rendered size (renderedSizePt)
 	figure bool    // display figure: scaled continuously, capped at FigureCapPt
 	pin    bool    // authored size: never scaled
+	bullet bool    // a bulleted paragraph: body text
 }
 
 // fitLadderBase are the sizes word text may take besides the sizes already in
 // the tree: the caption and body steps of the type scale and the ladders of
 // FitParams.
 var fitLadderBase = []float64{10, 11, 12, 14, 18, 24, 28}
+
+// Marked figures that are text, not KPIs: a bullet at a sparse step (20 or
+// 24pt) grows no further than the 24pt body cap, and a display heading set
+// above the 28pt step (32pt) holds its size.
+const (
+	fitFigureBodyCapPt = 24.0
+	fitFigureHoldMinPt = 28.0
+	fitFigureHoldMaxPt = 32.0
+)
 
 // fitHeadingMaxPt is the largest size word text is scaled to.
 const fitHeadingMaxPt = 28.0
@@ -80,7 +90,8 @@ func rewriteFitParagraphs(obj map[string]json.RawMessage, rawParas json.RawMessa
 	for _, d := range defs {
 		var size, suffixSize float64
 		var content string
-		var marked, pin bool
+		var marked, pin, bullet bool
+		_ = json.Unmarshal(d["bullet"], &bullet)
 		_ = json.Unmarshal(d["size"], &size)
 		_ = json.Unmarshal(d["content"], &content)
 		_ = json.Unmarshal(d["figure"], &marked)
@@ -89,7 +100,7 @@ func rewriteFitParagraphs(obj map[string]json.RawMessage, rawParas json.RawMessa
 			continue
 		}
 		r := renderedSizePt(size, content, keepSizes, marked)
-		next := f(idx, fitPara{pt: r.pt, figure: r.figure, pin: pin})
+		next := f(idx, fitPara{pt: r.pt, figure: r.figure, pin: pin, bullet: bullet})
 		idx++
 		if next == r.pt {
 			continue
@@ -319,6 +330,10 @@ func scaleFitText(spec *ShapeSpec, keep bool, sizes map[float64]float64, s, figC
 	text, changed := rewriteFitText(spec.Text, keep, func(_ int, p fitPara) float64 {
 		switch {
 		case p.pin:
+			return p.pt
+		case p.figure && p.bullet && p.pt <= fitFigureBodyCapPt:
+			return math.Max(p.pt, math.Min(math.Floor(p.pt*s), math.Min(fitFigureBodyCapPt, figCap)))
+		case p.figure && !p.bullet && p.pt > fitFigureHoldMinPt && p.pt <= fitFigureHoldMaxPt:
 			return p.pt
 		case p.figure:
 			return math.Max(p.pt, math.Min(math.Floor(p.pt*s), figCap))

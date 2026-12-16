@@ -535,13 +535,14 @@ func stylishPanelsFit(ctx ExpandContext, items []StylishPanelsItem, ovr *Stylish
 	for i, item := range items {
 		titles[i] = item.Title
 	}
+	midStep := stylishStep{stylishMidHeadPt, stylishMidBodyPt}
 	measure := func(st stylishStep) stylishPanelsFitResult {
 		r := stylishPanelsFitResult{headerSize: st.header, bodySize: st.body, areaHPt: areaH}
 		// The ribbon keeps the band padding the model gives it.
 		r.headerPt = headerRowPt(ctx.Theme.BodyFont, titles, st.header, colW-2*defaultShapeInsetLRPt)
 		for _, item := range items {
 			r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW))
-			if st.header == scaleLeadPt || st.header == sparseHeadPt || st.body > scaleLeadPt {
+			if st.header == scaleLeadPt || st.header == sparseHeadPt || st.body > scaleLeadPt || st == midStep {
 				r.headerPt = math.Max(r.headerPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, boldCtrText(item.Title, st.header, "lt1"), colW/shapegrid.RenderFaceSlack))
 			}
 			r.bodyPt = math.Max(r.bodyPt, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, buildStylishBodyText(item.Body, st.body, 0), colW))
@@ -664,6 +665,11 @@ func stylishPanelsSteps(ctx ExpandContext, n int, ovr *StylishPanelsOverrides) [
 	return steps
 }
 
+// stylishDisplayTopPt is the heading of a set of three or fewer short panels
+// at the top sparse step: a display figure above the 28pt display step, marked
+// so the snap keeps it.
+const stylishDisplayTopPt = 32.0
+
 // stylishHierarchyMinRatio is how much larger a heading is than its body at
 // every grown step: a heading within it of the body reads as flat
 // (TYPE_HIERARCHY_FLAT) and a pillar is not a list.
@@ -717,8 +723,10 @@ func stylishStepSkipped(ctx ExpandContext, st stylishStep, totalPt, areaH float6
 	// The lead step is the exception: its ribbon row is measured at the
 	// slacked width, so a title that wraps once more in a wider face still
 	// sits inside its row and no sibling shrinks alone
-	// (go-slide-creator-umknm).
-	return st.header > scaleSubheadPt && st.header != scaleLeadPt && st.header != sparseHeadPt && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, textW)
+	// (go-slide-creator-umknm). The mid step is measured the same way: its
+	// ribbon row holds the slacked wrap, so a title wrapping once more in a
+	// wider face stays inside the row (go-slide-creator-v0q2z).
+	return st.header > scaleSubheadPt && st.header != scaleLeadPt && st.header != sparseHeadPt && st != (stylishStep{stylishMidHeadPt, stylishMidBodyPt}) && st.body <= scaleLeadPt && !stylishTitlesStable(ctx, titles, st.header, textW)
 }
 
 // The intermediate pillar step: 20pt headings over 16pt bullets (the 1.25x
@@ -750,7 +758,10 @@ const stylishPanelsSparseMaxFill = 0.8
 func sparseStepsFor(n int) []stylishStep {
 	var out []stylishStep
 	if n <= 3 {
-		out = append(out, stylishStep{scaleDisplayPt, sparseBodyTopPt})
+		// Three short statements take the display heading one step above the
+		// 28pt display step over the 24pt body cap (1.33x, inside the 1.25x
+		// hierarchy rule) before they leave the slide half empty.
+		out = append(out, stylishStep{stylishDisplayTopPt, sparseBodyTopPt}, stylishStep{scaleDisplayPt, sparseBodyTopPt})
 	}
 	if n <= 4 {
 		out = append(out, stylishStep{scaleDisplayPt, sparseBodyMidPt}, stylishStep{sparseHeadPt, sparseBodyMidPt})
@@ -764,7 +775,7 @@ const stylishPanelsDisplayMaxFill = 0.55
 
 // stylishPanelsLeadBodyMaxFill is the share of the content area a set of
 // panels may need at the lead heading over the 18pt body step.
-const stylishPanelsLeadBodyMaxFill = 0.85
+const stylishPanelsLeadBodyMaxFill = 0.93
 
 // stylishTitlesOrphan reports whether any title wraps in textW at size so
 // that its last line holds a single word: dropping that word saves a line.
