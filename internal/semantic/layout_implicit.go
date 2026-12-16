@@ -756,15 +756,7 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 				result.Diagnostics = append(result.Diagnostics, refusedDrawnLayout(d, string(si.Kind), lm, why, analysis))
 				continue
 			}
-			// The author named the layout: a small zone is a preference, not a
-			// refusal. The slide is drawn in the zone it has, and only text that
-			// cannot reach the readable floor there is refused, by measurement
-			// (go-slide-creator-i2z5m).
-			result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
-				Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + "." + field, Severity: diagnostics.SeverityWarning,
-				Message: fmt.Sprintf("template layout %q has a small content zone for a drawn %s slide, which is drawn in it anyway: %s; a layout with a larger zone reads better", layoutRef(lm), si.Kind, why),
-				Details: map[string]any{"route": "layout", "layout_id": lm.ID},
-			})
+			result.Diagnostics = append(result.Diagnostics, smallZoneWarning(si.Kind, lm, why, path+"."+field))
 		}
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
@@ -774,23 +766,46 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 			sl.Headline = si.Title
 			sl.Content = withoutTitleContent(sl.Content)
 		}
-		if coverFamily(si.Kind) && titlePlaceholder(lm) == nil {
-			if dropped := placeCoverInStatics(sl, lm); len(dropped) > 0 {
-				result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
-					Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityWarning,
-					Message: fmt.Sprintf("layout %q has no text box for %s, so that text is DROPPED; its text boxes are %s", layoutRef(lm), strings.Join(dropped, ", "), staticSlotList(lm)),
-				})
-			}
-		}
-		if coverFamily(si.Kind) && shapeOf(lm).image > 0 {
-			sl.OptionalPictureSlots = true
-		}
+		applyCoverBinding(result, si.Kind, sl, lm, path)
 		moved++
 		d.Message = string(si.Kind) + " slide drawn on template layout " + strconv.Quote(layoutRef(lm))
 		d.Details = map[string]any{"route": "layout", "layout_id": lm.ID}
 		result.Diagnostics = append(result.Diagnostics, d)
 	}
 	return moved
+}
+
+// applyCoverBinding finishes binding a cover-family slide to the named layout:
+// text with no title placeholder goes into the layout's statics, and a layout
+// with a picture slot makes the picture optional.
+func applyCoverBinding(result *CompileResult, kind SlideKind, sl *deckinput.SlideInput, lm *types.LayoutMetadata, path string) {
+	if !coverFamily(kind) {
+		return
+	}
+	if titlePlaceholder(lm) == nil {
+		if dropped := placeCoverInStatics(sl, lm); len(dropped) > 0 {
+			result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
+				Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityWarning,
+				Message: fmt.Sprintf("layout %q has no text box for %s, so that text is DROPPED; its text boxes are %s", layoutRef(lm), strings.Join(dropped, ", "), staticSlotList(lm)),
+			})
+		}
+	}
+	if shapeOf(lm).image > 0 {
+		sl.OptionalPictureSlots = true
+	}
+}
+
+// smallZoneWarning is the warning for a named layout whose content zone is
+// small: the author named the layout, so a small zone is a preference, not a
+// refusal. The slide is drawn in the zone it has, and only text that cannot
+// reach the readable floor there is refused, by measurement
+// (go-slide-creator-i2z5m).
+func smallZoneWarning(kind SlideKind, lm *types.LayoutMetadata, why, path string) diagnostics.Diagnostic {
+	return diagnostics.Diagnostic{
+		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityWarning,
+		Message: fmt.Sprintf("template layout %q has a small content zone for a drawn %s slide, which is drawn in it anyway: %s; a layout with a larger zone reads better", layoutRef(lm), kind, why),
+		Details: map[string]any{"route": "layout", "layout_id": lm.ID},
+	}
 }
 
 // DropAcceptedLayoutAdvisories removes the validate-time advisory that a

@@ -131,25 +131,15 @@ func canvasCovering(xmlData []byte, slideW, slideH int64, clrMap map[string]stri
 				}
 				continue
 			}
-			switch t.Name.Local {
-			case "sp":
-				if depth != 0 {
-					depth++
-					continue
-				}
-				var sp canvasShapeXML
-				if dec.DecodeElement(&sp, &t) != nil {
-					return result
-				}
-				if c, ok := canvasFromShape(sp, covers, clrMap); ok {
-					if c.translucent && result.Kind != BackgroundNone {
-						c = Canvas{Kind: BackgroundUnknown} // stacked over another shape: unmeasurable
-					}
-					result = c
-				}
-			default:
+			if t.Name.Local != "sp" || depth != 0 {
 				depth++
+				continue
 			}
+			next, ok := stackCanvasShape(dec, t, result, covers, clrMap)
+			if !ok {
+				return result
+			}
+			result = next
 		case xml.EndElement:
 			if !inTree {
 				continue
@@ -160,6 +150,24 @@ func canvasCovering(xmlData []byte, slideW, slideH int64, clrMap map[string]stri
 			depth--
 		}
 	}
+}
+
+// stackCanvasShape decodes the top-level <p:sp> started by t and returns the
+// canvas after stacking it over result; ok is false when the shape cannot be
+// decoded.
+func stackCanvasShape(dec *xml.Decoder, t xml.StartElement, result Canvas, covers func(canvasXfrmXML) bool, clrMap map[string]string) (Canvas, bool) {
+	var sp canvasShapeXML
+	if dec.DecodeElement(&sp, &t) != nil {
+		return result, false
+	}
+	c, ok := canvasFromShape(sp, covers, clrMap)
+	if !ok {
+		return result, true
+	}
+	if c.translucent && result.Kind != BackgroundNone {
+		c = Canvas{Kind: BackgroundUnknown} // stacked over another shape: unmeasurable
+	}
+	return c, true
 }
 
 func canvasFromShape(sp canvasShapeXML, covers func(canvasXfrmXML) bool, clrMap map[string]string) (Canvas, bool) {
