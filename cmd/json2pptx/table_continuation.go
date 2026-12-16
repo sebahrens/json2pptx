@@ -259,6 +259,12 @@ func contentTableAtPath(slide *SlideInput, path string) (int, *jsonschema.TableI
 // original's title with the continuation marker, its layout, source and
 // footer settings, and the remaining rows alone in the content frame.
 func continuationSlide(orig *SlideInput, rest *jsonschema.TableInput) SlideInput {
+	return continuationSlideOf(orig, &jsonschema.GridCellInput{Table: rest})
+}
+
+// continuationSlideOf is the slide that carries one grid cell alone in the
+// content frame, under the original's title with the continuation marker.
+func continuationSlideOf(orig *SlideInput, cell *jsonschema.GridCellInput) SlideInput {
 	next := SlideInput{
 		LayoutID:   orig.LayoutID,
 		SlideType:  orig.SlideType,
@@ -301,11 +307,20 @@ func continuationSlide(orig *SlideInput, rest *jsonschema.TableInput) SlideInput
 		}
 		next.Content = append(next.Content, title)
 	}
-	cell := &jsonschema.GridCellInput{Table: rest}
 	next.ShapeGrid = &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage("1"),
 		Rows:    []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{cell}}},
 		Source:  gridSource,
+	}
+	if g := orig.ShapeGrid; g != nil {
+		// The part keeps the grid's own settings (type scale, template body
+		// size, frame step, fit policy), so every page of one table draws at
+		// one size: the grow ceiling is the same on each.
+		next.ShapeGrid.TypeScale = g.TypeScale
+		next.ShapeGrid.BodyPt = g.BodyPt
+		next.ShapeGrid.FrameStep = g.FrameStep
+		next.ShapeGrid.FitPolicy = g.FitPolicy
+		next.ShapeGrid.KeepTextSizes = g.KeepTextSizes
 	}
 	return next
 }

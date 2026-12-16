@@ -246,9 +246,42 @@ func longestPatternValuesArray(pattern *PatternInput) string {
 		}
 	}
 	if tied {
+		// A roadmap's phases are the columns; its parallel tracks run
+		// alongside every phase. On a tie the phases are the array to divide
+		// (splitPatternValues divides the tracks at the same index).
+		if pattern.Name == "phase-roadmap" {
+			if a, ok := values["phases"].([]any); ok && len(a) == bestLen {
+				return "phases"
+			}
+		}
 		return ""
 	}
 	return best
+}
+
+// withValue is a copy of values with key set to v.
+func withValue(values map[string]any, key string, v any) map[string]any {
+	out := make(map[string]any, len(values))
+	for k, x := range values {
+		out[k] = x
+	}
+	out[key] = v
+	return out
+}
+
+// splitRoadmapTracks divides a phase-roadmap's parallel_tracks at the index
+// its phases are divided at when both arrays have the same length, so each
+// slide's tracks match its own phases. Tracks of any other length run across
+// every phase and stay on both slides. ok is false for another pattern.
+func splitRoadmapTracks(pattern *PatternInput, valuesMap map[string]any, path string, phases, firstN int) (first, second []any, ok bool) {
+	if pattern == nil || pattern.Name != "phase-roadmap" || path != "phases" {
+		return nil, nil, false
+	}
+	tracks, isArr := valuesMap["parallel_tracks"].([]any)
+	if !isArr || len(tracks) != phases || firstN <= 0 || firstN >= len(tracks) {
+		return nil, nil, false
+	}
+	return tracks[:firstN], tracks[firstN:], true
 }
 
 // splitPatternValues splits a pattern slide into two by dividing the array at
@@ -284,11 +317,15 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	}
 	titlePart2 := stringParam(params, "title_part_2", "(continued)")
 
-	slide1, err := patternSplitHalf(&slide, valuesMap, path, arr[:firstN])
+	values1, values2 := valuesMap, valuesMap
+	if t1, t2, ok := splitRoadmapTracks(slide.Pattern, valuesMap, path, len(arr), firstN); ok {
+		values1, values2 = withValue(valuesMap, "parallel_tracks", t1), withValue(valuesMap, "parallel_tracks", t2)
+	}
+	slide1, err := patternSplitHalf(&slide, values1, path, arr[:firstN])
 	if err != nil {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: fmt.Sprintf("failed to marshal values: %v", err)}
 	}
-	slide2, err := patternSplitHalf(&slide, valuesMap, path, arr[firstN:])
+	slide2, err := patternSplitHalf(&slide, values2, path, arr[firstN:])
 	if err != nil {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: fmt.Sprintf("failed to marshal values: %v", err)}
 	}

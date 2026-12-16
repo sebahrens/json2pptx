@@ -404,6 +404,11 @@ func slideConversionRefusals(input *PresentationInput, analysis *types.TemplateA
 		if loss := generationRefusal(err); loss != nil && continuableTableRefusal(input, loss) {
 			return true
 		}
+		if strings.Contains(err.Error(), chartTooSmallMarker) {
+			if _, _, ok := canSplitChartAlone(input, slideIdx, ""); ok {
+				return true
+			}
+		}
 		if keep == nil || keep(err) {
 			out[slideIdx] = conversionRefusalDiagnostics(slideIdx, err)
 		}
@@ -438,7 +443,17 @@ func deckStructuralChecks(output *dryRunOutput, input *PresentationInput, analys
 	// A chart or diagram that cannot render leaves the deck without its
 	// visual: no surface accepts that deck, and every one finds out before it
 	// writes a file (go-slide-creator-gr64x).
-	if failed := unrenderableDiagramFindings(input, analysis); len(failed) > 0 {
+	failed := unrenderableDiagramFindings(input, analysis)
+	// A chart with no room for its plot beside other regions gets a slide of
+	// its own when the deck is rendered (continueChartAlone).
+	kept := failed[:0:0]
+	for _, f := range failed {
+		if _, _, ok := canSplitChartAlone(input, slidepath.SlideIndex(f.Path), f.Path); ok && strings.Contains(f.Message, chartTooSmallMarker) {
+			continue
+		}
+		kept = append(kept, f)
+	}
+	if failed = kept; len(failed) > 0 {
 		output.Valid = false
 		output.Diagnostics = append(output.Diagnostics, refuseFindingDiagnostics(failed)...)
 	}
