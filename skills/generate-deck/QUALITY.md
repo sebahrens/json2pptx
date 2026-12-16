@@ -5,8 +5,7 @@ structure; it cannot tell whether the deck says anything. That part is yours.
 
 ## 1. Write the ghost deck first
 
-Write the ghost deck: slide titles in order. They must carry the argument
-alone: situation → complication → resolution → evidence → plan → ask.
+Slide titles in order must carry the argument alone: situation → complication → resolution → evidence → plan → ask.
 Cut titles that add nothing; move backup detail to an appendix.
 
 ## 2. Every title is an action title

@@ -380,6 +380,9 @@ type GridGeometry struct {
 	LayoutID string
 	// VirtualUsed reports whether virtual layout resolution drove the result.
 	VirtualUsed bool
+	// Lead is where the slide's lead line (SlideInput.Subtitle) is drawn when
+	// its layout has no subtitle box; nil when there is none (ReserveLead).
+	Lead *pptx.RectEmu
 }
 
 // AlignRelativeBounds places a top-anchored (y = 0) content-relative bounds box
@@ -1270,7 +1273,7 @@ func ResolveGridGeometry(slide deckinput.SlideInput, layouts []types.LayoutMetad
 	g = reserveGridSideDecor(g, slide, layouts, slideWidth, slideHeight)
 	g = reserveSideTitleColumn(g, slide, layouts)
 	g = reserveGridCornerArt(g, slide, layouts)
-	return reserveTitleTextEdge(g, slide, layouts)
+	return ReserveLead(reserveTitleTextEdge(g, slide, layouts), slide, layouts)
 }
 
 // ResolveVirtualLayout selects a base layout for shape_grid slides and computes

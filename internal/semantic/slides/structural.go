@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
 // CompileTitle compiles a title slide: a title placeholder plus an optional
@@ -90,7 +91,7 @@ func CompileSection(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		chapterInput.Body = body
 		slide, links, err := CompileAgenda(chapterInput)
 		if slide != nil {
-			slide.SectionTitle = in.Title
+			slide.SectionTitle = pptx.StripAccentMarkup(in.Title)
 			for i, path := range in.ChapterSourcePaths {
 				links = append(links, SourceLink{RawPath: fmt.Sprintf("%s.pattern.values.items[%d]", in.rawSlide(), i), SemanticPath: path + ".title"})
 			}

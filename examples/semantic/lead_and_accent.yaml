@@ -1,0 +1,33 @@
+# A lead line under the title (`subtitle` on a content kind; go-slide-creator-f99vp)
+# and an accent-coloured phrase (`==phrase==` in a title, bullet or body text;
+# go-slide-creator-f2bzu). The lead fills the layout's subtitle box when it has
+# one, else it is drawn under the title and the body starts below it.
+# Validate:  json2pptx semantic validate --spec examples/semantic/lead_and_accent.yaml
+# Render:    json2pptx semantic render --spec examples/semantic/lead_and_accent.yaml --output lead.pptx
+meta:
+  title: Lead line and accent phrase
+  template: midnight-blue
+slides:
+  - kind: plain_list
+    title: Revenue grew ==31 percent== while costs held flat
+    subtitle: Group revenue by quarter, FY25, in ==millions of euros==
+    items:
+      - Pricing lifted the margin by ==4 points== across the installed base
+      - Renewals held at 94 percent in every region
+      - Services now carry a third of group revenue
+    source: Company accounts, FY25
+  - kind: kpi_snapshot
+    title: Three numbers explain the quarter
+    subtitle: Reported against plan, Q3 FY25
+    kpis:
+      - {value: "31%", label: Revenue growth, delta: "+4 pts"}
+      - {value: "18.2", label: Operating margin, delta: "+1.1 pts"}
+      - {value: "92", label: Net promoter score, delta: "+6"}
+    source: Company accounts, Q3 FY25
+  - kind: process
+    title: Three steps take a request from intake to a ==decision==
+    subtitle: The same path applies to every request, whatever its size
+    steps:
+      - {label: Intake, detail: Log the request}
+      - {label: Review, detail: Check scope and cost}
+      - {label: Decide, detail: Approve or return}

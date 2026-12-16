@@ -431,7 +431,7 @@ func CellTextParts(raw json.RawMessage) []string {
 
 // stripInlineMarkup removes markdown emphasis markers for value matching.
 func stripInlineMarkup(s string) string {
-	r := strings.NewReplacer("**", "", "*", "", "__", "", "_", "")
+	r := strings.NewReplacer("**", "", "*", "", "__", "", "_", "", "==", "")
 	return strings.TrimSpace(r.Replace(s))
 }
 

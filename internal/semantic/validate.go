@@ -287,6 +287,23 @@ func (s *semDiags) hard(path, code, msg string) {
 	})
 }
 
+// cap appends a content-budget finding as a warning: the slide still renders,
+// because a text length or item count over the budget is a density question the
+// fitters answer by growing, wrapping or shrinking to the readable floor. Only
+// measured overflow or text below that floor refuses (go-slide-creator-evhyx).
+// It is suppressed under StrictnessOff like any advisory.
+func (s *semDiags) cap(path, code, msg string) {
+	if s.strict == StrictnessOff {
+		return
+	}
+	s.out = append(s.out, diagnostics.Diagnostic{
+		Code:     code,
+		Message:  msg,
+		Path:     path,
+		Severity: diagnostics.SeverityWarning,
+	})
+}
+
 // advisory appends a finding whose severity follows the strictness policy:
 // suppressed under off, a warning under warn, an error under strict.
 func (s *semDiags) advisory(path, code, msg string) {
@@ -648,6 +665,7 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 	// Flag payload keys the compiler never reads (typos, invented fields, chart
 	// data in the wrong place) instead of silently dropping their content.
 	validateUnknownFields(path, slide, s)
+	validateItemIcons(path, slide, s)
 
 	validateKindRules(path, slide, s)
 	suggestExhibit(path, slide, s)
@@ -1084,7 +1102,7 @@ func validateImageCaseCallouts(path string, slide SlideSpec, s *semDiags) {
 		case c.Label == "":
 			s.hard(cpath+".label", diagnostics.CodeSemanticRequired, "a callout needs a label")
 		case len([]rune(c.Label)) > slides.ImageCaseCalloutLabelMax:
-			s.hard(cpath+".label", diagnostics.CodeSemanticDensity,
+			s.cap(cpath+".label", diagnostics.CodeSemanticDensity,
 				fmt.Sprintf("callout label is %d characters; a callout holds %d — keep it to a tag and put the explanation in bullets", len([]rune(c.Label)), slides.ImageCaseCalloutLabelMax))
 		case !c.HasPoint:
 			s.hard(cpath, diagnostics.CodeSemanticRequired, "a callout needs numeric x and y: the point on the image it points at")

@@ -752,8 +752,19 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		}
 		d := diagnostics.Diagnostic{Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + "." + field, Severity: diagnostics.SeverityInfo}
 		if ok, why := hostableLayout(lm, analysis, si.Kind, sl); !ok {
-			result.Diagnostics = append(result.Diagnostics, refusedDrawnLayout(d, string(si.Kind), lm, why, analysis))
-			continue
+			if !strings.HasPrefix(why, zoneTooSmallPrefix) {
+				result.Diagnostics = append(result.Diagnostics, refusedDrawnLayout(d, string(si.Kind), lm, why, analysis))
+				continue
+			}
+			// The author named the layout: a small zone is a preference, not a
+			// refusal. The slide is drawn in the zone it has, and only text that
+			// cannot reach the readable floor there is refused, by measurement
+			// (go-slide-creator-i2z5m).
+			result.Diagnostics = append(result.Diagnostics, diagnostics.Diagnostic{
+				Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path + "." + field, Severity: diagnostics.SeverityWarning,
+				Message: fmt.Sprintf("template layout %q has a small content zone for a drawn %s slide, which is drawn in it anyway: %s; a layout with a larger zone reads better", layoutRef(lm), si.Kind, why),
+				Details: map[string]any{"route": "layout", "layout_id": lm.ID},
+			})
 		}
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID

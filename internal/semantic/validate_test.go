@@ -155,7 +155,6 @@ func TestImageCaseCalloutValidation(t *testing.T) {
 		"no picture":       {validate(nil, callout("A", 0.5, 0.5, "")), diagnostics.CodeSemanticRequired, "slides[0].callouts"},
 		"too many":         {validate("shot.png", many...), diagnostics.CodeSemanticDensity, "slides[0].callouts"},
 		"no label":         {validate("shot.png", callout("", 0.5, 0.5, "")), diagnostics.CodeSemanticRequired, "slides[0].callouts[0].label"},
-		"long label":       {validate("shot.png", callout("A label that explains the whole finding at length", 0.5, 0.5, "")), diagnostics.CodeSemanticDensity, "slides[0].callouts[0].label"},
 		"no point":         {validate("shot.png", callout("A", "left", 0.5, "")), diagnostics.CodeSemanticRequired, "slides[0].callouts[0]"},
 		"bad units":        {validate("shot.png", callout("A", 0.5, 0.5, "pct")), diagnostics.CodeSemanticFieldType, "slides[0].callouts[0].units"},
 		"outside fraction": {validate("shot.png", callout("A", float64(560), float64(484), "")), diagnostics.CodeSemanticFieldType, "slides[0].callouts[0]"},
@@ -164,6 +163,19 @@ func TestImageCaseCalloutValidation(t *testing.T) {
 		if d, ok := findAt(tc.ds, tc.code, tc.path); !ok || d.Severity != diagnostics.SeverityError {
 			t.Errorf("%s: want an error %s at %s, got %v", name, tc.code, tc.path, tc.ds)
 		}
+	}
+}
+
+// go-slide-creator-evhyx: a long callout label is a warning, not a refusal.
+func TestImageCaseLongCalloutLabelWarns(t *testing.T) {
+	body := map[string]any{"title": "Case", "body": "The story.", "takeaway": "So what.", "image": "shot.png",
+		"callouts": []any{map[string]any{"label": "A label that explains the whole finding at length", "x": 0.5, "y": 0.5}}}
+	ds := Validate(&DeckSpec{Meta: DeckMeta{Title: "Case"}, Slides: []SlideSpec{{Kind: KindImageCase, Body: body}}}, StrictnessWarn)
+	if d, ok := findAt(ds, diagnostics.CodeSemanticDensity, "slides[0].callouts[0].label"); !ok || d.Severity != diagnostics.SeverityWarning {
+		t.Errorf("want a warning, got %v", ds)
+	}
+	if diagnostics.HasErrors(ds) {
+		t.Errorf("a long label must not refuse: %v", ds)
 	}
 }
 

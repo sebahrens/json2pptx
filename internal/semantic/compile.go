@@ -16,6 +16,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 )
@@ -361,6 +362,12 @@ func applyUniversalSlideFields(compiled *deckinput.SlideInput, si *SlideIR, sm *
 	if semSlide == "" {
 		semSlide = fmt.Sprintf("slides[%d]", si.SourceIndex)
 	}
+	if sub := bodyString(si.Body, "subtitle"); sub != "" && leadLineKinds[si.Kind] {
+		compiled.Subtitle = sub
+		if sm != nil {
+			sm.Add(rawSlide+"/subtitle", semSlide+".subtitle", si.SourceIndex)
+		}
+	}
 	if notes := bodyString(si.Body, "notes", "speaker_notes"); notes != "" {
 		// A kind compiler may already have filed text here (a takeaway kept
 		// off a slide that has its own conclusion band, go-slide-creator-zvu7c);
@@ -519,7 +526,7 @@ func linkedContentIndex(compiled *deckinput.SlideInput, rawPath string) int {
 
 func applySectionTitle(slide *deckinput.SlideInput, title string) {
 	if title != "" {
-		slide.SectionTitle = title
+		slide.SectionTitle = pptx.StripAccentMarkup(title)
 	}
 }
 

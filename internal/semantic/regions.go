@@ -344,7 +344,7 @@ func validateRegion(rpath string, r map[string]any, arrangement string, index in
 		sizeOK = false
 	}
 	if n := runeLen(slides.RegionHeading(r)); n > slides.RegionHeadingMax {
-		s.hard(rpath+".heading", diagnostics.CodeSemanticDensity,
+		s.cap(rpath+".heading", diagnostics.CodeSemanticDensity,
 			fmt.Sprintf("heading is %d characters; a region heading holds %d", n, slides.RegionHeadingMax))
 	}
 	if rule := regionContentRules[kind]; rule != nil {
@@ -418,8 +418,18 @@ func (c regionCheck) required(field, msg string) {
 	c.s.hard(c.path+"."+field, diagnostics.CodeSemanticRequired, msg)
 }
 
+// dense reports a region the pattern cannot draw at all (a count out of range,
+// a value off its scale): an error.
 func (c regionCheck) dense(field, msg string) {
 	c.s.hard(c.path+"."+field, diagnostics.CodeSemanticDensity, msg)
+}
+
+// capped reports a content budget the region exceeds. It is a warning, never a
+// refusal: a dense, well-set region renders (the fitters grow and shrink within
+// the readable floor) and only measured overflow or text below the floor
+// blocks (go-slide-creator-evhyx).
+func (c regionCheck) capped(field, msg string) {
+	c.s.cap(c.path+"."+field, diagnostics.CodeSemanticDensity, msg)
 }
 
 // regionContentRules are each region kind's content rules: what it must carry
@@ -445,7 +455,7 @@ var regionContentRules = map[string]func(regionCheck){
 			c.s.advisory(c.path+".chart.title", diagnostics.CodeSemanticDuplicateCallout, msg)
 		}
 		if n := runeLen(strPayloadField(c.r, "unit")); n > 12 {
-			c.dense("unit", fmt.Sprintf("unit is %d characters; a region unit holds 12", n))
+			c.capped("unit", fmt.Sprintf("unit is %d characters; a region unit holds 12", n))
 		}
 	},
 	slides.RegionStat: func(c regionCheck) {
@@ -463,7 +473,7 @@ var regionContentRules = map[string]func(regionCheck){
 		case n == 0:
 			c.required("kpis", "kpis region requires 2–4 kpis {value, label}")
 		case n < slides.RegionKPIMin || n > slides.RegionKPIMax:
-			c.dense("kpis", fmt.Sprintf("kpis region has %d metrics; it holds %d–%d (one number is a stat region)", n, slides.RegionKPIMin, slides.RegionKPIMax))
+			c.s.hard(c.path+".kpis", diagnostics.CodeSemanticDensity, fmt.Sprintf("kpis region has %d metrics; it holds %d–%d (one number is a stat region)", n, slides.RegionKPIMin, slides.RegionKPIMax))
 		default:
 			if reason := slides.RegionKPIBudgetReason(c.r); reason != "" {
 				c.dense("kpis", "kpis region does not fit its cards: "+reason)
@@ -483,10 +493,10 @@ var regionContentRules = map[string]func(regionCheck){
 		}
 		maxColumns, maxLines := slides.RegionTableLimits(c.arrangement, c.index)
 		if columns > maxColumns {
-			c.dense("headers", fmt.Sprintf("table region has %d columns; a region this wide holds %d — give the table its own slide", columns, maxColumns))
+			c.capped("headers", fmt.Sprintf("table region has %d columns; a region this wide holds %d — give the table its own slide", columns, maxColumns))
 		}
 		if rows+1 > maxLines {
-			c.dense("rows", fmt.Sprintf("table region has %d rows including the header; a region this tall holds %d — give the table its own slide", rows+1, maxLines))
+			c.capped("rows", fmt.Sprintf("table region has %d rows including the header; a region this tall holds %d — give the table its own slide", rows+1, maxLines))
 		}
 	},
 	slides.RegionProcess: func(c regionCheck) {
@@ -514,7 +524,7 @@ var regionContentRules = map[string]func(regionCheck){
 			c.required("image", "image region requires image {path|url}")
 		}
 		if n := runeLen(strPayloadField(c.r, "caption")); n > 120 {
-			c.dense("caption", fmt.Sprintf("caption is %d characters; it holds 120", n))
+			c.capped("caption", fmt.Sprintf("caption is %d characters; it holds 120", n))
 		}
 	},
 	slides.RegionCycle: func(c regionCheck) {
@@ -539,7 +549,7 @@ var regionContentRules = map[string]func(regionCheck){
 				c.required(issue.Field, "cycle region: "+issue.Message)
 				continue
 			}
-			c.dense(issue.Field, "cycle region: "+issue.Message)
+			c.capped(issue.Field, "cycle region: "+issue.Message)
 		}
 	},
 	slides.RegionText: func(c regionCheck) {
@@ -549,10 +559,10 @@ var regionContentRules = map[string]func(regionCheck){
 			return
 		}
 		if bodyRunes > slides.RegionTextBodyMax {
-			c.dense("body", fmt.Sprintf("body is %d characters; a text region holds %d", bodyRunes, slides.RegionTextBodyMax))
+			c.capped("body", fmt.Sprintf("body is %d characters; a text region holds %d", bodyRunes, slides.RegionTextBodyMax))
 		}
 		if bullets > slides.RegionTextBulletsMax {
-			c.dense("bullets", fmt.Sprintf("text region has %d bullets; it holds %d", bullets, slides.RegionTextBulletsMax))
+			c.capped("bullets", fmt.Sprintf("text region has %d bullets; it holds %d", bullets, slides.RegionTextBulletsMax))
 		}
 	},
 }

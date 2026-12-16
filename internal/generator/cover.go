@@ -37,6 +37,8 @@ type coverPlan struct {
 }
 
 type coverByline struct {
+	// name is the shape's name; "" is the cover byline.
+	name     string
 	rect     pptx.RectEmu
 	text     string
 	sizeHPt  int
@@ -590,11 +592,15 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 		if b.colorHex != "" {
 			color = pptx.SolidFill(b.colorHex)
 		}
+		name := b.name
+		if name == "" {
+			name = "Cover Byline"
+		}
 		xml, err := pptx.GenerateShape(pptx.ShapeOptions{
-			ID: alloc.Alloc(), Name: "Cover Byline", Bounds: b.rect, Geometry: pptx.GeomRect, TxBox: true,
+			ID: alloc.Alloc(), Name: name, Bounds: b.rect, Geometry: pptx.GeomRect, TxBox: true,
 			Text: &pptx.TextBody{Wrap: "square", Anchor: "t", Insets: [4]int64{b.insetL, 45720, b.insetR, 45720}, Paragraphs: []pptx.Paragraph{{
 				Align: b.align,
-				Runs:  []pptx.Run{{Text: b.text, FontSize: b.sizeHPt, Color: color, Lang: "en-US", FontFamily: "+mn-lt"}},
+				Runs:  pptx.SplitInlineTags(pptx.Run{Text: b.text, FontSize: b.sizeHPt, Color: color, Lang: "en-US", FontFamily: "+mn-lt"}),
 			}}},
 		})
 		if err != nil {

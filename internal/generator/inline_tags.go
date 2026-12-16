@@ -16,6 +16,9 @@ type TextRun struct {
 	// pptx.BaselineSuperscript for <sup>, pptx.BaselineSubscript for <sub>,
 	// 0 for a normal run.
 	Baseline int
+	// Accent is set for an <accent> span (==phrase== in the DeckSpec): the run
+	// is written in the template's accent1 colour (go-slide-creator-f2bzu).
+	Accent bool
 }
 
 // ParseInlineTags parses HTML-like inline tags in text and returns a slice of
@@ -28,6 +31,7 @@ type TextRun struct {
 //   - <sup>...</sup> / <sub>...</sub> for superscript / subscript (footnote
 //     markers are near-universal in consulting decks; without them the tag
 //     printed literally on the slide — go-slide-creator-510u)
+//   - <accent>...</accent> for a phrase in the theme's accent colour
 //   - Nesting is supported: <b><i>bold italic</i></b>
 //
 // Tags are matched case-insensitively. If no tags are found, returns a single
@@ -44,11 +48,7 @@ func ParseInlineTags(text string) []TextRun {
 	}
 
 	var runs []TextRun
-	bold := 0
-	italic := 0
-	underline := 0
-	superscript := 0
-	subscript := 0
+	var st tagDepths
 	pos := 0
 
 	for pos < len(text) {
@@ -56,63 +56,29 @@ func ParseInlineTags(text string) []TextRun {
 		tagStart := strings.IndexByte(text[pos:], '<')
 		if tagStart == -1 {
 			// No more tags — emit remaining text
-			if pos < len(text) {
-				runs = appendMergedRun(runs, text[pos:], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript))
-			}
+			runs = st.appendRun(runs, text[pos:])
 			break
 		}
 		tagStart += pos
 
 		// Emit text before the tag
 		if tagStart > pos {
-			runs = appendMergedRun(runs, text[pos:tagStart], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript))
+			runs = st.appendRun(runs, text[pos:tagStart])
 		}
 
 		// Find the closing '>'
 		tagEnd := strings.IndexByte(text[tagStart:], '>')
 		if tagEnd == -1 {
 			// No closing '>' — emit rest as literal text
-			runs = appendMergedRun(runs, text[tagStart:], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript))
+			runs = st.appendRun(runs, text[tagStart:])
 			break
 		}
 		tagEnd += tagStart
 
 		tag := strings.ToLower(strings.TrimSpace(text[tagStart+1 : tagEnd]))
-
-		switch tag {
-		case "b":
-			bold++
-		case "/b":
-			if bold > 0 {
-				bold--
-			}
-		case "i":
-			italic++
-		case "/i":
-			if italic > 0 {
-				italic--
-			}
-		case "u":
-			underline++
-		case "/u":
-			if underline > 0 {
-				underline--
-			}
-		case "sup":
-			superscript++
-		case "/sup":
-			if superscript > 0 {
-				superscript--
-			}
-		case "sub":
-			subscript++
-		case "/sub":
-			if subscript > 0 {
-				subscript--
-			}
-		default:
+		if !st.apply(tag) {
 			// Unknown tag — preserve as literal text
-			runs = appendMergedRun(runs, text[tagStart:tagEnd+1], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript))
+			runs = st.appendRun(runs, text[tagStart:tagEnd+1])
 		}
 
 		pos = tagEnd + 1
@@ -125,15 +91,55 @@ func ParseInlineTags(text string) []TextRun {
 	return runs
 }
 
+// tagDepths is the open nesting depth of each supported inline tag.
+type tagDepths struct {
+	bold, italic, underline, superscript, subscript, accent int
+}
+
+// apply opens or closes tag; false when it is not a supported tag.
+func (t *tagDepths) apply(tag string) bool {
+	name := strings.TrimPrefix(tag, "/")
+	var counter *int
+	switch name {
+	case "b":
+		counter = &t.bold
+	case "i":
+		counter = &t.italic
+	case "u":
+		counter = &t.underline
+	case "sup":
+		counter = &t.superscript
+	case "sub":
+		counter = &t.subscript
+	case "accent":
+		counter = &t.accent
+	default:
+		return false
+	}
+	if name != tag {
+		if *counter > 0 {
+			*counter--
+		}
+	} else {
+		*counter++
+	}
+	return true
+}
+
+// appendRun appends text in the formatting the open tags give it.
+func (t *tagDepths) appendRun(runs []TextRun, text string) []TextRun {
+	return appendMergedRun(runs, text, t.bold > 0, t.italic > 0, t.underline > 0, baselineFor(t.superscript, t.subscript), t.accent > 0)
+}
+
 // appendMergedRun appends a TextRun to the slice, merging with the last run if
 // formatting matches (to avoid fragmented runs with identical styles).
-func appendMergedRun(runs []TextRun, text string, bold, italic, underline bool, baseline int) []TextRun {
+func appendMergedRun(runs []TextRun, text string, bold, italic, underline bool, baseline int, accent bool) []TextRun {
 	if text == "" {
 		return runs
 	}
 	if len(runs) > 0 {
 		last := &runs[len(runs)-1]
-		if last.Bold == bold && last.Italic == italic && last.Underline == underline && last.Baseline == baseline {
+		if last.Bold == bold && last.Italic == italic && last.Underline == underline && last.Baseline == baseline && last.Accent == accent {
 			last.Text += text
 			return runs
 		}
@@ -144,6 +150,7 @@ func appendMergedRun(runs []TextRun, text string, bold, italic, underline bool, 
 		Italic:    italic,
 		Underline: underline,
 		Baseline:  baseline,
+		Accent:    accent,
 	})
 }
 

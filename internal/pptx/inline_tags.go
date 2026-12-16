@@ -10,7 +10,13 @@ import (
 type formatState struct {
 	bold, italic, underline int
 	superscript, subscript  int
+	// accent is the depth of <accent> (the markup ==phrase== converts to): the
+	// run takes the template's accent1 colour (go-slide-creator-f2bzu).
+	accent int
 }
+
+// AccentScheme is the theme colour an accent run (==phrase==) is written in.
+const AccentScheme = "accent1"
 
 // counterFor maps a tag name (with or without a leading "/") to the depth
 // counter it controls, or nil when the tag is not one the renderer supports.
@@ -26,12 +32,14 @@ func (s *formatState) counterFor(tag string) *int {
 		return &s.superscript
 	case "sub":
 		return &s.subscript
+	case "accent":
+		return &s.accent
 	default:
 		return nil
 	}
 }
 
-// SplitInlineTags parses <b>, <i>, <u>, <sup> and <sub> inline formatting tags
+// SplitInlineTags parses <b>, <i>, <u>, <sup>, <sub> and <accent> inline formatting tags
 // in a Run's text and returns multiple Runs with the matching Bold / Italic /
 // Underline / Baseline properties.
 //
@@ -46,65 +54,34 @@ func SplitInlineTags(base Run) []Run {
 		return []Run{base}
 	}
 
-	var state formatState
+	b := &runBuilder{base: base}
 	if base.Bold {
-		state.bold = 1
+		b.state.bold = 1
 	}
 	if base.Italic {
-		state.italic = 1
+		b.state.italic = 1
 	}
 	if base.Underline {
-		state.underline = 1
+		b.state.underline = 1
 	}
 
-	var runs []Run
 	pos := 0
-
-	emit := func(s string) {
-		if s == "" {
-			return
-		}
-		r := base
-		r.Text = s
-		r.Bold = state.bold > 0
-		r.Italic = state.italic > 0
-		r.Underline = state.underline > 0
-		switch {
-		case state.superscript > 0:
-			r.Baseline = BaselineSuperscript
-		case state.subscript > 0:
-			r.Baseline = BaselineSubscript
-		default:
-			r.Baseline = base.Baseline
-		}
-
-		// Merge with previous run if formatting matches
-		if len(runs) > 0 {
-			last := &runs[len(runs)-1]
-			if last.Bold == r.Bold && last.Italic == r.Italic && last.Underline == r.Underline && last.Baseline == r.Baseline {
-				last.Text += s
-				return
-			}
-		}
-		runs = append(runs, r)
-	}
-
 	for pos < len(text) {
 		tagStart := strings.IndexByte(text[pos:], '<')
 		if tagStart == -1 {
-			emit(text[pos:])
+			b.emit(text[pos:])
 			break
 		}
 		tagStart += pos
 
 		// Emit text before tag
 		if tagStart > pos {
-			emit(text[pos:tagStart])
+			b.emit(text[pos:tagStart])
 		}
 
 		tagEnd := strings.IndexByte(text[tagStart:], '>')
 		if tagEnd == -1 {
-			emit(text[tagStart:])
+			b.emit(text[tagStart:])
 			break
 		}
 		tagEnd += tagStart
@@ -114,37 +91,146 @@ func SplitInlineTags(base Run) []Run {
 		// next byte so a real tag after it is not swallowed
 		// (go-slide-creator-s1uvj.25).
 		if strings.IndexByte(text[tagStart+1:tagEnd], '<') != -1 {
-			emit("<")
+			b.emit("<")
 			pos = tagStart + 1
 			continue
 		}
 
 		tag := strings.ToLower(strings.TrimSpace(text[tagStart+1 : tagEnd]))
-
-		if counter := state.counterFor(tag); counter != nil {
-			if strings.HasPrefix(tag, "/") {
-				if *counter > 0 {
-					*counter--
-				}
-			} else {
-				*counter++
-			}
-		} else {
+		if !b.state.apply(tag) {
 			// Unknown tag — preserve as literal text
-			emit(text[tagStart : tagEnd+1])
+			b.emit(text[tagStart : tagEnd+1])
 		}
 
 		pos = tagEnd + 1
 	}
 
-	if len(runs) == 0 {
+	if len(b.runs) == 0 {
 		// All tags, no text content — return empty run
 		r := base
 		r.Text = ""
 		return []Run{r}
 	}
 
-	return runs
+	return b.runs
+}
+
+// apply opens or closes the tag in the state; false when the tag is unknown.
+func (s *formatState) apply(tag string) bool {
+	counter := s.counterFor(tag)
+	if counter == nil {
+		return false
+	}
+	if strings.HasPrefix(tag, "/") {
+		if *counter > 0 {
+			*counter--
+		}
+	} else {
+		*counter++
+	}
+	return true
+}
+
+// runBuilder accumulates the runs SplitInlineTags writes.
+type runBuilder struct {
+	base  Run
+	state formatState
+	runs  []Run
+	// accented[i] says runs[i] is an accent run: Fill is not comparable, so the
+	// merge test keeps the flag beside the runs.
+	accented []bool
+}
+
+func (b *runBuilder) emit(s string) {
+	if s == "" {
+		return
+	}
+	state := b.state
+	r := b.base
+	r.Text = s
+	r.Bold = state.bold > 0
+	r.Italic = state.italic > 0
+	r.Underline = state.underline > 0
+	switch {
+	case state.superscript > 0:
+		r.Baseline = BaselineSuperscript
+	case state.subscript > 0:
+		r.Baseline = BaselineSubscript
+	default:
+		r.Baseline = b.base.Baseline
+	}
+
+	// Merge with previous run if formatting matches
+	accent := state.accent > 0
+	if accent {
+		r.Color = SchemeFill(AccentScheme)
+	}
+	if len(b.runs) > 0 {
+		last := &b.runs[len(b.runs)-1]
+		if last.Bold == r.Bold && last.Italic == r.Italic && last.Underline == r.Underline && last.Baseline == r.Baseline && b.accented[len(b.accented)-1] == accent {
+			last.Text += s
+			return
+		}
+	}
+	b.runs = append(b.runs, r)
+	b.accented = append(b.accented, accent)
+}
+
+// ConvertAccentMarkup converts ==phrase== to <accent>phrase</accent>, the span
+// SplitInlineTags writes in the template's accent colour
+// (go-slide-creator-f2bzu). The delimiters follow the **bold** rules: an opener
+// followed by white space or another "=" is literal (a == b, a rule of ====),
+// a closer must not follow white space, an empty span is literal, and \== is
+// a literal "==". An unmatched opener stays as typed.
+func ConvertAccentMarkup(text string) string {
+	if !strings.Contains(text, "==") {
+		return text
+	}
+	var buf strings.Builder
+	buf.Grow(len(text) + 16)
+	for i := 0; i < len(text); {
+		if text[i] == '\\' && strings.HasPrefix(text[i+1:], "==") {
+			buf.WriteString("==")
+			i += 3
+			continue
+		}
+		if !strings.HasPrefix(text[i:], "==") || (i > 0 && text[i-1] == '=') {
+			buf.WriteByte(text[i])
+			i++
+			continue
+		}
+		open := i + 2
+		if open >= len(text) || text[open] == ' ' || text[open] == '\t' || text[open] == '\n' || text[open] == '=' {
+			buf.WriteString("==")
+			i += 2
+			continue
+		}
+		end := -1
+		for j := open; j+1 < len(text); j++ {
+			if text[j] == '=' && text[j+1] == '=' && j > open && text[j-1] != ' ' && text[j-1] != '\t' && text[j-1] != '\n' && text[j-1] != '=' && (j+2 >= len(text) || text[j+2] != '=') {
+				end = j
+				break
+			}
+		}
+		if end < 0 {
+			buf.WriteString("==")
+			i += 2
+			continue
+		}
+		buf.WriteString("<accent>" + text[open:end] + "</accent>")
+		i = end + 2
+	}
+	return buf.String()
+}
+
+// StripAccentMarkup removes the accent span markers (==phrase== or
+// <accent>phrase</accent>) from a title that is used as plain text: a footer
+// crumb, a running tracker, a notes line.
+func StripAccentMarkup(text string) string {
+	if !strings.Contains(text, "==") && !strings.Contains(text, "<accent>") {
+		return text
+	}
+	return strings.NewReplacer("<accent>", "", "</accent>", "").Replace(ConvertAccentMarkup(text))
 }
 
 // ConvertMarkdownEmphasis converts markdown-style bold (**text**) and italic
@@ -160,6 +246,7 @@ func SplitInlineTags(base Run) []Run {
 // Unmatched asterisks are left as-is. The function is safe for text that
 // already contains <b>/<i> tags (they pass through unchanged).
 func ConvertMarkdownEmphasis(text string) string {
+	text = ConvertAccentMarkup(text)
 	if !strings.Contains(text, "*") {
 		return text
 	}
@@ -288,12 +375,12 @@ func findMatchingClose(text string, pos, n int) int {
 // when the text carries no emphasis. A footnote star ("**X***") keeps its
 // star in both.
 func SplitEmphasis(text string) (plain, markup string) {
-	if !strings.Contains(text, "*") {
+	if !strings.Contains(text, "*") && !strings.Contains(text, "==") {
 		return text, ""
 	}
 	converted := ConvertMarkdownEmphasis(text)
 	if converted == text {
 		return text, ""
 	}
-	return strings.NewReplacer("<b>", "", "</b>", "", "<i>", "", "</i>", "").Replace(converted), converted
+	return strings.NewReplacer("<b>", "", "</b>", "", "<i>", "", "</i>", "", "<accent>", "", "</accent>", "").Replace(converted), converted
 }

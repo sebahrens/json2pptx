@@ -155,6 +155,10 @@ func textContent(placeholderID, text string) deckinput.ContentInput {
 	v := text
 	if !strings.HasPrefix(placeholderID, "title") && !strings.HasPrefix(placeholderID, "subtitle") {
 		v = pptx.ConvertMarkdownEmphasis(v)
+	} else {
+		// A title is bold already; only the accent phrase is markup there
+		// (go-slide-creator-f2bzu).
+		v = pptx.ConvertAccentMarkup(v)
 	}
 	return deckinput.ContentInput{
 		PlaceholderID: placeholderID,

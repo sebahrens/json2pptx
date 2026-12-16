@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -207,6 +208,12 @@ type SlideSpec struct {
 	CoverAccent bool
 	// SectionLine is a section divider's one-line question, drawn under its title.
 	SectionLine string
+	// Lead is a content slide's lead line (go-slide-creator-f99vp) drawn in a text
+	// box at LeadRect, under the title; the body placeholders start below it. A
+	// slide whose layout has a subtitle box sets neither: the line is a content
+	// item there.
+	Lead     string
+	LeadRect *pptx.RectEmu
 	// Tracker is chrome.tracker's running section name, set above the title
 	// in 9pt letter-spaced accent caps (go-slide-creator-r3gsw). An authored
 	// Eyebrow wins: both occupy the same band above the title.
@@ -870,6 +877,11 @@ type transformXML struct {
 	// (go-slide-creator-ruub9).
 	ink   footerInk
 	align string
+
+	// defaulted marks a footer slot the engine computed because the master and
+	// layout declare no footer placeholders at all (computeDefaultFooterPositions).
+	// Only such a slot gets an engine-drawn date box (go-slide-creator-0zvip).
+	defaulted bool
 }
 
 // offsetXML represents position offset using x and y attributes.

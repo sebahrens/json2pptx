@@ -747,6 +747,7 @@ type processStepDetail struct {
 	Type        string
 	Lane        string          // the actor who performs the step, when the process has lanes
 	Image       *imageCaseImage // the step's own picture (go-slide-creator-gusih)
+	Icon        string          // the step's bundled icon name, drawn when there is no Image
 }
 
 // stepText is the step's label with its description appended.
@@ -802,7 +803,7 @@ func ProcessStepDetails(body map[string]any) []processStepDetail {
 			if description == label {
 				description = ""
 			}
-			steps = append(steps, processStepDetail{Label: label, Description: description, Type: strField(t, "type"), Lane: strings.TrimSpace(firstNonEmpty(strField(t, "lane"), strField(t, "actor"))), Image: imageCaseImageFrom(t)})
+			steps = append(steps, processStepDetail{Label: label, Description: description, Type: strField(t, "type"), Lane: strings.TrimSpace(firstNonEmpty(strField(t, "lane"), strField(t, "actor"))), Image: imageCaseImageFrom(t), Icon: itemIconFrom(t)})
 		}
 	}
 	return steps

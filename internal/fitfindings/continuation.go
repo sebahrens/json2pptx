@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/rhythm"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -30,48 +31,61 @@ func CollectContinuationUnderfilledFindings(input *deckinput.PresentationInput, 
 	grid := gridgeom.ResolvedValidRhythmGrid(input, layouts, slideWidth, slideHeight)
 	findings := []patterns.FitFinding{}
 	for si, slide := range input.Slides {
-		_, title := slideinfer.ExtractTitleText(slide)
-		if title == "" {
-			title = slide.Headline
-		}
-		_, marked := rhythm.ParseContinuation(title)
-		if !marked && (slide.Origin == nil || !slide.Origin.SplitPage) {
+		if !slideIsContinuation(slide) {
 			continue
 		}
 		var layout *types.LayoutMetadata
 		if si < len(fittedLayouts) {
 			layout = fittedLayouts[si]
 		}
-		for ci, content := range slide.Content {
-			if content.Type != "table" {
-				continue
-			}
-			table := gridgeom.ResolveTableFromContent(&content)
-			if table == nil {
-				continue
-			}
-			bounds := gridgeom.TablePlaceholderBounds(content.PlaceholderID, layout)
-			bounds = continuationTableBounds(bounds, slide, layout, layouts, slideWidth, slideHeight)
-			fontSize := 0
-			if content.FontSize != nil {
-				fontSize = int(*content.FontSize * 100)
-			}
-			if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
-				addBalancedSplit(f, continuationPageRows(input.Slides, si, table))
-				findings = append(findings, *f)
-			}
-		}
+		findings = append(findings, continuationContentTableFindings(input, si, layout, layouts, slideWidth, slideHeight, font)...)
 		if slide.ShapeGrid != nil {
-			geom, _ := gridgeom.PatternExpansionGeometry(slide, layouts, slideWidth, slideHeight, grid)
-			if result := gridgeom.ResolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight); result != nil {
-				from := len(findings)
-				findings = append(findings, continuationGridTableFindings(slide.ShapeGrid, result, slidepath.ShapeGrid(si), font, 0)...)
-				if t := slideTable(slide); t != nil {
-					for i := from; i < len(findings); i++ {
-						addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t))
-					}
-				}
-			}
+			findings = append(findings, continuationShapeGridFindings(input, si, layouts, slideWidth, slideHeight, grid, font)...)
+		}
+	}
+	return findings
+}
+
+// continuationContentTableFindings measures the native content tables of
+// continuation slide si.
+func continuationContentTableFindings(input *deckinput.PresentationInput, si int, layout *types.LayoutMetadata, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, font string) []patterns.FitFinding {
+	var findings []patterns.FitFinding
+	slide := input.Slides[si]
+	for ci, content := range slide.Content {
+		if content.Type != "table" {
+			continue
+		}
+		table := gridgeom.ResolveTableFromContent(&content)
+		if table == nil {
+			continue
+		}
+		bounds := gridgeom.TablePlaceholderBounds(content.PlaceholderID, layout)
+		bounds = continuationTableBounds(bounds, slide, layout, layouts, slideWidth, slideHeight)
+		fontSize := 0
+		if content.FontSize != nil {
+			fontSize = int(*content.FontSize * 100)
+		}
+		if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
+			addBalancedSplit(f, continuationPageRows(input.Slides, si, table), slide.SemanticKind)
+			findings = append(findings, *f)
+		}
+	}
+	return findings
+}
+
+// continuationShapeGridFindings measures the shape-grid tables of
+// continuation slide si.
+func continuationShapeGridFindings(input *deckinput.PresentationInput, si int, layouts []types.LayoutMetadata, slideWidth, slideHeight int64, grid *gridgeom.ResolvedGrid, font string) []patterns.FitFinding {
+	slide := input.Slides[si]
+	geom, _ := gridgeom.PatternExpansionGeometry(slide, layouts, slideWidth, slideHeight, grid)
+	result := gridgeom.ResolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
+	if result == nil {
+		return nil
+	}
+	findings := continuationGridTableFindings(slide.ShapeGrid, result, slidepath.ShapeGrid(si), font, 0)
+	if t := slideTable(slide); t != nil {
+		for i := range findings {
+			addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t), slide.SemanticKind)
 		}
 	}
 	return findings
@@ -141,7 +155,7 @@ func slideIsContinuation(s deckinput.SlideInput) bool {
 // addBalancedSplit names the page size that spreads the table evenly over the
 // pages it already has, so the last page is no stub: an author sets it as the
 // table's split_at_row (go-slide-creator-d3o31).
-func addBalancedSplit(f *patterns.FitFinding, pages []int) {
+func addBalancedSplit(f *patterns.FitFinding, pages []int, semanticKind string) {
 	if len(pages) < 2 {
 		return
 	}
@@ -153,10 +167,28 @@ func addBalancedSplit(f *patterns.FitFinding, pages []int) {
 	if per <= 0 || per >= pages[0] {
 		return
 	}
-	f.Message += fmt.Sprintf("; %d data rows over %d pages balance at %d rows a page (split_at_row: %d)", total, len(pages), per, per)
+	f.Message += fmt.Sprintf("; %d data rows over %d pages balance at %d rows a page", total, len(pages), per)
+	if kindHasSplitField(semanticKind) {
+		f.Message += fmt.Sprintf(" (split_at_row: %d)", per)
+	}
 	if f.Fix != nil {
 		f.Fix.Params["split_at_row"] = per
 	}
+}
+
+// kindHasSplitField reports whether an author of the DeckSpec kind can set
+// split_at_row: a raw slide (no semantic kind) can, any other kind only when
+// its payload names the field, so the message never cites a field the kind lacks.
+func kindHasSplitField(semanticKind string) bool {
+	if semanticKind == "" {
+		return true
+	}
+	for _, name := range semantic.PayloadFieldNames(semantic.SlideKind(semanticKind)) {
+		if name == "split_at_row" {
+			return true
+		}
+	}
+	return false
 }
 
 func continuationGridTableFindings(grid *jsonschema.ShapeGridInput, result *shapegrid.ResolveResult, base, font string, depth int) []patterns.FitFinding {

@@ -614,7 +614,7 @@ var slideNumberRE = regexp.MustCompile(`\bslide (\d+)\b`)
 // paragraph (go-slide-creator-3rn3s). rr is whatever the run resolved before
 // it stopped.
 func buildSemanticRunFailure(input *PresentationInput, cr *semantic.CompileResult, rr RenderResult, err error, known ...semanticDiagnostic) semanticRenderResult {
-	res := buildSemanticRenderFailure(cr, err)
+	res := buildSemanticRenderFailureOn(cr, err, input)
 	// explained: the failure is already a finding (a refusal, an asset the
 	// caller resolved, a contract or layout error found below).
 	explained := generationRefusal(err) != nil || errors.As(err, new(*StrictFitRefusal)) || len(known) > 0
@@ -660,11 +660,16 @@ func buildSemanticRunFailure(input *PresentationInput, cr *semantic.CompileResul
 
 	if rr.SlideWidth > 0 && len(contract) == 0 {
 		fit := collectFitFindings(input, rr.TemplateLayouts, rr.SlideWidth, rr.SlideHeight, &rr.TemplateTheme)
+		// A slide that continued on a slide of its own: the findings were
+		// measured on the deck as rendered, the DeckSpec knows the slides the
+		// author wrote.
+		fit = remapToAuthoredSlides(fit, input)
 		fit = collapseRotatedAccentFindings(dedupFitFindings(fit))
 		patterns.SortCanonical(fit, slidepath.SlideIndex)
 		static := finishFitDiagnostics(sm, ir, fit)
 		res.Diagnostics = mergeStaticDiagnostics(res.Diagnostics, static)
 	}
+	input = authoredView(input)
 
 	policy := newFindingPolicy(ir)
 	policy.applyWaivers(res.Diagnostics)

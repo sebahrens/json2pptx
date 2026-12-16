@@ -60,6 +60,10 @@ type KindLayout struct {
 	// cannot hold makes the layout a miss. Nil where the title is hidden or its
 	// frame is not known.
 	Title *TitleBox
+	// titleAdvisory is Title kept for a layout the author chose (named, or
+	// mapped by meta.layout_map): its title never blocks the layout, but a
+	// title that does not fit is reported (go-slide-creator-i2z5m).
+	titleAdvisory *TitleBox
 	// NativeChart marks an implicit layout that takes a chart in a body
 	// placeholder: a deck that asks for chart_output "native" binds a chart
 	// there, where it is an editable chart; a picture in a body frame reads
@@ -92,7 +96,16 @@ func (l KindLayout) withoutFillGate() KindLayout {
 	// The author named this layout: titles never block. The render wraps and
 	// shrinks the headline to its frame (and says so), so it is no reason to
 	// refuse the layout the author chose.
-	l.Title = nil
+	l.titleAdvisory, l.Title = l.Title, nil
+	return l
+}
+
+// chosen is the layout with its title gate lifted because the author picked it
+// (meta.layout_map): the render wraps and shrinks the headline.
+func (l KindLayout) chosen() KindLayout {
+	if l.Title != nil {
+		l.titleAdvisory, l.Title = l.Title, nil
+	}
 	return l
 }
 
@@ -394,6 +407,16 @@ func addImage(fs []slotField, slot, sem string, img *imageCaseImage, alt string)
 	return append(fs, slotField{Slot: slot, Sem: sem, Image: img, Text: alt})
 }
 
+// addItemIcon marks an item whose bundled icon no picture slot can take: the
+// field names a slot no layout declares, so the layout does not bind and the
+// drawn row keeps the icon rather than dropping it (go-slide-creator-46x5y).
+func addItemIcon(fs []slotField, slot, sem, icon string, img *imageCaseImage) []slotField {
+	if icon == "" || img != nil {
+		return fs
+	}
+	return append(fs, slotField{Slot: slot, Sem: sem, Text: icon})
+}
+
 func titleSlots(in Input) ([]slotField, int, bool) {
 	var fs []slotField
 	fs = addText(fs, "subtitle", ".subtitle", strField(in.Body, "subtitle"))
@@ -478,6 +501,7 @@ func kpiSlots(in Input) ([]slotField, int, bool) {
 		fs = addText(fs, p+".delta", sem+".delta", c.Sub)
 		fs = addText(fs, p+".comparator", sem+".comparator", c.Comparator)
 		fs = addImage(fs, p+".image", sem+".image", c.Image, c.Small)
+		fs = addItemIcon(fs, p+".icon", sem+".icon", c.Icon, c.Image)
 	}
 	return fs, len(cells), true
 }
@@ -595,6 +619,9 @@ type BindOutcome struct {
 	// Folded names the fields placed in a slot other than their own (a
 	// subtitle into the eyebrow line, bullets into the body slot).
 	Folded []string
+	// TitleNote says why the slide's title does not fit the title frame of the
+	// layout the author chose, which took the slide anyway ("" when it fits).
+	TitleNote string
 }
 
 // CompileOnLayout compiles a slide of the kind onto the first layout in the
@@ -641,6 +668,9 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 	hasSource := strField(in.Body, "source") != ""
 	bandText := bandTextOf(in, authored)
 	for _, l := range candidates {
+		if l.Mapped {
+			l = l.chosen()
+		}
 		l = l.BelowBand(in.Takeaway, hasSource)
 		if only == "" && l.RuleCrossesBand != nil && (bandText != "" || hasSource) && l.RuleCrossesBand(bandText, hasSource) {
 			// The slide keeps its drawn form: a band across the layout's own
@@ -667,7 +697,7 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 		}
 		bestUnused = unused
 		slide, links := bindSlide(binder, in, l, fields)
-		fit = BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded}
+		fit = BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded, TitleNote: l.titleAdvisory.titleMisfit(in.Title)}
 	}
 	if fit.Slide != nil {
 		return fit

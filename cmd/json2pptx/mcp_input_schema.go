@@ -105,6 +105,7 @@ var fieldScopeMap = map[string]map[string]string{
 		"byline":             "slide",
 		"cover_accent":       "slide",
 		"section_line":       "slide",
+		"subtitle":           "slide",
 		"background":         "slide",
 		"content":            "slide",
 		"shape_grid":         "slide",

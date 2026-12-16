@@ -3,6 +3,8 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -27,12 +29,18 @@ const (
 	iconRowBodyPt = 12.0
 	// iconRowFigurePt is a KPI's figure over its picture.
 	iconRowFigurePt = 24.0
+	// iconBadgeScale is the glyph's share of its disc.
+	iconBadgeScale = 0.55
+	// iconBadgePt caps a disc's diameter so the caption keeps the room.
+	iconBadgePt = 96.0
 )
 
 // iconRowItem is one column: a picture over its caption paragraphs.
 type iconRowItem struct {
 	Image *imageCaseImage
-	Alt   string
+	// Icon is a bundled icon name; the picture wins when both are set.
+	Icon string
+	Alt  string
 	// Lead is the bold first line (a step label, a pillar title, a KPI value).
 	Lead   string
 	LeadPt float64
@@ -52,6 +60,13 @@ func compileIconRow(in Input, items []iconRowItem, field, source string) (*decki
 	slide := &deckinput.SlideInput{SlideType: "content", LayoutID: "blank-title"}
 	links := titleLink(slide, in)
 	var pics, words []*deckinput.GridCellInput
+	// A row of icons alone centres its captions under the badges; a row with
+	// pictures keeps them left-aligned as a photo grid sets them.
+	centred := !slices.ContainsFunc(items, func(it iconRowItem) bool { return it.Image != nil })
+	picFlex := 3.0
+	if centred {
+		picFlex = 1.5 // discs, not photographs: a shorter row keeps them close to their captions
+	}
 	for i, it := range items {
 		raw := fmt.Sprintf("%s.shape_grid.rows[%%d].cells[%d]", in.rawSlide(), i)
 		sem := fmt.Sprintf("%s.%s[%d]", in.semSlide(), field, i)
@@ -60,23 +75,35 @@ func compileIconRow(in Input, items []iconRowItem, field, source string) (*decki
 				Path: it.Image.Path, URL: it.Image.URL, Alt: firstNonEmpty(it.Image.Alt, it.Alt), Fit: it.Image.Fit, FocalPoint: it.Image.FocalPoint,
 			}})
 			links = append(links, SourceLink{RawPath: fmt.Sprintf(raw, 0) + ".image", SemanticPath: sem + ".image"})
+		} else if it.Icon != "" {
+			pics = append(pics, iconBadge(it))
+			links = append(links, SourceLink{RawPath: fmt.Sprintf(raw, 0) + ".icon", SemanticPath: sem + ".icon"})
 		} else {
 			pics = append(pics, &deckinput.GridCellInput{Shape: &deckinput.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"lt2"`)}})
 		}
-		words = append(words, iconRowCaption(it))
+		words = append(words, iconRowCaption(it, centred))
 		links = append(links, SourceLink{RawPath: fmt.Sprintf(raw, 1) + ".shape.text", SemanticPath: sem})
 	}
 	slide.ShapeGrid = &deckinput.ShapeGridInput{
 		Columns: json.RawMessage(fmt.Sprint(len(items))),
-		Rows:    []deckinput.GridRowInput{{Flex: 3, Cells: pics}, {Flex: 2, Cells: words}},
+		Rows:    []deckinput.GridRowInput{{Flex: picFlex, Cells: pics}, {Flex: 2, Cells: words}},
 		Source:  jsonschema.CompilerSourcePrefix + source,
 	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
 }
 
+// iconBadge is an item's bundled icon: a white glyph on an accent disc, the
+// disc kept round (the centred square of its cell).
+func iconBadge(it iconRowItem) *deckinput.GridCellInput {
+	return &deckinput.GridCellInput{Fit: "contain", MaxHeight: iconBadgePt, Shape: &deckinput.ShapeSpecInput{
+		Geometry: "ellipse", Fill: json.RawMessage(`"accent1"`),
+		Icon: &jsonschema.IconInput{Name: it.Icon, Alt: it.Alt, Fill: "#FFFFFF", Position: "center", Scale: iconBadgeScale},
+	}}
+}
+
 // iconRowCaption is one column's lead line over its lines.
-func iconRowCaption(it iconRowItem) *deckinput.GridCellInput {
+func iconRowCaption(it iconRowItem, centred bool) *deckinput.GridCellInput {
 	lead := it.LeadPt
 	if lead == 0 {
 		lead = iconRowHeadPt
@@ -85,7 +112,11 @@ func iconRowCaption(it iconRowItem) *deckinput.GridCellInput {
 	for _, line := range it.Lines {
 		paras = append(paras, map[string]any{"content": line, "size": iconRowBodyPt})
 	}
-	text, _ := json.Marshal(map[string]any{"paragraphs": paras, "align": "l", "vertical_align": "t"})
+	align := "l"
+	if centred {
+		align = "ctr"
+	}
+	text, _ := json.Marshal(map[string]any{"paragraphs": paras, "align": align, "vertical_align": "t"})
 	return &deckinput.GridCellInput{Shape: &deckinput.ShapeSpecInput{Geometry: "rect", Fill: json.RawMessage(`"none"`), Text: text}}
 }
 
@@ -99,8 +130,8 @@ func processIconRow(steps []processStepDetail) []iconRowItem {
 		if st.Lane != "" || st.Type != "" {
 			return nil
 		}
-		pictured = pictured || st.Image != nil
-		it := iconRowItem{Image: st.Image, Alt: st.Label, Lead: fmt.Sprintf("%d. %s", i+1, st.Label)}
+		pictured = pictured || st.Image != nil || st.Icon != ""
+		it := iconRowItem{Image: st.Image, Icon: st.Icon, Alt: st.Label, Lead: fmt.Sprintf("%d. %s", i+1, st.Label)}
 		if st.Description != "" {
 			it.Lines = []string{st.Description}
 		}
@@ -126,8 +157,8 @@ func pillarsIconRow(body map[string]any) []iconRowItem {
 		if problem != "" {
 			return nil
 		}
-		pictured = pictured || p.Image != nil
-		items = append(items, iconRowItem{Image: p.Image, Alt: p.Title, Lead: p.Title, Lines: p.Body})
+		pictured = pictured || p.Image != nil || p.Icon != ""
+		items = append(items, iconRowItem{Image: p.Image, Icon: p.Icon, Alt: p.Title, Lead: p.Title, Lines: p.Body})
 	}
 	if !iconRowFits(len(items), pictured) {
 		return nil
@@ -140,8 +171,8 @@ func kpiIconRow(cells []kpiCell) []iconRowItem {
 	pictured := false
 	items := make([]iconRowItem, 0, len(cells))
 	for _, c := range cells {
-		pictured = pictured || c.Image != nil
-		it := iconRowItem{Image: c.Image, Alt: c.Small, Lead: c.Big, LeadPt: iconRowFigurePt}
+		pictured = pictured || c.Image != nil || c.Icon != ""
+		it := iconRowItem{Image: c.Image, Icon: c.Icon, Alt: c.Small, Lead: c.Big, LeadPt: iconRowFigurePt}
 		for _, line := range []string{c.Small, c.Sub, c.Comparator} {
 			if line != "" {
 				it.Lines = append(it.Lines, line)
@@ -153,4 +184,12 @@ func kpiIconRow(cells []kpiCell) []iconRowItem {
 		return nil
 	}
 	return items
+}
+
+// itemIconFrom reads an item's bundled icon name (go-slide-creator-46x5y):
+// "outline:rocket", "filled:rocket" or a bare name; "" when absent or not a
+// string (validation reports the latter).
+func itemIconFrom(obj map[string]any) string {
+	s, _ := obj["icon"].(string)
+	return strings.TrimSpace(s)
 }
