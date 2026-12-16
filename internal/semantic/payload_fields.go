@@ -526,7 +526,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"takeaway": strField("Optional so-what line."),
 		"milestones": {
 			typ:         "array",
-			desc:        "3–10 milestones: strings (a bare label) or {label, date?, end_date?, phase?, body?}. Label ≤60 chars, date ≤30, body ≤200; 8–10 are label ≤40 and date ≤20 only, 3–7 take a body. An end_date draws the whole line as a Gantt: range bars (milestones without one are diamonds), up to 14 rows; consecutive milestones sharing a phase (≤40) sit under a phase row with a summary bar.",
+			desc:        "3–10 milestones: strings (a bare label) or {label, date?, end_date?, phase?, body?}. Label ≤60 chars, date ≤30, body ≤200; 8–10 are label ≤40 and date ≤20 only, 3–7 take a body. An end_date makes a Gantt (≤14 rows; no end_date = diamond); a shared phase (≤40) adds a phase row.",
 			itemStrings: true,
 			itemKeys:    timelineStopKeys,
 		},
