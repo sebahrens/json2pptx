@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/rhythm"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -65,7 +66,7 @@ func continuationContentTableFindings(input *deckinput.PresentationInput, si int
 			fontSize = int(*content.FontSize * 100)
 		}
 		if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
-			addBalancedSplit(f, continuationPageRows(input.Slides, si, table))
+			addBalancedSplit(f, continuationPageRows(input.Slides, si, table), slide.SemanticKind)
 			findings = append(findings, *f)
 		}
 	}
@@ -84,7 +85,7 @@ func continuationShapeGridFindings(input *deckinput.PresentationInput, si int, l
 	findings := continuationGridTableFindings(slide.ShapeGrid, result, slidepath.ShapeGrid(si), font, 0)
 	if t := slideTable(slide); t != nil {
 		for i := range findings {
-			addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t))
+			addBalancedSplit(&findings[i], continuationPageRows(input.Slides, si, t), slide.SemanticKind)
 		}
 	}
 	return findings
@@ -154,7 +155,7 @@ func slideIsContinuation(s deckinput.SlideInput) bool {
 // addBalancedSplit names the page size that spreads the table evenly over the
 // pages it already has, so the last page is no stub: an author sets it as the
 // table's split_at_row (go-slide-creator-d3o31).
-func addBalancedSplit(f *patterns.FitFinding, pages []int) {
+func addBalancedSplit(f *patterns.FitFinding, pages []int, semanticKind string) {
 	if len(pages) < 2 {
 		return
 	}
@@ -166,10 +167,28 @@ func addBalancedSplit(f *patterns.FitFinding, pages []int) {
 	if per <= 0 || per >= pages[0] {
 		return
 	}
-	f.Message += fmt.Sprintf("; %d data rows over %d pages balance at %d rows a page (split_at_row: %d)", total, len(pages), per, per)
+	f.Message += fmt.Sprintf("; %d data rows over %d pages balance at %d rows a page", total, len(pages), per)
+	if kindHasSplitField(semanticKind) {
+		f.Message += fmt.Sprintf(" (split_at_row: %d)", per)
+	}
 	if f.Fix != nil {
 		f.Fix.Params["split_at_row"] = per
 	}
+}
+
+// kindHasSplitField reports whether an author of the DeckSpec kind can set
+// split_at_row: a raw slide (no semantic kind) can, any other kind only when
+// its payload names the field, so the message never cites a field the kind lacks.
+func kindHasSplitField(semanticKind string) bool {
+	if semanticKind == "" {
+		return true
+	}
+	for _, name := range semantic.PayloadFieldNames(semantic.SlideKind(semanticKind)) {
+		if name == "split_at_row" {
+			return true
+		}
+	}
+	return false
 }
 
 func continuationGridTableFindings(grid *jsonschema.ShapeGridInput, result *shapegrid.ResolveResult, base, font string, depth int) []patterns.FitFinding {

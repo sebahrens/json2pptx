@@ -509,7 +509,9 @@ func verdictMutations() []verdictMutation {
 		// (kwkdz), which would mask the readable-floor verdict under test.
 		{"body text below the readable floor", "bullets", true, retype("bullets_value", "text", "text_value",
 			`"`+strings.Repeat(longLine+". ", 40)+`"`)},
-		{"grid text below the readable floor", "grid", true, func(_, target map[string]any) {
+		// Drawn text below the floor splits across two slides, as every surface
+		// renders it; none is lost, so none refuses (go-slide-creator-vbs4p).
+		{"control: grid text below the readable floor continues on the next slide", "grid", false, func(_, target map[string]any) {
 			cells := `{"shape": {"geometry": "rect", "text": "` + strings.Repeat(longLine+". ", 6) + `"}}`
 			for _, label := range []string{"b", "c", "d", "e", "f"} {
 				cells += `, {"shape": {"geometry": "rect", "text": "` + label + `"}}`

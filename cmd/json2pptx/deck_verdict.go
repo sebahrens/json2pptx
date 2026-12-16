@@ -268,10 +268,23 @@ func generationRefusals(input *PresentationInput, analysis *types.TemplateAnalys
 // generation answers with a continuation slide instead of refusing the deck
 // (continueRefusedTable): validation reaches the verdict a render does.
 func continuableTableRefusal(input *PresentationInput, loss *patterns.ValidationError) bool {
-	if loss == nil || loss.Code != patterns.ErrCodeTableRowsTruncated {
+	if loss == nil {
 		return false
 	}
+	if loss.Code != patterns.ErrCodeTableRowsTruncated {
+		return continuableTextRefusal(input, loss)
+	}
 	return canContinueTable(input, slidepath.SlideIndex(loss.Path), loss)
+}
+
+// continuableTextRefusal reports drawn text below the readable floor that
+// generation answers by splitting the slide across two (continueRefusedContent):
+// the split is tried on a copy, so the deck the verdict reads is unchanged.
+func continuableTextRefusal(input *PresentationInput, loss *patterns.ValidationError) bool {
+	trial := *input
+	trial.Slides = append([]SlideInput(nil), input.Slides...)
+	_, ok := splitRefusedText(&trial, slidepath.SlideIndex(loss.Path), loss)
+	return ok
 }
 
 // conversionRefusalDiagnostics turns the error slide conversion refused slide
