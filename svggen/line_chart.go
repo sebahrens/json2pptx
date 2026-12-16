@@ -227,6 +227,7 @@ func (lc *LineChart) Draw(data ChartData) error {
 	if len(x.categories) > 0 && !x.timeSeries {
 		drawData.Categories = x.categories
 	}
+	DrawAnnotationBands(b, data.Annotations, plotArea, xScale, yScale)
 	lc.drawLines(drawData, plotArea, xScale, yScale, colors)
 
 	// Draw annotations (reference lines, trendlines, callouts)

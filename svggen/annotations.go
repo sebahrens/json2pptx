@@ -68,6 +68,11 @@ type Annotation struct {
 	// Emphasis sets a callout as the chart's stated conclusion: bold, at
 	// the subtitle size rather than the small label size.
 	Emphasis bool
+
+	// From and To bound a reference_band: value-axis units on axis "y",
+	// category indices (or FromCategory / ToCategory names) on axis "x".
+	From, To                 float64
+	FromCategory, ToCategory string
 }
 
 // =============================================================================
@@ -116,10 +121,13 @@ func DrawAnnotations(b *SVGBuilder, annotations []Annotation, plotArea Rect,
 	}
 	defer func() { b.calloutRules = nil }()
 	for _, ann := range annotations {
-		if ann.Kind == AnnotationCallout {
+		switch ann.Kind {
+		case AnnotationCallout:
 			if err := drawCallout(b, ann, plotArea, xScale, yScale); err != nil {
 				return err
 			}
+		case AnnotationMarker:
+			drawMarker(b, ann, plotArea, xScale, yScale)
 		}
 	}
 	return nil

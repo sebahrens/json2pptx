@@ -464,6 +464,7 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 	// than scatterLabelMaxLines lines is shortened, and that is reported.
 	wrapW := math.Max(labelFontSize*scatterLabelMinEm*4, sc.labelArea.W*scatterLabelWrapShare)
 	skipped, truncated, leadered := 0, 0, 0
+	var skippedIdx []int
 	for li, lab := range labels {
 		offset := math.Max(lab.radius, sc.config.PointSize/2) + 3
 		done, cutAny := false, false
@@ -492,11 +493,31 @@ func (sc *ScatterChart) drawPointLabels(labels []scatterLabel) {
 		}
 		if !done {
 			skipped++
+			skippedIdx = append(skippedIdx, li)
 		} else if cutAny {
 			truncated++
 		}
 	}
 	_ = leadered
+
+	// A label that found no spot is not lost: its point gets a number and a
+	// key lists the numbered labels in a free corner of the plot
+	// (go-slide-creator-en5go).
+	if len(skippedIdx) > 0 {
+		if numbered := p.numberSkipped(skippedIdx); numbered > 0 {
+			skipped -= numbered
+			b.AddFinding(Finding{
+				Field:    "series[].labels",
+				Code:     FindingScatterLabelSkipped,
+				Message:  fmt.Sprintf("%d of %d point labels did not fit beside their points; they are numbered on the chart and listed in a key", numbered, len(labels)),
+				Severity: "info",
+				Fix: &FixSuggestion{
+					Kind:   FixKindIncreaseCanvas,
+					Params: map[string]any{"numbered": numbered, "labelled_points": len(labels)},
+				},
+			})
+		}
+	}
 
 	// One finding for the whole chart: a finding per skipped label flooded the
 	// report and was then truncated, which told the agent nothing.

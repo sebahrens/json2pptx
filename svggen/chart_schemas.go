@@ -45,11 +45,13 @@ func commonChartFields() map[string]*DataSchema {
 //
 // Which keys apply depends on `kind`:
 //   - reference_line: axis ("x" | "y", default "y"), value, label, style, color
+//   - reference_band: axis ("x" | "y", default "y"), from, to, label, color (a shaded range behind the data)
+//   - marker:         x, y, label, color (a ring around one data point)
 //   - trendline:      series, method ("linear"), label, style, color
 //   - callout:        x, y, text, label, color
 func annotationsFieldSchema() *DataSchema {
 	kind := StringDataSchema("Annotation kind")
-	kind.Enum = []string{"reference_line", "trendline", "callout"}
+	kind.Enum = []string{"reference_line", "reference_band", "trendline", "callout", "marker"}
 
 	axis := StringDataSchema("Axis a reference_line is drawn against (default \"y\")")
 	axis.Enum = []string{"x", "y"}
@@ -71,15 +73,17 @@ func annotationsFieldSchema() *DataSchema {
 			"color":    StringDataSchema("Hex color or scheme color name; defaults to a neutral accent"),
 			"series":   StringDataSchema("trendline: name of the series to fit"),
 			"method":   method,
-			"x":        NumberDataSchema("callout: x position, in category index or axis units"),
-			"y":        NumberDataSchema("callout: y position, in value-axis units"),
+			"x":        NumberDataSchema("callout / marker: x position, in category index (or category name) or axis units"),
+			"from":     &DataSchema{Description: "reference_band: the band's start: value-axis units on axis \"y\", a category name or 0-based index on axis \"x\""},
+			"to":       &DataSchema{Description: "reference_band: the band's end (inclusive on axis \"x\")"},
+			"y":        NumberDataSchema("callout / marker: y position, in value-axis units"),
 			"text":     StringDataSchema("callout: the callout body text; wraps when wider than 45% of the plot"),
 			"emphasis": BooleanDataSchema("callout: set the text bold at the subtitle size, for the chart's stated conclusion"),
 		},
 		[]string{"kind"},
 	)
 	return ArrayDataSchema(
-		"Chart annotations: reference lines, fitted trendlines, and positioned callouts",
+		"Chart annotations: reference lines, shaded reference bands, fitted trendlines, positioned callouts, and point markers",
 		item, 0)
 }
 
@@ -253,9 +257,11 @@ func (d *AreaChartDiagram) DataSchema() *DataSchema {
 
 // DataSchema returns the JSON Schema for stacked_bar_chart data.
 func (d *StackedBarChartDiagram) DataSchema() *DataSchema {
+	fields := barFamilyFields()
+	fields["normalize"] = EnumDataSchema("\"percent\" draws a 100% stack: each category's segments become their share of that category's total (axis 0-100%, labels in %), the form for a mix that changes over time. Values must be >= 0. Omitted, the stack shows absolute values.", "percent")
 	return ObjectDataSchema(
 		"Stacked bar chart data with categories and series.",
-		barFamilyFields(),
+		fields,
 		[]string{"categories", "series"},
 	)
 }

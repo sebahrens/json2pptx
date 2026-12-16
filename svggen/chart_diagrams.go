@@ -164,6 +164,12 @@ func drawBarVariant(builder *SVGBuilder, req *RequestEnvelope, v barVariant) err
 			return err
 		}
 	}
+	percentStack := false
+	if v.stacked {
+		if percentStack, err = normalizeStackToPercent(req.Data, &chartData); err != nil {
+			return err
+		}
+	}
 	if err := sortBarCategories(req, &chartData, v.sortAscending); err != nil {
 		return err
 	}
@@ -192,6 +198,9 @@ func drawBarVariant(builder *SVGBuilder, req *RequestEnvelope, v barVariant) err
 	}
 
 	applyCartesianRequest(&config.ChartConfig, req, builder, chartData)
+	if percentStack && config.ValueFormat == "%.0f" && config.ValueFormatSpec == nil {
+		config.ValueFormat = "%.0f%%"
+	}
 
 	chart := NewBarChart(builder, config)
 	if err := chart.Draw(chartData); err != nil {
@@ -831,7 +840,11 @@ func extractChartColorsForRequest(req *RequestEnvelope, builder *SVGBuilder) []C
 	if len(req.Style.ThemeColors) > 0 {
 		palette = NewPaletteFromThemeColorsRaw(req.Style.ThemeColors)
 	}
-	return extractChartColorsWithTheme(req.Data, palette, req.Style.ThemeColors)
+	if colors := extractChartColorsWithTheme(req.Data, palette, req.Style.ThemeColors); colors != nil {
+		return colors
+	}
+	seriesList, _ := toSeriesSlice(req.Data["series"])
+	return deckSeriesColors(req.Style, builder.StyleGuide(), len(seriesList))
 }
 
 func extractChartColorsWithTheme(data map[string]any, palette *Palette, theme []ThemeColorInput) []Color {
@@ -1069,6 +1082,16 @@ func extractAnnotations(data map[string]any) []Annotation {
 		if y, ok := toFloat64(m["y"]); ok {
 			ann.Y = y
 		}
+		if v, ok := toFloat64(m["from"]); ok {
+			ann.From = v
+		} else if name, ok := m["from"].(string); ok {
+			ann.FromCategory = name
+		}
+		if v, ok := toFloat64(m["to"]); ok {
+			ann.To = v
+		} else if name, ok := m["to"].(string); ok {
+			ann.ToCategory = name
+		}
 		opt(m, "text", &ann.Text)
 		if emphasis, ok := m["emphasis"].(bool); ok {
 			ann.Emphasis = emphasis
@@ -1088,7 +1111,23 @@ func extractAnnotations(data map[string]any) []Annotation {
 func resolveCalloutCategories(annotations []Annotation, categories []string) error {
 	for i := range annotations {
 		ann := &annotations[i]
-		if ann.Kind != AnnotationCallout || ann.XCategory == "" {
+		if ann.Kind == AnnotationReferenceBand && ann.Axis == "x" {
+			for key, name := range map[string]string{"from": ann.FromCategory, "to": ann.ToCategory} {
+				if name == "" {
+					continue
+				}
+				if _, ok := bandCategoryIndex(name, 0, categories); !ok {
+					return &ValidationError{
+						Field:   fmt.Sprintf("data.annotations[%d].%s", i, key),
+						Code:    ErrCodeInvalidValue,
+						Message: fmt.Sprintf("reference_band %s %q matches no category; use a category name as listed in data.categories or its 0-based index", key, name),
+						Value:   name,
+					}
+				}
+			}
+			continue
+		}
+		if (ann.Kind != AnnotationCallout && ann.Kind != AnnotationMarker) || ann.XCategory == "" {
 			continue
 		}
 		idx := -1
@@ -1110,7 +1149,7 @@ func resolveCalloutCategories(annotations []Annotation, categories []string) err
 			return &ValidationError{
 				Field:   fmt.Sprintf("data.annotations[%d].x", i),
 				Code:    ErrCodeInvalidValue,
-				Message: fmt.Sprintf("callout x %q matches no category; use a category name as listed in data.categories or its 0-based index", ann.XCategory),
+				Message: fmt.Sprintf("%s x %q matches no category; use a category name as listed in data.categories or its 0-based index", ann.Kind, ann.XCategory),
 				Value:   ann.XCategory,
 			}
 		}

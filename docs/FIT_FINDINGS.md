@@ -4738,11 +4738,11 @@ Percent formatting had to guess whether the values are fractions or percentage p
 
 ### `chart.scatter_label_skipped`
 
-Scatter-plot point labels were skipped because they would overlap.
+Scatter / bubble point labels did not fit beside their points.
 
 - **Severity:** info
-- **When emitted:** svggen layout pass omits scatter point labels to avoid overlap.
-- **Action:** Accept the omission, or remove duplicates so fewer labels collide.
+- **When emitted:** svggen's label pass found no spot (leader lines included) for some point labels. Up to 12 such labels are numbered on their points and listed in a key in a free corner of the plot (the message says "numbered ... listed in a key"); only labels the key cannot carry are reported as skipped.
+- **Action:** Accept the key, or shorten the labels, label fewer points or give the chart more room.
 
 ### `chart.wide_range_linear`
 
