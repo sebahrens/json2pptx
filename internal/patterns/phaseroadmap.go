@@ -1139,7 +1139,7 @@ func phaseRoadmapLeadSizes(ctx ExpandContext) []float64 {
 	case typeScaleCompact:
 		return nil
 	}
-	if ctx.FitTree {
+	if ctx.FitTree && deferToFit {
 		// The body size is the start; the fit pass scales it.
 		return nil
 	}
@@ -1189,7 +1189,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	for _, r := range rows {
 		t.needPt += r.MinHeight
 	}
-	if panelIdx >= 0 && b.hasDescriptions && !ctx.FitTree {
+	if panelIdx >= 0 && b.hasDescriptions && (!ctx.FitTree || !deferToFit) {
 		// Under FitTree the boxes stay content-sized and the fit pass scales
 		// them with the type, up to its panel-fill floor.
 		// The panels are the one elastic row: the grid grows them toward

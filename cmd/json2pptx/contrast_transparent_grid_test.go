@@ -48,6 +48,7 @@ func TestParagraphFormContrastIgnoresUnusedOuterColor(t *testing.T) {
 }
 
 func TestTransparentGridContrastPreflightUsesEffectiveBackground(t *testing.T) {
+	t.Setenv("JSON2PPTX_FITTREE", "0") // the subject is contrast at the authored text sizes, not the fit pass
 	theme := []types.ThemeColor{
 		{Name: "dk1", RGB: "#000000"},
 		{Name: "lt1", RGB: "#FFFFFF"},
@@ -188,6 +189,7 @@ func TestTransparentGridPreflightAppliesLayoutLumModAfterThemeOverride(t *testin
 }
 
 func TestRunPresentationTransparentGridContrastMatchesPreflight(t *testing.T) {
+	t.Setenv("JSON2PPTX_FITTREE", "0") // the subject is contrast at the authored text sizes, not the fit pass
 	for _, tc := range []struct{ name, background, textColor string }{
 		{"light", "#FFFFFF", "#EEEEEE"},
 		{"dark", "#000000", "#1A1A1A"},

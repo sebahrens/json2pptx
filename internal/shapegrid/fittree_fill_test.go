@@ -22,30 +22,24 @@ func openRow(n int) Row {
 	return Row{MaxHeight: 110, Cells: cells}
 }
 
-// A short strip fills the zone by growing its rows (geometry) as well as its
-// type, and its text hangs where the block is centred in the grown row: the
-// rule that replaces grownLoneRow (fitdesign.md, section 3).
-func TestFitTreeShortStripFillsTheZoneAndCentresItsText(t *testing.T) {
+// A short strip fills the frame by larger type, not by padding: its figures
+// and captions scale, and the tile stays as tall as its text needs (fillZone
+// is off, fitPadsGeometry). The block hangs from the body line at its content
+// height instead of becoming tall empty tiles.
+func TestFitTreeShortStripGrowsTypeNotPadding(t *testing.T) {
 	g := fitGrid([]float64{33.3, 33.3, 33.4}, openRow(3))
 	root := buildTree(t, g, nil)
 	res := fitAndCheck(t, root)
-	if !res.Accepted {
-		t.Fatalf("not fitted: %+v", res)
+	if !res.Accepted || res.Scale <= 1 {
+		t.Fatalf("type not scaled: %+v", res)
 	}
 	zone := float64(fitZone().CY)
-	if res.Fill < 0.75 {
-		t.Errorf("strip fills %.2f of the zone, want at least 0.75", res.Fill)
-	}
 	c := root.Res.Cells[0]
-	if float64(c.Bounds.CY)/zone < 0.7 {
-		t.Errorf("tile is %.2f of the zone tall, want the row grown", float64(c.Bounds.CY)/zone)
+	if tall := float64(c.Bounds.CY) / zone; tall > 0.5 {
+		t.Errorf("tile is %.2f of the zone tall: the row was padded, want content-sized", tall)
 	}
-	tb, err := ResolveTextInput(c.ShapeSpec.Text)
-	if err != nil || tb == nil {
-		t.Fatal(err)
-	}
-	if tb.Insets[1] < PtToEMU(20) {
-		t.Errorf("text top inset %d EMU: the block hangs at the top of a tall tile", tb.Insets[1])
+	if sizes := sizesOfTree(root); sizes[0] <= 44 {
+		t.Errorf("sizes %v: want the figure scaled above its 44pt start", sizes)
 	}
 }
 

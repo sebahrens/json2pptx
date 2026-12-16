@@ -15,6 +15,7 @@ import (
 )
 
 func TestCompiledGridContrastPreflightMatchesGeneration(t *testing.T) {
+	t.Setenv("JSON2PPTX_FITTREE", "0") // the subject is contrast at the authored text sizes, not the fit pass
 	theme := []types.ThemeColor{
 		{Name: "dk1", RGB: "#000000"},
 		{Name: "dk2", RGB: "#1B2A4A"},

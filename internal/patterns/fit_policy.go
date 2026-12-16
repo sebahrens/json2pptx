@@ -50,7 +50,7 @@ var peerPinnedPatterns = map[string]bool{
 // author asked for (overrides.type_scale or meta.type_scale) stays; with
 // FitTree off nothing changes.
 func ReleasePeerPins(ctx ExpandContext, name string, grid *jsonschema.ShapeGridInput) {
-	if !ctx.FitTree || ctx.TypeScale == "compact" || !peerPinnedPatterns[name] {
+	if !ctx.FitTree || !deferToFit || ctx.TypeScale == "compact" || !peerPinnedPatterns[name] {
 		return
 	}
 	releasePeerPins(grid, 0)
@@ -153,3 +153,10 @@ func pinTextSizes(text json.RawMessage, authored []float64) json.RawMessage {
 	}
 	return out
 }
+
+// deferToFit says patterns leave their own growth steps (and release their
+// peer pins) to the fit pass. It is false: a pattern keeps the sizes it chose,
+// the pass scales only what is left over, and a slide the pass declines or
+// would not improve falls back to the per-grid mechanisms, which need the
+// pattern's own steps to have been taken (go-slide-creator-3871a).
+var deferToFit = false

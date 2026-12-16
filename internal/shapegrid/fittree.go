@@ -7,12 +7,14 @@ import (
 )
 
 // FitTreeEnvVar is the internal switch of the post-layout fit pass, read for
-// every slide-block grid in generation and in preflight alike. It is
-// undocumented on purpose (go-slide-creator-3871a).
+// every slide-block grid in generation and in preflight alike. The pass is on
+// by default (owner decision 2026-12-16, go-slide-creator-3871a); setting the
+// variable to "0" turns it off, to compare with the per-grid mechanisms. It is
+// undocumented on purpose.
 const FitTreeEnvVar = "JSON2PPTX_FITTREE"
 
 // FitTreeOn reports whether slide-block grids are fitted by FitTree.
-func FitTreeOn() bool { return os.Getenv(FitTreeEnvVar) == "1" }
+func FitTreeOn() bool { return os.Getenv(FitTreeEnvVar) != "0" }
 
 // FitPolicy says how much of the post-layout fit pass (FitTree) may touch a
 // grid. The zero value means "unset" and is treated as FitFull for a slide's

@@ -12,8 +12,7 @@ import (
 
 // FitTreeEnvVar is the internal switch that forces the post-layout fit pass
 // (shapegrid.FitTree) on for every slide-block grid, in generation and in
-// preflight alike. It is undocumented on purpose: until the pass is the
-// default, lanes and tests set it to measure (go-slide-creator-3871a).
+// preflight alike; "0" turns it off. The pass is on by default (go-slide-creator-3871a).
 const FitTreeEnvVar = shapegrid.FitTreeEnvVar
 
 // FitTreeForced reports whether slide-block grids are fitted by the fit pass.
@@ -67,18 +66,43 @@ func SetFitTreeForTest(fn func(*shapegrid.FitNode, shapegrid.FitParams) (shapegr
 // FitTree on it, and registers the fitted nested results so that a walker
 // descending into a sub-grid cell through ResolveGridForStructural reads the
 // fitted grid instead of resolving it afresh. peers is the scope the root's
-// nested grids share (the root result's SubGridPeers).
-func FitStructural(grid *jsonschema.ShapeGridInput, sgGrid *shapegrid.Grid, result *shapegrid.ResolveResult, peers *shapegrid.PeerScope, slideWidth, slideHeight int64) {
+// nested grids share (the root result's SubGridPeers). It reports whether the
+// pass fitted the tree; when it did not, nothing is registered and the caller
+// resolves the grid as the per-grid mechanisms leave it.
+func FitStructural(grid *jsonschema.ShapeGridInput, sgGrid *shapegrid.Grid, result *shapegrid.ResolveResult, peers *shapegrid.PeerScope, slideWidth, slideHeight int64) bool {
 	if grid == nil || sgGrid == nil || result == nil {
-		return
+		return false
 	}
 	root := &shapegrid.FitNode{Grid: sgGrid, Res: result}
 	var kids []fittedKid
 	buildStructuralKids(grid, root, peers, slideWidth, slideHeight, 0, &kids)
-	RunFitTree(root, sgGrid.Bounds)
+	if !RunFitTree(root, sgGrid.Bounds).Accepted {
+		return false
+	}
+	// The pass owns the slide only where it beats the per-grid mechanisms.
+	if !shapegrid.FitBeatsLegacy(root, legacyStructuralTree(grid, sgGrid, slideWidth, slideHeight), sgGrid.Bounds.CY) {
+		return false
+	}
 	for _, k := range kids {
 		k.register()
 	}
+	return true
+}
+
+// legacyStructuralTree is the tree of grid resolved with the fit pass off, as
+// generation falls back to it; nil when it does not resolve.
+func legacyStructuralTree(grid *jsonschema.ShapeGridInput, sgGrid *shapegrid.Grid, slideWidth, slideHeight int64) *shapegrid.FitNode {
+	g := *sgGrid
+	g.FitTree = false
+	res, err := shapegrid.Resolve(&g, pptx.NewShapeIDAllocator(nil))
+	if err != nil || res == nil {
+		return nil
+	}
+	res.SubGridPeers = shapegrid.MergePeerScopes(g.Peers, NestedPeerScope(grid, res.Cells, slideWidth, slideHeight))
+	root := &shapegrid.FitNode{Grid: &g, Res: res}
+	var kids []fittedKid
+	buildStructuralKids(grid, root, res.SubGridPeers, slideWidth, slideHeight, 0, &kids)
+	return root
 }
 
 // fittedKid is a nested grid of the structural tree and where it sits.
@@ -111,7 +135,7 @@ func buildStructuralKids(grid *jsonschema.ShapeGridInput, node *shapegrid.FitNod
 			continue
 		}
 		b := SubGridBounds(rc.Bounds)
-		sg, res := resolveStructural(src.Grid, &b, nil, sw, sh, peers)
+		sg, res := resolveStructural(src.Grid, &b, nil, sw, sh, FitTreeForced(), peers)
 		if res == nil {
 			continue
 		}
