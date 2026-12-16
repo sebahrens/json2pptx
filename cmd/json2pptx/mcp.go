@@ -58,7 +58,6 @@ Per-slide "shape_grid" (XOR pattern) places preset shapes in a grid.
 Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
 Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span".
 Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" (stretch default|top|center|bottom|auto), "links" (connectors).
-Shape options: "fill" (color or {color,alpha}), "line" ({color,width,dash}), "text" (string or {content,size,bold,italic,align,color,font}), "rotation".
 
 Optional top-level fields: output_filename, accent_strategy, "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
 

@@ -1008,8 +1008,8 @@ func kindDescriptions() string {
 
 // hoistUniversalStrings states the plain string fields every kind carries
 // (id, notes, sticker) once on the slide union instead of once per kind. A
-// name is hoisted only when each variant that lists it gives the bare
-// {"type":"string"} shape and every kind lists it, so the embedded schema
+// name is hoisted only when every kind lists it as a string (a variant that
+// narrows it, e.g. with maxLength, keeps that narrowing), so the embedded schema
 // accepts and rejects exactly what it did before; it costs the embedded
 // schema about 4 KB less than sixty copies.
 func hoistUniversalStrings(slide, defs map[string]any) {
@@ -1017,14 +1017,14 @@ func hoistUniversalStrings(slide, defs map[string]any) {
 	if properties == nil {
 		return
 	}
-	for _, name := range []string{"id", "notes", "sticker"} {
+	for _, name := range []string{"id", "notes", "sticker", "source"} {
 		var sites []map[string]any
 		ok := true
 		for _, kind := range AllSlideKinds() {
 			variant, _ := defs[kindDefName(kind)].(map[string]any)
 			variantProps, _ := variant["properties"].(map[string]any)
 			prop, _ := variantProps[name].(map[string]any)
-			if len(prop) != 1 || prop["type"] != "string" {
+			if prop["type"] != "string" {
 				ok = false
 				break
 			}
@@ -1034,7 +1034,11 @@ func hoistUniversalStrings(slide, defs map[string]any) {
 			continue
 		}
 		for _, variantProps := range sites {
-			delete(variantProps, name)
+			// A variant that narrows the string (maxLength) keeps its own
+			// property; both apply, so the narrowing still holds.
+			if prop, _ := variantProps[name].(map[string]any); len(prop) == 1 {
+				delete(variantProps, name)
+			}
 		}
 		properties[name] = map[string]any{"type": "string"}
 	}
