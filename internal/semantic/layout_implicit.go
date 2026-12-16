@@ -768,7 +768,7 @@ func BindNamedLayouts(result *CompileResult, input *deckinput.PresentationInput,
 		}
 		dropDeclinedLayoutRoutes(result, path)
 		sl.LayoutID = lm.ID
-		if !coverFamily(si.Kind) && template.IsTrueBlankLayout(lm) {
+		if !coverFamily(si.Kind) && (template.IsTrueBlankLayout(lm) || headlineOnBodyLayout(lm, sl)) {
 			// A page of artwork with no placeholders: the title is the canvas
 			// headline text box and the kind draws below it (go-slide-creator-5qkqm).
 			sl.Headline = si.Title
@@ -1090,11 +1090,20 @@ func hostableLayout(lm *types.LayoutMetadata, analysis *types.TemplateAnalysis, 
 		// the slide's safe area (go-slide-creator-5qkqm).
 		return true, ""
 	}
-	if s.title == 0 && len(s.bodies)+s.badges > 0 && !slideHasTitle(sl) {
-		// A slide with no title does not need a title placeholder.
+	if s.title == 0 && len(s.bodies)+s.badges > 0 && (!slideHasTitle(sl) || drawnSlide(sl)) {
+		// A slide with no title does not need a title placeholder, and a
+		// titled drawn slide carries its title as a headline text box
+		// (go-slide-creator-i2z5m).
 		s.title = 1
 	}
 	return drawableShape(lm, analysis, s)
+}
+
+// headlineOnBodyLayout reports a drawn slide bound to a layout that has body
+// placeholders but no title placeholder: its title is drawn as a headline text
+// box above the exhibit, which is placed below it (go-slide-creator-i2z5m).
+func headlineOnBodyLayout(lm *types.LayoutMetadata, sl *deckinput.SlideInput) bool {
+	return titlePlaceholder(lm) == nil && drawnSlide(sl) && len(shapeOf(lm).bodies) > 0
 }
 
 // slideHasTitle reports a compiled slide that carries a title.

@@ -306,7 +306,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 	// The slide renders in its layout's theme: a layout on a second master
 	// resolves colours and fonts through that master's theme (go-slide-creator-m6wue).
 	diagCtx = diagCtx.forLayout(layouts, slide.LayoutID, metadata)
-	if strings.TrimSpace(slide.Headline) != "" && isBlankCanvasLayout(slide.LayoutID, layouts) {
+	if strings.TrimSpace(slide.Headline) != "" && headlineLayout(slide.LayoutID, layouts) {
 		headlineXML, headlineErr := generateCanvasHeadline(slide.Headline, canvasHeadlineBounds(slideWidth, slideHeight), diagCtx)
 		if headlineErr != nil {
 			return generator.SlideSpec{}, nil, nil, cliSlideErrorAt(slidepath.SlideField(i, "headline"), "slide %d: headline: %w", i+1, headlineErr)

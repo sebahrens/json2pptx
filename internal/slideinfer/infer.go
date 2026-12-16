@@ -952,6 +952,29 @@ func IsBlankCanvasLayout(layoutID string, layouts []types.LayoutMetadata) bool {
 	return false
 }
 
+// HeadlineLayout reports whether a slide on layoutID draws its title as a
+// headline text box: a true blank canvas, or a layout that has body
+// placeholders but no title placeholder of its own (go-slide-creator-i2z5m).
+func HeadlineLayout(layoutID string, layouts []types.LayoutMetadata) bool {
+	if IsBlankCanvasLayout(layoutID, layouts) {
+		return true
+	}
+	l := FindLayoutByID(layouts, CanonicalGridLayoutID(layoutID, layouts))
+	if l == nil {
+		return false
+	}
+	body := false
+	for _, ph := range l.Placeholders {
+		if ph.Type == types.PlaceholderTitle || ph.Role == types.PlaceholderRoleTitle {
+			return false
+		}
+		if ph.Type == types.PlaceholderBody || ph.Type == types.PlaceholderContent {
+			body = true
+		}
+	}
+	return body
+}
+
 // IsHeadlinePlaceholderID reports whether the placeholder ID names a
 // title-class slot for the headline word-count budget. Subtitles are
 // excluded — taglines have different length expectations.

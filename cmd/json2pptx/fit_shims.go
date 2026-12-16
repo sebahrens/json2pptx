@@ -14,6 +14,7 @@ var (
 	findLayoutByID                         = slideinfer.FindLayoutByID
 	canonicalGridLayoutID                  = slideinfer.CanonicalGridLayoutID
 	isBlankCanvasLayout                    = slideinfer.IsBlankCanvasLayout
+	headlineLayout                         = slideinfer.HeadlineLayout
 	gridCellIcons                          = gridcells.Icons
 	pointerDescend                         = slidepath.PointerDescend
 	unescapeJSONPointerToken               = slidepath.UnescapeJSONPointerToken

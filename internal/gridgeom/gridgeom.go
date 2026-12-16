@@ -870,7 +870,7 @@ func PickBlankLayout(blank, blankTitle *types.LayoutMetadata, slideWidth, slideH
 }
 
 func reserveCanvasHeadline(g GridGeometry, slide deckinput.SlideInput, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) GridGeometry {
-	if strings.TrimSpace(slide.Headline) == "" || !slideinfer.IsBlankCanvasLayout(slide.LayoutID, layouts) {
+	if strings.TrimSpace(slide.Headline) == "" || !slideinfer.HeadlineLayout(slide.LayoutID, layouts) {
 		return g
 	}
 	b := CanvasHeadlineBounds(slideWidth, slideHeight)
