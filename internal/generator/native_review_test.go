@@ -53,6 +53,10 @@ func TestNativeStickerClearsTitleAndTracker(t *testing.T) {
 	if trackerBox.Offset.Y < tag.Offset.Y+tag.Extent.CY && trackerBox.Offset.Y+trackerBox.Extent.CY > tag.Offset.Y && trackerBox.Offset.X+trackerBox.Extent.CX > tag.Offset.X {
 		t.Fatal("sticker overlaps tracker")
 	}
+	// Chrome labels stay at or above 10pt (go-slide-creator-7fn58).
+	if sz := shapes[len(shapes)-1].TextBody.Paragraphs[0].Runs[0].RunProperties.FontSize; sz != "1000" {
+		t.Fatalf("sticker size = %q, want 1000 (10pt)", sz)
+	}
 	if err := ctx.placeSticker(slide, strings.Repeat("x", 21), ""); err == nil {
 		t.Fatal("oversized sticker accepted")
 	}

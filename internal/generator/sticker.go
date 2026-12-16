@@ -14,6 +14,9 @@ import (
 // failing the deck (go-slide-creator-8vuc3).
 var errStickerNoFit = errors.New("sticker does not fit above the title in the template safe area")
 
+// stickerPt is the sticker type size: chrome labels stay at or above 10pt.
+const stickerPt = 10
+
 // placeSticker uses a separate top-right chrome band. Tracker text is kept to
 // its left, and neither rectangle intrudes into the title placeholder.
 func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID string) error {
@@ -36,9 +39,9 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 		return fmt.Errorf("sticker requires a title placeholder with resolved bounds")
 	}
 	title := (*shapes)[titleIndex].ShapeProperties.Transform
-	const h int64 = 14 * types.EMUPerPoint
+	const h int64 = 16 * types.EMUPerPoint
 	const gap int64 = 4 * types.EMUPerPoint
-	width, err := textfit.MeasureStyledLineWidth(label, ctx.themeForLayout(layoutID).bodyFont, 9, true)
+	width, err := textfit.MeasureStyledLineWidth(label, ctx.themeForLayout(layoutID).bodyFont, stickerPt, true)
 	if err != nil {
 		return fmt.Errorf("measure sticker: %w", err)
 	}
@@ -57,7 +60,7 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 	}
 	// Nothing is moved until the sticker is known to fit, so a dropped sticker
 	// leaves the title where the layout put it.
-	if title.Extent.CY-reserve < 14*types.EMUPerPoint || x < title.Offset.X {
+	if title.Extent.CY-reserve < h || x < title.Offset.X {
 		return errStickerNoFit
 	}
 	title.Offset.Y += reserve
@@ -83,7 +86,7 @@ func (ctx *singlePassContext) placeSticker(slide *slideXML, label, layoutID stri
 	shape.ShapeProperties.Transform = &transformXML{Offset: offsetXML{X: x, Y: y}, Extent: extentXML{CX: width, CY: h}}
 	zero := int64(0)
 
-	run := runXML{Text: label, RunProperties: &runPropertiesXML{FontSize: "900", Bold: "1", Inner: `<a:solidFill>` + color + `</a:solidFill><a:latin typeface="+mn-lt"/>`}}
+	run := runXML{Text: label, RunProperties: &runPropertiesXML{FontSize: "1000", Bold: "1", Inner: `<a:solidFill>` + color + `</a:solidFill><a:latin typeface="+mn-lt"/>`}}
 	para := paragraphXML{Properties: &paragraphPropertiesXML{Algn: "r", Inner: `<a:buNone/>`}, Runs: []runXML{run}}
 	shape.TextBody = &textBodyXML{BodyProperties: &bodyPropertiesXML{Wrap: "none", Anchor: "ctr", TIns: &zero, BIns: &zero}, Paragraphs: []paragraphXML{para}}
 

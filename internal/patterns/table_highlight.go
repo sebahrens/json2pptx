@@ -1446,6 +1446,9 @@ func thLegendKinds(v *TableHighlightValues) []string {
 	return kinds
 }
 
+// thLegendLabelInsetPt is the gap between a legend swatch and its label.
+const thLegendLabelInsetPt = 4.0
+
 // thLegendCell builds the legend row: a nested grid of [symbol, label] pairs
 // for high / mid / low, spanning the whole table width.
 func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbolInk string, ragColors map[string]string, span int, slim bool) *jsonschema.GridCellInput {
@@ -1478,6 +1481,7 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 		}
 		labels = []string{labels[0], mostly, labels[1], slightly, labels[2]}
 	}
+	noInset := 0.0
 	labelPct := thLegendLabelPct
 	if n := float64(len(samples)); n*(thLegendSwatchPct+labelPct) > 100 {
 		labelPct = 100/n - thLegendSwatchPct
@@ -1492,8 +1496,14 @@ func thLegendCell(ctx ExpandContext, v *TableHighlightValues, kind string, symbo
 			Paragraphs:    []textPara{{Content: labels[i], Size: scaleBodyPt, Color: "dk1", Align: "l"}},
 			Align:         "l",
 			VerticalAlign: "ctr",
-			InsetTop:      optPt(padPt),
-			InsetBottom:   optPt(padPt),
+			// A legend label sits beside its swatch and needs no cell margin:
+			// the default 14pt left and right insets left a five-ball legend
+			// label under 85pt, so "Partially meets" autofit to ~11pt
+			// (go-slide-creator-7fn58).
+			InsetLeft:   optPt(thLegendLabelInsetPt),
+			InsetRight:  &noInset,
+			InsetTop:    optPt(padPt),
+			InsetBottom: optPt(padPt),
 		}.json()
 		cells = append(cells, &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: textJSON}})
 		cols = append(cols, thLegendSwatchPct, labelPct)

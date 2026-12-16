@@ -8,7 +8,7 @@ import (
 )
 
 // go-slide-creator-87eu0: header_background alone is additive — the table
-// keeps the engine-default type (12pt rows, 11pt header), horizontal rules
+// keeps the engine-default type (12pt rows and header), horizontal rules
 // only and no zebra; only the header fill and header text colour change.
 func TestDefaultTableStyling_HeaderBackgroundIsAdditive(t *testing.T) {
 	table := qbrTable()
@@ -43,8 +43,8 @@ func TestDefaultTableStyling_HeaderBackgroundIsAdditive(t *testing.T) {
 		if !strings.Contains(c, `<a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:tcPr>`) {
 			t.Errorf("header cell %d missing accent1 fill", i)
 		}
-		if !strings.Contains(c, `sz="1100" b="1"`) {
-			t.Errorf("header cell %d not 11pt bold", i)
+		if !strings.Contains(c, `sz="1200" b="1"`) {
+			t.Errorf("header cell %d not 12pt bold", i)
 		}
 		if !strings.Contains(c, `<a:schemeClr val="lt1"/>`) {
 			t.Errorf("header cell %d text should flip to lt1 on accent1", i)

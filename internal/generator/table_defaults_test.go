@@ -55,8 +55,8 @@ func TestDefaultTableStyling_QBR(t *testing.T) {
 		if !strings.Contains(c, `<a:schemeClr val="accent1"/></a:solidFill></a:tcPr>`) {
 			t.Errorf("header cell %d should carry the accent fill: %s", i, c)
 		}
-		if !strings.Contains(c, `sz="1100" b="1"`) {
-			t.Errorf("header cell %d not 11pt bold", i)
+		if !strings.Contains(c, `sz="1200" b="1"`) {
+			t.Errorf("header cell %d not 12pt bold", i)
 		}
 		if !strings.Contains(c, `<a:lnB w="12700" cap="flat" cmpd="sng"><a:solidFill><a:schemeClr val="tx1"/>`) {
 			t.Errorf("header cell %d missing the 1pt rule under it", i)

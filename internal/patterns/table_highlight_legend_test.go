@@ -160,3 +160,35 @@ func expandTableHighlightForTest(t *testing.T, scales []string) *jsonschema.Shap
 	}
 	return grid
 }
+
+// A legend label sits beside its swatch: the default 14pt left and right cell
+// insets left a five-ball legend label under 85pt, so "Partially meets" autofit
+// below 12pt (go-slide-creator-7fn58).
+func TestLegendLabelsCarryNoCellMargin(t *testing.T) {
+	grid := expandTableHighlightForTest(t, []string{"harvey"})
+	checked := 0
+	for _, row := range grid.Rows {
+		if len(row.Cells) != 1 || row.Cells[0].Grid == nil {
+			continue
+		}
+		for _, c := range row.Cells[0].Grid.Rows[0].Cells {
+			if c.Shape == nil || len(c.Shape.Text) == 0 {
+				continue
+			}
+			var txt struct {
+				InsetLeft  *float64 `json:"inset_left"`
+				InsetRight *float64 `json:"inset_right"`
+			}
+			if err := json.Unmarshal(c.Shape.Text, &txt); err != nil {
+				t.Fatal(err)
+			}
+			if txt.InsetLeft == nil || txt.InsetRight == nil || *txt.InsetLeft+*txt.InsetRight > 6 {
+				t.Errorf("legend label insets = %v / %v, want an explicit small margin", txt.InsetLeft, txt.InsetRight)
+			}
+			checked++
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no legend labels found")
+	}
+}

@@ -188,8 +188,8 @@ func TestGenerateTableXML_DefaultHeaderUnfilledWhenOmitted(t *testing.T) {
 	if !strings.Contains(firstRow, `<a:schemeClr val="accent1"/></a:solidFill></a:tcPr>`) {
 		t.Errorf("default header should carry the accent fill: %s", firstRow)
 	}
-	if !strings.Contains(firstRow, `sz="1100" b="1"><a:solidFill><a:schemeClr val="lt1"/>`) {
-		t.Errorf("default header should be 11pt bold light type on the accent: %s", firstRow)
+	if !strings.Contains(firstRow, `sz="1200" b="1"><a:solidFill><a:schemeClr val="lt1"/>`) {
+		t.Errorf("default header should be 12pt bold light type on the accent: %s", firstRow)
 	}
 	if !strings.Contains(firstRow, `<a:lnB w="12700" cap="flat" cmpd="sng"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:lnB>`) {
 		t.Errorf("default header should sit over a 1pt rule: %s", firstRow)
@@ -1196,9 +1196,9 @@ func TestGenerateTableXML_WideTable_4Columns_UseOfFunds(t *testing.T) {
 	}
 
 	// 4 columns keep the engine-default type scale (go-slide-creator-1iiej):
-	// 12pt rows under an 11pt header, not scaled down.
-	if !strings.Contains(result.XML, `sz="1200"`) || !strings.Contains(result.XML, `sz="1100" b="1"`) {
-		t.Error("4-column default table should use unscaled 12pt rows and an 11pt header")
+	// 12pt rows under a 12pt header, not scaled down.
+	if !strings.Contains(result.XML, `sz="1200"`) || !strings.Contains(result.XML, `sz="1200" b="1"`) {
+		t.Error("4-column default table should use unscaled 12pt rows and a 12pt header")
 	}
 
 	// Should still have vert="horz" for correctness
@@ -1208,7 +1208,7 @@ func TestGenerateTableXML_WideTable_4Columns_UseOfFunds(t *testing.T) {
 }
 
 func TestGenerateTableXML_EngineDefault_ColumnScaling(t *testing.T) {
-	// go-slide-creator-1iiej: the engine default starts at 12pt rows / 11pt
+	// go-slide-creator-1iiej: the engine default starts at 12pt rows and
 	// header and is only capped at the 18pt-equivalent wide-table size
 	// (18pt * 4/numCols), never below the 10pt floor.
 	tests := []struct {
@@ -1216,9 +1216,9 @@ func TestGenerateTableXML_EngineDefault_ColumnScaling(t *testing.T) {
 		wantBody, wantHead int
 		wantScaled         bool
 	}{
-		{4, 1200, 1100, false},
-		{6, 1200, 1100, false}, // cap 1200 == 12pt: unchanged
-		{7, 1028, 1000, true},  // 1800*4/7 = 1028; header floors at 10pt
+		{4, 1200, 1200, false},
+		{6, 1200, 1200, false}, // cap 1200 == 12pt: unchanged
+		{7, 1028, 1028, true},  // 1800*4/7 = 1028; header matches the body
 		{10, 1000, 1000, true}, // floor
 	}
 	for _, tc := range tests {
@@ -1746,9 +1746,9 @@ func TestGenerateTableXML_SmallTable_NoTruncation(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	// Should use the unscaled engine-default header (11pt over 12pt rows)
-	if !strings.Contains(result.XML, `sz="1100" b="1"`) {
-		t.Error("small table should use the unscaled 11pt header")
+	// Should use the unscaled engine-default header (12pt over 12pt rows)
+	if !strings.Contains(result.XML, `sz="1200" b="1"`) {
+		t.Error("small table should use the unscaled 12pt header")
 	}
 
 	// Should NOT contain truncation text

@@ -21,12 +21,12 @@ func (ctx *singlePassContext) placeTitleEyebrow(slide *slideXML, eyebrow, layout
 	return ctx.placeTitleBand(slide, eyebrow, layoutID, fontSize, eyebrowParagraph(eyebrow, fontSize, "l"), "Eyebrow", true)
 }
 
-// Section tracker typography (go-slide-creator-r3gsw): 9pt with +8%
+// Section tracker typography (go-slide-creator-r3gsw): 10pt with +8%
 // letter-spacing in accent1, set 6pt above the title.
 const (
-	trackerFontSizeHPt = 900
-	// trackerSpacingHPt is +8% of the 9pt size, in hundredths of a point.
-	trackerSpacingHPt = 72
+	trackerFontSizeHPt = 1000
+	// trackerSpacingHPt is +8% of the 10pt size, in hundredths of a point.
+	trackerSpacingHPt = 80
 )
 
 // placeTitleTracker renders chrome.tracker's running section name in the band

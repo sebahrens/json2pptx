@@ -16,8 +16,9 @@ import (
 // is available. Appearance overrides are additive; typography is independent
 // of style selection so switching templates cannot inflate a dense table.
 
-// Engine-default type scale (go-slide-creator-1iiej): 12pt rows, 11pt header.
-// The shrink chain below never takes either under the 10pt table
+// Engine-default type scale (go-slide-creator-1iiej): 12pt rows, a header at
+// 11/12 of the body size that never reads under 12pt while the body does
+// (go-slide-creator-7fn58). The shrink chain below never takes either under the 10pt table
 // readability floor (minFontSizeForTable).
 const (
 	engineDefaultRowFontSize    = 1200
@@ -103,7 +104,8 @@ func tableStriped(config TableRenderConfig) bool {
 
 // headerFontSize is the header-row font size for a table rendered at the
 // given body size: 11/12 of the body for compact typography (never below the
-// readability floor, never above the body), 110% of the body otherwise.
+// readability floor, never above the body, and the body itself up to 12pt so a
+// 12pt table has no 11pt header), 110% of the body otherwise.
 func headerFontSize(config TableRenderConfig, bodySize int) int {
 	h := uncappedHeaderFontSize(config, bodySize)
 	if config.headerWordCap > 0 {
@@ -120,6 +122,7 @@ func uncappedHeaderFontSize(config TableRenderConfig, bodySize int) int {
 	if h < minFontSizeForTable {
 		h = minFontSizeForTable
 	}
+	h = max(h, min(bodySize, engineDefaultRowFontSize))
 	if h > bodySize {
 		h = bodySize
 	}
