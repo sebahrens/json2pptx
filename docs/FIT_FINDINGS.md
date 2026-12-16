@@ -299,6 +299,17 @@ summary with one point too many — and a finding at the slide's `takeaway`,
 `title` or `source` is never a symptom: it is about that field whatever the
 body renders as.
 
+**Caps warn, measurement refuses** (go-slide-creator-evhyx). A text length or
+item count over a kind's budget is a warning (`SEMANTIC_DENSITY`,
+`SEMANTIC_PATTERN_DEGRADED`), never a refusal: a `regions` heading over 60
+characters, a region unit, caption, text body or bullet list, a table region over
+its rows and columns, a cycle region label, and an image callout label all warn and
+render. A region the pattern behind it cannot draw at all (a KPI count outside
+2-4, a stat or KPI value past the card's schema `maxLength`, a risk level off its
+scale, a timeline under 3 milestones) is still an error, because the
+slide would not compile. Only measured overflow (`TEXT_BELOW_READABLE_MIN`,
+`text_trimmed`, `table_rows_truncated`) refuses.
+
 **Remedy.** A finding states its remedy once: the message in the fields of the
 spec, `remediation.primary` (`recommended_edit` on a render diagnostic) as an
 action and its budgets with no prose and no patch, and `next_tool_call` as the
@@ -4160,7 +4171,7 @@ Says whether a slide of a layout-bindable kind rendered on a template layout or 
 
 - **Severity:** review
 - **When emitted:** the template's layout_hints bind a layout to the slide's kind (team, stat, quote, kpi_snapshot, image_case, big_statement, photo_grid, title, closing, chart_insight, table, comparison, executive_summary). raised only when the slide stays on its pattern (details.route "pattern"; details.reason says why): info, or a warning when one field short (details.drop_fields: the fields to drop). A slide a bound layout takes, with its fields folded into the slots it has, loses nothing and raises nothing. A process slide gets one only when its steps fall back to bullets (details.shape "bullets"); a slide that draws arrow steps, numbered rows, a flow diagram or a swimlane raises nothing, since the author cannot act on a note that it drew as expected. Templates that bind no kind emit it for process only.
-- **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override. A pattern-drawn slide that names a template layout with a title and a wide content zone sits on it (the pattern fills the zone, unfilled body placeholders are not emitted); a layout with a picture, chart or table placeholder, or a narrow zone, is refused with a warning naming layouts that fit (details.fits).
+- **Action:** To use the layout, bring the slide within it: its member / kpi / item count, a field it has a slot for, text within the slot's max_chars. To keep the pattern on a slide a layout would take, set the slide's pattern or layout override. A pattern-drawn slide that names a template layout with a title sits on it whatever the size of its content zone (the pattern fills the zone, unfilled body placeholders are not emitted; a zone under 55% x 30% of the slide is a warning that gives its measured size, and text that cannot reach the readable floor there is refused by measurement); a layout with a picture, chart or table placeholder is refused with a warning naming layouts that fit (details.fits). A layout the author named (`layout` or meta.layout_map) is never refused over its title: the title wraps or shrinks, and an info at `/slides/N/title` says it does not fit the layout's title frame.
 
 ### `SEMANTIC_PATTERN_NOT_AVAILABLE`
 
@@ -4740,11 +4751,11 @@ Percent formatting had to guess whether the values are fractions or percentage p
 
 ### `chart.scatter_label_skipped`
 
-Scatter / bubble point labels did not fit beside their points.
+Scatter-plot point labels were skipped because they would overlap.
 
 - **Severity:** info
-- **When emitted:** svggen's label pass found no spot (leader lines included) for some point labels. Up to 12 such labels are numbered on their points and listed in a key in a free corner of the plot (the message says "numbered ... listed in a key"); only labels the key cannot carry are reported as skipped.
-- **Action:** Accept the key, or shorten the labels, label fewer points or give the chart more room.
+- **When emitted:** svggen layout pass omits scatter point labels to avoid overlap.
+- **Action:** Accept the omission, or remove duplicates so fewer labels collide.
 
 ### `chart.wide_range_linear`
 

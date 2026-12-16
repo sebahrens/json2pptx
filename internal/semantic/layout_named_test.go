@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
@@ -50,8 +51,14 @@ func TestBindNamedLayoutsDrawsOnATitleOnlyLayout(t *testing.T) {
 
 	body["layout"] = "Two Content"
 	input, result = compileOne(t, KindProcess, body)
-	if BindNamedLayouts(result, input, a) != 0 || input.Slides[0].LayoutID == "slideLayout3" {
-		t.Errorf("a layout with body placeholders took a drawn slide: %q", input.Slides[0].LayoutID)
+	// go-slide-creator-i2z5m: a named layout whose zone is only small takes the
+	// slide, with a warning that carries the measured zone.
+	if BindNamedLayouts(result, input, a) != 1 || input.Slides[0].LayoutID != "slideLayout3" {
+		t.Fatalf("a named layout with a small zone was refused: %q %+v", input.Slides[0].LayoutID, result.Diagnostics)
+	}
+	r := routeFinding(result)
+	if r == nil || r.Severity != diagnostics.SeverityWarning || !strings.Contains(r.Message, "in x ") || !strings.Contains(r.Message, "% x ") {
+		t.Errorf("want a warning naming the measured zone, got %+v", r)
 	}
 }
 

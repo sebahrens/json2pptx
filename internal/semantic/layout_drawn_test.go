@@ -75,7 +75,19 @@ func TestNamedLayoutWithABodyTakesADrawnSlide(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"Two Columns", "Sidebar", "Picture and text"} {
+	// go-slide-creator-i2z5m: a layout whose zone is merely small takes the
+	// slide the author named it for, and says how small it is.
+	for _, name := range []string{"Two Columns", "Sidebar"} {
+		result, in := drawnProcessSlide(t, name)
+		if BindNamedLayouts(result, in, a) != 1 {
+			t.Errorf("%q: a small zone refused a named layout: %+v", name, result.Diagnostics)
+			continue
+		}
+		if r := routeFinding(result); r == nil || r.Severity != diagnostics.SeverityWarning || !strings.Contains(r.Message, "in x ") {
+			t.Errorf("%q: want a warning with the measured zone, got %+v", name, r)
+		}
+	}
+	for _, name := range []string{"Picture and text"} {
 		result, in := drawnProcessSlide(t, name)
 		if BindNamedLayouts(result, in, a) != 0 {
 			t.Errorf("%q took a drawn slide it cannot hold", name)

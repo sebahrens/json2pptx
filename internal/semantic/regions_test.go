@@ -202,7 +202,6 @@ func TestValidateRegions_ChildPaths(t *testing.T) {
 		{"chart series mismatch", func(b map[string]any) {
 			region(b, 0)["chart"].(map[string]any)["data"].(map[string]any)["series"].([]any)[0].(map[string]any)["values"] = []any{1, 2}
 		}, diagnostics.CodeChartSeriesLengthMismatch, "slides[0].regions[0].chart.data.series[0].values"},
-		{"stat over budget", func(b map[string]any) { region(b, 1)["value"] = "EUR 1,186.42 million and more" }, diagnostics.CodeSemanticDensity, "slides[0].regions[1].value"},
 		{"timeline too short", func(b map[string]any) {
 			region(b, 2)["milestones"] = []any{"Design", "Pilot"}
 		}, diagnostics.CodeSemanticDensity, "slides[0].regions[2].milestones"},
@@ -425,5 +424,31 @@ func TestRegionUnknownKindNamesTheRegionKinds(t *testing.T) {
 		if d == nil || !strings.Contains(d.Message, "region kind "+want) {
 			t.Errorf("%s: no pointer at the %s region: %+v", kind, want, d)
 		}
+	}
+}
+
+// go-slide-creator-evhyx: a text budget a region exceeds is a warning and the
+// slide still compiles; the fitters answer it and only measured overflow blocks.
+func TestRegionOverBudgetTextWarnsAndCompiles(t *testing.T) {
+	cases := map[string]struct {
+		edit func(b map[string]any)
+		path string
+	}{
+		"chart unit":     {func(b map[string]any) { region(b, 0)["unit"] = "million euros" }, "slides[0].regions[0].unit"},
+		"region heading": {func(b map[string]any) { region(b, 0)["heading"] = strings.Repeat("long heading ", 6) }, "slides[0].regions[0].heading"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			body := chartStatTimeline()
+			tc.edit(body)
+			spec := regionsSpec(body)
+			d, ok := findAt(Validate(spec, StrictnessWarn), diagnostics.CodeSemanticDensity, tc.path)
+			if !ok || d.Severity != diagnostics.SeverityWarning {
+				t.Fatalf("want a SEMANTIC_DENSITY warning at %s, got %+v", tc.path, d)
+			}
+			if _, _, err := Compile(spec, CompileOptions{}); err != nil {
+				t.Fatalf("an over-budget region must still compile: %v", err)
+			}
+		})
 	}
 }

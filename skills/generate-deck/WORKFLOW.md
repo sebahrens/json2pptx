@@ -53,13 +53,13 @@ set `meta.required_layouts` and resolve `layout_coverage.missing`
 `brand_risks` (`role: template_mark`: the template's own mark, mention once). `examine_template` adds `kinds[]` per layout
 and `unreached_layouts[]`. `template.layout_labels` (look-alike layouts, sheet PNG, asked once): look, send `examine_template layout_descriptions`. Keep the entries that fit, fix the rest, set `meta.layout_map`, or store it:
 `onboard-template T --layout-map f.json` keeps the entries whose probe slide is
-clean (`stored_layout_map`); decks then need none. Slides of that kind then land there:
-`[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}, {kind: image_case, layout: "Case"}]`.
+clean (`stored_layout_map`); decks then need none. Example:
+`[{kind: photo_grid, layout: "Team 4", slots: {item_1.image: image, item_1.text: body_2}}]`.
 `slots` maps a slot of the kind (`list_slide_kinds(kinds:[k])` `layout_slots`) to a box id
 (`list_slide_kinds(kinds:["layout_page"], template)`; `layout_pages_no_boxes`: static pages); whole, or
-omitted to derive. An unknown layout, box or slot, or a box that cannot hold it, is refused. A slide the layout cannot hold keeps its pattern with a
+omitted to derive. An unknown layout, box or slot is refused. A slide the layout cannot hold keeps its pattern with a
 `SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that count.
-Fills inherit the layout's bold, alignment, size; bullets use the template glyph. Peer `regions` share body and heading size; text beside an exhibit is top-aligned. A named layout binds title/section/closing by its title frame; `plain_list`/`pillars`/process map item by item onto its text grids or icons; `team` folds role into bio without a role box.
+Fills inherit the layout's bold, alignment, size; bullets use the template glyph. Peer `regions` share body and heading size; text beside an exhibit is top-aligned. A named layout is kept whatever its title or zone size (noted; a long title wraps); it binds title/section/closing by its title frame; `plain_list`/`pillars`/process map item by item onto its text grids or icons; `team` folds role into bio without a role box.
 
 ### One slide or several: spatial planning
 

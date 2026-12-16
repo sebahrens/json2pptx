@@ -5,6 +5,41 @@ import (
 	"testing"
 )
 
+// go-slide-creator-365xi: appending 1.25 to [0.25, 0.50] flips what "auto"
+// infers, so auto must never do it silently, and a pinned input_scale must keep
+// the old meaning whatever is appended.
+func TestValueFormat_AppendedValueNeverFlipsUnitsSilently(t *testing.T) {
+	render := func(scale string, values []any) []Finding {
+		cats := []any{"A", "B", "C"}[:len(values)]
+		return mustRenderFindings(t, &RequestEnvelope{
+			Type: "bar_chart",
+			Data: map[string]any{"categories": cats, "series": []any{
+				map[string]any{"name": "Rate", "values": values},
+			}},
+			Style: StyleSpec{ShowValues: true, ValueFormat: &ValueFormatSpec{Style: "percent", InputScale: scale}},
+		}).Findings
+	}
+	before := []any{0.25, 0.5}
+	after := []any{0.25, 0.5, 1.25}
+
+	if f := findFindingByCode(render("", before), FindingPercentScaleAmbiguous); f == nil {
+		t.Fatalf("auto on fractions reported nothing")
+	}
+	f := findFindingByCode(render("", after), FindingPercentScaleAmbiguous)
+	if f == nil || f.Severity != "warning" {
+		t.Fatalf("auto after appending 1.25 must warn that the units are unresolved, got %+v", f)
+	}
+	for _, v := range [][]any{before, after} {
+		if findFindingByCode(render(InputScaleFraction, v), FindingPercentScaleAmbiguous) != nil {
+			t.Errorf("pinned fraction still ambiguous for %v", v)
+		}
+	}
+	a := NewValueFormatter(&ValueFormatSpec{Style: "percent", InputScale: InputScaleFraction}, []float64{0.25, 0.5, 1.25}, defaultValueFormat, true)
+	if got := a.Format(0.25); got != "25%" {
+		t.Errorf("pinned fraction after append: 0.25 -> %q, want 25%%", got)
+	}
+}
+
 // go-slide-creator-b7qqg.22: an explicit input_scale fixes the units of
 // percent data on the ticks, the data labels and any in-mark label alike.
 func TestValueFormatter_InputScale(t *testing.T) {
