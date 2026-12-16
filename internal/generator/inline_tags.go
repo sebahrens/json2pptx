@@ -48,12 +48,7 @@ func ParseInlineTags(text string) []TextRun {
 	}
 
 	var runs []TextRun
-	bold := 0
-	italic := 0
-	underline := 0
-	superscript := 0
-	subscript := 0
-	accent := 0
+	var st tagDepths
 	pos := 0
 
 	for pos < len(text) {
@@ -61,69 +56,29 @@ func ParseInlineTags(text string) []TextRun {
 		tagStart := strings.IndexByte(text[pos:], '<')
 		if tagStart == -1 {
 			// No more tags — emit remaining text
-			if pos < len(text) {
-				runs = appendMergedRun(runs, text[pos:], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript), accent > 0)
-			}
+			runs = st.appendRun(runs, text[pos:])
 			break
 		}
 		tagStart += pos
 
 		// Emit text before the tag
 		if tagStart > pos {
-			runs = appendMergedRun(runs, text[pos:tagStart], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript), accent > 0)
+			runs = st.appendRun(runs, text[pos:tagStart])
 		}
 
 		// Find the closing '>'
 		tagEnd := strings.IndexByte(text[tagStart:], '>')
 		if tagEnd == -1 {
 			// No closing '>' — emit rest as literal text
-			runs = appendMergedRun(runs, text[tagStart:], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript), accent > 0)
+			runs = st.appendRun(runs, text[tagStart:])
 			break
 		}
 		tagEnd += tagStart
 
 		tag := strings.ToLower(strings.TrimSpace(text[tagStart+1 : tagEnd]))
-
-		switch tag {
-		case "b":
-			bold++
-		case "/b":
-			if bold > 0 {
-				bold--
-			}
-		case "i":
-			italic++
-		case "/i":
-			if italic > 0 {
-				italic--
-			}
-		case "u":
-			underline++
-		case "/u":
-			if underline > 0 {
-				underline--
-			}
-		case "sup":
-			superscript++
-		case "/sup":
-			if superscript > 0 {
-				superscript--
-			}
-		case "accent":
-			accent++
-		case "/accent":
-			if accent > 0 {
-				accent--
-			}
-		case "sub":
-			subscript++
-		case "/sub":
-			if subscript > 0 {
-				subscript--
-			}
-		default:
+		if !st.apply(tag) {
 			// Unknown tag — preserve as literal text
-			runs = appendMergedRun(runs, text[tagStart:tagEnd+1], bold > 0, italic > 0, underline > 0, baselineFor(superscript, subscript), accent > 0)
+			runs = st.appendRun(runs, text[tagStart:tagEnd+1])
 		}
 
 		pos = tagEnd + 1
@@ -134,6 +89,46 @@ func ParseInlineTags(text string) []TextRun {
 	}
 
 	return runs
+}
+
+// tagDepths is the open nesting depth of each supported inline tag.
+type tagDepths struct {
+	bold, italic, underline, superscript, subscript, accent int
+}
+
+// apply opens or closes tag; false when it is not a supported tag.
+func (t *tagDepths) apply(tag string) bool {
+	name := strings.TrimPrefix(tag, "/")
+	var counter *int
+	switch name {
+	case "b":
+		counter = &t.bold
+	case "i":
+		counter = &t.italic
+	case "u":
+		counter = &t.underline
+	case "sup":
+		counter = &t.superscript
+	case "sub":
+		counter = &t.subscript
+	case "accent":
+		counter = &t.accent
+	default:
+		return false
+	}
+	if name != tag {
+		if *counter > 0 {
+			*counter--
+		}
+	} else {
+		*counter++
+	}
+	return true
+}
+
+// appendRun appends text in the formatting the open tags give it.
+func (t *tagDepths) appendRun(runs []TextRun, text string) []TextRun {
+	return appendMergedRun(runs, text, t.bold > 0, t.italic > 0, t.underline > 0, baselineFor(t.superscript, t.subscript), t.accent > 0)
 }
 
 // appendMergedRun appends a TextRun to the slice, merging with the last run if
