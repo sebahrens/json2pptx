@@ -127,7 +127,7 @@ func (ctx *singlePassContext) reserveSectionLine(slide *slideXML, spec SlideSpec
 			continue
 		}
 		box := *title.ShapeProperties.Transform
-		size := framedHPt(2000, ctx.slideFrameScale())
+		size := framedHPt(2400, ctx.slideFrameScale())
 		font := ctx.themeForLayout(spec.LayoutID).bodyFont
 		lines := 1
 		if m, err := textfit.MeasureRun(spec.SectionLine, font, float64(size)/100, box.Extent.CX-2*91440, 0); err == nil && m.Lines > 1 {
@@ -354,7 +354,7 @@ func (ctx *singlePassContext) bylineBelowSubtitle(shapes []shapeXML, spec SlideS
 	if anchor == nil {
 		return nil, false
 	}
-	size := framedHPt(1600, ctx.slideFrameScale())
+	size := framedHPt(1800, ctx.slideFrameScale())
 	font := ctx.themeForLayout(spec.LayoutID).bodyFont
 	box := *anchor.ShapeProperties.Transform
 	textBottom := box.Offset.Y + box.Extent.CY
