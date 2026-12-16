@@ -980,6 +980,10 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	// A table that continued on a slide of its own: findings were measured on
 	// the deck as rendered; the DeckSpec knows the slides the author wrote.
 	continued := continuationWarnings(input)
+	if len(continued) > 0 && input.ViewingMode != "read" {
+		// The spill is the point where read mode is worth knowing about (go-slide-creator-eclv2).
+		continued = append(continued, "pages continued because they did not fit at the projected readable floor; if the deck is read on screen or printed, not projected, meta.viewing_mode: \"read\" lowers the floors (body 12pt to 10pt) and may keep each page whole")
+	}
 	if len(continued) > 0 {
 		fit = remapToAuthoredSlides(fit, input)
 		input = authoredView(input)

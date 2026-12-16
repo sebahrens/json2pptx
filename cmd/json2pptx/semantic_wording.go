@@ -327,7 +327,17 @@ func readabilitySentence(d semanticDiagnostic, ir *semantic.DeckIR, rawIdx int) 
 		// A label the layout writes cannot be shortened by its author.
 		return msg + fmt.Sprintf(" — the text is %s, a label the layout writes, not copy from the spec (%s); it shrinks with the rest of the slide, so cut what the slide holds", strconv.Quote(text), control)
 	}
-	return msg + " — cut text or items on it, or split it across two slides"
+	return msg + " — cut text or items on it, or split it across two slides" + readModeHint(ir)
+}
+
+// readModeHint tells the author of a projected deck that read mode has lower
+// floors: the choice belongs to how the deck is viewed, so it is offered, not
+// applied (go-slide-creator-eclv2).
+func readModeHint(ir *semantic.DeckIR) string {
+	if ir == nil || ir.ViewingMode == "read" {
+		return ""
+	}
+	return `; if the deck is read on screen or printed, not projected, meta.viewing_mode: "read" lowers the floors (body 12pt to 10pt, captions 10pt to 7pt)`
 }
 
 // refusedText is the paragraph a readability finding measured.

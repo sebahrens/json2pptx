@@ -460,10 +460,15 @@ const (
 )
 
 func slideDenseWordBudget(viewingMode string) int {
-	if strings.EqualFold(strings.TrimSpace(viewingMode), "read") {
+	if isReadMode(viewingMode) {
 		return slideDenseMaxWordsRead
 	}
 	return slideDenseMaxWordsPresent
+}
+
+// isReadMode reports the on-screen / print viewing mode.
+func isReadMode(viewingMode string) bool {
+	return strings.EqualFold(strings.TrimSpace(viewingMode), "read")
 }
 
 // bodyTextItem reports a placeholder content item that carries body copy.
@@ -558,6 +563,9 @@ func CollectTextDensityFindings(input *deckinput.PresentationInput, layouts []ty
 			"long_bullets":       longBullets,
 			"max_lines_per_item": slideDenseMaxBulletLines,
 			"hint":               "split the slide so each carries one message with at most 6 one-to-two-line bullets, or cut the bullets that restate the title",
+		}
+		if words > wordBudget && !isReadMode(input.ViewingMode) {
+			params["hint"] = fmt.Sprintf("%v; for a deck read on screen or printed, not projected, meta.viewing_mode \"read\" raises the word budget to %d", params["hint"], slideDenseMaxWordsRead)
 		}
 		fix := &patterns.FixSuggestion{Kind: "rewrite_field", Params: params}
 		if maxBullets > SlideDenseMaxBullets && plainBulletsOnly {
