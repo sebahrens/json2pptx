@@ -1,5 +1,12 @@
 # Fit Findings
 
+## Review a wrapped divider question
+
+When a section title wraps but still fits, the informational `title_wraps`
+finding asks for visual review and carries `preserve_text: true`. Keep the
+full question. If the rendered text overflows, use a roomier layout or put
+the complete wording in the section's `question` field.
+
 ## Repair actual source loss
 
 CLI JSON error reports retain source-loss findings in the existing `fit_findings`

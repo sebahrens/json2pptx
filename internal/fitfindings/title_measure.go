@@ -475,7 +475,7 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 	})
 	if finding != nil && finding.Action == "info" && slideinfer.IsSectionSlideInput(*slide, layouts) {
 		finding.Message += ". Keep required wording verbatim when the wrap fits. If the divider needs a short title, put the full text in the section question field or choose a roomier divider layout."
-		finding.Fix = &patterns.FixSuggestion{Kind: "keep_title", Params: map[string]any{"preserve_text": true}}
+		finding.Fix = &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"preserve_text": true}}
 	}
 	return finding
 }

@@ -80,6 +80,7 @@ blockers. A changed slide invalidates its verdict; image identity
 repairs from advice.
 For `preview_only`, save with `dry_run:false` and review. Check `publishable`
 and `chart_exhibits[].edit_data` before handoff. Keep Q4-only plans in a visible insight.
+Keep required divider text when it fits.
 
 ## References, load when relevant
 
