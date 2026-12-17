@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // Common relationship type URIs used in PPTX files.
@@ -130,17 +132,7 @@ func PresentationRels() string {
 	return "ppt/_rels/presentation.xml.rels"
 }
 
-const (
-	relTypeStrictPrefix       = "http://purl.oclc.org/ooxml/officeDocument/relationships/"
-	relTypeTransitionalPrefix = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
-)
-
-// NormalizeRelType maps an ISO 29500 Strict relationship type URI
-// (purl.oclc.org) onto its Transitional spelling, so one comparison against
-// the RelType constants matches both. Other types are returned unchanged.
+// NormalizeRelType maps ISO 29500 Strict relationship type URIs to Transitional.
 func NormalizeRelType(t string) string {
-	if rest, ok := strings.CutPrefix(t, relTypeStrictPrefix); ok {
-		return relTypeTransitionalPrefix + rest
-	}
-	return t
+	return utils.NormalizeRelType(t)
 }

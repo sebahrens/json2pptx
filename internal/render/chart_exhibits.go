@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // ChartExhibit describes the PowerPoint representation on a physical slide.
@@ -70,7 +70,7 @@ func ChartExhibits(filename string, chartSlides map[int]bool) ([]ChartExhibit, e
 
 func relationshipPart(part, id, typ string, rels []partRelationship) string {
 	for _, rel := range rels {
-		if rel.ID == id && pptx.NormalizeRelType(rel.Type) == typ && !strings.EqualFold(rel.TargetMode, "External") {
+		if rel.ID == id && utils.NormalizeRelType(rel.Type) == typ && !strings.EqualFold(rel.TargetMode, "External") {
 			return resolvePartTarget(part, rel.Target)
 		}
 	}
@@ -156,7 +156,7 @@ func (p *pptxParts) chartHasWorkbook(part string, data []byte) bool {
 	if err != nil {
 		return false
 	}
-	workbook, err := p.read(relationshipPart(part, chart.ExternalData.ID, pptx.RelTypePackage, rels))
+	workbook, err := p.read(relationshipPart(part, chart.ExternalData.ID, officeRels+"/package", rels))
 	if err != nil {
 		return false
 	}
@@ -177,7 +177,7 @@ func (p *pptxParts) nativeExhibit(part string, index int, start xml.StartElement
 		if attr.Name != (xml.Name{Space: officeRels, Local: "id"}) {
 			continue
 		}
-		target := relationshipPart(part, attr.Value, pptx.RelTypeChart, rels)
+		target := relationshipPart(part, attr.Value, officeRels+"/chart", rels)
 		if chart, err := p.read(target); err == nil {
 			return ChartExhibit{SlideIndex: index, Format: "native_chart", EditData: p.chartHasWorkbook(target, chart)}, true
 		}
