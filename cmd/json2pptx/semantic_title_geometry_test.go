@@ -114,15 +114,32 @@ func effectiveTitle(t *testing.T, parts map[string][]byte, slide string) (layout
 	return layout, ""
 }
 
+// layoutTitleXfrm is the title placeholder geometry a layout carries itself, or
+// its master's when the layout inherits it.
+func layoutTitleXfrm(parts map[string][]byte, layout string) string {
+	if x := titleXfrm(parts["ppt/slideLayouts/"+layout]); x != "" {
+		return x
+	}
+	if mm := layoutMasterRe.FindSubmatch(parts["ppt/slideLayouts/_rels/"+layout+".rels"]); mm != nil {
+		return titleXfrm(parts["ppt/slideMasters/"+string(mm[1])])
+	}
+	return ""
+}
+
 // go-slide-creator-ngbnf: every DeckSpec content kind renders under one title
 // treatment. Table and org already rode in a one-cell grid on blank-title; SWOT
 // and five forces were pinned to the content layout because their native shapes
 // needed a body placeholder, so on some templates the title jumped to a
-// smaller, letter-spaced treatment on those slides. Now the native framework shapes
-// render in a grid cell too, and every non-cover slide shares one layout and
-// one title xfrm — with every authored framework item still on the slide.
+// smaller, letter-spaced treatment on those slides. Now the native framework
+// shapes render in a grid cell too, with every authored framework item still on
+// the slide. Title placement follows the template (go-slide-creator-qd93p): on
+// a template whose content layouts keep one placement every title shares it; on
+// one that places the title differently by design the slides rest on its
+// different pages and each title sits on its own layout's title placeholder.
 func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
-	templates := []string{"studio-rail"}
+	// wantOne names the templates whose content layouts keep one title placement.
+	wantOne := map[string]bool{"midnight-blue": true}
+	templates := []string{"studio-rail", "midnight-blue"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
 	}
@@ -147,21 +164,38 @@ func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
 			}
 
 			kinds := []string{"executive_summary", "table", "swot", "porters_five_forces", "org", "pillars"}
-			wantLayout, wantXfrm := effectiveTitle(t, parts, slides[1])
-			if wantXfrm == "" {
-				t.Fatalf("%s: could not resolve the title geometry", kinds[0])
-			}
+			// Title placement follows the template (go-slide-creator-qd93p): a
+			// template whose content layouts keep one title placement keeps it on
+			// every slide; one that places the title differently by design (a rail,
+			// a short strip, a corner) lets a slide rest on any of its pages, and
+			// each title then sits exactly where its own layout puts it.
+			layoutXfrm := map[string]string{}
+			byLayout := map[string]string{}
+			placements := map[string]bool{}
 			for i, slide := range slides[1:] {
 				layout, xfrm := effectiveTitle(t, parts, slide)
-				// A table binds a designer template's native content frame
-				// (go-slide-creator-esqnl): another layout, whose title carries
-				// the same geometry and no style of its own.
-				sameLayout := layout == wantLayout || kinds[i] == "table"
-				if !sameLayout || xfrm != wantXfrm {
-					t.Errorf("%s slide: title on %s at %s, want %s at %s (as on the %s slide)",
-						kinds[i], layout, xfrm, wantLayout, wantXfrm, kinds[0])
+				if xfrm == "" {
+					t.Fatalf("%s: could not resolve the title geometry", kinds[i])
+				}
+				if _, ok := layoutXfrm[layout]; !ok {
+					layoutXfrm[layout] = layoutTitleXfrm(parts, layout)
+				}
+				placements[layoutXfrm[layout]] = true
+				if prev, ok := byLayout[layout]; ok && prev != xfrm {
+					t.Errorf("%s slide: title at %s, but another slide on %s has it at %s", kinds[i], xfrm, layout, prev)
+				}
+				byLayout[layout] = xfrm
+				if want := layoutXfrm[layout]; want != "" && xfrm != want {
+					t.Errorf("%s slide: title at %s, want the title placeholder of %s at %s", kinds[i], xfrm, layout, want)
 				}
 			}
+			if wantOne[name] && len(placements) != 1 {
+				t.Errorf("%s keeps one title placement on its content layouts, but the deck's titles sit at %v", name, placements)
+			}
+			if !wantOne[name] && len(placements) < 2 {
+				t.Errorf("%s places the title differently by design, but the deck's titles all sit at %v", name, placements)
+			}
+			t.Logf("%s: %d distinct title placements across %d content layouts", name, len(placements), len(layoutXfrm))
 
 			// The diagrams keep every authored item.
 			all := string(parts["ppt/slides/"+slides[3]]) + string(parts["ppt/slides/"+slides[4]])
