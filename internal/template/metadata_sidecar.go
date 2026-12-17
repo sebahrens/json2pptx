@@ -129,7 +129,8 @@ var frozenMetadata sync.Map
 // ReadMetadataSidecars captures the template's external metadata inputs.
 func ReadMetadataSidecars(path string) MetadataSidecars {
 	if captured, ok := frozenMetadata.Load(path); ok {
-		return captured.(MetadataSidecars)
+		sidecars, _ := captured.(MetadataSidecars)
+		return sidecars
 	}
 	sources := MetadataSidecarPaths(path)
 	documents := make([]metadataDocument, 0, len(sources))
