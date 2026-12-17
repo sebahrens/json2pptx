@@ -24,6 +24,7 @@ func TestDeckSpecToolSchemasAcceptDocumentedSpecForms(t *testing.T) {
 	specTools := map[string]bool{"validate_deck_spec": true, "render_deck_spec": true, "compile_deck_spec": true, "explain_deck_spec": true}
 
 	for _, profile := range []string{toolProfileDeckSpec, toolProfileCore, toolProfileAll} {
+		withToolProfile(t, profile)
 		raw, _ := listToolsOverWire(t, newJSON2PPTXMCPServer(newTestMC(t), profile))
 		var wire struct {
 			Result struct {

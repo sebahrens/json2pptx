@@ -228,6 +228,7 @@ var templatePathExceptions = map[string]string{
 // go-slide-creator-vobk1: every MCP tool that takes template also takes
 // template_path (with base_dir to resolve it), or is on the justified list.
 func TestEveryTemplateToolTakesTemplatePath(t *testing.T) {
+	withToolProfile(t, toolProfileAll)
 	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileAll)
 	_, tools := listToolsOverWire(t, s)
 	seen := map[string]bool{}

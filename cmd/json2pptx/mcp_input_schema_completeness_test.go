@@ -116,6 +116,7 @@ func TestPublishedListAndHintItemSchemas(t *testing.T) {
 }
 
 func TestDeckInputSchemasWithRestrictedClient(t *testing.T) {
+	withToolProfile(t, toolProfileDeckSpec)
 	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec)
 	raw, _ := listToolsOverWire(t, s)
 	var wire struct {
