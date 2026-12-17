@@ -139,6 +139,11 @@ func layoutTitleXfrm(parts map[string][]byte, layout string) string {
 func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
 	// wantOne names the templates whose content layouts keep one title placement.
 	wantOne := map[string]bool{"midnight-blue": true}
+	// wantVaried names the shipped templates that place the title differently
+	// by design, whose decks must land on at least two placements. A template
+	// in neither set (a local one) is held only to each title sitting on its
+	// own layout's placeholder.
+	wantVaried := map[string]bool{"studio-rail": true}
 	templates := []string{"studio-rail", "midnight-blue"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
@@ -192,7 +197,7 @@ func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
 			if wantOne[name] && len(placements) != 1 {
 				t.Errorf("%s keeps one title placement on its content layouts, but the deck's titles sit at %v", name, placements)
 			}
-			if !wantOne[name] && len(placements) < 2 {
+			if wantVaried[name] && len(placements) < 2 {
 				t.Errorf("%s places the title differently by design, but the deck's titles all sit at %v", name, placements)
 			}
 			t.Logf("%s: %d distinct title placements across %d content layouts", name, len(placements), len(layoutXfrm))
