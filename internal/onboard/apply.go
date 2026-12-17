@@ -86,12 +86,9 @@ func Check(layouts []types.LayoutMetadata, md *types.TemplateMetadata) CheckResu
 	return res
 }
 
-// WriteMetadataSidecar writes layoutHints into the metadata sidecar at path
-// (<template>.metadata.json), in the shape of the embedded metadata part and
-// replacing only its layout_hints: every other key of an existing sidecar is
-// preserved. The template file is not touched, so a designer's file is used
-// unmodified (go-slide-creator-mewec, go-slide-creator-gj1lm).
-func WriteMetadataSidecar(path string, layoutHints map[string]types.LayoutHint) error {
+// WriteMetadataSidecar replaces layout_hints while preserving other keys.
+// It checks that the template can load the new catalog before publishing it.
+func WriteMetadataSidecar(templatePath, path string, layoutHints map[string]types.LayoutHint) error {
 	raw, err := os.ReadFile(path) // #nosec G304 -- the caller's sidecar path
 	if err != nil && !os.IsNotExist(err) {
 		return err
@@ -100,13 +97,38 @@ func WriteMetadataSidecar(path string, layoutHints map[string]types.LayoutHint) 
 	if err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, merged, 0o644); err != nil {
+	if err := validateSidecar(templatePath, path, merged, len(layoutHints)); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		_ = os.Remove(tmp)
+
+	tmp, err := utils.CreateTempBeside(filepath.Dir(path), filepath.Base(path), path)
+	if err != nil {
 		return err
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	_, writeErr := tmp.Write(merged)
+	closeErr := tmp.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return renameReplace(tmp.Name(), path)
+}
+
+func validateSidecar(templatePath, path string, data []byte, hintCount int) error {
+	r, err := template.OpenTemplate(templatePath)
+	if err != nil {
+		return fmt.Errorf("open template: %w", err)
+	}
+	defer func() { _ = r.Close() }()
+	md, err := template.ParseMetadataWithBesideSidecar(r, path, data)
+	if err != nil {
+		return fmt.Errorf("sidecar does not load as metadata: %w", err)
+	}
+	if md == nil || len(md.LayoutHints) != hintCount {
+		return fmt.Errorf("sidecar does not load back as the drafted catalog")
 	}
 	return nil
 }
@@ -134,7 +156,7 @@ func EmbedHints(src, dst string, layoutHints map[string]types.LayoutHint) error 
 			}
 			merged, err := mergeHints(raw, layoutHints)
 			if err != nil {
-				return err
+				return fmt.Errorf("%s: %w", f.Name, err)
 			}
 			if err := writeZipFile(zw, f.Name, merged); err != nil {
 				return err
@@ -235,6 +257,9 @@ func mergeHints(raw []byte, hints map[string]types.LayoutHint) ([]byte, error) {
 		if err := json.Unmarshal(raw, &doc); err != nil {
 			return nil, fmt.Errorf("existing metadata is not valid JSON: %w", err)
 		}
+	}
+	if doc == nil {
+		return nil, fmt.Errorf("existing metadata must be a JSON object")
 	}
 	if _, ok := doc["version"]; !ok {
 		doc["version"] = json.RawMessage(`"` + types.MetadataVersionCurrent + `"`)

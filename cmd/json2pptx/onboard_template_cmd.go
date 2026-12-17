@@ -314,24 +314,11 @@ func onboardSidecarPath(templatePath string) string {
 }
 
 // applyOnboardSidecar writes the drafted catalog into the template's metadata
-// sidecar and reads it back through the metadata loader, so a sidecar the
-// engine would not accept fails here.
+// sidecar after checking it through the metadata loader.
 func applyOnboardSidecar(o onboardOptions, draft *onboard.Draft, res *onboardResult) error {
 	path := onboardSidecarPath(o.TemplatePath)
-	if err := onboard.WriteMetadataSidecar(path, draft.LayoutHints); err != nil {
+	if err := onboard.WriteMetadataSidecar(o.TemplatePath, path, draft.LayoutHints); err != nil {
 		return fmt.Errorf("apply: write %s: %w", path, err)
-	}
-	rr, err := template.OpenTemplate(o.TemplatePath)
-	if err != nil {
-		return fmt.Errorf("apply: reopen template: %w", err)
-	}
-	defer func() { _ = rr.Close() }()
-	md, err := template.ParseMetadata(rr)
-	if err != nil {
-		return fmt.Errorf("apply: the sidecar %s is not readable metadata: %w", path, err)
-	}
-	if md == nil || len(md.LayoutHints) != len(draft.LayoutHints) {
-		return fmt.Errorf("apply: the sidecar %s does not load back as the drafted catalog", path)
 	}
 	res.Output = path
 	res.Applied = true
