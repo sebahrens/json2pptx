@@ -88,6 +88,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		Args: map[string]string{
 			"base_dir": "Root for template_path.",
 			"preview":  "true: also return an image of each named kind's example (1-4 kinds).",
+			"cursor":   "Replay next_tool_call for paged detail.",
 		},
 	},
 	"list_templates": {

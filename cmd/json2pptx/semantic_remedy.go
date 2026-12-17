@@ -458,7 +458,11 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 			}
 		}
 	case t.code == "SEMANTIC_DENSITY":
-		add(rc.tableSplitOps(t.path))
+		if _, hasTarget := t.raw["editorial_target_chars"]; hasTarget {
+			add(rc.fieldOps(t, t.path, t.raw))
+		} else {
+			add(rc.tableSplitOps(t.path))
+		}
 	case len(t.members) > 1:
 		var ops []any
 		for _, m := range t.members {
