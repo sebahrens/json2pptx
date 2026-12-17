@@ -125,12 +125,13 @@ func mcpSubmitVisualReviewTool() mcp.Tool {
 	return mcp.NewTool("submit_visual_review",
 		mcp.WithDescription(`Record a host/manual visual review verdict for a rendered PPTX — the completion path when you or a human inspected the rendered slides.
 
-slides[] must cover EVERY slide exactly once. Partial coverage, a stale pptx_revision or an out-of-enum finding is rejected and nothing is recorded. Each image must be this server's render of that slide of this PPTX (the path / content_hash render_deck_thumbnails returned); any other is rejected. With no server render to compare, status is reviewed_unverified_images.
+After inspecting every image, submit the thumbnail response's review_ref and approve_all=true to approve all slides. Add slides[] entries for individual verdicts or findings. Without approve_all, slides[] must cover EVERY slide exactly once. Partial coverage, a stale pptx_revision or an out-of-enum finding is rejected and nothing is recorded. Each image must be this server's render of that slide of this PPTX (the path / content_hash render_deck_thumbnails returned); any other is rejected. With no server render to compare, status is reviewed_unverified_images.
 
 status is "visually_reviewed_current_revision" only when every slide is approved with no P0/P1 finding, the images verify and the render's deterministic gate passed; a failed gate gives "reviewed_deterministic_blockers" with blocking_reasons and publishable=false.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaSubmitVisualReview)),
 		mcp.WithString("pptx_path", mcp.Required(), mcp.Description("Path to the reviewed PPTX file.")),
 		mcp.WithString("pptx_revision", mcp.Description("PPTX sha256; default: the file's.")),
+		mcp.WithString("review_ref", mcp.Description("Short reference from next_tool_call after this session received the complete deck. Binds the review to the inspected PPTX revision.")),
 		mcp.WithArray("slides",
 			mcp.Description("Per slide: the image you inspected. index, verdict (approved) inferred."),
 			mcp.Items(visualReviewSlideItemSchema())),
@@ -695,7 +696,35 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	if _, statErr := os.Stat(path); statErr != nil {
 		return mcpFileNotFoundError(tool, "pptx_path", path), nil
 	}
-	normalized, inferenceNotes := normalizeVisualReviewArgs(ctx, request.GetArguments(), path)
+	args := request.GetArguments()
+	if raw, supplied := args["review_ref"]; supplied {
+		ref, _ := raw.(string)
+		artifact, err := describeArtifact(path, "pptx")
+		if err != nil {
+			return api.MCPSimpleError("INTERNAL", err.Error()), nil
+		}
+		if ref != thumbnailReviewRef(ctx, path, artifact.SHA256) {
+			return visualReviewRejectionResult(&visualReviewRejection{Path: "review_ref",
+				Message: "review_ref does not match the current PPTX and session; fetch the current thumbnails before reviewing."}, refreshThumbnailsCall(path)), nil
+		}
+		total, err := countPPTXSlides(path)
+		if err != nil {
+			return api.MCPSimpleError("INTERNAL", err.Error()), nil
+		}
+		missing := thumbnailReviewMissing(thumbnailReviewKey{thumbnailSession(ctx), artifact.SHA256}, total, nil)
+		if len(missing) > 0 {
+			return visualReviewRejectionResult(&visualReviewRejection{Path: "review_ref",
+				Message: "Complete individual thumbnail delivery is required for review_ref.",
+				Details: map[string]any{"missing_slide_indices": missing}}, refreshThumbnailsCall(path)), nil
+		}
+		args = copyArgs(args)
+		if explicit, supplied := args["pptx_revision"]; supplied && explicit != artifact.SHA256 {
+			return visualReviewRejectionResult(&visualReviewRejection{Path: "pptx_revision",
+				Message: "pptx_revision does not match the artifact bound to review_ref."}, refreshThumbnailsCall(path)), nil
+		}
+		args["pptx_revision"] = artifact.SHA256
+	}
+	normalized, inferenceNotes := normalizeVisualReviewArgs(ctx, args, path)
 	request.Params.Arguments = normalized
 	rev := request.GetString("pptx_revision", "")
 	if rev == "" {
@@ -747,7 +776,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 func visualReviewRejectionResult(r *visualReviewRejection, corrected *patterns.ToolCallSuggestion) *mcp.CallToolResult {
 	expected := "array"
 	switch {
-	case r.Path == "pptx_revision" || r.Path == "revision" || r.Path == "reviewer":
+	case r.Path == "pptx_revision" || r.Path == "revision" || r.Path == "reviewer" || r.Path == "review_ref":
 		expected = "string"
 	case strings.HasSuffix(r.Path, ".index"):
 		expected = "integer"

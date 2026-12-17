@@ -90,13 +90,10 @@ func normalizeVisualReviewArgs(ctx context.Context, args map[string]any, path st
 	}
 
 	total, _ := countPPTXSlides(path)
-	items, _ := out["slides"].([]any)
-	if all, _ := out["approve_all"].(bool); all {
-		items = fillApproveAll(items, total)
-		notes = append(notes, "approve_all: every slide not listed was approved.")
-	}
+	all, _ := out["approve_all"].(bool)
 	delete(out, "approve_all")
-	if items == nil {
+	items, valid := out["slides"].([]any)
+	if (out["slides"] != nil && !valid) || (items == nil && !all) {
 		return out, notes
 	}
 	var known map[int]string
@@ -107,6 +104,12 @@ func normalizeVisualReviewArgs(ctx context.Context, args map[string]any, path st
 	inferred := map[string]bool{}
 	for i, it := range items {
 		slides = append(slides, normalizeReviewSlide(it, i, known, inferred))
+	}
+	if all {
+		for _, item := range omittedReviewSlides(slides, total) {
+			slides = append(slides, normalizeReviewSlide(item, len(slides), known, inferred))
+		}
+		notes = append(notes, "approve_all: every slide not listed was approved.")
 	}
 	out["slides"] = slides
 	for _, k := range []string{"index", "verdict", "image"} {
@@ -123,9 +126,8 @@ var reviewInferenceNote = map[string]string{
 	"image":   "Missing image hashes were filled from individual thumbnails this session received or confirmed holding.",
 }
 
-// fillApproveAll adds an empty entry for every slide of the deck that items
-// does not name, keeping the entries (findings) it does.
-func fillApproveAll(items []any, total int) []any {
+// omittedReviewSlides returns an empty entry for every slide omitted from items.
+func omittedReviewSlides(items []any, total int) []any {
 	have := map[int]bool{}
 	for _, it := range items {
 		if m, ok := it.(map[string]any); ok {
@@ -134,7 +136,7 @@ func fillApproveAll(items []any, total int) []any {
 			}
 		}
 	}
-	out := append([]any(nil), items...)
+	var out []any
 	for idx := 0; idx < total; idx++ {
 		if !have[idx] {
 			out = append(out, map[string]any{"index": idx})
@@ -248,7 +250,7 @@ func correctedReviewCall(normalized map[string]any, path string) *patterns.ToolC
 
 func reviewRecoveryBindings(normalized map[string]any, path string) map[string]any {
 	args := map[string]any{"pptx_path": path}
-	for _, key := range []string{"pptx_revision", "revision", "reviewer"} {
+	for _, key := range []string{"pptx_revision", "revision", "reviewer", "review_ref"} {
 		if value, ok := normalized[key].(string); ok && value != "" {
 			args[key] = value
 		}

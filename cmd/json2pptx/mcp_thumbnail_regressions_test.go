@@ -379,6 +379,44 @@ func writeCachedThumbnails(t *testing.T, cache, sha string, density, count, widt
 
 func TestThumbnailStaleReviewRefreshesCurrentImages(t *testing.T) {
 	path, oldHash, _ := renderReviewFixture(t)
+	ctx := thumbnailSessionContext(t, "")
+	_, deck := thumbnailFixture(t, path, 2)
+	req := makeRequest(map[string]any{"pptx_path": path})
+	partial := *deck
+	partial.Slides = deck.Slides[:1]
+	partialResp := assertImageContentDeck(t, deckThumbnailsMCPResult(ctx, req, &partial), 1)
+	if partialResp.NextToolCall.Tool != "render_deck_thumbnails" {
+		t.Fatalf("partial delivery offered a review: %+v", partialResp.NextToolCall)
+	}
+	expectReview := func(ctx context.Context, args map[string]any, errorPath string) *mcp.CallToolResult {
+		t.Helper()
+		result, err := handleSubmitVisualReview(ctx, makeRequest(args))
+		if err != nil || result.IsError != (errorPath != "") {
+			t.Fatalf("review error=%v, result: %s", err, textContent(result))
+		}
+		if errorPath != "" && findingForPath(t, result, errorPath) == nil {
+			t.Fatalf("missing %s diagnostic: %s", errorPath, textContent(result))
+		}
+		return result
+	}
+	expectReview(ctx, map[string]any{"pptx_path": path, "review_ref": thumbnailReviewRef(ctx, path, oldHash), "approve_all": true}, "review_ref")
+	first := assertImageContentDeck(t, deckThumbnailsMCPResult(ctx, req, deck), 2)
+	compact := first.NextToolCall.ArgsTemplate
+	expectReview(thumbnailSessionContext(t, "-other"), compact, "review_ref")
+	withFindings := copyArgs(compact)
+	withFindings["slides"] = []any{map[string]any{
+		"slide_index": 1, "verdict": "changes_requested",
+		"findings": []any{map[string]any{"severity": "P1", "category": "contrast", "description": "Text blends into the background."}},
+	}}
+	result := expectReview(ctx, withFindings, "")
+	var review submitVisualReviewOutput
+	if err := json.Unmarshal([]byte(textContent(result)), &review); err != nil || review.Verdict != "changes_requested" ||
+		len(review.Review.Findings) != 1 || review.Review.Findings[0].SlideIndex != 1 {
+		t.Fatalf("review did not preserve findings: %s", textContent(result))
+	}
+	mismatched := copyArgs(compact)
+	mismatched["slides"] = []any{map[string]any{"index": 1, "image_sha256": deck.Slides[0].ContentHash}}
+	expectReview(ctx, mismatched, "slides")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -395,7 +433,7 @@ func TestThumbnailStaleReviewRefreshesCurrentImages(t *testing.T) {
 		t.Fatalf("replacement digest=%s err=%v", sha, err)
 	}
 	installCachedThumbnails(t, sha, defaultThumbnailDensity, 2, 667)
-	ctx := thumbnailSessionContext(t, "")
+	expectReview(ctx, compact, "review_ref")
 	rejected, err := handleSubmitVisualReview(ctx, makeRequest(map[string]any{
 		"pptx_path": path, "pptx_revision": oldHash, "approve_all": true,
 	}))
@@ -413,9 +451,15 @@ func TestThumbnailStaleReviewRefreshesCurrentImages(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp := assertImageContentDeck(t, refreshed, 2)
-	if resp.SourceHash != sha || resp.NextToolCall == nil || resp.NextToolCall.ArgsTemplate["pptx_revision"] != sha ||
-		resp.NextToolCall.ArgsTemplate["approve_all"] != nil {
+	if resp.SourceHash != sha || resp.NextToolCall == nil || resp.NextToolCall.ArgsTemplate["review_ref"] != thumbnailReviewRef(ctx, path, sha) ||
+		resp.NextToolCall.ArgsTemplate["approve_all"] != true {
 		t.Fatalf("refresh should return current thumbnails for a fresh verdict: %+v", resp)
+	}
+	expectReview(ctx, compact, "review_ref")
+	result = expectReview(ctx, resp.NextToolCall.ArgsTemplate, "")
+	if err := json.Unmarshal([]byte(textContent(result)), &review); err != nil || review.Verdict != "approved" ||
+		review.ArtifactSHA256 != sha || !review.ImageVerification.verified() {
+		t.Fatalf("review did not approve refreshed artifact: %s", textContent(result))
 	}
 }
 

@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"fmt"
 	"maps"
 	"sync"
@@ -98,18 +100,27 @@ func stampThumbnailArtifact(ctx context.Context, request mcp.CallToolRequest, re
 		return
 	}
 	missing := thumbnailReviewMissing(thumbnailReviewKey{thumbnailSession(ctx), resp.SourceHash}, resp.SlideCount, pending)
-	setThumbnailReviewNextCall(request, resp, path, resp.SourceHash, missing)
+	setThumbnailReviewNextCall(ctx, request, resp, path, resp.SourceHash, missing)
 }
 
 func refreshThumbnailsCall(path string) *patterns.ToolCallSuggestion {
 	return &patterns.ToolCallSuggestion{Tool: "render_deck_thumbnails", ArgsTemplate: map[string]any{"pptx_path": path}}
 }
 
-func setThumbnailReviewNextCall(request mcp.CallToolRequest, resp *renderedDeckThumbnailsResponse, path, hash string, missing []int) {
+// thumbnailReviewRef identifies the exact path, artifact and caller for the
+// compact review call. Submission also checks this caller's delivery coverage.
+func thumbnailReviewRef(ctx context.Context, path, hash string) string {
+	digest := sha256.Sum256(fmt.Appendf(nil, "%q %q %s", thumbnailSession(ctx), path, hash))
+	return base64.RawURLEncoding.EncodeToString(digest[:12])
+}
+
+func setThumbnailReviewNextCall(ctx context.Context, request mcp.CallToolRequest, resp *renderedDeckThumbnailsResponse, path, hash string, missing []int) {
 	if len(missing) == 0 {
 		resp.Remaining = nil
-		resp.PageNote = "After inspecting every slide of this revision, submit a verdict for each slide."
-		resp.NextToolCall = nextCallSubmitVisualReview(path, hash)
+		resp.PageNote = "Inspect every slide of this revision before submitting. Use next_tool_call only if you approve all slides. To report exceptions, add slides with index, verdict (approved, changes_requested, or inconclusive), and optional findings with severity, category, description and location. approve_all covers only omitted slides."
+		resp.NextToolCall = &patterns.ToolCallSuggestion{Tool: "submit_visual_review", ArgsTemplate: map[string]any{
+			"pptx_path": path, "review_ref": thumbnailReviewRef(ctx, path, hash), "approve_all": true,
+		}}
 		return
 	}
 	resp.Remaining = missing

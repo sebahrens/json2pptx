@@ -84,7 +84,8 @@ func TestPartialThumbnailsGuideCallerThroughReviewCoverage(t *testing.T) {
 				}
 				if len(missing) == 0 {
 					if resp.NextToolCall == nil || resp.NextToolCall.Tool != "submit_visual_review" ||
-						resp.NextToolCall.ArgsTemplate["pptx_revision"] != sourceHash || resp.PageNote == "" {
+						resp.NextToolCall.ArgsTemplate["review_ref"] != thumbnailReviewRef(ctx, path, sourceHash) ||
+						resp.NextToolCall.ArgsTemplate["approve_all"] != true || resp.PageNote == "" {
 						t.Fatalf("missing review guidance for artifact: %+v", resp.NextToolCall)
 					}
 					break
