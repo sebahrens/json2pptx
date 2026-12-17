@@ -26,75 +26,35 @@ jobs:
       contents: read
       actions: read # the last successful run on main, for the base below
     outputs:
-      go: ${{ steps.paths.outputs.go }}
-      svggen: ${{ steps.paths.outputs.svggen }}
-      build: ${{ steps.paths.outputs.build }}
-      # What the change affects (scripts/affected_packages.sh): "all" is true
-      # for a scheduled or manual run and whenever the change reaches
-      # everything or the selection failed; otherwise the other outputs say
-      # what the test and render jobs run.
-      all: ${{ steps.affected.outputs.all }}
-      packages: ${{ steps.affected.outputs.packages }}
-      cmd: ${{ steps.affected.outputs.cmd }}
-      cmd_run: ${{ steps.affected.outputs.cmd_run }}
-      svggen_packages: ${{ steps.affected.outputs.svggen }}
-      internal: ${{ steps.affected.outputs.internal }}
-      corpus: ${{ steps.affected.outputs.corpus }}
-      render_truth: ${{ steps.affected.outputs.render_truth }}
-      render: ${{ steps.affected.outputs.render }}
+      go: ${{ steps.select.outputs.go }}
+      svggen: ${{ steps.select.outputs.svggen }}
+      build: ${{ steps.select.outputs.build }}
+      all: ${{ steps.select.outputs.all }}
+      packages: ${{ steps.select.outputs.packages }}
+      cmd: ${{ steps.select.outputs.cmd }}
+      cmd_run: ${{ steps.select.outputs.cmd_run }}
+      svggen_packages: ${{ steps.select.outputs.svggen_packages }}
+      internal: ${{ steps.select.outputs.internal }}
+      corpus: ${{ steps.select.outputs.corpus }}
+      render_truth: ${{ steps.select.outputs.render_truth }}
+      render: ${{ steps.select.outputs.render }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - id: paths
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          # A scheduled run with no commit in the last 25 hours has nothing
-          # new to check (the race workflow does the same).
-          if [ "$EVENT" = schedule ] && [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -ge 90000 ]; then
-            echo "No commit in the last 25 hours: nothing new to check."
-            printf 'go=false\nsvggen=false\nbuild=false\n' | tee -a "$GITHUB_OUTPUT"
-          else
-            scripts/ci_changed_paths.sh "$BASE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      # The base of the affected-package selection: for a pull request the
-      # base branch tip (the checkout is the merge, so the diff is the pull
-      # request's own); for a push to main the head of the last run of this
-      # workflow that passed, not just the previous commit, so a commit whose
-      # run failed is selected again by the next push. No such commit, or one
-      # that is not an ancestor (a force push): everything.
-      - id: affected
+      - id: select
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          base=""
-          case "$EVENT" in
-            pull_request) base="$PR_BASE" ;;
-            push)
-              for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=30" \
-                  --jq '.workflow_runs[].head_sha' 2>/dev/null); do
-                if [ "$sha" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null; then
-                  base="$sha"; break
-                fi
-              done ;;
-          esac
-          if [ -z "$base" ]; then
-            echo "No base to compare with ($EVENT): running everything."
-            out="$(printf 'all=true\npackages=\ncmd=true\nsvggen=true\ninternal=\ncorpus=true\nrender_truth=true\ncmd_run=')"
-          else
-            echo "Selecting tests for $base..$GITHUB_SHA"
-            out="$(scripts/affected_packages.sh "$base" "$GITHUB_SHA" --github-output --explain)"
-          fi
-          render=false
-          if echo "$out" | grep -qE '^(all=true|internal=.+|svggen=.+|render_truth=true)$'; then render=true; fi
-          { echo "$out"; echo "render=$render"; } | tee -a "$GITHUB_OUTPUT"
+        shell: bash
+        run: bash scripts/ci_select.sh | tee -a "$GITHUB_OUTPUT"
+      - name: Test CI selection
+        if: steps.select.outputs.all == 'true'
+        run: python3 scripts/test_ci_select.py
 
   template-portability-rendered:
     needs: changes

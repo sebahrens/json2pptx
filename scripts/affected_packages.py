@@ -13,7 +13,8 @@ os.chdir(ROOT)
 ALL_EXACT = {"go.mod", "go.sum", "go.work", "go.work.sum", "Makefile",
              ".github/workflows/ci.yml", ".golangci-version",
              "scripts/affected_packages.sh", "scripts/affected_packages.py",
-             "scripts/ci_changed_paths.sh", "scripts/ci_test_cmd_shards.sh", "scripts/ci_corpus_leg.sh"}
+             "scripts/ci_changed_paths.sh", "scripts/ci_select.sh", "scripts/test_ci_select.py",
+             "scripts/ci_test_cmd_shards.sh", "scripts/ci_corpus_leg.sh"}
 ALL_PREFIX = (".golangci",)
 ALL_SUFFIX = ("/go.mod", "/go.sum")
 # Paths no test reads: bead export and the shard-balancing tables.

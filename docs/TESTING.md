@@ -66,9 +66,11 @@ A push or pull request runs only what it affects: `scripts/affected_packages.sh 
 [head]` maps the changed files to Go packages (both modules), adds every package whose
 test binary links one of them, maps non-Go files to the packages that embed them or
 name them in Go source, and answers `ALL` for go.mod, go.sum, the workflows, the Makefile
-and the CI scripts. For a push the base is the last commit of main whose CI run passed
-(a commit whose run failed is selected again by the next push), for a pull request the
-base branch tip. The `test` job runs the selected packages (cmd/json2pptx runs only its
+and the CI scripts. Job gates and test selection share one comparison. For a push the
+base is the latest comparable ancestor with a successful push or manual run on main.
+A failed push's changes remain in scope on the next push. Scheduled runs may skip
+checks while main is idle, so they are excluded from baseline selection. For a pull
+request the base is the base branch tip. The `test` job runs the selected packages (cmd/json2pptx runs only its
 changed test files' tests when nothing else it links changed); `corpus-headless` and the
 render-truth step run when the change reaches generation (`--corpus`); `render-integration`
 runs the selected internal and svggen packages without `-short`. The coverage threshold is
