@@ -2213,7 +2213,13 @@ func (mc *mcpConfig) commitSpecRender(ctx context.Context, res *renderDeckSpecRe
 	}
 	out := mc.commitDeck(commit)
 	if !out.Stale && out.PublishError == nil && !commit.Src.DryRun {
-		storeDeterministicGate(res.ContentHash, res.DeterministicBlockingReasons)
+		var chartSlides []int
+		for _, exhibit := range res.ChartExhibits {
+			if !exhibit.EditData {
+				chartSlides = append(chartSlides, exhibit.SlideIndex)
+			}
+		}
+		storeRenderGate(res.ContentHash, res.DeterministicBlockingReasons, chartSlides)
 		mc.validatedRuns.put(run.CacheEntry)
 		if run.TemplateSnapshot != nil {
 			mc.templateSnapshots.keep(run.TemplateHash, run.TemplateSnapshot)

@@ -83,7 +83,11 @@ func markPreviewReview(ctx context.Context, out *submitVisualReviewOutput) {
 	if out.Status == visualReviewCompleteStatus {
 		out.Status = visualReviewPreviewStatus
 	}
-	out.Notes = append(out.Notes, "This review applies to a dry-run preview. No saved deck was delivered. To save it, replay the original render_deck_spec call with dry_run:false, then verify the saved artifact and review its images if its content hash changes.")
+	message := "Do not hand off the dry-run preview. Repeat render_deck_spec with dry_run:false, then review any new artifact hash before delivery."
+	if entry.session == thumbnailSession(ctx) && entry.replay != nil {
+		message = "Do not hand off the dry-run preview. Save the deck using next_tool_call, then review any new artifact hash before delivery."
+	}
+	out.DeliveryAdvice = &deliveryAdvice{Code: "save_preview", Message: message}
 	if entry.session == thumbnailSession(ctx) {
 		out.NextToolCall = entry.replay
 	}

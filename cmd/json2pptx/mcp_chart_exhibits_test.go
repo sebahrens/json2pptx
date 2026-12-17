@@ -50,4 +50,19 @@ slides:
 	if generationRuns.Load() != before || cached.ContentHash != first.ContentHash || !slices.Equal(cached.ChartExhibits, want) {
 		t.Fatalf("cache generations = %d, hash match = %v, chart_exhibits = %+v", generationRuns.Load()-before, cached.ContentHash == first.ContentHash, cached.ChartExhibits)
 	}
+
+	// The delivery limitation follows the reviewed bytes, including a cached
+	// publication, and leaves successful visual approval intact.
+	review := submitVisualReviewOutput{Status: visualReviewCompleteStatus}
+	applyDeterministicGate(&review, cached.ContentHash)
+	advice := review.DeliveryAdvice
+	if review.Status != visualReviewCompleteStatus || review.Publishable == nil || !*review.Publishable ||
+		advice == nil || advice.Code != "chart_data_not_editable" || !slices.Equal(advice.SlideIndices, []int{1, 2}) {
+		t.Fatalf("review did not preserve approval and disclose chart limitations: %+v, advice %+v", review, advice)
+	}
+	external := submitVisualReviewOutput{Status: visualReviewCompleteStatus}
+	applyDeterministicGate(&external, "unknown artifact")
+	if external.DeliveryAdvice != nil {
+		t.Fatalf("unrelated file received chart advice: %+v", external.DeliveryAdvice)
+	}
 }

@@ -179,7 +179,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		},
 	},
 	"submit_visual_review": {
-		Description: `After inspecting all images from render_deck_thumbnails use review_ref with approve_all or supply per-slide verdicts in slides[]. Rejects partial coverage, stale revisions and mismatched images. visually_reviewed_current_revision requires all slides approved, no P0/P1 findings and deterministic checks passed.`,
+		Description: `After inspecting all images from render_deck_thumbnails use review_ref with approve_all or supply per-slide verdicts in slides[]. Approval requires complete current evidence and passing checks. Follow delivery_advice before handoff: save previews and disclose charts without Edit Data.`,
 		Args: map[string]string{
 			"review_ref":               "From the thumbnail next_tool_call.",
 			"approve_all":              "Approve omitted slides.",

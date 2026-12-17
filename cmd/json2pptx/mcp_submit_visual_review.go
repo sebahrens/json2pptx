@@ -67,8 +67,9 @@ var deterministicGates = struct {
 }{entries: make(map[string]deterministicGateEntry), now: time.Now}
 
 type deterministicGateEntry struct {
-	reasons   []string
-	expiresAt time.Time
+	reasons     []string
+	chartSlides []int
+	expiresAt   time.Time
 }
 
 const (
@@ -79,6 +80,10 @@ const (
 // storeDeterministicGate records the outcome for the generated artifact's hash.
 // A nil or empty reasons slice records a passing gate.
 func storeDeterministicGate(sha string, reasons []string) {
+	storeRenderGate(sha, reasons, nil)
+}
+
+func storeRenderGate(sha string, reasons []string, chartSlides []int) {
 	if sha == "" {
 		return
 	}
@@ -106,20 +111,25 @@ func storeDeterministicGate(sha string, reasons []string) {
 			delete(g.entries, victim)
 		}
 	}
-	g.entries[sha] = deterministicGateEntry{reasons: append([]string{}, reasons...), expiresAt: now.Add(deterministicGateTTL)}
+	g.entries[sha] = deterministicGateEntry{reasons: slices.Clone(reasons), chartSlides: slices.Clone(chartSlides), expiresAt: now.Add(deterministicGateTTL)}
 }
 
 // lookupDeterministicGate returns the recorded deterministic blocking reasons
 // for an artifact and whether the gate outcome is known at all.
 func lookupDeterministicGate(sha string) ([]string, bool) {
+	entry, ok := lookupRenderGate(sha)
+	return entry.reasons, ok
+}
+
+func lookupRenderGate(sha string) (deterministicGateEntry, bool) {
 	g := &deterministicGates
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	e, ok := g.entries[sha]
 	if !ok || g.now().After(e.expiresAt) {
-		return nil, false
+		return deterministicGateEntry{}, false
 	}
-	return e.reasons, true
+	return e, true
 }
 
 func mcpSubmitVisualReviewTool() mcp.Tool {
@@ -267,6 +277,12 @@ type submitVisualReviewInput struct {
 	delivered    map[int]string
 }
 
+type deliveryAdvice struct {
+	Code         string `json:"code"`
+	Message      string `json:"message"`
+	SlideIndices []int  `json:"slide_indices,omitempty"`
+}
+
 type submitVisualReviewOutput struct {
 	OK                bool                      `json:"ok"`
 	Status            string                    `json:"status"`
@@ -286,6 +302,7 @@ type submitVisualReviewOutput struct {
 	// complete (status visually_reviewed_current_revision).
 	Publishable     *bool                        `json:"publishable,omitempty"`
 	PreviewOnly     bool                         `json:"preview_only,omitempty"`
+	DeliveryAdvice  *deliveryAdvice              `json:"delivery_advice,omitempty"`
 	NextToolCall    *patterns.ToolCallSuggestion `json:"next_tool_call,omitempty"`
 	BlockingReasons []string                     `json:"blocking_reasons,omitempty"`
 	Notes           []string                     `json:"notes,omitempty"`
@@ -411,10 +428,18 @@ func currentReviewRevision(manifestPath, artifactSHA string) (*pipeline.Authorin
 // deterministic gate: a deck the render reported publishable:false for P0
 // content is not complete however the slides look (go-slide-creator-csclk.127).
 func applyDeterministicGate(out *submitVisualReviewOutput, artifactSHA string) {
-	gateReasons, known := lookupDeterministicGate(artifactSHA)
+	gate, known := lookupRenderGate(artifactSHA)
 	if !known {
 		return
 	}
+	if len(gate.chartSlides) > 0 {
+		out.DeliveryAdvice = &deliveryAdvice{
+			Code:         "chart_data_not_editable",
+			Message:      "Tell the recipient these charts lack PowerPoint Edit Data. If editable data is required, use meta.chart_output:native with supported chart options, keep unsupported plan annotations in slide text, and review the new deck.",
+			SlideIndices: gate.chartSlides,
+		}
+	}
+	gateReasons := gate.reasons
 	// An approved review is the judgement a judgement-call blocker asks for:
 	// only what a look cannot overrule keeps the deck blocked
 	// (go-slide-creator-gpsyz).

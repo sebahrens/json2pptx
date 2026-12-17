@@ -437,8 +437,17 @@ func TestSemanticPreviewReviewOffersPinnedPublication(t *testing.T) {
 	var out submitVisualReviewOutput
 	structuredInto(t, res.StructuredContent, &out)
 	if out.Status != visualReviewPreviewStatus || !out.PreviewOnly || out.Publishable == nil || *out.Publishable ||
-		out.Revision != preview.ContentHash || !out.Evidence.Approved || out.NextToolCall == nil {
+		out.Revision != preview.ContentHash || !out.Evidence.Approved || out.NextToolCall == nil ||
+		out.DeliveryAdvice == nil || out.DeliveryAdvice.Code != "save_preview" || !strings.Contains(out.DeliveryAdvice.Message, "next_tool_call") {
 		t.Fatalf("invalid preview review: %+v", out)
+	}
+	otherSession := submitVisualReviewOutput{
+		Status: visualReviewCompleteStatus, PPTXPath: preview.PptxPath, ArtifactSHA256: preview.ContentHash,
+	}
+	markPreviewReview(thumbnailSessionContext(t, "other-reviewer"), &otherSession)
+	if otherSession.NextToolCall != nil || otherSession.DeliveryAdvice == nil ||
+		strings.Contains(otherSession.DeliveryAdvice.Message, "next_tool_call") {
+		t.Fatalf("another session received replay guidance: %+v", otherSession)
 	}
 	replay := out.NextToolCall.ArgsTemplate
 	if out.NextToolCall.Tool != "render_deck_spec" || replay["dry_run"] != false ||
