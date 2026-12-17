@@ -38,9 +38,10 @@ const (
 var generationRuns atomic.Int64
 
 type validatedRun struct {
-	key    string
-	result []byte // JSON of the semanticRenderResult: a render gets its own copy
-	pptx   []byte
+	key             string
+	result          []byte // JSON of the semanticRenderResult: a render gets its own copy
+	pptx            []byte
+	renderedSources []int
 	// base is the fingerprint of the same generation with every speaker note
 	// blanked, and notes the notes it carried, per slide: a revision that
 	// changes only notes patches the kept deck instead of generating it again.
@@ -209,7 +210,7 @@ func (mc *mcpConfig) keepValidatedRun(fp runFingerprint, res semanticRenderResul
 	if err != nil {
 		return
 	}
-	mc.validatedRuns.put(&validatedRun{key: fp.key, result: body, pptx: pptx, base: fp.base, notes: fp.notes})
+	mc.validatedRuns.put(&validatedRun{key: fp.key, result: body, pptx: pptx, renderedSources: res.renderedSources, base: fp.base, notes: fp.notes})
 }
 
 // promoteValidatedRun answers a render from the deck validate already
@@ -221,6 +222,7 @@ func (mc *mcpConfig) promoteValidatedRun(key, outputPath string, start time.Time
 	if e == nil || json.Unmarshal(e.result, &res) != nil {
 		return res, false
 	}
+	res.renderedSources = e.renderedSources
 	return writePromotedDeck(res, e.pptx, outputPath, start)
 }
 
@@ -262,6 +264,7 @@ func (mc *mcpConfig) patchKeptNotes(fp runFingerprint, outputPath string, start 
 	if e == nil || len(e.notes) != len(fp.notes) || json.Unmarshal(e.result, &res) != nil || res.SlideCount != len(fp.notes) {
 		return res, false
 	}
+	res.renderedSources = e.renderedSources
 	changed := map[int]string{}
 	for i, text := range fp.notes {
 		if text == e.notes[i] {
@@ -283,7 +286,7 @@ func (mc *mcpConfig) patchKeptNotes(fp runFingerprint, outputPath string, start 
 		return res, false
 	}
 	if body, err := json.Marshal(out); err == nil {
-		mc.validatedRuns.put(&validatedRun{key: fp.key, result: body, pptx: patched, base: fp.base, notes: fp.notes})
+		mc.validatedRuns.put(&validatedRun{key: fp.key, result: body, pptx: patched, renderedSources: out.renderedSources, base: fp.base, notes: fp.notes})
 	}
 	return out, true
 }

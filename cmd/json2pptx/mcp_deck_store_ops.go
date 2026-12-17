@@ -52,11 +52,12 @@ type deckCommit struct {
 	// template (explain_deck_spec): the revision then takes the deck's own.
 	Evaluated string
 
-	// renderKeys is the rendered identity of each slide of RenderedPptx, and
-	// resent marks a spec sent in the call that continues a stored deck; both
-	// are set by commitDeck (go-slide-creator-o477e).
-	renderKeys []string
-	resent     bool
+	// renderKeys and renderedSources are aligned with the physical pages of
+	// RenderedPptx. A source index names a slide in the compiled DeckSpec.
+	renderKeys      []string
+	renderedSources []int
+	// resent marks a spec sent in the call that continues a stored deck.
+	resent bool
 }
 
 // deckOutcome is what the store did, and what the call changed.
@@ -75,6 +76,8 @@ type deckOutcome struct {
 	Changes []slideChange
 	Changed []int
 	State   *deckState
+	// RenderedState is the successful render's physical slide table.
+	RenderedState *deckState
 }
 
 // commitDeck stores (or declines to store) a call's spec and reports the
@@ -182,7 +185,7 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 	if source != nil {
 		out.Revision = source.Revision
 		baseline = source.State
-		if c.AgainstRender {
+		if c.AgainstRender && c.RenderedPptx != "" {
 			baseline = source.Rendered
 		}
 	}
@@ -208,7 +211,12 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 		// A spec seen for the first time has no earlier revision to differ from.
 		baseline = out.State
 	}
-	out.Changes = classifySlideChanges(baseline, out.State.renderedOn(c.RenderIdentity), c.Src.MovedIDs)
+	after := out.State.renderedOn(c.RenderIdentity)
+	if c.RenderedPptx != "" {
+		out.RenderedState = after.physical(c.renderedSources, c.renderKeys)
+		after = out.RenderedState
+	}
+	out.Changes = classifySlideChanges(baseline, after, c.Src.MovedIDs)
 	out.Changed = visualSlideIndices(out.Changes)
 	return out
 }
@@ -226,6 +234,7 @@ func (mc *mcpConfig) storeCommit(c deckCommit) (string, *deckHandle, bool) {
 	h.storeTool, h.pendingRenderPptx, h.storeMoved = c.Tool, c.RenderedPptx, c.Src.MovedIDs
 	h.pendingRenderIdentity, h.storeEvaluated = c.RenderIdentity, c.Evaluated
 	h.pendingRenderKeys = c.renderKeys
+	h.pendingRenderSources = c.renderedSources
 	if c.Src.Restore > 0 {
 		h.storeNote = fmt.Sprintf("restored revision %d", c.Src.Restore)
 	}

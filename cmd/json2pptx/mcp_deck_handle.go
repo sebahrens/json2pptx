@@ -92,7 +92,8 @@ type deckHandle struct {
 	pendingRenderIdentity string
 	// pendingRenderKeys is the rendered identity of each slide in the PPTX the
 	// storing call wrote (go-slide-creator-o477e); nil when it rendered none.
-	pendingRenderKeys []string
+	pendingRenderKeys    []string
+	pendingRenderSources []int
 	// storeEvaluated is the template the storing call validated or rendered
 	// on, recorded on the revision (go-slide-creator-oqu4a).
 	storeEvaluated string
@@ -332,7 +333,7 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 			"deck_id names a raw presentation, not a DeckSpec; use a raw-deck tool or send a DeckSpec", "string", nil, nil)
 	}
 
-	expected, errRes := positiveRevisionArg(tool, request, "expected_revision")
+	expected, errRes := positiveRevisionArg(tool, request, "expected_revision", nil)
 	if errRes != nil {
 		return specSource{}, errRes
 	}
@@ -353,7 +354,8 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		return specSource{}, errRes
 	}
 	start := handle.Spec
-	if src.Restore, errRes = positiveRevisionArg(tool, request, "restore"); errRes != nil {
+	history := &patterns.ToolCallSuggestion{Tool: "validate_deck_spec", ArgsTemplate: map[string]any{"deck_id": rawID, "read": "history"}}
+	if src.Restore, errRes = positiveRevisionArg(tool, request, "restore", history); errRes != nil {
 		return specSource{}, errRes
 	}
 	if src.Restore > 0 {
@@ -361,13 +363,13 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		if !kept {
 			return specSource{}, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "restore",
 				fmt.Sprintf("revision %d is not kept for this deck_id (kept: %s); read:\"history\" on validate_deck_spec lists them", src.Restore, handle.keptRevisions()),
-				"integer", handle.Revision, nil)
+				"integer", handle.Revision, history)
 		}
 		start = rev.Spec
 		// The revision comes back on the template it was bound to. A
 		// template the restored spec pins, or one this call patches in or
 		// names, still takes precedence in resolveSpecTemplate.
-		if b := rev.Bound; (b.Template != "" || b.TemplatePath != "") && !b.sameBinding(handle.binding()) {
+		if b := rev.Bound; (b.Template != "" || b.TemplatePath != "" || b.BaseDir != "") && !b.sameBinding(handle.binding()) {
 			src.Template, src.TemplatePath, src.BaseDir, src.Rebound = b.Template, b.TemplatePath, b.BaseDir, true
 		}
 		mc.noteTemplateChange(&src, rev.Bound, src.Restore)
@@ -395,7 +397,7 @@ func deckStoreFlags(tool string, request mcp.CallToolRequest) (dryRun, fork bool
 }
 
 // positiveRevisionArg reads an optional positive revision number.
-func positiveRevisionArg(tool string, request mcp.CallToolRequest, name string) (int, *mcp.CallToolResult) {
+func positiveRevisionArg(tool string, request mcp.CallToolRequest, name string, next *patterns.ToolCallSuggestion) (int, *mcp.CallToolResult) {
 	raw, ok := request.GetArguments()[name]
 	if !ok || raw == nil {
 		return 0, nil
@@ -403,7 +405,7 @@ func positiveRevisionArg(tool string, request mcp.CallToolRequest, name string) 
 	n, isNumber := numericValue(raw)
 	if !isNumber || n < 1 || n != float64(int(n)) {
 		return 0, argInvalidValue(tool, diagnostics.CodeInvalidParameter, name,
-			fmt.Sprintf("%s must be a revision number (an integer of at least 1), got %v", name, raw), "integer", 1, nil)
+			fmt.Sprintf("%s must be a revision number (an integer of at least 1), got %v", name, raw), "integer", 1, next)
 	}
 	return int(n), nil
 }
@@ -1086,7 +1088,10 @@ func deckHandleToolParams(tool string) []mcp.ToolOption {
 		),
 		mcp.WithBoolean("dry_run", mcp.Description(dryRun)),
 		mcp.WithBoolean("fork", mcp.Description(fork)),
-		mcp.WithNumber("restore", mcp.Description(restore)),
+		mcp.WithNumber("restore", mcp.Description(restore), func(schema map[string]any) {
+			schema["type"] = "integer"
+			schema["minimum"] = 1
+		}),
 		mcp.WithNumber("expected_revision", mcp.Description("Reject a changed deck_id before applying edits."), func(schema map[string]any) {
 			schema["type"] = "integer"
 			schema["minimum"] = 1

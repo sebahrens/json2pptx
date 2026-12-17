@@ -10,6 +10,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/pipeline"
+	"github.com/sebahrens/json2pptx/internal/pptx"
 )
 
 // Slide ids on the render tools (go-slide-creator-1w3uo).
@@ -100,10 +101,31 @@ func slideRefsForPptx(pptxPath string) []slideRef {
 	if manifest == nil || manifest.PPTXSHA256 != artifact.SHA256 {
 		return nil
 	}
-	refs := specDeckState("deck."+manifest.SourceFormat, []byte(manifest.Source), "").refs()
-	// The ids `semantic render` assigned to slides the author gave none
-	// (go-slide-creator-cmwmg); a sidecar written before it recorded them has
-	// the authored ids only.
+	state := specDeckState("deck."+manifest.SourceFormat, []byte(manifest.Source), "")
+	pkg, closer, err := pptx.OpenFile(pptxPath)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = closer.Close() }()
+	pages, err := pptx.NewSlideEnumerator(pkg)
+	if err != nil {
+		return nil
+	}
+	sources := make([]int, pages.Count())
+	for i := range sources {
+		sources[i] = -1
+	}
+	for _, logical := range manifest.Slides {
+		for _, page := range logical.GeneratedSlides {
+			if page < 0 || page >= len(sources) || sources[page] != -1 {
+				return nil
+			}
+			sources[page] = logical.SourceIndex
+		}
+	}
+	// Legacy sidecars only recorded a logical slide list. A mapping that
+	// doesn't cover the artifact cannot safely resolve slide ids.
+	refs := state.physical(sources, nil).refs()
 	if len(manifest.SlideIDs) == len(refs) {
 		for i := range refs {
 			refs[i].ID = manifest.SlideIDs[i]
