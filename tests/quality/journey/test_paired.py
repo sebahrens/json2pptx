@@ -455,6 +455,23 @@ class DeckSelection(unittest.TestCase):
             self.assertEqual(P.find_pptx(os.path.join(d, "run"), "atlas-multimaster", td), (only, False))
             self.assertEqual(P.find_pptx(os.path.join(d, "empty"), "atlas-multimaster", td), (None, None))
 
+    def test_run_cell_skips_judging_an_unmatched_artifact(self):
+        with tempfile.TemporaryDirectory() as d:
+            td = self.tpl_dir(d)
+            c = cell()
+            rundir = os.path.join(d, "base", P.cell_key(c).replace("|", "_"))
+            slides = [{"kind": "title", "title": "T"}]
+            write_run(rundir, [(slides, True)], True, slides)
+            self.themed(os.path.join(rundir, "final.pptx"), ["Cover"], "Midnight Blue")
+            args = P.argparse.Namespace(no_bridge=True, agent_cmd="true", model="haiku",
+                                        timeout=10, judge_cmd="printf '%s\\n' '{{\"score\":5}}'",
+                                        judge_repeats=1, templates_dir=td)
+            row = P.run_cell(c, "base", "/bin/false", "abc123", args, d, d)
+        self.assertFalse(row["pptx_template_match"])
+        self.assertIsNone(row["layouts_per_deck"])
+        self.assertNotIn("judge_scores", row)
+        self.assertEqual(row["kinds_used"], ["title"])
+
     def test_recollect_rebuilds_rows_from_run_directories(self):
         man = P.load_manifest()
         pair = man["pairs"][0]
