@@ -35,6 +35,7 @@ import (
 
 const (
 	visualReviewCompleteStatus = "visually_reviewed_current_revision"
+	visualReviewPreviewStatus  = "visually_reviewed_preview_only"
 	visualReviewDraftStatus    = "draft_needs_visual_review"
 	// visualReviewUnverifiedStatus is recorded when the review itself is well
 	// formed and positive but its images could not be matched against this
@@ -127,7 +128,7 @@ func mcpSubmitVisualReviewTool() mcp.Tool {
 
 After inspecting every image, submit the thumbnail response's review_ref and approve_all=true to approve all slides. Add slides[] entries for individual verdicts or findings. Without approve_all, slides[] must cover EVERY slide exactly once. Partial coverage, a stale pptx_revision or an out-of-enum finding is rejected and nothing is recorded. Each image must be this server's render of that slide of this PPTX (the path / content_hash render_deck_thumbnails returned); any other is rejected. With no server render to compare, status is reviewed_unverified_images.
 
-status is "visually_reviewed_current_revision" only when every slide is approved with no P0/P1 finding, the images verify and the render's deterministic gate passed; a failed gate gives "reviewed_deterministic_blockers" with blocking_reasons and publishable=false.`),
+Verified approval gives visually_reviewed_current_revision. Deterministic blockers give reviewed_deterministic_blockers. Dry-run previews report preview_only and publishable=false; save the deck and review any new artifact hash before delivery.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaSubmitVisualReview)),
 		mcp.WithString("pptx_path", mcp.Required(), mcp.Description("Path to the reviewed PPTX file.")),
 		mcp.WithString("pptx_revision", mcp.Description("PPTX sha256; default: the file's.")),
@@ -283,9 +284,11 @@ type submitVisualReviewOutput struct {
 	// Publishable is present when this server knows the deterministic gate of
 	// the render that wrote the artifact: the gate passed AND the review is
 	// complete (status visually_reviewed_current_revision).
-	Publishable     *bool    `json:"publishable,omitempty"`
-	BlockingReasons []string `json:"blocking_reasons,omitempty"`
-	Notes           []string `json:"notes,omitempty"`
+	Publishable     *bool                        `json:"publishable,omitempty"`
+	PreviewOnly     bool                         `json:"preview_only,omitempty"`
+	NextToolCall    *patterns.ToolCallSuggestion `json:"next_tool_call,omitempty"`
+	BlockingReasons []string                     `json:"blocking_reasons,omitempty"`
+	Notes           []string                     `json:"notes,omitempty"`
 }
 
 // errVisualReviewRejected marks a review that failed completion validation
@@ -762,6 +765,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 		}
 		return api.MCPSimpleError("INTERNAL", err.Error()), nil
 	}
+	markPreviewReview(ctx, out)
 	out.Notes = append(out.Notes, inferenceNotes...)
 	res, err := mcpOK(ctx, out)
 	if err == nil && !res.IsError && ctx.Err() == nil && out.ImageVerification.verified() {

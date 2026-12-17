@@ -1333,6 +1333,9 @@ func (mc *mcpConfig) finishSpecRequest(ctx context.Context, request mcp.CallTool
 		res.Template = filepath.Base(byoTemplatePath)
 	}
 	fin := renderDeckSpecFinish{Src: src, Run: run, Template: stored, RenderIdentity: renderIdentity, TemplateWarnings: choice.Warnings, Verbose: verbose}
+	if src.DryRun && res.OK {
+		fin.PreviewReplay = previewReplay(request.GetArguments(), src)
+	}
 	fin.Evaluated = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
 	if rawTemplatePath == "" {
 		fin.Trial = mc.specTrialRunner(ctx, request, src, strictness, argTemplate, "")
@@ -2087,6 +2090,7 @@ type renderDeckSpecFinish struct {
 	// TemplateWarnings explain the template choice (go-slide-creator-2dit4).
 	TemplateWarnings []string
 	Verbose          bool
+	PreviewReplay    *patterns.ToolCallSuggestion
 	// Trial validates a variant of the spec as validate_deck_spec would; nil
 	// when the render used a template file a trial would not resolve.
 	Trial func([]byte) ([]trialFinding, bool)
@@ -2115,6 +2119,9 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	}
 	if outcome.Stale {
 		return mc.staleDeckSpecResult(src), nil
+	}
+	if res.OK && src.DryRun {
+		rememberPreviewReview(ctx, res.PptxPath, res.ContentHash, f.PreviewReplay)
 	}
 	res.DeckID, res.Stored, res.Revision = outcome.DeckID, outcome.Stored, outcome.Revision
 	res.ChangedSlides, res.SlideChanges = outcome.Changed, outcome.Changes

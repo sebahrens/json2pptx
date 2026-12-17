@@ -411,3 +411,50 @@ func pausePublicationLog(t *testing.T, event string) (<-chan struct{}, func(), c
 	}))
 	return started, unpause, context.WithValue(context.Background(), publicationLogContext{}, true)
 }
+
+func TestSemanticPreviewReviewOffersPinnedPublication(t *testing.T) {
+	mc := newTestMC(t, withDeckHandles())
+	first := renderDeckSpec(t, mc, map[string]any{"spec": publicationSpec})
+	args := publicationEdit(first, "/slides/0/subtitle", "Reviewed preview")
+	delete(args, "expected_revision")
+	args["dry_run"] = true
+	preview := renderDeckSpec(t, mc, args)
+
+	slides := make([]any, 2)
+	var images []string
+	for i, name := range []string{"first", "second"} {
+		path := filepath.Join(t.TempDir(), name+".png")
+		if err := os.WriteFile(path, []byte(name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		images = append(images, path)
+		slides[i] = map[string]any{"index": i, "verdict": "approved", "image_path": path}
+	}
+	stubRenderCache(t, images)
+	res := mustCall(t, handleSubmitVisualReview, map[string]any{
+		"pptx_path": preview.PptxPath, "pptx_revision": preview.ContentHash, "slides": slides,
+	})
+	var out submitVisualReviewOutput
+	structuredInto(t, res.StructuredContent, &out)
+	if out.Status != visualReviewPreviewStatus || !out.PreviewOnly || out.Publishable == nil || *out.Publishable ||
+		out.Revision != preview.ContentHash || !out.Evidence.Approved || out.NextToolCall == nil {
+		t.Fatalf("invalid preview review: %+v", out)
+	}
+	replay := out.NextToolCall.ArgsTemplate
+	if out.NextToolCall.Tool != "render_deck_spec" || replay["dry_run"] != false ||
+		replay["expected_revision"] != float64(first.Revision) || replay["deck_id"] != first.DeckID {
+		t.Fatalf("invalid replay: %+v", out.NextToolCall)
+	}
+	saved := renderDeckSpec(t, mc, replay)
+	if !saved.Stored || saved.PptxPath == preview.PptxPath || saved.Revision != first.Revision+1 {
+		t.Fatalf("replay did not publish the previewed patch: %+v", saved)
+	}
+	res = mustCall(t, handleSubmitVisualReview, map[string]any{
+		"pptx_path": saved.PptxPath, "pptx_revision": saved.ContentHash, "slides": slides,
+	})
+	out = submitVisualReviewOutput{}
+	structuredInto(t, res.StructuredContent, &out)
+	if out.PreviewOnly || out.Status != visualReviewCompleteStatus || out.Publishable == nil || !*out.Publishable {
+		t.Fatalf("invalid saved review: %+v", out)
+	}
+}
