@@ -113,6 +113,21 @@ class Geometry(unittest.TestCase):
         self.assertEqual(share, 0.5)    # one of two content slides leaves > 35% empty
         self.assertEqual(mn, 10.0)
 
+    def test_body_minimum_distinguishes_labels_tables_and_real_small_copy(self):
+        def item(name, size):
+            return sp(name, 400000, 1600000, 11000000, 400000, "Visible", size)
+
+        labels = [item(name, 1000) for name in ("Source Note", "Section Tracker", "Sticker", "Figure Label")]
+        table = item("body", 1000).replace("<p:sp>", "<p:graphicFrame>").replace("</p:sp>", "</p:graphicFrame>")
+        group = '<p:grpSp><p:grpSpPr><a:xfrm><a:off x="0" y="1600000"/><a:ext cx="5000000" cy="600000"/></a:xfrm></p:grpSpPr>%s%s</p:grpSp>' % (
+            item("Navigator Label", 1000), item("Body", 1200))
+        deck = pptx([[self.title, *labels, table, group], [self.title, *labels], [self.title, item("Body", 1000)]])
+        self.addCleanup(os.unlink, deck)
+        by_slide = []
+        _, mn, _ = M.pptx_metrics(deck, None, by_slide)
+        self.assertEqual([row["min_pt"] for row in by_slide], [12, None, 10])
+        self.assertEqual(mn, 10)
+
     def test_no_pptx_is_null(self):
         with tempfile.TemporaryDirectory() as d:
             sp_path = os.path.join(d, "s.json")

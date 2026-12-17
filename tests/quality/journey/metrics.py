@@ -188,6 +188,29 @@ def _text_height_pt(sp, width_pt):
     return total + 7.2
 
 
+# Match generated shape roles, never the font size or the displayed text.
+# A 10pt body run must remain visible to this metric.
+_LABEL_SHAPES = {"Source Note", "Section Tracker", "Tracker", "Eyebrow", "Sticker",
+                 "Navigator Label", "Heatmap Label", "Figure Label", "Page Number"}
+
+
+def _body_sizes(el):
+    if el.tag == _q("p:grpSp"):
+        for child in el:
+            yield from _body_sizes(child)
+        return
+    if el.tag != _q("p:sp"):
+        return  # Native tables and charts use a separate caption scale.
+    nv = el.find("p:nvSpPr/p:cNvPr", NS)
+    name = nv.get("name", "") if nv is not None else ""
+    if name in _LABEL_SHAPES or name.startswith(("Sticker ", "Conn Label ")):
+        return
+    for run in el.iter(_q("a:r")):
+        props = run.find("a:rPr", NS)
+        if props is not None and props.get("sz") and run.findtext("a:t", "", NS).strip():
+            yield int(props.get("sz")) / 100.0
+
+
 def pptx_metrics(path, spec_slides, per_slide=None):
     """empty_body_share and min_body_pt, approximated from shape extents.
 
@@ -201,7 +224,7 @@ def pptx_metrics(path, spec_slides, per_slide=None):
     (body_bottom - content_bottom) / (body_bottom - title_bottom) > 0.35. Content slides are all
     slides except title/section/closing (by spec kind when the slide counts agree, otherwise by
     title-placeholder type). Body type size = smallest explicit run size (sz) in shapes below the
-    title and above the footer zone (footnotes, source lines and page numbers live there); inherited sizes are not
+    title and above the footer zone, excluding table, chart and generated label roles. Inherited sizes are not
     resolved, so a deck that relies on template defaults reports only its explicit runs.
 
     per_slide, when a list, receives one dict per content slide: index (0-based), empty, fill (share of the
@@ -277,13 +300,9 @@ def pptx_metrics(path, spec_slides, per_slide=None):
                     bottom = y + min(cy, int(_text_height_pt(el, cx / EMU_PT) * EMU_PT))
             if title_bottom - 0.02 * H <= y < body_bottom:
                 content_bottom = max(content_bottom, bottom)
-            # type sizes
-            if title_bottom - 0.02 * H <= y < body_bottom:
-                for rp in el.iter(_q("a:rPr")):
-                    if rp.get("sz"):
-                        v = int(rp.get("sz")) / 100.0
-                        min_pt = v if min_pt is None else min(min_pt, v)
-                        slide_min = v if slide_min is None else min(slide_min, v)
+                for v in _body_sizes(el):
+                    min_pt = v if min_pt is None else min(min_pt, v)
+                    slide_min = v if slide_min is None else min(slide_min, v)
         content += 1
         avail = max(1, body_bottom - title_bottom)
         gap = (body_bottom - min(content_bottom, body_bottom)) / avail

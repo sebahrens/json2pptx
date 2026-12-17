@@ -254,7 +254,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindChartInsight: {
 		"kind":  "chart_insight",
-		"title": "Revenue accelerated through the year",
+		"title": "Revenue rose every quarter",
 		"chart": map[string]any{
 			"type":  "bar",
 			"title": "Quarterly revenue ($M)",
@@ -271,10 +271,10 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 		"insights": []any{
 			"Revenue grew 41% across the year.",
-			"The Q4 step-up reflects the EMEA launch.",
+			"Q4 revenue beat the $42M plan by $6M.",
 		},
 		"source":   "Company filings, FY26",
-		"takeaway": "Momentum supports the H2 targets.",
+		"takeaway": "Revenue beat plan in both H2 quarters.",
 	},
 	KindComparison: {
 		"kind":  "comparison",

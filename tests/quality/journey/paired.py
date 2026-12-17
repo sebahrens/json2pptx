@@ -22,7 +22,7 @@ delta and an exact two-sided sign test, overall and split by brief type and by t
 (spread of one build's cells over repeats) and judge repeats (spread of one deck's judge scores) are reported
 separately, so a judge's noise is never read as authoring variance.
 """
-import argparse, collections, concurrent.futures, hashlib, json, math, os, random, re, shlex, shutil, statistics, subprocess, sys, time, zipfile
+import argparse, collections, concurrent.futures, hashlib, json, math, os, random, re, shlex, shutil, statistics, subprocess, sys, tempfile, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -196,6 +196,9 @@ def collect_row(rundir, cell, build, commit, model, judge_scores=None, templates
     row = {"cell": cell_key(cell), "build": build, "commit": commit, "model": model,
            "pair": cell["pair"], "brief_type": cell["brief_type"], "persona": cell["persona"],
            "template": cell["template"], "pack": cell["pack"], "repeat": cell["repeat"]}
+    audit = os.path.join(rundir, "outside-files.json")
+    if os.path.isfile(audit):
+        row["outside_run_files"] = M.load_json(audit)
     row.update(transcript_metrics(os.path.join(rundir, "log")))
     pptx, matched = find_pptx(rundir, cell["template"], templates_dir)
     row["pptx_template_match"] = matched
@@ -276,8 +279,61 @@ def prompt_for(cell, repo, sock, rundir, binary, model, sources=()):
             % (brief, persona, rundir, rundir, binary, repo, cell["template"], pack, sock, rundir))
 
 
+def _outside_files(root, manifest, results=None):
+    """Inventory files outside recognized cells, omitting only harness artifacts."""
+    root = os.path.abspath(root)
+    owned = {"paired-results.jsonl", "paired-results.recollected.jsonl", "j2p-head", "j2p-base"}
+    if results:
+        owned.add(os.path.relpath(results, root))
+    found = {}
+    for base, dirs, files in os.walk(root):
+        parent = os.path.relpath(base, root)
+        if parent == ".":
+            dirs[:] = [n for n in dirs if n not in ("j2p-base-src", "j2p-head-src", ".git")]
+        elif parent in BUILDS:
+            dirs[:] = [n for n in dirs if not cell_from_dirname(n, manifest)]
+        for name in files:
+            path = os.path.join(base, name)
+            rel = os.path.relpath(path, root)
+            if rel not in owned:
+                st = os.lstat(path)
+                found[rel] = (st.st_size, st.st_mtime_ns)
+    return found
+
+
 def run_cell(cell, build, binary, commit, args, run_root, repo):
-    rundir = os.path.join(run_root, build, cell_key(cell).replace("|", "_"))
+    # Give relative paths (even ../helpers or ../../scripts) a fresh parent
+    # unique to this invocation. Only the working directory is published.
+    name = cell_key(cell).replace("|", "_")
+    if os.path.basename(name) != name or build not in BUILDS:
+        raise ValueError("invalid benchmark cell path")
+    run_root = os.path.abspath(run_root)
+    dest = os.path.join(run_root, build, name)
+    manifest = load_manifest(getattr(args, "manifest", None))
+    results = getattr(args, "results", None)
+    before = _outside_files(run_root, manifest, results)
+    with tempfile.TemporaryDirectory(prefix="paired-") as sandbox:
+        work = os.path.join(sandbox, "agent", name)
+        os.makedirs(work)
+        _run_agent(cell, os.path.abspath(binary), args, work, os.path.abspath(repo))
+        escaped = []
+        for base, dirs, files in os.walk(sandbox):
+            dirs[:] = [n for n in dirs if os.path.join(base, n) != work]
+            escaped.extend(os.path.relpath(os.path.join(base, n), work) for n in files)
+        # Preserve the bridge transcript and relative paths of the agent's
+        # own files. A resumed job cannot see artifacts from earlier cells.
+        shutil.copytree(work, dest, dirs_exist_ok=True, symlinks=True)
+    after = _outside_files(run_root, manifest, results)
+    escaped.extend(k for k, v in after.items() if before.get(k) != v)
+    if escaped:
+        with open(os.path.join(dest, "outside-files.json"), "w") as f:
+            json.dump(sorted(escaped), f)
+        print("outside run directory:", sorted(escaped), file=sys.stderr)
+    scores = run_judge(args, dest, cell)
+    return collect_row(dest, cell, build, commit, args.model, scores, args.templates_dir)
+
+
+def _run_agent(cell, binary, args, rundir, repo):
     os.makedirs(os.path.join(rundir, "out"), exist_ok=True)
     sock = "/tmp/jjp-%d-%s.sock" % (os.getpid(), abs(hash(rundir)) % 10 ** 8)
     bridge = None
@@ -297,7 +353,10 @@ def run_cell(cell, build, binary, commit, args, run_root, repo):
                                 model=args.model, sock=sock, templates_dir=args.templates_dir)
     try:
         with open(os.path.join(rundir, "agent.log"), "w") as lg:
-            subprocess.run(cmd, shell=True, cwd=rundir, stdout=lg, stderr=subprocess.STDOUT, timeout=args.timeout)
+            env = dict(os.environ, TMPDIR=rundir, TMP=rundir, TEMP=rundir, J=rundir,
+                       PYTHONDONTWRITEBYTECODE="1")
+            subprocess.run(cmd, shell=True, cwd=rundir, env=env, stdout=lg,
+                           stderr=subprocess.STDOUT, timeout=args.timeout)
     except subprocess.TimeoutExpired:
         with open(os.path.join(rundir, "agent.log"), "a") as lg:
             lg.write("\n[paired.py: agent timed out after %ds]\n" % args.timeout)
@@ -308,8 +367,6 @@ def run_cell(cell, build, binary, commit, args, run_root, repo):
                 bridge.wait(timeout=15)
             except subprocess.TimeoutExpired:
                 bridge.kill()
-    scores = run_judge(args, rundir, cell)
-    return collect_row(rundir, cell, build, commit, args.model, scores, args.templates_dir)
 
 
 def run_judge(args, rundir, cell):
@@ -366,7 +423,9 @@ def cmd_run(args):
         return cmd_plan(args)
     if not args.agent_cmd:
         sys.exit("--agent-cmd is required (or use --dry-run / the plan subcommand)")
-    args.templates_dir = args.templates_dir or os.path.join(args.repo, "templates")
+    args.repo = os.path.abspath(args.repo)
+    args.out = os.path.abspath(args.out)
+    args.templates_dir = os.path.abspath(args.templates_dir or os.path.join(args.repo, "templates"))
     os.makedirs(args.out, exist_ok=True)
     results = args.results or os.path.join(args.out, "paired-results.jsonl")
     bins = {}
@@ -908,6 +967,9 @@ def recollect_rows(out, templates_dir=None, manifest=None, old_results=None, mod
     old = {}
     if old_results and os.path.exists(old_results):
         old = {(r["cell"], r["build"]): r for r in read_rows(old_results)}
+    outside = sorted(_outside_files(out, manifest, old_results))
+    if outside:
+        print("unattributed files outside run directories:", outside, file=sys.stderr)
     rows = []
     for build in BUILDS:
         bdir = os.path.join(out, build)
@@ -920,6 +982,8 @@ def recollect_rows(out, templates_dir=None, manifest=None, old_results=None, mod
             cell["persona"] = prev.get("persona", cell["persona"])
             row = collect_row(rundir, cell, build, prev.get("commit", ""), prev.get("model", model),
                               prev.get("judge_scores") if prev.get("pptx_template_match") is True else None, templates_dir)
+            if outside:
+                row["unattributed_files"] = outside
             row.update({k: prev[k] for k in TRANSCRIPT_KEYS if k in prev})
             rows.append(row)
     return rows

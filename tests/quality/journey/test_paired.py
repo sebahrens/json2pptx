@@ -88,6 +88,37 @@ class Transcript(unittest.TestCase):
 
 
 class RunCell(unittest.TestCase):
+    def test_each_cell_has_private_parents_and_reports_stray_files(self):
+        first = P.cells(P.load_manifest())[0]
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "runs")
+            args = P.argparse.Namespace(no_bridge=True, model="haiku", timeout=10, judge_cmd=None,
+                                        templates_dir=d, agent_cmd="echo first >../helper.py; mkdir ../../scripts; echo x >../../scripts/a")
+            with contextlib.redirect_stderr(io.StringIO()):
+                row = P.run_cell(first, "head", "/bin/false", "abc", args, out, d)
+            self.assertEqual(set(row["outside_run_files"]), {"../helper.py", "../../scripts/a"})
+            self.assertFalse(os.path.exists(os.path.join(out, "head", "helper.py")))
+            args.agent_cmd = 'if test -e ../helper.py; then echo contaminated; else echo clean; fi'
+            other = dict(first, repeat=2)
+            second = P.run_cell(other, "head", "/bin/false", "abc", args, out, d)
+            self.assertNotIn("outside_run_files", second)
+            with open(os.path.join(out, "head", P.cell_key(other).replace("|", "_"), "agent.log")) as f:
+                self.assertEqual(f.read().strip(), "clean")
+            with open(os.path.join(out, "head", "stale.py"), "w") as f:
+                f.write("stray")
+            with contextlib.redirect_stderr(io.StringIO()):
+                rows = P.recollect_rows(out, d)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["outside_run_files"], row["outside_run_files"])
+            self.assertTrue(all(r["unattributed_files"] == ["head/stale.py"] for r in rows))
+
+    def test_documented_agent_uses_only_local_mcp(self):
+        with open(os.path.join(P.HERE, "README.md")) as f:
+            cmd = next(line for line in f if "--agent-cmd '" in line)
+        self.assertIn("--strict-mcp-config", cmd)
+        for name in ("python3", "cd", "ls", "cat"):
+            self.assertIn("Bash(%s:*)" % name, cmd)
+
     def test_run_cell_with_a_fake_agent_command(self):
         fake = "\n".join(["import json, os, sys", "j = sys.argv[1]", "os.makedirs(j + '/log', exist_ok=True)",
                           "call = {'n': 1, 'method': 'tools/call', 'params': {'name': 'validate_deck_spec', 'arguments': {'spec': {}}}, 'is_error': False}",
