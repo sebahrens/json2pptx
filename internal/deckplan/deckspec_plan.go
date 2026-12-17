@@ -121,6 +121,9 @@ type DeckSpecSlot struct {
 	// Regions describes the drafted regions of a mixed-region slot (kind
 	// regions): each region's path, position, role, kind and facts.
 	Regions []RegionSlot `json:"regions,omitempty"`
+	// TemplateSupport reports feasibility for the draft's current composition,
+	// or unknown when authoring still has to determine that composition.
+	TemplateSupport *patterns.TemplateSupport `json:"template_support,omitempty"`
 }
 
 // deckSpecSlotDef is one narrative slot of the storyline.
