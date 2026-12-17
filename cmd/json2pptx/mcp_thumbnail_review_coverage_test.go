@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/render"
@@ -115,19 +116,20 @@ func TestPartialThumbnailsGuideCallerThroughReviewCoverage(t *testing.T) {
 }
 
 func TestThumbnailReviewCoverageIsScopedToSessionAndRevision(t *testing.T) {
-	key := thumbnailReviewKey{session: t.TempDir(), hash: "original"}
-	if missing := thumbnailReviewMissing(key, 2, []renderedSlideMeta{{Index: 0}}); !slices.Equal(missing, []int{1}) {
+	key := thumbnailReviewKey{session: t.TempDir(), hash: strings.Repeat("a", 64)}
+	updateThumbnailReviewState(key, map[int]string{0: "red"}, nil)
+	if missing := thumbnailReviewMissing(key, 2, nil); !slices.Equal(missing, []int{1}) {
 		t.Fatalf("missing=%v, want [1]", missing)
 	}
 	for _, other := range []thumbnailReviewKey{
 		{session: key.session + "-other", hash: key.hash},
-		{session: key.session, hash: key.hash + "-revised"},
+		{session: key.session, hash: strings.Repeat("b", 64)},
 	} {
-		if missing := thumbnailReviewMissing(other, 2, []renderedSlideMeta{{Index: 1}}); !slices.Equal(missing, []int{0}) {
+		if missing := thumbnailReviewMissing(other, 2, map[int]string{1: "blue"}); !slices.Equal(missing, []int{0}) {
 			t.Errorf("coverage leaked across sessions or revisions: missing=%v, want [0]", missing)
 		}
 	}
-	if missing := thumbnailReviewMissing(key, 2, []renderedSlideMeta{{Index: 1}}); len(missing) != 0 {
+	if missing := thumbnailReviewMissing(key, 2, map[int]string{1: "blue"}); len(missing) != 0 {
 		t.Fatalf("original revision lost prior session coverage: %v", missing)
 	}
 }

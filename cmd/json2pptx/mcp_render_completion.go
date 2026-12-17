@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -70,9 +71,9 @@ func rawCompletionStatus(fit []patterns.FitFinding, slideCount int, outputFindin
 // submit_visual_review needs, at the cost of the changed slides alone. The
 // density is carried when the hashes were not rendered at the default: a
 // content_hash is a pixel hash.
-func nextCallRenderThumbnails(pptxPath string, changed []int, earlier ...string) *patterns.ToolCallSuggestion {
+func nextCallRenderThumbnails(ctx context.Context, pptxPath string, changed []int, earlier ...string) *patterns.ToolCallSuggestion {
 	args := map[string]any{"pptx_path": pptxPath}
-	held, density := heldThumbnailHashes(append([]string{pptxPath}, earlier...)...)
+	held, density := heldThumbnailHashes(ctx, append([]string{pptxPath}, earlier...)...)
 	switch {
 	case len(held) > 0 && len(held) <= maxCarriedKnownHashes:
 		args[argKnownHashes] = held
@@ -116,11 +117,11 @@ func reviewSubmitContract() string {
 // renderNextToolCall picks the step after a successful render: the first
 // blocking finding's own fix when the deck is not deterministically ready,
 // else the thumbnails that feed the visual review.
-func renderNextToolCall(deterministicReady bool, blockingFix *patterns.ToolCallSuggestion, pptxPath string, changed []int, earlier ...string) *patterns.ToolCallSuggestion {
+func renderNextToolCall(ctx context.Context, deterministicReady bool, blockingFix *patterns.ToolCallSuggestion, pptxPath string, changed []int, earlier ...string) *patterns.ToolCallSuggestion {
 	if !deterministicReady && blockingFix != nil {
 		return blockingFix
 	}
-	return nextCallRenderThumbnails(pptxPath, changed, earlier...)
+	return nextCallRenderThumbnails(ctx, pptxPath, changed, earlier...)
 }
 
 // firstBlockingFitCall returns the next_tool_call of the first refuse-class

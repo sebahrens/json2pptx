@@ -90,10 +90,10 @@ func TestGenerateReportsCompletionState(t *testing.T) {
 
 func TestRenderNextToolCallChain(t *testing.T) {
 	fix := &patterns.ToolCallSuggestion{Tool: "repair_slide", ArgsTemplate: map[string]any{}}
-	if got := renderNextToolCall(false, fix, "/o/d.pptx", nil); got != fix {
+	if got := renderNextToolCall(context.Background(), false, fix, "/o/d.pptx", nil); got != fix {
 		t.Errorf("blocked render should chain to the blocking fix, got %+v", got)
 	}
-	got := renderNextToolCall(true, fix, "/o/d.pptx", []int{2})
+	got := renderNextToolCall(context.Background(), true, fix, "/o/d.pptx", []int{2})
 	if got.Tool != "render_deck_thumbnails" || got.ArgsTemplate["pptx_path"] != "/o/d.pptx" {
 		t.Fatalf("ready render: got %+v", got)
 	}

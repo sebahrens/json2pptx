@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,14 +13,14 @@ import (
 // the hashes an earlier artifact of the same deck delivered.
 func TestHeldThumbnailHashesSurvivePartialRender(t *testing.T) {
 	older, newer := "/tmp/tsgwg-rev1.pptx", "/tmp/tsgwg-rev2.pptx"
-	recordDeliveredThumbnails(older, defaultThumbnailDensity, map[int]string{0: "a0", 1: "a1", 2: "a2", 3: "a3"})
-	recordDeliveredThumbnails(newer, defaultThumbnailDensity, map[int]string{2: "b2"})
-	got, density := heldThumbnailHashes(newer, older)
+	recordDeliveredThumbnails(context.Background(), older, defaultThumbnailDensity, map[int]string{0: "a0", 1: "a1", 2: "a2", 3: "a3"})
+	recordDeliveredThumbnails(context.Background(), newer, defaultThumbnailDensity, map[int]string{2: "b2"})
+	got, density := heldThumbnailHashes(context.Background(), newer, older)
 	want := []string{"a0", "a1", "b2", "a3"}
 	if density != defaultThumbnailDensity || strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Errorf("held = %v at %d, want %v", got, density, want)
 	}
-	call := nextCallRenderThumbnails(newer, []int{2}, older)
+	call := nextCallRenderThumbnails(context.Background(), newer, []int{2}, older)
 	var known []string
 	structuredInto(t, call.ArgsTemplate[argKnownHashes], &known)
 	if len(known) != 4 {
@@ -40,7 +41,7 @@ func TestSubmitVisualReviewAcceptsTheShownImage(t *testing.T) {
 		if err := os.WriteFile(shown[i], data, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		recordShownImage(pptxPath, i, data)
+		recordShownImageHash(sha, i, data)
 	}
 	out, err := submitVisualReview(submitVisualReviewInput{PPTXPath: pptxPath, PPTXRevision: sha, Slides: allSlides(shown, "approved")})
 	if err != nil {

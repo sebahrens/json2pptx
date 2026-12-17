@@ -775,13 +775,12 @@ func TestGetStartedNotesDoNotMisreportTheProfile(t *testing.T) {
 }
 
 // go-slide-creator-px402: every profile's get_started names known_hashes and
-// larger_render where it tells the agent to look at slides, and the revise
-// thumbnails step shows the arguments the live next_tool_call carries after a
-// re-render — known_hashes, not slide_indices.
+// larger_render where it tells the agent to look at slides. The revise
+// example should work even before the caller has any held hashes.
 func TestGetStartedThumbnailStepsMatchTheLiveNextCall(t *testing.T) {
 	const pptx = "/tmp/px402-live.pptx"
-	recordDeliveredThumbnails(pptx, defaultThumbnailDensity, map[int]string{0: "h0", 1: "h1"})
-	live := nextCallRenderThumbnails(pptx, []int{1})
+	recordDeliveredThumbnails(context.Background(), pptx, defaultThumbnailDensity, map[int]string{0: "h0", 1: "h1"})
+	live := nextCallRenderThumbnails(context.Background(), pptx, []int{1})
 	if _, ok := live.ArgsTemplate[argKnownHashes]; !ok || len(live.ArgsTemplate) != 2 {
 		t.Fatalf("live next_tool_call args = %v, want pptx_path and known_hashes", live.ArgsTemplate)
 	}
@@ -811,13 +810,13 @@ func TestGetStartedThumbnailStepsMatchTheLiveNextCall(t *testing.T) {
 					continue
 				}
 				found = true
-				for key := range live.ArgsTemplate {
-					if _, ok := s.ArgsTemplate[key]; !ok {
-						t.Errorf("%s revise thumbnails args_template %v lacks %q, which the live next_tool_call carries", profile, s.ArgsTemplate, key)
-					}
+				example := copyArgs(s.ArgsTemplate)
+				example["pptx_path"] = pptx
+				if len(example) != 1 {
+					t.Errorf("%s revise thumbnails example should only require the path: %v", profile, s.ArgsTemplate)
 				}
-				if _, stale := s.ArgsTemplate["slide_indices"]; stale || len(s.ArgsTemplate) != len(live.ArgsTemplate) {
-					t.Errorf("%s revise thumbnails args_template = %v, want the live call's keys %v", profile, s.ArgsTemplate, live.ArgsTemplate)
+				if err := thumbnailInputSchema(t).Validate(roundTripJSON(t, example)); err != nil {
+					t.Errorf("%s revise thumbnail example rejected: %v", profile, err)
 				}
 			}
 			if !found {

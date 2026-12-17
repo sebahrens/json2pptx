@@ -533,6 +533,10 @@ func TestThumbnailRepeatPassCarriesKnownHashes(t *testing.T) {
 	if err := os.WriteFile(pptx, []byte("not a real deck; only its path and hash are used"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	source, err := render.HashFile(pptx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	deckAt := func(width, height int, changed int) *render.DeckResult {
 		deck := &render.DeckResult{SlideCount: 4}
 		for i := 0; i < 4; i++ {
@@ -540,7 +544,7 @@ func TestThumbnailRepeatPassCarriesKnownHashes(t *testing.T) {
 			if i == changed {
 				seed = 200
 			}
-			img, err := render.SlideImageFromBytes(i, syntheticSlidePNG(t, width, height, seed), "src")
+			img, err := render.SlideImageFromBytes(i, syntheticSlidePNG(t, width, height, seed), source)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -561,7 +565,7 @@ func TestThumbnailRepeatPassCarriesKnownHashes(t *testing.T) {
 	}
 
 	// Nothing delivered yet: a re-render names the slides that changed.
-	if args := nextCallRenderThumbnails(pptx, []int{2}).ArgsTemplate; args[argKnownHashes] != nil || !slices.Equal(args["slide_indices"].([]int), []int{2}) {
+	if args := nextCallRenderThumbnails(context.Background(), pptx, []int{2}).ArgsTemplate; args[argKnownHashes] != nil || !slices.Equal(args["slide_indices"].([]int), []int{2}) {
 		t.Fatalf("before any thumbnails the call names the changed slides: %+v", args)
 	}
 
@@ -578,7 +582,7 @@ func TestThumbnailRepeatPassCarriesKnownHashes(t *testing.T) {
 
 	// A one-slide zoom at density 100 does not displace the full pass.
 	zoom := &render.DeckResult{SlideCount: 4, Selected: []int{1}}
-	img, err := render.SlideImageFromBytes(1, syntheticSlidePNG(t, 1334, 750, 1), "src")
+	img, err := render.SlideImageFromBytes(1, syntheticSlidePNG(t, 1334, 750, 1), source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -589,8 +593,8 @@ func TestThumbnailRepeatPassCarriesKnownHashes(t *testing.T) {
 
 	// The repeat pass: the same file, or a new artifact of the same deck.
 	for _, call := range []*patterns.ToolCallSuggestion{
-		nextCallRenderThumbnails(pptx, []int{2}),
-		nextCallRenderThumbnails(filepath.Join(dir, "deck-r2.pptx"), []int{2}, pptx),
+		nextCallRenderThumbnails(context.Background(), pptx, []int{2}),
+		nextCallRenderThumbnails(context.Background(), filepath.Join(dir, "deck-r2.pptx"), []int{2}, pptx),
 	} {
 		args := call.ArgsTemplate
 		held, _ := args[argKnownHashes].([]string)

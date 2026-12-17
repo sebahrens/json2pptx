@@ -141,9 +141,8 @@ func drawSheetLabel(dst *image.RGBA, face font.Face, x, y, w int, label string) 
 	}
 }
 
-// contactSheetResult renders deck as one labelled image. Per-slide metadata
-// (path, content_hash) is still returned, so submit_visual_review takes the
-// slides' own images exactly as after a per-slide pass.
+// contactSheetResult renders the deck as one labelled image. Individual
+// slide thumbnails are still needed for visual review.
 func contactSheetResult(ctx context.Context, request mcp.CallToolRequest, deck *render.DeckResult) *mcp.CallToolResult {
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
@@ -168,7 +167,7 @@ func contactSheetResult(ctx context.Context, request mcp.CallToolRequest, deck *
 		cells = append(cells, sheetSlide{Label: fmt.Sprint(s.Index), PNG: data})
 	}
 	if request.GetString("pptx_path", "") != "" {
-		stampThumbnailArtifact(ctx, request, &resp, nil, nil, true)
+		stampThumbnailArtifact(ctx, request, &resp, nil)
 		for i := range cells {
 			cells[i].Label = sheetLabel(cells[i].Label, resp.Slides[i].ID)
 		}
@@ -184,6 +183,9 @@ func contactSheetResult(ctx context.Context, request mcp.CallToolRequest, deck *
 	res, err := api.MCPImageResult(ctx, resp, []api.MCPImage{img})
 	if err != nil {
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err))
+	}
+	if err := ctx.Err(); err != nil {
+		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
 	return res
 }

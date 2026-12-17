@@ -152,16 +152,15 @@ type completionProtocol struct {
 // carried known_hashes (go-slide-creator-px402).
 const (
 	getStartedLargerRenderHint = "Text too small to judge? Send the response's larger_render (that slide, density:100)."
-	getStartedKnownHashesHint  = "the re-render's next_tool_call carries known_hashes, so only changed slides return an image."
-	getStartedReviseThumbnails = "Send render_deck_spec's next_tool_call as given: one pass over the whole revision whose known_hashes (the content_hash values you already hold) return an image only for slides whose pixels changed — the slides changed_slides names (0-based); an empty list means nothing looks different. With no earlier thumbnails it names them as slide_indices instead; then make one full-deck pass over the revision you ship. " + getStartedLargerRenderHint
+	getStartedKnownHashesHint  = "If the render suggests known_hashes, pass the array as returned to skip images you already hold."
+	getStartedReviseThumbnails = "Follow render_deck_spec’s next_tool_call to retrieve thumbnails or submit your review. If the thumbnail call includes known_hashes, pass the array intact to skip images you already hold. Omit known_hashes on a first pass. Follow any continuation to retrieve the remaining slides before reviewing. " + getStartedLargerRenderHint
 )
 
 // getStartedReviseThumbnailArgs is the revise thumbnails step's args_template:
 // the keys of the live next_tool_call.
 func getStartedReviseThumbnailArgs() map[string]any {
 	return map[string]any{
-		"pptx_path":    "<pptx_path from render_deck_spec>",
-		argKnownHashes: "<known_hashes from render_deck_spec's next_tool_call>",
+		"pptx_path": "<pptx_path from render_deck_spec>",
 	}
 }
 

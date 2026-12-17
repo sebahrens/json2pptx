@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -25,7 +26,7 @@ import (
 //   - an entry that is just an image path;
 //   - approve_all: true, one approval for every slide, with findings only for
 //     the slides listed;
-//   - the image of a slide that sent none is this server's own render of it;
+//   - omitted image evidence comes from individual thumbnails the caller received;
 //   - pptx_revision from the file, a free-text reviewer recorded as host.
 //
 // On a rejection the call is echoed back corrected, from what was sent.
@@ -41,7 +42,7 @@ var reviewVerdictSynonyms = map[string]string{
 
 // normalizeVisualReviewArgs returns args in the canonical shape plus one note
 // per inference; args itself is not modified.
-func normalizeVisualReviewArgs(args map[string]any, path string) (map[string]any, []string) {
+func normalizeVisualReviewArgs(ctx context.Context, args map[string]any, path string) (map[string]any, []string) {
 	out := copyArgs(args)
 	var notes []string
 
@@ -98,9 +99,9 @@ func normalizeVisualReviewArgs(args map[string]any, path string) (map[string]any
 	if items == nil {
 		return out, notes
 	}
-	var known map[int][]string
+	var known map[int]string
 	if artErr == nil {
-		known = knownSlideHashes(art.SHA256)
+		known, _ = thumbnailReviewEvidence(thumbnailReviewKey{thumbnailSession(ctx), art.SHA256})
 	}
 	slides := make([]any, 0, len(items))
 	inferred := map[string]bool{}
@@ -119,7 +120,7 @@ func normalizeVisualReviewArgs(args map[string]any, path string) (map[string]any
 var reviewInferenceNote = map[string]string{
 	"index":   "slides[].index was inferred from the slide-NN file name or the entry's position.",
 	"verdict": "slides[].verdict defaulted to approved where a slide had no P0/P1 finding.",
-	"image":   "slides[] without an image were matched against this server's own render of that slide.",
+	"image":   "Missing image hashes were filled from individual thumbnails this session received or confirmed holding.",
 }
 
 // fillApproveAll adds an empty entry for every slide of the deck that items
@@ -157,7 +158,7 @@ func reviewIndex(v any) (int, bool) {
 
 // normalizeReviewSlide completes one slides[] entry; position is its place in
 // the array.
-func normalizeReviewSlide(it any, position int, known map[int][]string, inferred map[string]bool) any {
+func normalizeReviewSlide(it any, position int, known map[int]string, inferred map[string]bool) any {
 	m, ok := it.(map[string]any)
 	if !ok {
 		s, isStr := it.(string)
@@ -196,8 +197,8 @@ func normalizeReviewSlide(it any, position int, known map[int][]string, inferred
 	p, _ := m["image_path"].(string)
 	h, _ := m["image_sha256"].(string)
 	if p == "" && h == "" {
-		if idx, isNum := reviewIndex(m["index"]); isNum && len(known[idx]) > 0 {
-			m["image_sha256"] = known[idx][0]
+		if idx, isNum := reviewIndex(m["index"]); isNum && known[idx] != "" {
+			m["image_sha256"] = known[idx]
 			inferred["image"] = true
 		}
 	}

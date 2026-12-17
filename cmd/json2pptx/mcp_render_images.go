@@ -141,21 +141,28 @@ const largerRenderDensity = 100
 // image blocks came out narrower than the delivery width; nil when they are
 // already as large as an image block gets, or nothing was delivered.
 func largerRenderFor(pptxPath string, slides []renderedSlideMeta) *largerRenderCall {
-	narrow := false
-	for _, s := range slides {
-		if s.ImageWidth > 0 && s.ImageWidth < api.MCPImageMaxWidth {
-			narrow = true
-			break
-		}
-	}
-	if !narrow || pptxPath == "" {
+	if pptxPath == "" {
 		return nil
 	}
+	var narrow []int
+	for _, s := range slides {
+		if s.ImageWidth > 0 && s.ImageWidth < api.MCPImageMaxWidth {
+			narrow = append(narrow, s.Index)
+		}
+	}
+	if len(narrow) == 0 {
+		return nil
+	}
+	when := "Render this slide larger to inspect text of 12pt or less."
+	if len(slides) > 1 {
+		when = "Render one slide larger to inspect text of 12pt or less. Replace the example index with the 0-based index of the slide you want to inspect."
+	}
+
 	return &largerRenderCall{
-		When: "text of 12pt or less cannot be read at this size: render that slide larger before judging it",
+		When: when,
 		ToolCallSuggestion: patterns.ToolCallSuggestion{Tool: "render_deck_thumbnails", ArgsTemplate: map[string]any{
 			"pptx_path":     pptxPath,
-			"slide_indices": "<[index or id] of the slide to read>",
+			"slide_indices": []int{narrow[0]},
 			"density":       largerRenderDensity,
 		}},
 	}
@@ -204,12 +211,9 @@ func slideImageMCPResult(ctx context.Context, request mcp.CallToolRequest, img *
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
 	if wantsBase64JSON(request) {
-		res, err := api.MCPSuccessResult(ctx, img)
-		if err != nil {
-			return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err))
-		}
-		if err := ctx.Err(); err != nil {
-			return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
+		res := legacyThumbnailsResult(ctx, img)
+		if !res.IsError && request.GetString("pptx_path", "") != "" {
+			updateThumbnailReviewState(thumbnailReviewKey{thumbnailSession(ctx), img.SourceHash}, map[int]string{img.Index: img.ContentHash}, nil)
 		}
 		return res
 	}
@@ -219,13 +223,16 @@ func slideImageMCPResult(ctx context.Context, request mcp.CallToolRequest, img *
 	}
 	one := []renderedSlideMeta{meta}
 	stampSlideIDs(request.GetString("pptx_path", ""), one)
-	recordShownImage(request.GetString("pptx_path", ""), img.Index, enc.Data)
 	res, err := api.MCPImageResult(ctx, renderedSlideImageResponse{renderedSlideMeta: one[0], Delivery: deliveryImageContent}, []api.MCPImage{enc})
 	if err != nil {
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err))
 	}
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
+	}
+	if request.GetString("pptx_path", "") != "" {
+		recordShownImageHash(img.SourceHash, img.Index, enc.Data)
+		updateThumbnailReviewState(thumbnailReviewKey{thumbnailSession(ctx), img.SourceHash}, map[int]string{img.Index: img.ContentHash}, nil)
 	}
 	return res
 }
@@ -252,12 +259,27 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 	}
 	held := func(s render.SlideImage) bool { return s.ContentHash != "" && known[s.ContentHash] }
 	if wantsBase64JSON(request) {
-		recordDeckThumbnails(request, deck)
 		var payload any = deck
 		if len(known) > 0 {
 			payload = legacyDeckWithoutKnown(deck, held)
 		}
-		return legacyThumbnailsResult(ctx, payload)
+		res := legacyThumbnailsResult(ctx, payload)
+		if !res.IsError {
+			delivered := make(map[int]string, len(deck.Slides))
+			sourceHash := ""
+			for _, s := range deck.Slides {
+				if s.ContentHash == "" || !held(s) && s.PNG64 == "" && s.Path == "" {
+					continue
+				}
+				sourceHash = s.SourceHash
+				delivered[s.Index] = s.ContentHash
+				if !held(s) {
+					rememberDeliveredThumb(ctx, s.ContentHash)
+				}
+			}
+			commitThumbnailDelivery(ctx, request, sourceHash, delivered)
+		}
+		return res
 	}
 	resp := renderedDeckThumbnailsResponse{
 		Slides:     make([]renderedSlideMeta, 0, len(deck.Slides)),
@@ -267,7 +289,8 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		Selected:   deck.Selected,
 	}
 	images := make([]api.MCPImage, 0, len(deck.Slides))
-	var shown []int // slide index of each image block, for recordShownImage
+	var shown []render.SlideImage // slide corresponding to each image block
+	delivered := make(map[int]string, len(deck.Slides))
 	page := newThumbnailPage(request, deck)
 	for _, s := range deck.Slides {
 		if err := ctx.Err(); err != nil {
@@ -290,6 +313,7 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 				meta.OutputPath = copyThumbnailTo(outDir, s.Index, data)
 			}
 			resp.Slides = append(resp.Slides, meta)
+			delivered[s.Index] = s.ContentHash
 			continue
 		}
 		meta, enc, err := slideImageToMCP(s, len(images)+1)
@@ -303,14 +327,14 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		resp.hoistSharedMeta(&meta)
 		resp.Slides = append(resp.Slides, meta)
 		images = append(images, enc)
-		shown = append(shown, s.Index)
-		rememberDeliveredThumb(ctx, s.ContentHash)
+		shown = append(shown, s)
+		delivered[s.Index] = s.ContentHash
 		page.add(enc)
 	}
 	page.finish(&resp)
 	if pptxPath := request.GetString("pptx_path", ""); pptxPath != "" {
 		page.nextPage(&resp, pptxPath)
-		stampThumbnailArtifact(ctx, request, &resp, shown, images, false)
+		stampThumbnailArtifact(ctx, request, &resp, delivered)
 	}
 	res, err := api.MCPImageResult(ctx, resp, images)
 	if err != nil {
@@ -319,13 +343,20 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
-	delivered := make(map[int]string, len(resp.Slides))
-	for _, slide := range resp.Slides {
-		delivered[slide.Index] = slide.ContentHash
+	for i, s := range shown {
+		recordShownImageHash(s.SourceHash, s.Index, images[i].Data)
+		rememberDeliveredThumb(ctx, s.ContentHash)
 	}
-	recordDeliveredThumbnails(request.GetString("pptx_path", ""),
-		clampedRenderDensity(request.GetArguments(), defaultThumbnailDensity, 25, 150), delivered)
+	commitThumbnailDelivery(ctx, request, resp.SourceHash, delivered)
 	return res
+}
+
+func commitThumbnailDelivery(ctx context.Context, request mcp.CallToolRequest, sourceHash string, delivered map[int]string) {
+	path := request.GetString("pptx_path", "")
+	recordDeliveredThumbnails(ctx, path, clampedRenderDensity(request.GetArguments(), defaultThumbnailDensity, 25, 150), delivered)
+	if path != "" {
+		updateThumbnailReviewState(thumbnailReviewKey{thumbnailSession(ctx), sourceHash}, delivered, nil)
+	}
 }
 
 // legacyThumbnailsResult marshals the include_base64_json payload.

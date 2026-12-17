@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"github.com/sebahrens/json2pptx/internal/testutil"
 
@@ -134,7 +135,7 @@ func TestResentSpecContinuesItsDeck(t *testing.T) {
 			}
 			// The agent looked at the first render's thumbnails.
 			held := map[int]string{0: "h0", 1: "h1", 2: "h2", 3: "h3"}
-			recordDeliveredThumbnails(first.PptxPath, defaultThumbnailDensity, held)
+			recordDeliveredThumbnails(context.Background(), first.PptxPath, defaultThumbnailDensity, held)
 
 			revised := chromeDeckSpec(t, template, func(doc map[string]any) {
 				doc["slides"].([]any)[2].(map[string]any)["title"] = "Costs fell 9%"
