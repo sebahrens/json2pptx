@@ -79,7 +79,7 @@ blockers. A changed slide invalidates its verdict; image identity
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` separates executable
 repairs from advice.
 For `preview_only`, save with `dry_run:false` and review. Check `publishable`
-and `chart_exhibits[].edit_data` before handoff. Keep Q4-only plans in a visible insight.
+and `chart_exhibits[].edit_data` before handoff. Show one-period targets in an insight. Never fill gaps with zeros.
 Keep required divider text when it fits.
 
 ## References, load when relevant
