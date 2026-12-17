@@ -27,14 +27,25 @@ func stageDeckOutput(destination string) (stagedDeckOutput, error) {
 }
 
 func (s stagedDeckOutput) discard() {
-	_ = os.RemoveAll(filepath.Dir(s.path))
+	if s.path != "" {
+		_ = os.RemoveAll(filepath.Dir(s.path))
+	}
 }
 
 // publish commits the selected candidate and reports the state of the public
 // destination at that point. Discarding a candidate never touches that path.
 func (s stagedDeckOutput) publish(ctx context.Context) (bool, error) {
-	unlock := lockOutputPath(s.destination)
+	unlock, err := lockOutputPathContext(ctx, s.destination)
+	if err != nil {
+		return false, err
+	}
 	defer unlock()
+	return s.publishLocked(ctx)
+}
+
+// publishLocked is called while the destination is locked. A deck handle
+// update calls it after its revision check and before making that update visible.
+func (s stagedDeckOutput) publishLocked(ctx context.Context) (bool, error) {
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
@@ -49,7 +60,16 @@ func (s stagedDeckOutput) publish(ctx context.Context) (bool, error) {
 }
 
 func (s stagedDeckOutput) publishResult(ctx context.Context, result *RenderResult) error {
-	overwrote, err := s.publish(ctx)
+	unlock, err := lockOutputPathContext(ctx, s.destination)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	return s.publishResultLocked(ctx, result)
+}
+
+func (s stagedDeckOutput) publishResultLocked(ctx context.Context, result *RenderResult) error {
+	overwrote, err := s.publishLocked(ctx)
 	if err != nil {
 		return err
 	}

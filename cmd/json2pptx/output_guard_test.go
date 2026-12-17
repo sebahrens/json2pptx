@@ -128,8 +128,8 @@ func TestValidatedRunAdmissionRejectsAnotherWriter(t *testing.T) {
 	writeStagedTestDeck(t, path, "deck A")
 	mc.keepValidatedRun(fp, res)
 	replayed := filepath.Join(dir, "promoted.pptx")
-	got, ok := mc.promoteValidatedRun(fp.key, replayed, time.Now())
-	if !ok || got.ContentHash != hash {
+	got, ok, err := mc.promoteValidatedRun(context.Background(), fp.key, replayed, time.Now())
+	if err != nil || !ok || got.ContentHash != hash {
 		t.Fatalf("matching bytes were not promoted with their digest: %+v", got)
 	}
 	requireStagedTestDeck(t, replayed, "deck A")

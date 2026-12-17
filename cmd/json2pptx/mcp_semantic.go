@@ -1064,7 +1064,7 @@ func semanticRenderToMCP(r semanticRenderResult, explanation *semantic.DeckExpla
 
 func mcpRenderDeckSpecTool() mcp.Tool {
 	return withSpecOrDeckIDChoice(mcp.NewTool("render_deck_spec", withToolOptions([]mcp.ToolOption{
-		mcp.WithDescription(`Compile a DeckSpec and render it to a .pptx — the recommended one-call path for a NEW deck. Returns {success, pptx_path, deterministic_ready, publishable, blocking_reasons[], quality_summary, diagnostics[], waivers[], explanation_summary}. success/ok mean the artifact was WRITTEN; deterministic_ready means no blocking diagnostic (severity error, blocking:true) remains, and deterministic_blocking_reasons names each by code and path. publishable also needs an approved all-slide visual verdict and is false on a fresh render: render every slide with render_deck_thumbnails, inspect the images, then record the verdict with submit_visual_review. diagnostics are validate_deck_spec's findings for the same spec and template, at JSON Pointer paths; quality_summary is an input heuristic (0-100, basis="input"; not a visual verdict). Parse/template errors use a finding envelope; other failures use success=false. Check stored and revision before retrying edits. dry_run:true skips saving the spec and can still write a PPTX.`),
+		mcp.WithDescription(`Compile a DeckSpec and render it to a .pptx — the recommended one-call path for a NEW deck. Returns {success, pptx_path, deterministic_ready, publishable, blocking_reasons[], quality_summary, diagnostics[], waivers[], explanation_summary}. success/ok mean the artifact was WRITTEN; deterministic_ready means no blocking diagnostic (severity error, blocking:true) remains, and deterministic_blocking_reasons names each by code and path. publishable also needs an approved all-slide visual verdict and is false on a fresh render: render every slide with render_deck_thumbnails, inspect the images, then record the verdict with submit_visual_review. diagnostics are validate_deck_spec's findings for the same spec and template, at JSON Pointer paths; quality_summary is an input heuristic (0-100, basis="input"; not a visual verdict). Parse/template errors use a finding envelope; other failures use success=false. Check stored and revision before retrying edits. dry_run:true writes a separate preview PPTX without saving the spec.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaRenderDeckSpec)),
 		deckSpecOrHandleArg("The DeckSpec to render: a JSON object ({meta:{…}, slides:[{kind, …}]}) or a YAML/JSON string. Resent with the same title, template and slide ids, it is the next revision of its deck_id."),
 	}, deckHandleToolParams("render_deck_spec"), []mcp.ToolOption{
@@ -1117,6 +1117,9 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	if errRes != nil {
 		return errRes, nil
 	}
+	if err := ctx.Err(); err != nil {
+		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", err.Error()), nil
+	}
 	data, filename := src.Data, src.Filename
 	verbose, errRes := semanticOptionalBool("render_deck_spec", "verbose", request)
 	if errRes != nil {
@@ -1151,36 +1154,9 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 
 	startTime := time.Now()
 	var choice specTemplateChoice
-	// byoTemplatePath / assetBaseDir are what this render resolved, stored on
-	// the handle so a deck_id-only follow-up keeps them (go-slide-creator-b7qqg.8).
-	var byoTemplatePath, assetBaseDir, templateHash string
+	var run specRunOutcome
 	finish := func(res renderDeckSpecResponse) (*mcp.CallToolResult, error) {
-		// The handle keeps the template it is bound to; only the first call
-		// that names one binds it (go-slide-creator-2dit4).
-		stored := deckTemplateSource{Template: choice.Bind, BaseDir: assetBaseDir}
-		if byoTemplatePath != "" && !choice.OneOff && choice.Bind == "" {
-			stored = deckTemplateSource{TemplatePath: byoTemplatePath, BaseDir: assetBaseDir}
-		}
-		if !choice.OneOff {
-			stored.Hash = templateHash
-		}
-		if choice.OneOff && src.TemplatePath != "" {
-			// A bound bring-your-own template was vetted against its own root.
-			stored.BaseDir = ""
-		}
-		// A call rendered on a template the deck is not bound to leaves a file
-		// that looks unlike the bound template's: the change list and the
-		// last-render baseline are measured on what was actually rendered.
-		renderIdentity := ""
-		if choice.OneOff {
-			renderIdentity = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
-		}
-		fin := renderDeckSpecFinish{Src: src, Template: stored, RenderIdentity: renderIdentity, TemplateWarnings: choice.Warnings, Verbose: verbose}
-		fin.Evaluated = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
-		if rawTemplatePath == "" {
-			fin.Trial = mc.specTrialRunner(ctx, request, src, strictness, argTemplate, "")
-		}
-		return mc.finishRenderDeckSpec(ctx, res, fin)
+		return mc.finishSpecRequest(ctx, request, src, res, choice, &run, strictness, argTemplate, rawTemplatePath, verbose)
 	}
 
 	// Parse the spec. A parse error is fatal and has no source map yet, so the
@@ -1208,7 +1184,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	// spec does not compile, so the next validate measures on the file and
 	// not on "no template" (go-slide-creator-k2v61).
 	if bd, tp, d := semanticRenderRoots(request, src, argTemplate, rawTemplatePath, spec.Meta.Template); d == nil {
-		assetBaseDir, byoTemplatePath = bd, tp
+		run.BaseDir, run.TemplatePath = bd, tp
 	}
 
 	mc.logRenderEvent(ctx, mcp.LoggingLevelInfo, "deck render started", map[string]any{
@@ -1255,7 +1231,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	// Run the compiled deck through the shared runner. validate_deck_spec calls
 	// the same function with a scratch output directory, which is what makes
 	// its findings this render's findings (go-slide-creator-3rn3s).
-	run := mc.runCompiledDeckSpec(ctx, "render_deck_spec", request, src, spec, input, compileResult, specRunOptions{
+	run = mc.runCompiledDeckSpec(ctx, "render_deck_spec", request, src, spec, input, compileResult, specRunOptions{
 		ArgTemplate:       argTemplate,
 		RawTemplatePath:   rawTemplatePath,
 		OutputDir:         mc.outputDir,
@@ -1263,8 +1239,12 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		DefaultOutputSpec: specWithoutSlideIDs(data),
 		OutputValidation:  outputValidation,
 		Start:             startTime,
+		Stage:             true,
 	})
-	assetBaseDir, byoTemplatePath, templateHash = run.BaseDir, run.TemplatePath, run.TemplateHash
+	defer run.Staged.discard()
+	if err := cmp.Or(ctx.Err(), run.StageError); err != nil {
+		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", err.Error()), nil
+	}
 	if run.Early != nil {
 		return run.Early, nil
 	}
@@ -1272,20 +1252,52 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		mc.logRenderEvent(ctx, mcp.LoggingLevelWarning, "deck render failed", map[string]any{"tool": "render_deck_spec"})
 		return finish(semanticRenderToMCP(run.Result, &explanation))
 	}
-	built := run.Result
-	recordDeterministicGate(built.OutputPath, built.DeterministicBlockingReasons)
-	res := semanticRenderToMCP(built, &explanation)
-	// Hand back a handle for the rendered spec, and say which slides the patch
-	// that produced this render changed, so the agent re-pulls only those
-	// thumbnails (go-slide-creator-voxp).
-	mc.logRenderEvent(ctx, mcp.LoggingLevelInfo, "deck render finished", map[string]any{
-		"tool": "render_deck_spec", "slide_count": len(input.Slides), "pptx_path": res.PptxPath,
-		"duration_ms": time.Since(startTime).Milliseconds(),
-	})
+	res := semanticRenderToMCP(run.Result, &explanation)
+	res.PptxPath = run.Staged.destination
 	result, err := finish(res)
+	if err == nil && result != nil && !result.IsError {
+		mc.logRenderEvent(ctx, mcp.LoggingLevelInfo, "deck render finished", map[string]any{
+			"tool": "render_deck_spec", "slide_count": len(input.Slides), "pptx_path": res.PptxPath,
+			"duration_ms": time.Since(startTime).Milliseconds(),
+		})
+	}
 	// The deck itself, as a resource a host can read without touching the
 	// server's filesystem (go-slide-creator-fx52).
 	return withDeckResourceLink(result, res.PptxPath), err
+}
+
+// finishSpecRequest resolves the stored binding and constructs the render response.
+func (mc *mcpConfig) finishSpecRequest(ctx context.Context, request mcp.CallToolRequest, src specSource, res renderDeckSpecResponse, choice specTemplateChoice, run *specRunOutcome, strictness semantic.Strictness, argTemplate, rawTemplatePath string, verbose bool) (*mcp.CallToolResult, error) {
+	byoTemplatePath, assetBaseDir, templateHash := run.TemplatePath, run.BaseDir, run.TemplateHash
+	// The handle keeps the template it is bound to; only the first call
+	// that names one binds it (go-slide-creator-2dit4).
+	stored := deckTemplateSource{Template: choice.Bind, BaseDir: assetBaseDir}
+	if byoTemplatePath != "" && !choice.OneOff && choice.Bind == "" {
+		stored = deckTemplateSource{TemplatePath: byoTemplatePath, BaseDir: assetBaseDir}
+	}
+	if !choice.OneOff {
+		stored.Hash = templateHash
+	}
+	if choice.OneOff && src.TemplatePath != "" {
+		// A bound bring-your-own template was vetted against its own root.
+		stored.BaseDir = ""
+	}
+	// A call rendered on a template the deck is not bound to leaves a file
+	// that looks unlike the bound template's: the change list and the
+	// last-render baseline are measured on what was actually rendered.
+	renderIdentity := ""
+	if choice.OneOff {
+		renderIdentity = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
+	}
+	if byoTemplatePath != "" {
+		res.Template = filepath.Base(byoTemplatePath)
+	}
+	fin := renderDeckSpecFinish{Src: src, Run: run, Template: stored, RenderIdentity: renderIdentity, TemplateWarnings: choice.Warnings, Verbose: verbose}
+	fin.Evaluated = cmp.Or(byoTemplateIdentity(byoTemplatePath), res.Template)
+	if rawTemplatePath == "" {
+		fin.Trial = mc.specTrialRunner(ctx, request, src, strictness, argTemplate, "")
+	}
+	return mc.finishRenderDeckSpec(ctx, res, fin)
 }
 
 // --- explain_deck_spec ------------------------------------------------------
@@ -1998,6 +2010,7 @@ func completeRenderDeckSpecResponse(res *renderDeckSpecResponse, templateWarning
 type renderDeckSpecFinish struct {
 	Src      specSource
 	Template deckTemplateSource
+	Run      *specRunOutcome
 	// RenderIdentity is the template this call rendered on when that is not
 	// the template the deck is bound to (a one-off template argument).
 	RenderIdentity string
@@ -2021,17 +2034,17 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	// stored deck as it was, and a dry run stores nothing either way
 	// (go-slide-creator-j77xe). A spec sent in the call still gets a handle
 	// when its render is refused, so it can be patched into shape.
-	renderedPptx := ""
-	if res.OK {
-		renderedPptx = res.PptxPath
-	}
-	outcome := mc.commitDeck(deckCommit{
+	commit := deckCommit{
 		Tool: "render_deck_spec", Src: src, Spec: src.Data, Filename: src.Filename, Template: f.Template,
-		Store:        !src.DryRun && (res.OK || !src.mutated()),
-		RenderedPptx: renderedPptx, AgainstRender: true,
+		Store:          !src.DryRun && (res.OK || (!src.mutated() && !renderRebindsAssetRoot(src, f.Template))),
+		AgainstRender:  true,
 		RenderIdentity: f.RenderIdentity,
 		Evaluated:      f.Evaluated,
-	})
+	}
+	outcome := mc.commitSpecRender(ctx, &res, commit, f.Run)
+	if outcome.PublishError != nil {
+		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", outcome.PublishError.Error()), nil
+	}
 	if outcome.Stale {
 		return mc.staleDeckSpecResult(src), nil
 	}
@@ -2039,8 +2052,10 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	res.ChangedSlides, res.SlideChanges = outcome.Changed, outcome.Changes
 	res.Slides = outcome.State.refs()
 	res.Diagnostics = collapseDiagnostics(res.Diagnostics)
-	// The image tools resolve a slide id against this exact file.
-	recordRenderedSlides(renderedPptx, res.Slides)
+	if res.OK && !src.DryRun {
+		// Image tools resolve slide IDs against the bytes we published.
+		storeRenderedSlides(res.ContentHash, res.Slides)
+	}
 	remedies := newRemedyContext(src.Filename, src.Data, res.DeckID)
 	remedies.run, remedies.before, remedies.gateUnknown = f.Trial, trialFindings(res.Diagnostics), !res.OK
 	remedies.remedyDiagnostics(res.Diagnostics)
@@ -2069,6 +2084,42 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 		compactRenderResponse(&res)
 	}
 	return semanticSuccessOrInternal(ctx, "render_deck_spec", res)
+}
+
+// A render's asset root is part of the deck binding. A failed render
+// may store a new draft, but must leave an existing binding intact.
+func renderRebindsAssetRoot(src specSource, requested deckTemplateSource) bool {
+	return src.Handle != nil && requested.BaseDir != "" && requested.BaseDir != src.Handle.BaseDir
+}
+
+// commitSpecRender checks and updates the deck revision while publishing the
+// candidate. Slide keys come from private bytes before locking the destination.
+func (mc *mcpConfig) commitSpecRender(ctx context.Context, res *renderDeckSpecResponse, commit deckCommit, run *specRunOutcome) deckOutcome {
+	if !res.OK {
+		return mc.commitDeck(commit)
+	}
+	staged := run.Staged
+	commit.RenderedPptx = staged.destination
+	commit.renderKeys = renderedSlideKeys(staged.path)
+	unlock, err := lockOutputPathContext(ctx, staged.destination)
+	if err != nil {
+		return deckOutcome{PublishError: err}
+	}
+	defer unlock()
+	commit.Publish = func() error {
+		overwrote, err := staged.publishLocked(ctx)
+		res.Overwrote = overwrote
+		return err
+	}
+	out := mc.commitDeck(commit)
+	if !out.Stale && out.PublishError == nil && !commit.Src.DryRun {
+		storeDeterministicGate(res.ContentHash, res.DeterministicBlockingReasons)
+		mc.validatedRuns.put(run.CacheEntry)
+		if run.TemplateSnapshot != nil {
+			mc.templateSnapshots.keep(run.TemplateHash, run.TemplateSnapshot)
+		}
+	}
+	return out
 }
 
 // narrowThumbnailCall fits the thumbnails step to what the render changed: the

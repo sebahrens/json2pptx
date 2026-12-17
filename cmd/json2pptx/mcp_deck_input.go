@@ -15,14 +15,19 @@ import (
 // or a stored semantic deck. Semantic compilation is read-only; raw repair
 // never mutates the DeckSpec behind a semantic deck_id.
 func (mc *mcpConfig) presentationForTool(tool string, request mcp.CallToolRequest) (string, string, *mcp.CallToolResult) {
+	data, id, _, failure := mc.presentationSourceForTool(tool, request)
+	return data, id, failure
+}
+
+func (mc *mcpConfig) presentationSourceForTool(tool string, request mcp.CallToolRequest) (string, string, *deckHandle, *mcp.CallToolResult) {
 	args := request.GetArguments()
 	_, hasPresentation := args["presentation"]
 	rawID, hasID := args["deck_id"]
 	if _, hasPatch := args["patch"]; hasPatch {
-		return "", "", argInvalidValue(tool, "INVALID_PARAMETER", "patch", "this tool does not edit a DeckSpec; apply patch with validate_deck_spec or render_deck_spec first", "array", specPatchExample(), nil)
+		return "", "", nil, argInvalidValue(tool, "INVALID_PARAMETER", "patch", "this tool does not edit a DeckSpec; apply patch with validate_deck_spec or render_deck_spec first", "array", specPatchExample(), nil)
 	}
 	if hasPresentation && hasID {
-		return "", "", argError(argErrorEnvelope{
+		return "", "", nil, argError(argErrorEnvelope{
 			Code: diagnostics.CodeAmbiguousInput, Path: "deck_id",
 			Message:      "set presentation OR deck_id, not both",
 			ExpectedType: "string", NextToolCall: nextCallRetry(tool, "deck_id"),
@@ -31,41 +36,41 @@ func (mc *mcpConfig) presentationForTool(tool string, request mcp.CallToolReques
 	if hasID {
 		id, ok := rawID.(string)
 		if !ok || strings.TrimSpace(id) == "" {
-			return "", "", argInvalidValue(tool, "INVALID_PARAMETER", "deck_id", "deck_id must be a non-empty string", "string", "<deck-id>", nil)
+			return "", "", nil, argInvalidValue(tool, "INVALID_PARAMETER", "deck_id", "deck_id must be a non-empty string", "string", "<deck-id>", nil)
 		}
 		id = strings.TrimSpace(id)
 		handle, ok := mc.deckHandles.Load(id)
 		if !ok {
-			return "", "", argInvalidValue(tool, "INVALID_PARAMETER", "deck_id", fmt.Sprintf("deck_id %q is unknown or expired; send the presentation or DeckSpec again", id), "string", "<deck-id>", nil)
+			return "", "", nil, argInvalidValue(tool, "INVALID_PARAMETER", "deck_id", fmt.Sprintf("deck_id %q is unknown or expired; send the presentation or DeckSpec again", id), "string", "<deck-id>", nil)
 		}
 		if handle.RawPresentation != nil {
-			return string(handle.RawPresentation), id, nil
+			return string(handle.RawPresentation), id, handle, nil
 		}
 		spec, parseDiags := semantic.Parse(handle.Filename, handle.Spec)
 		if spec == nil || parseDiags.HasErrors() {
-			return "", "", apiSemanticCompileError(tool, "stored DeckSpec could not be parsed")
+			return "", "", nil, apiSemanticCompileError(tool, "stored DeckSpec could not be parsed")
 		}
 		input, _, err := semantic.Compile(spec, semantic.CompileOptions{Strict: semantic.StrictnessWarn, DefaultTemplate: handle.Template})
 		if err != nil || input == nil {
-			return "", "", apiSemanticCompileError(tool, fmt.Sprintf("stored DeckSpec could not be compiled: %v", err))
+			return "", "", nil, apiSemanticCompileError(tool, fmt.Sprintf("stored DeckSpec could not be compiled: %v", err))
 		}
 		applyHandleTemplateFile(request, handle, spec.Meta.Template, input)
 		data, err := json.Marshal(input)
 		if err != nil {
-			return "", "", apiSemanticCompileError(tool, fmt.Sprintf("compiled presentation could not be encoded: %v", err))
+			return "", "", nil, apiSemanticCompileError(tool, fmt.Sprintf("compiled presentation could not be encoded: %v", err))
 		}
-		return string(data), id, nil
+		return string(data), id, handle, nil
 	}
 	jsonStr, paramErr := objectParamAsJSON(request, "presentation")
 	if paramErr != nil {
-		return "", "", paramErr
+		return "", "", nil, paramErr
 	}
 	if jsonStr == "" {
-		return "", "", argRequired(request, tool, "presentation", "object", map[string]any{
+		return "", "", nil, argRequired(request, tool, "presentation", "object", map[string]any{
 			"template": "<template-name>", "slides": []any{},
 		}, nextCallGetInputSchema())
 	}
-	return jsonStr, "", nil
+	return jsonStr, "", nil, nil
 }
 
 // applyHandleTemplateFile carries a semantic handle's bring-your-own template

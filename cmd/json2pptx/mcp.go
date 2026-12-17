@@ -269,8 +269,8 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 	}
 	output, fitFindings := assembleGenerateOutput(parsed, rendered, request)
 	input, authored := parsed.input, parsed.authored
-	sourceDeckID, jsonStr, strictFit := parsed.sourceDeckID, parsed.jsonStr, parsed.strictFit
-	result, outputPath := rendered.run.GenResult, rendered.run.OutputPath
+	sourceDeckID, strictFit := parsed.sourceDeckID, parsed.strictFit
+	result := rendered.run.GenResult
 	outputValidation, outputValidationFindings := rendered.outputValidation, rendered.run.OutputValidationFindings
 	// The handle outlives this request, but the URL download cache does not:
 	// store the authored URLs, not the soon-deleted cached paths, so a
@@ -281,11 +281,15 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 	if marshalErr != nil {
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to store generated deck: %v", marshalErr)), nil
 	}
-	var remembered bool
-	output.DeckID, remembered = mc.rememberRawDeck(sourceDeckID, []byte(jsonStr), rawDeck)
+	deckID, remembered, publishErr := mc.publishGeneratedDeck(ctx, parsed, rendered, rawDeck)
+	if publishErr != nil {
+		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", publishErr.Error()), nil
+	}
 	if !remembered {
 		return argInvalidValue("generate_presentation", "STALE_REVISION", "deck_id", "the stored raw deck changed or expired during generation; retry with its current revision", "string", sourceDeckID, nil), nil
 	}
+	output.OutputPath = rendered.run.OutputPath
+	output.DeckID = deckID
 	output.RawRevision = diagnostics.ComputeInputSHA256(rawDeck)
 
 	// Completion state and the next step, shared with render_deck_spec; the
@@ -298,8 +302,8 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 	// A reason quotes its finding's place: the authored one.
 	output.BlockingReasons = authored.sentences(status.BlockingReasons, output.FitFindings)
 	output.DeterministicBlockingReasons = authored.sentences(status.DeterministicBlockingReasons, output.FitFindings)
-	output.NextToolCall = renderNextToolCall(status.DeterministicReady, firstBlockingFitCall(output.FitFindings), outputPath, nil)
-	recordDeterministicGate(outputPath, output.DeterministicBlockingReasons)
+	output.NextToolCall = renderNextToolCall(status.DeterministicReady, firstBlockingFitCall(output.FitFindings), output.OutputPath, nil)
+	storeDeterministicGate(output.ContentHash, output.DeterministicBlockingReasons)
 
 	mc.idempotency.Set("generate_presentation", idemKey, idemFingerprint, output)
 

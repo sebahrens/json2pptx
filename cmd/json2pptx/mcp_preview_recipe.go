@@ -76,6 +76,9 @@ func (mc *mcpConfig) buildSpecPreviewDeck(ctx context.Context, data []byte, outD
 	if len(run.EarlyDiagnostics) > 0 {
 		return "", errors.New(run.EarlyDiagnostics[0].Message)
 	}
+	if run.StageError != nil {
+		return "", run.StageError
+	}
 	if !run.Result.OK {
 		return "", errors.New(cmp.Or(run.Result.Error, "the recipe did not render"))
 	}
