@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/draw"
 	"image/jpeg"
+	"strings"
 	"sync"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -147,7 +148,6 @@ func contactSheetResult(ctx context.Context, request mcp.CallToolRequest, deck *
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
-	recordDeckThumbnails(request, deck)
 	resp := renderedDeckThumbnailsResponse{
 		Slides: make([]renderedSlideMeta, 0, len(deck.Slides)), Truncated: deck.Truncated,
 		Delivery: deliveryImageContent, SlideCount: deck.SlideCount, Selected: deck.Selected,
@@ -167,8 +167,8 @@ func contactSheetResult(ctx context.Context, request mcp.CallToolRequest, deck *
 		resp.Slides = append(resp.Slides, meta)
 		cells = append(cells, sheetSlide{Label: fmt.Sprint(s.Index), PNG: data})
 	}
-	if pptxPath := request.GetString("pptx_path", ""); pptxPath != "" {
-		stampThumbnailArtifact(pptxPath, &resp, nil, nil)
+	if request.GetString("pptx_path", "") != "" {
+		stampThumbnailArtifact(ctx, request, &resp, nil, nil, true)
 		for i := range cells {
 			cells[i].Label = sheetLabel(cells[i].Label, resp.Slides[i].ID)
 		}
@@ -204,7 +204,7 @@ var deliveredThumbs = struct {
 
 const maxDeliveredThumbs = 8192
 
-func rememberDeliveredThumb(hash string) {
+func rememberDeliveredThumb(ctx context.Context, hash string) {
 	if hash == "" {
 		return
 	}
@@ -214,16 +214,19 @@ func rememberDeliveredThumb(hash string) {
 	if len(d.hashes) >= maxDeliveredThumbs {
 		d.hashes = map[string]bool{}
 	}
-	d.hashes[hash] = true
+	d.hashes[thumbnailSession(ctx)+"\x00"+hash] = true
 }
 
-func deliveredThumbHashes() map[string]bool {
+func deliveredThumbHashes(ctx context.Context) map[string]bool {
 	d := &deliveredThumbs
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	out := make(map[string]bool, len(d.hashes))
+	prefix := thumbnailSession(ctx) + "\x00"
 	for h := range d.hashes {
-		out[h] = true
+		if hash, ok := strings.CutPrefix(h, prefix); ok {
+			out[hash] = true
+		}
 	}
 	return out
 }

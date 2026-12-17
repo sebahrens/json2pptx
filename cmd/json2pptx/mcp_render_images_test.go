@@ -350,18 +350,6 @@ func TestRenderDeckThumbnails_SlideIndicesIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	full, err := mc.handleRenderDeckThumbnails(context.Background(), makeRequest(map[string]any{"pptx_path": out.OutputPath}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	fullResp := assertImageContentDeck(t, full, 5)
-	if fullResp.SlideCount != 5 {
-		t.Errorf("full render slide_count = %d, want 5", fullResp.SlideCount)
-	}
-	if fullResp.Selected != nil {
-		t.Errorf("a full-deck render should not report selected, got %v", fullResp.Selected)
-	}
-
 	// force:true drives the cache-miss path, where the PNGs live in a temp
 	// directory that must outlive the read: deleting it too early turns every
 	// slide into "rendered image bytes unavailable".
@@ -382,6 +370,34 @@ func TestRenderDeckThumbnails_SlideIndicesIntegration(t *testing.T) {
 	}
 	if subResp.SlideCount != 5 {
 		t.Errorf("subset slide_count = %d, want the deck's 5", subResp.SlideCount)
+	}
+
+	if !slices.Equal(subResp.Remaining, []int{0, 2, 4}) || subResp.NextToolCall == nil ||
+		subResp.NextToolCall.Tool != "render_deck_thumbnails" {
+		t.Fatalf("subset needs the other three slides before review: %+v", subResp)
+	}
+	args := subResp.NextToolCall.ArgsTemplate
+	args["slide_indices"] = pagedIndices(t, args["slide_indices"])
+	rest, err := mc.handleRenderDeckThumbnails(context.Background(), makeRequest(args))
+	if err != nil {
+		t.Fatal(err)
+	}
+	restResp := assertImageContentDeck(t, rest, 3)
+	if len(restResp.Remaining) > 0 || restResp.NextToolCall == nil ||
+		restResp.NextToolCall.Tool != "submit_visual_review" {
+		t.Fatalf("complete coverage should offer review: %+v", restResp)
+	}
+
+	full, err := mc.handleRenderDeckThumbnails(context.Background(), makeRequest(map[string]any{"pptx_path": out.OutputPath}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fullResp := assertImageContentDeck(t, full, 5)
+	if fullResp.SlideCount != 5 {
+		t.Errorf("full render slide_count = %d, want 5", fullResp.SlideCount)
+	}
+	if fullResp.Selected != nil {
+		t.Errorf("a full-deck render should not report selected, got %v", fullResp.Selected)
 	}
 
 	// The point of the argument: the payload shrinks with the selection.

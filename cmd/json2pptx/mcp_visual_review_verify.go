@@ -89,20 +89,24 @@ func recordShownImage(pptxPath string, idx int, data []byte) {
 	if err != nil {
 		return
 	}
+	recordShownImageHash(artifact.SHA256, idx, data)
+}
+
+func recordShownImageHash(artifactHash string, idx int, data []byte) {
 	sum := sha256.Sum256(data)
 	h := hex.EncodeToString(sum[:])
 	m := &shownImages
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	byIdx := m.entries[artifact.SHA256]
+	byIdx := m.entries[artifactHash]
 	if byIdx == nil {
 		if len(m.order) >= maxShownImageArtifacts {
 			delete(m.entries, m.order[0])
 			m.order = m.order[1:]
 		}
 		byIdx = map[int][]string{}
-		m.entries[artifact.SHA256] = byIdx
-		m.order = append(m.order, artifact.SHA256)
+		m.entries[artifactHash] = byIdx
+		m.order = append(m.order, artifactHash)
 	}
 	if !containsHash(byIdx[idx], h) {
 		byIdx[idx] = append(byIdx[idx], h)

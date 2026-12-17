@@ -808,8 +808,8 @@ var outputSchemaRenderDeckThumbnails = json.RawMessage(`{
       }
     },
     "truncated": {"type": "boolean"},
-    "remaining": {"type": "array", "items": {"type": "integer"}, "description": "Every slide this result left out (8 images per result, 5 MiB): next_tool_call asks for all of them and each result pages again until this is empty."},
-    "page_note": {"type": "string", "description": "Present with remaining: says which slide_indices were omitted and to call next_tool_call."},
+    "remaining": {"type": "array", "items": {"type": "integer"}, "description": "Slide indices whose individual thumbnails are still needed for review. A continuation also covers slides left out by the response image limit."},
+    "page_note": {"type": "string", "description": "Guidance for fetching missing slide images or inspecting the complete revision before review."},
     "slide_count": {"type": "integer", "description": "Slides in the deck, whatever this call returned."},
     "selected": {"type": "array", "items": {"type": "integer"}, "description": "0-based slide indices this call returned, ascending. Present only when slide_indices narrowed the render."},
     "delivery":  {"type": "string", "enum": ["image_content"], "description": "image_content (the default): thumbnails follow this JSON as MCP image blocks, one per slide. Absent with include_base64_json=true."},

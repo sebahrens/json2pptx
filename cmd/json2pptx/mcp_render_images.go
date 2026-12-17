@@ -101,9 +101,8 @@ type renderedDeckThumbnailsResponse struct {
 	// Selected echoes the 0-based indices a slide_indices render returned,
 	// ascending. Absent on a full-deck render.
 	Selected []int `json:"selected,omitempty"`
-	// Remaining lists the 0-based slides this result left out because it holds
-	// as many images as a host takes (go-slide-creator-r2g5g); next_tool_call
-	// renders the next page of them.
+	// Remaining lists pending 0-based slide indices. Follow next_tool_call
+	// to fetch them before submitting a full review.
 	Remaining []int `json:"remaining,omitempty"`
 	// PageNote says in words which slides this result omitted and how to get
 	// them, so an agent need not count image blocks (go-slide-creator-z6929).
@@ -113,8 +112,8 @@ type renderedDeckThumbnailsResponse struct {
 	// ImageMIMEType is the encoding of every image block (image/jpeg),
 	// hoisted from slides[]. slides[].path stays the full-resolution PNG.
 	ImageMIMEType string `json:"image_mime_type,omitempty"`
-	// NextToolCall points at submit_visual_review bound to this exact PPTX
-	// revision, the step that closes the render loop (go-slide-creator-z3pbp).
+	// NextToolCall fetches missing thumbnails or prepares a review of this PPTX
+	// revision after every slide is available to the caller.
 	NextToolCall *patterns.ToolCallSuggestion `json:"next_tool_call,omitempty"`
 	// LargerRender is the call that renders one slide larger, offered when
 	// the image blocks are below the delivery width: at the default density a
@@ -249,11 +248,11 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		return bad
 	}
 	if request.GetBool(argChangedOnly, false) {
-		known = mergeHashSets(known, deliveredThumbHashes())
+		known = mergeHashSets(known, deliveredThumbHashes(ctx))
 	}
 	held := func(s render.SlideImage) bool { return s.ContentHash != "" && known[s.ContentHash] }
-	recordDeckThumbnails(request, deck)
 	if wantsBase64JSON(request) {
+		recordDeckThumbnails(request, deck)
 		var payload any = deck
 		if len(known) > 0 {
 			payload = legacyDeckWithoutKnown(deck, held)
@@ -305,13 +304,13 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 		resp.Slides = append(resp.Slides, meta)
 		images = append(images, enc)
 		shown = append(shown, s.Index)
-		rememberDeliveredThumb(s.ContentHash)
+		rememberDeliveredThumb(ctx, s.ContentHash)
 		page.add(enc)
 	}
 	page.finish(&resp)
 	if pptxPath := request.GetString("pptx_path", ""); pptxPath != "" {
-		stampThumbnailArtifact(pptxPath, &resp, shown, images)
 		page.nextPage(&resp, pptxPath)
+		stampThumbnailArtifact(ctx, request, &resp, shown, images, false)
 	}
 	res, err := api.MCPImageResult(ctx, resp, images)
 	if err != nil {
@@ -320,6 +319,12 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 	if err := ctx.Err(); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeCancelled, err.Error())
 	}
+	delivered := make(map[int]string, len(resp.Slides))
+	for _, slide := range resp.Slides {
+		delivered[slide.Index] = slide.ContentHash
+	}
+	recordDeliveredThumbnails(request.GetString("pptx_path", ""),
+		clampedRenderDensity(request.GetArguments(), defaultThumbnailDensity, 25, 150), delivered)
 	return res
 }
 
@@ -357,19 +362,6 @@ func (resp *renderedDeckThumbnailsResponse) hoistSharedMeta(meta *renderedSlideM
 	if meta.ImageMIMEType == resp.ImageMIMEType {
 		meta.ImageMIMEType = ""
 	}
-}
-
-// stampThumbnailArtifact ties the rendered slides to the pptx they came from:
-// slide ids, the shown-image record, the next review call and the larger render.
-func stampThumbnailArtifact(pptxPath string, resp *renderedDeckThumbnailsResponse, shown []int, images []api.MCPImage) {
-	stampSlideIDs(pptxPath, resp.Slides)
-	for i, idx := range shown {
-		recordShownImage(pptxPath, idx, images[i].Data)
-	}
-	if artifact, aerr := describeArtifact(pptxPath, "pptx"); aerr == nil {
-		resp.NextToolCall = nextCallSubmitVisualReview(pptxPath, artifact.SHA256)
-	}
-	resp.LargerRender = largerRenderFor(pptxPath, resp.Slides)
 }
 
 // thumbnailDirName is the directory a deck's copied thumbnails go in: the
