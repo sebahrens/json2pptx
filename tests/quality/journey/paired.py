@@ -34,6 +34,7 @@ METRICS = [("kinds_count", True), ("exhibits_drawn", True), ("refusals", False),
            ("fill", True), ("min_body_pt", True), ("layouts_per_deck", True), ("top_layout_share", False),
            ("gate_pass", True), ("judge_mean", True)]
 BUILDS = ("base", "head")
+PPTX_METRICS = {"fill", "min_body_pt", "layouts_per_deck", "top_layout_share", "judge_mean", "judge_scores"}
 
 
 # ---------------------------------------------------------------- the matrix
@@ -172,14 +173,15 @@ def on_template(pptx, template, templates_dir=None):
 
 def find_pptx(rundir, template=None, templates_dir=None):
     """(path, matched): the newest pptx under <rundir>/out rendered on `template`. Without a template, or when no
-    deck matches it, the newest pptx and matched False (None when the run has no pptx); a final.pptx wins."""
+    deck matches it, return a fallback path for diagnostics. Prefer final.pptx among eligible decks."""
     p = os.path.join(rundir, "final.pptx")
-    if os.path.exists(p):
-        return p, (on_template(p, template, templates_dir) if template else None)
+    final = p if os.path.isfile(p) else None
     hits = []
     for root, _, files in os.walk(os.path.join(rundir, "out")):
         hits += [os.path.join(root, f) for f in files if f.endswith(".pptx")]
     hits.sort(key=os.path.getmtime, reverse=True)
+    if final:
+        hits.insert(0, final)
     if not hits:
         return None, None
     if template:
@@ -195,14 +197,14 @@ def collect_row(rundir, cell, build, commit, model, judge_scores=None, templates
            "pair": cell["pair"], "brief_type": cell["brief_type"], "persona": cell["persona"],
            "template": cell["template"], "pack": cell["pack"], "repeat": cell["repeat"]}
     row.update(transcript_metrics(os.path.join(rundir, "log")))
+    pptx, matched = find_pptx(rundir, cell["template"], templates_dir)
+    row["pptx_template_match"] = matched
     spec = latest_spec(rundir)
     if spec is None:
         row.update(kinds_used=[], kinds_count=0, exhibits_drawn=None, exhibits_expected=None, fill=None,
                    min_body_pt=None, layouts_per_deck=None, top_layout=None, top_layout_share=None, no_spec=True)
     else:
-        pptx, matched = find_pptx(rundir, cell["template"], templates_dir)
-        row["pptx_template_match"] = matched
-        ns = argparse.Namespace(persona=cell["persona"], spec=spec, pptx=pptx,
+        ns = argparse.Namespace(persona=cell["persona"], spec=spec, pptx=pptx if matched else None,
                                 memo=os.path.join(HERE, cell["memo"]) if cell.get("memo") else None, log=None)
         m = M.compute(ns)
         share = m.get("empty_body_share")
@@ -211,7 +213,7 @@ def collect_row(rundir, cell, build, commit, model, judge_scores=None, templates
                    min_body_pt=m["min_body_pt"], slides=m["slides"], layouts_per_deck=m.get("layouts_per_deck"),
                    top_layout=m.get("top_layout"), top_layout_share=m.get("top_layout_share"),
                    owners_dates_not_in_memo=m["fidelity"]["owners_dates_not_in_memo"])
-    if judge_scores:
+    if matched and judge_scores:
         row["judge_scores"] = judge_scores
         row["judge_mean"] = round(statistics.mean(judge_scores), 3)
     return row
@@ -314,8 +316,8 @@ def run_judge(args, rundir, cell):
     """--judge-cmd gets {pptx} and {persona}; it prints a JSON object {"score": number} (blind: it is never told the build)."""
     if not args.judge_cmd:
         return None
-    pptx = find_pptx(rundir, cell["template"], args.templates_dir)[0]
-    if not pptx:
+    pptx, matched = find_pptx(rundir, cell["template"], args.templates_dir)
+    if not matched:
         return None
     scores = []
     for _ in range(args.judge_repeats):
@@ -420,13 +422,21 @@ def read_rows(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def metric_value(row, metric):
+    # Older reports without the match flag can still be read. Rows that
+    # explicitly lack a matching deck cannot provide artifact metrics.
+    if metric in PPTX_METRICS and "pptx_template_match" in row and row["pptx_template_match"] is not True:
+        return None
+    return row.get(metric)
+
+
 def paired_deltas(rows, metric, where=None):
     """[(cell, head - base)] over cells that have a numeric value on both builds."""
     by = {}
     for r in rows:
         if where and not where(r):
             continue
-        v = r.get(metric)
+        v = metric_value(r, metric)
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             by.setdefault(r["cell"], {})[r["build"]] = v
     return [(k, v["head"] - v["base"]) for k, v in sorted(by.items()) if "base" in v and "head" in v]
@@ -447,7 +457,7 @@ def spread(rows, metric, build):
     """Authoring variance: sd of one build's values over repeats of the same cell, averaged over cells with >= 2 repeats."""
     groups = {}
     for r in rows:
-        v = r.get(metric)
+        v = metric_value(r, metric)
         if r["build"] == build and isinstance(v, (int, float)):
             groups.setdefault(r["cell"].rsplit("|r", 1)[0], []).append(v)
     sds = [statistics.stdev(g) for g in groups.values() if len(g) >= 2]
@@ -489,7 +499,7 @@ def pack_value_table(rows, metric):
     out = {}
     for r in rows:
         k = without_pack(r["cell"])
-        v = r.get(metric)
+        v = metric_value(r, metric)
         if k and isinstance(v, (int, float)) and not isinstance(v, bool):
             out.setdefault((k, r["build"]), {})[r.get("pack", "default")] = v
     return out
@@ -511,7 +521,8 @@ def pack_effects(rows, metric, pack, base_pack="default"):
 
 def judge_spread(rows):
     """Judge noise: sd of the judge's repeated scores of one deck, averaged over decks that have >= 2 scores."""
-    sds = [statistics.stdev(r["judge_scores"]) for r in rows if len(r.get("judge_scores") or []) >= 2]
+    scores = [metric_value(r, "judge_scores") for r in rows]
+    sds = [statistics.stdev(values) for values in scores if values and len(values) >= 2]
     return round(statistics.mean(sds), 3) if sds else None
 
 
@@ -520,6 +531,7 @@ def build_report(rows):
            "models": sorted({r.get("model", "?") for r in rows}), "overall": {}, "by_brief_type": {}, "by_template": {},
            "by_pack": {}, "template_regressions": [], "authoring_repeats": repeat_counts(rows), "authoring_repeat_sd": {},
            "authoring_delta_sd": {}, "judge_repeat_sd": judge_spread(rows), "source_pack_effect": {}, "pack_interaction": {}}
+    rep["runs_without_matching_pptx"] = sum("pptx_template_match" in r and r["pptx_template_match"] is not True for r in rows)
     for metric, higher in METRICS:
         s = summarize(paired_deltas(rows, metric))
         if s:
@@ -555,6 +567,8 @@ def build_report(rows):
 def format_report(rep):
     L = ["Paired report: %d runs, base %s, head %s, model %s" % (rep["runs"], ",".join(rep["builds"]["base"]),
                                                               ",".join(rep["builds"]["head"]), ",".join(rep["models"])), ""]
+    if rep.get("runs_without_matching_pptx"):
+        L.append("%d runs had no PPTX on the selected template. Excluded from PPTX metrics." % rep["runs_without_matching_pptx"])
     hdr = "%-18s %3s %8s %8s %-18s %8s %8s" % ("metric (head-base)", "n", "mean", "median", "95% CI", "up/down", "sign p")
 
     def table(title, block):
@@ -905,7 +919,7 @@ def recollect_rows(out, templates_dir=None, manifest=None, old_results=None, mod
             prev = old.get((cell_key(cell), build), {})
             cell["persona"] = prev.get("persona", cell["persona"])
             row = collect_row(rundir, cell, build, prev.get("commit", ""), prev.get("model", model),
-                              prev.get("judge_scores"), templates_dir)
+                              prev.get("judge_scores") if prev.get("pptx_template_match") is True else None, templates_dir)
             row.update({k: prev[k] for k in TRANSCRIPT_KEYS if k in prev})
             rows.append(row)
     return rows
@@ -917,7 +931,7 @@ def cmd_recollect(args):
     with open(dest, "w") as f:
         for r in rows:
             f.write(json.dumps(r, separators=(",", ":")) + "\n")
-    miss = sum(1 for r in rows if r.get("pptx_template_match") is False)
+    miss = sum(1 for r in rows if r.get("pptx_template_match") is not True)
     print("recollected %d rows (%d without a deck on the cell's template) -> %s" % (len(rows), miss, dest))
     return 0
 

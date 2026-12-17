@@ -74,7 +74,7 @@ class Transcript(unittest.TestCase):
         self.assertEqual(row["kinds_used"], ["pillars", "title"])
         self.assertEqual(row["exhibits_expected"], 4)
         self.assertEqual(row["exhibits_drawn"], 1)  # the pillars slide draws the layers exhibit
-        self.assertEqual(row["judge_mean"], 6.5)
+        self.assertNotIn("judge_mean", row)  # no artifact to judge
         self.assertIsNone(row["fill"])  # no pptx
 
     def test_blocked_and_empty_runs(self):
@@ -253,7 +253,7 @@ class LayoutUsage(unittest.TestCase):
             slides = [{"kind": "title", "title": "T"}, {"kind": "table", "title": "A"}, {"kind": "table", "title": "B"}]
             write_run(d, [(slides, True)], True, slides)
             os.makedirs(os.path.join(d, "out"))
-            tiny_pptx(os.path.join(d, "out", "deck.pptx"), ["Cover", "Text", "Text"])
+            DeckSelection.themed(os.path.join(d, "out", "deck.pptx"), ["Cover", "Text", "Text"], "Atlas Paper")
             row = P.collect_row(d, cell(), "head", "abc1234567", "haiku")
         self.assertEqual((row["layouts_per_deck"], row["top_layout"], row["top_layout_share"]), (2, "Text", 0.667))
 
@@ -437,7 +437,7 @@ class DeckSelection(unittest.TestCase):
             td = self.tpl_dir(d)
             out = os.path.join(d, "run", "out")
             os.makedirs(out)
-            mine, other = os.path.join(out, "a.pptx"), os.path.join(out, "b.pptx")
+            mine, other = os.path.join(out, "a.pptx"), os.path.join(d, "run", "final.pptx")
             self.themed(mine, ["Cover", "Text"], "Atlas Paper")
             self.themed(other, ["Blank + Title"] * 2, "Midnight Blue")
             os.utime(mine, (1000, 1000))
@@ -477,6 +477,9 @@ class DeckSelection(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 rc = P.main(["recollect", "--out", os.path.join(d, "out"), "--templates-dir", td])
             rows = P.read_rows(os.path.join(d, "out", "paired-results.recollected.jsonl"))
+            os.remove(mine)
+            unmatched = P.recollect_rows(os.path.join(d, "out"), td, man,
+                                          os.path.join(d, "out", "paired-results.jsonl"))[0]
         self.assertEqual(rc, 0)
         self.assertEqual(len(rows), 1)
         r = rows[0]
@@ -485,6 +488,27 @@ class DeckSelection(unittest.TestCase):
         self.assertEqual((r["layouts_per_deck"], r["top_layout_share"]), (2, 0.5))
         self.assertEqual(r["judge_scores"], [6.0, 8.0])
         self.assertEqual(r["gate"], "stale")  # transcript metrics are kept from the old row
+        self.assertFalse(unmatched["pptx_template_match"])
+        self.assertIsNone(unmatched["layouts_per_deck"])
+        self.assertNotIn("judge_scores", unmatched)
+        self.assertEqual(unmatched["kinds_used"], r["kinds_used"])
+        self.assertEqual(unmatched["gate"], r["gate"])
+
+    def test_report_ignores_wrong_template_artifact_metrics(self):
+        rows = []
+        for build in ("base", "head"):
+            for pack in ("default", "extra"):
+                for repeat in (1, 2):
+                    matched = build == "base" or (pack == "default" and repeat == 1)
+                    rows.append(dict(cell=f"p|numeric|t|{pack}|r{repeat}", build=build, pack=pack,
+                                     brief_type="numeric", template="t", commit="x", kinds_count=3,
+                                     pptx_template_match=matched, fill=0.8 if matched else 0.1))
+        report = P.build_report(rows)
+        self.assertEqual(report["runs_without_matching_pptx"], 3)
+        self.assertEqual(report["overall"]["fill"]["n"], 1)
+        self.assertEqual(report["overall"]["kinds_count"]["n"], 4)
+        self.assertIsNone(report["authoring_repeat_sd"]["fill"]["head"])
+        self.assertNotIn("fill", report["source_pack_effect"]["extra"]["head"])
 
 
 if __name__ == "__main__":
