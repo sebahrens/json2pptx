@@ -862,6 +862,14 @@ func validateUnknownFields(path string, slide SlideSpec, s *semDiags) {
 }
 
 func (s *semDiags) unknownSlideField(path string, kind SlideKind, key string, known []string) {
+	if key == "chart_output" {
+		s.out = append(s.out, diagnostics.Diagnostic{
+			Code: diagnostics.CodeSemanticUnknownField, Path: path + ".chart_output", Severity: diagnostics.SeverityError,
+			Message: "chart_output is a deck-wide setting. Set meta.chart_output to native or picture and remove the slide field. If meta.chart_output already differs, choose which setting should apply across the deck.",
+			Fix:     &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"destination": "/meta/chart_output"}},
+		})
+		return
+	}
 	if kind == KindSection && key == "subtitle" {
 		s.out = append(s.out, diagnostics.Diagnostic{
 			Code: diagnostics.CodeSemanticUnknownField, Path: path + ".subtitle", Severity: diagnostics.SeverityError,

@@ -176,7 +176,7 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 		return nil
 	}
 	if bareCode(code) == string(diagnostics.CodeSemanticUnknownField) {
-		return unknownFieldOps(data, pointer, params)
+		return unknownFieldOps(data, pointer, node, params)
 	}
 	switch v := node.(type) {
 	case string:
@@ -200,7 +200,25 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 // key it was meant to be, or its removal. A rewrite of the key's value
 // (go-slide-creator-vihnl) left the key where it was, and the same error came
 // back.
-func unknownFieldOps(data []byte, pointer string, params map[string]any) []any {
+func unknownFieldOps(data []byte, pointer string, node any, params map[string]any) []any {
+	if params["fix_kind"] == "rename_field" && params["destination"] == "/meta/chart_output" {
+		const target = "/meta/chart_output"
+		if node != "native" && node != "picture" {
+			return nil
+		}
+		meta, _ := pointerNodeAt(data, "/meta")
+		if _, ok := meta.(map[string]any); !ok {
+			return nil
+		}
+		current, exists := pointerNodeAt(data, target)
+		if !exists {
+			return []any{map[string]any{"op": "move", "from": pointer, "path": target}}
+		}
+		if current == node {
+			return []any{map[string]any{"op": "remove", "path": pointer}}
+		}
+		return nil // The two authored settings conflict and require a deck-wide choice.
+	}
 	if name, _ := params["did_you_mean"].(string); name != "" {
 		if replace, _ := params["replace_value"].(bool); replace {
 			// The finding names a wrong value (a layout box id), not a wrong key.
