@@ -127,6 +127,7 @@ func (ctx *singlePassContext) planSectionQuestion(shapes []shapeXML, titleIdx in
 		r.Y = titleRect.Y + titleRect.CY + sectionLineGap
 		if !sectionRectClear(canvas, r, obstacles) {
 			obstacles = append(obstacles, sectionPaddedRect(titleRect, sectionLineGap))
+			obstacles = append(obstacles, ctx.sectionSideRails(spec.LayoutID)...)
 			r = sectionQuestionFreeRect(canvas, obstacles, titleRect, heightAt)
 			if r.IsZero() {
 				return false
@@ -182,16 +183,6 @@ func (ctx *singlePassContext) sectionQuestionObstacles(shapes []shapeXML, spec S
 		}
 		obstacles = append(obstacles, sectionPaddedRect(r, 2*footerArtGap))
 	}
-	// Footer obstacles omit tall color bands because footers can sit on
-	// them. A section question needs to clear narrow rails and their rules.
-	if layout := ctx.profile.Layout(spec.LayoutID); layout != nil {
-		for _, ink := range layout.DecorRegions {
-			if ink.Height*4 >= 3*ctx.slideHeight && ink.Width*3 < ctx.slideWidth {
-				r := pptx.RectEmu{X: ink.X, Y: ink.Y, CX: ink.Width, CY: ink.Height}
-				obstacles = append(obstacles, sectionPaddedRect(r, 2*footerArtGap))
-			}
-		}
-	}
 	resolver := newPlaceholderResolver(shapes, spec.LayoutID)
 	for _, item := range spec.Content {
 		i, _, ok := resolver.ResolveWithFallback(item.PlaceholderID)
@@ -199,6 +190,23 @@ func (ctx *singlePassContext) sectionQuestionObstacles(shapes []shapeXML, spec S
 			continue
 		}
 		obstacles = append(obstacles, sectionPaddedRect(sectionShapeRect(*shapes[i].ShapeProperties.Transform), sectionLineGap))
+	}
+	return obstacles
+}
+
+// sectionSideRails reserves the rails when searching the main canvas for a
+// standalone question. In-layout text can use its own slot on the rail.
+func (ctx *singlePassContext) sectionSideRails(layoutID string) []pptx.RectEmu {
+	var obstacles []pptx.RectEmu
+	// Footer obstacles omit tall color bands because footers can sit on
+	// them. A section question needs to clear narrow rails and their rules.
+	if layout := ctx.profile.Layout(layoutID); layout != nil {
+		for _, ink := range layout.DecorRegions {
+			if ink.Height*4 >= 3*ctx.slideHeight && ink.Width*3 < ctx.slideWidth {
+				r := pptx.RectEmu{X: ink.X, Y: ink.Y, CX: ink.Width, CY: ink.Height}
+				obstacles = append(obstacles, sectionPaddedRect(r, 2*footerArtGap))
+			}
+		}
 	}
 	return obstacles
 }

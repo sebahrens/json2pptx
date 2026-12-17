@@ -107,3 +107,25 @@ func TestSectionLineReportsQuestionThatCannotFit(t *testing.T) {
 	}
 	t.Fatalf("expected an actionable and blocking section question finding, got %+v", result.FitFindings)
 }
+
+func TestSectionLineBypassesLeadPlaceholderThatCannotFit(t *testing.T) {
+	tpl := designerLayoutTemplate(t, tallTitleBox)
+	fixture := readZipFixture(t, tpl)
+	const layout = "ppt/slideLayouts/slideLayout2.xml"
+	// This is still a lead candidate under the title, but even one line
+	// cannot fit in its 15.7pt box at its authored 24pt size.
+	fixture.replace(layout, designerBody, strings.Replace(designerBody, `cy="3800000"`, `cy="200000"`, 1))
+	const question = "Which commitments are on track, and which are slipping?"
+	slide := generateSpec(t, fixture.write("shallow-section-lead.pptx"), SlideSpec{
+		LayoutID: "slideLayout2", SectionLine: question,
+		Content: []ContentItem{{PlaceholderID: "title", Type: ContentText, Value: "Section"}},
+	})
+	var s eyebrowWireSlide
+	if err := xml.Unmarshal([]byte(slide), &s); err != nil {
+		t.Fatal(err)
+	}
+	questionBox := coverShape(s.Shapes, "Cover Byline")
+	if questionBox == nil || coverText(questionBox) != question {
+		t.Fatal("question should be drawn in full in a clear box outside the shallow lead placeholder")
+	}
+}
