@@ -42,23 +42,26 @@ const (
 
 // claimFigure is one number with a unit, read from text.
 type claimFigure struct {
-	value    float64
-	decimals int
-	unit     claimUnit
-	sign     int // +1 / -1 when the text states a direction, else 0
-	growth   bool
-	period   string
-	window   []string // content-word stems around the number
-	text     string   // the figure as written
+	value            float64
+	decimals         int
+	unit             claimUnit
+	sign             int // +1 / -1 when the text states a direction, else 0
+	growth           bool
+	planAmount       bool
+	differenceAmount bool
+	period           string
+	window           []string // content-word stems around the number
+	text             string   // the figure as written
 }
 
 // claimFact is a structured value an exhibit shows or computes.
 type claimFact struct {
 	claimFigure
-	label   []string
-	path    string
-	derived bool
-	what    string // description for the message
+	label      []string
+	path       string
+	derived    bool
+	chartPoint bool
+	what       string // description for the message
 }
 
 type claimSlide struct {
@@ -76,10 +79,13 @@ type claimField struct {
 }
 
 var (
-	claimNumRe  = regexp.MustCompile(`(?i)(€|\$|£|\beur\b|\busd\b|\bgbp\b|\bchf\b)?\s?([+\-−])?(\d[\d,]*(?:\.\d+)?)\s?(%|percentage points?|percent\b|per cent|pp\b|pts\b|[x×]\b|bn\b|billion\b|million\b|m\b|k\b|b\b)?`)
-	claimWordRe = regexp.MustCompile(`[\p{L}][\p{L}\p{N}'-]*`)
-	claimPerRe  = regexp.MustCompile(`(?i)\b(?:(?:19|20)\d\d|Q[1-4](?:\s?FY?\d\d)?|FY\s?\d{2,4}|H[12])\b`)
-	claimCutRe  = regexp.MustCompile(`[.;:!?,()—–]`)
+	claimNumRe                  = regexp.MustCompile(`(?i)(€|\$|£|\beur\b|\busd\b|\bgbp\b|\bchf\b)?\s?([+\-−])?(\d[\d,]*(?:\.\d+)?)\s?(%|percentage points?|percent\b|per cent|pp\b|pts\b|[x×]\b|bn\b|billion\b|million\b|m\b|k\b|b\b)?`)
+	claimWordRe                 = regexp.MustCompile(`[\p{L}][\p{L}\p{N}'-]*`)
+	claimPerRe                  = regexp.MustCompile(`(?i)\b(?:(?:19|20)\d\d|Q[1-4](?:\s?FY?\d\d)?|FY\s?\d{2,4}|H[12])\b`)
+	claimPlanBeforeAmount       = regexp.MustCompile(`(?i)\b(?:plan|target|budget)(?:\s+(?:plan|target|budget))?(?:\s+(?:of|at|was|is))?\s*$`)
+	claimPlanAfterAmount        = regexp.MustCompile(`(?i)^\s*(?:plan|target|budget)\b`)
+	claimDifferenceBeforeAmount = regexp.MustCompile(`(?i)\b(?:exceed|surpass|beat|outperform|miss|trail)\w*\b[^.;!?]{0,80}\bby\s*$`)
+	claimCutRe                  = regexp.MustCompile(`[.;:!?,()—–]`)
 )
 
 var claimStop = map[string]bool{
@@ -155,11 +161,11 @@ func firstWords(s string, n int) string {
 
 func claimMagnitude(u string) float64 {
 	switch strings.ToLower(u) {
-	case "bn", "b", "billion":
+	case "bn", "b", "billion", "billions":
 		return 1e9
-	case "m", "million":
+	case "m", "million", "millions":
 		return 1e6
-	case "k":
+	case "k", "thousand", "thousands":
 		return 1e3
 	}
 	return 0
@@ -260,6 +266,8 @@ func (f *claimFigure) setUnit(cur, unitS string) bool {
 // period from the words around text[start:end].
 func (f *claimFigure) setContext(text string, start, end int) {
 	left, right := text[:start], text[end:]
+	f.planAmount = claimPlanBeforeAmount.MatchString(left) || claimPlanAfterAmount.MatchString(right)
+	f.differenceAmount = claimDifferenceBeforeAmount.MatchString(left)
 	if idx := claimCutRe.FindAllStringIndex(left, -1); len(idx) > 0 {
 		left = left[idx[len(idx)-1][0]+1:]
 	}
@@ -294,6 +302,9 @@ func (f claimFigure) halfUlp() float64 {
 // claimAgrees reports whether a fact states the figure's number within the
 // rounding of the less precise one plus 2% of the larger.
 func claimAgrees(c claimFigure, f claimFact) bool {
+	if f.chartPoint && !periodCompatible(c.period, f.period, false) {
+		return false
+	}
 	if f.unit != unitAny && f.unit != c.unit {
 		return false
 	}
@@ -503,6 +514,10 @@ func collectTableFacts(path string, m map[string]any, cs *claimSlide) {
 // chartScale is the money magnitude a chart's unit or title names ("$M",
 // "EUR bn"), or 0 when it names no currency.
 func chartScale(c map[string]any) float64 {
+	prefix, suffix := chartMoneyAffixes(c)
+	if prefix != "" {
+		return max(1, claimMagnitude(strings.TrimSpace(suffix)))
+	}
 	for _, k := range []string{"unit", "title", "heading"} {
 		s, _ := c[k].(string)
 		ls := strings.ToLower(s)
@@ -522,6 +537,18 @@ func chartScale(c map[string]any) float64 {
 		return 1
 	}
 	return 0
+}
+
+// chartMoneyAffixes returns explicitly authored currency notation.
+func chartMoneyAffixes(chart map[string]any) (string, string) {
+	format, _ := chart["value_format"].(map[string]any)
+	prefix, _ := format["prefix"].(string)
+	suffix, _ := format["suffix"].(string)
+	switch strings.ToUpper(strings.TrimSpace(prefix)) {
+	case "$", "€", "£", "USD", "EUR", "GBP", "CHF":
+		return prefix, suffix
+	}
+	return "", ""
 }
 
 func chartFloats(v any) []float64 {
@@ -572,6 +599,8 @@ func collectChartFacts(path string, chart, data map[string]any, cs *claimSlide) 
 		}
 	}
 	years := chartYears(data)
+	categories := chartCategories(data)
+	prefix, suffix := chartMoneyAffixes(chart)
 	list, _ := data["series"].([]any)
 	cs.charts = append(cs.charts, claimChart{path: path, chart: chart, data: data})
 	for si, e := range list {
@@ -595,7 +624,26 @@ func collectChartFacts(path string, chart, data map[string]any, cs *claimSlide) 
 		add := func(f claimFigure, derived bool, desc string) {
 			cs.facts = append(cs.facts, claimFact{claimFigure: f, label: nw, path: fpath, derived: derived, what: desc})
 		}
-		addSeriesValueFacts(vals, scale, what, add)
+		for i, v := range vals {
+			period := ""
+			if len(categories) == len(vals) {
+				period = periodOf(scalarText(categories[i]))
+			}
+			desc := what + " series"
+			if period != "" {
+				desc = what + " for " + period
+			}
+			fig := claimFigure{value: v, decimals: decimalsOf(v), unit: unitAny, period: period, text: fmt.Sprintf("%g", v)}
+			fact := claimFact{claimFigure: fig, label: nw, path: fmt.Sprintf("%s[%d]", fpath, i), chartPoint: true, what: desc}
+			cs.facts = append(cs.facts, fact)
+			if scale > 0 {
+				fact.value *= scale
+				fact.decimals -= int(math.Log10(scale))
+				fact.unit = unitMoney
+				fact.text = prefix + fact.text + suffix
+				cs.facts = append(cs.facts, fact)
+			}
+		}
 		addSeriesChangeFacts(vals, scale, what, add)
 		addSeriesCAGRFact(vals, years, what, add)
 	}
@@ -765,16 +813,45 @@ func claimVerdict(c claimRef, ci int, claims []claimRef, slides []*claimSlide) (
 // slideLabelVerdict finds a labelled figure on the claim's own slide that the
 // claim names but states differently.
 func slideLabelVerdict(c claimRef) (string, map[string]any) {
+	var point *claimFact
+	ambiguous := false
 	for _, f := range c.cs.facts {
 		if f.derived || f.unit == unitAny || f.unit != c.fig.unit || f.growth != c.fig.growth {
 			continue
 		}
-		if claimCovered(f.label, c.fig.window) && periodCompatible(c.fig.period, f.period, false) {
-			return fmt.Sprintf("the text says %s, but %s on this slide shows %s: align the two figures", c.fig.text, f.what, f.text),
-				map[string]any{"scope": "slide", "evidence_path": c.cs.path + "." + f.path, "evidence": f.what, "evidence_value": f.text}
+		if !claimCovered(f.label, c.fig.window) || !periodCompatible(c.fig.period, f.period, false) {
+			continue
 		}
+		if !f.chartPoint {
+			return labelledFactMismatch(c, f)
+		}
+		if c.fig.differenceAmount || (c.fig.planAmount && !isPlanFact(f)) {
+			continue
+		}
+		if point != nil {
+			ambiguous = true
+		}
+		point = &f
+	}
+	if point != nil && !ambiguous {
+		return labelledFactMismatch(c, *point)
 	}
 	return "", nil
+}
+
+func isPlanFact(f claimFact) bool {
+	for _, word := range f.label {
+		switch word {
+		case "plan", "target", "budget":
+			return true
+		}
+	}
+	return false
+}
+
+func labelledFactMismatch(c claimRef, f claimFact) (string, map[string]any) {
+	return fmt.Sprintf("the text says %s, but %s on this slide shows %s: align the two figures", c.fig.text, f.what, f.text),
+		map[string]any{"scope": "slide", "evidence_path": c.cs.path + "." + f.path, "evidence": f.what, "evidence_value": f.text}
 }
 
 // repeatedClaimVerdict compares the claim with an earlier claim of the same
