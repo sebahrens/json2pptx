@@ -141,7 +141,8 @@ func nonBlank(vals ...string) []string {
 
 // nextStepsPayload resolves the payload into the pattern's values. An action
 // is a string or an object {action|title|label|step|text, owner|who,
-// date|due|when}; entries with no action text are dropped.
+// date|due|when}; entries with no action text are dropped. If text accompanies
+// another action field, it can supply detail and is preserved.
 func nextStepsPayload(body map[string]any) nextStepsValues {
 	var v nextStepsValues
 	if raw, ok := firstList(body, nextStepsActionFields...); ok {
@@ -152,7 +153,14 @@ func nextStepsPayload(body map[string]any) nextStepsValues {
 					v.Actions = append(v.Actions, nextStepsAction{Action: s})
 				}
 			case map[string]any:
-				action := strings.TrimSpace(firstNonEmpty(strField(t, "action"), strField(t, "title"), strField(t, "label"), strField(t, "step"), strField(t, "text")))
+				action := strings.TrimSpace(firstNonEmpty(strField(t, "action"), strField(t, "title"), strField(t, "label"), strField(t, "step")))
+				text := strings.TrimSpace(strField(t, "text"))
+				switch {
+				case action == "" || strings.HasPrefix(text, action+" "):
+					action = text
+				case text != "" && text != action:
+					action += " — " + text
+				}
 				if action == "" {
 					continue
 				}
