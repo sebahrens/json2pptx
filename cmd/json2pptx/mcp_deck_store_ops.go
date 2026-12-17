@@ -35,6 +35,9 @@ type deckCommit struct {
 	Store bool
 	// RenderedPptx is the artifact a successful render of Spec produced.
 	RenderedPptx string
+	// Publish makes a staged render visible after its source revision is
+	// checked. An error leaves the handle and its history untouched.
+	Publish func() error
 	// AgainstRender measures the change against the last RENDERED revision
 	// rather than the stored one: what a render changed is what the agent has
 	// not looked at yet.
@@ -54,8 +57,7 @@ type deckCommit struct {
 	Evaluated string
 
 	// renderKeys is the rendered identity of each slide of RenderedPptx, and
-	// resent marks a spec sent in the call that continues a stored deck; both
-	// are set by commitDeck (go-slide-creator-o477e).
+	// resent marks a spec sent in the call that continues a stored deck.
 	renderKeys []string
 	resent     bool
 }
@@ -70,7 +72,8 @@ type deckOutcome struct {
 	Continued *deckHandle
 	// Stale reports a lost race: another call replaced the stored spec while
 	// this one ran, so its edit was not stored.
-	Stale bool
+	Stale        bool
+	PublishError error
 	// Changes classifies every affected slide; Changed is the subset that
 	// looks different (never nil). State is the revision's slide table.
 	Changes []slideChange
@@ -81,7 +84,6 @@ type deckOutcome struct {
 // commitDeck stores (or declines to store) a call's spec and reports the
 // handle, revision and per-slide change classes for the response.
 func (mc *mcpConfig) commitDeck(c deckCommit) deckOutcome {
-	c.renderKeys = renderedSlideKeys(c.RenderedPptx)
 	if c.Store && c.Src.DeckID == "" && !c.Src.NewDeck {
 		// A spec sent again continues the deck it revises.
 		if id, held := mc.deckHandles.Continued(c); held != nil {
@@ -189,13 +191,22 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 	}
 
 	if c.Store {
-		id, stored, ok := mc.storeCommit(c)
+		id, stored, ok, err := mc.storeCommit(c)
+		if err != nil {
+			out.PublishError = err
+			return out
+		}
 		if !ok {
 			out.Stale = true
 			return out
 		}
 		if id != "" {
 			out.DeckID, out.Stored, out.Revision, out.State = id, true, stored.Revision, stored.State
+		}
+	} else if c.Publish != nil {
+		if err := c.Publish(); err != nil {
+			out.PublishError = err
+			return out
 		}
 	}
 	if !out.Stored {
@@ -217,7 +228,7 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 // storeCommit writes the call's spec to the store: under a new id for a fork
 // or a spec seen for the first time, else as the next revision of its deck_id.
 // It reports false when another call replaced the stored spec meanwhile.
-func (mc *mcpConfig) storeCommit(c deckCommit) (string, *deckHandle, bool) {
+func (mc *mcpConfig) storeCommit(c deckCommit) (string, *deckHandle, bool, error) {
 	source := c.Src.Handle
 	h := newDeckHandleFor(c.Spec, c.Filename, c.Template.Template)
 	h.TemplatePath, h.BaseDir, h.TemplateHash = c.Template.TemplatePath, c.Template.BaseDir, c.Template.Hash
@@ -255,15 +266,22 @@ func (mc *mcpConfig) storeCommit(c deckCommit) (string, *deckHandle, bool) {
 			from = c.Src.Restore
 		}
 		h.storeNote = fmt.Sprintf("fork of %s revision %d", c.Src.DeckID, from)
-		return mc.deckHandles.Save(h), h, true
+		var forkSource *deckHandle
+		if c.Publish != nil {
+			forkSource = source
+		}
+		id, ok, err := mc.deckHandles.saveAfter(h, c.Src.DeckID, forkSource, c.Publish)
+		return id, h, ok, err
 	case c.Src.DeckID != "":
 		if c.Filename == "" {
 			// Omitting the filename on an existing deck means "keep its name".
 			h.Filename = ""
 		}
-		return c.Src.DeckID, h, mc.deckHandles.Update(c.Src.DeckID, source, h)
+		ok, err := mc.deckHandles.updateAfter(c.Src.DeckID, source, h, c.Publish)
+		return c.Src.DeckID, h, ok, err
 	}
-	return mc.deckHandles.Save(h), h, true
+	id, ok, err := mc.deckHandles.saveAfter(h, "", nil, c.Publish)
+	return id, h, ok, err
 }
 
 // unstoredState digests the spec of a call that stored nothing, with the ids

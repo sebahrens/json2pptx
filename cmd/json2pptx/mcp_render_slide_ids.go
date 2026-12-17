@@ -45,18 +45,14 @@ const (
 	renderedSlideTOCTTL  = 24 * time.Hour
 )
 
-// recordRenderedSlides remembers the slides of the deck just written to
-// pptxPath. A table of contents without a single id is not worth keeping.
-func recordRenderedSlides(pptxPath string, refs []slideRef) {
+// storeRenderedSlides remembers the slides of the artifact with this digest.
+// A table of contents without a single ID is not worth keeping.
+func storeRenderedSlides(sha string, refs []slideRef) {
 	hasID := false
 	for _, r := range refs {
 		hasID = hasID || r.ID != ""
 	}
-	if pptxPath == "" || !hasID {
-		return
-	}
-	artifact, err := describeArtifact(pptxPath, "pptx")
-	if err != nil {
+	if sha == "" || !hasID {
 		return
 	}
 	t := &renderedSlideTOCs
@@ -75,7 +71,7 @@ func recordRenderedSlides(pptxPath string, refs []slideRef) {
 			t.entries = make(map[string]renderedSlideTOC)
 		}
 	}
-	t.entries[artifact.SHA256] = renderedSlideTOC{refs: append([]slideRef(nil), refs...), expiresAt: now.Add(renderedSlideTOCTTL)}
+	t.entries[sha] = renderedSlideTOC{refs: append([]slideRef(nil), refs...), expiresAt: now.Add(renderedSlideTOCTTL)}
 }
 
 // slideRefsForPptx returns the slides of the deck at pptxPath with their ids,

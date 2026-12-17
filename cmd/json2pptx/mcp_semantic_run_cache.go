@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -57,7 +56,7 @@ type validatedRunStore struct {
 func newValidatedRunStore() *validatedRunStore { return &validatedRunStore{} }
 
 func (s *validatedRunStore) put(e *validatedRun) {
-	if s == nil || len(e.pptx) > validatedRunMaxBytes {
+	if s == nil || e == nil || len(e.pptx) > validatedRunMaxBytes {
 		return
 	}
 	s.mu.Lock()
@@ -184,70 +183,73 @@ func (mc *mcpConfig) hashRun(deck, diagJSON []byte, templateHash, baseDir string
 
 // keepValidatedRun stores a successful run for a later render.
 func (mc *mcpConfig) keepValidatedRun(fp runFingerprint, res semanticRenderResult) {
+	mc.validatedRuns.put(mc.prepareValidatedRun(fp, res))
+}
+
+// prepareValidatedRun captures private render bytes for admission after publication.
+func (mc *mcpConfig) prepareValidatedRun(fp runFingerprint, res semanticRenderResult) *validatedRun {
 	if mc.validatedRuns == nil || fp.key == "" || !res.OK || res.OutputPath == "" || res.ContentHash == "" {
-		return
+		return nil
 	}
 	f, err := os.Open(res.OutputPath) // #nosec G304 -- the rendered deck's output path
 	if err != nil {
-		return
+		return nil
 	}
 	defer func() { _ = f.Close() }()
 	info, err := f.Stat()
 	if err != nil || !info.Mode().IsRegular() || info.Size() > validatedRunMaxBytes {
-		return
+		return nil
 	}
 	pptx, err := io.ReadAll(io.LimitReader(f, validatedRunMaxBytes+1))
 	if err != nil || len(pptx) > validatedRunMaxBytes {
-		return
+		return nil
 	}
 	// Another render may have replaced the destination after publication.
 	sum := sha256.Sum256(pptx)
 	if hex.EncodeToString(sum[:]) != res.ContentHash {
-		return
+		return nil
 	}
 	body, err := json.Marshal(res)
 	if err != nil {
-		return
+		return nil
 	}
-	mc.validatedRuns.put(&validatedRun{key: fp.key, result: body, pptx: pptx, base: fp.base, notes: fp.notes})
+	return &validatedRun{key: fp.key, result: body, pptx: pptx, base: fp.base, notes: fp.notes}
 }
 
 // promoteValidatedRun answers a render from the deck validate already
 // generated: the file goes to the render's own output path and the validated
 // result is returned with that path. ok=false means generate afresh.
-func (mc *mcpConfig) promoteValidatedRun(key, outputPath string, start time.Time) (semanticRenderResult, bool) {
+func (mc *mcpConfig) promoteValidatedRun(ctx context.Context, key, outputPath string, start time.Time) (semanticRenderResult, bool, error) {
 	var res semanticRenderResult
 	e := mc.validatedRuns.get(key)
 	if e == nil || json.Unmarshal(e.result, &res) != nil {
-		return res, false
+		return res, false, nil
 	}
-	return writePromotedDeck(res, e.pptx, outputPath, start)
+	return writePromotedDeck(ctx, res, e.pptx, outputPath, start)
 }
 
 // writePromotedDeck writes a kept deck to a render's output path and returns
 // the kept result pointed at it.
-func writePromotedDeck(res semanticRenderResult, pptx []byte, outputPath string, start time.Time) (semanticRenderResult, bool) {
-	outputPath = filepath.Clean(outputPath)
-	if err := os.MkdirAll(filepath.Dir(outputPath), 0o755); err != nil {
-		return res, false
+func writePromotedDeck(ctx context.Context, res semanticRenderResult, pptx []byte, outputPath string, start time.Time) (semanticRenderResult, bool, error) {
+	if err := ctx.Err(); err != nil {
+		return res, false, err
 	}
-	unlock := lockOutputPath(outputPath)
-	defer unlock()
-	_, statErr := os.Stat(outputPath)
-	tmp, err := os.CreateTemp(filepath.Dir(outputPath), ".promote-*.pptx")
+	staged, err := stageDeckOutput(outputPath)
 	if err != nil {
-		return res, false
+		return res, false, err
 	}
-	_, werr := tmp.Write(pptx)
-	cerr := tmp.Close()
-	if werr != nil || cerr != nil || os.Rename(tmp.Name(), outputPath) != nil {
-		_ = os.Remove(tmp.Name())
-		return res, false
+	defer staged.discard()
+	if err := os.WriteFile(staged.path, pptx, 0o600); err != nil {
+		return res, false, err
+	}
+	overwrote, err := staged.publish(ctx)
+	if err != nil {
+		return res, false, err
 	}
 	res.OutputPath = outputPath
-	res.Overwrote = statErr == nil
+	res.Overwrote = overwrote
 	res.DurationMs = time.Since(start).Milliseconds()
-	return res, true
+	return res, true, nil
 }
 
 // patchKeptNotes answers a render whose deck differs from a kept one only in
@@ -256,11 +258,11 @@ func writePromotedDeck(res semanticRenderResult, pptx []byte, outputPath string,
 // same shape, a deck that was split into more slides than the spec has (the
 // notes' slide positions would not line up), a slide whose subtitle may go into
 // its notes, or notes the patch cannot write (removed, or no notes master yet).
-func (mc *mcpConfig) patchKeptNotes(fp runFingerprint, outputPath string, start time.Time) (semanticRenderResult, bool) {
+func (mc *mcpConfig) patchKeptNotes(ctx context.Context, fp runFingerprint, outputPath string, start time.Time) (semanticRenderResult, bool, error) {
 	var res semanticRenderResult
 	e := mc.validatedRuns.sameBase(fp.base, fp.key)
 	if e == nil || len(e.notes) != len(fp.notes) || json.Unmarshal(e.result, &res) != nil || res.SlideCount != len(fp.notes) {
-		return res, false
+		return res, false, nil
 	}
 	changed := map[int]string{}
 	for i, text := range fp.notes {
@@ -268,22 +270,15 @@ func (mc *mcpConfig) patchKeptNotes(fp runFingerprint, outputPath string, start 
 			continue
 		}
 		if fp.subtitled[i] || strings.TrimSpace(text) == "" {
-			return res, false
+			return res, false, nil
 		}
 		changed[i] = text
 	}
 	patched, ok, err := generator.PatchSpeakerNotes(e.pptx, changed)
 	if err != nil || !ok {
-		return res, false
+		return res, false, nil
 	}
 	sum := sha256.Sum256(patched)
 	res.ContentHash = hex.EncodeToString(sum[:])
-	out, ok := writePromotedDeck(res, patched, outputPath, start)
-	if !ok {
-		return res, false
-	}
-	if body, err := json.Marshal(out); err == nil {
-		mc.validatedRuns.put(&validatedRun{key: fp.key, result: body, pptx: patched, base: fp.base, notes: fp.notes})
-	}
-	return out, true
+	return writePromotedDeck(ctx, res, patched, outputPath, start)
 }

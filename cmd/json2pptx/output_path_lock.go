@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"path/filepath"
@@ -19,12 +20,12 @@ import (
 // shared target lock publication so the overwrite check describes the file
 // that writer replaced. They compute their hashes from private candidates.
 
-// outputPathLocks holds one reference-counted mutex per absolute output path
+// outputPathLocks holds one reference-counted lock per absolute output path
 // that some goroutine currently holds or waits for. An entry is removed when
 // its last holder unlocks, so the map is bounded by the number of in-flight
 // renders rather than growing with every distinct output path a long-lived
 // MCP server ever wrote (go-slide-creator-tcxsq). Removing only at refcount
-// zero is what keeps a waiter from being handed a different mutex than the
+// zero is what keeps a waiter from being handed a different lock than the
 // holder's.
 var outputPathLocks = struct {
 	mu    sync.Mutex
@@ -32,8 +33,8 @@ var outputPathLocks = struct {
 }{locks: make(map[string]*outputPathLock)}
 
 type outputPathLock struct {
-	mu   sync.Mutex
-	refs int // holders plus waiters; guarded by outputPathLocks.mu
+	token chan struct{}
+	refs  int // holders plus waiters; guarded by outputPathLocks.mu
 }
 
 // lockOutputPath serializes writes to one output path, returning the unlock
@@ -41,6 +42,14 @@ type outputPathLock struct {
 // two spellings of the same file share a lock. The unlock function must be
 // called exactly once.
 func lockOutputPath(path string) func() {
+	unlock, _ := lockOutputPathContext(context.Background(), path)
+	return unlock
+}
+
+func lockOutputPathContext(ctx context.Context, path string) (func(), error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	key := path
 	if abs, err := filepath.Abs(path); err == nil {
 		key = filepath.Clean(abs)
@@ -48,21 +57,29 @@ func lockOutputPath(path string) func() {
 	outputPathLocks.mu.Lock()
 	l := outputPathLocks.locks[key]
 	if l == nil {
-		l = &outputPathLock{}
+		l = &outputPathLock{token: make(chan struct{}, 1)}
 		outputPathLocks.locks[key] = l
 	}
 	l.refs++
 	outputPathLocks.mu.Unlock()
 
-	l.mu.Lock()
-	return func() {
-		l.mu.Unlock()
+	release := func() {
 		outputPathLocks.mu.Lock()
 		l.refs--
 		if l.refs == 0 {
 			delete(outputPathLocks.locks, key)
 		}
 		outputPathLocks.mu.Unlock()
+	}
+	select {
+	case l.token <- struct{}{}:
+		return func() {
+			<-l.token
+			release()
+		}, nil
+	case <-ctx.Done():
+		release()
+		return nil, ctx.Err()
 	}
 }
 

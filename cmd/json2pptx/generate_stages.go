@@ -4,24 +4,27 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
-	"os"
-	"time"
 )
 
 type parsedGenerateRequest struct {
 	input                            *PresentationInput
 	jsonStr, sourceDeckID, strictFit string
+	sourceHandle                     *deckHandle
 	authored                         *authoredPaths
 	boundaryDiags                    []diagnostics.Diagnostic
 	structureWarnings                []string
 }
 
 func (mc *mcpConfig) parseGenerateRequest(request mcp.CallToolRequest) (*parsedGenerateRequest, *mcp.CallToolResult) {
-	jsonStr, sourceDeckID, paramErr := mc.presentationForTool("generate_presentation", request)
+	jsonStr, sourceDeckID, sourceHandle, paramErr := mc.presentationSourceForTool("generate_presentation", request)
 	if paramErr != nil {
 		return nil, paramErr
 	}
@@ -73,11 +76,12 @@ func (mc *mcpConfig) parseGenerateRequest(request mcp.CallToolRequest) (*parsedG
 		strictFit = sf
 	}
 
-	return &parsedGenerateRequest{input: &input, jsonStr: jsonStr, sourceDeckID: sourceDeckID, authored: authored, boundaryDiags: boundaryDiags, structureWarnings: structureWarnings, strictFit: strictFit}, nil
+	return &parsedGenerateRequest{input: &input, jsonStr: jsonStr, sourceDeckID: sourceDeckID, sourceHandle: sourceHandle, authored: authored, boundaryDiags: boundaryDiags, structureWarnings: structureWarnings, strictFit: strictFit}, nil
 }
 
 type generateRender struct {
 	run                            RenderResult
+	staged                         stagedDeckOutput
 	urls                           *urlMaterialization
 	assetFindings                  []diagnostics.Diagnostic
 	outputValidation               string
@@ -86,6 +90,7 @@ type generateRender struct {
 }
 
 func (r *generateRender) close() {
+	r.staged.discard()
 	if r.renderCleanup != nil {
 		r.renderCleanup()
 	}
@@ -139,9 +144,14 @@ func (mc *mcpConfig) runGenerateRequest(ctx context.Context, request mcp.CallToo
 	if ov, ovErr := request.RequireString("output_validation"); ovErr == nil && ov != "" {
 		outputValidation = ov
 	}
+	staged, err := stageDeckOutput(runnerOutputPath(input, RenderOptions{OutputDir: mc.outputDir, OutputFilename: outputFilename}))
+	if err != nil {
+		return rendered, api.MCPSimpleError("OUTPUT_DIR", err.Error())
+	}
+	rendered.staged = staged
 	startTime := time.Now()
 	run, cleanup, runErr := RunPresentation(ctx, input, mc.withServerSVGConfig(RenderOptions{
-		OutputDir: mc.outputDir, OutputFilename: outputFilename, TemplatesDir: mc.templatesDir,
+		OutputDir: filepath.Dir(staged.path), OutputFilename: outputFilename, TemplatesDir: mc.templatesDir,
 		TemplateCache: mc.cache, ResolvedTemplatePath: templatePath, StrictFit: strictFit,
 		OutputValidation: outputValidation, AccentStrategy: patterns.AccentStrategy(input.AccentStrategy),
 		AllowedImagePaths: imageAllowList(mc.cfg.Images.AllowedBasePaths, urls.CacheDir),
@@ -170,6 +180,18 @@ func (mc *mcpConfig) runGenerateRequest(ctx context.Context, request mcp.CallToo
 		return rendered, generateRunError(input, authored, run, runErr)
 	}
 	return rendered, nil
+}
+
+func (mc *mcpConfig) publishGeneratedDeck(ctx context.Context, parsed *parsedGenerateRequest, rendered *generateRender, rawDeck []byte) (string, bool, error) {
+	staged := rendered.staged
+	unlock, err := lockOutputPathContext(ctx, staged.destination)
+	if err != nil {
+		return "", false, err
+	}
+	defer unlock()
+	return mc.deckHandles.publishRawDeck(parsed.sourceDeckID, parsed.sourceHandle, rawDeck, func() error {
+		return staged.publishResultLocked(ctx, &rendered.run)
+	})
 }
 
 func assembleGenerateOutput(parsed *parsedGenerateRequest, rendered *generateRender, request mcp.CallToolRequest) (JSONOutput, []patterns.FitFinding) {

@@ -141,19 +141,44 @@ func (s *deckHandleStore) FindByRenderedPptx(path string) string {
 // Save stores a handle under a fresh id. An empty id means the caller simply
 // does not offer one; it is never an error.
 func (s *deckHandleStore) Save(h *deckHandle) string {
+	id, _, _ := s.saveAfter(h, "", nil, nil)
+	return id
+}
+
+// saveAfter optionally checks a source revision and publishes an artifact
+// before storing a new handle. Callers prepare the bytes before taking this lock.
+func (s *deckHandleStore) saveAfter(h *deckHandle, sourceID string, source *deckHandle, publish func() error) (string, bool, error) {
 	if s == nil || h == nil {
-		return ""
+		if publish != nil {
+			return "", true, publish()
+		}
+		return "", true, nil
 	}
 	id := newDeckID()
-	if id == "" {
-		return ""
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if source != nil {
+		entry, live := s.entries[sourceID]
+		if !live || s.now().After(entry.expiresAt) || !sameDeckRevision(entry.handle, source) {
+			return "", false, nil
+		}
+	}
+	if publish != nil {
+		if err := publish(); err != nil {
+			return "", true, err
+		}
+	}
+	if id == "" {
+		return "", true, nil
+	}
 	pruneTTLEntries(s.entries, s.now(), maxSessionStoreEntries, func(e deckHandleEntry) time.Time { return e.expiresAt })
 	h.inherit(nil, h.storeTool, h.storeNote, s.now())
 	s.entries[id] = deckHandleEntry{handle: h, expiresAt: s.now().Add(s.ttl)}
-	return id
+	return id, true, nil
+}
+
+func sameDeckRevision(current, source *deckHandle) bool {
+	return current.Revision == source.Revision && bytes.Equal(current.Spec, source.Spec)
 }
 
 // Update replaces the handle behind an existing id, keeping the id stable
@@ -164,17 +189,27 @@ func (s *deckHandleStore) Save(h *deckHandle) string {
 // Checking the number also rejects a draft that changed and was then restored
 // to its original bytes while this call was running.
 func (s *deckHandleStore) Update(id string, source, h *deckHandle) bool {
+	ok, _ := s.updateAfter(id, source, h, nil)
+	return ok
+}
+
+func (s *deckHandleStore) updateAfter(id string, source, h *deckHandle, publish func() error) (bool, error) {
 	if s == nil || id == "" || h == nil {
-		return false
+		return false, nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	entry, ok := s.entries[id]
 	if !ok || s.now().After(entry.expiresAt) {
-		return false
+		return false, nil
 	}
-	if source != nil && (entry.handle.Revision != source.Revision || !bytes.Equal(entry.handle.Spec, source.Spec)) {
-		return false
+	if source != nil && !sameDeckRevision(entry.handle, source) {
+		return false, nil
+	}
+	if publish != nil {
+		if err := publish(); err != nil {
+			return true, err
+		}
 	}
 	// Validation and explanation refresh the spec but do not choose a new
 	// template or filename. Keep the last render's metadata unless the caller
@@ -195,7 +230,7 @@ func (s *deckHandleStore) Update(id string, source, h *deckHandle) bool {
 	}
 	h.inherit(entry.handle, h.storeTool, h.storeNote, s.now())
 	s.entries[id] = deckHandleEntry{handle: h, expiresAt: s.now().Add(s.ttl)}
-	return true
+	return true, nil
 }
 
 // Load returns the live handle for an id. An expired or unknown id (and a nil
@@ -1044,6 +1079,27 @@ func (mc *mcpConfig) rememberRawDeck(existingID string, previous, presentation [
 	}
 	h := &deckHandle{RawPresentation: append([]byte(nil), presentation...), SlideDigests: slideDigests(presentation)}
 	return mc.deckHandles.Save(h), true
+}
+
+// publishRawDeck publishes only while the source loaded by generate_presentation
+// is still current. A raw update compares the handle identity even if an edit
+// back to the same bytes occurred during generation.
+func (s *deckHandleStore) publishRawDeck(id string, source *deckHandle, presentation []byte, publish func() error) (string, bool, error) {
+	next := &deckHandle{RawPresentation: append([]byte(nil), presentation...), SlideDigests: slideDigests(presentation)}
+	if source == nil || source.RawPresentation == nil {
+		return s.saveAfter(next, id, source, publish)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	entry, ok := s.entries[id]
+	if !ok || s.now().After(entry.expiresAt) || entry.handle != source {
+		return "", false, nil
+	}
+	if err := publish(); err != nil {
+		return "", true, err
+	}
+	s.entries[id] = deckHandleEntry{handle: next, expiresAt: s.now().Add(s.ttl)}
+	return id, true, nil
 }
 
 // --- tool parameters ---

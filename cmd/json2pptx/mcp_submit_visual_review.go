@@ -75,17 +75,12 @@ const (
 	deterministicGateTTL  = 24 * time.Hour
 )
 
-// recordDeterministicGate records the deterministic gate outcome for the PPTX
-// at pptxPath. A nil/empty reasons slice records a passing gate.
-func recordDeterministicGate(pptxPath string, reasons []string) {
-	artifact, err := describeArtifact(pptxPath, "pptx")
-	if err != nil {
+// storeDeterministicGate records the outcome for the generated artifact's hash.
+// A nil or empty reasons slice records a passing gate.
+func storeDeterministicGate(sha string, reasons []string) {
+	if sha == "" {
 		return
 	}
-	storeDeterministicGate(artifact.SHA256, reasons)
-}
-
-func storeDeterministicGate(sha string, reasons []string) {
 	g := &deterministicGates
 	g.mu.Lock()
 	defer g.mu.Unlock()

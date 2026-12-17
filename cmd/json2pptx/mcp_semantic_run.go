@@ -41,6 +41,9 @@ type specRunOptions struct {
 	// has resolved. Validation trials leave this nil and use their scratch path.
 	DefaultOutputSpec []byte
 	Start             time.Time
+	// Stage asks the tool handler to publish and admit cache entries only
+	// after the deck revision check.
+	Stage bool
 }
 
 // specRunOutcome is what one compiled-spec run produced.
@@ -59,7 +62,11 @@ type specRunOutcome struct {
 	TemplatePath string
 	// TemplateHash is the effective digest of the template the run generated on
 	// (go-slide-creator-qhhgv).
-	TemplateHash string
+	TemplateHash     string
+	Staged           stagedDeckOutput
+	CacheEntry       *validatedRun
+	TemplateSnapshot *templateSnapshot
+	StageError       error
 }
 
 // runCompiledDeckSpec renders a compiled DeckSpec through the shared runner:
@@ -120,7 +127,11 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	templateHash, snapshot, hashErr := readTemplateSnapshot(templateFile)
 	if hashErr == nil {
 		out.TemplateHash = templateHash
-		mc.templateSnapshots.keep(templateHash, snapshot)
+		if opts.Stage {
+			out.TemplateSnapshot = snapshot
+		} else {
+			mc.templateSnapshots.keep(templateHash, snapshot)
+		}
 	}
 	if opts.OutputFilename == "" && opts.DefaultOutputSpec != nil {
 		opts.OutputFilename = deckSpecOutputFilename(spec.Meta.Title, opts.DefaultOutputSpec,
@@ -140,6 +151,13 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		return out
 	}
 
+	if opts.Stage {
+		out.Staged, out.StageError = stageSpecRun(input, src.DryRun, &opts)
+		if out.StageError != nil {
+			return out
+		}
+	}
+
 	// A render of the deck validate just generated promotes that file instead of
 	// generating it again, and one that differs only in speaker notes patches
 	// them into the kept deck (go-slide-creator-ubbkl).
@@ -147,16 +165,8 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	if tool == "render_deck_spec" || (tool == "validate_deck_spec" && keepsValidatedRun(ctx)) {
 		fp = mc.runFingerprints(input, compileResult.Diagnostics, out.TemplateHash, baseDir, opts)
 	}
-	if tool == "render_deck_spec" && fp.key != "" {
-		target := filepath.Join(opts.OutputDir, sanitizeOutputFilename(cmp.Or(opts.OutputFilename, input.OutputFilename)))
-		if promoted, ok := mc.promoteValidatedRun(fp.key, target, opts.Start); ok {
-			out.Result = promoted
-			return out
-		}
-		if patched, ok := mc.patchKeptNotes(fp, target, opts.Start); ok {
-			out.Result = patched
-			return out
-		}
+	if tool == "render_deck_spec" && fp.key != "" && mc.useSpecRunCache(ctx, input, &out, fp, opts, src.DryRun) {
+		return out
 	}
 
 	// SVG knobs come from the server's effective config, as for
@@ -174,13 +184,54 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	// A live template can change while its deck is rendered. Never promote
 	// bytes under an identity different from the analysis that produced them.
 	if rendered.TemplateHash != "" && out.TemplateHash != rendered.TemplateHash {
-		out.TemplateHash = rendered.TemplateHash
+		out.TemplateHash, out.TemplateSnapshot = rendered.TemplateHash, nil
 		return out
 	}
 	if fp.key != "" && (tool == "validate_deck_spec" || tool == "render_deck_spec") {
-		mc.keepValidatedRun(fp, res)
+		mc.keepSpecRun(&out, fp, opts.Stage, src.DryRun)
 	}
 	return out
+}
+
+func (mc *mcpConfig) useSpecRunCache(ctx context.Context, input *PresentationInput, out *specRunOutcome, fp runFingerprint, opts specRunOptions, dryRun bool) bool {
+	target := runnerOutputPath(input, RenderOptions{OutputDir: opts.OutputDir, OutputFilename: opts.OutputFilename})
+	if promoted, ok, err := mc.promoteValidatedRun(ctx, fp.key, target, opts.Start); ok || err != nil {
+		out.Result, out.StageError = promoted, err
+		return true
+	}
+	patched, ok, err := mc.patchKeptNotes(ctx, fp, target, opts.Start)
+	if ok || err != nil {
+		out.Result, out.StageError = patched, err
+	}
+	if ok {
+		mc.keepSpecRun(out, fp, opts.Stage, dryRun)
+	}
+	return ok || err != nil
+}
+
+func stageSpecRun(input *PresentationInput, dryRun bool, opts *specRunOptions) (stagedDeckOutput, error) {
+	if dryRun {
+		opts.OutputFilename = "preview-" + strings.TrimPrefix(newDeckID(), "deck_") + ".pptx"
+	}
+	target := runnerOutputPath(input, RenderOptions{OutputDir: opts.OutputDir, OutputFilename: opts.OutputFilename})
+	staged, err := stageDeckOutput(target)
+	if err != nil {
+		return staged, err
+	}
+	opts.OutputDir = filepath.Dir(staged.path)
+	opts.OutputFilename = filepath.Base(staged.path)
+	return staged, nil
+}
+
+func (mc *mcpConfig) keepSpecRun(out *specRunOutcome, fp runFingerprint, staged, dryRun bool) {
+	if staged && dryRun {
+		return
+	}
+	if staged {
+		out.CacheEntry = mc.prepareValidatedRun(fp, out.Result)
+	} else {
+		mc.keepValidatedRun(fp, out.Result)
+	}
 }
 
 // specTemplateChoice is the template a DeckSpec call evaluates and where the
@@ -294,9 +345,16 @@ func resolveSpecTemplate(metaTemplate, argTemplate, argTemplatePath string, src 
 		c.Source = "archetype default"
 	}
 	if c.OneOff {
+		requested, boundName := argTemplate, src.Template
+		if argTemplatePath != "" && requested == "" {
+			requested = filepath.Base(argTemplatePath)
+		}
+		if src.TemplatePath != "" && boundName == "" {
+			boundName = filepath.Base(src.TemplatePath)
+		}
 		c.Warnings = append(c.Warnings, fmt.Sprintf(
 			"this call was evaluated on %s, but the deck_id stays bound to %q: a deck's template changes only by patch; to switch it, patch [{\"op\":\"add\",\"path\":\"/meta/template\",\"value\":<name>}]",
-			cmp.Or(argTemplate, argTemplatePath), bound))
+			requested, boundName))
 	}
 	c.addPathNote()
 	return c
