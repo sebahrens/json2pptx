@@ -8,6 +8,13 @@ json2pptx semantic compile --spec deck.yaml --out compiled.json
 json2pptx semantic render --spec deck.yaml --out deck.pptx
 ```
 Raw `PresentationInput` remains the power-user escape hatch, the compiler output format, and the contract for low-level MCP tools such as `validate_input`, `preview_presentation_plan`, `generate_presentation`, and `repair_slide`.
+## Text on a full grid
+
+On a `blank-title` slide, use the title placeholder and put body labels inside
+the grid. A separate body placeholder can overlap the first cell of a stretched
+grid. Check the rendered labels against their cell fills, especially when using
+dark theme colors.
+
 ## Chart targets for a single period
 
 In a semantic DeckSpec, set `meta.chart_output` to `native` for an editable chart and plot the

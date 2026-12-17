@@ -73,14 +73,14 @@ Both render tools return `deterministic_ready` (a precondition, not proof),
 `publishable` (false on a fresh render), `blocking_reasons`
 and `next_tool_call` (blocking fix, else `render_deck_thumbnails` →
 `submit_visual_review` as `review_contract` shows; CLI: `review`). Submit a
-verdict only after inspecting each current image; it never clears
-blockers. A changed slide invalidates its verdict; image identity
-(`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an unchanged revision keeps images valid. Layout-review and rhythm findings are advisory: inspect their evidence. `describe_finding` explains a code;
+verdict after inspecting every current image. Blockers remain. Changed slides
+lose approval. Pixel hashes (`content_hash`, `image_sha256`) stay valid on
+unchanged renders. Inspect layout-review and rhythm advice. `describe_finding` explains a code;
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` separates executable
 repairs from advice.
 For `preview_only`, save with `dry_run:false` and review. Check `publishable`
 and `chart_exhibits[].edit_data` before handoff. Show one-period targets in an insight. Never fill gaps with zeros.
-Keep required divider text when it fits.
+Keep required divider text when it fits. Put body labels inside a full-slide grid.
 
 ## References, load when relevant
 
