@@ -666,7 +666,7 @@ func validateSlideAt(path string, slide SlideSpec, s *semDiags) {
 
 	// Flag payload keys the compiler never reads (typos, invented fields, chart
 	// data in the wrong place) instead of silently dropping their content.
-	validateUnknownFields(path, slide, s)
+	validateUnknownFields(path, decisionApprovalFields(path, slide, s), s)
 	validateItemIcons(path, slide, s)
 
 	validateKindRules(path, slide, s)
@@ -1136,6 +1136,25 @@ func validateClosing(path string, slide SlideSpec, s *semDiags) {
 				"editorial_target_chars": ClosingTitleEditorialTargetChars,
 			}})
 	}
+}
+
+// decisionApprovalFields reports an approval with assigned follow-up as a kind
+// mismatch. Exclude its two fields from the typo scan so an assignment cannot
+// be reinterpreted as an alternative or discarded by an unknown-field patch.
+func decisionApprovalFields(path string, slide SlideSpec, s *semDiags) SlideSpec {
+	if slide.Kind != KindDecision || strings.TrimSpace(slide.String("decision")) == "" || len(slides.DecisionOptions(slide.Body)) > 0 {
+		return slide
+	}
+	actions, _ := slide.Body["actions"].([]any)
+	if len(actions) == 0 {
+		return slide
+	}
+	s.hard(path+".actions", diagnostics.CodeInvalidParameter,
+		"This slide asks for approval and assigns follow-up work. Use kind \"next_steps\", put the existing decision text in the decisions array, and keep the actions with their action text, owners and due dates.")
+	slide.Body = maps.Clone(slide.Body)
+	delete(slide.Body, "decision")
+	delete(slide.Body, "actions")
+	return slide
 }
 
 // validateDecision reports options that cannot take a numbered visual. They
