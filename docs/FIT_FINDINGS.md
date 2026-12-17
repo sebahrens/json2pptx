@@ -3393,13 +3393,21 @@ The caller cancelled an in-progress render.
 - **When emitted:** The MCP request context is cancelled while preparing or returning slide images.
 - **Action:** Retry the render if slide images are still needed.
 
+### `CHART_SCOPED_PLAN_OBSERVATIONS`
+
+A quarter-specific plan series contains numeric observations in other quarters.
+
+- **Severity:** review
+- **When emitted:** A series named for a single quarter, such as Q4 Plan, includes numeric values, including zero, in other quarters. Strict validation promotes this review to an error.
+- **Action:** For a single-quarter target, put the target with its period and units in a visible insight and remove the scoped series from the multi-quarter chart. Keep the remaining series as a native editable chart. For a plan or benchmark that genuinely applies across periods, use a label that describes that scope and retain the measured zeros.
+
 ### `CHART_SERIES_LENGTH_MISMATCH`
 
 A chart series has a different number of values than the chart has categories.
 
 - **Severity:** refuse
 - **When emitted:** chart validation finds a series whose values array is shorter or longer than categories. The renderer plots the values it has and leaves the rest of the categories empty, so a truncated array — the most likely slip after editing a chart by hand — used to ship as a confidently wrong chart that every gate called clean.
-- **Action:** Give every series exactly one value per category. Pad a short series with 0 where the figure is genuinely missing, or drop the categories you have no data for.
+- **Action:** Give every series exactly one value per category. Use zero only for a measured zero. For a missing observation, use a line chart gap or omit the category.
 
 ### `CHART_VALUE_NOT_NUMERIC`
 
@@ -3407,7 +3415,7 @@ A chart value is not a number.
 
 - **Severity:** refuse
 - **When emitted:** chart validation finds a quoted figure ("10"), a null, or an object where a number belongs. The chart then renders as an empty plot with a format-error label.
-- **Action:** Write the values unquoted: [10, 20, 30], not ["10", "20", "30"]. Replace a null with 0, or drop its category.
+- **Action:** Write the values unquoted: [10, 20, 30], not ["10", "20", "30"]. Supply the measured value, omit the category, or use a line chart gap.
 
 ### `CHROME_OFF_SLIDE`
 
@@ -4168,6 +4176,14 @@ A figure cited in a title, takeaway or insight disagrees with the exhibit data b
 - **Severity:** review
 - **When emitted:** semantic validation reads the figures with a unit (percent, points, multiples, money) from a slide's title, subtitle, takeaway, insight(s), bottom_line and recommendation, and finds one that (a) names a KPI tile, stat or table figure of the same slide, or a chart's own change (growth between two points, compound annual growth, multiple), and states a different number; or (b) names a labelled figure of another slide for the same period, or repeats another slide's claim with a different number. Rounding is tolerated (the less precise figure's last digit plus 2%). Years, bare counts and page numbers carry no unit and are never read; a figure that names nothing the deck shows is left alone. details.claim, details.evidence_path, details.evidence and details.evidence_value point at both sides; details.scope is slide or deck. Also read: executive_summary points and bullets as claims; bridge columns (values, running totals, total-to-total change) and option_matrix details as evidence; a highest, lowest, best or worst claim about categories of a chart with one labelled series, which must name the extreme categories of that series (best and worst only when the series name settles whether more is better; the basis is never guessed). details.unit is ranking for these. At most 8 per deck. Info only: never blocks, not promoted by strict validation.
 - **Action:** Check the claim against details.evidence_path and correct whichever side is wrong: the number in the text, or the data. If the two figures measure different things (another basis or period), say so in the text or relabel the exhibit, then ignore the finding.
+
+### `SEMANTIC_COMPARISON_MARKER_POLARITY`
+
+A two-column comparison puts crosses on the highlighted right column.
+
+- **Severity:** review
+- **When emitted:** A comparison-2col slide combines tick-cross markers with a highlight resolved to the right column.
+- **Action:** Apply details.patch to remove the markers and keep the column emphasis.
 
 ### `SEMANTIC_DUPLICATE_CALLOUT`
 

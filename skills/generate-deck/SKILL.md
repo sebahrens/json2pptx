@@ -78,6 +78,8 @@ blockers. A changed slide invalidates its verdict; image identity
 (`content_hash`, `image_sha256`) is a pixel hash, so re-rendering an unchanged revision keeps images valid. Layout-review and rhythm findings are advisory: inspect their evidence. `describe_finding` explains a code;
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` separates executable
 repairs from advice.
+For `preview_only`, save with `dry_run:false` and review. Check `publishable`
+and `chart_exhibits[].edit_data` before handoff. Keep Q4-only plans in a visible insight.
 
 ## References, load when relevant
 
