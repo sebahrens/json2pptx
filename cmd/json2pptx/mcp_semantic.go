@@ -1626,9 +1626,9 @@ type slideKindComposition struct {
 	Reason  string `json:"reason,omitempty"`
 }
 
-const chartAuthoringHint = `Charts default to pictures. Set meta.chart_output="native" for editable bar, grouped bar, line and pie charts. Unsupported types or options stay pictures.`
+const chartAuthoringHint = `Charts default to pictures. Set meta.chart_output="native" for editable bar, grouped bar, line and pie. Other types or unsupported options stay pictures.`
 
-const slideKindDiscoveryHint = `Call with {} to choose kinds. Then send kinds:["chart_insight"] (or another chosen kind) for its example. Add fields:["brief"] for signatures and budgets or fields:["item_schema"] for descriptions and aliases. Broad detail without kinds can be too large even when paged.`
+const slideKindDiscoveryHint = `Start with {}. Then send kinds:["chart_insight"] or other chosen kinds for examples. Scope fields:["brief"] or ["item_schema"] to those kinds. Broad detail can exceed the client window.`
 
 func mcpListSlideKindsTool() mcp.Tool {
 	return mcp.NewTool("list_slide_kinds",
