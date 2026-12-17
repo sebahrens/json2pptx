@@ -78,6 +78,9 @@ func TestPatternTextSharesTitleLeftEdge(t *testing.T) {
 				if d := float64(textLeft-geom.Zone.TextLeft) / 12700; d < -2 || d > 2 {
 					t.Errorf("first-column text starts %.1fpt from the title text edge (want within 2pt)", d)
 				}
+				if tmpl == "studio-rail" && name == "exec-summary" && textLeft != geom.Zone.TextLeft {
+					t.Errorf("number-column inset was clamped: text starts at %d EMU, want %d EMU", textLeft, geom.Zone.TextLeft)
+				}
 				layout := findLayoutByID(tctx.layouts, specs[0].LayoutID)
 				frame := template.ResolveChromeFrame(layout, template.ChromeReferenceLayout(tctx.layouts), tctx.slideWidth, tctx.slideHeight, true, false)
 				if d := float64(frame.Takeaway.X-geom.Zone.LeftMargin) / 12700; d < -2 || d > 2 {

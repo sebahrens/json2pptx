@@ -11,6 +11,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -520,13 +521,8 @@ const execSummaryStackGapPt = 4.0
 func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides) ([]float64, execSummaryLayout) {
 	numbered := ovr.Numbered == nil || *ovr.Numbered
 	cols := execSummaryColumnsFor(ctx, vals, numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
-	// The number column keeps room for its numeral inside the default insets:
-	// on a narrow content column 5% is too thin, the renderer clamps the inset
-	// and the numeral starts left of the title's text edge (go-slide-creator-40rym).
-	if w, _ := sizingAreaPt(ctx); numbered && w > 0 && len(cols) > 1 && cols[0]*w/100 < execSummaryNumColMinPt {
-		pct := math.Ceil(execSummaryNumColMinPt/w*1000) / 10
-		cols[len(cols)-1] -= pct - cols[0]
-		cols[0] = pct
+	if numbered {
+		sizeExecSummaryMarkerColumn(ctx, vals, ovr, cols)
 	}
 	var lay execSummaryLayout
 	// The support keeps the 14pt subhead step before the bottom line keeps its
@@ -546,6 +542,52 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 	}
 	_, areaH := sizingAreaPt(ctx)
 	return cols, lay.evenRows(areaH)
+}
+
+// Reserve room for the largest marker and the text insets in the width
+// remaining after column gaps. A narrower box makes the writer proportionally
+// clamp the insets, moving the marker left of the title edge.
+func sizeExecSummaryMarkerColumn(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides, cols []float64) {
+	areaW, _ := sizingAreaPt(ctx)
+	usableW := areaW - ctx.Gap(execSummaryColGapPt)*float64(len(cols)-1)
+	if usableW <= 0 || len(cols) < 2 {
+		return
+	}
+
+	leadSize := execSummaryLadder(ctx, len(vals.Points))[0][0]
+	if ovr.HeaderSize > 0 || ovr.BodySize > 0 {
+		leadSize = ResolveSize(ovr.HeaderSize, leadSize)
+	} else {
+		for _, step := range execSummaryFeatured(ctx, len(vals.Points)) {
+			leadSize = max(leadSize, step[0])
+		}
+		for _, step := range execSummaryGrowSteps(ctx) {
+			leadSize = max(leadSize, step[0])
+		}
+	}
+	size := execSummaryMarkerSize(leadSize)
+	needPt := execSummaryNumColMinPt
+	for i := range vals.Points {
+		marker := strconv.Itoa(i + 1)
+		if ovr.Marker == execSummaryMarkerDot {
+			marker = execSummaryDotGlyph
+		}
+		if w, ok := pptx.WordLineNeedEMU(marker, ctx.Theme.BodyFont, size, true, 0); ok {
+			needPt = max(needPt, float64(w)/types.EMUPerPoint+2*defaultShapeInsetLRPt)
+		}
+	}
+	pct := math.Ceil(needPt/usableW*1000) / 10
+	// Keep the adjacent column usable even on a very narrow composition.
+	last := len(cols) - 1
+	pct = min(pct, cols[0]+cols[last]/2)
+	if pct > cols[0] {
+		cols[last] -= pct - cols[0]
+		cols[0] = pct
+	}
+}
+
+func execSummaryMarkerSize(leadSize float64) float64 {
+	return max(leadSize+8, 22)
 }
 
 // evenRows sets every point row at the tallest row's height when the summary
@@ -1009,7 +1051,7 @@ func measureExecSummary(ctx ExpandContext, vals *ExecSummaryValues, cols []float
 		leadSize:    leadSize,
 		bottomSize:  bottomSize,
 		supportSize: supportSize,
-		numSize:     math.Max(leadSize+8, 22),
+		numSize:     execSummaryMarkerSize(leadSize),
 		rowPt:       make([]float64, len(vals.Points)),
 		rowGapPt:    rowGapPt,
 		writtenPt:   make([]float64, len(vals.Points)),
