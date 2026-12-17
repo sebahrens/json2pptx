@@ -352,12 +352,12 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		genErr      error
 		outputCheck outputValidationRun
 	)
-	// A retry after a generation that succeeded has already written the deck;
-	// when a later attempt is refused that file is not the deck the caller
-	// asked for, so the guard puts the destination back as it was
-	// (go-slide-creator-4ip3c).
-	guard := newOutputGuard(runnerOutputPath(input, opts))
-	defer guard.restoreOnError(&err)
+	outputPath := runnerOutputPath(input, opts)
+	staged, stageErr := stageDeckOutput(outputPath)
+	if stageErr != nil {
+		return res, cleanup, stageErr
+	}
+	defer staged.discard()
 	for {
 		if ctxErr := ctxDone(ctx); ctxErr != nil {
 			return res, cleanup, ctxErr
@@ -384,14 +384,13 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		res.GridVisualFindings = gridVisualFindings
 
 		// Determine output filename — sanitize to prevent path traversal.
-		outputPath := runnerOutputPath(input, opts)
 		res.OutputPath = outputPath
 
 		// Build the generation request: the slides with the merged footer/chrome
 		// configuration and theme override every render path uses.
 		genReq := deckGenerationRequest(input, slideSpecs, templateLayouts, generator.GenerationRequest{
 			TemplatePath:      templatePath,
-			OutputPath:        outputPath,
+			OutputPath:        staged.path,
 			SVGStrategy:       opts.SVGStrategy,
 			SVGScale:          opts.SVGScale,
 			SVGNativeCompat:   opts.SVGNativeCompat,
@@ -406,29 +405,18 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 			RefuseDroppedContent: outputValidation == "strict" && !opts.Partial,
 		})
 
-		// Hold the target path for the whole write, because the content hash is read
-		// back OFF THE FILE after generation. Without this, two renders aimed at one
-		// path interleave and a caller gets a content_hash that matches nothing on
-		// disk — which makes submit_visual_review and the thumbnail cache
-		// unsatisfiable (go-slide-creator-tngh).
-		res.Overwrote = guard.existed
-		// Output validation reads the finished temporary archive, before it is
-		// renamed onto the output path: a deck strict mode rejects never replaces
-		// a good deck there and is never left behind (go-slide-creator-kw2tq).
+		// Validate the candidate archive before it is available for publication.
 		outputCheck = outputValidationRun{}
 		if outputValidation != "off" {
 			genReq.BeforeCommit = outputCheck.beforeCommit(outputValidation)
 		}
-		unlock := lockOutputPath(outputPath)
 		genResult, genErr = generateSkippingRefusedSlides(ctx, input, &genReq, templateLayouts, gridVisualFindings, opts.Partial, &res, frameSteps)
-		unlock()
 		if errors.Is(genErr, errFrameRetry) {
 			continue
 		}
 		if genErr == nil && frameSteps.retryBlocked(genReq.Slides, authoredSlideMap(len(input.Slides), gridVisualFindings), func() []patterns.FitFinding {
 			return runnerFrameFindings(input, templateLayouts, slideWidth, slideHeight, &templateTheme, strictFitNow(), gridVisualFindings, genResult)
 		}) {
-			guard.written = true
 			continue
 		}
 		break
@@ -442,48 +430,12 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		return res, cleanup, outputCheck.failure(genErr, &res)
 	}
 	res.GenResult = genResult
+	if err := staged.publishResult(ctx, &res); err != nil {
+		return res, cleanup, err
+	}
 	res.OutputValidationFindings = outputCheck.findings(res.OutputValidationFindings)
 
 	return res, cleanup, nil
-}
-
-// outputGuard remembers what was at the output path before a run, so a run
-// that ends refused leaves neither a deck of its own nor a lost earlier one.
-type outputGuard struct {
-	path    string
-	existed bool
-	prior   []byte
-	// written is set when an attempt committed a deck that a retry then
-	// replaced or a refusal followed.
-	written bool
-}
-
-func newOutputGuard(path string) *outputGuard {
-	g := &outputGuard{path: path}
-	if data, err := os.ReadFile(path); err == nil { // #nosec G304 -- the runner's own output path
-		g.existed, g.prior = true, data
-	}
-	return g
-}
-
-// restoreOnError restores the destination when the run ends in err.
-func (g *outputGuard) restoreOnError(err *error) {
-	if *err != nil {
-		g.restore()
-	}
-}
-
-// restore puts the destination back as it was when an attempt of this run
-// committed a deck: the earlier file is rewritten, or the new one removed.
-func (g *outputGuard) restore() {
-	if g == nil || !g.written {
-		return
-	}
-	if g.existed {
-		_ = os.WriteFile(g.path, g.prior, 0o644) // #nosec G306 -- a deck, as generation writes it
-		return
-	}
-	_ = os.Remove(g.path)
 }
 
 // continueConvertedRefusal answers a refusal the conversion step made (a table

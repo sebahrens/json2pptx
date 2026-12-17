@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -229,11 +230,25 @@ func localAssetStamp(deck []byte, baseDir string) []byte {
 
 // keepValidatedRun stores a successful run for a later render.
 func (mc *mcpConfig) keepValidatedRun(fp runFingerprint, res semanticRenderResult) {
-	if mc.validatedRuns == nil || fp.key == "" || !res.OK || res.OutputPath == "" {
+	if mc.validatedRuns == nil || fp.key == "" || !res.OK || res.OutputPath == "" || res.ContentHash == "" {
 		return
 	}
-	pptx, err := os.ReadFile(res.OutputPath) // #nosec G304 -- the scratch deck this run wrote
+	f, err := os.Open(res.OutputPath) // #nosec G304 -- the rendered deck's output path
 	if err != nil {
+		return
+	}
+	defer func() { _ = f.Close() }()
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() > validatedRunMaxBytes {
+		return
+	}
+	pptx, err := io.ReadAll(io.LimitReader(f, validatedRunMaxBytes+1))
+	if err != nil || len(pptx) > validatedRunMaxBytes {
+		return
+	}
+	// Another render may have replaced the destination after publication.
+	sum := sha256.Sum256(pptx)
+	if hex.EncodeToString(sum[:]) != res.ContentHash {
 		return
 	}
 	body, err := json.Marshal(res)

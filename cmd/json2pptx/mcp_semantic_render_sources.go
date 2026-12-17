@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -103,6 +104,42 @@ func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *seman
 	moved := bindSemanticKindLayoutsMoved(input, cr, opts)
 	opts.AllowedImagePaths = prep.allowed
 	opts.PreConvert = prep.preConvert(input)
+	runRes, cleanup, renderErr := stageSemanticRender(ctx, input, opts, func(opts RenderOptions) (RenderResult, func(), error) {
+		return selectSemanticRender(ctx, input, opts, moved)
+	})
+	defer cleanup()
+	if renderErr != nil {
+		return buildSemanticRunFailure(input, cr, runRes, renderErr, prep.semanticDiagnostics(cr)...), runRes, renderErr
+	}
+	res := buildSemanticRenderSuccess(input, cr, runRes, start)
+	res.Warnings = append(res.Warnings, prep.warnings...)
+	return res, runRes, nil
+}
+
+// stageSemanticRender keeps all layout comparison renders private. It publishes
+// the selected deck only after the complete semantic render succeeds.
+func stageSemanticRender(ctx context.Context, input *PresentationInput, opts RenderOptions, selectRender func(RenderOptions) (RenderResult, func(), error)) (RenderResult, func(), error) {
+	staged, err := stageDeckOutput(runnerOutputPath(input, opts))
+	if err != nil {
+		return RenderResult{}, func() {}, err
+	}
+	defer staged.discard()
+	opts.OutputDir = filepath.Dir(staged.path)
+	runRes, cleanup, err := selectRender(opts)
+	if err == nil {
+		err = staged.publishResult(ctx, &runRes)
+	}
+	if err != nil {
+		runRes.OutputPath = ""
+		runRes.Overwrote = false
+		if runRes.GenResult != nil {
+			runRes.GenResult.OutputPath = ""
+		}
+	}
+	return runRes, cleanup, err
+}
+
+func selectSemanticRender(ctx context.Context, input *PresentationInput, opts RenderOptions, moved map[int]string) (RenderResult, func(), error) {
 	runRes, cleanup, renderErr := RunPresentation(ctx, input, opts)
 	// A slide the default binder moved onto a page of the template that the
 	// generator then refuses (text below the readable floor in the smaller
@@ -138,13 +175,7 @@ func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *seman
 			runRes, cleanup, renderErr = revertWrappedMoves(ctx, input, opts, font, moved, bad, cleanup)
 		}
 	}
-	defer cleanup()
-	if renderErr != nil {
-		return buildSemanticRunFailure(input, cr, runRes, renderErr, prep.semanticDiagnostics(cr)...), runRes, renderErr
-	}
-	res := buildSemanticRenderSuccess(input, cr, runRes, start)
-	res.Warnings = append(res.Warnings, prep.warnings...)
-	return res, runRes, nil
+	return runRes, cleanup, renderErr
 }
 
 // refusedSlideRe finds the slide a refusal names ("slide 10 (layout ...", "slide
