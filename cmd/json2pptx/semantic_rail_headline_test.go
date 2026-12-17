@@ -157,3 +157,59 @@ func TestGetStartedRailHeadlineGuidance(t *testing.T) {
 		}
 	}
 }
+
+func TestRailChartHeadlinePreservesEvidence(t *testing.T) {
+	const spec = `meta:
+  title: Pilot readout
+  template: studio-rail
+  chart_output: native
+slides:
+  - kind: chart_insight
+    id: pilot-cases
+    title: Completed cases increased each week of the pilot
+    source: Operations pilot log
+    chart:
+      type: bar
+      title: Weekly completed cases
+      data:
+        categories: [W1, W2, W3, W4]
+        series:
+          - name: Completed cases
+            values: [42, 48, 51, 63]
+`
+	for _, tt := range []struct {
+		name, insight string
+	}{
+		{name: "chart alone"},
+		{name: "chart with insight", insight: "Week 4 reached 63 cases."},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			input := spec
+			if tt.insight != "" {
+				input += "    insight: " + tt.insight + "\n"
+			}
+			mc := newTestMC(t, withDeckHandles())
+			res := renderDeckSpecCall(t, mc, map[string]any{"spec": input})
+			assertRailSlideLayout(t, res.PptxPath, "slideLayout8")
+			if hasFinding(res.Diagnostics, patterns.ErrCodeTitleFragmented) {
+				t.Fatalf("chart headline remains fragmented: %+v", res.Diagnostics)
+			}
+			slide := strings.ReplaceAll(string(readDeckSlide(t, res.PptxPath, 1)), "\u00a0", " ")
+			for _, text := range []string{"Completed cases increased each week of the pilot", "Operations pilot log", tt.insight} {
+				if !strings.Contains(slide, text) {
+					t.Errorf("slide XML is missing %q", text)
+				}
+			}
+			chartPath := "ppt/charts/chart1.xml"
+			if !strings.Contains(slide, "<c:chart") {
+				chartPath = "ppt/media/image1.svg"
+			}
+			chart := string(testutil.ReadZipEntry(t, res.PptxPath, chartPath))
+			for _, label := range []string{"Weekly completed cases", "W1", "W2", "W3", "W4", "42", "48", "51", "63"} {
+				if !strings.Contains(chart, ">"+label+"<") {
+					t.Errorf("chart XML is missing %q", label)
+				}
+			}
+		})
+	}
+}

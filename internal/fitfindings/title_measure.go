@@ -449,7 +449,7 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 			return &patterns.FitFinding{
 				ValidationError: patterns.ValidationError{
 					Pattern: "placeholder", Code: patterns.ErrCodeTitleFragmented, Path: path,
-					Message: fmt.Sprintf("The %d-word headline wraps into %d lines in this title rail. Use a wider native layout that holds the same body and source, then inspect its thumbnail.", words, m.Lines),
+					Message: fmt.Sprintf("The %d-word headline wraps into %d lines in this title rail. Use a wider native layout that holds the same body and source, or shorten this title to its main claim by cutting context already shown on the slide. Check the thumbnail after the edit.", words, m.Lines),
 					Fix:     &patterns.FixSuggestion{Kind: "review_layout", Params: map[string]any{"rendered_lines": m.Lines, "words": words, "layout_id": layout.ID}},
 				},
 				Action: "review",
