@@ -84,12 +84,18 @@ func nextCallValidateOutput(pptxPath string) *patterns.ToolCallSuggestion {
 // requiredArg is the name of the missing/invalid required parameter; the
 // args template uses a placeholder string the agent must replace.
 func nextCallRetry(tool, requiredArg string) *patterns.ToolCallSuggestion {
-	return &patterns.ToolCallSuggestion{
-		Tool: tool,
-		ArgsTemplate: map[string]any{
-			requiredArg: "<provide value>",
-		},
+	return nextCallRetryWith(tool, requiredArg, "<provide value>", nil)
+}
+
+// nextCallRetryWith binds a correction to context explicitly selected by the
+// handler. Pass only arguments safe to replay with this correction.
+func nextCallRetryWith(tool, parameter string, replacement any, bindings map[string]any) *patterns.ToolCallSuggestion {
+	args := make(map[string]any, len(bindings)+1)
+	for key, value := range bindings {
+		args[key] = value
 	}
+	args[parameter] = replacement
+	return &patterns.ToolCallSuggestion{Tool: tool, ArgsTemplate: args}
 }
 
 // mcpErrorWithNext builds an MCPDiagnosticsError carrying a single

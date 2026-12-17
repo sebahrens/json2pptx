@@ -221,29 +221,45 @@ func defaultReviewVerdict(findings any) string {
 // correctedReviewCall is the call the agent should send instead: what it sent,
 // completed, with a placeholder where an image is still missing.
 func correctedReviewCall(normalized map[string]any, path string) *patterns.ToolCallSuggestion {
-	args := map[string]any{"pptx_path": path}
-	if rev, ok := normalized["pptx_revision"]; ok {
-		args["pptx_revision"] = rev
+	items, ok := normalized["slides"].([]any)
+	if !ok {
+		return replacementReviewSlidesCall(normalized, path)
 	}
-	if items, ok := normalized["slides"].([]any); ok {
-		slides := make([]any, 0, len(items))
-		for _, it := range items {
-			m, isMap := it.(map[string]any)
-			if !isMap {
-				slides = append(slides, it)
-				continue
-			}
-			m = copyArgs(m)
-			if p, _ := m["image_path"].(string); p == "" {
-				if h, _ := m["image_sha256"].(string); h == "" {
-					m["image_path"] = "<slides[i].path from render_deck_thumbnails>"
-				}
-			}
-			slides = append(slides, m)
+	args := reviewRecoveryBindings(normalized, path)
+	slides := make([]any, 0, len(items))
+	for _, it := range items {
+		m, isMap := it.(map[string]any)
+		if !isMap {
+			slides = append(slides, it)
+			continue
 		}
-		args["slides"] = slides
-	} else {
-		args["slides"] = []any{map[string]any{"index": 0, "image_path": "<slides[0].path from render_deck_thumbnails>"}}
+		m = copyArgs(m)
+		if p, _ := m["image_path"].(string); p == "" {
+			if h, _ := m["image_sha256"].(string); h == "" {
+				m["image_path"] = "<slides[i].path from render_deck_thumbnails>"
+			}
+		}
+		slides = append(slides, m)
 	}
+	args["slides"] = slides
 	return &patterns.ToolCallSuggestion{Tool: "submit_visual_review", ArgsTemplate: args}
+}
+
+func reviewRecoveryBindings(normalized map[string]any, path string) map[string]any {
+	args := map[string]any{"pptx_path": path}
+	for _, key := range []string{"pptx_revision", "revision", "reviewer"} {
+		if value, ok := normalized[key].(string); ok && value != "" {
+			args[key] = value
+		}
+	}
+	return args
+}
+
+func replacementReviewSlidesCall(normalized map[string]any, path string) *patterns.ToolCallSuggestion {
+	slides := []any{map[string]any{
+		"index":      0,
+		"image_path": "<path of the inspected thumbnail>",
+		"verdict":    "<your verdict after inspection; supply one entry per slide>",
+	}}
+	return nextCallRetryWith("submit_visual_review", "slides", slides, reviewRecoveryBindings(normalized, path))
 }

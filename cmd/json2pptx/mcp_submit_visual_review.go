@@ -702,15 +702,15 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	}
 	rawSlides, ok := request.GetArguments()["slides"]
 	if !ok || rawSlides == nil {
-		return argRequired(request, tool, "slides", "array", []any{map[string]any{"index": 0, "verdict": "approved", "image_path": "/tmp/thumbs/slide-1.png"}}, nil), nil
+		return argRequired(request, tool, "slides", "array", nil, correctedReviewCall(normalized, path)), nil
 	}
 	encoded, err := json.Marshal(aliasReviewSlideIndex(rawSlides))
 	if err != nil {
-		return argInvalidJSON("slides", err.Error(), "array", nil, nil), nil
+		return argInvalidJSON("slides", err.Error(), "array", nil, replacementReviewSlidesCall(normalized, path)), nil
 	}
 	var slides []visualReviewSlideInput
 	if err := json.Unmarshal(encoded, &slides); err != nil {
-		return argInvalidJSON("slides", fmt.Sprintf("slides must be an array with one entry per slide, e.g. [%s]: %v", visualReviewSlideShape, err), "array", nil, nil), nil
+		return argInvalidJSON("slides", fmt.Sprintf("slides must be an array with one entry per slide, e.g. [%s]: %v", visualReviewSlideShape, err), "array", nil, replacementReviewSlidesCall(normalized, path)), nil
 	}
 
 	out, err := submitVisualReview(submitVisualReviewInput{

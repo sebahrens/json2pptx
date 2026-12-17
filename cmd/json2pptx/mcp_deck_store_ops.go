@@ -674,7 +674,7 @@ func (mc *mcpConfig) deckSpecReadResult(ctx context.Context, tool string, a deck
 	case a.Read == "history":
 		if src.Handle == nil {
 			return argInvalidValue(tool, diagnostics.CodeInvalidParameter, "read",
-				"history is kept per deck_id; send the deck_id a previous call returned", "string", "history", nextCallRetry(tool, "deck_id")), true
+				"history is kept per deck_id; send the deck_id a previous call returned", "string", "history", nextCallRetryWith(tool, "deck_id", "<deck_id from an earlier response>", map[string]any{"read": a.Read})), true
 		}
 		resp.Revisions, resp.Slides = src.Handle.history()
 		resp.Summary = fmt.Sprintf("%d revision(s); current is %d", len(resp.Revisions), src.Handle.Revision)
@@ -682,21 +682,21 @@ func (mc *mcpConfig) deckSpecReadResult(ctx context.Context, tool string, a deck
 		// Any two kept revisions, not only neighbours (go-slide-creator-rq1z9).
 		if src.Handle == nil {
 			return argInvalidValue(tool, diagnostics.CodeInvalidParameter, "read",
-				"revisions are kept per deck_id; send the deck_id a previous call returned", "string", "diff:1..2", nextCallRetry(tool, "deck_id")), true
+				"revisions are kept per deck_id; send the deck_id a previous call returned", "string", "diff:1..2", nextCallRetryWith(tool, "deck_id", "<deck_id from an earlier response>", map[string]any{"read": a.Read})), true
 		}
 		from, to, err := parseRevisionDiff(a.Read, src.Handle.Revision)
 		if err == nil {
 			resp.Diff, err = src.Handle.diffRevisions(from, to)
 		}
 		if err != nil {
-			return argInvalidValue(tool, diagnostics.CodeInvalidParameter, "read", err.Error(), "string", "diff:1..2", nil), true
+			return deckReadError(tool, src, err, "history"), true
 		}
 		resp.ChangedSlides = visualSlideIndices(resp.Diff.Changes)
 		resp.Summary = resp.Diff.summary()
 	default:
 		slide, ref, err := readStoredSlide(doc, state, a.Read)
 		if err != nil {
-			return argInvalidValue(tool, diagnostics.CodeInvalidParameter, "read", err.Error(), "string", "spec", nil), true
+			return deckReadError(tool, src, err, "spec"), true
 		}
 		resp.Slide, resp.SlideRef = slide, ref
 		resp.Summary = "stored slide " + a.Read
@@ -706,6 +706,22 @@ func (mc *mcpConfig) deckSpecReadResult(ctx context.Context, tool string, a deck
 		return api.MCPSimpleError("INTERNAL", fmt.Sprintf("failed to marshal %s response: %v", tool, err)), true
 	}
 	return res, true
+}
+
+// deckReadError suggests a bound read that exposes the available slides or
+// revisions. For an inline spec or pending patch, keep the author's original
+// arguments in their client instead of reflecting them back in the envelope.
+func deckReadError(tool string, src specSource, err error, read string) *mcp.CallToolResult {
+	if src.DeckID == "" || len(src.RawPatch) > 0 {
+		return argInvalidValue("", diagnostics.CodeInvalidParameter, "read",
+			err.Error()+". Retry with your original arguments and a corrected read value.", "string", read, nil)
+	}
+	bindings := map[string]any{"deck_id": src.DeckID}
+	if src.Restore > 0 && read != "history" {
+		bindings["restore"] = src.Restore
+	}
+	return argInvalidValue(tool, diagnostics.CodeInvalidParameter, "read", err.Error(), "string", read,
+		nextCallRetryWith(tool, "read", read, bindings))
 }
 
 // setHits attaches find results, capped at maxDeckFindHits.
