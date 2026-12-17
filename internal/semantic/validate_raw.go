@@ -99,6 +99,40 @@ func validateRawEscapeHatch(path string, body map[string]any, s *semDiags) {
 	// finding sits at the cell that carries it.
 	if slide.ShapeGrid != nil {
 		rawGridPatternFindings(slidePath+".shape_grid", slide.ShapeGrid, s)
+		validateRawBodyGridOverlap(slidePath, &slide, s)
+	}
+}
+
+// validateRawBodyGridOverlap covers the title canvas's implicit geometry: the
+// fallback body text starts in the same content area as a full, stretched grid.
+// Authored bounds or cell positioning need template geometry to judge.
+func validateRawBodyGridOverlap(path string, slide *deckinput.SlideInput, s *semDiags) {
+	grid := slide.ShapeGrid
+	if !strings.EqualFold(strings.TrimSpace(slide.LayoutID), "blank-title") || grid.Bounds != nil ||
+		(grid.VerticalAlign != "" && grid.VerticalAlign != "stretch") || len(grid.Rows) == 0 || len(grid.Rows[0].Cells) == 0 {
+		return
+	}
+	first := grid.Rows[0].Cells[0]
+	if first == nil || first.Shape == nil || first.Shape.Geometry != "rect" || first.Shape.Rotation != 0 ||
+		first.InsetTop > 0 || first.InsetBottom > 0 || first.Fit != "" {
+		return
+	}
+	var fill string
+	if json.Unmarshal(first.Shape.Fill, &fill) != nil || fill == "" || strings.EqualFold(fill, "none") || strings.EqualFold(fill, "transparent") {
+		return
+	}
+	for i := range slide.Content {
+		item := &slide.Content[i]
+		if !strings.EqualFold(strings.TrimSpace(item.PlaceholderID), "body") || item.Type != "text" ||
+			(item.VerticalAlign != "" && item.VerticalAlign != "top") {
+			continue
+		}
+		value, _ := item.ResolveValue()
+		label, _ := value.(string)
+		if strings.TrimSpace(label) != "" {
+			s.advisory(fmt.Sprintf("%s.content[%d]", path, i), diagnostics.CodeInvalidParameter,
+				"Body text and the leading shape_grid cell share the content area on blank-title and can overlap. Move the body text into a grid cell or add a grid row for the labels so they remain visible.")
+		}
 	}
 }
 
