@@ -164,6 +164,7 @@ func generateSkippingRefusedSlides(ctx context.Context, input *PresentationInput
 		genResult, genErr = generator.Generate(ctx, *genReq)
 	}
 	if genErr == nil {
+		res.generatedInputIndexes = specToInput
 		return genResult, nil
 	}
 	relocateAlsoRefusals(input, genReq.Slides, layouts, specToInput, genErr)

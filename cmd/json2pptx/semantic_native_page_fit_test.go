@@ -122,6 +122,7 @@ func TestMovesThatGainCodesAreTheOnesThePageAdded(t *testing.T) {
 		4: {"SIBLING_SIZE_MISMATCH": true},
 	}
 	before := map[int]map[string]bool{
+		1: {},
 		2: {"TITLE_OVERFLOW": true, "fit_overflow": true},
 		4: {"fit_overflow": true},
 	}

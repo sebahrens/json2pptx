@@ -116,6 +116,10 @@ type RenderResult struct {
 	// SlideSpecs are the converted generator specs (for slide-resolution summaries).
 	SlideSpecs []generator.SlideSpec
 
+	// generatedInputIndexes maps generated slide indices onto the run input,
+	// including continuations and excluding slides dropped in partial mode.
+	generatedInputIndexes []int
+
 	// TemplateLayouts / SyntheticFiles / dimensions / theme are returned so
 	// callers can build slide-resolution summaries and fit reports without
 	// re-analyzing the template.

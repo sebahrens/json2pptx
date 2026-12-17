@@ -2,7 +2,6 @@ package main
 
 import (
 	"archive/zip"
-	"context"
 	"io"
 	"regexp"
 	"slices"
@@ -16,27 +15,27 @@ import (
 // renders again. A slide whose figure wraps on that page too gains nothing from
 // going back, so it returns to the page it was moved to and the deck renders a
 // last time. The render returned is the last one made.
-func revertWrappedMoves(ctx context.Context, input *PresentationInput, opts RenderOptions, font string, moved map[int]string, bad []int,
-	cleanup func()) (RenderResult, func(), error) {
+func revertWrappedMoves(input *PresentationInput, font string, moved map[int]string, bad []int,
+	trial semanticRenderTrial, run func() semanticRenderTrial) semanticRenderTrial {
 	target := map[int]string{}
 	for _, i := range bad {
 		target[i] = input.Slides[i].LayoutID
 		input.Slides[i].LayoutID = moved[i]
 	}
-	cleanup()
-	runRes, cleanup, err := RunPresentation(ctx, input, opts)
-	if err != nil {
-		return runRes, cleanup, err
+	trial.cleanup()
+	trial = run()
+	if trial.err != nil {
+		return trial
 	}
-	stillWrapped := movedSlidesWithWrappedFigures(runRes.OutputPath, font, target, len(input.Slides))
+	stillWrapped := movedSlidesWithWrappedFigures(trial.result.OutputPath, font, target, len(input.Slides))
 	if len(stillWrapped) == 0 {
-		return runRes, cleanup, nil
+		return trial
 	}
 	for _, i := range stillWrapped {
 		input.Slides[i].LayoutID = target[i]
 	}
-	cleanup()
-	return RunPresentation(ctx, input, opts)
+	trial.cleanup()
+	return run()
 }
 
 var slideEntryRE = regexp.MustCompile(`^ppt/slides/slide(\d+)\.xml$`)

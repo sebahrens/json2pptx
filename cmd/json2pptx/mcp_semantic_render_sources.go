@@ -103,9 +103,8 @@ func (mc *mcpConfig) newSemanticAssetPrep(input *PresentationInput, baseDir stri
 func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *semantic.CompileResult, opts RenderOptions, prep *semanticAssetPrep, start time.Time) (semanticRenderResult, RenderResult, error) {
 	moved := bindSemanticKindLayoutsMoved(input, cr, opts)
 	opts.AllowedImagePaths = prep.allowed
-	opts.PreConvert = prep.preConvert(input)
 	runRes, cleanup, renderErr := stageSemanticRender(ctx, input, opts, func(opts RenderOptions) (RenderResult, func(), error) {
-		return selectSemanticRender(ctx, input, opts, moved)
+		return selectSemanticRender(ctx, input, opts, prep, moved)
 	})
 	defer cleanup()
 	if renderErr != nil {
@@ -139,43 +138,88 @@ func stageSemanticRender(ctx context.Context, input *PresentationInput, opts Ren
 	return runRes, cleanup, err
 }
 
-func selectSemanticRender(ctx context.Context, input *PresentationInput, opts RenderOptions, moved map[int]string) (RenderResult, func(), error) {
-	runRes, cleanup, renderErr := RunPresentation(ctx, input, opts)
-	// A slide the default binder moved onto a page of the template that the
-	// generator then refuses (text below the readable floor in the smaller
-	// zone) goes back to the page it was on: the move may never make a deck
-	// worse. Each retry restores the slides the refusal names.
-	for try := 0; try < len(moved) && renderErr != nil; try++ {
-		back := false
-		for _, i := range refusedSlides(renderErr) {
-			if prev, ok := moved[i]; ok {
-				input.Slides[i].LayoutID = prev
-				delete(moved, i)
-				back = true
-			}
+type semanticRenderTrial struct {
+	input   *PresentationInput
+	result  RenderResult
+	cleanup func()
+	err     error
+}
+
+func selectSemanticRender(ctx context.Context, input *PresentationInput, opts RenderOptions, prep *semanticAssetPrep, moved map[int]string) (RenderResult, func(), error) {
+	compare := len(moved) > 0
+	run := func() semanticRenderTrial {
+		trial := input
+		if compare {
+			trial = layoutComparisonInput(input)
 		}
-		if !back {
-			break
-		}
-		cleanup()
-		runRes, cleanup, renderErr = RunPresentation(ctx, input, opts)
+		opts.PreConvert = prep.preConvert(trial)
+		prep.errors, prep.warnings = nil, nil
+		result, cleanup, err := RunPresentation(ctx, trial, opts)
+		return semanticRenderTrial{input: trial, result: result, cleanup: cleanup, err: err}
 	}
-	// A moved slide whose page raises a title, readability or sibling-size finding
-	// its own page did not goes back (go-slide-creator-qd93p).
-	if renderErr == nil && len(moved) > 0 {
-		runRes, cleanup, renderErr = revertMovesThatRenderWorse(ctx, input, opts, moved, runRes, cleanup)
+	trial := renderWithLayoutFallback(input, moved, run)
+	if trial.err == nil && len(moved) > 0 {
+		trial = revertMovesThatRenderWorse(input, moved, trial, run)
 	}
-	// A moved slide whose figures now wrap ("9.5 / h") goes back too.
-	if renderErr == nil && len(moved) > 0 {
+	if trial.err == nil && len(moved) > 0 {
 		font := ""
-		if a, err := analyzeAndInstallFonts(runRes.TemplatePath, opts.TemplateCache); err == nil && a != nil {
+		if a, err := analyzeAndInstallFonts(trial.result.TemplatePath, opts.TemplateCache); err == nil && a != nil {
 			font = a.Theme.BodyFont
 		}
-		if bad := movedSlidesWithWrappedFigures(runRes.OutputPath, font, moved, len(input.Slides)); len(bad) > 0 {
-			runRes, cleanup, renderErr = revertWrappedMoves(ctx, input, opts, font, moved, bad, cleanup)
+		if bad := movedSlidesWithWrappedFigures(trial.result.OutputPath, font, moved, len(input.Slides)); len(bad) > 0 {
+			trial = revertWrappedMoves(input, font, moved, bad, trial, run)
 		}
 	}
-	return runRes, cleanup, renderErr
+	*input = *trial.input
+	return trial.result, trial.cleanup, trial.err
+}
+
+// layoutComparisonInput gives each layout trial its own slide list and content
+// that the frame ladder or continuation can rewrite.
+func layoutComparisonInput(input *PresentationInput) *PresentationInput {
+	trial := *input
+	trial.Slides = slices.Clone(input.Slides)
+	for i := range trial.Slides {
+		s := &trial.Slides[i]
+		s.Content = slices.Clone(s.Content)
+		s.ShapeGrid = s.ShapeGrid.Clone()
+		if s.Pattern != nil {
+			pattern := *s.Pattern
+			s.Pattern = &pattern
+		}
+		if s.Compose != nil {
+			compose := *s.Compose
+			s.Compose = &compose
+		}
+	}
+	return &trial
+}
+
+// renderWithLayoutFallback retries only when a refusal names a slide whose
+// original layout can still be restored. Each retry removes at least one move.
+func renderWithLayoutFallback(input *PresentationInput, moved map[int]string, run func() semanticRenderTrial) semanticRenderTrial {
+	trial := run()
+	for trial.err != nil && len(moved) > 0 {
+		index, _ := authoredSlideIndexes(trial.input)
+		restored := false
+		for _, i := range refusedSlides(trial.err) {
+			if i >= len(index) {
+				continue
+			}
+			source := index[i]
+			if prev, ok := moved[source]; ok {
+				input.Slides[source].LayoutID = prev
+				delete(moved, source)
+				restored = true
+			}
+		}
+		if !restored {
+			break
+		}
+		trial.cleanup()
+		trial = run()
+	}
+	return trial
 }
 
 // refusedSlideRe finds the slide a refusal names ("slide 10 (layout ...", "slide

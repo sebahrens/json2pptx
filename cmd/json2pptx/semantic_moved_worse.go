@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"slices"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -21,28 +20,44 @@ var moveGuardCodes = map[string]bool{
 	patterns.ErrCodeFitOverflow:          true,
 }
 
-// movedSlideCodes are the guarded finding codes the generated deck raises on the
-// slides in want, by 0-based slide index. Nothing is reported when the deck holds
-// more slides than the spec (a table or pattern continued on a slide of its own),
-// because the finding paths no longer name the spec's slides then.
-func movedSlideCodes(rr RenderResult, want map[int]string, specSlides int) map[int]map[string]bool {
-	if len(want) == 0 || rr.GenResult == nil || rr.GenResult.SlideCount != specSlides {
+// movedSlideCodes groups guarded findings by source slide. Generator paths
+// index generated slides, while fit and conversion paths index the run's
+// input. Continuations in either sequence map to the slide they continue.
+func movedSlideCodes(trial semanticRenderTrial, want map[int]string) map[int]map[string]bool {
+	result := trial.result
+	if len(want) == 0 || result.GenResult == nil || len(result.generatedInputIndexes) != result.GenResult.SlideCount {
 		return nil
 	}
-	all := append(append(append([]patterns.FitFinding{}, rr.SynthesisFindings...), rr.GenResult.FitFindings...), rr.StrictFitFindings...)
-	all = append(all, rr.GridVisualFindings...)
+	source, _ := authoredSlideIndexes(trial.input)
+	generated := make([]int, 0, len(result.generatedInputIndexes))
 	out := map[int]map[string]bool{}
-	for _, f := range all {
+	for _, i := range result.generatedInputIndexes {
+		if i < 0 || i >= len(source) {
+			return nil
+		}
+		idx := source[i]
+		generated = append(generated, idx)
+		if _, ok := want[idx]; ok {
+			out[idx] = map[string]bool{}
+		}
+	}
+	collectMovedSlideCodes(out, generated, result.GenResult.FitFindings)
+	collectMovedSlideCodes(out, source, result.SynthesisFindings)
+	collectMovedSlideCodes(out, source, result.StrictFitFindings)
+	collectMovedSlideCodes(out, source, result.GridVisualFindings)
+	return out
+}
+
+func collectMovedSlideCodes(out map[int]map[string]bool, source []int, findings []patterns.FitFinding) {
+	for _, f := range findings {
 		i := slidepath.SlideIndex(f.Path)
-		if _, ok := want[i]; !ok || !moveGuardCodes[f.Code] {
+		if i < 0 || i >= len(source) || !moveGuardCodes[f.Code] {
 			continue
 		}
-		if out[i] == nil {
-			out[i] = map[string]bool{}
+		if codes, ok := out[source[i]]; ok {
+			codes[f.Code] = true
 		}
-		out[i][f.Code] = true
 	}
-	return out
 }
 
 // movesThatGainCodes are the slides of after that carry a guarded code the same
@@ -50,8 +65,12 @@ func movedSlideCodes(rr RenderResult, want map[int]string, specSlides int) map[i
 func movesThatGainCodes(after, before map[int]map[string]bool) []int {
 	var bad []int
 	for i, codes := range after {
+		baseline, comparable := before[i]
+		if !comparable {
+			continue
+		}
 		for code := range codes {
-			if !before[i][code] {
+			if !baseline[code] {
 				bad = append(bad, i)
 				break
 			}
@@ -65,40 +84,35 @@ func movesThatGainCodes(after, before map[int]map[string]bool) []int {
 // there that it lacked on its page was not made worse by the move, so it goes
 // back to its page and the deck renders a last time. The slides put back are
 // deleted from moved; the render returned is the last one made.
-func revertMovesThatRenderWorse(ctx context.Context, input *PresentationInput, opts RenderOptions, moved map[int]string,
-	rr RenderResult, cleanup func()) (RenderResult, func(), error) {
-	after := movedSlideCodes(rr, moved, len(input.Slides))
-	if len(after) == 0 {
-		return rr, cleanup, nil
-	}
+func revertMovesThatRenderWorse(input *PresentationInput, moved map[int]string, trial semanticRenderTrial,
+	run func() semanticRenderTrial) semanticRenderTrial {
+	after := movedSlideCodes(trial, moved)
 	target := map[int]string{}
-	for i := range after {
-		target[i] = input.Slides[i].LayoutID
-		input.Slides[i].LayoutID = moved[i]
-	}
-	cleanup()
-	back, cleanup, err := RunPresentation(ctx, input, opts)
-	if err != nil {
-		// The pages the slides were on refuse them; the move was the render's own.
-		for i, id := range target {
-			input.Slides[i].LayoutID = id
+	for i, codes := range after {
+		if len(codes) > 0 {
+			target[i] = input.Slides[i].LayoutID
+			input.Slides[i].LayoutID = moved[i]
 		}
-		cleanup()
-		return RunPresentation(ctx, input, opts)
 	}
-	bad := movesThatGainCodes(after, movedSlideCodes(back, target, len(input.Slides)))
-	innocent := false
-	for i := range target {
-		if !slices.Contains(bad, i) {
-			input.Slides[i].LayoutID = target[i]
-			innocent = true
-		} else {
+	if len(target) == 0 {
+		return trial
+	}
+
+	trial.cleanup()
+	baseline := run()
+	bad := movesThatGainCodes(after, movedSlideCodes(baseline, target))
+	retry := false
+	for i, layout := range target {
+		if baseline.err == nil && slices.Contains(bad, i) {
 			delete(moved, i)
+		} else {
+			input.Slides[i].LayoutID = layout
+			retry = true
 		}
 	}
-	if !innocent {
-		return back, cleanup, nil
+	if !retry {
+		return baseline
 	}
-	cleanup()
-	return RunPresentation(ctx, input, opts)
+	baseline.cleanup()
+	return run()
 }
