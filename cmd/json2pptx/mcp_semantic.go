@@ -288,18 +288,12 @@ func withDeckSpecSchema() mcp.PropertyOption {
 	}
 }
 
-// withSpecOrDeckIDChoice adds the top-level XOR that ToolInputSchema cannot
-// represent directly. Keep InputSchema populated for in-process tooling; the
-// raw form is what MCP clients receive over tools/list.
+// withSpecOrDeckIDChoice documents the input forms on a client-compatible
+// object schema. resolveSpecSource enforces the choice and patch dependency.
 func withSpecOrDeckIDChoice(tool mcp.Tool) mcp.Tool {
 	schema := map[string]any{
 		"type":       "object",
 		"properties": tool.InputSchema.Properties,
-		"oneOf": []any{
-			map[string]any{"required": []string{"spec"}},
-			map[string]any{"required": []string{"deck_id"}},
-		},
-		"dependentRequired": map[string]any{"patch": []string{"deck_id"}},
 	}
 	if len(tool.InputSchema.Required) > 0 {
 		schema["required"] = tool.InputSchema.Required

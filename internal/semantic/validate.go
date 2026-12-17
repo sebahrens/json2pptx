@@ -1687,13 +1687,25 @@ func validateComparisonOverrides(path string, slide SlideSpec, s *semDiags) {
 		}
 	}
 	columnOK := true
-	if side, ok := slides.ComparisonHighlightColumn(body); hasColumn && !ok {
+	side, ok := slides.ComparisonHighlightColumn(body)
+	if hasColumn && !ok {
 		columnOK = false
 		s.hard(path+".highlight_column", diagnostics.CodeSemanticReferenceUnresolved,
 			fmt.Sprintf("highlight_column %v names no column; use \"left\", \"right\" or a column header (%s)", body["highlight_column"], joinQuoted(choices)))
 	} else if hasColumn && side == "" {
 		// Present but not a string (the shape finding says so).
 		columnOK = false
+	}
+	if side == "right" && strPayloadField(body, "markers") == "tick-cross" {
+		markerPath := path + ".markers"
+		n := len(s.out)
+		s.advisory(markerPath, diagnostics.CodeSemanticComparisonMarkerPolarity,
+			"tick-cross marks the left column with ticks and the highlighted right column with crosses. Remove markers to keep the right-column emphasis.")
+		if len(s.out) > n {
+			s.out[n].Details = map[string]any{
+				"patch": []map[string]any{{"op": "remove", "path": jsonPointer(markerPath)}},
+			}
+		}
 	}
 	if !hasRow {
 		return

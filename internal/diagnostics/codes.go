@@ -185,6 +185,9 @@ const (
 	// delta -10, End 999). The waterfall draws the authored total, so the walk
 	// is visibly wrong (go-slide-creator-csclk.47).
 	CodeSemanticBridgeTotalMismatch Code = "SEMANTIC_BRIDGE_TOTAL_MISMATCH"
+	// CodeSemanticComparisonMarkerPolarity flags ticks on the left when the right column is highlighted.
+	CodeSemanticComparisonMarkerPolarity Code = "SEMANTIC_COMPARISON_MARKER_POLARITY"
+
 	// CodeSemanticPatternNotAvailable flags a slide's pattern / layout override
 	// that names something the kind cannot compile to. The override is a no-op
 	// — the compiler keeps its own choice — and before this code said so the
@@ -355,6 +358,7 @@ func AllCodes() []Code {
 		CodeChartValueNotNumeric,
 		CodeSemanticBridgeTotalMismatch,
 		CodeSemanticPatternNotAvailable,
+		CodeSemanticComparisonMarkerPolarity,
 		CodeSemanticReferenceUnresolved,
 		CodeSemanticRecommendationOutscored,
 		CodeSemanticImageMissing,

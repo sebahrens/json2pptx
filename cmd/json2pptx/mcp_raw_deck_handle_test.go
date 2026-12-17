@@ -162,7 +162,7 @@ func TestRawDeckHandleCannotBeParsedAsDeckSpec(t *testing.T) {
 }
 
 func TestRawDeckToolsPublishPresentationOrHandleChoice(t *testing.T) {
-	for _, tool := range []mcp.Tool{mcpGenerateTool(), mcpPreviewPlanTool(), mcpRepairSlideTool(), mcpScoreDeckTool(), mcpAnalyzeDeckRhythmTool()} {
+	for _, tool := range []mcp.Tool{mcpGenerateTool(), mcpPreviewPlanTool(), mcpRepairSlideTool(), mcpAnalyzeDeckRhythmTool()} {
 		t.Run(tool.Name, func(t *testing.T) {
 			schema := publishedInputSchema(t, tool)
 			_ = schemaProperty(t, schema, "deck_id")

@@ -182,3 +182,34 @@ func TestOverrideFieldsAreAdvertised(t *testing.T) {
 		}
 	}
 }
+
+func TestComparisonMarkerPolarity(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		overrides map[string]any
+		want      bool
+	}{
+		{"right side", map[string]any{"highlight_column": "right", "markers": "tick-cross"}, true},
+		{"right header", map[string]any{"highlight_column": "Target", "markers": "tick-cross"}, true},
+		{"left endorsement", map[string]any{"highlight_column": "Today", "markers": "tick-cross"}, false},
+		{"marker free", map[string]any{"highlight_column": "right"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ds := validateOne(t, KindComparison, comparisonBody(tc.overrides))
+			d := findingAt(ds, diagnostics.CodeSemanticComparisonMarkerPolarity, "slides[0].markers")
+			if !tc.want {
+				if len(ds) != 0 {
+					t.Fatalf("unexpected findings: %v", ds)
+				}
+				return
+			}
+			if d == nil || d.Severity != diagnostics.SeverityWarning {
+				t.Fatalf("missing polarity warning: %v", ds)
+			}
+			patch, _ := d.Details["patch"].([]map[string]any)
+			if len(patch) != 1 || len(patch[0]) != 2 || patch[0]["op"] != "remove" || patch[0]["path"] != "/slides/0/markers" {
+				t.Fatalf("patch should only remove markers: %v", patch)
+			}
+		})
+	}
+}

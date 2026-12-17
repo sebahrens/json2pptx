@@ -1413,6 +1413,15 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes:  []string{CodeSemanticFieldType},
 	},
 	{
+		Code:        CodeSemanticComparisonMarkerPolarity,
+		Summary:     "A two-column comparison puts crosses on the highlighted right column.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "A comparison-2col slide combines tick-cross markers with a highlight resolved to the right column.",
+		RemediationSteps: []string{
+			"Apply details.patch to remove the markers and keep the column emphasis.",
+		},
+	},
+	{
 		Code:        CodeSemanticPatternNotAvailable,
 		Summary:     "A slide's pattern / layout override names a composition its kind cannot compile to, so the override is ignored.",
 		Severity:    describeSeverityReview,

@@ -206,8 +206,7 @@ func TestDeckSpecToolProfileBudget(t *testing.T) {
 		if tool.Name != "validate_deck_spec" {
 			continue
 		}
-		// Read the wire bytes: mcp.Tool's decoder keeps only the structured
-		// schema fields and would drop oneOf.
+		// Read the wire bytes to inspect the published schema.
 		var wire struct {
 			Result struct {
 				Tools []struct {
@@ -233,8 +232,8 @@ func TestDeckSpecToolProfileBudget(t *testing.T) {
 		if !strings.Contains(desc, "item_schema") || !strings.Contains(desc, "list_slide_kinds") {
 			t.Errorf("deckspec validate_deck_spec.spec does not point at list_slide_kinds item_schema: %q", desc)
 		}
-		if _, ok := schema["oneOf"]; !ok {
-			t.Error("deckspec validate_deck_spec lost the spec/deck_id choice")
+		if _, ok := schema["oneOf"]; ok {
+			t.Error("deckspec validate_deck_spec published an incompatible root oneOf")
 		}
 	}
 }

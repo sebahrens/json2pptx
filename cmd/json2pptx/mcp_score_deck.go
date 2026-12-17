@@ -24,17 +24,21 @@ import (
 )
 
 func mcpScoreDeckTool() mcp.Tool {
-	return withPresentationOrDeckIDChoice(mcp.NewTool("score_deck",
+	return mcp.NewTool("score_deck",
 		mcp.WithDescription(`Score a presentation's STRUCTURAL quality using deterministic rules. Returns overall_score on the shared 0-100 scale with basis="structural", per-slide scores, and structured findings with fix suggestions. It never looks at rendered pixels, so it cannot visually approve a deck; render (render_deck_thumbnails) and look at the slides for that.
 
 It generates the deck into a temporary directory, so the score reflects the GENERATED structure (pagination, autofit shrink, contrast swaps, layout synthesis), not only the input.
 
 Score: per-slide 100 minus finding weights and a deck-wide breadth penalty; a finding no slide owns (deck_findings, e.g. CHROME_TRUNCATED) costs its weight once on overall_score. Weights: refuse=25, shrink_or_split=15, review=5, info=0. Severe reviews cost 15–20; only confirmed defects block.
 
-Use it with a DeckSpec deck_id, or a raw deck / deck_id, for structured feedback without vision tokens.`),
+Send exactly one of spec (inline DeckSpec), presentation (inline raw deck), or deck_id (stored DeckSpec or raw deck).`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaScoreDeck)),
+		mcp.WithObject("spec",
+			mcp.Description("Inline DeckSpec as a JSON object or a YAML/JSON string. See validate_deck_spec for its fields."),
+			func(schema map[string]any) { schema["type"] = []string{"object", "string"} },
+		),
 		mcp.WithObject("presentation",
-			mcp.Description("Raw json2pptx presentation JSON (PresentationInput). Not a DeckSpec: send its deck_id instead."),
+			mcp.Description("Raw json2pptx presentation JSON (PresentationInput). For a DeckSpec, use spec or deck_id instead."),
 			mcp.Properties(map[string]any{
 				"template": map[string]any{"type": "string", "description": "Template name"},
 				"slides":   map[string]any{"type": "array", "description": "Array of slide definitions", "items": map[string]any{"type": "object"}},
@@ -58,7 +62,7 @@ Use it with a DeckSpec deck_id, or a raw deck / deck_id, for structured feedback
 		mcp.WithBoolean("allow_degraded_scoring",
 			mcp.Description("true: score on static analysis when rendering fails (render_evidence complete=false, degraded=true). Default false: a render failure is a blocking RENDER_EVIDENCE_INCOMPLETE finding."),
 		),
-	))
+	)
 }
 
 // handleScoreDeck renders the deck and returns visual-quality findings. All

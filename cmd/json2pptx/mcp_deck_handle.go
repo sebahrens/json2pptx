@@ -336,11 +336,9 @@ type specSource struct {
 // three forms are reconciled, so every spec tool accepts the same three.
 func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest) (specSource, *mcp.CallToolResult) {
 	args := request.GetArguments()
-	rawID, _ := args["deck_id"].(string)
-	rawID = strings.TrimSpace(rawID)
+	rawID, hasID := args["deck_id"]
 	_, hasSpec := args["spec"]
-
-	if rawID == "" {
+	if !hasID {
 		return mc.specSourceFromSpec(tool, request, hasSpec)
 	}
 	if hasSpec {
@@ -353,12 +351,19 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		})
 	}
 
-	handle, ok := mc.deckHandles.Load(rawID)
+	id, _ := rawID.(string)
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return specSource{}, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "deck_id",
+			"deck_id must be a non-empty string", "string", "<deck-id>", nil)
+	}
+
+	handle, ok := mc.deckHandles.Load(id)
 	if !ok {
 		return specSource{}, argError(argErrorEnvelope{
 			Code:         diagnostics.CodeInvalidParameter,
 			Path:         "deck_id",
-			Message:      fmt.Sprintf("deck_id %q is unknown or expired — handles are per-process and live for %s; send the spec itself to start a new one", rawID, deckHandleTTL),
+			Message:      fmt.Sprintf("deck_id %q is unknown or expired — handles are per-process and live for %s; send the spec itself to start a new one", id, deckHandleTTL),
 			ExpectedType: "string",
 			NextToolCall: nextCallRetry(tool, "spec"),
 		})
@@ -373,12 +378,12 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		return specSource{}, errRes
 	}
 	if expected > 0 && expected != handle.Revision {
-		return specSource{}, staleDeckSpecRevisionResult(rawID, expected, handle.Revision)
+		return specSource{}, staleDeckSpecRevisionResult(id, expected, handle.Revision)
 	}
 
 	src := specSource{
 		Filename:     handle.Filename,
-		DeckID:       rawID,
+		DeckID:       id,
 		Handle:       handle,
 		Template:     handle.Template,
 		TemplatePath: handle.TemplatePath,
@@ -389,7 +394,7 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		return specSource{}, errRes
 	}
 	start := handle.Spec
-	history := &patterns.ToolCallSuggestion{Tool: "validate_deck_spec", ArgsTemplate: map[string]any{"deck_id": rawID, "read": "history"}}
+	history := &patterns.ToolCallSuggestion{Tool: "validate_deck_spec", ArgsTemplate: map[string]any{"deck_id": id, "read": "history"}}
 	if src.Restore, errRes = positiveRevisionArg(tool, request, "restore", history); errRes != nil {
 		return specSource{}, errRes
 	}

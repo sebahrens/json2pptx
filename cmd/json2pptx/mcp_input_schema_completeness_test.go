@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -45,20 +46,6 @@ func TestSemanticToolInputSchemaChoiceAndEnums(t *testing.T) {
 				if len(defs) == 0 {
 					t.Fatal("published full DeckSpec lost its definitions")
 				}
-			}
-			oneOf, _ := schema["oneOf"].([]any)
-			if len(oneOf) != 2 {
-				t.Fatalf("spec/deck_id oneOf = %v", schema["oneOf"])
-			}
-			for i, name := range []string{"spec", "deck_id"} {
-				branch, _ := oneOf[i].(map[string]any)
-				if !reflect.DeepEqual(branch["required"], []any{name}) {
-					t.Errorf("oneOf[%d].required = %v, want %s", i, branch["required"], name)
-				}
-			}
-			dependent, _ := schema["dependentRequired"].(map[string]any)
-			if !reflect.DeepEqual(dependent["patch"], []any{"deck_id"}) {
-				t.Errorf("patch dependency = %v", dependent["patch"])
 			}
 			patch := schemaProperty(t, schema, "patch")
 			items, _ := patch["items"].(map[string]any)
@@ -124,6 +111,65 @@ func TestPublishedListAndHintItemSchemas(t *testing.T) {
 			for _, name := range []string{"data_points", "series_count", "audience"} {
 				_ = schemaProperty(t, hints, name)
 			}
+		}
+	}
+}
+
+func TestDeckInputSchemasWithRestrictedClient(t *testing.T) {
+	s := newJSON2PPTXMCPServer(newTestMC(t), toolProfileDeckSpec)
+	raw, _ := listToolsOverWire(t, s)
+	var wire struct {
+		Result struct {
+			Tools []struct {
+				Name        string
+				InputSchema map[string]any
+			}
+		}
+	}
+	if err := json.Unmarshal(raw, &wire); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{"explain_deck_spec": true, "render_deck_spec": true, "validate_deck_spec": true, "score_deck": true}
+	for _, tool := range wire.Result.Tools {
+		if !want[tool.Name] {
+			continue
+		}
+		delete(want, tool.Name)
+		t.Run(tool.Name, func(t *testing.T) {
+			for _, key := range []string{"oneOf", "anyOf", "allOf", "not", "if", "then", "else"} {
+				if _, exists := tool.InputSchema[key]; exists {
+					t.Fatalf("client rejected %s at schema root", key)
+				}
+			}
+			fields := map[string]any{"spec": []any{"object", "string"}, "deck_id": "string"}
+			if tool.Name == "score_deck" {
+				fields["presentation"] = "object"
+			} else {
+				fields["patch"] = "array"
+				fields["expected_revision"] = "integer"
+				fields["restore"] = "integer"
+				fields["dry_run"] = "boolean"
+				fields["fork"] = "boolean"
+			}
+			for field, typ := range fields {
+				if prop := schemaProperty(t, tool.InputSchema, field); !reflect.DeepEqual(prop["type"], typ) {
+					t.Errorf("%s has type %v, want %v", field, prop["type"], typ)
+				}
+			}
+		})
+	}
+	if len(want) != 0 {
+		t.Fatalf("tools absent from wire listing: %v", want)
+	}
+}
+
+func TestDeckInputHandlersRejectMultipleSources(t *testing.T) {
+	mc := newTestMC(t)
+	args := map[string]any{"spec": "slides: []", "deck_id": "test"}
+	for _, handler := range []func(context.Context, mcp.CallToolRequest) (*mcp.CallToolResult, error){mc.handleValidateDeckSpec, mc.handleRenderDeckSpec, mc.handleExplainDeckSpec, mc.handleScoreDeck} {
+		result := mustCall(t, handler, args)
+		if !result.IsError || !strings.Contains(textContent(result), "AMBIGUOUS_INPUT") {
+			t.Errorf("expected ambiguous-input error, got %s", textContent(result))
 		}
 	}
 }

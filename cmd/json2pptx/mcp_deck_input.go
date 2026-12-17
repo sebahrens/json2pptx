@@ -26,6 +26,18 @@ func (mc *mcpConfig) presentationSourceForTool(tool string, request mcp.CallTool
 	if _, hasPatch := args["patch"]; hasPatch {
 		return "", "", nil, argInvalidValue(tool, "INVALID_PARAMETER", "patch", "this tool does not edit a DeckSpec; apply patch with validate_deck_spec or render_deck_spec first", "array", specPatchExample(), nil)
 	}
+	if _, hasSpec := args["spec"]; tool == "score_deck" && hasSpec {
+		if hasPresentation || hasID {
+			return "", "", nil, argInvalidValue(tool, diagnostics.CodeAmbiguousInput, "spec",
+				"send exactly one of spec, presentation, or deck_id", "object|string", nil, nil)
+		}
+		data, filename, failure := semanticSpecBytes(tool, request)
+		if failure != nil {
+			return "", "", nil, failure
+		}
+		jsonStr, _, _, failure := compileDeckInput(tool, request, "", &deckHandle{Spec: data, Filename: filename}, "spec")
+		return jsonStr, "", nil, failure
+	}
 	if hasPresentation && hasID {
 		return "", "", nil, argError(argErrorEnvelope{
 			Code: diagnostics.CodeAmbiguousInput, Path: "deck_id",
@@ -46,20 +58,7 @@ func (mc *mcpConfig) presentationSourceForTool(tool string, request mcp.CallTool
 		if handle.RawPresentation != nil {
 			return string(handle.RawPresentation), id, handle, nil
 		}
-		spec, parseDiags := semantic.Parse(handle.Filename, handle.Spec)
-		if spec == nil || parseDiags.HasErrors() {
-			return "", "", nil, apiSemanticCompileError(tool, "stored DeckSpec could not be parsed")
-		}
-		input, _, err := semantic.Compile(spec, semantic.CompileOptions{Strict: semantic.StrictnessWarn, DefaultTemplate: handle.Template})
-		if err != nil || input == nil {
-			return "", "", nil, apiSemanticCompileError(tool, fmt.Sprintf("stored DeckSpec could not be compiled: %v", err))
-		}
-		applyHandleTemplateFile(request, handle, spec.Meta.Template, input)
-		data, err := json.Marshal(input)
-		if err != nil {
-			return "", "", nil, apiSemanticCompileError(tool, fmt.Sprintf("compiled presentation could not be encoded: %v", err))
-		}
-		return string(data), id, handle, nil
+		return compileDeckInput(tool, request, id, handle, "deck_id")
 	}
 	jsonStr, paramErr := objectParamAsJSON(request, "presentation")
 	if paramErr != nil {
@@ -71,6 +70,23 @@ func (mc *mcpConfig) presentationSourceForTool(tool string, request mcp.CallTool
 		}, nextCallGetInputSchema())
 	}
 	return jsonStr, "", nil, nil
+}
+
+func compileDeckInput(tool string, request mcp.CallToolRequest, id string, handle *deckHandle, path string) (string, string, *deckHandle, *mcp.CallToolResult) {
+	spec, parseDiags := semantic.Parse(handle.Filename, handle.Spec)
+	if spec == nil || parseDiags.HasErrors() {
+		return "", "", nil, apiSemanticCompileError(tool, path, "DeckSpec could not be parsed")
+	}
+	input, _, err := semantic.Compile(spec, semantic.CompileOptions{Strict: semantic.StrictnessWarn, DefaultTemplate: handle.Template})
+	if err != nil || input == nil {
+		return "", "", nil, apiSemanticCompileError(tool, path, fmt.Sprintf("DeckSpec could not be compiled: %v", err))
+	}
+	applyHandleTemplateFile(request, handle, spec.Meta.Template, input)
+	data, err := json.Marshal(input)
+	if err != nil {
+		return "", "", nil, apiSemanticCompileError(tool, path, fmt.Sprintf("compiled presentation could not be encoded: %v", err))
+	}
+	return string(data), id, handle, nil
 }
 
 // applyHandleTemplateFile carries a semantic handle's bring-your-own template
@@ -93,8 +109,11 @@ func applyHandleTemplateFile(request mcp.CallToolRequest, handle *deckHandle, me
 	}
 }
 
-func apiSemanticCompileError(tool, message string) *mcp.CallToolResult {
-	return argInvalidValue(tool, "INVALID_DECK_SPEC", "deck_id", message, "string", "<valid-deck-id>", nil)
+func apiSemanticCompileError(tool, path, message string) *mcp.CallToolResult {
+	if path == "deck_id" {
+		return argInvalidValue(tool, "INVALID_DECK_SPEC", path, message, "string", "<valid-deck-id>", nil)
+	}
+	return argInvalidValue(tool, "INVALID_DECK_SPEC", path, message, "object|string", nil, nil)
 }
 
 // withPresentationOrDeckIDChoice publishes the input XOR for raw-deck tools.
