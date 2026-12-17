@@ -106,7 +106,8 @@ func CompileSection(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	}
 	slide := &deckinput.SlideInput{SlideType: "section", LayoutID: in.Layout}
 	var links []SourceLink
-	if q := strField(in.Body, "question"); q != "" {
+	// Omit the second line when it repeats the title verbatim.
+	if q := strField(in.Body, "question"); q != "" && q != in.Title {
 		slide.SectionLine = q
 		links = append(links, SourceLink{RawPath: in.rawSlide() + ".section_line", SemanticPath: in.semSlide() + ".question"})
 	}

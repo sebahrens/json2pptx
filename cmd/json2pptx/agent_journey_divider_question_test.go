@@ -61,3 +61,39 @@ func TestServiceOwnershipDividerQuestionJourney(t *testing.T) {
 		})
 	}
 }
+
+// The Atlas service recovery deck supplied the verbatim question in both
+// fields on its divider. The same question is also valid under a short title.
+func TestAtlasDividerRendersVerbatimQuestionOnce(t *testing.T) {
+	const question = "Who will take responsibility when a customer calls back after the original response team has finished its shift?"
+	const template = "atlas-multimaster"
+	mc := newTestMC(t, withDeckHandles())
+
+	for _, tc := range []struct{ name, title string }{
+		{"repeated question", question},
+		{"distinct title", "Callback ownership"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			spec := map[string]any{
+				"meta": map[string]any{"title": "Service Recovery Review", "template": template},
+				"slides": []any{
+					map[string]any{"kind": "title", "title": "Service Recovery Review"},
+					map[string]any{"kind": "section", "title": tc.title, "question": question},
+				},
+			}
+			verdict := deckSpecVerdicts(t, mc, map[string]any{"spec": spec, "template": template})
+			assertFindingParity(t, template, verdict)
+			if !verdict.Validate.OK || verdict.Render.PptxPath == "" {
+				t.Fatalf("divider did not validate and render: %+v / %+v", verdict.Validate.Findings, verdict.Render)
+			}
+			slides := guideDeckSlideText(t, verdict.Render.PptxPath)
+			if len(slides) != 2 {
+				t.Fatalf("expected two slides, got %d", len(slides))
+			}
+			text := strings.Join(strings.Fields(html.UnescapeString(slides[1])), " ")
+			if strings.Count(text, question) != 1 || !strings.Contains(text, tc.title) {
+				t.Errorf("expected the full question once and the title on the divider, got %q", text)
+			}
+		})
+	}
+}
