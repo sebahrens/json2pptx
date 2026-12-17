@@ -218,23 +218,25 @@ func lopsidedFix(code string) *patterns.FixSuggestion {
 }
 
 // Composition faults cost a slide enough to put it below the gate (all but
-// EXHIBIT_TEXT_SMALL, which costs 15), count as problem slides, and do not
+// EXHIBIT_TEXT_SMALL and TITLE_FRAGMENTED, which cost 15) and do not
 // block by themselves.
 func TestCompositionFaultsScoreBelowGateWithoutBlocking(t *testing.T) {
 	criteria := deterministic.DefaultQualityGateCriteria()
 	for _, code := range compositionFaultCodes {
 		f := patterns.FitFinding{ValidationError: patterns.ValidationError{Path: "/slides/0", Code: code, Fix: lopsidedFix(code)}, Action: "review"}
 		ds := deterministic.ScoreFromFindings([]patterns.FitFinding{f}, 4)
-		if code == patterns.ErrCodeExhibitTextSmall {
-			// The one deliberately lighter fault (15 points, ff9904cd): text
-			// that reads small on an otherwise sound exhibit leaves the slide
-			// at 85, above the gate on its own, and counts as a problem slide
-			// (docs/FIT_FINDINGS.md, Composition faults).
+		if code == patterns.ErrCodeExhibitTextSmall || code == patterns.ErrCodeTitleFragmented {
+			// A fragmented title costs points but stays editorial advice.
+			// It does not count toward the problem-slide share.
+			wantProblems := 1
+			if code == patterns.ErrCodeTitleFragmented {
+				wantProblems = 0
+			}
 			if want := 100 - deterministic.CompositionFaultWeight[code]; ds.PerSlide[0].Score != want {
 				t.Errorf("%s: slide score %d, want %d", code, ds.PerSlide[0].Score, want)
 			}
-			if ds.Summary.ProblemSlidesCount != 1 {
-				t.Errorf("%s: problem_slides_count = %d, want 1", code, ds.Summary.ProblemSlidesCount)
+			if ds.Summary.ProblemSlidesCount != wantProblems {
+				t.Errorf("%s: problem_slides_count = %d, want %d", code, ds.Summary.ProblemSlidesCount, wantProblems)
 			}
 		} else if ds.PerSlide[0].Score >= criteria.MinScore {
 			t.Errorf("%s: slide score %d is not below min_score %d", code, ds.PerSlide[0].Score, criteria.MinScore)

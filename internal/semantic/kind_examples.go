@@ -25,7 +25,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindOptionMatrix: {
 		"kind":  "option_matrix",
-		"title": "Hub consolidation scores best on payback and risk",
+		"title": "Choose fewer hubs",
 		"scale": "harvey",
 		"criteria": []any{
 			"Capex", "Payback", "Execution risk", "Customer impact",
@@ -51,7 +51,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindRegions: {
 		"kind":        "regions",
-		"title":       "Growth funds the launch at 32% gross margin",
+		"title":       "Margin reached 32%",
 		"arrangement": "main_left",
 		"regions": []any{
 			map[string]any{
@@ -75,7 +75,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindStat: {
 		"kind":     "stat",
-		"title":    "The T+1 mandate opens a $2.4B market",
+		"title":    "T+1 opens a $2.4B market",
 		"value":    "$2.4B",
 		"unit":     "TAM",
 		"label":    "Addressable clearing-services market by FY27",
@@ -85,7 +85,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindTimeline: {
 		"kind":  "timeline",
-		"title": "Wave 1 went live 15\u00a0months after mandate",
+		"title": "Wave 1 went live in June",
 		"milestones": []any{
 			map[string]any{"label": "Mandate published", "date": "Mar 2024", "body": "The regulator sets the T+1 date."},
 			map[string]any{"label": "Programme approved", "date": "Sep 2024", "body": "Board funds the first two waves."},
@@ -96,7 +96,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindRiskHeatmap: {
 		"kind":  "risk_heatmap",
-		"title": "Only cyber is both likely and severe",
+		"title": "Cyber risk is highest",
 		"items": []any{
 			map[string]any{"name": "Cyber attack", "likelihood": "high", "impact": "high"},
 			map[string]any{"name": "Third-party outage", "likelihood": "medium", "impact": "high"},
@@ -107,7 +107,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindMatrix2x2: {
 		"kind":   "matrix_2x2",
-		"title":  "Where to spend the next two quarters",
+		"title":  "Start with alerts",
 		"x_axis": "Delivery effort",
 		"y_axis": "Impact on settlement risk",
 		"x_low":  "Low effort",
@@ -167,7 +167,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		"attribution": "J. Lin", "role": "Head of Operations",
 	},
 	KindBridge: {
-		"kind": "bridge", "title": "Revenue growth flowed through to EBITDA",
+		"kind": "bridge", "title": "EBITDA reached $45m",
 		"unit": "$m", "caption": "FY26, USD millions",
 		"columns": []any{
 			map[string]any{"label": "Revenue", "type": "total", "value": 120},
@@ -186,7 +186,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		// the house fills its region on the default templates and the roof is
 		// flattened, which validate now reports as it renders
 		// (go-slide-creator-3rn3s).
-		"kind": "pillars", "title": "Four pillars carry the FY27 plan",
+		"kind": "pillars", "title": "FY27 needs four pillars",
 		"objective": "Become the trusted settlement platform",
 		"pillars": []any{
 			map[string]any{"title": "Customer trust", "body": []any{"Transparent pricing", "Operational resilience"}},
@@ -211,7 +211,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindArchitecture: {
 		"kind":  "architecture",
-		"title": "Four tiers, two concerns that cut across them",
+		"title": "4 tiers share controls",
 		"tiers": []any{
 			map[string]any{"label": "Experience", "items": []any{"Web console", "Mobile approvals", "Partner portal"}},
 			map[string]any{"label": "Services", "items": []any{"Orders", "Pricing", "Fulfilment", "Identity"}},
@@ -223,7 +223,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindTable: {
 		"kind":    "table",
-		"title":   "Enterprise carried the year; SMB did not",
+		"title":   "SMB revenue fell 7%",
 		"headers": []any{"Segment", "FY25 revenue", "FY26 revenue", "Change"},
 		"rows": []any{
 			[]any{"Enterprise", "$28.4M", "$41.2M", "+45%"},
@@ -271,7 +271,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 		"insights": []any{
 			"Revenue grew 41% across the year.",
-			"Q4 revenue beat the $42M plan by $6M.",
+			"Q4 finished $6M above plan.",
 		},
 		"source":   "Company filings, FY26",
 		"takeaway": "Revenue beat plan in both H2 quarters.",
@@ -290,7 +290,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindCycle: {
 		"kind":  "cycle",
-		"title": "Every release feeds the next plan",
+		"title": "Results change plans",
 		"phases": []any{
 			map[string]any{"label": "Plan", "description": "Set the quarter's bets"},
 			map[string]any{"label": "Build", "description": "Ship in two-week sprints"},
@@ -303,7 +303,7 @@ var kindExamples = map[SlideKind]map[string]any{
 	},
 	KindProcess: {
 		"kind":  "process",
-		"title": "Discovery decides whether a deal closes",
+		"title": "Deals stall in discovery",
 		"steps": []any{
 			map[string]any{"label": "Qualify", "description": "Confirm budget, owner and timing before any work starts, and drop the deals that fail two of the three."},
 			map[string]any{"label": "Discover", "description": "Map the buyer's process and who signs; most deals stall here, so schedule the second call before the first ends."},
@@ -380,7 +380,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindPanelBars: {
-		"kind": "panel_bars", "title": "Outperformers lead on two of three measures",
+		"kind": "panel_bars", "title": "Expansion leads by 27pp",
 		"categories": []any{"Outperformers", "Non-outperformers", "High income"},
 		"panels": []any{
 			map[string]any{"title": "Innovation", "unit": "% of sales", "suffix": "%", "values": []any{56, 51, 48}, "delta": "+8pp"},
@@ -390,7 +390,7 @@ var kindExamples = map[SlideKind]map[string]any{
 		"takeaway": "Each panel has its own scale; read the pill for the gap to the high-income group.",
 	},
 	KindLayoutPage: {
-		"kind": "layout_page", "layout": "One Content", "title": "Three depot upgrades are on schedule",
+		"kind": "layout_page", "layout": "One Content", "title": "Wi-Fi reaches 46 stations",
 		"slots": map[string]any{
 			"body": []any{
 				"Eastfield maintenance hall opened in October with 400 bays, on a £38m budget that held",
@@ -414,7 +414,7 @@ var kindExamples = map[SlideKind]map[string]any{
 			"slide_type": "content",
 			"layout_id":  "blank-title",
 			"content": []any{
-				map[string]any{"placeholder_id": "title", "type": "text", "text_value": "The committee will not move the go-live date"},
+				map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Launch date holds"},
 			},
 			"pattern": map[string]any{
 				"name": "pull-quote",

@@ -161,8 +161,9 @@ func TestCollapsedFindingCarriesEveryItemsBudget(t *testing.T) {
 	}
 	for i, raw := range ops {
 		op := raw.(map[string]any)
-		if op["path"] != steps.Paths[i] || !strings.Contains(op["value"].(string), fmt.Sprintf("at most %v characters", budgets[i])) {
-			t.Errorf("op %d = %v, want a rewrite of %s to %v characters", i, op, steps.Paths[i], budgets[i])
+		wantPath := strings.Replace(steps.Paths[i], "/slides/1/", "/slides/s2/", 1)
+		if op["path"] != wantPath || !strings.Contains(op["value"].(string), fmt.Sprintf("at most %v characters", budgets[i])) {
+			t.Errorf("op %d = %v, want a rewrite of %s to %v characters", i, op, wantPath, budgets[i])
 		}
 	}
 	// Beside the budget, only the pattern it belongs to (params.from).

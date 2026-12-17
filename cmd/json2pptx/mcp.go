@@ -284,7 +284,7 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 	}
 	deckID, remembered, publishErr := mc.publishGeneratedDeck(ctx, parsed, rendered, rawDeck)
 	if publishErr != nil {
-		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", publishErr.Error()), nil
+		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, publishErr.Error()), nil
 	}
 	if !remembered {
 		return argInvalidValue("generate_presentation", "STALE_REVISION", "deck_id", "the stored raw deck changed or expired during generation; retry with its current revision", "string", sourceDeckID, nil), nil

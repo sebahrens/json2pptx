@@ -29,6 +29,10 @@ import (
 // TestShortSensitiveTestsRunInCorpus fails until it is.
 var shortSensitiveTests = map[string]func(*testing.T){
 	// A part of the matrix under -short.
+	"TestRenderRevisionTracksChangedLinkedMedia":                TestRenderRevisionTracksChangedLinkedMedia,
+	"TestPaginatedDeckUsesPhysicalSlideIdentities":              TestPaginatedDeckUsesPhysicalSlideIdentities,
+	"TestMCPRecommendVisual_PrivatePreviewMatchesNamedTemplate": TestMCPRecommendVisual_PrivatePreviewMatchesNamedTemplate,
+
 	"TestComposeExamplesRoundTrip":                             TestComposeExamplesRoundTrip,
 	"TestWorkedExamplesRender":                                 TestWorkedExamplesRender,
 	"TestSchemaMaximaStayReadable":                             TestSchemaMaximaStayReadable,

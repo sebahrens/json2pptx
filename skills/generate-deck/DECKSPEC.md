@@ -1,23 +1,17 @@
 # Semantic DeckSpec authoring
 
-`list_slide_kinds` is the live catalogue; `kinds:["<kind>"]` returns a kind's summary,
-fields and example,
-`fields:["brief"]` its field signatures and text budgets (`"item_schema"`:
-canonical fields and descriptions, `aliases` named once;
-`"compositions"`: overrides and, with `template`, the layouts a kind
-takes by name; `"item_schema_full"`: closed schema).
+Use `list_slide_kinds` with `kinds:["<kind>"]` for fields and examples.
+Select `fields:["brief"]` for signatures and budgets, `item_schema` for aliases,
+`compositions` for overrides and named template layouts or `item_schema_full` for closed schemas.
 
 ## Plan the narrative
 
-Write the storyline first ([QUALITY.md](QUALITY.md)). `plan_deck` with
-`format:"deckspec"` drafts it from the brief: `deck_spec` holds the kinds
-with `__FILL__` titles (and `meta.date`), `slots[]` each slot's `path`,
-guidance and routed facts, `unplaced_facts` every clause no slot holds, and
-`constraints[]` the deck instructions ("8 slides", "with an agenda"). A
-sentence naming a kind (bridge, heat map, loop, team, options, roadmap, a series)
-becomes that kind, in brief order, facts in its fields. "Ask:" is the one closer; the cover title is the brief's deck name.
-A `##` memo is read by section; a brief listing slides gets one each; `budget_note`
-says how the budget went (no agenda or dividers under 12 slides unless asked).
+Start with [QUALITY.md](QUALITY.md). Call `plan_deck` with `format:"deckspec"`.
+Replace `__FILL__` titles in `deck_spec`. Check `meta.date` and use each
+`slots[]` path, guidance and facts. Review `unplaced_facts` and `constraints[]`.
+Named kinds and slide lists follow brief order. A `##` memo splits by section.
+"Ask:" closes the deck. See `budget_note` for allocation. Under 12 slides,
+request an agenda or dividers explicitly.
 Send `spec` (JSON object or YAML/JSON string) with `meta` and either flat `slides[]` or chapter-based
 `structure: {cover, auto_agenda, sections:[{title, slides:[]}], closing}`,
 never both. Chapters add numbered dividers;

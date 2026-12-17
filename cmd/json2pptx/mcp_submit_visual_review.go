@@ -726,26 +726,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	if err != nil {
 		var rejection *visualReviewRejection
 		if errors.As(err, &rejection) {
-			next := correctedReviewCall(normalized, path)
-			switch {
-			case rejection.Path == "pptx_revision", rejection.Path == "revision":
-				next = refreshThumbnailsCall(path)
-			case strings.HasSuffix(rejection.Path, ".image_sha256"):
-				next = refreshThumbnailsCall(path)
-				indices := make([]int, 0)
-				for _, slide := range slides {
-					if slide.Index != nil && *slide.Index >= 0 && slide.ImagePath == "" && slide.ImageSHA256 == "" {
-						indices = append(indices, *slide.Index)
-					}
-				}
-				if len(indices) > 0 {
-					if rejection.Details == nil {
-						rejection.Details = map[string]any{}
-					}
-					rejection.Details["missing_image_indices"] = indices
-				}
-			}
-			return visualReviewRejectionResult(rejection, next), nil
+			return rejectedReview(rejection, slides, normalized, path), nil
 		}
 		if errors.Is(err, errVisualReviewRejected) {
 			return argInvalidValue(tool, "INVALID_PARAMETER", "slides", err.Error(), "array", nil, correctedReviewCall(normalized, path)), nil
@@ -815,4 +796,27 @@ func aliasReviewSlideIndex(raw any) any {
 		out[i] = m
 	}
 	return out
+}
+
+func rejectedReview(rejection *visualReviewRejection, slides []visualReviewSlideInput, normalized map[string]any, path string) *mcp.CallToolResult {
+	next := correctedReviewCall(normalized, path)
+	switch {
+	case rejection.Path == "pptx_revision", rejection.Path == "revision":
+		next = refreshThumbnailsCall(path)
+	case strings.HasSuffix(rejection.Path, ".image_sha256"):
+		next = refreshThumbnailsCall(path)
+		indices := make([]int, 0)
+		for _, slide := range slides {
+			if slide.Index != nil && *slide.Index >= 0 && slide.ImagePath == "" && slide.ImageSHA256 == "" {
+				indices = append(indices, *slide.Index)
+			}
+		}
+		if len(indices) > 0 {
+			if rejection.Details == nil {
+				rejection.Details = map[string]any{}
+			}
+			rejection.Details["missing_image_indices"] = indices
+		}
+	}
+	return visualReviewRejectionResult(rejection, next)
 }

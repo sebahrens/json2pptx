@@ -76,7 +76,7 @@ func hiddenToolsIn(text string) *hiddenToolsNote {
 // rendered image, stated inline because an MCP-only agent has no WORKFLOW.md.
 const deckSpecThumbnailRubric = "action title usually at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and a source. " + railHeadlineReview
 
-const railHeadlineReview = "Keep short, deliberate rail stacks. For near-word-per-line wrapping, try a wider native layout (set layout in DeckSpec) with the same headline, body and source. Re-render and inspect the thumbnail."
+const railHeadlineReview = "Keep short, deliberate rail stacks. For one word per line, try a wider native layout with the same headline, body and source, then inspect the thumbnail."
 
 // deckSpecReviewStep is the closing step of every DeckSpec sequence.
 func deckSpecReviewStep() getStartedStep {
@@ -94,7 +94,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 	case "brief":
 		fast = &getStartedFastPath{
 			Tool:        "render_deck_spec",
-			WhenToCall:  "A new deck from a brief: write a DeckSpec ({meta:{title, template}, slides:[{kind, …}]}) carrying the user's real content and render it — follow `sequence`. Know the template? Pass template here too: its layout_map and brand_risks (text and logos it draws on every slide) come back now; else validate_deck_spec returns them as template_hints on the first validate.",
+			WhenToCall:  "Write a DeckSpec ({meta:{title, template}, slides:[{kind, …}]}) with the user's content. Follow sequence to render. Pass template here for layout_map and brand_risks (recurring text and logos), or read template_hints from validate_deck_spec.",
 			FallsBackTo: []string{},
 		}
 		seq = []getStartedStep{

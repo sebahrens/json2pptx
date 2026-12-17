@@ -42,7 +42,7 @@ func TestRailHeadlinePreviewGeometry(t *testing.T) {
 		{"automatic", pilot, pilotTitle, false, 1, 1},
 		{"pinned top", pinnedRailHeadline(pilot, "Content Top Title"), pilotTitle, false, 1, 1},
 		{"short rail", strings.Replace(pilot, pilotTitle, "Pilot cuts delays", 1), "Pilot cuts delays", true, 2, 3},
-		{"approval", string(approval), "Approve the pilot expansion", true, 2, 3},
+		{"approval", string(approval), "Approve the pilot expansion", false, 1, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			result := renderDeckSpecCall(t, mc, map[string]any{"spec": tc.spec})
@@ -67,7 +67,7 @@ func TestRailHeadlinePreviewGeometry(t *testing.T) {
 				}
 			}
 			if len(headline) < tc.minLines || len(headline) > tc.maxLines || strings.Join(headline, " ") != tc.title {
-				t.Fatalf("unexpected headline line groups: %v", headline)
+				t.Fatalf("unexpected headline line groups: %v, page: %+v", headline, page.Lines)
 			}
 			if tc.name == "approval" {
 				assertApprovalPreviewGeometry(t, page.Lines)

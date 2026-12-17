@@ -262,8 +262,8 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 	switch normalized {
 	case "brief":
 		seq = []getStartedStep{
-			{Tool: "plan_deck", WhenToCall: "Draft the storyline as a DeckSpec: format:\"deckspec\" returns deck_spec (a kind per narrative slot — answer, problem, cause, evidence, plan, roadmap, ask) with __FILL__ titles, slot guidance and the brief's facts routed to each slot. Rewrite every title as a full-sentence action title within the title budget, number if any. Optional for decks of 1-4 slides.", ArgsTemplate: map[string]any{"brief": "<the user's brief>", "format": "deckspec"}},
-			{Tool: "list_slide_kinds", WhenToCall: "Fill each drafted slide: the catalog gives every kind's summary and fields; kinds:[chosen] returns each kind's copy-ready example, fields:[brief] its field signatures and budgets, fields:[item_schema] descriptions and aliases."},
+			{Tool: "plan_deck", WhenToCall: "Use format:\"deckspec\" for deck_spec with facts and guidance per slot. Replace __FILL__ titles with full-sentence action titles within budget. Optional for 1-4 slides.", ArgsTemplate: map[string]any{"brief": "<the user's brief>", "format": "deckspec"}},
+			{Tool: "list_slide_kinds", WhenToCall: "Use kinds:[chosen] for a copy-ready example, fields:[brief] for signatures and budgets or fields:[item_schema] for descriptions and aliases."},
 			{Tool: "validate_deck_spec", WhenToCall: "Check the DeckSpec on the template you will render on; fix every blocking finding (severity error) at its path. Keep the returned deck_id and revise with deck_id + patch."},
 			{Tool: "render_deck_spec", WhenToCall: "Compile and render the DeckSpec; diagnostics name their path in the spec. deterministic_ready is a precondition for review, not approval."},
 			{Tool: "render_deck_thumbnails", WhenToCall: "Render ALL slides of this revision and look at every image: " + deckSpecThumbnailRubric + " " + getStartedLargerRenderHint + " Repair at the finding's path and re-render, at most three rounds: " + getStartedKnownHashesHint},

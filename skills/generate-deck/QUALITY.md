@@ -1,20 +1,14 @@
 # Consulting-quality storyline
 
-Read this before writing any slide. The engine checks fit, contrast and
-structure; it cannot tell whether the deck says anything. That part is yours.
+Check the argument yourself. The engine checks fit, contrast and structure.
 
 ## 1. Write the ghost deck first
 
-Slide titles in order must carry the argument alone: situation → complication → resolution → evidence → plan → ask.
-Cut titles that add nothing; move backup detail to an appendix.
+Read titles alone for situation → complication → resolution → evidence → plan → ask. Cut filler and move backup detail to an appendix.
 
 ## 2. Every title is an action title
 
-Write a full-sentence conclusion specific to this deck and include the key
-number when one exists. Aim for at most two lines on a wide layout. A narrow
-side rail can carry a short, deliberate stack. If a sentence wraps one word
-per line, try a wider layout on the same template before cutting the claim.
-Inspect the new image for the complete title, figures, source and body.
+State the conclusion in a sentence with the key number. Aim for two lines on wide layouts. Keep short, deliberate rail stacks. If a title wraps one word per line, try a wider layout first. Check the new image for the full title, figures, source and body.
 
 | Topic title (don't) | Action title (do) |
 |---|---|
@@ -23,22 +17,15 @@ Inspect the new image for the complete title, figures, source and body.
 | Options | Funding an SMB success pod is the cheapest way to protect retention |
 | Next Steps | Approve the pilot budget by 15 March to launch in Q3 |
 
-A slide that develops one item of a framework names that item in its title.
-Cover, section and closing may use labels; content needs action titles.
-A takeaway does not excuse a topic title such as "Monthly spend trend".
+Name the framework item you develop. Only covers, sections and closings may use labels. A takeaway cannot replace an action title.
 
 ## 3. One message per slide
 
-The body proves one message. Two conclusions need two slides; several views
-may prove one title. Cut generic or repeated bullets; order by importance.
+Several views can prove one title. Split distinct conclusions. Rank bullets and cut repetition.
 
 ## 4. Evidence slides say "so what"
 
-The action title carries the point. Add a `takeaway` only where the exhibit
-needs a "so what" the title lacks. Label the measure and unit on every chart (RULES.md 10a). Highlight
-the one bar, row, cell, line or slice the title is about; leave the rest
-neutral (`data.highlight` — series names on line / area / grouped bar,
-slice names on pie / donut; RULES.md 10e–10f).
+Add a `takeaway` only for implications missing from the title. Label measures and units. Use `data.highlight` for relevant series (line, area, grouped bar) or slices (pie, donut). Keep other marks neutral (RULES.md 10a, 10e–10f).
 
 ## 5. Source every number
 
@@ -49,8 +36,7 @@ also counts. Sources render once in the 10pt source zone above the footer.
 
 ## 6. Choose the visual from the message
 
-Pick the DeckSpec kind that matches what the title claims, then confirm with
-`list_slide_kinds` (and `recommend_visual` on the raw path):
+Confirm the kind via `list_slide_kinds` or raw `recommend_visual`.
 
 | The title claims… | Use |
 |---|---|
@@ -77,15 +63,12 @@ Pick the DeckSpec kind that matches what the title claims, then confirm with
 | what people said | `quote` |
 | the whole answer up front | `executive_summary` |
 
-Do not choose a visual because it looks varied; a card grid of topics proves
-nothing. Rhythm tools come after the message is right.
+Choose for meaning before variety.
 
-## 7. Before you render: self-check
+## 7. Before rendering
 
-- The ghost deck reads as one argument; no two titles make the same point.
-- Each body proves its title; evidence slides have a `source`.
-- The executive summary's points match the section titles that follow.
-- The closing states the decision or next step, with owner and date
-  (`next_steps` kind / `next-steps` pattern, not "Thank you").
-- Content slides carry a page number and the deck date (on by default; set
-  `meta.date`). No stat-hero or pull-quote added just to vary the rhythm.
+- Read titles for one argument without repetition.
+- Check each claim against the evidence and source.
+- Match summary points to sections.
+- Close with a decision or action, owner and date (`next_steps` or raw `next-steps`).
+- Keep default page numbers and set `meta.date`.

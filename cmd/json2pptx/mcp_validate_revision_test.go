@@ -79,10 +79,10 @@ func TestValidateScratchRenderLeavesTheDeckStoreAlone(t *testing.T) {
 	}
 
 	// A validate after the render does not disturb the last-render baseline:
-	// a re-render reports nothing new to look at.
+	// unchanged slides still need review when nobody has seen them.
 	deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"deck_id": first.DeckID}))
 	rerender := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID})
-	if len(rerender.ChangedSlides) != 0 || rerender.NextToolCall != nil {
+	if len(rerender.ChangedSlides) != 0 || rerender.NextToolCall == nil || rerender.NextToolCall.Tool != "render_deck_thumbnails" || rerender.NextToolCall.ArgsTemplate["pptx_path"] != rerender.PptxPath {
 		t.Errorf("re-render after a validate: changed=%v next=%+v, want nothing changed", rerender.ChangedSlides, rerender.NextToolCall)
 	}
 }

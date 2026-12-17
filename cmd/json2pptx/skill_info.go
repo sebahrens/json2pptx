@@ -1137,7 +1137,7 @@ var composeExampleSlides = []skillComposeExample{
 		JSON: json.RawMessage(`{
   "slide_type": "content",
   "layout_id": "blank-title",
-  "content": [{"placeholder_id": "title", "type": "text", "text_value": "The strategy rests on three pillars, and each one means saying no to something"}],
+  "content": [{"placeholder_id": "title", "type": "text", "text_value": "We set 3 goals to focus"}],
   "compose": {
     "direction": "vertical",
     "gap": 12,
@@ -1159,7 +1159,7 @@ var composeExampleSlides = []skillComposeExample{
   "slide_type": "content",
   "layout_id": "blank-title",
   "source": "Illustrative",
-  "content": [{"placeholder_id": "title", "type": "text", "text_value": "A 42% win rate justifies scaling the pilot to every region"}],
+  "content": [{"placeholder_id": "title", "type": "text", "text_value": "We win 42% of all bids"}],
   "compose": {
     "direction": "vertical",
     "gap": 12,
@@ -1185,7 +1185,7 @@ var composeExampleSlides = []skillComposeExample{
   "slide_type": "content",
   "layout_id": "blank-title",
   "source": "Illustrative",
-  "content": [{"placeholder_id": "title", "type": "text", "text_value": "Qualification loses 60% of leads, so the next sales hire goes there"}],
+  "content": [{"placeholder_id": "title", "type": "text", "text_value": "We lose 60% at first review"}],
   "compose": {
     "direction": "horizontal",
     "gap": 12,
@@ -1208,7 +1208,7 @@ var composeExampleSlides = []skillComposeExample{
   "slide_type": "content",
   "layout_id": "blank-title",
   "source": "Illustrative",
-  "content": [{"placeholder_id": "title", "type": "text", "text_value": "Revenue grew 75% in four quarters, so the launch can hold a 32% margin"}],
+  "content": [{"placeholder_id": "title", "type": "text", "text_value": "Q4 sales rose 75% on Q1"}],
   "compose": {
     "direction": "vertical",
     "gap": 6,

@@ -259,27 +259,7 @@ func deckThumbnailsMCPResult(ctx context.Context, request mcp.CallToolRequest, d
 	}
 	held := func(s render.SlideImage) bool { return s.ContentHash != "" && known[s.ContentHash] }
 	if wantsBase64JSON(request) {
-		var payload any = deck
-		if len(known) > 0 {
-			payload = legacyDeckWithoutKnown(deck, held)
-		}
-		res := legacyThumbnailsResult(ctx, payload)
-		if !res.IsError {
-			delivered := make(map[int]string, len(deck.Slides))
-			sourceHash := ""
-			for _, s := range deck.Slides {
-				if s.ContentHash == "" || !held(s) && s.PNG64 == "" && s.Path == "" {
-					continue
-				}
-				sourceHash = s.SourceHash
-				delivered[s.Index] = s.ContentHash
-				if !held(s) {
-					rememberDeliveredThumb(ctx, s.ContentHash)
-				}
-			}
-			commitThumbnailDelivery(ctx, request, sourceHash, delivered)
-		}
-		return res
+		return deliverLegacyThumbnails(ctx, request, deck, known, held)
 	}
 	resp := renderedDeckThumbnailsResponse{
 		Slides:     make([]renderedSlideMeta, 0, len(deck.Slides)),
@@ -556,4 +536,28 @@ func mergeHashSets(a, b map[string]bool) map[string]bool {
 		out[h] = true
 	}
 	return out
+}
+
+func deliverLegacyThumbnails(ctx context.Context, request mcp.CallToolRequest, deck *render.DeckResult, known map[string]bool, held func(render.SlideImage) bool) *mcp.CallToolResult {
+	var payload any = deck
+	if len(known) > 0 {
+		payload = legacyDeckWithoutKnown(deck, held)
+	}
+	res := legacyThumbnailsResult(ctx, payload)
+	if !res.IsError {
+		delivered := make(map[int]string, len(deck.Slides))
+		sourceHash := ""
+		for _, s := range deck.Slides {
+			if s.ContentHash == "" || !held(s) && s.PNG64 == "" && s.Path == "" {
+				continue
+			}
+			sourceHash = s.SourceHash
+			delivered[s.Index] = s.ContentHash
+			if !held(s) {
+				rememberDeliveredThumb(ctx, s.ContentHash)
+			}
+		}
+		commitThumbnailDelivery(ctx, request, sourceHash, delivered)
+	}
+	return res
 }

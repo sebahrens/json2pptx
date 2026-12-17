@@ -150,7 +150,7 @@ func (mc *mcpConfig) handleShowStencil(ctx context.Context, request mcp.CallTool
 	}
 	st, ok := pack.Get(id)
 	if !ok {
-		return mcpStructuredError("INVALID_PARAMETER", "id", fmt.Sprintf("unknown stencil %q; available: %s", id, strings.Join(pack.IDs(), ", ")), nil,
+		return mcpStructuredError("INVALID_PARAMETER", "id", fmt.Sprintf("unknown stencil %q; available: %s", id, strings.Join(pack.IDs(), ", ")),
 			&patterns.ToolCallSuggestion{Tool: "show_stencil", ArgsTemplate: map[string]any{"template": name}}), nil
 	}
 	info := st.Describe()

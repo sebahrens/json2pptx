@@ -101,24 +101,23 @@ func nextCallRetryWith(tool, parameter string, replacement any, bindings map[str
 // mcpErrorWithNext builds an MCPDiagnosticsError carrying a single
 // error-severity diagnostic with a NextToolCall suggestion.
 func mcpErrorWithNext(code, message string, next *patterns.ToolCallSuggestion) *mcp.CallToolResult {
-	return mcpStructuredError(code, "", message, nil, next)
+	return mcpStructuredError(code, "", message, next)
 }
 
 // mcpParseErrorWithNext builds an MCPDiagnosticsError for JSON parse failures
 // with a NextToolCall suggestion attached.
 func mcpParseErrorWithNext(code, path, message string, next *patterns.ToolCallSuggestion) *mcp.CallToolResult {
-	return mcpStructuredError(code, path, message, nil, next)
+	return mcpStructuredError(code, path, message, next)
 }
 
 // mcpStructuredError builds an MCPDiagnosticsError for a single error-severity
-// diagnostic with an optional Fix and NextToolCall.
-func mcpStructuredError(code, path, message string, fix *diagnostics.Fix, next *patterns.ToolCallSuggestion) *mcp.CallToolResult {
+// diagnostic with an optional NextToolCall.
+func mcpStructuredError(code, path, message string, next *patterns.ToolCallSuggestion) *mcp.CallToolResult {
 	d := diagnostics.Diagnostic{
 		Code:         code,
 		Path:         path,
 		Message:      message,
 		Severity:     diagnostics.SeverityError,
-		Fix:          fix,
 		NextToolCall: next,
 	}
 	return api.MCPDiagnosticsError([]diagnostics.Diagnostic{d})

@@ -53,10 +53,10 @@ var abridgedListings = map[string]abridgedListing{
 		Description: `List meta.archetype choices and defaults.`,
 	},
 	"describe_finding": {
-		Description: `Explain one finding or error code: summary, severity, whether it blocks, when it is emitted, remediation steps and a before/after example. Call it for any code you do not recognize (fit and pattern codes, chart.*, SEMANTIC_*, input / template / render errors). An unknown code returns the closest known one.`,
+		Description: `Explain a finding or error code, severity, blocking status, trigger, fix and example. Unknown codes return the closest match.`,
 	},
 	"examine_template": {
-		Description: `Examine a PPTX template: theme, layouts (placeholders, capacities, kinds), unreached_layouts and draft_layout_map (paste into meta.layout_map), findings (TPL.LAYOUT.MISSING_ROLE). Run it on a user template first. Give EXACTLY ONE of template_name, template_path.`,
+		Description: `Check a user template first. Give EXACTLY ONE of template_name, template_path. Returns theme, layouts, capacities, unreached_layouts, draft_layout_map for meta.layout_map and findings.`,
 		Args: map[string]string{
 			"template_name":       "Registered template name. This OR template_path.",
 			"template_path":       "Local .pptx inside base_dir. This OR template_name.",
@@ -84,7 +84,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		},
 	},
 	"list_slide_kinds": {
-		Description: `Discover DeckSpec slide kinds. Without arguments: one line per kind (use, required_fields). kinds:[…]: each kind's summary, typical fields and copy-ready example. fields selects detail instead: brief (one-line field signatures with text budgets), item_schema (fields with descriptions and aliases), budgets (text budgets, measured on template), compositions (pattern / layout overrides), example, item_schema_full (closed JSON Schema). kinds:["raw_json2pptx"] also returns a composed example (several views under one title).`,
+		Description: `Discover DeckSpec slide kinds and required_fields. kinds:[…] adds fields and a copy-ready example. Select fields instead for brief (signatures and budgets), item_schema (descriptions and aliases), budgets (template measurements), compositions (overrides), example or item_schema_full (closed JSON Schema). raw_json2pptx includes a composed example.`,
 		Args: map[string]string{
 			"base_dir": "Root for template_path.",
 			"preview":  "true: also return an image of each named kind's example (1-4 kinds).",
@@ -92,7 +92,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		},
 	},
 	"list_templates": {
-		Description: `List presentation templates. fields="names": one small row per template (name, aspect ratio, layout count, fonts, primary fill), enough to pick one. The default (compact) adds table styles, canonical layout IDs, colour roles (contrast-safe accents and their ink) and body font sizes; fields="full" adds theme colours, grid, layout summaries with placeholders and the supported chart / diagram types. Paginated: cursor + page_size, next_cursor when more remain.`,
+		Description: `List templates. fields="names" gives name, aspect ratio, layout count, fonts and primary fill. Default compact adds table styles, canonical layout IDs, colour roles and body sizes. fields="full" adds theme, grid, placeholders and chart/diagram types. Page with cursor + page_size using next_cursor.`,
 		Args: map[string]string{
 			"cursor":        "Previous next_cursor.",
 			"fields":        "names, compact (default) or full.",

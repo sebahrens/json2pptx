@@ -205,33 +205,8 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 	var contentTitles []*types.PlaceholderInfo
 	for _, rl := range budgetLayoutsByRole(analysis.Layouts) {
 		role, layout := rl.role, rl.layout
-		var title, subtitle *types.PlaceholderInfo
-		for j := range layout.Placeholders {
-			ph := &layout.Placeholders[j]
-			switch ph.Type {
-			case types.PlaceholderTitle:
-				if title == nil {
-					title = ph
-				}
-				perLine := generator.ReportedMaxCharsPerLine(ph)
-				m := measuredTextBudget{MaxChars: generator.ReportedMaxChars(ph), PerLine: perLine}
-				if perLine > 0 {
-					m.Lines = max(1, m.MaxChars/perLine)
-				}
-				if role == budgetRoleContent {
-					m = contentTitleBudget(ph, layout, m)
-					if !m.Rail {
-						contentTitles = append(contentTitles, ph)
-					}
-					out.ContentRail = out.ContentRail || titleIsRail(ph)
-				}
-				out.Title[role] = out.Title[role].tighter(m)
-			case types.PlaceholderSubtitle:
-				if subtitle == nil {
-					subtitle = ph
-				}
-			}
-		}
+		title, subtitle, horizontal := out.measureLayoutTitles(role, layout)
+		contentTitles = append(contentTitles, horizontal...)
 		if role == budgetRoleCover || role == budgetRoleClosing {
 			total, oneLine, lines := generator.SubtitleCapacity(subtitle, title, cmp.Or(layout.BodyFont, analysis.Theme.BodyFont))
 			out.Subtitle[role] = out.Subtitle[role].tighter(measuredTextBudget{MaxChars: total, PerLine: oneLine, Lines: lines})
@@ -390,7 +365,7 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 			tb.EditorialTargetChars = semantic.ClosingTitleEditorialTargetChars
 		}
 		if m.Rail {
-			tb.Note = joinBudgetNote(tb.Note, "side rail with short stacked lines; characters per line is an average at the measured total")
+			tb.Note = joinBudgetNote(tb.Note, "side rail with short stacked lines. Characters per line are an average. Near-word-per-line titles can trigger TITLE_FRAGMENTED even when they fit")
 		} else if role == budgetRoleContent && m.Ordinary > m.MaxChars {
 			tb.Note = joinBudgetNote(tb.Note, fmt.Sprintf("ordinary wording can hold about %d characters", m.Ordinary))
 		}
@@ -548,4 +523,35 @@ func patternHostLayouts(layouts []types.LayoutMetadata) []*types.LayoutMetadata 
 		}
 	}
 	return out
+}
+
+func (t *templateTextBudgets) measureLayoutTitles(role string, layout *types.LayoutMetadata) (title, subtitle *types.PlaceholderInfo, contentTitles []*types.PlaceholderInfo) {
+
+	for j := range layout.Placeholders {
+		ph := &layout.Placeholders[j]
+		switch ph.Type {
+		case types.PlaceholderTitle:
+			if title == nil {
+				title = ph
+			}
+			perLine := generator.ReportedMaxCharsPerLine(ph)
+			m := measuredTextBudget{MaxChars: generator.ReportedMaxChars(ph), PerLine: perLine}
+			if perLine > 0 {
+				m.Lines = max(1, m.MaxChars/perLine)
+			}
+			if role == budgetRoleContent {
+				m = contentTitleBudget(ph, layout, m)
+				if !m.Rail {
+					contentTitles = append(contentTitles, ph)
+				}
+				t.ContentRail = t.ContentRail || titleIsRail(ph)
+			}
+			t.Title[role] = t.Title[role].tighter(m)
+		case types.PlaceholderSubtitle:
+			if subtitle == nil {
+				subtitle = ph
+			}
+		}
+	}
+	return title, subtitle, contentTitles
 }

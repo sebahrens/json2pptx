@@ -109,7 +109,7 @@ func TestCycleFigureEightMatrixAtBudgetAcrossTemplates(t *testing.T) {
 func cycleFigureEightComposeDeck(tpl, direction string, figurePct float64) map[string]any {
 	return map[string]any{"template": tpl, "slides": []any{map[string]any{
 		"layout_id": "content",
-		"content":   []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "Planning and delivery feed each other every quarter"}},
+		"content":   []any{map[string]any{"placeholder_id": "title", "type": "text", "text_value": "38 tests guide planning"}},
 		"source":    "Illustrative",
 		"compose": map[string]any{"direction": direction, "gap": 12, "segments": []any{
 			map[string]any{"size_pct": figurePct, "pattern": map[string]any{"name": "cycle-figure-eight", "values": map[string]any{

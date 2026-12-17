@@ -135,10 +135,10 @@ func TestStrictArgs_RejectsWrongTypedAndEnumArguments(t *testing.T) {
 		args                       map[string]any
 	}{
 		{"slide index", "render_slide_image", "slide_index", "number", map[string]any{"pptx_path": "/missing.pptx", "slide_index": "3"}},
-		{"max slides", "render_deck_thumbnails", "max_slides", "number", map[string]any{"pptx_path": "/missing.pptx", "max_slides": "2"}},
+		{"max slides", "render_deck_thumbnails", "max_slides", "integer", map[string]any{"pptx_path": "/missing.pptx", "max_slides": "2"}},
 		{"fit report", "generate_presentation", "fit_report", "boolean", map[string]any{"presentation": map[string]any{}, "fit_report": "true"}},
 		{"strict fit enum", "generate_presentation", "strict_fit", "one of", map[string]any{"presentation": map[string]any{}, "strict_fit": "strictly"}},
-		{"null value", "render_deck_thumbnails", "max_slides", "number", map[string]any{"pptx_path": "/missing.pptx", "max_slides": nil}},
+		{"null value", "render_deck_thumbnails", "max_slides", "integer", map[string]any{"pptx_path": "/missing.pptx", "max_slides": nil}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

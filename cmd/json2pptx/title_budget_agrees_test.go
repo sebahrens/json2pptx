@@ -51,6 +51,11 @@ func titleFindings(t *testing.T, mc *mcpConfig, tmpl, kind, title string) []stri
 	structuredInto(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": titleSpecJSON(t, spec), "template": tmpl}).StructuredContent, &out)
 	var got []string
 	for _, f := range out.Findings {
+		// The measurement covers physical fit. A rail can still need editorial
+		// review, as exercised by TestRailHeadlineRoutesAndVerifiesRepair.
+		if f.Code == "INPUT.TITLE_FRAGMENTED" && f.Severity == "info" {
+			continue
+		}
 		if f.Code != "INPUT.TITLE_NOT_ACTION" && !strings.HasPrefix(f.Code, "GRID.") && strings.HasPrefix(f.Path, "/slides/1") && (strings.Contains(strings.ToLower(f.Code), "title") || strings.Contains(f.Path, "title")) {
 			got = append(got, f.Code+" "+f.Path+": "+f.Message)
 		}

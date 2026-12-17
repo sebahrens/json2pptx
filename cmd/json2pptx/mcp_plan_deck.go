@@ -169,7 +169,7 @@ func checkDeckSpecPlan(request mcp.CallToolRequest, plan *deckplan.DeckSpecPlan,
 			next := nextCallRetryWith("plan_deck", "format", "raw", request.GetArguments())
 			return mcpStructuredError(diagnostics.CodeUnsupported, "must_include",
 				fmt.Sprintf("The DeckSpec draft could not honor must_include for %s within the %d-slide budget. Use format raw to plan by pattern, or refine the brief with enough content to draft the corresponding DeckSpec kinds.",
-					strings.Join(missing, ", "), plan.SlideBudget), nil, next)
+					strings.Join(missing, ", "), plan.SlideBudget), next)
 		}
 	}
 	if tc != nil {

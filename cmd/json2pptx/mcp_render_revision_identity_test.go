@@ -149,7 +149,7 @@ func TestRenderRevisionTracksChangedLinkedMedia(t *testing.T) {
 		t.Fatalf("first render: %+v", first)
 	}
 	noOp := renderDeckSpec(t, mc, map[string]any{"deck_id": first.DeckID})
-	if !noOp.Success || noOp.Revision != first.Revision || len(noOp.ChangedSlides) != 0 || noOp.NextToolCall != nil {
+	if !noOp.Success || noOp.Revision != first.Revision || len(noOp.ChangedSlides) != 0 || noOp.NextToolCall == nil || noOp.NextToolCall.Tool != "render_deck_thumbnails" || noOp.NextToolCall.ArgsTemplate["pptx_path"] != noOp.PptxPath {
 		t.Fatalf("same media render: revision %d, changed %v, next %+v", noOp.Revision, noOp.ChangedSlides, noOp.NextToolCall)
 	}
 

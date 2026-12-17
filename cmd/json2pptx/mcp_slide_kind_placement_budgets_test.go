@@ -10,7 +10,7 @@ import (
 )
 
 func TestStudioRailKindBudgetsAgreeWithNamedAndPrivateDecks(t *testing.T) {
-	baseDir, relativePath := privateStudioRail(t)
+	baseDir, relativePath := privateNestedStudioRail(t)
 	var named slideKindBudgetsResponse
 	for _, tc := range []struct {
 		name      string

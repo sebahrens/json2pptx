@@ -1162,7 +1162,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		return errRes, nil
 	}
 	if err := ctx.Err(); err != nil {
-		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", err.Error()), nil
+		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, err.Error()), nil
 	}
 	data, filename := src.Data, src.Filename
 	verbose, errRes := semanticOptionalBool("render_deck_spec", "verbose", request)
@@ -1287,7 +1287,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	})
 	defer run.Staged.discard()
 	if err := cmp.Or(ctx.Err(), run.StageError); err != nil {
-		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", err.Error()), nil
+		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, err.Error()), nil
 	}
 	if run.Early != nil {
 		return run.Early, nil
@@ -2108,7 +2108,7 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	}
 	outcome := mc.commitSpecRender(ctx, &res, commit, f.Run)
 	if outcome.PublishError != nil {
-		return api.MCPSimpleError("OUTPUT_PUBLICATION_ERROR", outcome.PublishError.Error()), nil
+		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, outcome.PublishError.Error()), nil
 	}
 	if outcome.Stale {
 		return mc.staleDeckSpecResult(src), nil

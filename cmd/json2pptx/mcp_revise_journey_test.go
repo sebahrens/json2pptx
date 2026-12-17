@@ -290,11 +290,11 @@ func TestReviseJourneyReplay(t *testing.T) {
 		t.Errorf("turn 3: response is %d bytes, want < %d", size, maxPatchResponse)
 	}
 	t.Logf("patch render responses: turn 1 %d bytes, turn 3 %d bytes (the journey measured 7.0-7.6 KB)", turn1Size, size)
-	// A pure move changes nothing an agent needs to look at again.
+	// A move changes no slide pixels. The unseen preview still needs review.
 	moved, _ := j.renderOK(map[string]any{"deck_id": deck, "dry_run": true,
 		"patch": []any{map[string]any{"op": "move", "from": "/slides/" + riskID, "path": "/slides/1"}}})
-	if len(moved.ChangedSlides) != 0 || changeOf(moved.SlideChanges, riskID) != slideChangeMoved || moved.NextToolCall != nil || moved.Stored {
-		t.Errorf("a pure move: changed_slides=%v change=%q next=%+v stored=%v; want [] / moved / no thumbnails / not stored",
+	if len(moved.ChangedSlides) != 0 || changeOf(moved.SlideChanges, riskID) != slideChangeMoved || moved.NextToolCall == nil || moved.NextToolCall.Tool != "render_deck_thumbnails" || moved.NextToolCall.ArgsTemplate["pptx_path"] != moved.PptxPath || moved.Stored {
+		t.Errorf("a pure move: changed_slides=%v change=%q next=%+v stored=%v; want [] / moved / preview thumbnails / not stored",
 			moved.ChangedSlides, changeOf(moved.SlideChanges, riskID), moved.NextToolCall, moved.Stored)
 	}
 

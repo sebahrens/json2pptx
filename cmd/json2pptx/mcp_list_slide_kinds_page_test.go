@@ -13,7 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
-func privateStudioRail(t *testing.T) (baseDir, privatePath string) {
+func privateNestedStudioRail(t *testing.T) (baseDir, privatePath string) {
 	t.Helper()
 	baseDir = t.TempDir()
 	privatePath = filepath.Join("templates", "private.pptx")
@@ -31,7 +31,7 @@ func privateStudioRail(t *testing.T) (baseDir, privatePath string) {
 }
 
 func TestListSlideKindsBriefWithoutKindsIsPaged(t *testing.T) {
-	baseDir, privatePath := privateStudioRail(t)
+	baseDir, privatePath := privateNestedStudioRail(t)
 	for _, tc := range []struct {
 		name      string
 		selectors map[string]any
