@@ -199,3 +199,30 @@ func TestNextStepsOwnerColumnHoldsItsLongestLabel(t *testing.T) {
 		t.Errorf("a label past the cap wraps: its row (%.0fpt) should be taller than a one-line row (%.0fpt)", cappedRows[0], cappedRows[1])
 	}
 }
+
+func TestNextStepsSingleDecisionAndActionUseCompactBlocks(t *testing.T) {
+	p := &nextSteps{}
+	vals := &NextStepsValues{
+		Decisions: []string{"Approve expansion to two sites"},
+		Actions:   []NextStepsAction{{Action: "Run the next pilot", Owner: "Jordan Lee", Date: "15 March"}},
+	}
+	grid, err := p.Expand(ExpandContext{}, vals, &NextStepsOverrides{Lead: "decisions"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(grid.Rows) != 2 || len(grid.Rows[0].Cells) != 1 || len(grid.Rows[1].Cells) != 1 {
+		t.Fatalf("expected two full-width blocks: %+v", grid.Rows)
+	}
+	decision := string(grid.Rows[0].Cells[0].Shape.Text)
+	action := string(grid.Rows[1].Cells[0].Shape.Text)
+	for _, want := range []string{"Approve expansion to two sites", `"size":28`} {
+		if !strings.Contains(decision, want) {
+			t.Errorf("decision block missing %q: %s", want, decision)
+		}
+	}
+	for _, want := range []string{"Run the next pilot", "Jordan Lee · 15 March", `"size":18`, `"size":14`} {
+		if !strings.Contains(action, want) {
+			t.Errorf("action block missing %q: %s", want, action)
+		}
+	}
+}

@@ -907,6 +907,9 @@ func (n *nextSteps) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if err != nil {
 		return nil, err
 	}
+	if grid := compactNextSteps(ctx, vals, ovr, cellOverrides); grid != nil {
+		return grid, nil
+	}
 	if ovr.sidesZones() && len(vals.Actions) > 0 && len(nextStepsDecisions(vals)) > 0 {
 		if grid, ok := n.expandZones(ctx, vals, ovr, cellOverrides); ok {
 			return grid, nil
@@ -943,6 +946,9 @@ func (n *nextSteps) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	}
 	ovr := overridesOrZero[NextStepsOverrides](overrides)
 	if len(v.Actions) == 0 && len(nextStepsDecisions(v)) == 0 {
+		return nil
+	}
+	if compactNextSteps(ctx, v, ovr, nil) != nil {
 		return nil
 	}
 	lay := layoutNextSteps(ctx, v, ovr)

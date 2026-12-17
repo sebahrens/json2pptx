@@ -173,18 +173,14 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		return slidePreparationResult{}, fmt.Errorf("slide %d: %w", input.slideIndex+1, err)
 	}
 	ctx.planNavigator(slide, input.slideSpec, input.slideNum)
-	if input.slideSpec.SectionLine != "" {
-		// The divider's own lead placeholder takes the question; the drawn line
-		// is only for a layout with none.
-		if id := sectionLeadSlot(slide.CommonSlideData.ShapeTree.Shapes); id != "" {
-			input.slideSpec.Content = append(slices.Clone(input.slideSpec.Content), ContentItem{PlaceholderID: id, Type: ContentText, Value: input.slideSpec.SectionLine})
-			input.slideSpec.SectionLine = ""
-			// Later passes read the slide's content from the context.
-			ctx.slideContentMap[input.slideNum] = input.slideSpec
-		}
+	if id := ctx.fittingSectionLeadSlot(slide, input.slideSpec); id != "" {
+		input.slideSpec.Content = append(slices.Clone(input.slideSpec.Content), ContentItem{PlaceholderID: id, Type: ContentText, Value: input.slideSpec.SectionLine})
+		input.slideSpec.SectionLine = ""
+		// Later passes read the slide's content from the context.
+		ctx.slideContentMap[input.slideNum] = input.slideSpec
 	}
 	ctx.placeLead(slide, input.slideSpec, input.slideNum)
-	coverWarnings := ctx.reserveSectionLine(slide, input.slideSpec, input.slideNum)
+	coverWarnings := ctx.reserveSectionLine(slide, input.slideSpec, input.slideNum, input.slideIndex)
 	if len(input.slideSpec.Content) > 0 || input.slideSpec.Eyebrow != "" {
 		warnings = ctx.populateTextInSlide(slide, input.slideSpec.Content, input.slideSpec.LayoutID, input.slideIndex, input.slideSpec.Eyebrow)
 	}

@@ -3,12 +3,12 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 )
 
 // sharedCellSlide is one shape_grid cell holding a bold 12pt eyebrow over a
@@ -130,60 +130,69 @@ func TestCutAuthoredFieldMatchesUppercasedEyebrow(t *testing.T) {
 	}
 }
 
-// The consulting benchmark's image_case (go-slide-creator-ifcng): the eyebrow
-// renders below its floor, and the DeckSpec repair must not ask for a
-// 532-character eyebrow. It either budgets the field it patches below that
-// field's length, or says the repair is composition-level.
-func TestValidateDeckSpecSharedCellRepairNeverInflatesTheEyebrow(t *testing.T) {
-	const spec = `{"meta":{"template":"midnight-blue","title":"Helios","type_scale":"comfortable","source":"Illustrative Helios case; management assumptions, Oct 2026"},"slides":[{"kind":"image_case","title":"A visible unassigned queue makes stalled disputes actionable within one working day","eyebrow":"Pilot design","heading":"Turn missing ownership into a daily decision","body":"The workbench puts unowned cases beside assigned work. The market lead assigns a resolver each morning; finance checks closure evidence at day-end.","bullets":["Show owner, age and next action in one view","Escalate unowned cases after 24 hours"],"image_label":"Dispute workbench","caption":"Illustrative dashboard design; the first two cases have no assigned owner.","metrics":[{"value":"12","label":"unowned cases to assign"}],"takeaway":"Review ownership daily rather than waiting for the monthly receivables report.","source":"Illustrative Helios case; management assumptions, Oct 2026"}]}`
+// Keep the real-world Helios shared cell as a fit regression on the shipped
+// template. Its repair is tested separately at a deterministic height.
+const heliosSharedCellSpec = `{"meta":{"template":"midnight-blue","title":"Helios","type_scale":"comfortable","source":"Illustrative Helios case; management assumptions, Oct 2026"},"slides":[{"kind":"image_case","title":"A visible unassigned queue makes stalled disputes actionable within one working day","eyebrow":"Pilot design","heading":"Turn missing ownership into a daily decision","body":"The workbench puts unowned cases beside assigned work. The market lead assigns a resolver each morning; finance checks closure evidence at day-end.","bullets":["Show owner, age and next action in one view","Escalate unowned cases after 24 hours"],"image_label":"Dispute workbench","caption":"Illustrative dashboard design; the first two cases have no assigned owner.","metrics":[{"value":"12","label":"unowned cases to assign"}],"takeaway":"Review ownership daily rather than waiting for the monthly receivables report.","source":"Illustrative Helios case; management assumptions, Oct 2026"}]}`
+
+func TestValidateDeckSpecHeliosSharedCellFits(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": decodeSpecObject(t, spec)}))
+	res, err := mc.handleValidateDeckSpec(context.Background(), makeRequest(map[string]any{"spec": decodeSpecObject(t, heliosSharedCellSpec)}))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var env deckSpecEnvelopeResponse
 	structuredInto(t, res.StructuredContent, &env)
-	var found *diagnostics.Finding
-	for i := range env.Findings {
-		if env.Findings[i].Code == "INPUT.TEXT_BELOW_READABLE_MIN" {
-			found = &env.Findings[i]
+	for _, f := range env.Findings {
+		if f.Code == "INPUT.TEXT_BELOW_READABLE_MIN" {
+			t.Errorf("Helios shared cell should fit: %+v", f)
 		}
 	}
-	if found == nil {
-		t.Skipf("this template build fits the shared cell; nothing to repair: %+v", env.Findings)
+}
+
+// The measured finding identifies the eyebrow as the unreadable paragraph.
+// The DeckSpec remedy must rewrite only the body that crowds it.
+func TestValidateDeckSpecSharedCellRepairNeverInflatesTheEyebrow(t *testing.T) {
+	doc := decodeSpecObject(t, heliosSharedCellSpec)
+	doc["slides"].([]any)[0].(map[string]any)["body"] = sharedCellBody
+	data, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec, parseDiags := semantic.ParseJSON(data)
+	if spec == nil || parseDiags.HasErrors() {
+		t.Fatalf("parse shared-cell spec: %+v", parseDiags)
+	}
+	fit := sharedCellFinding(t, sharedCellBody, 20)
+	if fit == nil {
+		t.Fatal("constrained cell must emit a readability finding")
+	}
+	diags := finishFitDiagnostics(nil, semantic.Normalize(spec), []patterns.FitFinding{*fit})
+	envelope := diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{Subcommand: "validate_deck_spec"}, envelopeDiagnostics(diags))
+	newRemedyContext("shared-cell.json", data, "deck_shared_cell").remedyEnvelope(&envelope, diags)
+	shapeEnvelopeFindings(&envelope, diags, newSpecDoc("shared-cell.json", data))
+	if len(envelope.Findings) != 1 {
+		t.Fatalf("expected one readability finding: %+v", envelope.Findings)
+	}
+	found := envelope.Findings[0]
+	if found.Code != "INPUT.TEXT_BELOW_READABLE_MIN" || found.Path == nil || *found.Path != "/slides/0/eyebrow" {
+		t.Fatalf("finding should identify the eyebrow as unreadable: %+v", found)
 	}
 	if _, leaked := found.Evidence[editPathDetail]; leaked {
 		t.Error("internal edit_path detail leaked into evidence")
 	}
-	fields := map[string]string{
-		"/slides/0/eyebrow": "Pilot design", "/slides/0/heading": "Turn missing ownership into a daily decision",
-		"/slides/0/body": "The workbench puts unowned cases beside assigned work. The market lead assigns a resolver each morning; finance checks closure evidence at day-end.",
+	if found.NextToolCall == nil || found.Remediation == nil {
+		t.Fatalf("missing body rewrite: %+v", found)
 	}
-	// go-slide-creator-micna / -vihnl: the patch lives in next_tool_call. A
-	// rewrite carries the budget of the field it patches; a patch that is
-	// complete as written was tried on the spec first.
-	if found.NextToolCall == nil {
-		t.Fatalf("no patch offered: %+v", found)
+	ops := patchOf(t, found.NextToolCall)
+	if len(ops) != 1 {
+		t.Fatalf("expected one patch operation: %v", ops)
 	}
-	for _, raw := range patchOf(t, found.NextToolCall) {
-		op := raw.(map[string]any)
-		path, _ := op["path"].(string)
-		value, rewrite := op["value"].(string)
-		if !rewrite || !strings.HasPrefix(value, "<") {
-			if !found.PatchVerified {
-				t.Errorf("a patch that is complete as written was not verified: %v", op)
-			}
-			continue
-		}
-		if path == "/slides/0/eyebrow" {
-			t.Errorf("the patch rewrites the 12-char eyebrow, which cannot absorb the shared cell's overflow: %v", op)
-		}
-		n, ok := intFixParam(found.Remediation.Primary.Params, "max_chars")
-		if src, known := fields[path]; !ok || !known || n >= utf8.RuneCountInString(src) {
-			t.Errorf("max_chars %d at %s does not shorten the field it patches", n, path)
-		}
-		if strings.Contains(value, "532") {
-			t.Errorf("hint still carries the whole-cell budget: %s", value)
-		}
+	op := ops[0].(map[string]any)
+	if op["op"] != "replace" || op["path"] != "/slides/0/body" {
+		t.Fatalf("expected only the body to be rewritten: %v", op)
+	}
+	n, ok := intFixParam(found.Remediation.Primary.Params, "max_chars")
+	if !ok || n <= 0 || n >= utf8.RuneCountInString(sharedCellBody) {
+		t.Errorf("max_chars %d should shorten the %d-character body", n, utf8.RuneCountInString(sharedCellBody))
 	}
 }
