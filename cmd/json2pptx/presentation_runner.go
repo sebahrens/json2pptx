@@ -28,7 +28,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -230,10 +229,12 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 
 	strictFit, outputValidation := runnerModes(opts)
 
-	// Create output directory.
-	if mkErr := os.MkdirAll(opts.OutputDir, 0o755); mkErr != nil {
-		return res, cleanup, fmt.Errorf("failed to create output directory: %w", mkErr)
+	outputPath := runnerOutputPath(input, opts)
+	staged, stageErr := stageDeckOutput(outputPath)
+	if stageErr != nil {
+		return res, cleanup, stageErr
 	}
+	defer staged.discard()
 
 	// Resolve template path using the shared search path (flag, env, home, cwd,
 	// embedded), unless the caller already vetted a file path of its own.
@@ -352,12 +353,6 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		genErr      error
 		outputCheck outputValidationRun
 	)
-	outputPath := runnerOutputPath(input, opts)
-	staged, stageErr := stageDeckOutput(outputPath)
-	if stageErr != nil {
-		return res, cleanup, stageErr
-	}
-	defer staged.discard()
 	for {
 		if ctxErr := ctxDone(ctx); ctxErr != nil {
 			return res, cleanup, ctxErr
@@ -426,17 +421,21 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	if frameSteps.moved() {
 		res.StrictFitFindings = strictFitNow()
 	}
+	err = finishPresentation(ctx, &res, staged, genResult, genErr, outputCheck)
+	return res, cleanup, err
+}
+
+func finishPresentation(ctx context.Context, res *RenderResult, staged stagedDeckOutput, genResult *generator.GenerationResult, genErr error, outputCheck outputValidationRun) error {
 	if genErr != nil {
-		return res, cleanup, outputCheck.failure(genErr, &res)
+		return outputCheck.failure(genErr, res)
 	}
 	res.GenResult = genResult
-	if err := staged.publishResult(ctx, &res); err != nil {
+	if err := staged.publishResult(ctx, res); err != nil {
 		res.GenResult = nil
-		return res, cleanup, err
+		return err
 	}
 	res.OutputValidationFindings = outputCheck.findings(res.OutputValidationFindings)
-
-	return res, cleanup, nil
+	return nil
 }
 
 // continueConvertedRefusal answers a refusal the conversion step made (a table
