@@ -286,12 +286,16 @@ type IconInsert struct {
 	// with a PNG fallback; png / emf embed a PNG only, rasterized at the
 	// configured scale and capped at MaxPNGWidth (go-slide-creator-4c9m7).
 	// Icons stay native SVG regardless of strategy.
-	Diagram  bool
-	OffsetX  int64 // X position in EMU
-	OffsetY  int64 // Y position in EMU
-	ExtentCX int64 // Width in EMU
-	ExtentCY int64 // Height in EMU
-	Group    bool  // When true, wrap the emitted p:pic in a p:grpSp so PowerPoint treats it as a single selection target.
+	Diagram bool
+	// ChartSpec opts a grid diagram into editable chart output. SVGData carries
+	// the picture fallback when the editable chart writer cannot represent it.
+	ChartSpec *types.DiagramSpec
+	ChartPath string
+	OffsetX   int64 // X position in EMU
+	OffsetY   int64 // Y position in EMU
+	ExtentCX  int64 // Width in EMU
+	ExtentCY  int64 // Height in EMU
+	Group     bool  // When true, wrap the emitted p:pic in a p:grpSp so PowerPoint treats it as a single selection target.
 }
 
 // ImageInsert describes an image file to embed in a slide as a p:pic element.

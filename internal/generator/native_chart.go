@@ -375,7 +375,7 @@ func highlightIndices(raw any, cats []string) ([]int, bool) {
 	return out, true
 }
 
-// tryNativeChart replaces the picture path for a placeholder chart when the
+// tryNativeChart replaces the picture path for a chart when the
 // deck asks for native output and the chart is one the writer covers. It
 // returns true when the chart was queued as a native part.
 func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, item ContentItem, bounds types.BoundingBox, removeIdx int) bool {

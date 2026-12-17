@@ -457,6 +457,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 				ViewingMode:        diagCtx.ViewingMode,
 				SlideNum:           i + 1,
 				SeriesSlots:        diagCtx.SeriesSlots,
+				NativeChart:        diagCtx.ChartOutput == generator.ChartOutputNative && slide.Pattern != nil && slide.Pattern.Name == "chart-insights-split",
 			}
 		}
 		gridResult, err := resolveShapeGrid(slide.ShapeGrid, alloc, overrideBounds, contentZone, slideWidth, slideHeight, slideDiagCtx)

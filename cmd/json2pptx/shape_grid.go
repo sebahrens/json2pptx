@@ -68,7 +68,10 @@ type GridDiagramContext struct {
 	// cells are not rendered to images and icons are not resolved. Neither
 	// contributes a shape, so Shapes and ShapeSources are exactly what
 	// generation writes. The validate-time contrast prediction sets it.
-	ShapesOnly bool
+	ShapesOnly  bool
+	ChartOutput string
+	// NativeChart allows the chart-insights split to use editable chart parts.
+	NativeChart bool
 }
 
 // forLayout is the context for a slide on layoutID: when that layout's master
@@ -1005,7 +1008,24 @@ func generateDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocat
 		}
 		return [][]byte{[]byte(d.XML)}, d.Icons, d.Warnings, d.Findings, nil
 	}
+	path := slidepath.SlideField(slideIdx, "pattern/values/chart")
+	var chart *types.DiagramSpec
+	if diagCtx != nil && diagCtx.NativeChart && types.IsChartDiagramType(cell.DiagramSpec.Type) {
+		chart = cell.DiagramSpec
+		if generator.NativeChartWritten(chart) {
+			return nil, []generator.IconInsert{{
+				Diagram: true, ChartSpec: chart, ChartPath: path,
+				OffsetX: cell.Bounds.X, OffsetY: cell.Bounds.Y, ExtentCX: cell.Bounds.CX, ExtentCY: cell.Bounds.CY,
+			}}, nil, nil, nil
+		}
+	}
 	icons, warnings, renderFindings, err := generateDiagramCellInserts(cell, diagCtx)
+	if chart != nil {
+		for i := range icons {
+			icons[i].ChartSpec = chart
+			icons[i].ChartPath = path
+		}
+	}
 	if err != nil {
 		return nil, nil, nil, nil, err
 	}

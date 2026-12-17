@@ -518,6 +518,13 @@ func (ctx *singlePassContext) registerSlideSpec(slideNum, startSlideNum int, sli
 // registerGridIcon registers an icon insert from shape_grid as a native SVG
 // insert (or, under the png / emf strategy, a raster picture).
 func (ctx *singlePassContext) registerGridIcon(slideNum, iconIdx int, icon IconInsert) error {
+	if icon.ChartSpec != nil {
+		item := ContentItem{Type: ContentDiagram, Value: icon.ChartSpec}
+		bounds := types.BoundingBox{X: icon.OffsetX, Y: icon.OffsetY, Width: icon.ExtentCX, Height: icon.ExtentCY}
+		if ctx.tryNativeChart(slideNum, icon.ChartPath, item, bounds, -1) {
+			return nil
+		}
+	}
 	sourceID := fmt.Sprintf("icon-s%d-i%d", slideNum, iconIdx)
 	if icon.Diagram && ctx.svgConverter.GetStrategy() != SVGStrategyNative {
 		// png / emf strategy: a grid diagram embeds as a raster

@@ -1536,6 +1536,11 @@ func execSummarySlots(in Input) ([]slotField, int, bool) {
 // chart placeholder, the insights into the text placeholder beside it. The
 // source line and the takeaway are the engine's own bands.
 func chartSlots(in Input) ([]slotField, int, bool) {
+	placement, _ := ChartTakeawayPlacement(in.Body)
+	if placement == PlacementAnnotation {
+		// Keep the chart annotation in the drawn composition.
+		return nil, 0, false
+	}
 	chart := chartSpec(in.Body)
 	if chart == nil {
 		return nil, 0, false

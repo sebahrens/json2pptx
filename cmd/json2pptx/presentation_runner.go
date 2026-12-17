@@ -339,6 +339,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		TitleFont:          templateTheme.TitleFont,
 		ViewingMode:        tokens.ParseViewingMode(input.ViewingMode),
 		ThemeOverride:      input.ThemeOverride.ToThemeOverride(),
+		ChartOutput:        input.ChartOutput,
 	}
 	// A slide generation refuses at the full frame scale is converted again one
 	// ladder step lower (shapegrid.FrameStepScale), down to the pre-frame
