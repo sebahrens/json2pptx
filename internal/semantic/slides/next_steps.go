@@ -69,7 +69,7 @@ func CompileNextSteps(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	if overrides := nextStepsOverridesFor(in.Body, values); overrides != (nextStepsOverrides{}) {
 		// The requested decisions are the slide when the payload is
 		// decision-led (go-slide-creator-v1yc5); a slide with both decisions and
-		// actions sets them in two zones side by side (go-slide-creator-n6k8h).
+		// several items sets them in two zones side by side.
 		raw, err := json.Marshal(overrides)
 		if err != nil {
 			return nil, nil, fmt.Errorf("marshal next-steps overrides: %w", err)
@@ -98,7 +98,7 @@ func nextStepsOverridesFor(body map[string]any, v nextStepsValues) nextStepsOver
 	if NextStepsDecisionLed(body) {
 		o.Lead = "decisions"
 	}
-	if len(v.Actions) > 0 && len(v.Decisions) > 0 {
+	if len(v.Actions) > 0 && len(v.Decisions) > 0 && len(v.Actions)+len(v.Decisions) > 2 {
 		o.Zones = "side"
 	}
 	return o

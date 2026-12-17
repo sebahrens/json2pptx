@@ -157,8 +157,8 @@ func TestCoverBylineAccentAndSectionLine(t *testing.T) {
 					continue
 				}
 				title := section[i].Xfrm
-				if title.Off.Y+title.Ext.CY > line.Xfrm.Off.Y {
-					t.Errorf("section title (bottom %d) overlaps its question line (top %d)", title.Off.Y+title.Ext.CY, line.Xfrm.Off.Y)
+				if coverShapeRect(&section[i]).Intersects(coverShapeRect(line)) {
+					t.Errorf("section title (%+v) overlaps its question line (%+v)", title, line.Xfrm)
 				}
 			}
 		})

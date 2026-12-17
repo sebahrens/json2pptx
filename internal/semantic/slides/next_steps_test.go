@@ -192,3 +192,24 @@ func TestCompileBigStatementSetsDisplayType(t *testing.T) {
 		})
 	}
 }
+
+func TestCompileNextStepsSingleApprovalKeepsStructuredAction(t *testing.T) {
+	title := "Approve the pilot expansion"
+	slide, _, err := CompileNextSteps(Input{Title: title, Body: map[string]any{
+		"decisions": []any{"Approve expansion to two sites"},
+		"actions":   []any{map[string]any{"action": "Run the next pilot", "owner": "Jordan Lee", "date": "15 March"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slide.Pattern == nil || string(slide.Pattern.Overrides) != `{"lead":"decisions"}` {
+		t.Fatalf("expected a decision-led pattern without the two-zone override: %+v", slide.Pattern)
+	}
+	var v nextStepsValues
+	if err := json.Unmarshal(slide.Pattern.Values, &v); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Actions) != 1 || v.Actions[0] != (nextStepsAction{Action: "Run the next pilot", Owner: "Jordan Lee", Date: "15 March"}) {
+		t.Errorf("structured action was changed: %+v", v.Actions)
+	}
+}

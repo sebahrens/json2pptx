@@ -40,14 +40,15 @@ type coverPlan struct {
 
 type coverByline struct {
 	// name is the shape's name; "" is the cover byline.
-	name     string
-	rect     pptx.RectEmu
-	text     string
-	sizeHPt  int
-	align    string
-	colorHex string
-	insetL   int64
-	insetR   int64
+	name        string
+	rect        pptx.RectEmu
+	text        string
+	sizeHPt     int
+	align       string
+	colorHex    string
+	insetL      int64
+	insetR      int64
+	sectionLine bool
 }
 
 // bylineSlotWords name the layout placeholders a byline belongs in.
@@ -109,73 +110,6 @@ func (ctx *singlePassContext) planCover(slide *slideXML, spec SlideSpec, slideNu
 	}
 	ctx.coverPlans[slideNum] = plan
 	return warnings
-}
-
-// reserveSectionLine sets aside the strip under a section divider's title for
-// its one-line question ("what this part answers") and plans the textbox that
-// fills it. It runs before the title is populated, so measured autofit sees
-// the shorter title box. A title box too short to give the strip up keeps its
-// height and the line is dropped, with a warning.
-func (ctx *singlePassContext) reserveSectionLine(slide *slideXML, spec SlideSpec, slideNum int) []string {
-	if spec.SectionLine == "" {
-		return nil
-	}
-	shapes := slide.CommonSlideData.ShapeTree.Shapes
-	for i := range shapes {
-		title := &shapes[i]
-		if !isTitleShape(title) || title.ShapeProperties.Transform == nil {
-			continue
-		}
-		box := *title.ShapeProperties.Transform
-		size := framedHPt(2400, ctx.slideFrameScale())
-		font := ctx.themeForLayout(spec.LayoutID).bodyFont
-		lines := 1
-		if m, err := textfit.MeasureRun(spec.SectionLine, font, float64(size)/100, box.Extent.CX-2*91440, 0); err == nil && m.Lines > 1 {
-			lines = min(m.Lines, 3)
-		}
-		h := int64(lines)*int64(size)*127*12/10 + 2*45720
-		gap := int64(8 * types.EMUPerPoint)
-		color := ""
-		if hex := ctx.chromeTextColorForLayout(spec.LayoutID, 0); hex != "" {
-			color = strings.TrimPrefix(hex, "#")
-		}
-		line := &coverByline{
-			rect: pptx.RectEmu{X: box.Offset.X, Y: box.Offset.Y + box.Extent.CY - h, CX: box.Extent.CX, CY: h},
-			text: spec.SectionLine, sizeHPt: size, colorHex: color, insetL: 91440, insetR: 91440,
-			align: eyebrowAlignment(title, ctx.masterXMLForLayout(spec.LayoutID)),
-		}
-		if box.Extent.CY < 2*(h+gap) {
-			// A title box too short to share keeps its height and the question
-			// is drawn in a text box right under it, when the slide has room
-			// there (a design-tool export's divider holds only a title).
-			line.rect.Y = box.Offset.Y + box.Extent.CY + gap
-			if line.rect.Y+h > ctx.slideHeight-int64(24*types.EMUPerPoint) {
-				return []string{"section line dropped: the divider's title box is too short to share and the slide has no room under it"}
-			}
-			if ctx.coverPlans == nil {
-				ctx.coverPlans = map[int]*coverPlan{}
-			}
-			ctx.coverPlans[slideNum] = &coverPlan{byline: line}
-			return nil
-		}
-		box.Extent.CY -= h + gap
-		title.ShapeProperties.Transform = &box
-		// Bottom-anchored, the title ends where the line begins, whatever its
-		// length and wherever the layout anchored it.
-		if title.TextBody == nil {
-			title.TextBody = &textBodyXML{}
-		}
-		if title.TextBody.BodyProperties == nil {
-			title.TextBody.BodyProperties = &bodyPropertiesXML{}
-		}
-		title.TextBody.BodyProperties.Anchor = "b"
-		if ctx.coverPlans == nil {
-			ctx.coverPlans = map[int]*coverPlan{}
-		}
-		ctx.coverPlans[slideNum] = &coverPlan{byline: line}
-		return nil
-	}
-	return []string{"section line dropped: the divider has no title placeholder"}
 }
 
 // fillBylineSlot writes the byline into a layout placeholder named for it. It
@@ -606,7 +540,9 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 		parts = append(parts, xml)
 	}
 	if b := plan.byline; b != nil {
-		b.rect = ctx.bylineClearOfArtwork(b.rect, ctx.slideContentMap[slideNum].LayoutID)
+		if !b.sectionLine {
+			b.rect = ctx.bylineClearOfArtwork(b.rect, ctx.slideContentMap[slideNum].LayoutID)
+		}
 		color := pptx.SchemeFill("tx1")
 		if b.colorHex != "" {
 			color = pptx.SolidFill(b.colorHex)
@@ -630,7 +566,7 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 	return insertRawShapes(slideData, parts)
 }
 
-// bylineClearOfArtwork keeps a cover byline or section line off the artwork the
+// bylineClearOfArtwork keeps a cover byline off the artwork the
 // layout draws (go-slide-creator-qoirm): a rect that crosses a picture or panel
 // stops short of it on the side the artwork is on, else moves under it. The rect
 // is returned unchanged when it clears the artwork already or no way of
