@@ -197,7 +197,8 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 }
 
 // unknownFieldOps is the patch for a key the kind does not read: a move to the
-// key it was meant to be, or its removal. A rewrite of the key's value
+// key it was meant to be, or removal when it holds no populated collection.
+// A rewrite of the key's value
 // (go-slide-creator-vihnl) left the key where it was, and the same error came
 // back.
 func unknownFieldOps(data []byte, pointer string, node any, params map[string]any) []any {
@@ -229,6 +230,13 @@ func unknownFieldOps(data []byte, pointer string, node any, params map[string]an
 		if _, taken := pointerNodeAt(data, target); !taken {
 			return []any{map[string]any{"op": "move", "from": pointer, "path": target}}
 		}
+	}
+	// Validation can confirm that a removal clears a finding, but it cannot
+	// establish that the chart data or other authored entries are disposable.
+	list, _ := node.([]any)
+	object, _ := node.(map[string]any)
+	if len(list) > 0 || len(object) > 0 {
+		return nil
 	}
 	return []any{map[string]any{"op": "remove", "path": pointer}}
 }
