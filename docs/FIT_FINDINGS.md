@@ -7,6 +7,22 @@ finding asks for visual review and carries `preserve_text: true`. Keep the
 full question. If the rendered text overflows, use a roomier layout or put
 the complete wording in the section's `question` field.
 
+## Text on a full grid
+
+On a `blank-title` slide, use the title placeholder and put body labels inside
+the grid. A separate body placeholder can overlap the first cell of a stretched
+grid. Check the rendered labels against their cell fills, especially when using
+dark theme colors.
+
+## Chart targets for a single period
+
+In a semantic DeckSpec, set `meta.chart_output` to `native` for an editable chart and plot the
+observed series. Put a target that applies to just one period in a visible
+insight, for example “Q4 revenue reached $48m against a Q4 plan of $42m.”
+A zero is an observation. Keep genuine zeros and never insert them to make
+a sparse series editable. A line chart can show gaps with `null` in picture
+output. Bars require numeric observations.
+
 ## Repair actual source loss
 
 CLI JSON error reports retain source-loss findings in the existing `fit_findings`

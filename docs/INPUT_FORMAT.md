@@ -8,22 +8,6 @@ json2pptx semantic compile --spec deck.yaml --out compiled.json
 json2pptx semantic render --spec deck.yaml --out deck.pptx
 ```
 Raw `PresentationInput` remains the power-user escape hatch, the compiler output format, and the contract for low-level MCP tools such as `validate_input`, `preview_presentation_plan`, `generate_presentation`, and `repair_slide`.
-## Text on a full grid
-
-On a `blank-title` slide, use the title placeholder and put body labels inside
-the grid. A separate body placeholder can overlap the first cell of a stretched
-grid. Check the rendered labels against their cell fills, especially when using
-dark theme colors.
-
-## Chart targets for a single period
-
-In a semantic DeckSpec, set `meta.chart_output` to `native` for an editable chart and plot the
-observed series. Put a target that applies to just one period in a visible
-insight, for example “Q4 revenue reached $48m against a Q4 plan of $42m.”
-A zero is an observation. Keep genuine zeros and never insert them to make
-a sparse series editable. A line chart can show gaps with `null` in picture
-output. Bars require numeric observations.
-
 ## Canonical schema (single source of truth)
 - MCP: `get_input_schema` — returns the JSON Schema for `PresentationInput`, with `x-field-scope` (`deck` / `slide` / `content` / `shape` / `split`), inline `enum` arrays, and discriminator constraints. Digest-cacheable. CLI: `json2pptx input-schema` prints the same payload.
 Semantic specs have their own schema:
