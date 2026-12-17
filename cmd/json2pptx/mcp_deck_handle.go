@@ -63,7 +63,7 @@ type deckHandle struct {
 	// (go-slide-creator-b7qqg.8). A handle holds a Template OR a TemplatePath.
 	TemplatePath string
 	BaseDir      string
-	// TemplateHash is the digest of the bound template file's bytes at the
+	// TemplateHash is the effective digest of the bound template at the
 	// last call that ran on it (go-slide-creator-qhhgv).
 	TemplateHash string
 
@@ -286,7 +286,7 @@ type specSource struct {
 	// on, when the file has changed since; SnapshotFor is the registered name
 	// it stands for. TemplateNote is what the call tells the caller about a
 	// template that changed (go-slide-creator-qhhgv).
-	Snapshot     string
+	Snapshot     *templateSnapshot
 	SnapshotFor  string
 	TemplateNote string
 	// BaseSpec is the stored spec the call loaded before patching; storing
@@ -969,7 +969,7 @@ type deckTemplateSource struct {
 	Template     string
 	TemplatePath string
 	BaseDir      string
-	// Hash is the digest of the template file's bytes the call ran on, so a
+	// Hash is the effective digest of the template the call ran on, so a
 	// revision names the exact template it was made on
 	// (go-slide-creator-qhhgv).
 	Hash string

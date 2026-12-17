@@ -5,9 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -108,27 +110,83 @@ func MetadataSidecarPaths(templatePath string) []MetadataSource {
 	return out
 }
 
-// sidecarDigest is mixed into a template's hash so every cache keyed by it
-// (analysis, previews) is invalidated when a sidecar changes.
-func sidecarDigest(templatePath string) string {
-	srcs := MetadataSidecarPaths(templatePath)
-	if len(srcs) == 0 {
+// MetadataSidecars holds the ordered external documents used by the metadata
+// loader. Read failures are retained so a replay produces the same diagnostic.
+type MetadataSidecars struct {
+	documents []metadataDocument
+}
+
+type metadataDocument struct {
+	source MetadataSource
+	data   []byte
+	err    error
+}
+
+// frozenMetadata associates a private snapshot path with its captured sidecars.
+// A present entry with zero documents deliberately disables live discovery.
+var frozenMetadata sync.Map
+
+// ReadMetadataSidecars captures the template's external metadata inputs.
+func ReadMetadataSidecars(path string) MetadataSidecars {
+	if captured, ok := frozenMetadata.Load(path); ok {
+		return captured.(MetadataSidecars)
+	}
+	sources := MetadataSidecarPaths(path)
+	documents := make([]metadataDocument, 0, len(sources))
+	for _, source := range sources {
+		data, err := os.ReadFile(source.Path) // #nosec G304 -- resolved by metadata discovery
+		documents = append(documents, metadataDocument{source: source, data: data, err: err})
+	}
+	return MetadataSidecars{documents: documents}
+}
+
+// Pin attaches the capture to a private temporary path until release.
+// The caller must keep that file private and release it after its final reader.
+func (s MetadataSidecars) Pin(path string) (release func()) {
+	frozenMetadata.Store(path, s)
+	return func() { frozenMetadata.Delete(path) }
+}
+
+// Size is the total size of the captured external documents.
+func (s MetadataSidecars) Size() int {
+	size := 0
+	for _, doc := range s.documents {
+		size += len(doc.data)
+	}
+	return size
+}
+
+func (s MetadataSidecars) digest() string {
+	if len(s.documents) == 0 {
 		return ""
 	}
 	h := sha256.New()
-	for _, s := range srcs {
-		data, err := os.ReadFile(s.Path) // #nosec G304 -- a sidecar path resolved above
-		_, _ = h.Write([]byte(s.Path))
-		if err == nil {
-			_, _ = h.Write(data)
-		}
+	for _, doc := range s.documents {
+		source := doc.source
+		// Length framing distinguishes changes to file boundaries and provenance.
+		fmt.Fprintf(h, "%d:%s%d:%s%t:%d:", len(source.Kind), source.Kind, len(source.Path), source.Path, doc.err != nil, len(doc.data))
+		_, _ = h.Write(doc.data)
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// TemplateHash includes external metadata in the effective template identity.
+// The digest of the PPTX alone still identifies archives without sidecars.
+func (s MetadataSidecars) TemplateHash(rawHash string) string {
+	if digest := s.digest(); digest != "" {
+		sum := sha256.Sum256([]byte(rawHash + digest))
+		return hex.EncodeToString(sum[:])
+	}
+	return rawHash
 }
 
 // ParseMetadataSources is ParseMetadata that also reports which documents were
 // merged (embedded part first, then sidecars farthest first).
 func ParseMetadataSources(reader *Reader) (*types.TemplateMetadata, []MetadataSource, error) {
+	return parseMetadataSources(reader, reader.sidecars)
+}
+
+func parseMetadataSources(reader *Reader, sidecars MetadataSidecars) (*types.TemplateMetadata, []MetadataSource, error) {
 	var docs [][]byte
 	var sources []MetadataSource
 	if reader.hasFile(MetadataFilePath) {
@@ -139,14 +197,14 @@ func ParseMetadataSources(reader *Reader) (*types.TemplateMetadata, []MetadataSo
 		docs = append(docs, data)
 		sources = append(sources, MetadataSource{Kind: MetadataSourceEmbedded, Path: MetadataFilePath})
 	}
-	side := MetadataSidecarPaths(reader.path)
+	side := sidecars.documents
 	for i := len(side) - 1; i >= 0; i-- { // farthest first, so the nearest wins
-		data, err := os.ReadFile(side[i].Path) // #nosec G304 -- a sidecar path resolved above
-		if err != nil {
-			return nil, sources, &MetadataParseError{Path: side[i].Path, Message: "failed to read metadata sidecar", Cause: err}
+		doc := side[i]
+		if doc.err != nil {
+			return nil, sources, &MetadataParseError{Path: doc.source.Path, Message: "failed to read metadata sidecar", Cause: doc.err}
 		}
-		docs = append(docs, data)
-		sources = append(sources, side[i])
+		docs = append(docs, doc.data)
+		sources = append(sources, doc.source)
 	}
 	if len(docs) == 0 {
 		return nil, nil, nil

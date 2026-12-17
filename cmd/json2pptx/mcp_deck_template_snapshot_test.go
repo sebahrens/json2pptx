@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -105,5 +106,89 @@ func TestUnchangedResubmissionOnABYOTemplateKeepsItsHandle(t *testing.T) {
 	}
 	if again.DeckID != first.DeckID {
 		t.Errorf("an unchanged resubmission got deck_id %q, want the first %q", again.DeckID, first.DeckID)
+	}
+}
+
+func TestTemplateSidecarInvalidatesReuseAndRestoresRevision(t *testing.T) {
+	mc, root, _, _ := byoTemplateDeck(t, true)
+	mc.validatedRuns = newValidatedRunStore()
+	sidecar := filepath.Join(root, "brand.metadata.json")
+	slide := func(res renderDeckSpecResponse) []byte {
+		return pptxParts(t, res.PptxPath)["ppt/slides/_rels/slide1.xml.rels"]
+	}
+	writeSidecar := func(layout string) {
+		t.Helper()
+		doc := fmt.Sprintf(`{"version":"1.0","layout_hints":{"%s":{"aliases":["review-cover"]}}}`, layout)
+		if err := os.WriteFile(sidecar, []byte(doc), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	spec := strings.Replace(restoreTemplateSpec, `"kind":"title"`, `"kind":"title","layout":"review-cover"`, 1)
+	args := map[string]any{"spec": spec, "template_path": "brand.pptx", "base_dir": root}
+	writeSidecar("slideLayout1")
+	val := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, args))
+	if !val.OK {
+		t.Fatalf("validate original sidecar: %+v", val.Findings)
+	}
+	before := generationRuns.Load()
+	withSidecar := renderDeckSpec(t, mc, args)
+	if got := generationRuns.Load() - before; got != 0 {
+		t.Fatalf("unchanged sidecar made %d new renders", got)
+	}
+	want := slide(withSidecar)
+	writeSidecar("slideLayout2")
+	before = generationRuns.Load()
+	changed := renderDeckSpec(t, mc, map[string]any{"deck_id": withSidecar.DeckID})
+	if got := generationRuns.Load() - before; got != 1 {
+		t.Fatalf("changed sidecar made %d new renders, want 1", got)
+	}
+	if got := slide(changed); bytes.Equal(got, want) {
+		t.Fatalf("sidecar's new layout alias did not change slide layout: %s", got)
+	}
+	if changed.Revision <= withSidecar.Revision {
+		t.Fatalf("sidecar change overwrote revision %d instead of adding a new one", withSidecar.Revision)
+	}
+	if !hasWarning(changed, "has changed since") {
+		t.Errorf("no metadata drift warning: %v", changed.Warnings)
+	}
+	cold := newTestMC(t, withDeckHandles())
+	if got := slide(renderDeckSpec(t, cold, args)); !bytes.Equal(got, slide(changed)) {
+		t.Errorf("sidecar used by the warm render differs from the cold render: %s", got)
+	}
+	if err := os.Remove(sidecar); err != nil {
+		t.Fatal(err)
+	}
+	mc.validatedRuns = newValidatedRunStore() // exercise generation on the actual snapshot
+	restored := renderDeckSpec(t, mc, map[string]any{"deck_id": withSidecar.DeckID, "restore": float64(withSidecar.Revision)})
+	if got := slide(restored); !bytes.Equal(got, want) {
+		t.Errorf("restore after sidecar removal used the wrong layout: %s", got)
+	}
+	if !hasWarning(restored, "kept copy of the original") {
+		t.Errorf("no snapshot warning: %v", restored.Warnings)
+	}
+}
+
+func TestSnapshotScratchFileLivesOnlyForItsRestore(t *testing.T) {
+	store := newTemplateSnapshotStore()
+	snap := &templateSnapshot{name: "brand.pptx", pptx: []byte("fixture bytes")}
+	store.keep("old", snap)
+	active := store.load("old")
+	path, release, err := active.materialize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(release)
+	for i := range templateSnapshotEntries {
+		store.keep(fmt.Sprint(i), snap)
+	}
+	if store.load("old") != nil {
+		t.Fatal("old snapshot was not evicted")
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("an active restore lost its snapshot: %v", err)
+	}
+	release()
+	if _, err := os.Stat(filepath.Dir(path)); !os.IsNotExist(err) {
+		t.Errorf("scratch directory survived the restore: %v", err)
 	}
 }

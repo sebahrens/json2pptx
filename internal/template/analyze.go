@@ -96,7 +96,7 @@ func Analyze(path string, cache types.TemplateCache, strictMode bool) (*types.Te
 			analysis.Synthesis.SyntheticFiles[name] = data
 		}
 	}
-	storeAnalysis(cache, path, analysis)
+	storeAnalysis(cache, path, analysis, reader.sidecars)
 	return analysis, nil
 }
 
@@ -111,10 +111,14 @@ func cachedAnalysis(cache types.TemplateCache, path string) (*types.TemplateAnal
 
 // storeAnalysis caches analysis under path, recording the file's mod time when
 // the cache supports it and the file can be stat'ed.
-func storeAnalysis(cache types.TemplateCache, path string, analysis *types.TemplateAnalysis) {
+func storeAnalysis(cache types.TemplateCache, path string, analysis *types.TemplateAnalysis, sidecars MetadataSidecars) {
 	if fast, supported := cache.(types.FastValidationCache); supported {
 		if info, statErr := (OSFileStat{}).Stat(path); statErr == nil && info.Exists {
-			fast.SetWithModTime(path, analysis, info.ModTime)
+			if memory, ok := cache.(*MemoryCache); ok {
+				memory.setWithInputs(path, analysis, info.ModTime, sidecars.digest())
+			} else {
+				fast.SetWithModTime(path, analysis, info.ModTime)
+			}
 			return
 		}
 	}

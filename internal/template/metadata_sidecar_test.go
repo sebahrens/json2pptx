@@ -158,3 +158,38 @@ func TestMetadataSidecarInvalidJSONNamesTheFile(t *testing.T) {
 		t.Errorf("ParseMetadata error = %v, want one naming %s", err, side)
 	}
 }
+
+func TestAnalyzeRefreshesSidecarWithUnchangedPPTX(t *testing.T) {
+	testutil.IsolateUserDirs(t)
+	t.Setenv(MetadataDirEnv, "")
+	tpl := copyShipped(t, "brand.pptx")
+	side := filepath.Join(filepath.Dir(tpl), "brand"+MetadataSidecarSuffix)
+	cache := NewMemoryCache(0)
+	previous := ""
+	for _, step := range []struct {
+		document string
+		accent   string
+	}{
+		{"", "accent2"},
+		{`{"semantic_accents":{"negative":"accent3"}}`, "accent3"},
+		{`{"semantic_accents":{"negative":"accent5"}}`, "accent5"},
+		{"", "accent2"},
+	} {
+		if step.document != "" {
+			writeJSON(t, side, step.document)
+		} else if err := os.Remove(side); err != nil && !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+		analysis, err := Analyze(tpl, cache, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := analysis.Theme.SemanticAccents["negative"]; got != step.accent {
+			t.Fatalf("negative accent = %s, want %s", got, step.accent)
+		}
+		if analysis.Hash == previous {
+			t.Error("changed sidecar kept the previous identity")
+		}
+		previous = analysis.Hash
+	}
+}

@@ -57,7 +57,7 @@ type specRunOutcome struct {
 	// file the run resolved, for the deck handle.
 	BaseDir      string
 	TemplatePath string
-	// TemplateHash is the digest of the template file the run generated on
+	// TemplateHash is the effective digest of the template the run generated on
 	// (go-slide-creator-qhhgv).
 	TemplateHash string
 }
@@ -80,7 +80,15 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	// and a template_path), and a caller-supplied or deck_id-carried .pptx
 	// renders the deck when the spec pins no template of its own
 	// (go-slide-creator-ydbk, b7qqg.1, b7qqg.8).
-	baseDir, resolvedTemplatePath, d := semanticRenderRoots(request, src, opts.ArgTemplate, opts.RawTemplatePath, spec.Meta.Template)
+	pinned := src.pinnedSnapshot(spec.Meta.Template, opts.ArgTemplate, opts.RawTemplatePath)
+	var baseDir, resolvedTemplatePath string
+	var d *diagnostics.Diagnostic
+	if pinned == nil {
+		baseDir, resolvedTemplatePath, d = semanticRenderRoots(request, src, opts.ArgTemplate, opts.RawTemplatePath, spec.Meta.Template)
+	} else {
+		baseDir, d = semanticAssetBaseDir(request, src)
+		resolvedTemplatePath = src.TemplatePath
+	}
 	out.BaseDir, out.TemplatePath = baseDir, resolvedTemplatePath
 	if d != nil {
 		mc.logRenderEvent(ctx, mcp.LoggingLevelWarning, "deck base_dir or template path invalid", map[string]any{"tool": tool})
@@ -88,11 +96,16 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		out.Result.Diagnostics = append(out.Result.Diagnostics, semanticDiagFromCompile(*d))
 		return out
 	}
-	// A restore after the template file changed renders on the kept copy of the
-	// file the revision was made on (go-slide-creator-qhhgv).
-	pinned := src.pinnedSnapshot(spec.Meta.Template, opts.ArgTemplate, opts.RawTemplatePath)
-	templateFile := cmp.Or(pinned, resolvedTemplatePath)
-	if templateFile == "" {
+	templateFile := resolvedTemplatePath
+	if pinned != nil {
+		path, cleanup, err := pinned.materialize()
+		if err != nil {
+			out.Result = buildSemanticRenderFailure(compileResult, fmt.Errorf("restore template snapshot: %w", err))
+			return out
+		}
+		templateFile = path
+		defer cleanup()
+	} else if templateFile == "" {
 		path, templateCleanup, err := resolveTemplatePath(input.Template, mc.templatesDir)
 		if err != nil {
 			out.EarlyDiagnostics = []diagnostics.Diagnostic{
@@ -104,10 +117,10 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		templateFile = path
 		defer templateCleanup()
 	}
-	templateHash, templateBytes, hashErr := readTemplateFile(templateFile)
+	templateHash, snapshot, hashErr := readTemplateSnapshot(templateFile)
 	if hashErr == nil {
 		out.TemplateHash = templateHash
-		mc.templateSnapshots.keep(templateHash, templateBytes)
+		mc.templateSnapshots.keep(templateHash, snapshot)
 	}
 	if opts.OutputFilename == "" && opts.DefaultOutputSpec != nil {
 		opts.OutputFilename = deckSpecOutputFilename(spec.Meta.Title, opts.DefaultOutputSpec,
@@ -149,7 +162,7 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 	// SVG knobs come from the server's effective config, as for
 	// generate_presentation (go-slide-creator-b7qqg.11).
 	generationRuns.Add(1)
-	res, _, _ := renderCompiledSpec(ctx, input, compileResult, mc.withServerSVGConfig(RenderOptions{
+	res, rendered, _ := renderCompiledSpec(ctx, input, compileResult, mc.withServerSVGConfig(RenderOptions{
 		OutputDir:            opts.OutputDir,
 		OutputFilename:       opts.OutputFilename,
 		TemplatesDir:         mc.templatesDir,
@@ -158,6 +171,12 @@ func (mc *mcpConfig) runCompiledDeckSpec(ctx context.Context, tool string, reque
 		AccentStrategy:       patterns.AccentStrategy(input.AccentStrategy),
 	}), assets, opts.Start)
 	out.Result = res
+	// A live template can change while its deck is rendered. Never promote
+	// bytes under an identity different from the analysis that produced them.
+	if rendered.TemplateHash != "" && out.TemplateHash != rendered.TemplateHash {
+		out.TemplateHash = rendered.TemplateHash
+		return out
+	}
 	if fp.key != "" && (tool == "validate_deck_spec" || tool == "render_deck_spec") {
 		mc.keepValidatedRun(fp, res)
 	}

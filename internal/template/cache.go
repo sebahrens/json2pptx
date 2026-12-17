@@ -44,6 +44,7 @@ func (OSFileStat) Stat(path string) (FileStatResult, error) {
 type cacheEntry struct {
 	analysis  *types.TemplateAnalysis
 	hash      string    // File hash at time of caching
+	sidecars  string    // External metadata digest at the time of caching
 	modTime   time.Time // File modification time at time of caching (for fast invalidation)
 	expiresAt time.Time // When this entry should be evicted
 }
@@ -216,6 +217,10 @@ func (c *MemoryCache) setLocked(path string, entry *cacheEntry) {
 // This enables fast cache validation using modTime check before falling back to hash comparison.
 // If the cache is bounded and at capacity, the least recently used entry is evicted.
 func (c *MemoryCache) SetWithModTime(path string, analysis *types.TemplateAnalysis, modTime time.Time) {
+	c.setWithInputs(path, analysis, modTime, ReadMetadataSidecars(path).digest())
+}
+
+func (c *MemoryCache) setWithInputs(path string, analysis *types.TemplateAnalysis, modTime time.Time, sidecars string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
@@ -223,6 +228,7 @@ func (c *MemoryCache) SetWithModTime(path string, analysis *types.TemplateAnalys
 		analysis:  analysis,
 		hash:      analysis.Hash,
 		modTime:   modTime,
+		sidecars:  sidecars,
 		expiresAt: c.clock.Now().Add(c.ttl),
 	})
 }
@@ -312,8 +318,8 @@ func (c *MemoryCache) IsValidFast(path string) (CacheValidationResult, error) {
 	}
 
 	// Compare modification times
-	if result.ModTime.Equal(entry.modTime) {
-		return CacheValid, nil // No hash calculation needed!
+	if result.ModTime.Equal(entry.modTime) && ReadMetadataSidecars(path).digest() == entry.sidecars {
+		return CacheValid, nil // No PPTX hash calculation needed.
 	}
 
 	// ModTime changed - file may have been modified

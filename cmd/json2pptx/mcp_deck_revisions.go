@@ -560,7 +560,7 @@ func (h *deckHandle) inherit(old *deckHandle, tool, note string, now time.Time) 
 	h.pendingRenderKeys = nil
 	evaluated := cmp.Or(h.storeEvaluated, h.templateIdentity())
 	h.storeEvaluated = ""
-	if old != nil && string(old.Spec) == string(h.Spec) {
+	if old != nil && string(old.Spec) == string(h.Spec) && !h.templateContentChanged(old) {
 		h.reevaluatedOn(evaluated, h.binding())
 		h.applyPendingRender()
 		return
@@ -590,6 +590,13 @@ func (h *deckHandle) inherit(old *deckHandle, tool, note string, now time.Time) 
 	}
 	h.Revisions = revisions
 	h.applyPendingRender()
+}
+
+// templateContentChanged preserves the earlier revision when the same bound
+// template has changed on disk. First-time binding still enriches the revision.
+func (h *deckHandle) templateContentChanged(old *deckHandle) bool {
+	return old.TemplateHash != "" && h.TemplateHash != "" &&
+		old.TemplateHash != h.TemplateHash && old.binding().sameBinding(h.binding())
 }
 
 // binding is the template the handle is bound to.

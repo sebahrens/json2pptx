@@ -8,36 +8,43 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/sebahrens/json2pptx/internal/template"
 )
 
 // Template snapshots for deck revisions (go-slide-creator-qhhgv).
 //
-// A revision records the digest of the template file it was rendered on. The
-// bytes are kept, content-addressed, for as long as the server holds them, so
-// restoring a revision after the template file was replaced in place renders
-// on the original bytes. When the original is gone, the response says that the
-// restore cannot be faithful rather than restyling the deck without a word.
+// A revision records the digest of the template file and its metadata sidecars.
+// Both are kept for faithful restores. When a snapshot has been evicted,
+// the response says the earlier appearance cannot be reproduced.
 
 const (
 	templateSnapshotEntries  = 8
 	templateSnapshotMaxBytes = 256 << 20
 )
 
-// templateSnapshotStore holds template file bytes by digest.
+// templateSnapshotStore holds template inputs by effective digest.
 type templateSnapshotStore struct {
 	mu    sync.Mutex
-	data  map[string][]byte
+	data  map[string]*templateSnapshot
 	order []string // oldest first
-	dir   string
 }
 
+type templateSnapshot struct {
+	name     string
+	pptx     []byte
+	sidecars template.MetadataSidecars
+}
+
+func (s *templateSnapshot) size() int { return len(s.pptx) + s.sidecars.Size() }
+
 func newTemplateSnapshotStore() *templateSnapshotStore {
-	return &templateSnapshotStore{data: map[string][]byte{}}
+	return &templateSnapshotStore{data: map[string]*templateSnapshot{}}
 }
 
 // keep remembers the bytes under their digest. Nil-safe.
-func (s *templateSnapshotStore) keep(hash string, data []byte) {
-	if s == nil || hash == "" || len(data) == 0 || len(data) > templateSnapshotMaxBytes {
+func (s *templateSnapshotStore) keep(hash string, data *templateSnapshot) {
+	if s == nil || hash == "" || len(data.pptx) == 0 || data.size() > templateSnapshotMaxBytes {
 		return
 	}
 	s.mu.Lock()
@@ -66,38 +73,52 @@ func (s *templateSnapshotStore) touch(hash string) {
 func (s *templateSnapshotStore) bytes() int {
 	n := 0
 	for _, d := range s.data {
-		n += len(d)
+		n += d.size()
 	}
 	return n
 }
 
-// file returns a path holding the snapshot's bytes, written once under a
-// directory of the process's own, or false when the snapshot is not held.
-func (s *templateSnapshotStore) file(hash string) (string, bool) {
+// load keeps a memory reference alive for the caller even if the store evicts
+// it while a restore is running.
+func (s *templateSnapshotStore) load(hash string) *templateSnapshot {
 	if s == nil || hash == "" {
-		return "", false
+		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	data, ok := s.data[hash]
-	if !ok {
-		return "", false
+	snapshot := s.data[hash]
+	if snapshot != nil {
+		s.touch(hash)
 	}
-	if s.dir == "" {
-		dir, err := os.MkdirTemp("", "json2pptx-template-snapshots-*")
-		if err != nil {
-			return "", false
-		}
-		s.dir = dir
+	return snapshot
+}
+
+// materialize opens a private template just for this render. The caller
+// releases the metadata pin and the scratch file after its last use.
+func (s *templateSnapshot) materialize() (string, func(), error) {
+	dir, err := os.MkdirTemp("", "json2pptx-template-snapshot-*")
+	if err != nil {
+		return "", nil, err
 	}
-	path := filepath.Join(s.dir, hash[:16]+".pptx")
-	if info, err := os.Stat(path); err == nil && info.Size() == int64(len(data)) {
-		return path, true
+	path := filepath.Join(dir, s.name)
+	if err := os.WriteFile(path, s.pptx, 0o600); err != nil { // #nosec G703 -- private scratch directory and resolved template basename
+		_ = os.RemoveAll(dir)
+		return "", nil, err
 	}
-	if err := os.WriteFile(path, data, 0o600); err != nil {
-		return "", false
+	unpin := s.sidecars.Pin(path)
+	return path, func() {
+		unpin()
+		_ = os.RemoveAll(dir)
+	}, nil
+}
+
+func readTemplateSnapshot(path string) (string, *templateSnapshot, error) {
+	raw, data, err := readTemplateFile(path)
+	if err != nil {
+		return "", nil, err
 	}
-	return path, true
+	sidecars := template.ReadMetadataSidecars(path)
+	return sidecars.TemplateHash(raw), &templateSnapshot{name: filepath.Base(path), pptx: data, sidecars: sidecars}, nil
 }
 
 // readTemplateFile returns a template file's bytes and their digest.
@@ -110,8 +131,8 @@ func readTemplateFile(path string) (hash string, data []byte, err error) {
 	return hex.EncodeToString(sum[:]), data, nil
 }
 
-// currentTemplateHash is the digest of the file a binding resolves to now, or
-// "" when it cannot be read.
+// currentTemplateHash returns the binding’s current effective digest or ""
+// when the template cannot be read.
 func (mc *mcpConfig) currentTemplateHash(b deckTemplateSource) string {
 	var path string
 	switch {
@@ -131,7 +152,7 @@ func (mc *mcpConfig) currentTemplateHash(b deckTemplateSource) string {
 	default:
 		return ""
 	}
-	hash, _, err := readTemplateFile(path)
+	hash, _, err := readTemplateSnapshot(path)
 	if err != nil {
 		return ""
 	}
@@ -159,27 +180,27 @@ func (mc *mcpConfig) noteTemplateChange(src *specSource, bound deckTemplateSourc
 	name := cmp.Or(bound.Template, filepath.Base(bound.TemplatePath))
 	if src.Restore == 0 {
 		if now != "" {
-			src.TemplateNote = fmt.Sprintf("the template file %s has changed since this deck last ran on it (digest %s, now %s), so slides may look different from the last render; restore an earlier revision to get its original template back while the server holds it", name, digestPrefix(bound.Hash), digestPrefix(now))
+			src.TemplateNote = fmt.Sprintf("the template %s has changed since this deck last ran on it (digest %s, now %s), so slides may look different from the last render; restore an earlier revision to get its original template back while the server holds it", name, digestPrefix(bound.Hash), digestPrefix(now))
 		}
 		return
 	}
-	if path, ok := mc.templateSnapshots.file(bound.Hash); ok {
-		src.Snapshot, src.SnapshotFor = path, bound.Template
-		src.TemplateNote = fmt.Sprintf("revision %d was made on template %s (digest %s) and the file has changed since (now %s): this restore renders on the kept copy of the original, so it looks as revision %d did; a later call on this deck_id renders on the current file", revision, name, digestPrefix(bound.Hash), cmp.Or(digestPrefix(now), "missing"), revision)
+	if snapshot := mc.templateSnapshots.load(bound.Hash); snapshot != nil {
+		src.Snapshot, src.SnapshotFor = snapshot, bound.Template
+		src.TemplateNote = fmt.Sprintf("revision %d was made on template %s (digest %s) and the template has changed since (now %s): this restore renders on the kept copy of the original, so it looks as revision %d did; a later call on this deck_id renders on the current file", revision, name, digestPrefix(bound.Hash), cmp.Or(digestPrefix(now), "missing"), revision)
 		return
 	}
 	src.TemplateNote = fmt.Sprintf("revision %d was made on template %s (digest %s), which has changed since (now %s) and the original is no longer held by this server: the restored spec renders on the CURRENT template and will not look as revision %d did; there is no faithful restore, re-supply the original template to get one", revision, name, digestPrefix(bound.Hash), cmp.Or(digestPrefix(now), "missing"), revision)
 }
 
-// pinnedSnapshot is the kept template file this call renders on instead of the
-// current one, or "" when it renders on the current file. A template the call
+// pinnedSnapshot is the kept template this call renders on instead of the
+// current one, or nil when it renders on the current file. A template the call
 // names, or one the restored spec pins that is not the snapshot's, wins.
-func (src specSource) pinnedSnapshot(metaTemplate, argTemplate, rawTemplatePath string) string {
-	if src.Snapshot == "" || argTemplate != "" || rawTemplatePath != "" {
-		return ""
+func (src specSource) pinnedSnapshot(metaTemplate, argTemplate, rawTemplatePath string) *templateSnapshot {
+	if src.Snapshot == nil || argTemplate != "" || rawTemplatePath != "" {
+		return nil
 	}
 	if metaTemplate != "" && metaTemplate != src.SnapshotFor {
-		return ""
+		return nil
 	}
 	return src.Snapshot
 }

@@ -23,6 +23,7 @@ import (
 type Reader struct {
 	path      string
 	hash      string
+	sidecars  MetadataSidecars
 	zip       *zip.ReadCloser
 	borrowed  bool // caller owns the ZIP; Close must not close it
 	closed    bool
@@ -41,7 +42,7 @@ type Reader struct {
 // BorrowOpenZIP provides template lookups against an already-open PPTX ZIP.
 // The caller retains ownership of z and must keep it open while using Reader.
 func BorrowOpenZIP(path string, z *zip.ReadCloser) *Reader {
-	return &Reader{path: path, zip: z, borrowed: true}
+	return &Reader{path: path, zip: z, borrowed: true, sidecars: ReadMetadataSidecars(path)}
 }
 
 // WithOverlay returns a reader over the same template with parts replaced or
@@ -70,7 +71,7 @@ func (r *Reader) WithOverlay(parts map[string][]byte) *Reader {
 		h.Write([]byte(clean))
 		h.Write(parts[name])
 	}
-	return &Reader{path: r.path, hash: hex.EncodeToString(h.Sum(nil)), zip: r.zip, borrowed: true, overlay: overlay}
+	return &Reader{path: r.path, hash: hex.EncodeToString(h.Sum(nil)), zip: r.zip, borrowed: true, overlay: overlay, sidecars: r.sidecars}
 }
 
 // notFoundError is OpenTemplate's error for a path with no file. It matches
@@ -114,10 +115,8 @@ func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 
 	// A metadata sidecar changes what the template means: it is part of the
 	// identity every cache keyed by this hash relies on.
-	if d := sidecarDigest(path); d != "" {
-		sum := sha256.Sum256([]byte(hash + d))
-		hash = hex.EncodeToString(sum[:])
-	}
+	sidecars := ReadMetadataSidecars(path)
+	hash = sidecars.TemplateHash(hash)
 
 	// Open as ZIP archive
 	zipReader, err := zip.OpenReader(path)
@@ -130,9 +129,10 @@ func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 	}
 
 	reader := &Reader{
-		path: path,
-		hash: hash,
-		zip:  zipReader,
+		path:     path,
+		hash:     hash,
+		zip:      zipReader,
+		sidecars: sidecars,
 	}
 
 	// Validate PPTX structure
