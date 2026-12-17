@@ -16,6 +16,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/render"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen/safeyaml"
@@ -1056,7 +1057,8 @@ type renderDeckSpecResponse struct {
 	// Slides is the deck's table of contents: id, index and slide_number per
 	// slide (go-slide-creator-1w3uo). A compact patch response leaves it out;
 	// slide_changes already names every slide whose index moved.
-	Slides          []slideRef `json:"slides,omitempty"`
+	Slides          []slideRef            `json:"slides,omitempty"`
+	ChartExhibits   []render.ChartExhibit `json:"chart_exhibits,omitempty"`
 	renderedSources []int
 
 	// compact selects the patch-render encoding of the two summaries; see
@@ -1108,7 +1110,7 @@ func semanticRenderToMCP(r semanticRenderResult, explanation *semantic.DeckExpla
 
 func mcpRenderDeckSpecTool() mcp.Tool {
 	return withSpecOrDeckIDChoice(mcp.NewTool("render_deck_spec", withToolOptions([]mcp.ToolOption{
-		mcp.WithDescription(`Compile a DeckSpec and render it to a .pptx — the recommended one-call path for a NEW deck. Returns {success, pptx_path, deterministic_ready, publishable, blocking_reasons[], quality_summary, diagnostics[], waivers[], explanation_summary}. success/ok mean the artifact was WRITTEN; deterministic_ready means no blocking diagnostic (severity error, blocking:true) remains, and deterministic_blocking_reasons names each by code and path. publishable also needs an approved all-slide visual verdict and is false on a fresh render: render every slide with render_deck_thumbnails, inspect the images, then record the verdict with submit_visual_review. diagnostics are validate_deck_spec's findings for the same spec and template, at JSON Pointer paths; quality_summary is an input heuristic (0-100, basis="input"; not a visual verdict). Parse/template errors use a finding envelope; other failures use success=false. Check stored and revision before retrying edits. dry_run:true writes a separate preview PPTX without saving the spec.`),
+		mcp.WithDescription(`Compile a DeckSpec and render it to a .pptx — the recommended one-call path for a NEW deck. Returns {success, pptx_path, deterministic_ready, publishable, blocking_reasons[], quality_summary, diagnostics[], waivers[], explanation_summary, chart_exhibits[]}. Use chart_exhibits format and edit_data to decide whether each delivered exhibit supports PowerPoint Edit Data. success/ok mean the artifact was WRITTEN; deterministic_ready means no blocking diagnostic (severity error, blocking:true) remains, and deterministic_blocking_reasons names each by code and path. publishable also needs an approved all-slide visual verdict and is false on a fresh render: render every slide with render_deck_thumbnails, inspect the images, then record the verdict with submit_visual_review. diagnostics are validate_deck_spec's findings for the same spec and template, at JSON Pointer paths; quality_summary is an input heuristic (0-100, basis="input"; not a visual verdict). Parse/template errors use a finding envelope; other failures use success=false. Check stored and revision before retrying edits. dry_run:true writes a separate preview PPTX without saving the spec.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaRenderDeckSpec)),
 		deckSpecOrHandleArg("The DeckSpec to render: a JSON object ({meta:{…}, slides:[{kind, …}]}) or a YAML/JSON string. Resent with the same title, template and slide ids, it is the next revision of its deck_id."),
 	}, deckHandleToolParams("render_deck_spec"), []mcp.ToolOption{
@@ -2169,6 +2171,28 @@ func (mc *mcpConfig) commitSpecRender(ctx context.Context, res *renderDeckSpecRe
 	staged := run.Staged
 	commit.RenderedPptx = staged.destination
 	commit.renderKeys = renderedSlideKeys(staged.path)
+	// The staged bytes are exactly what publication renames into place. Inspect
+	// these bytes so another writer cannot replace the artifact underneath us.
+	if res.Explanation != nil {
+		chartSources := make(map[int]bool)
+		for _, slide := range res.Explanation.Slides {
+			chartSources[slide.Index] = slide.VisualFamily == semantic.FamilyChart ||
+				slide.Kind == semantic.KindBulletChart || slide.Kind == semantic.KindShareBars
+		}
+		chartPages := chartSources
+		if len(res.renderedSources) > 0 {
+			chartPages = make(map[int]bool)
+			for page, source := range res.renderedSources {
+				chartPages[page] = chartSources[source]
+			}
+		}
+		exhibits, err := render.ChartExhibits(staged.path, chartPages)
+		if err != nil {
+			res.Warnings = append(res.Warnings, "Chart exhibit evidence unavailable: "+err.Error())
+		} else {
+			res.ChartExhibits = exhibits
+		}
+	}
 	unlock, err := lockOutputPathContext(ctx, staged.destination)
 	if err != nil {
 		return deckOutcome{PublishError: err}
