@@ -381,11 +381,12 @@ type remedyTarget struct {
 	// choose says the finding lists the values to choose from.
 	choose bool
 
-	candidates [][]any
-	ops        []any
-	template   bool
-	verified   bool
-	note       string
+	candidates     [][]any
+	ops            []any
+	template       bool
+	verified       bool
+	note           string
+	questionAdvice string
 	// editorial marks ops that remove authored text. They clear the finding
 	// but are not a repair: they are described in the message, never offered
 	// as a patch or marked patch_verified (go-slide-creator-0njvv).
@@ -508,6 +509,11 @@ const droppedContentCode = patterns.ErrCodeContentDropped
 // any length is not a fix — so an optional second line is removed instead,
 // and any other field is left to the search for the smallest cut.
 func (rc *remedyContext) fieldOps(t *remedyTarget, path string, params map[string]any) []any {
+	if t.code == patterns.ErrCodeTitleTruncated {
+		if ops, applies := rc.sectionQuestionOps(t, path, params); applies {
+			return ops
+		}
+	}
 	ops := semanticPatchOps(rc.data, path, t.hintCode, params)
 	if !patchIsTemplate(ops) || (!cutSearchCodes[t.code] && t.code != droppedContentCode) {
 		return ops
@@ -928,7 +934,7 @@ func (t *remedyTarget) remedy(deckID string) (*diagnostics.RemediationAction, *p
 	var call *patterns.ToolCallSuggestion
 	action := ""
 	switch {
-	case len(t.executable()) > 0 && !t.template:
+	case len(t.executable()) > 0 && (!t.template || t.questionAdvice != ""):
 		action = diagnostics.ActionApplyPatch
 	case has("max_chars", "max_words"):
 		action = diagnostics.ActionShortenText
@@ -1022,7 +1028,7 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 			f.NextToolCall = kept[i]
 		}
 		f.PatchVerified = t.verified && !t.editorial
-		f.Message += t.verifiedNote()
+		f.Message += t.questionAdvice + t.verifiedNote()
 		if f.NextToolCall == nil && f.Remediation == nil && t.blocking && !rc.cli {
 			// Nothing else says what to do: the code's own page does.
 			f.NextToolCall = &patterns.ToolCallSuggestion{Tool: "describe_finding", ArgsTemplate: map[string]any{"code": f.Code}}
@@ -1077,7 +1083,7 @@ func (rc *remedyContext) remedyDiagnostics(ds []semanticDiagnostic) {
 		action, call := t.remedy(rc.deckID)
 		d.NextToolCall = call
 		d.patchVerified = t.verified && !t.editorial
-		d.Message += t.verifiedNote()
+		d.Message += t.questionAdvice + t.verifiedNote()
 		if d.RecommendedEdit != nil {
 			edit := *d.RecommendedEdit
 			edit.Params = nil
