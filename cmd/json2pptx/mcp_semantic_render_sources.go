@@ -123,6 +123,11 @@ func renderCompiledSpec(ctx context.Context, input *PresentationInput, cr *seman
 		cleanup()
 		runRes, cleanup, renderErr = RunPresentation(ctx, input, opts)
 	}
+	// A moved slide whose page raises a title, readability or sibling-size finding
+	// its own page did not goes back (go-slide-creator-qd93p).
+	if renderErr == nil && len(moved) > 0 {
+		runRes, cleanup, renderErr = revertMovesThatRenderWorse(ctx, input, opts, moved, runRes, cleanup)
+	}
 	// A moved slide whose figures now wrap ("9.5 / h") goes back too.
 	if renderErr == nil && len(moved) > 0 {
 		font := ""

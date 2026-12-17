@@ -63,6 +63,14 @@ var moveWorseCodes = map[string]bool{
 	// raises it turns one slide into two.
 	patterns.ErrCodeBodyTooLong:      true,
 	patterns.ErrCodeTextExceedsShape: true,
+	// Findings that say the page holds the slide's text less well than the canvas
+	// did: type that overflows or must shrink, a title the narrower box wraps or
+	// shrinks below its floor, and sibling boxes that no longer set alike
+	// (go-slide-creator-qd93p).
+	patterns.ErrCodeFitOverflow:          true,
+	patterns.ErrCodeSiblingSizeMismatch:  true,
+	patterns.ErrCodeTextBelowReadableMin: true,
+	patterns.ErrCodeTitleOverflow:        true,
 }
 
 // rendersWorse reports that slide i on layoutID raises a narrow-text or
@@ -106,19 +114,11 @@ func rendersWorse(input *PresentationInput, analysis *types.TemplateAnalysis, i 
 	return false
 }
 
-// titleKeepsFit reports that the slide's title, clean in the title box of the
-// canvas the slide sits on now, is clean in the title box of lm too. The title
-// budget shown for a content slide is the canvas's, so a page whose title box is
-// narrower or shorter (a corner block, a short title strip) takes the slide only
-// where it holds the title as the canvas does: no wrap the regime had to rescue,
-// no third line (fitfindings.TitleCleanInPlaceholder, the check the budget is
-// measured by). A title the canvas does not hold cleanly either is no reason to
-// stay: the page just must not draw it worse than the canvas.
-func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) bool {
-	text := slideTitleText(sl)
-	if text == "" {
-		return true
-	}
+// canvasLayoutOf is the layout a slide is drawn on before any move: the one it
+// names, else the template's synthesized plain canvas, else its Blank + Title
+// page (the canvas a pattern slide without a layout is drawn on). nil when the
+// template has none.
+func canvasLayoutOf(sl SlideInput, analysis *types.TemplateAnalysis) *types.LayoutMetadata {
 	here := sl.LayoutID
 	if here == "" {
 		for j := range analysis.Layouts {
@@ -131,15 +131,59 @@ func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.La
 	if id, ok := layout.ResolveCanonicalLayoutID(here, analysis.Layouts); ok {
 		here = id
 	}
-	var canvas *types.LayoutMetadata
 	for j := range analysis.Layouts {
-		if analysis.Layouts[j].ID == here {
-			canvas = &analysis.Layouts[j]
+		if here != "" && analysis.Layouts[j].ID == here {
+			return &analysis.Layouts[j]
 		}
 	}
+	if sl.LayoutID != "" {
+		return nil
+	}
+	for j := range analysis.Layouts {
+		if template.EffectiveCanonicalType(&analysis.Layouts[j]) == types.CanonicalLayoutBlankTitle {
+			return &analysis.Layouts[j]
+		}
+	}
+	return nil
+}
+
+// titleKeepsFit reports that the slide's title sits in the title box of lm as
+// well as in the canvas's. The title budget shown for a content slide is the
+// canvas's, so a page whose title box is narrower or shorter (a corner block, a
+// short title strip) takes the slide only where it holds the title as the canvas
+// does: no wrap the regime had to rescue, no third line
+// (fitfindings.TitleCleanInPlaceholder, the check the budget is measured by), no
+// overflow the canvas lacks, and no smaller type than the canvas sets it in or
+// than the 20pt title floor, whichever is lower (a title shrunk to 19pt reads as
+// TEXT_BELOW_READABLE_MIN). A title the canvas does not hold cleanly either is no
+// reason to stay: the page just must not draw it worse than the canvas
+// (go-slide-creator-qd93p).
+func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) bool {
+	text := slideTitleText(sl)
+	if text == "" {
+		return true
+	}
+	canvas := canvasLayoutOf(sl, analysis)
 	profile := chromeProfileOf(analysis)
 	landed, base := drawnTitlePlaceholder(profile, lm), drawnTitlePlaceholder(profile, canvas)
-	if landed == nil || base == nil || !fitfindings.TitleCleanInLayout(text, base, canvas) {
+	if landed == nil || base == nil {
+		return true
+	}
+	there := fitfindings.MeasureTitleInLayout(text, landed, lm)
+	here := fitfindings.MeasureTitleInLayout(text, base, canvas)
+	if !there.OK {
+		return true
+	}
+	if here.OK {
+		if there.Flagged() && !here.Flagged() {
+			return false
+		}
+		floor := min(here.RenderedSizeHPt(base.FontSize), generator.TitleWrapFloorHPt)
+		if there.RenderedSizeHPt(landed.FontSize) < floor {
+			return false
+		}
+	}
+	if !here.OK || !fitfindings.TitleCleanInLayout(text, base, canvas) {
 		return true
 	}
 	return fitfindings.TitleCleanInLayout(text, landed, lm)
