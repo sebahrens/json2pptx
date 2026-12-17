@@ -1461,6 +1461,7 @@ func describeJSONKind(v any) string {
 func validateChartSeriesAlignment(dataPath string, data map[string]any, chartType string, s *semDiags) {
 	nullGap := strings.TrimSuffix(chartType, "_chart") == "line"
 	categories := chartCategories(data)
+	validateScopedQuarterPlanAnnotations(dataPath, data, categories, s)
 	series, ok := data["series"].([]any)
 	if !ok {
 		return
