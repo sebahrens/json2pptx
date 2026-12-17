@@ -1,17 +1,22 @@
 package main
 
 import (
+	"cmp"
 	"context"
+	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/deckplan"
+	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/semantic"
 )
 
 // --- Tool definition ---
@@ -35,16 +40,16 @@ The plan's slides[] are advisory records, NOT SlideInput objects. For a raw deck
 			mcp.Description("Target audience (e.g., 'board of directors', 'investors'); influences pattern selection."),
 		),
 		mcp.WithArray("must_include",
-			mcp.Description("Pattern names that must appear in the plan (e.g., [\"bmc-canvas\", \"kpi-3up\"])."),
+			mcp.Description("Pattern names that must appear in the plan (e.g., [\"bmc-canvas\", \"kpi-3up\"]). A DeckSpec plan reports an error if its draft does not compile to every requested pattern."),
 		),
 		mcp.WithString("format",
 			mcp.Description("\"raw\" (default): pattern outline with raw SlideInput skeletons. \"deckspec\": a DeckSpec draft for validate_deck_spec / render_deck_spec: the slides the brief names, by kind and in brief order, then narrative slots drafted from the rest."),
 			mcp.Enum("raw", deckplan.FormatDeckSpec),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template name. Each planned slide then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}; a pattern the template cannot host is replaced."),
+			mcp.Description("Template name. Raw slides and DeckSpec slots carry template_support {status, reasons[], required_layout}. Raw planning replaces patterns the template cannot host. DeckSpec slots with unresolved visuals report unknown."),
 		),
-		mcp.WithString("template_path"),
+		mcp.WithString("template_path", mcp.Description("Private template path. Supplies the same planning support checks as template.")),
 		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 	)
 }
@@ -85,8 +90,8 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 	}
 
 	// Optional template context — when supplied, the plan becomes template-aware:
-	// every slide (and alternative) is annotated with template_support and any
-	// recommended pattern the template cannot host is swapped for a supported one.
+	// the DeckSpec slots and raw slides receive template_support. The raw
+	// planner can also substitute supported patterns in its outline.
 	analysis, cleanup, errResult := mc.resolveTemplateAnalysis(request, "plan_deck")
 	if errResult != nil {
 		return errResult, nil
@@ -104,9 +109,6 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 	}
 
 	if format == deckplan.FormatDeckSpec {
-		if analysis == nil {
-			templateName = ""
-		}
 		specPlan := deckplan.BuildDeckSpecPlan(deckplan.Params{
 			Brief:          brief,
 			SlideBudget:    slideBudget,
@@ -114,6 +116,9 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 			Audience:       audience,
 			TemplateName:   templateName,
 		})
+		if failure := checkDeckSpecPlan(request, specPlan, tc, reg, mustInclude); failure != nil {
+			return failure, nil
+		}
 		var kinds []plannedSlideName
 		for _, sl := range specPlan.Slots {
 			kinds = append(kinds, plannedSlideName{sl.SlideIndex, sl.Kind})
@@ -146,6 +151,103 @@ func (mc *mcpConfig) handlePlanDeck(ctx context.Context, request mcp.CallToolReq
 		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to marshal response: %v", err), nextCallRetry("plan_deck", "brief")), nil
 	}
 	return mcpResult, nil
+}
+
+// checkDeckSpecPlan applies pattern requirements and template annotations to
+// the same DeckSpec draft the caller will author.
+func checkDeckSpecPlan(request mcp.CallToolRequest, plan *deckplan.DeckSpecPlan, tc *generator.TemplateSupportContext, reg *patterns.Registry, mustInclude []string) *mcp.CallToolResult {
+	if tc == nil && len(mustInclude) == 0 {
+		return nil
+	}
+	draftJSON, err := json.Marshal(plan.DeckSpec)
+	if err != nil {
+		return mcpErrorWithNext("INTERNAL", fmt.Sprintf("failed to encode DeckSpec draft: %v", err), nextCallRetry("plan_deck", "brief"))
+	}
+	spec, _ := semantic.ParseJSON(draftJSON)
+	if len(mustInclude) > 0 {
+		if missing := missingMandatoryPatterns(spec, tc, reg, mustInclude); len(missing) > 0 {
+			next := nextCallRetryWith("plan_deck", "format", "raw", request.GetArguments())
+			return mcpStructuredError(diagnostics.CodeUnsupported, "must_include",
+				fmt.Sprintf("The DeckSpec draft could not honor must_include for %s within the %d-slide budget. Use format raw to plan by pattern, or refine the brief with enough content to draft the corresponding DeckSpec kinds.",
+					strings.Join(missing, ", "), plan.SlideBudget), nil, next)
+		}
+	}
+	if tc != nil {
+		annotateDeckSpecSlots(plan.Slots, spec, tc)
+	}
+	return nil
+}
+
+// missingMandatoryPatterns checks the compiled draft so an incomplete payload
+// or a compiler fallback cannot be mistaken for a requested pattern.
+func missingMandatoryPatterns(spec *semantic.DeckSpec, tc *generator.TemplateSupportContext, reg *patterns.Registry, requested []string) []string {
+	placed := make(map[string]bool)
+	if spec != nil {
+		input, _, err := semantic.Compile(spec, semantic.CompileOptions{Strict: semantic.StrictnessOff})
+		if err == nil {
+			for _, slide := range input.Slides {
+				if slide.Pattern != nil {
+					name := slide.Pattern.Name
+					placed[name] = tc == nil || tc.Support(patterns.VisualCategoryPattern, name, nil).Status != patterns.TemplateSupportUnsupported
+				}
+			}
+		}
+	}
+	var missing []string
+	for _, name := range requested {
+		pattern, ok := reg.Get(name)
+		if (!ok || !placed[pattern.Name()]) && !slices.Contains(missing, name) {
+			missing = append(missing, name)
+		}
+	}
+	return missing
+}
+
+// annotateDeckSpecSlots checks each authored slide independently so a missing
+// field on one slot does not obscure template support for the others.
+func annotateDeckSpecSlots(slots []deckplan.DeckSpecSlot, spec *semantic.DeckSpec, tc *generator.TemplateSupportContext) {
+	sources := make(map[string]semantic.SlideSpec)
+	for _, source := range semantic.ExpandedSlideSources(spec) {
+		sources[source.SourcePath] = source.Slide
+	}
+	for i := range slots {
+		slot := &slots[i]
+		slot.TemplateSupport = &patterns.TemplateSupport{
+			Status: "unknown", Reasons: []string{"Fill the draft's fields to resolve the slide's composition and template requirements."},
+		}
+		slide, ok := sources[slot.Path]
+		if !ok {
+			continue
+		}
+		input, _, err := semantic.Compile(&semantic.DeckSpec{Meta: spec.Meta, Slides: []semantic.SlideSpec{slide}}, semantic.CompileOptions{Strict: semantic.StrictnessOff})
+		if err != nil || len(input.Slides) != 1 {
+			continue
+		}
+		if support := compiledSlotTemplateSupport(tc, input.Slides[0]); support != nil {
+			slot.TemplateSupport = support
+		}
+	}
+}
+
+func compiledSlotTemplateSupport(tc *generator.TemplateSupportContext, slide SlideInput) *patterns.TemplateSupport {
+	switch {
+	case slide.Pattern != nil:
+		return tc.Support(patterns.VisualCategoryPattern, slide.Pattern.Name, nil)
+	case slide.Compose != nil:
+		return tc.Support(patterns.VisualCategoryCompose, "", nil)
+	case slide.ShapeGrid != nil:
+		return tc.Support(patterns.VisualCategoryShapeGrid, "", nil)
+	}
+	switch layout := cmp.Or(slide.LayoutID, slide.SlideType); layout {
+	case "title", "section", "closing", "content", "two-column", "image", "blank":
+		return tc.Support(patterns.VisualCategoryPlaceholder, layout, nil)
+	case "chart":
+		return tc.Support(patterns.VisualCategoryChart, "", nil)
+	case "diagram":
+		return tc.Support(patterns.VisualCategoryDiagram, "", nil)
+	default:
+		return nil
+	}
 }
 
 // planDeckSlideBudget reads slide_budget: the default 10 when absent, else a

@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -342,8 +343,9 @@ const maxDeckFindHits = 100
 // findSkipKeys are fields find and replace leave alone: they select a kind,
 // template or composition, and rewriting one as text would break the spec.
 var findSkipKeys = map[string]bool{
-	"id": true, "kind": true, "type": true, "pattern": true, "layout": true,
-	"template": true, "archetype": true,
+	"id": true, "kind": true, "type": true, "layout": true,
+	"template": true, "archetype": true, "layout_id": true, "slide_type": true,
+	"placeholder_id": true, "direction": true,
 }
 
 // deckSlidePointers maps each authored slide's JSON Pointer to the slide.
@@ -432,7 +434,17 @@ func (f *specFinder) walk(node any, pointer string, set func(any)) {
 		}
 		sort.Strings(keys)
 		for _, key := range keys {
-			f.walk(v[key], pointer+"/"+escapePointerSegment(key), func(nv any) { v[key] = nv })
+			path := pointer + "/" + escapePointerSegment(key)
+			if key == "pattern" {
+				// Semantic pattern strings are selectors. Raw PatternInput
+				// objects carry authored content in values, separate from
+				// their name, settings and geometry.
+				if pattern, ok := v[key].(map[string]any); ok {
+					f.walk(pattern["values"], path+"/values", func(nv any) { pattern["values"] = nv })
+				}
+				continue
+			}
+			f.walk(v[key], path, func(nv any) { v[key] = nv })
 		}
 	case []any:
 		for i := range v {
@@ -544,18 +556,37 @@ func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 
 func numberBoundary(hay, needle string, start, end int) bool {
 	if isDigit(needle[0]) && start > 0 {
-		prev := hay[start-1]
-		if isDigit(prev) || (prev == '.' && start > 1 && isDigit(hay[start-2])) {
+		prev, width := utf8.DecodeLastRuneInString(hay[:start])
+		if isDigit(hay[start-1]) || joinsDigits(hay, prev, start-width, start) {
 			return false
 		}
 	}
 	if isDigit(needle[len(needle)-1]) && end < len(hay) {
-		next := hay[end]
-		if isDigit(next) || (next == '.' && end+1 < len(hay) && isDigit(hay[end+1])) {
+		next, width := utf8.DecodeRuneInString(hay[end:])
+		if isDigit(hay[end]) || joinsDigits(hay, next, end, end+width) {
 			return false
 		}
 	}
 	return true
+}
+
+// joinsDigits recognizes separators internal to a number. Commas and dots
+// between digits can be decimal or grouping marks. Spaced lists are distinct
+// because the separator must touch both digits. A space alone groups digits
+// only before a three-digit group.
+func joinsDigits(s string, sep rune, left, right int) bool {
+	if left == 0 || right == len(s) || !isDigit(s[left-1]) || !isDigit(s[right]) {
+		return false
+	}
+	switch sep {
+	case '.', ',', '\'', '’':
+		return true
+	case ' ', '\u00a0', '\u2009', '\u202f':
+		return right+2 < len(s) && isDigit(s[right+1]) && isDigit(s[right+2]) &&
+			(right+3 == len(s) || !isDigit(s[right+3]))
+	default:
+		return false
+	}
 }
 
 func replaceSpans(text string, spans []int, width int, replacement string) string {
