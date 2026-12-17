@@ -87,10 +87,11 @@ type slideState struct {
 	Title  string
 	Visual string // digest of everything that renders
 	Notes  string // digest of the speaker notes
-	// Rendered is the slide's render.VisibleSlideKeys digest in the PPTX the
-	// revision was last rendered to: the slide part and everything it renders
-	// with, which is also the identity of its thumbnail. Empty when the
-	// revision was not rendered (go-slide-creator-o477e).
+	// SourceID is the authored id of a continuation's first page.
+	SourceID string
+	// Rendered is the slide's digest from render.VisibleSlideKeys, covering
+	// the slide part and everything it renders with. It is empty when the
+	// revision was not rendered.
 	Rendered string
 }
 
@@ -420,7 +421,8 @@ func classifySlideChanges(before, after *deckState, movedHint map[string]bool) [
 // were rendered, a slide whose rendered parts are identical looks the same,
 // whatever the spec says changed.
 func survivingSlideChange(before, after slideState, restyled, inOrder, shifted bool) string {
-	sameRender := before.Rendered != "" && before.Rendered == after.Rendered
+	bothRendered := before.Rendered != "" && after.Rendered != ""
+	sameRender := bothRendered && before.Rendered == after.Rendered
 	switch {
 	case before.Visual != after.Visual && !sameRender:
 		return slideChangeEdited
@@ -431,6 +433,10 @@ func survivingSlideChange(before, after slideState, restyled, inOrder, shifted b
 		return slideChangeSameLook
 	case restyled && !sameRender:
 		return slideChangeRestyled
+	case bothRendered && !sameRender && inOrder && !shifted:
+		// A slide can look different with the same spec when a linked
+		// asset changes. A reorder may also change generated page chrome.
+		return slideChangeEdited
 	case !inOrder:
 		return slideChangeMoved
 	case before.Notes != after.Notes:
@@ -453,7 +459,7 @@ func slidesInOrder(before, after *deckState, was map[string]int, movedHint map[s
 			continue
 		}
 		common = append(common, j)
-		if movedHint[s.ID] {
+		if movedHint[cmp.Or(s.SourceID, s.ID)] {
 			hinted[j] = true
 		} else {
 			unhinted = append(unhinted, j)
@@ -557,10 +563,9 @@ func (h *deckHandle) inherit(old *deckHandle, tool, note string, now time.Time) 
 		// revision looking as it was last rendered.
 		h.State.setRenderKeys(old.State.renderKeys())
 	}
-	h.pendingRenderKeys = nil
 	evaluated := cmp.Or(h.storeEvaluated, h.templateIdentity())
 	h.storeEvaluated = ""
-	if old != nil && string(old.Spec) == string(h.Spec) && !h.templateContentChanged(old) {
+	if old != nil && string(old.Spec) == string(h.Spec) && !h.bindingChanged(old) {
 		h.reevaluatedOn(evaluated, h.binding())
 		h.applyPendingRender()
 		return
@@ -592,9 +597,13 @@ func (h *deckHandle) inherit(old *deckHandle, tool, note string, now time.Time) 
 	h.applyPendingRender()
 }
 
-// templateContentChanged preserves the earlier revision when the same bound
-// template has changed on disk. First-time binding still enriches the revision.
-func (h *deckHandle) templateContentChanged(old *deckHandle) bool {
+// bindingChanged preserves the earlier revision when relative assets resolve
+// against a different root or a bound template changes on disk. First-time
+// binding still enriches the revision.
+func (h *deckHandle) bindingChanged(old *deckHandle) bool {
+	if old.BaseDir != "" && h.BaseDir != "" && old.BaseDir != h.BaseDir {
+		return true
+	}
 	return old.TemplateHash != "" && h.TemplateHash != "" &&
 		old.TemplateHash != h.TemplateHash && old.binding().sameBinding(h.binding())
 }
@@ -632,8 +641,41 @@ func (h *deckHandle) applyPendingRender() {
 	if h.pendingRenderPptx == "" {
 		return
 	}
-	h.Rendered, h.RenderedPptx = h.State.renderedOn(h.pendingRenderIdentity), h.pendingRenderPptx
+	h.Rendered = h.State.physical(h.pendingRenderSources, h.pendingRenderKeys).renderedOn(h.pendingRenderIdentity)
+	h.RenderedPptx = h.pendingRenderPptx
 	h.pendingRenderPptx, h.pendingRenderIdentity = "", ""
+	h.pendingRenderSources, h.pendingRenderKeys = nil, nil
+}
+
+// physical expands the logical deck into the order and identities in the
+// rendered artifact. Tilde separates page numbers from authored ids, whose
+// grammar excludes it.
+func (s *deckState) physical(sources []int, keys []string) *deckState {
+	if s == nil || sources == nil {
+		return s
+	}
+	out := *s
+	out.Slides = make([]slideState, 0, len(sources))
+	pages := make(map[int]int, len(s.Slides))
+	for i, source := range sources {
+		if source < 0 || source >= len(s.Slides) {
+			return nil
+		}
+		slide := s.Slides[source]
+		slide.Rendered = ""
+		if i < len(keys) {
+			slide.Rendered = keys[i]
+		}
+		pages[source]++
+		if page := pages[source]; page > 1 {
+			suffix := "~" + strconv.Itoa(page)
+			slide.SourceID = slide.ID
+			slide.Key += suffix
+			slide.ID = slide.Key
+		}
+		out.Slides = append(out.Slides, slide)
+	}
+	return &out
 }
 
 // renderedSlideKeys returns the rendered identity of each slide of a PPTX, or

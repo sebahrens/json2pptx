@@ -525,6 +525,9 @@ type semanticRenderResult struct {
 	// pattern draws it and why no layout does (go-slide-creator-esqnl).
 	Layouts []string `json:"layouts,omitempty"`
 	Error   string   `json:"error,omitempty"`
+
+	// renderedSources maps physical pages to the compiled DeckSpec slide stream.
+	renderedSources []int
 }
 
 // semanticDiagnostic is one compact finding in a render result. SemanticPath
@@ -863,7 +866,15 @@ func writeAuthoringSidecar(res *semanticRenderResult, spec *semantic.DeckSpec, s
 	diagnosticJSON, _ := json.Marshal(res.Diagnostics)
 	format := strings.TrimPrefix(strings.ToLower(filepath.Ext(specPath)), ".")
 	manifest := pipeline.NewAuthoringManifest(source, format, rr.TemplatePath, rr.TemplateHash, compiledJSON, rr.OutputPath, res.ContentHash, cr.SourceMap, slidePayloads, diagnosticJSON)
-	refs := assignedSlideRefs(specPath, source)
+	refs := assignedSlideState(specPath, source).physical(res.renderedSources, nil).refs()
+	if len(res.renderedSources) == len(refs) {
+		for i := range manifest.Slides {
+			manifest.Slides[i].GeneratedSlides = nil
+		}
+		for page, index := range res.renderedSources {
+			manifest.Slides[index].GeneratedSlides = append(manifest.Slides[index].GeneratedSlides, page)
+		}
+	}
 	manifest.SlideIDs = make([]string, len(refs))
 	for i, r := range refs {
 		manifest.SlideIDs[i] = r.ID
@@ -878,17 +889,17 @@ func writeAuthoringSidecar(res *semanticRenderResult, spec *semantic.DeckSpec, s
 	return nil
 }
 
-// assignedSlideRefs is the table of contents of a spec rendered from the
+// assignedSlideState is the logical slide stream of a spec rendered from the
 // command line, with the ids MCP render_deck_spec gives the same spec on its
 // first store: an authored id is kept and every other authored slide takes
 // the next free s<N> (withSlideIDs from a fresh counter), so render-slide
 // --slide-id and render-thumbnails --slides work for a deck whose author wrote
 // no ids (go-slide-creator-cmwmg).
 // The spec file itself is not rewritten; the ids are recorded in the sidecar.
-func assignedSlideRefs(specPath string, source []byte) []slideRef {
+func assignedSlideState(specPath string, source []byte) *deckState {
 	canonical, name := canonicalSpec(specPath, source)
 	withIDs, _ := withSlideIDs(canonical, 0)
-	return specDeckState(name, withIDs, "").refs()
+	return specDeckState(name, withIDs, "")
 }
 
 // authoringManifestSuffix is appended to a deck's path to name its authoring
@@ -979,6 +990,14 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	}
 	// A table that continued on a slide of its own: findings were measured on
 	// the deck as rendered; the DeckSpec knows the slides the author wrote.
+	var renderedSources []int
+	if len(rr.generatedInputIndexes) > 0 {
+		authored, _ := authoredSlideIndexes(input)
+		renderedSources = make([]int, len(rr.generatedInputIndexes))
+		for page, inputIndex := range rr.generatedInputIndexes {
+			renderedSources[page] = authored[inputIndex]
+		}
+	}
 	continued := continuationWarnings(input)
 	if len(continued) > 0 && input.ViewingMode != "read" {
 		// The spill is the point where read mode is worth knowing about (go-slide-creator-eclv2).
@@ -1020,15 +1039,16 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	}
 
 	res := semanticRenderResult{
-		OK:         true,
-		OutputPath: rr.OutputPath,
-		Overwrote:  rr.Overwrote,
-		Template:   input.Template,
-		DurationMs: time.Since(start).Milliseconds(),
-		Warnings:   warnings,
-		Quality:    semanticQualityScorePtr(input, gateFit, warnings, rr.TemplateLayouts),
-		Waivers:    policy.recorded(),
-		Layouts:    cr.LayoutHostLines(),
+		OK:              true,
+		OutputPath:      rr.OutputPath,
+		Overwrote:       rr.Overwrote,
+		Template:        input.Template,
+		DurationMs:      time.Since(start).Milliseconds(),
+		Warnings:        warnings,
+		Quality:         semanticQualityScorePtr(input, gateFit, warnings, rr.TemplateLayouts),
+		Waivers:         policy.recorded(),
+		Layouts:         cr.LayoutHostLines(),
+		renderedSources: renderedSources,
 	}
 	// A gate criterion no single finding accounts for is reported as one
 	// deck-level error, so the gate never fails without a finding to name.

@@ -37,9 +37,10 @@ const (
 var generationRuns atomic.Int64
 
 type validatedRun struct {
-	key    string
-	result []byte // JSON of the semanticRenderResult: a render gets its own copy
-	pptx   []byte
+	key             string
+	result          []byte // JSON of the semanticRenderResult: a render gets its own copy
+	pptx            []byte
+	renderedSources []int
 	// base is the fingerprint of the same generation with every speaker note
 	// blanked, and notes the notes it carried, per slide: a revision that
 	// changes only notes patches the kept deck instead of generating it again.
@@ -213,7 +214,7 @@ func (mc *mcpConfig) prepareValidatedRun(fp runFingerprint, res semanticRenderRe
 	if err != nil {
 		return nil
 	}
-	return &validatedRun{key: fp.key, result: body, pptx: pptx, base: fp.base, notes: fp.notes}
+	return &validatedRun{key: fp.key, result: body, pptx: pptx, renderedSources: res.renderedSources, base: fp.base, notes: fp.notes}
 }
 
 // promoteValidatedRun answers a render from the deck validate already
@@ -225,6 +226,7 @@ func (mc *mcpConfig) promoteValidatedRun(ctx context.Context, key, outputPath st
 	if e == nil || json.Unmarshal(e.result, &res) != nil {
 		return res, false, nil
 	}
+	res.renderedSources = e.renderedSources
 	return writePromotedDeck(ctx, res, e.pptx, outputPath, start)
 }
 
@@ -264,6 +266,7 @@ func (mc *mcpConfig) patchKeptNotes(ctx context.Context, fp runFingerprint, outp
 	if e == nil || len(e.notes) != len(fp.notes) || json.Unmarshal(e.result, &res) != nil || res.SlideCount != len(fp.notes) {
 		return res, false, nil
 	}
+	res.renderedSources = e.renderedSources
 	changed := map[int]string{}
 	for i, text := range fp.notes {
 		if text == e.notes[i] {

@@ -1056,7 +1056,8 @@ type renderDeckSpecResponse struct {
 	// Slides is the deck's table of contents: id, index and slide_number per
 	// slide (go-slide-creator-1w3uo). A compact patch response leaves it out;
 	// slide_changes already names every slide whose index moved.
-	Slides []slideRef `json:"slides,omitempty"`
+	Slides          []slideRef `json:"slides,omitempty"`
+	renderedSources []int
 
 	// compact selects the patch-render encoding of the two summaries; see
 	// MarshalJSON.
@@ -1093,6 +1094,7 @@ func semanticRenderToMCP(r semanticRenderResult, explanation *semantic.DeckExpla
 		DeterministicBlockingReasons: r.DeterministicBlockingReasons,
 		Template:                     r.Template,
 		SlideCount:                   r.SlideCount,
+		renderedSources:              r.renderedSources,
 		ContentHash:                  r.ContentHash,
 		DurationMs:                   r.DurationMs,
 		Quality:                      r.Quality,
@@ -2078,10 +2080,11 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	// when its render is refused, so it can be patched into shape.
 	commit := deckCommit{
 		Tool: "render_deck_spec", Src: src, Spec: src.Data, Filename: src.Filename, Template: f.Template,
-		Store:          !src.DryRun && (res.OK || (!src.mutated() && !renderRebindsAssetRoot(src, f.Template))),
-		AgainstRender:  true,
-		RenderIdentity: f.RenderIdentity,
-		Evaluated:      f.Evaluated,
+		Store:           !src.DryRun && (res.OK || (!src.mutated() && !renderRebindsAssetRoot(src, f.Template))),
+		renderedSources: res.renderedSources,
+		AgainstRender:   true,
+		RenderIdentity:  f.RenderIdentity,
+		Evaluated:       f.Evaluated,
 	}
 	outcome := mc.commitSpecRender(ctx, &res, commit, f.Run)
 	if outcome.PublishError != nil {
@@ -2093,6 +2096,9 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	res.DeckID, res.Stored, res.Revision = outcome.DeckID, outcome.Stored, outcome.Revision
 	res.ChangedSlides, res.SlideChanges = outcome.Changed, outcome.Changes
 	res.Slides = outcome.State.refs()
+	if res.OK {
+		res.Slides = outcome.RenderedState.refs()
+	}
 	res.Diagnostics = collapseDiagnostics(res.Diagnostics)
 	if res.OK && !src.DryRun {
 		// Image tools resolve slide IDs against the bytes we published.
@@ -2198,6 +2204,9 @@ func narrowThumbnailCall(ctx context.Context, res *renderDeckSpecResponse, rende
 func compactRenderResponse(res *renderDeckSpecResponse) {
 	visual := make(map[int]bool, len(res.ChangedSlides))
 	for _, i := range res.ChangedSlides {
+		if i >= 0 && i < len(res.renderedSources) {
+			i = res.renderedSources[i]
+		}
 		visual[i] = true
 	}
 	res.Slides = nil

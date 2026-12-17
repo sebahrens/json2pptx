@@ -46,8 +46,9 @@ type AuthoringManifest struct {
 	Slides         []LogicalSlide  `json:"slides"`
 	// SlideIDs is the stable DeckSpec id of each rendered slide, index for
 	// index: the author's id, or the "s<N>" the renderer assigned to a slide
-	// without one; "" for a generated slide (agenda, section divider). The
-	// image commands resolve --slide-id / --slides against it.
+	// without one. Continuations append "~<page>" to the source slide's id;
+	// generated slides such as agendas and section dividers have no authored
+	// id. The image commands resolve --slide-id / --slides against this list.
 	SlideIDs       []string                        `json:"slide_ids,omitempty"`
 	SourceMap      map[string]semantic.SourceEntry `json:"source_map"`
 	Diagnostics    json.RawMessage                 `json:"diagnostics,omitempty"`
