@@ -28,7 +28,7 @@ type TitleMeasurement struct {
 	// Overflow: the title cannot fit even at the minimum autofit size.
 	Overflow bool
 	// SideTitle marks a title standing in a side rail column, where wrapping onto
-	// several lines is the layout's norm: only an overflow is reported for it.
+	// several lines is the layout's norm.
 	SideTitle bool
 	// Refuse marks a section title that cannot fit at the 28pt floor.
 	Refuse bool
@@ -110,6 +110,12 @@ func measureContentTitle(in generator.TitleFitInput, ph *types.PlaceholderInfo, 
 	return m
 }
 
+// FragmentedRail distinguishes a headline broken into near-single-word lines
+// from a short, deliberate stack.
+func (m TitleMeasurement) FragmentedRail() bool {
+	return m.OK && m.SideTitle && !m.Overflow && m.Lines >= 5 && 2*len(strings.Fields(m.input.Title)) <= 3*m.Lines
+}
+
 // AuthoredTitlePlaceholder returns the title style generation will measure:
 // an explicit content font_size replaces the inherited template size, while
 // every other inherited property and the original template metadata survive.
@@ -134,15 +140,8 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 // measured against that room (generator.SideTitleRoomEMU), as generation fits
 // it; every other title keeps the default room (go-slide-creator-40rym).
 func MeasureTitleInLayout(text string, ph *types.PlaceholderInfo, l *types.LayoutMetadata, sectionTitle ...bool) TitleMeasurement {
-	room := generator.DefaultTitleGrowRoomEMU()
-	side := false
-	if ph != nil && l != nil {
-		if r, ok := generator.SideTitleRoomEMU(l, ph.Bounds); ok {
-			room, side = r, true
-		}
-	}
-	m := MeasureTitleWithRoom(text, ph, room, len(sectionTitle) > 0 && sectionTitle[0])
-	m.SideTitle = side
+	m := MeasureTitleWithRoom(text, ph, titleGrowRoomInLayout(l, ph), len(sectionTitle) > 0 && sectionTitle[0])
+	m.SideTitle = generator.IsSideTitle(l)
 	return m
 }
 
@@ -444,9 +443,18 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 			return f
 		}
 	}
-	// The wrap notice is for a band title that wraps; a rail title wraps by
-	// design and only an overflow is reported for it.
 	if generator.IsSideTitle(layout) {
+		if m.FragmentedRail() && SlideQualifiesForDuplicateTitleCheck(*slide) {
+			words := len(strings.Fields(title))
+			return &patterns.FitFinding{
+				ValidationError: patterns.ValidationError{
+					Pattern: "placeholder", Code: patterns.ErrCodeTitleFragmented, Path: path,
+					Message: fmt.Sprintf("The %d-word headline wraps into %d lines in this title rail. Use a wider native layout that holds the same body and source, then inspect its thumbnail.", words, m.Lines),
+					Fix:     &patterns.FixSuggestion{Kind: "review_layout", Params: map[string]any{"rendered_lines": m.Lines, "words": words, "layout_id": layout.ID}},
+				},
+				Action: "review",
+			}
+		}
 		return nil
 	}
 	// Informational wrap notice: emitted once the slide's layout is known

@@ -70,7 +70,7 @@ func registerMCPTools(s *server.MCPServer, mc *mcpConfig) {
 	// Semantic compiler tools (compact DeckSpec authoring) — recommended default
 	// path for new decks; the raw tools above remain available.
 	addTool(s, mcpValidateDeckSpecTool(), mc.handleValidateDeckSpec)
-	addTool(s, mcpCompileDeckSpecTool(), handleCompileDeckSpec)
+	addTool(s, mcpCompileDeckSpecTool(), mc.handleCompileDeckSpec)
 	addTool(s, mcpRenderDeckSpecTool(), mc.handleRenderDeckSpec)
 	addTool(s, mcpExplainDeckSpecTool(), mc.handleExplainDeckSpec)
 	addTool(s, mcpListDeckArchetypesTool(), handleListDeckArchetypes)

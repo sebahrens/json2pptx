@@ -9,6 +9,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/templates"
 )
 
@@ -40,6 +41,10 @@ func bindSemanticKindLayoutsMoved(input *PresentationInput, cr *semantic.Compile
 		}
 		return nil
 	}
+	return bindSemanticAnalyzedLayouts(input, cr, analysis, path)
+}
+
+func bindSemanticAnalyzedLayouts(input *PresentationInput, cr *semantic.CompileResult, analysis *types.TemplateAnalysis, path string) map[int]string {
 	semantic.BindLayoutPages(cr, input, analysis, generator.ReportedMaxChars)
 	semantic.ApplyStoredLayoutMap(cr, path)
 	catalog := semantic.ApplyLayoutMap(cr, semantic.KindLayoutCatalogFor(analysis), analysis)
@@ -60,6 +65,9 @@ func bindSemanticKindLayoutsMoved(input *PresentationInput, cr *semantic.Compile
 	semantic.UnifyDeckGround(cr, input, analysis)
 	semantic.BindDarkStatements(cr, input, analysis)
 	semantic.BindCoverVariants(cr, input, analysis)
+	// A bound slide replaces the drawn one applyDefaults already filled.
+	applyDeckSourceDefault(input)
+	fitRailHeadlines(input, cr, analysis, moved)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	semantic.NoteRoleLayouts(cr, input, analysis)
 	semantic.NoteLayoutHosts(cr, input, analysis)
@@ -69,10 +77,6 @@ func bindSemanticKindLayoutsMoved(input *PresentationInput, cr *semantic.Compile
 	if !isShippedTemplateFile(path) {
 		semantic.NoteNarrowLayoutBreadth(cr, input, analysis)
 	}
-	// A bound slide replaces the drawn one applyDefaults already filled, so
-	// the deck-level source default is applied to it here: a native table or
-	// chart cites meta.source like the drawn exhibit it stands in for.
-	applyDeckSourceDefault(input)
 	return moved
 }
 

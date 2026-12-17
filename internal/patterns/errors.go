@@ -109,7 +109,8 @@ const (
 	// ErrCodeTitleTooLong flags a content-slide title that renders on more than
 	// two lines at the size generation writes (go-slide-creator-d830i).
 	// Advisory; the measured TITLE_OVERFLOW / title_wraps codes own fit.
-	ErrCodeTitleTooLong = "TITLE_TOO_LONG"
+	ErrCodeTitleTooLong    = "TITLE_TOO_LONG"
+	ErrCodeTitleFragmented = "TITLE_FRAGMENTED"
 	// ErrCodeLowContrastHighlight reports a pattern highlight the author chose
 	// that does not read as a highlight against the structure it sits in
 	// (go-slide-creator-ah5s).
@@ -379,6 +380,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeTitleNotAction, "content slide title names a topic instead of stating a point"},
 	{ErrCodeDataWithoutSource, "slide shows data but cites no source"},
 	{ErrCodeTitleTooLong, "content slide title renders on more than two lines"},
+	{ErrCodeTitleFragmented, "rail headline wraps into fragments"},
 	{ErrCodeContentDropped, "author-provided content was dropped without being placed"},
 	{ErrCodeChartValueCoerced, "non-numeric chart value coerced to zero"},
 	{ErrCodeChartShapeInferred, "chart data shape inferred from flat input"},

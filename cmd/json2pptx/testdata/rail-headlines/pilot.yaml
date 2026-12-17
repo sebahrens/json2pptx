@@ -1,0 +1,15 @@
+meta:
+  title: Pilot readout
+  template: studio-rail
+slides:
+  - kind: kpi_snapshot
+    id: pilot-kpis
+    title: The pilot cut cycle time by three days
+    metrics:
+      - value: 10 days
+        label: Before pilot
+      - value: 7 days
+        label: During pilot
+      - value: 30%
+        label: Reduction
+    source: Pilot operations log

@@ -14,6 +14,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -852,7 +853,7 @@ type compileDeckSpecResponse struct {
 
 func mcpCompileDeckSpecTool() mcp.Tool {
 	return mcp.NewTool("compile_deck_spec",
-		mcp.WithDescription(`Compile a semantic DeckSpec into raw PresentationInput. Returns {ok, slide_count, template, diagnostics[]} without the full deck by default; include_compiled_json=true adds compiled_json for validate_input or generate_presentation. Parse errors use a finding envelope; unknown kinds include available kinds and a discovery call. Other blocking failures return ok=false with diagnostics. Mirrors the `+"`json2pptx semantic compile`"+` CLI.`),
+		mcp.WithDescription(`Compile a semantic DeckSpec into raw PresentationInput. Returns {ok, slide_count, template, diagnostics[]} without the full deck by default; include_compiled_json=true adds compiled_json for validate_input or generate_presentation. Parse errors use a finding envelope; unknown kinds include available kinds and a discovery call. Other blocking failures return ok=false with diagnostics. Specs that name layouts are bound to the selected template before raw export.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaCompileDeckSpec)),
 		deckSpecArg("The semantic DeckSpec to compile, as a JSON object ({meta:{…}, slides:[{kind, …}]}). A raw YAML/JSON string is also accepted."),
 		mcp.WithString("strict",
@@ -868,7 +869,7 @@ func mcpCompileDeckSpecTool() mcp.Tool {
 	)
 }
 
-func handleCompileDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+func (mc *mcpConfig) handleCompileDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	data, filename, errRes := semanticSpecBytes("compile_deck_spec", request)
 	if errRes != nil {
 		return errRes, nil
@@ -919,6 +920,14 @@ func handleCompileDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*m
 		return semanticSuccessOrInternal(ctx, "compile_deck_spec", res)
 	}
 
+	if hasTemplateLayoutChoice(result.IR) {
+		if err := mc.bindCompileDeckLayouts(input, result); err != nil {
+			d := semanticTemplateDiagnostic(input.Template, mc.templatesDir, templateResolutionCode(err), err)
+			d.Message += ". Select the template by name, or use render_deck_spec with template_path for a local template."
+			result.Diagnostics = append(result.Diagnostics, *d)
+		}
+	}
+
 	// Constrained mode is enforced here too: the raw_json2pptx escape hatch
 	// carries an author's slide payload straight through, so the same
 	// shape_grid must get the same verdict whichever path compiled it
@@ -955,6 +964,39 @@ func handleCompileDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*m
 		res.CompiledJSON = raw
 	}
 	return semanticSuccessOrInternal(ctx, "compile_deck_spec", res)
+}
+
+func hasTemplateLayoutChoice(ir *semantic.DeckIR) bool {
+	if len(ir.LayoutMap) > 0 {
+		return true
+	}
+	for _, slide := range ir.Slides {
+		name, _ := slide.Body["layout"].(string)
+		name = strings.TrimSpace(name)
+		if name != "" && !layout.IsCanonicalName(strings.ToLower(name)) {
+			return true
+		}
+	}
+	return false
+}
+
+// bindCompileDeckLayouts applies the same template binding as rendering when
+// the author names a layout. A missing template is reported before exporting
+// raw JSON, which otherwise cannot carry an unresolved semantic layout name.
+func (mc *mcpConfig) bindCompileDeckLayouts(input *PresentationInput, result *semantic.CompileResult) error {
+	path, cleanup, err := resolveTemplatePath(input.Template, mc.templatesDir)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	analysis, err := analyzeAndInstallFonts(path, mc.cache)
+	if err != nil {
+		return err
+	}
+	applyDefaults(input)
+	resolveInputNamedSettingsForDir(mc.templatesDir, input)
+	bindSemanticAnalyzedLayouts(input, result, analysis, path)
+	return nil
 }
 
 // --- render_deck_spec -------------------------------------------------------

@@ -451,6 +451,12 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 		// replacement itself, which the validation run then checks
 		// (go-slide-creator-0m6gf).
 		add(rc.nameReplacement(t))
+	case t.code == patterns.ErrCodeTitleFragmented:
+		if id, _ := t.raw["suggested_layout_id"].(string); id != "" && rc.run != nil {
+			if pointer, _, ok := rc.nodeAt(t.path); ok {
+				add([]any{map[string]any{"op": "add", "path": siblingPointer(pointer, "layout"), "value": id}})
+			}
+		}
 	case t.code == "SEMANTIC_DENSITY":
 		add(rc.tableSplitOps(t.path))
 	case len(t.members) > 1:

@@ -318,6 +318,10 @@ func TestSemanticMCP_MissingTemplateHasAvailableNamesAndSuggestion(t *testing.T)
 
 // TestSemanticMCP_CompileDeckSpec verifies compact-by-default output and the
 // include_compiled_json escape hatch.
+func handleCompileDeckSpec(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+	return (&mcpConfig{}).handleCompileDeckSpec(ctx, request)
+}
+
 func TestSemanticMCP_CompileDeckSpec(t *testing.T) {
 	ctx := context.Background()
 

@@ -1,0 +1,12 @@
+meta:
+  title: Pilot expansion
+  template: studio-rail
+slides:
+  - kind: next_steps
+    title: Approve the pilot expansion
+    decisions:
+      - Approve expansion to two sites
+    actions:
+      - action: Run the next pilot
+        owner: Jordan Lee
+        date: 15 March
