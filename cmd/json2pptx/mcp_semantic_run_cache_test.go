@@ -107,7 +107,7 @@ func TestValidatedRunFingerprintTracksTemplateAndAssetBytes(t *testing.T) {
 	}
 	mc := newTestMC(t)
 	mc.validatedRuns = newValidatedRunStore()
-	input := &PresentationInput{Template: "x", Slides: []SlideInput{{LayoutID: "pic.png"}}}
+	input := &PresentationInput{Template: "x", Slides: []SlideInput{{Content: []ContentInput{{Type: "image", ImageValue: &ImageInput{Path: "pic.png"}}}}}}
 	opts := specRunOptions{OutputValidation: "strict"}
 	fp := func() string { return mc.validatedRunFingerprint(input, nil, tplHash(t, tpl), dir, opts) }
 	base := fp()
@@ -123,12 +123,16 @@ func TestValidatedRunFingerprintTracksTemplateAndAssetBytes(t *testing.T) {
 	if err := os.WriteFile(img, []byte("image-A"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if fp() != base {
+		t.Error("restored asset bytes kept a changed fingerprint")
+	}
 	if err := os.WriteFile(tpl, []byte("template-B"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if fp() == base {
 		t.Error("a replaced template kept the fingerprint")
 	}
+	base = fp()
 	opts.OutputValidation = "warn"
 	if fp() == base {
 		t.Error("another output validation kept the fingerprint")

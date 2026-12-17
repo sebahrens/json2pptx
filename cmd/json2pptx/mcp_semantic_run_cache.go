@@ -9,7 +9,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -139,7 +138,7 @@ func (mc *mcpConfig) validatedRunFingerprint(input *PresentationInput, diags any
 }
 
 func (mc *mcpConfig) runFingerprints(input *PresentationInput, diags any, templateHash, baseDir string, opts specRunOptions) runFingerprint {
-	if mc.validatedRuns == nil || templateHash == "" || hasURLReferences(input.Slides) {
+	if mc.validatedRuns == nil || templateHash == "" {
 		return runFingerprint{}
 	}
 	deck, err := json.Marshal(input)
@@ -150,7 +149,11 @@ func (mc *mcpConfig) runFingerprints(input *PresentationInput, diags any, templa
 	if err != nil {
 		return runFingerprint{}
 	}
-	fp := runFingerprint{key: mc.hashRun(deck, diagJSON, templateHash, baseDir, opts, input)}
+	assets, ok := runAssetStamp(input.Slides, baseDir, imageAllowList(mc.cfg.Images.AllowedBasePaths))
+	if !ok {
+		return runFingerprint{}
+	}
+	fp := runFingerprint{key: mc.hashRun(deck, diagJSON, templateHash, baseDir, opts, input, assets)}
 	blank := *input
 	blank.Slides = append([]SlideInput(nil), input.Slides...)
 	for i := range blank.Slides {
@@ -159,12 +162,12 @@ func (mc *mcpConfig) runFingerprints(input *PresentationInput, diags any, templa
 		blank.Slides[i].SpeakerNotes = ""
 	}
 	if blankDeck, err := json.Marshal(&blank); err == nil {
-		fp.base = mc.hashRun(blankDeck, diagJSON, templateHash, baseDir, opts, input)
+		fp.base = mc.hashRun(blankDeck, diagJSON, templateHash, baseDir, opts, input, assets)
 	}
 	return fp
 }
 
-func (mc *mcpConfig) hashRun(deck, diagJSON []byte, templateHash, baseDir string, opts specRunOptions, input *PresentationInput) string {
+func (mc *mcpConfig) hashRun(deck, diagJSON []byte, templateHash, baseDir string, opts specRunOptions, input *PresentationInput, assets []byte) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "deck=%d\n", len(deck))
 	h.Write(deck)
@@ -174,58 +177,9 @@ func (mc *mcpConfig) hashRun(deck, diagJSON []byte, templateHash, baseDir string
 		templateHash, baseDir, opts.OutputValidation,
 		mc.cfg.SVG.Strategy, mc.cfg.SVG.Scale, mc.cfg.SVG.NativeCompatibility, mc.cfg.SVG.MaxPNGWidth,
 		input.AccentStrategy, mc.cfg.Images.AllowedBasePaths)
-	h.Write(localAssetStamp(deck, baseDir))
+	fmt.Fprintf(h, "asset_limits=%+v/%+v\n", svgSizeLimits(), rasterSizeLimits())
+	h.Write(assets)
 	return hex.EncodeToString(h.Sum(nil))
-}
-
-// localAssetStamp hashes every string in the deck that names an existing
-// file, so a replaced image changes the fingerprint.
-func localAssetStamp(deck []byte, baseDir string) []byte {
-	var doc any
-	if json.Unmarshal(deck, &doc) != nil {
-		return nil
-	}
-	seen := map[string]bool{}
-	var walk func(v any)
-	walk = func(v any) {
-		switch x := v.(type) {
-		case string:
-			if x != "" && len(x) < 1024 && !strings.ContainsAny(x, "\n<>") {
-				seen[x] = true
-			}
-		case []any:
-			for _, e := range x {
-				walk(e)
-			}
-		case map[string]any:
-			for _, e := range x {
-				walk(e)
-			}
-		}
-	}
-	walk(doc)
-	names := make([]string, 0, len(seen))
-	for s := range seen {
-		names = append(names, s)
-	}
-	sort.Strings(names)
-	h := sha256.New()
-	for _, s := range names {
-		p := filepath.Clean(s)
-		if !filepath.IsAbs(p) && baseDir != "" {
-			p = filepath.Join(baseDir, p)
-		}
-		info, err := os.Stat(p) //nolint:gosec,nolintlint // read-only stat of a path the deck names, only fingerprinted
-		if err != nil || info.IsDir() || info.Size() > 64<<20 {
-			continue
-		}
-		data, err := os.ReadFile(p) //nolint:gosec,nolintlint // a path the deck itself names, read only to fingerprint it
-		if err != nil {
-			continue
-		}
-		fmt.Fprintf(h, "%s=%x\n", s, sha256.Sum256(data))
-	}
-	return h.Sum(nil)
 }
 
 // keepValidatedRun stores a successful run for a later render.
