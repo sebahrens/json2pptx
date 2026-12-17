@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -8,8 +9,12 @@ import (
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 )
 
+// Plan names can combine two terms, as in Q4 Plan Target.
+const planTerms = `(?:plan|target|budget)(?:\s+(?:plan|target|budget))?`
+
 var (
-	quarterPlanName      = regexp.MustCompile(`(?i)^\s*(?:(Q[1-4])(?:[- ]only)?\s+(?:plan|target|budget)|(?:plan|target|budget)\s+(Q[1-4]))(?:\s+only)?(?:\s*\([^()]+\))?\s*$`)
+	quarterPlanName      = regexp.MustCompile(`(?i)^\s*(?:(Q[1-4])(?:[- ]only)?\s+` + planTerms + `|` + planTerms + `\s+(Q[1-4]))(?:\s+only)?(?:\s*\([^()]+\))?\s*$`)
+	unqualifiedPlanName  = regexp.MustCompile(`(?i)^\s*` + planTerms + `(?:\s*\([^()]+\))?\s*$`)
 	annotationPlanValue  = regexp.MustCompile(`(?i)[\s:=–—]+\s*(?:[$€£¥]\s*|(?:USD|EUR|GBP|CHF|JPY|CAD|AUD)\s+)?[+-]?\d[\d,.]*(?:\s*(?:%|[KMBT]|million|billion))?\s*$`)
 	parenthesizedQuarter = regexp.MustCompile(`(?i)\((Q[1-4])\)`)
 	quarterCategory      = regexp.MustCompile(`(?i)^\s*(Q[1-4])\b`)
@@ -19,8 +24,14 @@ var (
 // single matching category. Numeric observations, including zero, always count.
 func validateScopedQuarterPlan(path string, entry map[string]any, categories, values []any, s *semDiags) {
 	name, _ := entry["name"].(string)
+	if len(categories) != len(values) {
+		return
+	}
 	scope := quarterPlanName.FindStringSubmatch(name)
-	if scope == nil || len(categories) != len(values) {
+	if scope == nil {
+		if unqualifiedPlanName.MatchString(name) {
+			reviewPlanZeros(path, name, categories, values, s)
+		}
 		return
 	}
 	quarter := strings.ToUpper(scope[1] + scope[2])
@@ -41,6 +52,47 @@ func validateScopedQuarterPlan(path string, entry map[string]any, categories, va
 	s.advisory(path, diagnostics.CodeChartScopedPlanObservations,
 		fmt.Sprintf("Series %q has numeric observations outside %s (%s). Zeros are observations. If this is a %s-only target, keep the %s target of %v (with its units) in a visible insight and remove this series from the multi-quarter chart to keep the other series editable. If all periods genuinely have plan values, use a series name that describes the full scope.",
 			name, quarter, strings.Join(outside, ", "), quarter, quarter, values[inScope]))
+}
+
+// A generic plan with one nonzero quarter and explicit zeros elsewhere may
+// contain genuine zero targets. Ask the author to verify the observations.
+func reviewPlanZeros(path, name string, categories, values []any, s *semDiags) {
+	if len(values) < 2 {
+		return
+	}
+	nonzero := -1
+	for i, value := range values {
+		switch v := value.(type) {
+		case nil:
+			return
+		case float64, int, int64:
+			if v == float64(0) || v == int(0) || v == int64(0) {
+				continue
+			}
+		case json.Number:
+			n, err := v.Float64()
+			if err != nil {
+				return
+			}
+			if n == 0 {
+				continue
+			}
+		}
+		if nonzero >= 0 {
+			return
+		}
+		nonzero = i
+	}
+	if nonzero < 0 {
+		return
+	}
+	label, _ := categories[nonzero].(string)
+	scope := quarterCategory.FindStringSubmatch(label)
+	if scope == nil || quarterCategoryIndex(categories, scope[1]) != nonzero {
+		return
+	}
+	s.advisory(path, diagnostics.CodeChartScopedPlanObservations,
+		fmt.Sprintf("Series %q has one nonzero plan value in %s (%v) and zeros in every other quarter. Verify that the zeros are actual plan values and keep them if confirmed. If only %s has a target, move that target with its units to a visible insight and remove the plan series to keep the actuals chart editable.", name, label, values[nonzero], label))
 }
 
 // quarterCategoryIndex finds a single matching quarter on a quarterly axis.

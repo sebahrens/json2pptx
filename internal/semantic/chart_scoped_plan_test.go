@@ -72,3 +72,38 @@ func TestScopedQuarterPlanAnnotationReview(t *testing.T) {
 		})
 	}
 }
+
+func TestScopedQuarterPlanSeriesLabelsAndZeros(t *testing.T) {
+	for _, tc := range []struct {
+		name, label, categories, values, review string
+	}{
+		{"Gemini finance 2", "Q4 Plan Target", "[Q1, Q2, Q3, Q4]", "[0,0,0,42]", "observations outside Q4"},
+		{"Haiku finance", "Plan", "[Q1, Q2, Q3, Q4]", "[0,0,0,42]", "keep them if confirmed"},
+		{"annual plan benchmark", "Annual Plan", "[Q1, Q2, Q3, Q4]", "[0,0,0,42]", ""},
+		{"several nonzero plans", "Plan", "[Q1, Q2, Q3, Q4]", "[0,15,0,42]", ""},
+		{"all-zero plan", "Plan", "[Q1, Q2, Q3, Q4]", "[0,0,0,0]", ""},
+		{"non-quarter axis", "Plan", "[East, West, South, North]", "[0,0,0,42]", ""},
+		{"actual observations", "Actual", "[Q1, Q2, Q3, Q4]", "[0,0,0,42]", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ds := chartFindings(t, fmt.Sprintf(`        categories: %s
+        series:
+          - name: %q
+            values: %s
+`, tc.categories, tc.label, tc.values))
+			d := findCode(ds, diagnostics.CodeChartScopedPlanObservations)
+			if tc.review == "" {
+				if d != nil {
+					t.Errorf("unexpected review: %+v", d)
+				}
+				return
+			}
+			if d == nil || d.Severity != diagnostics.SeverityWarning ||
+				d.Path != "slides[1].chart.data.series[0].values" ||
+				!strings.Contains(d.Message, tc.review) || !strings.Contains(d.Message, "visible insight") ||
+				d.Fix != nil {
+				t.Errorf("expected review without automatic edits, got %+v", d)
+			}
+		})
+	}
+}
