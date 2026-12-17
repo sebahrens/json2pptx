@@ -186,11 +186,14 @@ func DetectSectionTitleFloor(path string, in TitleFitInput) *patterns.FitFinding
 // SectionTitleWordBrokenAtFloor returns the first word of a divider title
 // that cannot stay whole on one line at the 28pt floor, measured as the
 // generator's capScaleForLongestWord measures it (inherited caps, weight and
-// letter spacing, default insets), or "" when every word fits. Generation
+// letter spacing and the divider's fallback-font inset adjustment), or ""
+// when every word fits. Generation
 // would split that word mid-word (go-slide-creator-akues).
 func SectionTitleWordBrokenAtFloor(in TitleFitInput) string {
 	ws := titleWordStyle{caps: in.Style.CapsAll, bold: in.Style.Bold, spcHPt: in.Style.SpcHPt}
-	return wordBrokenAt(in.Title, SectionTitleMinHPt, in.WidthEMU-titleInsetsEMU(nil), in.FontName, ws)
+	left, right := bodyHorizontalInsetsEMU(nil)
+	left, right = dividerTitleInsets(in.Title, SectionTitleMinHPt, in.WidthEMU, left, right, ws)
+	return wordBrokenAt(in.Title, SectionTitleMinHPt, in.WidthEMU-left-right, in.FontName, ws)
 }
 
 // newSectionTitleFloorFinding refuses a divider title that cannot fit at the

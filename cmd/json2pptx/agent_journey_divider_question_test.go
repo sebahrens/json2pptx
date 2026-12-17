@@ -4,6 +4,8 @@ import (
 	"html"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
 // The service ownership journey requires the divider question verbatim. Both
@@ -95,5 +97,37 @@ func TestAtlasDividerRendersVerbatimQuestionOnce(t *testing.T) {
 				t.Errorf("expected the full question once and the title on the divider, got %q", text)
 			}
 		})
+	}
+}
+
+// Studio Rail narrows the insets of its divider title to give a word room
+// at the readable floor. Validation should judge that same text width.
+func TestStudioRailDividerTitleFitsWithNarrowerInsets(t *testing.T) {
+	const template = "studio-rail"
+	mc := newTestMC(t, withDeckHandles())
+	spec := map[string]any{
+		"meta": map[string]any{"title": "Service Recovery Review", "template": template},
+		"slides": []any{
+			map[string]any{"kind": "title", "title": "Service Recovery Review"},
+			map[string]any{"kind": "section", "title": "Rollout"},
+		},
+	}
+	verdict := deckSpecVerdicts(t, mc, map[string]any{"spec": spec, "template": template})
+	assertFindingParity(t, template, verdict)
+	if !verdict.Validate.OK || verdict.Render.PptxPath == "" {
+		t.Fatalf("divider did not validate and render: %+v / %+v", verdict.Validate.Findings, verdict.Render)
+	}
+	for _, finding := range verdict.Validate.Findings {
+		if strings.Contains(finding.Code, "TITLE_TRUNCATED") {
+			t.Errorf("Rollout fits the divider's final text area: %+v", finding)
+		}
+	}
+	slides := guideDeckSlideText(t, verdict.Render.PptxPath)
+	if len(slides) != 2 || !strings.Contains(slides[1], "Rollout") {
+		t.Fatalf("rendered deck is missing Rollout on the divider: %q", slides)
+	}
+	slideXML := testutil.SlideXML(t, verdict.Render.PptxPath, 2)
+	if !strings.Contains(slideXML, `lIns="0" rIns="0"`) {
+		t.Error("expected the rendered divider to give the title the full box width")
 	}
 }

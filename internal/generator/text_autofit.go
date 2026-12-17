@@ -327,7 +327,18 @@ func fitTitleShape(shape *shapeXML, params textfit.Params, result textfit.FitRes
 	bp := shape.TextBody.BodyProperties
 	// Every title keeps its words whole: one that cannot is shrunk, down to the
 	// floor, then reported (a word never breaks inside; go-slide-creator-9fgdk).
+	originalOverflow := result.Overflow
 	result, brokenWord := capScaleForLongestWord(shape, params, result, cfg)
+	if cfg.sectionTitle && brokenWord != "" {
+		// Check the floor against the insets generation will actually write.
+		// Preserve any overflow the full title had before the word check.
+		before := titleInsetsEMU(bp)
+		widenInsetsForStandIn(shape, params, result, texts, cfg)
+		if titleInsetsEMU(bp) < before {
+			result.Overflow = originalOverflow
+			result, brokenWord = capScaleForLongestWord(shape, params, result, cfg)
+		}
+	}
 	if cfg.findings != nil {
 		if cfg.sectionTitle && (result.Overflow || result.LnSpcReduction > 0) {
 			*cfg.findings = append(*cfg.findings, newSectionTitleFloorFinding(cfg.findingPath, strings.Join(texts, " "), params, brokenWord))
@@ -376,7 +387,16 @@ func widenInsetsForStandIn(shape *shapeXML, p textfit.Params, res textfit.FitRes
 		hpt = scaleHPt(hpt, res.FontScale)
 	}
 	ws := sectionTitleWordStyleFor(shape, cfg)
-	text := strings.Join(texts, " ")
+	left, right := bodyHorizontalInsetsEMU(bp)
+	l, r := dividerTitleInsets(strings.Join(texts, " "), hpt, p.WidthEMU, left, right, ws)
+	if l != left || r != right {
+		bp.LIns, bp.RIns = &l, &r
+	}
+}
+
+// dividerTitleInsets predicts the horizontal insets after making room for a
+// divider's widest word in a fallback face.
+func dividerTitleInsets(text string, hpt int, width, left, right int64, ws titleWordStyle) (int64, int64) {
 	if ws.caps {
 		text = strings.ToUpper(text)
 	}
@@ -389,19 +409,11 @@ func widenInsetsForStandIn(shape *shapeXML, p textfit.Params, res textfit.FitRes
 		raw += int64(len([]rune(w))*max(ws.spcHPt, 0)) * 127
 		need = max(need, int64(math.Ceil(float64(raw)*pptx.StandInWordFitSlack*dividerStandInMargin)))
 	}
-	left, right := int64(91440), int64(91440)
-	if bp.LIns != nil {
-		left = *bp.LIns
+	if need <= 0 || width-left-right >= need {
+		return left, right
 	}
-	if bp.RIns != nil {
-		right = *bp.RIns
-	}
-	if need <= 0 || p.WidthEMU-left-right >= need {
-		return
-	}
-	each := max((p.WidthEMU-need)/2, 0)
-	each = min(each, left, right)
-	bp.LIns, bp.RIns = &each, &each
+	each := min(max((width-need)/2, 0), left, right)
+	return each, each
 }
 
 // dividerStandInMargin is the extra room, over StandInWordFitSlack, a divider
@@ -649,6 +661,11 @@ func declaredInsetsEMU(bp *bodyPropertiesXML) *[4]int64 {
 // titleInsetsEMU is the width a body's left and right insets take (the OOXML
 // 0.1" default on a side that declares none).
 func titleInsetsEMU(bp *bodyPropertiesXML) int64 {
+	left, right := bodyHorizontalInsetsEMU(bp)
+	return left + right
+}
+
+func bodyHorizontalInsetsEMU(bp *bodyPropertiesXML) (int64, int64) {
 	const defaultInsetEMU = 91440
 	l, r := int64(defaultInsetEMU), int64(defaultInsetEMU)
 	if bp != nil && bp.LIns != nil {
@@ -657,7 +674,7 @@ func titleInsetsEMU(bp *bodyPropertiesXML) int64 {
 	if bp != nil && bp.RIns != nil {
 		r = *bp.RIns
 	}
-	return l + r
+	return l, r
 }
 
 // wordBrokenAt returns the first word of text that does not fit one line of
