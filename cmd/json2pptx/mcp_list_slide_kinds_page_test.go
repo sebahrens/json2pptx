@@ -1,63 +1,125 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
 
-// go-slide-creator-rzdmr: fields:["brief"] without kinds returned 55.9 KB, every
-// kind's field table. It now returns a page of kinds, names the rest and hands
-// back the call for the next page; naming the kinds is unchanged.
-func TestListSlideKindsBriefWithoutKindsIsPaged(t *testing.T) {
-	res, err := handleListSlideKinds(context.Background(), makeRequest(map[string]any{"fields": []any{"brief"}}))
-	if err != nil || res.IsError {
-		t.Fatalf("list_slide_kinds failed: %v", err)
-	}
-	var out struct {
-		SlideKinds     []slideKindListEntry `json:"slide_kinds"`
-		KindsRemaining []string             `json:"kinds_remaining"`
-		NextToolCall   struct {
-			Tool         string         `json:"tool"`
-			ArgsTemplate map[string]any `json:"args_template"`
-		} `json:"next_tool_call"`
-	}
-	structuredInto(t, res.StructuredContent, &out)
-	raw, _ := json.Marshal(res.StructuredContent)
-	if len(raw) > 20*1024 {
-		t.Errorf("a page of briefs is %d bytes, want at most 20 KiB", len(raw))
-	}
-	total := len(semantic.AllSlideKinds())
-	if len(out.SlideKinds) != slideKindDetailPageSize || len(out.SlideKinds)+len(out.KindsRemaining) != total {
-		t.Fatalf("page has %d kinds with %d remaining, want %d in total", len(out.SlideKinds), len(out.KindsRemaining), total)
-	}
-	if out.NextToolCall.Tool != "list_slide_kinds" || out.NextToolCall.ArgsTemplate["kinds"] == nil {
-		t.Fatalf("no next_tool_call for the next page: %+v", out.NextToolCall)
-	}
-	for _, k := range out.SlideKinds {
-		if k.Brief == nil {
-			t.Errorf("%s: a paged entry carries no brief", k.Kind)
-		}
-	}
-
-	// The next page is the call as given: it names kinds, so it is not paged again.
-	var args map[string]any
-	wire, _ := json.Marshal(out.NextToolCall.ArgsTemplate)
-	if err := json.Unmarshal(wire, &args); err != nil {
+func privateStudioRail(t *testing.T) (baseDir, privatePath string) {
+	t.Helper()
+	baseDir = t.TempDir()
+	privatePath = filepath.Join("templates", "private.pptx")
+	if err := os.Mkdir(filepath.Join(baseDir, "templates"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	next, err := handleListSlideKinds(context.Background(), makeRequest(args))
-	if err != nil || next.IsError {
-		t.Fatalf("next page failed: %v", err)
+	src, err := os.ReadFile(testutil.TemplatePath("studio-rail"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	var page2 struct {
-		SlideKinds     []slideKindListEntry `json:"slide_kinds"`
-		KindsRemaining []string             `json:"kinds_remaining"`
+	if err := os.WriteFile(filepath.Join(baseDir, privatePath), src, 0o600); err != nil {
+		t.Fatal(err)
 	}
-	structuredInto(t, next.StructuredContent, &page2)
-	if len(page2.SlideKinds) == 0 || page2.KindsRemaining != nil {
-		t.Errorf("the named-kinds page returned %d kinds and kinds_remaining %v", len(page2.SlideKinds), page2.KindsRemaining)
+	return baseDir, privatePath
+}
+
+func TestListSlideKindsBriefWithoutKindsIsPaged(t *testing.T) {
+	baseDir, privatePath := privateStudioRail(t)
+	for _, tc := range []struct {
+		name      string
+		selectors map[string]any
+	}{
+		{"shipped", nil},
+		{"named", map[string]any{"template": "studio-rail"}},
+		{"private", map[string]any{"template_path": privatePath, "base_dir": baseDir}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mc := newTestMC(t)
+			directArgs := map[string]any{"fields": []any{"budgets"}}
+			maps.Copy(directArgs, tc.selectors)
+			var direct slideKindBudgetsResponse
+			structuredInto(t, mustCall(t, mc.handleListSlideKinds, directArgs).StructuredContent, &direct)
+			byKind := make(map[string][]slideKindBudget, len(direct.SlideKinds))
+			for _, k := range direct.SlideKinds {
+				byKind[k.Kind] = k.Budgets
+			}
+			args := map[string]any{"fields": []any{"brief"}}
+			maps.Copy(args, tc.selectors)
+			all := semantic.AllSlideKinds()
+			visited := 0
+			for {
+				res := mustCall(t, mc.handleListSlideKinds, args)
+				var page struct {
+					slideKindBudgetsResponse
+					KindsRemaining []string `json:"kinds_remaining"`
+					NextToolCall   *struct {
+						Tool         string         `json:"tool"`
+						ArgsTemplate map[string]any `json:"args_template"`
+					} `json:"next_tool_call"`
+				}
+				structuredInto(t, res.StructuredContent, &page)
+				raw, err := json.Marshal(res.StructuredContent)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if tc.name == "shipped" && len(raw) > 20*1024 {
+					t.Errorf("generic page is %d bytes, want at most 20 KiB", len(raw))
+				}
+				if strings.Contains(string(raw), filepath.Join(baseDir, privatePath)) {
+					t.Fatal("continuation disclosed a resolved private path")
+				}
+				if len(page.SlideKinds) != min(slideKindDetailPageSize, len(all)-visited) {
+					t.Fatalf("page after %d kinds has %d rows", visited, len(page.SlideKinds))
+				}
+				for _, kind := range page.SlideKinds {
+					if kind.Kind != string(all[visited]) || kind.Brief == nil {
+						t.Fatalf("row %d = %s, want %s with brief", visited, kind.Kind, all[visited])
+					}
+					if !slices.Equal(kind.Budgets, byKind[kind.Kind]) {
+						t.Errorf("%s: paged budgets = %+v, direct = %+v", kind.Kind, kind.Budgets, byKind[kind.Kind])
+					}
+					visited++
+				}
+				if len(page.KindsRemaining) != len(all)-visited {
+					t.Fatalf("after %d kinds, remaining = %v", visited, page.KindsRemaining)
+				}
+				if visited == len(all) {
+					if page.NextToolCall != nil {
+						t.Fatal("final page has a continuation")
+					}
+					break
+				}
+				if page.NextToolCall == nil || page.NextToolCall.Tool != "list_slide_kinds" || page.NextToolCall.ArgsTemplate["cursor"] == nil {
+					t.Fatalf("missing continuation: %+v", page.NextToolCall)
+				}
+				args = page.NextToolCall.ArgsTemplate
+				for key, want := range tc.selectors {
+					if args[key] != want {
+						t.Errorf("continuation %s = %v, want %v", key, args[key], want)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestListSlideKindsExplicitSubsetDoesNotPage(t *testing.T) {
+	res := mustCall(t, newTestMC(t).handleListSlideKinds, map[string]any{
+		"fields": []any{"brief"}, "kinds": []any{"closing", "title"}, "template": "studio-rail",
+	})
+	var page struct {
+		SlideKinds   []slideKindListEntry `json:"slide_kinds"`
+		NextToolCall json.RawMessage      `json:"next_tool_call"`
+	}
+	structuredInto(t, res.StructuredContent, &page)
+	if len(page.SlideKinds) != 2 || len(page.NextToolCall) != 0 {
+		t.Fatalf("explicit subset returned %d kinds and continuation %s", len(page.SlideKinds), page.NextToolCall)
 	}
 }

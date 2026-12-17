@@ -170,9 +170,7 @@ func mcpListTemplatesTool() mcp.Tool {
 		mcp.WithString("cursor",
 			mcp.Description("Opaque continuation token from a previous response's next_cursor. Omit or pass empty for the first page."),
 		),
-		mcp.WithNumber("page_size",
-			mcp.Description("Maximum number of template entries to return. Default: 50. Clamped to [1, 200]."),
-		),
+		templatePageSize("Maximum number of template entries to return (1–200). Default: 50."),
 		mcp.WithBoolean("read_only",
 			mcp.Description("true: write no layout-preview PNGs to the cache (preview_png_path is then omitted). side_effects reports what was written."),
 			mcp.DefaultBool(false),
@@ -396,7 +394,7 @@ func (mc *mcpConfig) handleListTemplates(ctx context.Context, request mcp.CallTo
 
 	// Parse pagination parameters (cursor, page_size). Invalid input is
 	// surfaced as a structured INVALID_PARAMETER error.
-	offset, pageSize, errField, errMsg := paginationParams(request)
+	offset, pageSize, errField, errMsg := templatePaginationParams(request)
 	if errMsg != "" {
 		return argInvalidValue("list_templates", "INVALID_PARAMETER", errField, errMsg, "", nil, nil), nil
 	}

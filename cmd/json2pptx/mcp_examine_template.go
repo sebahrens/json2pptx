@@ -74,9 +74,7 @@ Supply EXACTLY ONE of template_name (a registered template) or template_path (a 
 		mcp.WithString("cursor",
 			mcp.Description("layout_page.next_cursor of the previous page."),
 		),
-		mcp.WithNumber("page_size",
-			mcp.Description("Layouts per page (1-200); omit for all."),
-		),
+		templatePageSize("Layouts per page (1–200); omit for all."),
 		mcp.WithArray("layout_descriptions",
 			mcp.Description("Describe layouts template_hints asked about: [{layout_id, description <=60 chars: ground, imagery, use}]."),
 			mcp.Items(map[string]any{"type": "object", "properties": map[string]any{"layout_id": map[string]any{"type": "string"}, "description": map[string]any{"type": "string"}}}),
@@ -97,6 +95,11 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 	args := request.GetArguments()
 	templateName, _ := args["template_name"].(string)
 	rawTemplatePath, _ := args["template_path"].(string)
+
+	offset, pageSize, pErrField, pErrMsg := templatePaginationParams(request)
+	if pErrMsg != "" {
+		return argInvalidValue("examine_template", "INVALID_PARAMETER", pErrField, pErrMsg, "", nil, nil), nil
+	}
 
 	templatePath, cleanup, errResult := mc.resolveExamineTemplateSource(request, templateName, rawTemplatePath)
 	if errResult != nil {
@@ -135,10 +138,6 @@ func (mc *mcpConfig) handleExamineTemplate(ctx context.Context, request mcp.Call
 		default:
 			return argInvalidValue("examine_template", "INVALID_PARAMETER", "fields", fmt.Sprintf("invalid fields %q: must be summary, full or index", f), "string", examineFieldsSummary, nil), nil
 		}
-	}
-	offset, pageSize, pErrField, pErrMsg := paginationParams(request)
-	if pErrMsg != "" {
-		return argInvalidValue("examine_template", "INVALID_PARAMETER", pErrField, pErrMsg, "", nil, nil), nil
 	}
 	_, hasPageSize := args["page_size"]
 	_, hasCursor := args["cursor"]

@@ -597,6 +597,10 @@ type PlaceholderInfo struct {
 	// title fitting leaves such a title to the legacy shrink-only fit.
 	AuthoredSize bool
 
+	// SubtitleParagraphSizeHPt is the first explicit size on an authored
+	// subtitle paragraph or run. Zero falls back to layout list styles.
+	SubtitleParagraphSizeHPt int `json:"-"`
+
 	// Font properties (resolved from placeholder, layout, master, or theme)
 	FontFamily string // Font family name (e.g., "Arial", "Calibri")
 	FontSize   int    // Font size in hundredths of a point (e.g., 1400 = 14pt)

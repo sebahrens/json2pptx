@@ -1118,26 +1118,23 @@ func validateImageCaseCallouts(path string, slide SlideSpec, s *semDiags) {
 	}
 }
 
-// closingTitleBudget is the closing title length that stays on one or two
-// lines of a template's closing layout: those layouts set the title as display
-// type (letter-spaced capitals on some templates), and a 60-character action title
-// wrapped to four lines there and collided on p-style (go-slide-creator-maq6l).
-//
-// Validation has no template, so this is the length that is safe on the
-// tightest closing layouts, not a statement about the one in use: the message
-// says so and names where the measured budget is (go-slide-creator-iubjb).
-const closingTitleBudget = 40
+// ClosingTitleEditorialTargetChars keeps the ask on a closing slide concise.
+const ClosingTitleEditorialTargetChars = 40
 
-// validateClosing flags a closing title too long for the closing layout's
-// display title. A plain closing slide has no bullets; with bullets it renders
-// as a content slide under an ordinary title.
+// validateClosing flags verbose display copy on a plain closing slide.
+// Closings with bullets use the content layout and its normal title guidance.
 func validateClosing(path string, slide SlideSpec, s *semDiags) {
 	if slides.ClosingHasBullets(slide.Body) {
 		return
 	}
-	if n := len([]rune(strings.TrimSpace(slide.String("title")))); n > closingTitleBudget {
-		s.advisory(path+".title", diagnostics.CodeSemanticDensity,
-			fmt.Sprintf("closing title is %d characters; closing layouts set it as a display title that wraps past about %d on the tightest templates (list_slide_kinds with template gives the measured budget of the one in use) — keep the title to the ask and move owner, date and rationale to subtitle, or close on next_steps", n, closingTitleBudget))
+	if n := len([]rune(strings.TrimSpace(slide.String("title")))); n > ClosingTitleEditorialTargetChars {
+		s.advisoryFix(path+".title", diagnostics.CodeSemanticDensity,
+			fmt.Sprintf("closing title is %d characters. Keep the ask within the %d-character editorial target and move owner, date and rationale to the subtitle.", n, ClosingTitleEditorialTargetChars),
+			&diagnostics.Fix{Kind: "shorten_title", Params: map[string]any{
+				"current_chars":          n,
+				"max_chars":              ClosingTitleEditorialTargetChars,
+				"editorial_target_chars": ClosingTitleEditorialTargetChars,
+			}})
 	}
 }
 

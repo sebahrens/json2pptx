@@ -287,7 +287,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindNextSteps: {
 		Kind:            KindNextSteps,
-		Summary:         "The closer a consulting deck ends on: 2–6 actions (owner and date optional) and 0–5 decisions requested. Renders as the next-steps pattern: numbered action rows over a 'Decisions requested' band, or, when the decisions lead (up to five, each a title and a supporting line), numbered decision rows with the actions in a band beneath; outside those bounds it degrades to bullets. Prefer it to a plain closing ('Thank you').",
+		Summary:         "A closer with 2–6 actions and up to 5 decisions when actions lead, or 1–5 decisions and up to 6 actions when decisions lead. Owner and date are optional. The next-steps pattern numbers the leading rows. Outside those bounds it renders bullets.",
 		RequiredFields:  []string{"actions"},
 		RequiredAliases: map[string][]string{"actions": {"next_steps", "steps", "decisions", "decisions_requested", "asks"}},
 		TypicalFields:   []string{"title", "decisions", "decisions_label"},

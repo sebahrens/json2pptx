@@ -1586,6 +1586,7 @@ func mcpListSlideKindsTool() mcp.Tool {
 			mcp.Description("Detail to include."),
 			mcp.Items(map[string]any{"type": "string", "enum": []string{"brief", "item_schema", "budgets", "compositions", "example", "item_schema_full"}}),
 		),
+		mcp.WithString("cursor", mcp.Description("Continuation from next_tool_call for paged detail. Replay the call with the same fields and template selector.")),
 		mcp.WithString("template",
 			mcp.Description("Template name; adds measured budgets, and with kinds:[\"stencil\"] its stencil ids."),
 		),
@@ -1712,9 +1713,12 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	if errRes != nil {
 		return errRes, nil
 	}
-	// Detail for every kind at once was 56 KB: return a page of kinds and name
-	// the rest (go-slide-creator-rzdmr).
-	kindFilter, paged := pageSlideKindDetail(kindFilter, fieldFilter)
+	// Detail for every kind at once was 56 KB (go-slide-creator-rzdmr).
+	explicitKinds := kindFilter
+	kindFilter, paged, errRes := pageSlideKindDetail(request, kindFilter, fieldFilter)
+	if errRes != nil {
+		return errRes, nil
+	}
 	measured, budgetBasis, withBudgets, errRes := mc.slideKindBudgetSource(request, fieldFilter["budgets"] || fieldFilter["brief"])
 	if errRes != nil {
 		return errRes, nil
@@ -1724,7 +1728,7 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 		return errRes, nil
 	}
 	if wantPreview {
-		if refusal := slideKindPreviewRefusal(request, kindFilter); refusal != nil {
+		if refusal := slideKindPreviewRefusal(request, explicitKinds); refusal != nil {
 			return refusal, nil
 		}
 	}
@@ -1750,7 +1754,7 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	}
 	if paged != nil {
 		result["kinds_remaining"] = paged.remaining
-		result["page_note"] = fmt.Sprintf("kinds was not named, so the first %d kinds are returned with the detail asked for; kinds_remaining lists the other %d: send next_tool_call for the next page, or name the kinds you need.", len(out), len(paged.remaining))
+		result["page_note"] = fmt.Sprintf("This page returns %d kinds. Follow next_tool_call to continue through the %d remaining kinds, or name the kinds you need.", len(out), len(paged.remaining))
 		result["next_tool_call"] = paged.next
 	}
 	if kindFilter == nil && len(fieldFilter) == 0 {
@@ -1791,35 +1795,51 @@ type slideKindPage struct {
 	next      *patterns.ToolCallSuggestion
 }
 
-// pageSlideKindDetail turns "detail for every kind" into the first page of
-// kinds. A call that names kinds, or asks for no heavy field, is unchanged.
-func pageSlideKindDetail(kindFilter, fieldFilter map[string]bool) (map[string]bool, *slideKindPage) {
+// pageSlideKindDetail limits unfiltered detail requests to one catalogue page.
+func pageSlideKindDetail(request mcp.CallToolRequest, kindFilter, fieldFilter map[string]bool) (map[string]bool, *slideKindPage, *mcp.CallToolResult) {
 	heavy := fieldFilter["brief"] || fieldFilter["item_schema"] || fieldFilter["item_schema_full"] || fieldFilter["compositions"]
+	rawCursor, hasCursor := request.GetArguments()["cursor"]
+	cursor, isString := rawCursor.(string)
+	if hasCursor && (!isString || (cursor != "" && (kindFilter != nil || !heavy))) {
+		return nil, nil, argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", "cursor",
+			"cursor is a string from next_tool_call for a detail request without kinds", "string", "", nil)
+	}
 	if kindFilter != nil || !heavy {
-		return kindFilter, nil
+		return kindFilter, nil, nil
 	}
-	var all []string
-	for _, k := range semantic.AllSlideKinds() {
-		all = append(all, string(k))
+	offset, errField, errMsg := paginationOffset(request)
+	all := semantic.AllSlideKinds()
+	if errMsg != "" || offset >= len(all) {
+		if errMsg == "" {
+			errField, errMsg = "cursor", "cursor is outside the slide kind catalogue"
+		}
+		return nil, nil, argInvalidValue("list_slide_kinds", "INVALID_PARAMETER", errField, errMsg, "string", "", nil)
 	}
-	if len(all) <= slideKindDetailPageSize {
-		return kindFilter, nil
+	start, end, next := paginationSlice(len(all), offset, slideKindDetailPageSize)
+	page := make(map[string]bool, end-start)
+	for _, kind := range all[start:end] {
+		page[string(kind)] = true
 	}
-	page := make(map[string]bool, slideKindDetailPageSize)
-	for _, name := range all[:slideKindDetailPageSize] {
-		page[name] = true
+	if next == "" {
+		return page, nil, nil
 	}
-	rest := all[slideKindDetailPageSize:]
-	nextKinds := rest
-	if len(nextKinds) > slideKindDetailPageSize {
-		nextKinds = nextKinds[:slideKindDetailPageSize]
+	remaining := make([]string, 0, len(all)-end)
+	for _, kind := range all[end:] {
+		remaining = append(remaining, string(kind))
 	}
 	fields := make([]string, 0, len(fieldFilter))
 	for f := range fieldFilter {
 		fields = append(fields, f)
 	}
 	sort.Strings(fields)
-	return page, &slideKindPage{remaining: rest, next: &patterns.ToolCallSuggestion{Tool: "list_slide_kinds", ArgsTemplate: map[string]any{"kinds": nextKinds, "fields": fields}}}
+	args := map[string]any{"cursor": next, "fields": fields}
+	// Replay the submitted selectors, including the base for a relative path.
+	for _, key := range []string{"template", "template_path", "base_dir"} {
+		if value := request.GetString(key, ""); strings.TrimSpace(value) != "" {
+			args[key] = value
+		}
+	}
+	return page, &slideKindPage{remaining: remaining, next: &patterns.ToolCallSuggestion{Tool: "list_slide_kinds", ArgsTemplate: args}}, nil
 }
 
 // slideKindPreviewRefusal is the refusal for a preview request that cannot be

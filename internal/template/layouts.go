@@ -501,6 +501,11 @@ func applyInheritedPlaceholderText(info *types.PlaceholderInfo, shape *shapeXML,
 	switch phType {
 	case types.PlaceholderTitle:
 		applyInheritedTitleText(info, shape, masterFonts, ph.Type != "ctrTitle")
+	case types.PlaceholderSubtitle:
+		if shape.TextBody != nil {
+			info.InsetsEMU = declaredBodyInsets(shape.TextBody.BodyPr)
+			info.SubtitleParagraphSizeHPt = subtitleParagraphSize(shape.TextBody.Paragraphs)
+		}
 	case types.PlaceholderBody, types.PlaceholderContent:
 		applyInheritedBodyText(info, shape, masterFonts)
 		info.NoAutofit = shape.TextBody != nil && shape.TextBody.BodyPr != nil &&
@@ -706,8 +711,36 @@ type shapeXML struct {
 // textBodyXML represents the text body of a shape: body properties and the
 // list styles used for font and paragraph extraction.
 type textBodyXML struct {
-	BodyPr    *bodyPrXML    `xml:"bodyPr"`
-	ListStyle *listStyleXML `xml:"lstStyle"`
+	BodyPr     *bodyPrXML         `xml:"bodyPr"`
+	ListStyle  *listStyleXML      `xml:"lstStyle"`
+	Paragraphs []paragraphSizeXML `xml:"p"`
+}
+
+// paragraphSizeXML retains the sizes of the runs and the paragraph default
+// in the same order that the generator looks up explicit subtitle sizes.
+type paragraphSizeXML struct {
+	Runs []struct {
+		Properties struct {
+			Size string `xml:"sz,attr"`
+		} `xml:"rPr"`
+	} `xml:"r"`
+	Default struct {
+		Size string `xml:"sz,attr"`
+	} `xml:"pPr>defRPr"`
+}
+
+func subtitleParagraphSize(paragraphs []paragraphSizeXML) int {
+	for _, paragraph := range paragraphs {
+		for _, run := range paragraph.Runs {
+			if size := xmlIntAttr(run.Properties.Size); size > 0 {
+				return size
+			}
+		}
+		if size := xmlIntAttr(paragraph.Default.Size); size > 0 {
+			return size
+		}
+	}
+	return 0
 }
 
 // bodyPrXML carries the text-body attributes the template analysis reads. The

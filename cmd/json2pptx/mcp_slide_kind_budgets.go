@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"io/fs"
 	"os"
@@ -39,10 +40,12 @@ type slideKindBudget struct {
 	Field string `json:"field"`
 	// MaxChars is the most characters the field holds.
 	MaxChars int `json:"max_chars,omitempty"`
-	// MaxCharsPerLine is a title's conservative single-line width.
+	// MaxCharsPerLine is an approximate one-line writing budget.
 	MaxCharsPerLine int `json:"max_chars_per_line,omitempty"`
 	// MaxLines is the line count MaxChars assumes.
 	MaxLines int `json:"max_lines,omitempty"`
+	// EditorialTargetChars is the writing target used by the density advisory.
+	EditorialTargetChars int `json:"editorial_target_chars,omitempty"`
 	// MinItems / MaxItems bound a list field.
 	MinItems int `json:"min_items,omitempty"`
 	MaxItems int `json:"max_items,omitempty"`
@@ -69,27 +72,16 @@ type measuredTextBudget struct {
 	// Ordinary is a content title's length in ordinary words that still
 	// validates clean, above MaxChars, which holds for any wording.
 	Ordinary int
+	Rail     bool
 }
 
 func (b measuredTextBudget) tighter(o measuredTextBudget) measuredTextBudget {
-	if b.MaxChars == 0 {
+	// Keep the full measurement from the limiting placement. A narrow rail
+	// and a horizontal title band can hold similar totals on different lines.
+	if b.MaxChars == 0 || (o.MaxChars > 0 && o.MaxChars < b.MaxChars) {
 		return o
 	}
-	if o.MaxChars == 0 {
-		return b
-	}
-	out := b
-	out.MaxChars = min(b.MaxChars, o.MaxChars)
-	if o.PerLine > 0 && (b.PerLine == 0 || o.PerLine < b.PerLine) {
-		out.PerLine = o.PerLine
-	}
-	if o.Lines > 0 && (b.Lines == 0 || o.Lines < b.Lines) {
-		out.Lines = o.Lines
-	}
-	if o.Ordinary > 0 && (b.Ordinary == 0 || o.Ordinary < b.Ordinary) {
-		out.Ordinary = o.Ordinary
-	}
-	return out
+	return b
 }
 
 // Layout roles a kind's title is measured on.
@@ -164,12 +156,8 @@ func contentTitleBudget(ph *types.PlaceholderInfo, l *types.LayoutMetadata, m me
 	// A title in a side rail sets on as many lines as its column holds: the budget
 	// is where validation reports it, an overflow of that column.
 	if l != nil && generator.IsSideTitle(l) {
-		if n := fitfindings.SideTitleBudgetChars(ph, l); n > 0 {
-			width := max(1, generator.ReportedMaxCharsPerLine(ph))
-			m.MaxChars, m.Ordinary = n, n
-			m.Lines = max(1, (n+width-1)/width)
-			m.PerLine = (n + m.Lines - 1) / m.Lines
-			return m
+		if n, lines := fitfindings.SideTitleBudget(ph, l); n > 0 && lines > 0 {
+			return measuredTextBudget{MaxChars: n, PerLine: (n + lines - 1) / lines, Lines: lines, Rail: true}
 		}
 	}
 	n := fitfindings.TitleBudgetChars(ph)
@@ -197,7 +185,7 @@ func contentTitleBudget(ph *types.PlaceholderInfo, l *types.LayoutMetadata, m me
 // several layouts to a length no layout draws a one-word last line on: a title
 // of the shown total goes onto whichever content layout the kind binds.
 func cleanOnEveryLayout(b measuredTextBudget, phs []*types.PlaceholderInfo) measuredTextBudget {
-	if b.MaxChars == 0 || len(phs) < 2 {
+	if b.MaxChars == 0 || b.Rail || len(phs) < 2 {
 		return b
 	}
 	if n := fitfindings.TitleLineBudgetChars(phs, b.MaxChars); n > 0 && n < b.MaxChars {
@@ -217,10 +205,14 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 	var contentTitles []*types.PlaceholderInfo
 	for _, rl := range budgetLayoutsByRole(analysis.Layouts) {
 		role, layout := rl.role, rl.layout
+		var title, subtitle *types.PlaceholderInfo
 		for j := range layout.Placeholders {
 			ph := &layout.Placeholders[j]
 			switch ph.Type {
 			case types.PlaceholderTitle:
+				if title == nil {
+					title = ph
+				}
 				perLine := generator.ReportedMaxCharsPerLine(ph)
 				m := measuredTextBudget{MaxChars: generator.ReportedMaxChars(ph), PerLine: perLine}
 				if perLine > 0 {
@@ -228,13 +220,21 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 				}
 				if role == budgetRoleContent {
 					m = contentTitleBudget(ph, layout, m)
-					contentTitles = append(contentTitles, ph)
+					if !m.Rail {
+						contentTitles = append(contentTitles, ph)
+					}
 					out.ContentRail = out.ContentRail || titleIsRail(ph)
 				}
 				out.Title[role] = out.Title[role].tighter(m)
 			case types.PlaceholderSubtitle:
-				out.Subtitle[role] = out.Subtitle[role].tighter(measuredTextBudget{MaxChars: generator.ReportedMaxChars(ph)})
+				if subtitle == nil {
+					subtitle = ph
+				}
 			}
+		}
+		if role == budgetRoleCover || role == budgetRoleClosing {
+			total, oneLine, lines := generator.SubtitleCapacity(subtitle, title, cmp.Or(layout.BodyFont, analysis.Theme.BodyFont))
+			out.Subtitle[role] = out.Subtitle[role].tighter(measuredTextBudget{MaxChars: total, PerLine: oneLine, Lines: lines})
 		}
 		if role == budgetRoleContent {
 			_, _, budget := takeawayBandBudget(SlideInput{LayoutID: layout.ID, Takeaway: "x"}, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
@@ -244,7 +244,7 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 	// A kind binds to any of the template's content layouts, not only the
 	// canonical one the budget is measured on: the shown total is clean on all.
 	for i := range analysis.Layouts {
-		if budgetLayoutRoles[template.EffectiveCanonicalType(&analysis.Layouts[i])] != budgetRoleContent {
+		if budgetLayoutRoles[template.EffectiveCanonicalType(&analysis.Layouts[i])] != budgetRoleContent || generator.IsSideTitle(&analysis.Layouts[i]) {
 			continue
 		}
 		for j := range analysis.Layouts[i].Placeholders {
@@ -383,19 +383,22 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 	}
 	var out []slideKindBudget
 	if m := measured.Title[role]; reads["title"] && m.MaxChars > 0 {
-		tb := applyBoundTitle(k, slideKindBudget{Field: "title", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine, MaxLines: m.Lines, Basis: "measured"}, measured)
-		// MaxChars holds for any wording (wide, figure-led words included); the
-		// measured title_wraps check fires later for ordinary words.
-		if role == budgetRoleContent && m.Ordinary > tb.MaxChars {
-			if tb.Note != "" {
-				tb.Note += "; "
-			}
-			tb.Note += fmt.Sprintf("any wording; ordinary words ~%d", m.Ordinary)
+		m, note := applyBoundTitle(k, m, measured)
+		tb := slideKindBudget{Field: "title", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine,
+			MaxLines: m.Lines, Basis: "measured", Note: note}
+		if k == semantic.KindClosing {
+			tb.EditorialTargetChars = semantic.ClosingTitleEditorialTargetChars
+		}
+		if m.Rail {
+			tb.Note = joinBudgetNote(tb.Note, "side rail with short stacked lines; characters per line is an average at the measured total")
+		} else if role == budgetRoleContent && m.Ordinary > m.MaxChars {
+			tb.Note = joinBudgetNote(tb.Note, fmt.Sprintf("ordinary wording can hold about %d characters", m.Ordinary))
 		}
 		out = append(out, tb)
 	}
 	if m := measured.Subtitle[role]; reads["subtitle"] && k != semantic.KindStat && m.MaxChars > 0 {
-		out = append(out, slideKindBudget{Field: "subtitle", MaxChars: m.MaxChars, Basis: "measured"})
+		out = append(out, slideKindBudget{Field: "subtitle", MaxChars: m.MaxChars, MaxCharsPerLine: m.PerLine,
+			MaxLines: m.Lines, Basis: "measured", Note: "Aim for max_chars_per_line to avoid SUBTITLE_WRAPS. Max_chars estimates fit when the subtitle wraps."})
 	}
 	if m := measured.Takeaway; reads["takeaway"] && m.MaxChars > 0 {
 		out = append(out, slideKindBudget{Field: "takeaway", MaxChars: m.MaxChars, MaxLines: m.Lines, Basis: "measured"})
@@ -412,6 +415,13 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 		out = append(out, slideKindBudget{Field: b.Field, MaxChars: b.MaxChars, MinItems: b.MinItems, MaxItems: b.MaxItems, Basis: "fixed", Note: b.Note})
 	}
 	return out
+}
+
+func joinBudgetNote(note, detail string) string {
+	if note == "" {
+		return detail
+	}
+	return note + ". " + detail
 }
 
 // embeddedTemplateNames lists the templates embedded in the binary.

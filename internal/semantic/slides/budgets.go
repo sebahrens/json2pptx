@@ -176,11 +176,11 @@ var kindBudgets = map[string][]Budget{
 		{Field: "options[].detail", MaxChars: decisionDetailMax, Note: "numbered boxes; a card holds 300 in a pair, 160 in a grid of 7–12"},
 	},
 	"next_steps": {
-		{Field: "actions", MinItems: 2, MaxItems: 6},
+		{Field: "actions", MaxItems: 6, Note: "2–6 when actions lead. Optional (0–6) when decisions lead."},
 		{Field: "actions[].action", MaxChars: patterns.NextStepsActionMax},
 		{Field: "actions[].owner", MaxChars: patterns.NextStepsOwnerMax},
 		{Field: "actions[].date", MaxChars: patterns.NextStepsDateMax},
-		{Field: "decisions", MaxItems: 5},
+		{Field: "decisions", MaxItems: 5, Note: "1–5 when decisions lead. Set lead to decisions or actions to choose. By default, decisions lead when present with at most one action, when they match or outnumber the actions, or when there are more than three decisions."},
 		{Field: "decisions[]", MaxChars: patterns.NextStepsDecisionMax},
 	},
 }

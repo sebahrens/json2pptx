@@ -2,8 +2,6 @@ package main
 
 import (
 	"fmt"
-	"sort"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/semantic"
@@ -24,8 +22,8 @@ import (
 
 // boundTitleBudget is a kind's title budget on the layouts it binds.
 type boundTitleBudget struct {
-	Budget  measuredTextBudget
-	Layouts []string // layout ids, sorted
+	Budget   measuredTextBudget
+	LayoutID string
 }
 
 // measureBoundTitleBudgets measures, per kind the template binds to layouts
@@ -53,11 +51,12 @@ func measureBoundTitleBudgets(analysis *types.TemplateAnalysis) map[string]bound
 			if m.MaxChars == 0 {
 				continue
 			}
-			b.Budget = b.Budget.tighter(m)
-			b.Layouts = append(b.Layouts, l.LayoutID)
+			if b.Budget.MaxChars == 0 || m.MaxChars < b.Budget.MaxChars ||
+				(m.MaxChars == b.Budget.MaxChars && l.LayoutID < b.LayoutID) {
+				b.Budget, b.LayoutID = m, l.LayoutID
+			}
 		}
 		if b.Budget.MaxChars > 0 {
-			sort.Strings(b.Layouts)
 			out[kind] = b
 		}
 	}
@@ -72,23 +71,11 @@ func measureOnTemplate(analysis *types.TemplateAnalysis) templateTextBudgets {
 	return m
 }
 
-// applyBoundTitle lowers a kind's measured title budget to its bound layouts'
-// when they hold less, and says which layouts and why.
-func applyBoundTitle(k semantic.SlideKind, b slideKindBudget, measured templateTextBudgets) slideKindBudget {
+// applyBoundTitle returns the limiting placement and a note naming it.
+func applyBoundTitle(k semantic.SlideKind, m measuredTextBudget, measured templateTextBudgets) (measuredTextBudget, string) {
 	bound, ok := measured.Bound[string(k)]
-	if !ok || b.MaxChars == 0 {
-		return b
+	if !ok || bound.Budget.MaxChars >= m.MaxChars {
+		return m, ""
 	}
-	tight := (measuredTextBudget{MaxChars: b.MaxChars, PerLine: b.MaxCharsPerLine, Lines: b.MaxLines}).tighter(bound.Budget)
-	if tight.MaxChars >= b.MaxChars {
-		return b
-	}
-	b.MaxChars, b.MaxCharsPerLine, b.MaxLines = tight.MaxChars, tight.PerLine, tight.Lines
-	ids := bound.Layouts
-	more := ""
-	if len(ids) > 3 {
-		ids, more = ids[:3], fmt.Sprintf(" and %d more", len(ids)-3)
-	}
-	b.Note = fmt.Sprintf("tightest title frame of the layouts this kind binds (%s%s)", strings.Join(ids, ", "), more)
-	return b
+	return bound.Budget, fmt.Sprintf("measured on bound layout %s", bound.LayoutID)
 }

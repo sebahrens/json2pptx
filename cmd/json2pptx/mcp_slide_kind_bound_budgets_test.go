@@ -27,12 +27,12 @@ func TestSlideKindTitleBudgetFollowsTheBoundLayout(t *testing.T) {
 	content := measuredTextBudget{MaxChars: 85, PerLine: 43, Lines: 2}
 	m := templateTextBudgets{Title: map[string]measuredTextBudget{budgetRoleContent: content}}
 	m.Bound = map[string]boundTitleBudget{
-		string(semantic.KindAgenda):    {Budget: measuredTextBudget{MaxChars: 35, PerLine: 18, Lines: 2}, Layouts: []string{"slideLayout7", "slideLayout9"}},
-		string(semantic.KindPlainList): {Budget: measuredTextBudget{MaxChars: 120, PerLine: 60, Lines: 2}, Layouts: []string{"slideLayout3"}},
+		string(semantic.KindAgenda):    {Budget: measuredTextBudget{MaxChars: 35, PerLine: 18, Lines: 2}, LayoutID: "slideLayout7"},
+		string(semantic.KindPlainList): {Budget: measuredTextBudget{MaxChars: 120, PerLine: 60, Lines: 2}, LayoutID: "slideLayout3"},
 	}
 	got := titleBudgetOf(t, semantic.KindAgenda, m)
-	if got.MaxChars != 35 || got.MaxCharsPerLine != 18 || !strings.Contains(got.Note, "slideLayout7, slideLayout9") {
-		t.Errorf("agenda title budget = %+v, want the bound layouts' 35 chars and their ids", got)
+	if got.MaxChars != 35 || got.MaxCharsPerLine != 18 || !strings.Contains(got.Note, "slideLayout7") {
+		t.Errorf("agenda title budget = %+v, want the limiting layout's 35 chars and its id", got)
 	}
 	if got := titleBudgetOf(t, semantic.KindPlainList, m); got.MaxChars != 85 || got.Note != "" {
 		t.Errorf("a wider bound layout must not widen the budget: %+v", got)
@@ -62,7 +62,7 @@ func TestBoundTitleBudgetsAreMeasuredFromTheTemplate(t *testing.T) {
 		t.Fatal("midnight-blue binds kinds to layouts: expected bound title budgets")
 	}
 	for k, b := range bound.Bound {
-		if b.Budget.MaxChars <= 0 || len(b.Layouts) == 0 {
+		if b.Budget.MaxChars <= 0 || b.LayoutID == "" {
 			t.Errorf("%s: empty bound budget %+v", k, b)
 		}
 	}

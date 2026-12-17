@@ -2,14 +2,18 @@ package generator
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 const nbsp = " "
+
+const defaultSubtitlePt = 24.0
 
 const monthNames = `(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)`
 
@@ -44,15 +48,15 @@ func shapeTextWidth(shape *shapeXML) int64 {
 
 // subtitleLines measures text in shape's current width at its font size.
 func subtitleLines(shape *shapeXML, text, fontName string) int {
-	size := extractFontSizeFromShape(shape)
-	if size <= 0 {
-		size = 2400
-	}
 	w := shapeTextWidth(shape)
 	if w <= 0 {
 		return 0
 	}
-	m, err := textfit.MeasureRun(text, fontName, float64(size)/100, w, 1)
+	return subtitleTextLines(text, fontName, subtitlePt(shape), w, 1)
+}
+
+func subtitleTextLines(text, fontName string, fontPt float64, width int64, maxLines int) int {
+	m, err := textfit.MeasureRun(text, fontName, fontPt, width, maxLines)
 	if err != nil {
 		return 0
 	}
@@ -63,9 +67,59 @@ func subtitleLines(shape *shapeXML, text, fontName string) int {
 func subtitlePt(shape *shapeXML) float64 {
 	size := extractFontSizeFromShape(shape)
 	if size <= 0 {
-		size = 2400
+		return defaultSubtitlePt
 	}
 	return float64(size) / 100
+}
+
+// SubtitleCapacity measures writing guidance at the size and width used by
+// subtitle wrapping. Longer subtitles may span the title's width. The total
+// estimates how much ordinary text fits vertically, even when it wraps.
+func SubtitleCapacity(subtitle, title *types.PlaceholderInfo, bodyFont string) (total, oneLine, lines int) {
+	if subtitle == nil {
+		return 0, 0, 0
+	}
+	outerWidth := subtitle.Bounds.Width
+	if title != nil {
+		outerWidth = max(outerWidth, title.Bounds.Width)
+	}
+	insets := [4]int64{91440, 45720, 91440, 45720}
+	if subtitle.InsetsEMU != nil {
+		insets = *subtitle.InsetsEMU
+	}
+	width := outerWidth - insets[0] - insets[2]
+	if width <= 0 || subtitle.Bounds.Height <= 0 {
+		return 0, 0, 0
+	}
+	size := subtitle.SubtitleParagraphSizeHPt
+	if size == 0 {
+		for _, level := range subtitle.LevelStyles {
+			if level.SizeSource == types.StyleSourceLayout && level.SizeHundredthsPt > 0 {
+				size = level.SizeHundredthsPt
+				break
+			}
+		}
+	}
+	fontPt := defaultSubtitlePt
+	if size > 0 {
+		fontPt = float64(size) / 100
+	}
+	height := subtitle.Bounds.Height - insets[1] - insets[3]
+	lines = max(1, int(float64(height)/(fontPt*1.2*types.EMUPerPoint)))
+	const sample = "The steering committee reviewed progress and agreed on a revised delivery plan. "
+	probe := strings.Repeat(sample, 16)
+	capacity := func(allowed int) int {
+		firstOver := sort.Search(len(probe), func(i int) bool {
+			n := subtitleTextLines(probe[:i+1], bodyFont, fontPt, width, allowed)
+			return n == 0 || n > allowed
+		})
+		return len(strings.TrimRight(probe[:firstOver], " "))
+	}
+	oneLine = capacity(1)
+	if oneLine == 0 {
+		return 0, 0, 0
+	}
+	return capacity(lines), oneLine, lines
 }
 
 // subtitleOneLinePrefix is the longest whole-word start of text that holds on

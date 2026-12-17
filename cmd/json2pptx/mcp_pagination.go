@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -65,6 +66,23 @@ const (
 	paginationMaxPageSize     = 200
 )
 
+// templatePaginationParams enforces the integer schema while accepting integer
+// strings and clamping out-of-range integers for existing callers.
+func templatePaginationParams(request mcp.CallToolRequest) (int, int, string, string) {
+	if value, has := request.GetArguments()["page_size"]; has {
+		switch n := value.(type) {
+		case float64:
+			if math.IsNaN(n) || math.IsInf(n, 0) || n != math.Trunc(n) {
+				return 0, 0, "page_size", "page_size must be an integer"
+			}
+		case int, string:
+		default:
+			return 0, 0, "page_size", "page_size must be an integer"
+		}
+	}
+	return paginationParams(request)
+}
+
 // paginationParams parses cursor and page_size from an MCP request.
 // Returns offset (0 if absent), clamped pageSize, and an error message
 // string for invalid input (empty when no error). An empty cursor maps
@@ -74,7 +92,7 @@ func paginationParams(request mcp.CallToolRequest) (offset, pageSize int, errFie
 	if v, ok := request.GetArguments()["page_size"]; ok {
 		switch x := v.(type) {
 		case float64:
-			pageSize = int(x)
+			pageSize = int(min(max(x, 1), paginationMaxPageSize))
 		case int:
 			pageSize = x
 		case string:
@@ -94,14 +112,24 @@ func paginationParams(request mcp.CallToolRequest) (offset, pageSize int, errFie
 		pageSize = paginationMaxPageSize
 	}
 
+	offset, errField, errMsg = paginationOffset(request)
+	return offset, pageSize, errField, errMsg
+}
+
+func paginationOffset(request mcp.CallToolRequest) (int, string, string) {
 	if c, err := request.RequireString("cursor"); err == nil && c != "" {
 		n, parseErr := strconv.Atoi(c)
 		if parseErr != nil || n < 0 {
-			return 0, 0, "cursor", fmt.Sprintf("invalid cursor %q: must be a non-negative integer string", c)
+			return 0, "cursor", fmt.Sprintf("invalid cursor %q: must be a non-negative integer string", c)
 		}
-		offset = n
+		return n, "", ""
 	}
-	return offset, pageSize, "", ""
+	return 0, "", ""
+}
+
+func templatePageSize(description string) mcp.ToolOption {
+	return mcp.WithNumber("page_size", mcp.Description(description), mcp.Min(1), mcp.Max(paginationMaxPageSize),
+		func(schema map[string]any) { schema["type"] = "integer" })
 }
 
 // paginationSlice returns the [start, end) slice indices and the next
