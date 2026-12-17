@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode/utf8"
+
+	"github.com/sebahrens/json2pptx/internal/textfit"
 
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -86,10 +89,13 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 			(isTitleShape(shape) && titleCount == 1) {
 			continue
 		}
+		paragraph.Properties.Algn = eyebrowAlignment(shape, ctx.masterXMLForLayout(layoutID))
+		if !foldIntoTitle && !ctx.titleTrackerFits(label, layoutID, fontSize, paragraph.Properties.Algn, *shape.ShapeProperties.Transform, shape.TextBody) {
+			return nil
+		}
 		if shape.TextBody == nil {
 			shape.TextBody = &textBodyXML{}
 		}
-		paragraph.Properties.Algn = eyebrowAlignment(shape, ctx.masterXMLForLayout(layoutID))
 		shape.TextBody.Paragraphs = []paragraphXML{paragraph}
 		if isTitleShape(shape) {
 			// Keep the dedicated slot's authored geometry but remove its title
@@ -126,6 +132,10 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 			return fmt.Errorf("title placeholder is too short for a separate eyebrow textbox")
 		}
 		paragraph.Properties.Algn = eyebrowAlignment(title, ctx.masterXMLForLayout(layoutID))
+		band := transformXML{Offset: xfrm.Offset, Extent: extentXML{CX: xfrm.Extent.CX, CY: fontHeight}}
+		if !foldIntoTitle && !ctx.titleTrackerFits(label, layoutID, fontSize, paragraph.Properties.Algn, band, nil) {
+			return nil
+		}
 		var nextID uint32
 		for j := range *shapes {
 			if id := (*shapes)[j].NonVisualProperties.ConnectionNonVisual.ID; id >= nextID {
@@ -140,10 +150,7 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 				ConnectionNonVisual: connectionNonVisualXML{ID: nextID, Name: shapeName},
 				NonVisualShape:      nonVisualShapeXML{TxBox: true},
 			},
-			ShapeProperties: shapePropertiesXML{Transform: &transformXML{
-				Offset: xfrm.Offset,
-				Extent: extentXML{CX: xfrm.Extent.CX, CY: fontHeight},
-			}},
+			ShapeProperties: shapePropertiesXML{Transform: &band},
 			TextBody: &textBodyXML{
 				BodyProperties: &bodyPropertiesXML{Wrap: "none", Anchor: "ctr"},
 				Paragraphs:     []paragraphXML{paragraph},
@@ -158,6 +165,54 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 		return nil
 	}
 	return fmt.Errorf("eyebrow %q has no title placeholder", eyebrow)
+}
+
+// A no-wrap text box can paint past its extent. Reserve room for character
+// spacing and renderer font substitution before adding the optional band.
+func (ctx *singlePassContext) titleTrackerFits(label, layoutID string, fontSize int, alignment string, band transformXML, body *textBodyXML) bool {
+	if strings.ContainsAny(label, "\r\n\t") {
+		return false
+	}
+	const defaultInset = 91440
+	left, right := int64(defaultInset), int64(defaultInset)
+	if body != nil && body.BodyProperties != nil {
+		if body.BodyProperties.LIns != nil {
+			left = *body.BodyProperties.LIns
+		}
+		if body.BodyProperties.RIns != nil {
+			right = *body.BodyProperties.RIns
+		}
+	}
+	width, err := textfit.MeasureLineWidth(label, ctx.themeForLayout(layoutID).bodyFont, float64(fontSize)/100)
+	spacing := int64(framedHPt(trackerSpacingHPt, ctx.slideFrameScale())) * 127
+	width += width/10 + spacing*int64(utf8.RuneCountInString(label))
+	available := band.Extent.CX - left - right
+	if err != nil || width > available {
+		return false
+	}
+	ink := band
+	ink.Extent.CX = width
+	ink.Offset.X += left
+	switch alignment {
+	case "ctr":
+		ink.Offset.X += (available - width) / 2
+	case "r":
+		ink.Offset.X += available - width
+	}
+	// Leave breathing room for ascenders, descenders and glyph overhang.
+	ink.Offset.X -= footerArtGap
+	ink.Offset.Y -= footerArtGap
+	ink.Extent.CX += 2 * footerArtGap
+	ink.Extent.CY += 2 * footerArtGap
+	for _, art := range ctx.footerObstaclesForLayout(layoutID) {
+		if art.kind == footerArtFill && art.box.Extent.CX*art.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {
+			continue // Background panel.
+		}
+		if footerBoxesOverlap(ink, uprightBox(art.box)) {
+			return false
+		}
+	}
+	return true
 }
 
 func eyebrowParagraph(eyebrow string, fontSize int, alignment string) paragraphXML {
