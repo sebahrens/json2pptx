@@ -1973,7 +1973,7 @@ func templatePrecedenceWarning(metaTemplate, argTemplatePath string) string {
 // next step of the render loop (go-slide-creator-6p9mm, go-slide-creator-z3pbp).
 // earlierPptx is the deck's previous artifact, whose delivered thumbnails a
 // repeat pass need not resend.
-func completeRenderDeckSpecResponse(res *renderDeckSpecResponse, templateWarnings []string, earlierPptx ...string) {
+func completeRenderDeckSpecResponse(ctx context.Context, res *renderDeckSpecResponse, templateWarnings []string, earlierPptx ...string) {
 	if len(templateWarnings) > 0 {
 		res.Warnings = append(append([]string(nil), templateWarnings...), res.Warnings...)
 	}
@@ -1986,7 +1986,7 @@ func completeRenderDeckSpecResponse(res *renderDeckSpecResponse, templateWarning
 		return
 	}
 	ready := res.DeterministicReady != nil && *res.DeterministicReady
-	res.NextToolCall = renderNextToolCall(ready, firstBlockingSemanticCall(res.Diagnostics), res.PptxPath, res.ChangedSlides, earlierPptx...)
+	res.NextToolCall = renderNextToolCall(ctx, ready, firstBlockingSemanticCall(res.Diagnostics), res.PptxPath, res.ChangedSlides, earlierPptx...)
 	// Shown on a deck's first render, before any submit; a revision render
 	// stays compact (get_started carries it too).
 	if ready && (len(earlierPptx) == 0 || earlierPptx[0] == "") {
@@ -2060,32 +2060,38 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	if earlier != nil {
 		earlierPptx = earlier.RenderedPptx
 	}
-	completeRenderDeckSpecResponse(&res, f.TemplateWarnings, earlierPptx)
+	completeRenderDeckSpecResponse(ctx, &res, f.TemplateWarnings, earlierPptx)
 	// A patch on a deck the agent has already seen rendered gets the compact
 	// response; a first render keeps the full one.
 	renderedBefore := earlier != nil && earlier.Rendered != nil
-	narrowThumbnailCall(&res, renderedBefore)
+	narrowThumbnailCall(ctx, &res, renderedBefore)
 	if renderedBefore && (len(src.RawPatch) > 0 || src.Restore > 0) && !f.Verbose {
 		compactRenderResponse(&res)
 	}
 	return semanticSuccessOrInternal(ctx, "render_deck_spec", res)
 }
 
-// narrowThumbnailCall fits the thumbnails step to what the render changed: the
-// whole deck when every slide is new to the eye (a first render, a restyle),
-// only the slides that look different otherwise, and no call at all when a
-// re-render changed nothing visible — a notes edit, a reorder
-// (go-slide-creator-v5e9h).
-func narrowThumbnailCall(res *renderDeckSpecResponse, renderedBefore bool) {
+// narrowThumbnailCall uses review coverage to choose the next step of a
+// render with no visual edits. A new PPTX hash still needs evidence.
+func narrowThumbnailCall(ctx context.Context, res *renderDeckSpecResponse, renderedBefore bool) {
 	call := res.NextToolCall
 	if call == nil || call.Tool != "render_deck_thumbnails" {
 		return
 	}
-	switch {
-	case len(res.ChangedSlides) == 0 && renderedBefore:
-		res.NextToolCall = nil
-	case len(res.ChangedSlides) == 0 || len(res.ChangedSlides) >= res.SlideCount:
+	if len(res.ChangedSlides) == 0 || len(res.ChangedSlides) >= res.SlideCount {
 		delete(call.ArgsTemplate, "slide_indices")
+	}
+	if len(res.ChangedSlides) != 0 || !renderedBefore || res.ContentHash == "" || res.SlideCount == 0 {
+		return
+	}
+	key := thumbnailReviewKey{thumbnailSession(ctx), res.ContentHash}
+	covered, approved := thumbnailReviewEvidence(key)
+	if approved {
+		res.NextToolCall = nil
+	} else if missing := thumbnailReviewMissing(key, res.SlideCount, nil); len(missing) == 0 {
+		res.NextToolCall = nextCallSubmitVisualReview(res.PptxPath, res.ContentHash)
+	} else if len(covered) > 0 {
+		call.ArgsTemplate["slide_indices"] = missing
 	}
 }
 

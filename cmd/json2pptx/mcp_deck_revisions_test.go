@@ -302,10 +302,16 @@ func TestChangedSlidesAlwaysPresent(t *testing.T) {
 		t.Errorf("re-rendering an unchanged deck should report changed_slides: [], got:\n%s", resultText(again))
 	}
 
+	var againRendered renderDeckSpecResponse
+	structuredInto(t, again.StructuredContent, &againRendered)
+	if call := againRendered.NextToolCall; call == nil || call.Tool != "render_deck_thumbnails" {
+		t.Errorf("unchanged render without evidence needs a thumbnail call: %+v", call)
+	}
+
 	// Notes never show on a slide.
 	notes := renderDeckSpec(t, mc, map[string]any{"deck_id": id,
 		"patch": []any{map[string]any{"op": "add", "path": "/slides/1/notes", "value": "Say the number twice."}}})
-	if len(notes.ChangedSlides) != 0 || changeOf(notes.SlideChanges, "s2") != slideChangeNotesOnly || notes.NextToolCall != nil {
+	if len(notes.ChangedSlides) != 0 || changeOf(notes.SlideChanges, "s2") != slideChangeNotesOnly || notes.NextToolCall == nil || notes.NextToolCall.Tool != "render_deck_thumbnails" {
 		t.Errorf("notes-only edit: changed_slides=%v slide_changes=%+v next=%+v", notes.ChangedSlides, notes.SlideChanges, notes.NextToolCall)
 	}
 

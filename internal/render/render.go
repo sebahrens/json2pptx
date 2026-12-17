@@ -680,53 +680,11 @@ func RenderSlideOpts(pptxPath string, slideIndex, density int, force bool) (*Sli
 // RenderSlideOptsContext renders one slide and aborts conversion or decoding
 // when the caller cancels the context.
 func RenderSlideOptsContext(ctx context.Context, pptxPath string, slideIndex, density int, force bool) (*SlideImage, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	if err := CheckDependencies(); err != nil {
-		return nil, err
-	}
-
-	hash, err := hashFile(pptxPath)
+	pngs, hash, cleanup, err := deckPNGsContext(ctx, pptxPath, density, force)
 	if err != nil {
-		return nil, fmt.Errorf("hash pptx: %w", err)
+		return nil, err
 	}
-
-	key := cacheKey(hash, density)
-	var pngs []string
-
-	if !force {
-		pngs = getCachedPNGs(key)
-	}
-
-	if pngs == nil {
-		tmpDir, err := os.MkdirTemp("", "render-slide-*")
-		if err != nil {
-			return nil, fmt.Errorf("create temp dir: %w", err)
-		}
-		defer os.RemoveAll(tmpDir)
-
-		pdfPath, err := pptxToPDF(ctx, pptxPath, tmpDir)
-		if err != nil {
-			return nil, err
-		}
-
-		pngs, err = pdfToPNGs(ctx, pdfPath, tmpDir, density)
-		if err != nil {
-			return nil, err
-		}
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-
-		// Same visible slide, same image, whichever revision it was rendered
-		// from (go-slide-creator-6ffgv).
-		stabilizeSlidePNGs(pptxPath, pngs, density, force)
-		storeCachePNGs(key, pngs)
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-	}
+	defer cleanup()
 
 	if slideIndex < 0 || slideIndex >= len(pngs) {
 		return nil, fmt.Errorf("slide_index %d out of range (deck has %d slides)", slideIndex, len(pngs))
@@ -983,58 +941,93 @@ func deckPNGs(pptxPath string, density int, force bool) (pngs []string, hash str
 	return deckPNGsContext(context.Background(), pptxPath, density, force)
 }
 
-func deckPNGsContext(ctx context.Context, pptxPath string, density int, force bool) (pngs []string, hash string, cleanup func(), err error) {
-	cleanup = func() {}
+func deckPNGsContext(ctx context.Context, pptxPath string, density int, force bool) ([]string, string, func(), error) {
 	if err := ctx.Err(); err != nil {
-		return nil, "", cleanup, err
+		return nil, "", nil, err
 	}
 	if err := CheckDependencies(); err != nil {
-		return nil, "", cleanup, err
-	}
-
-	hash, err = hashFile(pptxPath)
-	if err != nil {
-		return nil, "", cleanup, fmt.Errorf("hash pptx: %w", err)
-	}
-
-	key := cacheKey(hash, density)
-	if !force {
-		pngs = getCachedPNGs(key)
-	}
-	if pngs != nil {
-		if err := ctx.Err(); err != nil {
-			return nil, "", cleanup, err
-		}
-		return pngs, hash, cleanup, nil
+		return nil, "", nil, err
 	}
 
 	tmpDir, err := os.MkdirTemp("", "render-deck-*")
 	if err != nil {
-		return nil, "", cleanup, fmt.Errorf("create temp dir: %w", err)
+		return nil, "", nil, fmt.Errorf("create temp dir: %w", err)
 	}
-	cleanup = func() { _ = os.RemoveAll(tmpDir) }
-
-	pdfPath, err := pptxToPDF(ctx, pptxPath, tmpDir)
+	cleanup := func() { _ = os.RemoveAll(tmpDir) }
+	pngs, hash, err := renderDeckSnapshot(ctx, pptxPath, tmpDir, density, force)
 	if err != nil {
 		cleanup()
-		return nil, "", func() {}, err
-	}
-	pngs, err = pdfToPNGs(ctx, pdfPath, tmpDir, density)
-	if err != nil {
-		cleanup()
-		return nil, "", func() {}, err
-	}
-	if err := ctx.Err(); err != nil {
-		cleanup()
-		return nil, "", func() {}, err
-	}
-	stabilizeSlidePNGs(pptxPath, pngs, density, force)
-	storeCachePNGs(key, pngs)
-	if err := ctx.Err(); err != nil {
-		cleanup()
-		return nil, "", func() {}, err
+		return nil, "", nil, err
 	}
 	return pngs, hash, cleanup, nil
+}
+
+// renderDeckSnapshot takes one copy of the source so the converter, cache
+// identity and slide fingerprints use the same bytes even if the path changes.
+func renderDeckSnapshot(ctx context.Context, pptxPath, tmpDir string, density int, force bool) ([]string, string, error) {
+	snapshot := filepath.Join(tmpDir, filepath.Base(pptxPath))
+	hash, err := snapshotPPTX(ctx, pptxPath, snapshot)
+	if err != nil {
+		return nil, "", fmt.Errorf("snapshot pptx: %w", err)
+	}
+	key := cacheKey(hash, density)
+	var pngs []string
+	if !force {
+		pngs = getCachedPNGs(key)
+	}
+	if pngs == nil {
+		pdfPath, err := pptxToPDF(ctx, snapshot, tmpDir)
+		if err != nil {
+			return nil, "", err
+		}
+		pngs, err = pdfToPNGs(ctx, pdfPath, tmpDir, density)
+		if err != nil {
+			return nil, "", err
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, "", err
+		}
+		stabilizeSlidePNGs(snapshot, pngs, density, force)
+		storeCachePNGs(key, pngs)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, "", err
+	}
+	return pngs, hash, nil
+}
+
+func snapshotPPTX(ctx context.Context, source, snapshot string) (string, error) {
+	in, err := os.Open(source)
+	if err != nil {
+		return "", err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(snapshot, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return "", err
+	}
+	hash := sha256.New()
+	_, copyErr := io.Copy(io.MultiWriter(out, hash), snapshotReader{ctx: ctx, Reader: in})
+	closeErr := out.Close()
+	if copyErr != nil {
+		return "", copyErr
+	}
+	if closeErr != nil {
+		return "", closeErr
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
+}
+
+type snapshotReader struct {
+	ctx context.Context
+	io.Reader
+}
+
+func (r snapshotReader) Read(p []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return r.Reader.Read(p)
 }
 
 // InvalidateCache removes all cached render results.

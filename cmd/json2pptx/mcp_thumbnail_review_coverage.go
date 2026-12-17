@@ -3,12 +3,12 @@ package main
 import (
 	"context"
 	"fmt"
+	"maps"
 	"sync"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
-	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 )
 
@@ -21,9 +21,9 @@ type thumbnailReviewKey struct {
 
 var thumbnailReviewCoverage = struct {
 	mu      sync.Mutex
-	entries map[thumbnailReviewKey]map[int]bool
+	entries map[thumbnailReviewKey]*thumbnailReviewState
 	order   []thumbnailReviewKey
-}{entries: map[thumbnailReviewKey]map[int]bool{}}
+}{entries: map[thumbnailReviewKey]*thumbnailReviewState{}}
 
 func thumbnailSession(ctx context.Context) string {
 	if session := server.ClientSessionFromContext(ctx); session != nil {
@@ -32,60 +32,77 @@ func thumbnailSession(ctx context.Context) string {
 	return ""
 }
 
-func thumbnailReviewMissing(key thumbnailReviewKey, total int, slides []renderedSlideMeta) []int {
+type thumbnailReviewState struct {
+	// Hash-only entries are attested by the caller through known_hashes.
+	delivered map[int]string
+	approved  bool
+}
+
+func updateThumbnailReviewState(key thumbnailReviewKey, delivered map[int]string, approved *bool) {
+	if len(key.hash) != 64 || len(delivered) == 0 && approved == nil {
+		return
+	}
 	c := &thumbnailReviewCoverage
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	covered := c.entries[key]
-	if covered == nil && len(slides) > 0 {
+	state := c.entries[key]
+	if state == nil {
 		if len(c.order) == maxShownImageArtifacts {
 			delete(c.entries, c.order[0])
 			c.order = c.order[1:]
 		}
-		covered = map[int]bool{}
-		c.entries[key] = covered
+		state = &thumbnailReviewState{delivered: map[int]string{}}
+		c.entries[key] = state
 		c.order = append(c.order, key)
 	}
-	for _, slide := range slides {
-		// Hash-only entries correspond to images the caller said it holds.
-		covered[slide.Index] = true
+	for index, hash := range delivered {
+		state.delivered[index] = hash
 	}
+	if approved != nil {
+		state.approved = *approved
+	}
+}
+
+func thumbnailReviewEvidence(key thumbnailReviewKey) (map[int]string, bool) {
+	c := &thumbnailReviewCoverage
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if state := c.entries[key]; state != nil {
+		return maps.Clone(state.delivered), state.approved
+	}
+	return nil, false
+}
+
+func thumbnailReviewMissing(key thumbnailReviewKey, total int, pending map[int]string) []int {
+	covered, _ := thumbnailReviewEvidence(key)
 	var missing []int
 	for i := 0; i < total; i++ {
-		if !covered[i] {
+		if covered[i] == "" && pending[i] == "" {
 			missing = append(missing, i)
 		}
 	}
 	return missing
 }
 
-func stampThumbnailArtifact(ctx context.Context, request mcp.CallToolRequest, resp *renderedDeckThumbnailsResponse, shown []int, images []api.MCPImage, sheet bool) {
+func stampThumbnailArtifact(ctx context.Context, request mcp.CallToolRequest, resp *renderedDeckThumbnailsResponse, pending map[int]string) {
 	path := request.GetString("pptx_path", "")
 	stampSlideIDs(path, resp.Slides)
 	resp.LargerRender = largerRenderFor(path, resp.Slides)
 	artifact, err := describeArtifact(path, "pptx")
-	if err != nil {
+	if err != nil || len(resp.SourceHash) != 64 {
 		return
 	}
-	// Do not bind pixels to a different revision if the path was replaced
-	// while the renderer was working.
-	if len(resp.SourceHash) == 64 && resp.SourceHash != artifact.SHA256 {
-		resp.NextToolCall = &patterns.ToolCallSuggestion{Tool: "render_deck_thumbnails",
-			ArgsTemplate: map[string]any{"pptx_path": path}}
+	if resp.SourceHash != artifact.SHA256 {
+		resp.NextToolCall = refreshThumbnailsCall(path)
 		resp.PageNote = "The PPTX changed during rendering. Fetch thumbnails of the current revision."
 		return
 	}
-	for i, idx := range shown {
-		recordShownImageHash(artifact.SHA256, idx, images[i].Data)
-	}
-	slides := resp.Slides
-	if sheet {
-		// A contact sheet shows structure. The individual images are needed
-		// to inspect the text and provide evidence for review.
-		slides = nil
-	}
-	missing := thumbnailReviewMissing(thumbnailReviewKey{thumbnailSession(ctx), artifact.SHA256}, resp.SlideCount, slides)
-	setThumbnailReviewNextCall(request, resp, path, artifact.SHA256, missing)
+	missing := thumbnailReviewMissing(thumbnailReviewKey{thumbnailSession(ctx), resp.SourceHash}, resp.SlideCount, pending)
+	setThumbnailReviewNextCall(request, resp, path, resp.SourceHash, missing)
+}
+
+func refreshThumbnailsCall(path string) *patterns.ToolCallSuggestion {
+	return &patterns.ToolCallSuggestion{Tool: "render_deck_thumbnails", ArgsTemplate: map[string]any{"pptx_path": path}}
 }
 
 func setThumbnailReviewNextCall(request mcp.CallToolRequest, resp *renderedDeckThumbnailsResponse, path, hash string, missing []int) {

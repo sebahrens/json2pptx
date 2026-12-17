@@ -248,6 +248,9 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 						return argInvalidValue("generate_presentation", "STALE_REVISION", "idempotency_key", "the cached PPTX belongs to an earlier raw-deck revision; use a fresh idempotency_key for the current deck", "string", idemKey, nil), nil
 					}
 				}
+				if out.NextToolCall != nil && out.NextToolCall.Tool == "render_deck_thumbnails" {
+					out.NextToolCall = nextCallRenderThumbnails(ctx, out.OutputPath, nil)
+				}
 				out.IdempotentReplay = true
 				return api.MCPSuccessResult(ctx, canonicalRawRender(out))
 			}
@@ -298,7 +301,7 @@ func (mc *mcpConfig) handleGenerate(ctx context.Context, request mcp.CallToolReq
 	// A reason quotes its finding's place: the authored one.
 	output.BlockingReasons = authored.sentences(status.BlockingReasons, output.FitFindings)
 	output.DeterministicBlockingReasons = authored.sentences(status.DeterministicBlockingReasons, output.FitFindings)
-	output.NextToolCall = renderNextToolCall(status.DeterministicReady, firstBlockingFitCall(output.FitFindings), outputPath, nil)
+	output.NextToolCall = renderNextToolCall(ctx, status.DeterministicReady, firstBlockingFitCall(output.FitFindings), outputPath, nil)
 	recordDeterministicGate(outputPath, output.DeterministicBlockingReasons)
 
 	mc.idempotency.Set("generate_presentation", idemKey, idemFingerprint, output)
@@ -2083,6 +2086,8 @@ Cost: a 15-slide pass is ~600KB at density 50 (1MB+ at 100): use 50–75 for ful
 			mcp.Description("DPI for thumbnails. Default 50; use 50–75 for a full-deck pass (density 100 about doubles the payload). Range: 25-150."),
 		),
 		mcp.WithNumber("max_slides",
+			func(property map[string]any) { property["type"] = "integer" },
+			mcp.Min(1),
 			mcp.Description("Maximum slides to render, from the first. Default 50, 8 images per result. Not with slide_indices."),
 		),
 		mcp.WithArray("slide_indices",
@@ -2178,11 +2183,13 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 	density := clampedRenderDensity(request.GetArguments(), defaultThumbnailDensity, 25, 150)
 
 	maxSlides := 50
-	_, hasMaxSlides := request.GetArguments()["max_slides"]
-	if v, ok := request.GetArguments()["max_slides"].(float64); ok {
-		m := int(v)
-		if m > 0 {
-			maxSlides = m
+	rawMaxSlides, hasMaxSlides := request.GetArguments()["max_slides"]
+	if hasMaxSlides {
+		var ok bool
+		maxSlides, ok = reviewIndex(rawMaxSlides)
+		if !ok || maxSlides < 1 {
+			return argInvalidValue("render_deck_thumbnails", diagnostics.CodeInvalidParameter, "max_slides",
+				"max_slides must be a positive integer", "integer", 1, nil), nil
 		}
 	}
 

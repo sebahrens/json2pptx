@@ -24,6 +24,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 	"sync"
@@ -79,20 +80,11 @@ var shownImages = struct {
 
 const maxShownImageArtifacts = 64
 
-// recordShownImage notes that the image block data was delivered as slide idx
-// of the PPTX at pptxPath.
-func recordShownImage(pptxPath string, idx int, data []byte) {
-	if pptxPath == "" || len(data) == 0 {
-		return
-	}
-	artifact, err := describeArtifact(pptxPath, "pptx")
-	if err != nil {
-		return
-	}
-	recordShownImageHash(artifact.SHA256, idx, data)
-}
-
+// recordShownImageHash binds delivered pixels to the converter's source digest.
 func recordShownImageHash(artifactHash string, idx int, data []byte) {
+	if len(artifactHash) != 64 || len(data) == 0 {
+		return
+	}
 	sum := sha256.Sum256(data)
 	h := hex.EncodeToString(sum[:])
 	m := &shownImages
@@ -140,7 +132,7 @@ func knownSlideHashes(artifactHash string) map[int][]string {
 // hard rejection (wrapping errVisualReviewRejected): the image is positively not
 // that slide of this deck. A slide whose index has no cached render is counted
 // unverified — absence of a render is not evidence of forgery.
-func verifyReviewImages(slides []visualqa.ReviewSlide, artifactHash string, total int) (*imageVerification, error) {
+func verifyReviewImages(slides []visualqa.ReviewSlide, artifactHash string, total int, delivered map[int]string) (*imageVerification, error) {
 	v := &imageVerification{
 		Status:         imageVerificationVerified,
 		Method:         "render_cache",
@@ -148,6 +140,18 @@ func verifyReviewImages(slides []visualqa.ReviewSlide, artifactHash string, tota
 		VerifiedSlides: 0,
 	}
 	known := knownSlideHashes(artifactHash)
+	if len(delivered) > 0 {
+		// A force refresh or cache eviction can leave the delivered render
+		// out of the converter cache. Its pixels were still delivered.
+		bound := make(map[int][]string, len(known)+len(delivered))
+		maps.Copy(bound, known)
+		known = bound
+		for idx, hash := range delivered {
+			if hash != "" && !containsHash(known[idx], hash) {
+				known[idx] = append(append([]string(nil), known[idx]...), hash)
+			}
+		}
+	}
 	if len(known) == 0 {
 		v.Status = imageVerificationUnverifiable
 		v.Reasons = append(v.Reasons, fmt.Sprintf("this server has no cached render of artifact %s, so the submitted images could not be compared against its pixels", shortHash(artifactHash)))

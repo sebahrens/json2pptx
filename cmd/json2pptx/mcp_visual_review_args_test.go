@@ -22,11 +22,21 @@ func submitReview(t *testing.T, args map[string]any) *mcp.CallToolResult {
 	return res
 }
 
+func recordReviewFixtureDelivery(t *testing.T, sha string, imgs []string) {
+	t.Helper()
+	hashes := make(map[int]string, len(imgs))
+	for i, img := range imgs {
+		hashes[i] = visualqa.PixelHash(mustRead(t, img))
+	}
+	updateThumbnailReviewState(thumbnailReviewKey{hash: sha}, hashes, nil)
+}
+
 // The obvious shapes first-time agents sent (g1 calls 3-11, r8 calls 36-38)
 // are accepted and reach the complete status.
 func TestSubmitVisualReview_ObviousShapesAreAccepted(t *testing.T) {
 	pptx, sha, imgs := renderReviewFixture(t)
 	stubRenderCache(t, imgs)
+	recordReviewFixtureDelivery(t, sha, imgs)
 	hash := func(i int) string {
 		return visualqa.PixelHash(mustRead(t, imgs[i]))
 	}
@@ -66,8 +76,9 @@ func TestSubmitVisualReview_ObviousShapesAreAccepted(t *testing.T) {
 }
 
 func TestSubmitVisualReview_FindingsOnOneSlideDefaultItToChangesRequested(t *testing.T) {
-	pptx, _, imgs := renderReviewFixture(t)
+	pptx, sha, imgs := renderReviewFixture(t)
 	stubRenderCache(t, imgs)
+	recordReviewFixtureDelivery(t, sha, imgs)
 	res := submitReview(t, map[string]any{
 		"pptx_path": pptx, "approve_all": true,
 		"slides": []any{map[string]any{"index": 1, "findings": []any{map[string]any{"severity": "P1", "category": "text_overflow"}}}},
@@ -81,8 +92,9 @@ func TestSubmitVisualReview_FindingsOnOneSlideDefaultItToChangesRequested(t *tes
 // A finding with no description is stored, and the response says which one to
 // complete rather than accepting it without a word (BENCH friction).
 func TestSubmitVisualReview_EmptyFindingTextIsReported(t *testing.T) {
-	pptx, _, imgs := renderReviewFixture(t)
+	pptx, sha, imgs := renderReviewFixture(t)
 	stubRenderCache(t, imgs)
+	recordReviewFixtureDelivery(t, sha, imgs)
 	res := submitReview(t, map[string]any{
 		"pptx_path": pptx, "approve_all": true,
 		"slides": []any{map[string]any{"index": 1, "findings": []any{

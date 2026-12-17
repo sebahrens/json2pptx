@@ -1,13 +1,10 @@
 package main
 
 import (
+	"context"
 	"sort"
 	"sync"
 	"time"
-
-	"github.com/mark3labs/mcp-go/mcp"
-
-	"github.com/sebahrens/json2pptx/internal/render"
 )
 
 // Thumbnail hashes the server has already handed out (go-slide-creator-wfhvv).
@@ -22,15 +19,20 @@ import (
 // A content_hash is a pixel hash, so it is only comparable at the density it
 // was rendered at: the record keeps the density with the hashes.
 
-// deliveredThumbnails remembers, per PPTX path, the content_hash of each slide
+// deliveredThumbnails remembers, per session and PPTX path, the content_hash of each slide
 // image a render_deck_thumbnails call returned (as an image block, or as an
 // unchanged entry the caller already held). Same lifetime and bound as the
 // slide-id records.
 var deliveredThumbnails = struct {
 	mu      sync.Mutex
-	entries map[string]*deliveredThumbnailRecord
+	entries map[thumbnailPathKey]*deliveredThumbnailRecord
 	now     func() time.Time
-}{entries: make(map[string]*deliveredThumbnailRecord), now: time.Now}
+}{entries: make(map[thumbnailPathKey]*deliveredThumbnailRecord), now: time.Now}
+
+type thumbnailPathKey struct {
+	session string
+	path    string
+}
 
 type deliveredThumbnailRecord struct {
 	// byDensity maps a render density to slide index → content_hash.
@@ -46,20 +48,9 @@ const maxCarriedKnownHashes = 50
 // defaultThumbnailDensity is render_deck_thumbnails' default DPI.
 const defaultThumbnailDensity = 50
 
-// recordDeckThumbnails notes every slide of a render_deck_thumbnails response
-// as one the caller now holds: the thumbnails step after the next render
-// names these hashes.
-func recordDeckThumbnails(request mcp.CallToolRequest, deck *render.DeckResult) {
-	delivered := make(map[int]string, len(deck.Slides))
-	for _, s := range deck.Slides {
-		delivered[s.Index] = s.ContentHash
-	}
-	recordDeliveredThumbnails(request.GetString("pptx_path", ""), clampedRenderDensity(request.GetArguments(), defaultThumbnailDensity, 25, 150), delivered)
-}
-
 // recordDeliveredThumbnails notes the slide hashes a thumbnails call returned
 // for pptxPath at density.
-func recordDeliveredThumbnails(pptxPath string, density int, hashes map[int]string) {
+func recordDeliveredThumbnails(ctx context.Context, pptxPath string, density int, hashes map[int]string) {
 	if pptxPath == "" || len(hashes) == 0 {
 		return
 	}
@@ -67,7 +58,8 @@ func recordDeliveredThumbnails(pptxPath string, density int, hashes map[int]stri
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	now := t.now()
-	rec := t.entries[pptxPath]
+	key := thumbnailPathKey{thumbnailSession(ctx), pptxPath}
+	rec := t.entries[key]
 	if rec == nil || now.After(rec.expiresAt) {
 		if len(t.entries) >= maxRenderedSlideTOCs {
 			for k, e := range t.entries {
@@ -76,11 +68,11 @@ func recordDeliveredThumbnails(pptxPath string, density int, hashes map[int]stri
 				}
 			}
 			if len(t.entries) >= maxRenderedSlideTOCs {
-				t.entries = make(map[string]*deliveredThumbnailRecord)
+				t.entries = make(map[thumbnailPathKey]*deliveredThumbnailRecord)
 			}
 		}
 		rec = &deliveredThumbnailRecord{byDensity: map[int]map[int]string{}}
-		t.entries[pptxPath] = rec
+		t.entries[key] = rec
 	}
 	rec.expiresAt = now.Add(renderedSlideTOCTTL)
 	slides := rec.byDensity[density]
@@ -103,13 +95,14 @@ func recordDeliveredThumbnails(pptxPath string, density int, hashes map[int]stri
 // slide a partial pass left out of the newest path keeps the hash an earlier
 // path delivered, so a one-slide pass does not shrink the held set
 // (go-slide-creator-tsgwg). Nil when nothing was delivered for any path.
-func heldThumbnailHashes(paths ...string) (hashes []string, density int) {
+func heldThumbnailHashes(ctx context.Context, paths ...string) (hashes []string, density int) {
 	t := &deliveredThumbnails
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	merged := map[int]map[int]string{}
+	session := thumbnailSession(ctx)
 	for _, p := range paths {
-		rec := t.entries[p]
+		rec := t.entries[thumbnailPathKey{session, p}]
 		if p == "" || rec == nil || t.now().After(rec.expiresAt) {
 			continue
 		}

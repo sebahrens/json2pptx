@@ -139,7 +139,7 @@ status is "visually_reviewed_current_revision" only when every slide is approved
 		mcp.WithArray("slides",
 			mcp.Description("Per slide: the image you inspected. index, verdict (approved) inferred."),
 			mcp.Items(visualReviewSlideItemSchema())),
-		mcp.WithBoolean("approve_all", mcp.Description("Approve all slides not in slides.")),
+		mcp.WithBoolean("approve_all", mcp.Description("Approve all slides omitted from slides. Each needs an individual thumbnail delivered to this session or explicit image evidence.")),
 		mcp.WithString("reviewer", mcp.Description(`Who reviewed: "host" (default, the calling agent) or "manual" (a human).`)),
 		mcp.WithString("revision", mcp.Description("Optional render_deck_spec revision; must match the deck's authoring manifest.")),
 	)
@@ -267,6 +267,7 @@ type submitVisualReviewInput struct {
 	Revision     string
 	Reviewer     string
 	Slides       []visualReviewSlideInput
+	delivered    map[int]string
 }
 
 type submitVisualReviewOutput struct {
@@ -314,10 +315,7 @@ func rejectReview(path string, details map[string]any, format string, args ...an
 	return &visualReviewRejection{Path: path, Message: fmt.Sprintf(format, args...), Details: details}
 }
 
-// checkReviewBinding reports the argument-specific rejections before the
-// generic completion check: a stale pptx_revision / revision, and the slide
-// indices the submission is missing, duplicates or has out of range.
-func checkReviewBinding(in submitVisualReviewInput, artifactSHA, currentRevision string, total int) error {
+func checkReviewRevision(in submitVisualReviewInput, artifactSHA, currentRevision string) error {
 	if in.PPTXRevision != artifactSHA {
 		return rejectReview("pptx_revision", map[string]any{"expected_revision": artifactSHA},
 			"pptx_revision %s is not the current file's sha256 %s: the PPTX changed since it was reviewed (or the hash is not its content_hash); re-render the thumbnails of the current file and resubmit with pptx_revision %s",
@@ -327,6 +325,10 @@ func checkReviewBinding(in submitVisualReviewInput, artifactSHA, currentRevision
 		return rejectReview("revision", map[string]any{"expected_revision": currentRevision},
 			"revision %s is not the deck's current revision %s; omit revision or send %s", in.Revision, currentRevision, currentRevision)
 	}
+	return nil
+}
+
+func checkReviewCoverage(in submitVisualReviewInput, total int) error {
 	seen := make(map[int]int, len(in.Slides))
 	for i, sl := range in.Slides {
 		if sl.Index == nil {
@@ -514,6 +516,9 @@ func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, 
 	// has one for this exact artifact, else the artifact hash itself.
 	manifestPath := in.PPTXPath + ".authoring.json"
 	manifest, currentRevision := currentReviewRevision(manifestPath, artifact.SHA256)
+	if err := checkReviewRevision(in, artifact.SHA256, currentRevision); err != nil {
+		return nil, err
+	}
 	claimedRevision := in.Revision
 	if claimedRevision == "" {
 		claimedRevision = currentRevision
@@ -529,7 +534,7 @@ func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, 
 	if err := appendReviewSlides(record, in.Slides, reviewer); err != nil {
 		return nil, err
 	}
-	if err := checkReviewBinding(in, artifact.SHA256, currentRevision, total); err != nil {
+	if err := checkReviewCoverage(in, total); err != nil {
 		return nil, err
 	}
 	if verr := record.ValidateCompletion(artifact.SHA256, currentRevision, total); verr != nil {
@@ -539,7 +544,7 @@ func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, 
 	// Bind the review to the artifact's own pixels: a well-formed review of
 	// somebody else's images is exactly how the completion status was forged
 	// (go-slide-creator-jltp).
-	verification, verr := verifyReviewImages(record.Slides, artifact.SHA256, total)
+	verification, verr := verifyReviewImages(record.Slides, artifact.SHA256, total, in.delivered)
 	if verr != nil {
 		return nil, verr
 	}
@@ -694,7 +699,7 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	if _, statErr := os.Stat(path); statErr != nil {
 		return mcpFileNotFoundError(tool, "pptx_path", path), nil
 	}
-	normalized, inferenceNotes := normalizeVisualReviewArgs(request.GetArguments(), path)
+	normalized, inferenceNotes := normalizeVisualReviewArgs(ctx, request.GetArguments(), path)
 	request.Params.Arguments = normalized
 	rev := request.GetString("pptx_revision", "")
 	if rev == "" {
@@ -713,17 +718,38 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 		return argInvalidJSON("slides", fmt.Sprintf("slides must be an array with one entry per slide, e.g. [%s]: %v", visualReviewSlideShape, err), "array", nil, replacementReviewSlidesCall(normalized, path)), nil
 	}
 
+	delivered, _ := thumbnailReviewEvidence(thumbnailReviewKey{thumbnailSession(ctx), rev})
 	out, err := submitVisualReview(submitVisualReviewInput{
 		PPTXPath:     path,
 		PPTXRevision: rev,
 		Revision:     request.GetString("revision", ""),
 		Reviewer:     request.GetString("reviewer", ""),
 		Slides:       slides,
+		delivered:    delivered,
 	})
 	if err != nil {
 		var rejection *visualReviewRejection
 		if errors.As(err, &rejection) {
-			return visualReviewRejectionResult(rejection, correctedReviewCall(normalized, path)), nil
+			next := correctedReviewCall(normalized, path)
+			switch {
+			case rejection.Path == "pptx_revision", rejection.Path == "revision":
+				next = refreshThumbnailsCall(path)
+			case strings.HasSuffix(rejection.Path, ".image_sha256"):
+				next = refreshThumbnailsCall(path)
+				indices := make([]int, 0)
+				for _, slide := range slides {
+					if slide.Index != nil && *slide.Index >= 0 && slide.ImagePath == "" && slide.ImageSHA256 == "" {
+						indices = append(indices, *slide.Index)
+					}
+				}
+				if len(indices) > 0 {
+					if rejection.Details == nil {
+						rejection.Details = map[string]any{}
+					}
+					rejection.Details["missing_image_indices"] = indices
+				}
+			}
+			return visualReviewRejectionResult(rejection, next), nil
 		}
 		if errors.Is(err, errVisualReviewRejected) {
 			return argInvalidValue(tool, "INVALID_PARAMETER", "slides", err.Error(), "array", nil, correctedReviewCall(normalized, path)), nil
@@ -731,7 +757,12 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 		return api.MCPSimpleError("INTERNAL", err.Error()), nil
 	}
 	out.Notes = append(out.Notes, inferenceNotes...)
-	return mcpOK(ctx, out)
+	res, err := mcpOK(ctx, out)
+	if err == nil && !res.IsError && ctx.Err() == nil && out.ImageVerification.verified() {
+		approved := out.Verdict == "approved"
+		updateThumbnailReviewState(thumbnailReviewKey{thumbnailSession(ctx), out.ArtifactSHA256}, nil, &approved)
+	}
+	return res, err
 }
 
 // visualReviewRejectionResult reports a rejection at the argument it names,
