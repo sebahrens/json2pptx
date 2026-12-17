@@ -1380,11 +1380,21 @@ var codeMetas = []patterns.FindingMeta{
 		WhenEmitted: "chart validation finds a series whose values array is shorter or longer than categories. The renderer plots the values it has and leaves the rest of the categories empty, so a truncated array — the most likely slip after editing a chart by hand — used to ship as a confidently wrong chart that every gate called clean.",
 		RemediationSteps: []string{
 			"Give every series exactly one value per category.",
-			"Pad a short series with 0 where the figure is genuinely missing, or drop the categories you have no data for.",
+			"Use zero only for a measured zero. For a missing observation, use a line chart gap or omit the category.",
 		},
 		ExampleBefore: `{"categories": ["Q1","Q2","Q3","Q4"], "series": [{"name": "Revenue", "values": [10]}]}`,
 		ExampleAfter:  `{"categories": ["Q1","Q2","Q3","Q4"], "series": [{"name": "Revenue", "values": [10, 12, 15, 18]}]}`,
 		RelatedCodes:  []string{CodeChartValueNotNumeric, CodeSemanticFieldType},
+	},
+	{
+		Code:        CodeChartScopedPlanObservations,
+		Summary:     "A quarter-specific plan series contains numeric observations in other quarters.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "A series named for a single quarter, such as Q4 Plan, includes numeric values, including zero, in other quarters. Strict validation promotes this review to an error.",
+		RemediationSteps: []string{
+			"For a single-quarter target, put the target with its period and units in a visible insight and remove the scoped series from the multi-quarter chart. Keep the remaining series as a native editable chart.",
+			"For a plan or benchmark that genuinely applies across periods, use a label that describes that scope and retain the measured zeros.",
+		},
 	},
 	{
 		Code:        CodeChartValueNotNumeric,
@@ -1393,7 +1403,7 @@ var codeMetas = []patterns.FindingMeta{
 		WhenEmitted: "chart validation finds a quoted figure (\"10\"), a null, or an object where a number belongs. The chart then renders as an empty plot with a format-error label.",
 		RemediationSteps: []string{
 			"Write the values unquoted: [10, 20, 30], not [\"10\", \"20\", \"30\"].",
-			"Replace a null with 0, or drop its category.",
+			"Supply the measured value, omit the category, or use a line chart gap.",
 		},
 		ExampleBefore: `{"categories": ["A","B"], "series": [{"name": "Revenue", "values": ["1", "two"]}]}`,
 		ExampleAfter:  `{"categories": ["A","B"], "series": [{"name": "Revenue", "values": [1, 2]}]}`,

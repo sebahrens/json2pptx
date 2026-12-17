@@ -176,6 +176,8 @@ const (
 	// array — the most likely hand-authoring slip — would otherwise ship as a
 	// confidently wrong chart (go-slide-creator-pcrp).
 	CodeChartSeriesLengthMismatch Code = "CHART_SERIES_LENGTH_MISMATCH"
+	// CodeChartScopedPlanObservations flags observations outside a named quarter plan.
+	CodeChartScopedPlanObservations Code = "CHART_SCOPED_PLAN_OBSERVATIONS"
 	// CodeChartValueNotNumeric flags a chart value that is not a number: a
 	// quoted figure ("10"), a null, or an object. The chart then renders as an
 	// empty plot with a format-error label (go-slide-creator-pcrp).
@@ -355,6 +357,7 @@ func AllCodes() []Code {
 		CodeSemanticDuplicateCallout,
 		CodeSemanticFieldType,
 		CodeChartSeriesLengthMismatch,
+		CodeChartScopedPlanObservations,
 		CodeChartValueNotNumeric,
 		CodeSemanticBridgeTotalMismatch,
 		CodeSemanticPatternNotAvailable,

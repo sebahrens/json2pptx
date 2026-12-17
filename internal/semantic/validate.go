@@ -1460,7 +1460,7 @@ func describeJSONKind(v any) string {
 // validate and generate back in disagreement.
 func validateChartSeriesAlignment(dataPath string, data map[string]any, chartType string, s *semDiags) {
 	nullGap := strings.TrimSuffix(chartType, "_chart") == "line"
-	catCount, hasCats := chartCategoryCount(data)
+	categories := chartCategories(data)
 	series, ok := data["series"].([]any)
 	if !ok {
 		return
@@ -1484,23 +1484,24 @@ func validateChartSeriesAlignment(dataPath string, data map[string]any, chartTyp
 			s.hard(fmt.Sprintf("%s[%d]", valuesPath, idx), diagnostics.CodeChartValueNotNumeric, message)
 			continue
 		}
-		if hasCats && len(values) != catCount {
+		if categories != nil && len(values) != len(categories) {
 			s.hard(valuesPath, diagnostics.CodeChartSeriesLengthMismatch,
 				fmt.Sprintf("chart has %d categories but series %s has %d value(s); every series needs exactly one value per category, or the extra categories render empty",
-					catCount, chartSeriesLabel(entry, i), len(values)))
+					len(categories), chartSeriesLabel(entry, i), len(values)))
+			continue
 		}
+		validateScopedQuarterPlan(valuesPath, entry, categories, values, s)
 	}
 }
 
-// chartCategoryCount returns the declared category count and whether the chart
-// declares categories at all.
-func chartCategoryCount(data map[string]any) (int, bool) {
+// chartCategories returns the first category list used by the renderer.
+func chartCategories(data map[string]any) []any {
 	for _, key := range []string{"categories", "labels", "x_labels"} {
 		if list, ok := data[key].([]any); ok {
-			return len(list), true
+			return list
 		}
 	}
-	return 0, false
+	return nil
 }
 
 // chartSeriesLabel names a series for a message: its own name, else its index.
