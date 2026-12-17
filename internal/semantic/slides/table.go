@@ -125,6 +125,11 @@ func tableHeadersField(body map[string]any) string {
 	return "columns"
 }
 
+// TableHeaderLabels returns the exact column labels a keyed row addresses.
+func TableHeaderLabels(body map[string]any) []string {
+	return tableHeaders(body)
+}
+
 // tableHeaders extracts the header row.
 func tableHeaders(body map[string]any) []string {
 	for _, field := range []string{"headers", "columns"} {

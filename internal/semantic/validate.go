@@ -2202,21 +2202,27 @@ func validateTable(path string, slide SlideSpec, s *semDiags) {
 // drops: a key outside slides.TableCellKeys (SEMANTIC_UNKNOWN_FIELD at its
 // path) and an emphasis outside good / bad / neutral (go-slide-creator-lz9rz).
 func validateTableCells(path string, body map[string]any, s *semDiags) {
+	headers := slides.TableHeaderLabels(body)
 	rows, _ := body["rows"].([]any)
 	for i, row := range rows {
-		validateTableRowCells(path, i, row, s)
+		validateTableRowCells(path, i, row, headers, s)
 	}
 }
 
 // validateTableRowCells checks the cells of row i, a list of cells or an
 // object keyed by column.
-func validateTableRowCells(path string, i int, row any, s *semDiags) {
+func validateTableRowCells(path string, i int, row any, headers []string, s *semDiags) {
 	switch r := row.(type) {
 	case []any:
 		for j, cell := range r {
 			checkTableCell(fmt.Sprintf("%s.rows[%d][%d]", path, i, j), cell, s)
 		}
 	case map[string]any:
+		if tableRowLosesAllValues(r, headers) {
+			s.hard(fmt.Sprintf("%s.rows[%d]", path, i), diagnostics.CodeInvalidParameter,
+				fmt.Sprintf("Table row %d has no keys matching the headers (%s), so its values would render as blank cells. Keep the values in an array in header order or key them by their exact header labels.", i+1, joinQuoted(headers)))
+			return
+		}
 		for _, k := range slices.Sorted(maps.Keys(r)) {
 			if k != "cells" && k != "values" {
 				checkTableCell(fmt.Sprintf("%s.rows[%d].%s", path, i, k), r[k], s)
@@ -2230,6 +2236,26 @@ func validateTableRowCells(path string, i int, row any, s *semDiags) {
 			}
 		}
 	}
+}
+
+// tableRowLosesAllValues reports a populated object row that will bind none of
+// its values. List wrappers take precedence over keys named after headers.
+func tableRowLosesAllValues(row map[string]any, headers []string) bool {
+	if len(row) == 0 || len(headers) == 0 {
+		return false
+	}
+	if _, ok := row["cells"].([]any); ok {
+		return false
+	}
+	if _, ok := row["values"].([]any); ok {
+		return false
+	}
+	for _, header := range headers {
+		if _, present := row[header]; present {
+			return false
+		}
+	}
+	return true
 }
 
 // checkTableCell reports the unknown keys and the unreadable emphasis of one
