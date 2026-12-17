@@ -990,6 +990,17 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 	}
 	fit = collapseRotatedAccentFindings(dedupFitFindings(fit))
 	patterns.SortCanonical(fit, slidepath.SlideIndex)
+	if cr != nil {
+		for i := range fit {
+			f := &fit[i]
+			if f.Code != patterns.ErrCodeTitleFragmented || f.Fix == nil {
+				continue
+			}
+			if alt := cr.HeadlineLayoutSuggestions[slidepath.SlideIndex(f.Path)]; alt != "" {
+				f.Fix.Params["suggested_layout_id"] = alt
+			}
+		}
+	}
 	diags = append(diags, finishFitDiagnostics(sm, ir, fit)...)
 
 	// The deck's waivers turn the storyline findings it names into advisories:

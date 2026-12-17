@@ -493,6 +493,7 @@ var judgementGateCodes = map[string]bool{
 	patterns.ErrCodeDeckMonotony:      true,
 	patterns.ErrCodeTitleNotAction:    true,
 	patterns.ErrCodeTitleTooLong:      true,
+	patterns.ErrCodeTitleFragmented:   true,
 }
 
 func submitVisualReview(in submitVisualReviewInput) (*submitVisualReviewOutput, error) {

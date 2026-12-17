@@ -58,6 +58,7 @@ var substantiveReviewWeight = map[string]int{
 // (go-slide-creator-yhzxt), so one that still reports is a fault
 // (TestCalibrationRanking).
 var CompositionFaultWeight = map[string]int{
+	patterns.ErrCodeTitleFragmented:     15,
 	patterns.ErrCodeVerticalImbalance:   25,
 	patterns.ErrCodeHorizontalImbalance: 25,
 	patterns.ErrCodeTextWrapsNarrow:     25,
@@ -936,6 +937,7 @@ var breadthExemptCodes = map[string]bool{
 	patterns.ErrCodeChartShapeInferred: true,
 	patterns.ErrCodeTitleNotAction:     true,
 	patterns.ErrCodeTitleTooLong:       true,
+	patterns.ErrCodeTitleFragmented:    true,
 	// Storyline findings carry their own gate criteria (require_action_titles,
 	// require_sources, require_takeaway_on_charts, require_storyline); counting
 	// them toward the share too would charge one defect twice and collapse the

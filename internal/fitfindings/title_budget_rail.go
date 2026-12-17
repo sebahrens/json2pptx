@@ -11,7 +11,8 @@ import (
 // (MeasureTitleInLayout, the room generation fits a rail title with) is not
 // flagged. A rail sets a title on as many lines as its column holds, so a band's
 // two-line limit and one-line strip do not apply: validation reports a rail
-// title only where it overflows the column. Returns 0 when ph is not measurable.
+// title where it overflows the column or fragments into near-single-word lines.
+// Returns 0 when ph is not measurable.
 func SideTitleBudgetChars(ph *types.PlaceholderInfo, l *types.LayoutMetadata) int {
 	if ph == nil || l == nil || ph.FontSize <= 0 || ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 {
 		return 0
@@ -21,7 +22,7 @@ func SideTitleBudgetChars(ph *types.PlaceholderInfo, l *types.LayoutMetadata) in
 		words := strings.Fields(probe)
 		clean := func(n int) bool {
 			m := MeasureTitleInLayout(strings.Join(words[:n], " "), ph, l)
-			return m.OK && !m.Flagged()
+			return m.OK && !m.Flagged() && !m.FragmentedRail()
 		}
 		lo, hi := 0, len(words)
 		for lo < hi {

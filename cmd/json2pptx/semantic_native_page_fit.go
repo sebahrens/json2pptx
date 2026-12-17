@@ -1,6 +1,8 @@
 package main
 
 import (
+	"slices"
+
 	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/layout"
@@ -71,6 +73,10 @@ var moveWorseCodes = map[string]bool{
 	patterns.ErrCodeSiblingSizeMismatch:  true,
 	patterns.ErrCodeTextBelowReadableMin: true,
 	patterns.ErrCodeTitleOverflow:        true,
+	patterns.ErrCodeContentDropped:       true,
+	patterns.ErrCodeFooterCollision:      true,
+	patterns.ErrCodeChromeCollision:      true,
+	patterns.ErrCodeContentOverChrome:    true,
 }
 
 // rendersWorse reports that slide i on layoutID raises a narrow-text or
@@ -267,4 +273,62 @@ func slideTitleText(sl SlideInput) string {
 		}
 	}
 	return ""
+}
+
+// fitRailHeadlines retains the initial route for a deliberate rail stack. A
+// fragmented headline gets the best measured native host that also fits its
+// body. For a pinned page the same probe supplies a possible author edit.
+func fitRailHeadlines(input *PresentationInput, cr *semantic.CompileResult, analysis *types.TemplateAnalysis, moved map[int]string) {
+	if len(input.Slides) != len(cr.IR.Slides) {
+		return
+	}
+	fits := nativePageFit(input, analysis)
+	for i := range input.Slides {
+		sl := &input.Slides[i]
+		current := canvasLayoutOf(*sl, analysis)
+		if !generator.IsSideTitle(current) {
+			continue
+		}
+		profile := chromeProfileOf(analysis)
+		ph := drawnTitlePlaceholder(profile, current)
+		title := slideTitleText(*sl)
+		if !fitfindings.MeasureTitleInLayout(title, ph, current).FragmentedRail() {
+			continue
+		}
+		candidates := semantic.HeadlineLayoutCandidates(analysis, current, cr.IR.Slides[i].Kind, sl)
+		var best *types.LayoutMetadata
+		bestRank := [3]int{3, 2, 0}
+		for _, lm := range candidates {
+			ph := drawnTitlePlaceholder(profile, lm)
+			m := fitfindings.MeasureTitleInLayout(title, ph, lm)
+			if !m.OK || m.Flagged() || m.Lines < 1 || m.Lines > 2 {
+				continue
+			}
+			// Prefer a sibling with the same native placeholder family at
+			// equal line count, then retain the larger type size.
+			rank := [3]int{m.Lines, 0, -m.RenderedSizeHPt(ph.FontSize)}
+			if template.EffectiveCanonicalType(lm) != template.EffectiveCanonicalType(current) {
+				rank[1] = 1
+			}
+			if slices.Compare(rank[:], bestRank[:]) >= 0 || !fits(i, lm) ||
+				(sl.Pattern == nil && sl.Compose == nil && rendersWorse(input, analysis, i, lm.ID)) {
+				continue
+			}
+			best, bestRank = lm, rank
+		}
+		if best == nil {
+			continue
+		}
+		if semantic.HeadlineLayoutLocked(cr.IR, i) {
+			if cr.HeadlineLayoutSuggestions == nil {
+				cr.HeadlineLayoutSuggestions = map[int]string{}
+			}
+			cr.HeadlineLayoutSuggestions[i] = best.ID
+			continue
+		}
+		if _, ok := moved[i]; !ok {
+			moved[i] = sl.LayoutID
+		}
+		sl.LayoutID = best.ID
+	}
 }

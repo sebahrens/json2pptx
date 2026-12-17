@@ -64,6 +64,9 @@ type CompileResult struct {
 	// Hosts says, per slide, the template layout that hosts it or why none does
 	// (NoteLayoutHosts). Empty until the render step has bound layouts.
 	Hosts []LayoutHost
+	// HeadlineLayoutSuggestions records fitted alternatives for pinned slides
+	// whose rail fragments their action title, indexed by compiled slide.
+	HeadlineLayoutSuggestions map[int]string
 	// layoutMiss is why no layout took slide i, as the binder saw it.
 	layoutMiss map[int]string
 }

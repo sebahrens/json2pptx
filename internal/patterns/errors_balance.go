@@ -17,6 +17,14 @@ func init() {
 	patternChoiceCodes[ErrCodeSparsePlaceholder] = true
 	contentCodes[ErrCodeTitleNotAction] = true
 	contentCodes[ErrCodeTitleTooLong] = true
+	findingMetaRegistry[ErrCodeTitleFragmented] = FindingMeta{
+		Code:             ErrCodeTitleFragmented,
+		Summary:          "A rail headline wraps into near-single-word lines.",
+		Severity:         "review",
+		WhenEmitted:      "A measured side-rail headline takes at least five lines and averages at most 1.5 words per line at the rendered type size. Short deliberate stacks are accepted.",
+		RemediationSteps: []string{"Try a wider native layout with room for the same body and source. Inspect the rendered slide after the change."},
+		RelatedCodes:     []string{ErrCodeTitleTooLong},
+	}
 
 	findingMetaRegistry[ErrCodeVerticalImbalance] = FindingMeta{
 		Code:        ErrCodeVerticalImbalance,

@@ -266,7 +266,7 @@ func buildGetStartedResponseOpts(task string, rt getStartedRuntime, verbose bool
 			{Tool: "list_slide_kinds", WhenToCall: "Fill each drafted slide: the catalog gives every kind's summary and fields; kinds:[chosen] returns each kind's copy-ready example, fields:[brief] its field signatures and budgets, fields:[item_schema] descriptions and aliases."},
 			{Tool: "validate_deck_spec", WhenToCall: "Check the DeckSpec on the template you will render on; fix every blocking finding (severity error) at its path. Keep the returned deck_id and revise with deck_id + patch."},
 			{Tool: "render_deck_spec", WhenToCall: "Compile and render the DeckSpec; diagnostics name their path in the spec. deterministic_ready is a precondition for review, not approval."},
-			{Tool: "render_deck_thumbnails", WhenToCall: "Render ALL slides of this revision and look at every image: action title of at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and source. " + getStartedLargerRenderHint + " Repair at the finding's path and re-render, at most three rounds: " + getStartedKnownHashesHint},
+			{Tool: "render_deck_thumbnails", WhenToCall: "Render ALL slides of this revision and look at every image: " + deckSpecThumbnailRubric + " " + getStartedLargerRenderHint + " Repair at the finding's path and re-render, at most three rounds: " + getStartedKnownHashesHint},
 			{Tool: "submit_visual_review", WhenToCall: "Record the verdict for every slide of the current revision with the image_path/image_sha256 you inspected and each open rubric failure as a finding (P0/P1 blocks approval). Only an all-slide, current-revision approval completes the deck."},
 		}
 		rawSeq = []getStartedStep{

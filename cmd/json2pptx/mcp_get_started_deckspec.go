@@ -74,7 +74,9 @@ func hiddenToolsIn(text string) *hiddenToolsNote {
 
 // deckSpecThumbnailRubric is the per-slide check an agent applies to each
 // rendered image, stated inline because an MCP-only agent has no WORKFLOW.md.
-const deckSpecThumbnailRubric = "action title of at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and a source"
+const deckSpecThumbnailRubric = "action title usually at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and a source. " + railHeadlineReview
+
+const railHeadlineReview = "Keep short, deliberate rail stacks. For near-word-per-line wrapping, try a wider native layout (set layout in DeckSpec) with the same headline, body and source. Re-render and inspect the thumbnail."
 
 // deckSpecReviewStep is the closing step of every DeckSpec sequence.
 func deckSpecReviewStep() getStartedStep {
