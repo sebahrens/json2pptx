@@ -70,5 +70,6 @@ Choose for meaning before variety.
 - Read titles for one argument without repetition.
 - Check each claim against the evidence and source.
 - Match summary points to sections.
-- Close with a decision or action, owner and date (`next_steps` or raw `next-steps`).
+- Q1 to Q4 is within-year growth. Year-over-year needs the same period last year. Show a Q4-only plan at Q4 or in text. Use a full-width rule only if it applies throughout.
+- Verify the decision requested now and who acts afterwards. The council approves the handover policy. The service lead then publishes the rota. Reversing the rows asks the council to publish it. Omit unsupplied dates.
 - Keep default page numbers and set `meta.date`.

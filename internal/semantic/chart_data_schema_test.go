@@ -26,7 +26,7 @@ func TestChartDataSchemaDeclaresEmphasisOptions(t *testing.T) {
 	example := KindExample(KindChartInsight)
 	d := example["chart"].(map[string]any)["data"].(map[string]any)
 	if d["highlight"] == nil || d["annotations"] == nil {
-		t.Errorf("the chart_insight example must carry a highlight and a reference line: %v", d)
+		t.Errorf("the chart_insight example must carry a highlight and an annotation: %v", d)
 	}
 }
 

@@ -261,20 +261,20 @@ var kindExamples = map[SlideKind]map[string]any{
 			"data": map[string]any{
 				"categories": []any{"Q1", "Q2", "Q3", "Q4"},
 				"series":     []any{map[string]any{"name": "Revenue", "values": []any{34, 40, 44, 48}}},
-				// Emphasis options: the bar the slide is about, a benchmark line,
+				// Emphasis options: the bar the slide is about, a plan point for Q4 only,
 				// the authored order and value labels.
 				"highlight":   []any{"Q4"},
 				"sort":        "none",
 				"data_labels": true,
-				"annotations": []any{map[string]any{"kind": "reference_line", "value": 42, "label": "Plan: $42M"}},
+				"annotations": []any{map[string]any{"kind": "marker", "x": "Q4", "y": 42, "label": "Q4 plan $42M"}},
 			},
 		},
 		"insights": []any{
-			"Revenue grew 41% across the year.",
+			"Revenue grew 41% from Q1 to Q4.",
 			"Q4 finished $6M above plan.",
 		},
 		"source":   "Company filings, FY26",
-		"takeaway": "Revenue beat plan in both H2 quarters.",
+		"takeaway": "Quarterly gains slowed from $6M to $4M and held there.",
 	},
 	KindComparison: {
 		"kind":  "comparison",
@@ -339,14 +339,12 @@ var kindExamples = map[SlideKind]map[string]any{
 		},
 	},
 	KindNextSteps: {
-		"kind":  "next_steps",
-		"title": "Three actions start the SMB pilot in October",
+		"kind":      "next_steps",
+		"title":     "Council approval lets the service lead publish the rota",
+		"decisions": []any{"Approve the handover policy"},
 		"actions": []any{
-			map[string]any{"action": "Confirm pilot scope and success metrics", "owner": "COO", "date": "15 Oct"},
-			map[string]any{"action": "Hire the four-person SMB success pod", "owner": "VP Customer", "date": "31 Oct"},
-			map[string]any{"action": "Report first retention read-out to the board", "owner": "CFO", "date": "Jan board"},
+			map[string]any{"action": "Publish the rota after approval", "owner": "Service lead"},
 		},
-		"decisions": []any{"Approve the €1.2M pod budget for FY27"},
 	},
 	KindPlainList: {
 		"kind": "plain_list", "title": "Five documents back the SMB pod case",

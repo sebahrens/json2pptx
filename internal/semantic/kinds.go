@@ -287,7 +287,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindNextSteps: {
 		Kind:            KindNextSteps,
-		Summary:         "A closer with 2–6 actions and up to 5 decisions when actions lead, or 1–5 decisions and up to 6 actions when decisions lead. Owner and date are optional. The next-steps pattern numbers the leading rows. Outside those bounds it renders bullets.",
+		Summary:         "Decisions are what the audience must approve now. Actions are what owners do afterwards. Lead with 1–5 decisions and up to 6 actions, or 2–6 actions and up to 5 decisions. Owner and date are optional.",
 		RequiredFields:  []string{"actions"},
 		RequiredAliases: map[string][]string{"actions": {"next_steps", "steps", "decisions", "decisions_requested", "asks"}},
 		TypicalFields:   []string{"title", "decisions", "decisions_label"},

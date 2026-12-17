@@ -84,3 +84,23 @@ func TestReferenceLineReadsAPlanFigureAndAPercentTarget(t *testing.T) {
 		t.Errorf("target: %+v", got)
 	}
 }
+
+func TestReferenceLineRespectsPlanScope(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		want int
+	}{
+		{"Q4 plan: 0.90", 0}, {"The target is 0.90 for the fourth quarter only.", 0},
+		{"Annual benchmark: 0.90 per line in every period.", 1},
+	} {
+		t.Run(tc.text, func(t *testing.T) {
+			if got := referenceFindings(costChart(nil, tc.text)); len(got) != tc.want {
+				t.Fatalf("got %v, want %d suggestions", got, tc.want)
+			}
+		})
+	}
+	marked := map[string]any{"annotations": []any{map[string]any{"kind": "marker", "x": "FY25", "y": 0.90, "label": "Plan"}}}
+	if got := referenceFindings(costChart(marked, "Plan: 0.90")); len(got) > 0 {
+		t.Fatalf("would erase the marker: %v", got)
+	}
+}

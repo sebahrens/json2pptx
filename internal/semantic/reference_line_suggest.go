@@ -33,6 +33,9 @@ var referenceFigure = regexp.MustCompile(`(?:[A-Z]{3}\s?|[$€£])?\d[\d,]*(?:\.
 // referenceReach is how many characters may separate the word from its figure.
 const referenceReach = 28
 
+// A period-specific target cannot safely be extended across the plot.
+var namedQuarter = regexp.MustCompile(`(?i)\b(?:q[1-4]|(?:first|second|third|fourth) quarter)\b`)
+
 type referenceLevel struct {
 	value float64
 	label string
@@ -66,7 +69,7 @@ func suggestReferenceLines(sources []sourcedSlide, s *semDiags) {
 // namedReferenceLevel finds the first benchmark-like figure the slide's text
 // names that its chart could draw.
 func namedReferenceLevel(sl SlideSpec) (referenceLevel, bool) {
-	if sl.Kind != KindChartInsight || !slides.ChartTakesAnnotation(sl.Body) || chartHasReferenceLine(sl.Body) {
+	if sl.Kind != KindChartInsight || !slides.ChartTakesAnnotation(sl.Body) || chartHasAnnotations(sl.Body) {
 		return referenceLevel{}, false
 	}
 	lo, hi, values, ok := chartValueRange(sl.Body)
@@ -74,6 +77,9 @@ func namedReferenceLevel(sl SlideSpec) (referenceLevel, bool) {
 		return referenceLevel{}, false
 	}
 	for _, text := range referenceTexts(sl) {
+		if namedQuarter.MatchString(text) {
+			continue
+		}
 		for _, lvl := range referenceLevelsIn(text) {
 			// Inside the range the chart draws, and not a value it already
 			// plots: a figure far outside is another measure.
@@ -145,17 +151,12 @@ func referenceValue(figure string) (float64, bool) {
 	return v, true
 }
 
-// chartHasReferenceLine reports whether the chart already carries one.
-func chartHasReferenceLine(body map[string]any) bool {
+// The suggested fix replaces the array, so never overwrite authored marks.
+func chartHasAnnotations(body map[string]any) bool {
 	chart, _ := body["chart"].(map[string]any)
 	data, _ := chart["data"].(map[string]any)
 	list, _ := data["annotations"].([]any)
-	for _, a := range list {
-		if m, ok := a.(map[string]any); ok && m["kind"] == "reference_line" {
-			return true
-		}
-	}
-	return false
+	return len(list) > 0
 }
 
 // chartValueRange is the lowest and highest positive value the chart plots and

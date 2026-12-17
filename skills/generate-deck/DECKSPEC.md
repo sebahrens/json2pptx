@@ -100,7 +100,7 @@ numbers do not say:
 | `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters) are one block each, a `description` one line. |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned`. |
 | `process` | `image` per step, KPI or pillar: picture slots take it, else a picture row; `icon` (`list_icons` name) draws a glyph disc instead; `image` wins; unknown: `ICON_BUNDLED_NAME_UNKNOWN`. Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
-| `next_steps` | The closer: 2–6 numbered `actions` `{action, owner?, date?}`, 0–5 `decisions`. Keep `closing` for Q&A. |
+| `next_steps` | Put approvals requested now in `decisions` and follow-up work in `actions` as `{action, owner?, date?}`. One decision can lead a single action. Keep `closing` for Q&A. |
 
 Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` support draws rows/cards; not agenda, checklist or sources), `raci`, `status_board`, `checklist`, `prose_2col`,
 `ipo_flow`, `three_horizons`, `sources`, `timeline_vertical`, `spectrum`,
