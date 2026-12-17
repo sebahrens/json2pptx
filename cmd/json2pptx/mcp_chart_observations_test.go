@@ -97,7 +97,8 @@ func TestChartNullAndZeroObservations(t *testing.T) {
 				if chart == "bar" {
 					const path = "/slides/0/chart/data/series/1/values/0"
 					if nullCheck.OK || !slices.ContainsFunc(nullCheck.Findings, func(f diagnostics.Finding) bool {
-						return f.Path != nil && *f.Path == path && f.Code == "INPUT.CHART_VALUE_NOT_NUMERIC"
+						return f.Path != nil && *f.Path == path && f.Code == "INPUT.CHART_VALUE_NOT_NUMERIC" &&
+							strings.Contains(f.Message, "missing periods with zeros") && strings.Contains(f.Message, "visible slide insight")
 					}) {
 						t.Errorf("missing bar observation should identify %s, got %+v", path, nullCheck.Findings)
 					}
@@ -119,7 +120,9 @@ func TestChartNullAndZeroObservations(t *testing.T) {
 				if output == "native" {
 					const path = "data.series[1].values[0]"
 					if !strings.Contains(strings.ToLower(fmt.Sprint(gap.Diagnostics)), "chart_native_fallback") ||
-						!strings.Contains(fmt.Sprint(gap.Diagnostics), path) {
+						!strings.Contains(fmt.Sprint(gap.Diagnostics), path) ||
+						!strings.Contains(fmt.Sprint(gap.Diagnostics), "missing periods with zeros") ||
+						!strings.Contains(fmt.Sprint(gap.Diagnostics), "visible slide insight") {
 						t.Errorf("native line gap fallback should identify %s, got %+v", path, gap.Diagnostics)
 					}
 				}

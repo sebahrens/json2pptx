@@ -1499,7 +1499,7 @@ func validateChartSeriesAlignment(dataPath string, data map[string]any, chartTyp
 			message := fmt.Sprintf("chart series %s value %d is %s; chart values must be unquoted numbers, or the chart renders as an empty plot",
 				chartSeriesLabel(entry, i), idx, desc)
 			if values[idx] == nil {
-				message = fmt.Sprintf("chart series %s value %d is null. Supply a measured value, or use a line chart to show a gap.", chartSeriesLabel(entry, i), idx)
+				message = fmt.Sprintf("chart series %s value %d is null. Use a measured value or a picture line chart with gaps. Never fill missing periods with zeros. For editable output with a single-period target, chart the actuals natively and state the target and period in the visible slide insight.", chartSeriesLabel(entry, i), idx)
 			}
 			s.hard(fmt.Sprintf("%s[%d]", valuesPath, idx), diagnostics.CodeChartValueNotNumeric, message)
 			continue

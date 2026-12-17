@@ -233,7 +233,7 @@ func nativeChartSeries(spec *types.DiagramSpec, typ pptx.NativeChartType) (serie
 			if values, ok := m["values"].([]any); ok {
 				for j, value := range values {
 					if value == nil {
-						return nil, fmt.Sprintf("data.series[%d].values[%d] is null; native charts do not support gaps", i, j)
+						return nil, fmt.Sprintf("data.series[%d].values[%d] is null. Native charts require complete series. Keep gaps in a picture line chart and never fill missing periods with zeros. For a single-period target, use native actuals and state the target and period in the visible slide insight.", i, j)
 					}
 				}
 			}
