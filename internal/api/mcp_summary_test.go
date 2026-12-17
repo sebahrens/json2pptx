@@ -154,6 +154,56 @@ func TestModernMCPTextSummaryBoundsUnicodeWithoutLosingPath(t *testing.T) {
 	}
 }
 
+func TestModernTextSummaryPreservesDeckReadAndState(t *testing.T) {
+	for _, tc := range []struct {
+		name, title, want, omit string
+	}{
+		{"small read", "Small deck", `"spec":{"meta":{"title":"Small deck"}}`, "read_detail_hint"},
+		{"large read", strings.Repeat("x", 2000), "--text-fallback always", `"spec":`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			text, err := compactMCPTextSummary(map[string]any{
+				"subcommand": "validate_deck_spec", "deck_id": "deck_123", "ok": false,
+				"stored": true, "revision": 7, "spec": map[string]any{"meta": map[string]any{"title": tc.title}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := string(text); len(text) > maxMCPTextSummaryBytes || !strings.Contains(got, tc.want) ||
+				strings.Contains(got, tc.omit) || !strings.Contains(got, `"stored":true`) ||
+				!strings.Contains(got, `"revision":7`) || !strings.Contains(got, `"ok":false`) {
+				t.Errorf("text = %s", text)
+			}
+		})
+	}
+}
+
+func TestModernTextSummaryPreservesStateInMinimalSummary(t *testing.T) {
+	text, err := minimalMCPTextSummary(nil, map[string]any{
+		"deck_id": "deck_123", "stored": false, "revision": 3, "read_detail_hint": readDetailHint,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"deck_id":"deck_123"`, `"stored":false`, `"revision":3`, "--text-fallback always"} {
+		if !strings.Contains(string(text), want) {
+			t.Errorf("text is missing %s: %s", want, text)
+		}
+	}
+}
+
+func TestModernDiscoverySummaryIncludesSmallRequestedSchema(t *testing.T) {
+	text, err := compactMCPTextSummary(map[string]any{
+		"slide_kinds": []map[string]any{{"kind": "title", "item_schema": map[string]any{"type": "object"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(text), `"item_schema":{"type":"object"}`) {
+		t.Errorf("text = %s", text)
+	}
+}
+
 func TestModernDiscoverySummaryNamesKinds(t *testing.T) {
 	text, err := compactMCPTextSummary(map[string]any{
 		"slide_kinds": []map[string]any{

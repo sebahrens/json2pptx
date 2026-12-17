@@ -49,11 +49,12 @@ func compactMCPTextSummary(data any) ([]byte, error) {
 	if len(summary) == 0 {
 		addGenericSummary(summary, object)
 	}
+	addRequestedRead(summary, object)
 	return fitMCPTextSummary(summary, object)
 }
 
 func addSummaryScalars(summary map[string]any, object map[string]json.RawMessage) {
-	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "error", "summary", "message", "pptx_path", "output_path", "path", "output_filename", "deck_id", "content_hash", "task"} {
+	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "error", "summary", "message", "pptx_path", "output_path", "path", "output_filename", "deck_id", "stored", "revision", "content_hash", "task"} {
 		if raw, ok := object[key]; ok {
 			limit := 120
 			if key == "pptx_path" || key == "output_path" || key == "path" || key == "output_filename" {
@@ -64,6 +65,54 @@ func addSummaryScalars(summary map[string]any, object map[string]json.RawMessage
 			}
 		}
 	}
+}
+
+const readDetailHint = "Full result in structuredContent. Text-only stdio clients can start json2pptx mcp --text-fallback always."
+
+// addRequestedRead includes a small explicitly requested result as a unit.
+// A truncated spec or schema could be mistaken for a complete document.
+func addRequestedRead(summary map[string]any, object map[string]json.RawMessage) {
+	keys := requestedReadKeys(object)
+	if len(keys) == 0 {
+		return
+	}
+	for _, key := range keys {
+		if raw, exists := object[key]; exists {
+			summary[key] = raw
+		}
+	}
+	if encoded, err := json.Marshal(summary); err == nil && len(encoded) <= maxMCPTextSummaryBytes {
+		return
+	}
+	for _, key := range keys {
+		delete(summary, key)
+	}
+	summary["read_detail_hint"] = readDetailHint
+}
+
+func requestedReadKeys(object map[string]json.RawMessage) []string {
+	if string(object["subcommand"]) == `"validate_deck_spec"` {
+		return presentReadKeys(object, "spec", "slide", "slide_ref", "revisions", "slides", "diff", "hits", "hit_count")
+	}
+	var kinds []map[string]json.RawMessage
+	if json.Unmarshal(object["slide_kinds"], &kinds) == nil {
+		for _, kind := range kinds {
+			if len(kind["item_schema"]) > 0 || len(kind["item_schema_full"]) > 0 {
+				return []string{"slide_kinds"}
+			}
+		}
+	}
+	return nil
+}
+
+func presentReadKeys(object map[string]json.RawMessage, keys ...string) []string {
+	var present []string
+	for _, key := range keys {
+		if _, ok := object[key]; ok {
+			present = append(present, key)
+		}
+	}
+	return present
 }
 
 func addSummaryFindings(summary map[string]any, object map[string]json.RawMessage) {
@@ -357,7 +406,7 @@ func minimalMCPTextSummary(object map[string]json.RawMessage, summary map[string
 // synopsis keeps.
 func minimalSummaryFields(object map[string]json.RawMessage, summary map[string]any) map[string]any {
 	minimal := make(map[string]any)
-	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "content_hash", "score", "gate_passed", "diagnostics_summary"} {
+	for _, key := range []string{"ok", "success", "valid", "publishable", "deterministic_ready", "deck_id", "stored", "revision", "content_hash", "score", "gate_passed", "diagnostics_summary", "read_detail_hint"} {
 		if value, ok := summary[key]; ok {
 			minimal[key] = value
 		}
