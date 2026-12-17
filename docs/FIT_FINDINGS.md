@@ -752,6 +752,13 @@ A text content block repeats a text the slide's layout already prints (go-slide-
 }
 ```
 
+### `TITLE_FRAGMENTED`
+
+A sentence on a narrow title rail breaks into many short lines. A short
+stack can be intentional. For a longer headline, compare a wider native
+title layout using the same wording and inspect the rendered body and
+source again. If you pinned a layout, review that choice explicitly.
+
 ### `SUBTITLE_WRAPS`
 
 **Action:** `info`

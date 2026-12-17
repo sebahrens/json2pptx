@@ -19,7 +19,7 @@ For authoring, pass the chosen `template` or `template_path` and `base_dir` to `
 **Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs), then pass the whole shipped revision once.
 
 **Read before authoring:** [QUALITY.md](QUALITY.md) — ghost deck of
-titles first, full-sentence action titles (two lines at most, with number),
+titles first, action titles with the key number (aim for two lines on wide layouts),
 one message per slide, a `source` on every evidence or
 figure-comparison slide (deck default: DeckSpec `meta.source` / raw top-level `source`), and the
 message → visual table. `score_deck` flags storyline faults

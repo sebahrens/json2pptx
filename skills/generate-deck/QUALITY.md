@@ -10,8 +10,11 @@ Cut titles that add nothing; move backup detail to an appendix.
 
 ## 2. Every title is an action title
 
-An action title is a full-sentence conclusion of two lines at most, carrying the
-number when one exists, specific to this deck.
+Write a full-sentence conclusion specific to this deck and include the key
+number when one exists. Aim for at most two lines on a wide layout. A narrow
+side rail can carry a short, deliberate stack. If a sentence wraps one word
+per line, try a wider layout on the same template before cutting the claim.
+Inspect the new image for the complete title, figures, source and body.
 
 | Topic title (don't) | Action title (do) |
 |---|---|

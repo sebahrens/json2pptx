@@ -13,6 +13,17 @@ Raw `PresentationInput` remains the power-user escape hatch, the compiler output
 Semantic specs have their own schema:
 - MCP: `list_deck_archetypes`, `list_slide_kinds`, and `validate_deck_spec` expose the supported semantic contract. CLI: `json2pptx semantic schema` prints the semantic JSON Schema.
 The raw schema is generated from the Go input structs in `internal/deckinput` (aliased through `cmd/json2pptx/json_schema.go` for CLI compatibility). This tutorial only describes shapes and gives examples; the schema is authoritative on field names, types, and required-vs-optional.
+## Checking an agent-authored deck
+
+Follow the continuation returned by `list_slide_kinds` until it ends. Keep
+the selected template for the whole session. A measured text capacity
+estimates physical fit. An editorial target may recommend fewer characters
+for readability. After a render, use the returned slide identifiers to
+inspect the actual pages, including any continuations. If a revision
+changes during review, fetch the current thumbnails before submitting
+fresh verdicts. A contact sheet helps you navigate a deck. Inspect each
+individual slide before approving it.
+
 ## Minimum complete deck
 ```json
 {
