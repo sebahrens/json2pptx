@@ -800,6 +800,9 @@ type deckFact struct {
 // deckFacts lists the labelled tile and table figures of other slides that the
 // claim names, in its unit, for the same period.
 func deckFacts(c claimRef, slides []*claimSlide) []deckFact {
+	if explicitClaimBound(c.field.text, c.fig) {
+		return nil
+	}
 	var out []deckFact
 	for i, cs := range slides {
 		if i == c.slide {
