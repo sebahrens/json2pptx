@@ -855,7 +855,7 @@ Text in a body or content placeholder overflows its frame. Emitted only when all
 
 **Action:** `info` for the pre-flight notice, `shrink_or_split` (an error) when the measured title only fits below the comfort size
 **Pattern:** `placeholder`
-**Fix kind:** `shorten_title`
+**Fix kind:** `review` for a fitting section title, otherwise `shorten_title`
 
 An ordinary two-line title in a box tall enough for it produces no finding. The informational finding is reserved for three or more lines that still fit; a title wrapping inside a one-line box needs review. This keeps normal action titles from consuming the per-slide finding budget ahead of substantive contrast or fit findings. The budget itself ranks `refuse` above `shrink_or_split`, `review`, and `info` before truncating.
 
@@ -4832,6 +4832,14 @@ A pie/donut chart's slices sum to zero, producing a blank chart.
 - **When emitted:** svggen dry-render finds the sum of all pie slice values equals zero.
 - **Action:** Ensure at least one slice has a non-zero value. Or switch chart type if all-zero is intended.
 
+### `chart_data_not_editable`
+
+The listed slides contain chart pictures without PowerPoint Edit Data.
+
+- **Severity:** info
+- **When emitted:** submit_visual_review finds a chart picture in the reviewed artifact. Slide indices start at zero.
+- **Action:** If editability is required, set meta.chart_output to native. Move unsupported annotations into visible slide text and preserve the original data. Render again, check chart_exhibits for edit_data and review the new file. Disclose any charts that remain pictures.
+
 ### `density_monotony`
 
 Every slide carries a similar content density, so the deck has no visual pacing.
@@ -4935,6 +4943,14 @@ Both a typed content field and the legacy "value" field are set; the typed field
 - **Severity:** review
 - **When emitted:** A content item carries e.g. both text_value and value. The engine uses the typed field, so the "value" content never renders.
 - **Action:** Remove the "value" field and keep the typed one named in the message (text_value, bullets_value, table_value, chart_value, …). If the "value" content is the one you wanted, move it into the typed field.
+
+### `save_preview`
+
+The reviewed PowerPoint is a preview. Save a delivery copy before sharing it.
+
+- **Severity:** info
+- **When emitted:** submit_visual_review identifies a dry-run artifact, even if all its slides were approved.
+- **Action:** Follow next_tool_call when available, or repeat the render with dry_run set to false. Review the saved artifact and confirm publishable is true before handoff.
 
 ### `semantic_review_required`
 

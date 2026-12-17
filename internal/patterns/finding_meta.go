@@ -537,8 +537,9 @@ var findingMetas = []FindingMeta{
 		Severity:    "shrink_or_split",
 		WhenEmitted: "Blocks (severity error) when the measured title only fits below the comfort scale of its placeholder; the pre-flight notice for a plain wrap is an info. Pre-flight finds three or more title lines, two lines in a one-line title box, or a measured title that needs a reduced comfort size. Two lines in a roomy box are silent.",
 		RemediationSteps: []string{
-			"Apply repair_slide(kind=shorten_title) to trim the title to fit one line.",
-			"Or accept the wrap if the title genuinely needs the additional words.",
+			"For a fitting section title with preserve_text, inspect the rendered slide and keep the full wording.",
+			"If required wording overflows, use a roomier layout or put the full question in the section question field.",
+			"Use repair_slide(kind=shorten_title) only when paraphrasing is acceptable.",
 		},
 		ExampleBefore: `{"code":"title_wraps","message":"title wraps to multiple lines (36pt font, 9.1\" wide placeholder)"}`,
 		ExampleAfter:  `Set the title text_value to ≤ ~50 characters.`,
@@ -1023,6 +1024,27 @@ var findingMetas = []FindingMeta{
 			"See get_chart_capabilities for the expected shape per chart type.",
 		},
 		RelatedCodes: []string{ErrCodeChartValueCoerced, ErrCodeChartDataEmpty},
+	},
+	{
+		Code:        "save_preview",
+		Summary:     "The reviewed PowerPoint is a preview. Save a delivery copy before sharing it.",
+		Severity:    "info",
+		WhenEmitted: "submit_visual_review identifies a dry-run artifact, even if all its slides were approved.",
+		RemediationSteps: []string{
+			"Follow next_tool_call when available, or repeat the render with dry_run set to false.",
+			"Review the saved artifact and confirm publishable is true before handoff.",
+		},
+	},
+	{
+		Code:        "chart_data_not_editable",
+		Summary:     "The listed slides contain chart pictures without PowerPoint Edit Data.",
+		Severity:    "info",
+		WhenEmitted: "submit_visual_review finds a chart picture in the reviewed artifact. Slide indices start at zero.",
+		RemediationSteps: []string{
+			"If editability is required, set meta.chart_output to native. Move unsupported annotations into visible slide text and preserve the original data.",
+			"Render again, check chart_exhibits for edit_data and review the new file. Disclose any charts that remain pictures.",
+		},
+		RelatedCodes: []string{ErrCodeChartNativeFallback},
 	},
 	{
 		Code:        ErrCodeChartNativeFallback,
