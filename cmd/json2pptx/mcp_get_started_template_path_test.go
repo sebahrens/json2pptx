@@ -69,7 +69,6 @@ func TestGetStartedReplaysPrivateTemplateWorkflow(t *testing.T) {
 		call func(context.Context, mcp.CallToolRequest) (*mcp.CallToolResult, error)
 	}{
 		{"list_templates", mc.handleListTemplates},
-		{"list_slide_kinds", mc.handleListSlideKinds},
 		{"plan_deck", mc.handlePlanDeck},
 		{"validate_deck_spec", mc.handleValidateDeckSpec},
 	}
@@ -124,7 +123,11 @@ func TestGetStartedBindsNamedTemplateInAllProfiles(t *testing.T) {
 			for _, steps := range [][]getStartedStep{resp.Sequence, resp.RawSequence, resp.FastPath.Steps} {
 				for _, step := range steps {
 					switch step.Tool {
-					case "plan_deck", "list_templates", "list_slide_kinds", "recommend_visual", "validate_deck_spec":
+					case "list_slide_kinds":
+						if len(step.ArgsTemplate) != 0 {
+							t.Errorf("kind overview must have no selectors: %v", step.ArgsTemplate)
+						}
+					case "plan_deck", "list_templates", "recommend_visual", "validate_deck_spec":
 						if step.ArgsTemplate["template"] != "studio-rail" {
 							t.Errorf("%s lost the named template: %v", step.Tool, step.ArgsTemplate)
 						}

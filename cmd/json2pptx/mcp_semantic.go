@@ -1626,9 +1626,13 @@ type slideKindComposition struct {
 	Reason  string `json:"reason,omitempty"`
 }
 
+const chartAuthoringHint = `Charts default to pictures. Set meta.chart_output="native" for editable bar, grouped bar, line and pie charts. Unsupported types or options stay pictures.`
+
+const slideKindDiscoveryHint = `Call with {} to choose kinds. Then send kinds:["chart_insight"] (or another chosen kind) for its example. Add fields:["brief"] for signatures and budgets or fields:["item_schema"] for descriptions and aliases. Broad detail without kinds can be too large even when paged.`
+
 func mcpListSlideKindsTool() mcp.Tool {
 	return mcp.NewTool("list_slide_kinds",
-		mcp.WithDescription(`Discover DeckSpec slide kinds. Without kinds: one line per kind with its required_fields. With kinds: each named kind's full summary, typical_fields and copy-ready example. fields selects detail instead: brief (each canonical field's one-line signature, with budgets), item_schema (canonical fields with descriptions, aliases named once), budgets (per-field text budgets; title, subtitle and takeaway measured on template, else the tightest across shipped templates), compositions (pattern/layout overrides), example, item_schema_full (closed JSON Schema with every alias, for validators). kinds:["raw_json2pptx"] also returns composed_example: one slide whose compose envelope puts several views under one title.`),
+		mcp.WithDescription(`Discover DeckSpec slide kinds. `+slideKindDiscoveryHint+` `+chartAuthoringHint+` Without kinds: one line per kind with its required_fields. With kinds: each named kind's full summary, typical_fields and copy-ready example. fields selects detail instead: brief (each canonical field's one-line signature, with budgets), item_schema (canonical fields with descriptions, aliases named once), budgets (per-field text budgets; title, subtitle and takeaway measured on template, else the tightest across shipped templates), compositions (pattern/layout overrides), example, item_schema_full (closed JSON Schema with every alias, for validators). kinds:["raw_json2pptx"] also returns composed_example: one slide whose compose envelope puts several views under one title.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaListSlideKinds)),
 		mcp.WithArray("kinds",
 			mcp.Description("Exact kind names to return, e.g. [\"kpi_snapshot\"]. Omit for all."),
@@ -1806,11 +1810,11 @@ func (mc *mcpConfig) handleListSlideKinds(ctx context.Context, request mcp.CallT
 	}
 	if paged != nil {
 		result["kinds_remaining"] = paged.remaining
-		result["page_note"] = fmt.Sprintf("This page returns %d kinds. Follow next_tool_call to continue through the %d remaining kinds, or name the kinds you need.", len(out), len(paged.remaining))
+		result["page_note"] = fmt.Sprintf("Broad detail can exceed the client's response window. Request only the kinds you need, or follow next_tool_call for the %d remaining kinds (this page: %d).", len(paged.remaining), len(out))
 		result["next_tool_call"] = paged.next
 	}
-	if kindFilter == nil && len(fieldFilter) == 0 {
-		result["detail"] = "kinds:[name] returns contracts and examples; fields:[\"brief\"] or [\"item_schema\"] give field detail."
+	if explicitKinds == nil && paged == nil {
+		result["detail"] = slideKindDiscoveryHint
 	}
 	if withBudgets {
 		// budget_basis carries what the measured numbers are the tightest of.
@@ -1951,6 +1955,9 @@ func slideKindEntry(k semantic.SlideKind, kindFilter, fieldFilter map[string]boo
 		entry.TypicalFields = nil
 		entry.RequiredAliases = catalogueAliases(k, info.RequiredAliases)
 		return entry
+	}
+	if k == semantic.KindChartInsight {
+		entry.Summary += " " + chartAuthoringHint + " Show a single-period plan as a point or in text. Use a line for a benchmark that applies throughout."
 	}
 	// A named kind is for authoring; an explicit fields list returns what it
 	// names.

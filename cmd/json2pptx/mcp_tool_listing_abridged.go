@@ -84,7 +84,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		},
 	},
 	"list_slide_kinds": {
-		Description: `Discover DeckSpec slide kinds and required_fields. kinds:[…] adds fields and a copy-ready example. Select fields instead for brief (signatures and budgets), item_schema (descriptions and aliases), budgets (template measurements), compositions (overrides), example or item_schema_full (closed JSON Schema). raw_json2pptx includes a composed example.`,
+		Description: `Discover DeckSpec slide kinds. ` + slideKindDiscoveryHint + " " + chartAuthoringHint + ` Other fields are budgets, compositions, example and item_schema_full. raw_json2pptx includes a composed example.`,
 		Args: map[string]string{
 			"base_dir": "Root for template_path.",
 			"preview":  "true: also return an image of each named kind's example (1-4 kinds).",

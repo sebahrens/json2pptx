@@ -2931,7 +2931,7 @@ var outputSchemaListSlideKinds = json.RawMessage(`{
         "required": ["kind", "summary"]
       }
     },
-    "detail": {"type": "string", "description": "Catalogue only: how to fetch a chosen kind's example, fields and budgets."},
+    "detail": {"type": "string", "description": "For unscoped discovery: how to fetch a chosen kind's example, fields and budgets."},
     "brief_note": {"type": "string", "description": "Present with fields:[brief]: the fields every kind takes, named once."},
     "kinds_remaining": {"type": "array", "items": {"type": "string"}, "description": "Kind names still to be returned."},
     "page_note": {"type": "string", "description": "How to request the remaining kinds."},

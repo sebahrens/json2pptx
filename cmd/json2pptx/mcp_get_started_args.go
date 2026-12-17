@@ -84,7 +84,7 @@ func bindGetStartedSteps(steps []getStartedStep, task, name, path, baseDir strin
 func bindGetStartedStep(step *getStartedStep, task, name, path, baseDir string) {
 	nameArg := "template"
 	switch step.Tool {
-	case "plan_deck", "list_slide_kinds", "recommend_visual", "validate_deck_spec":
+	case "plan_deck", "recommend_visual", "validate_deck_spec":
 	case "list_templates":
 		if task == "brief" {
 			step.WhenToCall = "Inspect the selected template."

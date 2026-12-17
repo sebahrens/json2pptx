@@ -74,7 +74,7 @@ func hiddenToolsIn(text string) *hiddenToolsNote {
 
 // deckSpecThumbnailRubric is the per-slide check an agent applies to each
 // rendered image, stated inline because an MCP-only agent has no WORKFLOW.md.
-const deckSpecThumbnailRubric = "action title usually at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and a source. " + railHeadlineReview
+const deckSpecThumbnailRubric = "action title usually at most two lines, body proves the title, readable text, aligned edges, no orphans, balanced whitespace, meaningful accents, chart units and source. Verify the decision requested now and who acts after approval. " + railHeadlineReview
 
 const railHeadlineReview = "Keep short, deliberate rail stacks. For one word per line, try a wider native layout with the same headline, body and source, then inspect the thumbnail."
 
@@ -101,7 +101,7 @@ func deckSpecProfileGetStarted(task string) (fast *getStartedFastPath, seq []get
 			{Tool: "plan_deck", WhenToCall: "Optional for 1-4 slides. Drafts deck_spec (a kind per narrative slot, __FILL__ titles), slots[] (guidance, the brief's facts) and unplaced_facts. Rewrite every title as a full-sentence action title within budget, number if any.",
 				ArgsTemplate: map[string]any{"brief": "<the user's brief>", "format": "deckspec"}},
 			{Tool: "list_templates", WhenToCall: "Pick a template name.", ArgsTemplate: map[string]any{"fields": listFieldsNames}},
-			{Tool: "list_slide_kinds", WhenToCall: "Choose a kind per slide from the catalogue, then call it again with kinds:[<chosen>] for each kind's copy-ready example; fields:[\"brief\"] returns field signatures and text budgets, fields:[\"item_schema\"] descriptions and aliases. For a visual no kind draws (gantt, scqa-summary, driver-tree, …) recommend_visual returns a runnable slide."},
+			{Tool: "list_slide_kinds", WhenToCall: slideKindDiscoveryHint + " Include the template in the scoped follow-up for measured budgets. " + chartAuthoringHint + " For visuals with no matching kind, use recommend_visual."},
 			{Tool: "validate_deck_spec", WhenToCall: "Check the spec on the template you will render on. Fix every finding with blocking:true at its path; send a next_tool_call marked patch_verified as given. Keep the deck_id: later edits are deck_id + patch.",
 				ArgsTemplate: map[string]any{"spec": "<DeckSpec>", "template": template, "strict": "warn"}},
 			{Tool: "render_deck_spec", WhenToCall: "Render the stored spec to a .pptx; it reports the findings validate did. deterministic_ready is a precondition for review, not approval.",
