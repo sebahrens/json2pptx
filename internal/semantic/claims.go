@@ -741,7 +741,7 @@ func claimVerdict(c claimRef, ci int, claims []claimRef, slides []*claimSlide) (
 		return msg, d
 	}
 	// 3. a change the claim states about a chart the slide draws.
-	if c.fig.growth && c.cs.nSer > 0 && claimNamesChart(c, c.cs) {
+	if c.fig.growth && c.cs.nSer > 0 && claimNamesChart(c, c.cs) && !claimComparesWithBenchmark(c) {
 		if best, ok := nearestDerived(c.fig, c.cs); ok {
 			return fmt.Sprintf("the text says %s, but no change in the chart's data comes to it (closest: %s): check the figure against the series", c.fig.text, best.what),
 				map[string]any{"scope": "slide", "evidence_path": c.cs.path + "." + best.path, "evidence": best.what, "evidence_value": strconv.FormatFloat(best.value, 'f', -1, 64)}
