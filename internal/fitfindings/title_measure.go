@@ -464,7 +464,7 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 	if FindLayoutForSlide(slide, layouts) == nil && slide.LayoutID != "" {
 		return nil
 	}
-	return generator.DetectTitleWraps(generator.TitleWrapsInput{
+	finding := generator.DetectTitleWraps(generator.TitleWrapsInput{
 		SlideIndex:  si,
 		Path:        path,
 		Title:       title,
@@ -473,6 +473,11 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 		FontSizeHPt: renderedHPt,
 		FontName:    ph.FontFamily,
 	})
+	if finding != nil && finding.Action == "info" && slideinfer.IsSectionSlideInput(*slide, layouts) {
+		finding.Message += ". Keep required wording verbatim when the wrap fits. If the divider needs a short title, put the full text in the section question field or choose a roomier divider layout."
+		finding.Fix = &patterns.FixSuggestion{Kind: "keep_title", Params: map[string]any{"preserve_text": true}}
+	}
+	return finding
 }
 
 // titleGrowRoomInLayout is how far the title placeholder ph of layout l may

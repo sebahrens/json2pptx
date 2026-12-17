@@ -125,7 +125,7 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindSection: {
 		Kind:           KindSection,
-		Summary:        "Section divider introducing the next group of slides. Numbered 01, 02, … automatically; appendix: true (or a title such as Appendix, Backup, Q&A) leaves it unnumbered and uncounted.",
+		Summary:        "Chapter divider. Keep required wording verbatim when it wraps and fits, or use a short title and put the full text in question. Choose a roomier divider layout if needed. Numbered automatically. appendix: true or a title such as Appendix, Backup, or Q&A leaves it unnumbered and uncounted.",
 		TypicalFields:  []string{"question", "appendix"},
 		RequiredFields: []string{"title"},
 	},

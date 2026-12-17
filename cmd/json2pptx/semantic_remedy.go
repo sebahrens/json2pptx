@@ -427,7 +427,7 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 	if t.raw["fix_kind"] == explicitScaleAdvice {
 		return
 	}
-	if rc.deckID == "" {
+	if rc.deckID == "" || t.raw["preserve_text"] == true {
 		return
 	}
 	add := func(ops []any) {

@@ -333,7 +333,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindSection: withFields(map[string]payloadField{
 		"show_chapters": {typ: "boolean", desc: "Show the deck chapter list beside the current section, with the current chapter emphasized."},
 		"title":         strField("Section name. For supporting copy, use a content slide: section layouts reserve body slots for decorative numbering."),
-		"question":      strField("What this part answers, under the title."),
+		"question":      strField("Full question shown below the divider title. Use this field to preserve verbatim wording alongside a short title. With show_chapters it may go to speaker notes."),
 		"variant":       variantField,
 		"appendix":      {typ: "boolean", desc: "true marks an appendix / backup divider: no chapter number, and later sections are not renumbered. Dividers titled Appendix, Backup, Annex, Q&A or Thank you are unnumbered automatically."},
 	}, universalFields()),
