@@ -41,7 +41,7 @@ type abridgedListing struct {
 // abridgedListings holds the default profile's wording per tool.
 var abridgedListings = map[string]abridgedListing{
 	"explain_deck_spec": {
-		Description: `Preview DeckSpec visuals, rhythm and layout coverage.`,
+		Description: `Preview DeckSpec visuals and layout coverage. Use dry_run:true to skip saving the spec.`,
 		Args: map[string]string{
 			"spec":     "DeckSpec object/string; OR deck_id.",
 			"deck_id":  "Stored handle; OR spec.",
@@ -133,7 +133,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		},
 	},
 	"render_deck_spec": {
-		Description: `Render a DeckSpec to a .pptx: the one-call path for a NEW deck. Returns pptx_path, deck_id, diagnostics[] (validate_deck_spec's findings, at JSON Pointer paths), deterministic_ready, publishable and blocking_reasons[]. success means the file was WRITTEN; deterministic_ready means no blocking diagnostic remains; publishable also needs an approved all-slide visual verdict, so it is false on a fresh render: render_deck_thumbnails, inspect every slide, then submit_visual_review. quality_summary is an input heuristic, not a verdict.`,
+		Description: `Render a DeckSpec to a .pptx: the one-call path for a NEW deck. Returns pptx_path, deck_id, diagnostics[] (validate_deck_spec's findings, at JSON Pointer paths), deterministic_ready, publishable and blocking_reasons[]. success means the file was WRITTEN; deterministic_ready means no blocking diagnostic remains; publishable also needs an approved all-slide visual verdict, so it is false on a fresh render: render_deck_thumbnails, inspect every slide, then submit_visual_review. Check stored and revision before retrying edits.`,
 		Args: map[string]string{
 			"base_dir":          "Root for asset paths and template_path; they must stay inside. Default: the deck_id's last render root, else the server CWD.",
 			"deck_id":           "Handle from validate_deck_spec / render_deck_spec, sent INSTEAD of spec; add patch to edit. Expires after 1 hour: resend the spec.",
@@ -143,7 +143,7 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 			"strict":            "Advisory strictness: off, warn (default), strict.",
 			"verbose":           "true: full summaries on a patch render, not just changed slides.",
 			"fork":              "true: store under a NEW deck_id.",
-			"dry_run":           "true: store nothing.",
+			"dry_run":           "true: skip storing the spec. Can still write a PPTX.",
 			"restore":           "Revision of deck_id to start from; patch applies on top.",
 			"spec":              "The DeckSpec: a JSON object ({meta:{title, template}, slides:[{kind, …}]}) or a YAML/JSON string. Send this OR deck_id; sent again with the same title, template and slide ids it is the next revision of its deck_id.",
 			"template":          "Template for this call; overrides meta.template. list_templates lists names.",

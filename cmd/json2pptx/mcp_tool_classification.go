@@ -29,9 +29,8 @@ const (
 	// lists the primitives it composes in primitive_alternatives so agents can
 	// drive the steps by hand when they need finer control.
 	toolKindWorkflowFacade = "workflow_facade"
-	// toolKindDiagnostic is a read-only discovery, validation, inspection,
-	// scoring, or recommendation tool. It neither mutates server state nor is a
-	// terminal deck-producing action.
+	// toolKindDiagnostic serves discovery, validation, inspection, scoring,
+	// or recommendation. The side-effect flags describe its writable modes.
 	toolKindDiagnostic = "diagnostic"
 )
 
@@ -55,12 +54,15 @@ type toolClassification struct {
 	// Phase is one of the toolPhase* constants.
 	Phase string
 	// MutatesState is true when the tool persists server-side state beyond the
-	// response (only the template-settings writers do this). Writing artifact
-	// files is reported by WritesFiles, not here.
+	// response, such as storing a DeckSpec revision or a template setting.
 	MutatesState bool
+	// Destructive covers operations that may replace or remove existing data.
+	Destructive bool
+	// NonIdempotent covers tools with a mode whose replay can have an
+	// additional effect. Tool annotations describe all accepted modes together.
+	NonIdempotent bool
 	// WritesFiles is true when the tool produces artifact files on disk (PPTX,
-	// PNG) in the normal default mode. Opt-in modes that add file output (e.g.
-	// make_deck/auto_repair visual_qa) do not flip this.
+	// PNG) or durable sidecars during its primary workflow.
 	WritesFiles bool
 	// CacheWritesOnly narrows WritesFiles: the files are a regenerable CACHE
 	// (list_templates' layout previews), not an artifact the caller keeps. Such
@@ -160,7 +162,7 @@ func toolClassifications() map[string]toolClassification {
 			PrimitiveAlternatives: []string{"repair_slide"},
 		},
 		"submit_visual_review": {
-			Kind: toolKindPrimitive, Phase: toolPhaseRender, CLICounterpart: "review",
+			Kind: toolKindPrimitive, Phase: toolPhaseRender, WritesFiles: true, Destructive: true, CLICounterpart: "review",
 		},
 		"propose_repairs": {
 			Kind: toolKindDiagnostic, Phase: toolPhaseRepair, CLICounterpart: "repair",
@@ -186,19 +188,19 @@ func toolClassifications() map[string]toolClassification {
 		"score_deck":                   {Kind: toolKindDiagnostic, Phase: toolPhaseRepair, RenderDependency: true, CLICounterpart: "score"},
 
 		// --- Settings (gated writes) ---
-		"register_template_setting": {Kind: toolKindPrimitive, Phase: toolPhaseSettings, MutatesState: true, CLICounterpart: "template-settings register"},
-		"delete_template_setting":   {Kind: toolKindPrimitive, Phase: toolPhaseSettings, MutatesState: true, CLICounterpart: "template-settings delete"},
+		"register_template_setting": {Kind: toolKindPrimitive, Phase: toolPhaseSettings, MutatesState: true, Destructive: true, NonIdempotent: true, CLICounterpart: "template-settings register"},
+		"delete_template_setting":   {Kind: toolKindPrimitive, Phase: toolPhaseSettings, MutatesState: true, Destructive: true, NonIdempotent: true, CLICounterpart: "template-settings delete"},
 
 		// --- Semantic compiler (compact DeckSpec authoring; recommended default for new decks) ---
-		"validate_deck_spec": {Kind: toolKindDiagnostic, Phase: toolPhaseRender, CLICounterpart: "semantic validate"},
+		"validate_deck_spec": {Kind: toolKindDiagnostic, Phase: toolPhaseRender, MutatesState: true, Destructive: true, NonIdempotent: true, CLICounterpart: "semantic validate"},
 		"compile_deck_spec":  {Kind: toolKindPrimitive, Phase: toolPhaseRender, CLICounterpart: "semantic compile"},
 		"render_deck_spec": {
 			// One call from a DeckSpec to a .pptx: validate + compile + generate.
 			// The recommended get_started fast path for task=brief.
-			Kind: toolKindWorkflowFacade, Phase: toolPhaseRender, WritesFiles: true, CLICounterpart: "semantic render",
+			Kind: toolKindWorkflowFacade, Phase: toolPhaseRender, WritesFiles: true, MutatesState: true, Destructive: true, NonIdempotent: true, CLICounterpart: "semantic render",
 			PrimitiveAlternatives: []string{"validate_deck_spec", "compile_deck_spec", "validate_input", "generate_presentation"},
 		},
-		"explain_deck_spec":    {Kind: toolKindDiagnostic, Phase: toolPhasePlan, CLICounterpart: "semantic explain"},
+		"explain_deck_spec":    {Kind: toolKindDiagnostic, Phase: toolPhasePlan, MutatesState: true, Destructive: true, NonIdempotent: true, CLICounterpart: "semantic explain"},
 		"list_deck_archetypes": {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "semantic schema"},
 		"list_slide_kinds":     {Kind: toolKindDiagnostic, Phase: toolPhaseDiscovery, CLICounterpart: "semantic kinds"},
 	}

@@ -1,17 +1,3 @@
-// mcp_tool_annotations.go derives each tool's MCP annotations from its
-// classification (go-slide-creator-ccqn).
-//
-// Every tool shipped mcp-go's NewTool() defaults — readOnlyHint:false,
-// destructiveHint:true, idempotentHint:false, openWorldHint:true, no title — so
-// get_started, get_capabilities, list_templates, describe_finding and every
-// validate_* were advertised as destructive, non-idempotent and open-world.
-// Hosts that gate destructive tools behind confirmation prompt on every
-// discovery call, and planners that avoid destructive tools avoid the tools the
-// workflow starts with.
-//
-// The truth already lived in mcp_tool_classification.go (MutatesState,
-// WritesFiles, APIKeyDependency), so the annotations are derived from it rather
-// than hand-maintained per tool.
 package main
 
 import (
@@ -33,11 +19,8 @@ func annotateTool(tool *mcp.Tool) {
 	// preview cache does not: list_templates writes one by default and is still
 	// the first call of the workflow.
 	readOnly := classified && !c.MutatesState && (!c.WritesFiles || c.CacheWritesOnly)
-	destructive := c.MutatesState
-	// Repeated calls with the same arguments have no ADDITIONAL effect: reads
-	// are idempotent, and so is a render, which overwrites its own output for
-	// the same input. Only the settings writers change server state.
-	idempotent := !c.MutatesState
+	destructive := !classified || c.Destructive
+	idempotent := classified && !c.NonIdempotent
 	// The server touches its own templates and output directories; the only
 	// tools that reach anything external are the ones that call a vision API.
 	openWorld := c.APIKeyDependency
