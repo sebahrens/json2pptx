@@ -136,15 +136,7 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 		if !foldIntoTitle && !ctx.titleTrackerFits(label, layoutID, fontSize, paragraph.Properties.Algn, band, nil) {
 			return nil
 		}
-		var nextID uint32
-		for j := range *shapes {
-			if id := (*shapes)[j].NonVisualProperties.ConnectionNonVisual.ID; id >= nextID {
-				nextID = id + 1
-			}
-		}
-		if nextID == 0 {
-			nextID = 1
-		}
+		nextID := titleBandShapeID(*shapes)
 		eyebrowShape := shapeXML{
 			NonVisualProperties: nonVisualPropertiesXML{
 				ConnectionNonVisual: connectionNonVisualXML{ID: nextID, Name: shapeName},
@@ -257,4 +249,17 @@ func eyebrowAlignment(title *shapeXML, master []byte) string {
 		return doc.Styles.Title.Level.Alignment
 	}
 	return "l"
+}
+
+func titleBandShapeID(shapes []shapeXML) uint32 {
+	var nextID uint32
+	for j := range shapes {
+		if id := shapes[j].NonVisualProperties.ConnectionNonVisual.ID; id >= nextID {
+			nextID = id + 1
+		}
+	}
+	if nextID == 0 {
+		nextID = 1
+	}
+	return nextID
 }

@@ -266,7 +266,7 @@ var kindExamples = map[SlideKind]map[string]any{
 				"highlight":   []any{"Q4"},
 				"sort":        "none",
 				"data_labels": true,
-				"annotations": []any{map[string]any{"kind": "marker", "x": "Q4", "y": 42, "label": "Q4 plan $42M"}},
+				"annotations": []any{map[string]any{"kind": "callout", "x": "Q4", "y": 42, "text": "Q4 plan $42M"}},
 			},
 		},
 		"insights": []any{
@@ -341,9 +341,9 @@ var kindExamples = map[SlideKind]map[string]any{
 	KindNextSteps: {
 		"kind":      "next_steps",
 		"title":     "Council approval lets the service lead publish the rota",
-		"decisions": []any{"Approve the handover policy"},
+		"decisions": []any{"Approve the handover policy for cases reopened after the original team goes offline"},
 		"actions": []any{
-			map[string]any{"action": "Publish the rota after approval", "owner": "Service lead"},
+			map[string]any{"action": "Publish the rota for out-of-hours handovers after council approval", "owner": "Service lead"},
 		},
 	},
 	KindPlainList: {

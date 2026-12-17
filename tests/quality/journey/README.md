@@ -202,3 +202,13 @@ The eight numeric personas each have one Haiku row from the same binary; they ca
 ## Delights that have no check
 
 `TestAgentJourneyDelights` logs these with the reason: anything that needs a LibreOffice render (thumbnail hashes, the review hand-off, the single-slide image loop, the thumbnail cache), wall-clock claims (speed), judgements about how a slide looks (the maturity marker, the value-chain highlight), and template-specific findings after a template switch (they follow font metrics). An agent run is the check for those.
+
+### Quarterly plan evidence check
+
+For the single-year investment brief in [quarterly-plan.json](fixtures/quarterly-plan.json),
+run `python3 tests/quality/journey/quarterly_plan.py final-spec.json` on the final
+DeckSpec. An empty list means the numbers and period checks passed. An explicit
+plan value outside Q4 is unsupported. A full-width rule is ambiguous and needs
+visual review. For `verify_plan_in_text`, check that the slide names the $42m
+target and limits it to Q4. Review year-over-year mentions in context. These
+checks apply only to this brief and never block unrelated presentations.

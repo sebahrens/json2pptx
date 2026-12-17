@@ -154,6 +154,8 @@ func TestScoreDeckRejectsBulletWallsAndTitleOnlyContent(t *testing.T) {
 // points the agent at inspect_slide_images, so callers can't think a stronger
 // gate ran when it didn't.
 func TestScoreDeck_WithHeuristicsModeRejected(t *testing.T) {
+	// This recovery tool is only advertised in profiles that include vision.
+	withToolProfile(t, toolProfileCore)
 	mc := newTestMC(t)
 
 	presentation := helloTitleDeck("slideLayout2")

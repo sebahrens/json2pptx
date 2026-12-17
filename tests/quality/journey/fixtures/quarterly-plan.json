@@ -1,0 +1,5 @@
+{
+  "brief": "Show quarterly revenue of $34m, $40m, $44m and $48m against a $42m plan for Q4 only. The quarters are all from the same year.",
+  "actuals": {"Q1": 34, "Q2": 40, "Q3": 44, "Q4": 48},
+  "plan": {"Q4": 42}
+}

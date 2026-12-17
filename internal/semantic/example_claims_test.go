@@ -81,7 +81,7 @@ func TestChartInsightTrend(t *testing.T) {
 		t.Fatal("expected a single Q4 plan point")
 	}
 	plan := slide.Chart.Data.Annotations[0]
-	if plan.Kind != "marker" || plan.X != "Q4" || plan.Y != 42 || !strings.Contains(slide.Insights[0], "Q1 to Q4") {
+	if plan.Kind != "callout" || plan.X != "Q4" || plan.Y != 42 || !strings.Contains(slide.Insights[0], "Q1 to Q4") {
 		t.Fatalf("wrong comparison period or plan scope: %+v", slide)
 	}
 	if slide.Title != "Revenue rose every quarter" || len(v) != 4 || !(v[0] < v[1] && v[1] < v[2] && v[2] < v[3]) {
@@ -96,11 +96,11 @@ func TestHandoverDecisionPrecedesImplementation(t *testing.T) {
 	ex := KindExample(KindNextSteps)
 	decisions := ex["decisions"].([]any)
 	actions := ex["actions"].([]any)
-	if len(decisions) != 1 || decisions[0] != "Approve the handover policy" || len(actions) != 1 {
+	if len(decisions) != 1 || decisions[0] != "Approve the handover policy for cases reopened after the original team goes offline" || len(actions) != 1 {
 		t.Fatalf("council must decide before implementation: %v", ex)
 	}
 	action := actions[0].(map[string]any)
-	if action["action"] != "Publish the rota after approval" || action["owner"] != "Service lead" || action["date"] != nil {
+	if action["action"] != "Publish the rota for out-of-hours handovers after council approval" || action["owner"] != "Service lead" || action["date"] != nil {
 		t.Fatalf("unexpected follow-up or invented deadline: %v", action)
 	}
 }

@@ -1695,17 +1695,7 @@ func validateComparisonOverrides(path string, slide SlideSpec, s *semDiags) {
 		// Present but not a string (the shape finding says so).
 		columnOK = false
 	}
-	if side == "right" && strPayloadField(body, "markers") == "tick-cross" {
-		markerPath := path + ".markers"
-		n := len(s.out)
-		s.advisory(markerPath, diagnostics.CodeSemanticComparisonMarkerPolarity,
-			"tick-cross marks the left column with ticks and the highlighted right column with crosses. Remove markers to keep the right-column emphasis.")
-		if len(s.out) > n {
-			s.out[n].Details = map[string]any{
-				"patch": []map[string]any{{"op": "remove", "path": jsonPointer(markerPath)}},
-			}
-		}
-	}
+	validateMarkerPolarity(path, side, body, s)
 	if !hasRow {
 		return
 	}
@@ -1717,6 +1707,20 @@ func validateComparisonOverrides(path string, slide SlideSpec, s *semDiags) {
 	if hasColumn && columnOK {
 		s.hard(path+".highlight_row", diagnostics.CodeSemanticFieldType,
 			"highlight_row and highlight_column together: comparison-2col tints a row or a column, not both — keep the one the comparison turns on")
+	}
+}
+
+func validateMarkerPolarity(path, side string, body map[string]any, s *semDiags) {
+	if side == "right" && strPayloadField(body, "markers") == "tick-cross" {
+		markerPath := path + ".markers"
+		n := len(s.out)
+		s.advisory(markerPath, diagnostics.CodeSemanticComparisonMarkerPolarity,
+			"tick-cross marks the left column with ticks and the highlighted right column with crosses. Remove markers to keep the right-column emphasis.")
+		if len(s.out) > n {
+			s.out[n].Details = map[string]any{
+				"patch": []map[string]any{{"op": "remove", "path": jsonPointer(markerPath)}},
+			}
+		}
 	}
 }
 

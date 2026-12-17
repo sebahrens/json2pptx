@@ -103,13 +103,8 @@ func (p *pptxParts) slideChartExhibits(part string, index int, chartSlide bool) 
 		}
 		switch start.Name {
 		case xml.Name{Space: chartML, Local: "chart"}:
-			for _, attr := range start.Attr {
-				if attr.Name == (xml.Name{Space: officeRels, Local: "id"}) {
-					target := relationshipPart(part, attr.Value, pptx.RelTypeChart, rels)
-					if chart, err := p.read(target); err == nil {
-						exhibits = append(exhibits, ChartExhibit{SlideIndex: index, Format: "native_chart", EditData: p.chartHasWorkbook(target, chart)})
-					}
-				}
+			if row, ok := p.nativeExhibit(part, index, start, rels); ok {
+				exhibits = append(exhibits, row)
 			}
 		case xml.Name{Space: presentationML, Local: "pic"}:
 			if !chartSlide {
@@ -175,4 +170,17 @@ func (p *pptxParts) chartHasWorkbook(part string, data []byte) bool {
 		}
 	}
 	return false
+}
+
+func (p *pptxParts) nativeExhibit(part string, index int, start xml.StartElement, rels []partRelationship) (ChartExhibit, bool) {
+	for _, attr := range start.Attr {
+		if attr.Name != (xml.Name{Space: officeRels, Local: "id"}) {
+			continue
+		}
+		target := relationshipPart(part, attr.Value, pptx.RelTypeChart, rels)
+		if chart, err := p.read(target); err == nil {
+			return ChartExhibit{SlideIndex: index, Format: "native_chart", EditData: p.chartHasWorkbook(target, chart)}, true
+		}
+	}
+	return ChartExhibit{}, false
 }
