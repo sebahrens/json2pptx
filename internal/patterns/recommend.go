@@ -71,7 +71,7 @@ type ContentHints struct {
 type RecommendOptions struct {
 	RecentPatterns []string `json:"recent_patterns,omitempty"` // patterns used on preceding slides
 	PreferVariety  bool     `json:"prefer_variety,omitempty"`  // apply recency decay penalty
-	SlideIndex     int      `json:"slide_index,omitempty"`     // 0-based position of the slide being built
+	SlideIndex     int      `json:"slide_index,omitempty"`     // Deprecated: accepted for compatibility. Ranking uses RecentPatterns.
 	Candidates     []string `json:"candidates,omitempty"`      // explicit shortlist to rank; bypasses threshold and truncation when set
 }
 
@@ -1554,18 +1554,18 @@ func applyRecencyDecay(flat []scored, recencyCount map[string]int) {
 	motifs := recentMotifs(recencyCount)
 	for i := range flat {
 		flat[i].preDecayScore = flat[i].score
-		// Counts and compact variants of one look do not provide visual
-		// variety. Distinctive diagrams/charts keep their own identity.
-		motif := PatternMotif(flat[i].rule.pattern)
-		if !motif.Distinctive() {
-			flat[i].score -= 0.10 * float64(min(motifs[motif], 3))
-		}
-		if count, ok := recencyCount[flat[i].rule.pattern]; ok && count > 0 {
-			penalty := 0.15 * float64(count)
-			flat[i].score -= penalty
-		}
-		flat[i].score = math.Max(0, flat[i].score)
+		flat[i].score = math.Max(0, flat[i].score-patternRecencyPenalty(flat[i].rule.pattern, recencyCount, motifs))
 	}
+}
+
+func patternRecencyPenalty(name string, recencyCount map[string]int, motifs map[Motif]int) float64 {
+	penalty := 0.15 * float64(recencyCount[name])
+	// Counts and compact variants of one look do not provide visual variety.
+	// Distinctive diagrams/charts keep their own identity.
+	if motif := PatternMotif(name); !motif.Distinctive() {
+		penalty += 0.10 * float64(min(motifs[motif], 3))
+	}
+	return penalty
 }
 
 func recentMotifs(recent map[string]int) map[Motif]int {

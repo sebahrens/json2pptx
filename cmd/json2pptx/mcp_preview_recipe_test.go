@@ -93,7 +93,7 @@ func assertPatternPreviewIsTheGeneratedSlide(t *testing.T, oneTemplateEach bool)
 				if err != nil {
 					t.Fatal(err)
 				}
-				previewDeck, err := mc.buildSpecPreviewDeck(context.Background(), data, t.TempDir())
+				previewDeck, err := mc.buildSpecPreviewDeck(context.Background(), data, t.TempDir(), nil)
 				if err != nil {
 					t.Fatalf("preview deck: %v", err)
 				}
@@ -417,7 +417,7 @@ func TestPreviewRecipesCoverEveryKind(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		deck, err := mc.buildSpecPreviewDeck(context.Background(), data, t.TempDir())
+		deck, err := mc.buildSpecPreviewDeck(context.Background(), data, t.TempDir(), nil)
 		if err != nil {
 			t.Errorf("%s: example does not build a preview deck: %v", k, err)
 			continue

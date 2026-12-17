@@ -119,7 +119,7 @@ func (mc *mcpConfig) writePatternPreview(ctx context.Context, reg *patterns.Regi
 	if err != nil {
 		return err
 	}
-	img, err := mc.renderSpecPreview(ctx, spec, dpi)
+	img, err := mc.renderSpecPreview(ctx, previewRequest{Spec: spec}, dpi)
 	if err != nil {
 		return err
 	}

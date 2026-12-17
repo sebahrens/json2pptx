@@ -1,11 +1,74 @@
 package patterns
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
+
+func TestRecommendVisual_RecencyAfterIntentRouting(t *testing.T) {
+	for _, tc := range []struct {
+		name, intent, pattern, other string
+	}{
+		{"consulting route", "compare 3 vendors on 5 dimensions", "table-highlight", "bar"},
+		{"ordinary pattern", "show three headline metrics", "kpi-3up", "bar"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			reg := Default()
+			score := func(out RecommendVisualResult) (VisualCandidate, bool) {
+				i := slices.IndexFunc(out.Candidates, func(c VisualCandidate) bool { return c.Name == tc.pattern })
+				if i < 0 {
+					return VisualCandidate{}, false
+				}
+				return out.Candidates[i], true
+			}
+			original, ok := score(RecommendVisual(reg, tc.intent, nil, 20))
+			if !ok {
+				t.Fatalf("%s absent from baseline ranking", tc.pattern)
+			}
+			for _, uses := range []int{0, 1, 3} {
+				recent := make([]string, uses)
+				for i := range recent {
+					recent[i] = tc.pattern
+				}
+				// These patterns share a repetitive motif and each direct use
+				// adds the motif penalty (0.10) and exact-name penalty (0.15).
+				want := roundScore(max(0, original.Score-0.25*float64(uses)))
+				opts := &RecommendOptions{PreferVariety: true, RecentPatterns: recent}
+				open, found := score(RecommendVisual(reg, tc.intent, nil, 20, opts))
+				if found != (want >= 0.5) || (found && open.Score != want) {
+					t.Errorf("%d uses, open ranking = %.2f (present: %v), want %.2f subject to cutoff", uses, open.Score, found, want)
+				}
+				opts.Candidates = []string{tc.pattern, tc.other}
+				result := RecommendVisual(reg, tc.intent, nil, 1, opts)
+				shortlist, found := score(result)
+				if len(result.Candidates) != 2 || !found || shortlist.Score != want || shortlist.ConfidenceBand != confidenceBand(want) {
+					t.Errorf("%d uses, shortlist = %+v, want both candidates and %.2f (%s) for %s", uses, result.Candidates, want, confidenceBand(want), tc.pattern)
+				}
+			}
+		})
+	}
+}
+
+func TestRecommendVisual_ExplicitVisualTakesPrecedenceOverVariety(t *testing.T) {
+	reg := Default()
+	intent := "use table-highlight to compare 3 vendors on 5 dimensions"
+	opts := &RecommendOptions{
+		PreferVariety: true, RecentPatterns: []string{"table-highlight", "table-highlight", "table-highlight"},
+	}
+	base := candidateScore(RecommendVisual(reg, intent, nil, 5).Candidates, "table-highlight")
+	varied := candidateScore(RecommendVisual(reg, intent, nil, 5, opts).Candidates, "table-highlight")
+	if base <= 0 || varied != base {
+		t.Errorf("explicit table-highlight's score changed from %.2f to %.2f", base, varied)
+	}
+	opts.Candidates = []string{"table-highlight", "bar"}
+	shortlist := RecommendVisual(reg, intent, nil, 2, opts).Candidates
+	if len(shortlist) != 2 || shortlist[0].Name != "table-highlight" || shortlist[0].Score != base {
+		t.Errorf("explicit table-highlight lost to variety: %+v", shortlist)
+	}
+}
 
 func TestRecommendVisual_ChartForTrend(t *testing.T) {
 	reg := newTestRegistry("kpi-3up", "card-grid", "timeline-horizontal")

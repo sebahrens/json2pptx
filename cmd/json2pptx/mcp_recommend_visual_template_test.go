@@ -1,12 +1,104 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"maps"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
+
+func privateStudioRail(t *testing.T) (root, path string) {
+	t.Helper()
+	root, path = t.TempDir(), "Private Brand.pptx"
+	d, err := os.ReadFile("../../templates/studio-rail.pptx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, path), d, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return root, path
+}
+
+func TestMCPRecommendVisual_ReplayTemplateBinding(t *testing.T) {
+	mc := newTestMC(t)
+	root, path := privateStudioRail(t)
+	for _, tc := range []struct {
+		name     string
+		selector map[string]any
+		recipe   string
+		source   string
+	}{
+		{"private", map[string]any{"template_path": path, "base_dir": root}, "", filepath.Join(root, path)},
+		{"named", map[string]any{"template": "studio-rail"}, "studio-rail", "../../templates/studio-rail.pptx"},
+		{"default", nil, "midnight-blue", "../../templates/midnight-blue.pptx"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			themes := testutil.ReadZipPrefix(t, tc.source, "ppt/theme/theme")
+			visuals := []any{"bar", "labeled-rows", "kpi-3up", "compose:pull-quote+stylish-panels"}
+			args := map[string]any{"intent": "show the recommendation", "candidates": visuals}
+			for key, value := range tc.selector {
+				args[key] = value
+			}
+			rec := callRecommendVisual(t, mc, args)
+			if len(rec.Candidates) != len(visuals) {
+				t.Fatalf("got %d candidates for %d requested", len(rec.Candidates), len(visuals))
+			}
+			for _, candidate := range rec.Candidates {
+				t.Run(candidate.Name, func(t *testing.T) {
+					call := candidate.NextToolCall
+					if call == nil || call.Tool != "render_deck_spec" {
+						t.Fatalf("missing render recipe: %+v", candidate)
+					}
+					if call.ArgsTemplate["template_path"] != tc.selector["template_path"] || call.ArgsTemplate["base_dir"] != tc.selector["base_dir"] {
+						t.Fatalf("wrong recipe binding: %+v", call.ArgsTemplate)
+					}
+					spec := call.ArgsTemplate["spec"].(map[string]any)
+					if got := previewSpecTemplate(spec); got != tc.recipe {
+						t.Errorf("recipe meta.template = %q, want %q", got, tc.recipe)
+					}
+					rendered := renderDeckSpecCall(t, mc, call.ArgsTemplate)
+					if rendered.PptxPath == "" {
+						t.Fatalf("no PPTX from recipe: %+v", rendered)
+					}
+					if got := testutil.ReadZipPrefix(t, rendered.PptxPath, "ppt/theme/theme"); len(themes) == 0 || !maps.EqualFunc(got, themes, bytes.Equal) {
+						t.Errorf("PPTX themes differ from the supplied template %s", tc.source)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestMCPRecommendVisual_SlideIndexCompatibility(t *testing.T) {
+	mc := newTestMC(t)
+	property := mcpRecommendVisualTool().InputSchema.Properties["slide_index"].(map[string]any)
+	if property["type"] != "integer" || property["minimum"] != float64(0) || property["deprecated"] != true {
+		t.Fatalf("slide_index schema: %v", property)
+	}
+	args := map[string]any{"intent": "compare 3 vendors on 5 dimensions", "prefer_variety": true, "recent_patterns": []any{"table-highlight"}}
+	baseline := callRecommendVisual(t, mc, args).ResponseFingerprint
+	for _, index := range []float64{0, 12} {
+		args["slide_index"] = index
+		if rec := callRecommendVisual(t, mc, args); rec.ResponseFingerprint != baseline {
+			t.Errorf("legacy slide_index %v changed recommendations", index)
+		}
+	}
+	for _, invalid := range []any{float64(-1), 1.5, "1", nil} {
+		args["slide_index"] = invalid
+		res := mustCall(t, mc.handleRecommendVisual, args)
+		if !res.IsError || !strings.Contains(firstText(res), "INVALID_PARAMETER") || !strings.Contains(firstText(res), "slide_index") {
+			t.Errorf("slide_index %v: wanted INVALID_PARAMETER, got %s", invalid, firstText(res))
+		}
+	}
+}
 
 // callRecommendVisual invokes the recommend_visual handler with args and parses
 // the typed result. It fails the test on any error or tool error.
