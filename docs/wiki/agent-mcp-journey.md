@@ -61,6 +61,13 @@ and custom template names. Review the proposed name, then send the retry; the
 failed lookup does not change a stored deck. A distant unknown name still
 points to `list_templates`.
 
+**Authoring on a chosen template.** Pass its registered `template`, or its
+`template_path` and `base_dir`, to `get_started(task: "brief")`. The returned
+steps carry that selection into template discovery, planning and validation.
+Render with the validated `deck_id` alone so the stored binding supplies the
+template. For a direct render from a new spec, pass the same template
+arguments as validation.
+
 **Your own template.** `get_started(task: "onboard-template")` returns the
 sequence: `examine_template` with `template_path` and `base_dir` (the template
 is read-only input; nothing is registered), `describe_finding` for each

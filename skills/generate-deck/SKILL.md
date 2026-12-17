@@ -14,6 +14,7 @@ Call `get_started(skill_version:"5.7.0")` first. On `skill_warning`,
 run `json2pptx skill install`.
 No render tooling: deliver **UNREVIEWED**. `get_started(tool:"<name>")` returns a full schema (`tools/list` is abridged).
 Own template: `get_started(task:"onboard-template")`; 20+ layouts: `onboard-template` CLI.
+For authoring, pass the chosen `template` or `template_path` and `base_dir` to `get_started(task:"brief")`. Follow its template-bound calls, then render with the validated `deck_id`.
 
 **Completion:** Render and inspect every slide of the CURRENT revision with `render_deck_thumbnails`. After repairs, re-render and inspect changed slides with `slide_indices` (`copy_to_output` saves PNGs), then pass the whole shipped revision once.
 

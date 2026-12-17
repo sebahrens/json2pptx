@@ -558,7 +558,7 @@ func compareSkillSchemaVersions(installed, current string) (int, error) {
 }
 
 // applyGetStartedTemplate adds the template's agent_notes and brief hints to
-// resp. The template is a registered name or a template_path inside base_dir.
+// resp, and carries the selection into the recommended calls.
 // A name that does not resolve stays silent (get_started never fails on its
 // optional template argument); a bad template_path is reported.
 func (mc *mcpConfig) applyGetStartedTemplate(request mcp.CallToolRequest, resp *getStartedResponse) *mcp.CallToolResult {
@@ -577,9 +577,12 @@ func (mc *mcpConfig) applyGetStartedTemplate(request mcp.CallToolRequest, resp *
 		if resp.Task == "brief" {
 			resp.Template = mc.templateBriefHintsAt(filepath.Base(path), path)
 		}
+		baseDir, _ := args["base_dir"].(string)
+		bindGetStartedTemplate(resp, "", rawPath, baseDir)
 		return nil
 	}
-	if _, ok := args["template"].(string); ok {
+	if strings.TrimSpace(name) != "" {
+		bindGetStartedTemplate(resp, name, "", "")
 		if n := mc.templateAgentNotes(name); n != "" {
 			resp.Notes = append([]string{n}, resp.Notes...)
 		}

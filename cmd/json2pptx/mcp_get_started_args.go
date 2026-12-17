@@ -1,5 +1,7 @@
 package main
 
+import "maps"
+
 // Argument templates for get_started steps (go-slide-creator-bxve)
 //
 // get_started is the first response every agent reads, and every step in it
@@ -54,4 +56,65 @@ var getStartedArgTemplates = map[string]map[string]any{
 // tool needs no argument for its first call (list_slide_kinds defaults to compact).
 func argsTemplateFor(tool string) map[string]any {
 	return getStartedArgTemplates[tool]
+}
+
+// bindGetStartedTemplate carries a template selection to tools that accept it.
+// A revision's deck_id already names its template, so the revision workflow
+// does not override that binding.
+func bindGetStartedTemplate(resp *getStartedResponse, name, path, baseDir string) {
+	if resp.Task == "revise" {
+		return
+	}
+	bindGetStartedSteps(resp.Sequence, resp.Task, name, path, baseDir)
+	bindGetStartedSteps(resp.RawSequence, resp.Task, name, path, baseDir)
+	if resp.FastPath != nil {
+		bindGetStartedSteps(resp.FastPath.Steps, resp.Task, name, path, baseDir)
+	}
+	if resp.Task == "brief" {
+		resp.Notes = append([]string{"Use the supplied template arguments in the authoring steps. If you validate first, render with the returned deck_id alone to keep its template binding."}, resp.Notes...)
+	}
+}
+
+func bindGetStartedSteps(steps []getStartedStep, task, name, path, baseDir string) {
+	for i := range steps {
+		bindGetStartedStep(&steps[i], task, name, path, baseDir)
+	}
+}
+
+func bindGetStartedStep(step *getStartedStep, task, name, path, baseDir string) {
+	nameArg := "template"
+	switch step.Tool {
+	case "plan_deck", "list_slide_kinds", "recommend_visual", "validate_deck_spec":
+	case "list_templates":
+		if task == "brief" {
+			step.WhenToCall = "Inspect the selected template."
+		}
+	case "examine_template":
+		nameArg = "template_name"
+	case "render_deck_spec":
+		if task == "brief" {
+			step.ArgsTemplate = map[string]any{"deck_id": "<deck_id from the validate/render response>"}
+			return
+		}
+	default:
+		return
+	}
+
+	// Some steps use the shared argument templates. Copy before customizing a response.
+	args := maps.Clone(step.ArgsTemplate)
+	if args == nil {
+		args = make(map[string]any)
+	}
+	delete(args, "template")
+	delete(args, "template_path")
+	delete(args, "base_dir")
+	if path == "" {
+		args[nameArg] = name
+	} else {
+		args["template_path"] = path
+		if baseDir != "" {
+			args["base_dir"] = baseDir
+		}
+	}
+	step.ArgsTemplate = args
 }
