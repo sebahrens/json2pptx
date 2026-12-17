@@ -911,6 +911,15 @@ func fixShapeXMLContrast(shapeXML []byte, themeColors []types.ThemeColor, whiteT
 	// that clears the 3:1 large-text bar keeps the accent
 	// (go-slide-creator-tinsz).
 	bodyThreshold := bodyContrastThreshold(txBody)
+
+	// A native cell with its own fill and no text styling inherits black in
+	// viewers. Reserve this fallback for ordinary generated runs. Richer
+	// fragments can inherit their ink from paragraph, list or shape styles.
+	black := svggen.Color{A: 1}
+	fixDefaultInk := black.ContrastWith(bgColor) < bodyThreshold &&
+		!strings.Contains(txBody, "<a:defRPr") &&
+		!bytes.Contains(shapeXML, []byte("<p:style")) &&
+		extractShapeFillHex(shapeXML, themeColors, canvas) != ""
 	fixed := mapTextPropsBlocks(txBody, bodyThreshold, func(block string, threshold float64) string {
 		// Shape-grid colors are author-specified on the shape's own fill, not
 		// inherited through a layout, so no color map override applies.
@@ -925,6 +934,9 @@ func fixShapeXMLContrast(shapeXML []byte, themeColors []types.ThemeColor, whiteT
 			snap = false
 		}
 		block = fixSchemeColorsForContrast(block, contrastEnv{bg: bgColor, bgHex: fillHex, theme: themeColors, authorBackground: snap}, &swaps, "shape_grid", "shape_grid", fillSafe, threshold)
+		if fixDefaultInk && strings.HasPrefix(block, "<a:rPr") && !runHasAuthoredInk.MatchString(block) {
+			return fixImplicitGridInk(block, bgColor, fillHex, themeColors, &swaps, threshold)
+		}
 		return fixSrgbColorsForContrast(block, bgColor, fillHex, themeColors, &swaps, fillSafe, threshold, snap)
 	})
 
@@ -938,6 +950,24 @@ func fixShapeXMLContrast(shapeXML []byte, themeColors []types.ThemeColor, whiteT
 	result = append(result, []byte(fixed)...)
 	result = append(result, shapeXML[txEnd:]...)
 	return result, swaps
+}
+
+// Skip fill directives and hyperlink colors the author or template controls.
+// A line on the run is also left alone because its fill belongs to the stroke.
+var runHasAuthoredInk = regexp.MustCompile(`<a:(?:noFill|solidFill|gradFill|blipFill|pattFill|grpFill|hlinkClick|hlinkMouseOver|ln)\b`)
+
+func fixImplicitGridInk(block string, bg svggen.Color, bgHex string, theme []types.ThemeColor, swaps *[]ContrastSwap, threshold float64) string {
+	const defaultInk = `<a:solidFill><a:srgbClr val="000000"/></a:solidFill>`
+	end := strings.IndexByte(block, '>')
+	start, rest := block[:end], block[end+1:]
+	if prefix, selfClosing := strings.CutSuffix(start, "/"); selfClosing {
+		start, rest = prefix, "</a:rPr>"
+	}
+	blockWithInk := start + ">" + defaultInk + rest
+	if fixed := fixSrgbColorsForContrast(blockWithInk, bg, bgHex, theme, swaps, false, threshold, gridSnapsToPalette); fixed != blockWithInk {
+		return fixed
+	}
+	return block
 }
 
 // gridSnapsToPalette is the palette-snap flag for shape-grid text: a failing
