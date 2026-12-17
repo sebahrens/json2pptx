@@ -1356,10 +1356,15 @@ func mcpRecommendVisualTool() mcp.Tool {
 			mcp.Description("Pattern names used on preceding slides in this deck, in order. Used with prefer_variety to penalize repeated patterns."),
 		),
 		mcp.WithBoolean("prefer_variety",
-			mcp.Description("When true, apply recency decay penalty to patterns in recent_patterns."),
+			mcp.Description("Penalize recently used patterns when ranking alternatives. An explicitly requested visual keeps its intent score."),
 		),
 		mcp.WithNumber("slide_index",
-			mcp.Description("0-based index of the slide being built."),
+			mcp.Description("Deprecated. A zero-based slide position accepted for compatibility. Use recent_patterns with prefer_variety to influence ranking."),
+			mcp.Min(0),
+			func(property map[string]any) {
+				property["type"] = "integer"
+				property["deprecated"] = true
+			},
 		),
 		mcp.WithArray("candidates",
 			mcp.Description("Names to rank (layouts, patterns, chart types, diagram types, raw_shape_grid, or a compose:<a>+<b> name this tool emitted). All are scored and returned; the category comes from the catalog."),
@@ -1367,7 +1372,7 @@ func mcpRecommendVisualTool() mcp.Tool {
 		mcp.WithString("template",
 			mcp.Description("Template name (list_templates). Each candidate then carries template_support {status: supported|risky|unsupported, reasons[], required_layout}; candidates the template cannot host are demoted. Recipes and previews render on it."),
 		),
-		mcp.WithString("template_path"),
+		mcp.WithString("template_path", mcp.Description("Private template .pptx inside base_dir, exclusive with template. Recommendations, recipes and previews use this file.")),
 		mcp.WithString("base_dir", mcp.Description("Root for template_path.")),
 		mcp.WithBoolean("preview",
 			mcp.Description("true: also return an image of each leading candidate (max 4): its next_tool_call rendered. previews[] maps name to image."),
@@ -1393,9 +1398,9 @@ func parseRecommendVisualArgs(request mcp.CallToolRequest) (patterns.VisualHints
 			opts.PreferVariety = b
 		}
 	}
-	if si, ok := request.GetArguments()["slide_index"]; ok {
-		if f, ok := si.(float64); ok {
-			opts.SlideIndex = int(f)
+	if raw, present := request.GetArguments()["slide_index"]; present {
+		if n, ok := numericValue(raw); !ok || n < 0 || n != float64(int64(n)) {
+			return hints, opts, argInvalidValue("recommend_visual", diagnostics.CodeInvalidParameter, "slide_index", "slide_index must be a nonnegative integer", "integer", 0, nil)
 		}
 	}
 	if bad := decodeOptionalArg(request, "recommend_visual", "candidates", &opts.Candidates, "array of candidate names", []string{"kpi-3up", "bar"}); bad != nil {
@@ -1492,7 +1497,10 @@ func (mc *mcpConfig) handleRecommendVisual(ctx context.Context, request mcp.Call
 
 	// Every candidate carries its data contract and a runnable
 	// render_deck_spec call (go-slide-creator-b7qqg.24, -x97m6).
-	attachVisualRecipes(&rec, templateNameFromRequest(request))
+	templateName, _ := request.GetArguments()["template"].(string)
+	privateTemplate := privateVisualTemplateArgs(request)
+	attachVisualRecipes(&rec, templateName)
+	bindPrivateVisualRecipes(&rec, privateTemplate)
 
 	// A picture of each leading candidate is its recipe rendered, returned as
 	// an image; a response asked for none says how to get them
@@ -1501,7 +1509,7 @@ func (mc *mcpConfig) handleRecommendVisual(ctx context.Context, request mcp.Call
 	if wantPreview {
 		rec.Previews, previewImages = mc.renderPreviews(ctx, candidatePreviewRequests(&rec))
 	} else {
-		rec.PreviewCall = previewCallFor(intent, templateNameFromRequest(request), &rec)
+		rec.PreviewCall = previewCallFor(intent, templateName, privateTemplate, &rec)
 	}
 
 	if err := api.ComputeResponseFingerprint(&rec); err != nil {
@@ -1515,11 +1523,18 @@ func (mc *mcpConfig) handleRecommendVisual(ctx context.Context, request mcp.Call
 	return mcpResult, nil
 }
 
-func templateNameFromRequest(request mcp.CallToolRequest) string {
-	if raw, ok := request.GetArguments()["template"].(string); ok {
-		return raw
+// privateVisualTemplateArgs retains the caller's file binding for follow-up
+// calls. Each tool resolves the original arguments under its input guards.
+func privateVisualTemplateArgs(request mcp.CallToolRequest) map[string]any {
+	path, _ := request.GetArguments()["template_path"].(string)
+	if strings.TrimSpace(path) == "" {
+		return nil
 	}
-	return ""
+	args := map[string]any{"template_path": path}
+	if root, ok := request.GetArguments()["base_dir"].(string); ok && root != "" {
+		args["base_dir"] = root
+	}
+	return args
 }
 
 func visualExampleForCandidate(candidate patterns.VisualCandidate, analysis *types.TemplateAnalysis, reg *patterns.Registry) *patterns.VisualExample {

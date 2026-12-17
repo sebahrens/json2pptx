@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -418,5 +419,22 @@ func attachVisualRecipes(rec *patterns.RecommendVisualResult, templateName strin
 		if callouts {
 			attachCalloutRecipe(c)
 		}
+	}
+}
+
+func bindPrivateVisualRecipes(rec *patterns.RecommendVisualResult, templateArgs map[string]any) {
+	if len(templateArgs) == 0 {
+		return
+	}
+	for _, c := range rec.Candidates {
+		if c.NextToolCall == nil || c.NextToolCall.Tool != "render_deck_spec" {
+			continue
+		}
+		args := c.NextToolCall.ArgsTemplate
+		spec, _ := args["spec"].(map[string]any)
+		meta, _ := spec["meta"].(map[string]any)
+		// A named template in meta takes precedence over template_path.
+		delete(meta, "template")
+		maps.Copy(args, templateArgs)
 	}
 }

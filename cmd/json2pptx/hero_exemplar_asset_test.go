@@ -33,7 +33,7 @@ func TestImageHeroBuiltInPreviewsBindIllustrativeAsset(t *testing.T) {
 			if bytes.Contains(data, []byte(`"path":"hero.jpg"`)) || !bytes.Contains(data, []byte("Illustrative")) {
 				t.Fatal("built-in preview did not identify and bind illustrative image")
 			}
-			deck, err := newTestMC(t).buildSpecPreviewDeck(context.Background(), data, t.TempDir())
+			deck, err := newTestMC(t).buildSpecPreviewDeck(context.Background(), data, t.TempDir(), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -84,7 +84,7 @@ func TestImageHeroPreviewDoesNotRepairAuthoredMissingAssets(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = mc.buildSpecPreviewDeck(context.Background(), data, t.TempDir())
+		_, err = mc.buildSpecPreviewDeck(context.Background(), data, t.TempDir(), nil)
 		if err == nil || (!strings.Contains(err.Error(), "image") && !strings.Contains(err.Error(), "asset")) {
 			t.Fatalf("missing authored image %s did not refuse: %v", path, err)
 		}
@@ -227,7 +227,7 @@ func TestImageHeroIllustrativePlanAndComposeGenerate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		deck, err := newTestMC(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir())
+		deck, err := newTestMC(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir(), nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -241,7 +241,7 @@ func TestImageHeroIllustrativePlanAndComposeGenerate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := newTestMC(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir()); err == nil {
+		if _, err := newTestMC(t).buildSpecPreviewDeck(t.Context(), raw, t.TempDir(), nil); err == nil {
 			t.Fatal("authored missing composition asset was silently replaced")
 		}
 	})

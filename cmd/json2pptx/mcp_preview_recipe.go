@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"strings"
 	"time"
@@ -55,7 +56,7 @@ func previewSpecTemplate(spec map[string]any) string {
 // buildSpecPreviewDeck renders a DeckSpec to a .pptx in outDir through the
 // runner render_deck_spec uses, without storing a deck handle or recording a
 // gate. It returns the deck path.
-func (mc *mcpConfig) buildSpecPreviewDeck(ctx context.Context, data []byte, outDir string) (string, error) {
+func (mc *mcpConfig) buildSpecPreviewDeck(ctx context.Context, data []byte, outDir string, args map[string]any) (string, error) {
 	spec, parseDiags := semantic.Parse("preview.json", data)
 	if parseDiags.HasErrors() {
 		return "", fmt.Errorf("preview spec does not parse: %s", parseDiags[0].Message)
@@ -67,7 +68,9 @@ func (mc *mcpConfig) buildSpecPreviewDeck(ctx context.Context, data []byte, outD
 	if violations := compiledDesignModeDiagnostics(input); len(violations) > 0 {
 		return "", blockingDesignModeError(violations)
 	}
-	run := mc.runCompiledDeckSpec(ctx, "render_deck_spec", mcpRequestWithArgs(map[string]any{}), specSource{}, spec, input, compileResult, specRunOptions{
+	templatePath, _ := args["template_path"].(string)
+	run := mc.runCompiledDeckSpec(ctx, "render_deck_spec", mcpRequestWithArgs(args), specSource{}, spec, input, compileResult, specRunOptions{
+		RawTemplatePath:  templatePath,
 		OutputDir:        outDir,
 		OutputFilename:   "preview.pptx",
 		OutputValidation: "strict",
@@ -91,11 +94,11 @@ func (mc *mcpConfig) buildSpecPreviewDeck(ctx context.Context, data []byte, outD
 // LibreOffice conversion, a preview and the deck an agent then renders from
 // the same recipe share one image, and an engine or template change that
 // alters the slide cannot return a stale picture.
-func (mc *mcpConfig) renderSpecPreview(ctx context.Context, spec map[string]any, density int) (*render.SlideImage, error) {
+func (mc *mcpConfig) renderSpecPreview(ctx context.Context, req previewRequest, density int) (*render.SlideImage, error) {
 	if err := render.CheckDependencies(); err != nil {
 		return nil, err
 	}
-	data, err := json.Marshal(spec)
+	data, err := json.Marshal(req.Spec)
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +107,7 @@ func (mc *mcpConfig) renderSpecPreview(ctx context.Context, spec map[string]any,
 		return nil, err
 	}
 	defer func() { _ = os.RemoveAll(outDir) }()
-	pptxPath, err := mc.buildSpecPreviewDeck(ctx, data, outDir)
+	pptxPath, err := mc.buildSpecPreviewDeck(ctx, data, outDir, req.Args)
 	if err != nil {
 		return nil, err
 	}
@@ -126,6 +129,7 @@ func (mc *mcpConfig) renderSpecPreview(ctx context.Context, spec map[string]any,
 type previewRequest struct {
 	Name string
 	Spec map[string]any
+	Args map[string]any // optional render_deck_spec arguments carrying the template binding
 	Err  error
 }
 
@@ -140,13 +144,14 @@ func (mc *mcpConfig) renderPreviews(ctx context.Context, reqs []previewRequest) 
 	out := make([]patterns.VisualPreview, 0, len(reqs))
 	var images []api.MCPImage
 	for _, r := range reqs {
-		p := patterns.VisualPreview{Name: r.Name, Template: previewSpecTemplate(r.Spec)}
+		templatePath, _ := r.Args["template_path"].(string)
+		p := patterns.VisualPreview{Name: r.Name, Template: cmp.Or(previewSpecTemplate(r.Spec), templatePath)}
 		if r.Err != nil {
 			p.Error = r.Err.Error()
 			out = append(out, p)
 			continue
 		}
-		img, err := mc.renderSpecPreview(ctx, r.Spec, previewDensity)
+		img, err := mc.renderSpecPreview(ctx, r, previewDensity)
 		if err == nil {
 			var enc api.MCPImage
 			var meta renderedSlideMeta
@@ -189,7 +194,7 @@ func candidatePreviewRequests(rec *patterns.RecommendVisualResult) []previewRequ
 		if !ok {
 			continue
 		}
-		reqs = append(reqs, previewRequest{Name: c.Name, Spec: spec})
+		reqs = append(reqs, previewRequest{Name: c.Name, Spec: spec, Args: c.NextToolCall.ArgsTemplate})
 		if len(reqs) == maxPreviewImages {
 			break
 		}
@@ -199,7 +204,7 @@ func candidatePreviewRequests(rec *patterns.RecommendVisualResult) []previewRequ
 
 // previewCallFor is the call that returns pictures of the leading candidates
 // of a recommend_visual response that was asked for none.
-func previewCallFor(intent, templateName string, rec *patterns.RecommendVisualResult) *patterns.ToolCallSuggestion {
+func previewCallFor(intent, templateName string, privateTemplate map[string]any, rec *patterns.RecommendVisualResult) *patterns.ToolCallSuggestion {
 	reqs := candidatePreviewRequests(rec)
 	if len(reqs) == 0 {
 		return nil
@@ -212,6 +217,7 @@ func previewCallFor(intent, templateName string, rec *patterns.RecommendVisualRe
 	if templateName != "" {
 		args["template"] = templateName
 	}
+	maps.Copy(args, privateTemplate)
 	return &patterns.ToolCallSuggestion{Tool: "recommend_visual", ArgsTemplate: args}
 }
 

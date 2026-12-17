@@ -6,7 +6,48 @@ import (
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 )
+
+func TestMCPRecommendVisual_PrivatePreviewMatchesNamedTemplate(t *testing.T) {
+	if testing.Short() {
+		t.Skip("render integration skipped in -short mode")
+	}
+	testutil.RequireRenderTools(t)
+	mc := newTestMC(t)
+	root, path := privateStudioRail(t)
+	private := map[string]any{
+		"intent": "show revenue by quarter", "candidates": []any{"bar"},
+		"template_path": path, "base_dir": root,
+	}
+	rec := callRecommendVisual(t, mc, private)
+	call := rec.PreviewCall
+	if call == nil || call.Tool != "recommend_visual" || call.ArgsTemplate["template_path"] != path || call.ArgsTemplate["base_dir"] != root {
+		t.Fatalf("deferred preview lost its template binding: %+v", call)
+	}
+	image := func(args map[string]any, template string) (png, hash string) {
+		t.Helper()
+		res := mustCall(t, mc.handleRecommendVisual, args)
+		previews, images := previewsOf(t, res), imageBlocks(res)
+		if res.IsError || len(previews) != 1 || len(images) != 1 || previews[0].Error != "" || previews[0].Template != template {
+			t.Fatalf("preview of %s: %s", template, firstText(res))
+		}
+		return images[0].Data, previews[0].ContentHash
+	}
+	deferredPNG, deferredHash := image(call.ArgsTemplate, path)
+	private["preview"] = true
+	inlinePNG, inlineHash := image(private, path)
+	controls := map[string]any{"intent": private["intent"], "candidates": private["candidates"], "preview": true, "template": "studio-rail"}
+	namedPNG, namedHash := image(controls, "studio-rail")
+	delete(controls, "template")
+	defaultPNG, defaultHash := image(controls, "midnight-blue")
+	if namedHash == "" || namedPNG == "" || deferredHash != namedHash || inlineHash != namedHash || deferredPNG != namedPNG || inlinePNG != namedPNG {
+		t.Errorf("private previews differ from Studio Rail: %q, %q, want %q", deferredHash, inlineHash, namedHash)
+	}
+	if defaultHash == namedHash || defaultPNG == namedPNG {
+		t.Errorf("Studio Rail preview matches the default: %q vs %q", namedHash, defaultHash)
+	}
+}
 
 // TestMCPRecommendVisual_TemplatePreviewRefs verifies recommend_visual with a
 // bundled template returns shipped layout-preview references instead of

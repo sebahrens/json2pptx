@@ -391,15 +391,15 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 	}
 
 	// Build recency count map for variety penalty on patterns.
-	recencyCount := make(map[string]int)
-	if options != nil {
+	var recencyCount map[string]int
+	if options != nil && options.PreferVariety && len(options.RecentPatterns) > 0 {
+		recencyCount = make(map[string]int, len(options.RecentPatterns))
 		for _, p := range options.RecentPatterns {
 			recencyCount[p]++
 		}
 	}
-	applyVariety := options != nil && options.PreferVariety && len(recencyCount) > 0
 
-	all := scoreVisualUniverse(reg, intentLower, hints, recencyCount, applyVariety)
+	all := scoreVisualUniverse(reg, intentLower, hints, recencyCount)
 	if numberFree {
 		penaliseNumberLed(all)
 	}
@@ -412,8 +412,9 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 			// "bar_chart" and "bar" are one chart type (go-slide-creator-7sqof).
 			names[i] = canonicalCandidateName(reg, n)
 		}
-		return recommendVisualOnlyCandidates(reg, intentLower, hints, names, recencyCount, applyVariety, all)
+		return recommendVisualOnlyCandidates(reg, intentLower, hints, names, recencyCount, all)
 	}
+	applyVisualRecencyDecay(all, intentLower, recencyCount)
 
 	// Sort by score descending.
 	sort.Slice(all, func(i, j int) bool {
@@ -426,6 +427,7 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 	filtered := truncateVisualCandidates(all, maxCandidates)
 	if len(filtered) == 0 {
 		filtered = fallbackVisualCandidates(reg, intentLower, hints)
+		applyVisualRecencyDecay(filtered, intentLower, recencyCount)
 	}
 
 	result := RecommendVisualResult{
@@ -437,6 +439,27 @@ func RecommendVisual(reg *Registry, intent string, hints *VisualHints, maxCandid
 	AnnotateDiffersBy(reg, result.Candidates)
 
 	return result
+}
+
+// applyVisualRecencyDecay runs after intent routing, whose score floors could
+// otherwise cancel the variety penalty. An outright visual request takes
+// precedence over the deck's variety preference.
+func applyVisualRecencyDecay(candidates []VisualCandidate, intentLower string, recencyCount map[string]int) {
+	if len(recencyCount) == 0 {
+		return
+	}
+	motifs := recentMotifs(recencyCount)
+	words := intentWords(intentLower)
+	for i := range candidates {
+		c := &candidates[i]
+		if c.Category != VisualCategoryPattern {
+			continue
+		}
+		if penalty := patternRecencyPenalty(c.Name, recencyCount, motifs); penalty > 0 && !namedOutright(*c, words) {
+			c.Score = roundScore(max(0, c.Score-penalty))
+			c.ConfidenceBand = confidenceBand(c.Score)
+		}
+	}
 }
 
 // withAudienceContext keeps the audience as structured scoring context, never
@@ -498,7 +521,7 @@ func fallbackVisualCandidates(reg *Registry, intentLower string, hints *VisualHi
 // from the catalogs (placeholder rules, pattern registry, chart capabilities,
 // diagram capabilities); names not found anywhere are returned with category
 // raw_shape_grid and score 0, with a rationale noting the miss.
-func scoreVisualShortlistFallback(reg *Registry, intentLower string, hints *VisualHints, names []string, recencyCount map[string]int, applyVariety bool) RecommendVisualResult {
+func scoreVisualShortlistFallback(reg *Registry, intentLower string, hints *VisualHints, names []string, recencyCount map[string]int) RecommendVisualResult {
 	placeholderByType := make(map[string]placeholderRule, len(placeholderRules))
 	for _, r := range placeholderRules {
 		placeholderByType[r.slideType] = r
@@ -535,9 +558,10 @@ func scoreVisualShortlistFallback(reg *Registry, intentLower string, hints *Visu
 				return VisualCandidate{Category: l.category, Name: l.name, Score: roundScore(scoreKeywords(dr.keywords, intentLower, dr.baseScore))}
 			}
 		default:
-			return scoreVisualCandidate(reg, intentLower, hints, l.name,
-				placeholderByType, chartByType, diagramByType, readyCharts, readyDiagrams,
-				recencyCount, applyVariety)
+			leaf := []VisualCandidate{scoreVisualCandidate(reg, intentLower, hints, l.name,
+				placeholderByType, chartByType, diagramByType, readyCharts, readyDiagrams)}
+			applyVisualRecencyDecay(leaf, intentLower, recencyCount)
+			return leaf[0]
 		}
 		return VisualCandidate{Category: l.category, Name: l.name}
 	}
@@ -555,8 +579,7 @@ func scoreVisualShortlistFallback(reg *Registry, intentLower string, hints *Visu
 			continue
 		}
 		out = append(out, scoreVisualCandidate(reg, intentLower, hints, name,
-			placeholderByType, chartByType, diagramByType, readyCharts, readyDiagrams,
-			recencyCount, applyVariety))
+			placeholderByType, chartByType, diagramByType, readyCharts, readyDiagrams))
 	}
 	preferNativeLabelledMatrix(out, intentLower)
 	applyChartHint(out, hints, intentLower)
@@ -629,7 +652,6 @@ func scoreVisualCandidate( //nolint:gocognit // one scoring term per candidate t
 	chartByType map[string]chartRule,
 	diagramByType map[string]diagramRule,
 	readyCharts, readyDiagrams map[string]bool,
-	recencyCount map[string]int, applyVariety bool,
 ) VisualCandidate {
 	// 1. Placeholder layouts.
 	if pr, ok := placeholderByType[name]; ok {
@@ -666,16 +688,7 @@ func scoreVisualCandidate( //nolint:gocognit // one scoring term per candidate t
 			if haveRule {
 				rationale = bestRule.rationale
 			}
-			// Apply variety / density adjustments inline.
-			if applyVariety {
-				if count, ok := recencyCount[name]; ok && count > 0 {
-					penalty := 0.15 * float64(count)
-					bestScore -= penalty
-					if bestScore < 0 {
-						bestScore = 0
-					}
-				}
-			}
+			// Apply density adjustments inline.
 			if hints.DensityHint != "" && reg != nil {
 				if pat, ok := reg.Get(name); ok {
 					patDensity := pat.Taxonomy().DensityClass
@@ -826,12 +839,8 @@ func scorePlaceholders(intentLower string) []VisualCandidate {
 }
 
 // scorePatterns evaluates named pattern rules, reusing the existing scoring logic.
-func scorePatterns(reg *Registry, intentLower string, hints *ContentHints, recencyCount map[string]int, applyVariety bool) []VisualCandidate {
+func scorePatterns(reg *Registry, intentLower string, hints *ContentHints) []VisualCandidate {
 	flat := scoreAndDedup(intentLower, hints)
-
-	if applyVariety {
-		applyRecencyDecay(flat, recencyCount)
-	}
 
 	// Apply density-class preference when the caller provides a density hint.
 	if hints != nil && hints.DensityHint != "" && reg != nil {
@@ -1256,14 +1265,14 @@ func suggestVisualQuestions(hints *VisualHints, intent string, candidates []Visu
 
 // scoreVisualUniverse applies the same contextual ranking before either open
 // truncation or caller shortlist filtering.
-func scoreVisualUniverse(reg *Registry, intentLower string, hints *VisualHints, recencyCount map[string]int, applyVariety bool) []VisualCandidate {
+func scoreVisualUniverse(reg *Registry, intentLower string, hints *VisualHints, recencyCount map[string]int) []VisualCandidate {
 	var all []VisualCandidate
 
 	// 1. Score placeholder layouts.
 	all = append(all, scorePlaceholders(intentLower)...)
 
 	// 2. Score named patterns (reuse existing Recommend logic).
-	patternCandidates := scorePatterns(reg, intentLower, &hints.ContentHints, recencyCount, applyVariety)
+	patternCandidates := scorePatterns(reg, intentLower, &hints.ContentHints)
 	for i := range patternCandidates {
 		patternCandidates[i].Score = roundScore(adjustVisualPatternScore(patternCandidates[i].Name, patternCandidates[i].Score, hints))
 		patternCandidates[i].ConfidenceBand = confidenceBand(patternCandidates[i].Score)
@@ -1280,6 +1289,7 @@ func scoreVisualUniverse(reg *Registry, intentLower string, hints *VisualHints, 
 	// 5. Score compose envelopes — emitted when the intent suggests combining
 	// multiple patterns on one slide OR when the top pattern candidates have
 	// declared compose-affinity (PatternTaxonomy.ComposesWith).
+	applyVisualRecencyDecay(patternCandidates, intentLower, recencyCount)
 	all = append(all, scoreCompose(reg, intentLower, patternCandidates)...)
 	applyChartHint(all, hints, intentLower)
 	all = applyConsultingIntentRouting(all, intentLower, hints)
@@ -1315,7 +1325,7 @@ func scoreVisualUniverse(reg *Registry, intentLower string, hints *VisualHints, 
 // A shortlist is a projection of the already-scored universe. Only caller-only
 // candidates (including explicit compositions and zero-keyword alternatives)
 // need the fallback scorer, since the open model does not emit them.
-func recommendVisualOnlyCandidates(reg *Registry, intentLower string, hints *VisualHints, names []string, recencyCount map[string]int, applyVariety bool, universe []VisualCandidate) RecommendVisualResult {
+func recommendVisualOnlyCandidates(reg *Registry, intentLower string, hints *VisualHints, names []string, recencyCount map[string]int, universe []VisualCandidate) RecommendVisualResult {
 	model := map[string]VisualCandidate{}
 	for _, candidate := range universe {
 		if _, exists := model[candidate.Name]; !exists {
@@ -1332,9 +1342,10 @@ func recommendVisualOnlyCandidates(reg *Registry, intentLower string, hints *Vis
 		}
 	}
 	if len(missing) > 0 {
-		fallback := scoreVisualShortlistFallback(reg, intentLower, hints, missing, recencyCount, applyVariety)
+		fallback := scoreVisualShortlistFallback(reg, intentLower, hints, missing, recencyCount)
 		out = append(out, fallback.Candidates...)
 	}
+	applyVisualRecencyDecay(out, intentLower, recencyCount)
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Score != out[j].Score {
 			return out[i].Score > out[j].Score
