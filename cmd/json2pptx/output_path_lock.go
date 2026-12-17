@@ -12,15 +12,12 @@ import (
 // Output-path serialization and naming (go-slide-creator-tngh).
 //
 // Two renders must not share an output path unless the caller asked for it: a
-// shared file would hold only one render while both report success with their
-// own content_hash, and submit_visual_review (pptx_revision must equal the
-// artifact's sha256) and render_deck_thumbnails (cache keyed on file content)
-// could never complete for the render that lost.
+// later render replaces the earlier artifact, invalidating its content hash
+// for submit_visual_review and render_deck_thumbnails.
 //
-// Two defences. Distinct default names, so independent renders do not aim at
-// the same path in the first place; and a lock per target path, so when two
-// renders DO aim at the same file (the caller asked for it) the write and the
-// hash-read that follows cannot interleave with another render's write.
+// Distinct default names separate independent renders. Writers to an explicit
+// shared target lock publication so the overwrite check describes the file
+// that writer replaced. They compute their hashes from private candidates.
 
 // outputPathLocks holds one reference-counted mutex per absolute output path
 // that some goroutine currently holds or waits for. An entry is removed when

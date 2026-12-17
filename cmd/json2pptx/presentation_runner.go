@@ -431,6 +431,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 	}
 	res.GenResult = genResult
 	if err := staged.publishResult(ctx, &res); err != nil {
+		res.GenResult = nil
 		return res, cleanup, err
 	}
 	res.OutputValidationFindings = outputCheck.findings(res.OutputValidationFindings)
