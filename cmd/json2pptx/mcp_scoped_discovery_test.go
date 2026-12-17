@@ -45,7 +45,7 @@ func TestDefaultProfileScopedChartDiscovery(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			res := mustCall(t, mc.handleListSlideKinds, tc.args)
-			if size := len(resultText(res)); size > 10000 {
+			if size := len(textContent(res)); size > 10000 {
 				t.Errorf("response is %d bytes, want at most 10,000", size)
 			}
 			var data struct {
