@@ -22,7 +22,7 @@ delta and an exact two-sided sign test, overall and split by brief type and by t
 (spread of one build's cells over repeats) and judge repeats (spread of one deck's judge scores) are reported
 separately, so a judge's noise is never read as authoring variance.
 """
-import argparse, collections, concurrent.futures, hashlib, json, math, os, random, shlex, shutil, statistics, subprocess, sys, time
+import argparse, collections, concurrent.futures, hashlib, json, math, os, random, re, shlex, shutil, statistics, subprocess, sys, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -143,19 +143,53 @@ def latest_spec(rundir):
     return os.path.join(rundir, vs[-1]) if vs else None
 
 
-def find_pptx(rundir):
-    for name in ("final.pptx",):
-        p = os.path.join(rundir, name)
-        if os.path.exists(p):
-            return p
-    out = os.path.join(rundir, "out")
+REPO_TEMPLATES = os.path.abspath(os.path.join(HERE, "..", "..", "..", "templates"))
+
+
+def theme_names(pptx):
+    """Theme names (a:theme name=...) of a pptx or potx, as a set; empty when the file cannot be read."""
+    names = set()
+    try:
+        with zipfile.ZipFile(pptx) as z:
+            for n in z.namelist():
+                if re.match(r"ppt/theme/theme\d+\.xml$", n):
+                    m = re.search(rb"<a:theme\b[^>]*?\bname=\"([^\"]*)\"", z.read(n))
+                    if m:
+                        names.add(m.group(1).decode("utf-8", "replace"))
+    except (OSError, zipfile.BadZipFile, KeyError):
+        pass
+    return names
+
+
+def on_template(pptx, template, templates_dir=None):
+    """True when every theme of the deck is a theme of templates/<template>.pptx. A deck rendered on another
+    template carries that template's theme names (a persona that re-renders the spec on midnight-blue ends with
+    a Midnight Blue deck), whatever its file time says."""
+    tpl = os.path.join(templates_dir or REPO_TEMPLATES, template + ".pptx")
+    want, have = theme_names(tpl), theme_names(pptx)
+    return bool(want) and bool(have) and have <= want
+
+
+def find_pptx(rundir, template=None, templates_dir=None):
+    """(path, matched): the newest pptx under <rundir>/out rendered on `template`. Without a template, or when no
+    deck matches it, the newest pptx and matched False (None when the run has no pptx); a final.pptx wins."""
+    p = os.path.join(rundir, "final.pptx")
+    if os.path.exists(p):
+        return p, (on_template(p, template, templates_dir) if template else None)
     hits = []
-    for root, _, files in os.walk(out):
+    for root, _, files in os.walk(os.path.join(rundir, "out")):
         hits += [os.path.join(root, f) for f in files if f.endswith(".pptx")]
-    return max(hits, key=os.path.getmtime) if hits else None
+    hits.sort(key=os.path.getmtime, reverse=True)
+    if not hits:
+        return None, None
+    if template:
+        for h in hits:
+            if on_template(h, template, templates_dir):
+                return h, True
+    return hits[0], (False if template else None)
 
 
-def collect_row(rundir, cell, build, commit, model, judge_scores=None):
+def collect_row(rundir, cell, build, commit, model, judge_scores=None, templates_dir=None):
     """One results row for a finished run, from its directory (spec, pptx, bridge log under rundir/log)."""
     row = {"cell": cell_key(cell), "build": build, "commit": commit, "model": model,
            "pair": cell["pair"], "brief_type": cell["brief_type"], "persona": cell["persona"],
@@ -166,7 +200,9 @@ def collect_row(rundir, cell, build, commit, model, judge_scores=None):
         row.update(kinds_used=[], kinds_count=0, exhibits_drawn=None, exhibits_expected=None, fill=None,
                    min_body_pt=None, layouts_per_deck=None, top_layout=None, top_layout_share=None, no_spec=True)
     else:
-        ns = argparse.Namespace(persona=cell["persona"], spec=spec, pptx=find_pptx(rundir),
+        pptx, matched = find_pptx(rundir, cell["template"], templates_dir)
+        row["pptx_template_match"] = matched
+        ns = argparse.Namespace(persona=cell["persona"], spec=spec, pptx=pptx,
                                 memo=os.path.join(HERE, cell["memo"]) if cell.get("memo") else None, log=None)
         m = M.compute(ns)
         share = m.get("empty_body_share")
@@ -271,14 +307,14 @@ def run_cell(cell, build, binary, commit, args, run_root, repo):
             except subprocess.TimeoutExpired:
                 bridge.kill()
     scores = run_judge(args, rundir, cell)
-    return collect_row(rundir, cell, build, commit, args.model, scores)
+    return collect_row(rundir, cell, build, commit, args.model, scores, args.templates_dir)
 
 
 def run_judge(args, rundir, cell):
     """--judge-cmd gets {pptx} and {persona}; it prints a JSON object {"score": number} (blind: it is never told the build)."""
     if not args.judge_cmd:
         return None
-    pptx = find_pptx(rundir)
+    pptx = find_pptx(rundir, cell["template"], args.templates_dir)[0]
     if not pptx:
         return None
     scores = []
@@ -834,6 +870,58 @@ def cmd_frozen_run(args):
     return 1 if agg["decks_failed"] else 0
 
 
+TRANSCRIPT_KEYS = ("refusals", "repairs", "gate", "gate_pass", "tool_calls")
+
+
+def cell_from_dirname(name, manifest):
+    """Cell of a run directory named <pair>_<brief_type>_<template>_<pack>_r<N> (cell_key with | as _)."""
+    parts = name.split("_")
+    if len(parts) != 5 or not re.fullmatch(r"r\d+", parts[4]):
+        return None
+    pair, btype, tpl, pack, rep = parts
+    brief = next((p[btype] for p in manifest["pairs"] if p["id"] == pair and btype in p), None)
+    if brief is None:
+        return None
+    return {"pair": pair, "brief_type": btype, "persona": brief["persona"], "memo": brief.get("memo"),
+            "template": tpl, "pack": pack, "repeat": int(rep[1:])}
+
+
+def recollect_rows(out, templates_dir=None, manifest=None, old_results=None, model=DEFAULT_MODEL):
+    """Rebuild every row from the run directories under <out>/<build>/ with the template-matched deck, running no
+    agent. The cell and the commit come from the existing row when there is one, else from the directory name;
+    judge scores and transcript metrics are kept from the old row."""
+    manifest = manifest or load_manifest()
+    old = {}
+    if old_results and os.path.exists(old_results):
+        old = {(r["cell"], r["build"]): r for r in read_rows(old_results)}
+    rows = []
+    for build in BUILDS:
+        bdir = os.path.join(out, build)
+        for name in sorted(os.listdir(bdir)) if os.path.isdir(bdir) else []:
+            rundir = os.path.join(bdir, name)
+            cell = cell_from_dirname(name, manifest)
+            if cell is None or not os.path.isdir(rundir):
+                continue
+            prev = old.get((cell_key(cell), build), {})
+            cell["persona"] = prev.get("persona", cell["persona"])
+            row = collect_row(rundir, cell, build, prev.get("commit", ""), prev.get("model", model),
+                              prev.get("judge_scores"), templates_dir)
+            row.update({k: prev[k] for k in TRANSCRIPT_KEYS if k in prev})
+            rows.append(row)
+    return rows
+
+
+def cmd_recollect(args):
+    dest = args.results or os.path.join(args.out, "paired-results.recollected.jsonl")
+    rows = recollect_rows(args.out, args.templates_dir, load_manifest(args.manifest), os.path.join(args.out, "paired-results.jsonl"), args.model)
+    with open(dest, "w") as f:
+        for r in rows:
+            f.write(json.dumps(r, separators=(",", ":")) + "\n")
+    miss = sum(1 for r in rows if r.get("pptx_template_match") is False)
+    print("recollected %d rows (%d without a deck on the cell's template) -> %s" % (len(rows), miss, dest))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -878,6 +966,13 @@ def main(argv=None):
     fr.add_argument("--images", action="store_true", help="also hash each rendered slide image (needs soffice and pdftoppm)")
     fr.add_argument("--json", action="store_true")
     fr.set_defaults(fn=cmd_frozen_run)
+    rc = sub.add_parser("recollect", help="rebuild every row from the run directories with the template-matched deck (no agent)")
+    rc.add_argument("--out", required=True, help="the run's --out: holds base/, head/ and paired-results.jsonl")
+    rc.add_argument("--results", help="file to write; default <out>/paired-results.recollected.jsonl (the old rows are read from <out>/paired-results.jsonl)")
+    rc.add_argument("--manifest")
+    rc.add_argument("--templates-dir", default=None, help="default: <repo>/templates")
+    rc.add_argument("--model", default=DEFAULT_MODEL)
+    rc.set_defaults(fn=cmd_recollect)
     args = ap.parse_args(argv)
     return args.fn(args)
 

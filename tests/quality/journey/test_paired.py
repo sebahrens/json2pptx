@@ -414,5 +414,78 @@ class FrozenRun(unittest.TestCase):
         self.assertIn("FAILED", out.getvalue())
 
 
+class DeckSelection(unittest.TestCase):
+    """find_pptx picks the deck rendered on the cell's template, not the newest file (a persona's last step often
+    re-renders the same spec on midnight-blue)."""
+
+    @staticmethod
+    def themed(path, layouts, theme):
+        import zipfile
+        tiny_pptx(path, layouts)
+        with zipfile.ZipFile(path, "a") as z:
+            z.writestr("ppt/theme/theme1.xml", '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="%s"/>' % theme)
+
+    def tpl_dir(self, d):
+        td = os.path.join(d, "templates")
+        os.makedirs(td)
+        self.themed(os.path.join(td, "atlas-multimaster.pptx"), ["Cover"], "Atlas Paper")
+        self.themed(os.path.join(td, "midnight-blue.pptx"), ["Cover"], "Midnight Blue")
+        return td
+
+    def test_the_designer_deck_wins_over_a_newer_cross_template_copy(self):
+        with tempfile.TemporaryDirectory() as d:
+            td = self.tpl_dir(d)
+            out = os.path.join(d, "run", "out")
+            os.makedirs(out)
+            mine, other = os.path.join(out, "a.pptx"), os.path.join(out, "b.pptx")
+            self.themed(mine, ["Cover", "Text"], "Atlas Paper")
+            self.themed(other, ["Blank + Title"] * 2, "Midnight Blue")
+            os.utime(mine, (1000, 1000))
+            os.utime(other, (2000, 2000))
+            self.assertEqual(P.find_pptx(os.path.join(d, "run"), "atlas-multimaster", td), (mine, True))
+            self.assertEqual(P.find_pptx(os.path.join(d, "run"), "midnight-blue", td), (other, True))
+
+    def test_falls_back_to_the_newest_and_says_so(self):
+        with tempfile.TemporaryDirectory() as d:
+            td = self.tpl_dir(d)
+            out = os.path.join(d, "run", "out")
+            os.makedirs(out)
+            only = os.path.join(out, "b.pptx")
+            self.themed(only, ["Cover"], "Midnight Blue")
+            self.assertEqual(P.find_pptx(os.path.join(d, "run"), "atlas-multimaster", td), (only, False))
+            self.assertEqual(P.find_pptx(os.path.join(d, "empty"), "atlas-multimaster", td), (None, None))
+
+    def test_recollect_rebuilds_rows_from_run_directories(self):
+        man = P.load_manifest()
+        pair = man["pairs"][0]
+        c = {"pair": pair["id"], "brief_type": "numeric", "persona": pair["numeric"]["persona"], "memo": None,
+             "template": "atlas-multimaster", "pack": "default", "repeat": 1}
+        with tempfile.TemporaryDirectory() as d:
+            td = self.tpl_dir(d)
+            rundir = os.path.join(d, "out", "head", P.cell_key(c).replace("|", "_"))
+            slides = [{"kind": "title", "title": "T"}, {"kind": "table", "title": "A"}]
+            write_run(rundir, [(slides, True)], True, slides)
+            os.makedirs(os.path.join(rundir, "out"))
+            mine, other = os.path.join(rundir, "out", "a.pptx"), os.path.join(rundir, "out", "b.pptx")
+            self.themed(mine, ["Cover", "Text"], "Atlas Paper")
+            self.themed(other, ["Blank + Title"] * 2, "Midnight Blue")
+            os.utime(mine, (1000, 1000))
+            os.utime(other, (2000, 2000))
+            old = dict(P.collect_row(rundir, c, "head", "abc123", "haiku", [6.0, 8.0], td), commit="abc123", top_layout_share=1.0, gate="stale")
+            with open(os.path.join(d, "out", "paired-results.jsonl"), "w") as f:
+                f.write(json.dumps(old) + "\n")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = P.main(["recollect", "--out", os.path.join(d, "out"), "--templates-dir", td])
+            rows = P.read_rows(os.path.join(d, "out", "paired-results.recollected.jsonl"))
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["cell"], r["build"], r["commit"]), (P.cell_key(c), "head", "abc123"))
+        self.assertTrue(r["pptx_template_match"])
+        self.assertEqual((r["layouts_per_deck"], r["top_layout_share"]), (2, 0.5))
+        self.assertEqual(r["judge_scores"], [6.0, 8.0])
+        self.assertEqual(r["gate"], "stale")  # transcript metrics are kept from the old row
+
+
 if __name__ == "__main__":
     unittest.main()
