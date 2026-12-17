@@ -158,21 +158,34 @@ func titleBudgetCharsCached(ph *types.PlaceholderInfo, probe int) int {
 	return n
 }
 
+// TitleCleanInPlaceholder reports a title the budget counts as inside it: no
+// flagged measurement, no wrap the regime had to rescue (a grown box, a smaller
+// shared size: TITLE_OVERFLOW as an autofix notice, atlas-multimaster's 0.8in
+// strip holds two lines only by shrinking) and no TITLE_TOO_LONG. Budget and
+// page-fit checks share it, so the number shown and the page a slide moves to
+// cannot drift.
+func TitleCleanInPlaceholder(text string, ph *types.PlaceholderInfo) bool {
+	return TitleCleanInLayout(text, ph, nil)
+}
+
+// TitleCleanInLayout is TitleCleanInPlaceholder for a title standing in layout
+// l: a title in a side rail grows down its own column (MeasureTitleInLayout).
+// A nil l measures as a plain content title.
+func TitleCleanInLayout(text string, ph *types.PlaceholderInfo, l *types.LayoutMetadata) bool {
+	m := MeasureTitleInLayout(text, ph, l)
+	if !m.OK || m.Flagged() || m.Wrapped {
+		return false
+	}
+	return TitleTooLongFinding("", text, ph.FontFamily, ph.TextCaps, m.RenderedSizeHPt(ph.FontSize), ph.Bounds.Width) == nil
+}
+
 // titleBudgetCharsFor is the longest run of words of probe the title checks
 // leave clean on ph.
 func titleBudgetCharsFor(ph *types.PlaceholderInfo, probe string) int {
 	words := strings.Fields(probe)
 	clean := func(n int) (string, bool) {
 		text := strings.Join(words[:n], " ")
-		m := MeasureTitleInPlaceholder(text, ph)
-		// A title the wrap regime had to rescue (a grown box, a smaller shared
-		// size) draws TITLE_OVERFLOW as an autofix notice: it is past the budget
-		// even though no measurement is flagged (atlas-multimaster's 0.8in strip
-		// holds two lines only by shrinking).
-		if !m.OK || m.Flagged() || m.Wrapped {
-			return text, false
-		}
-		return text, TitleTooLongFinding("", text, ph.FontFamily, ph.TextCaps, m.RenderedSizeHPt(ph.FontSize), ph.Bounds.Width) == nil
+		return text, TitleCleanInPlaceholder(text, ph)
 	}
 	lo, hi := 0, len(words)
 	for lo < hi {

@@ -214,9 +214,10 @@ func textPage(a *types.TemplateAnalysis, id string, titleX, titleW, bodyX, bodyW
 }
 
 // A second content page joins the rotation when it reads as another page (its
-// own colour or artwork) and keeps most of the first page's zone and the title
-// geometry of the deck's pages; one that moves its title, only boxes it a
-// little differently, or shrinks the exhibit, does not.
+// own colour or artwork) and keeps most of the first page's zone; one that only
+// boxes its title a little differently, or shrinks the exhibit, does not. A page
+// that moves the title joins only where the template places it differently by
+// design (TestContentRotationFollowsTemplateTitlePlacement).
 func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 	ids := func(a *types.TemplateAnalysis) []string {
 		var out []string
@@ -233,7 +234,7 @@ func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 		banded,
 		textPage(a, "slideLayout10", 40, 880, 40, 880),   // the plain canvas again
 		textPage(a, "slideLayout11", 300, 620, 300, 620), // title moved, zone 70%: the exhibit would shrink
-		textPage(a, "slideLayout12", 140, 780, 140, 780), // title moved 100pt: it would jump between slides
+		textPage(a, "slideLayout12", 40, 840, 40, 880),   // the title boxed a little narrower: no new page
 	)
 	if got := ids(a); len(got) != 2 || got[0] != "slideLayout8" || got[1] != "slideLayout9" {
 		t.Errorf("rotation pages = %v, want [slideLayout8 slideLayout9]", got)
@@ -245,6 +246,49 @@ func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 		if in.Slides[i].LayoutID == in.Slides[i-1].LayoutID {
 			t.Errorf("slides %d and %d share %q, want them alternated", i, i+1, in.Slides[i].LayoutID)
 		}
+	}
+}
+
+// Title placement follows the template: where its own clean content pages place
+// the title differently (a corner title, a short title) the designer meant it,
+// and a moved slide may take any of them; where they keep one placement, a page
+// with another title box (sameTitleGeometry) stays out.
+func TestContentRotationFollowsTemplateTitlePlacement(t *testing.T) {
+	banded := func(a *types.TemplateAnalysis, id string, titleX, titleW int64) types.LayoutMetadata {
+		lm := textPage(a, id, titleX, titleW, 40, 880)
+		lm.DecorRegions = []types.DecorRegion{{Source: "layout", Name: "band", X: 0, Y: 0, Width: 960 * emu, Height: 12 * emu}}
+		return lm
+	}
+	has := func(a *types.TemplateAnalysis, id string) bool {
+		for _, lm := range contentRotationPages(a, &a.Layouts[0], nil) {
+			if lm.ID == id {
+				return true
+			}
+		}
+		return false
+	}
+	// One placement: the title keeps its place on every page, the band page joins.
+	one := rotationFixture()
+	one.Layouts[0].Synthesized = false
+	one.Layouts = append(one.Layouts, banded(one, "slideLayout9", 40, 880))
+	if !has(one, "slideLayout9") {
+		t.Error("a page that keeps the title where it is is not offered")
+	}
+	// By design: a page places the title 100pt away, so the template varies it and
+	// both the moved page and the band page rotate in.
+	by := rotationFixture()
+	by.Layouts[0].Synthesized = false
+	by.Layouts = append(by.Layouts, banded(by, "slideLayout9", 140, 780), banded(by, "slideLayout10", 40, 880))
+	by.Layouts[len(by.Layouts)-1].DecorRegions[0].Height = 40 * emu
+	for _, id := range []string{"slideLayout9", "slideLayout10"} {
+		if !has(by, id) {
+			t.Errorf("template that places the title differently by design: %s not offered", id)
+		}
+	}
+	// The gate of the old rule is a unit of its own.
+	a := rotationFixture()
+	if !sameTitleGeometry(&a.Layouts[7], &a.Layouts[7]) || titlePlacementVaries(&a.Layouts[7], []*types.LayoutMetadata{&a.Layouts[7]}) {
+		t.Error("one page varies its own title placement")
 	}
 }
 

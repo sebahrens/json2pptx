@@ -240,6 +240,19 @@ func clipTitleBeforeArt(xfrm *transformXML, frame template.ChromeFrame) {
 	}
 }
 
+// ContentTitleBoundsOnFrame is the box a content title is drawn in on a slide
+// whose chrome frame is frame: the layout's title box slid to the inset content
+// column beside side artwork and clipped before art at its right, as generation
+// does (clampContentPlaceholdersToChrome). A fit check that measures a title on
+// a layout reads this box, not the layout's own.
+func ContentTitleBoundsOnFrame(b types.BoundingBox, frame template.ChromeFrame) types.BoundingBox {
+	xfrm := &transformXML{}
+	xfrm.Offset.X, xfrm.Offset.Y, xfrm.Extent.CX, xfrm.Extent.CY = b.X, b.Y, b.Width, b.Height
+	alignTitleWithInsetContent(xfrm, frame)
+	clipTitleBeforeArt(xfrm, frame)
+	return types.BoundingBox{X: xfrm.Offset.X, Y: xfrm.Offset.Y, Width: xfrm.Extent.CX, Height: xfrm.Extent.CY}
+}
+
 // alignFooterWithInsetContent returns footer positions whose left footer text
 // (the date slot the left text box starts at) begins on the content column
 // when side artwork pushed that column inward, so title, content, source and

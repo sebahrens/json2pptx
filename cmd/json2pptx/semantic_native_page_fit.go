@@ -1,21 +1,29 @@
 package main
 
 import (
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
+	"github.com/sebahrens/json2pptx/internal/generator"
+	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // nativePageFit is the fit check bindSemanticKindLayouts hands the default
 // native binder: a slide that a pattern or compose envelope draws moves onto a
 // content page of the template only when that page's content zone expands the
-// pattern at its readable frame. Slides with no pattern (a shape grid already sized to its zone) pass.
+// pattern at its readable frame and the slide's title sits as cleanly in the
+// page's title box as on the canvas. Slides with no pattern (a shape grid already sized to its zone) pass.
 func nativePageFit(input *PresentationInput, analysis *types.TemplateAnalysis) semantic.NativePageFit {
 	return func(i int, lm *types.LayoutMetadata) bool {
 		if i < 0 || i >= len(input.Slides) {
 			return false
 		}
 		sl := input.Slides[i]
+		if !titleKeepsFit(sl, analysis, lm) || !takeawayKeepsFit(sl, analysis, lm) {
+			return false
+		}
 		if sl.Pattern == nil && sl.Compose == nil {
 			return true
 		}
@@ -50,6 +58,11 @@ var moveWorseCodes = map[string]bool{
 	patterns.ErrCodeSlideUnderused:   true,
 	patterns.ErrCodeSlideNearlyEmpty: true,
 	patterns.ErrCodeSparseFill:       true,
+	// Text that needs more height than the page's zone allocates at the readable
+	// size is what the renderer continues on a slide of its own: a move that
+	// raises it turns one slide into two.
+	patterns.ErrCodeBodyTooLong:      true,
+	patterns.ErrCodeTextExceedsShape: true,
 }
 
 // rendersWorse reports that slide i on layoutID raises a narrow-text or
@@ -75,6 +88,12 @@ func rendersWorse(input *PresentationInput, analysis *types.TemplateAnalysis, i 
 			if moveWorseCodes[f.Code] {
 				out[f.Code] = true
 			}
+			// A finding that refuses the slide at its readable size is what the
+			// renderer answers by continuing the slide on one of its own: a move
+			// that raises one turns a whole slide into two.
+			if f.Action == "refuse" {
+				out["refuse:"+f.Code] = true
+			}
 		}
 		return out
 	}
@@ -85,4 +104,123 @@ func rendersWorse(input *PresentationInput, analysis *types.TemplateAnalysis, i 
 		}
 	}
 	return false
+}
+
+// titleKeepsFit reports that the slide's title, clean in the title box of the
+// canvas the slide sits on now, is clean in the title box of lm too. The title
+// budget shown for a content slide is the canvas's, so a page whose title box is
+// narrower or shorter (a corner block, a short title strip) takes the slide only
+// where it holds the title as the canvas does: no wrap the regime had to rescue,
+// no third line (fitfindings.TitleCleanInPlaceholder, the check the budget is
+// measured by). A title the canvas does not hold cleanly either is no reason to
+// stay: the page just must not draw it worse than the canvas.
+func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) bool {
+	text := slideTitleText(sl)
+	if text == "" {
+		return true
+	}
+	here := sl.LayoutID
+	if here == "" {
+		for j := range analysis.Layouts {
+			if analysis.Layouts[j].Synthesized {
+				here = analysis.Layouts[j].ID
+				break
+			}
+		}
+	}
+	if id, ok := layout.ResolveCanonicalLayoutID(here, analysis.Layouts); ok {
+		here = id
+	}
+	var canvas *types.LayoutMetadata
+	for j := range analysis.Layouts {
+		if analysis.Layouts[j].ID == here {
+			canvas = &analysis.Layouts[j]
+		}
+	}
+	profile := chromeProfileOf(analysis)
+	landed, base := drawnTitlePlaceholder(profile, lm), drawnTitlePlaceholder(profile, canvas)
+	if landed == nil || base == nil || !fitfindings.TitleCleanInLayout(text, base, canvas) {
+		return true
+	}
+	return fitfindings.TitleCleanInLayout(text, landed, lm)
+}
+
+// takeawayMoveSlack is how many characters narrower than the canvas's a page's
+// takeaway band may hold: the rounding of two bands of nearly one width.
+const takeawayMoveSlack = 4
+
+// takeawayKeepsFit reports that a slide with a takeaway lands on a page whose
+// takeaway band holds what the canvas's holds (within takeawayMoveSlack), so the
+// takeaway budget shown for a content slide stays true on the page it moves to.
+func takeawayKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) bool {
+	if sl.Takeaway == "" {
+		return true
+	}
+	here := sl.LayoutID
+	if id, ok := layout.ResolveCanonicalLayoutID(here, analysis.Layouts); ok {
+		here = id
+	}
+	canvas := SlideInput{LayoutID: here, Takeaway: sl.Takeaway, Source: sl.Source}
+	page := SlideInput{LayoutID: lm.ID, Takeaway: sl.Takeaway, Source: sl.Source}
+	_, _, cb := takeawayBandBudget(canvas, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
+	_, _, pb := takeawayBandBudget(page, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
+	return pb.MaxChars >= cb.MaxChars-takeawayMoveSlack
+}
+
+// chromeProfileOf is the part of the template profile a title's drawn box reads:
+// the layouts and the One Content binding that stands in for a layout with no
+// body of its own.
+func chromeProfileOf(analysis *types.TemplateAnalysis) *template.TemplateProfile {
+	p := &template.TemplateProfile{
+		SlideWidth: analysis.SlideWidth, SlideHeight: analysis.SlideHeight,
+		Layouts: analysis.Layouts, RoleBindings: map[types.CanonicalLayoutType]string{},
+	}
+	for j := range analysis.Layouts {
+		if template.EffectiveCanonicalType(&analysis.Layouts[j]) == types.CanonicalLayoutOneContent {
+			p.RoleBindings[types.CanonicalLayoutOneContent] = analysis.Layouts[j].ID
+			break
+		}
+	}
+	return p
+}
+
+// drawnTitlePlaceholder is lm's title placeholder with the box generation draws
+// it in (generator.ContentTitleBoundsOnFrame): a layout with side artwork slides
+// its title to the inset content column and clips it before art, so the title
+// holds less (or more) than the layout's own box.
+func drawnTitlePlaceholder(profile *template.TemplateProfile, lm *types.LayoutMetadata) *types.PlaceholderInfo {
+	ph := titlePlaceholderOf(lm)
+	if ph == nil {
+		return nil
+	}
+	drawn := *ph
+	drawn.Bounds = generator.ContentTitleBoundsOnFrame(ph.Bounds, profile.ChromeFrame(lm.ID, false, false))
+	return &drawn
+}
+
+func titlePlaceholderOf(lm *types.LayoutMetadata) *types.PlaceholderInfo {
+	if lm == nil {
+		return nil
+	}
+	for j := range lm.Placeholders {
+		if lm.Placeholders[j].Type == types.PlaceholderTitle {
+			return &lm.Placeholders[j]
+		}
+	}
+	return nil
+}
+
+// slideTitleText is the text of the slide's title content, or "".
+func slideTitleText(sl SlideInput) string {
+	for _, item := range sl.Content {
+		if item.PlaceholderID != "title" || item.Type != "text" {
+			continue
+		}
+		if v, err := item.ResolveValue(); err == nil {
+			if text, ok := v.(string); ok {
+				return text
+			}
+		}
+	}
+	return ""
 }

@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 )
@@ -66,24 +67,63 @@ func movedSlidesWithWrappedFigures(pptxPath, fontName string, moved map[int]stri
 			slides = append(slides, entry{n, f})
 		}
 	}
-	if len(slides) != specSlides {
-		return nil
-	}
 	slices.SortFunc(slides, func(a, b entry) int { return a.n - b.n })
-	var out []int
-	for i, e := range slides {
-		if _, ok := moved[i]; !ok {
-			continue
-		}
+	// A slide the page cut in two ("(cont.)" on the next slide) is one spec
+	// slide: the slides are numbered by the spec slide they came from, and a
+	// moved slide that split went back to the page where it held whole.
+	spec := make([]int, len(slides))
+	data := make([]string, len(slides))
+	next, split := -1, map[int]bool{}
+	for k, e := range slides {
 		rc, err := e.f.Open()
 		if err != nil {
+			return nil
+		}
+		b, _ := io.ReadAll(rc)
+		_ = rc.Close()
+		data[k] = string(b)
+		if k > 0 && slideXMLIsContinuation(data[k]) {
+			split[next] = true
+		} else {
+			next++
+		}
+		spec[k] = next
+	}
+	if next+1 != specSlides {
+		return nil
+	}
+	var out []int
+	for k := range slides {
+		i := spec[k]
+		if _, ok := moved[i]; !ok || slices.Contains(out, i) {
 			continue
 		}
-		data, _ := io.ReadAll(rc)
-		_ = rc.Close()
-		if len(pptx.WrappedFigures(string(data), fontName)) > 0 {
+		if split[i] || (!slideXMLIsContinuation(data[k]) && len(pptx.WrappedFigures(data[k], fontName)) > 0) {
 			out = append(out, i)
 		}
 	}
 	return out
+}
+
+var (
+	titleShapeRE  = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
+	textRunRE     = regexp.MustCompile(`<a:t>([^<]*)</a:t>`)
+	titlePlaceRE  = regexp.MustCompile(`<p:ph[^>]*type="title"`)
+	continuedSufx = "(cont.)"
+)
+
+// slideXMLIsContinuation reports a slide whose title ends in "(cont.)": the second
+// half of a table or pattern the page could not hold on one slide.
+func slideXMLIsContinuation(slideXML string) bool {
+	for _, sp := range titleShapeRE.FindAllString(slideXML, -1) {
+		if !titlePlaceRE.MatchString(sp) {
+			continue
+		}
+		var title string
+		for _, m := range textRunRE.FindAllStringSubmatch(sp, -1) {
+			title += m[1]
+		}
+		return strings.HasSuffix(strings.TrimSpace(title), continuedSufx)
+	}
+	return false
 }
