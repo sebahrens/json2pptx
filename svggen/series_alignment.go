@@ -40,6 +40,17 @@ func validateSeriesValues(seriesSlice []map[string]any, categoryCount int, chart
 		if !has {
 			continue // the per-chart validators own the "values is required" case
 		}
+		if values, ok := raw.([]any); ok && chartType != "line_chart" {
+			for j, value := range values {
+				if value == nil {
+					return &ValidationError{
+						Field:   fmt.Sprintf("data.series[%d].values[%d]", i, j),
+						Code:    ErrCodeInvalidType,
+						Message: fmt.Sprintf("%s does not support missing observations in series %s. Supply a measured value, or use a line chart to show a gap.", chartType, seriesName(s, i)),
+					}
+				}
+			}
+		}
 		parse := toFloat64Slice
 		if chartType == "line_chart" {
 			parse = toFloat64SliceNullable // a null leaves a gap in the line

@@ -198,9 +198,6 @@ func parseStringList(v any) []string {
 func validateCategoriesAndSeries(data map[string]any, chartType string, requireCategories bool, minSeries int) error {
 	// Accept "labels" as alias for "categories" (common in LLM-generated data).
 	normalizeCategoryAliases(data)
-	if nullGapChartTypes[chartType] {
-		fillNullGaps(data)
-	}
 
 	if requireCategories {
 		categories, hasCats := data["categories"]
@@ -238,35 +235,6 @@ func validateCategoriesAndSeries(data map[string]any, chartType string, requireC
 		return nil
 	}
 	return validateSeriesValues(seriesSlice, categoryCountOf(data), chartType)
-}
-
-// nullGapChartTypes are the bar-family charts where a null value means "no
-// bar here" (a target drawn in its own series, a category a series does not
-// cover): the value is read as 0, which draws no bar and no stacked segment
-// (go-slide-creator-zsmnw). Every other chart type still rejects a null.
-var nullGapChartTypes = map[string]bool{"bar_chart": true, "stacked_bar_chart": true, "grouped_bar_chart": true}
-
-// fillNullGaps replaces null entries of each series' values with 0, in place.
-func fillNullGaps(data map[string]any) {
-	list, ok := toAnySlice(data["series"])
-	if !ok {
-		return
-	}
-	for _, entry := range list {
-		series, ok := entry.(map[string]any)
-		if !ok {
-			continue
-		}
-		values, ok := series["values"].([]any)
-		if !ok {
-			continue
-		}
-		for i, v := range values {
-			if v == nil {
-				values[i] = 0.0
-			}
-		}
-	}
 }
 
 // normalizeCategoryAliases promotes common aliases ("labels", "x_labels") to

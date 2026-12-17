@@ -188,7 +188,14 @@ func chartDataShape(data map[string]any) (chartShape, bool) {
 // categorySeriesShape reads {categories: [...], series: [{name, values}]} and
 // its single-series variant {categories: [...], values: [...]} (pie, donut).
 func categorySeriesShape(data map[string]any) (chartShape, bool) {
-	cats, ok := altList(data["categories"])
+	var cats []any
+	var ok bool
+	for _, key := range []string{"categories", "labels", "x_labels"} {
+		if raw, exists := data[key]; exists {
+			cats, ok = altList(raw)
+			break
+		}
+	}
 	if !ok {
 		return chartShape{}, false
 	}

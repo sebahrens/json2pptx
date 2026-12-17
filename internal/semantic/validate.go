@@ -1459,11 +1459,7 @@ func describeJSONKind(v any) string {
 // advisories: svggen refuses both at render time, so a warning here would put
 // validate and generate back in disagreement.
 func validateChartSeriesAlignment(dataPath string, data map[string]any, chartType string, s *semDiags) {
-	// A null in a bar-family chart is a gap (no bar, no segment); svggen reads
-	// it as 0 (go-slide-creator-zsmnw); in a line chart it breaks the line
-	// (a forecast that starts later, go-slide-creator-a9jid). Every other
-	// chart type refuses it.
-	nullGap := slices.Contains([]string{"bar", "stacked_bar", "grouped_bar", "line"}, strings.TrimSuffix(chartType, "_chart"))
+	nullGap := strings.TrimSuffix(chartType, "_chart") == "line"
 	catCount, hasCats := chartCategoryCount(data)
 	series, ok := data["series"].([]any)
 	if !ok {
@@ -1480,9 +1476,12 @@ func validateChartSeriesAlignment(dataPath string, data map[string]any, chartTyp
 			continue // a missing or non-array values list is the shape check's job
 		}
 		if idx, desc, bad := firstNonNumericValue(values, nullGap); bad {
-			s.hard(fmt.Sprintf("%s[%d]", valuesPath, idx), diagnostics.CodeChartValueNotNumeric,
-				fmt.Sprintf("chart series %s value %d is %s; chart values must be unquoted numbers, or the chart renders as an empty plot",
-					chartSeriesLabel(entry, i), idx, desc))
+			message := fmt.Sprintf("chart series %s value %d is %s; chart values must be unquoted numbers, or the chart renders as an empty plot",
+				chartSeriesLabel(entry, i), idx, desc)
+			if values[idx] == nil {
+				message = fmt.Sprintf("chart series %s value %d is null. Supply a measured value, or use a line chart to show a gap.", chartSeriesLabel(entry, i), idx)
+			}
+			s.hard(fmt.Sprintf("%s[%d]", valuesPath, idx), diagnostics.CodeChartValueNotNumeric, message)
 			continue
 		}
 		if hasCats && len(values) != catCount {

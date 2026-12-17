@@ -289,9 +289,6 @@ func compileChartFallback(in Input, insights []string, insightsField string) (*d
 	// chart-backed claim into unsupported prose. Preserve the complete diagram
 	// payload as native content and keep the insights alongside it.
 	if chart := in.chart(); chart != nil {
-		if chart.Alt == "" {
-			chart.Alt = visualAltText(in)
-		}
 		idx := appendContent(slide, diagramContent("body", chart))
 		links = append(links, SourceLink{
 			RawPath:      fmt.Sprintf("%s.content[%d].diagram_value", in.rawSlide(), idx),
@@ -368,6 +365,7 @@ func chartSpec(body map[string]any) *types.DiagramSpec {
 	spec := &types.DiagramSpec{
 		Type:  ctype,
 		Title: strField(raw, "title"),
+		Alt:   strField(raw, "alt"),
 		Data:  chartDataForType(ctype, data),
 	}
 	if rawFormat, ok := raw["value_format"].(map[string]any); ok {

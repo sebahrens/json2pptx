@@ -1020,7 +1020,7 @@ func regionChart(in Input, r map[string]any) (regionBuild, error) {
 	if chart == nil {
 		return regionBuild{}, fmt.Errorf("chart region needs chart {type, data}")
 	}
-	chart.Alt = firstNonEmpty(strField(r, "alt"), RegionHeading(r), chart.Title, visualAltText(in))
+	chart.Alt = firstNonEmpty(strField(r, "alt"), chart.Alt, RegionHeading(r), chart.Title, visualAltText(in))
 	return regionBuild{
 		cell:  &deckinput.GridCellInput{Diagram: chart},
 		links: []SourceLink{{RawPath: ".diagram", SemanticPath: ".chart"}},

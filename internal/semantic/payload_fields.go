@@ -245,7 +245,7 @@ var roadmapPhaseKeys = keyGroups(
 )
 
 // chartObjectKeys are the keys chartSpec reads from the chart object.
-var chartObjectKeys = []string{"type", "title", "data", "value_format"}
+var chartObjectKeys = []string{"type", "title", "data", "alt", "value_format"}
 
 // entryKeyAliases records, per closed entry object, which of its keys are
 // aliases: the key set (sorted, comma-joined) maps to alias → canonical. The

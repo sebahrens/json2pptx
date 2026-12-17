@@ -217,7 +217,7 @@ func nativeChartSeries(spec *types.DiagramSpec, typ pptx.NativeChartType) (serie
 	if len(rawSeries) == 0 {
 		return nil, "data.series is missing"
 	}
-	for _, rs := range rawSeries {
+	for i, rs := range rawSeries {
 		m, isMap := rs.(map[string]any)
 		if !isMap {
 			return nil, "data.series entry is not an object"
@@ -230,7 +230,14 @@ func nativeChartSeries(spec *types.DiagramSpec, typ pptx.NativeChartType) (serie
 		name, _ := m["name"].(string)
 		vals, okVals := floatList(m["values"])
 		if !okVals {
-			return nil, "data.series values are not a list of numbers"
+			if values, ok := m["values"].([]any); ok {
+				for j, value := range values {
+					if value == nil {
+						return nil, fmt.Sprintf("data.series[%d].values[%d] is null; native charts do not support gaps", i, j)
+					}
+				}
+			}
+			return nil, fmt.Sprintf("data.series[%d].values is not a list of numbers", i)
 		}
 		series = append(series, pptx.NativeChartSeries{Name: name, Values: vals})
 	}

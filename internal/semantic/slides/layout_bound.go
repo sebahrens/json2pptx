@@ -1540,9 +1540,6 @@ func chartSlots(in Input) ([]slotField, int, bool) {
 	if chart == nil {
 		return nil, 0, false
 	}
-	if chart.Alt == "" {
-		chart.Alt = visualAltText(in)
-	}
 	fs := []slotField{{Slot: "chart", Sem: ".chart", Diagram: chart}}
 	if insights, field := chartInsights(in.Body); len(insights) > 0 {
 		fs = append(fs, slotField{Slot: "body", Sem: "." + field, Bullets: insights})
