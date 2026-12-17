@@ -136,7 +136,7 @@ func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
 		t.Fatal("no deck handle")
 	}
 	h, _ := mc.deckHandles.Load(id)
-	mc.rememberDeckSource(id, h.Spec, []byte(unpinnedHandleSpec()), "", deckTemplateSource{Template: ""})
+	mc.rememberDeckSource(id, h, []byte(unpinnedHandleSpec()), "", deckTemplateSource{Template: ""})
 	h, ok := mc.deckHandles.Load(id)
 	if !ok {
 		t.Fatal("updated handle missing")
@@ -144,7 +144,7 @@ func TestDeckHandleUpdatePreservesOmittedMetadata(t *testing.T) {
 	if h.Template != "midnight-blue" || h.Filename != "authored.json" {
 		t.Errorf("omitted metadata was lost: template=%q filename=%q", h.Template, h.Filename)
 	}
-	mc.rememberDeckSource(id, h.Spec, []byte(unpinnedHandleSpec()), "renamed.yaml", deckTemplateSource{Template: "studio-rail"})
+	mc.rememberDeckSource(id, h, []byte(unpinnedHandleSpec()), "renamed.yaml", deckTemplateSource{Template: "studio-rail"})
 	h, ok = mc.deckHandles.Load(id)
 	if !ok || h.Template != "studio-rail" || h.Filename != "renamed.json" {
 		t.Errorf("explicit metadata did not replace the old values: handle=%+v loaded=%v", h, ok)

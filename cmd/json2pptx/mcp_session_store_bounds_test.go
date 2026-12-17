@@ -57,7 +57,7 @@ func TestSessionStoresSweepExpiredEntries(t *testing.T) {
 func TestDeckHandleUpdateIsCompareAndSwap(t *testing.T) {
 	store := newDeckHandleStore()
 	id := store.Save(&deckHandle{Spec: []byte(`{"v":0}`)})
-	base := []byte(`{"v":0}`)
+	base, _ := store.Load(id)
 	if !store.Update(id, base, &deckHandle{Spec: []byte(`{"v":1}`)}) {
 		t.Fatal("first update from the current base was refused")
 	}

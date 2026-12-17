@@ -422,7 +422,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		Evaluated: eval.Identity,
 	})
 	if outcome.Stale {
-		return staleDeckSpecResult("validate_deck_spec", src.DeckID), nil
+		return mc.staleDeckSpecResult(src), nil
 	}
 	// One remedy per finding; a patch that is complete as written is tried on
 	// the spec before it is offered (go-slide-creator-micna, -vihnl).
@@ -436,9 +436,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 	remedies.remedyEnvelope(&envelope, eval.Diagnostics)
 	for i := range envelope.Findings {
 		f := &envelope.Findings[i]
-		if !outcome.Stored {
-			prefixUnstoredPatch(f.NextToolCall, src)
-		}
+		bindSuggestedPatch(f.NextToolCall, src, outcome)
 		if path, ok := f.Evidence["path"].(string); ok {
 			if id := outcome.State.slideIDForPath(path); id != "" {
 				f.Evidence["slide_id"] = id
@@ -1357,7 +1355,7 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 	if explanation.Template == "" {
 		outcome := mc.commitDeck(commit)
 		if outcome.Stale {
-			return staleDeckSpecResult("explain_deck_spec", deckID), nil
+			return mc.staleDeckSpecResult(src), nil
 		}
 		resp := explainDeckSpecResponse{
 			DeckExplanation: explanation,
@@ -1389,7 +1387,7 @@ func (mc *mcpConfig) handleExplainDeckSpec(ctx context.Context, request mcp.Call
 	}
 	outcome := mc.commitDeck(commit)
 	if outcome.Stale {
-		return staleDeckSpecResult("explain_deck_spec", deckID), nil
+		return mc.staleDeckSpecResult(src), nil
 	}
 	resp := explainDeckSpecResponse{
 		DeckExplanation: explanation,
@@ -2035,7 +2033,7 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 		Evaluated:      f.Evaluated,
 	})
 	if outcome.Stale {
-		return staleDeckSpecResult("render_deck_spec", src.DeckID), nil
+		return mc.staleDeckSpecResult(src), nil
 	}
 	res.DeckID, res.Stored, res.Revision = outcome.DeckID, outcome.Stored, outcome.Revision
 	res.ChangedSlides, res.SlideChanges = outcome.Changed, outcome.Changes
@@ -2048,9 +2046,7 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 	remedies.remedyDiagnostics(res.Diagnostics)
 	for i := range res.Diagnostics {
 		d := &res.Diagnostics[i]
-		if !outcome.Stored {
-			prefixUnstoredPatch(d.NextToolCall, src)
-		}
+		bindSuggestedPatch(d.NextToolCall, src, outcome)
 		d.SlideID = outcome.State.slideIDForPath(d.SemanticPath)
 	}
 	shapeRenderDiagnostics(res.Diagnostics, newSpecDoc(src.Filename, src.Data))

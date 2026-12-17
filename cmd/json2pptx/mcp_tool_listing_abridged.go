@@ -133,10 +133,10 @@ tool:"<name>" (abridged list) returns that tool's full description and schema.`,
 		},
 	},
 	"render_deck_spec": {
-		Description: `Render a DeckSpec to a .pptx: the one-call path for a NEW deck. Returns pptx_path, deck_id, diagnostics[] (validate_deck_spec's findings, at JSON Pointer paths), deterministic_ready, publishable and blocking_reasons[]. success means the file was WRITTEN; deterministic_ready means no blocking diagnostic remains; publishable also needs an approved all-slide visual verdict, so it is false on a fresh render: render_deck_thumbnails, inspect every slide, then submit_visual_review. Check stored and revision before retrying edits.`,
+		Description: `Render a DeckSpec to a PPTX. success means the file was written. deterministic_ready means checks passed. For publishable, call render_deck_thumbnails, inspect every slide, then submit_visual_review. Check stored and revision before retrying edits.`,
 		Args: map[string]string{
 			"base_dir":          "Root for asset paths and template_path; they must stay inside. Default: the deck_id's last render root, else the server CWD.",
-			"deck_id":           "Handle from validate_deck_spec / render_deck_spec, sent INSTEAD of spec; add patch to edit. Expires after 1 hour: resend the spec.",
+			"deck_id":           "Stored DeckSpec handle instead of spec. Add patch to edit. Expires after 1 hour.",
 			"output_filename":   "Name of the .pptx in the output directory. Default: from meta.title and a spec digest.",
 			"patch":             `Edits to deck_id's spec, applied first. path is a JSON Pointer; a slide is its index or id (/slides/3/title, /slides/s4/title); add at /slides/6 inserts, "-" appends. All ops apply or none; the response lists changed_slides.`,
 			"output_validation": "strict (default) refuses a deck with text overflow; warn; off.",

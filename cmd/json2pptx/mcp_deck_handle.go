@@ -15,7 +15,9 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 
+	"github.com/sebahrens/json2pptx/internal/api"
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/svggen/safeyaml"
 )
 
@@ -158,21 +160,20 @@ func (s *deckHandleStore) Save(h *deckHandle) string {
 // across a patch so an agent holds one identifier for the whole session. It
 // refreshes the TTL: an actively edited deck should not expire mid-session.
 //
-// base is the spec the caller loaded before patching. When non-nil, Update is
-// a compare-and-swap: it returns false without writing if another call has
-// replaced the spec since, so concurrent patches cannot silently drop one
-// another. An unknown id is a no-op that reports true.
-func (s *deckHandleStore) Update(id string, base []byte, h *deckHandle) bool {
+// The source revision is checked under the store lock with the spec bytes.
+// Checking the number also rejects a draft that changed and was then restored
+// to its original bytes while this call was running.
+func (s *deckHandleStore) Update(id string, source, h *deckHandle) bool {
 	if s == nil || id == "" || h == nil {
-		return true
+		return false
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	entry, ok := s.entries[id]
-	if !ok {
-		return true
+	if !ok || s.now().After(entry.expiresAt) {
+		return false
 	}
-	if base != nil && !bytes.Equal(entry.handle.Spec, base) {
+	if source != nil && (entry.handle.Revision != source.Revision || !bytes.Equal(entry.handle.Spec, source.Spec)) {
 		return false
 	}
 	// Validation and explanation refresh the spec but do not choose a new
@@ -331,6 +332,14 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 			"deck_id names a raw presentation, not a DeckSpec; use a raw-deck tool or send a DeckSpec", "string", nil, nil)
 	}
 
+	expected, errRes := positiveRevisionArg(tool, request, "expected_revision")
+	if errRes != nil {
+		return specSource{}, errRes
+	}
+	if expected > 0 && expected != handle.Revision {
+		return specSource{}, staleDeckSpecRevisionResult(rawID, expected, handle.Revision)
+	}
+
 	src := specSource{
 		Filename:     handle.Filename,
 		DeckID:       rawID,
@@ -340,12 +349,11 @@ func (mc *mcpConfig) resolveSpecSource(tool string, request mcp.CallToolRequest)
 		BaseDir:      handle.BaseDir,
 		BaseSpec:     handle.Spec,
 	}
-	var errRes *mcp.CallToolResult
 	if src.DryRun, src.Fork, errRes = deckStoreFlags(tool, request); errRes != nil {
 		return specSource{}, errRes
 	}
 	start := handle.Spec
-	if src.Restore, errRes = restoreArg(tool, request); errRes != nil {
+	if src.Restore, errRes = positiveRevisionArg(tool, request, "restore"); errRes != nil {
 		return specSource{}, errRes
 	}
 	if src.Restore > 0 {
@@ -386,16 +394,16 @@ func deckStoreFlags(tool string, request mcp.CallToolRequest) (dryRun, fork bool
 	return dryRun, fork, errRes
 }
 
-// restoreArg reads the optional revision number to start from.
-func restoreArg(tool string, request mcp.CallToolRequest) (int, *mcp.CallToolResult) {
-	raw, ok := request.GetArguments()["restore"]
+// positiveRevisionArg reads an optional positive revision number.
+func positiveRevisionArg(tool string, request mcp.CallToolRequest, name string) (int, *mcp.CallToolResult) {
+	raw, ok := request.GetArguments()[name]
 	if !ok || raw == nil {
 		return 0, nil
 	}
-	n, isNumber := raw.(float64)
+	n, isNumber := numericValue(raw)
 	if !isNumber || n < 1 || n != float64(int(n)) {
-		return 0, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "restore",
-			fmt.Sprintf("restore must be a revision number (an integer of at least 1), got %v", raw), "integer", 1, nil)
+		return 0, argInvalidValue(tool, diagnostics.CodeInvalidParameter, name,
+			fmt.Sprintf("%s must be a revision number (an integer of at least 1), got %v", name, raw), "integer", 1, nil)
 	}
 	return int(n), nil
 }
@@ -422,6 +430,11 @@ func (mc *mcpConfig) specSourceFromSpec(tool string, request mcp.CallToolRequest
 		return specSource{}, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "restore",
 			"restore starts from a revision this server kept, so it needs deck_id", "integer", nil, nextCallRetry(tool, "deck_id"))
 	}
+	if raw := args["expected_revision"]; raw != nil {
+		return specSource{}, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "expected_revision",
+			"expected_revision checks a stored deck, so it needs deck_id", "integer", nil, nextCallRetry(tool, "deck_id"))
+	}
+
 	data, name, errRes := semanticSpecBytes(tool, request)
 	if errRes != nil {
 		return specSource{}, errRes
@@ -992,11 +1005,28 @@ func (s deckTemplateSource) identity() string {
 	return s.Template
 }
 
-// staleDeckSpecResult reports a deck_id patch that lost a race with another
-// call on the same handle.
-func staleDeckSpecResult(tool, deckID string) *mcp.CallToolResult {
-	return argInvalidValue(tool, "STALE_REVISION", "deck_id",
-		"another call changed this deck_id while this one was running, so its patch was not stored; reload with deck_id (no patch) and re-apply the edit", "string", deckID, nil)
+// staleDeckSpecRevisionResult sends the caller to the current draft so it can
+// rebase the edit. Retrying the same patch with a newer number alone is unsafe.
+func staleDeckSpecRevisionResult(deckID string, expected, current int) *mcp.CallToolResult {
+	return api.MCPDiagnosticsError([]diagnostics.Diagnostic{{
+		Code: "STALE_REVISION", Path: "expected_revision", Severity: diagnostics.SeverityError,
+		Message: fmt.Sprintf("expected revision %d, current revision is %d. Read the current spec, then reapply the edit", expected, current),
+		Details: map[string]any{"expected_revision": expected, "current_revision": current},
+		NextToolCall: &patterns.ToolCallSuggestion{
+			Tool: "validate_deck_spec", ArgsTemplate: map[string]any{"deck_id": deckID, "read": "spec"},
+		},
+	}})
+}
+
+func (mc *mcpConfig) staleDeckSpecResult(src specSource) *mcp.CallToolResult {
+	if live, ok := mc.deckHandles.Load(src.DeckID); ok && src.Handle != nil {
+		return staleDeckSpecRevisionResult(src.DeckID, src.Handle.Revision, live.Revision)
+	}
+	return argError(argErrorEnvelope{
+		Code: "STALE_REVISION", Path: "deck_id",
+		Message:      "The deck expired while the edit was running. Resend the spec to start a new handle",
+		NextToolCall: nextCallRetry("validate_deck_spec", "spec"),
+	})
 }
 
 // rememberRawDeck stores the effective raw presentation after defaults and
@@ -1018,9 +1048,9 @@ func (mc *mcpConfig) rememberRawDeck(existingID string, previous, presentation [
 
 // --- tool parameters ---
 
-const deckIDParamDescription = "Handle of a spec this server holds: the deck_id a validate_deck_spec or render_deck_spec response returned. Send it INSTEAD of spec; add patch to edit it. Per-process, expires after 1 hour; an unknown or expired id is an error: resend the spec."
+const deckIDParamDescription = "Stored DeckSpec handle instead of spec. Add patch to edit. Expires after 1 hour."
 
-const deckPatchParamDescription = `Edits to deck_id's spec, applied before the call acts: [{op, path, value | from}]; move and copy read from. path is a JSON Pointer; a slide is named by index or id (/slides/3/title, /slides/s4/title); add at /slides/6 inserts, "-" appends. All ops apply or none. The response has stored, revision, changed_slides, slide_changes; a refused render stores nothing.`
+const deckPatchParamDescription = `Atomic edits to deck_id. Use JSON Pointers with zero-based slide indices or IDs (/slides/s4/title). add at a slide index inserts, "-" appends. move/copy read from. Check stored and revision before retrying.`
 
 // deckHandleToolParams declares the deck-store arguments of a spec tool:
 // deck_id and patch, plus how the result is stored. Every spec tool takes the
@@ -1031,13 +1061,13 @@ func deckHandleToolParams(tool string) []mcp.ToolOption {
 	deckID, patch := deckIDParamDescription, deckPatchParamDescription
 	dryRun := "true: run without storing anything."
 	fork := "true: store the result under a NEW deck_id; this one stays as it is."
-	restore := `Revision of deck_id to start from (read:"history" lists them); patch applies on top, giving a new revision on that revision's template.`
+	restore := `Start from a prior revision, then apply the patch. List revisions with read:"history".`
 	if tool != "render_deck_spec" {
 		const see = "; see render_deck_spec."
-		deckID = "Stored spec handle, sent INSTEAD of spec" + see
-		patch = "Edits to deck_id's spec, applied before the call acts" + see
+		deckID = "Handle instead of spec" + see
+		patch = "Edits to deck_id" + see
 		if tool == "validate_deck_spec" {
-			patch = "Edits to deck_id's spec, stored when the result parses" + see
+			patch = "Edits saved when the spec parses" + see
 		}
 		dryRun, fork, restore = "Store nothing.", "Store under a new deck_id.", "Revision to start from."
 	}
@@ -1057,6 +1087,10 @@ func deckHandleToolParams(tool string) []mcp.ToolOption {
 		mcp.WithBoolean("dry_run", mcp.Description(dryRun)),
 		mcp.WithBoolean("fork", mcp.Description(fork)),
 		mcp.WithNumber("restore", mcp.Description(restore)),
+		mcp.WithNumber("expected_revision", mcp.Description("Reject a changed deck_id before applying edits."), func(schema map[string]any) {
+			schema["type"] = "integer"
+			schema["minimum"] = 1
+		}),
 	}
 }
 

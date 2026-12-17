@@ -52,6 +52,77 @@ func semanticPatchSuggestion(deckID string, ops []any) *patterns.ToolCallSuggest
 	}
 }
 
+// bindSuggestedPatch pins a repair to the revision that was evaluated. On a
+// stored draft, field edits can address existing flat slides by stable ID.
+// Leave structural patches in their verified index order, since a later
+// operation may address an index created by an earlier one.
+func bindSuggestedPatch(call *patterns.ToolCallSuggestion, src specSource, outcome deckOutcome) {
+	if call == nil || outcome.DeckID == "" || outcome.Revision < 1 {
+		return
+	}
+	ops, ok := call.ArgsTemplate["patch"].([]any)
+	if !ok || call.ArgsTemplate["deck_id"] != outcome.DeckID {
+		return
+	}
+	call.ArgsTemplate["expected_revision"] = outcome.Revision
+	if !outcome.Stored {
+		prefixUnstoredPatch(call, src)
+		return
+	}
+	call.ArgsTemplate["patch"] = stableSlidePatch(ops, outcome.State)
+}
+
+func stableSlidePatch(ops []any, state *deckState) []any {
+	if state == nil {
+		return ops
+	}
+	stable := make([]any, 0, len(ops))
+	for _, raw := range ops {
+		op, ok := raw.(map[string]any)
+		if !ok {
+			return ops
+		}
+		copied := make(map[string]any, len(op))
+		for key, value := range op {
+			copied[key] = value
+			path, ok := value.(string)
+			if (key != "path" && key != "from") || !ok {
+				continue
+			}
+			fixed, safe := stableSlideFieldPath(path, state)
+			if !safe {
+				return ops
+			}
+			copied[key] = fixed
+		}
+		stable = append(stable, copied)
+	}
+	return stable
+}
+
+func stableSlideFieldPath(path string, state *deckState) (string, bool) {
+	if path == "/slides" {
+		return path, false
+	}
+	after, flat := strings.CutPrefix(path, "/slides/")
+	if !flat {
+		return path, true
+	}
+	index, field, nested := strings.Cut(after, "/")
+	if !nested || field == "id" {
+		return path, false
+	}
+	i, err := strconv.Atoi(index)
+	if err != nil || i < 0 || i >= len(state.Slides) {
+		return path, true
+	}
+	id := state.Slides[i].ID
+	if _, numeric := strconv.Atoi(id); id == "" || numeric == nil {
+		return path, true
+	}
+	return "/slides/" + escapePointerSegment(id) + "/" + field, true
+}
+
 // semanticNodeAt resolves a semantic source path against the stored spec,
 // returning its JSON pointer and current value.
 func semanticNodeAt(data []byte, path string) (string, any, bool) {

@@ -51,7 +51,7 @@ func dryRenderSpec(
 
 // rememberDeckSource is rememberDeck carrying the full template source, so a
 // bring-your-own template survives on the handle (go-slide-creator-b7qqg.8).
-func (mc *mcpConfig) rememberDeckSource(existingID string, base, spec []byte, filename string, src deckTemplateSource) string {
+func (mc *mcpConfig) rememberDeckSource(existingID string, base *deckHandle, spec []byte, filename string, src deckTemplateSource) string {
 	h := newDeckHandleFor(spec, filename, src.Template)
 	h.TemplatePath = src.TemplatePath
 	h.BaseDir = src.BaseDir

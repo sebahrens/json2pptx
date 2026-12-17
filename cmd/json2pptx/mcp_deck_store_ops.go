@@ -188,13 +188,13 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 	}
 
 	if c.Store {
-		id, ok := mc.storeCommit(c)
+		id, stored, ok := mc.storeCommit(c)
 		if !ok {
 			out.Stale = true
 			return out
 		}
-		if live, found := mc.deckHandles.Load(id); found {
-			out.DeckID, out.Stored, out.Revision, out.State = id, true, live.Revision, live.State
+		if id != "" {
+			out.DeckID, out.Stored, out.Revision, out.State = id, true, stored.Revision, stored.State
 		}
 	}
 	if !out.Stored {
@@ -216,7 +216,7 @@ func (mc *mcpConfig) commitResolvedDeck(c deckCommit) deckOutcome {
 // storeCommit writes the call's spec to the store: under a new id for a fork
 // or a spec seen for the first time, else as the next revision of its deck_id.
 // It reports false when another call replaced the stored spec meanwhile.
-func (mc *mcpConfig) storeCommit(c deckCommit) (string, bool) {
+func (mc *mcpConfig) storeCommit(c deckCommit) (string, *deckHandle, bool) {
 	source := c.Src.Handle
 	h := newDeckHandleFor(c.Spec, c.Filename, c.Template.Template)
 	h.TemplatePath, h.BaseDir, h.TemplateHash = c.Template.TemplatePath, c.Template.BaseDir, c.Template.Hash
@@ -254,15 +254,15 @@ func (mc *mcpConfig) storeCommit(c deckCommit) (string, bool) {
 			from = c.Src.Restore
 		}
 		h.storeNote = fmt.Sprintf("fork of %s revision %d", c.Src.DeckID, from)
-		return mc.deckHandles.Save(h), true
+		return mc.deckHandles.Save(h), h, true
 	case c.Src.DeckID != "":
 		if c.Filename == "" {
 			// Omitting the filename on an existing deck means "keep its name".
 			h.Filename = ""
 		}
-		return c.Src.DeckID, mc.deckHandles.Update(c.Src.DeckID, c.Src.BaseSpec, h)
+		return c.Src.DeckID, h, mc.deckHandles.Update(c.Src.DeckID, source, h)
 	}
-	return mc.deckHandles.Save(h), true
+	return mc.deckHandles.Save(h), h, true
 }
 
 // unstoredState digests the spec of a call that stored nothing, with the ids

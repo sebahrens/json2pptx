@@ -148,6 +148,10 @@ instead of `spec` (never both), with an optional ordered
 `copy`; all apply or none). A slide is addressed by index or by its `id`
 (`/slides/s4/title`; id-less slides get `s1`, `s2`, …; CLI `semantic render` does too, recording `slide_ids` in
 `<deck>.pptx.authoring.json` unless `--no-manifest`, so `render-slide --slide-id s3` works).
+Send the `revision` you read as `expected_revision` when editing a handle.
+A stale revision returns `STALE_REVISION` and a call to read the current draft.
+Read it before rebasing the edit. A validation failure can still store a draft,
+so inspect `stored` and `revision` before retrying a patch.
 `changed_slides` lists the 0-based slides that LOOK different (on render, since
 the last), so re-render those; `slide_changes[]`
 classifies every affected slide (`edited | inserted | restyled | moved |
