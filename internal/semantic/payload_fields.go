@@ -862,6 +862,14 @@ func validateUnknownFields(path string, slide SlideSpec, s *semDiags) {
 }
 
 func (s *semDiags) unknownSlideField(path string, kind SlideKind, key string, known []string) {
+	if kind == KindProse2Col && slices.Contains([]string{"left_title", "left_body", "right_title", "right_body"}, key) {
+		s.out = append(s.out, diagnostics.Diagnostic{
+			Code: diagnostics.CodeSemanticUnknownField, Path: path + "." + key, Severity: diagnostics.SeverityError,
+			Message: "prose_2col reads columns with heading and paragraphs. Preserve the left and right titles as headings and the bodies as paragraphs. If columns already exists, reconcile the text before removing the flat fields.",
+			Fix:     &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"destination": "prose_columns"}},
+		})
+		return
+	}
 	if key == "chart_output" {
 		s.out = append(s.out, diagnostics.Diagnostic{
 			Code: diagnostics.CodeSemanticUnknownField, Path: path + ".chart_output", Severity: diagnostics.SeverityError,

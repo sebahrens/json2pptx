@@ -202,6 +202,15 @@ func semanticPatchOps(data []byte, path, code string, params map[string]any) []a
 // (go-slide-creator-vihnl) left the key where it was, and the same error came
 // back.
 func unknownFieldOps(data []byte, pointer string, node any, params map[string]any) []any {
+	if params["fix_kind"] == "rename_field" && params["destination"] == "prose_columns" {
+		// This one field anchors the repair for all four findings, so grouped
+		// suggestions carry the migration only once.
+		slide, anchor := strings.CutSuffix(pointer, "/left_body")
+		if !anchor {
+			return nil
+		}
+		return proseColumnOps(data, slide)
+	}
 	if params["fix_kind"] == "rename_field" && params["destination"] == "/meta/chart_output" {
 		const target = "/meta/chart_output"
 		if node != "native" && node != "picture" {
@@ -239,6 +248,31 @@ func unknownFieldOps(data []byte, pointer string, node any, params map[string]an
 		return nil
 	}
 	return []any{map[string]any{"op": "remove", "path": pointer}}
+}
+
+// proseColumnOps migrates a complete pair without replacing authored columns
+// or guessing where partial or malformed input should go.
+func proseColumnOps(data []byte, slidePointer string) []any {
+	raw, _ := pointerNodeAt(data, slidePointer)
+	slide, _ := raw.(map[string]any)
+	if _, exists := slide["columns"]; exists {
+		return nil
+	}
+	var columns []any
+	var removals []any
+	for _, side := range []string{"left", "right"} {
+		titleKey, bodyKey := side+"_title", side+"_body"
+		heading, _ := slide[titleKey].(string)
+		body, _ := slide[bodyKey].(string)
+		if strings.TrimSpace(heading) == "" || strings.TrimSpace(body) == "" {
+			return nil
+		}
+		columns = append(columns, map[string]any{"heading": heading, "paragraphs": []any{body}})
+		for _, key := range []string{titleKey, bodyKey} {
+			removals = append(removals, map[string]any{"op": "remove", "path": slidePointer + "/" + key})
+		}
+	}
+	return append([]any{map[string]any{"op": "add", "path": slidePointer + "/columns", "value": columns}}, removals...)
 }
 
 // siblingPointer is the pointer of the member called name beside the one at
