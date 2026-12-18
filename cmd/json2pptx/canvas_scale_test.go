@@ -379,8 +379,8 @@ func TestValidateDeckSpecCarriesSparseSlideAdvice(t *testing.T) {
 		if f.Remediation == nil || f.Remediation.Primary == nil || f.Remediation.Primary.Action != semantic.EditAddDetailOrMerge {
 			t.Fatalf("SLIDE_UNDERUSED remediation = %+v, want the %s advice", f.Remediation, semantic.EditAddDetailOrMerge)
 		}
-		if hint, _ := f.Remediation.Primary.Params["hint"].(string); !strings.HasPrefix(hint, "Add useful detail") {
-			t.Errorf("hint = %q, want render's recommended_edit hint", hint)
+		if hint, _ := f.Remediation.Primary.Params["hint"].(string); hint == "" || strings.Contains(hint, "Add useful detail") {
+			t.Errorf("hint = %q, want advice from the deck that never asks for more detail", hint)
 		}
 		return
 	}

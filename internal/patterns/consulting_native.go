@@ -413,6 +413,45 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 	return 0, err
 }
 
+// tableTexts is the header and every row of the table as plain text.
+func (c *consultingCanvas) tableTexts() [][]string {
+	rows := [][]string{c.table.Headers}
+	for _, row := range c.table.Rows {
+		var texts []string
+		for _, cell := range row {
+			texts = append(texts, cell.Content)
+		}
+		rows = append(rows, texts)
+	}
+	return rows
+}
+
+// growTableStep is the largest body step above pt whose rows still fill the
+// share of the frame the step is allowed (measure gives the rows' height at a
+// size), or pt itself.
+func (c *consultingCanvas) growTableStep(measure func(float64) (float64, error), pt, need, growCap float64) (float64, float64) {
+	for _, step := range []float64{scaleLeadPt, scaleSubheadPt} {
+		if step <= pt {
+			break
+		}
+		if growCap > 0 && step > growCap {
+			continue
+		}
+		// The 14pt step is the readability target of the type pass (Wave 20,
+		// go-slide-creator-1hdn1): taken while the rows fit the frame with
+		// air to spare, the 18pt step only when they fill 80% of it.
+		limit := tableGrowFill
+		if step == scaleSubheadPt {
+			limit = tableGrowFloorFill
+		}
+		if bigger, err := measure(step); err == nil && bigger+c.legendBlockPt() <= limit*c.h {
+			c.table.MinimumFontSize = int(step * 100)
+			return step, bigger
+		}
+	}
+	return pt, need
+}
+
 // fitColumnWeights is the table's column weights raised so every column holds
 // its widest unbreakable text at pt: the longest word of a header or text cell,
 // or a whole rating cell (dot and word stay together). Weights only grow, so
@@ -511,14 +550,7 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	if widths == nil {
 		return nil, c.refuse("matrix column weights are invalid")
 	}
-	rows := [][]string{c.table.Headers}
-	for _, row := range c.table.Rows {
-		var texts []string
-		for _, cell := range row {
-			texts = append(texts, cell.Content)
-		}
-		rows = append(rows, texts)
-	}
+	rows := c.tableTexts()
 	// A status board gives each column the width its widest unbreakable text
 	// needs at the size measured, so a header word or a rating cell ("● Breached")
 	// never breaks inside the word or sets the dot above it.
@@ -554,26 +586,7 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	// largest body step its rows still fill tableGrowFill of the frame at,
 	// rather than sitting at 12pt in the middle third (go-slide-creator-yuw4b).
 	if c.growsTableType() {
-		for _, step := range []float64{scaleLeadPt, scaleSubheadPt} {
-			if step <= pt {
-				break
-			}
-			if growCap > 0 && step > growCap {
-				continue
-			}
-			// The 14pt step is the readability target of the type pass (Wave 20,
-			// go-slide-creator-1hdn1): taken while the rows fit the frame with
-			// air to spare, the 18pt step only when they fill 80% of it.
-			limit := tableGrowFill
-			if step == scaleSubheadPt {
-				limit = tableGrowFloorFill
-			}
-			if bigger, err := measure(step); err == nil && bigger+c.legendBlockPt() <= limit*c.h {
-				pt, need = step, bigger
-				c.table.MinimumFontSize = int(pt * 100)
-				break
-			}
-		}
+		pt, need = c.growTableStep(measure, pt, need, growCap)
 	}
 	if c.name == "status-board" {
 		if _, err := measure(pt); err != nil {
@@ -615,12 +628,20 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		tableFlex = tableRowFlex
 	}
 	gridRows := []jsonschema.GridRowInput{{Flex: tableFlex, MinHeight: need, MaxHeight: tableMax, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}}
-	if c.tableLegend != "" {
-		// The legend is a caption: it holds its written size (the renderer's
-		// 12pt floor) instead of growing with the table's block, and hangs
-		// directly under the table's last row.
-		legend := textOf("left", "t", visualP(c.tableLegend, scaleCaptionPt, false))
-		gridRows = append(gridRows, jsonschema.GridRowInput{MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", TypeScale: "compact", Fill: visualRaw("none"), Text: legend}}}})
+	if row, ok := c.legendRow(legendH); ok {
+		gridRows = append(gridRows, row)
 	}
 	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: gridRows}, nil
+}
+
+// legendRow is the caption row under the table, absent when there is no
+// legend. The legend holds its written size (the renderer's 12pt floor)
+// instead of growing with the table's block, and hangs directly under the
+// table's last row.
+func (c *consultingCanvas) legendRow(legendH float64) (jsonschema.GridRowInput, bool) {
+	if c.tableLegend == "" {
+		return jsonschema.GridRowInput{}, false
+	}
+	legend := textOf("left", "t", visualP(c.tableLegend, scaleCaptionPt, false))
+	return jsonschema.GridRowInput{MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", TypeScale: "compact", Fill: visualRaw("none"), Text: legend}}}}, true
 }

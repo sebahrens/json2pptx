@@ -1021,7 +1021,7 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 			f.Remediation = &diagnostics.Remediation{Primary: action}
 		}
 		if f.Remediation == nil && i < len(diags) {
-			f.Remediation = sparseSlideAdvice(diags[i])
+			f.Remediation = rc.sparseSlideAdvice(diags[i])
 		}
 		f.NextToolCall = call
 		if call == nil {
@@ -1040,13 +1040,21 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 // (SLIDE_UNDERUSED, SPARSE_FILL), which has no budget to meet, only advice:
 // the kind and hint render gives as its recommended_edit
 // (go-slide-creator-le9d0). nil for any other diagnostic.
-func sparseSlideAdvice(d semanticDiagnostic) *diagnostics.Remediation {
+func (rc *remedyContext) sparseSlideAdvice(d semanticDiagnostic) *diagnostics.Remediation {
 	edit := d.RecommendedEdit
 	if edit == nil || edit.Kind != semantic.EditAddDetailOrMerge || edit.Hint == "" {
 		return nil
 	}
+	hint := edit.Hint
+	if d.SlideIndex != nil {
+		// The generic sentence gives way to the slide it can share with or the
+		// fields of its kind it left empty (go-slide-creator-2wl9u).
+		if specific := rc.sparseDeckHint(*d.SlideIndex); specific != "" {
+			hint = specific
+		}
+	}
 	return &diagnostics.Remediation{Primary: &diagnostics.RemediationAction{
-		Action: edit.Kind, Params: map[string]any{"hint": edit.Hint},
+		Action: edit.Kind, Params: map[string]any{"hint": hint},
 	}}
 }
 

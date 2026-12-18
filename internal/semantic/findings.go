@@ -117,7 +117,7 @@ func suggestSemanticEdit(code, action, semanticPath string) *SemanticEdit {
 		return nil
 	}
 	if code == "SLIDE_UNDERUSED" || code == "SPARSE_FILL" {
-		return &SemanticEdit{Kind: EditAddDetailOrMerge, Hint: "Add useful detail, choose a denser slide kind, or merge this slide with a related one."}
+		return &SemanticEdit{Kind: EditAddDetailOrMerge, Hint: "Merge this slide with an adjacent thin one, or choose a kind that holds its content denser; fill empty optional fields only from material you already have."}
 	}
 	if !isLengthFinding(code, action) {
 		return nil
