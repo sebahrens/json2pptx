@@ -68,3 +68,35 @@ func (ctx *singlePassContext) clearCoverSubtitleOfArtwork(slide *slideXML, layou
 		}
 	}
 }
+
+// clearCoverTitleOfArtwork narrows a cover's title box clear of the layout's
+// painted artwork. It runs before the text is placed so the title is fitted to
+// the box it keeps. Only a slide that also has a subtitle placeholder (a cover
+// or closing layout) is touched: a content layout's title is where the design
+// put it (go-slide-creator-kq5rs).
+func (ctx *singlePassContext) clearCoverTitleOfArtwork(slide *slideXML, layoutID string) {
+	shapes := slide.CommonSlideData.ShapeTree.Shapes
+	hasSubtitle := false
+	for i := range shapes {
+		if ph := shapes[i].NonVisualProperties.NvPr.Placeholder; ph != nil && ph.Type == "subTitle" {
+			hasSubtitle = true
+		}
+	}
+	if !hasSubtitle {
+		return
+	}
+	for i := range shapes {
+		s := &shapes[i]
+		ph := s.NonVisualProperties.NvPr.Placeholder
+		t := s.ShapeProperties.Transform
+		if ph == nil || (ph.Type != "title" && ph.Type != "ctrTitle") || t == nil {
+			continue
+		}
+		r := ctx.rectClearOfInk(pptx.RectEmu{X: t.Offset.X, Y: t.Offset.Y, CX: t.Extent.CX, CY: t.Extent.CY}, layoutID)
+		if r.CX != t.Extent.CX {
+			box := *t
+			box.Extent.CX = r.CX
+			s.ShapeProperties.Transform = &box
+		}
+	}
+}

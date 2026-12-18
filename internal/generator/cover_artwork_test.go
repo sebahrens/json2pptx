@@ -48,4 +48,14 @@ func TestCoverTextClearOfRingArtwork(t *testing.T) {
 	if right := byline.Xfrm.Off.X + byline.Xfrm.Ext.CX; right > ringLeft {
 		t.Errorf("byline ends at %d EMU, past the ring at %d", right, ringLeft)
 	}
+	// The title box is narrowed as well, not only the lines under it.
+	for _, name := range []string{"title", "subtitle"} {
+		s := coverShape(shapes, name)
+		if s == nil {
+			t.Fatalf("no cover %s drawn", name)
+		}
+		if right := s.Xfrm.Off.X + s.Xfrm.Ext.CX; right > ringLeft {
+			t.Errorf("%s ends at %d EMU, past the ring at %d", name, right, ringLeft)
+		}
+	}
 }
