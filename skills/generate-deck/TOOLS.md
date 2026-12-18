@@ -41,29 +41,25 @@ workflow: [WORKFLOW.md](WORKFLOW.md).
 
 ## Tool semantics that change decisions
 
-- `get_started.runtime.render_available` says whether this server can
-  render slides; without render tooling the artifact is unreviewed.
+- `get_started.runtime.render_available`: whether this server can render slides; without it the artifact is unreviewed.
   `get_capabilities` returns schema version, features and runtime; `sections`
   adds `tools` (classification, core-profile membership), `vocabularies`
   (`repair_fix_kind_params`), `deployment` (config in effect), or `all`; and,
   with `output_schema:"<tool>"`, a result schema.
 - `list_templates` defaults to compact data and may write preview
-  cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` is side-effect-free. Those and
+  cache files; `previews {generated, failed[], error}` names missing PNGs. `read_only:true` has no side effects. Those and
   `list_patterns`, `list_icons` filter, paginate, project compact/full.
-  Big template: `examine_template` returns a summary (kind routing,
-  `unreached_layouts`, `draft_layout_map`); `fields:"index"`
+  Big template: `examine_template` returns a summary (kind routing, `unreached_layouts`, `draft_layout_map`); `fields:"index"`
   (`layout_index`: id, name, tags, placeholders) or `"full"`;
   `layouts:[id]`, `tags`, `name_contains` fetch detail;
   `agent_notes` (examine_template; get_started `template`): read first.
   Pages: `page_size`/`cursor`.
-  `show_pattern`, full pattern lists and recommendation `segment_fit`
-  expose minima, `narrow_fallback`, `segment_only` and `fit_notes`.
+  `show_pattern`, full pattern lists and `segment_fit` expose minima, `narrow_fallback`, `segment_only` and `fit_notes`.
   `expand_pattern` checks content; hints do not guarantee fit.
 - `list_slide_kinds` and `recommend_visual` take `preview: true`: one image
   per named kind (1–4 `kinds`; its `example` on `template`) or per leading
   candidate (max 4; name them in `candidates`). `previews[] {name,
-  template, image_content_index, content_hash, error}` maps names to
-  images; an entry with `error` has none. Without it `recommend_visual`
+  template, image_content_index, content_hash, error}` maps names to images; an `error` entry has none. Without it `recommend_visual`
   returns `preview_call`.
 - `recommend_visual` `content_hints` / `recent_patterns` / `candidates` and
   `plan_deck` `must_include` are type-checked (`INVALID_PARAMETER` names a

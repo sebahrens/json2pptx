@@ -841,3 +841,120 @@ func readStoredSlide(doc any, state *deckState, which string) (json.RawMessage, 
 	}
 	return nil, nil, fmt.Errorf("read must be \"spec\", \"history\", \"diff:A..B\", or a slide id or 0-based index; no slide has id %q (ids: %s)", which, strings.Join(ids, ", "))
 }
+
+// authorCannotActNote reports a finding about the template's own drawing, not
+// the author's spec: the contrast fix on deck chrome (footer, page number,
+// title-band text). It is true of every call on the deck, so it is reported
+// once per deck_id and counted afterwards (go-slide-creator-jbu6e).
+func authorCannotActNote(code, message string) bool {
+	return (code == "contrast_autofixed" || strings.HasSuffix(code, ".contrast_autofixed")) &&
+		strings.HasPrefix(message, "auto-fixed low-contrast text") && strings.Contains(message, " on chrome: ")
+}
+
+// noteRepeats marks each key as reported for deckID and returns, per key,
+// whether an EARLIER call had already reported it. A call's own repeats are
+// all kept: the first report shows every place it happens. An empty deckID
+// (nothing stored, nothing to remember against) repeats nothing.
+func (s *deckHandleStore) noteRepeats(deckID string, keys []string) []bool {
+	seen := make([]bool, len(keys))
+	if s == nil || deckID == "" || len(keys) == 0 {
+		return seen
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, live := s.entries[deckID]; !live {
+		return seen
+	}
+	if s.noted == nil {
+		s.noted = map[string]map[string]bool{}
+	}
+	for id := range s.noted {
+		if _, live := s.entries[id]; !live {
+			delete(s.noted, id)
+		}
+	}
+	before := s.noted[deckID]
+	if before == nil {
+		before = map[string]bool{}
+		s.noted[deckID] = before
+	}
+	fresh := map[string]bool{}
+	for i, k := range keys {
+		seen[i] = before[k]
+		fresh[k] = true
+	}
+	for k := range fresh {
+		before[k] = true
+	}
+	return seen
+}
+
+// repeatedNotesWarning is the count that stands for the notes dropped.
+func repeatedNotesWarning(n int) string {
+	return fmt.Sprintf("%d template-chrome contrast note(s) already reported for this deck_id are not repeated", n)
+}
+
+// quietRepeatedFindings drops the author-cannot-act findings a previous call on
+// this deck_id already reported and returns how many it dropped.
+func (mc *mcpConfig) quietRepeatedFindings(deckID string, env *diagnostics.FindingEnvelope) int {
+	var idx []int
+	var keys []string
+	for i, f := range env.Findings {
+		if authorCannotActNote(f.Code, f.Message) {
+			idx = append(idx, i)
+			keys = append(keys, f.Code+"|"+f.Message)
+		}
+	}
+	repeated := mc.deckHandles.noteRepeats(deckID, keys)
+	drop := map[int]bool{}
+	for j, i := range idx {
+		if repeated[j] {
+			drop[i] = true
+		}
+	}
+	if len(drop) == 0 {
+		return 0
+	}
+	kept := make([]diagnostics.Finding, 0, len(env.Findings)-len(drop))
+	for i, f := range env.Findings {
+		if !drop[i] {
+			kept = append(kept, f)
+		}
+	}
+	env.Findings = kept
+	summary := make([]diagnostics.Diagnostic, len(kept))
+	for i, f := range kept {
+		summary[i].Severity = f.Severity
+	}
+	env.Summary = diagnostics.Summary(summary)
+	return len(drop)
+}
+
+// quietRepeatedDiagnostics is quietRepeatedFindings for a render's diagnostics.
+func (mc *mcpConfig) quietRepeatedDiagnostics(deckID string, ds []semanticDiagnostic) ([]semanticDiagnostic, int) {
+	var idx []int
+	var keys []string
+	for i, d := range ds {
+		if authorCannotActNote(d.Code, d.Message) {
+			idx = append(idx, i)
+			keys = append(keys, d.Code+"|"+d.Message)
+		}
+	}
+	repeated := mc.deckHandles.noteRepeats(deckID, keys)
+	drop := map[int]bool{}
+	for j, i := range idx {
+		if repeated[j] {
+			drop[i] = true
+		}
+	}
+	if len(drop) == 0 {
+		return ds, 0
+	}
+	kept := make([]semanticDiagnostic, 0, len(ds)-len(drop))
+	for i, d := range ds {
+		if !drop[i] {
+			kept = append(kept, d)
+		}
+	}
+	return kept, len(drop)
+}

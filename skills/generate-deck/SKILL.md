@@ -99,13 +99,12 @@ Keep required divider text when it fits. Put body labels inside a full-slide gri
 Worked decks:
 [numbers](../../examples/semantic/worked_numbers_market_case.yaml) and
 [concepts](../../examples/semantic/worked_concepts_operating_model.yaml)
-(resources `json2pptx://example/{numbers,concepts}`, `.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. Examples: [semantic specs](../../examples/semantic/) and
+(resources `json2pptx://example/{numbers,concepts}`, `.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. [Semantic specs](../../examples/semantic/) and
 [raw skeletons](examples/skeletons/README.md). Companion `llm-wiki` (`json2pptx-wiki`) reads `docs/wiki/`.
 
 ## Operational boundaries
 
-Run `json2pptx mcp`; profiles: TOOLS.md. `--tools all` lists all tools;
-`get_capabilities(sections:["tools"])` `mcp_tools_available` lists callable ones. `list_templates` `read_only:true` skips cache writes. Templates: midnight-blue (default), warm-coral, studio-rail, atlas-multimaster, harbor-artwork; precedence: DECKSPEC.md.
+Run `json2pptx mcp`; profiles: TOOLS.md. `--tools all` lists all tools; `get_capabilities(sections:["tools"])` `mcp_tools_available` lists callable ones. `list_templates` `read_only:true` skips cache writes. Templates: midnight-blue (default), warm-coral, studio-rail, atlas-multimaster, harbor-artwork; precedence: DECKSPEC.md.
 
 Schema 5 validation and CLI validate/dry-run expose `ok`, `summary`, `findings[]`
 at top level; `legacy_findings` keeps the prior envelope. Raw generation adds

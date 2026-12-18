@@ -361,6 +361,20 @@ func TestTakeawayRepetitiveAdvisory(t *testing.T) {
 		t.Errorf("half the slides carry a takeaway: %d notes, want none", n)
 	}
 
+	// The verdict of a comparison is one per exhibit by design: a deck of
+	// comparison slides with a takeaway each is not a repeated device.
+	verdict := func(kind SlideKind, title, takeaway string) SlideSpec {
+		return SlideSpec{Kind: kind, Body: map[string]any{"title": title, "takeaway": takeaway}}
+	}
+	if n, _ := count(
+		verdict(KindRiskHeatmap, "Supply risk is concentrated", "Two risks need an owner this quarter."),
+		verdict(KindOptionMatrix, "Vendor B scores highest", "It wins on cost and delivery."),
+		verdict(KindPillars, "Three levers drive the plan", "Each lever has a named owner."),
+		verdict(KindComparison, "Option two beats the status quo", "The switch pays back in a year."),
+	); n != 0 {
+		t.Errorf("comparison verdicts: %d notes, want none", n)
+	}
+
 	// A takeaway that repeats its title, at that slide.
 	n, d = count(
 		process("Scoping took two weeks", "Scoping took two weeks."),

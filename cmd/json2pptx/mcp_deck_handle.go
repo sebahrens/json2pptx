@@ -107,6 +107,10 @@ type deckHandleStore struct {
 	ttl     time.Duration
 	entries map[string]deckHandleEntry
 	now     func() time.Time
+	// noted is, per deck_id, the findings the author cannot act on that a call
+	// already reported (see noteRepeats). It is kept beside the handles, not in
+	// them: a handle is replaced on every store.
+	noted map[string]map[string]bool
 }
 
 type deckHandleEntry struct {

@@ -120,9 +120,8 @@ Break runs with a family that fits the content (card-grid →
 comparison-2col → stat-hero → matrix-2x2 → icon-row); a stat or quote only
 for one number or one stakeholder voice, never filler. A split exhibit
 titled `… (1/2)` / `… (2/2)` (or `(cont.)`) is one slide for every run check;
-keep parts adjacent (`continuation_interrupted`,
-`SEMANTIC_RHYTHM_CONTINUATION_SPLIT`). Appendix back matter is exempt from
-`break_run`, `DECK_MONOTONY` and `SEMANTIC_RHYTHM_MONOTONY`.
+keep parts adjacent (`continuation_interrupted`, `SEMANTIC_RHYTHM_CONTINUATION_SPLIT`). Appendix back matter is exempt from
+`break_run`, `DECK_MONOTONY`, `SEMANTIC_RHYTHM_MONOTONY` (remedy: change one slide's kind to another family).
 
 ### Accent monotony
 

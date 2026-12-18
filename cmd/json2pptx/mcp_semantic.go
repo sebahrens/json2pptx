@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -455,6 +456,13 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		return errRes, nil
 	}
 
+	// A note about the template's own drawing is reported once per deck_id
+	// (go-slide-creator-jbu6e).
+	warnings := eval.Warnings
+	if n := mc.quietRepeatedFindings(outcome.DeckID, &envelope); n > 0 {
+		warnings = append(slices.Clone(warnings), repeatedNotesWarning(n))
+	}
+
 	// Hand back a handle so the next call in the loop — a render, or a patched
 	// re-validate — does not have to re-upload the spec (go-slide-creator-voxp).
 	severities := make([]string, len(envelope.Findings))
@@ -465,7 +473,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		FindingEnvelope:    envelope,
 		DiagnosticsSummary: summarizeSeverities(severities, len(severities) > 0),
 		TemplateSource:     eval.TemplateSource,
-		Warnings:           eval.Warnings,
+		Warnings:           warnings,
 		Waivers:            eval.Waivers,
 		Layouts:            eval.Layouts,
 		TemplateResults:    templateResults,
@@ -2130,6 +2138,12 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 		res.Slides = outcome.RenderedState.refs()
 	}
 	res.Diagnostics = collapseDiagnostics(res.Diagnostics)
+	// A note about the template's own drawing is reported once per deck_id
+	// (go-slide-creator-jbu6e).
+	if kept, n := mc.quietRepeatedDiagnostics(res.DeckID, res.Diagnostics); n > 0 {
+		res.Diagnostics = kept
+		res.Warnings = append(slices.Clone(res.Warnings), repeatedNotesWarning(n))
+	}
 	if res.OK && !src.DryRun {
 		// Image tools resolve slide IDs against the bytes we published.
 		storeRenderedSlides(res.ContentHash, res.Slides)
