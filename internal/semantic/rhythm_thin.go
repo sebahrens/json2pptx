@@ -39,7 +39,7 @@ var thinNeverKinds = map[SlideKind]bool{
 // treatments. A chart, table or KPI strip is an exhibit, not a thin slide.
 var thinFamilies = map[VisualFamily]bool{
 	FamilyText: true, FamilyList: true, FamilyCards: true,
-	FamilyComparison: true, FamilyProcess: true, FamilyTimeline: true,
+	FamilyComparison: true, FamilyPillars: true, FamilyProcess: true, FamilyTimeline: true,
 }
 
 // bodyWords counts the words of a slide payload that read as body text.

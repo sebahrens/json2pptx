@@ -154,17 +154,10 @@ func TestCollapsedFindingCarriesEveryItemsBudget(t *testing.T) {
 	if len(budgets) != len(steps.Paths) || len(budgets) != 8 {
 		t.Fatalf("max_chars = %v for %d paths, want one budget per step", steps.Remediation.Primary.Params["max_chars"], len(steps.Paths))
 	}
-	// The patch rewrites each step to its own budget.
-	ops := patchOf(t, steps.NextToolCall)
-	if len(ops) != 8 {
-		t.Fatalf("patch = %v", ops)
-	}
-	for i, raw := range ops {
-		op := raw.(map[string]any)
-		wantPath := strings.Replace(steps.Paths[i], "/slides/1/", "/slides/s2/", 1)
-		if op["path"] != wantPath || !strings.Contains(op["value"].(string), fmt.Sprintf("at most %v characters", budgets[i])) {
-			t.Errorf("op %d = %v, want a rewrite of %s to %v characters", i, op, wantPath, budgets[i])
-		}
+	// Every step needs its own words, so no patch is offered: a rewrite is an
+	// <instruction>, not a value (go-slide-creator-smnyh). The budgets stay.
+	if steps.NextToolCall != nil {
+		t.Fatalf("a placeholder patch was offered: %+v", steps.NextToolCall)
 	}
 	// Beside the budget, only the pattern it belongs to (params.from).
 	for key := range steps.Remediation.Primary.Params {

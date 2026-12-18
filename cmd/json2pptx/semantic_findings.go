@@ -142,6 +142,9 @@ func (p *findingPolicy) applyWaivers(diags []semanticDiagnostic) {
 		if w == nil {
 			continue
 		}
+		if semantic.IsAdvisoryWaiver(w.Code) && diagnosticBlocks(diags[i]) {
+			continue // an advice waiver never lifts a block
+		}
 		w.Findings++
 		diags[i].Waived = w.Reason
 		setDiagnosticSeverity(&diags[i], diagnostics.SeverityInfo)
