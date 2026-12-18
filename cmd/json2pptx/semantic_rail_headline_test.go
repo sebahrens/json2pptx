@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -211,5 +212,25 @@ slides:
 				}
 			}
 		})
+	}
+}
+
+// A deck whose canvas page is a title rail rotates its drawn slides across the
+// template's pages; a long headline with a takeaway must not stay on the rail
+// because the rail's wider takeaway band beats the top-title page's budget
+// (go-slide-creator-f6sxh).
+func TestRailRotationMovesLongHeadlinesWithTakeawaysOffTheRail(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "examples", "semantic", "worked_concepts_operating_model.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := strings.Replace(string(raw), "template: midnight-blue", "template: studio-rail", 1)
+	mc := newTestMC(t, withDeckHandles())
+	res := renderDeckSpecCall(t, mc, map[string]any{"spec": spec})
+	for _, n := range []int{5, 6} { // the org chart and the RACI slide carry a takeaway and a long headline
+		rels := string(testutil.ReadZipEntry(t, res.PptxPath, "ppt/slides/_rels/slide"+strconv.Itoa(n)+".xml.rels"))
+		if strings.Contains(rels, "../slideLayouts/slideLayout13.xml") {
+			t.Errorf("slide %d stayed on the title rail: %s", n, rels)
+		}
 	}
 }

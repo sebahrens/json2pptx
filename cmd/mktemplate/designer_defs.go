@@ -230,7 +230,7 @@ func atlasMultimaster() dtDef {
 		ls := []lay{
 			{Name: prefix + "Content Wide Title", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.0)), Bodies: []rect{R(x0, 1.7, cw, 4.95)}},
 			{Name: prefix + "Content Tall Title", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.7)), Bodies: []rect{R(x0, 2.3, cw, 4.35)}},
-			{Name: prefix + "Content Short Title", Type: "obj", Title: p(R(x0, 0.35, titleW, 0.7)), TitleAnc: "ctr", TitleLst: titleLst("l", 2400, ""), Bodies: []rect{R(x0, 1.25, cw, 5.4)}},
+			{Name: prefix + "Content Short Title", Type: "obj", Title: p(R(x0, 0.35, titleW, 0.7)), TitleAnc: "ctr", Bodies: []rect{R(x0, 1.25, cw, 5.4)}},
 			{Name: prefix + "Content Narrow", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.0)), Bodies: []rect{R(x0, 1.7, 7.0, 4.95)}},
 			{Name: prefix + "Content Right Narrow", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.0)), Bodies: []rect{R(x0+cw-6.6, 1.7, 6.6, 4.95)}},
 			{Name: prefix + "Content Inset", Type: "obj", Title: p(R(x0+0.9, 0.4, titleW-1.8, 1.0)), Bodies: []rect{R(x0+0.9, 1.8, cw-1.8, 4.85)}},
@@ -279,6 +279,15 @@ func atlasMultimaster() dtDef {
 	d.Layouts = append(d.Layouts,
 		lay{Name: "Slate Section", Type: "secHead", Title: p(R(1.4, 2.4, 6.6, 2.2)), Num: p(R(8.2, 1.4, 4.4, 4.4)), NumClr: "accent1"},
 		lay{Name: "Slate Closing", Cover: true, Title: p(R(1.4, 2.3, 9.8, 1.9)), TitleAnc: "b", TitleLst: titleLst("l", 4400, ""), Sub: p(R(1.4, 4.4, 9.8, 1.0)), NoFoot: true})
+	// One title size across content layouts (the master's 30pt; the short-title
+	// strip no longer sets 24pt: that variation was not part of the design) and
+	// the size is the engine's decision, not each application's autofit.
+	for _, m := range []*mst{a, b, c, d} {
+		m.NoTitleFit = true
+		for i := range m.Layouts {
+			m.Layouts[i].NoTitleFit = true
+		}
+	}
 	return dtDef{Base: base, Masters: []*mst{a, b, c, d}}
 }
 
@@ -322,8 +331,8 @@ func harborArtwork() dtDef {
 		return art{Name: "Wave Arc", Prst: "blockArc", R: R(x, y, w, w), Fill: fill, Adj: `<a:gd name="adj1" fmla="val 10800000"/><a:gd name="adj2" fmla="val 0"/><a:gd name="adj3" fmla="val 9000"/>`}
 	}
 	brCorner := []art{
-		{Name: "Corner Tri", Prst: "rtTriangle", R: R(10.9, 4.9, 2.433, 2.6), Fill: "accent2", FlipH: true},
-		{Name: "Corner Tri Inner", Prst: "rtTriangle", R: R(11.7, 5.9, 1.633, 1.6), Fill: "accent4", FlipH: true},
+		{Name: "Corner Tri", Prst: "rtTriangle", R: R(11.6, 6.4, 1.733, 1.1), Fill: "accent2", FlipH: true},
+		{Name: "Corner Tri Inner", Prst: "rtTriangle", R: R(12.3, 6.8, 1.033, 0.7), Fill: "accent4", FlipH: true},
 	}
 	tlCorner := []art{{Name: "Top Left Tri", Prst: "rtTriangle", R: R(0, 0, 1.6, 1.6), Fill: "accent2", FlipH: true, FlipV: true}}
 	rightBand := []art{{Name: "Right Band", Prst: "rect", R: R(11.9, 0, 1.433, 7.5), Fill: "accent1"}, {Name: "Band Cap", Prst: "ellipse", R: R(11.9, 6.2, 1.433, 1.433), Fill: "accent2"}}
@@ -331,7 +340,7 @@ func harborArtwork() dtDef {
 	topEdge := []art{{Name: "Top Edge", Prst: "rect", R: R(0, 0, 13.333, 0.45), Fill: "accent1"}, {Name: "Top Edge Notch", Prst: "parallelogram", R: R(7.7, 0, 2.4, 0.45), Fill: "accent2"}}
 	waves := []art{wave(9.4, 5.2, 4.8, "accent1@80"), wave(10.4, 5.9, 3.2, "accent3@85")}
 	// wavesLow hugs the bottom-right corner below the body frames of the layouts that use it.
-	wavesLow := []art{wave(10.8, 6.4, 3.6, "accent1@80"), wave(11.6, 7.0, 2.6, "accent3@85")}
+	wavesLow := []art{wave(11.0, 6.6, 3.4, "accent1@80"), wave(11.8, 7.1, 2.4, "accent3@85")}
 	brandBlock := []art{{Name: "Brand Block", Prst: "rect", R: R(11.0, 0.35, 1.9, 0.5), Fill: "accent2"}}
 
 	cl := func(name, typ string, title rect, arts []art, bodies ...rect) lay {
@@ -342,31 +351,31 @@ func harborArtwork() dtDef {
 		{Name: "Title Slide", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 7.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"), Sub: p(R(0.9, 4.4, 6.5, 1.0)), NoFoot: true,
 			Art: append([]art{{Name: "Cover Band", Prst: "rect", R: R(9.6, 0, 3.733, 7.5), Fill: "accent1"}}, wave(7.6, 3.4, 6.4, "accent3@85"))},
 		{Name: "One Content", Type: "obj", Title: p(rect{}), Bodies: []rect{{}}},
-		{Name: "Two Content", Type: "twoObj", Title: p(rect{}), Bodies: []rect{R(0.8, 1.9, 5.3, 4.6), R(6.5, 1.9, 5.3, 4.6)}},
+		{Name: "Two Content", Type: "twoObj", Title: p(rect{}), Bodies: []rect{R(0.8, 1.9, 5.7, 4.6), R(6.8, 1.9, 5.7, 4.6)}},
 		{Name: "Section Divider", Type: "secHead", Title: p(R(0.9, 2.5, 7.4, 2.4)), Num: p(R(8.4, 1.2, 3.8, 5.0)), NumClr: "accent2", Art: leftStripe},
 		{Name: "Blank", Type: "blank", NoFoot: true},
 		{Name: "Blank + Title", Type: "titleOnly", Title: p(rect{})},
 		{Name: "Closing", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 7.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx2"), Sub: p(R(0.9, 4.4, 6.5, 1.0)), NoFoot: true,
 			Art: append([]art{{Name: "Cover Band", Prst: "rect", R: R(9.6, 0, 3.733, 7.5), Fill: "accent2"}}, wave(7.6, 3.4, 6.4, "accent3@85"))},
 
-		cl("Content Corner Bottom Right", "obj", std, brCorner, R(0.8, 1.9, 11.0, 4.6)),
-		cl("Content Corner Top Left", "obj", R(1.8, 0.5, 8.6, 1.1), tlCorner, R(0.8, 1.9, 11.0, 4.6)),
+		cl("Content Corner Bottom Right", "obj", std, brCorner, R(0.8, 1.9, 11.7, 4.6)),
+		cl("Content Corner Top Left", "obj", R(1.8, 0.5, 8.6, 1.1), tlCorner, R(0.8, 1.9, 11.7, 4.6)),
 		cl("Content Right Band", "obj", std, rightBand, R(0.8, 1.9, 10.8, 4.6)),
-		cl("Content Left Stripe", "obj", R(0.9, 0.5, 9.5, 1.1), leftStripe, R(0.9, 1.9, 10.9, 4.6)),
-		cl("Content Top Edge", "obj", R(0.8, 0.8, 9.6, 1.1), topEdge, R(0.8, 2.1, 11.0, 4.4)),
-		cl("Content Waves", "obj", std, wavesLow, R(0.8, 1.9, 11.0, 4.6)),
-		cl("Content Brand Overlap", "obj", R(0.8, 0.5, 9.9, 1.1), brandBlock, R(0.8, 1.9, 11.0, 4.6)),
+		cl("Content Left Stripe", "obj", R(0.9, 0.5, 9.5, 1.1), leftStripe, R(0.9, 1.9, 11.5, 4.6)),
+		cl("Content Top Edge", "obj", R(0.8, 0.8, 9.6, 1.1), topEdge, R(0.8, 2.1, 11.7, 4.4)),
+		cl("Content Waves", "obj", std, wavesLow, R(0.8, 1.9, 11.7, 4.6)),
+		cl("Content Brand Overlap", "obj", R(0.8, 0.5, 9.9, 1.1), brandBlock, R(0.8, 1.9, 11.7, 4.6)),
 		cl("Content Narrow Waves", "obj", std, waves, R(0.8, 1.9, 7.4, 4.6)),
-		cl("Content Low Title", "obj", R(0.8, 5.5, 9.6, 1.1), append(append([]art{}, brCorner...), art{Name: "Title Rule", Prst: "rect", R: R(0.8, 5.4, 4.0, 0.05), Fill: "accent2"}), R(0.8, 1.0, 11.0, 4.2)),
+		cl("Content Low Title", "obj", R(0.8, 5.5, 9.6, 1.1), append(append([]art{}, brCorner...), art{Name: "Title Rule", Prst: "rect", R: R(0.8, 5.4, 4.0, 0.05), Fill: "accent2"}), R(0.8, 1.0, 11.7, 4.2)),
 		cl("Two Content Right Band", "twoObj", std, rightBand, R(0.8, 1.9, 5.2, 4.6), R(6.3, 1.9, 5.2, 4.6)),
-		cl("Two Content Corner", "twoObj", std, brCorner, R(0.8, 1.9, 5.3, 4.6), R(6.4, 1.9, 5.4, 4.6)),
-		cl("Two Content Unequal", "twoObj", std, leftStripe, R(0.9, 1.9, 6.6, 4.6), R(7.8, 1.9, 4.0, 4.6)),
-		{Name: "Three Content Corner", Title: p(std), Art: brCorner, BodySz: 1400, Bodies: []rect{R(0.8, 1.9, 3.4, 4.6), R(4.5, 1.9, 3.4, 4.6), R(8.2, 1.9, 3.6, 4.6)}},
-		{Name: "Three Content Stripe", Title: p(R(0.9, 0.5, 9.5, 1.1)), Art: leftStripe, BodySz: 1400, Bodies: []rect{R(0.9, 1.9, 3.4, 4.6), R(4.6, 1.9, 3.4, 4.6), R(8.3, 1.9, 3.5, 4.6)}},
+		cl("Two Content Corner", "twoObj", std, brCorner, R(0.8, 1.9, 5.6, 4.6), R(6.7, 1.9, 5.8, 4.6)),
+		cl("Two Content Unequal", "twoObj", std, leftStripe, R(0.9, 1.9, 6.9, 4.6), R(8.1, 1.9, 4.3, 4.6)),
+		{Name: "Three Content Corner", Title: p(std), Art: brCorner, BodySz: 1400, Bodies: []rect{R(0.8, 1.9, 3.7, 4.6), R(4.8, 1.9, 3.7, 4.6), R(8.8, 1.9, 3.7, 4.6)}},
+		{Name: "Three Content Stripe", Title: p(R(0.9, 0.5, 9.5, 1.1)), Art: leftStripe, BodySz: 1400, Bodies: []rect{R(0.9, 1.9, 3.6, 4.6), R(4.85, 1.9, 3.6, 4.6), R(8.8, 1.9, 3.6, 4.6)}},
 		{Name: "Picture Right Corner", Title: p(std), Bodies: []rect{R(0.8, 1.9, 5.4, 4.6)}, Pics: []rect{R(6.6, 1.9, 6.2, 4.6)}},
-		{Name: "Picture Left Waves", Title: p(R(0.8, 0.5, 9.6, 1.1)), Art: wavesLow, Pics: []rect{R(0.8, 1.9, 5.2, 4.6)}, Bodies: []rect{R(6.4, 1.9, 5.4, 4.6)}},
+		{Name: "Picture Left Waves", Title: p(R(0.8, 0.5, 9.6, 1.1)), Art: wavesLow, Pics: []rect{R(0.8, 1.9, 5.2, 4.6)}, Bodies: []rect{R(6.4, 1.9, 6.1, 4.6)}},
 		{Name: "Picture Bleed", Title: p(R(0.8, 0.5, 6.0, 1.1)), Pics: []rect{R(7.4, 0, 5.933, 7.5)}, Bodies: []rect{R(0.8, 1.9, 6.0, 4.6)}, Art: []art{{Name: "Bleed Bar", Prst: "rect", R: R(7.0, 0, 0.4, 7.5), Fill: "accent2"}}},
-		{Name: "Picture Trio", Title: p(std), Art: topEdge, Pics: []rect{R(0.8, 2.1, 3.5, 3.0), R(4.6, 2.1, 3.5, 3.0), R(8.4, 2.1, 3.4, 3.0)}, Bodies: []rect{R(0.8, 5.3, 3.5, 1.3), R(4.6, 5.3, 3.5, 1.3), R(8.4, 5.3, 3.4, 1.3)}, BodySz: 1200},
+		{Name: "Picture Trio", Title: p(std), Art: topEdge, Pics: []rect{R(0.8, 2.1, 3.7, 3.0), R(4.8, 2.1, 3.7, 3.0), R(8.8, 2.1, 3.7, 3.0)}, Bodies: []rect{R(0.8, 5.3, 3.7, 1.3), R(4.8, 5.3, 3.7, 1.3), R(8.8, 5.3, 3.7, 1.3)}, BodySz: 1200},
 		{Name: "Title Only Corner", Type: "titleOnly", Title: p(std), Art: brCorner},
 		{Name: "Title Only Band", Type: "titleOnly", Title: p(R(0.8, 0.5, 9.9, 1.1)), Art: rightBand},
 		{Name: "Cover Picture", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.4, 6.2, 2.2)), TitleAnc: "b", TitleLst: titleLst("l", 3600, "tx2"), Sub: p(R(0.9, 4.8, 6.0, 1.0)), NoFoot: true,
@@ -376,9 +385,9 @@ func harborArtwork() dtDef {
 	b.Layouts = []lay{
 		{Name: "Deep Cover", Type: "title", Hide: true, Cover: true, Title: p(R(0.9, 2.2, 7.4, 2.0)), TitleAnc: "b", TitleLst: titleLst("l", 4000, "tx1"), Sub: p(R(0.9, 4.4, 6.5, 1.0)), NoFoot: true,
 			Art: append([]art{{Name: "Cover Band", Prst: "rect", R: R(9.6, 0, 3.733, 7.5), Fill: "accent1"}}, wave(7.6, 3.4, 6.4, "accent3@85"))},
-		cl("Deep Content", "obj", std, brCorner, R(0.8, 1.9, 11.0, 4.6)),
+		cl("Deep Content", "obj", std, brCorner, R(0.8, 1.9, 11.7, 4.6)),
 		cl("Deep Content Band", "obj", std, rightBand, R(0.8, 1.9, 10.8, 4.6)),
-		cl("Deep Two Content", "twoObj", std, wavesLow, R(0.8, 1.9, 5.3, 4.6), R(6.4, 1.9, 5.4, 4.6)),
+		cl("Deep Two Content", "twoObj", std, wavesLow, R(0.8, 1.9, 5.6, 4.6), R(6.7, 1.9, 5.8, 4.6)),
 		{Name: "Deep Section", Type: "secHead", Title: p(R(0.9, 2.5, 7.4, 2.4)), Num: p(R(8.4, 1.2, 3.8, 5.0)), NumClr: "accent4", Art: leftStripe},
 		{Name: "Deep Title Only", Type: "titleOnly", Title: p(std), Art: topEdge},
 		{Name: "Deep Blank", Type: "blank", NoFoot: true},
