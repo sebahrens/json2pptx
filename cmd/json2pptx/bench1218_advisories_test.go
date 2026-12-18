@@ -112,7 +112,8 @@ func TestThinSlidesAdvisoryIsWaivableOnTheCLI(t *testing.T) {
 		{"kind":"plain_list","title":"Why hiring is slow in practice","items":[{"lead":"Handoffs","support":"Six between request and offer"},{"lead":"Waits","support":"Approvals queue for days"},{"lead":"Offers","support":"Written by hand"}]},
 		{"kind":"next_steps","title":"Next steps","steps":[{"action":"Name owners","owner":"HR","date":"Jan"},{"action":"Pick the scorecard","owner":"Talent","date":"Feb"}]}]}`
 	}
-	thin := func(out string) (listed bool, env diagnostics.FindingEnvelope) {
+	thin := func(out string) (listed bool) {
+		var env diagnostics.FindingEnvelope
 		if err := json.Unmarshal([]byte(out), &env); err != nil {
 			t.Fatalf("not an envelope: %v\n%s", err, out)
 		}
@@ -121,15 +122,15 @@ func TestThinSlidesAdvisoryIsWaivableOnTheCLI(t *testing.T) {
 				listed = true
 			}
 		}
-		return listed, env
+		return listed
 	}
 	out, _ := runSemanticArgs(t, "validate", "--spec", writeSpec(t, "plain.json", spec("")))
-	if listed, _ := thin(out); !listed {
+	if !thin(out) {
 		t.Fatalf("the unwaived deck must raise SEMANTIC_RHYTHM_THIN_SLIDES: %s", out)
 	}
 	waived := spec(`,"waivers":[{"code":"SEMANTIC_RHYTHM_THIN_SLIDES","reason":"the brief wants one idea per slide"}]`)
 	out, _ = runSemanticArgs(t, "validate", "--spec", writeSpec(t, "waived.json", waived))
-	if listed, _ := thin(out); listed {
+	if thin(out) {
 		t.Errorf("a waived SEMANTIC_RHYTHM_THIN_SLIDES is still listed: %s", out)
 	}
 	if !strings.Contains(out, `"findings": 1`) {
