@@ -623,6 +623,12 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 		for _, d := range run.EarlyDiagnostics {
 			eval.Diagnostics = append(eval.Diagnostics, semanticDiagFromCompile(d))
 		}
+		// The deck-level storyline findings read only the compiled slides, so
+		// they are measured without a template: a patch that fixes the template
+		// must not be charged with them when they surface on the next call
+		// (go-slide-creator-k6g7p).
+		story := collectStorylineFindings(authoredView(input))
+		eval.Diagnostics = mergeStaticDiagnostics(eval.Diagnostics, finishFitDiagnostics(compileResult.SourceMap, compileResult.IR, story))
 		return eval
 	}
 	eval.Diagnostics = run.Result.Diagnostics
