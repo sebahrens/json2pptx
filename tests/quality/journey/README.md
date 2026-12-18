@@ -41,6 +41,8 @@ A first-time agent's path through json2pptx (first contact, plan, author, valida
 
 ## Running an agent journey
 
+Persona briefs name no machine-local template: `{{TEMPLATE}}` is the template of the run and `{{OTHER_TEMPLATE}}` the second one a persona renders on. `paired.py` fills both (`metrics.fill_persona`); on a hand-run journey fill them yourself with a shipped template, e.g. `midnight-blue` and `warm-coral`.
+
 Needs Python 3, LibreOffice (`soffice`) and `pdftoppm` for thumbnails. No model API is called by the harness; the agent is whoever drives it.
 
 ```bash

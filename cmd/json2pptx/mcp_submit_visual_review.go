@@ -9,6 +9,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -140,7 +141,7 @@ After inspecting every image, submit the thumbnail response's review_ref and app
 
 Verified approval gives visually_reviewed_current_revision. Deterministic blockers give reviewed_deterministic_blockers. Dry-run previews report preview_only and publishable=false; save the deck and review any new artifact hash before delivery.`),
 		mcp.WithRawOutputSchema(withErrorEnvelope(outputSchemaSubmitVisualReview)),
-		mcp.WithString("pptx_path", mcp.Required(), mcp.Description("Path to the reviewed PPTX file.")),
+		mcp.WithString("pptx_path", mcp.Description("Path to the reviewed PPTX file; may be omitted when review_ref is sent.")),
 		mcp.WithString("pptx_revision", mcp.Description("PPTX sha256; default: the file's.")),
 		mcp.WithString("review_ref", mcp.Description("Short reference from next_tool_call after this session received the complete deck. Binds the review to the inspected PPTX revision.")),
 		mcp.WithArray("slides",
@@ -234,8 +235,14 @@ func checkReviewFinding(slide, idx int, f visualqa.Finding) error {
 	}
 	if !visualqa.ValidCategory(f.Category) {
 		allowed := vocabularyNames(visualqa.CategoryVocabulary())
-		return rejectReview(fmt.Sprintf("slides[%d].findings[%d].category", slide, idx), map[string]any{"allowed": allowed},
-			"slides[%d].findings[%d].category %q is not a category; use one of %s", slide, idx, f.Category, strings.Join(allowed, ", "))
+		details := map[string]any{"allowed": allowed}
+		hint := ""
+		if sug := suggestArgName(f.Category, allowed); sug != "" {
+			details["did_you_mean"] = sug
+			hint = fmt.Sprintf("; did you mean %q", sug)
+		}
+		return rejectReview(fmt.Sprintf("slides[%d].findings[%d].category", slide, idx), details,
+			"slides[%d].findings[%d].category %q is not a category%s; use one of %s", slide, idx, f.Category, hint, strings.Join(allowed, ", "))
 	}
 	return nil
 }
@@ -716,6 +723,10 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	const tool = "submit_visual_review"
 	path := request.GetString("pptx_path", "")
 	if path == "" {
+		// A review_ref names the PPTX it was issued for.
+		path = reviewRefPath(request.GetString("review_ref", ""))
+	}
+	if path == "" {
 		return argRequired(request, tool, "pptx_path", "string", "/tmp/out/deck.pptx", nil), nil
 	}
 	if err := api.ValidatePptxPath(path); err != nil {
@@ -761,6 +772,9 @@ func handleSubmitVisualReview(ctx context.Context, request mcp.CallToolRequest) 
 	rawSlides, ok := request.GetArguments()["slides"]
 	if !ok || rawSlides == nil {
 		return argRequired(request, tool, "slides", "array", nil, correctedReviewCall(normalized, path)), nil
+	}
+	if rej := unknownReviewKeys(rawSlides); rej != nil {
+		return rejectedReview(rej, nil, normalized, path), nil
 	}
 	encoded, err := json.Marshal(aliasReviewSlideIndex(rawSlides))
 	if err != nil {
@@ -821,6 +835,75 @@ func visualReviewRejectionResult(r *visualReviewRejection, corrected *patterns.T
 		Details:      r.Details,
 		NextToolCall: corrected,
 	}})
+}
+
+// reviewSlideKeys and reviewFindingKeys are the keys a slides[] entry and a
+// finding take: the input schema's properties. An unknown key used to be
+// dropped by the decode, so a finding sent with note instead of description
+// was stored without text and the approval stood (go-slide-creator-4u59p).
+var (
+	reviewSlideKeys   = []string{"index", "verdict", "image_path", "image_sha256", "role", "findings"}
+	reviewFindingKeys = []string{"severity", "category", "description", "location"}
+)
+
+// reviewKeyAliases maps a word an agent reaches for to the review key it means.
+var reviewKeyAliases = map[string]string{
+	"note": "description", "notes": "description", "text": "description", "message": "description",
+	"issue": "description", "detail": "description", "details": "description", "comment": "description",
+	"summary": "description", "type": "category", "kind": "category", "class": "category",
+	"priority": "severity", "level": "severity", "where": "location", "area": "location", "region": "location",
+	"status": "verdict", "result": "verdict", "decision": "verdict", "image": "image_path", "png": "image_path",
+	"path": "image_path", "file": "image_path", "hash": "image_sha256", "content_hash": "image_sha256",
+	"sha256": "image_sha256", "issues": "findings", "defects": "findings", "problems": "findings",
+}
+
+// unknownReviewKeys rejects a key that slides[] entries or their findings do
+// not take, naming the key it most likely meant and the accepted ones.
+func unknownReviewKeys(raw any) *visualReviewRejection {
+	items, _ := raw.([]any)
+	check := func(path string, m map[string]any, accepted []string) *visualReviewRejection {
+		keys := make([]string, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			if slices.Contains(accepted, k) || k == "slide_index" {
+				continue
+			}
+			sug := reviewKeyAliases[k]
+			if sug == "" || !slices.Contains(accepted, sug) {
+				sug = suggestArgName(k, accepted)
+			}
+			msg := fmt.Sprintf("%s.%s is not a field of this entry and would be dropped. Accepted: %s", path, k, strings.Join(accepted, ", "))
+			details := map[string]any{"allowed": accepted}
+			if sug != "" {
+				msg = fmt.Sprintf("%s.%s is not a field of this entry and would be dropped; did you mean %q? Accepted: %s", path, k, sug, strings.Join(accepted, ", "))
+				details["did_you_mean"] = sug
+			}
+			return &visualReviewRejection{Path: path + "." + k, Message: msg, Details: details}
+		}
+		return nil
+	}
+	for i, it := range items {
+		m, ok := it.(map[string]any)
+		if !ok {
+			continue
+		}
+		slide := fmt.Sprintf("slides[%d]", i)
+		if rej := check(slide, m, reviewSlideKeys); rej != nil {
+			return rej
+		}
+		findings, _ := m["findings"].([]any)
+		for j, fi := range findings {
+			if fm, ok := fi.(map[string]any); ok {
+				if rej := check(fmt.Sprintf("%s.findings[%d]", slide, j), fm, reviewFindingKeys); rej != nil {
+					return rej
+				}
+			}
+		}
+	}
+	return nil
 }
 
 // aliasReviewSlideIndex accepts slide_index as the name of a slides[] entry's

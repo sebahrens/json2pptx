@@ -182,7 +182,7 @@ func chromeSchema() map[string]any {
 			"confidentiality": map[string]any{"type": "string", "description": "Classification stamp, e.g. \"Strictly confidential\"."},
 			"client_name":     map[string]any{"type": "string", "description": "Client or company name."},
 			"project_code":    map[string]any{"type": "string", "description": "Project identifier (e.g. \"Aurora\"); rendered as \"Project <code>\" in the footer unless it already starts with \"Project\"."},
-			"footer_date":     map[string]any{"type": "string", "description": "Date shown in the footer; defaults to meta.date."},
+			"footer_date":     map[string]any{"type": []any{"string", "boolean"}, "description": "Date shown in the footer; defaults to meta.date. false shows no date."},
 			"section_crumb":   map[string]any{"type": "boolean", "description": "Show the running section title in the footer: structure.sections, or the preceding section slide on a flat deck."},
 			"tracker":         map[string]any{"type": "boolean", "description": "Set the current section name above each content slide's title (9pt accent caps). Needs sections: structure.sections or section slides."},
 			"page_numbers": map[string]any{

@@ -2234,7 +2234,7 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 	var rangeErr *render.IndexRangeError
 	if errors.As(err, &rangeErr) {
 		return argInvalidValue("render_deck_thumbnails", diagnostics.CodeInvalidParameter, "slide_indices",
-			rangeErr.Error(), "array", []int{0}, nil), nil
+			slideIndicesRangeMessage(rangeErr), "array", slideIndicesRangeExample(rangeErr), nil), nil
 	}
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
@@ -2254,6 +2254,32 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 		return deckThumbnailsMCPResult(ctx, request, deckResult, filepath.Join(mc.outputDir, "thumbnails", thumbnailDirName(pptxPath))), nil
 	}
 	return deckThumbnailsMCPResult(ctx, request, deckResult), nil
+}
+
+// slideIndicesRangeMessage says slide_indices is 0-based and, for an index one
+// past the end (a 1-based slide_number sent as an index), names the index that
+// slide really has (go-slide-creator-39384).
+func slideIndicesRangeMessage(e *render.IndexRangeError) string {
+	msg := e.Error() + "; slide_indices is 0-based (the first slide is 0), unlike a finding's slide_number, which is 1-based"
+	if fixed := slideIndicesRangeExample(e); len(fixed) > 0 {
+		msg += fmt.Sprintf(". If you meant slide_number %v, send slide_indices %v", e.Indices, fixed)
+	}
+	return msg
+}
+
+// slideIndicesRangeExample reads each out-of-range index as a 1-based number
+// and returns the 0-based indices that are in range, else the first slide.
+func slideIndicesRangeExample(e *render.IndexRangeError) []int {
+	var fixed []int
+	for _, i := range e.Indices {
+		if i >= 1 && i <= e.SlideCount {
+			fixed = append(fixed, i-1)
+		}
+	}
+	if len(fixed) != len(e.Indices) {
+		return []int{0}
+	}
+	return fixed
 }
 
 // iconSetName is one (set, icon) pair in a flattened list_icons page.

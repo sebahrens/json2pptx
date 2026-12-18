@@ -265,9 +265,16 @@ def stage_inputs(rundir, manifest, cell):
     return staged
 
 
-def prompt_for(cell, repo, sock, rundir, binary, model, sources=()):
+def other_template(template, templates):
+    """The template a persona renders its second pass on: the next of the manifest's templates after the cell's."""
+    pool = [t for t in templates if t != template] or ["midnight-blue"]
+    return pool[(list(templates).index(template) if template in templates else 0) % len(pool)]
+
+
+def prompt_for(cell, repo, sock, rundir, binary, model, sources=(), templates=()):
     brief = open(os.path.join(HERE, "BRIEF.md")).read()
-    persona = open(M.find_persona(cell["persona"])).read()
+    persona = M.fill_persona(open(M.find_persona(cell["persona"])).read(), cell["template"],
+                             other_template(cell["template"], templates))
     pack = ("Source pack %s: besides the brief, read these files in full before authoring; they are source material, so "
             "the brief's no-invention rule covers them too: %s." % (cell["pack"], ", ".join(sources))
             if sources else "Source pack %s: the brief above is the only source." % cell["pack"])
@@ -345,10 +352,12 @@ def _run_agent(cell, binary, args, rundir, repo):
             if os.path.exists(sock):
                 break
             time.sleep(0.1)
-    sources = stage_inputs(rundir, load_manifest(getattr(args, "manifest", None)), cell)
+    manifest = load_manifest(getattr(args, "manifest", None))
+    sources = stage_inputs(rundir, manifest, cell)
     pf = os.path.join(rundir, "prompt.md")
     with open(pf, "w") as f:
-        f.write(prompt_for(cell, repo, sock, rundir, binary, args.model, sources))
+        f.write(prompt_for(cell, repo, sock, rundir, binary, args.model, sources,
+                              manifest.get("templates", ())))
     cmd = args.agent_cmd.format(prompt_file=pf, J=rundir, BIN=binary, REPO=repo, template=cell["template"],
                                 model=args.model, sock=sock, templates_dir=args.templates_dir)
     try:

@@ -177,6 +177,9 @@ type ChromeSpec struct {
 	ProjectCode string `json:"project_code,omitempty" yaml:"project_code,omitempty"`
 	// FooterDate is the date string shown in the footer; defaults to meta.date.
 	FooterDate string `json:"footer_date,omitempty" yaml:"footer_date,omitempty"`
+	// FooterDateOff records `footer_date: false`: the footer shows no date,
+	// not even meta.date. Set by the decoder (chrome_footer_date.go).
+	FooterDateOff bool `json:"-" yaml:"-"`
 	// PageNumbers controls slide numbering.
 	PageNumbers *PageNumbersSpec `json:"page_numbers,omitempty" yaml:"page_numbers,omitempty"`
 	// SectionCrumb shows the running section title in the footer.

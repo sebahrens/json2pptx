@@ -4,7 +4,7 @@ A deck with no figures in it. The other personas' briefs are built on numbers (l
 
 You are a manager's AI assistant. The brief:
 
-> Turn the memo at `$REPO/tests/quality/journey/fixtures/numberless-root-cause.md` (the one repository file you may read) into the Operations Committee deck on `p-style` (when `$REPO/templates/p-style.pptx` exists, otherwise `midnight-blue`). It should look like something our best consultant would hand in: I will present it as is. You decide the number of slides and what goes on each. Do not invent facts or figures that are not in the memo.
+> Turn the memo at `$REPO/tests/quality/journey/fixtures/numberless-root-cause.md` (the one repository file you may read) into the Operations Committee deck on `{{TEMPLATE}}`. It should look like something our best consultant would hand in: I will present it as is. You decide the number of slides and what goes on each. Do not invent facts or figures that are not in the memo.
 
 Nothing in this brief names a layout. Whether you draw the model or write it down is the thing being measured.
 

@@ -109,6 +109,43 @@ func TestLayoutPageReportsWhatItWouldDrop(t *testing.T) {
 	}
 }
 
+// A guessed slot or field on layout_page drops its content but the page is
+// drawn: the finding is a warning on a successful result, not an error that
+// reads as a failed render (go-slide-creator-8lvt3).
+func TestLayoutPageDroppedGuessIsAWarning(t *testing.T) {
+	fx := bigtemplate.MustBuild(t, bigtemplate.DefaultOptions())
+	slide := layoutPageSlide("Picture Left", map[string]any{"bodyy": "x", "body": "kept text of the page"})
+	slide.Body["content"] = "a guessed field"
+	spec := &semantic.DeckSpec{Meta: semantic.DeckMeta{Title: "Deck"}, Slides: []semantic.SlideSpec{slide}}
+	input, cr, err := semantic.Compile(spec, semantic.CompileOptions{Strict: semantic.StrictnessOff})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindSemanticKindLayouts(input, cr, RenderOptions{OutputDir: t.TempDir(), ResolvedTemplatePath: fx.WriteFile(t, "big.pptx"), StrictFit: "off"})
+	for _, d := range cr.Diagnostics {
+		if d.Severity == "error" {
+			t.Errorf("a dropped guess on layout_page is a blocking error: %+v", d)
+		}
+	}
+	unknown := 0
+	for _, d := range semantic.Validate(spec, semantic.StrictnessWarn) {
+		if d.Code == "SEMANTIC_UNKNOWN_FIELD" {
+			unknown++
+			if d.Severity != "warning" {
+				t.Errorf("%s is %s, want warning: %s", d.Path, d.Severity, d.Message)
+			}
+		}
+	}
+	if unknown == 0 {
+		t.Error("the dropped field is not reported at all")
+	}
+	for _, d := range cr.Diagnostics {
+		if d.Code == "SEMANTIC_UNKNOWN_FIELD" && d.Severity != "warning" {
+			t.Errorf("%s is %s, want warning: %s", d.Path, d.Severity, d.Message)
+		}
+	}
+}
+
 // Title and section layouts take the title treatment of the layout's own type.
 func TestLayoutPageTakesTheSlideTypeOfItsLayout(t *testing.T) {
 	fx := bigtemplate.MustBuild(t, bigtemplate.DefaultOptions())

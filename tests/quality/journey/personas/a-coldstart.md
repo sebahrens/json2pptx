@@ -7,9 +7,9 @@ You have never used json2pptx. A user hands you this brief:
 ## Do
 
 1. Start the bridge with the default tool profile (no `--tools`). Read `log/initialize.json` and `tools/list`, then follow what the product tells you to do first.
-2. Plan, author, validate, repair and render the deck on the template `midnight-blue`.
+2. Plan, author, validate, repair and render the deck on the template `{{TEMPLATE}}`.
 3. Render every slide (`render_deck_thumbnails`), look at every image, repair what looks wrong, and finish the product's completion protocol.
-4. Deliver the same deck on a second template (`p-style` when `$REPO/templates/p-style.pptx` exists, otherwise `warm-coral`), keeping the first deck as it is. Look at every slide again.
+4. Deliver the same deck on a second template (`{{OTHER_TEMPLATE}}`), keeping the first deck as it is. Look at every slide again.
 
 ## Measure
 

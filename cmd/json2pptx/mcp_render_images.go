@@ -115,6 +115,10 @@ type renderedDeckThumbnailsResponse struct {
 	// NextToolCall fetches missing thumbnails or prepares a review of this PPTX
 	// revision after every slide is available to the caller.
 	NextToolCall *patterns.ToolCallSuggestion `json:"next_tool_call,omitempty"`
+	// ReviewTemplate is the fill-in shape of a submit_visual_review slides[]
+	// entry with the allowed verdicts, severities and categories, present once
+	// every slide of the revision has been delivered (go-slide-creator-4u59p).
+	ReviewTemplate *reviewTemplate `json:"review_template,omitempty"`
 	// LargerRender is the call that renders one slide larger, offered when
 	// the image blocks are below the delivery width: at the default density a
 	// slide is 667px wide and 12pt body text cannot be judged

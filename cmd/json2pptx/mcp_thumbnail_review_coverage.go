@@ -6,12 +6,14 @@ import (
 	"encoding/base64"
 	"fmt"
 	"maps"
+	"slices"
 	"sync"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/visualqa"
 )
 
 // Coverage tracks individual images delivered to one caller for one revision.
@@ -114,9 +116,66 @@ func thumbnailReviewRef(ctx context.Context, path, hash string) string {
 	return base64.RawURLEncoding.EncodeToString(digest[:12])
 }
 
+// reviewRefPaths remembers which PPTX a review_ref was issued for, so a
+// submit_visual_review that sends only review_ref and approve_all needs no
+// pptx_path (an agent that sent exactly that was told pptx_path is required;
+// go-slide-creator-4u59p). The ref already binds session, path and revision.
+var reviewRefPaths = struct {
+	mu    sync.Mutex
+	paths map[string]string
+	order []string
+}{paths: map[string]string{}}
+
+func rememberReviewRef(ref, path string) {
+	r := &reviewRefPaths
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.paths[ref]; !ok {
+		if len(r.order) >= 4*maxShownImageArtifacts {
+			delete(r.paths, r.order[0])
+			r.order = r.order[1:]
+		}
+		r.order = append(r.order, ref)
+	}
+	r.paths[ref] = path
+}
+
+func reviewRefPath(ref string) string {
+	r := &reviewRefPaths
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.paths[ref]
+}
+
+// reviewTemplate is what an agent fills in to report an exception on one
+// slide: the entry shape and every allowed value, so none is learned by a
+// rejected call.
+type reviewTemplate struct {
+	Note       string   `json:"note"`
+	Slide      any      `json:"slide"`
+	Verdicts   []string `json:"verdicts"`
+	Severities []string `json:"severities"`
+	Categories []string `json:"categories"`
+}
+
+func reviewTemplateFor(slideCount int) *reviewTemplate {
+	last := max(slideCount-1, 0)
+	return &reviewTemplate{
+		Note: fmt.Sprintf("Add one slides[] entry per slide that needs a verdict other than approved (index is 0-based, 0..%d; the image is filled in from the thumbnails you received); approve_all approves the rest. A finding takes exactly these keys; any other key is rejected.", last),
+		Slide: map[string]any{"index": 0, "verdict": "changes_requested", "findings": []any{map[string]any{
+			"severity": "P2", "category": "layout_balance", "description": "<what is wrong>", "location": "<where on the slide>"}}},
+		Verdicts:   slices.Clone(visualReviewVerdicts),
+		Severities: vocabularyNames(visualqa.SeverityVocabulary()),
+		Categories: vocabularyNames(visualqa.CategoryVocabulary()),
+	}
+}
+
 func setThumbnailReviewNextCall(ctx context.Context, request mcp.CallToolRequest, resp *renderedDeckThumbnailsResponse, path, hash string, missing []int) {
 	if len(missing) == 0 {
 		resp.Remaining = nil
+		ref := thumbnailReviewRef(ctx, path, hash)
+		rememberReviewRef(ref, path)
+		resp.ReviewTemplate = reviewTemplateFor(resp.SlideCount)
 		resp.PageNote = "Inspect every slide of this revision before submitting. Use next_tool_call only if you approve all slides. To report exceptions, add slides with index, verdict (approved, changes_requested, or inconclusive), and optional findings with severity, category, description and location. approve_all covers only omitted slides."
 		resp.NextToolCall = &patterns.ToolCallSuggestion{Tool: "submit_visual_review", ArgsTemplate: map[string]any{
 			"pptx_path": path, "review_ref": thumbnailReviewRef(ctx, path, hash), "approve_all": true,

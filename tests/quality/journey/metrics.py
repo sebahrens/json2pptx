@@ -76,6 +76,15 @@ def find_persona(arg):
     sys.exit("persona not found: %s" % arg)
 
 
+def fill_persona(text, template, other_template=None):
+    """Fill the persona brief's template placeholders: {{TEMPLATE}} is the run's template, {{OTHER_TEMPLATE}} the
+    second one a persona renders on (a brief names no machine-local template; the harness supplies both)."""
+    text = text.replace("{{TEMPLATE}}", template)
+    if other_template:
+        text = text.replace("{{OTHER_TEMPLATE}}", other_template)
+    return text
+
+
 def load_exhibits(persona_path):
     """The first fenced json block under a heading that contains 'Exhibits'."""
     text = open(persona_path).read()

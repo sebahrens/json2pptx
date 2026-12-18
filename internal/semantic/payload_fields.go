@@ -892,6 +892,16 @@ func (s *semDiags) unknownSlideField(path string, kind SlideKind, key string, kn
 		return
 	}
 	s.unknownField(path+"."+key, key, known, fmt.Sprintf("%s slide", kind))
+	if kind == KindLayoutPage {
+		// The slide renders without the guessed key. An error here made the
+		// whole render look failed although the deck was drawn, so the author
+		// could not tell what was lost (go-slide-creator-8lvt3): a warning on a
+		// successful result says it, and says where the content belongs.
+		d := &s.out[len(s.out)-1]
+		d.Severity = diagnostics.SeverityWarning
+		d.Message += "; the slide was drawn without it. layout_page fills a layout's boxes by name under slots, e.g. slots: {<box name>: \"text\"} (list_slide_kinds with template lists the box names)"
+		return
+	}
 	if inFamily(strings.ToLower(key), layoutKeyFamily) {
 		// Name where the candidates are (go-slide-creator-wqy69).
 		d := &s.out[len(s.out)-1]

@@ -323,7 +323,7 @@ func compileChrome(ir *DeckIR) *deckinput.ChromeInput {
 		Confidentiality: c.Confidentiality,
 		ClientName:      c.ClientName,
 		ProjectCode:     c.ProjectCode,
-		FooterDate:      firstNonEmptyStr(c.FooterDate, ir.Date),
+		FooterDate:      chromeFooterDate(c, ir.Date),
 		SectionCrumb:    c.SectionCrumb,
 		Tracker:         c.Tracker,
 	}
@@ -341,6 +341,15 @@ func compileChrome(ir *DeckIR) *deckinput.ChromeInput {
 // numbers (the default skip list leaves the title and closing slides
 // unnumbered), the footer date from meta.date, and the section tracker when the
 // deck has section dividers — authored section kinds or structure.sections.
+// chromeFooterDate is the footer date: the block's own, else meta.date, and
+// nothing when the block says footer_date: false.
+func chromeFooterDate(c *ChromeSpec, metaDate string) string {
+	if c.FooterDateOff {
+		return ""
+	}
+	return firstNonEmptyStr(c.FooterDate, metaDate)
+}
+
 func defaultChrome(ir *DeckIR) *deckinput.ChromeInput {
 	on := true
 	out := &deckinput.ChromeInput{FooterDate: ir.Date, PageNumbers: &deckinput.PageNumbersInput{Enabled: &on}}
