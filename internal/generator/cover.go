@@ -541,7 +541,16 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 	}
 	if b := plan.byline; b != nil {
 		if !b.sectionLine {
-			b.rect = ctx.bylineClearOfArtwork(b.rect, ctx.slideContentMap[slideNum].LayoutID)
+			layoutID := ctx.slideContentMap[slideNum].LayoutID
+			narrowed := ctx.bylineClearOfArtwork(b.rect, layoutID)
+			if narrowed.CX < b.rect.CX {
+				// A narrower line may wrap onto more lines: the box grows with them.
+				font := ctx.themeForLayout(layoutID).bodyFont
+				if m, err := textfit.MeasureRun(b.text, font, float64(b.sizeHPt)/100, narrowed.CX-b.insetL-b.insetR, 0); err == nil && m.Lines > 1 {
+					narrowed.CY = max(narrowed.CY, int64(m.Lines)*int64(b.sizeHPt)*127*12/10+2*45720)
+				}
+			}
+			b.rect = narrowed
 		}
 		color := pptx.SchemeFill("tx1")
 		if b.colorHex != "" {
@@ -573,6 +582,7 @@ func (ctx *singlePassContext) insertCoverFurniture(slideNum int, slideData []byt
 // clearing it leaves a usable line.
 func (ctx *singlePassContext) bylineClearOfArtwork(r pptx.RectEmu, layoutID string) pptx.RectEmu {
 	minW := ctx.slideWidth / 5
+	r = ctx.rectClearOfInk(r, layoutID)
 	for _, a := range withoutFooterRules(ctx.footerObstaclesForLayout(layoutID)) {
 		a.box = uprightBox(a.box)
 		if a.kind == footerArtFill && a.box.Extent.CX*a.box.Extent.CY*3 > ctx.slideWidth*ctx.slideHeight {

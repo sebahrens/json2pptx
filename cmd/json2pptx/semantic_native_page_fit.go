@@ -173,6 +173,12 @@ func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.La
 	canvas := canvasLayoutOf(sl, analysis)
 	profile := chromeProfileOf(analysis)
 	landed, base := drawnTitlePlaceholder(profile, lm), drawnTitlePlaceholder(profile, canvas)
+	// A page with no title box of its own renders a titled slide without its
+	// title (an intro page); the canvas has one, so the page is no host
+	// (go-slide-creator-kq5rs).
+	if landed == nil && base != nil {
+		return false
+	}
 	if landed == nil || base == nil {
 		return true
 	}
