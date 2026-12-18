@@ -74,7 +74,20 @@ func (n *nextSteps) expandZones(ctx ExpandContext, vals *NextStepsValues, ovr *N
 	tableOvr.Zones, tableOvr.Lead = "", ""
 
 	leftCtx, rightCtx := zoneContext(ctx, leftW, areaH), zoneContext(ctx, rightW, areaH)
-	if !zoneFits(layoutNextSteps(leftCtx, decisions, &cardOvr), areaH) || !zoneFits(layoutNextSteps(rightCtx, actions, &tableOvr), areaH) {
+	tableLay := layoutNextSteps(rightCtx, actions, &tableOvr)
+	if !zoneFits(tableLay, areaH) {
+		return nil, false
+	}
+	// The two zones are siblings read together, so the decisions are set from
+	// the table's scale: never more than nextStepsMaxSiblingRatio over its
+	// action text (go-slide-creator-qx832).
+	for _, step := range []float64{nextStepsZoneCardMaxPt, 20, scaleLeadPt, scaleSubheadPt} {
+		if step <= tableLay.actionSize*nextStepsMaxSiblingRatio {
+			cardOvr.zoneCardMaxPt = math.Min(cardOvr.zoneCardMaxPt, step)
+			break
+		}
+	}
+	if !zoneFits(layoutNextSteps(leftCtx, decisions, &cardOvr), areaH) {
 		return nil, false
 	}
 	var tableCellOvr map[int]any
