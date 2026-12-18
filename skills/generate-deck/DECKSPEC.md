@@ -38,8 +38,8 @@ bound > archetype default. `template_path` + `base_dir` work on every tool. A `t
 
 `meta.chrome.sticker` (≤20 chars) or slide `sticker`: a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter. `variant: dark` (title/section/closing) takes the template's dark layout; none: kept, warned.
-`meta.chrome` sets confidentiality, client/project labels, date, page
-numbers, section crumbs; page numbers, `meta.date` and, with sections,
+`meta.chrome` sets confidentiality, client/project labels, date
+(`footer_date:false`: none), page numbers, section crumbs; page numbers, `meta.date` and, with sections,
 the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before an ellipsis: `CHROME_TRUNCATED`. No footer placeholders: the date gets its own box.
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent

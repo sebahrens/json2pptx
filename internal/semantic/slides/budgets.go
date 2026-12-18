@@ -29,6 +29,10 @@ type Budget struct {
 // caption wraps in its card and the row grows, up to this many characters.
 const kpiLabelMax = patterns.KPILabelMax
 
+// chartInsightTitleMax is the chart_insight insights_title limit: the label
+// above the insight bullets (the chart-insights-split pattern's own maxLength).
+const chartInsightTitleMax = 40
+
 // Pillar text budgets: the strategy house's, which hold on every visual (the
 // panels hold more: 80, 8 items, 200).
 const (
@@ -59,6 +63,7 @@ var kindBudgets = map[string][]Budget{
 	},
 	"chart_insight": {
 		{Field: "insights", MinItems: 1, MaxItems: ChartInsightMaxInsights},
+		{Field: "insights_title", MaxChars: chartInsightTitleMax, Note: "the label above the insight bullets"},
 	},
 	"option_matrix": {
 		{Field: "criteria", MinItems: optionMatrixMinCriteria, MaxItems: optionMatrixMaxCriteria},
@@ -149,10 +154,10 @@ var kindBudgets = map[string][]Budget{
 	},
 	"roadmap": {
 		{Field: "phases", MinItems: roadmapMinPhases, MaxItems: roadmapMaxPhases},
-		{Field: "phases[].name", MaxChars: patterns.PhaseRoadmapNameMax},
-		{Field: "phases[].date_label", MaxChars: patterns.PhaseRoadmapDateLabelMax},
-		{Field: "phases[].description", MaxChars: patterns.PhaseRoadmapDescriptionMax, Note: "together with the phase's items, which render as bullets under it"},
-		{Field: "phases[].milestone", MaxChars: patterns.PhaseRoadmapMilestoneMax},
+		{Field: "phases[].name", MaxChars: patterns.PhaseRoadmapNameMax, Note: "31 with 6 phases"},
+		{Field: "phases[].date_label", MaxChars: patterns.PhaseRoadmapDateLabelMax, Note: "30 with 3 phases, 28 with 4, 21 with 5, 16 with 6"},
+		{Field: "phases[].description", MaxChars: patterns.PhaseRoadmapDescriptionMax, Note: "together with the phase's items, which render as bullets under it; 142 with 5 phases, 107 with 6"},
+		{Field: "phases[].milestone", MaxChars: patterns.PhaseRoadmapMilestoneMax, Note: "40 with 3 phases, 30 with 4, 21 with 5, 16 with 6 (BODY_TOO_LONG quotes the limit of the phase count); 60 holds only with 2 phases"},
 		{Field: "parallel_tracks", MaxItems: patterns.PhaseRoadmapMaxTracks},
 		{Field: "parallel_tracks[]", MaxChars: patterns.PhaseRoadmapTrackMax},
 		{Field: "parallel_label", MaxChars: patterns.PhaseRoadmapLabelMax},

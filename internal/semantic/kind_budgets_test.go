@@ -5,7 +5,67 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/semantic/slides"
 )
+
+// TestKindBriefStatesEverySchemaLimit holds the list_slide_kinds brief to the
+// closed schema validate checks: every maxLength, minItems and maxItems in a
+// kind's item schema appears in its budgets under the same field with the same
+// number, so no enforced limit is found only by failing
+// (go-slide-creator-zyqn6).
+func TestKindBriefStatesEverySchemaLimit(t *testing.T) {
+	checked := 0
+	for _, kind := range AllSlideKinds() {
+		brief := map[string]FieldBudget{}
+		for _, b := range KindFieldBudgets(kind) {
+			brief[b.Field] = b
+		}
+		for _, want := range schemaBudgets(kind) {
+			got, ok := brief[want.Field]
+			if !ok {
+				t.Errorf("%s: schema limit on %s (%+v) is missing from the brief", kind, want.Field, want)
+				continue
+			}
+			checked++
+			if want.MaxChars > 0 && got.MaxChars != want.MaxChars {
+				t.Errorf("%s: %s maxLength %d, brief says %d", kind, want.Field, want.MaxChars, got.MaxChars)
+			}
+			if want.MaxItems > 0 && got.MaxItems != want.MaxItems {
+				t.Errorf("%s: %s maxItems %d, brief says %d", kind, want.Field, want.MaxItems, got.MaxItems)
+			}
+			if want.MinItems > 0 && got.MinItems != want.MinItems {
+				t.Errorf("%s: %s minItems %d, brief says %d", kind, want.Field, want.MinItems, got.MinItems)
+			}
+		}
+	}
+	if checked < 100 {
+		t.Errorf("only %d schema limits were checked: the walk lost fields", checked)
+	}
+}
+
+// TestConsultingKindsStateTheirLimits: the kinds the bench round met only by
+// failing state their character limits in the brief.
+func TestConsultingKindsStateTheirLimits(t *testing.T) {
+	for kind, fields := range map[SlideKind][]string{
+		KindRACI:         {"roles[]", "activities[].activity"},
+		KindSpectrum:     {"markers[].label", "left_label", "right_label"},
+		KindStatusBoard:  {"rows[].workstream", "rows[].comment", "columns[]"},
+		KindChartInsight: {"insights_title"},
+	} {
+		have := map[string]bool{}
+		for _, b := range KindFieldBudgets(kind) {
+			if b.MaxChars > 0 {
+				have[b.Field] = true
+			}
+		}
+		for _, f := range fields {
+			if !have[f] {
+				t.Errorf("%s: no character limit for %s in the brief", kind, f)
+			}
+		}
+	}
+}
 
 // hasNumber reports whether text states the number n as a whole token ("≤60",
 // "2–6", "60 chars"), not as part of a longer number.
@@ -35,7 +95,9 @@ func budgetFields(path string) []string {
 func TestKindBudgetsAgreeWithSchemaDescriptions(t *testing.T) {
 	for _, kind := range AllSlideKinds() {
 		fields := kindPayloadFields[kind]
-		for _, b := range KindFieldBudgets(kind) {
+		// The hand-written table; the limits derived from the closed schema
+		// are in the schema itself (TestKindBriefStatesEverySchemaLimit).
+		for _, b := range slides.Budgets(string(kind)) {
 			var desc strings.Builder
 			for _, name := range budgetFields(b.Field) {
 				f, ok := fields[name]
@@ -141,7 +203,12 @@ func overBudgetBody(kind SlideKind, b FieldBudget) map[string]any {
 // finding quotes the budget the catalogue states.
 func TestKindBudgetsAgreeWithFindings(t *testing.T) {
 	for _, kind := range AllSlideKinds() {
-		for _, b := range KindFieldBudgets(kind) {
+		// The hand-written table: limits derived from the closed schema are the
+		// schema validate checks, and insights_title is refused at render by its pattern.
+		for _, b := range slides.Budgets(string(kind)) {
+			if kind == KindChartInsight && b.Field == "insights_title" {
+				continue
+			}
 			if b.MaxChars == 0 {
 				continue
 			}

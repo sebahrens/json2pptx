@@ -326,7 +326,10 @@ func (b *slotBinder) holds(c deckinput.ContentInput, boxes map[string]*types.Pla
 			msg = fmt.Sprintf("this layout has no box %q, so its content is DROPPED; did you mean %q?", c.PlaceholderID, sug)
 			fix = &diagnostics.Fix{Kind: "rename_field", Params: map[string]any{"from": c.PlaceholderID, "to": sug, "did_you_mean": sug}}
 		}
-		b.add(slotPath, string(diagnostics.CodeSemanticUnknownField), diagnostics.SeverityError, msg, fix)
+		// A guessed box name drops its text but the page still renders: a
+		// warning on a successful result, not a tool error that reads as a
+		// failed render (go-slide-creator-8lvt3).
+		b.add(slotPath, string(diagnostics.CodeSemanticUnknownField), diagnostics.SeverityWarning, msg, fix)
 		return false
 	}
 	if want := boxShape(ph.Type); want != "" && !boxTakes(ph.Type, c.Type) {

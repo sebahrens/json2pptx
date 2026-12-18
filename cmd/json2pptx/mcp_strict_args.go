@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 
@@ -53,12 +55,46 @@ func strictArgsMiddleware(lookup func(name string) *server.ServerTool) server.To
 			if res := unknownArgumentsError(st.Tool, request.GetArguments()); res != nil {
 				return res, nil
 			}
+			if res := specPathArgError(st.Tool, request.GetArguments()); res != nil {
+				return res, nil
+			}
 			if res := invalidArgumentValuesError(st.Tool, request.GetArguments()); res != nil {
 				return res, nil
 			}
 			return next(ctx, request)
 		}
 	}
+}
+
+// specPathArgError gives a spec argument that is a file path (or @path) its
+// own error. The server reads no spec files: the string was parsed as YAML and
+// failed with "cannot start any token", which says nothing about the path
+// (go-slide-creator-39384).
+func specPathArgError(tool mcp.Tool, args map[string]any) *mcp.CallToolResult {
+	text, ok := args["spec"].(string)
+	if !ok || !slices.Contains(declaredArgNames(tool), "spec") || !looksLikeFilePath(text) {
+		return nil
+	}
+	return argInvalidValue(tool.Name, diagnostics.CodeInvalidParameter, "spec",
+		fmt.Sprintf("spec is the DeckSpec itself (a JSON object, or YAML/JSON text), not a file path: %q is not read by the server. Read the file and send its content as spec, or open the deck once and revise it with deck_id + patch", strings.TrimSpace(text)),
+		"object|string", map[string]any{"meta": map[string]any{"title": "My Deck"}, "slides": []any{map[string]any{"kind": "title", "title": "My Deck"}}}, nil)
+}
+
+// looksLikeFilePath reports a one-line, space-free string that names a file:
+// an @path, an absolute or relative path, or a name with a spec file extension.
+func looksLikeFilePath(s string) bool {
+	t := strings.TrimSpace(s)
+	if t == "" || len(t) > 400 || strings.ContainsAny(t, "\n\r\t {}[]\"") || strings.Contains(t, ": ") {
+		return false
+	}
+	if strings.HasPrefix(t, "@") || strings.HasPrefix(t, "/") || strings.HasPrefix(t, "./") || strings.HasPrefix(t, "../") || strings.HasPrefix(t, "~/") {
+		return true
+	}
+	switch strings.ToLower(filepath.Ext(t)) {
+	case ".json", ".yaml", ".yml", ".md", ".txt":
+		return true
+	}
+	return false
 }
 
 // invalidArgumentValuesError checks the declared top-level types and enums.

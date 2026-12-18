@@ -530,18 +530,7 @@ func applySpecPatchArg(tool string, request mcp.CallToolRequest, spec []byte, ne
 		}
 		doc, err = op.apply(doc)
 		if err != nil {
-			path := fmt.Sprintf("patch[%d].path", i)
-			var fromErr *patchFromError
-			if errors.As(err, &fromErr) {
-				path = fmt.Sprintf("patch[%d].from", i)
-			}
-			return nil, nil, nil, argError(argErrorEnvelope{
-				Code:         diagnostics.CodeInvalidParameter,
-				Path:         path,
-				Message:      fmt.Sprintf("patch[%d] %s %s: %v", i, op.Op, op.Path, err),
-				ExpectedType: "string",
-				ExampleValue: "/slides/3/title",
-			})
+			return nil, nil, nil, patchOpFailure(i, op, err)
 		}
 		if id, dup := duplicateSlideID(doc); dup {
 			return nil, nil, nil, argError(argErrorEnvelope{
@@ -560,6 +549,27 @@ func applySpecPatchArg(tool string, request mcp.CallToolRequest, spec []byte, ne
 	}
 	sent, _ := rawPatch.([]any)
 	return patched, sent, moved, nil
+}
+
+// patchOpFailure is the argument error for the patch op that failed to apply.
+func patchOpFailure(i int, op specPatchOp, err error) *mcp.CallToolResult {
+	path := fmt.Sprintf("patch[%d].path", i)
+	var fromErr *patchFromError
+	if errors.As(err, &fromErr) {
+		path = fmt.Sprintf("patch[%d].from", i)
+	}
+	var example any = op.Path
+	var missing *patchMissingParentError
+	if errors.As(err, &missing) {
+		example = missing.addOp
+	}
+	return argError(argErrorEnvelope{
+		Code:         diagnostics.CodeInvalidParameter,
+		Path:         path,
+		Message:      fmt.Sprintf("patch[%d] %s %s: %v. %s", i, op.Op, op.Path, err, patchAddressingNote),
+		ExpectedType: "string",
+		ExampleValue: example,
+	})
 }
 
 // --- patch ops ---
@@ -596,12 +606,12 @@ func parseSpecPatchOps(tool string, raw any) ([]specPatchOp, *mcp.CallToolResult
 	encoded, err := json.Marshal(raw)
 	if err != nil {
 		return nil, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "patch",
-			fmt.Sprintf("patch could not be decoded: %v", err), "array", specPatchExample(), nil)
+			fmt.Sprintf("patch could not be decoded: %v", err), "array", specPatchExampleFor(raw), nil)
 	}
 	var ops []specPatchOp
 	if err := json.Unmarshal(encoded, &ops); err != nil {
 		return nil, argInvalidValue(tool, diagnostics.CodeInvalidParameter, "patch",
-			fmt.Sprintf("patch must be an array of {op, path, value}: %v", err), "array", specPatchExample(), nil)
+			fmt.Sprintf("patch must be an array of {op, path, value}: %v", err), "array", specPatchExampleFor(raw), nil)
 	}
 	for i, op := range ops {
 		reads := false
@@ -611,11 +621,11 @@ func parseSpecPatchOps(tool string, raw any) ([]specPatchOp, *mcp.CallToolResult
 			reads = true
 		default:
 			return nil, argInvalidValue(tool, diagnostics.CodeUnknownEnum, fmt.Sprintf("patch[%d].op", i),
-				fmt.Sprintf("unknown patch op %q; use replace, add, remove, move or copy", op.Op), "string", specPatchExample(), nil)
+				fmt.Sprintf("unknown patch op %q; use replace, add, remove, move or copy", op.Op), "string", specPatchExampleFor(raw), nil)
 		}
 		if !strings.HasPrefix(op.Path, "/") {
 			return nil, argInvalidValue(tool, diagnostics.CodeInvalidParameter, fmt.Sprintf("patch[%d].path", i),
-				fmt.Sprintf("path must be a JSON Pointer into the spec, e.g. /slides/3/title; got %q", op.Path), "string", specPatchExample(), nil)
+				fmt.Sprintf("path must be a JSON Pointer into the spec, e.g. /slides/3/title (slides by 0-based index or id, /slides/s4/title); got %q", op.Path), "string", specPatchExampleFor(raw), nil)
 		}
 		if reads {
 			if !strings.HasPrefix(op.From, "/") {
@@ -627,15 +637,37 @@ func parseSpecPatchOps(tool string, raw any) ([]specPatchOp, *mcp.CallToolResult
 		}
 		if op.Op != specPatchRemove && op.Value == nil {
 			return nil, argInvalidValue(tool, diagnostics.CodeMissingParameter, fmt.Sprintf("patch[%d].value", i),
-				fmt.Sprintf("%s needs a value", op.Op), "any", specPatchExample(), nil)
+				fmt.Sprintf("%s needs a value", op.Op), "any", specPatchExampleFor(raw), nil)
 		}
 	}
 	return ops, nil
 }
 
+// patchAddressingNote states the one addressing convention of patch paths.
+const patchAddressingNote = "Patch paths are JSON Pointers into the spec: /slides/<id or 0-based index>/<field>; a slide id (s4) keeps addressing the same slide after inserts."
+
 // specPatchExample is the copy-ready patch shown in every patch diagnostic.
 func specPatchExample() any {
-	return []any{map[string]any{"op": "replace", "path": "/slides/3/title", "value": "Enterprise carried the year"}}
+	return specPatchExampleFor(nil)
+}
+
+// specPatchExampleFor is specPatchExample in the caller's addressing: when the
+// patch already addresses a slide by id or index, the example does too.
+func specPatchExampleFor(raw any) any {
+	slide := "3"
+	if ops, ok := raw.([]any); ok {
+		for _, o := range ops {
+			m, _ := o.(map[string]any)
+			p, _ := m["path"].(string)
+			if rest, found := strings.CutPrefix(p, "/slides/"); found {
+				if seg, _, _ := strings.Cut(rest, "/"); seg != "" && seg != "-" {
+					slide = seg
+					break
+				}
+			}
+		}
+	}
+	return []any{map[string]any{"op": "replace", "path": "/slides/" + slide + "/title", "value": "Enterprise carried the year"}}
 }
 
 // apply performs one op against a decoded spec, returning the new document.
@@ -650,8 +682,57 @@ func (op specPatchOp) apply(doc any) (any, error) {
 	switch op.Op {
 	case specPatchMove, specPatchCopy:
 		return op.applyFrom(doc, segments)
+	case specPatchAdd, specPatchReplace:
+		if missing := missingParent(doc, segments); missing != nil {
+			return nil, missing
+		}
 	}
 	return applyPointer(doc, segments, op)
+}
+
+// patchMissingParentError reports an add or replace below an object the spec
+// does not hold yet, with the add op that creates it ready to send.
+type patchMissingParentError struct {
+	segment string
+	addOp   map[string]any
+}
+
+func (e *patchMissingParentError) Error() string {
+	return fmt.Sprintf("%q does not exist, so nothing can be set below it; create it first with %s, or send one add of the whole object", e.segment, patchOpJSON(e.addOp))
+}
+
+func patchOpJSON(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return fmt.Sprint(v)
+	}
+	return string(b)
+}
+
+// missingParent walks the pointer through objects and arrays and reports the
+// first object member that is absent below the last segment.
+func missingParent(doc any, segments []string) *patchMissingParentError {
+	node := doc
+	for i, seg := range segments[:len(segments)-1] {
+		switch current := node.(type) {
+		case map[string]any:
+			child, ok := current[seg]
+			if !ok {
+				prefix := "/" + strings.Join(segments[:i+1], "/")
+				return &patchMissingParentError{segment: seg, addOp: map[string]any{"op": "add", "path": prefix, "value": map[string]any{}}}
+			}
+			node = child
+		case []any:
+			idx, err := listIndex(seg, current, false)
+			if err != nil {
+				return nil
+			}
+			node = current[idx]
+		default:
+			return nil
+		}
+	}
+	return nil
 }
 
 // applyFrom performs move and copy: read the value at from, then (for move)
@@ -795,9 +876,9 @@ func applyHere(doc any, segment string, op specPatchOp) (any, error) {
 			}
 			delete(node, segment)
 		case specPatchReplace:
-			if _, ok := node[segment]; !ok {
-				return nil, fmt.Errorf("%q does not exist; use add to create it", segment)
-			}
+			// replace on a field the spec does not hold yet sets it: an agent
+			// editing an optional field (footer_date, notes) need not know
+			// whether it was ever written (go-slide-creator-39384).
 			node[segment] = op.Value
 		case specPatchAdd:
 			node[segment] = op.Value
