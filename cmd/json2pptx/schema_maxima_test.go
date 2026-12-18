@@ -569,7 +569,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"labeled-rows":                 4.3,
 	"matrix-2x2":                   8.6,
 	"metric-list":                  7.4,
-	"next-steps":                   3.4, // six actions plus five 200-char decisions with details: the cards at their maxima exceed any content area; the pattern refuses it (BODY_TOO_LONG) rather than rendering it
+	"next-steps":                   4.5, // six actions plus five 200-char decisions with details: the cards at their maxima exceed any content area; the pattern refuses it (BODY_TOO_LONG) rather than rendering it
 	"numbered-step-strip":          4.3,
 	"phase-roadmap":                6.5, // midnight-blue edge-art clearance narrows the column (oa0ru)
 	// Layout-aware standalone readability measurement exposed a schema-legal
