@@ -440,7 +440,7 @@ func (c *cardGrid) Schema() *Schema {
 			"line_color":       StringSchema(0).WithDescription("Card border color as a hex value or scheme color name. Takes precedence over border when set."),
 			"line_width":       NumberSchema(0, 12).WithDescription("Card border width in points (0–12). Defaults to 1 when line_color is set without a width."),
 			"border":           EnumSchema("none", "subtle", "accent").WithDescription("Border keyword: none (explicit no border), subtle (thin dk1 hairline), accent (1pt accent-colored border). Ignored when line_color/line_width are set."),
-			"last_row":         EnumSchema(cardGridLastRowAligns...).WithDescription("Placement of a short last row: center (default) or left; card widths stay equal").WithDefault("center"),
+			"last_row":         EnumSchema(cardGridLastRowAligns...).WithDescription("Short last row: center (tiles) or left (open style default); equal card widths").WithDefault("center"),
 		},
 		nil,
 	).WithAdditionalProperties(false)
@@ -586,6 +586,13 @@ func (c *cardGrid) Expand(ctx ExpandContext, values, overrides any, cellOverride
 	// two; a full grid keeps one column per card, as before.
 	short := columns*gridRows - len(vals.Cells)
 	centred := short > 0 && ovr.LastRow != "left"
+	if style == cardGridStyleOpen && !cardGridNameOnly(vals) && ovr.LastRow == "" {
+		// Open items hang from rules and left-aligned text: a centred short
+		// row would sit off the columns above it, so the rows of an open
+		// grid align unless the author asks for "center"
+		// (go-slide-creator-pctbc).
+		centred = false
+	}
 	span := 1
 	if centred {
 		span = 2

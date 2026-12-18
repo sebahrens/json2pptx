@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"math"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
@@ -46,9 +47,43 @@ func (c *cardGrid) chooseShape(ctx ExpandContext, vals *CardGridValues, ovr *Car
 		if columns != defaultCols {
 			score += 0.025
 		}
+		if columns == len(vals.Cells) && cardGridOneRowWanted(len(vals.Cells)) && c.headsHoldInOneRow(ctx, vals, columns) {
+			// Five items read as one row of five equal columns, not as a
+			// three-over-two grid whose second row is a different width
+			// (go-slide-creator-pctbc); taken only when it fits.
+			score -= 0.5
+		}
 		if score < best {
 			best, bestCols, bestRows = score, columns, rows
 		}
 	}
 	return bestCols, bestRows
+}
+
+// cardGridOneRowWanted reports whether n cards are drawn in a single row when
+// the width allows: five items, the count a 3+2 grid splits unevenly.
+func cardGridOneRowWanted(n int) bool { return n == 5 }
+
+// cardGridRowHeadMaxLines is the most lines a heading may wrap to in a
+// one-row grid; a longer heading sends the cards to a balanced grid.
+const cardGridRowHeadMaxLines = 3
+
+// headsHoldInOneRow reports whether every heading wraps to at most
+// cardGridRowHeadMaxLines at the lead step (the middle of the open heading steps) in a column of the
+// content width, and no word is wider than the column (it would break
+// mid-word).
+func (c *cardGrid) headsHoldInOneRow(ctx ExpandContext, vals *CardGridValues, columns int) bool {
+	contentW, _ := contentAreaPt(ctx)
+	textW := (equalColumnWidthPt(contentW, columns, ctx.Gap(cardGridOpenColGapPt)) - 2*defaultShapeInsetLRPt) * (1 - cardGridOpenWrapSlack)
+	for _, cell := range vals.Cells {
+		if measuredLines(cell.Header, ctx.Theme.BodyFont, true, scaleLeadPt, textW) > cardGridRowHeadMaxLines {
+			return false
+		}
+		for _, word := range strings.FieldsFunc(cell.Header, func(r rune) bool { return r == ' ' || r == '-' }) {
+			if measuredLines(word, ctx.Theme.BodyFont, true, scaleLeadPt, textW) > 1 {
+				return false
+			}
+		}
+	}
+	return true
 }

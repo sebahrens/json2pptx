@@ -577,7 +577,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindFramework: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
-		"framework": strField("Which framework: \"swot\", \"porters_five_forces\" or \"bmc\"."),
+		"framework": strField("Which framework: \"swot\", \"porters_five_forces\", \"bmc\", or \"parts\" for your own named parts."),
 		"type":      strField("Alias for framework."),
 		"model":     strField("Alias for framework."),
 		"sections": {
@@ -587,6 +587,12 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 				"porters_five_forces: rivalry, new_entrants, substitutes, suppliers, buyers. " +
 				"bmc: key_partners, key_activities, key_resources, value_propositions, customer_relations, channels, customer_segments, cost_structure, revenue_streams. " +
 				"Every part is required; a framework missing one degrades to grouped bullets.",
+		},
+		"parts": {
+			typ:         "array",
+			desc:        "framework: parts only: 2–6 parts, each {name (≤24 chars), description (≤300 chars, about 100 at 5–6 parts)} or \"Name: description\"; drawn as one labeled row each.",
+			itemStrings: true,
+			itemKeys:    []string{"name", "description"},
 		},
 	}, compositionFields()), universalFields()),
 	KindImageCase: withFields(withFields(map[string]payloadField{

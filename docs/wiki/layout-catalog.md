@@ -64,7 +64,7 @@ field that caused it.
 | `decision` | `options` + `recommendation` band | 3–4 each with a `detail` of 80–180 chars (≤60 label) → side-by-side cards (`card-grid`); 5–6, or 3–4 with shorter or no details (short cards read as large empty boxes, `SPARSE_FILL`) → numbered boxes (`numbered-step-strip`); exactly 2 or 7–12, each with a `detail` → cards (`card-grid`) | recommendation lead-in over bullets |
 | `matrix_2x2` | `x_axis` ≤16, `y_axis` ≤60, `quadrants` (each `header`, `body`, `items` ≤4 bullets of ≤40, `highlight`) (4, clockwise from top left: top-left, top-right, bottom-right, bottom-left; or `top_left` … by position), `x_low` / `x_high` / `y_low` / `y_high` ≤11, one `highlight` | — | bullets naming each quadrant |
 | `risk_heatmap` | 1–20 `items[] {name ≤40, likelihood, impact}` on 3 × 3 or `size: 5`; `likelihood_levels` / `impact_levels` relabel the axes | — | bullets |
-| `framework` | `framework: swot \| porters_five_forces \| bmc` with `sections` keyed by part (swot: strengths, weaknesses, opportunities, threats; five forces: rivalry, new_entrants, substitutes, buyer_power, supplier_power; bmc: the nine canvas blocks) | bmc → `bmc-canvas`; swot / five forces → native diagram | grouped bullets when a part is missing |
+| `framework` | `framework: swot \| porters_five_forces \| bmc` with `sections` keyed by part (swot: strengths, weaknesses, opportunities, threats; five forces: rivalry, new_entrants, substitutes, buyer_power, supplier_power; bmc: the nine canvas blocks), or `framework: parts` with `parts` (2–6 of `{name, description}`, or `"Name: description"`) for a framework of your own | bmc → `bmc-canvas`; swot / five forces → native diagram; parts → `labeled-rows` (one row per part, name on a tab pointing into its description) | grouped bullets when a part is missing or the parts pass the row budgets (name 24 characters, description 300) |
 | `architecture` | 3–6 `tiers[] {name, items[] ≤12}` + 0–3 `rails` (`arch-stack`) | — | bullets |
 | `pillars` | 3–12 `pillars[] {title, body[]?, image?}` | alone → `stylish-panels` (3–5) or `card-grid` (6–12, body items joined, ≤160 chars; a list of bare titles, 3–12, draws as `card-grid` tiles with no body, never a filler one); with `objective` + `foundation` (string, or 1–3 levels, each a band or a row of cells) → `strategy-house` with `beam` and `roof_badges` | bullets |
 | `cycle` | `phases` (each may set `status: done` or `planned` in `ring` / `figure_eight`, independently of `highlight`; + `center`, `highlight`, `intake`, `left_label` / `right_label`, `left_count`) | `style`: `ring` 4–8 (default), `nodes` 3–8, `intake` 1–3 + 3–8, `figure_eight` 4–8 (full width only), `radial` 4–8 (`center` required), `concentric` 3–5 | numbered list |
@@ -327,11 +327,12 @@ the one-line descriptions with every override are in the repository's
 | `quote-cluster` | `quote` (2–8) | Two paired columns for two voices and a 2 by 2 for four, otherwise a 3-column grid of attributed quotes; `overrides.style: bubble \| tile` |
 | `image-text-split` | `image_case` | photo cover-cropped beside eyebrow / heading / body / bullets / metrics |
 | `icon-row` | raw | 3–5 icons over captions; `overrides.style: tile` |
+| `labeled-rows` | `framework: parts` | 2–6 named parts, each a pentagon tab with the name pointing into its description; the row count follows the content |
 
 Raw-only patterns: `before-after`, `before-after-compact`,
 `capability-heatmap`, `contact-directory`, `driver-tree`, `dual-org-ladder`,
 `framework-grid`, `hero-detail`, `icon-row`,
-`kpi-inline`, `labeled-rows`, `metric-list`,
+`kpi-inline`, `metric-list`,
 `process-grid-2row`, `roadmap-phased`, `scqa-summary`,
 `state-shift-hub`, `swimlane`, `text-sidebar`.
 

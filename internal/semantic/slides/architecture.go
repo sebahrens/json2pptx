@@ -137,7 +137,8 @@ func ArchitectureTiers(body map[string]any) []archTier {
 		switch t := e.(type) {
 		case string:
 			if s := strings.TrimSpace(t); s != "" {
-				out = append(out, archTier{Label: s})
+				label, detail := splitTierDetail(s)
+				out = append(out, archTier{Label: label, Description: detail})
 			}
 		case map[string]any:
 			label := firstNonEmpty(strField(t, "label"), strField(t, "name"), strField(t, "title"), strField(t, "tier"), strField(t, "layer"))
@@ -145,6 +146,11 @@ func ArchitectureTiers(body map[string]any) []archTier {
 				continue
 			}
 			tier := archTier{Label: label}
+			if len(archTierItems(t)) == 0 && firstNonEmpty(strField(t, "description"), strField(t, "detail"), strField(t, "summary"), strField(t, "text")) == "" {
+				tier.Label, tier.Description = splitTierDetail(label)
+				out = append(out, tier)
+				continue
+			}
 			if d := firstNonEmpty(strField(t, "description"), strField(t, "detail"), strField(t, "summary"), strField(t, "text")); d != "" {
 				tier.Description = d
 			} else if items := archTierItems(t); archComponentsFit(items) {
@@ -156,6 +162,27 @@ func ArchitectureTiers(body map[string]any) []archTier {
 		}
 	}
 	return out
+}
+
+// tierLabelMaxWords is the longest a tier's name is when an author wrote the
+// name and its description as one "Name: description" string.
+const tierLabelMaxWords = 6
+
+// splitTierDetail splits a tier written as "Name: what it does" into its name
+// and its description, so the description is drawn as one instead of
+// becoming a 60-character bold label (go-slide-creator-y6wo8). A string with
+// no colon, a long or empty side, or a name of more than tierLabelMaxWords
+// words stays one label.
+func splitTierDetail(s string) (label, detail string) {
+	i := strings.Index(s, ": ")
+	if i < 0 {
+		return s, ""
+	}
+	label, detail = strings.TrimSpace(s[:i]), strings.TrimSpace(s[i+2:])
+	if label == "" || detail == "" || len(strings.Fields(label)) > tierLabelMaxWords {
+		return s, ""
+	}
+	return label, detail
 }
 
 // archComponentsFit reports whether a tier's items can be drawn as component

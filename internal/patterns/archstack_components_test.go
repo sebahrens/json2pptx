@@ -141,19 +141,31 @@ func TestArchStack_ComponentScale(t *testing.T) {
 	}
 }
 
-// A stack without components is drawn as before: one centred cell per tier.
+// A stack of bare names is drawn flat: one centred cell per tier. A stack with
+// any description is lanes (go-slide-creator-y6wo8).
 func TestArchStack_DescriptionOnlyUnchanged(t *testing.T) {
 	p, _ := Default().Get("arch-stack")
+	bare := &ArchStackValues{
+		Tiers:     []ArchStackTier{{Label: "A"}, {Label: "B"}, {Label: "C"}},
+		SideRails: []string{"Security"},
+	}
+	grid := mustExpand(t, p, themeCtx(), bare, nil)
+	if len(grid.Rows) != 4 || len(grid.Rows[0].Cells) != 1 || len(grid.Rows[1].Cells) != 1 || grid.Rows[1].Cells[0].AccentBar != nil {
+		t.Fatalf("bare-name stack: %d rows, %d cells in row 0; want the one-cell-per-tier layout under a rail bar", len(grid.Rows), len(grid.Rows[0].Cells))
+	}
 	vals := &ArchStackValues{
 		Tiers:     []ArchStackTier{{Label: "A", Description: "x, y"}, {Label: "B", Description: "z"}, {Label: "C"}},
 		SideRails: []string{"Security"},
 	}
-	grid := mustExpand(t, p, themeCtx(), vals, nil)
-	if len(grid.Rows) != 4 || len(grid.Rows[0].Cells) != 1 || len(grid.Rows[1].Cells) != 1 || grid.Rows[1].Cells[0].AccentBar != nil {
-		t.Fatalf("description-only stack: %d rows, %d cells in row 0; want the one-cell-per-tier layout", len(grid.Rows), len(grid.Rows[0].Cells))
+	grid = mustExpand(t, p, themeCtx(), vals, nil)
+	if len(grid.Rows) != 3 || len(grid.Rows[0].Cells) != 4 {
+		t.Fatalf("described stack: %d rows, %d cells in row 0; want a lane per tier with the rail beside it", len(grid.Rows), len(grid.Rows[0].Cells))
 	}
-	if text := string(grid.Rows[1].Cells[0].Shape.Text); !strings.Contains(text, "x, y") || !strings.Contains(text, `"align":"ctr"`) {
-		t.Errorf("tier text = %s, want label over description, centred", text)
+	if text := string(grid.Rows[0].Cells[1].Grid.Rows[0].Cells[0].Shape.Text); !strings.Contains(text, "x, y") || !strings.Contains(text, `"align":"l"`) {
+		t.Errorf("tier block text = %s, want the description, left-aligned beside the tab", text)
+	}
+	if tab := string(grid.Rows[0].Cells[0].Shape.Text); strings.Contains(tab, "x, y") {
+		t.Errorf("tab text = %s, want the name only", tab)
 	}
 }
 
@@ -200,12 +212,12 @@ func TestArchStack_ComponentWarnings(t *testing.T) {
 	}
 }
 
-// One rail over a stack without components is a horizontal bar across its top
+// One rail over a stack of bare names is a horizontal bar across its top
 // at the tier-label size, tiers carry no accent stripe, and several rails keep
 // side bars with a label of at least 12pt (go-slide-creator-umknm).
 func TestArchStack_OneRailIsATopBarAndNoTierStripe(t *testing.T) {
 	p, _ := Default().Get("arch-stack")
-	tiers := []ArchStackTier{{Label: "First line", Description: "Own the risks"}, {Label: "Second line", Description: "Challenge"}, {Label: "Third line"}}
+	tiers := []ArchStackTier{{Label: "First line"}, {Label: "Second line"}, {Label: "Third line"}}
 	one := mustExpand(t, p, themeCtx(), &ArchStackValues{Tiers: tiers, SideRails: []string{"Board oversees"}}, nil)
 	bar := one.Rows[0].Cells[0]
 	if len(one.Rows) != 4 || len(one.Rows[0].Cells) != 1 || bar.Shape == nil || !strings.Contains(string(bar.Shape.Text), "Board oversees") || strings.Contains(string(bar.Shape.Text), "vert270") {

@@ -962,6 +962,17 @@ func budgetValidator(r budgetRule) func(string, SlideSpec, *semDiags) {
 	return func(path string, slide SlideSpec, s *semDiags) { validateBudgetRule(r, path, slide, s) }
 }
 
+// validateTeam applies the team budgets and flags a stand-in name ("Consultant
+// 1") as placeholder content: a roster of them passes every budget and draws a
+// slide of invented people (go-slide-creator-jy4s9).
+func validateTeam(path string, slide SlideSpec, s *semDiags) {
+	validateBudgetRule(teamBudget, path, slide, s)
+	for _, p := range slides.TeamPlaceholderNames(slide.Body) {
+		s.advisory(path+"."+p, diagnostics.CodeSemanticWeakContent,
+			"this name is a stand-in, not a person; name the team member, or drop the team slide until the people are known")
+	}
+}
+
 // validateStat reports a number or its words outside the stat-hero budgets.
 // Past them the slide still renders, as a content slide, so the advisory names
 // the budget that broke rather than blocking. A missing value is the

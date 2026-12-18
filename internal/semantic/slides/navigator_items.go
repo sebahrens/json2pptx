@@ -25,6 +25,12 @@ func NavigatorItems(kind string, body map[string]any) []string {
 			out = append(out, st.Label)
 		}
 	case "framework":
+		if FrameworkName(body) == frameworkParts {
+			for _, p := range frameworkPartsList(body) {
+				out = append(out, p.Name)
+			}
+			break
+		}
 		content := FrameworkContent(body)
 		for _, s := range frameworkSections[FrameworkName(body)] {
 			if len(content[s.key]) > 0 {

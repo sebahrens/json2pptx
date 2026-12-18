@@ -88,36 +88,10 @@ func (a *archStack) NewValues() any       { return &ArchStackValues{} }
 func (a *archStack) NewOverrides() any    { return &ArchStackOverrides{} }
 func (a *archStack) NewCellOverride() any { return &CellOverride{} }
 
-// archStackDescriptionMaxLen is the longest description a tier takes. Past the
-// readable budget below it wraps (the tiers are content-sized) and a warning
-// says so; only this ceiling refuses (go-slide-creator-7aa56).
+// archStackDescriptionMaxLen is the longest description a tier takes. Past what
+// the lanes hold at a readable size the stack is taller than the slide and a
+// warning says so; only this ceiling refuses (go-slide-creator-7aa56).
 const archStackDescriptionMaxLen = 240
-
-// archStackDescriptionBudgets returns the worded and unbroken-word budgets
-// for every tier description, measured against the written size (no run
-// stored below its role floor) on every shipped template with all tiers
-// populated and every shape keeping the uniform 0.5 cm text margin
-// (go-slide-creator-n1muf). Six tiers hold a label and one line of description.
-func archStackDescriptionBudgets(tiers, _ int) (words, wide int) {
-	switch {
-	case tiers <= 4:
-		// Two lines of description: the tiers are content-sized, and four
-		// tiers with three rails hold 200 characters at the 12pt floor.
-		return 200, 120
-	case tiers == 5:
-		return 100, 100
-	default:
-		return 90, 90
-	}
-}
-
-// archStackPillarsHint points a crowded stack at the pillars kind.
-func archStackPillarsHint(tiers int) string {
-	if tiers < 5 {
-		return ""
-	}
-	return ", use fewer tiers, or draw the elements as kind pillars (6–12, a line each)"
-}
 
 // archStackRailWideBudget is the widest unbroken run a side rail holds.
 const archStackRailWideBudget = 26
@@ -127,30 +101,16 @@ func (a *archStack) PostExpandWarnings(ctx ExpandContext, values, overrides any)
 	if v == nil {
 		return nil
 	}
-	if archStackHasComponents(v) {
-		// The component layout sizes every band to its content; what can
-		// still be written shrunk is a block's own name.
+	var warnings []string
+	if archStackLanes(v) {
+		// The lane layout sizes every band to its content; what can still be
+		// written shrunk is a block's own text, or a stack taller than the
+		// slide.
 		ovr := asPtr[ArchStackOverrides](overrides)
 		if ovr == nil {
 			ovr = &ArchStackOverrides{}
 		}
-		return archStackComponentWarnings(ctx, v, ovr)
-	}
-	words, wide := archStackDescriptionBudgets(len(v.Tiers), len(v.SideRails))
-	var warnings []string
-	for i, tier := range v.Tiers {
-		longest := 0
-		for _, word := range strings.Fields(tier.Description) {
-			longest = max(longest, runeLen(word))
-		}
-		switch {
-		case words == 0 && strings.TrimSpace(tier.Description) != "":
-			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; %d tiers hold a label and no readable description — drop the descriptions, use five tiers or fewer, or draw the elements as kind pillars (6–12, a line each)", ErrCodeBodyTooLong, i, runeLen(tier.Description), len(v.Tiers)))
-		case longest > wide:
-			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description contains a %d-character unbroken word; %d tiers with %d rails hold about %d wide characters per description — add word breaks, shorten the copy, or drop a rail", ErrCodeBodyTooLong, i, longest, len(v.Tiers), len(v.SideRails), wide))
-		case runeLen(tier.Description) > words:
-			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; %d tiers with %d rails hold about %d readable characters per description — shorten the copy%s", ErrCodeBodyTooLong, i, runeLen(tier.Description), len(v.Tiers), len(v.SideRails), words, archStackPillarsHint(len(v.Tiers))))
-		}
+		warnings = archStackComponentWarnings(ctx, v, ovr)
 	}
 	for i, rail := range v.SideRails {
 		longest := 0
@@ -168,7 +128,7 @@ func (a *archStack) Schema() *Schema {
 	tierSchema := ObjectSchema(
 		map[string]*Schema{
 			"label":       StringSchema(60).WithDescription("Tier/layer name"),
-			"description": StringSchema(archStackDescriptionMaxLen).WithDescription("Technologies or details for this tier as one line of text; about 200 readable characters with 3-4 tiers (two lines), 100 with 5 tiers, 90 with 6 (one line). Use components instead when the tier is a set of named parts"),
+			"description": StringSchema(archStackDescriptionMaxLen).WithDescription("Technologies or details for this tier: one or two lines on a block beside its label tab (up to 240 characters; a stack that no longer fits the slide warns). Use components instead when the tier is a set of named parts"),
 			"components":  ArraySchema(StringSchema(archStackComponentMaxLen), 1, archStackMaxComponents).WithDescription("The tier's parts, drawn as one block each beside the tier's label tab (1-12; 7 or more wrap to two rows of blocks). Not together with description. When any tier has components the whole stack takes the lane layout: labels on tabs at the left, a description-only tier shows its text in place of blocks"),
 		},
 		[]string{"label"},
@@ -260,7 +220,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	if ovr == nil {
 		ovr = &ArchStackOverrides{}
 	}
-	if archStackHasComponents(vals) {
+	if archStackLanes(vals) {
 		return a.expandComponents(ctx, vals, ovr, cellOverrides)
 	}
 
@@ -392,7 +352,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 // archStackTopBar reports whether the stack draws its one rail as a bar across
 // the top: exactly one rail and no tier with components.
 func archStackTopBar(vals *ArchStackValues) bool {
-	return len(vals.SideRails) == 1 && !archStackHasComponents(vals)
+	return len(vals.SideRails) == 1 && !archStackLanes(vals)
 }
 
 // archStackRailBar is the overseer bar above the tiers: the rail's name
