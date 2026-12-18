@@ -310,10 +310,10 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 			"columns or rows take 2–3; main_left / main_right / main_top / main_bottom take 3 and main_left_3 / main_top_3 take 4 (first main, rest adjacent); " +
 			"quad takes 4; tiles_over_panels takes 3 (first kpis, two below). " +
 			"Each region is {kind, size_pct?, heading?, source?, …}: chart (chart, unit), stat (value, label, unit, context), kpis (2–4 kpis), " +
-			"table (headers, rows, column_widths?; ≤4 columns × 5 rows; more when wide or tall), timeline (milestones, orientation?), image (image, caption), " +
+			"table (headers, rows, column_widths?; ≤4 × 5, more when wide or tall), timeline (milestones, orientation?), image (image, caption), " +
 			"cycle (phases, style), process (3–6 ordered steps {label, description?}), text (body, bullets), " +
 			"or option_matrix / risk_heatmap / bridge (own fields). " +
-			"gap: point spacing (≥0); divider:false drops seam rules. Region sources join the slide source.",
+			"gap: points ≥0; divider:false drops seam rules. Region sources join the slide source.",
 		RequiredFields: []string{"regions"},
 		TypicalFields:  []string{"title", "arrangement", "gap", "divider", "takeaway", "source"},
 	},

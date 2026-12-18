@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -244,7 +245,15 @@ func TestCompositionFaultsScoreBelowGateWithoutBlocking(t *testing.T) {
 		if deterministic.BlocksGate(f, criteria) {
 			t.Errorf("%s blocks the gate by itself; it is an advisory that costs points", code)
 		}
-		if gate := deterministic.EvaluateQualityGate(ds, []patterns.FitFinding{f}, criteria); !gate.Passed {
+		gate := deterministic.EvaluateQualityGate(ds, []patterns.FitFinding{f}, criteria)
+		if code == patterns.ErrCodeSlideContinued {
+			// A slide the renderer split onto (cont.) pages fails the gate by
+			// design (go-slide-creator-hcwrh), with a reason naming the code,
+			// without blocking by itself.
+			if gate.Passed || !strings.Contains(strings.Join(gate.Reasons, " "), code) {
+				t.Errorf("%s: want the gate to fail naming the code, got passed=%v reasons=%v", code, gate.Passed, gate.Reasons)
+			}
+		} else if !gate.Passed {
 			t.Errorf("%s: one weak slide of four fails the gate: %v", code, gate.Reasons)
 		}
 	}

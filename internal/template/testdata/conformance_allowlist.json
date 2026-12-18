@@ -4,7 +4,7 @@
   "exceptions": [
     {
       "template": "atlas-multimaster.pptx",
-      "sha256": "31919e6b37f1341e0b6cb9be79399c87fa51ac65ced90ba4edae5317eb35e3b4",
+      "sha256": "e44891ac1f014e1780a961e3c8ceb8f5363cf8db91f810fb269732d6fc3726a0",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "synthetic designer template: near-duplicate content layouts differ in title geometry by design, and four masters use their own themes and inverted colour maps",
       "checks": [
@@ -15,7 +15,7 @@
     },
     {
       "template": "harbor-artwork.pptx",
-      "sha256": "53d14f326cac7b29e3ccb3394ce5ffd968876e49e4aab3f1f3922798ad8051fe",
+      "sha256": "047f33cb395d0bfcefb498e1cf71a9980137b5d28ecde13b0ffe6a7195bfcdfc",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "synthetic designer template: layout-borne artwork moves titles between layouts by design, and the deep master uses its own theme and an inverted colour map",
       "checks": [

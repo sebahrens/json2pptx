@@ -148,6 +148,16 @@ func kindSlideForPattern(pattern string) map[string]any {
 		ex["pattern"], ex["steps"] = "process-flow-compact", []any{"Qualify", "Discover", "Propose", "Close"}
 	case "agenda-with-images":
 		ex["pattern"] = "agenda-with-images"
+	case "labeled-rows":
+		ex = map[string]any{
+			"kind": "framework", "framework": "parts", "title": "Three lines of defence share the control load",
+			"parts": []any{
+				map[string]any{"name": "First line", "description": "Business teams own and run the controls day to day"},
+				map[string]any{"name": "Second line", "description": "Risk and compliance set the rules and challenge the first line"},
+				map[string]any{"name": "Third line", "description": "Internal audit gives independent assurance to the board"},
+			},
+			"takeaway": "Each line checks the one before it.",
+		}
 	case "bmc-canvas":
 		ex = map[string]any{
 			"kind": "framework", "framework": "bmc", "title": "The business model on one page",

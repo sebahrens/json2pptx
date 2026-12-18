@@ -102,7 +102,19 @@ func (j journeyServer) render(args map[string]any) (renderDeckSpecResponse, *mcp
 	res := callToolViaServer(j.t, j.s, "render_deck_spec", args)
 	var out renderDeckSpecResponse
 	structuredInto(j.t, res.StructuredContent, &out)
-	return out, res, len(textContent(res))
+	return out, res, portableResponseSize(textContent(res))
+}
+
+// portableResponseSize is the size of a response with the temp-dir prefix of
+// every path in it counted as the Linux CI value: macOS's TMPDIR is about 50
+// bytes longer and the output path appears several times in a patch render, so
+// the raw length measures the machine, not the contract.
+func portableResponseSize(text string) int {
+	root := os.TempDir()
+	if extra := len(root) - len("/tmp"); extra > 0 {
+		return len(text) - strings.Count(text, root)*extra
+	}
+	return len(text)
 }
 
 // renderOK is render for a turn the journey rendered successfully. Fit
