@@ -177,6 +177,39 @@ func parseOrgEntry(item any, i int) (orgEntry, string, string) {
 	return e, "", ""
 }
 
+// OrgLoneRoot is a node with no parent and no reports in a chart that has other
+// roots: drawn as a box beside the tree, joined to nothing.
+type OrgLoneRoot struct {
+	Index int
+	Name  string
+}
+
+// OrgLoneRoots lists the nodes of a chart with several roots that neither
+// report to anyone nor have reports (go-slide-creator-jy4s9). A second root
+// that heads its own reports is a second tree and is not listed.
+func OrgLoneRoots(body map[string]any) []OrgLoneRoot {
+	r := resolveOrg(body)
+	if r.root == "" {
+		return nil
+	}
+	roots := 0
+	for _, e := range r.entries {
+		if e.parent == "" {
+			roots++
+		}
+	}
+	if roots < 2 {
+		return nil
+	}
+	var out []OrgLoneRoot
+	for i, e := range r.entries {
+		if e.parent == "" && len(r.children[e.id]) == 0 {
+			out = append(out, OrgLoneRoot{Index: i, Name: e.name})
+		}
+	}
+	return out
+}
+
 func OrgFits(body map[string]any) bool { return resolveOrg(body).problem == "" }
 func OrgIssue(body map[string]any) (string, string, bool) {
 	r := resolveOrg(body)

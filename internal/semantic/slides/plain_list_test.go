@@ -27,7 +27,10 @@ func TestCompilePlainListBindsBodyWithLeadAndSupport(t *testing.T) {
 		t.Fatalf("want one body content item, got %+v", slide)
 	}
 	g := slide.Content[0].BulletGroupsValue
-	if g == nil || len(g.Groups) != 7 || g.Groups[0].Header != "L" || g.Groups[0].Body != strings.TrimSpace(strings.Repeat("long support ", 12)) {
+	if g == nil || !g.Stacked {
+		t.Fatalf("lead and support must sit on their own lines (Stacked), got %+v", g)
+	}
+	if len(g.Groups) != 7 || g.Groups[0].Header != "L" || g.Groups[0].Body != strings.TrimSpace(strings.Repeat("long support ", 12)) {
 		t.Fatalf("lead/support not carried: %+v", g)
 	}
 	plain, _, _ := CompilePlainList(Input{Body: map[string]any{"title": "T", "items": []any{"x", "y", "z"}}})

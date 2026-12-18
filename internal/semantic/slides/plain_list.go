@@ -79,7 +79,7 @@ func CompilePlainList(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	}
 	idx := appendContent(slide, deckinput.ContentInput{
 		PlaceholderID: "body", Type: "bullet_groups",
-		BulletGroupsValue: &deckinput.BulletGroupsInput{Groups: groups},
+		BulletGroupsValue: &deckinput.BulletGroupsInput{Groups: groups, Stacked: true},
 	})
 	links = append(links, SourceLink{
 		RawPath:      fmt.Sprintf("%s.content[%d].bullet_groups_value", in.rawSlide(), idx),

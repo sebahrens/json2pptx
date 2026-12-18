@@ -470,6 +470,12 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		}
 	}
 	fit := fitChevronLabels(ctx, vals, geo, labelSize)
+	if grown {
+		// A grown strip may set its labels on two lines (chevronLabelPlanAt).
+		if wrapped, _, ok := chevronLabelPlanAt(ctx, vals, geo, labelSize); ok {
+			fit = wrapped
+		}
+	}
 	labelSize = fit.labelPt
 
 	// The ordinal leads its label as a figure where the chevron is tall
@@ -642,11 +648,12 @@ func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedSt
 	// independently of the label (a long label no longer holds the
 	// descriptions at the step beside its own).
 	for _, st := range chevronGrowSteps(ctx) {
-		if fit := fitChevronLabels(ctx, vals, geo, st.lead); fit.labelPt < st.lead || len(fit.unfit) > 0 {
+		_, labelLines, ok := chevronLabelPlanAt(ctx, vals, geo, st.lead)
+		if !ok {
 			continue
 		}
-		// The chevron holds the ordinal over the label.
-		if geo.chevHPt < (2*st.lead-2)*chevronLineHeight+2*defaultShapeInsetTBPt {
+		// The chevron holds the ordinal over the label's lines.
+		if geo.chevHPt < (float64(labelLines+1)*st.lead-2)*chevronLineHeight+2*defaultShapeInsetTBPt {
 			continue
 		}
 		for _, body := range chevronBodySteps(st) {
@@ -663,6 +670,46 @@ func (n *numberedStepStrip) growChevronStrip(ctx ExpandContext, vals *NumberedSt
 		}
 	}
 	return n.growChevronDescriptions(ctx, vals, count)
+}
+
+// chevronLabelPlanAt is how the labels sit at a lead size: on one line, else
+// wrapped to two at word boundaries with no word broken, so a strip of long
+// labels ("Executive Risk Committee") may still take the larger step instead of
+// shrinking its labels to fit one line and leaving the slide's lower half empty
+// (go-slide-creator-2wl9u). It returns the notch and label size, the lines the
+// longest label takes, and whether the labels fit at all.
+func chevronLabelPlanAt(ctx ExpandContext, vals *NumberedStepStripValues, geo chevronGeometry, labelPt float64) (chevronLabelFit, int, bool) {
+	if fit := fitChevronLabels(ctx, vals, geo, labelPt); fit.labelPt >= labelPt && len(fit.unfit) == 0 {
+		return fit, 1, true
+	}
+	font := ctx.Theme.BodyFont
+	labels := chevronLabels(vals)
+	for adj := int64(chevronAdj); adj >= chevronMinAdj; adj -= chevronAdjStep {
+		width := chevronLabelWidthPt(geo, adj)
+		if width <= 0 {
+			continue
+		}
+		fits := true
+		for _, label := range labels {
+			if measuredLines(label, font, true, labelPt, width) > 2 {
+				fits = false
+				break
+			}
+			for _, word := range strings.Fields(label) {
+				if measuredLines(word, font, true, labelPt, width) > 1 {
+					fits = false
+					break
+				}
+			}
+			if !fits {
+				break
+			}
+		}
+		if fits {
+			return chevronLabelFit{adj: adj, labelPt: labelPt}, 2, true
+		}
+	}
+	return chevronLabelFit{}, 0, false
 }
 
 // growChevronDescriptions is the fallback when no label step above the default

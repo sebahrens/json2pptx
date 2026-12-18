@@ -832,6 +832,12 @@ func validatePillars(path string, slide SlideSpec, s *semDiags) {
 
 func validateOrg(path string, slide SlideSpec, s *semDiags) {
 	field, problem, hard := slides.OrgIssue(slide.Body)
+	if problem == "" {
+		for _, lone := range slides.OrgLoneRoots(slide.Body) {
+			s.advisory(fmt.Sprintf("%s.nodes[%d].parent", path, lone.Index), string(diagnostics.CodeSemanticFieldType),
+				fmt.Sprintf("org node %q has no parent and no reports, so it is drawn as a box beside the tree joined to nothing: set parent to the node it reports to, or give it reports", lone.Name))
+		}
+	}
 	if problem == "" || (field == "nodes" && !hasNonEmpty(slide.Body, "nodes")) {
 		return
 	}

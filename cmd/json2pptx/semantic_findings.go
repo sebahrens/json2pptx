@@ -90,6 +90,9 @@ func newFindingPolicy(ir *semantic.DeckIR) *findingPolicy {
 		if !waivable || strings.TrimSpace(w.Reason) == "" {
 			continue // reported by validateMeta; never silently honoured
 		}
+		if sparseAliasCodes[code] {
+			code = patterns.ErrCodeSlideUnderused // the one code a DeckSpec author sees
+		}
 		add(findingWaiver{Code: code, Reason: strings.TrimSpace(w.Reason), Source: "meta.waivers"})
 	}
 	// An archetype that does not expect a synthesis slide (a sales pitch, a
@@ -484,9 +487,20 @@ func symptomSlideIndex(d semanticDiagnostic) int {
 // with the deck's one severity model applied.
 func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []patterns.FitFinding) []semanticDiagnostic {
 	out := make([]semanticDiagnostic, 0, len(fit))
+	underused := map[int]bool{}
 	for _, f := range fit {
 		if authorHasNoLever(ir, f) {
 			continue
+		}
+		f, ok := sparseAsUnderused(ir, f)
+		if ok {
+			// One under-filled slide is one finding (go-slide-creator-5ovie).
+			if idx := slidepath.SlideIndex(f.Path); idx >= 0 {
+				if underused[idx] {
+					continue
+				}
+				underused[idx] = true
+			}
 		}
 		d := semanticDiagFromFitWithIR(sm, ir, f)
 		if f.Path == rotatedAccentDeckPath && d.SemanticPath == "" {
@@ -498,6 +512,34 @@ func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []pat
 		out = append(out, d)
 	}
 	return out
+}
+
+// sparseAliasCodes are the sparse-slide findings a DeckSpec author sees as the
+// one SLIDE_UNDERUSED: they measure the same emptiness differently and their
+// percentages disagreed. The raw fit report keeps them, so documented raw
+// contracts and waivers by those codes still resolve.
+var sparseAliasCodes = map[string]bool{
+	patterns.ErrCodeSlideUnderused:    true,
+	patterns.ErrCodeSparseFill:        true,
+	patterns.ErrCodeSparseLayout:      true,
+	patterns.ErrCodeSparsePlaceholder: true,
+}
+
+// sparseAsUnderused reports f as SLIDE_UNDERUSED when it is a sparse-slide
+// finding on a DeckSpec slide. A raw_json2pptx slide keeps its own code.
+func sparseAsUnderused(ir *semantic.DeckIR, f patterns.FitFinding) (patterns.FitFinding, bool) {
+	if !sparseAliasCodes[f.Code] {
+		return f, false
+	}
+	idx := slidepath.SlideIndex(f.Path)
+	if ir == nil || idx < 0 || idx >= len(ir.Slides) || ir.Slides[idx].Kind == semantic.KindRawJSON2pptx {
+		return f, false
+	}
+	if f.Code != patterns.ErrCodeSlideUnderused {
+		f.Code = patterns.ErrCodeSlideUnderused
+		f.Fix = nil
+	}
+	return f, true
 }
 
 // authorHasNoLever reports a finding the DeckSpec author cannot act on: it

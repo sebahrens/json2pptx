@@ -118,7 +118,8 @@ type spectrumLayout struct {
 	lefts                   []float64 // label left edge per sorted marker
 	widths                  []float64 // label box width per sorted marker
 	laneOf                  []int
-	clash                   int // 1 + sorted index of a label no stem-free position exists for; 0 when none
+	stemClear               float64 // stem a lane-0 label keeps above its dot's edge
+	clash                   int     // 1 + sorted index of a label no stem-free position exists for; 0 when none
 }
 
 func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any, size, margin, axisW float64) (spectrumLayout, int, bool) {
@@ -166,7 +167,19 @@ func spectrumMeasure(c *consultingCanvas, v map[string]any, ms []map[string]any,
 	}
 	l.endNeed = max(need(visualStr(v, "left_label"), c.w/2, true), need(visualStr(v, "right_label"), c.w/2, true))
 	track := spectrumTrackPt(c, size)
-	return l, -1, l.laneNeed*float64(l.lanes)+l.endNeed+track+9+5+4 <= c.h
+	// The stem clearance is a preference: a block too tight for it keeps the
+	// 8pt it always had rather than being refused.
+	l.stemClear = spectrumStemMinClearPt
+	if l.laneNeed*float64(l.lanes)+l.endNeed+track+9+5+4 > c.h {
+		return l, -1, false
+	}
+	// The drawn block is the lanes with their gaps and the stem clearance; the
+	// roomier stem is taken only when that whole block still fits.
+	wanted := (track+8)/2 + spectrumStemClearPt + float64(l.lanes-1)*(l.laneNeed+6) + l.laneNeed
+	if wanted <= c.h-l.endNeed-(track+9)-5-4 {
+		l.stemClear = spectrumStemClearPt
+	}
+	return l, -1, true
 }
 
 // spectrumClearStems keeps a marker's stem out of the labels in lower lanes.
@@ -203,6 +216,15 @@ func spectrumClearStems(l *spectrumLayout, ms []map[string]any, margin, axisW, f
 	}
 	return -1
 }
+
+// spectrumStemClearPt is the stem a label's lowest lane keeps above its dot's
+// edge: 8pt was hidden by the label's own bottom inset, so labels in the lane
+// nearest the axis read as sitting on their dots while the upper lanes hung
+// from long stems (go-slide-creator-jy4s9).
+const (
+	spectrumStemClearPt    = 20.0
+	spectrumStemMinClearPt = 8.0
+)
 
 // spectrumStemPad is the clearance kept between a stem and a label.
 const spectrumStemPad = 4.0
@@ -319,7 +341,7 @@ func drawConsultingSpectrum(c *consultingCanvas, v map[string]any) error {
 	track := spectrumTrackPt(c, lay.size)
 	dot := track + 8
 	lanes := float64(lay.lanes)
-	topGap := dot/2 + 8
+	topGap := dot/2 + lay.stemClear
 	base := topGap + (lanes-1)*(lay.laneNeed+6) + lay.laneNeed
 	avail := c.h - lay.endNeed - (track + 9) - 5 - 4
 	growth := max(0, min((avail-base)/lanes, 3*lay.laneNeed))

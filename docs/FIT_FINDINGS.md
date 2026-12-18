@@ -2496,7 +2496,7 @@ What keeps a full-slide pattern clear of it (`TestExemplarsClearTheUnderusedThre
 
 The measure is the same on every slide size because a pattern's point sizes follow the canvas (`shapegrid.Grid.CanvasScale`, see [PATTERNS.md](PATTERNS.md)): on a 14.7 x 8.3in designer slide the exemplar of every full-slide pattern is free of this finding and of the imbalance findings, as on the standard slide (`TestExemplarDeckUsesTheContentArea`). `process-flow-compact` alone on a slide still reports: it is a supporting band.
 
-On the DeckSpec surfaces the finding carries the same advice in both tools: `validate_deck_spec` / `semantic validate` report it with `remediation.primary` `{action: "add_detail_or_merge", params: {hint}}`, the kind and hint `render_deck` gives as `recommended_edit` (go-slide-creator-le9d0). `SPARSE_FILL` does the same.
+On the DeckSpec surfaces the finding carries the same advice in both tools: `validate_deck_spec` / `semantic validate` report it with `remediation.primary` `{action: "add_detail_or_merge", params: {hint}}`, the kind and hint `render_deck` gives as `recommended_edit` (go-slide-creator-le9d0). A DeckSpec author sees ONE code for an under-filled slide: `SPARSE_FILL`, `SPARSE_PLACEHOLDER` and `sparse_layout` are reported as `SLIDE_UNDERUSED`, once per slide, with a remedy drawn from the deck (the adjacent thin slide to combine with, or the kind's empty optional fields; go-slide-creator-5ovie). `raw_json2pptx` slides, `generate -fit-report` on raw JSON and waivers by the old code keep them as aliases.
 
 ```json
 {
