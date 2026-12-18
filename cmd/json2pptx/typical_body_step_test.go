@@ -68,8 +68,9 @@ var typicalBodySteps = []typicalBodyStep{
 		values: `{"headers":["Today","Target model"],"rows":[{"left":"Unit accountants report up a unit line","right":"Most accountants move to global services"},{"left":"Controllers produce the numbers","right":"Controllers become business partners"},{"left":"Each unit runs its own way of working","right":"New roles: process owner, service lead, data steward"}]}`,
 	},
 	{
-		// Four tiers with a line each: the lead label over 14pt lines.
-		name: "architecture", pattern: "arch-stack", largestPt: 18, smallestPt: 14,
+		// Four tiers with a description each draw as lanes (name tab, description
+		// block; go-slide-creator-jy4s9): the tab and the block read at one step.
+		name: "architecture", pattern: "arch-stack", largestPt: 18, smallestPt: 18,
 		values: `{"tiers":[{"label":"Business partnering","description":"In the units: partners own performance dialogue and investment advice."},{"label":"Centres of expertise","description":"At group: tax, treasury, technical accounting and planning."},{"label":"Global finance services","description":"Shared: transaction processing, period-end close, master data."},{"label":"Common foundation","description":"One chart of accounts, one ERP template, one data model."}]}`,
 	},
 	{
@@ -83,18 +84,17 @@ var typicalBodySteps = []typicalBodyStep{
 // wide or tall enough for a larger step than the table above, or too short
 // for it (measured, on the blank-title layout a pattern slide compiles onto):
 // atlas-multimaster's 857pt body (its corner piece now sits below the body
-// frame) sets the tiers and the lanes a step up; studio-rail's 427pt-tall body sets the tiers and lanes a step up, but
+// frame) sets the lanes a step up; studio-rail's 427pt-tall body sets the lanes a step up, but
 // its 758pt-wide body (drawn content starts right of the title rail since
 // RAILFIT 975a2429e / 2df6eecf8) holds the strip at the body step; harbor-artwork's 320pt body is short, so five lanes of six steps
 // fall to the pattern's documented 12/11pt dense step and the strip and tiers
 // to the body step. Bold lane labels are measured bold since 0c25512e7, so
 // atlas's five lanes set at the 14pt actor step; the five pillars read the same 20/16 on every
-// shipped template since the 182c5133a ladder; local-only
-// p-style sets the architecture tiers a step up.
+// shipped template since the 182c5133a ladder; the architecture lanes read
+// 18/18 on every template but harbor-artwork.
 var typicalBodyStepOverrides = map[string]map[string][2]float64{
-	"atlas-multimaster": {"architecture": {24, 18}, "swimlane": {18, 14}},
-	"p-style":           {"architecture": {24, 18}},
-	"studio-rail":       {"numbered-step-strip": {18, 14}, "architecture": {24, 18}, "swimlane": {18, 18}},
+	"atlas-multimaster": {"swimlane": {18, 14}},
+	"studio-rail":       {"numbered-step-strip": {18, 14}, "swimlane": {18, 18}},
 	"harbor-artwork":    {"numbered-step-strip": {18, 14}, "architecture": {14, 14}, "swimlane": {12, 11}},
 }
 

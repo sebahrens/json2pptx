@@ -4,7 +4,7 @@
   "exceptions": [
     {
       "template": "atlas-multimaster.pptx",
-      "sha256": "31919e6b37f1341e0b6cb9be79399c87fa51ac65ced90ba4edae5317eb35e3b4",
+      "sha256": "e44891ac1f014e1780a961e3c8ceb8f5363cf8db91f810fb269732d6fc3726a0",
       "tracking_issue": "go-slide-creator-ot18w",
       "reason": "Section Dark Override uses a layout-level clrMapOvr (bg2 maps to dk2, tx2 to lt2); the corpus gate resolves tx2 through the master map only and reports dark text on the dark fill that the override renders light",
       "checks": [

@@ -1644,7 +1644,7 @@ Slide Number Placeholder 6 #12 type=other font="tx1" mods={LumMod:0 LumOff:0 Tin
   level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
   level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
 == atlas-multimaster slideLayout10 "Content Short Title"
-title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+title #0 type=title font="tx2" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx2" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
 body #1 type=content font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
   level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
   level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
@@ -2317,7 +2317,7 @@ Slide Number Placeholder 6 #12 type=other font="tx1" mods={LumMod:0 LumOff:0 Tin
   level=7 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
   level=8 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
 == atlas-multimaster slideLayout27 "Ink Content Short Title"
-title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="lt1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="lt1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
 body #1 type=content font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="lt1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
   level=1 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
   level=2 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
@@ -2633,7 +2633,7 @@ Slide Number Placeholder 6 #12 type=other font="tx1" mods={LumMod:0 LumOff:0 Tin
   level=7 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
   level=8 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
 == atlas-multimaster slideLayout37 "Signal Content Short Title"
-title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="lt1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="lt1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
 body #1 type=content font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="lt1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
   level=1 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
   level=2 color="lt1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true
@@ -2872,7 +2872,7 @@ Slide Number Placeholder 6 #12 type=other font="tx1" mods={LumMod:0 LumOff:0 Tin
   level=7 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
   level=8 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1800 bold=false fromMaster=true
 == atlas-multimaster slideLayout44 "Slate Content Short Title"
-title #0 type=title font="" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
+title #0 type=title font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
 body #1 type=content font="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} inh="tx1" inhMods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} fromMaster=true
   level=1 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1600 bold=false fromMaster=true
   level=2 color="tx1" mods={LumMod:0 LumOff:0 Tint:0 Shade:0 Alpha:0 HasLumMod:false HasAlpha:false} size=1400 bold=false fromMaster=true

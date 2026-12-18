@@ -4339,8 +4339,8 @@ Three or more consecutive slides are content-dense.
 Three or more consecutive slides share the same visual family.
 
 - **Severity:** review
-- **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent slides that compile to the same visual family (e.g. three KPI slides back-to-back), which reads as monotonous. A table, a card grid (team) and numbered action rows (next_steps) are families of their own, not text. The parts of a continued exhibit (titles ending (1/2), (2/2) or (cont.)) count once, so a table split across two slides is not a run of two. Slides of the comparison family (comparison, option_matrix, pillars, matrix_2x2, risk_heatmap, framework) are read by kind: three different ones are not a run. Promoted to an error under strict validation.
-- **Action:** Change one slide of the run to a kind of another visual family (chart, KPI, process, timeline), or reorder slides so similar treatments are not adjacent. A section divider inside the run also breaks it but moves the footer tracker's section.
+- **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent slides that compile to the same visual family (e.g. three KPI slides back-to-back), which reads as monotonous. A table, a card grid (team) and numbered action rows (next_steps) are families of their own, not text. The parts of a continued exhibit (titles ending (1/2), (2/2) or (cont.)) count once, so a table split across two slides is not a run of two. Promoted to an error under strict validation.
+- **Action:** Vary the slide kinds across the run, or move a section divider into the middle of it. Reorder slides so similar treatments are not adjacent.
 
 ### `SEMANTIC_RHYTHM_SECTIONING`
 

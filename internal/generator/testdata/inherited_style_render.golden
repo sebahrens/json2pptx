@@ -3768,7 +3768,7 @@ ph(type="subTitle" idx=-) L7 src=master-txStyles color=#14171C scheme=tx1 sz=120
 ph(type="subTitle" idx=-) L8 src=master-txStyles color=#14171C scheme=tx1 sz=1200 b=- threshold=4.5
 ph(type="subTitle" idx=-) L9 src=master-txStyles color=#14171C scheme=tx1 sz=1200 b=- threshold=4.5
 == atlas-multimaster slideLayout10
-ph(type="title" idx=-) L1 src=master-txStyles color=#1D2B45 scheme=tx2 sz=2400 b=- threshold=3.0
+ph(type="title" idx=-) L1 src=master-txStyles color=#1D2B45 scheme=tx2 sz=3000 b=- threshold=3.0
 ph(type="title" idx=-) L2 none
 ph(type="title" idx=-) L3 none
 ph(type="title" idx=-) L4 none
@@ -5613,7 +5613,7 @@ ph(type="sldNum" idx=-) L7 src=master-txStyles color=#FFFFFF scheme=tx1 sz=1800 
 ph(type="sldNum" idx=-) L8 src=master-txStyles color=#FFFFFF scheme=tx1 sz=1800 b=- threshold=3.0
 ph(type="sldNum" idx=-) L9 src=master-txStyles color=#FFFFFF scheme=tx1 sz=1800 b=- threshold=3.0
 == atlas-multimaster slideLayout27
-ph(type="title" idx=-) L1 src=master-txStyles color=#FFFFFF scheme=tx1 sz=2400 b=- threshold=3.0
+ph(type="title" idx=-) L1 src=master-txStyles color=#FFFFFF scheme=tx1 sz=3000 b=- threshold=3.0
 ph(type="title" idx=-) L2 none
 ph(type="title" idx=-) L3 none
 ph(type="title" idx=-) L4 none
@@ -6578,7 +6578,7 @@ ph(type="sldNum" idx=-) L7 src=master-txStyles color=#FFFFFF scheme=tx1 sz=1800 
 ph(type="sldNum" idx=-) L8 src=master-txStyles color=#FFFFFF scheme=tx1 sz=1800 b=- threshold=3.0
 ph(type="sldNum" idx=-) L9 src=master-txStyles color=#FFFFFF scheme=tx1 sz=1800 b=- threshold=3.0
 == atlas-multimaster slideLayout37
-ph(type="title" idx=-) L1 src=master-txStyles color=#FFFFFF scheme=tx1 sz=2400 b=- threshold=3.0
+ph(type="title" idx=-) L1 src=master-txStyles color=#FFFFFF scheme=tx1 sz=3000 b=- threshold=3.0
 ph(type="title" idx=-) L2 none
 ph(type="title" idx=-) L3 none
 ph(type="title" idx=-) L4 none
@@ -7351,7 +7351,7 @@ ph(type="sldNum" idx=-) L7 src=master-txStyles color=#14171C scheme=tx1 sz=1800 
 ph(type="sldNum" idx=-) L8 src=master-txStyles color=#14171C scheme=tx1 sz=1800 b=- threshold=3.0
 ph(type="sldNum" idx=-) L9 src=master-txStyles color=#14171C scheme=tx1 sz=1800 b=- threshold=3.0
 == atlas-multimaster slideLayout44
-ph(type="title" idx=-) L1 src=master-txStyles color=#14171C scheme=tx1 sz=2400 b=- threshold=3.0
+ph(type="title" idx=-) L1 src=master-txStyles color=#14171C scheme=tx1 sz=3000 b=- threshold=3.0
 ph(type="title" idx=-) L2 none
 ph(type="title" idx=-) L3 none
 ph(type="title" idx=-) L4 none

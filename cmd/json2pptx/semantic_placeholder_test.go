@@ -228,10 +228,17 @@ func TestPlanDraftIsBlockedOnEveryFillToken(t *testing.T) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
+	// The draft carries what the brief gives and no __FILL__ for a date the
+	// brief does not name (go-slide-creator-k6g7p); an author scaffolds the
+	// date back as the token, and that token still blocks.
+	if _, has := doc.(map[string]any)["meta"].(map[string]any)["date"]; has {
+		t.Fatalf("the draft carries a meta.date the brief did not give: %s", raw)
+	}
+	doc.(map[string]any)["meta"].(map[string]any)["date"] = "__FILL__"
 	want := map[string]bool{}
 	collectFillPaths(doc, "", want)
 	if !want["/meta/date"] {
-		t.Fatalf("the draft no longer carries __FILL__ at /meta/date; the test needs another meta field: %s", raw)
+		t.Fatalf("no __FILL__ at /meta/date: %s", raw)
 	}
 
 	env := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": doc, "template": "midnight-blue"}))

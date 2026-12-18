@@ -60,6 +60,13 @@ func coherentConsultingMaximum(name string, value any) any {
 	return value
 }
 
+// measuredRoleRefusal is a refusal about one field that names the length that
+// fits ("max N characters") and addresses it by path: splitting the slide
+// cannot help a role header (B18GREEN: the RACI refusal no longer says split).
+func measuredRoleRefusal(e *patterns.ValidationError) bool {
+	return e.Path != "" && e.Fix != nil && strings.Contains(e.Message, "max ") && strings.Contains(e.Message, " characters")
+}
+
 func TestConsultingSchemaMaximaAreMeasured(t *testing.T) {
 	for _, name := range []string{"checklist", "decision-tree", "fishbone-framework", "image-hero", "ipo-flow", "issue-tree", "numeric-heatmap", "org-chart", "pestel-framework", "progress-list", "prose-2col", "raci-matrix", "sources-list", "spectrum", "stakeholder-map", "status-board", "talent-nine-box", "three-horizons", "timeline-vertical", "venn-framework"} {
 		t.Run(name, func(t *testing.T) {
@@ -76,7 +83,7 @@ func TestConsultingSchemaMaximaAreMeasured(t *testing.T) {
 				grid, err := p.Expand(patterns.ExpandContext{Theme: a.Theme, LayoutBounds: patterns.LayoutBounds{Width: bounds.CX, Height: bounds.CY}}, values, nil, nil)
 				if err != nil {
 					var measured *patterns.ValidationError
-					if !errors.As(err, &measured) || measured.Code != patterns.ErrCodeBodyTooLong || !strings.Contains(err.Error(), "split") {
+					if !errors.As(err, &measured) || measured.Code != patterns.ErrCodeBodyTooLong || !(strings.Contains(err.Error(), "split") || measuredRoleRefusal(measured)) {
 						t.Fatalf("%s unmeasured refusal: %v", tpl, err)
 					}
 					t.Logf("%s measured expansion refusal: %v", tpl, err)

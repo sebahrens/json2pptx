@@ -20,18 +20,20 @@ import (
 // Since go-slide-creator-6h1fy a tier's items are drawn as component blocks,
 // which the example fits; the reproduction keeps the joined detail line by
 // giving the first tier an item past the 40-character component budget and
-// the second a description, so no tier has components.
-const archOnShortSpec = `{"meta":{"template":"harbor-artwork","title":"Architecture validation mismatch"},"slides":[{"kind":"architecture","rails":["Security & compliance","Cost governance"],"source":"Platform architecture review","takeaway":"Every tier ships independently; the rails are owned centrally.","takeaway_placement":"band","tiers":[{"items":["Web console","Mobile approvals","Partner portal for resellers and distributors"],"label":"Experience"},{"description":"Orders, pricing, fulfilment, identity","label":"Services"},{"description":"Event stream, warehouse, feature store","label":"Data"},{"description":"Kubernetes, observability, secrets","label":"Platform"}],"title":"Four tiers, two concerns that cut across them"}]}`
+// the second a description, so no tier has components. The widened
+// harbor-artwork body frames hold the old 46-character item, so the item is
+// 78 characters (the tier then renders at 11.3pt).
+const archOnShortSpec = `{"meta":{"template":"harbor-artwork","title":"Architecture validation mismatch"},"slides":[{"kind":"architecture","rails":["Security & compliance","Cost governance"],"source":"Platform architecture review","takeaway":"Every tier ships independently; the rails are owned centrally.","takeaway_placement":"band","tiers":[{"items":["Web console","Mobile approvals","Partner portal for resellers, distributors, integrators and agencies worldwide"],"label":"Experience"},{"description":"Orders, pricing, fulfilment, identity","label":"Services"},{"description":"Event stream, warehouse, feature store","label":"Data"},{"description":"Kubernetes, observability, secrets","label":"Platform"}],"title":"Four tiers, two concerns that cut across them"}]}`
 
 // wantArchPatch is the cut both surfaces must describe, tried on the spec
-// before it is described: the smallest cut that clears the refused tier — its
-// longest item (go-slide-creator-4mmvb). It deletes authored text, so it is an
+// before it is described: the smallest cut that clears the refused tier — the
+// shortest item whose removal does (go-slide-creator-4mmvb). It deletes authored text, so it is an
 // editorial cut in the message, not an offered patch (go-slide-creator-0njvv).
-var wantArchPatch = []any{map[string]any{"op": "remove", "path": "/slides/0/tiers/0/items/2"}}
+var wantArchPatch = []any{map[string]any{"op": "remove", "path": "/slides/0/tiers/0/items/0"}}
 
 // wantArchAlternative: the finding never advises the kind's plain text layout
 // (go-slide-creator-kkjeo); it names the cut it verified instead.
-const wantArchAlternative = "editorial cut, not a repair (it deletes authored text; your decision, not applied): removing /slides/0/tiers/0/items/2"
+const wantArchAlternative = "editorial cut, not a repair (it deletes authored text; your decision, not applied): removing /slides/0/tiers/0/items/0"
 
 func decodeSpecObject(t *testing.T, raw string) map[string]any {
 	t.Helper()
@@ -133,10 +135,10 @@ func TestRenderDeckSpecRefusalIsSourceAddressedAndRepairable(t *testing.T) {
 	}
 	measured, _ := d.Evidence["measured"].(map[string]any)
 	allowed, _ := d.Evidence["allowed"].(map[string]any)
-	if measured["font_pt"] != 11.04 || allowed["min_font_pt"] != 12.0 {
-		t.Errorf("evidence = %+v, want measured 11.04pt (the first tier on harbor-artwork) against allowed 12pt", d.Evidence)
+	if measured["font_pt"] != 11.28 || allowed["min_font_pt"] != 12.0 {
+		t.Errorf("evidence = %+v, want measured 11.28pt (the first tier on harbor-artwork) against allowed 12pt", d.Evidence)
 	}
-	if d.Evidence["text"] != "Web console, Mobile approvals, Partner portal for resellers and distributors" {
+	if d.Evidence["text"] != "Web console, Mobile approvals, Partner portal for resellers, distributors, integrators and agencies worldwide" {
 		t.Errorf("evidence.text = %v", d.Evidence["text"])
 	}
 	if d.patchVerified || (d.NextToolCall != nil && d.NextToolCall.Tool == "validate_deck_spec") {
