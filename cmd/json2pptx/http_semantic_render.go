@@ -119,6 +119,7 @@ func renderSemanticForHTTP(ctx context.Context, cfg config.Config, req api.Seman
 			d := semanticTemplateDiagnostic(input.Template, cfg.Templates.Dir, templateResolutionCode(tplErr), tplErr)
 			res := buildSemanticRenderFailure(compileResult, errors.New(d.Message))
 			res.Diagnostics = append(res.Diagnostics, semanticDiagFromCompile(*d))
+			res.Diagnostics = withStorylineFindings(res.Diagnostics, input, compileResult)
 			return res, "", nil
 		}
 		defer templateCleanup()

@@ -619,16 +619,7 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 	if run.Early != nil {
 		// The run could not start (an unresolvable template): render answers
 		// with these findings alone, so validate does too.
-		eval.Diagnostics = []semanticDiagnostic{}
-		for _, d := range run.EarlyDiagnostics {
-			eval.Diagnostics = append(eval.Diagnostics, semanticDiagFromCompile(d))
-		}
-		// The deck-level storyline findings read only the compiled slides, so
-		// they are measured without a template: a patch that fixes the template
-		// must not be charged with them when they surface on the next call
-		// (go-slide-creator-k6g7p).
-		story := collectStorylineFindings(authoredView(input))
-		eval.Diagnostics = mergeStaticDiagnostics(eval.Diagnostics, finishFitDiagnostics(compileResult.SourceMap, compileResult.IR, story))
+		eval.Diagnostics = earlyRunDiagnostics(run, input, compileResult)
 		return eval
 	}
 	eval.Diagnostics = run.Result.Diagnostics
@@ -643,6 +634,28 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning(eval.Template, choice.Source))
 	}
 	return eval
+}
+
+// earlyRunDiagnostics is the finding set of a run that could not start (an
+// unresolvable template), shared by validate_deck_spec and render_deck_spec so
+// both report the same one: the early findings plus the deck-level storyline
+// findings. Those read only the compiled slides, so they are measured without
+// a template: a patch that fixes the template must not be charged with them
+// when they surface on the next call (go-slide-creator-k6g7p).
+func earlyRunDiagnostics(run specRunOutcome, input *PresentationInput, cr *semantic.CompileResult) []semanticDiagnostic {
+	out := []semanticDiagnostic{}
+	for _, d := range run.EarlyDiagnostics {
+		out = append(out, semanticDiagFromCompile(d))
+	}
+	return withStorylineFindings(out, input, cr)
+}
+
+// withStorylineFindings adds the deck-level storyline findings to the findings
+// of a run that stopped before it had a template; every such early return
+// (MCP, CLI and HTTP render) goes through it.
+func withStorylineFindings(have []semanticDiagnostic, input *PresentationInput, cr *semantic.CompileResult) []semanticDiagnostic {
+	story := collectStorylineFindings(authoredView(input))
+	return mergeStaticDiagnostics(have, finishFitDiagnostics(cr.SourceMap, cr.IR, story))
 }
 
 // templateResult is a spec's verdict on one template: whether it renders
@@ -1305,7 +1318,14 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, err.Error()), nil
 	}
 	if run.Early != nil {
-		return run.Early, nil
+		if len(run.EarlyDiagnostics) == 0 {
+			return run.Early, nil
+		}
+		// The finding envelope validate_deck_spec returns for the same run.
+		eval := specEvaluation{Diagnostics: collapseDiagnostics(earlyRunDiagnostics(run, input, compileResult))}
+		ds := envelopeDiagnostics(eval.Diagnostics)
+		enrichSemanticKindDiagnostics(ds)
+		return specFailureResult(filename, data, eval, ds), nil
 	}
 	// Layouts are bound by the run: name the host it chose, as validate's
 	// layouts list does (go-slide-creator-i2djn).
