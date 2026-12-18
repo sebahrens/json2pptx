@@ -8,7 +8,7 @@ Read titles alone for situation → complication → resolution → evidence →
 
 ## 2. Every title is an action title
 
-State the conclusion in a sentence with the key number. Aim for two lines on wide layouts. Keep short, deliberate rail stacks. If a title wraps one word per line, try a wider layout first. Check the new image for the full title, figures, source and body.
+State the conclusion in a sentence with the key number. Aim for two lines on wide layouts. Keep short, deliberate rail stacks. If a title wraps one word per line, try a wider layout first. Check the image for the full title, figures, source and body.
 
 | Topic title (don't) | Action title (do) |
 |---|---|

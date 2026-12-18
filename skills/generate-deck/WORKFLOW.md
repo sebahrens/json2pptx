@@ -59,7 +59,7 @@ clean (`stored_layout_map`); decks then need none. Example:
 (`list_slide_kinds(kinds:["layout_page"], template)`; `layout_pages_no_boxes`: static pages); whole, or
 omitted to derive. An unknown layout, box or slot is refused. A slide the layout cannot hold keeps its pattern with a
 `SEMANTIC_LAYOUT_ROUTE` warning: map another layout for that count.
-Fills inherit the layout's bold, alignment, size; bullets use the template glyph. Peer `regions` share body and heading size; text beside an exhibit is top-aligned. A named layout is kept whatever its title or zone size (noted; a long title wraps); it binds title/section/closing by its title frame; `plain_list`/`pillars`/process map item by item onto its text grids or icons; `team` folds role into bio without a role box.
+Fills inherit the layout's bold, alignment, size and bullet glyph. Peer `regions` share body and heading size; text beside an exhibit is top-aligned. A named layout is kept whatever its title or zone size (noted; a long title wraps); it binds title/section/closing by its title frame; `plain_list`/`pillars`/process map item by item onto its text grids or icons; `team` folds role into bio.
 
 ### One slide or several: spatial planning
 

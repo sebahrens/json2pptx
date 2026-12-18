@@ -31,7 +31,7 @@ message → visual table. `score_deck` flags storyline faults
 
 **Lead and accent:** `subtitle` on a content kind is a lead line (≤140) in the layout's subtitle box, else under the title. `==phrase==` in a title, bullet or body sets it in the template accent; `**bold**` stays.
 
-**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate becomes the milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set a highlight. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip. `icon` (`list_icons` name) on a pillars/kpi/process item draws a glyph disc.
+**Derived marks (no fields):** a phase-roadmap description naming a dated freeze/deadline/decision/go-live/gate gets a milestone marker; a KPI caption ending "up from X"/"vs Y" becomes the comparator line with an arrow; a table row or bar category named by exactly one of title/takeaway/insights is highlighted unless you set one. Slides after a pillars/cycle/process/framework slide whose titles name its items get an item strip. `icon` (`list_icons` name) on a pillars/kpi/process item draws a glyph disc.
 
 ## Choose the authoring path
 

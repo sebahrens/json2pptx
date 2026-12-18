@@ -1,6 +1,6 @@
 # Findings and repair decisions
 
-Never load a catalog: `describe_finding` explains a code. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
+`describe_finding` explains a code; load no catalog. Rationale: [docs/FIT_FINDINGS.md](../../docs/FIT_FINDINGS.md).
 
 ## DeckSpec findings (`validate_deck_spec`, `render_deck_spec`)
 
@@ -20,7 +20,7 @@ message is that number, "slide index N" 0-based).
   `remediation.primary` is the action: `apply_patch`, `shorten_text`
   (`max_chars` / `max_words`), `reduce_items` (`max_items`, `min_items`),
   `split_slide` (`max_rows`, `row`), `replace_value` (`did_you_mean`,
-  `available`, `expected_shape`, `example`), `add_detail_or_merge` (`hint`;
+  `available`, `expected_shape`, `example`), `add_detail_or_merge` (`hint`: a line of detail per entry, a denser kind, or merge;
   `SLIDE_UNDERUSED` / `SPARSE_FILL` / `SPARSE_SINGLE_ROW_FLOW`, render's
   `recommended_edit`); `next_tool_call` is the patch.
   `patch_verified: true`: the server applied that patch and re-validated:
@@ -44,8 +44,7 @@ message is that number, "slide index N" 0-based).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
   `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny area): `swap_layout` `blank-title`.
   `CONTENT_OVER_CHROME`: content crosses footer/logo/art; `set_max_height_pct`.
-  `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words: cut boxes to
-  `max_words` or keep ≤`max_boxes` per row.
+  `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words: cut to `max_words` or ≤`max_boxes` per row.
   `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
   `rendered_pt` a renderer's): shorten the longest or use fewer.
   `EXHIBIT_FLOATING` / `EXHIBIT_TEXT_SMALL`: exhibit between empty bands / text far under its room: fill or merge.
@@ -60,8 +59,7 @@ deck you sent (`/template`, `/slides/1/content/1/table_value/rows/0/2/conditiona
 field to add has its future pointer. `slide_number` is the
 rendered slide, 1-based; a tool's `slide_index` = `slide_number - 1`.
 A pattern text-budget warning (`BODY_TOO_LONG`, `HEADLINE_TOO_LONG`,
-`TEXT_EXCEEDS_SHAPE`) naming one value has its pointer as
-`path` (`/slides/N/pattern/values/2/big`, `…/values/steps/3/label`) and,
+`TEXT_EXCEEDS_SHAPE`) naming one value has its pointer as `path` (`/slides/N/pattern/values/2/big`, `…/values/steps/3/label`) and,
 when it states a budget, `fix: {kind: "rewrite_field", params: {path,
 max_chars, pattern}}`: rewrite that field yourself within `max_chars`.
 `NODE_LABEL_TOO_LONG` (label inside a `cycle-nodes` / `radial-hub` circle):
@@ -75,7 +73,7 @@ apply `fix` (`remove_key` `labels`: labels move outside).
   split the slide or rewrite copy, never truncate blindly.
 - `review` / `info`: a judgment for the author; inspect the render.
   `fit_overflow` at `info` (one per slide): a `shape_grid` cell fits only
-  through a stored autofit scale, so its size differs between renderers.
+  through a stored autofit scale (its size differs by renderer).
   Apply `fix` (`reduce_cell_text`: `cell_path`, `max_chars`; `cells` lists
   every affected cell) or give the cells height.
 

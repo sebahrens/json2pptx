@@ -37,7 +37,7 @@ func mcpGenerateTool() mcp.Tool {
 		mcp.WithObject("presentation",
 			mcp.Description(`Presentation definition (list_templates: template names, layout_ids, placeholder_ids).
 
-Minimal example:
+Example:
 {"template":"my-template","slides":[{"layout_id":"slideLayout1","content":[{"placeholder_id":"title","type":"text","text_value":"Hello World"}]}]}
 
 Content types and their value fields:
@@ -51,21 +51,18 @@ Content types and their value fields:
 - diagram: "diagram_value":{"type":"timeline|process_flow|pyramid|venn|swot|org_chart|gantt|matrix_2x2|porters_five_forces|house_diagram|business_model_canvas|value_chain|nine_box_talent|kpi_dashboard|heatmap|fishbone|pestel|panel_layout|icon_columns|icon_rows|stat_cards","title":"...","data":{...}}
 - image: "image_value":{"path":"/path/to/image.png","alt":"description"}
 
-Per-slide "pattern" (XOR shape_grid) expands into a shape_grid; see list_patterns / show_pattern.
-Example: `+patternExampleSnippet(exampleSnippetPattern)+`
+Per-slide "pattern" (XOR shape_grid); see list_patterns / show_pattern. Example: `+patternExampleSnippet(exampleSnippetPattern)+`
 
-Per-slide "shape_grid" (XOR pattern) places preset shapes in a grid.
-Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
-Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span".
-Grid options: "columns" (number or width array), "gap" (points), "bounds" (percent {x,y,width,height}), "vertical_align" (stretch default|top|center|bottom|auto), "links" (connectors).
+Per-slide "shape_grid" (XOR pattern): preset shapes in a grid. Example: {"shape_grid":{"columns":3,"rows":[{"cells":[{"shape":{"geometry":"roundRect","fill":"#4472C4","text":"Step 1"}},{"shape":{"geometry":"rightArrow"}},{"shape":{"geometry":"roundRect","text":"Step 2"}}]}]}}
+Cells: "shape" (geometry rect|roundRect|ellipse|diamond|chevron|rightArrow|hexagon, fill, line, text) or "table"; "col_span", "row_span". Grid: "columns" (number or widths), "gap" (pt), "bounds" (percent {x,y,width,height}), "vertical_align" (stretch|top|center|bottom|auto), "links".
 
-Optional top-level fields: output_filename, accent_strategy, "viewing_mode" ("present" default|"read"), "type_scale" ("compact" raw default|"comfortable"|"presentation"), "design_mode", "defaults" (table_style, cell_style), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
+Optional top-level: output_filename, accent_strategy, "viewing_mode" (present default|read), "type_scale" (compact raw default|comfortable|presentation), design_mode, "defaults" (table_style, cell_style), "footer" (enabled, left_text), "theme_override" (colors, title_font, body_font).
 
-Opt-in deck-level fields (get_capabilities.features):
-- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker): footer chrome, off on title/closing; tracker prints the section name.
+Opt-in (get_capabilities.features):
+- "chrome" (confidentiality, client_name, project_code, footer_date, page_numbers (enabled, format, skip), section_crumb, tracker): footer chrome, off on title/closing.
 - "structure":{"cover":{...},"closing":{...},"auto_agenda":true,"sections":[{"title":"...","slides":[...]}]}: expands to slides with dividers; not with "slides".
 
-Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layout_id, content) paginates table rows.`),
+Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layout_id, content).`),
 			mcp.Properties(map[string]any{
 				"template":      map[string]any{"type": "string", "description": "Registered template NAME, never a path (use list_templates to discover available names). Mutually exclusive with template_path."},
 				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered — bring-your-own. Resolved against base_dir (default the server CWD) and must stay inside it. Exclusive with template; check layouts with examine_template(template_path=...) first."},
@@ -90,14 +87,14 @@ Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layo
 			mcp.Description("Override the presentation's template with a registered template name for this call, as in validate_input. Also overrides presentation.template_path."),
 		),
 		mcp.WithBoolean("fit_report",
-			mcp.Description("When true, include fit_findings (text overflow, placeholder overflow, footer collision, bounds checks). Default: false."),
+			mcp.Description("When true, include fit_findings (text/placeholder overflow, footer collision, bounds checks)."),
 			mcp.DefaultBool(false),
 		),
 		mcp.WithBoolean("verbose_fit",
-			mcp.Description("When true, return all fit findings without the per-slide budget limit (default: 5 per slide). Default: false."),
+			mcp.Description("When true, return all fit findings, not 5 per slide."),
 		),
 		mcp.WithBoolean("strict_unknown_keys",
-			mcp.Description("When true, unknown JSON keys are errors that block generation. When false (default), unknown keys are reported as warnings and generation proceeds."),
+			mcp.Description("When true, unknown JSON keys block generation; default false: warnings only."),
 		),
 		mcp.WithString("output_validation",
 			mcp.Description("Post-generation PPTX validation: off, warn (findings in the response) or strict (default; blocking findings fail the call, and next_tool_call names repair_slide)."),
@@ -110,7 +107,7 @@ Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layo
 			mcp.DefaultString("warn"),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute, existing directory that relative asset paths (image_value.path, background.image, shape_grid image/icon paths) resolve against. Default: the server CWD, which is not portable."),
+			mcp.Description("Existing absolute directory that relative asset paths (image, background, icon) resolve against. Default: the server CWD, not portable."),
 		),
 		idempotencyKeyToolParam(),
 	))
@@ -202,17 +199,17 @@ func mcpValidateTool() mcp.Tool {
 			}),
 		),
 		mcp.WithString("template",
-			mcp.Description("Override presentation.template with a registered template name for this validation only. Also overrides presentation.template_path; the presentation object is not changed."),
+			mcp.Description("Registered template name overriding presentation.template and template_path for this validation only."),
 		),
 		mcp.WithBoolean("fit_report",
-			mcp.Description("When true, run per-cell text overflow measurement and include NDJSON-style fit findings in the result. Default: true."),
+			mcp.Description("When true (default), measure per-cell text overflow and include fit findings."),
 			mcp.DefaultBool(true),
 		),
 		mcp.WithBoolean("verbose_fit",
-			mcp.Description("When true, return all fit findings without the per-slide budget limit (default: 5 per slide). Default: false."),
+			mcp.Description("When true, return all fit findings, not 5 per slide."),
 		),
 		mcp.WithBoolean("strict_unknown_keys",
-			mcp.Description("When true, unknown JSON keys are errors that block validation. When false (default), unknown keys are reported as warnings."),
+			mcp.Description("When true, unknown JSON keys are errors; default false: warnings."),
 		),
 		mcp.WithString("placeholder_policy",
 			mcp.Description("Policy for leftover __FILL__ tokens from plan_deck skeletons: off, warn (default; each reported with its path) or strict (errors)."),
@@ -220,7 +217,7 @@ func mcpValidateTool() mcp.Tool {
 			mcp.DefaultString("warn"),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute, existing directory that relative asset paths (image_value.path, background.image, shape_grid image/icon paths) resolve against, as on generate_presentation. Omit if every path is absolute or a URL."),
+			mcp.Description("Existing absolute directory that relative asset paths (image, background, icon) resolve against, as on generate_presentation."),
 		),
 	)
 }

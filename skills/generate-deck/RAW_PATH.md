@@ -9,21 +9,18 @@ Use `recommend_visual` if undecided,
 then `list_patterns` and `show_pattern` for live schemas and `example_values`.
 Pattern `values` may be an object or array. `expand_pattern` returns editable
 `shape_grid`, density warnings and cell budgets. Keep its
-`source: "pattern:<name>"` stamp: template-derived sizes may otherwise fail
-constrained mode.
+`source: "pattern:<name>"` stamp: template-derived sizes may fail constrained mode without it.
 
 Run `validate_input` with `fit_report:true` before
-`generate_presentation`. Use `strict_unknown_keys` when authoring fresh
-JSON so misspelled fields fail early. Replace every `__FILL__` skeleton token
+`generate_presentation`. Use `strict_unknown_keys` on fresh JSON so misspelled fields fail early. Replace every `__FILL__` skeleton token
 with authored content; use `placeholder_policy:"strict"` for a publishable
 run. `design_mode` is a **deck field**, `contrast_check` is a **slide field**,
 and typed content uses the matching `*_value` property declared by
 `get_input_schema`. In constrained mode use scheme colors and template
 type sizes; hex is refused everywhere, tables and nested grids included.
-Use `design_mode:"free"` only when explicit hex colors or absolute sizing
-are intentional.
+Use `design_mode:"free"` only for intentional hex colors or absolute sizing.
 
-Two raw-only patterns cover pages DeckSpec kinds do not: `contact-directory`
+Two raw-only patterns cover pages DeckSpec lacks: `contact-directory`
 ("who to call": grouped rows of circular headshots, names, titles; ≤24 people) and `text-sidebar` (prose beside one large key-message panel). Prefer `comparison-2col` /
 `before-after` to `slide_type: "comparison"` (`COMPARISON_PREFER_PATTERN`).
 
