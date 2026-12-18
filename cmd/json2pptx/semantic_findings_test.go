@@ -476,10 +476,22 @@ func TestDeckSpecFindingParityCorpus(t *testing.T) {
 		t.Error(problem)
 	}
 
-	// A template that does not resolve is the same single finding in both.
+	// A template that does not resolve is the same one template finding in
+	// both, beside the deck-level storyline findings, which read only the
+	// compiled slides (go-slide-creator-k6g7p).
 	missing := deckSpecVerdicts(t, mc, map[string]any{"spec": corpus["pitch"], "template": "definitely-not-a-template"})
 	assertFindingParity(t, "missing template", missing)
-	if missing.Validate.OK || len(missing.Validate.Findings) != 1 || !strings.HasSuffix(missing.Validate.Findings[0].Code, "TEMPLATE_NOT_FOUND") {
+	templateFindings := 0
+	for _, f := range missing.Validate.Findings {
+		switch {
+		case strings.HasSuffix(f.Code, "TEMPLATE_NOT_FOUND"):
+			templateFindings++
+		case strings.HasSuffix(f.Code, "NO_EXECUTIVE_SUMMARY"), strings.HasSuffix(f.Code, "CLOSING_WITHOUT_NEXT_STEPS"):
+		default:
+			t.Errorf("missing template: unexpected finding %s", f.Code)
+		}
+	}
+	if missing.Validate.OK || templateFindings != 1 {
 		t.Errorf("missing template: %+v", missing.Validate.Findings)
 	}
 }

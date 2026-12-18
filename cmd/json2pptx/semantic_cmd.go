@@ -803,6 +803,7 @@ func runCompiledSpecCLI(specPath string, input *PresentationInput, compileResult
 		d := semanticTemplateDiagnostic(input.Template, cfg.Templates.Dir, templateResolutionCode(tplErr), tplErr)
 		res := buildSemanticRenderFailure(compileResult, errors.New(d.Message))
 		res.Diagnostics = append(res.Diagnostics, semanticDiagFromCompile(*d))
+		res.Diagnostics = withStorylineFindings(res.Diagnostics, input, compileResult)
 		return res, RenderResult{}, nil
 	} else {
 		templateCleanup()
