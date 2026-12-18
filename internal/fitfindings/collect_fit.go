@@ -1356,9 +1356,13 @@ var patternRecommendedMax = map[string]int{
 	// cells too, so a cell-count limit here can only fire on a conforming 2x2.
 	"timeline-horizontal": 30, // 10 stops (the pattern's own maximum) x 3 cells
 
-	"process-flow":    8,
-	"comparison-2col": 8,
-	"before-after":    8,
+	"process-flow": 8,
+	// A comparison or before/after counts two text cells per row plus the
+	// headers: a 5-row one is 12 cells and reads well. The patterns measure
+	// their own readable fit (BODY_TOO_LONG), so this only bounds the
+	// pattern's row cap (10 rows, 22 cells) (go-slide-creator-jbu6e).
+	"comparison-2col": 22,
+	"before-after":    22,
 }
 
 // CollectGridOccupancyFindings checks authored raw-grid slot underfill and

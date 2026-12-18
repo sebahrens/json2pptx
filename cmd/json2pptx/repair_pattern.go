@@ -300,6 +300,18 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	if !ok {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: fmt.Sprintf("field %q is not an array", path)}
 	}
+	if linkedByParent(arr) {
+		// A tree's nodes name their parents: a cut at an index leaves nodes
+		// whose parent is on the other slide, and the pattern then refuses
+		// each half with "must reference an earlier parent"
+		// (go-slide-creator-vdjlx).
+		return appliedFix{
+			Kind:    "split_pattern",
+			Applied: false,
+			Code:    "semantic_review_required",
+			Message: fmt.Sprintf("%q is a tree (its items name their parents): splitting it at an index would separate nodes from their parents; shorten the branch labels or drop a level so the tree fits one slide, or make two trees on two slides", path),
+		}
+	}
 	firstN := intParam(params, "first")
 	if firstN <= 0 {
 		firstN = (len(arr) + 1) / 2
@@ -358,6 +370,19 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	newSlides = append(newSlides, input.Slides[slideIdx+1:]...)
 	input.Slides = newSlides
 	return appliedFix{Kind: "split_pattern", Applied: true, Message: fmt.Sprintf("split %q into 2 slides (%d + %d items)", path, firstN, len(arr)-firstN)}
+}
+
+// linkedByParent reports whether the items of a values array name a parent
+// item (a tree's nodes), so the array cannot be cut at an index.
+func linkedByParent(items []any) bool {
+	for _, raw := range items {
+		if item, ok := raw.(map[string]any); ok {
+			if parent, _ := item["parent"].(string); parent != "" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // patternArrayMinItems is the fewest items the pattern's schema allows in the

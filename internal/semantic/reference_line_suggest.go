@@ -123,6 +123,9 @@ func referenceLevelsIn(text string) []referenceLevel {
 			if gap < 0 || gap > referenceReach {
 				continue
 			}
+			if countedThing(text[f[1]:]) {
+				continue // "28 FTE": a count of something, not a value on the chart's scale
+			}
 			figure := strings.TrimSpace(text[f[0]:f[1]])
 			value, ok := referenceValue(figure)
 			if !ok {
@@ -133,6 +136,25 @@ func referenceLevelsIn(text string) []referenceLevel {
 		}
 	}
 	return out
+}
+
+// nonUnitFollowers are the short words that may follow a plotted figure
+// ("target 0.78 per share", "goal of 40 by 2027").
+var nonUnitFollowers = map[string]bool{
+	"per": true, "in": true, "by": true, "of": true, "for": true, "at": true, "to": true,
+	"vs": true, "and": true, "or": true, "is": true, "on": true, "from": true, "with": true,
+	"the": true, "a": true, "as": true, "while": true, "but": true, "when": true, "if": true,
+}
+
+// followerWord is the word opening the text after a figure.
+var followerWord = regexp.MustCompile(`^\s*([A-Za-z]{2,})\b`)
+
+// countedThing reports a figure that counts something named right after it
+// (28 FTE, 40 people, 12 days): a value in another unit than the chart's
+// (go-slide-creator-memk3).
+func countedThing(after string) bool {
+	m := followerWord.FindStringSubmatch(after)
+	return m != nil && !nonUnitFollowers[strings.ToLower(m[1])]
 }
 
 // referenceValue is the number in a figure as the chart would plot it: the

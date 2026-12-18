@@ -34,7 +34,7 @@ func consultingTreeLevels(v map[string]any, maxDepth int) error {
 		} else {
 			p, ok := seen[parent]
 			if !ok {
-				return fmt.Errorf("node %q must reference an earlier parent (cycles and missing parents are invalid)", id)
+				return fmt.Errorf("%s", treeParentProblem(nodes, i, id, parent))
 			}
 			levels[i] = levels[p] + 1
 		}
@@ -45,4 +45,20 @@ func consultingTreeLevels(v map[string]any, maxDepth int) error {
 		return fmt.Errorf("tree requires at least one root and 2–%d levels", maxDepth)
 	}
 	return nil
+}
+
+// treeParentProblem says which rule node id breaks and what to change: a
+// parent the list does not hold, one listed after its child, or the node
+// itself (go-slide-creator-vdjlx). The old message named only the node and
+// left the cause (a missing parent, an order, a half of a split tree) to guess.
+func treeParentProblem(nodes []any, i int, id, parent string) string {
+	if parent == id {
+		return fmt.Sprintf("node %q names itself as its parent; a root has no parent field", id)
+	}
+	for j := i + 1; j < len(nodes); j++ {
+		if visualStr(visualObj(nodes[j]), "id") == parent {
+			return fmt.Sprintf("node %q has parent %q, which is listed after it (item %d of %d); list every parent before its children", id, parent, j+1, len(nodes))
+		}
+	}
+	return fmt.Sprintf("node %q has parent %q, which is not among this slide's nodes; add a node with id %q before it, or drop the parent field to make %q a root (a tree cut across two slides loses its parents)", id, parent, parent, id)
 }

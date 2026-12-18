@@ -129,8 +129,8 @@ func TestWaivableCodesAreStorylineRulesAndInTheSchema(t *testing.T) {
 		t.Fatal(err)
 	}
 	waivers := schema.Properties["waivers"].Items
-	if strings.Join(waivers.Properties["code"].Enum, ",") != strings.Join(want, ",") {
-		t.Errorf("schema waiver code enum = %v", waivers.Properties["code"].Enum)
+	if len(waivers.Properties["code"].Enum) != 0 {
+		t.Errorf("the waiver code is a string checked by validate (storyline and advice codes), not an enum: %v", waivers.Properties["code"].Enum)
 	}
 	if strings.Join(waivers.Required, ",") != "code,reason" {
 		t.Errorf("schema waiver required = %v", waivers.Required)

@@ -84,10 +84,10 @@ func TestDeckSpecExpectedRevisionRejectsRestoredBytes(t *testing.T) {
 
 func TestDeckSpecSuggestedPatchPinsRevisionAndSlideID(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	spec := `{"meta":{"title":"Review"},"slides":[{"kind":"title","title":"Review"},{"kind":"section","title":"Costs"},{"id":"closer","kind":"closing","title":"Questions"}]}`
+	spec := `{"meta":{"title":"Review"},"slides":[{"kind":"title","title":"Review"},{"kind":"section","title":"Costs"},{"id":"closer","kind":"closing","title":"Questions","zzqx":""}]}`
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": spec, "template": "midnight-blue"}))
 	for _, finding := range first.Findings {
-		if !strings.HasSuffix(finding.Code, "CLOSING_WITHOUT_NEXT_STEPS") {
+		if !strings.HasSuffix(finding.Code, "SEMANTIC_UNKNOWN_FIELD") {
 			continue
 		}
 		call := finding.NextToolCall
@@ -99,10 +99,10 @@ func TestDeckSpecSuggestedPatchPinsRevisionAndSlideID(t *testing.T) {
 		if !ok || rev != float64(first.Revision) || len(ops) != 1 {
 			t.Fatalf("patch did not pin revision %d: %+v", first.Revision, call)
 		}
-		if path := ops[0].(map[string]any)["path"]; path != "/slides/closer/title" {
+		if path := ops[0].(map[string]any)["path"]; path != "/slides/closer/zzqx" {
 			t.Errorf("suggestion used %v, want stable closer id", path)
 		}
 		return
 	}
-	t.Fatalf("missing expected closing finding: %+v", first.Findings)
+	t.Fatalf("missing expected unknown-field finding: %+v", first.Findings)
 }

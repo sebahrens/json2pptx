@@ -132,12 +132,12 @@ func deckMetaSchema() map[string]any {
 			},
 			"waivers": map[string]any{
 				"type": "array",
-				"description": "Storyline findings this deck waives on purpose; each becomes an advisory recorded under waivers. " +
+				"description": "Storyline and advice findings this deck waives on purpose; each becomes an advisory recorded under waivers. " +
 					"A non-executive archetype (sales_pitch, project_roadmap, market_analysis) already waives NO_EXECUTIVE_SUMMARY.",
 				"items": map[string]any{
 					"type": "object", "required": []any{"code", "reason"},
 					"properties": map[string]any{
-						"code":   map[string]any{"type": "string", "enum": stringEnum(WaivableFindingCodes())},
+						"code":   map[string]any{"type": "string", "description": "A storyline or advice finding code; a refusal lists them."},
 						"reason": map[string]any{"type": "string", "minLength": 1, "description": "Why the rule does not apply to this deck."},
 					},
 					"additionalProperties": false,

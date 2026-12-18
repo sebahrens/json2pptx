@@ -587,7 +587,7 @@ func validateMetaWaivers(spec *DeckSpec, s *semDiags) {
 		switch {
 		case !waivable:
 			s.hard(path+".code", diagnostics.CodeSemanticRequired,
-				fmt.Sprintf("finding %q cannot be waived; meta.waivers accepts %s, each as {\"code\":\"<one of them>\",\"reason\":\"<why>\"}", w.Code, strings.Join(WaivableFindingCodes(), ", ")))
+				fmt.Sprintf("finding %q cannot be waived; meta.waivers accepts %s, each as {\"code\":\"<one of them>\",\"reason\":\"<why>\"}", w.Code, strings.Join(append(WaivableFindingCodes(), WaivableAdvisoryCodes()...), ", ")))
 		case seenWaivers[code]:
 			s.hard(path+".code", diagnostics.CodeSemanticRequired, fmt.Sprintf("finding %q is waived more than once", code))
 		}
@@ -2103,8 +2103,9 @@ func validateOptionMatrixBudgets(path string, slide SlideSpec, optionsField stri
 				"table-highlight", to, degradeBudgetExceeded)
 			continue
 		}
-		s.degrade(cell,
-			fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a) — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+		s.degradeFix(cell,
+			fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a). Set scale: \"text\" once on the matrix to keep free-text scores — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+			&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"scale": "text"}},
 			"table-highlight", to, degradeScoreUnreadable)
 	}
 	if len(issues) == 0 && !slides.OptionMatrixPatternFeasible(slide.Body) {

@@ -126,8 +126,8 @@ func TestStudioRailKindBudgetsAgreeWithNamedAndPrivateDecks(t *testing.T) {
 			if f.Remediation == nil || f.Remediation.Primary == nil || f.Remediation.Primary.Params["max_chars"] != float64(target) {
 				t.Errorf("closing density remediation = %+v, want target %d", f.Remediation, target)
 			}
-			if f.NextToolCall == nil || !strings.Contains(fmt.Sprint(f.NextToolCall.ArgsTemplate), fmt.Sprintf("at most %d characters", target)) {
-				t.Errorf("closing density next call = %+v, want a rewrite to %d", f.NextToolCall, target)
+			if f.NextToolCall != nil {
+				t.Errorf("closing density offered a placeholder patch: %+v", f.NextToolCall)
 			}
 		})
 	}

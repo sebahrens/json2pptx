@@ -34,7 +34,7 @@ bound > archetype default. `template_path` + `base_dir` work on every tool. A `t
 `template` on an unbound `deck_id` it plans unbound; validate / render bind it. With no template and no `meta.archetype`, validate and render fail
 `TEMPLATE_NOT_FOUND` at `/meta/template` (name one).
 `meta.waivers: [{code, reason}]` (`INPUT.` ok) waives `NO_EXECUTIVE_SUMMARY`,
-`CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION` or `takeaway_missing`.
+`CLOSING_WITHOUT_NEXT_STEPS`, `TITLE_NOT_ACTION`, `takeaway_missing` or an advice code (the error lists them; never a fit defect).
 
 `meta.chrome.sticker` (≤20 chars) or slide `sticker`: a title-safe tag.
 A `section` with `show_chapters: true` highlights the current chapter. `variant: dark` (title/section/closing) takes the template's dark layout; none: kept, warned.

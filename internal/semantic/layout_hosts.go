@@ -3,6 +3,7 @@ package semantic
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -37,7 +38,14 @@ func (h LayoutHost) String() string {
 		note = append(note, h.Why)
 	}
 	if len(h.Hosts) > 0 {
-		note = append(note, "try layout: "+strings.Join(h.Hosts, " | "))
+		// Each name is quoted exactly as `layout` takes it and the names are
+		// listed, not piped: "One Content | Title Only" was typed back as one
+		// name (go-slide-creator-i2djn).
+		quoted := make([]string, len(h.Hosts))
+		for i, name := range h.Hosts {
+			quoted[i] = strconv.Quote(name)
+		}
+		note = append(note, "try layout: "+strings.Join(quoted, ", "))
 	}
 	s := fmt.Sprintf("%d %s: drawn on %s", h.Slide, h.Kind, h.Layout)
 	if len(note) > 0 {
@@ -45,6 +53,10 @@ func (h LayoutHost) String() string {
 	}
 	return s
 }
+
+// drawnFormBetter is the binder's reason when the drawn form is the better one
+// (internal/semantic/slides/layout_bound.go): no layout is then a better host.
+const drawnFormBetter = "the drawn form holds the slide better"
 
 // layoutHostsNamed is how many layouts a drawn slide's note names.
 const layoutHostsNamed = 2
@@ -105,12 +117,17 @@ func distinctLayoutNames(analysis *types.TemplateAnalysis, names []string, curID
 // `layout` for a drawn slide and have taken: first those whose own boxes hold
 // the slide's kind (the binder is run on a copy of the slide), then those the
 // pattern can be drawn on (hostableLayout).
-func hostingLayouts(ir *DeckIR, si *SlideIR, sl *deckinput.SlideInput, analysis *types.TemplateAnalysis, catalog slides.KindLayouts, menu TemplateLayoutMenu, curID string) []string {
+//
+// A layout is offered only when it is better for this slide
+// (go-slide-creator-i2djn): one whose own boxes hold the kind always is; a page
+// to draw on is offered only when why says the layout the slide sits on is the
+// problem, never when the drawn form is the better one or nothing is wrong.
+func hostingLayouts(ir *DeckIR, si *SlideIR, sl *deckinput.SlideInput, analysis *types.TemplateAnalysis, catalog slides.KindLayouts, menu TemplateLayoutMenu, curID, why string) []string {
 	kind := string(si.Kind)
 	hosted := distinctLayoutNames(analysis, menu.ByKind[kind], curID, layoutHostsNamed, func(name string, _ *types.LayoutMetadata) bool {
 		return layoutHoldsSlide(ir, si, kind, name, catalog)
 	})
-	if len(hosted) >= layoutHostsNamed {
+	if len(hosted) >= layoutHostsNamed || why == "" || strings.Contains(why, drawnFormBetter) {
 		return hosted
 	}
 	drawn := distinctLayoutNames(analysis, drawnLayoutNames(analysis, curID), curID, layoutHostsNamed, func(_ string, lm *types.LayoutMetadata) bool {
@@ -179,7 +196,7 @@ func NoteLayoutHosts(result *CompileResult, input *deckinput.PresentationInput, 
 			if lm := currentSlideLayout(sl.LayoutID, analysis); lm != nil {
 				curID = lm.ID
 			}
-			h.Hosts = hostingLayouts(result.IR, si, sl, analysis, catalog, menu, curID)
+			h.Hosts = hostingLayouts(result.IR, si, sl, analysis, catalog, menu, curID, h.Why)
 			if h.Why == "" && len(h.Hosts) == 0 {
 				h.Why = "no layout of this template has boxes for this kind"
 			}

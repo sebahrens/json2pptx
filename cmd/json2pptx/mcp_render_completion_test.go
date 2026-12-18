@@ -291,12 +291,10 @@ func TestSemanticizeFindingsKeepsFixParams(t *testing.T) {
 	if title.Remediation == nil || title.Remediation.Primary.Action != diagnostics.ActionShortenText || len(title.Remediation.Primary.Params) != 1 || title.Remediation.Primary.Params["max_chars"] != 20 {
 		t.Errorf("title remediation is not shorten_text {max_chars: 20}: %+v", title.Remediation.Primary)
 	}
-	rewrite, _ := title.NextToolCall.ArgsTemplate["patch"].([]any)
-	if len(rewrite) != 1 || rewrite[0].(map[string]any)["path"] != "/slides/0/title" {
-		t.Fatalf("title patch = %+v", rewrite)
-	}
-	if v, _ := rewrite[0].(map[string]any)["value"].(string); !strings.Contains(v, "20 characters") {
-		t.Errorf("rewrite hint does not name the budget: %q", v)
+	// The only patch for a text field is an <instruction>: not offered
+	// (go-slide-creator-smnyh); the finding keeps the field and the budget.
+	if title.NextToolCall != nil {
+		t.Fatalf("a placeholder patch was offered: %+v", title.NextToolCall)
 	}
 	if title.PatchVerified {
 		t.Error("a patch the author has to complete is marked verified")

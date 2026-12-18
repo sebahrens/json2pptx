@@ -431,6 +431,7 @@ func findingFixParams(r *diagnostics.Remediation) (diagnostics.Action, map[strin
 // and that next_tool_call on every finding of a code after the first
 // (go-slide-creator-c2j5b).
 func trimEnvelopeForMCP(envelope *diagnostics.FindingEnvelope) {
+	foldAuthorCannotAct(envelope)
 	described := map[string]bool{}
 	for i := range envelope.Findings {
 		f := &envelope.Findings[i]
@@ -443,5 +444,51 @@ func trimEnvelopeForMCP(envelope *diagnostics.FindingEnvelope) {
 			continue
 		}
 		described[f.Code] = true
+	}
+}
+
+// authorCannotActCodes are notes about the template's own chrome or about what
+// the engine already did: nothing in the spec changes them. They are reported
+// once per response, as one finding that counts the slides it covers
+// (go-slide-creator-jbu6e), not once per slide.
+var authorCannotActCodes = map[string]bool{"contrast_autofixed": true}
+
+// foldAuthorCannotAct folds every finding of an author-cannot-act code into
+// the first of that code: it keeps its message, counts the rest in occurrences
+// and lists each address in paths, and none of them carries a call to make.
+func foldAuthorCannotAct(envelope *diagnostics.FindingEnvelope) {
+	first := map[string]int{}
+	kept := envelope.Findings[:0]
+	for _, f := range envelope.Findings {
+		code := bareCode(f.Code)
+		if !authorCannotActCodes[code] || f.Severity == diagnostics.SeverityError {
+			kept = append(kept, f)
+			continue
+		}
+		path, _ := f.Evidence["path"].(string)
+		at, seen := first[code]
+		if !seen {
+			f.NextToolCall, f.Remediation = nil, nil
+			if f.Occurrences == 0 {
+				f.Occurrences = 1
+			}
+			if path != "" {
+				f.Paths = append(f.Paths, path)
+			}
+			first[code] = len(kept)
+			kept = append(kept, f)
+			continue
+		}
+		head := &kept[at]
+		head.Occurrences += max(f.Occurrences, 1)
+		if path != "" {
+			head.Paths = append(head.Paths, path)
+		}
+	}
+	envelope.Findings = kept
+	for _, at := range first {
+		if f := &envelope.Findings[at]; f.Occurrences == 1 {
+			f.Occurrences, f.Paths = 0, nil
+		}
 	}
 }

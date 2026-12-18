@@ -180,16 +180,11 @@ func TestValidateDeckSpecSharedCellRepairNeverInflatesTheEyebrow(t *testing.T) {
 	if _, leaked := found.Evidence[editPathDetail]; leaked {
 		t.Error("internal edit_path detail leaked into evidence")
 	}
-	if found.NextToolCall == nil || found.Remediation == nil {
-		t.Fatalf("missing body rewrite: %+v", found)
-	}
-	ops := patchOf(t, found.NextToolCall)
-	if len(ops) != 1 {
-		t.Fatalf("expected one patch operation: %v", ops)
-	}
-	op := ops[0].(map[string]any)
-	if op["op"] != "replace" || op["path"] != "/slides/0/body" {
-		t.Fatalf("expected only the body to be rewritten: %v", op)
+	// The rewrite is words only the author can write, so no placeholder patch
+	// is offered (go-slide-creator-smnyh); the budget of the body that crowds
+	// the eyebrow stays on the finding, and nothing rewrites the eyebrow.
+	if found.NextToolCall != nil || found.Remediation == nil {
+		t.Fatalf("want a budget and no placeholder patch: %+v", found)
 	}
 	n, ok := intFixParam(found.Remediation.Primary.Params, "max_chars")
 	if !ok || n <= 0 || n >= utf8.RuneCountInString(sharedCellBody) {

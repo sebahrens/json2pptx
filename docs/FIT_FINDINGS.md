@@ -1071,6 +1071,8 @@ A pattern grid exceeds the pattern's recommended maximum cell count. The fix sug
 
 The limit counts **grid cells**, not the pattern's items: a pattern that draws each item as a stack of cells (`timeline-horizontal`'s dots layout emits a date, a dot and a label per stop) carries a limit scaled accordingly. Cells that carry no content are not counted: `comparison-2col`, `icon-row` and `card-grid` count only their text cells (rule rows, the open icon row and a ragged row's spacers are not content; `card-grid`'s limit is 12), and `comparison-2col`'s `connectors` gutter (one badge or spacer per row) is excluded, so a 3-row comparison with headers and connectors is not reported (go-slide-creator-csclk.111).
 
+`comparison-2col` and `before-after` fire above 22 cells (10 rows of two text cells plus headers): a 4-5 row comparison reads well, and the patterns measure their own readable fit (`BODY_TOO_LONG`) (go-slide-creator-jbu6e). The finding is advice: `meta.waivers` accepts `pattern_overcrowded`.
+
 On a raw `shape_grid` slide the params carry `first` / `second` (the cell split point). On a named-pattern slide they are omitted: those counts are in grid cells, while `repair_slide` splits a pattern slide by its `pattern.values` array, so it halves that list instead.
 
 ```json
