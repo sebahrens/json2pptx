@@ -230,7 +230,7 @@ func atlasMultimaster() dtDef {
 		ls := []lay{
 			{Name: prefix + "Content Wide Title", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.0)), Bodies: []rect{R(x0, 1.7, cw, 4.95)}},
 			{Name: prefix + "Content Tall Title", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.7)), Bodies: []rect{R(x0, 2.3, cw, 4.35)}},
-			{Name: prefix + "Content Short Title", Type: "obj", Title: p(R(x0, 0.35, titleW, 0.7)), TitleAnc: "ctr", TitleLst: titleLst("l", 2400, ""), Bodies: []rect{R(x0, 1.25, cw, 5.4)}},
+			{Name: prefix + "Content Short Title", Type: "obj", Title: p(R(x0, 0.35, titleW, 0.7)), TitleAnc: "ctr", Bodies: []rect{R(x0, 1.25, cw, 5.4)}},
 			{Name: prefix + "Content Narrow", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.0)), Bodies: []rect{R(x0, 1.7, 7.0, 4.95)}},
 			{Name: prefix + "Content Right Narrow", Type: "obj", Title: p(R(x0, 0.4, titleW, 1.0)), Bodies: []rect{R(x0+cw-6.6, 1.7, 6.6, 4.95)}},
 			{Name: prefix + "Content Inset", Type: "obj", Title: p(R(x0+0.9, 0.4, titleW-1.8, 1.0)), Bodies: []rect{R(x0+0.9, 1.8, cw-1.8, 4.85)}},
@@ -279,6 +279,15 @@ func atlasMultimaster() dtDef {
 	d.Layouts = append(d.Layouts,
 		lay{Name: "Slate Section", Type: "secHead", Title: p(R(1.4, 2.4, 6.6, 2.2)), Num: p(R(8.2, 1.4, 4.4, 4.4)), NumClr: "accent1"},
 		lay{Name: "Slate Closing", Cover: true, Title: p(R(1.4, 2.3, 9.8, 1.9)), TitleAnc: "b", TitleLst: titleLst("l", 4400, ""), Sub: p(R(1.4, 4.4, 9.8, 1.0)), NoFoot: true})
+	// One title size across content layouts (the master's 30pt; the short-title
+	// strip no longer sets 24pt: that variation was not part of the design) and
+	// the size is the engine's decision, not each application's autofit.
+	for _, m := range []*mst{a, b, c, d} {
+		m.NoTitleFit = true
+		for i := range m.Layouts {
+			m.Layouts[i].NoTitleFit = true
+		}
+	}
 	return dtDef{Base: base, Masters: []*mst{a, b, c, d}}
 }
 
