@@ -189,3 +189,27 @@ func TestOrgExplicitContentLayout(t *testing.T) {
 		t.Fatalf("compiled type = %q", input.Slides[0].SlideType)
 	}
 }
+
+// A second parentless node with no reports floats beside the tree joined to
+// nothing; it is reported at its parent field, while a second root with its own
+// reports is a second tree and is not (go-slide-creator-jy4s9).
+func TestOrgReportsALoneSecondRoot(t *testing.T) {
+	lone := append(orgNodes(), map[string]any{"id": "board", "name": "Service Board"})
+	var found bool
+	for _, d := range Validate(orgSpec(map[string]any{"title": "T", "nodes": lone}), StrictnessWarn) {
+		if d.Path == "slides[0].nodes[4].parent" && strings.Contains(d.Message, "Service Board") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("a lone second root should be reported at nodes[4].parent")
+	}
+	tree := append(orgNodes(),
+		map[string]any{"id": "board", "name": "Service Board"},
+		map[string]any{"id": "member", "name": "Member", "parent": "board"})
+	for _, d := range Validate(orgSpec(map[string]any{"title": "T", "nodes": tree}), StrictnessWarn) {
+		if strings.Contains(d.Path, ".parent") {
+			t.Fatalf("a second root with reports is a second tree, got %+v", d)
+		}
+	}
+}
