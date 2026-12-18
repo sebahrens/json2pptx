@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/generator"
@@ -180,6 +181,12 @@ func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.La
 	if !there.OK {
 		return true
 	}
+	// A headline a title rail sets in a column of single words is no page to
+	// move onto when the canvas holds it in fewer lines: the title ranks the
+	// template's pages (go-slide-creator-f6sxh).
+	if there.SideTitle && there.Lines >= railTitleMaxLines && here.OK && !here.SideTitle && here.Lines < there.Lines {
+		return false
+	}
 	if here.OK {
 		if there.Flagged() && !here.Flagged() {
 			return false
@@ -194,6 +201,10 @@ func titleKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.La
 	}
 	return fitfindings.TitleCleanInLayout(text, landed, lm)
 }
+
+// railTitleMaxLines is the fewest lines a headline sets on in a title rail
+// before a page that holds it in fewer lines outranks the rail.
+const railTitleMaxLines = 5
 
 // takeawayMoveSlack is how many characters narrower than the canvas's a page's
 // takeaway band may hold: the rounding of two bands of nearly one width.
@@ -214,7 +225,11 @@ func takeawayKeepsFit(sl SlideInput, analysis *types.TemplateAnalysis, lm *types
 	page := SlideInput{LayoutID: lm.ID, Takeaway: sl.Takeaway, Source: sl.Source}
 	_, _, cb := takeawayBandBudget(canvas, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
 	_, _, pb := takeawayBandBudget(page, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight)
-	return pb.MaxChars >= cb.MaxChars-takeawayMoveSlack
+	// A takeaway the page's band holds as written keeps the slide's findings
+	// true on the page, whatever the narrower budget the canvas shows
+	// (go-slide-creator-f6sxh: a rail canvas's wider band kept every slide on
+	// the rail).
+	return pb.MaxChars >= cb.MaxChars-takeawayMoveSlack || utf8.RuneCountInString(sl.Takeaway) <= pb.MaxChars
 }
 
 // chromeProfileOf is the part of the template profile a title's drawn box reads:
