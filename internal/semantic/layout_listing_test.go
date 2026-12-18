@@ -52,3 +52,39 @@ func TestLayoutOverrideMessageNamesEachLayoutOnce(t *testing.T) {
 		t.Fatal("no layout override message to check")
 	}
 }
+
+// A template's own quote layout is advertised for quote and for big_statement,
+// so an agent finds it without examine_template (go-slide-creator-8lvt3).
+func TestTemplateLayoutsForAdvertisesQuoteLayoutsForBigStatement(t *testing.T) {
+	a := contentFixture()
+	lm := implicitLayout1("slideLayout11", "Quote Card")
+	lm.Tags = []string{"quote"}
+	a.Layouts = append(a.Layouts, lm)
+	menu := TemplateLayoutsFor(a)
+	for _, kind := range []string{"quote", "big_statement"} {
+		if !slices.Contains(menu.ByKind[kind], "Quote Card") {
+			t.Errorf("%s layouts = %v, want Quote Card", kind, menu.ByKind[kind])
+		}
+	}
+	if plain := TemplateLayoutsFor(contentFixture()); slices.Contains(plain.ByKind["big_statement"], "Quote Card") {
+		t.Errorf("a template without a quote layout lists one: %v", plain.ByKind["big_statement"])
+	}
+}
+
+// A pattern another kind compiles to is named with its kind when the override
+// is declined (go-slide-creator-kq5rs).
+func TestDeclinedPatternOverrideNamesTheKindThatDrawsIt(t *testing.T) {
+	spec := oneSlideSpec(KindPlainList, map[string]any{
+		"title": "T", "pattern": "exec-summary",
+		"items": []any{
+			map[string]any{"lead": "Aaaa aaaa aaaa aaaa aaaa aaaa aaaa aaaa aaaa", "support": "a"},
+			map[string]any{"lead": "B", "support": "b"}, map[string]any{"lead": "C", "support": "c"}, map[string]any{"lead": "D", "support": "d"},
+		},
+	})
+	for _, d := range findingsWithCode(Validate(spec, StrictnessWarn), diagnostics.CodeSemanticPatternNotAvailable) {
+		if strings.Contains(d.Message, "executive_summary draws it") {
+			return
+		}
+	}
+	t.Fatal("no declined-override message names executive_summary")
+}

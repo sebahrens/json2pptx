@@ -2463,6 +2463,11 @@ func validateDeclinedOverride(path string, slide SlideSpec, alternatives []Compo
 			allowed = append(allowed, c.Layout)
 		}
 	}
+	// A pattern another kind compiles to is reached by that kind
+	// (go-slide-creator-kq5rs).
+	if owner := patternReach[requested]; field == "pattern" && owner != "" && owner != slide.Kind {
+		outcome += "; kind " + string(owner) + " draws it"
+	}
 	s.advisoryFix(path+"."+field, diagnostics.CodeSemanticPatternNotAvailable,
 		fmt.Sprintf("%s %q does not fit this %q payload: %s, so the override is ignored%s; this payload takes: %s",
 			field, requested, slide.Kind, reason, outcome, joinOrNone(fits)),

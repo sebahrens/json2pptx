@@ -65,8 +65,28 @@ func TemplateLayoutsFor(analysis *types.TemplateAnalysis) TemplateLayoutMenu {
 			menu.addKindLayout(kind, layoutRef(lm))
 		}
 	}
+	menu.addQuoteLayouts(analysis)
 	menu.TitleOnly = titleOnlyLayoutNames(analysis)
 	return menu
+}
+
+// addQuoteLayouts lists a template's own quote and statement layouts under both
+// quote and big_statement: a big statement is set on the quote layout the
+// template draws for one sentence, and an agent finds it here instead of
+// through examine_template (go-slide-creator-8lvt3).
+func (m *TemplateLayoutMenu) addQuoteLayouts(analysis *types.TemplateAnalysis) {
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if lm.Name == "" || lm.Synthesized || !(hasTag(lm, "quote") || hasTag(lm, "statement")) {
+			continue
+		}
+		if lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever) {
+			continue
+		}
+		for _, kind := range []string{string(KindQuote), string(KindBigStatement)} {
+			m.addKindLayout(kind, layoutRef(lm))
+		}
+	}
 }
 
 func (m *TemplateLayoutMenu) addKindLayout(kind, name string) {
