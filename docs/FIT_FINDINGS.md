@@ -2440,6 +2440,10 @@ A filled shape covering more than **10% of the slide area** holds text whose est
 }
 ```
 
+### `SLIDE_CONTINUED`
+
+A slide that did not fit one frame was split by generation onto `(cont.)` pages that validate did not predict (for example a `regions` slide with a bridge beside text). Warning severity, action `review`, never blocking; 25 composition points and a quality-gate reason. The message names the remedy: `takeaway_placement: beside` or a chart region for a bridge, otherwise fewer or shorter items. Table continuations are intended and not reported (go-slide-creator-hcwrh).
+
 ### `SLIDE_UNDERUSED`
 
 **Action:** `review`

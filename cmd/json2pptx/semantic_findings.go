@@ -175,6 +175,11 @@ func fitFindingSeverity(f patterns.FitFinding) (string, bool) {
 	if (f.Code == patterns.ErrCodeTitleOverflow || patterns.IsPictureNotShown(f)) && f.Severity() == string(diagnostics.SeverityWarning) {
 		return string(diagnostics.SeverityWarning), false
 	}
+	// A slide split onto a (cont.) page always warns and never blocks
+	// (go-slide-creator-hcwrh).
+	if f.Code == patterns.ErrCodeSlideContinued {
+		return string(diagnostics.SeverityWarning), false
+	}
 	return string(diagnostics.SeverityInfo), false
 }
 
@@ -668,6 +673,13 @@ func buildSemanticRunFailure(input *PresentationInput, cr *semantic.CompileResul
 		patterns.SortCanonical(fit, slidepath.SlideIndex)
 		static := finishFitDiagnostics(sm, ir, fit)
 		res.Diagnostics = mergeStaticDiagnostics(res.Diagnostics, static)
+	} else {
+		// The fit pass waits for the contract errors, but the deck-level
+		// storyline findings (NO_EXECUTIVE_SUMMARY blocks) read only the
+		// compiled slides: they are reported on this first call, not on the
+		// call after the others clear (go-slide-creator-k6g7p).
+		story := collectStorylineFindings(authoredView(input))
+		res.Diagnostics = mergeStaticDiagnostics(res.Diagnostics, finishFitDiagnostics(sm, ir, story))
 	}
 	input = authoredView(input)
 
