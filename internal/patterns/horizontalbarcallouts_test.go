@@ -449,8 +449,10 @@ func TestHorizontalBarCallouts_NoCalloutsDropsTheCalloutColumn(t *testing.T) {
 	}
 }
 
-// A single callout still earns the column — but only that row gets a tick.
-func TestHorizontalBarCallouts_TickOnlyWhereThereIsACallout(t *testing.T) {
+// A callout on fewer than half the rows does not earn per-row cells: the one
+// note spans the whole chart and names its bar (go-slide-creator-jy4s9), so no
+// row stands alone beside blank ones.
+func TestHorizontalBarCallouts_SparseCalloutBecomesOneNote(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
 	v := &HorizontalBarCalloutsValues{
 		Unit: "%",
@@ -462,9 +464,45 @@ func TestHorizontalBarCallouts_TickOnlyWhereThereIsACallout(t *testing.T) {
 	}
 	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
 	if !strings.Contains(string(grid.Columns), "60") {
-		t.Fatalf("one callout should keep the two-column split, got %s", string(grid.Columns))
+		t.Fatalf("a note keeps the two-column split, got %s", string(grid.Columns))
 	}
-	want := []bool{true, false, false}
+	for i, row := range grid.Rows {
+		want := 1
+		if i == 0 {
+			want = 2
+		}
+		if len(row.Cells) != want {
+			t.Fatalf("row %d: got %d cells, want %d", i, len(row.Cells), want)
+		}
+	}
+	note := grid.Rows[0].Cells[1]
+	if note.RowSpan != 3 || note.AccentBar == nil {
+		t.Errorf("the note should span all 3 rows with one accent bar, got span %d bar %v", note.RowSpan, note.AccentBar)
+	}
+	if !strings.Contains(string(note.Shape.Text), "Vendor A") {
+		t.Errorf("the note should name its bar: %s", note.Shape.Text)
+	}
+	// The bar geometry is untouched by the note.
+	cols := hbcSubGridColumns(t, grid, 0)
+	if diff := cols[0] - hbcLabelColPct; diff > 0.01 || diff < -0.01 {
+		t.Errorf("label column = %.2f%%, want the two-column %.2f%%", cols[0], hbcLabelColPct)
+	}
+}
+
+// Callouts on half the rows or more keep a cell per row; only the rows that
+// carry one get a tick.
+func TestHorizontalBarCallouts_TickOnlyWhereThereIsACallout(t *testing.T) {
+	p, _ := Default().Get("horizontal-bar-with-callouts")
+	v := &HorizontalBarCalloutsValues{
+		Unit: "%",
+		Bars: []HorizontalBarCalloutsBar{
+			{Label: "Vendor A", Value: 87, Callout: "Strongest on price."},
+			{Label: "Vendor B", Value: 72, Callout: "Preferred for enterprise."},
+			{Label: "Vendor C", Value: 64, Callout: "   "},
+		},
+	}
+	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, v, nil)
+	want := []bool{true, true, false}
 	for i, row := range grid.Rows {
 		if len(row.Cells) != 2 {
 			t.Fatalf("row %d: expected bar + callout cells, got %d", i, len(row.Cells))
@@ -472,11 +510,6 @@ func TestHorizontalBarCallouts_TickOnlyWhereThereIsACallout(t *testing.T) {
 		if got := row.Cells[1].AccentBar != nil; got != want[i] {
 			t.Errorf("row %d: accent bar present = %v, want %v", i, got, want[i])
 		}
-	}
-	// The bar geometry is untouched by the per-row tick decision.
-	cols := hbcSubGridColumns(t, grid, 0)
-	if diff := cols[0] - hbcLabelColPct; diff > 0.01 || diff < -0.01 {
-		t.Errorf("label column = %.2f%%, want the two-column %.2f%%", cols[0], hbcLabelColPct)
 	}
 }
 

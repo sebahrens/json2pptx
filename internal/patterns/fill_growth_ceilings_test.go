@@ -80,7 +80,8 @@ func TestWaterfallBridgeTextCeilingFollowsTypeScale(t *testing.T) {
 		ctx := fillCtx(6000000)
 		ctx.TypeScale = mode
 		grid := mustExpand(t, p, ctx, v, nil)
-		return cellText(t, grid.Rows[1].Cells[0].Shape.Text).Paragraphs[0].Size
+		// The label band is the last row (a long unit adds a scale note above the bars).
+		return cellText(t, grid.Rows[len(grid.Rows)-1].Cells[0].Shape.Text).Paragraphs[0].Size
 	}
 	if got := labelSize("compact", v); got != sizeDenseCaptionPt {
 		t.Errorf("compact label = %vpt, want the measured %vpt", got, sizeDenseCaptionPt)

@@ -625,6 +625,23 @@ func rhmTierTone(accent string, tier int) fillTone {
 	}
 }
 
+// rhmBandToneInk is a band's fill and the ink its items are set in. The
+// solid band is the template's accent, deepened (an a:shade, hue kept) until
+// light ink reads on it at 4.5:1 rather than leaving dark type on a saturated
+// orange; the legend swatch takes the same fill so the key matches the grid
+// (go-slide-creator-jy4s9).
+func rhmBandToneInk(ctx ExpandContext, accent string, tier int) (fillTone, string) {
+	tone := rhmTierTone(accent, tier)
+	if tier == rhmTierCount-1 {
+		return accentFillAndInk(ctx, tone, solidAccentInkBar)
+	}
+	return tone, readableTextOn(ctx, tone, "dk1")
+}
+
+// rhmEmptyCellMark is set in a strong band's cell that holds no item: a solid
+// cell with nothing in it reads as a rendering fault, the mark says it is empty.
+const rhmEmptyCellMark = "\u2013"
+
 // rhmAccent is the colour the bands are a ramp of: an authored accent, else
 // the template's negative accent — exposure is the "bad" direction whatever
 // the palette — else the deck's default accent.
@@ -671,14 +688,12 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 		cells = append(cells, open(rhmLabelText(l.yLevels[impact-1], scaleBodyPt, false, "r", "ctr")))
 		for c := 0; c < n; c++ {
 			tier := rhmTier(c+1, impact, n)
-			tone := rhmTierTone(accent, tier)
-			fallback := "dk1"
-			if tier == rhmTierCount-1 {
-				fallback = "lt1"
-			}
+			tone, ink := rhmBandToneInk(ctx, accent, tier)
 			shape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: noLine}
 			if names := l.cells[r][c]; len(names) > 0 {
-				shape.Text = rhmCellText(names, l.itemPt, l.padPt, readableTextOn(ctx, tone, fallback))
+				shape.Text = rhmCellText(names, l.itemPt, l.padPt, ink)
+			} else if tier > 0 {
+				shape.Text = rhmCellText([]string{rhmEmptyCellMark}, l.itemPt, l.padPt, ink)
 			}
 			cells = append(cells, &jsonschema.GridCellInput{Shape: shape})
 		}
@@ -755,8 +770,9 @@ func rhmLegendCell(ctx ExpandContext, l rhmLayout, accent string) *jsonschema.Gr
 		// The nested grid is inset inside its cell, so a column is a little
 		// narrower than its share of the content width: leave that room.
 		labelW := rhmLegendLabelWidthPt(ctx, label, slack)
+		legendTone, _ := rhmBandToneInk(ctx, accent, i)
 		cells = append(cells,
-			&jsonschema.GridCellInput{MaxHeight: rhmLegendSwatchW, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: rhmTierTone(accent, i).fillJSON(), Line: noLine}},
+			&jsonschema.GridCellInput{MaxHeight: rhmLegendSwatchW, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: legendTone.fillJSON(), Line: noLine}},
 			&jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Line: noLine,
 				Text: rhmLabelText(label, scaleBodyPt, false, "l", "ctr")}})
 		cols = append(cols, pctOf(rhmLegendSwatchW, areaW), pctOf(labelW, areaW))

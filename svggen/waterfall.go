@@ -110,6 +110,10 @@ type WaterfallChart struct {
 	// xDisplayLabels holds wrapped x-axis tick text from AdaptXLabels
 	// (nil when labels are drawn verbatim).
 	xDisplayLabels []string
+
+	// axisBroken: the value axis starts above zero because the steps are
+	// small against the totals; every total / subtotal carries a break mark.
+	axisBroken bool
 }
 
 // NewWaterfallChart creates a new waterfall chart renderer.
@@ -284,9 +288,21 @@ func (wc *WaterfallChart) calculateDomain(points []WaterfallDataPoint, axis Axis
 		return axis.apply(0, 1)
 	}
 
+	// Steps small against the totals would be slivers on an axis from zero:
+	// the axis starts below the lowest level, keeps its ticks, and the total
+	// bars carry a break mark. An authored y_min decides for itself.
+	runLo := min
+	wc.axisBroken = false
+
 	// Zero is the baseline unless a running total crosses it.
 	if min > 0 {
 		min = 0
+	}
+	if axis.Min == nil {
+		if floor, ok := waterfallAxisFloor(points, runLo, max); ok {
+			wc.axisBroken = true
+			min = floor
+		}
 	}
 	if max < 0 {
 		max = 0
@@ -517,6 +533,8 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 			b.Pop()
 		}
 
+		wc.drawAxisBreak(p, rect)
+
 		// Draw value label (with density-adaptive thinning)
 		if wc.config.ShowValues {
 			// Determine whether to show this label:
@@ -526,7 +544,7 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 			showLabel := importantBars[i] || i == 0 || i == numPoints-1 || valueLabelStep <= 1 || i%valueLabelStep == 0
 
 			if showLabel {
-				wc.drawValueLabel(p, i, x, barTop, barBottom, color, isNarrow, isDense, labelled)
+				wc.drawValueLabel(p, i, x, barTop, barBottom, isNarrow, isDense, labelled)
 			}
 		}
 
@@ -597,7 +615,7 @@ func (wc *WaterfallChart) barSpan(i int, p WaterfallDataPoint, running, baseY fl
 
 // drawValueLabel draws the value label of bar i above (or, for negative
 // values, below) the bar.
-func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop, barBottom float64, color Color, isNarrow, isDense, labelled bool) {
+func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop, barBottom float64, isNarrow, isDense, labelled bool) {
 	b := wc.builder
 	style := b.StyleGuide()
 	b.Push()
@@ -614,10 +632,7 @@ func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop,
 	}
 	b.SetFontSize(valueFontSize)
 	b.SetFontWeight(style.Typography.WeightNormal)
-	// The accent bars carry the story: their labels are bold.
-	if labelled && color == wc.config.DecreaseColor && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal {
-		b.SetFontWeight(style.Typography.WeightBold)
-	}
+	// One weight rule: every value label, total or step, is set alike.
 
 	label := TrueMinus(waterfallLabel(wc.config.ValueFmt.FormatOr(p.Value, wc.config.ValueFormat)))
 	if p.Value > 0 && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal && i > 0 {

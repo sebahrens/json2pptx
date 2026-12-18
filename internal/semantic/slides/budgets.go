@@ -157,7 +157,7 @@ var kindBudgets = map[string][]Budget{
 		{Field: "phases[].name", MaxChars: patterns.PhaseRoadmapNameMax, Note: "31 with 6 phases"},
 		{Field: "phases[].date_label", MaxChars: patterns.PhaseRoadmapDateLabelMax, Note: "30 with 3 phases, 28 with 4, 21 with 5, 16 with 6"},
 		{Field: "phases[].description", MaxChars: patterns.PhaseRoadmapDescriptionMax, Note: "together with the phase's items, which render as bullets under it; 142 with 5 phases, 107 with 6"},
-		{Field: "phases[].milestone", MaxChars: patterns.PhaseRoadmapMilestoneMax, Note: "40 with 3 phases, 30 with 4, 21 with 5, 16 with 6 (BODY_TOO_LONG quotes the limit of the phase count); 60 holds only with 2 phases"},
+		{Field: "phases[].milestone", MaxChars: patterns.PhaseRoadmapMilestoneMax, Note: fmt.Sprintf("readable: about %d with 3 phases, %d with 4, %d with 5, %d with 6", patterns.PhaseRoadmapMilestoneBudget(3), patterns.PhaseRoadmapMilestoneBudget(4), patterns.PhaseRoadmapMilestoneBudget(5), patterns.PhaseRoadmapMilestoneBudget(6))},
 		{Field: "parallel_tracks", MaxItems: patterns.PhaseRoadmapMaxTracks},
 		{Field: "parallel_tracks[]", MaxChars: patterns.PhaseRoadmapTrackMax},
 		{Field: "parallel_label", MaxChars: patterns.PhaseRoadmapLabelMax},
