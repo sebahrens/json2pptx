@@ -236,3 +236,49 @@ func TestDesignerPlaceholdersClearOfArtwork(t *testing.T) {
 		})
 	}
 }
+
+// harbor-artwork's artwork sits in corners and edges, so a layout whose own
+// artwork or picture does not claim the right-hand side lets its body reach the
+// master body's right edge: no dead strip beside the template tag
+// (go-slide-creator-pcgmx).
+func TestHarborBodiesUseFreeWidth(t *testing.T) {
+	var harbor *dtDef
+	for _, d := range designerTemplates() {
+		if d.Base.Name == "harbor-artwork" {
+			d := d
+			harbor = &d
+		}
+	}
+	if harbor == nil {
+		t.Fatal("harbor-artwork not defined")
+	}
+	for _, m := range harbor.Masters {
+		masterRight := m.Body.X + m.Body.W
+		for _, l := range m.Layouts {
+			if len(l.Bodies) == 0 || len(l.Pics) > 0 {
+				continue
+			}
+			var bodiesRight int
+			top, bottom := 1<<60, 0
+			for _, b := range l.Bodies {
+				if b.inherit() {
+					b = m.Body
+				}
+				bodiesRight = max(bodiesRight, b.X+b.W)
+				top, bottom = min(top, b.Y), max(bottom, b.Y+b.H)
+			}
+			claimed := false
+			for _, a := range l.Art {
+				if a.R.X >= 9*914400 && a.R.Y < bottom && a.R.Y+a.R.H > top && a.R.X < masterRight {
+					claimed = true
+				}
+			}
+			if claimed {
+				continue
+			}
+			if float64(masterRight-bodiesRight) > 0.35*914400 {
+				t.Errorf("%s/%s: body ends at %.2fin, %.2fin short of the master body edge", m.Name, l.Name, float64(bodiesRight)/914400, float64(masterRight-bodiesRight)/914400)
+			}
+		}
+	}
+}
