@@ -139,7 +139,7 @@ func init() {
 		},
 		KindTeam: {
 			compile:  slides.CompileTeam,
-			validate: budgetValidator(teamBudget),
+			validate: validateTeam,
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("team-bios", "1-8 people as cards with a photo badge, role and short bio"),
@@ -187,6 +187,7 @@ func init() {
 			candidates: func(_ string) []CompositionCandidate {
 				return []CompositionCandidate{
 					visualCandidate("bmc-canvas", "the 9-cell Business Model Canvas (framework: bmc)"),
+					visualCandidate("labeled-rows", "your own 2–6 named parts, each with a one-line description (framework: parts)"),
 					{Layout: "blank-title", Reason: "a native swot or five-forces diagram (framework: swot / porters_five_forces)"},
 					{Layout: "content", Reason: "grouped bullets preserve a framework missing one of its parts"},
 				}

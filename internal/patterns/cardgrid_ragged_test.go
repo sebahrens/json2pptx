@@ -125,7 +125,13 @@ func TestCardGridRaggedLastRow(t *testing.T) {
 		// between two rows of cards — 4N-1 grid rows.
 		t.Run(fmt.Sprintf("open_%d_%s", tc.cells, tc.lastRow), func(t *testing.T) {
 			vals := &CardGridValues{Columns: cardGridAutoColumns(tc.cells), Cells: raggedCards(tc.cells)}
-			ovr := &CardGridOverrides{LastRow: tc.lastRow}
+			// The open default left-aligns (TestCardGridOpenRowsAlign); the
+			// centred placement is asked for.
+			lastRow := tc.lastRow
+			if lastRow == "" {
+				lastRow = "center"
+			}
+			ovr := &CardGridOverrides{LastRow: lastRow}
 			if err := p.Validate(vals, ovr, nil); err != nil {
 				t.Fatalf("validate: %v", err)
 			}
@@ -290,5 +296,50 @@ func TestCardGridBodyBudgetsRagged(t *testing.T) {
 	six := CardGridBodyBudgets(ExpandContext{}, &CardGridValues{Columns: 3, Rows: 2, Cells: raggedCards(6)}, nil)
 	if len(five) != 5 || five[0] <= 0 || five[0] != six[0] {
 		t.Errorf("5 auto-arranged cards budget %v, want the 3x2 budget %v", five, six)
+	}
+}
+
+// go-slide-creator-pctbc: an open grid hangs its items from rules, so a short
+// last row stays on the columns of the rows above it unless "center" is asked.
+func TestCardGridOpenRowsAlign(t *testing.T) {
+	p := &cardGrid{}
+	vals := &CardGridValues{Columns: 3, Cells: raggedCards(5)}
+	grid, err := p.Expand(ExpandContext{}, vals, &CardGridOverrides{}, nil)
+	if err != nil {
+		t.Fatalf("expand: %v", err)
+	}
+	if string(grid.Columns) != "3" {
+		t.Fatalf("columns = %s, want 3 (one card per column, no half-column step)", grid.Columns)
+	}
+	last := cardSpans(grid.Rows[len(grid.Rows)-1])
+	if fmt.Sprint(last) != "[1 1 -1]" {
+		t.Errorf("last row spans = %v, want [1 1 -1]: left-aligned under the first two columns", last)
+	}
+}
+
+// go-slide-creator-pctbc: five items with headings that wrap in a column are
+// drawn in one row of five equal columns when each heading holds in three
+// lines, and in a balanced grid otherwise.
+func TestCardGridFiveInOneRow(t *testing.T) {
+	p := &cardGrid{}
+	heads := []string{"Customer-centric organisation", "Shared platform services", "Governance", "Talent and capability", "Incentives and performance"}
+	cells := make([]CardGridCell, len(heads))
+	for i, h := range heads {
+		cells[i] = CardGridCell{Header: h, Body: "One line of body copy"}
+	}
+	grid, err := p.Expand(ExpandContext{}, &CardGridValues{Cells: cells}, &CardGridOverrides{}, nil)
+	if err != nil {
+		t.Fatalf("expand: %v", err)
+	}
+	if string(grid.Columns) != "5" {
+		t.Errorf("five items: columns = %s, want 5 (one row)", grid.Columns)
+	}
+	cells[4].Header = "Performance management, incentives and the whole remuneration framework of the group"
+	grid, err = p.Expand(ExpandContext{}, &CardGridValues{Cells: cells}, &CardGridOverrides{}, nil)
+	if err != nil {
+		t.Fatalf("expand: %v", err)
+	}
+	if string(grid.Columns) == "5" {
+		t.Errorf("a heading past three lines in a column must fall back to a balanced grid, got columns = %s", grid.Columns)
 	}
 }

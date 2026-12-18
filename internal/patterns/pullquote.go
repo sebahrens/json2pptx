@@ -231,7 +231,7 @@ func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverri
 	attrSize := math.Max(ResolveSize(ovr.AttrSize, scaleSubheadPt), pullQuoteAttrMinPt)
 
 	// Build attribution line
-	attrLine := "\u2014 " + v.Attribution
+	attrLine := "\u2014 " + stripLeadingDashes(v.Attribution)
 	if v.Role != "" {
 		attrLine += ", " + v.Role
 	}
@@ -387,7 +387,7 @@ func pullQuoteColumns(sp pullQuoteColumnSpec) ([]float64, []*jsonschema.GridCell
 // pullQuoteImageAlt describes the headshot for a reader who cannot see it: who
 // is speaking, which is the only thing the picture adds to the quote.
 func pullQuoteImageAlt(v *PullQuoteValues) string {
-	attr := strings.TrimSpace(v.Attribution)
+	attr := stripLeadingDashes(v.Attribution)
 	role := strings.TrimSpace(v.Role)
 	switch {
 	case attr != "" && role != "":
@@ -426,4 +426,11 @@ func pullQuoteCell(paras []textPara, vAlign, align string) *jsonschema.GridCellI
 			Text:     textJSON,
 		},
 	}
+}
+
+// stripLeadingDashes drops the dashes and spaces an author put in front of a
+// name ("-- Ada", "— Ada", "----"): the pattern draws its own em dash, and an
+// authored one doubled it into a row of hyphens (go-slide-creator-jy4s9).
+func stripLeadingDashes(s string) string {
+	return strings.TrimLeft(strings.TrimSpace(s), "-\u2010\u2011\u2012\u2013\u2014\u2015 \t")
 }

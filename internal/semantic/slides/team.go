@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -193,3 +194,31 @@ func TeamOverBudget(body map[string]any) string {
 
 // UsableTeamMemberCount returns how many people survive extraction.
 func UsableTeamMemberCount(body map[string]any) int { return len(TeamMembers(body)) }
+
+// teamPlaceholderNameRE matches the stand-in names an author writes for people
+// they have not named: "Consultant 1", "Team member 2", "Person A", "Name",
+// "TBD" (go-slide-creator-jy4s9).
+var teamPlaceholderNameRE = regexp.MustCompile(`(?i)^(?:(?:consultant|team member|member|person|employee|colleague|partner|manager|expert|advisor|analyst|lead|name|speaker|staff)\s*(?:#?\d+|[a-z])?|tbd|tba|to be (?:named|confirmed|announced)|\[?name\]?|first name last name)$`)
+
+// TeamPlaceholderNames lists, as paths into the payload, the members whose name
+// is a stand-in rather than a person. A roster of them is a layout, not a
+// team slide.
+func TeamPlaceholderNames(body map[string]any) []string {
+	field := teamMembersField(body)
+	raw, _ := body[field].([]any)
+	var paths []string
+	for i, e := range raw {
+		name, path := "", fmt.Sprintf("%s[%d]", field, i)
+		switch m := e.(type) {
+		case string:
+			name = m
+		case map[string]any:
+			name = firstNonEmpty(strField(m, "name"), strField(m, "title"), strField(m, "person"))
+			path += ".name"
+		}
+		if n := strings.TrimSpace(name); n != "" && teamPlaceholderNameRE.MatchString(n) {
+			paths = append(paths, path)
+		}
+	}
+	return paths
+}

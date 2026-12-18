@@ -83,7 +83,7 @@ numbers do not say:
 | `decision` | 3–6 options: numbered boxes; exactly 2 or 7–12 with details: cards. Mark the winner `recommended: true` or slide-level `recommended`; 2+ read "Recommended: A and B" if no `recommendation`. Approvals ("resolutions", Approve options) show no winner. |
 | `team` | 1–8 people, each with a role; a `photo` (path / url, or `{path|url, alt}`) or an initials `photo_label`. |
 | `image_case` | Picture + body, ≤5 bullets, ≤3 metrics. ≤6 `callouts: [{label, x, y, units?}]`: fractions 0–1 or `units: "px"`; `OVERLAY_TARGET_CROPPED` → `image.focal_point: {x,y}` or `fit: "contain"`. `image_width_pct` 30–60. No picture yet: `placeholder:photo` (`PLACEHOLDER_IMAGE`) or omit (`SEMANTIC_IMAGE_MISSING`); both block. |
-| `framework`, `matrix_2x2` | Every canonical part (SWOT, Five Forces, BMC; four headed quadrants and both axes) or the slide degrades to grouped bullets. A quadrant takes `items` (≤4), `highlight`. |
+| `framework`, `matrix_2x2` | Every part (SWOT, Five Forces, BMC; four headed quadrants, both axes) or grouped bullets. `framework: parts`: 2–6 `parts` {name ≤24, description}, rows. A quadrant takes `items` (≤4), `highlight`. |
 | `panel_bars` | 2–6 `categories` × 2–5 `panels` `{title, values, unit?, suffix?, delta?}`: a bar per category, each panel its own zero-based scale (values ≥0), `delta` ≤10 (`+8pp`) a pill under it. Never mix units on one chart axis. |
 | `risk_heatmap` | 1–20 `items` `{name, likelihood, impact}` on a 3 × 3 (`size: 5`: 5 × 5); a level is `low` / `medium` / `high`, 1–`size` or a `likelihood_levels` / `impact_levels` label. |
 | `timeline`, `roadmap` | 3–10 milestones (8–10: label, date only); an `end_date` or `phase` makes a Gantt (≤14 rows): bars to scale, no end = diamond, a `phase` run sits under a summary bar. A roadmap: 3–6 phases (`milestone` ≤60 marks a phase); `parallel_tracks` (0–4, ≤90): bars under the phases. |
@@ -97,7 +97,7 @@ numbers do not say:
 | `bridge` | 3–10 columns; a total >0.5% off the running sum is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
 | `pillars` | 3–12 titles, `body` optional (6–12 cards; house ≤6). A house needs `objective`+`foundation` (a string or 1–3 levels of a band or 2–5 cells), takes `beam`; else panels. |
 | `org` | ≤16 nodes, 5 levels, ≤8 reports each; labels ≤80 (≤40 at 8 leaves); more: bullets. |
-| `architecture` | 3–6 tiers; a tier's `items` (1–12, ≤40 characters) are one block each, a `description` one line. |
+| `architecture` | 3–6 tiers; `items` (1–12, ≤40) are blocks, `description` a line, or "Name: text". |
 | `cycle` | `style`: `ring` (4–8) / `nodes` (3–8) one loop, `intake` (+1–3 `intake` steps), `figure_eight` two loops (full width), `radial` round a `center`, `concentric` nested (3–5). One `highlight`; ring/figure-eight phases take `status: done|planned`. |
 | `process` | `image` per step, KPI or pillar: picture slots take it, else a picture row; `icon` (`list_icons` name) draws a glyph disc instead; `image` wins; unknown: `ICON_BUNDLED_NAME_UNKNOWN`. Described steps: 3–4 short = chevrons, 5–6 = numbered rows (label ≤60, detail ≤100 at six); bare labels or 7–8: flow boxes (≤80). `lane` on every step: swimlane; `lanes` names actors up front. `SEMANTIC_LAYOUT_ROUTE`: fell to bullets. |
 | `next_steps` | Put approvals requested now in `decisions` and follow-up work in `actions` as `{action, owner?, date?}`. One decision can lead a single action. Keep `closing` for Q&A. |

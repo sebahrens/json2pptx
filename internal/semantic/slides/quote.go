@@ -147,7 +147,7 @@ func Quotes(body map[string]any) []Quote {
 		return nil
 	}
 	q := Quote{Text: strings.TrimSpace(text)}
-	q.Name = firstNonEmptyField(body, "attribution", "name", "speaker", "author")
+	q.Name = strings.TrimLeft(firstNonEmptyField(body, "attribution", "name", "speaker", "author"), "-\u2013\u2014 ")
 	q.Role = firstNonEmptyField(body, "role")
 	return []Quote{q}
 }

@@ -13,9 +13,9 @@ func TestArchStack_ExpandBasic(t *testing.T) {
 
 	vals := &ArchStackValues{
 		Tiers: []ArchStackTier{
-			{Label: "Presentation", Description: "React"},
-			{Label: "Logic", Description: "Go"},
-			{Label: "Data", Description: "PostgreSQL"},
+			{Label: "Presentation"},
+			{Label: "Logic"},
+			{Label: "Data"},
 		},
 		SideRails: []string{"Security"},
 	}
@@ -81,9 +81,9 @@ func TestArchStack_RailsAreThinRotatedBands(t *testing.T) {
 	ctx := testThemeCtx()
 	vals := &ArchStackValues{
 		Tiers: []ArchStackTier{
-			{Label: "Presentation", Description: "React, Next.js"},
-			{Label: "Services", Description: "Go services"},
-			{Label: "Data", Description: "PostgreSQL"},
+			{Label: "Presentation"},
+			{Label: "Services"},
+			{Label: "Data"},
 		},
 		SideRails: []string{"Security", "Monitoring"},
 	}

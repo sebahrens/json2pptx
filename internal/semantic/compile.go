@@ -194,7 +194,7 @@ func Compile(spec *DeckSpec, opts CompileOptions) (*deckinput.PresentationInput,
 		outputIndex := len(input.Slides)
 		finishCompiledSlide(ir, si, compiled, links, outputIndex)
 		input.Slides = append(input.Slides, *compiled)
-		if si.Kind == KindProcess && slides.ProcessShape(compiled) == "bullets" {
+		if si.Kind == KindProcess && processDegradedToList(slides.ProcessShape(compiled), si.Body) {
 			diags = append(diags, processShapeDiagnostic(si, compiled))
 			result.Diagnostics = diags
 		}
@@ -533,6 +533,18 @@ func applySectionTitle(slide *deckinput.SlideInput, title string) {
 	}
 }
 
+// processDegradedToList reports whether a process slide that could have been
+// a flow draws as a list: bullets, or numbered rows for the three or four
+// described steps whose descriptions were too long for arrow steps (five and
+// six described steps are numbered rows by design; go-slide-creator-y6wo8).
+func processDegradedToList(shape string, body map[string]any) bool {
+	if shape == "numbered rows" {
+		n := len(slides.ProcessStepDetails(body))
+		return n >= 3 && n <= 4
+	}
+	return shape == "bullets"
+}
+
 // processShapeDiagnostic is the info finding saying a process payload falls
 // back to bullets: the steps decide the shape (ProcessShapeRule), and an author
 // who meant a drawn one learns it from validate rather than from a render.
@@ -546,7 +558,15 @@ func processShapeDiagnostic(si *SlideIR, compiled *deckinput.SlideInput) diagnos
 	shape := slides.ProcessShape(compiled)
 	return diagnostics.Diagnostic{
 		Code: string(diagnostics.CodeSemanticLayoutRoute), Path: path, Severity: diagnostics.SeverityInfo,
-		Message: fmt.Sprintf("process slide draws %s (%s)", shape, slides.ProcessShapeRule),
+		Message: fmt.Sprintf("process slide draws %s (%s)%s", shape, slides.ProcessShapeRule, processListHint(shape)),
 		Details: map[string]any{"route": "pattern", "shape": shape},
 	}
+}
+
+// processListHint says what turns numbered rows back into arrow steps.
+func processListHint(shape string) string {
+	if shape != "numbered rows" {
+		return ""
+	}
+	return "; a list, not a flow: keep each description to 90 characters for arrow steps"
 }

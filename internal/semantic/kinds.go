@@ -254,9 +254,9 @@ var slideKindRegistry = map[SlideKind]KindInfo{
 	},
 	KindFramework: {
 		Kind:            KindFramework,
-		Summary:         "A named framework with fixed parts: swot (4 quadrants), porters_five_forces (5 forces) or bmc (the 9-cell Business Model Canvas). Give every part or it degrades to grouped bullets — the visual draws all of them or none.",
+		Summary:         "A named framework: swot (4 quadrants), porters_five_forces (5 forces) or bmc (9-cell canvas) with every part, or parts (any 2–6 named parts, {name, description} each, drawn as labeled rows). Missing a part degrades to grouped bullets.",
 		RequiredFields:  []string{"framework", "sections"},
-		RequiredAliases: map[string][]string{"framework": {"type", "model"}},
+		RequiredAliases: map[string][]string{"framework": {"type", "model"}, "sections": {"parts"}},
 		TypicalFields:   []string{"title", "takeaway"},
 	},
 	KindImageCase: {
