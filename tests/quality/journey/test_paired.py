@@ -326,6 +326,29 @@ class Packs(unittest.TestCase):
             self.assertIn("the brief above is the only source", P.prompt_for(dict(c, pack="default"), "/r", "/s", d, "/b", "haiku"))
 
 
+class PersonaTemplates(unittest.TestCase):
+    """A persona brief names no local template: the harness fills the placeholders (go-slide-creator-o0srh)."""
+
+    def test_no_brief_names_a_local_template(self):
+        pdir = os.path.join(P.HERE, "personas")
+        for name in sorted(os.listdir(pdir)):
+            self.assertNotIn("p-style", open(os.path.join(pdir, name)).read(), name)
+
+    def test_prompt_fills_the_placeholders(self):
+        man = P.load_manifest()
+        for persona in ("k-operating-model", "f-deals-pitch", "a-coldstart", "g-risk-consulting"):
+            with tempfile.TemporaryDirectory() as d:
+                c = cell(persona=persona, template="harbor-artwork")
+                text = P.prompt_for(c, "/r", "/s", d, "/b", "haiku", (), man["templates"])
+            self.assertNotIn("{{", text, persona)
+            self.assertIn("harbor-artwork", text)
+            self.assertNotIn("p-style", text)
+
+    def test_other_template_differs_from_the_cells(self):
+        for t in ("atlas-multimaster", "harbor-artwork", "studio-rail"):
+            self.assertNotEqual(P.other_template(t, P.load_manifest()["templates"]), t)
+
+
 def pack_rows(engine=2.0, pack=1.0, interaction=0.0, n=6):
     """kinds_count rows over n setups x {default, rich} x {base, head}: engine adds `engine` on default, rich adds `pack`
     on base and `pack + interaction` extra on head."""
