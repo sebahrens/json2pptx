@@ -90,6 +90,9 @@ func newFindingPolicy(ir *semantic.DeckIR) *findingPolicy {
 		if !waivable || strings.TrimSpace(w.Reason) == "" {
 			continue // reported by validateMeta; never silently honoured
 		}
+		if sparseAliasCodes[code] {
+			code = patterns.ErrCodeSlideUnderused // the one code a DeckSpec author sees
+		}
 		add(findingWaiver{Code: code, Reason: strings.TrimSpace(w.Reason), Source: "meta.waivers"})
 	}
 	// An archetype that does not expect a synthesis slide (a sales pitch, a
