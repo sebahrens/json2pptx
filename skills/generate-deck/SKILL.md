@@ -36,7 +36,7 @@ message → visual table. `score_deck` flags storyline faults
 ## Choose the authoring path
 
 <!-- workflow-contract:start -->
-Default for content-bearing decks: author real content as a DeckSpec; call `list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`. Revise a DeckSpec with `deck_id` + `patch` on `validate_deck_spec` / `render_deck_spec`. Use the raw PresentationInput path only when the spec cannot express a needed feature or the source deck is already raw; on that path, inspect chosen patterns with `show_pattern` / `expand_pattern`, then call `validate_input` (with `fit_report: true`) before `generate_presentation`. `make_deck` creates an exemplar skeleton, never a publishable deck. On either path, render every slide of the final revision and inspect its image before approval.
+Default for content-bearing decks: author real content as a DeckSpec; call `list_slide_kinds` → `validate_deck_spec` → `render_deck_spec`. Revise a DeckSpec with `deck_id` + `patch` on `validate_deck_spec` / `render_deck_spec`. Use the raw PresentationInput path only when the spec cannot express a feature or the source deck is raw; there, inspect patterns with `show_pattern` / `expand_pattern`, then `validate_input` (`fit_report: true`) before `generate_presentation`. `make_deck` creates an exemplar skeleton, never a publishable deck. On either path, render and inspect every slide of the final revision before approval.
 <!-- workflow-contract:end -->
 
 A **DeckSpec** uses `meta` and `slides[].kind`, or chaptered `structure`.
@@ -72,8 +72,8 @@ Patterns spend at most one solid accent block, in `color_roles.primary_fill`.
 Both render tools return `deterministic_ready` (a precondition, not proof),
 `publishable` (false on a fresh render), `blocking_reasons`
 and `next_tool_call` (blocking fix, else `render_deck_thumbnails` →
-`submit_visual_review` as `review_contract` shows; CLI: `review`). Submit a
-verdict after inspecting every current image. Blockers remain. Changed slides
+`submit_visual_review` as `review_contract` shows; CLI: `review`). Fill the
+`review_template` after inspecting every current image; unknown keys fail. Blockers remain. Changed slides
 lose approval. Pixel hashes (`content_hash`, `image_sha256`) stay valid on
 unchanged renders. Inspect layout-review and rhythm advice. `describe_finding` explains a code;
 `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` separates executable
@@ -99,7 +99,7 @@ Keep required divider text when it fits. Put body labels inside a full-slide gri
 Worked decks:
 [numbers](../../examples/semantic/worked_numbers_market_case.yaml) and
 [concepts](../../examples/semantic/worked_concepts_operating_model.yaml)
-(resources `json2pptx://example/{numbers,concepts}`, `.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. [Semantic specs](../../examples/semantic/) and
+(resources `json2pptx://example/{numbers,concepts}`, `.png`); `SEMANTIC_RHYTHM_THIN_SLIDES` names thin ones to merge. [Specs](../../examples/semantic/) and
 [raw skeletons](examples/skeletons/README.md). Companion `llm-wiki` (`json2pptx-wiki`) reads `docs/wiki/`.
 
 ## Operational boundaries

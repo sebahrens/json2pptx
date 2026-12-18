@@ -92,6 +92,40 @@ func TestLayoutBreadthNamesUnusedLayoutsForANarrowDeck(t *testing.T) {
 	}
 }
 
+// The finding names the layouts it counts: the ones the deck sits on, the unused
+// ones of its master (by display name, in the message and in details) and how
+// many the other masters add, so "6 more" is not read as the whole menu
+// (go-slide-creator-8lvt3).
+func TestLayoutBreadthListsLayoutsByName(t *testing.T) {
+	a := drawnFixture()
+	a.Layouts = append(a.Layouts[:len(a.Layouts)-1], titleOnlyLayout("slideLayout10", "Title Only"), titleOnlyLayout("slideLayout11", "Title Only Brand"))
+	onLightGround(a)
+	input, result := breadthDeck(t, 8)
+	slidesOnLayout10(input)
+	NoteNarrowLayoutBreadth(result, input, a)
+	got := breadthFindings(result)
+	if len(got) != 1 {
+		t.Fatalf("want one finding, got %+v", result.Diagnostics)
+	}
+	d := got[0]
+	unusedNames, _ := d.Details["layouts_unused_names"].([]string)
+	usedNames, _ := d.Details["layouts_used_names"].([]string)
+	if len(unusedNames) != d.Details["layouts_unused"] {
+		t.Errorf("layouts_unused_names has %d names, layouts_unused says %v", len(unusedNames), d.Details["layouts_unused"])
+	}
+	if len(usedNames) != 1 || usedNames[0] != "Title Only" {
+		t.Errorf("layouts_used_names = %v, want [Title Only]", usedNames)
+	}
+	if _, ok := d.Details["layouts_other_masters"].(int); !ok {
+		t.Errorf("layouts_other_masters missing: %v", d.Details)
+	}
+	for _, name := range append(unusedNames[:min(len(unusedNames), 3)], usedNames...) {
+		if !strings.Contains(d.Message, `"`+name+`"`) {
+			t.Errorf("message does not name %q: %s", name, d.Message)
+		}
+	}
+}
+
 // A deck that already uses three layouts, a short deck and a template with
 // few unused layouts are left alone.
 func TestLayoutBreadthStaysQuietWhenThereIsNothingToSay(t *testing.T) {

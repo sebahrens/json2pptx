@@ -471,7 +471,7 @@ in a full deck. The raw `risk-heatmap` pattern takes the same `values` plus
 
 Phase boxes on a time axis plus 0–4 full-width "In parallel" bars for the
 workstreams that run alongside every phase. `phases` are 3–6
-`{name ≤40, date_label ≤30, description ≤160, milestone?}`; `parallel_tracks`
+`{name ≤40, date_label ≤30, description ≤160, milestone?, milestone_at?}`; `parallel_tracks`
 0–4 strings ≤90; `parallel_label` renames the bar label. Each track is a bar
 one line tall. When the phases, milestones, tracks and a `takeaway` band do
 not fit at full padding (a short content area), the rows

@@ -3,6 +3,7 @@ package semantic
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -74,6 +75,10 @@ func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.Presentatio
 		return
 	}
 	d := layoutBreadthDiagnostic(result.IR, len(body), used, len(unused), named, currentLayoutNames(input, analysis))
+	// Name the layouts, not only count them: "6 more" on a 126-layout template
+	// read as the whole menu, and the agent put nearly every slide on one
+	// layout (go-slide-creator-8lvt3).
+	addBreadthLayoutNames(&d, analysis, used, unused)
 	// The deck-wide remedy as a paste-ready value, so the agent does not have
 	// to find meta.layout_map elsewhere (go-slide-creator-5fap4).
 	if draft := FamilyLayoutMapDraft(analysis); len(draft) > 0 {
@@ -82,6 +87,78 @@ func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.Presentatio
 		d.Fix = &diagnostics.Fix{Kind: "add_layout_map", Params: map[string]any{"path": "/meta/layout_map", "value": draft}}
 	}
 	result.Diagnostics = append(result.Diagnostics, d)
+}
+
+// layoutBreadthNamedUnused is how many unused layouts the message names; the
+// details list up to layoutBreadthListedUnused.
+const (
+	layoutBreadthNamedUnused  = 8
+	layoutBreadthListedUnused = 40
+)
+
+// addBreadthLayoutNames puts the layouts the deck rests on and the unused
+// content layouts of its master into the finding by display name, and counts
+// the content layouts the template's other masters offer, which a `layout` on
+// a slide can also name.
+func addBreadthLayoutNames(d *diagnostics.Diagnostic, analysis *types.TemplateAnalysis, used map[string]bool, unused []*types.LayoutMetadata) {
+	var usedNames []string
+	for id := range used {
+		if lm := templateLayoutByID(analysis, id); lm != nil && layoutRef(lm) != "" {
+			usedNames = append(usedNames, layoutRef(lm))
+		}
+	}
+	slices.Sort(usedNames)
+	names := make([]string, 0, len(unused))
+	for _, lm := range unused {
+		if ref := layoutRef(lm); ref != "" {
+			names = append(names, ref)
+		}
+	}
+	other := otherMasterContentLayouts(analysis, used)
+	d.Details["layouts_used_names"] = usedNames
+	d.Details["layouts_unused_names"] = names[:min(len(names), layoutBreadthListedUnused)]
+	d.Details["layouts_other_masters"] = other
+	msg := d.Message
+	if len(names) > 0 {
+		listed := names[:min(len(names), layoutBreadthNamedUnused)]
+		more := ""
+		if len(names) > len(listed) {
+			more = fmt.Sprintf(" and %d more (details.layouts_unused_names)", len(names)-len(listed))
+		}
+		msg = strings.Replace(msg, " content layouts unused;", fmt.Sprintf(" content layouts unused on the deck's master (%s%s);", quoteJoin(listed), more), 1)
+	}
+	if len(usedNames) > 0 {
+		msg = strings.Replace(msg, " template layout(s) while", fmt.Sprintf(" template layout(s) (%s) while", quoteJoin(usedNames)), 1)
+	}
+	if other > 0 {
+		msg += fmt.Sprintf("; the template's other masters add %d content layouts, which a slide's `layout` can also name", other)
+	}
+	d.Message = msg
+}
+
+func quoteJoin(names []string) string {
+	q := make([]string, len(names))
+	for i, n := range names {
+		q[i] = strconv.Quote(n)
+	}
+	return strings.Join(q, ", ")
+}
+
+// otherMasterContentLayouts counts the content-bearing layouts that sit on
+// masters other than the primary one: the layouts the unused count leaves out.
+func otherMasterContentLayouts(analysis *types.TemplateAnalysis, used map[string]bool) int {
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	n := 0
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if used[lm.ID] || onPrimary(*lm) || layoutNeverChosen(lm) || lm.Synthesized || unverifiableBackground(lm) || framingLayout(lm) {
+			continue
+		}
+		if s := shapeOf(lm); s.title == 1 && s.image+s.chart+s.table+len(s.bodies) > 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // currentLayoutNames is the display name of the layout each slide sits on, by

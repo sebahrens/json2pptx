@@ -34,10 +34,13 @@ func TestSectionQuestionTitleRemedy(t *testing.T) {
 				}
 				return
 			}
-			if f.NextToolCall == nil || f.PatchVerified || !strings.Contains(f.Message, "full wording") {
-				t.Fatalf("expected a question-preserving patch template: %+v", f)
+			// The patch ends in a title the author has to write, so it is not
+			// offered as a call (go-slide-creator-smnyh); the advice names the
+			// question to keep.
+			if f.NextToolCall != nil || f.PatchVerified || !strings.Contains(f.Message, "full wording") {
+				t.Fatalf("expected advice to keep the question and no placeholder patch: %+v", f)
 			}
-			ops := f.NextToolCall.ArgsTemplate["patch"].([]any)
+			ops := sectionQuestionPatchForTest(t, rc)
 			if len(ops) != tc.wantOps || !patchIsTemplate(ops) {
 				t.Fatalf("unexpected patch: %+v", ops)
 			}
@@ -56,4 +59,16 @@ func TestSectionQuestionTitleRemedy(t *testing.T) {
 			}
 		})
 	}
+}
+
+// sectionQuestionPatchForTest is the patch the section-question remedy plans
+// for the slide-0 title of its data.
+func sectionQuestionPatchForTest(t *testing.T, rc *remedyContext) []any {
+	t.Helper()
+	target := &remedyTarget{code: "TITLE_TRUNCATED", hintCode: "FIT.TITLE_TRUNCATED", path: "slides[0].title", raw: map[string]any{"max_chars": 13}}
+	ops, applies := rc.sectionQuestionOps(target, "slides[0].title", target.raw)
+	if !applies {
+		t.Fatal("the section-question remedy does not apply")
+	}
+	return ops
 }

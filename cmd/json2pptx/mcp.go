@@ -64,8 +64,8 @@ Opt-in (get_capabilities.features):
 
 Split slide (replaces a slide entry): (type "split_slide", by "table.rows", layout_id, content).`),
 			mcp.Properties(map[string]any{
-				"template":      map[string]any{"type": "string", "description": "Registered template NAME, never a path (use list_templates to discover available names). Mutually exclusive with template_path."},
-				"template_path": map[string]any{"type": "string", "description": "Local .pptx for a template the server has not registered — bring-your-own. Resolved against base_dir (default the server CWD) and must stay inside it. Exclusive with template; check layouts with examine_template(template_path=...) first."},
+				"template":      map[string]any{"type": "string", "description": "Registered template NAME, never a path (list_templates). Exclusive with template_path."},
+				"template_path": map[string]any{"type": "string", "description": "Local .pptx for an unregistered template, inside base_dir (default the server CWD). Exclusive with template; check layouts first: examine_template(template_path=...)."},
 				"slides":        map[string]any{"type": "array", "description": "Array of slide definitions", "items": map[string]any{"type": "object"}},
 				"design_mode": map[string]any{
 					"type":        "string",
@@ -2231,7 +2231,7 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 	var rangeErr *render.IndexRangeError
 	if errors.As(err, &rangeErr) {
 		return argInvalidValue("render_deck_thumbnails", diagnostics.CodeInvalidParameter, "slide_indices",
-			rangeErr.Error(), "array", []int{0}, nil), nil
+			slideIndicesRangeMessage(rangeErr), "array", slideIndicesRangeExample(rangeErr), nil), nil
 	}
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
@@ -2251,6 +2251,32 @@ func (mc *mcpConfig) handleRenderDeckThumbnails(ctx context.Context, request mcp
 		return deckThumbnailsMCPResult(ctx, request, deckResult, filepath.Join(mc.outputDir, "thumbnails", thumbnailDirName(pptxPath))), nil
 	}
 	return deckThumbnailsMCPResult(ctx, request, deckResult), nil
+}
+
+// slideIndicesRangeMessage says slide_indices is 0-based and, for an index one
+// past the end (a 1-based slide_number sent as an index), names the index that
+// slide really has (go-slide-creator-39384).
+func slideIndicesRangeMessage(e *render.IndexRangeError) string {
+	msg := e.Error() + "; slide_indices is 0-based (the first slide is 0), unlike a finding's slide_number, which is 1-based"
+	if fixed := slideIndicesRangeExample(e); len(fixed) > 0 {
+		msg += fmt.Sprintf(". If you meant slide_number %v, send slide_indices %v", e.Indices, fixed)
+	}
+	return msg
+}
+
+// slideIndicesRangeExample reads each out-of-range index as a 1-based number
+// and returns the 0-based indices that are in range, else the first slide.
+func slideIndicesRangeExample(e *render.IndexRangeError) []int {
+	var fixed []int
+	for _, i := range e.Indices {
+		if i >= 1 && i <= e.SlideCount {
+			fixed = append(fixed, i-1)
+		}
+	}
+	if len(fixed) != len(e.Indices) {
+		return []int{0}
+	}
+	return fixed
 }
 
 // iconSetName is one (set, icon) pair in a flattened list_icons page.

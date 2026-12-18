@@ -629,6 +629,10 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 	eval.Waivers = run.Result.Waivers
 	eval.Layouts = run.Result.Layouts
 	eval.RunFailed = !run.Result.OK
+	// validate says what render says: the run's own notices (a slide that
+	// continues on a "(cont.)" page, grid warnings) are not dropped
+	// (go-slide-creator-hcwrh).
+	eval.Warnings = append(eval.Warnings, run.Result.Warnings...)
 	if spec.Meta.Template == "" && choice.Source != "deck_id" {
 		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning(eval.Template, choice.Source))
 	}
@@ -1124,20 +1128,20 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template for this call; overrides meta.template (patch /meta/template to keep it). list_templates lists names. The first named binds the deck_id."),
+			mcp.Description("Template for this call; overrides meta.template (patch /meta/template to keep it). The first named binds the deck_id."),
 		),
 		mcp.WithString("template_path",
-			mcp.Description("Local .pptx to render with (a template the server lacks); resolved against base_dir, MUST stay inside it. Not with template; meta.template wins. Check its layouts first with examine_template(template_path=...)."),
+			mcp.Description("Local .pptx to render with (a template the server lacks), inside base_dir. Not with template; meta.template wins. Check its layouts first: examine_template(template_path=...)."),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory that asset paths in the spec (image.path, photos, raw_json2pptx images / icons / backgrounds) and template_path resolve against, and must stay inside. Default: the deck_id's last render root, else the server CWD."),
+			mcp.Description("Absolute directory that asset paths in the spec and template_path resolve against and stay inside. Default: the deck_id's last render root, else the server CWD."),
 		),
 		mcp.WithString("output_validation",
 			mcp.Description("Post-generation output validation (default strict: refuses to emit a deck with text overflow)."),
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("output_filename",
-			mcp.Description("Filename for the rendered .pptx in the output directory (path components stripped, .pptx added). Omit it: the name derives from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
+			mcp.Description("Filename for the rendered .pptx (path components stripped, .pptx added). Omitted: derived from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
 		),
 	})...))
 }
@@ -1289,6 +1293,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		Start:             startTime,
 		Stage:             true,
 	})
+	run.ChartNative = input != nil && input.ChartOutput == "native"
 	defer run.Staged.discard()
 	if err := cmp.Or(ctx.Err(), run.StageError); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, err.Error()), nil
@@ -2251,7 +2256,7 @@ func (mc *mcpConfig) commitSpecRender(ctx context.Context, res *renderDeckSpecRe
 				chartSlides = append(chartSlides, exhibit.SlideIndex)
 			}
 		}
-		storeRenderGate(res.ContentHash, res.DeterministicBlockingReasons, chartSlides)
+		storeRenderGateFor(res.ContentHash, res.DeterministicBlockingReasons, chartSlides, run.ChartNative)
 		mc.validatedRuns.put(run.CacheEntry)
 		if run.TemplateSnapshot != nil {
 			mc.templateSnapshots.keep(run.TemplateHash, run.TemplateSnapshot)

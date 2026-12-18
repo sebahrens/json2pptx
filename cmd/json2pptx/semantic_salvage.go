@@ -408,6 +408,41 @@ func (res *salvageResult) removedSlideStatesAsk() bool {
 	return false
 }
 
+// removedSlideCouldSummarize reports whether a slide left out of the run could
+// be the deck's executive summary, which is what NO_EXECUTIVE_SUMMARY looks for.
+func (res *salvageResult) removedSlideCouldSummarize() bool {
+	for _, slide := range res.removedSlides {
+		if kind, _ := slide["kind"].(string); kind == string(semantic.KindExecutiveSummary) {
+			return true
+		}
+		title, _ := slide["title"].(string)
+		if strings.Contains(strings.ToLower(title), "summary") {
+			return true
+		}
+	}
+	return false
+}
+
+// flagPartialDeck says that a deck-level finding was measured on a deck with
+// slides missing, on both renderings of the diagnostic.
+func flagPartialDeck(d semanticDiagnostic, removed []string) semanticDiagnostic {
+	paths := make([]string, len(removed))
+	for i, p := range removed {
+		paths[i] = specPointer(p)
+	}
+	note := " (measured on the deck without " + strings.Join(paths, ", ") + ", which did not compile and are not counted here)"
+	d.Message += note
+	if d.baseMessage != "" {
+		d.baseMessage += note
+	}
+	if d.diag != nil {
+		source := *d.diag
+		source.Message = d.Message
+		d.diag = &source
+	}
+	return d
+}
+
 // downstreamCodes are findings an unknown key that was left out can cause:
 // the content it carried is missing.
 var downstreamCodes = map[string]bool{
@@ -461,7 +496,7 @@ func (res *salvageResult) notes() []string {
 		for i, p := range res.Removed {
 			paths[i] = specPointer(p)
 		}
-		out = append(out, "checks_not_run: "+strings.Join(paths, ", ")+" did not compile: their fit and the deck-wide checks (rhythm, executive summary, quality gate) wait for those errors")
+		out = append(out, "checks_not_run: "+strings.Join(paths, ", ")+" did not compile: their fit and the deck-wide checks (rhythm, quality gate) wait for those errors")
 	}
 	return out
 }
@@ -493,6 +528,14 @@ func salvagedEvaluation(filename string, data []byte, strict semantic.Strictness
 	slidesRemoved := len(res.Removed) > 0
 	statesAsk := res.removedSlideStatesAsk()
 	for _, d := range eval.Diagnostics {
+		if slidesRemoved && d.Code == patterns.ErrCodeNoExecutiveSummary && !res.removedSlideCouldSummarize() {
+			// A blocking deck-level finding is knowable on the first call:
+			// it is reported, flagged as measured on the deck without the
+			// slides that did not compile (go-slide-creator-k6g7p).
+			d = flagPartialDeck(res.authoredDiagnostic(d), res.Removed)
+			out = appendDistinctDiagnostic(out, d)
+			continue
+		}
 		if slidesRemoved && (deckWideCodes[d.Code] || (statesAsk && d.Code == patterns.ErrCodeClosingWithoutNextSteps)) {
 			continue
 		}

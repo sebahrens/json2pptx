@@ -25,6 +25,10 @@ const (
 	frameworkSWOT    = "swot"
 	frameworkPorters = "porters_five_forces"
 	frameworkBMC     = "bmc"
+	// frameworkParts is the generic n-part framework: any named parts the
+	// author supplies, each with a one-line description
+	// (go-slide-creator-y6wo8).
+	frameworkParts = "parts"
 
 	// frameworkItemMax is the per-item character budget. It is bmc-canvas's own
 	// bullet budget, applied to all three so an author is not told a different
@@ -48,6 +52,12 @@ var frameworkSpellings = map[string]string{
 	"business_model_canvas": frameworkBMC,
 	"bmc_canvas":            frameworkBMC,
 	"business_model":        frameworkBMC,
+	"parts":                 frameworkParts,
+	"custom":                frameworkParts,
+	"generic":               frameworkParts,
+	"named_parts":           frameworkParts,
+	"n_part":                frameworkParts,
+	"elements":              frameworkParts,
 }
 
 // frameworkSection is one part of a framework: the key the renderer wants, the
@@ -96,6 +106,9 @@ type bmcCell struct {
 // falling back to grouped bullets when the payload is not complete enough.
 func CompileFramework(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 	name := FrameworkName(in.Body)
+	if name == frameworkParts {
+		return compileFrameworkParts(in)
+	}
 	sections := FrameworkContent(in.Body)
 	if in.wantsContent() || !frameworkComplete(name, sections) || FrameworkOverBudget(in.Body) != "" {
 		return compileFrameworkFallback(in, name, sections)
@@ -353,11 +366,14 @@ func frameworkItems(v any) []string {
 // rendering an empty quadrant.
 func FrameworkOverBudget(body map[string]any) string {
 	name := FrameworkName(body)
+	if name == frameworkParts {
+		return frameworkPartsOverBudget(body)
+	}
 	if name == "" {
 		if raw := firstNonEmpty(strField(body, "framework"), strField(body, "type"), strField(body, "model")); raw != "" {
-			return fmt.Sprintf("names %q, which is not a framework this kind draws (swot, porters_five_forces, bmc)", raw)
+			return fmt.Sprintf("names %q, which is not a framework this kind draws (swot, porters_five_forces, bmc, parts)", raw)
 		}
-		return "does not say which framework it is (framework: swot, porters_five_forces or bmc)"
+		return "does not say which framework it is (framework: swot, porters_five_forces, bmc or parts)"
 	}
 	order := frameworkSections[name]
 	sections := FrameworkContent(body)
@@ -393,6 +409,12 @@ func FrameworkOverBudget(body map[string]any) string {
 // the plan advertises a layout only, and explain matches what compile emits.
 func FrameworkPattern(body map[string]any) string {
 	name := FrameworkName(body)
+	if name == frameworkParts {
+		if len(frameworkPartsList(body)) > 0 && frameworkPartsOverBudget(body) == "" {
+			return "labeled-rows"
+		}
+		return ""
+	}
 	if name != frameworkBMC {
 		return ""
 	}
@@ -404,4 +426,9 @@ func FrameworkPattern(body map[string]any) string {
 
 // UsableFrameworkSectionCount returns how many of the framework's parts carry
 // content, so validation counts what compile will draw.
-func UsableFrameworkSectionCount(body map[string]any) int { return len(FrameworkContent(body)) }
+func UsableFrameworkSectionCount(body map[string]any) int {
+	if FrameworkName(body) == frameworkParts {
+		return len(frameworkPartsList(body))
+	}
+	return len(FrameworkContent(body))
+}

@@ -76,10 +76,15 @@ const (
 // under presentation) when no name wraps further for it and the stack keeps its
 // air, else the standard 14 / 12pt.
 
-// archStackHasComponents reports whether any tier lists components.
-func archStackHasComponents(v *ArchStackValues) bool {
+// archStackLanes reports whether the stack is drawn as lanes: some tier lists
+// components or carries a description. A tier's description is then a line on
+// a pale block beside its tab, at the size the lanes are measured at, instead
+// of a second line of the same flat bar as its name; the rails stand at the
+// side as dark bars across the lanes. Only a stack of bare names stays flat
+// (go-slide-creator-y6wo8).
+func archStackLanes(v *ArchStackValues) bool {
 	for _, t := range v.Tiers {
-		if len(t.Components) > 0 {
+		if len(t.Components) > 0 || strings.TrimSpace(t.Description) != "" {
 			return true
 		}
 	}
@@ -262,6 +267,17 @@ func archStackComponentWarnings(ctx ExpandContext, vals *ArchStackValues, ovr *A
 			if !pptx.AutofitFitsFor(tb, box) {
 				warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].components[%d] is %d characters; its block, one of %d in a stack of %d tiers, does not hold it at a readable size — shorten the name, or use fewer components in this tier or fewer tiers", ErrCodeBodyTooLong, i, j, runeLen(tier.Components[j]), len(tier.Components), len(vals.Tiers)))
 			}
+		}
+	}
+	if _, contentH := contentAreaPt(ctx); contentH > 0 && lay.needPt > contentH {
+		longest, at := 0, -1
+		for i, tier := range vals.Tiers {
+			if n := runeLen(tier.Description); n > longest {
+				longest, at = n, i
+			}
+		}
+		if at >= 0 {
+			warnings = append(warnings, fmt.Sprintf("%s: arch-stack tiers[%d].description is %d characters; a stack of %d tiers with these descriptions needs %.0fpt of a %.0fpt content area at a readable size — shorten the descriptions, use fewer tiers, or draw the elements as kind pillars (6–12, a line each)", ErrCodeBodyTooLong, at, longest, len(vals.Tiers), lay.needPt, contentH))
 		}
 	}
 	return warnings

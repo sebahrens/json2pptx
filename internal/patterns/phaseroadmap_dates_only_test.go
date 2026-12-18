@@ -80,8 +80,8 @@ func TestPhaseRoadmap_PanelRowIsElastic(t *testing.T) {
 			continue
 		}
 		n++
-		// At least the stretch over the text need; a sparse roadmap may be given
-		// more so that it reaches phaseRoadmapZoneFillFrac of its zone (W22LEGACY).
+		// At least the stretch over the text need; (a zone-fill floor above it was dropped: panels are sized to their content)
+		//
 		if want := math.Floor(r.MinHeight * phaseRoadmapPanelStretch); r.GrowMax < want {
 			t.Errorf("panel grow_max = %v, want at least %v", r.GrowMax, want)
 		}

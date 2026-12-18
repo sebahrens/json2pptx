@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -141,9 +142,49 @@ var waivableFindingCodes = []string{
 	patterns.ErrCodeTakeawayMissing,
 }
 
-// WaivableFindingCodes returns the finding codes meta.waivers accepts, sorted.
+// WaivableFindingCodes returns the storyline finding codes meta.waivers accepts.
 func WaivableFindingCodes() []string {
 	return append([]string(nil), waivableFindingCodes...)
+}
+
+// waivableAdvisoryCodes are advice findings an author may acknowledge and
+// silence for the deck (go-slide-creator-jbu6e): rhythm and repetition notes,
+// layout and exhibit suggestions, the template's own chrome. A waiver on one
+// only ever applies to a finding that does not block, so a fit or readability
+// defect cannot be waived through this list.
+var waivableAdvisoryCodes = []string{
+	"contrast_autofixed",
+	"pattern_overcrowded",
+	"DECK_MONOTONY",
+	"SEMANTIC_CLAIM_MISMATCH",
+	"SEMANTIC_EXHIBIT_AVAILABLE",
+	"SEMANTIC_LAYOUT_BREADTH_NARROW",
+	"SEMANTIC_LAYOUT_ROUTE",
+	"SEMANTIC_RECOMMENDATION_OUTSCORED",
+	"SEMANTIC_REFERENCE_LINE_AVAILABLE",
+	"SEMANTIC_RHYTHM_CONTINUATION_SPLIT",
+	"SEMANTIC_RHYTHM_DENSITY",
+	"SEMANTIC_RHYTHM_MONOTONY",
+	"SEMANTIC_RHYTHM_SECTIONING",
+	"SEMANTIC_RHYTHM_SYNTHESIS",
+	"SEMANTIC_RHYTHM_THIN_SLIDES",
+	"SEMANTIC_SPLIT_AVAILABLE",
+	"SEMANTIC_TAKEAWAY_PLACEMENT_FALLBACK",
+	"SEMANTIC_TAKEAWAY_REPETITIVE",
+	"SEMANTIC_VISUAL_FAMILY_NARROW",
+	"SLIDE_UNDERUSED",
+	"SPARSE_FILL",
+}
+
+// WaivableAdvisoryCodes returns the advice codes meta.waivers also accepts.
+func WaivableAdvisoryCodes() []string {
+	return append([]string(nil), waivableAdvisoryCodes...)
+}
+
+// IsAdvisoryWaiver reports whether a canonical waiver code is an advice code
+// rather than a storyline rule.
+func IsAdvisoryWaiver(code string) bool {
+	return slices.Contains(waivableAdvisoryCodes, code)
 }
 
 // CanonicalWaivableCode returns the finding code a waiver names, in the
@@ -158,6 +199,11 @@ func CanonicalWaivableCode(code string) (string, bool) {
 		code = code[i+1:]
 	}
 	for _, c := range waivableFindingCodes {
+		if strings.EqualFold(c, code) {
+			return c, true
+		}
+	}
+	for _, c := range waivableAdvisoryCodes {
 		if strings.EqualFold(c, code) {
 			return c, true
 		}
@@ -177,6 +223,9 @@ type ChromeSpec struct {
 	ProjectCode string `json:"project_code,omitempty" yaml:"project_code,omitempty"`
 	// FooterDate is the date string shown in the footer; defaults to meta.date.
 	FooterDate string `json:"footer_date,omitempty" yaml:"footer_date,omitempty"`
+	// FooterDateOff records `footer_date: false`: the footer shows no date,
+	// not even meta.date. Set by the decoder (chrome_footer_date.go).
+	FooterDateOff bool `json:"-" yaml:"-"`
 	// PageNumbers controls slide numbering.
 	PageNumbers *PageNumbersSpec `json:"page_numbers,omitempty" yaml:"page_numbers,omitempty"`
 	// SectionCrumb shows the running section title in the footer.

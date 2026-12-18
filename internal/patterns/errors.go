@@ -381,6 +381,7 @@ var sentinelTable = []struct{ code, text string }{
 	{ErrCodeDataWithoutSource, "slide shows data but cites no source"},
 	{ErrCodeTitleTooLong, "content slide title renders on more than two lines"},
 	{ErrCodeTitleFragmented, "rail headline wraps into fragments"},
+	{ErrCodeSlideContinued, "slide did not fit one frame and continues on a (cont.) page"},
 	{ErrCodeContentDropped, "author-provided content was dropped without being placed"},
 	{ErrCodeChartValueCoerced, "non-numeric chart value coerced to zero"},
 	{ErrCodeChartShapeInferred, "chart data shape inferred from flat input"},

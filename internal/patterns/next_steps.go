@@ -527,6 +527,11 @@ func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextSteps
 			first = len(nextStepsRoomySteps)
 		}
 		for ti, st := range table {
+			// Sibling blocks stay at related sizes: a decision card is never
+			// more than a third larger than the action text beside it.
+			if c > st[1]*nextStepsMaxSiblingRatio {
+				continue
+			}
 			ti -= first
 			// The larger cards pair with the larger table only; a 14pt card is
 			// the last resort and takes the whole ladder.
@@ -538,6 +543,10 @@ func nextStepsScalesFor(ctx ExpandContext, vals *NextStepsValues, ovr *NextSteps
 	}
 	return out
 }
+
+// nextStepsMaxSiblingRatio bounds the decision card type over the action text
+// of the table beside it.
+const nextStepsMaxSiblingRatio = 1.35
 
 func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) nextStepsLayout {
 	_, areaH := sizingAreaPt(ctx)
@@ -700,6 +709,21 @@ func boolFloat(b bool) float64 {
 // wrap.
 func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labels []string, cell func(string) *jsonschema.GridCellInput) float64 {
 	pct := basePct
+	// wordPct is the share that keeps every word of every label whole: a label
+	// that cannot sit on one line in maxPct still wraps at its spaces, so its
+	// column is at least as wide as its longest word ("committe/e" otherwise).
+	wordPct := basePct
+	for _, label := range labels {
+		if strings.TrimSpace(label) == "" || areaW <= 0 {
+			continue
+		}
+		for _, word := range strings.Fields(label) {
+			wt := cell(word).Shape.Text
+			for wordPct < maxPct && !labelHoldsLine(ctx.themeFonts(), wt, areaW*wordPct/100) {
+				wordPct++
+			}
+		}
+	}
 	for _, label := range labels {
 		if strings.TrimSpace(label) == "" || areaW <= 0 {
 			continue
@@ -707,11 +731,11 @@ func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labe
 		text := cell(label).Shape.Text
 		for !labelHoldsLine(ctx.themeFonts(), text, areaW*pct/100) {
 			if pct++; pct > maxPct {
-				return basePct
+				return wordPct
 			}
 		}
 	}
-	return pct
+	return math.Max(pct, wordPct)
 }
 
 // The row cells below are shared by measureNextSteps and Expand, so a row is
@@ -761,11 +785,15 @@ func nextStepsTextCell(vAlign string, padPt float64, paras ...textPara) *jsonsch
 	}
 	top, bottom := rowPadInsets(padPt, 0)
 	text := textBox{Paragraphs: paras, Align: "l", VerticalAlign: vAlign, InsetTop: top, InsetBottom: bottom}.json()
+	// The pattern sizes every row cell from one scale (nextStepsScale) and the
+	// column widths from those sizes, so the cells hold their written size
+	// instead of each growing on its own (go-slide-creator-qx832).
 	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
-		Geometry: "rect",
-		Fill:     noFill,
-		Line:     noFill,
-		Text:     text,
+		Geometry:  "rect",
+		TypeScale: "compact",
+		Fill:      noFill,
+		Line:      noFill,
+		Text:      text,
 	}}
 }
 

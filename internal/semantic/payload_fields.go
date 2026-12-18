@@ -241,7 +241,7 @@ func cycleCenterSchema() map[string]any {
 // roadmapPhaseKeys are the keys roadmapPhases reads from a phase object.
 var roadmapPhaseKeys = keyGroups(
 	[]string{"name", "title", "label", "phase"}, []string{"date_label", "dates", "date", "period"},
-	[]string{"description", "detail", "summary"}, []string{"items", "bullets"}, []string{"active"}, []string{"milestone"},
+	[]string{"description", "detail", "summary"}, []string{"items", "bullets"}, []string{"active"}, []string{"milestone"}, []string{"milestone_at"},
 )
 
 // chartObjectKeys are the keys chartSpec reads from the chart object.
@@ -577,7 +577,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 	KindFramework: withFields(withFields(map[string]payloadField{
 		"title":     strField("Slide title."),
 		"takeaway":  strField("Optional so-what line."),
-		"framework": strField("Which framework: \"swot\", \"porters_five_forces\" or \"bmc\"."),
+		"framework": strField("Which framework: \"swot\", \"porters_five_forces\", \"bmc\", or \"parts\" for your own named parts."),
 		"type":      strField("Alias for framework."),
 		"model":     strField("Alias for framework."),
 		"sections": {
@@ -587,6 +587,12 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 				"porters_five_forces: rivalry, new_entrants, substitutes, suppliers, buyers. " +
 				"bmc: key_partners, key_activities, key_resources, value_propositions, customer_relations, channels, customer_segments, cost_structure, revenue_streams. " +
 				"Every part is required; a framework missing one degrades to grouped bullets.",
+		},
+		"parts": {
+			typ:         "array",
+			desc:        "framework: parts only: 2–6 parts, each {name (≤24 chars), description (≤300 chars, about 100 at 5–6 parts)} or \"Name: description\"; drawn as one labeled row each.",
+			itemStrings: true,
+			itemKeys:    []string{"name", "description"},
 		},
 	}, compositionFields()), universalFields()),
 	KindImageCase: withFields(withFields(map[string]payloadField{
@@ -634,7 +640,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
 		"phases": {typ: "array", itemStrings: true, itemKeys: roadmapPhaseKeys,
-			desc: "3–6 phases on one timeline bar: strings or {name (≤40 chars), date_label? (≤30), description? (≤160 together with its items, which render as bullets under it), items?, active?, milestone? (≤60; drawn as a diamond marker under the phase's dates)}."},
+			desc: "3–6 phases on one timeline bar: strings or {name (≤40 chars), date_label? (≤30), description? (≤160 together with its items, which render as bullets under it), items?, active?, milestone? (≤60, about 40/30/21/16 readable with 3/4/5/6 phases; a diamond on the band), milestone_at? (start|end: the phase's left edge or its boundary with the next phase)}."},
 		"parallel_tracks": {typ: "array", itemStrings: true,
 			desc: "0–4 workstreams running alongside every phase (training, governance), each ≤90 chars, drawn as full-width bars under the phases."},
 		"workstreams":    {typ: "array", itemStrings: true, desc: "Alias for parallel_tracks."},
@@ -886,6 +892,16 @@ func (s *semDiags) unknownSlideField(path string, kind SlideKind, key string, kn
 		return
 	}
 	s.unknownField(path+"."+key, key, known, fmt.Sprintf("%s slide", kind))
+	if kind == KindLayoutPage {
+		// The slide renders without the guessed key. An error here made the
+		// whole render look failed although the deck was drawn, so the author
+		// could not tell what was lost (go-slide-creator-8lvt3): a warning on a
+		// successful result says it, and says where the content belongs.
+		d := &s.out[len(s.out)-1]
+		d.Severity = diagnostics.SeverityWarning
+		d.Message += "; the slide was drawn without it. layout_page fills a layout's boxes by name under slots, e.g. slots: {<box name>: \"text\"} (list_slide_kinds with template lists the box names)"
+		return
+	}
 	if inFamily(strings.ToLower(key), layoutKeyFamily) {
 		// Name where the candidates are (go-slide-creator-wqy69).
 		d := &s.out[len(s.out)-1]

@@ -208,6 +208,9 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 		}
 		implicitLayoutBindings(lm, secondary, named, add)
 	}
+	if !named {
+		dropBodiesUnderArtwork(analysis, cat)
+	}
 	cat = implicitContentBindings(analysis, subset, primary, named, cat)
 	cat = implicitClosingBindings(analysis, subset, cat)
 	withBandBottom(analysis, cat)
@@ -215,6 +218,30 @@ func deriveImplicitCatalog(analysis *types.TemplateAnalysis, named bool, subset,
 		slides.SortedKindLayouts(cat)
 	}
 	return cat
+}
+
+// dropBodiesUnderArtwork removes, from each kind's bindings, the layouts whose
+// body or content box is crossed by side artwork when another layout of the
+// kind holds it clear: the slide would carry a CHROME_COLLISION the author
+// cannot clear, and a recommendation band or a column is lost to the artwork
+// (go-slide-creator-kq5rs). A kind with no clear layout keeps them all.
+func dropBodiesUnderArtwork(analysis *types.TemplateAnalysis, cat slides.KindLayouts) {
+	crossed := map[string]bool{}
+	for i := range analysis.Layouts {
+		lm := &analysis.Layouts[i]
+		if bodyUnderSideArtwork(lm, analysis.SlideWidth) {
+			crossed[lm.ID] = true
+		}
+	}
+	if len(crossed) == 0 {
+		return
+	}
+	for kind, layouts := range cat {
+		if !slices.ContainsFunc(layouts, func(l slides.KindLayout) bool { return !crossed[l.LayoutID] }) {
+			continue
+		}
+		cat[kind] = slices.DeleteFunc(slices.Clone(layouts), func(l slides.KindLayout) bool { return crossed[l.LayoutID] })
+	}
 }
 
 // addStatementBindings adds the quote and big_statement bindings among tbs,

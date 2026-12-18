@@ -35,14 +35,14 @@ func TestSemanticPatchCallOnlyForExistingStringFields(t *testing.T) {
 
 func TestDeckSpecFindingPatchRoundTrip(t *testing.T) {
 	mc := newTestMC(t, withDeckHandles())
-	bad := strings.Replace(handleTestSpec, `"midnight-blue"`, `"missing-template"`, 1)
+	bad := strings.Replace(handleTestSpec, `"kind": "title",`, `"kind": "title", "zzqx": "",`, 1)
 	first := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": bad}))
 	if first.OK || first.DeckID == "" {
 		t.Fatalf("expected finding and handle: %+v", first)
 	}
 	var args map[string]any
 	for _, finding := range first.Findings {
-		if findingPath(finding) != "meta.template" {
+		if !strings.HasSuffix(finding.Code, "SEMANTIC_UNKNOWN_FIELD") {
 			continue
 		}
 		if finding.NextToolCall == nil || finding.NextToolCall.Tool != "validate_deck_spec" {
@@ -52,9 +52,8 @@ func TestDeckSpecFindingPatchRoundTrip(t *testing.T) {
 		break
 	}
 	if args == nil {
-		t.Fatalf("no template finding: %+v", first.Findings)
+		t.Fatalf("no unknown-field finding: %+v", first.Findings)
 	}
-	args["patch"].([]any)[0].(map[string]any)["value"] = "midnight-blue"
 	second := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, args))
 	if !second.OK || second.DeckID != first.DeckID {
 		t.Fatalf("semantic patch did not resolve finding: %+v", second)

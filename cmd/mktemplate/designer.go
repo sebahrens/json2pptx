@@ -112,11 +112,12 @@ func (a art) xml(id int) string {
 
 // lay describes one slide layout.
 type lay struct {
-	Name   string
-	Type   string // p:sldLayout type attribute ("" = userDrawn custom layout)
-	Hide   bool   // showMasterSp="0"
-	Bg     string // full <p:bg>…</p:bg> override
-	ClrOvr string // full <p:clrMapOvr>…</p:clrMapOvr> override
+	NoTitleFit bool // title bodyPr says noAutofit: the engine fits the title
+	Name       string
+	Type       string // p:sldLayout type attribute ("" = userDrawn custom layout)
+	Hide       bool   // showMasterSp="0"
+	Bg         string // full <p:bg>…</p:bg> override
+	ClrOvr     string // full <p:clrMapOvr>…</p:clrMapOvr> override
 
 	Cover    bool // ctrTitle + subTitle instead of title + body
 	Title    *rect
@@ -177,7 +178,7 @@ func (l lay) xml() string {
 		}
 		bodyPr := `<a:bodyPr/>`
 		if l.TitleAnc != "" {
-			bodyPr = `<a:bodyPr anchor="` + l.TitleAnc + `"><a:normAutofit/></a:bodyPr>`
+			bodyPr = `<a:bodyPr anchor="` + l.TitleAnc + `">` + titleFit(l.NoTitleFit) + `</a:bodyPr>`
 		}
 		fmt.Fprintf(&sb, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="%s"/></p:nvPr></p:nvSpPr>%s<p:txBody>%s%s%s</p:txBody></p:sp>`,
 			nid(), typ, l.Title.spPr(), bodyPr, lst, promptTitle)
@@ -252,36 +253,37 @@ func (l lay) xml() string {
 
 // mst describes one slide master with its own theme and layouts.
 type mst struct {
-	Name    string
-	Colors  templateDef // colours (theme) of this master; fonts are filled from the template
-	Bg      string      // inner of <p:bg>: either <p:bgPr>… or <p:bgRef…>
-	ClrMap  string      // attributes of <p:clrMap>
-	Title   rect
-	Body    rect
-	Date    rect
-	Foot    rect
-	Num     rect
-	NumVert bool
-	DateAlg string
-	FootAlg string
-	NumAlg  string
-	TitleSz int
-	TitleB  bool
-	TitleAn string // title anchor
-	TitleCl string // scheme colour for title text
-	BodySz  int
-	BodyCl  string
-	Bullet  string
-	Art     []art
-	Layouts []lay
+	NoTitleFit bool // master title bodyPr says noAutofit
+	Name       string
+	Colors     templateDef // colours (theme) of this master; fonts are filled from the template
+	Bg         string      // inner of <p:bg>: either <p:bgPr>… or <p:bgRef…>
+	ClrMap     string      // attributes of <p:clrMap>
+	Title      rect
+	Body       rect
+	Date       rect
+	Foot       rect
+	Num        rect
+	NumVert    bool
+	DateAlg    string
+	FootAlg    string
+	NumAlg     string
+	TitleSz    int
+	TitleB     bool
+	TitleAn    string // title anchor
+	TitleCl    string // scheme colour for title text
+	BodySz     int
+	BodyCl     string
+	Bullet     string
+	Art        []art
+	Layouts    []lay
 }
 
 func (m *mst) xml(layoutIDs []int) string {
 	id := 1
 	nid := func() int { id++; return id }
 	var sb strings.Builder
-	fmt.Fprintf(&sb, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="Title Placeholder"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>%s<p:txBody><a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="%s"><a:normAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody></p:sp>`,
-		nid(), m.Title.spPrGeom(), m.TitleAn, promptTitle)
+	fmt.Fprintf(&sb, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="Title Placeholder"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>%s<p:txBody><a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="%s">%s</a:bodyPr><a:lstStyle/>%s</p:txBody></p:sp>`,
+		nid(), m.Title.spPrGeom(), m.TitleAn, titleFit(m.NoTitleFit), promptTitle)
 	fmt.Fprintf(&sb, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="Text Placeholder"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr>%s<p:txBody><a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0"><a:normAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody></p:sp>`,
 		nid(), m.Body.spPrGeom(), bodyParas(5))
 	foot := func(typ, name string, idx int, r rect, algn string, vert bool, fld string) {
@@ -498,4 +500,13 @@ func designerPresentation(masterIDs []int) (pres, rels string) {
 	rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` + prels.String() + `</Relationships>`
 	return pres, rels
+}
+
+// titleFit is the autofit element of a title bodyPr: explicit noAutofit when the
+// template leaves the size to the engine, else the template's usual normAutofit.
+func titleFit(none bool) string {
+	if none {
+		return "<a:noAutofit/>"
+	}
+	return "<a:normAutofit/>"
 }

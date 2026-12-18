@@ -1004,7 +1004,11 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 		continued = append(continued, "pages continued because they did not fit at the projected readable floor; if the deck is read on screen or printed, not projected, meta.viewing_mode: \"read\" lowers the floors (body 12pt to 10pt) and may keep each page whole")
 	}
 	if len(continued) > 0 {
+		// The split is a finding of the slide the author wrote, so the score,
+		// the gate and validate all see it (go-slide-creator-hcwrh).
+		split := continuedSlideFindings(input, ir)
 		fit = remapToAuthoredSlides(fit, input)
+		fit = append(fit, split...)
 		input = authoredView(input)
 	}
 	fit = collapseRotatedAccentFindings(dedupFitFindings(fit))

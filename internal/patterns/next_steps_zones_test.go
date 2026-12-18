@@ -87,6 +87,30 @@ func TestNextStepsZonesSideBySide(t *testing.T) {
 	}
 }
 
+// The two zones are siblings: the decision cards are set from the table's
+// scale, never more than a third over its action text (go-slide-creator-qx832).
+func TestNextStepsZonesShareOneScale(t *testing.T) {
+	ctx := kpiThemeCtx()
+	vals := &NextStepsValues{
+		Decisions: []string{"Approve the framework", "Approve the risk appetite statements", "Confirm the separation of lines", "Mandate the committee"},
+		Actions: []NextStepsAction{
+			{Action: "Publish the approved taxonomy to every division", Owner: "Steering committee", Date: "31 Jan"},
+			{Action: "Name a risk owner for each principal risk", Owner: "CRO", Date: "28 Feb"},
+			{Action: "Run the first control test cycle", Owner: "Internal audit", Date: "31 Mar"},
+			{Action: "Report appetite breaches to the board", Owner: "Executive Risk Committee", Date: "Quarterly"},
+		},
+	}
+	side := expandFor(t, "next-steps", ctx, vals, &NextStepsOverrides{Lead: "decisions", Zones: "side"})
+	if len(side.Rows) != 1 || len(side.Rows[0].Cells) != 2 || side.Rows[0].Cells[0].Grid == nil {
+		t.Skip("the content does not fit side by side on this theme")
+	}
+	cards, _ := zoneTextSizes(t, side.Rows[0].Cells[0].Grid)
+	table, _ := zoneTextSizes(t, side.Rows[0].Cells[1].Grid)
+	if cards > table*nextStepsMaxSiblingRatio {
+		t.Errorf("decision cards at %.0fpt over a %.0fpt table: siblings must stay within %.2fx", cards, table, nextStepsMaxSiblingRatio)
+	}
+}
+
 // A zone that cannot hold its content at 14pt hands the slide back to the
 // stacked layout instead of shrinking the text.
 func TestNextStepsZonesFallBackToStacked(t *testing.T) {

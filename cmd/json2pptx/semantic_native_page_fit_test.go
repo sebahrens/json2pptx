@@ -147,12 +147,12 @@ func TestNativePageFitRefusesAMoveThatRaisesSiblingSizeMismatch(t *testing.T) {
 		},
 		"foundation": []any{"One common foundation for all three layers", []any{"One chart of accounts", "One ERP template", "One data model", "One set of policies"}},
 	})
-	corner := layoutNamed(analysis, "Content Corner Top Left")
+	corner := layoutNamed(analysis, "Content Narrow Waves")
 	if corner == nil {
-		t.Skip("harbor-artwork has no Content Corner Top Left page")
+		t.Skip("harbor-artwork has no Content Narrow Waves page")
 	}
 	if !rendersWorse(input, analysis, 0, corner.ID) {
-		t.Fatal("the corner page no longer raises a finding the canvas lacks for this slide; pick a slide that does")
+		t.Fatal("the narrow page no longer raises a finding the canvas lacks for this slide; pick a slide that does")
 	}
 	if nativePageFit(input, analysis)(0, corner) {
 		t.Error("fit accepted a page that raises a sibling-size or overflow finding the canvas lacks")

@@ -43,8 +43,18 @@ func treeFill(color string, lumMod, lumOff int) json.RawMessage {
 
 // treeBox appends one rectangle with an optional outline.
 func (c *consultingCanvas) treeBox(x, y, w, h float64, fill, line, text json.RawMessage) error {
+	return c.treeBoxFor("", "", x, y, w, h, fill, line, text)
+}
+
+// treeBoxFor is treeBox naming the box it draws, so a refusal says which node
+// or branch label left the frame and by how much
+// (go-slide-creator-vdjlx).
+func (c *consultingCanvas) treeBoxFor(path, what string, x, y, w, h float64, fill, line, text json.RawMessage) error {
 	if w <= 0 || h <= 0 || x < -0.01 || y < -0.01 || x+w > c.w+.01 || y+h > c.h+.01 {
-		return c.refuse("native geometry does not fit the content frame")
+		if what == "" {
+			return c.refuse("native geometry does not fit the content frame")
+		}
+		return c.refusePath(path, fmt.Sprintf("%s does not fit the content frame (%.0fx%.0fpt at %.0f,%.0f in a %.0fx%.0fpt frame): shorten it, or draw fewer levels or leaves", what, w, h, x, y, c.w, c.h))
 	}
 	c.layers = append(c.layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-%d", c.name, len(c.layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / c.h, W: w / c.w, H: h / c.h}, Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fill, Line: line, Text: text}})
 	return nil
@@ -351,7 +361,7 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 		case len(n.kids) == 0:
 			fill = visualRaw("lt2")
 		}
-		if err := c.treeBox(n.x, n.y, n.w, n.h, fill, line, treeText(n, pt, ink, !(len(n.kids) == 0 && !n.root()))); err != nil {
+		if err := c.treeBoxFor(fmt.Sprintf(".nodes[%d]", i), fmt.Sprintf("node %q", n.label), n.x, n.y, n.w, n.h, fill, line, treeText(n, pt, ink, !(len(n.kids) == 0 && !n.root()))); err != nil {
 			return err
 		}
 	}
@@ -369,7 +379,7 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 		if h > H/2+treeBoxGapPt {
 			return c.refusePath(fmt.Sprintf(".nodes[%d].edge", i), fmt.Sprintf("branch label %q needs %.0fpt but the connector leaves %.0fpt; shorten it", n.edge, h, H/2+treeBoxGapPt))
 		}
-		if err := c.treeBox(lx, n.y+n.h/2-h-1, lw, h, visualRaw("none"), nil, raw); err != nil {
+		if err := c.treeBoxFor(fmt.Sprintf(".nodes[%d].edge", i), fmt.Sprintf("branch label %q", n.edge), lx, n.y+n.h/2-h-1, lw, h, visualRaw("none"), nil, raw); err != nil {
 			return err
 		}
 	}

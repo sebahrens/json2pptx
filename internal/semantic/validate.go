@@ -587,7 +587,7 @@ func validateMetaWaivers(spec *DeckSpec, s *semDiags) {
 		switch {
 		case !waivable:
 			s.hard(path+".code", diagnostics.CodeSemanticRequired,
-				fmt.Sprintf("finding %q cannot be waived; meta.waivers accepts %s, each as {\"code\":\"<one of them>\",\"reason\":\"<why>\"}", w.Code, strings.Join(WaivableFindingCodes(), ", ")))
+				fmt.Sprintf("finding %q cannot be waived; meta.waivers accepts %s, each as {\"code\":\"<one of them>\",\"reason\":\"<why>\"}", w.Code, strings.Join(append(WaivableFindingCodes(), WaivableAdvisoryCodes()...), ", ")))
 		case seenWaivers[code]:
 			s.hard(path+".code", diagnostics.CodeSemanticRequired, fmt.Sprintf("finding %q is waived more than once", code))
 		}
@@ -960,6 +960,17 @@ func validateBudgetRule(r budgetRule, path string, slide SlideSpec, s *semDiags)
 // budgetValidator is the kindSpec validator for a budgetRule.
 func budgetValidator(r budgetRule) func(string, SlideSpec, *semDiags) {
 	return func(path string, slide SlideSpec, s *semDiags) { validateBudgetRule(r, path, slide, s) }
+}
+
+// validateTeam applies the team budgets and flags a stand-in name ("Consultant
+// 1") as placeholder content: a roster of them passes every budget and draws a
+// slide of invented people (go-slide-creator-jy4s9).
+func validateTeam(path string, slide SlideSpec, s *semDiags) {
+	validateBudgetRule(teamBudget, path, slide, s)
+	for _, p := range slides.TeamPlaceholderNames(slide.Body) {
+		s.advisory(path+"."+p, diagnostics.CodeSemanticWeakContent,
+			"this name is a stand-in, not a person; name the team member, or drop the team slide until the people are known")
+	}
 }
 
 // validateStat reports a number or its words outside the stat-hero budgets.
@@ -2103,8 +2114,9 @@ func validateOptionMatrixBudgets(path string, slide SlideSpec, optionsField stri
 				"table-highlight", to, degradeBudgetExceeded)
 			continue
 		}
-		s.degrade(cell,
-			fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a) — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+		s.degradeFix(cell,
+			fmt.Sprintf("option %q, criterion %q: %q is not readable on this matrix's scale (harvey: 0–4 or none/quarter/half/three-quarter/full; rag: red/amber/green; text: non-empty; \"-\" for n/a). Set scale: \"text\" once on the matrix to keep free-text scores — the slide %s", it.OptionName, it.Criterion, it.Text, becomes),
+			&diagnostics.Fix{Kind: "restore_visual", Params: map[string]any{"scale": "text"}},
 			"table-highlight", to, degradeScoreUnreadable)
 	}
 	if len(issues) == 0 && !slides.OptionMatrixPatternFeasible(slide.Body) {
@@ -2450,6 +2462,11 @@ func validateDeclinedOverride(path string, slide SlideSpec, alternatives []Compo
 		case field == "layout" && c.Pattern == "" && !slices.Contains(allowed, c.Layout):
 			allowed = append(allowed, c.Layout)
 		}
+	}
+	// A pattern another kind compiles to is reached by that kind
+	// (go-slide-creator-kq5rs).
+	if owner := patternReach[requested]; field == "pattern" && owner != "" && owner != slide.Kind {
+		outcome += "; kind " + string(owner) + " draws it"
 	}
 	s.advisoryFix(path+"."+field, diagnostics.CodeSemanticPatternNotAvailable,
 		fmt.Sprintf("%s %q does not fit this %q payload: %s, so the override is ignored%s; this payload takes: %s",

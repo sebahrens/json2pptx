@@ -10,12 +10,11 @@ applies to both paths.
 ## Phase 1: PLAN — storyline first
 
 1. **Ghost deck.** Write the action titles alone, in order, and read them as
-   the whole argument (QUALITY.md). Show them unless the user wants
-   the finished deck.
+   the whole argument (QUALITY.md). Show them unless the user wants the finished deck.
 2. **Draft the spec.** For more than four slides call `plan_deck` with
    `format: "deckspec"` (response fields: DECKSPEC.md → Plan the narrative;
    `structure` chapters for 8+ slides). Place every `unplaced_facts[]`
-   entry, replace every `__FILL__` (titles, `meta.date`) and fill the
+   entry, sharpen the drafted titles and fill the
    fields from `list_slide_kinds`. Region clauses ("left a line
    chart; upper right a KPI") draft a `regions` slide whose slot lists each
    region's `path`, `role`, `kind` and clause; `unsupported_regions[]` names
@@ -25,13 +24,12 @@ applies to both paths.
    → Accent monotony says otherwise. Fill with `color_roles.primary_fill`;
    text on an accent fill uses `color_roles.ink_on_accent[accentN].ink`. With `fields="full"`,
    `accent_usage_guide` gives each accent's role (with
-   `accent_usage_guide_derived: true` keep to `primary_fill` and the
-   `semantic_accents`, never a `near_background_accents` entry for text).
+   `accent_usage_guide_derived: true` keep to `primary_fill` and `semantic_accents`, never a `near_background_accents` entry for text).
 4. **Chapters.** Use `structure.sections` (with `auto_agenda` for two or more
    sections) instead of hand-made dividers; the engine numbers them.
 5. **Chrome.** Page numbers and the date are on by default; set `meta.date`;
    add confidentiality / client in `meta.chrome`.
-   Chrome fills the layout's own `ftr`/`dt`/`sldNum` placeholders (template position, style); a layout with none draws none if its master's others do.
+   Chrome fills the layout's own `ftr`/`dt`/`sldNum` placeholders; a layout with none draws none if its master's others do.
 
 Outline to show the user:
 

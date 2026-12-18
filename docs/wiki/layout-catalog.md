@@ -64,13 +64,13 @@ field that caused it.
 | `decision` | `options` + `recommendation` band | 3–4 each with a `detail` of 80–180 chars (≤60 label) → side-by-side cards (`card-grid`); 5–6, or 3–4 with shorter or no details (short cards read as large empty boxes, `SPARSE_FILL`) → numbered boxes (`numbered-step-strip`); exactly 2 or 7–12, each with a `detail` → cards (`card-grid`) | recommendation lead-in over bullets |
 | `matrix_2x2` | `x_axis` ≤16, `y_axis` ≤60, `quadrants` (each `header`, `body`, `items` ≤4 bullets of ≤40, `highlight`) (4, clockwise from top left: top-left, top-right, bottom-right, bottom-left; or `top_left` … by position), `x_low` / `x_high` / `y_low` / `y_high` ≤11, one `highlight` | — | bullets naming each quadrant |
 | `risk_heatmap` | 1–20 `items[] {name ≤40, likelihood, impact}` on 3 × 3 or `size: 5`; `likelihood_levels` / `impact_levels` relabel the axes | — | bullets |
-| `framework` | `framework: swot \| porters_five_forces \| bmc` with `sections` keyed by part (swot: strengths, weaknesses, opportunities, threats; five forces: rivalry, new_entrants, substitutes, buyer_power, supplier_power; bmc: the nine canvas blocks) | bmc → `bmc-canvas`; swot / five forces → native diagram | grouped bullets when a part is missing |
+| `framework` | `framework: swot \| porters_five_forces \| bmc` with `sections` keyed by part (swot: strengths, weaknesses, opportunities, threats; five forces: rivalry, new_entrants, substitutes, buyer_power, supplier_power; bmc: the nine canvas blocks), or `framework: parts` with `parts` (2–6 of `{name, description}`, or `"Name: description"`) for a framework of your own | bmc → `bmc-canvas`; swot / five forces → native diagram; parts → `labeled-rows` (one row per part, name on a tab pointing into its description) | grouped bullets when a part is missing or the parts pass the row budgets (name 24 characters, description 300) |
 | `architecture` | 3–6 `tiers[] {name, items[] ≤12}` + 0–3 `rails` (`arch-stack`) | — | bullets |
 | `pillars` | 3–12 `pillars[] {title, body[]?, image?}` | alone → `stylish-panels` (3–5) or `card-grid` (6–12, body items joined, ≤160 chars; a list of bare titles, 3–12, draws as `card-grid` tiles with no body, never a filler one); with `objective` + `foundation` (string, or 1–3 levels, each a band or a row of cells) → `strategy-house` with `beam` and `roof_badges` | bullets |
 | `cycle` | `phases` (each may set `status: done` or `planned` in `ring` / `figure_eight`, independently of `highlight`; + `center`, `highlight`, `intake`, `left_label` / `right_label`, `left_count`) | `style`: `ring` 4–8 (default), `nodes` 3–8, `intake` 1–3 + 3–8, `figure_eight` 4–8 (full width only), `radial` 4–8 (`center` required), `concentric` 3–5 | numbered list |
 | `process` | `steps` (strings or `{label, description, type, lane, image?}`) | with descriptions → `numbered-step-strip`: 3–4 short descriptions (≤90 characters) as chevrons with the detail under each, 5–6 as numbered rows (a six-row description holds about 100 characters; a column under a chevron is too narrow past four); bare labels → flow (3–8, `process-flow`; 7–8 bend onto two rows); `type: decision` steps → diamonds in the flow; short labels → `process-flow-compact` band; a `lane` (actor) on every step → `swimlane` (2–6 lanes; `lanes: [..]` declares them up front, in drawing order, so a role that only supports steps still gets its (empty) lane; otherwise the order of first action, 2–8 steps, one column each, no decisions; otherwise the flow with the actor as a prefix and a degrade finding) | bullets (validate reports which shape drew: `SEMANTIC_LAYOUT_ROUTE` info, `details.shape`, no score cost) |
 | `timeline` | 3–10 `milestones[] {label ≤60, date ≤30, end_date, phase ≤40, body ≤200}` (`timeline-horizontal`; 8–10 stops are label ≤40 + date ≤20 only, side margins 3pt) | an `end_date` or `phase` on any stop turns the line into a Gantt: range bars (up to 14 rows), a diamond for a stop with no end, a phase row with a summary bar over each run of one `phase` | dated bullets |
-| `roadmap` | 3–6 `phases[] {name, date_label, description \| items, milestone, active}` + 0–4 `parallel_tracks`, `parallel_label`, `current_phase` (`phase-roadmap`) | — | bullets |
+| `roadmap` | 3–6 `phases[] {name, date_label, description \| items, milestone, milestone_at (start\|end), active}` + 0–4 `parallel_tracks`, `parallel_label`, `current_phase` (`phase-roadmap`) | — | bullets |
 | `org` | `nodes[] {id, name, title, parent}`; ≤16 nodes, ≤5 levels, ≤8 reports per node, one or more roots (`org-chart`, native shapes; a wide tier shrinks the boxes, a single chain steps down the slide width; a node that cannot fit is named in the fit finding) | — | indented list |
 | `team` | 1–8 `members[] {name, role, bio, photo \| photo_label}` (`team-bios`) | — | bullets |
 | `quote` | `quotes[] {text, name, role}`; or the one-quote shorthand `quote` + `attribution` + `role` | 1 → `pull-quote`; 2–8 → `quote-cluster` | bullets for missing names or over-budget copy |
@@ -90,8 +90,8 @@ Additional kinds use measured fit refusals rather than degrading to bullets.
 
 | Kind | Content contract | Pattern | Fit behavior |
 |---|---|---|---|
-| `raci` | `roles` 2–9 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank (an en or em dash is read as blank; drawn as –), at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); printed legend. | `raci-matrix` | Measured fit refusal; preserve required content |
-| `status_board` | `columns` 1–5, `rows` 3–10 `{workstream, statuses, value?, emphasis?, trend?, comment?}`; red/amber/green per column (`grey` = not assessed), trend up/flat/down; `status_labels` puts a word beside each dot, `value_header` adds a plain value column (`value_headers` + `rows[].values`, up to three), `first_header` / `comment_header` rename Workstream / Comment, `emphasis` tints a (breached) row. Used status inks require contrast; optional `rag_colors`. | `status-board` | Measured fit refusal; preserve required content |
+| `raci` | `roles` 2–9 and `activities` 3–10 `{activity, scores}`; each score R/A/C/I/-, R/A (combined) or blank (a score list shorter than `roles` leaves the last roles blank) (an en or em dash is read as blank; drawn as –), at most one A per row (none is a SEMANTIC_DENSITY warning, no owner invented); caption-size legend of the letters in use (`legend: false` drops it). | `raci-matrix` | Measured fit refusal; preserve required content |
+| `status_board` | `columns` 1–5, `rows` 3–10 `{workstream, statuses, value?, emphasis?, trend?, comment?}`; red/amber/green per column (`grey` = not assessed), trend up/flat/down; `status_labels` puts a word beside each dot, `value_header` adds a plain value column (`value_headers` + `rows[].values`, up to three), `first_header` / `comment_header` rename Workstream / Comment, `emphasis` tints a (breached) row. Used status inks require contrast; optional `rag_colors`; a caption-size legend names the ratings and trend arrows in use (none for worded ratings without a trend; `legend: false` drops it). | `status-board` | Measured fit refusal; preserve required content |
 | `checklist` | `items` 3–10 `{label, state?: done\|open\|blocked, detail?}`; a state has text and a symbol (`state_labels` renames the words, `show_state_words: false` drops them), no state draws a plain marker and no status text. | `checklist` | Measured fit refusal; preserve required content |
 | `prose_2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. | `prose-2col` | Measured fit refusal; preserve required content |
 | `ipo_flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. | `ipo-flow` | Measured fit refusal; preserve required content |
@@ -327,11 +327,12 @@ the one-line descriptions with every override are in the repository's
 | `quote-cluster` | `quote` (2–8) | Two paired columns for two voices and a 2 by 2 for four, otherwise a 3-column grid of attributed quotes; `overrides.style: bubble \| tile` |
 | `image-text-split` | `image_case` | photo cover-cropped beside eyebrow / heading / body / bullets / metrics |
 | `icon-row` | raw | 3–5 icons over captions; `overrides.style: tile` |
+| `labeled-rows` | `framework: parts` | 2–6 named parts, each a pentagon tab with the name pointing into its description; the row count follows the content |
 
 Raw-only patterns: `before-after`, `before-after-compact`,
 `capability-heatmap`, `contact-directory`, `driver-tree`, `dual-org-ladder`,
 `framework-grid`, `hero-detail`, `icon-row`,
-`kpi-inline`, `labeled-rows`, `metric-list`,
+`kpi-inline`, `metric-list`,
 `process-grid-2row`, `roadmap-phased`, `scqa-summary`,
 `state-shift-hub`, `swimlane`, `text-sidebar`.
 
@@ -500,12 +501,15 @@ return `layouts[]`, one line per slide after the cover, from the same run that
 renders the deck (validate predicts what render writes). `3 table: One Content`
 means the table sits in that layout's own table box (editable, in the
 template's frame). `4 kpi_snapshot: drawn on Blank + Title (why; try layout:
-A | B)` means a pattern draws the content on that page; the reason is the
+"A", "B")` means a pattern draws the content on that page; the reason is the
 binder's own refusal, shortened (a body far larger than the text, a title the
 layout's frame cannot hold, a takeaway beside a table: `takeaway_placement:
 band` hosts it natively, state marks on a checklist, `meta.chart_output:
-native` for a chart in a body), and `try layout:` names up to two layouts that
-differ in their boxes and that `layout` would take (the binder is run on a copy
+native` for a chart in a body), and `try layout:` names up to two layouts, each
+in quotes exactly as `layout` takes it, and only when a better one exists: one
+whose own boxes hold the kind, or a page to draw on when the reason says the
+current layout is the problem (never when the drawn form is the better one).
+They differ in their boxes and `layout` would take them (the binder is run on a copy
 of the slide, fill gates included; a drawn slide may also be named onto a plain
 content layout, where the pattern is drawn in the body's zone). Naming one is
 the agent's choice: a layout with side artwork can collide with the exhibit, so

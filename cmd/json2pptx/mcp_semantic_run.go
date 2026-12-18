@@ -67,6 +67,9 @@ type specRunOutcome struct {
 	CacheEntry       *validatedRun
 	TemplateSnapshot *templateSnapshot
 	StageError       error
+	// ChartNative reports that the compiled deck asked for native chart
+	// output (meta.chart_output).
+	ChartNative bool
 }
 
 // runCompiledDeckSpec renders a compiled DeckSpec through the shared runner:

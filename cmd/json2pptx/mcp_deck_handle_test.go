@@ -377,6 +377,15 @@ func TestSpecPatchOps(t *testing.T) {
 			contain: "FY26 Q3",
 		},
 		{
+			// replace on a field the spec does not hold yet sets it, as add
+			// does (go-slide-creator-39384).
+			name:    "replace upserts a field the spec lacks",
+			ops:     []any{map[string]any{"op": "replace", "path": "/slides/4/subtitle", "value": "UPSERTED-NOTE"}},
+			want:    []int{4},
+			slides:  5,
+			contain: "UPSERTED-NOTE",
+		},
+		{
 			// The inserted divider is new, and the divider after it is now
 			// chapter 3 instead of 2. The two slides that only shifted are
 			// renumbered, which changed_slides does not list
@@ -452,7 +461,7 @@ func TestSpecPatchRejectsBadOps(t *testing.T) {
 		{"relative path", []any{map[string]any{"op": "replace", "path": "slides/0/title", "value": "x"}}, "JSON Pointer"},
 		{"missing value", []any{map[string]any{"op": "replace", "path": "/slides/0/title"}}, "needs a value"},
 		{"index past the end", []any{map[string]any{"op": "replace", "path": "/slides/9/title", "value": "x"}}, "outside the array"},
-		{"replace a field that is not there", []any{map[string]any{"op": "replace", "path": "/meta/client", "value": "x"}}, "use add to create it"},
+		{"replace below an object that is not there", []any{map[string]any{"op": "replace", "path": "/meta/chrome/footer", "value": "x"}}, `{"op":"add","path":"/meta/chrome","value":{}}`},
 		{"root", []any{map[string]any{"op": "replace", "path": "/", "value": map[string]any{}}}, "not the document root"},
 		{"not an array", map[string]any{"op": "replace"}, "array of {op, path, value}"},
 	}

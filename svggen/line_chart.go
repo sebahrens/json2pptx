@@ -716,6 +716,7 @@ func (lc *LineChart) drawAxes(plotArea Rect, xScale Scale, yScale *LinearScale, 
 		xAxisConfig.LabelStep = xLayout.LabelStep
 		xAxisConfig.DisplayLabels = xLayout.DisplayLabels
 		xAxisConfig.ExtraLabelHeight = xLayout.ExtraBottomMargin
+		xAxisConfig.LineSpan = plotArea.W
 
 		xAxis := NewAxis(b, xAxisConfig)
 		xAxis.DrawCategoricalAxis(xs, plotArea.X, plotArea.Y+plotArea.H)

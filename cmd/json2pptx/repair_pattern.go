@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -232,6 +233,15 @@ func longestPatternValuesArray(pattern *PatternInput) string {
 	if err := json.Unmarshal(pattern.Values, &values); err != nil {
 		return ""
 	}
+	if pattern.Name == "raci-matrix" {
+		// The activities are the rows a split divides; the roles are the
+		// columns every page keeps, and halving them leaves scores that no
+		// longer match the roles. A split never divides roles.
+		if a, ok := values["activities"].([]any); ok && len(a) >= 2 {
+			return "activities"
+		}
+		return ""
+	}
 	best, bestLen, tied := "", 1, false
 	for key, raw := range values {
 		arr, ok := raw.([]any)
@@ -257,6 +267,15 @@ func longestPatternValuesArray(pattern *PatternInput) string {
 		return ""
 	}
 	return best
+}
+
+// headerFitRefusal reports a refusal that no split can clear: a responsibility
+// matrix whose role header does not fit its column. Every page keeps all the
+// roles, so a page of fewer activities has the same column widths and the true
+// error (the role and the length that fits) must reach the author instead of
+// the split's own validation failure.
+func headerFitRefusal(pattern *PatternInput, loss *patterns.ValidationError) bool {
+	return pattern != nil && pattern.Name == "raci-matrix" && loss != nil && strings.Contains(loss.Path, "values.roles")
 }
 
 // withValue is a copy of values with key set to v.
@@ -299,6 +318,18 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	arr, ok := valuesMap[path].([]any)
 	if !ok {
 		return appliedFix{Kind: "split_pattern", Applied: false, Message: fmt.Sprintf("field %q is not an array", path)}
+	}
+	if linkedByParent(arr) {
+		// A tree's nodes name their parents: a cut at an index leaves nodes
+		// whose parent is on the other slide, and the pattern then refuses
+		// each half with "must reference an earlier parent"
+		// (go-slide-creator-vdjlx).
+		return appliedFix{
+			Kind:    "split_pattern",
+			Applied: false,
+			Code:    "semantic_review_required",
+			Message: fmt.Sprintf("%q is a tree (its items name their parents): splitting it at an index would separate nodes from their parents; shorten the branch labels or drop a level so the tree fits one slide, or make two trees on two slides", path),
+		}
 	}
 	firstN := intParam(params, "first")
 	if firstN <= 0 {
@@ -358,6 +389,19 @@ func splitPatternValues(input *PresentationInput, slideIdx int, params map[strin
 	newSlides = append(newSlides, input.Slides[slideIdx+1:]...)
 	input.Slides = newSlides
 	return appliedFix{Kind: "split_pattern", Applied: true, Message: fmt.Sprintf("split %q into 2 slides (%d + %d items)", path, firstN, len(arr)-firstN)}
+}
+
+// linkedByParent reports whether the items of a values array name a parent
+// item (a tree's nodes), so the array cannot be cut at an index.
+func linkedByParent(items []any) bool {
+	for _, raw := range items {
+		if item, ok := raw.(map[string]any); ok {
+			if parent, _ := item["parent"].(string); parent != "" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // patternArrayMinItems is the fewest items the pattern's schema allows in the

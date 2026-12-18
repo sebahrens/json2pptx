@@ -305,10 +305,6 @@ func (ir *DeckIR) synthesisWarning() (RhythmWarning, bool) {
 // familyRun describes a maximal run of adjacent slides sharing one visual family.
 type familyRun struct {
 	family VisualFamily
-	// class is what the run is of: the family, except that the comparison
-	// family splits by kind (a heat map, a pillars row and an option matrix
-	// are three different pictures, not one treatment three times).
-	class string
 	start  int // index into the slice of the run's first slide
 	length int
 	// units is the run's length in exhibits: the parts of a continued slide
@@ -355,18 +351,14 @@ func familyRuns(slides []SlideIR) []familyRun {
 		if slides[i].Appendix {
 			fam = FamilyStructural
 		}
-		class := string(fam)
-		if fam == FamilyComparison {
-			class += ":" + string(slides[i].Kind)
-		}
-		if n := len(runs); n > 0 && runs[n-1].class == class {
+		if n := len(runs); n > 0 && runs[n-1].family == fam {
 			runs[n-1].length++
 			if !rhythm.Continues(slides[i-1].Title, slides[i].Title) {
 				runs[n-1].units++
 			}
 			continue
 		}
-		runs = append(runs, familyRun{family: fam, class: class, start: i, length: 1, units: 1})
+		runs = append(runs, familyRun{family: fam, start: i, length: 1, units: 1})
 	}
 	return runs
 }

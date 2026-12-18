@@ -270,12 +270,17 @@ func TestPlanDeckJourneyBriefs(t *testing.T) {
 			if n := semantic.ExpandedSlideCount(spec); n != tc.planned {
 				t.Errorf("draft renders %d slides, budget.planned says %d", n, tc.planned)
 			}
-			flagged := false
-			for _, d := range semantic.Validate(spec, semantic.StrictnessWarn) {
-				flagged = flagged || (d.Code == "SEMANTIC_WEAK_CONTENT" && d.Path == "meta.date")
+			// No title, date or subtitle is a __FILL__ placeholder
+			// (go-slide-creator-k6g7p); body slots still are.
+			for _, key := range []string{`"title":"__FILL__"`, `"date":"__FILL__"`, `"subtitle":"__FILL__"`} {
+				if strings.Contains(string(raw), key) {
+					t.Errorf("draft carries %s: %s", key, raw)
+				}
 			}
-			if !flagged {
-				t.Errorf("validate did not flag meta.date %q", spec.Meta.Date)
+			for _, d := range semantic.Validate(spec, semantic.StrictnessWarn) {
+				if d.Code == "SEMANTIC_WEAK_CONTENT" && (d.Path == "meta.date" || strings.HasSuffix(d.Path, ".title")) {
+					t.Errorf("validate flags the drafted %s: %s", d.Path, d.Message)
+				}
 			}
 		})
 	}

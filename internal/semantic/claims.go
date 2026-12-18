@@ -784,6 +784,11 @@ func claimVerdict(c claimRef, ci int, claims []claimRef, slides []*claimSlide) (
 			return "", nil
 		}
 	}
+	// 1b. a figure that is the difference or the sum of two of them states a
+	// comparison, not a competing value (go-slide-creator-memk3).
+	if claimIsDerivedFromFacts(c.fig, c.cs.facts) {
+		return "", nil
+	}
 	// 2. a labelled figure on the slide that the claim names, with another number.
 	if msg, d := slideLabelVerdict(c); msg != "" {
 		return msg, d
@@ -837,6 +842,34 @@ func slideLabelVerdict(c claimRef) (string, map[string]any) {
 		return labelledFactMismatch(c, *point)
 	}
 	return "", nil
+}
+
+// claimIsDerivedFromFacts reports whether the figure equals the difference or
+// the sum of two figures the slide shows in its unit: "EUR 90k more" beside
+// options at EUR 410k and EUR 320k.
+func claimIsDerivedFromFacts(c claimFigure, facts []claimFact) bool {
+	var same []claimFact
+	for _, f := range facts {
+		// Only plain positive amounts: a bridge's negative step or a stated
+		// fall is a direction, and a sum or difference of signed steps names
+		// nothing.
+		if !f.derived && f.unit == c.unit && f.unit != unitAny && f.value > 0 && f.sign >= 0 {
+			same = append(same, f)
+		}
+	}
+	for i := range same {
+		for j := i + 1; j < len(same); j++ {
+			a, b := same[i], same[j]
+			decimals := max(a.decimals, b.decimals)
+			for _, v := range []float64{math.Abs(math.Abs(a.value) - math.Abs(b.value)), math.Abs(a.value) + math.Abs(b.value)} {
+				derived := claimFact{claimFigure: claimFigure{value: v, decimals: decimals, unit: c.unit, period: c.period}}
+				if claimAgrees(c, derived) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 func isPlanFact(f claimFact) bool {

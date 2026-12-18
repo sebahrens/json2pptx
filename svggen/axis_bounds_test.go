@@ -42,20 +42,41 @@ func ebitdaBridgeData(extra map[string]any) map[string]any {
 
 func f64(v float64) *float64 { return &v }
 
+// go-slide-creator-zluod: a walk whose steps are small against its totals
+// would be slivers on an axis from zero; its axis starts below the lowest
+// level (never a stub: at least a quarter of the peak is kept under it) and the
+// total bars carry a break mark. Walks with large steps, or that cross zero,
+// still start at zero.
 func TestWaterfallDomain_StartsAtZeroWhenNoTotalIsNegative(t *testing.T) {
 	wc := &WaterfallChart{config: DefaultWaterfallChartConfig(800, 600)}
 
 	t.Run("EBITDA bridge", func(t *testing.T) {
 		min, max := wc.calculateDomain(ebitdaBridgePoints(), AxisBounds{})
-		if min != 0 {
-			t.Errorf("domain min = %v, want 0: every running total is positive, so the bridge starts at zero", min)
+		if min <= 0 || min >= 24 {
+			t.Errorf("domain min = %v, want between 0 and the lowest total 24: the steps are small, so the axis is cut", min)
 		}
-		if max < 34.7 {
-			t.Errorf("domain max = %v, must cover the 34.7 peak running total", max)
+		if !wc.axisBroken {
+			t.Error("a cut axis must be marked on the totals (axisBroken)")
+		}
+		if max < 33.7 {
+			t.Errorf("domain max = %v, must cover the 33.7 peak running total", max)
 		}
 	})
 
-	t.Run("NOI bridge far from zero still starts at zero", func(t *testing.T) {
+	t.Run("large steps keep the axis at zero", func(t *testing.T) {
+		points := []WaterfallDataPoint{
+			{Label: "Start", Value: 100, Type: WaterfallTypeTotal},
+			{Label: "Up", Value: 80, Type: WaterfallTypeIncrease},
+			{Label: "Down", Value: -90, Type: WaterfallTypeDecrease},
+			{Label: "End", Value: 90, Type: WaterfallTypeTotal},
+		}
+		min, _ := wc.calculateDomain(points, AxisBounds{})
+		if min != 0 || wc.axisBroken {
+			t.Errorf("domain min = %v broken = %v, want 0 and unbroken", min, wc.axisBroken)
+		}
+	})
+
+	t.Run("NOI bridge far from zero is cut and marked", func(t *testing.T) {
 		points := []WaterfallDataPoint{
 			{Label: "Prior Year NOI", Value: 485, Type: WaterfallTypeTotal},
 			{Label: "Same-Store Growth", Value: 28, Type: WaterfallTypeIncrease},
@@ -65,8 +86,8 @@ func TestWaterfallDomain_StartsAtZeroWhenNoTotalIsNegative(t *testing.T) {
 			{Label: "Current NOI", Value: 528, Type: WaterfallTypeTotal},
 		}
 		min, _ := wc.calculateDomain(points, AxisBounds{})
-		if min != 0 {
-			t.Errorf("domain min = %v, want 0: a zoomed bridge is an authored choice (data.y_min), not a default", min)
+		if min <= 0 || min >= 485 || !wc.axisBroken {
+			t.Errorf("domain min = %v broken = %v, want a cut axis below 485", min, wc.axisBroken)
 		}
 	})
 
@@ -93,7 +114,7 @@ func TestWaterfallDomain_StartsAtZeroWhenNoTotalIsNegative(t *testing.T) {
 		}
 	})
 
-	t.Run("small fees off a high baseline still start at zero", func(t *testing.T) {
+	t.Run("small fees off a high baseline are cut, never to a stub", func(t *testing.T) {
 		points := []WaterfallDataPoint{
 			{Label: "Starting Value", Value: 1000, Type: WaterfallTypeTotal},
 			{Label: "Fee A", Value: -5, Type: WaterfallTypeDecrease},
@@ -101,8 +122,8 @@ func TestWaterfallDomain_StartsAtZeroWhenNoTotalIsNegative(t *testing.T) {
 			{Label: "Net Value", Value: 992, Type: WaterfallTypeTotal},
 		}
 		min, max := wc.calculateDomain(points, AxisBounds{})
-		if min != 0 {
-			t.Errorf("domain min = %v, want 0", min)
+		if min <= 0 || min > 800 {
+			t.Errorf("domain min = %v, want the axis cut well below 992 so the totals are not stubs", min)
 		}
 		if max <= 1000 {
 			t.Errorf("domain max = %v, must leave headroom above 1000", max)
@@ -292,13 +313,10 @@ func TestAxisBounds_AcceptedAndRendered(t *testing.T) {
 		}
 	})
 
-	t.Run("default waterfall draws the totals from zero", func(t *testing.T) {
+	t.Run("default waterfall with small steps keeps its cut value axis", func(t *testing.T) {
 		doc := mustRender(t, &RequestEnvelope{Type: "waterfall", Data: ebitdaBridgeData(nil)})
-		svg := string(doc.Content)
-		for _, tick := range []string{"22", "20"} {
-			if hasAxisTick(svg, tick) {
-				t.Errorf("default bridge renders a %q tick: its axis should start at zero", tick)
-			}
+		if !hasAxisTick(string(doc.Content), "20") {
+			t.Error("a bridge whose axis was cut must show its value axis, so the totals do not read as true lengths")
 		}
 	})
 

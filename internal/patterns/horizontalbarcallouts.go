@@ -374,6 +374,11 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 	// hole with a column of floating accent ticks beside the bars. Drop it when
 	// no bar has anything to say (go-slide-creator-i0x0).
 	withCallouts := anyHorizontalBarCallout(vals.Bars)
+	// A column with a callout on fewer than half its rows is mostly a hole
+	// again: the few callouts become one note beside the whole chart, each
+	// naming its bar, instead of one line on a row among blank ones
+	// (go-slide-creator-jy4s9).
+	sparse := withCallouts && hbcCalloutCount(vals.Bars)*2 < len(vals.Bars)
 	barColPct := hbcFullColPct
 	if withCallouts {
 		barColPct = hbcLeftColPct
@@ -420,7 +425,7 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 		}
 		barCell := buildHorizontalBarRowCell(ctx, bar, tone, highlighted[i], vals.Unit, labelSize, valueSize, labelColPct, fillPct, restPct, barAreaWidthPt)
 		textOvr := hbcTextOverride(cellOverrides[i])
-		if strings.TrimSpace(bar.Callout) == "" || !withCallouts {
+		if strings.TrimSpace(bar.Callout) == "" || !withCallouts || sparse {
 			// No insight to restyle: the text keys land on the bar's label.
 			applyCellTextOverride(barCell.Grid.Rows[0].Cells[0], textOvr)
 		}
@@ -429,23 +434,16 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 			continue
 		}
 
-		calloutCell := buildHorizontalBarCalloutCell(bar.Callout, calloutSize)
-		applyCellTextOverride(calloutCell, textOvr)
-
-		// The accent bar is the visual bond between a bar and its insight, so it
-		// only renders where there is an insight to bind to: on a callout-less
-		// row it is a coloured dash anchored to nothing. It is on by default;
-		// only an explicit accent_bar:false in cell_overrides suppresses it for
-		// that row — any other override (font_size, color, …) keeps it
-		// (go-slide-creator-s1uvj.37).
-		if strings.TrimSpace(bar.Callout) != "" && hbcAccentBarEnabled(cellOverrides[i]) {
-			calloutCell.AccentBar = &jsonschema.AccentBarInput{
-				Position: "left",
-				Color:    accent,
-				Width:    2,
+		if sparse {
+			// One note for the whole chart, set on the first row below.
+			rows[i] = jsonschema.GridRowInput{Cells: []*jsonschema.GridCellInput{barCell}}
+			if i == 0 {
+				rows[i].Cells = append(rows[i].Cells, hbcSparseNoteCell(vals.Bars, calloutSize, baseAccent, n))
 			}
+			continue
 		}
 
+		calloutCell := hbcRowCalloutCell(bar.Callout, calloutSize, accent, cellOverrides[i], textOvr)
 		rows[i] = jsonschema.GridRowInput{
 			Cells: []*jsonschema.GridCellInput{barCell, calloutCell},
 		}
@@ -464,6 +462,21 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 		Rows:    rows,
 	}
 	return grid, nil
+}
+
+// hbcRowCalloutCell is the callout cell of one bar row. The accent bar is the
+// visual bond between a bar and its insight, so it only renders where there is
+// an insight to bind to: on a callout-less row it is a coloured dash anchored
+// to nothing. It is on by default; only an explicit accent_bar:false in
+// cell_overrides suppresses it for that row — any other override (font_size,
+// color, …) keeps it (go-slide-creator-s1uvj.37).
+func hbcRowCalloutCell(callout string, calloutSize float64, accent string, cellOverride any, textOvr *CellOverride) *jsonschema.GridCellInput {
+	cell := buildHorizontalBarCalloutCell(callout, calloutSize)
+	applyCellTextOverride(cell, textOvr)
+	if strings.TrimSpace(callout) != "" && hbcAccentBarEnabled(cellOverride) {
+		cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 2}
+	}
+	return cell
 }
 
 // hbcAccentBarEnabled reports whether a callout row keeps its accent bar:
@@ -568,6 +581,38 @@ func hbcBarLabels(bars []HorizontalBarCalloutsBar) []string {
 		labels[i] = b.Label
 	}
 	return labels
+}
+
+// hbcCalloutCount is the number of bars that carry callout text.
+func hbcCalloutCount(bars []HorizontalBarCalloutsBar) int {
+	n := 0
+	for _, b := range bars {
+		if strings.TrimSpace(b.Callout) != "" {
+			n++
+		}
+	}
+	return n
+}
+
+// hbcSparseNoteCell is the one note that holds a sparse bar chart's callouts:
+// each is a paragraph led by its bar's bold label, the cell spans every row
+// and the text is centred on the chart.
+func hbcSparseNoteCell(bars []HorizontalBarCalloutsBar, calloutSize float64, accent string, rows int) *jsonschema.GridCellInput {
+	var paras []string
+	for _, b := range bars {
+		if c := strings.TrimSpace(b.Callout); c != "" {
+			paras = append(paras, "**"+strings.TrimSpace(b.Label)+":** "+c)
+		}
+	}
+	return &jsonschema.GridCellInput{
+		RowSpan: rows,
+		Shape: &jsonschema.ShapeSpecInput{
+			Geometry: "rect",
+			Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
+			Text:     labelText(pptx.ConvertMarkdownEmphasis(strings.Join(paras, "\n")), calloutSize, false, "dk1", "l"),
+		},
+		AccentBar: &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 2},
+	}
 }
 
 // anyHorizontalBarCallout reports whether at least one bar carries callout

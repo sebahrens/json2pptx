@@ -75,6 +75,14 @@ const (
 	FamilyTable VisualFamily = "table"
 	FamilyCards VisualFamily = "cards"
 	FamilyList  VisualFamily = "list"
+	// FamilyPillars is a row of parallel pillars, FamilyMatrix a two-axis grid
+	// (a risk heatmap, a 2x2) and FamilyOptions a scored option matrix. Each
+	// looks like none of the others and unlike a side-by-side comparison, so a
+	// run of them is not "N consecutive comparison slides"
+	// (go-slide-creator-jbu6e).
+	FamilyPillars VisualFamily = "pillars"
+	FamilyMatrix  VisualFamily = "matrix"
+	FamilyOptions VisualFamily = "options"
 	// FamilyRaw is an unmodeled raw/passthrough slide.
 	FamilyRaw VisualFamily = "raw"
 )
@@ -257,7 +265,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		pattern: comparisonPattern,
 	},
 	KindOptionMatrix: {
-		role: RoleRecommendation, family: FamilyComparison, density: DensityHeavy, layout: "blank-title",
+		role: RoleRecommendation, family: FamilyOptions, density: DensityHeavy, layout: "blank-title",
 		pattern: optionMatrixPattern,
 	},
 	KindTable: {
@@ -297,7 +305,7 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		pattern: slides.BridgePattern,
 	},
 	KindPillars: {
-		role: RoleAnalysis, family: FamilyComparison, density: DensityMedium, layout: "blank-title",
+		role: RoleAnalysis, family: FamilyPillars, density: DensityMedium, layout: "blank-title",
 		pattern: slides.PillarsPattern,
 	},
 	KindOrg: {role: RoleAnalysis, family: FamilyProcess, density: DensityMedium, layout: "blank-title",
@@ -322,14 +330,14 @@ var kindPlanRegistry = map[SlideKind]kindPlan{
 		pattern: timelinePattern,
 	},
 	KindMatrix2x2: {
-		// A 2x2 sorts options against two axes: the comparison family, the same
-		// as a scored option matrix.
-		role: RoleAnalysis, family: FamilyComparison, density: DensityMedium, layout: "blank-title",
+		// A 2x2 sorts options against two axes: the matrix family, with the
+		// risk heatmap.
+		role: RoleAnalysis, family: FamilyMatrix, density: DensityMedium, layout: "blank-title",
 		pattern: matrixPattern,
 	},
 	KindRiskHeatmap: {
-		// Risks sorted against two axes: the comparison family, like the 2x2.
-		role: RoleAnalysis, family: FamilyComparison, density: DensityMedium, layout: "blank-title",
+		// Risks sorted against two axes: the matrix family, like the 2x2.
+		role: RoleAnalysis, family: FamilyMatrix, density: DensityMedium, layout: "blank-title",
 		pattern: slides.RiskHeatmapPattern,
 	},
 	KindFramework: {

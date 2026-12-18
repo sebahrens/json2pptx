@@ -13,6 +13,7 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/policy/placeholder"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 )
 
@@ -422,6 +423,58 @@ func patchIsTemplate(ops []any) bool {
 	return false
 }
 
+// patchIsConcrete is the one actionability gate on a suggested patch
+// (go-slide-creator-smnyh): every value it writes is a value the author could
+// apply as it stands. An <instruction> where the words go, an empty string or a
+// registered placeholder is not, so such a patch is never emitted as a
+// next_tool_call; the finding keeps its field, budget and accepted values.
+func patchIsConcrete(ops []any) bool {
+	if len(ops) == 0 {
+		return false
+	}
+	for _, op := range ops {
+		m, _ := op.(map[string]any)
+		name, _ := m["op"].(string)
+		value, has := m["value"]
+		if !has {
+			if name == "add" || name == "replace" {
+				return false
+			}
+			continue
+		}
+		if !concreteValue(value) {
+			return false
+		}
+	}
+	return true
+}
+
+// concreteValue reports whether a patch value holds no empty string and no
+// registered placeholder, at any depth.
+func concreteValue(v any) bool {
+	switch t := v.(type) {
+	case string:
+		if strings.TrimSpace(t) == "" {
+			return false
+		}
+		_, isPlaceholder := placeholder.Detect(t)
+		return !isPlaceholder
+	case map[string]any:
+		for _, child := range t {
+			if !concreteValue(child) {
+				return false
+			}
+		}
+	case []any:
+		for _, child := range t {
+			if !concreteValue(child) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // plan lists the patches that could resolve a finding, best first.
 func (rc *remedyContext) plan(t *remedyTarget) {
 	// Scale bounds are an author choice, never an automatically proposed patch.
@@ -458,6 +511,10 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 				add([]any{map[string]any{"op": "add", "path": siblingPointer(pointer, "layout"), "value": id}})
 			}
 		}
+	case isUnreadableScore(t):
+		// One matrix-level setting covers every unreadable score
+		// (go-slide-creator-smnyh), not one rewrite per cell.
+		add(rc.matrixScaleOps(t.path))
 	case t.code == "SEMANTIC_DENSITY":
 		if _, hasTarget := t.raw["editorial_target_chars"]; hasTarget {
 			add(rc.fieldOps(t, t.path, t.raw))
@@ -484,6 +541,26 @@ func (rc *remedyContext) plan(t *remedyTarget) {
 			add(rc.fieldOps(t, cmp.Or(t.editPath, t.path), t.raw))
 		}
 	}
+}
+
+// isUnreadableScore reports the option-matrix finding whose cause is a score
+// the matrix's scale cannot read.
+func isUnreadableScore(t *remedyTarget) bool {
+	return t.code == string(diagnostics.CodeSemanticPatternDegraded) && t.raw["reason"] == "score_unreadable" && t.raw["scale"] == "text"
+}
+
+// matrixScaleOps sets scale: "text" on the slide that holds the cell at path
+// (slides[i]...); nil when the path does not address a slide.
+func (rc *remedyContext) matrixScaleOps(path string) []any {
+	pointer, ok := semanticPointer(path)
+	if !ok {
+		return nil
+	}
+	parts := strings.SplitN(pointer, "/", 4)
+	if len(parts) < 3 || parts[1] != "slides" {
+		return nil
+	}
+	return []any{map[string]any{"op": "add", "path": "/slides/" + parts[2] + "/scale", "value": "text"}}
 }
 
 // nameReplacement is the patch that writes a finding's did_you_mean over the
@@ -934,7 +1011,7 @@ func (t *remedyTarget) remedy(deckID string) (*diagnostics.RemediationAction, *p
 	var call *patterns.ToolCallSuggestion
 	action := ""
 	switch {
-	case len(t.executable()) > 0 && (!t.template || t.questionAdvice != ""):
+	case patchIsConcrete(t.executable()) && (!t.template || t.questionAdvice != ""):
 		action = diagnostics.ActionApplyPatch
 	case has("max_chars", "max_words"):
 		action = diagnostics.ActionShortenText
@@ -945,7 +1022,7 @@ func (t *remedyTarget) remedy(deckID string) (*diagnostics.RemediationAction, *p
 	case len(facts) > 0 || len(t.executable()) > 0 || t.choose:
 		action = diagnostics.ActionReplaceValue
 	}
-	if ops := t.executable(); len(ops) > 0 {
+	if ops := t.executable(); patchIsConcrete(ops) {
 		call = semanticPatchSuggestion(deckID, ops)
 	}
 	if action == "" {
@@ -1021,7 +1098,7 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 			f.Remediation = &diagnostics.Remediation{Primary: action}
 		}
 		if f.Remediation == nil && i < len(diags) {
-			f.Remediation = sparseSlideAdvice(diags[i])
+			f.Remediation = rc.sparseSlideAdvice(diags[i])
 		}
 		f.NextToolCall = call
 		if call == nil {
@@ -1040,13 +1117,21 @@ func (rc *remedyContext) remedyEnvelope(envelope *diagnostics.FindingEnvelope, d
 // (SLIDE_UNDERUSED, SPARSE_FILL), which has no budget to meet, only advice:
 // the kind and hint render gives as its recommended_edit
 // (go-slide-creator-le9d0). nil for any other diagnostic.
-func sparseSlideAdvice(d semanticDiagnostic) *diagnostics.Remediation {
+func (rc *remedyContext) sparseSlideAdvice(d semanticDiagnostic) *diagnostics.Remediation {
 	edit := d.RecommendedEdit
 	if edit == nil || edit.Kind != semantic.EditAddDetailOrMerge || edit.Hint == "" {
 		return nil
 	}
+	hint := edit.Hint
+	if d.SlideIndex != nil {
+		// The generic sentence gives way to the slide it can share with or the
+		// fields of its kind it left empty (go-slide-creator-2wl9u).
+		if specific := rc.sparseDeckHint(*d.SlideIndex); specific != "" {
+			hint = specific
+		}
+	}
 	return &diagnostics.Remediation{Primary: &diagnostics.RemediationAction{
-		Action: edit.Kind, Params: map[string]any{"hint": edit.Hint},
+		Action: edit.Kind, Params: map[string]any{"hint": hint},
 	}}
 }
 

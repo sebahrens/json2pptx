@@ -41,15 +41,15 @@ values.cells/bool	decode: json: cannot unmarshal bool into Go struct field CardG
 values.cells/empty-array	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
 values.cells/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.cells of type []patterns.CardGridCell
 values.cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
-values.cells/repeat-1	validate=ok expand=grid 65aeeb561d21d491 warnings=[]
-values.cells/repeat-2	validate=ok expand=grid c46ce4f4b148fb10 warnings=[]
+values.cells/repeat-1	validate=ok expand=grid f3bd8e76a47be895 warnings=[]
+values.cells/repeat-2	validate=ok expand=grid 2009f6e30cad1cd2 warnings=[]
 values.cells/repeat-3	validate=ok expand=grid 04bea33984cb2cfa warnings=[]
-values.cells/repeat-5	validate=ok expand=grid a6a83bcd9ba19f73 warnings=[]
+values.cells/repeat-5	validate=ok expand=grid a2b9ae753ff25b23 warnings=[]
 values.cells/repeat-7	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 7 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-9	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 9 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-13	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 13 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-25	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 25 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
-values.cells[0]/delete	validate=ok expand=grid 45aec3253bbce586 warnings=[]
+values.cells[0]/delete	validate=ok expand=grid 0f041529a288f9f5 warnings=[]
 values.cells[0]/null	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[0]/empty-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[0]/blank-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got "   "
@@ -91,7 +91,7 @@ values.cells[0].header/bool	decode: CardGridCell must be string "Header | Body" 
 values.cells[0].header/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
 values.cells[0].header/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
 values.cells[0].header/bogus-enum	validate=ok
-values.cells[1]/delete	validate=ok expand=grid 4860aa20c11e287c warnings=[]
+values.cells[1]/delete	validate=ok expand=grid 165565f246188e4c warnings=[]
 values.cells[1]/null	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[1]/empty-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[1]/blank-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got "   "

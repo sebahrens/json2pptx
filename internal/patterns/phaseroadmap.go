@@ -97,6 +97,11 @@ type PhaseRoadmapPhase struct {
 	Description string `json:"description,omitempty"`
 	Active      bool   `json:"active,omitempty"`
 	Milestone   string `json:"milestone,omitempty"`
+	// MilestoneAt places the milestone on the band: "start" (default) at the
+	// phase's left edge, "end" at its right edge, the boundary with the next
+	// phase, where a date the phase works toward (a sign-off, a go-live)
+	// belongs.
+	MilestoneAt string `json:"milestone_at,omitempty"`
 }
 
 // PhaseRoadmapValues holds the ordered phases for the roadmap.
@@ -123,6 +128,10 @@ const (
 	PhaseRoadmapTrackMax  = phaseRoadmapTrackMaxChars
 	PhaseRoadmapLabelMax  = phaseRoadmapLabelMaxChars
 )
+
+// phaseRoadmapMilestoneAtEnd is the milestone_at value that stands a
+// milestone on the boundary with the next phase.
+const phaseRoadmapMilestoneAtEnd = "end"
 
 // Parallel-track limits and geometry.
 const (
@@ -171,6 +180,11 @@ func phaseRoadmapDateBudget(phases int) int {
 		return 16
 	}
 }
+
+// PhaseRoadmapMilestoneBudget is the readable milestone length for a roadmap
+// of the given phase count: the one number the catalogue, the validate
+// warning and the schema all quote.
+func PhaseRoadmapMilestoneBudget(phases int) int { return phaseRoadmapMilestoneBudget(phases) }
 
 func phaseRoadmapMilestoneBudget(phases int) int {
 	switch {
@@ -243,11 +257,12 @@ func (pr *phaseRoadmap) PostExpandWarnings(ctx ExpandContext, values, overrides 
 func (pr *phaseRoadmap) Schema() *Schema {
 	phaseSchema := ObjectSchema(
 		map[string]*Schema{
-			"name":        StringSchema(40).WithDescription("Phase name (e.g. \"Plan\", \"Build\"); about 31 readable characters with 6 phases"),
-			"date_label":  StringSchema(30).WithDescription("Optional date range, the bold lead of the phase's panel; about 30 readable characters with 3 phases, 28 with 4, 21 with 5, or 16 with 6"),
-			"description": StringSchema(160).WithDescription("Short description set under the date range in the phase's panel; about 142 readable characters with 5 phases, 107 with 6"),
-			"active":      BooleanSchema().WithDescription("When true, this phase is the band's one solid accent shape (the others are a light tint of the accent)"),
-			"milestone":   StringSchema(60).WithDescription("Optional milestone: an accent diamond and a bold label set on the band over this phase. About 40 readable characters with 3 phases, 30 with 4, 21 with 5, or 16 with 6"),
+			"name":         StringSchema(40).WithDescription("Phase name (e.g. \"Plan\", \"Build\"); about 31 readable characters with 6 phases"),
+			"date_label":   StringSchema(30).WithDescription("Optional date range, the bold lead of the phase's panel; about 30 readable characters with 3 phases, 28 with 4, 21 with 5, or 16 with 6"),
+			"description":  StringSchema(160).WithDescription("Short description set under the date range in the phase's panel; about 142 readable characters with 5 phases, 107 with 6"),
+			"active":       BooleanSchema().WithDescription("When true, this phase is the band's one solid accent shape (the others are a light tint of the accent)"),
+			"milestone":    StringSchema(60).WithDescription("Optional milestone: an accent diamond and a bold label set on the band over this phase. About 40 readable characters with 3 phases, 30 with 4, 21 with 5, or 16 with 6"),
+			"milestone_at": EnumSchema("start", "end").WithDescription("Where the milestone stands on its phase: start (default) at the left edge, end at the right edge, the boundary with the next phase (a sign-off or go-live the phase works toward)"),
 		},
 		[]string{"name"},
 	).WithAdditionalProperties(false)
@@ -298,6 +313,10 @@ func (pr *phaseRoadmap) validate(values, _ any, cellOverrides map[int]any) error
 		checkText(&errs, name, fmt.Sprintf("phases[%d].date_label", i), p.DateLabel, PhaseRoadmapDateLabelMax, textOptional)
 		checkText(&errs, name, fmt.Sprintf("phases[%d].description", i), p.Description, PhaseRoadmapDescriptionMax, textOptional)
 		checkText(&errs, name, fmt.Sprintf("phases[%d].milestone", i), p.Milestone, PhaseRoadmapMilestoneMax, textOptional)
+		if at := p.MilestoneAt; at != "" && at != "start" && at != phaseRoadmapMilestoneAtEnd {
+			errs = append(errs, newValidationError(name, fmt.Sprintf("phases[%d].milestone_at", i), ErrCodeUnknownEnum,
+				fmt.Sprintf("phase-roadmap: phases[%d].milestone_at %q is not one of start, end", i, at), nil))
+		}
 		if p.Active {
 			activeCount++
 		}
@@ -359,6 +378,14 @@ func newPhaseRoadmapBuild(ctx ExpandContext, vals *PhaseRoadmapValues, ovr *Phas
 	derived, derivedEnd := withDerivedDeadlineMilestones(vals)
 	markDerived := derived != vals
 	vals = derived
+	for i, p := range vals.Phases {
+		if p.Milestone != "" && p.MilestoneAt == phaseRoadmapMilestoneAtEnd && !markDerived {
+			if derivedEnd == nil {
+				derivedEnd = map[int]bool{}
+			}
+			derivedEnd[i] = true
+		}
+	}
 	n := len(vals.Phases)
 	hasMilestones, hasPanels, hasDescriptions := false, false, false
 	for _, p := range vals.Phases {
@@ -449,16 +476,12 @@ const (
 	phaseRoadmapLeadHeadroom = 1.0
 	// phaseRoadmapFillFrac is the share of the content area the roadmap grows
 	// its panels to, and phaseRoadmapPanelStretch the most a panel grows over
-	// the height its text needs: equal columns under the band, not a strip in
+	// the height its text needs (no zone-fill floor above it: cards are sized to
+	// their content, never a slab with an empty lower half): equal columns under the band, not a strip in
 	// the middle of the slide and not a slab around a few lines: a panel's text
 	// fills at least half its inner height.
 	phaseRoadmapFillFrac     = 0.92
 	phaseRoadmapPanelStretch = 1.7
-	// phaseRoadmapZoneFillFrac is the share of the content area a drawn
-	// roadmap reaches even when that takes more than the panel stretch: a
-	// drawn exhibit fills 70% of its zone (Wave 19 fill rule), so three short
-	// phases are not a strip over an empty lower third.
-	phaseRoadmapZoneFillFrac = 0.70
 	// phaseRoadmapTrackPointPt is the depth of a parallel track's point.
 	phaseRoadmapTrackPointPt = 10.0
 )
@@ -1202,7 +1225,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 		// phaseRoadmapFillFrac of its bounds (GrowFill), at most
 		// phaseRoadmapPanelStretch x their text need.
 		rows[panelIdx].Grow = 1
-		rows[panelIdx].GrowMax = math.Floor(math.Max(t.panelPt*phaseRoadmapPanelStretch, phaseRoadmapZoneFillFrac*t.areaPt-(t.needPt-t.panelPt)))
+		rows[panelIdx].GrowMax = math.Floor(t.panelPt * phaseRoadmapPanelStretch)
 		t.elastic = true
 	}
 	t.rows = rows
