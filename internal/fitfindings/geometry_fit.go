@@ -113,6 +113,7 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		acc := &GeomAccumulator{M: m, SlideArea: slideWidth * slideHeight, SlideWidth: slideWidth, SlideHeight: slideHeight, slotInk: openColumnPatterns[patternName]}
 		acc.Walk(grid, result, basePath, 0)
 		explicitPatternBounds := slide.Pattern != nil && slide.Pattern.Bounds != nil
+		slideFindings := len(findings)
 		findings = append(findings, acc.Findings(patternName, explicitPatternBounds)...)
 		if f := acc.narrowWrapFinding(patternName, &input.Slides[si], si); f != nil {
 			findings = append(findings, *f)
@@ -136,6 +137,7 @@ func CollectGeometry(input *PresentationInput, layouts []types.LayoutMetadata, s
 		// a row of cards over an empty bottom half is lopsided whether or not
 		// it is sparse. One imbalance finding per slide: top-to-bottom, else
 		// left-to-right.
+		stampSparseFillZoneMeasure(findings[slideFindings:], acc, measured.Ink, safe, &slide, patternName)
 		underused := CheckSlideUnderused(measured.Ink, safe, &slide, si, patternName, acc.heightSensitiveOverflow())
 		if underused != nil {
 			findings = append(findings, *underused)
@@ -1003,6 +1005,49 @@ func measureSlideUsage(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput,
 	return u, true
 }
 
+// UnderusedCoverageMessage is the one sentence that states how much of the
+// layout's content zone (the safe content area below the title) a slide's
+// content covers, whichever producer found the slide sparse
+// (go-slide-creator-2wl9u): pct and thresholdPct are whole percents. Above its
+// threshold the share is stated without it, for a finding raised on another
+// ground (large blocks that are mostly empty inside).
+func UnderusedCoverageMessage(pct, thresholdPct float64, reason string) string {
+	if pct > thresholdPct {
+		return fmt.Sprintf("slide content covers %.0f%% of the safe content area — %s", pct, reason)
+	}
+	return fmt.Sprintf("slide content covers %.0f%% of the safe content area (threshold %.0f%%) — %s", pct, thresholdPct, reason)
+}
+
+// stampSparseFillZoneMeasure gives a slide's SPARSE_FILL finding the measure
+// SLIDE_UNDERUSED states: content_area_pct, the share of the safe content
+// area the slide's content covers once the empty insides of the large blocks
+// it names are taken out, and threshold_pct, the share the slide is held to.
+// SPARSE_FILL's own numbers (text share of a box, box share of the slide) have
+// other denominators; the DeckSpec surface states this one.
+func stampSparseFillZoneMeasure(fs []patterns.FitFinding, acc *GeomAccumulator, ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, patternName string) {
+	if safe.CX <= 0 || safe.CY <= 0 || len(acc.sparse) == 0 {
+		return
+	}
+	zone := float64(safe.CX) * float64(safe.CY)
+	covered := InkCoverageFraction(ink, safe) * zone
+	for _, h := range acc.sparse {
+		covered -= h.areaFrac * float64(acc.SlideArea) * (1 - h.textFrac)
+	}
+	pct := math.Round(100 * math.Max(covered, 0) / zone)
+	threshold := SlideUnderusedPatternMaxFrac
+	if u, ok := measureSlideUsage(ink, safe, slide, patternName); ok {
+		threshold = u.Threshold
+	}
+	for i := range fs {
+		f := &fs[i]
+		if f.Code != patterns.ErrCodeSparseFill || f.Fix == nil {
+			continue
+		}
+		f.Fix.Params["content_area_pct"] = pct
+		f.Fix.Params["threshold_pct"] = math.Round(100 * threshold)
+	}
+}
+
 func CheckSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInput, si int, patternName string, heightSensitiveOverflow bool) *patterns.FitFinding {
 	u, ok := measureSlideUsage(ink, safe, slide, patternName)
 	if !ok {
@@ -1036,7 +1081,7 @@ func CheckSlideUnderused(ink []pptx.RectEmu, safe pptx.RectEmu, slide *SlideInpu
 	case "pattern":
 		reason = "the pattern's visible content occupies too little of the slide"
 	}
-	message := fmt.Sprintf("slide content covers %.0f%% of the safe content area (threshold %.0f%%) — %s", 100*frac, 100*threshold, reason)
+	message := UnderusedCoverageMessage(math.Round(100*frac), math.Round(100*threshold), reason)
 	params := map[string]any{
 		"content_area_pct": math.Round(100 * frac),
 		"threshold_pct":    math.Round(100 * threshold),

@@ -958,6 +958,13 @@ func DetectSparseLayoutForGrid(grid *ShapeGridInput, geom GridGeometry, slideIdx
 			"filled_pct": f.OverflowRatio, "filled_slots": filledSlots,
 			"grid_rows": numRows, "grid_cols": numCols,
 		}}
+		// The share of the content zone, the one measure the DeckSpec surface states.
+		if zone := contentRelativeBoundsBase(geom.OverrideBounds, geom.Zone, slideWidth, slideHeight); zone.CX > 0 && zone.CY > 0 {
+			zoneArea := float64(zone.CX) * float64(zone.CY)
+			boundsArea := float64(bounds.CX) * float64(bounds.CY)
+			f.Fix.Params["content_area_pct"] = math.Round(100 * math.Min(f.OverflowRatio*boundsArea/zoneArea, 1))
+			f.Fix.Params["threshold_pct"] = math.Round(100 * 0.40 * boundsArea / zoneArea)
+		}
 	}
 	return f
 }

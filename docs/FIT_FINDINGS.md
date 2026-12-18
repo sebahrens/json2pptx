@@ -352,7 +352,10 @@ the DeckSpec's `meta.waivers` with a reason becomes an `info` with
 registered archetype that does not expect a synthesis slide (`sales_pitch`,
 `project_roadmap`, `market_analysis`) waives `NO_EXECUTIVE_SUMMARY` by itself.
 The result's `waivers[]` records each one as `{code, reason, source, findings}`
-(go-slide-creator-oh3qr).
+(go-slide-creator-oh3qr). An advice code (a rhythm or repetition note, the
+template's chrome, a layout or exhibit suggestion: `waivableAdvisoryCodes`) is
+silenced instead: it leaves `findings` and the waiver entry counts it; a
+blocking finding is never waived through one (go-slide-creator-jbu6e).
 
 **Root causes.** When a slide's pattern, compose envelope or shape grid
 carries a `BODY_TOO_LONG` capacity finding and its fields are refused as
@@ -2496,7 +2499,7 @@ What keeps a full-slide pattern clear of it (`TestExemplarsClearTheUnderusedThre
 
 The measure is the same on every slide size because a pattern's point sizes follow the canvas (`shapegrid.Grid.CanvasScale`, see [PATTERNS.md](PATTERNS.md)): on a 14.7 x 8.3in designer slide the exemplar of every full-slide pattern is free of this finding and of the imbalance findings, as on the standard slide (`TestExemplarDeckUsesTheContentArea`). `process-flow-compact` alone on a slide still reports: it is a supporting band.
 
-On the DeckSpec surfaces the finding carries the same advice in both tools: `validate_deck_spec` / `semantic validate` report it with `remediation.primary` `{action: "add_detail_or_merge", params: {hint}}`, the kind and hint `render_deck` gives as `recommended_edit` (go-slide-creator-le9d0). A DeckSpec author sees ONE code for an under-filled slide: `SPARSE_FILL`, `SPARSE_PLACEHOLDER` and `sparse_layout` are reported as `SLIDE_UNDERUSED`, once per slide, with a remedy drawn from the deck (the adjacent thin slide to combine with, or the kind's empty optional fields; go-slide-creator-5ovie). `raw_json2pptx` slides, `generate -fit-report` on raw JSON and waivers by the old code keep them as aliases.
+On the DeckSpec surfaces the finding carries the same advice in both tools: `validate_deck_spec` / `semantic validate` report it with `remediation.primary` `{action: "add_detail_or_merge", params: {hint}}`, the kind and hint `render_deck` gives as `recommended_edit` (go-slide-creator-le9d0). A DeckSpec author sees ONE code for an under-filled slide: `SPARSE_FILL`, `SPARSE_PLACEHOLDER` and `sparse_layout` are reported as `SLIDE_UNDERUSED`, once per slide, with a remedy drawn from the deck (the adjacent thin slide to combine with, or the kind's empty optional fields; go-slide-creator-5ovie). `raw_json2pptx` slides, `generate -fit-report` on raw JSON and waivers by the old code keep them as aliases. Whichever producer raised it, the DeckSpec message states one measure: `slide content covers N% of the safe content area (threshold T%) — <reason>`, N being the share of the layout's content zone the slide's content covers (`SPARSE_FILL`: with the empty insides of the large blocks it names taken out; `SPARSE_PLACEHOLDER`: the body placeholder is the zone; `sparse_layout`: grid area over zone area), and the raw findings carry it as `fix.params.content_area_pct` / `threshold_pct` beside their own numbers. The slide's own `SLIDE_UNDERUSED` outranks an alias of it. The remedy always names something concrete: the adjacent thin slide to combine with (a `regions` slide), else a fuller kind for the slide's own (`stat` to `kpi_snapshot`, `plain_list` to `pillars`, `roadmap` to `timeline`, and so on; `fullerKinds`) plus the optional fields it left empty (go-slide-creator-2wl9u).
 
 ```json
 {

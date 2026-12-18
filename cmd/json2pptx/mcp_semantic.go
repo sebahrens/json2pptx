@@ -710,13 +710,22 @@ func (mc *mcpConfig) templateResults(ctx context.Context, request mcp.CallToolRe
 	seen := map[string]bool{}
 	out := make([]templateResult, 0, len(names))
 	doc := newSpecDoc(src.Filename, src.Data)
+	// A deck-level storyline finding does not depend on the template: the
+	// envelope reports it once, and no template entry repeats it
+	// (go-slide-creator-jbu6e).
+	shared := map[string]bool{}
+	for _, f := range ownEnvelope.Findings {
+		if code := bareCode(f.Code); deckLevelStoryline[code] {
+			shared[code] = true
+		}
+	}
 	for _, name := range names {
 		if seen[name] || len(out) == maxTemplateResults {
 			continue
 		}
 		seen[name] = true
 		if name == own.Template {
-			out = append(out, summarizeTemplateResult(name, ownEnvelope))
+			out = append(out, summarizeTemplateResult(name, ownEnvelope, shared))
 			continue
 		}
 		eval, ds := evaluateSpecFindings(src.Filename, src.Data, strictness, func(spec *semantic.DeckSpec, _ []byte) specEvaluation {
@@ -724,17 +733,24 @@ func (mc *mcpConfig) templateResults(ctx context.Context, request mcp.CallToolRe
 		})
 		envelope := diagnostics.BuildEnvelope(diagnostics.EnvelopeOptions{Subcommand: "validate_deck_spec", Template: name}, ds)
 		shapeEnvelopeFindings(&envelope, eval.Diagnostics, doc)
-		out = append(out, summarizeTemplateResult(name, envelope))
+		out = append(out, summarizeTemplateResult(name, envelope, shared))
 	}
 	return out, nil
 }
 
+// deckLevelStoryline are the findings about the deck's storyline, the same on
+// every template.
+var deckLevelStoryline = map[string]bool{
+	patterns.ErrCodeNoExecutiveSummary:      true,
+	patterns.ErrCodeClosingWithoutNextSteps: true,
+}
+
 // summarizeTemplateResult reduces one template's finding envelope, already
 // addressed in the authored spec, to its verdict.
-func summarizeTemplateResult(name string, envelope diagnostics.FindingEnvelope) templateResult {
+func summarizeTemplateResult(name string, envelope diagnostics.FindingEnvelope, shared map[string]bool) templateResult {
 	res := templateResult{Template: name, OK: envelope.OK, Summary: envelope.Summary}
 	for _, f := range envelope.Findings {
-		if f.Severity == diagnostics.SeverityInfo || f.Path == nil {
+		if f.Severity == diagnostics.SeverityInfo || f.Path == nil || shared[bareCode(f.Code)] {
 			continue
 		}
 		entry := templateResultFinding{Code: f.Code, Severity: string(f.Severity), Path: *f.Path, Occurrences: f.Occurrences, Message: f.Message}

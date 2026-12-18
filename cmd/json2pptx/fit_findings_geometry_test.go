@@ -690,3 +690,25 @@ func TestGeometryHonoursRotatedText(t *testing.T) {
 		t.Errorf("a rotated label has the band's height to run along; got %d TEXT_EXCEEDS_SHAPE findings", got)
 	}
 }
+
+// go-slide-creator-2wl9u: SPARSE_FILL carries the measure SLIDE_UNDERUSED
+// states (the share of the safe content area the slide's content covers),
+// less the empty insides of the large blocks it names, and the share the slide
+// is held to, so the DeckSpec surface can state one measure.
+func TestGeometry_SparseFillStatesTheZoneMeasure(t *testing.T) {
+	in := geomSlides(t, `[{"layout_id":"content","shape_grid":{"columns":3,"rows":[{"cells":[
+		{"shape":{"geometry":"rect","fill":"accent1","text":"$45M"}},
+		{"shape":{"geometry":"rect","fill":"accent1","text":"$310M"}},
+		{"shape":{"geometry":"rect","fill":"accent1","text":"Year 4"}}]}]}}]`)
+	sparse := findingsByCode(collectGeometryFindings(in, nil, 0, 0, nil), patterns.ErrCodeSparseFill)
+	if len(sparse) != 1 {
+		t.Fatalf("want one SPARSE_FILL, got %+v", sparse)
+	}
+	pct, ok := sparse[0].Fix.Params["content_area_pct"].(float64)
+	if !ok || pct < 0 || pct > 100 {
+		t.Fatalf("SPARSE_FILL states no content_area_pct in 0-100: %+v", sparse[0].Fix.Params)
+	}
+	if thr, ok := sparse[0].Fix.Params["threshold_pct"].(float64); !ok || thr <= 0 {
+		t.Errorf("SPARSE_FILL states no threshold_pct: %+v", sparse[0].Fix.Params)
+	}
+}
