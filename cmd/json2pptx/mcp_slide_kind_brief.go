@@ -80,7 +80,13 @@ func briefSignature(node map[string]any) string {
 			if items == nil {
 				return "list"
 			}
-			return "list of " + briefSignature(items)
+			sig := briefSignature(items)
+			if strings.Contains(sig, " | ") {
+				// A list whose entries are a string or a nested list reads as
+				// such, not as two alternatives of the whole value.
+				sig = "(" + sig + ")"
+			}
+			return "list of " + sig
 		case "object":
 			return briefObject(node)
 		default:

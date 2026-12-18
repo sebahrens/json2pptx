@@ -545,3 +545,43 @@ func TestCompileTemplatePrecedence(t *testing.T) {
 		t.Errorf("Template = %q, want studio-rail (spec pin wins)", in.Template)
 	}
 }
+
+// f6sxh/jbu6e: the comparison family is three different pictures (a heat map,
+// a pillars row, an option matrix); a run of them is not one treatment three
+// times, while the same kind three times is, and the remedy offers changing a
+// slide's kind before any divider.
+func TestRhythmMonotonyReadsComparisonRunsByKind(t *testing.T) {
+	monotony := string(diagnostics.CodeSemanticRhythmMonotony)
+	mixed := &DeckSpec{
+		Meta: DeckMeta{Title: "Deck"},
+		Slides: []SlideSpec{
+			{Kind: KindRiskHeatmap, Body: map[string]any{"title": "Risks"}},
+			{Kind: KindPillars, Body: map[string]any{"title": "Pillars"}},
+			{Kind: KindOptionMatrix, Body: map[string]any{"title": "Options"}},
+			{Kind: KindMatrix2x2, Body: map[string]any{"title": "Matrix"}},
+		},
+	}
+	if ws := Normalize(mixed).RhythmWarnings(); rhythmCodes(ws)[monotony] {
+		t.Errorf("four different comparison kinds must not read as one run: %+v", ws)
+	}
+	same := &DeckSpec{
+		Meta: DeckMeta{Title: "Deck"},
+		Slides: []SlideSpec{
+			{Kind: KindPillars, Body: map[string]any{"title": "A"}},
+			{Kind: KindPillars, Body: map[string]any{"title": "B"}},
+			{Kind: KindPillars, Body: map[string]any{"title": "C"}},
+		},
+	}
+	found := false
+	for _, w := range Normalize(same).RhythmWarnings() {
+		if w.Code == monotony {
+			found = true
+			if !strings.Contains(w.Message, "change one slide to a kind of another visual family") {
+				t.Errorf("remedy does not offer a kind change: %s", w.Message)
+			}
+		}
+	}
+	if !found {
+		t.Error("three pillars slides in a row must still trip monotony")
+	}
+}

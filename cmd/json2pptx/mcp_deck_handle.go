@@ -107,6 +107,10 @@ type deckHandleStore struct {
 	ttl     time.Duration
 	entries map[string]deckHandleEntry
 	now     func() time.Time
+	// noted is, per deck_id, the findings the author cannot act on that a call
+	// already reported (see noteRepeats). It is kept beside the handles, not in
+	// them: a handle is replaced on every store.
+	noted map[string]map[string]bool
 }
 
 type deckHandleEntry struct {
@@ -1194,7 +1198,7 @@ func (s *deckHandleStore) publishRawDeck(id string, source *deckHandle, presenta
 
 const deckIDParamDescription = "Stored DeckSpec handle instead of spec. Add patch to edit. Expires after 1 hour."
 
-const deckPatchParamDescription = `Atomic edits to deck_id. Use JSON Pointers with zero-based slide indices or IDs (/slides/s4/title). add at a slide index inserts, "-" appends. move/copy read from. Check stored and revision before retrying.`
+const deckPatchParamDescription = `Atomic edits to deck_id. JSON Pointers with zero-based slide indices or IDs (/slides/s4/title). add at an index inserts, "-" appends. move/copy read from. Check stored and revision before retrying.`
 
 // deckHandleToolParams declares the deck-store arguments of a spec tool:
 // deck_id and patch, plus how the result is stored. Every spec tool takes the
@@ -1204,8 +1208,8 @@ const deckPatchParamDescription = `Atomic edits to deck_id. Use JSON Pointers wi
 func deckHandleToolParams(tool string) []mcp.ToolOption {
 	deckID, patch := deckIDParamDescription, deckPatchParamDescription
 	dryRun := "true: run without storing anything."
-	fork := "true: store the result under a NEW deck_id; this one stays as it is."
-	restore := `Start from a prior revision, then apply the patch. List revisions with read:"history".`
+	fork := "true: store the result under a NEW deck_id; this one stays."
+	restore := `Start from a prior revision, then patch. Revisions: read:"history".`
 	if tool != "render_deck_spec" {
 		const see = "; see render_deck_spec."
 		deckID = "Handle instead of spec" + see

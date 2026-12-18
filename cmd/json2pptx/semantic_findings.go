@@ -178,6 +178,11 @@ func fitFindingSeverity(f patterns.FitFinding) (string, bool) {
 	if (f.Code == patterns.ErrCodeTitleOverflow || patterns.IsPictureNotShown(f)) && f.Severity() == string(diagnostics.SeverityWarning) {
 		return string(diagnostics.SeverityWarning), false
 	}
+	if f.Code == patterns.ErrCodeTitleFragmented && f.Fix != nil && f.Fix.Params["suggested_layout_id"] != nil {
+		// A pinned layout keeps the slide on the rail and a wider one is known:
+		// visible, never blocking (an engine-moved slide never reaches here).
+		return string(diagnostics.SeverityWarning), false
+	}
 	// A slide split onto a (cont.) page always warns and never blocks
 	// (go-slide-creator-hcwrh).
 	if f.Code == patterns.ErrCodeSlideContinued {

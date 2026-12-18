@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -455,6 +456,13 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		return errRes, nil
 	}
 
+	// A note about the template's own drawing is reported once per deck_id
+	// (go-slide-creator-jbu6e).
+	warnings := eval.Warnings
+	if n := mc.quietRepeatedFindings(outcome.DeckID, &envelope); n > 0 {
+		warnings = append(slices.Clone(warnings), repeatedNotesWarning(n))
+	}
+
 	// Hand back a handle so the next call in the loop — a render, or a patched
 	// re-validate — does not have to re-upload the spec (go-slide-creator-voxp).
 	severities := make([]string, len(envelope.Findings))
@@ -465,7 +473,7 @@ func (mc *mcpConfig) handleValidateDeckSpec(ctx context.Context, request mcp.Cal
 		FindingEnvelope:    envelope,
 		DiagnosticsSummary: summarizeSeverities(severities, len(severities) > 0),
 		TemplateSource:     eval.TemplateSource,
-		Warnings:           eval.Warnings,
+		Warnings:           warnings,
 		Waivers:            eval.Waivers,
 		Layouts:            eval.Layouts,
 		TemplateResults:    templateResults,
@@ -1120,20 +1128,20 @@ func mcpRenderDeckSpecTool() mcp.Tool {
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("template",
-			mcp.Description("Template for this call; overrides meta.template (patch /meta/template to keep it). list_templates lists names. The first named binds the deck_id."),
+			mcp.Description("Template for this call; overrides meta.template (patch /meta/template to keep it). The first named binds the deck_id."),
 		),
 		mcp.WithString("template_path",
-			mcp.Description("Local .pptx to render with (a template the server lacks); resolved against base_dir, MUST stay inside it. Not with template; meta.template wins. Check its layouts first with examine_template(template_path=...)."),
+			mcp.Description("Local .pptx to render with (a template the server lacks), inside base_dir. Not with template; meta.template wins. Check its layouts first: examine_template(template_path=...)."),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute directory that asset paths in the spec (image.path, photos, raw_json2pptx images / icons / backgrounds) and template_path resolve against, and must stay inside. Default: the deck_id's last render root, else the server CWD."),
+			mcp.Description("Absolute directory that asset paths in the spec and template_path resolve against and stay inside. Default: the deck_id's last render root, else the server CWD."),
 		),
 		mcp.WithString("output_validation",
 			mcp.Description("Post-generation output validation (default strict: refuses to emit a deck with text overflow)."),
 			mcp.Enum("off", "warn", "strict"),
 		),
 		mcp.WithString("output_filename",
-			mcp.Description("Filename for the rendered .pptx in the output directory (path components stripped, .pptx added). Omit it: the name derives from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
+			mcp.Description("Filename for the rendered .pptx (path components stripped, .pptx added). Omitted: derived from meta.title and a spec digest, so re-rendering is idempotent. overwrote:true reports a replaced file."),
 		),
 	})...))
 }
@@ -1293,6 +1301,9 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	if run.Early != nil {
 		return run.Early, nil
 	}
+	// Layouts are bound by the run: name the host it chose, as validate's
+	// layouts list does (go-slide-creator-i2djn).
+	reconcileExplanationWithHosts(&explanation, compileResult)
 	if !run.Result.OK {
 		mc.logRenderEvent(ctx, mcp.LoggingLevelWarning, "deck render failed", map[string]any{"tool": "render_deck_spec"})
 		return finish(semanticRenderToMCP(run.Result, &explanation))
@@ -1521,6 +1532,21 @@ func reconcileExplanationWithCompiled(explanation *semantic.DeckExplanation, inp
 				planned.VisualFamily = semantic.FamilyText
 			}
 		}
+	}
+}
+
+// reconcileExplanationWithHosts names, per slide, the template layout that
+// hosts it once the run has bound layouts (compileResult.Hosts), so render's
+// explanation and validate's layouts list report one source.
+func reconcileExplanationWithHosts(explanation *semantic.DeckExplanation, cr *semantic.CompileResult) {
+	if explanation == nil || cr == nil {
+		return
+	}
+	for _, h := range cr.Hosts {
+		if h.Slide < 1 || h.Slide > len(explanation.Slides) || h.Layout == "" {
+			continue
+		}
+		explanation.Slides[h.Slide-1].Layout = h.Layout
 	}
 }
 
@@ -2135,6 +2161,12 @@ func (mc *mcpConfig) finishRenderDeckSpec(ctx context.Context, res renderDeckSpe
 		res.Slides = outcome.RenderedState.refs()
 	}
 	res.Diagnostics = collapseDiagnostics(res.Diagnostics)
+	// A note about the template's own drawing is reported once per deck_id
+	// (go-slide-creator-jbu6e).
+	if kept, n := mc.quietRepeatedDiagnostics(res.DeckID, res.Diagnostics); n > 0 {
+		res.Diagnostics = kept
+		res.Warnings = append(slices.Clone(res.Warnings), repeatedNotesWarning(n))
+	}
 	if res.OK && !src.DryRun {
 		// Image tools resolve slide IDs against the bytes we published.
 		storeRenderedSlides(res.ContentHash, res.Slides)

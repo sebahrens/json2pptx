@@ -8,7 +8,7 @@ Read titles alone for situation → complication → resolution → evidence →
 
 ## 2. Every title is an action title
 
-State the conclusion in a sentence with the key number. Aim for two lines on wide layouts. Keep short, deliberate rail stacks. If a title wraps one word per line, try a wider layout first. Check the new image for the full title, figures, source and body.
+State the conclusion in a sentence with the key number. Aim for two lines on wide layouts. Keep short, deliberate rail stacks. If a title wraps one word per line, try a wider layout first. Check the image for the full title, figures, source and body.
 
 | Topic title (don't) | Action title (do) |
 |---|---|
@@ -25,14 +25,14 @@ Several views can prove one title. Split distinct conclusions. Rank bullets and 
 
 ## 4. Evidence slides say "so what"
 
-Add a `takeaway` only for implications missing from the title. Label measures and units. Use `data.highlight` for relevant series (line, area, grouped bar) or slices (pie, donut). Keep other marks neutral (RULES.md 10a, 10e–10f).
+Add a `takeaway` only for implications missing from the title. Label measures and units. Use `data.highlight` for relevant series (line, area, grouped bar) or slices (pie, donut); keep other marks neutral (RULES.md 10a, 10e–10f).
 
 ## 5. Source every number
 
 Set `source` (who, what, when), period and unit on data slides
 (`DATA_WITHOUT_SOURCE`). Never invent figures or sources; label estimates
 "Illustrative". Deck defaults: `meta.source` / raw `source`; chart `footnote`
-also counts. Sources render once in the 10pt source zone above the footer.
+counts too. Sources render once in the 10pt zone above the footer.
 
 ## 6. Choose the visual from the message
 

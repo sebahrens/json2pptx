@@ -203,7 +203,7 @@ func validateTakeawayRepetition(sources []sourcedSlide, s *semDiags) {
 		if restates {
 			restating = append(restating, source.SourcePath+".takeaway")
 		}
-		if placement, _ := TakeawayPlacement(slide); placement == slides.PlacementBand && !kindConclusionPresent(slide) {
+		if placement, _ := TakeawayPlacement(slide); placement == slides.PlacementBand && !kindConclusionPresent(slide) && !comparisonVerdict(slide.Kind) {
 			band++
 			if !restates {
 				banded = append(banded, source.SourcePath+".takeaway")
@@ -250,6 +250,18 @@ func validateTakeawayRepetition(sources []sourcedSlide, s *semDiags) {
 		}
 		s.out[len(s.out)-1].Fix = &diagnostics.Fix{Kind: "remove_field", Params: map[string]any{"paths": paths}}
 	}
+}
+
+// comparisonVerdict reports a kind that weighs rows or options against each
+// other: its takeaway is the verdict of that comparison, one per exhibit by
+// design, so a deck of them is not a repeated device
+// (go-slide-creator-jbu6e).
+func comparisonVerdict(k SlideKind) bool {
+	switch k {
+	case KindComparison, KindOptionMatrix, KindPillars, KindMatrix2x2, KindRiskHeatmap, KindFramework:
+		return true
+	}
+	return false
 }
 
 // countBandRestating is how many of the restating takeaways are also counted

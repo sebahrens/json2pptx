@@ -74,7 +74,9 @@ func measureOnTemplate(analysis *types.TemplateAnalysis) templateTextBudgets {
 // applyBoundTitle returns the limiting placement and a note naming it.
 func applyBoundTitle(k semantic.SlideKind, m measuredTextBudget, measured templateTextBudgets) (measuredTextBudget, string) {
 	bound, ok := measured.Bound[string(k)]
-	if !ok || bound.Budget.MaxChars >= m.MaxChars {
+	// On a rail template whose budget is its top-title layouts' (RailMoves) a
+	// bound layout that holds as much still names itself.
+	if !ok || bound.Budget.MaxChars > m.MaxChars || (bound.Budget.MaxChars == m.MaxChars && !measured.RailMoves) {
 		return m, ""
 	}
 	return bound.Budget, fmt.Sprintf("measured on bound layout %s", bound.LayoutID)

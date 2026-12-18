@@ -163,13 +163,13 @@ Use this to preview what generate_presentation will do: which layout each slide 
 			mcp.DefaultBool(true),
 		),
 		mcp.WithBoolean("verbose_fit",
-			mcp.Description("When true, return all fit findings without the per-slide budget limit. Default: false."),
+			mcp.Description("When true, return all fit findings, not 5 per slide."),
 		),
 		mcp.WithBoolean("strict_unknown_keys",
-			mcp.Description("When true, unknown JSON keys are errors that block preview. When false (default), unknown keys are reported as warnings and preview proceeds."),
+			mcp.Description("When true, unknown JSON keys block preview; default false: warnings only."),
 		),
 		mcp.WithString("base_dir",
-			mcp.Description("Absolute, existing directory that relative asset paths (image_value.path, background.image, shape_grid image/icon paths) resolve against, as on generate_presentation. Omit if every path is absolute or a URL."),
+			mcp.Description("Existing absolute directory that relative asset paths (image, background, icon) resolve against, as on generate_presentation."),
 		),
 	))
 }

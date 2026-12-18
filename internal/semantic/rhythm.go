@@ -137,7 +137,7 @@ func (ir *DeckIR) monotonyWarnings() []RhythmWarning {
 		}
 		out = append(out, RhythmWarning{
 			Code: string(diagnostics.CodeSemanticRhythmMonotony),
-			Message: fmt.Sprintf("%d consecutive %s slides (%s to %s) read as monotonous; vary the slide kinds or insert a section break inside the run (%s)",
+			Message: fmt.Sprintf("%d consecutive %s slides (%s to %s) read as monotonous; change one slide to a kind of another visual family (a chart, KPI, process or timeline slide); a section break inside the run also breaks it but moves the footer tracker's section (%s)",
 				run.units, run.family, paths[0], paths[len(paths)-1], pathBaseNote),
 			Path: ir.slidePath(run.start),
 			Run:  paths,

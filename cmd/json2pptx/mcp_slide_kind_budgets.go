@@ -105,6 +105,10 @@ type templateTextBudgets struct {
 	// rail (taller than wide): its budget is its own, and no other template's
 	// should be capped by it (go-slide-creator-1m99q).
 	ContentRail bool
+	// RailMoves marks a rail template that also has horizontal (top-title)
+	// content layouts: its content title budget is their two-line budget, and a
+	// longer headline moves off the rail onto one of them (go-slide-creator-f6sxh).
+	RailMoves bool
 	// Bound is the title budget of the layouts the template binds to a kind, by
 	// kind; set only for a named template (go-slide-creator-e9p5o).
 	Bound map[string]boundTitleBudget
@@ -218,6 +222,7 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 	}
 	// A kind binds to any of the template's content layouts, not only the
 	// canonical one the budget is measured on: the shown total is clean on all.
+	var horizontal measuredTextBudget
 	for i := range analysis.Layouts {
 		if budgetLayoutRoles[template.EffectiveCanonicalType(&analysis.Layouts[i])] != budgetRoleContent || generator.IsSideTitle(&analysis.Layouts[i]) {
 			continue
@@ -225,10 +230,24 @@ func measureTemplateBudgets(analysis *types.TemplateAnalysis) templateTextBudget
 		for j := range analysis.Layouts[i].Placeholders {
 			if ph := &analysis.Layouts[i].Placeholders[j]; ph.Type == types.PlaceholderTitle {
 				contentTitles = append(contentTitles, ph)
+				if out.ContentRail && !titleIsRail(ph) {
+					if m := contentTitleBudget(ph, &analysis.Layouts[i], measuredTextBudget{}); m.MaxChars > horizontal.MaxChars {
+						horizontal = m
+					}
+				}
 			}
 		}
 	}
-	out.Title[budgetRoleContent] = cleanOnEveryLayout(out.Title[budgetRoleContent], contentTitles)
+	if out.Title[budgetRoleContent].Rail && horizontal.MaxChars > 0 {
+		// The rail's stacked-line budget is not what a long headline gets: the
+		// engine moves it to a top-title layout, so that layout's budget is the
+		// one an author writes to.
+		// The roomiest of them: a kind bound to a narrower layout takes that
+		// layout's budget (applyBoundTitle).
+		out.Title[budgetRoleContent], out.RailMoves = horizontal, true
+	} else {
+		out.Title[budgetRoleContent] = cleanOnEveryLayout(out.Title[budgetRoleContent], contentTitles)
+	}
 	// A KPI value is fitted to its card's width in the theme's body face: the
 	// measure the BODY_TOO_LONG finding applies to it. kpi_snapshot draws
 	// cards (W23FILL2), a card gap apart.
@@ -366,6 +385,11 @@ func slideKindBudgets(k semantic.SlideKind, measured templateTextBudgets) []slid
 		}
 		if m.Rail {
 			tb.Note = joinBudgetNote(tb.Note, "side rail with short stacked lines. Characters per line are an average. Near-word-per-line titles can trigger TITLE_FRAGMENTED even when they fit")
+		} else if role == budgetRoleContent && measured.RailMoves && note == "" {
+			tb.Note = joinBudgetNote(tb.Note, "two lines on a top-title layout; a longer headline moves off the side rail onto one")
+			if m.Ordinary > m.MaxChars {
+				tb.Note = joinBudgetNote(tb.Note, fmt.Sprintf("ordinary wording can hold about %d characters", m.Ordinary))
+			}
 		} else if role == budgetRoleContent && m.Ordinary > m.MaxChars {
 			tb.Note = joinBudgetNote(tb.Note, fmt.Sprintf("ordinary wording can hold about %d characters", m.Ordinary))
 		}

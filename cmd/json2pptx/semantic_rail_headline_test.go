@@ -66,6 +66,9 @@ func TestRailHeadlineRoutesAndVerifiesRepair(t *testing.T) {
 		if d.SlideID != "pilot-kpis" || !strings.Contains(d.Message, "7 lines") || !d.patchVerified {
 			t.Fatalf("expected a measured repair at pilot-kpis, got %+v", d)
 		}
+		if d.Severity != "warning" || d.Blocking || !strings.Contains(d.Message, `"slideLayout8"`) {
+			t.Fatalf("a pinned rail headline is a visible warning naming the wider layout, got %s %q", d.Severity, d.Message)
+		}
 		repair = d.NextToolCall
 	}
 	if repair == nil {

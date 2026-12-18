@@ -1020,7 +1020,11 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 				continue
 			}
 			if alt := cr.HeadlineLayoutSuggestions[slidepath.SlideIndex(f.Path)]; alt != "" {
+				// The author pinned the rail layout, so the engine will not move
+				// the slide: the finding says which layout holds the headline
+				// (fitFindingSeverity makes it a warning, never a block).
 				f.Fix.Params["suggested_layout_id"] = alt
+				f.Message += fmt.Sprintf(" Layout %q holds this headline in two lines or fewer; the slide's pinned layout keeps it on the rail.", alt)
 			}
 		}
 	}

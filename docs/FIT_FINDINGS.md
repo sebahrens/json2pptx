@@ -780,7 +780,7 @@ A text content block repeats a text the slide's layout already prints (go-slide-
 A sentence on a narrow title rail breaks into many short lines. A short
 stack can be intentional. For a longer headline, compare a wider native
 title layout using the same wording and inspect the rendered body and
-source again. If you pinned a layout, review that choice explicitly.
+source again. On a slide whose rail layout you pinned the engine will not move it: the finding is then a `warning` and its message and `fix.params.suggested_layout_id` name the wider layout that holds the headline in two lines (the repair adds it as `layout`). On an unpinned slide the engine moves the headline itself. `list_slide_kinds` states a rail template's two-line budget on its top-title layouts (a longer headline moves off the rail), not the rail's stacked-line capacity.
 The slide loses 15 points. This advisory stays outside the problem-slide share.
 
 ### `SUBTITLE_WRAPS`
@@ -2824,7 +2824,7 @@ Text color was automatically replaced to meet WCAG AA contrast requirements agai
 
 A native table whose text colour comes from its table style (the table carries only a `tableStyleId`) is judged against the style's own fills: when the header (or totals row, or body) ink fails 3:1 on the style's fill it is replaced with an explicit template ink and reported here at the table's content path with `source` `table style header`, `table style totals` or `table style body`. A placeholder title or body over a picture the layout itself draws (not only a slide-sized group or `<p:bg>`) is judged against that picture, not the page colour, and keeps the template ink while it reads at 90% of the WCAG bar against the picture's mean (white on a mid-tone photo is the design, not a defect).
 
-In `generate` / `generate_presentation` / `score_deck` responses a `contrast_predicted` finding is dropped once the render recorded the same swap (same slide, same from / to / background colours) as `contrast_autofixed`, and a slide's `contrast_autofixed` records that carry no executable fix are folded into one finding whose message counts the surfaces ("auto-fixed low-contrast text on 4 surfaces of this slide, e.g. …"). Records with a `replace_color` fix stay separate. Before this a deck reported each swap twice — ~50 info lines on one 28-slide deck (go-slide-creator-fabz4).
+In `generate` / `generate_presentation` / `score_deck` responses a `contrast_predicted` finding is dropped once the render recorded the same swap (same slide, same from / to / background colours) as `contrast_autofixed`, and a slide's `contrast_autofixed` records that carry no executable fix are folded into one finding whose message counts the surfaces ("auto-fixed low-contrast text on 4 surfaces of this slide, e.g. …"). Records with a `replace_color` fix stay separate. Before this a deck reported each swap twice — ~50 info lines on one 28-slide deck (go-slide-creator-fabz4). In `validate_deck_spec` / `render_deck_spec` a swap on the template's own chrome (message "… on chrome: …") is reported on the first call for a `deck_id` only; later calls leave it out and the response `warnings` counts the notes left out (go-slide-creator-jbu6e).
 
 The DeckSpec render surfaces (`render_deck_spec`, `semantic render`, `POST /api/v1/semantic/render`) report the forecast, so that render and `validate_deck_spec` list the same findings: a swap that `contrast_predicted` already names (same slide, same from / to / background colours) is not repeated as `contrast_autofixed`. A swap generation made that no forecast names is reported there as `contrast_autofixed`, at the `semantic_path` a forecast for that element would carry; before, such a swap was reported by neither (go-slide-creator-sw78d).
 
@@ -4339,8 +4339,8 @@ Three or more consecutive slides are content-dense.
 Three or more consecutive slides share the same visual family.
 
 - **Severity:** review
-- **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent slides that compile to the same visual family (e.g. three KPI slides back-to-back), which reads as monotonous. A table, a card grid (team) and numbered action rows (next_steps) are families of their own, not text. The parts of a continued exhibit (titles ending (1/2), (2/2) or (cont.)) count once, so a table split across two slides is not a run of two. Promoted to an error under strict validation.
-- **Action:** Vary the slide kinds across the run, or move a section divider into the middle of it. Reorder slides so similar treatments are not adjacent.
+- **When emitted:** deck-rhythm analysis finds a run of 3+ adjacent slides that compile to the same visual family (e.g. three KPI slides back-to-back), which reads as monotonous. A table, a card grid (team) and numbered action rows (next_steps) are families of their own, not text. The parts of a continued exhibit (titles ending (1/2), (2/2) or (cont.)) count once, so a table split across two slides is not a run of two. Slides of the comparison family (comparison, option_matrix, pillars, matrix_2x2, risk_heatmap, framework) are read by kind: three different ones are not a run. Promoted to an error under strict validation.
+- **Action:** Change one slide of the run to a kind of another visual family (chart, KPI, process, timeline), or reorder slides so similar treatments are not adjacent. A section divider inside the run also breaks it but moves the footer tracker's section.
 
 ### `SEMANTIC_RHYTHM_SECTIONING`
 
@@ -4387,7 +4387,7 @@ A slide's takeaway_placement or takeaway_anchor cannot be used as written.
 The deck's takeaways read as one repeated device.
 
 - **Severity:** review
-- **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). Info only. No kind requires a takeaway: the action title carries the point.
+- **When emitted:** once per deck, when more than half of its content slides carry a takeaway drawn as the bottom band (details.band_slides of details.content_slides), or when a takeaway repeats its slide's title nearly verbatim (details.restating lists those slides). The verdict of a comparison, option_matrix, pillars, matrix_2x2, risk_heatmap or framework slide is one per exhibit and is not counted. Info only. No kind requires a takeaway: the action title carries the point.
 - **Action:** Apply details.patch (remove ops for /slides/N/takeaway) or fix.params.paths: it drops each takeaway that repeats its title, then enough band takeaways to leave at most half the content slides with one. Keep one only where the exhibit needs a "so what" the title does not state. Vary what is left: takeaway_placement beside puts the conclusion next to the exhibit, annotation draws it on a chart.
 
 ### `SEMANTIC_TITLE_COUNT`
