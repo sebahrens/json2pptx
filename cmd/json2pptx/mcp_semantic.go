@@ -1296,6 +1296,9 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 	if run.Early != nil {
 		return run.Early, nil
 	}
+	// Layouts are bound by the run: name the host it chose, as validate's
+	// layouts list does (go-slide-creator-i2djn).
+	reconcileExplanationWithHosts(&explanation, compileResult)
 	if !run.Result.OK {
 		mc.logRenderEvent(ctx, mcp.LoggingLevelWarning, "deck render failed", map[string]any{"tool": "render_deck_spec"})
 		return finish(semanticRenderToMCP(run.Result, &explanation))
@@ -1524,6 +1527,21 @@ func reconcileExplanationWithCompiled(explanation *semantic.DeckExplanation, inp
 				planned.VisualFamily = semantic.FamilyText
 			}
 		}
+	}
+}
+
+// reconcileExplanationWithHosts names, per slide, the template layout that
+// hosts it once the run has bound layouts (compileResult.Hosts), so render's
+// explanation and validate's layouts list report one source.
+func reconcileExplanationWithHosts(explanation *semantic.DeckExplanation, cr *semantic.CompileResult) {
+	if explanation == nil || cr == nil {
+		return
+	}
+	for _, h := range cr.Hosts {
+		if h.Slide < 1 || h.Slide > len(explanation.Slides) || h.Layout == "" {
+			continue
+		}
+		explanation.Slides[h.Slide-1].Layout = h.Layout
 	}
 }
 
