@@ -1,6 +1,7 @@
 package patterns
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -16,13 +17,13 @@ func init() {
 	}
 }
 func consultingMatrixPatterns() []*consultingPattern {
-	raciRow := visualObject(map[string]*Schema{"activity": visualString(70), "scores": visualArray(EnumSchema("R", "A", "C", "I", "-", "R/A", "A/R", ""), 2, raciMaxRoles)}, "activity", "scores")
+	raciRow := visualObject(map[string]*Schema{"activity": visualString(70), "scores": visualArray(EnumSchema("R", "A", "C", "I", "-", "R/A", "A/R", ""), 1, raciMaxRoles)}, "activity", "scores")
 	statusRow := visualObject(map[string]*Schema{"workstream": visualString(70), "statuses": visualArray(EnumSchema("red", "amber", "green", "grey"), 1, 5), "value": StringSchema(40), "values": visualArray(StringSchema(0), 1, 3), "emphasis": BooleanSchema(), "trend": EnumSchema("up", "flat", "down"), "comment": StringSchema(120)}, "workstream", "statuses")
 	labels := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16), "grey": StringSchema(16)})
 	colors := visualObject(map[string]*Schema{"red": StringSchema(16), "amber": StringSchema(16), "green": StringSchema(16), "grey": StringSchema(16)})
 	return []*consultingPattern{
-		{name: "raci-matrix", useWhen: "Prefer this for assigning R/A/C/I responsibilities with one accountable role per activity; use status-board instead to report delivery health.", category: "data-display", exemplar: raciMatrixExemplar, keywords: []string{"raci", "responsibility matrix", "responsibility assignment"}, rationale: "Activities × roles with validated R/A/C/I letters and at most one accountable role per activity", description: "3–10 activities × 2–12 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell; a blank cell draws as the – no-role mark), and a letter legend that never covers the last row", valuesSchema: visualObject(map[string]*Schema{"roles": visualArray(visualString(28), 2, raciMaxRoles), "activities": visualArray(raciRow, 3, 10)}, "roles", "activities"), example: map[string]any{"roles": []any{"Lead", "Sponsor", "Team"}, "activities": []any{map[string]any{"activity": "Agree scope", "scores": []any{"R", "A", "C"}}, map[string]any{"activity": "Deliver", "scores": []any{"A", "I", "R"}}, map[string]any{"activity": "Approve", "scores": []any{"R", "A", "I"}}}}, check: checkRACI, draw: drawRACI},
-		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns (a fourth neutral grey = not assessed), optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "value_headers": visualArray(StringSchema(28), 1, 3), "first_header": StringSchema(28), "comment_header": StringSchema(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
+		{name: "raci-matrix", useWhen: "Prefer this for assigning R/A/C/I responsibilities with one accountable role per activity; use status-board instead to report delivery health.", category: "data-display", exemplar: raciMatrixExemplar, keywords: []string{"raci", "responsibility matrix", "responsibility assignment"}, rationale: "Activities × roles with validated R/A/C/I letters and at most one accountable role per activity", description: "3–10 activities × 2–12 roles, R/A/C/I responsibilities, at most one accountable role per activity (R/A in one cell; a blank cell draws as the – no-role mark), and a legend (legend: false drops it) that never covers the last row", valuesSchema: visualObject(map[string]*Schema{"roles": visualArray(visualString(28), 2, raciMaxRoles), "activities": visualArray(raciRow, 3, 10), "legend": BooleanSchema()}, "roles", "activities"), example: map[string]any{"roles": []any{"Lead", "Sponsor", "Team"}, "activities": []any{map[string]any{"activity": "Agree scope", "scores": []any{"R", "A", "C"}}, map[string]any{"activity": "Deliver", "scores": []any{"A", "I", "R"}}, map[string]any{"activity": "Approve", "scores": []any{"R", "A", "I"}}}}, check: checkRACI, draw: drawRACI},
+		{name: "status-board", useWhen: "Prefer this for workstream RAG states with trends and comments; use option_matrix instead for scoring alternatives against decision criteria.", category: "data-display", exemplar: statusBoardExemplar, keywords: []string{"status board", "rag", "steerco", "workstream status"}, rationale: "RAG dots by workstream and dimension, with trend arrows and comments", description: "3–10 workstreams × 1–5 RAG status columns (a fourth neutral grey = not assessed), optional value column (value_header + rows[].value), status_labels words beside the dots, rows[].emphasis tint, up/flat/down trend and comment, with measured status ink", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(visualString(28), 1, 5), "value_header": visualString(28), "value_headers": visualArray(StringSchema(28), 1, 3), "first_header": StringSchema(28), "comment_header": StringSchema(28), "status_labels": labels, "rows": visualArray(statusRow, 3, 10), "rag_colors": colors, "legend": BooleanSchema()}, "columns", "rows"), example: map[string]any{"columns": []any{"Scope", "Delivery"}, "rows": []any{map[string]any{"workstream": "Platform", "statuses": []any{"green", "amber"}, "trend": "up", "comment": "Test next week"}, map[string]any{"workstream": "Operations", "statuses": []any{"amber", "green"}, "trend": "flat"}, map[string]any{"workstream": "Controls", "statuses": []any{"red", "amber"}, "trend": "down", "comment": "Owner needed"}}}, check: checkStatusBoard, draw: drawStatusBoard},
 	}
 }
 
@@ -40,14 +41,21 @@ func RACIAccountableCount(scores []string) int {
 }
 func checkRACI(v map[string]any) error {
 	roles := visualItems(v, "roles")
+	// Every problem of the matrix is reported at once, so one call clears them.
+	var problems []string
 	for i, raw := range visualItems(v, "activities") {
 		scores := visualStrings(visualObj(raw), "scores")
-		if len(scores) != len(roles) {
-			return fmt.Errorf("raci-matrix activities[%d].scores: requires one responsibility per role", i)
+		// A score list shorter than the roles leaves the trailing roles blank
+		// (the no-role mark); more scores than roles has no column to land in.
+		if len(scores) > len(roles) {
+			problems = append(problems, fmt.Sprintf("raci-matrix activities[%d].scores: has %d scores for %d roles; give one responsibility per role (blank or - for none)", i, len(scores), len(roles)))
 		}
 		if n := RACIAccountableCount(scores); n > 1 {
-			return fmt.Errorf("raci-matrix activities[%d].scores: allows at most one A, got %d", i, n)
+			problems = append(problems, fmt.Sprintf("raci-matrix activities[%d].scores: allows at most one A, got %d", i, n))
 		}
+	}
+	if len(problems) > 0 {
+		return errors.New(strings.Join(problems, "; "))
 	}
 	return nil
 }
@@ -81,6 +89,9 @@ func drawRACI(c *consultingCanvas, v map[string]any) error {
 		cells := []jsonschema.TableCellInput{{Content: visualStr(row, "activity")}}
 		scores := visualStrings(row, "scores")
 		oneEach = oneEach && RACIAccountableCount(scores) == 1
+		for len(scores) < len(roles) {
+			scores = append(scores, "")
+		}
 		for _, score := range scores {
 			// A blank cell is the no-role mark: an empty run renders at the
 			// renderer's 18pt default and stretches its row past the frame.
@@ -92,11 +103,55 @@ func drawRACI(c *consultingCanvas, v map[string]any) error {
 		table.Rows = append(table.Rows, cells)
 	}
 	c.table = table
-	c.tableLegend = "R Responsible   A Accountable   C Consulted   I Informed   – No role"
-	if oneEach {
-		c.tableLegend = "R Responsible   A Accountable (one per row)   C Consulted   I Informed   – No role"
-	}
+	c.tableLegend = raciLegend(v, oneEach)
 	return nil
+}
+
+// legendOff reports an author's legend: false, which drops the caption under a
+// responsibility matrix or status board.
+func legendOff(v map[string]any) bool {
+	on, set := v["legend"].(bool)
+	return set && !on
+}
+
+// raciLegend names only the letters the matrix uses (a combined R/A cell
+// counts as both) and the no-role mark only when a cell is blank: a legend
+// entry for a mark that is not drawn is noise. It is "" when the author turned
+// the legend off.
+func raciLegend(v map[string]any, oneEach bool) string {
+	if legendOff(v) {
+		return ""
+	}
+	used := map[string]bool{}
+	blank := false
+	for _, raw := range visualItems(v, "activities") {
+		scores := visualStrings(visualObj(raw), "scores")
+		if len(scores) < len(visualItems(v, "roles")) {
+			blank = true
+		}
+		for _, score := range scores {
+			if score == "" || score == "-" {
+				blank = true
+			}
+			for _, letter := range strings.Split(score, "/") {
+				used[letter] = true
+			}
+		}
+	}
+	var parts []string
+	for _, e := range [][2]string{{"R", "R Responsible"}, {"A", "A Accountable"}, {"C", "C Consulted"}, {"I", "I Informed"}} {
+		if !used[e[0]] {
+			continue
+		}
+		if e[0] == "A" && oneEach {
+			e[1] += " (one per row)"
+		}
+		parts = append(parts, e[1])
+	}
+	if blank {
+		parts = append(parts, "– No role")
+	}
+	return strings.Join(parts, "   ")
 }
 
 // statusBoardValueHeaders are the value columns' headers: value_headers, or the
@@ -186,11 +241,13 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	if wordy || value {
 		c.tablePreferPt = 14
 	}
+	// A worded rating names itself, so only the trend arrows need a key; a
+	// board of dots alone keys the colours in use.
 	switch {
+	case legendOff(v):
 	case wordy && trend:
 		c.tableLegend = "↑ Improving  → Stable  ↓ Deteriorating"
 	case wordy:
-		c.tableLegend = "Each rating is shown by colour and by word"
 	default:
 		c.tableLegend = statusBoardLegend(v, trend)
 	}

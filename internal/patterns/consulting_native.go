@@ -258,6 +258,9 @@ func visualArray(item *Schema, min, max int) *Schema { return ArraySchema(item, 
 // responsibility matrix when 44pt would not leave the table its rows, one 10pt
 // line (28pt) if the text fits the frame width.
 func (c *consultingCanvas) legendHeight(need float64) float64 {
+	if c.tableLegend == "" {
+		return 0
+	}
 	if c.name != "raci-matrix" || need+44+c.ctx.Gap(8) <= c.h {
 		return 44
 	}
@@ -265,6 +268,15 @@ func (c *consultingCanvas) legendHeight(need float64) float64 {
 		return 28
 	}
 	return 44
+}
+
+// legendBlockPt is the height the legend row and its gap take under a table at
+// the default 44pt row: none when the table has no legend.
+func (c *consultingCanvas) legendBlockPt() float64 {
+	if c.tableLegend == "" {
+		return 0
+	}
+	return 44 + c.ctx.Gap(8)
 }
 
 // tableRowFlex is the flex weight of a growing table row against its legend
@@ -382,13 +394,121 @@ func (c *consultingCanvas) fitRACIHeaders() (float64, error) {
 		c.table.MaxFontSize = int(f * 100)
 		return f, nil
 	}
-	w, word, role := need(scaleBodyPt)
+	// No step holds every word at 12pt: the body minimum (11pt, the readable
+	// floor) is tried before the role is refused.
+	if w, _, _ := need(scaleDenseBodyPt); total/math.Max(w, 1)-float64(n) >= math.Max(1, activityWord(scaleDenseBodyPt)/math.Max(w, 1)) {
+		c.table.ColumnWidths[0] = math.Min(c.table.ColumnWidths[0], total/math.Max(w, 1)-float64(n))
+		c.table.MaxFontSize = int(scaleDenseBodyPt * 100)
+		return scaleDenseBodyPt, nil
+	}
+	w, word, role := need(scaleDenseBodyPt)
 	fits := total/(1+float64(n)) - 2*91440
 	maxChars := max(int(float64(runeLen(word))*fits/math.Max(w-2*91440, 1)), 3)
-	err := c.refuseError(fmt.Sprintf("role header word %q does not fit its column at 12pt with %d roles (max %d characters for it, yours %d: shorten or abbreviate the role)", word, n, maxChars, runeLen(word)))
+	err := c.refuseError("")
+	// Splitting the activities cannot widen a role column, so the refusal is
+	// about the role alone.
+	err.Message = fmt.Sprintf("role header word %q does not fit its column at the 11pt readable floor with %d roles (max %d characters for it, yours %d: shorten or abbreviate the role)", word, n, maxChars, runeLen(word))
 	err.Path = fmt.Sprintf("values.roles[%d]", role)
 	err.Fix = ReduceTextFix(err.Path, maxChars)
 	return 0, err
+}
+
+// tableTexts is the header and every row of the table as plain text.
+func (c *consultingCanvas) tableTexts() [][]string {
+	rows := [][]string{c.table.Headers}
+	for _, row := range c.table.Rows {
+		var texts []string
+		for _, cell := range row {
+			texts = append(texts, cell.Content)
+		}
+		rows = append(rows, texts)
+	}
+	return rows
+}
+
+// growTableStep is the largest body step above pt whose rows still fill the
+// share of the frame the step is allowed (measure gives the rows' height at a
+// size), or pt itself.
+func (c *consultingCanvas) growTableStep(measure func(float64) (float64, error), pt, need, growCap float64) (float64, float64) {
+	for _, step := range []float64{scaleLeadPt, scaleSubheadPt} {
+		if step <= pt {
+			break
+		}
+		if growCap > 0 && step > growCap {
+			continue
+		}
+		// The 14pt step is the readability target of the type pass (Wave 20,
+		// go-slide-creator-1hdn1): taken while the rows fit the frame with
+		// air to spare, the 18pt step only when they fill 80% of it.
+		limit := tableGrowFill
+		if step == scaleSubheadPt {
+			limit = tableGrowFloorFill
+		}
+		if bigger, err := measure(step); err == nil && bigger+c.legendBlockPt() <= limit*c.h {
+			c.table.MinimumFontSize = int(step * 100)
+			return step, bigger
+		}
+	}
+	return pt, need
+}
+
+// fitColumnWeights is the table's column weights raised so every column holds
+// its widest unbreakable text at pt: the longest word of a header or text cell,
+// or a whole rating cell (dot and word stay together). Weights only grow, so
+// the room comes from the wider columns' share; when the minimums together
+// exceed the frame the weights stay as written and ok is false: that size
+// cannot hold its words whole.
+func (c *consultingCanvas) fitColumnWeights(pt float64) ([]float64, bool) {
+	n := len(c.table.Headers)
+	weights := append([]float64(nil), c.table.ColumnWidths...)
+	if len(weights) != n {
+		return c.table.ColumnWidths, false
+	}
+	minW := make([]float64, n)
+	for col := 0; col < n; col++ {
+		for _, w := range strings.Fields(c.table.Headers[col]) {
+			minW[col] = math.Max(minW[col], c.raciWordWidth(w, pt, true))
+		}
+		for _, row := range c.table.Rows {
+			if col >= len(row) {
+				continue
+			}
+			cell := row[col]
+			words := strings.Fields(cell.Content)
+			if len(words) > 1 && words[0] == "●" {
+				// The dot stays with the first word of its rating.
+				words = append([]string{words[0] + " " + words[1]}, words[2:]...)
+			}
+			for _, w := range words {
+				minW[col] = math.Max(minW[col], c.raciWordWidth(w, pt, col == 0))
+			}
+		}
+	}
+	total := c.w * types.EMUPerPoint
+	sum := 0.0
+	for _, m := range minW {
+		sum += m
+	}
+	if sum > total {
+		return c.table.ColumnWidths, false
+	}
+	for iter := 0; iter < 16; iter++ {
+		weightSum := 0.0
+		for _, w := range weights {
+			weightSum += w
+		}
+		changed := false
+		for col := range weights {
+			if need := minW[col] / total * weightSum; need > weights[col]*1.0001 {
+				weights[col] = need
+				changed = true
+			}
+		}
+		if !changed {
+			break
+		}
+	}
+	return weights, true
 }
 
 // tableRowRoundingSlackPt is the headroom a table row keeps above its measured
@@ -430,22 +550,34 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	if widths == nil {
 		return nil, c.refuse("matrix column weights are invalid")
 	}
-	rows := [][]string{c.table.Headers}
-	for _, row := range c.table.Rows {
-		var texts []string
-		for _, cell := range row {
-			texts = append(texts, cell.Content)
+	rows := c.tableTexts()
+	// A status board gives each column the width its widest unbreakable text
+	// needs at the size measured, so a header word or a rating cell ("● Breached")
+	// never breaks inside the word or sets the dot above it.
+	weights := c.table.ColumnWidths
+	measure := func(pt float64) (float64, error) {
+		if c.name == "status-board" {
+			var whole bool
+			if weights, whole = c.fitColumnWeights(pt); !whole && pt > scaleBodyPt {
+				return 0, fmt.Errorf("status-board columns cannot hold their words whole at %.0fpt", pt)
+			}
+			widths = types.ResolveTableColumnWidths(weights, len(c.table.Headers), int64(c.w*types.EMUPerPoint))
 		}
-		rows = append(rows, texts)
+		return c.measureTableRows(rows, widths, pt)
 	}
-	measure := func(pt float64) (float64, error) { return c.measureTableRows(rows, widths, pt) }
 	pt := 12.0
+	if growCap > 0 && growCap < pt {
+		// The role headers hold their words whole only at the 11pt body
+		// minimum (fitRACIHeaders): the table is set there.
+		pt = growCap
+		c.table.MinimumFontSize = int(pt * 100)
+	}
 	need, err := measure(pt)
 	if err != nil {
 		return nil, err
 	}
 	if c.tablePreferPt > pt {
-		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+44+c.ctx.Gap(8) <= c.h {
+		if bigger, err := measure(c.tablePreferPt); err == nil && bigger+c.legendBlockPt() <= c.h {
 			pt, need = c.tablePreferPt, bigger
 			c.table.MinimumFontSize = int(pt * 100)
 		}
@@ -454,26 +586,13 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	// largest body step its rows still fill tableGrowFill of the frame at,
 	// rather than sitting at 12pt in the middle third (go-slide-creator-yuw4b).
 	if c.growsTableType() {
-		for _, step := range []float64{scaleLeadPt, scaleSubheadPt} {
-			if step <= pt {
-				break
-			}
-			if growCap > 0 && step > growCap {
-				continue
-			}
-			// The 14pt step is the readability target of the type pass (Wave 20,
-			// go-slide-creator-1hdn1): taken while the rows fit the frame with
-			// air to spare, the 18pt step only when they fill 80% of it.
-			limit := tableGrowFill
-			if step == scaleSubheadPt {
-				limit = tableGrowFloorFill
-			}
-			if bigger, err := measure(step); err == nil && bigger+44+c.ctx.Gap(8) <= limit*c.h {
-				pt, need = step, bigger
-				c.table.MinimumFontSize = int(pt * 100)
-				break
-			}
+		pt, need = c.growTableStep(measure, pt, need, growCap)
+	}
+	if c.name == "status-board" {
+		if _, err := measure(pt); err != nil {
+			return nil, err
 		}
+		c.table.ColumnWidths = weights
 	}
 	// The grid turns a row height into EMU through a percentage and truncates,
 	// and the generator counts the rows that fit as whole compact pitches: a
@@ -484,10 +603,12 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 	}
 	legendH := c.legendHeight(need)
 	gap := c.ctx.Gap(8)
+	if c.tableLegend == "" {
+		gap = 0
+	}
 	if need+legendH+gap > c.h {
 		return nil, c.refuse(fmt.Sprintf("matrix needs %.0fpt at 12pt but the frame holds %.0fpt", need+legendH+gap, c.h))
 	}
-	legend := textOf("", "ctr", visualP(c.tableLegend, 10, false))
 	// The table row may take the frame the legend leaves (go-slide-creator-yuw4b):
 	// the table then grows its type and row pitch to the deck's type scale
 	// (generator.TableGrowCeiling) instead of sitting at 12pt in a third of the
@@ -506,5 +627,21 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 		// that exceeds half the frame, and never grows it (go-slide-creator-py3pu).
 		tableFlex = tableRowFlex
 	}
-	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: []jsonschema.GridRowInput{{Flex: tableFlex, MinHeight: need, MaxHeight: tableMax, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}, {MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: visualRaw("none"), Text: legend}}}}}}, nil
+	gridRows := []jsonschema.GridRowInput{{Flex: tableFlex, MinHeight: need, MaxHeight: tableMax, Cells: []*jsonschema.GridCellInput{{Table: c.table}}}}
+	if row, ok := c.legendRow(legendH); ok {
+		gridRows = append(gridRows, row)
+	}
+	return &jsonschema.ShapeGridInput{Gap: gap, Source: "pattern:" + c.name, VerifiedMatrixPattern: c.name, Columns: json.RawMessage(`[100]`), VerticalAlign: "ctr", Rows: gridRows}, nil
+}
+
+// legendRow is the caption row under the table, absent when there is no
+// legend. The legend holds its written size (the renderer's 12pt floor)
+// instead of growing with the table's block, and hangs directly under the
+// table's last row.
+func (c *consultingCanvas) legendRow(legendH float64) (jsonschema.GridRowInput, bool) {
+	if c.tableLegend == "" {
+		return jsonschema.GridRowInput{}, false
+	}
+	legend := textOf("left", "t", visualP(c.tableLegend, scaleCaptionPt, false))
+	return jsonschema.GridRowInput{MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", TypeScale: "compact", Fill: visualRaw("none"), Text: legend}}}}, true
 }

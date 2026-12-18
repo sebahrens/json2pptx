@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -232,6 +233,15 @@ func longestPatternValuesArray(pattern *PatternInput) string {
 	if err := json.Unmarshal(pattern.Values, &values); err != nil {
 		return ""
 	}
+	if pattern.Name == "raci-matrix" {
+		// The activities are the rows a split divides; the roles are the
+		// columns every page keeps, and halving them leaves scores that no
+		// longer match the roles. A split never divides roles.
+		if a, ok := values["activities"].([]any); ok && len(a) >= 2 {
+			return "activities"
+		}
+		return ""
+	}
 	best, bestLen, tied := "", 1, false
 	for key, raw := range values {
 		arr, ok := raw.([]any)
@@ -257,6 +267,15 @@ func longestPatternValuesArray(pattern *PatternInput) string {
 		return ""
 	}
 	return best
+}
+
+// headerFitRefusal reports a refusal that no split can clear: a responsibility
+// matrix whose role header does not fit its column. Every page keeps all the
+// roles, so a page of fewer activities has the same column widths and the true
+// error (the role and the length that fits) must reach the author instead of
+// the split's own validation failure.
+func headerFitRefusal(pattern *PatternInput, loss *patterns.ValidationError) bool {
+	return pattern != nil && pattern.Name == "raci-matrix" && loss != nil && strings.Contains(loss.Path, "values.roles")
 }
 
 // withValue is a copy of values with key set to v.

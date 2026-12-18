@@ -257,6 +257,9 @@ func splitRefusedTextWhy(input *PresentationInput, inputIdx int, loss *patterns.
 		// stands, with its cut that keeps the board (remove a detail).
 		return "", "", false
 	}
+	if headerFitRefusal(input.Slides[inputIdx].Pattern, loss) {
+		return "", "a page of fewer activities keeps every role column, so only a shorter role name clears it", false
+	}
 	deckinput.KeepSlideAddresses(input.Slides)
 	address = input.Slides[inputIdx].Origin.Pointer
 	before := len(input.Slides)
