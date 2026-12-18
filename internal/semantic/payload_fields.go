@@ -241,7 +241,7 @@ func cycleCenterSchema() map[string]any {
 // roadmapPhaseKeys are the keys roadmapPhases reads from a phase object.
 var roadmapPhaseKeys = keyGroups(
 	[]string{"name", "title", "label", "phase"}, []string{"date_label", "dates", "date", "period"},
-	[]string{"description", "detail", "summary"}, []string{"items", "bullets"}, []string{"active"}, []string{"milestone"},
+	[]string{"description", "detail", "summary"}, []string{"items", "bullets"}, []string{"active"}, []string{"milestone"}, []string{"milestone_at"},
 )
 
 // chartObjectKeys are the keys chartSpec reads from the chart object.
@@ -634,7 +634,7 @@ var kindPayloadFields = map[SlideKind]map[string]payloadField{
 		"title":    strField("Slide title."),
 		"takeaway": strField("Optional so-what line."),
 		"phases": {typ: "array", itemStrings: true, itemKeys: roadmapPhaseKeys,
-			desc: "3–6 phases on one timeline bar: strings or {name (≤40 chars), date_label? (≤30), description? (≤160 together with its items, which render as bullets under it), items?, active?, milestone? (≤60; drawn as a diamond marker under the phase's dates)}."},
+			desc: "3–6 phases on one timeline bar: strings or {name (≤40 chars), date_label? (≤30), description? (≤160 together with its items, which render as bullets under it), items?, active?, milestone? (≤60, about 40/30/21/16 readable with 3/4/5/6 phases; a diamond on the band), milestone_at? (start|end: the phase's left edge or its boundary with the next phase)}."},
 		"parallel_tracks": {typ: "array", itemStrings: true,
 			desc: "0–4 workstreams running alongside every phase (training, governance), each ≤90 chars, drawn as full-width bars under the phases."},
 		"workstreams":    {typ: "array", itemStrings: true, desc: "Alias for parallel_tracks."},

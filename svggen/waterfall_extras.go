@@ -194,3 +194,68 @@ func (wc *WaterfallChart) drawWaterfallReferenceLine(ann Annotation, plotArea Re
 	}
 	b.Pop()
 }
+
+// waterfallTruncateMaxSpread is the largest share of the highest running level
+// that the levels may span for the value axis to start above zero.
+const waterfallTruncateMaxSpread = 0.4
+
+// waterfallAxisFloor returns where the value axis starts when the steps are
+// small against the totals (a 24.0 -> 31.0 bridge with steps to 6.5 would
+// otherwise be slivers): a round number below the lowest running level. lo and
+// hi are the lowest and highest running totals. ok is false for a walk that
+// touches zero, has no step, or whose steps are already large enough.
+func waterfallAxisFloor(points []WaterfallDataPoint, lo, hi float64) (floor float64, ok bool) {
+	steps := false
+	for i, p := range points {
+		if i > 0 && p.Type != WaterfallTypeTotal && p.Type != WaterfallTypeSubtotal && p.Value != 0 {
+			steps = true
+		}
+	}
+	if !steps || lo <= 0 || (hi-lo)/hi >= waterfallTruncateMaxSpread {
+		return 0, false
+	}
+	// Half the spread below the lowest level, and never less than a quarter
+	// of the peak, so the shortest total is not a stub.
+	raw := lo - math.Max((hi-lo)/2, hi/4)
+	step := waterfallNiceStep((hi - raw) / 4)
+	floor = math.Floor(raw/step) * step
+	return floor, floor > 0
+}
+
+// waterfallNiceStep is the largest 1, 2 or 5 times a power of ten at most v.
+func waterfallNiceStep(v float64) float64 {
+	if v <= 0 {
+		return 1
+	}
+	pow := math.Pow(10, math.Floor(math.Log10(v)))
+	for _, m := range []float64{5, 2, 1} {
+		if m*pow <= v {
+			return m * pow
+		}
+	}
+	return pow
+}
+
+// Break mark: a band of the page cut through a total bar near its foot, the
+// usual sign that the value axis does not start at zero.
+const (
+	waterfallBreakGapPt    = 3.5
+	waterfallBreakOffsetPt = 9.0
+	waterfallBreakMinBarPt = 30.0
+)
+
+// drawAxisBreak cuts the break band through a total / subtotal bar.
+func (wc *WaterfallChart) drawAxisBreak(rect Rect) {
+	if !wc.axisBroken || rect.H < waterfallBreakMinBarPt {
+		return
+	}
+	b := wc.builder
+	page := b.StyleGuide().Palette.Background.Opaque()
+	if b.StyleGuide().Palette.Background.A == 0 {
+		page = Color{R: 255, G: 255, B: 255, A: 1}
+	}
+	b.Push()
+	b.SetFillColor(page)
+	b.FillRect(Rect{X: rect.X - 1, Y: rect.Y + rect.H - waterfallBreakOffsetPt - waterfallBreakGapPt, W: rect.W + 2, H: waterfallBreakGapPt})
+	b.Pop()
+}

@@ -199,7 +199,8 @@ func (w *waterfallBridge) PostExpandWarnings(ctx ExpandContext, values, override
 	// written size on every shipped template with the uniform 0.5 cm shape
 	// text margin (go-slide-creator-n1muf), 8/9/10 columns hold a 6/4/3
 	// character unit.
-	if unitBudget := map[int]int{8: 6, 9: 4, 10: 3}[len(v.Columns)]; unitBudget > 0 && runeLen(v.Unit) > unitBudget {
+	if labelUnit, _ := bridgeUnitPlacement(v.Unit, v.Caption); labelUnit != "" && runeLen(labelUnit) > map[int]int{8: 6, 9: 4, 10: 3}[len(v.Columns)] && map[int]int{8: 6, 9: 4, 10: 3}[len(v.Columns)] > 0 {
+		unitBudget := map[int]int{8: 6, 9: 4, 10: 3}[len(v.Columns)]
 		warnings = append(warnings, fmt.Sprintf("%s: waterfall-bridge unit has %d characters; %d columns hold about %d readable unit characters beside the value — shorten the unit or use fewer columns", ErrCodeBodyTooLong, runeLen(v.Unit), len(v.Columns), unitBudget))
 	}
 	// A label wraps: it is reported only when it needs more lines than the
@@ -505,6 +506,76 @@ func waterfallColumnTone(ctx ExpandContext, col resolvedColumn, i int, decreaseA
 // the unit's length keeps the labels inside their column.
 func bridgeLabelUnit(unit string, _ int) string { return unit }
 
+// wbLabelUnitMaxRunes is the longest unit that stays on every value label: a
+// symbol or short code ("%", "$m", "pp", "EUR"). A longer or multi-word unit
+// ("EUR M", "USD millions") wrapped inside its column and repeated on every
+// bar, so it is stated once, in the scale note above the bars
+// (go-slide-creator-zluod).
+const wbLabelUnitMaxRunes = 3
+
+// bridgeUnitPlacement splits a bridge's unit between its value labels and its
+// scale note: a short symbol stays on the labels, a longer unit leaves them
+// bare and becomes the note when none was authored.
+func bridgeUnitPlacement(unit, caption string) (labelUnit, note string) {
+	unit, note = strings.TrimSpace(unit), strings.TrimSpace(caption)
+	if unit == "" || (runeLen(unit) <= wbLabelUnitMaxRunes && !strings.ContainsAny(unit, " \t")) {
+		return unit, note
+	}
+	if note == "" {
+		note = unit
+	}
+	return "", note
+}
+
+// wbTruncateMaxSpread is the largest share of a bridge's highest level its
+// levels may span for the value axis to start above zero: past it the steps
+// are already readable against the totals.
+const wbTruncateMaxSpread = 0.4
+
+// bridgeAxisFloor is the level a bridge's bars are drawn from when its steps
+// are small against its totals. Starting at zero, a 1.4 step on a 24 -> 31
+// walk is a sliver; the axis then starts at a round number below the lowest
+// level and every total / subtotal carries a break mark where it was cut. ok
+// is false when the walk crosses or touches zero, has no step, or its steps
+// are already large enough.
+func bridgeAxisFloor(cols []resolvedColumn) (floor float64, ok bool) {
+	lo, hi := math.Inf(1), math.Inf(-1)
+	steps := false
+	for _, c := range cols {
+		levels := []float64{c.yEnd}
+		if c.typ == wbTypeDelta {
+			steps = true
+			levels = append(levels, c.yStart)
+		}
+		for _, l := range levels {
+			lo, hi = math.Min(lo, l), math.Max(hi, l)
+		}
+	}
+	if !steps || lo <= 0 || (hi-lo)/hi >= wbTruncateMaxSpread {
+		return 0, false
+	}
+	// Half the spread below the lowest level, and never less than a quarter
+	// of the peak, so the shortest total is not a stub.
+	raw := lo - math.Max((hi-lo)/2, hi/4)
+	step := niceStepBelow((hi - raw) / 4)
+	floor = math.Floor(raw/step) * step
+	return floor, floor > 0
+}
+
+// niceStepBelow is the largest 1, 2 or 5 times a power of ten that is at most v.
+func niceStepBelow(v float64) float64 {
+	if v <= 0 {
+		return 1
+	}
+	pow := math.Pow(10, math.Floor(math.Log10(v)))
+	for _, m := range []float64{5, 2, 1} {
+		if m*pow <= v {
+			return m * pow
+		}
+	}
+	return pow
+}
+
 // waterfallBarPcts places a bar vertically as percentages of the bar-area row
 // (top spacer, bar, bottom spacer). Tiny bars get a 2pct minimum so the label
 // still fits, squeezed from the larger spacer, and the three renormalise to 100.
@@ -551,6 +622,10 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 		decreaseAccent = baseAccent
 	}
 	yMin, yMax := chartRange(resolved)
+	axisFloor, truncated := bridgeAxisFloor(resolved)
+	if truncated {
+		yMin = axisFloor
+	}
 	scale := yMax - yMin
 	if scale <= 0 {
 		scale = 1
@@ -597,17 +672,22 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 		labelValues[i] = col.value
 	}
 	labelDecimals := bridgeLabelDecimals(labelValues)
+	labelUnit, scaleNote := bridgeUnitPlacement(vals.Unit, vals.Caption)
 
 	for i, col := range resolved {
-		tone, accented := waterfallColumnTone(ctx, col, i, decreaseAccent, ovr.SubtotalAccent, baseAccent, ovr.CellAccentMode)
-		topPct, barPct, bottomPct := waterfallBarPcts(col.yStart, col.yEnd, yMin, yMax, scale)
+		tone, _ := waterfallColumnTone(ctx, col, i, decreaseAccent, ovr.SubtotalAccent, baseAccent, ovr.CellAccentMode)
+		yStart := col.yStart
+		if truncated && yStart < yMin {
+			yStart = yMin
+		}
+		topPct, barPct, bottomPct := waterfallBarPcts(yStart, col.yEnd, yMin, yMax, scale)
 
-		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(vals.Unit, i), col.labelSigned(), labelDecimals)
+		valueText := FormatMagnitudeLabelDecimals(col.value, bridgeLabelUnit(labelUnit, i), col.labelSigned(), labelDecimals)
 		barCells[i] = &jsonschema.GridCellInput{
 			Grid: buildWaterfallColumnGrid(ctx, wbColumnLayout{
 				tone:      tone,
-				bold:      accented,
 				valueText: valueText,
+				broken:    truncated && col.typ != wbTypeDelta,
 				valueSize: valueSize,
 				topPct:    topPct,
 				barPct:    barPct,
@@ -647,7 +727,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 	}
 	// The caption takes its band off the bars, so a deck without one expands
 	// exactly as before.
-	if caption := strings.TrimSpace(vals.Caption); caption != "" {
+	if caption := scaleNote; caption != "" {
 		rows = []jsonschema.GridRowInput{
 			{Height: wbCaptionRowPct, Cells: []*jsonschema.GridCellInput{{
 				ColSpan: n,
@@ -694,7 +774,7 @@ const (
 // the bar area) and bridge-line attachment.
 type wbColumnLayout struct {
 	tone                      fillTone
-	bold                      bool // accent bar: its value label is bold
+	broken                    bool // truncated value axis: a break mark cuts the bar near its foot
 	valueText                 string
 	valueSize                 float64
 	topPct, barPct, bottomPct float64
@@ -942,7 +1022,7 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 			// too short for one line plus the margin has it clamped by the
 			// writer, which pulls the label back against its bar
 			// (go-slide-creator-2fq1).
-			shape.Text = simpleText(l.valueText, l.valueSize, l.bold, "dk1", "ctr", anchor)
+			shape.Text = simpleText(l.valueText, l.valueSize, false, "dk1", "ctr", anchor)
 		}
 		return jsonschema.GridRowInput{Height: pct, Cells: []*jsonschema.GridCellInput{{ColSpan: 3, Shape: shape}}}
 	}
@@ -952,7 +1032,7 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		Fill:      l.tone.fillJSON(),
 	}
 	if labelSide == "bar" {
-		barShape.Text = labelText(l.valueText, l.valueSize, l.bold, readableTextOn(ctx, l.tone, "lt1"), "ctr")
+		barShape.Text = labelText(l.valueText, l.valueSize, false, readableTextOn(ctx, l.tone, "lt1"), "ctr")
 	}
 
 	var rows []jsonschema.GridRowInput
@@ -967,10 +1047,23 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 	if (top.left || top.right) && linePct > 0 {
 		add("line", wbLineRow(top, linePct))
 	}
-	add("bar", jsonschema.GridRowInput{
-		Height: barPct,
-		Cells:  []*jsonschema.GridCellInput{{}, {Shape: barShape}},
-	})
+	if gapPct, tailPct := wbBreakPcts(l, barPct); l.broken && gapPct > 0 {
+		// The value axis was cut below this total: a band of the page shows
+		// through the bar near its foot, the usual mark of a broken axis.
+		tail := *barShape
+		tail.Text = nil
+		add("bar", jsonschema.GridRowInput{
+			Height: barPct - gapPct - tailPct,
+			Cells:  []*jsonschema.GridCellInput{{}, {Shape: barShape}},
+		})
+		add("break", jsonschema.GridRowInput{Height: gapPct, Cells: []*jsonschema.GridCellInput{{}, {}}})
+		add("bar", jsonschema.GridRowInput{Height: tailPct, Cells: []*jsonschema.GridCellInput{{}, {Shape: &tail}}})
+	} else {
+		add("bar", jsonschema.GridRowInput{
+			Height: barPct,
+			Cells:  []*jsonschema.GridCellInput{{}, {Shape: barShape}},
+		})
+	}
 	if (bottom.left || bottom.right) && linePct > 0 {
 		add("line", wbLineRow(bottom, linePct))
 	}
@@ -988,6 +1081,23 @@ func buildWaterfallColumnGrid(ctx ExpandContext, l wbColumnLayout) *jsonschema.S
 		RowGap:  0.01,
 		Rows:    rows,
 	}
+}
+
+// Break mark geometry: the band through a cut bar and the stub of bar left
+// under it, and the shortest bar that carries them.
+const (
+	wbBreakGapPt    = 4.0
+	wbBreakTailPt   = 10.0
+	wbBreakMinBarPt = 40.0
+)
+
+// wbBreakPcts is the break band and the foot below it, as percent of the bar
+// area, or 0 when the bar is too short to be cut.
+func wbBreakPcts(l wbColumnLayout, barPct float64) (gapPct, tailPct float64) {
+	if !l.broken || l.areaPt <= 0 || l.areaPt*barPct/100 < wbBreakMinBarPt {
+		return 0, 0
+	}
+	return wbBreakGapPt / l.areaPt * 100, wbBreakTailPt / l.areaPt * 100
 }
 
 // wbEdgeLine says which gutters of a column carry a bridge line at one bar edge.

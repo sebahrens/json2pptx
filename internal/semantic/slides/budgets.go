@@ -152,7 +152,7 @@ var kindBudgets = map[string][]Budget{
 		{Field: "phases[].name", MaxChars: patterns.PhaseRoadmapNameMax},
 		{Field: "phases[].date_label", MaxChars: patterns.PhaseRoadmapDateLabelMax},
 		{Field: "phases[].description", MaxChars: patterns.PhaseRoadmapDescriptionMax, Note: "together with the phase's items, which render as bullets under it"},
-		{Field: "phases[].milestone", MaxChars: patterns.PhaseRoadmapMilestoneMax},
+		{Field: "phases[].milestone", MaxChars: patterns.PhaseRoadmapMilestoneMax, Note: fmt.Sprintf("readable: about %d with 3 phases, %d with 4, %d with 5, %d with 6", patterns.PhaseRoadmapMilestoneBudget(3), patterns.PhaseRoadmapMilestoneBudget(4), patterns.PhaseRoadmapMilestoneBudget(5), patterns.PhaseRoadmapMilestoneBudget(6))},
 		{Field: "parallel_tracks", MaxItems: patterns.PhaseRoadmapMaxTracks},
 		{Field: "parallel_tracks[]", MaxChars: patterns.PhaseRoadmapTrackMax},
 		{Field: "parallel_label", MaxChars: patterns.PhaseRoadmapLabelMax},

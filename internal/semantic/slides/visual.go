@@ -1008,6 +1008,7 @@ type phaseRoadmapPhase struct {
 	Description string `json:"description,omitempty"`
 	Active      bool   `json:"active,omitempty"`
 	Milestone   string `json:"milestone,omitempty"`
+	MilestoneAt string `json:"milestone_at,omitempty"`
 }
 
 // phaseRoadmapValues mirrors patterns.PhaseRoadmapValues for emission.
@@ -1274,6 +1275,7 @@ func roadmapPhases(body map[string]any) []phaseRoadmapPhase {
 				DateLabel:   firstNonEmpty(strField(t, "date_label"), strField(t, "dates"), strField(t, "date"), strField(t, "period")),
 				Description: phaseItemBullets(firstNonEmpty(strField(t, "description"), strField(t, "detail"), strField(t, "summary")), phaseItems(t)),
 				Milestone:   strField(t, "milestone"),
+				MilestoneAt: strings.ToLower(strField(t, "milestone_at")),
 			}
 			if active, ok := t["active"].(bool); ok {
 				phase.Active = active

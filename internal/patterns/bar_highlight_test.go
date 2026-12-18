@@ -99,7 +99,7 @@ func TestHorizontalBarCallouts_HighlightLabelWeight(t *testing.T) {
 	}
 }
 
-func TestWaterfallBridge_AccentLabelsBold(t *testing.T) {
+func TestWaterfallBridge_ValueLabelsShareOneWeight(t *testing.T) {
 	p, _ := Default().Get("waterfall-bridge")
 	grid := mustExpand(t, p, ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, &WaterfallBridgeValues{
 		Unit: "$",
@@ -119,8 +119,9 @@ func TestWaterfallBridge_AccentLabelsBold(t *testing.T) {
 	if !strings.Contains(out, "−$8.5") {
 		t.Fatalf("decrease label should carry a true minus sign: %s", out)
 	}
-	// The delta labels (accent and its tint) are bold; the totals are not.
-	if n := strings.Count(out, `\"bold\":true`) + strings.Count(out, `"bold":true`); n != 2 {
-		t.Errorf("want exactly two bold value labels (the deltas), got %d", n)
+	// One weight rule: totals and deltas set their value labels alike
+	// (go-slide-creator-zluod).
+	if n := strings.Count(out, `\"bold\":true`) + strings.Count(out, `"bold":true`); n != 0 {
+		t.Errorf("want no bold value labels (one weight for every bar), got %d", n)
 	}
 }
