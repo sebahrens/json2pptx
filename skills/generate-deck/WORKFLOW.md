@@ -15,7 +15,7 @@ applies to both paths.
 2. **Draft the spec.** For more than four slides call `plan_deck` with
    `format: "deckspec"` (response fields: DECKSPEC.md → Plan the narrative;
    `structure` chapters for 8+ slides). Place every `unplaced_facts[]`
-   entry, replace every `__FILL__` (titles, `meta.date`) and fill the
+   entry, sharpen the drafted titles and fill the
    fields from `list_slide_kinds`. Region clauses ("left a line
    chart; upper right a KPI") draft a `regions` slide whose slot lists each
    region's `path`, `role`, `kind` and clause; `unsupported_regions[]` names

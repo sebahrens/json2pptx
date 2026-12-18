@@ -523,6 +523,12 @@ func fitToBudget(ordered []deckSpecSlotDef, priority map[string]int, n int) []de
 			continue
 		}
 		items[i] = ranked{d, priority[d.slot]*10 + seen[d.slot]*25}
+		if d.slot == "answer" && n >= execSummaryDeckSize {
+			// From the deck size that validate asks an executive summary of,
+			// it is kept before any named slide; the close still goes first
+			// (go-slide-creator-k6g7p).
+			items[i].rank = 11
+		}
 		seen[d.slot]++
 	}
 	for len(items) > n && len(items) > 0 {
@@ -895,6 +901,19 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 	addCoverFacts(d.slots, topic, d.sources, memo)
 	meta := draftMeta(title, p.TemplateName, audience, d.sources, len(d.secs) > 0)
 
+	// A memo or an outline draft with no executive summary gets the slot
+	// (go-slide-creator-k6g7p).
+	var extraNotes []string
+	if memo != nil || outline != nil {
+		back := 0
+		if len(outlineBackMatter) > 0 {
+			back = 1 + len(outlineBackMatter)
+		}
+		if note := ensureExecutiveSummary(&d, budget, back, outline != nil); note != "" {
+			extraNotes = append(extraNotes, note)
+		}
+	}
+
 	slideFor := draftSlideFunc(req, title)
 
 	rendered := len(d.ordered)
@@ -920,6 +939,7 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 	}
 
 	annotateRegionSlots(&d, req, backMatter, outline == nil)
+	fillDraftPlaceholders(&draft, d.slots, p.Brief, fullTopic(topicBrief), audience)
 
 	account.Planned = rendered
 	accountDeckSpec(&account, d.ordered, draft, len(backMatter) > 0)
@@ -933,7 +953,7 @@ func BuildDeckSpecPlan(p Params) *DeckSpecPlan {
 		Slots:         d.slots,
 		UnplacedFacts: d.unplaced,
 		Budget:        account,
-		BudgetNote:    account.note(deckSpecBudgetNotes(account, outline, chapters, len(d.unplaced))...),
+		BudgetNote:    account.note(append(deckSpecBudgetNotes(account, outline, chapters, len(d.unplaced)), extraNotes...)...),
 	}
 	if req != nil {
 		plan.UnsupportedRegions = req.unsupported
