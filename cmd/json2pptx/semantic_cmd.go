@@ -1033,9 +1033,9 @@ func buildSemanticRenderSuccess(input *PresentationInput, cr *semantic.CompileRe
 
 	// The deck's waivers turn the storyline findings it names into advisories:
 	// they stay in the list, and neither the score nor the gate counts them
-	// (go-slide-creator-oh3qr).
+	// (go-slide-creator-oh3qr); an advice finding it names leaves the list.
 	policy := newFindingPolicy(ir)
-	policy.applyWaivers(diags)
+	diags = policy.applyWaivers(diags)
 	// A finding the author holds no lever for is not charged to the author: it
 	// is not listed, so it must not cost points either (go-slide-creator-gpsyz).
 	gateFit := withoutNoLeverFindings(ir, policy.gateFindings(fit))

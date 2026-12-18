@@ -340,7 +340,9 @@ func sparsePlaceholderFinding(si, ci int, placeholderID string, nParas int, boxE
 				Params: map[string]any{
 					"text_height_pct": math.Round(100 * frac),
 					"threshold_pct":   math.Round(100 * sparsePlaceholderMaxFrac),
-					"hint":            "turn the points into a pattern (card-grid, icon-row, labeled-rows), add evidence or a takeaway, or merge the slide with its neighbour",
+					// A text slide's content zone is its body placeholder.
+					"content_area_pct": math.Round(100 * frac),
+					"hint":             "turn the points into a pattern (card-grid, icon-row, labeled-rows), add evidence or a takeaway, or merge the slide with its neighbour",
 				},
 			},
 		},

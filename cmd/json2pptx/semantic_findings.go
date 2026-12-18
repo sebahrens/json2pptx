@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/diagnostics"
+	"github.com/sebahrens/json2pptx/internal/fitfindings"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/semantic"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
@@ -135,23 +136,36 @@ func (p *findingPolicy) gateFindings(fit []patterns.FitFinding) []patterns.FitFi
 	return out
 }
 
-// applyWaivers turns every waived diagnostic into an advisory and counts it.
-func (p *findingPolicy) applyWaivers(diags []semanticDiagnostic) {
+// applyWaivers applies the deck's waivers and returns the diagnostics that
+// remain. A waived storyline finding stays in the list as an advisory; a
+// waived advice finding (a rhythm note, the template's chrome, a layout
+// suggestion) is acknowledged and silenced: it leaves the list and the waiver
+// entry counts it (go-slide-creator-jbu6e).
+func (p *findingPolicy) applyWaivers(diags []semanticDiagnostic) []semanticDiagnostic {
 	if p == nil {
-		return
+		return diags
 	}
+	kept := make([]semanticDiagnostic, 0, len(diags))
 	for i := range diags {
 		w := p.waiverFor(diags[i].Code)
 		if w == nil {
+			kept = append(kept, diags[i])
 			continue
 		}
-		if semantic.IsAdvisoryWaiver(w.Code) && diagnosticBlocks(diags[i]) {
+		advice := semantic.IsAdvisoryWaiver(w.Code)
+		if advice && diagnosticBlocks(diags[i]) {
+			kept = append(kept, diags[i])
 			continue // an advice waiver never lifts a block
 		}
 		w.Findings++
+		if advice {
+			continue
+		}
 		diags[i].Waived = w.Reason
 		setDiagnosticSeverity(&diags[i], diagnostics.SeverityInfo)
+		kept = append(kept, diags[i])
 	}
+	return kept
 }
 
 // recorded returns the waivers a result reports: every authored waiver, and
@@ -488,15 +502,24 @@ func symptomSlideIndex(d semanticDiagnostic) int {
 func finishFitDiagnostics(sm *semantic.SourceMap, ir *semantic.DeckIR, fit []patterns.FitFinding) []semanticDiagnostic {
 	out := make([]semanticDiagnostic, 0, len(fit))
 	underused := map[int]bool{}
+	// A slide's own SLIDE_UNDERUSED is measured on the slide and outranks an
+	// alias of it, whatever order the collectors ran in.
+	native := map[int]bool{}
+	for _, f := range fit {
+		if _, ok := sparseAsUnderused(ir, f); ok && f.Code == patterns.ErrCodeSlideUnderused {
+			native[slidepath.SlideIndex(f.Path)] = true
+		}
+	}
 	for _, f := range fit {
 		if authorHasNoLever(ir, f) {
 			continue
 		}
+		alias := f.Code != patterns.ErrCodeSlideUnderused
 		f, ok := sparseAsUnderused(ir, f)
 		if ok {
 			// One under-filled slide is one finding (go-slide-creator-5ovie).
 			if idx := slidepath.SlideIndex(f.Path); idx >= 0 {
-				if underused[idx] {
+				if underused[idx] || alias && native[idx] {
 					continue
 				}
 				underused[idx] = true
@@ -536,10 +559,43 @@ func sparseAsUnderused(ir *semantic.DeckIR, f patterns.FitFinding) (patterns.Fit
 		return f, false
 	}
 	if f.Code != patterns.ErrCodeSlideUnderused {
-		f.Code = patterns.ErrCodeSlideUnderused
-		f.Fix = nil
+		f = asUnderusedFinding(f)
 	}
 	return f, true
+}
+
+// aliasReasons are the clauses the alias producers' findings give the one
+// sentence SLIDE_UNDERUSED states.
+var aliasReasons = map[string]string{
+	patterns.ErrCodeSparseFill:        "large filled blocks are mostly empty inside",
+	patterns.ErrCodeSparsePlaceholder: "the text sits at the top of a mostly empty slide",
+	patterns.ErrCodeSparseLayout:      "the slide is mostly empty",
+}
+
+// asUnderusedFinding is an alias finding in SLIDE_UNDERUSED's words: one
+// measure, the share of the layout's content zone the slide's content covers
+// (content_area_pct, held to threshold_pct), whichever producer raised it. The
+// producers' own numbers (text share of a box, box share of the slide, text
+// height in a placeholder, grid area) have other denominators and stay in the
+// raw fit report. A finding whose producer did not state the measure keeps its
+// sentence.
+func asUnderusedFinding(f patterns.FitFinding) patterns.FitFinding {
+	var params map[string]any
+	if f.Fix != nil {
+		params = f.Fix.Params
+	}
+	pct, hasPct := params["content_area_pct"].(float64)
+	threshold, hasThreshold := params["threshold_pct"].(float64)
+	reason := aliasReasons[f.Code]
+	f.Code = patterns.ErrCodeSlideUnderused
+	f.Fix = nil
+	if hasPct && hasThreshold {
+		f.Message = fitfindings.UnderusedCoverageMessage(pct, threshold, reason)
+		f.Fix = &patterns.FixSuggestion{Kind: "add_detail_or_resize", Params: map[string]any{
+			"content_area_pct": pct, "threshold_pct": threshold,
+		}}
+	}
+	return f
 }
 
 // authorHasNoLever reports a finding the DeckSpec author cannot act on: it
@@ -734,7 +790,7 @@ func buildSemanticRunFailure(input *PresentationInput, cr *semantic.CompileResul
 	input = authoredView(input)
 
 	policy := newFindingPolicy(ir)
-	policy.applyWaivers(res.Diagnostics)
+	res.Diagnostics = policy.applyWaivers(res.Diagnostics)
 	res.Waivers = policy.recorded()
 	deckSpecWording(res.Diagnostics, input, ir)
 	res.Diagnostics = groupRootCauses(res.Diagnostics)
