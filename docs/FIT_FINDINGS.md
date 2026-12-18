@@ -780,7 +780,7 @@ A text content block repeats a text the slide's layout already prints (go-slide-
 A sentence on a narrow title rail breaks into many short lines. A short
 stack can be intentional. For a longer headline, compare a wider native
 title layout using the same wording and inspect the rendered body and
-source again. If you pinned a layout, review that choice explicitly.
+source again. On a slide whose rail layout you pinned the engine will not move it: the finding is then a `warning` and its message and `fix.params.suggested_layout_id` name the wider layout that holds the headline in two lines (the repair adds it as `layout`). On an unpinned slide the engine moves the headline itself. `list_slide_kinds` states a rail template's two-line budget on its top-title layouts (a longer headline moves off the rail), not the rail's stacked-line capacity.
 The slide loses 15 points. This advisory stays outside the problem-slide share.
 
 ### `SUBTITLE_WRAPS`

@@ -7,8 +7,7 @@
 Each finding has `code`, `severity`, `blocking` (true exactly when severity
 is `error`), `path` — a 0-based JSON Pointer into your spec, the
 string a patch takes — `missing_path` when the field is absent
-(`path` is then the parent) and `slide_number` (1-based; "slide N" in any
-message is that number, "slide index N" 0-based).
+(`path` is then the parent) and `slide_number` (1-based; "slide N" in a message is that number, "slide index N" 0-based).
 
 - **One entry per cause.** `occurrences` + `paths` stand for several
   findings: fix every pointer; `evidence.measured` / `allowed` / `text` and a
@@ -39,14 +38,14 @@ message is that number, "slide index N" 0-based).
   `evidence.counted[] {code, path}` name advisories to clear.
 - `TITLE_OVERFLOW` never blocks: long titles wrap and share one size
   (floor 20pt): info (autofixed), a `shorten_title` warning only below it.
+  `TITLE_FRAGMENTED` on a pinned rail: a warning naming the wider `suggested_layout_id`.
 - Composition faults cost 25 points on their slide and count toward
   `max_problem_slides_pct` (decks under 12 slides need 5 problem slides to fail it); an approved `submit_visual_review` clears judgement blockers (TYPE_HIERARCHY_FLAT, TITLE_*, SPARSE_*, DECK_MONOTONY).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.
   `LAYOUT_GEOMETRY_UNSUITABLE` (explicit `layout_id`, tiny area): `swap_layout` `blank-title`.
-  `CONTENT_OVER_CHROME`: content crosses footer/logo/art; `set_max_height_pct`.
+  `CONTENT_OVER_CHROME`: content crosses footer/logo/art: `set_max_height_pct`.
   `TEXT_WRAPS_NARROW`: 5+ lines of ≤3 words: cut to `max_words` or ≤`max_boxes` per row.
-  `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt` the file's,
-  `rendered_pt` a renderer's): shorten the longest or use fewer.
+  `SIBLING_SIZE_MISMATCH`: peer labels at two sizes (`cells[].written_pt`, `rendered_pt`): shorten the longest or use fewer.
   `EXHIBIT_FLOATING` / `EXHIBIT_TEXT_SMALL`: exhibit between empty bands / text far under its room: fill or merge.
 
 ## Raw-deck findings
@@ -90,21 +89,18 @@ words, stock label, no verb/number, or `topic_label`: a ≤4-word label over a
 `takeaway`; `fix.params.reason`) is advice
 (`max_topic_title_pct`, default 0, scores it); `NO_EXECUTIVE_SUMMARY` (6+ slides) and
 `CLOSING_WITHOUT_NEXT_STEPS` ("Thank you" closer, no ask) → require_storyline.
-`SLIDE_TEXT_DENSE` (>6 bullets, >80 words), 80-word `BODY_TOO_LONG` cost score, never block.
+`SLIDE_TEXT_DENSE` (>6 bullets, >80 words) and 80-word `BODY_TOO_LONG` cost score, never block.
 
 On raw decks, `propose_repairs` turns findings into executable `directives`
-and `advisory[]`. The
-vocabularies are
-`get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` (params in
+and `advisory[]`. The vocabularies are `get_capabilities(sections:["vocabularies"])` `repair_fix_kinds` (params in
 `repair_fix_kind_params`) and `advisory_fix_kinds`. `repair_slide` applies
 one slide's executable directives. A
 `fix.kind` needing human judgment makes
 `repair_slide` return `advisory_fix_kind` with alternatives.
 
-Text-reduction fixes refuse with `semantic_review_required` if they would
-erase a number, unit, negation, or qualifier. A fix aimed at the wrong
-structure returns `wrong_kind_for_target` and a `next_tool_call` with a
-suitable kind/path. A finding on a pattern or `compose` cell is at the value
+Text-reduction fixes refuse (`semantic_review_required`) if they would
+erase a number, unit, negation or qualifier. A fix aimed at the wrong
+structure returns `wrong_kind_for_target` and a `next_tool_call` with the right kind/path. A finding on a pattern or `compose` cell is at the value
 behind it (`…/pattern/values/2/small`); `repair_slide` takes it as
 `cell_path`. A split must leave **both** halves valid.
 
@@ -116,8 +112,7 @@ diagram that cannot render is `diagram_render_failed`.
 
 A generation refusal for unreadable or lost text (`TEXT_BELOW_READABLE_MIN`
 et al.) names the slide (1-based), its pattern or diagram and the authored
-path; `validate_input` with the target template reports the same refusal as
-an error first. CLI `--partial` skips the refused slide and reports
+path; `validate_input` with the target template reports it as an error first. CLI `--partial` skips the refused slide and reports
 `CONTENT_DROPPED` with `fix.params.cause` and `refused_path`.
 
 `CONTENT_DROPPED` is `action:"refuse"` (an error at `/slides/N/content/M`
@@ -126,8 +121,7 @@ that `validate_input` reports and generation refuses on) only for
 one placeholder); `fix.params.options` lists the remedies (`split_slide`,
 `choose_layout`, `retarget_placeholder`, `merge_blocks`). `box_too_narrow`
 (a chip narrower than a word): the block moves to a box that holds it
-(`placeholder_remapped`), else a blocking warning. `no_picture_slot`: no
-picture layout (non-blocking; try `image_hero`). Words break only after
+(`placeholder_remapped`), else a blocking warning. `no_picture_slot`: no picture layout (non-blocking; try `image_hero`). Words break only after
 `-` or `/`; one too wide at the floor is `placeholder_overflow`. Charts and
 diagrams share the native 12pt (`present`) floor at their placed size: a
 crowded diagram shows `diagram.text_overlap` instead of shrinking, and text

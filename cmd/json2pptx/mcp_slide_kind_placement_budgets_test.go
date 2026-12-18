@@ -42,8 +42,11 @@ func TestStudioRailKindBudgetsAgreeWithNamedAndPrivateDecks(t *testing.T) {
 				!strings.Contains(horizontal.Note, "ordinary wording") || strings.Contains(horizontal.Note, "rail") {
 				t.Errorf("expected horizontal bound title guidance, got %+v", horizontal)
 			}
-			if rail.MaxLines <= 2 || rail.MaxCharsPerLine >= horizontal.MaxCharsPerLine || !strings.Contains(rail.Note, "side rail") {
-				t.Errorf("expected stacked rail title guidance, got %+v", rail)
+			// A kind drawn on the rail layout states the two-line budget of the
+			// template's top-title layouts: a longer headline moves off the rail
+			// (go-slide-creator-f6sxh), not 16 stacked lines of 8 characters.
+			if rail.MaxLines != 2 || rail.MaxCharsPerLine < 30 || !strings.Contains(rail.Note, "off the side rail") {
+				t.Errorf("expected the top-title budget with the rail note, got %+v", rail)
 			}
 			for _, b := range []slideKindBudget{horizontal, rail} {
 				if b.MaxCharsPerLine*b.MaxLines < b.MaxChars || b.MaxCharsPerLine*b.MaxLines >= b.MaxChars+b.MaxLines {
