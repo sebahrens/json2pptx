@@ -7,7 +7,7 @@ Select `fields:["brief"]` for signatures and budgets, `item_schema` for aliases,
 ## Plan the narrative
 
 Start with [QUALITY.md](QUALITY.md). Call `plan_deck` with `format:"deckspec"`.
-Replace `__FILL__` titles in `deck_spec`. Check `meta.date` and use each
+Sharpen the drafted titles. Check `meta.date` and use each
 `slots[]` path, guidance and facts. Review `unplaced_facts` and `constraints[]`.
 Named kinds and slide lists follow brief order. A `##` memo splits by section.
 "Ask:" closes the deck. See `budget_note` for allocation. Under 12 slides,
@@ -43,7 +43,7 @@ A `section` with `show_chapters: true` highlights the current chapter. `variant:
 the tracker are on by default. A footer line wider than its slot drops
 `project_code`, then the date, before an ellipsis: `CHROME_TRUNCATED`. No footer placeholders: the date gets its own box.
 `meta.viewing_mode`, `meta.accent_strategy` set reading scale, accent
-rhythm (enums); `meta.language` (BCP 47); `meta.navigator: false` drops the framework strip; `meta.chart_output: native`: chart_insight bar/line/pie editable. `meta.allow_placeholder_text`: lorem ok. Every kind can
+rhythm (enums); `meta.language` (BCP 47); `meta.navigator: false` drops the framework strip; `meta.chart_output: native`: chart_insight and regions bar/line/pie editable. `meta.allow_placeholder_text`: lorem ok. Every kind can
 carry `notes` and `source` (10pt source line beside
 a pattern's attribution; `meta.source` defaults it,
 `source: ""` opts out; missing → `DATA_WITHOUT_SOURCE` at `slides[N].source`).

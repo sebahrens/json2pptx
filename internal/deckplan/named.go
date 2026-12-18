@@ -360,7 +360,15 @@ var namedChapter = map[string]string{
 // numericItems counts the items that carry a quantity.
 func numericItems(items []string) int {
 	n := 0
+	enumerated := itemsAreEnumerated(items)
 	for _, it := range items {
+		if enumerated {
+			// "1 adopt …", "2 confirm …": the ordinal is the list's own count,
+			// not a quantity (go-slide-creator-k6g7p).
+			if m := factEnumerator.FindStringSubmatch(it); m != nil {
+				it = m[3]
+			}
+		}
 		if factQuantity.MatchString(it) {
 			n++
 		}

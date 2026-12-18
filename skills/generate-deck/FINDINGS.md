@@ -39,6 +39,7 @@ message is that number, "slide index N" 0-based).
   `evidence.counted[] {code, path}` name advisories to clear.
 - `TITLE_OVERFLOW` never blocks: long titles wrap and share one size
   (floor 20pt): info (autofixed), a `shorten_title` warning only below it.
+- `SLIDE_CONTINUED` (warning): split onto `(cont.)` pages; apply its remedy.
 - Composition faults cost 25 points on their slide and count toward
   `max_problem_slides_pct` (decks under 12 slides need 5 problem slides to fail it); an approved `submit_visual_review` clears judgement blockers (TYPE_HIERARCHY_FLAT, TITLE_*, SPARSE_*, DECK_MONOTONY).
   `VERTICAL_IMBALANCE` / `HORIZONTAL_IMBALANCE`: PATTERNS.md → Placement.

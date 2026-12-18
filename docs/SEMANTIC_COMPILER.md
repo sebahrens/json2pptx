@@ -326,7 +326,7 @@ What remains is compiled and rendered into the scratch directory, and its
 findings are reported at the authored paths. `warnings[]` says what was done:
 `misspelled keys read as their did_you_mean (takeway → takeaway at
 /slides/2)` and `checks_not_run: /slides/4 did not compile: their fit and the
-deck-wide checks (rhythm, executive summary, quality gate) wait for those
+deck-wide checks (rhythm, quality gate) wait for those
 errors`. The deck-wide checks are skipped only when
 a slide was left out. A refused `render_deck_spec` / `semantic render` reports
 the same set.

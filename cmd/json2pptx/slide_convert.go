@@ -457,7 +457,13 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 				ViewingMode:        diagCtx.ViewingMode,
 				SlideNum:           i + 1,
 				SeriesSlots:        diagCtx.SeriesSlots,
-				NativeChart:        diagCtx.ChartOutput == generator.ChartOutputNative && slide.Pattern != nil && slide.Pattern.Name == "chart-insights-split",
+				// chart_output native reaches the charts of a pattern that
+				// hosts one (chart-insights-split) and of a slide that is a
+				// plain grid, which is what a regions slide compiles to; a
+				// chart in any other pattern keeps its picture
+				// (go-slide-creator-rcoe1).
+				NativeChart:        diagCtx.ChartOutput == generator.ChartOutputNative && (slide.Pattern == nil || slide.Pattern.Name == "chart-insights-split"),
+				NativeChartPattern: slide.Pattern != nil,
 			}
 		}
 		gridResult, err := resolveShapeGrid(slide.ShapeGrid, alloc, overrideBounds, contentZone, slideWidth, slideHeight, slideDiagCtx)

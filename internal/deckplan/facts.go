@@ -3,6 +3,7 @@ package deckplan
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -768,7 +769,44 @@ func extractBriefFacts(brief string) []briefFact {
 			}
 		}
 	}
-	return out
+	return stripEnumerators(out)
+}
+
+// factEnumerator matches a list ordinal written without punctuation at the
+// head of a fact, optionally after a label: "1 adopt the process",
+// "Asks of the forum: 2 confirm the owner".
+var factEnumerator = regexp.MustCompile(`^((?:[^:\d]{1,60}:\s*)?)(\d{1,2})\s+(\p{L}.*)$`)
+
+// stripEnumerators removes the ordinals of a numbered list ("Asks: 1 adopt …;
+// 2 confirm …; 3 retire …") from consecutive facts and classifies each fact
+// again without them. The ordinal is the list's own count, not a figure of
+// the brief: left in, it made "1", "2", "3" the values of a KPI slide
+// (go-slide-creator-k6g7p). A single stray "1 adopt" is not a run and is left
+// as written.
+func stripEnumerators(facts []briefFact) []briefFact {
+	numberAt := func(i int) int {
+		if i < 0 || i >= len(facts) {
+			return 0
+		}
+		if m := factEnumerator.FindStringSubmatch(facts[i].text); m != nil {
+			n, _ := strconv.Atoi(m[2])
+			return n
+		}
+		return 0
+	}
+	for i := 0; i < len(facts); i++ {
+		if numberAt(i) != 1 || numberAt(i+1) != 2 {
+			continue
+		}
+		for j, want := i, 1; numberAt(j) == want; j, want = j+1, want+1 {
+			m := factEnumerator.FindStringSubmatch(facts[j].text)
+			text := m[1] + m[3]
+			nf := classifyFact(text, factQuantity.MatchString(text))
+			nf.group, nf.header, nf.quote, nf.plain = facts[j].group, facts[j].header, facts[j].quote, facts[j].plain
+			facts[j] = nf
+		}
+	}
+	return facts
 }
 
 // splitLongClauses splits a clause longer than maxFactLen at its joining
@@ -1101,4 +1139,22 @@ func placePercentSplitFacts(slides []Slide, facts []briefFact, group []string) m
 		break
 	}
 	return placed
+}
+
+// itemsAreEnumerated reports a list whose items open with the ordinals 1, 2,
+// (3 …) in order: a numbered list, not a set of figures.
+func itemsAreEnumerated(items []string) bool {
+	if len(items) < 2 {
+		return false
+	}
+	for i, it := range items {
+		m := factEnumerator.FindStringSubmatch(it)
+		if m == nil {
+			return false
+		}
+		if n, _ := strconv.Atoi(m[2]); n != i+1 {
+			return false
+		}
+	}
+	return true
 }

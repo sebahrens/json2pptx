@@ -70,6 +70,10 @@ var deterministicGates = struct {
 type deterministicGateEntry struct {
 	reasons     []string
 	chartSlides []int
+	// chartNative records that the deck already set meta.chart_output native:
+	// its pictures are charts the native writer cannot draw, so telling the
+	// author to set it is no advice (go-slide-creator-rcoe1).
+	chartNative bool
 	expiresAt   time.Time
 }
 
@@ -85,6 +89,10 @@ func storeDeterministicGate(sha string, reasons []string) {
 }
 
 func storeRenderGate(sha string, reasons []string, chartSlides []int) {
+	storeRenderGateFor(sha, reasons, chartSlides, false)
+}
+
+func storeRenderGateFor(sha string, reasons []string, chartSlides []int, chartNative bool) {
 	if sha == "" {
 		return
 	}
@@ -112,7 +120,7 @@ func storeRenderGate(sha string, reasons []string, chartSlides []int) {
 			delete(g.entries, victim)
 		}
 	}
-	g.entries[sha] = deterministicGateEntry{reasons: slices.Clone(reasons), chartSlides: slices.Clone(chartSlides), expiresAt: now.Add(deterministicGateTTL)}
+	g.entries[sha] = deterministicGateEntry{reasons: slices.Clone(reasons), chartSlides: slices.Clone(chartSlides), chartNative: chartNative, expiresAt: now.Add(deterministicGateTTL)}
 }
 
 // lookupDeterministicGate returns the recorded deterministic blocking reasons
@@ -444,6 +452,11 @@ func applyDeterministicGate(out *submitVisualReviewOutput, artifactSHA string) {
 			Code:         "chart_data_not_editable",
 			Message:      "Tell the recipient these charts lack PowerPoint Edit Data. If editable data is required, use meta.chart_output:native with supported chart options, keep unsupported plan annotations in slide text, and review the new deck.",
 			SlideIndices: gate.chartSlides,
+		}
+		if gate.chartNative {
+			// The setting is already on: the charts stayed pictures for an
+			// option or a type the native writer cannot draw.
+			out.DeliveryAdvice.Message = "Tell the recipient these charts lack PowerPoint Edit Data. meta.chart_output is already native, so each stays a picture for an option or type the native writer cannot draw (chart_native_fallback names it per chart; native covers bar, grouped bar, line and pie without a highlight, style colours or axis extras). Drop that option to get an editable chart, or disclose the picture."
 		}
 	}
 	gateReasons := gate.reasons

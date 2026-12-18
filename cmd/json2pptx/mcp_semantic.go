@@ -621,6 +621,10 @@ func (mc *mcpConfig) evaluateDeckSpec(ctx context.Context, request mcp.CallToolR
 	eval.Waivers = run.Result.Waivers
 	eval.Layouts = run.Result.Layouts
 	eval.RunFailed = !run.Result.OK
+	// validate says what render says: the run's own notices (a slide that
+	// continues on a "(cont.)" page, grid warnings) are not dropped
+	// (go-slide-creator-hcwrh).
+	eval.Warnings = append(eval.Warnings, run.Result.Warnings...)
 	if spec.Meta.Template == "" && choice.Source != "deck_id" {
 		eval.Warnings = append(eval.Warnings, unpinnedTemplateWarning(eval.Template, choice.Source))
 	}
@@ -1281,6 +1285,7 @@ func (mc *mcpConfig) handleRenderDeckSpec(ctx context.Context, request mcp.CallT
 		Start:             startTime,
 		Stage:             true,
 	})
+	run.ChartNative = input != nil && input.ChartOutput == "native"
 	defer run.Staged.discard()
 	if err := cmp.Or(ctx.Err(), run.StageError); err != nil {
 		return api.MCPSimpleError(diagnostics.CodeGenerationFailed, err.Error()), nil
@@ -2219,7 +2224,7 @@ func (mc *mcpConfig) commitSpecRender(ctx context.Context, res *renderDeckSpecRe
 				chartSlides = append(chartSlides, exhibit.SlideIndex)
 			}
 		}
-		storeRenderGate(res.ContentHash, res.DeterministicBlockingReasons, chartSlides)
+		storeRenderGateFor(res.ContentHash, res.DeterministicBlockingReasons, chartSlides, run.ChartNative)
 		mc.validatedRuns.put(run.CacheEntry)
 		if run.TemplateSnapshot != nil {
 			mc.templateSnapshots.keep(run.TemplateHash, run.TemplateSnapshot)

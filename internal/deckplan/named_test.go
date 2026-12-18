@@ -285,8 +285,11 @@ func TestDeckSpecTitleIsNeverAnEllipsisedFragment(t *testing.T) {
 	if got, _ := p.DeckSpec.Meta["title"].(string); strings.Contains(got, "...") || strings.Contains(got, "…") {
 		t.Errorf("meta.title = %q is a truncated fragment", got)
 	}
-	if got := p.DeckSpec.Meta["title"]; got != "__FILL__" {
-		t.Errorf("meta.title = %v, want __FILL__ for a topic too long to be a title", got)
+	// A topic too long to be a title is cut at a word boundary, in the brief's
+	// own words, never left as a placeholder (go-slide-creator-k6g7p).
+	got, _ := p.DeckSpec.Meta["title"].(string)
+	if got == "" || got == "__FILL__" || len([]rune(got)) > 80 || !strings.HasPrefix(long, got) || strings.HasSuffix(got, " of") {
+		t.Errorf("meta.title = %q, want a whole-word opening of the brief within 80 characters", got)
 	}
 	short := BuildDeckSpecPlan(Params{Brief: "Board update on SMB churn. Churn rose to 4.2%.", SlideBudget: 6})
 	if got := short.DeckSpec.Meta["title"]; got != "Board update on SMB churn" {

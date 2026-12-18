@@ -64,6 +64,9 @@ var CompositionFaultWeight = map[string]int{
 	patterns.ErrCodeTextWrapsNarrow:     25,
 	patterns.ErrCodeSiblingSizeMismatch: 25,
 	patterns.ErrCodeContentOverChrome:   25,
+	// A slide that did not fit its frame and spilled onto a (cont.) page is a
+	// visible fault the author can fix (go-slide-creator-hcwrh).
+	patterns.ErrCodeSlideContinued: 25,
 	// Content on the footer band is a visible fault the author can fix in the
 	// spec (another layout, fewer items); it scored 100 on four Fable-test
 	// decks (go-slide-creator-rvdsy).
@@ -429,8 +432,8 @@ func DefaultQualityGateCriteria() QualityGateCriteria {
 
 // gateCounts is the per-criterion tally of the findings a quality gate weighs.
 type gateCounts struct {
-	p0, p1, substantiveReviews, takeawayMissing, accentOverload, topicTitles int
-	storyline                                                                map[string]int
+	p0, p1, substantiveReviews, takeawayMissing, accentOverload, topicTitles, continued int
+	storyline                                                                           map[string]int
 }
 
 // countGateFindings tallies findings once per occurrence for EvaluateQualityGate.
@@ -453,6 +456,8 @@ func countGateFindings(findings []patterns.FitFinding) gateCounts {
 			c.takeawayMissing++
 		case patterns.ErrCodeAccentOverload:
 			c.accentOverload++
+		case patterns.ErrCodeSlideContinued:
+			c.continued++
 		case patterns.ErrCodeTitleNotAction:
 			c.topicTitles++
 		case patterns.ErrCodeNoExecutiveSummary, patterns.ErrCodeClosingWithoutNextSteps:
@@ -512,6 +517,11 @@ func EvaluateQualityGate(ds *DeckScore, findings []patterns.FitFinding, criteria
 	}
 	if reason := compositionGateReason(ds, criteria); reason != "" {
 		gate.Reasons = append(gate.Reasons, reason)
+	}
+	// A slide split onto a (cont.) page is not a clean deck whatever the
+	// average says (go-slide-creator-hcwrh); the gate is advisory.
+	if c.continued > 0 {
+		gate.Reasons = append(gate.Reasons, fmt.Sprintf("%d slide(s) did not fit one frame and continue on (cont.) pages (%s)", c.continued, patterns.ErrCodeSlideContinued))
 	}
 
 	// The share criterion needs a minimum absolute count: on a four-slide deck

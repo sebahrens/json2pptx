@@ -72,6 +72,10 @@ type GridDiagramContext struct {
 	ChartOutput string
 	// NativeChart allows the chart-insights split to use editable chart parts.
 	NativeChart bool
+	// NativeChartPattern says the slide's chart is a pattern value, so a
+	// finding about it addresses pattern/values/chart; otherwise it addresses
+	// the grid cell that holds the chart.
+	NativeChartPattern bool
 }
 
 // forLayout is the context for a slide on layoutID: when that layout's master
@@ -1009,6 +1013,9 @@ func generateDiagramCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocat
 		return [][]byte{[]byte(d.XML)}, d.Icons, d.Warnings, d.Findings, nil
 	}
 	path := slidepath.SlideField(slideIdx, "pattern/values/chart")
+	if diagCtx != nil && !diagCtx.NativeChartPattern {
+		path = slidepath.GridCellField(slideIdx, cell.RowIdx, cell.ColIdx, "diagram")
+	}
 	var chart *types.DiagramSpec
 	if diagCtx != nil && diagCtx.NativeChart && types.IsChartDiagramType(cell.DiagramSpec.Type) {
 		chart = cell.DiagramSpec
