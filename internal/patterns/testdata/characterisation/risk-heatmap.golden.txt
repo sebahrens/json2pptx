@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid 4147646383031dc9 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid 4147646383031dc9 warnings=[]
+exemplar	validate=ok expand=grid e6a24c5fb7a105f4 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid e6a24c5fb7a105f4 warnings=[]
 zero-values	validate=VE {"pattern":"risk-heatmap","path":"items","code":"min_items","message":"risk-heatmap: items must contain at least 1 items, got 0 (hint: each item is {name, likelihood, impact})","fix":{"kind":"add_items","params":{"min_items":1,"path":"items"}}} src="" authored=false
 values-nil/validate	ERR risk-heatmap: values must be *RiskHeatmapValues, got <nil>
 values-nil/expand	expand-err ERR risk-heatmap: values must be *RiskHeatmapValues, got <nil>
@@ -16,17 +16,17 @@ overrides-string/expand	expand-err ERR risk-heatmap: overrides must be *RiskHeat
 overrides-struct/validate	ok
 overrides-struct/expand	expand-err ERR risk-heatmap: overrides must be *RiskHeatmapOverrides, got *patterns.odd
 overrides-typed-nil/validate	ok
-overrides-typed-nil/expand	grid 4147646383031dc9 warnings=[]
+overrides-typed-nil/expand	grid e6a24c5fb7a105f4 warnings=[]
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR risk-heatmap: overrides must be *RiskHeatmapOverrides, got map[string]interface {}
 cell-overrides-string/validate	ok
-cell-overrides-string/expand	grid 4147646383031dc9 warnings=[]
+cell-overrides-string/expand	grid e6a24c5fb7a105f4 warnings=[]
 cell-overrides-struct/validate	ok
-cell-overrides-struct/expand	grid 4147646383031dc9 warnings=[]
+cell-overrides-struct/expand	grid e6a24c5fb7a105f4 warnings=[]
 cell-overrides-far-index/validate	ok
-cell-overrides-far-index/expand	grid 4147646383031dc9 warnings=[]
+cell-overrides-far-index/expand	grid e6a24c5fb7a105f4 warnings=[]
 cell-overrides-neg-index/validate	ok
-cell-overrides-neg-index/expand	grid 4147646383031dc9 warnings=[]
+cell-overrides-neg-index/expand	grid e6a24c5fb7a105f4 warnings=[]
 values.items/delete	validate=VE {"pattern":"risk-heatmap","path":"items","code":"min_items","message":"risk-heatmap: items must contain at least 1 items, got 0 (hint: each item is {name, likelihood, impact})","fix":{"kind":"add_items","params":{"min_items":1,"path":"items"}}} src="" authored=false
 values.items/null	validate=VE {"pattern":"risk-heatmap","path":"items","code":"min_items","message":"risk-heatmap: items must contain at least 1 items, got 0 (hint: each item is {name, likelihood, impact})","fix":{"kind":"add_items","params":{"min_items":1,"path":"items"}}} src="" authored=false
 values.items/empty-string	decode: json: cannot unmarshal string into Go struct field RiskHeatmapValues.items of type []patterns.RiskHeatmapItem
@@ -41,15 +41,15 @@ values.items/bool	decode: json: cannot unmarshal bool into Go struct field RiskH
 values.items/empty-array	validate=VE {"pattern":"risk-heatmap","path":"items","code":"min_items","message":"risk-heatmap: items must contain at least 1 items, got 0 (hint: each item is {name, likelihood, impact})","fix":{"kind":"add_items","params":{"min_items":1,"path":"items"}}} src="" authored=false
 values.items/empty-object	decode: json: cannot unmarshal object into Go struct field RiskHeatmapValues.items of type []patterns.RiskHeatmapItem
 values.items/bogus-enum	decode: json: cannot unmarshal string into Go struct field RiskHeatmapValues.items of type []patterns.RiskHeatmapItem
-values.items/repeat-1	validate=ok expand=grid c9627e008e776fee warnings=[]
-values.items/repeat-2	validate=ok expand=grid f426dec58a33420d warnings=[]
-values.items/repeat-3	validate=ok expand=grid 7268ed86920727da warnings=[]
-values.items/repeat-5	validate=ok expand=grid af9544112309cdbc warnings=[]
-values.items/repeat-7	validate=ok expand=grid e916d184a6ba9ea6 warnings=[]
-values.items/repeat-9	validate=ok expand=grid 41d0bdfbe941802d warnings=[]
-values.items/repeat-13	validate=ok expand=grid 316f13691005a1ca warnings=[]
+values.items/repeat-1	validate=ok expand=grid 0a18f802c0ea1cc9 warnings=[]
+values.items/repeat-2	validate=ok expand=grid 1614fa34dd3ee206 warnings=[]
+values.items/repeat-3	validate=ok expand=grid 28e5421967878586 warnings=[]
+values.items/repeat-5	validate=ok expand=grid d85fc05af0183d9c warnings=[]
+values.items/repeat-7	validate=ok expand=grid 4a3b65a7bd5fcdeb warnings=[]
+values.items/repeat-9	validate=ok expand=grid 2775183c35885a47 warnings=[]
+values.items/repeat-13	validate=ok expand=grid 6e153768d8921cd8 warnings=[]
 values.items/repeat-25	validate=VE {"pattern":"risk-heatmap","path":"items","code":"max_items","message":"risk-heatmap: items must contain at most 20 items, got 25 (hint: keep the top risks on the map and the full register in a table)","fix":{"kind":"reduce_items","params":{"max_items":20,"path":"items"}}} src="" authored=false
-values.items[0]/delete	validate=ok expand=grid 9bd3cc620dac6069 warnings=[]
+values.items[0]/delete	validate=ok expand=grid d89c801e1f0b14af warnings=[]
 values.items[0]/null	validate=VE {"pattern":"risk-heatmap","path":"items[0].name","code":"required","message":"risk-heatmap: items[0].name is required","fix":{"kind":"provide_value","params":{"path":"items[0].name"}}} src="" authored=false || VE {"pattern":"risk-heatmap","path":"items[0].likelihood","code":"invalid_enum","message":"risk-heatmap: items[0].likelihood must be a number 1-3 (1 = lowest) or one of low, medium, high; got \"\"","fix":{"kind":"use_one_of","params":{"allowed":["low","medium","high"],"path":"items[0].likelihood"}}} src="" authored=false || VE {"pattern":"risk-heatmap","path":"items[0].impact","code":"invalid_enum","message":"risk-heatmap: items[0].impact must be a number 1-3 (1 = lowest) or one of low, medium, high; got \"\"","fix":{"kind":"use_one_of","params":{"allowed":["low","medium","high"],"path":"items[0].impact"}}} src="" authored=false
 values.items[0]/empty-string	decode: json: cannot unmarshal string into Go struct field RiskHeatmapValues.items of type patterns.RiskHeatmapItem
 values.items[0]/blank-string	decode: json: cannot unmarshal string into Go struct field RiskHeatmapValues.items of type patterns.RiskHeatmapItem
@@ -105,7 +105,7 @@ values.items[0].name/bool	decode: json: cannot unmarshal bool into Go struct fie
 values.items[0].name/empty-array	decode: json: cannot unmarshal array into Go struct field RiskHeatmapItem.items.name of type string
 values.items[0].name/empty-object	decode: json: cannot unmarshal object into Go struct field RiskHeatmapItem.items.name of type string
 values.items[0].name/bogus-enum	validate=ok
-values.items[1]/delete	validate=ok expand=grid 5c7ce6713ac5197e warnings=[]
+values.items[1]/delete	validate=ok expand=grid 7debb5f329d93455 warnings=[]
 values.items[1]/null	validate=VE {"pattern":"risk-heatmap","path":"items[1].name","code":"required","message":"risk-heatmap: items[1].name is required","fix":{"kind":"provide_value","params":{"path":"items[1].name"}}} src="" authored=false || VE {"pattern":"risk-heatmap","path":"items[1].likelihood","code":"invalid_enum","message":"risk-heatmap: items[1].likelihood must be a number 1-3 (1 = lowest) or one of low, medium, high; got \"\"","fix":{"kind":"use_one_of","params":{"allowed":["low","medium","high"],"path":"items[1].likelihood"}}} src="" authored=false || VE {"pattern":"risk-heatmap","path":"items[1].impact","code":"invalid_enum","message":"risk-heatmap: items[1].impact must be a number 1-3 (1 = lowest) or one of low, medium, high; got \"\"","fix":{"kind":"use_one_of","params":{"allowed":["low","medium","high"],"path":"items[1].impact"}}} src="" authored=false
 values.items[1]/empty-string	decode: json: cannot unmarshal string into Go struct field RiskHeatmapValues.items of type patterns.RiskHeatmapItem
 values.items[1]/blank-string	decode: json: cannot unmarshal string into Go struct field RiskHeatmapValues.items of type patterns.RiskHeatmapItem
@@ -200,9 +200,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field RiskHeatmapOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid 4147646383031dc9 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid 4147646383031dc9 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid 4147646383031dc9 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid e6a24c5fb7a105f4 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid e6a24c5fb7a105f4 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid e6a24c5fb7a105f4 warnings=[]
 overrides.show_legend/bogus	decode: json: cannot unmarshal string into Go struct field RiskHeatmapOverrides.show_legend of type bool
 overrides.show_legend/long-string	decode: json: cannot unmarshal string into Go struct field RiskHeatmapOverrides.show_legend of type bool
 overrides.show_legend/num-neg	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.show_legend of type bool
@@ -231,8 +231,8 @@ overrides-expand.semantic_accent/false	decode: json: cannot unmarshal bool into 
 overrides-expand.semantic_accent/num-one	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/num-two	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.semantic_accent of type string
 overrides-expand.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.semantic_accent of type string
-overrides-expand.show_legend/true	validate=ok expand=grid 4147646383031dc9 warnings=[]
-overrides-expand.show_legend/false	validate=ok expand=grid 492623d7e4eb954e warnings=[]
+overrides-expand.show_legend/true	validate=ok expand=grid e6a24c5fb7a105f4 warnings=[]
+overrides-expand.show_legend/false	validate=ok expand=grid cba4add08c911c72 warnings=[]
 overrides-expand.show_legend/num-one	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.show_legend of type bool
 overrides-expand.show_legend/num-two	decode: json: cannot unmarshal number into Go struct field RiskHeatmapOverrides.show_legend of type bool
 overrides-expand.show_legend/array-3	decode: json: cannot unmarshal array into Go struct field RiskHeatmapOverrides.show_legend of type bool

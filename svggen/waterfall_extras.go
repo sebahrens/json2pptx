@@ -245,8 +245,9 @@ const (
 )
 
 // drawAxisBreak cuts the break band through a total / subtotal bar.
-func (wc *WaterfallChart) drawAxisBreak(rect Rect) {
-	if !wc.axisBroken || rect.H < waterfallBreakMinBarPt {
+func (wc *WaterfallChart) drawAxisBreak(p WaterfallDataPoint, rect Rect) {
+	isTotal := p.Type == WaterfallTypeTotal || p.Type == WaterfallTypeSubtotal
+	if !wc.axisBroken || !isTotal || rect.H < waterfallBreakMinBarPt {
 		return
 	}
 	b := wc.builder

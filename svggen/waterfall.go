@@ -533,9 +533,7 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 			b.Pop()
 		}
 
-		if p.Type == WaterfallTypeTotal || p.Type == WaterfallTypeSubtotal {
-			wc.drawAxisBreak(rect)
-		}
+		wc.drawAxisBreak(p, rect)
 
 		// Draw value label (with density-adaptive thinning)
 		if wc.config.ShowValues {
@@ -546,7 +544,7 @@ func (wc *WaterfallChart) drawBarsAndConnectors(points []WaterfallDataPoint, plo
 			showLabel := importantBars[i] || i == 0 || i == numPoints-1 || valueLabelStep <= 1 || i%valueLabelStep == 0
 
 			if showLabel {
-				wc.drawValueLabel(p, i, x, barTop, barBottom, color, isNarrow, isDense, labelled)
+				wc.drawValueLabel(p, i, x, barTop, barBottom, isNarrow, isDense, labelled)
 			}
 		}
 
@@ -617,7 +615,7 @@ func (wc *WaterfallChart) barSpan(i int, p WaterfallDataPoint, running, baseY fl
 
 // drawValueLabel draws the value label of bar i above (or, for negative
 // values, below) the bar.
-func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop, barBottom float64, color Color, isNarrow, isDense, labelled bool) {
+func (wc *WaterfallChart) drawValueLabel(p WaterfallDataPoint, i int, x, barTop, barBottom float64, isNarrow, isDense, labelled bool) {
 	b := wc.builder
 	style := b.StyleGuide()
 	b.Push()

@@ -73,6 +73,13 @@ type AxisConfig struct {
 	// plot area.
 	RangeExtent float64
 
+	// LineSpan, when > 0, draws a horizontal axis line over [0, LineSpan]
+	// (the plot width) instead of from the first tick to the last. A line
+	// chart's categories sit at band centres, so the span between its first
+	// and last tick is a dark stub inside the plot, read as a flat series
+	// at zero (go-slide-creator-jy4s9).
+	LineSpan float64
+
 	// LabelStep, when > 1, thins labels so only every Nth label is rendered.
 	// The last label and any index in ImportantLabels are always shown.
 	// Tick marks and grid lines are still drawn at every position; only the
@@ -218,6 +225,9 @@ func (a *Axis) drawAxis(positions []float64, labels []string, originX, originY f
 	}
 
 	isHorizontal := a.config.Position == AxisPositionBottom || a.config.Position == AxisPositionTop
+	if isHorizontal && a.config.LineSpan > 0 {
+		axisStart, axisEnd = 0, a.config.LineSpan
+	}
 
 	// Draw axis line
 	if !a.config.HideAxisLine {
