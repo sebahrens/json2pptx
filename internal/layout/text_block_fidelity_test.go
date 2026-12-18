@@ -59,3 +59,27 @@ func TestSelectLayout_PrefersLayoutHostingEveryTextBlock(t *testing.T) {
 		t.Fatalf("fallback got %+v (err %v), want blank-title", got, err)
 	}
 }
+
+// go-slide-creator-kq5rs: a titled slide that carries no body text (only a
+// table of figures, a pattern or nothing yet) was still free to land on a
+// title-less layout, which renders it without its title. A title is a text
+// block of its own.
+func TestSelectLayout_TitledSlideAvoidsTitlelessLayoutWithoutBodyText(t *testing.T) {
+	statement := types.LayoutMetadata{
+		ID: "statement", Name: "Statement", Tags: []string{"statement", "content"},
+		Placeholders: []types.PlaceholderInfo{{ID: "body", Type: types.PlaceholderBody, Bounds: types.BoundingBox{Width: 8229600, Height: 4525963}}},
+		Capacity:     types.CapacityEstimate{MaxBullets: 8, MaxTextLines: 10, TextHeavy: true},
+	}
+	slide := types.SlideDefinition{Type: types.SlideTypeContent, Title: "Where we stand"}
+	if hostsEveryTextBlock(statement, slide) {
+		t.Error("a title-less layout cannot host a slide's title")
+	}
+	if !hostsEveryTextBlock(contentLayout(8), slide) {
+		t.Error("a layout with a title slot hosts the title")
+	}
+	got, err := SelectLayout(SelectionRequest{Slide: slide, Layouts: []types.LayoutMetadata{statement, contentLayout(8)},
+		Context: SelectionContext{Position: 5, TotalSlides: 10, UsedLayouts: map[string]int{"layout-content": 20}}})
+	if err != nil || got.LayoutID != "layout-content" {
+		t.Fatalf("titled slide got %+v (err %v), want layout-content", got, err)
+	}
+}

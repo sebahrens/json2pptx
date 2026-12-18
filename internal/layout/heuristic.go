@@ -1453,12 +1453,15 @@ func hostsEveryTextBlock(layout types.LayoutMetadata, slide types.SlideDefinitio
 	if slide.Title == "" || slide.Type == types.SlideTypeSection {
 		return true
 	}
+	// The title is a block of its own: a layout with no title slot maps it onto
+	// the body slot, or drops it, whatever else the slide carries
+	// (go-slide-creator-kq5rs).
+	if findPlaceholder(layout, types.PlaceholderTitle) == nil {
+		return false
+	}
 	hasText := slide.Content.Body != "" || len(slide.Content.Bullets) > 0 || len(slide.Content.BulletGroups) > 0
 	if !hasText {
 		return true
-	}
-	if findPlaceholder(layout, types.PlaceholderTitle) == nil {
-		return false
 	}
 	for _, ph := range layout.Placeholders {
 		if types.IsDisclosurePlaceholder(ph) {
