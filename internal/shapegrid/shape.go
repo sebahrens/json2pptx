@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
-	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -59,9 +58,9 @@ func EffectiveTextSizePtAt(authoredPt, frame float64) float64 {
 		return authoredPt
 	}
 	if floor := MinTextSizePt * frameOrOne(frame); authoredPt < floor {
-		authoredPt = floor
+		return floor
 	}
-	return tokens.WholePt(authoredPt)
+	return authoredPt
 }
 
 // frameOrOne reads a frame scale, where 0 (unset) means the standard frame.

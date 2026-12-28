@@ -123,7 +123,7 @@ func TestWriteSharedShrink(t *testing.T) {
 	if err != nil || strings.Contains(string(xml), "fontScale") {
 		t.Errorf("shrunk cell XML (err %v) must carry no fontScale: %s", err, xml)
 	}
-	for _, sz := range []string{`sz="3600"`, `sz="1800"`, `sz="1200"`} {
+	for _, sz := range []string{`sz="3600"`, `sz="1800"`, `sz="1260"`} {
 		if !strings.Contains(string(xml), sz) {
 			t.Errorf("shrunk cell XML lacks %s (value 40, suffix 20 and caption 14 at 90%%): %s", sz, xml)
 		}
