@@ -217,7 +217,7 @@ func TestValueChain_Expand_HighlightCustomColor(t *testing.T) {
 	}
 }
 
-func TestValueChain_Expand_DescriptionFillIsBg1(t *testing.T) {
+func TestValueChain_Expand_DescriptionPanels(t *testing.T) {
 	p, _ := Default().Get("value-chain")
 	v := validValueChainValues(4)
 	grid := mustExpand(t, p, ExpandContext{}, v, nil)
@@ -225,8 +225,17 @@ func TestValueChain_Expand_DescriptionFillIsBg1(t *testing.T) {
 		if cell.Shape == nil {
 			t.Fatalf("description cell %d: expected shape", i)
 		}
+		if want := string(tonalPanel(ExpandContext{}, ExpandContext{}.DefaultAccent()).fillJSON()); string(cell.Shape.Fill) != want {
+			t.Errorf("description cell %d: fill %q, want the panel %q", i, string(cell.Shape.Fill), want)
+		}
+	}
+	// A chain with no descriptions draws no panels.
+	for i := range v.Steps {
+		v.Steps[i].Description = ""
+	}
+	for i, cell := range mustExpand(t, p, ExpandContext{}, v, nil).Rows[1].Cells {
 		if !strings.Contains(string(cell.Shape.Fill), "bg1") {
-			t.Errorf("description cell %d: expected bg1 fill, got %q", i, string(cell.Shape.Fill))
+			t.Errorf("empty description cell %d: fill %q, want bg1", i, string(cell.Shape.Fill))
 		}
 	}
 }
@@ -302,15 +311,15 @@ func TestValueChain_DescriptionRowIsContentSized(t *testing.T) {
 		t.Fatal("the description row has no max_height: it stretches to the rest of the zone")
 	}
 
-	// A longer description needs a taller row: the cap is measured, not fixed.
-	long := &ValueChainValues{Steps: append([]ValueChainStep(nil), vals.Steps...)}
-	long.Steps[1].Description = "Refining ore into intermediate inputs across three sites, with the quality gate moved upstream to the concentrator."
-	longGrid, err := p.Expand(ctx, long, nil, nil)
-	if err != nil {
-		t.Fatalf("Expand long: %v", err)
+	// The panels run down until the chain fills the content area's share, and
+	// no further (go-slide-creator-v6uh9).
+	_, areaH := sizingAreaPt(ctx)
+	total := grid.Rows[0].MaxHeight + grid.RowGap + desc.MaxHeight
+	if total < areaH*valueChainFillFrac-1 || total > areaH*valueChainFillFrac+1 {
+		t.Errorf("chain is %.0fpt tall in a %.0fpt area, want %.0f%%", total, areaH, valueChainFillFrac*100)
 	}
-	if longGrid.Rows[1].MaxHeight <= desc.MaxHeight {
-		t.Errorf("a longer description should grow the row: short=%.0f long=%.0f", desc.MaxHeight, longGrid.Rows[1].MaxHeight)
+	if desc.MinHeight != desc.MaxHeight {
+		t.Errorf("description panels: min=%.0f max=%.0f, want a fixed height", desc.MinHeight, desc.MaxHeight)
 	}
 }
 

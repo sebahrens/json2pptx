@@ -187,54 +187,65 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	if err != nil {
 		return nil, err
 	}
-	std := vc.expandAt(ctx, vals, ovr, cellOverrides, ResolveSize(ovr.BodySize, sizeDenseCaptionPt), ResolveSize(ovr.HeaderSize, scaleSubheadPt))
-	if ovr.BodySize != 0 || ovr.HeaderSize != 0 || !ctx.growsType() {
-		return std, nil
-	}
-	// Free height goes to the descriptions' type before anything else
-	// (go-slide-creator-9j2tw): a chain of short steps set at the 12pt floor
-	// is a thin band, so the descriptions take the deck's next body step
-	// while the chain needs at most valueChainGrowFillFrac of the area and no
-	// description wraps past valueChainGrowMaxLines lines or to fragments.
+	bodyPt := ResolveSize(ovr.BodySize, sizeDenseCaptionPt)
+	headerPt := ResolveSize(ovr.HeaderSize, scaleSubheadPt)
 	_, areaH := sizingAreaPt(ctx)
-	for _, st := range ctx.growSteps() {
-		grown := vc.expandAt(ctx, vals, ovr, cellOverrides, st.body, ResolveSize(ovr.HeaderSize, scaleSubheadPt))
-		if len(grown.Rows) != 2 {
-			continue
-		}
-		need := grown.Rows[0].MaxHeight + grown.RowGap + grown.Rows[1].MaxHeight
-		if need <= areaH*valueChainGrowFillFrac && valueChainDescHolds(ctx, grown) {
-			return valueChainSpaced(ctx, grown, areaH, need), nil
+	// Short descriptions take larger whole-point type, largest first, while
+	// the chain needs at most valueChainGrowFillFrac of the area and no
+	// description breaks into fragments (go-slide-creator-9j2tw, v6uh9).
+	if ovr.BodySize == 0 && ovr.HeaderSize == 0 && ctx.growsType() {
+		for _, size := range valueChainGrowSizes {
+			grown := vc.expandAt(ctx, vals, ovr, cellOverrides, size, math.Max(headerPt, size))
+			if len(grown.Rows) != 2 {
+				continue
+			}
+			need := grown.Rows[0].MaxHeight + grown.RowGap + grown.Rows[1].MaxHeight
+			if need <= areaH*valueChainGrowFillFrac && valueChainDescHolds(ctx, grown) {
+				return valueChainFilled(grown, areaH), nil
+			}
 		}
 	}
-	return std, nil
+	return valueChainFilled(vc.expandAt(ctx, vals, ovr, cellOverrides, bodyPt, headerPt), areaH), nil
 }
 
-// valueChainSpaced opens the gap between the step row and its descriptions by
-// valueChainGrowRowGapPt (scaled with the template's gutter) when the grown
-// chain then still needs at most valueChainGrowTargetFrac of the area: the
-// descriptions stand clear of the chevrons they belong to instead of crowding
-// them.
-func valueChainSpaced(ctx ExpandContext, grid *jsonschema.ShapeGridInput, areaH, need float64) *jsonschema.ShapeGridInput {
-	if extra := ctx.Gap(valueChainGrowRowGapPt); need+extra <= areaH*valueChainGrowTargetFrac {
-		grid.RowGap += extra
+// valueChainFilled stretches the description panels down until the chain
+// stands valueChainFillFrac of the content area tall: a band of arrows over
+// two lines of text left the lower third of the slide empty
+// (go-slide-creator-v6uh9). A chain without descriptions is left as it is.
+func valueChainFilled(grid *jsonschema.ShapeGridInput, areaH float64) *jsonschema.ShapeGridInput {
+	if len(grid.Rows) != 2 || grid.Rows[1].MaxHeight <= 0 {
+		return grid
+	}
+	panelH := math.Floor(areaH*valueChainFillFrac - grid.Rows[0].MaxHeight - grid.RowGap)
+	if panelH > grid.Rows[1].MaxHeight {
+		grid.Rows[1].MinHeight, grid.Rows[1].MaxHeight = panelH, panelH
 	}
 	return grid
 }
 
+// valueChainGrowSizes are the description sizes tried before the default.
+var valueChainGrowSizes = []float64{scaleLeadPt, scaleSubheadPt}
+
 const (
 	// valueChainGrowFillFrac is the share of the content area the chain may
-	// need at a grown description step.
+	// need at a grown description size.
 	valueChainGrowFillFrac = 0.8
 	// valueChainGrowMaxLines is the most lines a grown description wraps to.
-	valueChainGrowMaxLines = 5
+	valueChainGrowMaxLines = 7
 	// valueChainGrowMinWordsPerLine keeps a grown description from breaking
 	// into a word or two a line (TEXT_WRAPS_NARROW).
 	valueChainGrowMinWordsPerLine = 1.2
-	// valueChainGrowTargetFrac is the share of the area a grown chain may
-	// reach by opening the gap under the step row by valueChainGrowRowGapPt.
-	valueChainGrowTargetFrac = 0.62
-	valueChainGrowRowGapPt   = 16.0
+	// valueChainFillFrac is the share of the content area the chain fills.
+	valueChainFillFrac = 0.8
+	// valueChainLabelRowFrac and valueChainLabelRowMaxPt size the step row
+	// from the area: arrows tall enough to carry a full-height chain.
+	valueChainLabelRowFrac  = 0.2
+	valueChainLabelRowMaxPt = 88.0
+	// valueChainPanelInsetPt pads the description text left and right of its
+	// panel, narrow so a long word stays whole in an eight-step column;
+	// valueChainPanelPadPt holds it off the panel's top and bottom.
+	valueChainPanelInsetPt = 4.0
+	valueChainPanelPadPt   = 10.0
 )
 
 // valueChainDescHolds reports whether every description of the grid sets in
@@ -243,7 +254,7 @@ const (
 // the larger step's.
 func valueChainDescHolds(ctx ExpandContext, grid *jsonschema.ShapeGridInput) bool {
 	contentW, _ := contentAreaPt(ctx)
-	colW := equalColumnWidthPt(contentW, len(grid.Rows[1].Cells), grid.Gap) - 2*defaultShapeInsetLRPt
+	colW := equalColumnWidthPt(contentW, len(grid.Rows[1].Cells), grid.Gap) - 2*valueChainPanelInsetPt
 	for _, c := range grid.Rows[1].Cells {
 		if c == nil || c.Shape == nil || len(c.Shape.Text) == 0 {
 			continue
@@ -279,6 +290,13 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 	highlightColor := resolveValueChainHighlight(ctx, vals.HighlightColor, baseAccent)
 
 	n := len(vals.Steps)
+	described := slices.ContainsFunc(vals.Steps, func(s ValueChainStep) bool { return strings.TrimSpace(s.Description) != "" })
+	_, areaH := sizingAreaPt(ctx)
+	// The step row's height when it has descriptions under it to carry.
+	tallRowPt := 0.0
+	if described {
+		tallRowPt = math.Floor(math.Min(areaH*valueChainLabelRowFrac, valueChainLabelRowMaxPt))
+	}
 
 	labelCells := make([]*jsonschema.GridCellInput, n)
 	descCells := make([]*jsonschema.GridCellInput, n)
@@ -318,19 +336,16 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 			labelCell.BleedLeft = arrowFit.bleedPt(i)
 		}
 
-		descContent := strings.TrimSpace(step.Description)
-		var descShape *jsonschema.ShapeSpecInput
-		if descContent == "" {
-			descShape = &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     json.RawMessage(`"bg1"`),
-			}
-		} else {
-			descShape = &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     json.RawMessage(`"bg1"`),
-				Text:     simpleText(pptx.ConvertMarkdownEmphasis(descContent), descSize, false, "dk1", "ctr", "ctr"),
-			}
+		// Each description sits on a panel spanning its step's width; a chain
+		// with no descriptions at all draws none.
+		descFill := json.RawMessage(`"bg1"`)
+		if described {
+			descFill = tonalPanel(ctx, baseAccent).fillJSON()
+		}
+		descShape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: descFill}
+		if descContent := strings.TrimSpace(step.Description); descContent != "" {
+			descShape.Text = withTextInsets(simpleText(pptx.ConvertMarkdownEmphasis(descContent), descSize, false, tonalInk(ctx, tonalPanel(ctx, baseAccent)), "ctr", "t"), valueChainPanelInsetPt)
+			descShape.Text = withTextInsetSides(descShape.Text, valueChainPanelPadPt, "inset_top", "inset_bottom")
 		}
 		descCell := &jsonschema.GridCellInput{Shape: descShape}
 
@@ -344,8 +359,10 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 	var colWs []float64
 
 	gap := ctx.Gap(valueChainGapPt)
+	boxRowPt := math.Max(tallRowPt, valueChainArrowMinHPt)
 	labelRow := jsonschema.GridRowInput{
-		Height:    25,
+		MinHeight: boxRowPt,
+		MaxHeight: boxRowPt,
 		Cells:     labelCells,
 		Connector: &jsonschema.ConnectorSpecInput{Style: "arrow", Color: baseAccent, Width: 1.5},
 	}
@@ -357,6 +374,8 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 		colsJSON = arrowFit.columnsJSON(n)
 		colWs = arrowFit.colWs
 		rowH := arrowFit.rowHeightPt(ctx.themeFonts(), labelCells)
+		// Never taller than the step is wide, so the arrow stays an arrow.
+		rowH = math.Max(rowH, math.Floor(math.Min(tallRowPt, arrowFit.colWPt)))
 		for i, c := range labelCells {
 			c.Shape.Adjustments = map[string]int64{"adj": arrowFit.adj(i, rowH)}
 		}
@@ -366,7 +385,7 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 	grid := &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(colsJSON),
 		Gap:     gap,
-		RowGap:  ctx.Gap(4),
+		RowGap:  ctx.Gap(8),
 		Rows: []jsonschema.GridRowInput{
 			labelRow,
 			{
@@ -745,7 +764,7 @@ func valueChainDescRowHeightPt(ctx ExpandContext, cells []*jsonschema.GridCellIn
 		}
 		return equalW
 	}
-	if equalW-2*defaultShapeInsetLRPt <= 0 {
+	if equalW-2*valueChainPanelInsetPt <= 0 {
 		return 0
 	}
 	font := ctx.Theme.BodyFont
@@ -754,14 +773,14 @@ func valueChainDescRowHeightPt(ctx ExpandContext, cells []*jsonschema.GridCellIn
 		if c == nil || c.Shape == nil {
 			continue
 		}
-		h = math.Max(h, shapeTextHeightPt(font, c.Shape.Text, math.Max(colW(i)-2*defaultShapeInsetLRPt, 1)))
+		h = math.Max(h, shapeTextHeightPt(font, c.Shape.Text, math.Max(colW(i)-2*valueChainPanelInsetPt, 1)))
 	}
 	if h == 0 {
 		return 0
 	}
 	// The row shares one autofit shrink, so every description must fit
 	// unscaled by the writer's own measure, not only the theme-font model.
-	h = math.Round(h + 2*defaultShapeInsetTBPt)
+	h = math.Round(h + 2*valueChainPanelPadPt)
 	for i, c := range cells {
 		if c != nil && c.Shape != nil {
 			h = math.Max(h, writtenFitHeightPt(ctx.themeFonts(), c.Shape.Text, colW(i), h))
