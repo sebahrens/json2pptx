@@ -98,6 +98,15 @@ const (
 	fishboneFontStepPt      = 1.0  // step of the type size search
 	fishboneMaxCausePt      = 16.0 // largest cause text
 	fishboneCauseHeightDiv  = 22.0 // cause size = canvas height / this
+	// A fish with few bones has room to spare: larger type, and the lone
+	// bones meet the spine further along their columns
+	// (go-slide-creator-v6uh9).
+	fishboneFewCategories      = 4    // at most this many is "few"
+	fishboneFewMaxCausePt      = 18.0 // 3-4 categories
+	fishboneFewCauseHeightDiv  = 20.0
+	fishbonePairMaxCausePt     = 20.0 // 1-2 categories
+	fishbonePairCauseHeightDiv = 18.0
+	fishbonePairJoinFrac       = 0.85
 )
 
 // fishboneBone is the resolved geometry of one category: its head on the top
@@ -178,7 +187,9 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	// sets them larger, so a full-slide fishbone does not read as a sketch
 	// (go-slide-creator-6kv5c).
 	floor := math.Max(typ.SizeSmall, b.MinFontSize())
-	font := math.Max(floor, math.Min(fishboneMaxCausePt, fc.config.Height/fishboneCauseHeightDiv))
+	maxPt, heightDiv := fishboneTypeScale(len(data.Categories))
+	// Whole points: the sizes are stepped down from here one point at a time.
+	font := math.Max(floor, math.Floor(math.Min(maxPt, fc.config.Height/heightDiv)))
 
 	// The drawing runs to the edges of its canvas: the page margin is the
 	// placeholder's, and a second one inside it left the fish adrift.
@@ -215,7 +226,7 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	for {
 		// Category heads stand one step above the causes
 		// (go-slide-creator-8pwsh).
-		head := font * ChartSubtitlePt / ChartBodyPt
+		head := math.Round(font * ChartSubtitlePt / ChartBodyPt)
 		fit = fishboneFit{font: font, head: head, lineH: font * fishboneLineFactor, headLine: head * fishboneLineFactor, roomy: font > floor}
 		// The effect: a solid accent pentagon whose point closes the fish.
 		effect = fc.layoutEffect(data.Effect, plot, spineY, fit)
@@ -269,6 +280,18 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 		title.Draw(Rect{X: 0, Y: 0, W: fc.config.Width, H: headerHeight + fc.config.MarginTop})
 	}
 	return nil
+}
+
+// fishboneTypeScale is the largest cause size, and the height divisor that
+// derives it, for a fish of n categories.
+func fishboneTypeScale(n int) (maxPt, heightDiv float64) {
+	switch {
+	case n <= 2:
+		return fishbonePairMaxCausePt, fishbonePairCauseHeightDiv
+	case n <= fishboneFewCategories:
+		return fishboneFewMaxCausePt, fishboneFewCauseHeightDiv
+	}
+	return fishboneMaxCausePt, fishboneCauseHeightDiv
 }
 
 // fishboneEffect is the laid-out head of the fish.
@@ -427,7 +450,11 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 		if cols == 1 || perCol == 1 {
 			// One or two categories: the bones sit over the middle of their
 			// columns, not against the effect.
-			bn.joinX = slotX + slotW*fishboneLoneJoinFrac
+			frac := fishboneLoneJoinFrac
+			if n <= 2 {
+				frac = fishbonePairJoinFrac
+			}
+			bn.joinX = slotX + slotW*frac
 		}
 		if col > 0 {
 			// Clear of the previous column's bones and their join.

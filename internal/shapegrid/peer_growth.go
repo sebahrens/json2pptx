@@ -129,6 +129,11 @@ func peerKeyOf(c *ResolvedCell) (peerKey, bool) {
 	if geometry == "" {
 		geometry = "rect"
 	}
+	// A pentagon that opens a chevron chain is a step like the rest of it
+	// (go-slide-creator-v6uh9).
+	if geometry == "homePlate" {
+		geometry = "chevron"
+	}
 	for _, p := range tb.Paragraphs {
 		for _, run := range p.Runs {
 			if run.FontSize > 0 {

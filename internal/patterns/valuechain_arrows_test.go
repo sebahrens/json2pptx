@@ -41,7 +41,7 @@ func TestValueChainArrowsInterlock(t *testing.T) {
 		if row.MaxHeight <= 0 || row.MinHeight != row.MaxHeight {
 			t.Errorf("n=%d: the arrow row must have a fixed height in points, got min=%.0f max=%.0f", n, row.MinHeight, row.MaxHeight)
 		}
-		fit := fitValueChainArrows(ctx, vals.Steps, scaleBodyPt)
+		fit := fitValueChainArrows(ctx, vals.Steps, valueChainLabelSizePt(t, row.Cells[0].Shape.Text))
 		if fit.notchPt < valueChainMinNotchPt {
 			t.Errorf("n=%d: point depth %.1fpt is below the %.0fpt minimum", n, fit.notchPt, valueChainMinNotchPt)
 		}
