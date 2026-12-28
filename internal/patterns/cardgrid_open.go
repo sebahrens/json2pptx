@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strings"
+	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -117,9 +119,18 @@ func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *Card
 		if isSparseStepPt(sc[1]) {
 			limit = areaH * cardGridOpenSparseMaxFill
 		}
-		if need <= limit && (isSparseStepPt(sc[1]) || !c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
+		// A step is never taken at the price of a word broken across two
+		// lines (go-slide-creator-jc65y).
+		if need <= limit && cardGridWordsFit(ctx, vals, columns, sc[0], sc[1]) &&
+			(isSparseStepPt(sc[1]) || !c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
 			break
 		}
+	}
+	if ovr.HeaderSize == 0 && ovr.BodySize == 0 && !cardGridWordsFit(ctx, vals, columns, at[0], at[1]) {
+		// A column too narrow for its longest word at the smallest step
+		// takes the subhead heading instead of breaking the word.
+		at = [2]float64{scaleSubheadPt, scaleBodyPt}
+		grid, need = c.expandOpenAt(ctx, vals, ovr, cellOverrides, columns, gridRows, span, centred, baseAccent, at[0], at[1], 0)
 	}
 	if panels := c.expandOpenPanels(ctx, vals, ovr, cellOverrides, columns, gridRows, centred, baseAccent, at, need, areaH); panels != nil {
 		return panels
@@ -142,6 +153,30 @@ const cardGridOpenSparseMaxFill = 0.85
 // than that and shrinks it, and one row of cards then reads as two sizes
 // (the sibling-size finding).
 const cardGridOpenWrapSlack = 0.12
+
+// cardGridWordsFit reports whether the longest word of every heading and body
+// fits one line of its column at these sizes, with half the wrap slack to
+// spare for a renderer whose face runs wider. A word wider than its column is
+// broken inside itself ("managemen / t").
+func cardGridWordsFit(ctx ExpandContext, vals *CardGridValues, columns int, headerSize, bodySize float64) bool {
+	font := ctx.Theme.BodyFont
+	contentW, _ := contentAreaPt(ctx)
+	textW := (equalColumnWidthPt(contentW, columns, ctx.Gap(cardGridOpenColGapPt)) - 2*defaultShapeInsetLRPt) * (1 - cardGridOpenWrapSlack/2)
+	fits := func(text string, bold bool, size float64) bool {
+		for _, word := range strings.FieldsFunc(text, func(r rune) bool { return unicode.IsSpace(r) || r == '-' }) {
+			if measuredLines(word, font, bold, size, textW) > 1 {
+				return false
+			}
+		}
+		return true
+	}
+	for _, cell := range vals.Cells {
+		if !fits(inlineMarkupRe.ReplaceAllString(cell.Header, ""), true, headerSize) || !fits(inlineMarkupRe.ReplaceAllString(cell.Body, ""), false, bodySize) {
+			return false
+		}
+	}
+	return true
+}
 
 // openLinesTight reports whether any card's heading or body would be a single
 // line within cardGridOpenWrapSlack of its column at these sizes: the larger

@@ -963,8 +963,11 @@ func stepFit(plan *composePlan, before, after *ShapeSpec, bounds pptx.RectEmu, o
 	if len(parasAfter) == 0 || len(parasAfter) != len(parasBefore) {
 		return
 	}
+	margined := marginedWidth(pptx.RectEmu{CX: pw, CY: ph}, tbAfter, overlay)
+	if tbAfter.Vert != "" {
+		margined = width
+	}
 	for i, p := range parasAfter {
-		line := float64(width - p.marginL)
 		toks := strings.Fields(p.text)
 		if p.role == "kpi-value" {
 			toks = []string{strings.TrimSpace(p.text)} // a value stays with its unit
@@ -975,7 +978,7 @@ func stepFit(plan *composePlan, before, after *ShapeSpec, bounds pptx.RectEmu, o
 		if text := strings.TrimSpace(p.text); len(strings.Fields(text)) <= plan.labelMaxWords() && p.role != "kpi-value" {
 			w0, ok0 := p.tokenWidth(text, parasBefore[i].fontPt)
 			w1, ok1 := p.tokenWidth(text, p.fontPt)
-			if ok0 && ok1 && w0 <= line && w1 > line {
+			if line := p.tokenLine(w0, width, margined); ok0 && ok1 && w0 <= line && w1 > line {
 				plan.brokenToken = true
 				return
 			}
@@ -986,7 +989,7 @@ func stepFit(plan *composePlan, before, after *ShapeSpec, bounds pptx.RectEmu, o
 			if !ok0 || !ok1 {
 				continue
 			}
-			if w0 <= line && w1 > line*p.tokenShare() {
+			if line := p.tokenLine(w0, width, margined); w0 <= line && w1 > line*p.tokenShare() {
 				plan.brokenToken = true
 				return
 			}
