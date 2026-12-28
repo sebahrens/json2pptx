@@ -64,6 +64,18 @@ func RenderDiagramSpecInPlacement(spec *types.DiagramSpec, themeColors []types.T
 	return renderDiagramSpecFull(spec, themeColors, 0, true, "", placement.ViewingMode, &placement)
 }
 
+// RenderDiagramFallbackPNG renders a shape_grid diagram's PNG in-process with
+// svggen's own rasteriser, for hosts without rsvg-convert or resvg. It draws
+// the same layout as RenderDiagramSpecInPlacement, text included, which
+// re-parsing the finished SVG would not (go-slide-creator-x1f6j).
+func RenderDiagramFallbackPNG(spec *types.DiagramSpec, themeColors []types.ThemeColor, placement DiagramPlacement, maxPNGWidth int) ([]byte, error) {
+	result, err := renderDiagramSpecFull(spec, themeColors, maxPNGWidth, false, "", placement.ViewingMode, &placement)
+	if err != nil {
+		return nil, err
+	}
+	return result.PNG, nil
+}
+
 // renderDiagramSpecFull is the internal implementation that accepts strictFit.
 func renderDiagramSpecFull(spec *types.DiagramSpec, themeColors []types.ThemeColor, maxPNGWidth int, svgOnly bool, strictFit string, viewingMode tokens.ViewingMode, placement *DiagramPlacement) (*DiagramRenderResult, error) {
 	if spec == nil {

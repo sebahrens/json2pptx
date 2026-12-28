@@ -287,6 +287,9 @@ type IconInsert struct {
 	// configured scale and capped at MaxPNGWidth (go-slide-creator-4c9m7).
 	// Icons stay native SVG regardless of strategy.
 	Diagram bool
+	// RenderFallback renders a diagram's PNG in-process. It is called only
+	// when neither rsvg-convert nor resvg is installed.
+	RenderFallback func(maxPNGWidth int) ([]byte, error) `json:"-"`
 	// ChartSpec opts a grid diagram into editable chart output. SVGData carries
 	// the picture fallback when the editable chart writer cannot represent it.
 	ChartSpec *types.DiagramSpec

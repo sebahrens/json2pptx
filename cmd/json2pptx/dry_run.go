@@ -347,7 +347,6 @@ func runJSONDryRunWithOptions(jsonPath, templateOverride, templatesDir, configPa
 
 	// The structural verdict the render refuses on.
 	deckStructuralDiagnostics(&output, &input, templateAnalysis)
-	appendGridConverterPreflight(&output, &input, generator.NewSVGConverter().IsPNGAvailable())
 	output.FitFindings = append(output.FitFindings, template.AnalysisFindings(templateAnalysis)...)
 	if opts.FitReport || opts.VerboseFit {
 		output.FitFindings = append(output.FitFindings, collectFitFindings(&input, templateAnalysis.Layouts, templateAnalysis.SlideWidth, templateAnalysis.SlideHeight, &templateAnalysis.Theme)...)
@@ -379,19 +378,6 @@ func resolveDryRunTemplate(input *PresentationInput, jsonPath, templatesDir stri
 		}
 	}
 	return path, cleanup, nil
-}
-
-// CLI generate --dry-run does not run the broader fit-report collector. Keep
-// its existing scope while surfacing the grid raster dependency that would
-// otherwise make the subsequent generation fail.
-func appendGridConverterPreflight(output *dryRunOutput, input *PresentationInput, converterAvailable bool) {
-	for _, finding := range collectChartDryRenderFindingsWithConverter(input, converterAvailable) {
-		if finding.Message != generator.GridDiagramConverterMissingMessage {
-			continue
-		}
-		output.FitFindings = append(output.FitFindings, finding)
-		output.Valid = false
-	}
 }
 
 // resolveCanonicalLayoutIDs resolves canonical layout names (e.g. "title",

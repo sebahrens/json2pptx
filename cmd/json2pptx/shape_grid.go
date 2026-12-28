@@ -954,12 +954,13 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 	if diagCtx != nil {
 		mode = tokens.ParseViewingMode(string(diagCtx.ViewingMode))
 	}
-	result, err := generator.RenderDiagramSpecInPlacement(diagramSpec, themeColors, generator.DiagramPlacement{
+	placement := generator.DiagramPlacement{
 		WidthPt:       float64(cell.Bounds.CX) / float64(types.EMUPerPoint),
 		HeightPt:      float64(cell.Bounds.CY) / float64(types.EMUPerPoint),
 		MinReadablePt: float64(tokens.MinReadableHPt(mode, tokens.TextRoleBody)) / 100,
 		ViewingMode:   mode,
-	})
+	}
+	result, err := generator.RenderDiagramSpecInPlacement(diagramSpec, themeColors, placement)
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("%s: %w", cellLocation, err)
 	}
@@ -983,6 +984,9 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 		SVGData:        result.SVG,
 		FallbackSizePx: diagramFallbackSizePx(placed.CX, placed.CY),
 		Diagram:        true,
+		RenderFallback: func(maxPNGWidth int) ([]byte, error) {
+			return generator.RenderDiagramFallbackPNG(diagramSpec, themeColors, placement, maxPNGWidth)
+		},
 		// An authored alt wins; the derived fallback describes the diagram's
 		// contents rather than naming its type (go-slide-creator-6e8h).
 		Alt:      generator.DiagramAltTextFor(diagramSpec),

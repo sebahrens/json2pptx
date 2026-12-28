@@ -17,9 +17,7 @@ import (
 // deck: every chart or diagram the renderer would reject outright (an unknown
 // type such as "stacked-bar" for "stacked_bar", data it cannot draw). It is the
 // one render-projection check plain validation always runs, because its result
-// is not advisory — generation fails on the same input. A missing raster
-// converter is an environment condition, not a defect in the deck, and is left
-// to the full fit report.
+// is not advisory — generation fails on the same input.
 func UnrenderableDiagramFindings(input *PresentationInput, analysis *types.TemplateAnalysis) []patterns.FitFinding {
 	if input == nil || analysis == nil {
 		return nil
@@ -65,10 +63,11 @@ func DiagramRenderFailures(findings []patterns.FitFinding) []patterns.FitFinding
 // It runs with no theme colours or body font (findings affected by geometry,
 // not colour, are emitted) and the "warn" strict-fit mode; the template-aware
 // entry point is CollectChartDryRenderFindingsInFrames.
-// The explicit availability argument keeps dependency-state tests independent
-// of the host PATH while production still probes the actual converter tools.
-func CollectChartDryRenderFindingsWithConverter(input *PresentationInput, converterAvailable bool) []patterns.FitFinding {
-	return CollectChartDryRenderFindingsResolved(input, nil, "", "warn", converterAvailable, nil, 0, 0)
+// The boolean argument is ignored: a missing SVG rasteriser no longer changes
+// the verdict, because generation draws the fallback itself
+// (go-slide-creator-x1f6j).
+func CollectChartDryRenderFindingsWithConverter(input *PresentationInput, _ bool) []patterns.FitFinding {
+	return CollectChartDryRenderFindingsResolved(input, nil, "", "warn", false, nil, 0, 0)
 }
 
 // CollectChartDryRenderFindingsInFrames asks svggen about the frame generation
@@ -83,7 +82,7 @@ func CollectChartDryRenderFindingsInFrames(
 	tmpl ...chartTemplateStyle,
 ) []patterns.FitFinding {
 	return CollectChartDryRenderFindingsResolved(input, themeColors, bodyFont, strictFit,
-		generator.NewSVGConverter().IsPNGAvailable(), layouts, slideWidth, slideHeight, tmpl...)
+		false, layouts, slideWidth, slideHeight, tmpl...)
 }
 
 // chartTemplateStyle is what a template's metadata adds to a chart's style on
@@ -144,7 +143,7 @@ func CollectChartDryRenderFindingsResolved(
 	input *PresentationInput,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit string,
-	converterAvailable bool,
+	_ bool,
 	layouts []types.LayoutMetadata,
 	slideWidth, slideHeight int64,
 	tmplStyle ...chartTemplateStyle,
@@ -154,7 +153,7 @@ func CollectChartDryRenderFindingsResolved(
 		tmpl = tmplStyle[0]
 	}
 	st := chartSlideTheme{Colors: themeColors, BodyFont: bodyFont, tmpl: tmpl}
-	return collectChartDryRenderFindingsPerSlide(input, strictFit, converterAvailable, layouts, slideWidth, slideHeight,
+	return collectChartDryRenderFindingsPerSlide(input, strictFit, layouts, slideWidth, slideHeight,
 		func(int) chartSlideTheme { return st })
 }
 
@@ -171,8 +170,8 @@ type chartSlideTheme struct {
 // resolved through the theme of its own layout's master, as generation does
 // (go-slide-creator-m6wue). theme is the template theme carrying the
 // template's metadata.
-func CollectChartDryRenderFindingsForTheme(input *PresentationInput, theme *types.ThemeInfo, strictFit string, converterAvailable bool, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
-	return collectChartDryRenderFindingsPerSlide(input, strictFit, converterAvailable, layouts, slideWidth, slideHeight,
+func CollectChartDryRenderFindingsForTheme(input *PresentationInput, theme *types.ThemeInfo, strictFit string, _ bool, layouts []types.LayoutMetadata, slideWidth, slideHeight int64) []patterns.FitFinding {
+	return collectChartDryRenderFindingsPerSlide(input, strictFit, layouts, slideWidth, slideHeight,
 		ChartThemeResolver(theme, input, layouts))
 }
 
@@ -200,7 +199,6 @@ func ChartThemeResolver(theme *types.ThemeInfo, input *PresentationInput, layout
 func collectChartDryRenderFindingsPerSlide(
 	input *PresentationInput,
 	strictFit string,
-	converterAvailable bool,
 	layouts []types.LayoutMetadata,
 	slideWidth, slideHeight int64,
 	themeOf func(slideIdx int) chartSlideTheme,
@@ -236,7 +234,7 @@ func collectChartDryRenderFindingsPerSlide(
 			result := resolveGridForStructural(slide.ShapeGrid, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
 			findings = append(findings, collectGridDryRenderFindingsResolved(
 				slide.ShapeGrid, slidepath.ShapeGrid(slideIdx), themeColors, bodyFont, strictFit,
-				converterAvailable, result, slideWidth, slideHeight, viewingMode, tmpl)...)
+				result, slideWidth, slideHeight, viewingMode, tmpl)...)
 		} else if slide.Pattern != nil {
 			// Named patterns that embed charts (chart-insights-split, ...)
 			// are only expanded at generate time; expand them here so their
@@ -251,7 +249,7 @@ func collectChartDryRenderFindingsPerSlide(
 			result := resolveGridForStructural(pg, geom.OverrideBounds, geom.Zone, slideWidth, slideHeight)
 			findings = append(findings, collectGridDryRenderFindingsResolved(
 				pg, slidepath.SlideField(slideIdx, "pattern"), themeColors, bodyFont, strictFit,
-				converterAvailable, result, slideWidth, slideHeight, viewingMode, tmpl)...)
+				result, slideWidth, slideHeight, viewingMode, tmpl)...)
 		}
 	}
 	return chartFindingsAtAuthoredPaths(input, findings)
@@ -325,7 +323,6 @@ func collectGridDryRenderFindingsResolved(
 	basePath string,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit string,
-	converterAvailable bool,
 	result *shapegrid.ResolveResult,
 	slideWidth, slideHeight int64,
 	viewingMode tokens.ViewingMode,
@@ -353,11 +350,11 @@ func collectGridDryRenderFindingsResolved(
 			diagramBounds := resolvedGridCellBounds(result, ri, col, shapegrid.CellKindDiagram)
 			if cell.Diagram != nil {
 				findings = append(findings, dryRenderGridSpecInBounds(
-					cell.Diagram, themeColors, bodyFont, strictFit, cellPath+"/diagram", converterAvailable, diagramBounds, viewingMode, tmpl)...)
+					cell.Diagram, themeColors, bodyFont, strictFit, cellPath+"/diagram", diagramBounds, viewingMode, tmpl)...)
 			}
 			if cell.Composite != nil && cell.Composite.SubDiagram != nil {
 				findings = append(findings, dryRenderGridSpecInBounds(
-					cell.Composite.SubDiagram, themeColors, bodyFont, strictFit, cellPath+"/composite/sub_diagram", converterAvailable, diagramBounds, viewingMode, tmpl)...)
+					cell.Composite.SubDiagram, themeColors, bodyFont, strictFit, cellPath+"/composite/sub_diagram", diagramBounds, viewingMode, tmpl)...)
 			}
 			if cell.Grid != nil {
 				var nested *shapegrid.ResolveResult
@@ -371,7 +368,7 @@ func collectGridDryRenderFindingsResolved(
 				}
 				findings = append(findings, collectGridDryRenderFindingsResolved(
 					cell.Grid, cellPath+"/grid", themeColors, bodyFont, strictFit,
-					converterAvailable, nested, slideWidth, slideHeight, viewingMode, tmpl)...)
+					nested, slideWidth, slideHeight, viewingMode, tmpl)...)
 			}
 		}
 	}
@@ -399,7 +396,6 @@ func dryRenderGridSpecInBounds(
 	spec *types.DiagramSpec,
 	themeColors []types.ThemeColor,
 	bodyFont, strictFit, path string,
-	converterAvailable bool,
 	bounds types.BoundingBox,
 	viewingMode tokens.ViewingMode,
 	tmpl chartTemplateStyle,
@@ -418,22 +414,7 @@ func dryRenderGridSpecInBounds(
 		findings = append(findings, generator.NativeDiagramWordFitPreflight(spec, bounds, bodyFont, themeColors, path)...)
 		return findings
 	}
-	if converterAvailable || spec == nil || spec.Type == "" {
-		return findings
-	}
-	return append(findings, patterns.FitFinding{
-		ValidationError: patterns.ValidationError{
-			Pattern: spec.Type,
-			Path:    path,
-			Code:    patterns.ErrCodeDiagramRenderFailed,
-			Message: generator.GridDiagramConverterMissingMessage,
-			Fix: &patterns.FixSuggestion{
-				Kind:   "review",
-				Params: map[string]any{"reason": generator.GridDiagramConverterMissingMessage},
-			},
-		},
-		Action: "refuse",
-	})
+	return findings
 }
 
 func DryRenderSpecInBounds(

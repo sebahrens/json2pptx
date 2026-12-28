@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -550,8 +551,12 @@ func (ctx *singlePassContext) registerGridIcon(slideNum, iconIdx int, icon IconI
 	var pngData []byte
 	if icon.FallbackSizePx > 0 {
 		var err error
-		pngData, err = ctx.svgConverter.rasterizeWithinMaxWidth(ctx.ctx, icon.SVGData,
-			ctx.svgConverter.capLongerSideToMaxWidth(icon.FallbackSizePx, icon.ExtentCX, icon.ExtentCY))
+		if ctx.useInProcessRaster(icon) {
+			pngData = ctx.inProcessFallbackPNG(icon)
+		} else {
+			pngData, err = ctx.svgConverter.rasterizeWithinMaxWidth(ctx.ctx, icon.SVGData,
+				ctx.svgConverter.capLongerSideToMaxWidth(icon.FallbackSizePx, icon.ExtentCX, icon.ExtentCY))
+		}
 		if err != nil {
 			return fmt.Errorf("slide %d diagram fallback PNG: %w", slideNum, err)
 		}
@@ -978,5 +983,41 @@ func parseLayoutPictures(data []byte) []layoutPicInfo {
 // SVG strategy embeds, honoring the configured scale and MaxPNGWidth.
 func (ctx *singlePassContext) gridDiagramRaster(icon IconInsert) ([]byte, error) {
 	c := ctx.svgConverter
+	if ctx.useInProcessRaster(icon) {
+		// Here the PNG is the picture itself, so a failure stays fatal.
+		data, err := icon.RenderFallback(c.MaxPNGWidth)
+		if err == nil {
+			ctx.warnInProcessRaster()
+		}
+		return data, err
+	}
 	return c.rasterizeWithinMaxWidth(ctx.ctx, icon.SVGData, c.gridDiagramRasterSizePx(icon.ExtentCX, icon.ExtentCY))
+}
+
+// useInProcessRaster reports whether a grid diagram's PNG has to be drawn by
+// svggen because no external SVG rasteriser is installed.
+func (ctx *singlePassContext) useInProcessRaster(icon IconInsert) bool {
+	return icon.RenderFallback != nil && !ctx.svgConverter.IsPNGAvailable()
+}
+
+// inProcessFallbackPNG is the PNG paired with a natively embedded diagram SVG.
+// PowerPoint 2016+ never shows it, so a failed render degrades to a blank
+// image with a warning rather than losing the deck (go-slide-creator-x1f6j).
+func (ctx *singlePassContext) inProcessFallbackPNG(icon IconInsert) []byte {
+	data, err := icon.RenderFallback(ctx.svgConverter.MaxPNGWidth)
+	if err != nil || len(data) == 0 {
+		ctx.warnings = append(ctx.warnings, fmt.Sprintf("diagram PNG fallback generation failed: %v; embedded as native SVG with a blank fallback image", err))
+		return transparentPNG1x1
+	}
+	ctx.warnInProcessRaster()
+	return data
+}
+
+// inProcessRasterWarning names the missing tools once per deck.
+const inProcessRasterWarning = "rsvg-convert and resvg not found in PATH: grid-cell diagram PNGs were drawn by the built-in rasteriser; install either tool for full SVG fidelity"
+
+func (ctx *singlePassContext) warnInProcessRaster() {
+	if !slices.Contains(ctx.warnings, inProcessRasterWarning) {
+		ctx.warnings = append(ctx.warnings, inProcessRasterWarning)
+	}
 }
