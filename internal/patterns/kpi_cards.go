@@ -3,14 +3,19 @@ package patterns
 import "math"
 
 // KPI cards (overrides.style "cards"): the tiles of a row that is the slide's
-// whole exhibit. Each card carries the zone: it is as tall as the content area
-// allows (up to a portrait card). The value, its caption and the delta /
+// whole exhibit. The row is a compact band, centred on the zone: a number and
+// its caption do not fill a full-height tile, and a slab of empty fill reads as
+// a missing chart (go-slide-creator-toq3k). The value, its caption and the delta /
 // comparator chip under it are one group centred on the card, so the card does
 // not float its text over empty slab. The chips share one baseline under the
 // tallest caption; a card with no chip centres its own value and caption.
 const (
-	// kpiCardsAreaFrac is the share of the content area a card takes.
-	kpiCardsAreaFrac = 0.90
+	// kpiCardsAreaFrac is the share of the content area a card takes: above
+	// EXHIBIT_FLOATING's 46% of the frame, so the centred band stays the
+	// slide's exhibit.
+	kpiCardsAreaFrac = 0.60
+	// kpiCardsMaxFrac is the most a card grows to hold a long caption.
+	kpiCardsMaxFrac = 0.90
 	// kpiCardsAspect is the tallest a card is, as a multiple of its width: a
 	// 4:5 portrait card reads as a card, a taller one as a slab.
 	kpiCardsAspect = 1.25
@@ -33,10 +38,6 @@ type kpiCardsLayout struct {
 // the row cannot be drawn as cards (an icon cell, or no room): the row then
 // keeps its hugging tiles.
 func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiCardsLayout, ok bool) {
-	h := math.Min(kpiCardsAreaFrac*lay.availPt, kpiCardsAspect*lay.geo.wPt)
-	if h <= lay.rowPt {
-		return out, false
-	}
 	insetPt := defaultShapeInsetTBPt
 	width := lay.geo.wPt
 	contents := make([]float64, len(cells))
@@ -49,6 +50,11 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 		contents[i] = need - 2*insetPt
 		maxContent = math.Max(maxContent, contents[i])
 		annotated = annotated || c.Sub != "" || c.Comparator != ""
+	}
+	h := math.Max(kpiCardsAreaFrac*lay.availPt, maxContent+4*insetPt)
+	h = math.Min(h, math.Min(kpiCardsMaxFrac*lay.availPt, kpiCardsAspect*lay.geo.wPt))
+	if h <= lay.rowPt {
+		return out, false
 	}
 	spare := h - maxContent - 2*insetPt
 	if spare < 0 {
