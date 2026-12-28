@@ -254,14 +254,6 @@ const proseHeadInsetPt = 4.0
 // proseParaGapEm is the space between two prose paragraphs, in body sizes.
 const proseParaGapEm = 0.6
 
-func consultingBullets(items []string) []textPara {
-	var out []textPara
-	for _, item := range items {
-		out = append(out, visualP("• "+item, 12, false))
-	}
-	return out
-}
-
 // ipo-flow and three-horizons are sparse exhibits in large boxes, so their type
 // grows with the room the box has, up to the 28pt display step, and each box is
 // then sized to that text (go-slide-creator-i9qb1). The sparse steps (20 and
