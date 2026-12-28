@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -604,10 +605,10 @@ func bakeTitleFit(shape *shapeXML, p textfit.Params, res textfit.FitResult) {
 }
 
 // scaleHPt scales a font size (hundredths of a point) by an OOXML fontScale
-// (thousandths of a percent), rounding down to a half point.
+// (thousandths of a percent), rounding down to a whole point.
 func scaleHPt(hpt, fontScale int) int {
 	scaled := float64(hpt) * float64(fontScale) / 100000.0
-	return int(scaled/50.0) * 50
+	return tokens.WholeHPt(int(scaled))
 }
 
 // ScaleHPt is scaleHPt for callers that predict the size generation writes.

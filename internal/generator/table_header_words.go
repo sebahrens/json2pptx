@@ -37,7 +37,7 @@ func headerWordCapFor(headers []string, colWidths []int64, config TableRenderCon
 	}
 	size := drawn
 	for size > headerWordFloor && !fits(size) {
-		size -= 50
+		size -= 100
 	}
 	if size >= drawn {
 		return 0

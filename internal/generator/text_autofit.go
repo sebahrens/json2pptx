@@ -514,13 +514,13 @@ func smallestRunHPt(shape *shapeXML, fallback int) int {
 }
 
 // readableFloorScale is the font scale (of baseHPt) below which a body of the
-// slide's viewing mode is unreadable, rounded up to the half point bakeTitleFit
+// slide's viewing mode is unreadable, rounded up to the whole point bakeTitleFit
 // writes; 0 when the placeholder has no text role to judge.
 func readableFloorScale(mode tokens.ViewingMode, role tokens.TextRole, frame float64, baseHPt int) int {
 	if role == "" || baseHPt <= 0 {
 		return 0
 	}
-	minHPt := (FramedMinReadableHPt(mode, role, frame) + 49) / 50 * 50
+	minHPt := (FramedMinReadableHPt(mode, role, frame) + 99) / 100 * 100
 	return (minHPt*100000 + baseHPt - 1) / baseHPt
 }
 

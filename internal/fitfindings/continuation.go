@@ -14,6 +14,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -63,7 +64,7 @@ func continuationContentTableFindings(input *deckinput.PresentationInput, si int
 		bounds = continuationTableBounds(bounds, slide, layout, layouts, slideWidth, slideHeight)
 		fontSize := 0
 		if content.FontSize != nil {
-			fontSize = int(*content.FontSize * 100)
+			fontSize = tokens.WholeHPt(int(*content.FontSize * 100))
 		}
 		if f := ContinuationTableUnderfilled(table, bounds, gridgeom.ContentTablePath(&content, si, ci), fontSize, font); f != nil {
 			addBalancedSplit(f, continuationPageRows(input.Slides, si, table), slide.SemanticKind)

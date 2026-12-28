@@ -89,19 +89,24 @@ func assertBrandTableOutput(t *testing.T, path string, wantRows int, surface str
 	if !strings.Contains(frame, `<a:tableStyleId>`+testutil.BrandTableStyleID+`</a:tableStyleId>`) {
 		t.Fatal("template default was not used")
 	}
-	for _, masked := range []string{`<a:ln`, `<a:noFill`, `<a:solidFill`, `b="0"`, `b="1"`, `sz="1800"`} {
+	for _, masked := range []string{`<a:ln`, `<a:noFill`, `<a:solidFill`, `b="0"`, `b="1"`} {
 		if strings.Contains(frame, masked) {
 			t.Errorf("style masked by %s", masked)
 		}
 	}
 	// A table in a body placeholder follows the source template's 20pt body
-	// face (20pt cells, 18.33pt headers); a grid cell keeps the compact 12/12.
+	// face (20pt cells; 18.33pt headers, written as whole 18pt); a grid cell keeps the compact 12/12.
 	headerSz, cellSz := `sz="1200"`, `sz="1200"`
 	if strings.Contains(surface, "placeholder") || strings.Contains(surface, "brand") {
-		headerSz, cellSz = `sz="1833"`, `sz="2000"`
+		headerSz, cellSz = `sz="1800"`, `sz="2000"`
 	}
 	if !strings.Contains(frame, cellSz) || !strings.Contains(frame, headerSz) {
 		t.Errorf("%s: table typography changed (want %s and %s)", surface, cellSz, headerSz)
+	}
+	// 18pt is also the legacy engine default, so it masks the style only
+	// where no header is written at it.
+	if headerSz != `sz="1800"` && strings.Contains(frame, `sz="1800"`) {
+		t.Errorf("style masked by the legacy 18pt default")
 	}
 	if strings.Count(frame, "<a:tr ") != wantRows {
 		t.Errorf("table lost rows: %d", strings.Count(frame, "<a:tr "))

@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -59,7 +60,7 @@ func measureTableColumns(numCols int, headers []string, rows [][]types.TableCell
 		}
 		return w, err == nil
 	}
-	headerSize := fontSize * engineDefaultHeaderFontSize / engineDefaultRowFontSize
+	headerSize := tokens.WholeHPt(fontSize * engineDefaultHeaderFontSize / engineDefaultRowFontSize)
 	natural = make([]int64, numCols)
 	minimum = make([]int64, numCols)
 	numeric = make([]bool, numCols)

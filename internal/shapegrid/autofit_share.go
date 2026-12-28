@@ -303,7 +303,7 @@ func shrunkText(raw json.RawMessage, scale float64) (json.RawMessage, bool) {
 }
 
 // shrunkBy reports whether after is before with every sized run at scale
-// times its size (to the hundredth of a point the writer keeps).
+// times its size (to the whole point the writer keeps).
 func shrunkBy(before, after *pptx.TextBody, scale float64) bool {
 	if len(after.Paragraphs) != len(before.Paragraphs) {
 		return false
@@ -317,7 +317,7 @@ func shrunkBy(before, after *pptx.TextBody, scale float64) bool {
 				continue
 			}
 			got := after.Paragraphs[i].Runs[j].FontSize
-			if got >= r.FontSize || math.Abs(float64(got)-float64(r.FontSize)*scale) > 1.5 {
+			if got >= r.FontSize || math.Abs(float64(got)-float64(r.FontSize)*scale) > 100 {
 				return false
 			}
 		}

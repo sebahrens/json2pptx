@@ -8,12 +8,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/svggen/fontcache"
 	"github.com/tdewolff/canvas"
 )
 
 // footerFontSize is the footer text size in hundredths of a point.
-const footerFontSize = 1050 // 10.5pt in hundredths of a point
+const footerFontSize = 1000 // 10pt in hundredths of a point; sizes are whole points
 
 // defaultSlideHeightEMU is the standard 16:9 slide height used as a fallback
 // when the actual slide height is unknown.
@@ -29,7 +30,7 @@ const (
 	// defaultFooterCY is the standard footer height in EMU (~0.4 inches).
 	defaultFooterCY int64 = 365125
 	// minSldNumWidth is the minimum width for the slide number placeholder
-	// to accommodate 3-digit numbers (up to 999) at footerFontSize (10.5pt).
+	// to accommodate 3-digit numbers (up to 999) at footerFontSize.
 	// 0.5 inches = 457200 EMU ≈ 36pt, enough for 3 digits.
 	minSldNumWidth int64 = 457200
 )
@@ -85,7 +86,7 @@ const (
 	// before it is ellipsized, in hundredths of a point.
 	footerMinFontSize = 800 // 8pt
 	// footerFontStep is the shrink step, in hundredths of a point.
-	footerFontStep = 50
+	footerFontStep = 100
 	// footerBoxGap separates the widened left footer box from the slide
 	// number box.
 	footerBoxGap int64 = 91440 // 0.1in
@@ -135,7 +136,7 @@ func fitFooterTextFrom(text string, widthEMU int64, fontName string, startSize i
 		face := ff.Face(float64(size)/100, color.Black, canvas.FontRegular, canvas.FontNormal)
 		return textfit.LineWidthMM(face, t) <= usableMM
 	}
-	for size := startSize; size >= footerMinFontSize; size -= footerFontStep {
+	for size := tokens.WholeHPt(startSize); size >= footerMinFontSize; size -= footerFontStep {
 		if fits(text, size) {
 			return text, size
 		}

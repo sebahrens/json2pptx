@@ -158,7 +158,7 @@ func framedHPt(hpt int, k float64) int {
 	if k <= 0 || k == 1 {
 		return hpt
 	}
-	return int(math.Round(float64(hpt) * k))
+	return tokens.WholeHPt(int(math.Round(float64(hpt) * k)))
 }
 
 // frameDiv is v mapped back to the reference frame (v / k), and framedEMU is a

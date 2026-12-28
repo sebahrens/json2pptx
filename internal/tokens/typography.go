@@ -162,11 +162,32 @@ func TypeScaleStepsHPt() []int {
 	return append([]int(nil), typeScaleSteps...)
 }
 
+// WholeHPt rounds a font size in hundredths of a point down to a whole point.
+// Generated decks carry whole-point sizes only: every computed (shrunk, fitted
+// or scaled) size goes through this, so measurement and written size agree and
+// text that fit still fits (go-slide-creator-s1w7q).
+func WholeHPt(hpt int) int {
+	if hpt <= 0 {
+		return hpt
+	}
+	return max(hpt/100*100, 100)
+}
+
+// WholePt is WholeHPt for a size in points.
+func WholePt(pt float64) float64 {
+	if pt <= 0 {
+		return pt
+	}
+	return math.Max(math.Floor(pt+1e-6), 1)
+}
+
 // SnapTextHPt returns the largest type-scale step at or below hpt. Sizes below
 // the caption step (footnotes) and at or above the display step (display
-// headings and figures, which are measured to fit) are returned unchanged.
-// Snapping only ever shrinks, so text that fit before still fits.
+// headings and figures, which are measured to fit) keep their size, rounded
+// down to a whole point. Snapping only ever shrinks, so text that fit before
+// still fits.
 func SnapTextHPt(hpt int) int {
+	hpt = WholeHPt(hpt)
 	if hpt < TypeScaleCaptionHPt || hpt >= TypeScaleDisplayHPt {
 		return hpt
 	}

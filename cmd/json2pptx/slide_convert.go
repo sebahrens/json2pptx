@@ -685,7 +685,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 
 		// Apply font size override (convert points to hundredths of a point).
 		if ci.FontSize != nil && *ci.FontSize > 0 {
-			item.FontSize = int(*ci.FontSize * 100)
+			item.FontSize = tokens.WholeHPt(int(*ci.FontSize * 100))
 		}
 
 		if ci.ParagraphSpace != nil {

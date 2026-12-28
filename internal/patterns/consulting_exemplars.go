@@ -17,10 +17,10 @@ func prose2colExemplar() map[string]any {
 	return map[string]any{"columns": []any{
 		map[string]any{"heading": "Demand is changing the delivery model", "paragraphs": []any{
 			"Customers increasingly buy managed outcomes rather than individual products. They expect one accountable team to coordinate service quality, resolve incidents and explain performance. Our operating model splits these duties across several functions, creating handovers and slow decisions.",
-			"The pilot showed that a dedicated service lead reduces handovers while preserving specialist expertise. Teams resolved recurring issues earlier and made ownership visible."}},
+			"The pilot showed that a dedicated service lead reduces handovers while preserving specialist expertise. Teams resolved recurring issues earlier and made ownership visible. Scaling that role across markets will need clear decision rights and protected capacity."}},
 		map[string]any{"heading": "Scale capability before entering new markets", "paragraphs": []any{
 			"The next phase should lay the foundations for repeatable delivery. Appoint accountable service leads, agree the critical measures and reserve specialist capacity before adding customers. A readiness review should surface unresolved dependencies.",
-			"Investment should follow demonstrated demand and operating readiness. Expand first where pilot evidence is strongest, review performance monthly and use the learning to refine the model."}}}}
+			"Investment should follow demonstrated demand and operating readiness. Expand first where pilot evidence is strongest, review performance monthly and use the learning to refine the model. Check capacity plans and support coverage before every release."}}}}
 }
 func timelineVerticalExemplar() map[string]any {
 	return map[string]any{"stops": []any{

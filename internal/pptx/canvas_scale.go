@@ -123,7 +123,7 @@ func ScaleCanvasPart(data []byte, sx, sy float64) []byte {
 		return []byte(`<a:off x="` + round(num(g[1])*sx) + `" y="` + round(num(g[2])*sy) + `"/>` + string(g[3]) +
 			`<a:ext cx="` + round(num(g[4])*sx) + `" cy="` + round(num(g[5])*sy) + `"/>`)
 	})
-	out = scaleAttr(out, canvasSzRe, math.Min(sx, sy))
+	out = FloorFontSizes(scaleAttr(out, canvasSzRe, math.Min(sx, sy)))
 	return scaleAttr(out, canvasMarRe, sx)
 }
 
