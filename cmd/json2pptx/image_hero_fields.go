@@ -31,8 +31,16 @@ func routeImageHeroFields(input *PresentationInput) {
 		}
 		source, _ := values["source"].(string)
 		source = patterns.MergeSourceNotes(source, slide.Source)
-		if strings.TrimSpace(source) == "" {
-			source = input.Source
+		// The deck-level source default is not stamped on a photo hero: there
+		// it reads as a stray caption (go-slide-creator-tlb1y).
+		title, _ := values["title"].(string)
+		headline, _ := values["headline"].(string)
+		if title = strings.TrimSpace(title); title != "" && !strings.EqualFold(title, strings.TrimSpace(headline)) {
+			// The title is not drawn beside the headline; keep it in the notes.
+			note := "Title: " + title
+			if !strings.Contains(slide.SpeakerNotes, note) {
+				slide.SpeakerNotes = strings.TrimSpace(slide.SpeakerNotes + "\n" + note)
+			}
 		}
 		takeaway, _ := values["takeaway"].(string)
 		if authored := strings.TrimSpace(slide.Takeaway); authored != "" && authored != strings.TrimSpace(takeaway) {

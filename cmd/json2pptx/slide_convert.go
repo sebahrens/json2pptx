@@ -737,6 +737,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 				return nil, cliSlideErrorAt(slidepath.ContentIndex(slideNum-1, j), "slide %d, content %d: text resolved to %T, want string", slideNum, j+1, resolved)
 			}
 			item.Value = text
+			item.PullQuote = ci.PullQuote
 
 		case "bullets":
 			item.Type = generator.ContentBullets

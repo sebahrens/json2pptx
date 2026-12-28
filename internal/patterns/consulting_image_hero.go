@@ -3,7 +3,6 @@ package patterns
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
@@ -67,12 +66,9 @@ func drawConsultingHero(c *consultingCanvas, v map[string]any) error {
 	if eyebrow := visualStr(v, "eyebrow"); eyebrow != "" {
 		lines = append(lines, textPara{Content: eyebrow, Size: scaleBodyPt, Bold: true, Color: "#FFFFFF"})
 	}
-	// The slide's title is drawn too (a full-bleed photo has no title
-	// placeholder to carry it), unless it only repeats the headline
-	// (go-slide-creator-vgwnb).
-	if title := visualStr(v, "title"); title != "" && !strings.EqualFold(strings.TrimSpace(title), strings.TrimSpace(visualStr(v, "headline"))) {
-		lines = append(lines, textPara{Content: title, Size: scaleSubheadPt, Bold: true, Color: "#FFFFFF"})
-	}
+	// One headline only: values.title is never a second visible line over the
+	// headline (go-slide-creator-tlb1y); the render files it in the speaker
+	// notes.
 	lines = append(lines, textPara{Content: visualStr(v, "headline"), Size: scaleDisplayPt, Bold: true, Color: "#FFFFFF"})
 	if takeaway := visualStr(v, "takeaway"); takeaway != "" {
 		lines = append(lines, textPara{Content: takeaway, Size: scaleSubheadPt, Color: "#FFFFFF"})

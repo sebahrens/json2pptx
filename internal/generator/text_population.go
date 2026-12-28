@@ -67,12 +67,41 @@ func populateShapeText(shape *shapeXML, item ContentItem, masterBulletLevel int,
 		applyTextSchemeColor(shape, item.TextColor)
 	}
 	applyAuthoredAnchor(shape, item.VerticalAlign)
+	if item.PullQuote {
+		applyAttributionStyle(shape)
+	}
 
 	if item.linkMarker != "" {
 		addLinkClick(shape, item)
 	}
 
 	return nil
+}
+
+// attributionSizeHPt and attributionAlpha set a pull quote's attribution line
+// apart from the quotation: smaller, and the text colour at 70% so it reads as
+// secondary on light and dark layouts alike (go-slide-creator-f3kp9).
+const (
+	attributionSizeHPt = "1600"
+	attributionAlpha   = `<a:solidFill><a:schemeClr val="tx1"><a:alpha val="70000"/></a:schemeClr></a:solidFill>`
+)
+
+// applyAttributionStyle restyles the last of two or more paragraphs.
+func applyAttributionStyle(shape *shapeXML) {
+	if shape.TextBody == nil || len(shape.TextBody.Paragraphs) < 2 {
+		return
+	}
+	last := &shape.TextBody.Paragraphs[len(shape.TextBody.Paragraphs)-1]
+	for i := range last.Runs {
+		r := &last.Runs[i]
+		props := runPropertiesXML{Lang: "en-US"}
+		if r.RunProperties != nil {
+			props = *r.RunProperties // runs may share the template's properties
+		}
+		props.FontSize = attributionSizeHPt
+		props.Inner = withRunFill(props.Inner, attributionAlpha)
+		r.RunProperties = &props
+	}
 }
 
 // ensureTextBody gives the shape a text body with its body properties and
