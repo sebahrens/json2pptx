@@ -57,7 +57,12 @@ Seven framework host kinds expose the existing diagram families directly:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
 `pyramid`. Their closed data fields and examples come from the corresponding
 pattern; use live discovery rather than placing arbitrary diagram data in a
-kind. A quantitative heatmap differs from `risk_heatmap`'s likelihood × impact.
+kind. `venn` takes an optional `overlap: {label, items?}`, the area every set
+shares: it is drawn in the accent with its label, and an overlap with nothing
+named in it stays a neutral tint, so name it whenever it carries the point. Set
+labels and items grow with the circles (subhead and body steps at least), and
+`fishbone` sets causes up to 16pt when every one fits, stepping down to 12pt.
+A quantitative heatmap differs from `risk_heatmap`'s likelihood × impact.
 The ramp is a tint of the template's `accent1`, never a fixed colour, and the strongest tint marks the worse end: `direction` (`higher_is_better` / `higher_is_worse` / `neutral`, default neutral = darker is higher) sets it for the grid and `column_directions` per column, so cost and on-time rate can share one grid; `scale` is `grid` (one range) or `column` (each column alone, the default once a direction is set); `highlight_rows` (0-based) frames the rows a title names; a directed heatmap prints a key in the corner ("Darker = worse" for higher_is_worse, "Darker = lower" for higher_is_better, where the low values are the worse end); `decimals` (0-4) prints every cell with that many decimals so a source figure 0.750 keeps its zeros, unset prints the fewest that show each value exactly. Its row and column labels have a 12pt minimum. Numeric values use the dense-caption
 role (10pt minimum); the default native pipeline writes them at 12pt.
 Crowded or long labels are refused instead of shortened silently. Stakeholder

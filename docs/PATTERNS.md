@@ -33,7 +33,7 @@ geometry and readable-size constraints remain enforced by their builders.
 | `talent-nine-box` | `employees` | Talent portfolio with explicit low/medium/high performance and potential |
 | `three-horizons` | `horizons` | Three ascending strategy bands, each with title, timeframe and 1–4 initiatives |
 | `timeline-vertical` | `stops` | 3–8 dated stops on a vertical spine; measured 12pt text, single-sided or alternating |
-| `venn-framework` | `circles` | Two or three overlapping sets with explicit item lists |
+| `venn-framework` | `circles`, `overlap?` | Two or three overlapping sets with explicit item lists |
 
 ## When to add a pattern
 

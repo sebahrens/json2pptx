@@ -1425,8 +1425,8 @@ func buildDataFormatHints() map[string]skillDataFormat {
 		},
 		"venn": {
 			RequiredKeys: []string{"circles"},
-			OptionalKeys: []string{"circle_opacity", "overlap_ratio"},
-			Description:  "circles: [{label, items: string[]}] (min 2; alias: sets)",
+			OptionalKeys: []string{"overlap", "intersections", "circle_opacity", "overlap_ratio"},
+			Description:  "circles: [{label, items: string[]}] (min 2; alias: sets); overlap: {label, items?} is what all sets share, drawn in the accent (an unnamed overlap stays neutral)",
 		},
 		"swot": {
 			RequiredKeys: []string{"strengths", "weaknesses", "opportunities", "threats"},

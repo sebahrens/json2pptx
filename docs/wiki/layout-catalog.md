@@ -115,7 +115,7 @@ Additional kinds use measured fit refusals rather than degrading to bullets.
 | `pestel` | `political`, `economic`, `social`, `technological`, `environmental`, `legal`; All six PESTEL dimensions with 1–5 explicit implications each | `pestel-framework` | Measured fit refusal; preserve required content |
 | `pyramid` | `tiers`; Stacked trapezoid hierarchy (3-5 tiers); a tier written `Label: description` whose description does not fit inside keeps the label in the tier and sets the description beside it | `pyramid` | Measured fit refusal; preserve required content |
 | `value_chain` | `steps`; Horizontal value chain: equal-width step columns each with a label box on top and a description below; supports per-step highlight | `value-chain` | Measured fit refusal; preserve required content |
-| `venn` | `circles`; Two or three overlapping sets with explicit item lists | `venn-framework` | Measured fit refusal; preserve required content |
+| `venn` | `circles`, `overlap?`; Two or three overlapping sets with explicit item lists | `venn-framework` | Measured fit refusal; preserve required content |
 
 The consulting additions are listed with contracts and selection guidance in
 [Consulting visual additions](consulting-visual-additions.md): RACI, status
