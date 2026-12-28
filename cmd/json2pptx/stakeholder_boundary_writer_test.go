@@ -58,7 +58,7 @@ func TestStakeholderBoundaryMarkersClearWrittenAxisBands(t *testing.T) {
 					if shape.Properties.Geometry.Preset == "ellipse" && shape.Properties.Transform.Extent.W > 20*12700 {
 						markers = append(markers, shape)
 					}
-					if strings.Contains(raw, ">Influence ↑<") || strings.Contains(raw, ">Interest →<") {
+					if strings.Contains(raw, ">Influence →<") || strings.Contains(raw, ">Interest →<") {
 						axes = append(axes, shape)
 					}
 				}

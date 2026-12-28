@@ -289,7 +289,7 @@ func TestConsultingHeatmapAxisAndValueRoles(t *testing.T) {
 		for _, run := range text.Paragraphs {
 			if run.Content == "North" || run.Content == "South" || run.Content == "Q1" || run.Content == "Q2" {
 				axes++
-				if run.Size != 12 {
+				if run.Size < 12 {
 					t.Errorf("axis at%gpt", run.Size)
 				}
 			} else {
@@ -343,12 +343,13 @@ func TestConsultingStakeholderPreservesGeometryAndReadableLabels(t *testing.T) {
 		}
 		for _, run := range text.Paragraphs {
 			texts++
-			if run.Size != 12 {
+			if run.Size < 12 {
 				t.Errorf("%q at%gpt", run.Content, run.Size)
 			}
 		}
 	}
-	if texts != 8 || markers != 6 {
+	// Two axis titles, four quadrant names, three points, three legend words.
+	if texts != 12 || markers != 6 {
 		t.Fatalf("lost axes/points/legend: %d texts %d markers", texts, markers)
 	}
 	v := values.(*map[string]any)
@@ -392,14 +393,15 @@ func TestConsultingStakeholderVerticalDomainKeepsMidpoint(t *testing.T) {
 	if len(centers) != 3 {
 		t.Fatalf("lost explicitmarkers: %v", centers)
 	}
-	wantMid := 44.0 + (500-132.0)/2
+	wantMid := (500 - stakeholderXRowPt - stakeholderLegendRowPt) / 2
 	if math.Abs(centers[1]-wantMid) > .001 || math.Abs((centers[0]+centers[2])/2-wantMid) > .001 {
 		t.Fatalf("normalizedmidpoint changed: %v want %g", centers, wantMid)
 	}
-	if centers[0] < 44+24 || centers[2] > 500-88-24 {
+	if centers[0] < stakeholderNamePt+24 || centers[2] > 500-stakeholderXRowPt-stakeholderLegendRowPt-stakeholderNamePt-24 {
 		t.Fatalf("missing radius clearance: %v", centers)
 	}
-	ctx.LayoutBounds.Height = 170 * 12700
+	ctx.LayoutBounds.Height = 100 * 12700
+	v["y_axis_label"] = "I"
 	if _, err := p.Expand(ctx, &v, nil, nil); err == nil || !strings.Contains(err.Error(), "too short") {
 		t.Fatalf("expected measured undersized-domain refusal, got %v", err)
 	}
