@@ -82,7 +82,9 @@ func TestRailHeadlineRoutesAndVerifiesRepair(t *testing.T) {
 	}
 
 	short := strings.Replace(spec, "The pilot cut cycle time by three days", "Pilot cuts delays", 1)
-	deliberate := renderDeckSpecCall(t, mc, map[string]any{"spec": short})
+	// Unnamed drawn slides keep the deck's wide title frame
+	// (go-slide-creator-h68ts), so the deliberate stack is one the author names.
+	deliberate := renderDeckSpecCall(t, mc, map[string]any{"spec": pinnedRailHeadline(short, "Content Tall Rail")})
 	assertRailSlideLayout(t, deliberate.PptxPath, "slideLayout13")
 	if hasFinding(deliberate.Diagnostics, patterns.ErrCodeTitleFragmented) {
 		t.Fatalf("short deliberate stack was flagged: %+v", deliberate.Diagnostics)

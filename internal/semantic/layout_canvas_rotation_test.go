@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
@@ -249,46 +250,55 @@ func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 	}
 }
 
-// Title placement follows the template: where its own clean content pages place
-// the title differently (a corner title, a short title) the designer meant it,
-// and a moved slide may take any of them; where they keep one placement, a page
-// with another title box (sameTitleGeometry) stays out.
-func TestContentRotationFollowsTemplateTitlePlacement(t *testing.T) {
+// The drawn slides of a deck keep one title frame (go-slide-creator-h68ts): a
+// page that moves or narrows the title stays out, even where the template places
+// it differently by design.
+func TestContentRotationKeepsOneTitleFrame(t *testing.T) {
 	banded := func(a *types.TemplateAnalysis, id string, titleX, titleW int64) types.LayoutMetadata {
 		lm := textPage(a, id, titleX, titleW, 40, 880)
 		lm.DecorRegions = []types.DecorRegion{{Source: "layout", Name: "band", X: 0, Y: 0, Width: 960 * emu, Height: 12 * emu}}
 		return lm
 	}
-	has := func(a *types.TemplateAnalysis, id string) bool {
-		for _, lm := range contentRotationPages(a, &a.Layouts[0], nil) {
-			if lm.ID == id {
-				return true
-			}
-		}
-		return false
-	}
-	// One placement: the title keeps its place on every page, the band page joins.
-	one := rotationFixture()
-	one.Layouts[0].Synthesized = false
-	one.Layouts = append(one.Layouts, banded(one, "slideLayout9", 40, 880))
-	if !has(one, "slideLayout9") {
-		t.Error("a page that keeps the title where it is is not offered")
-	}
-	// By design: a page places the title 100pt away, so the template varies it and
-	// both the moved page and the band page rotate in.
-	by := rotationFixture()
-	by.Layouts[0].Synthesized = false
-	by.Layouts = append(by.Layouts, banded(by, "slideLayout9", 140, 780), banded(by, "slideLayout10", 40, 880))
-	by.Layouts[len(by.Layouts)-1].DecorRegions[0].Height = 40 * emu
-	for _, id := range []string{"slideLayout9", "slideLayout10"} {
-		if !has(by, id) {
-			t.Errorf("template that places the title differently by design: %s not offered", id)
-		}
-	}
-	// The gate of the old rule is a unit of its own.
 	a := rotationFixture()
-	if !sameTitleGeometry(&a.Layouts[7], &a.Layouts[7]) || titlePlacementVaries(&a.Layouts[7], []*types.LayoutMetadata{&a.Layouts[7]}) {
-		t.Error("one page varies its own title placement")
+	a.Layouts[0].Synthesized = false
+	a.Layouts = append(a.Layouts, banded(a, "slideLayout9", 140, 780), banded(a, "slideLayout10", 40, 880))
+	a.Layouts[len(a.Layouts)-1].DecorRegions[0].Height = 40 * emu
+	var got []string
+	for _, lm := range contentRotationPages(a, &a.Layouts[0], nil) {
+		got = append(got, lm.ID)
+	}
+	if slices.Contains(got, "slideLayout9") || !slices.Contains(got, "slideLayout10") {
+		t.Errorf("rotation pages = %v, want the page that keeps the title (slideLayout10) and not the one that moves it", got)
+	}
+}
+
+// A canvas with its title in a narrow side rail is not the deck's frame when the
+// template has a wide-title content page: a 14-slide drawn deck keeps every
+// title in that page's frame.
+func TestSideRailCanvasKeepsOneWideTitleFrame(t *testing.T) {
+	a := rotationFixture()
+	a.Layouts[0].Synthesized = false
+	rail := types.BoundingBox{X: 20 * emu, Y: 50 * emu, Width: 120 * emu, Height: 200 * emu}
+	for i := range a.Layouts[:7] {
+		a.Layouts[i].Placeholders = []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle, FontSize: 2600, Bounds: rail}}
+	}
+	top := textPage(a, "slideLayout9", 200, 700, 40, 880)
+	tall := textPage(a, "slideLayout10", 20, 120, 40, 880)
+	tall.Placeholders[0].Bounds = types.BoundingBox{X: 20 * emu, Y: 50 * emu, Width: 120 * emu, Height: 400 * emu}
+	top.Placeholders[1].Bounds.Height = 420 * emu
+	tall.Placeholders[1].Bounds.Height = 420 * emu
+	a.Layouts = append(a.Layouts[:7:7], top, tall)
+	kinds, fams := make([]SlideKind, 14), make([]VisualFamily, 14)
+	for i := range kinds {
+		kinds[i], fams[i] = KindTable, FamilyTable
+	}
+	kinds[5], fams[5] = KindStat, FamilyKPI
+	res, in := drawnDeck(kinds, fams)
+	BindDefaultNativeLayoutsFit(res, in, a, nil)
+	for i, sl := range in.Slides {
+		if sl.LayoutID != "slideLayout9" {
+			t.Errorf("slide %d layout = %q, want the wide-title page", i+1, sl.LayoutID)
+		}
 	}
 }
 

@@ -49,7 +49,11 @@ func nativePageFit(input *PresentationInput, analysis *types.TemplateAnalysis) s
 		if refused(lm.ID) {
 			return false
 		}
-		return !rendersWorse(input, analysis, i, lm.ID)
+		var tolerated []string
+		if leavesSideRail(sl, analysis, lm) {
+			tolerated = railMoveTolerated
+		}
+		return !rendersWorse(input, analysis, i, lm.ID, tolerated...)
 	}
 }
 
@@ -80,10 +84,39 @@ var moveWorseCodes = map[string]bool{
 	patterns.ErrCodeContentOverChrome:    true,
 }
 
+// railMoveTolerated are the layout advisories a move off a side-rail canvas may
+// raise: a title that runs down a narrow rail on this slide and across the page
+// on its neighbours is the worse defect (go-slide-creator-h68ts). Findings that
+// drop, overflow or shrink text past readability still refuse the move.
+var railMoveTolerated = []string{
+	patterns.ErrCodeTextWrapsNarrow,
+	patterns.ErrCodeSlideUnderused,
+	patterns.ErrCodeSiblingSizeMismatch,
+}
+
+// leavesSideRail reports a move off a canvas that sets its title in a narrow
+// side rail onto a page whose title is at least twice as wide.
+func leavesSideRail(sl SlideInput, analysis *types.TemplateAnalysis, lm *types.LayoutMetadata) bool {
+	here := canvasLayoutOf(sl, analysis)
+	if here == nil {
+		return false
+	}
+	width := func(l *types.LayoutMetadata) int64 {
+		for _, ph := range l.Placeholders {
+			if ph.Type == types.PlaceholderTitle {
+				return ph.Bounds.Width
+			}
+		}
+		return 0
+	}
+	from := width(here)
+	return from > 0 && width(lm) >= 2*from
+}
+
 // rendersWorse reports that slide i on layoutID raises a narrow-text or
 // underused finding the slide does not raise where it is now (its own layout, or
 // the plain canvas when it names none).
-func rendersWorse(input *PresentationInput, analysis *types.TemplateAnalysis, i int, layoutID string) bool {
+func rendersWorse(input *PresentationInput, analysis *types.TemplateAnalysis, i int, layoutID string, tolerated ...string) bool {
 	here := input.Slides[i].LayoutID
 	if here == "" {
 		for j := range analysis.Layouts {
@@ -100,7 +133,7 @@ func rendersWorse(input *PresentationInput, analysis *types.TemplateAnalysis, i 
 		probe.Slides = []SlideInput{sl}
 		out := map[string]bool{}
 		for _, f := range collectFitFindings(&probe, analysis.Layouts, analysis.SlideWidth, analysis.SlideHeight, &analysis.Theme) {
-			if moveWorseCodes[f.Code] {
+			if moveWorseCodes[f.Code] && !slices.Contains(tolerated, f.Code) {
 				out[f.Code] = true
 			}
 			// A finding that refuses the slide at its readable size is what the

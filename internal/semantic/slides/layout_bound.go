@@ -1277,6 +1277,18 @@ func (f *slotFolder) foldImageCase() {
 		}
 		f.folded = append(f.folded, "caption")
 	}
+	// A picture page has no kicker box: a layout derived from its
+	// placeholders takes the eyebrow as part of the heading line
+	// (go-slide-creator-4z16h).
+	if e := f.at("eyebrow"); e >= 0 && l.Implicit && !l.hasSlot("eyebrow") && !l.hasSlot("heading") && l.hasSlot("body") {
+		if h := f.at("heading"); h >= 0 {
+			f.fields[h].Text = f.fields[e].Text + " · " + f.fields[h].Text
+			f.into(e, h)
+		} else {
+			f.fields[e].Slot = "heading"
+		}
+		f.folded = append(f.folded, "eyebrow")
+	}
 	// A picture layout with one text placeholder (a title, a picture and a
 	// body) takes the heading as the bold lead of that text.
 	if h := f.at("heading"); h >= 0 && !l.hasSlot("heading") && l.hasSlot("body") {

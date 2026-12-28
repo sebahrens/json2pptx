@@ -45,6 +45,11 @@ When the brief asks to showcase layouts, plan the argument first, then
 set `meta.required_layouts` and resolve `layout_coverage.missing`
 (DECKSPEC.md). A `blank-canvas` slide's title goes in the raw `headline`.
 
+Without hints, `image_case` (no callouts), `prose_2col` and similar kinds bind to a
+template's picture and two-content pages when the text fills and fits them
+(`image_case` metrics become text lines; the eyebrow leads the heading).
+Drawn slides keep one title position across the deck.
+
 ### A template you bring: steer the layouts once
 
 `get_started(task:"brief", template)` returns `template.layout_map` to paste and

@@ -71,10 +71,11 @@ func bindSemanticAnalyzedLayouts(input *PresentationInput, cr *semantic.CompileR
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	semantic.NoteRoleLayouts(cr, input, analysis)
 	semantic.NoteLayoutHosts(cr, input, analysis)
-	// The breadth note is for a template the caller brought: on a shipped
-	// template the kinds already reach every layout the engine can use, so
-	// the note would fire on every pattern-drawn deck and name nothing useful.
-	if !isShippedTemplateFile(path) {
+	// A shipped designer template has as much depth to offer as one the caller
+	// brought; a shipped seven-layout template has too little to name.
+	if isShippedTemplateFile(path) {
+		semantic.NoteShippedLayoutBreadth(cr, input, analysis)
+	} else {
 		semantic.NoteNarrowLayoutBreadth(cr, input, analysis)
 	}
 	return moved

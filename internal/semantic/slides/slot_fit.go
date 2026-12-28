@@ -158,6 +158,22 @@ func (b SlotBox) planGroups(groups []deckinput.BulletGroupInput) (ok bool, ptSiz
 				h += float64(m.Lines) * pt * slotLineHeight
 				widest = max(widest, lineExtent(b, t, pt, m.Lines, width))
 			}
+			// Running paragraphs under the lead (a prose column, a picture
+			// page's story) are set at the body size: unmeasured, a column of
+			// prose read as its heading alone and left every two-content page
+			// "mostly empty" (go-slide-creator-4z16h).
+			for _, para := range strings.Split(g.Body, "\n") {
+				para = strings.TrimSpace(para)
+				if para == "" {
+					continue
+				}
+				m, err := textfit.MeasureRun(para, b.Font, pt, width, 0)
+				if err != nil {
+					return 0, 0, true
+				}
+				h += float64(m.Lines)*pt*slotLineHeight + 4
+				widest = max(widest, lineExtent(b, para, pt, m.Lines, width))
+			}
 			for k, bl := range g.Bullets {
 				bl = strings.TrimSpace(bl)
 				if bl == "" {
@@ -189,6 +205,11 @@ func groupParagraphs(groups []deckinput.BulletGroupInput) int {
 			n++
 		}
 		n += len(g.Bullets)
+		for _, para := range strings.Split(g.Body, "\n") {
+			if strings.TrimSpace(para) != "" {
+				n++
+			}
+		}
 	}
 	return n
 }

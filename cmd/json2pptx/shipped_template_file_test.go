@@ -9,8 +9,8 @@ import (
 	"github.com/sebahrens/json2pptx/templates"
 )
 
-// TestIsShippedTemplateFile pins what keeps SEMANTIC_LAYOUT_BREADTH_NARROW to
-// templates the caller brought: a file is shipped only when it equals the
+// TestIsShippedTemplateFile pins what gives a shipped template the higher
+// SEMANTIC_LAYOUT_BREADTH_NARROW floor: a file is shipped only when it equals the
 // embedded template of its name byte for byte.
 func TestIsShippedTemplateFile(t *testing.T) {
 	data, err := fs.ReadFile(templates.Embedded, "midnight-blue.pptx")
