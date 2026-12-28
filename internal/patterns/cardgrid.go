@@ -709,7 +709,7 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 				need += grid.Gap
 			}
 		}
-		if need <= areaH*cardGridTileGrowFillFrac && !c.openLinesTight(ctx, vals, columns, sc[0], sc[1]) {
+		if need <= areaH*cardGridTileGrowFillFrac && cardGridWordsFit(ctx, vals, columns, sc[0], sc[1]) && !c.openLinesTight(ctx, vals, columns, sc[0], sc[1]) {
 			// The composition policy may still scale a sparse grid's rows
 			// (shapegrid zoom): text centred in its tile keeps a taller tile
 			// a card with its text in the middle, not a box open below.

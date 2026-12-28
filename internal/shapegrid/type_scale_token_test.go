@@ -48,12 +48,29 @@ func TestTokenGrowthCapTreatsKPIValueAsOneToken(t *testing.T) {
 	width := PtToEMU(120)
 	value := []scaleParagraph{{text: "12 days", fontPt: 20, role: "kpi-value", bold: true}}
 	words := []scaleParagraph{{text: "12 days", fontPt: 20, role: "body", bold: true}}
-	if kv, body := tokenGrowthCap(value, width), tokenGrowthCap(words, width); kv >= body {
+	if kv, body := tokenGrowthCap(value, width, width), tokenGrowthCap(words, width, width); kv >= body {
 		t.Errorf("kpi-value cap %.2f should be tighter than the per-word cap %.2f", kv, body)
 	}
 	// A token already wider than its line does not stop growth.
 	wide := []scaleParagraph{{text: "Supercalifragilisticexpialidocious", fontPt: 30, role: "body"}}
-	if c := tokenGrowthCap(wide, PtToEMU(60)); c < 1e9 {
+	if c := tokenGrowthCap(wide, PtToEMU(60), PtToEMU(60)); c < 1e9 {
 		t.Errorf("overflowing token capped growth at %.2f", c)
+	}
+}
+
+// A word that sat inside the shape margin may not grow into it, and a heading
+// with a number in it is not a display figure (go-slide-creator-jc65y).
+func TestGrowthKeepsWordsInsideTheMargin(t *testing.T) {
+	p := scaleParagraph{}
+	if got := p.tokenLine(100, 150, 120); got != 120 {
+		t.Errorf("word inside the margin: line = %v, want 120", got)
+	}
+	if got := p.tokenLine(130, 150, 120); got != 150 {
+		t.Errorf("word wider than the margin: line = %v, want 150", got)
+	}
+	for text, want := range map[string]bool{"FY26 management accounts": false, "Customer churn study, Q3": false, "12 months": true, "EUR 410m": true} {
+		if got := isDisplayFigure(text); got != want {
+			t.Errorf("isDisplayFigure(%q) = %v, want %v", text, got, want)
+		}
 	}
 }

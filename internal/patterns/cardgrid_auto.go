@@ -44,6 +44,12 @@ func (c *cardGrid) chooseShape(ctx ExpandContext, vals *CardGridValues, ovr *Car
 		// fitting arrangement; overflow remains the dominant cost in short bands.
 		score += 0.25 * math.Max(0, 0.65-height/h)
 		score += 0.10 * float64(columns*rows-len(vals.Cells)) / float64(len(vals.Cells))
+		if !cardGridWordsFit(ctx, vals, columns, scaleSubheadPt, scaleBodyPt) {
+			// Among shapes that fit, one that breaks a word even at the
+			// smallest step loses (go-slide-creator-jc65y); overflow still
+			// dominates.
+			score++
+		}
 		if columns != defaultCols {
 			score += 0.025
 		}

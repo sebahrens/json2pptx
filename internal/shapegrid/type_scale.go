@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math"
 	"strings"
+	"unicode"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textfit"
@@ -51,7 +52,7 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 			maxScale = ratio
 		}
 	}
-	maxScale = math.Min(maxScale, tokenGrowthCap(paras, width))
+	maxScale = math.Min(maxScale, tokenGrowthCap(paras, width, marginedWidth(presetTextBounds(spec, bounds), tb, overlay)))
 	if maxScale <= 1.01 {
 		return 1, nil
 	}
@@ -150,6 +151,24 @@ func (p scaleParagraph) tokenShare() float64 {
 	return float64(textfit.AtomicTokenWidthPct) / 100
 }
 
+// tokenLine is the line a token w EMU wide at the pattern's size is held to as
+// its text grows: the one inside the shape margin when it sat there, else the
+// whole line the writer's inset clamp opens for a word wider than that. The
+// clamp rescues a narrow box; it is not room to grow into — a heading grown
+// into the margins sat edge to edge and the renderer broke "managemen / t"
+// (go-slide-creator-jc65y).
+func (p scaleParagraph) tokenLine(w float64, width, margined int64) float64 {
+	if inner := float64(margined - p.marginL); w <= inner {
+		return inner
+	}
+	return float64(width - p.marginL)
+}
+
+// marginedWidth is the text width inside the shape's unclamped margins.
+func marginedWidth(bounds pptx.RectEmu, tb *pptx.TextBody, overlay [4]int64) int64 {
+	return bounds.CX - tb.Insets[0] - tb.Insets[2] - overlay[0] - overlay[2]
+}
+
 // tokenWidth measures tok at pt in the paragraph's face and weight.
 func (p scaleParagraph) tokenWidth(tok string, pt float64) (float64, bool) {
 	w, err := textfit.MeasureStyledLineWidth(tok, p.face, pt, p.bold)
@@ -166,21 +185,21 @@ func (p scaleParagraph) tokenWidth(tok string, pt float64) (float64, bool) {
 // .15), and exactTokenShare where it measures the template's own. A token
 // between that share and the full line keeps its size; tokens already wider
 // than their line at scale 1 do not cap growth.
-func tokenGrowthCap(paras []scaleParagraph, width int64) float64 {
+func tokenGrowthCap(paras []scaleParagraph, width, margined int64) float64 {
 	limit := math.Inf(1)
 	for _, p := range paras {
-		line := float64(width - p.marginL)
-		allowed := line * p.tokenShare()
-		if allowed <= 0 {
-			continue
-		}
 		tokens := strings.Fields(p.text)
 		if p.role == "kpi-value" {
 			tokens = []string{strings.TrimSpace(p.text)}
 		}
 		for _, tok := range tokens {
 			w, ok := p.tokenWidth(tok, p.fontPt)
-			if !ok || w <= 0 || w > line {
+			if !ok || w <= 0 {
+				continue
+			}
+			line := p.tokenLine(w, width, margined)
+			allowed := line * p.tokenShare()
+			if allowed <= 0 || w > line {
 				continue
 			}
 			limit = math.Min(limit, math.Max(allowed, w)/w)
@@ -494,8 +513,25 @@ func keepsFigureSize(size float64, marked bool) bool {
 	return marked && size >= FigureMinSizePt
 }
 
-// isDisplayFigure reports a short run that states a figure or numeral.
+// isDisplayFigure reports a short run that states a figure or numeral. A
+// phrase with two or more long words is a heading that happens to carry a
+// number ("FY26 management accounts"): scaled as a figure it grew apart from
+// its sibling headings (go-slide-creator-jc65y).
 func isDisplayFigure(text string) bool {
 	text = strings.TrimSpace(text)
-	return text != "" && len([]rune(text)) <= 25 && strings.IndexFunc(text, func(r rune) bool { return r >= '0' && r <= '9' }) >= 0
+	hasDigit := func(t string) bool { return strings.IndexFunc(t, unicode.IsDigit) >= 0 }
+	if text == "" || len([]rune(text)) > 25 || !hasDigit(text) {
+		return false
+	}
+	long := 0
+	for _, w := range strings.Fields(text) {
+		if !hasDigit(w) && len([]rune(strings.TrimFunc(w, unicode.IsPunct))) >= figurePhraseWordRunes {
+			long++
+		}
+	}
+	return long < 2
 }
+
+// figurePhraseWordRunes is the length from which a word without digits counts
+// as prose beside a figure.
+const figurePhraseWordRunes = 5
